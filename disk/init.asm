@@ -276,6 +276,10 @@ RDBLK_RRSTART   equ     $ED9C   ; k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $ED85   ; saved page-1 destination word (dskio bounce path)
 P1_BLIT         equ     $EFFE   ; installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared
+                                ; D-COPYSLOW 2.2 (2026-11-28): NOT $F24F -- $F24E-$F2B7 is the CF-3300's RET-stub
+                                ; table (RES_STUBS below; the MSX-DOS kernel CALLs ~18 entries in it), which the
+                                ; RAM atlas shows only as INIT writes: rdblk_rt never reached its anchor. Its new
+                                ; home is open (D-COPYSLOW).
                                 ; because the map otherwise DERIVES 54 B, the
                                 ; old blit+bodies size from when they were
                                 ; contiguous, and claims past this 36 B run

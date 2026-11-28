@@ -1,0 +1,28 @@
+{
+ "times": [
+  20.0,
+  45.0
+ ],
+ "results": [
+  {
+   "image": "SDSNAT1C.DSK",
+   "class": "BOTH-RUN",
+   "apart": 5171,
+   "ref_mode": "S2",
+   "zb_mode": "S2",
+   "ref_pc": 0,
+   "zb_pc": 1479,
+   "ref_curlin": 0,
+   "zb_curlin": 0,
+   "ref_sha": "5c2c0d276d",
+   "zb_sha": "c2013deb23",
+   "ref_files": [],
+   "zb_files": [],
+   "ref_text": [],
+   "zb_text": []
+  }
+ ],
+ "tally": {
+  "BOTH-RUN": 1
+ }
+}

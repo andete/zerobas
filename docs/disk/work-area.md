@@ -32,7 +32,7 @@ laid out **relative to that claim**:
 | **$E595-$EB94** | 1536 B | drive A's FAT image (sized for the largest FAT) | SECTOR_BUF / WBUF / cells (steps 2, 3) |
 | $EB95-$ED94 | 512 B | directory / FAT-sector buffer | WBUF and cells (step 2) |
 | $ED95-$EF94 | 512 B | file-data buffer | cells (step 2) |
-| $EF95-$F194 | 512 B | the media check's read of the first FAT sector | FDC cells, P1_BLIT, stubs (step 2) |
+| $EF95-$F194 | 512 B | the media check's read of the first FAT sector | `P1_BLIT` (Joost: here until step 3); the `$F37D` stub and the FDC cells left in steps 2.1 / 2.3; main BASIC's `FIELD` / `GET` / `PUT` / `FILES` cells |
 | **$F195-$F1A7** | 19 B | drive A's **DPB** — *the mount geometry lives here* | the same DPB; geometry also copied to `FAT_*` cells (step 4) |
 | $F1A8-$F1C8 | 33 B | per-operation cells (written $F1BF-$F1C0, $F1C6-$F1C7) | `W50A9_RET_DE` etc. |
 | $F1C9-$F37F | | the fixed work area | shared, with zerobas's resident code in it |
@@ -69,12 +69,14 @@ values and which addresses get written — never the CF-3300's code bytes.
 | `$F371` / `$F374` | `JP $F327` / `JP $F32C`: two more 5-byte stubs ($F327-$F335, written once at boot) | left unwritten (`$C9`) |
 | `$F368` / `$F36B` / `$F36E` (MSX-DOS only) | `JP $DF57` / `$DF59` / `$DF70`: code under `$DF93`; `RET` under BASIC | `$F368` / `$F36B` → `WA_SEG` (`$DEB2`), the same kind of DOS-only code; `$F36E` unwritten |
 | `DRVTBL` +5 / +7 / +9 | the addresses of the three 512 B buffers ($EF95 / $ED95 / $EB95) | meant as driver trampolines (`DRV_TRAMP`) — a wrong reading; step 2 publishes the buffers |
-| a sector read into page-1 RAM | the `$EF95` buffer as the bounce, then the bytes stored through the slot one at a time (~558 slot-register writes for 512 B) | its sector buffer as the bounce, then `P1_BLIT` (27 B of RAM code) copies all 512 B under one slot switch |
+| the current drive (one physical drive as A: and B:) | `$F33F`: 00 / 01, following its A: / B: prompts | ✅ the same cell (`DSK_CURDRV`, step 2.3; was `$F022`) |
+| the FDC driver's per-operation state | not measured as cells (it writes `$F1BF`-`$F1C0` and `$F1C7` during a sector read) | `DSK_MEDIA` and the `FDC_*` cells at `$F313`-`$F31A`, 16 B the CF clears at INIT and never writes (step 2.3) |
+| a sector read into page-1 RAM | the `$EF95` buffer as the bounce, then the bytes stored through the slot one at a time (~558 slot-register writes for 512 B) | its sector buffer as the bounce, then `P1_BLIT` (27 B of RAM code, still at `$EFFE`) copies all 512 B under one slot switch (Joost: keep the fast blit) |
 
 ## What is still zerobas's own
 
 About 70 disk-ROM cells (~350 B: the FAT engine's mount geometry copies and scratch, the BDOS / RDBLK / WRBLK
-cursors, the FDC cells, `P1_BLIT`, the `$F37D` stub) and about 66 cells of zerobas BASIC's Disk BASIC (~700 B:
+cursors, `P1_BLIT`) and about 66 cells of zerobas BASIC's Disk BASIC (~700 B:
 `GET` / `PUT`, `FIELD`, `COPY`, `FILES`, `SAVE`) sit inside the CF-3300's buffer spans. Joost 2026-11-28: *"Measure
 per kind first"* — each follows its CF-3300 counterpart kind by kind (the table above names the homes measured so
 far: the DPB for geometry, the kernel working cells for scratch, FCB #0 for `LOAD` / `SAVE`); what has no

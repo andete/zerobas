@@ -862,10 +862,7 @@ install_dos_env:
                 ld      hl, wa_seg_rom_tmpl ; ... and the hook bodies right after br2
                 ld      bc, wa_seg_end_tmpl - wa_seg_rom_tmpl   ; (DE runs on: = WA_SEG)
                 ldir
-                ld      hl, br3_tmpl        ; ... then br3 (D-BOOTREGS)
-                ld      bc, br3_end - br3_tmpl
-                ldir
-                ld      hl, br5_tmpl        ; ... and br5
+                ld      hl, br5_tmpl        ; ... then br5 (br3, BR_BDOS, went with D-COPYSLOW 2.1's door)
                 ld      bc, br5_end - br5_tmpl
                 ldir
                 jp      wa_patch            ; the hook bodies' subslots (D-DISKMSX2HOST), then br6

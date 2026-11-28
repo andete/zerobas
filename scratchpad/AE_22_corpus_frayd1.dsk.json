@@ -1,0 +1,32 @@
+{
+ "times": [
+  20.0,
+  45.0
+ ],
+ "results": [
+  {
+   "image": "frayd1.dsk",
+   "class": "BOTH-RUN",
+   "apart": 5183,
+   "ref_mode": "S1",
+   "zb_mode": "S0",
+   "ref_pc": 32768,
+   "zb_pc": 9960,
+   "ref_curlin": 57,
+   "zb_curlin": 67,
+   "ref_sha": "cda770c936",
+   "zb_sha": "bc525b0955",
+   "ref_files": [],
+   "zb_files": [],
+   "ref_text": [
+    "  SELECT => 50Hz"
+   ],
+   "zb_text": [
+    "  SELECT => 50Hz"
+   ]
+  }
+ ],
+ "tally": {
+  "BOTH-RUN": 1
+ }
+}

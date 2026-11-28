@@ -658,3 +658,21 @@
         🔴 APPARATUS: an ad-hoc debug run attached ~/Documents/msx/msx/disks/test.dsk DIRECTLY during the broken build
         and destroyed its boot sector; restored from 51 identical temp copies (md5 86e840b8...), and two wrong
         observations retracted (the "no boot code" after the BR_CALLF fix was the damaged image).
+      ✅ **STEP 2.2 (2026-11-28): br3 (BR_BDOS), the old door's bridge, removed** -- no caller after 2.1's CALLF door;
+        the DOS bridges after WA_SEG close up by 10 B (BR5_RAM $DECD, BR6_RAM $DF02), under DOS_RESV_TOP. frayd1.dsk
+        (br3's reason) and SDSNAT1C BOTH-RUN with step 1a's screen hashes.
+        🔴 **P1_BLIT'S MOVE TO $F24F WAS WRONG AND IS UNDONE: $F24E-$F2B7 IS THE CF-3300's RET-STUB TABLE.** The RAM
+        atlas shows it as INIT writes only ("I:D"), which read as "a clear" -- but INIT writes $C9 there, and the
+        MSX-DOS kernel CALLs ~18 entries in it (disk/init.asm's RES_STUBS, the same fill zerobas makes). The blit
+        overwrote stubs: diskbasic's GET(RDBLK) round-trip (rdblk_rt, an MSX-DOS program) never reached its anchor;
+        bisected (2.1 green, 2.2 red) and green again with P1_BLIT back at $EFFE. SECOND time today: $F1AB-$F1BC,
+        "idle" the same way, is drive B's DPB. **An INIT-only span is not free RAM -- read its VALUES first.**
+        The other INIT-only spans hold zeros at every step (span_vals, CF: boot / date / mode / DIR / BASIC):
+        $F2C5-$F2D9 (21 B -- but $F2B8-$F2DC is 37 B, an FCB: likely the CF's working FCB's unused tail) and
+        $F313-$F322 (16 B). Neither holds the 27 B blit. P1_BLIT's home goes back to Joost.
+      🔨 **STEP 2.3 (2026-11-28): DSK_CURDRV -> $F33F**, the CF-3300's own current-drive cell (drvswap_probe.py); was
+        $F022. The FDC block (DSK_MEDIA, FDC_*) STAYS at $EFF6-$EFFD: the first cut put it at $F26A, inside the same
+        stub table. Its home goes back to Joost with P1_BLIT's.
+      🏗️ **JOOST 2026-11-28: P1_BLIT -- *"Keep $EFFE until step 3"*** (decided with step 3, which settles whether zerobas
+        keeps a drive-B FAT image at $DF94-$E593, the only large idle RAM); **the FDC cells -- *"$F313-$F31A"*** (the
+        16 B the CF-3300 clears at INIT and never writes in any measured scenario; zero at every step).

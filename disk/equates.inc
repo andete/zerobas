@@ -300,15 +300,20 @@ BSAVE_DISK_ID   equ     $FE
 ; (GETDPB writes the 18-byte DPB into the CALLER's buffer per MSX2 TH, so the disk
 ; ROM reserves no local DPB area.)
 ;
-; FDC driver state (7 bytes below the sector buffer)
+; the $F37D door, the current drive and the FDC driver state (D-COPYSLOW 2.1 / 2.3: out of the CF-3300's buffer spans)
 F37D_DOOR       equ     $F331   ; D-COPYSLOW 2.1: the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B)
-DSK_CURDRV      equ     $F022   ; D-DSKIB: the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
-DSK_MEDIA       equ     $EFF6   ; D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
-FDC_IFF         equ     $EFF7   ; saved caller IFF2 across a sector op (1 = was EI) (1 B)
-FDC_CNT         equ     $EFF8   ; remaining sector count (1 B)
-FDC_LSEC        equ     $EFF9   ; current logical sector (word)
-FDC_DEST        equ     $EFFB   ; current transfer address (word)
-FDC_TRY         equ     $EFFD   ; read attempt counter (1 B)
+DSK_CURDRV      equ     $F33F   ; D-DSKIB: the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B)
+                                ; D-COPYSLOW 2.3 (2026-11-28): the CF-3300's own current-drive cell -- 00 -> 01 -> 00
+                                ; with its A: / B: prompts (scratchpad/drvswap_probe.py); was $F022
+; D-COPYSLOW 2.3 (Joost 2026-11-28: "$F313-$F31A"): the FDC block leaves the CF's media-check buffer span
+; ($EFF6..$EFFD) for $F313-$F31A -- 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
+; zero at every step (not $F26A..: that is the CF's RET-stub table $F24E-$F2B7)
+DSK_MEDIA       equ     $F313   ; D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
+FDC_IFF         equ     $F314   ; saved caller IFF2 across a sector op (1 = was EI) (1 B)
+FDC_CNT         equ     $F315   ; remaining sector count (1 B)
+FDC_LSEC        equ     $F316   ; current logical sector (word)
+FDC_DEST        equ     $F318   ; current transfer address (word)
+FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 
 ; Sector buffer (512 bytes) — DSKIO reads land here for FAT12 parsing.
 ; 🏗️ D-BUFMERGE (Joost, 2026-09-24: *"(b) One shared buffer"*): this IS main's

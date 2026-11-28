@@ -1548,11 +1548,6 @@ lstout_body:
 ; (callf_body_body, the $0030 CALLF handler, was here: D-TPAP1 moved the page-0
 ; entries to page-3 bridges into the main BIOS -- br1_tmpl, pageenv.asm.)
 
-; br3 (D-BOOTREGS) -- the fourth piece of the page-3 slot bridges, laid after the hook
-; bodies: $0005 until MSXDOS.SYS lays its own. A boot code may put RAM into page 1
-; ($F368+3) and then call the BDOS -- frayd1.dsk's does, through $F37D, and the
-; CF-3300 answers it (scratchpad/fray_f37d.out). So: the disk ROM in for bdos_entry,
-; and the caller's page 1 (RAM, subslot 0, or this ROM) back after.
 ; boot_call0 -- step 5: the boot sector's code at $C01E with Cy = 0 ("custom boot"),
 ; under the DOS_TRY mark. 🔴 D-BASENTRUN's other half (2026-10-22): a boot loader may
 ; fall back to $4022 from THIS call too, not only from dos_handoff's -- facdemo5's
@@ -1575,24 +1570,10 @@ boot_call0:
                 pop     hl
                 ld      (BASENT_REQ), hl
                 ret
-br3_tmpl:
-br_bdos_tmpl:
-                push    af
-                ld      a, (SLTTBL3)
-                and     $0C                 ; the caller's page-1 subslot
-                ld      (BR_P1SV), a
-                pop     af
-                call    WA_SEG_ROM          ; register-transparent
-                call    bdos_entry
-                push    af
-                push    bc
-                ld      a, (BR_P1SV)
-                jp      WA_SEG_SET          ; the caller's page-1 subslot back, exactly: its pop bc /
-                                            ; pop af / ret return for us. D-DISKMSX2HOST: was "RAM again
-                                            ; iff the saved bits were 0" -- RAM is subslot 2 on MSX2
-                ds      2, 0                ; (the template keeps its 10 B: BR_P1SV stays put)
-br_p1sv_tmpl:   db      0
-br3_end:
+; (br3 -- br_bdos_tmpl, D-BOOTREGS: the page-3 BDOS bridge $F37D's old stub took with RAM in page 0,
+; for a boot code that puts RAM into page 1 and calls the BDOS, as frayd1.dsk's does -- removed by
+; D-COPYSLOW 2.2: the door is the CF-3300's CALLF now, and BR_CALLF -> BR_CALS gives the caller's page 1
+; back the same way; frayd1.dsk still BOTH-RUN.)
 
 ; --- S10.D: the RANDOM record engine's multiply (hk_dget). Moved from below the $7F7C
 ; pin (runtime.asm) by D-TPAP1, then from the $4E7E hole by D-BOOTREGS: both needed room.
@@ -4208,7 +4189,7 @@ p0_env_tab:
                 dw      $0024, BR_ENASLT ; ENASLT
                 dw      $0030, BR_CALLF ; RST 30 CALLF
                 ; (no $0005 entry -- D-BOOTP0, 2026-11-27: the CF-3300's page 0 has none at the boot code's
-                ;  entry; $F37D's stub still takes BR_BDOS with RAM in page 0, br3)
+                ;  entry; $F37D's door is a CALLF through the $0030 entry below -- D-COPYSLOW 2.1)
                 dw      $0038, INT_H_HIRAM ; maskable-int vector -> A-3 high-RAM handler
                                            ; (NOT page-1 int_h: page 1 is reclaimed by the TPA)
                 dw      0               ; end of table
