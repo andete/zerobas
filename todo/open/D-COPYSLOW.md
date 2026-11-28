@@ -643,3 +643,18 @@
         zerobas, page 0 = BIOS: reads $001C-$001E (CALSLT), the same $A8 values, HL = 0022. zerobas, page 0 = RAM: NEVER
         RETURNED (no window, no row) -- its BR_BDOS bridge path hung in this setup; moot once 2.1 replaces the door,
         but re-run the probe after 2.1 (the zerobas row must then match the CF's: the trap runs).
+      ✅ **STEP 2.1 BUILT (2026-11-28): the $F37D door is the CF-3300's -- F37D_DOOR at $F331, `RST 30h` / HOOK_SLOT /
+        bdos_entry / `RET`** (install_f37d, disk/kernel.asm); F37D_STUB's 28 B at $EFDA are free (the ROM template went
+        too). door_probe.py now gives the CF's rows on zerobas: $0030-$0032 read both times, our trap runs with page 0
+        = RAM.
+        🔴 IT NEEDED A SECOND FIX, IN THE CALLER'S CALLF: zerobas's page-0 BR_CALLF served an expanded slot through the
+        BIOS's CALLF, which maps the BIOS into page 0 for the call -- the MSX-DOS boot code's RDBLK of MSXDOS.SYS into
+        its DTA at $0100 wrote into the BIOS, and the boot was lost. It now goes to BR_CALS (D-CALSLTP0's page-0-RAM
+        CALSLT; a page-0 / page-3 target still takes the BIOS's). The old door had hidden this by taking BR_BDOS.
+        Subject suites green: test_bdosbasic, bdosf37d, bdos, dossession, bdos-cfhost; SDSNAT1C and frayd1.dsk
+        through the disk corpus: BOTH-RUN, rows identical to step 1a's (the two disks the old door was built for).
+        Left: br3 (br_bdos_tmpl, BR_BDOS / BR_P1SV) has no caller now -- dead RAM template, removed with 2.2's
+        RAM-code move.
+        🔴 APPARATUS: an ad-hoc debug run attached ~/Documents/msx/msx/disks/test.dsk DIRECTLY during the broken build
+        and destroyed its boot sector; restored from 51 identical temp copies (md5 86e840b8...), and two wrong
+        observations retracted (the "no boot code" after the BR_CALLF fix was the damaged image).

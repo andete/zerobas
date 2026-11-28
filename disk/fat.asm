@@ -1291,14 +1291,18 @@ br_callf_tmpl:
                 ex      (sp), hl            ; [target][past the operand]
                 ret                         ; called where it is
 br_cf_bios_tmpl:
+                ; D-COPYSLOW 2.1 (2026-11-28): an expanded slot goes to BR_CALS, the page-0-RAM
+                ; CALSLT (D-CALSLTP0), NOT the BIOS's CALLF: that one maps the BIOS into page 0
+                ; for the call, and a boot code's $F37D door (RST 30h, the CF-3300's) reading
+                ; MSXDOS.SYS into its DTA at $0100 then wrote it into the BIOS -- the boot lost it.
+                ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old).
                 pop     hl
                 pop     af
-                ex      (sp), hl
-                push    hl
-                ld      hl, $0030           ; CALLF
-                ld      (BR_TGT), hl
-                ld      hl, BR_CFOP
-                jp      BR_FRAME
+                ex      (sp), hl            ; [past the operand], HL = the caller's
+                ld      ix, (BR_CFOP + 1)   ; IX = the address
+                ld      iy, (BR_CFOP - 1)   ; IYH = the slot id (IYL: don't care)
+                jp      BR_CALS
+                ds      2, 0                ; (the template keeps its length: WA_SEG.. stay put)
 br2_end:
 
                 ; 🔴 NO PINS BETWEEN HERE AND $4C29 (2026-10-15). Thirteen `ds $49xx..$4C25

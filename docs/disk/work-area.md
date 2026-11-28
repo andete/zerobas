@@ -65,7 +65,7 @@ values and which addresses get written — never the CF-3300's code bytes.
 
 | What | CF-3300 | zerobas |
 |---|---|---|
-| `$F37D` (the BDOS door) | `JP $F331`: a 5-byte stub in the fixed area | `JP $EFDA`: `F37D_STUB`, 28 B, inside the CF's media-check buffer span |
+| `$F37D` (the BDOS door) | `JP $F331`: a 5-byte CALLF (`RST 30h`) through whatever page 0 holds at `$0030` | ✅ the same (step 2.1): `F37D_DOOR` at `$F331`, `RST 30h` / slot / `bdos_entry` / `RET` |
 | `$F371` / `$F374` | `JP $F327` / `JP $F32C`: two more 5-byte stubs ($F327-$F335, written once at boot) | left unwritten (`$C9`) |
 | `$F368` / `$F36B` / `$F36E` (MSX-DOS only) | `JP $DF57` / `$DF59` / `$DF70`: code under `$DF93`; `RET` under BASIC | `$F368` / `$F36B` → `WA_SEG` (`$DEB2`), the same kind of DOS-only code; `$F36E` unwritten |
 | `DRVTBL` +5 / +7 / +9 | the addresses of the three 512 B buffers ($EF95 / $ED95 / $EB95) | meant as driver trampolines (`DRV_TRAMP`) — a wrong reading; step 2 publishes the buffers |

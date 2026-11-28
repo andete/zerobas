@@ -121,32 +121,17 @@ def run():
         cpu = m.call("bdos_entry", c=fn, de=0xC0DA)
         check(cpu.a == 0x00, f"BDOS ${fn:02X} (no row): A = ${cpu.a:02X} (want $00, the CF-3300's answer)")
 
-    # --- slice 2: the $F37D stub (install_f37d) -----------------------------
-    for page0, label, want in ((0, "page 0 = the BIOS (a BASIC program)", "calslt"),
-                               (3, "page 0 = RAM (a boot code, MSX-DOS)", "bridge")):
-        m = Machine(ROM, SYM, rom_base=DISK_BASE)
-        m.poke(m.addr("HOOK_SLOT"), b"\x87")
-        m.call("install_f37d")
-        stub = m.addr("F37D_STUB")
-        log = []
-        m.trap(0x001C, lambda mach: log.append(("calslt", mach.cpu.iy >> 8, mach.cpu.ix,
-                                                mach.cpu.c, mach.cpu.de)))
-        m.trap("bdos_entry", lambda mach: log.append(("direct", mach.cpu.c, mach.cpu.de)))
-        # D-SDSBOOT (2026-11-07): with RAM in page 0 the stub takes BR_BDOS, the page-3
-        # bridge -- NOT $0005 (it took $0005 since D-TPAPTAIL): a boot code on all-RAM
-        # may overwrite its own page-0 RAM, and SDSNAT1C copies the BIOS's $0006 / $0007
-        # there (`jp $9898`). $0005 is trapped too: a regression to it reads "dos".
-        m.trap(0x0005, lambda mach: log.append(("dos", mach.cpu.c, mach.cpu.de)))
-        m.trap(m.addr("BR_BDOS"), lambda mach: log.append(("bridge", mach.cpu.c, mach.cpu.de)))
-        m.cpu.io_in = lambda port, p0=page0: (0xF0 | p0) if port & 0xFF == 0xA8 else 0xFF
-        m.call(stub, c=0x11, de=0xD020, ix=0x1234, iy=0x5678)
-        if want == "calslt":
-            ok = log == [("calslt", 0x87, m.addr("bdos_entry"), 0x11, 0xD020)]
-            ok = ok and m.cpu.ix == 0x1234 and m.cpu.iy == 0x5678
-        else:
-            ok = log == [("bridge", 0x11, 0xD020)]
-        check(ok, f"$F37D stub, {label}: {log} (want {want}; IX/IY kept "
-                  f"{m.cpu.ix:04X}/{m.cpu.iy:04X})")
+    # --- D-COPYSLOW 2.1: the $F37D door (install_f37d) -- a 5-byte CALLF at $F331, the CF-3300's ----------
+    # (scratchpad/door_probe.py: the CF's door runs whatever page 0 holds at $0030 -- no page-0 test, so the
+    # caller's CALLF does the slot work; the old 28 B stub's CALSLT / bridge rows went with it)
+    m = Machine(ROM, SYM, rom_base=DISK_BASE)
+    m.poke(m.addr("HOOK_SLOT"), b"\x87")
+    m.call("install_f37d")
+    door = m.addr("F37D_DOOR")
+    be = m.addr("bdos_entry")
+    want = bytes([0xF7, 0x87, be & 0xFF, be >> 8, 0xC9])
+    check(door == 0xF331 and m.peek(door, 5) == want,
+          f"$F37D door at ${door:04X} = {m.peek(door, 5).hex(' ')} (want $F331 = {want.hex(' ')})")
     # ... and the page-0 table lays the RST vectors ONLY -- no $0005 entry (D-BOOTP0, 2026-11-27: the CF-3300's
     # page 0 at the boot code's entry has vectors at $000C/$0014/$001C/$0024/$0030/$0038 and zeros elsewhere,
     # scratchpad/AE_bootp0_page0.out; D-BOOTREGS's $0005 -> BR_BDOS, pinned here until then, came from a misread trace)

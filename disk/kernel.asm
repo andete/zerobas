@@ -106,45 +106,26 @@ dsk_chan_ok:
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
-; --- D-BDOSBASIC slice 2: $F37D from a BASIC program (oracle; MSX2 TH CALSLT) ---
-; From a BASIC program page 1 is BASIC's own ROM, so a bare `JP bdos_entry` ran into
-; BASIC (the A = 2 of scratchpad/bdos_sfirst.out). $F37D now jumps to this page-3
-; stub. Page 0 is the BIOS (slot 0, the MSX standard) whenever BASIC runs: then
-; the stub calls bdos_entry through the BIOS's CALSLT ($001C) with this ROM's slot
-; (HOOK_SLOT), the caller's IX / IY kept, interrupts back on. Page 0 is NOT the
-; BIOS in a disk's boot code (RAM there) and under MSX-DOS -- and there page 1 is
-; already this ROM, so the stub jumps straight in, as $F37D always did.
-f37d_tmpl:
-                in      a, ($A8)
-                and     3                   ; page 0's primary slot
-                jp      nz, BR_BDOS         ; not the BIOS: the page-3 BDOS bridge (it pages
-                                            ; this ROM into page 1 and back; D-BOOTREGS).
-                                            ; 🔴 D-SDSBOOT (2026-11-07): this was `jp $0005`,
-                                            ; and a boot code on all-RAM writes its OWN page-0
-                                            ; RAM -- SDSNAT1C copies the BIOS's $0006 / $0007
-                                            ; (the VDP ports, $98 $98) there, so $0005 read
-                                            ; `jp $9898` and every BDOS call after it went
-                                            ; into the weeds (scratchpad/sdsboot_0005_zb.out).
-                                            ; The CF-3300's $F37D does not go through $0005
-                                            ; either. Under DOS page 1 is the TPA's RAM
-                                            ; (D-TPAPTAIL): the bridge restores it after.
-                push    ix
-                push    iy
-f37d_iy:        ld      iy, 0               ; high byte := HOOK_SLOT (install_f37d)
-                ld      ix, bdos_entry
-                call    $001C               ; CALSLT: AF / BC / DE / HL both ways
-                pop     iy
-                pop     ix
-                ei
-                ret
-f37d_end:
+; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---
+; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. Measured (2026-11-28,
+; scratchpad/door_probe.py): the CF-3300's door at $F331 reads page 0's $0030-$0032 and, with page 0 =
+; RAM holding our own trap at $0030, runs that trap -- a plain CALLF through whatever page 0 offers, no
+; page-0 test. The caller provides the CALLF: the BIOS from BASIC, MSX-DOS's page 0 (zerobas lays
+; BR_CALLF there, p0_env_tab) and a boot code's page 0 (the same table). It replaces D-BDOSBASIC's 28 B
+; stub at $EFDA (page-0 test -> CALSLT, else BR_BDOS), which sat in the CF's media-check buffer span.
+; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
 install_f37d:
-                ld      hl, f37d_tmpl
-                ld      de, F37D_STUB
-                ld      bc, f37d_end - f37d_tmpl
-                ldir
+                ld      hl, F37D_DOOR
+                ld      (hl), $F7           ; RST 30h (CALLF)
+                inc     hl
                 ld      a, (HOOK_SLOT)
-                ld      (F37D_STUB + f37d_iy - f37d_tmpl + 3), a
+                ld      (hl), a             ; this ROM's slot
+                inc     hl
+                ld      (hl), low bdos_entry
+                inc     hl
+                ld      (hl), high bdos_entry
+                inc     hl
+                ld      (hl), $C9           ; RET
                 jp      install_p1blit  ; D-P1RDBLK: dskio's page-1 bounce, every host
 ; 💰 D-DISKCARVE (2026-11-07): three BDOS bodies moved here from disk/runtime.asm's
 ; $782B..$7F7C region (15 B), which the int_h_hiram template's ENASLT fix needed

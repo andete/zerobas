@@ -175,8 +175,8 @@ init_p2:
                 ; FAT; see basic/sysvars.inc), so the JP form is free to install.
                 ld      a, $C3              ; JP opcode
                 ld      (SYSTEM), a
-                ld      hl, F37D_STUB       ; D-BDOSBASIC slice 2: via the page-3 stub
-                ld      (SYSTEM + 1), hl    ; $F37D = C3 <stub lo> <hi> (install_f37d)
+                ld      hl, F37D_DOOR       ; D-COPYSLOW 2.1: the CF-3300's $F331 door
+                ld      (SYSTEM + 1), hl    ; $F37D = JP $F331 (install_f37d lays the CALLF)
                 ; default the settable DTA to the MSX-DOS default ($0080) so a
                 ; SeqRead before any $1A behaves as MSX-DOS does.
                 call    dta_init            ; both DTA cells := $0080 (disk/driver.asm)

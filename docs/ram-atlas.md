@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-720 rows.
+721 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -96,11 +96,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB93-$DB93` | 1 |   | D:R B:MDR |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB94-$DB96` | 3 |   | D:R B:MD |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB97-$DB97` | 1 |   | D:R B:MD |   | D:R |   |   | D:R |   |  |
-| `$DB98-$DBA7` | 16 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DBA8-$DBA9` | 2 |   | D:R |   | D:R |   |   | D:MR |   |  |
-| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
-| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:MR |   |  |
-| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:MR |   |  |
+| `$DB98-$DBA9` | 18 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:R |   |  |
+| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:R |   |  |
+| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:R |   |  |
 | `$DBB4-$DBBB` | 8 |   | D:MDR B:MD |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBBC-$DBC5` | 10 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBC6-$DBCB` | 6 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
@@ -215,10 +214,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DE90-$DE90` | 1 |   | H:D B:D | B:D | H:D | H:D |   | H:D | H:D |  |
 | `$DE91-$DE91` | 1 |   | H:D | B:D | H:D | H:D |   | H:D | H:D |  |
 | `$DE92-$DE92` | 1 |   | H:D | H:D B:D | H:D | H:D |   | H:D | H:D |  |
-| `$DE93-$DEE6` | 84 |   | H:D | B:D | H:D | H:D |   | H:D | H:D | WA_SEG/WA_SEG_ROM, WA_SEG_RAM, WA_SEG_SET, BR3_RAM/BR_BDOS |
-| `$DEE7-$DEE7` | 1 |   | H:D | B:D | H:D | H:D |   | H:DR | H:D | BR_P1SV |
-| `$DEE8-$DF54` | 109 |   | H:D | B:D | H:D | H:D |   | H:D | H:D | BR5_RAM/BR_GO, BR_FRAME, BR_TGT, BR_FRM, BR_HL, BR_CFOP, BR6_RAM/BR_CALS |
-| `$DF55-$DF85` | 49 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD, BC_JPIX, BC_TMP |
+| `$DE93-$DF10` | 126 |   | H:D | B:D | H:D | H:D |   | H:D | H:D | WA_SEG/WA_SEG_ROM, WA_SEG_RAM, WA_SEG_SET, BR3_RAM/BR_BDOS, BR_P1SV, BR5_RAM/BR_GO, BR_... |
+| `$DF11-$DF19` | 9 |   | H:D | B:D | H:D | H:D |   | H:DR | H:D | BR_TGT, BR_FRM, BR_HL, BR_CFOP |
+| `$DF1A-$DF54` | 59 |   | H:D | B:D | H:D | H:D |   | H:D | H:D | BR6_RAM/BR_CALS |
+| `$DF55-$DF83` | 47 |   | H:D | H:D | H:D | H:D |   | H:D | H:D | BC_FIELD, BC_JPIX |
+| `$DF84-$DF85` | 2 |   | H:D | H:D | H:D | H:D |   | H:DR | H:D | BC_TMP |
 | `$DF86-$DF93` | 14 |   | H:D | H:D | H:D | H:D |   |   |   | DOS_RESV_TOP |
 | `$DF94-$DF94` | 1 |   | H:D | H:D |   |   |   |   |   |  |
 | `$DF95-$E293` | 767 |   |   |   |   |   |   |   |   |  |
@@ -358,8 +358,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFAF-$EFB3` | 5 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$EFB4-$EFB4` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   |  |
 | `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   |  |
-| `$EFB6-$EFD9` | 36 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$EFDA-$EFF5` | 28 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | F37D_STUB |
+| `$EFB6-$EFF5` | 64 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$EFF6-$EFF6` | 1 |   | H:D | B:D | H:D D:D |   |   | H:D D:D | H:D B:D | DSK_MEDIA |
 | `$EFF7-$EFFD` | 7 |   | H:D | B:D | H:D D:D |   |   | H:D D:D B:D | H:D B:D | FDC_IFF, FDC_CNT, FDC_LSEC, FDC_DEST, FDC_TRY |
 | `$EFFE-$F018` | 27 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | P1_BLIT |
@@ -373,7 +372,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F06E-$F073` | 6 | B:M | H:D | B:D | H:D D:D |   |   | H:M | H:MD B:M |  |
 | `$F074-$F075` | 2 | B:M | H:D | B:D | H:D D:D |   |   | H:M | H:MD |  |
 | `$F076-$F079` | 4 | B:M | H:D | B:D | H:D D:D |   |   | H:MD | H:MD |  |
-| `$F07A-$F07B` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:MDR | H:MDR | GP_SEC |
+| `$F07A-$F07B` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:DR | H:MDR | GP_SEC |
 | `$F07C-$F07D` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:MD | H:MD | GP_WITHIN |
 | `$F07E-$F07F` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S B:M | H:MD | H:MD | GP_CLUS |
 | `$F080-$F081` | 2 | B:M | H:D | B:D | b:D H:D D:D | b:D | b:S B:M | H:MD | H:MD | GP_CLIDX |
@@ -470,7 +469,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F323-$F323` | 1 |   | I:D H:R D:R B:D | I:D B:D | I:D H:R D:R | I:D H:D B:D |   | H:R D:R |   | DISKVE |
 | `$F324-$F324` | 1 |   | I:D H:R D:R B:D | I:D B:D | I:D H:R D:R | I:D H:D B:D |   | I:D H:R D:R | I:D | (in DISKVE) |
 | `$F325-$F326` | 2 |   | I:D D:R B:D | I:D B:D | I:D D:R | I:D B:D |   | D:R |   |  |
-| `$F327-$F335` | 15 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
+| `$F327-$F330` | 10 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
+| `$F331-$F335` | 5 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D | F37D_DOOR |
 | `$F336-$F336` | 1 |   | I:D D:D B:D | I:D B:D | I:D D:D B:D | I:D B:D |   |   |   |  |
 | `$F337-$F337` | 1 |   | I:D | I:D | I:D B:D | I:D |   |   |   |  |
 | `$F338-$F338` | 1 |   | I:D | I:D | I:D | I:D |   | H:D | H:D |  |
@@ -531,15 +531,16 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F4C5-$F4CA` | 6 |   |   |   | H:R |   |   |   |   |  |
 | `$F4CB-$F4D6` | 12 |   |   |   | H:DR |   |   |   |   |  |
 | `$F4D7-$F4DC` | 6 |   | H:R |   | H:DR |   |   |   |   |  |
-| `$F4DD-$F4F2` | 22 |   | H:DR |   | H:DR |   |   |   |   |  |
-| `$F4F3-$F4F4` | 2 |   | H:D |   | H:DR |   |   |   |   |  |
+| `$F4DD-$F4F0` | 20 |   | H:DR |   | H:DR |   |   |   |   |  |
+| `$F4F1-$F4F2` | 2 |   | H:DR |   | H:DR |   |   | H:D |   |  |
+| `$F4F3-$F4F4` | 2 |   | H:D |   | H:DR |   |   | H:D |   |  |
 | `$F4F5-$F4F8` | 4 |   | H:DR |   | H:DR |   |   | H:D |   |  |
 | `$F4F9-$F4FE` | 6 |   | H:D |   | H:DR |   |   | H:D |   |  |
-| `$F4FF-$F50C` | 14 |   | H:DR |   | H:DR |   |   | H:D |   |  |
-| `$F50D-$F50E` | 2 |   | H:DR |   | H:D |   |   | H:D |   |  |
-| `$F50F-$F516` | 8 |   | H:DR |   | H:R |   |   | H:D |   |  |
-| `$F517-$F51A` | 4 |   | H:R |   | H:R |   |   | H:DR |   |  |
-| `$F51B-$F51E` | 4 |   | H:R |   | H:R |   |   | H:R |   |  |
+| `$F4FF-$F506` | 8 |   | H:DR |   | H:DR |   |   | H:D |   |  |
+| `$F507-$F50C` | 6 |   | H:DR |   | H:DR |   |   | H:MDR |   |  |
+| `$F50D-$F50E` | 2 |   | H:DR |   | H:D |   |   | H:DR |   |  |
+| `$F50F-$F516` | 8 |   | H:DR |   | H:R |   |   | H:DR |   |  |
+| `$F517-$F51E` | 8 |   | H:R |   | H:R |   |   | H:R |   |  |
 | `$F51F-$F55A` | 60 |   |   |   |   |   |   |   |   |  |
 | `$F55B-$F55B` | 1 |   | H:D | H:D | H:D | H:D |   |   |   |  |
 | `$F55C-$F567` | 12 |   |   |   |   |   |   |   |   | LINEBUF/STRSCR, FOR_CUR/GFX_DEXP/PU_FDESC |
@@ -598,7 +599,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F74E-$F74F` | 2 |   | B:M |   |   | B:M |   |   |   | FN_DPTR |
 | `$F750-$F770` | 33 |   |   |   |   |   |   |   |   | FN_KEY, FN_TYP, FN_FEND, FN_SLOTP, FN_RTYPE, FN_PAREA/HORNER_G/MATH_T/PU_NUM/RND_LE/SQR... |
 | `$F771-$F771` | 1 |   |   |   |   |   |   | D:D B:D |   | CONOUT_CHAR |
-| `$F772-$F772` | 1 |   |   |   |   |   |   | H:D D:DR B:DR | H:D | PG_SV_A8 |
+| `$F772-$F772` | 1 |   |   |   |   |   |   | H:DR D:DR B:DR | H:D | PG_SV_A8 |
 | `$F773-$F7A4` | 50 |   |   |   |   |   |   |   |   | DEFT_PTR/PU_DIG/RDV_LINE, RDV_VAL, MATH_N/MATH_SIGN/RDV_ST/SQRT_K, MATH_RECIP/SQRT_ITER... |
 | `$F7A5-$F7A8` | 4 |   |   |   |   |   |   | D:D B:D |   | GFX_SDX, GFX_SDY, SV_OP, SV_STAT, CONIN_BUF, CONIN_MAX, CONIN_COUNT |
 | `$F7A9-$F7B6` | 14 |   |   |   |   |   |   |   |   | GFX_DTMP, RL_STAT, GFX_DSP, RL_LAST, RL_KEY, PLN_NUM, PLN_PTR, MRG_PTR, TKLNUM |
@@ -684,7 +685,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FCAE-$FCAE` | 1 |   |   |   |   |   |   |   | B:D | AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS, DISKOP_STATUS |
 | `$FCAF-$FCB0` | 2 |   | H:M | H:M | H:M | H:M |   | H:M | H:M B:M | SCRMOD |
 | `$FCB1-$FCC7` | 23 |   |   |   |   |   |   |   |   | GFX_B, GXPOS, GYPOS, GRPACX, GRPACY, GFX_DFB, GFX_DSCALE, GFX_DANGLE, RUNFLAG, EXPTBL, ... |
-| `$FCC8-$FCC8` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MDR D:R B:R | I:M H:MD B:M | SLTTBL3 |
+| `$FCC8-$FCC8` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MD D:R B:R | I:M H:MD B:M | SLTTBL3 |
 | `$FCC9-$FCD9` | 17 |   |   |   |   |   |   |   |   |  |
 | `$FCDA-$FCDB` | 2 |   | I:M | I:M |   |   |   |   |   |  |
 | `$FCDC-$FCE9` | 14 |   |   |   |   |   |   |   |   |  |
@@ -737,4 +738,4 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FFB1-$FFC9` | 25 |   |   |   |   |   |   |   |   | H_ERRO |
 | `$FFCA-$FFD8` | 15 |   | b:D | b:D | b:D | b:D |   |   |   |  |
 | `$FFD9-$FFFE` | 38 |   |   |   |   |   |   |   |   | LINENO_CEIL |
-| `$FFFF-$FFFF` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MDR D:R B:R | I:M H:MD B:M |  |
+| `$FFFF-$FFFF` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MD D:R B:R | I:M H:MD B:M |  |
