@@ -600,3 +600,19 @@
       🏗️ **JOOST 2026-11-28, $F371 / $F374: *"Leave unwritten, file it"*** -> [D-F371VEC](D-F371VEC.md) (TIER 6).
         So step 2's RAM-code plan: F37D_STUB -> a 5-byte door at $F331 (the CF's place; $F327-$F330 stay unwritten);
         P1_BLIT + WA_SEG -> a new home outside the CF's buffer spans; DRV_TRAMP dropped, DRVTBL +5 / +7 / +9 the buffers.
+      📏 **THE LAST PERSISTENT CELLS (2026-11-28, [drvswap_probe.py](../../scratchpad/drvswap_probe.py), [AE_drvswap.out](../../scratchpad/AE_drvswap.out); VALUES of the CF's per-command cells after each step of a session that idles -- REM, no disk -- and swaps drives -- DIR B:, a key, DIR A:, a key):**
+        DSK_CURDRV ($F022, the logical drive the one physical drive holds) -> **$F33F** on the CF: 00 -> 01 when the
+          "drive B:" prompt comes up, 01 -> 00 at the A: prompt; $F1C5 follows it at the same moment, $F246 once the key
+          is struck. zerobas's $F022 does NOT move for `DIR B:` at all -- D-DOSDRVBX's missing prompt, seen from RAM.
+          (Also: the working entry's $F2FE reads FF while the prompt is up.) Case 1: a CF home, $F33F.
+        DSK_STAMP ($EDBD, JIFFY at the last sector command, DSKCHG's clock) -> NO CF cell among the per-command spans
+          changes across an idle step or holds a JIFFY-like value: case 4 for these spans -- the CF's disk-change
+          decision does not keep a timestamp here (a counter elsewhere is not excluded; the hooks area was not read).
+        DSK_MEDIA ($EFF6) -> the DPB's media byte ($F196, DPB +1), which the CF rewrites on every command (the
+          per-kind sets: $F196-$F1A7 each step). Case 1.
+        BDOS_SRCHIDX (SNEXT's directory cursor) -> the working entry's root index at $F2FE (= $F2DC + 34: 2B / 2C as
+          the session goes on, FF during the prompt). Case 1.
+        FAT_ALLOCHINT -> a candidate: $F302-$F303, 00 00 until the first COPY, then CA 02 ($02CA, one past test.dsk's
+          last cluster) -- the allocator's scan end or hint. Step 3 (the FAT image) settles whether a hint stays.
+        DK_FCB_DRV is DISK_FCB +0, BASIC's search FCB: it goes with DISK_FCB to $F2B8 (above). Case 1.
+        So every persistent cell now has a CF home or a reason, and nothing more goes to Joost from this sweep.
