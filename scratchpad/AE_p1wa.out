@@ -1,0 +1,4 @@
+== National_CF-3300   (log /tmp/zerobas/tmp4qqnruh1)
+   15056/6456955/A8=558 writes in $4000-$FFFF during the page-1 DSKIO; addresses outside the probe's own and the two destinations, below $F380: $BFB8 $BFBA $CCC3-$CD0C(74) $EF95-$F17C(488) $F1BF-$F1C0(2) $F1C7
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmpwna_1me3)
+   1669/3064730/A8=6 writes in $4000-$FFFF during the page-1 DSKIO; addresses outside the probe's own and the two destinations, below $F380: $CCEF-$CD00(18) $E8AD-$EAAC(512) $ED85-$ED86(2) $EDBD-$EDBE(2) $EFF6-$EFFD(8)

@@ -474,3 +474,114 @@
       rigs moved to the slot formula. DSK_ENGTAB's ~750 B ($E4BF-$E7AC) are free for step 2.
       ⚠️ DISK ROM ROOM: check_disk_walls now says 88 B usable in all (largest hole 24 B) -- step 3's FAT image code will
       need a carve first.
+      🧭 JOOST 2026-11-28 (step 2's ordering problem -- zerobas's ~1 KB of state cells sit in the CF's buffer spans, the
+      CF keeps the same kinds at $F1A0-$F1C8 + the fixed area, which zerobas fills, and step 1b's freed $E4BF-$E7AC is
+      the CF's FAT-image span): "Measure per kind first" -- where the CF keeps EACH KIND of zerobas state (mount geometry,
+      the FAT engine's scratch, the BDOS / RDBLK / WRBLK cursors, the FDC cells, P1_BLIT, Disk BASIC's GET / PUT / FIELD /
+      COPY cells); each cell follows its CF counterpart, the rest goes back to him as a short list.
+      📏 **THE CF-3300'S STATE BY KIND (2026-11-28, bfiles_probe.py MFKIND, [AE_bfiles_kind.out](../../scratchpad/AE_bfiles_kind.out) + [AE_bfiles_kindb.out](../../scratchpad/AE_bfiles_kindb.out); one
+      Disk BASIC statement kind per step, the CF's writes outside its buffer spans, per byte in $F195-$F37F):** every kind
+      writes the same places, nothing else -- $F196-$F1A7 (the DPB's +1..+18: the MOUNT GEOMETRY lives IN THE DPB; zerobas
+      keeps FAT_* copies at $ECAD+), $F1BF-$F1C0 / $F1C6-$F1C7, $F23C-$F246 (the fixed-area cells zerobas already shares),
+      $F2B8-$F2C4 + $F2DC-$F2FF + $F302-$F30C (~60 B: the CF's KERNEL WORKING CELLS, used per kind -- zerobas never writes
+      them in these statements), $F33D-$F33F, $F355-$F356; and SAVE / LOAD write $DE90-$DEB4 -- FCB #0, a 7th 37 B slot
+      just below slot 1 (the claim + 25). zerobas: nothing outside the CF's buffer spans (its cells all sit inside them).
+      ➡️ Next: the zerobas side -- its cells per kind, and what it keeps in $F2B8-$F323 today -- then the mapping.
+      📏 **THE MSX-DOS SIDE BY KIND (2026-11-28, [doskinds_probe.py](../../scratchpad/doskinds_probe.py), [AE_doskinds.out](../../scratchpad/AE_doskinds.out); DIR / TYPE / COPY / REN /
+      DEL, the writes in $F195-$F37F per byte):** the CF-3300 writes the same places as under BASIC -- the DPB +1..+18,
+      $F1BF-$F1C0 / $F1C6-$F1C7, $F237-$F246, the kernel working cells $F2B8-$F30C, $F336, $F33F, $F355-$F356 -- and NO
+      separate cursor store: its BDOS cursors live in the USER's FCB (TPA). 🔮 "no separate cursor store": HIT. zerobas
+      writes only $F237, $F23B, $F23D-$F23E, $F304-$F308 there. So the CF's whole per-operation disk state is ~140 B (the
+      DPB + a few dozen fixed-area cells) where zerobas spends ~1 KB. ➡️ The zerobas side next: its cells per kind and
+      what it keeps in $F2B8-$F30C today.
+      📏 **WHAT THE CF'S KERNEL WORKING CELLS HOLD (2026-11-28, doskinds_probe.py VALUES=1, [AE_doskinds_val.out](../../scratchpad/AE_doskinds_val.out); work-area values read
+      after each MSX-DOS command):** $F2B8-$F2C4 = a WORKING NAME, a lead byte + the 11-byte 8.3 name (DIR B*.* left
+      "B??????????", TYPE "README  TXT", COPY "X       SYS") + a byte; $F2DC-$F2FF = a WORKING ENTRY / FCB copy (the
+      current file's size, cluster words, its root index 2B / 2C at +34); $F302-$F30C = pointers and flags ($F308 = $F195,
+      the DPB pointer; $F306 the dispatcher flag zerobas already shares; a $D5xx pointer). zerobas today keeps in
+      $F2B8-$F322 only $F306 (that flag), $F30D-$F30E (the date format) and INIT's stack (SP $F2EC, start-up only).
+      So the homes by kind: zerobas's search-name cells (FAT_NAMEPTR, BASIC's DISK_FCB) -> $F2B8; its directory /
+      cursor cells (BDOS_DIRSEC / DIROFF, the WRBLK / RDBLK cursors) -> the working entry $F2DC; the geometry -> the DPB.
+      🧭 JOOST 2026-11-28: "the one with no counterparts should be investigated further" -- a zerobas cell with no CF
+      counterpart is not just listed: each is investigated for WHY (the CF recomputes it / keeps it somewhere not yet
+      watched -- the user FCB, the stack -- / a zerobas-only mechanism such as P1_BLIT or the $F37D stub / real design
+      debt the CF does not need), and only those that are truly zerobas's own choice go to him, with the evidence.
+      📏 **THE ZEROBAS SIDE, INVENTORIED (2026-11-28, a read-only sweep of disk / basic / sub / sub2 against the three sym
+      files: 151 names in $E4BF-$F194, none unresolved).** By kind, against the CF homes measured above:
+        MATCHED -- the 2 sector buffers (-> $EB95 / $ED95, step 2); mount geometry, 7 cells (-> the DPB's own fields);
+        the search name and scan (FAT_NAMEPTR / DIRSEC / DIRREM, BDOS_SRCHIDX, BASIC's DISK_FCB -> $F2B8 + the working
+        entry); the directory position (BDOS_DIRSEC / DIROFF -> FCB +25); an open file's state (BDOS_WR*, -> the FCB).
+        TO INVESTIGATE (Joost: "investigated further") -- the FAT engine's transients (PARITY, BYTEIDX, B0 / B1,
+        WRTMP*); the RDBLK_* / WRBLK_* cursors (~20: within one call, or carried across calls?); FAT_ALLOCHINT,
+        FAT_DEFER / FCACHE, RND_HSEC (step 3's image may remove them); the FDC cells and DSK_MEDIA / CURDRV / STAMP
+        (partly $F237-$F239 / $F336 / $F33F); the RAM code P1_BLIT / F37D_STUB / DRV_TRAMP; the Disk BASIC statement
+        cells (GP_*, FLD_*, COPY_*, FILES_*, DSV_*, SCAN_*). The decisive question for most: does the value have to
+        SURVIVE between calls, or is it set and used within one -- a within-call cell needs no home of its own.
+        ALSO FOUND: basic/sysvars.inc declares a second, DEAD copy of the FAT / FREAD / FWR block at $EDFD-$EE37 (~59 B,
+        no code reads it -- the shared FAT bodies assemble only into disk.rom); FMT_GEOMSEL / FMT_SEC / FMT_DESC,
+        RRND_RECSEC / CLUSSEC, WRBLK_MULOP / MULN are declared and never used.
+      📏 **WHICH UNMATCHED CELLS MUST SURVIVE A CALL (2026-11-28, a read-only analysis of every read / write path, ~94 cells):**
+      60 PER-CALL (set and used within one call -- no home needed: registers, the stack, or the CF's kernel working cells
+      $F2B8-$F30C); 27 PERSISTENT; 5 BOOT-SET (DRV_TRAMP / F37D_STUB / P1_BLIT, and DBUF_PTR / MBUF_PTR -- written at INIT,
+      NEVER READ: dead); 2 UNCLEAR (WRBLK_CURVALID / CURSEC: a likely bug, filed D-WRBLK0STALE). The 27 persistent are almost
+      all an open file's state, which the CF keeps in the FCB: the BDOS SEQREAD / WRSEQ iterators (FAT_CURCLUS / CLUSSEC /
+      FIRSTCLUS, BDOS_RECIDX / BYTESLEFT / SEQREC, BDOS_WR*) -> the user's FCB +26..+35; SAVE ,A's writer + its entry
+      (FWR_*, FAT_FATSEC, FAT_DEFER's hold) and ASCII LOAD / MERGE's reader (FREAD_OFF / LEFT) -> FCB #0 at $DE90 (the CF's
+      LOAD / SAVE slot); FCH_RECLENS[ch] -> the FCB's record size (+14). Still to place: BDOS_SRCHIDX (SNEXT), FAT_ALLOCHINT,
+      DSK_STAMP / DSK_MEDIA / DSK_CURDRV, DK_FCB_DRV (the CF's fixed-area cells, or recomputed); RND_HSEC / FAT_DEFER's
+      dirty bit may go with step 3's image. The three RAM-code stubs are zerobas's C-BIOS mechanisms (DRV_TRAMP: MSXDOS.SYS
+      calls the driver while the disk ROM is unmapped; F37D_STUB: BDOS from BASIC; P1_BLIT: the page-1 RAM copy) -- next,
+      against what the CF does in the same situations.
+      📏 **DRVTBL ON BOTH (2026-11-28, [drvtbl_probe.py](../../scratchpad/drvtbl_probe.py), [AE_drvtbl.out](../../scratchpad/AE_drvtbl.out); the published table $F348-$F357 at A>, data cells):**
+        CF-3300: +0 87, +1 DF93 (DOS_RESV_TOP), +3 DD0E, +5 EF95, +7 ED95, +9 EB95, +11 0000, +13 F195 (DPBLIST), +15 AA --
+          +5 / +7 / +9 are the ADDRESSES OF ITS THREE 512 B BUFFERS (media check, data, directory), not driver entries.
+        zerobas (C-BIOS host): +0 87, +3 DD0E, +13 F195, +9 EAAD (WBUF) -- and C9 (power-on RAM) at +1..2, +5..8, +11..12,
+          +15: build_drvtbl runs only behind set_ramad's gate, not on this host.
+        So DRV_TRAMP rests on a WRONG GUESS (drvtbl_tmpl, disk/init.asm: "+5 DSKIO trampoline ...") -- on the CF nothing
+        can call through those entries (they point at buffers): no counterpart, case 4 (design debt). Step 2 publishes the
+        buffer addresses at +5 / +7 / +9 as the CF does (and +1 / +11 / +15), and DRV_TRAMP's 20 B go. The unwritten
+        fields are a published-table divergence today (a program reading DRVTBL sees $C9).
+      📏 **THE PUBLISHED VECTORS AND THE CF'S RAM-CODE SPANS (2026-11-28, [vectors_probe.py](../../scratchpad/vectors_probe.py), [AE_vectors.out](../../scratchpad/AE_vectors.out); the spans from [docs/ram-atlas.md](../../docs/ram-atlas.md)'s CF columns -- vector cell values and written ADDRESSES only, no code byte read):**
+        CF-3300, at A> and at Ok alike: $F37D JP $F331; $F371 JP $F327; $F374 JP $F32C. The atlas has $F327-$F335 (15 B)
+          written once at boot (H) and never again: THREE 5-BYTE STUBS in the fixed area -- the size of an inter-slot
+          CALLF + RET (zerobas's own DRV_TRAMP shape, F7 slot lo hi C9). zerobas: $F37D JP $EFDA (F37D_STUB, 28 B, in
+          the CF's media-check buffer span); $F371 / $F374 left C9 (power-on RAM) -- a published-vector divergence.
+        CF-3300 at A>: $F368 JP $DF57, $F36B JP $DF59, $F36E JP $DF70 -- DOS-only RAM code under DOS_RESV_TOP (the atlas:
+          $DF55-$DF93 written at boot); at Ok the opcodes are C9 (BASIC disables them, the same RAM is FCB slots 5 / 6
+          once BASIC claims $DE77). zerobas at A>: $F368 JP $DEB2, $F36B JP $DEB8 (WA_SEG, the same KIND of DOS-only
+          code under $DF93, at another address -- INT_H_HIRAM / BR1 / BR2 / WA_SEG span $DDAE-$DEC?); $F36E left C9.
+        So, by Joost's four cases:
+          F37D_STUB -- HAS a counterpart (the CF's $F331 door), case 1 by place: it belongs at $F331 in the fixed area,
+            not in the buffer span. Its SIZE is zerobas's choice: 28 B because zerobas's door tests page 0 (BIOS ->
+            CALSLT, else the page-3 bridge BR_BDOS: D-SDSBOOT, a boot code on all-RAM). The CF does it in 5 B, so
+            either its page 0 always offers a CALLF the stub can use, or its stub's target does the test -- which
+            is not observable without its code; a 5 B door + the test moved into the ROM side is a design option.
+          $F371 / $F374 -- no zerobas counterpart at all: two published vectors left unwritten (who calls them is
+            unmeasured).
+          DRV_TRAMP -- no CF counterpart (the DRVTBL finding above), design debt.
+          P1_BLIT (page-1 RAM byte store, every host, D-P1RDBLK) -- the CF's page-1 transfers under MSX-DOS can go through
+            the $F368 / $F36B segment hooks (its $DF57 code); under BASIC those hooks are RET, and the only other
+            boot-written code span in the fixed area is the 15 B above. How the CF stores a sector into page-1 RAM from
+            a BASIC-hosted loader (starsh2's case: the CF HAS the record at $4000) is unmeasured -- the next probe:
+            which addresses it writes in page 3 during that read (a code span written per call would show).
+      📏 **A PAGE-1 SECTOR READ FROM BASIC (2026-11-28, [p1wa_probe.py](../../scratchpad/p1wa_probe.py), [AE_p1wa.out](../../scratchpad/AE_p1wa.out); p1multi's own USR code -- a 2-sector DSKIO into $7E00 through CALSLT -- with marker stores around the call; written ADDRESSES and the $A8 write COUNT only):**
+        both land the data (the second sector's pattern at $8000: 07 .. EA, Cy 0).
+        CF-3300: 15 056 writes, $A8 written 558 times; outside the destinations: the stack ($CCC3-$CD0C, 74 B),
+          $BFB8 / $BFBA, its media-check buffer $EF95-$F17C (488 B: the BOUNCE), $F1BF-$F1C0, $F1C7. No RAM-code span
+          laid per call, and the only boot-written code span in the fixed area is $F327-$F335's three 5 B stubs: the CF
+          stores page-1 bytes through slot switches ~once a byte (558 for one 512-byte sector), from code that already exists.
+        zerobas: 1 669 writes, $A8 written 6 times: its sector buffer as the bounce ($E8AD, 512 B), P1_DEST, the FDC
+          cells; P1_BLIT copies the whole sector in one page-1 switch.
+        So P1_BLIT is case 3 -- a zerobas-only MECHANISM, and the faster one; it has no CF counterpart to sit at. Its
+        27 B (+ the WA_SEG bodies the same LDIR lays) sit in the CF's media-check buffer span ($EF95-$F194), which is
+        also the CF's BOUNCE buffer -- the place step 2 puts zerobas's own bounce.
+        (Instrument note: the CF-3300 writes $D3F0 / $D3F1 in pairs during boot -- SP $3000, $F374 -- so the probe
+        takes the LAST marker window; the first cut took the first and read "2 writes".)
+      🙋 **FOR JOOST -- THE RAM-CODE CELLS WITH NO PLACE OF THEIR OWN ON THE CF-3300 (the investigation's short list):**
+        1. F37D_STUB (28 B): the CF's door is a 5 B stub at $F331 (fixed area, $F327-$F335). Move it to $F331? It only
+           fits if it shrinks to 5 B (the page-0 test moving into the ROM side), else it needs another home.
+        2. P1_BLIT + WA_SEG (zerobas-only; the CF stores page-1 bytes one by one through the slot): keep the fast blit
+           and give it a home outside the CF's buffer spans, or copy the CF's per-byte way and drop the 27 B?
+        3. $F371 / $F374 (JP $F327 / $F32C on the CF, at A> and at Ok): zerobas leaves them C9. Publish them? (what
+           calls them is unmeasured.)
+        DRV_TRAMP needs no question: it rests on a wrong reading of DRVTBL, and step 2 drops it.

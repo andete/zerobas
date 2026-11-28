@@ -1,4 +1,4 @@
-- [ ] **DISK BASIC: THE CF-3300 OPENS DISK FILES ONLY AS #1-#6 ("Bad file number" for #7+, EVEN WITH MAXFILES=15); ZEROBAS OPENS
+- [x] **DISK BASIC: THE CF-3300 OPENS DISK FILES ONLY AS #1-#6 ("Bad file number" for #7+, EVEN WITH MAXFILES=15); ZEROBAS OPENS
       ALL 15 (D-DISKFNUM6).**
       🎚️ TIER 6 — every error (a program that opens a disk file as #7 or higher errors on the reference and runs here).
       🤖 **AUTONOMOUS** — black box, the CF-3300 the reference; screen only.

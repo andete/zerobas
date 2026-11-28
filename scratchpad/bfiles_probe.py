@@ -208,6 +208,15 @@ if MFTAB:    # FILTAB ($F860): does the CF fill MS-BASIC's per-channel pointer t
     MF15 = True
     STEPS = [("mf", "MAXFILES=2"), ("o1", 'OPEN "F1.TXT" FOR OUTPUT AS #1'), ("o2", 'OPEN "F2.TXT" FOR OUTPUT AS #2'),
              ("cl", "CLOSE")]
+MFKIND = os.environ.get("MFKIND") == "1"
+if MFKIND:   # Joost "Measure per kind first": one Disk BASIC statement KIND per step; the per-step writes OUTSIDE the
+    MF15 = True   # CF's buffers ($DF94-$F194) and BASIC's own areas are where the CF keeps that kind's state
+    STEPS = [("cs", "CLEAR 500:MAXFILES=2"),
+             ("op", 'OPEN "S.TXT" FOR OUTPUT AS #1:PRINT #1,"HELLO":CLOSE'),
+             ("rn", 'OPEN "R.DAT" AS #2 LEN=32:FIELD #2,32 AS R$:LSET R$="X":PUT #2,3:GET #2,1:CLOSE'),
+             ("fi", 'FILES "S*.*"'), ("na", 'NAME "S.TXT" AS "T.TXT"'), ("ki", 'KILL "T.TXT"'),
+             ("sv", 'SAVE "P.BAS"'), ("ld", 'LOAD "P.BAS"'), ("cp", 'COPY "P.BAS" TO "Q.BAS"'),
+             ("df", "PRINT DSKF(0)")]
 if os.environ.get("MFCRT") == "1":   # a NON-disk device at #7: is the number limit the disk's or BASIC's?
     MF15 = True
     STEPS = [("mf", "MAXFILES=15"), ("o7", 'OPEN "CRT:" FOR OUTPUT AS #7'), ("p7", 'PRINT #7,"YY"'),
@@ -226,6 +235,8 @@ if MF15:   # exact bytes in the two spans of interest, 16 B blocks elsewhere (ke
            "if {($a >= BYTELO && $a <= 0xDF93) || ($a >= 0xE580 && $a <= 0xE59F)} "
            "{ dict incr ::cells \"$::step:B$a\" } else { dict incr ::cells \"$::step:[expr {$a >> 4}]\" } }\n")
 CMD = CMD.replace("BYTELO", "0xDC00" if (MFFLAG or MFIN) else "0xDE77")
+if MFKIND:   # the CF's state per KIND: bytes in its DPB + fixed area, $F195-$F37F
+    CMD = CMD.replace("($a >= 0xE580 && $a <= 0xE59F)", "($a >= 0xF195 && $a <= 0xF37F)")
 if MFCTRL:   # the slots might sit anywhere in the claim: bytes up to TXTMAX, not just to $DF93
     CMD = CMD.replace("$a <= 0xDF93", "$a <= 0xE7AD")
 for m in machines:
@@ -290,7 +301,7 @@ for m in machines:
         ro = os.path.join(td, "ro.dsk")
         subprocess.run(["cp", SRC, ro], check=True)
         os.chmod(ro, 0o444)   # openMSX mounts a read-only image write-protected (probes/disk/build_bdosxe_disk.py)
-        if not (MFFULL or MFDFULL or MFAPP or MFAPP2 or MFIN3 or MFIN4 or MFIN7 or os.environ.get("MFIN2") == "1"):
+        if not (MFFULL or MFDFULL or MFAPP or MFAPP2 or MFIN3 or MFIN4 or MFIN7 or MFKIND or os.environ.get("MFIN2") == "1"):
             hook += f"  if {{$tag eq \"p2\"}} {{diska {{{ro}}}}}\n"
     tcl = tcl.replace(a, hook + a)
     tcl = tcl.replace("$::tries > 240", "$::tries > 12000")
@@ -342,7 +353,7 @@ for m in machines:
                     st_ = a_
                 pv_ = a_
             runs_.append((st_, pv_))
-            print(f"   {step:4s} bytes written in {'$DC00' if MFFLAG else '$DE77'}-$DF93 / $E580-$E59F: " +
+            print(f"   {step:4s} bytes written in {'$DC00' if MFFLAG else '$DE77'}-$DF93 / {'$F195-$F37F' if MFKIND else '$E580-$E59F'}: " +
                   " ".join(f"${lo:04X}-${hi:04X}" if hi > lo else f"${lo:04X}" for lo, hi in runs_))
     for step in order[1:]:
         blks = per.get(step, {})

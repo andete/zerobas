@@ -1,0 +1,22 @@
+== National_CF-3300   (log /tmp/zerobas/tmp2c42s6z7)
+   dir   $F195+: $F196-$F1A7 $F1BF-$F1C0 $F1C7 $F237-$F239 $F23B $F23D-$F242 $F245-$F246 $F2B8-$F2C4 $F2DC $F2E1 $F2FE-$F2FF $F304-$F30C $F336 $F33F $F355-$F356
+         below, outside the buffers: $F190-$F19F
+   type  $F195+: $F196-$F1A7 $F1BF-$F1C0 $F1C7 $F237-$F239 $F23B $F23D-$F246 $F2B8-$F2C4 $F2DC-$F2EF $F2F2-$F2FF $F304-$F306 $F30C $F336 $F33F $F355-$F356
+         below, outside the buffers: $F190-$F19F
+   copy  $F195+: $F196-$F1A7 $F1BF-$F1C0 $F1C6-$F1C7 $F237-$F239 $F23B-$F246 $F2B8-$F2C4 $F2DC-$F2FF $F302-$F30C $F336 $F33F $F355-$F356
+         below, outside the buffers: $F190-$F19F
+   ren   $F195+: $F196-$F1A7 $F1BF-$F1C0 $F1C6-$F1C7 $F237-$F239 $F23B-$F23C $F23F-$F242 $F245-$F246 $F2B8-$F2DC $F2E1 $F2FE-$F2FF $F304-$F306 $F30C $F336 $F33F $F355-$F356
+         below, outside the buffers: $F190-$F19F
+   del   $F195+: $F196-$F1A7 $F1BF-$F1C0 $F1C6-$F1C7 $F237-$F239 $F23B-$F23C $F245-$F246 $F2B8-$F2C4 $F2DC $F2E1 $F2FE-$F2FF $F304-$F306 $F30C $F336 $F33F $F355-$F356
+         below, outside the buffers: $F190-$F19F
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmpcxlwuqll)
+   dir   $F195+: $F237 $F23B $F23D-$F23E $F304-$F308
+         below, outside the buffers: -
+   type  $F195+: $F237 $F23B $F23D-$F23E $F304-$F306
+         below, outside the buffers: -
+   copy  $F195+: $F237 $F23B $F23D-$F23E $F304-$F308
+         below, outside the buffers: -
+   ren   $F195+: $F237 $F23B $F304-$F306
+         below, outside the buffers: -
+   del   $F195+: $F237 $F23B $F304-$F306
+         below, outside the buffers: -
