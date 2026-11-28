@@ -616,3 +616,17 @@
           last cluster) -- the allocator's scan end or hint. Step 3 (the FAT image) settles whether a hint stays.
         DK_FCB_DRV is DISK_FCB +0, BASIC's search FCB: it goes with DISK_FCB to $F2B8 (above). Case 1.
         So every persistent cell now has a CF home or a reason, and nothing more goes to Joost from this sweep.
+      🔴 **A SNAG IN RULING (1), FOUND PLANNING STEP 2 (2026-11-28):** a 5-byte RAM door can enter the disk ROM only by CALLF
+        (`RST 30h` / slot / address / `RET`), and CALLF needs a working $0030 in page 0. zerobas's 28 B door tests page 0
+        precisely because of a boot code running with page 0 = RAM (SDSNAT1C, D-SDSBOOT: there `jp $0005` sent every BDOS
+        call into the weeds) -- so "the page-0 test moved into the ROM side" cannot be reached from 5 B in that case.
+        The CF-3300 does run that disk; HOW its 5 B door copes is not observable without its code (and SDSNAT1C's page-0
+        RAM may hold copied BIOS bytes, so it is not read either). Back to Joost with options (below).
+      🧭 **STEP 2, THE PLAN (commits, in order; each a RAM-address move, so each FULL-gated):**
+        2.1 the door: $F37D -> $F331 (per Joost's answer to the snag); F37D_STUB's 28 B leave $EFDA.
+        2.2 P1_BLIT + WA_SEG to their new home (outside $DF94-$F194; a span the CF leaves idle on both boots).
+        2.3 the cells in $EF95-$F194 (the FDC cells, DSK_MEDIA -> DPB +1) leave; zerobas's bounce becomes $EF95.
+        2.4 the cells in $EB95-$EF94 (RDBLK / WRBLK / BDOS cursors -> FCB / $F2DC; DSK_STAMP; P1_DEST) leave; then
+            WBUF -> $EB95 and SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95.
+        2.5 DRVTBL published as the CF does on EVERY host (+1 DF93-N, +5 / +7 / +9 the three buffers, +11 0000, +15 AA),
+            above set_ramad's gate; DRV_TRAMP and drv_targets go.
