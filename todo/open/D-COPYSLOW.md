@@ -630,3 +630,16 @@
             WBUF -> $EB95 and SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95.
         2.5 DRVTBL published as the CF does on EVERY host (+1 DF93-N, +5 / +7 / +9 the three buffers, +11 0000, +15 AA),
             above set_ramad's gate; DRV_TRAMP and drv_targets go.
+      📏 **THE SNAG MEASURED AWAY (2026-11-28, Joost: *"Is there no way to figure this out correctly?"* / *"the bdos region does not have the RST 30 entry?"*; [door_probe.py](../../scratchpad/door_probe.py) + [door_probe.asm](../../scratchpad/door_probe.asm), [AE_door.out](../../scratchpad/AE_door.out)):**
+        our own code calls $F37D (BDOS 12) from BASIC twice -- page 0 the BIOS, then page 0 switched to RAM holding OUR
+        trap at $0030 and an interrupt acknowledger at $0038 -- recording the ADDRESSES read in $0000-$003F and the VALUES
+        written to $A8 (no reference byte, no PC).
+        CF-3300, page 0 = BIOS: reads $0030-$0032, $A8 := F0 F0 FC F0 F0 F0, returns HL = 0022.
+        CF-3300, page 0 = RAM: reads $0030-$0032 and OUR TRAP RUNS -- the BDOS is never reached.
+        So the CF's 5-byte door is a plain CALLF (RST 30h) through whatever page 0 holds at $0030, with no page-0 test:
+        under MSX-DOS the BDOS region's page 0 carries the CALLF entry; a boot code on all-RAM must leave one too (and
+        SDSNAT1C runs on the CF, so it does -- D-SDSBOOT broke on $0005, not $0030). Ruling (1), "Shrink to 5 B at
+        $F331", IS the CF's behaviour; the snag is gone, step 2.1 is a CALLF door.
+        zerobas, page 0 = BIOS: reads $001C-$001E (CALSLT), the same $A8 values, HL = 0022. zerobas, page 0 = RAM: NEVER
+        RETURNED (no window, no row) -- its BR_BDOS bridge path hung in this setup; moot once 2.1 replaces the door,
+        but re-run the probe after 2.1 (the zerobas row must then match the CF's: the trap runs).

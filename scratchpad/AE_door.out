@@ -1,0 +1,10 @@
+== National_CF-3300   (log /tmp/zerobas/tmpn97h1xji)
+   WIN mode=255 reads= a8=
+   WIN mode=255 reads= a8=
+   WIN mode=1 reads=30 31 32 a8=F0 F0 FC F0 F0 F0
+   WIN mode=0 reads=30 31 32 a8=
+   |   [M 1  90  0  0 22]
+   |   [M 0  0  48  0 22]
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmp3jn6gu33)
+   WIN mode=1 reads=1C 1D 1E a8=F0 F0 FC F0 F0 F0
+   |   [M 1  90  0  0 22]
