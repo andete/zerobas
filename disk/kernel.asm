@@ -91,6 +91,18 @@ bb_conout:
                 call    conout_body         ; E = the character (AF kept)
                 ld      a, e                ; the references leave it in A
                 ret
+; dsk_chan_ok -- a DISK file opens only as #1-#6: the CF-3300's six FCB slots (measured: with MAXFILES=15, OPEN of
+; a disk file AS #7 or #15 is "Bad file number", 52, even with nothing else open; "CRT:" AS #7 opens -- D-DISKFNUM6,
+; D-COPYSLOW step 1b). hk_fmake's (the other three check in hk_openfind, fat.asm): returns when FCH_ACTIVE < 7; otherwise drops its
+; own return and fails the OPEN with 52 pending (sub2's fo_fail releases the channel and raises it).
+dsk_chan_ok:
+                ld      a, (FCH_ACTIVE)
+                cp      7
+                ret     c
+                pop     af                  ; not returning: the OPEN fails here
+                ld      a, 52
+                ld      (DISKOP_ERR), a
+                jp      hfm_fail            ; (sited in the $4E4B pad for room)
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
@@ -1838,10 +1850,15 @@ k_55E6:
 ; 📍 D-COPYALL (2026-11-06): MOVED HERE from the $5602..$5E10 fill, which COPY's
 ; every-match walk outgrew by 56 B; entered only by call / jp, so it can live
 ; in any hole.
-; dout_row -- A = channel -> HL = its engine row. Clobbers A, DE.
+; dout_row -- A = channel (1..6) -> HL = its FCB slot. Clobbers A, DE.
+; 🔁 D-COPYSLOW step 1b (2026-11-28, scratchpad/AE_bfiles_u1.out / AE_bfiles_u2.out): the CF-3300's SIX 37-byte FCB
+; slots, slot n = (the disk claim) + 62 + 37*(n-1) -- $DEB5.. on a plain boot, $E4CB.. with CTRL held, both measured;
+; the slot IS the file number. The 50 B rows of DSK_ENGTAB (TXTMAX-based, 15 of them) are gone.
 dout_row:
-                ld      hl, TXTMAX-(FCH_CEIL+1)*FCH_STATESZ
-                ld      de, FCH_STATESZ
+                push    af
+                call    dout_slot0          ; HL = slot 0 (37 below slot 1)
+                pop     af
+                ld      de, 37
 drw_lp:
                 add     hl, de
                 dec     a
@@ -2351,11 +2368,6 @@ cr_end:
 ; in the chain; the sector in it is derived from the random record (dwr_secidx), no longer stored (DOUT_SECIDX).
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
 DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
-DOUT_DIRSEC     equ     DOUT_FLG+6      ; the directory entry: its sector,
-DOUT_DIROFF     equ     DOUT_FLG+8      ; and its offset in it
-    IF DOUT_DIROFF+2 > FCH_STATESZ
-                db      DOUT_ROW_FIELDS_OVERRUN_FCH_STATESZ
-    ENDIF
 ; 📍 In the $5602..$5FE4 fill, beside hk_ochk / close_read.
 ; ⏱ INTERRUPTS ON AT ENTRY (`ei`), which hk_kill's note said a long body here
 ; would need. A hook is entered with them OFF; the driver's fdc_di_save /
@@ -2395,11 +2407,13 @@ dout_pos:
 ; read the wrong bytes).
 dout_blk:
                 push    de
+                call    dout_slot0
+                ex      de, hl              ; DE = slot 0
                 push    ix
                 pop     hl
-                ld      de, -(TXTMAX-(FCH_CEIL+1)*FCH_STATESZ)
-                add     hl, de              ; HL = the row's offset in DSK_ENGTAB
-                ld      de, FCH_STATESZ
+                or      a
+                sbc     hl, de              ; HL = the slot's offset from slot 0: channel x 37
+                ld      de, 37
                 xor     a
 dbk_ch:
                 or      a
@@ -2433,7 +2447,7 @@ dout_open:
                 ld      hl, DISK_FCB_NAME
                 call    ldir_11
                 ex      de, hl
-                ld      b, DOUT_DIROFF+2-12 ; +12..: zero
+                ld      b, 37-12            ; +12..+36: zero (the FCB; step 1b: nothing past it)
 dop_z:
                 ld      (hl), a
                 inc     hl
@@ -2480,6 +2494,7 @@ dout_dirpos:
 ; oo_fail raises it).
 hk_fmake:
                 ei
+                call    dsk_chan_ok         ; #7+: Bad file number (step 1b; SAVE ,A's channel 0 passes)
                 ld      a, (FCH_ACTIVE)
                 or      a
                 jr      z, hk_asav          ; no channel: SAVE"name",A (below)
@@ -5992,11 +6007,8 @@ hrunc_h:
                 jr      nz, hrh_him
                 ld      hl, CTRL_HIMEM - GETWRK_AREA
 hrh_him:
-    IF DISK_HIMEM > TXTMAX-FCH_CEIL*FCH_STATESZ
-                db      DISK_HIMEM_ABOVE_THE_ENGINE_TABLE   ; rows 1..FCH_CEIL must stay reserved
-    ENDIF
-    IF CTRL_HIMEM > TXTMAX-FCH_CEIL*FCH_STATESZ
-                db      CTRL_HIMEM_ABOVE_THE_ENGINE_TABLE   ; the CTRL boot's too (disk/init.asm)
+    IF DISK_HIMEM + 62 + 6*37 > $DF93
+                db      SIX_FCB_SLOTS_PAST_DOS_RESV_TOP     ; step 1b: the slots end at DOS_RESV_TOP, as the CF's
     ENDIF
                 push    hl                  ; Disk BASIC's HIMEM, for when init_p2 returns
                 ld      hl, DOS_RESV_TOP - GETWRK_AREA
@@ -6471,7 +6483,7 @@ hkk_open_check:
                 ld      b,1                 ; B = channel
 hoc_loop:
                 ld      a,b
-                cp      16                  ; FCH_MODES is [0..FCH_CEIL=15]
+                cp      7                   ; disk channels are #1-#6 (step 1b: the six FCB slots)
                 ret     nc                  ; walked them all: none open (CF=0)
                 ld      hl,FCH_MODES
                 ld      e,b

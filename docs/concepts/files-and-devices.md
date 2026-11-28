@@ -231,18 +231,30 @@ page 1 since 2026-11-03), anything else is
 a disk name.
 
 Channel blocks are carved out of free memory when `MAXFILES` is set, 265 bytes
-each plus 2 bytes of table; `fch_ctx_addr` finds one, and `VARPTR(#n)`
+each plus 2 bytes of table. That table is MS-BASIC's own: the word at `FILTAB`
++ 2 × n is block n's address, filled again at every `CLEAR` and `MAXFILES`, as
+the CF-3300 fills it (since 2026-11-28; until then zerobas reserved it but left
+it stale). `fch_ctx_addr` finds a block, and `VARPTR(#n)`
 (`ev_ff_varptrch` in [basic/expr.asm](../../basic/expr.asm)) returns it.
 `OPEN` writes the header through `t_fch_hdr` in
 [sub/fatprim.asm](../../sub/fatprim.asm). Mode, record length and last record
 sit in fixed per-channel tables (`FCH_MODES`, `FCH_RECLENS`, `FCH_RECNOS` in
 [basic/sysvars.inc](../../basic/sysvars.inc)).
 
-Each disk channel's 50-byte row of `DSK_ENGTAB`, which the disk ROM reserves
-at start-up by lowering `HIMEM` by 750 bytes, the way the CF-3300 reserves its
-own work area, holds an MSX-DOS file control block that the disk ROM keeps:
-for every disk mode since S10.C (2026-10-15), so a channel switch copies no
-state, only a random channel's record. Reading disk text (the Ctrl-Z rule, the
+Each disk channel has one 37-byte MSX-DOS file control block, in the place the
+CF-3300 keeps it: six slots, 62 bytes above the `HIMEM` the disk ROM sets at
+start-up ($DEB5, $DEDA, ... $DF6E; $E4CB, ... when CTRL is held at power-on, the
+one-drive start), the slot being the file number -- so a disk file opens only as
+`#1` to `#6`, and `#7` and up are `Bad file number` there too. The block's
+header points back at its file control block (bytes 1 and 2); while a file is
+written the clusters live in the file control block's own fields (the first at
++26, the one being filled at +28, its place in the chain at +30, the directory
+entry's index at +25), and while one is read the block's byte 3 holds the one
+character read ahead and byte 6 the place of the last one fetched. Until
+2026-11-28 each channel had a 50-byte row of zerobas's own (`DSK_ENGTAB`, 750
+bytes under the text ceiling) with those values past the file control block;
+the measurements and the steps are in
+[todo/open/D-COPYSLOW.md](../../todo/open/D-COPYSLOW.md). Reading disk text (the
 line feed, a numeric item, `EOF`'s look-ahead) is `hk_chin` in
 [disk/fat.asm](../../disk/fat.asm), reached once per byte through `$FE8A` as
 on the CF-3300; the bytes are read 256 at a time into the block's record.

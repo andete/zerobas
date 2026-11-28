@@ -65,8 +65,9 @@ def build():
 
 
 def row_addr(s, ch=CHAN):
-    """dout_row's arithmetic, derived from the published cells, not copied."""
-    return s["TXTMAX"] - (s["FCH_CEIL"] + 1) * s["FCH_STATESZ"] + ch * s["FCH_STATESZ"]
+    """dout_row's arithmetic (D-COPYSLOW step 1b: the CF-3300's 37 B FCB slots from the disk claim + 62), with the
+    rig's claim cells as the plain boot leaves them -- CLAIM_D = GETWRK_AREA (no foreign claim), DRVCNT = 2."""
+    return s["DISK_HIMEM"] + 62 + 37 * (ch - 1)
 
 
 def lay_file(data):
@@ -94,8 +95,10 @@ class Rig:
         m.poke(s["FCH_MODES"] + CHAN, mode)
         m.poke(s["FCH_RDMODE"], 1)      # LINE INPUT #: the line rule
         m.poke(s["DISKOP_ERR"], 0x99)   # stale: hk_chin must clear it
+        m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])    # the plain boot's claim cells (dout_slot0 reads them)
+        m.poke(s["DRVCNT"], 2)
         row = self.row = row_addr(s)
-        m.poke(row, bytes(s["FCH_STATESZ"]))
+        m.poke(row, bytes(37))
         m.poke(row + 14, 1)                                  # RS = 1
         m.poke(row + 16, len(data).to_bytes(4, "little"))    # the size
         m.poke_w(row + 26, FIRST)                            # the first cluster
@@ -321,16 +324,16 @@ def run():
         r.m.poke(r.row + 36, 0x12)                 # LOC's top byte (D-RECBIG)
         # a SECOND channel, live instead: its row must be the one read
         r2 = row_addr(sym, 2)
-        r.m.poke(r2, bytes(sym["FCH_STATESZ"]))
+        r.m.poke(r2, bytes(37))
         r.m.poke(r2 + 16, (12345).to_bytes(4, "little"))
         r.m.poke(r2 + 33, (777).to_bytes(3, "little"))
         r.m.poke(sym["FCH_MODES"] + 2, mode)
-        before = bytes(r.m.peek(r.row, sym["FCH_STATESZ"])) + bytes(r.m.peek(BLOCK, 265))
+        before = bytes(r.m.peek(r.row, 37)) + bytes(r.m.peek(BLOCK, 265))
         vals = {}
         for op in (6, 8):
             cpu = r.m.call("hk_chin", a=op)
             vals[op] = (cpu.de << 16) | cpu.hl
-        after = bytes(r.m.peek(r.row, sym["FCH_STATESZ"])) + bytes(r.m.peek(BLOCK, 265))
+        after = bytes(r.m.peek(r.row, 37)) + bytes(r.m.peek(BLOCK, 265))
         tag = f"mode {mode}, size {size}, RR {rr}"
         report(f"op 6 LOF ({tag}): the row's +16..19, 32 bits", vals[6] == size,
                f"got {vals[6]}")

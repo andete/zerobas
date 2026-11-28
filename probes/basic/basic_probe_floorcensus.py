@@ -36,6 +36,8 @@ STACK_WINDOW = (-4, 24)       # a write at SP-4 .. SP+23 is the stack's
 ALLOW = ("sacc", "sate", "str_body", "sfs_", "sg_", "sh_", "she_", "shf_", "heap_",
          "strheap",                          # the string heap and its GC
          "t_fch_hdr", "fhd_", "fch_", "cas_", "clr_",   # channel blocks, tape buffer
+         "ftf_",                             # MS-BASIC's file table FILTAB (D-COPYSLOW step 1a
+                                             # commit 6: block n's address, filled at CLEAR / MAXFILES)
          "ef_")                              # FOR frames: the control-frame pool, which
                                              # shares program RAM with the stack
 

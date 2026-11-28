@@ -12,7 +12,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Scenarios:** `dos`: test.dsk, 70 s, keys 16 s '⏎', 21 s 'DIR MSXDOS.SYS⏎', 26 s 'COPY MSXDOS.SYS X.SYS⏎', 32 s 'BASIC⏎', 44 s 'OPEN"Y.TXT"FOR OUTPUT AS', 52 s '10 A$=STRING$(50,65):B$='; `basic`: test720.dsk, 45 s, keys 10 s '⏎', 16 s 'OPEN"Y.TXT"FOR OUTPUT AS', 24 s '10 A$=STRING$(50,65):B$='; `plain`: no disk, 30 s, keys 10 s '10 A$=STRING$(50,65):B$='
 
-> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3476, ZBD dos 3437, ZBD basic 3437.
+> **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
 720 rows.
 
@@ -96,8 +96,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB93-$DB93` | 1 |   | D:R B:MDR |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB94-$DB96` | 3 |   | D:R B:MD |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB97-$DB97` | 1 |   | D:R B:MD |   | D:R |   |   | D:R |   |  |
-| `$DB98-$DBA5` | 14 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DBA6-$DBA9` | 4 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$DB98-$DBA7` | 16 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$DBA8-$DBA9` | 2 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
 | `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:MR |   |  |
 | `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:MR |   |  |
@@ -114,9 +114,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DBF6-$DBFD` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:DR B:DR |   |  |
 | `$DBFE-$DBFF` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$DC00-$DC60` | 97 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DC61-$DC61` | 1 |   | D:R |   | D:R | B:D |   | D:R | B:D |  |
-| `$DC62-$DC62` | 1 |   | D:R B:D |   | D:R | B:D |   | D:R | B:D |  |
-| `$DC63-$DC64` | 2 |   | D:R B:D |   | H:D D:R | H:D B:D |   | D:R | B:D |  |
+| `$DC61-$DC61` | 1 |   | D:R |   | D:R | B:D |   | D:R | B:MD |  |
+| `$DC62-$DC62` | 1 |   | D:R B:D |   | D:R | B:D |   | D:R | B:MD |  |
+| `$DC63-$DC64` | 2 |   | D:R B:D |   | H:D D:R | H:D B:D |   | D:R | B:MD |  |
 | `$DC65-$DC65` | 1 |   | D:R B:D |   | H:D D:R | H:D B:MD |   | D:R |   |  |
 | `$DC66-$DC66` | 1 |   | D:R B:MD |   | H:D D:R | H:D |   | D:R |   |  |
 | `$DC67-$DC68` | 2 |   | D:R |   | H:D D:R | H:D |   | D:R |   |  |
@@ -373,7 +373,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F06E-$F073` | 6 | B:M | H:D | B:D | H:D D:D |   |   | H:M | H:MD B:M |  |
 | `$F074-$F075` | 2 | B:M | H:D | B:D | H:D D:D |   |   | H:M | H:MD |  |
 | `$F076-$F079` | 4 | B:M | H:D | B:D | H:D D:D |   |   | H:MD | H:MD |  |
-| `$F07A-$F07B` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:DR | H:MDR | GP_SEC |
+| `$F07A-$F07B` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:MDR | H:MDR | GP_SEC |
 | `$F07C-$F07D` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S | H:MD | H:MD | GP_WITHIN |
 | `$F07E-$F07F` | 2 | B:M | H:D | B:D | H:D D:D |   | b:S B:M | H:MD | H:MD | GP_CLUS |
 | `$F080-$F081` | 2 | B:M | H:D | B:D | b:D H:D D:D | b:D | b:S B:M | H:MD | H:MD | GP_CLIDX |

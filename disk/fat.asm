@@ -62,9 +62,15 @@ dst_put:
 ; the inline copies did. D-DSKFMT carve 13, 2026-11-10 (-14 B).
 hk_openfind:
                 ei
+                ld      a, (FCH_ACTIVE)
+                cp      7
+                jr      nc, hof_bfn         ; a disk file opens only as #1-#6 (step 1b, D-DISKFNUM6)
                 call    dout_open
                 jr      c, hof_fail
                 jp      ff_name
+hof_bfn:
+                ld      a, 52               ; Bad file number, pending: the CF-3300's six FCB slots
+                ld      (DISKOP_ERR), a
 hof_fail:
                 pop     hl                  ; our return address
                 jp      hfm_fail
@@ -1354,6 +1360,19 @@ dsx_lp:
                 sbc     hl, de
                 djnz    dsx_lp              ; HL -= index x secPerClus
                 ld      a, l
+                ret
+; (sited in the $4C29 fill for room) dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the claim being HIMEM as
+; this ROM set it -- CLAIM_D (GETWRK_AREA - N, so a foreign claim N moves it, as on the CF-3300) + the boot's
+; offset, DISK_HIMEM's or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (CLAIM_D)
+                ld      de, DISK_HIMEM - GETWRK_AREA + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - GETWRK_AREA + 62 - 37
+dso_add:
+                add     hl, de
                 ret
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.

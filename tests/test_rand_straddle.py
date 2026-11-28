@@ -103,7 +103,9 @@ def make_machine(disk):
     m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
     global ROW                      # the real row for channel 1 (dout_row's arithmetic): the disk ROM derives the
     s = m.sym                       # channel from IX to index FILTAB's table (D-COPYSLOW step 1a)
-    ROW = s["TXTMAX"] - (s["FCH_CEIL"] + 1) * s["FCH_STATESZ"] + 1 * s["FCH_STATESZ"]
+    ROW = s["DISK_HIMEM"] + 62                     # step 1b: the CF-3300's FCB slot for channel 1
+    m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])        # the plain boot's claim cells (dout_slot0 reads them)
+    m.poke(s["DRVCNT"], 2)
 
     def frnd_locate(mm):
         sec = mm.mem[mm.sym["GP_SEC"]] | (mm.mem[mm.sym["GP_SEC"] + 1] << 8)

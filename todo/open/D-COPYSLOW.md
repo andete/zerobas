@@ -461,3 +461,16 @@
       PEEKed after MAXFILES=2: DB5C DC65 DD6E on both). Subject suites green: dout 16/16, clearclose, closefail, diskbasic,
       fcbhdr, putdir, lof, badfnum, nodisk, diskfull, savetail, readflt, diskascii, inputdn, the three rig tests, append.
       ➡️ STEP 1a DONE once this gates: every row field past the FCB has left the row. Step 1b next.
+      ✅ **STEP 1b BUILT (2026-11-28): THE CHANNEL ROWS ARE THE CF-3300'S SIX 37 B FCB SLOTS.** dout_row: slot n = the
+      disk claim + 62 + 37*(n-1), the claim derived from cells this ROM already keeps -- CLAIM_D (GETWRK_AREA - N, so a
+      foreign claim moves it as on the CF) + DISK_HIMEM's offset, or CTRL_HIMEM's with one logical drive (DRVCNT 1)
+      (dout_slot0, fat.asm for room); dout_blk takes the channel back from (IX - slot 0) / 37; dout_open zeroes +12..+36
+      only; hkk_open_check walks #1-#6; the HIMEM asserts became "six slots end at DOS_RESV_TOP" ($DE77 + 62 + 222 =
+      $DF93 exactly). A disk OPEN of #7+ is 52 "Bad file number" (hk_fmake's dsk_chan_ok; the other three in
+      hk_openfind -- the first build overran the $5C11 region by ~2 B, so the check moved into their common start):
+      D-DISKFNUM6's divergence closed. MEASURED: the slots at $DEB5-$DED9 / $DEDA-$DEFE / $DEFF-$DF23 ... $DF6E-$DF92, and
+      with CTRL held $E4CB-$E4EF / $E4F0-$E514 -- the CF-3300's ranges byte for byte; #7 / #15 "Bad file number" and
+      PRINT #15 "File not OPEN", as on the CF ([AE_s1b_slots.out](../../scratchpad/AE_s1b_slots.out)). 🔮 "the CF's slots and its refusal": HIT. The unit
+      rigs moved to the slot formula. DSK_ENGTAB's ~750 B ($E4BF-$E7AC) are free for step 2.
+      ⚠️ DISK ROM ROOM: check_disk_walls now says 88 B usable in all (largest hole 24 B) -- step 3's FAT image code will
+      need a carve first.

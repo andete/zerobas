@@ -93,8 +93,10 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     # filtab_fill) and the row's channel from the row's ADDRESS, so the row sits where dout_row puts it and the
     # table names the block; the row's DOUT_BLK pointer is gone
     global ROW
-    ROW = s["TXTMAX"] - (s["FCH_CEIL"] + 1) * s["FCH_STATESZ"] + CHAN * s["FCH_STATESZ"]
-    m.poke(ROW, bytes(s["FCH_STATESZ"]))
+    m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])        # the plain boot's claim cells (step 1b: dout_slot0)
+    m.poke(s["DRVCNT"], 2)
+    ROW = s["DISK_HIMEM"] + 62 + 37 * (CHAN - 1)    # the CF-3300's FCB slot for CHAN
+    m.poke(ROW, bytes(37))
     m.poke_w(s["FILTAB"], FTAB)
     m.poke_w(FTAB + 2 * CHAN, BLK)
     m.poke(s["FCH_ACTIVE"], CHAN)
