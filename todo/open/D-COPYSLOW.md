@@ -585,3 +585,18 @@
         3. $F371 / $F374 (JP $F327 / $F32C on the CF, at A> and at Ok): zerobas leaves them C9. Publish them? (what
            calls them is unmeasured.)
         DRV_TRAMP needs no question: it rests on a wrong reading of DRVTBL, and step 2 drops it.
+      🏗️ **JOOST 2026-11-28, ON THE SHORT LIST:** (1) F37D_STUB -- *"Shrink to 5 B at $F331"*: copy the CF, a 5-byte door
+        in the fixed area, the page-0 test moved into the disk ROM side (D-SDSBOOT's all-RAM boot case must still pass).
+        (2) P1_BLIT -- *"Keep blit, new home"*: the fast blit stays, moved out of the CF's buffer spans to RAM the CF
+        leaves idle. (3) $F371 / $F374 -- *"Measure callers first"*: which software calls them, before publishing.
+      📏 **WHO CALLS $F371 / $F374 (2026-11-28, Joost "Measure callers first"; [f371_probe.py](../../scratchpad/f371_probe.py), [AE_f371.out](../../scratchpad/AE_f371.out); READS of each vector counted per step of the standard 24-step MSX-DOS session -- counts only, no PC):**
+        $F371 / $F374: read only DURING BOOT (CF 3 / 5, zerobas 1 / 1 -- the power-on RAM check reads every address once,
+          so the CF's own boot reaches them ~2-4 times); NOT ONCE by any of the 23 DOS commands nor by `BASIC`. Nothing
+          in MSXDOS.SYS / COMMAND.COM's use of the session calls them -- the same software runs on both machines.
+        $F36E (found on the way): the CF reads it in the boot and in the big COPY (3 each), zerobas never (C9 there) --
+          a caller that is the CF's OWN code (MSXDOS.SYS / COMMAND.COM would read it on zerobas too), so nothing a
+          program sees.
+        $F368 / $F36B: both read in every step on both machines (MSXDOS.SYS's segment hooks), the CF ~1.1-3x as often.
+      🏗️ **JOOST 2026-11-28, $F371 / $F374: *"Leave unwritten, file it"*** -> [D-F371VEC](D-F371VEC.md) (TIER 6).
+        So step 2's RAM-code plan: F37D_STUB -> a 5-byte door at $F331 (the CF's place; $F327-$F330 stay unwritten);
+        P1_BLIT + WA_SEG -> a new home outside the CF's buffer spans; DRV_TRAMP dropped, DRVTBL +5 / +7 / +9 the buffers.
