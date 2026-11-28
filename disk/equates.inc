@@ -472,8 +472,6 @@ BDOS_SEQREC     equ     $EDB3   ; records delivered so far by RDSEQ (K, word)
 ; scratch. The final home is basic-core's own FAT control block ($E9C0..), which
 ; this direction FREES when the sub.rom fatprim tenant is deleted.
 ; 🔴 DO NOT let a later slice read these while BASIC's metadata buffer is live.
-DBUF_PTR        equ     $EDB5   ; word -> the 512-byte DATA/sector buffer
-MBUF_PTR        equ     $EDB7   ; word -> the 512-byte FAT/dir METADATA buffer
 
 ; --- BDOS / FAT12 WRITE-back scratch (disk/PROVENANCE.md §Scratch RAM) -------
 ; The write side mirrors the read side's "single open file" model: at most one
@@ -573,8 +571,6 @@ DSK_STAMP       equ     $EDBD   ; (2)
 ; loop, and the earlier ROM-`db` cells silently no-op'd their stores (writes to
 ; the read-only $4000-$7FFF ROM image), forcing record-in-sector to 0 -> wrong
 ; record. Own-choice free page-3 RAM immediately after WBUF (PROVENANCE §Scratch RAM).
-RRND_RECSEC     equ     $ED6D   ; r0 & 3 (record-in-sector) across the sector-seek loop (1 B)
-RRND_CLUSSEC    equ     $ED6E   ; FAT_CLUSSEC-1 across the cluster->sector multiply loop (1 B)
 
 ; $26 WRBLK ($47BE, M28 tier2-m28-blockrandom-spec.md) 24-bit positioning scratch --
 ; transient within a single wrblk_body call (no cross-call lifetime, no init needed).
@@ -629,8 +625,6 @@ FAT_ALLOCHINT   equ     $ED9A   ; next cluster to try in fat_alloc_cluster's sca
 ; transient scratch for it (avoids growing the tight $E7E8-$E7FF gap; WBUF is a full
 ; 512-byte sector buffer with ample unused tail at any single instant it's not mid-I/O).
 WRBLK_MULACC    equ     WBUF + 500  ; 32-bit product accumulator (LE)
-WRBLK_MULOP     equ     WBUF + 504  ; 32-bit shifted-RS operand (LE), doubled each iteration
-WRBLK_MULN      equ     WBUF + 508  ; 24-bit shifting copy of RR_start (bit tested each iteration)
 
 ; FCB / directory-entry field offsets (Microsoft FAT spec §3.4; MSX2 TH FCB).
 DIRENT_FIRSTCLUS equ    26      ; first-cluster word (LE) within a dir entry

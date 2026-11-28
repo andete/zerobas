@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 70 declared addresses in this project's own workspace `$E000..$F37F` (69 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 129 declared addresses in this project's own workspace `$E000..$F37F` (120 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
+* **disk** — 124 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -47,8 +47,6 @@ second one is the question a per-component map cannot answer.
 | `$EAAD` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EAAD..$ECAC) |  |
 | `$EAAD` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | write-back FAT/dir sector buffer ($EAAD..$ECAC) = main FWBUF |  |
 | `$ECA1` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
-| `$ECA5` | 4 B | `disk` | `WRBLK_MULOP` | 32-bit shifted-RS operand (LE), doubled each iteration | `basic` FAT_MBUF/FWBUF |
-| `$ECA9` | 3 B | `disk` | `WRBLK_MULN` | 24-bit shifting copy of RR_start (bit tested each iteration) | `basic` FAT_MBUF/FWBUF |
 | `$ECAD` | 1 B | `disk` | `FAT_SECPERCLUS` | sectors per cluster (byte) |  |
 | `$ECAE` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
 | `$ECB0` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
@@ -82,8 +80,8 @@ second one is the question a per-component map cannot answer.
 | `$ED67` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
 | `$ED68` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
 | `$ED6B` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word; M19) |  |
-| `$ED6D` | 1 B | `disk` | `BOOT_SV_A8/RRND_RECSEC` | r0 & 3 (record-in-sector) across the sector-seek loop (1 B) |  |
-| `$ED6E` | 1 B | `disk` | `BOOT_SV_SEC/RRND_CLUSSEC` | FAT_CLUSSEC-1 across the cluster->sector multiply loop (1 B) |  |
+| `$ED6D` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
+| `$ED6E` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
 | `$ED79` |  | `disk` | `FREAD_LEFT/RDBLK_REQ` | records requested (HL on entry) (word) |  |
 | `$ED7B` | 2 B | `disk` | `RDBLK_RECSIZE` | record size from FCB+14 (word) |  |
 | `$ED7D` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
@@ -105,8 +103,6 @@ second one is the question a per-component map cannot answer.
 | `$ED9C` | 3 B | `disk` | `RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes) |  |
 | `$ED9F` | 20 B | `disk` | `DRV_TRAMP` | 4 CALLF trampolines, 5 bytes each ($ED9F-$EDB2; |  |
 | `$EDB3` | 2 B | `disk` | `BDOS_SEQREC` | records delivered so far by RDSEQ (K, word) |  |
-| `$EDB5` | 2 B | `disk` | `DBUF_PTR` | word -> the 512-byte DATA/sector buffer |  |
-| `$EDB7` | 2 B | `disk` | `MBUF_PTR` | word -> the 512-byte FAT/dir METADATA buffer |  |
 | `$EDB9` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
 | `$EDB9` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
 | `$EDBA` | 1 B | `basic` | `FAT_FCACHE` | DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1) |  |
@@ -114,36 +110,6 @@ second one is the question a per-component map cannot answer.
 | `$EDBB` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
 | `$EDBD` | 2 B | `basic` | `DSK_STAMP` | DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2) |  |
 | `$EDBD` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
-| `$EDFD` | 1 B | `basic` | `FAT_SECPERCLUS` | DISK-ONLY: sectors per cluster (byte) |  |
-| `$EDFE` | 2 B | `basic` | `FAT_FATSTART` | DISK-ONLY: first FAT sector (= reserved sectors) (word) |  |
-| `$EE00` | 2 B | `basic` | `FAT_FIRSTROOT` | DISK-ONLY: first root-directory sector (word) |  |
-| `$EE02` | 2 B | `basic` | `FAT_TOTCLUS` | DISK-ONLY: total clusters + 2, from fat_mount (word; D-WCACHE W1 -- |  |
-| `$EE04` | 2 B | `basic` | `FAT_FIRSTDATA` | DISK-ONLY: first data sector (word) |  |
-| `$EE06` | 2 B | `basic` | `FAT_CURCLUS/FCH_STATE0` | DISK-ONLY: current cluster in the open file's chain (word) |  |
-| `$EE08` | 1 B | `basic` | `FAT_CLUSSEC` | DISK-ONLY: sector index within current cluster (byte) |  |
-| `$EE09` | 2 B | `basic` | `FAT_FIRSTCLUS` | DISK-ONLY: first cluster of the found file (word) |  |
-| `$EE0B` | 4 B | `basic` | `FAT_FILESIZE` | DISK-ONLY: file size in bytes (4-byte LE) |  |
-| `$EE0F` | 1 B | `basic` | `FAT_NUMFATS` | DISK-ONLY: number of FAT copies (byte; from BPB +16) (1 B) |  |
-| `$EE10` | 2 B | `basic` | `FAT_SECPERFAT` | DISK-ONLY: sectors per FAT copy (word; from BPB +22) |  |
-| `$EE12` | 1 B | `basic` | `FAT_PARITY` | DISK-ONLY: 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
-| `$EE13` | 2 B | `basic` | `FAT_BYTEIDX` | DISK-ONLY: byte index within a FAT sector (word, 0..511) |  |
-| `$EE15` | 2 B | `basic` | `FAT_FATSEC` | DISK-ONLY: FAT sector currently read (word) |  |
-| `$EE17` | 1 B | `basic` | `FAT_B0` | DISK-ONLY: first FAT byte of a 12-bit entry (1 B) |  |
-| `$EE18` | 1 B | `basic` | `FAT_B1` | DISK-ONLY: second FAT byte of a 12-bit entry (1 B) |  |
-| `$EE19` | 2 B | `basic` | `FAT_NAMEPTR` | DISK-ONLY: -> 11-byte search name (word) |  |
-| `$EE1B` | 2 B | `basic` | `FAT_DIRSEC` | DISK-ONLY: current root-dir sector being scanned (word) |  |
-| `$EE1D` | 2 B | `basic` | `FAT_DIRREM` | DISK-ONLY: root-dir sectors remaining to scan (word) |  |
-| `$EE1F` | 2 B | `basic` | `FAT_WRTMP` | DISK-ONLY: transient scratch for the FAT12 write helpers (word) |  |
-| `$EE21` | 2 B | `basic` | `FAT_WRTMP2` | DISK-ONLY: second transient (free-cluster scan cached sector) (2 B) |  |
-| `$EE23` | 2 B | `basic` | `FREAD_OFF` | DISK-ONLY: next byte index within FSECTOR_BUF (0..512) (word) |  |
-| `$EE25` | 4 B | `basic` | `FREAD_LEFT` | DISK-ONLY: bytes of the open file still undelivered (4-byte LE) |  |
-| `$EE29` | 2 B | `basic` | `FWR_CLUS` | DISK-ONLY: chain-tail cluster currently being filled (word) |  |
-| `$EE2B` | 2 B | `basic` | `FWR_FIRST` | DISK-ONLY: file's first cluster, 0 until first allocated (word) |  |
-| `$EE2D` | 1 B | `basic` | `FWR_SECIDX` | DISK-ONLY: sector index within the current cluster (byte) |  |
-| `$EE2E` | 2 B | `basic` | `FWR_BUFLEN` | DISK-ONLY: bytes currently buffered in FSECTOR_BUF (word, 0..512) |  |
-| `$EE30` | 4 B | `basic` | `FWR_BYTES` | DISK-ONLY: total bytes written so far = final file size (4-byte LE) |  |
-| `$EE34` | 2 B | `basic` | `FWR_DIRSEC` | DISK-ONLY: logical sector holding the open file's dir entry (word) |  |
-| `$EE36` | 2 B | `basic` | `FWR_DIROFF` | DISK-ONLY: byte offset of that dir entry within its sector (word) |  |
 | `$EE4D` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE4D` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE77` | 2 B | `basic` | `GP_SRC` | DISK-ONLY: pass cursor into FSECTOR_BUF (2) |  |
@@ -176,8 +142,6 @@ second one is the question a per-component map cannot answer.
 | `$EF59` | 2 B | `disk` | `DSV_PTR` | DISK-ONLY: SAVE: current source byte pointer (2) |  |
 | `$EF5B` | 2 B | `basic` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
 | `$EF5B` | 2 B | `disk` | `DSV_END` | DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2) |  |
-| `$EF61` | 1 B | `basic` | `FMT_GEOMSEL` | DISK-ONLY: main -> tenant: 0 = 360k, 1 = 720k (1) |  |
-| `$EF61` | 1 B | `disk` | `FMT_GEOMSEL` | DISK-ONLY: main -> tenant: 0 = 360k, 1 = 720k (1) |  |
 | `$EF62` | 1 B | `basic` | `FMT_RESULT` | DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1) |  |
 | `$EF62` | 1 B | `disk` | `FMT_RESULT` | DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1) |  |
 | `$EF63` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
@@ -199,8 +163,6 @@ second one is the question a per-component map cannot answer.
 | `$F084` | 2 B | `disk` | `GP_PHYS` | DISK-ONLY: resolved absolute physical sector (2) |  |
 | `$F088` | 1 B | `basic` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
 | `$F088` | 1 B | `disk` | `GP_FLAGS` | DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1) |  |
-| `$F097` | 1 B | `basic` | `FMT_SEC` | DISK-ONLY: CALL FORMAT: current sector index being written (1) |  |
-| `$F098` | 2 B | `basic` | `FMT_DESC` | DISK-ONLY: CALL FORMAT: chosen geometry descriptor pointer (2) |  |
 | `$F09A` | 2 B | `basic` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09A` | 2 B | `disk` | `GP_RECLEN` | DISK-ONLY: active channel's record length (word), loaded per calc |  |
 | `$F09D` | 1 B | `basic` | `FILES_HASPAT` | DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1) |  |

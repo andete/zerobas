@@ -676,3 +676,11 @@
       🏗️ **JOOST 2026-11-28: P1_BLIT -- *"Keep $EFFE until step 3"*** (decided with step 3, which settles whether zerobas
         keeps a drive-B FAT image at $DF94-$E593, the only large idle RAM); **the FDC cells -- *"$F313-$F31A"*** (the
         16 B the CF-3300 clears at INIT and never writes in any measured scenario; zero at every step).
+      🔨 **STEP 2.4a (2026-11-28): the dead cells go** -- basic/sysvars.inc's second FAT / FREAD / FWR block ($EDFD-$EE37,
+        30 names: no main code assembles against it -- proved by deleting it and building, every ROM byte-identical) and
+        what was defined from it (FCH_STATE0 / FCH_STATESZ / DSK_ENGTAB, the old 50-byte channel rows' constants;
+        FCH_STATESZ also left the resident ABI); FMT_SEC / FMT_DESC / FMT_GEOMSEL, RRND_RECSEC / CLUSSEC, WRBLK_MULOP /
+        MULN (declared, never used); DBUF_PTR / MBUF_PTR and INIT's two stores (written, never read: the disk ROM's only
+        byte change, 11 B freed). tools/ram_map.py's selftest re-pointed (A14: FAT_DEFER; A6: no real twin is left, so it
+        PLANTS one rather than going vacuous). Leftover prose -> [D-COPYSLOWCLEAN](D-COPYSLOWCLEAN.md) (Joost: *"seems
+        like at some point we need to do a cleanup?"*).

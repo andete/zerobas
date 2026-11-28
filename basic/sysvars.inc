@@ -3242,7 +3242,6 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
 ; IN_RDLEN/FILES_ENTIDX below), and RAM below DRVA_DPB ($F195) is exhausted (math
 ; pack slice 2 §11.6), so no fresh claim is available. Both are RAM, so visible
 ; from main (page-1 resident stub) and the sub-ROM page-1 tenant alike.
-FMT_GEOMSEL     equ     $EF61 ; DISK-ONLY: main -> tenant: 0 = 360k, 1 = 720k (1)
                                 ; D-WSZERO S9b: a literal, was `equ TSV_CNT` (a disk-only twin)
 FMT_RESULT      equ     $EF62 ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
                                 ; D-WSZERO S9b: a literal, was `equ TSV_NAME` (a disk-only twin)
@@ -3414,44 +3413,14 @@ FAT_FCACHE      equ     $EDBA   ; DISK-ONLY: the FAT sector in FAT_MBUF during a
 DSK_STAMP       equ     $EDBD   ; DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2)
 ; FAT12 geometry, filled by fat_mount from the on-disk BPB (own-choice free RAM in
 ; page $E9, above disk.rom's cell block).
-FAT_SECPERCLUS  equ     $EDFD   ; DISK-ONLY: sectors per cluster (byte)
-FAT_FATSTART    equ     $EDFE   ; DISK-ONLY: first FAT sector (= reserved sectors) (word)
-FAT_FIRSTROOT   equ     $EE00   ; DISK-ONLY: first root-directory sector (word)
-FAT_TOTCLUS     equ     $EE02   ; DISK-ONLY: total clusters + 2, from fat_mount (word; D-WCACHE W1 --
                                 ; was FAT_ROOTSECS, now fat_rootsecs: FIRSTDATA - FIRSTROOT)
-FAT_FIRSTDATA   equ     $EE04   ; DISK-ONLY: first data sector (word)
-FAT_CURCLUS     equ     $EE06   ; DISK-ONLY: current cluster in the open file's chain (word)
-FAT_CLUSSEC     equ     $EE08   ; DISK-ONLY: sector index within current cluster (byte)
-FAT_FIRSTCLUS   equ     $EE09   ; DISK-ONLY: first cluster of the found file (word)
-FAT_FILESIZE    equ     $EE0B   ; DISK-ONLY: file size in bytes (4-byte LE)
-FAT_NUMFATS     equ     $EE0F   ; DISK-ONLY: number of FAT copies (byte; from BPB +16) (1 B)
-FAT_SECPERFAT   equ     $EE10   ; DISK-ONLY: sectors per FAT copy (word; from BPB +22)
 ; FAT12 working scratch (transient within a single call).
-FAT_PARITY      equ     $EE12   ; DISK-ONLY: 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B)
-FAT_BYTEIDX     equ     $EE13   ; DISK-ONLY: byte index within a FAT sector (word, 0..511)
-FAT_FATSEC      equ     $EE15   ; DISK-ONLY: FAT sector currently read (word)
-FAT_B0          equ     $EE17   ; DISK-ONLY: first FAT byte of a 12-bit entry (1 B)
-FAT_B1          equ     $EE18   ; DISK-ONLY: second FAT byte of a 12-bit entry (1 B)
-FAT_NAMEPTR     equ     $EE19   ; DISK-ONLY: -> 11-byte search name (word)
-FAT_DIRSEC      equ     $EE1B   ; DISK-ONLY: current root-dir sector being scanned (word)
-FAT_DIRREM      equ     $EE1D   ; DISK-ONLY: root-dir sectors remaining to scan (word)
-FAT_WRTMP       equ     $EE1F   ; DISK-ONLY: transient scratch for the FAT12 write helpers (word)
-FAT_WRTMP2      equ     $EE21   ; DISK-ONLY: second transient (free-cluster scan cached sector) (2 B)
 ; Read byte-stream state (fat_io_open / fat_io_getbyte) -- since S10.C (2026-10-15)
 ; only the sub-ROM BLOAD tenant's copy of basic/fatio-body.inc used these, and since
 ; 2026-10-19 nothing in main or sub does: BLOAD's disk load is disk.rom's, over its
 ; own FREAD_* (aliased onto RDBLK scratch, disk/init.asm). An INPUT channel reads
 ; its own FCB row in disk.rom.
-FREAD_OFF       equ     $EE23   ; DISK-ONLY: next byte index within FSECTOR_BUF (0..512) (word)
-FREAD_LEFT      equ     $EE25   ; DISK-ONLY: bytes of the open file still undelivered (4-byte LE)
 ; Write byte-stream state (fat_io_create / fat_io_putbyte / fat_io_close).
-FWR_CLUS        equ     $EE29   ; DISK-ONLY: chain-tail cluster currently being filled (word)
-FWR_FIRST       equ     $EE2B   ; DISK-ONLY: file's first cluster, 0 until first allocated (word)
-FWR_SECIDX      equ     $EE2D   ; DISK-ONLY: sector index within the current cluster (byte)
-FWR_BUFLEN      equ     $EE2E   ; DISK-ONLY: bytes currently buffered in FSECTOR_BUF (word, 0..512)
-FWR_BYTES       equ     $EE30   ; DISK-ONLY: total bytes written so far = final file size (4-byte LE)
-FWR_DIRSEC      equ     $EE34   ; DISK-ONLY: logical sector holding the open file's dir entry (word)
-FWR_DIROFF      equ     $EE36   ; DISK-ONLY: byte offset of that dir entry within its sector (word)
 ; DISKOP marshalling block (repack eviction, docs/spec-evict-diskfile-cluster.md
 ; §11): the FAT12 primitive/sector layer's resident<->tenant ABI. Claims the
 ; LAST 5 free bytes below FCH_CTX ($E9FB..$E9FF, between FWR_DIROFF+2 and the
@@ -4113,8 +4082,6 @@ PLAY_MORE       equ     $FE     ; AUDIO_STATUS: a voice's ring is full -- main w
 ; autoexec_run's probe, until 2026-10-19 -- both run on disk.rom's own FAT now, so
 ; no code in main or sub names a cell of the span; read from the sources, a RAM
 ; lead for TIER 4, not reclaimed), shared, not per channel.
-FCH_STATE0      equ     FAT_CURCLUS         ; $EE06 — base of the per-channel state span
-FCH_STATESZ     equ     FWR_DIROFF+2-FCH_STATE0     ; $E9C9..$E9FA inclusive = 50 bytes
 FCH_CEIL        equ     15      ; repack: the MEASURED reference ceiling (§3, exactly
                                 ; 15) — free now that unused channels cost nothing
 ; 🔴 D-FIELDFIX: THE RECORD MUST TRAVEL WITH THE CHANNEL, AND IT STOPPED.
@@ -4157,7 +4124,6 @@ FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
 ; is still DSK_ENGTAB + ch*FCH_STATESZ, but the disk ROM's init sets HIMEM to
 ; row 1 (TXTMAX - FCH_CEIL*FCH_STATESZ): the reserve is 750 B, and the 50 B
 ; below it are ordinary RAM that nothing here reads or writes.
-DSK_ENGTAB      equ     TXTMAX - (FCH_CEIL+1)*FCH_STATESZ   ; NOT-A-CELL: row 0 unreserved; rows 1..FCH_CEIL end at TXTMAX
 ; ⚠️ D-DISKHIMEM (2026-10-19): the "HIMEM = row 1" above is HISTORY. The disk ROM now
 ; sets HIMEM to the CF-3300's $DE77 (DISK_HIMEM, disk/equates.inc), below the table,
 ; which stays reserved; the RAM between is reserved too, as the reference's work area.
@@ -4292,8 +4258,6 @@ PU_DEC          equ     BUFTX + 4   ; PRINT USING `.`: decimal places requested 
 ; ($EEFD) in the gap below FLD_DESC. Repack eviction (docs/spec-evict-call-format.md):
 ; the sub-ROM page-1 tenant owns these two cells (it runs the build/write loop).
 ; They are RAM, always visible. See basic/format.asm / basic/format-body.inc / sub/format.asm.
-FMT_SEC         equ     $F097   ; DISK-ONLY: CALL FORMAT: current sector index being written (1)
-FMT_DESC        equ     $F098   ; DISK-ONLY: CALL FORMAT: chosen geometry descriptor pointer (2)
 ; (FLD_DESC, $E36A, the transient fielded-read descriptor [len][bytes:255]: deleted
 ; with D-FLDDESC, 2026-10-17 -- a FIELDed read takes no copy now. Its 256 B on the
 ; diskless floor are unclaimed.)

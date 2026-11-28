@@ -260,7 +260,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB8B-$EB8B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC, WRBLK_MULOP, WRBLK_MULN |
+| `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ECAD-$ECB5` | 9 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D | H:D B:D | FAT_SECPERCLUS, FAT_FATSTART, FAT_FIRSTROOT, FAT_TOTCLUS, FAT_FIRSTDATA |
 | `$ECB6-$ECC5` | 16 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | FAT_CURCLUS, FAT_CLUSSEC, FAT_FIRSTCLUS, FAT_FILESIZE, FAT_PARITY, FAT_BYTEIDX, FAT_FAT... |
 | `$ECC6-$ECCB` | 6 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D | H:D B:D | FAT_NAMEPTR, FAT_DIRSEC, FAT_DIRREM |
@@ -278,7 +278,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$ED67-$ED69` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D | H:D B:D | FAT_NUMFATS, FAT_SECPERFAT |
 | `$ED6A-$ED6A` | 1 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
 | `$ED6B-$ED6C` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D |   | BDOS_SRCHIDX |
-| `$ED6D-$ED6E` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D | H:D | BOOT_SV_A8/RRND_RECSEC, BOOT_SV_SEC/RRND_CLUSSEC |
+| `$ED6D-$ED6E` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D | H:D | BOOT_SV_A8, BOOT_SV_SEC |
 | `$ED6F-$ED78` | 10 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
 | `$ED79-$ED84` | 12 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D |   | FREAD_LEFT/RDBLK_REQ, RDBLK_RECSIZE, RDBLK_DONE, RDBLK_CNT, FREAD_OFF/RDBLK_BUFPOS, RDB... |
 | `$ED85-$ED86` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D |   | P1_DEST |
@@ -298,12 +298,12 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$ED9C-$ED9E` | 3 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:D |   | RDBLK_RRSTART |
 | `$ED9F-$EDB2` | 20 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | DRV_TRAMP |
 | `$EDB3-$EDB4` | 2 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:D |   | BDOS_SEQREC |
-| `$EDB5-$EDB8` | 4 |   | H:D D:DR |   | H:D D:DR |   |   | H:D | H:D | DBUF_PTR, MBUF_PTR |
+| `$EDB5-$EDB8` | 4 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
 | `$EDB9-$EDB9` | 1 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:D B:D | H:D B:D | FAT_DEFER |
 | `$EDBA-$EDBA` | 1 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FAT_FCACHE |
 | `$EDBB-$EDBC` | 2 |   | H:D D:DR |   | H:D D:DR |   |   | H:D | H:D | RND_HSEC |
 | `$EDBD-$EDBE` | 2 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:D B:D | H:D B:D | DSK_STAMP |
-| `$EDBF-$EE8B` | 205 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FAT_SECPERCLUS, FAT_FATSTART, FAT_FIRSTROOT, FAT_TOTCLUS, FAT_FIRSTDATA, FAT_CURCLUS/FC... |
+| `$EDBF-$EE8B` | 205 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
 | `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   |   |   |  |
 | `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
@@ -338,7 +338,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EF44-$EF47` | 4 |   | H:D D:D |   | H:D D:D |   |   |   |   | SCAN_INIT, SCAN_IY |
 | `$EF48-$EF48` | 1 |   | H:D D:D |   | H:D D:D |   |   | H:D | H:D | DISK_FCB/DISK_FCB_DRV, DK_FCB_DRV |
 | `$EF49-$EF53` | 11 |   | H:D D:D |   | H:D D:D |   |   |   | H:D B:D | DISK_FCB_NAME |
-| `$EF54-$EF7E` | 43 |   | H:D D:D |   | H:D D:D |   |   |   |   | DSV_PTR, DSV_END, FMT_GEOMSEL, FMT_RESULT, FILES_ENTIDX |
+| `$EF54-$EF7E` | 43 |   | H:D D:D |   | H:D D:D |   |   |   |   | DSV_PTR, DSV_END, FMT_RESULT, FILES_ENTIDX |
 | `$EF7F-$EF7F` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   | I:D | I:D |  |
 | `$EF80-$EF82` | 3 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | I:D | I:D |  |
 | `$EF83-$EF83` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |
@@ -381,7 +381,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F093-$F093` | 1 | B:M | H:D | B:D | I:D H:D D:D | I:D | b:R B:M | b:R I:M | b:R I:M |  |
 | `$F094-$F094` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   | B:M | I:M | I:M |  |
 | `$F095-$F096` | 2 |   | H:D | B:D | H:D D:D |   | B:M | I:M | I:M |  |
-| `$F097-$F099` | 3 |   | H:D | B:D | H:D D:D |   | b:S B:M | I:M | I:M | FMT_SEC, FMT_DESC |
+| `$F097-$F099` | 3 |   | H:D | B:D | H:D D:D |   | b:S B:M | I:M | I:M |  |
 | `$F09A-$F09D` | 4 |   | H:D | B:D | H:D D:D |   | B:M | I:M | I:M | GP_RECLEN, FILES_HASPAT |
 | `$F09E-$F09F` | 2 |   | H:D | B:D | H:D D:D |   |   | I:M | I:M |  |
 | `$F0A0-$F0B5` | 22 |   | H:D | B:D | H:D D:D |   |   |   |   |  |

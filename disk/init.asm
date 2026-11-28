@@ -148,16 +148,8 @@ init:
 ; init_p2 -- PHASE 2, entered from the H.RUNC handler `hrunc_h` (disk/kernel.asm, in
 ; the corridor: this region before the $41EF pin has 1 B left).
 init_p2:
-                ; D-FATENG: the FAT engine reads its buffer bases from RAM, so they
-                ; must exist before any FAT call. Inline (11 B) since D-DISKROMHOST:
-                ; the corridor needed fat_bufinit's 13 B for the H.RUNC handler. WBUF
-                ; is SECTOR_BUF + 512 (asserted in disk/disk.asm), hence the two
-                ; `inc h`.
-                ld      hl, SECTOR_BUF
-                ld      (DBUF_PTR), hl
-                inc     h
-                inc     h
-                ld      (MBUF_PTR), hl
+                ; (D-COPYSLOW 2.4a: the DBUF_PTR / MBUF_PTR stores went -- the FAT engine
+                ; addresses SECTOR_BUF / WBUF directly again, and nothing read them.)
 
                 ; --- publish the BDOS entry as an executable JP vector ---------
                 ; $F37D (SYSTEM) is the disk system's BDOS-call jump vector. The

@@ -1131,17 +1131,28 @@ def selftest(lo, hi) -> int:
 
     # ---- A6 per-component namespaces (the shadowing control) ---------------
     b_all = Map("basic", lo, hi)
-    # values from the two declarations (D-FATFLOOR moved disk's $E4A9 -> $E8A9)
-    _bcur = _decl("basic/sysvars.inc", "FAT_CURCLUS")
-    _dcur = _decl("disk/equates.inc", "FAT_CURCLUS")
-    ok["A6 per-ROM twin visible in BOTH maps (FAT_CURCLUS)"] = \
-        (None not in (_bcur, _dcur) and _bcur != _dcur
-         and b_all.vals.get("FAT_CURCLUS") == _bcur
-         and d_all.vals.get("FAT_CURCLUS") == _dcur)
-    merged, _ = parse(files_for("basic") + files_for("disk"))
+    # The twin: one name, a different address per ROM. FAT_CURCLUS was the last real
+    # one (main's copy at $EE06, disk's at $ECB6) until D-COPYSLOW 2.4a deleted main's
+    # dead FAT block -- so the arm PLANTS a twin in two temp files rather than going
+    # vacuous: each file resolved on its own keeps its address (what one namespace per
+    # ROM buys), one merged namespace shadows them to a single address.
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                    "probes", "lib"))
+    import probe_tmp  # noqa: E402 -- the temp root's chokepoint (temp-root-check)
+    _tw = []
+    for _n, _v in (("rammap_twin_b.inc", 0xE111), ("rammap_twin_d.inc", 0xE222)):
+        _p = probe_tmp.tmp(_n)
+        open(_p, "w").write(f"ZB_TWIN         equ     ${_v:04X}   ; the planted twin (1 B)\n")
+        _tw.append(_p)
+    _bv, _ = resolve(parse([_tw[0]])[0])
+    _dv, _ = resolve(parse([_tw[1]])[0])
+    ok["A6 per-ROM twin visible in BOTH maps (a planted ZB_TWIN)"] = \
+        _bv.get("ZB_TWIN") == 0xE111 and _dv.get("ZB_TWIN") == 0xE222
+    merged, _ = parse(_tw)
     mvals, _ = resolve(merged)
     ok["A6 NEGATIVE: one merged namespace shadows it to a single address"] = \
-        mvals.get("FAT_CURCLUS") == _bcur and _dcur not in set(mvals.values())
+        mvals.get("ZB_TWIN") in (0xE111, 0xE222) and len({mvals.get("ZB_TWIN")}) == 1 \
+        and not (0xE111 in mvals.values() and 0xE222 in mvals.values())
 
     # ---- A8 an untrustworthy width must DEMOTE, not produce a number ------
     p2 = dict(raw)
@@ -1360,10 +1371,11 @@ def selftest(lo, hi) -> int:
         byaddr14[b_all.vals["FLD_END"]][1] == []
     # SH_SRC's width lived on its continuation line ("address (2 B)"), which is
     # exactly why joining exists -- and exactly why the PURPOSE must not join.
-    # Since D-WSZERO S16 deleted SH_*, the arm reads FAT_TOTCLUS: a DISK-ONLY cell
-    # with a multi-line comment that stays below $F380 for good, as FLD_END above.
+    # Since D-WSZERO S16 deleted SH_*, the arm reads a DISK-ONLY cell with a
+    # multi-line comment that stays below $F380 for good, as FLD_END above:
+    # FAT_DEFER since D-COPYSLOW 2.4a deleted main's dead FAT block (FAT_TOTCLUS).
     flat14 = Map("basic", lo, hi, joint=False)
-    a_src = b_all.vals["FAT_TOTCLUS"]
+    a_src = b_all.vals["FAT_DEFER"]
     ok["A14 the purpose is the DECLARATION line, not the joined block -- the "
        "first draft had a cell swallow the next section's paragraph"] = \
         len(purpose(b_all, a_src, flat14)) < len(purpose(b_all, a_src))

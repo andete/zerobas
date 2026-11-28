@@ -246,19 +246,13 @@ REQUIRED_DISK_RAM = [
     "LPTPOS",                   # printer head column: LFILES zeroes it at the end
                                 # of a listing that emitted something (D-DFEND)
     # D-KILLOPEN: KILL walks the channel table to refuse an OPEN file (64). Read
-    # only. FCH_STATESZ was published so the offset of FWR_DIRSEC inside a saved
-    # context block was DERIVED rather than written down as 46: sysvars.inc
-    # defines FCH_STATESZ = FWR_DIROFF+2-FCH_STATE0, so the span base was
-    # main_FWR_DIROFF+2-FCH_STATESZ. (That arm went with S10.C, and the
-    # main_FWR_* import on 2026-10-19; FCH_STATESZ stays for the row stride,
-    # below.) (Publishing FCH_STATE0 itself failed ram-map-check: it names a
-    # span's BASE, not a cell, and has no width of its own.)
+    # only. (FCH_STATESZ, the old 50-byte engine row's stride, went with D-COPYSLOW
+    # 2.4a: the channels are the CF-3300's 37-byte FCB slots since step 1b, and
+    # main's FAT block it measured -- FCH_STATE0, $EDFD-$EE37 -- was a dead copy.)
     "FCH_ACTIVE",               # channel live in the engine globals, 0 = none
     "FCH_MODES",                # [ch] = 0 closed / 1..4 disk / 5.. device, cassette
-    "FCH_STATESZ",              # ⚠️ a CONSTANT: the saved per-channel state size
-    "FCH_CEIL",                 # ⚠️ a CONSTANT: the channel ceiling -- with TXTMAX and
-                                # FCH_STATESZ it DERIVES the engine table's address
-                                # (D-FCBSHAPE S2), so the two ROMs cannot drift
+    "FCH_CEIL",                 # ⚠️ a CONSTANT: the channel ceiling, shared so the two
+                                # ROMs cannot drift (D-FCBSHAPE S2)
     "LPT_MODE",                 # ⚠️ a CONSTANT, not a cell: modes below it are
                                 # disk files. Published so the disk side's test
                                 # cannot drift from fch_mode_class's `cp LPT_MODE`
@@ -322,7 +316,6 @@ REQUIRED_DISK_RAM = [
     # DISKSLOT_OK gate and the H_FORM crossing. The two tenant cells and the
     # entry constants come from main's sym file for the same reason as the rest:
     # a sysvar move or an entry-table change must not leave disk.rom stale.
-    "FMT_GEOMSEL",              # main/disk -> tenant: 0 = 360k, 1 = 720k
     "FMT_RESULT",               # tenant -> main: 0 ok / 1 write error (or absent)
     "LINEBUF",                  # read_line's line buffer: the typed choice
     "SUBROM_ENTRY_BASE_P1",     # ⚠️ a CONSTANT: the sub-ROM page-1 jp-table base
