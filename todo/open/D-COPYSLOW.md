@@ -746,3 +746,11 @@
         records), $F2EE +1, $F2DD 0 / 1 (the record within the sector); $F1BF-$F1C0 toggle 77 3B / 78 3C. The FAT /
         directory buffer's tag (SAVE ,A's held FAT sector) and PUT's held sector are not measured yet -- the same
         probe with a FAT-touching statement.
+      📏 **2.4b-3, THE DIRECTORY / FAT SIDE (2026-11-29, [fattag_probe.py](../../scratchpad/fattag_probe.py), [AE_fattag.out](../../scratchpad/AE_fattag.out): F.DAT at cluster 2 (entry 6, FAT sector 1), G.DAT past a 400 KB filler (entry 28 -> directory sector 8, clusters > 341 -> FAT sector 2), 1100 bytes of each read from Disk BASIC):**
+        no cell goes 1 -> 2 or 7 -> 8: the CF has no FAT-SECTOR tag -- it holds whole FAT images in RAM ($E595 / $DF94,
+        step 3), so only the directory buffer needs one. Candidates: $F245 0 -> 1 (the directory sector RELATIVE to the
+        first, entry 6 -> 0 and 28 -> 1, most likely); $F2B8 and $F30B 06 -> 1C (the directory index, as FCB +25 at $DECE).
+        $F23F-$F240 (the data-buffer tag) $001E -> $036A, again exactly the sector zerobas read. $F2B8 is thus per-call
+        scratch on the CF too (2.4b-1a's geometry cells live there). Consequence for step 2.4b-2: zerobas's FAT_FATSEC /
+        FAT_DEFER tag-and-hold has no CF counterpart until step 3 gives zerobas the FAT images; until then it stays a
+        zerobas cell (home: with the kernel cells).

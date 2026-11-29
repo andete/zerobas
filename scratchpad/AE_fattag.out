@@ -1,0 +1,8 @@
+== National_CF-3300   (log /tmp/zerobas/tmp_447sg6g)
+   1 -> 2: none
+   7 -> 8: none
+   16 cells changed between the two dumps: $DEB6:46>47 $DECE:06>1C $DECF:09>AF $DED0:00>01 $DED1:0A>B0 $DED2:00>01 $F1BF:71>72 $F1C0:35>36 $F23F:1E>6A $F240:00>03 $F245:00>01 $F2B8:06>1C $F2B9:46>47 $F2EC:0A>B0 $F2ED:00>01 $F30B:06>1C
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmpxs3544ec)
+   1 -> 2: none
+   7 -> 8: none
+   8 cells changed between the two dumps: $DEB6:46>47 $DECE:06>1C $DECF:09>AF $DED0:00>01 $DED1:0A>B0 $DED2:00>01 $F316:1F>6B $F317:00>03
