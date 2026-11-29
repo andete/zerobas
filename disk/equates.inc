@@ -329,22 +329,27 @@ FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 SECTOR_BUF      equ     $E8AD   ; 512-byte sector buffer ($E8AD-$EAAC) = main FSECTOR_BUF
 
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------
+; 🏗️ D-COPYSLOW 2.4b-1a (Joost 2026-11-29, "DPBs right + per-call cells"): the 7 GEOMETRY cells are the
+; engine's decoded copy, re-derived by fat_mount at the start of every file operation -- per-call cells, in the
+; CF-3300's kernel working cells $F2B8-$F2C3 (its working-name span; MSXDOS.SYS writes only $F304-$F308 there,
+; measured) -- and kept in this order: fatfits' `ld hl, (FAT_SECPERCLUS)` reads two adjacent bytes. They were
+; $ECAD-$ECB5 / $ED67-$ED69, inside the CF's directory buffer span. (The published DPBs: 2.4b-1b.)
 ; Filled by fat_mount from the on-disk BPB; the file iterator walks the cluster
 ; chain using them. All own-choice free page-3 RAM after the sector buffer.
-FAT_SECPERCLUS  equ     $ECAD   ; sectors per cluster (byte)
-FAT_FATSTART    equ     $ECAE   ; first FAT sector (= reserved sectors) (word)
-FAT_FIRSTROOT   equ     $ECB0   ; first root-directory sector (word)
-FAT_TOTCLUS     equ     $ECB2   ; total clusters + 2, from fat_mount (word; D-WCACHE W1 --
+FAT_SECPERCLUS  equ     $F2B8   ; sectors per cluster (byte)
+FAT_FATSTART    equ     $F2B9   ; first FAT sector (= reserved sectors) (word)
+FAT_FIRSTROOT   equ     $F2BB   ; first root-directory sector (word)
+FAT_TOTCLUS     equ     $F2BD   ; total clusters + 2, from fat_mount (word; D-WCACHE W1 --
                                 ; was FAT_ROOTSECS, now fat_rootsecs: FIRSTDATA - FIRSTROOT)
-FAT_FIRSTDATA   equ     $ECB4   ; first data sector (word)
+FAT_FIRSTDATA   equ     $F2BF   ; first data sector (word)
 FAT_CURCLUS     equ     $ECB6   ; current cluster in the open file's chain (word)
 FAT_CLUSSEC     equ     $ECB8   ; sector index within current cluster (byte)
 FAT_FIRSTCLUS   equ     $ECB9   ; first cluster of the found file (word)
 FAT_FILESIZE    equ     $ECBB   ; file size in bytes (4-byte LE)
 ; numFATs / secPerFAT cached at mount so the write path can sync every FAT copy
 ; without re-reading the boot sector (which would clobber SECTOR_BUF mid-flush).
-FAT_NUMFATS     equ     $ED67   ; number of FAT copies (byte; from BPB +16) (1 B)
-FAT_SECPERFAT   equ     $ED68   ; sectors per FAT copy (word; from BPB +22)
+FAT_NUMFATS     equ     $F2C1   ; number of FAT copies (byte; from BPB +16) (1 B)
+FAT_SECPERFAT   equ     $F2C2   ; sectors per FAT copy (word; from BPB +22)
 ; This ROM's own slot byte, captured from A at INIT entry (disk/PROVENANCE.md
 ; §INIT) and used to build the HPHYD CALLF operand, H.RUNC's and the $F37D
 ; bridge's inter-slot calls. D-DISKROMHOST step 4 (b), 2026-11-25: INSIDE the RAM

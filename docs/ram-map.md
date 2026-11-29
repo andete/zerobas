@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 124 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **disk** — 123 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -47,11 +47,6 @@ second one is the question a per-component map cannot answer.
 | `$EAAD` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EAAD..$ECAC) |  |
 | `$EAAD` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | write-back FAT/dir sector buffer ($EAAD..$ECAC) = main FWBUF |  |
 | `$ECA1` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
-| `$ECAD` | 1 B | `disk` | `FAT_SECPERCLUS` | sectors per cluster (byte) |  |
-| `$ECAE` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
-| `$ECB0` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
-| `$ECB2` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word; D-WCACHE W1 -- |  |
-| `$ECB4` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
 | `$ECB6` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$ECB8` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$ECB9` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
@@ -77,8 +72,6 @@ second one is the question a per-component map cannot answer.
 | `$ED61` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
 | `$ED63` | 2 B | `disk` | `FAT_WRTMP` | transient scratch for the FAT12 write helpers (word) |  |
 | `$ED65` |  | `disk` | `FAT_WRTMP2` | second transient (free-cluster scan cached sector) |  |
-| `$ED67` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
-| `$ED68` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
 | `$ED6B` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word; M19) |  |
 | `$ED6D` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$ED6E` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
@@ -176,7 +169,13 @@ second one is the question a per-component map cannot answer.
 | `$F242` | 1 B | `disk` | `W50A9_WRKB` | the one work-area cell $50A9 clears (semantic: black-box) (1 B) |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
-| `$F2B8` |  | `disk` | `RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
+| `$F2B8` | 1 B | `disk` | `FAT_SECPERCLUS/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
+| `$F2B9` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
+| `$F2BB` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
+| `$F2BD` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word; D-WCACHE W1 -- |  |
+| `$F2BF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
+| `$F2C1` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
+| `$F2C2` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
 | `$F313` | 1 B | `disk` | `DSK_MEDIA` | D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |

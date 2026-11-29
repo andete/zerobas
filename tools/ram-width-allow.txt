@@ -28,6 +28,5 @@ disk FAT_WRTMP2 overruns
 disk FREAD_LEFT/RDBLK_REQ disputed
 disk RES_PRINT undeclared
 disk RES_STUBS undeclared
-disk RES_STUBS_END undeclared
 disk W50A9_RET_DE undeclared
 disk W50A9_RET_HL undeclared

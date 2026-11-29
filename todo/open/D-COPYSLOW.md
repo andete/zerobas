@@ -684,3 +684,44 @@
         byte change, 11 B freed). tools/ram_map.py's selftest re-pointed (A14: FAT_DEFER; A6: no real twin is left, so it
         PLANTS one rather than going vacuous). Leftover prose -> [D-COPYSLOWCLEAN](D-COPYSLOWCLEAN.md) (Joost: *"seems
         like at some point we need to do a cleanup?"*).
+      🧭 **STEP 2.4b, THE PLAN (2026-11-28; the per-cell table: [scratchpad/copyslow_24b_cells.md](../../scratchpad/copyslow_24b_cells.md), a read-only sweep of our own source -- 87 names / 76 rows):**
+        2.4b-1 mount geometry -> the mounted drive's DPB; 2.4b-2 an open file's state -> its FCB (the cursors are caches the
+        write-backs already mirror into +16..19 / +26 / +28 / +30 / CR / EX); 2.4b-3 measure where the CF keeps its BUFFER
+        TAGS (which sector of which drive each 512 B buffer holds -- the one structural gap: SEQREAD's buffered records,
+        SAVE ,A's held FAT sector, PUT's unwritten sector); 2.4b-4 the ~45 per-call cells -> the CF's kernel working cells
+        with planned overlays (~100 B into ~50 B); 2.4b-5 LOAD / SAVE's reader / writer -> FCB #0 at $DE90.
+      📏 **THE CF's DPBs ARE 21 BYTES, ONE PER DRIVE (2026-11-28, from its boot values, drvswap_probe.py):** drive A $F195-$F1A9
+        (+19..20 = $E595, its FAT image), drive B $F1AA-$F1BE (+0 01, +1 F9, +2 0200, +4 0F, +5 04, +6 01 (the cluster mask),
+        +7 02, +8 0001, +10 02, +11 70, +12 000E, +14 02CA, +16 03, +17 0007, +19 $DF94, its FAT image) -- the "idle"
+        $F1AB-$F1BC of step 2.3's first cut. (This page said "the DPB at $F195-$F1A7, 19 B": corrected.)
+      🏗️ **JOOST 2026-11-28, 2.4b-1: *"Per-drive DPBs + pointer"*** -- DPB A at $F195, DPB B at $F1AA, the FAT engine reading
+        the MOUNTED drive's through a pointer, so mounting B never disturbs A's published DPB.
+      📏 **$F304-$F308 ARE MSXDOS.SYS's, NOT THE DISK ROM's (2026-11-28, zerobas's own machine, PCs readable):** in an MSX-DOS
+        session $F304-$F306 are written ~1700x and $F307-$F308 once, all from $D8xx (MSXDOS.SYS / COMMAND.COM in the TPA).
+        So the CF's $F308 = $F195 is MSXDOS.SYS's copy of the DPB pointer: the FAT engine's own pointer cannot live there.
+        Its home: $F31B (the idle 8 B after the FDC block, $F31B-$F322 -- zero at every CF step).
+      💰 **2.4b-1's COST (2026-11-28):** 48 sites -- ~30 reads, 8 mount-time stores, 5 `ld hl, FAT_SECPERCLUS` (the block's
+        address: the "mounted" sentinel / a block copy). Via IX: >100 B (word loads 3 -> 6 B, IX set-up per routine) --
+        more than the disk ROM's 158 B usable, in holes of <= 27 B bounded by pins. Via a shared helper (`call geo_b` /
+        `db offset`, the field from the current DPB, SPC = mask + 1 inside it): +1 B a site + ~25 B once, ~60 B -- but every
+        REGION holding a site must have a hole to grow into: not yet checked, region by region. Two encodings differ
+        (SECPERCLUS = DPB +6 + 1; SECPERFAT a byte at +16), and the "mounted" sentinel needs a new test (DPB +6 is 0 on a
+        1-sector cluster).
+      📏 **2.4b-1, REGION BY REGION (2026-11-28; each site's enclosing label in build/disk.sym -> the pin it grows toward,
+        and the zero fill in front of that pin):** $4C29: 7 sites / 11 B room; $4E4B: 7 / 9; $544E: 1 / 0; $5C11: 5 / 1;
+        $5FE5: 1 / 2; $75A5: 13 / 24; $77B8: 6 / 22; $782B: 1 / 2; $7F7C: 3 / 16. So "+1 B a site" does NOT fit
+        ($544E, $5C11). The shape that does: ONE HELPER PER FIELD -- `call geo_root` (3 B) for `ld hl, (FAT_FIRSTROOT)`
+        (3 B), smaller than `ld de, (...)` (4 B) -- zero growth at the sites, ~50 B of helpers in the roomy regions
+        ($75A5, $77B8); the 8 mount-time stores mostly go (getdpb already builds the DPB). The work: each of ~30 sites
+        checked for the registers the helper may clobber. Script: [georegions_probe.py](../../scratchpad/georegions_probe.py).
+      🏗️ **JOOST 2026-11-29, 2.4b-1 (after the new facts -- fat_mount re-reads the boot sector at the start of EVERY file
+        operation, so the 7 geometry cells are re-derived per operation; and the pointer plan was bespoke at ~30 sites,
+        the DPB encoding SPC-1 / clusters+1 / a 1-byte FAT size): *"DPBs right + per-call cells"*** -- fat_mount fills the
+        mounted drive's own DPB ($F195 A, $F1AA B) in the CF's encoding, and the engine keeps its decoded copy as per-call
+        cells in the CF's kernel working cells. 2.4b-1a moves the cells (equates), 2.4b-1b fills the DPBs.
+      🔨 **STEP 2.4b-1a (2026-11-29): the 7 geometry cells -> $F2B8-$F2C3**, the CF's kernel working cells (equates only, the
+        48 sites unchanged; the order kept for fatfits' two-byte read). Subject suites green: test_seqin, test_rand_extend,
+        test_rand_straddle, test_bdosbasic, test_sides, bdos-cfhost (the CF-BIOS host, where $F2B8+ was named "kernel
+        data"), dossession, bdos, diskbasic, p1dta, fcb0. ram-width-allow lost RES_STUBS_END's pin ($F2B8 now carries a
+        declared cell).
+
