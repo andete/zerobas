@@ -403,7 +403,11 @@ DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE; M1
 ; FAT12 working scratch (transient within a single call)
 FAT_PARITY      equ     $ECBF   ; 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B)
 FAT_BYTEIDX     equ     $ECC0   ; byte index within a FAT sector (word, 0..511)
-FAT_FATSEC      equ     $ECC2   ; FAT sector currently read (word)
+; 🅿️ D-COPYSLOW (Joost 2026-11-29, "Non-FAT cells, buffers, then 3"): the FAT-CACHE cells PARK at $E595-$E5A0 --
+; free now (the RAM atlas: no scenario writes $E595-$E8AC), drive A's FAT image span later, and step 3 deletes them
+; (the CF-3300 holds the whole FAT in RAM: no sector tag, no defer flag, no hint -- fattag_probe.py). FAT_FATSEC,
+; FAT_WRTMP / WRTMP2 (kept adjacent), FAT_ALLOCHINT, FAT_DEFER / FCACHE (one word store: DEFER first), RND_HSEC.
+FAT_FATSEC      equ     $E595   ; FAT sector currently read (word)
 FAT_B0          equ     $ECC4   ; first FAT byte of a 12-bit entry (1 B)
 FAT_B1          equ     $ECC5   ; second FAT byte of a 12-bit entry (1 B)
 FAT_NAMEPTR     equ     $ECC6   ; -> 11-byte search name (word)
@@ -526,8 +530,8 @@ FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
 FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
 FWR_DIRSEC      equ     BDOS_DIRSEC     ; dir entry's sector
 FWR_DIROFF      equ     BDOS_DIROFF     ; dir entry's offset within it
-FAT_WRTMP       equ     $ED63   ; transient scratch for the FAT12 write helpers (word)
-FAT_WRTMP2      equ     $ED65   ; second transient (free-cluster scan cached sector)
+FAT_WRTMP       equ     $E597   ; transient scratch for the FAT12 write helpers (word)
+FAT_WRTMP2      equ     $E599   ; second transient (free-cluster scan cached sector)
 ; A SECOND 512-byte sector buffer used by the WRITE-BACK FAT/dir helpers. The
 ; data being accumulated for a Sequential Write lives in SECTOR_BUF; allocating a
 ; cluster (FAT scan) or stamping the directory entry must read/write OTHER sectors
@@ -550,25 +554,25 @@ WBUF            equ     $EAAD   ; write-back FAT/dir sector buffer ($EAAD..$ECAC
 ; $E5AC..$E5BF across MSX-DOS, every BASIC disk verb, CALL SYSTEM and DOS again
 ; saw only its own control POKE); disk.rom's cells end at MBUF_PTR $E5AB, and
 ; BASIC's map keeps $E560..$E5BF for disk.rom.
-FAT_DEFER       equ     $EDB9   ; (1)
+FAT_DEFER       equ     $E59D   ; (1)
 ; D-LOADFAT (2026-11-06): LOAD's FAT read cache -- the FAT sector number (low byte)
 ; FAT_MBUF holds, 0 = none yet. Consulted and written ONLY while FAT_DEFER's bit 7
 ; is set: hk_dpload's tokenised read sets it, a mount zeroes FAT_DEFER and
 ; hdl_answer clears the bit, so no other reader -- a channel, the directory work,
 ; MSX-DOS -- ever touches this byte.
-FAT_FCACHE      equ     $EDBA   ; (1)
+FAT_FCACHE      equ     $E59E   ; (1)
 ; RND_HSEC -- D-PUTCACHE (W4 for PUT, docs/spec-diskwcache.md): the data sector a
 ; random-file PUT left in FAT_MBUF UNWRITTEN, 0 = none (sector 0 is the boot sector,
 ; never a record's). read_sector serves a re-read of it from the buffer and writes it
 ; out before any other read; rh_flush writes it on demand. Zeroed by INIT.
-RND_HSEC        equ     $EDBB   ; (2) word
+RND_HSEC        equ     $E59F   ; (2) word
 ; D-DSKCHG (2026-11-08): JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. 🔴 The first cut put it
 ; at $EDBB -- RND_HSEC, the cell just above, which basic/sysvars.inc does not declare,
 ; so the BASIC-side RAM map showed it "unattributed": every sector command then wrote
 ; JIFFY into D-PUTCACHE's held-sector tag and MSX-DOS stopped booting. basic/sysvars.inc
 ; holds the same address under the same name.
-DSK_STAMP       equ     $EDBD   ; (2)
+DSK_STAMP       equ     $F31B   ; (2)
 
 ; Random-record ($21/$22) positioning scratch — transient within a single
 ; rrnd_position / rrnd_sector call (NO cross-call lifetime, no init needed).
@@ -623,7 +627,7 @@ WRBLK_CURSEC    equ     $ED98   ; word: sector-in-file the iterator currently si
 ; that operation so a multi-cluster allocation scans forward instead of
 ; restarting from 2 every time (kills the O(n^2) rescan). Own-choice free
 ; page-3 RAM; see disk/PROVENANCE.md §Scratch RAM.
-FAT_ALLOCHINT   equ     $ED9A   ; next cluster to try in fat_alloc_cluster's scan (word)
+FAT_ALLOCHINT   equ     $E59B   ; next cluster to try in fat_alloc_cluster's scan (word)
 ; The one-shot RR*RS size multiply (wrblk_mul_rr_rs) runs AFTER fat_find's SECTOR_BUF
 ; scan and BEFORE fat_dir_update's own WBUF read/write -- no fat_alloc_cluster/
 ; fat_write_fat_entry call happens during the multiply itself, so WBUF's tail is safe,

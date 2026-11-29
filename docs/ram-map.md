@@ -40,6 +40,15 @@ second one is the question a per-component map cannot answer.
 
 | address | size | component | name(s) | purpose | inside |
 |---|---|---|---|---|---|
+| `$E595` | 2 B | `disk` | `FAT_FATSEC` | FAT sector currently read (word) |  |
+| `$E597` | 2 B | `disk` | `FAT_WRTMP` | transient scratch for the FAT12 write helpers (word) |  |
+| `$E599` |  | `disk` | `FAT_WRTMP2` | second transient (free-cluster scan cached sector) |  |
+| `$E59B` | 2 B | `disk` | `FAT_ALLOCHINT` | next cluster to try in fat_alloc_cluster's scan (word) |  |
+| `$E59D` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
+| `$E59D` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
+| `$E59E` | 1 B | `basic` | `FAT_FCACHE` | DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1) |  |
+| `$E59E` | 1 B | `disk` | `FAT_FCACHE` | (1) |  |
+| `$E59F` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
 | `$E8AD` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC) |  |
 | `$E8AD` | 512 B | `disk` | `BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC) |  |
 | `$E8C6` | 1 B | `disk` | `BD_DAY` | the day, while the rest is parsed (1 B) | `basic` FAT_DBUF/FSECTOR_BUF |
@@ -53,7 +62,6 @@ second one is the question a per-component map cannot answer.
 | `$ECBB` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$ECBF` | 1 B | `disk` | `FAT_PARITY` | 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
 | `$ECC0` | 2 B | `disk` | `FAT_BYTEIDX` | byte index within a FAT sector (word, 0..511) |  |
-| `$ECC2` | 2 B | `disk` | `FAT_FATSEC` | FAT sector currently read (word) |  |
 | `$ECC4` | 1 B | `disk` | `FAT_B0` | first FAT byte of a 12-bit entry (1 B) |  |
 | `$ECC5` | 1 B | `disk` | `FAT_B1` | second FAT byte of a 12-bit entry (1 B) |  |
 | `$ECC6` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
@@ -70,8 +78,6 @@ second one is the question a per-component map cannot answer.
 | `$ED5B` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES` | total bytes written so far = final file size (4-byte LE) |  |
 | `$ED5F` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC` | logical sector holding the open file's dir entry (word) |  |
 | `$ED61` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
-| `$ED63` | 2 B | `disk` | `FAT_WRTMP` | transient scratch for the FAT12 write helpers (word) |  |
-| `$ED65` |  | `disk` | `FAT_WRTMP2` | second transient (free-cluster scan cached sector) |  |
 | `$ED6B` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word; M19) |  |
 | `$ED6D` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$ED6E` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
@@ -92,17 +98,9 @@ second one is the question a per-component map cannot answer.
 | `$ED95` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
 | `$ED97` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$ED98` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
-| `$ED9A` | 2 B | `disk` | `FAT_ALLOCHINT` | next cluster to try in fat_alloc_cluster's scan (word) |  |
 | `$ED9C` | 3 B | `disk` | `RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes) |  |
 | `$ED9F` | 20 B | `disk` | `DRV_TRAMP` | 4 CALLF trampolines, 5 bytes each ($ED9F-$EDB2; |  |
 | `$EDB3` | 2 B | `disk` | `BDOS_SEQREC` | records delivered so far by RDSEQ (K, word) |  |
-| `$EDB9` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
-| `$EDB9` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
-| `$EDBA` | 1 B | `basic` | `FAT_FCACHE` | DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1) |  |
-| `$EDBA` | 1 B | `disk` | `FAT_FCACHE` | (1) |  |
-| `$EDBB` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
-| `$EDBD` | 2 B | `basic` | `DSK_STAMP` | DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2) |  |
-| `$EDBD` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
 | `$EE4D` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE4D` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE77` | 2 B | `basic` | `GP_SRC` | DISK-ONLY: pass cursor into FSECTOR_BUF (2) |  |
@@ -182,6 +180,8 @@ second one is the question a per-component map cannot answer.
 | `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |
 | `$F318` | 2 B | `disk` | `FDC_DEST` | current transfer address (word) |  |
 | `$F31A` | 1 B | `disk` | `FDC_TRY` | read attempt counter (1 B) |  |
+| `$F31B` | 2 B | `basic` | `DSK_STAMP` | DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2) |  |
+| `$F31B` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address (D-DISKVE) |  |
 | `$F331` | 5 B | `disk` | `F37D_DOOR` | D-COPYSLOW 2.1: the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
 | `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot; D-DOSDATE) (2 B) |  |

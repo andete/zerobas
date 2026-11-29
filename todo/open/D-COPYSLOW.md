@@ -769,3 +769,12 @@
         (3) the buffers move: WBUF -> $EB95, SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95, the bounce ->
             $EF95; then 2.5 (DRVTBL);
         (4) step 3 at the CF's addresses: the images at $E595 / $DF94, the dirty-only write-back of both copies.
+      🔨 **PLAN STEP (2) BUILT (2026-11-29): the FAT-cache cells PARK at $E595-$E5A0** -- FAT_FATSEC, FAT_WRTMP / WRTMP2,
+        FAT_ALLOCHINT, FAT_DEFER / FCACHE (the word store kept), RND_HSEC; DSK_STAMP (no CF counterpart, not a FAT cell)
+        -> $F31B (after the FDC block). main BASIC's three duplicate declarations moved too; main / sub ROMs
+        byte-identical. Subject suites green: test_getdpb, test_rand_extend, test_rand_straddle, test_seqin,
+        test_bdosbasic, test_sides, diskbasic, dossession, bdos, wcache, diskfull, geteject, dskib.
+        ⚠️ An edge, noted, not guarded (the CF has the same exposure there): CLEAR takes HIMEM up to $F380 on the disk
+        build too, and the heap's ceiling is then min(HIMEM, TXTMAX $E7AD) -- `CLEAR 200,&HE600` gives string space over
+        $E595 (the CF's FAT image; zerobas's FCB slots since step 1b, and now these). RND_HSEC is the one that persists
+        between statements.
