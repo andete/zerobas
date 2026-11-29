@@ -754,3 +754,18 @@
         scratch on the CF too (2.4b-1a's geometry cells live there). Consequence for step 2.4b-2: zerobas's FAT_FATSEC /
         FAT_DEFER tag-and-hold has no CF counterpart until step 3 gives zerobas the FAT images; until then it stays a
         zerobas cell (home: with the kernel cells).
+      🏗️ **JOOST 2026-11-29, ORDER: *"Step 3 next, then rest of 2"*** -- the FAT images ($E595 A / $DF94 B) and the CF's
+        write-back now; the FAT-cache cells (FAT_FATSEC, FAT_DEFER / FCACHE, FAT_ALLOCHINT, RND_HSEC, the WRBLK FAT-extension
+        cells) then go instead of moving; 2.4b finishes on the smaller set, the buffers last. Step 3 needs a disk-ROM carve.
+      🔴 **THE ORDER RULING HIT A DEPENDENCY I MISSED (2026-11-29):** drive A's FAT image needs $E595-$EB94, where zerobas's
+        two 512 B buffers sit ($E8AD-$ECAC, shared with main BASIC); their CF homes ($EB95 / $ED95) hold the ~90 cells
+        2.4b moves -- image <- buffers <- cells, a cycle. ($E595-$E8AC itself is free: only TXTMAX, a NOT-A-CELL marker.)
+      🏗️ **JOOST 2026-11-29: *"Non-FAT cells, buffers, then 3"*** -- THE PLAN NOW:
+        (1) the ~60 cells step 3 will NOT delete leave $EB95-$EF94 for their CF homes: an open file's state -> its FCB,
+            per-call scratch -> the kernel working cells (with overlays), LOAD / SAVE -> FCB #0 at $DE90; main BASIC's
+            statement cells there (GP_* / FLD_* / COPY_* / FILES_* / LRSET_* / SCAN_*) likewise (main-ROM commits);
+        (2) the ~30 FAT-cache cells (FAT_FATSEC, FAT_DEFER / FCACHE, FAT_ALLOCHINT, RND_HSEC, the WRBLK FAT-extension
+            cells) PARK in $E595-$E8AC -- free now, A's image later, and step 3 deletes them;
+        (3) the buffers move: WBUF -> $EB95, SECTOR_BUF (main's FSECTOR_BUF, through the ABI) -> $ED95, the bounce ->
+            $EF95; then 2.5 (DRVTBL);
+        (4) step 3 at the CF's addresses: the images at $E595 / $DF94, the dirty-only write-back of both copies.
