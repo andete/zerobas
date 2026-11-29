@@ -198,6 +198,15 @@ rh_init:
                 ld      hl, 0
                 ld      (RND_HSEC), hl
                 ret
+; dpb_boot_b -- INIT, right after drive A's GETDPB (D-COPYSLOW 2.4b-1b): drive B's DPB at $F1AA from the
+; same mount -- the CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One
+; physical drive, so B starts as the disk A just read. Out: DSK_CURDRV = 0 again (A holds the drive).
+dpb_boot_b:
+                ld      a, 1
+                ld      (DSK_CURDRV), a
+                call    dpb_mnt             ; dpb_ptr -> $F1AA, +0 = 1, the encoding; A = 0 back
+                ld      (DSK_CURDRV), a
+                ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 jp      k_4EDE          ; $4EDE: COMMAND.COM-load kernel veneer
 ; 📌 In the $4EE1..$4FB8 fill (check_disk_walls: the largest hole, 2026-10-21).
@@ -1697,6 +1706,29 @@ fdc_wp_chkrdy:
                 ret     z
                 ld      a, 2
                 scf
+                ret
+; dpb_copy -- getdpb's tail (D-COPYSLOW 2.4b-1b): the mounted drive's DPB +1 .. +18 into the caller's
+; DE = its DPB +1; Cy = 0. Here for room (getdpb's region had 9 B).
+dpb_copy:
+                push    de                  ; dpb_ptr trashes DE on drive B (test_getdpb caught it)
+                call    dpb_ptr             ; HL = the mounted drive's DPB
+                pop     de
+                inc     hl                  ; +1 .. +18: media through the first root sector
+                ld      bc, 18
+                ldir
+                or      a                   ; Cy = 0 success
+                ret
+; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above ($F1AA) --
+; the CF-3300's two 21-byte DPBs (D-COPYSLOW 2.4b-1b, from its boot values). A = DSK_CURDRV, the drive
+; the physical drive holds (0 A:, 1 B:) -- dsel_bdos / drv_select set it from the operation's drive. (Not
+; DK_FCB_DRV: that is the FCB's numbering, 0 = default / 1 A: / 2 B:.) Trashes F, DE.
+dpb_ptr:
+                ld      hl, (DPBLIST)
+                ld      a, (DSK_CURDRV)
+                or      a
+                ret     z
+                ld      de, 21
+                add     hl, de
                 ret
                 ds      $553C - $, $00      ; pad to the canonical _GDATE entry
 gdate_handler:
@@ -7957,6 +7989,15 @@ conout_dirio_out:
                 ld      ($F237), a
                 pop     af
                 ld      a, e
+                ret
+; dpb_mnt -- fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
+; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
+dpb_mnt:
+                call    dpb_ptr
+                ld      (hl), a             ; +0 = the drive (0 / 1)
+                inc     hl
+                call    dpb_fill
+                xor     a
                 ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5

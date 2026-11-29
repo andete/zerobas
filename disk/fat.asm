@@ -1525,10 +1525,15 @@ getdpb:
                 ; media byte at $C100 = HL+1; see disk/PROVENANCE.md §DPB.)
                 inc     hl                  ; HL -> DPB +1 (media ID), = caller HL + 1
                 push    hl                  ; keep DPB+1 pointer across fat_mount
-                call    fat_mount           ; parse BPB; leaves boot sector in SECTOR_BUF
-                pop     hl
+                call    fat_mount           ; parse BPB; fills the mounted drive's DPB (dpb_mnt)
+                pop     de                  ; DE = the caller's DPB +1
                 ret     c                   ; boot-sector read failed -> Cy = 1
-
+                ; D-COPYSLOW 2.4b-1b (2026-11-29): the drive's own DPB ($F195 A / $F1AA B, the
+                ; CF-3300's places) is the one the encoder below filled; the caller gets a copy.
+                jp      dpb_copy            ; (disk/kernel.asm, in front of $553C: this region's room)
+; dpb_fill -- the CF-3300's DPB encoding from fat_mount's cells and the boot sector in SECTOR_BUF,
+; into HL = DPB +1 .. +18. Out: Cy = 0. Trashes AF, BC, DE, HL. (getdpb's body until 2.4b-1b.)
+dpb_fill:
                 ; +1 media ID = BPB media descriptor (boot sector +21). TH Fig 3.11
                 ; "media ID"; ECMA-107 / MS FAT spec media byte. (= $F9 on 720 KB.)
                 ld      a, (SECTOR_BUF + 21)

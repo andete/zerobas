@@ -725,3 +725,16 @@
         data"), dossession, bdos, diskbasic, p1dta, fcb0. ram-width-allow lost RES_STUBS_END's pin ($F2B8 now carries a
         declared cell).
 
+      🔨 **STEP 2.4b-1b (2026-11-29): each mount fills the MOUNTED drive's own DPB, in the CF's encoding** -- fat_mount's
+        success tail is dpb_mnt: dpb_ptr (A at (DPBLIST) = $F195, B 21 B above at $F1AA, chosen by DSK_CURDRV), +0 = the
+        drive, +1..+18 by dpb_fill (getdpb's encoder, unchanged); getdpb now mounts and COPIES the drive's +1..+18 to the
+        caller (dpb_copy). Room: dpb_ptr / dpb_copy in front of $553C, dpb_mnt in front of $75A5 (measured per region).
+        [dpbb_probe.py](../../scratchpad/dpbb_probe.py) ([AE_dpbb.out](../../scratchpad/AE_dpbb.out)), FILES "B:" then
+        "A:" from Disk BASIC: zerobas's B DPB now equals the CF-3300's +0..+18 (01 F9 00 02 0F 04 01 02 01 00 02 70 0E 00
+        CA 02 03 07 00); +19..20 (the FAT image's address) are step 3's. Two of the probe's runs caught bugs of mine first:
+        dpb_ptr chose by DK_FCB_DRV, which is the FCB's numbering (0 default / 1 A: / 2 B:), so an A: mount wrote B's DPB;
+        and dpb_copy lost the caller's DE on the B path (test_getdpb, rewritten for per-drive DPBs, caught that one).
+        LEFT: (a) on the C-BIOS host B's DPB stays $FF until B: is first used -- the CF builds it at boot; INIT's
+        `call nc, dpb_boot_b` covers only the CF-BIOS host's gated path, and a first-mount check costs ~33 B the holes do
+        not have: with step 3's carve. (b) Under MSX-DOS a B: operation mounts the drive BASIC named last (DK_FCB_DRV /
+        DSK_CURDRV do not follow the FCB's drive byte), so B's DPB fills only from Disk BASIC: D-DOSDRVBX's cause.

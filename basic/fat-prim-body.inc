@@ -289,8 +289,8 @@ fm_divdone:                                 ; DE = + 2 (first data cluster is 2)
                 ; (tier2-m30-alloc-hint-spec.md §2/§3.2).
                 ld      hl, 2
                 ld      (FAT_ALLOCHINT), hl
-                ret                         ; Cy = 0 success: the `xor a` above (no flag-setting op
-                                            ; since) -- D-DISKREREAD (2026-11-26): its `or a` went, 1 B
+                jp      dpb_mnt             ; D-COPYSLOW 2.4b-1b: the mounted drive's DPB, then A = 0 /
+                                            ; Cy = 0 success as before (disk/kernel.asm)
 fat_mount_bad:
                 scf
                 ret

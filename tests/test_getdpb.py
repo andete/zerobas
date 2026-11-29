@@ -97,37 +97,72 @@ EXPECT = {
 }
 
 
-def run():
-    build()
+DPBLIST = 0xF355        # the published drive-A DPB pointer (INIT sets it; this harness never runs INIT)
+DPB_A, DPB_B = 0xF195, 0xF195 + 21   # the CF-3300's two 21-byte DPBs (D-COPYSLOW 2.4b-1b)
+
+
+def check_fields(m, base, label):
+    fails = 0
+    for off, want in EXPECT.items():
+        got = m.mem[base + off]
+        ok = got == want
+        fails += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  {label}+{off:<2} {got:#04x} {'==' if ok else '!='} {want:#04x}")
+    return fails
+
+
+def machine():
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     m.trap("fat_mount", mock_fat_mount)
     m.trap("fat_total_clusters", mock_total_clusters)
+    m.poke_w(DPBLIST, DPB_A)
+    return m
 
-    cpu = m.call("getdpb", hl=FIELDS - 1, a=0, b=MEDIA, c=MEDIA)
 
+def run():
+    build()
     fails = 0
-    if carry(cpu):
-        print("FAIL  GETDPB returned Cy=1 (error)"); fails += 1
-    else:
-        print("PASS  GETDPB returned Cy=0 (success)")
-
-    for off, want in EXPECT.items():
-        got = m.mem[FIELDS + off]
-        ok = got == want
-        fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  DPB+{off:<2} {got:#04x} "
-              f"{'==' if ok else '!='} {want:#04x}")
-
-    # the bytes GETDPB must NOT touch: the drive-number slot (FIELDS-1) and the
-    # FAT-in-memory pair (FIELDS+18/+19), all left at their pre-call value 0x00.
+    # 1. the encoding: dpb_fill into a caller's buffer (the CF-3300 oracle, MSX2 TH Fig 3.11)
+    m = machine()
+    mock_fat_mount(m)                       # the scratch a real 720 KB mount leaves (BPB fields + cells)
+    m.call("dpb_fill", hl=FIELDS)
+    fails += check_fields(m, FIELDS, "fill")
+    # the bytes the encoding must NOT touch: before +1, and the FAT-in-memory pair (+19 / +20)
     for off in (-1, 18, 19):
         got = m.mem[FIELDS + off]
         ok = got == 0x00
         fails += not ok
-        print(f"{'PASS' if ok else 'FAIL'}  DPB{off:+d} untouched ({got:#04x})")
+        print(f"{'PASS' if ok else 'FAIL'}  fill{off:+d} untouched ({got:#04x})")
+
+    # 2. D-COPYSLOW 2.4b-1b: fat_mount's tail fills the MOUNTED drive's own DPB -- B at $F1AA, +0 = 1 --
+    #    and leaves A's alone
+    m = machine()
+    m.poke(m.addr("DSK_CURDRV"), 1)
+    mock_fat_mount(m)
+    cpu = m.call("dpb_mnt")
+    ok = m.mem[DPB_B] == 1 and not carry(cpu) and cpu.a == 0
+    fails += not ok
+    print(f"{'PASS' if ok else 'FAIL'}  dpb_mnt (drive B): +0 = {m.mem[DPB_B]} (want 1), A = {cpu.a}, Cy = {int(carry(cpu))}")
+    fails += check_fields(m, DPB_B + 1, "dpbB")
+    ok = all(m.mem[DPB_A + k] == 0 for k in range(21))
+    fails += not ok
+    print(f"{'PASS' if ok else 'FAIL'}  dpb_mnt (drive B) leaves drive A's DPB untouched")
+
+    # 3. GETDPB: mount, then the mounted drive's DPB +1 .. +18 copied to the caller's buffer
+    for drv, base in ((0, DPB_A), (1, DPB_B)):
+        m = machine()
+        m.poke(m.addr("DSK_CURDRV"), drv)
+        for k in range(1, 19):
+            m.poke(base + k, 0x40 + k)
+        cpu = m.call("getdpb", hl=FIELDS - 1, a=0, b=MEDIA, c=MEDIA)
+        got = [m.mem[FIELDS + k] for k in range(18)]
+        ok = not carry(cpu) and got == [0x41 + k for k in range(18)] and m.mem[FIELDS - 1] == 0 \
+            and m.mem[FIELDS + 18] == 0
+        fails += not ok
+        print(f"{'PASS' if ok else 'FAIL'}  GETDPB (drive {'AB'[drv]}) copies its DPB +1..+18 to the caller, Cy = 0")
 
     print()
-    print("ALL PASS — GETDPB is byte-identical to the CF-3300 oracle"
+    print("ALL PASS — the DPB encoding is the CF-3300 oracle's, per drive, and GETDPB copies it"
           if not fails else f"{fails} CHECK(S) FAILED")
     return fails
 

@@ -791,6 +791,7 @@ build_resident:
                 ld      hl, (DPBLIST)           ; D-CLAIM473: the DPB's published address ($F195 / $F194)
                 ld      (hl), a                 ; +0 = drive-A id ($00)
                 call    getdpb                  ; GETDPB: HL = DPB base (fills base+1 on)
+                call    nc, dpb_boot_b          ; D-COPYSLOW 2.4b-1b: and drive B's at $F1AA, as the CF-3300
                 ; --- p1_blit: page-3-resident routine for page-1 bounce (§8.35) --------
                 ; Installed into P1_BLIT ($EE40) so dskio can CALL it from page-1 ROM
                 ; while page 1 is temporarily remapped to RAM. Own-choice free page-3

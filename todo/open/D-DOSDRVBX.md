@@ -11,3 +11,6 @@
       FIRST; bytes from the disk ROM's holes. Gate: a bdos-acceptance row (BDOSXB-style, an explicit-drive FCB).
       ALSO SEEN (same run): the CF-3300 keeps a SEPARATE FAT image per drive (B's at $DF94, A's at $E595), recorded in
       D-COPYSLOW.
+      📏 2026-11-29 (D-COPYSLOW 2.4b-1b): the same cause shows in the per-drive DPBs -- under MSX-DOS a B: operation mounts
+      with DSK_CURDRV unchanged (the FCB's drive byte is not followed), so drive B's DPB at $F1AA fills only from Disk
+      BASIC's FILES "B:" (scratchpad/dpbb_probe.py). Fixing the drive selection here fixes both.
