@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 123 declared addresses in this project's own workspace `$E000..$F37F` (115 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **disk** — 125 declared addresses in this project's own workspace `$E000..$F37F` (119 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -60,15 +60,7 @@ second one is the question a per-component map cannot answer.
 | `$ECB8` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$ECB9` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$ECBB` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
-| `$ECBF` | 1 B | `disk` | `FAT_PARITY` | 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
-| `$ECC0` | 2 B | `disk` | `FAT_BYTEIDX` | byte index within a FAT sector (word, 0..511) |  |
-| `$ECC4` | 1 B | `disk` | `FAT_B0` | first FAT byte of a 12-bit entry (1 B) |  |
-| `$ECC5` | 1 B | `disk` | `FAT_B1` | second FAT byte of a 12-bit entry (1 B) |  |
-| `$ECC6` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
-| `$ECC8` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
-| `$ECCA` | 2 B | `disk` | `FAT_DIRREM` | root-dir sectors remaining to scan (word) |  |
-| `$ECCC` |  | `disk` | `BDOS_RECIDX` | next 128-byte record within SECTOR_BUF (0..4) |  |
-| `$ECCD` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
+| `$ECCC` | 128 B | `disk` | `BDOS_RECIDX` | next 128-byte record within SECTOR_BUF (0..4) |  |
 | `$ED4F` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) |  |
 | `$ED53` | 1 B | `disk` | `BDOS_WRMODE` | 1 = a file is open for sequential write (byte) |  |
 | `$ED54` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS` | chain-tail cluster currently being filled (word) |  |
@@ -79,26 +71,8 @@ second one is the question a per-component map cannot answer.
 | `$ED5F` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC` | logical sector holding the open file's dir entry (word) |  |
 | `$ED61` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
 | `$ED6B` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word; M19) |  |
-| `$ED6D` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
-| `$ED6E` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
-| `$ED79` |  | `disk` | `FREAD_LEFT/RDBLK_REQ` | records requested (HL on entry) (word) |  |
-| `$ED7B` | 2 B | `disk` | `RDBLK_RECSIZE` | record size from FCB+14 (word) |  |
-| `$ED7D` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
-| `$ED7F` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
-| `$ED81` | 2 B | `disk` | `FREAD_OFF/RDBLK_BUFPOS` | byte index within FAT_DBUF (0..512) (word) |  |
-| `$ED83` | 2 B | `disk` | `RDBLK_DST` | current DTA write pointer (word; from BDOS_DTA) |  |
-| `$ED85` | 2 B | `disk` | `P1_DEST` | saved page-1 destination word (dskio bounce path) |  |
-| `$ED87` | 4 B | `disk` | `COPY_STAMP/WRBLK_REC` | $ED87..$ED8A: Disk BASIC COPY's SOURCE time/date (+22..25), carried to the |  |
-| `$ED8A` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (D-WRBLKSEEK; its old record-in-sector use died with D-WRBLKRS) (1 B) |  |
-| `$ED8B` | 2 B | `disk` | `DPSAVE_SP/WRBLK_RS` | hk_dpsave's SP, so sv_load_error ABORTS the SAVE (D-DISKFULL). |  |
-| `$ED8D` | 2 B | `disk` | `WRBLK_CNT` | D-WRBLKRS: BYTES still to write this call (word, counts down to 0) |  |
-| `$ED8F` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; HL is pinned-preserved |  |
-| `$ED91` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
-| `$ED93` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
-| `$ED95` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
-| `$ED97` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
-| `$ED98` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
-| `$ED9C` | 3 B | `disk` | `RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes) |  |
+| `$ED79` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE: |  |
+| `$ED81` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
 | `$ED9F` | 20 B | `disk` | `DRV_TRAMP` | 4 CALLF trampolines, 5 bytes each ($ED9F-$EDB2; |  |
 | `$EDB3` | 2 B | `disk` | `BDOS_SEQREC` | records delivered so far by RDSEQ (K, word) |  |
 | `$EE4D` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
@@ -174,6 +148,34 @@ second one is the question a per-component map cannot answer.
 | `$F2BF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
 | `$F2C1` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
 | `$F2C2` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
+| `$F2C4` | 4 B | `disk` | `COPY_STAMP/WRBLK_REC` | $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the |  |
+| `$F2C7` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (D-WRBLKSEEK; its old record-in-sector use died with D-WRBLKRS) (1 B) |  |
+| `$F2C8` | 2 B | `disk` | `DPSAVE_SP/WRBLK_RS` | hk_dpsave's SP, so sv_load_error ABORTS the SAVE (D-DISKFULL). |  |
+| `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
+| `$F2CB` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
+| `$F2CD` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |
+| `$F2CF` | 2 B | `disk` | `RDBLK_RECSIZE` | record size from FCB+14 (word) |  |
+| `$F2D1` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
+| `$F2D3` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
+| `$F2D5` | 2 B | `disk` | `RDBLK_BUFPOS` | byte offset into SECTOR_BUF (word, 0..512) |  |
+| `$F2D7` | 2 B | `disk` | `RDBLK_DST` | current DTA write pointer (word; from BDOS_DTA) |  |
+| `$F2D9` | 3 B | `disk` | `RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes) |  |
+| `$F2DC` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; HL is pinned-preserved |  |
+| `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | D-WRBLKRS: BYTES still to write this call (word, counts down to 0) |  |
+| `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
+| `$F2E2` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
+| `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
+| `$F2EC` | 1 B | `disk` | `FAT_PARITY` | 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
+| `$F2ED` | 2 B | `disk` | `FAT_BYTEIDX` | byte index within a FAT sector (word, 0..511) |  |
+| `$F2EF` | 1 B | `disk` | `FAT_B0` | first FAT byte of a 12-bit entry (1 B) |  |
+| `$F2F0` | 1 B | `disk` | `FAT_B1` | second FAT byte of a 12-bit entry (1 B) |  |
+| `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
+| `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
+| `$F2F5` | 2 B | `disk` | `FAT_DIRREM` | root-dir sectors remaining to scan (word) |  |
+| `$F2F7` | 2 B | `disk` | `P1_DEST` | saved page-1 destination word (dskio bounce path) |  |
+| `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
+| `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
+| `$F2FB` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
 | `$F313` | 1 B | `disk` | `DSK_MEDIA` | D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |

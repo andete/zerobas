@@ -401,18 +401,18 @@ BDOS_SRCHIDX    equ     $ED6B   ; runtime dir-search cursor (word; M19)
 ; code decoded. See disk/kernel.asm setdta_cache_body / docs/tier2-m19-spec.md.
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE; M19)
 ; FAT12 working scratch (transient within a single call)
-FAT_PARITY      equ     $ECBF   ; 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B)
-FAT_BYTEIDX     equ     $ECC0   ; byte index within a FAT sector (word, 0..511)
+FAT_PARITY      equ     $F2EC   ; 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B)
+FAT_BYTEIDX     equ     $F2ED   ; byte index within a FAT sector (word, 0..511)
 ; 🅿️ D-COPYSLOW (Joost 2026-11-29, "Non-FAT cells, buffers, then 3"): the FAT-CACHE cells PARK at $E595-$E5A0 --
 ; free now (the RAM atlas: no scenario writes $E595-$E8AC), drive A's FAT image span later, and step 3 deletes them
 ; (the CF-3300 holds the whole FAT in RAM: no sector tag, no defer flag, no hint -- fattag_probe.py). FAT_FATSEC,
 ; FAT_WRTMP / WRTMP2 (kept adjacent), FAT_ALLOCHINT, FAT_DEFER / FCACHE (one word store: DEFER first), RND_HSEC.
 FAT_FATSEC      equ     $E595   ; FAT sector currently read (word)
-FAT_B0          equ     $ECC4   ; first FAT byte of a 12-bit entry (1 B)
-FAT_B1          equ     $ECC5   ; second FAT byte of a 12-bit entry (1 B)
-FAT_NAMEPTR     equ     $ECC6   ; -> 11-byte search name (word)
-FAT_DIRSEC      equ     $ECC8   ; current root-dir sector being scanned (word)
-FAT_DIRREM      equ     $ECCA   ; root-dir sectors remaining to scan (word)
+FAT_B0          equ     $F2EF   ; first FAT byte of a 12-bit entry (1 B)
+FAT_B1          equ     $F2F0   ; second FAT byte of a 12-bit entry (1 B)
+FAT_NAMEPTR     equ     $F2F1   ; -> 11-byte search name (word)
+FAT_DIRSEC      equ     $F2F3   ; current root-dir sector being scanned (word)
+FAT_DIRREM      equ     $F2F5   ; root-dir sectors remaining to scan (word)
 
 ; --- BDOS / FCB layer (disk/PROVENANCE.md §BDOS interface) ------------------
 ; CP/M-compatible FCB file access reached through the SYSTEM-sysvar vector
@@ -446,7 +446,7 @@ BDOS_RECIDX     equ     $ECCC   ; next 128-byte record within SECTOR_BUF (0..4)
 ; record transfer at a writable buffer it controls. Default preserves MSX-DOS
 ; compatibility. Own choice for the variable location: free page-3 RAM after the
 ; BDOS record index. See disk/PROVENANCE.md §BDOS interface.
-BDOS_DTA        equ     $ECCD   ; current DTA pointer (word; default DTA_DEFAULT)
+BDOS_DTA        equ     $F2FB   ; current DTA pointer (word; default DTA_DEFAULT)
 ; Bytes of the open file still undelivered, seeded from FAT_FILESIZE by Open and
 ; decremented one record (up to RECSIZE) per Sequential Read. Bounds the partial
 ; final record and the EOF point by the true file size (own choice for the
@@ -590,24 +590,29 @@ DSK_STAMP       equ     $F31B   ; (2)
 ; DRV_TRAMP $E800) -- clear of every other disk region; CONIN's own buffer state is
 ; dead whenever a BDOS FCB call (WRBLK included) is running, same lifetime-disjoint
 ; reuse discipline as RRND_RECSEC/RRND_CLUSSEC above (own choice, no oracle bytes).
-WRBLK_REC       equ     $ED87   ; D-WRBLKRS: the 24-bit BYTE offset of the next write (3 bytes)
-WRBLK_RECSEC    equ     $ED8A   ; wrblk_seek's sector-in-cluster (D-WRBLKSEEK; its old record-in-sector use died with D-WRBLKRS) (1 B)
-COPY_STAMP      equ     WRBLK_REC ; $ED87..$ED8A: Disk BASIC COPY's SOURCE time/date (+22..25), carried to the
+; 🔨 D-COPYSLOW 2.4b-4 (2026-11-29, Plan A of scratchpad/copyslow_overlay_plan.md): the disk ROM's PER-CALL cells
+; (WRBLK_* / RDBLK_* here and in disk/init.asm, the FAT engine's transients, P1_DEST, BOOT_SV_*, BDOS_DTA) move into
+; the CF-3300's kernel working cells $F2C4-$F2FC -- no new overlay (the existing COPY_STAMP / DPSAVE_SP aliases kept).
+; $F2C4-$F2EB is below INIT's SP ($F2EC): none of these is live during INIT. They were in $ECBF-$ED9E, the CF's
+; directory-buffer span.
+WRBLK_REC       equ     $F2C4   ; D-WRBLKRS: the 24-bit BYTE offset of the next write (3 bytes)
+WRBLK_RECSEC    equ     $F2C7   ; wrblk_seek's sector-in-cluster (D-WRBLKSEEK; its old record-in-sector use died with D-WRBLKRS) (1 B)
+COPY_STAMP      equ     WRBLK_REC ; $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the
                                   ; destination as the CF-3300 does (D-COPYDATE). Borrowed: only DOS WRBLK uses
                                   ; these 4 bytes, and it never runs inside a BASIC COPY (4 B)
-WRBLK_RS        equ     $ED8B   ; resolved record size (FCB+14..15, 0 -> 128) (word)
+WRBLK_RS        equ     $F2C8   ; resolved record size (FCB+14..15, 0 -> 128) (word)
 DPSAVE_SP       equ     WRBLK_RS ; hk_dpsave's SP, so sv_load_error ABORTS the SAVE (D-DISKFULL).
                                  ; Borrowed like COPY_STAMP: only DOS WRBLK uses it, never inside
                                  ; a BASIC SAVE (word)
-WRBLK_CNT       equ     $ED8D   ; D-WRBLKRS: BYTES still to write this call (word, counts down to 0)
-WRBLK_REQ       equ     $ED8F   ; the ORIGINAL requested count (word; HL is pinned-preserved
+WRBLK_CNT       equ     $F2DE   ; D-WRBLKRS: BYTES still to write this call (word, counts down to 0)
+WRBLK_REQ       equ     $F2DC   ; the ORIGINAL requested count (word; HL is pinned-preserved
                                 ; on exit, per [LANDED-A] -- WRBLK returns HL = requested, not actual)
-WRBLK_PREVCLUS  equ     $ED91   ; cluster before the current step's advance/allocate (word);
+WRBLK_PREVCLUS  equ     $F2E0   ; cluster before the current step's advance/allocate (word);
                                 ; needed to link a freshly-allocated cluster onto the true
                                 ; last-good cluster (fat_advance may leave FAT_CURCLUS on a
                                 ; stale EOC/free value once the chain is exhausted)
-WRBLK_KEEPCNT   equ     $ED93   ; shrink path: clusters-to-keep walk countdown (word)
-WRBLK_NEXTCLUS  equ     $ED95   ; shrink path: next cluster to free, saved across the
+WRBLK_KEEPCNT   equ     $F2E2   ; shrink path: clusters-to-keep walk countdown (word)
+WRBLK_NEXTCLUS  equ     $F2E4   ; shrink path: next cluster to free, saved across the
                                 ; fat_write_fat_entry call that frees the CURRENT one (word)
 ; M29 (tier2-m29-wrblk-position-cursor-spec.md) incremental position cursor --
 ; persists wrblk_position_ext's iterator ACROSS calls within one wrblk_body loop
@@ -615,8 +620,8 @@ WRBLK_NEXTCLUS  equ     $ED95   ; shrink path: next cluster to free, saved acros
 ; next-sector call can skip the from-head fat_open+re-walk. Cross-call lifetime
 ; WITHIN a single wrblk_body invocation only -- wrblk_body clears CURVALID once
 ; before wrblk_loop.
-WRBLK_CURVALID  equ     $ED97   ; byte: 0 = iterator not yet positioned this call (1 B)
-WRBLK_CURSEC    equ     $ED98   ; word: sector-in-file the iterator currently sits
+WRBLK_CURVALID  equ     $F2CA   ; byte: 0 = iterator not yet positioned this call (1 B)
+WRBLK_CURSEC    equ     $F2CB   ; word: sector-in-file the iterator currently sits
                                 ; on (meaningful only when CURVALID=1)
 ; M30 (tier2-m30-alloc-hint-spec.md) FAT allocator next-free scan cursor -- a FAT
 ; cell (fat_alloc_cluster is reached from WRBLK/WRSEQ/create-then-write, not just

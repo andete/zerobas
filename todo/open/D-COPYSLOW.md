@@ -778,3 +778,15 @@
         build too, and the heap's ceiling is then min(HIMEM, TXTMAX $E7AD) -- `CLEAR 200,&HE600` gives string space over
         $E595 (the CF's FAT image; zerobas's FCB slots since step 1b, and now these). RND_HSEC is the one that persists
         between statements.
+      🔨 **STEP 2.4b-4 BUILT (2026-11-29): the disk ROM's 28 PER-CALL cells (51 B) -> the CF's kernel working cells
+        $F2C4-$F2FC** -- Plan A of [scratchpad/copyslow_overlay_plan.md](../../scratchpad/copyslow_overlay_plan.md) (a
+        read-only call-graph sweep: the 51 B fit with NO new overlay; the "~100 B" of the inventory counted the Disk
+        BASIC statement cells too). RDBLK_* / WRBLK_* (COPY_STAMP / DPSAVE_SP aliases kept), FAT_PARITY / BYTEIDX / B0 /
+        B1 / NAMEPTR / DIRSEC / DIRREM, P1_DEST, BOOT_SV_*, BDOS_DTA; $F2C4-$F2EB lies below INIT's SP ($F2EC), none of
+        them live in INIT. FREAD_LEFT / OFF (persistent: ASCII LOAD / MERGE) were aliases of RDBLK_REQ / BUFPOS: now
+        plain addresses at their old homes ($ED79 / $ED81), retiring an overlay whose "never collides with BASIC" was
+        false since INPUT# uses k47b2_seek. New asserts: FAT_B1 = FAT_B0 + 1, WRBLK_RECSEC = WRBLK_REC + 3. Free after:
+        $F2E6-$F2EB, $F2FD, $F300-$F303, $F309-$F30C, $F31D-$F322 (23 B) -- the statement cells' share, with overlays.
+        Subject suites green: 12 unit tests (test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_*,
+        test_seqin, test_rand_*, test_getdpb, test_sides) + bdos, dossession, diskbasic, p1dta, p1multi, wcache,
+        bdos-cfhost, bootkeys.

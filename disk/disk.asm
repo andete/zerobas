@@ -103,6 +103,12 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019
                 db      DISK_P1_BLIT_OVERRUNS_ITS_RAM_RUN
     ENDIF
+    IF FAT_B1 - FAT_B0 - 1                              ; fnc_combine's word load / rrd (D-COPYSLOW 2.4b-4)
+                db      DISK_FAT_B1_MUST_FOLLOW_FAT_B0
+    ENDIF
+    IF WRBLK_RECSEC - WRBLK_REC - 3                     ; COPY_STAMP (= WRBLK_REC) is copy4-written: 4 B
+                db      DISK_WRBLK_RECSEC_MUST_BE_REC_PLUS_3
+    ENDIF
     IF BR6_RAM + (br6_end - br6_tmpl) > DOS_RESV_TOP    ; the page-3 bridges' reservation
                 db      DISK_SLOT_BRIDGES_OVERRUN_DOS_RESV_TOP
     ENDIF
