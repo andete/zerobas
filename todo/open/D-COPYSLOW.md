@@ -738,3 +738,11 @@
         `call nc, dpb_boot_b` covers only the CF-BIOS host's gated path, and a first-mount check costs ~33 B the holes do
         not have: with step 3's carve. (b) Under MSX-DOS a B: operation mounts the drive BASIC named last (DK_FCB_DRV /
         DSK_CURDRV do not follow the FCB's drive byte), so B's DPB fills only from Disk BASIC: D-DOSDRVBX's cause.
+      📏 **2.4b-3, THE CF's DATA-BUFFER TAG (2026-11-29, [buftag_probe.py](../../scratchpad/buftag_probe.py), [AE_buftag.out](../../scratchpad/AE_buftag.out) / [AE_buftag_hi.out](../../scratchpad/AE_buftag_hi.out); Disk BASIC reads a file sector by sector, work-area VALUES dumped after each):**
+        **the word at $F23F-$F240 is the sector the data buffer holds**: $0044..$0047 for a file at sectors 68-71 and
+        $01AC..$01AF for one at 428-431 (FILLER=204800), +1 a sector, exact. (zerobas's FDC_LSEC read one higher: it is
+        bumped AFTER each sector, dskio_bump.) It sits right after $F23D-$F23E, the DTA pointer (DOS_DTAPTR). zerobas keeps
+        no tag there ($FF). Also moving per sector, in the CF's working FCB copy at $F2DC: $F2E5 / $F2F5 +2 (two 256 B
+        records), $F2EE +1, $F2DD 0 / 1 (the record within the sector); $F1BF-$F1C0 toggle 77 3B / 78 3C. The FAT /
+        directory buffer's tag (SAVE ,A's held FAT sector) and PUT's held sector are not measured yet -- the same
+        probe with a FAT-touching statement.

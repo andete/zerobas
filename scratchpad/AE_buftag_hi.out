@@ -1,0 +1,28 @@
+== National_CF-3300   (log /tmp/zerobas/tmpascul3p3)
+   no cell goes $5E -> $5F
+   $DED7: 01 03 05 07
+   $F1BF: 77 78 77 78
+   $F1C0: 3B 3C 3B 3C
+   $F1C1: 00 00 00 00
+   $F23E: DD DD DD DD
+   $F23F: AC AD AE AF
+   $F240: 01 01 01 01
+   $F2DD: 00 01 00 01
+   $F2E5: 00 02 04 06
+   $F2EE: 00 01 02 03
+   $F2F5: 00 02 04 06
+   $F316: 00 00 00 00
+   $F317: 00 00 00 00
+   8 cells changed between the two dumps: $DED7:01>03 $F1BF:77>78 $F1C0:3B>3C $F23F:AC>AD $F2DD:00>01 $F2E5:00>02 $F2EE:00>01 $F2F5:00>02
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmpklmzv5_s)
+   no cell goes $5E -> $5F
+   $DED7: 01 03 05 07
+   $F1BF: FF FF FF FF
+   $F1C0: FF FF FF FF
+   $F1C1: FF FF FF FF
+   $F23E: 00 00 00 00
+   $F23F: FF FF FF FF
+   $F240: FF FF FF FF
+   $F316: AD AE AF B0
+   $F317: 01 01 01 01
+   2 cells changed between the two dumps: $DED7:01>03 $F316:AD>AE
