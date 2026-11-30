@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 125 declared addresses in this project's own workspace `$E000..$F37F` (119 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **disk** — 124 declared addresses in this project's own workspace `$E000..$F37F` (118 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -58,10 +58,6 @@ second one is the question a per-component map cannot answer.
 | `$ECA1` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
 | `$ECB6` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$ECB8` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
-| `$ECB9` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
-| `$ECBB` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
-| `$ECCC` | 128 B | `disk` | `BDOS_RECIDX` | next 128-byte record within SECTOR_BUF (0..4) |  |
-| `$ED4F` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) |  |
 | `$ED54` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS` | chain-tail cluster currently being filled (word) |  |
 | `$ED56` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST` | file's first cluster, 0 until first allocated (word) |  |
 | `$ED58` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
@@ -73,7 +69,6 @@ second one is the question a per-component map cannot answer.
 | `$ED79` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE: |  |
 | `$ED81` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
 | `$ED9F` | 20 B | `disk` | `DRV_TRAMP` | 4 CALLF trampolines, 5 bytes each ($ED9F-$EDB2; |  |
-| `$EDB3` | 2 B | `disk` | `BDOS_SEQREC` | records delivered so far by RDSEQ (K, word) |  |
 | `$EE4D` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE4D` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE77` | 2 B | `basic` | `GP_SRC` | DISK-ONLY: pass cursor into FSECTOR_BUF (2) |  |
@@ -176,6 +171,8 @@ second one is the question a per-component map cannot answer.
 | `$F2F9` | 1 B | `disk` | `BOOT_SV_A8` | saved $A8 primary-slot config (1 B) |  |
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
 | `$F2FB` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
+| `$F2FD` | 1 B | `disk` | `BDOS_RECIDX` | the next record within SECTOR_BUF, 0..4 (1 B) |  |
+| `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
 | `$F313` | 1 B | `disk` | `DSK_MEDIA` | D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |
@@ -184,6 +181,8 @@ second one is the question a per-component map cannot answer.
 | `$F31A` | 1 B | `disk` | `FDC_TRY` | read attempt counter (1 B) |  |
 | `$F31B` | 2 B | `basic` | `DSK_STAMP` | DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2) |  |
 | `$F31B` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
+| `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
+| `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address (D-DISKVE) |  |
 | `$F331` | 5 B | `disk` | `F37D_DOOR` | D-COPYSLOW 2.1: the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
 | `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot; D-DOSDATE) (2 B) |  |

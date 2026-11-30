@@ -838,3 +838,11 @@
         had 4 B, so the three helpers went to $75A5 / $553C / $5FE5. Zerobas after: all nine lines the CF-3300's 🔮 HIT;
         the rows are seqwmode-acceptance now (probes/disk/seqwmode_acceptance.py, pinned to the CF's lines; the
         pre-S4 ROM's lines are the knife).
+      🔨 **2.4b-2 S5 (2026-11-30): THE PER-CALL FILE CELLS INTO THE CF'S KERNEL WORKING CELLS** -- equates only:
+        FAT_FIRSTCLUS + FAT_FILESIZE $ECB9-$ECBE -> $F31D-$F322 (contiguous, as the copy's assert needs), BDOS_BYTESLEFT
+        $ED4F -> $F309-$F30C, BDOS_RECIDX $ECCC -> $F2FD; the dead BDOS_SEQREC ($EDB3) equate deleted. Main BASIC declares
+        none of them (checked). Left free among the kernel cells: $F2E6-$F2EB and $F300-$F303. ram-map-check green (after
+        BDOS_RECIDX's comment stopped reading "128-byte" as its width); the RAM atlas re-measured: the four cells now show
+        at their new homes in the DOS / BASIC runs, and $ED53 (S4's WRMODE) is no longer written. Subject suites green:
+        13 unit tests, seqbugs (R1..R4 unchanged), seqwmode, bdos, seqmix, bdosunop, wrblkalt, wcache, diskfull,
+        dossession, diskbasic, copy, catcopy, bdosf37d, bdos-cfhost, p1dta, p1multi, inpquote, ramatlas.

@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-707 rows.
+705 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -270,10 +270,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ECAD-$ECB5` | 9 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
-| `$ECB6-$ECBE` | 9 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | FAT_CURCLUS, FAT_CLUSSEC, FAT_FIRSTCLUS, FAT_FILESIZE |
-| `$ECBF-$ED4E` | 144 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_RECIDX |
-| `$ED4F-$ED52` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D |   | BDOS_BYTESLEFT |
-| `$ED53-$ED55` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRCLUS/FWR_CLUS |
+| `$ECB6-$ECB8` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | FAT_CURCLUS, FAT_CLUSSEC |
+| `$ECB9-$ED55` | 157 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRCLUS/FWR_CLUS |
 | `$ED56-$ED57` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRFIRST/FWR_FIRST |
 | `$ED58-$ED5A` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRSECIDX/FWR_SECIDX, BDOS_WRBUFLEN/FWR_BUFLEN |
 | `$ED5B-$ED5E` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRBYTES/FWR_BYTES |
@@ -282,7 +280,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$ED6B-$ED6C` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D |   | BDOS_SRCHIDX |
 | `$ED6D-$ED94` | 40 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | FREAD_LEFT, FREAD_OFF |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
-| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP, BDOS_SEQREC |
+| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
 | `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   |   |   |  |
 | `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
@@ -436,22 +434,22 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2F8-$F2F8` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | D:D |   | (in P1_DEST) |
 | `$F2F9-$F2FA` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D | H:D | BOOT_SV_A8, BOOT_SV_SEC |
 | `$F2FB-$F2FC` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D D:D B:D | H:D | BDOS_DTA |
-| `$F2FD-$F2FD` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |
+| `$F2FD-$F2FD` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   | BDOS_RECIDX |
 | `$F2FE-$F2FF` | 2 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   |   |   |  |
 | `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   |   |   |  |
 | `$F302-$F303` | 2 |   | I:D D:D | I:D | I:D D:D | I:D |   |   |   |  |
 | `$F304-$F305` | 2 |   | I:D D:R B:R | I:D | I:D D:R B:R | I:D |   | D:R B:R |   |  |
 | `$F306-$F306` | 1 |   | I:D H:D D:DR B:R | I:D | I:D H:D D:DR B:R | I:D |   | H:D D:DR B:DR |   |  |
 | `$F307-$F308` | 2 |   | I:D D:R | I:D | I:D D:R B:R | I:D |   | D:R |   |  |
-| `$F309-$F30A` | 2 |   | I:D D:D | I:D | I:D D:D | I:D |   |   |   |  |
-| `$F30B-$F30B` | 1 |   | I:D D:D | I:D | I:D D:D B:D | I:D |   |   |   |  |
-| `$F30C-$F30C` | 1 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   |   |   |  |
+| `$F309-$F30A` | 2 |   | I:D D:D | I:D | I:D D:D | I:D |   | H:D D:D |   | BDOS_BYTESLEFT |
+| `$F30B-$F30B` | 1 |   | I:D D:D | I:D | I:D D:D B:D | I:D |   | H:D D:D |   | (in BDOS_BYTESLEFT) |
+| `$F30C-$F30C` | 1 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   | H:D D:D |   | (in BDOS_BYTESLEFT) |
 | `$F30D-$F30D` | 1 |   | I:D | I:D | I:D | I:D |   | H:D | H:D |  |
 | `$F30E-$F30E` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D |  |
 | `$F30F-$F312` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   |  |
 | `$F313-$F313` | 1 |   | I:D | I:D | I:D | I:D |   | H:D D:D | H:D B:D | DSK_MEDIA |
 | `$F314-$F31C` | 9 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D | H:D B:D | DSK_STAMP, FDC_IFF, FDC_CNT, FDC_LSEC, FDC_DEST, FDC_TRY |
-| `$F31D-$F322` | 6 |   | I:D | I:D | I:D | I:D |   |   |   |  |
+| `$F31D-$F322` | 6 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D |   | FAT_FIRSTCLUS, FAT_FILESIZE |
 | `$F323-$F323` | 1 |   | I:D H:R D:R B:D | I:D B:D | I:D H:R D:R | I:D H:D B:D |   | H:R D:R |   | DISKVE |
 | `$F324-$F324` | 1 |   | I:D H:R D:R B:D | I:D B:D | I:D H:R D:R | I:D H:D B:D |   | I:D H:R D:R | I:D | (in DISKVE) |
 | `$F325-$F326` | 2 |   | I:D D:R B:D | I:D B:D | I:D D:R | I:D B:D |   | D:R |   |  |

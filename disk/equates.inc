@@ -346,8 +346,13 @@ FAT_TOTCLUS     equ     $F2BD   ; total clusters + 2, from fat_mount (word; D-WC
 FAT_FIRSTDATA   equ     $F2BF   ; first data sector (word)
 FAT_CURCLUS     equ     $ECB6   ; current cluster in the open file's chain (word)
 FAT_CLUSSEC     equ     $ECB8   ; sector index within current cluster (byte)
-FAT_FIRSTCLUS   equ     $ECB9   ; first cluster of the found file (word)
-FAT_FILESIZE    equ     $ECBB   ; file size in bytes (4-byte LE)
+; 🔨 D-COPYSLOW 2.4b-2 S5 (2026-11-30): FAT_FIRSTCLUS + FAT_FILESIZE (6 B, contiguous: the
+; assert at fat_found's copy) live in the CF-3300's kernel working cells $F31D-$F322 -- measured 0
+; at every CF step, outside DSK_STAMP ($F31B) and the FDC cells ($F313-$F31A). Per call since S2 / S3
+; (every BDOS path reloads them from its FCB or the directory). They were $ECB9-$ECBE, the CF's
+; directory-buffer span.
+FAT_FIRSTCLUS   equ     $F31D   ; first cluster of the found file (word)
+FAT_FILESIZE    equ     $F31F   ; file size in bytes (4-byte LE)
 ; numFATs / secPerFAT cached at mount so the write path can sync every FAT copy
 ; without re-reading the boot sector (which would clobber SECTOR_BUF mid-flush).
 FAT_NUMFATS     equ     $F2C1   ; number of FAT copies (byte; from BPB +16) (1 B)
@@ -441,7 +446,8 @@ RECPERSEC       equ     4       ; 512 / 128 = records per 512-byte sector (own d
 ; BDOS sequential-read position (own choice; free page-3 RAM after FAT scratch).
 ; Records consumed from SECTOR_BUF so far; RECPERSEC means "buffer exhausted,
 ; refill on next read". File position otherwise lives in the FAT iterator.
-BDOS_RECIDX     equ     $ECCC   ; next 128-byte record within SECTOR_BUF (0..4)
+; (a CF-3300 kernel working cell since D-COPYSLOW 2.4b-2 S5 -- it was $ECCC; per call since S2)
+BDOS_RECIDX     equ     $F2FD   ; the next record within SECTOR_BUF, 0..4 (1 B)
 ; Settable DTA pointer (BDOS call $1A). Under MSX-DOS the default DTA is page-0
 ; RAM at $0080; under the combined Disk-BASIC machine page 0 is BIOS ROM, so a
 ; SeqRead to $0080 silently fails. BDOS $1A lets the caller (BLOAD) point the
@@ -455,21 +461,11 @@ BDOS_DTA        equ     $F2FB   ; current DTA pointer (word; default DTA_DEFAULT
 ; variable location: free page-3 RAM past basic-core's DISK_DTA buffer
 ; $E4C2..$E541, clear of every other disk and basic region). 4-byte LE.
 ; See disk/PROVENANCE.md §BDOS interface + §Scratch RAM.
-BDOS_BYTESLEFT  equ     $ED4F   ; bytes of the open file not yet delivered (4-byte LE)
-; M33 (tier2-m33-m32-fcb-position-spec.md §2.1): records delivered so far by
-; Sequential Read (K), seeded 0 by fopen_fill_body, incremented once per
-; DELIVERED record (not on EOF) by wrseq_body's read-branch write-back. Every
-; nearby free-RAM gap ($E4C2..$E541 basic-core's DISK_DTA, the $E7E8-$E7FF
-; WRBLK/M30/M31 gap, the $E762-$E7E7 boot/CONIN scratch chain) is already
-; fully claimed by prior milestones (verified by grep across every `equ
-; $Exxx`/label-arithmetic RAM address in disk/*.asm and disk/*.inc — no gap
-; remained) — so this cell is placed just past DRV_TRAMP ($E800-$E813, the
-; last claimed cell before the $F1xx+ fixed BIOS/MSX2-work-area region),
-; grep-clean free page-3 RAM. See disk/PROVENANCE.md §Scratch RAM.
-BDOS_SEQREC     equ     $EDB3   ; records delivered so far by RDSEQ (K, word)
-                                ; 🗑️ NO READER OR WRITER since D-COPYSLOW 2.4b-2 S3 (2026-11-30):
-                                ; SEQREAD / SEQWRITE take CR / EX from their own FCB. The equate
-                                ; stays until the cell's home is reassigned (S5 / ram-map rows).
+BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's
+                                ; kernel working cells $F309-$F30C since D-COPYSLOW 2.4b-2 S5 (was $ED4F;
+                                ; MSXDOS.SYS writes $F304-$F308, not these); per call (S2)
+; (BDOS_SEQREC, $EDB3 -- M33's "records delivered so far by RDSEQ" -- is gone, D-COPYSLOW 2.4b-2 S5:
+; no reader or writer since S3; each sequential call takes its record from its own FCB.)
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; 🏗️ Joost, 2026-09-18, ruling (b) of spec-diskcode-eviction.md §6.4a:

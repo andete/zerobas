@@ -767,9 +767,9 @@ RAM outside known regions.
 | — found file first cluster | $E4AC–$E4AD (word) | own choice | sourced |
 | — found file size (bytes) | $E4AE–$E4B1 (4 bytes) | own choice | sourced |
 | FAT12 transient work vars | $E4B2–$E4BE (13 bytes) | own choice (parity, byte-index, FAT sector, two FAT bytes, name pointer, dir-scan cursor + remaining) | sourced |
-| BDOS sequential-read record index | $E4BF (1 byte) | own choice (free page-3 RAM after FAT scratch; next 128-byte record within SECTOR_BUF, 0..4) | sourced |
+| BDOS sequential-read record index (`BDOS_RECIDX`) | $F2FD (1 byte) | a CF-3300 kernel working cell, free there (D-COPYSLOW 2.4b-2 S5, 2026-11-30; earlier $E4BF, then $ECCC); the next 128-byte record within SECTOR_BUF, 0..4, per call | sourced |
 | BDOS settable DTA pointer (`BDOS_DTA`) | $E4C0–$E4C1 (word) | own choice (free page-3 RAM after the record index); default $0080, set via BDOS $1A | sourced |
-| BDOS bytes-remaining counter (`BDOS_BYTESLEFT`) | $E542–$E545 (4-byte LE) | own choice (free page-3 RAM past basic-core's `DISK_DTA` buffer $E4C2..$E541, clear of every disk + basic region — see basic/sysvars.inc); seeded from `FAT_FILESIZE` by Open, decremented per record to bound the partial final record + EOF | sourced |
+| BDOS bytes-remaining counter (`BDOS_BYTESLEFT`) | $F309–$F30C (4-byte LE) | CF-3300 kernel working cells, free there -- MSXDOS.SYS writes $F304–$F308, not these (D-COPYSLOW 2.4b-2 S5, 2026-11-30; earlier $E542, then $ED4F); per call | sourced |
 | BDOS/FAT12 WRITE-back scratch | $E546–$E559 (20 bytes) | own choice (free page-3 RAM after `BDOS_BYTESLEFT`, clear of every disk + basic region) | sourced |
 | — (write mode flag `BDOS_WRMODE` -- GONE, D-COPYSLOW 2.4b-2 S4, 2026-11-30: the CF-3300 has no write mode; SEQWRITE works on an FOPEN'd FCB) | — | — | — |
 | — chain-tail cluster being filled (`BDOS_WRCLUS`) | $E547–$E548 (word) | own choice | sourced |
