@@ -790,3 +790,11 @@
         Subject suites green: 12 unit tests (test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_*,
         test_seqin, test_rand_*, test_getdpb, test_sides) + bdos, dossession, diskbasic, p1dta, p1multi, wcache,
         bdos-cfhost, bootkeys.
+      📏 **2.4b-2's FOUR PREDICTED BUGS, RUN (2026-11-30, [seqbugs_probe.py](../../scratchpad/seqbugs_probe.py), [AE_seqbugs.out](../../scratchpad/AE_seqbugs.out); our stub calls $F37D from Disk BASIC; the design: [scratchpad/copyslow_fcbstate_plan.md](../../scratchpad/copyslow_fcbstate_plan.md), from reading the source):**
+        R1 SEQREAD, FSIZE, SEQREAD: CF 66 ('B', record 1); zerobas 80 -- the stale-buffer fast path. 🔮 HIT.
+        R2 4 x (SEQREAD A / SEQWRITE B): CF CR 4, size 512, ABCD; zerobas CR 5 (512, ABCD) -- the shared SEQREC. 🔮 HIT.
+        R3 two FMAKE writers alternating: CF X = ac, Y = bd; zerobas X = ab, Y "Input past end" after 'a'. 🔮 HIT.
+        R4 SEQWRITE, PRINT# to another file, SEQWRITE: CF W = "pQ" (its 2nd record is BASIC's 'Q': BASIC's OPEN moved
+          the shared DTA cell $F23D -- the reference's behaviour); zerobas W = "p" + an unprintable 2nd record. Diverges;
+          the clobber and the DTA effect are not separated yet.
+        These are the red rows steps S2 (SEQREAD per call) and S3 (SEQWRITE per call) must turn green.
