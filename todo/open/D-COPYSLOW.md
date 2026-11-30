@@ -802,3 +802,13 @@
         transfer (dbt_clr, in front of $4EDE -- dskio's region had 4 B, so a 3 B call); no reader yet. NOT cleared in
         bb_mark (its region had 2 B): reasoned at dbt_clr. Subject suites green (bdos, dossession, diskbasic, p1dta,
         p1multi, fdcmasked, seqmix, five unit tests); seqbugs_probe's four rows unchanged on zerobas, as predicted.
+      🔨 **2.4b-2 S2 (2026-11-30): SEQREAD per call, from the FCB** -- srd_pos: R = EX * 128 + CR (fcb_rec), O = R x 128,
+        O >= size is end of file with nothing changed, then k47b2_at (k47b2_seek reordered at no cost; its BUFPOS prime is
+        RDBLK's / INPUT#'s alone), RECIDX := R & 3, srd_load fetches the sector unless DBUF_TAG names it and sets the tag
+        after a good read. Gone: srd_same, wrseq_writeback, srd_size0, the SEQREAD refill, bsr_borrow's RECIDX ++, OPEN's
+        read-iterator seeding (+ its SEQREC := 0). ~51 B of disk ROM freed. Implemented by an agent in a worktree from
+        the plan (it could not run the emulator: the machine config names this tree's build), reviewed and applied here.
+        [AE_seqbugs_s2.out](../../scratchpad/AE_seqbugs_s2.out): R1 now 66 and R2 CR 4 -- the CF-3300's. 🔮 HIT (R3 / R4
+        unchanged, S3's). Subject suites green: bdos, seqmix, dossession, diskbasic, wcache, bdosunop, inpquote; test_seqin,
+        test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_body_e2e, test_wrseq_position. Side effects the
+        agent named: an OPEN no longer resets an FMAKE'd writer's record count; B on SEQREAD's EOF paths may differ.

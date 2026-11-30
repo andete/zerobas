@@ -382,19 +382,18 @@ frl_flush:
 ; corridor (same class as fdc_entloop_body/p0_env_tab/ff_secloop above --
 ; 0 canonical entries, no FDC window, ample slack), not kernel.asm's own tail
 ; (which is already tight against the $7F80 FDC-window guard).
-wrseq_writeback:
-                push    af                  ; preserve bdos_seqread's exit A
-                ; K := BDOS_SEQREC + 1
-                call    seq_k_adv           ; HL = K (+32 CR, +12 EX set; D-DSKFMT defrag)
-                push    hl
-                ; copy+28/29 := FAT_CURCLUS (word)
-                ld      hl, (FAT_CURCLUS)
-                ld      (ix+28), l
-                ld      (ix+29), h
-                ; copy+30 := (K-1) div recPerClus, recPerClus = FAT_SECPERCLUS*RECPERSEC
-                pop     hl                  ; HL = K
-                call    seq_k30             ; +30 := (K-1)'s cluster index
-                pop     af                  ; restore bdos_seqread's exit A
+; 🗑️ wrseq_writeback IS GONE (D-COPYSLOW 2.4b-2 S2, 2026-11-30): SEQREAD's write-back is
+; CR / EX := R + 1 in wrseq_rd (disk/driver.asm); +28 / +30 are k47b2_at's. The notes above
+; are its history.
+; fcb_rec -- HL = the FCB's current record R = EX * 128 + CR (IX = the FCB; CR is 0..127).
+; Factored out of srd_pos (D-COPYSLOW S2); wrseq_rd's write-back uses it too. Clobbers A.
+fcb_rec:
+                ld      h, (ix+12)          ; EX
+                ld      a, (ix+32)          ; CR (bit 7 clear)
+                add     a, a
+                srl     h                   ; H = EX >> 1, CF = EX bit 0
+                rra
+                ld      l, a                ; HL = EX * 128 + CR
                 ret
                 ds      $4FB8 - $, $00  ; pad up to the pinned $4FB8 SFIRST entry
 sfirst:
@@ -1637,14 +1636,9 @@ bdos_seqread_body:                      ; [bdos_seqread, bsr_have) -> falls into
                 or      d
                 or      e
                 jp      z, bsr_eof                  ; no bytes left -> EOF (jr->jp: relocated)
-                ld      a, (BDOS_RECIDX)
-                cp      RECPERSEC
-                jp      c, bsr_have     ; records still left in SECTOR_BUF (jr->jp)
-                call    fat_read_file_sector
-                jp      c, bsr_eof      ; chain ended early -> EOF (jr->jp)
-                xor     a
-                ld      (BDOS_RECIDX), a    ; back to record 0
-                jp      bsr_have
+                jp      bsr_have        ; D-COPYSLOW S2: RDRND, its one caller, positioned
+                                        ; the sector and RECIDX itself (rrnd_pos_hl); the
+                                        ; refill for SEQREAD's own iterator is gone
 
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
                 push    de              ; FCB across fat_mount
@@ -1828,15 +1822,8 @@ choice_txt:
                 db      13, 10, "3 - 1 side, double track"
                 db      13, 10, "4 - 2 sides,double track"
                 db      13, 10, 13, 10, 0
-; srd_size0 -- D-BDOSUNOP (2026-11-11): Z when the FCB in IX holds a file size of 0
-; (+16..19). SEQREAD of an FCB never opened answers 1 (end of file) on the CF-3300;
-; ours read a record from the iterator's leftovers (scratchpad/bdosunop_run4.out).
-srd_size0:
-                ld      a, (ix+16)
-                or      (ix+17)
-                or      (ix+18)
-                or      (ix+19)
-                ret
+; (srd_size0 -- D-BDOSUNOP's "a size of 0 is end of file" for SEQREAD -- went with
+; D-COPYSLOW S2: srd_pos's "R x 128 >= size" test answers it, and a size of 0 with it.)
                 ds      $55DB - $, $00  ; pad up to the pinned $55DB GTIME entry (M22a)
 k_55DB:
                 jp      gtime_body      ; $55DB: BDOS $2C GTIME canonical entry (M22a)
@@ -4903,6 +4890,9 @@ seq_k_adv:
                 ld      hl, (BDOS_SEQREC)
                 inc     hl
                 ld      (BDOS_SEQREC), hl
+; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
+; clobbered). D-COPYSLOW S2: SEQREAD's write-back enters here with HL = R + 1.
+fcb_setrec:
                 ld      a, l
                 and     $7F
                 ld      (ix+32), a
@@ -7359,6 +7349,10 @@ fname_fcb:
 ; while a BASIC output file is open, and flushing then broke BASIC's sequential files
 ; (the first cut: inpquote-, programs-, kwsweep ... red in the FULL gate,
 ; scratchpad/bisect_A_inpquote.out). Clobber A, HL; flushing, BC and DE too.
+; D-COPYSLOW 2.4b-2 S2 (2026-11-30): k47b2_seek's call is gone and SEQREAD no longer
+; reads BDOS_SEQREC, so the $FFFF this writes is seen by nobody (SEQWRITE runs only
+; with WRMODE <> 0, where this returns at once); rrnd_position's call and this
+; routine go with SEQREC in S3.
 seq_dirty:
                 ld      a, (BDOS_WRMODE)
                 or      a
@@ -8241,17 +8235,45 @@ ci_cache:
 ;   out: Cy = 1 nothing to deliver (unreadable disk, or RR x RS past the end);
 ;        Cy = 0 positioned -- BDOS_BYTESLEFT, FAT_CURCLUS/FAT_CLUSSEC,
 ;        RDBLK_BUFPOS primed, FCB +28..31 := the cluster holding O and its index
+; D-COPYSLOW 2.4b-2 S2 (2026-11-30): reordered at no cost -- RS and wrblk_off24 first,
+; then the "never mounted" test -- so SEQREAD (srd_pos) can enter at k47b2_at with its
+; own WRBLK_REC; the BUFPOS prime / k47b2_mid read is RDBLK's and INPUT#'s alone, so
+; k47b2_at returns after the +30 store. `call seq_dirty` is gone: SEQREAD no longer
+; reads BDOS_SEQREC, and seq_dirty only ever wrote it for a read-open file.
 k47b2_seek:
-                call    seq_dirty           ; RDBLK moves the read iterator (B2)
+                ld      hl, (RDBLK_RECSIZE)
+                ld      (WRBLK_RS), hl
+                call    wrblk_off24         ; WRBLK_REC = O, the 24-bit start BYTE offset
+                call    k47b2_at
+                ret     c                   ; unreadable, or past the end
+                ; prime the byte source at O: a whole-sector start refills on the
+                ; first byte; otherwise read the sector now and start inside it
+                ld      hl, (WRBLK_REC)     ; D-DISKREREAD (2026-11-26): a word load, 3 B
+                ld      a, h
+                and     1
+                ld      h, a                ; HL = O & 511
+                or      l
+                jr      nz, k47b2_mid
+                ld      hl, 512
+                ld      (RDBLK_BUFPOS), hl  ; force a sector refill on the first byte
+                ret                         ; Cy = 0 (from the `or h` above)
+k47b2_mid:
+                push    hl
+                call    fat_read_file_sector
+                pop     hl
+                ret     c
+                ld      (RDBLK_BUFPOS), hl
+                ret                         ; Cy = 0 (fat_read_file_sector's)
+; k47b2_at -- in WRBLK_REC = O; out as k47b2_seek, less the BUFPOS prime: Cy = 1
+; unreadable or O > size; Cy = 0 with BDOS_BYTESLEFT, FAT_CURCLUS / FAT_CLUSSEC and
+; +28..31 set.
+k47b2_at:
                 ld      a, (FAT_SECPERCLUS)
                 or      a
                 jr      nz, k47b2_geom
                 call    fat_mount
                 ret     c                   ; unreadable disk -> EOF, nothing delivered
 k47b2_geom:
-                ld      hl, (RDBLK_RECSIZE)
-                ld      (WRBLK_RS), hl
-                call    wrblk_off24         ; WRBLK_REC = O, the 24-bit start BYTE offset
                 ; BDOS_BYTESLEFT := size (FCB+16..19) - O; past the end -> EOF
                 ld      a, (ix+16)
                 ld      hl, WRBLK_REC
@@ -8307,24 +8329,7 @@ k47b2_walked:
                 ld      hl, (RDBLK_CNT)
                 ld      (ix+30), l
                 ld      (ix+31), h          ; +30 := its index in the chain
-                ; prime the byte source at O: a whole-sector start refills on the
-                ; first byte; otherwise read the sector now and start inside it
-                ld      hl, (WRBLK_REC)     ; D-DISKREREAD (2026-11-26): a word load, 3 B
-                ld      a, h
-                and     1
-                ld      h, a                ; HL = O & 511
-                or      l
-                jr      nz, k47b2_mid
-                ld      hl, 512
-                ld      (RDBLK_BUFPOS), hl  ; force a sector refill on the first byte
-                ret                         ; Cy = 0 (from the `or h` above)
-k47b2_mid:
-                push    hl
-                call    fat_read_file_sector
-                pop     hl
-                ret     c
-                ld      (RDBLK_BUFPOS), hl
-                ret                         ; Cy = 0 (fat_read_file_sector's)
+                ret                         ; Cy = 0 (k47b2_walk's `or e`)
 ; --- S10.D: two of the RANDOM record engine's helpers (disk/kernel.asm hk_dget),
 ; in the free region before the $77B8 veneer.
 
@@ -8364,19 +8369,31 @@ frg_eofchk:
 ; random call: seq_dirty); a different record is re-positioned by rrnd_position's
 ; path, for every record (D-RRND256: it stopped at 255). Also seeds BDOS_DTA, as
 ; wrseq_rd did inline.
+; 🔨 D-COPYSLOW 2.4b-2 S2 (2026-11-30): PER CALL, FROM THE FCB, AS RDBLK. BDOS_SEQREC and
+; srd_same are gone from here, and so is the re-position through rrnd_pos_hl (a mount, a
+; find, and a read of EVERY data sector from the file's start). Now: O = R x 128; O at or
+; past the size is end of file with nothing changed (Cy = 1 -- the old "BYTESLEFT = 0"
+; EOF also left the FCB alone, and k47b2_at would write +28 / +30); otherwise k47b2_at
+; positions (BYTESLEFT, FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from the FCB's own
+; running cluster, FAT sectors only), RECIDX := R & 3, and srd_load fetches the sector
+; unless DBUF_TAG names it. Out: Cy = 1 nothing to deliver; Cy = 0 ready for bsr_have.
 srd_pos:
                 call    dta_from_dos
-                ld      a, (ix+12)          ; EX
-                ld      h, a
-                ld      a, (ix+32)          ; CR (0..127: bit 7 clear)
-                add     a, a
-                srl     h                   ; H = EX >> 1, CF = EX bit 0
-                rra
-                ld      l, a                ; HL = EX * 128 + CR
-                call    srd_same            ; D-SEQMIX3 (disk/pageenv.asm, for room)
-                ret     z                   ; this file's iterator, there already
-                ld      (BDOS_SEQREC), hl
-                jp      rrnd_pos_hl         ; the whole record (D-RRND256: past 255 too)
+                call    fcb_rec             ; HL = R
+                ld      a, h
+                srl     a                   ; A = R >> 9, O's top byte
+                call    hl_x128             ; HL = O & $FFFF (A kept)
+                call    rnd_cmp             ; Cy = O < the size
+                ccf
+                ret     c                   ; O >= size: end of file, the FCB untouched
+                ld      (WRBLK_REC), hl
+                ld      (WRBLK_REC + 2), a  ; WRBLK_REC = O
+                call    k47b2_at
+                ret     c                   ; unreadable disk
+                ld      a, (ix+32)
+                and     RECPERSEC - 1       ; R & 3 = CR & 3
+                ld      (BDOS_RECIDX), a
+                jp      srd_load            ; (disk/pageenv.asm, for room)
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 ; mulacc_cmp -- WRBLK_MULACC vs FAT_FILESIZE, 32-bit unsigned, MSB first: Z = equal,
 ; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max (the chain stood

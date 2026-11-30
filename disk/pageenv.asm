@@ -68,26 +68,27 @@ lpe_loop:
 ; (docs/tier2-m22-cpmver-spec.md §4.1). The table's $0030 entry now points
 ; DIRECTLY at callf_body_body (label reference, position-free); moving the
 ; table or deleting the veneer changes nothing about lay_page0_env's own loop.
-; srd_same -- 🔴 D-SEQMIX3 (2026-11-14), srd_pos's "is the iterator there already?": Z only
-; when BDOS_SEQREC is this record AND the iterator's file is this FCB's (its first
-; cluster, +26, = FAT_FIRSTCLUS; two files never share one). The iterator is one: with A
-; and B open, SEQREAD A after FOPEN B saw CR 0 = BDOS_SEQREC 0 and read on from B's --
-; $AA / $BB where the CF-3300 gives A's $11 / $22 (scratchpad/seqmix_inter1.out); the
-; re-position (rrnd_pos_hl) finds this FCB's file (D-RDRNDMULTI). In: HL = the record,
-; IX = the FCB. Out: Z / NZ, HL kept; DE clobbered. The second `sbc` needs no `or a`:
-; the `add hl,de` before it ran on HL = 0, so it cannot carry.
-srd_same:
-                ld      de, (BDOS_SEQREC)
-                or      a
-                sbc     hl, de
-                add     hl, de              ; (Z from the sbc survives `add hl`)
-                ret     nz
-                push    hl
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ld      de, (FAT_FIRSTCLUS)
-                sbc     hl, de
-                pop     hl
+; (srd_same -- D-SEQMIX3's "is SEQREAD's iterator there already?", BDOS_SEQREC = this
+; record and FAT_FIRSTCLUS = this FCB's +26 -- went with D-COPYSLOW 2.4b-2 S2: SEQREAD
+; keeps no iterator, and the test was unsound besides -- an FSIZE or SFIRST in between
+; left FIRSTCLUS and SEQREC alone while overwriting SECTOR_BUF.)
+; srd_load -- D-COPYSLOW 2.4b-2 S2 (2026-11-30), srd_pos's tail (kernel.asm), here for
+; room: SECTOR_BUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC), unless DBUF_TAG already
+; names it -- the tag is set only here, after a good read, and every DSKIO clears it
+; (dbt_clr), so a hit means no transfer of any kind has happened since SEQREAD loaded
+; this sector. Out: Cy = 1 no data cluster there, or the read failed; Cy = 0 loaded.
+srd_load:
+                call    frs_head            ; DE = the sector; Cy: no data cluster
+                ret     c
+                ld      hl, (DBUF_TAG)
+                sbc     hl, de              ; (Cy = 0: clus_sec's)
+                ret     z                   ; SECTOR_BUF holds it: no DSKIO
+                push    de
+                ld      hl, SECTOR_BUF
+                call    read_sector_nh      ; (dskio clears the tag first)
+                pop     de
+                ret     c
+                ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
                 ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is

@@ -1734,29 +1734,15 @@ ffb_rcok:
                 xor     a
                 ld      (ix+30), a
                 ld      (ix+31), a
-                ; Prime the READ-side iterator (M25, tier2-m24-fclose-
-                ; multicluster-spec.md "UPDATE 2"): this body previously only
-                ; populated FCB display fields, never the internal read state
-                ; $14 RDSEQ depends on -- FAT_CURCLUS/FAT_CLUSSEC (fat_open),
-                ; BDOS_RECIDX, BDOS_BYTESLEFT. Those were only ever seeded by
-                ; our OWN bdos_open/bdos_rdblk, neither of which runs for a
-                ; real kernel-driven $0F FOPEN -- so a subsequent $477D-routed
-                ; RDSEQ (see wrseq_body below) found BDOS_BYTESLEFT still $0
-                ; and returned a false EOF. Exact mirror of bdos_open's own
-                ; read-state seeding (disk/driver.asm); reuses the
-                ; FAT_FIRSTCLUS/FAT_FILESIZE this body already read above --
-                ; no extra mount/find work.
-                call    fat_open
-                ld      a, RECPERSEC
-                ld      (BDOS_RECIDX), a
-                ld      hl, FAT_FILESIZE
-                ld      de, BDOS_BYTESLEFT
-                call    copy4
-                ; M33 (tier2-m33-m32-fcb-position-spec.md §2.1): reset the
-                ; per-open RDSEQ records-delivered counter alongside the other
-                ; read-iterator seeding above (wrseq_writeback increments it).
-                ld      hl, 0
-                ld      (BDOS_SEQREC), hl
+                ; 🗑️ D-COPYSLOW 2.4b-2 S2 (2026-11-30): the READ-iterator seeding that
+                ; stood here (M25: fat_open, BDOS_RECIDX := 4, BDOS_BYTESLEFT := size;
+                ; M33: BDOS_SEQREC := 0) is gone. SEQREAD positions itself from this
+                ; FCB on every call (srd_pos, kernel.asm), so an OPEN has no global
+                ; state to prime -- and its SEQREC := 0 reset a writer's count when a
+                ; program opened its source after FMAKE'ing the copy. SEQWRITE's count
+                ; is seeded by FMAKE (bdos_create_body) until S3 retires it.
+                ld      h, a
+                ld      l, a                ; HL = 0 (A = 0 from the +30 / +31 stores)
                 jp      clr_f306    ; M20 dispatcher-flag rule; HL = 0 out (clr_f306
                                     ; keeps it) -- D-DISKREREAD (2026-11-26): 4 B
 ; (ffb_miss -- byte-identical to fren_miss below -- removed by D-DISKCARVE, 2026-11-07:

@@ -540,18 +540,29 @@ install_p1blit:
 ; kept across the body -- not the fixed $DA40. Under MSX-DOS DE IS $DA40, so nothing
 ; changes there; from $F37D (bdos_entry now routes $14 / $15 here) they reach the
 ; caller's own FCB, as the CF-3300's do (scratchpad/bdosfcb_run3.out: CR and the size).
+; 🔨 D-COPYSLOW 2.4b-2 S2 (2026-11-30): SEQREAD positions itself from the FCB on EVERY
+; call, as RDBLK does -- srd_pos (kernel.asm) walks to record R = EX * 128 + CR through
+; k47b2_at and loads its sector unless DBUF_TAG says SECTOR_BUF holds it. No private
+; iterator survives between calls any more (BDOS_SEQREC, srd_same and the refill are
+; gone from this path), so a call in between -- FSIZE, SFIRST, another file's read --
+; cannot hand this one a stale buffer. The size-0 test (D-BDOSUNOP) is srd_pos's
+; "R x 128 >= size" now. The write-back is CR / EX := R + 1 alone: k47b2_at already
+; wrote +28 / +30 (the cluster holding R and its index -- the values wrseq_writeback
+; wrote after the record). B = 0 on a delivered record (bsr_borrow's djnz), as the old
+; write-back's recperclus_div left it: the kernel mirrors H := B, L := A.
 wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
                 push    de
                 pop     ix
-                call    srd_size0           ; D-BDOSUNOP: a size of 0 -- an FCB never
-                ld      a, 1                ; opened, or an empty file -- is end of
-                ret     z                   ; file, as on the CF-3300 (kernel.asm)
                 push    de
-                call    srd_pos             ; DTA, and the record EX * 128 + CR (B2)
-                call    bdos_seqread_body
+                call    srd_pos             ; Cy: end of file (or unreadable): nothing changes
+                call    nc, bsr_have        ; the record to the DTA; A = 0, Cy = 0
                 pop     ix                  ; IX = the FCB (POP keeps the flags)
-                or      a
-                call    z, wrseq_writeback  ; only on a delivered record (A=$00)
+                ld      a, 1
+                ret     c
+                call    fcb_rec
+                inc     hl
+                call    fcb_setrec          ; CR / EX := R + 1
+                xor     a                   ; A = $00 delivered
                 ret
 ; rh_check -- D-PUTCACHE, read_sector's first act (basic/fat-prim-body.inc). The
 ; sector a PUT left unwritten in FAT_MBUF (RND_HSEC) is either the one being read
@@ -647,9 +658,9 @@ bdos_open:
                 ; D-BDOSFCB (2026-11-10): the FCB is filled as the kernel's FOPEN fills
                 ; it -- +14..31, size, first cluster, the cluster cache, +24 / +25 --
                 ; so the kernel's random and block bodies work on a file opened from
-                ; BASIC, as on the CF-3300 (scratchpad/bdosfcb_run1.out). fopen_fill_body
-                ; also seeds this ROM's sequential state (fat_open, BDOS_RECIDX,
-                ; BDOS_BYTESLEFT, BDOS_SEQREC), all this body did; IX is clobbered.
+                ; BASIC, as on the CF-3300 (scratchpad/bdosfcb_run1.out). (It seeded
+                ; this ROM's sequential state too until D-COPYSLOW S2: SEQREAD now
+                ; positions from the FCB per call.) IX is clobbered.
                 xor     a
                 ld      (BDOS_WRMODE), a    ; an Open is a READ open; clear write state
                 jp      fopen_fill_body
@@ -832,9 +843,8 @@ bsr_borrow:
                 ld      (hl), a
                 inc     hl
                 djnz    bsr_borrow
-                ld      a, (BDOS_RECIDX)
-                inc     a
-                ld      (BDOS_RECIDX), a
+                                        ; (no RECIDX ++: D-COPYSLOW S2 -- SEQREAD and
+                                        ; RDRND each set RECIDX before every record)
                 xor     a               ; A = $00 success
                 ret
 bsr_eof:
