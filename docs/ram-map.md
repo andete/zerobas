@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 126 declared addresses in this project's own workspace `$E000..$F37F` (120 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **disk** — 125 declared addresses in this project's own workspace `$E000..$F37F` (119 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -62,7 +62,6 @@ second one is the question a per-component map cannot answer.
 | `$ECBB` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
 | `$ECCC` | 128 B | `disk` | `BDOS_RECIDX` | next 128-byte record within SECTOR_BUF (0..4) |  |
 | `$ED4F` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) |  |
-| `$ED53` | 1 B | `disk` | `BDOS_WRMODE` | 1 = a file is open for sequential write (byte) |  |
 | `$ED54` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS` | chain-tail cluster currently being filled (word) |  |
 | `$ED56` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST` | file's first cluster, 0 until first allocated (word) |  |
 | `$ED58` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |

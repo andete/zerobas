@@ -153,9 +153,7 @@ wrblk_full:
 bdos_create_failpop:
                 pop     hl
 bdos_create_err:
-                xor     a
-                ld      (BDOS_WRMODE), a
-                ld      a, $FF
+                ld      a, $FF              ; (it cleared BDOS_WRMODE until D-COPYSLOW S4)
                 ret
 
 ; bdos_seqwrite ($15) — write the next 128-byte record FROM the DTA into the file.

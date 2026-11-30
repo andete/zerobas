@@ -822,3 +822,19 @@
         BASIC moves the shared DTA cell $F23D -- a D-F37DDTA case, noted there; the clobber half of R4 is gone. Subject suites
         green: bdos, seqmix, wcache, diskfull, bdosunop, dossession, diskbasic; test_wrseq_position (rewritten: per-FCB CR /
         EX, +30/31), test_seqin, test_bdosbasic, test_wrblk_body_e2e / cursor / extend, test_rdblk_randrecord.
+      🔨 **2.4b-2 S4 (2026-11-30): NO WRITE MODE; SEQWRITE AT THE FCB'S RECORD.** Measured first, both machines
+        ([AE_s4wrmode.out](../../scratchpad/AE_s4wrmode.out), scratchpad/s4wrmode_probe.py): the CF-3300 takes SEQWRITE on an
+        FCB that FOPEN opened -- W1 FOPEN A.DAT (4 records) + 2 SEQWRITEs + FCLOSE = "abCD", 512 B; W2 FMAKE E / FCLOSE /
+        FOPEN E / 2 writes = "ef", 256 B; W4 a reader FOPEN'd and FCLOSE'd between a writer's records changes nothing.
+        Ours: $FF for each (BDOS_WRMODE: 1 after FMAKE, 0 after ANY FOPEN -- 🔮 MISS on W4: I predicted only its second
+        write would fail; the reader's FOPEN already cleared the cell). And the CF writes AT THE RECORD (EX * 128 + CR),
+        not at the size: W1 kept 512 B. So S4 is wider than the plan's "delete WRMODE": BDOS_WRMODE ($ED53), bcw_own /
+        bdos_close_wm (D-SEQMIX2), wrbytes_add_recsize, CREATE's wr_reset + store, OPEN's and create_err's stores are
+        gone; FCLOSE is close_read for every FCB. swr_pos positions at n = R' >> 2 with R' = swr_r = min(R, size >> 7) --
+        a record PAST the end still goes at the end (the gap fill is D-FCBEXTENT's, noted there); swr_have (in front of
+        $75A5) is the file's bytes in sector n, the sector is read when it is not 0, and the record lands at
+        (R' AND 3) * 128; swr_grow (in front of $553C) moves the pad start and the size to (R' + 1) * 128 only when the
+        record ends past the file's bytes in its sector -- the same test as the size's. Room: the body's region ($7F7C)
+        had 4 B, so the three helpers went to $75A5 / $553C / $5FE5. Zerobas after: all nine lines the CF-3300's 🔮 HIT;
+        the rows are seqwmode-acceptance now (probes/disk/seqwmode_acceptance.py, pinned to the CF's lines; the
+        pre-S4 ROM's lines are the knife).

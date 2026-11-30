@@ -458,8 +458,6 @@ bd_step7:
 ; fat_find had moved -- FCLOSE A wrote A's chain into B.DAT's entry and left A empty
 ; (scratchpad/seqmix_run3.out). Nothing is buffered any more (SEQWRITE writes through),
 ; so every FCLOSE closes from its own FCB: +26 / +16..19 at +25 (close_read, cr_dir).
-bdos_close_wm:
-                jp      bcw_own             ; (the ownership test is in front of $5FE5)
 ; wrblk_mul_rr_rs -- MOVED here by D-DISKCARVE6 (2026-11-17); its contract is at wmr_core.
 wrblk_mul_rr_rs:
                 call    rh_flush            ; D-PUTCACHE: WRBLK_MUL* are WBUF+500..511,
@@ -1652,13 +1650,9 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jp      c, bdos_create_err          ; jr->jp: relocated
                 call    fmake_fcb_fill  ; D-WRBLKSEEK (b): +20..21, +24, +25 as stock
-                ; D-COPYSLOW S3: SEQWRITE derives its state per call (swr_pos), so of
-                ; wr_reset only WRFIRST := 0 still matters: bcw_own's "is this the
-                ; writer's file?" at an FCLOSE with no SEQWRITE between (+26 = 0). It
-                ; goes with WRMODE (S4). The BDOS_SEQREC := 0 store is gone (no user).
-                call    wr_reset            ; D-WRRESET: no cluster, empty buffer, 0 bytes (HL = 0)
-                ld      a, 1
-                ld      (BDOS_WRMODE), a    ; file is open for write
+                ; D-COPYSLOW S3 / S4: SEQWRITE derives its state per call (swr_pos) and
+                ; there is no write mode, so neither wr_reset nor BDOS_WRMODE := 1 is
+                ; here any more (nor the BDOS_SEQREC := 0 store: no user).
                 xor     a                   ; A = $00 success
                 ret
 
@@ -1727,6 +1721,22 @@ dpb_ptr:
                 ret     z
                 ld      de, 21
                 add     hl, de
+                ret
+; swr_grow -- 🔨 D-COPYSLOW 2.4b-2 S4: the record (FCB record R) ended past the file's bytes
+; in its sector: the pad starts at its end (HL, BDOS_WRBUFLEN), and the size becomes
+; (R + 1) * 128 (BDOS_WRBYTES, 3 bytes: a 720 KB disk; byte 3 stays the FCB's 0). Never
+; called for a record inside the file, whose size stands (W1: 4 records, two rewritten,
+; 512 B). Here for room (bdos_seqwrite_body's region had 4 B). Clobbers A, DE, HL.
+swr_grow:
+                ld      (BDOS_WRBUFLEN), hl
+                call    swr_r
+                inc     hl
+                xor     a
+                srl     h
+                rr      l
+                rra                         ; H:L:A = (R + 1) * 128
+                ld      (BDOS_WRBYTES), a
+                ld      (BDOS_WRBYTES + 1), hl
                 ret
                 ds      $553C - $, $00      ; pad to the canonical _GDATE entry
 gdate_handler:
@@ -4033,27 +4043,28 @@ frp_full:                                   ; fat_rand_put's record past any dis
 
 ; (write_sector stood here until D-DISKROOM (2026-11-25) moved it in front of the $7F7C pin,
 ; disk/runtime.asm: this region needed the bytes for bt_keep's HIMEM reset.)
-; bcw_own -- 🔴 D-SEQMIX2 (2026-11-14): FCLOSE ends write mode only for the WRITER'S OWN
-; file. BDOS_WRMODE is one global; a copy that closed its SOURCE before the destination's
-; last SEQWRITE had that write answered $FF and the record lost (scratchpad/
-; seqmix_close2.out: the CF-3300 2 records, zerobas 1). Same file = its FCB's first cluster
-; (+26) is the writer's (BDOS_WRFIRST) -- tested BEFORE close_read, whose cr_copy1 rewrites
-; BDOS_WRFIRST. In: DE = the FCB. A, F, BC, HL clobbered; DE kept for close_read.
-bcw_own:
-                ld      hl, 26
-                add     hl, de
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a                ; HL = the closed file's first cluster
-                ld      bc, (BDOS_WRFIRST)
+; (bcw_own -- D-SEQMIX2's "FCLOSE ends write mode only for the writer's own file" -- is gone
+; with BDOS_WRMODE, D-COPYSLOW 2.4b-2 S4: there is no write mode to end.)
+; swr_r -- 🔨 D-COPYSLOW 2.4b-2 S4: SEQWRITE's record, HL = min(R, size >> 7), R = the FCB's
+; EX * 128 + CR (fcb_rec). A record inside the file or at its end goes where the CF-3300
+; puts it (scratchpad/AE_s4wrmode.out). One PAST the end -- a gap, as +32 $FF on an empty
+; file, or +12 $FF -- still goes AT THE END, as before S4: the CF-3300 fills such a gap with
+; clusters, or answers 1 for extent 255 (docs/bdos/FILES.md R-BF-SEQ3 / R-BF-EXTENT), and
+; this body extends a chain by one cluster only -- D-FCBEXTENT, still open. The size's byte
+; 3 is ignored (a 720 KB disk). In: IX = the FCB, FAT_FILESIZE its size. Clobbers A, DE.
+swr_r:
+                ld      hl, (FAT_FILESIZE + 1)
+                ld      a, (FAT_FILESIZE)
+                rla
+                adc     hl, hl              ; HL = size >> 7
+                ex      de, hl
+                call    fcb_rec             ; HL = R
                 or      a
-                sbc     hl, bc
-                jr      nz, bcw_x           ; another file: the writer stays open
-                xor     a
-                ld      (BDOS_WRMODE), a    ; the writer's own file: no longer for write
-bcw_x:                                      ; D-DISKREREAD (2026-11-26): one `jp`, reached by `jr`, 1 B
-                jp      bdos_close_rd
+                sbc     hl, de
+                add     hl, de              ; CF: R is before the end
+                ret     c
+                ex      de, hl              ; past it (or at it): the end
+                ret
 ; fmt_err -- the motor off, A / F kept (FORMAT's error exit; MOVED here by D-DISKCARVE6 step 3).
 fmt_err:
                 push    af
@@ -7707,25 +7718,8 @@ sdw_end:
                 call    frl_flush
                 ret     c
                 jp      fat_dir_update
-; wrbytes_add_recsize — BDOS_WRBYTES += RECSIZE, 4-byte little-endian add.
-; 📍 D-IFFREAD2 (2026-11-14): MOVED HERE from after bdos_seqwrite_body (its one
-; caller, a `call`), for the 10 B the two IFF re-reads need past $782B.
-wrbytes_add_recsize:
-                ; D-DISKREREAD (2026-11-26): one `adc` loop over all 4 bytes, the addend in A
-                ; (RECSIZE, then 0 -- `ld` and 16-bit `inc` keep the carry), 2 B. A = 0 out
-                ; now; the one caller (bdos_seqwrite_body) goes straight to
-                ; fat_flush_data_sector, which takes no A.
-                ld      hl, BDOS_WRBYTES
-                ld      a, RECSIZE
-                ld      b, 4
-                or      a                   ; Cy = 0
-wba_loop:
-                adc     a, (hl)
-                ld      (hl), a
-                inc     hl
-                ld      a, 0
-                djnz    wba_loop
-                ret
+; (wrbytes_add_recsize -- BDOS_WRBYTES += 128 -- is gone, D-COPYSLOW 2.4b-2 S4: SEQWRITE
+; sets the size to max(size, (R + 1) * 128), bdos_seqwrite_body.)
 ; (rh_init moved to the pad in front of $4EDE by D-DISKROMHOST: this region's bytes went to hrunc_h.)
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second. 🔴 D-F37DSETDATE (2026-11-22): it checks them now -- the
@@ -7976,6 +7970,28 @@ dpb_mnt:
                 inc     hl
                 call    dpb_fill
                 xor     a
+                ret
+; swr_have -- 🔨 D-COPYSLOW 2.4b-2 S4: BDOS_WRBUFLEN := HL := the file's bytes in sector n
+; (WRBLK_CURSEC, swr_pos's): 512 before the size's sector, size AND 511 in it, 0 past
+; it. bdos_seqwrite_body reads the sector first when it is not 0 (the record may land
+; among file bytes now: SEQWRITE writes at the FCB's record). Clobbers A, DE.
+swr_have:
+                ld      hl, (FAT_FILESIZE + 1)
+                srl     h
+                rr      l                   ; HL = size >> 9
+                ld      de, (WRBLK_CURSEC)  ; DE = n
+                or      a
+                sbc     hl, de
+                ld      hl, 0
+                jr      c, sh_set           ; n past the size's sector: 0
+                ld      h, 2
+                jr      nz, sh_set          ; before it: 512
+                ld      hl, (FAT_FILESIZE)
+                ld      a, h
+                and     1
+                ld      h, a                ; in it: size AND 511
+sh_set:
+                ld      (BDOS_WRBUFLEN), hl
                 ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
@@ -9126,16 +9142,21 @@ fdc_rd_status:
 ; reference this routine -- no external code jumps into bsw_ok/bsw_full/
 ; bsw_err/wrbytes_add_recsize's middle, so the whole unit relocates cleanly.
 bdos_seqwrite_body:
-                ld      a, (BDOS_WRMODE)
-                or      a
-                jr      z, bsw_err          ; not open for write
                 ; 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): the writer's state from THIS FCB, per
                 ; call, as WRBLK's (wrblk_fcbstate + wrblk_seek): a mount if never mounted,
                 ; the per-operation ALLOCHINT reset, the entry from +25; then swr_pos
-                ; (disk/driver.asm) walks to sector n = size >> 9. Nothing of a writer
-                ; survives in BDOS_WR* between calls: two FMAKE'd writers alternate, and a
-                ; BASIC disk operation in between (DSKF, PRINT#) rewrites FWR_* harmlessly.
-                ; The record still goes AT THE SIZE (the D-SEQMIX2 rule, unchanged).
+                ; (disk/driver.asm) walks to sector n. Nothing of a writer survives in
+                ; BDOS_WR* between calls: two FMAKE'd writers alternate, and a BASIC disk
+                ; operation in between (DSKF, PRINT#) rewrites FWR_* harmlessly.
+                ; 🔨 D-COPYSLOW 2.4b-2 S4 (2026-11-30): NO WRITE MODE. The CF-3300 takes
+                ; SEQWRITE on an FCB that FOPEN opened, and writes AT THE FCB'S RECORD R
+                ; (EX * 128 + CR), not at the size: FOPEN A.DAT (4 records), two SEQWRITEs ->
+                ; "abCD", 512 B; FMAKE E, FCLOSE, FOPEN E, two -> 256 B; a reader opened and
+                ; closed between a writer's records changes nothing (scratchpad/
+                ; AE_s4wrmode.out, W1 / W2 / W4). BDOS_WRMODE (one global: 1 after FMAKE, 0
+                ; after FOPEN or the writer's FCLOSE) answered those $FF. The record goes to
+                ; sector n = R >> 2 at (R AND 3) * 128; the sector is read first when it
+                ; holds file bytes, and the size becomes max(size, (R + 1) * 128).
                 call    wrblk_fcbstate      ; IX = the FCB (wrseq_body)
                 jr      c, bsw_err          ; the mount failed
                 call    swr_pos
@@ -9143,14 +9164,7 @@ bdos_seqwrite_body:
                 ld      (BDOS_WRCLUS), hl
                 ld      a, (FAT_CLUSSEC)
                 ld      (BDOS_WRSECIDX), a  ; SPC when n starts a cluster not yet chained
-                ld      hl, (FAT_FILESIZE)
-                ld      a, h
-                and     1
-                ld      h, a
-                ld      a, l
-                and     $80                 ; a record boundary: a size WRBLK left odd
-                ld      l, a                ; must not run the record past FAT_DBUF + 512
-                ld      (BDOS_WRBUFLEN), hl ; = size & 511: bytes of sector n on disk
+                call    swr_have            ; HL = BDOS_WRBUFLEN := the file's bytes in sector n
                 ; --- M34 (tier2-m34-wrseq-diskfull-spec.md §3.1): eager disk-full
                 ; onset parity with stock. At a sector start that would need a
                 ; NEW cluster, confirm one is available BEFORE buffering/counting
@@ -9194,15 +9208,26 @@ bsw_mid:
                 call    dout_secread        ; (FWR_CLUS, FWR_SECIDX) -> FAT_DBUF
                 jr      c, bsw_full
 bsw_m34_buffer:
-                ; copy RECSIZE bytes DTA -> SECTOR_BUF + BDOS_WRBUFLEN
-                ld      hl, (BDOS_WRBUFLEN)
-                call    dta_rec             ; copy 128 bytes DTA -> the buffer
-                ; advance buffered length and total byte count by RECSIZE.
-                ld      hl, (BDOS_WRBUFLEN)
-                ld      de, RECSIZE
-                add     hl, de
-                ld      (BDOS_WRBUFLEN), hl
-                call    wrbytes_add_recsize ; BDOS_WRBYTES += RECSIZE (4-byte LE)
+                ; copy RECSIZE bytes DTA -> SECTOR_BUF + (R AND 3) * 128 (S4: the record's
+                ; place in sector n, not the size's)
+                call    swr_r               ; HL = R
+                ld      a, l
+                and     3
+                srl     a
+                ld      h, a
+                ld      a, 0
+                rra
+                ld      l, a                ; HL = (R AND 3) * 128
+                call    dta_rec             ; DE = SECTOR_BUF + the record's end
+                ex      de, hl
+                ld      de, -SECTOR_BUF
+                add     hl, de              ; HL = the record's end in the sector
+                ld      de, (BDOS_WRBUFLEN)
+                ex      de, hl
+                or      a
+                sbc     hl, de              ; CF: the record ends past the file's bytes in
+                ex      de, hl              ; sector n -- exactly when the file grows
+                call    c, swr_grow         ; (HL = the record's end in the sector)
                 ; D-SEQMIX: written through, full or not (the pad zeros the rest).
                 call    fat_flush_data_sector
                 jr      c, bsw_full         ; disk full / write error

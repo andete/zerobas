@@ -771,7 +771,7 @@ RAM outside known regions.
 | BDOS settable DTA pointer (`BDOS_DTA`) | $E4C0–$E4C1 (word) | own choice (free page-3 RAM after the record index); default $0080, set via BDOS $1A | sourced |
 | BDOS bytes-remaining counter (`BDOS_BYTESLEFT`) | $E542–$E545 (4-byte LE) | own choice (free page-3 RAM past basic-core's `DISK_DTA` buffer $E4C2..$E541, clear of every disk + basic region — see basic/sysvars.inc); seeded from `FAT_FILESIZE` by Open, decremented per record to bound the partial final record + EOF | sourced |
 | BDOS/FAT12 WRITE-back scratch | $E546–$E559 (20 bytes) | own choice (free page-3 RAM after `BDOS_BYTESLEFT`, clear of every disk + basic region) | sourced |
-| — write mode flag (`BDOS_WRMODE`, 1 = file open for write) | $E546 (1 byte) | own choice | sourced |
+| — (write mode flag `BDOS_WRMODE` -- GONE, D-COPYSLOW 2.4b-2 S4, 2026-11-30: the CF-3300 has no write mode; SEQWRITE works on an FOPEN'd FCB) | — | — | — |
 | — chain-tail cluster being filled (`BDOS_WRCLUS`) | $E547–$E548 (word) | own choice | sourced |
 | — file's first cluster, 0 until allocated (`BDOS_WRFIRST`) | $E549–$E54A (word) | own choice | sourced |
 | — sector index within current cluster (`BDOS_WRSECIDX`) | $E54B (1 byte) | own choice | sourced |

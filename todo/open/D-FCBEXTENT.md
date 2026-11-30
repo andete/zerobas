@@ -8,3 +8,11 @@
       -- and FOPEN refuses an extent the file lacks (+12 1 on a 0-record file); zerobas writes record 0 every time and
       opens any extent. A program that positions by CR (or by extent) writes at the wrong place on zerobas: tier 6
       as filed, but read it again when a corpus program writes files.
+      📍 **2026-11-30 (D-COPYSLOW 2.4b-2 S4): HALF OF ROUND 3 IS NOW THE CF-3300's.** SEQWRITE writes at the FCB's
+      record R = EX * 128 + CR when R is inside the file or at its end (FOPEN A.DAT of 4 records, two SEQWRITEs ->
+      "abCD", 512 B, as the CF-3300: probes/disk/seqwmode_acceptance.py). A record PAST the end -- the gap cases this
+      item names (CR $85 / $FF on an empty file, extent $FF) -- still goes AT THE END, by an explicit rule now
+      (swr_r, disk/kernel.asm: min(R, size >> 7)): the body extends a chain by one cluster only, and the CF-3300
+      fills the gap with clusters (R-BF-SEQ3) or answers 1 (R-BF-EXTENT). Fixing the rest means the gap fill
+      (WRBLK's wrblk_position_sec does it) and a disk-full answer before any allocation; FOPEN's extent check is
+      untouched.

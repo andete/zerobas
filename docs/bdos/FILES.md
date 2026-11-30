@@ -115,7 +115,7 @@ Measured but read by no rule's check: XB5 D00, XB5 C00 (2): dta[0], dta[10], dta
 |---|---|
 | **D-BDOSCARRY** (SNEXT, SFIRST and FDEL answer "not found" -- A $FF -- with the carry clear; FREN's refusal sets it) | R-BF-CARRY, R-BF-MISS, R-BF-WORK |
 | **D-FMAKERS** (FMAKE leaves +14 / +15 -- the record size -- as entered) | R-BF-MAKE2 |
-| **D-FCBEXTENT** (WRSEQ writes at its own position, record 0, ignoring the extent and the current record; FOPEN opens any extent; sizes and clusters follow from that) | R-BF-EXTENT, R-BF-SEQ3, R-BF-OPEN3, R-BF-OPEN4, R-BF-CLOSE4 |
+| **D-FCBEXTENT** (WRSEQ writes a record PAST the file's end at the end -- no gap fill, no answer 1 for extent 255 -- though at the FCB's record inside the file since D-COPYSLOW S4; FOPEN opens any extent; sizes and clusters follow from that) | R-BF-EXTENT, R-BF-SEQ3, R-BF-OPEN3, R-BF-OPEN4, R-BF-CLOSE4 |
 | **D-F37DREGS** (other working A / F: SETDTA's A and F, F after FCLOSE / FDEL) | R-BF-WORK, R-BF-SETDTA2, R-BF-SETDTA4 |
 
 ## On later generations (MSX2, MSX2+)

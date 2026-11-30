@@ -1,0 +1,24 @@
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmpk1om5j0o)
+   |   540 OPEN G$ FOR INPUT AS #1:S$="":L=L
+   |   OF(1):FOR K=1 TO INT(L/128):A$=INPUT$
+   |   (128,1):S$=S$+LEFT$(A$,1):NEXT
+   |   550 CLOSE #1:PRINT "[F ";G$;" ";L;" "
+   |   ;S$;"]":RETURN
+   |   560 PRINT "[F ";G$;" ERR";ERR;L;S$;"]
+   |   ":RESUME 570
+   |   570 CLOSE #1:RETURN
+   |   900 POKE &HD100,F:POKE &HD101,D AND 2
+   |   55:POKE &HD102,INT(D/256) AND 255:Z=U
+   |   SR(0):R=PEEK(&HD103):RETURN
+   |   RUN
+   |   [W1 0  0  0  0 CR 2 SZ 512 ]
+   |   [W2 0  0  0  0 CR 2 SZ 256 ]
+   |   [W3 0  0  0  0 CR 1 SZ 128 ]
+   |   [W4 0  0  0  0 CR 2 SZ 256 ]
+   |   [F A.DAT  512  abCD]
+   |   [F E.DAT  256  ef]
+   |   [F X.DAT  128  x]
+   |   [F Y.DAT  128  y]
+   |   [F Z.DAT  256  zw]
+   |   ZB
+   |   color  auto   goto   list   run

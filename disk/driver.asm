@@ -660,9 +660,8 @@ bdos_open:
                 ; so the kernel's random and block bodies work on a file opened from
                 ; BASIC, as on the CF-3300 (scratchpad/bdosfcb_run1.out). (It seeded
                 ; this ROM's sequential state too until D-COPYSLOW S2: SEQREAD now
-                ; positions from the FCB per call.) IX is clobbered.
-                xor     a
-                ld      (BDOS_WRMODE), a    ; an Open is a READ open; clear write state
+                ; positions from the FCB per call.) IX is clobbered. (It cleared BDOS_WRMODE
+                ; until D-COPYSLOW S4: there is no write mode.)
                 jp      fopen_fill_body
 
 ; bdos_seqread ($14) — read the next 128-byte record into the DTA (BDOS_DTA).
@@ -922,22 +921,31 @@ rnd_loc:
 ; swr_pos -- 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): SEQWRITE positions itself from ITS FCB on
 ; every call, as WRBLK does (bdos_seqwrite_body, disk/kernel.asm, ran wrblk_fcbstate just
 ; before: FAT_FIRSTCLUS / FAT_FILESIZE from +26 / +16..19). WRFIRST := +26, WRBYTES := the
-; size, WRBLK_CURSEC := n = size >> 9 (the sector the record goes to: wrseq_wr_writeback's
-; +30 is n's cluster index, through wfk_cache), and wrblk_seek walks to n: FAT_CURCLUS /
-; FAT_CLUSSEC = n's cluster and sector in it, or the chain's last cluster and SPC
-; ("exhausted": the flush extends) when n starts a cluster the chain does not have yet.
+; size, WRBLK_CURSEC := n, the sector the record goes to (wrseq_wr_writeback's +30 is n's
+; cluster index, through wfk_cache), and wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC
+; = n's cluster and sector in it, or the chain's last cluster and SPC ("exhausted": the
+; flush extends) when n starts a cluster the chain does not have yet.
+; 🔨 D-COPYSLOW 2.4b-2 S4 (2026-11-30): n = R >> 2, R = the FCB's record EX * 128 + CR --
+; the CF-3300 writes AT THE RECORD, not at the size: FOPEN on a 4-record A.DAT, two
+; SEQWRITEs, FCLOSE left "abCD", 512 B (scratchpad/AE_s4wrmode.out, W1). It was
+; size >> 9; for a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128).
 ; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
-; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). The size's byte 3
-; is ignored (a 720 KB disk has 1440 sectors). In: IX = the FCB. Clobbers all but IX.
+; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). A record past the
+; chain's end + 1 cluster (CR set beyond the size by hand) is not handled -- not measured
+; on the CF-3300 (D-COPYSLOW). In: IX = the FCB. Clobbers all but IX.
 swr_pos:
                 ld      hl, (FAT_FIRSTCLUS)
                 ld      (BDOS_WRFIRST), hl
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
-                ld      bc, (FAT_FILESIZE + 1)
-                srl     b
-                rr      c                   ; BC = n = size >> 9
-                ld      (WRBLK_CURSEC), bc  ; for the write-back's +30 (no WRBLK runs between)
+                call    swr_r               ; HL = R (or the end: swr_r, disk/kernel.asm)
+                srl     h
+                rr      l
+                srl     h
+                rr      l                   ; HL = n = R >> 2
+                ld      b, h
+                ld      c, l
+                ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
 ; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
 ; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN.)
@@ -992,26 +1000,16 @@ rgb_dec:
 
 ; bdos_close ($10) — close the file.
 ;   out: A = $00 ok / $FF error (MSX2 TH, BDOS conventions)
-; For a READ-opened file there is no dirty state -> success (the historical
-; behaviour). For a WRITE-opened file (BDOS_WRMODE = 1) this is where the file
-; is made durable: flush the partial final 512-byte sector, persist the cluster
-; chain's end-of-chain marker (already linked as each cluster was allocated), and
-; rewrite the directory entry with the true byte count (DIRENT_FILESIZE) and the
-; first cluster (DIRENT_FIRSTCLUS). On any I/O failure return $FF.
-; 🔴 D-BDOSUNOP (2026-11-11): write-open is BDOS_WRMODE = 1 EXACTLY (FMAKE stores 1,
-; FOPEN 0). Nothing clears the cell at power-on, so after a cold boot it holds RAM's
-; $FF, and `or a / jp nz` sent the FIRST FCLOSE through $F37D to the write-mode close,
-; which wrote a directory entry from garbage globals (cluster $FFFF, size 0, over
-; AUTOEXEC.BAS -- probes/disk/bdosunop_acceptance.py). A clear at INIT fixed that too
-; but moved an unrelated masked FAT read in BASIC (programs-acceptance L5_house: a
-; 0.5 s interrupt gap in DSKF), so the test is narrowed here instead, byte for byte.
+; Every FCLOSE closes from ITS OWN FCB (close_read): nothing written since FOPEN /
+; FMAKE (+24 bit 6) -> nothing to do; else the entry gets +16..19 / +26 / the date and
+; time (D-WRBLKDIR, D-CLOSESTAMP). SEQWRITE writes through, so nothing is buffered.
+; 🔨 D-COPYSLOW 2.4b-2 S4 (2026-11-30): the BDOS_WRMODE test is gone with the cell --
+; there is no write mode (the CF-3300 writes on an FOPEN'd FCB, scratchpad/
+; AE_s4wrmode.out). Its write-mode path (bdos_close_wm -> bcw_own, D-SEQMIX2) only
+; cleared the cell and then closed the same way. D-BDOSUNOP's cold-boot $FF in the
+; cell, which once sent the first FCLOSE to a globals close, has nothing left to hit.
 bdos_close:
-                ld      a, (BDOS_WRMODE)
-                dec     a
-                jp      z, bdos_close_wm    ; D-WRBLKDIR: disk/runtime.asm, for room
-bdos_close_rd:
-                jp      close_read      ; read close: nothing to flush, but a WRITTEN
-                                        ; file is re-dated (D-CLOSESTAMP)
+                jp      close_read
 ; (bdos_close_write -- the write-mode close from the globals -- is gone: D-SEQMIX,
 ; 2026-11-14; every FCLOSE closes from its FCB, kernel.asm bdos_close_wm.)
 

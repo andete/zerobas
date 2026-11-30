@@ -498,7 +498,7 @@ BDOS_SEQREC     equ     $EDB3   ; records delivered so far by RDSEQ (K, word)
 ; (+14/15/16/17/24/25/26/27/31) remain untouched, as before. All own-choice
 ; free page-3 RAM after BDOS_BYTESLEFT ($E542..$E545), clear of SECTOR_BUF /
 ; FAT_* / every basic-core region. See disk/PROVENANCE.md §Scratch RAM.
-BDOS_WRMODE     equ     $ED53   ; 1 = a file is open for sequential write (byte)
+; ($ED53 was BDOS_WRMODE, "a file is open for sequential write": gone, D-COPYSLOW 2.4b-2 S4 -- no write mode)
 BDOS_WRCLUS     equ     $ED54   ; chain-tail cluster currently being filled (word)
 BDOS_WRFIRST    equ     $ED56   ; file's first cluster, 0 until first allocated (word)
 BDOS_WRSECIDX   equ     $ED58   ; sector index within the current cluster (byte)

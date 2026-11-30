@@ -3141,6 +3141,12 @@ fdcmasked-acceptance: repack-machine
 seqmix-acceptance: repack-machine
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_seqmix.py
 
+# --- seqwmode-acceptance: SEQWRITE on an FOPEN'd FCB, at the FCB's record (D-COPYSLOW 2.4b-2 S4) ---
+# Through BASIC's $F37D BDOS: the CF-3300 writes with no FMAKE, at EX * 128 + CR, keeping the size for a
+# record inside the file. Pinned to its lines (scratchpad/AE_s4wrmode.out, 2026-11-30).
+seqwmode-acceptance: repack-machine $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/seqwmode_acceptance.py
+
 # --- biosvdp-acceptance: the VDP's own R0..R7 after the BIOS mode / screen entries (D-BIOSCONTRACT2) ---
 # biosregs / biosmode compared only the RAM shadows; this reads the chip (openMSX `vdpreg`).
 biosvdp-acceptance: repack-machine
