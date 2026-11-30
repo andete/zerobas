@@ -33,6 +33,8 @@ dskio_keep:
                 ld      (FDC_CNT), a
                 ld      (FDC_LSEC), de
                 ld      (FDC_DEST), hl
+                call    dbt_clr         ; D-COPYSLOW 2.4b-2 S1: any transfer -- either direction, any buffer --
+                                        ; invalidates SEQREAD's data-buffer tag (A is dead until the pop)
                 pop     af              ; Cy = the direction
                 jr      c, dskio_write
                 ; --- read path ---

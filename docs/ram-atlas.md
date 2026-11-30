@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-711 rows.
+713 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -30,11 +30,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R B:R |   |  |
-| `$D42B-$D4FC` | 210 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4FD-$D500` | 4 |   | D:R |   | D:R |   |   | D:R B:M |   |  |
-| `$D501-$D518` | 24 |   | D:R |   | D:R |   |   | D:MR B:M |   |  |
-| `$D519-$D51A` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:MR B:MR |   |  |
-| `$D51B-$D51E` | 4 |   | D:R B:R |   | D:R B:R |   |   | D:MR B:R |   |  |
+| `$D42B-$D4F8` | 206 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D4F9-$D4FC` | 4 |   | D:R |   | D:R |   |   | D:R B:M |   |  |
+| `$D4FD-$D516` | 26 |   | D:R |   | D:R |   |   | D:MR B:M |   |  |
+| `$D517-$D518` | 2 |   | D:R |   | D:R |   |   | D:MR B:R |   |  |
+| `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR B:R |   |  |
 | `$D51F-$D526` | 8 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D527-$D528` | 2 |   | D:R B:DR |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D529-$D52A` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
@@ -96,10 +96,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB93-$DB93` | 1 |   | D:R B:MDR |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB94-$DB96` | 3 |   | D:R B:MD |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB97-$DB97` | 1 |   | D:R B:MD |   | D:R |   |   | D:R |   |  |
-| `$DB98-$DBA9` | 18 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:R |   |  |
-| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:R |   |  |
-| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:R |   |  |
+| `$DB98-$DBA5` | 14 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$DBA6-$DBA9` | 4 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
+| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:MR |   |  |
+| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:MR |   |  |
 | `$DBB4-$DBBB` | 8 |   | D:MDR B:MD |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBBC-$DBC5` | 10 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBC6-$DBCB` | 6 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
@@ -108,7 +109,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DBD8-$DBE7` | 16 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
 | `$DBE8-$DBEB` | 4 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
 | `$DBEC-$DBED` | 2 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
-| `$DBEE-$DBF5` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MDR |   |  |
+| `$DBEE-$DBF5` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MD |   |  |
 | `$DBF6-$DBFD` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:DR B:DR |   |  |
 | `$DBFE-$DBFF` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$DC00-$DC60` | 97 |   | D:R |   | D:R |   |   | D:R |   |  |
@@ -403,7 +404,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F23B-$F23B` | 1 |   | I:D D:R B:R | I:D | I:D D:R | I:D |   | H:D D:R | H:D | PRN_ECHO |
 | `$F23C-$F23C` | 1 |   | I:D D:D | I:D | I:D D:D B:D | I:D |   | b:D | b:D | VERIFY_F |
 | `$F23D-$F23E` | 2 |   | I:D H:D D:DR | I:D | I:D H:D D:DR B:D | I:D |   | H:D D:DR | H:D | DOS_DTAPTR |
-| `$F23F-$F240` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |
+| `$F23F-$F23F` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   | DBUF_TAG |
+| `$F240-$F240` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D D:D B:D | H:D B:D | (in DBUF_TAG) |
 | `$F241-$F241` | 1 |   | I:D H:D D:D | I:D H:D | I:D H:D D:D | I:D H:D |   |   |   |  |
 | `$F242-$F242` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | D:D |   | W50A9_WRKB |
 | `$F243-$F244` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |

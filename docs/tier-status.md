@@ -111,14 +111,14 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $41FD | `(jp k_41FD)` | no BDOS function named | disk/pageenv.asm:135 |
 | $4217 | `(BR_MAININ equ INT_H_HIRAM + (br_ma)` | no BDOS function named | disk/pageenv.asm:159 |
 | $4257 | `?` | no BDOS function named | disk/pageenv.asm:268 |
-| $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm:239 |
-| $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm:276 |
-| $43A4 | `fdc_write_phys` | no BDOS function named | disk/driver.asm:284 |
-| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm:442 |
-| $44F4 | `choice` | no BDOS function named | disk/driver.asm:589 |
-| $4558 | `(jp k_4558)` | no BDOS function named | disk/driver.asm:723 |
-| $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm:765 |
-| $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm:933 |
+| $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm:241 |
+| $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm:278 |
+| $43A4 | `fdc_write_phys` | no BDOS function named | disk/driver.asm:286 |
+| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm:444 |
+| $44F4 | `choice` | no BDOS function named | disk/driver.asm:591 |
+| $4558 | `(jp k_4558)` | no BDOS function named | disk/driver.asm:725 |
+| $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm:767 |
+| $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm:935 |
 | $46BA | `k_46BA` | BDOS $2F RDABS: exercised | disk/fat.asm:102 |
 | $46C8 | `(jp k_46C8)` | no BDOS function named | disk/fat.asm:119 |
 | $46E6 | `bdos_create_failpop` | no BDOS function named | disk/fat.asm:148 |
@@ -132,39 +132,39 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm:418 |
 | $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm:1381 |
 | $4E4B | `(jp k_4E4B)` | no BDOS function named | disk/kernel.asm:106 |
-| $4EDE | `(jp k_4EDE)` | no BDOS function named | disk/kernel.asm:210 |
-| $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm:390 |
-| $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm:462 |
-| $501E | `k_501E` | BDOS $23 FSIZE: exercised | disk/kernel.asm:504 |
-| $504E | `k_504E` | BDOS $18 LOGIN: exercised | disk/kernel.asm:556 |
-| $5058 | `setdta_cache` | BDOS $1A SETDTA (by its label): exercised | disk/kernel.asm:577 |
-| $505D | `getalloc` | BDOS $1B ALLOC (by its label): exercised | disk/kernel.asm:613 |
-| $509F | `k_509F` | BDOS $0D DSKRST: exercised | disk/kernel.asm:672 |
-| $50A9 | `w50a9_stub` | no BDOS function named | disk/kernel.asm:682 |
-| $50C4 | `curdrv` | BDOS $19 CURDRV (by its label): exercised | disk/kernel.asm:732 |
-| $50C8 | `setrnd` | BDOS $24 SETRND: exercised | disk/kernel.asm:752 |
-| $50D5 | `seldsk_drv` | BDOS $0E SELDSK (by its label): exercised | disk/kernel.asm:763 |
-| $50E0 | `conin` | BDOS $01 CONIN (by its label): exercised | disk/kernel.asm:769 |
-| $53A7 | `k_53A7` | BDOS $02 CONOUT: exercised | disk/kernel.asm:1271 |
-| $543C | `k_543C` | BDOS $0B CONST: exercised | disk/kernel.asm:1409 |
-| $5445 | `k_5445` | BDOS $01 CONIN: exercised | disk/kernel.asm:1415 |
-| $544E | `k_544E` | BDOS $08 INNOE: exercised | disk/kernel.asm:1425 |
-| $5454 | `conout` | BDOS $02 CONOUT (by its label): exercised | disk/kernel.asm:1450 |
-| $5462 | `k_5462` | BDOS $07 DIRIN: exercised | disk/kernel.asm:1470 |
-| $546E | `k_546E` | BDOS $03 AUXIN: exercised | disk/kernel.asm:1508 |
-| $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel.asm:1520 |
-| $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel.asm:1733 |
-| $5552 | `k_5552` | no BDOS function named | disk/kernel.asm:1760 |
-| $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel.asm:1831 |
-| $55E6 | `k_55E6` | BDOS $2D STIME: exercised | disk/kernel.asm:1841 |
-| $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel.asm:1872 |
-| $5C11 | `k_5C11` | no BDOS function named | disk/kernel.asm:3220 |
-| $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm:3636 |
-| $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm:4072 |
-| $607B | `(jp k_607B)` | BDOS $0C CPMVER: exercised | disk/kernel.asm:4192 |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8002 |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8400 |
-| $782B | `(jp k_782B)` | no BDOS function named | disk/kernel.asm:8489 |
+| $4EDE | `(jp k_4EDE)` | no BDOS function named | disk/kernel.asm:219 |
+| $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm:399 |
+| $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm:471 |
+| $501E | `k_501E` | BDOS $23 FSIZE: exercised | disk/kernel.asm:513 |
+| $504E | `k_504E` | BDOS $18 LOGIN: exercised | disk/kernel.asm:565 |
+| $5058 | `setdta_cache` | BDOS $1A SETDTA (by its label): exercised | disk/kernel.asm:586 |
+| $505D | `getalloc` | BDOS $1B ALLOC (by its label): exercised | disk/kernel.asm:622 |
+| $509F | `k_509F` | BDOS $0D DSKRST: exercised | disk/kernel.asm:681 |
+| $50A9 | `w50a9_stub` | no BDOS function named | disk/kernel.asm:691 |
+| $50C4 | `curdrv` | BDOS $19 CURDRV (by its label): exercised | disk/kernel.asm:741 |
+| $50C8 | `setrnd` | BDOS $24 SETRND: exercised | disk/kernel.asm:761 |
+| $50D5 | `seldsk_drv` | BDOS $0E SELDSK (by its label): exercised | disk/kernel.asm:772 |
+| $50E0 | `conin` | BDOS $01 CONIN (by its label): exercised | disk/kernel.asm:778 |
+| $53A7 | `k_53A7` | BDOS $02 CONOUT: exercised | disk/kernel.asm:1280 |
+| $543C | `k_543C` | BDOS $0B CONST: exercised | disk/kernel.asm:1418 |
+| $5445 | `k_5445` | BDOS $01 CONIN: exercised | disk/kernel.asm:1424 |
+| $544E | `k_544E` | BDOS $08 INNOE: exercised | disk/kernel.asm:1434 |
+| $5454 | `conout` | BDOS $02 CONOUT (by its label): exercised | disk/kernel.asm:1459 |
+| $5462 | `k_5462` | BDOS $07 DIRIN: exercised | disk/kernel.asm:1479 |
+| $546E | `k_546E` | BDOS $03 AUXIN: exercised | disk/kernel.asm:1517 |
+| $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel.asm:1529 |
+| $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel.asm:1742 |
+| $5552 | `k_5552` | no BDOS function named | disk/kernel.asm:1769 |
+| $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel.asm:1840 |
+| $55E6 | `k_55E6` | BDOS $2D STIME: exercised | disk/kernel.asm:1850 |
+| $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel.asm:1881 |
+| $5C11 | `k_5C11` | no BDOS function named | disk/kernel.asm:3229 |
+| $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm:3645 |
+| $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm:4081 |
+| $607B | `(jp k_607B)` | BDOS $0C CPMVER: exercised | disk/kernel.asm:4201 |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8011 |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8409 |
+| $782B | `(jp k_782B)` | no BDOS function named | disk/kernel.asm:8498 |
 | $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm:943 |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm:947 |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm:960 |

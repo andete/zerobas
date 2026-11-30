@@ -207,6 +207,15 @@ dpb_boot_b:
                 call    dpb_mnt             ; dpb_ptr -> $F1AA, +0 = 1, the encoding; A = 0 back
                 ld      (DSK_CURDRV), a
                 ret
+; dbt_clr -- D-COPYSLOW 2.4b-2 S1: SEQREAD's data-buffer tag := nothing ($FFxx: no logical sector reaches it).
+; Called by dskio at every transfer. Not by bb_mark, which overwrites SECTOR_BUF with the BASIC-entry trampoline
+; without a transfer (its region had 2 B): a stale hit would need a SEQREAD tag to survive the switch into BASIC
+; and a $F37D SEQREAD on an FCB opened before it -- under MSX-DOS that FCB is in page-0 RAM, the BIOS once BASIC
+; runs, and the boot path loads MSXDOS.SYS with RDBLK, not SEQREAD. Trashes A.
+dbt_clr:
+                ld      a, $FF
+                ld      (DBUF_TAG + 1), a
+                ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 jp      k_4EDE          ; $4EDE: COMMAND.COM-load kernel veneer
 ; 📌 In the $4EE1..$4FB8 fill (check_disk_walls: the largest hole, 2026-10-21).

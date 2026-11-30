@@ -798,3 +798,7 @@
           the shared DTA cell $F23D -- the reference's behaviour); zerobas W = "p" + an unprintable 2nd record. Diverges;
           the clobber and the DTA effect are not separated yet.
         These are the red rows steps S2 (SEQREAD per call) and S3 (SEQWRITE per call) must turn green.
+      🔨 **2.4b-2 S1 (2026-11-30): DBUF_TAG at $F23F** (the CF's data-buffer tag cell), cleared to $FFxx by every dskio
+        transfer (dbt_clr, in front of $4EDE -- dskio's region had 4 B, so a 3 B call); no reader yet. NOT cleared in
+        bb_mark (its region had 2 B): reasoned at dbt_clr. Subject suites green (bdos, dossession, diskbasic, p1dta,
+        p1multi, fdcmasked, seqmix, five unit tests); seqbugs_probe's four rows unchanged on zerobas, as predicted.

@@ -308,6 +308,8 @@ DSK_CURDRV      equ     $F33F   ; D-DSKIB: the logical drive the one physical dr
 ; D-COPYSLOW 2.3 (Joost 2026-11-28: "$F313-$F31A"): the FDC block leaves the CF's media-check buffer span
 ; ($EFF6..$EFFD) for $F313-$F31A -- 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
 ; zero at every step (not $F26A..: that is the CF's RET-stub table $F24E-$F2B7)
+DBUF_TAG        equ     $F23F   ; D-COPYSLOW 2.4b-2 S1: the logical sector SECTOR_BUF holds, set only by SEQREAD's
+                                ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (buftag_probe.py) (2 B)
 DSK_MEDIA       equ     $F313   ; D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
 FDC_IFF         equ     $F314   ; saved caller IFF2 across a sector op (1 = was EI) (1 B)
 FDC_CNT         equ     $F315   ; remaining sector count (1 B)
