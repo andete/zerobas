@@ -918,24 +918,27 @@ rnd_loc:
                 ret
 ; (seq_flush -- the buffered SEQWRITE records out before a random positioning -- is gone:
 ; D-SEQMIX, 2026-11-14, SEQWRITE writes through and nothing stays buffered.)
-; seq_load -- 🔴 D-SEQMIX2 (2026-11-14): the writer's first cluster and byte count come
-; from ITS FCB at every SEQWRITE (+26, +16..19 -- kept there each record by
-; wrseq_wr_writeback), not from globals another file's FCLOSE / WRBLK rewrites (cr_copy1 /
-; cr_copy2, wrblk_set_wrfirst). In: DE = the FCB (kept). A, F, BC, HL clobbered.
-seq_load:
-                push    de
-                ld      hl, 26
-                add     hl, de
-                ld      a, (hl)
-                inc     hl
-                ld      h, (hl)
-                ld      l, a
+; (seq_load -- D-SEQMIX2's reload of WRFIRST / WRBYTES from +26 / +16..19 -- became swr_pos: D-COPYSLOW S3.)
+; swr_pos -- 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): SEQWRITE positions itself from ITS FCB on
+; every call, as WRBLK does (bdos_seqwrite_body, disk/kernel.asm, ran wrblk_fcbstate just
+; before: FAT_FIRSTCLUS / FAT_FILESIZE from +26 / +16..19). WRFIRST := +26, WRBYTES := the
+; size, WRBLK_CURSEC := n = size >> 9 (the sector the record goes to: wrseq_wr_writeback's
+; +30 is n's cluster index, through wfk_cache), and wrblk_seek walks to n: FAT_CURCLUS /
+; FAT_CLUSSEC = n's cluster and sector in it, or the chain's last cluster and SPC
+; ("exhausted": the flush extends) when n starts a cluster the chain does not have yet.
+; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
+; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). The size's byte 3
+; is ignored (a 720 KB disk has 1440 sectors). In: IX = the FCB. Clobbers all but IX.
+swr_pos:
+                ld      hl, (FAT_FIRSTCLUS)
                 ld      (BDOS_WRFIRST), hl
-                ld      hl, 16              ; D-DISKREREAD (2026-11-26): DE is still the
-                add     hl, de              ; FCB -- no pop / push, no BC: 2 B
+                ld      hl, FAT_FILESIZE
                 call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
-                pop     de
-                ret
+                ld      bc, (FAT_FILESIZE + 1)
+                srl     b
+                rr      c                   ; BC = n = size >> 9
+                ld      (WRBLK_CURSEC), bc  ; for the write-back's +30 (no WRBLK runs between)
+                jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
 ; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
 ; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN.)
 bb_dskrst:

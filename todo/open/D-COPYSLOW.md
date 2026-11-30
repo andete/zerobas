@@ -812,3 +812,13 @@
         unchanged, S3's). Subject suites green: bdos, seqmix, dossession, diskbasic, wcache, bdosunop, inpquote; test_seqin,
         test_bdosbasic, test_p1rdblk, test_rdblk_randrecord, test_wrblk_body_e2e, test_wrseq_position. Side effects the
         agent named: an OPEN no longer resets an FMAKE'd writer's record count; B on SEQREAD's EOF paths may differ.
+      🔨 **2.4b-2 S3 (2026-11-30): SEQWRITE per call, from the FCB** -- bdos_seqwrite_body: wrblk_fcbstate + swr_pos (WRFIRST /
+        WRBYTES / WRBLK_CURSEC := n = size >> 9, wrblk_seek to it), WRCLUS / WRSECIDX / WRBUFLEN (= size & $180: an odd size
+        WRBLK left cannot run a record past the buffer) derived; the write-back CR / EX := this FCB's R + 1, +28 / +30..31 by
+        wfk_cache. BDOS_SEQREC has no user (seq_k_adv's counter, seq_k30, seq_dirty / sd_read, CREATE's store gone); wr_reset
+        stays in CREATE until S4 (bcw_own needs WRFIRST = 0). ~41 B freed. An agent in a worktree, reviewed and applied here.
+        seqbugs_probe ([AE_seqbugs_s3.out](../../scratchpad/AE_seqbugs_s3.out)): R3 X = ac, Y = bd -- the CF-3300's. 🔮 HIT. R4 W =
+        "pq" (the agent predicted "pp": MISS -- 'q' is what the program put at its own DTA); the CF writes "pQ" because its
+        BASIC moves the shared DTA cell $F23D -- a D-F37DDTA case, noted there; the clobber half of R4 is gone. Subject suites
+        green: bdos, seqmix, wcache, diskfull, bdosunop, dossession, diskbasic; test_wrseq_position (rewritten: per-FCB CR /
+        EX, +30/31), test_seqin, test_bdosbasic, test_wrblk_body_e2e / cursor / extend, test_rdblk_randrecord.

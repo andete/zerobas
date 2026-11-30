@@ -76,8 +76,12 @@ hof_fail:
                 jp      hfm_fail
 ; (moved here from driver.asm by the D-DSKFMT defrag)
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
-                call    seq_load            ; D-SEQMIX2: this file's own state (driver.asm)
+                ; 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): seq_load is gone -- the body positions
+                ; itself from THIS FCB on every call (swr_pos, disk/driver.asm), so IX = the
+                ; FCB from here on; nothing of a writer survives in the BDOS_WR* cells.
                 call    dta_from_dos
+                push    de
+                pop     ix
                 ; Item 5 (spec-diskbasic-option-closure.md): the write-side twin of
                 ; the M33 read-branch FCB-position write-back. M33 advanced the
                 ; caller-visible FCB position (+32 CR / +12 EX / +28,29 cluster /
@@ -1338,14 +1342,8 @@ dir_nextsec:
                 ld      (FAT_DIRREM), hl
                 ret
 ; (moved here from driver.asm by the D-DSKFMT defrag)
-; (moved here from kernel.asm by the D-DSKFMT defrag)
-seq_k30:
-                dec     hl
-                ld      a, (FAT_SECPERCLUS)
-                call    recperclus_div
-                ld      a, e
-                ld      (ix+30), a
-                ret
+; (seq_k30 -- +30 := (K - 1)'s cluster index -- is gone, D-COPYSLOW S3: the writer's +30 is
+; the index of the cluster it wrote, through wfk_cache.)
 ; dwr_secidx -- A = the sector, within the cluster being filled (+28), that an OUTPUT channel's next record goes
 ; to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the NEXT cluster, which makes
 ; fat_flush_data_sector allocate and link it. D-COPYSLOW step 1a slice 5b: derived, where the row kept DOUT_SECIDX.

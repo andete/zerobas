@@ -467,6 +467,9 @@ BDOS_BYTESLEFT  equ     $ED4F   ; bytes of the open file not yet delivered (4-by
 ; last claimed cell before the $F1xx+ fixed BIOS/MSX2-work-area region),
 ; grep-clean free page-3 RAM. See disk/PROVENANCE.md §Scratch RAM.
 BDOS_SEQREC     equ     $EDB3   ; records delivered so far by RDSEQ (K, word)
+                                ; 🗑️ NO READER OR WRITER since D-COPYSLOW 2.4b-2 S3 (2026-11-30):
+                                ; SEQREAD / SEQWRITE take CR / EX from their own FCB. The equate
+                                ; stays until the cell's home is reassigned (S5 / ram-map rows).
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; 🏗️ Joost, 2026-09-18, ruling (b) of spec-diskcode-eviction.md §6.4a:

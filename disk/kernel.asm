@@ -1652,16 +1652,11 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
                 jp      c, bdos_create_err          ; jr->jp: relocated
                 call    fmake_fcb_fill  ; D-WRBLKSEEK (b): +20..21, +24, +25 as stock
-                ; prime the write iterator: no cluster yet, empty buffer, 0 bytes.
+                ; D-COPYSLOW S3: SEQWRITE derives its state per call (swr_pos), so of
+                ; wr_reset only WRFIRST := 0 still matters: bcw_own's "is this the
+                ; writer's file?" at an FCLOSE with no SEQWRITE between (+26 = 0). It
+                ; goes with WRMODE (S4). The BDOS_SEQREC := 0 store is gone (no user).
                 call    wr_reset            ; D-WRRESET: no cluster, empty buffer, 0 bytes (HL = 0)
-                ; Item 5 (spec-diskbasic-option-closure.md): reset the per-open
-                ; sequential record counter for the WRITE session too, mirroring
-                ; the read-open reset in fopen_fill_body (fat.asm; M33 §2.1). A file
-                ; is opened read XOR write, so BDOS_SEQREC is the single per-open
-                ; counter shared by wrseq_writeback (read) and wrseq_wr_writeback
-                ; (write); write-open must zero it or a prior read session's count
-                ; would poison the first WRSEQ position.
-                ld      (BDOS_SEQREC), hl
                 ld      a, 1
                 ld      (BDOS_WRMODE), a    ; file is open for write
                 xor     a                   ; A = $00 success
@@ -4882,16 +4877,11 @@ fw_io:
                 ld      sp, hl
                 jp      fren_ioerr
 
-; seq_k_adv -- BDOS_SEQREC += 1 = K; the kernel FCB copy's +32 CR := K AND $7F and
-; +12 EX := K >> 7; HL = K. seq_k30 -- +30 := (K - 1) / records-per-cluster, from
-; HL = K. Both stood twice, in wrseq_writeback and wrseq_wr_writeback (D-DSKFMT
-; defrag, 2026-11-09). Clobber A, F (seq_k30 also B, C, DE, HL).
-seq_k_adv:
-                ld      hl, (BDOS_SEQREC)
-                inc     hl
-                ld      (BDOS_SEQREC), hl
+; (seq_k_adv -- BDOS_SEQREC += 1 = K, then fcb_setrec -- and seq_k30 are gone, D-COPYSLOW
+; S3 (2026-11-30): both write-backs set CR / EX := fcb_rec + 1 of their own FCB, and the
+; writer's +30 comes from the sector it wrote (wfk_cache). BDOS_SEQREC has no user left.)
 ; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
-; clobbered). D-COPYSLOW S2: SEQREAD's write-back enters here with HL = R + 1.
+; clobbered). D-COPYSLOW S2 / S3: SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
 fcb_setrec:
                 ld      a, l
                 and     $7F
@@ -4903,19 +4893,10 @@ fcb_setrec:
                 ld      (ix+12), a
                 ret
 
-; recperclus_div -- DE := HL / (A * RECPERSEC), A = FAT_SECPERCLUS on entry (the
-; records in a cluster); div_hl_bc -- DE := HL / BC by subtraction (HL ends one BC
-; past the remainder, Cy set). The pair stood twice (wrseq_writeback /
-; wrseq_wr_writeback) and the divide once more (wrblk_shrink): D-WRZER's carve,
-; 2026-11-09. Clobbers A, BC, HL.
-recperclus_div:
-                ld      c, a
-                ld      b, RECPERSEC - 1
-rpc_lp:
-                add     a, c
-                djnz    rpc_lp              ; A = FAT_SECPERCLUS * RECPERSEC
-                ld      c, a
-                ld      b, 0
+; div_hl_bc -- DE := HL / BC by subtraction (HL ends one BC past the remainder, Cy set);
+; wrblk_shrink's. Clobbers A, BC, HL. (recperclus_div, the records-per-cluster divide in
+; front of it, went with D-COPYSLOW 2.4b-2 S2 / S3: its two callers, wrseq_writeback and
+; wrseq_wr_writeback's seq_k30, take CR / EX from their own FCB now.)
 div_hl_bc:
                 ld      de, 0
 dhb_lp:
@@ -7353,14 +7334,8 @@ fname_fcb:
 ; reads BDOS_SEQREC, so the $FFFF this writes is seen by nobody (SEQWRITE runs only
 ; with WRMODE <> 0, where this returns at once); rrnd_position's call and this
 ; routine go with SEQREC in S3.
-seq_dirty:
-                ld      a, (BDOS_WRMODE)
-                or      a
-                ret     nz
-sd_read:
-                ld      hl, $FFFF
-                ld      (BDOS_SEQREC), hl
-                ret
+; 🗑️ seq_dirty IS GONE (D-COPYSLOW 2.4b-2 S3, 2026-11-30) with BDOS_SEQREC, its one cell:
+; rrnd_position's call went too. The notes above are its history.
 ; ===== D-DSKFMT: DSKFMT ($401C), the CF-3300's four formats (2026-11-10) =====
 ; dskfmt_body -- in A = the choice (1..4, CHOICE's menu), D = the drive (one drive
 ; here), HL / BC = a work area and its size; out Cy = 0, A = B = 0 (the CF-3300's
@@ -7696,7 +7671,7 @@ ccd_out:
 ; cluster, an empty buffer, 0 bytes. It stood three times (bdos_create_body,
 ; fat_io_create, COPY's hkc_differ, which lacked only the BUFLEN store -- 0 is right
 ; for a fresh destination too); one copy gives the disk ROM ~30 B for D-WCACHE.
-; out A = 0, HL = 0 (bdos_create_body's next store relies on HL = 0).
+; out A = 0, HL = 0 (bdos_create_body's SEQREC store relied on HL = 0 until D-COPYSLOW S3).
 wr_reset:
                 ; D-DISKREREAD (2026-11-26): WRCLUS .. WRBYTES+3 are 11 contiguous bytes
                 ; (disk/equates.inc, guarded below), so one fill loop, 10 B. Out as before:
@@ -9154,14 +9129,35 @@ bdos_seqwrite_body:
                 ld      a, (BDOS_WRMODE)
                 or      a
                 jr      z, bsw_err          ; not open for write
+                ; 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): the writer's state from THIS FCB, per
+                ; call, as WRBLK's (wrblk_fcbstate + wrblk_seek): a mount if never mounted,
+                ; the per-operation ALLOCHINT reset, the entry from +25; then swr_pos
+                ; (disk/driver.asm) walks to sector n = size >> 9. Nothing of a writer
+                ; survives in BDOS_WR* between calls: two FMAKE'd writers alternate, and a
+                ; BASIC disk operation in between (DSKF, PRINT#) rewrites FWR_* harmlessly.
+                ; The record still goes AT THE SIZE (the D-SEQMIX2 rule, unchanged).
+                call    wrblk_fcbstate      ; IX = the FCB (wrseq_body)
+                jr      c, bsw_err          ; the mount failed
+                call    swr_pos
+                ld      hl, (FAT_CURCLUS)
+                ld      (BDOS_WRCLUS), hl
+                ld      a, (FAT_CLUSSEC)
+                ld      (BDOS_WRSECIDX), a  ; SPC when n starts a cluster not yet chained
+                ld      hl, (FAT_FILESIZE)
+                ld      a, h
+                and     1
+                ld      h, a
+                ld      a, l
+                and     $80                 ; a record boundary: a size WRBLK left odd
+                ld      l, a                ; must not run the record past FAT_DBUF + 512
+                ld      (BDOS_WRBUFLEN), hl ; = size & 511: bytes of sector n on disk
                 ; --- M34 (tier2-m34-wrseq-diskfull-spec.md §3.1): eager disk-full
                 ; onset parity with stock. At a sector start that would need a
                 ; NEW cluster, confirm one is available BEFORE buffering/counting
                 ; this record -- mirrors ffds_nopad_body's own needs-a-new-cluster
                 ; test (kernel.asm ffds_nopad_body) so the real allocation (still
                 ; at flush time, unchanged) never fails after we've claimed A=$00.
-                ld      hl, (BDOS_WRBUFLEN)
-                ld      a, h
+                ld      a, h                ; HL = BDOS_WRBUFLEN (just stored)
                 or      l
                 jr      nz, bsw_mid         ; mid-sector: cluster already validated
                 ld      hl, (BDOS_WRCLUS)
@@ -9210,14 +9206,8 @@ bsw_m34_buffer:
                 ; D-SEQMIX: written through, full or not (the pad zeros the rest).
                 call    fat_flush_data_sector
                 jr      c, bsw_full         ; disk full / write error
-                ld      hl, BDOS_WRBUFLEN+1
-                bit     1, (hl)             ; 512 = $0200: the sector is complete
-                jr      z, bsw_back
-                ld      (hl), 0             ; BUFLEN := 0 (its low byte is 0 at 512)
-                jr      bsw_ok
-bsw_back:
-                ld      hl, BDOS_WRSECIDX
-                dec     (hl)                ; back onto the sector for the next record
+                ; (the post-write fix-ups -- BUFLEN := 0 at 512, else `dec WRSECIDX` back
+                ; onto the sector -- are gone, D-COPYSLOW S3: the next call re-derives both)
 bsw_ok:
                 xor     a                   ; A = $00 success
                 ret
@@ -9407,9 +9397,7 @@ fcb_fatst:
 ; explicitly (copy+32 := copy+33) since it is a per-call random-op effect,
 ; not a generic kernel copy-back artifact (contrast fdel_body's DE=$03D0,
 ; which the kernel already reproduced with no fdel_body code at all).
-rrnd_position:
-                call    seq_dirty           ; B2 / D-BDOSSEQ: SEQREAD re-positions; a
-                                            ; write-open file's buffered records go out
+rrnd_position:                              ; (its `call seq_dirty`: gone, D-COPYSLOW S3)
                 ld      l, (ix+33)
                 ld      h, (ix+34)          ; HL = the record (r0 / r1 -- D-RRND256)
 rrnd_pos_hl:                                ; srd_pos: HL = the record

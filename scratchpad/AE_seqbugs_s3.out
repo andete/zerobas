@@ -1,0 +1,28 @@
+build=0
+wrote C-BIOS_MSX1_EU_REPACK_NODISK  (-> machine "C-BIOS_MSX1_EU_REPACK_NODISK": merged repack ROM in slot 0, slot 3-1 EMPTY (diskless target), zerobas-sub in slot 3-2)
+   |   550 CLOSE #1:PRINT "[F ";G$;" ";L;" "
+   |   560 PRINT "[F ";G$;" ERR";ERR;L;S$;"]
+   |   [R1 65  66  0 ]
+   |   [R2 CR 4 SZ 512 ]
+   |   [R4 SZ 256 ]
+   |   [F B.DAT  512  ABCD]
+   |   [F X.DAT  256  ac]
+   |   [F Y.DAT  256  bd]
+   |   [F W.DAT  256  pq]
+test_wrseq_position.py: ALL PASSED
+test_seqin.py: ALL PASS -- the INPUT reader keeps its text rules across eve
+test_bdosbasic.py: ALL PASS — bdos_entry answers STROUT / SFIRST / SNEXT and 
+test_wrblk_body_e2e.py: ALL PASS — wrblk_body + fsize_body end-to-end against a sy
+test_wrblk_cursor.py: ALL PASS — M29 wrblk_position_ext incremental cursor (corr
+test_wrblk_extend.py: ALL PASS — wrblk_read_or_extend_sector + wrblk_shrink
+test_rdblk_randrecord.py: ALL PASS — M31 k_47B2 faithful Random Block Read
+bdos-acceptance rc=0
+seqmix-acceptance rc=0
+wcache-acceptance rc=0
+diskfull-acceptance rc=0
+bdosunop-acceptance rc=0
+dossession-acceptance rc=0
+diskbasic-acceptance rc=0
+86e840b868810a11f15278ac3d6bb3ff
+
+[exited with code 0]

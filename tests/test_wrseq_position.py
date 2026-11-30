@@ -10,12 +10,17 @@ whole write path byte-identical to the stock oracle; this fast, emulator-free
 twin locks in the write-back ARITHMETIC directly, so a regression in the field
 math is caught by `make unit-test` without booting openMSX.
 
-It calls the REAL canonical routine (kernel.asm wrseq_wr_writeback) with the
+It calls the REAL canonical routine (runtime.asm wrseq_wr_writeback) with the
 write-iterator cells seeded to model a mid-write state, then asserts every FCB
-field it maintains, plus that BDOS_SEQREC advanced and the routine is fully
-register-transparent (the property that keeps the BDOSX3/BDOSX4 WRSEQ register
-snaps byte-identical). No disk is needed: the routine only reads the seeded
-cells and writes the $DA40 FCB copy -- no read_sector/write_sector, no FAT.
+field it maintains, and that the routine is fully register-transparent (the
+property that keeps the BDOSX3/BDOSX4 WRSEQ register snaps byte-identical). No
+disk is needed: the routine only reads the seeded cells and writes the FCB.
+
+D-COPYSLOW 2.4b-2 S3 (2026-11-30): the write-back is per FCB. CR / EX := the
+FCB's OWN EX * 128 + CR, plus 1 (it was K = the shared BDOS_SEQREC + 1, one
+counter for every FCB and both directions); +30/31 := the chain index of the
+cluster just written, spc_div(WRBLK_CURSEC) -- WRBLK_CURSEC = n = size >> 9,
+the sector swr_pos placed the record in (it was (K - 1) / recPerClus).
 
 Clean-room: our own routine, our own seeded state, the published CP/M FCB
 field layout (CR +32, EX +12, size +16..19, first cluster +26/27, current
@@ -68,16 +73,20 @@ def run():
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {msg}")
 
-    # K = records written so far (1-based) AFTER this call's increment.
+    # K = records written so far (1-based) AFTER this call: the FCB's CR / EX held K - 1
+    # (this record's own number), the size is K * 128 and the record went to sector
+    # n = (K - 1) * 128 >> 9 (swr_pos left it in WRBLK_CURSEC).
     for k in (1, 8, 9, 12, 200):
         m = Machine(ROM, SYM, rom_base=DISK_BASE)
         wrbytes = k * RECSIZE
         m.poke(FCB, bytes(37))                                  # FMAKE leaves a zeroed FCB
-        m.poke_w(m.addr("BDOS_SEQREC"), k - 1)                  # will increment to K
+        m.poke(FCB + 32, bytes([(k - 1) % 128]))                # CR of this record
+        m.poke(FCB + 12, bytes([(k - 1) // 128]))               # EX of this record
         m.poke_w(m.addr("BDOS_WRCLUS"), CUR_CLUS)
         m.poke_w(m.addr("BDOS_WRFIRST"), FIRST_CLUS)
         m.poke(m.addr("BDOS_WRBYTES"), struct.pack("<I", wrbytes))
         m.poke(m.addr("FAT_SECPERCLUS"), bytes([SECPERCLUS]))
+        m.poke_w(m.addr("WRBLK_CURSEC"), (k - 1) // RECPERSEC)
 
         # register-transparency sentinels (the property BDOSX3/BDOSX4 rely on)
         # IX = the FCB: wrseq_body hands it over (DE at its entry, $DA40 under
@@ -89,8 +98,7 @@ def run():
         size = struct.unpack_from("<I", m.peek(FCB + 16, 4))[0]
         first = struct.unpack_from("<H", m.peek(FCB + 26, 2))[0]
         cur = struct.unpack_from("<H", m.peek(FCB + 28, 2))[0]
-        ric = m.peek(FCB + 30)[0]
-        seqrec = struct.unpack_from("<H", m.peek(m.addr("BDOS_SEQREC"), 2))[0]
+        ric = struct.unpack_from("<H", m.peek(FCB + 30, 2))[0]
 
         want_ric = (k - 1) // RECPERCLUS
         check(cr == k % 128, f"K={k}: CR (+32) = {cr} (want {k % 128})")
@@ -98,8 +106,7 @@ def run():
         check(size == wrbytes, f"K={k}: size (+16..19) = {size} (want {wrbytes})")
         check(first == FIRST_CLUS, f"K={k}: first cluster (+26/27) = {first:#06x} (want {FIRST_CLUS:#06x})")
         check(cur == CUR_CLUS, f"K={k}: cur cluster (+28/29) = {cur:#06x} (want {CUR_CLUS:#06x})")
-        check(ric == want_ric, f"K={k}: rec-in-cluster (+30) = {ric} (want {want_ric})")
-        check(seqrec == k, f"K={k}: BDOS_SEQREC advanced to {seqrec} (want {k})")
+        check(ric == want_ric, f"K={k}: the cluster's index (+30/31) = {ric} (want {want_ric})")
         check(cpu.a == 0x99, f"K={k}: A preserved = {cpu.a:#04x} (want 0x99)")
         check(cpu.bc == 0x1234, f"K={k}: BC preserved = {cpu.bc:#06x} (want 0x1234)")
         check(cpu.de == 0x5678, f"K={k}: DE preserved = {cpu.de:#06x} (want 0x5678)")
