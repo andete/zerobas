@@ -367,6 +367,17 @@
             missed either way; the 11-28 BOTH-RUN was the classifier's, not the CF's state. Next: which RAM cells the game
             reads between 14.27 and 14.30 s (read watchpoints on $FC9E JIFFY, the VDP status reads -- RAM / I/O only), on
             zerobas; the CF-3300 side only as screen and RAM, never a PC.
+            📏 **MEASURED (2026-12-02, zerobas only, both builds in an isolated instance):** the window 14.25..14.40 s
+            reads the SAME things with the SAME values -- the slot register, the VDP status ($84 at each interrupt, $04 at
+            the game's poll at 14.3143) -- and NOT JIFFY, not $EFEE, not any of the bytes the 14.3 s RAM dumps differ in
+            ($F076, $F082, $F1D1, the hook-area bytes). What differs is WHERE the interrupt lands: 14.29132 vs 14.29131 s,
+            a few instructions apart, after which the good build keeps polling at its RAM $4F65 and the other leaves the
+            loop on the first poll. A cycle-level race inside the game's own code, not a value zerobas returns. Its
+            crash path ends in a runaway stack (descending $E3E4 words from $F040 down through $EFE0 at 19.52 s, the
+            game's PC $E4E2) -- P1_BLIT at $EFFE is overwritten AFTER the crash, not its cause. 🅿️ No zerobas defect
+            found; the CF-3300 runs it in SCREEN 1 and neither zerobas build does, so the row stays a D-DISKRUN failure
+            to revisit when the disk path's timing moves closer to the CF's. Probes: [fray_race_probe.py](../../scratchpad/fray_race_probe.py) /
+            [fray_write_probe.py](../../scratchpad/fray_write_probe.py) (read / write watchpoints, zerobas only).
       - [x] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447). ✅ **NOT A
             REGRESSION (2026-12-02): A SAMPLING PHASE.** Bisected (isolated instance) to 5d91961d4 (step 3 S1 + S2); but
             the SCREEN 1 name table ($1800) on the last good build 8c2d30de3 AND on 5d91961d4 holds the program's own
