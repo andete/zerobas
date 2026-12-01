@@ -71,6 +71,13 @@ if MFCTRL:   # CTRL held at boot (the CF's one-drive, HIMEM $E48D boot): where d
     PROLOGUE = "keymatrixdown 6 0x02\nafter time 6 { keymatrixup 6 0x02 }\n"   # as probes/disk/disk_probe_bootkeys.py
     STEPS = [("dt", ""), ("mf", "MAXFILES=2"), ("o1", 'OPEN "F1.TXT" FOR OUTPUT AS #1'),
              ("o2", 'OPEN "F2.TXT" FOR OUTPUT AS #2'), ("cl", "CLOSE")]
+if os.environ.get("MFCTRL2") == "1":   # D-COPYSLOW step 3 S0 / M3 (2026-12-01; D-CTRLSLOT6): with CTRL held, where
+    MFCTRL = MF15 = True                # do the CF-3300's six FCB slots and drive A's FAT image go? DPB A +19 ($F1A8) is
+    SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "disk", "test720.dsk")
+    PROLOGUE = "keymatrixdown 6 0x02\nafter time 6 { keymatrixup 6 0x02 }\n"   # its image pointer (work-area word)
+    STEPS = [("dt", ""), ("mf", "MAXFILES=6"),
+             ("o6", 'FOR I=1 TO 6:OPEN "F"+CHR$(48+I)+".TXT" FOR OUTPUT AS #I:NEXT'),
+             ("fi", 'FILES'), ("cl", "CLOSE")]
 if MFIN:     # an INPUT row's state: the record's unread count (DIN_LEFT) and a CR handed over alone (DIN_CRPEND)
     MF15 = True
     STEPS = [("mk", 'OPEN "T.TXT" FOR OUTPUT AS #1:PRINT #1,"AB":PRINT #1,"CD":CLOSE'),
@@ -304,7 +311,7 @@ for m in machines:
     hook = ("  set hv {}; for {set i 0} {$i < 9} {incr i} {lappend hv [rd [expr {0xDD6E + $i}]]}; puts $::fl \"HDR $tag $hv\"\n"
             if MFFLAG else "")
     hook += tcl_fcb + tcl_tab
-    hook += "  puts $::fl \"HIMEM $tag [rd16 0xFC4A]\"\n  if {$tag eq \"" + order[0] + "\"} {set ::counting 1}\n"
+    hook += "  puts $::fl \"HIMEM $tag [rd16 0xFC4A]\"\n  puts $::fl \"DPB19 $tag [rd16 0xF1A8]\"\n  if {$tag eq \"" + order[0] + "\"} {set ::counting 1}\n"
     for k, v in zip(order, order[1:]):
         hook += f"  if {{$tag eq \"{k}\"}} {{set ::step {v}}}\n"
     hook += f"  if {{$tag eq \"{order[-1]}\"}} {{set ::counting 0; puts $::fl \"CELLS $::cells\"; flush $::fl}}\n"
@@ -341,6 +348,8 @@ for m in machines:
     for ln in lines:
         if ln.startswith("HDR "):
             print(f"   block header +0..+8 after {ln.split()[1]:4s}: " + " ".join(f"{int(x):02X}" for x in ln.split()[2:]))
+    print("   DPB A +19 after each step: " + "  ".join(f"{ln.split()[1]}=${int(ln.split()[2]):04X}"
+                                                  for ln in lines if ln.startswith("DPB19")))
     print("   HIMEM after each step: " + "  ".join(f"{ln.split()[1]}=${int(ln.split()[2]):04X}"
                                                    for ln in lines if ln.startswith("HIMEM")))
     cl = next((ln for ln in lines if ln.startswith("CELLS ")), "CELLS").split()[1:]

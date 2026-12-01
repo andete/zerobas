@@ -97,7 +97,32 @@ TOTAL = {0xF8: 720, 0xF9: 1440, 0xFA: 640, 0xFB: 1280, 0xFC: 360, 0xFD: 720,
          0xFE: 320, 0xFF: 640}
 
 
+def nomedia_disk(spf):
+    """D-COPYSLOW step 3 S0 / M4 (2026-12-01; Joost "Measure the CF first"): a 720 KB disk whose FAT does NOT start
+    with a media ID ($F0) and whose VALID BPB says spf sectors per FAT -- only a machine that falls back to the BPB
+    finds the AUTOEXEC.BAS. B3F (spf 3) is the control, B4F (spf 4) a FAT step 3's 1536 B image cannot hold."""
+    b = bytearray(open(os.path.join(os.environ["DISKCORPUS_DIR"], "empty.dsk"), "rb").read())
+    b[512:] = bytes(len(b) - 512)
+    b[22:24] = spf.to_bytes(2, "little")      # BPB sectors per FAT
+    root = 1 + 2 * spf
+    data = root + 7
+    for f in (1, 1 + spf):
+        o = f * 512
+        b[o:o + 5] = bytes([0xF0, 0xFF, 0xFF, 0xFF, 0x0F])   # no MSX media ID; cluster 2 = $FFF
+    e = bytearray(32)
+    e[0:11] = b"AUTOEXECBAS"
+    e[11] = 0x20
+    e[24:26] = (0x0821).to_bytes(2, "little")
+    e[26:28] = (2).to_bytes(2, "little")
+    e[28:32] = len(PROG).to_bytes(4, "little")
+    b[root * 512:root * 512 + 32] = e
+    b[data * 512:data * 512 + len(PROG)] = PROG
+    return bytes(b)
+
+
 def variant(v):
+    if v in ("B3F", "B4F"):
+        return nomedia_disk(int(v[1]))
     if v == "P8F":                            # P8 with the program at cluster 5 = sector 18:
         b = bytearray(variant("P8"))          # past the first two tracks' worth of sectors
         root, data, prog_at = 5 * 512, 12 * 512, (12 + (5 - 2) * 2) * 512

@@ -1,0 +1,179 @@
+== National_CF-3300   (log /tmp/zerobas/zbprobe_57017_k3btz5_1/fdcchan_j4valwpk)
+   MARK 0 0.6141635319572739
+   MARK 255 0.6141693986246856
+   MARK 0 0.872185710753741
+   MARK 255 0.8721915774211526
+   MARK 235 9.442809910198083
+   MARK 235 9.641567294167276
+   MARK 1 26.138534087432898
+   MARK 2 121.08568407437258
+   MARK 3 132.0570572516898
+   MARK 4 161.10382772112098
+   MARK 5 171.522043444069
+   MARK 6 201.08865232871776
+   SPAN 1 26.74436555484007 43.37823801628419
+   SPAN 235 9.44740825998835 9.988965357328933
+   SPAN 255 2.6967254218064025 9.442603459378217
+   SPAN 3 132.65543358164234 132.71699308152293
+   SPAN 5 172.1280562194357 174.04917971418155
+   phase 255 R T0  x1   @9.42 [1]
+   phase 235 R T0  x1   @9.45 [1]
+   phase 235 R FAT x3   @9.66 [2,3,4]
+   phase 235 R T0  x1   @9.91 [8]
+   phase 1 R FAT x4   @26.74 [2,2,3,4]
+   phase 1 R T0  x1   @27.08 [8]
+   phase 1 W T0  x1   @27.17 [8]
+   phase 1 R T0  x1   @27.36 [8]
+   phase 1 W D   x1   @28.71
+   phase 1 R D   x1   @28.88
+   phase 1 W D   x1   @29.84
+   phase 1 R D   x1   @29.90
+   phase 1 W D   x1   @30.85
+   phase 1 R D   x1   @30.92
+   phase 1 W D   x1   @31.88
+   phase 1 R D   x1   @31.94
+   phase 1 W D   x1   @32.89
+   phase 1 R D   x1   @32.96
+   phase 1 W D   x1   @33.92
+   phase 1 R D   x1   @33.98
+   phase 1 W D   x1   @34.95
+   phase 1 R D   x1   @35.01
+   phase 1 W D   x1   @35.97
+   phase 1 R D   x1   @36.03
+   phase 1 W D   x1   @36.99
+   phase 1 R D   x1   @37.05
+   phase 1 W D   x1   @38.01
+   phase 1 R D   x1   @38.08
+   phase 1 W D   x1   @39.04
+   phase 1 R D   x1   @39.10
+   phase 1 W D   x1   @40.05
+   phase 1 R D   x1   @40.12
+   phase 1 W D   x1   @41.08
+   phase 1 R D   x1   @41.14
+   phase 1 W D   x1   @42.09
+   phase 1 R D   x1   @42.16
+   phase 1 W D   x1   @43.12
+   phase 1 R D   x1   @43.18
+   phase 3 R FAT x1   @132.68 [2]
+   phase 5 W D   x1   @172.15
+   phase 5 R D   x1   @172.33
+   phase 5 W T0  x1   @172.55 [8]
+   phase 5 R T0  x1   @172.67 [8]
+   phase 5 W FAT x3   @172.87 [2,3,4]
+   phase 5 R FAT x3   @173.19 [2,3,4]
+   phase 5 W FAT x3   @173.39 [5,6,7]
+   phase 5 R FAT x3   @173.65 [5,6,7]
+   screen: MSX BASIC version 1.0 / Copyright 1983 by Microsoft / 23430 Bytes free / Disk BASIC version 1.0 / Ok / POKE &HC000,1:OPEN "M.TXT" FO / R OUTPUT AS #1:FOR I=1 TO 40: / PRINT #1,STRING$(200,65):NEXT / Ok / POKE &HC000,2 / Ok / POKE &HC000,3:PRINT DSKF(0) / 697 / Ok / POKE &HC000,4 / Ok / POKE &HC000,5:CLOSE / Ok / POKE &HC000,6 / Ok / color auto  goto  list  run
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/zbprobe_57017_k3btz5_1/fdcchan_cbf2bka3)
+   MARK 15 0.0018832002391365383
+   MARK 240 0.0018913018274668986
+   MARK 15 0.003352102012965335
+   MARK 240 0.003360203601295695
+   MARK 15 0.0048232387077128515
+   MARK 240 0.004831340296043212
+   MARK 15 0.0062943754024603685
+   MARK 240 0.0063024769907907285
+   MARK 15 0.009619099634171381
+   MARK 240 0.009627201222501743
+   MARK 15 0.011077664898751097
+   MARK 240 0.011085766487081459
+   MARK 15 0.012536230163330813
+   MARK 240 0.012544331751661175
+   MARK 15 0.01399479542791053
+   MARK 240 0.01400289701624089
+   MARK 15 0.01589671312974135
+   MARK 240 0.01590481471807171
+   MARK 15 0.017355278394321064
+   MARK 240 0.017363379982651427
+   MARK 15 0.01881384365890078
+   MARK 240 0.01882194524723114
+   MARK 15 0.0202724089234805
+   MARK 240 0.02028051051181086
+   MARK 15 0.022174326625311318
+   MARK 240 0.022182428213641678
+   MARK 15 0.023632891889891032
+   MARK 240 0.023640993478221392
+   MARK 15 0.02509145715447075
+   MARK 240 0.02509955874280111
+   MARK 15 0.026550022419050464
+   MARK 240 0.026558124007380824
+   MARK 235 2.6953417263926003
+   MARK 1 26.183581153470623
+   MARK 2 121.08892945891168
+   MARK 3 132.10367043856132
+   MARK 4 161.10311422261768
+   MARK 5 171.5154277987845
+   MARK 6 201.1169455894534
+   SPAN 1 26.188715884281383 44.18716289360798
+   SPAN 235 2.724947444437771 14.21647276399654
+   SPAN 240 2.6897320748866127 2.690776900416114
+   SPAN 3 132.1066540579878 132.92367242205364
+   SPAN 5 171.51835638328333 172.00628124524206
+   phase 240 R T0  x1   @2.69 [1]
+   phase 235 R FAT x1   @2.72 [2]
+   phase 235 R T0  x1   @2.76 [8]
+   phase 235 R FAT x1   @14.13 [2]
+   phase 235 R T0  x1   @14.22 [8]
+   phase 1 R FAT x2   @26.19 [2,2]
+   phase 1 R T0  x2   @26.48 [8,8]
+   phase 1 W T0  x1   @26.81 [8]
+   phase 1 R FAT x1   @27.23 [2]
+   phase 1 W FAT x2   @27.31 [2,5]
+   phase 1 W D   x1   @27.58
+   phase 1 R D   x1   @27.96
+   phase 1 W D   x2   @28.16
+   phase 1 R D   x1   @28.80
+   phase 1 W D   x1   @29.01
+   phase 1 R FAT x1   @29.42 [2]
+   phase 1 W FAT x2   @29.55 [2,5]
+   phase 1 W D   x1   @29.83
+   phase 1 R D   x1   @30.24
+   phase 1 W D   x2   @30.45
+   phase 1 R D   x1   @31.09
+   phase 1 W D   x1   @31.29
+   phase 1 R FAT x1   @31.71 [2]
+   phase 1 W FAT x2   @31.80 [2,5]
+   phase 1 W D   x1   @32.07
+   phase 1 R D   x1   @32.33
+   phase 1 W D   x2   @32.53
+   phase 1 R D   x1   @33.18
+   phase 1 W D   x1   @33.38
+   phase 1 R FAT x1   @33.80 [2]
+   phase 1 W FAT x2   @33.84 [2,5]
+   phase 1 W D   x1   @34.12
+   phase 1 R D   x1   @34.43
+   phase 1 W D   x2   @34.63
+   phase 1 R D   x1   @35.27
+   phase 1 W D   x1   @35.47
+   phase 1 R FAT x1   @35.90 [2]
+   phase 1 W FAT x2   @36.09 [2,5]
+   phase 1 W D   x1   @36.36
+   phase 1 R D   x1   @36.71
+   phase 1 W D   x2   @36.91
+   phase 1 R D   x1   @37.56
+   phase 1 W D   x2   @37.76
+   phase 1 R FAT x1   @38.38 [2]
+   phase 1 W FAT x2   @38.53 [2,5]
+   phase 1 W D   x1   @38.80
+   phase 1 R D   x1   @39.20
+   phase 1 W D   x2   @39.40
+   phase 1 R D   x1   @40.04
+   phase 1 W D   x1   @40.24
+   phase 1 R FAT x1   @40.67 [2]
+   phase 1 W FAT x2   @40.77 [2,5]
+   phase 1 W D   x1   @41.05
+   phase 1 R D   x2   @41.28
+   phase 1 W D   x2   @41.68
+   phase 1 R D   x1   @42.33
+   phase 1 W D   x1   @42.53
+   phase 1 R FAT x1   @42.95 [2]
+   phase 1 W FAT x2   @43.01 [2,5]
+   phase 1 W D   x1   @43.29
+   phase 1 R D   x1   @43.57
+   phase 1 W D   x2   @43.78
+   phase 3 R FAT x6   @132.12 [2,2,3,3,4,4]
+   phase 5 R D   x1   @171.53
+   phase 5 W D   x1   @171.66
+   phase 5 R T0  x1   @171.87 [8]
+   phase 5 W T0  x1   @172.01 [8]
+   screen: zerobas version 0.1 / clean-room MSX1 BASIC / zerobas Disk BASIC / ZB / POKE &HC000,1:OPEN "M.TXT" FOR OUTPUT / AS #1:FOR I=1 TO 40:PRINT #1,STRING$ / (200,65):NEXT / ZB / POKE &HC000,2 / ZB / POKE &HC000,3:PRINT DSKF(0) / 697 / ZB / POKE &HC000,4 / ZB / POKE &HC000,5:CLOSE / ZB / POKE &HC000,6 / ZB / color  auto   goto   list   run

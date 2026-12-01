@@ -1025,3 +1025,39 @@
         FAT over 3 sectors), Q7 (a dirty image at a > 2 s mount -- after M2), Q8 (drive B now or after D-DOSDRVBX).
         ➡️ NEXT: S0 -- measure M1 (when the CF's write-backs happen in a 128 KB COPY), M2 (a dirty image after > 2 s),
         M3 (where the CF puts A's image with CTRL held).
+      📏 **STEP 3 S0, M1 + M3 MEASURED (2026-12-01):**
+        M1 ([copytime_probe.py](../../scratchpad/copytime_probe.py) FDCSEQ=1, [AE_m1_fatwb.out](../../scratchpad/AE_m1_fatwb.out); the CF-3300's 128 KB COPY, every FDC command in order, by
+        area): the FAT is read ONCE (sectors 2-4 at the start, 2-3 again after the first directory reads); then per WRBLK
+        chunk (data written 96 / 96 / 62 sectors) ONE write-back at the chunk's end: the directory sector written and read
+        back, FAT copy 1 (2-4) written and read back, FAT copy 2 (5-7) written and read back -- three write-backs, at the
+        end of each WRBLK call, not only at FCLOSE. 🔮 "at the end of each WRBLK chunk, 3-4": HIT. ALSO SEEN: every data
+        write run is followed by an equal data READ run (W 96 then R 96) -- the CF reads back what it wrote (a verify),
+        which doubles its data reads; zerobas does not (a speed-faithful choice to decide later, not filed yet).
+        M3 ([bfiles_probe.py](../../scratchpad/bfiles_probe.py) MFCTRL2, [AE_m3_ctrl.out](../../scratchpad/AE_m3_ctrl.out); CTRL held at boot, MAXFILES=6, six files open, FILES):
+        the CF-3300's six FCB slots sit at $E4CB-$E5A8 (slot 6 ending $E5A8) and drive A's FAT image lands at $E5A9 during
+        FILES -- right above slot 6 (its boot HIMEM reads $E5A9 too); its DPB +19 at $F1A8 is not the pointer there (reads
+        0 / $FFFF: the DPB itself moves, D-DPBMOVE). 🔮 "above $E5A8": HIT. zerobas's slots are the CF's ($E4CB-$E5A8) --
+        and the run CONFIRMS D-CTRLSLOT6: OPEN #6 writes over $E595-$E5A0, the parked FAT cells, and FILES then writes
+        $E59B-$E59D (FAT_ALLOCHINT / FAT_DEFER) over the slot's bytes. Step 3's CTRL layout: A's image at $E5A9.
+        M2 ([m2dirty_probe.py](../../scratchpad/m2dirty_probe.py), [AE_m2_dirty.out](../../scratchpad/AE_m2_dirty.out); Disk BASIC: OPEN + PRINT# ~8 KB, no CLOSE, 10 s idle, DSKF(0),
+        CLOSE; every FDC command in order): the CF-3300 writes DATA only during PRINT# (each record read back), never
+        the FAT; DSKF 10 s later reads ONE sector -- FAT sector 2, the media check -- and KEEPS the dirty image (no
+        reload, no write-back); CLOSE writes the last record, then the directory sector (+ read back), FAT copy 1 (+ read
+        back), FAT copy 2 (+ read back). Its first mount after idling read [2, 2, 3, 4]: the media check, then the whole
+        image. 🔮 "DSKF reads sector 1 + FAT 2-4, no write; CLOSE writes dir + both copies": CLOSE HIT, DSKF MISS (one
+        read, image kept). zerobas: writes both FAT copies (sectors 2 / 5) after EVERY cluster during PRINT# (8 times),
+        and DSKF reads 6 FAT sectors. So Q7 is measured, not asked: at a mount past the 2 s rule a DIRTY image is kept
+        (the media check only); a clean one is reloaded whole.
+      🏗️ **RULED (Joost 2026-12-01), step 3 (second round):** (Q4) *"From the caller's last cluster"* -- no allocation
+        hint cell: a new cluster is searched from the file's current last cluster (2 for a new file); FAT_ALLOCHINT goes.
+        (Q6) *"Measure the CF first"* -- a disk whose FAT exceeds 3 sectors: build one and see what the CF-3300 does before
+        deciding (M4). (Q8) *"After D-DOSDRVBX"* -- step 3 caches drive A only. (New, from M1 / M2) *"No, leave it out"*
+        -- zerobas does NOT read back its DATA writes (the CF does, roughly doubling its data reads); only the FAT
+        write-back gets the CF's read-back. Q7 measured (M2): a dirty image is kept at a > 2 s mount. ➡️ S0 left: M4.
+        M4 ([bpbrule_probe.py](../../scratchpad/bpbrule_probe.py) B3F / B4F, [AE_m4_bigfat.out](../../scratchpad/AE_m4_bigfat.out); 720 KB disks whose FAT starts with $F0 -- no MSX media
+        ID -- under a VALID BPB, 3 / 4 sectors per FAT, an AUTOEXEC.BAS in cluster 2): the CF-3300 boots B3F and RUNS its
+        AUTOEXEC.BAS (it assumes the standard 720 KB layout there), but FILES then says "Disk I/O error"; B4F's AUTOEXEC
+        is not found at all (the date question): a FAT over 3 sectors is NEVER read on the CF. zerobas reads both fully
+        (its BPB fallback, own choice since D-MEDIAID). 🔮 "the CF reads neither, zerobas both": B4F + zerobas HIT, B3F
+        MISS (the CF's boot found the program). So Q6 is measured, not asked: step 3 REFUSES a FAT over 3 sectors (a disk
+        error, as the CF's FILES); zerobas's BPB fallback being more permissive than the CF is a divergence to file.

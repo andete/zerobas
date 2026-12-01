@@ -30,18 +30,20 @@ for m in machines:
     # FDC command traffic (D-COPYSLOW): every write to the WD2793's command register (any of its mirrors in $7F80-$7FBF -- the National
     # decode repeats the 8 registers there -- memory-mapped in the interface's page 1 -- hardware traffic, no PC, no ROM byte), counted by command class while the copy runs
     fdc = os.path.join(td, "fdc.txt")
-    tcl = tcl.replace("set throttle off", "set throttle off\nset ::fdc [dict create]\nset ::fdcsec [dict create]\nset ::counting 0\n"
+    tcl = tcl.replace("set throttle off", "set throttle off\nset ::fdc [dict create]\nset ::fdcsec [dict create]\nset ::seq {}\nset ::counting 0\n"
         "debug set_watchpoint write_mem {0x7F80 0x7FBF} {$::counting} {if {($::wp_last_address & 7) == 0} {"
         "set c [expr {$::wp_last_value >> 4}]; dict incr ::fdc $c; "
-        "dict incr ::fdcsec \"$c:[peek 0x7FB9]:[peek 0x7FBA]\"}}\n"
+        "dict incr ::fdcsec \"$c:[peek 0x7FB9]:[peek 0x7FBA]\"; "
+        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0x7FB9]:[peek 0x7FBA]\"}}\n"
         "debug set_watchpoint write_mem {0xBF80 0xBFBF} {$::counting} {if {($::wp_last_address & 7) == 0} {"
         "set c [expr {$::wp_last_value >> 4}]; dict incr ::fdc [expr {$c + 100}]; "
-        "dict incr ::fdcsec \"p2/$c:[peek 0xBFB9]:[peek 0xBFBA]\"}}", 1)
+        "dict incr ::fdcsec \"p2/$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
+        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"}}", 1)
     # count from the MODE 40 step's snapshot to the COPY step's, which also writes the counts
     a = "  close $f }"
     assert tcl.count(a) == 1, "snap's close"
     tcl = tcl.replace(a, "  if {$tag eq \"mode\"} {set ::counting 1}\n"
-                         "  if {$tag eq \"copy\"} {set ::counting 0; puts $f \"FDC $::fdc\"; puts $f \"FDCSEC $::fdcsec\"}\n" + a)
+                         "  if {$tag eq \"copy\"} {set ::counting 0; puts $f \"FDC $::fdc\"; puts $f \"FDCSEC $::fdcsec\"; puts $f \"FDCSEQ $::seq\"}\n" + a)
     for a, b in (('puts $f "$tag W=$w', 'puts $f "$tag T=[format %.2f [machine_info time]] W=$w'),
                  ("$::tries > 240", "$::tries > 12000")):
         assert tcl.count(a) == 1, a
@@ -78,3 +80,26 @@ for m in machines:
             where = ("FAT" if trk == "0" and 2 <= int(sec) <= 7 else "track0-other" if trk == "0" else "data")
             sm[(kind, where)] = sm.get((kind, where), 0) + n
         print("   by area (both mirrors): " + ", ".join(f"{k} {w}={v}" for (k, w), v in sorted(sm.items())))
+    # D-COPYSLOW step 3 S0 / M1 (2026-12-01): FDCSEQ=1 prints the commands IN ORDER, collapsed into runs of
+    # (kind, area) -- data, FAT (track 0, sectors 2-7), track 0 other -- so the write-back points show
+    if os.environ.get("FDCSEQ"):
+        seq = next((ln for ln in open(out).read().splitlines() if ln.startswith("FDCSEQ ")), "FDCSEQ").split()[1:]
+        runs = []
+        for e in seq:
+            t, c, trk, sc = e.split(":")
+            c = int(c)
+            kind = {8: "R", 9: "R", 10: "W", 11: "W"}.get(c)
+            if not kind:
+                continue
+            area = ("FAT" if trk == "0" and 2 <= int(sc) <= 7 else "T0" if trk == "0" else "D")
+            key = (kind, area)
+            if runs and runs[-1][0] == key:
+                runs[-1][1] += 1
+                runs[-1][3] = t
+                runs[-1][4].append(sc if area != "D" else "")
+            else:
+                runs.append([key, 1, t, t, [sc if area != "D" else ""]])
+        print("   in order (kind area xN @t0-t1 [sectors]):")
+        for (kind, area), n, t0, t1, secs in runs:
+            ss = ",".join(x for x in secs if x)
+            print(f"     {kind} {area:3s} x{n:<4d} @{t0}-{t1}" + (f" [{ss}]" if ss else ""))

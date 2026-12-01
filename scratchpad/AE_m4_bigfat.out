@@ -1,0 +1,5 @@
+B3F cf: AUTOX=yes date-question=no  FILES -> Disk I/O error | Ok | color auto  goto  list  run
+B3F zb: AUTOX=yes date-question=no  FILES -> AUTOEXEC.BAS | ZB | color  auto   goto   list   run
+B4F cf: AUTOX=no date-question=yes  FILES -> Enter date ( - - ):FILES | Invalid date | Enter date ( - - ):
+B4F zb: AUTOX=yes date-question=no  FILES -> AUTOEXEC.BAS | ZB | color  auto   goto   list   run
+done

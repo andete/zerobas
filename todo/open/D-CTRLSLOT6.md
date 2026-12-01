@@ -16,3 +16,8 @@
       CTRL -- unmeasured: the CF's own slots 1-6 at HIMEM $E48D would reach $E5A8 too). scratchpad/copyslow_fatimage_plan.md.
       ➡️ FIRST: a run that shows it (CTRL boot, OPEN #6, PRINT# past a cluster, CLOSE, then the disk's FAT) on zerobas,
       and M3 on the CF-3300.
+      ✅ **SHOWN BY A RUN (2026-12-01, [AE_m3_ctrl.out](../../scratchpad/AE_m3_ctrl.out), bfiles_probe.py MFCTRL2):** CTRL boot, MAXFILES=6, six files opened -- zerobas
+        writes $E4CB-$E5A8 (the six slots, the CF's own addresses) including $E595-$E5A0, the parked FAT cells; FILES
+        then writes $E59B-$E59D (FAT_ALLOCHINT / FAT_DEFER) over slot 6's bytes. The CF-3300 keeps its FAT image at
+        $E5A9 there, right above slot 6 (D-COPYSLOW M3). The fix is step 3's layout (S4); no corruption of the disk was
+        looked for yet.
