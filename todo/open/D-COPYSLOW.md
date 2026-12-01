@@ -974,3 +974,14 @@
         through $F351), nobasic, bdos, bdos-cfhost, bdosf37d, dossession, copy, catcopy, wcache, p1dta, p1multi,
         fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, asavechan, diskfull, seqmix,
         wrblkalt, ramatlas; 15 unit tests (test_fat_write_fat_entry, test_rand_*, test_save_fathold, test_loadrun, ...).
+      🔨 **STEP 2.5 = B4b (2026-12-01): DRVTBL AS THE CF-3300's ON EVERY HOST; DRV_TRAMP GONE.** The +1..+12 / +15 fill moved
+        above set_ramad's $FF gate (it ran only on the CF-3300-BIOS host): +1 DOS_RESV_TOP - N, +3 the work area, +5 0
+        (Joost: no buffer at $EF95), +7 SECTOR_BUF, +9 WBUF (= DSKBUF_PTR), +11 0, +15 $AA. The four CALLF trampolines
+        (DRV_TRAMP $ED9F-$EDB2), drv_targets and build_drvtbl are deleted -- on the CF those words are buffer addresses,
+        nothing calls through them (AE_drvtbl.out). [AE_b4b_drvtbl.out](../../scratchpad/AE_b4b_drvtbl.out), zerobas on C-BIOS: 87 / DF93 / DD0E / 0000 / E8AD /
+        EB95 / 0000 / F195 / AA -- every field defined (+1..+8, +11..+12, +15 were power-on $C9); 🔮 HIT, every field.
+        Tools: probes/disk/omsx_session.py OWN_RAM_RANGES re-read from build/disk.sym (P1_BLIT / WA_SEG were stale, the
+        $F331 door missing, RES_PRINT 13 B); tools/ram_map.py's A4 self-test arm uses P1_DEST. Subject suites green:
+        nobasic, bdos-cfhost, bdos, dossession, bootkeys, diskguard, dskio, diskbasic, programs, copy, p1dta, p1multi,
+        fdcmasked, diskfull, ramatlas (re-measured); test_getdpb, test_bdosbasic, test_p1rdblk; ram-map-check (self-test
+        incl.), diskrom-abi-check, walls, dead code.

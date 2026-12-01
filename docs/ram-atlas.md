@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-699 rows.
+702 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -30,9 +30,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R B:R |   |  |
-| `$D42B-$D4F4` | 202 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4F5-$D4F8` | 4 |   | D:R |   | D:R |   |   | D:MR |   |  |
-| `$D4F9-$D516` | 30 |   | D:R |   | D:R |   |   | D:MR B:M |   |  |
+| `$D42B-$D4F8` | 206 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D4F9-$D4FA` | 2 |   | D:R |   | D:R |   |   | D:R B:M |   |  |
+| `$D4FB-$D516` | 28 |   | D:R |   | D:R |   |   | D:MR B:M |   |  |
 | `$D517-$D518` | 2 |   | D:R |   | D:R |   |   | D:MR B:R |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR B:R |   |  |
 | `$D51F-$D526` | 8 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
@@ -96,10 +96,11 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB93-$DB93` | 1 |   | D:R B:MDR |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB94-$DB96` | 3 |   | D:R B:MD |   | D:R | B:MD |   | D:R | B:M |  |
 | `$DB97-$DB97` | 1 |   | D:R B:MD |   | D:R |   |   | D:R |   |  |
-| `$DB98-$DBA9` | 18 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:R |   |  |
-| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:R |   |  |
-| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:R |   |  |
+| `$DB98-$DBA5` | 14 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$DBA6-$DBA9` | 4 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
+| `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:MR |   |  |
+| `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:MR |   |  |
 | `$DBB4-$DBBB` | 8 |   | D:MDR B:MD |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBBC-$DBC5` | 10 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBC6-$DBCB` | 6 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
@@ -107,8 +108,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DBD2-$DBD7` | 6 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MR B:MR |   |  |
 | `$DBD8-$DBE7` | 16 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
 | `$DBE8-$DBEB` | 4 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
-| `$DBEC-$DBED` | 2 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MDR B:MD |   |  |
-| `$DBEE-$DBF5` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MD |   |  |
+| `$DBEC-$DBED` | 2 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MDR B:MDR |   |  |
+| `$DBEE-$DBF1` | 4 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MDR |   |  |
+| `$DBF2-$DBF5` | 4 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MD |   |  |
 | `$DBF6-$DBFD` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:DR B:DR |   |  |
 | `$DBFE-$DBFF` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$DC00-$DC60` | 97 |   | D:R |   | D:R |   |   | D:R |   |  |
@@ -270,7 +272,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
 | `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
-| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP |
+| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
 | `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   |   |   |  |
 | `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
@@ -462,13 +464,14 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F346-$F346` | 1 |   | I:D H:D | I:D H:D B:D | I:D H:D | I:D H:D |   | H:D D:D | H:D | DOS_F346 |
 | `$F347-$F347` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D | DRVCNT |
 | `$F348-$F348` | 1 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | b:D | b:D | DRVTBL/HOOK_SLOT |
-| `$F349-$F34A` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   | (in DRVTBL/HOOK_SLOT) |
-| `$F34B-$F34C` | 2 |   | I:D H:D | I:D H:D B:D | I:D H:D | I:D H:D |   | b:D | b:D | CLAIM_D |
-| `$F34D-$F350` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   |   |   | (in DRVTBL/HOOK_SLOT) |
-| `$F351-$F352` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | I:D | I:D | DSKBUF_PTR |
-| `$F353-$F354` | 2 |   | I:D B:D | I:D | I:D | I:D B:D |   |   |   | (in DRVTBL/HOOK_SLOT) |
+| `$F349-$F34A` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D | (in DRVTBL/HOOK_SLOT) |
+| `$F34B-$F34C` | 2 |   | I:D H:D | I:D H:D B:D | I:D H:D | I:D H:D |   | b:D H:D | b:D H:D | CLAIM_D |
+| `$F34D-$F350` | 4 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D | (in DRVTBL/HOOK_SLOT) |
+| `$F351-$F352` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | I:D H:D | I:D H:D | DSKBUF_PTR |
+| `$F353-$F354` | 2 |   | I:D B:D | I:D | I:D | I:D B:D |   | H:D | H:D | (in DRVTBL/HOOK_SLOT) |
 | `$F355-$F356` | 2 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   | b:D | b:D | DPBLIST |
-| `$F357-$F367` | 17 |   | I:D | I:D | I:D | I:D |   |   |   | W50A9_RET_HL, F365_STUB |
+| `$F357-$F357` | 1 |   | I:D | I:D | I:D | I:D |   | H:D | H:D | (in DRVTBL/HOOK_SLOT) |
+| `$F358-$F367` | 16 |   | I:D | I:D | I:D | I:D |   |   |   | W50A9_RET_HL, F365_STUB |
 | `$F368-$F368` | 1 |   | I:D H:D B:D | I:D H:D B:D | I:D H:D | I:D H:D B:D |   | H:D | H:D | WA_JMPTAB |
 | `$F369-$F36A` | 2 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D | H:D | (in WA_JMPTAB) |
 | `$F36B-$F36B` | 1 |   | I:D H:D B:D | I:D H:D B:D | I:D H:D | I:D H:D B:D |   | H:D | H:D | (in WA_JMPTAB) |

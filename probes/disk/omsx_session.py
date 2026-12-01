@@ -73,11 +73,13 @@ STALL_TIMEOUT = 20.0
 # §7.1/§8 OI-5) proved this by decoding ~35 instructions of kernel code at $D8xx/$CBxx
 # after a wa_seg `ret` — a clean-room breach of the same class as the 2026-06-30 one
 # below. Keep this list in sync with init.asm/kernel.asm if a resident block moves.
+# 🔁 D-COPYSLOW step 2.5 (2026-12-01): RE-READ from build/disk.sym -- the P1_BLIT / WA_SEG entries were stale
+# (their blocks had moved), the $F331 door was missing, RES_PRINT's template is 13 B, DRV_TRAMP is gone.
 OWN_RAM_RANGES = [
-    (0xEE40, 0xEE5B),  # P1_BLIT (was $E77A, inside main's FSECTOR_BUF)
-    (0xEA9C, 0xEAB7),  # WA_SEG_ROM/WA_SEG_RAM (was $E795, same reason)
-    (0xED9F, 0xEDB3),  # DRV_TRAMP (D-BOOTKEYS CTRL RAM 2026-10-27: the disk block moved up $443)
-    (0xF1C9, 0xF1D0),  # RES_PRINT
+    (0xDDAE, 0xDF6B),  # INT_H_HIRAM .. BR6_RAM + br6 (DOS-only bridges, WA_SEG, install_dos_env)
+    (0xEFFE, 0xF019),  # P1_BLIT (p1_blit_tmpl, 27 B)
+    (0xF331, 0xF336),  # the $F37D door (F37D_DOOR: RST 30h / slot / addr / RET)
+    (0xF1C9, 0xF1D6),  # RES_PRINT (res_print_tmpl, 13 B)
     (0xF24E, 0xF2B8),  # RES_STUBS
     (0xF368, 0xF380),  # WA_JMPTAB + SYSTEM
 ]

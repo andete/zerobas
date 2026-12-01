@@ -1121,11 +1121,13 @@ def selftest(lo, hi) -> int:
             if m:
                 return int(m.group(1), 16)
         return None
-    _tramp = _decl("disk/init.asm", "DRV_TRAMP")
-    ok["A4 `.asm` cells are visible (DRV_TRAMP, disk/init.asm)"] = \
-        _tramp is not None and d_all.vals.get("DRV_TRAMP") == _tramp
+    # (DRV_TRAMP itself went with D-COPYSLOW step 2.5, 2026-12-01: P1_DEST, also declared only in
+    # disk/init.asm, carries the arm.)
+    _tramp = _decl("disk/init.asm", "P1_DEST")
+    ok["A4 `.asm` cells are visible (P1_DEST, disk/init.asm)"] = \
+        _tramp is not None and d_all.vals.get("P1_DEST") == _tramp
     ok["A4 NEGATIVE: the old `.inc`-only glob could NOT see it"] = \
-        "DRV_TRAMP" not in d_inc.vals
+        "P1_DEST" not in d_inc.vals
     ok["A4 and it brought >=15 more page-3 cells with it"] = \
         len(d_all.addrs) - len(d_inc.addrs) >= 15
 
