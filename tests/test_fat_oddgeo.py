@@ -43,6 +43,7 @@ def run():
             mach.poke(mach.cpu.hl, sectors.get(mach.cpu.de, bytes(512)))
             mach.cpu.f &= ~0x01
         m.trap("read_sector", read_sector)
+        m.new_disk()                                 # D-COPYSLOW step 3 S2: no 2-second skip onto the last disk
         data = total - 14
         want = data // spc + 2
         try:

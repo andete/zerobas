@@ -90,20 +90,24 @@ def run():
     build()
     m = Machine(ROM, SYM, rom_base=DISK_BASE)
     fat = build_fat_image()
-    sector_buf = m.addr("SECTOR_BUF")
 
     def mock_read_sector(mm):
-        # in: DE = absolute sector, HL = SECTOR_BUF; fill it from the FAT image.
+        # in: DE = absolute sector, HL = the buffer; fill it from the FAT image.
         sec = mm.cpu.de
         rel = sec - FATSTART
         base = rel * SECSIZE
         chunk = bytes(fat[base:base + SECSIZE]) if 0 <= base < FAT_BYTES else b""
         chunk = chunk.ljust(SECSIZE, b"\x00")
-        mm.poke(sector_buf, chunk)
+        mm.poke(mm.cpu.hl, chunk)
         mm.cpu.f &= ~0x01                   # Cy = 0 (read ok)
 
     m.trap("read_sector", mock_read_sector)
     m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
+    # D-COPYSLOW step 3 S1 (2026-12-01): fat_next_cluster reads the RAM image, which
+    # fat_mount loads (img_load, one 3-sector read) -- no per-call sector read, so no
+    # straddle read either: the two straddle rows check the image's contiguity.
+    m.poke_w(m.addr("FAT_SECPERFAT"), FAT_SECTORS)
+    m.load_fat_image()
 
     fails = 0
     for cluster, want in CHAIN:

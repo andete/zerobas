@@ -33,22 +33,15 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 117 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **basic** — 36 declared addresses in this project's own workspace `$E000..$F37F` (35 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
+* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (108 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
 | address | size | component | name(s) | purpose | inside |
 |---|---|---|---|---|---|
-| `$E595` | 2 B | `disk` | `FAT_FATSEC` | FAT sector currently read (word) |  |
-| `$E597` | 2 B | `disk` | `FAT_WRTMP` | transient scratch for the FAT12 write helpers (word) |  |
-| `$E599` |  | `disk` | `FAT_WRTMP2` | second transient (free-cluster scan cached sector) |  |
-| `$E59B` | 2 B | `disk` | `FAT_ALLOCHINT` | next cluster to try in fat_alloc_cluster's scan (word) |  |
-| `$E59D` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
-| `$E59D` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
-| `$E59E` | 1 B | `basic` | `FAT_FCACHE` | DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1) |  |
-| `$E59E` | 1 B | `disk` | `FAT_FCACHE` | (1) |  |
-| `$E59F` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
+| `$E594` | 1 B | `disk` | `IMG_ST` | FAT image state: bit 0 = drive A's image loaded and valid (1 B) |  |
+| `$E595` | 1536 B | `disk` | `FAT_IMG` | drive A's FAT image ($E595..$EB94, 1536 B) |  |
 | `$EB95` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$EB95` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$ED89` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
@@ -92,6 +85,11 @@ second one is the question a per-component map cannot answer.
 | `$EFEA` | 1 B | `disk` | `FMT_RESULT` | DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1) |  |
 | `$EFEB` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEB` | 1 B | `disk` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
+| `$EFEC` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
+| `$EFEE` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
+| `$EFEE` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
+| `$EFEF` | 1 B | `disk` | `FAT_WSEC` | (1) |  |
+| `$EFF0` | 2 B | `disk` | `FAT_ALLOCHINT` | next cluster to try in fat_alloc_cluster's scan (word) |  |
 | `$EFFE` | 27 B | `disk` | `P1_BLIT` | installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared |  |
 | `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F019` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
@@ -150,10 +148,7 @@ second one is the question a per-component map cannot answer.
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
 | `$F2E6` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE) (4 B) |  |
 | `$F2EA` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
-| `$F2EC` | 1 B | `disk` | `FAT_PARITY` | 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
-| `$F2ED` | 2 B | `disk` | `FAT_BYTEIDX` | byte index within a FAT sector (word, 0..511) |  |
-| `$F2EF` | 1 B | `disk` | `FAT_B0` | first FAT byte of a 12-bit entry (1 B) |  |
-| `$F2F0` | 1 B | `disk` | `FAT_B1` | second FAT byte of a 12-bit entry (1 B) |  |
+| `$F2EC` | 1 B | `disk` | `FAT_PARITY` | nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B) |  |
 | `$F2F1` | 2 B | `disk` | `FAT_NAMEPTR` | -> 11-byte search name (word) |  |
 | `$F2F3` | 2 B | `disk` | `FAT_DIRSEC` | current root-dir sector being scanned (word) |  |
 | `$F2F5` | 2 B | `disk` | `FAT_DIRREM` | root-dir sectors remaining to scan (word) |  |

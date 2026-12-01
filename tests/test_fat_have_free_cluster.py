@@ -100,6 +100,9 @@ def make_machine(used_clusters):
     m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
     m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
     m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
+    # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
+    m.load_fat_image()
     return m, fat, write_calls
 
 

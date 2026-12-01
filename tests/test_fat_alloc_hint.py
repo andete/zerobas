@@ -120,8 +120,11 @@ class Harness:
         return (v >> 4) if (cluster & 1) else (v & 0x0FFF)
 
     def reset_hint(self):
-        """Model fat_mount's SUCCESS-path reset: `ld hl,2 / ld (FAT_ALLOCHINT),hl`."""
+        """Model fat_mount's SUCCESS-path reset: `ld hl,2 / ld (FAT_ALLOCHINT),hl` --
+        and, since D-COPYSLOW step 3 S1 (2026-12-01), its img_load: the FAT image
+        is (re)read from the disk at every mount, and the allocator scans it."""
         self.m.poke_w(self.m.addr("FAT_ALLOCHINT"), 2)
+        self.m.load_fat_image()
 
     def hint(self):
         b = self.m.peek(self.m.addr("FAT_ALLOCHINT"), 2)
@@ -226,6 +229,9 @@ def run():
     # (d) O(N) SHAPE: read_sector calls for a K-cluster allocation, with the
     # first free cluster hundreds in, must be bounded per-cluster -- NOT
     # growing with the first-free distance (that's the O(N^2) defect).
+    # (D-COPYSLOW step 3 S1, 2026-12-01: the scan reads the RAM image, so the
+    # allocations themselves read NO sector -- 0 per cluster, inside the bound;
+    # the image's own 3 reads are the mount's, in reset_hint, before the count.)
     # ------------------------------------------------------------------
     TOTAL_D = 700
     used_d = set(range(2, 600))          # first free = 600, far in

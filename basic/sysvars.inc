@@ -3410,11 +3410,11 @@ FAT_MBUF        equ     FWBUF           ; the body's FAT/dir metadata buffer
 ; $E5AC..$E5BF across MSX-DOS, every BASIC disk verb, CALL SYSTEM and DOS again
 ; saw only its own control POKE -- measured at $E5AC, before D-FATFLOOR moved it
 ; +$400); disk.rom's cells end at MBUF_PTR $E9AB, and BASIC's map keeps
-; $E960..$E9BF for disk.rom.
-FAT_DEFER       equ     $E59D   ; DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1)
-; 🐌 D-LOADFAT (2026-11-06): disk.rom's one-sector FAT read cache for LOAD, named here
-; so this map does not hand the byte out (disk/equates.inc; basic never reads it).
-FAT_FCACHE      equ     $E59E   ; DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1)
+; $E960..$E9BF for disk.rom. 🔨 D-COPYSLOW step 3 S1 (2026-12-01): at $EFEE, out of
+; disk.rom's drive-A FAT image ($E595..$EB94) -- declaration only, no main code reads it.
+FAT_DEFER       equ     $EFEE   ; DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1)
+; (FAT_FCACHE, $E59E -- D-LOADFAT's one-sector FAT read cache for LOAD, named here so this
+; map did not hand the byte out -- is deleted with the cache, D-COPYSLOW step 3 S1.)
 DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2)
 ; FAT12 geometry, filled by fat_mount from the on-disk BPB (own-choice free RAM in
 ; page $E9, above disk.rom's cell block).
@@ -4733,7 +4733,7 @@ GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move, ends $E
 ; disk I/O and FILES — all leaving it at 0 bytes changed (D-RAMFIX).
 CLR_SAVE        equ     WSTX   ; fg+bg, in flight across a COLOR statement (2)
                                 ; D-WSZERO S14c: held across COLOR's arguments: WSTX (was $EE7B)
-; FREE-RAM $EB80..$EB92   (D-LOC took $EA40..$EA5F for FCH_RECNOS, 2026-09-11; PU_NUM $EA60..$EA7F, D-DETOKBUF S3, 2026-09-26)
+; (was FREE-RAM $EB80..$EB92 -- inside drive A's FAT image since D-COPYSLOW step 3 S1, 2026-12-01: not free)   (D-LOC took $EA40..$EA5F for FCH_RECNOS, 2026-09-11; PU_NUM $EA60..$EA7F, D-DETOKBUF S3, 2026-09-26)
 FOR_STK_END     equ     $F74C   ; RETIRED AS A STACK; the literal survives ONLY as
                                 ; FN_BASE's anchor below, which must not move.
 ; --- DEF FN: the parameter (shadow) area -----------------------------------

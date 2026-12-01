@@ -77,6 +77,7 @@ def run():
             mach.poke(mach.cpu.hl, sectors.get(lsn, bytes(512)))
             mach.cpu.f &= ~0x01
         m.trap("read_sector", read_sector)
+        m.new_disk()                    # D-COPYSLOW step 3 S2: not the last case's disk (no 2-second skip)
         return m.call("fat_mount")
 
     def geometry():
@@ -89,14 +90,18 @@ def run():
         return g
 
     # --- every media ID, the BPB ALL ZERO: the format comes from the FAT --------
+    # D-COPYSLOW step 3 S1 (2026-12-01): the geometry still takes ONE read, sector 1
+    # (the boot sector is not read); then the mount reads the whole FAT into the RAM
+    # image, sectors 1 .. SECPERFAT -- the CF-3300's [2, 2, 3, 4] (1-based) footprint.
     for media, fmt in FORMATS.items():
         cpu = mount(image(media, bytes(19)))
         got, want = geometry(), expect(*fmt)
-        check(not carry(cpu) and got == want and reads == [1],
+        img = list(range(1, 1 + want["FAT_SECPERFAT"]))
+        check(not carry(cpu) and got == want and reads == [1] + img,
               f"media {media:02X}, BPB all zero: Cy={int(carry(cpu))} reads {reads} "
               f"root {got['FAT_FIRSTROOT']} data {got['FAT_FIRSTDATA']} clusters "
               f"{got['FAT_TOTCLUS']} (want {want['FAT_FIRSTROOT']} / "
-              f"{want['FAT_FIRSTDATA']} / {want['FAT_TOTCLUS']}, ONE read: sector 1)")
+              f"{want['FAT_FIRSTDATA']} / {want['FAT_TOTCLUS']}, sector 1, then the image {img})")
 
     # --- the reference's separating rows (scratchpad/bpbrule_run.out) ------------
     want720 = expect(*FORMATS[0xF9])
@@ -112,8 +117,16 @@ def run():
 
     # --- no media ID in the FAT: the boot sector's BPB, as before (own choice) ---
     cpu = mount(image(0x00, BPB_720))
-    check(not carry(cpu) and geometry() == want720 and reads == [1, 0],
-          f"FAT byte $00, BPB 720 KB: the BPB's geometry, reads {reads} (want [1, 0])")
+    check(not carry(cpu) and geometry() == want720 and reads == [1, 0, 1, 2, 3],
+          f"FAT byte $00, BPB 720 KB: the BPB's geometry, reads {reads} (want [1, 0], "
+          "then the FAT image [1, 2, 3])")
+    # D-COPYSLOW step 3 S1: a FAT over 3 sectors is REFUSED at the mount (M4: the
+    # CF-3300 never reads one), and so is a FAT of 0 sectors; neither reads the image.
+    for spf in (4, 0):
+        cpu = mount(image(0x00, BPB_720[:11] + bytes([spf, 0]) + BPB_720[13:]))
+        check(carry(cpu) and reads == [1, 0] and m.mem[m.addr("FAT_SECPERCLUS")] == 0,
+              f"FAT byte $00, BPB {spf} sectors per FAT: Cy=1, reads {reads} (want [1, 0]), "
+              "FAT_SECPERCLUS 0 (not mounted)")
     cpu = mount(image(0x00, bytes(19)))
     check(carry(cpu), "FAT byte $00, BPB all zero: Cy=1 (no geometry anywhere)")
 
@@ -126,6 +139,7 @@ def run():
         mach.poke(mach.cpu.hl, image(0xF9, bytes(19)).get(mach.cpu.de, bytes(512)))
         mach.cpu.f &= ~0x01
     m.trap("read_sector", read_sector)
+    m.new_disk()                        # D-COPYSLOW step 3 S2: this disk, not the last mount's (no skip)
     m.poke(fields - 1, bytes(21))
     cpu = m.call("getdpb", hl=fields - 1, a=0, b=0xF9, c=0xF9)
     got = bytes(m.mem[fields:fields + 18])

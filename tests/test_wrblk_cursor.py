@@ -102,9 +102,12 @@ def run():
     data_reads = counts["read_secs"].count(data_sector)
     check(data_reads == 1,
           f"  data sector read {data_reads}x across 4 same-sector records (want 1x, not 4x)")
-    check(counts["reads"] <= 4,
-          f"  total read_sector calls = {counts['reads']} (want <=4: boot+dir+data+dirupdate, "
-          f"NOT growing with record count)")
+    # D-COPYSLOW step 3 S1 (2026-12-01): the mount also reads the whole FAT into the
+    # RAM image (SECPERFAT sectors), once -- fixed overhead, not per record.
+    from test_wrblk_body_e2e import SECPERFAT  # noqa: E402
+    check(counts["reads"] <= 4 + SECPERFAT,
+          f"  total read_sector calls = {counts['reads']} (want <={4 + SECPERFAT}: boot+dir+data+"
+          f"dirupdate + the mount's FAT image, NOT growing with record count)")
 
     # === multi-cluster sequential extend: 1 sector/cluster file, write 12
     # consecutive 128B records (=3 sectors=3 clusters) past EOF from an empty

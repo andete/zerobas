@@ -75,8 +75,13 @@ def put(recno, preused=0, tot=2 + 713, more=()):
 
     # D-PUTCACHE: trap BELOW read_sector / fatprim_write_sector, at the DSKIO both
     # end in (the direction is the carry), so read_sector's held-sector check runs.
+    # D-COPYSLOW step 3 S1 (2026-12-01): a DSKIO call carries B sectors (img_load reads
+    # the whole FAT in one); each is logged as one sector command.
     def dskio(mm):
-        (wr if mm.cpu.f & 1 else rd)(mm)
+        n, de, hl = mm.cpu.b, mm.cpu.de, mm.cpu.hl
+        for k in range(n):
+            mm.cpu.de, mm.cpu.hl = de + k, hl + 512 * k
+            (wr if mm.cpu.f & 1 else rd)(mm)
     m.trap("dskio_calslt", dskio)
     m.trap("fat_dir_update", lambda mm: mm.cpu.__setattr__("f", mm.cpu.f & ~1))
     m.poke(s["FAT_SECPERCLUS"], 2)
@@ -88,7 +93,10 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     m.poke_w(s["FAT_ALLOCHINT"], 2)
     m.poke(s["DISKOP_ERR"], 0)
     m.poke(s["FAT_DEFER"], 0)
-    m.poke_w(s["FAT_FATSEC"], 0xFFFF)
+    # D-COPYSLOW step 3 S1: the mount's FAT image (it was FAT_FATSEC := $FFFF, "no sector
+    # in FAT_MBUF"); its 3 reads are the mount's, not the PUT's, so the log starts after.
+    m.call("img_load")
+    log.clear()
     # D-COPYSLOW step 1a: the disk ROM finds the block through MS-BASIC's FILE TABLE (FILTAB + 2*ch, BASIC fills it --
     # filtab_fill) and the row's channel from the row's ADDRESS, so the row sits where dout_row puts it and the
     # table names the block; the row's DOUT_BLK pointer is gone

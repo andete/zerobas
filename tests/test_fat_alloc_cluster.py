@@ -95,6 +95,9 @@ def make_machine(used_clusters):
     # 2 at the start of every real operation); this test calls fat_alloc_cluster
     # directly without going through fat_mount, so seed it here to match.
     m.poke_w(m.addr("FAT_ALLOCHINT"), 2)
+    # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
+    # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
+    m.load_fat_image()
     return m, fat
 
 

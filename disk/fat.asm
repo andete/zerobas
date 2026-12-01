@@ -131,18 +131,8 @@ frl_alloc:
                 scf
                 ret     z
                 jp      fat_alloc_cluster
-; frnd_next -- HL = the cluster after HL. The FAT sector goes into FAT_MBUF, never
-; FAT_DBUF, which held the record until D-FLDDESC (it is the block's +9 now; the
-; choice stands): fat_read_fat_sector + fac_entry_from_wbuf,
-; the two halves this ROM's allocator already uses (the sub-ROM carried a private
-; 75 B copy of them). CF = 1 the read failed.
-frnd_next:
-                call    fat_read_fat_sector
-                ret     c
-                call    fac_entry_from_wbuf ; DE = the 12-bit entry
-                ex      de, hl
-                or      a
-                ret
+; (frnd_next -- HL = the cluster after HL, through FAT_MBUF -- is GONE, D-COPYSLOW step 3 S1 (2026-12-01):
+; frnd_locate calls fat_next_cluster, which reads the RAM image and cannot fail.)
 
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
 wrblk_full:
@@ -353,21 +343,9 @@ rnd_rec:
                                             ; $4793 is $22 WRRND's own separate dispatch,
                                             ; same pad corridor, RDABS-shape)
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry (M26)
-; 🐌 D-RECSLOW (2026-11-05): fat_alloc_cluster's two dirty-buffer pieces
-; (basic/fat-prim-body.inc), here because the body's region has no room. FAT_DEFER
-; bit 1 = FAT_MBUF holds a patched sector not yet on disk (frnd_locate's extension).
-fac_cacheinit:                              ; HL = the scan's cached sector at entry
-                ld      hl, $FFFF
-                ld      a, (FAT_DEFER)
-                and     2
-                ret     z                   ; clean: none cached, read on first use
-                ld      hl, (FAT_FATSEC)    ; dirty: it IS the newest copy
-                ret
-fac_flushdirty:                             ; a dirty buffer to both FATs (CF = I/O)
-                ld      a, (FAT_DEFER)
-                and     2
-                ret     z
-                jr      fat_write_buf_allfats
+; (fac_cacheinit / fac_flushdirty -- D-RECSLOW's dirty-buffer pieces of fat_alloc_cluster's sector-cached scan --
+; are GONE, D-COPYSLOW step 3 S1 (2026-12-01): the scan reads the RAM image, and a dirty sector is written by
+; fat_write_fat_entry's img_touch when another one is patched (basic/fat-prim-body.inc).)
 ; skip_sp -- HL past the blanks at it; A = the first other character. 💰 D-DSKFMT carve 34
 ; (2026-11-10): NAME's `AS`, COPY's `TO`, FILES. MOVED here by D-DISKCARVE6 step 3 (2026-11-17).
 skip_sp:
@@ -399,65 +377,19 @@ bb_dirio:
                 ds      $47BE - $, $00      ; pad the vacated 5 bytes ($47B9-$47BD)
 k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical entry (M28)
 
-; fat_write_fat_entry_hot -- disk.rom's copy of the shared body's routine
-; (basic/fat-prim-body.inc, D-WCACHE W2, which says when a caller may use it). It
-; lives in this fill ($47C1.., free up to $4C29 -- the old "$4919 anchor" was a dead assert,
-; deleted 2026-10-15) because the body's region, pinned at $75A5, had no room.
-fat_write_fat_entry_hot:
-                ld      (FAT_WRTMP), de     ; save the value
-                push    hl                  ; save cluster
-                call    fat_locate          ; 💰 D-DISKCARVE: HL = the entry's FAT sector, PARITY / BYTEIDX set
-                push    hl                  ; the entry's sector
-                ld      de, (FAT_FATSEC)    ; the sector FAT_MBUF holds now
-                or      a
-                jr      fwe_cmp             ; over WRZER's entry (Cy = 0 kept: jr leaves flags)
+; (fat_write_fat_entry_hot -- disk.rom's copy of the shared body's D-WCACHE W2 entry, "FAT_MBUF already holds
+; the sector" -- and fat_write_buf_allfats stood in this fill until D-COPYSLOW step 3 S1 (2026-12-01): the
+; entry is patched in the RAM image, and the write of the image sector is the body's (basic/fat-prim-body.inc).
+; The fill in front of $47D1 is free now; $47D4..$4C29 holds the rest.)
 ; 🔴 D-WRZER (2026-11-08): $47D1 IS BDOS $28 WRZER's CANONICAL ENTRY. MSX-DOS's
 ; kernel CALLs it (disk_probe_diff.py callwatch --in-func 0x28, our ROM's PCs:
-; scratchpad/wrzer_callwatch.out), and it fell 16 bytes into this routine -- the
+; scratchpad/wrzer_callwatch.out), and it fell 16 bytes into fat_write_fat_entry_hot -- the
 ; FAT-entry write ran with WRZER's registers and could damage the user's FAT (the
-; M26 / M28 collision class: $436C FDEL, $4392 FREN, $47BE WRBLK). A veneer now
-; sits at the pinned address and this routine steps over it.
+; M26 / M28 collision class: $436C FDEL, $4392 FREN, $47BE WRBLK). A veneer sits at
+; the pinned address.
                 ds      $47D1 - $, $00      ; (zero-size when exact; an overrun empties the ROM)
 k_47D1:         jp      wrzer_body          ; $47D1: BDOS $28 WRZER -- zero-fills the
                                             ; records an extension adds (disk/kernel.asm)
-fwe_cmp:
-                sbc     hl, de
-                pop     hl
-                jp      z, fwe_have         ; already loaded: no read
-                push    hl
-                call    fac_flushdirty      ; D-WCACHE W3a: a deferred write of the
-                                            ; sector we are about to replace goes
-                                            ; out FIRST (it clears the flag;
-                                            ; bit 1 = dirty since D-RECSLOW)
-                                            ; D-DISKREREAD (2026-11-26): the same test
-                                            ; and call, fac_flushdirty's -- 5 B
-                pop     hl
-                call    rd_fatsec           ; FAT_FATSEC := HL, read it into FAT_MBUF (Cy)
-                jp      fwe_have
-
-; --- disk.rom's copies of three shared-body routines (basic/fat-prim-body.inc),
-; moved here by D-WCACHE W3a: the body's region, pinned at $75A5, had no room for
-; the deferral logic otherwise. Same code, same contracts.
-fat_write_buf_allfats:
-                xor     a
-                ld      (FAT_DEFER), a      ; D-WCACHE W3a: the buffer is clean after this
-                ld      a, (FAT_NUMFATS)
-                ld      b, a                ; B = copies to write
-                ld      hl, (FAT_FATSEC)    ; copy-0 target sector
-fwba_loop:
-                push    bc
-                push    hl
-                ex      de, hl              ; DE = target sector
-                call    fws_mbuf
-                pop     hl
-                pop     bc
-                ret     c                   ; write error
-                ; advance to the same sector in the next FAT copy.
-                ld      de, (FAT_SECPERFAT)
-                add     hl, de
-                djnz    fwba_loop
-                or      a                   ; Cy = 0 success
-                ret
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).
 ;   out: DE = total clusters; preserves HL
@@ -1861,8 +1793,10 @@ rdabs_body:
 ; wrabs_body -- MSX-DOS-1 WRABS ($30), canonical entry $4720 (M26, tier2-m26-spec.md §2.5/§7):
 ; RDABS's mirror, the DTA as the source; pinned by BDOSX3 record 23 (H=1) -- the same shape as
 ; RDABS's: A=$00 B=$00 C=$01 D=$00 E=$00 H=$00 L=$00 on success.
+; 🔨 D-COPYSLOW step 3 S2 (2026-12-01): img_inval's A = 0 is the drive -- a WRABS may write the FAT behind
+; the engine's back (plan §3.2's cheap rule: any WRABS invalidates the image).
 wrabs_body:
-                xor     a                   ; drive 0 (ignored, single-drive)
+                call    img_inval           ; A = 0: drive 0 (ignored, single-drive)
                 scf                         ; Cy=1 = write direction (MSX2 TH DSKIO)
 abs_go:
                 push    de                  ; the sector, handed back as on the CF-3300

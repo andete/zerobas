@@ -26,7 +26,8 @@
 ; +$13, +$16, +$19, +$1C, +$1F boundaries. The `ds` guard is a compile-time
 ; assert that the header above is exactly 16 bytes (pasmo errors if $ > $4010).
                 ds      $4010 - $, $00
-                jp      dskio           ; +$10  sector read/write    ($4010)
+                jp      dskio_ext       ; +$10  sector read/write    ($4010) -- a write invalidates
+                                        ; the FAT image first (D-COPYSLOW step 3 S2, disk/kernel.asm)
                 jp      dskchg_body          ; +$13  disk-change status   ($4013)
                 jp      getdpb          ; +$16  build DPB from BPB   ($4016)
                 jp      choice          ; +$19  format-choice string ($4019)
@@ -619,6 +620,8 @@ set_ramad:
                 ld      (DK_FCB_DRV), a     ; power-on RAM until BASIC parses a name; a boot
                                             ; loader that mounts before then must not meet a
                                             ; stray 2 there and wait for a key
+                ld      (IMG_ST), a         ; D-COPYSLOW step 3 S2: no FAT image (power-on RAM) --
+                                            ; before INIT's getdpb, whose mount must not skip
                 ; --- RAMAD: ALWAYS filled (D-RAMAD, 2026-10-21) --------------------
                 ; Both references hold their RAM slot here in plain Disk BASIC, before
                 ; any DOS: the CF-3300 83 83 83 83 (slot 3-0), the VG-8020 + NMS 1200

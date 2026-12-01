@@ -39,7 +39,8 @@ DISK_BASE = 0x4000
 ROM = tp("zb_wrblk_extend_ut.rom")
 SYM = tp("zb_wrblk_extend_ut.sym")
 
-FATSTART, SECSIZE, FAT_SECTORS = 1, 512, 4
+FATSTART, SECSIZE, FAT_SECTORS = 1, 512, 3      # 3, not 4: D-COPYSLOW step 3 S1 refuses a FAT
+                                                 # over 3 sectors at the mount (M4), as the CF-3300
 NUMFATS, SECPERFAT = 1, FAT_SECTORS
 SECPERCLUS = 1                       # 1 sector/cluster keeps sector<->cluster 1:1
 FIRSTDATA = FATSTART + FAT_SECTORS * SECPERFAT
@@ -129,6 +130,9 @@ def make_machine(chain=()):
     # operation); this test drives wrblk_read_or_extend_sector directly without
     # going through fat_mount, so seed it here to match.
     m.poke_w(m.addr("FAT_ALLOCHINT"), 2)
+    # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
+    # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
+    m.load_fat_image()
     return m, fat, data
 
 
@@ -189,6 +193,7 @@ def run():
     for c in range(2, TOTAL_CLUSTERS):
         if c != 5:
             put_fat12(fat, c, EOC)
+    m.load_fat_image()                          # D-COPYSLOW step 3 S1: the mount's image of THIS FAT
     m.poke_w(m.addr("FAT_FIRSTCLUS"), 5)
     m.poke_w(m.addr("FAT_CURCLUS"), 5)
     m.poke(m.addr("FAT_CLUSSEC"), SECPERCLUS)   # cluster 5 (already EOC) -> advance -> extend

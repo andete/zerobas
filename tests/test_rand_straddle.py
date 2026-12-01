@@ -320,7 +320,8 @@ def run():
     # frnd_locate divided GP_SEC by sectors-per-cluster on its LOW BYTE only, so
     # file sector 300 walked to cluster index 22 instead of 150. Every row above
     # traps frnd_locate, so none of them can see it; this one runs it for real
-    # over a contiguous chain (frnd_next: cluster + 1) and checks GP_PHYS against
+    # over a contiguous chain (the chain step: cluster + 1 -- fat_next_cluster since
+    # D-COPYSLOW step 3 S1 retired frnd_next) and checks GP_PHYS against
     # FIRSTDATA + (cluster - 2) * spc + sector-in-cluster, derived here.
     for spc, sec in ((2, 0), (2, 1), (2, 255), (2, 300), (2, 1439), (1, 300)):
         m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
@@ -335,7 +336,7 @@ def run():
         def next_clus(mm):
             mm.cpu.hl = (mm.cpu.hl + 1) & 0xFFFF
             mm.cpu.f &= ~0x01
-        m.trap("frnd_next", next_clus)
+        m.trap("fat_next_cluster", next_clus)
         cpu = m.call("frnd_locate", ix=ROW)
         phys = m.mem[s["GP_PHYS"]] | (m.mem[s["GP_PHYS"] + 1] << 8)
         want = FIRSTDATA + (FIRST + sec // spc - 2) * spc + sec % spc

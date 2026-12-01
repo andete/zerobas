@@ -436,8 +436,49 @@ class Machine:
         for alias in self.TRAP_ALIASES.get(name_or_addr, ()):
             if alias in self.sym:
                 self.traps[self.sym[alias]] = fn
+        # D-COPYSLOW step 3 S1 (2026-12-01): fat_mount's img_load reads the whole FAT
+        # into the RAM image with ONE multi-sector DSKIO call (dskio_calslt, B sectors),
+        # not through read_sector. A test that serves the disk through a read_sector
+        # trap serves those reads too: one call of its fn per sector, DE / HL stepped
+        # as the driver steps them. `setdefault`: a test that traps dskio_calslt itself
+        # (test_rand_extend's whole-disk model) keeps its own, whichever came first.
+        if name_or_addr == "read_sector" and "img_load" in self.sym:
+            self.traps.setdefault(self.sym["dskio_calslt"], self._multi_read)
 
     TRAP_ALIASES = {"read_sector": ("read_sector_nh",)}
+
+    @staticmethod
+    def _multi_read(m):
+        """The read_sector trap in force NOW (a test may re-trap it per case)."""
+        fn = m.traps[m.sym["read_sector"]]
+        cpu = m.cpu
+        if cpu.f & 0x01:
+            raise RuntimeError("a WRITE reached dskio_calslt untrapped "
+                               "(trap fatprim_write_sector)")
+        n, de, hl = cpu.b, cpu.de, cpu.hl
+        for k in range(n):
+            cpu.de, cpu.hl = de + k, hl + 512 * k
+            fn(m)
+            if cpu.f & 0x01:
+                return
+        cpu.a = 0
+        cpu.f &= ~0x01
+
+    def new_disk(self):
+        """D-COPYSLOW step 3 S2: a different disk from here on -- IMG_ST := 0, as a swap prompt / DSKCHG's
+        2-second rule would make it. Without it fat_mount's skip (mnt_keep) keeps the LAST disk's image and
+        geometry: the harness's JIFFY and DSK_STAMP do not move (no fdc_prep runs), so every mount after a
+        successful one falls inside the window. A test that mounts several disks on one Machine calls this."""
+        if "IMG_ST" in self.sym:
+            self.poke(self.sym["IMG_ST"], 0)
+
+    def load_fat_image(self):
+        """D-COPYSLOW step 3 S1: run the real img_load (fat_mount's tail) against the
+        test's read_sector trap, for a test that seeds FAT_FATSTART / FAT_SECPERFAT
+        and calls the FAT engine without mounting -- every FAT read is the image's."""
+        cpu = self.call("img_load")
+        assert not cpu.f & 0x01, "img_load refused the seeded geometry / the read failed"
+        return cpu
 
     # --- Tier-2 conveniences: capture what a routine sends to the BIOS ----
     def capture_chput(self, name="CHPUT"):

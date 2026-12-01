@@ -415,15 +415,27 @@ BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word; M19)
 ; code decoded. See disk/kernel.asm setdta_cache_body / docs/tier2-m19-spec.md.
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE; M19)
 ; FAT12 working scratch (transient within a single call)
-FAT_PARITY      equ     $F2EC   ; 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B)
-FAT_BYTEIDX     equ     $F2ED   ; byte index within a FAT sector (word, 0..511)
-; 🅿️ D-COPYSLOW (Joost 2026-11-29, "Non-FAT cells, buffers, then 3"): the FAT-CACHE cells PARK at $E595-$E5A0 --
-; free now (the RAM atlas: no scenario writes $E595-$E8AC), drive A's FAT image span later, and step 3 deletes them
-; (the CF-3300 holds the whole FAT in RAM: no sector tag, no defer flag, no hint -- fattag_probe.py). FAT_FATSEC,
-; FAT_WRTMP / WRTMP2 (kept adjacent), FAT_ALLOCHINT, FAT_DEFER / FCACHE (one word store: DEFER first), RND_HSEC.
-FAT_FATSEC      equ     $E595   ; FAT sector currently read (word)
-FAT_B0          equ     $F2EF   ; first FAT byte of a 12-bit entry (1 B)
-FAT_B1          equ     $F2F0   ; second FAT byte of a 12-bit entry (1 B)
+FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B)
+; (FAT_BYTEIDX $F2ED, FAT_B0 $F2EF, FAT_B1 $F2F0 -- the one-sector engine's entry index and byte pair -- went with
+; D-COPYSLOW step 3 S1: an entry is addressed in the image, FAT_IMG + cluster * 3 / 2. $F2ED-$F2F0 are free.)
+; 🅿️ D-COPYSLOW (Joost 2026-11-29, "Non-FAT cells, buffers, then 3"): the FAT-CACHE cells PARKED at $E595-$E5A0
+; until step 3 (the CF-3300 holds the whole FAT in RAM: no sector tag, no defer flag, no hint -- fattag_probe.py).
+; 🔨 D-COPYSLOW step 3 S1 (2026-12-01): the span is drive A's FAT IMAGE now (FAT_IMG below). FAT_FATSEC, FAT_WRTMP /
+; WRTMP2, FAT_FCACHE and FAT_B0 / B1 are DELETED (no sector tag, no read cache, no byte pair: every FAT read is
+; a RAM access); FAT_ALLOCHINT, FAT_DEFER and RND_HSEC moved to $EFEC-$EFF0, with FAT_WSEC new at $EFF1.
+; FAT_IMG -- the mounted disk's whole FAT (copy 0), read by fat_mount (img_load) at EVERY mount: the CF-3300's
+; drive-A image place, sized for its largest FAT, 3 sectors (AE_fatdest.out). A FAT over 3 sectors is refused
+; at the mount (M4: the CF never reads one). Every FAT read and patch is here; a patch is still written through
+; to every FAT copy on disk (fat_write_buf_allfats). S1 holds the MOUNTED disk's FAT whatever its drive letter
+; (one physical drive, reloaded at every mount); drive B's own image ($DF94) is step 3 S4's, after D-DOSDRVBX.
+FAT_IMG         equ     $E595   ; drive A's FAT image ($E595..$EB94, 1536 B)
+; IMG_ST -- 🔨 D-COPYSLOW step 3 S2 (2026-12-01): the image's state, in the CF-3300's own cell just under A's
+; image (plan §3.1). Bit 0: FAT_IMG holds drive A's disk's FAT, loaded by a full mount (img_load) and not
+; invalidated since. Set only by img_load with DSK_CURDRV = 0; cleared (img_inval, disk/kernel.asm) at INIT, at
+; every swap prompt, at the start of every full mount, by FORMAT, WRABS, DSKO$, a write through the $4010 entry,
+; and by any failed DSKIO in bdos_dskio. Read by fat_mount's skip (mnt_keep) and mnt_if. Bits 1 (B's image) and 7 (dirty)
+; are S4's / S3's. With CTRL held FCB slot 6 covers it, as it covers the image (D-CTRLSLOT6).
+IMG_ST          equ     $E594   ; FAT image state: bit 0 = drive A's image loaded and valid (1 B)
 FAT_NAMEPTR     equ     $F2F1   ; -> 11-byte search name (word)
 FAT_DIRSEC      equ     $F2F3   ; current root-dir sector being scanned (word)
 FAT_DIRREM      equ     $F2F5   ; root-dir sectors remaining to scan (word)
@@ -543,8 +555,7 @@ FWR_BUFLEN      equ     BDOS_WRBUFLEN   ; bytes buffered
 FWR_BYTES       equ     BDOS_WRBYTES    ; total bytes written
 FWR_DIRSEC      equ     BDOS_DIRSEC     ; dir entry's sector
 FWR_DIROFF      equ     BDOS_DIROFF     ; dir entry's offset within it
-FAT_WRTMP       equ     $E597   ; transient scratch for the FAT12 write helpers (word)
-FAT_WRTMP2      equ     $E599   ; second transient (free-cluster scan cached sector)
+
 ; A SECOND 512-byte sector buffer used by the WRITE-BACK FAT/dir helpers. The
 ; data being accumulated for a Sequential Write lives in SECTOR_BUF; allocating a
 ; cluster (FAT scan) or stamping the directory entry must read/write OTHER sectors
@@ -561,26 +572,25 @@ FAT_WRTMP2      equ     $E599   ; second transient (free-cluster scan cached sec
 ; 🔨 D-COPYSLOW step 2 B4 (2026-12-01): at $EB95, the CF-3300's directory / FAT sector buffer (its DRVTBL +9 publishes
 ; it; DSKBUF_PTR, which points here, now reads the CF's own $EB95). It was $EAAD, inside the CF's drive-A FAT image.
 WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94) = main FWBUF
-; D-WCACHE W3a: the "defer this FAT write" flag (0 normal, 1 a deferral asked for,
-; 2 a deferred write pending) -- set only by ffds_alloc's chain extension, cleared
-; by fat_mount, fat_write_buf_allfats and every failure exit. One address in BOTH
-; maps: the shared FAT body reads it in disk.rom and in the sub-ROM. MEASURED free
-; (scratchpad/ramfree_e5ac.py -> ramfree_e5ac.out: a write watchpoint on
-; $E5AC..$E5BF across MSX-DOS, every BASIC disk verb, CALL SYSTEM and DOS again
-; saw only its own control POKE); disk.rom's cells end at MBUF_PTR $E5AB, and
-; BASIC's map keeps $E560..$E5BF for disk.rom.
-FAT_DEFER       equ     $E59D   ; (1)
-; D-LOADFAT (2026-11-06): LOAD's FAT read cache -- the FAT sector number (low byte)
-; FAT_MBUF holds, 0 = none yet. Consulted and written ONLY while FAT_DEFER's bit 7
-; is set: hk_dpload's tokenised read sets it, a mount zeroes FAT_DEFER and
-; hdl_answer clears the bit, so no other reader -- a channel, the directory work,
-; MSX-DOS -- ever touches this byte.
-FAT_FCACHE      equ     $E59E   ; (1)
+; 🔨 D-COPYSLOW step 3 S1 (2026-12-01): RND_HSEC, FAT_ALLOCHINT, FAT_DEFER and the new FAT_WSEC leave the FAT
+; image span for $EFEC-$EFF1 -- between the B5 cells (they end at FILES_ENTIDX $EFEB) and P1_BLIT ($EFFE), in
+; the CF-3300's media-check buffer span ($EF95..), where zerobas keeps no buffer (Joost 2026-12-01) and no
+; zerobas scenario of the RAM atlas writes (docs/ram-atlas.md, $EFB6-$EFFD). Plan Q3 "re-home it for now".
 ; RND_HSEC -- D-PUTCACHE (W4 for PUT, docs/spec-diskwcache.md): the data sector a
 ; random-file PUT left in FAT_MBUF UNWRITTEN, 0 = none (sector 0 is the boot sector,
 ; never a record's). read_sector serves a re-read of it from the buffer and writes it
 ; out before any other read; rh_flush writes it on demand. Zeroed by INIT.
-RND_HSEC        equ     $E59F   ; (2) word
+RND_HSEC        equ     $EFEC   ; (2) word
+; D-WCACHE W3a: the "defer this FAT write" flag -- bit 0 a deferral asked for, bit 1
+; FAT_WSEC's image sector patched and not yet on disk (dirty), bit 2 a SAVE's hold
+; (D-SAVEFAT) -- set by the chain extensions and the SAVE holds, cleared by fat_mount,
+; fat_write_buf_allfats and every failure exit. (Bit 7, LOAD's FAT read cache with
+; FAT_FCACHE, went with D-COPYSLOW step 3 S1: a FAT read is a RAM access.)
+FAT_DEFER       equ     $EFEE   ; (1)
+; FAT_WSEC -- D-COPYSLOW step 3 S1 (2026-12-01): the image sector (0..2) the last FAT
+; patch touched -- the one fat_write_buf_allfats writes to every FAT copy, and the
+; one FAT_DEFER bit 1 says is dirty. What FAT_FATSEC named for the one-sector buffer.
+FAT_WSEC        equ     $EFEF   ; (1)
 ; D-DSKCHG (2026-11-08): JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. 🔴 The first cut put it
 ; at $EDBB -- RND_HSEC, the cell just above, which basic/sysvars.inc does not declare,
@@ -647,7 +657,9 @@ WRBLK_CURSEC    equ     $F2CB   ; word: sector-in-file the iterator currently si
 ; that operation so a multi-cluster allocation scans forward instead of
 ; restarting from 2 every time (kills the O(n^2) rescan). Own-choice free
 ; page-3 RAM; see disk/PROVENANCE.md §Scratch RAM.
-FAT_ALLOCHINT   equ     $E59B   ; next cluster to try in fat_alloc_cluster's scan (word)
+; (D-COPYSLOW step 3 S1, 2026-12-01: at $EFF0, out of the FAT image span; Joost's Q4 ruling -- no hint, the
+; caller's last cluster -- is a later step's, S5.)
+FAT_ALLOCHINT   equ     $EFF0   ; next cluster to try in fat_alloc_cluster's scan (word)
 ; The one-shot RR*RS size multiply (wrblk_mul_rr_rs) runs AFTER fat_find's SECTOR_BUF
 ; scan and BEFORE fat_dir_update's own WBUF read/write -- no fat_alloc_cluster/
 ; fat_write_fat_entry call happens during the multiply itself, so WBUF's tail is safe,

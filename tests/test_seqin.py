@@ -91,6 +91,8 @@ class Rig:
         self.fail_at = fail_at          # a sector whose read fails (70)
         m.poke(s["FAT_SECPERCLUS"], SPC)
         m.poke_w(s["FAT_FIRSTDATA"], FIRSTDATA)
+        m.poke(s["IMG_ST"], 1)          # D-COPYSLOW step 3 S2: drive A's image valid, as a mount left it --
+                                        # mnt_if mounts again (k47b2_at) when it is not
         m.poke(s["FCH_ACTIVE"], CHAN)
         m.poke(s["FCH_MODES"] + CHAN, mode)
         m.poke(s["FCH_RDMODE"], 1)      # LINE INPUT #: the line rule

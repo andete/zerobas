@@ -95,8 +95,11 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF FAT_DEFER + 1 > TXTMAX_NODISK
                 db      DISK_CELL_BLOCK_ABOVE_THE_DISKLESS_CEILING
     ENDIF
-    IF FAT_FCACHE + 1 > TXTMAX_NODISK       ; D-LOADFAT: the cache cell is in the block too
-                db      DISK_CELL_BLOCK_ABOVE_THE_DISKLESS_CEILING
+    ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT image ends where WBUF begins (3 sectors, the CF-3300's span), and
+    ; the cells that left it -- RND_HSEC .. FAT_ALLOCHINT -- sit between the B5 cells and P1_BLIT (asserted below
+    ; the includes, where P1_BLIT is known). (FAT_FCACHE's assert went with the cell.)
+    IF FAT_IMG + 3 * 512 - WBUF
+                db      DISK_FAT_IMAGE_IS_NOT_THREE_SECTORS_BELOW_WBUF
     ENDIF
                 include "init.asm"
                 include "pageenv.asm"
@@ -109,12 +112,13 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF SECTOR_BUF + 512 > P1_BLIT                       ; D-COPYSLOW step 2 B6: the data buffer ends below the blit
                 db      DISK_SECTOR_BUF_RUNS_INTO_P1_BLIT
     ENDIF
+    IF (RND_HSEC < FILES_ENTIDX + 1) or (FAT_ALLOCHINT + 2 > P1_BLIT)  ; D-COPYSLOW step 3 S1: $EFEC..$EFFD
+                db      DISK_FAT_CELLS_OUTSIDE_EFEC_EFFD
+    ENDIF
     IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019
                 db      DISK_P1_BLIT_OVERRUNS_ITS_RAM_RUN
     ENDIF
-    IF FAT_B1 - FAT_B0 - 1                              ; fnc_combine's word load / rrd (D-COPYSLOW 2.4b-4)
-                db      DISK_FAT_B1_MUST_FOLLOW_FAT_B0
-    ENDIF
+    ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
                 db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK
     ENDIF

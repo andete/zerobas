@@ -81,7 +81,7 @@ CLAIM = re.compile(r"^\s*;\s*FREE-RAM\s+\$([0-9A-Fa-f]{4})\s*\.\.\s*"
 PROSE = re.compile(r"\$([0-9A-Fa-f]{4})\s*\.\.\s*\$([0-9A-Fa-f]{4})"
                    r"[^\n]{0,90}?\b(?:FREE|free)\b")
 MIN_NAMES = 200      # a map smaller than this means the parse broke
-MIN_CLAIMS = 2       # ...and so does a file with almost no claims in it (3 -> 2: D-COPYSLOW step 2 B6 retired three FREE-RAM spans that FSECTOR_BUF now covers, 2026-12-01)
+MIN_CLAIMS = 1       # ...and so does a file with no claims in it (3 -> 2 -> 1: D-COPYSLOW step 2 B6 retired three FREE-RAM spans FSECTOR_BUF covers, step 3 S1 one the FAT image covers, 2026-12-01)
 
 
 def resolve(text):

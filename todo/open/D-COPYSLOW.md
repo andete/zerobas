@@ -1061,3 +1061,41 @@
         (its BPB fallback, own choice since D-MEDIAID). 🔮 "the CF reads neither, zerobas both": B4F + zerobas HIT, B3F
         MISS (the CF's boot found the program). So Q6 is measured, not asked: step 3 REFUSES a FAT over 3 sectors (a disk
         error, as the CF's FILES); zerobas's BPB fallback being more permissive than the CF is a divergence to file.
+      🔨 **STEP 3 S1 (2026-12-01): FAT READS FROM THE RAM IMAGE ($E595-$EB94); WRITES STILL GO THROUGH.** Implemented by an
+        agent in a worktree from the plan, reviewed and run here. img_load (fat_mount's tail, after the geometry and
+        dpb_mnt): one dskio_calslt of SECPERFAT sectors into the image; a FAT of 0 or > 3 sectors refused (the bad-geometry
+        exit; FAT_SECPERCLUS zeroed on any refusal / read failure so mount-skipping paths cannot trust another disk's
+        image). Every FAT read is an image access (fat_free_from / fcf_count scans; fat_next_cluster; fat_advance);
+        fat_write_fat_entry patches the image and img_touch writes the patched image sector to every FAT copy, at the same
+        moments as before (deferral / SAVE holds kept). Deleted: fat_locate, rd_fatsec, fat_read_fat_sector,
+        fac_entry_from_wbuf, fat_b01, fnc_*, fac_cached_entry, fac_cacheinit / flushdirty, fat_write_fat_entry_hot,
+        fat_wclus_x15, frnd_next, wroe_step, LOAD's FCACHE, the kernel's fat_have_free_cluster copy; cells FAT_FATSEC /
+        WRTMP / WRTMP2 / FCACHE / BYTEIDX / B0 / B1. RND_HSEC / FAT_DEFER / FAT_ALLOCHINT and a new FAT_WSEC moved to
+        $EFEC-$EFF1 (between B5's cells and P1_BLIT). Disk ROM free 57 -> 547 B. Main / sub ROMs byte-identical.
+        Retired with it: main's FREE-RAM $EB80..$EB92 (inside the image now; ramfree-acceptance); check_ram_claims' floor
+        2 -> 1. MEASURED: 32 KB COPY 76.5 -> 56.8 s (149 R / 139 W / 69 seeks; CF 21.8 s), 128 KB 369.3 -> 220.5 s (570 R /
+        530 W / 280 seeks; CF 68.8 s), both copies byte-identical ([AE_s1_copy32.out](../../scratchpad/AE_s1_copy32.out), [AE_s1_copy128.out](../../scratchpad/AE_s1_copy128.out)). 🔮 32 KB
+        "60-65 s": slightly better. Subject suites green: dskib, dskfmt, fmtdos, copy, catcopy, diskbasic, bdos,
+        dossession, nobasic, bdos-cfhost, bdosf37d, bdosunop, wcache, diskfull, savedate, programs, asavechan, asavedev,
+        diskascii, seqmix, seqwmode, p1dta, p1multi, fdcmasked, bootkeys, diskguard, dskio, loaddi, fcb0, wrblkalt,
+        nodisk, ramfree, ramatlas; all 101 unit-test files; ram-map / ram-claim / ABI / walls / dead code.
+        KNOWN, for S2-S5: a mount-skipping path (WRBLK / RDBLK with geometry present) trusts the image -- a DSKO$ / WRABS /
+        FORMAT between mounts leaves it stale (swap prompts happen inside mounts or DSKI$/DSKO$ only, so a swap itself
+        reloads); with CTRL held the image load now writes over FCB slot 6 at every mount (D-CTRLSLOT6, S4); TXTMAX $E7AD
+        sits inside the image (S5).
+      🔨 **STEP 3 S2 (2026-12-01): THE 2-SECOND MOUNT SKIP.** Implemented by an agent in a worktree (static checks and unit
+        tests only; no emulator run yet). IMG_ST at $E594 (the CF's cell under A's image): bit 0 = drive A's image loaded
+        and valid, set by img_load only with DSK_CURDRV 0. mnt_keep (fat_mount's first act, after the drive select that
+        moved there from fat_geom_read): IMG_ST bit 0 AND JIFFY - DSK_STAMP < 100 (dsk_aged, factored out of dskchg_body)
+        -> no read, the 7 geometry cells refilled from drive A's DPB (dpb_geo), FAT_DEFER / FAT_ALLOCHINT reset as before;
+        else IMG_ST := 0 and the full mount. IMG_ST cleared (img_inval) at INIT, every swap prompt (drv_select's prompt --
+        moved to dsl_prompt for room -- and dsel_bdos's DOS arm, before the prompt), FORMAT, WRABS, DSKO$, a write through
+        the $4010 entry (dskio_ext; nothing in zerobas calls $4010), and inline on any failed transfer in bdos_dskio.
+        wrblk_fcbstate / k47b2_at mount through mnt_if: "never mounted" OR (drive A AND IMG_ST invalid) -- not by zeroing
+        FAT_SECPERCLUS, because Disk BASIC's output channel (hk_chout / hk_chclose -> dout_write) mounts only at OPEN and
+        uses the cells unchecked (SPC 0 = clus_sec's djnz x256 = a wrong sector written). KNOWN: those channel paths still
+        trust image and cells across an invalidation (as in S1); a skipped mount does not restore DSK_MEDIA (an outside
+        DSKIO with another media ID within 2 s keeps its seating); DSK_STAMP's 16-bit difference recurs every ~22 min.
+        tests/test_mnt_keep.py (new); test_mediaid / test_fat_oddgeo call msxtest's new_disk() between disks;
+        test_seqin seeds IMG_ST. ➡️ the emulator battery (S1's suites + dossession swap rows, bootkeys, dskib,
+        geteject, dskchg rows; tgtspc f.ctl) is not run.

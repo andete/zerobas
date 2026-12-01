@@ -125,6 +125,9 @@ def run():
     m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
     m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
     m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
+    # D-COPYSLOW step 3 S1 (2026-12-01): the entry is patched in the RAM image the mount
+    # loaded, and the image sector is written through -- so seed the image as a mount does.
+    m.load_fat_image()
 
     fails = 0
 
@@ -150,6 +153,12 @@ def run():
         check(got == want,
               f"write({cluster}) FAT-copy sectors {got} "
               f"{'==' if got == want else '!='} {want}", straddle=straddle)
+
+    # --- write-through: copy 0 on disk is the image, byte for byte (S1's invariant) ---
+    img = m.addr("FAT_IMG")
+    on_disk = bytes(fat[0:SECPERFAT * SECSIZE])
+    check(on_disk == bytes(m.mem[img:img + SECPERFAT * SECSIZE]),
+          "write-through: FAT copy 0 on disk == the RAM image (D-COPYSLOW step 3 S1)")
 
     # --- round-trip: the verified reader must read every value back ------------
     # (depends on the straddle writes, so it is XFAIL-gated too.)

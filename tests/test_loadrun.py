@@ -181,12 +181,19 @@ def run():
             want = stream(img[1:], at)
             ok = st == 0 and clptr == want[1] and untouched
         else:
-            ok = st == 4 and untouched and len(reads) <= 4     # mount, dir, FAT -- no data
+            # mount (its media read + D-COPYSLOW step 3 S1's FAT image, D.SPF sectors), dir
+            # -- no data. (It was <= 4: mount, dir, FAT -- LOAD read the FAT per cluster.)
+            ok = st == 4 and untouched and len(reads) <= 3 + D.SPF
         check(ok, f"the file ends {plen - room:+d} B past TXTMAX: status {st} "
                   f"({'loaded' if room >= plen else 'out of memory, nothing read'}), "
                   f"{len(reads)} sector reads, TXTMAX..+16 {'untouched' if untouched else 'WRITTEN'}")
 
     # --- D-LOADFAT: a chain across the FAT-sector edge, and the reads counted ---
+    # 🔨 D-COPYSLOW step 3 S1 (2026-12-01): D-LOADFAT's one-sector cache (FAT_DEFER bit 7,
+    # FAT_FCACHE) is GONE -- the mount reads the whole FAT into the RAM image (D.SPF
+    # sectors) and the chain walk reads no sector at all. So the FAT-sector reads are
+    # the mount's media read plus the image, whatever the chain: 1 + D.SPF, where they
+    # were the mount's + one per FAT sector the chain touched (+ 1 at a straddle).
     big = b"\xff" + program(nlines=120)
     for first, label in ((2, "contiguous from cluster 2"), (338, "from cluster 338, across the straddle")):
         d = D.Disk()
@@ -217,11 +224,10 @@ def run():
               and not m.mem[s["FAT_DEFER"]] & 0x80)
         check(ok, f"{label}: status {m.mem[s['DISKOP_STATUS']]}, {end - 0x8001} B = the program's "
                   f"bytes, cache off after (FAT_DEFER ${m.mem[s['FAT_DEFER']]:02X})")
-        straddle = any((c * 3 // 2) % D.SECSIZE == D.SECSIZE - 1 for c in range(first, first + nclus - 1))
-        want = 1 + len(secs) + straddle
+        want = 1 + D.SPF
         check(len(fatreads) == want,
-              f"{label}: {len(fatreads)} FAT-sector reads (want {want}: the mount's, one per FAT "
-              f"sector {secs}{', the straddle' if straddle else ''}) for {nclus} clusters")
+              f"{label}: {len(fatreads)} FAT-sector reads (want {want}: the mount's media read and "
+              f"its FAT image -- none for the chain, which touches FAT sectors {secs}) for {nclus} clusters")
         # the design: the data sectors after the first land IN PLACE, $200 apart
         buf = s["FAT_DBUF"]
         full = (len(big) - D.SECSIZE) // D.SECSIZE
