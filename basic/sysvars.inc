@@ -1790,7 +1790,7 @@ PLN_NUM         equ     $F7B0   ; 2 B: the parsed line number (BC), $FFFF if the
                                 ; BC*10+digit chain carried (pl_sat's saturation --
                                 ; dl_store's ceiling check rejects it)
 PLN_PTR         equ     $F7B2   ; 2 B: LINEBUF pointer at the body (HL)
-; FREE-RAM $EE3E..$EE40  below STRTAB/VAREND, which begin at $E240 [D-RAMSHIFT: was $E23E..$E240]
+; (was FREE-RAM $EE3E..$EE40 -- inside FSECTOR_BUF since D-COPYSLOW step 2 B6, 2026-12-01: not free)  below STRTAB/VAREND, which begin at $E240 [D-RAMSHIFT: was $E23E..$E240]
 ; 🔴 $E238..$E23A WAS PART OF THIS RUN AND IS SPENT: TEMPTOP took $E238..$E239
 ; (2026-09-21, D-MERGEWIN, out of disk.rom's SECTOR_BUF window); since
 ; 2026-09-25 TEMPTOP is gone (the cursor is the published TEMPPT) and D-DETOKBUF
@@ -3380,7 +3380,7 @@ EOC             equ     $0FFF   ; end-of-chain marker we write (Microsoft FAT §
 ; dir stamp never disturbs FSECTOR_BUF's in-flight data (same discipline as
 ; disk.asm's SECTOR_BUF/WBUF split). Placed at the diskless floor, $E36A/$E56A
 ; (D-FATFLOOR; $E5C0/$E7C0 before): RAM a diskless machine gives to programs.
-FSECTOR_BUF     equ     $E8AD   ; DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC)
+FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's, D-COPYSLOW step 2 B6)
 ; D-DSKIO (docs/spec-basic-dskio.md): the word a program reads to find DSKI$'s
 ; sector -- the MSX idiom PEEK(&HF351)+256*PEEK(&HF352), MEASURED on the CF-3300
 ; (its buffer is at $EB95 behind the same cell). Here it names ~~FSECTOR_BUF~~
@@ -4662,7 +4662,7 @@ CSR_CHAR        equ     $FAF7   ; the character it covers, put back on removal (
                                 ; D-WSZERO S10: PARM1's unattributed tail (was $EEEC)
 CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
                                 ; D-WSZERO S10: PARM1's unattributed tail (was $EEED)
-; FREE-RAM $EDA9..$EDAB  the rest of the retired GOSUB_STK (PU_DIG took $E05A..$E079, D-DETOKBUF S3; CSR_* $E07A..$E07D, D-CURSORBLOCK) [D-RAMSHIFT: was $E07E..$E080]
+; (was FREE-RAM $EDA9..$EDAB -- inside FSECTOR_BUF since D-COPYSLOW step 2 B6, 2026-12-01: not free)  the rest of the retired GOSUB_STK (PU_DIG took $E05A..$E079, D-DETOKBUF S3; CSR_* $E07A..$E07D, D-CURSORBLOCK) [D-RAMSHIFT: was $E07E..$E080]
 ; D-COPY (2026-09-11): COPY "src" TO "dst" keeps the SOURCE name and what fat_find
 ; said about it across the destination's delete/create, which reuse DISK_FCB_NAME
 ; and clobber FAT_FIRSTCLUS/FAT_FILESIZE. 17 B from the band below.
@@ -4705,7 +4705,7 @@ DISKOP_ERR      equ     $FC9A   ; tenant -> main: ERR code of the last DSKIO fai
 ; nested FN call; FN_FST rides in PRMLEN. Both idle on zerobas and C-BIOS.
 FNSP            equ     $F6E4   ; newest FN frame's address, 0 = no FN call live (2)
 FN_FST          equ     $F6E6   ; tenant -> main: 0 = frame saved, 1 = pool full -> ERR 7 (1)
-; FREE-RAM $EF24..$EF26  the rest of the pre-D-FORVAR FOR stack (D-COPY took $E080..$E090, D-FNPOOL $E099..$E09B, D-FORFLOAT's FOR_CUR + FOR_SIGN $E09C..$E0B5) [D-RAMSHIFT: was $E0B6..$E0B8]
+; (was FREE-RAM $EF24..$EF26 -- inside FSECTOR_BUF since D-COPYSLOW step 2 B6, 2026-12-01: not free)  the rest of the pre-D-FORVAR FOR stack (D-COPY took $E080..$E090, D-FNPOOL $E099..$E09B, D-FORFLOAT's FOR_CUR + FOR_SIGN $E09C..$E0B5) [D-RAMSHIFT: was $E0B6..$E0B8]
 ; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
 ; A record whose span crosses a 512-byte sector boundary is written in TWO
 ; passes, and these two words are the state that has to survive `frnd_locate`,

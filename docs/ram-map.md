@@ -49,13 +49,13 @@ second one is the question a per-component map cannot answer.
 | `$E59E` | 1 B | `basic` | `FAT_FCACHE` | DISK-ONLY: the FAT sector in FAT_MBUF during a LOAD (FAT_DEFER bit 7) (1) |  |
 | `$E59E` | 1 B | `disk` | `FAT_FCACHE` | (1) |  |
 | `$E59F` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
-| `$E8AD` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC) |  |
-| `$E8AD` | 512 B | `disk` | `BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC) |  |
-| `$E8C6` | 1 B | `disk` | `BD_DAY` | the day, while the rest is parsed (1 B) | `basic` FAT_DBUF/FSECTOR_BUF |
-| `$E8C7` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
 | `$EB95` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$EB95` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$ED89` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
+| `$ED95` | 512 B | `basic` | `FAT_DBUF/FSECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's, D-COPYSLOW step 2 B6) |  |
+| `$ED95` | 512 B | `disk` | `BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF` | DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's, D-COPYSLOW step 2 B6) |  |
+| `$EDAE` | 1 B | `disk` | `BD_DAY` | the day, while the rest is parsed (1 B) | `basic` FAT_DBUF/FSECTOR_BUF |
+| `$EDAF` | 1 B | `disk` | `BD_MON` | the month (1 B) -- MUST follow BD_DAY: | `basic` FAT_DBUF/FSECTOR_BUF |
 | `$EF95` | 1 B | `basic` | `SCAN_PRIM` | BOOT-ONLY: primary slot currently being scanned (1) |  |
 | `$EF96` | 1 B | `basic` | `SCAN_SLOT` | BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1) |  |
 | `$EF97` | 2 B | `basic` | `SCAN_INIT` | BOOT-ONLY: candidate ROM's INIT entry address (2) |  |

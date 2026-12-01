@@ -79,14 +79,14 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF FAT_SECPERCLUS < WBUF + 512
                 db      DISK_CELL_BLOCK_OVERRAN_INTO_THE_SHARED_BUFFER
     ENDIF
-    ; D-COPYSLOW step 2 B4 (2026-12-01): WBUF sits at the CF-3300's directory buffer, $EB95, clear of the drive-A
-    ; FAT image span step 3 needs ($E595-$EB94); the buffers are no longer adjacent until B6 moves SECTOR_BUF to
-    ; $ED95, when this becomes WBUF + 512 = SECTOR_BUF.
+    ; D-COPYSLOW step 2 B4 / B6 (2026-12-01): the CF-3300's two buffers, in its order -- WBUF the directory / FAT
+    ; sector at $EB95, SECTOR_BUF the file data right above it at $ED95 -- clear of the drive-A FAT image span step
+    ; 3 needs ($E595-$EB94), and below P1_BLIT ($EFFE; the B5 cells sit in between, $EF95-$EFEB).
     IF WBUF - $EB95
                 db      DISK_WBUF_IS_NOT_THE_CF_DIRECTORY_BUFFER
     ENDIF
-    IF SECTOR_BUF + 512 > WBUF
-                db      DISK_SHARED_BUFFERS_OVERLAP
+    IF WBUF + 512 - SECTOR_BUF
+                db      DISK_SECTOR_BUF_MUST_FOLLOW_WBUF
     ENDIF
                 ; step 2b (2026-10-13): the cell block lives on the diskless FLOOR,
                 ; under main's TXTMAX_NODISK -- program RAM on a diskless machine,
@@ -106,6 +106,9 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "runtime.asm"
                 ; D-IFFREAD2 (2026-11-14): the two RAM templates that grew by a second
                 ; `ld a,i` -- here, below every label they use (D-PASMO053).
+    IF SECTOR_BUF + 512 > P1_BLIT                       ; D-COPYSLOW step 2 B6: the data buffer ends below the blit
+                db      DISK_SECTOR_BUF_RUNS_INTO_P1_BLIT
+    ENDIF
     IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019
                 db      DISK_P1_BLIT_OVERRUNS_ITS_RAM_RUN
     ENDIF

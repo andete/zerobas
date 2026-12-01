@@ -328,7 +328,9 @@ FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 ; bracketed and are declared outside the contract -- they already overwrote
 ; main RAM before the merge. disk.asm asserts both equalities at build time.
 ; Was $E2A0, on top of main's TEMPPOOL and GFX_* cells.
-SECTOR_BUF      equ     $E8AD   ; 512-byte sector buffer ($E8AD-$EAAC) = main FSECTOR_BUF
+; 🔨 D-COPYSLOW step 2 B6 (2026-12-01): at $ED95, the CF-3300's file-data buffer (its DRVTBL +7; ours says so too
+; since 2.5). It was $E8AD, inside the CF's drive-A FAT image span ($E595-$EB94), which step 3 needs.
+SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main FSECTOR_BUF
 
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------
 ; 🏗️ D-COPYSLOW 2.4b-1a (Joost 2026-11-29, "DPBs right + per-call cells"): the 7 GEOMETRY cells are the

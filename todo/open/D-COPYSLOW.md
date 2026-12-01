@@ -995,3 +995,13 @@
         wcache, p1dta, p1multi, fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, asavechan,
         diskfull, dskio, savedate, loaddi, ramatlas (re-measured); test_open_len, test_field, test_loadbase, test_wildcard,
         test_bootdate and 11 more; ram-map-check, diskrom-abi-check, walls.
+      🔨 **STEP 2 B6 (2026-12-01): SECTOR_BUF / FSECTOR_BUF $E8AD -> $ED95, the CF-3300's file-data buffer** -- equates
+        only (BD_LINE / BD_DAY / BD_MON move with it). disk.asm: WBUF + 512 = SECTOR_BUF (the CF's order), SECTOR_BUF + 512
+        <= P1_BLIT. Main and sub ROMs BYTE-IDENTICAL (🔮 HIT). DRVTBL +7 now reads $ED95 -- with +9 $EB95 both published
+        buffer words are the CF's (87 DF93 DD0E 0000 ED95 EB95 0000 F195 AA); the atlas's
+        zerobas D:DR rows under MSX-DOS moved to $ED95+, where the CF's are (🔮 HIT). Subject suites green: 20 unit tests
+        (test_bootdate, test_getdpb, test_p1rdblk, test_fat_*, ...) and nobasic, bdos, bdos-cfhost, bdosf37d, dossession,
+        copy, catcopy, wcache, p1dta, p1multi, fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0,
+        diskascii, asavechan, diskfull, dskio, savedate, loaddi, nodisk, seqmix, wrblkalt, ramatlas; seqbugs unchanged.
+        ✅ STEP 2 DONE: both buffers at the CF's places; A's FAT image span $E595-$EB94 holds only the 7 parked
+        FAT-cache cells (step 3 deletes them). ➡️ NEXT: step 3, the FAT image(s) + the CF's write-back.

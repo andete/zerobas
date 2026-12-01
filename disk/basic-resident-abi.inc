@@ -29,7 +29,7 @@ FILES_HASPAT equ 0F09DH   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
 FPERR equ 0F7B9H   ; runtime numeric-error flag: 0 none / 1 overflow / (1 B)
 FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)
-FSECTOR_BUF equ 0E8ADH   ; DISK-ONLY: file data / read sector buffer ($E8AD..$EAAC)
+FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's, D-COPYSLOW step 2 B6)
 FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4)
 STRPTR equ 0FD0EH   ; pointer to the [len][bytes] descriptor (2 bytes)
 DISKOP_OP equ 0FCACH   ; main -> tenant: DISKOP_SEL_* primitive selector (1)

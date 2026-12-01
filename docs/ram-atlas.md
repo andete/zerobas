@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-702 rows.
+700 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -251,19 +251,17 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$E5A1-$E78D` | 493 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
 | `$E78E-$E792` | 5 |   | H:D D:D | B:D | H:D D:D | H:D |   |   |   |  |
 | `$E793-$E89D` | 267 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
-| `$E89E-$E8AC` | 15 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
-| `$E8AD-$E8B6` | 10 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | FAT_DBUF/FSECTOR_BUF, BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF |
-| `$E8B7-$E97F` | 201 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), BD_DAY, BD_MON |
-| `$E980-$E984` | 5 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$E985-$E98A` | 6 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$E98B-$E98B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$E98C-$EA8C` | 257 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EA8D-$EA8D` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EA8E-$EA93` | 6 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EA94-$EA94` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EA95-$EAA1` | 13 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EAA2-$EAAC` | 11 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EAAD-$EAB6` | 10 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$E89E-$E8B6` | 25 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$E8B7-$E97F` | 201 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$E980-$E984` | 5 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$E985-$E98A` | 6 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$E98B-$E98B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$E98C-$EA8C` | 257 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EA8D-$EA8D` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$EA8E-$EA93` | 6 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EA94-$EA94` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$EA95-$EAA1` | 13 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EAA2-$EAB6` | 21 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
 | `$EAB7-$EB7F` | 201 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
 | `$EB80-$EB84` | 5 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
 | `$EB85-$EB8A` | 6 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
@@ -271,46 +269,46 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
 | `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
-| `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
-| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
-| `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
-| `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   |   |   |  |
-| `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
-| `$EE91-$EE92` | 2 |   | H:D D:DR |   | I:D H:D D:DR | I:D |   |   |   |  |
-| `$EE93-$EE93` | 1 |   | H:D D:DR |   | I:D H:D D:DR | I:D H:D |   |   |   |  |
-| `$EE94-$EE94` | 1 |   | H:D D:DR | H:D | I:D H:D D:DR | I:D |   |   |   |  |
-| `$EE95-$EE96` | 2 |   | H:D D:DR |   | I:D H:D D:DR | I:D |   |   |   |  |
-| `$EE97-$EE99` | 3 |   | H:D D:DR |   | I:MD H:D D:DR | I:MD H:D |   |   |   |  |
-| `$EE9A-$EE9F` | 6 |   | I:D H:D D:DR | I:D | I:MD H:D D:DR | I:MD H:D |   |   |   |  |
-| `$EEA0-$EEA0` | 1 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:D D:DR | I:MD H:D |   |   |   |  |
-| `$EEA1-$EEA2` | 2 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:MDR D:DR | I:MD H:MR |   |   |   |  |
-| `$EEA3-$EEA7` | 5 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:MD D:DR | I:MD H:M |   |   |   |  |
-| `$EEA8-$EEA9` | 2 |   | I:MD H:MD D:DR | I:MD H:MD | I:MD H:MD D:DR | I:MD H:M |   |   |   |  |
-| `$EEAA-$EEAB` | 2 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:MD D:DR | I:MD H:M |   |   |   |  |
-| `$EEAC-$EEAC` | 1 |   | I:MD H:MD D:DR | I:MD H:M | I:MD H:MD D:DR | I:MD H:M |   |   |   |  |
-| `$EEAD-$EEAD` | 1 |   | I:MD H:MD D:DR | I:MD H:M | I:MD H:MDR D:DR | I:MD H:MR |   |   |   |  |
-| `$EEAE-$EEAE` | 1 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:MDR D:DR | I:MD H:MR |   |   |   |  |
-| `$EEAF-$EEAF` | 1 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:D D:DR | I:MD |   |   |   |  |
-| `$EEB0-$EEB5` | 6 |   | I:MD H:D D:DR | I:MD | I:MD H:D D:DR | I:MD |   |   |   |  |
-| `$EEB6-$EEB6` | 1 |   | I:MD H:D D:DR | I:MD | I:M H:D D:DR | I:M |   |   |   |  |
-| `$EEB7-$EEBF` | 9 |   | I:M H:D D:DR | I:M | I:MD H:D D:DR | I:MD |   |   |   |  |
-| `$EEC0-$EEC0` | 1 |   | I:MD H:D D:DR | I:MD | I:MD H:D D:DR | I:MD |   |   |   |  |
-| `$EEC1-$EEC4` | 4 |   | I:MD H:D D:DR | I:MD | b:D I:D H:D D:DR | b:D I:D |   |   |   |  |
-| `$EEC5-$EEC9` | 5 |   | I:MD H:D D:DR | I:MD | b:D H:D D:DR | b:D |   |   |   |  |
-| `$EECA-$EECD` | 4 |   | b:D I:D H:D D:DR | b:D I:D | b:D H:D D:DR | b:D |   |   |   |  |
-| `$EECE-$EEDF` | 18 |   | b:D H:D D:DR | b:D | b:D H:D D:DR | b:D |   |   |   |  |
-| `$EEE0-$EEE0` | 1 |   | b:D H:D D:DR | b:D | H:D D:DR |   |   |   |   |  |
-| `$EEE1-$EF14` | 52 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
-| `$EF15-$EF15` | 1 |   | H:D D:DR |   | H:D D:D |   |   |   |   |  |
-| `$EF16-$EF7E` | 105 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
-| `$EF7F-$EF7F` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   | I:D | I:D |  |
-| `$EF80-$EF82` | 3 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | I:D | I:D |  |
-| `$EF83-$EF83` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$EF84-$EF84` | 1 |   | I:D H:D D:D | I:D | H:D D:D |   |   |   |   |  |
-| `$EF85-$EF89` | 5 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
-| `$EF8A-$EF8A` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   |   |   |  |
-| `$EF8B-$EF8B` | 1 |   | I:D H:D D:D | I:D | H:D D:D |   |   |   |   |  |
-| `$EF8C-$EF94` | 9 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
+| `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | FAT_DBUF/FSECTOR_BUF, BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF |
+| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), BD_DAY, BD_MON |
+| `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE91-$EE92` | 2 |   | H:D D:DR |   | I:D H:D D:DR | I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE93-$EE93` | 1 |   | H:D D:DR |   | I:D H:D D:DR | I:D H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE94-$EE94` | 1 |   | H:D D:DR | H:D | I:D H:D D:DR | I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE95-$EE96` | 2 |   | H:D D:DR |   | I:D H:D D:DR | I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE97-$EE99` | 3 |   | H:D D:DR |   | I:MD H:D D:DR | I:MD H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EE9A-$EE9F` | 6 |   | I:D H:D D:DR | I:D | I:MD H:D D:DR | I:MD H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEA0-$EEA0` | 1 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:D D:DR | I:MD H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEA1-$EEA2` | 2 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:MDR D:DR | I:MD H:MR |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEA3-$EEA7` | 5 |   | I:MD H:D D:DR | I:MD H:D | I:MD H:MD D:DR | I:MD H:M |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEA8-$EEA9` | 2 |   | I:MD H:MD D:DR | I:MD H:MD | I:MD H:MD D:DR | I:MD H:M |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEAA-$EEAB` | 2 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:MD D:DR | I:MD H:M |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEAC-$EEAC` | 1 |   | I:MD H:MD D:DR | I:MD H:M | I:MD H:MD D:DR | I:MD H:M |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEAD-$EEAD` | 1 |   | I:MD H:MD D:DR | I:MD H:M | I:MD H:MDR D:DR | I:MD H:MR |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEAE-$EEAE` | 1 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:MDR D:DR | I:MD H:MR |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEAF-$EEAF` | 1 |   | I:MD H:MDR D:DR | I:MD H:MR | I:MD H:D D:DR | I:MD |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEB0-$EEB5` | 6 |   | I:MD H:D D:DR | I:MD | I:MD H:D D:DR | I:MD |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEB6-$EEB6` | 1 |   | I:MD H:D D:DR | I:MD | I:M H:D D:DR | I:M |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEB7-$EEBF` | 9 |   | I:M H:D D:DR | I:M | I:MD H:D D:DR | I:MD |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEC0-$EEC0` | 1 |   | I:MD H:D D:DR | I:MD | I:MD H:D D:DR | I:MD |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEC1-$EEC4` | 4 |   | I:MD H:D D:DR | I:MD | b:D I:D H:D D:DR | b:D I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEC5-$EEC9` | 5 |   | I:MD H:D D:DR | I:MD | b:D H:D D:DR | b:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EECA-$EECD` | 4 |   | b:D I:D H:D D:DR | b:D I:D | b:D H:D D:DR | b:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EECE-$EEDF` | 18 |   | b:D H:D D:DR | b:D | b:D H:D D:DR | b:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEE0-$EEE0` | 1 |   | b:D H:D D:DR | b:D | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EEE1-$EF14` | 52 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF15-$EF15` | 1 |   | H:D D:DR |   | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF16-$EF7E` | 105 |   | H:D D:D |   | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF7F-$EF7F` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   | I:D H:D D:DR B:DR | I:D H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF80-$EF82` | 3 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | I:D H:D D:DR B:DR | I:D H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF83-$EF83` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF84-$EF84` | 1 |   | I:D H:D D:D | I:D | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF85-$EF89` | 5 |   | H:D D:D |   | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF8A-$EF8A` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF8B-$EF8B` | 1 |   | I:D H:D D:D | I:D | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
+| `$EF8C-$EF94` | 9 |   | H:D D:D |   | H:D D:D |   |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
 | `$EF95-$EF95` | 1 |   | H:D D:D |   | H:D D:D |   |   | I:M | I:M | SCAN_PRIM |
 | `$EF96-$EF96` | 1 |   | H:D | B:D | H:D D:D |   |   | I:M | I:M | SCAN_SLOT |
 | `$EF97-$EF9A` | 4 |   | H:D | B:D | H:D D:D |   |   |   |   | SCAN_INIT, SCAN_IY |
