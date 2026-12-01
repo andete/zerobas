@@ -1,0 +1,30 @@
+== C-BIOS_MSX1_EU_REPACK_DISK   (log /tmp/zerobas/tmp_cggrxte)
+   HIMEM after each step: boot=$DF93  date=$DF93  basic=$DE77  cs=$DE77  p1=$DE77  p2=$DE77  p3=$DE77  p4=$DE77  p5=$DE77  p6=$DE77  p7=$DE77  p8=$DE77  p9=$DE77  sa=$DE77  la=$DE77  sv=$DE77
+   cs   bytes written in $DE77-$DF93 / $F195-$F37F: $DA3B-$DA6A $DB56-$DB5B $DB67-$DB96 $DC61-$DC64
+   p1   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p2   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p3   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p4   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p5   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p6   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p7   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p8   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   p9   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B
+   sa   bytes written in $DE77-$DF93 / $F195-$F37F: $DB5D-$DB5E $DB62 $DB65-$DC64 $DE90-$DEB4 $F195-$F1A7 $F240 $F2B8-$F2C3 $F2EC-$F2F6 $F313-$F31C $F31F-$F322
+   la   bytes written in $DE77-$DF93 / $F195-$F37F: $DB56-$DB5B $DB5F $DB62 $DB65-$DC64 $DE90-$DEB4 $F195-$F1A7 $F240 $F2B8-$F2C6 $F2C8-$F2C9 $F2CF-$F2D0 $F2D3-$F2D6 $F2F1-$F2F6 $F300-$F302 $F309-$F30C $F313-$F322
+   sv   bytes written in $DE77-$DF93 / $F195-$F37F: $DE90-$DEB4 $F195-$F1A7 $F240 $F2B8-$F2C3 $F2C8-$F2C9 $F2EC-$F2F6 $F313-$F31C $F31F-$F322
+   cs   $D930-$D95F:885370
+   p1   $D920-$D95F:989107
+   p2   $D920-$D95F:988985
+   p3   $D920-$D95F:988809
+   p4   $D920-$D95F:988721
+   p5   $D920-$D95F:988521
+   p6   $D920-$D95F:988405
+   p7   $D920-$D95F:988197
+   p8   $D900-$D95F:987595
+   p9   $D900-$D95F:986965
+   sa   $D8E0-$D95F:872066  $E590-$E59F:20  $E8A0-$ECAF:4925  $ED50-$ED6F:54  $EF40-$EF5F:16
+   la   $D8F0-$D95F:889689  $E590-$E59F:9  $E8A0-$EAAF:6666  $ED50-$ED8F:28  $EF40-$EF5F:16
+   sv   $D8F0-$D95F:841110  $E590-$E59F:30  $E8A0-$ECAF:5194  $ED50-$ED6F:4342  $EF40-$EF5F:1228
+   by CF span (all steps): below B's image=0  B's FAT image=59  A's FAT image=14058  dir buf=7370  data buf=1260  mount buf=0  DPB + after=0  fixed area=0
+   final screen: GGGGGGGGGGGGGGGGGGGGG / GGGGGGGGGGGGGGGGGGGGGGGGGGGGGG / 80 REM HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH / HHHHHHHHHHHHHHHHHHHHHHHHHHHHHH / 90 REM IIIIIIIIIIIIIIIIIIIIIIIIIIIIII / IIIIIIIIIIIIIIIIIIIIIIIIIIIIII / SAVE "A.BAS",A / ZB / LOAD "A.BAS" / ZB / SAVE "P.BAS" / ZB / ÿ / color  auto   goto   list   run

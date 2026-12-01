@@ -220,3 +220,26 @@ din's read side is fixed first (S6c should take din_fetch's per-record re-read w
 f0_fill (fat.asm, beside dout_slot0) + dop_fill (kernel.asm, in front of $4E4B), called by every LOAD / SAVE-family
 hook; zerobas writes $DE90-$DEB4 in all six (AE_s6b_kind2.out). S6c / S6d now mean: channel #0 through din / dout
 (the ruling), not the FWR_* load / store of the table above; S6e (homes) follows them.
+
+## S6c DONE (2026-12-01, a046ebdc4) -- ASCII LOAD / MERGE via din on FCB #0 + block #0 (AE_s6c_*.out)
+
+## S6d DESIGN (2026-12-01, before code) -- SAVE ,A as channel #0's WRITER
+- hk_asav: after fat_io_create + f0_fill: IX := FCB #0 (dout_slot0); block #0 +1..2 := the FCB (dout_open's link),
+  dout_pos := 0. FAT_DEFER := 4 (D-ASAVEFAT's hold) stays.
+- hco_byte: IX := FCB #0; dout_put (raises on a failed record write, never returns); success: scf / ret (claimed).
+  The A = 0 window path (hco_blk) is unchanged around it.
+- hk_chclose_e (FCH_ACTIVE = 0): IX := FCB #0; a partial record (dout_pos <> 0) -> dout_write(pos); then
+  frl_flush (the held FAT out, D-ASAVEEND's order: record, FAT, entry); then the entry from the FCB -- hcc_stamp's
+  body (root_pos(+25) -> FWR_DIRSEC / DIROFF, +26 -> FWR_FIRST, close_size_upd) factored out as hcc_entry and
+  shared with hk_chclose.
+- DISK FULL (diskfull `astamp`: the CF-3300 stamps the entry with what fit): dout_write's failure goes to dwr_fail,
+  which raises and leaves the entry. For FCH_ACTIVE = 0 and DISKOP_ERR = 66, dwr_fail first stamps the entry from
+  FCB #0 (hcc_entry: the size = the records committed) -- the close-on-error the CF's BASIC does for #0. A failing
+  stamp changes the code (not 66) and the second pass raises only: no loop.
+- Gone after S6d: fat_io_putbyte's SAVE ,A use, hco_byte's own 66 stamp (FWR_BYTES - FWR_BUFLEN), sdw_end's SAVE ,A
+  use (tokenised SAVE keeps sdw_end).
+- Cost: SAVE ,A ~5x slower than today (AE_fdcchan.out: channel write 24.3 s vs today's 4.7 s for 10 KB) -- the
+  CF's own speed (26.5 s). Gates: diskascii (save_ascii), asavechan, asavedev, diskfull (astamp), savedate,
+  diskbasic, programs, catcopy, copy, wcache, test_save_fathold, test_hk_dpbsave, fdcchan (SAVE ,A row).
+- Room: hco_byte shrinks (its 66 stamp, ~30 B, leaves the $5FE5 region); hcc_entry + the close / dwr_fail additions
+  need ~25-35 B elsewhere -- measure with a build.

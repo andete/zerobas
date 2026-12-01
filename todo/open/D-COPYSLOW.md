@@ -941,3 +941,15 @@
         next speed step, not fixed here. Subject suites green: diskascii, programs, diskbasic, loaddi, fcb0, asavechan,
         seqmix, bdos, seqwmode, dossession, nobasic, copy, diskfull, asavedev, savedate, inpquote; test_seqin,
         test_loadrun, test_hk_dpbload / dpbsave, test_bdosbasic, test_wrseq_position, test_save_fathold.
+      🔨 **2.4b-5 S6d (2026-12-01): SAVE ,A WRITES THROUGH CHANNEL #0** -- hk_asav links block #0 to FCB #0 (dop_link,
+        factored out of dout_open; a0_ix = IX := FCB #0); hco_byte stores through dout_put (dout_write writes 256 B
+        records at FCB #0's random record); hk_chclose_e: the partial record, then the held FAT (frl_flush, D-ASAVEEND's
+        order), then the entry (hcc_entry, factored out of hk_chclose). Disk full: dwr_fail stamps channel #0's entry
+        with what was written before raising 66 (D-ASAVEFULLSTAMP, the CF's face; diskfull `astamp` green). Gone:
+        hco_byte's own FWR_BYTES - BUFLEN stamp; SAVE ,A's use of fat_io_putbyte / sdw_end (tokenised SAVE keeps them).
+        [AE_s6d_kind3.out](../../scratchpad/AE_s6d_kind3.out): SAVE ,A fills block #0's record $DB65-$DC64 (🔮 HIT). [AE_s6d_fdcchan.out](../../scratchpad/AE_s6d_fdcchan.out): SAVE ,A of
+        ~10 KB 24 R / 45 W / 13.9 s (was 4 / 26 / 4.7 s; CF-3300 33 / 28 / 26.5 s) -- 🔮 "~34 / 64, ~24 s": MISS low
+        (the held FAT saves the PRINT# path's FAT writes); still ~2x faster than the CF. Subject suites green:
+        diskascii, asavechan, asavedev, diskfull, savedate, diskbasic, programs, catcopy, copy, wcache, fcb0, seqmix,
+        bdos, dossession, nobasic; test_save_fathold, test_hk_dpbsave, test_loadrun, test_seqin. Walls, dead code OK.
+        ➡️ S6e: the now per-call cells' homes (FWR block, FREAD_*, FAT_CURCLUS) -- equates, with step 2's B3.

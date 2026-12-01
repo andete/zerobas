@@ -1379,6 +1379,13 @@ dout_slot0:
 dso_add:
                 add     hl, de
                 ret
+; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (D-COPYSLOW 2.4b-5: ASCII LOAD / MERGE / SAVE ,A).
+; Clobbers A, DE, HL.
+a0_ix:
+                call    dout_slot0
+                push    hl
+                pop     ix
+                ret
 ; (f0_fill -- FCB #0 for a LOAD / SAVE-family statement -- sits in front of $8000, disk/runtime.asm: S6c
 ; needed this region's bytes for din_open.)
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
