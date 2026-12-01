@@ -1136,3 +1136,15 @@
         byte to $F194): with CTRL held the CF-3300 shifts its WHOLE work area ~20 B up (image $E5A9-$EBA8, directory buffer
         $EBA9-$EDA8, media buffer from ~$EFAA, the DPB beyond $F195). Joost 2026-12-01: *"Move slot 6 under CTRL"* -- the
         image and buffers stay fixed; disk file #6's FCB goes to SLOT6_CTRL $F0A0 on a CTRL boot. D-CTRLSLOT6 closed.
+      🔨 **STEP 3 S5 (2026-12-01): TXTMAX $E7AD -> $E595** (Joost "Move to $E595"): the disk build's text ceiling is the FAT
+        image's start, so a CLEAR raising HIMEM, or a LOAD bounded by TXTMAX + 1 (hdl_direct), can no longer write BASIC's
+        data over the image the disk ROM trusts since S2. Main ROM operands change (a ceiling); the diskless floor holds
+        (38 DISK-ONLY names in [TXTMAX, TXTMAX_NODISK)). tests/test_loadrun.py's guard (16 B above TXTMAX untouched) now
+        accepts the FAT's own bytes there -- the mount fills them. Suites green: ceiling, floorcensus, ramfree, nodisk,
+        clearpool, diskfre, wszero, loadtail, clearclose, diskbasic, programs, loaddi, fcb0, bootkeys, diskguard,
+        ramatlas; 103 unit-test files.
+        ⏸️ Q4 HELD, NOT BUILT (raised with Joost): "allocation from the caller's last cluster, no hint cell" and today's
+        hint (= first free from cluster 2) give the SAME clusters on a fresh disk -- every suite that compares disk
+        images with the CF-3300 uses one, so none can tell the two rules apart; if the CF allocates first-free, the
+        switch would diverge on a fragmented disk. FAT_ALLOCHINT stays at $EFF0 until the CF's order is measured on a
+        fragmented disk ([[two-rules-that-coincide-on-every-row-you-have]]).

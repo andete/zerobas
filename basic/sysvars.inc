@@ -2591,7 +2591,11 @@ TXTBASE         equ     $8001   ; text base (oracle: TXTTAB value after boot)
 ; stub, $DF93 advertised top) are live ONLY on the DOS-boot path
 ; (disk/init.asm's lay_page0_env, after a bootable boot sector) -- BASIC and DOS
 ; never co-exist (D-RECLAIM), as the old buffer already relied on.
-TXTMAX          equ     $E7AD   ; NOT-A-CELL: the text ceiling (= the workspace floor)
+; 🔨 D-COPYSLOW step 3 S5 (2026-12-01; Joost "Move to $E595"): the DISK build's ceiling drops $E7AD -> $E595, the
+; start of drive A's FAT image ($E595-$EB94, disk/equates.inc FAT_IMG). Since step 3 S2 the disk ROM TRUSTS that image
+; across statements, so a CLEAR that raised HIMEM above $E595, or a LOAD bounded by TXTMAX + 1 (hdl_direct), would have
+; written BASIC's own data over the FAT the next write-back puts on disk. Costs only what a CLEAR above $E595 could reach.
+TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace floor)
 ; 🧮 D-RAMCEIL (lever (2) step a, 2026-10-13): THE CEILING IS CHOSEN AT BOOT.
 ; TXTMAX stays the DISK build's ceiling (the disk ROM, which exists only there,
 ; keeps using the constant); TXTMAX_NODISK is the diskless one, and TXTCEIL is

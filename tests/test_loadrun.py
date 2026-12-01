@@ -176,7 +176,10 @@ def run():
         m.call("hk_dpload")
         st = m.mem[s["DISKOP_STATUS"]]
         clptr = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
-        untouched = bytes(m.mem[txtmax:txtmax + 16]) == guard
+        # 🔨 D-COPYSLOW step 3 S5 (2026-12-01): TXTMAX IS NOW THE FAT IMAGE'S START ($E595), which every mount
+        # fills with the disk's FAT -- so "untouched" means NO PROGRAM BYTE there: what was there, or the FAT's own.
+        after = bytes(m.mem[txtmax:txtmax + 16])
+        untouched = after == guard or after == bytes(d.fat[0:16])
         if room >= plen:
             want = stream(img[1:], at)
             ok = st == 0 and clptr == want[1] and untouched

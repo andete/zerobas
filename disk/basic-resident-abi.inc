@@ -38,7 +38,7 @@ CLPTR equ 0F6EDH   ; CLOAD/LOAD: store cursor into the program area (2)
 CLINK equ 0F6EFH   ; CLOAD/LOAD: saved link word of the current line
 TXTBASE equ 08001H   ; text base (oracle: TXTTAB value after boot)
 TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
-TXTMAX equ 0E7ADH   ; NOT-A-CELL: the text ceiling (= the workspace floor)
+TXTMAX equ 0E595H   ; NOT-A-CELL: the text ceiling (= the workspace floor)
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 PRGEND equ 0FC96H   ; addr of the $0000 end-of-program marker (2 bytes)
 DSV_PTR equ 0EFE6H   ; DISK-ONLY: SAVE: current source byte pointer (2)
