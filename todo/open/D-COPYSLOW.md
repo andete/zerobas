@@ -1005,3 +1005,23 @@
         diskascii, asavechan, diskfull, dskio, savedate, loaddi, nodisk, seqmix, wrblkalt, ramatlas; seqbugs unchanged.
         ✅ STEP 2 DONE: both buffers at the CF's places; A's FAT image span $E595-$EB94 holds only the 7 parked
         FAT-cache cells (step 3 deletes them). ➡️ NEXT: step 3, the FAT image(s) + the CF's write-back.
+      📐 **STEP 3 PLANNED (2026-12-01, a read-only agent: [copyslow_fatimage_plan.md](../../scratchpad/copyslow_fatimage_plan.md)).** Why COPY seeks: the engine holds
+        ONE FAT sector (WBUF, FAT_FATSEC); per destination cluster a WRBLK copy reads a FAT sector for the free scan,
+        patches it, and writes BOTH copies at once (frl_flush); the source side reads one FAT sector per cluster; every
+        mounting BDOS call reads sector 1 -- each a trip to track 0 (128 seeks / 32 KB vs the CF's 16). The CF (recorded):
+        one 1536 B image per drive (A $E595, B $DF94, DPB +19), loaded at a mount (media check, then all FAT sectors),
+        kept while DSKCHG says unchanged, written back only when dirty (dir sector written + read back, then each FAT
+        copy written whole + read back), never onto a swapped disk. Design: the image at DPB +19, all FAT access in RAM,
+        a state byte at $E594 (the CF's own cell), img_flush at FCLOSE / FDEL / CLOSE / KILL / SAVE's end / DSKRST /
+        before a swap; ~808 B of engine replaced by ~288 B (predicted, unbuilt). Steps S0 (measure M1-M3) .. S5;
+        prediction 32 KB COPY ~35-45 s after S3 (CF 21.8), 128 KB ~150-180 s -- WRBLK's read-before-write and the
+        single-sector source reads remain (a later step). FOUND: D-CTRLSLOT6 (filed), and hdl_direct's TXTMAX+1 bound
+        (unconfirmed). Open for Joost: Q1-Q9 in the plan (read-back compare, eager / lazy load, RND_HSEC's home, the
+        allocation hint, TXTMAX -> $E595, a FAT over 3 sectors, a dirty image past 2 s -- after M2 --, drive B now).
+      🏗️ **RULED (Joost 2026-12-01), step 3:** (Q2) *"Eager, as the CF"* -- the whole image at every non-skipped mount;
+        (Q1) *"Read only, as the CF"* -- each written FAT copy read back and discarded; (Q5) *"Move to $E595"* -- the disk
+        build's TXTMAX ceiling to $E595, below A's image; (Q3) *"Re-home it for now"* -- RND_HSEC keeps PUT's held-sector
+        mechanism in a free cell outside the image (the CF's $F23F tag later). Still open: Q4 (the allocation hint), Q6 (a
+        FAT over 3 sectors), Q7 (a dirty image at a > 2 s mount -- after M2), Q8 (drive B now or after D-DOSDRVBX).
+        ➡️ NEXT: S0 -- measure M1 (when the CF's write-backs happen in a 128 KB COPY), M2 (a dirty image after > 2 s),
+        M3 (where the CF puts A's image with CTRL held).

@@ -1,0 +1,18 @@
+- [ ] **WITH CTRL HELD AT BOOT, DISK FILE #6's FCB SLOT COVERS THE FAT ENGINE's PARKED CELLS (D-CTRLSLOT6, found 2026-12-01
+      by D-COPYSLOW step 3's plan).**
+      🎚️ TIER 3 — a common-error-class risk to the DISK's contents: a CTRL boot (one drive) with six disk files open can
+      write FCB bytes over the FAT engine's state while the FAT is being written. Not seen to happen yet.
+      🤖 **AUTONOMOUS** — the fix's layout is D-COPYSLOW step 3 S4's; measure the CF-3300's CTRL layout first.
+      BY ARITHMETIC (dout_slot0, disk/fat.asm: slot 0 = CLAIM_D + CTRL_HIMEM - GETWRK_AREA + 62 - 37 with CTRL held;
+      slot n = slot 0 + 37 n): CTRL_HIMEM $E48D -> slot 0 $E4A6, slot 6 $E584-$E5A8. The parked FAT-cache cells sit at
+      $E595-$E5A0 (disk/equates.inc: FAT_FATSEC $E595, FAT_WRTMP $E597, FAT_WRTMP2 $E599, FAT_ALLOCHINT $E59B,
+      FAT_DEFER $E59D, FAT_FCACHE $E59E, RND_HSEC $E59F) -- inside slot 6. OPEN "X" AS #6 then PRINT# / PUT on a
+      CTRL-booted machine writes FCB fields (size, clusters, random record) over FAT_FATSEC / FAT_DEFER / RND_HSEC: the
+      engine's idea of which FAT sector WBUF holds, whether it is dirty, and PUT's held data sector. Disk files are #1-#6
+      (D-DISKFNUM6), so slot 6 is reachable. The assert that guards the slots (disk/kernel.asm near dout_slot0's users,
+      "k:6030" in the plan) covers the normal layout only.
+      Where it goes: D-COPYSLOW step 3 deletes four of the seven cells and gives FAT_DEFER / RND_HSEC / the allocation
+      hint new homes; its S4 decides the CTRL layout from M3 (where the CF-3300 puts drive A's FAT image when booted with
+      CTRL -- unmeasured: the CF's own slots 1-6 at HIMEM $E48D would reach $E5A8 too). scratchpad/copyslow_fatimage_plan.md.
+      ➡️ FIRST: a run that shows it (CTRL boot, OPEN #6, PRINT# past a cluster, CLOSE, then the disk's FAT) on zerobas,
+      and M3 on the CF-3300.
