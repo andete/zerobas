@@ -894,3 +894,18 @@
         ➡️ NEXT (the plan's S6c / S6d, re-cut for the ruling): ASCII LOAD / MERGE as channel #0's READER (din on block
         #0 + FCB #0) and SAVE ,A as its WRITER (dout); din's read side first or with it (54 reads for 20 sectors vs the
         CF's 25); D-LOADCLOSE's close-all sits in the same place.
+      🏗️ **RULED (Joost 2026-12-01): *"yup, focus on the non-basic bits"*** -- asked whether the BASIC-only rest of 2.4b-5
+        (S6c-S6e: SAVE ,A / ASCII LOAD / MERGE as channel #0) should wait behind what a BASIC-less C-BIOS meets. PARKED
+        after S6b; next: re-measure the COPY time (not run since the redesign began), then the buffers ($EB95 / $ED95 /
+        $EF95), then step 3 (the FAT images + write-back -- the COPY-speed fix this item was filed for), step 4,
+        D-COPYSLOWCLEAN. S6c-S6e (and D-LOADCLOSE with them) resume after.
+      📏 **THE COPY TIME RE-MEASURED (2026-12-01, after 2.4b-5 S6b; [copytime_probe.py](../../scratchpad/copytime_probe.py) -- MSX-DOS COPY of a
+        32 KB / 128 KB file, the WD2793's command register counted by class on both machines; the CF-3300 also reaches
+        its FDC through the page-2 mirror ($BFB8: the "1xx" keys), so its totals are the sum):**
+          copy     CF-3300  time   read / write / seek     zerobas  time   read / write / seek     was (11-27)
+          32 KB             21.8 s  150 / 72 / 16                    76.5 s  209 / 139 / 128      86.5 s
+          128 KB            68.8 s  572 / 281 / 50                  369.3 s 1104 / 530 / 520     407.3 s
+        ([AE_copytime32_cf.out](../../scratchpad/AE_copytime32_cf.out), [AE_copytime128_cf.out](../../scratchpad/AE_copytime128_cf.out), [AE_copytime32_s6b.out](../../scratchpad/AE_copytime32_s6b.out), [AE_copytime128_s6b.out](../../scratchpad/AE_copytime128_s6b.out).) ~10 % better since the redesign
+        began; still 3.5x / 5.4x. zerobas issues ~1.9x the CF's reads and writes but 8-10x its SEEKS: the head travels
+        between the FAT and the data per cluster -- what step 3's in-RAM FAT image with a write-back removes. 🔮 "little
+        change, ~85 / ~400 s": roughly HIT (76.5 / 369.3).

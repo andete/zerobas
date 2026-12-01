@@ -1,0 +1,1 @@
+C-BIOS_MSX1_EU_REPACK_DISK           COPY MSXBUDIC.ROM: 369.3 s  FDC read=1104 seek=520 readaddr=5 stepout=2 writeM=2 stepout=1 write=530 112=3 102=3 108=5 114=1 107=2 readtrk=1 readM=1 100=1 111=1   BIG.ROM attr=00 size=131072 date=2D91 time=A141 sha1=1ebb06062428 | MSXBUDIC.ROM attr=00 size=131072 date=2D91 time=A141 sha1=1ebb06062428

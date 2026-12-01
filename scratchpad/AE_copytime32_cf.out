@@ -1,0 +1,1 @@
+National_CF-3300                     COPY MSXBUNSE.ROM: 21.8 s  FDC read=24 irq=18 seek=5 108=126 105=11 writetrk=4 restore=4 write=9 110=63   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583

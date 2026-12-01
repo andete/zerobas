@@ -1,0 +1,1 @@
+National_CF-3300                     COPY MSXBUDIC.ROM: 68.8 s  FDC read=191 irq=48 seek=18 108=381 105=32 readaddr=5 stepout=2 writeM=2 stepout=1 write=93 stepin=12 112=3 102=3 114=1 107=2 110=188 readtrk=1 readM=1 100=1 111=1   BIG.ROM attr=00 size=131072 date=2D91 time=A141 sha1=1ebb06062428 | MSXBUDIC.ROM attr=00 size=131072 date=2D91 time=A141 sha1=1ebb06062428
