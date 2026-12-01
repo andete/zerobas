@@ -367,4 +367,13 @@
             missed either way; the 11-28 BOTH-RUN was the classifier's, not the CF's state. Next: which RAM cells the game
             reads between 14.27 and 14.30 s (read watchpoints on $FC9E JIFFY, the VDP status reads -- RAM / I/O only), on
             zerobas; the CF-3300 side only as screen and RAM, never a PC.
-      - [ ] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447); not yet bisected.
+      - [x] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447). ✅ **NOT A
+            REGRESSION (2026-12-02): A SAMPLING PHASE.** Bisected (isolated instance) to 5d91961d4 (step 3 S1 + S2); but
+            the SCREEN 1 name table ($1800) on the last good build 8c2d30de3 AND on 5d91961d4 holds the program's own
+            "PLEASE SET DISK A / AND PUSH SPACE KEY" at 10 / 20 / 45 s -- the CF-3300's screen -- and both wait for the key;
+            only the sample's PC moved (the game's RAM loop on one build, the BIOS key wait on the other), which is what
+            the classifier reads. The corpus row's blank screen is the classifier reading SCREEN 0's table: SCRMOD is 0 on
+            zerobas, 1 on the CF-3300, because hrunc_h CALSLTs the host's start-up-screen routine (INITXT on zerobas EU,
+            as the VG-8020 + NMS 1200; SCREEN 1 on the Japanese machines -- D-DISKROMHOST step 2b) and the game then sets
+            its SCREEN 1 on the VDP directly. By design; nothing to fix. (scratchpad/screen_timeline.py with the $1800
+            table forced; a zerobas-only BIOS-call watch: CALSLT IX = $006C from calbak, called by hrunc_h.)
