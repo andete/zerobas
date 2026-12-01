@@ -1132,3 +1132,7 @@
         reads 14 -> 15: the +6 are the CF's FAT read-back) and nobasicreach's byte scan (a jp / call to one of the disk
         ROM's OWN labels is internal -- S3 put cinl_ctl at $72F6, main's field_item address). The rest of the gap: WRBLK
         reads every destination sector before writing it, and the source side reads one sector per command.
+      🔨 **STEP 3 S4 (2026-12-01): THE CTRL LAYOUT** -- measured first ([AE_s4_ctrllayout.out](../../scratchpad/AE_s4_ctrllayout.out), bfiles_probe.py MFCTRL3, byte by
+        byte to $F194): with CTRL held the CF-3300 shifts its WHOLE work area ~20 B up (image $E5A9-$EBA8, directory buffer
+        $EBA9-$EDA8, media buffer from ~$EFAA, the DPB beyond $F195). Joost 2026-12-01: *"Move slot 6 under CTRL"* -- the
+        image and buffers stay fixed; disk file #6's FCB goes to SLOT6_CTRL $F0A0 on a CTRL boot. D-CTRLSLOT6 closed.

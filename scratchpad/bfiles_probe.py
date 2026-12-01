@@ -257,6 +257,8 @@ if MFKIND:   # the CF's state per KIND: bytes in its DPB + fixed area, $F195-$F3
     CMD = CMD.replace("($a >= 0xE580 && $a <= 0xE59F)", "($a >= 0xF195 && $a <= 0xF37F)")
 if MFCTRL:   # the slots might sit anywhere in the claim: bytes up to TXTMAX, not just to $DF93
     CMD = CMD.replace("$a <= 0xDF93", "$a <= 0xE7AD")
+if os.environ.get("MFCTRL3") == "1":   # D-COPYSLOW step 3 S4 (2026-12-01): the whole CTRL layout, BYTE by byte up to
+    CMD = CMD.replace("$a <= 0xE7AD", "$a <= 0xF194")   # the DPBs -- image, dir / data / media buffers
 for m in machines:
     td = tempfile.mkdtemp()
     dsk = os.path.join(td, "d.dsk")

@@ -346,13 +346,13 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F097-$F099` | 3 |   | H:D | B:D | H:D D:D |   | b:S B:M | I:M | I:M |  |
 | `$F09A-$F09D` | 4 |   | H:D | B:D | H:D D:D |   | B:M | I:M | I:M | GP_RECLEN, FILES_HASPAT |
 | `$F09E-$F09F` | 2 |   | H:D | B:D | H:D D:D |   |   | I:M | I:M |  |
-| `$F0A0-$F0B5` | 22 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$F0B6-$F0B6` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$F0B7-$F0B7` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   |  |
-| `$F0B8-$F0BC` | 5 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$F0BD-$F0BD` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$F0BE-$F0BE` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   |  |
-| `$F0BF-$F0FF` | 65 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
+| `$F0A0-$F0B5` | 22 |   | H:D | B:D | H:D D:D |   |   |   |   | SLOT6_CTRL |
+| `$F0B6-$F0B6` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in SLOT6_CTRL) |
+| `$F0B7-$F0B7` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in SLOT6_CTRL) |
+| `$F0B8-$F0BC` | 5 |   | H:D | B:D | H:D D:D |   |   |   |   | (in SLOT6_CTRL) |
+| `$F0BD-$F0BD` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in SLOT6_CTRL) |
+| `$F0BE-$F0BE` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in SLOT6_CTRL) |
+| `$F0BF-$F0FF` | 65 |   | H:D | B:D | H:D D:D |   |   |   |   | (in SLOT6_CTRL) |
 | `$F100-$F100` | 1 |   | H:D | B:D | H:DR D:DR |   |   |   |   |  |
 | `$F101-$F17C` | 124 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$F17D-$F194` | 24 |   | H:D | B:D | D:D |   |   |   |   |  |

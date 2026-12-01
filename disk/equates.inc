@@ -729,3 +729,8 @@ DISK_HIMEM      equ     $DE77
 ; the CF-3300's boot HIMEM with CTRL held -- one drive, a smaller disk work
 ; area (scratchpad/bootkeys_run.out). disk/init.asm set_ramad.
 CTRL_HIMEM      equ     $E48D   ; NOT-A-CELL: a HIMEM value, stored at boot
+
+; 🔨 D-COPYSLOW step 3 S4 / D-CTRLSLOT6 (2026-12-01; Joost "Move slot 6 under CTRL"): disk file #6's FCB on a CTRL boot.
+; The CF's slot 6 there ($E584-$E5A8) overlaps the FAT image ($E595); $F0A0-$F0C4 is never written by zerobas (the
+; RAM atlas, every run) -- the CF's media-buffer span, which zerobas does not use (Joost: no buffer at $EF95).
+SLOT6_CTRL      equ     $F0A0   ; CTRL boot: disk file #6's FCB, $F0A0..$F0C4

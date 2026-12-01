@@ -1,4 +1,4 @@
-- [ ] **WITH CTRL HELD AT BOOT, DISK FILE #6's FCB SLOT COVERS THE FAT ENGINE's PARKED CELLS (D-CTRLSLOT6, found 2026-12-01
+- [x] **WITH CTRL HELD AT BOOT, DISK FILE #6's FCB SLOT COVERS THE FAT ENGINE's PARKED CELLS (D-CTRLSLOT6, found 2026-12-01
       by D-COPYSLOW step 3's plan).**
       🎚️ TIER 3 — a common-error-class risk to the DISK's contents: a CTRL boot (one drive) with six disk files open can
       write FCB bytes over the FAT engine's state while the FAT is being written. Not seen to happen yet.
@@ -21,3 +21,12 @@
         then writes $E59B-$E59D (FAT_ALLOCHINT / FAT_DEFER) over slot 6's bytes. The CF-3300 keeps its FAT image at
         $E5A9 there, right above slot 6 (D-COPYSLOW M3). The fix is step 3's layout (S4); no corruption of the disk was
         looked for yet.
+      ✅ **FIXED 2026-12-01 (D-COPYSLOW step 3 S4; Joost: "Move slot 6 under CTRL").** With CTRL held at boot (DRVCNT 1),
+        disk file #6's FCB lives at SLOT6_CTRL = $F0A0-$F0C4 -- a span zerobas never writes (docs/ram-atlas.md, every
+        run), the CF's media-buffer span, which zerobas does not use. Slots 1-5 keep the CF's addresses ($E4CB-$E583).
+        dout_row's body (dout_row_b, disk/fat.asm) returns it for channel 6; dout_blk maps it back to channel 6; an
+        assert keeps CTRL's slots 1-5 below the FAT image. The CF-3300 instead shifts its whole work area ~20 B up under
+        CTRL (scratchpad/AE_s4_ctrllayout.out) -- zerobas's buffers are fixed, so slot 6's address on a CTRL boot is
+        the one divergence. Witness: [AE_s4_ctrl_zb.out](../../scratchpad/AE_s4_ctrl_zb.out) (CTRL boot, six files open, FILES): the OPENs write
+        $E4CB-$E583 and the image from $E594, nothing in $E584-$E593; 🔮 HIT. bootkeys, diskbasic, fcb0, closefail,
+        nobasic, diskguard, dskib, copy, programs, diskfull, asavechan, bdos, dossession, tgtspc green; 103 unit tests.

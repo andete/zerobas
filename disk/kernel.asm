@@ -1834,15 +1834,8 @@ k_55E6:
 ; slots, slot n = (the disk claim) + 62 + 37*(n-1) -- $DEB5.. on a plain boot, $E4CB.. with CTRL held, both measured;
 ; the slot IS the file number. The 50 B rows of DSK_ENGTAB (TXTMAX-based, 15 of them) are gone.
 dout_row:
-                push    af
-                call    dout_slot0          ; HL = slot 0 (37 below slot 1)
-                pop     af
-                ld      de, 37
-drw_lp:
-                add     hl, de
-                dec     a
-                jr      nz, drw_lp
-                ret
+                jp      dout_row_b          ; 🔨 D-COPYSLOW step 3 S4: the body (slot 6's CTRL home) is in
+                                            ; front of $4C29, disk/fat.asm -- this region had no room
 ; verify_body -- BDOS $2E VERIFY (M22a): A = E. Moved here from disk/runtime.asm's
 ; $782B..$7F7C region (D-DISKCARVE, 2026-11-07); this pad was empty and never
 ; entered (scratchpad/padwatch_4ede.out).
@@ -2386,6 +2379,13 @@ dout_pos:
 ; read the wrong bytes).
 dout_blk:
                 push    de
+                push    ix
+                pop     hl
+                ld      de, SLOT6_CTRL      ; 🔨 D-COPYSLOW step 3 S4: CTRL's slot 6 (dout_row_b) is channel 6
+                or      a
+                sbc     hl, de
+                ld      a, 6
+                jr      z, dbk_have
                 call    dout_slot0
                 ex      de, hl              ; DE = slot 0
                 push    ix
@@ -2400,6 +2400,7 @@ dbk_ch:
                 inc     a
                 jr      nc, dbk_ch          ; A = its channel + 1
                 dec     a
+dbk_have:
                 add     a, a
                 ld      e, a
                 ld      d, 0
@@ -5940,6 +5941,9 @@ hrunc_h:
 hrh_him:
     IF DISK_HIMEM + 62 + 6*37 > $DF93
                 db      SIX_FCB_SLOTS_PAST_DOS_RESV_TOP     ; step 1b: the slots end at DOS_RESV_TOP, as the CF's
+    ENDIF
+    IF CTRL_HIMEM + 62 + 5*37 > FAT_IMG                     ; D-COPYSLOW step 3 S4: CTRL's slots 1-5 below the image
+                db      CTRL_SLOTS_1_5_OVERLAP_THE_FAT_IMAGE
     ENDIF
                 push    hl                  ; Disk BASIC's HIMEM, for when init_p2 returns
                 ld      hl, DOS_RESV_TOP - GETWRK_AREA

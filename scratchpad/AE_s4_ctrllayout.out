@@ -1,0 +1,38 @@
+== National_CF-3300   (log /tmp/zerobas/tmp44akltgk)
+   DPB A +19 after each step: boot=$FFFF  dt=$FFFF  mf=$FFFF  o6=$0000  fi=$0000  cl=$0000
+   HIMEM after each step: boot=$E5A9  dt=$E48D  mf=$E48D  o6=$E48D  fi=$E48D  cl=$E48D
+   dt   bytes written in $DE77-$DF93 / $E580-$E59F: $E15D-$E1AC $E277-$E27B $E282 $E384 $E38B $E48D-$E4A5
+   mf   bytes written in $DE77-$DF93 / $E580-$E59F: $DF60 $DF67 $E069 $E070 $E167-$E1AA $E27B $E282 $E384 $E38B
+   o6   bytes written in $DE77-$DF93 / $E580-$E59F: $DF60-$DF64 $DF66 $E069-$E06D $E06F $E172-$E176 $E178 $E27B-$E27F $E281 $E384-$E388 $E38A $E4CB-$EDA9 $EFAA-$F194
+   fi   bytes written in $DE77-$DF93 / $E580-$E59F: $E5A9-$EDA9 $EFAA-$F194
+   cl   bytes written in $DE77-$DF93 / $E580-$E59F: $DF60 $DF66-$DF67 $DF69 $E069 $E06F-$E070 $E072 $E172 $E178-$E179 $E17B $E27B $E281-$E282 $E284 $E384 $E38A-$E38B $E38D $E4DB-$E4E3 $E4E5-$E4EA $E4EC-$E4EE $E500-$E508 $E50A-$E50F $E511-$E513 $E525-$E52D $E52F-$E534 $E536-$E538 $E54A-$E552 $E554-$E559 $E55B-$E55D $E56F-$E577 $E579-$E57E $E580-$E582 $E594-$E59C $E59E-$E5A3 $E5A5-$E5A7 $E5A9-$E5AB $E5B7-$E5C0 $EC80-$EC89 $ECA0-$ECA9 $ECC0-$ECC9 $ECE0-$ECE9 $ED00-$ED09 $ED20-$ED29 $EDAA
+   dt   $C1A0-$C1FF:9592  $F230-$F23F:1  $F320-$F32F:4  $F350-$F37F:9
+   mf   $DC30-$DC7F:4083134  $DD40-$DD5F:19  $DE50-$DE5F:3
+   o6   $DBD0-$DC7F:3737738  $DD20-$DD5F:56  $DE50-$DE5F:6  $F190-$F1CF:335  $F220-$F24F:28  $F2B0-$F30F:349  $F330-$F33F:45  $F350-$F35F:26
+   fi   $DBE0-$DC7F:4024016  $DD40-$DD5F:2  $F190-$F1CF:254  $F230-$F24F:5  $F2B0-$F30F:261  $F330-$F33F:4  $F350-$F35F:4
+   cl   $DBD0-$DC7F:2831900  $DD40-$DD5F:4  $DE50-$DE6F:7  $F1B0-$F1CF:494  $F230-$F24F:66  $F2B0-$F30F:450  $F330-$F33F:24
+   by CF span (all steps): below B's image=0  B's FAT image=0  A's FAT image=0  dir buf=0  data buf=0  mount buf=22  DPB + after=1083  fixed area=1769
+   final screen: FOR I=1 TO 6:OPEN "F"+CHR$(48 / +I)+".TXT" FOR OUTPUT AS #I:N / EXT / Ok / FILES / TEST    .BIN HI      .TXT / PROG    .BIN PROG    .BAS / PROG2   .BAS PROG3   .BAS / F1      .TXT F2      .TXT / F3      .TXT F4      .TXT / F5      .TXT F6      .TXT / Ok / CLOSE / Ok / ÿ / color auto  goto  list  run
+
+==========================================================================
+APPARATUS FAILURE -- openMSX preflight: NOTHING WAS MEASURED
+==========================================================================
+  machine : C-BIOS_MSX1_EU_REPACK_DISK
+  config  : /Users/joost/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml
+
+  STALE       build/zerobas-main-eu.rom
+              `make -q build/zerobas-main-eu.rom` says it is out of date w.r.t. its sources
+  STALE       build/disk.rom
+              `make -q build/disk.rom` says it is out of date w.r.t. its sources
+  STALE       build/sub.rom
+              `make -q build/sub.rom` says it is out of date w.r.t. its sources
+
+  FIX: make repack-machine        (rebuilds the ROMs AND reinstalls the
+                                   machine config that points at them)
+
+  A probe booted against this machine would report the absence of the
+  ROM as the absence of the FEATURE -- a whole class of cases failing
+  identically, which reads exactly like a catastrophic regression.
+  Refused instead of measured.  (docs/spec-probe-preflight.md)
+==========================================================================
+

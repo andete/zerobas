@@ -1312,6 +1312,31 @@ dout_slot0:
 dso_add:
                 add     hl, de
                 ret
+; dout_row_b -- dout_row's body (disk/kernel.asm): A = channel 1..6 -> HL = its FCB slot. Clobbers A, DE.
+; 🔨 D-COPYSLOW step 3 S4 / D-CTRLSLOT6 (2026-12-01; Joost "Move slot 6 under CTRL"): with CTRL held at boot (one
+; drive, DRVCNT 1) the CF-3300's slot 6 ($E584-$E5A8) overlaps the FAT image at $E595 -- the CF itself shifts its
+; whole work area 20 B up there (scratchpad/AE_s4_ctrllayout.out), zerobas's buffers are fixed -- so slot 6 lives
+; at SLOT6_CTRL ($F0A0, a span zerobas never writes: docs/ram-atlas.md) on a CTRL boot; slots 1-5 stay the CF's.
+dout_row_b:
+                cp      6
+                jr      nz, drb_n
+                ld      e, a
+                ld      a, (DRVCNT)
+                dec     a                   ; Z: one drive -- CTRL held at power-on
+                ld      a, e
+                jr      nz, drb_n
+                ld      hl, SLOT6_CTRL
+                ret
+drb_n:
+                push    af
+                call    dout_slot0          ; HL = slot 0 (37 below slot 1)
+                pop     af
+                ld      de, 37
+drb_lp:
+                add     hl, de
+                dec     a
+                jr      nz, drb_lp
+                ret
 ; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (D-COPYSLOW 2.4b-5: ASCII LOAD / MERGE / SAVE ,A).
 ; Clobbers A, DE, HL.
 a0_ix:
