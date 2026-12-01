@@ -349,3 +349,22 @@
             (it took 8 as something else), and the program then judges the TPA by a cell zerobas fills differently
             under this boot (no MSXDOS.SYS: $0006? the disk ROM's $4030 / HIMEM?). Next: read which RAM cells it
             consults (RAM reads only) on both machines.
+      📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../scratchpad/AE_cs4_diskcorpus.out), against the 11-28 row set
+      [AE_s1a_diskcorpus.out](../../scratchpad/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
+      frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so
+      with step 4 reverted (not step 4).
+      - [ ] **frayeng2.xsa: A TIMING RACE IN ITS LOADER, FLIPPED BY D-COPYSLOW step 3 S3 (c25c9cb97)** -- 🎚️ TIER 1 —
+            bisected over the ROM commits since 3893d563e in an isolated instance (tools/agent_wt.py; last good 5d91961d4).
+            Black box, zerobas only ([AE_fray_s3race.out](../../scratchpad/AE_fray_s3race.out), [fray_calls_probe.py](../../scratchpad/fray_calls_probe.py)): both builds make the SAME 146
+            BDOS / DSKIO calls with the same registers in and out and the same timestamps, and the same 140 FDC commands, to
+            14.276 s; RAM then differs only by timing. The PC traces split at the return from the last absolute read
+            (P1_BLIT -> the caller) by a few instructions -- S3's added work on the way out -- and the game's own code then
+            takes another branch: on c25c9cb97 it goes on (SETDTA $F400, ABSREAD sector 0 twice, SETDTA $5000), writes
+            $EFEE / $EFEF and calls $4010 with garbage registers (return address $FFFF), SCRMOD 255 -- a crash; on 5d91961d4
+            it sits in a loop at $D0xx in SCREEN 0. NEITHER is the CF-3300's: it is in SCREEN 1, running from RAM, at 10..45 s
+            (scratchpad/screen_timeline.py). So the loader measures something time-dependent (an interrupt or JIFFY count
+            across the load?) and zerobas's disk path is far enough from the CF's speed that one side of the race is
+            missed either way; the 11-28 BOTH-RUN was the classifier's, not the CF's state. Next: which RAM cells the game
+            reads between 14.27 and 14.30 s (read watchpoints on $FC9E JIFFY, the VDP status reads -- RAM / I/O only), on
+            zerobas; the CF-3300 side only as screen and RAM, never a PC.
+      - [ ] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447); not yet bisected.
