@@ -948,16 +948,16 @@ MRG_PTR         equ     $F7B4   ; MERGE: write cursor into LINEBUF for the curre
 ; Random-access (FIELD/LSET/RSET) transient parse/store scratch (Phase 2c slice 1).
 ; All dead outside a single FIELD or LSET/RSET statement. Free $E019.. gap below
 ; CURPTR ($E020). See basic/field.asm + PROVENANCE.md §random-access records.
-FLD_CUROFF      equ     $EEC3   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
+FLD_CUROFF      equ     $EFCF   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
                                 ; D-FLDDESC (2026-10-17): an ADDRESS now, which
                                 ; FIELD writes into each variable's descriptor; it
                                 ; was an offset into FSECTOR_BUF, which FLD_TAB kept.
                                 ; (FLD_CHAN, $EEC5, the channel being fielded, went
                                 ; with FLD_TAB: FIELD bounds the list by FLD_END and
                                 ; LSET / RSET no longer have a FIELDed arm to flag.)
-LRSET_JUST      equ     $EEC6   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
-LRSET_W         equ     $EEC7   ; DISK-ONLY: LSET/RSET: destination field width (1)
-LRSET_DEST      equ     $EEC8   ; DISK-ONLY: LSET/RSET: destination ADDRESS of the store (2). (2 B)
+LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
+LRSET_W         equ     $EFD2   ; DISK-ONLY: LSET/RSET: destination field width (1)
+LRSET_DEST      equ     $EFD3   ; DISK-ONLY: LSET/RSET: destination ADDRESS of the store (2). (2 B)
                                 ; D-LRVAR renamed this from LRSET_OFF (same address,
                                 ; 0 RAM): it held the field's OFFSET while the only
                                 ; destination was FSECTOR_BUF + off, but a
@@ -3082,10 +3082,15 @@ CONTVALID       equ     $F736   ; 1 = a CONT resume point is valid (1)
 ; under `di`, and dead afterwards; free page-3 RAM in the $E0D5..$E0FF gap
 ; (between CONT state and LINEBUF). RDSLT clobbers AF/BC/DE, so the slot id and
 ; INIT address are held here across reads rather than in registers.
-SCAN_PRIM       equ     $EF42   ; BOOT-ONLY: primary slot currently being scanned (1)
-SCAN_SLOT       equ     $EF43   ; BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1)
-SCAN_INIT       equ     $EF44   ; BOOT-ONLY: candidate ROM's INIT entry address (2)
-SCAN_IY         equ     $EF46   ; BOOT-ONLY: CALSLT slot word: high byte = slot (IYh) (2)
+; 🔨 D-COPYSLOW step 2 B5 (2026-12-01; Joost "No buffer; BASIC cells there"): the Disk-BASIC / boot cells
+; (SCAN_*, DISK_FCB, FCH_RECLENS, GP_SRC / LEFT / RECNO, FLD_CUROFF, LRSET_*, COPY_*, DSV_*, FMT_RESULT,
+; FILES_ENTIDX) left $ED95-$EF94 -- the CF-3300's file-data buffer, SECTOR_BUF's target (B6) -- for
+; $EF95-$EFEB, where zerobas keeps no media-check buffer; each group's layout kept (GP_RECNO now follows
+; GP_LEFT directly). scratchpad/copyslow_buffers_plan.md §2.
+SCAN_PRIM       equ     $EF95   ; BOOT-ONLY: primary slot currently being scanned (1)
+SCAN_SLOT       equ     $EF96   ; BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1)
+SCAN_INIT       equ     $EF97   ; BOOT-ONLY: candidate ROM's INIT entry address (2)
+SCAN_IY         equ     $EF99   ; BOOT-ONLY: CALSLT slot word: high byte = slot (IYh) (2)
 ; Disk filename scratch (the disk loader/saver verbs). Built by parse_disk_fcb;
 ; the loader-side FAT12 engine (basic/fat.asm) consumes the 8.3 NAME field directly
 ; — fat_find / fat_dir_create take an 11-byte name pointer, no FCB needed. The +0
@@ -3095,7 +3100,7 @@ SCAN_IY         equ     $EF46   ; BOOT-ONLY: CALSLT slot word: high byte = slot 
 ; scratch and clear of the FAT engine's buffers (page $E5+). The "FCB" name is
 ; retained for continuity with the parser; only the NAME field is load-bearing now.
 ; See basic/PROVENANCE.md §disk-BLOAD scratch FCB / §disk DSKIO host engine.
-DISK_FCB        equ     $EF48   ; DISK-ONLY: scratch name block ($E0DB.., 12 bytes)
+DISK_FCB        equ     $EF9B   ; DISK-ONLY: scratch name block ($E0DB.., 12 bytes)
 DISK_FCB_DRV    equ     DISK_FCB        ; +0: drive code (0=default,1=A,2=B); read only by the FCB header stamp (D-FCBHDR)
 DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 ; Disk-ROM slot id recorded by the INIT scan (initext.asm) when it inits an
@@ -3209,8 +3214,8 @@ CAS_WCNT        equ     $F739   ; cassette ASCII save: bytes buffered in the
 ; SAVE/BSAVE). DSV_PTR / DSV_END drive do_save's program-image source walk and
 ; disk_putword's word-emit (the FAT12 engine's own write buffering lives in its
 ; FWR_* scratch, basic/fat.asm — NOT here).
-DSV_PTR         equ     $EF59   ; DISK-ONLY: SAVE: current source byte pointer (2)
-DSV_END         equ     $EF5B   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
+DSV_PTR         equ     $EFE6   ; DISK-ONLY: SAVE: current source byte pointer (2)
+DSV_END         equ     $EFE8   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
 ; Tape CSAVE / BSAVE write scratch (page $E0, $E0F1.. gap; dead outside a tape
 ; CSAVE/BSAVE). All state lives in RAM — TAPOUT clobbers every register, so no
 ; register can survive a TAPOUT call.
@@ -3243,7 +3248,7 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
 ; pack slice 2 §11.6), so no fresh claim is available. Both are RAM, so visible
 ; from main (page-1 resident stub) and the sub-ROM page-1 tenant alike.
                                 ; D-WSZERO S9b: a literal, was `equ TSV_CNT` (a disk-only twin)
-FMT_RESULT      equ     $EF62 ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
+FMT_RESULT      equ     $EFEA ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
                                 ; D-WSZERO S9b: a literal, was `equ TSV_NAME` (a disk-only twin)
 ; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result -- error-
 ; handling S2b's RESUME NEXT (docs/spec-basic-error-handling-s2b-packet.md
@@ -3264,7 +3269,7 @@ SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
 ; the $E0FC.. gap below LINEBUF ($E100). The dir-walk position lives in the
 ; fat.asm FAT_DIRSEC/FAT_DIRREM scratch; only the per-sector entry index needs a
 ; home that survives the CHPUT register clobber.
-FILES_ENTIDX    equ     $EF63   ; DISK-ONLY: FILES: dir entry index 0..15 within a sector (1)
+FILES_ENTIDX    equ     $EFEB   ; DISK-ONLY: FILES: dir entry index 0..15 within a sector (1)
 ; Sequential file-channel state (Phase 2). A SINGLE open channel for now (the
 ; loader/file engine has one global FREAD_*/FWR_* state); a MAXFILES channel table
 ; is a later sub-item. FCH_NUM/FCH_MODE persist across statements (OPEN … : LINE
@@ -4273,11 +4278,11 @@ PU_DEC          equ     BUFTX + 4   ; PRINT USING `.`: decimal places requested 
 ; ⚠️ D-FCH §3.2: with FCH_CEIL=15 the repack array is 32 B and would run over
 ; GP_RECLEN/OO_RECLEN_CHAN/FILES_HASPAT/CAS_WANT at $F006..; it moves into the
 ; same freed $EA00 page-3 window as FCH_MODES.
-FCH_RECLENS     equ     $EE4D   ; DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~
+FCH_RECLENS     equ     $EFA7   ; DISK-ONLY: 32 B ($EFA7..$EFC6). ~~$EA92..$EAFF free (110 B)~~
                                 ; \U0001f534 STALE SINCE D-DEFFN: $EA9C..$EB00 is FN_PAREA
                                 ; (tools/ram_map.py). A comment claiming free RAM is a
                                 ; claim; the band below was ASKED of the machine.
-GP_RECNO        equ     $EE7D   ; DISK-ONLY: 4 B ($EE7D..$EE80): GET / PUT's record number,
+GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
                                 ; 1-based, 32 bits (D-RECBIG 2026-11-04: the CF-3300's
                                 ; record is 1 .. 2^32-1). Written by disk.rom's
                                 ; rnd_parse / hk_dget, read nowhere else. Its place
@@ -4661,9 +4666,9 @@ CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
 ; D-COPY (2026-09-11): COPY "src" TO "dst" keeps the SOURCE name and what fat_find
 ; said about it across the destination's delete/create, which reuse DISK_FCB_NAME
 ; and clobber FAT_FIRSTCLUS/FAT_FILESIZE. 17 B from the band below.
-COPY_SRC        equ     $EEEE   ; DISK-ONLY: the source's 11-byte 8.3 name field
-COPY_CLUS       equ     $EEF9   ; DISK-ONLY: the source's first cluster (word)
-COPY_LEFT       equ     $EEFB   ; DISK-ONLY: bytes still to copy (4-byte LE)
+COPY_SRC        equ     $EFD5   ; DISK-ONLY: the source's 11-byte 8.3 name field
+COPY_CLUS       equ     $EFE0   ; DISK-ONLY: the source's first cluster (word)
+COPY_LEFT       equ     $EFE2   ; DISK-ONLY: bytes still to copy (4-byte LE)
 ; D-SCREDIT (docs/spec-basic-screditor.md): read_line's marshalling to the readline
 ; tenant, 6 B from the same band.
 ; 🔁 D-BOOTCELLS step 3 (2026-11-25): RL_HL / RL_ROW0 / RL_COL0 hold the editor's state at
@@ -4710,8 +4715,8 @@ FN_FST          equ     $F6E6   ; tenant -> main: 0 = frame saved, 1 = pool full
 ; aliasing shape this tree keeps paying for. $EA3A is watched by
 ; `make ramfree-acceptance`, which fills every declared span and runs nine
 ; subsystems over it -- so "nothing else writes here" is a measurement.
-GP_SRC          equ     $EE77   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
-GP_LEFT         equ     $EE79   ; DISK-ONLY: record bytes still to move, ends $EA3E (2 B)
+GP_SRC          equ     $EFC7   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
+GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move, ends $EA3E (2 B)
 ; --- D-PARTIAL: COLOR's shadow colour pair (2026-09-08) ----------------------
 ; `COLOR 7,99` must leave the foreground UNCHANGED: both references reject the
 ; statement ATOMICALLY, and zerobas stored each component as it validated it.

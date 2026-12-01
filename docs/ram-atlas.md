@@ -272,7 +272,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
 | `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
-| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO |
+| `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
 | `$EE8D-$EE8D` | 1 |   | H:D D:DR | H:D | H:D D:DR |   |   |   |   |  |
 | `$EE8E-$EE90` | 3 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
@@ -295,19 +295,14 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EEB6-$EEB6` | 1 |   | I:MD H:D D:DR | I:MD | I:M H:D D:DR | I:M |   |   |   |  |
 | `$EEB7-$EEBF` | 9 |   | I:M H:D D:DR | I:M | I:MD H:D D:DR | I:MD |   |   |   |  |
 | `$EEC0-$EEC0` | 1 |   | I:MD H:D D:DR | I:MD | I:MD H:D D:DR | I:MD |   |   |   |  |
-| `$EEC1-$EEC4` | 4 |   | I:MD H:D D:DR | I:MD | b:D I:D H:D D:DR | b:D I:D |   |   |   | FLD_CUROFF |
-| `$EEC5-$EEC9` | 5 |   | I:MD H:D D:DR | I:MD | b:D H:D D:DR | b:D |   |   |   | LRSET_JUST, LRSET_W, LRSET_DEST |
+| `$EEC1-$EEC4` | 4 |   | I:MD H:D D:DR | I:MD | b:D I:D H:D D:DR | b:D I:D |   |   |   |  |
+| `$EEC5-$EEC9` | 5 |   | I:MD H:D D:DR | I:MD | b:D H:D D:DR | b:D |   |   |   |  |
 | `$EECA-$EECD` | 4 |   | b:D I:D H:D D:DR | b:D I:D | b:D H:D D:DR | b:D |   |   |   |  |
 | `$EECE-$EEDF` | 18 |   | b:D H:D D:DR | b:D | b:D H:D D:DR | b:D |   |   |   |  |
 | `$EEE0-$EEE0` | 1 |   | b:D H:D D:DR | b:D | H:D D:DR |   |   |   |   |  |
-| `$EEE1-$EF14` | 52 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | COPY_SRC, COPY_CLUS, COPY_LEFT |
+| `$EEE1-$EF14` | 52 |   | H:D D:DR |   | H:D D:DR |   |   |   |   |  |
 | `$EF15-$EF15` | 1 |   | H:D D:DR |   | H:D D:D |   |   |   |   |  |
-| `$EF16-$EF41` | 44 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
-| `$EF42-$EF43` | 2 |   | H:D D:D |   | H:D D:D |   |   | I:M | I:M | SCAN_PRIM, SCAN_SLOT |
-| `$EF44-$EF47` | 4 |   | H:D D:D |   | H:D D:D |   |   |   |   | SCAN_INIT, SCAN_IY |
-| `$EF48-$EF48` | 1 |   | H:D D:D |   | H:D D:D |   |   | H:D | H:D | DISK_FCB/DISK_FCB_DRV, DK_FCB_DRV |
-| `$EF49-$EF53` | 11 |   | H:D D:D |   | H:D D:D |   |   |   | H:D B:D | DISK_FCB_NAME |
-| `$EF54-$EF7E` | 43 |   | H:D D:D |   | H:D D:D |   |   |   |   | DSV_PTR, DSV_END, FMT_RESULT, FILES_ENTIDX |
+| `$EF16-$EF7E` | 105 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
 | `$EF7F-$EF7F` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   | I:D | I:D |  |
 | `$EF80-$EF82` | 3 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | I:D | I:D |  |
 | `$EF83-$EF83` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   |  |
@@ -315,15 +310,20 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EF85-$EF89` | 5 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
 | `$EF8A-$EF8A` | 1 |   | H:D D:D |   | I:D H:D D:D | I:D |   |   |   |  |
 | `$EF8B-$EF8B` | 1 |   | I:D H:D D:D | I:D | H:D D:D |   |   |   |   |  |
-| `$EF8C-$EF95` | 10 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
-| `$EF96-$EFA8` | 19 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$EFA9-$EFA9` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$EFAA-$EFAD` | 4 |   | I:D H:D | I:D B:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$EFAE-$EFAE` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   |  |
-| `$EFAF-$EFB3` | 5 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$EFB4-$EFB4` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   |  |
-| `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   |  |
-| `$EFB6-$EFFD` | 72 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
+| `$EF8C-$EF94` | 9 |   | H:D D:D |   | H:D D:D |   |   |   |   |  |
+| `$EF95-$EF95` | 1 |   | H:D D:D |   | H:D D:D |   |   | I:M | I:M | SCAN_PRIM |
+| `$EF96-$EF96` | 1 |   | H:D | B:D | H:D D:D |   |   | I:M | I:M | SCAN_SLOT |
+| `$EF97-$EF9A` | 4 |   | H:D | B:D | H:D D:D |   |   |   |   | SCAN_INIT, SCAN_IY |
+| `$EF9B-$EF9B` | 1 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | DISK_FCB/DISK_FCB_DRV, DK_FCB_DRV |
+| `$EF9C-$EFA6` | 11 |   | H:D | B:D | H:D D:D |   |   |   | H:D B:D | DISK_FCB_NAME |
+| `$EFA7-$EFA8` | 2 |   | H:D | B:D | H:D D:D |   |   |   |   | FCH_RECLENS |
+| `$EFA9-$EFA9` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in FCH_RECLENS) |
+| `$EFAA-$EFAD` | 4 |   | I:D H:D | I:D B:D | I:D H:D D:D | I:D |   |   |   | (in FCH_RECLENS) |
+| `$EFAE-$EFAE` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in FCH_RECLENS) |
+| `$EFAF-$EFB3` | 5 |   | H:D | B:D | H:D D:D |   |   |   |   | (in FCH_RECLENS) |
+| `$EFB4-$EFB4` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in FCH_RECLENS) |
+| `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in FCH_RECLENS) |
+| `$EFB6-$EFFD` | 72 |   | H:D | B:D | H:D D:D |   |   |   |   | GP_SRC, GP_LEFT, GP_RECNO, FLD_CUROFF, LRSET_JUST, LRSET_W, LRSET_DEST, COPY_SRC, COPY_... |
 | `$EFFE-$F018` | 27 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | P1_BLIT |
 | `$F019-$F047` | 47 |   | H:D | B:D | H:D D:D |   |   |   |   | FLD_END |
 | `$F048-$F051` | 10 |   | H:D | B:D | H:D D:D |   |   |   | H:M |  |

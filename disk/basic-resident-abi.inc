@@ -24,7 +24,7 @@ ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 STRSCR equ 0F55EH   ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
 FN_RESUME equ 0F6BCH   ; D-FNEXPR: cursor past a filename expr (2 B) -- published TEMP2 (D-WSZERO)
 DISKOP_STATUS equ 0FCAEH   ; tenant -> main: the disposition (1 B)
-DISK_FCB_NAME equ 0EF49H   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
+DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FILES_HASPAT equ 0F09DH   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
 FPERR equ 0F7B9H   ; runtime numeric-error flag: 0 none / 1 overflow / (1 B)
@@ -41,18 +41,18 @@ TXTTAB equ 0F676H   ; sysvar: pointer to the BASIC text base
 TXTMAX equ 0E7ADH   ; NOT-A-CELL: the text ceiling (= the workspace floor)
 TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 PRGEND equ 0FC96H   ; addr of the $0000 end-of-program marker (2 bytes)
-DSV_PTR equ 0EF59H   ; DISK-ONLY: SAVE: current source byte pointer (2)
-DSV_END equ 0EF5BH   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
+DSV_PTR equ 0EFE6H   ; DISK-ONLY: SAVE: current source byte pointer (2)
+DSV_END equ 0EFE8H   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
 DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran -- D-DRVCOUNT)
 CURPTR equ 0F7BCH   ; current load pointer (2 bytes) -- SWPTMP+0
 EXECPTR equ 0F7C0H   ; execution address   (2 bytes) -- SWPTMP+4
 VRAM_FLAG equ 0F664H   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle (D-WSZERO s6)
 ENDPTR equ 0F7BEH   ; final load address  (2 bytes) -- SWPTMP+2
 BL_OFS equ 0F69FH   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- published TEMP8 (D-WSZERO; was SW_ADDR's)
-COPY_SRC equ 0EEEEH   ; DISK-ONLY: the source's 11-byte 8.3 name field
-COPY_CLUS equ 0EEF9H   ; DISK-ONLY: the source's first cluster (word)
-COPY_LEFT equ 0EEFBH   ; DISK-ONLY: bytes still to copy (4-byte LE)
-FILES_ENTIDX equ 0EF63H   ; DISK-ONLY: FILES: dir entry index 0..15 within a sector (1)
+COPY_SRC equ 0EFD5H   ; DISK-ONLY: the source's 11-byte 8.3 name field
+COPY_CLUS equ 0EFE0H   ; DISK-ONLY: the source's first cluster (word)
+COPY_LEFT equ 0EFE2H   ; DISK-ONLY: bytes still to copy (4-byte LE)
+FILES_ENTIDX equ 0EFEBH   ; DISK-ONLY: FILES: dir entry index 0..15 within a sector (1)
 LPTPOS equ 0F415H   ; printer head column, 0-based (1)
 FCH_ACTIVE equ 0F733H   ; channel live in the engine globals, 0 = none (1)
 FCH_MODES equ 0F71CH   ; 16 B ($F71C..$F72B)
@@ -64,8 +64,8 @@ FCH_RECMAX equ 00100H   ; the largest record (the OPEN LEN= domain is 1..256)
 DOUT_FLG equ 00027H   ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
 DOUT_RFULL equ 00000H   ; bit: the record is full and not yet written
 DOUT_DEAD equ 00001H   ; bit: a CLOSE failed; the next CLOSE frees it
-FCH_RECLENS equ 0EE4DH   ; DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~
-GP_RECNO equ 0EE7DH   ; DISK-ONLY: 4 B ($EE7D..$EE80): GET / PUT's record number,
+FCH_RECLENS equ 0EFA7H   ; DISK-ONLY: 32 B ($EFA7..$EFC6). ~~$EA92..$EAFF free (110 B)~~
+GP_RECNO equ 0EFCBH   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
 GP_SEC equ 0F07BH   ; DISK-ONLY: file logical-sector index of the record (2)
 GP_WITHIN equ 0F07DH   ; DISK-ONLY: byte offset of the record within its sector (0/256, 2) (2 B)
 GP_CLUS equ 0F07FH   ; DISK-ONLY: current cluster during the chain walk (2)
@@ -74,17 +74,17 @@ GP_SECINCL equ 0F083H   ; DISK-ONLY: sector index within the final cluster (1)
 GP_PHYS equ 0F084H   ; DISK-ONLY: resolved absolute physical sector (2)
 GP_FLAGS equ 0F088H   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
 GP_RECLEN equ 0F09AH   ; DISK-ONLY: active channel's record length (word), loaded per calc
-GP_SRC equ 0EE77H   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
-GP_LEFT equ 0EE79H   ; DISK-ONLY: record bytes still to move, ends $EA3E (2 B)
+GP_SRC equ 0EFC7H   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
+GP_LEFT equ 0EFC9H   ; DISK-ONLY: record bytes still to move, ends $EA3E (2 B)
 FCH_RDMODE equ 0F6A6H   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
 STRMAX equ 000FFH   ; repack build: string heap (slice-4a §8)
-LRSET_JUST equ 0EEC6H   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
+LRSET_JUST equ 0EFD1H   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
 MIDS_DEST equ 0F65EH   ; MID$ statement: the target descriptor's address (2 B)
 EQ_TOKEN equ 000EFH   ; '='
-FLD_CUROFF equ 0EEC3H   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
+FLD_CUROFF equ 0EFCFH   ; DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2)
 FLD_END equ 0F019H   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 RVDESC equ 0F698H   ; [len:1][ptr:2] scratch descriptor (3 B)
-FMT_RESULT equ 0EF62H   ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
+FMT_RESULT equ 0EFEAH   ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
 LINEBUF equ 0F55EH   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
 SUBROM_ENTRY_BASE_P1 equ 04010H   ; sub-ROM page-1 jp-table base
 SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (CALL FORMAT eviction, sub/

@@ -985,3 +985,13 @@
         nobasic, bdos-cfhost, bdos, dossession, bootkeys, diskguard, dskio, diskbasic, programs, copy, p1dta, p1multi,
         fdcmasked, diskfull, ramatlas (re-measured); test_getdpb, test_bdosbasic, test_p1rdblk; ram-map-check (self-test
         incl.), diskrom-abi-check, walls, dead code.
+      🔨 **STEP 2 B5 (2026-12-01): THE 87 B OF DISK-BASIC / BOOT CELLS -> $EF95-$EFEB** (Joost "No buffer; BASIC cells
+        there") -- main's equates (basic/sysvars.inc), each group's layout kept: SCAN_* $EF95-$EF9A, DISK_FCB (+ name)
+        $EF9B-$EFA6, FCH_RECLENS $EFA7, GP_SRC / LEFT / RECNO $EFC7-$EFCE (the 2 B gap before RECNO dropped), FLD_CUROFF
+        $EFCF, LRSET_* $EFD1-$EFD4, COPY_SRC / CLUS / LEFT $EFD5-$EFE5, DSV_PTR / END $EFE6-$EFE9, FMT_RESULT $EFEA,
+        FILES_ENTIDX $EFEB. $ED95-$EF94 (SECTOR_BUF's target) now holds no declared cell. Main / sub / disk operands
+        change (the ABI regenerated); the diskless floor holds (38 DISK-ONLY names in [TXTMAX, TXTMAX_NODISK)). Subject
+        suites green: nodisk, floorcensus, wszero, nobasic, bdos, bdos-cfhost, bdosf37d, dossession, copy, catcopy,
+        wcache, p1dta, p1multi, fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, asavechan,
+        diskfull, dskio, savedate, loaddi, ramatlas (re-measured); test_open_len, test_field, test_loadbase, test_wildcard,
+        test_bootdate and 11 more; ram-map-check, diskrom-abi-check, walls.
