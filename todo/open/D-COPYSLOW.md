@@ -1159,3 +1159,22 @@
         replaces test_fat_alloc_hint.py; test_wrblk_extend's extend case now expects 7 after 6 (its header always said
         so). Suites green: bdos, copy, catcopy, diskfull, wrblkalt, seqmix, seqwmode, diskbasic, programs, wcache,
         savedate, dossession, nobasic, bdos-cfhost, asavechan, dskfmt, allocorder; 103 unit-test files.
+      🔨 **STEP 4 (2026-12-01): THE WHOLE-SECTOR WRBLK SKIPS ITS PRE-READ.** Implemented by an agent in a worktree (static
+        checks and unit tests only; no emulator run). wrblk_read_or_extend_sector's last step is wroe_read
+        (disk/runtime.asm, in front of the $7F7C pin, 23 B): when the pass starts on a sector boundary (WRBLK_REC AND
+        511 = 0) with WRBLK_CNT >= 512, the sector is not read -- FAT_CLUSSEC + 1 only -- and wrblk_body fills SECTOR_BUF
+        from the DTA (dta_chunk, P1_BLIT unchanged) and writes it. A pass starting mid-sector or ending before the
+        sector's end reads as before, a freshly allocated sector included (its bytes past the record the disk's). The
+        test is the target's, so a multi-step walk (an empty file's head walk, an extension's gap) skips the passed
+        sectors' reads too -- nothing used them. DBUF_TAG: a skip leaves it alone, and the write that follows always
+        goes through DSKIO, which clears it (dbt_clr) before transferring; WRBLK_CURVALID / CURSEC unchanged (a whole
+        pass moves to the next sector; delta = 0 still means SECTOR_BUF holds it); RND_HSEC untouched (the read skipped
+        was read_sector_nh into SECTOR_BUF, never FAT_MBUF). Disk full / write-protect paths unchanged (wroe_ext fails
+        before wroe_read; a protected disk fails on the write as it did after the read). WRZER / WRRND (one 128 B
+        record by wrblk_body) never write a whole sector, so they still read. Disk ROM free 351 -> 328 B; main / sub
+        byte-identical. Tests: test_wrblk_wholesec.py (new: 1024 B at a boundary -> 2 writes, no data read, on an
+        existing and an empty file; 100 B mid-sector -> read, 412 B kept; 300 + 724 B -> only the first read; 600 B on
+        an empty file -> the partly written new sector read); test_wrblk_cursor's 4-record (512 B) call now 0 reads,
+        a 3-record one keeps 1. 🔮 32 KB COPY ~85 R / ~73 W, ~20-25 s; 128 KB ~310 R / ~280 W, ~65-80 s (each skipped
+        read saves the read and most of a revolution before the write). ➡️ the emulator battery (copy, catcopy,
+        wrblkalt, diskfull, wcache's budgets -- reads drop --, dossession, bdos, seqmix, p1write) is not run.

@@ -4387,7 +4387,9 @@ wrblk_loop:
                 rr      l
                 ld      b, h
                 ld      c, l                ; BC = offset >> 9 = sector-in-file
-                call    wrblk_position_sec  ; Cy=0 ok, SECTOR_BUF <- target sector's bytes
+                call    wrblk_position_sec  ; Cy=0 ok, SECTOR_BUF <- target sector's bytes, unless
+                                            ; this pass writes the whole sector (D-COPYSLOW
+                                            ; 2026-12-01: no pre-read, wroe_read in runtime.asm)
                 jp      c, wrblk_full
                 ld      de, (WRBLK_REC)     ; D-DISKREREAD (2026-11-26): one word load, masked in D;
                 ld      a, d                ; `and 1` leaves CF = 0 for the sbc (no `or a`), 3 B
@@ -4497,7 +4499,10 @@ wrblk_finish:                              ; shared tail: M20 dispatcher-flag ru
 ;   out: Cy = 0 ok (SECTOR_BUF holds the target sector's current on-disk bytes --
 ;        a freshly allocated sector reads back whatever is already on the disk,
 ;        "uninitialised", no zero-fill, EXCEPT the delta==0 same-sector case,
-;        where SECTOR_BUF already holds it from the previous call -- no I/O);
+;        where SECTOR_BUF already holds it from the previous call -- no I/O --
+;        and, D-COPYSLOW (2026-12-01), a pass that writes the WHOLE sector
+;        (WRBLK_REC on a sector boundary, WRBLK_CNT >= 512): no read at all,
+;        SECTOR_BUF unchanged, every byte of it about to be the caller's);
 ;        Cy = 1 = disk full / I/O error
 ;        (the old WRBLK_RECSEC record-in-sector output died with D-WRBLKRS;
 ;        the cell is wrblk_seek's sector-in-cluster now)
@@ -4584,8 +4589,9 @@ wpe_walk:
 ; produced; also seeds FAT_FIRSTCLUS when the allocation is the file's very first
 ; cluster (empty file), so a LATER call in the same wrblk_body loop (re-fat_opens
 ; every record) walks the newly-grown chain correctly.
-;   out: Cy = 0 ok (SECTOR_BUF holds the sector's current on-disk bytes); Cy = 1 =
-;        disk full / I/O error
+;   out: Cy = 0 ok (SECTOR_BUF holds the sector's current on-disk bytes -- not read,
+;        D-COPYSLOW 2026-12-01, when the pass writes the whole sector: wroe_read);
+;        Cy = 1 = disk full / I/O error
 wrblk_read_or_extend_sector:
                 ld      hl, (FAT_CURCLUS)
                 ld      (WRBLK_PREVCLUS), hl
@@ -4629,7 +4635,10 @@ wroe_have_valid:
                 ; stack, so this enters at the TOP. The same work: the cluster is
                 ; valid here and FAT_CLUSSEC < FAT_SECPERCLUS (fat_advance or the
                 ; new cluster left it 0), so the body's own checks pass through.
-                jp      fat_read_file_sector
+                ; D-COPYSLOW (2026-12-01): the whole-sector write skips its pre-read --
+                ; wroe_read (disk/runtime.asm) reads only when the pass leaves some of
+                ; the sector's bytes unwritten.
+                jp      wroe_read
 
 ; wrblk_mul_rr_rs — WRBLK_MULACC(32-bit LE, WBUF+500) := RR(24-bit, ix+33..35) *
 ; RS(16-bit, WRBLK_RS). Classic LSB-first shift-add multiply, 24 iterations: a

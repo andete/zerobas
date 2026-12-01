@@ -98,10 +98,28 @@ def run():
     # ONCE for all 4 records (wpe_same elides the other 3 -- no re-walk-from-
     # head per record, which pre-M29 would have re-read it 4 times = 1+2+3+4
     # positioning reads instead of 1).
+    # D-COPYSLOW (2026-12-01): the whole-sector write skips its pre-read. Since
+    # D-WRBLKRS the 4 records are ONE 512-byte transfer starting on the sector's
+    # boundary, so every byte of the sector is the caller's: NO read (it was 1).
     data_sector = (5 - 2) + 4  # FIRSTDATA + (cluster-2), per this Disk's geometry
     data_reads = counts["read_secs"].count(data_sector)
+    check(data_reads == 0,
+          f"  data sector read {data_reads}x for 4 records filling the sector (want 0: whole sector)")
+    # ... and 3 records (384 B) leave the sector's tail unwritten: read ONCE, and
+    # its last 128 bytes keep the disk's.
+    m = new_machine()
+    disk = Disk("DATA.BIN", first_cluster=5, size=512, chain_links=[(5, EOC)])
+    counts = install_counting(disk, m)
+    setup_fcb(m, "DATA.BIN", rs=128, rr=0, disk=disk)
+    for i, pat in enumerate(patterns):
+        m.poke(dta + i * 128, pat)
+    cpu = m.call("wrblk_body", de=FCB, hl=3)
+    check(cpu.a == 0, f"sequential same-sector 3-record write: A={cpu.a} (want 0)")
+    data_reads = counts["read_secs"].count(data_sector)
     check(data_reads == 1,
-          f"  data sector read {data_reads}x across 4 same-sector records (want 1x, not 4x)")
+          f"  data sector read {data_reads}x across 3 same-sector records (want 1x, not 3x)")
+    check(bytes(disk.data[base + 384: base + 512]) == bytes([0xAA] * 128),
+          "  the sector's unwritten last 128 bytes keep the disk's")
     # D-COPYSLOW step 3 S1 (2026-12-01): the mount also reads the whole FAT into the
     # RAM image (SECPERFAT sectors), once -- fixed overhead, not per record.
     from test_wrblk_body_e2e import SECPERFAT  # noqa: E402
