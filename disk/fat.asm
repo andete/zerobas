@@ -682,6 +682,12 @@ frg_pass:
 hk_finp:
                 call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / FAT_FILESIZE
                 jp      c, hfa_nf           ; 53, pending
+                call    din_open
+                jp      hfm_ok              ; status 0 (kernel.asm)
+; din_open -- the found file's INPUT state into the FCB at IX (OPEN FOR INPUT's, and since D-COPYSLOW
+; 2.4b-5 S6c ASCII LOAD / MERGE's on FCB #0): +26 the first cluster, +16..19 the size, the block's
+; read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC, DE, HL.
+din_open:
                 ld      hl, (FAT_FIRSTCLUS)
                 ld      (ix+26), l
                 ld      (ix+27), h
@@ -692,11 +698,10 @@ hk_finp:
                 inc     hl
                 inc     hl
                 ld      (hl), 255           ; +6 at the last index: the first fetch fills
-                call    din_peek            ; ... and reads one ahead, as the CF-3300's
+                jp      din_peek            ; ... and reads one ahead, as the CF-3300's
                                             ; OPEN does (its header after OPEN: +3 = the
                                             ; first byte); a failed read stays pending for
                                             ; the next one (a fetch at 255 retries the fill)
-                jp      hfm_ok              ; status 0 (kernel.asm)
 
 ; din_lofloc -- A = C = 6 LOF / 8 LOC (S10.E, 2026-10-19): the live channel's
 ; value straight from its FCB row, for a DISK channel in any mode -- INPUT,
@@ -1374,27 +1379,8 @@ dout_slot0:
 dso_add:
                 add     hl, de
                 ret
-; f0_fill -- 🔨 D-COPYSLOW 2.4b-5 S6b (2026-12-01): FCB #0 (dout_slot0) for the file a LOAD / SAVE-family
-; statement just found or made, as the CF-3300 fills it in every one of them (SAVE, SAVE ,A, LOAD, ASCII
-; LOAD, MERGE, BSAVE, BLOAD: scratchpad/AE_bfiles_kind2.out; Joost 2026-12-01 "Yes, match footprint"):
-; dop_fill's drive / name / zeros / RS = 1, and +25 the root index of the entry fat_find /
-; fat_dir_create left in FWR_DIRSEC / DIROFF (dout_dirpos). No reader yet: the size and clusters come
-; with the channel #0 reader / writer (S6c / S6d). Every register kept but AF.
-f0_fill:
-                push    ix
-                push    hl
-                push    de
-                push    bc
-                call    dout_slot0
-                push    hl
-                pop     ix                  ; IX = FCB #0
-                call    dop_fill
-                call    dout_dirpos         ; +25
-                pop     bc
-                pop     de
-                pop     hl
-                pop     ix
-                ret
+; (f0_fill -- FCB #0 for a LOAD / SAVE-family statement -- sits in front of $8000, disk/runtime.asm: S6c
+; needed this region's bytes for din_open.)
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

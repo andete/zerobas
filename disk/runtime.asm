@@ -981,4 +981,25 @@ conout_emit_e:
                                             ; loader (D-CONCOL's corpus run, scratchpad/AE_concol_diskcorpus.out)
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
+; f0_fill -- 🔨 D-COPYSLOW 2.4b-5 S6b (2026-12-01): FCB #0 (dout_slot0) for the file a LOAD / SAVE-family
+; statement just found or made, as the CF-3300 fills it in every one of them (SAVE, SAVE ,A, LOAD, ASCII
+; LOAD, MERGE, BSAVE, BLOAD: scratchpad/AE_bfiles_kind2.out; Joost 2026-12-01 "Yes, match footprint"):
+; dop_fill's drive / name / zeros / RS = 1, and +25 the root index of the entry fat_find /
+; fat_dir_create left in FWR_DIRSEC / DIROFF (dout_dirpos). No reader yet: the size and clusters come
+; with the channel #0 reader / writer (S6c / S6d). Every register kept but AF.
+f0_fill:
+                push    ix
+                push    hl
+                push    de
+                push    bc
+                call    dout_slot0
+                push    hl
+                pop     ix                  ; IX = FCB #0
+                call    dop_fill
+                call    dout_dirpos         ; +25
+                pop     bc
+                pop     de
+                pop     hl
+                pop     ix
+                ret
                 ds      $8000 - $, $00

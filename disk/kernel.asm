@@ -416,6 +416,13 @@ fcb_rec:
                 rra
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
+; fmt_err -- the motor off, A / F kept (FORMAT's error exit; MOVED here by D-DISKCARVE6 step 3, then
+; in front of $4FB8 by D-COPYSLOW 2.4b-5 S6c).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+                ret
                 ds      $4FB8 - $, $00  ; pad up to the pinned $4FB8 SFIRST entry
 sfirst:
                 jp      sfirst_body     ; -> free-tail: find FIRST matching dir entry (M19)
@@ -3771,6 +3778,10 @@ hk_aopen:
                 ld      a,1
                 jr      c,hka_st            ; 1: not found
                 call    f0_fill             ; FCB #0, as the CF-3300 (S6b)
+                call    dout_slot0          ; 🔨 S6c: the file is CHANNEL #0's, as on the
+                push    hl                  ; CF-3300 -- FCB #0 + block #0 (din_open:
+                pop     ix                  ; +26, the size, one byte read ahead)
+                call    din_open
                 xor     a                   ; 0: open and primed
 hka_st:
                 ld      (DISKOP_STATUS),a
@@ -3793,11 +3804,16 @@ hka_st:
 hk_agetb:
                 ei                          ; D-ASAVEDI: a refill is sector I/O (hk_chin's
                                             ; reason, disk/fat.asm)
-                call    fat_io_getbyte      ; A = byte, CF set = EOF
-                ld      c,a
+                ; 🔨 D-COPYSLOW 2.4b-5 S6c (2026-12-01; Joost "Channel #0, measure FDC"): the byte
+                ; comes from channel #0's record -- FCB #0 + block #0, din_peek / din_take, the
+                ; INPUT channel's own reader -- as the CF-3300 reads an ASCII LOAD / MERGE
+                ; (scratchpad/AE_bfiles_kind3.out: its block #0 fills; AE_fdcchan.out: its
+                ; FDC commands are exactly LINE INPUT#'s). It was fat_io_getbyte from the
+                ; FREAD_* / FAT_CURCLUS cells. A Ctrl-Z is the end, as din_peek's soft end.
+                call    a0_getb             ; C = the byte, CF = the end (in front of $75A5)
                 sbc     a,a                 ; D-DISKREREAD (2026-11-26): the status from the carry, not
-                and     1                   ; a branch, 2 B -- 1 = EOF, 0 = C holds a byte (only CF is
-                                            ; read on return: main's cg_back; fopen_cross re-tests A)
+                and     1                   ; a branch -- 1 = EOF, 0 = C holds a byte (only CF is read
+                                            ; on return: main's cg_back; fopen_cross re-tests A)
                 jr      hka_st              ; D-DISKROOM: hka_st's tail is this one, byte for byte
 
 ; --- hk_format: CALL FORMAT's geometry menu + tenant dispatch, RUNNING IN THE DISK ROM (docs/spec-basic-nodisk.md §9) ---
@@ -4074,12 +4090,7 @@ swr_r:
                 ret     c
                 ex      de, hl              ; past it (or at it): the end
                 ret
-; fmt_err -- the motor off, A / F kept (FORMAT's error exit; MOVED here by D-DISKCARVE6 step 3).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
+; (fmt_err -- FORMAT's error exit -- moved in front of $4FB8 by D-COPYSLOW 2.4b-5 S6c, for this region's bytes.)
                 ds      $5FE5 - $, $00  ; pad to the first free-region kernel entry
                 jp      k_5FE5          ; $5FE5
 ; --- S10.D: the RANDOM record writer, in the free region after the $5FE5 veneer
@@ -8002,6 +8013,19 @@ swr_have:
                 ld      h, a                ; in it: size AND 511
 sh_set:
                 ld      (BDOS_WRBUFLEN), hl
+                ret
+; a0_getb -- hk_agetb's byte (D-COPYSLOW 2.4b-5 S6c): channel #0's next byte, from FCB #0 + block #0 through
+; the INPUT channel's reader (din_peek / din_take). C = the byte, B kept (the measured ABI: BC crosses
+; intact); CF = the end (nothing left, a Ctrl-Z, a failed read -- its code pending). Clobbers A, DE, HL, IX.
+a0_getb:
+                push    bc
+                call    dout_slot0
+                push    hl
+                pop     ix                  ; IX = FCB #0
+                call    din_peek            ; A = the byte, CF = the end
+                call    nc, din_take        ; consumed (A, F kept)
+                pop     bc
+                ld      c,a                 ; (ld keeps CF)
                 ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5

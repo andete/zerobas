@@ -928,3 +928,16 @@
         p1multi, fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, ramatlas acceptance;
         test_fat_read_file_sector, test_wrblk_extend / body_e2e, test_rdblk_randrecord, test_wrseq_position, test_seqin,
         test_bdosbasic, test_getdpb; seqbugs R1..R4 unchanged.
+      🔨 **2.4b-5 S6c (2026-12-01): ASCII LOAD / MERGE READ THROUGH CHANNEL #0** (Joost "Channel #0, measure FDC", then
+        "S6c-e first"). hk_aopen: after the find, IX := FCB #0 (dout_slot0) and din_open -- OPEN FOR INPUT's own open,
+        factored out of hk_finp (+26, the size, one byte read ahead into block #0's header); hk_agetb: a0_getb (in
+        front of $75A5) -- din_peek / din_take on FCB #0, B kept, CF = the end. IX is set from dout_slot0, never from
+        FCH_ACTIVE (a stale channel number would have read channel 1's row). fat_io_getbyte stays for LOAD / BLOAD;
+        FREAD_* / FAT_CURCLUS lose ASCII LOAD's cross-call use. Room: f0_fill moved in front of $8000, fmt_err in front
+        of $4FB8. [AE_s6c_kind3.out](../../scratchpad/AE_s6c_kind3.out): zerobas's ASCII LOAD now fills block #0's record $DB65-$DC64 -- the CF-3300's 256 B
+        exactly (🔮 HIT). [AE_s6c_fdcchan.out](../../scratchpad/AE_s6c_fdcchan.out): ASCII LOAD 57 reads / 23.9 s (was 35 / 12.1 s; CF 25 / 18.7 s), MERGE
+        55 reads / 48.0 s (was 36.6 s; CF 79.3 s) -- 🔮 "~54 reads, slower": HIT. So ASCII LOAD is now 1.3x the CF:
+        din's read side (57 reads for 20 sectors vs 25) is the speed debt, the channel engine's own -- filed as the
+        next speed step, not fixed here. Subject suites green: diskascii, programs, diskbasic, loaddi, fcb0, asavechan,
+        seqmix, bdos, seqwmode, dossession, nobasic, copy, diskfull, asavedev, savedate, inpquote; test_seqin,
+        test_loadrun, test_hk_dpbload / dpbsave, test_bdosbasic, test_wrseq_position, test_save_fathold.
