@@ -1374,6 +1374,27 @@ dout_slot0:
 dso_add:
                 add     hl, de
                 ret
+; f0_fill -- 🔨 D-COPYSLOW 2.4b-5 S6b (2026-12-01): FCB #0 (dout_slot0) for the file a LOAD / SAVE-family
+; statement just found or made, as the CF-3300 fills it in every one of them (SAVE, SAVE ,A, LOAD, ASCII
+; LOAD, MERGE, BSAVE, BLOAD: scratchpad/AE_bfiles_kind2.out; Joost 2026-12-01 "Yes, match footprint"):
+; dop_fill's drive / name / zeros / RS = 1, and +25 the root index of the entry fat_find /
+; fat_dir_create left in FWR_DIRSEC / DIROFF (dout_dirpos). No reader yet: the size and clusters come
+; with the channel #0 reader / writer (S6c / S6d). Every register kept but AF.
+f0_fill:
+                push    ix
+                push    hl
+                push    de
+                push    bc
+                call    dout_slot0
+                push    hl
+                pop     ix                  ; IX = FCB #0
+                call    dop_fill
+                call    dout_dirpos         ; +25
+                pop     bc
+                pop     de
+                pop     hl
+                pop     ix
+                ret
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

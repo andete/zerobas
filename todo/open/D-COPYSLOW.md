@@ -879,3 +879,18 @@
         the read side of din is the speed debt to fix with it (54 reads for 20 sectors: ~2.7 per sector, the CF ~1.25).
         🔮 scored: LOAD ~25 both -- CF HIT, ours 35 MISS; SAVE ,A ~25 both -- ours HIT (30), CF MISS (61: it reads as
         much as it writes); channel write CF ~40 MISS (61), ours ~60 MISS (98).
+      🔨 **2.4b-5 S6b (+ S6f, 2026-12-01): FCB #0 FILLED BY EVERY LOAD / SAVE-FAMILY STATEMENT** (Joost "Yes, match
+        footprint"). dop_fill (the FCB half of dout_open: drive, name, +12.. zero, RS = 1) moved out of dout_open's full
+        $5C11 region into the hole in front of $4E4B; f0_fill (beside dout_slot0, the $4C29 fill: every register kept
+        but AF) fills FCB #0 with it plus +25, the entry's root index (dout_dirpos -- fat_find and fat_dir_create both
+        leave FWR_DIRSEC / DIROFF). Called after the find / create in hk_dpload (LOAD), hk_aopen (ASCII LOAD / MERGE),
+        hk_dpbload (BLOAD), hk_asav (SAVE ,A) and disk_write_begin (SAVE, BSAVE). No reader yet: size and clusters come
+        with the channel #0 reader / writer. [AE_s6b_kind2.out](../../scratchpad/AE_s6b_kind2.out): zerobas now writes
+        exactly $DE90-$DEB4 in all six statements, as the CF-3300 (🔮 HIT). Subject suites green: diskascii, asavechan,
+        asavedev, diskfull, savedate, diskbasic, programs, dossession (the MSX-DOS round trip over $DE90), bootkeys
+        (CTRL: slot 0 at $E4A6), fcb0, loadtail, savetail, bloadofs, bsavevar, loaddi, copy, catcopy, wcache, seqwmode,
+        bdos, ramatlas, ram-map-check, diskdep; test_hk_dpbload / dpbsave, test_loadrun, test_save_fathold,
+        test_hk_auto_name, test_seqin, test_bdosbasic.
+        ➡️ NEXT (the plan's S6c / S6d, re-cut for the ruling): ASCII LOAD / MERGE as channel #0's READER (din on block
+        #0 + FCB #0) and SAVE ,A as its WRITER (dout); din's read side first or with it (54 reads for 20 sectors vs the
+        CF's 25); D-LOADCLOSE's close-all sits in the same place.

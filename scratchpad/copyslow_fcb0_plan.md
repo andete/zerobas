@@ -215,3 +215,8 @@ flush, which ffds tests (fpb:1089-1092). Assumes SPC is a power of two (k47b2_at
 CF: SAVE ,A = PRINT# channel (33 R / 28 W), ASCII LOAD = LINE INPUT# (25 R). Ours: channel write 34 R / 64 W, read
 54 R (vs CF 25). Channel route => SAVE ,A at about the CF's speed (24 vs 26 s), ASCII LOAD ~1.4x the CF unless
 din's read side is fixed first (S6c should take din_fetch's per-record re-read with it, or before it).
+
+## S6b + S6f DONE (2026-12-01)
+f0_fill (fat.asm, beside dout_slot0) + dop_fill (kernel.asm, in front of $4E4B), called by every LOAD / SAVE-family
+hook; zerobas writes $DE90-$DEB4 in all six (AE_s6b_kind2.out). S6c / S6d now mean: channel #0 through din / dout
+(the ruling), not the FWR_* load / store of the table above; S6e (homes) follows them.

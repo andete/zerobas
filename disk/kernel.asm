@@ -103,6 +103,27 @@ dsk_chan_ok:
                 ld      a, 52
                 ld      (DISKOP_ERR), a
                 jp      hfm_fail            ; (sited in the $4E4B pad for room)
+; dop_fill -- the FCB at IX as both OPENs build it: +0 the default drive, +1..11 the name
+; (DISK_FCB_NAME), +12..+36 zero (the FCB; step 1b: nothing past it), RS (+14) = 1 -- a
+; record is a byte, so the random record +33 is a byte offset. Factored out of dout_open
+; (D-COPYSLOW 2.4b-5 S6b): f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
+dop_fill:
+                push    ix
+                pop     de
+                xor     a
+                ld      (de), a             ; +0: the default drive
+                inc     de
+                ld      hl, DISK_FCB_NAME
+                call    ldir_11
+                ex      de, hl
+                ld      b, 37-12            ; +12..+36: zero
+dop_z:
+                ld      (hl), a
+                inc     hl
+                djnz    dop_z
+                inc     a
+                ld      (ix+14), a          ; RS = 1
+                ret
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
@@ -838,6 +859,7 @@ hk_dpbload:
                 call    fat_io_find
                 ld      a,53                ; mounted, and the 8.3 name is not there
                 jr      c,hbl_answer
+                call    f0_fill             ; FCB #0, as the CF-3300 (S6b)
                 call    fat_io_getbyte      ; header byte 0: the BSAVE disk marker
                 jr      c,hbl_err           ; an empty file: the safe default, as before
                 cp      BSAVE_DISK_ID
@@ -2434,22 +2456,7 @@ dbk_ch:
 ; disk mounted. IX = the row; CF = the mount failed.
 dout_open:
                 call    dout_live           ; IX = the row
-                push    ix
-                pop     de
-                xor     a
-                ld      (de), a             ; +0: the default drive
-                inc     de
-                ld      hl, DISK_FCB_NAME
-                call    ldir_11
-                ex      de, hl
-                ld      b, 37-12            ; +12..+36: zero (the FCB; step 1b: nothing past it)
-dop_z:
-                ld      (hl), a
-                inc     hl
-                djnz    dop_z
-                inc     a
-                ld      (ix+14), a          ; RS = 1: a record is a byte, so the
-                                            ; random record +33 is a byte offset
+                call    dop_fill            ; drive, name, +12.. zero, RS = 1 (in front of $4E4B)
                 ld      a, (FCH_ACTIVE)
                 call    dout_blk            ; HL = the channel's 265 B block, from FILTAB's
                                             ; table (D-COPYSLOW step 1a: no row pointer, and no
@@ -2603,6 +2610,7 @@ df_first:
 hk_asav:
                 call    fat_io_create       ; mount, make or truncate, reset the cursor
                 jr      c, hfm_fail         ; status 1, the code pending
+                call    f0_fill             ; FCB #0, as the CF-3300 (S6b)
                 ld      a, 4                ; 🐌 D-ASAVEFAT (2026-11-12): hold the FAT sector for
                 ld      (FAT_DEFER), a      ; the whole listing, as tokenised SAVE does
                                             ; (D-SAVEFAT); hk_chclose_e writes it at the end
@@ -3762,6 +3770,7 @@ hk_aopen:
                 call    fat_io_find
                 ld      a,1
                 jr      c,hka_st            ; 1: not found
+                call    f0_fill             ; FCB #0, as the CF-3300 (S6b)
                 xor     a                   ; 0: open and primed
 hka_st:
                 ld      (DISKOP_STATUS),a
@@ -6305,6 +6314,7 @@ hk_dpload:
                                             ; body that kept it `jp` moved out, D-LOADDIRECT)
                 call    fat_io_find
                 jr      c,hdl_nf            ; 1: not found
+                call    f0_fill             ; FCB #0, as the CF-3300 (D-COPYSLOW S6b)
                 ; seed the store cursor. ⚠️ HOISTED ABOVE THE MARKER READ for
                 ; D-TRUNCLOAD's reason, unchanged by the move: an EOF on the
                 ; very first byte (a ZERO-BYTE file) must commit an EMPTY

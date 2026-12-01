@@ -34,7 +34,7 @@ disk_write_begin:
                 jr      z,sv_load_error
                 call    fat_io_create       ; mount + dir-create + reset write state
                 jr      c,sv_load_error        ; disk full / dir full / write protect / I-O
-                ret
+                jp      f0_fill             ; FCB #0, as the CF-3300 (D-COPYSLOW S6b; disk/fat.asm)
 
 ; (disk_putword -- the BSAVE header's word writer -- lives in basic/sv-bsvdisk.inc
 ; since 2026-10-19, beside its only caller. It sat here under `IF SUB_BUILD`
