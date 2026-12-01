@@ -344,8 +344,9 @@ rnd_rec:
                                             ; same pad corridor, RDABS-shape)
 k_4793:         jp      wrrnd_body          ; $4793: BDOS $22 WRRND canonical entry (M26)
 ; (fac_cacheinit / fac_flushdirty -- D-RECSLOW's dirty-buffer pieces of fat_alloc_cluster's sector-cached scan --
-; are GONE, D-COPYSLOW step 3 S1 (2026-12-01): the scan reads the RAM image, and a dirty sector is written by
-; fat_write_fat_entry's img_touch when another one is patched (basic/fat-prim-body.inc).)
+; are GONE, D-COPYSLOW step 3 S1 (2026-12-01): the scan reads the RAM image, and a dirty sector was written by
+; fat_write_fat_entry's img_touch when another one was patched -- since S3 the image is written back whole, at
+; an operation's end, by img_flush (disk/kernel.asm).)
 ; skip_sp -- HL past the blanks at it; A = the first other character. 💰 D-DSKFMT carve 34
 ; (2026-11-10): NAME's `AS`, COPY's `TO`, FILES. MOVED here by D-DISKCARVE6 step 3 (2026-11-17).
 skip_sp:

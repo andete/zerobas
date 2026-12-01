@@ -92,7 +92,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 ; under main's TXTMAX_NODISK -- program RAM on a diskless machine,
                 ; where no disk ROM runs -- and so under EVERY basic-core cell. It
                 ; overlapped the persistent DRAW cells until then (D-DSCALEDISK).
-    IF FAT_DEFER + 1 > TXTMAX_NODISK
+    IF FAT_ALLOCHINT + 2 > TXTMAX_NODISK            ; (FAT_DEFER until D-COPYSLOW step 3 S3)
                 db      DISK_CELL_BLOCK_ABOVE_THE_DISKLESS_CEILING
     ENDIF
     ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT image ends where WBUF begins (3 sectors, the CF-3300's span), and

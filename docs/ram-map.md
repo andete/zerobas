@@ -33,14 +33,14 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 36 declared addresses in this project's own workspace `$E000..$F37F` (35 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 113 declared addresses in this project's own workspace `$E000..$F37F` (108 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **basic** — 35 declared addresses in this project's own workspace `$E000..$F37F` (34 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
+* **disk** — 111 declared addresses in this project's own workspace `$E000..$F37F` (106 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
 | address | size | component | name(s) | purpose | inside |
 |---|---|---|---|---|---|
-| `$E594` | 1 B | `disk` | `IMG_ST` | FAT image state: bit 0 = drive A's image loaded and valid (1 B) |  |
+| `$E594` | 1 B | `disk` | `IMG_ST` | FAT image state: bit 0 = drive A's image loaded and valid, bit 7 = dirty (1 B) |  |
 | `$E595` | 1536 B | `disk` | `FAT_IMG` | drive A's FAT image ($E595..$EB94, 1536 B) |  |
 | `$EB95` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$EB95` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
@@ -86,9 +86,6 @@ second one is the question a per-component map cannot answer.
 | `$EFEB` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEB` | 1 B | `disk` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEC` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
-| `$EFEE` | 1 B | `basic` | `FAT_DEFER` | DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1) |  |
-| `$EFEE` | 1 B | `disk` | `FAT_DEFER` | (1) |  |
-| `$EFEF` | 1 B | `disk` | `FAT_WSEC` | (1) |  |
 | `$EFF0` | 2 B | `disk` | `FAT_ALLOCHINT` | next cluster to try in fat_alloc_cluster's scan (word) |  |
 | `$EFFE` | 27 B | `disk` | `P1_BLIT` | installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared |  |
 | `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |

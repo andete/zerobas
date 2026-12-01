@@ -423,19 +423,26 @@ FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble 
 ; 🔨 D-COPYSLOW step 3 S1 (2026-12-01): the span is drive A's FAT IMAGE now (FAT_IMG below). FAT_FATSEC, FAT_WRTMP /
 ; WRTMP2, FAT_FCACHE and FAT_B0 / B1 are DELETED (no sector tag, no read cache, no byte pair: every FAT read is
 ; a RAM access); FAT_ALLOCHINT, FAT_DEFER and RND_HSEC moved to $EFEC-$EFF0, with FAT_WSEC new at $EFF1.
+; (FAT_DEFER / FAT_WSEC went with D-COPYSLOW step 3 S3: the dirty flag is IMG_ST bit 7.)
 ; FAT_IMG -- the mounted disk's whole FAT (copy 0), read by fat_mount (img_load) at EVERY mount: the CF-3300's
 ; drive-A image place, sized for its largest FAT, 3 sectors (AE_fatdest.out). A FAT over 3 sectors is refused
-; at the mount (M4: the CF never reads one). Every FAT read and patch is here; a patch is still written through
-; to every FAT copy on disk (fat_write_buf_allfats). S1 holds the MOUNTED disk's FAT whatever its drive letter
+; at the mount (M4: the CF never reads one). Every FAT read and patch is here. 🔨 D-COPYSLOW step 3 S3 (2026-12-01):
+; a patch marks drive A's image dirty (IMG_ST bit 7) and img_flush writes the whole image to every copy at the
+; operation's end (the CF-3300's write-back, M1 / M2); drive B's patch is still written through, its sector(s)
+; at once (S1 wrote every patch through: fat_write_buf_allfats). S1 holds the MOUNTED disk's FAT whatever its drive letter
 ; (one physical drive, reloaded at every mount); drive B's own image ($DF94) is step 3 S4's, after D-DOSDRVBX.
 FAT_IMG         equ     $E595   ; drive A's FAT image ($E595..$EB94, 1536 B)
 ; IMG_ST -- 🔨 D-COPYSLOW step 3 S2 (2026-12-01): the image's state, in the CF-3300's own cell just under A's
 ; image (plan §3.1). Bit 0: FAT_IMG holds drive A's disk's FAT, loaded by a full mount (img_load) and not
 ; invalidated since. Set only by img_load with DSK_CURDRV = 0; cleared (img_inval, disk/kernel.asm) at INIT, at
 ; every swap prompt, at the start of every full mount, by FORMAT, WRABS, DSKO$, a write through the $4010 entry,
-; and by any failed DSKIO in bdos_dskio. Read by fat_mount's skip (mnt_keep) and mnt_if. Bits 1 (B's image) and 7 (dirty)
-; are S4's / S3's. With CTRL held FCB slot 6 covers it, as it covers the image (D-CTRLSLOT6).
-IMG_ST          equ     $E594   ; FAT image state: bit 0 = drive A's image loaded and valid (1 B)
+; and by any failed DSKIO in bdos_dskio. Read by fat_mount's skip (mnt_keep) and mnt_if. Bit 1 (B's image) is
+; S4's. With CTRL held FCB slot 6 covers it, as it covers the image (D-CTRLSLOT6).
+; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): bit 7 = DIRTY -- the image holds FAT patches the disk does not (set by
+; fat_write_fat_entry on drive A; cleared by img_flush once every copy is written and read back). img_inval writes
+; a dirty image back before it clears the byte; mnt_keep's full mount and a failed transfer clear bit 0 only, so a
+; dirty image is never read over (M2: kept at a mount past 2 s) and a failed write-back is tried again.
+IMG_ST          equ     $E594   ; FAT image state: bit 0 = drive A's image loaded and valid, bit 7 = dirty (1 B)
 FAT_NAMEPTR     equ     $F2F1   ; -> 11-byte search name (word)
 FAT_DIRSEC      equ     $F2F3   ; current root-dir sector being scanned (word)
 FAT_DIRREM      equ     $F2F5   ; root-dir sectors remaining to scan (word)
@@ -581,16 +588,10 @@ WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94
 ; never a record's). read_sector serves a re-read of it from the buffer and writes it
 ; out before any other read; rh_flush writes it on demand. Zeroed by INIT.
 RND_HSEC        equ     $EFEC   ; (2) word
-; D-WCACHE W3a: the "defer this FAT write" flag -- bit 0 a deferral asked for, bit 1
-; FAT_WSEC's image sector patched and not yet on disk (dirty), bit 2 a SAVE's hold
-; (D-SAVEFAT) -- set by the chain extensions and the SAVE holds, cleared by fat_mount,
-; fat_write_buf_allfats and every failure exit. (Bit 7, LOAD's FAT read cache with
-; FAT_FCACHE, went with D-COPYSLOW step 3 S1: a FAT read is a RAM access.)
-FAT_DEFER       equ     $EFEE   ; (1)
-; FAT_WSEC -- D-COPYSLOW step 3 S1 (2026-12-01): the image sector (0..2) the last FAT
-; patch touched -- the one fat_write_buf_allfats writes to every FAT copy, and the
-; one FAT_DEFER bit 1 says is dirty. What FAT_FATSEC named for the one-sector buffer.
-FAT_WSEC        equ     $EFEF   ; (1)
+; (FAT_DEFER $EFEE -- D-WCACHE W3a's "defer this FAT write" flag: a deferral asked for, a patched sector not yet
+; on disk, a SAVE's hold -- and FAT_WSEC $EFEF, the image sector S1's write-through wrote, are DELETED, D-COPYSLOW
+; step 3 S3 (2026-12-01): "not yet on disk" is IMG_ST bit 7 for the whole image, written back by img_flush at an
+; operation's end; nothing defers or holds. $EFEE-$EFEF are free.)
 ; D-DSKCHG (2026-11-08): JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. 🔴 The first cut put it
 ; at $EDBB -- RND_HSEC, the cell just above, which basic/sysvars.inc does not declare,

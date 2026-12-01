@@ -106,8 +106,9 @@ def run():
     check(not carry(cpu) and reads == [] and geo() == want_geo and m.mem[s["FAT_IMG"] + 3] == 0x11,
           f"mount 99 jiffies later: Cy={carry(cpu)} reads {reads} (want []), geometry "
           f"{geo().hex()} (want the full mount's {want_geo.hex()}), the image kept")
-    check(m.mem[s["FAT_DEFER"]] == 0 and m.mem[s["FAT_ALLOCHINT"]] == 2,
-          "... and the per-operation resets (FAT_DEFER 0, FAT_ALLOCHINT 2) on the skip too")
+    check(m.mem[s["FAT_ALLOCHINT"]] == 2,
+          "... and the per-operation reset (FAT_ALLOCHINT 2) on the skip too (FAT_DEFER's went with "
+          "the cell, D-COPYSLOW step 3 S3)")
 
     # 3. 100 jiffies (2 s) after the last sector command: the full mount again, the new disk's image
     clock(1000, 1100)

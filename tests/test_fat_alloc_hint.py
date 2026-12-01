@@ -115,9 +115,17 @@ class Harness:
         self.m.poke_w(self.m.addr("FAT_SECPERFAT"), SECPERFAT)
 
     def get_fat(self, cluster):
+        """The entry as the engine sees it: in the RAM image (D-COPYSLOW step 3 S3,
+        2026-12-01 -- a claim dirties the image; the disk has it only after img_flush)."""
+        img = self.m.addr("FAT_IMG")
         off = cluster + (cluster >> 1)
-        v = self.fat[off] | (self.fat[off + 1] << 8)
+        v = self.m.mem[img + off] | (self.m.mem[img + off + 1] << 8)
         return (v >> 4) if (cluster & 1) else (v & 0x0FFF)
+
+    def end_op(self):
+        """An operation's end: the dirty image written back (img_flush, D-COPYSLOW step 3 S3)."""
+        cpu = self.m.call("img_flush")
+        assert not carry(cpu), "img_flush failed"
 
     def reset_hint(self):
         """Model fat_mount's SUCCESS-path reset: `ld hl,2 / ld (FAT_ALLOCHINT),hl` --
@@ -215,8 +223,10 @@ def run():
     check(h3.hint() == 2, "[reset] FAT_ALLOCHINT == 2 immediately after fat_mount's reset")
     cy, cl = h3.alloc()
     check(not cy and cl == 5, f"[reset] op1 allocates cluster {cl} (want 5)")
-    # op1 ends; something frees cluster 2 (e.g. a delete in a LATER operation);
-    # a new operation's fat_mount resets the hint back to 2.
+    # op1 ends (its FAT written back -- D-COPYSLOW step 3 S3: a dirty image is KEPT by
+    # the next mount, never read over); something frees cluster 2 (e.g. a delete in a
+    # LATER operation); a new operation's fat_mount resets the hint back to 2.
+    h3.end_op()
     put_fat12(h3.fat, 2, 0)
     h3.reset_hint()
     check(h3.hint() == 2, "[reset] a later operation's fat_mount resets FAT_ALLOCHINT to 2 again")

@@ -136,6 +136,13 @@ def make_machine(chain=()):
     return m, fat, data
 
 
+def end_call(m):
+    """D-COPYSLOW step 3 S3 (2026-12-01): a FAT patch only dirties the RAM image; the WRBLK
+    call's end (rrnd_finish) writes it back -- img_flush -- before the disk's FAT is checked."""
+    cpu = m.call("img_flush")
+    assert not carry(cpu), "img_flush failed"
+
+
 def run():
     build()
     fails = 0
@@ -167,6 +174,7 @@ def run():
     m.poke(m.addr("FAT_CLUSSEC"), 0)
     cpu = m.call("wrblk_read_or_extend_sector")
     check(not carry(cpu), "wroe empty file -> Cy=0 (allocated)")
+    end_call(m)
     newclus = m.mem[m.addr("FAT_CURCLUS")] | (m.mem[m.addr("FAT_CURCLUS") + 1] << 8)
     check(newclus == 2, f"  allocated cluster {newclus} (want 2, first free)")
     firstclus = m.mem[m.addr("FAT_FIRSTCLUS")] | (m.mem[m.addr("FAT_FIRSTCLUS") + 1] << 8)
@@ -181,6 +189,8 @@ def run():
     m.poke(m.addr("FAT_CLUSSEC"), SECPERCLUS)   # cluster 6 exhausted -> advance -> EOC -> extend
     cpu = m.call("wrblk_read_or_extend_sector")
     check(not carry(cpu), "wroe past-EOF extend -> Cy=0 (allocated + linked)")
+    check(get_fat12(fat, 6) == EOC, "  nothing on disk before the call's end (D-COPYSLOW step 3 S3)")
+    end_call(m)
     newclus = m.mem[m.addr("FAT_CURCLUS")] | (m.mem[m.addr("FAT_CURCLUS") + 1] << 8)
     check(newclus == 2, f"  extended onto cluster {newclus} (want 2, first free)")
     check(get_fat12(fat, 6) == 2, "  old tail (cluster 6) now links to the new cluster 2")
@@ -209,6 +219,7 @@ def run():
         m.poke_w(m.addr("FAT_FIRSTCLUS"), chain[0] if chain else 0)
         struct.pack_into("<I", m.mem, m.addr("WRBLK_MULACC"), target_size)
         cpu = m.call("wrblk_shrink")
+        end_call(m)
         return m, fat, cpu
 
     m, fat, cpu = do_shrink(700, [5, 6, 7, 8])   # 700B needs 2 sectors (512+188) -> keep 5,6

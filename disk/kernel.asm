@@ -15,28 +15,25 @@
 ; `sub a` yields exactly A=$00 / F=$42 ($42 = Z|N: 0-0 sets Z+N, clears S/H/PV/C); the
 ; following loads do not disturb the flags, so the exit AF is exact. Inputs ignored
 ; (the kernel passes AF=C340 BC=0000 DE=DC80 HL=D606 IX=F195 IY=C0AB; none consumed).
-; 🐌 D-RECSLOW (2026-11-05): frnd_locate's chain EXTENSION, with the FAT sector HELD
-; (in the RAM image since D-COPYSLOW step 3 S1, in FAT_MBUF before) -- every mark and
-; link a deferred patch (FAT_DEFER bit 0), the sector written to both FAT copies only
-; when a mark or a link patches another one, and once at the end (frl_xdone, the
-; $4FB8 fill). It was a read + two writes per mark
+; 🐌 D-RECSLOW (2026-11-05): frnd_locate's chain EXTENSION. It was a read + two writes per mark
 ; and per link, ~6 FDC commands a cluster: `PUT #1,32767` at LEN=1 issued 451
-; where the CF-3300 issues none before CLOSE (scratchpad/recslow_fdc.out). No state
-; outlives the call (frl_flush on every exit), so no other FAT_MBUF user sees a
-; dirty buffer. No chain read past the first new cluster: a fresh cluster's
-; successor is the chain's end.
+; where the CF-3300 issues none before CLOSE (scratchpad/recslow_fdc.out); D-RECSLOW
+; held the FAT sector across the call (FAT_DEFER bit 0) and wrote it once at the end.
+; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): every mark and link only dirties the RAM image
+; (fat_write_fat_entry), and the FAT goes out at the channel's CLOSE (hcc_entry ->
+; fat_dir_update -> img_flush) -- the CF-3300's "none before CLOSE". frl_defer /
+; frl_flush / frl_xdone / frl_xfail are gone with the hold. No chain read past the
+; first new cluster: a fresh cluster's successor is the chain's end.
 ; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
 frl_ext:
-                call    frl_defer
-                call    fat_alloc_cluster   ; HL = the new cluster, its EOC deferred
-                jp      c, frl_xfail
+                call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
+                ret     c                   ; disk full (66 pending) / drive B's write failed
                 push    hl
                 ld      de, (GP_CLUS)
                 ex      de, hl              ; HL = the last cluster, DE = the new one
-                call    frl_defer
-                call    fat_write_fat_entry ; link it (in the image: D-COPYSLOW step 3 S1)
+                call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
-                jp      c, frl_xfail
+                ret     c
                 ld      (GP_CLUS), hl
                 ld      hl, (GP_CLIDX)
                 ld      a, h
@@ -44,7 +41,7 @@ frl_ext:
                 dec     hl                  ; (`dec` / `ld` keep Z)
                 ld      (GP_CLIDX), hl
                 jr      nz, frl_ext
-                jp      frl_xdone
+                jp      frl_done
 ; install_br6 -- install_dos_env's last piece (D-CALSLTP0): br6, the page-1/2 CALSLT,
 ; LDIR'd on from where br5 ended (DE runs on). Here for room.
 install_br6:
@@ -356,27 +353,9 @@ fmd_tab:        db      2, 112, low 720,  high 720,  2  ; $F8 1 side, 80 tracks,
 ; (sfirst_body/snext_body/dirscan_match) live in the free tail; clean-room -- our
 ; own fat_mount/fat_find root-dir walk + published SFIRST/SNEXT contract. See
 ; docs/tier2-m19-spec.md.
-; 🐌 D-RECSLOW: frl_ext's exits and helpers (it is in the $4E20 fill above).
-frl_xdone:
-                call    frl_flush
-                ret     c
-                jp      frl_done
-frl_xfail:
-                push    af                  ; the failure (CF, the code pending)
-                call    frl_flush           ; what was claimed and linked reaches the
-                pop     af                  ; disk, as before (a full disk fills first)
-                ret
-frl_defer:                                  ; FAT_DEFER bit 0; A only -- frl_ext
-                ld      a, (FAT_DEFER)      ; holds the link's clusters in HL / DE
-                or      1                   ; across it (an `ld hl` here sent the
-                ld      (FAT_DEFER), a      ; link to a garbage cluster: the host
-                ret                         ; rig scratchpad/recslow_host.py)
-frl_flush:
-                ld      a, (FAT_DEFER)
-                and     2
-                jp      nz, fat_write_buf_allfats   ; dirty: out (it clears the flag)
-                ld      (FAT_DEFER), a      ; clean: drop a request (A = 0, CF = 0)
-                ret
+; (frl_xdone / frl_xfail / frl_defer / frl_flush -- D-RECSLOW's exits and FAT_DEFER helpers for frl_ext,
+; wroe_ext, ffds_alloc and SAVE's end -- are gone, D-COPYSLOW step 3 S3 (2026-12-01): no FAT write is held or
+; deferred within a call any more; the image is dirty until img_flush.)
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 ; wrseq_writeback — M33 (tier2-m33-m32-fcb-position-spec.md §2.2): mirror the
 ; sequential-read iterator's position into the FCB in IX (the fixed base $DA40
@@ -683,8 +662,9 @@ dsl_cmp:
                 jp      dsl_prompt          ; D-COPYSLOW step 3 S2: the prompt moved to $747B's fill (room)
                 ds      $509F - $, $00  ; pad up to the pinned $509F DSKRST entry (M22a)
 k_509F:
-                jp      w50a9_stub      ; $509F: BDOS $0D DSKRST canonical entry (M22a; was via
-                                        ; the dskrst_body veneer -- D-DISKCARVE)
+                jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry (M22a; was via
+                                        ; the dskrst_body veneer -- D-DISKCARVE); D-COPYSLOW
+                                        ; step 3 S3: a dirty FAT out first, then w50a9_stub
 ; hkcv_float -- hk_cv's float: the string's bytes into FAC (MOVED here by D-DISKCARVE6 step 4 (2026-11-17)).
 hkcv_float:
                 ld      de,FAC
@@ -2598,9 +2578,8 @@ hk_asav:
                 call    f0_fill             ; FCB #0, as the CF-3300 (S6b)
                 call    a0_ix               ; 🔨 S6d: the listing is CHANNEL #0's, as on the
                 call    dop_link            ; CF-3300 -- block #0 linked to FCB #0, position 0
-                ld      a, 4                ; 🐌 D-ASAVEFAT (2026-11-12): hold the FAT sector for
-                ld      (FAT_DEFER), a      ; the whole listing, as tokenised SAVE does
-                                            ; (D-SAVEFAT); hk_chclose_e writes it at the end
+                                            ; (D-ASAVEFAT's FAT hold, FAT_DEFER := 4, is gone: D-COPYSLOW
+                                            ; step 3 S3 -- the FAT is written once at the end, hcc_entry's)
                 jr      hfm_zero            ; status 0, selector disarmed, claimed (D-DISKREREAD
                                             ; 2026-11-26: hfm_ok's `xor a / jp hdl_answer`; 2 B)
 hk_chout_e:
@@ -2653,8 +2632,9 @@ hk_chclose_e:
                 or      a
                 jp      nz, hk_chclose      ; a channel: Ctrl-Z, record, entry
                 ei
-                ; 🔨 S6d: channel #0's close -- the partial last record (dout_write), THEN the held
-                ; FAT sector (D-ASAVEFAT's hold, D-ASAVEEND's order), THEN the entry from FCB #0
+                ; 🔨 S6d: channel #0's close -- the partial last record (dout_write), THEN the entry
+                ; from FCB #0, THEN the FAT (hcc_entry -> fat_dir_update -> img_flush: the CF-3300's
+                ; order, D-COPYSLOW step 3 S3 -- it was the held FAT sector first, D-ASAVEEND's)
                 call    a0_ix
                 call    dout_pos
                 ld      a, (hl)
@@ -2664,9 +2644,8 @@ hk_chclose_e:
                 ld      h, 0
                 call    dout_write          ; raises on a failure (dwr_fail)
 hce_fat:
-                call    frl_flush           ; CF: the FAT write failed, its code pending
-                call    nc, hcc_entry       ; the entry: first cluster, size, the date
-                jr      hco_tail
+                call    hcc_entry           ; the entry (first cluster, size, the date), then the FAT;
+                jr      hco_tail            ; CF: a write failed, its code pending
 
 ; hk_fapp -- OPEN FOR APPEND (H_FOPEN, FOPEN_SEL_APND), S10.B increment 2. A
 ; MISSING file is refused, as main's own APPEND open refused it (D-APPMISS). The
@@ -2921,6 +2900,11 @@ dwr_fail:
                 ; disk and fails again on a write-protected one, the CF's two measured faces
                 ; (scratchpad/AE_bfiles_u2.out; the DOUT_DEAD bit that used to do this freed
                 ; the channel silently on BOTH).
+                ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the allocator commits NOTHING to disk now (the image is
+                ; dirty until a write-back), so up to here the disk's FAT has none of this chain -- the CF's own
+                ; state -- unless an operation in between wrote the image back; the release below is in the image,
+                ; and the next write-back (this channel's random-mode CLOSE: hcc_entry) writes it. No write-back
+                ; here: this close writes no entry, so entry (0/0) and disk FAT cannot disagree.
                 ; 🔴 D-PRINTFULLSTAMP (2026-10-06): a FAILING CLOSE commits nothing, as the CF-3300's: MSX-DOS 1
                 ; writes the FAT at close, so a close that fails leaves the entry
                 ; 0/0 AND the clusters free (scratchpad/savefull_run.out: FAT[714]
@@ -4622,8 +4606,9 @@ wroe_incluster:
                 jr      c, wroe_have_valid  ; cluster < $0FF8; else end-of-chain, falling into
                                             ; wroe_need_extend (D-DISKREREAD: one `jr`, not two, 2 B)
 wroe_need_extend:
-                call    wroe_ext            ; HL = new cluster, claimed + linked, the FAT
-                ret     c                   ; sector written ONCE (disk/driver.asm); Cy=1 full / I/O
+                call    wroe_ext            ; HL = new cluster, claimed + linked in the image
+                ret     c                   ; (disk/driver.asm; D-COPYSLOW step 3 S3: written back at
+                                            ; the call's end, rrnd_finish); Cy=1 full / I/O
                 ld      de, (WRBLK_PREVCLUS)
                 ld      a, d
                 or      e
@@ -5622,10 +5607,13 @@ bdos_dskio:
                 call    dskio
                 jr      nc, bdd_drop
                 push    af
-                xor     a                   ; D-COPYSLOW step 3 S2: a failed transfer (a disk taken out, write-
-                ld      (IMG_ST), a         ; protected, unreadable) -- the next mount loads in full, not the
-                                            ; 2-second skip. IMG_ST only: FAT_SECPERCLUS stays, since an Ignore
-                                            ; lets the operation carry on with its geometry.
+                ld      a, (IMG_ST)         ; D-COPYSLOW step 3 S2: a failed transfer (a disk taken out, write-
+                and     $80                 ; protected, unreadable) -- the next mount loads in full, not the
+                ld      (IMG_ST), a         ; 2-second skip. IMG_ST only: FAT_SECPERCLUS stays, since an Ignore
+                                            ; lets the operation carry on with its geometry. S3 (2026-12-01):
+                                            ; bit 0 only -- a DIRTY image stays dirty (bit 7), so a failed
+                                            ; write-back is written again by the next img_flush, and the full
+                                            ; mount keeps it rather than read the disk's older FAT over it.
                 ld      a, (DISKVE + 1)     ; the key: a handler cell outside page 0
                 or      a
                 jr      nz, bdd_hand
@@ -7621,24 +7609,9 @@ wrr_lp:
     IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRFIRST - BDOS_WRCLUS - 2) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
                 db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
     ENDIF
-; sdw_end: the close of SAVE (basic/sv-diskwr.inc) and SAVE ,A (hk_chclose_e) under the
-; FAT hold (FAT_DEFER bit 2). The order is D-ASAVEEND's (2026-11-12): (1) the buffered
-; last sector FIRST, still under the hold -- it often starts a new cluster, and its
-; mark + link then join the held FAT sector; (2) that sector out (frl_flush), BEFORE
-; (3) the directory entry, whose work runs through FAT_MBUF. It was (2), then
-; fat_io_close's (1)+(3): the final allocation re-read the FAT sector just written and
-; wrote both copies again -- 3 FDC commands, ~0.4 s of a SAVE ,A
-; (scratchpad/asave_fdc_line.out). A failing data write still sends the held sector
-; out first (frl_xfail keeps the CF), as ffds_undefer does.
-sdw_end:
-                ld      hl, (FWR_BUFLEN)
-                ld      a, h
-                or      l                   ; CF = 0
-                call    nz, fat_flush_data_sector
-                jp      c, frl_xfail
-                call    frl_flush
-                ret     c
-                jp      fat_dir_update
+; (sdw_end -- SAVE's / SAVE ,A's close under the FAT hold: the last sector, the held FAT sector (frl_flush), then
+; the entry, D-ASAVEEND's order -- is gone, D-COPYSLOW step 3 S3 (2026-12-01): with no hold it was fat_io_close
+; to the byte, which disk_write_end calls now; fat_dir_update writes the FAT after the entry, the CF-3300's order.)
 ; (wrbytes_add_recsize -- BDOS_WRBYTES += 128 -- is gone, D-COPYSLOW 2.4b-2 S4: SEQWRITE
 ; sets the size to max(size, (R + 1) * 128), bdos_seqwrite_body.)
 ; (rh_init moved to the pad in front of $4EDE by D-DISKROMHOST: this region's bytes went to hrunc_h.)
@@ -7972,7 +7945,12 @@ dsl_prompt:
 ; implies drive A) and the last sector command is under 2 s old (dsk_aged, DSKCHG's own rule), NO READ: the
 ; geometry cells come from drive A's DPB (dpb_geo) and Cy = 0. M2 (AE_m2_dirty.out): the CF's mount within the
 ; window reads nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
-; (img_inval: IMG_ST := 0) and Cy = 1: fat_mount's full mount, which sets IMG_ST again only when it succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does not move.
+; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does not move.
+; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the invalidation clears bit 0 ONLY (it was img_inval, IMG_ST := 0): a
+; dirty image (bit 7) survives into the full mount, which reads the media sector and the geometry and then KEEPS
+; the image (img_load) -- M2 (AE_m2_dirty.out): the CF-3300's DSKF 10 s after PRINT# read the media sector only,
+; and its CLOSE then wrote the image it had kept. Chosen over "flush, then reload": the CF writes nothing there,
+; and a reload over the dirty image would lose the allocations (plan hazard 2).
 ;   out  Cy = 0 kept (cells refilled; A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
 mnt_keep:
                 ld      a, (DK_FCB_DRV)     ; D-DSKIB: the drive this operation named
@@ -7984,8 +7962,9 @@ mnt_keep:
                 call    dsk_aged
                 jr      nc, dpb_geo         ; within 2 s: kept
 mk_full:
-                call    img_inval
-                scf
+                ld      hl, IMG_ST          ; D-COPYSLOW step 3 S3: bit 0 only -- a DIRTY image (bit 7) is
+                res     0, (hl)             ; KEPT across the full mount (M2: the CF-3300 reads the media
+                scf                         ; sector and keeps it); img_load skips its read then
                 ret
 ; dpb_geo -- D-COPYSLOW step 3 S2: the 7 geometry cells from drive A's DPB (dpb_fill's encoding, which a full
 ; mount wrote from the same cells): SPC = +6 + 1, FATSTART +8, NUMFATS +10, FIRSTDATA +12, TOTCLUS = +14 + 1,
@@ -8031,17 +8010,147 @@ dpb_geo:
 ; output channel (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses the geometry cells at every
 ; later PRINT# / CLOSE without a test -- a 0 there would make clus_sec's `djnz` run 256 times and write a wrong
 ; sector. Called at every swap prompt (dsl_prompt, dsel_bdos's DOS arm), by FORMAT (dskfmt_body), WRABS
-; (wrabs_body), DSKO$ (hk_dsk), a write through the $4010 entry (dskio_ext) and at the start of every full mount
-; (mnt_keep). (bdos_dskio's failed transfer clears IMG_ST inline.) Out: A = 0, Cy = 0. Keeps BC, DE, HL.
+; (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
+; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
+; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): A DIRTY IMAGE IS WRITTEN BACK FIRST (img_flush), while the disk it belongs
+; to is still in the drive -- before a swap prompt prints, before FORMAT / WRABS / DSKO$ / an outside write
+; touch the disk -- and then dropped WHATEVER the write-back answered: the image is not the next disk's FAT. A
+; failed write-back leaves its code pending (DISKOP_ERR; DISKVE's Retry / Ignore / Abort under MSX-DOS) and the
+; FAT on disk as it was; nothing here returns it (no caller has an error path at these points).
+;   out: A = 0, Cy = 0. Keeps BC, DE, HL, IX.
 img_inval:
+                push    hl
+                push    de
+                push    bc
+                push    ix
+                call    img_flush
+                pop     ix
+                pop     bc
+                pop     de
+                pop     hl
                 xor     a
                 ld      (IMG_ST), a
+                ret
+; img_flush -- 🔨 D-COPYSLOW step 3 S3 (2026-12-01): THE CF-3300'S FAT WRITE-BACK. When the image is dirty
+; (IMG_ST bit 7): for each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
+; k * SECPERFAT, then read back -- READ ONLY, nothing compared or kept (Joost's Q1 ruling, "Read only, as the
+; CF": the FDC's CRC / RNF is the check) -- then bit 7 cleared. M1 / M2 (AE_m1_fatwb.out, AE_m2_dirty.out):
+; `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7` after the directory sector. Clean: nothing at all, A / F only.
+; The read-back lands in SECTOR_BUF (read_sector_nh: no PUT-cache check), not FAT_MBUF: at every call site
+; FAT_MBUF may still be live -- the directory sector close_read / hkc_fin patch again after fat_dir_update, a
+; PUT's held data sector (RND_HSEC, written at CLOSE or the next read), the DSKI$ / DSKO$ buffer (DSKBUF_PTR) --
+; while SECTOR_BUF holds nothing across these points (a write's data is on disk already, and every transfer
+; clears SEQREAD's tag, dbt_clr). A failure -- the write or the read-back -- returns Cy = 1 with A / DISKOP_ERR
+; the code (dc_result; under MSX-DOS bdos_dskio has run DISKVE's handler first), bit 7 STILL SET: the next
+; img_flush writes it all again. Drive A only: B writes through (fat_write_fat_entry's fwe_b).
+;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
+img_flush:
+                ld      a, (IMG_ST)
+                add     a, a                ; Cy = bit 7, dirty
+                ret     nc                  ; clean: nothing to write (Cy = 0)
+                ld      a, (FAT_SECPERFAT)
+                ld      b, a                ; B = sectors per copy (1..3: img_load's refusal)
+                ld      hl, FAT_IMG         ; the whole image
+                ld      de, 0               ; from the FAT's first sector
+                scf                         ; read each copy back
+                call    img_wr
+                ret     c                   ; still dirty, the code pending
+                ld      hl, IMG_ST
+                res     7, (hl)             ; clean
+                ret                         ; Cy = 0 (img_wr's `or a`)
+; img_wr -- D-COPYSLOW step 3 S3: B image sectors from HL to FAT sector DE (0-based within a copy) of EVERY FAT
+; copy, one sector command each (fatprim_write_sector), and, when Cy = 1 on entry, each copy's sectors read back
+; at once after it into SECTOR_BUF (read_sector_nh), discarded. img_flush's (the whole image, read back) and
+; drive B's write-through (fwe_b: an entry's one or two sectors, no read-back).
+;   out: Cy = 0 done; Cy = 1 a transfer failed (A = the code, dc_result). Trashes AF, BC, DE, HL.
+img_wr:
+                push    af                  ; [Cy = read back]
+                push    hl
+                ld      hl, (FAT_FATSTART)
+                add     hl, de
+                ex      de, hl              ; DE = copy 0's first sector
+                pop     hl
+                ld      a, (FAT_NUMFATS)
+                ld      c, a                ; C = copies to write
+iw_copy:
+                push    bc
+                push    de
+                push    hl                  ; [read back] [BC] [DE] [HL]: this copy's start
+iw_w:
+                push    bc
+                push    de
+                push    hl
+                call    fatprim_write_sector    ; HL -> sector DE
+                pop     hl
+                pop     de
+                pop     bc
+                jr      c, iw_fail
+                inc     h
+                inc     h                   ; the next image sector
+                inc     de
+                djnz    iw_w
+                pop     hl
+                pop     de
+                pop     bc
+                pop     af
+                push    af
+                jr      nc, iw_next         ; no read-back (drive B's write-through)
+                push    bc
+                push    de
+                push    hl
+iw_r:
+                push    bc
+                push    de
+                ld      hl, SECTOR_BUF
+                call    read_sector_nh      ; read only: nothing compared, nothing kept
+                pop     de
+                pop     bc
+                jr      c, iw_fail
+                inc     de
+                djnz    iw_r
+                pop     hl
+                pop     de
+                pop     bc
+iw_next:
+                push    hl
+                ld      hl, (FAT_SECPERFAT)
+                add     hl, de
+                ex      de, hl              ; DE = the same sector of the next copy
+                pop     hl
+                dec     c
+                jr      nz, iw_copy
+                pop     af
+                or      a                   ; Cy = 0
+                ret
+; dskrst_fl -- D-COPYSLOW step 3 S3 (2026-12-01): BDOS DSKRST ($0D, $509F) writes a dirty FAT back
+; (img_flush; a failure is DISKVE's under MSX-DOS) before w50a9_stub's answer. BC kept (w50a9_stub's
+; contract); clean, only A / F move, and w50a9_stub sets both.
+dskrst_fl:
+                push    bc
+                call    img_flush
+                pop     bc
+                jp      w50a9_stub
+; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
+; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN, and
+; from in front of $461D by D-COPYSLOW step 3 S3, 2026-12-01, which adds the write-back
+; of a dirty FAT image first -- its failure not answered: the code pending, the image
+; still dirty. Clean: A / F only, as before.)
+bb_dskrst:
+                call    img_flush
+                xor     a
+                ld      (CURDRV_CELL), a    ; drive A
+                ret
+iw_fail:
+                pop     hl                  ; drop the copy's frame and the read-back flag;
+                pop     hl                  ; A and Cy = 1 are the failed transfer's
+                pop     hl
+                pop     hl
                 ret
 ; mnt_if -- D-COPYSLOW step 3 S2 (2026-12-01): the mount test wrblk_fcbstate and k47b2_at both made, "mount
 ; only when the geometry has never been read" (FAT_SECPERCLUS = 0; RDBLK's own rule, D-BLKIOPERCALL), now also
 ; "... or the drive is A and its image is not valid" -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a
 ; failed transfer between two RDBLK / WRBLK calls costs a mount (which then loads in full) instead of a
-; write-through from a FAT image that is not the disk's. Drive B keeps the old rule (no image of its own: S4,
+; write-back (S1 / S2: a write-through) from a FAT image that is not the disk's. Drive B keeps the old rule (no image of its own: S4,
 ; after D-DOSDRVBX). Within the window fat_mount's own skip (mnt_keep) still reads nothing. Past 2 s with a valid
 ; image the old rule holds too: no mount (the CF's media check there is not modelled -- a later step).
 ;   out  Cy = 1 the mount failed (fat_mount's); Cy = 0 mounted or kept. Trashes what fat_mount does.
@@ -8538,15 +8647,13 @@ frl_have:
                 adc     a, $F0              ; CF iff HL >= $0FF8: the end of the chain
                 jr      nc, frl_have        ; a real cluster
                 ; 🐌 D-RECSLOW (2026-11-05): the chain ends -- extend it by GP_CLIDX + 1
-                ; clusters with the FAT sector HELD (in the RAM image since D-COPYSLOW
-                ; step 3 S1, FAT_MBUF before): every mark and link is a deferred patch
-                ; (FAT_DEFER bit 0), and the sector goes to both FAT copies only when a
-                ; mark or a link patches another one, and once at the end. It was a read + two writes per mark and per link, ~6 commands a
+                ; clusters. It was a read + two writes per mark and per link, ~6 commands a
                 ; cluster: `PUT #1,32767` at LEN=1 issued 451 FDC commands where the
-                ; CF-3300 issues none before CLOSE (scratchpad/recslow_fdc.out). No state
-                ; outlives this call (frl_flush on every exit), so no other FAT_MBUF user
-                ; can see a dirty buffer. No chain read after the first new cluster: a
-                ; fresh cluster's successor is the end of the chain.
+                ; CF-3300 issues none before CLOSE (scratchpad/recslow_fdc.out). 🔨 D-COPYSLOW
+                ; step 3 S3 (2026-12-01): every mark and link dirties the RAM image only, and
+                ; the FAT goes out at the channel's CLOSE (img_flush) -- D-RECSLOW's held
+                ; sector and its per-call flush are gone. No chain read after the first new
+                ; cluster: a fresh cluster's successor is the end of the chain.
                 ld      a, (GP_FLAGS)
                 or      a
                 scf
@@ -9358,6 +9465,8 @@ fdel_relocate:
                 ld      de, (FAT_DIRSEC)
                 call    wr_sbuf
                 jr      c, fdel_ioerr
+                call    img_flush           ; D-COPYSLOW step 3 S3: the freed chain, after the entry
+                jr      c, fdel_ioerr       ; (the CF-3300's order: the directory, then the FAT)
 fdel_ok:                                    ; (fdel_body's success exit too)
                 call     clr_f306   ; M20 dispatcher-flag rule
                 ld      h, a
@@ -9596,9 +9705,21 @@ wrrnd_ioerr:
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention,
                                             ; untested by BDOSX3 -- no negative-path record)
 rrnd_finish:                                ; shared tail: M20 dispatcher-flag rule, preserve A
+                ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): a dirty FAT goes out HERE, at the end of every
+                ; WRBLK / WRRND / WRZER call (and RDRND / RDBLK's, clean then: no command) -- M1: the
+                ; CF-3300 writes its FAT back at the end of each WRBLK call (3 times in a 128 KB COPY).
+                ; A and HL kept; a failed write-back answers A = 2 (the code pending; DISKVE under MSX-DOS).
+                push    hl
                 push    af
+                call    img_flush
+                jr      nc, rf_kept
+                pop     af
+                ld      a, 2                ; the FAT could not be written: an I/O error
+                push    af
+rf_kept:
                 call     clr_f306
                 pop     af
+                pop     hl
                 ret
 ; 🔴 D-WRRNDEXT (2026-11-08): WRRND / WRZER PAST THE END OF THE FILE. rrnd_position
 ; refuses there (M26 scoped FAT growth out), so under MSX-DOS a random write that

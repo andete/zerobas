@@ -135,20 +135,8 @@ hkn_up:
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
                 jp      k_41FD              ; $41FD: COMMAND.COM-load kernel veneer
-; 🐌 D-SAVEFAT (2026-11-06), in this hole because the SAVE engine's region had 11 B:
-; a tokenised SAVE is ONE call, so it holds the FAT sector across every cluster's
-; mark and link (bit 2 of FAT_DEFER, set by disk_write_begin) and writes it once --
-; D-RECSLOW's W3b-within-one-call. The mark's fwe_finish turns bit 0 into "dirty",
-; so fdh_rehold re-asserts bit 0 before each mark and link while the hold is on. Any
-; flush ends the hold (frl_flush / fat_write_buf_allfats clear the byte): a
-; FAT-sector change costs speed, never correctness. A only.
-fdh_rehold:
-                ld      a, (FAT_DEFER)
-                bit     2, a
-                ret     z
-                or      1
-                ld      (FAT_DEFER), a
-                ret
+; (fdh_rehold -- D-SAVEFAT's (2026-11-06) re-assertion of FAT_DEFER bit 0 before each mark and link while a
+; SAVE held the FAT sector -- is gone, D-COPYSLOW step 3 S3 (2026-12-01): every FAT patch waits for img_flush.)
 ; wrblk_off24 -- (MOVED here by D-DISKCARVE6, 2026-11-17) WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
 ; 💰 D-DSKFMT carve 36 (2026-11-10): it had its own RAM shift-and-add loop.
 wrblk_off24:

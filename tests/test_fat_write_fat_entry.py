@@ -3,9 +3,11 @@
 """Unit test: disk-ROM fat_write_fat_entry (FAT12 write-side 12-bit pack), no emul.
 
 fat_write_fat_entry is the exact inverse of fat_next_cluster: in HL = cluster,
-DE = 12-bit value, it packs the value into the right nibbles of the FAT sector
-and writes it back to EVERY FAT copy on disk (BPB_NUMFATS of them, secPerFAT
-sectors apart). Like the reader it has four pack cases — even/odd cluster, each
+DE = 12-bit value, it packs the value into the right nibbles of the FAT image.
+D-COPYSLOW step 3 S3 (2026-12-01): on drive A it only marks the image dirty
+(IMG_ST bit 7) and img_flush writes the whole FAT to every copy later; on drive B
+it writes the touched sector(s) to EVERY FAT copy on disk at once (BPB_NUMFATS of
+them, secPerFAT sectors apart). Like the reader it has four pack cases — even/odd cluster, each
 possibly straddling a 512-byte FAT-sector boundary — plus the multi-FAT sync.
 
 Two dependencies touch the FDC, so we MOCK them against a synthetic in-memory
@@ -68,17 +70,18 @@ SECPERFAT = 3
 # cluster -> value to store; hits even/odd x straddle/non-straddle, ends in EOC.
 CHAIN = [(2, 3), (3, 341), (341, 682), (682, 0xFFF)]
 
-# Expected write-sector set per store: copy k lands at FAT_FATSEC + k*secPerFAT;
-# a straddling entry also writes the following sector in every copy.
+# Expected write-sector set per store ON DRIVE B (D-COPYSLOW step 3 S3: drive A writes nothing
+# per store, img_flush writes the whole FAT later): copy k lands at the sector + k*secPerFAT;
+# a straddling entry writes both its sectors in every copy, copy by copy.
 #   2  : fatofs 3    -> fatsec 1, non-straddle -> [1, 4]
 #   3  : fatofs 4    -> fatsec 1, non-straddle -> [1, 4]
-#   341: fatofs 511  -> fatsec 1, STRADDLE     -> [1, 4] then [2, 5]
-#   682: fatofs 1023 -> fatsec 2, STRADDLE     -> [2, 5] then [3, 6]
+#   341: fatofs 511  -> fatsec 1, STRADDLE     -> [1, 2] then [4, 5]
+#   682: fatofs 1023 -> fatsec 2, STRADDLE     -> [2, 3] then [5, 6]
 EXPECT_SECTORS = {
     2:   [1, 4],
     3:   [1, 4],
-    341: [1, 4, 2, 5],
-    682: [2, 5, 3, 6],
+    341: [1, 2, 4, 5],
+    682: [2, 3, 5, 6],
 }
 
 
@@ -143,22 +146,50 @@ def run():
         fails += 1
         print(f"FAIL  {msg}")
 
-    # --- store every entry, checking Cy=0 and the multi-FAT write-sector set ---
+    # --- D-COPYSLOW step 3 S3 (2026-12-01): drive A writes NOTHING per entry -- the image is
+    # patched and marked dirty (IMG_ST bit 7); img_flush writes it back at the operation's end.
+    ist = m.addr("IMG_ST")
+    m.poke(m.addr("DSK_CURDRV"), 0)
+    m.poke(ist, 1)                           # drive A's image loaded and valid, clean
+    for cluster, value in CHAIN:
+        writes.clear()
+        cpu = m.call("fat_write_fat_entry", hl=cluster, de=value)
+        check(not carry(cpu), f"A: write({cluster}={value:#05x}) Cy=0")
+        check(writes == [], f"A: write({cluster}) issues no sector write (got {writes})")
+    check(m.mem[ist] == 0x81, f"A: IMG_ST ${m.mem[ist]:02X} after the patches (want $81: valid + dirty)")
+    img = m.addr("FAT_IMG")
+    check(bytes(fat[0:SECPERFAT * SECSIZE]) != bytes(m.mem[img:img + SECPERFAT * SECSIZE]),
+          "A: the disk's FAT copy 0 is NOT the image yet (write-back, not write-through)")
+    writes.clear()
+    cpu = m.call("img_flush")
+    check(not carry(cpu) and m.mem[ist] == 0x01,
+          f"A: img_flush Cy=0, IMG_ST ${m.mem[ist]:02X} (want $01: clean)")
+    check(writes == [1, 2, 3, 4, 5, 6], f"A: img_flush writes every copy whole {writes} (want [1..6])")
+    check(bytes(fat[0:SECPERFAT * SECSIZE]) == bytes(m.mem[img:img + SECPERFAT * SECSIZE]),
+          "A: after img_flush FAT copy 0 on disk == the RAM image (copy 1: the write list; "
+          "test_img_flush checks the whole order)")
+
+    # --- drive B keeps the write-through (no image of its own until S4): each store must hit
+    # the same relative sector in all NUMFATS copies (copy k = sector + k*secPerFAT), and a
+    # straddling entry BOTH its sectors -- here in one pass per copy (s0, s1 then s0+3, s1+3).
+    m.poke(m.addr("DSK_CURDRV"), 1)
+    m.poke(ist, 0)
     for cluster, value in CHAIN:
         writes.clear()
         cpu = m.call("fat_write_fat_entry", hl=cluster, de=value)
         straddle = ((cluster + (cluster >> 1)) & 0x1FF) == 511
-        check(not carry(cpu), f"write({cluster}={value:#05x}) Cy=0")
+        check(not carry(cpu), f"B: write({cluster}={value:#05x}) Cy=0")
         got, want = list(writes), EXPECT_SECTORS[cluster]
         check(got == want,
-              f"write({cluster}) FAT-copy sectors {got} "
+              f"B: write({cluster}) FAT-copy sectors {got} "
               f"{'==' if got == want else '!='} {want}", straddle=straddle)
+    check(m.mem[ist] == 0, f"B: IMG_ST ${m.mem[ist]:02X} (want 0: never dirty)")
 
-    # --- write-through: copy 0 on disk is the image, byte for byte (S1's invariant) ---
-    img = m.addr("FAT_IMG")
+    # --- write-through: copy 0 on disk is the image, byte for byte (S1's invariant, B's now) ---
     on_disk = bytes(fat[0:SECPERFAT * SECSIZE])
     check(on_disk == bytes(m.mem[img:img + SECPERFAT * SECSIZE]),
-          "write-through: FAT copy 0 on disk == the RAM image (D-COPYSLOW step 3 S1)")
+          "B: write-through: FAT copy 0 on disk == the RAM image")
+    m.poke(m.addr("DSK_CURDRV"), 0)
 
     # --- round-trip: the verified reader must read every value back ------------
     # (depends on the straddle writes, so it is XFAIL-gated too.)

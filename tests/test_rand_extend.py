@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: D-RECSLOW (2026-11-05) -- a random PUT that extends the chain holds
 the FAT sector across every mark and link, and writes it once.
+🔨 D-COPYSLOW step 3 S3 (2026-12-01): it writes NO FAT sector at all now -- every mark
+and link dirties the RAM image (IMG_ST bit 7), and the channel's CLOSE writes it back
+(img_flush, called here after the PUTs: copy 1 written and read back, then copy 2),
+the CF-3300's "none before CLOSE" (scratchpad/recslow_fdc.out).
 
 fat_rand_put on the host Z80 with NOTHING trapped but the sector I/O (and the
 directory stamp): a fresh 720 KB FAT, an empty LEN=1 file, one PUT at record N.
@@ -92,7 +96,7 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     m.poke_w(s["FAT_TOTCLUS"], tot)
     m.poke_w(s["FAT_ALLOCHINT"], 2)
     m.poke(s["DISKOP_ERR"], 0)
-    m.poke(s["FAT_DEFER"], 0)
+    m.poke(s["DSK_CURDRV"], 0)  # drive A: the image is written back, not through (D-COPYSLOW step 3 S3)
     # D-COPYSLOW step 3 S1: the mount's FAT image (it was FAT_FATSEC := $FFFF, "no sector
     # in FAT_MBUF"); its 3 reads are the mount's, not the PUT's, so the log starts after.
     m.call("img_load")
@@ -114,6 +118,8 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     m.poke(s["GP_FLAGS"], 1)
     cpu = m.call("fat_rand_put", ix=ROW, max_steps=50_000_000)
     cf = carry(cpu)             # (m.call hands back the LIVE cpu: read it before the flush)
+    putlog = list(log)          # the PUT's own sector commands
+    dirty = bool(m.mem[s["IMG_ST"]] & 0x80)
     m.call("rh_flush")          # D-PUTCACHE: the held record sector out, as CLOSE does
     # D-PUTWALK: further PUTs on the SAME channel -- each one's FAT-sector reads and
     # the data sector it lands in, then the record's byte read back off the disk
@@ -127,6 +133,12 @@ def put(recno, preused=0, tot=2 + 713, more=()):
         m.call("rh_flush")
         fatr = sum(1 for k, d in log[n0:] if k == "R" and 1 <= d <= 6)
         later.append(dict(rn=rn, cf=cf2, fatreads=fatr, phys=m.mem[s["GP_PHYS"]] | m.mem[s["GP_PHYS"] + 1] << 8))
+    # 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the channel's CLOSE writes the FAT back -- the entry
+    # (fat_dir_update, trapped here), then img_flush: every copy written, then read back.
+    n0 = len(log)
+    cpu3 = m.call("img_flush")
+    flushlog = log[n0:]
+    clean = not carry(cpu3) and not m.mem[s["IMG_ST"]] & 0x80
     fat = disk[1] + disk[2] + disk[3]
 
     def ent(c):
@@ -139,9 +151,15 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     while 2 <= c < 0xFF8 and len(chain) < 800:
         chain.append(c)
         c = ent(c)
-    return dict(cf=cf, err=m.mem[s["DISKOP_ERR"]], defer=m.mem[s["FAT_DEFER"]],
+    return dict(cf=cf, err=m.mem[s["DISKOP_ERR"]], dirty=dirty, clean=clean,
+                putlog=putlog, flushlog=flushlog,
                 chain=chain, end=c, copies=all(disk[i] == disk[i + 3] for i in (1, 2, 3)),
                 log=log, disk=disk, later=later)
+
+
+# the CF-3300's write-back (M1 / M2): copy 1 written whole and read back, then copy 2
+FLUSH = [("W", 1), ("W", 2), ("W", 3), ("R", 1), ("R", 2), ("R", 3),
+         ("W", 4), ("W", 5), ("W", 6), ("R", 4), ("R", 5), ("R", 6)]
 
 
 def run():
@@ -157,10 +175,13 @@ def run():
     want_sec = 14 + (r["chain"][-1] - 2) * 2 + 1 if r["chain"] else None
     check("far: record 32767 at LEN=1",
           not r["cf"] and len(r["chain"]) == 32 and r["end"] >= 0xFF8 and r["copies"]
-          and r["defer"] == 0 and len(r["log"]) <= 10
+          and r["dirty"] and r["clean"] and len(r["putlog"]) <= 2
+          and not any(1 <= d <= 6 for _k, d in r["putlog"]) and r["flushlog"] == FLUSH
           and r["disk"].get(want_sec, b" ")[510] == ord("Z"),
-          f"chain {len(r['chain'])} (want 32), copies equal {r['copies']}, "
-          f"{len(r['log'])} sector commands (<= 10), FAT_DEFER {r['defer']}")
+          f"chain {len(r['chain'])} (want 32), copies equal {r['copies']}, the PUT's "
+          f"{len(r['putlog'])} sector commands (<= 2, no FAT one: D-COPYSLOW step 3 S3, the CF's "
+          f"'none before CLOSE'), dirty {r['dirty']}, the CLOSE's write-back {r['flushlog']} "
+          f"(want copy 1 then copy 2, each read back), clean after {r['clean']}")
     # 🎯 D-PUTWALK (2026-11-08): the walk starts where the last one ended. Record 4000
     # at LEN=1 makes a 4-cluster chain (indexes 0..3) and leaves the cache at index 3;
     # record 3001 (index 2) lies BEFORE it and walks from the first cluster; 3002 is
@@ -189,16 +210,17 @@ def run():
     r = put(16000, preused=334)
     check("cross: the chain crosses FAT sectors 1/2 (entry 341 straddles)",
           not r["cf"] and len(r["chain"]) == 16 and r["chain"][0] == 336
-          and r["chain"][-1] == 351 and r["copies"] and r["defer"] == 0,
+          and r["chain"][-1] == 351 and r["copies"] and r["clean"],
           f"chain {r['chain'][:1]}..{r['chain'][-1:]} x{len(r['chain'])}, copies equal {r['copies']}")
     r = put(32767, tot=14)
     check("full: the volume fills mid-extension",
           r["cf"] and r["err"] == 66 and len(r["chain"]) == 12 and r["end"] >= 0xFF8
-          and r["copies"] and r["defer"] == 0,
+          and r["copies"] and r["dirty"] and r["clean"],
           f"CF {r['cf']}, DISKOP_ERR {r['err']}, chain {len(r['chain'])} (want 12), "
-          f"copies equal {r['copies']}")
+          f"copies equal {r['copies']} after the CLOSE's write-back (the failed PUT left the "
+          f"image dirty: {r['dirty']})")
     print()
-    print("ALL PASS -- a random PUT's chain extension holds the FAT sector and writes it once"
+    print("ALL PASS -- a random PUT's chain extension writes no FAT; the CLOSE writes it back once"
           if not fails else f"{fails} CASE(S) FAILED")
     return fails
 

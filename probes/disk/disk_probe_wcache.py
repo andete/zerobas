@@ -32,6 +32,10 @@ lowers them; a change that adds commands back turns them red.
   one no longer re-read the FAT sector the allocation just loaded).
   W3a (2026-10-11): 36 -> 28 writes (a chain extension's mark waits for the link,
   which writes that FAT sector once with both entries).
+  D-COPYSLOW step 3 S3 (2026-12-01): 28 -> 24 writes, 14 -> 15 reads (measured 9 -> 15). The FAT is
+  no longer written per cluster: it stays in the RAM image and is written ONCE at CLOSE, each copy then
+  READ BACK -- the CF-3300's own write-back (scratchpad/AE_m2_dirty.out; Joost 2026-12-01 "Read only,
+  as the CF"). The +6 reads are that read-back (2 copies x 3 sectors), not a regression.
   D-FDCDI (2026-10-11): the first-byte wait opens interrupt windows, and a byte
   lost to an interrupt makes the driver RE-ISSUE that command -- a timing-
   dependent number of retries (16-32 raw counts seen). A retry is the same
@@ -51,7 +55,7 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl                                    # noqa: E402
 import probe_tmp                                    # noqa: E402
 
-READ_BUDGET, WRITE_BUDGET = 14, 28
+READ_BUDGET, WRITE_BUDGET = 15, 24
 LINES = ['OPEN "X" FOR OUTPUT AS 1',
          'POKE &HD000,1:FOR I=1 TO 200:PRINT#1,"ABCDEFGHIJKLMNOPQRS":NEXT:CLOSE#1:POKE &HD000,2',
          'OPEN "X" FOR INPUT AS 1:N=0',

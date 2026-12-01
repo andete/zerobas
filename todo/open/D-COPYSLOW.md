@@ -1099,3 +1099,36 @@
         tests/test_mnt_keep.py (new); test_mediaid / test_fat_oddgeo call msxtest's new_disk() between disks;
         test_seqin seeds IMG_ST. ➡️ the emulator battery (S1's suites + dossession swap rows, bootkeys, dskib,
         geteject, dskchg rows; tgtspc f.ctl) is not run.
+      🔨 **STEP 3 S3 (2026-12-01): THE CF-3300'S FAT WRITE-BACK.** Implemented by an agent in a worktree (static
+        checks and unit tests only; no emulator run). IMG_ST bit 7 = DIRTY: fat_write_fat_entry patches the image and,
+        on drive A, sets it -- no disk write per entry (drive B keeps a write-through of the entry's one or two sectors to
+        every copy, no read-back, until S4). img_flush (disk/kernel.asm): when dirty, each FAT copy written whole from
+        the image (one command per sector) and read back -- read only, into SECTOR_BUF (FAT_MBUF may hold the
+        directory sector close_read / hkc_fin patch again, a PUT-held sector, the DSKI$ buffer) -- then bit 7 cleared;
+        a failure (write or read-back) keeps bit 7 with the code pending (bdos_dskio: DISKVE under MSX-DOS). Called at:
+        fat_dir_update's end (after the entry: CLOSE / SAVE / BSAVE / SAVE ,A incl. its disk-full stamp / COPY / FCLOSE),
+        fat_delete's end (KILL, COPY's old destination), fdel_one (BDOS FDEL, per file), rrnd_finish (every WRBLK / WRRND
+        / WRZER call's end -- M1; the entry is not written there, D-WRBLKTRUNC's rule), DSKRST (both entries), and
+        inside img_inval: every swap prompt, FORMAT, WRABS, DSKO$, a $4010 write -- written back while the disk is still
+        in, then dropped whatever it answered. A mount past 2 s with a dirty image keeps it (M2): mnt_keep and a failed
+        transfer clear bit 0 only, and img_load skips its read when bit 7 is set (the media sector and the geometry
+        only). Deleted: img_touch, fat_write_buf_allfats, frl_defer / frl_flush / frl_xdone / frl_xfail, fdh_rehold,
+        ffds_undefer, sdw_end (disk_write_end calls fat_io_close), the SAVE / SAVE ,A holds, cells FAT_DEFER / FAT_WSEC
+        ($EFEE-$EFEF free; main's FAT_DEFER declaration retired, main and sub ROMs byte-identical). Disk ROM free (check_disk_walls)
+        393 -> 417 B. Tests: tests/test_img_flush.py (new: the order entry -> copy 1 -> read back -> copy 2 -> read back,
+        nothing when clean, a failed write / read-back keeps it dirty, the dirty mount, rrnd_finish, img_inval, drive
+        B); test_fat_write_fat_entry, test_save_fathold, test_rand_extend, test_wrblk_extend, test_fat_alloc_hint,
+        test_loadrun, test_mnt_keep moved to the new contract. 🔮 32 KB COPY ~72 W (64 + one write-back of 6 + FCLOSE's
+        2 entry writes) / ~150 R / ~16-25 seeks, ~35-45 s; 128 KB ~275 W / ~580 R / ~20-35 seeks (3 write-backs, one per
+        WRBLK call), ~130-170 s. KNOWN: a SAVE / CLOSE now costs 12 FAT commands (6 W + 6 R) where it cost 2 (~0.4 s more,
+        the CF's own cost); SEQWRITE's FAT goes out at FCLOSE only; docs/ram-atlas.md still lists $EFEE / $EFEF
+        (ramatlas re-measure). ➡️ the emulator battery (S1 / S2's + savedate, asavechan, diskfull, wcache, diskguard,
+        dossession, ramatlas) is not run.
+      📏 **STEP 3 S3 MEASURED IN THE MAIN TREE (2026-12-01):** 32 KB COPY 55.8 -> **32.8 s** (147 R / 73 W / 11 seeks;
+        CF-3300 21.8 s, 150 R / 72 W / 16 seeks -- the writes now the CF's), 128 KB 219.3 -> **117.5 s** (564 R / 41 seeks;
+        CF 68.8 s), both copies byte-identical ([AE_s3_copy_MSXBUNSE.out](../../scratchpad/AE_s3_copy_MSXBUNSE.out), [AE_s3_copy_MSXBUDIC.out](../../scratchpad/AE_s3_copy_MSXBUDIC.out)). 🔮 the implementer's
+        32 KB "~72 W, 35-45 s": writes HIT, time better. Since the item was filed (86.5 / 407.3 s): 2.6x / 3.5x faster;
+        now 1.5x / 1.7x the CF. 36 emulator suites green after two apparatus fixes: wcache's budgets (writes 28 -> 24,
+        reads 14 -> 15: the +6 are the CF's FAT read-back) and nobasicreach's byte scan (a jp / call to one of the disk
+        ROM's OWN labels is internal -- S3 put cinl_ctl at $72F6, main's field_item address). The rest of the gap: WRBLK
+        reads every destination sector before writing it, and the source side reads one sector per command.

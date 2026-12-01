@@ -1375,9 +1375,11 @@ def selftest(lo, hi) -> int:
     # exactly why joining exists -- and exactly why the PURPOSE must not join.
     # Since D-WSZERO S16 deleted SH_*, the arm reads a DISK-ONLY cell with a
     # multi-line comment that stays below $F380 for good, as FLD_END above:
-    # FAT_DEFER since D-COPYSLOW 2.4a deleted main's dead FAT block (FAT_TOTCLUS).
+    # FAT_DEFER since D-COPYSLOW 2.4a deleted main's dead FAT block (FAT_TOTCLUS),
+    # DSK_STAMP since D-COPYSLOW step 3 S3 deleted FAT_DEFER (its declaration follows
+    # the retired cells' notes, so it still carries a block to join).
     flat14 = Map("basic", lo, hi, joint=False)
-    a_src = b_all.vals["FAT_DEFER"]
+    a_src = b_all.vals["DSK_STAMP"]
     ok["A14 the purpose is the DECLARATION line, not the joined block -- the "
        "first draft had a cell swallow the next section's paragraph"] = \
         len(purpose(b_all, a_src, flat14)) < len(purpose(b_all, a_src))

@@ -220,10 +220,12 @@ def run():
         end = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
         nclus = -(-len(big) // (D.SPC * D.SECSIZE))
         secs = sorted(set((c * 3 // 2) // D.SECSIZE for c in range(first, first + nclus)))
+        # (D-COPYSLOW step 3 S3, 2026-12-01: FAT_DEFER -- whose bit 7 this also read, "cache off
+        # after" -- is deleted; a LOAD writes no FAT, so the image is clean after: IMG_ST bit 7.)
         ok = (m.mem[s["DISKOP_STATUS"]] == 0 and bytes(m.mem[0x8001:end]) == program(nlines=120)[:-2]
-              and not m.mem[s["FAT_DEFER"]] & 0x80)
+              and not m.mem[s["IMG_ST"]] & 0x80)
         check(ok, f"{label}: status {m.mem[s['DISKOP_STATUS']]}, {end - 0x8001} B = the program's "
-                  f"bytes, cache off after (FAT_DEFER ${m.mem[s['FAT_DEFER']]:02X})")
+                  f"bytes, the image clean after (IMG_ST ${m.mem[s['IMG_ST']]:02X})")
         want = 1 + D.SPF
         check(len(fatreads) == want,
               f"{label}: {len(fatreads)} FAT-sector reads (want {want}: the mount's media read and "

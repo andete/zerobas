@@ -404,30 +404,23 @@ dc_unk:
                 call    getdpb
                 ld      b, 0
                 ret
-; 🐌 D-WRBLKFAT (2026-11-08): WRBLK's chain extension (wroe_need_extend, disk/kernel.asm)
-; in frl_ext's shape (D-RECSLOW): the new cluster's EOC mark and the link from the
-; previous cluster both DEFERRED (FAT_DEFER bit 0 -> dirty; in the RAM image since
-; D-COPYSLOW step 3 S1, FAT_MBUF before), then the sector written to both FATs once -- it was written after the mark AND after the
-; link (scratchpad/fdclog7_1108.out: 4 FAT writes a cluster). Nothing outlives the
-; call. A failure ends through frl_xfail: what was claimed reaches the disk, as before.
+; 🐌 D-WRBLKFAT (2026-11-08): WRBLK's chain extension (wroe_need_extend, disk/kernel.asm):
+; the new cluster's EOC mark and the link from the previous cluster. D-WRBLKFAT deferred both
+; and wrote the sector once per cluster (it was written after the mark AND after the link,
+; scratchpad/fdclog7_1108.out: 4 FAT writes a cluster). 🔨 D-COPYSLOW step 3 S3 (2026-12-01):
+; both only dirty the RAM image; the FAT goes out once, at the end of the WRBLK call
+; (rrnd_finish -> img_flush), as the CF-3300's (M1). frl_defer / frl_flush / frl_xfail are gone.
 ;   out: HL = the new cluster; Cy = 1 disk full / I/O (A = the code)
 wroe_ext:
-                call    frl_defer
-                call    fat_alloc_cluster   ; HL = the new cluster, its EOC deferred
-                jp      c, frl_xfail
+                call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
+                ret     c
                 ld      de, (WRBLK_PREVCLUS)
                 ld      a, d
                 or      e
-                jr      z, wx_out           ; the file's first cluster: nothing to link
+                ret     z                   ; the file's first cluster: nothing to link (Cy = 0)
                 push    hl
                 ex      de, hl              ; HL = the previous cluster, DE = the new one
-                call    frl_defer
-                call    fat_write_fat_entry ; link it (in the image: D-COPYSLOW step 3 S1)
-                pop     hl
-                jp      c, frl_xfail
-wx_out:
-                push    hl
-                call    frl_flush           ; the held sector out, both copies (Cy = I/O)
+                call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
                 ret
 ; hl_x128 / hl_x32 -- HL := HL x 128 / x 32 (MOVED here by D-DISKCARVE6, 2026-11-17).
@@ -947,12 +940,8 @@ swr_pos:
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
-; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
-; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN.)
-bb_dskrst:
-                xor     a
-                ld      (CURDRV_CELL), a    ; drive A
-                ret
+; (bb_dskrst -- $F37D's DSKRST -- moved to img_flush's side in disk/kernel.asm by D-COPYSLOW step 3 S3: its
+; write-back call did not fit this pad.)
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:
                 jp      bdos_create_body         ; $461D: BDOS $16 FMAKE canonical entry (M24 slice B)

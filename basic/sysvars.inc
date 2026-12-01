@@ -3402,17 +3402,10 @@ FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB
 ; says FAT_DBUF / FAT_MBUF and each ROM binds them. Zero bytes (EQU).
 FAT_DBUF        equ     FSECTOR_BUF     ; the body's data/sector buffer
 FAT_MBUF        equ     FWBUF           ; the body's FAT/dir metadata buffer
-; D-WCACHE W3a: the "defer this FAT write" flag (0 normal, 1 a deferral asked for,
-; 2 a deferred write pending) -- set only by ffds_alloc's chain extension, cleared
-; by fat_mount, fat_write_buf_allfats and every failure exit. One address in BOTH
-; maps: the shared FAT body reads it in disk.rom and in the sub-ROM. MEASURED free
-; (scratchpad/ramfree_e5ac.py -> ramfree_e5ac.out: a write watchpoint on
-; $E5AC..$E5BF across MSX-DOS, every BASIC disk verb, CALL SYSTEM and DOS again
-; saw only its own control POKE -- measured at $E5AC, before D-FATFLOOR moved it
-; +$400); disk.rom's cells end at MBUF_PTR $E9AB, and BASIC's map keeps
-; $E960..$E9BF for disk.rom. 🔨 D-COPYSLOW step 3 S1 (2026-12-01): at $EFEE, out of
-; disk.rom's drive-A FAT image ($E595..$EB94) -- declaration only, no main code reads it.
-FAT_DEFER       equ     $EFEE   ; DISK-ONLY: deferred-FAT-write flag, read only by the FAT body (1)
+; (FAT_DEFER, $EFEE -- D-WCACHE W3a's "defer this FAT write" flag, disk.rom's, named here so
+; this map did not hand the byte out -- is deleted with the cell, D-COPYSLOW step 3 S3
+; (2026-12-01): disk.rom keeps "the FAT image is dirty" in IMG_ST bit 7, at $E594, inside
+; its FAT image span. Declaration only: no main code read it, and no main byte moves.)
 ; (FAT_FCACHE, $E59E -- D-LOADFAT's one-sector FAT read cache for LOAD, named here so this
 ; map did not hand the byte out -- is deleted with the cache, D-COPYSLOW step 3 S1.)
 DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (fdc_prep; DSKCHG's clock, D-DSKCHG; after disk.rom's RND_HSEC $EDBB) (2)

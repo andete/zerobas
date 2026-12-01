@@ -56,6 +56,7 @@ disk_write_begin:
 ; entry with the true byte count + first cluster (fat_io_close). On a write error
 ; jumps to sv_load_error. Returns to the caller's caller (the REPL) on success.
 disk_write_end:
-                call    sdw_end             ; D-SAVEFAT: the held FAT out, then fat_io_close
+                call    fat_io_close        ; the last sector, the entry, then the FAT (D-COPYSLOW
+                                            ; step 3 S3: sdw_end's held-FAT order is gone)
                 jr      c,sv_load_error
                 ret                         ; back to the prompt

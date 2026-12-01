@@ -73,9 +73,16 @@ def sites():
     ops = {0xCD, 0xC3, 0xC2, 0xCA, 0xD2, 0xDA, 0xE2, 0xEA, 0xF2, 0xFA, 0xC4, 0xCC, 0xD4, 0xDC, 0xE4, 0xEC, 0xF4, 0xFC,
            0x11, 0x21}
     found = {}
+    # D-COPYSLOW step 3 S3 (2026-12-01): a jp / call into $4000-$7FFF from the disk ROM lands IN THE DISK
+    # ROM (it is page 1's slot while it runs); only a CALSLT / CALBAK reaches main's page-1 code, through a
+    # LOADED address (the ld forms below). So a jp / call whose target is one of OUR OWN labels is internal:
+    # S3 moved cinl_ctl to $72F6, main's field_item address, and `jp c, cinl_ctl` read as a reach.
+    own = {a for a in symbols().values() if 0x4000 <= a < 0x8000}
     for i in range(len(rom) - 3):
         if rom[i] in ops:
             t = rom[i + 1] | rom[i + 2] << 8
+            if rom[i] not in (0x11, 0x21) and t in own:
+                continue
             if t in routines:
                 found[0x4000 + i] = f"{'ld' if rom[i] in (0x11, 0x21) else 'jp/call'} {routines[t]}"
         if rom[i] in (0xDD, 0xFD) and rom[i + 1] == 0x21:
