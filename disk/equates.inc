@@ -660,7 +660,8 @@ WRBLK_CURSEC    equ     $F2CB   ; word: sector-in-file the iterator currently si
 ; page-3 RAM; see disk/PROVENANCE.md §Scratch RAM.
 ; (D-COPYSLOW step 3 S1, 2026-12-01: at $EFF0, out of the FAT image span; Joost's Q4 ruling -- no hint, the
 ; caller's last cluster -- is a later step's, S5.)
-FAT_ALLOCHINT   equ     $EFF0   ; next cluster to try in fat_alloc_cluster's scan (word)
+; ($EFF0 was FAT_ALLOCHINT, M30's per-operation allocation hint: gone, D-COPYSLOW step 3 S5 / Q4 -- allocation starts
+; from the caller's last cluster, as the CF-3300's.)
 ; The one-shot RR*RS size multiply (wrblk_mul_rr_rs) runs AFTER fat_find's SECTOR_BUF
 ; scan and BEFORE fat_dir_update's own WBUF read/write -- no fat_alloc_cluster/
 ; fat_write_fat_entry call happens during the multiply itself, so WBUF's tail is safe,

@@ -94,7 +94,6 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     m.poke_w(s["FAT_SECPERFAT"], 3)
     m.poke_w(s["FAT_FIRSTDATA"], 14)
     m.poke_w(s["FAT_TOTCLUS"], tot)
-    m.poke_w(s["FAT_ALLOCHINT"], 2)
     m.poke(s["DISKOP_ERR"], 0)
     m.poke(s["DSK_CURDRV"], 0)  # drive A: the image is written back, not through (D-COPYSLOW step 3 S3)
     # D-COPYSLOW step 3 S1: the mount's FAT image (it was FAT_FATSEC := $FFFF, "no sector

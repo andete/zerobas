@@ -412,6 +412,7 @@ dc_unk:
 ; (rrnd_finish -> img_flush), as the CF-3300's (M1). frl_defer / frl_flush / frl_xfail are gone.
 ;   out: HL = the new cluster; Cy = 1 disk full / I/O (A = the code)
 wroe_ext:
+                ld      hl, (WRBLK_PREVCLUS) ; Q4: from the chain's last cluster
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
                 ret     c
                 ld      de, (WRBLK_PREVCLUS)

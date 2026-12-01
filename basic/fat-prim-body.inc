@@ -308,9 +308,7 @@ fm_keep:
                 ; (D-COPYSLOW step 3 S2: these resets now follow the DPB and the image load -- a refused
                 ; or failed load leaves them as they were until the next successful mount: the failing operation
                 ; ends there, and FAT_SECPERCLUS = 0 sends the mount-skipping paths back through a mount.)
-                ld      hl, 2
-                ld      (FAT_ALLOCHINT), hl
-                xor     a
+                xor     a                   ; (M30's FAT_ALLOCHINT := 2 is gone, D-COPYSLOW step 3 S5 / Q4)
                 ret                         ; A = 0, Cy = 0 (the `xor a`)
 ; img_load -- 🔨 D-COPYSLOW step 3 S1 (2026-12-01): the disk's whole FAT, copy 0, into FAT_IMG at EVERY
 ; mount, after the geometry and the DPB (Joost's Q2 ruling, "Eager, as the CF": its mount reads the media
@@ -679,21 +677,32 @@ frs_head:
 ; only dirties the image, img_flush writes it at the operation's end). The claim is
 ; fat_write_fat_entry's; the _hot entry (D-WCACHE W2: "FAT_MBUF already holds the sector")
 ; has nothing left to skip.
+; 🔨 D-COPYSLOW step 3 S5 / Q4 (2026-12-01; Joost "From the caller's last cluster"): in HL = the file's LAST
+; cluster (0 = a new file). The scan starts at HL + 1 (2 for a new file) and wraps to 2 -- MEASURED: the CF-3300
+; extends C past its own last cluster and leaves B's freed one behind (scratchpad/m5alloc_probe.py,
+; AE_m5_alloc.out: C 11 -> 12, 13; zerobas's first-free-from-2 gave 11 -> 10, 12). M30's FAT_ALLOCHINT (a
+; per-operation hint = first free from 2) is gone with it.
 fat_alloc_cluster:
-                ld      hl, (FAT_ALLOCHINT) ; first candidate cluster
-                call    fat_free_from       ; HL = the first free one, Cy = none left
+                ld      a, h
+                or      a
+                jr      nz, fac_next        ; HL >= $100: a real cluster
+                ld      a, l
+                cp      2
+                jr      nc, fac_next        ; HL >= 2: a real cluster
+                ld      hl, 1               ; a new file: from 2
+fac_next:
+                inc     hl                  ; the cluster after the file's last
+                call    fat_free_from       ; HL = the first free one at or past it, Cy = none
+                jr      nc, fac_claim
+                call    fat_have_free_cluster ; wrap: the first free one from 2
                 jr      c, fac_full
+fac_claim:
                 ; claim it: EOC in the image (drive A dirty; B written through), return the cluster.
                 push    hl
                 ld      de, EOC
                 call    fat_write_fat_entry ; HL = cluster, DE = value
                 pop     hl
                 ret     c                   ; write error propagates (Cy set)
-                ; M30: advance the scan hint past this claimed cluster WITHOUT
-                ; disturbing HL, which must return as the allocated cluster.
-                inc     hl
-                ld      (FAT_ALLOCHINT), hl
-                dec     hl                  ; D-DISKREREAD (2026-11-26): not a push / pop, 1 B
                 or      a                   ; Cy = 0 success, HL = cluster
                 ret
 fac_full:
@@ -917,6 +926,7 @@ ffds_alloc:
                 ; (2026-12-01): the mark and the link only dirty the image (fat_write_fat_entry) --
                 ; FAT_DEFER's request (frl_defer, D-WCACHE W3a) and a SAVE's hold (fdh_rehold,
                 ; D-SAVEFAT) are gone, and a failure has nothing deferred to send out (ffds_undefer).
+                ld      hl, (FWR_CLUS)      ; Q4: from the file's last cluster (0: a new file)
                 call    fat_alloc_cluster
                 ret     c                   ; disk full / I/O
                 ; HL = new cluster. Link it: if a previous cluster exists, point it

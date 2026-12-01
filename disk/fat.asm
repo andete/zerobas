@@ -130,6 +130,7 @@ frl_alloc:
                 or      a
                 scf
                 ret     z
+                ld      hl, (GP_CLUS)       ; Q4: from the chain's last cluster
                 jp      fat_alloc_cluster
 ; (frnd_next -- HL = the cluster after HL, through FAT_MBUF -- is GONE, D-COPYSLOW step 3 S1 (2026-12-01):
 ; frnd_locate calls fat_next_cluster, which reads the RAM image and cannot fail.)

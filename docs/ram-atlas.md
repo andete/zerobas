@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-691 rows.
+689 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -314,9 +314,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in FCH_RECLENS) |
 | `$EFB6-$EFEB` | 54 |   | H:D | B:D | H:D D:D |   |   |   |   | GP_SRC, GP_LEFT, GP_RECNO, FLD_CUROFF, LRSET_JUST, LRSET_W, LRSET_DEST, COPY_SRC, COPY_... |
 | `$EFEC-$EFED` | 2 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | RND_HSEC |
-| `$EFEE-$EFEF` | 2 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
-| `$EFF0-$EFF1` | 2 |   | H:D | B:D | H:D D:D |   |   | H:D D:D | H:D B:D | FAT_ALLOCHINT |
-| `$EFF2-$EFFD` | 12 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
+| `$EFEE-$EFFD` | 16 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$EFFE-$F018` | 27 |   | H:D | B:D | H:D D:D |   |   | H:D | H:D | P1_BLIT |
 | `$F019-$F045` | 45 |   | H:D | B:D | H:D D:D |   |   |   |   | FLD_END |
 | `$F046-$F051` | 12 |   | H:D | B:D | H:D D:D |   |   |   | H:M |  |

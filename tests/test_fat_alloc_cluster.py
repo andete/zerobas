@@ -91,10 +91,7 @@ def make_machine(used_clusters):
     m.poke_w(m.addr("FAT_FATSTART"), FATSTART)
     m.poke(m.addr("FAT_NUMFATS"), NUMFATS)
     m.poke_w(m.addr("FAT_SECPERFAT"), SECPERFAT)
-    # M30: fat_alloc_cluster now scans from FAT_ALLOCHINT (fat_mount resets it to
-    # 2 at the start of every real operation); this test calls fat_alloc_cluster
-    # directly without going through fat_mount, so seed it here to match.
-    m.poke_w(m.addr("FAT_ALLOCHINT"), 2)
+    # (D-COPYSLOW step 3 S5 / Q4, 2026-12-01: FAT_ALLOCHINT is gone -- fat_alloc_cluster takes HL = the file's last cluster): HL = 0, a new file -- the scan from 2 this test expects.
     # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
     # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
     m.load_fat_image()
@@ -112,7 +109,7 @@ def run():
 
     # --- clusters 2,3,4 used -> first free is 5 -------------------------------
     m, fat = make_machine(used_clusters={2, 3, 4})
-    cpu = m.call("fat_alloc_cluster")
+    cpu = m.call("fat_alloc_cluster", hl=0)
     ok = not carry(cpu)
     check(ok, "fat_alloc_cluster (2-4 used) -> Cy=0 (allocated)")
     check((cpu.hl & 0xFFFF) == 5, f"  allocated cluster = {cpu.hl & 0xFFFF} (want 5)")

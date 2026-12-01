@@ -26,6 +26,7 @@
 ; first new cluster: a fresh cluster's successor is the chain's end.
 ; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
 frl_ext:
+                ld      hl, (GP_CLUS)       ; Q4: from the chain's last cluster
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
                 ret     c                   ; disk full (66 pending) / drive B's write failed
                 push    hl
@@ -3034,8 +3035,6 @@ hcc_entry:
 wrblk_fcbstate:
                 call    mnt_if
                 ret     c
-                ld      hl, 2
-                ld      (FAT_ALLOCHINT), hl ; M30: the per-operation reset
                 call    fcb_fatst           ; the chain and the size, from the FCB
                 ld      a, (ix+25)          ; the entry's root index
                 call    root_pos
@@ -9333,6 +9332,7 @@ bsw_m34_needclus:
                 ; then finds BDOS_WRCLUS set and BDOS_WRSECIDX 0 (FMAKE's) and writes
                 ; into it. No free cluster: A = 1 before any buffering, as M34's check.
 bsw_first:
+                ld      hl, 0               ; Q4: a new file -- from 2
                 call    fat_alloc_cluster   ; HL = the cluster, marked end-of-chain
                 jr      c, bsw_full
                 ld      (BDOS_WRFIRST), hl

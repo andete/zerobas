@@ -1148,3 +1148,14 @@
         images with the CF-3300 uses one, so none can tell the two rules apart; if the CF allocates first-free, the
         switch would diverge on a fragmented disk. FAT_ALLOCHINT stays at $EFF0 until the CF's order is measured on a
         fragmented disk ([[two-rules-that-coincide-on-every-row-you-have]]).
+      📏🔨 **Q4 MEASURED, THEN BUILT (2026-12-01).** [m5alloc_probe.py](../../scratchpad/m5alloc_probe.py) ([AE_m5_alloc.out](../../scratchpad/AE_m5_alloc.out); A / B / C in clusters 9 / 10 / 11, KILL
+        B, APPEND to C, the disk's FAT read on the host): the CF-3300 extends C 11 -> 12 -> 13 -- PAST ITS OWN LAST
+        cluster, B's freed 10 left behind; zerobas (first free from 2) gave 11 -> 10 -> 12. 🔮 "the CF allocates first
+        free": MISS -- Joost's Q4 ruling is the CF's rule, and holding it for this measurement found the divergence it
+        would have fixed. Built: fat_alloc_cluster takes HL = the file's last cluster (0 / 1 = a new file) and scans
+        from HL + 1, wrapping to 2; its five callers pass their last cluster (wroe_ext WRBLK_PREVCLUS, frl_ext /
+        frl_alloc GP_CLUS, ffds_alloc FWR_CLUS, bsw_first 0); M30's FAT_ALLOCHINT and its per-operation resets are gone.
+        zerobas now 11 -> 12 -> 13 ([AE_q4_alloc_zb.out](../../scratchpad/AE_q4_alloc_zb.out)); new gate allocorder-acceptance pins it. tests: test_fat_alloc_from_last.py
+        replaces test_fat_alloc_hint.py; test_wrblk_extend's extend case now expects 7 after 6 (its header always said
+        so). Suites green: bdos, copy, catcopy, diskfull, wrblkalt, seqmix, seqwmode, diskbasic, programs, wcache,
+        savedate, dossession, nobasic, bdos-cfhost, asavechan, dskfmt, allocorder; 103 unit-test files.

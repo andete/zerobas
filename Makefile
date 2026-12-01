@@ -3141,6 +3141,12 @@ fdcmasked-acceptance: repack-machine
 seqmix-acceptance: repack-machine
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_seqmix.py
 
+# --- allocorder-acceptance: a file's next cluster on a FRAGMENTED disk (D-COPYSLOW step 3 S5 / Q4) ---
+# The CF-3300 extends a file past its OWN last cluster (KILL B, APPEND C: C 11 -> 12 -> 13, B's freed 10 left
+# behind); a first-free-from-2 order gives 11 -> 10. Pinned to the CF's chain (scratchpad/AE_m5_alloc.out).
+allocorder-acceptance: repack-machine $(DISK_TEST_DSK)
+	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/allocorder_acceptance.py
+
 # --- seqwmode-acceptance: SEQWRITE on an FOPEN'd FCB, at the FCB's record (D-COPYSLOW 2.4b-2 S4) ---
 # Through BASIC's $F37D BDOS: the CF-3300 writes with no FMAKE, at EX * 128 + CR, keeping the size for a
 # record inside the file. Pinned to its lines (scratchpad/AE_s4wrmode.out, 2026-11-30).

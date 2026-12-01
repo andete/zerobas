@@ -92,7 +92,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 ; under main's TXTMAX_NODISK -- program RAM on a diskless machine,
                 ; where no disk ROM runs -- and so under EVERY basic-core cell. It
                 ; overlapped the persistent DRAW cells until then (D-DSCALEDISK).
-    IF FAT_ALLOCHINT + 2 > TXTMAX_NODISK            ; (FAT_DEFER until D-COPYSLOW step 3 S3)
+    IF RND_HSEC + 2 > TXTMAX_NODISK                 ; (FAT_DEFER / FAT_ALLOCHINT until D-COPYSLOW step 3 S3 / S5)
                 db      DISK_CELL_BLOCK_ABOVE_THE_DISKLESS_CEILING
     ENDIF
     ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT image ends where WBUF begins (3 sectors, the CF-3300's span), and
@@ -112,7 +112,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF SECTOR_BUF + 512 > P1_BLIT                       ; D-COPYSLOW step 2 B6: the data buffer ends below the blit
                 db      DISK_SECTOR_BUF_RUNS_INTO_P1_BLIT
     ENDIF
-    IF (RND_HSEC < FILES_ENTIDX + 1) or (FAT_ALLOCHINT + 2 > P1_BLIT)  ; D-COPYSLOW step 3 S1: $EFEC..$EFFD
+    IF (RND_HSEC < FILES_ENTIDX + 1) or (RND_HSEC + 2 > P1_BLIT)  ; D-COPYSLOW step 3 S1: $EFEC..$EFFD
                 db      DISK_FAT_CELLS_OUTSIDE_EFEC_EFFD
     ENDIF
     IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019

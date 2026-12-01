@@ -117,14 +117,8 @@ def run():
 
     # --- (a) clusters 2,3,4 used, rest free -> a free cluster exists ----------
     m, fat, writes = make_machine(used_clusters={2, 3, 4})
-    sentinel = 0xBEEF
-    m.poke_w(m.addr("FAT_ALLOCHINT"), sentinel)   # must survive untouched
     cpu = m.call("fat_have_free_cluster")
     check(not carry(cpu), "fat_have_free_cluster (2-4 used, rest free) -> Cy=0 (NC, free exists)")
-    hint_after = m.peek(m.addr("FAT_ALLOCHINT"), 2)
-    hint_after = hint_after[0] | (hint_after[1] << 8)
-    check(hint_after == sentinel,
-          f"  FAT_ALLOCHINT untouched ({hint_after:#06x}, want {sentinel:#06x})")
     check(writes["n"] == 0, "  write_sector never called (scan-only, no commit)")
     # cluster 5 must still read back as FREE (the helper must not claim it)
     back = m.call("fat_next_cluster", hl=5).hl & 0xFFFF
@@ -132,15 +126,8 @@ def run():
 
     # --- (b) whole FAT full (2..TOTAL-1 all used) -> no free cluster ----------
     m2, _, writes2 = make_machine(used_clusters=set(range(2, TOTAL)))
-    sentinel2 = 0x1234
-    m2.poke_w(m2.addr("FAT_ALLOCHINT"), sentinel2)
     cpu2 = m2.call("fat_have_free_cluster")
     check(carry(cpu2), "fat_have_free_cluster (all used) -> Cy=1 (C, none free)")
-    hint2_after = m2.peek(m2.addr("FAT_ALLOCHINT"), 2)
-    hint2_after = hint2_after[0] | (hint2_after[1] << 8)
-    check(hint2_after == sentinel2,
-          f"  FAT_ALLOCHINT untouched on disk-full path too ({hint2_after:#06x}, "
-          f"want {sentinel2:#06x})")
     check(writes2["n"] == 0, "  write_sector never called on the disk-full path either")
 
     print()

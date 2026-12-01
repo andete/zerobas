@@ -125,11 +125,7 @@ def make_machine(chain=()):
     m.poke_w(m.addr("FAT_FIRSTDATA"), FIRSTDATA)
     m.trap("fat_total_clusters", lambda mm: (setattr(mm.cpu, "de", TOTAL_CLUSTERS),  # CF = 0: success (D-DISKFULL: alloc now reads it)
                                                           setattr(mm.cpu, "f", mm.cpu.f & ~0x01)))
-    # M30: fat_alloc_cluster (reached via the extend path) now scans from
-    # FAT_ALLOCHINT (fat_mount resets it to 2 at the start of every real
-    # operation); this test drives wrblk_read_or_extend_sector directly without
-    # going through fat_mount, so seed it here to match.
-    m.poke_w(m.addr("FAT_ALLOCHINT"), 2)
+    # (D-COPYSLOW step 3 S5 / Q4, 2026-12-01: FAT_ALLOCHINT is gone -- fat_alloc_cluster takes HL = the file's last cluster): the extend path passes WRBLK_PREVCLUS.
     # D-COPYSLOW step 3 S1 (2026-12-01): the FAT engine reads and patches the RAM image
     # fat_mount loads (img_load); load it from the synthetic disk as a mount would.
     m.load_fat_image()
@@ -192,9 +188,11 @@ def run():
     check(get_fat12(fat, 6) == EOC, "  nothing on disk before the call's end (D-COPYSLOW step 3 S3)")
     end_call(m)
     newclus = m.mem[m.addr("FAT_CURCLUS")] | (m.mem[m.addr("FAT_CURCLUS") + 1] << 8)
-    check(newclus == 2, f"  extended onto cluster {newclus} (want 2, first free)")
-    check(get_fat12(fat, 6) == 2, "  old tail (cluster 6) now links to the new cluster 2")
-    check(get_fat12(fat, 2) >= 0x0FF8, "  new cluster 2 marked EOC")
+    # D-COPYSLOW step 3 S5 / Q4 (2026-12-01): the cluster AFTER the chain's last, as the CF-3300 (and as this
+    # case's own header always said) -- it was 2, the first free, under M30's hint.
+    check(newclus == 7, f"  extended onto cluster {newclus} (want 7, after the chain's last)")
+    check(get_fat12(fat, 6) == 7, "  old tail (cluster 6) now links to the new cluster 7")
+    check(get_fat12(fat, 7) >= 0x0FF8, "  new cluster 7 marked EOC")
     check(get_fat12(fat, 5) == 6, "  earlier link 5->6 undisturbed")
 
     # --- case 4: disk full during extend -> Cy=1, no partial link left dangling
