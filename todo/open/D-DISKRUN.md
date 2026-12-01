@@ -334,6 +334,18 @@
       - [ ] **YOUMAKOR.DSK: M.COM takes ~45 s to start under zerobas's MSX-DOS and then stays on a blank SCREEN 1**
             -- 🎚️ TIER 1 — the CF-3300 shows its SCREEN 1 stage at 10..15 s and SCREEN 2 from 20 s. Both the load
             time and the stall are zerobas's; where it waits (which BDOS call, which file) is not measured yet.
+            📏 **MEASURED (2026-12-02, after D-COPYSLOW, zerobas only -- BDOS / BIOS-call watches, no reference PC):**
+            (1) THE LOAD: COMMAND.COM reads M.COM with ONE random block read (BDOS $27, DTA $0100) from 7.56 to 25.29 s --
+            17.7 s, the whole of the wait at `A>M` (it ended at ~45 s before D-COPYSLOW). (2) THE STALL: M.COM then calls
+            CHGMOD with **A = 5** (25.552 s, through CALSLT) -- an MSX2 mode number -- and zerobas lands in SCRMOD 3, a
+            screen of "D" cells, its PC in a loop; the CF-3300 is in SCREEN 2 from 20 s. M.COM reads neither $002D nor
+            EXBRSA ($FAF8) around that call. SCRMOD 3 for CHGMOD 4..$80 is the VG-8020's table (D-INITEDGES part 2,
+            docs/bios/TOTEXT.md) and zerobas EU follows it; what the CF-3300's CHGMOD does with A = 4..7 is NOT measured
+            (a first try typed a POKE'd LD A,n / CALL $005F / JR $ at 16 s and changed nothing on any machine, A = 3
+            included -- the probe failed, nothing read from it). Next: CHGMOD 4..7 on the CF-3300 and the VG-8020 through
+            the probes/bios/spec harness (a CHGMOD contract row, D-BIOSCONTRACT2), then whether YOUMAKOR's SCREEN 2 is
+            the CF's answer to A = 5; and the 17.7 s load against the CF's (its FDC command count, no PC). The VG-8020 +
+            NMS 1200 shows a blank SCREEN 0 for this disk at 10..60 s (screen only).
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
       ([AE_concol_calc.out](../../scratchpad/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
