@@ -93,7 +93,10 @@ Machine differences, not the call's: the HB-F900 and FS-A1WSX carry the Japanese
   (three for A = 2: cell sets 0, 1 and 2).
 - **[A]** The VDP status register after the call.
 - **[A]** The alternate registers and SP; the time it takes.
-- **[A]** The CF-3300 (the second reference).
+- **[A]** The CF-3300 (the second reference) beyond SCRMOD and the VDP registers: those two agree with the
+  VG-8020's and zerobas's in every CHGMOD case of the probe -- A = 0, 1, 2, 3, 4, $7F, $80 (SCREEN 3), $81, $FE,
+  $FF (SCREEN 0) -- run on the `cf3300` row on 2026-12-02 ([`scratchpad/AE_xinig_cf.out`](../../scratchpad/AE_xinig_cf.out));
+  its other recorded bytes (the font, the colours, RAM cells) are not compared here.
 
 ## Related pages
 

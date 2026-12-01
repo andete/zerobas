@@ -346,6 +346,13 @@
             the probes/bios/spec harness (a CHGMOD contract row, D-BIOSCONTRACT2), then whether YOUMAKOR's SCREEN 2 is
             the CF's answer to A = 5; and the 17.7 s load against the CF's (its FDC command count, no PC). The VG-8020 +
             NMS 1200 shows a blank SCREEN 0 for this disk at 10..60 s (screen only).
+            📏 **CHGMOD MEASURED ON THE CF-3300 (2026-12-02, XINIG on the `cf3300` row,
+            [AE_xinig_cf.out](../../scratchpad/AE_xinig_cf.out)):** SCRMOD and R#0-R#7 after CHGMOD are the VG-8020's and
+            zerobas's for A = 0..4, $7F, $80 (SCREEN 3), $81, $FE, $FF (SCREEN 0). 🔮 "the CF maps 4+ to SCREEN 2": MISS.
+            So the CF-3300 would give SCREEN 3 for A = 5 too, and its SCREEN 2 means M.COM passes ANOTHER value there:
+            what it bases A on differs between the machines. Not $002D / EXBRSA (unread); one known machine difference
+            is the VDP -- TMS9929A (50 Hz) in zerobas's machine, TMS99X8A (60 Hz) in the CF-3300's. Next: which RAM
+            cells / ports M.COM reads between its load (25.29 s) and the call (25.55 s), zerobas only.
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
       ([AE_concol_calc.out](../../scratchpad/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
