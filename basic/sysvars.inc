@@ -3390,7 +3390,7 @@ FSECTOR_BUF     equ     $E8AD   ; DISK-ONLY: file data / read sector buffer ($E8
 ; 2026-09-11 (12 planted bytes survived a two-channel/KILL/FILES/DSKF/string/DEF FN
 ; workload) and lies below the sysvar sweep's $F380 floor.
 DSKBUF_PTR      equ     $F351   ; DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2)
-FWBUF           equ     $EAAD   ; DISK-ONLY: FAT/dir metadata sector buffer ($EAAD..$ECAC)
+FWBUF           equ     $EB95   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4)
 
 ; D-FATENG Option 2: the shared FAT body (basic/fat-prim-body.inc) is assembled
 ; into sub.rom AND disk.rom and must not spell either ROM's private names, so it

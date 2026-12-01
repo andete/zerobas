@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-700 rows.
+699 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -261,15 +261,14 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EA94-$EA94` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
 | `$EA95-$EAA1` | 13 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
 | `$EAA2-$EAAC` | 11 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:DR B:DR | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |
-| `$EAAD-$EAB6` | 10 |   | H:D | H:D B:D | H:D D:D | H:D |   | D:D B:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
-| `$EAB7-$EB7F` | 201 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB80-$EB84` | 5 |   | H:D | H:D B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB85-$EB8A` | 6 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB8B-$EB8B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
-| `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
-| `$ECAD-$ED94` | 232 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
+| `$EAAD-$EAB6` | 10 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$EAB7-$EB7F` | 201 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EB80-$EB84` | 5 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$EB85-$EB8A` | 6 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EB8B-$EB8B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   |   |   |  |
+| `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   |   |   |  |
+| `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
+| `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
 | `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |

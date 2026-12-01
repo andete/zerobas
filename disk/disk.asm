@@ -79,8 +79,14 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF FAT_SECPERCLUS < WBUF + 512
                 db      DISK_CELL_BLOCK_OVERRAN_INTO_THE_SHARED_BUFFER
     ENDIF
-    IF SECTOR_BUF + 512 - WBUF
-                db      DISK_SHARED_BUFFERS_ARE_NOT_ADJACENT
+    ; D-COPYSLOW step 2 B4 (2026-12-01): WBUF sits at the CF-3300's directory buffer, $EB95, clear of the drive-A
+    ; FAT image span step 3 needs ($E595-$EB94); the buffers are no longer adjacent until B6 moves SECTOR_BUF to
+    ; $ED95, when this becomes WBUF + 512 = SECTOR_BUF.
+    IF WBUF - $EB95
+                db      DISK_WBUF_IS_NOT_THE_CF_DIRECTORY_BUFFER
+    ENDIF
+    IF SECTOR_BUF + 512 > WBUF
+                db      DISK_SHARED_BUFFERS_OVERLAP
     ENDIF
                 ; step 2b (2026-10-13): the cell block lives on the diskless FLOOR,
                 ; under main's TXTMAX_NODISK -- program RAM on a diskless machine,

@@ -556,7 +556,9 @@ FAT_WRTMP2      equ     $E599   ; second transient (free-cluster scan cached sec
 ; 🏗️ D-FATFLOOR (2026-10-13): the buffer pair went to the diskless floor
 ; ($E36A / $E56A) and this cell block +$400 to $E960..$E9AB, ABOVE the
 ; buffers; disk.asm now asserts the block disjoint from them, not below them.
-WBUF            equ     $EAAD   ; write-back FAT/dir sector buffer ($EAAD..$ECAC) = main FWBUF
+; 🔨 D-COPYSLOW step 2 B4 (2026-12-01): at $EB95, the CF-3300's directory / FAT sector buffer (its DRVTBL +9 publishes
+; it; DSKBUF_PTR, which points here, now reads the CF's own $EB95). It was $EAAD, inside the CF's drive-A FAT image.
+WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94) = main FWBUF
 ; D-WCACHE W3a: the "defer this FAT write" flag (0 normal, 1 a deferral asked for,
 ; 2 a deferred write pending) -- set only by ffds_alloc's chain extension, cleared
 ; by fat_mount, fat_write_buf_allfats and every failure exit. One address in BOTH

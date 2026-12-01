@@ -966,3 +966,11 @@
         savedate, loaddi, seqmix, bdosunop, wrblkalt, ramatlas; seqbugs unchanged.
         ✅ 2.4b-5 DONE (S6a-S6e). ➡️ NEXT (step 2): B4 WBUF -> $EB95, B4b DRVTBL / DRV_TRAMP, B5 the 87 B of BASIC /
         boot cells -> $EF95-$EFEB, B6 SECTOR_BUF -> $ED95 (copyslow_buffers_plan.md); then step 3.
+      🔨 **STEP 2 B4 (2026-12-01): WBUF / FWBUF $EAAD -> $EB95, the CF-3300's directory / FAT sector buffer** -- equates
+        only (WRBLK_MULACC = WBUF + 500 moves with it; DSKBUF_PTR, set from FWBUF at INIT, now reads the CF's own $EB95).
+        disk.asm: the adjacency assert becomes "WBUF = $EB95" + "the buffers do not overlap" until B6. Main ROM and sub ROM
+        BYTE-IDENTICAL (🔮 HIT: no main / sub code assembles a buffer address); basic-resident-abi.inc regenerated.
+        ram-map-check, diskrom-abi-check, walls green; atlas re-measured. Subject suites green: dskio (DSKI$ / DSKO$
+        through $F351), nobasic, bdos, bdos-cfhost, bdosf37d, dossession, copy, catcopy, wcache, p1dta, p1multi,
+        fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, asavechan, diskfull, seqmix,
+        wrblkalt, ramatlas; 15 unit tests (test_fat_write_fat_entry, test_rand_*, test_save_fathold, test_loadrun, ...).
