@@ -141,9 +141,9 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `OPEN` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](OPEN.md) | — | D-INPQUOTE2 |
 | `CLOSE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](CLOSE.md) | — | D-FDCDI |
 | `EOF` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](EOF.md) | — | — |
-| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | D-CASTYPE, D-LOADDIRECT |
+| `LOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](LOAD.md) | — | D-LOADCLOSE, D-CASTYPE, D-LOADDIRECT |
 | `SAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](SAVE.md) | — | D-FDCDI |
-| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | — |
+| `MERGE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](MERGE.md) | — | D-LOADCLOSE |
 | `BLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BLOAD.md) | — | — |
 | `BSAVE` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | CF-3300 | [user page](BSAVE.md) | — | — |
 | `CLOAD` | [files](../concepts/files-and-devices.md) | tape image / disk image + screen | VG-8020 | [user page](CLOAD.md) | — | — |

@@ -846,3 +846,36 @@
         at their new homes in the DOS / BASIC runs, and $ED53 (S4's WRMODE) is no longer written. Subject suites green:
         13 unit tests, seqbugs (R1..R4 unchanged), seqwmode, bdos, seqmix, bdosunop, wrblkalt, wcache, diskfull,
         dossession, diskbasic, copy, catcopy, bdosf37d, bdos-cfhost, p1dta, p1multi, inpquote, ramatlas.
+      📏 **2.4b-5 S6a (2026-11-30): SAVE ,A, ASCII LOAD, MERGE, BSAVE, BLOAD -- MEASURED ON BOTH, ADDRESSES ONLY**
+        ([bfiles_probe.py](../../scratchpad/bfiles_probe.py) MFKIND2 / MFKIND3, [AE_bfiles_kind2.out](../../scratchpad/AE_bfiles_kind2.out), [AE_bfiles_kind3.out](../../scratchpad/AE_bfiles_kind3.out); the plan:
+        [copyslow_fcb0_plan.md](../../scratchpad/copyslow_fcb0_plan.md), which found that only tokenised SAVE / LOAD had been measured).
+        CF-3300: EVERY one of the five writes FCB #0 ($DE90-$DEB4), as tokenised SAVE / LOAD -- 🔮 HIT. And with a
+        ~600 B program, SAVE ,A and ASCII LOAD fill BLOCK #0's whole record buffer: $DB5C-$DB60 / $DB62-$DB63 (the
+        header: mode, device +4, position +6) and $DB65-$DC64 = exactly 256 B (+9 .. +264); tokenised SAVE writes the
+        header only. So the CF runs these statements as CHANNEL #0 -- block #0 + FCB #0, the shape of an OPENed file
+        (the plan's Q1: answered yes). zerobas: none of them writes $DE90-$DEB4 or block #0 (🔮 HIT); its state is the
+        FWR_* / FREAD_* / FAT_CURCLUS cells and the shared sector buffer. The kernel cells per kind match what
+        MFKIND measured (SAVE-like: $F302-$F303 / $F30B-$F30C; LOAD-like: $F309-$F30C).
+      🏗️ **RULED (Joost 2026-12-01), 2.4b-5:** (1) *"Channel #0, measure FDC"* -- SAVE ,A, ASCII LOAD and MERGE run through
+        zerobas's channel engine (dout / din) on block #0 + FCB #0, as on the CF-3300; FIRST count the CF-3300's FDC
+        commands for SAVE ,A and ASCII LOAD against ours (the plan's ~3 per 512 B vs 1 today is a speed risk). (2) *"Yes,
+        match footprint"* -- tokenised SAVE / LOAD, BSAVE, BLOAD fill FCB #0 too (the plan's S6f), no behaviour change.
+        The plan's Q3 (field layout) is moot under (1): the channel engine's FCB is the CF's shape. Q4 (homes of the
+        per-call cells) is derived, not asked: an overlay sweep.
+      📏 **2.4b-5 S6a, THE FDC COUNT JOOST ASKED FOR (2026-12-01, [fdcchan_probe.py](../../scratchpad/fdcchan_probe.py), [AE_fdcchan.out](../../scratchpad/AE_fdcchan.out); a ~10 KB ASCII
+        program, the WD2793 command register's values per phase -- R = read sector, W = write sector, O = seek / other --
+        and the emulated span from the phase's first to its last command):**
+          phase                      CF-3300 R / W / O   span     zerobas R / W / O   span
+          ASCII LOAD                 25 / 0 / 25         18.7 s   35 / 0 / 21         12.1 s
+          SAVE ,A                    33 / 28 / 31        26.5 s    4 / 26 / 4          4.7 s
+          MERGE                      25 / 0 / 25         79.3 s   35 / 0 / 21         36.6 s
+          PRINT # x 200 (channel)    33 / 28 / 31        26.2 s   34 / 64 / 21        24.3 s
+          LINE INPUT # x 200         25 / 0 / 25         16.2 s   54 / 0 / 19         23.1 s
+        The CF's SAVE ,A is EXACTLY its PRINT# channel (33 / 28 / 31) and its ASCII LOAD / MERGE EXACTLY its LINE INPUT#
+        (25 / 25): a second, independent proof that it runs them as channel #0. Our channel engine (dout / din) costs
+        1.6x the CF's commands writing (98 vs 61) and 2.2x reading (54 vs 25); in time it is on par writing (24.3 vs
+        26.2 s) and 1.4x reading (23.1 vs 16.2 s). So routing SAVE ,A / ASCII LOAD / MERGE through it (the ruling)
+        makes SAVE ,A ~5x slower than today and about the CF's speed, and ASCII LOAD slower than today and ~1.4x the CF:
+        the read side of din is the speed debt to fix with it (54 reads for 20 sectors: ~2.7 per sector, the CF ~1.25).
+        🔮 scored: LOAD ~25 both -- CF HIT, ours 35 MISS; SAVE ,A ~25 both -- ours HIT (30), CF MISS (61: it reads as
+        much as it writes); channel write CF ~40 MISS (61), ours ~60 MISS (98).

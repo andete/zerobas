@@ -91,7 +91,15 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-No user-visible difference is known on disk. Two items concern `LOAD`:
+On disk, one user-visible difference is known:
+
+- **`LOAD` from disk leaves open files open** (D-LOADCLOSE, measured
+  2026-12-01). On the CF-3300 a successful `LOAD`, tokenised or ASCII, closes
+  every open file, so a later `PRINT #1` says `File not OPEN`. zerobas keeps
+  them open. A `LOAD` that fails (for example `Disk offline`) leaves them open
+  on both ([readings](../../scratchpad/AE_closeall.out)).
+
+Two items concern `LOAD`:
 
 - **One open internal item is filed against `LOAD`**: moving the disk channels
   of `OPEN` into the disk ROM, as `LOAD` itself already was (2026-09-20). Joost

@@ -87,7 +87,10 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-None known.
+- **`MERGE` leaves open files open** (D-LOADCLOSE, measured 2026-12-01). On
+  the CF-3300 a successful `MERGE` closes every open file, as `LOAD` does, so a
+  later `PRINT #1` says `File not OPEN`. zerobas keeps them open
+  ([readings](../../scratchpad/AE_closeall.out)).
 
 The one rung not yet proven is **RAM usage**.
 

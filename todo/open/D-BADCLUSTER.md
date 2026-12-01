@@ -12,6 +12,7 @@
         zerobas NOTHING (ERR 0, `LIST` empty): the FAT walk treats an out-of-volume
         cluster as the end of the chain and loads zero bytes without complaint.
       • `A$=DSKI$(0,4000)` — CF-3300 no error (ERR 0); zerobas `Disk I/O error` (69).
-      The open channel survived the failed LOAD on the CF-3300 (a later `PRINT #1`
-      raised nothing), so LOAD does NOT close files there — worth knowing for
-      D-ERRKEEP2 whenever a witness turns up.
+      The open channel survived the FAILED LOAD on the CF-3300 (a later `PRINT #1`
+      raised nothing) — worth knowing for D-ERRKEEP2 whenever a witness turns up.
+      ⚠️ 2026-12-01: NOT "LOAD does not close files" in general — a SUCCESSFUL LOAD (and
+      MERGE) closes every open file there (D-LOADCLOSE, scratchpad/AE_closeall.out).

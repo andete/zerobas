@@ -217,6 +217,17 @@ if MFKIND:   # Joost "Measure per kind first": one Disk BASIC statement KIND per
              ("fi", 'FILES "S*.*"'), ("na", 'NAME "S.TXT" AS "T.TXT"'), ("ki", 'KILL "T.TXT"'),
              ("sv", 'SAVE "P.BAS"'), ("ld", 'LOAD "P.BAS"'), ("cp", 'COPY "P.BAS" TO "Q.BAS"'),
              ("df", "PRINT DSKF(0)")]
+if os.environ.get("MFKIND2") == "1":   # D-COPYSLOW 2.4b-5 S6a (2026-11-30): the kinds MFKIND never ran -- does the
+    MFKIND = MF15 = True                # CF keep SAVE ,A's writer / ASCII LOAD + MERGE's reader in FCB #0 ($DE90-$DEB4),
+    STEPS = [("cs", "CLEAR 500:MAXFILES=2"),   # and is block #0 their buffer? tokenised SAVE is the control (MFKIND's sv)
+             ("pg", '10 REM ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'), ("pg2", '20 PRINT "ABCDEFGHIJKLMNOPQRSTUVWXYZ"'),
+             ("sa", 'SAVE "A.BAS",A'), ("la", 'LOAD "A.BAS"'), ("mg", 'MERGE "A.BAS"'),
+             ("bs", 'BSAVE "B.BIN",&HC000,&HC0FF'), ("bl", 'BLOAD "B.BIN"'), ("sv", 'SAVE "P.BAS"')]
+if os.environ.get("MFKIND3") == "1":   # S6a round 2: is block #0 the ASCII LOAD / MERGE / SAVE ,A record buffer? A
+    MFKIND = MF15 = True                # ~600 B program, so a 256 B buffer is filled; the $DB50.. window, bytewise
+    STEPS = [("cs", "CLEAR 500:MAXFILES=2")] + [
+        (f"p{n}", f'{n}0 REM {chr(64 + n) * 60}') for n in range(1, 10)] + [
+        ("sa", 'SAVE "A.BAS",A'), ("la", 'LOAD "A.BAS"'), ("sv", 'SAVE "P.BAS"')]
 if os.environ.get("MFCRT") == "1":   # a NON-disk device at #7: is the number limit the disk's or BASIC's?
     MF15 = True
     STEPS = [("mf", "MAXFILES=15"), ("o7", 'OPEN "CRT:" FOR OUTPUT AS #7'), ("p7", 'PRINT #7,"YY"'),
@@ -234,7 +245,7 @@ if MF15:   # exact bytes in the two spans of interest, 16 B blocks elsewhere (ke
            "debug set_watchpoint write_mem {0xC000 0xF37F} {$::counting} { set a $::wp_last_address; "
            "if {($a >= BYTELO && $a <= 0xDF93) || ($a >= 0xE580 && $a <= 0xE59F)} "
            "{ dict incr ::cells \"$::step:B$a\" } else { dict incr ::cells \"$::step:[expr {$a >> 4}]\" } }\n")
-CMD = CMD.replace("BYTELO", "0xDC00" if (MFFLAG or MFIN) else "0xDE77")
+CMD = CMD.replace("BYTELO", "0xDA00" if os.environ.get("MFKIND3") == "1" else "0xDC00" if (MFFLAG or MFIN) else "0xDE77")
 if MFKIND:   # the CF's state per KIND: bytes in its DPB + fixed area, $F195-$F37F
     CMD = CMD.replace("($a >= 0xE580 && $a <= 0xE59F)", "($a >= 0xF195 && $a <= 0xF37F)")
 if MFCTRL:   # the slots might sit anywhere in the claim: bytes up to TXTMAX, not just to $DF93
