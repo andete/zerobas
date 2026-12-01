@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-705 rows.
+702 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -269,16 +269,12 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
-| `$ECAD-$ECB5` | 9 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
-| `$ECB6-$ECB8` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | FAT_CURCLUS, FAT_CLUSSEC |
-| `$ECB9-$ED55` | 157 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRCLUS/FWR_CLUS |
+| `$ECAD-$ED55` | 169 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRCLUS/FWR_CLUS |
 | `$ED56-$ED57` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRFIRST/FWR_FIRST |
 | `$ED58-$ED5A` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRSECIDX/FWR_SECIDX, BDOS_WRBUFLEN/FWR_BUFLEN |
 | `$ED5B-$ED5E` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRBYTES/FWR_BYTES |
 | `$ED5F-$ED62` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | BDOS_DIRSEC/FWR_DIRSEC, BDOS_DIROFF/FWR_DIROFF |
-| `$ED63-$ED6A` | 8 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
-| `$ED6B-$ED6C` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D |   | BDOS_SRCHIDX |
-| `$ED6D-$ED94` | 40 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | FREAD_LEFT, FREAD_OFF |
+| `$ED63-$ED94` | 50 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | FREAD_LEFT, FREAD_OFF |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
 | `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
@@ -435,9 +431,10 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2F9-$F2FA` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D | H:D | BOOT_SV_A8, BOOT_SV_SEC |
 | `$F2FB-$F2FC` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | H:D D:D B:D | H:D | BDOS_DTA |
 | `$F2FD-$F2FD` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   | BDOS_RECIDX |
-| `$F2FE-$F2FF` | 2 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   |   |   |  |
-| `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   |   |   |  |
-| `$F302-$F303` | 2 |   | I:D D:D | I:D | I:D D:D | I:D |   |   |   |  |
+| `$F2FE-$F2FF` | 2 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   | D:D |   | BDOS_SRCHIDX |
+| `$F300-$F301` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D |   | FAT_CURCLUS |
+| `$F302-$F302` | 1 |   | I:D D:D | I:D | I:D D:D | I:D |   | H:D D:D B:D |   | FAT_CLUSSEC |
+| `$F303-$F303` | 1 |   | I:D D:D | I:D | I:D D:D | I:D |   |   |   |  |
 | `$F304-$F305` | 2 |   | I:D D:R B:R | I:D | I:D D:R B:R | I:D |   | D:R B:R |   |  |
 | `$F306-$F306` | 1 |   | I:D H:D D:DR B:R | I:D | I:D H:D D:DR B:R | I:D |   | H:D D:DR B:DR |   |  |
 | `$F307-$F308` | 2 |   | I:D D:R | I:D | I:D D:R B:R | I:D |   | D:R |   |  |

@@ -344,8 +344,11 @@ FAT_FIRSTROOT   equ     $F2BB   ; first root-directory sector (word)
 FAT_TOTCLUS     equ     $F2BD   ; total clusters + 2, from fat_mount (word; D-WCACHE W1 --
                                 ; was FAT_ROOTSECS, now fat_rootsecs: FIRSTDATA - FIRSTROOT)
 FAT_FIRSTDATA   equ     $F2BF   ; first data sector (word)
-FAT_CURCLUS     equ     $ECB6   ; current cluster in the open file's chain (word)
-FAT_CLUSSEC     equ     $ECB8   ; sector index within current cluster (byte)
+; 🔨 D-COPYSLOW step 2 B1 (2026-12-01; Joost "Yes, until step 3"): FAT_CURCLUS / CLUSSEC in the CF-3300's
+; kernel working cells $F300-$F302 (free there: MSXDOS.SYS writes $F304-$F308); step 3 revisits $F302, the CF's
+; candidate for its allocation hint. They were $ECB6-$ECB8, inside the CF's directory buffer ($EB95..).
+FAT_CURCLUS     equ     $F300   ; current cluster in the open file's chain (word)
+FAT_CLUSSEC     equ     $F302   ; sector index within current cluster (byte)
 ; 🔨 D-COPYSLOW 2.4b-2 S5 (2026-11-30): FAT_FIRSTCLUS + FAT_FILESIZE (6 B, contiguous: the
 ; assert at fat_found's copy) live in the CF-3300's kernel working cells $F31D-$F322 -- measured 0
 ; at every CF step, outside DSK_STAMP ($F31B) and the FDC cells ($F313-$F31A). Per call since S2 / S3
@@ -398,7 +401,9 @@ DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A
 ; Word (rootEnts <= 254; a word keeps the >>4 sector math clean).
 ; DOS-phase-only (dead during BASIC/loader); SFIRST always seeds it before any
 ; SNEXT reads it, so no init-time build is needed. See disk/PROVENANCE.md §BDOS.
-BDOS_SRCHIDX    equ     $ED6B   ; runtime dir-search cursor (word; M19)
+; 🔨 D-COPYSLOW step 2 B1 (2026-12-01): at $F2FE-$F2FF, where the CF-3300 keeps its working entry's root
+; index (scratchpad/AE_drvswap.out: 2B / 2C, $FF at the prompt; reserved by copyslow_overlay_plan.md §1). Was $ED6B.
+BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word; M19)
 ; The runtime DTA base (where SFIRST/SNEXT write the found 32-byte dir image) is
 ; the disk work-area's current-DTA cache at the fixed address $F23D. Stock's
 ; SETDTA-time routine ($5058) writes the new DTA pointer here and stock's SFIRST

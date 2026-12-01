@@ -909,3 +909,22 @@
         began; still 3.5x / 5.4x. zerobas issues ~1.9x the CF's reads and writes but 8-10x its SEEKS: the head travels
         between the FAT and the data per cluster -- what step 3's in-RAM FAT image with a write-back removes. 🔮 "little
         change, ~85 / ~400 s": roughly HIT (76.5 / 369.3).
+      📐 **STEP 2 (THE BUFFERS) PLANNED (2026-12-01, a read-only agent: [copyslow_buffers_plan.md](../../scratchpad/copyslow_buffers_plan.md)):** 57 declared addresses + the
+        2 buffers in $E595-$F194 (23 reached by a BASIC-less C-BIOS under MSX-DOS, 29 Disk-BASIC-only, 4 boot-only, 1
+        CF-host-only: DRV_TRAMP). Moving the buffers is EQUATES-ONLY (no main / sub code assembles a buffer access):
+        WBUF -> $EB95, SECTOR_BUF -> $ED95 (DSKBUF_PTR then holds the CF's own $EB95). Steps B1-B6 + B4b (2.5, DRVTBL /
+        DRV_TRAMP). New hazard found: zerobas's boot / H.RUNC stack is measured at $F048-$F09F.
+      🏗️ **RULED (Joost 2026-12-01), step 2:** (Q1-Q3) *"No buffer; BASIC cells there"* -- no 512 B buffer at $EF95;
+        the 87 B of Disk-BASIC / boot cells move to $EF95-$EFEB; DRVTBL +5 publishes no buffer. (Q4) *"S6c-e first"* --
+        the BASIC channel #0 reader / writer (2.4b-5 S6c-S6e) BEFORE the FWR_* block's move, which then needs no
+        overlay proof: an exception to "non-BASIC first", for this block. (Q5) *"Yes, until step 3"* -- FAT_CURCLUS /
+        CLUSSEC at $F300-$F302; step 3 revisits $F302 (the CF's allocation-hint candidate).
+        ORDER NOW: B1 (BDOS_SRCHIDX -> $F2FE, FAT_CURCLUS / CLUSSEC -> $F300-$F302; FREAD_* left for S6c-e) -> S6c-S6e
+        -> B3 (the FWR block's per-call home) -> B4 / B4b / B5 / B6 -> step 3.
+      🔨 **STEP 2 B1 (2026-12-01): BDOS_SRCHIDX $ED6B -> $F2FE-$F2FF (the CF's working-entry root index), FAT_CURCLUS /
+        CLUSSEC $ECB6-$ECB8 -> $F300-$F302** -- equates only, out of the CF's directory-buffer span. FREAD_* left for
+        S6c-e (which retires them). ram-map-check, diskrom-abi-check, walls green; the RAM atlas re-measured. Subject
+        suites green: nobasic, bdos, bdos-cfhost, bdosf37d, dossession (SFIRST / SNEXT), copy, catcopy, wcache, p1dta,
+        p1multi, fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, ramatlas acceptance;
+        test_fat_read_file_sector, test_wrblk_extend / body_e2e, test_rdblk_randrecord, test_wrseq_position, test_seqin,
+        test_bdosbasic, test_getdpb; seqbugs R1..R4 unchanged.
