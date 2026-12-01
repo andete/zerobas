@@ -4,7 +4,7 @@ Read-only sweep of our own source, 2026-12-01, HEAD `ad6a59769`. Nothing built, 
 Sources: [docs/ram-map.md](../docs/ram-map.md) (generated, per address), [docs/ram-atlas.md](../docs/ram-atlas.md) (measured
 writes per run; columns VG / VGHBD / CF / ZBND plain / ZBD dos / ZBD basic, moments b I H D B, writers M D S R),
 [disk/equates.inc](../disk/equates.inc), [disk/init.asm](../disk/init.asm), [basic/sysvars.inc](../basic/sysvars.inc),
-[disk/basic-resident-abi.inc](../disk/basic-resident-abi.inc), and the item [D-COPYSLOW.md](../todo/open/D-COPYSLOW.md).
+[disk/basic-resident-abi.inc](../disk/basic-resident-abi.inc), and the item [D-COPYSLOW.md](../todo/done/D-COPYSLOW.md).
 "Predicted" = got by reading, not run. "Not determined" = not proved.
 Abbreviations: eq = disk/equates.inc, i = disk/init.asm, k = disk/kernel.asm, d = disk/driver.asm, f = disk/fat.asm,
 pe = disk/pageenv.asm, sv = basic/sysvars.inc, fpb = basic/fat-prim-body.inc.

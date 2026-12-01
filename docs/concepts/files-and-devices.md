@@ -254,7 +254,7 @@ character read ahead and byte 6 the place of the last one fetched. Until
 2026-11-28 each channel had a 50-byte row of zerobas's own (`DSK_ENGTAB`, 750
 bytes under the text ceiling) with those values past the file control block;
 the measurements and the steps are in
-[todo/open/D-COPYSLOW.md](../../todo/open/D-COPYSLOW.md). Reading disk text (the
+[todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md). Reading disk text (the
 line feed, a numeric item, `EOF`'s look-ahead) is `hk_chin` in
 [disk/fat.asm](../../disk/fat.asm), reached once per byte through `$FE8A` as
 on the CF-3300; the bytes are read 256 at a time into the block's record.

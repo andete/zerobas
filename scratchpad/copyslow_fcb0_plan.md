@@ -3,7 +3,7 @@
 Read-only sweep of our own source (2026-11-30, HEAD 3878b026e, after S5). Nothing was built or run, and no emulator
 was used. Line numbers are from that tree. Addresses are from build/disk.sym (built 21:36, HEAD committed 21:37:
 S5's equates, by its values). "Predicted" = got by reading, not run. "Not determined" = not proven.
-Inputs: [D-COPYSLOW.md](../todo/open/D-COPYSLOW.md) (2026-11-28 "STATE BY KIND", "WHICH UNMATCHED CELLS MUST
+Inputs: [D-COPYSLOW.md](../todo/done/D-COPYSLOW.md) (2026-11-28 "STATE BY KIND", "WHICH UNMATCHED CELLS MUST
 SURVIVE A CALL", 2.4b-2 S1..S5), [copyslow_fcbstate_plan.md](copyslow_fcbstate_plan.md) (S1..S5; its row S6 is this),
 [AE_bfiles_kind.out](AE_bfiles_kind.out) / [AE_bfiles_kindb.out](AE_bfiles_kindb.out).
 

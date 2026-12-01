@@ -1,4 +1,4 @@
-- [ ] **A LARGE COPY UNDER MSX-DOS TAKES 4-6x THE CF-3300'S TIME, AND THE RATIO GROWS WITH THE FILE (D-COPYSLOW, found
+- [x] **A LARGE COPY UNDER MSX-DOS TAKES 4-6x THE CF-3300'S TIME, AND THE RATIO GROWS WITH THE FILE (D-COPYSLOW, found
       2026-11-27 under D-P1WRITE).**
       🎚️ TIER 2 — reasonable time: copying a file at A> is the plainest thing MSX-DOS does.
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed COPY to the prompt, the CF-3300 the reference.
@@ -1178,3 +1178,12 @@
         a 3-record one keeps 1. 🔮 32 KB COPY ~85 R / ~73 W, ~20-25 s; 128 KB ~310 R / ~280 W, ~65-80 s (each skipped
         read saves the read and most of a revolution before the write). ➡️ the emulator battery (copy, catcopy,
         wrblkalt, diskfull, wcache's budgets -- reads drop --, dossession, bdos, seqmix, p1write) is not run.
+        📏 **MEASURED in the main tree (2026-12-01; [copytime_probe.py](../../scratchpad/copytime_probe.py), [AE_s4_copy_MSXBUNSE.out](../../scratchpad/AE_s4_copy_MSXBUNSE.out),
+        [AE_s4_copy_MSXBUDIC.out](../../scratchpad/AE_s4_copy_MSXBUDIC.out)):** 32 KB 19.5 s, FDC 83 R / 73 W (step 3: 32.8 s, 147 R; CF-3300 21.8 s);
+        128 KB **66.0 s**, 310 R / 284 W (step 3: 117.5 s, 564 R; CF-3300 68.8 s) -- 0.96x the CF's, both copies byte-identical.
+        🔮 the agent's reads ~85 / ~310: HIT; my times ~22 s / ~75 s: MISS, both faster (the skipped read also saved the
+        revolution it waited for before the write). Suites green: copy, catcopy, wrblkalt, diskfull, dossession, bdos,
+        seqmix, p1dta, p1multi, wcache, seqwmode, allocorder, diskbasic, fcb0, programs.
+      ✅ **CLOSED (2026-12-01): ACCEPTANCE MET** -- the 128 KB COPY at 66.0 s against the CF-3300's 68.8 s (asked: within
+        ~1.5x), byte-identical; 407.3 s at filing. Steps 1-4 and 2.4b-5 S6a-S6e all in; the leftover prose sweep is
+        [D-COPYSLOWCLEAN](../open/D-COPYSLOWCLEAN.md) (now unblocked: "once step 4 is in").

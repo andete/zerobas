@@ -1,7 +1,7 @@
 # D-COPYSLOW step 3 -- the FAT image(s) with the CF-3300's write-back (PLAN, no code)
 
 Read-only sweep, 2026-12-01, HEAD `8be91918c` (step 2 B6 done). Nothing built, run or committed. Sources: our own
-code, [D-COPYSLOW.md](../todo/open/D-COPYSLOW.md), the recorded `scratchpad/AE_*.out`, `build/disk.sym` (sizes =
+code, [D-COPYSLOW.md](../todo/done/D-COPYSLOW.md), the recorded `scratchpad/AE_*.out`, `build/disk.sym` (sizes =
 label-to-next-label distances, padding included -- an upper bound). "Predicted" = by reading. "Not determined" = not proved.
 Abbreviations: fpb = basic/fat-prim-body.inc, f = disk/fat.asm, k = disk/kernel.asm, d = disk/driver.asm,
 rt = disk/runtime.asm, pe = disk/pageenv.asm, eq = disk/equates.inc, i = disk/init.asm, sv = basic/sysvars.inc.

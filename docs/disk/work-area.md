@@ -5,11 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The disk work area — where the disk system keeps its RAM, on the CF-3300 and in zerobas
 
-> **Status (2026-12-01):** steps 1-3 of D-COPYSLOW's staged redesign done. A living page for it (Joost 2026-11-28: *"Full redesign, staged"*, and
+> **Status (2026-12-01):** D-COPYSLOW's staged redesign done (steps 1-4, closed). A living page for it (Joost 2026-11-28: *"Full redesign, staged"*, and
 > *"we want to try and match reference as much as possible concerning RAM Locations"*). Every row was **measured on
 > the National CF-3300** as addresses written and, where noted, work-area values read — never a byte of its ROM or
 > of its RAM-resident code. The measurements and every step's commit are in
-> [todo/open/D-COPYSLOW.md](../../todo/open/D-COPYSLOW.md); the probes are `scratchpad/fatdest_probe.py`,
+> [todo/done/D-COPYSLOW.md](../../todo/done/D-COPYSLOW.md); the probes are `scratchpad/fatdest_probe.py`,
 > `cfcells_probe.py`, `bfiles_probe.py` (its `MF*` variants) and `probes/disk/disk_probe_closefail.py` (the gate,
 > `make closefail-acceptance`). This page is updated with each step.
 
@@ -94,5 +94,5 @@ span the CF leaves free in Disk BASIC: the per-call cells in the CF's kernel wor
 `LOAD` / `SAVE` state in the FCBs, the buffers and the FAT image at the CF's addresses. What differs: no media-check
 buffer at `$EF95` (its span holds Disk BASIC's cells and `P1_BLIT`), drive B's image (not cached yet), the CTRL-boot
 layout (slot 6 only), the `$F371` / `$F374` stubs (unwritten: no caller measured), and the DPB's place under a
-foreign claim (D-DPBMOVE). A COPY under MSX-DOS now takes 1.5x (32 KB) / 1.7x (128 KB) the CF-3300's time, from
-4-6x when D-COPYSLOW was filed; what remains is WRBLK reading each destination sector before writing it.
+foreign claim (D-DPBMOVE). A COPY under MSX-DOS now takes about the CF-3300's time (it was 4-6x when D-COPYSLOW
+was filed): the FAT image with the CF's write-back, and a WRBLK that writes a whole sector no longer reads it first.

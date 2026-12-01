@@ -2,7 +2,7 @@
 
 Read-only sweep of our own source (2026-11-29, HEAD 2c3e6aeb8). Nothing was built or run, and no emulator was used.
 Line numbers are from the tree at that commit. "Predicted" means I got it by reading and have not run it.
-"Not determined" means I did not prove it. Inputs: [D-COPYSLOW.md](../todo/open/D-COPYSLOW.md) (the last ~150 lines),
+"Not determined" means I did not prove it. Inputs: [D-COPYSLOW.md](../todo/done/D-COPYSLOW.md) (the last ~150 lines),
 [copyslow_24b_cells.md](copyslow_24b_cells.md) (its line numbers are stale; the ones below are current), and
 [copyslow_overlay_plan.md](copyslow_overlay_plan.md).
 
