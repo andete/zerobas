@@ -228,12 +228,17 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; free page-3 RAM after the step-6 block. Only the DOS-boot path (on a real-BIOS host)
 ; calls $27, so this never collides with the zerobas-BASIC host buffers (which use
 ; the standard DSKIO path, not bdos_entry). (disk/PROVENANCE.md §BDOS interface)
-RDBLK_REQ       equ     $F2CD   ; records requested (HL on entry) (word)
-RDBLK_RECSIZE   equ     $F2CF   ; record size from FCB+14 (word)
-RDBLK_DONE      equ     $F2D1   ; records delivered so far (word; = HL on return)
-RDBLK_CNT       equ     $F2D3   ; bytes left in the current record (word)
-RDBLK_BUFPOS    equ     $F2D5   ; byte offset into SECTOR_BUF (word, 0..512)
-RDBLK_DST       equ     $F2D7   ; current DTA write pointer (word; from BDOS_DTA)
+; 🔨 D-COPYSLOW 2.4b-5 S6e (2026-12-01): the RDBLK block ($F2CD-$F2DB) REORDERED so the sequential
+; writer's block (BDOS_WR* / FWR_* + BDOS_DIRSEC / DIROFF, disk/equates.inc) can overlay it -- every cell
+; of both is per call, and no call holds a writer cell and a reader cell live at once (the read-only
+; sweep, scratchpad/copyslow_s6e_overlay.md). DIRSEC / DIROFF lie over DONE / DST, never RECSIZE / CNT /
+; BUFPOS: OPEN FOR INPUT keeps the entry across din_fill, which writes those three (disk/disk.asm asserts).
+RDBLK_RECSIZE   equ     $F2CD   ; record size from FCB+14 (word)
+RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
+RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
+RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
+RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
+RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
 ; --- the tokenised-LOAD stream cursor, ALIASED ONTO THE RDBLK SCRATCH ---------
 ; D-DPLPORT (spec-diskcode-eviction.md §6.6f). `basic/fatio-body.inc` is now
 ; assembled into THIS ROM too, and its cursor needs 6 bytes of state that survive
@@ -255,16 +260,19 @@ RDBLK_DST       equ     $F2D7   ; current DTA write pointer (word; from BDOS_DTA
 ;
 ; ⚠️ WRITTEN AS ALIASES, NOT LITERALS, so they cannot drift from the cells they
 ; share if the RDBLK block ever moves.
-FREAD_OFF       equ     $ED81              ; byte index within FAT_DBUF (0..512) (word)
-FREAD_LEFT      equ     $ED79                 ; file bytes undelivered (4-byte LE:
-                                        ; RDBLK_REQ + RDBLK_RECSIZE, $E76C..$E76F)
+; 🔨 D-COPYSLOW 2.4b-5 S6e (2026-12-01): per call since S6c (ASCII LOAD / MERGE read through channel #0) --
+; tokenised LOAD and BLOAD use them within their one hook call -- so they take the CF-3300's free kernel
+; working cells $F2E6-$F2EB (between WRBLK_NEXTCLUS and FAT_PARITY: disk/disk.asm asserts). They were
+; $ED79 / $ED81, inside the CF's file-data buffer span. (The aliasing story above is history.)
+FREAD_OFF       equ     $F2EA   ; byte index within FAT_DBUF (0..512) (word)
+FREAD_LEFT      equ     $F2E6   ; file bytes undelivered (4-byte LE) (4 B)
 ; M31 (tier2-m31-rdblk-randrecord-spec.md §3.1): k_47B2's own entry-RR cell, for
 ; the RR := entry-RR + HL write-back to FCB+33..35 at return. A 24-bit FCB field
 ; needs 3 bytes; parked in the last of the $E7E8-$E7FF free tail (now $E57A-$E591,
 ; D-BUFMERGE moved the whole block with its layout; the gap
 ; currently ends at FAT_ALLOCHINT=$E7FB word -> $E7FD-$E7FF free). Per-call
 ; lifetime only (like the other RDBLK_* cells above).
-RDBLK_RRSTART   equ     $F2D9   ; k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes)
+RDBLK_RRSTART   equ     $F2D1   ; k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $F2F7   ; saved page-1 destination word (dskio bounce path)
 P1_BLIT         equ     $EFFE   ; installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared

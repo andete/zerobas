@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-702 rows.
+700 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -269,12 +269,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), (in FAT_MBUF/FWBUF/WBUF) |
 | `$EB96-$ECAC` | 279 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D B:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
-| `$ECAD-$ED55` | 169 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRCLUS/FWR_CLUS |
-| `$ED56-$ED57` | 2 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRFIRST/FWR_FIRST |
-| `$ED58-$ED5A` | 3 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | BDOS_WRSECIDX/FWR_SECIDX, BDOS_WRBUFLEN/FWR_BUFLEN |
-| `$ED5B-$ED5E` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | B:D |   | BDOS_WRBYTES/FWR_BYTES |
-| `$ED5F-$ED62` | 4 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D |   | BDOS_DIRSEC/FWR_DIRSEC, BDOS_DIROFF/FWR_DIROFF |
-| `$ED63-$ED94` | 50 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   | FREAD_LEFT, FREAD_OFF |
+| `$ECAD-$ED94` | 232 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   |   |   |  |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   |   |   |  |
 | `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   |   |   | FCH_RECLENS, GP_SRC, GP_LEFT, GP_RECNO, DRV_TRAMP |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   |   |   |  |
@@ -414,14 +409,17 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2C8-$F2C9` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | DPSAVE_SP/WRBLK_RS |
 | `$F2CA-$F2CA` | 1 |   | I:D | I:D | I:D | I:D |   | D:D |   | WRBLK_CURVALID |
 | `$F2CB-$F2CC` | 2 |   | I:D | I:D | I:D | I:D |   | D:D B:D |   | WRBLK_CURSEC |
-| `$F2CD-$F2D9` | 13 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | RDBLK_REQ, RDBLK_RECSIZE, RDBLK_DONE, RDBLK_CNT, RDBLK_BUFPOS, RDBLK_DST, RDBLK_RRSTART |
-| `$F2DA-$F2DB` | 2 |   | I:D | I:D | I:D | I:D | b:S | b:S H:D D:D | b:S | (in RDBLK_RRSTART) |
+| `$F2CD-$F2CE` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE |
+| `$F2CF-$F2D0` | 2 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D |   | BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT |
+| `$F2D1-$F2D3` | 3 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART, BDOS_WRBUFLEN/FWR_BUFLEN |
+| `$F2D4-$F2D9` | 6 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:D |   | BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS, RDBLK_REQ, BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE |
+| `$F2DA-$F2DB` | 2 |   | I:D | I:D | I:D | I:D | b:S | b:S H:D D:D B:D | b:S | BDOS_DIROFF/FWR_DIROFF/RDBLK_DST |
 | `$F2DC-$F2DC` | 1 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D | b:S | b:S D:D | b:S | WRBLK_REQ |
 | `$F2DD-$F2DD` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D | b:S | b:S D:D | b:S | (in WRBLK_REQ) |
 | `$F2DE-$F2DF` | 2 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D | b:R | b:R D:D B:D | b:R | WRBLK_CNT |
 | `$F2E0-$F2E0` | 1 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   | D:D B:D |   | WRBLK_PREVCLUS |
 | `$F2E1-$F2E1` | 1 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D |   | D:D B:D |   | (in WRBLK_PREVCLUS) |
-| `$F2E2-$F2EB` | 10 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   | WRBLK_KEEPCNT, WRBLK_NEXTCLUS |
+| `$F2E2-$F2EB` | 10 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D |   |   |   | WRBLK_KEEPCNT, WRBLK_NEXTCLUS, FREAD_LEFT, FREAD_OFF |
 | `$F2EC-$F2EF` | 4 |   | I:D H:D D:D | I:D | I:D H:D D:D | I:D | b:R | b:R H:D D:D B:D | b:R | FAT_PARITY, FAT_BYTEIDX, FAT_B0 |
 | `$F2F0-$F2F0` | 1 |   | I:D D:D | I:D | I:D D:D | I:D | b:R | b:R H:D D:D B:D | b:R | FAT_B1 |
 | `$F2F1-$F2F1` | 1 |   | I:D D:D | I:D | I:D D:D | I:D | b:R | b:R H:D D:D | b:R H:D B:D | FAT_NAMEPTR |

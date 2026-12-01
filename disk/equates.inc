@@ -500,13 +500,18 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 ; free page-3 RAM after BDOS_BYTESLEFT ($E542..$E545), clear of SECTOR_BUF /
 ; FAT_* / every basic-core region. See disk/PROVENANCE.md §Scratch RAM.
 ; ($ED53 was BDOS_WRMODE, "a file is open for sequential write": gone, D-COPYSLOW 2.4b-2 S4 -- no write mode)
-BDOS_WRCLUS     equ     $ED54   ; chain-tail cluster currently being filled (word)
-BDOS_WRFIRST    equ     $ED56   ; file's first cluster, 0 until first allocated (word)
-BDOS_WRSECIDX   equ     $ED58   ; sector index within the current cluster (byte)
-BDOS_WRBUFLEN   equ     $ED59   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already (D-SEQMIX)
-BDOS_WRBYTES    equ     $ED5B   ; total bytes written so far = final file size (4-byte LE)
-BDOS_DIRSEC     equ     $ED5F   ; logical sector holding the open file's dir entry (word)
-BDOS_DIROFF     equ     $ED61   ; byte offset of that dir entry within its sector (word)
+; 🔨 D-COPYSLOW 2.4b-5 S6e (2026-12-01; Joost "S6c-e first"): every one of these is PER CALL now -- each entry
+; seeds them before it reads them, and SAVE ,A (S6d) reloads its cursor from FCB #0 at every crossing -- so
+; they OVERLAY the per-call RDBLK block $F2CD-$F2DB (disk/init.asm, reordered for it), the 11 B run kept
+; contiguous for wr_reset. No call holds both live (scratchpad/copyslow_s6e_overlay.md); DIRSEC / DIROFF
+; lie over RDBLK_DONE / DST only (disk/disk.asm asserts). They were $ED54-$ED62, in the CF's data-buffer span.
+BDOS_WRCLUS     equ     $F2CD   ; chain-tail cluster currently being filled (word)
+BDOS_WRFIRST    equ     $F2CF   ; file's first cluster, 0 until first allocated (word)
+BDOS_WRSECIDX   equ     $F2D1   ; sector index within the current cluster (byte)
+BDOS_WRBUFLEN   equ     $F2D2   ; bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already (D-SEQMIX)
+BDOS_WRBYTES    equ     $F2D4   ; total bytes written so far = final file size, $F2D4..$F2D7
+BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir entry (word)
+BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its sector (word)
 
 ; --- D-FATENG Option 2: the shared FAT body's names, bound to THIS ROM's cells -
 ; disk/docs/spec-diskcode-eviction.md §6.4a. basic/fat-prim-body.inc is assembled

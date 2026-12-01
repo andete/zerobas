@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 37 declared addresses in this project's own workspace `$E000..$F37F` (36 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 124 declared addresses in this project's own workspace `$E000..$F37F` (118 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
+* **disk** — 118 declared addresses in this project's own workspace `$E000..$F37F` (112 with a machine-readable width), plus **80** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -56,15 +56,6 @@ second one is the question a per-component map cannot answer.
 | `$EAAD` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EAAD..$ECAC) |  |
 | `$EAAD` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | write-back FAT/dir sector buffer ($EAAD..$ECAC) = main FWBUF |  |
 | `$ECA1` | 4 B | `disk` | `WRBLK_MULACC` | 32-bit product accumulator (LE) | `basic` FAT_MBUF/FWBUF |
-| `$ED54` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS` | chain-tail cluster currently being filled (word) |  |
-| `$ED56` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST` | file's first cluster, 0 until first allocated (word) |  |
-| `$ED58` | 1 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX` | sector index within the current cluster (byte) |  |
-| `$ED59` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already (D-SEQMIX) |  |
-| `$ED5B` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES` | total bytes written so far = final file size (4-byte LE) |  |
-| `$ED5F` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC` | logical sector holding the open file's dir entry (word) |  |
-| `$ED61` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF` | byte offset of that dir entry within its sector (word) |  |
-| `$ED79` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE: |  |
-| `$ED81` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
 | `$ED9F` | 20 B | `disk` | `DRV_TRAMP` | 4 CALLF trampolines, 5 bytes each ($ED9F-$EDB2; |  |
 | `$EE4D` | 32 B | `basic` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
 | `$EE4D` | 32 B | `disk` | `FCH_RECLENS` | DISK-ONLY: 32 B ($EE4D..$EE6C). ~~$EA92..$EAFF free (110 B)~~ |  |
@@ -145,18 +136,21 @@ second one is the question a per-component map cannot answer.
 | `$F2C8` | 2 B | `disk` | `DPSAVE_SP/WRBLK_RS` | hk_dpsave's SP, so sv_load_error ABORTS the SAVE (D-DISKFULL). |  |
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$F2CB` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
-| `$F2CD` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |
-| `$F2CF` | 2 B | `disk` | `RDBLK_RECSIZE` | record size from FCB+14 (word) |  |
-| `$F2D1` | 2 B | `disk` | `RDBLK_DONE` | records delivered so far (word; = HL on return) |  |
-| `$F2D3` | 2 B | `disk` | `RDBLK_CNT` | bytes left in the current record (word) |  |
-| `$F2D5` | 2 B | `disk` | `RDBLK_BUFPOS` | byte offset into SECTOR_BUF (word, 0..512) |  |
-| `$F2D7` | 2 B | `disk` | `RDBLK_DST` | current DTA write pointer (word; from BDOS_DTA) |  |
-| `$F2D9` | 3 B | `disk` | `RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35 (24-bit, 3 bytes) |  |
+| `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
+| `$F2CF` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT` | file's first cluster, 0 until first allocated (word) |  |
+| `$F2D1` | 3 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered) |  |
+| `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already (D-SEQMIX) |  |
+| `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
+| `$F2D6` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |
+| `$F2D8` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE` | logical sector holding the open file's dir entry (word) |  |
+| `$F2DA` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF/RDBLK_DST` | byte offset of that dir entry within its sector (word) |  |
 | `$F2DC` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; HL is pinned-preserved |  |
 | `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | D-WRBLKRS: BYTES still to write this call (word, counts down to 0) |  |
 | `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
 | `$F2E2` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
+| `$F2E6` | 4 B | `disk` | `FREAD_LEFT` | file bytes undelivered (4-byte LE) (4 B) |  |
+| `$F2EA` | 2 B | `disk` | `FREAD_OFF` | byte index within FAT_DBUF (0..512) (word) |  |
 | `$F2EC` | 1 B | `disk` | `FAT_PARITY` | 1 = odd cluster, 0 = even (FAT12 nibble pack) (1 B) |  |
 | `$F2ED` | 2 B | `disk` | `FAT_BYTEIDX` | byte index within a FAT sector (word, 0..511) |  |
 | `$F2EF` | 1 B | `disk` | `FAT_B0` | first FAT byte of a 12-bit entry (1 B) |  |

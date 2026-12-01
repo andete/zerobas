@@ -953,3 +953,16 @@
         diskascii, asavechan, asavedev, diskfull, savedate, diskbasic, programs, catcopy, copy, wcache, fcb0, seqmix,
         bdos, dossession, nobasic; test_save_fathold, test_hk_dpbsave, test_loadrun, test_seqin. Walls, dead code OK.
         ➡️ S6e: the now per-call cells' homes (FWR block, FREAD_*, FAT_CURCLUS) -- equates, with step 2's B3.
+      🔨 **2.4b-5 S6e (2026-12-01): THE NOW PER-CALL CELLS LEAVE THE CF's BUFFER SPAN** -- equates only, from a read-only
+        overlay sweep ([copyslow_s6e_overlay.md](../../scratchpad/copyslow_s6e_overlay.md)): every entry seeds the writer block before reading it (SAVE ,A
+        reloads its cursor from FCB #0 at each crossing since S6d), so BDOS_WR* / FWR_* (11 B, contiguous) +
+        BDOS_DIRSEC / DIROFF OVERLAY the per-call RDBLK block $F2CD-$F2DB, reordered for it (RECSIZE, CNT, RRSTART,
+        BUFPOS, REQ, DONE, DST); DIRSEC / DIROFF lie over DONE / DST only -- OPEN FOR INPUT keeps the entry across
+        din_fill, which writes RECSIZE / CNT / BUFPOS (the sweep's one new constraint). FREAD_LEFT / OFF (per call since
+        S6c) -> $F2E6-$F2EB, the free kernel cells. Three new disk.asm asserts hold the layout. Only $F303 stays free
+        among the kernel cells. ram-map-check / diskrom-abi-check / walls green, atlas re-measured. Subject suites green:
+        18 unit tests; nobasic, bdos, bdos-cfhost, bdosf37d, dossession, copy, catcopy, wcache, p1dta, p1multi,
+        fdcmasked, bootkeys, diskguard, diskbasic, programs, seqwmode, fcb0, diskascii, asavechan, asavedev, diskfull,
+        savedate, loaddi, seqmix, bdosunop, wrblkalt, ramatlas; seqbugs unchanged.
+        ✅ 2.4b-5 DONE (S6a-S6e). ➡️ NEXT (step 2): B4 WBUF -> $EB95, B4b DRVTBL / DRV_TRAMP, B5 the 87 B of BASIC /
+        boot cells -> $EF95-$EFEB, B6 SECTOR_BUF -> $ED95 (copyslow_buffers_plan.md); then step 3.

@@ -106,6 +106,15 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF FAT_B1 - FAT_B0 - 1                              ; fnc_combine's word load / rrd (D-COPYSLOW 2.4b-4)
                 db      DISK_FAT_B1_MUST_FOLLOW_FAT_B0
     ENDIF
+    IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
+                db      DISK_WRITER_BLOCK_MUST_OVERLAY_THE_RDBLK_BLOCK
+    ENDIF
+    IF (BDOS_DIRSEC - RDBLK_DONE) or (BDOS_DIROFF - RDBLK_DST)   ; S6e: never RECSIZE / CNT / BUFPOS (din_fill)
+                db      DISK_DIRSEC_DIROFF_MUST_ALIAS_DONE_DST_ONLY
+    ENDIF
+    IF (RDBLK_DST + 2 - WRBLK_REQ) or (FREAD_LEFT - WRBLK_NEXTCLUS - 2) or (FREAD_OFF + 2 - FAT_PARITY)
+                db      DISK_S6E_CELLS_OVERRUN_THEIR_NEIGHBOURS
+    ENDIF
     IF WRBLK_RECSEC - WRBLK_REC - 3                     ; COPY_STAMP (= WRBLK_REC) is copy4-written: 4 B
                 db      DISK_WRBLK_RECSEC_MUST_BE_REC_PLUS_3
     ENDIF
