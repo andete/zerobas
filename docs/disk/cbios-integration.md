@@ -90,6 +90,11 @@ The ROM uses two kinds of RAM:
 
 It publishes its work-area base in its SLTWRK page-1 entry ($F1BF − N).
 
+Inside them, since D-COPYSLOW (2026-11-28 to 2026-12-01), every cell sits at the CF-3300's place for the same kind
+of state: the directory / FAT buffer at $EB95, the file-data buffer at $ED95, drive A's FAT image at $E595 (loaded at
+a mount, written back as the CF-3300 writes it), the FCB slots, and the per-call cells in the CF-3300's kernel working
+cells. The page with every row: [work-area.md](work-area.md).
+
 A cartridge initialised before the disk ROM may claim N bytes under HIMEM:
 
 - **Up to 473 B:** the disk ROM installs, and every published number moves by N, as on the CF-3300 (473 is the
