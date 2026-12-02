@@ -4665,10 +4665,10 @@ wrblk_loop_done:
                 ld      h, (ix+34)          ; through A (reloaded below), 2 B
                 ld      de, (WRBLK_REQ)
                 add     hl, de
-                call      set_rr
-                ld      a, (ix+35)
-                adc     a, 0
-                ld      (ix+35), a
+                call      set_rr            ; (loads only: the add's carry survives it)
+                jr      nc, wld_nc          ; D-DISKCARVE (2026-12-02): +35 += the carry, 3 B -- A / F are
+                inc     (ix+35)             ; dead after (rh_flush / wmr_core reload them)
+wld_nc:
                 ; size := max(old size, new_RR * RS)
                 call    wrblk_mul_rr_rs     ; WRBLK_MULACC := (ix+33..35, = new_RR) * RS
                 call    wrblk_size_max
@@ -5080,14 +5080,10 @@ fren_wild:
                 jp      c, fren_miss
                 ld      hl, 0
                 ld      (FAT_DIRSEC), hl    ; no root sector held yet (fr_entry)
+                ld      b, 8                ; the frame (12 B, SP+4 = the built name), [cnt], [idx][cnt]: 8 x 0
+fw_z:                                       ; (D-DISKCARVE 2026-12-02, 3 B: B is fr_entry's `ld b,4` before any use)
                 push    hl
-                push    hl
-                push    hl
-                push    hl
-                push    hl
-                push    hl                  ; the frame (12 B): SP+4 = the built name
-                push    hl                  ; [cnt]
-                push    hl                  ; [idx][cnt]
+                djnz    fw_z
                                             ; D-DISKREREAD (2026-11-26): no `pop hl / push hl` at the
                                             ; loop head -- HL = the idx on top on BOTH entries (0 here,
                                             ; fw_next's `pop / inc / push`), 2 B
@@ -7677,20 +7673,15 @@ ft_40:
                 ld      (hl), b             ; B = 0
                 ld      bc, FMT_SYS - 1
                 ldir
-                pop     hl
-                push    hl
-                ex      de, hl
+                pop     de
+                push    de                  ; DE = the sector (fmt_buf's HL = IX + FMT_BUF)
                 ld      hl, fmt_boot
                 ld      bc, FMT_BOOTLEN
                 ldir                        ; sector 0: the template
                 pop     hl
-                push    hl
-                ld      bc, 8
-                add     hl, bc
                 ld      a, (ix+0)
                 add     a, '1'
-                ld      (hl), a             ; "MSX_0N", N = the choice
-                pop     hl
+                ld      (ix+FMT_BUF+8), a   ; "MSX_0N", N = the choice (fmt_boot + 8; D-DISKCARVE 2026-12-02, 5 B)
                 push    ix
                 pop     de
                 inc     de                  ; DE = the row

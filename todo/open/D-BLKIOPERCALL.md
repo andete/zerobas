@@ -66,6 +66,15 @@
         ➡️ Build: in wrblk_body's loop, a whole-sector chunk flushes any held sector, then writes at once (wr_sbuf); a
         partial chunk holds (DBUF_DIRTY := its sector) -- ~12 B before $75A5 (4 free: carve first), then BDOSXW,
         DOSL-D7, wrblkalt and the units.
+      🧪 **BUILD ATTEMPT 2 (2026-12-02), reverted; its room BANKED:** the rule as code -- a whole-sector chunk flushes a
+        held sector before its copy and is written in the call, a part-written one is held (`bit 1,b`: B = 2 iff the
+        chunk is 512; dbuf_flush keeping BC) -- took the 32 KB WSEEK write to **20.45 s against 30.95**, every block read
+        back right, DOSL-D7 PASSING again, the units green with three test flushes ([`AE_blkio_hold2_exp.out`](../../scratchpad/AE_blkio_hold2_exp.out)). ONE row moved:
+        BDOSXW (9 bytes of handler records) -- its WRSEQ leaves record 0 held in sector 0, its WRBLK then writes sector 0
+        WHOLE, and the pre-copy flush wrote the held copy first: one handler call more than the CF-3300's "WRBLK,
+        FCLOSE". ➡️ The pre-copy flush must skip a held sector that IS the target (rrnd_sector before the copy, BC / HL /
+        DE saved round it): ~22 B in all before $75A5. Banked for it: the reviewer's rows A1 / A2 / A3 (dskfmt_body's
+        "MSX_0N" through IX, fren_wild's frame loop, wrblk_loop_done's carry by `jr nc` / `inc`) -- +11 B, the pad 15.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
