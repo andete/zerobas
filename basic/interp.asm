@@ -258,6 +258,13 @@ bh_store:
                 ld      (TXTCEIL),hl        ; (`ld` leaves the flags: CF still says)
                 jr      nc,bh_himem         ; NC: HIMEM := the ceiling
                 ex      de,hl               ; C: keep the HIMEM the disk ROM lowered
+                jr      bh_himem            ; (over READYR's pinned jump)
+                ; 🏗️ D-CTLOUTPUT (Joost 2026-12-02: "Pin READYR at $409B"): READYR, MS-BASIC's published warm start
+                ; (MSX2 Technical Handbook ch. 2) -- back to the prompt from anywhere, the stack rebuilt. A disk ROM's ^C
+                ; under Disk BASIC leaves a program through it (the CF-3300's: scratchpad/AE_f37dbufin_fix1.out), and
+                ; so does ours (disk/kernel.asm): the published route, portable to any MSX BASIC.
+                ds      $409B - $, $00
+readyr:         jp      repl                ; $409B
 bh_himem:
                 ld      (HIMEM),hl
                 ; D-RAMFLD (2026-10-13): RESET THE HEAP AGAINST THE CHOSEN CEILING.

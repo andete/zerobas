@@ -177,3 +177,11 @@
         landing byte-for-byte and the $F8 write NOT hitting logical sector 13 on either); write_far differs -> D-DSKIOCYLW
         (tier 6, pinned). ([`AE_g3_phydio.out`](../../scratchpad/AE_g3_phydio.out), [`AE_g3_phydio_all.out`](../../scratchpad/AE_g3_phydio_all.out)) Left of gap 3: where a $F8 write DOES land (its
         physical side / track on both), multi-sector writes across a cylinder.
+      📏 **GAP 4, 2026-12-02: xdent1..7 (DSKCHG / GETDPB / MTOFF) on `biosl_run.py --row cf3300`** -- every probe
+        DIVERGES ours vs the CF-3300 (6..80 bytes; scratchpad/AE_g4_xdent1.out to scratchpad/AE_g4_xdent7.out). xdent7 decoded: the CF-3300 answers
+        A $F9 (the disk's media byte), F $B8 (C above it), B $FF (changed), C as entered, HL $7429 -- EXACTLY docs/disk/
+        DSKCHG.md's R-DC-READ / R-DC-F as stated for the NMS 1200 (HL $7429 the same working value). So the CF-3300 is a
+        THIRD interface confirming those rules; ours' side is what the page's filed items say: D-DSKCHGFF (B 0 for a
+        different media byte), D-DSKCHGREGS (A / F / HL working values) -- with D-DSKCHGTIME, D-GETDPBMEDIA, all tier 6,
+        open. Not yet attributed byte by byte: xdent1..6's differences (expected the same four items -- check before
+        fixing them). Left of gap 4: nothing new to MEASURE; the fixes are those items.

@@ -1,0 +1,152 @@
+WARNING: Switching to 3 pass mode on line 191 of file equates.inc
+WARNING: Var BR_FRAME is never used on line 227 of file pageenv.asm
+WARNING: Var DIRENT_FILESIZE is never used on line 681 of file equates.inc
+WARNING: Var DISKOP_SEL_COPY is never used on line 60 of file equates.inc
+WARNING: Var DISKOP_SEL_COPYSTASH is never used on line 59 of file equates.inc
+WARNING: Var DISKOP_SEL_KILL is never used on line 57 of file equates.inc
+WARNING: Var DISKOP_SEL_NAME_STAMP is never used on line 58 of file equates.inc
+WARNING: Var DOUT_BLK is never used on line 62 of file basic-resident-abi.inc
+WARNING: Var DOUT_DEAD is never used on line 66 of file basic-resident-abi.inc
+WARNING: Var DOUT_FLG is never used on line 64 of file basic-resident-abi.inc
+WARNING: Var DOUT_MODE is never used on line 61 of file basic-resident-abi.inc
+WARNING: Var DOUT_RFULL is never used on line 65 of file basic-resident-abi.inc
+WARNING: Var FCH_CEIL is never used on line 59 of file basic-resident-abi.inc
+WARNING: Var FILES_TOKEN is never used on line 67 of file equates.inc
+WARNING: Var FRETOP is never used on line 195 of file equates.inc
+WARNING: Var LINEBUF is never used on line 88 of file basic-resident-abi.inc
+WARNING: Var SUBROM_ENTRY_BASE_P1 is never used on line 89 of file basic-resident-abi.inc
+WARNING: Var SUBROM_IDX_FORMAT is never used on line 90 of file basic-resident-abi.inc
+WARNING: Var TXTBASE is never used on line 39 of file basic-resident-abi.inc
+WARNING: Var WA_SEG_SET is never used on line 224 of file pageenv.asm
+WARNING: Var auxin_body is never used on line 1606 of file kernel.asm
+WARNING: Var auxout_body is never used on line 1617 of file kernel.asm
+WARNING: Var bm_none is never used on line 1476 of file kernel.asm
+WARNING: Var boot_disk is never used on line 402 of file init.asm
+WARNING: Var boot_disk_go is never used on line 403 of file init.asm
+WARNING: Var boot_sig_ok is never used on line 409 of file init.asm
+WARNING: Var bsw_m34_needclus is never used on line 9548 of file kernel.asm
+WARNING: Var bsw_ok is never used on line 9601 of file kernel.asm
+WARNING: Var build_resident is never used on line 734 of file init.asm
+WARNING: Var build_wa_table is never used on line 706 of file init.asm
+WARNING: Var cinl_done is never used on line 279 of file runtime.asm
+WARNING: Var conin is never used on line 856 of file kernel.asm
+WARNING: Var conout is never used on line 1540 of file kernel.asm
+WARNING: Var curdrv is never used on line 814 of file kernel.asm
+WARNING: Var dc_result is never used on line 128 of file basic/fat-prim-body.inc
+WARNING: Var din_inp is never used on line 785 of file fat.asm
+WARNING: Var dirscan_match is never used on line 9278 of file kernel.asm
+WARNING: Var dwr_keep is never used on line 2964 of file kernel.asm
+WARNING: Var fch_ctx_addr is never used on line 111 of file basic-resident-abi.inc
+WARNING: Var fdc_div_done is never used on line 1491 of file fat.asm
+WARNING: Var fdc_wait_ready is never used on line 365 of file driver.asm
+WARNING: Var fdl_marked is never used on line 41 of file basic/fat-delete-body.inc
+WARNING: Var frnd_update_size is never used on line 4311 of file kernel.asm
+WARNING: Var gdate_handler is never used on line 1839 of file kernel.asm
+WARNING: Var getalloc is never used on line 682 of file kernel.asm
+WARNING: Var hfr_size is never used on line 3265 of file kernel.asm
+WARNING: Var hkc_ref is never used on line 6885 of file kernel.asm
+WARNING: Var hkc_to is never used on line 6854 of file kernel.asm
+WARNING: Var hkd_comma is never used on line 1118 of file kernel.asm
+WARNING: Var hkf_chk is never used on line 7022 of file kernel.asm
+WARNING: Var hkf_item is never used on line 1196 of file kernel.asm
+WARNING: Var hkn_a is never used on line 6706 of file kernel.asm
+WARNING: Var hkn_syn is never used on line 6784 of file kernel.asm
+WARNING: Var hsy_boot is never used on line 4143 of file kernel.asm
+WARNING: Var k47b2_from_first is never used on line 8693 of file kernel.asm
+WARNING: Var k47b2_pos_done is never used on line 5255 of file kernel.asm
+WARNING: Var k_4025 is never used on line 68 of file init.asm
+WARNING: Var k_41EF is never used on line 151 of file pageenv.asm
+WARNING: Var k_436C is never used on line 242 of file driver.asm
+WARNING: Var k_4392 is never used on line 279 of file driver.asm
+WARNING: Var k_456F is never used on line 800 of file driver.asm
+WARNING: Var k_461D is never used on line 985 of file driver.asm
+WARNING: Var k_46BA is never used on line 123 of file fat.asm
+WARNING: Var k_4720 is never used on line 232 of file fat.asm
+WARNING: Var k_4775 is never used on line 334 of file fat.asm
+WARNING: Var k_477D is never used on line 336 of file fat.asm
+WARNING: Var k_4788 is never used on line 354 of file fat.asm
+WARNING: Var k_4793 is never used on line 370 of file fat.asm
+WARNING: Var k_47BE is never used on line 415 of file fat.asm
+WARNING: Var k_47D1 is never used on line 445 of file fat.asm
+WARNING: Var k_4919 is never used on line 8946 of file kernel.asm
+WARNING: Var k_4935 is never used on line 8947 of file kernel.asm
+WARNING: Var k_498C is never used on line 8948 of file kernel.asm
+WARNING: Var k_49B4 is never used on line 8949 of file kernel.asm
+WARNING: Var k_4A39 is never used on line 8950 of file kernel.asm
+WARNING: Var k_4B59 is never used on line 8951 of file kernel.asm
+WARNING: Var k_4BE5 is never used on line 8952 of file kernel.asm
+WARNING: Var k_4C25 is never used on line 8953 of file kernel.asm
+WARNING: Var k_501E is never used on line 572 of file kernel.asm
+WARNING: Var k_504E is never used on line 624 of file kernel.asm
+WARNING: Var k_509F is never used on line 753 of file kernel.asm
+WARNING: Var k_53A7 is never used on line 1361 of file kernel.asm
+WARNING: Var k_543C is never used on line 1499 of file kernel.asm
+WARNING: Var k_5445 is never used on line 1505 of file kernel.asm
+WARNING: Var k_544E is never used on line 1515 of file kernel.asm
+WARNING: Var k_5462 is never used on line 1560 of file kernel.asm
+WARNING: Var k_5465 is never used on line 1563 of file kernel.asm
+WARNING: Var k_546E is never used on line 1605 of file kernel.asm
+WARNING: Var k_5474 is never used on line 1616 of file kernel.asm
+WARNING: Var k_5552 is never used on line 1866 of file kernel.asm
+WARNING: Var k_55DB is never used on line 1940 of file kernel.asm
+WARNING: Var k_55E6 is never used on line 1950 of file kernel.asm
+WARNING: Var k_55FF is never used on line 1982 of file kernel.asm
+WARNING: Var k_5C11 is never used on line 3383 of file kernel.asm
+WARNING: Var k_7F7C is never used on line 956 of file runtime.asm
+WARNING: Var mb_5e10 is never used on line 3806 of file kernel.asm
+WARNING: Var rdabs_ioerr is never used on line 1938 of file fat.asm
+WARNING: Var read_line is never used on line 113 of file basic-resident-abi.inc
+WARNING: Var rrnd_pos_hl is never used on line 9795 of file kernel.asm
+WARNING: Var seldsk_drv is never used on line 850 of file kernel.asm
+WARNING: Var setdta_cache is never used on line 645 of file kernel.asm
+WARNING: Var setrnd is never used on line 834 of file kernel.asm
+WARNING: Var sfirst is never used on line 460 of file kernel.asm
+WARNING: Var snext is never used on line 530 of file kernel.asm
+WARNING: Var subrom_call is never used on line 18 of file basic-resident-abi.inc
+WARNING: Var wrblk_finish is never used on line 4697 of file kernel.asm
+WARNING: Var ws_first is never used on line 8509 of file kernel.asm
+WARNING: Var wzp_decided is never used on line 4668 of file kernel.asm
+build/disk.rom: 16384 bytes (exact -- the assembler wrote the whole image)
+wrote C-BIOS_MSX1_EU_REPACK_DISK  (-> machine "C-BIOS_MSX1_EU_REPACK_DISK": merged repack ROM in slot 0, zerobas-disk in slot 3-1, zerobas-sub in slot 3-2)
+     /Users/joost/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml
+wrote C-BIOS_MSX1_EU_REPACK_NODISK  (-> machine "C-BIOS_MSX1_EU_REPACK_NODISK": merged repack ROM in slot 0, slot 3-1 EMPTY (diskless target), zerobas-sub in slot 3-2)
+     /Users/joost/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_NODISK.xml
+[runner] zerobas machine: C-BIOS_MSX1_EU_REPACK_DISK  build=repack  (/Users/joost/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml)
+  PASS  [live    ] FILES            converged
+  PASS  [live    ] KILL             converged
+  PASS  [live    ] NAME             converged
+  PASS  [live    ] MAXFILES         converged
+  PASS  [live    ] MERGE            converged
+  PASS  [live    ] FIELD/LSET/RSET  converged
+  PASS  [live    ] GET/PUT          converged
+  PASS  [live    ] GET(RDBLK)       converged
+  PASS  [live    ] PUT(WRBLK)       converged
+  PASS  [live    ] MKI$/CVI         converged
+  PASS  [live    ] EOF/LOF          converged
+  PASS  [live    ] DSKF             converged
+  PASS  [live    ] PRINT#           converged
+  PASS  [live    ] PRINT#-append    converged
+  PASS  [live    ] INPUT#           converged
+  PASS  [live    ] PRINT#-USING     converged
+  PASS  [live    ] INPUT$           converged
+  PASS  [artifact] CALL FORMAT      converged
+  PASS  [artifact] SAVE/BSAVE       converged
+  PASS  [live    ] SAVE(ASCII)      converged
+  PASS  [live    ] BSAVE(.bas)      converged
+  PASS  [artifact] LOAD             converged
+  PASS  [artifact] LOAD(NUL)        converged
+  PASS  [live    ] LOAD(ASCII)      converged
+  PASS  [artifact] RUN"file"        converged
+  PASS  [artifact] BLOAD            converged
+  PASS  [live    ] AUTOEXEC         converged
+  PASS  [live    ] BSAVE/BLOAD(VRAM) converged
+  PASS  [artifact] OPTION(hygiene)  converged
+  PASS  [live    ] OPEN(LEN=)       converged
+  PASS  [live    ] FILES(wild)      converged
+  PASS  [live    ] KILL(wild)       converged
+  PASS  [artifact] CLOSE(list)      converged
+  PASS  [artifact] OPEN(LPT/CRT)    converged
+  PASS  [live    ] PHYDIO           converged
+
+===== Disk-BASIC acceptance: 35/35 verbs converged =====
+ALL CONVERGED — the Disk-BASIC verb surface still matches the oracle.

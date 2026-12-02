@@ -76,3 +76,10 @@
       🏗️ **RULED (Joost 2026-12-02): "Pin READYR at $409B"** -- the main ROM gets READYR at its published $409B (a jump
         to zerobas's prompt routine, room carved there), and the disk ROM's ^C under Disk BASIC goes through it to `Ok`,
         as the CF-3300. The published route (MSX2 TH ch. 2), so the disk ROM stays portable.
+      🔨 **READYR PINNED (2026-12-02):** basic/interp.asm -- `jr bh_himem` over it, `ds $409B - $`, `readyr: jp repl` at $409B
+        (7 B of main page 1: pin pads 640 -> 633). repl is the right target: entered by `jp` only, it rebuilds the
+        stack, returns to direct mode and prints the prompt. Green: unit-test, nodisk, programs, diskbasic 35/35
+        (scratchpad/AE_rr_*.out). The CF-3300's screen for ^C there: the typed `AB`, then `Ok` on a new line -- NO `^C`
+        echo (scratchpad/AE_f37dbufin_fix1.out). ➡️ The disk side: cinl_ctl's BASIC ^C -> a CALSLT to the main ROM's
+        $409B (`ld iy,(EXPTBL-1) / ld ix,$409B / jp CALSLT`, 11 B -- the slot from EXPTBL, portable to an expanded slot
+        0); no pad of 11 B is free today -- after the compaction pass (Joost 2026-12-02: "I prefer both").

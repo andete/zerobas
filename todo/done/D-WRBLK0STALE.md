@@ -1,4 +1,4 @@
-- [ ] **BDOS WRBLK WITH A RECORD COUNT OF 0 MAY STAMP THE PREVIOUS WRBLK'S CLUSTER CACHE INTO THIS FCB (+28..+31) (D-WRBLK0STALE -- found by
+- [x] **BDOS WRBLK WITH A RECORD COUNT OF 0 MAY STAMP THE PREVIOUS WRBLK'S CLUSTER CACHE INTO THIS FCB (+28..+31) (D-WRBLK0STALE -- found by
       reading, NOT yet measured).**
       🎚️ TIER 3 — common errors, provisional: WRBLK with HL = 0 is MSX-DOS's way to set a file's size (extend / truncate),
       so the path is ordinary; a wrong +28..+31 cluster cache could send a later RDBLK / WRBLK of that file to the wrong
@@ -48,3 +48,7 @@
       scratchpad/XBBLK12_run1.out / _run2.out): R-BK-ZEROGROW (A 0, the cache at the first cluster, the grows allocate
       708 / 706 / 704, the read) and R-BK-FCB12 (the FCB the same on both references) -- both hold on the references and
       on zerobas; the shrink's split declared UNSTABLE. spec-live re-runs them every gate.
+      ✅ **CLOSED 2026-12-02 (evening):** the "STILL OPEN" above was met by the after-fix measurement just above (xbblk12
+        on both rows, zerobas = the VG-8020 on every decoded field) and its rules R-BK-ZEROGROW / R-BK-FCB12, which
+        spec-live re-runs every gate. Nothing left but the references' own shrink split (UNSTABLE, kept as the
+        VG-8020's).

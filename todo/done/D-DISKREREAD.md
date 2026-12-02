@@ -1,4 +1,4 @@
-- [ ] 💰 **DISK-ROM ROOM BY RE-READING THE CODE, NEVER BY ADDING ROM SPACE (D-DISKREREAD, Joost 2026-11-26).**
+- [x] 💰 **DISK-ROM ROOM BY RE-READING THE CODE, NEVER BY ADDING ROM SPACE (D-DISKREREAD, Joost 2026-11-26).**
       🎚️ TIER 3 — the room pays for D-BUFINCTL (Ctrl-C / Ctrl-P at A>) and the filed disk fixes behind it.
       🤖 **AUTONOMOUS** — the candidate lists exist; each slice is applied, gated FULL and committed on its own.
       Joost: "we need to do re-reading to create size in the disk rom. We managed to do the disk rom without artificial
@@ -28,3 +28,7 @@
         - fat.asm's wrblk_full can `jp wrblk_fin_req` (3 B before $46E6, jp reach unchecked);
         - basic/fat-prim-body.inc keeps three inline copies of fat_locate's 19 instructions; only the disk ROM
           includes it now, so they can call fat_locate (not measured).
+      ✅ **CLOSED 2026-12-02:** its purpose is met -- the room paid for D-BUFINCTL (done) and the filed disk fixes behind
+        it, through to today's D-STKEDRV, D-WPFILE and D-EMPTYDRV. The reserve list above stays here for the next carve.
+        Today's carves took another route that is worth knowing first: moving self-contained routines into pin pads
+        nobody enters (scratchpad/wps4_mover.py -- real rebuilds, refuses any jr / djnz; padwatch first), 13 moves.

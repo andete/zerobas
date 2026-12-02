@@ -1,0 +1,15 @@
+WARNING: Var buf is never used on line 31 of file probes/bios/spec/xdent7.asm
+===== probes/bios/spec/xdent7.asm cf3300: National_CF-3300 vs C-BIOS_MSX1_EU_REPACK_DISK =====
+  VDP R#1 at the dump: ref 224, ours 240
+  ref : jiffy=7f01 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7872b78c9
+  ours: jiffy=ef03 typed=0 scncnt=01 newkey=ffffffffffffff7fffffff hkeyi,htimi=c9c9c9c9c9c38d3cc9c9
+  CAP ref : f9b8fffaa413742900e5f900020f040102010002700e00ca02030700e5e50000
+  CAP ours: 00440000a413f1a800e5f900020f040102010002700e00ca02030700e5e50000
+  DIFF (6 unexcused byte(s)):
+  CAP A001: ref=F9 ours=00
+  CAP A002: ref=B8 ours=44
+  CAP A003: ref=FF ours=00
+  CAP A004: ref=FA ours=00
+  CAP A007: ref=74 ours=F1
+  CAP A008: ref=29 ours=A8
+===== biosl: DIVERGENCE =====

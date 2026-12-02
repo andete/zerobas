@@ -1,0 +1,15 @@
+GATEWT d6a53ea2: worktree /Users/joost/projects/zerobas-gate, tier scoped
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (6 s)
+--- knives: python3 -u scratchpad/kwknife.py --all
+--- knives: rc=0 (172 s)
+--- fn knives: python3 -u scratchpad/kwknife.py --allfn
+--- fn knives: rc=0 (115 s)
+--- tape corpus: python3 -u scratchpad/tapecorpus_run.py
+--- tape corpus: rc=0 (146 s)
+--- tier sheet (against the re-pinned knives): make -s tiers-md
+--- tier sheet (against the re-pinned knives): rc=0 (44 s)
+TRACKED FILES MOVED by the knives / corpus (amend the commit with /Users/joost/projects/zerobas/scratchpad/gate_wt/d6a53ea2.changed/* before the push): docs/tier-status.md scratchpad/kwknife-connected.json
+--- gate SCOPED: make -s gates-scoped
+--- gate SCOPED: rc=0 (467 s)
+GATEWT d6a53ea2 GREEN
