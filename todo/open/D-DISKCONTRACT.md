@@ -177,6 +177,11 @@
         landing byte-for-byte and the $F8 write NOT hitting logical sector 13 on either); write_far differs -> D-DSKIOCYLW
         (tier 6, pinned). ([`AE_g3_phydio.out`](../../scratchpad/AE_g3_phydio.out), [`AE_g3_phydio_all.out`](../../scratchpad/AE_g3_phydio_all.out)) Left of gap 3: where a $F8 write DOES land (its
         physical side / track on both), multi-sector writes across a cylinder.
+      📏 **GAP 3, the $F8 write's landing (2026-12-02):** disk_probe_phydioerr `--keep DIR` (new: each written image
+        kept) with ZEROBAS_REFCACHE=0, then img_cmp over the whole 720 KB image: PHYDIO WRITE sector 13 with C $F8 on
+        the $F9 disk lands at **file sector 22 on both** -- track 1, side 0, sector 5 by the one-sided geometry (9 per
+        track) -- and nothing else changes; the two images byte-identical ([`AE_g3_f8.out`](../../scratchpad/AE_g3_f8.out); predicted "sector 22 on
+        both": hit). Left of gap 3: multi-sector writes across a cylinder.
       📏 **GAP 4, 2026-12-02: xdent1..7 (DSKCHG / GETDPB / MTOFF) on `biosl_run.py --row cf3300`** -- every probe
         DIVERGES ours vs the CF-3300 (6..80 bytes; scratchpad/AE_g4_xdent1.out to scratchpad/AE_g4_xdent7.out). xdent7 decoded: the CF-3300 answers
         A $F9 (the disk's media byte), F $B8 (C above it), B $FF (changed), C as entered, HL $7429 -- EXACTLY docs/disk/

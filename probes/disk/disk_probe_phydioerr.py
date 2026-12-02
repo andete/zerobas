@@ -110,11 +110,21 @@ def read(machine, tag, write, sector, kind, count=1, media=0xF9, run_gap=25.0):
         with open(dsk, "rb") as f:
             f.seek(sector * 512)
             sec = f.read(512 * count)
+        if KEEP:                                    # D-DISKCONTRACT gap 3: the whole written image, for img_cmp
+            os.makedirs(KEEP, exist_ok=True)
+            shutil.copy(dsk, os.path.join(KEEP, tag + ".dsk"))
     return got, sec
 
 
+KEEP = ""
+
+
 def main():
-    only = sys.argv[1:] or list(ROWS)
+    global KEEP
+    args = sys.argv[1:]
+    if args[:1] == ["--keep"]:                      # --keep DIR: each written image kept as DIR/<side>_<row>.dsk
+        KEEP, args = args[1], args[2:]              # (run with ZEROBAS_REFCACHE=0, or the CF-3300's is replayed)
+    only = args or list(ROWS)
     bad = blind = 0
     for name in only:
         write, sector, kind, *more = ROWS[name]
