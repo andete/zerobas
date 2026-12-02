@@ -1,4 +1,4 @@
-- [ ] **A WRBLK / WRRND THAT DOES NOT FIT: THE CF-3300 WRITES NOTHING; ZEROBAS WRITES WHAT FITS AND LEAVES ITS CLUSTERS
+- [x] **A WRBLK / WRRND THAT DOES NOT FIT: THE CF-3300 WRITES NOTHING; ZEROBAS WRITES WHAT FITS AND LEAVES ITS CLUSTERS
       IN THE FAT -- LOST CLUSTERS, OR A FILE'S DATA OVERWRITTEN (D-FULLWRITE, found 2026-12-02 by D-DISKCONTRACT gap 8).**
       🎚️ TIER 3 — common errors: a disk running full is an everyday error, and what zerobas leaves behind outlives the run
       (free space lost for good until a disk check; a file's old bytes replaced by a write that reported failure).
@@ -63,3 +63,4 @@
         ([`AE_fw_grow_fix.out`](../../scratchpad/AE_fw_grow_fix.out), [`AE_fw_grow_fix_img.out`](../../scratchpad/AE_fw_grow_fix_img.out); predicted: hit), FCB +24 the one byte left. Room: wzp_grow's
         borrow test `or a` / `jr nz` (1 B) and the $4C29 pad (3 B, now 0).
       ➡️ LEFT: (1) FCB +24 after a refused write (every refusal row); (2) WRRND's refusal L / CR; (5) an image gate.
+      ✅ **CLOSED 2026-12-02:** the damage is fixed and measured; the register / FCB residue moved to D-REFUSALREGS (tier 6).

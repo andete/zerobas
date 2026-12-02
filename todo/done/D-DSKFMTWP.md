@@ -1,4 +1,4 @@
-- [ ] **DSKFMT ON A WRITE-PROTECTED DISK HANGS ZEROBAS FOR GOOD; THE CF-3300 ANSWERS A 0 (WRITE PROTECTED), CY 1, AND
+- [x] **DSKFMT ON A WRITE-PROTECTED DISK HANGS ZEROBAS FOR GOOD; THE CF-3300 ANSWERS A 0 (WRITE PROTECTED), CY 1, AND
       GOES ON (D-DSKFMTWP, found 2026-12-02 by D-DISKCONTRACT gap 8).**
       🎚️ TIER 3 — common errors: formatting a protected disk is an everyday mistake, and the machine never comes back.
       🤖 **AUTONOMOUS** — black box against the CF-3300; zerobas's side read from our own source and our own PCs.
@@ -19,3 +19,4 @@
         hkc_swap (its loop keeps the flags, 2 B), fmt_track's second fmt_buf as a pop (1 B) -- the pad is 0 now.
       ➡️ LEFT (tier 6): DSKFMT's B on that exit -- the CF-3300 $09, zerobas $02 (same capture). fdc_wp_chkrdy's
         name promises a WP test it does not make; every other writer meets WP through its own command's status.
+      ✅ **CLOSED 2026-12-02:** the damage is fixed and measured; the register / FCB residue moved to D-REFUSALREGS (tier 6).
