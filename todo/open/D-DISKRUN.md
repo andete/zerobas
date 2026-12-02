@@ -381,6 +381,10 @@
             zerobas sits when the corpus types FILES moved (the RAM program, not BASIC's prompt). A class change of a row
             that already fails, not a new failure; the row has flipped between these two classes before (diskcorpus_full_1101,
             _dskib, _bootctrl ZB-ONLY; _bp0 .. _cs4 FILES-SAME). Left with the loader's own item above.
+            📏 2026-12-02, later (the batch's disk corpus after D-WPFILE S4, D-EMPTYDRV, D-DISKCARVE, cc_basic and
+            D-FULLWRITE, [AE_fw_diskcorpus.out](../../scratchpad/AE_fw_diskcorpus.out), against [AE_wps123_diskcorpus.out](../../scratchpad/AE_wps123_diskcorpus.out)): every row the same but
+            **calculus.dsk ZB-ONLY -> FILES-SAME** -- back again (🔮 "the same tally": MISS by this row). Not a fix: the
+            same class flip as above, on a program that never loads; the loader item stands.
       📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../scratchpad/AE_cs4_diskcorpus.out), against the 11-28 row set
       [AE_s1a_diskcorpus.out](../../scratchpad/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so

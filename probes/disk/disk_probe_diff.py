@@ -367,7 +367,17 @@ def mode_capture(args) -> int:
     arm_cond = args.arm_cond
     if arm_cond is None and args.arm_check_val is not None:
         arm_cond = f"[debug read memory {args.arm_check_addr:#06x}] == {args.arm_check_val:#04x}"
-    arm = _capture_arm(args.at, args.nth, mem, args.arm_addr, arm_cond, args.at_cond)
+    at_cond = args.at_cond
+    # 🔴 A LOW ANCHOR FIRES INSIDE THE ROM, AND AGAIN (2026-11-10 D-DOSLADDER D7, 2026-12-02 BDOSXG at $0215):
+    # the guard was opt-in and the second time nobody opted in -- the "block" read was the reference's ROM.
+    # Now by DEFAULT: an anchor below $4000 counts only hits outside slot 0, and an arm check below $4000 is
+    # guarded the same way (Tcl `&&` short-circuits: no ROM byte is read). --no-slot-guard opts out.
+    if not getattr(args, "no_slot_guard", False):
+        if at_cond is None and args.at < 0x4000:
+            at_cond = "![pc_in_slot 0]"
+        if arm_cond is not None and args.arm_cond is None and args.arm_check_addr < 0x4000:
+            arm_cond = "![pc_in_slot 0] && " + arm_cond
+    arm = _capture_arm(args.at, args.nth, mem, args.arm_addr, arm_cond, at_cond)
 
     def _body(replay_path: str) -> str:
         """The --settle body. A side that reaches settle WITHOUT hitting the anchor is a
@@ -1231,6 +1241,8 @@ def main() -> int:
     def common(p):
         p.add_argument("--diska", help="DOS disk (copied to tmp unless --no-copy)")
         p.add_argument("--no-copy", action="store_true", help="use --diska in place (risks mutation)")
+        p.add_argument("--no-slot-guard", action="store_true", dest="no_slot_guard",
+                       help="capture: do NOT add the default '![pc_in_slot 0]' guard to an anchor / arm check below $4000")
         p.add_argument("--keep-disks", default="", dest="keep_disks",
                        help="a directory: keep each machine's copy of --diska as <dir>/<machine>.dsk after the run "
                             "(D-DISKCONTRACT gap 8: what a run WROTE to the image, compared afterwards)")
