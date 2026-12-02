@@ -45,5 +45,10 @@
           ✅ SAME DAY, probes/bios/spec/xbstamp.asm: FMAKE's stamp is two months LOW exactly when SDATE moved the month
           BACK (the first after start-up -- the clock at 2026-12 --, June after December), right for every rise, an $FF-
           prefilled FCB no different; the MSX1 references and zerobas stamp every month as set (docs/bdos/FILES.md, later
-          generations). 🔮 "the prefill is the cause": MISS. Settled as an MSX2 GEN difference. The same probe on the disk and cf3300 rows is round 4 of
+          generations). 🔮 "the prefill is the cause": MISS. Settled as an MSX2 GEN difference.
+          ✅ 2026-12-02: finding 8 (the NMS 8250's lost WRABS) -- probes/bios/spec/xbabs3.asm: it is the FIRST DISK ACCESS
+          after start-up when that is a write (sector 21 first: lost; sector 20 afterwards: kept, twice); a read first and
+          every write lands. The F900, WSX, VG-8020 and zerobas keep it (docs/bdos/WRABS.md). 🔮 "first write lost": HIT
+          on the second probe -- the first (a read before the writes) had predicted it and every write landed, which is
+          what pointed at the first ACCESS. The same probe on the disk and cf3300 rows is round 4 of
           docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../scratchpad/XBSYS4_run1.out), [XBSYS4_run2.out](../../scratchpad/XBSYS4_run2.out)).
