@@ -29,3 +29,8 @@
       battery's reds with the fix in (the list above is only what the subject suites showed). The re-tier question: the
       RAM difference is gone (an artifact); the boot divergence is a happy-path one (a disk machine switched on with no
       disk) -- 🎚️ PROPOSED TIER 1 -> leave at 4 until Joost says, it was filed as 4.
+      📏 SWEEP SCOPE (2026-12-02): 231 Python runners under probes/ and tools/ name the disk machine
+      (C-BIOS_MSX1_EU_REPACK_DISK / ZEROBAS_BASIC_MACHINE); 93 of them never pass `-diska`. A per-runner edit is the
+      wrong shape -- look first for ONE place (probes/lib's launcher: omsx_preflight / omsx_repl / the session drivers)
+      that can answer the date prompt or give the disk machine an empty data disk when no drive is named, and decide
+      which keeps the BASIC suites' timing (a data disk also asks the date: they would need the same answer).
