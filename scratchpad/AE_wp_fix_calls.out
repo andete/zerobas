@@ -1,0 +1,9 @@
+=== callseq: calls to 0x0005 after arm@0x0100 ([debug read memory 0x0102] == 0x19) ===
+  ours:  2 calls    stock: 2 calls
+
+   [ 1] STOCK n=1  C=0D DSKRST A=08 B=02 DE=0008 HL=14C0 ret=0192 t=20.7097
+        OURS  n=1  C=0D DSKRST A=08 B=02 DE=0008 HL=14C0 ret=0192 t=9.5855
+   [ 2] STOCK n=2  C=16 FMAKE  A=00 B=9F DE=01FC HL=9F00 ret=019A t=20.7108
+        OURS  n=2  C=16 FMAKE  A=00 B=9F DE=01FC HL=9F00 ret=019A t=9.5858
+
+ALIGNED, NO DIVERGENCE in 2 shared calls.

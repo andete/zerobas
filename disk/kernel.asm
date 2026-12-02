@@ -6947,10 +6947,8 @@ hkc_to:
                 jr      c,hkn_open          ; `File still open`: NAME's arm (DISKOP_ERR := 64,
                 call    hkc_swap            ; status 2, hk_claim_status) -- hkc_open was the
                 call    hkk_open_check      ; same 9 bytes (D-DISKREREAD 2026-11-26, 9 B)
-                push    af                  ; (the source)
-                call    hkc_swap            ; DISK_FCB_NAME = the destination again
-                pop     af
-                jr      c,hkn_open
+                call    hkc_swap            ; DISK_FCB_NAME = the destination again (D-DISKCARVE 2026-12-02: no
+                jr      c,hkn_open          ; push / pop af -- the swap's loads, 16-bit incs and djnz keep Cy, 2 B)
 hkc_go:
                 call    hkc_body            ; LOCAL: A = 0/1/2/3
                 jr      hkc_done
@@ -7751,7 +7749,8 @@ fmt_track:
                 call    fdc_wp_chkrdy
                 jr      c, ftk_done
                 call    fmt_buf
-                ld      bc, 146 + 16
+                push    hl                  ; the image again for Write Track (D-DISKCARVE 2026-12-02: not a
+                ld      bc, 146 + 16        ; second fmt_buf -- BC is dead below, 1 B)
                 add     hl, bc              ; sector 1's ID field
                 ld      bc, 652 - 2
                 ld      a, 1
@@ -7765,11 +7764,13 @@ ftk_id:
                 inc     a
                 cp      10
                 jr      nz, ftk_id
-                call    fmt_buf
+                pop     hl                  ; the image
                 ld      a, $F0              ; WD2793 Write Track
                 ld      (FDC_STATUS), a
 ftk_busy:
                 ld      a, (FDC_STATUS)
+                bit     6, a                ; 🔨 D-DSKFMTWP (2026-12-02): WP -- a protected disk refuses Write Track at
+                jr      nz, ftk_loop        ; once and BUSY never shows; ftk_loop answers it (A 0, Cy 1). It hung here.
                 rrca
                 jr      nc, ftk_busy        ; until BUSY
 ftk_loop:

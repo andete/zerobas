@@ -1,0 +1,9 @@
+=== callseq: calls to 0x0005 after arm@0x0100 ([debug read memory 0x0102] == 0x19) ===
+  ours:  0 calls    stock: 2 calls
+
+--- STOCK-only tail (other side stopped at n=0; blocked at a wait or fewer calls) ---
+   [ 1] STOCK n=1  C=0D DSKRST A=08 B=02 DE=0008 HL=14C0 ret=0192 t=20.7097
+   [ 2] STOCK n=2  C=16 FMAKE  A=00 B=9F DE=01FC HL=9F00 ret=019A t=20.7108
+
+
+FIRST DIVERGENCE at call n=1 (shared identical prefix = 0 calls).

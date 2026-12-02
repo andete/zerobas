@@ -1,0 +1,14 @@
+=== capture: regs+mem at occurrence #1 of 0x0192 ===
+  STOCK reached anchor  t=20.7108
+
+  reg   STOCK
+  PC    0192
+  SP    D529
+  AF    0042
+  BC    9F0D
+  DE    F1AA
+  HL    9F00
+  IX    F1AA
+  IY    0415
+
+  memory 0x0400+8: AD 78 00 01 09 00 00 00
