@@ -31,3 +31,10 @@
         224 entries) but dirscan_match reads the word as the index -- masking it costs ~6 B more than a cell of its own,
         and a new cell is a RAM-map change (ram-map-check + a FULL gate). Room before $7F7C: 4 B left after
         D-DOSDRVBX2 (2). ➡️ A carve there, then whichever of the two is smaller.
+      📏🔨 **(3) MEASURED AND FIXED (2026-12-02):** BDOSXD FOPEN A:, SFIRST B:, RDSEQ A: -- the CF-3300 asks for drive A
+        again before the RDSEQ; zerobas read on with no prompt ([`AE_xd_rdseq_scr.out`](../../scratchpad/AE_xd_rdseq_scr.out); predicted: hit). fcb_drv
+        (every FCB body's head under MSX-DOS) now ends in dsel_keep (in front of $75A5): DK_FCB_DRV := the FCB's drive
+        AND dsel_bdos (the prompt), HL / DE / BC kept. After: both prompt B then A, the three records 0 bytes different
+        ([`AE_xd_rdseq_fix.out`](../../scratchpad/AE_xd_rdseq_fix.out); predicted: hit). tests/test_dosdrvbx.py's section 3 checks the select (it stopped at fcb_drv's RET).
+        Room: hcc_stamp's `jp c, dwr_fail` a `jr c` again (jr_mapper_disk.py) and fcb_drv 1 B shorter, before $5C11.
+      ➡️ LEFT: (1) SNEXT keeping SFIRST's drive (sized above).

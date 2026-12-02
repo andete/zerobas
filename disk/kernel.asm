@@ -3155,7 +3155,7 @@ hk_chclose:
                 call    dout_write          ; the partial last record
 hcc_stamp:
                 call    hcc_entry           ; the directory entry, once
-                jp      c, dwr_fail         ; (jp: dwr_fail grew past jr's reach, D-COPYSLOW step 1)
+                jr      c, dwr_fail         ; (in reach again: scratchpad/jr_mapper_disk.py, D-DISKCARVE 2026-12-02)
 hcc_done:
                 call    dout_blk
                 ld      (hl), 0             ; a CLOSE that succeeds leaves the block's +0 mode 00, as the
@@ -3372,8 +3372,8 @@ fcb_drv:
                 ret     z                   ; BASIC: DK_FCB_DRV is its parser's
                 ld      a, (de)
                 and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
-                ld      (DK_FCB_DRV), a
-                ret
+                jp      dsel_keep           ; D-DOSDRVBX2 (3) (2026-12-02): DK_FCB_DRV := it AND the drive selected
+                                            ; there -- a call that does not mount asks for its drive, as the CF-3300
 ; --- D-CLAIM473 (2026-11-27): init_gate's DPBLIST tail, here for room (D-COMLOAD, 2026-12-02) ---------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (scratchpad/AE_claim_dpb.out);
@@ -8471,6 +8471,19 @@ bdd_nr:
                 cp      high FAT_MBUF
 bnr_out:
                 ld      a, $FF
+                ret
+; dsel_keep -- D-DOSDRVBX2 (3): fcb_drv's tail under MSX-DOS -- DK_FCB_DRV := A (the FCB's drive code), then
+; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
+; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
+dsel_keep:
+                ld      (DK_FCB_DRV), a
+                push    hl
+                push    de
+                push    bc
+                call    dsel_bdos
+                pop     bc
+                pop     de
+                pop     hl
                 ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5

@@ -11,8 +11,8 @@ Entered through each PINNED entry address (the veneer included), with RAM in pag
 reads $FF: MSX-DOS) and the FCB at $DA40:
   * the bodies that mount (SFIRST, FOPEN, FMAKE, FDEL, FREN, FSIZE): dsel_bdos -- trapped, the run abandoned
     there -- is reached with A = 2 for $82, 0 for $80, 1 for $81;
-  * the others (FCLOSE, RDSEQ, WRSEQ, RDRND, WRRND, RDBLK, WRBLK, WRZER): fcb_drv's store has run when the run is
-    stopped at its RET (DK_FCB_DRV = 2), before anything else of the body;
+  * the others (FCLOSE, RDSEQ, WRSEQ, RDRND, WRRND, RDBLK, WRBLK, WRZER): the same, through fcb_drv -> dsel_keep
+    (D-DOSDRVBX2 (3), 2026-12-02: they used only to set DK_FCB_DRV);
   * SNEXT keeps the drive its SFIRST set, whatever its FCB says;
   * with the BIOS in page 0 (BASIC, a $F37D call) DK_FCB_DRV is left as BASIC's parser left it.
 """
@@ -88,18 +88,14 @@ def run():
     got = select(0x5006, 0x81, preset=2)
     check(got == 2, f"MSX-DOS SNEXT ($5006) after SFIRST B:, FCB $81: dsel_bdos A = {got} (want 2, the search's)")
 
-    # 3. the bodies that do not always mount: DK_FCB_DRV is set at their head (stopped at fcb_drv's RET)
-    ret_at = s["fcb_drv"] + 11
-    check(m.mem[ret_at] == 0xC9, f"fcb_drv's RET at ${ret_at:04X} (the stop point; a layout change moves it)")
-    m.traps.pop(s["dsel_bdos"])
-    m.trap(ret_at, lambda mach: mach.abort_call())
+    # 3. the bodies that do not always mount SELECT the FCB's drive too, at their head (fcb_drv -> dsel_keep ->
+    #    dsel_bdos): D-DOSDRVBX2 (3) (2026-12-02) -- the CF-3300 asks for drive A at an RDSEQ after a search on B:
+    #    (scratchpad/AE_xd_rdseq_scr.out); before, they only set DK_FCB_DRV and a non-mounting call read on.
     for name, entry in NOT_MOUNTING:
-        fcb(0x82)
-        m.poke(s["DK_FCB_DRV"], 0)
-        m.call(entry, de=FCB, hl=1, ix=0xF195)
-        got = m.mem[s["DK_FCB_DRV"]]
-        check(got == 2, f"MSX-DOS {name} (${entry:04X}), FCB $82: DK_FCB_DRV = {got} (want 2)")
-    m.traps.pop(ret_at)
+        got = [select(entry, b) for b in (0x82, 0x80, 0x81)]
+        check(got == [2, 0, 1], f"MSX-DOS {name} (${entry:04X}): dsel_bdos A for FCB $82/$80/$81 = {got} "
+                                f"(want [2, 0, 1]), and DK_FCB_DRV {m.mem[s['DK_FCB_DRV']]} (want 1)")
+    m.traps.pop(s["dsel_bdos"])
 
     # 4. fcb_ix: IX = DE too
     fcb(0x81)
