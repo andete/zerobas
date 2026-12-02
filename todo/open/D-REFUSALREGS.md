@@ -8,3 +8,8 @@
       (3) DSKFMT on a write-protected disk: B $02 (zerobas) vs $09 ([`AE_wp_fix_codes.out`](../../scratchpad/AE_wp_fix_codes.out)).
       (4) No gate compares a written IMAGE yet: disk_probe_diff --keep-disks + probes/disk/img_cmp.py by hand
       (bdos-acceptance's BDOSXG-TWICE row sees registers and the FCB only).
+      🔨 **(1) FIXED (2026-12-02):** wrblk_full (disk/fat.asm) stores 0 at the FCB copy's +24 (`ld (ix+24),h` after its
+        `ld hl,0`, 3 B -- the $46E6 pad's last 3). After: the WRBLK and HL-0 grow refusal rows 0 bytes different, WRRND's
+        down to its L / CR ([`AE_rr_wrblk.out`](../../scratchpad/AE_rr_wrblk.out), [`AE_rr_grow.out`](../../scratchpad/AE_rr_grow.out), [`AE_rr_wrrnd.out`](../../scratchpad/AE_rr_wrrnd.out); predicted: hit). unit, bdos-, dossession-
+        acceptance green ([`AE_rr_unit.out`](../../scratchpad/AE_rr_unit.out), [`AE_rr_bdos-acceptance.out`](../../scratchpad/AE_rr_bdos-acceptance.out), [`AE_rr_dossession-acceptance.out`](../../scratchpad/AE_rr_dossession-acceptance.out)). (2) needs ~11 B where
+        there are 2 (wrrnd_ext: CR := r0 and HL := A on a refusal).
