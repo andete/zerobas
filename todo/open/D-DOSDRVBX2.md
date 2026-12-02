@@ -20,3 +20,9 @@
         After: aligned on the key, registers and $F247 equal but IX / IY ([`AE_getalloc_fix.out`](../../scratchpad/AE_getalloc_fix.out); predicted: hit). Room
         before $7F7C: cinl_key gone, its five callers call innoe_body (the same CHGET, BC DE HL kept; no caller read
         B as the key -- ledger row A#1), 14 B; 4 left.
+      📏 **(1) MEASURED (2026-12-02): SNEXT keeps SFIRST's drive on the CF-3300.** probes/disk/bdosxd.asm (new: a
+        builder-patched SEQUENCE of BDOS calls through $0005, build_bdosxd_disk.py `--step FN:SEL`): SFIRST on B:,
+        FOPEN on A:, SNEXT. One key per drive prompt (each prompt empties the keyboard first: keys at 25 and 40 s).
+        The CF-3300 prompts B, then A, then **B again for the SNEXT** and waits; zerobas prompts B, then A, and its SNEXT
+        goes on with A -- it finishes at 40.7 s ([`AE_xd_snext_scr.out`](../../scratchpad/AE_xd_snext_scr.out), [`AE_xd_snext.out`](../../scratchpad/AE_xd_snext.out)). Predicted: hit. ➡️ SNEXT
+        needs its own search drive (SFIRST's), selected again at SNEXT.
