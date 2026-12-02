@@ -1,0 +1,12 @@
+FULL tier: the first FULL today (the last green one: 2026-12-02)
+GATEWT e73a5bd1: worktree /Users/joost/projects/zerobas-gate, tier full
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (5 s)
+--- knives: python3 -u scratchpad/kwknife.py --all
+--- knives: rc=0 (195 s)
+--- fn knives: python3 -u scratchpad/kwknife.py --allfn
+--- fn knives: rc=0 (101 s)
+--- tier sheet (against the re-pinned knives): make -s tiers-md
+--- tier sheet (against the re-pinned knives): rc=0 (35 s)
+TRACKED FILES MOVED by the knives / corpus (amend the commit with /Users/joost/projects/zerobas/scratchpad/gate_wt/e73a5bd1.changed/* before the push): docs/tier-status.md scratchpad/kwknife-connected.json
+GATEWT e73a5bd1 RED: tape corpus (TAPECORPUS_DIR unset) (log /Users/joost/projects/zerobas/scratchpad/gate_wt/e73a5bd1.log)

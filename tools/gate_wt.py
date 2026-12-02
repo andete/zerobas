@@ -134,7 +134,10 @@ MAIN_ROM_TREES = ("basic/", "sub/", "tape/", "cbios-repack/")
 # files under basic/ that ONLY the disk ROM assembles: a change to them is not a main-ROM change (the tape corpus was
 # demanded three times on 2026-12-02 for basic/fat-prim-body.inc, whose sub-ROM copy went 2026-10-19). Checked at each
 # run: a file listed here that something outside disk/ includes makes the gate refuse (disk_only_check).
-DISK_ONLY_BASIC = ("basic/fat-prim-body.inc",)
+# 2026-12-03: and every other basic/ file only disk/ includes -- e73a5bd1's FULL went RED on "tape corpus" for a
+# carve in basic/fat-delete-body.inc alone (scratchpad/AE_ch_gatewt.out).
+DISK_ONLY_BASIC = ("basic/fat-prim-body.inc", "basic/fat-delete-body.inc", "basic/fatfits-body.inc",
+                   "basic/fatio-body.inc", "basic/sv-bsvdisk.inc", "basic/sv-diskwr.inc", "basic/sv-savdisk.inc")
 
 
 def disk_only_check(root: str) -> list[str]:
