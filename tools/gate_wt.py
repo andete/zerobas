@@ -75,6 +75,38 @@ OUTDIR = os.path.join(ROOT, "scratchpad", "gate_wt")
 # commit whose build hashes the same skips them: the same bytes were already knifed. A docs /
 # probe commit stacked on unpushed ROM commits re-ran ~3.5 min of knives for nothing.
 KNIFE_STAMP = os.path.join(OUTDIR, "knife_inputs.json")
+# 🔴 THE FULL TIER IS A CHECKPOINT, NOT A HABIT (Joost 2026-11-27/28; the slide recurred 2026-12-02: "we're wasting
+# 3/4 of our time waiting for full gates"). `--tier full` runs only for the day's FIRST full, a RAM-map change in the
+# gated range (docs/ram-map.md is regenerated whenever a cell is added or moved), or `--handoff`; otherwise it is
+# downgraded to SCOPED with the reason printed. Every GREEN full writes this stamp.
+FULL_STAMP = os.path.join(OUTDIR, "full_green.json")
+
+
+def full_allowed(today: str, last_green_day: str, ram_map_changed: bool, handoff: bool) -> tuple[bool, str]:
+    """Whether a requested FULL runs, and why (pure: the selftest drives it)."""
+    if handoff:
+        return True, "a hand-off (--handoff)"
+    if ram_map_changed:
+        return True, "a RAM-map change in the gated range (docs/ram-map.md)"
+    if last_green_day != today:
+        return True, f"the first FULL today (the last green one: {last_green_day or 'none recorded'})"
+    return False, (f"a FULL already went green today ({today}) and no RAM-map change is in the range -- "
+                   f"SCOPED instead (Joost: FULL only daily / at hand-off / on a RAM-address move; --handoff forces it)")
+
+
+def _selftest() -> int:
+    arms = (("first of the day", ("2026-12-03", "2026-12-02", False, False), True),
+            ("second today, nothing special", ("2026-12-02", "2026-12-02", False, False), False),
+            ("second today, the RAM map changed", ("2026-12-02", "2026-12-02", True, False), True),
+            ("second today, a hand-off", ("2026-12-02", "2026-12-02", False, True), True),
+            ("no stamp yet", ("2026-12-02", "", False, False), True))
+    bad = 0
+    for label, args, want in arms:
+        got = full_allowed(*args)[0]
+        bad += got != want
+        print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {'FULL' if got else 'SCOPED'}")
+    print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
+    return 1 if bad else 0
 KNIFE_HARNESS = ("scratchpad/kwknife.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
                  "probes/basic/basic_probe_kwsweep.py", "scratchpad/tapecorpus_run.py")
 
@@ -176,7 +208,11 @@ def main() -> int:
     ap.add_argument("--rev", default="HEAD")
     ap.add_argument("--tier", choices=("plan", "full", "scoped", "static", "docs"), default="plan")
     ap.add_argument("--no-knives", action="store_true")
+    ap.add_argument("--handoff", action="store_true", help="a hand-off: FULL runs even after today's green FULL")
+    ap.add_argument("--selftest", action="store_true", help="the FULL-tier guard's arms, nothing gated")
     a = ap.parse_args()
+    if a.selftest:
+        return _selftest()
 
     os.makedirs(OUTDIR, exist_ok=True)
     if os.path.exists(LOCK):
@@ -206,6 +242,20 @@ def run(a) -> int:
     def say(msg):
         print(msg, flush=True)
         log.write(msg + "\n")
+
+    if a.tier == "full":                    # the FULL-tier guard (FULL_STAMP above)
+        today = time.strftime("%Y-%m-%d")
+        try:
+            last_day = json.load(open(FULL_STAMP)).get("day", "")
+        except (OSError, ValueError):
+            last_day = ""
+        ram_changed = bool(git("diff", "--name-only", parent, sha, "--", "docs/ram-map.md").strip())
+        ok, why = full_allowed(today, last_day, ram_changed, a.handoff)
+        if ok:
+            say(f"FULL tier: {why}")
+        else:
+            say(f"FULL tier REFUSED: {why}")
+            a.tier = "scoped"
 
     def sh(argv, env, what):
         say(f"--- {what}: {' '.join(argv)}")
@@ -345,6 +395,9 @@ def run(a) -> int:
 
     if not fails:
         copy_state(WT, ROOT)
+        if a.tier == "full":
+            with open(FULL_STAMP, "w") as fh:
+                json.dump({"day": time.strftime("%Y-%m-%d"), "sha": sha}, fh)
         say(f"GATEWT {short} GREEN")
         return 0
     say(f"GATEWT {short} RED: {', '.join(fails)} (log {log_path})")
