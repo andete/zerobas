@@ -81,6 +81,13 @@ EXERCISERS = [
     # and each BDOS return. (Retry / Abort measured by hand: scratchpad/DVE_retry.out,
     # DVE_abort_ours.out.)
     ("BDOSXE", "build_bdosxe_disk.py"),
+    # BDOSXE-R (D-DISKCONTRACT gap 2, 2026-12-02): the same program with the handler answering RETRY to its first
+    # call (FMAKE's directory write on the protected disk), then Ignore -- gated, where it was by hand
+    # (scratchpad/DVE_retry.out, 2026-11-17: only D-DSKIOCYL's RDABS code differed, since fixed).
+    ("BDOSXE-R", "build_bdosxe_disk.py", ("--answers", "1,0,0,0,0,0")),
+    # BDOSXW (D-DISKCONTRACT gap 2, 2026-12-02): write-protect on the FILE writes -- FOPEN a file the protected
+    # disk holds, WRSEQ, WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
+    ("BDOSXW", "build_bdosxw_disk.py"),
     # BDOSXT (D-DISKCONTRACT gap 11, 2026-11-17): SDATE / STIME with valid and invalid input,
     # each read back by GDATE / GTIME -- 13 ten-byte rows.
     ("BDOSXT", "build_bdosxt_disk.py"),
@@ -269,6 +276,29 @@ ALLOWLIST = {
     # CF-3300 (the handler's C and RDABS's C, scratchpad/AE_dskiocyl2.out).
     # BDOSXT: D-STIMERANGE's four pins dropped 2026-11-26 -- hour / minute / second were fixed by
     # D-F37DSETDATE (2026-11-22), hundredths 100 the same day as the drop (scratchpad/AE_stime1.out).
+    "BDOSXW": {
+        # D-WPFILE (2026-12-02), PINNED until the fix: on the write-protected disk the CF-3300 enters the
+        # program's DISKVE handler TWICE -- once in WRBLK, once in FCLOSE (WRSEQ only fills its buffer) --
+        # zerobas FOUR times: WRSEQ, WRBLK, FCLOSE x2 (scratchpad/AE_g2_xw_bytes2.out). Every BDOS return agrees.
+        # The pins are the handler slots 1..3 (slot +7 = the BDOS function in progress) and the call count.
+        0x029B: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A3: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A5: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A6: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A7: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A8: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02A9: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02AA: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02AB: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02AD: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02AE: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02AF: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02B0: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02B1: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02B2: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02B3: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        0x02C4: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+    },
     "BDOSX8": {
         # Item 5 (WRSEQ FCB position write-back). The post-WRSEQ FCB position (+12
         # EX / +32 CR), running size (+16..19), first cluster (+26/27), current

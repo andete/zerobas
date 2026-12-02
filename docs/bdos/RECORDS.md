@@ -86,6 +86,7 @@ Declared UNSTABLE on the reference itself (2 cases: XR2 D11, XR2 C11): dta — R
 |---|---|
 | **D-F37DREGS** (other working F: FCLOSE, RDSEQ's end, SETRND, RDRND past the end; SETDTA's A and F) | R-BR-WORK, R-BR-SIZE2 |
 | **D-SETRNDR36** (SETRND clears +36; the references leave it) | R-BR-SETRND3 |
+| **D-WPFILE** (a write-protected disk: the program's DISKVE handler is entered at WRSEQ too, and twice at FCLOSE -- 4 calls where the CF-3300 makes 2, one in WRBLK and one in FCLOSE; every BDOS return agrees) | none: measured by bdos-acceptance's BDOSXW row, not yet a rule here |
 
 ## On later generations (MSX2, MSX2+)
 

@@ -161,3 +161,10 @@
         differences against the CF-3300 on BOTH rows are gap 4's ([`AE_g1r_xdskio1_cf.out`](../../scratchpad/AE_g1r_xdskio1_cf.out)): DSKIO / DSKCHG / GETDPB
         on the CF-3300 row were never compared before. ➡️ NEXT: gap 2 (disk errors through the BDOS); gap 4 is
         partly measured now.
+      🟡 **GAP 2, 2026-12-02 -- two rows gated, one real difference filed.** In `bdos-acceptance`: **BDOSXE-R** --
+        BDOSXE with the handler answering RETRY first: 0-byte-diff, and not vacuously (the handler entered 4 times on
+        both, FMAKE's protected write twice; [`AE_g2_xer_bytes.out`](../../scratchpad/AE_g2_xer_bytes.out)). **BDOSXW** (new: FOPEN / WRSEQ /
+        WRBLK / FCLOSE on a protected disk): every BDOS return agrees, but the handler is entered twice on the
+        CF-3300 and four times on ours -> **D-WPFILE** (tier 3), its 17 bytes pinned. 🔮 "BDOSXE-R converges": HIT;
+        "BDOSXW diverges, in the handler's calls": HIT. Left of gap 2: Abort as a gated row (it ends in a warm boot --
+        a screen row), an EMPTY drive through the BDOS, CRC / seek / RNF at any level.

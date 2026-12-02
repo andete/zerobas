@@ -1,0 +1,227 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; BDOSXW.COM -- D-DISKCONTRACT gap 2 (2026-12-02): WRITE-PROTECT on the FILE writes, as an MSX-DOS
+; program sees it through the BDOS. BDOSXE covers FMAKE / WRABS / RDABS; this one opens a file the
+; protected disk ALREADY holds (WPFILE.DAT, 1024 B, put there by build_bdosxw_disk.py) and writes to it:
+;   record 0: $0F FOPEN  "WPFILE  DAT"     -- a read: no error expected
+;   record 1: $15 WRSEQ  128 B from wrpat  -- may only fill a buffer (where does the error surface?)
+;   record 2: $26 WRBLK  512 B (record size 1, random record 0)
+;   record 3: $10 FCLOSE                   -- the directory write-back
+; The handler is BDOSXE's (its entry registers per call, the answer from `answers`, default Ignore).
+; We do not posit what either side does: the capture is diffed against the stock CF-3300 byte for byte.
+;
+; CLEAN-ROOM: 100% own code; DISKVE and the BDOS functions are the published MSX-DOS 1 interface.
+;
+; Build: pasmo --bin bdosxw.asm bdosxw.com bdosxw.sym
+
+                org     $0100
+
+BDOS            equ     $0005
+DISKVE          equ     $F323
+
+start:
+                ; D-DISKVE (2026-11-17): what MSX-DOS left in DISKVE before we install ours --
+                ; the pointer, and the handler address it points to
+                ld      hl, (DISKVE)
+                ld      (dv0), hl
+                ld      a, (hl)
+                ld      (dv0+2), a
+                inc     hl
+                ld      a, (hl)
+                ld      (dv0+3), a
+                call    build_wrpat
+                ld      hl, hcell
+                ld      (DISKVE), hl            ; our handler, through the published cell
+
+                ; --- record 0: $0F FOPEN the file the protected disk holds ---
+                ld      hl, name_wpfile
+                call    fillfcb_named
+                ld      c, $0F
+                ld      de, fcb
+                ld      ix, regs+0*8
+                ld      a, c
+                ld      (curfn), a
+                push    ix
+                call    BDOS
+                pop     ix
+                ld      (ix+0), $0F
+                call    snap
+                ; --- record 1: $15 WRSEQ 128 B from wrpat ---
+                ld      de, wrpat
+                ld      c, $1A                  ; SETDTA
+                call    BDOS
+                ld      c, $15
+                ld      de, fcb
+                ld      ix, regs+1*8
+                ld      a, c
+                ld      (curfn), a
+                push    ix
+                call    BDOS
+                pop     ix
+                ld      (ix+0), $15
+                call    snap
+                ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 ---
+                ld      hl, 1
+                ld      (fcb+14), hl            ; record size
+                ld      hl, 0
+                ld      (fcb+33), hl            ; random record
+                ld      (fcb+35), hl
+                ld      hl, 512
+                ld      c, $26
+                ld      de, fcb
+                ld      ix, regs+2*8
+                ld      a, c
+                ld      (curfn), a
+                push    ix
+                call    BDOS
+                pop     ix
+                ld      (ix+0), $26
+                call    snap
+                ; --- record 3: $10 FCLOSE ---
+                ld      c, $10
+                ld      de, fcb
+                ld      ix, regs+3*8
+                ld      a, c
+                ld      (curfn), a
+                push    ix
+                call    BDOS
+                pop     ix
+                ld      (ix+0), $10
+                call    snap
+done:
+                jr      done                    ; self-loop; capture --at <done>
+
+; ---------------------------------------------------------------------------
+; handler -- the disk-error handler DISKVE names. Records A B C D E H L into the
+; next 8-byte slot of `hrec` (slot +7 = the call's index), counts the call, and
+; answers C = 0 (Ignore). After 6 calls it answers C = 2 (Abort) instead, so a
+; side that retried for ever could not hang the run: the anchor would then be
+; missed, which the harness reports, rather than looping silently.
+; ---------------------------------------------------------------------------
+handler:
+                ld      (hsave), hl
+                ld      hl, (hptr)
+                ld      (hl), a
+                inc     hl
+                ld      (hl), b
+                inc     hl
+                ld      (hl), c
+                inc     hl
+                ld      (hl), d
+                inc     hl
+                ld      (hl), e
+                inc     hl
+                push    de
+                ld      de, (hsave)
+                ld      (hl), d
+                inc     hl
+                ld      (hl), e
+                inc     hl
+                pop     de
+                ld      a, (curfn)
+                ld      (hl), a                 ; slot +7: the BDOS function in progress (BDOSXW: the
+                inc     hl                      ; slot's position already gives the call's index)
+                ld      (hptr), hl
+                ld      a, (hcount)
+                inc     a
+                ld      (hcount), a
+                cp      6
+                jr      nc, h_abort             ; the hang guard
+                ld      hl, answers-1
+                push    de
+                ld      e, a
+                ld      d, 0
+                add     hl, de                  ; answers[call index] (B, D, E kept)
+                pop     de
+                ld      c, (hl)
+                ld      a, c
+                cp      2
+                jr      nz, h_ret
+                ; D-DISKVE (2026-11-17): an Abort answer -- where does the BDOS go? $F325's
+                ; value before, then $F325 -> our landing cell (abcell holds abland; abcell's
+                ; own bytes, run as code, are `nop / dec b` into abland -- direct or indirect).
+                ; MEASURED: the CF-3300 never lands there -- Abort is a warm boot to
+                ; COMMAND.COM's prompt (scratchpad/XE4_stock.out, XE4_scr_stock.out).
+                ld      hl, ($F325)
+                ld      (bv0), hl
+                ld      hl, abcell
+                ld      ($F325), hl
+h_ret:
+                ld      hl, (hsave)
+                ret
+h_abort:        ld      hl, (hsave)
+                ld      c, 2                    ; Abort (the hang guard)
+                ret
+
+; ---------------------------------------------------------------------------
+; build_wrpat -- byte[i] = (i*3 + 1) & $FF, i = 0..511 (a sector's worth).
+; ---------------------------------------------------------------------------
+build_wrpat:
+                ld      hl, wrpat
+                ld      bc, 512
+                ld      a, 1
+bw_loop:
+                ld      (hl), a
+                inc     hl
+                add     a, 3
+                dec     bc
+                ld      e, a
+                ld      a, b
+                or      c
+                ld      a, e
+                jr      nz, bw_loop
+                ret
+
+; fillfcb_named -- zero the 37-byte FCB, copy the 8.3 name at HL to +1.
+fillfcb_named:
+                push    hl
+                ld      hl, fcb
+                ld      b, 37
+                xor     a
+ffn_zero:
+                ld      (hl), a
+                inc     hl
+                djnz    ffn_zero
+                pop     hl
+                ld      de, fcb+1
+                ld      bc, 11
+                ldir
+                ret
+
+; snap -- A B C D E H L into (ix+1)..(ix+7); (ix+0) is the function number.
+snap:
+                ld      (ix+1), a
+                ld      (ix+2), b
+                ld      (ix+3), c
+                ld      (ix+4), d
+                ld      (ix+5), e
+                ld      (ix+6), h
+                ld      (ix+7), l
+                ret
+
+; ---------------------------------------------------------------------------
+; data -- regs, hrec and hcount are CONTIGUOUS: one capture block (4*8 + 6*8 + 1 B)
+; ---------------------------------------------------------------------------
+name_wpfile:    db      "WPFILE  DAT"
+hcell:          dw      handler
+hptr:           dw      hrec
+hsave:          dw      0
+curfn:          db      0                       ; the BDOS function a record is calling (handler slot +7)
+answers:        db      0, 0, 0, 0, 0, 0        ; per call: 0 Ignore, 1 Retry (builder-patched)
+fcb:            ds      37
+regs:           ds      4*8
+hrec:           ds      6*8
+hcount:         db      0
+dv0:            ds      4                       ; ($F323) on entry, and the word it points to
+bv0:            ds      2                       ; ($F325) when an Abort was answered
+abmark:         ds      1                       ; $AB: the Abort landed in abland
+absp:           ds      2                       ; SP there
+wrpat:          ds      512
+                ds      $04FE - $, $00
+abcell:         dw      abland                  ; = $0500: bytes 00 05 = nop / dec b
+abland:
+                ld      (absp), sp
+                ld      a, $AB
+                ld      (abmark), a
+                jp      done

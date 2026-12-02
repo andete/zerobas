@@ -1,0 +1,37 @@
+=== capture: regs+mem at occurrence #1 of 0x01a4 ===
+  ALIGNED: both hit occurrence #1  (stock t=16.8067, ours t=11.1212, dt=5.6855)
+
+  reg   STOCK  OURS
+  PC    01A4   01A4
+  SP    D529   D529
+>>AF    0093   0042
+  BC    0000   0000
+  DE    026F   026F
+  HL    0000   0000
+  IX    028C   028C
+  IY    DA40   DA40
+
+  head stock: 0F 00 00 00 02 6F 00 00 15 00 00 00 02 70 00 00 26 00 00 00 02 74 02 00 10 00 00 00 02 6F 00 00 00 01 01 02 43 01 A6 26 00 01 01 02 43 01 A6 10 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  head ours : 0F 00 00 00 02 6F 00 00 15 00 00 00 02 70 00 00 26 00 00 00 02 74 02 00 10 00 00 00 02 6F 00 00 00 01 01 02 43 01 A6 15 00 01 01 02 43 01 A6 26 00 01 01 02 43 01 A6 10 00 01 01 02 43 01 A6 10
+
+  memory 0x0274+90: 17 of 90 bytes differ
+    029B: stock=26 ours=15
+    02A3: stock=10 ours=26
+    02A5: stock=00 ours=01
+    02A6: stock=00 ours=01
+    02A7: stock=00 ours=02
+    02A8: stock=00 ours=43
+    02A9: stock=00 ours=01
+    02AA: stock=00 ours=A6
+    02AB: stock=00 ours=10
+    02AD: stock=00 ours=01
+    02AE: stock=00 ours=01
+    02AF: stock=00 ours=02
+    02B0: stock=00 ours=43
+    02B1: stock=00 ours=01
+    02B2: stock=00 ours=A6
+    02B3: stock=00 ours=10
+    02C4: stock=02 ours=04
+    diff runs: 029B, 02A3, 02A5-02AB, 02AD-02B3, 02C4
+
+  register diffs: AF
