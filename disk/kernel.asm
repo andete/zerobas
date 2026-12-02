@@ -10062,6 +10062,12 @@ wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge an
                 pop     hl
                 call      set_rr          ; RR as it was
                 or      a
-                jr      nz, rrnd_finish
-                jr      wrrnd_ok
+                jr      z, wrrnd_ok
+                ld      h, 0                ; D-REFUSALREGS (2) (2026-12-02): a refused WRRND answers as the CF-3300's --
+                ld      l, a                ; HL = A (L 1 on a full disk; "HL = 1" fits that row too: an I/O error's
+                push    af                  ; L is unmeasured) and CR := r0 as on success (AE_fw_wrrnd.out), 11 B
+                ld      a, (ix+33)
+                ld      (ix+32), a
+                pop     af
+                jr      rrnd_finish
 

@@ -13,3 +13,8 @@
         down to its L / CR ([`AE_rr_wrblk.out`](../../scratchpad/AE_rr_wrblk.out), [`AE_rr_grow.out`](../../scratchpad/AE_rr_grow.out), [`AE_rr_wrrnd.out`](../../scratchpad/AE_rr_wrrnd.out); predicted: hit). unit, bdos-, dossession-
         acceptance green ([`AE_rr_unit.out`](../../scratchpad/AE_rr_unit.out), [`AE_rr_bdos-acceptance.out`](../../scratchpad/AE_rr_bdos-acceptance.out), [`AE_rr_dossession-acceptance.out`](../../scratchpad/AE_rr_dossession-acceptance.out)). (2) needs ~11 B where
         there are 2 (wrrnd_ext: CR := r0 and HL := A on a refusal).
+      🔨 **(2) FIXED (2026-12-02):** wrrnd_ext (disk/kernel.asm) answers a refused WRRND with HL = A and CR := r0 -- the
+        11 B D-BLKIOPERCALL's rrnd_finish freed before $7F7C. BDOSXG's WRRND and WRBLK refusal rows 0 bytes different
+        ([`AE_rr2_wrrnd.out`](../../scratchpad/AE_rr2_wrrnd.out), [`AE_rr2_wrblk.out`](../../scratchpad/AE_rr2_wrblk.out); predicted: hit). ⚠️ "HL = A" and "HL = 1" coincide on the one row (a full disk,
+        A 1); an I/O error's L is unmeasured.
+      ➡️ LEFT: (3) DSKFMT's B on a protected disk (unseparable: every choice has 9 sectors a track); (4) an image gate.
