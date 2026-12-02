@@ -1749,14 +1749,14 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
                 call    fcb_drv         ; D-DOSDRVBX (2026-12-02): the FCB's drive
                 push    de              ; FCB across fat_mount
                 call    fat_mount
-                jp      c, bdos_create_failpop      ; jr->jp: relocated
-                pop     hl              ; HL = FCB
+                pop     hl              ; HL = FCB (pop leaves the flags alone)
+                jp      c, bsw_err      ; A = $FF (D-DISKCARVE 2026-12-02: the shared `ld a,$FF / ret`)
                 call    fcb_clear_tail  ; D-WRBLKSEEK: +16..31 := 0 (HL kept)
                 push    hl
                 inc     hl              ; HL = FCB+1 = 8.3 name
                 call    fat_dir_create  ; find/make a dir slot, write the entry
                 pop     hl              ; HL = FCB (pop leaves the flags alone)
-                jp      c, bdos_create_err          ; jr->jp: relocated
+                jp      c, bsw_err                  ; A = $FF
                 call    fmake_fcb_fill  ; D-WRBLKSEEK (b): +20..21, +24, +25 as stock
                 ; D-COPYSLOW S3 / S4: SEQWRITE derives its state per call (swr_pos) and
                 ; there is no write mode, so neither wr_reset nor BDOS_WRMODE := 1 is

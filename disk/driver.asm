@@ -617,6 +617,11 @@ rhc_go:
                 inc     sp
                 inc     sp                  ; a failed write: read_sector's caller
                 ret                         ; gets its CF and A
+; dta_80 -- D-F37DDTA (2026-12-02): DSKRST's DTA reset, both cells := $0080 (DTA_DEFAULT). Clobbers HL. Entered
+; only by `call` (bb_dskrst, dskrst_fl); rhc_go's `ret` above.
+dta_80:
+                ld      hl, DTA_DEFAULT
+                jp      dta_set
                 ds      $44F4 - $, $00      ; pad the rest of the vacated span (net-zero)
 
 ; choice — format-choice string (CHOICE entry point): HL -> the menu FORMAT prints,
@@ -664,8 +669,12 @@ bdos_entry:
 ; ($FFFF on a cold boot here). The CF-3300's own default is $DC6E, a buffer in its
 ; disk work area (scratchpad/bdosfcb_run1.out era reading, TODO D-BDOSFCB); ours
 ; keeps the documented $0080. Here and not in INIT: INIT's region had no room.
+; 🔨 D-F37DDTA (2026-12-02): the cells START at $0000 -- both references' $F23D before any SETDTA -- and DSKRST sets
+; $0080 (dta_80, in front of $44F4: the CF-3300's, through $F37D and $0005, scratchpad/AE_dskrst_dta.out). Only BDOS
+; bodies read them.
 dta_init:
-                ld      hl, DTA_DEFAULT
+                ld      hl, 0
+dta_set:
                 ld      (BDOS_DTA), hl
                 ld      (DOS_DTAPTR), hl
                 ret

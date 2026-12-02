@@ -18,3 +18,10 @@
       📏 **The DOS-side DSKRST, measured (2026-12-02):** BDOSXW `--op2 0x0D --op2dta 0xA800` (new: a SETDTA before record
         2) through $0005: after DSKRST the CF-3300's $F23D reads **$0080**, zerobas's **$A800** ([`AE_dskrst_dta.out`](../../scratchpad/AE_dskrst_dta.out);
         predicted: hit). So both DSKRST bodies take the reset (bb_dskrst and dskrst_fl).
+      🔨 **FIXED, the boot and DSKRST halves (2026-12-02):** dta_init starts both cells at $0000; dta_80 (in front of
+        $44F4, the pad after rhc_go) sets $0080, called by bb_dskrst ($F37D) and dskrst_fl ($0005, HL kept). Room (the
+        third read-only reviewer pass, re-read): dsl_bcheck raises through hdg_raise (4 B before $46BA);
+        bdos_create_body's failures through bsw_err, fat.asm's failpop / err tail gone (4 B before $4720); rnd_parse's
+        DE := 0 by `sbc hl,hl` (1 B). XBSYS1..4 re-run on both rows: **R-BS-DTA holds on zerobas** (14 cases before),
+        R-BS-WORK 136 -> 132, nothing worse; SYSTEM.md rendered, its row gone (predicted: R-BS-DTA holds -- hit).
+      ➡️ LEFT: the third case -- a Disk BASIC OPEN moving the CF-3300's $F23D to BASIC's own buffer (seqbugs_probe R4).

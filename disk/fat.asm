@@ -27,8 +27,7 @@ dsl_bcheck:
                 ld      a, 1
                 ret     nc
                 ld      a, 62               ; Bad drive name
-                ld      ix, raise_error
-                jp      calbak              ; raises; never returns
+                jp      hdg_raise           ; raises; never returns (D-DISKCARVE 2026-12-02: its own two lines, 4 B)
 ; dst_body -- din_str's unquoted field (disk/kernel.asm din_str). A comma ends it
 ; (taken), a CR ends it with its LF (din_num's dnm_delim), an LF is dropped.
 dst_body:
@@ -111,6 +110,7 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
 ; still dirty. Clean: A / F only, as before.)
 bb_dskrst:
                 call    img_flush
+                call    dta_80              ; D-F37DDTA: the DTA cells := $0080, as the CF-3300's DSKRST
                 xor     a
                 ld      (CURDRV_CELL), a    ; drive A
                 ret
@@ -157,12 +157,7 @@ wrblk_full:                                 ; D-FULLWRITE (2026-12-02): A 1, HL 
 ; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
 ; (op_lfiles moved in front of the $461D pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 ; (hr_rdmain moved in front of the $4EDE pin by D-DISKCARVE for D-FULLWRITE (3), 2026-12-02: frl_alloc's room)
-                ds      $46E6 - $, $00      ; pad to bdos_create_failpop (net-zero)
-bdos_create_failpop:
-                pop     hl
-bdos_create_err:
-                ld      a, $FF              ; (it cleared BDOS_WRMODE until D-COPYSLOW S4)
-                ret
+                ds      $46E6 - $, $00      ; (bdos_create_failpop / _err went to bsw_err, D-DISKCARVE 2026-12-02)
 
 ; bdos_seqwrite ($15) — write the next 128-byte record FROM the DTA into the file.
 ;   out: A = $00 ok / $01 disk full / $FF error (MSX2 TH, BDOS conventions)
@@ -204,8 +199,8 @@ rnd_parse:
                 xor     $80
                 or      e
                 jr      z, rnp_ovf          ; -32768 falls into Overflow
-                ex      de, hl
-                ld      de, 0
+                sbc     hl, hl              ; HL = 0 (Cy = 0: the `or e`; D-DISKCARVE 2026-12-02, 1 B)
+                ex      de, hl              ; HL = the value, DE = 0
 rnp_store:
                 ld      (GP_RECNO), hl
                 ld      (GP_RECNO+2), de
@@ -229,6 +224,9 @@ dskrst_fl:
                 push    bc
                 call    img_flush
                 pop     bc
+                push    hl
+                call    dta_80              ; D-F37DDTA: the DTA cells := $0080 (HL kept: DSKRST's answer)
+                pop     hl
                 jp      w50a9_stub
                 ds      $4720 - $, $00      ; pad up to the pinned canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry (M26)
