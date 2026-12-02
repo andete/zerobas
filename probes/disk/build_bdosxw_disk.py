@@ -29,7 +29,7 @@ import probe_tmp  # noqa: E402  (every scratch file under the project's temp roo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "bdosxw.asm")
-SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0", "steps", "wrseq_n", "op2", "op2de", "op2hl", "fcb", "fcb2", "op2pre", "waitkey", "hguard")
+SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0", "steps", "wrseq_n", "op2", "op2de", "op2hl", "fcb", "fcb2", "op2pre", "waitkey", "hguard", "op2_ret")
 
 
 def assemble(tmp_dir: str) -> tuple[bytes, dict]:
@@ -48,7 +48,7 @@ def assemble(tmp_dir: str) -> tuple[bytes, dict]:
     return open(com, "rb").read(), addrs
 
 
-def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1, op2=None, op2pre=0, waitkey=0, hguard=6) -> dict:
+def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1, op2=None, op2pre=0, waitkey=0, hguard=6, fcb2name=None) -> dict:
     com_bytes, addrs = assemble(tmp_dir)
     com = bytearray(com_bytes)
     for i, a in enumerate(answers):             # the handler's answer per call (0 / 1)
@@ -59,6 +59,9 @@ def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1,
     com[addrs["op2pre"] - 0x100] = op2pre       # 1: FOPEN fcb2 before record 2's call
     com[addrs["waitkey"] - 0x100] = waitkey     # 1: CONIN before record 2 (an eject in between)
     com[addrs["hguard"] - 0x100] = hguard       # the handler answers Abort from this call on
+    if fcb2name:                                # gap 6: a name the disk does NOT hold (SFIRST / FDEL "not found")
+        n = fcb2name.upper().ljust(11)[:11].encode("ascii")
+        com[addrs["fcb2"] - 0x100 + 1:addrs["fcb2"] - 0x100 + 12] = n
     if op2:                                     # D-WPFILE (a): record 2 = FN[:DE[:HL]], DE / HL a number or fcb / fcb2
         parts = op2.split(":")
         val = lambda t: addrs[t] if t in ("fcb", "fcb2") else int(t, 0)
@@ -100,12 +103,14 @@ def main() -> int:
     ap.add_argument("--waitkey", type=int, default=0, help="1 = CONIN before record 2 (empty the drive meanwhile)")
     ap.add_argument("--op2pre", type=int, default=0, help="1 = FOPEN the 2nd FCB (COMMAND.COM) before record 2")
     ap.add_argument("--op2", default=None, help="record 2 as FN[:DE[:HL]], e.g. 0x14:fcb (RDSEQ) or 0x2F:0:0x0100 (RDABS)")
+    ap.add_argument("--fcb2name", default=None, help="the 2nd FCB's 11-char name instead of COMMAND COM, e.g. NOSUCH  COM")
     args = ap.parse_args()
     addrs = build(args.dos_disk, args.out, args.tmp_dir,
                   [int(x) for x in args.answers.split(",") if x != ""],
-                  [int(x) for x in args.steps.split(",") if x != ""], args.wrseq_n, args.op2, args.op2pre, args.waitkey, args.hguard)
+                  [int(x) for x in args.steps.split(",") if x != ""], args.wrseq_n, args.op2, args.op2pre, args.waitkey, args.hguard, args.fcb2name)
     print(f"built {args.out} (read-only)")
     print(f"done = {addrs['done']:#06x}")
+    print(f"op2_ret = {addrs['op2_ret']:#06x}   (right after record 2's BDOS call: capture --at it for F)")
     print(f"regs = {addrs['regs']:#06x} ({addrs['len']} B: 4 BDOS returns, 6 handler slots, the count)")
     print()
     print("next: python3 probes/disk/disk_probe_diff.py capture "

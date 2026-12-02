@@ -115,6 +115,7 @@ op2_go:
                 ld      (curfn), a
                 push    ix
                 call    BDOS
+op2_ret:                                        ; D-DISKCONTRACT gap 6: a capture anchor right after the call (F)
                 pop     ix
                 push    af
                 ld      a, (curfn)

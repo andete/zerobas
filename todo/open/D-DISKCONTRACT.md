@@ -185,3 +185,8 @@
         different media byte), D-DSKCHGREGS (A / F / HL working values) -- with D-DSKCHGTIME, D-GETDPBMEDIA, all tier 6,
         open. Not yet attributed byte by byte: xdent1..6's differences (expected the same four items -- check before
         fixing them). Left of gap 4: nothing new to MEASURE; the fixes are those items.
+      📏 **GAP 6, 2026-12-02: F under $0005 captured** -- bdosxw's new `op2_ret` anchor (right after record 2's
+        `call BDOS`) and `--fcb2name`: SFIRST (FN $11) of `NOSUCH  COM` through $0005, `disk_probe_diff capture --at
+        op2_ret`: the CF-3300 A $FF F **$45**, zerobas A $FF F **$44**; BC / DE / HL equal, IX a working value
+        ([`AE_g6_sfirst.out`](../../scratchpad/AE_g6_sfirst.out)). So $0005 hands the carry through unchanged and
+        **D-BDOSCARRY reaches a .COM program** (predicted: hit). Left of gap 6: nothing; the fix is D-BDOSCARRY's.

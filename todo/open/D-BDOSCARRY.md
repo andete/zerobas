@@ -6,3 +6,5 @@
       zerobas. disk/ (snext_body / sfirst_body's exit).
       Round 3 (XBFILE3 XB3 13): FDEL of a missing file -- A $FF, carry SET on both references -- carry clear on
       zerobas too; FREN / FSIZE of a missing file agree.
+      📏 **Reaches .COMs (2026-12-02, D-DISKCONTRACT gap 6):** through $0005 -- not only $F37D -- SFIRST of a missing
+        file returns F $45 on the CF-3300 and F $44 on zerobas ([`AE_g6_sfirst.out`](../../scratchpad/AE_g6_sfirst.out)).
