@@ -96,8 +96,9 @@ wrblk_at0:
                 push    ix
                 ld      hl, (recsz)
                 ld      (fcb+14), hl
-                ld      hl, 0
+                ld      hl, (wrr)               ; the random record (0 unless --wrr)
                 ld      (fcb+33), hl
+                ld      hl, 0
                 ld      (fcb+35), hl
                 ld      c, $26
                 ld      de, fcb
@@ -164,6 +165,7 @@ count:          db      8                       ; builder-patched (--count)
 count2:         db      8                       ; builder-patched (--count2, op 4)
 recsz:          dw      512                     ; builder-patched (--recsz)
 rrec:           dw      40                      ; builder-patched (--rrec)
+wrr:            dw      0                       ; builder-patched (--wrr): WRBLK's random record
 dtap:           dw      dta
 fname:          db      "BDOSXG  TMP"
 fcb:            ds      37

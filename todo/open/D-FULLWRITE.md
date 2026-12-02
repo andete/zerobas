@@ -56,3 +56,10 @@
         66 pending, the image clean. Room: fopen_fill_body's record count as (size + 127) >> 7 (12 B), dpb_fill's
         shift loop and sector-size word (8 B) in the $4C29..$4E4B region; hr_rdmain moved to the $4EDE pad
         (frl_alloc's region). The candidates came from a read-only reviewer pass and were re-read before applying.
+      🔨 **(4) MEASURED AND FIXED (2026-12-02): WRBLK HL 0 growing the size** (BDOSXG `--op wrblk --count 0 --recsz
+        128 --wrr 40`: a 5-cluster size, 2 free). Before: the CF-3300 A 1, nothing claimed; zerobas A 1 with 713 -> 714
+        left in the FAT ([`AE_fw_grow.out`](../../scratchpad/AE_fw_grow.out), [`AE_fw_grow_img.out`](../../scratchpad/AE_fw_grow_img.out); predicted: hit). wzp_grow (disk/fat.asm) now enters
+        wrblk_fits at its sector step (wf_sec) before wzg_pos walks; after: the images byte-identical
+        ([`AE_fw_grow_fix.out`](../../scratchpad/AE_fw_grow_fix.out), [`AE_fw_grow_fix_img.out`](../../scratchpad/AE_fw_grow_fix_img.out); predicted: hit), FCB +24 the one byte left. Room: wzp_grow's
+        borrow test `or a` / `jr nz` (1 B) and the $4C29 pad (3 B, now 0).
+      ➡️ LEFT: (1) FCB +24 after a refused write (every refusal row); (2) WRRND's refusal L / CR; (5) an image gate.

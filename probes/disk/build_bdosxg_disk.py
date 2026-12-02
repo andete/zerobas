@@ -25,7 +25,7 @@ from build_bdosx4_disk import fat12_geometry  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "bdosxg.asm")
-SYM_NAMES = ("done", "regs", "op", "count", "count2", "recsz", "rrec")
+SYM_NAMES = ("done", "regs", "op", "count", "count2", "recsz", "rrec", "wrr")
 OPS = {"wrblk": 1, "wrrnd": 2, "wrseq": 3, "twice": 4}
 CAPLEN = 4 * 8 + 1 + 37
 
@@ -44,7 +44,7 @@ def assemble(tmp_dir: str) -> tuple[bytes, dict]:
     return open(com, "rb").read(), addrs
 
 
-def build(dos_src: str, out: str, tmp_dir: str, op: str, free: int, count: int, recsz: int, rrec: int, count2: int = 8) -> dict:
+def build(dos_src: str, out: str, tmp_dir: str, op: str, free: int, count: int, recsz: int, rrec: int, count2: int = 8, wrr: int = 0) -> dict:
     com_bytes, addrs = assemble(tmp_dir)
     com = bytearray(com_bytes)
     com[addrs["op"] - 0x100] = OPS[op]
@@ -52,6 +52,7 @@ def build(dos_src: str, out: str, tmp_dir: str, op: str, free: int, count: int, 
     com[addrs["count2"] - 0x100] = count2
     com[addrs["recsz"] - 0x100:addrs["recsz"] - 0x100 + 2] = recsz.to_bytes(2, "little")
     com[addrs["rrec"] - 0x100:addrs["rrec"] - 0x100 + 2] = rrec.to_bytes(2, "little")
+    com[addrs["wrr"] - 0x100:addrs["wrr"] - 0x100 + 2] = wrr.to_bytes(2, "little")
     shutil.copyfile(dos_src, out)
     img = bytearray(open(out, "rb").read())
     fat12_add(img, "BDOSXG", "COM", bytes(com))
@@ -78,9 +79,10 @@ def main() -> int:
     ap.add_argument("--count", type=int, default=8, help="WRBLK records / WRSEQ calls (1..255)")
     ap.add_argument("--count2", type=int, default=8, help="op twice: the second WRBLK's records")
     ap.add_argument("--recsz", type=int, default=512, help="WRBLK's FCB record size")
+    ap.add_argument("--wrr", type=int, default=0, help="WRBLK's random record (0); with --count 0 a size-only grow")
     ap.add_argument("--rrec", type=int, default=40, help="WRRND's random record")
     a = ap.parse_args()
-    addrs = build(a.dos_disk, a.out, a.tmp_dir, a.op, a.free, a.count, a.recsz, a.rrec, a.count2)
+    addrs = build(a.dos_disk, a.out, a.tmp_dir, a.op, a.free, a.count, a.recsz, a.rrec, a.count2, a.wrr)
     print(f"built {a.out}: {addrs['clus_bytes']}-byte clusters, {addrs['left']} free of {addrs['total']}")
     print(f"done = {addrs['done']:#06x}")
     print(f"regs = {addrs['regs']:#06x} ({CAPLEN} B: 4 records, nok, the FCB after FCLOSE)")

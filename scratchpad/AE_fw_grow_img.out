@@ -1,0 +1,5 @@
+REF  changed 1 sector(s): 9(dir)
+OURS changed 3 sector(s): 3(FAT1), 6(FAT2), 9(dir)
+DIFFER in 2 sector(s): 3(FAT1), 6(FAT2)
+  FAT1: 2 entr(ies) differ: #713 REF 000 OURS 2CA, #714 REF 000 OURS FFF
+  FAT2: 2 entr(ies) differ: #713 REF 000 OURS 2CA, #714 REF 000 OURS FFF

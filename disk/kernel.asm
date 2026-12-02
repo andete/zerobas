@@ -4742,6 +4742,7 @@ wrblk_fits:
                 ld      h, a
                 srl     h
                 rr      l                   ; HL = its sector in the file
+wf_sec:                                     ; (in: HL = the last sector in the file -- wzp_grow's entry)
                 ld      a, (FAT_SECPERCLUS)
                 ld      e, a
                 ld      d, 0

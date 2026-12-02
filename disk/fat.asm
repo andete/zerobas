@@ -1415,14 +1415,16 @@ wzp_grow:
                 jp      nz, wh_full         ; >= 16 MB
                 ld      hl, (WRBLK_MULACC + 1)
                 ld      a, (WRBLK_MULACC)
-                sub     1                   ; Cy = the low byte borrows
-                jr      nc, wzg_nb
+                or      a                   ; the low byte 0: size - 1 borrows (D-DISKCARVE: was `sub 1` /
+                jr      nz, wzg_nb          ; `jr nc`, 1 B -- A is dead below)
                 dec     hl                  ; HL = (size - 1) >> 8
 wzg_nb:
                 srl     h
                 rr      l                   ; HL = (size - 1) >> 9
-                ld      b, h
-                ld      c, l
+                push    hl                  ; 🔨 D-FULLWRITE (4) (2026-12-02): every cluster the new size needs,
+                call    wf_sec              ; checked BEFORE the walk extends -- the CF-3300 claims none when they
+                pop     bc                  ; do not all fit (scratchpad/AE_fw_grow_img.out); Cy -> wrblk_full
+                ret     c
                 jp      wzg_pos
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.
