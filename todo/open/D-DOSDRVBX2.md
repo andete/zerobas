@@ -26,3 +26,8 @@
         The CF-3300 prompts B, then A, then **B again for the SNEXT** and waits; zerobas prompts B, then A, and its SNEXT
         goes on with A -- it finishes at 40.7 s ([`AE_xd_snext_scr.out`](../../scratchpad/AE_xd_snext_scr.out), [`AE_xd_snext.out`](../../scratchpad/AE_xd_snext.out)). Predicted: hit. ➡️ SNEXT
         needs its own search drive (SFIRST's), selected again at SNEXT.
+      🔬 **(1)'s fix, sized:** sfirst_body keeps the drive fcb_drv set; snext_body puts it back in DK_FCB_DRV before
+        the mount (MSX-DOS only, as fcb_drv). The cell: BDOS_SRCHIDX's high byte is free in value (a root holds at most
+        224 entries) but dirscan_match reads the word as the index -- masking it costs ~6 B more than a cell of its own,
+        and a new cell is a RAM-map change (ram-map-check + a FULL gate). Room before $7F7C: 4 B left after
+        D-DOSDRVBX2 (2). ➡️ A carve there, then whichever of the two is smaller.
