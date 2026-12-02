@@ -40,6 +40,10 @@ dskio_keep:
                 ; --- read path ---
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
+                ld      a, d            ; D-DSKIOCYL (2026-11-26): a READ on a track past the drive's 80 answers
+                cp      80              ; 2 (NOT READY) at once, as the CF-3300 -- sectors 1440 / 1500 / 2000 of
+                jr      nc, dr_far      ; a 720 KB disk; $FFFF wraps in range on both (8-bit q). D-DSKIOCYLW
+                                        ; (2026-12-03): a WRITE there goes on to the FDC -- 8, as the CF-3300's
                 ; page-1 bounce: if destination in $4000-$7FFF (page 1 = our disk
                 ; ROM under DOS) read into FAT_MBUF then blit to the real target
                 ; with page 1 remapped to RAM (a3 §8.35 / p1_blit_tmpl below).
@@ -61,16 +65,11 @@ dskio_next:
                 ld      hl, (P1_DEST)
                 ld      de, 512
                 add     hl, de
-                call    dskio_bump      ; the real destination + 512, then the count
-                                        ; 🔴 D-ROBOREG: carve 16 had `call dskio_adv`
-                                        ; here, which skips the FDC_DEST store -- every
-                                        ; sector after a page-1 one landed at
-                                        ; SECTOR_BUF + 512 * n, SDSNAT1C's 36-sector read
-                                        ; into $2000 running up over the hooks ($FCAD..)
-                jr      dskio_next
+                jr      dr_bump         ; dskio_rd's tail (D-DSKIOCYLW's room, 2026-12-03: 3 B)
 dskio_rd:
                 call    fdc_read_phys
                 jr      c, dskio_err
+dr_bump:
                 call    dskio_bump      ; HL = buf+512, advance for next sector
                 jr      dskio_next
 ; 💰 D-DSKFMT carve 16: the per-sector advance, once for both directions.
@@ -97,14 +96,12 @@ dskio_head:
                 jr      z, dh_none
                 ld      hl, (FDC_LSEC)
                 call    lsec_chs        ; C = sector, D = track, E = side (D-SIDES)
-                ld      a, d            ; D-DSKIOCYL (2026-11-26): a track past the drive's 80 answers
-                cp      80              ; 2 (NOT READY) at once, as the CF-3300 -- sectors 1440 / 1500 /
-                jr      nc, dh_far      ; 2000 of a 720 KB disk; $FFFF wraps in range on both (8-bit q)
-                ld      hl, (FDC_DEST)
+                ld      hl, (FDC_DEST)  ; (the track >= 80 test is the read path's: D-DSKIOCYLW)
                 ret
-dh_far:
+dr_far:
                 ld      a, 2            ; NOT READY, Cy: out through dskio_err like a failed transfer
                 scf
+                jr      dskio_err
 dh_none:
                 inc     sp
                 inc     sp              ; drop the loop's return (flags kept): DSKIO ends

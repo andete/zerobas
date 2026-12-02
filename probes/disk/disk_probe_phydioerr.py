@@ -60,12 +60,10 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
 # Both sides' readings are PINNED: a change on either side fails the row.
 # FIXED 2026-11-26 (disk/driver.asm dskio_head: a track >= 80 answers 2 at once) -- the pins dropped; a pin set
 # here again is a new KNOWN difference (scratchpad/AE_dskiocyl1.out).
-KNOWN_ITEM = {"write_far": "D-DSKIOCYLW"}
+KNOWN_ITEM = {}
 KNOWN = {
-    # D-DSKIOCYLW (2026-12-02), PINNED: a WRITE past the last cylinder -- the CF-3300 answers A = 8 (record not found)
-    # after a long wait (~40 s emulated: no reading within the 25 s window), zerobas A = 2 at once (dskio_head's
-    # D-DSKIOCYL rule answers 2 for a track >= 80 in BOTH directions; the CF-3300's READ there is 2, its write 8).
-    "write_far": ("[R F 1  A 8  B 1 ]", "[R F 1  A 2  B 1 ]"),
+    # (D-DSKIOCYLW's write_far pin went when the fix landed, 2026-12-03: a write past the last cylinder goes on to the
+    # FDC -- A 8, the CF-3300's -- and only a read answers 2 at once; the row is SAME now.)
     # (D-DSKIOMEDIA's read_badmedia pin went when the fix landed, 2026-12-02: the row is SAME now.)
 }
 # rows the CF-3300 takes longer than the default 25 s over (write_far: scratchpad/AE_g3_writefar_cf.out)
