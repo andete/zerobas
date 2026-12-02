@@ -8,3 +8,24 @@
       the drive is empty; zerobas always does. With a data disk both read $DE77 (diskguard-acceptance's rows).
       NEXT: measure the rule -- what decides it on the CF-3300 (a disk at boot? at the first disk access? does the
       claim come later, at the first FILES / LOAD?) -- by sampling HIMEM after each step; then make zerobas follow.
+      📏 **MEASURED -- AND THE FILED DIFFERENCE WAS THE SAMPLE'S, NOT THE LAYOUT'S (2026-12-02;
+      [nodiskhimem_probe.py](../../scratchpad/nodiskhimem_probe.py), [AE_nodiskhimem1.out](../../scratchpad/AE_nodiskhimem1.out), [AE_nodiskhimem_fix1.out](../../scratchpad/AE_nodiskhimem_fix1.out)):** started with the drive EMPTY, the
+      CF-3300 stops at its DATE PROMPT ("Enter date ( - - ):") -- every line the probe typed became "Invalid date" --
+      and HIMEM is $DF93 only while it waits; after Enter it starts Disk BASIC with HIMEM $DE77, exactly zerobas's
+      (a screen + HIMEM timeline at 10 / 20 / 26 s). The VG-8020 + NMS 1200 the same: "Enter date (M-D-Y):" at
+      $DF95, then BASIC at $DE79. The cartridge survey sampled the references AT the prompt. 🔮 first fix (keep
+      HIMEM at $DF93 when no disk: bd_nodisk) matched the three cells -- and was WRONG: built, measured, reverted.
+      So the real divergence: **zerobas skipped the date prompt with no disk** (init.asm boot_disk_go's `ret c`).
+      🔨 **BUILT, MEASURED, NOT SHIPPED:** an empty drive (or a read error) at boot going to the date prompt -- init.asm
+      boot_disk_go `jp c, bd_ask_date`, a label after auto_find's `ret nc` in disk/fat.asm (past the AUTOEXEC.BAS
+      search) -- gives exactly the references': "Enter date (M-D-Y):" at $DF93, then BASIC at $DE77 (the VG-8020's
+      wording, the presentation ruling). 107 unit files, bootkeys, diskguard, savedate, diskbasic, dossession, dosmode,
+      bdos, fcb0, nobasic green -- but **the apparatus boots the DISK machine with NO disk and types BASIC at once**:
+      nodisk-acceptance read every line as "Invalid date" (an APPARATUS FAILURE, as it should), programs-acceptance 47
+      divergent runs, bootkey-acceptance no reading. Reverted, so no gate goes red on a correct change.
+      ➡️ NEXT: the harness sweep FIRST -- every runner that boots C-BIOS_MSX1_EU_REPACK_DISK with no `-diska` answers the
+      date prompt (an Enter, as both references accept) or attaches an empty disk -- then the two-line fix, then the
+      FULL battery. Find them: grep the probes / tools for the disk machine without a drive argument, and the FULL
+      battery's reds with the fix in (the list above is only what the subject suites showed). The re-tier question: the
+      RAM difference is gone (an artifact); the boot divergence is a happy-path one (a disk machine switched on with no
+      disk) -- 🎚️ PROPOSED TIER 1 -> leave at 4 until Joost says, it was filed as 4.
