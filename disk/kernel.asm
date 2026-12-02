@@ -7757,7 +7757,15 @@ cinl_ctl:
                 ld      a, (DISKVE + 1)
                 or      a
                 ld      a, c
-                jp      z, cinl_store       ; BASIC: stored, as before
+                jr      nz, cc_dos
+                ; D-CTLOUTPUT (2) (2026-12-02): under Disk BASIC the CF-3300's $F37D BUFIN takes the SAME keys as
+                ; under MSX-DOS -- ^X / ^U / ESC / ^R / ^N / ^P, the caret echo (scratchpad/f37dbufin_probe.py,
+                ; AE_f37dbufin2.out) -- so only ^C keeps BASIC's old answer, STORED: there the CF-3300 leaves the
+                ; program to BASIC's `Ok`, and zerobas has no published way back to it (no READYR at $409B --
+                ; D-BASICPUB's ruling; a question for Joost). cc_break's warm boot ($0000) is MSX-DOS's.
+                cp      $03
+                jp      z, cinl_store
+cc_dos:
                 cp      $03
                 jr      z, cc_break
                 cp      $10
@@ -7794,19 +7802,17 @@ cc_break:       ld      hl, cc_ctlc
                                             ; inside the call HUNG after the ^C: AE_bufctl_dosctl1.out.)
 cc_ctlc:        db      "^C", 0             ; no CR LF: the warm-started COMMAND.COM starts its own line
                                             ; (with CR LF here: a blank row more than the CF-3300, dosctl3)
-; cinl_echo -- conin_line_body's echo of a STORED key (E): under MSX-DOS a control key shows as
-; caret + letter (^E, ^S: AE_bufinctl_keys.out); TAB, printable keys and BASIC as before.
+; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S:
+; AE_bufinctl_keys.out under MSX-DOS; under Disk BASIC too since D-CTLOUTPUT (2), AE_f37dbufin2.out); TAB and
+; printable keys as they are.
 cinl_echo:
                 ld      a, e
                 cp      $20
                 jp      nc, conout_body
                 cp      $09
                 jp      z, conout_body
-                ld      a, (DISKVE + 1)
-                or      a
-                jp      z, conout_body
-                push    de
-                ld      e, '^'
+                push    de                  ; (D-CTLOUTPUT (2): under Disk BASIC too -- the CF-3300 echoes
+                ld      e, '^'              ; `^E` / `^S` there, AE_f37dbufin2.out; the DISKVE test is gone)
                 call    conout_body
                 pop     de
                 ld      a, e

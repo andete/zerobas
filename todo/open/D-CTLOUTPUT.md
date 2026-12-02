@@ -61,3 +61,14 @@
       warm start) must be READ first: D-BUFINCTL's ^C path (cc_break: `^C` + jp $0000) is MSX-DOS's warm boot and is
       wrong under BASIC, and zerobas has NO READYR / warm-start entry ($409B on an MSX) -- a main-ROM design question.
       ESC / ^R / ^N / ^H not measured here.
+      🔨 **(2) FIXED BUT ^C (2026-12-02):** cinl_ctl under Disk BASIC takes the MSX-DOS rules for every key but ^C, and
+      cinl_echo shows a stored control key as caret + letter there too (disk/kernel.asm). [AE_f37dbufin_fix1.out](../../scratchpad/AE_f37dbufin_fix1.out):
+      ^X, ^E, ^S, ^U now SAME as the CF-3300 (the buffers and the `^E` / `^S` echo); ^P LEFT on both (the printer echo,
+      no printer) -- the CF-3300 shows `ABC` before it waits, zerobas `AB` (conout_not_dispatch prints to the printer
+      BEFORE the screen; not changed); 🔮 all five HIT. ^C still DIVERGES (stored) by design:
+      🙋 **FOR JOOST:** under Disk BASIC the CF-3300's ^C at a $F37D BUFIN leaves the program to BASIC's `Ok`. zerobas
+      has no published way back to the prompt: an MSX BASIC's is READYR, $409B (MSX2 TH ch. 2), which D-BASICPUB's
+      ruling builds "as needed" when a measured title calls it -- here the caller would be our own disk ROM. Options:
+      (a) pin READYR at $409B in the main ROM (a `jp repl`; carve 3 B there) and have the disk ROM go through it -- the
+      published route, portable to any MSX BASIC; (b) the disk ROM calls zerobas's own `repl` directly -- not portable;
+      (c) leave ^C stored under BASIC (today's), the rest fixed.
