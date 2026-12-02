@@ -29,8 +29,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R |   |  |
-| `$D42B-$D4F6` | 204 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4F7-$D518` | 34 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$D42B-$D500` | 214 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D501-$D518` | 24 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR |   |  |
 | `$D51F-$D526` | 8 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D527-$D528` | 2 |   | D:R B:DR |   | D:R B:R |   |   | D:R B:R |   |  |
@@ -300,7 +300,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EF97-$EF98` | 2 |   | H:D | B:D | H:D D:D |   |   | B:M |   | SCAN_INIT |
 | `$EF99-$EF99` | 1 |   | H:D | B:D | H:D D:D |   |   |   |   | SCAN_IY |
 | `$EF9A-$EF9A` | 1 |   | H:D | B:D | H:D D:D |   |   | B:M |   | (in SCAN_IY) |
-| `$EF9B-$EF9B` | 1 |   | H:D | B:D | H:D D:D |   |   | H:D B:D | H:D | DISK_FCB/DISK_FCB_DRV, DK_FCB_DRV |
+| `$EF9B-$EF9B` | 1 |   | H:D | B:D | H:D D:D |   |   | H:D D:D B:D | H:D | DISK_FCB/DISK_FCB_DRV, DK_FCB_DRV |
 | `$EF9C-$EFA6` | 11 |   | H:D | B:D | H:D D:D |   |   | B:D | H:D B:D | DISK_FCB_NAME |
 | `$EFA7-$EFA8` | 2 |   | H:D | B:D | H:D D:D |   |   |   |   | FCH_RECLENS |
 | `$EFA9-$EFA9` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in FCH_RECLENS) |

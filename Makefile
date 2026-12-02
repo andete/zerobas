@@ -3153,6 +3153,11 @@ allocorder-acceptance: repack-machine $(DISK_TEST_DSK)
 seqwmode-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/seqwmode_acceptance.py
 
+# --- dosdrvbx-acceptance: DIR B: / DIR A: named at A> on a one-drive machine -- the swap prompts, against the CF-3300 (D-DOSDRVBX) ---
+.PHONY: dosdrvbx-acceptance
+dosdrvbx-acceptance: repack-machine
+	python3 -u probes/disk/disk_probe_dosdrvbx.py
+
 # --- ctlout-acceptance: Ctrl-C / Ctrl-S typed while MSX-DOS prints (`TYPE`), against the CF-3300 (D-CTLOUTPUT) ---
 .PHONY: ctlout-acceptance
 ctlout-acceptance: repack-machine
