@@ -194,3 +194,11 @@
         0 of 5151 bytes differ against the CF-3300 ([`AE_g7_xm.out`](../../scratchpad/AE_g7_xm.out), [`AE_g7_acc.out`](../../scratchpad/AE_g7_acc.out); predicted: the count
         column agrees, a few TAB / DEL rows still differ -- MISS, every row agrees). Left of gap 7: the STOP key, STROUT
         per character.
+      📏 **GAP 8, 2026-12-02: what a disk-full write leaves ON THE IMAGE** -- disk_probe_diff gained `--keep-disks DIR`
+        (each machine's written copy kept) and probes/disk/img_cmp.py (per-region sectors, FAT entries, directory
+        entries); BDOSXG (`probes/disk/bdosxg.asm`) writes once on a disk with 2 clusters free. WRSEQ: SAME, images
+        byte-identical. WRBLK and WRRND: **D-FULLWRITE filed (tier 3)** -- the CF-3300 checks first and writes nothing,
+        zerobas leaves lost clusters / overwrites a file's cluster. 🔴 Found on the way: an anchor in PAGE 0 also fires in
+        the reference's BIOS ROM ($0215 did) -- BDOSXG's `done` runs at $9000 (page 2, RAM for the whole run); the two
+        outputs that read the ROM-time hit were deleted unread. Left of gap 8: FMAKE on a full directory's image, DSKFMT
+        on a protected / empty drive.

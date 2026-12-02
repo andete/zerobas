@@ -81,6 +81,7 @@ BDOS = {
 # exactly that (soundness landmine, 2026-07-04). Set from --no-copy in main().
 _COPY_DISK = True
 _TMP_DISKS: list[str] = []
+_DISK_OWNER: dict[str, str] = {}   # fresh copy -> the machine that ran it (--keep-disks)
 
 
 def _runner(machine: str, diska: str | None, symfile: str) -> OmsxRun:
@@ -88,6 +89,7 @@ def _runner(machine: str, diska: str | None, symfile: str) -> OmsxRun:
         fresh = tempfile.mktemp(suffix=".dsk")
         shutil.copy2(diska, fresh)
         _TMP_DISKS.append(fresh)
+        _DISK_OWNER[fresh] = machine
         diska = fresh
     return OmsxRun(machine=machine, diska=diska, symfile=symfile)
 
@@ -1229,6 +1231,9 @@ def main() -> int:
     def common(p):
         p.add_argument("--diska", help="DOS disk (copied to tmp unless --no-copy)")
         p.add_argument("--no-copy", action="store_true", help="use --diska in place (risks mutation)")
+        p.add_argument("--keep-disks", default="", dest="keep_disks",
+                       help="a directory: keep each machine's copy of --diska as <dir>/<machine>.dsk after the run "
+                            "(D-DISKCONTRACT gap 8: what a run WROTE to the image, compared afterwards)")
         p.add_argument("--symfile", default="build/disk.omsx.sym")
         p.add_argument("--settle", type=float, default=35.0)
         p.add_argument("--timeout", type=float, default=220.0)
@@ -1428,6 +1433,9 @@ def main() -> int:
     finally:
         for d in _TMP_DISKS:
             if os.path.exists(d):
+                if getattr(args, "keep_disks", "") and d in _DISK_OWNER:
+                    os.makedirs(args.keep_disks, exist_ok=True)
+                    shutil.copy2(d, os.path.join(args.keep_disks, _DISK_OWNER[d] + ".dsk"))
                 os.unlink(d)
 
 

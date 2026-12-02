@@ -1,0 +1,29 @@
+- [ ] **A WRBLK / WRRND THAT DOES NOT FIT: THE CF-3300 WRITES NOTHING; ZEROBAS WRITES WHAT FITS AND LEAVES ITS CLUSTERS
+      IN THE FAT -- LOST CLUSTERS, OR A FILE'S DATA OVERWRITTEN (D-FULLWRITE, found 2026-12-02 by D-DISKCONTRACT gap 8).**
+      🎚️ TIER 3 — common errors: a disk running full is an everyday error, and what zerobas leaves behind outlives the run
+      (free space lost for good until a disk check; a file's old bytes replaced by a write that reported failure).
+      🤖 **AUTONOMOUS** — black box against the CF-3300 (BDOSXG, `probes/disk/bdosxg.asm`, the images compared with
+      `probes/disk/img_cmp.py` after `disk_probe_diff.py capture --keep-disks`).
+      📏 **The rows (2 clusters free, 1 KB clusters):**
+      - **WRBLK 8 x 512 B on a fresh file** ([`AE_g8_wrblk.out`](../../scratchpad/AE_g8_wrblk.out), [`AE_g8_wrblk_img.out`](../../scratchpad/AE_g8_wrblk_img.out)): the CF-3300 A 1 **HL 0**, only the
+        directory sector changes (the empty entry FMAKE made); zerobas A 1 **HL 8**, and the FAT holds 713 -> 714 (EOC)
+        with 4 data sectors written -- a chain no entry points to (the FCB's first cluster stays 0): **lost clusters**.
+        FCB +24: zerobas $40, the CF-3300 0.
+      - **WRRND record 40 on a fresh file** ([`AE_g8_wrrnd.out`](../../scratchpad/AE_g8_wrrnd.out), [`AE_g8_wrrnd_img.out`](../../scratchpad/AE_g8_wrrnd_img.out)): the CF-3300 A 1 L 1, nothing but the
+        directory; zerobas A 1 L $28, the same orphaned 713 -> 714 (no data written), FCB +24 $40, CR 0 where the CF-3300
+        leaves $28.
+      - **WRSEQ x 40** ([`AE_g8_wrseq.out`](../../scratchpad/AE_g8_wrseq.out), [`AE_g8_wrseq_img.out`](../../scratchpad/AE_g8_wrseq_img.out)): SAME -- 16 records written on both, the images
+        byte-identical. Sequential writing is not affected.
+      - **THE SEPARATING ROW -- WRBLK 2 x 512 (fits, 1 cluster), then WRBLK 8 x 512 from record 0 with other bytes**
+        ([`AE_g8_twice.out`](../../scratchpad/AE_g8_twice.out), [`AE_g8_twice_img.out`](../../scratchpad/AE_g8_twice_img.out)): the CF-3300's second WRBLK A 1 HL 0, and its
+        file's cluster still holds the FIRST write's bytes, the FAT one cluster. zerobas HL 8, the cluster overwritten
+        with the second write's bytes, a second cluster linked. Two rules fitted the first rows -- "check the whole
+        request before writing" and "allocate, then roll back on failure"; this row separates them: **the CF-3300
+        checks first** (rolling back the allocation would still have overwritten the existing cluster).
+      🔬 **zerobas's side, from our source:** wrblk_body (disk/kernel.asm) writes sector by sector, allocating through
+      wrblk_position_sec; a failure mid-way jumps to wrblk_full with the clusters already in the RAM FAT image, which
+      FCLOSE's img_flush then writes out. WRRND extends through frnd_locate / frl_ext the same way. BASIC's PUT shares
+      frnd_locate -- measure it too.
+      ➡️ A free-space check before the first write in WRBLK and WRRND (clusters needed past the chain's end vs
+      fat_count_upto), answering as the CF-3300 (A 1, HL 0 / L 1, nothing written, no FAT change); then the HL / +24 /
+      CR residue. Gate it: BDOSXG's rows into bdos-acceptance with the image comparison.
