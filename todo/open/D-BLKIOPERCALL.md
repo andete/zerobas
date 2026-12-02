@@ -51,6 +51,13 @@
         predicted "the CF-3300 writes it once": hit, and harder -- not at all until later). So the hold is the
         reference's. ➡️ Before building it: how BDOSXW's write-protect row (WRBLK on a protected disk) still meets
         the handler where the CF-3300 does -- read BDOSXW's record order against D-WPFILE's per-call table.
+        📏 Read (2026-12-02): BDOSXW's WRBLK is 512 B at record 0, record size 1 -- ONE full sector in one call -- and on
+        the protected disk the CF-3300 meets the handler INSIDE that call (scratchpad/AE_wps4v_steps.out: "WRBLK,
+        FCLOSE"). The three rows together: (i) 32 KB in 256 B calls (RS 128 x 2): each sector written once, when its
+        second half arrives; (ii) one full sector in one call (RS 1): written in the call; (iii) four 128 B calls (RS
+        128 x 1) filling one sector: NOTHING written during the calls. "Write when the sector fills" fits (i) and (ii)
+        but not (iii); the record size differs between (ii) and (iii). ➡️ The separating rows: (iii) with RS 1 x 128 B,
+        and (ii) with RS 128 x 4 -- then the hold's rule, then build.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
