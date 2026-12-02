@@ -72,3 +72,4 @@
       (a) pin READYR at $409B in the main ROM (a `jp repl`; carve 3 B there) and have the disk ROM go through it -- the
       published route, portable to any MSX BASIC; (b) the disk ROM calls zerobas's own `repl` directly -- not portable;
       (c) leave ^C stored under BASIC (today's), the rest fixed.
+      📏 Disk corpus after (2)'s fix (e339fa243, [AE_f37d2_diskcorpus.out](../../scratchpad/AE_f37d2_diskcorpus.out)): every row as after D-DOSDRVBX (AE_dbx) -- 🔮 HIT.
