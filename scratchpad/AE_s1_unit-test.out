@@ -1,0 +1,153 @@
+isolated build artifacts: /tmp/zerobas/unit-aek_aba3
+PASS  test_arrays.py
+PASS  test_ary_fast.py
+PASS  test_bdosbasic.py
+PASS  test_beep.py
+PASS  test_bootdate.py
+PASS  test_capture_budget.py
+PASS  test_choice.py
+PASS  test_comload_run.py
+PASS  test_control_flow.py
+PASS  test_ctl_reloc.py
+PASS  test_deepexpr_guard.py
+PASS  test_deffn_alias.py
+PASS  test_div10.py
+PASS  test_docs_tier.py
+PASS  test_dosdrvbx.py
+PASS  test_echo_oracle.py
+PASS  test_entry_table.py
+PASS  test_evalslope.py
+PASS  test_expr.py
+PASS  test_fat_alloc_cluster.py
+PASS  test_fat_alloc_from_last.py
+PASS  test_fat_dir_create.py
+PASS  test_fat_find.py
+PASS  test_fat_have_free_cluster.py
+PASS  test_fat_next_cluster.py
+PASS  test_fat_oddgeo.py
+PASS  test_fat_read_file_sector.py
+PASS  test_fat_write_fat_entry.py
+PASS  test_field.py
+PASS  test_float.py
+PASS  test_forfast.py
+PASS  test_forint.py
+PASS  test_fpdiv_fast.py
+PASS  test_frelive.py
+PASS  test_fren_collision.py
+PASS  test_gate_wt_knife_key.py
+PASS  test_gdate.py
+PASS  test_getdpb.py
+PASS  test_graphics.py
+PASS  test_harness_guard.py
+PASS  test_hk_auto_name.py
+PASS  test_hk_dpbload.py
+PASS  test_hk_dpbsave.py
+PASS  test_hstke.py
+PASS  test_img_flush.py
+PASS  test_input.py
+PASS  test_intfast.py
+PASS  test_key_drain_guard.py
+PASS  test_kwidx.py
+PASS  test_list.py
+PASS  test_lnblank_blind.py
+PASS  test_loadbase.py
+FAIL  test_loadrun.py
+PASS  whole file: status 0 / 0, CLPTR $8EA2 / $8EA2 (as built / the stream's rules)
+PASS  file ends at byte 1: status 0 / 0, CLPTR $8001 / $8001 (as built / the stream's rules)
+PASS  file ends at byte 2: status 0 / 0, CLPTR $8001 / $8001 (as built / the stream's rules)
+PASS  file ends at byte 3: status 0 / 0, CLPTR $8003 / $8003 (as built / the stream's rules)
+PASS  file ends at byte 5: status 0 / 0, CLPTR $8005 / $8005 (as built / the stream's rules)
+PASS  file ends at byte 200: status 0 / 0, CLPTR $80C8 / $80C8 (as built / the stream's rules)
+PASS  file ends at byte 511: status 0 / 0, CLPTR $81FF / $81FF (as built / the stream's rules)
+PASS  file ends at byte 512: status 0 / 0, CLPTR $8200 / $8200 (as built / the stream's rules)
+PASS  file ends at byte 513: status 0 / 0, CLPTR $8201 / $8201 (as built / the stream's rules)
+PASS  file ends at byte 1023: status 0 / 0, CLPTR $83FF / $83FF (as built / the stream's rules)
+PASS  file ends at byte 1024: status 0 / 0, CLPTR $8400 / $8400 (as built / the stream's rules)
+PASS  file ends at byte 1025: status 0 / 0, CLPTR $8401 / $8401 (as built / the stream's rules)
+PASS  file ends at byte 1536: status 0 / 0, CLPTR $8600 / $8600 (as built / the stream's rules)
+PASS  file ends at byte 2047: status 0 / 0, CLPTR $87FF / $87FF (as built / the stream's rules)
+PASS  file ends at byte 2048: status 0 / 0, CLPTR $8800 / $8800 (as built / the stream's rules)
+PASS  file ends at byte 2600: status 0 / 0, CLPTR $8A28 / $8A28 (as built / the stream's rules)
+PASS  file ends at byte 3000: status 0 / 0, CLPTR $8BB8 / $8BB8 (as built / the stream's rules)
+PASS  file ends at byte 3745: status 0 / 0, CLPTR $8EA1 / $8EA1 (as built / the stream's rules)
+PASS  file ends at byte 3747: status 0 / 0, CLPTR $8EA2 / $8EA2 (as built / the stream's rules)
+PASS  line 2's link a $FFFF delta: scanned: status 0 / 0, CLPTR $8EA4 / $8EA4 (as built / the stream's rules)
+PASS  line 2's link a delta under 4: a 64 KB line: status 0 / 0, CLPTR $8EA4 / $8EA4 (as built / the stream's rules)
+PASS  line 2's link a delta of 1: status 0 / 0, CLPTR $8EA4 / $8EA4 (as built / the stream's rules)
+PASS  line 2's link a delta far past the end: status 0 / 0, CLPTR $8EA4 / $8EA4 (as built / the stream's rules)
+PASS  from $C001 (D-LOADBASE: the first line scanned): status 0 / 0, CLPTR $8EA2 / $8EA2 (as built / the stream's rules)
+PASS  a read failing on the 3rd sector: status 0 / 0, CLPTR $8400 / $8400 (as built / the stream's rules)
+PASS  the file ends -40 B past TXTMAX: status 0 (loaded), 13 sector reads, TXTMAX..+16 untouched
+PASS  the file ends -1 B past TXTMAX: status 0 (loaded), 13 sector reads, TXTMAX..+16 untouched
+PASS  the file ends +0 B past TXTMAX: status 0 (loaded), 13 sector reads, TXTMAX..+16 untouched
+PASS  the file ends +1 B past TXTMAX: status 4 (out of memory, nothing read), 6 sector reads, TXTMAX..+16 untouched
+PASS  the file ends +200 B past TXTMAX: status 4 (out of memory, nothing read), 6 sector reads, TXTMAX..+16 untouched
+PASS  the file ends +3447 B past TXTMAX: status 4 (out of memory, nothing read), 6 sector reads, TXTMAX..+16 untouched
+PASS  contiguous from cluster 2: status 0, 13138 B = the program's bytes, the image clean after (IMG_ST $01)
+PASS  contiguous from cluster 2: 4 FAT-sector reads (want 4: the mount's media read and its FAT image -- none for the chain, which touches FAT sectors [0]) for 13 clusters
+FAIL  contiguous from cluster 2: 25 data sectors read in place at $EB95..$B000 step $200 (want 24), 2 through FAT_DBUF
+PASS  from cluster 338, across the straddle: status 0, 13138 B = the program's bytes, the image clean after (IMG_ST $01)
+PASS  from cluster 338, across the straddle: 4 FAT-sector reads (want 4: the mount's media read and its FAT image -- none for the chain, which touches FAT sectors [0, 1]) for 13 clusters
+FAIL  from cluster 338, across the straddle: 25 data sectors read in place at $EB95..$B000 step $200 (want 24), 2 through FAT_DBUF
+PASS  a contiguous file: status 0, program exact; 24 full sectors each read from its chain position to its own address (want 24)
+PASS  two clusters moved away (one gap, rejoined): status 0, program exact; 24 full sectors each read from its chain position to its own address (want 24)
+PASS  three scattered clusters: status 0, program exact; 24 full sectors each read from its chain position to its own address (want 24)
+FAILED: 2 failure(s)
+PASS  test_mediaid.py
+PASS  test_mid_stmt.py
+PASS  test_mnt_keep.py
+PASS  test_msgenc.py
+PASS  test_msgsub.py
+PASS  test_open_len.py
+PASS  test_p1rdblk.py
+PASS  test_paintcell.py
+PASS  test_play_frame_sim.py
+PASS  test_play_parse.py
+PASS  test_playiy.py
+PASS  test_poke.py
+PASS  test_print.py
+PASS  test_printusing.py
+PASS  test_probe_report.py
+PASS  test_program.py
+PASS  test_ramad.py
+PASS  test_rand_extend.py
+PASS  test_rand_straddle.py
+PASS  test_rdblk_randrecord.py
+PASS  test_repl.py
+PASS  test_rrnd_8bit_limit.py
+PASS  test_save_fathold.py
+PASS  test_screen.py
+PASS  test_sdate.py
+PASS  test_seqin.py
+PASS  test_sides.py
+PASS  test_sound.py
+PASS  test_span_reader.py
+PASS  test_spec_live.py
+PASS  test_spec_rules.py
+PASS  test_statements.py
+PASS  test_stmt_dispatch.py
+PASS  test_str_compare.py
+PASS  test_str_engine.py
+PASS  test_str_fn.py
+PASS  test_str_verbs.py
+PASS  test_strvar.py
+PASS  test_stub_scan.py
+PASS  test_subrom_bridge_stack.py
+PASS  test_tape.py
+PASS  test_tokenise.py
+PASS  test_traps.py
+PASS  test_usr.py
+PASS  test_vars.py
+PASS  test_vdpio.py
+PASS  test_wildcard.py
+PASS  test_wrblk_body_e2e.py
+PASS  test_wrblk_cursor.py
+PASS  test_wrblk_extend.py
+PASS  test_wrblk_fsize.py
+PASS  test_wrblk_wholesec.py
+PASS  test_wrblk_zero_grow.py
+PASS  test_wrrnd_extend.py
+PASS  test_wrseq_position.py
+
+1/108 FILE(S) FAILED: test_loadrun.py
+make: *** [unit-test] Error 1

@@ -255,8 +255,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EB85-$EB8A` | 6 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:D B:D | H:D B:D | (in FAT_IMG) |
 | `$EB8B-$EB8B` | 1 |   | H:D | H:D B:D | H:D D:D | H:D |   | H:D D:D B:D | H:D B:D | (in FAT_IMG) |
 | `$EB8C-$EB94` | 9 |   | H:D | B:D | H:D D:D | H:D |   | H:D D:D B:D | H:D B:D | (in FAT_IMG) |
-| `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | D:D |   | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
-| `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | D:D |   | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
+| `$EB95-$EB95` | 1 |   | H:D | B:D | H:D D:D B:D | H:D |   | H:D D:D B:D | H:D B:D | FAT_MBUF/FWBUF, FAT_MBUF/FWBUF/WBUF |
+| `$EB96-$ED94` | 511 |   | H:D D:D | H:D B:D | H:D D:D B:D | H:D |   | H:D D:D B:D | H:D B:D | (in FAT_MBUF/FWBUF), WRBLK_MULACC |
 | `$ED95-$ED95` | 1 |   | H:D D:D | H:D B:D | H:D D:DR |   |   | H:D D:DR B:D | H:D B:D | FAT_DBUF/FSECTOR_BUF, BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF |
 | `$ED96-$EE8B` | 246 |   | H:D D:DR |   | H:D D:DR |   |   | H:D D:DR B:D | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), BD_DAY, BD_MON |
 | `$EE8C-$EE8C` | 1 |   | H:D D:DR |   | H:D D:DR | H:D |   | H:D D:DR B:D | H:D B:D | (in FAT_DBUF/FSECTOR_BUF), (in BD_LINE/FAT_DBUF/FSECTOR_BUF/SECTOR_BUF) |

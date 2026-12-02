@@ -378,9 +378,9 @@ ff_secloop:
                 call    dirrem_z
                 jr      z, ff_notfound      ; scanned every root sector
                 ld      de, (FAT_DIRSEC)
-                call    rs_dbuf
-                ret     c                   ; propagate FDC error
-                ld      hl, FAT_DBUF
+                call    rs_mbuf             ; D-WPFILE (a) S1: the directory into $EB95, as the CF-3300 (its $ED95
+                ret     c                   ; keeps file data: scratchpad/AE_wpfile_bufs.out); propagate FDC error
+                ld      hl, FAT_MBUF
                 ld      b, 16               ; 512 / 32 entries per sector
 ff_entloop:
                 push    bc
@@ -419,7 +419,7 @@ ff_found:
                 ; record the entry's location (sector + byte offset) for fat_delete.
                 ; FWR_DIRSEC/FWR_DIROFF are write-side scratch the read path ignores
                 ; and the write path re-sets, so reusing them here is safe.
-                ld      de, FAT_DBUF
+                ld      de, FAT_MBUF        ; D-WPFILE (a) S1
                 call    slot_rec            ; D-DISKREREAD (2026-11-26): shared with fdcr_useslot, 9 B net
                 push    hl
                 ld      de, 26

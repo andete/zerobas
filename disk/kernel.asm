@@ -1234,12 +1234,12 @@ dsm_p1_pre:
                 push    hl
                 ld      de, (DOS_DTAPTR)
                 ld      (P1_DEST), de       ; the real DTA
-                ld      de, SECTOR_BUF + 256
+                ld      de, FAT_MBUF + 256  ; D-WPFILE (a) S1: the directory buffer's other half
                 or      a
                 sbc     hl, de              ; CF: the entry is in the first half
-                ld      hl, SECTOR_BUF + 256
+                ld      hl, FAT_MBUF + 256
                 jr      c, dpp_set
-                ld      hl, SECTOR_BUF
+                ld      hl, FAT_MBUF
 dpp_set:
                 ld      (DOS_DTAPTR), hl    ; the fill goes to the scratch
                 pop     hl
@@ -5016,7 +5016,7 @@ fw_q1:
                 add     hl, sp
                 call    ldir_11
                 ld      de, (FAT_DIRSEC)
-                ld      hl, FAT_DBUF
+                ld      hl, FAT_MBUF        ; D-WPFILE (a) S1
                 call    write_sector
                 jr      c, fw_io
                 pop     hl
@@ -7799,12 +7799,12 @@ cr_chkdir:
                 ld      a, (hl)             ; the root index
                 call    root_pos            ; DE = its sector, HL = its offset
                 push    hl
-                call    rs_dbuf
-                pop     hl
+                call    rs_mbuf             ; D-WPFILE (a) S1: the directory into $EB95 -- the data buffer keeps
+                pop     hl                  ; what WRSEQ left there (fat_dir_patch reads the same sector here again)
                 pop     de
                 ret     c
                 push    de
-                ld      bc, SECTOR_BUF
+                ld      bc, FAT_MBUF
                 add     hl, bc              ; HL -> the entry
                 ld      b, 11
 ccd_lp:
@@ -8420,7 +8420,7 @@ fmake_fcb_fill:
 ;   FCB; out: HL kept; trashes A, BC, DE
 fcb_dirloc:
                 push    hl
-                ld      de, SECTOR_BUF
+                ld      de, FAT_MBUF        ; D-WPFILE (a) S1: fat_find's directory buffer
                 or      a
                 sbc     hl, de              ; HL = the entry's byte offset
                 ld      de, (FAT_DIRSEC)
@@ -9269,14 +9269,14 @@ dsm_secloop:
                 call    dirrem_z
                 jp      z, ds_none          ; scanned every remaining root sector
                 ld      de, (FAT_DIRSEC)
-                call    rs_dbuf
+                call    rs_mbuf             ; D-WPFILE (a) S1: SFIRST / SNEXT read the directory into $EB95
                 jp      c, ds_none          ; FDC error -> exhausted (no entry)
                 ; start entry-in-sector = BDOS_SRCHIDX & 15
                 ld      a, (BDOS_SRCHIDX)
                 and     $0F
                 ld      c, a                ; C = entry index within this sector
-                ; HL = SECTOR_BUF + entry*32
-                ld      hl, SECTOR_BUF
+                ; HL = FAT_MBUF + entry*32
+                ld      hl, FAT_MBUF
                 ld      b, a
                 or      a
                 jr      z, dsm_athl
@@ -9658,7 +9658,7 @@ fdel_relocate:
                 call    mf_find             ; (a miss -> fren_miss)
                 ld      (hl), $E5           ; CP/M delete marker (Microsoft FAT spec sec 3.1)
                 ld      de, (FAT_DIRSEC)
-                call    wr_sbuf
+                call    fws_mbuf            ; D-WPFILE (a) S1: the entry is in FAT_MBUF now
                 jr      c, fdel_ioerr
                 call    img_flush           ; D-COPYSLOW step 3 S3: the freed chain, after the entry
                 jr      c, fdel_ioerr       ; (the CF-3300's order: the directory, then the FAT)

@@ -236,7 +236,9 @@ def run():
         # the design: the data sectors after the first land IN PLACE, $200 apart
         buf = s["FAT_DBUF"]
         full = (len(big) - D.SECSIZE) // D.SECSIZE
-        inplace = [h for h in dests if h != buf]
+        # D-WPFILE (a) S1 (2026-12-02): the directory read (fat_find) goes to FAT_MBUF, as the CF-3300's -- a
+        # metadata read, not a data sector landing anywhere
+        inplace = [h for h in dests if h not in (buf, s["FAT_MBUF"])]
         want_in = [0x8001 + (D.SECSIZE - 1) + k * D.SECSIZE for k in range(full)]
         check(inplace == want_in,
               f"{label}: {len(inplace)} data sectors read in place at "

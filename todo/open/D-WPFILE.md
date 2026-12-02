@@ -150,3 +150,12 @@
             another sector into SECTOR_BUF (the rh_check pattern) -- and before img_flush's read-back, which keeps
             SECTOR_BUF. RAM cells -> the RAM map + FULL. ROM room: carve first (16 B usable today).
         S5. BDOSXW's pins drop to 0; re-run wpfile_steps / flushpts / twofiles: all as the CF-3300.
+      ✅ **S1 DONE (2026-12-02): the DOS directory reads go to FAT_MBUF ($EB95).** fat_find (ff_secloop, ff_found's
+        slot_rec base), fcb_dirloc, fr_entry, fren_wild's write, fdel_relocate's write (fws_mbuf), dirscan_match and
+        dsm_p1_pre's scratch halves (SFIRST / SNEXT), cr_chkdir -- byte-neutral swaps (16 B usable still). The BASIC-side
+        readers that do their OWN directory reads (NAME's hkn_stamp, COPY's hkm_sec, FILES, LOAD's hd_*) stay on
+        FAT_DBUF for now. 🔮 ours' buffers read as the CF-3300's in all 7 wpfile_bufs scenarios: HIT
+        ([`AE_wpfile_bufs_s1.out`](../../scratchpad/AE_wpfile_bufs_s1.out)). Green: unit-test (108; tests/test_loadrun.py counted a read not into FAT_DBUF as a
+        data sector "in place" -- the directory read is now one: it excludes FAT_MBUF), bdos / bdos-cfhost /
+        bdos-nobasic 34/34, dossession 25/25, dosmode 6/6, diskbasic 35/35, fat-error (scratchpad/AE_s1_*.out).
+        ➡️ S2 next: the mount's sectors.

@@ -1795,9 +1795,9 @@ fre_shr:
                 ld      hl, (FAT_DIRSEC)
                 or      a
                 sbc     hl, de
-                jr      z, fre_have         ; already in FAT_DBUF
+                jr      z, fre_have         ; already in FAT_MBUF (D-WPFILE (a) S1)
                 ld      (FAT_DIRSEC), de
-                call    rd_dbuf
+                call    rs_mbuf
                 jr      c, fre_out
 fre_have:
                 pop     hl
@@ -1806,7 +1806,7 @@ fre_have:
                 ld      l, a
                 ld      h, 0
                 call    hl_x32            ; (index AND 15) * 32
-                ld      de, FAT_DBUF
+                ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
 fre_out:
