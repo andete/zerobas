@@ -73,3 +73,6 @@
       published route, portable to any MSX BASIC; (b) the disk ROM calls zerobas's own `repl` directly -- not portable;
       (c) leave ^C stored under BASIC (today's), the rest fixed.
       📏 Disk corpus after (2)'s fix (e339fa243, [AE_f37d2_diskcorpus.out](../../scratchpad/AE_f37d2_diskcorpus.out)): every row as after D-DOSDRVBX (AE_dbx) -- 🔮 HIT.
+      🏗️ **RULED (Joost 2026-12-02): "Pin READYR at $409B"** -- the main ROM gets READYR at its published $409B (a jump
+        to zerobas's prompt routine, room carved there), and the disk ROM's ^C under Disk BASIC goes through it to `Ok`,
+        as the CF-3300. The published route (MSX2 TH ch. 2), so the disk ROM stays portable.

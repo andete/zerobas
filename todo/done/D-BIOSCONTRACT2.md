@@ -1,4 +1,4 @@
-- [ ] 🎯 **D-BIOSCONTRACT2 — THE 108 BIOS ROWS ARE WITNESSED; THEIR CONTRACTS ARE NOT ALL COMPARED (filed
+- [x] 🎯 **D-BIOSCONTRACT2 — THE 108 BIOS ROWS ARE WITNESSED; THEIR CONTRACTS ARE NOT ALL COMPARED (filed
       2026-11-14 under Joost's focus ruling: *"Any work done from now on till we broaden the scope again
       should be on MSX1 BIOS calls."*)**
       🎚️ TIER 1 — the BIOS entry surface (Joost 2026-11-08 / 11-13: entry points first, for C-BIOS upstream).
@@ -137,3 +137,6 @@
       subrom-acceptance still backs CALSLT's "vs reference" mechanically; other witnesses are differential, no change.
       ✅ **THE BIOS QUEUE IS EMPTY (2026-11-16).** CHKRAM / FORMAT: Joost 2026-11-17 *"Rule both indirect"* -- entry_table's
       BIOS_RULED (a reset: every gate's boot; FORMAT: the disk ROM's body). Every main BIOS entry is L3+ or ruled.
+      ✅ **CLOSED (Joost 2026-12-02: "Close it")** -- every ranked gap closed or ruled (CHKRAM / FORMAT indirect, 11-17),
+        the queue empty since 11-16, every main BIOS entry L3+ or ruled. The inventory
+        (scratchpad/bios_contract_inventory.md) and the gates named above carry it on.

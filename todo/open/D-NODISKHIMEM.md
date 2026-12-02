@@ -1,6 +1,6 @@
 - [ ] **BOOTED WITH NO DISK IN THE DRIVE, ZEROBAS GIVES BASIC 116 B LESS THAN THE CF-3300 (D-NODISKHIMEM, found 2026-11-26 by the
       cartridge survey).**
-      🎚️ TIER 4 — RAM usage: FRE at the prompt of a disk machine started without a disk.
+      🎚️ TIER 1 — happy path (Joost 2026-12-02, was 4): a disk machine switched on with no disk -- its date prompt.
       🤖 **AUTONOMOUS** — measured; the guard gate covers the data-disk and DOS boots, not this one.
       MEASURED (scratchpad/cartsurvey.py, [AE_cartsurvey2.out](../../scratchpad/AE_cartsurvey2.out), sampled at 25 and 40 s): with NO disk the CF-3300 reads
       HIMEM $DF93, MEMSIZ $DD7B, STKTOP $DCB3 at the prompt; zerobas $DE77 / $DC5F / $DB97 -- the CF-3300 does not take
@@ -34,3 +34,6 @@
       wrong shape -- look first for ONE place (probes/lib's launcher: omsx_preflight / omsx_repl / the session drivers)
       that can answer the date prompt or give the disk machine an empty data disk when no drive is named, and decide
       which keeps the BASIC suites' timing (a data disk also asks the date: they would need the same answer).
+      🏗️ **RULED (Joost 2026-12-02): "Harness first, then fix"** -- the central probes/lib answer (or empty disk) first,
+        the runners green with it, then the two-line fix, then the FULL battery. And **RE-TIERED TO TIER 1** (Joost:
+        "Tier 1") -- switching a disk machine on with an empty drive is the happy path.
