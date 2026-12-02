@@ -1667,6 +1667,7 @@ bdos_seqread_body:                      ; [bdos_seqread, bsr_have) -> falls into
                                         ; refill for SEQREAD's own iterator is gone
 
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
+                call    fcb_drv         ; D-DOSDRVBX (2026-12-02): the FCB's drive
                 push    de              ; FCB across fat_mount
                 call    fat_mount
                 jp      c, bdos_create_failpop      ; jr->jp: relocated
@@ -3235,6 +3236,31 @@ hk_dget:
 ; (FAT_CURCLUS + 1 = FAT_ALLOCHINT), said without reading the FAT -- is GONE, D-COPYSLOW step 3 S1 (2026-12-01):
 ; fat_advance reads that entry from the RAM image, so A' saves nothing; wrblk_read_or_extend_sector calls
 ; fat_advance again.)
+; fcb_ix / fcb_drv -- 🎯 D-DOSDRVBX (2026-12-02): UNDER MSX-DOS AN FCB FUNCTION FOLLOWS THE FCB'S OWN DRIVE. At
+; A> the CF-3300 answers `DIR B:MSX*.*` with "Insert diskette for drive B:" and the key, then `DIR A:..` the same
+; for A:; this listed drive A every time. Measured (scratchpad/drvb_probe.py): the DOS kernel's FCB copy (DE $DA40)
+; arrives with its drive byte $80 + the NAMED drive ($80 the default, $81 A:, $82 B:), and DK_FCB_DRV -- mnt_keep's
+; input to dsel_bdos -- had only BASIC's parser as a writer, so under MSX-DOS it stayed 0 (the default). Each BDOS
+; FCB body the disk ROM serves calls one of these at its head, before anything can mount (fcb_ix where it had
+; `push de / pop ix` -- 3 B either way; fcb_drv elsewhere, +3 B): FOPEN, FCLOSE, FMAKE, FDEL, FREN, FSIZE, SFIRST,
+; RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER. NOT SNEXT: it keeps the drive its SFIRST set (an FCB function
+; on the other drive between the two is not modelled). Not SETRND (no disk access). There is no shared FCB-prep
+; routine under the pinned entries to hold it once: each entry `jp`s straight to its own body. A drive past B: (3..)
+; is stored as it is and dsel_bdos's DOS arm leaves the selection alone, as it did for SELDSK. With the BIOS in
+; page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's (its own statements set it), as before.
+; GETALLOC (no FCB) mounts whatever the last FCB function named -- after DIR B: that is B:, the footer's drive.
+;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
+fcb_ix:
+                push    de
+                pop     ix
+fcb_drv:
+                in      a, ($A8)
+                and     3                   ; page 0's primary slot: 0 = the BIOS (dsel_bdos's test)
+                ret     z                   ; BASIC: DK_FCB_DRV is its parser's
+                ld      a, (de)
+                and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
+                ld      (DK_FCB_DRV), a
+                ret
                 ds      $5C11 - $, $00
 ; 📌 k_5C11 -- D-ROBOREG (2026-11-13): a CF-3300 disk-kernel address that software CALLS.
 ; ROBOCOP.DSK's boot code CALSLTs $5C11 (IY $87) with A $F1, BC 0, DE $8780, HL $8680 on
@@ -4275,8 +4301,8 @@ p0_env_tab:
 ; CLEAN-ROOM: reuses fat_mount/fat_find (our own, pre-existing) + the published
 ; GET FILE SIZE contract; no stock routine internals decoded.
 fsize_body:
-                push    de
-                pop     ix                  ; IX = kernel FCB-copy pointer ($DA40)
+                call    fcb_ix              ; IX = kernel FCB-copy pointer ($DA40);
+                                            ; D-DOSDRVBX (2026-12-02): its drive
                                             ; D-DISKREREAD (2026-11-26): no `push ix / pop de` --
                                             ; DE still holds it, 3 B
                 call    fat_mount
@@ -4354,8 +4380,8 @@ fsz_t:
 wrblk_body:
                 ld      (WRBLK_REQ), hl     ; capture the requested count FIRST -- everything
                                             ; below clobbers HL (fat_mount/fat_find/the multiply)
-                push    de
-                pop     ix                  ; IX = kernel FCB-copy pointer ($DA40)
+                call    fcb_ix              ; IX = kernel FCB-copy pointer ($DA40);
+                                            ; D-DOSDRVBX (2026-12-02): its drive
                 ; 🔴 D-BLKIOPERCALL (2026-10-08): NO MOUNT AND NO FIND PER CALL. This
                 ; re-read the boot sector and walked the root directory on EVERY
                 ; WRBLK -- a 32 KB write in 256 B blocks took 8.8x the CF-3300's
@@ -4762,8 +4788,7 @@ wmr_next:
 ; wrrnd_body. A failure keeps WRBLK's A (1 full, 2 I/O); the DTA is restored either way.
 ;   in  DE = the kernel's FCB copy
 wrzer_body:
-                push    de
-                pop     ix
+                call    fcb_ix              ; D-DOSDRVBX (2026-12-02): IX = the FCB, its drive
                 ld      l, (ix+16)
                 ld      h, (ix+17)
                 ld      a, (ix+18)
@@ -4843,8 +4868,7 @@ wz_out:
 ; nor SFIRST / SNEXT's BDOS_SRCHIDX is touched. (The old body found the OLD name with
 ; fat_find -- an EXACT compare -- and copied the new pattern verbatim, `?` included.)
 fren_wild:
-                push    de
-                pop     ix                  ; IX = the FCB
+                call    fcb_ix              ; IX = the FCB; D-DOSDRVBX (2026-12-02): its drive
                 call    fat_mount
                 jp      c, fren_miss
                 ld      hl, 0
@@ -5090,6 +5114,7 @@ wshrink_freeloop:
 ; are parked in dedicated cells immediately (RDBLK_REQ / the FCB ptr survives
 ; on the stack, popped back for the RR write-back + IY return at the end).
 k47b2_body:
+                call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the FCB's drive (mnt_if may mount)
                 push    de                  ; save entry FCB ptr (RR write-back + IY return)
                 ; --- steps 2/3: RDBLK_REQ, record size <- FCB+14..15, 0 -> 128 --
                 call    rdblk_rs            ; (driver.asm, shared with bdos_rdblk)
@@ -5761,7 +5786,9 @@ seldsk_set:
 ; after a CR LF even at a line's start, "Insert diskette for drive B:" / "and strike a key when
 ; ready", CR LF, and waits for a key (scratchpad/XB2_stock.out) -- through the BDOS console
 ; here, since CHPUT and drv_select's calbak into main's page 1 are not there. Drives past B:
-; under MSX-DOS are left alone (only SELDSK's 0 / 1 reach here today).
+; under MSX-DOS are left alone. D-DOSDRVBX (2026-12-02): under MSX-DOS DK_FCB_DRV is the FCB's own
+; drive now (fcb_drv, at every BDOS FCB body's head) -- it was SELDSK's default only, so `DIR B:` at
+; A> listed drive A with no prompt.
 dsel_bdos:
                 or      a
                 jr      nz, dsb_named
@@ -9104,6 +9131,7 @@ ga_fail:
 ; it at 0 where it used to keep the old one -- an SNEXT after a failed SFIRST is a scan of
 ; a disk that just failed either way. fat_mount and the DTA copy do not read it.
 sfirst_body:
+                call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the search's drive (SNEXT keeps it)
                 ld      hl, 0
                 ld      (BDOS_SRCHIDX), hl  ; scan cursor := entry 0
                 ; falls into snext_body
@@ -9510,8 +9538,8 @@ fdel_more:
                 jr      fdel_ok             ; D-DISKREREAD (2026-11-26): fdel_relocate's identical
                                             ; success tail (clr_f306, HL = 0), 4 B
 fdel_one:
-                push    de
-                pop     ix                  ; IX = kernel FCB-copy pointer (held throughout)
+                call    fcb_ix              ; IX = kernel FCB-copy pointer (held throughout);
+                                            ; D-DOSDRVBX (2026-12-02): its drive
                 call    mnt_find            ; FAT_FIRSTCLUS/FAT_FILESIZE set (a miss -> fren_miss)
                 ld      hl, (FAT_FIRSTCLUS)
                 ld      a, h
@@ -9721,8 +9749,7 @@ rrnd_pos_drop:
                                             ; and write_sector sets A / B / C itself)
 
 rdrnd_body:
-                push    de
-                pop     ix                  ; IX = kernel FCB-copy pointer
+                call    fcb_ix              ; IX = kernel FCB-copy pointer; D-DOSDRVBX (2026-12-02): its drive
                 ld      a, (ix+33)          ; CR := r0 MOD 128 FIRST: the CF-3300 sets it
                 and     $7F                 ; past the end of the file too (A = 1; probes/
                 ld      (ix+32), a          ; disk/wrzer.asm's records 21 / 23 -- D-WRZER)
@@ -9743,8 +9770,7 @@ rrnd_eof:
                 jr      rrnd_finish
 
 wrrnd_body:
-                push    de
-                pop     ix                  ; IX = kernel FCB-copy pointer
+                call    fcb_ix              ; IX = kernel FCB-copy pointer; D-DOSDRVBX (2026-12-02): its drive
                 ld      (ix+14), 0          ; D-BDOSFCB: +14 := 0, as RDRND's rdrnd_ex does
                                             ; -- the CF-3300 clears it on an in-file WRRND
                                             ; too (scratchpad/bdosfcb_run2.out, row 12)

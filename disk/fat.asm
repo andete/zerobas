@@ -80,8 +80,7 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; itself from THIS FCB on every call (swr_pos, disk/driver.asm), so IX = the
                 ; FCB from here on; nothing of a writer survives in the BDOS_WR* cells.
                 call    dta_from_dos
-                push    de
-                pop     ix
+                call    fcb_ix              ; D-DOSDRVBX (2026-12-02): IX = the FCB, its drive
                 ; Item 5 (spec-diskbasic-option-closure.md): the write-side twin of
                 ; the M33 read-branch FCB-position write-back. M33 advanced the
                 ; caller-visible FCB position (+32 CR / +12 EX / +28,29 cluster /
@@ -1650,8 +1649,8 @@ gdpb_popdone:
 ;        not found: A = $FF                (§0.1 Fact 5, matches stock's $D88A)
 ;        $F306 cleared either way (Tier-2 dispatcher-flag rule, M20)
 fopen_fill_body:
-                push    de
-                pop     ix                  ; IX = FCB pointer throughout
+                call    fcb_ix              ; IX = FCB pointer throughout; D-DOSDRVBX (2026-12-02):
+                                            ; its drive (disk/kernel.asm fcb_drv)
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)
                 call    mnt_find            ; HL = &matched dirent (a miss -> fren_miss)

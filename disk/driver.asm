@@ -545,8 +545,7 @@ install_p1blit:
 ; wrote after the record). B = 0 on a delivered record (bsr_borrow's djnz), as the old
 ; write-back's recperclus_div left it: the kernel mirrors H := B, L := A.
 wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
-                push    de
-                pop     ix
+                call    fcb_ix              ; D-DOSDRVBX (2026-12-02): IX = the FCB, its drive
                 push    de
                 call    srd_pos             ; Cy: end of file (or unreadable): nothing changes
                 call    nc, bsr_have        ; the record to the DTA; A = 0, Cy = 0
@@ -999,6 +998,7 @@ rgb_dec:
 ; cleared the cell and then closed the same way. D-BDOSUNOP's cold-boot $FF in the
 ; cell, which once sent the first FCLOSE to a globals close, has nothing left to hit.
 bdos_close:
+                call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the FCB's drive
                 jp      close_read
 ; (bdos_close_write -- the write-mode close from the globals -- is gone: D-SEQMIX,
 ; 2026-11-14; every FCLOSE closes from its FCB, kernel.asm bdos_close_wm.)
