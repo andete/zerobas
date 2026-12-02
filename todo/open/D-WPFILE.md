@@ -67,7 +67,9 @@
         hang guard, as predicted). 🔮 "the dirty sector goes out when the writes LEAVE it": HIT. So the CF-3300: WRSEQ
         fills a buffered sector; moving to another sector writes the dirty one (its error surfaces at THAT WRSEQ);
         FCLOSE writes a dirty one, then the entry. Ours writes every record through.
-        ⛔ **A RULING IS NEEDED before (a) is built** (asked 2026-12-02): a write-back sector for WRSEQ changes what
+        🏗️ **RULED (Joost 2026-12-02): "Match the CF-3300"** -- build the write-back sector as the CF-3300 has it,
+        losing an unclosed file's last sector included: measure the remaining flush points first, carve the ROM room,
+        then implement. (Asked 2026-12-02:) a write-back sector for WRSEQ changes what
         a program that never closes keeps (the CF-3300 loses its last sector; ours keeps it), needs ROM room the disk
         ROM does not have (16 B usable), and flush points beyond FCLOSE (a read of the same file, another file, a disk
         swap, DSKIO direct, MSX-DOS's warm boot) that each need measuring.
