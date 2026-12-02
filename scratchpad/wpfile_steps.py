@@ -28,9 +28,11 @@ def calls(head: bytes) -> str:
 for arg in sys.argv[1:] or ["1,1,0,1", "1,0,1,1", "1,0,0,1", "1,1,1,1"]:
     steps, _, rest = arg.partition(":")            # STEPS[:N[:OP2]] -- N WRSEQs in record 1, record 2 = OP2
     n, _, op2 = rest.partition(":")
-    out = f"/tmp/zerobas_wpfile_{steps.replace(',', '')}_{n or 1}_{op2.replace(':', '_') or 'wrblk'}.dsk"
+    pre = op2.startswith("pre+")                   # OP2 = pre+FN:... -> FOPEN COMMAND.COM first (--op2pre 1)
+    op2 = op2[4:] if pre else op2
+    out = f"/tmp/zerobas_wpfile_{steps.replace(',', '')}_{n or 1}_{'pre' if pre else ''}{op2.replace(':', '_') or 'wrblk'}.dsk"
     b = subprocess.run([sys.executable, os.path.join(REPO, "probes", "disk", "build_bdosxw_disk.py"),
-                        "--dos-disk", DOS, "--out", out, "--steps", steps, "--wrseq-n", n or "1"] + (["--op2", op2] if op2 else []),
+                        "--dos-disk", DOS, "--out", out, "--steps", steps, "--wrseq-n", n or "1"] + (["--op2", op2] if op2 else []) + (["--op2pre", "1"] if pre else []),
                        capture_output=True, text=True, check=True)
     cmd = re.search(r"python3 (probes/disk/disk_probe_diff\.py capture .*)$", b.stdout, re.M).group(1).split()
     r = subprocess.run([sys.executable, "-u"] + cmd, cwd=REPO, capture_output=True, text=True, timeout=900)

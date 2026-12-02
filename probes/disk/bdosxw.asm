@@ -91,6 +91,15 @@ skip1:
                 ld      de, fcb
                 jr      op2_go
 op2_gen:
+                ld      hl, op2pre              ; D-WPFILE (a): FOPEN fcb2 first (--op2pre: two files in turn)
+                dec     (hl)
+                jr      nz, op2_nopre
+                push    af
+                ld      de, fcb2
+                ld      c, $0F
+                call    BDOS
+                pop     af
+op2_nopre:
                 ld      c, a
                 ld      de, (op2de)
                 ld      hl, (op2hl)
@@ -260,6 +269,7 @@ abland:
                 ld      (abmark), a
                 jp      done
 ; D-WPFILE (a)'s record-2 parameters -- after abland, past the $0500 pin, outside the capture block
+op2pre:         db      0                       ; 1 = FOPEN fcb2 before op2 (builder-patched, --op2pre)
 op2:            db      $26                     ; record 2's BDOS function (builder-patched, --op2)
 op2de:          dw      fcb2                    ; its DE
 op2hl:          dw      0                       ; its HL

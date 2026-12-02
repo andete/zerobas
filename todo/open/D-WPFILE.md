@@ -88,3 +88,19 @@
         (the disk's old bytes, or the buffer's?); MSX-DOS's warm boot with the file unclosed (ruled: lost, as the
         CF-3300 -- confirm it is lost). BDOSXW's data moved past its $0500 pin (wrpat, op2..fcb2); its pins follow
         regs ($02AC).
+      📏 **THE LAST TWO, MEASURED (2026-12-02).** (1) RDABS of the DIRTY sector itself (WPFILE.DAT's sector 686): the
+        CF-3300 returns the DISK's bytes (05 0C 13 ..), not the buffered WRSEQ record -- RDABS bypasses the buffer
+        ([`AE_wpfile_rdabsdirty.out`](../../scratchpad/AE_wpfile_rdabsdirty.out)). (2) Two files in turn (BDOSXW `--op2pre 1`: FOPEN COMMAND.COM, then
+        WRSEQ to it as record 2): the CF-3300's handler calls WRSEQ, FCLOSE, FCLOSE -- the 2nd file's WRSEQ writes the
+        1st file's dirty sector (ONE data buffer for all files), and FCLOSE of the 1st file writes whatever is dirty
+        (the 2nd file's sector), then its entry ([`AE_wpfile_twofiles.out`](../../scratchpad/AE_wpfile_twofiles.out)). 🔮 one shared buffer: HIT; FCLOSE 1 call:
+        MISS (it is 2).
+        **THE CF-3300's RULE, WHOLE:** one data-sector buffer for all files; WRSEQ dirties it; it is written when a
+        WRSEQ moves to another sector (any file's), at any FCLOSE, at DSKRST, and by WRBLK (which then leaves it
+        clean); FOPEN / SFIRST / RDSEQ / RDABS leave it dirty, and RDABS reads the disk, not the buffer.
+        🔧 **BUILD NOTES (our side, read 2026-12-02):** FAT_DBUF = SECTOR_BUF $ED95 (the CF-3300's B6), FAT_MBUF = WBUF
+        $EB95 (B4) -- the CF-3300 has a THIRD at $EF95. SECTOR_BUF is NOT data-only here: cr_chkdir reads the
+        directory sector into it (rs_dbuf) and img_flush reads each FAT copy back into it. So a dirty sector there
+        would be clobbered by work the CF-3300 does without writing it: audit every SECTOR_BUF / FAT_DBUF user first,
+        and look at $EF95 (what ours keeps there) as the dedicated data buffer. Needs RAM cells (dirty + sector) ->
+        the RAM map and a FULL gate; ROM room (16 B usable today).
