@@ -283,6 +283,15 @@ k_4392:
 fcf_zero:
                 ld      de, 0
                 ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (fat_wclus_x15 -- the free count's cluster * 3/2 -- went with its sector reads, D-COPYSLOW step 3 S1.)
+; dta_put_cnt -- D-DISKROMHOST step 2b: the run it replaces stood at 2 sites (kernel.asm)
+dta_put_cnt:
+                call    dta_put             ; D-P1DOS: a page-1 DTA under MSX-DOS too
+                ld      hl, (RDBLK_CNT)
+                dec     hl
+                ld      (RDBLK_CNT), hl
+                ret
                 ds      $43A4 - $, $00      ; net-zero: fdc_write_phys stays at $43A4
 
 ; fdc_write_phys — write one physical sector from (HL).
@@ -434,6 +443,22 @@ hl_x32:
                 add     hl, hl
                 add     hl, hl
                 add     hl, hl
+                ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (seq_k_adv -- BDOS_SEQREC += 1 = K, then fcb_setrec -- and seq_k30 are gone, D-COPYSLOW
+; S3 (2026-11-30): both write-backs set CR / EX := fcb_rec + 1 of their own FCB, and the
+; writer's +30 comes from the sector it wrote (wfk_cache). BDOS_SEQREC has no user left.)
+; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
+; clobbered). D-COPYSLOW S2 / S3: SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
+fcb_setrec:
+                ld      a, l
+                and     $7F
+                ld      (ix+32), a
+                ld      a, l                ; D-DISKREREAD (2026-11-26): A = low byte of K >> 7 =
+                rla                         ; H << 1 | L's bit 7, two rotates, not a 7-step shift
+                ld      a, h                ; of a saved HL (HL kept; B no longer clobbered;
+                rla                         ; neither caller tests a flag), 7 B
+                ld      (ix+12), a
                 ret
                 ds      $4462 - $, $00      ; pad to the collision point
                 jp      fopen_fill_body     ; M21a: real FOPEN dir-fill (disk/fat.asm)
@@ -725,6 +750,10 @@ set_rr:
                 ld      (ix+33), l
                 ld      (ix+34), h
                 ret
+; cr_chkdir_f -- D-WPFILE (a) S4: FCLOSE writes the held WRSEQ sector, then the entry (cr_chkdir, kernel.asm).
+cr_chkdir_f:
+                call    dbuf_flush
+                jp      cr_chkdir
                 ds      $4558 - $, $00      ; anchor the canonical address
                 jp      k_4558              ; $4558: COMMAND.COM-load kernel veneer
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (M24 slice A;
@@ -945,6 +974,13 @@ swr_pos:
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
 ; (bb_dskrst -- $F37D's DSKRST -- moved to img_flush's side in disk/kernel.asm by D-COPYSLOW step 3 S3: its
 ; write-back call did not fit this pad.)
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (dta_put_cnt moved in front of the $43A4 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
+; op_lfiles -- D-DISKROMHOST step 2b: the run it replaces stood at 5 sites (kernel.asm)
+op_lfiles:
+                ld      a,(DISKOP_OP)
+                cp      DISKOP_SEL_LFILES
+                ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:
                 jp      bdos_create_body         ; $461D: BDOS $16 FMAKE canonical entry (M24 slice B)

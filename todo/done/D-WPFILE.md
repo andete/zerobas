@@ -1,4 +1,4 @@
-- [ ] **WRITING A FILE ON A WRITE-PROTECTED DISK: ZEROBAS RAISES THE DISK ERROR FOUR TIMES WHERE THE CF-3300 RAISES IT
+- [x] **WRITING A FILE ON A WRITE-PROTECTED DISK: ZEROBAS RAISES THE DISK ERROR FOUR TIMES WHERE THE CF-3300 RAISES IT
       TWICE -- AT WRSEQ TOO, AND TWICE AT FCLOSE (D-WPFILE, found 2026-12-02 by D-DISKCONTRACT gap 2's BDOSXW).**
       🎚️ TIER 3 — common errors: a write-protected disk is the everyday disk error; under COMMAND.COM each handler
       call is one "Write protect error ... Abort, Retry, Ignore?" for the user to answer.
@@ -211,3 +211,48 @@
         pad: they need either a contiguous block freed by relocating an existing routine across pads, or chunks
         chained with `jp` (3 B a link). ➡️ NEXT: pick that, then dbuf_flush + the read_sector hook (through
         rh_check's `call` -- the $44F4 region has 9 B), WRSEQ's deferral, the flush / clear points.
+      🔨 **S4 CARVE, IN THE WORKING TREE (2026-12-02, not yet tested -- the emulator was busy):** scratchpad/wps4_mover.py
+        (one move at a time, a REAL rebuild after each, undo on failure; refuses any block with a jr / djnz) moved
+        fcb_setrec -> $4462, p1_patch -> $77B8, dta_put_cnt -> $43A4, dpb_mnt -> $50D5, bb_term -> $47D1, op_lfiles ->
+        $461D, hr_rdmain -> $46E6, verify_body -> $553C: the pad before $75A5 is **88 B contiguous** (was 7)
+        ([`AE_wps4_moves.out`](../../scratchpad/AE_wps4_moves.out)). Undone (did not fit): sltwrk_pub, seldsk_set, hk_format_gate, sv_load_error.
+        movescout.py accepts a block ENDING in `jr` (auto_find's `jr hk_srcfind` went out of reach) -- the mover refuses.
+        🧮 **S4's code, written out with its byte budget (read from the sites):**
+          dbuf_chk (32 B) -- `call` at rh_check's head (+3 in the $44F4 pad's 9 B): HL = FAT_DBUF only; DBUF_DIRTY = DE
+            -> a HIT: drop rh_check's and read_sector's returns, A = 0, ret; another -> dbuf_flush, go on.
+          dbuf_flush (25 B) -- DE / HL kept: DBUF_DIRTY -> 0 first, then write FAT_DBUF to it (a failure is dropped: the
+            read / close goes on, as after Ignore).
+          WRSEQ (bdos_seqwrite_body, $7F7C region, 2 B pad): `call dta_rec` -> `call dta_rec_w` (16 B: HL kept; BUFLEN 0
+            = a record starting a new sector -> dbuf_flush; dbt_clr; jp dta_rec); `call fat_flush_data_sector` ->
+            `call wrseq_flush` (23 B: DBUF_DIRTY := $FFFF "defer", call it, a $FFFF left over (an early failure) -> 0).
+          fat_flush_data_sector's write (ffds_haveclus, +18 B): DBUF_DIRTY = $FFFF -> store DE in DBUF_DIRTY AND
+            DBUF_TAG (the buffer holds that sector now), skip the write, `inc FWR_SECIDX` as after a write.
+          srd_load (RDSEQ): `call read_sector_nh` -> `call read_sector` (0 B) so the hook sees it; its DBUF_TAG stays.
+          FCLOSE: close_read's `call cr_chkdir` -> `call cr_chkdir_f` (6 B: dbuf_flush, jp cr_chkdir) -- fits $4558 (6).
+          wr_sbuf -> `jp wr_sbuf2` (17 B: DE = DBUF_DIRTY -> clear it -- WRBLK's write covers it; then the write).
+          bb_mark (BASENT) `call dbuf_drop` (+3, $5FE5 pad 4; dbuf_drop 9 B, HL kept -- fits $55FF (10)).
+          +3 each in the $75A5 region: dsl_prompt (after `push af`), img_flush (after its clean test), bb_dskrst,
+            dskrst_fl. RAM: DBUF_DIRTY only (piece 1).
+          TOTAL ~158 B: 88 contiguous + the call targets placed in other pads (cr_chkdir_f, dbuf_drop) -- still ~55 B
+          short: more moves out of the $75A5 region (movescout's list has 30+ more), or one more large one.
+        ⚠️ Known not covered: BASIC's dout_write puts channel records in FAT_DBUF without a read (a BDOS WRSEQ called
+          from a BASIC program, then PRINT#) -- note, measure later.
+      🔨 **S4 BUILT IN THE WORKING TREE (2026-12-02; unit-test 108 green, emulator suites pending):** the hook sits at
+        read_sector_nh, not rh_check -- fat_read_file_sector (RDBLK / RDRND / WRBLK's read) and srd_load (RDSEQ) call
+        read_sector_nh directly, past rh_check; so every read passes it and a HIT drops one return. Exact sizes
+        (assembled alone): dbuf_chk 25, dbuf_flush 25, the ffds hold 18, wrseq_flush 19 (Cy = 1 only comes from before
+        the hold point, so `ret nc`, else clear + `jp dbt_clr`, which keeps the flags), +3 read hook, +3 img_flush:
+        in the $75A5 region, 6 B left. dta_rec_w (13) before $55DB, dbuf_drop (9) before $55FF, cr_chkdir_f (6)
+        before $4558, wr_sbuf +6 in its own pad ($4FB8), bb_mark +3 ($5FE5). The tag rule: a held sector sets
+        DBUF_TAG too (srd_load serves RDSEQ of it from the buffer); a failed hold clears the tag.
+        🔮 PREDICTIONS for the emulator runs: wpfile_steps / wrseqn / flushpts / twofiles -- ours' handler calls the
+        CF-3300's in every variant; BDOSXW 0 diffs with its 10 pins removed; bdos x3, dossession, dosdate, diskbasic,
+        p1*, fat-error green; the disk corpus unchanged.
+      ✅ **(a) FIXED 2026-12-02 -- WRSEQ holds its sector, as the CF-3300. D-WPFILE CLOSED.** 🔮 "every handler call
+        the CF-3300's": HIT in all 13 variants -- the four step variants, WRSEQ x 2 / 4 / 5, the five flush points,
+        two files in turn ([`AE_wps4v_steps.out`](../../scratchpad/AE_wps4v_steps.out); the N = 5 run reads on ours now: no longer 6 calls). BDOSXW's last
+        10 pins REMOVED: 0-byte-diff unexcused on all three hosts. Writable-disk regression green: bdos / bdos-cfhost /
+        bdos-nobasic 34/34, dossession, dosdate, diskbasic, p1dta / p1multi / p1vec, fat-error, nobasic, unit-test 108
+        (scratchpad/AE_wps4v_*.out, AE_wps4b_unit-test.out). Docs: docs/bdos/RECORDS.md's summary states the rule; the
+        D-WPFILE rows left FILES.md and RECORDS.md. Not covered (noted above): a BDOS WRSEQ from a BASIC program
+        followed by PRINT# (dout_write fills FAT_DBUF without a read).

@@ -290,6 +290,8 @@ rd_mbuf:                                    ; D-WPFILE (a) S2: fat_geom_read's s
                 jp      rs_mbuf             ; data-buffer callers call rs_dbuf directly now, the same 3 B)
 ; wr_sbuf -- write SECTOR_BUF to logical sector DE (carve 24: four sites).
 wr_sbuf:
+                ld      hl, 0               ; D-WPFILE (a) S4: WRBLK / WRRND write the buffer: a held sector can only
+                ld      (DBUF_DIRTY), hl    ; be THIS one (their read passed dbuf_chk) -- the write covers it
                 ld      hl, SECTOR_BUF
                 jp      write_sector
 fgr_media:
@@ -834,6 +836,16 @@ setrnd:
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
 ; (rd_fatsec -- FAT_FATSEC := HL, that FAT sector into FAT_MBUF -- is GONE with its four callers,
 ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT is read once per mount, into the RAM image.)
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; dpb_mnt -- fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
+; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
+dpb_mnt:
+                call    dpb_ptr
+                ld      (hl), a             ; +0 = the drive (0 / 1)
+                inc     hl
+                call    dpb_fill
+                xor     a
+                ret
                 ds      $50D5 - $, $00  ; pad up to the pinned $50D5 kernel entry
 seldsk_drv:
                 jp      seldsk_drv_body ; -> free-tail: A = ($F347) drive count (M17)
@@ -1810,6 +1822,19 @@ swr_grow:
                 ld      (BDOS_WRBYTES), a
                 ld      (BDOS_WRBYTES + 1), hl
                 ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; dskio_verify -- D-VERIFYREAD (2026-11-26): with BDOS VERIFY on (VERIFY_F), read the sector just written back
+; and hand its result to the write: the CF-3300 reads back every sector it writes under VERIFY ON (BDOSXE-style
+; FDC log, scratchpad/AE_verify1.out: +9 READs to 9 WRITEs; its order WWW RRR, here W R per sector -- the
+; count is what the gate scores). The data lands at $4000.. -- this ROM's own page, mapped during DSKIO, so
+; the stores are dropped and no buffer is touched. Not measured: what the CF-3300 answers when the read-back
+; FAILS (here: that read's error code, as the write's).
+; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
+; In: HL = the buffer + 512 (fdc_write_phys's). Out: Cy / A = the read's result; HL kept.
+verify_body:                                ; BDOS $2E VERIFY ($55FF's and bdos_tab's): A = E, and
+                ld      a, e                ; D-VERIFYREAD: E kept for DSKIO's write
+                ld      (VERIFY_F), a
+                ret
                 ds      $553C - $, $00      ; pad to the canonical _GDATE entry
 gdate_handler:
                 jp      gdate_body          ; D-DOSDATE: the STORED date, not a constant
@@ -1901,6 +1926,16 @@ choice_txt:
                 db      13, 10, 13, 10, 0
 ; (srd_size0 -- D-BDOSUNOP's "a size of 0 is end of file" for SEQREAD -- went with
 ; D-COPYSLOW S2: srd_pos's "R x 128 >= size" test answers it, and a size of 0 with it.)
+; dta_rec_w -- D-WPFILE (a) S4: WRSEQ's record copy. A record that starts a NEW sector (no bytes of it buffered:
+; BDOS_WRBUFLEN 0, so bsw read nothing) writes the held sector first -- the CF-3300's call at that WRSEQ. HL kept.
+dta_rec_w:
+                push    hl
+                ld      hl, (BDOS_WRBUFLEN)
+                ld      a, h
+                or      l
+                call    z, dbuf_flush
+                pop     hl
+                jp      dta_rec
                 ds      $55DB - $, $00  ; pad up to the pinned $55DB GTIME entry (M22a)
 k_55DB:
                 jp      gtime_body      ; $55DB: BDOS $2C GTIME canonical entry (M22a)
@@ -1935,6 +1970,14 @@ cr_copy2:                                   ; (cr_copy1's second half, disk/kern
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes
                 jp      fat_dir_patch       ; D-WPFILE (b): patch only -- close_read writes once (fdu_write)
+; dbuf_drop -- D-WPFILE (a) S4: forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
+; unclosed file's last sector is lost there, as ruled). HL kept.
+dbuf_drop:
+                push    hl
+                ld      hl, 0
+                ld      (DBUF_DIRTY), hl
+                pop     hl
+                ret
                 ds      $55FF - $, $00  ; pad up to the pinned $55FF VERIFY entry (M22a)
 k_55FF:
                 jp      verify_body     ; $55FF: BDOS $2E VERIFY canonical entry (M22a)
@@ -2376,7 +2419,8 @@ close_read:
                 add     hl, de              ; Cy = 0
                 bit     6, (hl)
                 jr      nz, cr_end          ; not written since FOPEN: nothing to do (A 0)
-                call    cr_chkdir           ; D-BDOSUNOP: the entry must carry the FCB's name;
+                call    cr_chkdir_f         ; D-BDOSUNOP: the entry must carry the FCB's name (D-WPFILE (a) S4:
+                                            ; the held WRSEQ sector goes out first);
                                             ; then D-WRBLKDIR's size + first cluster; HL = +25
                 jr      c, cr_end           ; (A $FF)
                 ld      de, -3
@@ -3791,6 +3835,7 @@ basent_body:
                 jr      z, bb_mark          ; 'B','D': from a boot loader
                 ld      h, 'B'
 bb_mark:
+                call    dbuf_drop           ; D-WPFILE (a) S4: the trampoline goes over the held sector
                 ld      (BASENT_REQ), hl
                 ld      a, h                ; (kept across the copy)
                 ld      hl, basent_tramp
@@ -5042,21 +5087,7 @@ fw_io:
                 ld      sp, hl
                 jp      fren_ioerr
 
-; (seq_k_adv -- BDOS_SEQREC += 1 = K, then fcb_setrec -- and seq_k30 are gone, D-COPYSLOW
-; S3 (2026-11-30): both write-backs set CR / EX := fcb_rec + 1 of their own FCB, and the
-; writer's +30 comes from the sector it wrote (wfk_cache). BDOS_SEQREC has no user left.)
-; fcb_setrec -- +32 CR := HL AND $7F, +12 EX := HL >> 7 (IX = the FCB; HL kept, A
-; clobbered). D-COPYSLOW S2 / S3: SEQREAD's and SEQWRITE's write-backs call it with HL = R + 1.
-fcb_setrec:
-                ld      a, l
-                and     $7F
-                ld      (ix+32), a
-                ld      a, l                ; D-DISKREREAD (2026-11-26): A = low byte of K >> 7 =
-                rla                         ; H << 1 | L's bit 7, two rotates, not a 7-step shift
-                ld      a, h                ; of a saved HL (HL kept; B no longer clobbered;
-                rla                         ; neither caller tests a flag), 7 B
-                ld      (ix+12), a
-                ret
+; (fcb_setrec moved in front of the $4462 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 ; div_hl_bc -- DE := HL / BC by subtraction (HL ends one BC past the remainder, Cy set);
 ; wrblk_shrink's. Clobbers A, BC, HL. (recperclus_div, the records-per-cluster divide in
@@ -6181,22 +6212,7 @@ hrh_him:
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
                 pop     hl
                 jr      layout_rebuild      ; -- so the last claim, and back to H.RUNC's caller
-; (fat_wclus_x15 -- the free count's cluster * 3/2 -- went with its sector reads, D-COPYSLOW step 3 S1.)
-; dta_put_cnt -- D-DISKROMHOST step 2b: the run it replaces stood at 2 sites (kernel.asm)
-dta_put_cnt:
-                call    dta_put             ; D-P1DOS: a page-1 DTA under MSX-DOS too
-                ld      hl, (RDBLK_CNT)
-                dec     hl
-                ld      (RDBLK_CNT), hl
-                ret
-; op_lfiles -- D-DISKROMHOST step 2b: the run it replaces stood at 5 sites (kernel.asm)
-op_lfiles:
-                ld      a,(DISKOP_OP)
-                cp      DISKOP_SEL_LFILES
-                ret
-hr_rdmain:
-                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
-                jp      RDSLT
+; (hr_rdmain moved in front of the $46E6 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it (D-DISKROMHOST step 2b; black-box oracle) ---
 ; Cells: MSX2 TH work-area map. Own code; the values below are measured, no reference byte read.
@@ -7952,18 +7968,7 @@ cinl_echo:
                 add     a, $40
                 ld      e, a
                 jp      conout_body
-; dskio_verify -- D-VERIFYREAD (2026-11-26): with BDOS VERIFY on (VERIFY_F), read the sector just written back
-; and hand its result to the write: the CF-3300 reads back every sector it writes under VERIFY ON (BDOSXE-style
-; FDC log, scratchpad/AE_verify1.out: +9 READs to 9 WRITEs; its order WWW RRR, here W R per sector -- the
-; count is what the gate scores). The data lands at $4000.. -- this ROM's own page, mapped during DSKIO, so
-; the stores are dropped and no buffer is touched. Not measured: what the CF-3300 answers when the read-back
-; FAILS (here: that read's error code, as the write's).
-; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
-; In: HL = the buffer + 512 (fdc_write_phys's). Out: Cy / A = the read's result; HL kept.
-verify_body:                                ; BDOS $2E VERIFY ($55FF's and bdos_tab's): A = E, and
-                ld      a, e                ; D-VERIFYREAD: E kept for DSKIO's write
-                ld      (VERIFY_F), a
-                ret
+; (verify_body moved in front of the $553C pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 dskio_verify:
                 ld      a, (VERIFY_F)
                 or      a
@@ -8011,25 +8016,7 @@ wa_patch:
                 call    ram_p1bits
                 ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
                 jp      install_br6         ; ... and br6 (D-CALSLTP0)
-; p1_patch -- install_p1blit's tail: P1_BLIT's flip operand := our page-1 bits XOR the RAM's
-p1_patch:
-                call    ram_p1bits
-                ld      hl, HOOK_SLOT
-                xor     (hl)
-                and     $0C
-                ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
-                ret
-; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
-; (set_ramad's rule), from the expander of page 3's primary.
-ram_p1bits:
-                ld      a, ($FFFF)
-                cpl
-                rrca
-                rrca
-                rrca
-                rrca
-                and     $0C
-                ret
+; (ram_p1bits moved in front of the $4217 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 hk_format_gate:                             ; H_FORM's row (hook_tab), in front of hk_format
                 ; C-BIOS integration step 1 (2026-11-27, scratchpad/abireach_probe.py): H_FORM is ALSO C-BIOS's BIOS
@@ -8045,22 +8032,7 @@ hk_format_gate:                             ; H_FORM's row (hook_tab), in front 
                 scf
                 ret     nz
                 jp      hk_format
-; bb_term -- BDOS $00 TERMINATE through $F37D (D-F37DTERM, 2026-11-26). From a BASIC program the CF-3300
-; ends the program SILENTLY -- no further statement, no message, `Ok`, the CLEAR kept (measured by hand, a USR stub
-; `ld c,0 / call $F37D / ret`; todo/done/D-F37DTERM.md). Here: what END does to the run -- ONEFLG 0, ENDFLAG 1
-; (zerobas's BASIC, through the resident ABI) -- and back with A = 0. Under MSX-DOS (DISKVE's high byte set)
-; nothing: A = 0 as before ($00 with no BASIC is the port's open question).
-; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
-bb_term:
-                ld      a, (DISKVE + 1)
-                or      a
-                ld      a, 0
-                ret     nz                  ; MSX-DOS: as before
-                ld      (ONEFLG), a
-                inc     a
-                ld      (ENDFLAG), a
-                dec     a
-                ret
+; (bb_term moved in front of the $47D1 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 ; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it neither
 ; moves the logical column nor expands TAB (BDOSXL R2a / H / R2l: `XYZ` leaves it 0, from 2 it stays 2,
 ; a TAB at 36 stays 36). (disk/runtime.asm's conout_body jumps here.) Entry as conout_not_dispatch: caller's HL then AF on the stack.
@@ -8074,15 +8046,7 @@ conout_dirio_out:
                 pop     af
                 ld      a, e
                 ret
-; dpb_mnt -- fat_mount's success tail: the drive number at +0, the encoding from +1 (dpb_fill), then
-; A = 0 / Cy = 0 as fat_mount always returned. Trashes BC, DE, HL.
-dpb_mnt:
-                call    dpb_ptr
-                ld      (hl), a             ; +0 = the drive (0 / 1)
-                inc     hl
-                call    dpb_fill
-                xor     a
-                ret
+; (dpb_mnt moved in front of the $50D5 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 ; swr_have -- 🔨 D-COPYSLOW 2.4b-2 S4: BDOS_WRBUFLEN := HL := the file's bytes in sector n
 ; (WRBLK_CURSEC, swr_pos's): 512 before the size's sector, size AND 511 in it, 0 past
 ; it. bdos_seqwrite_body reads the sector first when it is not 0 (the record may land
@@ -8248,7 +8212,8 @@ img_inval:
 ; img_flush writes it all again. Drive A only: B writes through (fat_write_fat_entry's fwe_b).
 ;   out: Cy = 0 clean / written, Cy = 1 failed. Trashes AF, BC, DE, HL.
 img_flush:
-                ld      a, (IMG_ST)
+                call    dbuf_flush          ; D-WPFILE (a) S4: the held WRSEQ sector first (DSKRST and the drive
+                ld      a, (IMG_ST)         ; swap reach here; the read-back below goes into SECTOR_BUF)
                 add     a, a                ; Cy = bit 7, dirty
                 ret     nc                  ; clean: nothing to write (Cy = 0)
                 ld      a, (FAT_SECPERFAT)
@@ -8369,6 +8334,62 @@ mnt_if:
                 ret     nz                  ; A's image valid: kept (Cy = 0)
                 jp      fat_mount
 ; (dskio_ext moved in front of the $4FB8 pin by D-DISKCARVE, 2026-12-02: 14 B for D-WPFILE (b))
+; dbuf_chk / dbuf_flush / wrseq_flush -- D-WPFILE (a) S4 (2026-12-02; Joost: "Match the CF-3300"): a BDOS WRSEQ's
+; sector is HELD in FAT_DBUF ($ED95) -- DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE,
+; DSKRST (img_flush), WRBLK / WRRND (wr_sbuf), or when a read needs FAT_DBUF for another sector. Measured on the
+; CF-3300 (scratchpad/AE_wpfile_*.out): one data buffer for all files; directory work and RDABS leave it.
+; dbuf_chk -- read_sector_nh's first act. In DE = the sector, HL = the destination (kept). A read into FAT_DBUF
+; (high byte $ED: no other destination has it -- LOAD's in-place reads end below $E595, FAT_MBUF is $EB95) of
+; the HELD sector is served from the buffer (read_sector_nh returns at once, A = 0, Cy = 0); of another sector,
+; the held one is written first.
+dbuf_chk:
+                ld      a, h
+                cp      high FAT_DBUF
+                ret     nz
+                push    hl
+                ld      hl, (DBUF_DIRTY)
+                ld      a, h
+                or      l
+                jr      z, dck_go           ; nothing held
+                sbc     hl, de              ; (Cy = 0)
+                jr      nz, dck_flush       ; another sector
+                pop     hl
+                pop     af                  ; read_sector_nh's return: the buffer holds it already
+                xor     a                   ; A = 0, Cy = 0: DSKIO's success
+                ret
+dck_flush:
+                call    dbuf_flush
+dck_go:
+                pop     hl
+                ret
+; dbuf_flush -- write the held sector, if any (DBUF_DIRTY := 0 first; a failed write is dropped -- the call that
+; needed the buffer goes on, as after Ignore). Keeps DE, HL; clobbers AF, BC.
+dbuf_flush:
+                push    hl
+                push    de
+                ld      de, (DBUF_DIRTY)
+                ld      a, d
+                or      e
+                jr      z, dbf_out
+                ld      hl, 0
+                ld      (DBUF_DIRTY), hl
+                ld      hl, FAT_DBUF
+                call    write_sector
+dbf_out:
+                pop     de
+                pop     hl
+                ret
+; wrseq_flush -- WRSEQ's fat_flush_data_sector, HELD: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
+; Cy = 1 comes only from BEFORE that point (no cluster: disk full / the FAT entry), with $FFFF left -- then
+; nothing is held and the tag is stale. Cy kept (dbt_clr and the stores keep the flags); A is bsw_full's to set.
+wrseq_flush:
+                ld      hl, $FFFF
+                ld      (DBUF_DIRTY), hl
+                call    fat_flush_data_sector
+                ret     nc
+                ld      hl, 0
+                ld      (DBUF_DIRTY), hl
+                jp      dbt_clr
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 
@@ -8785,6 +8806,15 @@ hl_cmp_eoc:
                 ld      de, $0FF8
                 or      a
                 sbc     hl, de
+                ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; p1_patch -- install_p1blit's tail: P1_BLIT's flip operand := our page-1 bits XOR the RAM's
+p1_patch:
+                call    ram_p1bits
+                ld      hl, HOOK_SLOT
+                xor     (hl)
+                and     $0C
+                ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
                 ret
                 ds      $77B8 - $, $00
                 jp      k_77B8          ; $77B8
@@ -9551,8 +9581,8 @@ bsw_m34_buffer:
                 ld      a, 0
                 rra
                 ld      l, a                ; HL = (R AND 3) * 128
-                call    dta_rec             ; DE = SECTOR_BUF + the record's end
-                ex      de, hl
+                call    dta_rec_w           ; DE = SECTOR_BUF + the record's end (D-WPFILE (a) S4: a new
+                ex      de, hl              ; sector first writes the held one)
                 ld      de, -SECTOR_BUF
                 add     hl, de              ; HL = the record's end in the sector
                 ld      de, (BDOS_WRBUFLEN)
@@ -9561,8 +9591,9 @@ bsw_m34_buffer:
                 sbc     hl, de              ; CF: the record ends past the file's bytes in
                 ex      de, hl              ; sector n -- exactly when the file grows
                 call    c, swr_grow         ; (HL = the record's end in the sector)
-                ; D-SEQMIX: written through, full or not (the pad zeros the rest).
-                call    fat_flush_data_sector
+                ; D-SEQMIX: written through, full or not (the pad zeros the rest). D-WPFILE (a) S4: HELD, not
+                ; written -- the CF-3300 writes it when the writes leave it, at FCLOSE, DSKRST or WRBLK.
+                call    wrseq_flush
                 jr      c, bsw_full         ; disk full / write error
                 ; (the post-write fix-ups -- BUFLEN := 0 at 512, else `dec WRSECIDX` back
                 ; onto the sector -- are gone, D-COPYSLOW S3: the next call re-derives both)

@@ -139,6 +139,11 @@ wrblk_full:
                 ld      a, 1                ; disk-full path ([C]-only, not black-box-provoked)
                 ld      hl, (WRBLK_REQ)
                 jp      wrblk_finish        ; (jp: out of jr reach since the move)
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (op_lfiles moved in front of the $461D pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
+hr_rdmain:
+                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
+                jp      RDSLT
                 ds      $46E6 - $, $00      ; pad to bdos_create_failpop (net-zero)
 bdos_create_failpop:
                 pop     hl
@@ -399,6 +404,23 @@ k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical en
 ; FAT-entry write ran with WRZER's registers and could damage the user's FAT (the
 ; M26 / M28 collision class: $436C FDEL, $4392 FREN, $47BE WRBLK). A veneer sits at
 ; the pinned address.
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; bb_term -- BDOS $00 TERMINATE through $F37D (D-F37DTERM, 2026-11-26). From a BASIC program the CF-3300
+; ends the program SILENTLY -- no further statement, no message, `Ok`, the CLEAR kept (measured by hand, a USR stub
+; `ld c,0 / call $F37D / ret`; todo/done/D-F37DTERM.md). Here: what END does to the run -- ONEFLG 0, ENDFLAG 1
+; (zerobas's BASIC, through the resident ABI) -- and back with A = 0. Under MSX-DOS (DISKVE's high byte set)
+; nothing: A = 0 as before ($00 with no BASIC is the port's open question).
+; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
+bb_term:
+                ld      a, (DISKVE + 1)
+                or      a
+                ld      a, 0
+                ret     nz                  ; MSX-DOS: as before
+                ld      (ONEFLG), a
+                inc     a
+                ld      (ENDFLAG), a
+                dec     a
+                ret
                 ds      $47D1 - $, $00      ; (zero-size when exact; an overrun empties the ROM)
 k_47D1:         jp      wrzer_body          ; $47D1: BDOS $28 WRZER -- zero-fills the
                                             ; records an extension adds (disk/kernel.asm)

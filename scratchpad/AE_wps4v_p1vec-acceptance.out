@@ -1,0 +1,3 @@
+STOCK: step=09  store=A5  RDSLT=A5  WRSLT=5A  CALSLT=FC  CALLF=FC  ENASLT=A5  afterBDOS=5A  subslots=00  A8=FF  F37D_A=22  F37D_L=22
+OURS: step=09  store=A5  RDSLT=A5  WRSLT=5A  CALSLT=FC  CALLF=FC  ENASLT=A5  afterBDOS=5A  subslots=00  A8=FF  F37D_A=22  F37D_L=22
+PASS: a DOS program runs with RAM in page 1, and every page-0 inter-slot entry answers from the TPA as on the CF-3300

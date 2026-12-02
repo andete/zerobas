@@ -172,6 +172,19 @@ wrblk_off24:
                 ld      a, e
                 ld      (WRBLK_REC + 2), a
                 ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (p1_patch moved in front of the $77B8 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
+; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
+; (set_ramad's rule), from the expander of page 3's primary.
+ram_p1bits:
+                ld      a, ($FFFF)
+                cpl
+                rrca
+                rrca
+                rrca
+                rrca
+                and     $0C
+                ret
                 ds      $4217 - $, $00      ; pad to rdslt_h (net-zero: stays $4217)
 
 ; --- D-TPAP1 (2026-10-23): THE PAGE-0 INTER-SLOT ENTRIES, BRIDGED TO THE MAIN BIOS ---

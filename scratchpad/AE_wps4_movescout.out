@@ -1,0 +1,100 @@
+ 14 B  fcb_setrec                   disk/kernel.asm:5050  $637F
+        disk/driver.asm:557  call    fcb_setrec
+        disk/runtime.asm:780  call    fcb_setrec
+ 42 B  k47b2_body                   disk/kernel.asm:5182  $641A
+        disk/kernel.asm:1365  dw      k47b2_body
+        disk/kernel.asm:4927  call    k47b2_body
+ 15 B  k47b2_nextbyte               disk/kernel.asm:5325  $64B9
+        disk/fat.asm:926  call    k47b2_nextbyte
+        disk/kernel.asm:5245  call    k47b2_nextbyte
+ 28 B  setrnd_body                  disk/kernel.asm:5411  $6517
+        disk/kernel.asm:833  jp      setrnd_body
+        disk/kernel.asm:5434  call    setrnd_body
+ 14 B  bb_setrnd                    disk/kernel.asm:5433  $6533
+        disk/kernel.asm:1415  dw      bb_setrnd
+ 34 B  wrrnd_extend                 disk/kernel.asm:5474  $6541
+        disk/kernel.asm:9887  call    wrrnd_extend
+ 32 B  hk_cv                        disk/kernel.asm:5733  $65E6
+        disk/kernel.asm:6045  hookrow H_CVI,  hk_cv
+        disk/kernel.asm:6046  hookrow H_CVS,  hk_cv
+        disk/kernel.asm:6047  hookrow H_CVD,  hk_cv
+ 12 B  seldsk_set                   disk/kernel.asm:5895  $66AA
+        disk/kernel.asm:1910  jp      seldsk_set
+ 11 B  dta_put_cnt                  disk/kernel.asm:6186  $67AB
+        disk/kernel.asm:5247  call    dta_put_cnt
+        disk/kernel.asm:5272  call    dta_put_cnt
+  6 B  op_lfiles                    disk/kernel.asm:6193  $67B6
+        disk/kernel.asm:2657  call    op_lfiles
+        disk/kernel.asm:7109  call    op_lfiles
+        disk/kernel.asm:7129  call    op_lfiles
+        disk/kernel.asm:7172  call    op_lfiles
+        disk/kernel.asm:7213  call    op_lfiles
+  6 B  hr_rdmain                    disk/kernel.asm:6197  $67BC
+        disk/kernel.asm:6151  call    hr_rdmain
+        disk/kernel.asm:6154  call    hr_rdmain
+ 14 B  sltwrk_pub                   disk/kernel.asm:6257  $67FC
+        disk/kernel.asm:4168  jp      sltwrk_pub
+ 98 B  hk_dpload                    disk/kernel.asm:6432  $6D45
+        disk/kernel.asm:6102  hookrow H_FOPEN, hk_dpload
+ 18 B  hk_auto                      disk/kernel.asm:6926  $6EC1
+        disk/kernel.asm:6457  jp      z,hk_auto
+ 13 B  auto_find                    disk/kernel.asm:6954  $6EEA
+        disk/fat.asm:1004  call    auto_find
+        disk/kernel.asm:6936  call    auto_find
+  2 B  bc_jpix_tmpl                 disk/kernel.asm:7437  $7115
+        disk/pageenv.asm:224  BC_JPIX         equ     BR6_RAM + (bc_jpix_tmpl - br6_tmpl)
+ 13 B  cinl_ctl                     disk/kernel.asm:7888  $7349
+        disk/runtime.asm:244  jp      c, cinl_ctl
+  5 B  verify_body                  disk/kernel.asm:7963  $73BB
+        disk/kernel.asm:1435  dw      verify_body
+        disk/kernel.asm:1940  jp      verify_body
+ 31 B  dskio_verify                 disk/kernel.asm:7967  $73C0
+        disk/driver.asm:126  call    dskio_verify
+ 14 B  fdc_seek                     disk/kernel.asm:7985  $73DF
+        disk/driver.asm:139  call    fdc_seek
+        disk/driver.asm:300  call    fdc_seek
+        disk/kernel.asm:7653  call    fdc_seek
+ 17 B  wa_patch                     disk/kernel.asm:8007  $73ED
+        disk/runtime.asm:838  jp      wa_patch
+ 13 B  p1_patch                     disk/kernel.asm:8015  $73FE
+        disk/driver.asm:475  jp      p1_patch
+ 11 B  ram_p1bits                   disk/kernel.asm:8024  $740B
+        disk/kernel.asm:8011  call    ram_p1bits
+        disk/kernel.asm:8016  call    ram_p1bits
+ 14 B  hk_format_gate               disk/kernel.asm:8034  $7416
+        disk/kernel.asm:6060  hookrow H_FORM, hk_format_gate
+ 16 B  bb_term                      disk/kernel.asm:8054  $7424
+        disk/kernel.asm:1363  dw      bb_term
+ 15 B  conout_dirio_out             disk/kernel.asm:8067  $7434
+        disk/runtime.asm:84  jp      nz, conout_dirio_out
+ 10 B  dpb_mnt                      disk/kernel.asm:8079  $7443
+        disk/kernel.asm:239  call    dpb_mnt
+        basic/fat-prim-body.inc:290  call    dpb_mnt
+ 13 B  a0_getb                      disk/kernel.asm:8111  $746F
+        disk/kernel.asm:3920  call    a0_getb
+ 50 B  dsl_prompt                   disk/kernel.asm:8122  $747C
+        disk/kernel.asm:721  jp      dsl_prompt
+ 17 B  mnt_keep                     disk/kernel.asm:8158  $74AE
+        basic/fat-prim-body.inc:220  call    mnt_keep
+ 18 B  img_inval                    disk/kernel.asm:8224  $7500
+        disk/fat.asm:1860  call    img_inval
+        disk/kernel.asm:454  call    img_inval
+        disk/kernel.asm:1115  call    img_inval
+        disk/kernel.asm:5940  call    img_inval
+        disk/kernel.asm:7524  call    img_inval
+        disk/kernel.asm:8125  call    img_inval
+ 26 B  img_flush                    disk/kernel.asm:8250  $7512
+        disk/kernel.asm:8229  call    img_flush
+        disk/kernel.asm:8333  call    img_flush
+        disk/kernel.asm:8342  call    img_flush
+        disk/kernel.asm:9664  call    img_flush
+        disk/kernel.asm:9908  call    img_flush
+        basic/fat-prim-body.inc:1085  jp      img_flush
+        basic/fat-delete-body.inc:55  jp      img_flush
+  8 B  dskrst_fl                    disk/kernel.asm:8331  $7574
+        disk/kernel.asm:752  jp      dskrst_fl
+  8 B  bb_dskrst                    disk/kernel.asm:8341  $757C
+        disk/kernel.asm:1401  dw      bb_dskrst
+ 31 B  mnt_if                       disk/kernel.asm:8360  $7589
+        disk/kernel.asm:3123  call    mnt_if
+        disk/kernel.asm:8638  call    mnt_if

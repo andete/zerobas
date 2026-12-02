@@ -37,3 +37,8 @@
       Joost chose the marker cell): H_FORM's handler refuses without it (D-BIOSFORMAT). A first step here, when this
       item comes up: skip installing the Disk BASIC hooks when the marker is absent, so a foreign BASIC host gets
       plain MSX-DOS instead of the VG-8020's date-prompt hang.
+      🧭 **JOOST 2026-12-02, asked whether the VG-8020 steps (the date-prompt hang + the no-hooks guard) should move ahead
+        of D-DISKCONTRACT's remaining gaps: "not necc. these gaps we've fixed today are very good"** -- this item keeps
+        its tier and place; D-DISKCONTRACT goes on first. (Status told him: MSX-DOS boots on a VG-8020 with our disk ROM
+        as a cartridge -- D-DISKROMHOST step 2, not re-measured since; BASIC there hangs at the date prompt; Disk BASIC
+        under MS-BASIC needs this item's interface work.)

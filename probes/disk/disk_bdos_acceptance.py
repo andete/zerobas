@@ -276,23 +276,8 @@ ALLOWLIST = {
     # CF-3300 (the handler's C and RDABS's C, scratchpad/AE_dskiocyl2.out).
     # BDOSXT: D-STIMERANGE's four pins dropped 2026-11-26 -- hour / minute / second were fixed by
     # D-F37DSETDATE (2026-11-22), hundredths 100 the same day as the drop (scratchpad/AE_stime1.out).
-    "BDOSXW": {
-        # D-WPFILE, PINNED until (a): on the write-protected disk the CF-3300 enters the program's DISKVE handler
-        # TWICE -- WRBLK, FCLOSE (its WRSEQ only fills its buffer) -- zerobas THREE times: WRSEQ too (it writes
-        # through). (b), FCLOSE's second entry write, FIXED 2026-12-02 -- the pins shrank 17 -> 10
-        # (scratchpad/AE_wpfb_xw_bytes.out). Every BDOS return agrees. Absolute: they follow the capture block,
-        # regs $02BC (since --op2pre). The pins: the handler slots' function bytes (+7), slot 2 and the call count.
-        0x02E3: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02EB: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02ED: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02EE: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02EF: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02F0: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02F1: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02F2: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02F3: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x030C: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-    },
+    # BDOSXW: D-WPFILE's pins are GONE (2026-12-02) -- (b) FCLOSE's single entry write and (a) WRSEQ's held sector
+    # (S1-S4) make every handler call the CF-3300's (scratchpad/AE_wps4v_steps.out): nothing excused.
     "BDOSX8": {
         # Item 5 (WRSEQ FCB position write-back). The post-WRSEQ FCB position (+12
         # EX / +32 CR), running size (+16..19), first cluster (+26/27), current

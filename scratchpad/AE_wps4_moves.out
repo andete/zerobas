@@ -1,0 +1,22 @@
+start: the $75A5 pad is 7 B
+KEPT    fcb_setrec -> $4462: the $75A5 pad is now 21 B
+UNDONE  sltwrk_pub -> $55DB: the build failed (14 lines)
+KEPT    p1_patch -> $77B8: the $75A5 pad is now 34 B
+UNDONE  seldsk_set -> $4217: the build failed (15 lines)
+KEPT    dta_put_cnt -> $43A4: the $75A5 pad is now 45 B
+KEPT    dpb_mnt -> $50D5: the $75A5 pad is now 55 B
+start: the $75A5 pad is 55 B
+KEPT    bb_term -> $47D1: the $75A5 pad is now 71 B
+UNDONE  hk_format_gate -> $55DB: the build failed (14 lines)
+REFUSED op_lfiles: 0 `ds $461D` lines in disk/kernel.asm
+REFUSED hr_rdmain: 0 `ds $46E6` lines in disk/kernel.asm
+UNDONE  sv_load_error -> $55FF: the build failed (7 lines)
+start: the $75A5 pad is 71 B
+KEPT    op_lfiles -> $461D: the $75A5 pad is now 77 B
+KEPT    hr_rdmain -> $46E6: the $75A5 pad is now 83 B
+KEPT    verify_body -> $553C: the $75A5 pad is now 88 B
+start: the $75A5 pad is 88 B
+UNDONE  fdc_seek -> $55DB: the build failed (15 lines)
+KEPT    ram_p1bits -> $4217: the $75A5 pad is now 99 B
+UNDONE  iw_fail -> $46BA: the build failed (6 lines)
+UNDONE  a0_getb -> $55FF: the build failed (11 lines)

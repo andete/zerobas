@@ -1,0 +1,39 @@
+== steps 1,1,0,1, 1 WRSEQ(s), record 2 WRBLK
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,0,1,1, 1 WRSEQ(s), record 2 WRBLK
+   stock handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRBLK:A=00 FCLOSE:A=00
+   ours  handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRBLK:A=00 FCLOSE:A=00
+== steps 1,0,0,1, 1 WRSEQ(s), record 2 WRBLK
+   stock handler 0: -   returns FOPEN:A=00 FCLOSE:A=00
+   ours  handler 0: -   returns FOPEN:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 WRBLK
+   stock handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRBLK:A=00 FCLOSE:A=00
+   ours  handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRBLK:A=00 FCLOSE:A=00
+== steps 1,1,0,1, 2 WRSEQ(s), record 2 WRBLK
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,1,0,1, 4 WRSEQ(s), record 2 WRBLK
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,1,0,1, 5 WRSEQ(s), record 2 WRBLK
+   stock handler 3: WRSEQ, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 3: WRSEQ, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x14:fcb
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 RDSEQ:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 RDSEQ:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x0F:fcb2
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FOPEN:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FOPEN:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x11:fcb2
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 SFIRST:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 SFIRST:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x2F:0:0x0100
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 RDABS:A=00 FCLOSE:A=00
+   ours  handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 RDABS:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x0D
+   stock handler 2: DSKRST, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 DSKRST:A=00 FCLOSE:A=00
+   ours  handler 2: DSKRST, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 DSKRST:A=00 FCLOSE:A=00
+== steps 1,1,1,1, 1 WRSEQ(s), record 2 0x15:fcb2
+   stock handler 3: WRSEQ, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 3: WRSEQ, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRSEQ:A=00 FCLOSE:A=00

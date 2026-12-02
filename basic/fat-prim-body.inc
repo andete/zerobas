@@ -111,6 +111,7 @@ read_sector:
                 call    rh_check        ; D-PUTCACHE: a held PUT sector -- served or
                                         ; written out first (disk/driver.asm)
 read_sector_nh:                         ; D-LOADHOLD: past the check (frs_to's entry)
+                call    dbuf_chk        ; D-WPFILE (a) S4: WRSEQ's held sector -- served, or written first
                 xor     a               ; drive 0 (ignored); also Cy = 0 = read
 rw_go:
                 ld      bc, $0100       ; B = one sector; C = 0: not a media ID -> DSKIO keeps the
@@ -953,9 +954,21 @@ ffds_haveclus:
                 ld      hl, (FWR_CLUS)
                 ld      a, (FWR_SECIDX)
                 call    clus_sec            ; DE = sector
+                ; D-WPFILE (a) S4: WRSEQ (wrseq_flush) marks DBUF_DIRTY $FFFF -- HOLD the sector instead of
+                ; writing it (the CF-3300's), and the buffer's tag names it (srd_load serves it from there)
+                ld      hl, (DBUF_DIRTY)
+                inc     hl
+                ld      a, h
+                or      l
+                jr      nz, ffds_wr
+                ld      (DBUF_DIRTY), de
+                ld      (DBUF_TAG), de
+                jr      ffds_inc            ; (Cy = 0: the `or`)
+ffds_wr:
                 ld      hl, FAT_DBUF
                 call    fatprim_write_sector
                 ret     c
+ffds_inc:
                 ld      hl, FWR_SECIDX      ; D-DISKREREAD (2026-11-26): `inc (hl)`, 4 B -- Cy = 0
                 inc     (hl)                ; still (the `ret c` above; `inc` keeps it); A / HL
                 ret                         ; differ, and all 6 callers test Cy only

@@ -27,6 +27,13 @@ Through the disk ROM's BDOS entry at $F37D, on a file made on the empty disk:
 - **FOPEN** sets +15 to the records in the extent; **FSIZE** writes +33 .. +35 and nothing else of the
   FCB (+36 left). WRSEQ and WRRND leave +15.
 - WRSEQ after FMAKE clears bit 6 of +24 and sets the cluster words (+26 / +28).
+- **WRSEQ holds its sector** (D-WPFILE, measured on the CF-3300 2026-12-02 with BDOSXW on a write-protected disk:
+  [AE_wpfile_wrseqn.out](../../scratchpad/AE_wpfile_wrseqn.out), [AE_wpfile_flushpts.out](../../scratchpad/AE_wpfile_flushpts.out), [AE_wpfile_twofiles.out](../../scratchpad/AE_wpfile_twofiles.out)). The 128 bytes go into the
+  data buffer ($ED95); the sector reaches the disk only when a WRSEQ moves on to another sector (of any file), or
+  at FCLOSE, DSKRST or a WRBLK of it. FOPEN, SFIRST and RDSEQ leave it held; RDABS reads the disk, not the
+  buffer. There is one data buffer for all files. A program that never closes its file loses the last sector.
+  zerobas does the same since 2026-12-02 (its directory work moved to $EB95, as the CF-3300's):
+  every handler call matches in all 13 variants ([AE_wps4v_steps.out](../../scratchpad/AE_wps4v_steps.out)).
 
 zerobas reads and writes the same records and fills the FCB the same; its SETRND clears +36
 (D-SETRNDR36), and its flags and SETDTA's A differ (D-F37DREGS).
@@ -86,7 +93,6 @@ Declared UNSTABLE on the reference itself (2 cases: XR2 D11, XR2 C11): dta — R
 |---|---|
 | **D-F37DREGS** (other working F: FCLOSE, RDSEQ's end, SETRND, RDRND past the end; SETDTA's A and F) | R-BR-WORK, R-BR-SIZE2 |
 | **D-SETRNDR36** (SETRND clears +36; the references leave it) | R-BR-SETRND3 |
-| **D-WPFILE** (WRSEQ writes its sector through; the CF-3300's only dirties its buffer and FCLOSE writes it -- on a write-protected disk the program's DISKVE handler is entered once more, at WRSEQ. FCLOSE's second entry write, the other half, was fixed 2026-12-02; every BDOS return agrees) | none: measured by bdos-acceptance's BDOSXW row, not yet a rule here |
 
 ## On later generations (MSX2, MSX2+)
 
