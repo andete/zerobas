@@ -1,0 +1,4 @@
+SAME     ctrlc   CF STOPPED      ZB STOPPED
+SAME     ctrlsx  CF FULL-CLEAN   ZB FULL-CLEAN
+SAME     letter  CF FULL-X       ZB FULL-X
+ctlout: every row SAME

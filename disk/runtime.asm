@@ -95,6 +95,7 @@ conout_body:
 ; 2026-07-04). The dispatch preamble above is byte-stable. Contract: char in E, A:=E.
 conout_not_dispatch:
                 pop     hl                  ; restore caller's HL; caller AF stays on the stack
+                call    co_ctl              ; D-CTLOUTPUT: a pending ^C / ^S under MSX-DOS (disk/kernel.asm)
                 ld      a, (PRN_ECHO)       ; D-BUFINCTL: Ctrl-P's printer echo -- the char to the
                 dec     a                   ; printer too. EXACTLY 1: under BASIC the cell keeps
                 call    z, lstout_body      ; the RAM fill $FF (M27). lstout_body keeps BC/DE/HL.

@@ -396,6 +396,34 @@ fmt_err:
                 call    mtoff
                 pop     af
                 ret
+; co_ctl -- D-CTLOUTPUT (2026-12-02): Ctrl-C / Ctrl-S WHILE OUTPUT RUNS, as the CF-3300 (scratchpad/ctlout_probe.py,
+; AE_ctlout1.out / AE_ctlout2.out). conout_not_dispatch calls it before each character. Under MSX-DOS (DISKVE's high byte
+; non-zero) and for a caller OUTSIDE this ROM (its return address >= $8000: MSXDOS.SYS's dispatcher $D88A and the
+; kernel's own printing -- never the line input's echo, which calls conout_body from inside: the CF-3300 STORES ^S at
+; the prompt), a PENDING key is looked at without taking it (CHSNS, then the byte at GETPNT): ^C is taken and the
+; command aborts as the line input's ^C does (cc_break: `^C`, the warm boot); ^S is taken and the NEXT key waited for
+; and eaten -- a ^C there aborts too; any other key stays queued (type-ahead: `A>x` on the CF-3300). DIRIO ($06) never
+; gets here (conout_body branches it off first). BC / DE / HL kept; AF clobbered (the caller's AF is on the stack).
+; Stack at entry: co_ctl's return, the caller's AF, conout_body's caller's return -- its high byte at SP+5, SP+7 after
+; the push. Split in two for room: the tail is co_ctl2 in front of $509F.
+co_ctl:
+                ld      a, (DISKVE + 1)
+                or      a
+                ret     z                   ; BASIC: nothing (part (2) of the item is not measured)
+                push    hl
+                ld      hl, 7
+                add     hl, sp
+                bit     7, (hl)             ; the caller's return address >= $8000?
+                jr      z, co_out           ; from inside this ROM (the echo): no check
+                call    const_body          ; A = $FF a key is pending (B / C / D / E / HL kept)
+                or      a
+                jr      z, co_out
+                ld      hl, (KEY_GETPNT)
+                ld      a, (hl)             ; the pending key, NOT taken
+                jp      co_ctl2
+co_out:
+                pop     hl
+                ret
                 ds      $4FB8 - $, $00  ; pad up to the pinned $4FB8 SFIRST entry
 sfirst:
                 jp      sfirst_body     ; -> free-tail: find FIRST matching dir entry (M19)
@@ -661,6 +689,21 @@ dsl_cmp:
                 ret     z                   ; the drive already holds it: silent
                 ld      (hl),a
                 jp      dsl_prompt          ; D-COPYSLOW step 3 S2: the prompt moved to $747B's fill (room)
+; co_ctl2 -- co_ctl's tail (D-CTLOUTPUT, in front of $4FB8 for room): A = the pending key, HL pushed.
+co_ctl2:
+                cp      $13
+                jr      nz, co_c            ; not ^S
+                push    bc
+                call    cinl_key            ; take the ^S (cinl_key: CHGET, the BIOS paged in; B := the key)
+                call    cinl_key            ; wait for the next key; it is eaten
+                pop     bc
+                cp      $03
+                jr      z, co_brk           ; ^S then ^C: abort
+                jp      co_out
+co_c:           cp      $03
+                jp      nz, co_out          ; any other key: left in the buffer
+                call    cinl_key            ; take the ^C
+co_brk:         jp      cc_break            ; `^C`, then the warm boot -- the line input's ^C
                 ds      $509F - $, $00  ; pad up to the pinned $509F DSKRST entry (M22a)
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry (M22a; was via

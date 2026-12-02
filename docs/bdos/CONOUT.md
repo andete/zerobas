@@ -82,10 +82,24 @@ zerobas: A matches on all 256 [XM 0–255], and the [X9] record matches on both 
 
 ## 3. Console checks during output
 
-**[A]** Not measured yet:
-- whether CONOUT looks at the keyboard (Ctrl-S pause, Ctrl-C abort, the STOP key / Ctrl-STOP);
-- whether it echoes to the printer when Ctrl-P is on;
-- what happens to an ordinary key typed during output (kept for the next read, or lost).
+**[M]** (D-CTLOUTPUT, 2026-12-02: `TYPE` of a 200-line file at A>, a key typed while the lines print --
+[`probes/disk/disk_probe_ctlout.py`](../../probes/disk/disk_probe_ctlout.py), `make ctlout-acceptance`;
+[`scratchpad/AE_ctlout_fix2.out`](../../scratchpad/AE_ctlout_fix2.out)). The output side looks at the keyboard, as CP/M's
+console output: a PENDING key is examined before a character goes out.
+- **Ctrl-C** stops the command: `^C` at the cursor, then the warm boot -- A> on the next line.
+- **Ctrl-S** pauses: the output waits for the next key, and that key is EATEN (a SPACE or an `x` resumes and is not
+  seen again; the prompt after is clean). A **Ctrl-C** as that key stops the command, as above.
+- **Any other key** stays in the buffer: it is the next line's first character (`A>x` after the file).
+- **Ctrl-P** (printer echo on, set at the line input) sends the output to the printer too (dosctl's `dirp` row).
+
+zerobas does the same since D-CTLOUTPUT (disk/kernel.asm `co_ctl`): the check runs for output from OUTSIDE the disk
+ROM under MSX-DOS -- not for the line input's own echo, where Ctrl-S is stored and shown as `^S` (D-BUFINCTL) -- and
+not on DIRIO's raw output. A key typed while zerobas reads the disk (before TYPE prints) can still be lost: its reads
+mask interrupts (D-FDCDI), where the CF-3300 keeps it.
+
+**[A]** The STOP key / Ctrl-STOP during output; whether STROUT ($09) checks per character (STROUT.md); a Ctrl-S
+pause measured once on the CF-3300 as shorter than the 3 s between the keys when the keys came during the file's
+READ (scratchpad/AE_ctlout1.out) -- not relied on.
 
 ## 4. The logical column ($F237)
 
@@ -178,8 +192,7 @@ CF-3300 writes B at CSRX 9 and zerobas at 5; the cursor after B is 10 against 6 
   - **[A]** The interrupt state (EI / DI) on return.
   - **[A]** The stack: the caller's stack or the BDOS's own, and how deep.
 - **The console:**
-  - **[A]** §3: Ctrl-S / Ctrl-C / Ctrl-P / STOP during CONOUT, and an ordinary key typed during
-    output.
+  - **[A]** §3: the STOP key / Ctrl-STOP during CONOUT (Ctrl-C, Ctrl-S, Ctrl-P and an ordinary key: measured, §3).
   - **[A]** CONST / DIRIO input with a key WAITING; only "nothing typed" was measured.
 - **The count's lifecycle beyond one call:**
   - **[A]** Its value at cold boot, after a warm boot (BDOS $00), and after a program returns to

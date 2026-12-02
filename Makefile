@@ -3153,6 +3153,11 @@ allocorder-acceptance: repack-machine $(DISK_TEST_DSK)
 seqwmode-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/seqwmode_acceptance.py
 
+# --- ctlout-acceptance: Ctrl-C / Ctrl-S typed while MSX-DOS prints (`TYPE`), against the CF-3300 (D-CTLOUTPUT) ---
+.PHONY: ctlout-acceptance
+ctlout-acceptance: repack-machine
+	python3 -u probes/disk/disk_probe_ctlout.py
+
 # --- biosvdp-acceptance: the VDP's own R0..R7 after the BIOS mode / screen entries (D-BIOSCONTRACT2) ---
 # biosregs / biosmode compared only the RAM shadows; this reads the chip (openMSX `vdpreg`).
 biosvdp-acceptance: repack-machine

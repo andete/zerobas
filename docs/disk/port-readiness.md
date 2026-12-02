@@ -79,7 +79,7 @@ Philips VG-8020 with a Sony HBD-F1.
    echo on / off ($F23B, and console output goes to the printer while it is on), Ctrl-U and ESC erase the line,
    Ctrl-X drops itself and the next key, Ctrl-R is dropped, Ctrl-E / Ctrl-S are stored and shown as `^E`
    (`make bufinctl-acceptance`, 11 rows; `make dosctl-acceptance`, every row SAME with no pins). BASIC's BUFIN
-   ($F37D) is unchanged and not measured with these keys; Ctrl-C during OUTPUT (CONST) is not measured either.
+   ($F37D) is unchanged and not measured with these keys; Ctrl-C / Ctrl-S during OUTPUT: measured and matched (D-CTLOUTPUT, 2026-12-02 -- docs/bdos/CONOUT.md §3, `make ctlout-acceptance`).
 5. ✅ **END and open disk files** ([D-ENDCLOSE](../../todo/open/D-ENDCLOSE.md)), MEASURED 2026-11-26: the
    references do not split -- the VG-8020 + HBD-F1 and the CF-3300 both close every open file at END, a disk file
    and `CRT:` alike (`make endclose-acceptance`); zerobas keeps them open. The fix is BASIC-side and waits; a

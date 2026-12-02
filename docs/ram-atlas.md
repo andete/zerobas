@@ -29,8 +29,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R |   |  |
-| `$D42B-$D4FA` | 208 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4FB-$D518` | 30 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$D42B-$D4F6` | 204 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D4F7-$D518` | 34 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR |   |  |
 | `$D51F-$D526` | 8 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D527-$D528` | 2 |   | D:R B:DR |   | D:R B:R |   |   | D:R B:R |   |  |
@@ -88,9 +88,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB93-$DB93` | 1 |   | D:R B:MDR |   | D:R | B:MD |   | D:R B:M | B:M |  |
 | `$DB94-$DB96` | 3 |   | D:R B:MD |   | D:R | B:MD |   | D:R B:M | B:M |  |
 | `$DB97-$DB97` | 1 |   | D:R B:MD |   | D:R |   |   | D:R |   |  |
-| `$DB98-$DBA9` | 18 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$DBAA-$DBAD` | 4 |   | D:R |   | D:DR B:D |   |   | D:R |   |  |
-| `$DBAE-$DBAF` | 2 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
+| `$DB98-$DBA7` | 16 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$DBA8-$DBA9` | 2 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$DBAA-$DBAF` | 6 |   | D:R |   | D:DR B:D |   |   | D:MR |   |  |
 | `$DBB0-$DBB1` | 2 |   | D:R |   | D:DR B:DR |   |   | D:MR |   |  |
 | `$DBB2-$DBB3` | 2 |   | D:MR B:M |   | D:MDR B:DR |   |   | D:MR |   |  |
 | `$DBB4-$DBBB` | 8 |   | D:MDR B:MD |   | D:MDR B:MDR |   |   | D:MR |   |  |
@@ -99,7 +99,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DBCC-$DBCF` | 4 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MR |   |  |
 | `$DBD0-$DBD1` | 2 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MR B:M |   |  |
 | `$DBD2-$DBE7` | 22 |   | D:MDR B:M |   | D:MDR B:MDR |   |   | D:MDR B:M |   |  |
-| `$DBE8-$DBEB` | 4 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MDR B:M |   |  |
+| `$DBE8-$DBEB` | 4 |   | D:MDR B:MR |   | D:MDR B:MDR |   |   | D:MDR B:MD |   |  |
 | `$DBEC-$DBED` | 2 |   | D:MDR B:MDR |   | D:MDR B:MDR |   |   | D:MDR B:MD |   |  |
 | `$DBEE-$DBF5` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:MDR B:MD |   |  |
 | `$DBF6-$DBFD` | 8 |   | D:DR B:DR |   | D:DR B:DR |   |   | D:DR B:DR |   |  |
@@ -485,7 +485,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F3F3-$F3F5` | 3 |   |   |   |   |   |   |   |   | QUEUES, GFX_CPHASE |
 | `$F3F6-$F3F6` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:MD B:M | SCNCNT, BD_SCNCNT |
 | `$F3F7-$F3F7` | 1 | B:M | I:M H:M D:M B:M | I:M H:M B:M | I:M H:M D:M B:M | I:M H:M B:M | B:M | H:M D:M B:M | H:M B:M |  |
-| `$F3F8-$F3FB` | 4 |   | D:M B:M |   | D:M B:M | B:M |   | D:M B:M | B:M | PUTPNT, GETPNT |
+| `$F3F8-$F3FB` | 4 |   | D:M B:M |   | D:M B:M | B:M |   | D:M B:M | B:M | PUTPNT, GETPNT, KEY_GETPNT |
 | `$F3FC-$F40E` | 19 |   |   |   |   |   |   | B:M |   | CS120_LOW, CS240_LOW, ACT_LOW, ASPCT1, ASPCT2 |
 | `$F40F-$F413` | 5 |   |   |   |   |   |   |   |   | GFX_DTX, GFX_DTY |
 | `$F414-$F415` | 2 |   |   |   |   |   |   | B:M |   | ERRFLG, LPTPOS |
