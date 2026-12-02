@@ -63,14 +63,11 @@ fdl_marked:
 fat_free_chain:
 fdl_free:
                 ; stop on a non-data cluster (clus < 2, or >= $FF8 end-of-chain).
-                ld      a, h
-                or      a
-                jr      nz, fdl_hi
                 ld      a, l
-                cp      2
-                jr      c, fdl_done         ; cluster 0/1 -> nothing more to free
-                jr      fdl_isdata          ; 2..255 -> data cluster
-fdl_hi:
+                and     $FE
+                or      h
+                jr      z, fdl_done         ; cluster 0/1 -> nothing more to free
+                ld      a, h                ; (D-BLKIOPERCALL's room, 2026-12-02: 4 B)
                 cp      $0F
                 jr      c, fdl_isdata       ; high < $0F -> data (clus < $F00)
                 ld      a, l
