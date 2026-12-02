@@ -10,6 +10,25 @@
       earlier WRBLK left it 1, writes that call's FAT_CURCLUS / WRBLK_CURSEC into this FCB's +28..+31 (wfk_cache, ~8187).
       READ THE LINES FIRST -- the numbers are from the analysis, and the fix may be one `xor a / ld (WRBLK_CURVALID),a`
       moved ahead of the zero-count branch.
+      📏 **MEASURED (2026-12-02; new probes/bios/spec/xbblk12.asm on the `disk` and `cf3300` rows -- two files through one
+      FCB, WRBLK with HL 0 to grow / shrink, ALLOC's free count after each; [AE_xbblk12_disk.out](../../scratchpad/AE_xbblk12_disk.out),
+      [AE_xbblk12_cf3300.out](../../scratchpad/AE_xbblk12_cf3300.out); rounds 1-2 without ALLOC: [AE_xbblk12_r1_disk.out](../../scratchpad/AE_xbblk12_r1_disk.out), [AE_xbblk12_r1_cf3300.out](../../scratchpad/AE_xbblk12_r1_cf3300.out)) -- BIGGER
+      THAN FILED.** Free clusters (713 on the empty disk) and the FCB after each call:
+        step (HL 0)               VG-8020 + NMS 1200 / CF-3300              zerobas
+        B empty -> 100 B          a cluster allocated: +26 6, free 708      NO cluster: +26 0, free 709; then RDBLK
+                                                                            of B's 100 B answers A 1 (nothing read)
+        B 100 -> 3000 B           grown to 3 clusters: free 706             nothing allocated: free 709
+        A 4096 -> 6000 B          grown to 6 clusters: free 704             nothing allocated: free 709
+        A 6000 -> 1500 B          VG: freed to 2 (708); CF-3300: NOT freed  freed (711) -- the VG-8020's
+                                  (706) -- the references SPLIT
+        +28..+31 after each       the FIRST cluster and index 0 (6/0, 2/0)  stale: the last WRBLK's (5/3, 0/3)
+      🔮 "the stale cache": HIT; "the CF leaves +28 0": MISS (it resets to the first cluster); the missing allocation
+      was not predicted -- a file grown by HL 0 reads back NOTHING here, a size with no chain. RE-TIERED: stays TIER 3, now
+      a data error, not only a cache. The shrink split (does the CF-3300 free at FCLOSE?) is not measured; zerobas keeps
+      the VG-8020's.
+      ➡️ FIX: (1) the zero path GROWS the chain to cover the new size, allocating the first cluster of an empty file
+      (+26); (2) after any HL 0 call, +28 := +26 and +30 := 0 (not the CURVALID cache -- which also closes the filed
+      staleness).
       FIXED 2026-12-02 (unit-tested, NOT yet gated on the machine): MEASURED first on both references (VG-8020 +
       NMS 1200, CF-3300): an HL-0 GROW allocates the chain the new size needs (empty -> 100 B: one cluster, +26 = it;
       100 -> 3000: 3; 4 clusters -> 6000: 6) -- zerobas allocated nothing -- and after EVERY HL-0 call both leave
@@ -21,3 +40,11 @@
       disk full. wzp_seed (disk/pageenv.asm) writes +28..+31 and clears WRBLK_CURVALID; the CURVALID := 0 at the
       head of wrblk_body moved ABOVE the zero-count branch. tests/test_wrblk_zero_grow.py (11 checks fail on the old
       ROM). STILL OPEN: the black-box re-run of the probe on zerobas (bdos-acceptance style), then close.
+      ✅ **MEASURED ON THE MACHINE AFTER THE FIX (2026-12-02; xbblk12 on both rows, [AE_xbblk12_fix_disk.out](../../scratchpad/AE_xbblk12_fix_disk.out),
+      [AE_xbblk12_fix_cf3300.out](../../scratchpad/AE_xbblk12_fix_cf3300.out)):** zerobas's free counts, +26 and +28..+31 now equal the VG-8020's in
+      every case (708 / 706 / 704 / 708; B's +26 6 and the cache 6/0, A's 2/0) and RDBLK reads B's 100 bytes (A 0);
+      against the CF-3300 only the shrink's count differs (the references' split). 🔮 "zerobas = the VG-8020 on every
+      decoded field": HIT. Now round 12 of docs/bdos/BLOCKS.md (probes/bios/spec/xbblk_rules.py; runs
+      scratchpad/XBBLK12_run1.out / _run2.out): R-BK-ZEROGROW (A 0, the cache at the first cluster, the grows allocate
+      708 / 706 / 704, the read) and R-BK-FCB12 (the FCB the same on both references) -- both hold on the references and
+      on zerobas; the shrink's split declared UNSTABLE. spec-live re-runs them every gate.

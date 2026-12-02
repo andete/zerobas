@@ -107,10 +107,10 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $4022 | `(jp basent_body)` | no BDOS function named | disk/init.asm:61 |
 | $4025 | `k_4025` | no BDOS function named | disk/init.asm:63 |
 | $402D | `(jp k_402D)` | no BDOS function named | disk/init.asm:69 |
-| $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm:123 |
-| $41FD | `(jp k_41FD)` | no BDOS function named | disk/pageenv.asm:136 |
-| $4217 | `(BR_MAININ equ INT_H_HIRAM + (br_ma)` | no BDOS function named | disk/pageenv.asm:148 |
-| $4257 | `?` | no BDOS function named | disk/pageenv.asm:257 |
+| $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm:150 |
+| $41FD | `(jp k_41FD)` | no BDOS function named | disk/pageenv.asm:163 |
+| $4217 | `(BR_MAININ equ INT_H_HIRAM + (br_ma)` | no BDOS function named | disk/pageenv.asm:175 |
+| $4257 | `?` | no BDOS function named | disk/pageenv.asm:284 |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm:241 |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm:278 |
 | $43A4 | `fdc_write_phys` | no BDOS function named | disk/driver.asm:286 |
@@ -130,7 +130,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47B2 | `(jp k_47B2)` | no BDOS function named | disk/fat.asm:359 |
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm:379 |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm:392 |
-| $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm:1350 |
+| $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm:1373 |
 | $4E4B | `(jp k_4E4B)` | no BDOS function named | disk/kernel.asm:119 |
 | $4EDE | `(jp k_4EDE)` | no BDOS function named | disk/kernel.asm:232 |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm:427 |
@@ -162,9 +162,9 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm:3654 |
 | $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm:4094 |
 | $607B | `(jp k_607B)` | BDOS $0C CPMVER: exercised | disk/kernel.asm:4214 |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8233 |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8650 |
-| $782B | `(jp k_782B)` | no BDOS function named | disk/kernel.asm:8736 |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8252 |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8669 |
+| $782B | `(jp k_782B)` | no BDOS function named | disk/kernel.asm:8755 |
 | $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm:938 |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm:942 |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm:955 |
