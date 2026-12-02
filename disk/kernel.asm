@@ -4331,7 +4331,9 @@ fsz_t:
 ; size := max(old, new_RR*RS); RR += HL_REQUESTED (not actual -- the write-side
 ; advance asymmetry vs RDBLK's actual-based advance); return A=0, HL = the
 ; ORIGINAL requested count (preserved, carries no result). HL=0 is a size-only
-; call: RR-at-or-past-EOF just bumps the size field (no data, no chain change);
+; call (no data written): RR-at-or-past-EOF sets the size field AND grows the
+; chain to hold it (D-WRBLK0STALE, 2026-12-02 -- it used to leave the chain alone:
+; a size with no clusters behind it; wzp_grow below);
 ; RR-before-EOF is the SHRINK path, which stock gets wrong (leaves the FAT
 ; inconsistent -> a later FCLOSE fails) -- signed off (§6 Q3) to do the SANE
 ; thing instead: free the tail chain + EOF-mark so FCLOSE keeps succeeding. This
@@ -4381,6 +4383,12 @@ wrblk_rs_ok:
                 ld      (WRBLK_REC), hl
                 ld      a, (ix+35)
                 ld      (WRBLK_REC + 2), a
+                ; D-WRBLK0STALE (2026-12-02): the iterator is cleared HERE, ahead of the
+                ; zero-count branch -- it was cleared below it, so the zero path inherited
+                ; the PREVIOUS WRBLK's cursor (another file's, possibly) and wrblk_fcb_keep
+                ; stamped it into this FCB's +28..+31. Moved, not added: 0 B.
+                xor     a
+                ld      (WRBLK_CURVALID), a
                 ; HL_requested == 0 ? -> size-only / shrink path (no per-record loop)
                 ld      hl, (WRBLK_REQ)
                 ld      a, h
@@ -4418,8 +4426,8 @@ wm16_no:
                 jr      nz, wm16_lp
                 ld      (WRBLK_CNT), hl
                 call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
-                xor     a
-                ld      (WRBLK_CURVALID), a
+                                            ; (WRBLK_CURVALID := 0 moved above the zero-count
+                                            ; branch, D-WRBLK0STALE)
 wrblk_loop:
                 ld      hl, (WRBLK_CNT)
                 ld      a, h
@@ -4493,21 +4501,32 @@ wrblk_loop_done:
                 jr      wzp_dirupdate       ; D-DISKREREAD (2026-11-26): wzp_dirupdate's tail is this
                                             ; one, byte for byte, 7 B
 wrblk_zero_path:
-                ; HL_requested == 0: compute target := RR (unchanged) * RS, then either
-                ; grow-or-hold (target >= old size) or shrink (target < old size). RR
-                ; itself is NOT advanced (+= 0, a no-op) per [LANDED-A].
+                ; HL_requested == 0: compute target := RR (unchanged) * RS, then hold
+                ; (target == old size), grow (target > old size) or shrink (target < old
+                ; size). RR itself is NOT advanced (+= 0, a no-op) per [LANDED-A].
+                ; 🔴 D-WRBLK0STALE (2026-12-02): the GROW ALLOCATES. This said "grow-or-hold
+                ; (no chain change)" and did exactly that: a size with no chain behind it
+                ; (an empty file set to 100 B kept +26 = 0, and RDBLK of its 100 bytes read
+                ; nothing, A = 1). Measured on the VG-8020 + NMS 1200 and the CF-3300: both
+                ; allocate the chain the new size needs (empty -> 100 B: one cluster; 100 ->
+                ; 3000: 3; a 4-cluster file -> 6000: 6), and both leave +28/+29 = +26, +30/+31
+                ; = 0 after EVERY HL-0 call, grow, hold or shrink (wzp_seed).
                 call    wrblk_mul_rr_rs     ; WRBLK_MULACC := (ix+33..35, = RR unchanged) * RS
                 call    mulacc_cmp          ; WRBLK_MULACC vs FAT_FILESIZE (Cy = below)
 wzp_decided:
                 jr      c, wzp_shrink       ; MULACC < FAT_FILESIZE -> shrink path
-                call    wrblk_size_max      ; MULACC >= old size -> grow-or-hold (no chain change)
-                call    wrblk_set_wrfirst
-                jr      wzp_dirupdate
+                call    wrblk_size_max      ; MULACC >= old size: BDOS_WRBYTES := it; Z = equal
+                                            ; (its ldir keeps Z and Cy = 0)
+                call    nz, wzp_grow        ; grown: the chain to ceil(size / cluster) clusters
+                jp      c, wrblk_full       ; disk full mid-grow: A = 1, as the record path's
+                jr      wzp_keep
 wzp_shrink:
                 call    wrblk_shrink        ; frees the tail chain + EOF-marks; sets
                                             ; BDOS_WRBYTES itself (not via wrblk_size_max)
                 jr      c, wrblk_ioerr2
-                call    wrblk_set_wrfirst
+wzp_keep:
+                call    wzp_seed            ; BDOS_WRFIRST, +28..+31 := first cluster / 0
+                                            ; (disk/pageenv.asm, for room)
 wzp_dirupdate:
                 ; D-WRBLKTRUNC (2026-11-10): the FCB, NOT the entry. This wrote the entry
                 ; (the new size) and left FCB +16..19 at the OLD one, and FCLOSE writes the

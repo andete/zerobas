@@ -120,6 +120,33 @@ dft_get:
                 ld      a, (hl)
                 or      a                   ; CF clear
                 ret
+; wzp_seed -- D-WRBLK0STALE (2026-12-02): the end of every WRBLK with HL = 0 (wrblk_zero_path,
+; disk/kernel.asm), grow, hold or shrink: BDOS_WRFIRST := FAT_FIRSTCLUS (wrblk_set_wrfirst), and
+; the FCB's cluster cache +28/+29 := that first cluster, +30/+31 := 0 -- what the VG-8020 + NMS 1200
+; and the CF-3300 both leave (measured 2026-12-02). WRBLK_CURVALID := 0, so wrblk_fcb_keep, next,
+; keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
+wzp_seed:
+                call    wrblk_set_wrfirst   ; HL = FAT_FIRSTCLUS
+                ld      (ix+28), l
+                ld      (ix+29), h
+                xor     a
+                ld      (ix+30), a
+                ld      (ix+31), a
+                ld      (WRBLK_CURVALID), a
+                ret
+; wzg_pos -- wzp_grow's tail (disk/fat.asm, for room). In BC = the sector-in-file of the new
+; size's last byte. The walk to it is the record path's own (wrblk_position_sec -> wrblk_seek /
+; the empty file's head walk -> wrblk_read_or_extend_sector -> wroe_ext): it allocates the
+; clusters the chain lacks, the first one into FAT_FIRSTCLUS, in the FAT image (img_flush writes
+; it at the call's end, rrnd_finish). WRBLK_REC := 0 and WRBLK_CNT := $FFFF are wroe_read's
+; "this pass writes whole sectors" -- so no data sector is READ on the way, and none is written
+; (the new clusters keep whatever the disk held, as the references' do). Out Cy = 1 disk full / I/O.
+wzg_pos:
+                ld      hl, 0
+                ld      (WRBLK_REC), hl     ; on a sector boundary
+                dec     hl
+                ld      (WRBLK_CNT), hl     ; >= 512 bytes "to write"
+                jp      wrblk_position_sec
                 ds      $41EF - $, $00      ; pad (frees the old table tail + callf_body jp)
 k_41EF:
                 jp      cpmver_body         ; $41EF: BDOS $0C CPMVER canonical entry (M22a)

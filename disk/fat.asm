@@ -1347,6 +1347,29 @@ a0_ix:
                 ret
 ; (f0_fill -- FCB #0 for a LOAD / SAVE-family statement -- sits in front of $8000, disk/runtime.asm: S6c
 ; needed this region's bytes for din_open.)
+; wzp_grow -- D-WRBLK0STALE (2026-12-02): WRBLK with HL = 0 to a size past the old one
+; (wrblk_zero_path, disk/kernel.asm) grows the chain to ceil(size / cluster bytes) clusters, as
+; the VG-8020 + NMS 1200 and the CF-3300 do: BC := (size - 1) >> 9, the sector holding the last
+; byte, and wzg_pos (disk/pageenv.asm) walks there, extending. Size > the old one >= 0, so
+; size - 1 does not wrap. A size of 16 MB or more is disk full (wh_full drops this call's return
+; and answers A = 1, wrblk_huge's exit) -- no floppy holds it, and the sector would not fit in BC.
+;   in: WRBLK_MULACC = the new size; IX = the FCB; the file's state from wrblk_fcbstate
+;   out: Cy = 1 disk full / I/O (the caller's `jp c, wrblk_full`)
+wzp_grow:
+                ld      a, (WRBLK_MULACC + 3)
+                or      a
+                jp      nz, wh_full         ; >= 16 MB
+                ld      hl, (WRBLK_MULACC + 1)
+                ld      a, (WRBLK_MULACC)
+                sub     1                   ; Cy = the low byte borrows
+                jr      nc, wzg_nb
+                dec     hl                  ; HL = (size - 1) >> 8
+wzg_nb:
+                srl     h
+                rr      l                   ; HL = (size - 1) >> 9
+                ld      b, h
+                ld      c, l
+                jp      wzg_pos
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz
