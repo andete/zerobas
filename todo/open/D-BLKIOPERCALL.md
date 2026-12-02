@@ -45,6 +45,12 @@
         in the WRBLK call -- D-WPFILE matched the CF-3300's per-call answers) and DOSL-D7 lost data in its WRBLK
         truncation sequence. ➡️ The design: hold only a call's LAST sector (write the others before moving on), and
         meet write-protect inside the call (the CF-3300's), then DOSL-D7's truncate path.
+      📏 **THE CF-3300 HOLDS A PARTIAL SECTOR ACROSS CALLS (2026-12-02):** 4 WRBLK calls of ONE 128 B record each into
+        one sector (BDOSXG `--op calls --count 1 --count2 4 --recsz 128`): the CF-3300 issues NO FDC command during
+        the four calls; zerobas reads and writes the sector every call (8 commands) ([`AE_fdcseq_partial.out`](../../scratchpad/AE_fdcseq_partial.out);
+        predicted "the CF-3300 writes it once": hit, and harder -- not at all until later). So the hold is the
+        reference's. ➡️ Before building it: how BDOSXW's write-protect row (WRBLK on a protected disk) still meets
+        the handler where the CF-3300 does -- read BDOSXW's record order against D-WPFILE's per-call table.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
