@@ -18,3 +18,6 @@
         ([`AE_rr2_wrrnd.out`](../../scratchpad/AE_rr2_wrrnd.out), [`AE_rr2_wrblk.out`](../../scratchpad/AE_rr2_wrblk.out); predicted: hit). ⚠️ "HL = A" and "HL = 1" coincide on the one row (a full disk,
         A 1); an I/O error's L is unmeasured.
       ➡️ LEFT: (3) DSKFMT's B on a protected disk (unseparable: every choice has 9 sectors a track); (4) an image gate.
+      🔨 **(4) DONE (2026-12-02): bdos-acceptance gates the IMAGE.** IMAGE_ROWS (disk_bdos_acceptance.py): the capture keeps
+        both machines' written copies (`--keep-disks`) and probes/disk/img_cmp.py must find them byte-identical. Rows
+        BDOSXG-TWICE, -WRBLK, -WRRND, -GROW -- all SAME ([`AE_imgrows.out`](../../scratchpad/AE_imgrows.out)). Left: (3) only.

@@ -49,6 +49,9 @@ import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
 import omsx_preflight  # noqa: E402
+import probe_tmp  # noqa: E402  (D-REFUSALREGS (4): the kept images under the project's temp root)
+_zbs.path.insert(0, _zbo.path.dirname(_zbo.path.abspath(__file__)))
+from omsx_session import STOCK_MACHINE  # noqa: E402
 
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -97,6 +100,12 @@ EXERCISERS = [
     # This row sees the registers and the FCB; the IMAGE is compared by hand (disk_probe_diff --keep-disks +
     # probes/disk/img_cmp.py) until the gate runs that too.
     ("BDOSXG-TWICE", "build_bdosxg_disk.py", ("--op", "twice", "--free", "2", "--count", "2", "--count2", "8")),
+    # D-REFUSALREGS (4) (2026-12-02): the full-disk refusals, gated ON THE IMAGE too (IMAGE_ROWS) -- the CF-3300 claims
+    # nothing; zerobas left lost clusters before D-FULLWRITE. Each row's two written images must be byte-identical.
+    ("BDOSXG-WRBLK", "build_bdosxg_disk.py", ("--op", "wrblk", "--free", "2", "--count", "8")),
+    ("BDOSXG-WRRND", "build_bdosxg_disk.py", ("--op", "wrrnd", "--free", "2", "--count", "8")),
+    ("BDOSXG-GROW", "build_bdosxg_disk.py", ("--op", "wrblk", "--free", "2", "--count", "0", "--recsz", "128",
+                                             "--wrr", "40")),
     # BDOSXT (D-DISKCONTRACT gap 11, 2026-11-17): SDATE / STIME with valid and invalid input,
     # each read back by GDATE / GTIME -- 13 ten-byte rows.
     ("BDOSXT", "build_bdosxt_disk.py"),
@@ -372,6 +381,26 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
     return True, "screen (not gated)"
 
 
+# D-REFUSALREGS (4) (2026-12-02): rows whose WRITTEN IMAGES are compared too -- the capture keeps each machine's copy
+# (disk_probe_diff --keep-disks) and probes/disk/img_cmp.py must find them byte-identical (rc 0).
+IMAGE_ROWS = {"BDOSXG-TWICE", "BDOSXG-WRBLK", "BDOSXG-WRRND", "BDOSXG-GROW"}
+
+
+def image_gate(argv: list[str], keep: str) -> tuple[bool, str]:
+    src = next((argv[i + 1] for i, a in enumerate(argv) if a == "--diska"), None)
+    imgs = sorted(os.listdir(keep)) if os.path.isdir(keep) else []
+    if not src or len(imgs) != 2:
+        return False, f"IMAGE: expected 2 kept images in {keep}, found {imgs}"
+    ref = next((f for f in imgs if f == STOCK_MACHINE + ".dsk"), None)
+    ours = next((f for f in imgs if f != ref), None)
+    if not ref:
+        return False, f"IMAGE: no {STOCK_MACHINE}.dsk among {imgs}"
+    proc = subprocess.run(["python3", os.path.join(HERE, "img_cmp.py"), src, os.path.join(keep, ref),
+                           os.path.join(keep, ours)], capture_output=True, text=True)
+    last = (proc.stdout.strip().splitlines() or ["(no output)"])[-1]
+    return proc.returncode == 0, f"IMAGE: {last}"
+
+
 def run_probe(argv: list[str]) -> tuple[int, str]:
     proc = subprocess.run(omsx_preflight.guarded(["python3"] + argv), cwd=ROOT, capture_output=True, text=True)
     return proc.returncode, proc.stdout + proc.stderr
@@ -427,8 +456,19 @@ def main() -> int:
                 print(f"  PLAN  {label}: {' '.join(argv)}")
                 continue
             total += 1
+            keep = ""
+            if name in IMAGE_ROWS and mode == "capture":
+                keep = probe_tmp.tmp(f"accimg_{name}")
+                shutil.rmtree(keep, ignore_errors=True)
+                os.makedirs(keep)
+                argv = argv + ["--keep-disks", keep]
             rc, out = run_probe(argv)
             ok, why = gate(name, mode, rc, out, argv)
+            if ok and keep:
+                ok, iwhy = image_gate(argv, keep)
+                why = f"{why}; {iwhy}"
+            if keep:
+                shutil.rmtree(keep, ignore_errors=True)
             print(f"  {'PASS' if ok else 'FAIL'}  {label}: {why}")
             if ok:
                 passed += 1
