@@ -1,0 +1,18 @@
+Ok
+NEW
+Ok
+10 CLEAR 200,&HCFFF:FOR I=0 TO 511:POKE
+&HD200+I,&HAA:NEXT
+20 FOR I=0 TO 24:READ X:POKE &HD000+I,X:
+NEXT
+30 DEFUSR=&HD000:Q=USR(0)
+50 PRINT "[R F";PEEK(&HD106) AND 1;" A";
+PEEK(&HD107);" B";PEEK(&HD105);"]"
+60 DATA 55,1,249,1,17,208,7,33,0,210,62,
+0,205,68,1,245,237,67,4,209,225,34,6,209
+,201
+RUN
+[R F 1  A 8  B 1 ]
+Ok
+color   auto    goto    list    run
+refcache: 0 hit, 1 miss, 1 stored

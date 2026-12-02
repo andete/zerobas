@@ -1,0 +1,8 @@
+ROW write_nodisk CF=[R F 1  A 2  B 1 ] ZB=[R F 1  A 2  B 1 ] sector 13: SAME (CF not written) SAME
+ROW write_far   CF=None ZB=[R F 1  A 2  B 1 ] NO-READING
+ROW write_multi CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] sector 13: SAME (CF written) SAME
+ROW read_multi  CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] SAME
+ROW write_media CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] sector 13: SAME (CF not written) SAME
+ROW read_media  CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] SAME
+INSTRUMENT FAULT: the CF-3300 gave no reading
+refcache: 0 hit, 12 miss, 12 stored

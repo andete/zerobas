@@ -172,3 +172,8 @@
         --swap-at) + BDOSXW `--waitkey` (CONIN before record 2): SFIRST on the emptied drive -- the CF-3300 calls the
         handler on "not ready" 6+ times in one SFIRST, ours twice and answers $FF -> **D-EMPTYDRV** (tier 3). Left of
         gap 2: the exact count and FOPEN / RDSEQ / WRSEQ there (D-EMPTYDRV), Abort as a gated row, CRC / seek / RNF.
+      📏 **GAP 3, 2026-12-02:** phydioerr-acceptance gained six rows -- write_nodisk, write_far, write_multi (3 sectors),
+        read_multi, write_media (C $F8 on a $F9 disk), read_media: five SAME as the CF-3300 (incl. the multi-sector write
+        landing byte-for-byte and the $F8 write NOT hitting logical sector 13 on either); write_far differs -> D-DSKIOCYLW
+        (tier 6, pinned). ([`AE_g3_phydio.out`](../../scratchpad/AE_g3_phydio.out), [`AE_g3_phydio_all.out`](../../scratchpad/AE_g3_phydio_all.out)) Left of gap 3: where a $F8 write DOES land (its
+        physical side / track on both), multi-sector writes across a cylinder.

@@ -16,6 +16,8 @@ sector in both images afterwards.
   write_wp     the same write to a READ-ONLY image file -- openMSX mounts it write-protected
   read_nodisk  sector 0 with NO disk in the drive
   read_far     sector 2000 of a 1440-sector disk
+  (gap 3, 2026-12-02) write_nodisk / write_far / write_multi (3 sectors) / write_media (C $F8 on a $F9 disk), and
+  read_multi / read_media as their read-side controls
 
     python3 -u probes/disk/disk_probe_phydioerr.py [ROW ...]   (`make phydioerr-acceptance`)
 Exit 0 all SAME; 1 a divergence; 2 the CF-3300 gave no reading.
@@ -40,7 +42,12 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
         "read_nodisk": (False, 0, None), "read_far": (False, 2000, "rw"),
         # the boundary (read_far split CF A=2 / ZB A=8): which rule does the CF-3300 use?
         "read_last": (False, 1439, "rw"), "read_1440": (False, 1440, "rw"),
-        "read_1500": (False, 1500, "rw"), "read_ffff": (False, 0xFFFF, "rw")}
+        "read_1500": (False, 1500, "rw"), "read_ffff": (False, 0xFFFF, "rw"),
+        # D-DISKCONTRACT gap 3 (2026-12-02): the WRITE side's error paths and multi-sector transfers -- a row may carry
+        # (..., sectors, media byte); the default is 1 sector, media $F9
+        "write_nodisk": (True, 13, None), "write_far": (True, 2000, "rw"),
+        "write_multi": (True, 13, "rw", 3), "read_multi": (False, 13, "rw", 3),
+        "write_media": (True, 13, "rw", 1, 0xF8), "read_media": (False, 0, "rw", 1, 0xF8)}
 
 
 # KNOWN, PINNED divergences (filed TODO D-DSKIOCYL, TIER 6): a sector on a cylinder past the
@@ -49,21 +56,28 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
 # Both sides' readings are PINNED: a change on either side fails the row.
 # FIXED 2026-11-26 (disk/driver.asm dskio_head: a track >= 80 answers 2 at once) -- the pins dropped; a pin set
 # here again is a new KNOWN difference (scratchpad/AE_dskiocyl1.out).
-KNOWN = {}
+KNOWN = {
+    # D-DSKIOCYLW (2026-12-02), PINNED: a WRITE past the last cylinder -- the CF-3300 answers A = 8 (record not found)
+    # after a long wait (~40 s emulated: no reading within the 25 s window), zerobas A = 2 at once (dskio_head's
+    # D-DSKIOCYL rule answers 2 for a track >= 80 in BOTH directions; the CF-3300's READ there is 2, its write 8).
+    "write_far": ("[R F 1  A 8  B 1 ]", "[R F 1  A 2  B 1 ]"),
+}
+# rows the CF-3300 takes longer than the default 25 s over (write_far: scratchpad/AE_g3_writefar_cf.out)
+RUN_GAP = {"write_far": 60.0}
 
 
-def stub(write, sector):
-    # or a | scf / ld bc,$01F9 (B 1, C $F9) / ld de,SECTOR / ld hl,$D200 / ld a,0 /
+def stub(write, sector, count=1, media=0xF9):
+    # or a | scf / ld bc,COUNT*256+MEDIA (B the sectors, C the media byte) / ld de,SECTOR / ld hl,$D200 / ld a,0 /
     # call PHYDIO / push af / ld ($D104),bc / pop hl / ld ($D106),hl / ret
-    return [0x37 if write else 0xB7, 0x01, 0xF9, 0x01, 0x11, sector & 255, sector >> 8,
+    return [0x37 if write else 0xB7, 0x01, media, count, 0x11, sector & 255, sector >> 8,
             0x21, 0x00, 0xD2, 0x3E, 0x00, 0xCD, PHYDIO & 255, PHYDIO >> 8, 0xF5,
             0xED, 0x43, 0x04, 0xD1, 0xE1, 0x22, 0x06, 0xD1, 0xC9]
 
 
-def prog(write, sector):
-    s = stub(write, sector)
+def prog(write, sector, count=1, media=0xF9):
+    s = stub(write, sector, count, media)
     fill = "&HAA" if write else "0"
-    return ["NEW", f"10 CLEAR 200,&HCFFF:FOR I=0 TO 511:POKE &HD200+I,{fill}:NEXT",
+    return ["NEW", f"10 CLEAR 200,&HCFFF:FOR I=0 TO {512 * count - 1}:POKE &HD200+I,{fill}:NEXT",
             f"20 FOR I=0 TO {len(s) - 1}:READ X:POKE &HD000+I,X:NEXT",
             "30 DEFUSR=&HD000:Q=USR(0)",
             '50 PRINT "[R F";PEEK(&HD106) AND 1;" A";PEEK(&HD107);" B";PEEK(&HD105);"]"',
@@ -82,11 +96,11 @@ def image(tag, kind):
     return path
 
 
-def read(machine, tag, write, sector, kind):
+def read(machine, tag, write, sector, kind, count=1, media=0xF9, run_gap=25.0):
     dsk = image(tag, kind)
-    scr = omsx_repl.run_cases(machine, [("direct", prog(write, sector))], batch=False,
+    scr = omsx_repl.run_cases(machine, [("direct", prog(write, sector, count, media))], batch=False,
                               diska=dsk, reset=("", "SCREEN 0:WIDTH 40"), step=3.0,
-                              run_gap=25.0)[0] or ""
+                              run_gap=run_gap)[0] or ""
     rows = [scr[i:i + 40].strip() for i in range(0, len(scr), 40)]
     reg = next((r for r in rows if r.startswith("[R")), None)
     err = next((r for r in rows if "rror" in r or "ffline" in r or "rotect" in r), None)
@@ -95,7 +109,7 @@ def read(machine, tag, write, sector, kind):
     if dsk and write:
         with open(dsk, "rb") as f:
             f.seek(sector * 512)
-            sec = f.read(512)
+            sec = f.read(512 * count)
     return got, sec
 
 
@@ -103,8 +117,9 @@ def main():
     only = sys.argv[1:] or list(ROWS)
     bad = blind = 0
     for name in only:
-        write, sector, kind = ROWS[name]
-        got = {side: read(m, f"{side}_{name}", write, sector, kind)
+        write, sector, kind, *more = ROWS[name]
+        count = more[0] if more else 1
+        got = {side: read(m, f"{side}_{name}", write, sector, kind, *more, run_gap=RUN_GAP.get(name, 25.0))
                for side, m in (("CF", REF), ("ZB", OURS))}
         if got["CF"][0] is None:
             verdict, blind = "NO-READING", blind + 1
@@ -113,14 +128,14 @@ def main():
             img = ""
             if write:
                 img_same = got["CF"][1] == got["ZB"][1]
-                fill = got["CF"][1] is not None and got["CF"][1] == b"\xAA" * 512
+                fill = got["CF"][1] is not None and got["CF"][1] == b"\xAA" * (512 * count)
                 img = f" sector {sector}: {'SAME' if img_same else 'DIFFERS'}" \
                       f" (CF {'written' if fill else 'not written'})"
                 same = same and img_same
             verdict = "SAME" if same else "DIVERGES"
             if name in KNOWN:
                 same = (got["CF"][0], got["ZB"][0]) == KNOWN[name]
-                verdict = "KNOWN (D-DSKIOCYL, pinned)" if same else "DIVERGES (the pin moved)"
+                verdict = "KNOWN (D-DSKIOCYLW, pinned)" if same else "DIVERGES (the pin moved)"
             bad += not same
             print(f"ROW {name:11} CF={got['CF'][0]} ZB={got['ZB'][0]}{img} {verdict}", flush=True)
             continue
