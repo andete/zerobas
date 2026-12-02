@@ -281,17 +281,17 @@ ALLOWLIST = {
         # TWICE -- WRBLK, FCLOSE (its WRSEQ only fills its buffer) -- zerobas THREE times: WRSEQ too (it writes
         # through). (b), FCLOSE's second entry write, FIXED 2026-12-02 -- the pins shrank 17 -> 10
         # (scratchpad/AE_wpfb_xw_bytes.out). Every BDOS return agrees. Absolute: they follow the capture block,
-        # regs $0290. The pins: the handler slots' function bytes (+7), slot 2 and the call count.
-        0x02B7: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02BF: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C1: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C2: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C3: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C4: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C5: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        # regs $0297 (since --wrseq-n). The pins: the handler slots' function bytes (+7), slot 2 and the call count.
+        0x02BE: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
         0x02C6: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02C7: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
-        0x02E0: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C8: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C9: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02CA: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02CB: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02CC: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02CD: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02CE: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02E7: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
     },
     "BDOSX8": {
         # Item 5 (WRSEQ FCB position write-back). The post-WRSEQ FCB position (+12

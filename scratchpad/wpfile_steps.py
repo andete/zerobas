@@ -4,7 +4,7 @@
 """D-WPFILE (2026-12-02): WHICH call makes which failing write on a write-protected disk -- BDOSXW with records
 dropped (build_bdosxw_disk.py --steps), both machines. Prints, per variant, each side's handler calls as the BDOS
 function in progress (slot +7) and the BDOS returns' A. Black box: our program, its own capture block.
-    python3 -u scratchpad/wpfile_steps.py [STEPS ...]      (default 1,1,0,1 1,0,1,1 1,0,0,1 1,1,1,1)
+    python3 -u scratchpad/wpfile_steps.py [STEPS[:N] ...]  (default 1,1,0,1 1,0,1,1 1,0,0,1 1,1,1,1; N WRSEQs)
 """
 import os
 import re
@@ -24,14 +24,16 @@ def calls(head: bytes) -> str:
     return f"handler {len(hc)}: {', '.join(hc) or '-'}   returns {rets}"
 
 
-for steps in sys.argv[1:] or ["1,1,0,1", "1,0,1,1", "1,0,0,1", "1,1,1,1"]:
-    out = f"/tmp/zerobas_wpfile_{steps.replace(',', '')}.dsk"
+for arg in sys.argv[1:] or ["1,1,0,1", "1,0,1,1", "1,0,0,1", "1,1,1,1"]:
+    steps, _, n = arg.partition(":")               # STEPS[:N] -- N WRSEQs in record 1 (--wrseq-n)
+    out = f"/tmp/zerobas_wpfile_{steps.replace(',', '')}_{n or 1}.dsk"
     b = subprocess.run([sys.executable, os.path.join(REPO, "probes", "disk", "build_bdosxw_disk.py"),
-                        "--dos-disk", DOS, "--out", out, "--steps", steps], capture_output=True, text=True, check=True)
+                        "--dos-disk", DOS, "--out", out, "--steps", steps, "--wrseq-n", n or "1"],
+                       capture_output=True, text=True, check=True)
     cmd = re.search(r"python3 (probes/disk/disk_probe_diff\.py capture .*)$", b.stdout, re.M).group(1).split()
     r = subprocess.run([sys.executable, "-u"] + cmd, cwd=REPO, capture_output=True, text=True, timeout=900)
     heads = dict(re.findall(r"head (stock|ours)\s*:\s*([0-9A-F ]+)", r.stdout))
-    print(f"== steps {steps}")
+    print(f"== steps {steps}, {n or 1} WRSEQ(s)")
     for side in ("stock", "ours"):
         h = bytes.fromhex(heads.get(side, "").replace(" ", ""))
         print(f"   {side:5s} " + (calls(h) if len(h) >= 64 else "NO READING"))

@@ -59,3 +59,15 @@
         (scratchpad/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](../../scratchpad/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
         ➡️ (a) next: what the CF-3300 does on a sector CHANGE between WRSEQs (and with Retry) before designing a
         write-back buffer.
+      📏 **(a) THE CF-3300's RULE, MEASURED (2026-12-02).** BDOSXW gained `--wrseq-n` (record 1 is N WRSEQs;
+        wpfile_steps.py takes STEPS:N): WRSEQ x N, then FCLOSE, write-protected, Ignore --
+        N = 2 and 4: the CF-3300's handler calls FCLOSE, FCLOSE (2) ([`AE_wpfile_wrseqn.out`](../../scratchpad/AE_wpfile_wrseqn.out));
+        N = 5 (the 5th record crosses into the file's 2nd sector): WRSEQ, FCLOSE, FCLOSE (3)
+        ([`AE_wpfile_wrseq5_stock.out`](../../scratchpad/AE_wpfile_wrseq5_stock.out), the stock alone -- ours, writing through, makes 6 calls and trips the program's
+        hang guard, as predicted). 🔮 "the dirty sector goes out when the writes LEAVE it": HIT. So the CF-3300: WRSEQ
+        fills a buffered sector; moving to another sector writes the dirty one (its error surfaces at THAT WRSEQ);
+        FCLOSE writes a dirty one, then the entry. Ours writes every record through.
+        ⛔ **A RULING IS NEEDED before (a) is built** (asked 2026-12-02): a write-back sector for WRSEQ changes what
+        a program that never closes keeps (the CF-3300 loses its last sector; ours keeps it), needs ROM room the disk
+        ROM does not have (16 B usable), and flush points beyond FCLOSE (a read of the same file, another file, a disk
+        swap, DSKIO direct, MSX-DOS's warm boot) that each need measuring.

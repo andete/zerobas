@@ -1,0 +1,9 @@
+== steps 1,1,0,1, 2 WRSEQ(s)
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 3: WRSEQ, WRSEQ, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,1,0,1, 4 WRSEQ(s)
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 4: WRSEQ, WRSEQ, WRSEQ, WRSEQ   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,1,0,1, 5 WRSEQ(s)
+   stock NO READING
+   ours  NO READING

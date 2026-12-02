@@ -5,7 +5,7 @@
 ; program sees it through the BDOS. BDOSXE covers FMAKE / WRABS / RDABS; this one opens a file the
 ; protected disk ALREADY holds (WPFILE.DAT, 1024 B, put there by build_bdosxw_disk.py) and writes to it:
 ;   record 0: $0F FOPEN  "WPFILE  DAT"     -- a read: no error expected
-;   record 1: $15 WRSEQ  128 B from wrpat  -- may only fill a buffer (where does the error surface?)
+;   record 1: $15 WRSEQ  128 B from wrpat, `wrseq_n` times (--wrseq-n) -- may only fill a buffer
 ;   record 2: $26 WRBLK  512 B (record size 1, random record 0)
 ;   record 3: $10 FCLOSE                   -- the directory write-back
 ; The handler is BDOSXE's (its entry registers per call, the answer from `answers`, default Ignore).
@@ -58,6 +58,7 @@ skip0:
                 ld      de, wrpat
                 ld      c, $1A                  ; SETDTA
                 call    BDOS
+wsq_again:                                      ; D-WPFILE (a): WRSEQ `wrseq_n` times (--wrseq-n; default 1)
                 ld      c, $15
                 ld      de, fcb
                 ld      ix, regs+1*8
@@ -68,6 +69,9 @@ skip0:
                 pop     ix
                 ld      (ix+0), $15
                 call    snap
+                ld      hl, wrseq_n
+                dec     (hl)
+                jr      nz, wsq_again           ; record 1 keeps the LAST WRSEQ's return
 skip1:
                 ld      a, (steps+2)        ; the builder can drop a record (--steps)
                 or      a
@@ -224,6 +228,7 @@ hcell:          dw      handler
 hptr:           dw      hrec
 hsave:          dw      0
 curfn:          db      0                       ; the BDOS function a record is calling (handler slot +7)
+wrseq_n:        db      1                       ; WRSEQs in record 1 (builder-patched, --wrseq-n)
 steps:          db      1, 1, 1, 1               ; per record: 0 = skip it (builder-patched, --steps)
 answers:        db      0, 0, 0, 0, 0, 0        ; per call: 0 Ignore, 1 Retry (builder-patched)
 fcb:            ds      37
