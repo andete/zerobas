@@ -12,3 +12,7 @@
         (predicted: R-BK-FSIZE holds, ROUND4 loses its FSIZE cases -- hit). BLOCKS.md rendered, its row narrowed.
       ➡️ LEFT: WRZER's +14 (XK4 12: $0180 -> $0100 on the references) -- first measure whether WRZER's own write reads
         the record size before clearing it.
+      ⚠️ **WRZER's half is NOT SEPARATED (2026-12-02):** after the FSIZE fix XK4 12's +14 matches on both rows -- but
+        XK4 runs an FSIZE before case 12's WRZER, so +14 was already 0 when WRZER ran: the row cannot tell "WRZER clears
+        +14" from "FSIZE cleared it first". (A `ld (ix+14),0` at WRZER's end changed no rule and was taken out.) The
+        separating case: WRZER over a record size $0180 with no FSIZE before it -- a new XBBLK case.
