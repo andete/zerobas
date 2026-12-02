@@ -377,13 +377,8 @@ fat_find:
                 ld      (FAT_NAMEPTR), hl
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
 ff_secloop:
-                call    dirrem_z
-                jr      z, ff_notfound      ; scanned every root sector
-                ld      de, (FAT_DIRSEC)
-                call    rs_mbuf             ; D-WPFILE (a) S1: the directory into $EB95, as the CF-3300 (its $ED95
-                ret     c                   ; keeps file data: scratchpad/AE_wpfile_bufs.out); propagate FDC error
-                ld      hl, FAT_MBUF
-                ld      b, 16               ; 512 / 32 entries per sector
+                call    dir_ldm             ; the next root sector in FAT_MBUF (D-WPFILE (a) S1: $EB95, as the CF-3300),
+                ret     c                   ; HL / B for its 16 entries; Cy: every sector scanned (A 0) or an FDC error
 ff_entloop:
                 push    bc
                 push    hl
@@ -410,6 +405,19 @@ ff_endmark:
                 pop     bc
 ff_notfound:
                 scf
+                ret
+; dir_ldm -- D-DISKCARVE (2026-12-02): fat_find's and fat_dir_create's root-sector step, which stood twice. Cy = 1
+; when every root sector is scanned (dirrem_z: A 0, HL 0, Z -- what ff_notfound / fdcr_full returned) or the read
+; failed; else Cy 0, the sector FAT_DIRSEC in FAT_MBUF, HL = FAT_MBUF, B = 16 entries.
+dir_ldm:
+                call    dirrem_z
+                scf
+                ret     z
+                ld      de, (FAT_DIRSEC)
+                call    rs_mbuf
+                ret     c
+                ld      hl, FAT_MBUF
+                ld      b, 16
                 ret
 ff_found:
                 pop     hl                  ; HL = directory entry
@@ -974,13 +982,8 @@ fat_dir_create:
                 ld      (FAT_NAMEPTR), hl
                 call    fat_dir_start       ; DIRSEC / DIRREM: the whole root
 fdcr_secloop:
-                call    dirrem_z
-                jr      z, fdcr_full        ; no slot in any root sector
-                ld      de, (FAT_DIRSEC)
-                call    rs_mbuf
+                call    dir_ldm             ; Cy: no slot in any root sector, or an FDC error
                 ret     c
-                ld      hl, FAT_MBUF
-                ld      b, 16               ; 16 entries per 512-byte sector
 fdcr_entloop:
                 push    bc
                 push    hl
@@ -1031,9 +1034,6 @@ fdir_wrback:                                ; (fat_dir_update's tail too: carve 
                 jp      fws_mbuf            ; D-DISKREREAD (2026-11-26): a tail jump, 3 B -- dc_result's
                                             ; success exit is `xor a` (A = 0, Z, Cy = 0), exactly what
                                             ; the `or a` made; its error exit is the same Cy = 1
-fdcr_full:
-                scf
-                ret
 
 ; dir_stamp_date — a directory entry's +22..25 := time 0, date 0821h. 🔴 Joost
 ; 2026-10-01, "Stamp as 3300": 0821h is 1984-01-01, MSX-DOS's default date -- the

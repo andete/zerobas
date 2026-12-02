@@ -9,7 +9,7 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 ## Slice D -- basic/fat-prim-body.inc (all in the $75A5 region): ~56 B proposed
 | # | site | change | B | status |
 |---|---|---|---|---|
-| 1 | ff_secloop / fdcr_secloop | shared `dir_ldm` helper (dirrem_z, rs_mbuf, FAT_MBUF, b=16) | 11 | open |
+| 1 | ff_secloop / fdcr_secloop | shared `dir_ldm` helper (dirrem_z, rs_mbuf, FAT_MBUF, b=16) | 11 | APPLIED +11 (fdcr_full gone with it) |
 | 2 | fat_alloc_cluster's start | `ld a,h / or l / jr nz,fac_next / inc hl` | 7 | APPLIED +7 |
 | 3 | ff_entloop | name first (nc_ptr leaves HL = entry+11), then the attribute | 6 | APPLIED +6 |
 | 4 | fat_write_fat_entry | FAT_PARITY -> push af / pop af | 5 | open |
@@ -29,7 +29,7 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | # | site | change | B | region | status |
 |---|---|---|---|---|---|
 | 1 | hcc_entry | `call` a label on wrblk_fcbstate's identical 13-byte run | 10 | $5C11 | open |
-| 2 | wpe_adv loop | reuse wpe_walk (`ld b,h / ld c,l / jr wpe_walk`) | 9 | $75A5 | open |
+| 2 | wpe_adv loop | reuse wpe_walk (`ld b,h / ld c,l / jr wpe_walk`) | 9 | $75A5 | SKIPPED: tests/test_img_flush.py's later fat_mount runs away with it, passes without it (the exit's BC / DE matter to some path; not traced) |
 | 3 | `jp k_4E4B` / `k_4EDE` / `k_5FE5` / `k_607B` | `ret` at the pin (they all end at the shared `ret`) | 8 | 2 each | open |
 | 4 | hkf_raise / hdg_raise | `jp` to fat.asm dsl_bcheck's identical `ld ix,raise_error / jp calbak` | 8 | $53A7, $5E10 | open |
 | 5 | hsy_err | `jp dwr_raise_a` (a label on dwr's `ld (DISKOP_ERR),a`) | 7 | $5FE5 | open |
