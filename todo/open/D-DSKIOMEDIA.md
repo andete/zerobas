@@ -10,3 +10,12 @@
       all. PINNED in disk_probe_phydioerr.py's KNOWN.
       ➡️ Which media bytes the CF-3300 takes ($F8..$FF? $F0?) -- a row per byte -- then dskio's check in front of
       the drive test (disk/driver.asm), answering 12.
+      📏 **The rule (2026-12-02, scratchpad/media_sweep.py over disk_probe_phydioerr's read(), ZEROBAS_REFCACHE=0):**
+        PHYDIO READ of sector 0 with C = $00, $EE, $F0..$FF: the CF-3300 refuses every byte BELOW $F8 -- [R F 1 A 12
+        B 1], with B as asked -- and reads with each of $F8..$FF; zerobas reads with all 18 ([`AE_media_sweep.out`](../../scratchpad/AE_media_sweep.out);
+        predicted "below $F8 refused": hit). 
+      🔬 **Where, from our source:** dskio's own `cp $F8` (disk/driver.asm) is a FEATURE for zerobas's internal callers --
+        fat-prim passes C 0, "not a media ID, keep DSK_MEDIA" -- so the refusal belongs on the PUBLIC path only:
+        dskio_ext (disk/kernel.asm, the $4010 entry: nothing in zerobas calls $4010). ~12 B there (push af / ld a,c /
+        cp $F8 / jr c / pop af; the refusal: pop af / ld a,12 / scf / ret), and its region (before $4FB8) has 0 B --
+        a carve first, or dskio_ext moved whole into room.
