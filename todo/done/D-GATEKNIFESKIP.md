@@ -1,4 +1,4 @@
-- [ ] **D-GATEKNIFESKIP — A DOCS / PROBE-ONLY GATE RE-PINS THE KNIVES AND RUNS THE WHOLE UNIT SUITE: ~15-20 MIN FOR A STATIC**
+- [x] **D-GATEKNIFESKIP — A DOCS / PROBE-ONLY GATE RE-PINS THE KNIVES AND RUNS THE WHOLE UNIT SUITE: ~15-20 MIN FOR A STATIC**
       🎚️ TIER 2 — reasonable time (the gate's own wall time; filed 2026-11-17 at Joost's request).
       🤖 **AUTONOMOUS** — measured on the STATIC gate of 9152f845, a commit whose only delta from a FULL-green tree was
       the generated docs/tier-status.md:
@@ -32,3 +32,8 @@
       ⏱ The prose units take about 55 serial seconds (tiers-md-check 34 s), plus the warm-up build, against about
       280 s for STATIC. This is an estimate: no gate_wt run of the tier yet. Of the last 150 single commits on main,
       9 qualified; most loop commits carry a spec page or a run file.
+      📏 **THE FIRST REAL RUN (2026-12-02): `tools/gate_wt.py --tier docs` on ca8787eb1** (a prose-only range: a
+        todo item and a citation-number refresh): GREEN, **63 s wall** -- 5 s build + repack, 57 s of prose units
+        (gate_wt's own log; not committed -- the docs tier refuses run files) -- against ~280 s for the day's STATIC gates. 🔮 The estimate "~55 s of units plus the
+        warm-up build": hit.
+      ✅ **CLOSED 2026-12-02** -- (1) the knife skip and (2) the docs tier both landed, the tier now measured.
