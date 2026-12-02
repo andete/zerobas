@@ -39,3 +39,8 @@
       (d) the UNKNOWNs listed in each triage file. ✅ 2026-11-23: OUTDLP's $85 / $FF conversion is the JAPANESE
           machines' (the CF-3300, a Japanese MSX1, converts as the HB-F900), not the MSX2's; WRTPSG's R7 bit 7 is the
           MSX2s' PSG (bits 7 / 6 read 1 / 0 through the ports too -- probes/bios/spec/xpsgr7.asm), R-WP-REG holds.
+          ✅ 2026-12-02: the disk triage's "SDATE month 6 -> 4" -- new probes/bios/spec/xbsys4.asm (SDATE 2025-m-15 + GDATE,
+          every month) on the three MSX2s: GDATE returns each month as set, weekday right ([AE_xbsys4_run1.out](../../scratchpad/AE_xbsys4_run1.out),
+          [AE_xbsys4_run2.out](../../scratchpad/AE_xbsys4_run2.out)); 🔮 "SDATE is clean, the stamp is not": HIT. It is the FILE STAMP path
+          (still UNKNOWN: SDATE 06-15 then FMAKE and the entry, next). The same probe on the disk and cf3300 rows is round 4 of
+          docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../scratchpad/XBSYS4_run1.out), [XBSYS4_run2.out](../../scratchpad/XBSYS4_run2.out)).

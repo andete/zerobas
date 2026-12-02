@@ -25,15 +25,19 @@ FN2 = ["SDATE23", "GDATE23", "SDATE13", "GDATE23B", "SDATEM0", "SDATED0", "SDATE
 # (run file, row, group, names, record length)
 RUNS = [("XBSYS1_run1.out", "D", "XS", FN, 15), ("XBSYS1_run2.out", "C", "XS", FN, 15),
         ("XBSYS2_run1.out", "D", "XS2", FN2, 23), ("XBSYS2_run2.out", "C", "XS2", FN2, 23),
-        ("XBSYS3_run1.out", "D", "XS3", None, 15), ("XBSYS3_run2.out", "C", "XS3", None, 15)]
+        ("XBSYS3_run1.out", "D", "XS3", None, 15), ("XBSYS3_run2.out", "C", "XS3", None, 15),
+        ("XBSYS4_run1.out", "D", "XS4", None, 23), ("XBSYS4_run2.out", "C", "XS4", None, 23)]
 # round 3: (name, function, what it sets / expects) -- the date's weekday from the calendar, never a reading
 X3 = [("SD", (2026, 12, 1), True), ("GD", (2026, 12, 1), None), ("SD", (1999, 13, 1), False), ("GD", (2026, 12, 1), None),
       ("SD", (2026, 1, 32), False), ("GD", (2026, 12, 1), None), ("SD", (2026, 11, 31), False),
       ("GD", (2026, 12, 1), None), ("SD", (2026, 12, 31), True), ("SD", (2026, 1, 1), True), ("GD", (2026, 1, 1), None),
       ("ST", (23, 59, 59), True), ("SELDSK1", None, None), ("DSKRST", None, None), ("CURDRV0", None, None)]
+# round 4 (D-MSX1ON2, 2026-12-02): SDATE 2025-m-15 then GDATE, months 2..12 (probes/bios/spec/xbsys4.asm)
+X4 = [x for m in range(2, 13) for x in (("SD", (2025, m, 15), True), ("GD", (2025, m, 15), None))]
 OUTPUTS = {"XS": ["a", "f", "b", "c", "d", "e", "h", "l", "iff", "ix", "iy", "dta"]}
 OUTPUTS["XS2"] = OUTPUTS["XS"] + ["atix", "atiy"]
 OUTPUTS["XS3"] = OUTPUTS["XS"]
+OUTPUTS["XS4"] = OUTPUTS["XS"]
 _cache = {}
 
 
@@ -42,7 +46,8 @@ def cases():
         return _cache["d"]
     d = {"ref": [], "zb": []}
     for run, row, src, names, n in RUNS:
-        names = names or [x[0] for x in X3]
+        xs = X4 if src == "XS4" else X3
+        names = names or [x[0] for x in xs]
         t = open(os.path.join(ROOT, "scratchpad", run)).read()
         for who, key in (("ref", "ref"), ("zb", "ours")):
             b = bytes.fromhex(re.search(rf"CAP {key}\s*:\s*([0-9a-fA-F]+)", t).group(1))
@@ -54,8 +59,8 @@ def cases():
                        ix=(r[9] << 8) | r[10], iy=(r[11] << 8) | r[12], dta=(r[13] << 8) | r[14])
                 if src == "XS2":
                     c.atix, c.atiy = list(r[15:19]), list(r[19:23])
-                if src == "XS3":
-                    c.arg, c.ok = X3[i][1], X3[i][2]
+                if src in ("XS3", "XS4"):
+                    c.arg, c.ok = xs[i][1], xs[i][2]
                 d[who].append(c)
     _cache["d"] = d
     return d
@@ -109,6 +114,12 @@ RULES = [
          "length. The edges 2026-12-31 and 2026-01-01 are accepted (A 0), and STIME takes 23:59:59 (A 0).",
          lambda c: c.src == "XS3" and c.fn in ("SD", "GD", "ST"),
          lambda c: (c.a == (0 if c.ok else 0xFF)) if c.fn in ("SD", "ST")
+         else (hl(c), c.d, c.e, c.a) == (c.arg[0], c.arg[1], c.arg[2], (date(*c.arg).weekday() + 1) % 7)),
+    Rule("R-BS-DATE4", S1, "Round 4: SDATE of the 15th of EVERY month 2..12 of 2025 is accepted (A 0), and GDATE then "
+         "returns that date, A its day of the week (2025-06-15: 0, a Sunday; 2025-12-15: 1, a Monday) -- the month is "
+         "stored as set, June included (the MSX2s' file stamp of June read April: not SDATE's doing, D-MSX1ON2).",
+         lambda c: c.src == "XS4",
+         lambda c: (c.a == 0) if c.fn == "SD"
          else (hl(c), c.d, c.e, c.a) == (c.arg[0], c.arg[1], c.arg[2], (date(*c.arg).weekday() + 1) % 7)),
     Rule("R-BS-DSKRST3", S1, "DSKRST makes drive A current whatever E is (E 1, after SELDSK 1: CURDRV 0).",
          lambda c: c.src == "XS3" and c.fn in ("SELDSK1", "DSKRST", "CURDRV0"),
