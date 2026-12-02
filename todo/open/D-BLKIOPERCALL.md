@@ -2,6 +2,13 @@
       REWRITES THE DIRECTORY: 3.1× (read) AND 8.7× (write) THE CF-3300 ON 32 KB
       (filed 2026-10-01 with D-WRBLKSEEK)**
       🎚️ TIER 5 — on-par speed: inside T2's 10×, so this is the ratio, not the rung.
+      📏 **RE-MEASURED 2026-12-02** ([`AE_blkio_1202.out`](../../scratchpad/AE_blkio_1202.out), `make wrblkalt-acceptance`): **the 32 KB SEEK read 15.75 s
+      against 14.65 (1.08x; it was 3.1x), the 32 KB WSEEK write 81.00 s against 30.95 (2.6x; it was 6.3x)**; the plain
+      write, RDBLK and RDRND reads are at or under the CF-3300's (7.35 / 7.30 / 11.45 s against 9.65 / 9.10 / 10.00).
+      D-COPYSLOW (the RAM FAT image, the FAT and the entry at FCLOSE) and D-WPFILE (a) S1-S4 did it. 🔮 Predicted
+      "write ~2x, read better": the read HIT (more than predicted), the write MISSED (2.6x). What is left is the WSEEK
+      write: each WRBLK re-reads and writes its data sector -- the held-sector design WRSEQ got (DBUF_DIRTY) is the
+      lever for WRBLK too. The headline below (3.1x / 8.7x) is the 11-08 state.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
