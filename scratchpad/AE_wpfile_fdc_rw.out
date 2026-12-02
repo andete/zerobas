@@ -1,0 +1,17 @@
+== CF-3300 (National_CF-3300), steps 1,0,1,1 WRITABLE
+   FOPEN  READ  track  0 sector 8 side-latch 7F
+   FOPEN  READ  track  0 sector 9 side-latch 7F
+   FOPEN  READ  track  0 sector 1 side-latch 7F
+   FCLOSE WRITE track  0 sector 1 side-latch 7F
+   FCLOSE READ  track  0 sector 1 side-latch 7F
+   the image after: WPFILE.DAT 1024 B, its first sector = neither
+== ours (National_CF-3300_ZEROBASDISK), steps 1,0,1,1 WRITABLE
+   FOPEN  READ  track  0 sector 8 side-latch 7F
+   FOPEN  READ  track  0 sector 9 side-latch 7F
+   FOPEN  READ  track  0 sector 1 side-latch 7F
+   WRBLK  WRITE track 38 sector 3 side-latch 7F
+   FCLOSE READ  track  0 sector 1 side-latch 7F
+   FCLOSE READ  track  0 sector 1 side-latch 7F
+   FCLOSE WRITE track  0 sector 1 side-latch 7F
+   FCLOSE WRITE track  0 sector 1 side-latch 7F
+   the image after: WPFILE.DAT 1024 B, its first sector = neither

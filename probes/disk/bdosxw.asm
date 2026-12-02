@@ -34,6 +34,9 @@ start:
                 ld      hl, hcell
                 ld      (DISKVE), hl            ; our handler, through the published cell
 
+                ld      a, (steps+0)        ; the builder can drop a record (--steps)
+                or      a
+                jr      z, skip0
                 ; --- record 0: $0F FOPEN the file the protected disk holds ---
                 ld      hl, name_wpfile
                 call    fillfcb_named
@@ -47,6 +50,10 @@ start:
                 pop     ix
                 ld      (ix+0), $0F
                 call    snap
+skip0:
+                ld      a, (steps+1)        ; the builder can drop a record (--steps)
+                or      a
+                jr      z, skip1
                 ; --- record 1: $15 WRSEQ 128 B from wrpat ---
                 ld      de, wrpat
                 ld      c, $1A                  ; SETDTA
@@ -61,6 +68,10 @@ start:
                 pop     ix
                 ld      (ix+0), $15
                 call    snap
+skip1:
+                ld      a, (steps+2)        ; the builder can drop a record (--steps)
+                or      a
+                jr      z, skip2
                 ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 ---
                 ld      hl, 1
                 ld      (fcb+14), hl            ; record size
@@ -78,6 +89,10 @@ start:
                 pop     ix
                 ld      (ix+0), $26
                 call    snap
+skip2:
+                ld      a, (steps+3)        ; the builder can drop a record (--steps)
+                or      a
+                jr      z, skip3
                 ; --- record 3: $10 FCLOSE ---
                 ld      c, $10
                 ld      de, fcb
@@ -89,6 +104,7 @@ start:
                 pop     ix
                 ld      (ix+0), $10
                 call    snap
+skip3:
 done:
                 jr      done                    ; self-loop; capture --at <done>
 
@@ -208,6 +224,7 @@ hcell:          dw      handler
 hptr:           dw      hrec
 hsave:          dw      0
 curfn:          db      0                       ; the BDOS function a record is calling (handler slot +7)
+steps:          db      1, 1, 1, 1               ; per record: 0 = skip it (builder-patched, --steps)
 answers:        db      0, 0, 0, 0, 0, 0        ; per call: 0 Ignore, 1 Retry (builder-patched)
 fcb:            ds      37
 regs:           ds      4*8

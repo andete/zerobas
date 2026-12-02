@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""D-WPFILE (2026-12-02): WHICH call makes which failing write on a write-protected disk -- BDOSXW with records
+dropped (build_bdosxw_disk.py --steps), both machines. Prints, per variant, each side's handler calls as the BDOS
+function in progress (slot +7) and the BDOS returns' A. Black box: our program, its own capture block.
+    python3 -u scratchpad/wpfile_steps.py [STEPS ...]      (default 1,1,0,1 1,0,1,1 1,0,0,1 1,1,1,1)
+"""
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOS = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
+NAMES = {0x0F: "FOPEN", 0x15: "WRSEQ", 0x26: "WRBLK", 0x10: "FCLOSE"}
+
+
+def calls(head: bytes) -> str:
+    recs = [head[i * 8:(i + 1) * 8] for i in range(4)]
+    rets = " ".join(f"{NAMES.get(r[0], '-')}:A={r[1]:02X}" for r in recs if r[0])
+    slots = [head[32 + i * 8:32 + (i + 1) * 8] for i in range(6)]
+    hc = [NAMES.get(s[7], f"?{s[7]:02X}") for s in slots if any(s)]
+    return f"handler {len(hc)}: {', '.join(hc) or '-'}   returns {rets}"
+
+
+for steps in sys.argv[1:] or ["1,1,0,1", "1,0,1,1", "1,0,0,1", "1,1,1,1"]:
+    out = f"/tmp/zerobas_wpfile_{steps.replace(',', '')}.dsk"
+    b = subprocess.run([sys.executable, os.path.join(REPO, "probes", "disk", "build_bdosxw_disk.py"),
+                        "--dos-disk", DOS, "--out", out, "--steps", steps], capture_output=True, text=True, check=True)
+    cmd = re.search(r"python3 (probes/disk/disk_probe_diff\.py capture .*)$", b.stdout, re.M).group(1).split()
+    r = subprocess.run([sys.executable, "-u"] + cmd, cwd=REPO, capture_output=True, text=True, timeout=900)
+    heads = dict(re.findall(r"head (stock|ours)\s*:\s*([0-9A-F ]+)", r.stdout))
+    print(f"== steps {steps}")
+    for side in ("stock", "ours"):
+        h = bytes.fromhex(heads.get(side, "").replace(" ", ""))
+        print(f"   {side:5s} " + (calls(h) if len(h) >= 64 else "NO READING"))

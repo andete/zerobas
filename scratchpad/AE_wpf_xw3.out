@@ -1,0 +1,21 @@
+ours: National_CF-3300_ZEROBASDISK (omsx_session default)
+
+===== BDOSXW (build_bdosxw_disk.py) =====
+  FAIL  BDOSXW capture 0x0290:0x5a: BYTE DIFF (16 UNEXCUSED: 02B7, 02BF, 02C1, 02C2, 02C3, 02C5, 02C6, 02C7 (+8 more); 1 allowlisted; regs: AF)
+    --- probe tail ---
+    02C7: stock=00 ours=10
+    02C9: stock=00 ours=01
+    02CA: stock=00 ours=01
+    02CB: stock=00 ours=02
+    02CC: stock=00 ours=5B
+    02CD: stock=00 ours=01
+    02CE: stock=00 ours=BE
+    02CF: stock=00 ours=10
+    02E0: stock=02 ours=04
+    diff runs: 02B7, 02BF, 02C1-02C7, 02C9-02CF, 02E0
+
+  register diffs: AF
+
+===== BDOSX acceptance: 0/1 gated differentials converged (0 screen skipped) =====
+DIVERGENCE — the BDOS surface no longer matches stock:
+  - BDOSXW capture 0x0290:0x5a: BYTE DIFF (16 UNEXCUSED: 02B7, 02BF, 02C1, 02C2, 02C3, 02C5, 02C6, 02C7 (+8 more); 1 allowlisted; regs: AF)

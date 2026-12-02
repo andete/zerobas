@@ -29,7 +29,7 @@ import probe_tmp  # noqa: E402  (every scratch file under the project's temp roo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "bdosxw.asm")
-SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0")
+SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0", "steps")
 
 
 def assemble(tmp_dir: str) -> tuple[bytes, dict]:
@@ -48,11 +48,13 @@ def assemble(tmp_dir: str) -> tuple[bytes, dict]:
     return open(com, "rb").read(), addrs
 
 
-def build(dos_src: str, out: str, tmp_dir: str, answers=()) -> dict:
+def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=()) -> dict:
     com_bytes, addrs = assemble(tmp_dir)
     com = bytearray(com_bytes)
     for i, a in enumerate(answers):             # the handler's answer per call (0 / 1)
         com[addrs["answers"] - 0x100 + i] = a
+    for i, a in enumerate(steps):               # 0 = skip record i (D-WPFILE: which call makes which write)
+        com[addrs["steps"] - 0x100 + i] = a
     com_bytes = bytes(com)
     if os.path.exists(out):                       # a previous run left it read-only
         os.chmod(out, stat.S_IRUSR | stat.S_IWUSR)
@@ -80,9 +82,11 @@ def main() -> int:
     ap.add_argument("--out", default=os.path.join(probe_tmp.BASE, "zerobas_bdosxw.dsk"))
     ap.add_argument("--tmp-dir", default=probe_tmp.BASE)
     ap.add_argument("--answers", default="", help="the handler's answer per call, e.g. 1,0")
+    ap.add_argument("--steps", default="", help="per record 1 = run / 0 = skip, e.g. 1,1,0,1")
     args = ap.parse_args()
     addrs = build(args.dos_disk, args.out, args.tmp_dir,
-                  [int(x) for x in args.answers.split(",") if x != ""])
+                  [int(x) for x in args.answers.split(",") if x != ""],
+                  [int(x) for x in args.steps.split(",") if x != ""])
     print(f"built {args.out} (read-only)")
     print(f"done = {addrs['done']:#06x}")
     print(f"regs = {addrs['regs']:#06x} ({addrs['len']} B: 4 BDOS returns, 6 handler slots, the count)")

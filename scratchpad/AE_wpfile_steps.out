@@ -1,0 +1,12 @@
+== steps 1,1,0,1
+   stock handler 2: FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+   ours  handler 3: WRSEQ, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 FCLOSE:A=00
+== steps 1,0,1,1
+   stock handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRBLK:A=00 FCLOSE:A=00
+   ours  handler 3: WRBLK, FCLOSE, FCLOSE   returns FOPEN:A=00 WRBLK:A=00 FCLOSE:A=00
+== steps 1,0,0,1
+   stock handler 0: -   returns FOPEN:A=00 FCLOSE:A=00
+   ours  handler 0: -   returns FOPEN:A=00 FCLOSE:A=00
+== steps 1,1,1,1
+   stock handler 2: WRBLK, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRBLK:A=00 FCLOSE:A=00
+   ours  handler 4: WRSEQ, WRBLK, FCLOSE, FCLOSE   returns FOPEN:A=00 WRSEQ:A=00 WRBLK:A=00 FCLOSE:A=00
