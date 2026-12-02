@@ -1,4 +1,4 @@
-- [ ] **BOOTED WITH NO DISK IN THE DRIVE, ZEROBAS GIVES BASIC 116 B LESS THAN THE CF-3300 (D-NODISKHIMEM, found 2026-11-26 by the
+- [x] **BOOTED WITH NO DISK IN THE DRIVE, ZEROBAS GIVES BASIC 116 B LESS THAN THE CF-3300 (D-NODISKHIMEM, found 2026-11-26 by the
       cartridge survey).**
       🎚️ TIER 1 — happy path (Joost 2026-12-02, was 4): a disk machine switched on with no disk -- its date prompt.
       🤖 **AUTONOMOUS** — measured; the guard gate covers the data-disk and DOS boots, not this one.
@@ -37,3 +37,14 @@
       🏗️ **RULED (Joost 2026-12-02): "Harness first, then fix"** -- the central probes/lib answer (or empty disk) first,
         the runners green with it, then the two-line fix, then the FULL battery. And **RE-TIERED TO TIER 1** (Joost:
         "Tier 1") -- switching a disk machine on with an empty drive is the happy path.
+      ✅ **FIXED 2026-12-02 -- harness first, then the fix, as ruled.** HARNESS: probes/lib/omsx_preflight.isolate()
+        (every launch goes through guarded()) adds DATE_ANSWER to a launch of OUR disk-ROM machines
+        (C-BIOS_MSX1_EU_REPACK_DISK, National_CF-3300_ZEROBASDISK) with no `-diska`: a Tcl poll of the name table
+        (VRAM) every 0.1 emulated s types ONE Enter when "Enter date" shows, and gives up after 60 s;
+        ZEROBAS_DATE_PROMPT=keep turns it off (nodiskhimem_probe.py sets it). Selftest arms 5-7. FIX: the two lines
+        (init.asm boot_disk_go `jp c, bd_ask_date`; the `bd_ask_date` label after auto_find's `ret nc`, disk/fat.asm).
+        🔮 "the three suites that went red go green": HIT -- nodisk-acceptance PASS, programs-acceptance 52 programs /
+        0 divergent, bootkey-acceptance PASS ([`AE_ndh_nodisk-acceptance.out`](../../scratchpad/AE_ndh_nodisk-acceptance.out), [`AE_ndh_programs-acceptance.out`](../../scratchpad/AE_ndh_programs-acceptance.out),
+        [`AE_ndh_bootkey-acceptance.out`](../../scratchpad/AE_ndh_bootkey-acceptance.out)). 🔮 "zerobas now reads as the CF-3300 with an empty drive": HIT --
+        [`AE_nodiskhimem_after.out`](../../scratchpad/AE_nodiskhimem_after.out): both at the date prompt with HIMEM $DF93 / MEMSIZ $DD7B / STKTOP $DCB3,
+        every typed line "Invalid date". Gate: FULL (the ruling's last step).

@@ -1,0 +1,30 @@
+GATEWT 68cc3590: worktree /Users/joost/projects/zerobas-gate, tier full
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (5 s)
+--- knives: python3 -u scratchpad/kwknife.py --all
+--- knives: rc=0 (168 s)
+--- fn knives: python3 -u scratchpad/kwknife.py --allfn
+--- fn knives: rc=0 (95 s)
+tape corpus SKIPPED: no main-ROM tree changed (Joost 2026-11-27: the tape corpus only then)
+--- tier sheet (against the re-pinned knives): make -s tiers-md
+--- tier sheet (against the re-pinned knives): rc=0 (34 s)
+(re-pinned scratchpad/kwknife-connected.json: only its "written" stamp moved -- restored)
+--- gate FULL: python3 tools/run_gates.py --full
+--- gate FULL: rc=1 (2281 s)
+--- bdos-acceptance: make -s bdos-acceptance
+--- bdos-acceptance: rc=0 (47 s)
+--- bdos-cfhost-acceptance: make -s bdos-cfhost-acceptance
+--- bdos-cfhost-acceptance: rc=0 (46 s)
+--- bdos-nobasic-acceptance: make -s bdos-nobasic-acceptance
+--- bdos-nobasic-acceptance: rc=0 (50 s)
+--- diskbasic-acceptance: make -s diskbasic-acceptance
+--- diskbasic-acceptance: rc=0 (62 s)
+--- fat-error-acceptance: make -s fat-error-acceptance
+--- fat-error-acceptance: rc=0 (1 s)
+--- input-devices-acceptance: make -s input-devices-acceptance
+--- input-devices-acceptance: rc=0 (18 s)
+--- dskfmt-acceptance CHOICES=1,4: make -s dskfmt-acceptance CHOICES=1,4
+--- dskfmt-acceptance CHOICES=1,4: rc=0 (4 s)
+--- fmtdos-acceptance CHOICES=1,4: make -s fmtdos-acceptance CHOICES=1,4
+--- fmtdos-acceptance CHOICES=1,4: rc=0 (7 s)
+GATEWT 68cc3590 RED: full battery (log /Users/joost/projects/zerobas/scratchpad/gate_wt/68cc3590.log)

@@ -106,7 +106,8 @@ screen and asks `Enter date (M-D-Y):` before Disk BASIC starts — on the VG-802
 with a Philips NMS 1200 disk interface and on the CF-3300 (whose question reads
 year first), and on zerobas since 2026-10-21 (the data disk since 2026-10-23).
 The CF-3300 asks for a disk with no boot code at all, an all-zero image, too,
-and so does zerobas. The keyboard answers as soon as the question shows. The answer takes
+and so does zerobas. So does a machine switched on with its drive EMPTY -- both references, and zerobas since
+2026-12-02 (before, it skipped the question and started Disk BASIC: D-NODISKHIMEM). The keyboard answers as soon as the question shows. The answer takes
 `-`, `/` or `.` between month, day and an optional year (two digits: 80–99 is
 19xx, 00–79 is 20xx; no year keeps the current one); a plain RETURN keeps the
 date; anything else is `Invalid date` and the question again. The answer is the

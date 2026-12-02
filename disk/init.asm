@@ -402,7 +402,8 @@ DOS_RESV_TOP    equ     $DF93   ; top-of-reserved-RAM advertised in DRVTBL+1 (no
 boot_disk:                              ; (the BASENT test is in init, above)
 boot_disk_go:
                 call    boot_rd         ; drive A's sector 0 -> $C000, its signature
-                ret     c               ; no disk / read error -> BASIC
+                jp      c, bd_ask_date  ; no disk / read error -> the DATE, then BASIC (D-NODISKHIMEM:
+                                        ; the CF-3300 and the VG-8020 + NMS 1200 both ask it then)
                 jp      nz, boot_date    ; not a boot disk -> the date, then BASIC
                                         ; (Z: falls into boot_sig_ok, A / F as before)
 boot_sig_ok:

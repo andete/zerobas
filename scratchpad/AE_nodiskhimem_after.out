@@ -1,0 +1,14 @@
+== National_CF-3300
+boot   HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+files0 HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+insert HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+files1 HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+file   HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+screen: LES / Invalid date / Enter date ( - - ):OPEN"T.TXT / " FOR OUTP / Invalid date / Enter date ( - - ):OPEN"T.TXT / " FOR INPU / Invalid date / Enter date ( - - ):
+== C-BIOS_MSX1_EU_REPACK_DISK
+boot   HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+files0 HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+insert HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+files1 HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+file   HIMEM=DF93 MEMSIZ=DD7B STKTOP=DCB3
+screen: valid date / Enter date (M-D-Y):OPEN"T.TXT" FOR OU / TPUT A / Invalid date / Enter date (M-D-Y):OPEN"T.TXT" FOR IN / PUT AS / Invalid date / Enter date (M-D-Y):

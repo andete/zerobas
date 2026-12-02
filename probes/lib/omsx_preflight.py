@@ -370,6 +370,31 @@ AUTORUN_FIX = (
     "  set ::openmsx::auto_run_bp [debug set_bp 0xFF0C 1 \"::openmsx::auto_run_cb $next\"]\n"
     "}")
 
+# 🔴 D-NODISKHIMEM (Joost 2026-12-02: "Harness first, then fix"): a disk machine switched on with its drive EMPTY
+# stops at the disk ROM's DATE PROMPT -- the CF-3300 and the VG-8020 + NMS 1200 both do, and zerobas will (the
+# item's two-line fix). ~93 runners boot zerobas's DISK machine with no `-diska` and type BASIC at once; on such
+# a launch the harness answers the prompt itself: it reads the screen (the name table, VRAM -- never a ROM byte)
+# every 0.1 emulated s until "Enter date" shows, types ONE Enter (both references accept a bare Enter: the date
+# stays), and stops -- or gives up after 60 s, so a machine that never asks costs nothing but the polls. Only
+# OUR disk-ROM machines (a reference's prompt is the runner's own business), only with no `-diska` (a runner
+# that mounts a disk already answers the prompt a disk brings), and not when ZEROBAS_DATE_PROMPT=keep (a probe
+# that wants to SEE the prompt, e.g. scratchpad/nodiskhimem_probe.py). A `reset` re-arms it (an execution trace, as
+# UNARM_HOOK's): the machine boots again, with the drive still empty, and asks again (resetboot-acceptance).
+DATE_ANSWER_MACHINES = ("C-BIOS_MSX1_EU_REPACK_DISK", "National_CF-3300_ZEROBASDISK")
+DATE_ANSWER = (
+    "proc ::__zb_dateans {n} { if {$n <= 0} return; "
+    "if {[debug read memory 0xFCAF] == 0} {set b [expr {[debug read memory 0xF3B3] + 256*[debug read memory 0xF3B4]}]; set w 40} "
+    "else {set b [expr {[debug read memory 0xF3BD] + 256*[debug read memory 0xF3BE]}]; set w 32}; "
+    "if {[string first {Enter date} [debug read_block VRAM $b [expr {$w*24}]]] >= 0} {type \"\\r\"; return}; "
+    "after time 0.1 [list ::__zb_dateans [expr {$n - 1}]] }; "
+    "proc ::__zb_dateans_rearm {args} { after time 0.1 {::__zb_dateans 600} }; "
+    "catch {trace add execution reset leave ::__zb_dateans_rearm}; after time 0.1 {::__zb_dateans 600}")
+
+
+def _wants_date_answer(machine: str, has_diska: bool) -> bool:
+    return (machine in DATE_ANSWER_MACHINES and not has_diska
+            and os.environ.get("ZEROBAS_DATE_PROMPT") != "keep")
+
 
 def isolate(cmd):
     """`cmd` with NO_SAVE and UNARM_HOOK added to every openMSX launch (one naming
@@ -379,12 +404,18 @@ def isolate(cmd):
         if "-machine" not in cmd:
             return cmd
         add = f"-command '{NO_SAVE}' -command '{UNARM_HOOK}' "
+        m = re.search(r"-machine\s+(\S+)", cmd)
+        if m and _wants_date_answer(m.group(1).strip("'\""), "-diska" in cmd.split()):
+            add += f"-command '{DATE_ANSWER}' "
         return cmd.replace("-machine", add + "-machine", 1)
     argv = list(cmd)
     s = [str(a) for a in argv]
     if "-machine" not in s:
         return cmd
     add = ["-command", NO_SAVE, "-command", UNARM_HOOK]
+    mi = s.index("-machine")
+    if mi + 1 < len(s) and _wants_date_answer(s[mi + 1], "-diska" in s):
+        add += ["-command", DATE_ANSWER]
     i = s.index("-machine")
     return argv[:i] + add + argv[i:]
 
@@ -406,6 +437,17 @@ def _selftest() -> int:
           "-command", "set autoruncassettes off", "-cassetteplayer", "t"]),
         ("not an openMSX launch (no -machine): untouched",
          ["python3", "x.py"], ["python3", "x.py"]),
+        ("D-NODISKHIMEM: our DISK machine with no -diska gets the date answer",
+         ["om", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-script", "x"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-command", DATE_ANSWER,
+          "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-script", "x"]),
+        ("...but not with a disk in (-diska): that runner answers the prompt its disk brings",
+         ["om", "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", "d.dsk"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK,
+          "-machine", "C-BIOS_MSX1_EU_REPACK_DISK", "-diska", "d.dsk"]),
+        ("...and not on a reference (its prompt is the runner's business)",
+         ["om", "-machine", "National_CF-3300"],
+         ["om", "-command", NO_SAVE, "-command", UNARM_HOOK, "-machine", "National_CF-3300"]),
         ("a shell string is handled as text",
          "om -machine M -cassetteplayer t.cas",
          f"om -command '{NO_SAVE}' -command '{UNARM_HOOK}' -machine M -cassetteplayer t.cas"),

@@ -19,6 +19,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_preflight  # noqa: E402
+os.environ["ZEROBAS_DATE_PROMPT"] = "keep"   # this probe measures the prompt: the harness must not answer it
 
 SCR = ("if {[debug read memory 0xFCAF] == 0} {set b [expr {[debug read memory 0xF3B3] + 256*[debug read memory 0xF3B4]}]; set w 40} "
        "else {set b [expr {[debug read memory 0xF3BD] + 256*[debug read memory 0xF3BE]}]; set w 32}; "

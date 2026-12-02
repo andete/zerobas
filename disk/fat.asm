@@ -1003,6 +1003,7 @@ boot_date:
                 ; with scratchpad/disklook.py (D-BOOTDATE, the UR-1 row).
                 call    auto_find           ; CF = 0: found
                 ret     nc
+bd_ask_date:                                ; D-NODISKHIMEM: an empty drive enters here (no AUTOEXEC.BAS to look for)
                 ; The VG-8020 + NMS 1200 asks at WIDTH 37 (LINL40 = 37, measured: the
                 ; prompt starts one column further in than at C-BIOS's default 39; the
                 ; CF-3300 asks at 39 -- a style split, the VG-8020's wins, Joost
