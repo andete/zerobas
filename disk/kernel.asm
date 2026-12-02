@@ -5531,8 +5531,8 @@ setrnd_body:
                 ld      hl, 1
                 call    set_rr              ; r0 = 1, r1 = 0
                 call    clr_f306            ; M20 dispatcher-flag rule (A = 0)
-                ld      (ix+36), a          ; r3 -- D-DISKREREAD (2026-11-26): the zero from A
-                                            ; (clr_f306 keeps IX), 1 B
+                                            ; (+36 is LEFT -- D-SETRNDR36 2026-12-02: both references through
+                                            ; $F37D, and the CF-3300 through $0005 too, AE_setrnd_dos.out; 3 B)
                 ld      h, a                ; H = $00
                 ld      a, $25              ; A = L = $25 (MSX-DOS's, measured)
                 ld      l, a

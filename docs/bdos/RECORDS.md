@@ -35,8 +35,8 @@ Through the disk ROM's BDOS entry at $F37D, on a file made on the empty disk:
   zerobas does the same since 2026-12-02 (its directory work moved to $EB95, as the CF-3300's):
   every handler call matches in all 13 variants ([AE_wps4v_steps.out](../../scratchpad/AE_wps4v_steps.out)).
 
-zerobas reads and writes the same records and fills the FCB the same; its SETRND clears +36
-(D-SETRNDR36), and its flags and SETDTA's A differ (D-F37DREGS).
+zerobas reads and writes the same records and fills the FCB the same -- SETRND leaves +36 as the
+references do since D-SETRNDR36 (2026-12-02) -- and its flags and SETDTA's A differ (D-F37DREGS).
 (Writing at the current record past the first extent, and the extent byte, differ: [FILES](FILES.md),
 D-FCBEXTENT.)
 
@@ -78,8 +78,8 @@ the 6-record file over $FF at +34 .. +36, WRSEQ after SETRND, RDSEQ at CR 10, FS
 | **R-BR-SEQ2** Round 2's sequential side: WRSEQ writes the DTA's bytes in ORDER (the read-back of record 0 is case 2's $42, $43, ... -- byte i at offset i); RDSEQ ends at the file's SIZE, not at +15: at CR 3 after WRRND made the file 768 bytes (+15 still 2) it reads (A 0, the never-written record's bytes: UNSTABLE) and CR becomes 4. FOPEN of the 6-record file sets +15 6. | 16 | ✓ | ✓ |
 | **R-BR-RND2** RDRND past the end (RR 6 and 20 on the 6-record file) answers A 1, sets CR to RR and leaves the DTA. WRRND inside the file (RR 1) overwrites that record -- the size stays 768 -- and RDRND 1 reads the new bytes back in order. WRRND 5 grows the file to 768 as in round 1. FCLOSE answers A 0. | 12 | ✓ | ✓ |
 | **R-BR-SIZE2** FSIZE over $FF at +34 .. +36 writes 6 to +33 .. +35 and leaves +36; SETDTA answers A $08. | 4 | ✓ | ✗ 2: XR2 D00, XR2 C00 |
-| **R-BR-SETRND3** Round 3: SETRND sets RR to 1 on an EMPTY file and on a 6-record one too -- not the last record (5), not the size's high byte (3); it writes +34 / +35 0 and LEAVES +36 (poked $FF before). WRSEQ leaves RR (1 after it); RDSEQ at CR 10, past the end, answers A 1 and leaves CR 10; FSIZE on the FCB as FOPEN left it writes only +33 .. +35 (6), leaving +12 .. +32. SETDTA A $08. | 22 | ✓ | ✗ 14: XR3 D00, XR3 D02, XR3 D03, XR3 D04, XR3 D06, XR3 D07 … (+8) |
-| **R-BR-WORK** A and F are the same on both references in every case (F $44 on most; FCLOSE $42 or $93 -- what decides it is not separated; SETRND $00, $44 or $04; SETDTA A $08, F 0). | 92 | ✓ | ✗ 36: XR D00, XR D04, XR D08, XR D09, XR D14, XR C00 … (+30) |
+| **R-BR-SETRND3** Round 3: SETRND sets RR to 1 on an EMPTY file and on a 6-record one too -- not the last record (5), not the size's high byte (3); it writes +34 / +35 0 and LEAVES +36 (poked $FF before). WRSEQ leaves RR (1 after it); RDSEQ at CR 10, past the end, answers A 1 and leaves CR 10; FSIZE on the FCB as FOPEN left it writes only +33 .. +35 (6), leaving +12 .. +32. SETDTA A $08. | 22 | ✓ | ✗ 2: XR3 D00, XR3 C00 |
+| **R-BR-WORK** A and F are the same on both references in every case (F $44 on most; FCLOSE $42 or $93 -- what decides it is not separated; SETRND $00, $44 or $04; SETDTA A $08, F 0). | 92 | ✓ | ✗ 30: XR D00, XR D08, XR D09, XR D14, XR C00, XR C08 … (+24) |
 
 Declared UNSTABLE on the reference itself (2 cases: XR D13, XR C13): dta — the never-written record 3's bytes: XBREC1 run 1 (the VG-8020 + NMS 1200) and run 2 (the CF-3300) read different stale bytes for the same case -- undefined content
 
@@ -91,8 +91,7 @@ Declared UNSTABLE on the reference itself (2 cases: XR2 D11, XR2 C11): dta — R
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-F37DREGS** (other working F: FCLOSE, RDSEQ's end, SETRND, RDRND past the end; SETDTA's A and F) | R-BR-WORK, R-BR-SIZE2 |
-| **D-SETRNDR36** (SETRND clears +36; the references leave it) | R-BR-SETRND3 |
+| **D-F37DREGS** (other working F: FCLOSE, RDSEQ's end, SETRND, RDRND past the end; SETDTA's A and F) | R-BR-WORK, R-BR-SIZE2, R-BR-SETRND3 |
 
 ## On later generations (MSX2, MSX2+)
 
