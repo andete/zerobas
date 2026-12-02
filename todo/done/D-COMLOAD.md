@@ -1,4 +1,4 @@
-- [ ] **AN MSX-DOS `.COM` LOADS IN 2.5x THE CF-3300'S TIME: RDBLK MOVES ONE BYTE AT A TIME, AND AT RECORD SIZE 1 THE
+- [x] **AN MSX-DOS `.COM` LOADS IN 2.5x THE CF-3300'S TIME: RDBLK MOVES ONE BYTE AT A TIME, AND AT RECORD SIZE 1 THE
       PER-RECORD BOOKKEEPING RUNS FOR EVERY BYTE (D-COMLOAD, found 2026-12-02 under D-DISKRUN's YOUMAKOR row).**
       🎚️ TIER 5 — on-par speed: inside T2's 10x. Every program COMMAND.COM starts is loaded this way.
       🤖 **AUTONOMOUS** — black box: emulated seconds from the typed name to the next prompt, the CF-3300 the reference.
@@ -31,3 +31,10 @@
       crosses three -- ~3 revolutions); a DTA overlapping SECTOR_BUF or the RDBLK cells is the one input where
       the run and the byte path can differ. ➡️ NEXT: the witness -- comload_probe.py's BIG.COM time, and the
       gap between sector reads.
+      ✅ **MEASURED AND CLOSED (2026-12-02):** the run copy (b79a4e813) on the machine -- the 53376 B BIG.COM loads in
+      **6.01 s** (was 19.26 s; the CF-3300 7.75 s), the same 107 sector reads ([AE_comload_fix1.out](../../scratchpad/AE_comload_fix1.out)). 🔮 "~8.4 s":
+      MISS, faster -- the per-sector work now fits between sectors. Suites green: bdos, bdos-cfhost, bdosf37d, copy,
+      catcopy, dossession, p1dta, p1multi, wcache, wrblkalt, seqmix, diskbasic, programs, nobasic, bdosunop, fcb0,
+      ctlout, dosdrvbx; 108 unit files (tests/test_comload_run.py: every result identical to the byte path, the runs
+      counted). Left as the agent named them, not filed: the 256 bytes before each 16 KB boundary still go byte by
+      byte; a one-record RS = 1 read costs a little more than before.

@@ -155,7 +155,6 @@ update the pin's revision and hashes in the same commit.
 | BIOS FORMAT ($0147) on a host that is not zerobas BASIC | formats | returns Cy = 1 | [D-BIOSFORMAT](../../todo/open/D-BIOSFORMAT.md) |
 | a second disk interface | supported | not handled | deferred |
 | drive B's FAT on a one-drive machine | its own image at $DF94, loaded once | not cached: read again at each mount (a `DIR B:` reads it 5x) | [D-DRVBIMAGE](../../todo/open/D-DRVBIMAGE.md), speed only |
-| a `.COM` load (RDBLK, record size 1) | 53 KB in 7.75 s | 19.26 s (the per-byte copy) | [D-COMLOAD](../../todo/open/D-COMLOAD.md), speed only |
 | the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |
 
 There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
