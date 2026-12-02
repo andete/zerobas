@@ -4934,6 +4934,10 @@ gates-sweeps:
 # every other ROM change is SCOPED; kwtime / kwram run only in FULL -- and since
 # 2026-10-31 not even there: `make gates-sweeps`, alone, daily (Joost).
 # Every commit message states the tier that ran (`GATE TIER RAN:` line).
+# ⏱ D-GATEKNIFESKIP (2), 2026-12-02: a STATIC plan whose every path is prose
+# (tools/docs_tier.py) also prints "DOCS tier available" -- `tools/gate_wt.py
+# --tier docs` (run_gates.py --docs) runs only the units that read prose, and
+# refuses, naming the paths, for any range that is not docs-only.
 gates-plan:
 	python3 tools/pick_gates.py $(if $(HANDOFF),--handoff,)
 

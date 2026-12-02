@@ -129,7 +129,18 @@ def main(argv):
     red, skipped, green = [], [], []
     elsewhere = collected_elsewhere()
     pool_list, plant_list = [], []
-    for rel in advertised():
+    adv = advertised()
+    # D-GATEKNIFESKIP (2): run_gates --docs runs only the selftests that read prose (tools/docs_tier.py
+    # PROSE_SELFTESTS). A named script that no longer advertises a selftest is RED, so a rename cannot empty the run.
+    only = os.environ.get("ZEROBAS_SELFTEST_ONLY", "").split()
+    if only:
+        gone = [rel for rel in only if rel not in adv]
+        if gone:
+            print(f"🔴 ZEROBAS_SELFTEST_ONLY names script(s) that advertise no --selftest: {' '.join(gone)}")
+            return 1
+        print(f"check_selftests — ZEROBAS_SELFTEST_ONLY: {len(only)} of {len(adv)} script(s): {' '.join(only)}")
+        adv = only
+    for rel in adv:
         if rel in EXPECT_ARG:
             skipped.append(rel)
         elif rel in elsewhere:

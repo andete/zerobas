@@ -17,3 +17,18 @@
       (2) **LATER: a tier for generated-docs-only commits**: only the checks that read the changed files (tiers-md-check,
       citations, bios-spec-index-check, the TODO checks). It needs care: which files may go through it, and how
       gates-plan proves the delta is docs-only. Joost: "file it and do the knife skip after CHPUT".
+      ✅ **(2) LANDED 2026-12-02: `tools/gate_wt.py --tier docs`** (`tools/run_gates.py --docs`, `tools/docs_tier.py`,
+      docs/spec-gateskip.md §7). It runs only the units that read prose. They were measured by running every STATIC,
+      mutator and post unit under an open() audit hook (spec-live, latch-check and refcache-check were classified
+      from source): basic-reloc (the citation steps), wall-assertion, ram-map, size, session-path, tracked-inputs,
+      todo-citation, todo-marker, todo-items, filed-pin, bios-spec-index, kw-spec-index and tiers-md-check, plus
+      selftest-check limited to `check_todo_citations.py`, the only selftest that read prose (ZEROBAS_SELFTEST_ONLY).
+      The allowlist covers every path of the unpushed range, both sides of a rename: `docs/**/*.md` outside
+      docs/{bios,bdos,disk,keywords}/ and without a spec_rules GENERATED table, `todo/{open,done}/*.md`, `TODO.md`
+      and `scratchpad/*.md`. It refuses `scratchpad/*.out`, because spec-live and spec-rules-check judge pages on
+      run files. Any other path makes gate_wt exit 1 before it does any worktree work, and the refusal names the
+      offending paths. `make gates-plan` offers the tier on a STATIC plan but never picks it.
+      tests/test_docs_tier.py pins the allowlist and goes red on a run_gates unit nobody has classified.
+      ⏱ The prose units take about 55 serial seconds (tiers-md-check 34 s), plus the warm-up build, against about
+      280 s for STATIC. This is an estimate: no gate_wt run of the tier yet. Of the last 150 single commits on main,
+      9 qualified; most loop commits carry a spec page or a run file.

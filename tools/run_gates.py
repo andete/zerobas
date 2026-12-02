@@ -860,6 +860,9 @@ def main():
     ap.add_argument("--static", action="store_true",
                     help="run ONLY the static tier (~20s) -- the fast loop for "
                          "iterating; never records a green battery")
+    ap.add_argument("--docs", action="store_true",
+                    help="run ONLY the units that read prose (tools/docs_tier.py: DOCS_UNITS) -- for a range whose "
+                         "every path tools/docs_tier.py accepts; gate_wt.py --tier docs proves that first")
     ap.add_argument("--full", action="store_true",
                     help="run the emulator tier even when it is provably inert")
     ap.add_argument("--skip-proven", action="store_true",
@@ -870,6 +873,15 @@ def main():
                          "static tier); every other run leaves them out")
     a = ap.parse_args()
     excl = set(x for x in a.exclude.split(",") if x)
+    # D-GATEKNIFESKIP (2): the DOCS tier is the static tier minus every unit that reads no prose. It does NOT check
+    # that the change is docs-only -- tools/docs_tier.py does, and gate_wt.py --tier docs refuses without it.
+    if a.docs:
+        import docs_tier
+        a.static = True
+        excl |= set(GATES + MUTATORS + POSTCHECKS) - set(docs_tier.DOCS_UNITS) - {"selftest-check"}
+        os.environ["ZEROBAS_SELFTEST_ONLY"] = " ".join(docs_tier.PROSE_SELFTESTS)
+        print(f"=== --docs: ONLY the prose readers ({' '.join(docs_tier.DOCS_UNITS)}; selftest-check limited to "
+              f"{' '.join(docs_tier.PROSE_SELFTESTS)}) ===", flush=True)
     # Units left out BY SCHEDULE, not by request: kwtime / kwram (their own run,
     # 2026-10-31) and the daily suites (Joost 2026-11-01). They do not stop a
     # run from being the full green the 24 h rule reads -- see LAST_GREEN below.
@@ -967,7 +979,8 @@ def main():
                   f"no ROM source, test, tool, probe or Makefile change ===", flush=True)
     skip_emu, skip_why = False, ""
     if a.static:
-        skip_emu, skip_why = True, "--static: the emulator tier was NOT run"
+        skip_emu, skip_why = True, ("--docs: only the prose readers ran" if a.docs
+                                    else "--static: the emulator tier was NOT run")
     elif not a.full:
         skip_emu, skip_why = inert_against_last_green()
     if skip_emu:
@@ -1021,6 +1034,12 @@ def main():
             excl.add("tiers-md-check")
             print("=== the keyword sweeps are NOT in this run and no pin is on record: "
                   "tiers-md-check NOT RUN ===", flush=True)
+            if a.docs:
+                # tiers-md-check reads the TODO items and docs/tier-status.md: a DOCS run without it gates nothing
+                # of what it was for
+                print("🔴 --docs REFUSES: tiers-md-check cannot run (no kwsweep pin on record) -- use --static",
+                      flush=True)
+                return 1
     else:
         print(f"=== emulator tier RUNS: "
               f"{inert_against_last_green()[1] if not a.full else 'forced by --full'} ===",
@@ -1292,7 +1311,7 @@ def main():
     # by a person scrolling back, or by me quoting it in a commit message. So
     # the word "green" is qualified the moment anything was skipped, and the
     # count of what did not run is on the same line as the count of what did.
-    tier = "" if not skip_emu else f" [STATIC TIER ONLY]"
+    tier = "" if not skip_emu else (" [DOCS TIER ONLY]" if a.docs else " [STATIC TIER ONLY]")
     print(f"GATES: {green}/{total_gates} green{tier}"
           + (f", {len(skips)} SKIPPED" if skips else "")
           + ("" if lineerr_ok else "  (lineerr shard FAILED)"))

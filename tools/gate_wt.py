@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-GATEWT -- gate a COMMIT in a worktree of its own, so work goes on here meanwhile.
 
-    python3 tools/gate_wt.py [--rev REV] [--tier plan|full|scoped|static] [--no-knives]
+    python3 tools/gate_wt.py [--rev REV] [--tier plan|full|scoped|static|docs] [--no-knives]
 
 Why the old rule was "touch nothing in the repo while a gate runs": the installed
 openMSX machines name THIS checkout's build/*.rom by absolute path, so a plain `make`
@@ -31,7 +31,11 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
      battery then gates the tree WITH it, and the commit is amended with those exact
      bytes before the push;
   6. the gate: `plan` (default) is pick_gates --run with ZEROBAS_GATE_BASE = REV's
-     base; `full` is run_gates --full plus the five excluded suites;
+     base; `full` is run_gates --full plus the five excluded suites; `docs` (D-GATEKNIFESKIP (2),
+     2026-12-02) is run_gates --docs -- only the units that read prose -- and is REFUSED, before any
+     worktree work, unless every path of base..REV passes tools/docs_tier.py's allowlist (docs/**/*.md
+     outside the spec-page trees, todo/{open,done}/*.md, TODO.md, scratchpad/*.md); the refusal names
+     each offending path and exits 1, so a code change can never be gated by it;
   7. on green, the gate state copied back (the full-green record is what later
      skips are proven against).
 
@@ -59,6 +63,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import openmsx_paths  # noqa: E402
+import docs_tier  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import omsx_preflight  # noqa: E402
 
@@ -169,7 +174,7 @@ def copy_state(src_root: str, dst_root: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default="HEAD")
-    ap.add_argument("--tier", choices=("plan", "full", "scoped", "static"), default="plan")
+    ap.add_argument("--tier", choices=("plan", "full", "scoped", "static", "docs"), default="plan")
     ap.add_argument("--no-knives", action="store_true")
     a = ap.parse_args()
 
@@ -211,6 +216,14 @@ def run(a) -> int:
         return r.returncode
 
     say(f"GATEWT {short}: worktree {WT}, tier {a.tier}")
+    if a.tier == "docs":
+        bad = docs_tier.refusals(docs_tier.range_changes(parent, sha), docs_tier.range_reader(parent, sha))
+        if bad:
+            for p, why in bad:
+                say(f"  {p}: {why}")
+            say(f"GATEWT {short} REFUSED: --tier docs, {len(bad)} path(s) of {parent[:8]}..{short} are not prose "
+                f"(tools/docs_tier.py) -- gate it with --tier static or plan")
+            return 1
     if not os.path.isdir(os.path.join(WT, ".git")) and not os.path.isfile(os.path.join(WT, ".git")):
         git("worktree", "add", "--detach", WT, sha)
     git("checkout", "-q", "--detach", "-f", sha, cwd=WT)
@@ -322,6 +335,9 @@ def run(a) -> int:
                     fails.append(t.split()[0])
         elif a.tier == "scoped":
             if sh(["make", "-s", "gates-scoped"], env, "gate SCOPED"):
+                fails.append("gate")
+        elif a.tier == "docs":
+            if sh(["python3", "tools/run_gates.py", "--docs"], env, "gate DOCS"):
                 fails.append("gate")
         else:
             if sh(["python3", "tools/run_gates.py", "--static"], env, "gate STATIC"):

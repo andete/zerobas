@@ -15,6 +15,9 @@ says when they are due)
   docs / TODO / scratchpad only       STATIC  -- the static tier (TODO = the TODO.md
                                                  skeleton AND its item files
                                                  todo/open/*.md, todo/done/*.md)
+    ... and every path prose          DOCS    -- OFFERED, never chosen: only the units that
+      (tools/docs_tier.py)                       read prose; `gate_wt.py --tier docs`
+                                                 re-proves the range and refuses otherwise
   probe or tool, no ROM change        SCOPED  -- static + the emulator suites whose
                                                  scripts IMPORT a changed file
   ROM change (any handler, shared     SCOPED  -- static + suites that mention the
@@ -56,6 +59,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import run_gates  # noqa: E402  -- EMULATOR, SCRIPT_REF, _make_n, LAST_GREEN
 import probe_tmp  # noqa: E402  -- the temp root run_gates keeps flake logs under
+import docs_tier  # noqa: E402  -- D-GATEKNIFESKIP (2): the DOCS tier's allowlist
 
 DAILY_HOURS = 24               # Joost 2026-10-13: the full battery once a day
 # The gate HARNESS: a change here changes the instrument, so it runs FULL.
@@ -741,6 +745,20 @@ def main(argv):
     print(f"GATE TIER: {mode}")
     for r in reasons:
         print(f"  why: {r}")
+    if mode == "STATIC":
+        # D-GATEKNIFESKIP (2): the raw change list, NOT the citation-dropped one -- gate_wt's proof drops nothing
+        raw = changed_files()
+
+        def _read(p):
+            q = subprocess.run(["git", "-C", ROOT, "show", f"{BASE}:{p}"], capture_output=True, text=True)
+            return (_text(p) if os.path.exists(os.path.join(ROOT, p)) else "") + (q.stdout if q.returncode == 0 else "")
+        bad = docs_tier.refusals(raw, _read)
+        if not bad:
+            print(f"  DOCS tier available: all {len(raw)} path(s) are prose -- `python3 tools/gate_wt.py --tier docs` "
+                  f"runs only the prose readers ({len(docs_tier.DOCS_UNITS)} units)")
+        else:
+            print(f"  DOCS tier not available: {bad[0][0]} ({bad[0][1]})"
+                  + (f" and {len(bad) - 1} more" if len(bad) > 1 else ""))
     print(f"  hours since the last full green: "
           f"{'unknown' if since is None else f'{since:.1f}'} (full once a day, "
           f"at every hand-off, and on a RAM-address move)")
