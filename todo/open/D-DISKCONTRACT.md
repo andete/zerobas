@@ -148,6 +148,12 @@
             D-FMAKERS, D-FCBEXTENT, D-WRZEREXT, D-WRZERHL, D-WRBLKGAP, D-SLACK, D-DSKFMTHIGH.
         Also: tools/entry_table.py credits nothing to spec-live and rates the BDOS functions "exercised" only.
       ➡️ NEXT: gap 1.
+      📋 **WHERE THE LIST STANDS, END OF 2026-12-02 (each line's evidence is in its own dated entry below):** 1 CLOSED;
+        2 Ignore / Retry / Abort and the empty drive measured (Abort by screen, not yet a gated row), CRC / seek / RNF
+        open; 3 CLOSED (D-DSKIOCYLW pinned); 4 measured -- its fixes are the D-DSKCHG* items; 5 OPEN (drive B); 6 CLOSED
+        (it found D-BDOSCARRY reaching .COMs -- since FIXED); 7 BDOSXM gated, the STOP key / STROUT per character open;
+        8 CLOSED (D-FULLWRITE, D-DSKFMTWP fixed; D-DSKIOMEDIA pinned); 9 open (low). 10's fixes today: D-BDOSCARRY,
+        D-FMAKERS, D-SETRNDR36 CLOSED, D-FSIZERS' FSIZE half, D-DSKFMTHIGH found to be the probe's; new: D-REFUSALREGS.
       ✅ **GAP 1 CLOSED (2026-12-02): `make bdos-nobasic-acceptance`** -- bdos-acceptance with OURS = the pinned
         CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (this tree's disk ROM, installed by `install_cbios_msx2.py --pinned`): **32/32
         gated differentials converged** against the CF-3300 ([AE_g1_bdos_nobasic.out](../../scratchpad/AE_g1_bdos_nobasic.out); 🔮 "the same as on the BASIC host":
