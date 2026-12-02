@@ -6213,7 +6213,8 @@ hrh_him:
                 call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
                 pop     hl
-                jr      layout_rebuild      ; -- so the last claim, and back to H.RUNC's caller
+                                            ; -- so the last claim, and back to H.RUNC's caller (falls into layout_rebuild:
+                                            ; its `jr` there jumped 0 bytes -- D-DISKCARVE 2026-12-02)
 ; (hr_rdmain moved in front of the $46E6 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it (D-DISKROMHOST step 2b; black-box oracle) ---
@@ -7110,9 +7111,9 @@ df_do_emit:
                 call    df_first            ; D-FILESNL: the first entry starts a fresh row
                 call    df_emit
 df_nextent:
-                ld      a,(FILES_ENTIDX)
-                inc     a
-                ld      (FILES_ENTIDX),a
+                ld      hl,FILES_ENTIDX     ; (HL dead here: df_entloop / dir_nextsec rebuild it -- D-DISKCARVE 2026-12-02)
+                inc     (hl)
+                ld      a,(hl)
                 cp      16                  ; 512 / 32 entries per sector
                 jr      c,df_entloop
                 call    dir_nextsec         ; 💰 D-DISKCARVE6: FAT_DIRSEC += 1, FAT_DIRREM -= 1
@@ -7776,10 +7777,8 @@ fd_choice:
                 jr      nc,fd_choice
                 push    af
                 call    fmt_echo
-                ld      hl,dsl_text_nl
-                call    fmt_pr
-                ld      hl,dsl_text_2 + 3   ; "and strike a key when ready", CR LF
-                call    fmt_pr
+                ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready", CR LF -- the same stream the two
+                call    fmt_pr              ; prints (dsl_text_nl, then dsl_text_2 + 3) gave (D-DISKCARVE 2026-12-02)
                 call    fmt_key             ; not echoed
                 pop     af
                 sub     '0'                 ; A = the choice
@@ -7911,11 +7910,11 @@ cinl_ctl:
                 jr      nz, cc_dos
                 ; D-CTLOUTPUT (2) (2026-12-02): under Disk BASIC the CF-3300's $F37D BUFIN takes the SAME keys as
                 ; under MSX-DOS -- ^X / ^U / ESC / ^R / ^N / ^P, the caret echo (scratchpad/f37dbufin_probe.py,
-                ; AE_f37dbufin2.out) -- so only ^C keeps BASIC's old answer, STORED: there the CF-3300 leaves the
-                ; program to BASIC's `Ok`, and zerobas has no published way back to it (no READYR at $409B --
-                ; D-BASICPUB's ruling; a question for Joost). cc_break's warm boot ($0000) is MSX-DOS's.
+                ; AE_f37dbufin2.out); ^C leaves the program to BASIC's prompt there, as the CF-3300 (`Ok`, no `^C`
+                ; echo): through READYR, the main ROM's published warm start at $409B (Joost 2026-12-02: "Pin READYR
+                ; at $409B") -- cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
                 cp      $03
-                jp      z, cinl_store
+                jp      z, cc_basic
 cc_dos:
                 cp      $03
                 jr      z, cc_break
@@ -8310,15 +8309,23 @@ iw_fail:
 mnt_if:
                 ld      a, (FAT_SECPERCLUS)
                 or      a
-                jp      z, fat_mount        ; never mounted
+                jr      z, mi_mount         ; never mounted (A = 0, Z, Cy = 0: as at the end)
                 ld      a, (DSK_CURDRV)
                 or      a
                 ret     nz                  ; B: the old rule (Cy = 0)
                 ld      a, (IMG_ST)
                 and     1
                 ret     nz                  ; A's image valid: kept (Cy = 0)
+mi_mount:
                 jp      fat_mount
 ; (dskio_ext moved in front of the $4FB8 pin by D-DISKCARVE, 2026-12-02: 14 B for D-WPFILE (b))
+; cc_basic -- D-CTLOUTPUT (2026-12-02): ^C at a $F37D line input under Disk BASIC: to READYR ($409B), the BASIC
+; ROM's published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an expanded slot 0
+; too). It never returns: READYR rebuilds the stack and prints the prompt.
+cc_basic:
+                ld      iy, (EXPTBL - 1)    ; IYh = the main ROM's slot
+                ld      ix, $409B           ; READYR
+                jp      CALSLT
 ; dbuf_chk / dbuf_flush / wrseq_flush -- D-WPFILE (a) S4 (2026-12-02; Joost: "Match the CF-3300"): a BDOS WRSEQ's
 ; sector is HELD in FAT_DBUF ($ED95) -- DBUF_DIRTY names it -- and written when a write leaves it, at FCLOSE,
 ; DSKRST (img_flush), WRBLK / WRRND (wr_sbuf), or when a read needs FAT_DBUF for another sector. Measured on the

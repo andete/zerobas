@@ -1,0 +1,35 @@
+KEPT    wrblk_full -> jp wrblk_fin_req (reserve; already in the tree): +0 B 
+KEPT    #13 jr nc, fm_keep: +1 B $75A5+1
+KEPT    #10 fac_claim's or a: +2 B $75A5+2
+REFUSED #11 ffds_alloc keeps FWR_CLUS on the stack: the anchor occurs 0 times
+TOTAL   +3 B; the $75A5 pad is now 5 B
+"                ld      hl, (FWR_CLUS)      ; Q4: from the file's last cluster (0: a new file)\n                call    fat_alloc_cluster\n                ret     c                   ; disk full / I/O\n                ; HL = new cluster. Link it: if a previous cluster exists, point it"
+Traceback (most recent call last):
+  File "<stdin>", line 8, in <module>
+AssertionError
+KEPT    #11 ffds_alloc keeps FWR_CLUS on the stack: +2 B $75A5+2
+TOTAL   +2 B; the $75A5 pad is now 7 B
+KEPT    #2 fat_alloc_cluster's start: +7 B $75A5+7
+KEPT    #9 dc_fail's code map: +2 B $75A5+2
+TOTAL   +9 B; the $75A5 pad is now 16 B
+                push    hl
+                ld      de, 11
+                add     hl, de
+                ld      a, (hl)             ; attribute byte (+11)
+                pop     hl
+                and     $18                 ; volume-label | directory -> skip
+                jr      nz, ff_skip
+                call    nc_ptr
+                jr      z, ff_found
+
+KEPT    #3 ff_entloop: name then attribute: +6 B $75A5+6
+TOTAL   +6 B; the $75A5 pad is now 22 B
+KEPT    #14 fwe_b's or a: +1 B $75A5+1
+KEPT    #8 frs_head's range test: +3 B $75A5+3
+TOTAL   +4 B; the $75A5 pad is now 26 B
+KEPT    B#13 jr to the next instruction: +2 B $75A5+2
+KEPT    C#12 mnt_if jp z -> jr z: +1 B $75A5+1
+KEPT    C#9 df_nextent inc (hl): +2 B $75A5+2
+TOTAL   +5 B; the $75A5 pad is now 31 B
+KEPT    C#1 fmt_dlg one print: +6 B $75A5+6
+TOTAL   +6 B; the $75A5 pad is now 37 B

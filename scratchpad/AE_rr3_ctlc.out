@@ -1,0 +1,3 @@
+SAME     ^C  CF LEFT                         ZB LEFT
+            CF screen:   Disk BASIC version 1.0 /   AB /   Ok /   CD /   Syntax error /   Ok /   color auto  goto  list  run
+            ZB screen:   zerobas Disk BASIC /   AB /   ZB /   CD /   Syntax error /   ZB /   color  auto   goto   list   run

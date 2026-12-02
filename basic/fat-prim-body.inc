@@ -138,13 +138,14 @@ dc_result:
                 ret
 dc_fail:
                 push    af
-                ld      c,70                ; not ready (2) -> Disk offline
-                cp      2
-                jr      z,dc_map
-                ld      c,68                ; write protected (0) -> Disk write protected
-                or      a
-                jr      z,dc_map
                 ld      c,69                ; anything else -> Disk I/O error
+                cp      2
+                jr      nz,dcf_nr
+                inc     c                   ; not ready (2) -> 70 Disk offline
+dcf_nr:
+                or      a
+                jr      nz,dc_map
+                dec     c                   ; write protected (0) -> 68 Disk write protected
 dc_map:
                 ld      a,c
                 ld      (DISKOP_ERR),a
@@ -219,7 +220,7 @@ dc_map:
 ; mount past the 2 s window with a dirty image reads the media sector and keeps the image).
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept, the cells refilled
-                jp      nc, fm_keep     ; (a `jr` does not reach)
+                jr      nc, fm_keep     ; (a `jr` reaches: D-DISKCARVE 2026-12-02)
                 call    fat_geom_read   ; FAT_MBUF = BPB fields (disk/fat.asm)
                 ret     c
                 ; require 512 bytes per sector ($0200 LE) — matches FAT_MBUF
@@ -391,14 +392,10 @@ ff_entloop:
                 jr      z, ff_endmark       ; $00 = end of directory
                 cp      $E5
                 jr      z, ff_skip          ; deleted entry
-                push    hl
-                ld      de, 11
-                add     hl, de
-                ld      a, (hl)             ; attribute byte (+11)
-                pop     hl
+                call    nc_ptr              ; the name first (D-DISKCARVE 2026-12-02): a match leaves HL = the
+                jr      nz, ff_skip         ; entry + 11, its attribute -- no push / add / pop
+                ld      a, (hl)
                 and     $18                 ; volume-label | directory -> skip
-                jr      nz, ff_skip
-                call    nc_ptr
                 jr      z, ff_found
 ff_skip:
                 pop     hl
@@ -617,10 +614,8 @@ frs_head:
                 ld      hl, (FAT_CURCLUS)
                 dec     hl
                 dec     hl
-                ld      de, $0FF6
-                or      a
-                sbc     hl, de
-                ccf
+                ld      de, -$0FF6          ; Cy iff cluster - 2 >= $0FF6 (D-DISKCARVE 2026-12-02: was or / sbc / ccf)
+                add     hl, de
                 ret     c                   ; free (< 2) or end of chain (>= $0FF8)
                 ; sector = firstData + (cluster-2)*secPerClus + clussec: clus_sec's
                 ; arithmetic (disk/kernel.asm), which stood here a second time (D-DSKFMT
@@ -684,13 +679,10 @@ frs_head:
 ; AE_m5_alloc.out: C 11 -> 12, 13; zerobas's first-free-from-2 gave 11 -> 10, 12). M30's FAT_ALLOCHINT (a
 ; per-operation hint = first free from 2) is gone with it.
 fat_alloc_cluster:
-                ld      a, h
-                or      a
-                jr      nz, fac_next        ; HL >= $100: a real cluster
-                ld      a, l
-                cp      2
-                jr      nc, fac_next        ; HL >= 2: a real cluster
-                ld      hl, 1               ; a new file: from 2
+                ld      a, h                ; D-DISKCARVE 2026-12-02: 0 -> 1, 1 stays: fac_next's `inc` makes both 2
+                or      l
+                jr      nz, fac_next        ; HL >= 1
+                inc     hl                  ; a new file (0): from 2
 fac_next:
                 inc     hl                  ; the cluster after the file's last
                 call    fat_free_from       ; HL = the first free one at or past it, Cy = none
@@ -702,10 +694,8 @@ fac_claim:
                 push    hl
                 ld      de, EOC
                 call    fat_write_fat_entry ; HL = cluster, DE = value
-                pop     hl
-                ret     c                   ; write error propagates (Cy set)
-                or      a                   ; Cy = 0 success, HL = cluster
-                ret
+                pop     hl                  ; Cy as fat_write_fat_entry's (its exits end `or a`: A / F the same as
+                ret                         ; the `or a` here gave -- D-DISKCARVE 2026-12-02); HL = cluster
 fac_full:
                 ; D-DISKFULL (2026-10-02): leave ERR 66 `Disk full` PENDING, the
                 ; way dc_fail leaves a DSKIO code, so `disk_error` raises it.
@@ -832,9 +822,8 @@ fwe_b:
                 add     a, high FAT_IMG
                 ld      h, a
                 ld      l, low FAT_IMG      ; HL = image sector s0
-                ld      d, 0                ; DE = s0
-                or      a                   ; Cy = 0: no read-back
-                jp      img_wr              ; (disk/kernel.asm)
+                ld      d, 0                ; DE = s0 -- Cy = 0, no read-back: `add a, high FAT_IMG` cannot carry (A <= 4
+                jp      img_wr              ; there; the loads keep the flags) -- D-DISKCARVE 2026-12-02, its `or a` gone
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).
 ;   out: DE = total clusters; preserves HL (Microsoft FAT spec §3.3).
@@ -928,11 +917,12 @@ ffds_alloc:
                 ; FAT_DEFER's request (frl_defer, D-WCACHE W3a) and a SAVE's hold (fdh_rehold,
                 ; D-SAVEFAT) are gone, and a failure has nothing deferred to send out (ffds_undefer).
                 ld      hl, (FWR_CLUS)      ; Q4: from the file's last cluster (0: a new file)
+                push    hl                  ; (fat_alloc_cluster does not write FWR_CLUS: D-DISKCARVE 2026-12-02)
                 call    fat_alloc_cluster
+                pop     de                  ; DE = the previous cluster (it was re-read below)
                 ret     c                   ; disk full / I/O
                 ; HL = new cluster. Link it: if a previous cluster exists, point it
                 ; at HL; else record HL as the file's first cluster.
-                ld      de, (FWR_CLUS)
                 ld      a, d
                 or      e
                 jr      z, ffds_first       ; no previous cluster -> this is first

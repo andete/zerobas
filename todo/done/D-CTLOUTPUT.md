@@ -1,4 +1,4 @@
-- [ ] **CTRL-C / CTRL-S DURING CONSOLE OUTPUT, AND THE LINE-EDITING KEYS THROUGH BASIC's $F37D -- NOT MEASURED (D-CTLOUTPUT,
+- [x] **CTRL-C / CTRL-S DURING CONSOLE OUTPUT, AND THE LINE-EDITING KEYS THROUGH BASIC's $F37D -- NOT MEASURED (D-CTLOUTPUT,
       filed 2026-11-26 when D-BUFINCTL closed).**
       🎚️ TIER 3 — common errors: Ctrl-C is how a user stops a long `TYPE` or `DIR`; Ctrl-S pauses it.
       🤖 **AUTONOMOUS** — measure first, with the D-BUFINCTL harnesses.
@@ -83,3 +83,7 @@
         echo (scratchpad/AE_f37dbufin_fix1.out). ➡️ The disk side: cinl_ctl's BASIC ^C -> a CALSLT to the main ROM's
         $409B (`ld iy,(EXPTBL-1) / ld ix,$409B / jp CALSLT`, 11 B -- the slot from EXPTBL, portable to an expanded slot
         0); no pad of 11 B is free today -- after the compaction pass (Joost 2026-12-02: "I prefer both").
+      ✅ **(2)'s ^C FIXED -- D-CTLOUTPUT CLOSED (2026-12-02).** cinl_ctl's BASIC branch: ^C -> cc_basic (disk/kernel.asm, 11 B in
+        the room the second compaction pass made): `ld iy,(EXPTBL-1) / ld ix,$409B / jp CALSLT` -- READYR in the main
+        ROM's slot. 🔮 "both LEFT, the typed CD at the prompt on both": HIT ([`AE_rr3_ctlc.out`](../../scratchpad/AE_rr3_ctlc.out)): the CF-3300 `AB` /
+        `Ok` / `CD` / `Syntax error` / `Ok`, zerobas the same lines with its `ZB` prompt (the documented prompt choice).

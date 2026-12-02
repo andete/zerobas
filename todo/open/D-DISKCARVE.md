@@ -61,3 +61,10 @@
         dskio_ext (absolute jumps only, one absolute caller, a `jp` before it) into the $4FA7..$4FB7 pad, which
         `padwatch.py` showed nothing enters ([`AE_dc_padwatch.out`](../../scratchpad/AE_dc_padwatch.out)). That pad is used now (3 B left); the disk ROM's
         usable holes: one, 16 B before $47D1 (`check_disk_walls.py`; re-read it, never quote).
+      ✅ **THE SECOND RE-READ PASS (2026-12-02, Joost: "probably a few more fixes are going to need space ... I prefer
+        both"):** four read-only reviewers re-read the ROM in slices -- ~300 B proposed, every row kept in
+        [`AE_rr2_candidates.md`](../../scratchpad/AE_rr2_candidates.md) with its status. Applied one at a time with a REAL rebuild (scratchpad/carve_apply.py,
+        [`AE_rr2_apply1.out`](../../scratchpad/AE_rr2_apply1.out)), each re-checked against the source first: wrblk_full's reserve 3 B, slice D #2 #3 #8 #9 #10
+        #11 #13 #14, slice B #13, slice C #1 #9 #12 -- the $75A5 region's pad 7 -> 37 B. The D-DISKREREAD reserve's
+        "three inline fat_locate copies" were already gone (D-COPYSLOW's RAM FAT image). Spent at once: D-CTLOUTPUT's
+        ^C (cc_basic, 11 B). Open rows: the list; slice A #3 (br_mainin_tmpl) moves RAM addresses -- its own slice.
