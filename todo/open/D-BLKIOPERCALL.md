@@ -58,6 +58,14 @@
         128 x 1) filling one sector: NOTHING written during the calls. "Write when the sector fills" fits (i) and (ii)
         but not (iii); the record size differs between (ii) and (iii). ➡️ The separating rows: (iii) with RS 1 x 128 B,
         and (ii) with RS 128 x 4 -- then the hold's rule, then build.
+        📏 **SEPARATED, the same day:** (iii') RS 1, four calls of 128 B into one sector -- NO command during the calls
+        ([`AE_fdcseq_xgs1.out`](../../scratchpad/AE_fdcseq_xgs1.out)); (ii') RS 128, ONE call of 4 records = a whole sector -- written (and read back) in the call
+        ([`AE_fdcseq_xgs2.out`](../../scratchpad/AE_fdcseq_xgs2.out)). The record size is not it. **THE RULE: a sector ONE call supplies whole is written in that call;
+        a sector a call writes only part of goes through the buffer and is HELD until another sector wants the buffer,
+        or FCLOSE** -- it fits all five rows (WSEEK's 256 B halves: once per sector, when the next sector is read).
+        ➡️ Build: in wrblk_body's loop, a whole-sector chunk flushes any held sector, then writes at once (wr_sbuf); a
+        partial chunk holds (DBUF_DIRTY := its sector) -- ~12 B before $75A5 (4 free: carve first), then BDOSXW,
+        DOSL-D7, wrblkalt and the units.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
