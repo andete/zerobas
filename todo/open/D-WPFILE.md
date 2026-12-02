@@ -159,3 +159,10 @@
         data sector "in place" -- the directory read is now one: it excludes FAT_MBUF), bdos / bdos-cfhost /
         bdos-nobasic 34/34, dossession 25/25, dosmode 6/6, diskbasic 35/35, fat-error (scratchpad/AE_s1_*.out).
         ➡️ S2 next: the mount's sectors.
+      ✅ **S2 DONE (2026-12-02): the mount's sectors go to FAT_MBUF.** fat_geom_read reads through `rd_mbuf` (the old
+        rd_dbuf tail, retargeted; its data-buffer callers -- dout_secread, NAME's hkn_stamp, COPY's hkm_sec, FILES --
+        call rs_dbuf directly, the same 3 B), fat_media / the BPB synthesis, fat_mount's 8 BPB reads and dpb_fill's 4
+        all read FAT_MBUF. Byte-neutral (16 B usable). tests/test_getdpb.py staged its boot sector in SECTOR_BUF: now
+        FAT_MBUF. 🔮 ours' buffers unchanged from S1 in the 7 scenarios: HIT ([`AE_wpfile_bufs_s2.out`](../../scratchpad/AE_wpfile_bufs_s2.out)). Green:
+        unit-test 108, bdos x3 hosts, dossession, dosmode, diskbasic, fat-error, bootkeys, diskguard (12 SAME + the 2
+        KNOWN D-CARTCLAIM rows) -- scratchpad/AE_s2_*.out. ➡️ S3: RDABS's page-1 bounce.

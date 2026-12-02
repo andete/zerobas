@@ -61,7 +61,7 @@ def build():
 
 def mock_fat_mount(m):
     """Leave the scratch a real 720 KB fat_mount would, then succeed (Cy=0)."""
-    sb = m.addr("SECTOR_BUF")
+    sb = m.addr("FAT_MBUF")                # D-WPFILE (a) S2: the mount's sector (and dpb_fill's) is in $EB95
     m.poke(sb + 21, MEDIA)                 # BPB media descriptor
     m.poke_w(sb + 11, SECSIZE)             # BPB bytes-per-sector
     m.poke_w(sb + 17, ROOTENT)             # BPB root-entry count

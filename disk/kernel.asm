@@ -275,18 +275,18 @@ bdos_setdta_body:
 ; runs first: the swap prompt must come before the skip's test (a swap invalidates the image).
 fat_geom_read:
                 ld      de, 1               ; logical sector 1: the FAT, media ID first
-                call    rd_dbuf
+                call    rd_mbuf             ; D-WPFILE (a) S2: the mount's sectors into $EB95, not over file data
                 ret     c
                 call    fat_media
-                ld      a, (FAT_DBUF)       ; D-SIDES: DSKIO seats by this media ID
+                ld      a, (FAT_MBUF)       ; D-SIDES: DSKIO seats by this media ID
                 jr      nc, fgr_media
                 ld      a, $F9              ; no media ID: the old 2 sides x 9 seating
                 ld      (DSK_MEDIA), a
                 ld      de, 0               ; boot sector = logical sector 0
 ; rd_dbuf -- read logical sector DE into FAT_DBUF. 💰 D-DSKFMT carve 24 (2026-11-10):
 ; `ld hl,FAT_DBUF / call read_sector` stood at seven sites; this tail is the one.
-rd_dbuf:
-                jp      rs_dbuf
+rd_mbuf:                                    ; D-WPFILE (a) S2: fat_geom_read's sector -> FAT_MBUF (rd_dbuf's
+                jp      rs_mbuf             ; data-buffer callers call rs_dbuf directly now, the same 3 B)
 ; wr_sbuf -- write SECTOR_BUF to logical sector DE (carve 24: four sites).
 wr_sbuf:
                 ld      hl, SECTOR_BUF
@@ -300,7 +300,7 @@ fgr_media:
 ; written (own choice: no media ID, so the boot sector's BPB is the only clue).
 ; Trashes AF, BC, DE, HL.
 fat_media:
-                ld      a, (FAT_DBUF)
+                ld      a, (FAT_MBUF)       ; D-WPFILE (a) S2
                 sub     $F8
                 ret     c                   ; not a media ID
                 ld      c, a
@@ -312,7 +312,7 @@ fat_media:
                 ld      hl, fmd_tab
                 add     hl, de
                 ex      de, hl              ; DE = the format's entry
-                ld      hl, FAT_DBUF + 11
+                ld      hl, FAT_MBUF + 11   ; D-WPFILE (a) S2
                 ld      (hl), 0
                 inc     hl
                 ld      (hl), 2             ; +11 bytes per sector, $0200
@@ -2286,7 +2286,7 @@ hkm_sec:        call    dirrem_z
                 jr      z,hkm_end           ; every root sector scanned
                 push    bc
                 ld      de,(FAT_DIRSEC)
-                call    rd_dbuf
+                call    rs_dbuf
                 pop     bc
                 jr      c,hkm_io
                 ld      hl,FAT_DBUF
@@ -2960,7 +2960,7 @@ dout_secread:
                 ld      hl, (FWR_CLUS)
                 ld      a, (FWR_SECIDX)
                 call    clus_sec            ; DE = the sector
-                jp      rd_dbuf
+                jp      rs_dbuf
 ; clus_sec -- DE = the absolute sector of sector A of cluster HL:
 ; FIRSTDATA + (cluster - 2) * secPerClus + A. Clobbers A, B, HL.
 clus_sec:
@@ -7061,7 +7061,7 @@ df_secloop:
                 call    dirrem_z
                 jr      z,df_end            ; scanned every root sector
                 ld      de,(FAT_DIRSEC)
-                call    rd_dbuf         ; LOCAL primitive body
+                call    rs_dbuf         ; LOCAL primitive body
                 jr      c,hkf_io            ; FDC / DSKIO error
                 xor     a
                 ld      (FILES_ENTIDX),a    ; entry 0..15 within this sector

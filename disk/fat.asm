@@ -1534,21 +1534,21 @@ getdpb:
                 ; D-COPYSLOW 2.4b-1b (2026-11-29): the drive's own DPB ($F195 A / $F1AA B, the
                 ; CF-3300's places) is the one the encoder below filled; the caller gets a copy.
                 jp      dpb_copy            ; (disk/kernel.asm, in front of $553C: this region's room)
-; dpb_fill -- the CF-3300's DPB encoding from fat_mount's cells and the boot sector in SECTOR_BUF,
+; dpb_fill -- the CF-3300's DPB encoding from fat_mount's cells and the boot sector in FAT_MBUF (D-WPFILE (a) S2),
 ; into HL = DPB +1 .. +18. Out: Cy = 0. Trashes AF, BC, DE, HL. (getdpb's body until 2.4b-1b.)
 dpb_fill:
                 ; +1 media ID = BPB media descriptor (boot sector +21). TH Fig 3.11
                 ; "media ID"; ECMA-107 / MS FAT spec media byte. (= $F9 on 720 KB.)
-                ld      a, (SECTOR_BUF + 21)
+                ld      a, (FAT_MBUF + 21)
                 ld      (hl), a
                 inc     hl                  ; HL -> DPB +2
 
                 ; +2..3 sector size (LE) = BPB bytes-per-sector. TH Fig 3.11; we
                 ; validated $0200 (512) at mount, so copy the BPB word verbatim.
-                ld      a, (SECTOR_BUF + BPB_BYTSPERSEC)
+                ld      a, (FAT_MBUF + BPB_BYTSPERSEC)
                 ld      (hl), a
                 inc     hl
-                ld      a, (SECTOR_BUF + BPB_BYTSPERSEC + 1)
+                ld      a, (FAT_MBUF + BPB_BYTSPERSEC + 1)
                 ld      (hl), a
                 inc     hl                  ; HL -> DPB +4
 
@@ -1603,7 +1603,7 @@ gdpb_popdone:
 
                 ; +11 number of directory entries (max 254). TH Fig 3.11; BPB +17
                 ; root-entry count low byte (112 on 720 KB -> $70; high byte is 0).
-                ld      a, (SECTOR_BUF + BPB_ROOTENTCNT)
+                ld      a, (FAT_MBUF + BPB_ROOTENTCNT)
                 ld      (hl), a
                 inc     hl                  ; HL -> DPB +12
 

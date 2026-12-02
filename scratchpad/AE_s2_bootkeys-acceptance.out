@@ -1,0 +1,8 @@
+ROW plain CF=[K 706] ZB=[K 706] SAME
+ROW shift CF=[KE 5  20] ZB=[KE 5  20] SAME
+ROW ctrl CF=[K 706] ZB=[K 706] SAME
+ROW ctrlb CF=[KE 62  20 | D 1] ZB=[KE 62  20 | D 1] SAME
+ROW ctrlram CF=[F 24871 E48D | M 24337 | C 18976] ZB=[F 24871 E48D | M 24337 | C 18976] SAME
+
+PASS: keys held at power-on (5/5)
+refcache: 5 hit, 5 miss, 5 stored

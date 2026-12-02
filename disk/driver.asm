@@ -703,7 +703,7 @@ bdos_open:
 ; them one address on 2026-09-24; the neutral spelling stays right either way.)
 hkn_stamp:
                 ld      de,(FWR_DIRSEC)
-                call    rd_dbuf
+                call    rs_dbuf
                 ret     c
                 ld      hl,FAT_DBUF
                 ld      de,(FWR_DIROFF)

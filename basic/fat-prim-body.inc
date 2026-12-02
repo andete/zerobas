@@ -219,26 +219,26 @@ dc_map:
 fat_mount:
                 call    mnt_keep        ; drive select; Cy = 0: kept, the cells refilled
                 jp      nc, fm_keep     ; (a `jr` does not reach)
-                call    fat_geom_read   ; FAT_DBUF = BPB fields (disk/fat.asm)
+                call    fat_geom_read   ; FAT_MBUF = BPB fields (disk/fat.asm)
                 ret     c
-                ; require 512 bytes per sector ($0200 LE) — matches FAT_DBUF
+                ; require 512 bytes per sector ($0200 LE) — matches FAT_MBUF
                 ; D-DISKREREAD (2026-11-26): one word load and `xor 2 / or l`, 4 B
-                ld      hl, (FAT_DBUF + BPB_BYTSPERSEC)
+                ld      hl, (FAT_MBUF + BPB_BYTSPERSEC)
                 ld      a, h
                 xor     2
                 or      l
                 jp      nz, fat_mount_bad   ; must be $0200 = 512 (S2: a `jr` no longer reaches)
-                ld      a, (FAT_DBUF + BPB_SECPERCLUS)
+                ld      a, (FAT_MBUF + BPB_SECPERCLUS)
                 ld      (FAT_SECPERCLUS), a
                 ld      c, a                ; D-DISKREREAD (2026-11-26): C = SPC for fm_div, kept from
                                             ; here (nothing below touches C, hl_x32 included), 3 B
-                ld      hl, (FAT_DBUF + BPB_RSVDSECCNT)
+                ld      hl, (FAT_MBUF + BPB_RSVDSECCNT)
                 ld      (FAT_FATSTART), hl  ; first FAT sector = reserved sectors
                 ; first root sector = reserved + numFATs * secPerFAT
-                ld      a, (FAT_DBUF + BPB_NUMFATS)
+                ld      a, (FAT_MBUF + BPB_NUMFATS)
                 ld      (FAT_NUMFATS), a    ; cache for the write path's FAT sync
                 ld      b, a
-                ld      de, (FAT_DBUF + BPB_FATSZ16)
+                ld      de, (FAT_MBUF + BPB_FATSZ16)
                 ld      (FAT_SECPERFAT), de ; cache for per-copy sector stride
                 ; D-DISKREREAD (2026-11-26): HL still holds RSVDSECCNT (= FAT_FATSTART), so
                 ; accumulate onto it instead of from 0 and re-adding FATSTART, 8 B
@@ -248,7 +248,7 @@ fm_fatacc:
                 ld      (FAT_FIRSTROOT), hl
                 push    hl                  ; D-DISKREREAD: kept for FIRSTDATA below
                 ; root sectors = (rootEnts*32 + 511) / 512  (512 B per sector)
-                ld      hl, (FAT_DBUF + BPB_ROOTENTCNT)
+                ld      hl, (FAT_MBUF + BPB_ROOTENTCNT)
                 call    hl_x32              ; HL = rootEnts * 32 -- D-DISKREREAD (2026-11-26):
                                             ; the shared x32 (disk/driver.asm: HL and flags only), 2 B
                 ld      de, 511
@@ -264,11 +264,11 @@ fm_fatacc:
                 ; fat_total_clusters used to re-read the boot sector for it on every
                 ; call -- one READ per cluster a sequential write allocates
                 ; (scratchpad/fdcseq_run.out: `R0/1` before every allocation). The boot
-                ; sector is in FAT_DBUF now, and only this routine writes the geometry,
+                ; sector is in FAT_MBUF now, and only this routine writes the geometry,
                 ; so the count is as trustworthy across calls as FAT_FIRSTDATA. It
                 ; lives where FAT_ROOTSECS did: that one is FIRSTDATA - FIRSTROOT.
                 ex      de, hl              ; DE = first data sector
-                ld      hl, (FAT_DBUF + 19) ; total sectors 16-bit (BPB +19)
+                ld      hl, (FAT_MBUF + 19) ; total sectors 16-bit (BPB +19)
                 or      a
                 sbc     hl, de              ; HL = data sectors
                 ld      de, 2               ; DE accumulates 2 + dataSectors / secPerClus (D-DISKREREAD
