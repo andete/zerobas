@@ -166,3 +166,8 @@
         FAT_MBUF. 🔮 ours' buffers unchanged from S1 in the 7 scenarios: HIT ([`AE_wpfile_bufs_s2.out`](../../scratchpad/AE_wpfile_bufs_s2.out)). Green:
         unit-test 108, bdos x3 hosts, dossession, dosmode, diskbasic, fat-error, bootkeys, diskguard (12 SAME + the 2
         KNOWN D-CARTCLAIM rows) -- scratchpad/AE_s2_*.out. ➡️ S3: RDABS's page-1 bounce.
+      ✅ **S3 DONE (2026-12-02): DSKIO's page-1 bounce reads through FAT_MBUF.** dskio_next (driver.asm): a read
+        whose destination is in $4000-$7FFF lands in $EB95, then P1_BLIT copies it -- not in $ED95, where a WRSEQ's
+        dirty sector will wait. Byte-neutral. (Where the CF-3300 bounces a page-1 RDABS is not measured; DSKI$ already
+        reads to $EB95 = WBUF.) 🔮 green: HIT -- unit-test, p1dta / p1multi / p1vec, bdos 34/34, dossession 25/25
+        (scratchpad/AE_wps3_*.out). ➡️ S4: the write-back itself (ROM room and RAM cells first).

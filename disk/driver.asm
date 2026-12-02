@@ -41,22 +41,22 @@ dskio_keep:
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
                 ; page-1 bounce: if destination in $4000-$7FFF (page 1 = our disk
-                ; ROM under DOS) read into SECTOR_BUF then blit to the real target
+                ; ROM under DOS) read into FAT_MBUF then blit to the real target
                 ; with page 1 remapped to RAM (a3 §8.35 / p1_blit_tmpl below).
                 ld      a, h
                 and     $C0
                 cp      $40             ; $4000-$7FFF: bit7=0, bit6=1
                 jr      nz, dskio_rd    ; not page 1 -> direct path
                 ld      (P1_DEST), hl   ; save real page-1 destination
-                ld      hl, SECTOR_BUF
-                ld      (FDC_DEST), hl  ; redirect FDC to bounce buffer
+                ld      hl, FAT_MBUF    ; D-WPFILE (a) S3: bounce through $EB95 -- $ED95 may hold a WRSEQ's
+                ld      (FDC_DEST), hl  ; dirty sector (the CF-3300's RDABS leaves it); redirect FDC to the bounce
                 call    fdc_read_phys
                 jr      c, dskio_err
                 call    fdc_di_save     ; a3 §8.36: mask across the page-1 blit too
-                ld      hl, SECTOR_BUF  ; D-P1RDBLK: P1_BLIT takes HL / DE / BC now
+                ld      hl, FAT_MBUF    ; D-P1RDBLK: P1_BLIT takes HL / DE / BC now
                 ld      de, (P1_DEST)
                 ld      bc, 512
-                call    P1_BLIT         ; copy SECTOR_BUF -> P1_DEST with page1=RAM
+                call    P1_BLIT         ; copy the bounce -> P1_DEST with page1=RAM
                 call    fdc_io_done     ; restore caller IFF after the blit
                 ld      hl, (P1_DEST)
                 ld      de, 512
