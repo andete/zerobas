@@ -5,9 +5,12 @@
 ; range test that masks the high bit would format $FC); a format with HL $8400 and BC $2000, and with HL $8010 (does
 ; HL -- and E -- follow HL or BC). XDFMT2's frame and record (probes/bios/spec/xdfmt2.asm).
 ; Cases (the choice, BC, HL):
-;   0: choice $81, BC $2000, HL $8000
-;   1: choice $01, BC $2000, HL $8400
-;   2: choice $01, BC $2000, HL $8010
+;   0: choice $01, BC $2000, HL $8400
+;   1: choice $01, BC $2000, HL $8010
+;   2: choice $81, BC $2000, HL $8000
+; ⚠️ Run 2 (2026-12-03, D-DSKFMTHIGH): $81 moved LAST. Made as the very first call on the repack machine it read all
+; zeros -- no exit of dskfmt_body gives that, and made second it answers as the CF-3300 (AE_xdfmt3_first.out); run 1
+; (XDFMT3_run1.out) had it first.
 ;
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xdfmt3.asm --row cf3300   (the CF-3300's interface:
 ;      zerobas's disk target; run 1, --row both, showed the VG-8020 + NMS 1200 offers other choices)
@@ -208,12 +211,12 @@ halt_lp:
                 jr      halt_lp
 
 choices:
-                db      $81
-                dw      $2000, $8000
                 db      $01
                 dw      $2000, $8400
                 db      $01
                 dw      $2000, $8010
+                db      $81
+                dw      $2000, $8000
                 db      $EE
 
                 ds      $8000 - $, $FF

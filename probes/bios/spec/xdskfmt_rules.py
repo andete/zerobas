@@ -26,7 +26,7 @@ RUNS = {"XDFMT1_run2.out": ("XF", [(c, 0x2000, 0x8000) for c in (0, 5, 1, 2, 3, 
         "XDFMT2_run1.out": ("XF2", [(1, 0x2000, 0x8000), (0, 0x2000, 0x8000), (6, 0x2000, 0x8000), (7, 0x2000, 0x8000),
                                     (8, 0x2000, 0x8000), (0x80, 0x2000, 0x8000), (0xFF, 0x2000, 0x8000),
                                     (5, 0x1234, 0x8800), (4, 0x3000, 0x8400)]),
-        "XDFMT3_run1.out": ("XF3", [(0x81, 0x2000, 0x8000), (1, 0x2000, 0x8400), (1, 0x2000, 0x8010)])}
+        "XDFMT3_run2.out": ("XF3", [(1, 0x2000, 0x8400), (1, 0x2000, 0x8010), (0x81, 0x2000, 0x8000)])}
 MEDIA = {1: 0xFC, 2: 0xFD, 3: 0xF8, 4: 0xF9}       # the CF-3300's choices, measured
 EMPTY_MEDIA = 0xF9                                  # disk/empty720.dsk, before any format
 
@@ -68,7 +68,7 @@ RULES = [
          "media, $FF, $FF, $00.", OK,
          lambda c: c.bpb == bpb_of(MEDIA[c.choice]) and c.fat == [MEDIA[c.choice], 0xFF, 0xFF, 0x00]),
     Rule("R-DF-OKREGS", S1, "A format returns A 0, the carry clear, B 0, interrupts off, and HL = the entry HL + $1020 "
-         "($9020, $9030, $9420 for $8000, $8010, $8400 -- not the work area's size: XF3 1 has BC $2000); F $42, C $3C, "
+         "($9020, $9030, $9420 for $8000, $8010, $8400 -- not the work area's size: XF3 0 has BC $2000); F $42, C $3C, "
          "D 0 and E a working value that follows the entry H ($49 for $80xx, $41 for $84xx, whatever BC).", OK,
          lambda c: (c.a, c.f & 1, c.b, c.iff, c.hl) == (0, 0, 0, 0, c.hlin + 0x1020)
          and (c.f, c.c, c.de) == (0x42, 0x3C, {0x80: 0x49, 0x84: 0x41}[c.hlin >> 8])),

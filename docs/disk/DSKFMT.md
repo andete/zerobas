@@ -22,8 +22,8 @@ writes nothing. (The VG-8020's NMS 1200 offers other choices: its run with an ea
 probe -- choices 0, 3, 1, 2 in that order, [`XDFMT1_run1.out`](../../scratchpad/XDFMT1_run1.out) -- refused 0
 and 3 and formatted $F8 for 1, $F9 for 2.)
 
-zerobas's disk ROM formats the same four disks and refuses the same choices but $81, which it answers
-as a success without formatting (D-DSKFMTHIGH); its registers differ (D-DSKFMTREGS).
+zerobas's disk ROM formats the same four disks and refuses the same choices, $81 included (D-DSKFMTHIGH's "$81 is a
+success" was the probe's first call, run 1); its registers differ (D-DSKFMTREGS).
 
 ## The specification
 
@@ -34,9 +34,11 @@ CF-3300's.
 ([`scratchpad/XDFMT1_run2.out`](../../scratchpad/XDFMT1_run2.out), `--row cf3300`); **[XF2 n]**: case `n` of
 XDFMT2, run 1 ([`scratchpad/XDFMT2_run1.out`](../../scratchpad/XDFMT2_run1.out), the same row): choice 1
 ($FC), then the refusals 0, 6, 7, 8, $80, $FF on that disk, 5 with BC $1234 / HL $8800, and 4 with BC
-$3000 / HL $8400 (`probes/bios/spec/xdfmt2.asm`); **[XF3 n]**: XDFMT3, run 1
-([`scratchpad/XDFMT3_run1.out`](../../scratchpad/XDFMT3_run1.out)): choice $81, then choice 1 with HL $8400 and
-with HL $8010, BC $2000 (`probes/bios/spec/xdfmt3.asm`).
+$3000 / HL $8400 (`probes/bios/spec/xdfmt2.asm`); **[XF3 n]**: XDFMT3, run 2
+([`scratchpad/XDFMT3_run2.out`](../../scratchpad/XDFMT3_run2.out)): choice 1 with HL $8400 and with HL $8010, then
+choice $81, BC $2000 (`probes/bios/spec/xdfmt3.asm`). Run 1 ([`XDFMT3_run1.out`](../../scratchpad/XDFMT3_run1.out))
+made $81 the FIRST call, and zerobas's record of it read all zeros -- no exit of DSKFMT gives that, and made second it
+answers as the CF-3300 ([`AE_xdfmt3_first.out`](../../scratchpad/AE_xdfmt3_first.out)); run 2 moves it last (D-DSKFMTHIGH, 2026-12-03).
 `probes/bios/spec/xdfmt1.asm` documents the frame (XDENT1's H.STKE cartridge; drive A a fresh copy of
 the generated empty 720 KB $F9 disk, formatted in turn) and the 38-byte record. Each case calls DSKFMT
 with A = the choice (0, 5, 1, 2, 3, 4 in that order), D 0, E 0, HL $8000, BC $2000, interrupts off, then
@@ -53,8 +55,8 @@ first 4 bytes -- never the boot code, which comes from the disk ROM.
 | rule | cases | reference | zerobas |
 |---|---|---|---|
 | **R-DF-FORMAT** Choices 1-4 format drive A as the CF-3300 offers them: 1 $FC (1 side x 9 sectors x 40 tracks), 2 $FD (2 x 9 x 40), 3 $F8 (1 x 9 x 80), 4 $F9 (2 x 9 x 80). The boot sector's BPB (bytes 11-29) is that format's: 512 bytes per sector, its sectors per cluster, 1 reserved sector, 2 FATs, its root entries and total sectors, the media byte, its FAT sectors, 9 sectors per track, its sides, 0 hidden; the FAT starts media, $FF, $FF, $00. | 8 | ✓ | ✓ |
-| **R-DF-OKREGS** A format returns A 0, the carry clear, B 0, interrupts off, and HL = the entry HL + $1020 ($9020, $9030, $9420 for $8000, $8010, $8400 -- not the work area's size: XF3 1 has BC $2000); F $42, C $3C, D 0 and E a working value that follows the entry H ($49 for $80xx, $41 for $84xx, whatever BC). | 8 | ✓ | ✗ 8: XF 2, XF 3, XF 4, XF 5, XF2 0, XF2 8 … (+2) |
-| **R-DF-BAD** Every choice the interface does not offer (0, 5, 6, 7, 8, $80, $81, $FF measured: no high bit is masked away) is refused and nothing is written: A 12, the carry set, BC and HL as entered ($2000 / $8000, $1234 / $8800), D 0, E = the choice - 1 (8 bits: $FF for 0), interrupts off; the disk keeps the format it had -- the empty disk's $F9, or the $FC an earlier format wrote (XF2 1-7). | 10 | ✓ | ✗ 1: XF3 0 |
+| **R-DF-OKREGS** A format returns A 0, the carry clear, B 0, interrupts off, and HL = the entry HL + $1020 ($9020, $9030, $9420 for $8000, $8010, $8400 -- not the work area's size: XF3 0 has BC $2000); F $42, C $3C, D 0 and E a working value that follows the entry H ($49 for $80xx, $41 for $84xx, whatever BC). | 8 | ✓ | ✗ 8: XF 2, XF 3, XF 4, XF 5, XF2 0, XF2 8 … (+2) |
+| **R-DF-BAD** Every choice the interface does not offer (0, 5, 6, 7, 8, $80, $81, $FF measured: no high bit is masked away) is refused and nothing is written: A 12, the carry set, BC and HL as entered ($2000 / $8000, $1234 / $8800), D 0, E = the choice - 1 (8 bits: $FF for 0), interrupts off; the disk keeps the format it had -- the empty disk's $F9, or the $FC an earlier format wrote (XF2 1-7). | 10 | ✓ | ✓ |
 | **R-DF-BADF** The rest of F on a refusal (working flags of the choice's range test): $3B for choices 0 and $FF, $93 for 5-8, $BB for $80, $87 for $81. | 10 | ✓ | ✗ 10: XF 0, XF 1, XF2 1, XF2 2, XF2 3, XF2 4 … (+4) |
 | **R-DF-READBACK** The probe's PHYDIO read of sectors 0-1 after each call succeeds: A 0, F $42 (PHYDIO.md's good read). | 18 | ✓ | ✗ 18: XF 0, XF 1, XF 2, XF 3, XF 4, XF 5 … (+12) |
 
@@ -64,8 +66,7 @@ first 4 bytes -- never the boot code, which comes from the disk ROM.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-DSKFMTREGS** (a format returns F $44 / $00, C $05 / $00, DE $0000 / $0100, HL $000E -- working values; a refusal F $89 (choices 0, $FF), $49 (5), $09 (6-8, $80)) | R-DF-OKREGS, R-DF-BADF |
-| **D-DSKFMTHIGH** (choice $81 returns A 0, the carry clear -- a success -- and formats nothing; the reference refuses it, A 12) | R-DF-BAD, R-DF-BADF |
+| **D-DSKFMTREGS** (a format returns F $44 / $00, C $05 / $00, DE $0000 / $0100, HL $000E -- working values; a refusal F $89 (choices 0, $FF), $49 (5), $09 (6-8, $80), $0D ($81; the CF-3300's $87)) | R-DF-OKREGS, R-DF-BADF |
 | **D-PHYDIOREGS** (the read-back's F $44: PHYDIO's own difference) | R-DF-READBACK |
 
 ## On later generations (MSX2, MSX2+)

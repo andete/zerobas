@@ -1,4 +1,4 @@
-- [ ] **D-DSKFMTHIGH — DSKFMT TAKES CHOICE $81 AS A SUCCESS AND FORMATS NOTHING; THE REFERENCE REFUSES IT**
+- [x] **D-DSKFMTHIGH — DSKFMT TAKES CHOICE $81 AS A SUCCESS AND FORMATS NOTHING; THE REFERENCE REFUSES IT**
       🎚️ TIER 6 — every error (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/disk/DSKFMT.md R-DF-BAD (scratchpad/XDFMT3_run1.out XF3 0): DSKFMT ($401C) with A = $81
       on the CF-3300 returns A 12, carry set, E $80, the disk untouched (as 0, 5-8, $80, $FF); zerobas returns A 0
@@ -20,3 +20,11 @@
         probe's typing at t=20) is still pending is the likely cause. **There is no DSKFMT bug here.** ➡️ An apparatus
         item now: XDFMT3's case 0 (cited as XF3 0 by DSKFMT.md) needs a case before it, or a later start, and the page's
         citations renumbered; and whether R-DF-BAD reads F beyond the carry.
+      🔧 **APPARATUS FIXED -- CLOSED (2026-12-03):** probes/bios/spec/xdfmt3.asm's cases reordered, the two formats first
+        and $81 LAST (run 2, [`XDFMT3_run2.out`](../../scratchpad/XDFMT3_run2.out), `--row cf3300`): zerobas's $81 answers A 12, carry set, B $20, E $80, HL
+        $8000 and leaves the disk, as the CF-3300 -- only F's unpublished bits differ ($0D / $87, R-DF-BADF, which is
+        D-DSKFMTREGS's). docs/disk/DSKFMT.md re-rendered from run 2: R-DF-BAD holds on zerobas now (it failed on run
+        1's XF3 0); the XF3 citations renumbered (XF3 0 / 1 the formats, XF3 2 the $81), the D-DSKFMTHIGH row and the
+        status line's "$81 as a success" gone. Predicted "only F differs on the $81 case": hit. Why the very first
+        call read zeros on the repack machine was not run down further (the item's own suspect: the boot's pending
+        date prompt).
