@@ -168,3 +168,7 @@
         CF-3300 and four times on ours -> **D-WPFILE** (tier 3), its 17 bytes pinned. 🔮 "BDOSXE-R converges": HIT;
         "BDOSXW diverges, in the handler's calls": HIT. Left of gap 2: Abort as a gated row (it ends in a warm boot --
         a screen row), an EMPTY drive through the BDOS, CRC / seek / RNF at any level.
+      📏 **GAP 2, the EMPTY DRIVE (2026-12-02):** disk_probe_diff's `--swap-image eject` (new: empties drive A at
+        --swap-at) + BDOSXW `--waitkey` (CONIN before record 2): SFIRST on the emptied drive -- the CF-3300 calls the
+        handler on "not ready" 6+ times in one SFIRST, ours twice and answers $FF -> **D-EMPTYDRV** (tier 3). Left of
+        gap 2: the exact count and FOPEN / RDSEQ / WRSEQ there (D-EMPTYDRV), Abort as a gated row, CRC / seek / RNF.

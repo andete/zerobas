@@ -78,6 +78,12 @@ skip1:
                 jr      z, skip2
                 ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 -- or, D-WPFILE (a)'s flush
                 ; points, ANY BDOS call: `op2` (the function), `op2de` / `op2hl` (DE / HL), builder-patched (--op2) ---
+                ld      a, (waitkey)        ; D-DISKCONTRACT gap 2 (2026-12-02): --waitkey -- CONIN first, so the
+                or      a                   ; harness can EMPTY the drive (disk_probe_diff --swap-image eject) before
+                jr      z, op2_nowait       ; record 2's call
+                ld      c, $01
+                call    BDOS
+op2_nowait:
                 ld      a, (op2)
                 cp      $26
                 jr      nz, op2_gen
@@ -269,6 +275,7 @@ abland:
                 ld      (abmark), a
                 jp      done
 ; D-WPFILE (a)'s record-2 parameters -- after abland, past the $0500 pin, outside the capture block
+waitkey:        db      0                       ; 1 = CONIN before record 2 (builder-patched, --waitkey)
 op2pre:         db      0                       ; 1 = FOPEN fcb2 before op2 (builder-patched, --op2pre)
 op2:            db      $26                     ; record 2's BDOS function (builder-patched, --op2)
 op2de:          dw      fcb2                    ; its DE

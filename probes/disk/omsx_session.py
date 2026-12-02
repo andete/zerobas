@@ -263,7 +263,9 @@ class OmsxRun:
         if swap_image:
             # D-DISKCONTRACT gap 7 (2026-11-17): a DISK SWAP at emulated time `swap_at` --
             # what a program asking for another disk sees through DSKCHG (default off)
-            inject += f'after time {swap_at:.4f} {{ diska {{{swap_image}}} }}\n'
+            # D-DISKCONTRACT gap 2 (2026-12-02): `eject` empties the drive instead -- an EMPTY drive through the BDOS
+            target = "eject" if swap_image == "eject" else f"{{{swap_image}}}"
+            inject += f'after time {swap_at:.4f} {{ diska {target} }}\n'
         script = preamble + arm + inject + f"""
 after time {settle:.4f} {{
   if {{[catch {{ {body} }} err]}} {{ emit "ERROR $err"; exit }}

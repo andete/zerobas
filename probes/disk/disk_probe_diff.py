@@ -385,7 +385,9 @@ def mode_capture(args) -> int:
         run = _runner(machine, args.diska, args.symfile)
         who = "ours" if machine == OURS_MACHINE else "stock"
         swap = ""
-        if getattr(args, "swap_image", ""):          # a fresh copy per machine: the run may write it
+        if getattr(args, "swap_image", "") == "eject":   # D-DISKCONTRACT gap 2: empty the drive, no image
+            swap = "eject"
+        elif getattr(args, "swap_image", ""):          # a fresh copy per machine: the run may write it
             swap = tempfile.mktemp(suffix=".dsk")
             shutil.copy2(args.swap_image, swap)
             _TMP_DISKS.append(swap)
@@ -1246,7 +1248,7 @@ def main() -> int:
                        help="emulated time (s) at which to inject --keys2")
         p.add_argument("--swap-image", default="", dest="swap_image",
                        help="a disk image to put in drive A at --swap-at (capture only; "
-                            "D-DISKCONTRACT gap 7: a disk SWAP, default off)")
+                            "D-DISKCONTRACT gap 7: a disk SWAP, default off; `eject` empties the drive instead -- gap 2)")
         p.add_argument("--swap-at", type=float, default=0.0, dest="swap_at",
                        help="emulated time (s) of the --swap-image swap")
         p.add_argument("--plug-printer", action="store_true", dest="plug_printer",
