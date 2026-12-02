@@ -135,3 +135,18 @@
         way: our directory reads (and the mount's sector, the FAT read-back, the other non-data users the audit lists)
         move to FAT_MBUF $EB95; $ED95 becomes the write-back data buffer; $EF95 is not needed (our cells there stay).
         ➡️ NEXT: the move, user by user, each measured against the CF-3300 with this probe; ROM room first.
+      🗺️ **(a)'s PLAN, step by step (2026-12-02; each step its own commit, ours re-measured with wpfile_bufs.py):**
+        S1. DIRECTORY reads -> FAT_MBUF ($EB95), the CF-3300's place: fat_find (fat-prim-body ff_secloop / ff_found's
+            slot_rec base), fcb_dirloc (kernel `ld de, SECTOR_BUF`), FOPEN's entry reads, fr_entry / fren_wild (FREN),
+            fdel_relocate's write (wr_sbuf -> an MBUF write), dirscan_match + dsm_p1_pre's scratch halves (SFIRST /
+            SNEXT), cr_chkdir (FCLOSE); BASIC's NAME (hkn_stamp), COPY (hkm_sec), LOAD (hd_rest / hd_last), FILES.
+            Mostly byte-neutral swaps (rs_dbuf -> rs_mbuf, FAT_DBUF -> FAT_MBUF). 🔮 ours' $EB95 = DIR after FOPEN /
+            SFIRST, $ED95 keeps WRSEQ's record (still written through). Watch: MBUF is also D-PUTCACHE's held PUT
+            sector (RND_HSEC, flushed by read_sector's rh_check before any other read) and fat_dir_patch's sector.
+        S2. The MOUNT's sectors (fat_geom_read, fat_mount's BPB reads, fat_media, dpb_fill) -> FAT_MBUF.
+        S3. RDABS's page-1 bounce (driver.asm dskio_next) -> FAT_MBUF (DSKI$ already uses WBUF = MBUF).
+        S4. The WRITE-BACK itself: a dirty flag + its sector; WRSEQ marks instead of writing; written when a WRSEQ moves
+            to another sector, at FCLOSE (before cr_chkdir), DSKRST, WRBLK, and by read_sector before it loads
+            another sector into SECTOR_BUF (the rh_check pattern) -- and before img_flush's read-back, which keeps
+            SECTOR_BUF. RAM cells -> the RAM map + FULL. ROM room: carve first (16 B usable today).
+        S5. BDOSXW's pins drop to 0; re-run wpfile_steps / flushpts / twofiles: all as the CF-3300.
