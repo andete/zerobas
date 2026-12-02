@@ -180,18 +180,15 @@ def run():
     cpu = call("fat_mount")
     check(not carry(cpu) and log == [] and img_st() == 0x81, f"... within 2 s: {log} (want [])")
 
-    # 7. rrnd_finish (WRBLK / WRRND / WRZER's end): the write-back, A and HL kept; a failure answers A = 2
+    # 7. rrnd_finish (WRBLK / WRRND / WRZER's end): NO write-back since D-BLKIOPERCALL (2026-12-02) -- the CF-3300
+    # writes its FAT at FCLOSE, not after each call (scratchpad/AE_fdcseq_calls.out); A and HL kept, the image dirty
+    st0 = img_st()
     cpu = call("rrnd_finish", a=0, hl=0x1234)
-    check(log == FLUSH and cpu.a == 0 and cpu.hl == 0x1234 and img_st() == 0x01,
-          f"rrnd_finish: {log == FLUSH}, A {cpu.a} HL ${cpu.hl:04X} (want 0, $1234), IMG_ST ${img_st():02X}")
-    cpu = call("rrnd_finish", a=0, hl=0x1234)
-    check(log == [] and cpu.a == 0, f"... clean: {log} (want []), A {cpu.a}")
-    call("fat_write_fat_entry", hl=9, de=EOC)
-    d["fail"] = ("W", 1, 2)
-    cpu = call("rrnd_finish", a=0, hl=0x1234)
-    check(cpu.a == 2 and cpu.hl == 0x1234 and img_st() & 0x80,
-          f"... a failed write-back: A {cpu.a} (want 2), HL ${cpu.hl:04X}, IMG_ST ${img_st():02X} (dirty)")
-    d["fail"] = None
+    check(log == [] and cpu.a == 0 and cpu.hl == 0x1234 and img_st() == st0,
+          f"rrnd_finish: {log} (want [] -- the FAT waits for FCLOSE), A {cpu.a} HL ${cpu.hl:04X} (want 0, $1234), "
+          f"IMG_ST ${img_st():02X} (want ${st0:02X}: unchanged)")
+    call("img_flush")                               # (the FCLOSE's write-back)
+    call("fat_write_fat_entry", hl=9, de=EOC)       # dirty again: the img_inval row below wants a dirty image
 
     # 8. img_inval (a swap, FORMAT, WRABS, DSKO$): the dirty image written back FIRST, then dropped
     cpu = call("img_inval", bc=0x1111, de=0x2222, hl=0x3333)

@@ -7,6 +7,8 @@
 ;   op 1  WRBLK ($26): FCB record size `recsz`, random record 0, HL = `count` records from the DTA
 ;   op 2  WRRND ($22): random record `rrec`, one 128-byte record
 ;   op 3  WRSEQ ($15) `count` times, stopping at the first A <> 0
+;   op 5  `count2` WRBLK calls of `count` records each, RR carrying on (D-BLKIOPERCALL: when the FAT goes back);
+;         ($C000) := 1 during the calls, 2 after -- the FDC log's phase marker
 ;   op 4  WRBLK `count` records (to fit), then -- from DTA+128, other bytes -- WRBLK `count2` records from record 0
 ;         (into record 3): does a WRBLK that cannot fit overwrite the clusters the file already has?
 ; Records (8 B: fn, A, B, C, D, E, H, L): 0 FMAKE, 1 the write (op 3: the first failing WRSEQ, or the last
@@ -63,6 +65,8 @@ zf:             ld      (hl), a
                 jp      z, do_wrrnd
                 cp      4
                 jp      z, do_twice
+                cp      5
+                jp      z, do_calls
 
 do_wrseq:                                       ; op 3
                 ld      c, $15
@@ -100,6 +104,7 @@ wrblk_at0:
                 ld      (fcb+33), hl
                 ld      hl, 0
                 ld      (fcb+35), hl
+wrblk_go:
                 ld      c, $26
                 ld      de, fcb
                 ld      hl, (count)
@@ -108,6 +113,28 @@ wrblk_at0:
                 pop     ix
                 ld      (ix+0), $26
                 jp      snap
+
+do_calls:                                       ; op 5
+                ld      a, 1
+                ld      ($C000), a
+                call    do_wrblk_1              ; the first call sets RR (wrr)
+                ld      a, (count2)
+                dec     a
+                jr      z, dc_end
+                ld      b, a
+dc_lp:
+                push    bc
+                ld      ix, regs+3*8
+                call    wrblk_more              ; RR as the last call left it
+                pop     bc
+                djnz    dc_lp
+dc_end:
+                ld      a, 2
+                ld      ($C000), a
+                jp      closeit
+wrblk_more:
+                push    ix
+                jr      wrblk_go
 
 do_twice:                                       ; op 4
                 call    do_wrblk_1

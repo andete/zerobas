@@ -21,6 +21,21 @@
         case first: WRBLK calls of 2-4 clusters each (BDOSXG-style, FDC sequence on both); then the per-call rule changes
         (D-COPYSLOW's rulings were "as the CF", so the measured rule decides) and the data sector's hold (one write per
         sector) follows.
+      📏 **THE SEPARATING CASE (2026-12-02, scratchpad/fdcseq_calls.py: BDOSXG `--op calls --count 4 --count2 8 --recsz 512`,
+        8 WRBLK calls of 2 clusters each; the FDC watched at $7FB8 AND its page-2 mirror $BFB8 -- the CF-3300's
+        full-sector transfers go through page 2, and the first run saw none of them):** the CF-3300 issues 64 commands
+        during the calls -- data writes and their read-backs, **NO FAT write**; zerobas wrote both FAT copies at every
+        call's end (48 writes) ([`AE_fdcseq_calls.out`](../../scratchpad/AE_fdcseq_calls.out)). So "at the end of every call that grew the chain" is FALSE;
+        M1's three write-backs fit "when the ONE FAT buffer is wanted for something else" (the COPY reads its source
+        between calls). zerobas's FAT is a whole RAM image -- nothing evicts it -- so its write-back is FCLOSE's.
+      🔨 **FIXED (2026-12-02): rrnd_finish no longer writes the image back** (disk/kernel.asm; 11 B freed before $7F7C);
+        FCLOSE's close_read -> fdu_write -> img_flush does. After: the separating case 0 FAT writes during the calls
+        ([`AE_fdcseq_calls_fix.out`](../../scratchpad/AE_fdcseq_calls_fix.out)); **the 32 KB WSEEK write 46.00 s against 30.95 (1.49x; 2.6x before)**, the plain write
+        and RDBLK read now under the CF-3300's ([`AE_blkio_fix.out`](../../scratchpad/AE_blkio_fix.out)). Predicted: no FAT write (hit), ~1.6x (hit). Tests
+        that read the disk's FAT right after wrblk_body now write the image back first, as FCLOSE does
+        (test_wrblk_body_e2e, test_wrblk_zero_grow); test_img_flush's rrnd_finish rows want no write-back.
+      ➡️ LEFT: each data sector written per 256 B call (no verify read-back here, the CF-3300 reads back each write)
+        -- the held data sector; and the verify itself (a speed-faithful choice, D-COPYSLOW's M1 note).
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors

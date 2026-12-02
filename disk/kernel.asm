@@ -10025,22 +10025,18 @@ wrrnd_zero:                                 ; (RDRND's success exit too)
 wrrnd_ioerr:
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention,
                                             ; untested by BDOSX3 -- no negative-path record)
-rrnd_finish:                                ; shared tail: M20 dispatcher-flag rule, preserve A
-                ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): a dirty FAT goes out HERE, at the end of every
-                ; WRBLK / WRRND / WRZER call (and RDRND / RDBLK's, clean then: no command) -- M1: the
-                ; CF-3300 writes its FAT back at the end of each WRBLK call (3 times in a 128 KB COPY).
-                ; A and HL kept; a failed write-back answers A = 2 (the code pending; DISKVE under MSX-DOS).
-                push    hl
+rrnd_finish:                                ; shared tail: M20 dispatcher-flag rule, preserve A and HL
+                ; 🔨 D-BLKIOPERCALL (2026-12-02): NO FAT write-back here any more. D-COPYSLOW step 3 S3 wrote a
+                ; dirty image back at the end of every WRBLK / WRRND / WRZER call, from M1 (a 128 KB COPY: one
+                ; write-back after each of its three big calls). The separating case says otherwise: 8 WRBLK calls
+                ; of 2 clusters each -- the CF-3300 writes NO FAT sector during them, only at FCLOSE
+                ; (scratchpad/AE_fdcseq_calls.out); the 32 KB WSEEK write likewise (AE_fdcseq_wseek_cf.out). M1's
+                ; write-backs fit "when the ONE FAT buffer is wanted for something else" -- the COPY reads its
+                ; source between calls; zerobas's FAT is a whole RAM image, so its write-back is FCLOSE's
+                ; (close_read -> fdu_write -> img_flush). clr_f306 touches A / F only.
                 push    af
-                call    img_flush
-                jr      nc, rf_kept
-                pop     af
-                ld      a, 2                ; the FAT could not be written: an I/O error
-                push    af
-rf_kept:
                 call     clr_f306
                 pop     af
-                pop     hl
                 ret
 ; 🔴 D-WRRNDEXT (2026-11-08): WRRND / WRZER PAST THE END OF THE FILE. rrnd_position
 ; refuses there (M26 scoped FAT growth out), so under MSX-DOS a random write that

@@ -223,6 +223,7 @@ def run():
     m.poke(0xC000, pattern)
     cpu = m.call("wrblk_body", de=FCB, hl=1)
     check(cpu.a == 0, f"past-EOF extend: A={cpu.a} (want 0)")
+    m.call("img_flush")     # D-BLKIOPERCALL (2026-12-02): the FAT goes out at FCLOSE, as the CF-3300's -- write it here
     check(get_fat12(disk.fat, 5) != 0 and get_fat12(disk.fat, 5) < 0x0FF8,
           "  cluster 5 now links onward (contiguous extend, not left as EOC)")
     new_tail = get_fat12(disk.fat, 5)

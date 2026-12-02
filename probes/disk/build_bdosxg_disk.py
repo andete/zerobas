@@ -26,7 +26,7 @@ from build_bdosx4_disk import fat12_geometry  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "bdosxg.asm")
 SYM_NAMES = ("done", "regs", "op", "count", "count2", "recsz", "rrec", "wrr")
-OPS = {"wrblk": 1, "wrrnd": 2, "wrseq": 3, "twice": 4}
+OPS = {"wrblk": 1, "wrrnd": 2, "wrseq": 3, "twice": 4, "calls": 5}
 CAPLEN = 4 * 8 + 1 + 37
 
 

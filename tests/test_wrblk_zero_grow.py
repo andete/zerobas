@@ -105,7 +105,13 @@ def run():
 
     def zero(m, rr):
         m.poke(FCB + 33, struct.pack("<I", rr)[:3])
-        return m.call("wrblk_body", de=FCB, hl=0)
+        cpu = m.call("wrblk_body", de=FCB, hl=0)
+        a, hl = cpu.a, cpu.hl
+        # D-BLKIOPERCALL (2026-12-02): the FAT reaches the disk at FCLOSE (the CF-3300's), not at each call's end --
+        # write the image back as FCLOSE does, so the rows below read the chain from the disk
+        m.call("img_flush")
+        cpu.a, cpu.hl = a, hl
+        return cpu
 
     def data_io(log):
         return {k: [s for s in v if s >= FIRSTDATA] for k, v in log.items()}
