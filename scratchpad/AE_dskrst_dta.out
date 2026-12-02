@@ -1,0 +1,22 @@
+=== capture: regs+mem at occurrence #1 of 0x01d1 ===
+  ALIGNED: both hit occurrence #1  (stock t=14.8795, ours t=8.6975, dt=6.1819)
+
+  reg   STOCK  OURS
+  PC    01D1   01D1
+  SP    D527   D527
+  AF    0042   0042
+  BC    9F0D   9F0D
+  DE    F1AA   F1AA
+  HL    9F00   9F00
+  IX    F1AA   F1AA
+  IY    DA40   DA40
+
+  head stock: 80 00
+  head ours : 00 A8
+
+  memory 0xf23d+2: 2 of 2 bytes differ
+    F23D: stock=80 ours=00
+    F23E: stock=00 ours=A8
+    diff runs: F23D-F23E
+
+  register diffs: NONE

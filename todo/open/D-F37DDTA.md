@@ -15,3 +15,6 @@
         stores, +4 B before $456F, where 4 are free) and a `call dta_80` in bb_dskrst (before $46BA, 0 B free) and
         dskrst_fl (before $4720, 0 B free). ➡️ Room in those two regions first (a reviewer pass is looking); the
         DOS-side DSKRST's reset is unmeasured -- measure it ($0005 SETDTA, DSKRST, read $F23D) before applying there.
+      📏 **The DOS-side DSKRST, measured (2026-12-02):** BDOSXW `--op2 0x0D --op2dta 0xA800` (new: a SETDTA before record
+        2) through $0005: after DSKRST the CF-3300's $F23D reads **$0080**, zerobas's **$A800** ([`AE_dskrst_dta.out`](../../scratchpad/AE_dskrst_dta.out);
+        predicted: hit). So both DSKRST bodies take the reset (bb_dskrst and dskrst_fl).

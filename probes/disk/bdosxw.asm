@@ -106,6 +106,13 @@ op2_gen:
                 call    BDOS
                 pop     af
 op2_nopre:
+                push    af                      ; D-F37DDTA (2026-12-02): --op2dta -- a SETDTA first when nonzero
+                ld      de, (op2dta)
+                ld      a, d
+                or      e
+                ld      c, $1A
+                call    nz, BDOS
+                pop     af
                 ld      c, a
                 ld      de, (op2de)
                 ld      hl, (op2hl)
@@ -295,6 +302,7 @@ abland:
 hguard:         db      6                       ; Abort from this call on (builder-patched, --hguard; max 255)
 waitkey:        db      0                       ; 1 = CONIN before record 2 (builder-patched, --waitkey)
 op2pre:         db      0                       ; 1 = FOPEN fcb2 before op2 (builder-patched, --op2pre)
+op2dta:         dw      0                       ; a SETDTA address before op2, 0 = none (builder-patched, --op2dta)
 op2:            db      $26                     ; record 2's BDOS function (builder-patched, --op2)
 op2de:          dw      fcb2                    ; its DE
 op2hl:          dw      0                       ; its HL
