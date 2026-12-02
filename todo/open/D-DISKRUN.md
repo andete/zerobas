@@ -353,6 +353,10 @@
             what it bases A on differs between the machines. Not $002D / EXBRSA (unread); one known machine difference
             is the VDP -- TMS9929A (50 Hz) in zerobas's machine, TMS99X8A (60 Hz) in the CF-3300's. Next: which RAM
             cells / ports M.COM reads between its load (25.29 s) and the call (25.55 s), zerobas only.
+            📏 Its work-area reads in that window (zerobas only): the CALSLT helpers, SCNCNT, EXPTBL, JIFFY, H.TIMI,
+            $F771 / $F772, slot 0's subslot flag -- none a version or VDP test; A = 5 then comes from its own data, which
+            the corpus runs as a black box (not decoded). 🅿️ Parked there. The LOAD's 17.7 s is filed on its own:
+            [D-COMLOAD](D-COMLOAD.md) (a 53 KB .COM: CF-3300 7.75 s, zerobas 19.26 s).
       📏 2026-11-26 (D-CONCOL, the BDOS console column rule): **calculus.dsk ZB-ONLY -> FILES-DIFF**, reproduced alone
       ([AE_concol_calc.out](../../scratchpad/AE_concol_calc.out)). It NEVER ran on zerobas: before the change zerobas was still at "Loading CALCULUS ..." at
       45 s (the CF-3300 has loaded by 20 s and waits at its program's prompt) and FILES then showed a garbage SCREEN 1;
