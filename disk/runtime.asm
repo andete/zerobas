@@ -235,7 +235,7 @@ conin_line_body:
                 xor     a
                 ld      (CONIN_COUNT), a    ; running fill count starts at 0
 cinl_getchar:
-                call    cinl_key            ; A = the key read
+                call    innoe_body          ; A = the key read
                 cp      $0D                 ; CR -> line done
                 jr      z, cinl_cr
                 cp      $08                 ; BS -> edit back one char
@@ -296,16 +296,8 @@ cinl_done:
                 pop     hl
                 pop     bc
                 ret
-; cinl_key -- one key through CHGET ($009F), the BIOS paged in and out around it. Out: A = B = the key.
-cinl_key:
-                di                          ; no interrupt while the BIOS is half-mapped
-                call    br_mainin_tmpl
-                call    $009F               ; CHGET - wait for + return a char in A
-                ld      b, a                ; B = the char (pg0_mainrom_out clobbers A)
-                call    pg0_mainrom_out     ; restore page 0
-                ei
-                ld      a, b
-                ret
+; (cinl_key -- one key through CHGET -- went with D-DOSDRVBX2 (2), 2026-12-02: innoe_body does the same and keeps
+; BC / DE / HL; no caller read B as the key. 14 B.)
 ; (cinl_bs -- BackSpace's un-echo -- moved in front of $543C by D-F37DCONIN, for the A = $0D above)
 
 ; --- int_h_body - REMOVED 2026-09-09 (D-INTHDEAD) ---------------------------------

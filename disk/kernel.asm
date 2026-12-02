@@ -750,15 +750,15 @@ co_ctl2:
                 cp      $13
                 jr      nz, co_c            ; not ^S
                 push    bc
-                call    cinl_key            ; take the ^S (cinl_key: CHGET, the BIOS paged in; B := the key)
-                call    cinl_key            ; wait for the next key; it is eaten
+                call    innoe_body          ; take the ^S (CHGET, the BIOS paged in)
+                call    innoe_body          ; wait for the next key; it is eaten
                 pop     bc
                 cp      $03
                 jr      z, co_brk           ; ^S then ^C: abort
                 jp      co_out
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
-                call    cinl_key            ; take the ^C
+                call    innoe_body          ; take the ^C
 co_brk:         jp      cc_break            ; `^C`, then the warm boot -- the line input's ^C
 ; kr_clip_sub / kr_clip -- D-COMLOAD (2026-12-02), k47b2_run's limits, here for room: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.
 kr_clip_sub:
@@ -8006,7 +8006,7 @@ cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
                 jp      cinl_getchar
-cc_skip:        call    cinl_key            ; ^X: the next key goes too
+cc_skip:        call    innoe_body          ; ^X: the next key goes too
                 jp      cinl_getchar
 cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every stored key
                 ld      a, (hl)
@@ -9302,6 +9302,12 @@ install_res_print:
 ;                  HL=free-cluster count ; ($F306):=$00
 ;   out (fail-safe): A=0 BC=$0200 DE=0 HL=0
 getalloc_body:
+                in      a, ($A8)                ; D-DOSDRVBX2 (2) (2026-12-02): under MSX-DOS the drive E names
+                and     3                       ; (0 the current, 1 A, 2 B) is the operation's -- fat_mount selects
+                jr      z, ga_mnt               ; it, asking for B's diskette on one drive as the CF-3300 does
+                ld      a, e                    ; (scratchpad/AE_getalloc_b_scr.out); fcb_drv's rule. Under BASIC
+                ld      (DK_FCB_DRV), a         ; the cell is its parser's: left. 10 B
+ga_mnt:
                 call    fat_mount               ; geometry -> FAT_* scratch, the FAT -> its image
                 jr      c, ga_fail
                 ld      bc, $FFFF               ; no limit
