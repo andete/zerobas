@@ -4388,7 +4388,8 @@ cpmver_body:
                 ld      b, 0
                 ret
                 ds      $607B - $, $00
-                jp      k_607B          ; $607B  (BDOS callback; spec §5.2)
+                ret                     ; $607B  (BDOS callback; spec §5.2): k_607B is the shared `ret` --
+                                        ; the same answer, 2 B (D-DISKCARVE 2026-12-02)
 
 ; ===== FDC-window P0 fix (2026-07-04): position-free bodies relocated OUT of the
 ; $7F80-$7FBF FDC register window into this free-region corridor ==================
@@ -4486,6 +4487,8 @@ fsize_shift:
                 call      set_rr
                 ld      (ix+35), e
                 xor     a                   ; A = 0 = found
+                ld      (ix+14), a          ; D-FSIZERS (2026-12-02): +14 := 0, +15 kept -- both references
+                                            ; (BLOCKS.md R-BK-FSIZE / R-BK-ROUND4: $0180 -> $0100), 3 B
                 jr      fsz_t               ; D-DISKREREAD (2026-11-26): one `ld l,a / jp` for both
                                             ; arms, 2 B (ld / jr keep the flags)
 fsize_miss:
@@ -5223,10 +5226,8 @@ wrblk_shrink:
                 ld      a, (FAT_SECPERCLUS)
                 ld      c, a
                 ld      b, 0                ; BC = SECPERCLUS
-                push    bc
-                pop     de
-                dec     de
-                add     hl, de              ; HL = keep_sectors + SECPERCLUS - 1
+                add     hl, bc              ; D-DISKCARVE (2026-12-02): through BC, not a DE copy -- div_hl_bc
+                dec     hl                  ; reloads DE and F; HL = keep_sectors + SECPERCLUS - 1, 2 B
                 call    div_hl_bc           ; DE = HL / BC
                 ld      (WRBLK_KEEPCNT), de ; keep_clusters (>= 1, since target size > 0)
                 ld      hl, (FAT_FIRSTCLUS)
