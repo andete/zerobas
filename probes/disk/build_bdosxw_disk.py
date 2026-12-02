@@ -29,7 +29,7 @@ import probe_tmp  # noqa: E402  (every scratch file under the project's temp roo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "bdosxw.asm")
-SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0", "steps", "wrseq_n", "op2", "op2de", "op2hl", "fcb", "fcb2", "op2pre", "waitkey")
+SYM_NAMES = ("done", "regs", "hcount", "answers", "dv0", "steps", "wrseq_n", "op2", "op2de", "op2hl", "fcb", "fcb2", "op2pre", "waitkey", "hguard")
 
 
 def assemble(tmp_dir: str) -> tuple[bytes, dict]:
@@ -48,7 +48,7 @@ def assemble(tmp_dir: str) -> tuple[bytes, dict]:
     return open(com, "rb").read(), addrs
 
 
-def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1, op2=None, op2pre=0, waitkey=0) -> dict:
+def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1, op2=None, op2pre=0, waitkey=0, hguard=6) -> dict:
     com_bytes, addrs = assemble(tmp_dir)
     com = bytearray(com_bytes)
     for i, a in enumerate(answers):             # the handler's answer per call (0 / 1)
@@ -58,6 +58,7 @@ def build(dos_src: str, out: str, tmp_dir: str, answers=(), steps=(), wrseq_n=1,
     com[addrs["wrseq_n"] - 0x100] = wrseq_n     # D-WPFILE (a): WRSEQs in record 1
     com[addrs["op2pre"] - 0x100] = op2pre       # 1: FOPEN fcb2 before record 2's call
     com[addrs["waitkey"] - 0x100] = waitkey     # 1: CONIN before record 2 (an eject in between)
+    com[addrs["hguard"] - 0x100] = hguard       # the handler answers Abort from this call on
     if op2:                                     # D-WPFILE (a): record 2 = FN[:DE[:HL]], DE / HL a number or fcb / fcb2
         parts = op2.split(":")
         val = lambda t: addrs[t] if t in ("fcb", "fcb2") else int(t, 0)
@@ -95,13 +96,14 @@ def main() -> int:
     ap.add_argument("--answers", default="", help="the handler's answer per call, e.g. 1,0")
     ap.add_argument("--steps", default="", help="per record 1 = run / 0 = skip, e.g. 1,1,0,1")
     ap.add_argument("--wrseq-n", type=int, default=1, help="WRSEQs in record 1 (1..255)")
+    ap.add_argument("--hguard", type=int, default=6, help="the handler answers Abort from this call on (count past 6)")
     ap.add_argument("--waitkey", type=int, default=0, help="1 = CONIN before record 2 (empty the drive meanwhile)")
     ap.add_argument("--op2pre", type=int, default=0, help="1 = FOPEN the 2nd FCB (COMMAND.COM) before record 2")
     ap.add_argument("--op2", default=None, help="record 2 as FN[:DE[:HL]], e.g. 0x14:fcb (RDSEQ) or 0x2F:0:0x0100 (RDABS)")
     args = ap.parse_args()
     addrs = build(args.dos_disk, args.out, args.tmp_dir,
                   [int(x) for x in args.answers.split(",") if x != ""],
-                  [int(x) for x in args.steps.split(",") if x != ""], args.wrseq_n, args.op2, args.op2pre, args.waitkey)
+                  [int(x) for x in args.steps.split(",") if x != ""], args.wrseq_n, args.op2, args.op2pre, args.waitkey, args.hguard)
     print(f"built {args.out} (read-only)")
     print(f"done = {addrs['done']:#06x}")
     print(f"regs = {addrs['regs']:#06x} ({addrs['len']} B: 4 BDOS returns, 6 handler slots, the count)")

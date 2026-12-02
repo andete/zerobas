@@ -1,0 +1,14 @@
+=== capture: regs+mem at occurrence #150 of 0x01f4 ===
+  OURS reached anchor  t=27.5413
+
+  reg   OURS
+  PC    01F4
+  SP    DBEA
+  AF    0000
+  BC    0102
+  DE    02A9
+  HL    01F4
+  IX    02EF
+  IY    DA40
+
+  memory 0x032f+1: 95

@@ -149,6 +149,11 @@ done:
 ; ---------------------------------------------------------------------------
 handler:
                 ld      (hsave), hl
+                push    af                      ; D-EMPTYDRV (2026-12-02): past 6 calls, COUNT without recording
+                ld      a, (hcount)             ; (hrec has 6 slots) -- the guard is `hguard` now
+                cp      6
+                jr      nc, h_norec
+                pop     af
                 ld      hl, (hptr)
                 ld      (hl), a
                 inc     hl
@@ -171,11 +176,22 @@ handler:
                 ld      (hl), a                 ; slot +7: the BDOS function in progress (BDOSXW: the
                 inc     hl                      ; slot's position already gives the call's index)
                 ld      (hptr), hl
+                jr      h_count
+h_norec:
+                pop     af
+h_count:
                 ld      a, (hcount)
                 inc     a
                 ld      (hcount), a
-                cp      6
-                jr      nc, h_abort             ; the hang guard
+                ld      hl, hguard
+                cp      (hl)
+                jr      nc, h_abort             ; the hang guard (default 6; --hguard)
+                cp      7
+                jr      c, h_tab
+                ld      c, 0                    ; past the answers table: Ignore
+                ld      hl, (hsave)
+                ret
+h_tab:
                 ld      hl, answers-1
                 push    de
                 ld      e, a
@@ -275,6 +291,7 @@ abland:
                 ld      (abmark), a
                 jp      done
 ; D-WPFILE (a)'s record-2 parameters -- after abland, past the $0500 pin, outside the capture block
+hguard:         db      6                       ; Abort from this call on (builder-patched, --hguard; max 255)
 waitkey:        db      0                       ; 1 = CONIN before record 2 (builder-patched, --waitkey)
 op2pre:         db      0                       ; 1 = FOPEN fcb2 before op2 (builder-patched, --op2pre)
 op2:            db      $26                     ; record 2's BDOS function (builder-patched, --op2)
