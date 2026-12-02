@@ -426,3 +426,6 @@
             as the VG-8020 + NMS 1200; SCREEN 1 on the Japanese machines -- D-DISKROMHOST step 2b) and the game then sets
             its SCREEN 1 on the VDP directly. By design; nothing to fix. (scratchpad/screen_timeline.py with the $1800
             table forced; a zerobas-only BIOS-call watch: CALSLT IX = $006C from calbak, called by hrunc_h.)
+            📏 2026-12-02, later ([`AE_b2_diskcorpus.out`](../../scratchpad/AE_b2_diskcorpus.out), the batch D-FULLWRITE (3)/(4) .. D-SETRNDR36): UNSETTLED again,
+            twice alone (zb PC 9287 both times) -- the same sampling phase; every other row as the last run (🔮 "no row
+            worse": MISS by this known flipper only).
