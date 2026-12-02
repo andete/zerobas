@@ -593,7 +593,12 @@ RND_HSEC        equ     $EFEC   ; (2) word
 ; (FAT_DEFER $EFEE -- D-WCACHE W3a's "defer this FAT write" flag: a deferral asked for, a patched sector not yet
 ; on disk, a SAVE's hold -- and FAT_WSEC $EFEF, the image sector S1's write-through wrote, are DELETED, D-COPYSLOW
 ; step 3 S3 (2026-12-01): "not yet on disk" is IMG_ST bit 7 for the whole image, written back by img_flush at an
-; operation's end; nothing defers or holds. $EFEE-$EFEF are free.)
+; operation's end; nothing defers or holds. $EFEE-$EFEF were free -- DBUF_DIRTY's now.)
+; DBUF_DIRTY -- D-WPFILE (a) S4 (2026-12-02; Joost: "Match the CF-3300"): the data sector a sequential write
+; (BDOS WRSEQ) left in FAT_DBUF ($ED95) UNWRITTEN, 0 = none (a data sector is never sector 0). The CF-3300 keeps
+; it there until a WRSEQ moves to another sector, any FCLOSE, DSKRST or WRBLK writes it; directory work and RDABS
+; leave it (scratchpad/AE_wpfile_flushpts.out, AE_wpfile_twofiles.out). Zeroed by INIT (rh_init).
+DBUF_DIRTY      equ     $EFEE   ; (2) word
 ; D-DSKCHG (2026-11-08): JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. 🔴 The first cut put it
 ; at $EDBB -- RND_HSEC, the cell just above, which basic/sysvars.inc does not declare,

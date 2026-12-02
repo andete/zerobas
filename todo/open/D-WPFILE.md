@@ -200,3 +200,14 @@
         loops (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk) -- a shared jump must stay OUTSIDE the timed loop.
         Disk corpus after S1-S3: tally as before but frayeng2 (the known flip) back to BOTH-RUN
         ([`AE_wps123_diskcorpus.out`](../../scratchpad/AE_wps123_diskcorpus.out)).
+        🏗️ **RULED (Joost 2026-12-02): "Carve and build S4 now"** -- asked with the ~100 B / ~85 B-carve figure and
+        that the same room serves later tier-1 disk-ROM fixes; go ahead: carve, then build the write-back.
+      🔨 **S4 piece 1 (2026-12-02): DBUF_DIRTY ($EFEE, word) declared and zeroed at INIT** (rh_init, +3 B in the
+        $4EDE region's 9 B pad). Nothing sets it yet. RAM map + docs/ram-map.md regenerated; the RAM atlas re-measured
+        (exactly $EFEE-$EFEF newly written, by INIT, in both scenarios).
+        📐 ROOM, re-counted: `check_disk_walls.py` reports only 0x00 runs >= 16 B ("16 B usable"), but every pin pad
+        is free space (the standing ROM-space ruling) and padwatch showed none entered but $4775: ~260 B in pads of
+        1..16 B (the $7F80-$7FBF FDC window excluded). dbuf_chk (~34 B) and dbuf_flush (~25 B) exceed every single
+        pad: they need either a contiguous block freed by relocating an existing routine across pads, or chunks
+        chained with `jp` (3 B a link). ➡️ NEXT: pick that, then dbuf_flush + the read_sector hook (through
+        rh_check's `call` -- the $44F4 region has 9 B), WRSEQ's deferral, the flush / clear points.

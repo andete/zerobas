@@ -228,6 +228,7 @@ FMT_BOOTLEN     equ     $ - fmt_boot
 rh_init:
                 ld      hl, 0
                 ld      (RND_HSEC), hl
+                ld      (DBUF_DIRTY), hl    ; D-WPFILE (a) S4: no WRSEQ sector held
                 ret
 ; dpb_boot_b -- INIT, right after drive A's GETDPB (D-COPYSLOW 2.4b-1b): drive B's DPB at $F1AA from the
 ; same mount -- the CF-3300 has both DPBs built at boot (dpbb_probe.py: B = A's fields, +0 = 1). One

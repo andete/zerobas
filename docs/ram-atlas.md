@@ -313,8 +313,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFB4-$EFB4` | 1 |   | H:D | B:D | I:D H:D D:D | I:D |   |   |   | (in FCH_RECLENS) |
 | `$EFB5-$EFB5` | 1 |   | I:D H:D | I:D B:D | H:D D:D |   |   |   |   | (in FCH_RECLENS) |
 | `$EFB6-$EFEB` | 54 |   | H:D | B:D | H:D D:D |   |   |   |   | GP_SRC, GP_LEFT, GP_RECNO, FLD_CUROFF, LRSET_JUST, LRSET_W, LRSET_DEST, COPY_SRC, COPY_... |
-| `$EFEC-$EFED` | 2 |   | H:D | B:D | H:D D:D |   |   | b:D H:D B:D | b:D H:D | RND_HSEC |
-| `$EFEE-$EFFD` | 16 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
+| `$EFEC-$EFEF` | 4 |   | H:D | B:D | H:D D:D |   |   | b:D H:D B:D | b:D H:D | RND_HSEC, DBUF_DIRTY |
+| `$EFF0-$EFFD` | 14 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$EFFE-$F018` | 27 |   | H:D | B:D | H:D D:D |   |   | b:D H:D B:D | b:D H:D | P1_BLIT |
 | `$F019-$F045` | 45 |   | H:D | B:D | H:D D:D |   |   |   |   | FLD_END |
 | `$F046-$F051` | 12 |   | H:D | B:D | H:D D:D |   |   |   | H:M |  |
