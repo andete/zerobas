@@ -108,11 +108,10 @@ those; the reference's readings are the same as the runs above, zerobas's moved 
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-PHYDIOREGS** (zerobas's DSKIO returns other F, C, DE and HL: F $44 on a good transfer and $09 / $0B on an error, C and DE / HL working values) | R-PD-READ, R-PD-WRITE, R-PD-FFFF, R-PD-WPAST, R-PD-PAST |
+| **D-PHYDIOREGS** (zerobas's DSKIO returns other F, C, DE and HL: F $44 on a good transfer and $09 / $0B on an error, C and DE / HL working values; a bad media byte's refusal -- A 12, nothing read, since D-DSKIOMEDIA -- F $09 where the reference has $89, C the entry's, DE 0) | R-PD-READ, R-PD-WRITE, R-PD-FFFF, R-PD-WPAST, R-PD-PAST, R-PD-MEDIA |
 | **D-PHYDIOB0** (B 0 transfers nothing; the VG-8020's NMS 1200 reads -- one sector from 1439, then B $FF) | R-PD-PAST |
 | **D-PHYDIOGEOM** ($FF disks get 80 tracks: sector 700 is read, the reference's 40-track $FF refuses it) | R-PD-PAST |
 | **D-PHYDIOWRAP16** (a transfer past sector $FFFF goes on at sector 0: 2 from $FFFF reads $FFFF and the boot sector; the reference refuses it up front, A 2, B 2) | R-PD-PAST |
-| **D-PHYDIOMEDIA** (media bytes $00, $32, $80, $F0, $F7 are taken -- sector 0 read -- the reference refuses them with error 12, before the sector check) | R-PD-MEDIA |
 
 ## On later generations (MSX2, MSX2+)
 
