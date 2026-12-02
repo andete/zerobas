@@ -73,7 +73,8 @@
         BDOSXW (9 bytes of handler records) -- its WRSEQ leaves record 0 held in sector 0, its WRBLK then writes sector 0
         WHOLE, and the pre-copy flush wrote the held copy first: one handler call more than the CF-3300's "WRBLK,
         FCLOSE". ➡️ The pre-copy flush must skip a held sector that IS the target (rrnd_sector before the copy, BC / HL /
-        DE saved round it): ~22 B in all before $75A5. Banked for it: the reviewer's rows A1 / A2 / A3 (dskfmt_body's
+        DE saved round it): ~22 B in all before $75A5 -- 🔴 RECOUNTED 2026-12-02 (later): ~31 B (the loop +14 with
+        dbuf_flush keeping BC, a target-aware pre-flush helper ~17); 15 banked + 2 from R1-2 (fs_fat's `dec (hl)`). Banked for it: the reviewer's rows A1 / A2 / A3 (dskfmt_body's
         "MSX_0N" through IX, fren_wild's frame loop, wrblk_loop_done's carry by `jr nc` / `inc`) -- +11 B, the pad 15.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
