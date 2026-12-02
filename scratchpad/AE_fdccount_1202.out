@@ -1,0 +1,2 @@
+WARNING: Var start is never used on line 27 of file /Users/joost/projects/zerobas/probes/disk/wrblk_alt.asm
+ours: ph1,R=30 ph1,W=24 ph2,R=40 ph2,W=22 ph235,R=46 ph240,R=1 ph3,R=62 ph3,W=16 ph4,R=8 ph7,R=326 ph7,W=322 ph8,R=5

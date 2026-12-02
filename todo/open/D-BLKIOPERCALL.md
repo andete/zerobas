@@ -9,6 +9,18 @@
       "write ~2x, read better": the read HIT (more than predicted), the write MISSED (2.6x). What is left is the WSEEK
       write: each WRBLK re-reads and writes its data sector -- the held-sector design WRSEQ got (DBUF_DIRTY) is the
       lever for WRBLK too. The headline below (3.1x / 8.7x) is the 11-08 state.
+      📏 **WHERE THE WSEEK WRITE'S COMMANDS GO (2026-12-02, scratchpad/fdcseq_wseek.py: phase 7, every FDC command with
+        its track / sector register):** the CF-3300 150 commands -- each data sector written ONCE with a read-back
+        (66 W / 68 R), the FAT written once before the first data write (one sector) and both copies at the phase's end
+        ([`AE_fdcseq_wseek_cf.out`](../../scratchpad/AE_fdcseq_wseek_cf.out)); zerobas 648 -- the FAT (both copies + read-backs, 12 commands) at the end of EVERY
+        call that grew the chain (32 times), and each data sector read and written per 256 B call (~3 W per sector)
+        ([`AE_fdcseq_wseek_ours.out`](../../scratchpad/AE_fdcseq_wseek_ours.out); counts: [`AE_fdccount_1202.out`](../../scratchpad/AE_fdccount_1202.out), R 326 W 322 against 78 / 72). zerobas's per-call
+        write-back is D-COPYSLOW step 3 S3's rrnd_finish -> img_flush, built on M1 (the 128 KB COPY: one write-back at the
+        end of each of its THREE big WRBLK calls). 🔴 TWO RULES FIT BOTH ROWS: "write back at the end of a call that
+        allocated many clusters" and "write back when the FAT buffer is wanted for something else". ➡️ The separating
+        case first: WRBLK calls of 2-4 clusters each (BDOSXG-style, FDC sequence on both); then the per-call rule changes
+        (D-COPYSLOW's rulings were "as the CF", so the measured rule decides) and the data sector's hold (one write per
+        sector) follows.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
