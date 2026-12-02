@@ -1,4 +1,4 @@
-- [ ] **D-DISKFORCBIOS — WHAT A C-BIOS DISK-DRIVER PORT NEEDS FROM ZEROBAS: DSKIO / CHOICE / MTOFF PAGES, AN NMS 8250 ROW, A DRIVER-RAM NOTE**
+- [x] **D-DISKFORCBIOS — WHAT A C-BIOS DISK-DRIVER PORT NEEDS FROM ZEROBAS: DSKIO / CHOICE / MTOFF PAGES, AN NMS 8250 ROW, A DRIVER-RAM NOTE**
       ➕ 2026-11-22: (a) DONE -- docs/disk/DSKIO.md and docs/disk/CHOICE.md (with MTOFF) FINAL. (c) and (d) DONE --
       docs/concepts/disk.md "The driver alone needs far less" (the driver's own cells, read from its code and the
       work-area map) and "The DOS 1 driver interface's own routines are not entries". LEFT: (b) the NMS 8250 row,
@@ -27,3 +27,8 @@
         (disk/docs/tier2-STATE.md; dossession-acceptance), so (e) is no longer blocked on 2-Tier2-a. C-BIOS gets a script
         that builds the test disk from a user-supplied MSXDOS.SYS + COMMAND.COM (as the harness copies test.dsk) and the
         expected screens -- no Microsoft bytes in either repository.
+      ✅ **(e) DONE (2026-12-02): tools/make_dos_boot_disk.py** -- the boot disk from user-supplied MSXDOS.SYS + COMMAND.COM
+        (or a DOS disk image to take them from) around the disk ROM's own boot loader (fmt_boot, as FORMAT writes it);
+        built from test.dsk's files it boots zerobas and the CF-3300 to COMMAND.COM's date prompt (the date's format
+        differs: the main ROM's country setting). Documented in docs/disk/cbios-integration.md "A boot disk to test
+        with". Every part (a)-(e) done.

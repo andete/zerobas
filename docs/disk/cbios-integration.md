@@ -5,9 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-11-27):** ready for MSX-DOS 1 on a C-BIOS with no BASIC; Disk BASIC needs zerobas BASIC as host.
-> Upstream submission is Joost's call, made together, not this page's. Readiness in detail:
-> [port-readiness.md](port-readiness.md).
+> **Status (2026-12-02):** ready for MSX-DOS 1 on a C-BIOS with no BASIC; Disk BASIC needs zerobas BASIC as host.
+> The hand-off is a git TAG on the ready commit (Joost, 2026-12-02), and the disk ROM's own work goes on after it.
+> Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
+> zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
+> together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
 
 ## What it is
 
@@ -119,6 +121,16 @@ for the BIOS FORMAT routine ($0147).
 **With another BASIC (Microsoft's):** not supported yet. That is D-FOREIGNBASIC: a later step, after the port
 (Joost, 2026-11-27).
 
+## A boot disk to test with
+
+MSXDOS.SYS and COMMAND.COM are Microsoft's and are in neither repository. `tools/make_dos_boot_disk.py` builds the
+boot disk from a copy you own -- the two files (`--msxdos`, `--command`) or a DOS disk image to take them from
+(`--from-disk`) -- around the disk ROM's OWN clean-room boot loader (read out of the given `disk.rom` / `disk.sym`,
+the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, not the image"). Booted, it shows
+`MSX-DOS version 1.03` / `Copyright 1984 by Microsoft` / `COMMAND version ...` / `Current date is ...` /
+`Enter new date:` (the version lines are your files'; the date's format is the main ROM's country setting), then
+`A>` -- on zerobas and on the CF-3300 alike (`make fmtdos-acceptance`'s boot row builds the same disk).
+
 ## Gates
 
 | target | what it holds |
@@ -128,6 +140,8 @@ for the BIOS FORMAT routine ($0147).
 | `make disk-standalone-check` | The standalone build above |
 | `make bdos-acceptance`, `make bdos-cbios-selfcheck` | The BDOS surface |
 | `make dossession-acceptance` | An MSX-DOS session against the CF-3300 |
+| `make ctlout-acceptance` | Ctrl-C / Ctrl-S typed while MSX-DOS prints, against the CF-3300 |
+| `make dosdrvbx-acceptance` | `DIR B:` / `DIR A:` at A> on one drive: the swap prompts, against the CF-3300 |
 | `make diskguard-acceptance` | Foreign claims of 0-474 B |
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-acceptance`, and
@@ -140,7 +154,9 @@ update the pin's revision and hashes in the same commit.
 | the drive-A DPB with a foreign claim N > 0 | at $F195 − N | at $F195 ($F355 says so) | [D-CLAIM473](../../todo/done/D-CLAIM473.md), option 2 later; not gated (diskguard reads no DPB address) |
 | BIOS FORMAT ($0147) on a host that is not zerobas BASIC | formats | returns Cy = 1 | [D-BIOSFORMAT](../../todo/open/D-BIOSFORMAT.md) |
 | a second disk interface | supported | not handled | deferred |
-| Ctrl-C during console OUTPUT (CONST) | -- | not measured | -- |
+| drive B's FAT on a one-drive machine | its own image at $DF94, loaded once | not cached: read again at each mount (a `DIR B:` reads it 5x) | [D-DRVBIMAGE](../../todo/open/D-DRVBIMAGE.md), speed only |
+| a `.COM` load (RDBLK, record size 1) | 53 KB in 7.75 s | 19.26 s (the per-byte copy) | [D-COMLOAD](../../todo/open/D-COMLOAD.md), speed only |
+| the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |
 
 There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:
 
