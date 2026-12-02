@@ -1,0 +1,36 @@
+--- REF (National_CF-3300) screen ---
+  |  MSX BASIC version 1.0
+  |  Copyright 1983 by Microsoft
+  |  23430 Bytes free
+  |  Disk BASIC version 1.0
+  |  Ok
+  |  OPEN"T.DAT"AS#1LEN=128:FIELD#
+  |  1,128ASA$:LSET A$="X":PUT#1,4
+  |  0
+  |  Disk full
+  |  Ok
+  |  CLOSE
+  |  Ok
+  |  PRINT DSKF(0)
+  |   2
+  |  Ok
+  |  color auto  goto  list  run
+--- OURS (C-BIOS_MSX1_EU_REPACK_DISK) screen ---
+  |  zerobas version 0.1
+  |  clean-room MSX1 BASIC
+  |  zerobas Disk BASIC
+  |  ZB
+  |  OPEN"T.DAT"AS#1LEN=128:FIELD#1,128ASA
+  |  $:LSET A$="X":PUT#1,40
+  |  Disk full
+  |  ZB
+  |  CLOSE
+  |  ZB
+  |  PRINT DSKF(0)
+  |   2
+  |  ZB
+  |  color  auto   goto   list   run
+--- the images (img_cmp: before, REF, OURS) ---
+REF  changed 1 sector(s): 7(dir)
+OURS changed 1 sector(s): 7(dir)
+SAME: the two images are byte-identical

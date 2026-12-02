@@ -66,7 +66,7 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | 3 | br_mainin_tmpl | rrca x2, push / pop af, reorder -- A RAM TEMPLATE: every BR* / WA_SEG / BC_* RAM address after it moves 11 B | 11 | $7F7C | open -- its own slice, ram-map-check + FULL |
 | 4 | fopen_fill_body + wzp_seed | a shared `ix_cache` | 9 | $4E4B | open |
 | 5..7 | set_ramad | `ld (RAMAD0),hl` x2; push / pop af gate; EXPTBL index | 8 | $41EF | open |
-| 8 | dpb_fill's popcount | a shorter loop | 5 | $4E4B | open |
+| 8 | dpb_fill's popcount | a shorter loop | 5 | $4E4B | APPLIED +6 (D-FULLWRITE (3)'s room) |
 | 9 | rdblk_getbyte's 32-bit decrement | `dec (hl)` loop | 5 | $46BA | open |
 | 10 | dsl_bcheck | `jp hdg_raise` | 4 | $46BA | open |
 | 11 | hdl_direct | `ld hl,-511 / add hl,bc` | 4 | $7F7C | open |
@@ -76,3 +76,10 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 The rows above marked "D-FULLWRITE's room" and after (D 4-7, B 8, C 4-7: +36 B, the $75A5 pad 37 -> 73 B) paid for
 wrblk_fits (disk/kernel.asm) and its call (72 B); the pad is 1 B after it. wrblk_full answers HL 0 now (+3 B, the
 $46E6 pad 5 -> 2). scripts: scratchpad/carve_fw1.py .. carve_fw4.py, scratchpad/fullwrite_edit.py.
+
+## Spent (2026-12-02): D-FULLWRITE (3)'s frl_fits
+A second read-only reviewer pass over the $4C29..$4E4B and $46C8..$46E6 regions; applied (scratchpad/carve_fw5.py,
+scratchpad/putfit_edit.py): dpb_fill's shift loop (+6) and sector-size word (+2); fopen_fill_body's record count as
+(size + 127) >> 7 (+12); hr_rdmain moved to the $4EDE pad (frees 6 before $46E6). Spent on frl_fits (16 B) and its
+two calls (4 + 4). Left there, not applied: dpb_fill's word-store helper (6), lsec_chs's second DSK_MEDIA load (3),
+fr_entry's bound against FAT_FIRSTDATA (2), frl_ext's link setup (1), fopen_fill_body's date copy by ldi (1).

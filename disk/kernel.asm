@@ -25,7 +25,13 @@
 ; frl_flush / frl_xdone / frl_xfail are gone with the hold. No chain read past the
 ; first new cluster: a fresh cluster's successor is the chain's end.
 ; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
+; 🔨 D-FULLWRITE (3) (2026-12-02): first, do they all fit? The CF-3300's PUT on a disk that cannot hold the
+; record claims nothing (DSKF unchanged, the entry's cluster 0); zerobas claimed what fitted and kept it
+; (scratchpad/AE_putfull.out). frl_fits counts once; the loop is frl_xlp.
 frl_ext:
+                call    frl_fits
+                ret     c                   ; disk full (66 pending), nothing claimed
+frl_xlp:
                 ld      hl, (GP_CLUS)       ; Q4: from the chain's last cluster
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
                 ret     c                   ; disk full (66 pending) / drive B's write failed
@@ -41,8 +47,21 @@ frl_ext:
                 or      l
                 dec     hl                  ; (`dec` / `ld` keep Z)
                 ld      (GP_CLIDX), hl
-                jr      nz, frl_ext
+                jr      nz, frl_xlp
                 jp      frl_done
+; frl_fits -- D-FULLWRITE (3): are GP_CLIDX + 1 clusters free? CF = no, with ERR 66 pending (fac_full's, as a
+; failed fat_alloc_cluster left it). The count is fcf_count's over the RAM image, with NO mount: frnd_locate
+; has walked that image already (fat_count_upto's mount fails where nothing mounted -- tests/test_rand_extend.py
+; sets the image up by hand). Clobbers AF, BC, DE, HL.
+frl_fits:
+                ld      bc, (GP_CLIDX)
+                inc     bc
+                call    fcf_count           ; DE = the free clusters, counted up to BC (kept)
+                ex      de, hl
+                or      a
+                sbc     hl, bc              ; CF iff free < needed
+                ret     nc
+                jp      fac_full
 ; install_br6 -- install_dos_env's last piece (D-CALSLTP0): br6, the page-1/2 CALSLT,
 ; LDIR'd on from where br5 ended (DE runs on). Here for room.
 install_br6:
@@ -248,6 +267,11 @@ dbt_clr:
                 ld      a, $FF
                 ld      (DBUF_TAG + 1), a
                 ret
+; (moved here from the $46E6 region by D-DISKCARVE for D-FULLWRITE (3), 2026-12-02; reached only by its two
+; `call`s in hk_rdmain's caller)
+hr_rdmain:
+                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
+                jp      RDSLT
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 jp      k_4EDE          ; $4EDE: COMMAND.COM-load kernel veneer
 ; 📌 In the $4EE1..$4FB8 fill (check_disk_walls: the largest hole, 2026-10-21).

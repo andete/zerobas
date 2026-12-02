@@ -48,3 +48,11 @@
         frnd_locate's extension (frl_alloc for an empty file, frl_ext at the chain's end -- both need GP_CLIDX + 1
         clusters at that point), not wrblk_body. ➡️ The same check there (a helper, ~12 B, + 4 B at each site);
         the regions ($4C29..$4E4B holds frl_ext, 0 B free; $46E6 holds frl_alloc, 2 B) need a carve first.
+      🔨 **(3) FIXED (2026-12-02): `frl_fits` (disk/kernel.asm)** -- frl_alloc (an empty file) and frl_ext (the
+        chain's end) first ask fcf_count for GP_CLIDX + 1 free clusters over the RAM image (no mount: frnd_locate has
+        walked it); short -> fac_full (ERR 66 pending), nothing claimed. frl_ext's loop moved to frl_xlp, so the count
+        runs once per PUT. After: `Disk full`, DSKF(0) **2**, the images byte-identical ([`AE_putfull_fix.out`](../../scratchpad/AE_putfull_fix.out);
+        predicted: hit). tests/test_rand_extend.py's `full` row PINNED THE LEAK (chain 12) -- it now wants chain 0,
+        66 pending, the image clean. Room: fopen_fill_body's record count as (size + 127) >> 7 (12 B), dpb_fill's
+        shift loop and sector-size word (8 B) in the $4C29..$4E4B region; hr_rdmain moved to the $4EDE pad
+        (frl_alloc's region). The candidates came from a read-only reviewer pass and were re-read before applying.

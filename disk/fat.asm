@@ -141,6 +141,8 @@ frl_alloc:
                 or      a
                 scf
                 ret     z
+                call    frl_fits            ; D-FULLWRITE (3): an empty file -- GP_CLIDX + 1 = every cluster the
+                ret     c                   ; record needs; none claimed when they do not all fit
                 ld      hl, (GP_CLUS)       ; Q4: from the chain's last cluster
                 jp      fat_alloc_cluster
 ; (frnd_next -- HL = the cluster after HL, through FAT_MBUF -- is GONE, D-COPYSLOW step 3 S1 (2026-12-01):
@@ -153,9 +155,7 @@ wrblk_full:                                 ; D-FULLWRITE (2026-12-02): A 1, HL 
                 jp      wrblk_finish
 ; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
 ; (op_lfiles moved in front of the $461D pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
-hr_rdmain:
-                ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
-                jp      RDSLT
+; (hr_rdmain moved in front of the $4EDE pin by D-DISKCARVE for D-FULLWRITE (3), 2026-12-02: frl_alloc's room)
                 ds      $46E6 - $, $00      ; pad to bdos_create_failpop (net-zero)
 bdos_create_failpop:
                 pop     hl
@@ -1588,11 +1588,10 @@ dpb_fill:
 
                 ; +2..3 sector size (LE) = BPB bytes-per-sector. TH Fig 3.11; we
                 ; validated $0200 (512) at mount, so copy the BPB word verbatim.
-                ld      a, (FAT_MBUF + BPB_BYTSPERSEC)
-                ld      (hl), a
+                ld      de, (FAT_MBUF + BPB_BYTSPERSEC)     ; D-DISKCARVE (2026-12-02): one word, 2 B
+                ld      (hl), e
                 inc     hl
-                ld      a, (FAT_MBUF + BPB_BYTSPERSEC + 1)
-                ld      (hl), a
+                ld      (hl), d
                 inc     hl                  ; HL -> DPB +4
 
                 ; +4 directory mask = (sector size / 32) - 1  (Nextor §4.5.3:
@@ -1616,17 +1615,11 @@ dpb_fill:
                 ld      c, a                ; C = cluster mask (count its one-bits)
                 inc     hl                  ; HL -> DPB +7
                 ld      b, 1                ; shift starts at 1 (Nextor: +1)
-                ld      a, c
-                or      a
-                jr      z, gdpb_popdone
-gdpb_pc_loop:
-                srl     c
-                jr      nc, gdpb_pc_next
-                inc     b                   ; one more set bit -> +1 to the shift
-gdpb_pc_next:
-                ld      a, c
-                or      a
-                jr      nz, gdpb_pc_loop
+gdpb_pc_loop:                               ; D-DISKCARVE (2026-12-02): the mask is spc - 1 = 2^k - 1 on a FAT
+                srl     c                   ; disk (spc a power of two), so its one-bits are the low ones: count
+                jr      nc, gdpb_popdone    ; them until the first 0 -- the popcount for that shape, 6 B. (A is
+                inc     b                   ; reloaded before its next use.)
+                jr      gdpb_pc_loop
 gdpb_popdone:
                 ld      (hl), b             ; +7 cluster shift
                 inc     hl                  ; HL -> DPB +8
@@ -1728,33 +1721,27 @@ fopen_fill_body:
                 ld      a, (hl)
                 ld      (ix+21), a
                 ; +15 record count = ceil(size/128), capped at 128 ($80)
-                ld      hl, (FAT_FILESIZE)
-                ld      a, l
-                and     $7F
-                ld      b, a
-                add     hl, hl              ; D-DISKREREAD (2026-11-26): HL >> 7 as
-                ld      l, h                ; (HL << 1) >> 8, bit 15 back in through
-                ld      h, 0                ; the carry -- not a 7-pass loop: 3 B
-                rl      h
-                ld      a, b
-                or      a
-                jr      z, ffb_noround
-                inc     hl
-ffb_noround:
                 ; 🔴 D-FOPENRC (2026-10-01): the cap tested L alone, so a count of
                 ; 256 ($0100, a 32 KB file) stored $00 where the CF-3300 stores $80
                 ; (disk_probe_wrblk_alt.py --seek's FCB dump), and a size >= 64 KB
                 ; lost its high word entirely. ANY high bit caps.
-                ld      a, (FAT_FILESIZE + 2)
-                ld      b, a
-                ld      a, (FAT_FILESIZE + 3)
-                or      b
-                or      h
-                ld      a, $80
-                jr      nz, ffb_rcok
-                ld      a, l
+                ; D-DISKCARVE (2026-12-02): ceil(size / 128) as (size + 127) >> 7 with every carry capping --
+                ; the same counts (0 -> 0, $4000 -> $80, $4001 / $7F81 / $FF81 / >= 64 KB -> $80), 12 B. B / DE are
+                ; reloaded below (`ld bc,16`, `ex de,hl`).
+                ld      hl, (FAT_FILESIZE + 2)
+                ld      a, h
+                or      l
+                jr      nz, ffb_cap         ; >= 64 KB
+                ld      hl, (FAT_FILESIZE)
+                ld      de, 127
+                add     hl, de
+                jr      c, ffb_cap          ; size >= $FF81
+                add     hl, hl              ; H = (size + 127) >> 7
+                jr      c, ffb_cap          ; size + 127 >= $8000
+                ld      a, h
                 cp      $81
                 jr      c, ffb_rcok
+ffb_cap:
                 ld      a, $80
 ffb_rcok:
                 ld      (ix+15), a

@@ -17,7 +17,8 @@ never the ROM's. Cases:
           the bound is what makes the test fail if the hold stops holding).
   cross   clusters 2..335 already used: the new chain crosses FAT sectors 1/2 and
           the entry that straddles them (341).
-  full    12 clusters on the volume: the chain takes all 12, Disk full (66)
+  full    12 clusters on the volume, 32 needed: Disk full (66) and NOTHING claimed -- the CF-3300's PUT checks
+          first (D-FULLWRITE (3), scratchpad/AE_putfull.out); until 2026-12-02 the chain took all 12 and kept them
           pending, everything claimed on both copies.
 
 The first build of this slice linked to a garbage cluster and wrote the "FAT
@@ -212,12 +213,11 @@ def run():
           and r["chain"][-1] == 351 and r["copies"] and r["clean"],
           f"chain {r['chain'][:1]}..{r['chain'][-1:]} x{len(r['chain'])}, copies equal {r['copies']}")
     r = put(32767, tot=14)
-    check("full: the volume fills mid-extension",
-          r["cf"] and r["err"] == 66 and len(r["chain"]) == 12 and r["end"] >= 0xFF8
-          and r["copies"] and r["dirty"] and r["clean"],
-          f"CF {r['cf']}, DISKOP_ERR {r['err']}, chain {len(r['chain'])} (want 12), "
-          f"copies equal {r['copies']} after the CLOSE's write-back (the failed PUT left the "
-          f"image dirty: {r['dirty']})")
+    check("full: a PUT that cannot fit claims nothing (D-FULLWRITE (3))",
+          r["cf"] and r["err"] == 66 and len(r["chain"]) == 0
+          and r["copies"] and not r["dirty"] and r["clean"],
+          f"CF {r['cf']}, DISKOP_ERR {r['err']} (want 66), chain {len(r['chain'])} (want 0: the CF-3300 claims "
+          f"none), copies equal {r['copies']}, the image dirty after the failed PUT: {r['dirty']} (want False)")
     print()
     print("ALL PASS -- a random PUT's chain extension writes no FAT; the CLOSE writes it back once"
           if not fails else f"{fails} CASE(S) FAILED")
