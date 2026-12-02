@@ -104,3 +104,34 @@
         would be clobbered by work the CF-3300 does without writing it: audit every SECTOR_BUF / FAT_DBUF user first,
         and look at $EF95 (what ours keeps there) as the dedicated data buffer. Needs RAM cells (dirty + sector) ->
         the RAM map and a FULL gate; ROM room (16 B usable today).
+      🔍 **THE SECTOR_BUF AUDIT (2026-12-02, a read-only agent over disk/*.asm + basic/fat-prim-body.inc + pageenv.asm).**
+        SECTOR_BUF ($ED95, = FAT_DBUF / FSECTOR_BUF) is NOT a data-only buffer. Besides file data it takes: the
+        mount's FAT / boot sector (fat_geom_read, kernel.asm:276-289, on every fat_mount the 2 s skip misses --
+        FOPEN, SFIRST/SNEXT, FMAKE, FSIZE, FREN, FDEL, GETALLOC, RDRND/WRRND, and via mnt_if RDBLK / RDSEQ / WRBLK /
+        WRSEQ / FCLOSE); directory sectors (fat_find ff_secloop, dirscan_match, fr_entry, fren_wild, fdel_relocate,
+        cr_chkdir); SFIRST's DTA scratch (dsm_p1_pre); the FAT read-back verify (img_wr from img_flush: FCLOSE,
+        DSKRST, every random call's end, FDEL, the img_inval callers); RDABS's page-1 bounce (driver.asm:43-59);
+        BASENT's trampoline (bb_mark). Cache assumptions on it: DBUF_TAG (srd_load), WRBLK's delta-0 sector, WRRND's
+        patched sector, fr_entry's FAT_DIRSEC skip, dpb_boot_b, hdl_direct (BASIC); DRVTBL+7 PUBLISHES $ED95 to outside
+        code (init.asm:815). The FCLOSE order matters: cr_chkdir reads the directory into it BEFORE fdu_write.
+        So two designs: (1) the dirty sector stays in SECTOR_BUF -- every non-data user above moves to FAT_MBUF or
+        flushes first: ~15 routines, ROM the disk ROM does not have (16 B usable); (2) a DEDICATED 512 B buffer at
+        the CF-3300's third span $EF95..$F194 -- small code, but our cells live there ($EFA7.. FCH_RECLENS, GP_RECNO
+        $EFCB, the B5 cells, $EFEC.. RND_HSEC, P1_BLIT $EFFE ..) under the 2026-12-01 layout ("zerobas keeps no
+        buffer there", Plan Q3 "re-home it for now") -- a RAM-layout move. ⛔ Asked Joost which (2026-12-02).
+        🏗️ **Joost 2026-12-02: "Investigate what reference does"** -- measure the CF-3300's own buffer use first
+        (black box: its buffers $EB95 / $ED95 / $EF95 are work-area RAM, readable): which buffer holds the dirty WRSEQ
+        sector, and where FOPEN / SFIRST / RDABS / the mount put their sectors.
+      📏 **WHAT THE REFERENCE DOES (2026-12-02, as Joost asked):** [`wpfile_bufs.py`](../../scratchpad/wpfile_bufs.py) -> [`AE_wpfile_bufs.out`](../../scratchpad/AE_wpfile_bufs.out) --
+        BDOSXW on a writable disk, no FCLOSE, the span $EB95..$F194 read at the anchor and each 512 B buffer
+        classified (work-area RAM; CLEAN-ROOM: a buffer that is not a recognisable sector is reported as "other", no
+        bytes -- a span may hold the reference's RAM-resident code):
+          the CF-3300  $EB95 = the DIRECTORY sector, in every scenario (FOPEN's, then COMMAND.COM's / SFIRST's);
+                       $ED95 = the FILE DATA: WRSEQ's record there, and it STAYS through FOPEN of another file,
+                       SFIRST, RDABS sector 0 and RDSEQ; $EF95 = never a sector in any scenario.
+          zerobas      $ED95 takes BOTH: the directory sector after FOPEN / SFIRST (the WRSEQ record is gone),
+                       file data after WRSEQ; $EB95 untouched in these flows.
+        So the CF-3300 keeps $ED95 data-only and reads directories into $EB95 -- design (1) of the audit, done its
+        way: our directory reads (and the mount's sector, the FAT read-back, the other non-data users the audit lists)
+        move to FAT_MBUF $EB95; $ED95 becomes the write-back data buffer; $EF95 is not needed (our cells there stay).
+        ➡️ NEXT: the move, user by user, each measured against the CF-3300 with this probe; ROM room first.
