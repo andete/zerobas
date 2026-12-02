@@ -57,7 +57,9 @@ def build(dos_src: str, out: str, tmp_dir: str) -> dict:
     shutil.copyfile(dos_src, out)
     img = bytearray(open(out, "rb").read())
     fat12_add(img, "BDOSXM", "COM", com_bytes)
-    fat12_add(img, "AUTOEXEC", "BAT", b"BDOSXM\r\n")
+    # MODE 32 first, as BDOSXL's: the width at entry is then the same on every host. Without it the head read the
+    # HOST's default -- the CF-3300 29, the EU C-BIOS host bdos-acceptance runs zerobas on 37 (2026-12-02).
+    fat12_add(img, "AUTOEXEC", "BAT", b"MODE 32\r\nBDOSXM\r\n")
     open(out, "wb").write(img)
     addrs["sig"] = com_bytes[2]                   # byte at $0102 (resident-program arm)
     addrs["len"] = addrs["results"] + 4 * NCASES - addrs["mark"]
