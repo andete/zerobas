@@ -8,3 +8,10 @@
       is BASIC's 'Q' (W = "pQ"). zerobas's Disk BASIC never writes $F23D, so it writes the program's own DTA ('q', W =
       "pq"). Whatever the fix, it is the cell's writers, not SEQWRITE's (S3 made the writer per call: the clobbered,
       unprintable record of before is gone).
+      🔬 **SIZED (2026-12-02), not built:** only BDOS bodies read the two DTA cells (DOS_DTAPTR $F23D and BDOS_DTA, via
+        dta_from_dos / bdos_setdta_body); zerobas's Disk BASIC hooks use the FAT primitives directly, so a $0000 start
+        cannot reach BASIC. The change: dta_init starts both cells at $0000 (`ld hl,0` for `ld hl,DTA_DEFAULT`, 0 B);
+        both DSKRST bodies set $0080 through a shared tail (`dta_80: ld hl,DTA_DEFAULT` falling into dta_init's two
+        stores, +4 B before $456F, where 4 are free) and a `call dta_80` in bb_dskrst (before $46BA, 0 B free) and
+        dskrst_fl (before $4720, 0 B free). ➡️ Room in those two regions first (a reviewer pass is looking); the
+        DOS-side DSKRST's reset is unmeasured -- measure it ($0005 SETDTA, DSKRST, read $F23D) before applying there.
