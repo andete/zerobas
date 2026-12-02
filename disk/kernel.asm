@@ -9020,12 +9020,11 @@ cr_dir:
                 add     hl, de              ; HL = the FCB + 25
                 ret
                 ds      $782B - $, $00
-                jp      k_782B          ; $782B
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
-k_402D:         ret
-k_41FD:         ret
-k_4558:         ret
-k_46C8:         ret
+k_402D:                                     ; 2026-12-03: these four share k_782B's `ret` too (10 B)
+k_41FD:
+k_4558:
+k_46C8:
 ; k_47B2 — M31: faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md
 ; §3); was M21b's "stream-from-0" simplification (ignored FCB+33..35, always
 ; read to EOF). The kernel's $27 RDBLK handler ($D887, ret=$C51D) CALLs $47B2
@@ -9056,7 +9055,7 @@ k_46C8:         ret
 ; 3b-relocation (M24/M28/M29 idiom): the faithful body outgrew the $47B2..
 ; $4919 span, so this veneer diverts to k47b2_body in the free kernel tail
 ; (below k_47B2 in this file); every k_* canonical address stays net-zero.
-k_47B2:         jp      k47b2_body          ; Tier-2 3b: divert; veneer fills the gap
+; (k_47B2 is fat.asm's `jp` at $47B2 itself since 2026-12-03)
 ; (the canonical entries with no body yet share ONE `ret` -- they stood as fifteen;
 ; D-DSKFMT defrag, 2026-11-09)
 k_4919:
@@ -9355,19 +9354,19 @@ ga_mnt:
                 dec     de                       ; DE := total data clusters (final)
                 call     clr_f306   ; clear dispatcher HL-passthrough flag
                                                  ; (M20 REVISION 3 fix -- see $505D veneer)
-                ld      bc, $0200                ; BC := bytes/sector (final)
                 ld      a, (FAT_SECPERCLUS)      ; A := sectors/cluster (final)
-                or      a                        ; Cy = 0 (success)
-                ret
+                jr      ga_bc
 ga_fail:
                 call     clr_f306   ; clear here too (consistent with the
                                                  ; success path; harmless -- A=0 already
                                                  ; forces free_bytes=0 either way)
-                ld      bc, $0200                ; BC := 512 (belt-and-braces)
                 ld      d, a                     ; DE = HL = 0 from clr_f306's A = 0 --
                 ld      e, a                     ; D-DISKREREAD (2026-11-26), 2 B
                 ld      h, a
                 ld      l, a
+ga_bc:
+                ld      bc, $0200                ; BC := bytes/sector (2026-12-03: one tail, 2 B)
+                or      a                        ; Cy = 0 (A = 0 on the failure: xor a's flags, as before)
                 ret
 
 ; sfirst_body — BDOS SFIRST ($11): find the FIRST matching root-dir entry.
@@ -9439,8 +9438,7 @@ dsm_secloop:
                 ld      c, a                ; C = entry index within this sector
                 ; HL = FAT_MBUF + entry*32
                 ld      hl, FAT_MBUF
-                ld      b, a
-                or      a
+                ld      b, a                ; (Z from the `and $0F`: the loads keep it, 1 B)
                 jr      z, dsm_athl
 dsm_addent:
                 ld      de, 32
@@ -9456,16 +9454,12 @@ dsm_entloop:
                 jr      z, ds_none          ; $00 = end of directory -> exhausted
                 cp      $E5
                 jr      z, dsm_skip         ; deleted entry -> skip
-                push    hl                  ; 🔴 D-SFIRSTVOL (2026-11-08): the VOLUME LABEL
-                ld      de, 11              ; (attr bit 3) is not a file -- the CF-3300's
-                add     hl, de              ; SFIRST "????????.???" skips it and returns
-                bit     3, (hl)             ; the first file (scratchpad/bdosx9_run3.out,
-                pop     hl                  ; DTA 1); ours returned the label, and SNEXT
-                jr      nz, dsm_skip        ; stayed one entry behind
-                ld      de, (FAT_NAMEPTR)
-                push    hl
-                push    bc
-                call    name_cmp            ; Z if the 8.3 name matches the pattern
+                push    hl                  ; 🔴 D-SFIRSTVOL (2026-11-08): the VOLUME LABEL (attr bit 3) is not a
+                push    bc                  ; file -- the CF-3300's SFIRST "????????.???" skips it (bdosx9_run3.out)
+                call    nc_ptr              ; Z if the 8.3 name matches the pattern; then HL = entry+11
+                jr      nz, dsm_nm
+                bit     3, (hl)             ; a match that is the label: skipped (2026-12-03: name first, 10 B)
+dsm_nm:
                 pop     bc
                 pop     hl
                 jr      z, dsm_found
@@ -9517,8 +9511,7 @@ dsm_found:
                 call    ldir_11             ; HL = entry+11, DE = DTA+12
                 ; DTA[12] stays 0; DTA[13] = entry[11] (attr)
                 inc     de                  ; DE = DTA+13
-                ld      a, (hl)             ; entry[11] = attribute
-                ld      (de), a
+                ldi                         ; entry[11] = attribute; HL = entry+12, DE = DTA+14
                 ; DTA[14] stays 0; DTA[16..32] = entry[15..31] -- 🔴 D-DOSLADDER D4
                 ; (2026-11-09): the CF-3300 copies entry[15..21] raw too (a PC-made
                 ; disk's creation / access dates: probes/disk/dosl/d4dir.asm,
@@ -9527,11 +9520,11 @@ dsm_found:
                 ; D-DISKREREAD (2026-11-26): both pointers walked on from where ldir_11 left
                 ; them -- no push / pop of the entry, no DTAPTR + 16 add (DE = DTA+13 here,
                 ; and DOS_DTAPTR is the base DE came from), 10 B
-                ld      bc, 4
-                add     hl, bc              ; HL = entry+15
+                inc     hl
+                inc     hl
+                inc     hl                  ; HL = entry+15
                 inc     de
-                inc     de
-                inc     de                  ; DE = DTA+16
+                inc     de                  ; DE = DTA+16 (2026-12-03: the ldi above, 2 B)
                 ld      bc, 17
                 ldir                        ; -> DTA[16..32]
                 call    dsm_p1_post         ; D-P1SRCH: the 33 bytes to the real DTA
@@ -9675,8 +9668,10 @@ bdos_seqwrite_body:
                 jr      c, bsw_m34_buffer   ; room in current cluster -> no new one
 bsw_m34_needclus:
                 call    fat_have_free_cluster ; Cy=0 a $000 cluster exists; Cy=1 none
-                jr      c, bsw_full         ; disk full -- BEFORE any buffering (A = 1, Cy = 1:
-                jr      bsw_m34_buffer      ; the same 3 bytes there -- D-DISKREREAD 2026-11-26, 1 B)
+                jr      nc, bsw_m34_buffer
+bsw_full:                                   ; disk full -- BEFORE any buffering (A = 1, Cy = 1 on every way in;
+                ld      a, $01              ; 2026-12-03: sited here, 2 B) -- the MSX-DOS seq-write code
+                ret
                 ; D-BDOSFCB B3 (2026-11-10): the FIRST cluster is claimed at record 0,
                 ; not at the first sector flush -- the CF-3300's FCB has +26 / +28 from
                 ; its first SEQWRITE (scratchpad/bdosfcb_run5.out, rows 2-4). The flush
@@ -9705,7 +9700,7 @@ bsw_m34_buffer:
                 call    swr_r               ; HL = R
                 ld      a, l
                 and     3
-                srl     a
+                rra                         ; (Cy = 0 from the `and`: srl's result, 1 B)
                 ld      h, a
                 ld      a, 0
                 rra
@@ -9728,9 +9723,6 @@ bsw_m34_buffer:
                 ; onto the sector -- are gone, D-COPYSLOW S3: the next call re-derives both)
 bsw_ok:
                 xor     a                   ; A = $00 success
-                ret
-bsw_full:
-                ld      a, $01              ; disk full (MSX-DOS seq-write code)
                 ret
 bsw_err:
                 ld      a, $FF
@@ -9991,9 +9983,8 @@ rrnd_pos_loop:
                 ld      a, b
                 or      c
                 jr      nz, rrnd_pos_loop
-                pop     af                  ; A = record-in-sector
+                pop     af                  ; A = record-in-sector; F = the `and 3`'s: Cy = 0 ok (2026-12-03, 1 B)
                 ld      (BDOS_RECIDX), a
-                or      a                   ; Cy = 0 ok
                 ret
 rrnd_pos_drop:
                 pop     hl

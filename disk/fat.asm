@@ -392,7 +392,7 @@ kr_avail:
                 ld      de, (RDBLK_BUFPOS)
                 jp      kr_clip_sub
                 ds      $47B2 - $, $00      ; pad remainder (net-zero: k_47B2 unaffected)
-                jp      k_47B2              ; $47B2: COMMAND.COM-load kernel veneer
+k_47B2:         jp      k47b2_body          ; $47B2: COMMAND.COM-load kernel veneer (Tier-2 3b: divert)
 ; bb_dirio -- $F37D's DIRIO ($06): E = $FF reads a key (or 0), else it writes E as CONOUT
 ; does. (Moved here from in front of $543C by D-F37DCONIN, with a `jp` to bb_conout: the
 ; two were one fall-through. This pad held $47B9's old `ds`; $47BE's below anchors it.)

@@ -634,10 +634,9 @@ hd_rest:        ld      (FREAD_LEFT),hl
 ; the misses was the ~3 ms keyboard-scan interrupt, fixed in C-BIOS (D-KEYSKIP).
 hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
                 ld      a,h
-                cp      2
+                sub     2
                 jp      c,hd_last
-                dec     h
-                dec     h
+                ld      h,a                 ; (2026-12-03: sub's result, 1 B)
                 ld      (FREAD_LEFT),hl
                 push    de
                 ex      de,hl
@@ -791,6 +790,11 @@ wrseq_wr_writeback:
 ; the $F368 hook bodies to WA_SEG, and $F368 / $F368+3 pointed at them. Built here
 ; and not at INIT: WA_SEG and INT_H_HIRAM are BASIC's RAM until MSX-DOS starts.
 install_dos_env:
+                ld      hl, $0000           ; page 0 zeroed first (D-BOOTP0, below)
+                ld      de, $0001
+                ld      bc, $003F
+                ld      (hl), l
+                ldir
                 ld      hl, int_h_hiram_tmpl
                 ld      de, INT_H_HIRAM
                 ld      bc, int_h_hiram_end - int_h_hiram_tmpl
@@ -810,13 +814,7 @@ install_dos_env:
                 ; and `jp BR_BDOS` at $0005 "as on the CF-3300", read from a PC trace: the CF-3300's `jp 0`
                 ; NOP-slides through the zeros. CALCULUS reads $0006 as its TPA top ($0000 there, $DECD here:
                 ; "Not enough TPA-memory"). CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
-                push    de                  ; DE runs on into WA_SEG (the LDIRs below)
-                ld      hl, $0000
-                ld      de, $0001
-                ld      bc, $003F
-                ld      (hl), l
-                ldir
-                pop     de
+                ; (the zero fill is the routine's first act: 2026-12-03, its push / pop de gone, 2 B)
                 ld      hl, WA_SEG_ROM
                 ld      (WA_JMPTAB + 1), hl
                 ld      hl, WA_SEG_RAM
@@ -881,15 +879,12 @@ ce_col:
                 jr      z, cec_dec          ; DEL: -1
                 cp      $20
                 jr      nc, cec_inc         ; printable: +1
-                cp      $0D
-                jr      z, cec_zero         ; CR
-                cp      $0C
-                jr      z, cec_zero         ; FF
-                cp      $0B
-                jr      z, cec_zero         ; HOME
                 cp      $08
                 jr      z, cec_dec          ; BS
-                cp      $1D
+                sub     $0B
+                cp      3
+                jr      c, cec_zero         ; HOME, FF, CR ($0B .. $0D; below $0B wraps high: 2026-12-03, 6 B)
+                cp      $1D - $0B
                 jr      nz, cec_done        ; other control codes: unchanged
 cec_dec:        dec     (hl)                ; BS, cursor-left, DEL
                 jr      cec_done
