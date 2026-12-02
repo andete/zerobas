@@ -190,3 +190,13 @@
           REAL rebuilds, moves into pads padwatch shows nobody enters). RAM: a new cell in the map -> FULL gate.
         TESTS: BDOSXW's 10 pins must go to 0; wpfile_steps / flushpts / twofiles / wrseqn all as the CF-3300; a
           WRITABLE-disk regression: every bdos-acceptance row, dossession, COPY, BASIC's OPEN / PRINT# / CLOSE.
+      💰 **S4 SIZED (2026-12-02, written out, not built): ~100 B.** dbuf_flush ~19; read_sector's same-buffer hook ~30
+        (NOT rh_check reused: rh_check writes its held PUT sector before ANY read, but WRSEQ's must survive the
+        directory reads into $EB95 -- the CF-3300 writes nothing at FOPEN / SFIRST; widening rh_check would also
+        change BASIC PUT / GET, which is measured and relied on); WRSEQ's deferral + the flush before a record that
+        starts a new sector ~20; the flush / clear points ~33. Against 16 B usable: a carve of ~85 B. Not from the
+        main ROM's pads (the disk ROM runs on C-BIOS without zerobas's main ROM), not the sub ROM (full). Disk-ROM
+        candidates ([`AE_wps4_ngram.out`](../../scratchpad/AE_wps4_ngram.out), today's ROM): the largest repeated span saves ~12 B; several are FDC byte
+        loops (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk) -- a shared jump must stay OUTSIDE the timed loop.
+        Disk corpus after S1-S3: tally as before but frayeng2 (the known flip) back to BOTH-RUN
+        ([`AE_wps123_diskcorpus.out`](../../scratchpad/AE_wps123_diskcorpus.out)).

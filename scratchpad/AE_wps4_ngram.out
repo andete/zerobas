@@ -1,0 +1,9 @@
+ 18 B x2  saves ~12 B  $6904 ff_secloop+5   $6B38 fdcr_secloop+5
+ 17 B x2  saves ~11 B  $483B fwd_byte+4   $79C3 fdc_rd_byte+4
+ 16 B x2  saves ~10 B  $5966 hk_chclose_e+12   $5B3C hk_chclose+22
+ 15 B x2  saves ~9 B  $4828 fwd_blk+0   $79B0 fdc_rd_blk+0
+ 15 B x2  saves ~9 B  $5476 lstout_body+0   $7FD1 conout_emit_e+0
+ 14 B x2  saves ~8 B  $4893 frg_pass+6   $600C frp_readold+0
+ 14 B x2  saves ~8 B  $55A3 choice_txt+39   $55BD choice_txt+65
+ 13 B x2  saves ~7 B  $41D1 wzp_seed+3   $4D3A ffb_rcok+30
+ 13 B x2  saves ~7 B  $5B56 hcc_entry+0   $5B79 wrblk_fcbstate+7
