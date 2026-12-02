@@ -372,6 +372,15 @@
             (it took 8 as something else), and the program then judges the TPA by a cell zerobas fills differently
             under this boot (no MSXDOS.SYS: $0006? the disk ROM's $4030 / HIMEM?). Next: read which RAM cells it
             consults (RAM reads only) on both machines.
+            📏 2026-12-02 (the batch's disk corpus after D-CTLOUTPUT + D-WRBLK0STALE, [AE_ctlw0_diskcorpus.out](../../scratchpad/AE_ctlw0_diskcorpus.out), against this
+            morning's [AE_cs4_diskcorpus.out](../../scratchpad/AE_cs4_diskcorpus.out)): every row the same but **calculus.dsk FILES-SAME -> ZB-ONLY** (🔮 "no row
+            worse": MISS). Bisected in an isolated instance: 21df0429b FILES-SAME (twice), 6d41e1e72 (D-CTLOUTPUT) ZB-ONLY.
+            NOT the new check running: guarding the call with DISKVE's high byte, then with page 0's slot (no call at all
+            under BASIC), left it ZB-ONLY -- both reverted. The SCREEN is the same on both builds -- "Loading CALCULUS ..."
+            at 10 / 20 / 45 s (scratchpad/screen_timeline.py, zerobas only): the program never loads on either; only where
+            zerobas sits when the corpus types FILES moved (the RAM program, not BASIC's prompt). A class change of a row
+            that already fails, not a new failure; the row has flipped between these two classes before (diskcorpus_full_1101,
+            _dskib, _bootctrl ZB-ONLY; _bp0 .. _cs4 FILES-SAME). Left with the loader's own item above.
       📏 **2026-12-02 (after D-COPYSLOW steps 2-4, 7dfde361d; [AE_cs4_diskcorpus.out](../../scratchpad/AE_cs4_diskcorpus.out), against the 11-28 row set
       [AE_s1a_diskcorpus.out](../../scratchpad/AE_s1a_diskcorpus.out)):** BOTH-RUN 101 -> 99, two rows down, none up (🔮 "no row worse": MISS) --
       frayeng2.xsa BOTH-RUN -> ZB-NOBOOT and f1sp3d-2.dsk BOTH-RUN -> UNSETTLED, each reproduced alone and both still so
