@@ -408,7 +408,9 @@
             crash path ends in a runaway stack (descending $E3E4 words from $F040 down through $EFE0 at 19.52 s, the
             game's PC $E4E2) -- P1_BLIT at $EFFE is overwritten AFTER the crash, not its cause. 🅿️ No zerobas defect
             found; the CF-3300 runs it in SCREEN 1 and neither zerobas build does, so the row stays a D-DISKRUN failure
-            to revisit when the disk path's timing moves closer to the CF's. Probes: [fray_race_probe.py](../../scratchpad/fray_race_probe.py) /
+            to revisit when the disk path's timing moves closer to the CF's. 📏 SAME DAY, after D-DOSDRVBX (82c1923e6;
+            [AE_dbx_diskcorpus.out](../../scratchpad/AE_dbx_diskcorpus.out)): frayeng2 ZB-NOBOOT -> BOTH-RUN again, every other row as AE_ctlw0 -- the race's other
+            side, a few cycles moved by an unrelated change; not a fix (🔮 "no row changes": MISS by this one). Probes: [fray_race_probe.py](../../scratchpad/fray_race_probe.py) /
             [fray_write_probe.py](../../scratchpad/fray_write_probe.py) (read / write watchpoints, zerobas only).
       - [x] **f1sp3d-2.dsk: BOTH-RUN -> UNSETTLED** -- 🎚️ TIER 1 — reproduced alone (zb S0 pc=$2447). ✅ **NOT A
             REGRESSION (2026-12-02): A SAMPLING PHASE.** Bisected (isolated instance) to 5d91961d4 (step 3 S1 + S2); but
