@@ -1,6 +1,7 @@
 - [ ] **DRIVE B's FAT IS NOT CACHED: ITS IMAGE AT $DF94 (THE CF-3300's) IS UNUSED, AND A B: LISTING READS THE FAT 5x (D-DRVBIMAGE,
       filed 2026-12-02 when D-DOSDRVBX closed -- the condition of Joost's Q8 ruling).**
-      🎚️ TIER 5 — on-par speed (a one-drive user working on B:), and RAM-location parity with the CF-3300.
+      🎚️ TIER 6 — RAM-location parity with the CF-3300 only (re-tagged 2026-12-02 from TIER 5: step 1 made B's FAT
+      reads the CF's count, and step 2 saves no read -- the CF-3300 reloads A's FAT after the swap back too).
       🤖 **AUTONOMOUS** — 🏗️ RULED (Joost 2026-12-01, D-COPYSLOW Q8): *"After D-DOSDRVBX"* -- step 3 cached drive A
       only. D-DOSDRVBX closed 2026-12-02, so this is its turn.
       MEASURED (scratchpad/sessops_probe.py SESS=driveb, [AE_dosdrvbx_fix.out](../../scratchpad/AE_dosdrvbx_fix.out)): during `DIR B:MSX*.*` zerobas reads drive B's FAT
@@ -17,5 +18,7 @@
         After: `DIR B:MSX*.*` reads B's FAT 6 times, the CF-3300's count, from 22 ([`AE_drvb1_ours.out`](../../scratchpad/AE_drvb1_ours.out), sessops_probe.py
         SESS=driveb; predicted "toward 6": hit). The other track-0 reads in that step stay 6 against the CF's 3.
       ➡️ STEP 2, open: B's image at its own span $DF94-$E593 (free in zerobas, under HIMEM's $DF93) with its own
-        state, so a swap back to A need not reload A -- a RAM-map change (FULL gate); room first (the disk ROM has
-        no 16 B run free). Measure the CF-3300's B-image state cell first (address only).
+        state -- a RAM-map change (FULL gate); room first (the disk ROM has no 16 B run free). Measure the CF-3300's
+        B-image state cell first (address only). 📏 NOT A SPEED STEP: in the same session the CF-3300 reads A's FAT
+        in full again after the swap back (`keya FATr=6`, [`AE_dosdrvbx_fix.out`](../../scratchpad/AE_dosdrvbx_fix.out)) -- the key takes longer than DSKCHG's
+        2 s -- so a kept A image would save it nothing; what is left is where the bytes sit (a PEEK of $DF94).
