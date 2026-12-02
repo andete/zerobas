@@ -55,3 +55,9 @@
       usable only in its own pinned region: rank the regions the two fixes need); then
       evictions of cold disk code into the sub ROM, as D-ROMSIZE did for main. The rule for every
       pad that takes code: `padwatch.py --also=` it first (D-PADSLIDE).
+      ✅ **2026-12-02 (for D-WPFILE (b)): dskio_ext moved, 14 B into the $607B..$75A5 region.** dupspan_disk on
+        today's ROM ([`AE_dc_dupspan.out`](../../scratchpad/AE_dc_dupspan.out)): 17 B safe net, NONE of it in that region. jp -> jr there, measured
+        with REAL rebuilds (delete the ROM before each: same-second make kept a stale ROM and "built"): 1 B. So a MOVE:
+        dskio_ext (absolute jumps only, one absolute caller, a `jp` before it) into the $4FA7..$4FB7 pad, which
+        `padwatch.py` showed nothing enters ([`AE_dc_padwatch.out`](../../scratchpad/AE_dc_padwatch.out)). That pad is used now (3 B left); the disk ROM's
+        usable holes: one, 16 B before $47D1 (`check_disk_walls.py`; re-read it, never quote).

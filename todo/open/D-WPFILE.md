@@ -49,3 +49,13 @@
         this item). 🔴 APPARATUS LESSON on the way: a trial loop that rewrites a source and runs `make` in the same
         second gets a STALE ROM and "builds" -- make compares mtimes; two "compatible" lists (7 and 2 conversions) were
         that. Delete the target before each trial build.
+      ✅ **(b) FIXED 2026-12-02 -- FCLOSE writes the entry ONCE.** The room: D-DISKCARVE moved dskio_ext (14 B, the
+        $4010 entry's wrapper, entered only by init.asm's absolute `jp`) from in front of the $75A5 pin into the empty
+        pad before $4FB8 (`padwatch.py` first: nothing enters $4FA7..$4FB7, the $4775 control fires 185x --
+        [`AE_dc_padwatch.out`](../../scratchpad/AE_dc_padwatch.out)). Then the split as priced: fat_dir_update = `call fat_dir_patch` / fdu_write;
+        cr_copy2 -> `jp fat_dir_patch`; close_read -> `call fdu_write`. 🔮 per variant: WRBLK + FCLOSE matches,
+        WRSEQ + FCLOSE and the four-call run still one over: HIT, all three ([`AE_wpfile_steps_after.out`](../../scratchpad/AE_wpfile_steps_after.out)).
+        Green: bdos-acceptance 34/34, dosdate, dossession 25/25, diskbasic 35/35, unit-test
+        (scratchpad/AE_wpfb_*.out). BDOSXW's pins 17 -> 10 ([`AE_wpfb_xw_bytes.out`](../../scratchpad/AE_wpfb_xw_bytes.out)): what is left is (a), WRSEQ's write-through.
+        ➡️ (a) next: what the CF-3300 does on a sector CHANGE between WRSEQs (and with Retry) before designing a
+        write-back buffer.

@@ -1,0 +1,52 @@
+  denominator: 1124 non-empty spans, 15 of them do not decode cleanly
+  13 byte-identical groups
+
+   13 B x2  nominal  13 B -> NET   +0 B   3ab87fcb4f2006cb4720f51811
+        $482A fwd_wait               UNSAFE     relative jump leaves the span (+13 of 13)
+        $79B2 fdc_rd_wait            KEEP       relative jump leaves the span (+13 of 13)
+    3 B x4  nominal   9 B -> NET   -3 B   3effc9
+        $46E7 bdos_create_err        KEEP       entered by fallthrough from wrblk_full; a `jp` costs 0 more than the span
+        $4B03 bp_bad                 SAFE       terminates, no escaping relative jump, no fallthrough entry
+        $5D01 sd_bad                 SAFE       terminates, no escaping relative jump, no fallthrough entry
+        $7A56 bsw_err                SAFE       terminates, no escaping relative jump, no fallthrough entry
+        (- 12 B: `jr` callers that must widen to reach $46E7)
+    7 B x2  nominal   7 B -> NET   +6 B   7efe20c02318f9
+        $4796 skip_sp                KEEP       terminates, no escaping relative jump, no fallthrough entry
+        $5904 hkp_sp                 SAFE       terminates, no escaping relative jump, no fallthrough entry
+        (- 1 B: `jr` callers that must widen to reach $4796)
+    7 B x2  nominal   7 B -> NET   +0 B   3ab87fcb4720f9
+        $4841 fwd_drain              KEEP       runs off its end — continues into different code
+        $79C9 fdc_rd_drain           UNSAFE     runs off its end — continues into different code
+    7 B x2  nominal   7 B -> NET   +6 B   dd218342c34843
+        $531A hkf_raise              KEEP       entered by fallthrough from hkf_bfm: needs `jp`, 7-3
+        $5C7F hdg_raise              SAFE       terminates, no escaping relative jump, no fallthrough entry
+        (- 1 B: `jr` callers that must widen to reach $531A)
+    6 B x2  nominal   6 B -> NET   +0 B   22f1f2cdd447
+        $68F9 fat_find               KEEP       runs off its end — continues into different code
+        $6B2D fat_dir_create         UNSAFE     runs off its end — continues into different code
+    3 B x2  nominal   3 B -> NET   +0 B   cd1743
+        $42FA fdc_read_phys          KEEP       runs off its end — continues into different code
+        $43A4 fdc_write_phys         UNSAFE     runs off its end — continues into different code
+    3 B x2  nominal   3 B -> NET   +3 B   3e01c9
+        $45C0 bsr_eof                SAFE       terminates, no escaping relative jump, no fallthrough entry
+        $7A53 bsw_full               KEEP       terminates, no escaping relative jump, no fallthrough entry
+    3 B x2  nominal   3 B -> NET   +2 B   e137c9
+        $4D84 fre_out                KEEP       terminates, no escaping relative jump, no fallthrough entry
+        $5EF0 sh_no                  SAFE       terminates, no escaping relative jump, no fallthrough entry
+        (- 1 B: `jr` callers that must widen to reach $4D84)
+    3 B x2  nominal   3 B -> NET   +0 B   af1802
+        $51D3 hbl_ok                 KEEP       relative jump leaves the span (+5 of 3)
+        $648D k47b2_ok               UNSAFE     relative jump leaves the span (+5 of 3)
+    3 B x2  nominal   3 B -> NET   +0 B   c3d27b
+        $53A7 k_53A7                 KEEP       entered by fallthrough from rr_at_size; a `jp` costs 0 more than the span
+        $5454 conout                 WORTHLESS  entered by fallthrough from k_544E; a `jp` costs 0 more than the span
+    3 B x2  nominal   3 B -> NET   +0 B   c3576e
+        $65E3 hkdf_bad               KEEP       entered by fallthrough from hkdf_done; a `jp` costs 0 more than the span
+        $6EE3 hka_done               WORTHLESS  entered by fallthrough from hka_probe; a `jp` costs 0 more than the span
+    3 B x2  nominal   3 B -> NET   +0 B   eb6069
+        $761D ws_in                  KEEP       runs off its end — continues into different code
+        $7725 k47b2_walk_in          UNSAFE     runs off its end — continues into different code
+
+  nominal 70 B  ->  MEASURED SAFE NET 17 B
+  by REGION, before widening: page-0 low 0 B, page 1 20 B; `jr` widening charged 3 B
+  ⚠️ the widening figure is an ESTIMATE from a byte scan that cannot tell a `jr` opcode from data; the assembler is the authority.

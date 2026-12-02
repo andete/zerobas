@@ -277,28 +277,21 @@ ALLOWLIST = {
     # BDOSXT: D-STIMERANGE's four pins dropped 2026-11-26 -- hour / minute / second were fixed by
     # D-F37DSETDATE (2026-11-22), hundredths 100 the same day as the drop (scratchpad/AE_stime1.out).
     "BDOSXW": {
-        # D-WPFILE (2026-12-02), PINNED until the fix: on the write-protected disk the CF-3300 enters the
-        # program's DISKVE handler TWICE -- once in WRBLK, once in FCLOSE (WRSEQ only fills its buffer) --
-        # zerobas FOUR times: WRSEQ, WRBLK, FCLOSE x2 (scratchpad/AE_g2_xw_bytes2.out). Every BDOS return agrees.
-        # (Absolute: they follow the capture block -- regs $0290 since the --steps table, 2026-12-02; it was $0274.)
-        # The pins are the handler slots 1..3 (slot +7 = the BDOS function in progress) and the call count.
-        0x02B7: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02BF: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C1: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C2: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C3: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C4: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C5: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C6: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C7: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02C9: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CA: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CB: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CC: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CD: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CE: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02CF: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
-        0x02E0: "D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours)",
+        # D-WPFILE, PINNED until (a): on the write-protected disk the CF-3300 enters the program's DISKVE handler
+        # TWICE -- WRBLK, FCLOSE (its WRSEQ only fills its buffer) -- zerobas THREE times: WRSEQ too (it writes
+        # through). (b), FCLOSE's second entry write, FIXED 2026-12-02 -- the pins shrank 17 -> 10
+        # (scratchpad/AE_wpfb_xw_bytes.out). Every BDOS return agrees. Absolute: they follow the capture block,
+        # regs $0290. The pins: the handler slots' function bytes (+7), slot 2 and the call count.
+        0x02B7: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02BF: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C1: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C2: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C3: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C4: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C5: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C6: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02C7: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
+        0x02E0: "D-WPFILE (a): ours' WRSEQ writes through -- one handler call more on a protected disk",
     },
     "BDOSX8": {
         # Item 5 (WRSEQ FCB position write-back). The post-WRSEQ FCB position (+12

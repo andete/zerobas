@@ -442,6 +442,17 @@ co_ctl:
 co_out:
                 pop     hl
                 ret
+; dskio_ext -- (moved here from in front of the $75A5 pin by D-DISKCARVE, 2026-12-02: that region needed
+; 14 B for D-WPFILE (b); this pad is entered by nothing -- scratchpad/AE_dc_padwatch.out.) D-COPYSLOW step 3 S2: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes
+; from outside the engine -- nothing in zerobas calls $4010; its own transfers call dskio / bdos_dskio -- and may
+; hit the FAT span (a disk tool's PHYDIO), so it invalidates the image first, the plan's cheap rule (§3.2: which
+; sectors a caller writes is not looked at). A read leaves it. Registers as dskio takes them.
+dskio_ext:
+                jp      nc, dskio           ; a read
+                push    af
+                call    img_inval
+                pop     af                  ; Cy = 1 again: the write
+                jp      dskio
                 ds      $4FB8 - $, $00  ; pad up to the pinned $4FB8 SFIRST entry
 sfirst:
                 jp      sfirst_body     ; -> free-tail: find FIRST matching dir entry (M19)
@@ -1922,7 +1933,7 @@ dout_row:
 cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes
-                jp      fat_dir_update
+                jp      fat_dir_patch       ; D-WPFILE (b): patch only -- close_read writes once (fdu_write)
                 ds      $55FF - $, $00  ; pad up to the pinned $55FF VERIFY entry (M22a)
 k_55FF:
                 jp      verify_body     ; $55FF: BDOS $2E VERIFY canonical entry (M22a)
@@ -2382,7 +2393,7 @@ close_read:
                 dec     hl                  ; HL = the FCB + 20
                 ldi
                 ldi                         ; entry +24..25 := FCB +20..21, the date
-                call    fdir_wrback         ; Cy = an I/O error
+                call    fdu_write           ; D-WPFILE (b): the ONE entry write, then the FAT; Cy = an I/O error
 cr_end:
                 sbc     a, a                ; A = $00, or $FF with the carry
                 ret
@@ -8356,16 +8367,7 @@ mnt_if:
                 and     1
                 ret     nz                  ; A's image valid: kept (Cy = 0)
                 jp      fat_mount
-; dskio_ext -- D-COPYSLOW step 3 S2: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes
-; from outside the engine -- nothing in zerobas calls $4010; its own transfers call dskio / bdos_dskio -- and may
-; hit the FAT span (a disk tool's PHYDIO), so it invalidates the image first, the plan's cheap rule (§3.2: which
-; sectors a caller writes is not looked at). A read leaves it. Registers as dskio takes them.
-dskio_ext:
-                jp      nc, dskio           ; a read
-                push    af
-                call    img_inval
-                pop     af                  ; Cy = 1 again: the write
-                jp      dskio
+; (dskio_ext moved in front of the $4FB8 pin by D-DISKCARVE, 2026-12-02: 14 B for D-WPFILE (b))
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

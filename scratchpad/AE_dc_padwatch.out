@@ -1,0 +1,14 @@
+50 empty pad(s), 321 B: $4028-$402C $41FB-$41FC $420B-$4216 $436B-$436B $438F-$4391 $4399-$43A3 $4454-$4461 $44EB-$44F3 $4552-$4557 $456B-$456E $4616-$461C $46B2-$46B9 $46C7-$46C7 $46DF-$46E5 $4718-$471F $4770-$4774 $4775-$4777 $4778-$477C $4787-$4787 $4792-$4792 $47BD-$47BD $47C1-$47D0 $4C26-$4C28 $4ED5-$4EDD $4FA7-$4FB7 $5003-$5005 $505B-$505C $509B-$509E $50C2-$50C3 $50C7-$50C7 $50CB-$50D4 $50DF-$50DF $53A4-$53A6 $543B-$543B $5451-$5453 $5461-$5461 $546D-$546D $5471-$5473 $5535-$553B $5550-$5551 $55CE-$55DA $55E5-$55E5 $55F5-$55FE $5FE1-$5FE4 $6077-$607A $77AB-$77B7 $7828-$782A $7F7A-$7F7B $7F7F-$7FBF $7FCE-$7FD0
+  dosmode-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_dosmode-acceptance.out)
+  dosdate-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_dosdate-acceptance.out)
+  strout-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_strout-acceptance.out)
+  dosbasic-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_dosbasic-acceptance.out)
+  p1dta-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_p1dta-acceptance.out)
+  p1vec-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_p1vec-acceptance.out)
+  callsystem-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_callsystem-acceptance.out)
+  bdos-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_bdos-acceptance.out)
+  wrblkalt-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_wrblkalt-acceptance.out)
+  diskbasic-acceptance: rc=0  (/var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/zb_padwatch_diskbasic-acceptance.out)
+script removed: True
+185 instruction(s) executed inside an empty pad
+  ENTRY $4775  (return $D88A) x185  -> slides to the pin $4778

@@ -1073,6 +1073,17 @@ dir_stamp_date:
 ; A failed entry write skips the FAT (the image stays dirty: the next flush writes it).
 ; (Microsoft FAT spec §3.4.)
 fat_dir_update:
+                ; 🔨 D-WPFILE (b) (2026-12-02): split into the PATCH (fat_dir_patch, no write) and the WRITE
+                ; (fdu_write: the sector, then the FAT). BDOS FCLOSE (close_read, via cr_copy2) patches, adds the
+                ; FCB's own time / date, and writes ONCE -- it wrote the entry twice, the CF-3300 once
+                ; (scratchpad/AE_wpfile_steps.out, AE_wpfile_fdc_rw.out). Room: D-DISKCARVE moved dskio_ext out.
+                call    fat_dir_patch
+                ret     c
+fdu_write:
+                call    fdir_wrback         ; write the dir sector back (carve step 4)
+                ret     c
+                jp      img_flush           ; D-COPYSLOW step 3 S3: then the FAT (disk/kernel.asm)
+fat_dir_patch:
                 ld      de, (FWR_DIRSEC)
                 call    rs_mbuf
                 ret     c
@@ -1093,7 +1104,4 @@ fat_dir_update:
                 inc     hl
                 ex      de, hl              ; DE = &entry+28
                 ld      hl, FWR_BYTES
-                call    copy4               ; D-DISKREREAD (2026-11-26): copy4, 2 B
-                call    fdir_wrback         ; write the dir sector back (carve step 4)
-                ret     c
-                jp      img_flush           ; D-COPYSLOW step 3 S3: then the FAT (disk/kernel.asm)
+                jp      copy4               ; D-DISKREREAD (2026-11-26): copy4, 2 B (Cy = 0: LDIR keeps it)

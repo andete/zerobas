@@ -1,0 +1,11 @@
+GATEWT 35834c2a: worktree /Users/joost/projects/zerobas-gate, tier full
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (5 s)
+--- knives: python3 -u scratchpad/kwknife.py --all
+--- knives: rc=0 (169 s)
+--- fn knives: python3 -u scratchpad/kwknife.py --allfn
+--- fn knives: rc=0 (95 s)
+--- tier sheet (against the re-pinned knives): make -s tiers-md
+--- tier sheet (against the re-pinned knives): rc=0 (34 s)
+(re-pinned scratchpad/kwknife-connected.json: only its "written" stamp moved -- restored)
+GATEWT 35834c2a RED: tape corpus (TAPECORPUS_DIR unset) (log /Users/joost/projects/zerobas/scratchpad/gate_wt/35834c2a.log)
