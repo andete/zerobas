@@ -38,3 +38,14 @@
       ➡️ (b) first (smaller, mechanical): one entry write at FCLOSE, without changing sub.rom's copy of the shared
       body -- price it against the disk ROM's wall first (`check_disk_walls.py`). (a) is a write-back buffer for
       WRSEQ: larger; measure what the CF-3300 does on a sector change and on FCLOSE with Retry before designing it.
+      💰 **(b) PRICED, NOT BUILT (2026-12-02): it needs ~3-4 B the disk ROM does not have.** The fix shape: split
+        fat_dir_update (basic/fat-prim-body.inc -- assembled into disk.rom ONLY now; sub.rom's copy went 2026-10-19) into
+        `fat_dir_patch` (no write; it can end `jp copy4`, LDIR keeps Cy) and the write tail `fdu_write` (fdir_wrback,
+        then img_flush); cr_copy2 -> `jp fat_dir_patch`, close_read's `call fdir_wrback` -> `call fdu_write` (0 B
+        there). Cost: `call fat_dir_patch / ret c` = +4 B in the region before the $75A5 pin, whose pad is 0 B;
+        fat_dir_update $6B99, cr_chkdir $72FE and close_read $580E all sit in pads of 0 B. jp -> jr, measured with REAL
+        rebuilds: ONE in reach in that region (fat-prim-body.inc line 221, `jp nc, fm_keep`), none in kernel.asm's part.
+        ➡️ Needs a carve of ~3 B more in the $607B..$75A5 region first (D-DISKCARVE's kind of work, tier 2 -- above
+        this item). 🔴 APPARATUS LESSON on the way: a trial loop that rewrites a source and runs `make` in the same
+        second gets a STALE ROM and "builds" -- make compares mtimes; two "compatible" lists (7 and 2 conversions) were
+        that. Delete the target before each trial build.
