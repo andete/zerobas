@@ -21,10 +21,11 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
+import probe_tmp  # noqa: E402  (every scratch file under the project's temp root)
 import disk_probe_filewrite as fw  # noqa: E402  (run / build_tcl: reuse, don't duplicate)
 from disk_probe_bdos import fat12_add  # noqa: E402
 from build_bdosx4_disk import fat12_geometry  # noqa: E402
@@ -52,7 +53,8 @@ def main() -> int:
     a = ap.parse_args()
     if not a.machine:
         sys.exit("no zerobas machine: pass --machine or set $ZEROBAS_BASIC_MACHINE")
-    tmp = tempfile.mkdtemp(prefix="zb_putfull_")
+    tmp = probe_tmp.tmp("putfull")
+    os.makedirs(tmp, exist_ok=True)
     src = os.path.join(tmp, "before.dsk")
     fixture(a.free, src)
     fw.SRC_DSK = src                                # run() copies it per machine

@@ -115,7 +115,7 @@ frl_ext:
                 ld      hl, (GP_CLUS)       ; Q4: from the chain's last cluster
 """, """; in: GP_CLUS = the chain's last cluster, GP_CLIDX = clusters still to add - 1.
 ; 🔨 D-FULLWRITE (3) (2026-12-02): first, do they all fit? The CF-3300's PUT on a disk that cannot hold the
-; record claims nothing (DSKF unchanged, the entry's cluster 0); zerobas claimed what fitted and kept it
+; record claims nothing (the free count unchanged, the entry's cluster 0); zerobas claimed what fitted and kept it
 ; (scratchpad/AE_putfull.out). frl_fits counts once; the loop is frl_xlp.
 frl_ext:
                 call    frl_fits
