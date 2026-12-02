@@ -425,7 +425,6 @@ ff_found:
                 ; record the entry's location (sector + byte offset) for fat_delete.
                 ; FWR_DIRSEC/FWR_DIROFF are write-side scratch the read path ignores
                 ; and the write path re-sets, so reusing them here is safe.
-                ld      de, FAT_MBUF        ; D-WPFILE (a) S1
                 call    slot_rec            ; D-DISKREREAD (2026-11-26): shared with fdcr_useslot, 9 B net
                 push    hl
                 ld      de, 26
@@ -447,8 +446,8 @@ ff_found:
 ;   in HL = the slot, DE = its sector buffer; out HL kept, DE = FAT_DIRSEC, A kept
 slot_rec:
                 push    hl
-                or      a
-                sbc     hl, de              ; HL = the offset within the sector
+                ld      de, -FAT_MBUF       ; D-DISKCARVE (2026-12-02): both callers' buffer is FAT_MBUF,
+                add     hl, de              ; so it lives here; HL = the offset within the sector
                 ld      (FWR_DIROFF), hl
                 ld      de, (FAT_DIRSEC)
                 ld      (FWR_DIRSEC), de
@@ -761,8 +760,8 @@ fat_write_fat_entry:
                 call    fat_entaddr         ; HL = the entry's low byte in the image, Cy = odd
                 pop     de
                 sbc     a, a                ; A = $FF odd / 0 even (Z = even)
-                ld      (FAT_PARITY), a
-                jr      nz, fwe_odd0
+                push    af                  ; D-DISKCARVE (2026-12-02): the parity on the stack, not
+                jr      nz, fwe_odd0        ; FAT_PARITY -- `pop af` below brings A and Z back, 5 B
                 ; even: buf[byteidx] = value & $FF
                 ld      (hl), e             ; D-DISKREREAD (2026-11-26): not via A, 1 B
                 jr      fwe_byte1
@@ -780,8 +779,7 @@ fwe_odd0:
                 ld      (hl), a
 fwe_byte1:
                 inc     hl                  ; the entry's second byte -- contiguous in the image
-                ld      a, (FAT_PARITY)
-                or      a
+                pop     af                  ; A / Z = the parity (pushed above; nothing between touches SP)
                 jr      nz, fwe_same_odd
                 ; even: buf[byteidx+1] = (buf[byteidx+1] & $F0) | ((value>>8)&$0F)
                 ; D-DISKREREAD (2026-11-26): the masked merge, no B, 3 B
@@ -892,23 +890,18 @@ fcf_loop:
 fat_flush_data_sector:
                 ; zero-pad the unused tail of the buffer (bytes WRBUFLEN..511) so a
                 ; partial final sector writes 512 well-defined bytes.
-                ld      hl, 512
-                ld      de, (FWR_BUFLEN)
-                or      a
-                sbc     hl, de              ; HL = 512 - WRBUFLEN (pad count, 0..512)
-                jr      z, ffds_nopad       ; buffer already full -> no pad
-                jr      c, ffds_nopad       ; (defensive: WRBUFLEN > 512 never happens)
-                ld      b, h
-                ld      c, l                ; BC = pad count
-                ld      hl, FAT_DBUF
-                add     hl, de              ; HL = FAT_DBUF + WRBUFLEN = first pad byte
-ffds_padloop:                               ; D-DISKREREAD (2026-11-26): a do-while (the
-                ld      (hl), 0             ; count is >= 1 here: both 0 and "negative"
-                inc     hl                  ; left above), 2 B
-                dec     bc
-                ld      a, b
-                or      c
-                jr      nz, ffds_padloop
+                ld      hl, (FWR_BUFLEN)
+                ld      de, FAT_DBUF
+                add     hl, de              ; HL = FAT_DBUF + WRBUFLEN = the first pad byte
+ffds_padloop:                               ; D-DISKCARVE (2026-12-02): counts UP to the buffer's end, a
+                push    hl                  ; carry test -- none when WRBUFLEN >= 512 (as the old `z` / `c`
+                ld      de, -(FAT_DBUF + 512)   ; exits), all 512 when it is 0 -- 8 B
+                add     hl, de
+                pop     hl
+                jr      c, ffds_nopad
+                ld      (hl), 0
+                inc     hl
+                jr      ffds_padloop
 ffds_nopad:
                 ; ensure we have a data cluster to write into.
                 ld      hl, (FWR_CLUS)
@@ -1006,7 +999,6 @@ fdcr_useslot:
                 pop     hl                  ; HL = dir entry slot in FAT_MBUF
                 pop     bc
                 ; record the slot's sector + byte offset for fat_dir_update.
-                ld      de, FAT_MBUF
                 call    slot_rec            ; D-DISKREREAD (2026-11-26): ff_found's too (above), 9 B net
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case since 2026-10-28 (OPEN twice), and the CF-3300
@@ -1049,7 +1041,6 @@ dir_stamp_date:
                 push    hl
                 call    date_fat_word       ; DE = the DOS date (trashes AF, BC, HL)
                 pop     hl
-                push    hl
                 ld      bc, 22
                 add     hl, bc
                 xor     a
@@ -1060,8 +1051,8 @@ dir_stamp_date:
                 ld      (hl), e
                 inc     hl
                 ld      (hl), d             ; +24..25 date
-                pop     hl
-                ret
+                inc     hl                  ; D-DISKCARVE (2026-12-02): out HL = the entry + 26 (both callers:
+                ret                         ; fat_dir_patch goes on there, fdcr's fws_mbuf loads HL), 5 B
 
 ; fat_dir_update — rewrite the open-for-write file's directory entry at Close with
 ; its true byte count (DIRENT_FILESIZE) and first cluster (DIRENT_FIRSTCLUS), and
@@ -1094,10 +1085,8 @@ fat_dir_patch:
                 ld      hl, (FWR_DIROFF)
                 ld      de, FAT_MBUF
                 add     hl, de
-                call    dir_stamp_date      ; a written file is dated as the CF-3300's
+                call    dir_stamp_date      ; a written file is dated as the CF-3300's; HL = +26 (D-DISKCARVE)
                 ; +26 first cluster (LE) = FWR_FIRST
-                ld      de, DIRENT_FIRSTCLUS
-                add     hl, de
                 ld      de, (FWR_FIRST)
                 ld      (hl), e
                 inc     hl

@@ -86,7 +86,9 @@ def run():
         cpu.a = 0
         cpu.f &= ~0x01
     m.trap("dskio", dskio)
-    m.trap("dir_stamp_date", lambda mach: None)     # the date: not this test's
+    def no_date(mach):                              # the date: not this test's -- but its exit HL is (D-DISKCARVE
+        mach.cpu.hl = (mach.cpu.hl + 26) & 0xFFFF    # 2026-12-02: out HL = the entry + 26, fat_dir_patch goes on there)
+    m.trap("dir_stamp_date", no_date)
     m.poke_w(s["DPBLIST"], DPB_A)
     m.poke(s["DSK_CURDRV"], 0)
     m.poke(s["DK_FCB_DRV"], 0)

@@ -27,3 +27,17 @@
       ➡️ A free-space check before the first write in WRBLK and WRRND (clusters needed past the chain's end vs
       fat_count_upto), answering as the CF-3300 (A 1, HL 0 / L 1, nothing written, no FAT change); then the HL / +24 /
       CR residue. Gate it: BDOSXG's rows into bdos-acceptance with the image comparison.
+      🔨 **FIXED, THE DAMAGE (2026-12-02): `wrblk_fits` (disk/kernel.asm)** -- before wrblk_body writes a byte, the
+        clusters the request reaches less those the chain has, against `fat_count_upto`; short -> `wrblk_full`,
+        which now answers A 1, **HL 0** (it answered HL = the request). WRRND past the end goes through wrblk_body, so
+        it is covered too. Room: D-DISKCARVE's re-read candidates D 4-7, B 8, C 4-7 (+36 B before $75A5,
+        scratchpad/AE_rr2_candidates.md); tests/test_img_flush.py's dir_stamp_date stub keeps the routine's new exit HL.
+        After ([`AE_fw_wrblk.out`](../../scratchpad/AE_fw_wrblk.out), [`AE_fw_wrblk_img.out`](../../scratchpad/AE_fw_wrblk_img.out), [`AE_fw_wrrnd.out`](../../scratchpad/AE_fw_wrrnd.out), [`AE_fw_wrrnd_img.out`](../../scratchpad/AE_fw_wrrnd_img.out), [`AE_fw_twice.out`](../../scratchpad/AE_fw_twice.out),
+        [`AE_fw_twice_img.out`](../../scratchpad/AE_fw_twice_img.out)): **the images byte-identical on all three rows**; the separating row 0 bytes
+        different, gated as bdos-acceptance row **BDOSXG-TWICE** ([`AE_fw_twice_acc.out`](../../scratchpad/AE_fw_twice_acc.out)). Predicted: images SAME on
+        all three (hit), WRBLK's registers SAME (partial MISS: +24 below).
+      ➡️ LEFT (tier 6 residue, the refusal's registers / FCB): (1) FCB +24 -- after a refused write on a file never
+        written, zerobas keeps FMAKE's $40, the CF-3300 0 (both rows); (2) WRRND's refusal: L $28 (zerobas) vs 1, CR 0
+        vs $28 -- in the $7F7C region (2 B free); (3) BASIC's PUT on a full disk (frnd_locate / frl_ext extend
+        cluster by cluster: the same leak?) -- measure; (4) WRBLK HL 0 growing the size (wzp_grow) on a full disk;
+        (5) the gate compares no IMAGE yet (img_cmp by hand).

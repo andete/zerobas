@@ -4580,6 +4580,8 @@ wm16_no:
                 call    wrblk_off24         ; WRBLK_REC := (RR * RS) & $FFFFFF
                                             ; (WRBLK_CURVALID := 0 moved above the zero-count
                                             ; branch, D-WRBLK0STALE)
+                call    wrblk_fits          ; D-FULLWRITE: the whole request checked before a byte is
+                jp      c, wrblk_full       ; written -- A 1, HL 0, nothing written (the CF-3300's answer)
 wrblk_loop:
                 ld      hl, (WRBLK_CNT)
                 ld      a, h
@@ -4698,6 +4700,57 @@ wrblk_finish:                              ; shared tail: M20 dispatcher-flag ru
                 jp      rrnd_finish         ; D-DISKREREAD (2026-11-26): IS rrnd_finish -- clr_f306
                                             ; touches only A / F / $F306, so the push / pop of HL
                                             ; guarded nothing, 5 B
+; wrblk_fits -- D-FULLWRITE (2026-12-02): does the WHOLE request fit, before a byte is written? The CF-3300
+; checks first: a WRBLK / WRRND that cannot fit writes nothing, claims nothing, and answers A 1, HL 0 -- and
+; leaves even the clusters the file already has as they were (BDOSXG's separating row, scratchpad/AE_g8_twice.out).
+; zerobas wrote sector by sector, so the clusters claimed before the disk ran out stayed in the FAT with no
+; entry pointing at them (lost clusters, scratchpad/AE_g8_wrblk_img.out). in: WRBLK_REC (the 24-bit offset),
+; WRBLK_CNT (bytes, > 0), FAT_FIRSTCLUS, the image mounted (wrblk_fcbstate). out: CF = it does not fit.
+; Clobbers AF, BC, DE, HL.
+wrblk_fits:
+                ld      hl, (WRBLK_REC)
+                ld      de, (WRBLK_CNT)
+                dec     de
+                add     hl, de
+                ld      a, (WRBLK_REC + 2)
+                adc     a, 0                ; A:HL = the last byte's offset
+                ld      l, h
+                ld      h, a
+                srl     h
+                rr      l                   ; HL = its sector in the file
+                ld      a, (FAT_SECPERCLUS)
+                ld      e, a
+                ld      d, 0
+                ld      b, d
+                ld      c, d                ; BC = the clusters the request reaches
+wf_div:
+                inc     bc
+                or      a
+                sbc     hl, de
+                jr      nc, wf_div
+                ld      hl, (FAT_FIRSTCLUS)
+wf_walk:                                    ; less the ones the chain has
+                push    hl
+                dec     hl
+                dec     hl
+                ld      de, -$0FF6
+                add     hl, de              ; CF iff HL is not a data cluster (0 / 1 / the end)
+                pop     hl
+                jr      c, wf_count
+                dec     bc
+                ld      a, b
+                or      c
+                ret     z                   ; all of them there: it fits
+                call    fat_next_cluster    ; (BC kept)
+                jr      wf_walk
+wf_count:
+                ld      d, b
+                ld      e, c
+                call    fat_count_upto      ; DE = the free clusters, counted up to BC (kept)
+                ex      de, hl
+                or      a
+                sbc     hl, bc              ; CF iff free < needed (the count stops AT the need)
+                ret
 
 ; wrblk_position_ext — position (or extend) the file's iterator to record
 ; WRBLK_REC (24-bit). M29 (tier2-m29-wrblk-position-cursor-spec.md): keeps an
@@ -5172,6 +5225,7 @@ wshrink_atlast:
                 pop     hl                  ; HL = the keep-cluster
                 ld      de, EOC
                 call    fat_write_fat_entry ; keep-cluster := EOC in every FAT copy
+ws_next:                                    ; (the freeloop's tail too)
                 ret     c                   ; I/O error, CF = 1 (D-DISKREREAD: was wshrink_ioerr)
                 ld      hl, (WRBLK_NEXTCLUS)
                 jr      wshrink_freeloop
@@ -5193,9 +5247,7 @@ wshrink_freeloop:
                 ld      (WRBLK_NEXTCLUS), hl
                 pop     hl                  ; HL = the cluster to free (restored)
                 call    fwfe_zero ; mark it free ($000)
-                ret     c                   ; I/O error, CF = 1
-                ld      hl, (WRBLK_NEXTCLUS)
-                jr      wshrink_freeloop
+                jr      ws_next             ; D-DISKCARVE (2026-12-02): atlast's tail (`jr` keeps CF), 4 B
 
 ; ===== M31: k_47B2 faithful Random Block Read body (tier2-m31-rdblk-randrecord-
 ; spec.md §3.2) — relocated out of $47B2's cramped span (3b-relocation, the
@@ -6522,15 +6574,15 @@ hk_dpload:
 ; fat_io_getbyte, with D-LOADRUN's hdl_run (disk/runtime.asm) and D-LOADBASE's
 ; hdl_scan (disk/driver.asm) beside them; hdl_direct + hdl_walk apply the same
 ; rules to the file read in place.
-hdl_ok:
-                xor     a                   ; 0: loaded
-                jr      hdl_answer
+hdl_ok:                                     ; D-DISKCARVE (2026-12-02): each answer skips the next
+                xor     a                   ; 0: loaded              `ld a,n` with `db $01` (ld bc,nn:
+                db      $01                 ;                        BC is dead here), 3 B
 hdl_nf:
                 ld      a,1                 ; 1: file not found
-                jr      hdl_answer
+                db      $01
 hdl_ascii:
                 ld      a,2                 ; 2: not tokenised
-                jr      hdl_answer
+                db      $01
 hdl_io:
                 ld      a,3                 ; 3: mount / I-O
 ; hdl_answer: the ONE exit. DISKOP_STATUS carries the code across the hook
@@ -6657,10 +6709,12 @@ hoc_loop:
                 ld      a,b
                 cp      7                   ; disk channels are #1-#6 (step 1b: the six FCB slots)
                 ret     nc                  ; walked them all: none open (CF=0)
-                ld      hl,FCH_MODES
-                ld      e,b
-                ld      d,0
-                add     hl,de
+                add     a,low FCH_MODES     ; D-DISKCARVE (2026-12-02): A = B < 7, and FCH_MODES[0..6]
+                ld      l,a                 ; is in one page (disk/disk.asm asserts it); DE is dead
+                ld      h,high FCH_MODES    ; (hoc_dout reloads it), 2 B
+    IF (low FCH_MODES) + 6 > 255
+                db      DISK_FCH_MODES_0_6_MUST_SHARE_A_PAGE
+    ENDIF
                 ld      a,(hl)
                 or      a
                 jr      z,hoc_next          ; closed
@@ -6763,13 +6817,12 @@ hkn_open:                                   ; (KILL's and COPY's open arms too: 
 hkn_exists:
                 ld      a,65                ; `File already exists`, raised by
 hkn_err:
-                ld      (DISKOP_ERR),a      ; disk_error from status 2 (hkn_io) --
-                jr      hkn_io              ; NOT a fall into hkn_nf's status 0
+                ld      (DISKOP_ERR),a      ; disk_error from status 2 (hkn_io) -- falls into it
+hkn_io:                                     ; (D-DISKCARVE 2026-12-02: moved up, the `jr` gone, 2 B)
+                ld      a,2                 ; mount / I-O -> the mapped disk code
+                jr      hkn_done
 hkn_nf:
                 xor     a                   ; 0 = old file not found -> ERR 53
-                jr      hkn_done
-hkn_io:
-                ld      a,2                 ; mount / I-O -> the mapped disk code
                 jr      hkn_done
 hkn_noas:
                 ; 🔴 D-NOASTO (2026-09-29): with no `AS` the CF-3300 looks the OLD
@@ -7958,9 +8011,9 @@ cc_ctlc:        db      "^C", 0             ; no CR LF: the warm-started COMMAND
 cinl_echo:
                 ld      a, e
                 cp      $20
-                jp      nc, conout_body
+                jr      nc, ce_out          ; D-DISKCARVE (2026-12-02): to the `jp` below, 2 B
                 cp      $09
-                jp      z, conout_body
+                jr      z, ce_out
                 push    de                  ; (D-CTLOUTPUT (2): under Disk BASIC too -- the CF-3300 echoes
                 ld      e, '^'              ; `^E` / `^S` there, AE_f37dbufin2.out; the DISKVE test is gone)
                 call    conout_body
@@ -7968,6 +8021,7 @@ cinl_echo:
                 ld      a, e
                 add     a, $40
                 ld      e, a
+ce_out:
                 jp      conout_body
 ; (verify_body moved in front of the $553C pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 dskio_verify:

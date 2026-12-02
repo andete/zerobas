@@ -147,9 +147,10 @@ frl_alloc:
 ; frnd_locate calls fat_next_cluster, which reads the RAM image and cannot fail.)
 
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
-wrblk_full:
-                ld      a, 1                ; disk-full path ([C]-only, not black-box-provoked)
-                jp      wrblk_fin_req       ; HL := (WRBLK_REQ), then wrblk_finish (D-DISKREREAD's reserve, 3 B)
+wrblk_full:                                 ; D-FULLWRITE (2026-12-02): A 1, HL 0 -- the CF-3300's answer to a
+                ld      a, 1                ; WRBLK / WRRND that does not fit (nothing written: wrblk_fits checks
+                ld      hl, 0               ; first, scratchpad/AE_g8_wrblk.out); it answered HL = the request
+                jp      wrblk_finish
 ; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
 ; (op_lfiles moved in front of the $461D pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 hr_rdmain:

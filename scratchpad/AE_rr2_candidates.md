@@ -12,10 +12,10 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | 1 | ff_secloop / fdcr_secloop | shared `dir_ldm` helper (dirrem_z, rs_mbuf, FAT_MBUF, b=16) | 11 | APPLIED +11 (fdcr_full gone with it) |
 | 2 | fat_alloc_cluster's start | `ld a,h / or l / jr nz,fac_next / inc hl` | 7 | APPLIED +7 |
 | 3 | ff_entloop | name first (nc_ptr leaves HL = entry+11), then the attribute | 6 | APPLIED +6 |
-| 4 | fat_write_fat_entry | FAT_PARITY -> push af / pop af | 5 | open |
-| 5 | slot_rec | `ld de,-FAT_MBUF / add hl,de` inside; callers' `ld de,FAT_MBUF` dropped | 5 | open |
-| 6 | dir_stamp_date / fat_dir_patch | end with HL = entry+26 | 5 | open |
-| 7 | fat_flush_data_sector's pad loop | count up, carry test | 4 | open |
+| 4 | fat_write_fat_entry | FAT_PARITY -> push af / pop af | 5 | APPLIED +5 (D-FULLWRITE's room) |
+| 5 | slot_rec | `ld de,-FAT_MBUF / add hl,de` inside; callers' `ld de,FAT_MBUF` dropped | 5 | APPLIED +5 |
+| 6 | dir_stamp_date / fat_dir_patch | end with HL = entry+26 | 5 | APPLIED +5 (tests/test_img_flush.py's stub now keeps the exit HL) |
+| 7 | fat_flush_data_sector's pad loop | count up, carry test | 4 | APPLIED +8 |
 | 8 | frs_head | `ld de,-$0FF6 / add hl,de / ret c` | 3 | APPLIED +3 |
 | 9 | dc_fail | 69, inc for 2, dec for 0 | 2 | APPLIED +2 |
 | 10 | fac_claim | drop `ret c / or a` (fat_write_fat_entry's exits end `or a`) | 2 | APPLIED +2 |
@@ -35,7 +35,7 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | 5 | hsy_err | `jp dwr_raise_a` (a label on dwr's `ld (DISKOP_ERR),a`) | 7 | $5FE5 | open |
 | 6 | curdrv / seldsk_drv veneers | inline / retarget | 7 | $55E6 | open |
 | 7 | setdta_cache | inline `ld (DOS_DTAPTR),de / ret` | 5 | $5552 | open |
-| 8 | wshrink freeloop tail | `jr` to atlast's identical 3 lines | 4 | $75A5 | open |
+| 8 | wshrink freeloop tail | `jr` to atlast's identical 3 lines | 4 | $75A5 | APPLIED +4 |
 | 9..19 | small: dwr_raise_a reuse, hfa_nf, dout_row trampoline, k_55FF inline, dwf_ch `add a,l`, pops tail, two `or a`, `jp c,dwr_fail` -> jr, k_5465 jr | | ~22 | various | open |
 | 13 | `jr layout_rebuild` to the next instruction | delete | 2 | $75A5 | APPLIED +2 |
 
@@ -45,10 +45,10 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | 1 | fmt_dlg | one print of `dsl_text_2 + 1` (the same byte stream) | 6 | $75A5 | APPLIED +6 |
 | 2 | cinl_ctl | restructure the ^C tests | 6 | $75A5 | SKIPPED (D-CTLOUTPUT's ^C hook is there) |
 | 3 | dskfmt_body | `ld (ix+FMT_BUF+8),a` | 4 | $75A5 | open |
-| 4 | hk_dpload tails | `db $01` skips | 3 | $75A5 | open |
-| 5 | cinl_echo | `jr` to a ce_out label | 2 | $75A5 | open |
-| 6 | hoc_loop | `add a,low FCH_MODES` (+ a page assert) | 2 | $75A5 | open |
-| 7 | hkn_err / hkn_io | reorder, drop a `jr` | 2 | $75A5 | open |
+| 4 | hk_dpload tails | `db $01` skips | 3 | $75A5 | APPLIED +3 |
+| 5 | cinl_echo | `jr` to a ce_out label | 2 | $75A5 | APPLIED +2 |
+| 6 | hoc_loop | `add a,low FCH_MODES` (+ a page assert) | 2 | $75A5 | APPLIED +2 |
+| 7 | hkn_err / hkn_io | reorder, drop a `jr` | 2 | $75A5 | APPLIED +2 |
 | 8 | hk_copy | drop push / pop af around hkc_swap | 2 | $75A5 | open |
 | 9 | df_nextent | `inc (hl)` | 2 | $75A5 | APPLIED +2 |
 | 10, 11 | dskfmt_body / fmt_track | small | 2 | $75A5 | open (#11 is FORMAT setup: careful) |
@@ -71,3 +71,8 @@ or open. Region = the next `ds $XXXX - $` pin: freed bytes only help that region
 | 10 | dsl_bcheck | `jp hdg_raise` | 4 | $46BA | open |
 | 11 | hdl_direct | `ld hl,-511 / add hl,bc` | 4 | $7F7C | open |
 | 12..21 | bdos_open veneer, f0_fill, wzp_grow inline, dpb_fill / fopen DE loads, fat_dir_start, hkn_stamp, hk_ochk, dta_put, rnd_loc | | ~20 | various | open |
+
+## Spent (2026-12-02): D-FULLWRITE's wrblk_fits
+The rows above marked "D-FULLWRITE's room" and after (D 4-7, B 8, C 4-7: +36 B, the $75A5 pad 37 -> 73 B) paid for
+wrblk_fits (disk/kernel.asm) and its call (72 B); the pad is 1 B after it. wrblk_full answers HL 0 now (+3 B, the
+$46E6 pad 5 -> 2). scripts: scratchpad/carve_fw1.py .. carve_fw4.py, scratchpad/fullwrite_edit.py.

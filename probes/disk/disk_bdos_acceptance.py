@@ -92,6 +92,11 @@ EXERCISERS = [
     # DIRIO / STROUT / after ESC / after the graphic prefix, plus 7 extras; ($F237), CSRX, CSRY and A per case. 0 of
     # 5151 bytes differ since D-CONCOL (scratchpad/AE_g7_xm.out): a regression guard, nothing excused.
     ("BDOSXM", "build_bdosxm_disk.py"),
+    # BDOSXG-TWICE (D-FULLWRITE, 2026-12-02): a WRBLK that fits, then one that cannot (2 clusters free) from record 0
+    # with other bytes -- the CF-3300 refuses it whole (A 1, HL 0) and leaves the file as the first write made it.
+    # This row sees the registers and the FCB; the IMAGE is compared by hand (disk_probe_diff --keep-disks +
+    # probes/disk/img_cmp.py) until the gate runs that too.
+    ("BDOSXG-TWICE", "build_bdosxg_disk.py", ("--op", "twice", "--free", "2", "--count", "2", "--count2", "8")),
     # BDOSXT (D-DISKCONTRACT gap 11, 2026-11-17): SDATE / STIME with valid and invalid input,
     # each read back by GDATE / GTIME -- 13 ten-byte rows.
     ("BDOSXT", "build_bdosxt_disk.py"),

@@ -1,0 +1,3 @@
+REF  changed 5 sector(s): 3(FAT1), 6(FAT2), 9(dir), 1436(data), 1437(data)
+OURS changed 5 sector(s): 3(FAT1), 6(FAT2), 9(dir), 1436(data), 1437(data)
+SAME: the two images are byte-identical
