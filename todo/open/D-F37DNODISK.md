@@ -5,13 +5,17 @@
       there on the diskless target, and whether the VG-8020's $00 is worth matching (a CALL
       $F37D there runs into $00s; ours returns).
 
-      - [ ] **SEQWRITE writes through: COPY by SEQREAD / SEQWRITE 153 s against 93** -- 🎚️ TIER 5 —
+      - [x] **SEQWRITE writes through: COPY by SEQREAD / SEQWRITE 153 s against 93** -- 🎚️ TIER 5 —
             on-par speed. Each record re-reads and writes its sector (the CF-3300 writes a
             sector once). The lever: hold the partial sector as DIRTY with an owner tag and
             flush it when anyone else reads into the shared buffer (dskio / read_sector) --
             the W4 audit's tag ([`dbuf_audit2.md`](../../scratchpad/dbuf_audit2.md)) with a dirty bit; the reads that bypass
             read_sector are why it must sit in dskio.
             🏗️ RULED (Joost 2026-11-14): *"leave at tier 5"*.
+            ✅ **GONE, found 2026-12-02 re-reading it:** bdos-acceptance's DOSL-D3 (this COPY) reads **50.9 s
+            against the CF-3300's 93.0** ([`AE_rr_bdos-acceptance.out`](../../scratchpad/AE_rr_bdos-acceptance.out)) -- D-COPYSLOW (the RAM FAT image, the
+            per-call state) and D-WPFILE (a) S1-S4 (WRSEQ's sector HELD dirty with a tag, DBUF_DIRTY, flushed when
+            another read needs the buffer -- this sub-item's own lever) took it below the reference. Nobody closed it.
 
       - [x] **tools/check_disk_walls.py counts the dead FDC window $7F80-$7FBF as free** --
             🎚️ APPARATUS — its "largest usable hole" today is that window (65 B at $7F7F, the 1 B
