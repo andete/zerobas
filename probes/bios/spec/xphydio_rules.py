@@ -20,8 +20,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from spec_rules import Rule  # noqa: E402
 
 PAGE = "docs/bios/PHYDIO.md"
-RUNS = [("xdsk1.asm", "XDSK1_run2.out"), ("xdsk2.asm", "XDSK2_run1.out"), ("xdsk3.asm", "XDSK3_run2.out"),
-        ("xdsk4.asm", "XDSK4_run1.out"), ("xdsk5.asm", "XDSK5_run2.out"), ("xdsk6.asm", "XDSK6_run1.out")]
+RUNS = [("xdsk1.asm", "XDSK1_run1203.out"), ("xdsk2.asm", "XDSK2_run1203.out"), ("xdsk3.asm", "XDSK3_run1203.out"),
+        ("xdsk4.asm", "XDSK4_run1203.out"), ("xdsk5.asm", "XDSK5_run1203.out"), ("xdsk6.asm", "XDSK6_run1203.out")]
 REC = 14
 SECTORS = 1440
 # THE GEOMETRY the media byte names (sides, sectors per track, tracks) -- the standard 3.5" formats; round 4 (XDSK4)

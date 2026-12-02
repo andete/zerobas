@@ -54,7 +54,9 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 ([`scratchpad/XDSK5_run2.out`](../../scratchpad/XDSK5_run2.out); run 1,
 [`XDSK5_run1.out`](../../scratchpad/XDSK5_run1.out), lacked case 68), cases 69-73 from XDSK6, run 1
 ([`scratchpad/XDSK6_run1.out`](../../scratchpad/XDSK6_run1.out)). `probes/bios/spec/xdsk1.asm` to
-`xdsk6.asm` document the frame, the case tables and the 14-byte record:
+`xdsk6.asm` document the frame, the case tables and the 14-byte record. **Re-run 2026-12-03** on the then current
+build, both rows (`XDSK1_run1203.out` .. `XDSK6_run1203.out` in `scratchpad/`): the tables below are rendered from
+those; the reference's readings are the same as the runs above, zerobas's moved (D-PHYDIOPAST fixed):
 - The probe is a 16 KB "AB" cartridge whose INIT only hooks H.STKE: a disk interface in a later slot is
   initialised after it, and H.STKE runs once every ROM has been. Drive A holds a fresh copy of the
   generated empty 720 KB disk (`disk/empty720.dsk`), the same image on both machines.
@@ -107,7 +109,6 @@ References: the Philips VG-8020's main BIOS, alone (row `N`) and with an NMS 120
 | TODO item | rules zerobas fails |
 |---|---|
 | **D-PHYDIOREGS** (zerobas's DSKIO returns other F, C, DE and HL: F $44 on a good transfer and $09 / $0B on an error, C and DE / HL working values) | R-PD-READ, R-PD-WRITE, R-PD-FFFF, R-PD-WPAST, R-PD-PAST |
-| **D-PHYDIOPAST** (a read past the last sector returns error 8, not 2) | R-PD-PAST |
 | **D-PHYDIOB0** (B 0 transfers nothing; the VG-8020's NMS 1200 reads -- one sector from 1439, then B $FF) | R-PD-PAST |
 | **D-PHYDIOGEOM** ($FF disks get 80 tracks: sector 700 is read, the reference's 40-track $FF refuses it) | R-PD-PAST |
 | **D-PHYDIOWRAP16** (a transfer past sector $FFFF goes on at sector 0: 2 from $FFFF reads $FFFF and the boot sector; the reference refuses it up front, A 2, B 2) | R-PD-PAST |
