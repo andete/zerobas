@@ -190,3 +190,7 @@
         op2_ret`: the CF-3300 A $FF F **$45**, zerobas A $FF F **$44**; BC / DE / HL equal, IX a working value
         ([`AE_g6_sfirst.out`](../../scratchpad/AE_g6_sfirst.out)). So $0005 hands the carry through unchanged and
         **D-BDOSCARRY reaches a .COM program** (predicted: hit). Left of gap 6: nothing; the fix is D-BDOSCARRY's.
+      📏 **GAP 7, 2026-12-02: BDOSXM is a gated row** (`disk_bdos_acceptance.py`, BDOSXM): re-run since D-CONCOL,
+        0 of 5151 bytes differ against the CF-3300 ([`AE_g7_xm.out`](../../scratchpad/AE_g7_xm.out), [`AE_g7_acc.out`](../../scratchpad/AE_g7_acc.out); predicted: the count
+        column agrees, a few TAB / DEL rows still differ -- MISS, every row agrees). Left of gap 7: the STOP key, STROUT
+        per character.

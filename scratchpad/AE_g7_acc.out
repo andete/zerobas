@@ -1,0 +1,7 @@
+ours: National_CF-3300_ZEROBASDISK (omsx_session default)
+
+===== BDOSXM (build_bdosxm_disk.py) =====
+  PASS  BDOSXM capture 0x0340:0x141f: 0-byte-diff (anchor t=31.6 ≥ keys-at; stock 51.2 s, ours 31.6 s)
+
+===== BDOSX acceptance: 1/1 gated differentials converged (0 screen skipped) =====
+ALL CONVERGED — the BDOS surface still matches the stock oracle byte-for-byte.

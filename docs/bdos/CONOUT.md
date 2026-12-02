@@ -161,7 +161,9 @@ bytes only: `#`, `*`, TAB and `5` [L 41–44, 40, 123, 124]. **[A]** beyond thos
 
 **Now:** zerobas's `ce_col` (`disk/runtime.asm`) applies §4.2's rule -- printable +1; CR, FF and HOME
 0; BS, cursor-left and DEL −1; every other control code unchanged -- and DIRIO-out leaves the count
-(DIRIO.md). Every BDOSXL row is SAME (scratchpad/AE_concol_cap2.out, AE_concol4.out). What follows
+(DIRIO.md). Every BDOSXL row is SAME (scratchpad/AE_concol_cap2.out, AE_concol4.out), and the whole BDOSXM
+matrix too -- 0 of its 5151 bytes differ (scratchpad/AE_g7_xm.out, 2026-12-02); `make bdos-acceptance` runs it as
+row BDOSXM. The "Before the fix" text below and the old XM_ours.out are the record of what the fix changed. What follows
 is the difference as it was, kept as the record of what the fix changed.
 
 **Before the fix:** zerobas's CONOUT (`conout_emit_e`, `disk/runtime.asm`, read from our own source) zeroed

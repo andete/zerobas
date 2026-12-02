@@ -1,0 +1,19 @@
+=== capture: regs+mem at occurrence #1 of 0x0330 ===
+  ALIGNED: both hit occurrence #1  (stock t=51.1835, ours t=31.5948, dt=19.5886)
+
+  reg   STOCK  OURS
+  PC    0330   0330
+  SP    D529   D529
+  AF    A544   A544
+  BC    A702   A702
+  DE    020A   020A
+  HL    A70A   A70A
+  IX    F195   F195
+  IY    DA40   DA40
+
+  head stock: A5 1D 00 03 15 0B 00 03 15 0B 01 03 15 0B 02 03 15 0B 03 03 15 0B 04 03 15 0B 05 03 15 0B 06 03 15 0B 07 02 14 0B 08 08 1A 0B 00 03 15 0C 0A 00 01 01 0B 00 01 01 0C 00 01 0B 0D 03 15 0B 0E 03
+  head ours : A5 1D 00 03 15 0B 00 03 15 0B 01 03 15 0B 02 03 15 0B 03 03 15 0B 04 03 15 0B 05 03 15 0B 06 03 15 0B 07 02 14 0B 08 08 1A 0B 00 03 15 0C 0A 00 01 01 0B 00 01 01 0C 00 01 0B 0D 03 15 0B 0E 03
+
+  memory 0x0340+5151: 0 of 5151 bytes differ
+
+  register diffs: NONE

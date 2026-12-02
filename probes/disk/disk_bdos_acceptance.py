@@ -88,6 +88,10 @@ EXERCISERS = [
     # BDOSXW (D-DISKCONTRACT gap 2, 2026-12-02): write-protect on the FILE writes -- FOPEN a file the protected
     # disk holds, WRSEQ, WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
     ("BDOSXW", "build_bdosxw_disk.py"),
+    # BDOSXM (D-DISKCONTRACT gap 7, 2026-12-02): the console-output matrix -- every byte 0..255 through CONOUT /
+    # DIRIO / STROUT / after ESC / after the graphic prefix, plus 7 extras; ($F237), CSRX, CSRY and A per case. 0 of
+    # 5151 bytes differ since D-CONCOL (scratchpad/AE_g7_xm.out): a regression guard, nothing excused.
+    ("BDOSXM", "build_bdosxm_disk.py"),
     # BDOSXT (D-DISKCONTRACT gap 11, 2026-11-17): SDATE / STIME with valid and invalid input,
     # each read back by GDATE / GTIME -- 13 ten-byte rows.
     ("BDOSXT", "build_bdosxt_disk.py"),
