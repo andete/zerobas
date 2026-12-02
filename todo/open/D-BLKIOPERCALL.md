@@ -36,6 +36,15 @@
         (test_wrblk_body_e2e, test_wrblk_zero_grow); test_img_flush's rrnd_finish rows want no write-back.
       ➡️ LEFT: each data sector written per 256 B call (no verify read-back here, the CF-3300 reads back each write)
         -- the held data sector; and the verify itself (a speed-faithful choice, D-COPYSLOW's M1 note).
+      🧪 **EXPERIMENT, REVERTED (2026-12-02): WRBLK holds its sector (`ld (DBUF_DIRTY),de` for `call wr_sbuf`).** The 32
+        KB WSEEK write fell to **19.85 s** -- under the CF-3300's 30.95, which reads back each write -- with every block
+        read back right ([`AE_blkio_hold_exp.out`](../../scratchpad/AE_blkio_hold_exp.out)). But it is NOT a one-line change: (a) INSIDE one call, a
+        chunk that covers a whole sector positions without a read, so the held sector is overwritten in the buffer
+        before dbuf_chk can write it -- test_wrblk_cursor's single-call multi-cluster extend lost its first sector;
+        (b) bdos-acceptance BDOSXW moved (byte $0306: the write-protect error now reaches the handler at the flush, not
+        in the WRBLK call -- D-WPFILE matched the CF-3300's per-call answers) and DOSL-D7 lost data in its WRBLK
+        truncation sequence. ➡️ The design: hold only a call's LAST sector (write the others before moving on), and
+        meet write-protect inside the call (the CF-3300's), then DOSL-D7's truncate path.
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors
