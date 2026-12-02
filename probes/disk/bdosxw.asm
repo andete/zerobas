@@ -76,7 +76,11 @@ skip1:
                 ld      a, (steps+2)        ; the builder can drop a record (--steps)
                 or      a
                 jr      z, skip2
-                ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 ---
+                ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 -- or, D-WPFILE (a)'s flush
+                ; points, ANY BDOS call: `op2` (the function), `op2de` / `op2hl` (DE / HL), builder-patched (--op2) ---
+                ld      a, (op2)
+                cp      $26
+                jr      nz, op2_gen
                 ld      hl, 1
                 ld      (fcb+14), hl            ; record size
                 ld      hl, 0
@@ -85,13 +89,22 @@ skip1:
                 ld      hl, 512
                 ld      c, $26
                 ld      de, fcb
+                jr      op2_go
+op2_gen:
+                ld      c, a
+                ld      de, (op2de)
+                ld      hl, (op2hl)
+op2_go:
                 ld      ix, regs+2*8
                 ld      a, c
                 ld      (curfn), a
                 push    ix
                 call    BDOS
                 pop     ix
-                ld      (ix+0), $26
+                push    af
+                ld      a, (curfn)
+                ld      (ix+0), a               ; the function that ran
+                pop     af
                 call    snap
 skip2:
                 ld      a, (steps+3)        ; the builder can drop a record (--steps)
@@ -239,7 +252,6 @@ dv0:            ds      4                       ; ($F323) on entry, and the word
 bv0:            ds      2                       ; ($F325) when an Abort was answered
 abmark:         ds      1                       ; $AB: the Abort landed in abland
 absp:           ds      2                       ; SP there
-wrpat:          ds      512
                 ds      $04FE - $, $00
 abcell:         dw      abland                  ; = $0500: bytes 00 05 = nop / dec b
 abland:
@@ -247,3 +259,10 @@ abland:
                 ld      a, $AB
                 ld      (abmark), a
                 jp      done
+; D-WPFILE (a)'s record-2 parameters -- after abland, past the $0500 pin, outside the capture block
+op2:            db      $26                     ; record 2's BDOS function (builder-patched, --op2)
+op2de:          dw      fcb2                    ; its DE
+op2hl:          dw      0                       ; its HL
+fcb2:           db      0, "COMMAND COM"        ; another file the disk holds (FOPEN / SFIRST as op2)
+                ds      25
+wrpat:          ds      512           ; (past the $0500 pin since D-WPFILE (a)'s op2: position free, not captured)

@@ -73,3 +73,18 @@
         a program that never closes keeps (the CF-3300 loses its last sector; ours keeps it), needs ROM room the disk
         ROM does not have (16 B usable), and flush points beyond FCLOSE (a read of the same file, another file, a disk
         swap, DSKIO direct, MSX-DOS's warm boot) that each need measuring.
+      📏 **(a)'s FLUSH POINTS, MEASURED (2026-12-02)** -- BDOSXW's record 2 is now any BDOS call (`--op2 FN[:DE[:HL]]`;
+        wpfile_steps.py STEPS:N:OP2). WRSEQ x 1, then X, then FCLOSE, protected, Ignore -- does the CF-3300 write its
+        dirty sector AT X? ([`AE_wpfile_flushpts.out`](../../scratchpad/AE_wpfile_flushpts.out)):
+          RDSEQ, the same file                  no  (FCLOSE, FCLOSE)          🔮 no: HIT
+          FOPEN another file (COMMAND.COM)      no                            🔮 yes: MISS
+          SFIRST                                no                            🔮 yes: MISS
+          RDABS sector 0                        no                            🔮 yes: MISS
+          DSKRST ($0D)                          YES (DSKRST, then FCLOSE's entry write alone)   🔮 yes: HIT
+        So the CF-3300's file sector is a buffer of its OWN: directory work and absolute reads do not disturb it; only
+        leaving the sector, DSKRST and FCLOSE write it. For us: the dirty sector must survive every other user of
+        our sector buffers (FAT_DBUF / FAT_MBUF / SECTOR_BUF are shared), and DSKRST must flush it.
+        NOT measured yet: two files written in turn (one buffer or one per file?); RDABS of the DIRTY sector itself
+        (the disk's old bytes, or the buffer's?); MSX-DOS's warm boot with the file unclosed (ruled: lost, as the
+        CF-3300 -- confirm it is lost). BDOSXW's data moved past its $0500 pin (wrpat, op2..fcb2); its pins follow
+        regs ($02AC).
