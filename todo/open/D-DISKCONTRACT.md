@@ -125,3 +125,32 @@
       after Ignore (a flag, or their own call). The wrapper itself prices ~66 B (Retry by re-entry, Abort `jp 0`
       -- unmeasured, Ignore = NC): over the 61 B hole, so carve step 2 (the plan's reserve: fmt_key / fmt_echo, fname_ev
       -> 76 B) first.
+      📋 **THE GAP LIST REFRESHED (2026-12-02, a read-only agent over the sources, spec pages, rules, gates and done
+      items; the 11-17 inventory's 13 gaps: 1, 4, 5, 6, 8, 9, 11, 12, 13 CLOSED, 2, 3, 7, 10 reduced to the rows below).
+      STILL OPEN, most harmful first:**
+        1. **The BASIC-less host is never DIFFED in a gate** -- nobasic-acceptance runs the MSX-DOS session and the
+           reach proof only (disk_probe_nobasichosts.py:61-62); nobasicreach checks that no breakpoint fires, not results
+           (disk_probe_nobasicreach.py:16-18); the 30/30 BDOS diff there was by hand (scratchpad/AE_nobasic_bdos.out);
+           bdos-cbios-selfcheck defaults to a BASIC host and is in no battery. Cheapest: bdos-acceptance with
+           ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK as a gate; a NOBASIC row in biosl_run for xdskio* / xdent*.
+        2. Disk errors through the BDOS: only Ignore is gated (BDOSXE); Retry / Abort by hand; an EMPTY drive through
+           the BDOS, write-protect on WRSEQ / WRBLK / FCLOSE unmeasured; CRC / seek / RNF at no level (DSKIO.md:116).
+        3. DSKIO direct: write-protect / not-ready / wrong media on a WRITE, multi-sector writes inside the disk
+           (DSKIO.md:120, PHYDIO.md:148) -- extend disk_probe_phydioerr.py's ROWS.
+        4. DSKCHG / GETDPB never run on the CF-3300's spec row (DSKCHG.md:110, GETDPB.md:87; XDENT* only on the NMS 1200
+           / 8250) -- `biosl_run --row cf3300` on xdent1..7.
+        5. Drive B edges (D-DOSDRVBX2; DSKIO / DSKCHG / GETDPB / DSKFMT with A = 1 never called; SELDSK / ALLOC E >= 2).
+        6. F under $0005 never captured (the exercisers' `snap` stores A..L) -- decides whether D-BDOSCARRY reaches .COMs.
+        7. Console residue: BDOSXM (CONOUT / DIRIO / STROUT x 256) in no gate; the STOP key; STROUT per character.
+        8. Disk-full / write-protect effects on the image (WRBLK / WRRND / FMAKE full; DSKFMT protected / empty).
+        9. Low: $4030's HL; BIOS FORMAT $0147 without BASIC (D-BIOSFORMAT); LSTOUT not ready; MTOFF unobservable.
+        10. Compared and pinned, waiting on FIXES: D-BDOSCARRY, D-F37DCONHOLD, D-F37DDTA, D-SETRNDR36, D-FSIZERS,
+            D-FMAKERS, D-FCBEXTENT, D-WRZEREXT, D-WRZERHL, D-WRBLKGAP, D-SLACK, D-DSKFMTHIGH.
+        Also: tools/entry_table.py credits nothing to spec-live and rates the BDOS functions "exercised" only.
+      ➡️ NEXT: gap 1.
+      ✅ **GAP 1 CLOSED (2026-12-02): `make bdos-nobasic-acceptance`** -- bdos-acceptance with OURS = the pinned
+        CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (this tree's disk ROM, installed by `install_cbios_msx2.py --pinned`): **32/32
+        gated differentials converged** against the CF-3300 ([AE_g1_bdos_nobasic.out](../../scratchpad/AE_g1_bdos_nobasic.out); 🔮 "the same as on the BASIC host":
+        HIT). In tools/gate_wt.py's EXCLUDED5 (after every FULL battery; it needs the DOS disk, as bdos-acceptance) and
+        tools/battery-exclusions.txt. disk_bdos_acceptance now prints the OURS machine first, so a log names the host it
+        measured. Left of gap 1: a NOBASIC zerobas row in biosl_run for the xdskio* / xdent* spec probes.

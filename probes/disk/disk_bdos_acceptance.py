@@ -371,6 +371,9 @@ def main() -> int:
     ap.add_argument("--list", action="store_true",
                     help="build + print the replay plan without running any probe")
     args = ap.parse_args()
+    # D-DISKCONTRACT gap 1 (2026-12-02): name the OURS machine, so a run's log witnesses which host it measured
+    # (bdos-nobasic-acceptance sets the BASIC-less C-BIOS host; omsx_session.OURS_MACHINE reads the same variable).
+    print(f"ours: {os.environ.get('ZEROBAS_OURS_MACHINE', 'National_CF-3300_ZEROBASDISK (omsx_session default)')}")
 
     if not os.path.isfile(args.dos_disk):
         print(f"DOS source disk not found: {args.dos_disk}", file=sys.stderr)

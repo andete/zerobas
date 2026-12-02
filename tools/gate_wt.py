@@ -99,7 +99,7 @@ ROM_TREES = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/")   # = pick_gat
 # ⚖️ Joost 2026-11-27 (memory ruled-test-vs-build-balance): the tape corpus only when the MAIN ROM changed --
 # a disk-ROM-only commit runs the knives, not the tape corpus
 MAIN_ROM_TREES = ("basic/", "sub/", "tape/", "cbios-repack/")
-EXCLUDED5 = ("bdos-acceptance", "bdos-cfhost-acceptance", "diskbasic-acceptance", "fat-error-acceptance",
+EXCLUDED5 = ("bdos-acceptance", "bdos-cfhost-acceptance", "bdos-nobasic-acceptance", "diskbasic-acceptance", "fat-error-acceptance",
              "input-devices-acceptance",
              "dskfmt-acceptance CHOICES=1,4",
              "fmtdos-acceptance CHOICES=1,4")   # D-DSKFMT: the two extremes (1 side x 40,

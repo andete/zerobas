@@ -920,6 +920,14 @@ probe: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
 bdos-acceptance: $(DISK_ROM) repack-machine
 	ZEROBAS_OURS_MACHINE=$(REPACK_MACHINE) python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
 
+# --- bdos-nobasic-acceptance: bdos-acceptance with OURS = the C-BIOS port's host, NO BASIC (D-DISKCONTRACT gap 1) ---
+# The pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK (tools/cbios-nobasic.pin) with THIS tree's disk ROM: every BDOS exerciser's
+# result diffed against the CF-3300 there, as bdos-acceptance does on the zerobas-BASIC host. Needs the DOS disk, so
+# it is excluded from the battery and run by tools/gate_wt.py after every FULL battery (EXCLUDED5).
+bdos-nobasic-acceptance: $(DISK_ROM)
+	python3 tools/install_cbios_msx2.py --pinned --variants MSX1_EU
+	ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK python3 probes/disk/disk_bdos_acceptance.py $(if $(ONLY),--only '$(ONLY)',)
+
 # --- phydioerr-acceptance: PHYDIO's DSKIO error paths and a write vs the CF-3300 (D-DISKCONTRACT gaps 2 / 3) ---
 phydioerr-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 -u probes/disk/disk_probe_phydioerr.py

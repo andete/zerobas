@@ -1,0 +1,22 @@
+GATEWT 1c79cc7f: worktree /Users/joost/projects/zerobas-gate, tier full
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (5 s)
+--- gate FULL: python3 tools/run_gates.py --full
+--- gate FULL: rc=1 (1261 s)
+--- bdos-acceptance: make -s bdos-acceptance
+--- bdos-acceptance: rc=0 (46 s)
+--- bdos-cfhost-acceptance: make -s bdos-cfhost-acceptance
+--- bdos-cfhost-acceptance: rc=0 (48 s)
+--- bdos-nobasic-acceptance: make -s bdos-nobasic-acceptance
+--- bdos-nobasic-acceptance: rc=0 (43 s)
+--- diskbasic-acceptance: make -s diskbasic-acceptance
+--- diskbasic-acceptance: rc=0 (56 s)
+--- fat-error-acceptance: make -s fat-error-acceptance
+--- fat-error-acceptance: rc=0 (6 s)
+--- input-devices-acceptance: make -s input-devices-acceptance
+--- input-devices-acceptance: rc=0 (11 s)
+--- dskfmt-acceptance CHOICES=1,4: make -s dskfmt-acceptance CHOICES=1,4
+--- dskfmt-acceptance CHOICES=1,4: rc=0 (4 s)
+--- fmtdos-acceptance CHOICES=1,4: make -s fmtdos-acceptance CHOICES=1,4
+--- fmtdos-acceptance CHOICES=1,4: rc=0 (7 s)
+GATEWT 1c79cc7f RED: full battery (log /Users/joost/projects/zerobas/scratchpad/gate_wt/1c79cc7f.log)
