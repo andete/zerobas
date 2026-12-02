@@ -8,6 +8,20 @@
       [`AE_xd_snext_fix_scr.out`](../../scratchpad/AE_xd_snext_fix_scr.out) zerobas). dsel_bdos (disk/kernel.asm) prints dsl_text_2, which runs on into
       dsl_text_nl (disk/driver.asm), then `jp innoe_body`. The kernel.asm comment above dsel_bdos says
       "CR LF, and waits" -- from XB2_stock.out, a screen taken after the key, which cannot tell the two orders apart.
-      ➡️ When picked up: a 0 after "ready" (dsl_text_2 is also DSKFMT's swap text, `dsl_text_2 + 1`: check that the
-      CF-3300's DSKFMT prompt waits the same way first), then after the key `ld hl, dsl_text_nl / jp fmt_pr`, about
-      7 B in the region holding dsel_bdos. BASIC's prompt (drv_select, D-DSKIB) is a separate path: measure it too.
+      📏 **BASIC's prompt MEASURED (2026-12-02), the same rule plus one more difference:** `PRINT DSKF(2)` at Disk
+        BASIC's prompt, the CF-3300 against the C-BIOS target (screens during the wait and after a key, the key from
+        a run of spaces typed after the command so one lands after the prompt's flush):
+        the CF-3300 prints CR LF FIRST even at column 1 (a blank row between the command and "Insert diskette"),
+        then the text, WAITS with the cursor after "ready", then ONE CR LF (" 367" on the next row); zerobas's
+        dsl_prompt prints the first CR LF only mid-line (`ld a,(CSRX) / dec a / call nz`), then the text with its CR
+        LF, waits, and a second CR LF -- a blank row after the prompt instead of before it; and while it waits no
+        cursor is drawn ([`AE_swcr_basic_scr.out`](../../scratchpad/AE_swcr_basic_scr.out), [`AE_swcr_basic_key_scr.out`](../../scratchpad/AE_swcr_basic_key_scr.out)).
+        🔴 APPARATUS: under the `National_CF-3300_ZEROBASDISK` host (the CF-3300's own BASIC with our disk ROM),
+        A>BASIC ends in "Type mismatch in 0" ([`AE_swcr_basiconly_scr.out`](../../scratchpad/AE_swcr_basiconly_scr.out)): basent_tramp starts BASIC through the main
+        ROM's $4002 cartridge header, which zerobas's main ROM has and a stock BASIC ROM does not -- the same fact
+        D-DISKRUN placed on 2026-10-21. Measure BASIC-side prompts on `C-BIOS_MSX1_EU_REPACK_DISK`
+        (ZEROBAS_OURS_MACHINE) as here.
+      ➡️ When picked up (both arms, ~+9 B, in the $607B..$75A5 region): dsl_text_2 ends at "ready" (a 0 there; DSKFMT
+      prints `dsl_text_2 + 1` and then needs its own CR LF -- measure the CF-3300's DSKFMT prompt first); dsel_bdos
+      after its key `ld hl, dsl_text_nl / jp fmt_pr` (+6); dsl_prompt's CR LF unconditional (the CSRX test goes,
+      -4). The BASIC wait's missing cursor is DK_CHGET through calbak: measure where zerobas's CHGET draws it.
