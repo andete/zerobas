@@ -1323,7 +1323,7 @@ fw_refuse:
                 ld      hl, 16
                 add     hl, sp
                 ld      sp, hl
-                jp      fren_miss
+                jp      fren_refuse         ; the name exists: A $FF, carry CLEAR (D-BDOSCARRY)
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
@@ -1496,8 +1496,8 @@ fdc_div_done:                               ; B = q, L = sector - 1
                 inc     l
                 ld      c, l                ; C = sector
                 ld      e, 0
-                ld      a, (DSK_MEDIA)
-                rra                         ; bit 0: two sides?
+                rra                         ; bit 0: two sides? (A = DSK_MEDIA still: nothing above writes A --
+                                            ; D-DISKCARVE 2026-12-02, 3 B)
                 jr      nc, lc_one
                 srl     b                   ; track = q / 2 ...
                 rl      e                   ; ... side = q & 1
@@ -1816,18 +1816,16 @@ fre_shr:
                 srl     h
                 rr      l
                 djnz    fre_shr             ; HL = the sector within the root
-                push    hl
-                call    fat_rootsecs
-                pop     de
-                scf
-                sbc     hl, de              ; Cy: past the root (sector >= rootsecs)
-                jr      c, fre_out
-                ld      hl, (FAT_FIRSTROOT)
+                ex      de, hl              ; DE = the sector within the root (D-DISKCARVE 2026-12-02: the bound
+                ld      hl, (FAT_FIRSTROOT) ; is FAT_FIRSTDATA, fat_rootsecs' own difference undone, 2 B)
                 add     hl, de
                 ex      de, hl              ; DE = the sector
+                ld      hl, (FAT_FIRSTDATA)
+                scf
+                sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
+                jr      c, fre_out
                 ld      hl, (FAT_DIRSEC)
-                or      a
-                sbc     hl, de
+                sbc     hl, de              ; (Cy = 0: the `jr c` above)
                 jr      z, fre_have         ; already in FAT_MBUF (D-WPFILE (a) S1)
                 ld      (FAT_DIRSEC), de
                 call    rs_mbuf
@@ -1847,9 +1845,15 @@ fre_out:
                 scf
                 ret
 
+; fren_refuse -- D-BDOSCARRY (2026-12-02): FREN refusing a name that EXISTS answers A $FF with the carry CLEAR -- F $44,
+; clr_f306's flags -- on both references (docs/bdos/FILES.md R-BF-RENEX, XB2 13); a not-found answer sets it (fren_miss).
+fren_refuse:
+                call     clr_f306
+                jr      frm_ff
 fren_miss:
                 call     clr_f306   ; M20 dispatcher-flag rule
                 scf
+frm_ff:
                 ld      a, $FF
                 ret
 fren_ioerr:

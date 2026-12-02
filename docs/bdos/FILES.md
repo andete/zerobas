@@ -36,9 +36,9 @@ Through the disk ROM's BDOS entry at $F37D (C the function, DE the FCB), on the 
   FOPEN refusing an extent (A $FF, carry clear) and FCLOSE after a failed write (A 0, carry set).
   SETDTA answers $08.
 
-zerobas writes round 1's every FCB and DTA byte the same (its SETDTA's A differs). Its "not found"
-answers set the carry as the references do (SNEXT, SFIRST, FDEL since 2026-12-02), but it sets it on FREN's
-refusal too (D-BDOSCARRY), leaves
+zerobas writes round 1's every FCB and DTA byte the same (its SETDTA's A differs). Its carry
+follows the references' on every answer measured -- set on "not found", clear on FREN's refusal (D-BDOSCARRY,
+fixed 2026-12-02) -- leaves
 FMAKE's record size (+14 / +15) as it was (D-FMAKERS), writes sequentially at its own
 position, ignoring the extent and the current record (D-FCBEXTENT),
 and its other flags differ (D-F37DREGS). It stamps the date SDATE set (since D-F37DSETDATE, 2026-11-22).
@@ -90,7 +90,7 @@ it alone.
 | **R-BF-SEARCH** SFIRST ($11) of ????????.TXT answers A 0 and puts the entry in the DTA: drive 1 (A:), the name, attribute 0; the FCB stays as set up. SNEXT ($12) then answers A $FF (no more) and leaves the DTA. After the file was renamed and deleted (a deleted entry left), SFIRST of ????????.??? answers A $FF and leaves the DTA. | 6 | ✓ | ✓ |
 | **R-BF-SIZE** FSIZE ($23) of the empty TEST.TXT answers A 0 with the random record +33 .. +35 = 0 (the FCB otherwise as set up). | 2 | ✓ | ✓ |
 | **R-BF-REN** FREN ($17) TEST.TXT -> NEW.TXT (the new name at +17) answers A 0 and leaves the FCB; FOPEN of TEST.TXT then answers A $FF; FDEL ($13) of NEW.TXT answers A 0. | 6 | ✓ | ✓ |
-| **R-BF-CARRY** The carry is SET on a NOT-FOUND answer (A $FF from SNEXT with no more, FOPEN of a missing file, SFIRST finding nothing) and clear on A 0 -- but FREN refusing a name that exists answers A $FF with the carry CLEAR (XB2 13): it marks not-found, not every A $FF. (The extent-$FF cases are R-BF-EXTENT's.) | 36 | ✓ | ✗ 2: XB2 D13, XB2 C13 |
+| **R-BF-CARRY** The carry is SET on a NOT-FOUND answer (A $FF from SNEXT with no more, FOPEN of a missing file, SFIRST finding nothing) and clear on A 0 -- but FREN refusing a name that exists answers A $FF with the carry CLEAR (XB2 13): it marks not-found, not every A $FF. (The extent-$FF cases are R-BF-EXTENT's.) | 36 | ✓ | ✓ |
 | **R-BF-MAKE2** FMAKE writes the FCB's +14 .. +31 -- record size 0, file size 0, the DATE word of the current date ($5ACF after SDATE 2025-06-15, $5D76 after 2026-11-22), time 0, $40 at +24, the new entry's INDEX in the directory at +25 (0, then 1 for the second file), +26 .. +31 0 -- and leaves +12 / +13 and +32 .. +36 as they were ($FF here). FMAKE of a name that exists answers A 0 and makes it again (today's date). | 6 | ✓ | ✗ 4: XB2 D03, XB2 D07, XB2 C03, XB2 C07 |
 | **R-BF-EXTENT** The FCB's EXTENT byte (+12) counts: left $FF by FMAKE, it makes WRSEQ ($15) answer A 1 and write nothing (+24 then 0, +32 $7F; FCLOSE answers A 0 with that FCB; FSIZE of the file then reads 0 records), and FOPEN with +12 $FF answers A $FF (no extent 255), writing +14 0 and leaving the rest. (Round 3 shows the extent ALONE does it: R-BF-SEQ3.) The flags there: WRSEQ F $44, FCLOSE F $93 (the carry SET with A 0), FOPEN F $82 (the carry CLEAR with A $FF); an SDATE between them leaves the FCB. | 10 | ✓ | ✗ 10: XB2 D04, XB2 D05, XB2 D06, XB2 D08, XB2 D09, XB2 C04 … (+4) |
 | **R-BF-SEARCH2** With two files, SFIRST ??????????? finds TEST.TXT (the first entry), SNEXT SECOND.TXT, the next SNEXT A $FF. | 6 | ✓ | ✓ |
@@ -104,7 +104,7 @@ it alone.
 | **R-BF-CLOSE4** FCLOSE answers A 0 and leaves the FCB; its F is $10 after FMAKE with no write -- also with +12 poked to $FF (so round 2-3's $93 belongs to the FAILED write, not the extent) -- and $42 after a write. The WRSEQ between them (the setup that gives BBB.TXT its 16384 bytes) writes as R-BF-SEQ3 states. | 8 | ✓ | ✗ 8: XB4 D02, XB4 D04, XB4 D05, XB4 D12, XB4 C02, XB4 C04 … (+2) |
 | **R-BF-CLOSEDATE** FCLOSE ($10) of a file WRITTEN since FMAKE / FOPEN writes the FCB's own date (+20) and time (+22) into the directory entry: poked after the write as 1990-05-05 12:34:56 ($14A5 / $645C), they are what FOPEN reads back. A write stamps the current date into the FCB first -- WRSEQ over that poked date leaves +20 $0821 (1984-01-01) and the time 0, and the entry gets those. FCLOSE with nothing written since FOPEN writes no date: 1999-12-31 23:59:58 ($279F / $BF7D) poked there stays in the FCB and the entry keeps its own. FMAKE stamps $0821 too (R-BF-MAKE); every call answers A 0. (So COMMAND.COM's COPY, which sets the source's date in the FCB after its last write, keeps it.) | 20 | ✓ | ✓ |
 | **R-BF-SETDTA4** SETDTA $A800 again answers A $08, F 0 (XBFILE4 sets it, so its DTA checks are real). | 2 | ✓ | ✗ 2: XB4 D00, XB4 C00 |
-| **R-BF-WORK** F, and SETDTA's A, are the same on both references in every case (mostly $44 on A 0, $45 on a not-found; but $10 / $42 / $93 after FCLOSE, $42 after FDEL, $44 on FREN's refusal, $82 / $42 on FOPEN's extent refusals; SETDTA A $08, F 0); SETDTA leaves the DTA alone. | 132 | ✓ | ✗ 38: XB D00, XB D02, XB D09, XB C00, XB C02, XB C09 … (+32) |
+| **R-BF-WORK** F, and SETDTA's A, are the same on both references in every case (mostly $44 on A 0, $45 on a not-found; but $10 / $42 / $93 after FCLOSE, $42 after FDEL, $44 on FREN's refusal, $82 / $42 on FOPEN's extent refusals; SETDTA A $08, F 0); SETDTA leaves the DTA alone. | 132 | ✓ | ✗ 36: XB D00, XB D02, XB D09, XB C00, XB C02, XB C09 … (+30) |
 
 Measured but read by no rule's check: XB5 D00, XB5 C00 (2): dta[0], dta[10], dta[11], dta[12], dta[1], dta[2], dta[3], dta[4], dta[5], dta[6], dta[7], dta[8], dta[9]; XB5 D01, XB5 D02, XB5 D03 … (+17) (20): fcb[0], fcb[10], fcb[11], fcb[12], fcb[13], fcb[14], fcb[15], fcb[16], fcb[17], fcb[18], fcb[19], fcb[1], fcb[24], fcb[25], fcb[26], fcb[27], fcb[28], fcb[29], fcb[2], fcb[30], fcb[31], fcb[32], fcb[33], fcb[34], fcb[35], fcb[36], fcb[3], fcb[4], fcb[5], fcb[6], fcb[7], fcb[8], fcb[9]
 
@@ -114,7 +114,6 @@ Measured but read by no rule's check: XB5 D00, XB5 C00 (2): dta[0], dta[10], dta
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-BDOSCARRY** (FREN refusing a name that exists answers A $FF with the carry SET; both references clear it. SNEXT, SFIRST and FDEL's "not found" set it since 2026-12-02) | R-BF-CARRY, R-BF-WORK |
 | **D-FMAKERS** (FMAKE leaves +14 / +15 -- the record size -- as entered) | R-BF-MAKE2 |
 | **D-FCBEXTENT** (WRSEQ writes a record PAST the file's end at the end -- no gap fill, no answer 1 for extent 255 -- though at the FCB's record inside the file since D-COPYSLOW S4; FOPEN opens any extent; sizes and clusters follow from that) | R-BF-EXTENT, R-BF-SEQ3, R-BF-OPEN3, R-BF-OPEN4, R-BF-CLOSE4 |
 | **D-F37DREGS** (other working A / F: SETDTA's A and F, F after FCLOSE / FDEL) | R-BF-WORK, R-BF-SETDTA2, R-BF-SETDTA4 |

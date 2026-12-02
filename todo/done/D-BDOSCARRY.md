@@ -1,4 +1,4 @@
-- [ ] **D-BDOSCARRY — SNEXT / SFIRST ANSWER "NOT FOUND" (A $FF) WITH THE CARRY CLEAR; BOTH REFERENCES SET IT**
+- [x] **D-BDOSCARRY — SNEXT / SFIRST ANSWER "NOT FOUND" (A $FF) WITH THE CARRY CLEAR; BOTH REFERENCES SET IT**
       🎚️ TIER 6 — every error (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/FILES.md R-BF-CARRY (scratchpad/XBFILE1_run1.out, run2.out, cases 4 and 10): through
       $F37D every A $FF answer carries the carry SET on the VG-8020 + NMS 1200 and the CF-3300 (F $45); zerobas's
@@ -15,3 +15,9 @@
         cleared fren_miss's carry) -- F $45 HL $00FF on both ([`AE_carry_fdel2.out`](../../scratchpad/AE_carry_fdel2.out)). Predicted: hit, both. XBFILE1..5 re-run
         on both rows: R-BF-CARRY 8 -> 2 cases (XB2 13), R-BF-MISS holds, R-BF-WORK 52 -> 38; docs/bdos/FILES.md rendered.
       ➡️ LEFT: FREN refusing a name that exists -- A $FF with the carry SET on zerobas, CLEAR on both references (XB2 13).
+      🔨 **FREN'S REFUSAL FIXED, THE SAME DAY:** fw_refuse (disk/fat.asm) answers through a new fren_refuse (clr_f306,
+        then fren_miss's `ld a,$FF` / `ret` -- no `scf`): F $44, both references' (XB2 13). Room: lsec_chs's second
+        DSK_MEDIA load (3 B) and fr_entry's bound against FAT_FIRSTDATA (2 B), the reviewer pass's rows. XBFILE1..5
+        re-run: **R-BF-CARRY, R-BF-RENEX and R-BF-MISS hold on zerobas**, R-BF-WORK 38 -> 36 (D-F37DREGS's); FILES.md
+        rendered, its D-BDOSCARRY row gone (predicted: hit).
+      ✅ **CLOSED 2026-12-02.**

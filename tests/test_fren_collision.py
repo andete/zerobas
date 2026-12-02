@@ -5,7 +5,8 @@ D-FRENWILD (2026-11-10; it was fren_body, which found one exact match) -- no
 emulator (mirrors test_fat_dir_create.py's synthetic-root-dir technique).
 
 M35 (tier2-m35-m36-tierc-fixes-spec.md): fren_body must refuse a rename onto
-an EXISTING new name (Cy=1, A=$FF, both dirents left intact) instead of
+an EXISTING new name (A=$FF, both dirents left intact; the carry CLEAR since D-BDOSCARRY 2026-12-02, as
+both references -- it was Cy=1) instead of
 silently overwriting the collided dirent's name in place. When the new name
 is NOT present, the rename proceeds exactly as before (byte-unchanged old
 path).
@@ -154,7 +155,8 @@ def run():
     disk.install(m)
     setup_fcb(m, "RENSRC.TMP", "RENDST.TMP")
     cpu = m.call("fren_wild", de=FCB)   # D-FRENWILD: the FREN body since 2026-11-10
-    check(carry(cpu), "fren collision: Cy=1 (rename refused)")
+    check(not carry(cpu), "fren collision: Cy=0 with A=$FF (rename refused; D-BDOSCARRY 2026-12-02: both references "
+          "clear the carry here, docs/bdos/FILES.md R-BF-RENEX / XB2 13 -- it was pinned at 1)")
     check(cpu.a == 0xFF, f"  A={cpu.a:#04x} (want 0xFF)")
     check(disk.entry(0) == n83("RENSRC.TMP"), "  slot 0 (RENSRC.TMP) untouched")
     check(disk.entry(1) == n83("RENDST.TMP"), "  slot 1 (RENDST.TMP) untouched")
