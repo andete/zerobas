@@ -131,6 +131,26 @@ ROM_TREES = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/")   # = pick_gat
 # ⚖️ Joost 2026-11-27 (memory ruled-test-vs-build-balance): the tape corpus only when the MAIN ROM changed --
 # a disk-ROM-only commit runs the knives, not the tape corpus
 MAIN_ROM_TREES = ("basic/", "sub/", "tape/", "cbios-repack/")
+# files under basic/ that ONLY the disk ROM assembles: a change to them is not a main-ROM change (the tape corpus was
+# demanded three times on 2026-12-02 for basic/fat-prim-body.inc, whose sub-ROM copy went 2026-10-19). Checked at each
+# run: a file listed here that something outside disk/ includes makes the gate refuse (disk_only_check).
+DISK_ONLY_BASIC = ("basic/fat-prim-body.inc",)
+
+
+def disk_only_check(root: str) -> list[str]:
+    """Each DISK_ONLY_BASIC file must be `include`d (a real line, not a comment) only from disk/."""
+    bad = []
+    for f in DISK_ONLY_BASIC:
+        name = os.path.basename(f)
+        for d in ("basic", "sub", "tape", "cbios-repack"):
+            for path in glob.glob(os.path.join(root, d, "**", "*.*"), recursive=True):
+                if not path.endswith((".asm", ".inc")):
+                    continue
+                for ln in open(path, errors="replace"):
+                    code = ln.split(";", 1)[0]
+                    if "include" in code and name in code:
+                        bad.append(f"{os.path.relpath(path, root)} includes {f}")
+    return bad
 EXCLUDED5 = ("bdos-acceptance", "bdos-cfhost-acceptance", "bdos-nobasic-acceptance", "diskbasic-acceptance", "fat-error-acceptance",
              "input-devices-acceptance",
              "dskfmt-acceptance CHOICES=1,4",
@@ -325,7 +345,10 @@ def run(a) -> int:
         fails.append("build")
     changed = [f for f in git("diff", "--name-only", parent, sha).splitlines() if f]
     rom = any(f.startswith(ROM_TREES) for f in changed)
-    main_rom = any(f.startswith(MAIN_ROM_TREES) for f in changed)
+    bad = disk_only_check(WT)
+    if bad:
+        fails.append("DISK_ONLY_BASIC is wrong: " + "; ".join(bad))
+    main_rom = any(f.startswith(MAIN_ROM_TREES) and f not in DISK_ONLY_BASIC for f in changed)
     key = knife_key(WT) if not fails and rom and not a.no_knives else None
     try:
         last = json.load(open(KNIFE_STAMP)) if key else {}
