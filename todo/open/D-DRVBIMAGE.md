@@ -10,3 +10,12 @@
       A's alone today (disk/kernel.asm mnt_keep, img_load / img_inval / img_flush). Before building: check what zerobas
       keeps in $DF94-$E593 now (`make ram-map-check`, docs/ram-map.md, the RAM atlas) and measure the CF-3300's B-image
       state cell (as IMG_ST's $E594 was) -- address-only, no reference code.
+      🔨 **STEP 1 (2026-12-02), -4 B: drive B's loaded image is VALID too.** The span at $E595 is the current
+        drive's (every change of DSK_CURDRV after INIT is a swap prompt that flushes and drops it; dpb_geo reads
+        dpb_ptr's, the current drive's DPB), but img_load's il_kept left IMG_ST bit 0 clear for B, so every B: mount
+        reloaded the FAT. il_kept's B refusal went; B still writes through (fwe_b) and mnt_if keeps B's rule.
+        After: `DIR B:MSX*.*` reads B's FAT 6 times, the CF-3300's count, from 22 ([`AE_drvb1_ours.out`](../../scratchpad/AE_drvb1_ours.out), sessops_probe.py
+        SESS=driveb; predicted "toward 6": hit). The other track-0 reads in that step stay 6 against the CF's 3.
+      ➡️ STEP 2, open: B's image at its own span $DF94-$E593 (free in zerobas, under HIMEM's $DF93) with its own
+        state, so a swap back to A need not reload A -- a RAM-map change (FULL gate); room first (the disk ROM has
+        no 16 B run free). Measure the CF-3300's B-image state cell first (address only).

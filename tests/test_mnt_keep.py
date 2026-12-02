@@ -156,13 +156,13 @@ def run():
     m.poke(s["DK_FCB_DRV"], 2)          # B: -- the other drive
     clock(4000, 4010)
     cpu = mount()
-    check(seen and seen[0] == 0 and reads == FULL and img_st() == 0
+    check(seen and seen[0] == 0 and reads == FULL and img_st() == 1
           and m.mem[s["DSK_CURDRV"]] == 1,
           f"swap to B: IMG_ST {seen[:1]} at the prompt (want [0]), reads {reads} (want {FULL}), "
-          f"IMG_ST {img_st()} after B's mount (want 0: B is not cached)")
+          f"IMG_ST {img_st()} after B's mount (want 1: B's image valid -- D-DRVBIMAGE step 1, 2026-12-02)")
     clock(4000, 4020)
     cpu = mount()
-    check(reads == FULL, f"... B again within the window: reads {reads} (want {FULL}: drive B never skips)")
+    check(reads == [], f"... B again within the window: reads {reads} (want []: kept, as drive A -- D-DRVBIMAGE step 1)")
     m.poke(s["DK_FCB_DRV"], 1)          # back to A: a swap, so a full mount, then the skip
     clock(4000, 4030)
     mount()

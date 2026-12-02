@@ -40,7 +40,7 @@ second one is the question a per-component map cannot answer.
 
 | address | size | component | name(s) | purpose | inside |
 |---|---|---|---|---|---|
-| `$E594` | 1 B | `disk` | `IMG_ST` | FAT image state: bit 0 = drive A's image loaded and valid, bit 7 = dirty (1 B) |  |
+| `$E594` | 1 B | `disk` | `IMG_ST` | FAT image state: bit 0 = the current drive's image loaded and valid, bit 7 = dirty (1 B) |  |
 | `$E595` | 1536 B | `disk` | `FAT_IMG` | drive A's FAT image ($E595..$EB94, 1536 B) |  |
 | `$EB95` | 512 B | `basic` | `FAT_MBUF/FWBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |
 | `$EB95` | 512 B | `disk` | `FAT_MBUF/FWBUF/WBUF` | DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4) |  |

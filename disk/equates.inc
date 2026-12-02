@@ -444,7 +444,7 @@ FAT_IMG         equ     $E595   ; drive A's FAT image ($E595..$EB94, 1536 B)
 ; fat_write_fat_entry on drive A; cleared by img_flush once every copy is written and read back). img_inval writes
 ; a dirty image back before it clears the byte; mnt_keep's full mount and a failed transfer clear bit 0 only, so a
 ; dirty image is never read over (M2: kept at a mount past 2 s) and a failed write-back is tried again.
-IMG_ST          equ     $E594   ; FAT image state: bit 0 = drive A's image loaded and valid, bit 7 = dirty (1 B)
+IMG_ST          equ     $E594   ; FAT image state: bit 0 = the current drive's image loaded and valid, bit 7 = dirty (1 B)
 FAT_NAMEPTR     equ     $F2F1   ; -> 11-byte search name (word)
 FAT_DIRSEC      equ     $F2F3   ; current root-dir sector being scanned (word)
 FAT_DIRREM      equ     $F2F5   ; root-dir sectors remaining to scan (word)

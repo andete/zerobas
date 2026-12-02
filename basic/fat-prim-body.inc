@@ -324,7 +324,7 @@ fm_keep:
 ; mount again rather than use an image that does not hold this disk's FAT -- a write-back would put it on
 ; the disk. Out: A = 0 / Cy = 0 as fat_mount always returned; Cy = 1 refused / the read failed.
 ; 🔨 D-COPYSLOW step 3 S2 (2026-12-01): a CALL now (fat_mount's resets follow it, shared with the skip), and
-; on success IMG_ST := 1 when the drive is A (DSK_CURDRV 0), 0 when B (uncached: Joost, after D-DOSDRVBX) --
+; on success IMG_ST bit 0 := 1, drive A or B (D-DRVBIMAGE step 1, 2026-12-02: B's was left 0, uncached) --
 ; mnt_keep may then skip the next mount within 2 s. IMG_ST bit 0 is already 0 here (mnt_keep cleared it before
 ; the full mount), so a failure needs no clear of its own.
 ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): a DIRTY image (bit 7) is not read over -- the geometry is checked as
@@ -353,11 +353,10 @@ img_load:
                 call    dskio_calslt        ; Cy, A = 0 / the DISKOP_ERR mapping (dc_result)
                 jr      c, fat_mount_bad
 il_kept:
-                ld      a, (DSK_CURDRV)
-                or      a                   ; Cy = 0
-                ret     nz                  ; B: not cached (IMG_ST stays 0)
+                or      a                   ; Cy = 0 (the dirty path arrives with Cy = 1)
                 ld      hl, IMG_ST
-                set     0, (hl)             ; D-COPYSLOW step 3 S2: A's image loaded and valid
+                set     0, (hl)             ; D-COPYSLOW step 3 S2: the image loaded and valid -- D-DRVBIMAGE step 1
+                                            ; (2026-12-02): drive B's too; the span is the current drive's
                 ret
 fat_mount_bad:
                 push    af

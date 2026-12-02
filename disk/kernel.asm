@@ -8183,10 +8183,10 @@ dsl_prompt:
                 ret
 ; mnt_keep -- 🔨 D-COPYSLOW step 3 S2 (2026-12-01): fat_mount's first act, the CF-3300's "unchanged" mount. The
 ; drive select first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image -- fat_geom_read's
-; until S2); then, when IMG_ST bit 0 says drive A's image is loaded and valid (img_load sets it only with
-; DSK_CURDRV = 0, and every change of DSK_CURDRV after INIT is a swap prompt that clears it first -- so bit 0
-; implies drive A) and the last sector command is under 2 s old (dsk_aged, DSKCHG's own rule), NO READ: the
-; geometry cells come from drive A's DPB (dpb_geo) and Cy = 0. M2 (AE_m2_dirty.out): the CF's mount within the
+; until S2); then, when IMG_ST bit 0 says the image is loaded and valid (the CURRENT drive's: every change of
+; DSK_CURDRV after INIT is a swap prompt that flushes and clears it first; D-DRVBIMAGE step 1, 2026-12-02: drive
+; B's too -- img_load set it for A only, so a `DIR B:` reloaded B's FAT at every mount, 22 reads to the CF's 6) and the last sector command is under 2 s old (dsk_aged, DSKCHG's own rule), NO READ: the
+; geometry cells come from the current drive's DPB (dpb_geo) and Cy = 0. M2 (AE_m2_dirty.out): the CF's mount within the
 ; window reads nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
 ; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does not move.
 ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the invalidation clears bit 0 ONLY (it was img_inval, IMG_ST := 0): a
@@ -8200,7 +8200,7 @@ mnt_keep:
                 call    dsel_bdos           ; -> the swap prompt when it is the other one
                                             ; (D-DOSDRVB: under MSX-DOS too)
                 ld      a, (IMG_ST)
-                rrca                        ; Cy = bit 0: A's image loaded and valid
+                rrca                        ; Cy = bit 0: the image loaded and valid
                 jr      nc, mk_full
                 call    dsk_aged
                 jr      nc, dpb_geo         ; within 2 s: kept
@@ -8209,12 +8209,12 @@ mk_full:
                 res     0, (hl)             ; KEPT across the full mount (M2: the CF-3300 reads the media
                 scf                         ; sector and keeps it); img_load skips its read then
                 ret
-; dpb_geo -- D-COPYSLOW step 3 S2: the 7 geometry cells from drive A's DPB (dpb_fill's encoding, which a full
+; dpb_geo -- D-COPYSLOW step 3 S2: the 7 geometry cells from the current drive's DPB (dpb_fill's encoding, which a full
 ; mount wrote from the same cells): SPC = +6 + 1, FATSTART +8, NUMFATS +10, FIRSTDATA +12, TOTCLUS = +14 + 1,
 ; SECPERFAT +16 (a byte: img_load refuses more than 3), FIRSTROOT +17. The cells are per-call (2.4b-1a) and
 ; INIT's stack runs above them, so they are refilled, not trusted. Out: Cy = 0. Trashes AF, BC, DE, HL.
 dpb_geo:
-                call    dpb_ptr             ; HL = DPB +0 (DSK_CURDRV 0: A's)
+                call    dpb_ptr             ; HL = DPB +0 (DSK_CURDRV's: A's or B's)
                 ld      de, 6
                 add     hl, de              ; +6 cluster mask
                 ld      a, (hl)
