@@ -16,3 +16,18 @@
       is in page 1, D-P1WRITE), then the per-byte path for the record that straddles a sector or the file's end.
       Predict before building; the time between sectors is the witness (one revolution is ~200 ms, a sector passes
       every ~22 ms: under ~20 ms of work catches the next).
+      🔨 **2026-12-02 BUILT, NOT YET MEASURED ON THE MACHINE: a run copy, k47b2_run (disk/kernel.asm).** At the
+      byte loop it copies n = min(255, BYTESLEFT, the bytes left in SECTOR_BUF, the bytes owed -- this record's
+      CNT, or at RS = 1 REQ - DONE) in one LDIR (P1_BLIT for a page-1 DTA) and moves BYTESLEFT / CNT / DONE /
+      BUFPOS / DST as the byte path would; n = 0 (the buffer used up -- the refill stays rdblk_getbyte's --,
+      BYTESLEFT 0, the EOF / zero-pad tail, a DTA in a 16 KB page's last 256 bytes) is the byte path. Estimate at
+      RS = 1: ~385 000 T a sector before (~750 T a byte), ~15 000 T after (one refill byte, three runs of
+      255 + 255 + 1 at ~1 050 T + 21 T a byte) -- ~107 ms -> ~4 ms at 3.58 MHz, under the ~20 ms window.
+      Room: 139 B of pad (dsk_aged, ig_dpb and wrblk_size_max / to_wrbytes / copy4 moved out of the $75A5
+      region; kr_copy / kr_avail / kr_clip in the pads before $4E4B / $47B2 / $509F). Unit test
+      [test_comload_run.py](../../tests/test_comload_run.py): every row run twice, as built and with k47b2_run
+      trapped to "nothing moved", identical in DTA / A / HL / BC / FCB / cells / sector reads, runs counted.
+      Residuals: the 256 bytes before each 16 KB page boundary still go a byte at a time (a .COM from $0100
+      crosses three -- ~3 revolutions); a DTA overlapping SECTOR_BUF or the RDBLK cells is the one input where
+      the run and the byte path can differ. ➡️ NEXT: the witness -- comload_probe.py's BIG.COM time, and the
+      gap between sector reads.

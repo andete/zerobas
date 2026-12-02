@@ -355,6 +355,17 @@ skip_sp:
                 ret     nz
                 inc     hl
                 jr      skip_sp
+; kr_avail -- D-COMLOAD (2026-12-02): k47b2_run's (disk/kernel.asm) first two limits, here for room:
+; B := min(B, BDOS_BYTESLEFT, 512 - RDBLK_BUFPOS).
+kr_avail:
+                ld      hl, (BDOS_BYTESLEFT + 2)
+                ld      a, h
+                or      l
+                ld      hl, (BDOS_BYTESLEFT)
+                call    z, kr_clip          ; under 64 KB left: n <= it
+                ld      hl, 512
+                ld      de, (RDBLK_BUFPOS)
+                jp      kr_clip_sub
                 ds      $47B2 - $, $00      ; pad remainder (net-zero: k_47B2 unaffected)
                 jp      k_47B2              ; $47B2: COMMAND.COM-load kernel veneer
 ; bb_dirio -- $F37D's DIRIO ($06): E = $FF reads a key (or 0), else it writes E as CONOUT

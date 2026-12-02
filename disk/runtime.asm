@@ -935,6 +935,23 @@ wroe_read:
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)                ; Cy = 0 from the cp
                 ret
+; wrblk_size_max — BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC). Simple 32-bit unsigned compare
+; (MSB byte first); copies the winner into BDOS_WRBYTES. MOVED here from disk/kernel.asm with to_wrbytes /
+; copy4 by D-COMLOAD (2026-12-02), for k47b2_run's room.
+wrblk_size_max:
+                call    mulacc_cmp
+                ld      hl, WRBLK_MULACC
+                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
+                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
+; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
+; Clobber BC; HL / DE end past the copy. 💰 D-DSKFMT carve 23 (2026-11-10): the 4-byte
+; LDIR stood inline at eleven sites, five of them into BDOS_WRBYTES.
+to_wrbytes:
+                ld      de, BDOS_WRBYTES
+copy4:
+                ld      bc, 4
+                ldir
+                ret
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
                 IF ($ > $7F80)

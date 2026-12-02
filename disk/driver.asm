@@ -822,6 +822,9 @@ bsr_padloop:
 bsr_nopad:
                 ; BYTESLEFT -= n (n in A on stack); 4-byte LE subtract.
                 pop     af              ; A = n
+; bl_sub_a -- D-COMLOAD (2026-12-02): BDOS_BYTESLEFT -= A (1..255), the same subtract for
+; k47b2_run's run copy (disk/kernel.asm). Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
+bl_sub_a:
                 ld      hl, BDOS_BYTESLEFT
                 ld      c, a
                 ld      a, (hl)

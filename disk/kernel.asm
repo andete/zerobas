@@ -116,6 +116,24 @@ dop_z:
                 inc     a
                 ld      (ix+14), a          ; RS = 1
                 ret
+; kr_copy -- D-COMLOAD (2026-12-02): k47b2_run's copy (disk/kernel.asm), here for room: BC bytes HL ->
+; (RDBLK_DST), the pointer moved; out Cy = 0 (k47b2_run's "a run went in"). A page-1 DTA goes through
+; P1_BLIT, which gives F back as it took it; any other is an LDIR, which leaves Cy alone. The page test is
+; an `xor`, not a `cp`: `cp $40` left Cy = 1 for a page-0 DTA -- COMMAND.COM's $0100 -- and the byte path
+; then took one more byte on top of the run (test_comload_run.py caught it).
+kr_copy:
+                ld      de, (RDBLK_DST)
+                ld      a, d
+                and     $C0
+                xor     $40                 ; Z: page 1; Cy = 0 either way
+                jr      nz, kc_ldir
+                call    P1_BLIT
+                jr      kc_put
+kc_ldir:
+                ldir
+kc_put:
+                ld      (RDBLK_DST), de
+                ret
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
@@ -704,6 +722,19 @@ co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    cinl_key            ; take the ^C
 co_brk:         jp      cc_break            ; `^C`, then the warm boot -- the line input's ^C
+; kr_clip_sub / kr_clip -- D-COMLOAD (2026-12-02), k47b2_run's limits, here for room: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.
+kr_clip_sub:
+                or      a
+                sbc     hl, de
+kr_clip:
+                inc     h
+                dec     h
+                ret     nz                  ; 256 or more: no limit
+                ld      a, l
+                cp      b
+                ret     nc
+                ld      b, a
+                ret
                 ds      $509F - $, $00  ; pad up to the pinned $509F DSKRST entry (M22a)
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry (M22a; was via
@@ -3261,6 +3292,29 @@ fcb_drv:
                 and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
                 ld      (DK_FCB_DRV), a
                 ret
+; --- D-CLAIM473 (2026-11-27): init_gate's DPBLIST tail, here for room (D-COMLOAD, 2026-12-02) ---------------
+; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
+; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (scratchpad/AE_claim_dpb.out);
+; ours stays put (Joost: option 1) and $F355 says where it is -- zerobas never wrote $F355 before ($C9C9).
+;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
+; A claim past NMAX declines as SHIFT held does (init_gate's ig_out) -- AS THE CF-3300 ENDS UP at 474 (Joost:
+; "Copy the CF-3300 exactly"): at its BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive
+; (scratchpad/AE_claim473_guard1.out). Its HIMEM = SLTWRK = $F1BF - N at 25 s (AE_claim473_1.out) is a
+; TRANSIENT on the way there -- $0006 reads garbage then -- not the end state; first misread as one.
+; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
+ig_dpb:
+                push    hl
+                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
+                add     hl, de              ; 0 iff N = NMAX
+                ld      a, h
+                or      l
+                ld      hl, DRVA_DPB
+                jr      nz, igd_put
+                dec     hl
+igd_put:
+                ld      (DPBLIST), hl
+                pop     hl
+                ret
                 ds      $5C11 - $, $00
 ; 📌 k_5C11 -- D-ROBOREG (2026-11-13): a CF-3300 disk-kernel address that software CALLS.
 ; ROBOCOP.DSK's boot code CALSLTs $5C11 (IY $87) with A $F1, BC 0, DE $8780, HL $8680 on
@@ -3676,6 +3730,21 @@ dos_clear_screen:
                 ld      hl, $0101           ; D-DISKREREAD (2026-11-26): one word store, not two byte stores
                                             ; (the sole caller, dos_handoff, reloads HL and A next), 2 B
                 ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
+                ret
+; dsk_aged -- DSKCHG's rule (D-DSKCHG; MOVED here by D-COMLOAD, 2026-12-02, for room): Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 2 s
+; (100 jiffies) old or more, Cy = 0 within 2 s. A 16-bit difference: it wraps after 65536 jiffies (~22 min
+; at 50 Hz), where a 2 s window recurs -- DSKCHG's answer has had that since D-DSKCHG. Keeps HL, DE; trashes F.
+dsk_aged:
+                push    hl
+                push    de
+                ld      hl, (JIFFY)
+                ld      de, (DSK_STAMP)
+                or      a
+                sbc     hl, de              ; HL = jiffies since the last sector command
+                ld      de, -100
+                add     hl, de              ; Cy = 1: 2 s or more
+                pop     de
+                pop     hl
                 ret
                 ds      $5E10 - $, $00  ; pad up to the pinned $5E10 entry
 mb_5e10:                        ; D-DISKROOM (2026-11-25): the pinned $5E10 entry FALLS INTO basent_body,
@@ -4990,22 +5059,7 @@ dhb_lp:
                 inc     de
                 jr      dhb_lp
 
-; wrblk_size_max — BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC). Simple
-; 32-bit unsigned compare (MSB byte first); copies the winner into BDOS_WRBYTES.
-wrblk_size_max:
-                call    mulacc_cmp
-                ld      hl, WRBLK_MULACC
-                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
-                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
-; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
-; Clobber BC; HL / DE end past the copy. 💰 D-DSKFMT carve 23 (2026-11-10): the 4-byte
-; LDIR stood inline at eleven sites, five of them into BDOS_WRBYTES.
-to_wrbytes:
-                ld      de, BDOS_WRBYTES
-copy4:
-                ld      bc, 4
-                ldir
-                ret
+; (wrblk_size_max / to_wrbytes / copy4 -- MOVED to the pad before $7F7C, disk/runtime.asm: D-COMLOAD.)
 ; hl_x128 / hl_x32 -- HL := HL x 128 / x 32 (16 bits, flags as `add hl,hl`'s): MOVED by
 ; D-DISKCARVE6 to the pad in front of $4462 (disk/driver.asm).
 ; set_rr -- the FCB copy's random record (IX+33..34) := HL. 💰 D-DSKFMT carves 25 / 26
@@ -5174,6 +5228,8 @@ k47b2_xfer_byteloop:
                 ld      a, h
                 or      l
                 jr      z, k47b2_xfer_recdone       ; whole record copied -> next record
+                call    k47b2_run           ; D-COMLOAD: Cy = 0 -- a run of buffered bytes went in
+                jr      nc, k47b2_xfer_byteloop     ; (every counter moved); Cy = 1 -- one byte, below
                 call    k47b2_nextbyte      ; A = next byte / Cy=1 EOF-or-chain-end
                 jr      c, k47b2_xfer_eofcheck
                 call    dta_put_cnt
@@ -5268,6 +5324,64 @@ k47b2_nextbyte:
                 ret
 ; (k47b2_nextbyte_get -- a `jp rdblk_getbyte` veneer -- retired by D-DSKFMT carve 32: its callers jump there)
                                             ; either way its own `ret` is our `ret` too
+
+; k47b2_run -- D-COMLOAD (2026-12-02): the transfer loop's RUN COPY. MSX-DOS's COMMAND.COM loads a
+; .COM with ONE $27 at RS = 1 (count = the size, DTA $0100), and the byte path above spent ~750 T a
+; byte -- xfer_rec's record compare and CNT reload, nextbyte's 4-byte test, rdblk_getbyte's 4-byte
+; decrement, dta_put_cnt -- ~110 ms of CPU a sector, so every next sector's slot was missed and
+; waited a revolution: a 53376 B .COM took 19.26 s against the CF-3300's 7.75 (scratchpad/
+; AE_comload.out). This copies n = min(255, BDOS_BYTESLEFT, the bytes still in SECTOR_BUF, the
+; bytes owed) in one LDIR -- owed being this record's RDBLK_CNT, or at RS = 1 the records still
+; asked for (REQ - DONE), each one byte -- and moves every counter the byte path moves: BYTESLEFT
+; (bl_sub_a), CNT and DONE (at RS = 1: DONE += n - 1 and CNT := 0, so k47b2_xfer_recdone counts
+; the last), RDBLK_BUFPOS and RDBLK_DST. n = 0 -- the buffer used up (the refill is the byte
+; path's: rdblk_getbyte reads the next sector and hands its first byte), BYTESLEFT = 0 (the EOF
+; and zero-pad tail), or the DTA in the last 256 bytes of a 16 KB page, so that no run crosses
+; from one page into another -- leaves everything to the byte path. A page-1 DTA goes through
+; P1_BLIT (dta_put's rule, D-P1DOS); any other is a plain LDIR (dta_put's `ld (hl),a`).
+;   in  (the byte loop, RDBLK_CNT <> 0)   out  Cy = 0 a run went in / Cy = 1 nothing moved
+;   Trashes A, BC, DE, HL.
+k47b2_run:
+                ld      a, (RDBLK_DST + 1)
+                or      $C0
+                add     a, 1
+                ret     c                   ; the DTA in a page's last 256 bytes: the byte path
+                ld      b, $FF              ; B = n, at most 255
+                call    kr_avail            ; n <= BYTESLEFT, n <= 512 - RDBLK_BUFPOS
+                ld      hl, (RDBLK_RECSIZE)
+                dec     hl
+                ld      a, h
+                or      l                   ; Z: RS = 1; Cy = 0
+                ld      hl, (RDBLK_CNT)     ; RS > 1: this record's bytes owed
+                jr      nz, kr_rec
+                ld      hl, (RDBLK_REQ)     ; RS = 1: the records still asked for (CNT is 1)
+                ld      de, (RDBLK_DONE)
+                sbc     hl, de
+kr_rec:
+                call    kr_clip
+                ld      a, b
+                cp      1
+                ret     c                   ; n = 0: the byte path
+                call    bl_sub_a            ; BYTESLEFT -= n; BC = n, Cy = 0
+                ld      hl, (RDBLK_CNT)
+                sbc     hl, bc
+                jr      nc, kr_cnt          ; within the record: CNT -= n
+                ld      hl, (RDBLK_DONE)    ; RS = 1, n > 1: DONE += n - 1,
+                add     hl, bc
+                dec     hl
+                ld      (RDBLK_DONE), hl
+                ld      h, b                ; CNT := 0 (B = 0) -- xfer_recdone counts the n-th
+                ld      l, b
+kr_cnt:
+                ld      (RDBLK_CNT), hl
+                ld      hl, (RDBLK_BUFPOS)
+                push    hl
+                add     hl, bc
+                ld      (RDBLK_BUFPOS), hl
+                pop     hl
+                ld      de, SECTOR_BUF
+                add     hl, de              ; HL = the run's first byte; Cy = 0
+                jp      kr_copy             ; (in the pad before $4E4B)
 
 
 ; setrnd_body — BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). 🔴 D-BDOSFCB
@@ -7863,29 +7977,7 @@ fdc_seek:
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store (D-DISKREREAD); jp from the hole
 
-; --- D-CLAIM473 (2026-11-27): init_gate's two tails, here for room ----------------------------------------
-; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
-; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (scratchpad/AE_claim_dpb.out);
-; ours stays put (Joost: option 1) and $F355 says where it is -- zerobas never wrote $F355 before ($C9C9).
-;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
-; A claim past NMAX declines as SHIFT held does (init_gate's ig_out) -- AS THE CF-3300 ENDS UP at 474 (Joost:
-; "Copy the CF-3300 exactly"): at its BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive
-; (scratchpad/AE_claim473_guard1.out). Its HIMEM = SLTWRK = $F1BF - N at 25 s (AE_claim473_1.out) is a
-; TRANSIENT on the way there -- $0006 reads garbage then -- not the end state; first misread as one.
-; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
-ig_dpb:
-                push    hl
-                ld      de, -(GETWRK_AREA - CLAIM_NMAX)
-                add     hl, de              ; 0 iff N = NMAX
-                ld      a, h
-                or      l
-                ld      hl, DRVA_DPB
-                jr      nz, igd_put
-                dec     hl
-igd_put:
-                ld      (DPBLIST), hl
-                pop     hl
-                ret
+; (ig_dpb, init_gate's DPBLIST tail -- D-CLAIM473 -- went to the pad before $5C11: D-COMLOAD, 2026-12-02.)
 
 ; --- D-DISKMSX2HOST (2026-11-27): THE SUBSLOTS ARE THE HOST'S, NOT "RAM 0, DISK ROM 1" ---------------------
 ; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3 (3-1 is the music
@@ -8004,21 +8096,6 @@ a0_getb:
                 call    nc, din_take        ; consumed (A, F kept)
                 pop     bc
                 ld      c,a                 ; (ld keeps CF)
-                ret
-; dsk_aged -- DSKCHG's rule (D-DSKCHG): Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 2 s
-; (100 jiffies) old or more, Cy = 0 within 2 s. A 16-bit difference: it wraps after 65536 jiffies (~22 min
-; at 50 Hz), where a 2 s window recurs -- DSKCHG's answer has had that since D-DSKCHG. Keeps HL, DE; trashes F.
-dsk_aged:
-                push    hl
-                push    de
-                ld      hl, (JIFFY)
-                ld      de, (DSK_STAMP)
-                or      a
-                sbc     hl, de              ; HL = jiffies since the last sector command
-                ld      de, -100
-                add     hl, de              ; Cy = 1: 2 s or more
-                pop     de
-                pop     hl
                 ret
 ; dsl_prompt -- drv_select's prompt (D-DSKIB), moved here by D-COPYSLOW step 3 S2 (2026-12-01): the $509F
 ; region had no room for the invalidation, which comes first -- the other disk's FAT is not the image's.
