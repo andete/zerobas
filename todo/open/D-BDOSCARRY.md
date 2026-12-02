@@ -8,3 +8,10 @@
       zerobas too; FREN / FSIZE of a missing file agree.
       📏 **Reaches .COMs (2026-12-02, D-DISKCONTRACT gap 6):** through $0005 -- not only $F37D -- SFIRST of a missing
         file returns F $45 on the CF-3300 and F $44 on zerobas ([`AE_g6_sfirst.out`](../../scratchpad/AE_g6_sfirst.out)).
+      🔨 **SNEXT / SFIRST / FDEL FIXED (2026-12-02):** ds_none (disk/kernel.asm, moved in front of sfirst_body: its
+        five `jp`s are `jr`s there) is `ld hl,$00FF` / `jp fren_miss` -- A $FF, F $45, HL $00FF, the CF-3300's after an
+        SFIRST that finds nothing ([`AE_carry_sfirst2.out`](../../scratchpad/AE_carry_sfirst2.out); the carry alone first left HL $EBB5 where both had
+        $00FF, [`AE_carry_sfirst.out`](../../scratchpad/AE_carry_sfirst.out)); fdel_body sends its miss there (`inc a` / `jp z,ds_none` / `dec a`; `or a` had
+        cleared fren_miss's carry) -- F $45 HL $00FF on both ([`AE_carry_fdel2.out`](../../scratchpad/AE_carry_fdel2.out)). Predicted: hit, both. XBFILE1..5 re-run
+        on both rows: R-BF-CARRY 8 -> 2 cases (XB2 13), R-BF-MISS holds, R-BF-WORK 52 -> 38; docs/bdos/FILES.md rendered.
+      ➡️ LEFT: FREN refusing a name that exists -- A $FF with the carry SET on zerobas, CLEAR on both references (XB2 13).

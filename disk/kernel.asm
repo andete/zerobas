@@ -9341,6 +9341,13 @@ ga_fail:
 ; reset BEFORE the mount now, so a SFIRST whose mount fails (a disk error, A = $FF) leaves
 ; it at 0 where it used to keep the old one -- an SNEXT after a failed SFIRST is a scan of
 ; a disk that just failed either way. fat_mount and the DTA copy do not read it.
+; ds_none -- no (more) matching entry: A $FF, the CARRY SET, HL $00FF. D-BDOSCARRY (2026-12-02): both references
+; set the carry on every $FF answer (docs/bdos/FILES.md R-BF-CARRY); fren_miss is FOPEN's (clr_f306, scf, A $FF).
+; HL $00FF is the CF-3300's after an SFIRST that finds nothing (scratchpad/AE_carry_sfirst.out) -- zerobas's matched
+; it only by a path the carry now skips. Here, in front of the scan, so its jumps are `jr`s (D-DISKCARVE C#17).
+ds_none:
+                ld      hl, $00FF
+                jp      fren_miss
 sfirst_body:
                 call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the search's drive (SNEXT keeps it)
                 ld      hl, 0
@@ -9353,7 +9360,7 @@ snext_body:
                 inc     de                  ; DE -> the 11-byte 8.3 pattern (FCB+1)
                 ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
                 call    fat_mount           ; (re)parse BPB -> FAT_FIRSTROOT/FAT_FIRSTDATA
-                jp      c, ds_none          ; disk error -> no entry
+                jr      c, ds_none          ; disk error -> no entry
                 ; fall through: BDOS_SRCHIDX already points at the next entry.
 
 ; dirscan_match — walk the root dir from BDOS_SRCHIDX; on the first entry matching
@@ -9381,15 +9388,15 @@ dsm_shr:
                 pop     de                  ; DE = sector offset
                 or      a
                 sbc     hl, de
-                jp      z, ds_none          ; already past the last root sector
-                jp      c, ds_none          ; (defensive) offset beyond root
+                jr      z, ds_none          ; already past the last root sector
+                jr      c, ds_none          ; (defensive) offset beyond root
                 ld      (FAT_DIRREM), hl
 dsm_secloop:
                 call    dirrem_z
-                jp      z, ds_none          ; scanned every remaining root sector
+                jr      z, ds_none          ; scanned every remaining root sector
                 ld      de, (FAT_DIRSEC)
                 call    rs_mbuf             ; D-WPFILE (a) S1: SFIRST / SNEXT read the directory into $EB95
-                jp      c, ds_none          ; FDC error -> exhausted (no entry)
+                jr      c, ds_none          ; FDC error -> exhausted (no entry)
                 ; start entry-in-sector = BDOS_SRCHIDX & 15
                 ld      a, (BDOS_SRCHIDX)
                 and     $0F
@@ -9495,9 +9502,7 @@ dsm_found:
                 call    dsm_bump            ; BDOS_SRCHIDX := match-index + 1
                 xor     a                   ; A = $00 = found
                 ret
-ds_none:
-                ld      a, $FF              ; A = $FF = no (more) matching entry
-                ret
+; (ds_none moved in front of sfirst_body, 2026-12-02: its five `jp`s are `jr`s there)
 
 
 ; (name_cmp_wild -- the FCB `?` compare -- went by D-DISKREREAD (2026-11-26), 17 B: it ran
@@ -9737,8 +9742,10 @@ fdel_body:
                 push    de
                 call    fdel_one
                 pop     de
-                or      a
-                ret     nz                  ; nothing matched ($FF) or an I/O error
+                inc     a                   ; D-BDOSCARRY (2026-12-02): a miss ($FF) answers as SFIRST's -- A $FF,
+                jp      z, ds_none          ; F $45 (the carry set), HL $00FF: the CF-3300's (AE_carry_fdel.out);
+                dec     a                   ; `or a` had cleared fren_miss's carry. A again, Z iff 0, Cy kept
+                ret     nz                  ; an I/O error
 fdel_more:
                 push    de
                 call    fdel_one
