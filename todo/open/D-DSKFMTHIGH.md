@@ -4,3 +4,12 @@
       on the CF-3300 returns A 12, carry set, E $80, the disk untouched (as 0, 5-8, $80, $FF); zerobas returns A 0
       with the carry clear and formats nothing -- a caller is told the disk is formatted. Its range test lets a high
       bit through; fix in disk/ (the choice check).
+      🔬 **RE-READ 2026-12-02: the CODE refuses $81; the PROBE's first call does not reach it.** dskfmt_body's head
+        (`dec a` / `cp 4` / `ld e,a` / `ld a,12` / `ccf` / `ret c`) called directly in the unit harness with A $81, HL
+        $8000, BC $2000: A $0C, Cy 1, B $20, E $80, HL $8000 -- the CF-3300's record but for F's unpublished bits ($0D vs
+        $87). XDFMT3 re-run (`--row cf3300`): zerobas's case-0 record is ALL ZERO -- A, F (carry clear), B .. L --
+        which no exit of dskfmt_body produces (case 1's registers come back normally). So the reading is the
+        apparatus's: the FIRST CALSLT to $401C from the cartridge's H.STKE on the repack machine returns without
+        running the body (zerobas's boot-time date prompt, D-STEP7DATE, is the first suspect: the probe answers it at
+        t=20 by typing). ➡️ Find where that first call lands (a case 0 that is choice 1, then $81, would show it) before
+        any fix; the item's "formats nothing, answers A 0" is not the code's behaviour.
