@@ -5905,6 +5905,8 @@ bdd_hand:
                 dec     a
                 jr      z, bdd_retry        ; 1 Retry
                 jp      p, $0000            ; 2 Abort: the warm boot
+                call    bdd_nr              ; D-EMPTYDRV: Ignore on a NOT-READY read into the directory buffer is a
+                jr      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
                 pop     hl                  ; 0 Ignore: A = $FF already
                 pop     hl
                 pop     de
@@ -8290,24 +8292,7 @@ iw_next:
                 pop     af
                 or      a                   ; Cy = 0
                 ret
-; dskrst_fl -- D-COPYSLOW step 3 S3 (2026-12-01): BDOS DSKRST ($0D, $509F) writes a dirty FAT back
-; (img_flush; a failure is DISKVE's under MSX-DOS) before w50a9_stub's answer. BC kept (w50a9_stub's
-; contract); clean, only A / F move, and w50a9_stub sets both.
-dskrst_fl:
-                push    bc
-                call    img_flush
-                pop     bc
-                jp      w50a9_stub
-; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
-; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN, and
-; from in front of $461D by D-COPYSLOW step 3 S3, 2026-12-01, which adds the write-back
-; of a dirty FAT image first -- its failure not answered: the code pending, the image
-; still dirty. Clean: A / F only, as before.)
-bb_dskrst:
-                call    img_flush
-                xor     a
-                ld      (CURDRV_CELL), a    ; drive A
-                ret
+; (bb_dskrst moved in front of the $46BA pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 iw_fail:
                 pop     hl                  ; drop the copy's frame and the read-back flag;
                 pop     hl                  ; A and Cy = 1 are the failed transfer's
@@ -8390,6 +8375,22 @@ wrseq_flush:
                 ld      hl, 0
                 ld      (DBUF_DIRTY), hl
                 jp      dbt_clr
+; bdd_nr -- D-EMPTYDRV (2026-12-02): Z when an Ignore must go round again -- the code in C is NOT READY on a READ
+; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is FAT_MBUF ($EB95):
+; the directory and mount sectors (D-WPFILE S1 / S2), the CF-3300's own directory buffer. On an emptied drive the
+; CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past the last cylinder, code 2 too --
+; BDOSXE) and RDSEQ (into $ED95) take the Ignore (scratchpad/AE_edr_scen2.out). A = $FF ("ignored") either way.
+bdd_nr:
+                ld      a, c
+                cp      2
+                jr      nz, bnr_out
+                ld      hl, 9
+                add     hl, sp
+                ld      a, (hl)             ; the saved HL's high byte
+                cp      high FAT_MBUF
+bnr_out:
+                ld      a, $FF
+                ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

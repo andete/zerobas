@@ -102,6 +102,18 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 or      a
                 call    z, wrseq_wr_writeback   ; advance FCB position on a written record
                 ret
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; (dskrst_fl moved in front of the $4720 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
+; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else (the MSX-DOS one marks
+; MSX-DOS booted, D-BOOTDATE). (Moved here from in front of $543C by D-F37DCONIN, and
+; from in front of $461D by D-COPYSLOW step 3 S3, 2026-12-01, which adds the write-back
+; of a dirty FAT image first -- its failure not answered: the code pending, the image
+; still dirty. Clean: A / F only, as before.)
+bb_dskrst:
+                call    img_flush
+                xor     a
+                ld      (CURDRV_CELL), a    ; drive A
+                ret
                 ds      $46BA - $, $00      ; pure $00 pad (M26, tier2-m26-spec.md
                                             ; §2.4: trace --resync confirmed $46BA is
                                             ; the kernel's real fixed $2F RDABS dispatch
@@ -208,6 +220,15 @@ fill_rec:
                 call    rnd_rec
                 ld      bc, FCH_RECMAX-1
                 jp      fill_sp
+; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
+; dskrst_fl -- D-COPYSLOW step 3 S3 (2026-12-01): BDOS DSKRST ($0D, $509F) writes a dirty FAT back
+; (img_flush; a failure is DISKVE's under MSX-DOS) before w50a9_stub's answer. BC kept (w50a9_stub's
+; contract); clean, only A / F move, and w50a9_stub sets both.
+dskrst_fl:
+                push    bc
+                call    img_flush
+                pop     bc
+                jp      w50a9_stub
                 ds      $4720 - $, $00      ; pad up to the pinned canonical entry
 k_4720:         jp      wrabs_body          ; $4720: BDOS $30 WRABS canonical entry (M26)
 ; rnd_parse's float half, past the pin: the pad in front of $4720 holds the rest.

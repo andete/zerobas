@@ -1,0 +1,10 @@
+== SFIRST COMMAND.COM (directory)
+   ours  RETURNED  0 handler call(s), record 2's A = $FF
+== FOPEN COMMAND.COM (directory)
+   ours  RETURNED  0 handler call(s), record 2's A = $FF
+== RDSEQ WPFILE.DAT (data, opened before)
+   ours  RETURNED  0 handler call(s), record 2's A = $00
+== RDABS sector 20 (a FAT / directory sector)
+   ours  RETURNED  0 handler call(s), record 2's A = $FF
+== RDABS sector 700 (data area)
+   ours  RETURNED  0 handler call(s), record 2's A = $FF

@@ -1,0 +1,15 @@
+== SFIRST COMMAND.COM (directory)
+   stock RE-ASKS (no `done` within the settle)
+   ours  RETURNED  2 handler call(s), record 2's A = $FF
+== FOPEN COMMAND.COM (directory)
+   stock RE-ASKS (no `done` within the settle)
+   ours  RETURNED  2 handler call(s), record 2's A = $FF
+== RDSEQ WPFILE.DAT (data, opened before)
+   stock RETURNED  1 handler call(s), record 2's A = $00
+   ours  RETURNED  1 handler call(s), record 2's A = $00
+== RDABS sector 20 (a FAT / directory sector)
+   stock RETURNED  1 handler call(s), record 2's A = $FF
+   ours  RETURNED  1 handler call(s), record 2's A = $FF
+== RDABS sector 700 (data area)
+   stock RETURNED  1 handler call(s), record 2's A = $FF
+   ours  RETURNED  1 handler call(s), record 2's A = $FF

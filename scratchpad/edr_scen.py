@@ -39,5 +39,5 @@ for title, op2 in SCEN:
             print(f"   {side:5s} RE-ASKS (no `done` within the settle)")
             continue
         d = bytes.fromhex(m.group(1).replace(" ", ""))
-        rec2a, hcount = d[2 * 8 + 1], d[3 * 8 + 6 * 8]
+        rec2a, hcount = d[2 * 8 + 1], d[4 * 8 + 6 * 8]     # regs = 4 records x 8, hrec = 6 slots x 8, then hcount
         print(f"   {side:5s} RETURNED  {hcount} handler call(s), record 2's A = ${rec2a:02X}")

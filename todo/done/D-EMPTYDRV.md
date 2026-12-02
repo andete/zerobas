@@ -1,4 +1,4 @@
-- [ ] **AN EMPTY DRIVE THROUGH THE BDOS: THE CF-3300 CALLS THE DISK-ERROR HANDLER AGAIN AND AGAIN ON "NOT READY" (6+
+- [x] **AN EMPTY DRIVE THROUGH THE BDOS: THE CF-3300 CALLS THE DISK-ERROR HANDLER AGAIN AND AGAIN ON "NOT READY" (6+
       TIMES IN ONE SFIRST), ZEROBAS TWICE AND THEN ANSWERS "NOT FOUND" (D-EMPTYDRV, found 2026-12-02 by D-DISKCONTRACT
       gap 2's empty-drive row).**
       🎚️ TIER 3 — common errors: an empty drive is the everyday disk error; under COMMAND.COM each handler call is one
@@ -41,3 +41,28 @@
         re-asks; RDABS on an EMPTY drive does not reach the handler at all (what tells "empty" from "past the end"?
         the FDC's not-ready vs a seek past the last track -- DSKIO's own code is 2 for both); RDSEQ's $00 (was the
         sector still in the buffer?).
+      📏 **OURS ON THE SAME FIVE (2026-12-02, the revert built; [`AE_edr_scen_ours.out`](../../scratchpad/AE_edr_scen_ours.out)):** RDSEQ A $00 and RDABS
+        A $FF with NO handler call -- as the CF-3300; SFIRST and FOPEN return $FF with 0 handler calls where the
+        CF-3300 re-asks for ever. ⚠️ An earlier run of the same SFIRST case entered ours' handler TWICE
+        ([`AE_g2e_ours.out`](../../scratchpad/AE_g2e_ours.out)) -- 0 now: ours' empty-drive result looks TIMING-dependent (the eject at 25 s, the
+        key at 27 s; the 2-second mount skip, the FDC's not-ready detection) -- understand that first.
+        🧭 Candidate rule, once that is understood: Ignore on a not-ready READ INTO FAT_MBUF ($EB95 -- since
+        D-WPFILE S1 / S2 exactly the directory and mount reads, the CF-3300's own directory buffer) re-asks; RDABS (into
+        the DTA) and data reads ($ED95) do not -- which keeps BDOSXE's past-the-end RDABS going on.
+      🔴 **CORRECTION (2026-12-02): the "0 handler calls" in BOTH scenario tables above were read at the WRONG offset**
+        (edr_scen.py took the count at regs + 3*8 + 6*8; the record block is FOUR records: + 4*8 + 6*8). Two repeat runs of
+        ours' SFIRST read 2 calls, as the first measurement ([`AE_edr_var1.out`](../../scratchpad/AE_edr_var1.out), [`AE_edr_var2.out`](../../scratchpad/AE_edr_var2.out)) -- the "timing" doubt
+        above was the script. The RE-ASKS rows (no `done`: independent of the offset) and the record-2 A values stand.
+        Re-run with the offset fixed: [`AE_edr_scen2.out`](../../scratchpad/AE_edr_scen2.out).
+      📏 **CORRECTED TABLE (2026-12-02, [`AE_edr_scen2.out`](../../scratchpad/AE_edr_scen2.out)):** RDSEQ (A $00), RDABS sector 20 and 700 (A $FF): ONE handler call
+        on BOTH machines; SFIRST / FOPEN: the CF-3300 re-asks for ever, ours 2 calls (the mount's read and the
+        directory's, both into $EB95) then $FF. Only the directory reads differ.
+      ✅ **FIXED (2026-12-02):** bdos_dskio's Ignore path `call bdd_nr / jr z, bdd_retry` -- bdd_nr (15 B) answers Z when
+        the code is NOT READY on a READ (C = 2) and the read's destination (the saved HL's high byte, SP + 9) is
+        FAT_MBUF's: an Ignore there goes round again. Room: wps4_mover moved dskrst_fl -> $4720 and bb_dskrst ->
+        $46BA (the $75A5 pad 6 -> 22 B, [`AE_edr_moves.out`](../../scratchpad/AE_edr_moves.out)). 🔮 SFIRST / FOPEN re-ask, RDSEQ / RDABS one call, BDOSXE
+        green: HIT ([`AE_edr_scen3.out`](../../scratchpad/AE_edr_scen3.out): all five as the CF-3300; bdos-acceptance 34/34).
+        Subject suites, re-run on a build that did not change during the run (a first run overlapped a rebuild: void):
+        bdos / bdos-cfhost / bdos-nobasic 34/34, dossession, fat-error, diskbasic, unit-test (scratchpad/AE_edr3_*.out).
+        **D-EMPTYDRV CLOSED.** Not measured: Retry / Abort on the emptied drive (Abort: the CF-3300 has no disk to
+        warm-boot from and stays put), WRSEQ / FCLOSE there.
