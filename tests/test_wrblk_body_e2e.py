@@ -203,6 +203,8 @@ def run():
     cpu = m.call("wrblk_body", de=FCB, hl=1)
     check(cpu.a == 0, f"within-EOF write: A={cpu.a} (want 0)")
     check((cpu.hl & 0xFFFF) == 1, f"  HL={cpu.hl & 0xFFFF} (want 1, requested preserved)")
+    m.call("dbuf_flush")    # D-BLKIOPERCALL (2026-12-03): a part-written sector is HELD by the call, as the CF-3300's;
+                            # FCLOSE writes it -- here, before the disk is read
     # cluster 5's sector 0 lives at data[(5-2)*SECSIZE : ...]; record 2 is the
     # 3rd 128-byte slot (record-in-sector 2) within it.
     base = (5 - 2) * SECSIZE + 2 * 128

@@ -9,3 +9,8 @@
       new byte in it. The rest of the gap agrees on all three (older bytes in allocated sectors, the disk's in a
       skipped new one). A program that writes a sparse record and reads the gap sees different garbage.
       disk/ (the write path's partial sector in a new cluster: start from the buffer, do not read the disk).
+      📏 **ITS FDC FACE (2026-12-03, D-BLKIOPERCALL's held sector):** four WRBLK calls of one 128 B record into a new
+        file's first sector -- the CF-3300 issues no FDC command during them ([`AE_fdcseq_partial.out`](../../scratchpad/AE_fdcseq_partial.out)); zerobas ONE, the
+        read of that freshly claimed sector (R79/6, [`AE_fdcseq_partial_hold.out`](../../scratchpad/AE_fdcseq_partial_hold.out)) -- wroe_read reads a sector the call
+        starts mid-way or ends short of, a cluster wroe_ext just claimed included. The same rule as the bytes above:
+        the references build that sector from the DOS buffer, not from the disk, so one fix answers both.

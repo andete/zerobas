@@ -1,4 +1,4 @@
-- [ ] 🔴 **D-BLKIOPERCALL — EVERY BLOCK I/O CALL STILL RE-MOUNTS AND RE-FINDS, AND EVERY WRBLK
+- [x] 🔴 **D-BLKIOPERCALL — EVERY BLOCK I/O CALL STILL RE-MOUNTS AND RE-FINDS, AND EVERY WRBLK
       REWRITES THE DIRECTORY: 3.1× (read) AND 8.7× (write) THE CF-3300 ON 32 KB
       (filed 2026-10-01 with D-WRBLKSEEK)**
       🎚️ TIER 5 — on-par speed: inside T2's 10×, so this is the ratio, not the rung.
@@ -76,6 +76,20 @@
         DE saved round it): ~22 B in all before $75A5 -- 🔴 RECOUNTED 2026-12-02 (later): ~31 B (the loop +14 with
         dbuf_flush keeping BC, a target-aware pre-flush helper ~17); 15 banked + 2 from R1-2 (fs_fat's `dec (hl)`). Banked for it: the reviewer's rows A1 / A2 / A3 (dskfmt_body's
         "MSX_0N" through IX, fren_wild's frame loop, wrblk_loop_done's carry by `jr nc` / `inc`) -- +11 B, the pad 15.
+      🔨 **BUILD 3 (2026-12-03), KEPT: THE HELD SECTOR.** Room first: ten carves in the $607B..$75A5 region, 27 B
+        (scratchpad/carve_hold1.py, from a read-only reviewer's list, each re-read against its callers; e73a5bd1). Then
+        attempt 2's rule with its one moved row answered (scratchpad/hold3_edit.py): wrblk_body's loop holds a
+        part-written sector (DBUF_DIRTY := it) and writes a whole one in the call (`bit 1,b`: B = 2 iff the chunk is
+        512); before a whole-sector copy wh_pre DROPS a held sector that is the target and writes any other first;
+        dbuf_flush keeps BC. 33 B, the pad 1. After: **the 32 KB WSEEK write 19.65 s against the CF-3300's 30.95
+        (0.6x; 1.49x before)**, every block read back right, SEEK 1.1x ([`AE_h3_wrblkalt-acceptance.out`](../../scratchpad/AE_h3_wrblkalt-acceptance.out); predicted ~20 s:
+        hit); BDOSXW green -- attempt 2's moved row (predicted: hit); DOSL-D7 and the units green, two tests now
+        flushing as FCLOSE does (test_wrblk_wholesec (2): HELD by the call, written once at FCLOSE;
+        test_wrblk_body_e2e) (scratchpad/AE_h3_*.out). The separating row (four 128 B calls into one sector): 8
+        commands -> 1 ([`AE_fdcseq_partial_hold.out`](../../scratchpad/AE_fdcseq_partial_hold.out)); the CF-3300 0 -- the one left is the read of the sector the first
+        call's cluster was just allocated for: D-WRBLKGAP's FDC face, noted there.
+      ✅ **CLOSED (2026-12-03): the read and the write are on par** (SEEK 1.1x, WSEEK 0.6x; the plain write, RDBLK and
+        RDRND as before). Not done, by ruling: the CF-3300's read-back of each data write (Joost: leave it out).
       📏 **RE-MEASURED 2026-11-08** ([`blkio_1108.out`](../../scratchpad/blkio_1108.out), wrblkalt-acceptance's own command line): the
       32 KB WSEEK write **193.60 s against the CF-3300's 30.95 (6.3x)**, the SEEK read 46.00
       against 14.65 (3.1x). 🔮 Predicted "write ~unchanged (D-PUTCACHE holds PUT's sectors

@@ -88,6 +88,8 @@ def run():
         cpu = m.call("wrblk_body", de=FCB, hl=n)
         log_data = {k: [s for s in v if s >= FIRSTDATA] for k, v in log.items()}
         check(close_fcb(m) == 0, "  FCLOSE: A=0")
+        # D-BLKIOPERCALL (2026-12-03): the data writes FCLOSE made (a part-written sector is HELD by the call)
+        log_data["wc"] = [s for s in log["w"] if s >= FIRSTDATA][len(log_data["w"]):]
         return cpu.a, log_data
 
     pat = bytes((i * 7 + 3) & 0xFF for i in range(1024))
@@ -118,7 +120,9 @@ def run():
     base = (5 - 2) * SECSIZE
     check(a == 0, f"(2) 100 B at offset 200: A={a}")
     check(log["r"] == [sec_of(5)], f"(2) the sector read once first (got {log['r']})")
-    check(log["w"] == [sec_of(5)], f"(2) written once (got {log['w']})")
+    check(log["w"] == [] and log["wc"] == [sec_of(5)],
+          f"(2) HELD by the call (writes {log['w']}, want []) and written once at FCLOSE (got {log['wc']}) -- "
+          f"the CF-3300's part-written sector (D-BLKIOPERCALL, scratchpad/AE_fdcseq_partial.out)")
     sec = bytes(disk.data[base:base + SECSIZE])
     check(sec[200:300] == pat[:100], "(2) the record's 100 bytes landed")
     check(sec[:200] == bytes([0xAA] * 200) and sec[300:] == bytes([0xAA] * 212),

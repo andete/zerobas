@@ -912,8 +912,9 @@ cec_done:       ld      a, (hl)
 ; included (its bytes outside the record stay whatever the disk held, as before). The test is the
 ; TARGET's, so a walk of several steps (an empty file's head walk, an extension's gap) skips the
 ; reads of the sectors it passes too: nothing uses them. SECTOR_BUF and DBUF_TAG are left as they
-; are; wrblk_body fills SECTOR_BUF from the DTA (dta_chunk) and writes it (wr_sbuf), and that
-; write's DSKIO clears the tag (dbt_clr) before any transfer, so no stale tag outlives the copy.
+; are; wrblk_body fills SECTOR_BUF from the DTA (dta_chunk) and writes it -- a whole sector in the call, a part-
+; written one HELD (DBUF_DIRTY, D-BLKIOPERCALL 2026-12-03) -- and the write's DSKIO clears the tag (dbt_clr) before any
+; transfer, so no stale tag outlives the copy.
 ; Out: Cy = 0 positioned (skip), or fat_read_file_sector's.
 wroe_read:
                 ld      hl, (WRBLK_REC)
