@@ -48,6 +48,7 @@ How to read the offsets: `+N` is the byte offset in the capture, and the record 
 - **8250 WRABS** (finding 8). Swap the order (WRABS 21 first, then 20), write 20 twice, and add an RDABS before the first write. That shows whether "first write after boot" or "sector 20" is the cause.
 - **SDATE month 6 → 4** (finding 9). Run `SDATE y-m-15` then GDATE for m = 1..12, with no FMAKE in between, on each MSX2. That separates the kernel's SDATE from the RTC model.
   ✅ **RUN 2026-12-02 (probes/bios/spec/xbsys4.asm, `--row msx2all`; scratchpad/AE_xbsys4_run1.out / _run2.out):** GDATE returns every month 1..12 as SDATE set it, with the right weekday, on all three MSX2s. SDATE / GDATE are clean; the June -> April is in the FILE STAMP path (FMAKE / the directory entry's date). Next to separate: SDATE 2025-06-15, FMAKE, read the entry -- and the same with each month.
+  ✅ **RUN 2026-12-02 (probes/bios/spec/xbstamp.asm):** the STAMP is two months low exactly when SDATE moved the month BACK (the first SDATE after start-up, the clock at 2026-11 / 12; June after December), right for every rise; the $FF prefill changes nothing. MSX1 references and zerobas: every month right. docs/bdos/FILES.md's later-generations section has it. Finding 9 settled as a GEN difference of the three MSX2 kernels.
 
 **Verdict:** the disk spec rules are robust in substance: FCB, record, block, DPB and BPB arithmetic hold on all three MSX2 disk ROMs. They are not robust in the margins:
 - the interrupt state (`R-BS-DI`, R-CH-READ);

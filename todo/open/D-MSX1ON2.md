@@ -42,5 +42,8 @@
           ✅ 2026-12-02: the disk triage's "SDATE month 6 -> 4" -- new probes/bios/spec/xbsys4.asm (SDATE 2025-m-15 + GDATE,
           every month) on the three MSX2s: GDATE returns each month as set, weekday right ([AE_xbsys4_run1.out](../../scratchpad/AE_xbsys4_run1.out),
           [AE_xbsys4_run2.out](../../scratchpad/AE_xbsys4_run2.out)); 🔮 "SDATE is clean, the stamp is not": HIT. It is the FILE STAMP path
-          (still UNKNOWN: SDATE 06-15 then FMAKE and the entry, next). The same probe on the disk and cf3300 rows is round 4 of
+          ✅ SAME DAY, probes/bios/spec/xbstamp.asm: FMAKE's stamp is two months LOW exactly when SDATE moved the month
+          BACK (the first after start-up -- the clock at 2026-12 --, June after December), right for every rise, an $FF-
+          prefilled FCB no different; the MSX1 references and zerobas stamp every month as set (docs/bdos/FILES.md, later
+          generations). 🔮 "the prefill is the cause": MISS. Settled as an MSX2 GEN difference. The same probe on the disk and cf3300 rows is round 4 of
           docs/bdos/SYSTEM.md, R-BS-DATE4 -- holds on both MSX1 references and on zerobas ([XBSYS4_run1.out](../../scratchpad/XBSYS4_run1.out), [XBSYS4_run2.out](../../scratchpad/XBSYS4_run2.out)).
