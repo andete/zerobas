@@ -208,5 +208,7 @@
         zerobas leaves lost clusters / overwrites a file's cluster. 🔴 Found on the way: an anchor in PAGE 0 also fires in
         the reference's BIOS ROM ($0215 did) -- BDOSXG's `done` runs at $9000 (page 2, RAM for the whole run); the two
         outputs that read the ROM-time hit were deleted unread. Left of gap 8: ~~FMAKE on a full directory's image~~ (2026-12-02: BDOSX5 with `--keep-disks` -- neither machine
-        changes a sector, the images identical, [`AE_g8_x5_img.out`](../../scratchpad/AE_g8_x5_img.out); predicted: hit), DSKFMT
-        on a protected / empty drive.
+        changes a sector, the images identical, [`AE_g8_x5_img.out`](../../scratchpad/AE_g8_x5_img.out); predicted: hit), ~~DSKFMT on a protected drive~~
+        (2026-12-02: zerobas HUNG -- D-DSKFMTWP, filed and fixed), ~~on an empty drive~~ (2026-12-02, dskfmt.asm `--waitkey`
+        and an eject: A 2 Cy 1 B 0 on both, predicted: hit -- and D-DSKIOMEDIA found on the way). ✅ GAP 8 CLOSED: every row measured; its differences are
+        D-FULLWRITE's residue, D-DSKFMTWP's B, D-DSKIOMEDIA.

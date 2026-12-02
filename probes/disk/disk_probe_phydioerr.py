@@ -49,7 +49,9 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
         "write_multi": (True, 13, "rw", 3), "read_multi": (False, 13, "rw", 3),
         "write_media": (True, 13, "rw", 1, 0xF8), "read_media": (False, 0, "rw", 1, 0xF8),
         # gap 3's last (2026-12-02): 3 sectors from 16 -- 16, 17 on cylinder 0 (side 1), 18 on cylinder 1
-        "write_cyl": (True, 16, "rw", 3), "read_cyl": (False, 16, "rw", 3)}
+        "write_cyl": (True, 16, "rw", 3), "read_cyl": (False, 16, "rw", 3),
+        # D-DISKCONTRACT gap 8's empty-drive DSKFMT run (2026-12-02): DSKIO with media $EE (no media byte) -- with a disk
+        "read_badmedia": (False, 0, "rw", 1, 0xEE)}
 
 
 # KNOWN, PINNED divergences (filed TODO D-DSKIOCYL, TIER 6): a sector on a cylinder past the
@@ -58,11 +60,15 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
 # Both sides' readings are PINNED: a change on either side fails the row.
 # FIXED 2026-11-26 (disk/driver.asm dskio_head: a track >= 80 answers 2 at once) -- the pins dropped; a pin set
 # here again is a new KNOWN difference (scratchpad/AE_dskiocyl1.out).
+KNOWN_ITEM = {"write_far": "D-DSKIOCYLW", "read_badmedia": "D-DSKIOMEDIA"}
 KNOWN = {
     # D-DSKIOCYLW (2026-12-02), PINNED: a WRITE past the last cylinder -- the CF-3300 answers A = 8 (record not found)
     # after a long wait (~40 s emulated: no reading within the 25 s window), zerobas A = 2 at once (dskio_head's
     # D-DSKIOCYL rule answers 2 for a track >= 80 in BOTH directions; the CF-3300's READ there is 2, its write 8).
     "write_far": ("[R F 1  A 8  B 1 ]", "[R F 1  A 2  B 1 ]"),
+    # D-DSKIOMEDIA (2026-12-02), PINNED: DSKIO with media $EE -- the CF-3300 refuses it (A = 12, with a disk or without),
+    # zerobas reads the sector.
+    "read_badmedia": ("[R F 1  A 12  B 1 ]", "[R F 0  A 0  B 0 ]"),
 }
 # rows the CF-3300 takes longer than the default 25 s over (write_far: scratchpad/AE_g3_writefar_cf.out)
 RUN_GAP = {"write_far": 60.0}
@@ -147,7 +153,7 @@ def main():
             verdict = "SAME" if same else "DIVERGES"
             if name in KNOWN:
                 same = (got["CF"][0], got["ZB"][0]) == KNOWN[name]
-                verdict = "KNOWN (D-DSKIOCYLW, pinned)" if same else "DIVERGES (the pin moved)"
+                verdict = f"KNOWN ({KNOWN_ITEM[name]}, pinned)" if same else "DIVERGES (the pin moved)"
             bad += not same
             print(f"ROW {name:11} CF={got['CF'][0]} ZB={got['ZB'][0]}{img} {verdict}", flush=True)
             continue

@@ -59,6 +59,12 @@ cs_lp:                                          ; the string, through RDSLT
                 jr      z, fmt
                 djnz    cs_lp
 fmt:
+                ld      a, (fwait)              ; --waitkey: CONIN first, so the probe can empty the drive
+                or      a                       ; before DSKFMT runs (D-DISKCONTRACT gap 8, 2026-12-02)
+                jr      z, fmt_go
+                ld      c, $01
+                call    BDOS
+fmt_go:
                 ld      a, (fchoice)            ; the choice (build_dskfmt_disk.py --choice)
                 ld      d, 0                    ; drive A
                 ld      hl, WORK
@@ -113,6 +119,7 @@ rd_next:
                 ; 1 = the record came back.
                 ld      c, $0D
                 call    BDOS                    ; DSKRST: forget the old disk
+rst_ret:                                        ; (a capture anchor: DSKFMT's codes are in by here)
                 ld      de, fcb
                 ld      c, $16
                 call    BDOS                    ; FMAKE
@@ -178,6 +185,7 @@ xslot:          ld      iy, $0000               ; IYh = the slot (patched above)
 
 media:          db      0
 fchoice:        db      1                       ; patched by the builder
+fwait:          db      0                       ; patched by the builder (--waitkey)
 
 ; ---------------------------------------------------------------------------
 ; captured block $0400-$14BF

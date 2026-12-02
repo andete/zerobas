@@ -30,6 +30,7 @@ import probe_tmp  # noqa: E402  -- every scratch file under the project's temp r
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASM = os.path.join(HERE, "dskfmt.asm")
 CHOICE = 1
+WAITKEY = 0
 
 
 def assemble(tmp_dir: str) -> tuple[bytes, int]:
@@ -45,6 +46,7 @@ def assemble(tmp_dir: str) -> tuple[bytes, int]:
         sys.exit("could not find `done` / `fchoice` in dskfmt.sym")
     com_bytes = bytearray(open(com, "rb").read())
     com_bytes[syms["fchoice"] - 0x100] = CHOICE
+    com_bytes[syms["fwait"] - 0x100] = WAITKEY
     return bytes(com_bytes), syms["done"]
 
 
@@ -66,9 +68,11 @@ def main() -> int:
     ap.add_argument("--out", default=probe_tmp.tmp("dskfmt.dsk"))
     ap.add_argument("--tmp-dir", default=probe_tmp.ROOT)
     ap.add_argument("--choice", type=int, default=1, help="DSKFMT's A: the CHOICE item (1..4)")
+    ap.add_argument("--waitkey", type=int, default=0, help="1 = CONIN before DSKFMT (empty the drive meanwhile: --swap-image eject)")
     args = ap.parse_args()
-    global CHOICE
+    global CHOICE, WAITKEY
     CHOICE = args.choice
+    WAITKEY = args.waitkey
 
     done_addr, sig = build(args.dos_disk, args.out, args.tmp_dir)
     print(f"built {args.out}")
