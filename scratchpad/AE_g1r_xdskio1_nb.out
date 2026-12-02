@@ -1,0 +1,87 @@
+installed: CBIOS2_CUR_MSX1_EU_NOBASIC_DISK  (disk in 3-1; C-BIOS a1be29b, pinned; disk ROM /Users/joost/projects/zerobas/build/disk.rom)
+WARNING: Var PHYDIO is never used on line 33 of file probes/bios/spec/xdskio1.asm
+===== probes/bios/spec/xdskio1.asm cf3300nb: National_CF-3300 vs CBIOS2_CUR_MSX1_EU_NOBASIC_DISK =====
+  VDP R#1 at the dump: ref 224, ours 224
+  ref : jiffy=ba02 typed=0 scncnt=02 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7872b78c9
+  ours: jiffy=8400 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 0042003c0000a400006ad3ebe5000042003c0000a60000f702f900000042003c0000a4000000ca00e500024101000000a400000094e5e5000241ff000000a6000000ca00e5000042003c0000a400006ad3ebe5000042003c0001a4000000c977e5000042003c0000a4000000c977e5000042003c00fea400006ad3ebe5000042003c00008000006ad3ebe500024101000000a6000000c977e5
+  CAP ours: 000001f90000a400000094e5e500000002f90001a400000094e5e500000001f9059fa400000094e5e500000001f905a0a400000094e5e500000000f9059fa400000094e5e500000001f80000a400000094e5e500000101f9059fa4000000c977e500000001f9059fa400000094e5e50000fe01f90000a400010094e5e500000001f900008000000094e5e500000002f9059fa400000094e5e5
+  DIFF (77 unexcused byte(s)):
+  CAP A002: ref=42 ours=00
+  CAP A003: ref=00 ours=01
+  CAP A004: ref=3C ours=F9
+  CAP A00A: ref=6A ours=00
+  CAP A00B: ref=D3 ours=94
+  CAP A00C: ref=EB ours=E5
+  CAP A010: ref=42 ours=00
+  CAP A011: ref=00 ours=02
+  CAP A012: ref=3C ours=F9
+  CAP A014: ref=00 ours=01
+  CAP A015: ref=A6 ours=A4
+  CAP A018: ref=F7 ours=00
+  CAP A019: ref=02 ours=94
+  CAP A01A: ref=F9 ours=E5
+  CAP A01B: ref=00 ours=E5
+  CAP A01E: ref=42 ours=00
+  CAP A01F: ref=00 ours=01
+  CAP A020: ref=3C ours=F9
+  CAP A021: ref=00 ours=05
+  CAP A022: ref=00 ours=9F
+  CAP A027: ref=CA ours=94
+  CAP A028: ref=00 ours=E5
+  CAP A02B: ref=02 ours=00
+  CAP A02C: ref=41 ours=00
+  CAP A02E: ref=00 ours=F9
+  CAP A02F: ref=00 ours=05
+  CAP A030: ref=00 ours=A0
+  CAP A039: ref=02 ours=00
+  CAP A03A: ref=41 ours=00
+  CAP A03B: ref=FF ours=00
+  CAP A03C: ref=00 ours=F9
+  CAP A03D: ref=00 ours=05
+  CAP A03E: ref=00 ours=9F
+  CAP A03F: ref=A6 ours=A4
+  CAP A043: ref=CA ours=94
+  CAP A044: ref=00 ours=E5
+  CAP A048: ref=42 ours=00
+  CAP A049: ref=00 ours=01
+  CAP A04A: ref=3C ours=F8
+  CAP A050: ref=6A ours=00
+  CAP A051: ref=D3 ours=94
+  CAP A052: ref=EB ours=E5
+  CAP A056: ref=42 ours=01
+  CAP A057: ref=00 ours=01
+  CAP A058: ref=3C ours=F9
+  CAP A059: ref=00 ours=05
+  CAP A05A: ref=01 ours=9F
+  CAP A064: ref=42 ours=00
+  CAP A065: ref=00 ours=01
+  CAP A066: ref=3C ours=F9
+  CAP A067: ref=00 ours=05
+  CAP A068: ref=00 ours=9F
+  CAP A06D: ref=C9 ours=94
+  CAP A06E: ref=77 ours=E5
+  CAP A072: ref=42 ours=FE
+  CAP A073: ref=00 ours=01
+  CAP A074: ref=3C ours=F9
+  CAP A076: ref=FE ours=00
+  CAP A079: ref=00 ours=01
+  CAP A07A: ref=6A ours=00
+  CAP A07B: ref=D3 ours=94
+  CAP A07C: ref=EB ours=E5
+  CAP A080: ref=42 ours=00
+  CAP A081: ref=00 ours=01
+  CAP A082: ref=3C ours=F9
+  CAP A088: ref=6A ours=00
+  CAP A089: ref=D3 ours=94
+  CAP A08A: ref=EB ours=E5
+  CAP A08D: ref=02 ours=00
+  CAP A08E: ref=41 ours=00
+  CAP A08F: ref=01 ours=02
+  CAP A090: ref=00 ours=F9
+  CAP A091: ref=00 ours=05
+  CAP A092: ref=00 ours=9F
+  CAP A093: ref=A6 ours=A4
+  CAP A097: ref=C9 ours=94
+  CAP A098: ref=77 ours=E5
+===== biosl: DIVERGENCE =====

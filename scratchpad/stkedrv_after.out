@@ -1,0 +1,8 @@
+== nb-ours (CBIOS2_CUR_MSX1_EU_NOBASIC_DISK)
+   t5   DRVINF=0287 HSTKE=c9015240c9 CAP=f0004400 (body not yet)  screen: Init ROM in slot: 1 / Init ROM in slot: 3.1
+   t15  DRVINF=0287 HSTKE=c9015240c9 CAP=a5004400 (body RAN)  screen: Init ROM in slot: 1 / Init ROM in slot: 3.1
+   t30  DRVINF=0287 HSTKE=c9015240c9 CAP=a5004400 (body RAN)  screen: Init ROM in slot: 1 / Init ROM in slot: 3.1
+== cf-ours (National_CF-3300_ZEROBASDISK)
+   t5   DRVINF=0287 HSTKE=f7015240c9 CAP=ff000000 (body not yet)  screen: Enter date (M-D-Y):
+   t15  DRVINF=0287 HSTKE=f7015240c9 CAP=ff000000 (body not yet)  screen: Enter date (M-D-Y):
+   t30  DRVINF=0287 HSTKE=f7015240c9 CAP=ff000000 (body not yet)  screen: Enter date (M-D-Y):

@@ -83,6 +83,14 @@ RUN) find a RET. As a cartridge in the VG-8020 it boots MSX-DOS 1.03 to COMMAND.
 start's H.RUNC call (before the change it did so from INIT, in the boot scan):
 [AE_diskhost_vg8020.out](../../scratchpad/AE_diskhost_vg8020.out), [diskhost_probe.py](../../scratchpad/diskhost_probe.py).
 
+**The drives are up at INIT (D-STKEDRV, 2026-12-02) [M].** C-BIOS calls H.STKE *before* H.RUNC; MS-BASIC calls them
+the other way round. A cartridge whose INIT points H.STKE at its own code -- the published way to run once the disk
+system is up -- therefore ran, on C-BIOS, before our phase 2, and found DRVINF ($FB21-$FB22) 0 / 0: no disk. The
+CF-3300's own disk ROM under the same C-BIOS has 2 / $87 there by then, as on the CF-3300 itself. Our INIT now also
+runs the drive set-up (`set_ramad`: the drive count, DRVINF, DSKIO's seating, the RAMAD / DRVTBL cells); phase 2
+runs it again. [stkedrv_before.out](../../scratchpad/stkedrv_before.out), [stkedrv_after.out](../../scratchpad/stkedrv_after.out),
+[stkedrv_probe.py](../../scratchpad/stkedrv_probe.py).
+
 **The claim, in two steps (D-DISKROMHOST step 2b, 2026-11-24) [M].** Both references lower HIMEM in their INIT to a
 first value and in their H.RUNC handler to the rest, and rewrite MS-BASIC's layout (item 2's rule: MEMSIZ, STKTOP,
 SAVSTK, FILTAB with its two table words, NULBUF; FRETOP is left to BASIC's next CLEAR) under each new HIMEM:

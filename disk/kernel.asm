@@ -5970,6 +5970,13 @@ install_basic_hooks:
                 ; MS-BASIC host kept the layout of HIMEM $F380 inside the claim.
                 ; Scheme D (D-DISKROMHOST 4 (d)): every HIMEM is passed as an offset from
                 ; GETWRK_AREA; layout_rebuild adds CLAIM_D (= GETWRK_AREA - N).
+                ; 🔴 D-STKEDRV (2026-12-02): set_ramad (the drive count, DRVINT $FB21, DSKIO's
+                ; seating, the RAMAD / DRVTBL cells) HERE TOO, in phase 1 -- C-BIOS calls
+                ; H.STKE BEFORE H.RUNC, and a cartridge whose INIT points H.STKE at its own
+                ; code found DRVINT 0 / 0 (no disk) where the CF-3300's disk ROM under the same
+                ; C-BIOS has 2 / $87 (scratchpad/stkedrv_before.out). init_p2 still calls it
+                ; on the first H.RUNC. Paid by hkk_done's tail `jp` -> `jr` (1 B).
+                call    set_ramad
                 ld      hl, INIT_HIMEM - GETWRK_AREA
                 call    layout_rebuild
                 ld      hl, FWBUF           ; D-DSKIO: publish the DSKI$/DSKO$ buffer at the
@@ -6596,7 +6603,7 @@ hkk_done:
                 ; answer `Syntax error` at an empty drive (see hkn_done). The
                 ; pre-set that used to stand above was harmless only because the
                 ; tenant it guarded overwrote the cell itself.
-                jp      hk_claim_status ; 0 none matched / 1 deleted / 2 mount
+                jr      hk_claim_status ; 0 none matched / 1 deleted / 2 mount
                                         ; or refused (DISKOP_ERR says which)
 
 ; --- hkk_open_check: does an OPEN disk file match DISK_FCB_NAME? (D-KILLOPEN) --

@@ -154,3 +154,10 @@
         HIT). In tools/gate_wt.py's EXCLUDED5 (after every FULL battery; it needs the DOS disk, as bdos-acceptance) and
         tools/battery-exclusions.txt. disk_bdos_acceptance now prints the OURS machine first, so a log names the host it
         measured. Left of gap 1: a NOBASIC zerobas row in biosl_run for the xdskio* / xdent* spec probes.
+      ✅ **GAP 1's REMAINDER, 2026-12-02: `biosl_run.py --row cf3300nb`** (the CF-3300 vs the pinned
+        CBIOS2_CUR_MSX1_EU_NOBASIC_DISK, installed by the row first). Its first run (xdskio1) found the port's host
+        SKIPPING every DSKIO call -- C-BIOS calls a cartridge's H.STKE before H.RUNC, and our drives came up only in
+        phase 2 -> D-STKEDRV, fixed the same day: ours now reads byte-identical across the two hosts. The 54 xdskio1
+        differences against the CF-3300 on BOTH rows are gap 4's ([`AE_g1r_xdskio1_cf.out`](../../scratchpad/AE_g1r_xdskio1_cf.out)): DSKIO / DSKCHG / GETDPB
+        on the CF-3300 row were never compared before. ➡️ NEXT: gap 2 (disk errors through the BDOS); gap 4 is
+        partly measured now.

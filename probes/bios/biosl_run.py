@@ -93,6 +93,8 @@ Rows (Joost 2026-11-10: ROM cartridges only, a NODISK row per rung):
     nodisk  Philips_VG_8020         vs  C-BIOS_MSX1_EU_REPACK_NODISK
     disk    Philips_VG_8020_NMS1200 vs  C-BIOS_MSX1_EU_REPACK_DISK
     cf3300  National_CF-3300        vs  C-BIOS_MSX1_EU_REPACK_DISK   (only on request: --row cf3300)
+    cf3300nb  National_CF-3300      vs  CBIOS2_CUR_MSX1_EU_NOBASIC_DISK -- the C-BIOS port's host, no BASIC, this
+            tree's disk ROM, installed pinned first (D-DISKCONTRACT gap 1; only on request: --row cf3300nb)
     msx2eu / msx2jp / msx2p   Philips NMS 8250 / Sony HB-F900 / Panasonic FS-A1WSX vs C-BIOS's own MSX2 EU / MSX2
             JP / MSX2+ JP builds (tools/install_cbios_msx2.py); --row msx2all runs the three (D-MSX2SPEC)
     turbor  Panasonic FS-A1GT vs Panasonic FS-A1ST (D-TRSPEC, only on request). C-BIOS has no turbo R build, so
@@ -162,6 +164,10 @@ ROWS = {
     # Philips-style FDC) -- for the disk pages' black-box rules. MSX2: a run here answers "does the rule hold on
     # another interface", not "is zerobas an MSX2"; zerobas's side is the same disk machine as the other rows.
     "nms8250": ("Philips_NMS_8250", "C-BIOS_MSX1_EU_REPACK_DISK"),
+    # D-DISKCONTRACT gap 1 (2026-12-02): the C-BIOS PORT's host -- C-BIOS MSX1 EU with NO BASIC and THIS tree's
+    # disk ROM (CBIOS2_CUR_MSX1_EU_NOBASIC_DISK, installed from tools/cbios-nobasic.pin by
+    # `install_cbios_msx2.py --pinned --variants MSX1_EU`, which this row runs first) -- against the CF-3300.
+    "cf3300nb": ("National_CF-3300", "CBIOS2_CUR_MSX1_EU_NOBASIC_DISK"),
     # D-MSX2SPEC (Joost 2026-11-23): the MSX2 / MSX2+ references -- openMSX's generic machines -- against C-BIOS's
     # OWN MSX2 / MSX2+ builds from the checkout under review (tools/install_cbios_msx2.py, tag CUR). Only on request.
     "msx2eu": ("Philips_NMS_8250", "CBIOS2_CUR_MSX2_EU"),
@@ -498,7 +504,7 @@ def main() -> int:
     ap.add_argument("rung", nargs="?")
     ap.add_argument("--all", action="store_true", help="every rung in probes/bios/biosl")
     ap.add_argument("--row", choices=("nodisk", "disk", "both", "cf3300", "nms8250", "msx2eu", "msx2jp", "msx2p", "msx2all",
-                                      "turbor"),
+                                      "turbor", "cf3300nb"),
                     default="both")
     a = ap.parse_args()
     if a.all:
@@ -507,6 +513,12 @@ def main() -> int:
         rungs = [a.rung]
     else:
         ap.error("a RUNG or --all")
+    if a.row == "cf3300nb":     # the port's host, pinned: a missing or moved C-BIOS copy is an instrument fault
+        r = subprocess.run([sys.executable, os.path.join(REPO, "tools", "install_cbios_msx2.py"), "--pinned",
+                            "--variants", "MSX1_EU"])
+        if r.returncode:
+            print("NO READING: install_cbios_msx2.py --pinned failed")
+            return 2
     rc = 0
     for rung in rungs:
         rc = max(rc, one(rung, a.row))

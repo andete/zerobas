@@ -114,6 +114,10 @@ A cartridge initialised before the disk ROM may claim N bytes under HIMEM:
 nothing calls them, and no disk-ROM path enters zerobas's main ROM. Typing `BASIC` at A> has nothing to start, so it
 comes back to MSX-DOS.
 
+A cartridge on this host runs before the disk ROM's second phase: C-BIOS calls H.STKE before H.RUNC. The disk ROM
+therefore sets up its drives in INIT (DRVINF at $FB21, DSKIO ready), so a cartridge's H.STKE handler finds the disk,
+as it does with the CF-3300's disk ROM on the same host ([D-STKEDRV](../../todo/done/D-STKEDRV.md)).
+
 **With zerobas BASIC:** Disk BASIC works. zerobas BASIC marks itself with **ZB_HOST** before the cartridge scan:
 $FD09-$FD0A = "ZB", which is slot 0's own SLTWRK entry. The disk ROM checks this marker before entering zerobas BASIC
 for the BIOS FORMAT routine ($0147).
