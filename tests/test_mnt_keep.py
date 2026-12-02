@@ -4,7 +4,7 @@
 
 The CF-3300 (scratchpad/AE_m2_dirty.out, M2): a mount within 2 s of the last sector command reads nothing; one
 after it reads the media sector, then the whole FAT image. zerobas: mnt_keep skips when IMG_ST bit 0 says drive
-A's image is valid and JIFFY - DSK_STAMP < 100 (dsk_aged, DSKCHG's rule), refilling the geometry cells from drive
+A's image is valid and JIFFY - DSK_STAMP < 60 (dsk_aged, DSKCHG's rule; 100 until D-DSKCHGTIME, 2026-12-03), refilling the geometry cells from drive
 A's DPB (dpb_geo); otherwise the full mount (sector 1, then the image's sectors). The harness runs no fdc_prep,
 so DSK_STAMP and JIFFY are poked here -- the clock the skip reads. read_sector (and img_load's multi-sector read,
 msxtest's _multi_read) is served from a 720 KB media-$F9 disk built in memory; every sector read is logged.
@@ -97,21 +97,21 @@ def run():
           and m.mem[s["FAT_IMG"] + 3] == 0x11,
           f"first mount: Cy={carry(cpu)} reads {reads} (want {FULL}), IMG_ST {img_st()} (want 1)")
 
-    # 2. 99 jiffies later, the geometry cells trashed (they are per-call): NO read, cells from the DPB
+    # 2. 59 jiffies later (D-DSKCHGTIME: the window is 60), the geometry cells trashed (they are per-call): NO read, cells from the DPB
     m.poke(s[GEO[0]], bytes(GEO[1]))
     m.poke(s["FAT_TOTCLUS"], b"\xAA\xAA")
-    clock(1000, 1099)
+    clock(1000, 1059)
     current["disk"] = disk(0x22)       # a swap the window cannot see: the CF's rule too
     cpu = mount()
     check(not carry(cpu) and reads == [] and geo() == want_geo and m.mem[s["FAT_IMG"] + 3] == 0x11,
-          f"mount 99 jiffies later: Cy={carry(cpu)} reads {reads} (want []), geometry "
+          f"mount 59 jiffies later: Cy={carry(cpu)} reads {reads} (want []), geometry "
           f"{geo().hex()} (want the full mount's {want_geo.hex()}), the image kept")
 
-    # 3. 100 jiffies (2 s) after the last sector command: the full mount again, the new disk's image
-    clock(1000, 1100)
+    # 3. 60 jiffies (the CF-3300's 57 .. 64) after the last sector command: the full mount again, the new disk's image
+    clock(1000, 1060)
     cpu = mount()
     check(not carry(cpu) and reads == FULL and m.mem[s["FAT_IMG"] + 3] == 0x22 and img_st() == 1,
-          f"mount 100 jiffies later: reads {reads} (want {FULL}), the new disk's image")
+          f"mount 60 jiffies later: reads {reads} (want {FULL}), the new disk's image")
 
     # 4. within the window, after each invalidation site's own clear: the full mount
     for name, how in (("img_inval", lambda: m.call("img_inval")),

@@ -49,7 +49,7 @@ FCB at `$F0A0`** on a CTRL boot (Joost 2026-12-01, D-CTRLSLOT6) -- the one addre
 |---|---|---|
 | where | a 1536 B image per drive under its DPB (A `$E595`) | one image at `$E595`, the current drive's (each swap writes it back and drops it); B's kept within 2 s as A's since D-DRVBIMAGE step 1 |
 | loaded | at a mount: the media check, then all FAT sectors | ✅ the same (S1); a FAT over 3 sectors is refused -- the CF never reads one (M4) |
-| a mount within 2 s | no read (DSKCHG's rule) | ✅ the same (S2) |
+| a mount within DSKCHG's window | no read (DSKCHG's rule: 57 .. 64 interrupts on the CF-3300) | ✅ the same (S2; 60 since D-DSKCHGTIME, it was 2 s) |
 | written back | once per WRBLK call, at CLOSE / FCLOSE / KILL / SAVE's end: the directory sector, then each FAT copy, each **read back** | ✅ the same order and read-back (S3; Joost: read only) |
 | a dirty image at a later mount | kept (only the media sector read) | ✅ the same (S3) |
 | data writes | each sector read back | not read back (Joost: leave it out) |

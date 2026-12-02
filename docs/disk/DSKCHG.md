@@ -75,7 +75,7 @@ five GETDPB calls.
 |---|---|
 | **D-DSKCHGREGS** (when it reads: A $03, F $04, C 0, DE $0007, HL $A412 -- working values, not the media byte and C as entered) | R-DC-READ, R-DC-F |
 | **D-DSKCHGFF** (a disk whose media byte differs from C answers B 0, not B $FF) | R-DC-READ |
-| **D-DSKCHGTIME** (B 1 at 96 interrupts, a read only by 144 -- its limit is 97-144: XE3 3 / XE3 4 the other way round; and a FAILED read restarts its count) | R-DC-RECENT, R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
+| **D-DSKCHGTIME** (a GETDPB and a FAILED read restart its count; the reference's do not. Its window -- 97-144 on the runs below -- is 60 since 2026-12-03, the CF-3300's 57 .. 64: XE3 3 / XE3 4 match on a re-run, see Not covered) | R-DC-RECENT, R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
 | **D-GETDPBMEDIA** (its GETDPB reads the disk -- with no disk, fails -- and either restarts the count: XE1 6, XE3 7, XE5 1 answer B 1) | R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
 
 ## On later generations (MSX2, MSX2+)
@@ -107,7 +107,14 @@ Measured 2026-11-23 on the HB-F900 and NMS 8250 (MSX2) and the FS-A1WSX (MSX2+),
   would show an implementation writing $E5 there).
 - **[A]** What else restarts the count besides a reading DSKCHG (a PHYDIO, a BDOS call); whether the
   first-call read is "first after start-up" or "idle since the boot's own read" (not separated).
-- **[A]** IX, IY, the alternate registers and SP; the work area; the CF-3300 (the second reference).
+- **[A]** IX, IY, the alternate registers and SP; the work area; the CF-3300 (the second reference) beyond XDENT3 /
+  XDENT8 / XDENT9. 📏 **The window, narrowed 2026-12-03 (D-DSKCHGTIME):** `probes/bios/spec/xdent8.asm` (a DSKCHG
+  at 64 / 72 / 80 / 88 interrupts after a read) and `xdent9.asm` (56 twice, 48): the NMS 1200 reads at 56 (its
+  count is 49 .. 56), the CF-3300 answers B 1 at 56 and reads at 64 (57 .. 64) -- about one second at each
+  machine's 50 / 60 Hz. XDENT3 run on the CF-3300 row agrees with the NMS 1200 case for case on B
+  ([`XDENT3_cf3300.out`](../../scratchpad/XDENT3_cf3300.out), [`XDENT8_cf3300.out`](../../scratchpad/XDENT8_cf3300.out), [`XDENT8_run1.out`](../../scratchpad/XDENT8_run1.out), [`XDENT9_cf3300.out`](../../scratchpad/XDENT9_cf3300.out),
+  [`XDENT9_run1.out`](../../scratchpad/XDENT9_run1.out)). zerobas takes the CF-3300's: 60 (it was 100); the rule tables' zerobas column above is
+  still the 2026-11-22 runs' (re-rendered when D-DSKCHGTIME's GETDPB half lands).
 
 ## Related pages
 

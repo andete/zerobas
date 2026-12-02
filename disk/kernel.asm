@@ -70,7 +70,7 @@ install_br6:
                 ldir
                 ret
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
-; 🔨 D-COPYSLOW step 3 S2 (2026-12-01): the 2-second test is dsk_aged now (in $747B's fill), shared with mnt_keep
+; 🔨 D-COPYSLOW step 3 S2 (2026-12-01): the window test (60 interrupts since D-DSKCHGTIME) is dsk_aged now (in $747B's fill), shared with mnt_keep
 ; (fat_mount's skip).
 dskchg_body:
                 call    dsk_aged
@@ -3814,9 +3814,12 @@ dos_clear_screen:
                                             ; (the sole caller, dos_handoff, reloads HL and A next), 2 B
                 ld      ($F3DC), hl         ; CSRY := 1, CSRX := 1 (home row/col, 1-based)
                 ret
-; dsk_aged -- DSKCHG's rule (D-DSKCHG; MOVED here by D-COMLOAD, 2026-12-02, for room): Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 2 s
-; (100 jiffies) old or more, Cy = 0 within 2 s. A 16-bit difference: it wraps after 65536 jiffies (~22 min
-; at 50 Hz), where a 2 s window recurs -- DSKCHG's answer has had that since D-DSKCHG. Keeps HL, DE; trashes F.
+; dsk_aged -- DSKCHG's rule (D-DSKCHG; MOVED here by D-COMLOAD, 2026-12-02, for room): Cy = 1 when the last sector command (DSK_STAMP, fdc_prep) is 60
+; timer interrupts old or more, Cy = 0 within them. 🔨 D-DSKCHGTIME (2026-12-03): it was 100 (2 s at 50 Hz); the
+; CF-3300 answers B 1 at 56 and reads at 64 (probes/bios/spec/xdent9.asm / xdent8.asm, scratchpad/XDENT9_cf3300.out,
+; XDENT8_cf3300.out) -- 60 is inside its 57 .. 64. (The VG-8020's NMS 1200 reads at 56 already: 49 .. 56; one count
+; cannot be both, and the disk ROM follows the CF-3300.) A 16-bit difference: it wraps after 65536 interrupts, where
+; the window recurs -- DSKCHG's answer has had that since D-DSKCHG. Keeps HL, DE; trashes F.
 dsk_aged:
                 push    hl
                 push    de
@@ -3824,8 +3827,8 @@ dsk_aged:
                 ld      de, (DSK_STAMP)
                 or      a
                 sbc     hl, de              ; HL = jiffies since the last sector command
-                ld      de, -100
-                add     hl, de              ; Cy = 1: 2 s or more
+                ld      de, -60
+                add     hl, de              ; Cy = 1: 60 interrupts or more (D-DSKCHGTIME)
                 pop     de
                 pop     hl
                 ret
@@ -7531,11 +7534,11 @@ bc_tmp_tmpl:    dw      0
 br6_end:
 ; 🔴 D-DSKCHG (2026-11-08): dskchg_body -- DSKCHG ($4013, via dskchg in disk/fat.asm),
 ; the CF-3300's TIMED answer (probes/disk/dskchg.asm; scratchpad/dskchg_stock2.out):
-; within ~2 s of the last sector command B = 1 "unchanged", A = 0, HL / DE kept; after
+; within 60 timer interrupts (D-DSKCHGTIME, 2026-12-03; ~2 s before) of the last sector command B = 1 "unchanged", A = 0, HL / DE kept; after
 ; it "unknown" -- dc_unk (disk/driver.asm) refreshes the DPB at HL through getdpb, B = 0.
 ; Cy = 0 unless the disk cannot be read. The SAFE scheme: never "unchanged" long after an
 ; access. DSK_STAMP is 16-bit (fdc_prep sets it): 8 bits would wrap after ~5 s and say
-; "unchanged" after a swap. The cut-off is in SECONDS (100 jiffies = 2 s at our 50 Hz).
+; "unchanged" after a swap. The cut-off is in timer interrupts: 60 (dsk_aged; the CF-3300's 57 .. 64).
 ; 🔴 The first build (reverted) answered "unknown" WITHOUT the DPB and clobbered HL / DE:
 ; MSX-DOS calls DSKCHG while booting and no DOS program reached its anchor.
 ; 💰 D-DISKCARVE6 (2026-11-08): dir_nextsec -- the "next directory sector" step five
@@ -8199,7 +8202,7 @@ mnt_keep:
                 rrca                        ; Cy = bit 0: the image loaded and valid
                 jr      nc, mk_full
                 call    dsk_aged
-                jr      nc, dpb_geo         ; within 2 s: kept
+                jr      nc, dpb_geo         ; within the window (dsk_aged: 60 interrupts): kept
 mk_full:
                 ld      hl, IMG_ST          ; D-COPYSLOW step 3 S3: bit 0 only -- a DIRTY image (bit 7) is
                 res     0, (hl)             ; KEPT across the full mount (M2: the CF-3300 reads the media

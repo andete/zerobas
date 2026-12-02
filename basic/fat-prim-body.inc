@@ -325,7 +325,7 @@ fm_keep:
 ; the disk. Out: A = 0 / Cy = 0 as fat_mount always returned; Cy = 1 refused / the read failed.
 ; 🔨 D-COPYSLOW step 3 S2 (2026-12-01): a CALL now (fat_mount's resets follow it, shared with the skip), and
 ; on success IMG_ST bit 0 := 1, drive A or B (D-DRVBIMAGE step 1, 2026-12-02: B's was left 0, uncached) --
-; mnt_keep may then skip the next mount within 2 s. IMG_ST bit 0 is already 0 here (mnt_keep cleared it before
+; mnt_keep may then skip the next mount within dsk_aged's window (60 interrupts). IMG_ST bit 0 is already 0 here (mnt_keep cleared it before
 ; the full mount), so a failure needs no clear of its own.
 ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): a DIRTY image (bit 7) is not read over -- the geometry is checked as
 ; before, then the read is skipped and the image kept (M2, AE_m2_dirty.out: the CF-3300's mount past 2 s with
