@@ -172,6 +172,10 @@
         --swap-at) + BDOSXW `--waitkey` (CONIN before record 2): SFIRST on the emptied drive -- the CF-3300 calls the
         handler on "not ready" 6+ times in one SFIRST, ours twice and answers $FF -> **D-EMPTYDRV** (tier 3). Left of
         gap 2: the exact count and FOPEN / RDSEQ / WRSEQ there (D-EMPTYDRV), Abort as a gated row, CRC / seek / RNF.
+      📏 **GAP 2, ABORT (2026-12-02):** BDOSXE `--answers 2` (the handler answers Abort to the first disk error):
+        the screens are IDENTICAL -- the program line, then the warm boot's `A>` twice ([`AE_g2_abort_scr.out`](../../scratchpad/AE_g2_abort_scr.out);
+        predicted: hit). Not GATED: bdos-acceptance gates capture rows only (its screen rows are skipped unless
+        --with-screen). Left of gap 2: a gated screen row for it, CRC / seek / RNF.
       📏 **GAP 3, 2026-12-02:** phydioerr-acceptance gained six rows -- write_nodisk, write_far, write_multi (3 sectors),
         read_multi, write_media (C $F8 on a $F9 disk), read_media: five SAME as the CF-3300 (incl. the multi-sector write
         landing byte-for-byte and the $F8 write NOT hitting logical sector 13 on either); write_far differs -> D-DSKIOCYLW
