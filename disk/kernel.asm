@@ -8557,15 +8557,15 @@ dir_index:
                 add     a, d
                 ret
 
-; fcb_clear_tail -- FMAKE's FCB +16..31 := 0 (D-WRBLKSEEK). WRBLK now positions
+; fcb_clear_tail -- FMAKE's FCB +14..31 := 0 (D-WRBLKSEEK; +14 / +15 since D-FMAKERS). WRBLK now positions
 ; from +28/+30 (wrblk_seek); a program that REUSES an FCB for a new file would
 ; otherwise walk the OLD file's clusters. Stock after FMAKE: +26..31 are 0.
 ;   in: HL = the FCB; out: HL kept; trashes A, B, DE
 fcb_clear_tail:
                 push    hl
-                ld      de, 16
-                add     hl, de
-                ld      b, 16
+                ld      de, 14              ; D-FMAKERS (2026-12-02): from +14 -- the record size too: both
+                add     hl, de              ; references write +14 .. +31 (FILES.md R-BF-MAKE2), 0 B
+                ld      b, 18
 fct_lp:
                 ld      (hl), 0
                 inc     hl

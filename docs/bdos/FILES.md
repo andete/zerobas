@@ -38,8 +38,8 @@ Through the disk ROM's BDOS entry at $F37D (C the function, DE the FCB), on the 
 
 zerobas writes round 1's every FCB and DTA byte the same (its SETDTA's A differs). Its carry
 follows the references' on every answer measured -- set on "not found", clear on FREN's refusal (D-BDOSCARRY,
-fixed 2026-12-02) -- leaves
-FMAKE's record size (+14 / +15) as it was (D-FMAKERS), writes sequentially at its own
+fixed 2026-12-02) -- and its FMAKE writes the record size 0 as theirs do (D-FMAKERS, fixed the same day). It
+writes sequentially at its own
 position, ignoring the extent and the current record (D-FCBEXTENT),
 and its other flags differ (D-F37DREGS). It stamps the date SDATE set (since D-F37DSETDATE, 2026-11-22).
 
@@ -91,7 +91,7 @@ it alone.
 | **R-BF-SIZE** FSIZE ($23) of the empty TEST.TXT answers A 0 with the random record +33 .. +35 = 0 (the FCB otherwise as set up). | 2 | ✓ | ✓ |
 | **R-BF-REN** FREN ($17) TEST.TXT -> NEW.TXT (the new name at +17) answers A 0 and leaves the FCB; FOPEN of TEST.TXT then answers A $FF; FDEL ($13) of NEW.TXT answers A 0. | 6 | ✓ | ✓ |
 | **R-BF-CARRY** The carry is SET on a NOT-FOUND answer (A $FF from SNEXT with no more, FOPEN of a missing file, SFIRST finding nothing) and clear on A 0 -- but FREN refusing a name that exists answers A $FF with the carry CLEAR (XB2 13): it marks not-found, not every A $FF. (The extent-$FF cases are R-BF-EXTENT's.) | 36 | ✓ | ✓ |
-| **R-BF-MAKE2** FMAKE writes the FCB's +14 .. +31 -- record size 0, file size 0, the DATE word of the current date ($5ACF after SDATE 2025-06-15, $5D76 after 2026-11-22), time 0, $40 at +24, the new entry's INDEX in the directory at +25 (0, then 1 for the second file), +26 .. +31 0 -- and leaves +12 / +13 and +32 .. +36 as they were ($FF here). FMAKE of a name that exists answers A 0 and makes it again (today's date). | 6 | ✓ | ✗ 4: XB2 D03, XB2 D07, XB2 C03, XB2 C07 |
+| **R-BF-MAKE2** FMAKE writes the FCB's +14 .. +31 -- record size 0, file size 0, the DATE word of the current date ($5ACF after SDATE 2025-06-15, $5D76 after 2026-11-22), time 0, $40 at +24, the new entry's INDEX in the directory at +25 (0, then 1 for the second file), +26 .. +31 0 -- and leaves +12 / +13 and +32 .. +36 as they were ($FF here). FMAKE of a name that exists answers A 0 and makes it again (today's date). | 6 | ✓ | ✓ |
 | **R-BF-EXTENT** The FCB's EXTENT byte (+12) counts: left $FF by FMAKE, it makes WRSEQ ($15) answer A 1 and write nothing (+24 then 0, +32 $7F; FCLOSE answers A 0 with that FCB; FSIZE of the file then reads 0 records), and FOPEN with +12 $FF answers A $FF (no extent 255), writing +14 0 and leaving the rest. (Round 3 shows the extent ALONE does it: R-BF-SEQ3.) The flags there: WRSEQ F $44, FCLOSE F $93 (the carry SET with A 0), FOPEN F $82 (the carry CLEAR with A $FF); an SDATE between them leaves the FCB. | 10 | ✓ | ✗ 10: XB2 D04, XB2 D05, XB2 D06, XB2 D08, XB2 D09, XB2 C04 … (+4) |
 | **R-BF-SEARCH2** With two files, SFIRST ??????????? finds TEST.TXT (the first entry), SNEXT SECOND.TXT, the next SNEXT A $FF. | 6 | ✓ | ✓ |
 | **R-BF-RENEX** FREN onto a name that exists answers A $FF (carry clear, R-BF-CARRY) and leaves the FCB. | 2 | ✓ | ✓ |
@@ -114,7 +114,6 @@ Measured but read by no rule's check: XB5 D00, XB5 C00 (2): dta[0], dta[10], dta
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-FMAKERS** (FMAKE leaves +14 / +15 -- the record size -- as entered) | R-BF-MAKE2 |
 | **D-FCBEXTENT** (WRSEQ writes a record PAST the file's end at the end -- no gap fill, no answer 1 for extent 255 -- though at the FCB's record inside the file since D-COPYSLOW S4; FOPEN opens any extent; sizes and clusters follow from that) | R-BF-EXTENT, R-BF-SEQ3, R-BF-OPEN3, R-BF-OPEN4, R-BF-CLOSE4 |
 | **D-F37DREGS** (other working A / F: SETDTA's A and F, F after FCLOSE / FDEL) | R-BF-WORK, R-BF-SETDTA2, R-BF-SETDTA4 |
 
