@@ -3356,12 +3356,13 @@ hk_dget:
 ; input to dsel_bdos -- had only BASIC's parser as a writer, so under MSX-DOS it stayed 0 (the default). Each BDOS
 ; FCB body the disk ROM serves calls one of these at its head, before anything can mount (fcb_ix where it had
 ; `push de / pop ix` -- 3 B either way; fcb_drv elsewhere, +3 B): FOPEN, FCLOSE, FMAKE, FDEL, FREN, FSIZE, SFIRST,
-; RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER. NOT SNEXT: it keeps the drive its SFIRST set (an FCB function
-; on the other drive between the two is not modelled). Not SETRND (no disk access). There is no shared FCB-prep
+; RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER, and SNEXT (D-DOSDRVBX2 (1): its DE is the search FCB the DOS
+; kernel kept from SFIRST, so an FCB call on the other drive in between does not move the search -- the CF-3300 asks
+; for the search's drive again, scratchpad/AE_xd_snext_scr.out). Not SETRND (no disk access). There is no shared FCB-prep
 ; routine under the pinned entries to hold it once: each entry `jp`s straight to its own body. A drive past B: (3..)
 ; is stored as it is and dsel_bdos's DOS arm leaves the selection alone, as it did for SELDSK. With the BIOS in
 ; page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's (its own statements set it), as before.
-; GETALLOC (no FCB) mounts whatever the last FCB function named -- after DIR B: that is B:, the footer's drive.
+; GETALLOC (no FCB) takes its drive from E (D-DOSDRVBX2 (2), getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
 fcb_ix:
                 push    de
@@ -9362,7 +9363,6 @@ ds_none:
                 ld      hl, $00FF
                 jp      fren_miss
 sfirst_body:
-                call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the search's drive (SNEXT keeps it)
                 ld      hl, 0
                 ld      (BDOS_SRCHIDX), hl  ; scan cursor := entry 0
                 ; falls into snext_body
@@ -9370,6 +9370,8 @@ sfirst_body:
 ; snext_body — BDOS SNEXT ($12): resume from BDOS_SRCHIDX, find the NEXT match.
 ;   in:  DE -> search FCB (name pattern at DE+1) ; out: A=$00 found / $FF exhausted
 snext_body:
+                call    fcb_drv             ; D-DOSDRVBX (2026-12-02) / D-DOSDRVBX2 (1): the search's drive -- SNEXT's
+                                            ; DE is the search FCB, so it asks for SFIRST's drive again, as the CF-3300
                 inc     de                  ; DE -> the 11-byte 8.3 pattern (FCB+1)
                 ld      (FAT_NAMEPTR), de   ; dirscan_match compares against this
                 call    fat_mount           ; (re)parse BPB -> FAT_FIRSTROOT/FAT_FIRSTDATA

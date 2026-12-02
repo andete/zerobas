@@ -1,4 +1,4 @@
-- [ ] **D-DOSDRVBX's EDGES, NOT MEASURED: SNEXT AFTER ANOTHER DRIVE'S CALL, GETALLOC'S OWN DRIVE, A SEQUENTIAL READ THAT
+- [x] **D-DOSDRVBX's EDGES, NOT MEASURED: SNEXT AFTER ANOTHER DRIVE'S CALL, GETALLOC'S OWN DRIVE, A SEQUENTIAL READ THAT
       DOES NOT MOUNT (D-DOSDRVBX2, filed 2026-12-02 when D-DOSDRVBX closed).**
       🎚️ TIER 6 — every edge: each needs a program mixing drives on a one-drive machine.
       🤖 **AUTONOMOUS** — black box against the CF-3300, a BDOS exerciser (bdos-acceptance's style).
@@ -38,3 +38,12 @@
         ([`AE_xd_rdseq_fix.out`](../../scratchpad/AE_xd_rdseq_fix.out); predicted: hit). tests/test_dosdrvbx.py's section 3 checks the select (it stopped at fcb_drv's RET).
         Room: hcc_stamp's `jp c, dwr_fail` a `jr c` again (jr_mapper_disk.py) and fcb_drv 1 B shorter, before $5C11.
       ➡️ LEFT: (1) SNEXT keeping SFIRST's drive (sized above).
+      🔨 **(1) FIXED (2026-12-02), 0 B:** sfirst_body's `call fcb_drv` moved to snext_body's head (sfirst falls into
+        it): SNEXT's DE is the search FCB the DOS kernel kept from SFIRST, its drive byte SFIRST's -- no cell needed
+        (the sizing above assumed one). After, BDOSXD SFIRST B:, FOPEN A:, SNEXT: zerobas stops at the third "drive B"
+        prompt as the CF-3300 ([`AE_xd_snext_fix_scr.out`](../../scratchpad/AE_xd_snext_fix_scr.out); predicted: hit), and with the keys (a run of spaces
+        typed from 40 s, so one lands after the third prompt's flush) both reach the anchor, 0 of 24 bytes different
+        ([`AE_xd_snext_fix.out`](../../scratchpad/AE_xd_snext_fix.out); predicted: hit -- NOT a separating row alone: one image serves both drives, so
+        the records would agree before the fix too; the screen is the separation). tests/test_dosdrvbx.py section 2
+        now pins SNEXT selecting its FCB's drive. Found on the way: the prompt's CR LF order, filed D-SWAPCRLF.
+      ✅ **CLOSED (2026-12-02): all three edges measured on the CF-3300 and fixed.**

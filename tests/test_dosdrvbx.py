@@ -13,7 +13,9 @@ reads $FF: MSX-DOS) and the FCB at $DA40:
     there -- is reached with A = 2 for $82, 0 for $80, 1 for $81;
   * the others (FCLOSE, RDSEQ, WRSEQ, RDRND, WRRND, RDBLK, WRBLK, WRZER): the same, through fcb_drv -> dsel_keep
     (D-DOSDRVBX2 (3), 2026-12-02: they used only to set DK_FCB_DRV);
-  * SNEXT keeps the drive its SFIRST set, whatever its FCB says;
+  * SNEXT selects ITS FCB's drive -- the search FCB the DOS kernel kept from SFIRST (D-DOSDRVBX2 (1), 2026-12-02:
+    after SFIRST B: and FOPEN A: the CF-3300 asks for B again at SNEXT, scratchpad/AE_xd_snext_scr.out), not the
+    drive the last call left in DK_FCB_DRV;
   * with the BIOS in page 0 (BASIC, a $F37D call) DK_FCB_DRV is left as BASIC's parser left it.
 """
 
@@ -83,10 +85,10 @@ def run():
         check(got == [2, 0, 1], f"MSX-DOS {name} (${entry:04X}): dsel_bdos A for FCB $82/$80/$81 = {got} "
                                 f"(want [2, 0, 1])")
 
-    # 2. SNEXT continues the search on SFIRST's drive, whatever its FCB byte
-    select(0x4FB8, 0x82)
-    got = select(0x5006, 0x81, preset=2)
-    check(got == 2, f"MSX-DOS SNEXT ($5006) after SFIRST B:, FCB $81: dsel_bdos A = {got} (want 2, the search's)")
+    # 2. SNEXT selects its own (search) FCB's drive, not the one the last FCB call left: D-DOSDRVBX2 (1) (2026-12-02)
+    got = [select(0x5006, b, preset=1) for b in (0x82, 0x80, 0x81)]
+    check(got == [2, 0, 1], f"MSX-DOS SNEXT ($5006), DK_FCB_DRV 1 (an A: call last), FCB $82/$80/$81: dsel_bdos A = "
+                            f"{got} (want [2, 0, 1], the search FCB's)")
 
     # 3. the bodies that do not always mount SELECT the FCB's drive too, at their head (fcb_drv -> dsel_keep ->
     #    dsel_bdos): D-DOSDRVBX2 (3) (2026-12-02) -- the CF-3300 asks for drive A at an RDSEQ after a search on B:
