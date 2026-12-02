@@ -1,0 +1,6 @@
+ROW write_cyl   CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] sector 16: SAME (CF written) SAME
+ROW read_cyl    CF=[R F 0  A 0  B 0 ] ZB=[R F 0  A 0  B 0 ] SAME
+PASS: PHYDIO's error paths and a write against the CF-3300 (2/2)
+REF  changed 3 sector(s): 16(data), 17(data), 18(data)
+OURS changed 3 sector(s): 16(data), 17(data), 18(data)
+SAME: the two images are byte-identical

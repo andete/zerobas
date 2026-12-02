@@ -47,7 +47,9 @@ ROWS = {"read_ok": (False, 0, "rw"), "write_ok": (True, 13, "rw"), "write_wp": (
         # (..., sectors, media byte); the default is 1 sector, media $F9
         "write_nodisk": (True, 13, None), "write_far": (True, 2000, "rw"),
         "write_multi": (True, 13, "rw", 3), "read_multi": (False, 13, "rw", 3),
-        "write_media": (True, 13, "rw", 1, 0xF8), "read_media": (False, 0, "rw", 1, 0xF8)}
+        "write_media": (True, 13, "rw", 1, 0xF8), "read_media": (False, 0, "rw", 1, 0xF8),
+        # gap 3's last (2026-12-02): 3 sectors from 16 -- 16, 17 on cylinder 0 (side 1), 18 on cylinder 1
+        "write_cyl": (True, 16, "rw", 3), "read_cyl": (False, 16, "rw", 3)}
 
 
 # KNOWN, PINNED divergences (filed TODO D-DSKIOCYL, TIER 6): a sector on a cylinder past the

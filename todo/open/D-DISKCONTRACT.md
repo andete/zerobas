@@ -181,7 +181,9 @@
         kept) with ZEROBAS_REFCACHE=0, then img_cmp over the whole 720 KB image: PHYDIO WRITE sector 13 with C $F8 on
         the $F9 disk lands at **file sector 22 on both** -- track 1, side 0, sector 5 by the one-sided geometry (9 per
         track) -- and nothing else changes; the two images byte-identical ([`AE_g3_f8.out`](../../scratchpad/AE_g3_f8.out); predicted "sector 22 on
-        both": hit). Left of gap 3: multi-sector writes across a cylinder.
+        both": hit). ✅ **GAP 3 CLOSED, the same day:** rows write_cyl / read_cyl (3 sectors from 16: cylinder 0 side 1,
+        then cylinder 1) -- SAME, the CF-3300 writes all three, the images byte-identical ([`AE_g3_cyl.out`](../../scratchpad/AE_g3_cyl.out); predicted:
+        hit); both rows are in phydioerr-acceptance now. Its one difference stays D-DSKIOCYLW.
       📏 **GAP 4, 2026-12-02: xdent1..7 (DSKCHG / GETDPB / MTOFF) on `biosl_run.py --row cf3300`** -- every probe
         DIVERGES ours vs the CF-3300 (6..80 bytes; scratchpad/AE_g4_xdent1.out to scratchpad/AE_g4_xdent7.out). xdent7 decoded: the CF-3300 answers
         A $F9 (the disk's media byte), F $B8 (C above it), B $FF (changed), C as entered, HL $7429 -- EXACTLY docs/disk/
