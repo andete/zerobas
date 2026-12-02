@@ -39,5 +39,12 @@
       ➡️ LEFT (tier 6 residue, the refusal's registers / FCB): (1) FCB +24 -- after a refused write on a file never
         written, zerobas keeps FMAKE's $40, the CF-3300 0 (both rows); (2) WRRND's refusal: L $28 (zerobas) vs 1, CR 0
         vs $28 -- in the $7F7C region (2 B free); (3) BASIC's PUT on a full disk (frnd_locate / frl_ext extend
-        cluster by cluster: the same leak?) -- measure; (4) WRBLK HL 0 growing the size (wzp_grow) on a full disk;
+        cluster by cluster: the same leak?) -- MEASURED, below; (4) WRBLK HL 0 growing the size (wzp_grow) on a full disk;
         (5) the gate compares no IMAGE yet (img_cmp by hand).
+      📏 **(3) BASIC's PUT, 2026-12-02: THE SAME LEAK** (`probes/disk/disk_probe_putfull.py`, test720.dsk left with 2
+        clusters free; `OPEN"T.DAT"AS#1LEN=128 ... PUT#1,40`, CLOSE, PRINT DSKF(0)) ([`AE_putfull.out`](../../scratchpad/AE_putfull.out)): both print
+        `Disk full`; then the CF-3300's DSKF(0) is **2**, its FAT untouched, T.DAT's entry cluster 0; zerobas's DSKF(0)
+        is **0**, the FAT holds 713 -> 714, and T.DAT's entry points at 713 with size 0 (predicted: hit). The cause is
+        frnd_locate's extension (frl_alloc for an empty file, frl_ext at the chain's end -- both need GP_CLIDX + 1
+        clusters at that point), not wrblk_body. ➡️ The same check there (a helper, ~12 B, + 4 B at each site);
+        the regions ($4C29..$4E4B holds frl_ext, 0 B free; $46E6 holds frl_alloc, 2 B) need a carve first.
