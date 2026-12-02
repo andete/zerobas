@@ -43,3 +43,21 @@
       classes compared): every row SAME ([AE_ctlout_gate1.out](../../scratchpad/AE_ctlout_gate1.out)); 🔪 KNIFED -- the `call co_ctl` removed (disk ROM
       hash moved): ctrlc and ctrlsx DIVERGE, letter (the control) SAME ([AE_ctlout_knife.out](../../scratchpad/AE_ctlout_knife.out)).
       docs/bdos/CONOUT.md §3 written. LEFT: (2) BASIC's $F37D path, the STOP key, STROUT per character.
+      📏 **(2) MEASURED (2026-12-02; [f37dbufin_probe.py](../../scratchpad/f37dbufin_probe.py) -- an AUTOEXEC.BAS calls $F37D's BUFIN ($0A) through USR with a
+      10-character buffer; at 30 s `AB`, the key, `CD`, Enter; [AE_f37dbufin1.out](../../scratchpad/AE_f37dbufin1.out), [AE_f37dbufin2.out](../../scratchpad/AE_f37dbufin2.out)):** under Disk BASIC the
+      CF-3300 applies the SAME line-editing keys as under MSX-DOS (D-BUFINCTL's table); zerobas stores every one as a
+      character (cinl_ctl's "BASIC: stored, as before") and echoes none of them:
+        key     CF-3300                                              zerobas
+        ^C      the program is LEFT: `Ok` at once (no `^C`, no       RETURNED 5: A B $03 C D
+                "Break"); the `CD` typed after is a direct line
+        ^X      RETURNED 3: A B D (itself and the next key go)        RETURNED 5: A B $18 C D
+        ^E      RETURNED 5: A B $05 C D, echoed `^E`                  RETURNED 5, the same bytes, no echo
+        ^S      RETURNED 5: A B $13 C D, echoed `^S`                  RETURNED 5, the same bytes, no echo
+        ^U      RETURNED 2: C D (the line erased)                     RETURNED 5: A B $15 C D
+        ^P      LEFT: the printer echo turned on, no printer          RETURNED 5: A B $10 C D
+                plugged -- it waits on the printer (`ABC` shown)
+      ➡️ FIX (not built): cinl_ctl's BASIC branch takes the MSX-DOS rules (^X / ^U / ESC / ^R / ^N / ^P, the caret echo
+      of a stored control key); ^C under BASIC goes to BASIC's `Ok` -- what zerobas offers for that (BREAKV $F325, main's
+      warm start) must be READ first: D-BUFINCTL's ^C path (cc_break: `^C` + jp $0000) is MSX-DOS's warm boot and is
+      wrong under BASIC, and zerobas has NO READYR / warm-start entry ($409B on an MSX) -- a main-ROM design question.
+      ESC / ^R / ^N / ^H not measured here.

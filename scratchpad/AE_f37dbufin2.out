@@ -1,0 +1,15 @@
+DIVERGES ^C  CF LEFT                         ZB RETURNED 5 41 42 03 43 44
+            CF screen:   Disk BASIC version 1.0 /   AB /   Ok /   CD /   Syntax error /   Ok /   color auto  goto  list  run
+            ZB screen:   zerobas version 0.1 /   clean-room MSX1 BASIC /   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
+DIVERGES ^X  CF RETURNED 3 41 42 44          ZB RETURNED 5 41 42 18 43 44
+            CF screen:   MSX BASIC version 1.0 /   Copyright 1983 by Microsoft /   23430 Bytes free /   Disk BASIC version 1.0 /   ABD /   color auto  goto  list  run
+            ZB screen:   zerobas version 0.1 /   clean-room MSX1 BASIC /   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
+SAME     ^E  CF RETURNED 5 41 42 05 43 44    ZB RETURNED 5 41 42 05 43 44
+            CF screen:   MSX BASIC version 1.0 /   Copyright 1983 by Microsoft /   23430 Bytes free /   Disk BASIC version 1.0 /   AB^ECD /   color auto  goto  list  run
+            ZB screen:   zerobas version 0.1 /   clean-room MSX1 BASIC /   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
+DIVERGES ^P  CF LEFT                         ZB RETURNED 5 41 42 10 43 44
+            CF screen:   MSX BASIC version 1.0 /   Copyright 1983 by Microsoft /   23430 Bytes free /   Disk BASIC version 1.0 /   ABC /   color cload cont  list.  run
+            ZB screen:   zerobas version 0.1 /   clean-room MSX1 BASIC /   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
+DIVERGES ^U  CF RETURNED 2 43 44             ZB RETURNED 5 41 42 15 43 44
+            CF screen:   MSX BASIC version 1.0 /   Copyright 1983 by Microsoft /   23430 Bytes free /   Disk BASIC version 1.0 /   CD /   color auto  goto  list  run
+            ZB screen:   zerobas version 0.1 /   clean-room MSX1 BASIC /   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run

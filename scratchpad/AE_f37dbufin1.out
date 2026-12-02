@@ -1,0 +1,6 @@
+DIVERGES ^C  CF LEFT                         ZB RETURNED 5 41 42 03 43 44
+            CF screen:   Syntax error /   Ok /   color auto  goto  list  run
+            ZB screen:   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
+SAME     ^S  CF RETURNED 5 41 42 13 43 44    ZB RETURNED 5 41 42 13 43 44
+            CF screen:   Disk BASIC version 1.0 /   AB^SCD /   color auto  goto  list  run
+            ZB screen:   zerobas Disk BASIC /   ABCD /   color  auto   goto   list   run
