@@ -171,3 +171,22 @@
         dirty sector will wait. Byte-neutral. (Where the CF-3300 bounces a page-1 RDABS is not measured; DSKI$ already
         reads to $EB95 = WBUF.) 🔮 green: HIT -- unit-test, p1dta / p1multi / p1vec, bdos 34/34, dossession 25/25
         (scratchpad/AE_wps3_*.out). ➡️ S4: the write-back itself (ROM room and RAM cells first).
+      🧩 **S4 DESIGN (2026-12-02, read from the code; not built):**
+        STATE: DBUF_DIRTY, a word = the dirty data sector, 0 = clean (a data sector is never sector 0) -- at $EFEE
+          ($EFEE-$EFEF free since FAT_DEFER / FAT_WSEC were deleted, disk/equates.inc); zeroed at INIT.
+        WRSEQ (kernel bdos_seqwrite_body's `call fat_flush_data_sector`): the same pad + allocation, but at
+          ffds_haveclus record DE in DBUF_DIRTY (and `inc FWR_SECIDX`) instead of writing. A record that STARTS a
+          new sector (no bsw_mid read) writes the old dirty one first -- the CF-3300's N = 5 call.
+        read_sector into FAT_DBUF (the rh_check pattern): the target IS the dirty sector -> serve the buffer (no
+          DSKIO); another sector -> write the dirty one first. Covers RDSEQ (srd_load, if it goes through
+          read_sector -- check), RDBLK / RDRND (fat_read_file_sector), WRBLK's read (wroe_read), bsw_mid.
+        FLUSH at: FCLOSE (close_read's head, before cr_chkdir); DSKRST (bb_dskrst / dskrst_fl); img_flush before its
+          read-back into SECTOR_BUF; the drive-B swap prompt (dsl_prompt -- never A's sector onto B's disk).
+        wr_sbuf (WRBLK / WRRND write the buffer): writing the dirty sector clears DBUF_DIRTY (the CF-3300: WRSEQ +
+          WRBLK on one sector = ONE call, at WRBLK).
+        CLEAR without writing: BASENT's trampoline (bb_mark) overwrites the buffer -- the unclosed file's sector is
+          lost there, as ruled. BASIC's own writers into FAT_DBUF (dout_write's channel records) -- flush first.
+        COST: ~70 B against 16 usable -> a carve of ~55 B first (D-DISKCARVE's tools: dupspan_disk, jp -> jr with
+          REAL rebuilds, moves into pads padwatch shows nobody enters). RAM: a new cell in the map -> FULL gate.
+        TESTS: BDOSXW's 10 pins must go to 0; wpfile_steps / flushpts / twofiles / wrseqn all as the CF-3300; a
+          WRITABLE-disk regression: every bdos-acceptance row, dossession, COPY, BASIC's OPEN / PRINT# / CLOSE.
