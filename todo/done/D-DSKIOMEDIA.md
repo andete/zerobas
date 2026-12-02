@@ -1,4 +1,4 @@
-- [ ] **DSKIO WITH A MEDIA BYTE THAT IS NONE ($EE): THE CF-3300 REFUSES IT -- A 12, CY 1 -- WITH A DISK OR WITHOUT;
+- [x] **DSKIO WITH A MEDIA BYTE THAT IS NONE ($EE): THE CF-3300 REFUSES IT -- A 12, CY 1 -- WITH A DISK OR WITHOUT;
       ZEROBAS TRANSFERS (D-DSKIOMEDIA, found 2026-12-02 by D-DISKCONTRACT gap 8).**
       🎚️ TIER 6 — every error: a bad parameter from the caller.
       🤖 **AUTONOMOUS** — black box against the CF-3300.
@@ -19,3 +19,10 @@
         dskio_ext (disk/kernel.asm, the $4010 entry: nothing in zerobas calls $4010). ~12 B there (push af / ld a,c /
         cp $F8 / jr c / pop af; the refusal: pop af / ld a,12 / scf / ret), and its region (before $4FB8) has 0 B --
         a carve first, or dskio_ext moved whole into room.
+      🔨 **FIXED (2026-12-02):** dskio_ext (disk/kernel.asm, the $4010 entry) refuses C below $F8 -- A 12, Cy 1, B as
+        asked -- before the write's img_inval; zerobas's own C 0 calls go to dskio directly. Room before $4FB8 (the third
+        read-only reviewer pass, each row re-read): bdos_setdta_body's second store through setdta_cache_body (2 B),
+        fat_media's BPB writer by a shared fmd_02c (5 B), co_ctl's `or a` after const_body (1 B), wr_sbuf's hold clear
+        through dbuf_drop (3 B). After: the 18-byte media sweep SAME on all ([`AE_media_sweep_fix.out`](../../scratchpad/AE_media_sweep_fix.out)); phydioerr-acceptance's
+        read_badmedia SAME, its KNOWN pin removed ([`AE_md_phydioerr-acceptance.out`](../../scratchpad/AE_md_phydioerr-acceptance.out)). Predicted: hit.
+      ✅ **CLOSED 2026-12-02.**

@@ -285,8 +285,7 @@ hr_rdmain:
 ; (bdos_more's three tests are bdos_tab rows since D-DSKFMT carve 19.)
 bdos_setdta_body:
                 ld      (BDOS_DTA), de
-                ld      (DOS_DTAPTR), de
-                ret
+                jp      setdta_cache_body   ; ($F23D) := DE; ret (D-DISKCARVE 2026-12-02, 2 B)
 ; --- D-MEDIAID: a disk's geometry comes from its MEDIA ID, not its BPB (oracle) ---
 ; Both references (the CF-3300; the VG-8020 + NMS 1200) read a disk whose boot
 ; sector BPB is damaged or ALL ZERO, and lose one whose FAT starts with another
@@ -314,8 +313,8 @@ rd_mbuf:                                    ; D-WPFILE (a) S2: fat_geom_read's s
                 jp      rs_mbuf             ; data-buffer callers call rs_dbuf directly now, the same 3 B)
 ; wr_sbuf -- write SECTOR_BUF to logical sector DE (carve 24: four sites).
 wr_sbuf:
-                ld      hl, 0               ; D-WPFILE (a) S4: WRBLK / WRRND write the buffer: a held sector can only
-                ld      (DBUF_DIRTY), hl    ; be THIS one (their read passed dbuf_chk) -- the write covers it
+                call    dbuf_drop           ; D-WPFILE (a) S4: WRBLK / WRRND write the buffer: a held sector can only
+                                            ; be THIS one (their read passed dbuf_chk) -- the write covers it (3 B)
                 ld      hl, SECTOR_BUF
                 jp      write_sector
 fgr_media:
@@ -340,31 +339,26 @@ fat_media:
                 add     hl, de
                 ex      de, hl              ; DE = the format's entry
                 ld      hl, FAT_MBUF + 11   ; D-WPFILE (a) S2
-                ld      (hl), 0
-                inc     hl
-                ld      (hl), 2             ; +11 bytes per sector, $0200
-                inc     hl
-                call    fmd_copy            ; +13 sectors per cluster
+                call    fmd_02c             ; +11 $0200 bytes per sector, +13 sectors per cluster
                 ld      (hl), 1
-                inc     hl
-                ld      (hl), 0             ; +14 reserved sectors, 1
-                inc     hl
-                ld      (hl), 2             ; +16 FATs, 2
-                inc     hl
-                call    fmd_copy0           ; +17 root entries
+                inc     hl                  ; +14 reserved sectors, 1
+                call    fmd_02c             ; +15 0 (its high byte), +16 FATs 2, +17 root entries
+                ld      (hl), 0
+                inc     hl                  ; +18 root entries' high byte
                 call    fmd_copy
                 call    fmd_copy            ; +19 total sectors
                 ld      a, c
                 add     a, $F8
                 ld      (hl), a             ; +21 the media ID
                 inc     hl
-                ; --- intentional fall-through: +22 sectors per FAT ---
-fmd_copy0:
-                call    fmd_copy            ; one byte from the entry, a 0 above it
+                call    fmd_copy            ; +22 sectors per FAT
+                ld      (hl), 0             ; +23
+                ret                         ; CF = 0: nothing from the `sub $F8` on sets it (D-DISKCARVE 2026-12-02, 5 B)
+fmd_02c:
                 ld      (hl), 0
                 inc     hl
-                or      a                   ; CF = 0
-                ret
+                ld      (hl), 2
+                inc     hl
 fmd_copy:
                 ld      a, (de)
                 ld      (hl), a
@@ -460,9 +454,8 @@ co_ctl:
                 add     hl, sp
                 bit     7, (hl)             ; the caller's return address >= $8000?
                 jr      z, co_out           ; from inside this ROM (the echo): no check
-                call    const_body          ; A = $FF a key is pending (B / C / D / E / HL kept)
-                or      a
-                jr      z, co_out
+                call    const_body          ; A = $FF a key is pending (B / C / D / E / HL kept; Z iff none:
+                jr      z, co_out           ; its `sbc a,a` -- D-DISKCARVE 2026-12-02, 1 B)
                 ld      hl, (KEY_GETPNT)
                 ld      a, (hl)             ; the pending key, NOT taken
                 jp      co_ctl2
@@ -475,11 +468,20 @@ co_out:
 ; hit the FAT span (a disk tool's PHYDIO), so it invalidates the image first, the plan's cheap rule (§3.2: which
 ; sectors a caller writes is not looked at). A read leaves it. Registers as dskio takes them.
 dskio_ext:
-                jp      nc, dskio           ; a read
+                push    af                  ; Cy = the direction
+                ld      a, c                ; 🔨 D-DSKIOMEDIA (2026-12-02): a media byte below $F8 is refused, A 12,
+                cp      $F8                 ; Cy 1, B as asked -- the CF-3300's, with a disk or without
+                jr      c, dxe_bad          ; (scratchpad/AE_media_sweep.out). zerobas's own C 0 calls go to dskio.
+                pop     af
                 push    af
-                call    img_inval
-                pop     af                  ; Cy = 1 again: the write
+                call    c, img_inval        ; a write: the image first
+                pop     af
                 jp      dskio
+dxe_bad:
+                pop     af
+                ld      a, 12
+                scf
+                ret
                 ds      $4FB8 - $, $00  ; pad up to the pinned $4FB8 SFIRST entry
 sfirst:
                 jp      sfirst_body     ; -> free-tail: find FIRST matching dir entry (M19)
