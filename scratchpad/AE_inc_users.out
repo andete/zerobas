@@ -1,0 +1,25 @@
+bload-body.inc: sub/bload.asm 
+cal-refill-body.inc: sub/casmatch.asm 
+cascap-body.inc: basic/cload.asm sub/bload.asm 
+cascut-body.inc: basic/main.asm sub/bload.asm 
+casmatch-body.inc: sub/casmatch.asm 
+fat-delete-body.inc: disk/kernel.asm 
+fat-prim-body.inc: disk/kernel.asm 
+fatfits-body.inc: disk/kernel.asm 
+fatio-body.inc: disk/kernel.asm 
+fatiocreate-body.inc: basic/fat.asm disk/kernel.asm 
+fatiow-body.inc: basic/fat.asm disk/kernel.asm 
+fcbname-body.inc: sub/fcbname.asm 
+pdfcb-body.inc: basic/bload.asm basic/bload-body.inc 
+readdata-body.inc: sub/readdata.asm 
+sprtrap-body.inc: basic/subromcall.asm 
+sv-bsvcas.inc: sub/save.asm 
+sv-bsvdisk.inc: disk/kernel.asm 
+sv-diskwr.inc: disk/kernel.asm 
+sv-savdisk.inc: disk/kernel.asm 
+sv-tne.inc: basic/save.asm sub/save.asm 
+sv-tputw.inc: sub/save.asm 
+sv-tsb.inc: sub/save.asm 
+tokenise.inc: sub/sub.asm 
+tokpay-body.inc: disk/driver.asm sub/casmatch.asm 
+tokskip-body.inc: basic/interp.asm sub/readdata.asm 

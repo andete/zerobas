@@ -1,0 +1,27 @@
+PER BASIC HOOK (hook_tab order): bytes reached by this handler / ONLY by it (no other hook, BIOS, INIT, DOS)
+  index   7 cell $FE12  hk_dskf            reaches  2194  only    69
+  index  13 cell $FE30  hk_mki             reaches   159  only    65
+  index  14 cell $FE35  hk_mkfloat         reaches    53  only     0
+  index  15 cell $FE3A  hk_mkfloat         reaches    53  only     0
+  index  16 cell $FE3F  hk_cv              reaches    39  only     0
+  index  17 cell $FE44  hk_cv              reaches    39  only     0
+  index  18 cell $FE49  hk_cv              reaches    39  only     0
+  index   2 cell $FDF9  hk_name            reaches  5355  only   151
+  index   3 cell $FDFE  hk_kill            reaches  5307  only    31
+  index  28 cell $FE7B  hk_files           reaches  5535  only   296
+  index  10 cell $FE21  hk_lrset           reaches  3787  only     0
+  index  11 cell $FE26  hk_lrset           reaches  3787  only     0
+  index  12 cell $FE2B  hk_field           reaches   412  only   144
+  index   0 cell $FDEF  hk_dsk             reaches  1539  only     0
+  index   8 cell $FE17  hk_dsk             reaches  1539  only     0
+  index   5 cell $FE08  hk_copy            reaches  5743  only   460
+  index  54 cell $FEFD  hk_errp            reaches    90  only    81
+  index  89 cell $FFAC  hk_format_gate     reaches  2113  only    57
+  index   1 cell $FDF4  hk_system          reaches  1434  only   140
+  index  30 cell $FE85  hk_chout_e         reaches  2358  only    48
+  index  23 cell $FE62  hk_chclose_e       reaches  2387  only    77
+  index  29 cell $FE80  hk_dget            reaches  2525  only   783
+  index  31 cell $FE8A  hk_chin            reaches  3062  only   311
+  index  88 cell $FFA7  DSKIO_ENTRY        reaches  1217  only     0
+  index  44 cell $FECB  hrunc_h            reaches  4250  only   490
+  index  22 cell $FE5D  hk_dpload          reaches  5172  only     5

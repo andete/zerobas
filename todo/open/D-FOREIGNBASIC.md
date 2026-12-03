@@ -312,3 +312,17 @@
         ➡️ NEXT: the statement exit (SP := (SAVSTK), push $4601, `jp $F380` RDPRIM) as a shared disk-ROM routine, and
           ONE statement end to end -- KILL: zerobas calls H.KILL with HL = the text past KILL, A = CHRGTR's char; the
           handler parses the name with FRMEVL / FRESTR, kills, and leaves by the statement exit.
+      📏 **STEP 3b's REAL COST (2026-12-03, by reading):** every file statement's handler gets its name through hk_fname2 ->
+        fname_ev -> calbak into zerobas's fname_expr, then zerobas's pdfcb_resume / parse_disk_fcb (basic/pdfcb-body.inc,
+        with build_83_name, bl_upcase, pdf_baddrive, pdf_badname -- all main-ROM) builds DISK_FCB_NAME. On an MS host none
+        of that exists: the disk ROM needs its OWN name parser (a real disk ROM has one) -- ~80-100 B -- plus the
+        statement exit (~14 B). The disk ROM has single bytes free. ➡️ NEXT: a carve round for ~120 B (moving whole
+        routines between regions, as the 2026-12-03 reviews proposed: wh_pre / wrseq_flush / bdd_nr out of $75A5), then
+        the parser (FRMEVL -> descriptor -> FRESTR -> 8.3 + drive, errors 56 / 62 through hk_err_exit) and KILL end to
+        end; then NAME, FILES, COPY on the same parser.
+      🧭 **JOOST 2026-12-03 -- SCOPE ("Verbs now, channels later"), after the disk-ROM budget (scratchpad/disk-rom-budget.md:
+        the 16 KB is about full of necessary code; D-FOREIGNBASIC needs ~900-2000 B, most of it the file-channel chain):
+        on a foreign BASIC this item delivers the statement / function verbs (FILES, KILL, NAME, COPY, DSKF, DSKI$ /
+        DSKO$, MKx$ / CVx, FORMAT), the error texts and MSX-DOS. The channel chain is D-FOREIGNCHAN (measure and price
+        first). The budget page also maps the shared .inc bodies (Joost: "code in a .inc ... only used from one
+        place"): which are single-use, which two ROMs both carry.

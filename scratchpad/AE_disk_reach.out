@@ -1,0 +1,165 @@
+BYTES BY ROOT COMBINATION (BIOS = $4010.. vectors, INIT = $4002, BASIC = hook_tab handlers, DOS = BDOS)
+    6063  BASIC
+    3181  DOS
+    2416  BASIC+DOS
+    2022  BASIC+BIOS+DOS+INIT
+     670  UNREACHED
+     644  BASIC+BIOS+DOS
+     495  BASIC+INIT
+     242  INIT
+     206  BASIC+DOS+INIT
+     188  (zero / pad)
+     139  BIOS
+      95  BASIC+BIOS
+      23  BASIC+BIOS+INIT
+
+LABELS BY ROOT SET, LARGEST FIRST (size to the next own label)
+
+[BASIC] 6075 B in 422 labels; largest:
+       98  $6D20  hk_dpload
+       85  $51DB  hk_lrset
+       78  $7E71  install_dos_env
+       67  $5291  hkf_ch
+       65  $6DD4  hkn_a
+       65  $7D31  dos_handoff_keep
+       60  $4AB9  bd_parse
+       59  $48FD  hk_chin
+       53  $56CE  hkc_differ
+       53  $5C86  frnd_calc
+       51  $52D7  hkf_item
+       51  $5F32  hsy_ok
+
+[DOS] 3271 B in 251 labels; largest:
+      117  $53AA  bdos_tab
+       68  $7F7C  k_7F7C
+       62  $7ACC  rrnd_pos_hl
+       52  $63C7  wrblk_shrink
+       51  $6376  fw_q1
+       51  $7941  dsm_found
+       48  $62BF  wrzer_body
+       47  $612A  wrblk_loop
+       44  $6342  fw_lp
+       44  $7B46  wrrnd_body
+       43  $6159  wrblk_room
+       42  $6444  k47b2_body
+
+[BASIC+DOS] 2477 B in 183 labels; largest:
+       65  $76DB  k47b2_at
+       55  $5ACC  dwf_ch
+       45  $532F  dsm_p1_post
+       43  $79D3  bdos_seqwrite_body
+       38  $726C  fd_choice
+       38  $7E46  wrseq_wr_writeback
+       37  $5A17  dout_write
+       37  $7A1B  bsw_m34_buffer
+       34  $5CBB  sdate_body
+       33  $6B87  fat_dir_patch
+       33  $7620  ws_walk
+       31  $45F7  swr_pos
+
+[BASIC+BIOS+DOS+INIT] 1991 B in 153 labels; largest:
+       68  $7CAF  br_p0in_tmpl
+       57  $4271  dskio_next
+       56  $7448  dpb_geo
+       52  $4C93  gdpb_popdone
+       50  $4F0F  fat_media
+       47  $685D  fat_mount
+       46  $7402  dsl_prompt
+       43  $66EA  dsb_dos
+       42  $669B  parse_disk_fcb
+       40  $4F4C  fmd_tab
+       40  $688C  fm_fatacc
+       37  $43A7  fdc_wp_attempt
+
+[UNREACHED] 677 B in 71 labels; largest:
+       63  $4CC7  fopen_fill_body
+       32  $7CFC  brb_iff
+       29  $7318  cc_dos
+       29  $7C5F  cinl_store
+       25  $6541  setrnd_body
+       21  $4D08  ffb_rcok
+       20  $7361  cinl_echo
+       20  $7C80  cinl_done
+       19  $4228  br_enaslt_tmpl
+       19  $75D1  fcb_dirloc
+       18  $7C3D  cinl_getchar
+       17  $4879  fx_chk
+
+[BASIC+BIOS+DOS] 644 B in 34 labels; largest:
+       82  $557C  choice_txt
+       73  $4E64  fmt_boot
+       60  $70F0  dskfmt_body
+       42  $715D  ft_40
+       36  $719C  fs_fat
+       28  $452F  fmt_sec
+       28  $7220  fmt_geo
+       26  $7143  ft_side
+       25  $71C0  fmt_track
+       21  $712C  fb_sec
+       21  $7187  fs_bpb
+       20  $71F4  ftk_loop
+
+[BASIC+INIT] 513 B in 29 labels; largest:
+       85  $40B4  set_ramad
+       58  $67CA  layout_rebuild
+       49  $4109  sr_store
+       33  $414A  build_resident
+       22  $4E4E  install_f37d
+       21  $7F67  p1_sel
+       18  $4380  install_hook
+       18  $447E  install_p1blit
+       18  $787E  install_res_print
+       17  $7851  wa_seg_set_tmpl
+       16  $77AB  p1_patch
+       14  $7839  pb_flip
+
+[INIT] 234 B in 11 labels; largest:
+       79  $6747  hook_tab
+       31  $5FAE  ig_init
+       28  $672B  ibh_lp
+       22  $6715  install_basic_hooks
+       21  $6812  sw_put
+       14  $6804  sltwrk_pub
+       13  $5BE2  ig_dpb
+        9  $5F9F  init_gate
+        6  $4034  init
+        6  $5FA8  ig_out
+        5  $5BEF  igd_put
+
+[BASIC+DOS+INIT] 206 B in 15 labels; largest:
+       31  $7BB0  conout_body
+       26  $4F86  co_ctl
+       25  $5476  lstout_body
+       22  $7BCF  conout_not_dispatch
+       19  $5072  co_ctl2
+       15  $73C4  conout_dirio_out
+       15  $7C0E  const_body
+       14  $7BE6  conout_tab_loop
+       13  $7BF4  dirio_in_body
+        9  $7355  cc_break
+        8  $5085  co_c
+        3  $508D  co_brk
+
+[BIOS] 139 B in 8 labels; largest:
+       28  $5E10  basent_body
+       26  $5E2C  bb_mark
+       20  $5E46  basent_tramp
+       19  $5E5A  bt_keep
+       18  $7F41  dc_unk
+       14  $7F59  gdp_ext
+       10  $4DDC  dskchg_body
+        4  $44F4  choice
+
+[BASIC+BIOS] 97 B in 8 labels; largest:
+       26  $5E7B  fat_fits
+       15  $4FA2  dskio_ext
+       15  $5BF4  dxe_wrap
+       14  $5E6D  basent_tramp_end
+        8  $5E95  ffit_cl
+        7  $4FB1  dxe_bad
+        7  $5E9D  ffit_cld
+        5  $5C03  dxw_bad
+
+[BASIC+BIOS+INIT] 23 B in 2 labels; largest:
+       13  $5507  dpb_copy
+       10  $4C66  getdpb

@@ -1,0 +1,78 @@
+disk ROM 16384 B: 16156 B in labelled code/data, 212 B zero runs (pads, incl. the $7FC0 FDC window)
+
+BY SOURCE FILE
+   10046  disk/kernel.asm
+    1813  disk/fat.asm
+    1025  disk/runtime.asm
+     890  basic/fat-prim-body.inc
+     863  disk/driver.asm
+     416  ?
+     320  disk/init.asm
+     205  disk/pageenv.asm
+     119  basic/sv-bsvdisk.inc
+     104  basic/fatio-body.inc
+      76  basic/fat-delete-body.inc
+      71  basic/fatiow-body.inc
+      56  basic/sv-savdisk.inc
+      42  basic/pdfcb-body.inc
+      40  basic/fatfits-body.inc
+      31  basic/tokpay-body.inc
+      20  basic/sv-diskwr.inc
+      19  basic/fatiocreate-body.inc
+
+BY FEATURE FAMILY (label-name prefixes; rough)
+    7084  other / unclassified
+    3005  MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)
+    1831  BASIC hook handlers (hk_*)
+    1484  FAT / directory engine (fat_*, dir*, img_*, clus*)
+    1105  disk driver / FDC (fdc_*, dskio_*, dsk*, phydio)
+     924  boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)
+     400  FORMAT (fmt*, choice, dfmt)
+     323  BASIC channel / file statement engine (copy, files, field, get/put, load/save)
+
+LARGEST 45 LABELLED SPANS
+    117  $53AA  bdos_tab                     disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     93  $6D25  fname_expr                   ?  [FAT / directory engine (fat_*, dir*, img_*, clus*)]
+     85  $51DB  hk_lrset                     disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     81  $557C  choice_txt                   disk/kernel.asm  [FORMAT (fmt*, choice, dfmt)]
+     79  $6747  hook_tab                     disk/kernel.asm  [other / unclassified]
+     78  $7E71  install_dos_env              disk/runtime.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     76  $40B4  set_ramad                    disk/init.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     73  $4E64  fmt_boot                     disk/kernel.asm  [FORMAT (fmt*, choice, dfmt)]
+     68  $7CAF  br_p0in_tmpl                 disk/runtime.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     67  $5291  hkf_ch                       disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     65  $76DB  k47b2_at                     disk/kernel.asm  [FAT / directory engine (fat_*, dir*, img_*, clus*)]
+     65  $6DD4  hkn_a                        disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     65  $7D31  dos_handoff_keep             disk/runtime.asm  [other / unclassified]
+     63  $4CC7  fopen_fill_body              disk/fat.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     62  $7ACC  rrnd_pos_hl                  disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     60  $70F0  dskfmt_body                  disk/kernel.asm  [disk driver / FDC (fdc_*, dskio_*, dsk*, phydio)]
+     60  $4AB9  bd_parse                     disk/fat.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     59  $48FD  hk_chin                      disk/fat.asm  [BASIC hook handlers (hk_*)]
+     58  $67CA  layout_rebuild               disk/kernel.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     56  $7448  dpb_geo                      disk/kernel.asm  [other / unclassified]
+     55  $5ACC  dwf_ch                       disk/kernel.asm  [other / unclassified]
+     53  $56CE  hkc_differ                   disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     53  $5C86  frnd_calc                    disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     52  $63C7  wrblk_shrink                 disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     52  $4C93  gdpb_popdone                 disk/fat.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     51  $5F32  hsy_ok                       disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     51  $52D7  hkf_item                     disk/kernel.asm  [BASIC hook handlers (hk_*)]
+     51  $6376  fw_q1                        disk/kernel.asm  [other / unclassified]
+     51  $7941  dsm_found                    disk/kernel.asm  [other / unclassified]
+     50  $4F0F  fat_media                    disk/kernel.asm  [FAT / directory engine (fat_*, dir*, img_*, clus*)]
+     49  $4109  sr_store                     disk/init.asm  [other / unclassified]
+     48  $62BF  wrzer_body                   disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     48  $50F8  bsv_open                     basic/sv-bsvdisk.inc  [other / unclassified]
+     47  $612A  wrblk_loop                   disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     47  $5660  fmg_nib                      disk/kernel.asm  [other / unclassified]
+     47  $685D  fat_mount                    basic/fat-prim-body.inc  [FAT / directory engine (fat_*, dir*, img_*, clus*)]
+     47  $707A  br6_tmpl                     disk/kernel.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     46  $7402  dsl_prompt                   disk/kernel.asm  [disk driver / FDC (fdc_*, dskio_*, dsk*, phydio)]
+     46  $4B65  br2_tmpl                     disk/fat.asm  [boot / INIT / DOS environment (init*, boot*, install*, br*, int_h*)]
+     45  $664A  dk_disk                      disk/kernel.asm  [other / unclassified]
+     44  $7B46  wrrnd_body                   disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     44  $6342  fw_lp                        disk/kernel.asm  [other / unclassified]
+     43  $6159  wrblk_room                   disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
+     43  $66EA  dsb_dos                      disk/kernel.asm  [disk driver / FDC (fdc_*, dskio_*, dsk*, phydio)]
+     43  $79D3  bdos_seqwrite_body           disk/kernel.asm  [MSX-DOS BDOS kernel (k_*, bdos_*, canonical entries)]
