@@ -1,0 +1,43 @@
+== VG-8020 + our disk ROM
+  ERROR 5
+  Illegal function call
+  Ok
+  10 ERROR 70
+  RUN
+  Disk offline in 10
+  Ok
+  PRINT DSKF(9)
+  Unprintable error
+  Ok
+  ÿ
+  color  auto   goto   list   run
+== zerobas REPACK_DISK
+  ERROR 5
+  Illegal function call
+  ZB
+  10 ERROR 70
+  RUN
+  Disk offline in 10
+  ZB
+  PRINT DSKF(9)
+  Bad drive name
+  ZB
+  ÿ
+  color  auto   goto   list   run
+== VG-8020 + our disk ROM: ERROR 69
+  23430 Bytes free
+  Ok
+  ÿ
+  color  auto   goto   list   run
+== zerobas: ERROR 69
+  Disk I/O error
+  ZB
+  ÿ
+  color  auto   goto   list   run
+== VG-8020 + our disk ROM: ERROR 69 (typed later)
+  Copyright 1983 by Microsoft
+  23430 Bytes free
+  Ok
+  ERROR 69
+  Disk I/O error
+  color  auto   goto   list   run

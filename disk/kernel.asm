@@ -5819,9 +5819,7 @@ hk_dskf:
                 ld      a, e                ; D-DSKIB: the drive DSKF named -- fat_mount's
                 ld      (DK_FCB_DRV), a     ; drv_select prompts for B: (2) or back to A:
                 call    fat_count_free      ; DE = free clusters (D-DSKFLOCAL)
-                ld      (FAC + 2), de       ; the answer: an integer in DAC, as BASIC reads it
-                ld      hl, 0
-                ld      (FAC), hl
+                ld      (FAC + 2), de       ; the answer: an integer in DAC+2 -- all BASIC reads for VALTYP 2
                 ld      a, 2
                 ld      (FACTYP), a         ; VALTYP 2
                 jp      hk_fn_exit
@@ -5902,36 +5900,42 @@ hk_cv:
 ; 💰 D-DSKFMT carve 28 (2026-11-10): "Disk " once, then the code's suffix -- the
 ; (code - 66)-th 0-terminated string after it; 67 is not a disk message (an empty one
 ; holds its place). No pointer table.
+; 🏗️ D-FOREIGNBASIC step 3a (2026-12-03): MS-BASIC's convention on any BASIC -- the code in E; after the hook BASIC
+; prints the E-th 0-terminated string from HL (measured: scratchpad/AE_fberrp.out). A code printed here returns
+; E := 0, HL := $FB23 (the second interface's drive count: 0 with one -- scratchpad/AE_fbdrvtbl.out), an empty
+; string; any other code returns with E / HL as they came (BASIC prints its own). zerobas (sub/errmsg.asm) reads E.
 hk_errp:
+                ld      a, e
                 sub     66
                 cp      70 - 66 + 1
-                jr      nc, hke_no          ; not 66..70
+                ret     nc                  ; not 66..70: E / HL untouched
                 cp      67 - 66
-                jr      z, hke_no           ; 67: not ours
+                ret     z                   ; 67: not ours
                 ld      b, a
                 inc     b
                 ld      hl, dk_disk
                 call    hke_pr              ; "Disk "; HL = the first suffix
 hke_skip:
                 dec     b
-                jr      z, hke_pr
+                jr      z, hke_last
 hke_skp1:
                 ld      a, (hl)
                 inc     hl
                 or      a
                 jr      nz, hke_skp1
                 jr      hke_skip
+hke_last:
+                call    hke_pr              ; the suffix; A = 0
+                ld      e, a                ; E := 0
+                ld      hl, $FB23           ; -> a 0 byte: BASIC prints nothing more
+                ret
 hke_pr:
                 ld      a, (hl)
                 inc     hl
                 or      a
-                scf                         ; printed: CF=1 (SCF leaves Z alone)
                 ret     z
                 call    CHPUT
                 jr      hke_pr
-hke_no:
-                xor     a                   ; CF=0: not ours
-                ret
 dk_disk:        db      "Disk ", 0
                 db      "full", 0           ; 66 (D-DISKFULL; CF-3300 text, disk_probe_diskfull.py)
                 db      0                   ; 67: not a disk message

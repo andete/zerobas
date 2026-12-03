@@ -274,3 +274,31 @@
           zerobas REPACK_DISK: 706 / 707 / Bad drive name / Illegal function call / 706, as before the change.
         (Predicted: hit, but for DSKF(9) on the VG-8020 -- I expected "Bad drive name" and forgot H.ERRP.) The disk
         ROM's date question on a non-booting disk (D-STEP7DATE, as both references) needs a RETURN first in these runs.
+      📏 **H.ERRP's ANSWER (2026-12-03)** -- MS-BASIC enters H.ERRP with E = the error code (and HL = $3D75); after a plain
+        return it prints the E-th 0-terminated string counted FROM 0 at HL: our handler, HL := $9E00 = "X0",0,"X1",0,
+        "X2",0 in RAM, E := 1 -> `ERROR 62` prints X1; E := 2 -> X2; HL := a one-string table with E left at 62 prints
+        nothing (it walks 62 strings into RAM) -- for ERROR 5 too, so HL is always the table ([`AE_fberrp.out`](../../scratchpad/AE_fberrp.out); predicted
+        "HL = the text": MISSED, it is a TABLE + E). So a disk ROM answers a disk code by HL := its message, E := 0 --
+        in RAM (page 1 is BASIC again when it prints). FBUFFR is NOT usable: the text put there prints as nothing,
+        direct and `in 10` alike -- BASIC overwrites it first (predicted "intact": MISSED). What works: the handler
+        PRINTS its own text (CHPUT $00A2 from the disk ROM) and returns E := 0, HL -> a 0 byte (an empty string):
+        `ERROR 62` -> "Bad drive name", `10 ERROR 62` + RUN -> "Bad drive name in 10" ([`AE_fberrp.out`](../../scratchpad/AE_fberrp.out); predicted:
+        hit). No message buffer -- one zero byte in a RAM cell the disk ROM owns. zerobas then calls H.ERRP the same
+        way (E = the code) and prints the E-th string at HL after it.
+        ➡️ STEP 3a PLAN (the error route): disk ROM hk_errp (kernel.asm; prints 66 / 68..70 through CHPUT) takes the code
+          from E (MS-BASIC's), and after printing returns E := 0, HL -> a 0 byte (a disk-ROM RAM cell zeroed first, e.g.
+          DISKOP_ERR); not ours: E / HL untouched (MS-BASIC prints from its own table). ~10 B more in a region with 2 left:
+          a carve first. zerobas: the sub ROM's errmsg tenant calls H_ERRP with A = the code today and reads CF; it
+          sets E := the code too and reads "E came back 0" as printed (its page 1 was 25 B on 2026-12-03).
+      ✅ **STEP 3a DONE (2026-12-03): H.ERRP, MS-BASIC's way, on both BASICs** (scratchpad/errp_edit.py): hk_errp takes the
+        code from E; a code it hosts (66, 68..70) is printed through CHPUT, then E := 0 and HL := $FB23 (the second
+        interface's drive count, 0 on both hosts with one interface: [`AE_fbdrvtbl.out`](../../scratchpad/AE_fbdrvtbl.out) -- Tcl wrote byte $87 as
+        UTF-8 `c2 87` there); others return untouched. Room: hk_dskf no longer zeroes DAC+0..1 (VALTYP 2 reads DAC+2
+        only), the not-ours exits are `ret nc` / `ret z`, and hke_pr's `scf` went (no caller of drv_select /
+        dsl_prompt / fcb_drv reads that carry -- checked); the $75A5 pad 2 -> 4. zerobas: sub/errmsg.asm em_offer passes
+        E = the code and reads "E came back 0" (sub page 1 25 -> 23 B).
+        MEASURED ([`AE_errp_both.out`](../../scratchpad/AE_errp_both.out)): VG-8020 + our disk ROM -- `ERROR 69` "Disk I/O error", `10 ERROR 70` +
+        RUN "Disk offline in 10", `ERROR 5` "Illegal function call"; zerobas the same. DSKF(9)'s 62 is still
+        "Unprintable error" on the VG-8020: 60..65's texts are zerobas's (sub/errmsg.asm em_table), not the disk ROM's
+        -- moving them was measured not to fit (90 B, D-NODISKERRTXT). ➡️ For a foreign BASIC the disk ROM must host
+        60..65 too: room first.

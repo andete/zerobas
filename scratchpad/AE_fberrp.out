@@ -1,0 +1,42 @@
+== --errp-text 'Bad drive name' (HL := it, E unchanged): ERROR 62 / ERROR 5 / PRINT 3
+  28815 Bytes free
+  Ok
+  ERROR 62
+  Ok
+  ERROR 5
+  Ok
+  PRINT 3
+   3
+  Ok
+== --errp-text 'X0|X1|X2' --errp-e 1: ERROR 62
+  Ok
+  ERROR 62
+  X1
+== --errp-text 'X0|X1|X2' --errp-e 2: ERROR 62
+  Ok
+  ERROR 62
+  X2
+== H.ERRP: 'Bad drive name' at FBUFFR $F7C5, E := 0 -- direct ERROR 62, then a program line
+  28815 Bytes free
+  Ok
+  ERROR 62
+  Ok
+  10 ERROR 62
+  RUN
+   in 10
+  Ok
+  PRINT 3
+   3
+  Ok
+== H.ERRP prints 'Bad drive name' itself, then E := 0 / HL -> a 0 byte
+  28815 Bytes free
+  Ok
+  ERROR 62
+  Bad drive name
+  Ok
+  10 ERROR 62
+  RUN
+  Bad drive name in 10
+  Ok
+  PRINT 3
+   3

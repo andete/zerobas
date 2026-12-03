@@ -94,9 +94,14 @@ em_scan:
                 ; A is still ERRFLG: the walk's `cp (hl)`, `ld r,(hl)`, `inc` and
                 ; `djnz` never write it. hk_errp reads A only.
 em_offer:
-                or      a                   ; CF clear = not handled
+                ; D-FOREIGNBASIC step 3a (2026-12-03): MS-BASIC's convention -- the code in E, and a disk ROM that printed
+                ; it hands back E = 0 (and HL -> an empty string, which MS-BASIC prints; we need not). A bare `ret`
+                ; leaves E the code.
+                ld      e,a
                 call    H_ERRP
-                ret     c                   ; the disk ROM printed it
+                ld      a,e
+                or      a
+                ret     z                   ; the disk ROM printed it
                 ld      de,em_unprintable   ; not one of ours -- 26..49, 65..255, and
                                             ; anything else main routes here. It
                                             ; CANNOT decline (see the header), so it

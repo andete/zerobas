@@ -1,0 +1,15 @@
+  ok   n.name   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   k.kill   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   f.files  zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   l.load   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   s.save   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   d.dski   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   d.dsko   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   c.copy   zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   b.bload  zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   m.merge  zb='ERR 70 AT 20'                 want='ERR 70 AT 20'
+  ok   m.68     zb='Disk write protected in 10'   want='Disk write protected in 10'
+  ok   m.69     zb='Disk I/O error in 10'         want='Disk I/O error in 10'
+  ok   m.70     zb='Disk offline in 10'           want='Disk offline in 10'
+13 rows, 0 diverge: none
+refcache: 0 hit, 13 miss, 13 stored
