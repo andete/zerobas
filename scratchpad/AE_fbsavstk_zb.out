@@ -1,0 +1,33 @@
+/opt/homebrew/bin/openmsx -machine C-BIOS_MSX1_EU_REPACK_NODISK -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_o_0ylomn/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_o_0ylomn/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 3', 'MARK 3 4', 'MARK end 6']
+#00 line boot RUNC    A=C3 F=60 BC=0000 DE=FC88 HL=FECB IX=41FF SAVSTK=F09E SP=F08A VT=00 (HL)=f701ff41c9c9c9c9 DAC=0000000000000000
+#01 line    0 FILE    A=B7 F=A4 BC=00B7 DE=694E HL=FE7B IX=41A5 SAVSTK=F09E SP=F090 VT=00 (HL)=f701a541c9f701ed DAC=0000000000000000
+#02 line    1 FILE    A=B7 F=A4 BC=00B7 DE=694E HL=FE7B IX=41A5 SAVSTK=F09E SP=F090 VT=00 (HL)=f701a541c9f701ed DAC=0000000000000000
+#03 line    2 RUNC    A=00 F=44 BC=000A DE=F439 HL=FECB IX=41FF SAVSTK=F09E SP=F086 VT=00 (HL)=f701ff41c9c9c9c9 DAC=0000000000000000
+#04 line    3 RUNC    A=10 F=42 BC=104E DE=73C1 HL=FECB IX=41FF SAVSTK=F09E SP=F088 VT=00 (HL)=f701ff41c9c9c9c9 DAC=0000000000000000
+#05 line    3 FILE    A=B7 F=A4 BC=0000 DE=694E HL=FE7B IX=41A5 SAVSTK=F085 SP=F077 VT=02 (HL)=f701a541c9f701ed DAC=4110000000000000
+SCREEN
+  zerobas version 0.1
+  clean-room MSX1 BASIC
+
+  ZB
+  FILES
+  Syntax error
+  ZB
+  FILES
+  Syntax error
+  ZB
+  10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:P
+  RINT "END"
+  RUN
+  Syntax error in 10
+  ZB
+  ÿ
+
+
+
+
+
+
+
+  color  auto   goto   list   run

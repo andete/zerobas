@@ -42,6 +42,8 @@ ap.add_argument("--getp-table", default=None, choices=("plain", "n4"), help="H.G
                 "return, n4: drop 4, page 1 := BASIC, ret")
 ap.add_argument("--frame", action="store_true", help="H.FILE := jp $9D00, a RAM stub: SP -> $9DF0, then RST 30h "
                 "(CALLF) to the handler as a hook would -- the logged SP minus $9DF0's is the BIOS's CALLF frame")
+ap.add_argument("--newstt-text", default=None, help="--fmode savstk: HL := $9F80, these HEX bytes copied there (a tokenised "
+                "statement text, e.g. 3A9122512200 = ':PRINT \"Q\"'), not the entry HL")
 ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
                 "set (1) or clear (0) -- the rest as entered")
 ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error", "savstk"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
@@ -78,7 +80,8 @@ if a.frame:
     asm += ["fstub:", "  ld ($9DF0), sp", "  rst $30", "fslot:", "  db 0", f"  dw e{fi}", "  ret", "fstub_end:"]
 asm += ["rec:",
         "  ld (REC), a", "  pop af", "  ld (REC + 7), hl", "  push af", "  pop hl", "  ld (REC + 1), hl",
-        "  ld (REC + 3), bc", "  ld (REC + 5), de", "  ld (REC + 9), ix", "  ld (REC + 11), iy", "  ld (REC + 13), sp",
+        "  ld (REC + 3), bc", "  ld (REC + 5), de", "  ld (REC + 9), ix", "  ld hl, ($F6B1)", "  ld (REC + 11), hl",
+        "  ld (REC + 13), sp",   # (REC + 11: SAVSTK $F6B1 -- IY inside a CALLF is the BIOS's, not the caller's)
         "  ld a, (CNT)", "  cp 64", "  jr nc, rdone",
         "  ld l, a", "  ld h, 0", "  add hl, hl", "  add hl, hl", "  add hl, hl", "  add hl, hl", "  add hl, hl",
         "  ld de, LOG", "  add hl, de", "  ex de, hl", "  inc a", "  ld (CNT), a",
@@ -132,10 +135,14 @@ if a.set is not None:
                 "  scf" if sc else "  or a", "  ret", "rnset:"]
 if a.finish >= 0:
     # the trampoline runs from RAM ($9F00): it switches page 1, which holds this code
-    asm += ["fin:", "  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
+    if a.newstt_text:
+        nb = bytes.fromhex(a.newstt_text)
+        asm += ["ntext:"] + [f"  db {b}" for b in nb] + ["ntext_end:"]
+    asm += ["fin:"] + (["  ld hl, ntext", "  ld de, $9F80", "  ld bc, ntext_end - ntext", "  ldir"] if a.newstt_text else []) + ["  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
             "tramp:"] + (["  ld hl, ($F6B1)", "  ld sp, hl"] if a.fmode == "savstk" else
                          ["  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl"]) + [
-            "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", f"  ld de, {a.ret_hladd}",
+            "  in a, ($A8)", "  and $F3", "  out ($A8), a",
+            "  ld hl, $9F80" if a.newstt_text else "  ld hl, (REC + 7)", f"  ld de, {a.ret_hladd}",
             "  add hl, de"] + ([f"  ld a, {a.ret_a}"] if a.ret_a is not None else []) + ["  ei",
             {"newstt": "  jp $4601", "savstk": "  jp $4601", "ret": "  ret", "error": f"  ld e, {a.err}\n  jp $406F"}[a.fmode], "tramp_end:"]
     if a.dac_str is not None:
@@ -186,7 +193,7 @@ for k, ln in enumerate(a.line):
 tl.append(f'after time {t} {{ puts $::f "MARK end [debug read memory 0x{CNT:04X}]"; '
           f'puts $::f "LOG [debug read_block memory 0x{LOG:04X} 2048]"; ' + (
           f'puts $::f "DUMP [debug read_block memory {a.dump.split(":")[0]} {a.dump.split(":")[1]}]"; ' if a.dump else '') + \
-          f'puts $::f "SCREEN"; puts $::f [get_screen]; '
+          f'puts $::f "SCREEN"; puts -nonewline $::f [debug read_block VRAM 0 960]; '
           f'close $::f; exit }}')
 # a callback that throws never reaches its `exit`: catch each step above (they write the file), and a fallback exit
 tl[-1] = tl[-1].replace("{ puts", "{ if {[catch { puts", 1).replace("; close $::f; exit }", " } err]} { puts $::f \"TCLERR $err\" }; close $::f; exit }")
@@ -209,7 +216,8 @@ if b"\nDUMP " in txt:
 else:
     j0 = j
 logb = txt[i:j0]
-screen = txt[j + 8:].decode("latin1")
+raw = txt[j + 8:j + 8 + 960]   # SCREEN 0's name table at VRAM 0, 40 a row (get_screen threw on zerobas's machine)
+screen = "\n".join(raw[r:r + 40].decode("latin1").rstrip() for r in range(0, len(raw), 40))
 cnt = int(marks[-1].split()[-1])
 bounds = [(int(m.split()[2]), m.split()[1]) for m in marks]
 print("MARKS", marks)
@@ -218,7 +226,7 @@ for n in range(min(cnt, 64)):
     line_no = max([k for c, k in bounds if c <= n and k != "end"] or ["boot"], key=lambda x: (x != "boot", x))
     w = lambda o: r[o] | r[o + 1] << 8  # noqa: E731
     print(f"#{n:02d} line {line_no:>4} {hooks[r[0]][0]:<7} A={r[2]:02X} F={r[1]:02X} BC={w(3):04X} DE={w(5):04X} "
-          f"HL={w(7):04X} IX={w(9):04X} IY={w(11):04X} SP={w(13):04X} VT={r[15]:02X} (HL)={r[16:24].hex()} "
+          f"HL={w(7):04X} IX={w(9):04X} SAVSTK={w(11):04X} SP={w(13):04X} VT={r[15]:02X} (HL)={r[16:24].hex()} "
           f"DAC={r[24:32].hex()}")
 print("SCREEN")
 print(screen)

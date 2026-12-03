@@ -99,7 +99,7 @@ fch_mode_class equ 04F7CH
 field_item equ 072F6H
 tgt_store_desc equ 05BC7H
 req_letter equ 04100H
-var_str_type equ 04646H
+var_str_type equ 04654H
 tgt_parse_req equ 05298H
 tgt_desc equ 0477DH
 skip_eq equ 04244H

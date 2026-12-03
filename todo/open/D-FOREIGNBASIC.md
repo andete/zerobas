@@ -193,3 +193,24 @@
             then the error route (H.ERRP) and the disk messages.
         (4) the channel chain (H.PARD .. H.GETP ..), still unmeasured past H.GETP.
         The disk ROM stays 16 KB (Joost): each handler's rewrite is priced against its current body.
+      📏 **SAVSTK AT A HOOK, BOTH HOSTS (2026-12-03)** -- xfbhook.py now logs SAVSTK ($F6B1) where it logged IY (a CALLF
+        target's IY is the BIOS's): at H.FILE, direct mode and inside a program, SAVSTK is $F09E / $F085 on the
+        VG-8020 AND on zerobas -- the anchor already agrees (D-WSZERO S8's re-homing) -- but the handler's SP is
+        $F094 / $F07B on the VG-8020 and $F090 / $F077 on zerobas: zerobas's hook call site is 2 words deeper
+        ([`AE_fbsavstk_both.out`](../../scratchpad/AE_fbsavstk_both.out)). The SAVSTK exit does not care; a FUNCTION hook's count does, so zerobas must
+        call the function hooks at MS-BASIC's depth.
+        ⚠️ FOR STEP (1): zerobas's exec_stmt ends a line by `ret z` to its line driver (basic/interp.asm es_disp);
+        MS-BASIC's NEWSTT goes on to the next line itself. So $4601 cannot be `jp exec_stmt` with SP = SAVSTK: it
+        needs the run loop's own continuation (next line in a program, the prompt in direct mode) without a return
+        word -- read run_prog / dispatch_line first.
+      ✅ **STEP 1a DONE (2026-12-03): NEWSTT at $4601** (basic/vars.asm, pinned in front of var_name_key; scratchpad/
+        newstt_edit.py): `call exec_stmt` -- a ':' goes on, the line's end `ret`s back here -- then `jp rp_ran`
+        (basic/program.asm, just after rp_run's own `call exec`; direct and run mode both pass there with SP =
+        SAVSTK). 14 B of the pad before $475A (174 -> 160). MEASURED (xfbhook.py `--newstt-text`: H.FILE's handler
+        SP := (SAVSTK), HL := a tokenised `:PRINT "Q"` + a 0000 line link in RAM, `jp $4601`): Q and the prompt, and
+        the next line runs, on the VG-8020 AND zerobas ([`AE_newstt_both.out`](../../scratchpad/AE_newstt_both.out); predicted: hit). Learned: MS-BASIC's
+        NEWSTT follows the line LINK after a line's end byte (random bytes there: "Syntax error in 0"); zerobas's
+        uses CURLINE -- the same for any HL inside BASIC's own text, which is all a handler passes. The same test
+        through H.FILE's real entry HL is "Syntax error" on zerobas ([`AE_fbsavstk_zb.out`](../../scratchpad/AE_fbsavstk_zb.out)): zerobas still enters H.FILE
+        with HL = the hook cell -- step 3's call-site change. (The probe now reads SCREEN 0's name table from VRAM:
+        openMSX's get_screen threw "can't read u" on zerobas's machine.)

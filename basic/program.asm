@@ -652,6 +652,7 @@ rp_trapchk:                                 ; interrupt-trap dispatch point (T1)
                 ; here, it would count a deferred `X ON` twice at a line start.
 rp_run:
                 call    exec                ; run line (may set flags or hand off)
+rp_ran:                                     ; (NEWSTT $4601 goes on here too: basic/vars.asm)
                 ld      a,(ENDFLAG)
                 or      a
                 ret     nz                  ; END / STOP

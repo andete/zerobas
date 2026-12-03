@@ -99,6 +99,17 @@ iic_no:
                 or      a                    ; CF clear
                 ret
 
+; --- NEWSTT ($4601, MSX2 TH ch.2): the next statement, for code outside BASIC -------------------------------
+; D-FOREIGNBASIC step 1a (2026-12-03): a Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the
+; statement (its ':' or the line's end), `jp $4601` -- measured on the VG-8020 (scratchpad/AE_fbsavstk_vg.out: a FOR
+; loop across FILES intact). zerobas's SAVSTK is the SP rp_run makes its `call exec` at (direct and run mode), and
+; exec_stmt ends a line by `ret z`: so CALL it, and go on at rp_ran as rp_run does. CLEAN-ROOM: the address and the
+; contract are the TH's and the black-box measurement's; own code.
+                ds      $4601 - $, $00
+newstt:
+                call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
+                jp      rp_ran              ; basic/program.asm: as after rp_run's own `call exec`
+
 ; --- var_name_key: parse a variable name at (HL) -> key in BC ---------------
 ; in:  HL = cursor at the first name char (guaranteed a letter).
 ; out: B = name0 (upcased), C = name1 (upcased letter / digit, or 0). HL is
