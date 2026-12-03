@@ -1,0 +1,4 @@
+none => 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 | hooks: RUNC 
+OPEN "CRT:" FOR OUTPUT AS 1 => 02 ff ff 00 fd ff ff 00 00 ff ff 00 00 ff ff 00 | hooks: RUNC PARD NOFO FOPEN 
+OPEN "LPT:" FOR OUTPUT AS 1 => 02 ff ff 00 fe ff ff 00 00 ff ff 00 00 ff ff 00 | hooks: RUNC PARD NOFO FOPEN 
+OPEN "CRT:" FOR OUTPUT AS 2 => 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 | hooks: RUNC PARD NOFO ERRP 

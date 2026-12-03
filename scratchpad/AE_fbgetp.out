@@ -1,0 +1,2 @@
+plain | RUNC PARD NOFO FOPEN GETP ERRP GETP ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | PRINT #1,"Z" | Internal error | Ok | CLOSE | Internal error | | log: 00 ff 00 00 ff ff 00 00 ff ff 00 00
+n4 | RUNC PARD NOFO FOPEN GETP ERRP GETP ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | PRINT #1,"Z" | Syntax error | Ok | CLOSE | Syntax error | | log: 00 ff 00 00 ff ff 00 00 ff ff 00 00

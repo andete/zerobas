@@ -1,0 +1,12 @@
+A=0 HL+=0 CY=0 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=0 HL+=0 CY=1 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=0 HL+=2 CY=0 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |
+A=0 HL+=2 CY=1 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |
+A=1 HL+=0 CY=0 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=1 HL+=0 CY=1 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=1 HL+=2 CY=0 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |
+A=1 HL+=2 CY=1 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |
+A=8 HL+=0 CY=0 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=8 HL+=0 CY=1 | hooks: RUNC PARD ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Bad file name |
+A=8 HL+=2 CY=0 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |
+A=8 HL+=2 CY=1 | hooks: RUNC PARD NODE NOFO FOPEN |  OPEN "A:X" FOR OUTPUT AS 1 | Ok |

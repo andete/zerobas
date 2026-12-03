@@ -31,7 +31,17 @@ ap.add_argument("--at", type=float, default=12.0)
 ap.add_argument("--step", type=float, default=4.0)
 ap.add_argument("--finish", type=int, default=-1, help="H.FILE only: after the record, drop N stack words, page 1 := "
                 "slot 0, HL := the entry HL, EI, jp NEWSTT ($4601, MSX2 TH) -- the words are never READ")
-ap.add_argument("--fhook", default="FILE", help="the hook --finish applies to")
+ap.add_argument("--fhook", default="FILE", help="the hook --finish / --set applies to")
+ap.add_argument("--ret-a", type=int, default=None, help="--finish ret: A := this before the ret")
+ap.add_argument("--ret-hladd", type=int, default=0, help="--finish: HL := entry HL + this")
+ap.add_argument("--also", action="append", default=[], help="HOOK:N:A:HLADD -- another hook that leaves like "
+                "--finish ret: drop N, page 1 := BASIC, HL := entry HL + HLADD, A := A (-1: as entered), ret")
+ap.add_argument("--dump", default=None, help="ADDR:LEN of RAM (>= $8000) to print at the end")
+ap.add_argument("--getp-table", default=None, choices=("plain", "n4"), help="H.GETP answers HL = $9E00, a RAM table "
+                "of 16 words -> stubs at $9E20 + 5k that log k (count $9EA0, list $9EA1..) and ret; plain: a normal "
+                "return, n4: drop 4, page 1 := BASIC, ret")
+ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
+                "set (1) or clear (0) -- the rest as entered")
 ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
 ap.add_argument("--err", type=int, default=53)
 ap.add_argument("--dac-str", default=None, help="before leaving: a string of these HEX bytes -- FRETOP -= len, the bytes "
@@ -48,7 +58,7 @@ hooks = [h for h in HOOKS if h[0] not in a.skip]
 
 asm = [f"LOG equ ${LOG:04X}", f"CNT equ ${CNT:04X}", f"REC equ ${REC:04X}", "VALTYP equ $F663", "DAC equ $F7F6",
        "  org $4000", '  db "AB"', "  dw init", "  ds 12, 0",
-       "init:", "  xor a", "  ld (CNT), a",
+       "init:", "  xor a", "  ld (CNT), a", "  ld ($9EA0), a",
        "  in a, ($A8)", "  rrca", "  rrca", "  and 3", "  ld c, a        ; our slot (slot 1, not expanded on this host)"]
 for i, (name, cell) in enumerate(hooks):
     asm += [f"  ld hl, ${cell:04X}", f"  ld de, e{i}", "  call claim"]
@@ -68,14 +78,55 @@ asm += ["rec:",
         "  ld hl, (REC + 7)", "  ld a, h", "  cp $80", "  jr c, rnoram", "  ld bc, 8", "  ldir", "  jr rdac",
         "rnoram:", "  ld b, 8", "  xor a", "rz:", "  ld (de), a", "  inc de", "  djnz rz",
         "rdac:", "  ld hl, DAC", "  ld bc, 8", "  ldir",
-        "rdone:"] + ([f"  ld a, (REC)", f"  cp {[h[0] for h in hooks].index(a.fhook)}", "  jr z, fin"] if a.finish >= 0 else []) + [
+        "rdone:"] + ([f"  ld a, (REC)", f"  cp {[h[0] for h in hooks].index(a.fhook)}", "  jp z, fin"] if a.finish >= 0 else []) + [
         "  ld bc, (REC + 3)", "  ld de, (REC + 5)", "  ld hl, (REC + 1)", "  push hl", "  pop af",
         "  ld hl, (REC + 7)", "  ret"]
+for k, spec in enumerate(a.also):
+    parts = spec.split(":")
+    hn, n, av, ha = parts[:4]
+    store = len(parts) > 4 and parts[4] == "blk"     # (HL)+0 := E (the mode), (HL)+4 := D (the device)
+    i = asm.index("rdone:") + 1
+    asm[i:i] = ["  ld a, (REC)", f"  cp {[h[0] for h in hooks].index(hn)}", f"  jp z, also{k}"]
+    asm += [f"also{k}:", f"  ld hl, at{k}", "  ld de, $9F00", f"  ld bc, at{k}_end - at{k}", "  ldir", "  jp $9F00",
+            f"at{k}:"] + (["  ld hl, (REC + 7)", "  ld de, (REC + 5)", "  ld (hl), e", "  inc hl", "  inc hl",
+                            "  inc hl", "  inc hl", "  ld (hl), d"] if store else []) + ["  ld hl, (REC + 13)", f"  ld de, {2 * int(n)}", "  add hl, de", "  ld sp, hl",
+            "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", f"  ld de, {int(ha)}",
+            "  add hl, de", "  ld bc, (REC + 3)", "  ld de, (REC + 5)"] + \
+           ([f"  ld a, {int(av)}"] if int(av) >= 0 else ["  ld a, (REC + 2)"]) + ["  ei", "  ret", f"at{k}_end:"]
+if a.getp_table:
+    gi = [h[0] for h in hooks].index("GETP")
+    i = asm.index("rdone:") + 1
+    asm[i:i] = ["  ld a, (REC)", f"  cp {gi}", "  jp z, gtab"]
+    # build the RAM table + stubs + logger, then answer
+    asm += ["gtab:", "  ld hl, $9E00", "  ld de, $9E20", "  ld b, 16", "gt1:", "  ld (hl), e", "  inc hl",
+            "  ld (hl), d", "  inc hl", "  push hl", "  ex de, hl", "  ld (hl), $3E", "  inc hl", "  ld a, 16",
+            "  sub b", "  ld (hl), a", "  inc hl", "  ld (hl), $C3", "  inc hl", "  ld (hl), $70", "  inc hl",
+            "  ld (hl), $9E", "  inc hl", "  ex de, hl", "  pop hl", "  djnz gt1",
+            "  ld hl, glog", "  ld de, $9E70", "  ld bc, glog_end - glog", "  ldir"]
+    if a.getp_table == "plain":
+        asm += ["  ld bc, (REC + 3)", "  ld de, (REC + 5)", "  ld hl, (REC + 1)", "  push hl", "  pop af",
+                "  ld hl, $9E00", "  ret"]
+    else:
+        asm += ["  ld hl, gfin", "  ld de, $9F00", "  ld bc, gfin_end - gfin", "  ldir", "  jp $9F00",
+                "gfin:", "  ld hl, (REC + 13)", "  ld de, 8", "  add hl, de", "  ld sp, hl", "  in a, ($A8)",
+                "  and $F3", "  out ($A8), a", "  ld bc, (REC + 3)", "  ld de, (REC + 5)", "  ld a, (REC + 2)",
+                "  ld hl, $9E00", "  ei", "  ret", "gfin_end:"]
+    # the logger at $9E70 (each stub: ld a,k / jp $9E70): count at $9EA0, list from $9EA1
+    asm += ["glog:", "  push hl", "  push de", "  ld e, a", "  ld hl, $9EA0", "  ld a, (hl)", "  inc (hl)",
+            "  ld hl, $9EA1", "  add a, l", "  ld l, a", "  ld (hl), e", "  pop de", "  pop hl", "  ret", "glog_end:"]
+if a.set is not None:
+    sa, sh, sc = (int(x, 0) for x in a.set.split(","))
+    i = asm.index("rdone:") + 1
+    asm[i:i] = ["  ld a, (REC)", f"  cp {[h[0] for h in hooks].index(a.fhook)}", "  jr nz, rnset",
+                "  ld bc, (REC + 3)", "  ld de, (REC + 5)", "  ld hl, (REC + 7)", f"  ld a, {sa}",
+                f"  push de", f"  ld de, {sh}", "  add hl, de", "  pop de",
+                "  scf" if sc else "  or a", "  ret", "rnset:"]
 if a.finish >= 0:
     # the trampoline runs from RAM ($9F00): it switches page 1, which holds this code
     asm += ["fin:", "  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
             "tramp:", "  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl",
-            "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", "  ei",
+            "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", f"  ld de, {a.ret_hladd}",
+            "  add hl, de"] + ([f"  ld a, {a.ret_a}"] if a.ret_a is not None else []) + ["  ei",
             {"newstt": "  jp $4601", "ret": "  ret", "error": f"  ld e, {a.err}\n  jp $406F"}[a.fmode], "tramp_end:"]
     if a.dac_str is not None:
         bs = bytes.fromhex(a.dac_str)
@@ -123,7 +174,9 @@ for k, ln in enumerate(a.line):
     tl.append(f'after time {t} {{ type "{esc}\\r" }}')
     t += a.step
 tl.append(f'after time {t} {{ puts $::f "MARK end [debug read memory 0x{CNT:04X}]"; '
-          f'puts $::f "LOG [debug read_block memory 0x{LOG:04X} 2048]"; puts $::f "SCREEN"; puts $::f [get_screen]; '
+          f'puts $::f "LOG [debug read_block memory 0x{LOG:04X} 2048]"; ' + (
+          f'puts $::f "DUMP [debug read_block memory {a.dump.split(":")[0]} {a.dump.split(":")[1]}]"; ' if a.dump else '') + \
+          f'puts $::f "SCREEN"; puts $::f [get_screen]; '
           f'close $::f; exit }}')
 open(tcl, "w").write("\n".join(tl) + "\n")
 cmd = ["/opt/homebrew/bin/openmsx", "-machine", a.machine, "-cart", rom, "-script", tcl]
@@ -136,7 +189,13 @@ for line in txt.split(b"\n"):
         marks.append(line.decode())
 i = txt.index(b"LOG ") + 4
 j = txt.index(b"\nSCREEN\n")
-logb = txt[i:j]
+if b"\nDUMP " in txt:
+    k = txt.index(b"\nDUMP ") + 6
+    print("DUMP", a.dump, txt[k:j].hex(" "))
+    j0 = txt.index(b"\nDUMP ")
+else:
+    j0 = j
+logb = txt[i:j0]
 screen = txt[j + 8:].decode("latin1")
 cnt = int(marks[-1].split()[-1])
 bounds = [(int(m.split()[2]), m.split()[1]) for m in marks]

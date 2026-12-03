@@ -1,0 +1,7 @@
+N=0 | RUNC(A=00) PARD(A=03) NODE(A=FF) NOFO(A=01) FOPEN(A=FF) |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | CLOSE | Ok | PRINT 5 | 5 | Ok |
+N=1 | RUNC(A=00) PARD(A=03) ERRP(A=00) ERRP(A=00) |  OPEN "A:X" FOR OUTPUT AS 1 | Syntax error | Ok | PRINT #1,"Z" | File not OPEN | Ok | CLOSE |
+N=2 | RUNC(A=00) PARD(A=03) NODE(A=FF) NOFO(A=01) FOPEN(A=FF) |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | CLOSE | Ok | PRINT 5 | 5 | Ok |
+N=3 | RUNC(A=00) PARD(A=03) NODE(A=FF) NOFO(A=01) FOPEN(A=FF) |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | CLOSE | Ok | PRINT 5 | 5 | Ok |
+N=4 | RUNC(A=00) PARD(A=03) NOFO(A=01) FOPEN(A=01) ERRP(A=00) ERRP(A=00) |  OPEN "A:X" FOR OUTPUT AS 1 | Internal error | Ok | PRINT #1,"Z" | File not OPEN | Ok | CLOSE |
+N=5 | RUNC(A=00) ERRP(A=00) |  PRINT #1,"Z" | File not OPEN | Ok | CLOSE | Ok | PRINT 5 | 5 |
+N=6 | RUNC(A=00) PARD(A=03) ERRP(A=00) ERRP(A=00) |  OPEN "A:X" FOR OUTPUT AS 1 | Syntax error | Ok | PRINT #1,"Z" | File not OPEN | Ok | CLOSE |

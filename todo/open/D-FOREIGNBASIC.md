@@ -123,8 +123,45 @@
         5.2.2). With those claimed too ([`AE_fbopen2.out`](../../scratchpad/AE_fbopen2.out)): `OPEN "A:X" ...` and `BLOAD "A:X"` both enter **H.PARD**
         first -- HL = the name's text (`A:X"`), A = 3, its length -- and a plain return is "Bad file name" (56);
         LOF(1) / EOF(1) answer "File not OPEN" before any hook (predicted "PARD first, HL on the name": hit).
-        ➡️ NEXT: what BASIC wants back from H.PARD (the device code, FILNAM $F866, HL past the name -- each a
-          separating case), then H.NODE / H.GETP / H.NOFO along OPEN. Then the design: one handler set on this
+      📏 **H.PARD's ANSWER (2026-12-03)** -- xfbhook.py `--set A,HLADD,CY` on H.PARD, 12 runs of `OPEN "A:X" FOR OUTPUT
+        AS 1` ([`AE_fbpard_sweep.out`](../../scratchpad/AE_fbpard_sweep.out)): HL decides -- HL left on the name is "Bad file name" whatever A and the
+        carry; HL past "A:" goes on to H.NODE, H.NOFO, H.NULO and "Ok", for A 0 / 1 / 8 and either carry (predicted
+        "HL past A:, carry clear": half -- the carry did not matter here). Whether that "Ok" opened a DISK channel or
+        fell back to the default device is not shown yet: H.NODE / H.NOFO returned plainly.
+        THE "Ok" WAS NOT A DISK CHANNEL: after a plain H.PARD return H.NODE is entered with A $FF and H.NULO with A
+        $FF (the default device); `PRINT #1` / CLOSE reach no disk hook ([`AE_fbpard_chan.out`](../../scratchpad/AE_fbpard_chan.out)). A plain return is
+        "not mine"; A is ignored.
+      📏 **H.PARD's EXIT (2026-12-03)** -- a function-style exit: drop N words, page 1 := BASIC, HL := past "A:", A :=
+        1, `ret` -- N 0..6 ([`AE_fbpard_fin.out`](../../scratchpad/AE_fbpard_fin.out)): only **N = 4** skips H.NODE and goes on to H.NOFO and H.NULO
+        entered with **A = 1**, our device (predicted "one N skips H.NODE": hit). The OPEN then answers "Internal
+        error": H.NOFO / H.NULO returned plainly, so nothing opened device 1 -- the disk device's open / output /
+        close is that next chain. So far every exit that HANDLES a hook is the same shape: drop 4 (+1 for NEWSTT),
+        page 1 := BASIC, the answer in registers / DAC.
+      📏 **THE FILE BLOCK AND H.GETP (2026-12-03)** -- H.NOFO enters with A = the device, BC = 2, DE = 1, HL past the
+        statement; H.NULO with A = the device, D = it, E = the mode (2 OUTPUT), HL = the file block ($F277 for #1).
+        Opening BASIC's own devices and dumping the block ([`AE_fbblock.out`](../../scratchpad/AE_fbblock.out)): +0 = the mode (2), +4 = the device
+        (CRT: $FD, LPT: $FE); unopened it is 00 ff ff 00 00 ... (CRT: / LPT: go through H.PARD / H.NOFO / H.NULO
+        too, returning plainly). For device 1 BASIC writes neither: H.NULO's handler must -- with +0 := E, +4 := D
+        and an exit at N 0, 2 or 3 (not separated yet) the OPEN answers Ok and the block reads 02 ff ff 00 01; then
+        PRINT #1 AND CLOSE both enter **H.GETP** (A = 1, HL = block+4, DE = 4) and a plain return is "Internal
+        error" ([`AE_fbnulo_fin.out`](../../scratchpad/AE_fbnulo_fin.out), [`AE_fbnulo_blk.out`](../../scratchpad/AE_fbnulo_blk.out); predicted "PRINT #1 reaches H.FILO": MISSED -- H.GETP
+        first). HYPOTHESIS, untested: H.GETP is "device 1's dispatch" -- BASIC wants back the routines it then
+        calls for a disk channel (MS-BASIC's per-device table).
+      📏 **H.GETP IS NOT A TABLE (2026-12-03)** -- answered with HL = a RAM table of 16 entries, each a stub that logs
+        its index, by a plain return and by drop 4: BASIC called NONE of them -- "Internal error" / "Syntax error"
+        as before ([`AE_fbgetp.out`](../../scratchpad/AE_fbgetp.out); the table hypothesis: REFUTED). The MSX2 TH hook table names it "GETPTR (get file
+        pointer)", H.SETF "SETFIL (set file pointer)", H.FILO "file output", H.INDS "disk input" -- ⚠️ from a
+        fetch that returned that part of th-ap.txt as a SUMMARY, not text: read the table itself before relying on a
+        name. The TH gives no parameters for any hook; PTRFIL ($F864, "address of file data of currently accessing
+        file") and FILTAB ($F860) are the published cells nearest to "file pointer".
+        HL = the block ($F277) by a near-plain return or drop 4 does not do it either: PRINT #1 / CLOSE answer as
+        before ([`AE_fbgetp_ptr.out`](../../scratchpad/AE_fbgetp_ptr.out); predicted "one of the two reaches H.FILO": MISSED).
+      🧭 **SPLIT (2026-12-03):** the hooks that are NOT file channels are mapped end to end -- statements (FILES,
+        KILL, NAME, COPY, DSKO$ ...), functions (DSKF, MKI$ / MKS$ / MKD$, CVI / CVS / CVD, DSKI$), errors, string
+        results and arguments -- and their design can start: one handler set on the measured exits, and zerobas BASIC
+        calling those hooks the same way. The CHANNEL chain (OPEN / PRINT # / INPUT # / CLOSE / EOF / LOC / LOF / GET
+        / PUT, and BLOAD / BSAVE through H.BINL / H.BINS) is its own measurement thread from H.GETP on: a plain
+        return there is "Internal error", and neither a table nor the block in HL answers it. Then the design: one handler set on this
           convention, and zerobas BASIC calling its hooks this way.
 
 

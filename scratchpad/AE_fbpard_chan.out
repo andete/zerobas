@@ -1,0 +1,34 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_07bdrovw/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_07bdrovw/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 5', 'MARK 2 5', 'MARK 3 5', 'MARK end 5']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41FC IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    0 PARD    A=03 F=04 BC=F403 DE=F403 HL=F422 IX=4238 IY=0104 SP=F08C VT=03 (HL)=413a58222082209c DAC=00007af600000000
+#02 line    0 NODE    A=FF F=44 BC=F403 DE=0303 HL=F424 IX=423E IY=0144 SP=F08C VT=03 (HL)=58222082209cb320 DAC=00007af600000000
+#03 line    0 NOFO    A=01 F=00 BC=0002 DE=0001 HL=F430 IX=420E IY=0100 SP=F090 VT=02 (HL)=0000000000000000 DAC=0000010000000000
+#04 line    0 FOPEN   A=FF F=8A BC=0002 DE=FF02 HL=F277 IX=4202 IY=018A SP=F08E VT=02 (HL)=00ffff0000ffff00 DAC=0000010000000000
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  OPEN "A:X" FOR OUTPUT AS 1            
+  Ok                                    
+  CLOSE                                 
+  Ok                                    
+  PRINT 5                               
+   5                                    
+  Ok                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+  color  auto   goto   list   run       
+
+

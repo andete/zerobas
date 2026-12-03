@@ -1,0 +1,2 @@
+GETP N=0 HL=block | RUNC PARD NOFO FOPEN GETP ERRP GETP ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | PRINT #1,"Z" | Internal error | Ok | CLOSE | Internal error |
+GETP N=4 HL=block | RUNC PARD NOFO FOPEN GETP ERRP GETP ERRP |  OPEN "A:X" FOR OUTPUT AS 1 | Ok | PRINT #1,"Z" | Syntax error | Ok | CLOSE | Syntax error |
