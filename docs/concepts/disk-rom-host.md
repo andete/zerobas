@@ -83,6 +83,17 @@ RUN) find a RET. As a cartridge in the VG-8020 it boots MSX-DOS 1.03 to COMMAND.
 start's H.RUNC call (before the change it did so from INIT, in the boot scan):
 [AE_diskhost_vg8020.out](../../scratchpad/AE_diskhost_vg8020.out), [diskhost_probe.py](../../scratchpad/diskhost_probe.py).
 
+**BASIC's two FCBs are closed after each claim (2026-12-03) [M].** The layout a claim rebuilds puts FCB #0 and #1
+in RAM that held whatever was there; their first byte is the file's mode, and MS-BASIC's start-up, once H.RUNC
+returns, closes every FCB whose mode is not 0. With $FF there (the RAM's power-on fill) the VG-8020 "closed" both as
+cassette files: about 5 s each, interrupts off, the cassette motor on -- 10 s before BASIC's banner. The NMS 1200
+leaves both mode bytes 0 at each of its claims, and so does ours now: FCB #0 at every claim, FCB #1 at the H.RUNC
+claims only (at the INIT's claim FCB #1 lies on the boot-scan stack). After the date, the VG-8020 with our disk ROM
+then runs H.RUNC / H.CLEA / H.LOPD / H.STKE and its banner as it does with no disk ROM at all.
+[AE_bootgap_vg.out](../../scratchpad/AE_bootgap_vg.out), [AE_bootgap_ref.out](../../scratchpad/AE_bootgap_ref.out),
+[AE_bootfix_vg.out](../../scratchpad/AE_bootfix_vg.out), [AE_bootorder_bare.out](../../scratchpad/AE_bootorder_bare.out),
+[xbanner.py](../../scratchpad/xbanner.py).
+
 **The drives are up at INIT (D-STKEDRV, 2026-12-02) [M].** C-BIOS calls H.STKE *before* H.RUNC; MS-BASIC calls them
 the other way round. A cartridge whose INIT points H.STKE at its own code -- the published way to run once the disk
 system is up -- therefore ran, on C-BIOS, before our phase 2, and found DRVINF ($FB21-$FB22) 0 / 0: no disk. The

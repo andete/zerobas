@@ -337,6 +337,14 @@ pg0_mainrom_out:
                 ld      a, (PG_SV_A8)
                 out     ($A8), a
                 ret
+; ff_endmark -- fat_find's end-of-directory exit (basic/fat-prim-body.inc): the entry's frame dropped, Cy = 1 not
+; found. Moved here 2026-12-03 (room before $75A5, the FCB mode bytes).
+ff_endmark:
+                pop     hl
+                pop     bc
+ff_notfound:
+                scf
+                ret
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured; D-SEQTWO)
                 ds      $477D - $, $00      ; pad up to the pinned $477D WRSEQ-worker entry

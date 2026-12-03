@@ -482,3 +482,23 @@
         banner would print before BASIC's own on a foreign BASIC. ➡️ FIRST measure and fix that order (our H.RUNC phase
         2 drives MS-BASIC's start-up differently -- docs/concepts/disk-rom-host.md), THEN the banner from H.STKE, once,
         the hook put back to RETs, text "ZB Disk BASIC 1.0"; zerobas's private $7F7C call from main goes.
+      📏 **THE BOOT ORDER, MEASURED (2026-12-03, Joost: "measure the boot order"; scratchpad/xbanner.py's hook sweep now
+        logs SP, FILTAB, both FCBs' first bytes and PPI port C -- a pointer below $8000 or one that wraps is NOT followed):**
+        (1) 🟢 **THE 10 s GAP WAS OURS, AND IS FIXED.** After our last claim FCB #0 / #1 held $FF (the RAM's power-on fill)
+        as their MODE byte; when H.RUNC returned, MS-BASIC's start-up closed both as open files -- H.GEND ($FEC6, A=2)
+        twice, each ~5 s with interrupts off, the cassette motor on and its output toggling ($AA) -- before its banner
+        (scratchpad/AE_bootgap_vg.out). The NMS 1200 leaves both mode bytes 0 at each claim (AE_bootgap_ref.out). Now
+        layout_rebuild zeroes FCB #0's at every claim and hrunc_h's last claim FCB #1's -- NOT at INIT's claim, where
+        FCB #1 lies on the boot-scan stack ($F08C; writing it hung the boot, the first attempt). After: RETURN at 12.10 s,
+        CLEA / LOPD / STKE at once, "Bytes free" at 12.44 s (was 22.57 s), motor off (AE_bootfix_vg.out). Room: iw_fail
+        (+ wz_out) to the $607B pad, ff_endmark / ff_notfound to the $4775 pad, FORMAT's `ld de,0` (scratchpad/fcbmode_edit.py).
+        (2) **H.STKE BEFORE THE BANNER IS MS-BASIC'S OWN ORDER:** a bare VG-8020 (no disk ROM, AE_bootorder_bare.out)
+        runs RUNC / CLEA / LOPD / STKE right after the scan, THEN H.INIP and its banner -- ours now matches it. The
+        REFERENCE is the odd one: its H.RUNC handler does not return into that sequence (no CLEA / LOPD after the date;
+        H.RUNC entered at SP $EEB1, not $F09A); BASIC's banner follows the date, and RUNC / CLEA / LOPD / STKE come after
+        it. Where it continues is inside BASIC -- not measurable clean-room. (3) Between BASIC's last "Bytes free" CR and
+        the reference's line only H.KEYI / H.TIMI are entered (AE_bootgap_ref.out): no other hook precedes it.
+        ➡️ So an H.STKE banner shows on zerobas (main calls H.STKE right after its banner) and NOT on an MS-BASIC host
+        (it prints before BASIC's INITXT + banner). 🧭 **JOOST 2026-12-03: "Defer banner till later."**
+        ⚠️ Two clean-room slips by the probe, scrubbed and guarded: a stale FILTAB pointer led into the reference disk
+        ROM's page 1 ($5FEA, 10 bytes printed) and one wrapped past $FFFF into page 0 (5 bytes); neither used.

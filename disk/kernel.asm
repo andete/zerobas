@@ -4489,6 +4489,15 @@ f83_end:
                 ret     z
                 or      a
                 ret
+; iw_fail -- the image writer's failure exit (img_wr, below $75A5): the copy's frame and the read-back flag
+; dropped; A and Cy = 1 are the failed transfer's. Moved here 2026-12-03 (room before $75A5, the FCB mode bytes).
+iw_fail:
+                pop     hl
+                pop     hl
+                pop     hl
+wz_out:                                     ; (wrrnd's zero-fill exit: `pop hl / ret`, the same bytes)
+                pop     hl
+                ret
                 ds      $607B - $, $00
                 ret                     ; $607B  (BDOS callback; spec §5.2): k_607B is the shared `ret` --
                                         ; the same answer, 2 B (D-DISKCARVE 2026-12-02)
@@ -5115,7 +5124,7 @@ wrzer_body:
                 call    wrrnd_body          ; the caller's record: extends the file
                 pop     bc                  ; BC = R0
                 or      a
-                jr      nz, wz_out          ; its own error, A kept
+                jp      nz, wz_out          ; its own error, A kept (jp: in front of $607B since 2026-12-03)
                 ld      hl, (DOS_DTAPTR)
                 ld      e, RECSIZE
 wz_z:
@@ -5155,9 +5164,7 @@ wz_done:                                    ; A = 0, or WRBLK's failure
                 pop     af                  ; (its flags: Z = success)
                 jp      z, wrrnd_ok         ; CR := r0, A = 0, HL = 0
                 jp      rrnd_finish
-wz_out:
-                pop     hl
-                ret
+; (wz_out -- `pop hl / ret` -- is iw_fail's last two instructions now, in front of the $607B pin, 2026-12-03)
 
 
 ; fren_wild -- BDOS $17 FREN (D-FRENWILD, 2026-11-10). The FCB holds the OLD name /
@@ -6336,8 +6343,14 @@ hrh_him:
                 call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
                 pop     hl
-                                            ; -- so the last claim, and back to H.RUNC's caller (falls into layout_rebuild:
-                                            ; its `jr` there jumped 0 bytes -- D-DISKCARVE 2026-12-02)
+                call    layout_rebuild      ; the last claim
+                xor     a
+                ld      (de), a             ; FCB #1's mode := 0 (closed). D-FOREIGNBASIC (2026-12-03): it held the
+                ret                         ; RAM's $FF fill, and when H.RUNC returned MS-BASIC's start-up "closed"
+                                            ; #1 and #0 as cassette files -- 5 s each, interrupts off, the motor on
+                                            ; (scratchpad/AE_bootgap_vg.out); the NMS 1200 leaves both 0 at each
+                                            ; claim (AE_bootgap_ref.out). Not in layout_rebuild: at INIT's claim
+                                            ; FCB #1 lies on the boot-scan stack (writing it hung the boot).
 ; (hr_rdmain moved in front of the $46E6 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it (D-DISKROMHOST step 2b; black-box oracle) ---
@@ -6350,7 +6363,8 @@ hrh_him:
 ; as the references leave it (BASIC's next CLEAR sets it). MAXFILES 1 and 200 string bytes
 ; are the values at both calls (INIT and the cold start's H.RUNC). On zerobas the main ROM
 ; recomputes the same cells from HIMEM at its next clear_vars (D-BOOTCELLS), so this only
-; moves an MS-BASIC host's layout out of the claim. Clobbers AF? no: BC, DE, HL.
+; moves an MS-BASIC host's layout out of the claim. Clobbers AF? no: BC, DE, HL. Out: DE = FCB #1; FCB #0's mode
+; byte is 0 (D-FOREIGNBASIC 2026-12-03, scratchpad/AE_bootgap_vg.out: MS-BASIC's start-up closes a non-0 one).
 ; 🔴 SCHEME D (D-DISKROMHOST 4 (d), 2026-11-26): HL comes in as HIMEM - GETWRK_AREA, and the
 ; HIMEM stored is that + CLAIM_D (= GETWRK_AREA - N), so every claim step lands N below the
 ; constant, as both references' do under a foreign claim of N bytes (scratchpad/AE_wasize.md).
@@ -6360,12 +6374,13 @@ layout_rebuild:
                 ld      de, (CLAIM_D)
                 add     hl, de              ; the HIMEM of this claim step, N below the constant
                 ld      (HIMEM), hl
+                ld      bc, 9               ; (B = 0: FCB #0's mode below)
                 ld      de, -265
                 add     hl, de              ; FCB #1
                 push    hl
                 add     hl, de              ; FCB #0 (HIMEM - $212)
-                push    hl
-                ld      bc, 9
+                ld      (hl), b             ; its mode := 0, closed (D-FOREIGNBASIC 2026-12-03: the RAM's $FF fill
+                push    hl                  ; read as an open file; FCB #1's is hrunc_h's -- see there)
                 add     hl, bc
                 ld      (NULBUF), hl        ; FCB #0 + 9
                 ld      de, -13
@@ -6379,12 +6394,12 @@ layout_rebuild:
                 pop     de
                 ld      (hl), e
                 inc     hl
-                ld      (hl), d             ; HL = FILTAB + 3
-                ld      de, -5
-                add     hl, de
+                ld      (hl), d             ; HL = FILTAB + 3; DE = FCB #1, kept to the end (hrunc_h's tail)
+                ld      bc, -5
+                add     hl, bc
                 ld      (MEMSIZ), hl        ; FILTAB - 2
-                ld      de, -200
-                add     hl, de
+                ld      bc, -200
+                add     hl, bc
                 ld      (STKTOP), hl
                 dec     hl
                 dec     hl
@@ -7762,8 +7777,9 @@ fs_fat:
                                             ; measured all four choices, from MSX-DOS and
                                             ; from BASIC (D-FMTFILL, scratchpad/fmtfill_ref.out)
                 ld      c, (ix+5)           ; the media ID: DSKIO seats the sectors by it
-                ld      de, 0
                 xor     a
+                ld      d, a
+                ld      e, a                ; DE = 0 (2026-12-03: 1 B for the FCB mode bytes)
                 scf
                 jp      dskio               ; A = B = 0, Cy = 0 once written
 ; (fmt_err -- MOVED by D-DISKCARVE6 step 3 to the pad in front of $5FE5.)
@@ -8289,7 +8305,7 @@ iw_w:
                 pop     hl
                 pop     de
                 pop     bc
-                jr      c, iw_fail
+                jp      c, iw_fail          ; (jp: in front of $607B)
                 inc     h
                 inc     h                   ; the next image sector
                 inc     de
@@ -8310,7 +8326,7 @@ iw_r:
                 call    read_sector_nh      ; read only: nothing compared, nothing kept
                 pop     de
                 pop     bc
-                jr      c, iw_fail
+                jp      c, iw_fail          ; (jp: in front of $607B)
                 inc     de
                 djnz    iw_r
                 pop     hl
@@ -8328,12 +8344,7 @@ iw_next:
                 or      a                   ; Cy = 0
                 ret
 ; (bb_dskrst moved in front of the $46BA pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
-iw_fail:
-                pop     hl                  ; drop the copy's frame and the read-back flag;
-                pop     hl                  ; A and Cy = 1 are the failed transfer's
-                pop     hl
-                pop     hl
-                ret
+; (iw_fail moved in front of the $607B pin, 2026-12-03: room before $75A5 for the FCB mode bytes)
 ; mnt_if -- D-COPYSLOW step 3 S2 (2026-12-01): the mount test wrblk_fcbstate and k47b2_at both made, "mount
 ; only when the geometry has never been read" (FAT_SECPERCLUS = 0; RDBLK's own rule, D-BLKIOPERCALL), now also
 ; "... or the drive is A and its image is not valid" -- so a swap, FORMAT, WRABS, DSKO$, an outside write or a

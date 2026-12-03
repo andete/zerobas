@@ -123,14 +123,14 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $46C8 | `(jp k_46C8)` | no BDOS function named | disk/fat.asm:141 |
 | $46E6 | `rnd_parse` | no BDOS function named | disk/fat.asm:167 |
 | $4720 | `k_4720` | BDOS $30 WRABS: exercised | disk/fat.asm:238 |
-| $4775 | `k_4775` | BDOS $14 RDSEQ: exercised | disk/fat.asm:340 |
-| $477D | `k_477D` | BDOS $15 WRSEQ: exercised | disk/fat.asm:342 |
-| $4788 | `k_4788` | BDOS $21 RDRND: exercised | disk/fat.asm:354 |
-| $4793 | `k_4793` | BDOS $22 WRRND: exercised | disk/fat.asm:374 |
-| $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm:401 |
-| $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm:421 |
-| $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm:451 |
-| $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm:1458 |
+| $4775 | `k_4775` | BDOS $14 RDSEQ: exercised | disk/fat.asm:348 |
+| $477D | `k_477D` | BDOS $15 WRSEQ: exercised | disk/fat.asm:350 |
+| $4788 | `k_4788` | BDOS $21 RDRND: exercised | disk/fat.asm:362 |
+| $4793 | `k_4793` | BDOS $22 WRRND: exercised | disk/fat.asm:382 |
+| $47B2 | `k_47B2` | no BDOS function named | disk/fat.asm:409 |
+| $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm:429 |
+| $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm:459 |
+| $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm:1466 |
 | $4E4B | `(jp k_4E4B)` | no BDOS function named | disk/kernel.asm:177 |
 | $4EDE | `(jp k_4EDE)` | no BDOS function named | disk/kernel.asm:296 |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm:507 |
@@ -161,10 +161,10 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel.asm:3471 |
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm:3904 |
 | $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm:4367 |
-| $607B | `(ret )` | no BDOS function named | disk/kernel.asm:4492 |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8538 |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8986 |
-| $782B | `k_402D` | no BDOS function named | disk/kernel.asm:9078 |
+| $607B | `(ret )` | no BDOS function named | disk/kernel.asm:4501 |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8549 |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8997 |
+| $782B | `k_402D` | no BDOS function named | disk/kernel.asm:9089 |
 | $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm:1000 |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm:1004 |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm:1018 |

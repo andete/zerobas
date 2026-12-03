@@ -383,7 +383,7 @@ ff_entloop:
                 push    hl
                 ld      a, (hl)
                 or      a
-                jr      z, ff_endmark       ; $00 = end of directory
+                jp      z, ff_endmark       ; $00 = end of directory (jp: in front of $4775, disk/fat.asm)
                 cp      $E5
                 jr      z, ff_skip          ; deleted entry
                 call    nc_ptr              ; the name first (D-DISKCARVE 2026-12-02): a match leaves HL = the
@@ -399,12 +399,7 @@ ff_skip:
                 djnz    ff_entloop
                 call    dir_nextsec         ; 💰 D-DISKCARVE6: FAT_DIRSEC += 1, FAT_DIRREM -= 1
                 jr      ff_secloop
-ff_endmark:
-                pop     hl
-                pop     bc
-ff_notfound:
-                scf
-                ret
+; (ff_endmark / ff_notfound moved in front of the disk ROM's $4775 pin, disk/fat.asm, 2026-12-03: room before $75A5)
 ; dir_ldm -- D-DISKCARVE (2026-12-02): fat_find's and fat_dir_create's root-sector step, which stood twice. Cy = 1
 ; when every root sector is scanned (dirrem_z: A 0, HL 0, Z -- what ff_notfound / fdcr_full returned) or the read
 ; failed; else Cy 0, the sector FAT_DIRSEC in FAT_MBUF, HL = FAT_MBUF, B = 16 entries.
