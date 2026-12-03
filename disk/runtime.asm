@@ -963,6 +963,11 @@ dc_unk:
 ; gdp_ext -- the $4016 GETDPB entry: getdpb with DSK_STAMP kept. D-DSKCHGTIME (2026-12-03): a GETDPB does not restart
 ; DSKCHG's count on either reference (XE3 7: the DSKCHG right after one reads); getdpb's boot-sector read stamps it
 ; (fdc_prep). Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
+; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF (D-SWAPCRLF, 2026-12-03: dsl_text_2 stops at "ready").
+fmt_key_nl:
+                call    fmt_key
+                ld      hl, dsl_text_nl
+                jp      fmt_pr
 gdp_ext:
                 push    hl
                 ld      hl, (DSK_STAMP)

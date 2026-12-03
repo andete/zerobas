@@ -384,7 +384,7 @@ fdc_st_loop:
 ; no repoint is needed anywhere but here.
 ; drv_select's text (D-DSKIB, disk/kernel.asm): sited in this fill for room.
 dsl_text_1:     db      "Insert diskette for drive ",0
-dsl_text_2:     db      ":",13,10,"and strike a key when ready"
+dsl_text_2:     db      ":",13,10,"and strike a key when ready",0     ; D-SWAPCRLF: the wait comes BEFORE the CR LF
 dsl_text_nl:    db      13,10,0
 ; 📍 D-COPYALL (2026-11-06): MOVED HERE from the $5602..$5E10 fill, which COPY's
 ; every-match walk outgrew by 56 B; entered only by call / jp, so it can live

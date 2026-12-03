@@ -25,3 +25,12 @@
       prints `dsl_text_2 + 1` and then needs its own CR LF -- measure the CF-3300's DSKFMT prompt first); dsel_bdos
       after its key `ld hl, dsl_text_nl / jp fmt_pr` (+6); dsl_prompt's CR LF unconditional (the CSRX test goes,
       -4). The BASIC wait's missing cursor is DK_CHGET through calbak: measure where zerobas's CHGET draws it.
+      🔨 **THE CR LF ORDER FIXED (2026-12-03), both arms:** dsl_text_2 stops at "ready"; under MSX-DOS dsel_bdos waits,
+        then CR LF (dsb_key, in front of $5C11); under BASIC dsl_prompt's first CR LF is unconditional (the CSRX test
+        went, -4 B) and its CR LF after the key was already there; DSKFMT, which prints `dsl_text_2 + 1` too, gets its
+        CR LF after its key (fmt_key_nl, in front of $7F7C) -- its wait's cursor moves after "ready" as well (not
+        measured on the CF-3300; dskfmt- / fmtdos-acceptance green). After: MSX-DOS's third prompt waits with the
+        cursor after "ready" ([`AE_swcr_dos_fix_scr.out`](../../scratchpad/AE_swcr_dos_fix_scr.out); predicted: hit); BASIC's `PRINT DSKF(2)` lays out row for row as the
+        CF-3300's -- a blank row before "Insert diskette", " 367" on the row after "ready"
+        ([`AE_swcr_basic_key_fix_scr.out`](../../scratchpad/AE_swcr_basic_key_fix_scr.out); predicted " 367 two rows below": MISSED in the wording -- one row, the CF-3300's).
+      ➡️ LEFT: BASIC's wait draws no cursor (DK_CHGET through calbak).

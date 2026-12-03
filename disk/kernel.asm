@@ -3412,6 +3412,12 @@ dxw_bad:
                 ld      a, 2
                 scf
                 ret
+; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), THEN CR LF -- D-SWAPCRLF (2026-12-03): the CF-3300 waits
+; with the cursor after "ready" (scratchpad/AE_xd_snext_scr.out). A: fmt_pr's (no caller reads the key).
+dsb_key:
+                call    innoe_body
+                ld      hl, dsl_text_nl
+                jp      fmt_pr
                 ds      $5C11 - $, $00
 ; 📌 k_5C11 -- D-ROBOREG (2026-11-13): a CF-3300 disk-kernel address that software CALLS.
 ; ROBOCOP.DSK's boot code CALSLTs $5C11 (IY $87) with A $F1, BC 0, DE $8780, HL $8680 on
@@ -6074,8 +6080,8 @@ dsb_dos:
                 ld      e, a
                 call    conout_emit_e       ; the drive letter
                 ld      hl, dsl_text_2
-                call    fmt_pr              ; ":" CR LF "and strike a key when ready" CR LF
-                jp      innoe_body          ; the key, no echo
+                call    fmt_pr              ; ":" CR LF "and strike a key when ready"
+                jp      dsb_key             ; the key, no echo, THEN CR LF (D-SWAPCRLF)
 
 ; 🔴 D-ALIASWCELL (2026-09-23): THE RAW-SECTOR BUFFER IS ~~FSECTOR_BUF~~ FWBUF.
 ; It named FSECTOR_BUF -- main's FILE DATA sector -- so with a file open, DSKI$
@@ -7864,9 +7870,9 @@ fd_choice:
                 jr      nc,fd_choice
                 push    af
                 call    fmt_echo
-                ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready", CR LF -- the same stream the two
+                ld      hl,dsl_text_2 + 1   ; CR LF, "and strike a key when ready" -- the same stream the two
                 call    fmt_pr              ; prints (dsl_text_nl, then dsl_text_2 + 3) gave (D-DISKCARVE 2026-12-02)
-                call    fmt_key             ; not echoed
+                call    fmt_key_nl          ; not echoed; then CR LF (D-SWAPCRLF: the text stops at "ready")
                 pop     af
                 sub     '0'                 ; A = the choice
                 pop     bc
@@ -8177,10 +8183,8 @@ dsl_prompt:
                 push    af                  ; the new drive, 0 / 1
                 call    img_inval           ; D-COPYSLOW step 3 S2: the other disk -- BEFORE the prompt
                                             ; (A, F only)
-                ld      a,(CSRX)
-                dec     a
-                ld      hl,dsl_text_nl      ; mid-line: a fresh line first
-                call    nz,hke_pr
+                ld      hl,dsl_text_nl      ; CR LF first, at column 1 too (D-SWAPCRLF: the CF-3300's blank row)
+                call    hke_pr
                 ld      hl,dsl_text_1
                 call    hke_pr
                 pop     af
