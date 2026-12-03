@@ -21,7 +21,7 @@ from spec_rules import Rule  # noqa: E402
 
 PAGE = "docs/bios/PHYDIO.md"
 RUNS = [("xdsk1.asm", "XDSK1_run1203.out"), ("xdsk2.asm", "XDSK2_run1203.out"), ("xdsk3.asm", "XDSK3_run1203.out"),
-        ("xdsk4.asm", "XDSK4_run1203.out"), ("xdsk5.asm", "XDSK5_run1203.out"), ("xdsk6.asm", "XDSK6_run1203.out")]
+        ("xdsk4.asm", "XDSK4_run1203.out"), ("xdsk5.asm", "XDSK5_run1203.out"), ("xdsk6.asm", "XDSK6_wrap.out")]
 REC = 14
 SECTORS = 1440
 # THE GEOMETRY the media byte names (sides, sectors per track, tracks) -- the standard 3.5" formats; round 4 (XDSK4)

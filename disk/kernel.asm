@@ -476,7 +476,7 @@ dskio_ext:
                 push    af
                 call    c, img_inval        ; a write: the image first
                 pop     af
-                jp      dskio
+                jp      dxe_wrap            ; D-PHYDIOWRAP16: the last sector must fit 16 bits, then dskio
 dxe_bad:
                 pop     af
                 ld      a, 12
@@ -3391,6 +3391,26 @@ ig_dpb:
 igd_put:
                 ld      (DPBLIST), hl
                 pop     hl
+                ret
+; dxe_wrap -- dskio_ext's tail: 🔨 D-PHYDIOWRAP16 (2026-12-03): a transfer whose last sector DE + B - 1 (B 0: 256) does not
+; fit 16 bits is refused before any sector, A 2 (not ready), Cy, B as asked -- the reference's (docs/bios/PHYDIO.md
+; R-PD-PAST, scratchpad/XDSK6_run1.out D73: 2 from $FFFF; 1 from $FFFF reads). It read $FFFF and went on at sector 0.
+dxe_wrap:
+                push    af
+                push    hl
+                ld      a, b
+                dec     a
+                ld      l, a
+                ld      h, 0                ; HL = B - 1
+                add     hl, de              ; Cy: the last sector is past $FFFF
+                pop     hl
+                jr      c, dxw_bad
+                pop     af
+                jp      dskio
+dxw_bad:
+                pop     af
+                ld      a, 2
+                scf
                 ret
                 ds      $5C11 - $, $00
 ; 📌 k_5C11 -- D-ROBOREG (2026-11-13): a CF-3300 disk-kernel address that software CALLS.
