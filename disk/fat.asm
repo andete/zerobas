@@ -88,6 +88,39 @@ bb_dskrst:
                 xor     a
                 ld      (CURDRV_CELL), a    ; drive A
                 ret
+; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
+; dout_row_b -- dout_row's body (disk/kernel.asm): A = channel 1..6 -> HL = its FCB slot. Clobbers A, DE.
+; 🔨 D-COPYSLOW step 3 S4 / D-CTRLSLOT6 (2026-12-01; Joost "Move slot 6 under CTRL"): with CTRL held at boot (one
+; drive, DRVCNT 1) the CF-3300's slot 6 ($E584-$E5A8) overlaps the FAT image at $E595 -- the CF itself shifts its
+; whole work area 20 B up there (scratchpad/AE_s4_ctrllayout.out), zerobas's buffers are fixed -- so slot 6 lives
+; at SLOT6_CTRL ($F0A0, a span zerobas never writes: docs/ram-atlas.md) on a CTRL boot; slots 1-5 stay the CF's.
+dout_row_b:
+                cp      6
+                jr      nz, drb_n
+                ld      e, a
+                ld      a, (DRVCNT)
+                dec     a                   ; Z: one drive -- CTRL held at power-on
+                ld      a, e
+                jr      nz, drb_n
+                ld      hl, SLOT6_CTRL
+                ret
+drb_n:
+                push    af
+                call    dout_slot0          ; HL = slot 0 (37 below slot 1)
+                pop     af
+                ld      de, 37
+drb_lp:
+                add     hl, de
+                dec     a
+                jr      nz, drb_lp
+                ret
+; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (D-COPYSLOW 2.4b-5: ASCII LOAD / MERGE / SAVE ,A).
+; Clobbers A, DE, HL.
+a0_ix:
+                call    dout_slot0
+                push    hl
+                pop     ix
+                ret
                 ds      $46BA - $, $00      ; pure $00 pad (M26, tier2-m26-spec.md
                                             ; §2.4: trace --resync confirmed $46BA is
                                             ; the kernel's real fixed $2F RDABS dispatch
@@ -1215,14 +1248,6 @@ br2_end:
 ; Keeps A (INIT's 0 is still needed after the call).
 ; (rh_init moved to disk/kernel.asm beside rh_flush, D-WRZER: this fill gave its
 ; 7 bytes to WRZER's $47D1 veneer.)
-; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
-; [idx][cnt] and the 12-byte frame dropped, A = $FF. (Here, in the $4C29 hole, for
-; the room in front of $75A5: D-FRENWILD.)
-fw_refuse:
-                ld      hl, 16
-                add     hl, sp
-                ld      sp, hl
-                jp      fren_refuse         ; the name exists: A $FF, carry CLEAR (D-BDOSCARRY)
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
@@ -1235,70 +1260,6 @@ dir_nextsec:
 ; (moved here from driver.asm by the D-DSKFMT defrag)
 ; (seq_k30 -- +30 := (K - 1)'s cluster index -- is gone, D-COPYSLOW S3: the writer's +30 is
 ; the index of the cluster it wrote, through wfk_cache.)
-; dwr_secidx -- A = the sector, within the cluster being filled (+28), that an OUTPUT channel's next record goes
-; to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the NEXT cluster, which makes
-; fat_flush_data_sector allocate and link it. D-COPYSLOW step 1a slice 5b: derived, where the row kept DOUT_SECIDX.
-; IX = the row. Clobbers B, DE, HL.
-dwr_secidx:
-                ld      l, (ix+34)
-                ld      h, (ix+35)
-                srl     h
-                rr      l                   ; HL = the random record >> 9: the record's sector
-                ld      e, (ix+30)
-                ld      d, (ix+31)          ; DE = the cluster's index in the chain
-                ld      a, (FAT_SECPERCLUS)
-                ld      b, a
-dsx_lp:
-                or      a
-                sbc     hl, de
-                djnz    dsx_lp              ; HL -= index x secPerClus
-                ld      a, l
-                ret
-; (sited in the $4C29 fill for room) dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the claim being HIMEM as
-; this ROM set it -- CLAIM_D (GETWRK_AREA - N, so a foreign claim N moves it, as on the CF-3300) + the boot's
-; offset, DISK_HIMEM's or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
-dout_slot0:
-                ld      hl, (CLAIM_D)
-                ld      de, DISK_HIMEM - GETWRK_AREA + 62 - 37
-                ld      a, (DRVCNT)
-                dec     a
-                jr      nz, dso_add
-                ld      de, CTRL_HIMEM - GETWRK_AREA + 62 - 37
-dso_add:
-                add     hl, de
-                ret
-; dout_row_b -- dout_row's body (disk/kernel.asm): A = channel 1..6 -> HL = its FCB slot. Clobbers A, DE.
-; 🔨 D-COPYSLOW step 3 S4 / D-CTRLSLOT6 (2026-12-01; Joost "Move slot 6 under CTRL"): with CTRL held at boot (one
-; drive, DRVCNT 1) the CF-3300's slot 6 ($E584-$E5A8) overlaps the FAT image at $E595 -- the CF itself shifts its
-; whole work area 20 B up there (scratchpad/AE_s4_ctrllayout.out), zerobas's buffers are fixed -- so slot 6 lives
-; at SLOT6_CTRL ($F0A0, a span zerobas never writes: docs/ram-atlas.md) on a CTRL boot; slots 1-5 stay the CF's.
-dout_row_b:
-                cp      6
-                jr      nz, drb_n
-                ld      e, a
-                ld      a, (DRVCNT)
-                dec     a                   ; Z: one drive -- CTRL held at power-on
-                ld      a, e
-                jr      nz, drb_n
-                ld      hl, SLOT6_CTRL
-                ret
-drb_n:
-                push    af
-                call    dout_slot0          ; HL = slot 0 (37 below slot 1)
-                pop     af
-                ld      de, 37
-drb_lp:
-                add     hl, de
-                dec     a
-                jr      nz, drb_lp
-                ret
-; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (D-COPYSLOW 2.4b-5: ASCII LOAD / MERGE / SAVE ,A).
-; Clobbers A, DE, HL.
-a0_ix:
-                call    dout_slot0
-                push    hl
-                pop     ix
-                ret
 ; (f0_fill -- FCB #0 for a LOAD / SAVE-family statement -- sits in front of $8000, disk/runtime.asm: S6c
 ; needed this region's bytes for din_open.)
 ; wzp_grow -- D-WRBLK0STALE (2026-12-02): WRBLK with HL = 0 to a size past the old one

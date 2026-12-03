@@ -637,6 +637,26 @@ jp_hl:                                      ; (D-DISKVE: bdos_dskio's call into 
 fmt_echo:
                 ld      e,a
                 jp      conout_emit_e
+; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
+; dwr_secidx -- A = the sector, within the cluster being filled (+28), that an OUTPUT channel's next record goes
+; to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the NEXT cluster, which makes
+; fat_flush_data_sector allocate and link it. D-COPYSLOW step 1a slice 5b: derived, where the row kept DOUT_SECIDX.
+; IX = the row. Clobbers B, DE, HL.
+dwr_secidx:
+                ld      l, (ix+34)
+                ld      h, (ix+35)
+                srl     h
+                rr      l                   ; HL = the random record >> 9: the record's sector
+                ld      e, (ix+30)
+                ld      d, (ix+31)          ; DE = the cluster's index in the chain
+                ld      a, (FAT_SECPERCLUS)
+                ld      b, a
+dsx_lp:
+                or      a
+                sbc     hl, de
+                djnz    dsx_lp              ; HL -= index x secPerClus
+                ld      a, l
+                ret
                 ds      $504E - $, $00  ; pad up to the pinned $504E LOGIN entry (M22a)
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry (M22a)
@@ -8520,6 +8540,15 @@ p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the
                 ei
                 ret
 p1n_end:
+; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
+; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
+; [idx][cnt] and the 12-byte frame dropped, A = $FF. (It sat in the $4C29 hole, for
+; the room in front of $75A5: D-FRENWILD.)
+fw_refuse:
+                ld      hl, 16
+                add     hl, sp
+                ld      sp, hl
+                jp      fren_refuse         ; the name exists: A $FF, carry CLEAR (D-BDOSCARRY)
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

@@ -262,6 +262,20 @@ install_hook:                               ; (D-DISKREREAD 2026-11-26: `ld (hl)
                 inc     hl
                 ld      (hl), $C9           ; +4: RET
                 ret
+; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
+; (sited in the $4C29 fill for room) dout_slot0 -- HL = slot 0, 37 B below channel 1's FCB slot: the disk claim + 62 - 37, the claim being HIMEM as
+; this ROM set it -- CLAIM_D (GETWRK_AREA - N, so a foreign claim N moves it, as on the CF-3300) + the boot's
+; offset, DISK_HIMEM's or, with one logical drive (DRVCNT 1: CTRL held at power-on), CTRL_HIMEM's. Clobbers A, DE.
+dout_slot0:
+                ld      hl, (CLAIM_D)
+                ld      de, DISK_HIMEM - GETWRK_AREA + 62 - 37
+                ld      a, (DRVCNT)
+                dec     a
+                jr      nz, dso_add
+                ld      de, CTRL_HIMEM - GETWRK_AREA + 62 - 37
+dso_add:
+                add     hl, de
+                ret
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
 k_4392:
                 jp      fren_wild           ; $4392: BDOS $17 FREN canonical entry (M26; D-FRENWILD)

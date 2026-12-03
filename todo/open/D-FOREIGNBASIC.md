@@ -326,3 +326,20 @@
         DSKO$, MKx$ / CVx, FORMAT), the error texts and MSX-DOS. The channel chain is D-FOREIGNCHAN (measure and price
         first). The budget page also maps the shared .inc bodies (Joost: "code in a .inc ... only used from one
         place"): which are single-use, which two ROMs both carry.
+      📏 **STEP 3b's ROOM, MEASURED (2026-12-03, after D-FOREIGNCHAN move 1 freed 136 + 88 B):** KILL end to end is written
+        (scratchpad/fbkill_edit.py -- NOT applied): fb_fname (FRMEVL / FRESTR, the string into SECTOR_BUF closed by a `"`)
+        42 B, fb_parse (parse_disk_fcb's drive rule) 45 B, fb_83 (build_83_name ported line for line) 153 B, fb_stmt_end
+        (SAVSTK, NEWSTT through hk_fn_exit's RDPRIM tail) 12 B = **252 B**; zerobas's ex_kill becomes `call zb_chrgtr /
+        call H_KILL / jp gb_illegal` and hk_kill raises its own 53 / 64 / DISKOP_ERR. The disk ROM has **233 B** in runs
+        (0x00 >= 8 B): $4BA5 132, $4692 40, $502E 32, $437E 20, $7598 13 (`toupper equ hkn_up`, the same 9 bytes --
+        scratchpad/diskngram.py), and fb_83 alone is bigger than the biggest run. ➡️ NEXT, as one slice: (1) defragment --
+        move dout_row_b + a0_ix -> $4692, dwr_secidx -> $502E, dout_slot0 -> $437E, fw_refuse -> $7598 (each checked for
+        fall-through / jr reach first), which grows the $4C29 run to ~220 B; (2) fold fb_parse into fb_83's hole
+        (fall-through, 56 raised once in fb_fname: ~8 B); (3) convert NAME, FILES and COPY to the same convention in the
+        same slice -- hk_fname2 / fname_fcb / fname_ev and their DISKOP_STATUS tails go, ~40 B, which closes the gap.
+        The diskngram pairs ranked above that (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk: the FDC's per-byte
+        loops) are NOT candidates -- a shared loop costs a branch per byte in a timed path.
+      ✅ **(1) DEFRAGMENTED (2026-12-03, scratchpad/defrag_fb_edit.py):** dout_row_b + a0_ix -> in front of $46BA,
+        dwr_secidx -> $504E, dout_slot0 -> $4392, fw_refuse -> $75A5 (each ret / jp-ended, reached by call / jp only);
+        the $4C29 run is 220 B (predicted 220: hit). Still ~24 B short for KILL alone (fb_* ~244 B with (2)): (3) stays
+        the plan. The $7F80-$7FBF zero run is the dead FDC window, not room.

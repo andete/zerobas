@@ -473,15 +473,10 @@ nc_wild:
                 ret                         ; Z set (final cp c on a match, or the
                                             ; cp '?' when the last char is a wildcard)
 
-; toupper — fold a..z to A..Z; all other bytes unchanged.
-;   in: A, out: A
-toupper:
-                cp      $61                 ; 'a'
-                ret     c
-                cp      $7B                 ; 'z' + 1
-                ret     nc
-                sub     $20
-                ret
+; toupper — fold a..z to A..Z; all other bytes unchanged.   in: A, out: A
+; 💰 D-FOREIGNBASIC step 3b's room (2026-12-03): the SAME 9 bytes as disk/pageenv.asm's hkn_up
+; (scratchpad/diskngram.py: 9 B x2) -- an alias now; this body is included by the disk ROM only.
+toupper         equ     hkn_up
 
 ; cpy_up11 -- copy the 11-byte 8.3 name (HL) to DE, upper-cased: what reaches the
 ; DISK is upper case on the CF-3300 (OPEN twice, 2026-10-28). Leaves HL / DE past
