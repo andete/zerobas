@@ -1,6 +1,10 @@
 - [ ] 🧭 **THE DISK ROM PAIRED WITH A FOREIGN BASIC -- a goal, at LOWER priority (Joost 2026-11-26: "this is a goal,
       but definitely lower priority now") (D-FOREIGNBASIC).**
-      🎚️ TIER 6 — every edge, by Joost's ranking: behind the disk ROM's filed fixes for the C-BIOS port.
+      🎚️ TIER 1 — RE-TIERED (Joost 2026-12-03): the NEXT BIG TARGET, first of two (the second: D-MSX2STAGE) --
+      "bring the disk rom basic abi to a finish so the disk rom extension can also run disk basic with e.g. a vg8020".
+      🧭 **JOOST 2026-12-03:** this target FIRST, then D-MSX2STAGE; **the disk ROM STAYS 16 KB** -- room comes from
+      carves, never a bigger or banked ROM. This lifts the 2026-11-27 "disk basic with zerobas only, for now".
+      (Was: TIER 6, "a goal, at lower priority", 2026-11-26.)
       🤖 **AUTONOMOUS** — the first steps are measurements and a small guard; the large step needs a ruling.
       WHAT IS KNOWN (2026-11-26): every Disk BASIC handler in the disk ROM (hook_tab: DSKF, MKI$/MKS$/MKD$, CVI/CVS/CVD,
       NAME, KILL, FILES, LSET/RSET, FIELD, DSKO$/DSKI$, COPY, the error messages, CALL FORMAT) speaks zerobas BASIC's
@@ -42,3 +46,18 @@
         its tier and place; D-DISKCONTRACT goes on first. (Status told him: MSX-DOS boots on a VG-8020 with our disk ROM
         as a cartridge -- D-DISKROMHOST step 2, not re-measured since; BASIC there hangs at the date prompt; Disk BASIC
         under MS-BASIC needs this item's interface work.)
+      📏 **BASELINE (2026-12-03), black box, the screen only** (scratchpad/xfbvg.py; `--disk` = an image
+        written by tools/make_test_dsk.py, no system files): the same lines -- `PRINT 1`, `PRINT FRE(0)`, `FILES`,
+        `PRINT DSKF(0)` -- on the Philips VG-8020 with a STOCK disk interface (openMSX's Philips_NMS_1200 extension) and
+        with zerobas's (`-ext zerobas-disk`, build/disk.rom in slot 1):
+          REFERENCE ([`AE_fb_vgref1.out`](../../scratchpad/AE_fb_vgref1.out)): the NMS 1200 asks "Enter date (M-D-Y):" at the BASIC boot (no clock; a
+            bare RETURN passes -- the earlier "Invalid date" was BASIC lines typed AT that prompt, 2026-11-26's note
+            likely too), then "23432 Bytes free" / "Disk BASIC version 1.0"; FILES lists the six files; DSKF(0) 706.
+          ZEROBAS ([`AE_fb_vg1.out`](../../scratchpad/AE_fb_vg1.out)): no date prompt (the CF-3300 has none either), "23430 Bytes free", NO "Disk BASIC
+            version" line; FILES -> "Type mismatch"; DSKF(0) -> "Illegal function call". From the MSX-DOS disk with
+            MSXDOS.SYS deleted ([`AE_fb_vg1dos.out`](../../scratchpad/AE_fb_vg1dos.out)): "Type mismatch in 0" at the boot, FILES / DSKF "Illegal function call".
+          (Predicted "FILES Illegal function call": missed -- Type mismatch on the plain disk.) MSX-DOS itself works on
+          this host: D-P1NONEXP's COPY ran there byte-identical.
+        ➡️ NEXT: per Disk BASIC hook, its entry state on the reference (registers, the text pointer and the cells it
+          names -- NO stack word that is a ROM address: that is a reference PC), against what our handler assumes.
+
