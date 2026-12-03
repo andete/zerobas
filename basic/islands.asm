@@ -421,8 +421,8 @@ bios_setc:
                 ld      a,(CMASK)
                 ld      d,a
                 ld      a,(SCRMOD)
-                cp      3
-                jr      z,bsc_s3
+                cp      2                   ; D-GCSC01 (2026-12-03): blocks in every mode but SCREEN 2 -- SCREEN 0 / 1
+                jr      nz,bsc_s3           ; as SCREEN 3 on the VG-8020 (scratchpad/AE_gcsc01_b.out); C-BIOS a550e4b's rule
                 ld      a,c
                 and     $0F
                 cp      e
