@@ -33,4 +33,8 @@
         cursor after "ready" ([`AE_swcr_dos_fix_scr.out`](../../scratchpad/AE_swcr_dos_fix_scr.out); predicted: hit); BASIC's `PRINT DSKF(2)` lays out row for row as the
         CF-3300's -- a blank row before "Insert diskette", " 367" on the row after "ready"
         ([`AE_swcr_basic_key_fix_scr.out`](../../scratchpad/AE_swcr_basic_key_fix_scr.out); predicted " 367 two rows below": MISSED in the wording -- one row, the CF-3300's).
-      ➡️ LEFT: BASIC's wait draws no cursor (DK_CHGET through calbak).
+      ➡️ LEFT: BASIC's wait draws no cursor (DK_CHGET through calbak). 📏 Ruled out (2026-12-03): CHGET's own wait
+        -- `DEFUSR=159:POKE -855,1:CLS:A=USR(0)` (CSRSW 1) shows NO cursor on the CF-3300 nor on the C-BIOS target
+        ([`AE_chget_csr1_scr.out`](../../scratchpad/AE_chget_csr1_scr.out); predicted "the CF-3300 shows one": MISSED). So the CF-3300's prompt does something of
+        its own around its wait: read CSRSW and the cursor cell during the prompt's wait on the CF-3300 (work area
+        and VRAM only) before any fix.
