@@ -111,6 +111,9 @@ Ranked moves (bytes freed in the disk ROM / estimated cost where it lands -- non
 | 4. the post-LOAD line walk + tok_payload into the sub ROM (tok_payload is already in both) | ~150 | ~20 sub | if the tape scan can run over an image in RAM -- unchecked |
 | 5. GET / PUT's record-number parse into main's gp_common | ~120 | ~60 main + a 32-bit conversion | weakest |
 
+**CORRECTED (Joost 2026-12-03, "Keep them in the disk ROM"):** moves 2, 3 and 5 are DISK BASIC by MS-BASIC's own split
+(hooks H.LSET / H.RSET / H.FIEL / H.DGET / H.BINS / H.BINL) and stay; moves 1 and 4 (generic channel layer) go back.
+
 Main page 1 has ~400 B in pads (make basic-reloc), the sub ROM 23 B: moves 1, 2, 5 fit main's room; 3 and 4 need sub
 room first. Every move reverses part of D-ROMSIZE step (1) ("disk BASIC + FAT engine into the disk ROM", Joost
 2026-10-14) -- Joost's call.

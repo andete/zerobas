@@ -35,3 +35,19 @@
         look-ahead only the disk channel has; CAS: has none and keeps a different field rule); moved to main it would
         cross to the disk ROM twice per byte (speed tier). MS-BASIC's shape is getchar + "back up one" (H.BAKU): a
         putback op per device, measured before it is built.
+      🧭 **CORRECTED + RULED (Joost 2026-12-03, "Keep them in the disk ROM"):** the review's G class was too wide. By
+        MS-BASIC's own split, LSET / RSET / FIELD / GET / PUT and BSAVE / BLOAD to disk are DISK BASIC -- their tokens call
+        hooks (H.LSET / H.RSET / H.FIEL / H.DGET / H.BINS / H.BINL) because the disk ROM implements them -- unlike the
+        channel layer every device shares (PRINT #, INPUT # / LINE INPUT # item parsing, CLOSE, LOAD's byte stream).
+        D-LRSETMOVE's "it is the correct place for it" stands: LSET / RSET / FIELD / GET / PUT / BSAVE / BLOAD STAY in
+        the disk ROM; for a foreign BASIC they get MS-convention bodies there later, replacing today's calbak glue in
+        place. What moves back: move 1 (the INPUT # item parsers -> main, getchar + putback design first) and move 4
+        (the post-LOAD line walk -> sub). Moves 2, 3, 5 are withdrawn.
+      📏 **ONE INPUT # PARSER ON THE REFERENCE, TWO HERE (2026-12-03)** -- scratchpad/xcasnum.py (an ASCII tape per row,
+        `INPUT #1,X` then `LINE INPUT #1,R$`; [`AE_casnum.out`](../../scratchpad/AE_casnum.out)): the VG-8020's TAPE ends a number at a blank, as the disk
+        does (D-CHANSWITCH, the CF-3300): ` 1  2 ` -> 1 then "2 ", `12 34` -> 12 then "34", `- 5` -> 0 then "5". zerobas's
+        tape reads 12, 1234 and -5 (its "field rule": a blank does not split). `1   ,2`, `5,6`, `   7` agree. (Predicted:
+        hit.) So zerobas's CAS: numeric INPUT # is itself a divergence, and move 1 is "ONE parser for every device", as
+        MS-BASIC: the disk rules (disk/fat.asm din_num / din_str) into main, over each device's byte source and a
+        per-device "back up one" (disk: an H_CHIN op over din_peek's buffer; tape: CAL_SAVE; the console: the cursor) --
+        the cassette fixed and ~240 disk-ROM bytes freed in one move.

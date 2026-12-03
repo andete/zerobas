@@ -1,0 +1,7 @@
+ROW sp2    ' 1  2 \nNX'     VG=[ 1 |2 | 0 ] ZB=[ 12 |NX| 0 ] DIVERGES
+ROW spc    '1   ,2\nNX'     VG=[ 1 |2| 0 ] ZB=[ 1 |2| 0 ] SAME
+ROW pair   '12 34\nNX'      VG=[ 12 |34| 0 ] ZB=[ 1234 |NX| 0 ] DIVERGES
+ROW comma  '5,6\nNX'        VG=[ 5 |6| 0 ] ZB=[ 5 |6| 0 ] SAME
+ROW lead   '   7\nNX'       VG=[ 7 |NX| 0 ] ZB=[ 7 |NX| 0 ] SAME
+ROW sign   '- 5\nNX'        VG=[ 0 |5| 0 ] ZB=[-5 |NX| 0 ] DIVERGES
+refcache: 0 hit, 12 miss, 12 stored
