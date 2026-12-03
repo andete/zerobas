@@ -2068,11 +2068,12 @@ hkmi_done:
                 scf                         ; claimed
                 ret
 hkmi_ovf:
-                ld      a,(FPERR)
+                ld      hl,FPERR            ; (HL: hkmi_zero loads it; 1 B)
+                ld      a,(hl)
                 or      a
                 jr      nz,hkmi_zero        ; an earlier error wins
                 inc     a
-                ld      (FPERR),a           ; 1 = Overflow -> ERR 6, deferred
+                ld      (hl),a              ; 1 = Overflow -> ERR 6, deferred
 hkmi_zero:
                 ld      hl,0
                 jr      hkmi_store
@@ -2149,8 +2150,7 @@ fmg_nib:
 fmg_next:
                 exx
                 djnz    fmg_dig
-                exx
-                or      a                   ; CF = 0
+                exx                         ; CF = 0: `jr nc` / `or e` on both ways in (1 B)
                 ret
 fmg_ovf2:
                 pop     bc
@@ -2344,8 +2344,7 @@ hkc_resolve:
                 ld      hl,COPY_SRC
                 call    ldir_11
                 ld      hl,DISK_FCB_NAME
-                ld      c,11
-                ldir                        ; +11: the destination pattern
+                call    ldir_11             ; +11: the destination pattern
                 xor     a
                 ld      (de),a              ; +22: next slot = 0
                 inc     de
@@ -2407,8 +2406,7 @@ hkm_hit:        ld      a,c                 ; SP = the frame again
                 ld      hl,11
                 add     hl,sp
                 ld      de,DISK_FCB_NAME
-                ld      c,11                ; (B = 0 after the ldir)
-                ldir                        ; the destination pattern, afresh
+                call    ldir_11             ; the destination pattern, afresh (HL = SP+11 taken before the call)
                 call    hkc_fill            ; ONE copy: A = 1 ok / 2 / 3 / 0
                 dec     a
                 jr      z,hkm_walk          ; copied: on from the next slot
@@ -2449,8 +2447,9 @@ close_read:
                                             ; the held WRSEQ sector goes out first);
                                             ; then D-WRBLKDIR's size + first cluster; HL = +25
                 jr      c, cr_end           ; (A $FF)
-                ld      de, -3
-                add     hl, de              ; HL = the FCB + 22 (its time)
+                dec     hl
+                dec     hl
+                dec     hl                  ; HL = the FCB + 22 (its time)
                 ex      de, hl
                 ld      hl, (FWR_DIROFF)
                 ld      bc, FAT_MBUF + 22
@@ -2551,9 +2550,8 @@ dout_blk:
                 or      a
                 sbc     hl, de              ; HL = the slot's offset from slot 0: channel x 37
                 ld      de, 37
-                xor     a
+                xor     a                   ; (CF = 0 here and at every loop-back: 1 B)
 dbk_ch:
-                or      a
                 sbc     hl, de
                 inc     a
                 jr      nc, dbk_ch          ; A = its channel + 1
@@ -2859,17 +2857,14 @@ hfa_divd:
                 ld      (ix+30), c          ; the cluster's index in the chain (+30, the CF's)
                 ld      (ix+31), 0
                 ld      (FWR_SECIDX), a
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                ld      a, c
+                ld      hl, (FAT_FIRSTCLUS) ; = the row's DOUT_FIRST (set_first above; 3 B)
+                ld      b, c                ; C clusters on (C <= 127: inc b cannot wrap; 3 B)
+                inc     b
+                jr      hfa_wn
 hfa_walk:
-                or      a
-                jr      z, hfa_clus
-                push    af
-                call    fat_next_cluster    ; HL = the next cluster
-                pop     af
-                dec     a
-                jr      hfa_walk
+                call    fat_next_cluster    ; HL = the next cluster (BC kept)
+hfa_wn:
+                djnz    hfa_walk
 hfa_clus:
                 ld      (ix+DOUT_CLUS), l
                 ld      (ix+DOUT_CLUS+1), h
@@ -2955,9 +2950,7 @@ dout_write:
                 ld      l, (ix+DOUT_CLUS)
                 ld      h, (ix+DOUT_CLUS+1)
                 ld      (FWR_CLUS), hl
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                ld      (FWR_FIRST), hl
+                call    ix_fwr_first
                 call    dwr_secidx          ; A = the sector in the cluster, from the random record
                 ld      (FWR_SECIDX), a
                 ld      de, FAT_DBUF
@@ -2975,11 +2968,8 @@ dwr_copy:
                 ; the stack) moves the random record and the size only
                 ld      bc, 256
                 ldir
-                ld      hl, 256
-                bit     0, (ix+34)
-                jr      z, dwr_len
-                inc     h                   ; + the first half
-dwr_len:
+                ld      hl, -FAT_DBUF
+                add     hl, de              ; 256, or 512 with the first half (DE = FAT_DBUF(+256) + 256; 6 B)
                 ld      (FWR_BUFLEN), hl
                 call    fat_flush_data_sector
                 pop     bc                  ; BC = the count
@@ -2993,8 +2983,7 @@ dwr_keep:
                 ld      d, (ix+DOUT_CLUS+1)
                 ld      a, d
                 or      e
-                jr      z, dk_clus          ; the first cluster: its index stays 0
-                or      a
+                jr      z, dk_clus          ; the first cluster: its index stays 0 (CF = 0 from the or e)
                 sbc     hl, de
                 add     hl, de
                 jr      z, dk_clus          ; the same cluster
@@ -3005,8 +2994,7 @@ dk_clus:
                 ld      (ix+DOUT_CLUS), l
                 ld      (ix+DOUT_CLUS+1), h
                 ld      hl, (FWR_FIRST)
-                ld      (ix+DOUT_FIRST), l
-                ld      (ix+DOUT_FIRST+1), h
+                call    set_hl_first        ; (3 B)
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 add     hl, bc
@@ -3167,13 +3155,10 @@ hcc_done:
 ; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
 ; Factored out of hk_chclose's hcc_stamp (D-COPYSLOW 2.4b-5 S6d): SAVE ,A's close and its disk-full stamp.
 hcc_entry:
-                ld      a, (ix+25)
-                call    root_pos
+                call    root_pos_ix
                 ld      (FWR_DIRSEC), de
                 ld      (FWR_DIROFF), hl
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                ld      (FWR_FIRST), hl
+                call    ix_fwr_first
                 push    ix
                 pop     hl
                 jp      close_size_upd
@@ -3193,8 +3178,7 @@ wrblk_fcbstate:
                 call    mnt_if
                 ret     c
                 call    fcb_fatst           ; the chain and the size, from the FCB
-                ld      a, (ix+25)          ; the entry's root index
-                call    root_pos
+                call    root_pos_ix         ; the entry's root index (ix+25)
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
                 or      a                   ; CF clear
@@ -3202,6 +3186,15 @@ wrblk_fcbstate:
 ; root_pos -- A = a root entry's index -> DE = its sector (FAT_FIRSTROOT + index / 16),
 ; HL = its offset in that sector ((index mod 16) x 32). Clobbers A. 💰 D-DSKFMT carve 20
 ; (2026-11-10): the same arithmetic stood inline in close_read and wfs_geom.
+; root_pos_ix / ix_fwr_first -- 2026-12-03 (3 + 2 B): A := the FCB row's +25 (its root index) first; FWR_FIRST := the
+; row's DOUT_FIRST (HL = it). The code above ends in `ret`: nothing falls in.
+ix_fwr_first:
+                ld      l, (ix+DOUT_FIRST)
+                ld      h, (ix+DOUT_FIRST+1)
+                ld      (FWR_FIRST), hl
+                ret
+root_pos_ix:
+                ld      a, (ix+25)
 root_pos:
                 push    af
                 rrca
@@ -3305,6 +3298,7 @@ hfr_copy:
 ; (2026-11-26): it stood inline in hk_frnd and hk_fapp's hfa_found; 2 B.
 set_first:
                 ld      hl, (FAT_FIRSTCLUS)
+set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
                 ld      (ix+DOUT_FIRST), l
                 ld      (ix+DOUT_FIRST+1), h
                 ret
