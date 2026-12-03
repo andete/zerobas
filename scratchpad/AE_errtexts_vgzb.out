@@ -1,0 +1,22 @@
+ERROR 50  FIELD overflow          
+ERROR 51  Internal error          
+ERROR 52  Bad file number         
+ERROR 53  File not found          
+ERROR 54  File already open       
+ERROR 55  Input past end          
+ERROR 56  Bad file name           
+ERROR 57  Direct statement in file
+ERROR 58  Sequential I/O only     
+ERROR 59  File not OPEN           
+ERROR 60  Bad FAT                 
+ERROR 61  Bad file mode           
+ERROR 62  Bad drive name          
+ERROR 63  Bad sector number       
+ERROR 64  File still open         
+ERROR 65  File already exists     
+ERROR 66  Disk full               
+ERROR 67  Too many files          
+ERROR 68  Disk write protected    
+ERROR 69  Disk I/O error          
+ERROR 70  Disk offline            
+ERROR 71  Rename across disk      

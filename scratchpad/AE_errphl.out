@@ -1,0 +1,16 @@
+== test cartridge, H.ERRP prints, returns E=0 HL=0xFB23 (a 0 written there); then PRINT 7
+  ERROR 62
+  BAD62
+  color  auto   goto   list   run
+== test cartridge, H.ERRP prints, returns E=0 HL=0xF300 (a 0 written there); then PRINT 7
+  ERROR 62
+  BAD62
+  Ok
+  PRINT 7
+   7
+== test cartridge, H.ERRP prints, returns E=0 HL=0x9E00 (a 0 written there); then PRINT 7
+  ERROR 62
+  BAD62
+  Ok
+  PRINT 7
+   7

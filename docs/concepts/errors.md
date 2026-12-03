@@ -10,8 +10,7 @@ SPDX-License-Identifier: BSD-2-Clause
 > reference's, letter for letter, and trapping, `ERR`, `ERL`, `RESUME` and the
 > error hook `H.ERRO` match the VG-8020 in every case measured. Open: a few rare
 > failure paths still print zerobas's own `load error` instead of raising a
-> trappable code (D-LOADERRRET, TIER 3); disk messages for 60–64 on the diskless
-> build (D-NODISKERRTXT, TIER 6).
+> trappable code (D-LOADERRRET, TIER 3).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -79,11 +78,15 @@ itself, so only 60 and up belong to the disk ROM.
 | 58 | `Sequential I/O only` | 69 | `Disk I/O error` |
 | 59 | `File not OPEN` | 70 | `Disk offline` |
 
-50–59 print the same on both machines. 60–70 are the CF-3300's texts; the
-VG-8020 prints `Unprintable error` for them (measured for 60–64 and 70; 65, 66,
-68 and 69 not measured there), and so does the diskless zerobas build for 66
-and 68–70. Codes 67, 71 and 72 have not been measured on the CF-3300; zerobas
-prints `Unprintable error` for them.
+50–59 print the same on both machines. 60–71 belong to the disk ROM: a
+VG-8020 with no disk interface prints `Unprintable error` for every one of
+them, and with a disk interface (a Philips NMS 1200) all twelve print -- the
+ones above, plus 67 `Too many files` and 71 `Rename across disk`
+([readings](../../scratchpad/AE_errtexts_vg.out)). zerobas's disk ROM prints
+all twelve since 2026-12-03, under zerobas's BASIC and under a foreign one;
+the diskless zerobas build prints `Unprintable error` for them, as the
+diskless VG-8020 does ([readings](../../scratchpad/AE_errtexts_zb.out)).
+Code 72 has no text on either.
 
 **The `Unprintable error` rule.** `ERROR n` accepts any code from 1 to 255
 (`ERROR 0` and `ERROR 256` are error 5). A code with no message of its own

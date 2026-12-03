@@ -174,6 +174,14 @@ been able to rate `ERROR`'s test programs.
 
 ## What we found, and how
 
+- **Disk codes 67 and 71 had no text, and 60 to 65 were not the disk ROM's**
+  (fixed 2026-12-03). A VG-8020 with no disk interface prints `Unprintable
+  error` for every code from 60 to 71; with one, all twelve print
+  ([readings](../../scratchpad/AE_errtexts_vg.out)) -- so the texts are the
+  disk interface's, not BASIC's. zerobas's disk ROM printed only 66 and 68
+  to 70, its sub-ROM held 60 to 65, and 67 / 71 printed `Unprintable error`.
+  All twelve are the disk ROM's now, so they also print under a foreign BASIC
+  ([readings](../../scratchpad/AE_errtexts_zb.out)).
 - **The diskless build printed disk texts** (fixed 2026-11-04, D-NODISKERRTXT).
   `ERROR 60` to `65` printed `Bad FAT` .. `File already exists` on the diskless
   build, because the sub-ROM keeps those six texts for both builds. The VG-8020

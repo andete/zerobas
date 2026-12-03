@@ -183,8 +183,10 @@ and up are the disk ROM's.
 
 zerobas also holds the texts of 51, 57, 60 and 63 (`Internal error`, `Direct
 statement in file`, `Bad FAT`, `Bad sector number`); no keyword page records
-a case that raises them. 67, 71 and 72 have no text here (`ERROR 67` prints
-`Unprintable error`); the CF-3300's texts for them are unread. See
+a case that raises them. 67 prints `Too many files` and 71 `Rename across
+disk` since 2026-12-03, the texts a reference disk interface prints
+([readings](../../scratchpad/AE_errtexts_vg.out)); 72 has no text. All of 60
+to 71 come from the disk ROM. See
 [errors](errors.md) for trapping.
 
 ### What the disk system costs in RAM
@@ -294,8 +296,6 @@ Run on the CF-3300 and on zerobas on 2026-10-09; both print exactly this
   for a sector to come round, and off only while the sector's bytes move.
   Until 2026-10-11 it kept them off for the whole sector operation and lost
   more keys than the CF-3300 ([gate](../../probes/disk/disk_probe_fdcdi.py)).
-- **`ERROR 60` to `64` on the diskless build** print the disk texts; the
-  VG-8020 prints `Unprintable error` (D-NODISKERRTXT, TIER 6).
 - **Own touches**: a format writes zerobas's own boot code (the rest of the
   disk matches the CF-3300's byte for byte, including the `&H40` it leaves in
   every empty sector), and two of `FORMAT`'s prompts are worded differently

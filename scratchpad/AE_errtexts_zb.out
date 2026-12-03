@@ -1,0 +1,22 @@
+ERROR 50  FIELD overflow            |  FIELD overflow            |  FIELD overflow          
+ERROR 51  Internal error            |  Internal error            |  Internal error          
+ERROR 52  Bad file number           |  Bad file number           |  Bad file number         
+ERROR 53  File not found            |  File not found            |  File not found          
+ERROR 54  File already open         |  File already open         |  File already open       
+ERROR 55  Input past end            |  Input past end            |  Input past end          
+ERROR 56  Bad file name             |  Bad file name             |  Bad file name           
+ERROR 57  Direct statement in file  |  Direct statement in file  |  Direct statement in file
+ERROR 58  Sequential I/O only       |  Sequential I/O only       |  Sequential I/O only     
+ERROR 59  File not OPEN             |  File not OPEN             |  File not OPEN           
+ERROR 60  Bad FAT                   |  Bad FAT                   |  Unprintable error       
+ERROR 61  <none>                    |  Bad file mode             |  Unprintable error       
+ERROR 62  Bad drive name            |  Bad drive name            |  Unprintable error       
+ERROR 63  <none>                    |  Bad sector number         |  Unprintable error       
+ERROR 64  <none>                    |  File still open           |  Unprintable error       
+ERROR 65  <none>                    |  File already exists       |  Unprintable error       
+ERROR 66  Disk full                 |  Disk full                 |  Unprintable error       
+ERROR 67  <none>                    |  Too many files            |  Unprintable error       
+ERROR 68  <none>                    |  Disk write protected      |  Unprintable error       
+ERROR 69  <none>                    |  Disk I/O error            |  Unprintable error       
+ERROR 70  Disk offline              |  Disk offline              |  Unprintable error       
+ERROR 71  <none>                    |  Rename across disk        |  Unprintable error       

@@ -60,11 +60,7 @@ EXPECT = {
     54: "File already open",
     56: "Bad file name",
     57: "Direct statement in file",
-    60: "Bad FAT",             # CF-3300 only, from here down
-    62: "Bad drive name",
-    63: "Bad sector number",
-    64: "File still open",
-    65: "File already exists",     # D-NAMEEXIST, 2026-09-28 (doc §2, CF-3300)
+    # (60..65 left this table 2026-12-03: the disk ROM's hk_errp prints 60..71 -- D-FOREIGNBASIC.)
 
     # --- D-MSGMIGRATE: the sixteen that MOVED here from main page 1 ----------
     # ⚠️ THESE ARRIVED BY HAND-OFF, AND THE HAND-OFF IS THE HAZARD. Each one was
@@ -94,7 +90,6 @@ EXPECT = {
     55: "Input past end",
     58: "Sequential I/O only",
     59: "File not OPEN",
-    61: "Bad file mode",
     # --- C5-LOW (2026-10-12): four from main's LOW region ------------------
     # Each was deleted from tests/test_msgenc.py's EXPECT in the edit that
     # deleted its string from main. Typed from the reference's text

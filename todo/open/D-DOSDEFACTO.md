@@ -1,0 +1,30 @@
+- [ ] **D-DOSDEFACTO — THE UNPUBLISHED ENTRIES MSXDOS.SYS CALLS ($5604, $402D) AND ALLOC'S IX / IY ANSWER OTHERWISE THAN ALL THREE REFERENCES**
+      🎚️ TIER 3 — ALLOC's IX / IY (function $1B is published: MSX2 TH ch.3 -- IY = the drive's FAT buffer); TIER 6 for
+      $5604 / $402D (unpublished; Microsoft's MSXDOS.SYS boots on zerobas regardless). Filed 2026-12-03.
+      🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo, on a machine built from pushed commit
+      91afb407): a stand-in MSXDOS.SYS with its own page-0 services calls each entry with Microsoft's MSXDOS.SYS's
+      registers, then varied inputs, on the CF-3300, the VG-8020 + HBD-F1 and the NMS 8250 (all three agree) and zerobas.
+      THE SAME: $4030 -> HL = $DD0E; $50A9 -> DE = IX = $F1AA (drive B's DPB), HL = $F359; $4462 FOPEN's FCB fields;
+      F36Bh / $F368 page 1 to RAM / the disk ROM; the published functions through $F37D (ALLOC's A / BC / DE / HL,
+      SFIRST, SNEXT, FOPEN, RDSEQ, FMAKE, WRSEQ, FCLOSE: A = 0).
+      DIFFERENT: (1) $5604 (HL source, DE target): the references copy 11 bytes, letters upper-cased ("abcdefghtxt" ->
+      "ABCDEFGHTXT", "?" kept, the 12th byte untouched), return HL + 11, DE + 11, BC = $0300; zerobas copies nothing,
+      BC = DE = HL = 0, A = 0, F = $45 (Microsoft's MSXDOS.SYS copies the FCB name to $F2B9 with it, which its FOPEN
+      already filled -- invisible at its boot). (2) $402D: the references return A = the disk ROM's slot ID ($87
+      CF-3300, $81 HBD-F1, $8F NMS 8250), C = $80 + its primary slot, B = DE = 0, HL = that primary slot's SLTTBL entry
+      ($FCC5 + slot), whatever HL was, and never jump to HL; zerobas returns A = 1 with HL as given, or A = 0, F = $50.
+      (3) ALLOC ($1B) for drive B on a one-drive machine (after the ROM's own prompt): the references IX = drive B's DPB
+      ($F1AA), zerobas drive A's ($F195). (4) ALLOC's IY: the references the drive's FAT buffer ($E595 A:, $DF94 B: on
+      the CF-3300), zerobas leaves IY ($C0AB). (5) minor: the references' $F368 / F36Bh switch page 1 through page-0
+      ENASLT ($0024) and FOPEN calls DSKCHG through page-0 CALSLT; zerobas does both directly -- visible only to a
+      page 0 that watches its services.
+      ➡️ FIRST (3) / (4): our own probe of ALLOC's IX / IY from BASIC and from a DOS-like page 0; the CF-3300's IY is
+      its FAT buffer -- zerobas's FAT image addresses (D-COPYSLOW step 3) are the CF's, so IY can point at ours.
+      Related: docs/bdos/ (the BDOS pages), D-F37DREGS.
+      🧭 **DESIGN FOR (3) / (4) (2026-12-03, by reading):** getalloc_body (disk/kernel.asm, $7890) returns A / BC / DE / HL
+        only. The references' contract: IX = the selected drive's DPB ($F195 A:, $F1AA B: -- zerobas's DRVA_DPB and the
+        cell $50A9 already returns as drive B's), IY = that drive's FAT buffer. zerobas keeps ONE FAT image (FAT_IMG =
+        $E595, the CF-3300's drive-A buffer), reloaded at every mount -- so IY = FAT_IMG always holds the selected
+        drive's FAT, which is what the published contract promises (the CF-3300's separate B: buffer at $DF94 is step 3
+        S4's, D-COPYSLOW). IX by the drive fat_mount selected. ~10-14 B, and the region in front of $7F7C has 0 B free
+        (2026-12-03): room first (one more routine out, or a carve).

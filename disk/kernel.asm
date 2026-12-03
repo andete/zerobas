@@ -5955,44 +5955,7 @@ hk_cv:
 ; prints the E-th 0-terminated string from HL (measured: scratchpad/AE_fberrp.out). A code printed here returns
 ; E := 0, HL := $FB23 (the second interface's drive count: 0 with one -- scratchpad/AE_fbdrvtbl.out), an empty
 ; string; any other code returns with E / HL as they came (BASIC prints its own). zerobas (sub/errmsg.asm) reads E.
-hk_errp:
-                ld      a, e
-                sub     66
-                cp      70 - 66 + 1
-                ret     nc                  ; not 66..70: E / HL untouched
-                cp      67 - 66
-                ret     z                   ; 67: not ours
-                ld      b, a
-                inc     b
-                ld      hl, dk_disk
-                call    hke_pr              ; "Disk "; HL = the first suffix
-hke_skip:
-                dec     b
-                jr      z, hke_last
-hke_skp1:
-                ld      a, (hl)
-                inc     hl
-                or      a
-                jr      nz, hke_skp1
-                jr      hke_skip
-hke_last:
-                call    hke_pr              ; the suffix; A = 0
-                ld      e, a                ; E := 0
-                ld      hl, $FB23           ; -> a 0 byte: BASIC prints nothing more
-                ret
-hke_pr:
-                ld      a, (hl)
-                inc     hl
-                or      a
-                ret     z
-                call    CHPUT
-                jr      hke_pr
-dk_disk:        db      "Disk ", 0
-                db      "full", 0           ; 66 (D-DISKFULL; CF-3300 text, disk_probe_diskfull.py)
-                db      0                   ; 67: not a disk message
-                db      "write protected", 0    ; 68
-                db      "I/O error", 0      ; 69
-                db      "offline", 0        ; 70
+; (🔁 2026-12-03: hk_errp -- these notes' code -- moved to the run in front of $75A5 and hosts 60..71 now.)
 
 ; --- fdc_wp_chkrdy: the write path's NOT READY test (D-DISKERR; the body is in front of $553C) --
 ; Source: WD2793 data sheet via MSX2 Technical Handbook (type-I status bit 7 =
@@ -8510,6 +8473,68 @@ fw_refuse:
                 add     hl, sp
                 ld      sp, hl
                 jp      fren_refuse         ; the name exists: A $FF, carry CLEAR (D-BDOSCARRY)
+; --- hk_errp: the disk error texts 60..71, on any BASIC (D-FOREIGNBASIC, scratchpad/AE_errtexts_vg.out) ----------------
+; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH's hook; the oracle: AE_errtexts_vg.out --
+; a diskless VG-8020 answers "Unprintable error" for all twelve, the NMS 1200 prints them). in E = the code (MS-BASIC's
+; convention, step 3a). A code printed here returns E := 0 and HL := $FB23 (a 0 byte: an empty string for BASIC to
+; print after it); any other returns E / HL as they came. The prefix is chosen by range, the suffix is the
+; (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps every register (the BIOS's contract).
+hk_errp:
+                ld      a, e
+                sub     60
+                cp      12
+                ret     nc                  ; not 60..71: BASIC prints its own
+                inc     a
+                ld      b, a                ; 1..12
+                ld      hl, dke_bad
+                cp      5
+                jr      c, hke_pre          ; 60..63 "Bad "
+                ld      hl, dke_file
+                cp      7
+                jr      c, hke_pre          ; 64..65 "File "
+                ld      hl, dke_disk
+                and     3
+                jr      z, hke_txt          ; 67 / 71 (8 / 12: the two past 65 with both low bits clear): whole
+hke_pre:
+                call    hke_pr              ; the prefix (66 / 68..70: "Disk ")
+hke_txt:
+                ld      hl, dke_txt
+                jr      hke_skip
+hke_skp1:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                jr      nz, hke_skp1
+hke_skip:
+                djnz    hke_skp1            ; past B - 1 strings: HL = the code's suffix
+hke_last:
+                call    hke_pr              ; the suffix; A = 0
+                ld      hl, DISK_FCB_NAME - 1   ; DISK_FCB_DRV, this ROM's claim: a 0 there (the default drive; every
+                ld      (hl), a             ; file statement sets it again) -- BASIC prints nothing more. NOT $FB23:
+                ld      e, a                ; with HL = $FB23 MS-BASIC hangs after a DIRECT-mode error even with a 0
+                ret                         ; there (scratchpad/AE_errphl.out); E := 0: printed
+hke_pr:
+                ld      a, (hl)
+                inc     hl
+                or      a
+                ret     z
+                call    CHPUT
+                jr      hke_pr
+dke_bad:        db      "Bad ", 0
+dke_file:       db      "File ", 0
+dke_disk:       db      "Disk ", 0
+dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 68..70)
+                db      "file mode", 0      ; 61
+                db      "drive name", 0     ; 62
+                db      "sector number", 0  ; 63
+                db      "still open", 0     ; 64
+                db      "already exists", 0 ; 65
+                db      "full", 0           ; 66
+                db      "Too many files", 0 ; 67 (the NMS 1200's text)
+                db      "write protected", 0    ; 68
+                db      "I/O error", 0      ; 69
+                db      "offline", 0        ; 70
+                db      "Rename across disk", 0 ; 71 (the NMS 1200's text)
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

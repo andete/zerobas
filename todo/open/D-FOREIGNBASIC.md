@@ -410,3 +410,27 @@
         `jp`s now name a moved target. Subject suites green (21: BDOS, console, DSKIO, FORMAT, CLOSE, COPY, ASCII, full /
         protected disks, messages); tests/test_bdosbasic.py now expects BDOS $0E at seldsk_set (seldsk_drv_body was a
         lone `jp` to it). Twelve texts + code ~200 B: the 128 B run plus the old hk_errp's ~75 B.
+      📏 **THE TEXTS, PRICED EXACTLY (2026-12-03, after 96035b35):** suffixes 60..71 (FAT, file mode, drive name, sector
+        number, still open, already exists, full, Too many files, write protected, I/O error, offline, Rename across disk)
+        ~138 B with terminators; prefixes chosen BY RANGE ("Bad " 60..63, "File " 64..65, "Disk " 66 / 68..70; 67 and 71
+        whole) ~17 B; the pick-and-print code ~50 B -- ~205 B, against the 128 B run in front of $75A5 plus the old
+        hk_errp's ~79 B (code + the "Disk" table). The strings alone overflow the 128 B run by ~10 B and a table split
+        across two holes costs more code than it saves. ➡️ NEXT: ~15-20 B more in the $607C..$75A5 region (a small
+        carve or one more move out of it), then the texts; then the sub ROM drops em_table's 60..65 rows and texts and
+        its diskless gate (a diskless zerobas then answers "Unprintable error" through H.ERRP's bare `ret` alone).
+        (96035b35's message says "FULL if the day allows"; gate_wt's planned selection ran -- GREEN.)
+      ✅ **THE ERROR TEXTS 60..71 ARE THE DISK ROM'S NOW (2026-12-03, scratchpad/errtexts_edit.py):** hk_errp in front of
+        $75A5 hosts all twelve (a prefix by range, the suffix by index; the old 66 / 68..70 hk_errp left its site in the
+        same region, which is what made it fit -- 0 B left). The sub
+        ROM's em_table lost 60..65, their texts and D-NODISKERRTXT's diskless gate: sub page 1 23 -> 145 B. MEASURED
+        (scratchpad/AE_errtexts_zb.out): zerobas DISK prints all twelve as the CF-3300 / NMS 1200 -- 67 "Too many
+        files" and 71 "Rename across disk" are NEW (it printed "Unprintable error"); zerobas NODISK prints "Unprintable
+        error" for all twelve, as the diskless VG-8020 (through H.ERRP's bare `ret` alone).
+        ✅ **A DIRECT-MODE disk-ROM text HUNG MS-BASIC (since step 3a) -- FOUND AND FIXED (2026-12-03):** `ERROR 61` typed at
+        the VG-8020's prompt printed the text and then no "Ok", no input (in a program "... in 10" and Ok followed); step
+        3a's own reading shows it for `ERROR 69`, missed then. Separated with the test cartridge, one register at a time
+        (scratchpad/AE_errphl.out): its exit hangs exactly when HL = $FB23 -- even with a 0 written there -- and not with
+        HL at another RAM 0 ($F300, $9E00). WHY MS-BASIC cares about $FB23 is unknown (black box). hk_errp now returns
+        HL = DISK_FCB_DRV (this ROM's claim) with a 0 written there; the `ei` added this morning went again to pay for it
+        (the cartridge's exit has none and BASIC's keyboard works after it). MEASURED (scratchpad/AE_errtexts_vgzb.out):
+        the VG-8020 + this disk ROM prints all twelve in direct mode, the next lines run.

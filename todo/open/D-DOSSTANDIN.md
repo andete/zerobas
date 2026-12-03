@@ -1,5 +1,6 @@
 - [ ] **D-DOSSTANDIN — A NON-MICROSOFT MSXDOS.SYS IS ENTERED AGAIN AND AGAIN, AND ITS FIRST CALL RESETS THE MACHINE**
-      🎚️ TIER 1 — happy path (filed 2026-12-03): the boot's published contract -- MSXDOS.SYS loaded at $0100 and entered
+      🎚️ TIER 6 — re-tiered 2026-12-03 (was TIER 1): every reported difference needs `CALL $0005` into an empty page 0,
+      which no correct MSXDOS.SYS makes; the published calls agree with the CF-3300 (filed 2026-12-03): the boot's published contract -- MSXDOS.SYS loaded at $0100 and entered
       (MSX2 TH ch.3 1.3) -- with a program that calls before it builds a page 0 of its own.
       🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo): on a copy of an
       MSX-DOS 1 disk whose MSXDOS.SYS is replaced by a small program assembled for $0100, on C-BIOS_MSX1_EU_REPACK_DISK:
@@ -37,3 +38,17 @@
         installed from a pushed commit with nothing rebuilding meanwhile, and the program's shape. Until the answer
         this stays open with TIER 1 only on the report's word; the page-0 difference after `$0005` (slot 0 vs RAM 3-0) is the one
         divergence measured here.
+      📏 **THE REPORTING SIDE'S RE-RUN (2026-12-03, a machine built from pushed commit 91afb407, not the installed one):**
+        the re-entry REPRODUCES: with the order $F37D, then `CALL $0005`, then RDSLT, zerobas enters the stand-in at
+        $0100 17 times in 60 s (every 3.55 s), the CF-3300 once; with RDSLT or $0005 first, once on both. Their
+        "$0005 returns on the CF-3300 with HL = $0022" is RETRACTED: page 0's $0005..$0007 read 00 00 00 at entry on both
+        machines (no BDOS entry is installed when MSXDOS.SYS is entered); the $0022 was the preceding $F37D's HL.
+        🎯 **NOT A PUBLISHED CALL'S DEFECT (checked against this item's own readings, 2026-12-03):** after `$F37D` alone and
+        after RDSLT alone zerobas has page 0 = RAM 3-0, as the CF-3300 (scratchpad/AE_dosstandin.out, the done markers).
+        Every row with page 0 left on the BIOS ROM includes a `CALL $0005`, and in the order RDSLT, $F37D, $0005 it is
+        the LAST call, the one that never returns -- so it is the state AFTER jumping into page-0 RAM at $0005: zeros
+        there, then zerobas's own page-0 vectors from $0008 (p0_env_tab), where the CF-3300's page 0 holds what it holds.
+        No correct MSXDOS.SYS calls $0005 before laying its page 0 (Microsoft's does, and boots). ➡️ TIER 6: what an
+        execution into an unprepared page 0 meets; and the entry's DE = 1 / F = $44 (CF 0 / $42). Not pursued further
+        unless a program is found that depends on it. (A first note this afternoon called it a published call's
+        defect, TIER 3 -- wrong, corrected before it was committed.)

@@ -52,6 +52,9 @@ ap.add_argument("--errp-text", default=None, help="H.ERRP returns normally with 
                 "copied there -- does BASIC print it?")
 ap.add_argument("--errp-e", type=int, default=None, help="with --errp-text: E := this too ('|' in the text separates strings)")
 ap.add_argument("--errp-at", type=lambda x: int(x, 0), default=0x9E00, help="where --errp-text goes (e.g. FBUFFR 0xF7C5)")
+ap.add_argument("--errp-hl", default="0x9E00", help="with --errp-print: the HL it returns (a 0 byte there)")
+ap.add_argument("--errp-keep", default="", help="with --errp-print: comma list of what to leave as OUR hk_errp does: "
+                "de (D / E untouched but E := 0), b0 (B := 0), af0 (A := 0, F from `or a`)")
 ap.add_argument("--errp-print", default=None, help="H.ERRP prints this text itself (CHPUT $00A2), then returns with "
                 "E := 0, HL := $9E00 holding a 0 byte (an empty string for BASIC to print)")
 ap.add_argument("--chrgtr-text", default=None, help="the --fhook handler first calls CHRGTR ($4666) 3 times through CALBAS "
@@ -152,8 +155,10 @@ if a.errp_print is not None:
     asm[i:i] = ["  ld a, (REC)", f"  cp {ei2}", "  jp z, eprint"]
     asm += ["eprint:", "  ld hl, eptxt", "ep_lp:", "  ld a, (hl)", "  or a", "  jr z, ep_done", "  push hl",
             "  call $00A2", "  pop hl", "  inc hl", "  jr ep_lp",
-            "ep_done:", "  ld ($9E00), a", "  ld bc, (REC + 3)", "  ld hl, (REC + 1)", "  push hl", "  pop af",
-            "  ld de, 0", "  ld hl, $9E00", "  ret",
+            "ep_done:", f"  ld ({a.errp_hl}), a", "  ld bc, (REC + 3)", "  ld hl, (REC + 1)", "  push hl", "  pop af"] + \
+           (["  ld de, (REC + 5)", "  ld e, 0"] if "de" in a.errp_keep else ["  ld de, 0"]) + \
+           (["  ld b, 0"] if "b0" in a.errp_keep else []) + (["  xor a", "  or a"] if "af0" in a.errp_keep else []) + \
+           [f"  ld hl, {a.errp_hl}", "  ret",
             "eptxt:"] + [f"  db {b}" for b in a.errp_print.encode("latin1")] + ["  db 0"]
 if a.set is not None:
     sa, sh, sc = (int(x, 0) for x in a.set.split(","))

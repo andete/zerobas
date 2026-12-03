@@ -58,21 +58,10 @@
 ; Clobbers everything; CALSLT does anyway.
 errmsg_tenant:
                 ld      a,(ERRFLG)
-                ; D-NODISKERRTXT (2026-11-04): 60.. are the DISK ROM's codes. Their
-                ; texts are in em_table below (the CF-3300's), but a machine with no
-                ; disk ROM must answer `Unprintable error` for them, as the VG-8020
-                ; does -- the diskless build printed `Bad FAT` .. `File already
-                ; exists`. No disk ROM leaves H_ERRP a bare `ret` ($C9; RAM, read
-                ; only), so a code >= 60 then skips the table for the offer below.
-                ; (Moving the six texts into the disk ROM was measured first and does
-                ; not fit: its largest hole is 82 B, the texts 90 B.)
-                cp      60
-                jr      c,em_scan0
-                ld      c,a
-                ld      a,(H_ERRP)
-                cp      $C9
-                ld      a,c
-                jr      z,em_offer          ; no disk ROM: not ours to print
+                ; 🔁 D-FOREIGNBASIC (2026-12-03): 60..71 are the DISK ROM's (measured: scratchpad/AE_errtexts_vg.out)
+                ; and its hk_errp prints all twelve now; they left this table, and with them D-NODISKERRTXT's diskless
+                ; gate -- a 60..71 code misses the table, and em_offer's H_ERRP is a bare `ret` without a disk ROM:
+                ; `Unprintable error`, as the diskless VG-8020.
 em_scan0:
                 ld      hl,em_table
                 ld      b,EM_ROWS
@@ -184,22 +173,8 @@ em_table:
                 dw      em_seq_only
                 db      59
                 dw      em_file_notopen
-                db      60
-                dw      em_bad_fat
-                db      61
-                dw      em_bad_filemode
-                db      62
-                dw      em_bad_drive
-                db      63
-                dw      em_bad_sector
-                db      64
-                dw      em_file_still_open
-                db      65                  ; D-NAMEEXIST (2026-09-28): the first code
-                dw      em_file_exists      ; ever raised past 64 -- NAME onto an
-                                            ; existing file. Without this row it
-                                            ; printed `Unprintable error in 40`
-                                            ; where the CF-3300 prints the text below
-EM_ROWS         equ     35
+                ; (60..65 -- Bad FAT .. File already exists -- are the disk ROM's hk_errp's since 2026-12-03.)
+EM_ROWS         equ     29
 
 ; The dense-range four (main's err_msgtab entries 12/15/18/19 point at
 ; err_subhosted for these). Both references agree on all four.
@@ -227,11 +202,6 @@ em_direct_stmt:     db  "Direct statement in file",0    ; ERR 57
 ; moved it, with the rest of the sparse five, and deleted the rerr_sparse2 arm
 ; this note used to point at. "zerobas RAISES it" was never the disqualifier; the
 ; only question is whether ERRFLG is right at every print site, and it is.)
-em_bad_fat:         db  "Bad FAT",0                     ; ERR 60
-em_bad_drive:       db  "Bad drive name",0              ; ERR 62
-em_bad_sector:      db  "Bad sector number",0           ; ERR 63
-em_file_still_open: db  "File still open",0             ; ERR 64
-em_file_exists:     db  "File already exists",0         ; ERR 65 (CF-3300, t8namerename65)
 
 ; --- D-MSGMIGRATE: the fifteen messages that MOVED HERE from main page 1 ------
 ; docs/spec-basic-msgmigrate.md §2.1. Unlike everything above, zerobas RAISES
@@ -293,7 +263,6 @@ em_bad_filenum:     db  "Bad file number",0             ; ERR 52
 em_input_pastend:   db  "Input past end",0              ; ERR 55
 em_seq_only:        db  "Sequential I/O only",0         ; ERR 58
 em_file_notopen:    db  "File not OPEN",0               ; ERR 59
-em_bad_filemode:    db  "Bad file mode",0               ; ERR 61
 
 ; The fallback, for every code main routes here that is not in the table above:
 ; 5..7, 9, 10, 14, 16, 20, 21, 23, 26..49 and 65..255. Main has its OWN copy of

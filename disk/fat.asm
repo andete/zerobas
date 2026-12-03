@@ -1308,6 +1308,8 @@ fb_fstr:
                 push    hl
                 ld      ix, $67D0           ; FRESTR
                 call    $0159               ; HL = the descriptor
+                ei                          ; 🔴 the hook arrived DI and C-BIOS's CALSLT returns DI: the clock must run
+                                            ; during KILL / NAME / COPY / FILES, as on the CF-3300 (loaddi-acceptance)
                 ld      c, (hl)
                 ld      b, 0
                 inc     hl
@@ -1355,13 +1357,14 @@ fb_parse:
 ; swallows the rest; an empty name is CF.
 fb_83:
                 ld      de, DISK_FCB_NAME
+                push    de                  ; (1 B less than loading it again: fb_fstr's `ei` needed it)
                 ld      b, 11
                 ld      a, ' '
 f83_fill:
                 ld      (de), a
                 inc     de
                 djnz    f83_fill
-                ld      de, DISK_FCB_NAME
+                pop     de
                 ld      b, 8
 f83_name:
                 call    f83_end
