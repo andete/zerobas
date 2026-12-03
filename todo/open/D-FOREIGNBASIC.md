@@ -168,7 +168,8 @@
         $F08C, **5 words** ([`AE_fbframe_vg.out`](../../scratchpad/AE_fbframe_vg.out), [`AE_fbframe_zb.out`](../../scratchpad/AE_fbframe_zb.out)). So "drop 4 / drop 5" is 3 CALLF words + 1 / 2 of
         BASIC's: one handler set cannot hard-code it for both hosts. ➡️ A design question before any handler is
         written: (a) C-BIOS's CALLF frame made the references' 3 words (measurable black box, as here: a C-BIOS fix,
-        staged in the repack), or (b) the handlers find BASIC's frame another way. (The probe's end callback hit a Tcl
+        staged in the repack), or (b) the handlers find BASIC's frame another way. 🧭 **JOOST 2026-12-03: (a) -- "Fix C-BIOS's
+        CALLF"**: D-CBIOSCALLF, which this item's handlers wait for. (The probe's end callback hit a Tcl
         error on zerobas's screen dump -- "can't read u" -- which is why some zerobas runs timed out; caught now.) Then the design: one handler set on this
           convention, and zerobas BASIC calling its hooks this way.
 
