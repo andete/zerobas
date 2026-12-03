@@ -92,15 +92,15 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (CALL FORMAT eviction, sub/
 ; --- page-1 call-back targets: reached by an INTER-SLOT call (MSX2 TH), not an absolute one ---
 fname_expr equ 06D25H
 pdfcb_resume equ 06D1EH
-parse_disk_fcb equ 066B6H
+parse_disk_fcb equ 0669BH
 eval equ 04A94H
 fch_check equ 06F23H
 fch_mode_class equ 04F7CH
 field_item equ 072F6H
-tgt_store_desc equ 05BC7H
+tgt_store_desc equ 05BACH
 req_letter equ 04100H
 var_str_type equ 04654H
-tgt_parse_req equ 05298H
+tgt_parse_req equ 0527DH
 tgt_desc equ 0477DH
 skip_eq equ 04244H
 req_operand equ 04143H
@@ -109,7 +109,7 @@ type_mismatch_error equ 04278H
 stmt_error equ 0426AH
 lrset_finish equ 0718FH
 fch_ctx_addr equ 06EA7H
-disk_error equ 06990H
+disk_error equ 06993H
 read_line equ 04536H
 chget_getbyte equ 0700AH
 fch_close_all equ 06F67H

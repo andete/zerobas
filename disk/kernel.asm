@@ -110,10 +110,7 @@ dsk_chan_ok:
                 ld      a, (FCH_ACTIVE)
                 cp      7
                 ret     c
-                pop     af                  ; not returning: the OPEN fails here
-                ld      a, 52
-                ld      (DISKOP_ERR), a
-                jp      hfm_fail            ; (sited in the $4E4B pad for room)
+                jp      hof_bfn             ; 52 pending, our return dropped, hfm_fail (disk/fat.asm; D-FOREIGNBASIC's room)
 ; dop_fill -- the FCB at IX as both OPENs build it: +0 the default drive, +1..11 the name
 ; (DISK_FCB_NAME), +12..+36 zero (the FCB; step 1b: nothing past it), RS (+14) = 1 -- a
 ; record is a byte, so the random record +33 is a byte offset. Factored out of dout_open
@@ -158,6 +155,24 @@ get_rr:
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 ret
+; hk_fn_exit -- D-FOREIGNBASIC step 2 (2026-12-03): a FUNCTION hook's exit under any BASIC. The result is in DAC typed
+; by VALTYP; SP = the handler's entry SP. Drops the CALLF frame -- 3 words, 7 when this ROM's slot is expanded: the
+; references' (scratchpad/AE_xcallf.out), and C-BIOS's since D-CALSLTSTACK -- and BASIC's own `call` word (MS-BASIC's,
+; measured: scratchpad/AE_fbdskf_all.out), then RDPRIM ($F380, page-3 RAM on every BIOS: `out ($A8),a / ld e,(hl) /
+; ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its `ret` lands in BASIC's evaluator.
+hk_fn_exit:
+                ld      hl, 8               ; 3 CALLF words + BASIC's
+                ld      a, (HOOK_SLOT)
+                rla                         ; Cy = this ROM's slot is expanded
+                jr      nc, hfx_drop
+                ld      l, 16               ; 7 + 1
+hfx_drop:
+                add     hl, sp
+                ld      sp, hl
+                in      a, ($A8)
+                and     $F3                 ; page 1 := slot 0, BASIC's
+                ld      d, a                ; RDPRIM writes A, then D: both the same
+                jp      $F380               ; RDPRIM -> BASIC
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
@@ -4592,8 +4607,7 @@ wrblk_body:
 wrblk_rs_ok:
                 call    wrblk_huge          ; WRBLK_RS := DE; D-BDOSSEQ: 1 MB on -> full
                 ; load RR (24-bit, copy+33..35) into WRBLK_REC
-                ld      l, (ix+33)          ; D-DISKREREAD (2026-11-26): the low word through HL
-                ld      h, (ix+34)          ; (reloaded just below), 3 B
+                call    get_rr              ; the low word through HL (reloaded just below) -- D-FOREIGNBASIC's room
                 ld      (WRBLK_REC), hl
                 ld      a, (ix+35)
                 ld      (WRBLK_REC + 2), a
@@ -4700,8 +4714,7 @@ wrblk_off_nc:
                 jr      wrblk_loop
 wrblk_loop_done:
                 ; new_RR := RR_start + HL_requested (24-bit + 16-bit)
-                ld      l, (ix+33)          ; D-DISKREREAD (2026-11-26): straight into L / H, not
-                ld      h, (ix+34)          ; through A (reloaded below), 2 B
+                call    get_rr              ; straight into HL (reloaded below) -- D-FOREIGNBASIC's room
                 ld      de, (WRBLK_REQ)
                 add     hl, de
                 call      set_rr            ; (loads only: the add's carry survives it)
@@ -5764,13 +5777,11 @@ hkm_copy:
 ; *"any keyword implemented by the disk rom should go via the hook to the disk
 ; rom"*.
 ;
-;   in   FAC          = the drive argument, staged by main because chan_gate
-;                       clobbers DE building its own return address
-;   out  FAC          = the free cluster count (when DISKOP_STATUS = 0)
-;        DISKOP_STATUS= 0 counted, else the ERR code main raises: 62 `Bad drive
-;                       name` for a byte past the last drive, 5 `Illegal function
-;                       call` for a value that is not a byte (D-DSKFRANGE)
-;        CF = 1 (claimed), which is what chan_gate tests
+;   in   DAC+2        = the drive, VALTYP 2 -- MS-BASIC's convention on any BASIC (D-FOREIGNBASIC step 2,
+;                       2026-12-03; until then FAC, staged by zerobas's chan_gate)
+;   out  DAC+2        = the free cluster count, DAC+0..1 = 0, VALTYP 2, back into BASIC's evaluator (hk_fn_exit);
+;                       or ERROR (hk_err_exit): 62 `Bad drive name` for a byte past the last drive, 5 `Illegal
+;                       function call` for a value that is not a byte (D-DSKFRANGE)
 ;
 ; 📏 THE BOUND IS MEASURED, NOT JUDGED, and it moved here with the code it
 ; guards: on the CF-3300 drives 0, 1 and 2 are ACCEPTED (0 and 1 answer 707; 2
@@ -5787,42 +5798,40 @@ hkm_copy:
 ; the SUB ROM's fatprim tenant, so the walk is neither here nor in main. Moving
 ; the walk itself is part of the 2394 B question (TODO), not of this verb.
 hk_dskf:
+                ; 🏗️ D-FOREIGNBASIC step 2 (2026-12-03): MS-BASIC's convention, on any BASIC -- the drive comes
+                ; EVALUATED in DAC+2 (VALTYP 2; measured on the VG-8020: scratchpad/AE_fbhook1.out), the count goes
+                ; back there, errors through ERROR. (D-DSKFSLOW's deferred-error skip moved to zerobas's caller:
+                ; FPERR is zerobas's own cell.)
                 ei                          ; D-HOOKDI: the hook arrives DI (CALSLT);
                                             ; the FAT walk below reads sectors
-                ; 🔴 D-DSKFSLOW (2026-09-28): NOTHING TO COUNT WHILE AN ERROR IS
-                ; PENDING. The evaluator DEFERS an argument error -- `DSKF()` is 0
-                ; with FPERR=Syntax error, `DSKF("A")` FPERR=Type mismatch -- and
-                ; raises it at the statement boundary, so this used to walk the
-                ; whole FAT first: ~960 ms here where the CF-3300 answers in ~90
-                ; (kwtime t6dskf2 / t6dskf13, 10.4-10.8x, over the T2 bar). The
-                ; count is skipped and 0 handed back; main raises the SAME error
-                ; at the SAME point as before, only without the walk.
-                ld      de,0
-                ld      a,(FPERR)
-                or      a
-                jr      nz,hkdf_done        ; a deferred error: count nothing
-                ld      de,(FAC)            ; the drive argument
+                ld      de, (FAC + 2)       ; DAC+2: the drive
                 ; 🔴 D-DSKFRANGE (2026-09-29): A BYTE FIRST, THEN A DRIVE. On the
                 ; CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62
                 ; (scratchpad/t6enum_b3.out); this read 62 for all three.
-                ld      a,d
+                ld      a, d
                 or      a
-                ld      a,5                 ; (flags kept) not a byte -> 5
-                jr      nz,hkdf_bad
-                ld      a,e
+                ld      a, 5                ; (flags kept) not a byte -> 5
+                jr      nz, hk_err_exit
+                ld      a, e
                 cp      3                   ; 0..2 accepted, 3+ refused
-                ld      a,62                ; (flags kept) no such drive -> 62
-                jr      nc,hkdf_bad
-                ld      a,e                 ; D-DSKIB: the drive DSKF named -- fat_mount's
-                ld      (DK_FCB_DRV),a      ; drv_select prompts for B: (2) or back to A:
-                call    fat_count_free      ; DE = free clusters -- LOCAL since
-                                            ; D-DSKFLOCAL: no crossing to main,
-                                            ; and none on to the sub ROM
-hkdf_done:
-                ld      (FAC),de
-                xor     a                   ; counted (falls into hkdf_bad: carve step 4)
-hkdf_bad:
-                jp      hk_claim_status     ; DISKOP_STATUS := A, CF=1 (the same body)
+                ld      a, 62               ; (flags kept) no such drive -> 62
+                jr      nc, hk_err_exit
+                ld      a, e                ; D-DSKIB: the drive DSKF named -- fat_mount's
+                ld      (DK_FCB_DRV), a     ; drv_select prompts for B: (2) or back to A:
+                call    fat_count_free      ; DE = free clusters (D-DSKFLOCAL)
+                ld      (FAC + 2), de       ; the answer: an integer in DAC, as BASIC reads it
+                ld      hl, 0
+                ld      (FAC), hl
+                ld      a, 2
+                ld      (FACTYP), a         ; VALTYP 2
+                jp      hk_fn_exit
+; hk_err_exit -- D-FOREIGNBASIC step 2: an error from a hook handler under any BASIC, A = the code: E := it and
+; CALBAS ($0159) into ERROR ($406F, MS-BASIC's published entry; zerobas's since step 1b). ERROR resets the stack, so
+; the frames above are let go. Measured: scratchpad/AE_fbkill_err.out, AE_fbkill_err_zb.out.
+hk_err_exit:
+                ld      e, a
+                ld      ix, $406F
+                jp      $0159               ; CALBAS
 
 ; --- hk_cv: CVI/CVS/CVD's conversion, RUNNING IN THE DISK ROM ---------------
 ; docs/spec-basic-nodisk.md §9 (D-MKHOOK) is where these three are established as
@@ -8456,8 +8465,7 @@ dbuf_flush:
                 ld      a, d
                 or      e
                 jr      z, dbf_out
-                ld      hl, 0
-                ld      (DBUF_DIRTY), hl
+                call    dbuf_drop           ; DBUF_DIRTY := 0 (HL kept; reloaded below) -- D-FOREIGNBASIC's room
                 ld      hl, FAT_DBUF
                 call    write_sector
 dbf_out:
@@ -8517,10 +8525,7 @@ dsel_keep:
                 push    de
                 push    bc
                 call    dsel_bdos
-                pop     bc
-                pop     de
-                pop     hl
-                ret
+                jr      dbf_out             ; pop bc / de / hl, ret (D-FOREIGNBASIC's room)
 ; p1n_tmpl -- D-P1NONEXP (2026-12-03): P1_BLIT's body for a primary slot of its own (p1_sel): page 1's primary
 ; := the RAM's for the copy. The IFF handling is p1_blit_tmpl's (D-TPAPTAIL (b), D-IFFREAD2): `in a,(n)` leaves
 ; the flags, so the pushed F is still the IFF read's.   in / out: as p1_blit_tmpl

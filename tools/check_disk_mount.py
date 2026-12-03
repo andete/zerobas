@@ -78,6 +78,9 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
+    "dskf2_edit.py":
+        "a ROM edit script (D-FOREIGNBASIC step 2, 2026-12-03): `DSKF` is inside the asm COMMENTS it inserts "
+        "(the measurements it cites), never typed at a machine",
     "newstt_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 1a, 2026-12-03): `FILES` is inside the asm COMMENT it inserts "
         "(the measurement it cites), never typed at a machine",

@@ -1,0 +1,26 @@
+WARNING: Var CALSLT is never used on line 36 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var DTA is never used on line 42 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var buf is never used on line 57 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var cb is never used on line 48 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var entry is never used on line 47 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var rsave is never used on line 56 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec1.asm
+WARNING: Var CALSLT is never used on line 40 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+WARNING: Var DTA is never used on line 46 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+WARNING: Var buf is never used on line 61 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+WARNING: Var cb is never used on line 52 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+WARNING: Var entry is never used on line 51 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+WARNING: Var rsave is never used on line 60 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec2.asm
+  live XBREC2_run2.out cf3300: xbrec2.asm 0.5 s, zerobas as committed
+  live XBREC2_run1.out disk: xbrec2.asm 0.5 s, zerobas as committed
+  live XBREC1_run1.out disk: xbrec1.asm 0.5 s, zerobas as committed
+  live XBREC1_run2.out cf3300: xbrec1.asm 0.5 s, zerobas as committed
+WARNING: Var CALSLT is never used on line 31 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+WARNING: Var DTA is never used on line 37 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+WARNING: Var buf is never used on line 52 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+WARNING: Var cb is never used on line 43 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+WARNING: Var entry is never used on line 42 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+WARNING: Var rsave is never used on line 51 of file /Users/joost/projects/zerobas/probes/bios/spec/xbrec3.asm
+  live XBREC3_run2.out cf3300: xbrec3.asm 0.3 s, zerobas as committed
+  live XBREC3_run1.out disk: xbrec3.asm 0.3 s, zerobas as committed
+OK   docs/bdos/RECORDS.md: 11 rules, 3 failing on zerobas (live, 6 run file(s))
+===== spec-live: ALL PAGES AGREE =====

@@ -1681,42 +1681,8 @@ fch_mode_class:
                 cp      LPT_MODE
                 ret                         ; CF set (A<LPT_MODE) = disk file channel
 ev_ff_dskf:                                 ; DSKF(d): free clusters on the drive
-                ; 🏗️ D-DSKFMOVE (Joost's ruling, 2026-09-17): THE BODY IS IN
-                ; disk.rom AS `hk_dskf`. What is left here is the argument
-                ; hand-off, the gate, and the verdict decode -- the shape KILL,
-                ; NAME, FILES and COPY already use.
-                ; 🔴 THE DRIVE ARGUMENT CROSSES IN RAM BECAUSE `chan_gate`
-                ; CLOBBERS DE building its own return address, and that is not a
-                ; guess: the first cut of D-DSKFDRV checked DE AFTER the gate and
-                ; so tested `cg_back`, which made EVERY DSKF answer `Bad drive
-                ; name`. The TIER 3 row passed on it -- it expects a refusal --
-                ; and only the happy-path row caught it. Staging removes the
-                ; hazard instead of guarding it.
-                ; ⚠️ IY IS GUARDED HERE NOW, NOT AROUND THE COUNT. The count used
-                ; to run main-side under its own push/pop pair; it runs inside the
-                ; handler now, so the guard has to span the GATE instead -- IX and
-                ; IY both, because the sub-ROM CALSLT the count ends in clobbers
-                ; them and the evaluator needs both back.
-                ld      (FAC),de            ; the drive argument
-                push    ix
-                push    iy
-                ld      hl,H_DSKF
-                call    chan_gate           ; no disk ROM -> Illegal function call
-                pop     iy
-                pop     ix
-                ; 🎯 THE VERDICT COMES BACK IN DISKOP_STATUS, the same cell the
-                ; dirverb handlers answer through: 0 = counted, non-zero = the
-                ; drive is out of range. The BOUND is measured, not judged, and
-                ; the measurement lives with the body in disk/kernel.asm.
-                ; D-DSKFRANGE (2026-09-29): the cell carries the ERR CODE itself
-                ; (0 = counted) -- 62 for a byte that is no drive, 5 for a value
-                ; that is not a byte at all -- so the rule lives with the body.
-                ld      a,(DISKOP_STATUS)
-                or      a
-                jp      nz,raise_error
-ev_dskf_ok:
-                ld      de,(FAC)            ; DE = free cluster count
-                ret
+                jp      ev_dskf_body        ; (basic/files.asm, in the $6CF3 pad: D-FOREIGNBASIC step 2 grew it past
+                                            ; the $67D0 pin's region)
 ev_ff_cvs:      ld      c,4
                 jr      ev_ff_cv
 ev_ff_cvd:      ld      c,8

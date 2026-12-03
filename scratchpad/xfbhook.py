@@ -46,6 +46,8 @@ ap.add_argument("--newstt-text", default=None, help="--fmode savstk: HL := $9F80
                 "statement text, e.g. 3A9122512200 = ':PRINT \"Q\"'), not the entry HL")
 ap.add_argument("--frmevl-text", default=None, help="the --fhook handler first CALBAS ($0159) into FRMEVL ($4C64) on "
                 "these HEX bytes (tokenised text, copied to $9F60) and records VALTYP, DAC (8) and the HL it returns at $9EC0")
+ap.add_argument("--frestr-after", action="store_true", help="with --frmevl-text: then TEMPPT -> $9ECB, CALBAS into FRESTR "
+                "($67D0), its HL -> $9ECD, TEMPPT -> $9ECF")
 ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
                 "set (1) or clear (0) -- the rest as entered")
 ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error", "savstk"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
@@ -146,7 +148,9 @@ if a.finish >= 0:
     asm += ["fin:"] + (["  ld hl, ftext", "  ld de, $9F60", "  ld bc, ftext_end - ftext", "  ldir",
                         "  ld hl, $9F60", "  ld ix, $4C64", "  call $0159",
                         "  ld ($9EC9), hl", "  ld a, ($F663)", "  ld ($9EC0), a",
-                        "  ld hl, DAC", "  ld de, $9EC1", "  ld bc, 8", "  ldir"] if a.frmevl_text else []) + (["  ld hl, ntext", "  ld de, $9F80", "  ld bc, ntext_end - ntext", "  ldir"] if a.newstt_text else []) + ["  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
+                        "  ld hl, DAC", "  ld de, $9EC1", "  ld bc, 8", "  ldir"] if a.frmevl_text else []) + (
+                       ["  ld hl, ($F678)", "  ld ($9ECB), hl", "  ld ix, $67D0", "  call $0159", "  ld ($9ECD), hl",
+                        "  ld hl, ($F678)", "  ld ($9ECF), hl"] if a.frestr_after else []) + (["  ld hl, ntext", "  ld de, $9F80", "  ld bc, ntext_end - ntext", "  ldir"] if a.newstt_text else []) + ["  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
             "tramp:"] + (["  ld hl, ($F6B1)", "  ld sp, hl"] if a.fmode == "savstk" else
                          ["  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl"]) + [
             "  in a, ($A8)", "  and $F3", "  out ($A8), a",

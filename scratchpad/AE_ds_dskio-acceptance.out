@@ -1,0 +1,7 @@
+  ok   len   zb=0                                  want='0'
+  ok   dir   zb=TESTBIN                            want='TESTBIN'
+  ok   boot  zb=235 254 144 ZERO                   want='235 254 144 ZERO'
+  ok   dsko  zb='OK' disk=b'XEST    BIN'           want='OK'
+  ok   o1    zb=ERR 2                              want='ERR 2'
+5 rows, 0 diverge: none
+refcache: 0 hit, 5 miss, 5 stored

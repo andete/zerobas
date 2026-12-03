@@ -127,6 +127,7 @@ dft_get:
 ; keeps its hands off +28..+31 (a grow's positioning set it). IX = the FCB. Clobbers A, HL.
 wzp_seed:
                 call    wrblk_set_wrfirst   ; HL = FAT_FIRSTCLUS
+wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too, D-FOREIGNBASIC)
                 ld      (ix+28), l
                 ld      (ix+29), h
                 xor     a

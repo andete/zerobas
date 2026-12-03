@@ -1769,12 +1769,8 @@ ffb_rcok:
                 ld      (ix+24), $40
                 ; +26/27 top cluster, +28/29 last cluster (fresh open: both = first)
                 call    set_first           ; +26 / +27, HL = it (2026-12-03, 6 B)
-                ld      (ix+28), l
-                ld      (ix+29), h
-                ; +30/31 relloc = 0 (D-DISKREREAD: through A, 1 B; fat_open sets its own)
-                xor     a
-                ld      (ix+30), a
-                ld      (ix+31), a
+                call    wzp_c28             ; +28/29 := it, +30/31 := 0, A = 0 (disk/pageenv.asm; D-FOREIGNBASIC's
+                                            ; room: WRBLK_CURVALID := 0 too, read only inside WRBLK, which clears it)
                 ; 🗑️ D-COPYSLOW 2.4b-2 S2 (2026-11-30): the READ-iterator seeding that
                 ; stood here (M25: fat_open, BDOS_RECIDX := 4, BDOS_BYTESLEFT := size;
                 ; M33: BDOS_SEQREC := 0) is gone. SEQREAD positions itself from this

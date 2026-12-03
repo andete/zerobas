@@ -1024,6 +1024,62 @@ zf_out:
                 pop     hl                  ; HL past the expression
                 pop     ix
                 ret
+; ev_dskf_body -- DSKF(d)'s evaluator side (MOVED here from basic/expr.asm ev_ff_dskf by D-FOREIGNBASIC step 2,
+; 2026-12-03, for room). in: DE = the drive. out: DE = the free clusters, FACTYP 2.
+ev_dskf_body:
+                ; 🏗️ D-DSKFMOVE (Joost's ruling, 2026-09-17): THE BODY IS IN
+                ; disk.rom AS `hk_dskf`. What is left here is the argument
+                ; hand-off and the call. (Until D-FOREIGNBASIC step 2 the drive
+                ; crossed in FAC and the verdict in DISKOP_STATUS, through
+                ; chan_gate -- which clobbered DE, so the argument was staged in
+                ; RAM first: D-DSKFDRV. It still crosses in RAM, at DAC+2.)
+                ; ⚠️ IX AND IY ARE GUARDED around the call: the count's sector
+                ; reads and the handler's CALLF clobber them, and the evaluator
+                ; needs both back.
+                ; 🏗️ D-FOREIGNBASIC step 2 (2026-12-03): H.DSKF IS CALLED AS MS-BASIC CALLS IT, so one disk ROM
+                ; serves both BASICs: the drive EVALUATED in DAC+2 with VALTYP 2, the answer back in DAC
+                ; (measured on the VG-8020: scratchpad/AE_fbhook1.out), and from a routine whose `call` word the
+                ; handler drops (dskf_hook). D-DSKFSLOW: a deferred argument error counts nothing and calls no hook.
+                ld      a,(FPERR)
+                or      a
+                jr      nz,edf_zero
+                ld      (FAC+2),de          ; DAC+2 := the drive
+                ld      hl,0
+                ld      (FAC),hl
+                call    set_factyp2         ; VALTYP 2
+                push    ix
+                push    iy
+                call    dskf_hook           ; the handler returns past it, the count in DAC
+                pop     iy
+                pop     ix
+                ld      de,(FAC+2)          ; DE = free cluster count
+                ret
+edf_zero:
+                ld      de,0
+                ret
+dskf_hook:
+                call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      gb_illegal          ; no disk ROM -> Illegal function call
+                ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives with the
+                ; body in disk/kernel.asm hk_dskf, which raises it through ERROR since D-FOREIGNBASIC step 2.)
+; zb_frestr -- FRESTR ($67D0, basic/cload.asm) for code outside BASIC: VALTYP ($F663) must be 3 (else Type mismatch,
+; as the reference); DAC+2 = a string descriptor; if it is the top temporary (TEMPPT - 3, the published TEMPST stack)
+; it is popped. out: HL = the descriptor. Clobbers A, DE. (D-FOREIGNBASIC step 1d, 2026-12-03)
+zb_frestr:
+                ld      a,(FACTYP)
+                cp      3
+                jp      nz,type_mismatch_error
+                ld      hl,(TEMPPT)
+                dec     hl
+                dec     hl
+                dec     hl                  ; HL = the top temporary's slot
+                ld      de,(DAC+2)          ; DE = the descriptor
+                or      a
+                sbc     hl,de
+                ex      de,hl               ; HL = the descriptor
+                ret     nz                  ; not the top temporary: nothing to free
+                ld      (TEMPPT),hl         ; popped: TEMPPT := its slot
+                ret
 ; zb_error -- ERROR ($406F, basic/interp.asm) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
 ; takes A. Never returns.
 zb_error:

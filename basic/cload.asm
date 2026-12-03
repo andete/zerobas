@@ -416,15 +416,21 @@ cas_ascii_load:
                 ld      a,1                 ; ... so an error from here on is a
                 ld      (DIRECTF),a         ; direct-mode one (ours said `in 22`)
                 call    cas_ascii_setup     ; skip the rest of the header + prime block 1
-                jr      c,dpl_dio           ; header / block-1 unreadable -> 19 (D-CASBRK)
-                                            ; (D-SAVECOLON carve: jp -> jr, in range
-                                            ; since D-CARVECAS moved the reader out)
+                jp      c,dpl_dio           ; header / block-1 unreadable -> 19 (D-CASBRK)
+                                            ; (jp again: D-FOREIGNBASIC step 2 moved this code 27 B
+                                            ; away from dpl_dio, across the $67D0 pin)
                 call    cas_ascii_drive     ; read+tokenise+store via the tape source
-                jr      c,dpl_direct        ; non-numbered line -> 57 (D-CASDIRECT)
+                jp      c,dpl_direct        ; non-numbered line -> 57 (D-CASDIRECT)
                 ret                         ; caller handles ,R / returns to the REPL.
                                             ; D-CASTAIL: CF is ALREADY CLEAR here (the
                                             ; `jp c` above did not take), so the ASCII
                                             ; success path needs no `or a` -- 0 bytes
+
+; --- FRESTR ($67D0, MSX2 TH ch.2): free a temporary string, for code outside BASIC ------------------------------
+; D-FOREIGNBASIC step 1d (2026-12-03): a Disk BASIC handler frees its string argument's temporary through it. The
+; body is zb_frestr (basic/files.asm); cas_ascii_setup, which starts here, moved up 3 B.
+                ds      $67D0 - $, $00
+frestr_ent:     jp      zb_frestr           ; $67D0
 
 ; --- cas_ascii_setup: prime data blocks 1 AND 2 of an $EA cassette file -------
 ; The whole 16-byte header (id + name) is now consumed upstream by cas_open_match

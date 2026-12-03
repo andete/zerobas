@@ -238,3 +238,39 @@
         HL at the end; `"AB"+"C"` VALTYP 3, DAC+2 = $F67A; `1.5` VALTYP 4, DAC 41 15 00 00 -- byte for byte the
         VG-8020's ([`AE_frmevl_both.out`](../../scratchpad/AE_frmevl_both.out); predicted: hit, but the integer missed on the first build: ev_logic writes
         FACTYP only for a non-integer, so a stale 8 stood -- set_factyp2 first).
+      ✅ **STEP 1d DONE (2026-12-03): FRESTR at $67D0** (basic/cload.asm: pinned `jp zb_frestr` in front of cas_ascii_setup,
+        which started exactly there; zb_frestr in the $6CF3 pad, basic/files.asm, 179 -> 146 B; scratchpad/frestr_edit.py):
+        VALTYP must be 3 (else Type mismatch); DAC+2's descriptor, if it is the top of the published TEMPST stack, is
+        popped; HL := the descriptor. MEASURED (xfbhook.py `--frestr-after`: FRMEVL on `"AB"+"C"`, then CALBAS $67D0):
+        TEMPPT $F67D -> $F67A and HL $F67A on BOTH hosts ([`AE_frestr_both.out`](../../scratchpad/AE_frestr_both.out); predicted: hit).
+        ➡️ STEP 1 IS COMPLETE: NEWSTT, ERROR, FRMEVL, FRESTR are served at their published addresses. Next: step 2 --
+          H.DSKF end to end (zerobas calls it with the argument in DAC / VALTYP; the disk ROM answers by the function
+          exit), on both hosts.
+      🧭 **STEP 2 DESIGN (2026-12-03), H.DSKF -- to measure as it is built:**
+        zerobas (basic/expr.asm ev_ff_dskf): a deferred argument error (FPERR) answers 0 WITHOUT calling the hook (the
+        check moves out of hk_dskf: FPERR is zerobas's private cell, junk on an MS host); else DAC := 0 / DAC+2 := the
+        drive, VALTYP 2, `call dskf_hook` (= `call H_DSKF / jp` Illegal function call -- MS-BASIC's shape, so the
+        handler's drop of the CALLF frame + 1 lands back after `call dskf_hook`), then DE := DAC+2. IX / IY guarded.
+        disk ROM (hk_dskf): the drive from DAC+2; 5 / 62 as now but by the ERROR exit; the count to DAC+2, DAC+0..1 :=
+        0, VALTYP 2; the FUNCTION exit. Leaving page 1 needs code in RAM: the published RDPRIM ($F380, page 3 on both
+        BIOSes: `out ($A8),a / ld e,(hl) / ld a,d / out ($A8),a / ret`) is that code -- with the stack's top already
+        the continuation and A = D = the primary-slot value with BASIC (slot 0) in page 1:
+          function:  SP += 2 x (frame + 1) (frame 3, 7 if this ROM's slot is expanded), `jp $F380`;
+          statement: SP := (SAVSTK), push $4601, HL = past the statement, `jp $F380` (HL kept; its read harmless);
+          error:     push $406F, HL -> a page-3 cell holding the code, `jp $F380` -- RDPRIM's own `ld e,(hl)` IS E.
+        No new RAM. (A host whose slot 0 is expanded needs the secondary too -- not an MSX1 target.)
+      ✅ **STEP 2 DONE (2026-12-03): H.DSKF END TO END, ONE HANDLER ON BOTH BASICs** (scratchpad/dskf2_edit.py; room:
+        scratchpad/carve_fb2.py, 27 B from five carves re-read against their code): hk_dskf takes the drive from DAC+2,
+        answers 5 / 62 through hk_err_exit (8 B: E := A, CALBAS into ERROR $406F -- simpler than the RDPRIM route the
+        design had for errors, since ERROR resets the stack) and leaves by hk_fn_exit (21 B, in front of $4E4B: drop 3 /
+        7 + 1 words by HOOK_SLOT, then RDPRIM $F380 with A = D = page 1 on slot 0). zerobas: ev_ff_dskf is a `jp` to
+        ev_dskf_body (basic/files.asm, the $6CF3 pad, 146 -> 101 B -- it no longer fitted in front of the $67D0 pin;
+        two `jr`s across that pin became `jp`): FPERR -> 0 with no hook; else DAC / VALTYP, `call dskf_hook` (= `call
+        H_DSKF / jp gb_illegal`), DE := DAC+2.
+        MEASURED, the same lines on both hosts ([`AE_dskf2_both.out`](../../scratchpad/AE_dskf2_both.out); scratchpad/xfbvg.py now reads the screen from VRAM too):
+          VG-8020 + our disk ROM as a cartridge: `DSKF(0)+1` 707, `X=DSKF(0):PRINT X` 706 (the NMS 1200's 706; this
+            morning "Illegal function call"), DSKF(-1) "Illegal function call", DSKF(9) **"Unprintable error"** -- the
+            code is 62, but MS-BASIC has no text for it: a disk ROM prints it through H.ERRP (step 3);
+          zerobas REPACK_DISK: 706 / 707 / Bad drive name / Illegal function call / 706, as before the change.
+        (Predicted: hit, but for DSKF(9) on the VG-8020 -- I expected "Bad drive name" and forgot H.ERRP.) The disk
+        ROM's date question on a non-booting disk (D-STEP7DATE, as both references) needs a RETURN first in these runs.
