@@ -51,3 +51,16 @@
         MS-BASIC: the disk rules (disk/fat.asm din_num / din_str) into main, over each device's byte source and a
         per-device "back up one" (disk: an H_CHIN op over din_peek's buffer; tape: CAL_SAVE; the console: the cursor) --
         the cassette fixed and ~240 disk-ROM bytes freed in one move.
+      🧭 **MOVE 1's DESIGN (2026-12-03, by reading):** main gets ONE numeric-item parser -- disk/fat.asm din_num's rules,
+        ported -- over two vectors: ARL_GETBYTE (the device's next byte; the disk's op 0 already applies the CR-LF rule)
+        and a new unget (put one byte back). Unget per device: tape -- CAL_SAVE + CAL_NEEDFILL bit 7 (read_into_strscr's
+        ris_putback already does it); disk -- a new H_CHIN op storing A in the channel's held byte (din_held: block+3,
+        what din_peek fills; ~5 B); the console keeps its line parse. Steps, each on the INPUT suites (casquote, castype,
+        inpnum, inpquote, inplf ...): (1) tape numeric items through it -- fixes AE_casnum.out's rows; (2) the disk
+        channel through it, din_num (~130 B) out of the disk ROM; (3) the string item likewise (din_str, ~88 B).
+      ✅ **MOVE 1 STEP 1 DONE (2026-12-03):** a TAPE numeric INPUT # item goes through main's `ni_numitem`
+        (basic/vars.asm, before the $475A pin; helpers `ni_peek` / `ni_put` / `dev_cas_item` in the $6CF3 pad) --
+        din_num's rules over `arl_getbyte`, the peek through cal_getbyte's own held byte (CAL_SAVE + CAL_NEEDFILL bit 7):
+        no RAM added. scratchpad/xcasnum.py: all six rows SAME against the VG-8020 (scratchpad/AE_casnum_fix.out; before:
+        scratchpad/AE_casnum.out). Subject suites green: unit, casquote, castype, cas-ascii, eofcas, castail, casrbrk,
+        casbrk, input, inputary, inpquote, programs. The disk channel keeps H_CHIN op 4 until step 2.

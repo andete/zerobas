@@ -498,7 +498,8 @@ inp_devread:                                ; A = the H_CHIN op (A survives the 
                 ld      de,fat_io_seqbyte
                 or      a
                 sbc     hl,de
-                jp      nz,read_into_strscr ; CAS: the field rule (FCH_RDMODE is 0)
+                jp      nz,dev_cas_item    ; CAS: a numeric item through main's one parser (D-FOREIGNCHAN move 1,
+                                            ; basic/vars.asm), a string item the field rule (FCH_RDMODE is 0)
                 jp      din_call
 ; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A
 ; DISK channel reads it in disk.rom (H_CHIN op 5, din_str, D-INPQUOTE2 2026-11-05),

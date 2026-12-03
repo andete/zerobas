@@ -407,6 +407,87 @@ tsn_ary:
 ; D-USRDEF (2026-11-04): the address every USRTAB vector holds at power-on on the
 ; VG-8020 (read with PEEK: 475A x 10), so an un-DEF'd USR raises ERR 5 there; and
 ; machine code may call it to raise the error. Pinned; nothing falls into the pad.
+; --- ni_numitem: ONE numeric INPUT # item into STRSCR = [len][bytes] -- every device's rules ---------------------
+; D-FOREIGNCHAN move 1 (2026-12-03): MS-BASIC has one INPUT # parser for every device; zerobas had two -- the disk's
+; (disk/fat.asm din_num, measured on the CF-3300: D-CHANSWITCH, D-COPYSLOW step 1, D-INPLF) and the tape's field rule,
+; which the VG-8020 contradicts (scratchpad/AE_casnum.out). These are din_num's rules, line for line: leading blanks,
+; CRs and LFs skipped -- but an LF turns blank-skipping off (a blank after it ends an EMPTY item and stays, a comma ends
+; one and is taken); the item ends at a blank, a comma or a CR; an LF inside it is skipped; then the blanks after it
+; are eaten and ONE comma, or ONE CR with its LF; any other byte stays for the next read (the put-back).
+; out: CF set only when the end came before any byte (STRSCR empty).   Byte source: arl_getbyte (take) / ni_peek.
+ni_numitem:
+                xor     a
+                ld      (STRSCR),a
+                call    ni_peek
+                ret     c                   ; already at the end: no item (Input past end)
+nnm_lead:
+                call    ni_peek
+                jr      c,nnm_empty         ; the end after skipping: an empty item
+                cp      ' '
+                jr      z,nnm_skip
+                cp      $0D
+                jr      z,nnm_skip
+                cp      $0A
+                jr      nz,nnm_body
+                call    arl_getbyte         ; an LF: from here on no blank is skipped
+nnm_lf:
+                call    ni_peek
+                jr      c,nnm_empty
+                cp      ' '
+                jr      z,nnm_empty         ; a blank: an empty item, the blank left unread
+                cp      ','
+                jr      z,nnm_lftake        ; a comma: an empty item, the comma taken
+                cp      $0D
+                jr      z,nnm_lfskip
+                cp      $0A
+                jr      nz,nnm_body
+nnm_lfskip:
+                call    arl_getbyte
+                jr      nnm_lf
+nnm_lftake:
+                call    arl_getbyte
+nnm_empty:
+                xor     a                   ; CF clear, STRSCR empty: 0
+                ret
+nnm_skip:
+                call    arl_getbyte
+                jr      nnm_lead
+nnm_body:
+                call    ni_peek
+                jr      c,nnm_ok            ; the end closes the item
+                cp      ' '
+                jr      z,nnm_tail
+                cp      ','
+                jr      z,nnm_tail
+                cp      $0D
+                jr      z,nnm_tail
+                call    arl_getbyte         ; A = the byte
+                cp      $0A                 ; an LF inside a number is skipped (D-INPLF)
+                call    nz,ni_put
+                jr      nnm_body
+nnm_tail:
+                call    ni_peek
+                jr      c,nnm_ok
+                cp      ' '
+                jr      nz,nnm_delim
+                call    arl_getbyte         ; a blank after the number
+                jr      nnm_tail
+nnm_delim:
+                cp      ','
+                jr      z,nnm_eat
+                cp      $0D
+                jr      nz,nnm_ok           ; the NEXT item's byte: leave it
+                call    arl_getbyte         ; the CR ...
+                call    ni_peek
+                jr      c,nnm_ok
+                cp      $0A
+                jr      nz,nnm_ok
+nnm_eat:
+                call    arl_getbyte         ; ... and its LF, or the comma
+nnm_ok:
+                or      a
+                ret
+; (dev_cas_item, ni_peek and ni_put sit in the $6CF3 pad, basic/files.asm: this pad is the parser's.)
                 ds      $475A - $, $00
 usr_fcerr:
                 ld      a,5                 ; Illegal function call

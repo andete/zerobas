@@ -1062,6 +1062,35 @@ dskf_hook:
                 jp      gb_illegal          ; no disk ROM -> Illegal function call
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives with the
                 ; body in disk/kernel.asm hk_dskf, which raises it through ERROR since D-FOREIGNBASIC step 2.)
+; --- D-FOREIGNCHAN move 1's helpers for ni_numitem (basic/vars.asm) ---
+; dev_cas_item -- inp_devread's tape arm (basic/input.asm), A = the H_CHIN op: 4 (a numeric item) is ni_numitem's,
+; the string item (5) stays read_into_strscr's field rule until step 3.
+dev_cas_item:
+                cp      4
+                jp      z,ni_numitem
+                jp      read_into_strscr
+; ni_peek -- A = the next byte, NOT consumed; CF = none. The tape's: take it, then hold it in cal_getbyte's own
+; put-back (CAL_SAVE + CAL_NEEDFILL bit 7, D-INPQUOTE2); the next arl_getbyte returns it. Clobbers HL.
+ni_peek:
+                call    arl_getbyte
+                ret     c
+                ld      (CAL_SAVE),a
+                ld      hl,CAL_NEEDFILL
+                set     7,(hl)              ; (ld / set leave CF clear)
+                ret
+; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on).
+ni_put:
+                ld      c,a
+                ld      hl,STRSCR
+                ld      a,(hl)
+                cp      STRMAX
+                ret     nc
+                inc     (hl)
+                ld      e,(hl)
+                ld      d,0
+                add     hl,de
+                ld      (hl),c
+                ret
 ; zb_chrgtr -- CHRGTR ($4666, basic/vars.asm) for code outside BASIC: HL advanced past blanks to the next byte, A = it;
 ; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
 ; (D-FOREIGNBASIC step 3b, 2026-12-03)
