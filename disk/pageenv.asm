@@ -134,19 +134,27 @@ wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 
                 ld      (ix+31), a
                 ld      (WRBLK_CURVALID), a
                 ret
-; wzg_pos -- wzp_grow's tail (disk/fat.asm, for room). In BC = the sector-in-file of the new
-; size's last byte. The walk to it is the record path's own (wrblk_position_sec -> wrblk_seek /
-; the empty file's head walk -> wrblk_read_or_extend_sector -> wroe_ext): it allocates the
-; clusters the chain lacks, the first one into FAT_FIRSTCLUS, in the FAT image (img_flush writes
-; it at the call's end, rrnd_finish). WRBLK_REC := 0 and WRBLK_CNT := $FFFF are wroe_read's
-; "this pass writes whole sectors" -- so no data sector is READ on the way, and none is written
-; (the new clusters keep whatever the disk held, as the references' do). Out Cy = 1 disk full / I/O.
-wzg_pos:
-                ld      hl, 0
-                ld      (WRBLK_REC), hl     ; on a sector boundary
-                dec     hl
-                ld      (WRBLK_CNT), hl     ; >= 512 bytes "to write"
-                jp      wrblk_position_sec
+; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $75A5 pad's region), for the room in front of $75A5.
+cc_ctlc:        db      "^C", 0             ; no CR LF: the warm-started COMMAND.COM starts its own line
+                                            ; (with CR LF here: a blank row more than the CF-3300, dosctl3)
+; cinl_echo -- conin_line_body's echo of a STORED key (E): a control key shows as caret + letter (^E, ^S:
+; AE_bufinctl_keys.out under MSX-DOS; under Disk BASIC too since D-CTLOUTPUT (2), AE_f37dbufin2.out); TAB and
+; printable keys as they are.
+cinl_echo:
+                ld      a, e
+                cp      $20
+                jr      nc, ce_out          ; D-DISKCARVE (2026-12-02): to the `jp` below, 2 B
+                cp      $09
+                jr      z, ce_out
+                push    de                  ; (D-CTLOUTPUT (2): under Disk BASIC too -- the CF-3300 echoes
+                ld      e, '^'              ; `^E` / `^S` there, AE_f37dbufin2.out; the DISKVE test is gone)
+                call    conout_body
+                pop     de
+                ld      a, e
+                add     a, $40
+                ld      e, a
+ce_out:
+                jp      conout_body
                 ds      $41EF - $, $00      ; pad (frees the old table tail + callf_body jp)
 k_41EF:
                 jp      cpmver_body         ; $41EF: BDOS $0C CPMVER canonical entry (M22a)

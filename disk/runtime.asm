@@ -543,9 +543,8 @@ dos_handoff_keep:
                 ld      ($F30D), hl
                 pop     af                  ; recover host $F338
                 ld      ($F338), a          ; restore the dual-purpose stub for BASIC
-                pop     hl                  ; D-CALLSYSTEM: the disk did not boot --
-                ld      (BASENT_REQ), hl    ; the mark as it was before
-                ret
+                jp      bt_req              ; D-CALLSYSTEM: the disk did not boot -- the mark as it
+                                            ; was before (disk/kernel.asm; 💰 FB-ROOM (2026-12-03), 2 B)
 
 
 ; ===== M22a: relocated bodies (freed their old low-region spans for the new
@@ -742,9 +741,7 @@ fpl_split:
                 ld      b, d
                 ld      c, e
                 ld      hl, (GP_WITHIN)
-                ld      de, FAT_MBUF
-                add     hl, de
-                ret
+                jp      fre_mbuf            ; HL += FAT_MBUF (disk/fat.asm; 💰 FB-ROOM (2026-12-03), 2 B)
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 ; wrseq_wr_writeback — Item 5 (spec-diskbasic-option-closure.md): the FCB (IX) after a
 ; WRITTEN sequential record (wrseq_body calls this only on A=$00). FULLY register-
@@ -858,13 +855,6 @@ boot_rd:
                 ret     z
                 or      $FF             ; neither: NZ, NC
                 ret
-; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
-; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
-write_sector:
-                ld      bc, $0100       ; B = one sector, C = media 0: not an ID -> the mounted disk's (D-SIDES)
-                xor     a               ; drive 0 (ignored); the scf below sets Cy again
-                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
-                jp      bdos_dskio      ; tail-call (D-DISKVE: DISKVE's handler on an error)
 ; ce_col -- conout_emit_e's logical column ($F237) after the char in CONOUT_CHAR, the CF-3300's rule
 ; (D-CONCOL, 2026-11-26; BDOSXL, scratchpad/XL2_stock.out, AE_concol_cap.out): printable +1; CR, FF and
 ; HOME ($0B) -> 0; BS, cursor-left ($1D) and DEL ($7F) -1 (also at 0: $FF, as the CF-3300); every other
@@ -998,6 +988,15 @@ p1_sel:
                 ret     z                   ; the same primary: the expander body
                 ld      hl, p1n_tmpl
                 ret
+; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $75A5 pad's region), for the room in front of $75A5.
+; wa_patch -- install_dos_env's tail: the $F368 / $F36B bodies' page-1 bits := our subslot / the RAM's
+wa_patch:
+                ld      a, (HOOK_SLOT)
+                and     $0C
+                ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
+                call    ram_p1bits
+                ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
+                jp      install_br6         ; ... and br6 (D-CALSLTP0)
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
                 IF ($ > $7F80)

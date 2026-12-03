@@ -94,7 +94,7 @@ bb_dskrst:
 ; drive, DRVCNT 1) the CF-3300's slot 6 ($E584-$E5A8) overlaps the FAT image at $E595 -- the CF itself shifts its
 ; whole work area 20 B up there (scratchpad/AE_s4_ctrllayout.out), zerobas's buffers are fixed -- so slot 6 lives
 ; at SLOT6_CTRL ($F0A0, a span zerobas never writes: docs/ram-atlas.md) on a CTRL boot; slots 1-5 stay the CF's.
-dout_row_b:
+dout_row:                                   ; (💰 FB-ROOM (2026-12-03): the body's label -- dout_row was a lone `jp` to it)
                 cp      6
                 jr      nz, drb_n
                 ld      e, a
@@ -1724,6 +1724,7 @@ gdpb_popdone:
 ;   out: found:     A = $00, HL = $0000 (§6/§0.1 pinned contract at $C4A1)
 ;        not found: A = $FF                (§0.1 Fact 5, matches stock's $D88A)
 ;        $F306 cleared either way (Tier-2 dispatcher-flag rule, M20)
+bdos_open:                                  ; BDOS $0F, bdos_tab's row (disk/driver.asm -- 💰 FB-ROOM (2026-12-03))
 fopen_fill_body:
                 call    fcb_ix              ; IX = FCB pointer throughout; D-DOSDRVBX (2026-12-02):
                                             ; its drive (disk/kernel.asm fcb_drv)
@@ -1851,6 +1852,7 @@ fre_have:
                 ld      l, a
                 ld      h, 0
                 call    hl_x32            ; (index AND 15) * 32
+fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
@@ -1873,6 +1875,7 @@ frm_ff:
 fren_ioerr:
                 call     clr_f306   ; M20 dispatcher-flag rule
                 scf
+hkc_io:                                     ; (hk_copy's mount / full / I-O status, disk/kernel.asm -- 💰 FB-ROOM (2026-12-03))
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
                 ret
 

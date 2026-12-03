@@ -395,3 +395,18 @@
         `FILES "*.BAS"` the three, `FILES "A:"` everything, `FILES "NOPE"` File not found, `FILES ""` Bad file name;
         `LFILES` waits on the absent printer there exactly as with the NMS 1200 (the reference disk ROM).
         ➡️ NEXT: the error texts 60..71 into the disk ROM (the note above), DSKI$ / DSKO$, MKx$ / CVx, FORMAT.
+      📏 **THE TEXTS' PRICE (2026-12-03, after FILES):** the twelve as prefix + suffix ("Bad " x4, "File " x2, "Disk " x5,
+        two whole: Too many files, Rename across disk) are ~165 B with their index, against today's hk_errp table ~50 B
+        ("Disk " + 66 / 68..70): **~115 B net**, as one table. The disk ROM's free bytes are ~200 B but in runs of 4..10 B
+        (the largest: $4006 10 -- the header, not usable -- $77AF 9, $5FDD 8, $4364 8); so the move needs a defrag like
+        step 3b's (whole call-entered routines into the small runs, growing one run to ~120 B) and/or a carve. The sub
+        ROM's em_table loses the same eight texts (its page 1: the scarcest region).
+      ✅ **THE TEXTS' ROOM (2026-12-03, scratchpad/fbroom.patch -- a read-only subagent's plan, its carves re-read here):**
+        a 128 B run in front of $75A5 (it was 4 B): 56 B carved -- 9 aliases onto byte-identical tails, 4 tail jumps,
+        dout_part (hk_chclose_e / hk_chclose's common partial-record write), 3 inline copies as calls, dwf_ch's
+        page-local FCH_MODES lookup -- and 24 whole routines (each call / jp-entered, terminator before, terminator last,
+        no `jr` across an edge) moved: 6 out of the region (rh_flush, cc_ctlc + cinl_echo + ce_out, wh_pre, img_inval,
+        wa_patch, wr_reset) and 18 between other regions to make their holes. Every pin kept its address; 16 pinned
+        `jp`s now name a moved target. Subject suites green (21: BDOS, console, DSKIO, FORMAT, CLOSE, COPY, ASCII, full /
+        protected disks, messages); tests/test_bdosbasic.py now expects BDOS $0E at seldsk_set (seldsk_drv_body was a
+        lone `jp` to it). Twelve texts + code ~200 B: the 128 B run plus the old hk_errp's ~75 B.

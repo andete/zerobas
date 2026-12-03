@@ -500,17 +500,6 @@ sltt_set:
                 ld      (hl), c             ; SLTTBL[P] := the value
                 ret
 
-; page0_ram_out — restore the original page-0 mapping (BIOS ROM back in page 0).
-page0_ram_out:
-                ld      a, (BOOT_SV_SEC)
-                call    sltt_set            ; $FFFF and its mirror (D-DISKMSX2HOST)
-                ld      a, (BOOT_SV_A8)
-                out     ($A8), a
-; wa_stub — the no-op body for the $F368 segment-switch hooks (RET; see build_wa_table).
-; D-DISKREREAD (2026-11-26): it is page0_ram_out's own RET (1 B) -- the slots need only
-; *a* RET in this ROM. Keep this label on a bare `ret`.
-wa_stub:
-                ret
 
 ; set_ramad — populate RAMAD0-3 ($F341-4) with the host's RAM-slot id, so MSX-DOS
 ; can re-page RAM into page 0. The real CF-3300 main BIOS sets only EXPTBL and

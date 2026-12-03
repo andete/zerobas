@@ -61,7 +61,7 @@ def run():
           f"BDOS $1A DE=$D100: BDOS_DTA ${dta:04X}, $F23D ${cell:04X} (want both $D100)")
 
     # --- slice 3a: the table at bdos_more2 ----------------------------------
-    for fn, target in ((0x0B, "const_body"), (0x0E, "seldsk_drv_body"), (0x18, "login_body"),
+    for fn, target in ((0x0B, "const_body"), (0x0E, "seldsk_set"), (0x18, "login_body"),
                        (0x19, "curdrv_body"), (0x1B, "getalloc_body"), (0x2A, "gdate_body"),
                        (0x2E, "verify_body"),
                        # D-BDOSABS: a boot loader's absolute sector read / write
