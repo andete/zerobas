@@ -674,8 +674,7 @@ frl_cache:
                 ld      (ix+28), a          ; (`ld a,d` below reloads it)
                 ld      (ix+29), a
                 ld      hl, (GP_CLIDX)
-                ld      (ix+30), l
-                ld      (ix+31), h          ; the index this walk lands on
+                call    set_c30
                 ld      a, d
                 or      e
                 jr      z, frc_miss         ; nothing cached
@@ -690,8 +689,7 @@ frc_miss:
                 ret
 frl_done:
                 ld      hl, (GP_CLUS)
-                ld      (ix+28), l
-                ld      (ix+29), h          ; the cache: where this walk ended
+                call    set_c28
                 ld      a, (GP_SECINCL)
                 call    clus_sec            ; (its adds cannot carry: CF = 0)
                 ld      (GP_PHYS), de
@@ -743,6 +741,9 @@ fpl_split:
                 ld      (GP_LEFT), hl
                 ld      b, d
                 ld      c, e
+                ld      hl, (GP_WITHIN)
+                ld      de, FAT_MBUF
+                add     hl, de
                 ret
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
 ; wrseq_wr_writeback — Item 5 (spec-diskbasic-option-closure.md): the FCB (IX) after a
@@ -774,8 +775,7 @@ wrseq_wr_writeback:
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared (BDOSX8)
                 call    fcb_size_keep       ; +16..19 (D-DSKFMT carve 12: runtime.asm)
                 ld      hl, (BDOS_WRFIRST)
-                ld      (ix+26), l
-                ld      (ix+27), h
+                call    set_hl_first
                 ld      hl, (BDOS_WRCLUS)
                 ld      (FAT_CURCLUS), hl   ; wfk_cache's source: the cluster just written
                 call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)

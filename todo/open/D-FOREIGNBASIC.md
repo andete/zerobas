@@ -343,3 +343,10 @@
         dwr_secidx -> $504E, dout_slot0 -> $4392, fw_refuse -> $75A5 (each ret / jp-ended, reached by call / jp only);
         the $4C29 run is 220 B (predicted 220: hit). Still ~24 B short for KILL alone (fb_* ~244 B with (2)): (3) stays
         the plan. The $7F80-$7FBF zero run is the dead FDC window, not room.
+      ✅ **(1b) CARVED 62 B (2026-12-03, scratchpad/carve62.patch -- a subagent's read-only search, every hunk re-read
+        here):** set_c28 / set_c30 (the +28 / +30 cluster-cache stores at seven sites, 18 B), get_rr at four sites
+        (12), set_first / set_hl_first at three (12), the DISKOP_ERR raise tail shared (dwr_seterr, 10), frnd_pass_len
+        returning FAT_MBUF + within (7 net), three jp -> jr (3). The $4C29 run is 232 B -- exactly fb_fname + fb_parse
+        (folded) + fb_83; fb_stmt_end (12) goes in front of $5C11 (13 B). Subject suites green, the memory-edge ones
+        too (dimedge, deepexpr, stackpool, clearpool: the new call levels are inside disk handlers, not tenants).
+        ➡️ NEXT: scratchpad/fbverbs_edit.py -- KILL, NAME and COPY converted together (supersedes fbkill_edit.py).

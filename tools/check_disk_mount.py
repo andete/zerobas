@@ -90,6 +90,9 @@ ALLOW = {
     "fbkill_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 3b, 2026-12-03): `KILL` is inside the asm COMMENTS it inserts "
         "(the verb it converts), never typed at a machine",
+    "fbverbs_edit.py":
+        "a ROM edit script (D-FOREIGNBASIC step 3b, 2026-12-03): KILL / NAME / COPY are the asm it rewrites and "
+        "the COMMENTS it inserts, never typed at a machine",
     "defrag_fb_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 3b's room, 2026-12-03): `KILL` is inside the asm COMMENT it "
         "inserts (why the routines moved), never typed at a machine",

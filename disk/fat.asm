@@ -651,9 +651,6 @@ frg_pass:
                 call    rnd_rd
                 ret     c
                 call    frnd_pass_len       ; BC = this sector's share
-                ld      hl, (GP_WITHIN)
-                ld      de, FAT_MBUF
-                add     hl, de              ; HL = FAT_MBUF + within
                 ld      de, (GP_SRC)        ; the record, advanced per pass
                 ldir
                 ld      (GP_SRC), de
@@ -707,7 +704,7 @@ din_open:
                 inc     hl
                 inc     hl
                 ld      (hl), 255           ; +6 at the last index: the first fetch fills
-                jp      din_peek            ; ... and reads one ahead, as the CF-3300's
+                jr      din_peek
                                             ; OPEN does (its header after OPEN: +3 = the
                                             ; first byte); a failed read stays pending for
                                             ; the next one (a fetch at 255 retries the fill)
@@ -792,7 +789,7 @@ hk_chin:
                 call    dout_live           ; IX = the row (BC kept: dout_row / dout_slot0 use A, DE, HL, IX; 2 B)
                 ld      a, c
                 cp      2
-                jp      z, din_peek         ; 2: EOF() / main's peek -- the byte, not consumed
+                jr      z, din_peek
                 dec     a
                 jr      z, din_raw          ; 1: the next byte raw (tested HERE: din_peek clobbers BC)
                 ; 0: the next byte
@@ -911,8 +908,7 @@ dfl_lp:
                 bit     0, d                ; 256 read: the record is full
                 jr      z, dfl_lp
 dfl_done:
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 add     hl, de              ; the random record += the count (DE)
                 call    set_rr              ; (keeps F; 2026-12-03, 4 B)
                 ex      de, hl              ; HL = the count

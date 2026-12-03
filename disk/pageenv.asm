@@ -128,8 +128,7 @@ dft_get:
 wzp_seed:
                 call    wrblk_set_wrfirst   ; HL = FAT_FIRSTCLUS
 wzp_c28:                                    ; (an FCB's cluster cache := HL / 0 -- fopen's too, D-FOREIGNBASIC)
-                ld      (ix+28), l
-                ld      (ix+29), h
+                call    set_c28
                 xor     a
                 ld      (ix+30), a
                 ld      (ix+31), a

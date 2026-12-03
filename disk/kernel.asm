@@ -1928,8 +1928,7 @@ frnd_off:
                 or      a
                 scf
                 ret     nz                  ; k >= 2^24
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 call    mul_reclen          ; A:HL = k[0..15] * reclen
                 ld      b, (ix+35)
                 inc     b
@@ -2878,8 +2877,7 @@ hfa_walk:
 hfa_wn:
                 djnz    hfa_walk
 hfa_clus:
-                ld      (ix+DOUT_CLUS), l
-                ld      (ix+DOUT_CLUS+1), h
+                call    set_c28
                 ld      (FWR_CLUS), hl
                 call    dout_secread        ; FAT_DBUF = the record's sector
                 pop     bc
@@ -2969,7 +2967,7 @@ dout_write:
                 bit     0, (ix+34)          ; offset bit 8: the sector's second half?
                 jr      z, dwr_copy
                 call    dout_secread        ; its first half, as written
-                jp      c, dwr_fail
+                jr      c, dwr_fail
                 ld      de, FAT_DBUF+256
 dwr_copy:
                 call    rnd_rec             ; HL = the record (D-DISKREREAD 2026-11-26:
@@ -3003,12 +3001,10 @@ dwr_keep:
                 jr      nz, dk_clus
                 inc     (ix+31)
 dk_clus:
-                ld      (ix+DOUT_CLUS), l
-                ld      (ix+DOUT_CLUS+1), h
+                call    set_c28
                 ld      hl, (FWR_FIRST)
                 call    set_hl_first        ; (3 B)
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 add     hl, bc
                 call      set_rr          ; the random record (64 KB: the size
                                             ; field's high word stays 0, as below)
@@ -3087,8 +3083,7 @@ dwr_fail:
                 jr      nz, dwr_raise
                 call    hcc_entry           ; (its successful DSKIO cleared the code)
                 ld      a, 66
-                ld      (DISKOP_ERR), a
-                jr      dwr_raise
+                jr      dwr_seterr
 dwf_ch:
                 call    dout_blk
                 ld      a, (hl)
@@ -3114,6 +3109,7 @@ dwf_ch:
                 ld      (ix+DOUT_CLUS), a
                 ld      (ix+DOUT_CLUS+1), a
                 pop     af
+dwr_seterr:
                 ld      (DISKOP_ERR), a
 dwr_raise:
                 ld      ix, disk_error
@@ -3806,8 +3802,7 @@ rdrnd_ex:
                 ; left FAT_CURCLUS on the record's cluster; the index comes from the
                 ; record's sector in the file (RR >> 2: four 128-byte records a sector),
                 ; through wrblk_fcb_keep's own cluster-cache tail.
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 srl     h
                 rr      l
                 srl     h
@@ -4222,9 +4217,7 @@ hsy_boot:
 hsy_syn:
                 ld      a,2                 ; Syntax error
 hsy_err:
-                ld      (DISKOP_ERR),a
-                ld      ix,disk_error
-                jp      calbak              ; raises; does not return
+                jp      dwr_seterr
 hsy_name:       db      "SYSTEM"
 
 ; --- init_gate: SHIFT held at power-on keeps the disk ROM out (D-BOOTKEYS; oracle: CF-3300) ---
@@ -4350,9 +4343,6 @@ frp_readold:
                 ret     c
 frp_overlay:
                 call    frnd_pass_len       ; BC = what fits in this sector
-                ld      hl, (GP_WITHIN)
-                ld      de, FAT_MBUF
-                add     hl, de
                 ex      de, hl              ; DE = FAT_MBUF + within
                 ld      hl, (GP_SRC)        ; the record, advanced per pass
                 ldir
@@ -8724,9 +8714,7 @@ ws_tail:
 ;        call positioned (WRBLK_CURVALID), FAT_CURCLUS / WRBLK_CURSEC
 wrblk_fcb_keep:
                 call    fcb_size_keep       ; +16..19 (D-DSKFMT carve 12: runtime.asm)
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      (ix+26), l
-                ld      (ix+27), h
+                call    set_first
                 push    ix
                 pop     hl
                 call    fcb_mark_written    ; +20..23 date/time, +24's 40h cleared
@@ -8735,12 +8723,16 @@ wrblk_fcb_keep:
                 ret     z                   ; nothing positioned this call
 wfk_cache:                                  ; (D-RNDFCB (c) enters here: rdrnd_ex)
                 ld      hl, (FAT_CURCLUS)
-                ld      (ix+28), l
-                ld      (ix+29), h
+                call    set_c28
                 ld      hl, (WRBLK_CURSEC)
-                call    spc_div             ; (Cy = 1 out, as before)
+                call    spc_div
+set_c30:
                 ld      (ix+30), l
                 ld      (ix+31), h
+                ret
+set_c28:
+                ld      (ix+28), l
+                ld      (ix+29), h
                 ret
 
 ; spc_div -- HL = a sector's index in the file -> HL = its cluster's index in the
@@ -8866,13 +8858,10 @@ k47b2_walk:
                 dec     de
                 jr      k47b2_walk
 k47b2_walked:
-                ld      (ix+28), l
-                ld      (ix+29), h          ; +28 := the cluster holding O
+                call    set_c28
                 ld      (FAT_CURCLUS), hl
                 ld      hl, (RDBLK_CNT)
-                ld      (ix+30), l
-                ld      (ix+31), h          ; +30 := its index in the chain
-                ret                         ; Cy = 0 (k47b2_walk's `or e`)
+                jp      set_c30
 ; --- S10.D: two of the RANDOM record engine's helpers (disk/kernel.asm hk_dget),
 ; in the free region before the $77B8 veneer.
 
@@ -9011,8 +9000,7 @@ frl_div:
                 jr      nz, frl_have
                 call    frl_alloc           ; an empty file: its first cluster
                 ret     c
-                ld      (ix+DOUT_FIRST), l
-                ld      (ix+DOUT_FIRST+1), h
+                call    set_hl_first
 frl_have:
                 ld      (GP_CLUS), hl
                 ld      hl, (GP_CLIDX)
