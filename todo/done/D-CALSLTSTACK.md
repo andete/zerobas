@@ -18,4 +18,9 @@
         scratchpad/xcallf.py on the patched REPACK_NODISK: 6 bytes into our cartridge (slot 1), 14 into RAM 3-0, as
         the CF-3300 ([`AE_xcallf_fix.out`](../../scratchpad/AE_xcallf_fix.out); predicted: hit on both). docs/bios/CALSLT.md R-CS-SP and CALLF.md R-CF-SP
         hold live (spec_live STALE PAGE until refreshed: the fix made them hold). To the C-BIOS inbox after the push.
-
+      🔴 **REGRESSION FOUND AND FIXED (2026-12-03, later):** the fix's SCOPED gate (0e4731ec) did not run dimedge-acceptance,
+        and dim-109 broke with it: a DIM the VG-8020 fits by 1 B was refused -- the arrays tenant (sub ROM, expanded slot
+        3-2) reads its SP 4 B lower now that CALSLT leaves 14 B there, and STK_ALLOC_RESERVE caps an allocation at that
+        SP. Bisected in an isolated instance (tools/agent_wt.py): 927ba09f fits, 0e4731ec refuses
+        ([`AE_dim_bisect.out`](../../scratchpad/AE_dim_bisect.out)). STK_ALLOC_RESERVE 86 -> 82, the same absolute edge (as D-BOOTCELLS' 88 -> 86):
+        dimedge 14/14, deepexpr 6/6, stackpool, clearpool green.

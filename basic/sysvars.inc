@@ -4571,7 +4571,10 @@ STK_EDGE_RESERVE equ    129
 ; STKTOP - 2 now, the reference's value). MEASURED: at 88 dimedge's dim-109 refused
 ; and the edge read K=117 (one 8-byte element) -- THIS ceiling, not the static one,
 ; binds that top-level DIM (scratchpad scan, 86: 108 refused / 109 fitted).
-STK_ALLOC_RESERVE equ   86
+; 🔁 D-CALSLTSTACK (2026-12-03): 86 -> 82, THE SAME ABSOLUTE EDGE. C-BIOS's CALSLT now leaves the references' frame
+; -- 14 B under a target in an expanded slot, 10 before -- so the arrays tenant (sub ROM, 3-2) reads an SP 4 B lower.
+; MEASURED: at 86 dimedge's dim-109 refused from 0e4731ec on, fitted at 927ba09f (scratchpad/AE_dim_bisect.out).
+STK_ALLOC_RESERVE equ   82
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the REFERENCE's own edge, which is safe because it is above
 ; STK_EDGE_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
