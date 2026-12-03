@@ -10022,12 +10022,7 @@ rdrnd_body:
                 call    bdos_seqread_body        ; A=$00 record delivered / $01 EOF
                 or      a
                 jr      nz, rrnd_finish     ; EOF from seqread -- pass A through, HL untested
-                ld      a, (ix+33)          ; CR (copy+32) := r0 MOD 128 (stock's random-op
-                and     $7F                 ; side effect; 🔴 D-RNDFCB 2026-11-08: it was raw r0
-                ld      (ix+32), a          ; -- record 199 left $C7 where the CF-3300 has $47,
-                                            ; scratchpad/rndfcb_stock.out / rndfcb_ours.out)
-                call    rdrnd_ex            ; ... and +12 EX := RR >> 7, +14 := 0 (D-RNDFCB (b))
-                jr      wrrnd_zero          ; A = 0, HL = $0000, the shared tail -- D-DISKREREAD
+                jr      wrrnd_ok            ; CR, EX and the cluster fields, as WRRND / WRZER now (D-WRZEREXT, 11 B)
                                             ; (2026-11-26): WRRND's identical 5 bytes, 3 B
 rrnd_eof:
                 ld      a, $01              ; positioned past end-of-file
@@ -10058,9 +10053,11 @@ wrrnd_body:
                 call    wrrnd_extend        ; M36: grow ix+16..19 + the on-disk dirent if this
                                             ; write landed past the previous end-of-file
                 jr      c, wrrnd_ioerr
-wrrnd_ok:
-                ld      a, (ix+33)          ; CR (copy+32) := r0 (stock's random-op side effect)
+wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
+                ld      a, (ix+33)          ; CR (copy+32) := r0 MOD 128 (D-RNDFCB; 🔨 D-WRZEREXT 2026-12-03: WRRND /
+                and     $7F                 ; WRZER stored the raw low byte -- 156 where the references hold 28)
                 ld      (ix+32), a
+                call    rdrnd_ex            ; +12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster (R-BK-PAST255FCB)
 wrrnd_zero:                                 ; (RDRND's success exit too)
                 xor     a
                 ld      h, a

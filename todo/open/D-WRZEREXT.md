@@ -14,3 +14,11 @@
       RDBLK ignore +12 / +32 on all three. A program mixing random and sequential access past 16 KB (RDSEQ after WRZER) reads from another
       place. Check WRRND / RDRND / SETRND past 16 KB too (RECORDS.md measured only below it). disk/ (WRZER's
       FCB update: the extent / record split).
+      🔨 **THE EXTENT / RECORD SPLIT FIXED (2026-12-03):** wrrnd_ok -- WRRND's, WRZER's (wz_done) and now RDRND's success
+        tail -- stores CR := r0 MOD 128 and calls rdrnd_ex (+12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster),
+        RDRND's own tail since D-RNDFCB; RDRND jumps there (-11 B), net -6 B (scratchpad/rndex_edit.py). XRRND1 on the
+        CF-3300 row: all nine cases the CF-3300's FCB byte for byte -- WRZER past 255, WRRND 44 (its cluster fields too)
+        and WRRND 300 included ([`XRRND1_wz.out`](../../scratchpad/XRRND1_wz.out); predicted: hit). BLOCKS.md's runs refreshed live (tools/spec_live.py
+        --refresh, zerobas's side only): R-BK-PAST255FCB and R-BK-ROUND7 hold now ([`AE_wz_speclive.out`](../../scratchpad/AE_wz_speclive.out)).
+      ➡️ LEFT: rounds 8-11 -- below the end WRZER keeps +28 / +30, and a growing WRZER with a gap points them at RR's
+        cluster where the references hold the one the zero fill ended in. The refusal (wrrnd_ext) is unchanged.
