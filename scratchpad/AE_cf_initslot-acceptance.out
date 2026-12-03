@@ -1,0 +1,6 @@
+  PASS  Philips_VG_8020                INITs run: ['A', 'A', 'B', 'B']
+  PASS  Philips_NMS_8250               INITs run: ['A', 'A', 'B', 'B']
+  PASS  C-BIOS_MSX1_EU_REPACK_NODISK   INITs run: ['A', 'B']
+  PASS  C-BIOS_MSX1_EU_REPACK_DISK     INITs run: ['A', 'B']
+  control C-BIOS_MSX1_EU                 INITs run: ['A']  (stock C-BIOS: slot 2 is skipped)
+===== initslot-acceptance: PASS =====

@@ -108,8 +108,10 @@ slot scan reads), and no other ROM byte. That is how RDSLT and ENASLT are shown 
 ## Differences from the reference
 
 Each call's differences are on its own page, never repeated here; the
-[BIOS index](../bios/index.md) lists them per call. Two items cover the inter-slot calls,
-CALSLT and CALLF: **D-CALSLTSTACK**, the target's stack depth, and **D-CALSLTIY**, IY in a target.
+[BIOS index](../bios/index.md) lists them per call. One item covers the inter-slot calls,
+CALSLT and CALLF: **D-CALSLTIY**, IY in a target. (The target's stack depth, D-CALSLTSTACK, matches the
+references since 2026-12-03: 6 bytes below the caller's SP for a slot that is not expanded, 14 for an expanded
+one.)
 
 ## What we found, and how
 

@@ -169,8 +169,8 @@
         BASIC's: one handler set cannot hard-code it for both hosts. ➡️ A design question before any handler is
         written: (a) C-BIOS's CALLF frame made the references' 3 words (measurable black box, as here: a C-BIOS fix,
         staged in the repack), or (b) the handlers find BASIC's frame another way. 🧭 **JOOST 2026-12-03: (a) -- "Fix C-BIOS's
-        CALLF"**: D-CBIOSCALLF, which this item's handlers wait for.
-        ⚠️ CORRECTED (2026-12-03, D-CBIOSCALLF): the references' frame is 3 words for a NON-expanded target and 7 for
+        CALLF"**: D-CALSLTSTACK, which this item's handlers wait for.
+        ⚠️ CORRECTED (2026-12-03, D-CALSLTSTACK): the references' frame is 3 words for a NON-expanded target and 7 for
         an expanded one (the CF-3300's 3-1 disk ROM); the VG-8020 rows above are the cartridge case. A disk ROM knows
         its own slot. And STATEMENT handlers can leave by SP := (SAVSTK), NEWSTT -- no count at all (measured on the
         VG-8020); FUNCTION handlers still count. (The probe's end callback hit a Tcl

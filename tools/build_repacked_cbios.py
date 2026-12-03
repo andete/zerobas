@@ -53,11 +53,15 @@ PATCHES = [
     # ISFLIO, CALBAS) and dead data (the US GRAPH / CODE scan tables nothing reads, the debug hex printers):
     # 200 B after the font, ~130 B more in the pads the islands use (scratchpad/cbios_reach.py).
     os.path.join(REPO, "cbios-repack", "dead-bodies-main.patch"),
+    # D-CBIOSCALLF (2026-12-03, Joost: "Fix C-BIOS's CALLF"): CALSLT / CALLF leave the references' frame under the
+    # called routine -- 3 words for a target in a non-expanded slot, 7 in an expanded one (scratchpad/xcallf.py:
+    # VG-8020 / CF-3300 6 and 14 bytes; C-BIOS 10 either way). A Disk BASIC hook handler leaves by counting them.
+    os.path.join(REPO, "cbios-repack", "callf-frame.patch"),
 ]
 
 PINNED_TAG = "c0c0b31"   # C-BIOS prepare-0.33 (not master; kept fast-forward only): fff98e8 + the four zerobas fixes
 PRISTINE_SHA1 = "e21fc321623187ee101feaa57b9dd5206b9e1f44"
-REPACKED_SHA1 = "c918e86e98aa0ce3b2477c110bcf25934b631adf"   # c0c0b31 + 3 patches (D-CBIOSC0C0), 2026-11-23
+REPACKED_SHA1 = "0ee80ff93c87d2f0ec2dc91d14f7f07c0a37b939"   # c0c0b31 + 4 patches (D-CBIOSCALLF), 2026-12-03
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
 
 

@@ -1,0 +1,41 @@
+--- a/src/slot.asm
++++ b/src/slot.asm
+@@ -130,8 +130,16 @@
+                 pop     hl              ; HL = address to call
+                 ld      d,a             ; init D in case call is not made
+                 and     a               ; expanded slot?
+-                call    m,select_subslot
++                jp      p,calslt_prim   ; not expanded: no secondary state to keep
++                call    select_subslot
++                ; The references leave 7 stack words under the called routine when the target is in an expanded
++                ; slot and 3 when it is not (black-box measurement: SP before CALSLT / CALLF minus SP in the
++                ; target; Philips VG-8020 and National CF-3300). Software that leaves a CALLF'd routine by
++                ; counting them -- a Disk BASIC hook handler -- depends on it. D/E once, plus two pads.
+                 push    de              ; D = slot ID, E = saved SSL
++                push    de              ; (pad)
++                push    de              ; (pad)
++calslt_prim:
+ 
+ ; Calculate primary slot select value:
+                 ld      a,d             ; A = slot ID: E000SSPP
+@@ -155,8 +163,11 @@
+ calslt_sh2:
+ 
+ ; Select primary slot of target and perform call:
++                bit     7,d             ; expanded slot?
++                jr      z,calslt_go     ; no: clprim returns to our caller itself (3 words)
+                 ld      hl,calslt_restore
+                 push    hl
++calslt_go:
+                 in      a,(PSL_STAT)
+                 push    af
+                 and     c               ; C = mask (shifted)
+@@ -170,6 +181,8 @@
+ 
+ ; Restore secondary slot, with interrupts off while page 3 is switched;
+ ; afterwards the interrupt state is the target's.
++                pop     de              ; (pad)
++                pop     de              ; (pad)
+                 pop     de              ; D = slot ID, E = saved SSL
+                 ld      a,i             ; P/V: the target's interrupt state
+                 jp      pe,calslt_iff

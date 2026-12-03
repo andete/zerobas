@@ -69,7 +69,7 @@ Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
 | **R-CF-DI** Interrupts are off in the target and after the call, whether they were on or off on entry (the probe's control record, on CALSLT's page, shows the readout reading them on). | 24 | ✓ | ✓ |
 | **R-CF-SEC** For the expanded RAM slot 3-0 (the cf3300 row), the target's page selects 3-0 in slot 3's secondary register during the call -- from a selection of 3-1 set by hand before it, in page 1 and page 2 -- and the selection is as before the call after it; a target in a slot that is not expanded (the cartridge) leaves a 3-1 selection alone, during the call and after. | 8 | ✓ | ✓ |
 | **R-CF-IY** In the target IY holds the slot ID in its high byte and the entry F in its low byte ($00, $5A, $FF; IY was $8765), for a slot that is not expanded; for the expanded RAM slot 3-0 (the cf3300 row) $0314. | 16 | ✓ | ✗ 16: XC N02, XC N03, XC N05, XC N16, XC D02, XC D03 … (+10) |
-| **R-CF-SP** The target runs 6 bytes below the caller's SP (its RST frame included) for a slot that is not expanded, 14 for the expanded RAM slot 3-0 (the cf3300 row). | 16 | ✓ | ✗ 16: XC N02, XC N03, XC N05, XC N16, XC D02, XC D03 … (+10) |
+| **R-CF-SP** The target runs 6 bytes below the caller's SP (its RST frame included) for a slot that is not expanded, 14 for the expanded RAM slot 3-0 (the cf3300 row). | 16 | ✓ | ✓ |
 
 Declared NOT evidence (6 cases: XC N02, XC N03, XC N05, XC D02 … (+2)): secin, sec — rows N / D: slot 3 is not expanded on the VG-8020, so the probe records 0 itself there (R-*-SEC reads the selection on the cf3300 row)
 
@@ -79,7 +79,6 @@ Declared NOT evidence (6 cases: XC N02, XC N03, XC N05, XC D02 … (+2)): secin,
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-CALSLTSTACK** (the target runs 10 bytes below the caller's SP on zerobas, 6 on the references -- 14 into the CF-3300's expanded RAM) | R-CF-SP |
 | **D-CALSLTIY** (in the target zerobas's IY holds the slot ID over $55, not over the entry F; in the expanded RAM $8388, where the CF-3300's is $0314) | R-CF-IY |
 
 ## On later generations (MSX2, MSX2+)

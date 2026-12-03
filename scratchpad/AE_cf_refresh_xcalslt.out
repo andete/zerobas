@@ -1,0 +1,8 @@
+  live XCALSLT_run4d.out disk: xcalslt.asm 1.8 s, zerobas CHANGED since the committed run
+  live XCALSLT_run4c.out cf3300: xcalslt.asm 1.8 s, zerobas CHANGED since the committed run
+  live XCALSLT_run4.out nodisk: xcalslt.asm 1.8 s, zerobas CHANGED since the committed run
+  REFRESHED scratchpad/XCALSLT_run4.out
+  REFRESHED scratchpad/XCALSLT_run4c.out
+  REFRESHED scratchpad/XCALSLT_run4d.out
+OK   docs/bios/CALSLT.md: 9 rules, 1 failing on zerobas (live, 3 run file(s))
+===== spec-live: ALL PAGES AGREE =====

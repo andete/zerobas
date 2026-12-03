@@ -70,7 +70,7 @@ Ours: the C-BIOS repack, diskless on row `N`, the disk build on `D` and `C`.
 | **R-CS-DI** Interrupts are off in the target and after the call, whether they were on or off on entry (the probe's control record, on CALSLT's page, shows the readout reading them on). | 27 | ✓ | ✓ |
 | **R-CS-SEC** For the expanded RAM slot 3-0 (the cf3300 row), the target's page selects 3-0 in slot 3's secondary register during the call -- from a selection of 3-1 set by hand before it, in page 1 and page 2 -- and the selection is as before the call after it; a target in a slot that is not expanded (the cartridge) leaves a 3-1 selection alone, during the call and after. | 9 | ✓ | ✓ |
 | **R-CS-IY** In the target IY is as the caller set it (the slot ID over the caller's low byte, $65 or $C3) for a slot that is not expanded; for the expanded RAM slot 3-0 (the cf3300 row) it is $0314, whatever the caller's low byte ($65, $C3, $3C) and the page. | 17 | ✓ | ✗ 5: XC C06, XC C10, XC C12, XC C17, XC C19 |
-| **R-CS-SP** The target runs 6 bytes below the caller's SP (CALL's return address included) for a slot that is not expanded, 14 for the expanded RAM slot 3-0 (the cf3300 row). | 17 | ✓ | ✗ 17: XC N00, XC N01, XC N04, XC N15, XC D00, XC D01 … (+11) |
+| **R-CS-SP** The target runs 6 bytes below the caller's SP (CALL's return address included) for a slot that is not expanded, 14 for the expanded RAM slot 3-0 (the cf3300 row). | 17 | ✓ | ✓ |
 | **R-CS-CTL** The probe's own CONTROL record calls the target directly, interrupts on: the readout reads them on in the target and after, the slot register unswitched, 2 bytes of stack (the CALL), the registers as passed and as the target left them. | 3 | ✓ | ✓ |
 
 Declared NOT evidence (8 cases: XC N00, XC N01, XC N04, XC N14 … (+4)): secin, sec — rows N / D: slot 3 is not expanded on the VG-8020, so the probe records 0 itself there (R-*-SEC reads the selection on the cf3300 row)
@@ -81,7 +81,6 @@ Declared NOT evidence (8 cases: XC N00, XC N01, XC N04, XC N14 … (+4)): secin,
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-CALSLTSTACK** (the target runs 10 bytes below the caller's SP on zerobas, 6 on the references -- 14 into the CF-3300's expanded RAM) | R-CS-SP |
 | **D-CALSLTIY** (in a target in the expanded RAM 3-0, the CF-3300's IY is $0314; zerobas passes the caller's) | R-CS-IY |
 
 ## On later generations (MSX2, MSX2+)

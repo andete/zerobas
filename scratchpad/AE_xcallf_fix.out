@@ -1,0 +1,8 @@
+== AFTER the callf-frame patch (repack 0ee80ff9): C-BIOS_MSX1_EU_REPACK_NODISK, page-2 RAM 3-0 (expanded)
+page 2 RAM slot 83
+CALSLT (incl. our call's word)   SP before F082 target F074 frame 14 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+CALLF (RST 30h inline)           SP before F082 target F074 frame 14 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+== AFTER: our cartridge, slot 1 (not expanded)
+page 2 RAM slot 01
+CALSLT (incl. our call's word)   SP before F082 target F07C frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+CALLF (RST 30h inline)           SP before F082 target F07C frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00

@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSCALLF — C-BIOS'S CALLF / CALSLT LEAVES 5 STACK WORDS UNDER THE CALLED ROUTINE; THE REFERENCES LEAVE 3, OR 7 FOR AN EXPANDED SLOT**
+- [x] **D-CBIOSCALLF — C-BIOS'S CALLF / CALSLT LEAVES 5 STACK WORDS UNDER THE CALLED ROUTINE; THE REFERENCES LEAVE 3, OR 7 FOR AN EXPANDED SLOT**
       🎚️ TIER 1 — happy path (filed 2026-12-03): it blocks D-FOREIGNBASIC -- a Disk BASIC handler's exits drop a fixed
       count that includes this frame, so one disk ROM cannot serve both an MS-BASIC host and zerobas on C-BIOS.
       🤖 **AUTONOMOUS** — Joost 2026-12-03 chose this route ("Fix C-BIOS's CALLF"): make C-BIOS's frame the references'
@@ -33,3 +33,7 @@
         repack, as on the CF-3300; the BIOS-call spec pages
         (CALSLT / CALLF / ENASLT / RDSLT / WRSLT, docs/bios/) and the battery stay green; then D-FOREIGNBASIC's exits
         measured on zerobas give the VG-8020's counts.
+      ✅ **CLOSED (2026-12-03): THE SAME ITEM AS D-CALSLTSTACK**, filed 2026-11-18 with the same measurement (6 / 14 / 10
+        bytes, docs/bios/CALSLT.md R-CS-SP) and priced then "left unmatched". Found when the fix made R-CS-SP hold; the
+        fix and its record are D-CALSLTSTACK's.
+
