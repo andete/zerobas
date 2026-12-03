@@ -541,7 +541,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | it is part of the bar every other item is measured against. | T-A4C432 |
 | — | TIER 1 | 🤖 | the entry surface; the disk ROM's first user is C-BIOS WITHOUT BASIC (Joost 2026-11-14). | T-AB6934 |
 | — | TIER 1 | 🤖 | RE-TIERED (Joost 2026-12-03): the NEXT BIG TARGET, first of two (the second: D-MSX2STAGE) -- | T-3C7062 |
-| — | TIER 1 | 🤖 | it blocks D-FOREIGNBASIC -- a Disk BASIC handler's exits drop a fixed | T-0097CE |
+| — | TIER 1 | 🤖 | it blocks D-FOREIGNBASIC -- a Disk BASIC handler's exits drop a fixed | T-0A4D20 |
 | — | TIER 1 | 🤖 | Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC. | T-433945 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23, second of "3, 2, 1"; feeds C-BIOS's next step ("fix all msx2 and msx2+ bios | T-FF5661 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-4DE439 |

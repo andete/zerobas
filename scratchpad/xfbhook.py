@@ -44,7 +44,7 @@ ap.add_argument("--frame", action="store_true", help="H.FILE := jp $9D00, a RAM 
                 "(CALLF) to the handler as a hook would -- the logged SP minus $9DF0's is the BIOS's CALLF frame")
 ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
                 "set (1) or clear (0) -- the rest as entered")
-ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
+ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error", "savstk"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
 ap.add_argument("--err", type=int, default=53)
 ap.add_argument("--dac-str", default=None, help="before leaving: a string of these HEX bytes -- FRETOP -= len, the bytes "
                 "there, a descriptor (len, addr) at (TEMPPT), TEMPPT += 3, DAC+2 := it, VALTYP := 3 (published cells)")
@@ -133,10 +133,11 @@ if a.set is not None:
 if a.finish >= 0:
     # the trampoline runs from RAM ($9F00): it switches page 1, which holds this code
     asm += ["fin:", "  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
-            "tramp:", "  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl",
+            "tramp:"] + (["  ld hl, ($F6B1)", "  ld sp, hl"] if a.fmode == "savstk" else
+                         ["  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl"]) + [
             "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", f"  ld de, {a.ret_hladd}",
             "  add hl, de"] + ([f"  ld a, {a.ret_a}"] if a.ret_a is not None else []) + ["  ei",
-            {"newstt": "  jp $4601", "ret": "  ret", "error": f"  ld e, {a.err}\n  jp $406F"}[a.fmode], "tramp_end:"]
+            {"newstt": "  jp $4601", "savstk": "  jp $4601", "ret": "  ret", "error": f"  ld e, {a.err}\n  jp $406F"}[a.fmode], "tramp_end:"]
     if a.dac_str is not None:
         bs = bytes.fromhex(a.dac_str)
         i = asm.index("fin:") + 1

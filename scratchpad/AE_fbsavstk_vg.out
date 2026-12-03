@@ -1,0 +1,37 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook__kel1c0e/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook__kel1c0e/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 3', 'MARK 3 4', 'MARK end 8']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41FF IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=41A5 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#02 line    1 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=41A5 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#03 line    2 RUNC    A=00 F=44 BC=0000 DE=8020 HL=0000 IX=41FF IY=0144 SP=F094 VT=02 (HL)=0000000000000000 DAC=0000030000000000
+#04 line    3 RUNC    A=00 F=44 BC=479E DE=3941 HL=F420 IX=41FF IY=0144 SP=F094 VT=02 (HL)=0000001220d92014 DAC=0000030000000000
+#05 line    3 FILE    A=3A F=6A BC=6C2F DE=399B HL=8010 IX=41A5 IY=016A SP=F07B VT=08 (HL)=3a9120493b3a833a DAC=4130000000000000
+#06 line    3 FILE    A=3A F=6A BC=6C2F DE=399B HL=8010 IX=41A5 IY=016A SP=F07B VT=08 (HL)=3a9120493b3a833a DAC=4120000000000000
+#07 line    3 FILE    A=3A F=6A BC=6C2F DE=399B HL=8010 IX=41A5 IY=016A SP=F07B VT=08 (HL)=3a9120493b3a833a DAC=4130000000000000
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:P 
+  RINT "END"                            
+  RUN                                   
+   1  2  3 END                          
+  Ok                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+  color  auto   goto   list   run       
+
+

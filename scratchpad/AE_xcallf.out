@@ -1,0 +1,26 @@
+== Philips_VG_8020
+page 2 RAM slot 03
+CALSLT (incl. our call's word)   SP before F08E target F088 frame 6 B | SLTTBL[p] before 0F in target 0F | live secondary in target 0F
+CALLF (RST 30h inline)           SP before F08E target F088 frame 6 B | SLTTBL[p] before 0F in target 0F | live secondary in target 0F
+== C-BIOS_MSX1_EU_REPACK_NODISK
+page 2 RAM slot 83
+CALSLT (incl. our call's word)   SP before F082 target F078 frame 10 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+CALLF (RST 30h inline)           SP before F082 target F078 frame 10 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+== National_CF-3300 (a RETURN for its date prompt, then the line at 40 s)
+SCREEN: MSX BASIC version 1.0 / Copyright 1983 by Microsoft / 23430 Bytes free / Disk BASIC version 1.0 / Ok / DEFUSR=&HD000:A=USR(0) / Ok / color auto  goto  list  run
+page 2 RAM slot 83
+CALSLT (incl. our call's word)   SP before DB85 target DB77 frame 14 B | SLTTBL[p] before 04 in target 04 | live secondary in target 04
+CALLF (RST 30h inline)           SP before DB85 target DB77 frame 14 B | SLTTBL[p] before 04 in target 04 | live secondary in target 04
+== --cart: the target in OUR cartridge, slot 1 (not expanded)
+== Philips_VG_8020
+page 2 RAM slot 01
+CALSLT (incl. our call's word)   SP before F08E target F088 frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 0F
+CALLF (RST 30h inline)           SP before F08E target F088 frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 0F
+== C-BIOS_MSX1_EU_REPACK_NODISK
+page 2 RAM slot 01
+CALSLT (incl. our call's word)   SP before F082 target F078 frame 10 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+CALLF (RST 30h inline)           SP before F082 target F078 frame 10 B | SLTTBL[p] before 00 in target 00 | live secondary in target 00
+== National_CF-3300
+page 2 RAM slot 01
+CALSLT (incl. our call's word)   SP before DB85 target DB7F frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 04
+CALLF (RST 30h inline)           SP before DB85 target DB7F frame 6 B | SLTTBL[p] before 00 in target 00 | live secondary in target 04
