@@ -1,0 +1,99 @@
+===== scratchpad/xinpodd.asm nodisk: Philips_VG_8020 vs C-BIOS_MSX1_EU_REPACK_NODISK =====
+  VDP R#1 at the dump: ref 192, ours 192
+  ref : jiffy=bd00 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=8200 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : a50004ff57000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040057000f1242432187650150bfcff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040157000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040257000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040357000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040457000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040557000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000c3
+  CAP ours: a5005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bfcff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000c3
+  DIFF (42 unexcused byte(s)):
+  CAP C003: ref=04 ours=54
+  CAP C004: ref=FF ours=13
+  CAP C006: ref=00 ours=9B
+  CAP C007: ref=0F ours=DF
+  CAP C008: ref=12 ours=24
+  CAP C009: ref=42 ours=68
+  CAP C033: ref=04 ours=54
+  CAP C034: ref=00 ours=13
+  CAP C036: ref=00 ours=9B
+  CAP C037: ref=0F ours=DF
+  CAP C038: ref=12 ours=24
+  CAP C039: ref=42 ours=68
+  CAP C063: ref=04 ours=54
+  CAP C064: ref=01 ours=13
+  CAP C066: ref=00 ours=9B
+  CAP C067: ref=0F ours=DF
+  CAP C068: ref=12 ours=24
+  CAP C069: ref=42 ours=68
+  CAP C093: ref=04 ours=54
+  CAP C094: ref=02 ours=13
+  CAP C096: ref=00 ours=9B
+  CAP C097: ref=0F ours=DF
+  CAP C098: ref=12 ours=24
+  CAP C099: ref=42 ours=68
+  CAP C0C3: ref=04 ours=54
+  CAP C0C4: ref=03 ours=13
+  CAP C0C6: ref=00 ours=9B
+  CAP C0C7: ref=0F ours=DF
+  CAP C0C8: ref=12 ours=24
+  CAP C0C9: ref=42 ours=68
+  CAP C0F3: ref=04 ours=54
+  CAP C0F4: ref=04 ours=13
+  CAP C0F6: ref=00 ours=9B
+  CAP C0F7: ref=0F ours=DF
+  CAP C0F8: ref=12 ours=24
+  CAP C0F9: ref=42 ours=68
+  CAP C123: ref=04 ours=54
+  CAP C124: ref=05 ours=13
+  CAP C126: ref=00 ours=9B
+  CAP C127: ref=0F ours=DF
+  CAP C128: ref=12 ours=24
+  CAP C129: ref=42 ours=68
+===== scratchpad/xinpodd.asm disk: Philips_VG_8020_NMS1200 vs C-BIOS_MSX1_EU_REPACK_DISK =====
+  VDP R#1 at the dump: ref 192, ours 192
+  ref : jiffy=e500 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9f7811879c9
+  ours: jiffy=8200 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : a50004ff57000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040057000f1242432187650150bfcff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040157000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040257000f1242432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040357000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040457000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff00000000040557000f1242bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000c3
+  CAP ours: a5005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bfcff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468432187650150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000005413579bdf2468bcde789a0150bf8ff5fbf2fb0000f1ffffffffffffffffffffffffffffffffffffffffffff000000c3
+  DIFF (42 unexcused byte(s)):
+  CAP C003: ref=04 ours=54
+  CAP C004: ref=FF ours=13
+  CAP C006: ref=00 ours=9B
+  CAP C007: ref=0F ours=DF
+  CAP C008: ref=12 ours=24
+  CAP C009: ref=42 ours=68
+  CAP C033: ref=04 ours=54
+  CAP C034: ref=00 ours=13
+  CAP C036: ref=00 ours=9B
+  CAP C037: ref=0F ours=DF
+  CAP C038: ref=12 ours=24
+  CAP C039: ref=42 ours=68
+  CAP C063: ref=04 ours=54
+  CAP C064: ref=01 ours=13
+  CAP C066: ref=00 ours=9B
+  CAP C067: ref=0F ours=DF
+  CAP C068: ref=12 ours=24
+  CAP C069: ref=42 ours=68
+  CAP C093: ref=04 ours=54
+  CAP C094: ref=02 ours=13
+  CAP C096: ref=00 ours=9B
+  CAP C097: ref=0F ours=DF
+  CAP C098: ref=12 ours=24
+  CAP C099: ref=42 ours=68
+  CAP C0C3: ref=04 ours=54
+  CAP C0C4: ref=03 ours=13
+  CAP C0C6: ref=00 ours=9B
+  CAP C0C7: ref=0F ours=DF
+  CAP C0C8: ref=12 ours=24
+  CAP C0C9: ref=42 ours=68
+  CAP C0F3: ref=04 ours=54
+  CAP C0F4: ref=04 ours=13
+  CAP C0F6: ref=00 ours=9B
+  CAP C0F7: ref=0F ours=DF
+  CAP C0F8: ref=12 ours=24
+  CAP C0F9: ref=42 ours=68
+  CAP C123: ref=04 ours=54
+  CAP C124: ref=05 ours=13
+  CAP C126: ref=00 ours=9B
+  CAP C127: ref=0F ours=DF
+  CAP C128: ref=12 ours=24
+  CAP C129: ref=42 ours=68
+===== biosl: DIVERGENCE =====

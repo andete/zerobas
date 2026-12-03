@@ -37,8 +37,9 @@ def direction(c):
 
 
 RULES = [
-    Rule("R-GS-PORT", S1, "PSG R15 bit 6 (which joystick port the PSG's port A reads) := 0 for an odd A, 1 for an "
-         "even one but 0 (A 0, the keyboard, leaves it); its other bits are kept ($CF preset: $8F / $CF).", ALL,
+    Rule("R-GS-PORT", S1, "PSG R15 bit 6 (which joystick port the PSG's port A reads) := 1 for A 2 only, 0 for every "
+         "other A (A 0, the keyboard, leaves it; A 4 .. 7 select port 1 too -- scratchpad/AE_gtstckodd.out, race-free); "
+         "its other bits are kept ($CF preset: $8F / $CF).", ALL,
          lambda c: c.r15 == G.r15_port(c)),
     Rule("R-GS-A", S1, "A 0: the cursor keys (row 8: bit 4 left, 5 up, 6 down, 7 right) give A := 1 up, 2 up-right, 3 "
          "right, 4 down-right, 5 down, 6 down-left, 7 left, 8 up-left, 0 none; opposite keys cancel (up + down, left + "

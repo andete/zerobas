@@ -85,10 +85,14 @@ def quiet(c, put=PUT0, get=GET0, oldkey=None, r15=0xCF):
 
 
 def r15_port(c):
-    """PSG R15 after a joystick-port call: bit 6 (the port select) := 0 for an odd port number, 1 for an even one
-    (A 0, the keyboard, keeps it); the other bits kept ($CF preset)"""
+    """PSG R15 after a joystick-port call: bit 6 (the port select), the other bits kept ($CF preset). A 0 (the
+    keyboard / the space bar) keeps it. GTTRIG (op 4): 0 for an odd A (port 1: 1 / 3), 1 for an even one (port 2: 2 / 4).
+    GTSTCK (op 3): 1 for A 2 ONLY, 0 for every other A -- D-GTSTCKODDA (2026-12-03): A 1..7 with the frame interrupt off,
+    both references (scratchpad/AE_gtstckodd.out): A 4 and A 6 select port 1; odd / even held only on A 0..3."""
     if c.ca == 0:
         return 0xCF
+    if c.op == 3:
+        return 0xCF if c.ca == 2 else 0x8F
     return 0x8F if c.ca & 1 else 0xCF
 
 
