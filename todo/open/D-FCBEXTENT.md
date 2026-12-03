@@ -26,3 +26,9 @@
         ➡️ The fix, sized: after mnt_find in fopen_fill_body ($4C29..$4E4B region, 0 B free), `call fx_chk` (3 B);
         fx_chk elsewhere (~28 B): EX = 0 returns; else H = (size + 127) >> 14 against EX, a refusal drops the return
         and goes to ds_none (A $FF, HL $00FF). Room first. (The opened extent's +15 / RC is not measured.)
+      🔨 **FOPEN'S HALF FIXED (2026-12-03):** fx_chk (disk/fat.asm), called by fopen_fill_body after mnt_find: EX = +12
+        > 0 and (size + 127) >> 14 < EX answers as a miss (ds_none: A $FF, HL $00FF). R127 / R128 / E0 at EX 1 and
+        X16KM at EX 2: 0 of 8 bytes different from the CF-3300 ([`AE_fcbex_fix_R127_1.out`](../../scratchpad/AE_fcbex_fix_R127_1.out), [`AE_fcbex_fix_R128_1.out`](../../scratchpad/AE_fcbex_fix_R128_1.out),
+        [`AE_fcbex_fix_E0_1.out`](../../scratchpad/AE_fcbex_fix_E0_1.out), [`AE_fcbex_fix_X16KM_2.out`](../../scratchpad/AE_fcbex_fix_X16KM_2.out); predicted: hit). Room: nine carves in $47D1..$4C29 / $4C29..$4E4B
+        (scratchpad/fcbex_edit.py). docs/bdos/FILES.md and BLOCKS.md: spec_live OK.
+      ➡️ LEFT: WRSEQ past the end (the gap fill and the disk-full answer, R-BF-SEQ3 / R-BF-EXTENT's WRSEQ half).

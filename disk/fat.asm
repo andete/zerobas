@@ -521,11 +521,10 @@ fdc_lostwin:
                 and     ST_LOST
                 jr      z, flw_no
                 ld      a, (FDC_IFF)
-                or      a
-                jr      z, flw_no
-                cp      1 + 2 * FDC_WINMAX
+                dec     a                   ; 1 .. 2 * FDC_WINMAX -> 0 .. (0 wraps high: 2026-12-03, 2 B)
+                cp      2 * FDC_WINMAX
                 jr      nc, flw_no
-                add     a, 2
+                add     a, 3                ; = the old + 2
                 ld      (FDC_IFF), a
                 ld      hl, (FDC_DEST)
                 xor     a               ; Z: re-issue
@@ -570,7 +569,7 @@ fwd_status:
 fwd_chk:
                 ld      a, (FDC_STATUS)
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
-                jr      z, fwd_ok
+                ret     z               ; A = 0, Cy = 0 (2026-12-03: fwd_ok's `or a / ret`, 3 B)
                 ld      b, a            ; keep the error bits
                 call    fdc_lostwin     ; D-FDCDI: lost data under a window? try again
                 jr      nz, fwd_nowin
@@ -594,9 +593,29 @@ fwd_nowin:
 fwn_e:
                 scf
                 ret
-fwd_ok:
-                or      a               ; A = 0, Cy = 0
-                ret
+; fx_chk -- D-FCBEXTENT (2026-12-03): FOPEN refuses an extent the file lacks. Extent EX (+12) opens when the record count
+; ceil(size / 128) >= EX * 128, i.e. (size + 127) >> 14 >= EX -- the CF-3300's, eight cases (scratchpad/AE_fcbex_*.out:
+; 16256 bytes refused, 16257 opened at EX 1). A refusal drops the return and answers as a miss (ds_none: A $FF, HL
+; $00FF, Cy). EX 0: nothing. Keeps HL (the entry); clobbers A, F.
+fx_chk:
+                ld      a, (ix+12)
+                or      a
+                ret     z
+                push    hl
+                ld      hl, (FAT_FILESIZE + 1)  ; HL = size >> 8
+                ld      a, (FAT_FILESIZE)
+                add     a, 127
+                jr      nc, fxc_n
+                inc     hl                  ; HL = (size + 127) >> 8
+fxc_n:
+                add     hl, hl
+                add     hl, hl              ; H = (size + 127) >> 14
+                ld      a, h
+                pop     hl
+                cp      (ix+12)
+                ret     nc                  ; records >= EX * 128: it opens
+                pop     af                  ; fopen_fill_body's return: dropped
+                jp      ds_none
 
 ; --- S10.D: the RANDOM record reader (disk/kernel.asm hk_dget), in this fill
 ; below $4C29 (no pin in between since 2026-10-15). IX = the channel's FCB row.
@@ -674,12 +693,9 @@ hk_finp:
 ; 2.4b-5 S6c ASCII LOAD / MERGE's on FCB #0): +26 the first cluster, +16..19 the size, the block's
 ; read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC, DE, HL.
 din_open:
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      (ix+26), l
-                ld      (ix+27), h
+                call    set_first           ; +26 := the first cluster (2026-12-03: with din_take, 8 B)
                 call    hfr_copy            ; the size into +16..19 (kernel.asm)
-                call    din_held
-                ld      (hl), 0             ; nothing held
+                call    din_take            ; nothing held (HL = its cell)
                 inc     hl
                 inc     hl
                 inc     hl
@@ -711,20 +727,22 @@ din_open:
 ; Neither op reads, refills or clears DISKOP_ERR. Clobbers A, BC, IX. Sited
 ; BEFORE hk_chin: din_num's `jr`s back to din_ok leave no room between them.
 din_lofloc:
-                call    dout_live           ; IX = the row (C survives)
+                call    dout_live           ; IX = HL = the row (C survives)
+                ld      de, 33              ; LOC: +33..36, the random record (32 bits, D-RECBIG)
                 bit     1, c                ; 6 = %0110 LOF, 8 = %1000 LOC
-                jr      z, dll_loc
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                ld      e, (ix+18)
-                ld      d, (ix+19)          ; DE:HL = the size
-                ret
-dll_loc:
-                ld      l, (ix+33)
-                ld      h, (ix+34)
-                ld      e, (ix+35)
-                ld      d, (ix+36)          ; DE:HL = the random record (32 bits,
-                                            ; D-RECBIG; dout_open zeroes +36)
+                jr      z, dll_add
+                ld      e, 16               ; LOF: +16..19, the size
+dll_add:
+                add     hl, de              ; (2026-12-03: one read for both, 10 B)
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                inc     hl
+                push    de
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                pop     hl                  ; DE:HL
                 ret
 
 ; hk_chin -- H_CHIN ($FE8A): the live INPUT channel's text, the reference's way.
@@ -763,9 +781,7 @@ hk_chin:
                 dec     a                   ; open FOR INPUT?
                 scf
                 ret     nz                  ; no: the end (see the header)
-                push    bc
-                call    dout_live           ; IX = the row
-                pop     bc
+                call    dout_live           ; IX = the row (BC kept: dout_row / dout_slot0 use A, DE, HL, IX; 2 B)
                 ld      a, c
                 cp      4
                 jr      z, din_num
@@ -975,13 +991,11 @@ dfl_lp:
                 bit     0, d                ; 256 read: the record is full
                 jr      z, dfl_lp
 dfl_done:
+                ld      l, (ix+33)
+                ld      h, (ix+34)
+                add     hl, de              ; the random record += the count (DE)
+                call    set_rr              ; (keeps F; 2026-12-03, 4 B)
                 ex      de, hl              ; HL = the count
-                ld      a, (ix+33)
-                add     a, l
-                ld      (ix+33), a
-                ld      a, (ix+34)
-                adc     a, h
-                ld      (ix+34), a
                 jr      nc, dfl_set
                 inc     (ix+35)             ; the random record (24 bits)
 dfl_set:
@@ -1171,7 +1185,7 @@ bd_parse:
                 ld      bc, 1900
                 cp      80
                 jr      nc, bp_add          ; 80..99: 19xx
-                ld      bc, 2000            ; 00..79: 20xx
+                ld      c, low 2000         ; 00..79: 20xx (B = 7 for 1900 and 2000 both; 1 B)
 bp_add:
                 add     hl, bc
                 jr      bp_set
@@ -1703,6 +1717,7 @@ fopen_fill_body:
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)
                 call    mnt_find            ; HL = &matched dirent (a miss -> fren_miss)
+                call    fx_chk              ; D-FCBEXTENT: an extent the file lacks -> ds_none (HL kept)
                 call    fcb_dirloc          ; +25 := the entry's index (D-WRBLKSEEK (b))
                 ; date/time (§0.1 addendum, confirmed against the FAT12 dir-entry
                 ; layout on our own test disk): FCB+20/21 := dirent+24/25 (date),
@@ -1747,21 +1762,13 @@ ffb_cap:
 ffb_rcok:
                 ld      (ix+15), a
                 ; +16..19 size mirror (4-byte LE)
-                push    ix
-                pop     hl
-                ld      bc, 16
-                add     hl, bc
-                ex      de, hl
-                ld      hl, FAT_FILESIZE
-                call    copy4
+                call    hfr_copy            ; (2026-12-03: hfr_copy is this code, 9 B)
                 ; +24 devid: oracle-observed constant (§3 RC-1). +25 dirloc was left
                 ; at the kernel's pre-zero ("cosmetic-only") until D-WRBLKSEEK (b):
                 ; fcb_dirloc above now fills it, as the CF-3300 does.
                 ld      (ix+24), $40
                 ; +26/27 top cluster, +28/29 last cluster (fresh open: both = first)
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      (ix+26), l
-                ld      (ix+27), h
+                call    set_first           ; +26 / +27, HL = it (2026-12-03, 6 B)
                 ld      (ix+28), l
                 ld      (ix+29), h
                 ; +30/31 relloc = 0 (D-DISKREREAD: through A, 1 B; fat_open sets its own)
