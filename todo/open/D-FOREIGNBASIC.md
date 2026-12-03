@@ -302,3 +302,13 @@
         "Unprintable error" on the VG-8020: 60..65's texts are zerobas's (sub/errmsg.asm em_table), not the disk ROM's
         -- moving them was measured not to fit (90 B, D-NODISKERRTXT). ➡️ For a foreign BASIC the disk ROM must host
         60..65 too: room first.
+      ✅ **STEP 3b (part): CHRGTR at $4666** (scratchpad/chrgtr_edit.py: vst_suffix `jr`s over the pinned `jp zb_chrgtr`,
+        5 B of the $475A pad; zb_chrgtr in the $6CF3 pad, 101 -> 83 B): HL past blanks to the next byte, A = it, Z on ':'
+        or the end byte, C on '0'..'9'. MEASURED (xfbhook.py `--chrgtr-text`: a handler CALBAS-ing $4666 three times on
+        RAM text; [`AE_chrgtr_both.out`](../../scratchpad/AE_chrgtr_both.out)): ` A:` and `12 ` give the VG-8020's A, HL, Z and C on every step; F is
+        the VG-8020's byte except a digit's N bit ($21 here, $23 there -- undocumented, and no handler reads it). One
+        difference left on purpose: a NUMBER TOKEN ($11..) -- MS-BASIC's CHRGTR handles the constant itself (HL came
+        back $46E6); a handler takes numbers through FRMEVL, never by walking a constant.
+        ➡️ NEXT: the statement exit (SP := (SAVSTK), push $4601, `jp $F380` RDPRIM) as a shared disk-ROM routine, and
+          ONE statement end to end -- KILL: zerobas calls H.KILL with HL = the text past KILL, A = CHRGTR's char; the
+          handler parses the name with FRMEVL / FRESTR, kills, and leaves by the statement exit.

@@ -235,6 +235,12 @@ vst_walk:
                 jr      vst_walk
 vst_suffix:
                 cp      '$'
+                jr      vst_pct             ; (over CHRGTR's pinned entry; jr leaves the flags)
+                ; D-FOREIGNBASIC step 3b (2026-12-03): CHRGTR, MS-BASIC's published text walker (MSX2 TH ch.2), for
+                ; code outside BASIC -- a Disk BASIC handler parses its statement with it. Body: basic/files.asm.
+                ds      $4666 - $, $00
+chrgtr_ent:     jp      zb_chrgtr           ; $4666
+vst_pct:
                 jr      z,vst_yes
                 cp      '%'                 ; an EXPLICIT numeric suffix is never a string,
                 jr      z,vst_no            ; whatever DEFSTR may say for this letter

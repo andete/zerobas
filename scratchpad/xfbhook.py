@@ -54,6 +54,8 @@ ap.add_argument("--errp-e", type=int, default=None, help="with --errp-text: E :=
 ap.add_argument("--errp-at", type=lambda x: int(x, 0), default=0x9E00, help="where --errp-text goes (e.g. FBUFFR 0xF7C5)")
 ap.add_argument("--errp-print", default=None, help="H.ERRP prints this text itself (CHPUT $00A2), then returns with "
                 "E := 0, HL := $9E00 holding a 0 byte (an empty string for BASIC to print)")
+ap.add_argument("--chrgtr-text", default=None, help="the --fhook handler first calls CHRGTR ($4666) 3 times through CALBAS "
+                "from HL = $9F5F on these HEX bytes (copied to $9F60) and records [A][F][HL] after each at $9EC0")
 ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
                 "set (1) or clear (0) -- the rest as entered")
 ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error", "savstk"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
@@ -168,7 +170,14 @@ if a.finish >= 0:
     if a.frmevl_text:
         fb = bytes.fromhex(a.frmevl_text)
         asm += ["ftext:"] + [f"  db {b}" for b in fb] + ["ftext_end:"]
-    asm += ["fin:"] + (["  ld hl, ftext", "  ld de, $9F60", "  ld bc, ftext_end - ftext", "  ldir",
+    if a.chrgtr_text:
+        cb = bytes.fromhex(a.chrgtr_text)
+        asm += ["ctext:"] + [f"  db {b}" for b in cb] + ["ctext_end:"]
+    asm += ["fin:"] + (["  ld hl, ctext", "  ld de, $9F60", "  ld bc, ctext_end - ctext", "  ldir",
+                        "  ld hl, $9F5F", "  ld de, $9EC0"] + sum([["  push de", "  ld ix, $4666", "  call $0159",
+                        "  pop de", "  push af", "  ld a, (hl)", "  pop af", "  ex de, hl", "  ld (hl), a", "  inc hl",
+                        "  push af", "  pop bc", "  ld (hl), c", "  inc hl", "  ld (hl), e", "  inc hl", "  ld (hl), d",
+                        "  inc hl", "  ex de, hl"] for _ in range(3)], []) if a.chrgtr_text else []) + (["  ld hl, ftext", "  ld de, $9F60", "  ld bc, ftext_end - ftext", "  ldir",
                         "  ld hl, $9F60", "  ld ix, $4C64", "  call $0159",
                         "  ld ($9EC9), hl", "  ld a, ($F663)", "  ld ($9EC0), a",
                         "  ld hl, DAC", "  ld de, $9EC1", "  ld bc, 8", "  ldir"] if a.frmevl_text else []) + (

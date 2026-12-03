@@ -1062,6 +1062,25 @@ dskf_hook:
                 jp      gb_illegal          ; no disk ROM -> Illegal function call
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives with the
                 ; body in disk/kernel.asm hk_dskf, which raises it through ERROR since D-FOREIGNBASIC step 2.)
+; zb_chrgtr -- CHRGTR ($4666, basic/vars.asm) for code outside BASIC: HL advanced past blanks to the next byte, A = it;
+; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
+; (D-FOREIGNBASIC step 3b, 2026-12-03)
+zb_chrgtr:
+                inc     hl
+zc_lp:
+                ld      a,(hl)
+                cp      ' '
+                jr      nz,zc_got
+                inc     hl
+                jr      zc_lp
+zc_got:
+                cp      ':'                 ; Z on ':'; NC from ':' up
+                ret     nc
+                or      a                   ; Z (and P/V, NC) on the end byte -- the VG-8020's F $44
+                ret     z
+                cp      '0'
+                ccf                         ; C on '0'..'9' (F $23, the VG-8020's)
+                ret
 ; zb_frestr -- FRESTR ($67D0, basic/cload.asm) for code outside BASIC: VALTYP ($F663) must be 3 (else Type mismatch,
 ; as the reference); DAC+2 = a string descriptor; if it is the top temporary (TEMPPT - 3, the published TEMPST stack)
 ; it is popped. out: HL = the descriptor. Clobbers A, DE. (D-FOREIGNBASIC step 1d, 2026-12-03)
