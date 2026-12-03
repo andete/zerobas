@@ -161,7 +161,15 @@
         results and arguments -- and their design can start: one handler set on the measured exits, and zerobas BASIC
         calling those hooks the same way. The CHANNEL chain (OPEN / PRINT # / INPUT # / CLOSE / EOF / LOC / LOF / GET
         / PUT, and BLOAD / BSAVE through H.BINL / H.BINS) is its own measurement thread from H.GETP on: a plain
-        return there is "Internal error", and neither a table nor the block in HL answers it. Then the design: one handler set on this
+        return there is "Internal error", and neither a table nor the block in HL answers it.
+      🔴 **THE DROP COUNTS ARE THE BIOS'S, NOT BASIC'S (2026-12-03)** -- xfbhook.py `--frame`: H.FILE := `jp` a RAM stub
+        that records SP and then does the hook's RST 30h (CALLF) itself; the handler's SP minus the stub's is the
+        BIOS's CALLF frame. VG-8020 (Microsoft BIOS): $F09A -> $F094, **3 words**; C-BIOS (REPACK_NODISK): $F096 ->
+        $F08C, **5 words** ([`AE_fbframe_vg.out`](../../scratchpad/AE_fbframe_vg.out), [`AE_fbframe_zb.out`](../../scratchpad/AE_fbframe_zb.out)). So "drop 4 / drop 5" is 3 CALLF words + 1 / 2 of
+        BASIC's: one handler set cannot hard-code it for both hosts. ➡️ A design question before any handler is
+        written: (a) C-BIOS's CALLF frame made the references' 3 words (measurable black box, as here: a C-BIOS fix,
+        staged in the repack), or (b) the handlers find BASIC's frame another way. (The probe's end callback hit a Tcl
+        error on zerobas's screen dump -- "can't read u" -- which is why some zerobas runs timed out; caught now.) Then the design: one handler set on this
           convention, and zerobas BASIC calling its hooks this way.
 
 

@@ -40,6 +40,8 @@ ap.add_argument("--dump", default=None, help="ADDR:LEN of RAM (>= $8000) to prin
 ap.add_argument("--getp-table", default=None, choices=("plain", "n4"), help="H.GETP answers HL = $9E00, a RAM table "
                 "of 16 words -> stubs at $9E20 + 5k that log k (count $9EA0, list $9EA1..) and ret; plain: a normal "
                 "return, n4: drop 4, page 1 := BASIC, ret")
+ap.add_argument("--frame", action="store_true", help="H.FILE := jp $9D00, a RAM stub: SP -> $9DF0, then RST 30h "
+                "(CALLF) to the handler as a hook would -- the logged SP minus $9DF0's is the BIOS's CALLF frame")
 ap.add_argument("--set", default=None, help="A,HLADD,CY: --fhook returns normally with A := A, HL += HLADD, the carry "
                 "set (1) or clear (0) -- the rest as entered")
 ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
@@ -62,11 +64,18 @@ asm = [f"LOG equ ${LOG:04X}", f"CNT equ ${CNT:04X}", f"REC equ ${REC:04X}", "VAL
        "  in a, ($A8)", "  rrca", "  rrca", "  and 3", "  ld c, a        ; our slot (slot 1, not expanded on this host)"]
 for i, (name, cell) in enumerate(hooks):
     asm += [f"  ld hl, ${cell:04X}", f"  ld de, e{i}", "  call claim"]
+if a.frame:
+    fi = [h[0] for h in hooks].index("FILE")
+    asm += ["  ld a, c", "  push af", "  ld hl, fstub", "  ld de, $9D00", "  ld bc, fstub_end - fstub", "  ldir",
+            "  pop af", "  ld ($9D00 + fslot - fstub), a",   # (C = our slot, set above)
+            "  ld hl, $FE7B", "  ld (hl), $C3", "  inc hl", "  ld (hl), $00", "  inc hl", "  ld (hl), $9D"]
 asm += ["  ret",
         "claim:", "  ld (hl), $F7", "  inc hl", "  ld (hl), c", "  inc hl", "  ld (hl), e", "  inc hl", "  ld (hl), d",
         "  inc hl", "  ld (hl), $C9", "  ret"]
 for i, (name, cell) in enumerate(hooks):
     asm += [f"e{i}:", "  push af", f"  ld a, {i}", "  jp rec"]
+if a.frame:
+    asm += ["fstub:", "  ld ($9DF0), sp", "  rst $30", "fslot:", "  db 0", f"  dw e{fi}", "  ret", "fstub_end:"]
 asm += ["rec:",
         "  ld (REC), a", "  pop af", "  ld (REC + 7), hl", "  push af", "  pop hl", "  ld (REC + 1), hl",
         "  ld (REC + 3), bc", "  ld (REC + 5), de", "  ld (REC + 9), ix", "  ld (REC + 11), iy", "  ld (REC + 13), sp",
@@ -178,6 +187,9 @@ tl.append(f'after time {t} {{ puts $::f "MARK end [debug read memory 0x{CNT:04X}
           f'puts $::f "DUMP [debug read_block memory {a.dump.split(":")[0]} {a.dump.split(":")[1]}]"; ' if a.dump else '') + \
           f'puts $::f "SCREEN"; puts $::f [get_screen]; '
           f'close $::f; exit }}')
+# a callback that throws never reaches its `exit`: catch each step above (they write the file), and a fallback exit
+tl[-1] = tl[-1].replace("{ puts", "{ if {[catch { puts", 1).replace("; close $::f; exit }", " } err]} { puts $::f \"TCLERR $err\" }; close $::f; exit }")
+tl.append(f"after time {t + 3} {{ exit }}")
 open(tcl, "w").write("\n".join(tl) + "\n")
 cmd = ["/opt/homebrew/bin/openmsx", "-machine", a.machine, "-cart", rom, "-script", tcl]
 print(" ".join(cmd))

@@ -1,0 +1,8 @@
+/opt/homebrew/bin/openmsx -machine C-BIOS_MSX1_EU_REPACK_NODISK -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_8dwgxe3w/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_8dwgxe3w/s.tcl
+DUMP 0x9DF0:2 96 f0
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK end 2']
+#00 line boot RUNC    A=C3 F=60 BC=0000 DE=FC88 HL=FECB IX=421B IY=0141 SP=F086 VT=00 (HL)=f7011b42c9c9c9c9 DAC=0000000000000000
+#01 line    0 FILE    A=B7 F=A4 BC=00B7 DE=694E HL=FE7B IX=41C1 IY=0140 SP=F08C VT=00 (HL)=c3009d41c9f70109 DAC=0000000000000000
+SCREEN
+TCLERR can't read "u": no such variable
+
