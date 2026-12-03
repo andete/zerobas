@@ -153,6 +153,11 @@ kc_ldir:
 kc_put:
                 ld      (RDBLK_DST), de
                 ret
+; get_rr -- HL := the FCB copy's random record r0 / r1 (+33 / +34). Flags kept. (D-P1NONEXP's room, 2026-12-03)
+get_rr:
+                ld      l, (ix+33)
+                ld      h, (ix+34)
+                ret
                 ds      $4E4B - $, $00  ; pad to the $4E4B kernel veneer (was $50A9 fill)
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; 📌 In the $4E4E..$4EDE fill (check_disk_walls, 2026-10-21).
@@ -3001,6 +3006,7 @@ dk_clus:
                 add     hl, bc
                 call      set_rr          ; the random record (64 KB: the size
                                             ; field's high word stays 0, as below)
+dwr_szcmp:                                  ; (wrrnd_extend's compare too, D-P1NONEXP's room: HL = the new size)
                 ld      e, (ix+16)
                 ld      d, (ix+17)
                 ex      de, hl
@@ -3417,6 +3423,7 @@ dxw_bad:
 ; with the cursor after "ready" (scratchpad/AE_xd_snext_scr.out). A: fmt_pr's (no caller reads the key).
 dsb_key:
                 call    innoe_body
+dsb_nl:                                     ; (fmt_key_nl's CR LF too, D-P1NONEXP's room)
                 ld      hl, dsl_text_nl
                 jp      fmt_pr
                 ds      $5C11 - $, $00
@@ -5615,17 +5622,9 @@ wrrnd_extend:
                 ld      h, a
                 inc     hl                  ; HL = r0+1 (<= 256, safe before the x128 shift)
                 call    hl_x128            ; HL = (r0+1)*RECSIZE = newsize (<= 32768)
-                ld      e, (ix+16)
-                ld      d, (ix+17)          ; DE = oldsize (low word; high word already 0 here)
-                ex      de, hl              ; HL = oldsize, DE = newsize
-                or      a
-                sbc     hl, de              ; Cy iff newsize > oldsize
-                ret     nc                  ; newsize <= oldsize -- no extension, Cy = 0 (NOT an error)
-                ; --- extending: DE = newsize; store into ix+16..17 (+18/+19 are 0 already) ---
-                ld      (ix+16), e
-                ld      (ix+17), d
-                xor     a                   ; Cy = 0
-                ret
+                jp      dwr_szcmp           ; D-P1NONEXP's room (2026-12-03): dout_write's own size := max(size,
+                                            ; HL), then `xor a / ret` -- A = 0, Cy = 0 on both exits now (it kept A
+                                            ; on the no-extension one; the caller tests only Cy and reloads A)
                 ; 🔴 D-RNDLIVE (2026-11-10): the directory entry is NOT written here any
                 ; more. The CF-3300 leaves it alone until FCLOSE -- FSIZE of an open file it
                 ; grew by random writes answers the entry's OLD size (0 in
@@ -5663,11 +5662,7 @@ disk_show_banner:
                 call    hke_pr              ; D-DISKREREAD (2026-11-26): the print loop IS hke_pr's
                                             ; (CHPUT, 0-terminated; the pops below restore every
                                             ; register and the flags), 9 B
-                pop     hl
-                pop     de
-                pop     bc
-                pop     af
-                ret
+                jp      wfk_pops            ; pop hl / de / bc / af, ret (D-P1NONEXP's room)
 disk_banner:
                 db      "zerobas Disk BASIC",13,10,0
 
@@ -8526,6 +8521,25 @@ dsel_keep:
                 pop     de
                 pop     hl
                 ret
+; p1n_tmpl -- D-P1NONEXP (2026-12-03): P1_BLIT's body for a primary slot of its own (p1_sel): page 1's primary
+; := the RAM's for the copy. The IFF handling is p1_blit_tmpl's (D-TPAPTAIL (b), D-IFFREAD2): `in a,(n)` leaves
+; the flags, so the pushed F is still the IFF read's.   in / out: as p1_blit_tmpl
+p1n_tmpl:
+                ld      a, i
+                jp      pe, P1_BLIT + (p1n_iff - p1n_tmpl)
+                ld      a, i
+p1n_iff:        di
+                in      a, ($A8)
+                push    af
+p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the RAM's (install_p1blit)
+                out     ($A8), a
+                ldir
+                pop     af
+                out     ($A8), a
+                ret     po
+                ei
+                ret
+p1n_end:
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 
@@ -9837,10 +9851,7 @@ fdel_relocate:
                 call    img_flush           ; D-COPYSLOW step 3 S3: the freed chain, after the entry
                 jr      c, fdel_ioerr       ; (the CF-3300's order: the directory, then the FAT)
 fdel_ok:                                    ; (fdel_body's success exit too)
-                call     clr_f306   ; M20 dispatcher-flag rule
-                ld      h, a
-                ld      l, a                ; HL = $0000 on success (pinned exit value)
-                ret
+                jp      fw_hl0              ; $F306 := 0, A = HL = 0 (pinned exit value) -- D-P1NONEXP's room
 ; (fdel_miss -- byte-identical to disk/fat.asm's fren_miss -- removed by D-DISKCARVE,
 ; 2026-11-07: its three callers jump to fren_miss, A = $FF, CF set, $F306 = 0)
 fdel_ioerr:
@@ -9931,8 +9942,7 @@ fcb_fatst:
 ; not a generic kernel copy-back artifact (contrast fdel_body's DE=$03D0,
 ; which the kernel already reproduced with no fdel_body code at all).
 rrnd_position:                              ; (its `call seq_dirty`: gone, D-COPYSLOW S3)
-                ld      l, (ix+33)
-                ld      h, (ix+34)          ; HL = the record (r0 / r1 -- D-RRND256)
+                call    get_rr              ; HL = the record (r0 / r1 -- D-RRND256)
 rrnd_pos_hl:                                ; srd_pos: HL = the record
                 ; 🔴 D-RRND256 (2026-11-22): the WHOLE record positions it. It was r0 alone
                 ; ("0..255, up to a 32640-byte file"), so past record 255 every RDRND /
@@ -10060,10 +10070,8 @@ wrrnd_ok:                                   ; (RDRND's and WRZER's success too)
                 ld      (ix+32), a
                 call    rdrnd_ex            ; +12 EX := RR >> 7, +14 := 0, +28..31 the record's cluster (R-BK-PAST255FCB)
 wrrnd_zero:                                 ; (RDRND's success exit too)
-                xor     a
-                ld      h, a
-                ld      l, a                ; HL = $0000 (pinned exit value, success)
-                jr      rrnd_finish
+                jp      fw_hl0              ; A = HL = 0, $F306 := 0, an `xor a`'s flags: rrnd_finish's own
+                                            ; result for these (D-P1NONEXP's room)
 wrrnd_ioerr:
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention,
                                             ; untested by BDOSX3 -- no negative-path record)
@@ -10096,8 +10104,7 @@ wrrnd_ext:                                  ; (a record past 1 MB: wrblk_huge an
                 xor     a
                 ld      (ix+14), a
                 ld      (ix+15), a          ; record size 0 = 128
-                ld      l, (ix+33)
-                ld      h, (ix+34)
+                call    get_rr
                 push    hl                  ; RR (r0 / r1: the record WRRND names)
                 ld      hl, 1
                 call    wrblk_body          ; A = 0 ok / 1 disk full / 2 I/O

@@ -483,12 +483,16 @@ dp_done:
 ; install_p1blit -- D-P1RDBLK (2026-10-22): put P1_BLIT in page-3 RAM on EVERY host.
 ; It was installed only by install_resident, inside the $FF-gated block, so on the
 ; C-BIOS target any DSKIO into page 1 called whatever RAM held at P1_BLIT.
+; 🔴 D-P1NONEXP (2026-12-03): AND THE BODY FOR THE SLOT -- p1_sel. One test picks the body and the patch: LDIR
+; keeps Z. (27 B copied either way: p1n_tmpl's 23 and 4 that nothing runs.)
 install_p1blit:
-                ld      hl, p1_blit_tmpl
+                call    p1_sel              ; HL = the body; Z: p1_blit_tmpl, else p1n_tmpl and A = its operand
                 ld      de, P1_BLIT
                 ld      bc, p1_blit_end - p1_blit_tmpl
                 ldir
-                jp      p1_patch            ; the flip's operand (D-DISKMSX2HOST)
+                jp      z, p1_patch         ; the expander's operand (D-DISKMSX2HOST)
+                ld      (P1_BLIT + (p1n_flip - p1n_tmpl) + 1), a
+                ret
 ; (boot_call0 moved to the kernel's old CALLF-handler hole, D-BOOTREGS.)
 ; (hdl_scan, D-LOADBASE's first-line scan, is D-LOADDIRECT's hdl_walk now.)
                 include "basic/tokpay-body.inc"   ; tok_payload (D-LOADBASE)
@@ -612,7 +616,7 @@ rhc_go:
 ; only by `call` (bb_dskrst, dskrst_fl); rhc_go's `ret` above.
 dta_80:
                 ld      hl, DTA_DEFAULT
-                jp      dta_set
+                jr      dta_set             ; (jr: D-P1NONEXP's room)
                 ds      $44F4 - $, $00      ; pad the rest of the vacated span (net-zero)
 
 ; choice — format-choice string (CHOICE entry point): HL -> the menu FORMAT prints,

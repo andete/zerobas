@@ -115,6 +115,9 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
     IF (RND_HSEC < FILES_ENTIDX + 1) or (RND_HSEC + 2 > P1_BLIT)  ; D-COPYSLOW step 3 S1: $EFEC..$EFFD
                 db      DISK_FAT_CELLS_OUTSIDE_EFEC_EFFD
     ENDIF
+    IF p1n_end - p1n_tmpl > p1_blit_end - p1_blit_tmpl     ; D-P1NONEXP: install_p1blit copies p1_blit's length
+                db      DISK_P1N_TMPL_LONGER_THAN_P1_BLIT
+    ENDIF
     IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019
                 db      DISK_P1_BLIT_OVERRUNS_ITS_RAM_RUN
     ENDIF

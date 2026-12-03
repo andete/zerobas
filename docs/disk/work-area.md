@@ -85,7 +85,7 @@ values and which addresses get written — never the CF-3300's code bytes.
 | `DRVTBL` +5 / +7 / +9 | the addresses of the three 512 B buffers ($EF95 / $ED95 / $EB95) | ✅ +7 / +9 the same buffers on every host (step 2.5); +5 is 0 -- no media buffer (Joost); `DRV_TRAMP` is gone |
 | the current drive (one physical drive as A: and B:) | `$F33F`: 00 / 01, following its A: / B: prompts | ✅ the same cell (`DSK_CURDRV`, step 2.3; was `$F022`) |
 | the FDC driver's per-operation state | not measured as cells (it writes `$F1BF`-`$F1C0` and `$F1C7` during a sector read) | `DSK_MEDIA` and the `FDC_*` cells at `$F313`-`$F31A`, 16 B the CF clears at INIT and never writes (step 2.3) |
-| a sector read into page-1 RAM | the `$EF95` buffer as the bounce, then the bytes stored through the slot one at a time (~558 slot-register writes for 512 B) | its sector buffer (`$ED95`) as the bounce, then `P1_BLIT` (27 B of RAM code at `$EFFE`) copies all 512 B under one slot switch (Joost: keep the fast blit) |
+| a sector read into page-1 RAM | the `$EF95` buffer as the bounce, then the bytes stored through the slot one at a time (~558 slot-register writes for 512 B) | its sector buffer (`$ED95`) as the bounce, then `P1_BLIT` (27 B of RAM code at `$EFFE`) copies all 512 B under one slot switch (Joost: keep the fast blit) -- page 3's expander, or port `$A8` when the ROM's primary slot is not the RAM's (D-P1NONEXP) |
 
 ## What is still zerobas's own
 

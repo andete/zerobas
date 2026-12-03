@@ -1,0 +1,50 @@
+  live XDSK1_nms8250.out nms8250: reference-only row, not re-run
+WARNING: Var CALSLT is never used on line 15 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var DRVSLT is never used on line 16 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var buf is never used on line 28 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cases is never used on line 139 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cb is never used on line 19 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cc is never used on line 20 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var entry is never used on line 18 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var fin is never used on line 86 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var rec is never used on line 93 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var tptr is never used on line 17 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var PHYDIO is never used on line 33 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio1.asm
+  live XDSKIO1_run1.out nodisk: xdskio1.asm 0.2 s, zerobas as committed
+  live XDSK1_run2.out nodisk: xdsk1.asm 0.2 s, zerobas as committed
+  live XDRVTBL_run1.out nodisk: xdrvtbl.asm 0.2 s, zerobas as committed
+WARNING: Var PHYDIO is never used on line 33 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio1.asm
+WARNING: Var CALSLT is never used on line 15 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var DRVSLT is never used on line 16 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var buf is never used on line 28 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cases is never used on line 139 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cb is never used on line 19 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var cc is never used on line 20 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var entry is never used on line 18 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var fin is never used on line 86 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var rec is never used on line 93 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+WARNING: Var tptr is never used on line 17 of file /Users/joost/projects/zerobas/probes/bios/spec/xdrvtbl.asm
+  live XDSK1_cf3300.out cf3300: xdsk1.asm 0.3 s, zerobas CHANGED since the committed run
+  live XDSK1_run2.out disk: xdsk1.asm 0.1 s, zerobas CHANGED since the committed run
+  live XDSKIO1_run3.out nms8250: reference-only row, not re-run
+WARNING: Var dskio is never used on line 204 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2p.asm
+WARNING: Var fill_pat is never used on line 183 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2p.asm
+  live XDRVTBL_run1.out disk: xdrvtbl.asm 0.2 s, zerobas as committed
+  live XDSKIO1_run1.out disk: xdskio1.asm 0.2 s, zerobas CHANGED since the committed run
+  live XDSKIO1_run2.out cf3300: xdskio1.asm 0.2 s, zerobas CHANGED since the committed run
+  live XDSKIO2P_run3.out nms8250: reference-only row, not re-run
+WARNING: Var dskio is never used on line 204 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2p.asm
+WARNING: Var fill_pat is never used on line 183 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2p.asm
+WARNING: Var PHYDIO is never used on line 29 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2.asm
+WARNING: Var fill_pat is never used on line 187 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2.asm
+WARNING: Var PHYDIO is never used on line 29 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2.asm
+WARNING: Var fill_pat is never used on line 187 of file /Users/joost/projects/zerobas/probes/bios/spec/xdskio2.asm
+  live XDSKIO2_run1.out nodisk: xdskio2.asm 5.6 s, zerobas as committed
+  live XDSKIO2P_run1.out nodisk: xdskio2p.asm 5.7 s, zerobas as committed
+  live XDSKIO2_run2.out cf3300: xdskio2.asm 5.6 s, zerobas CHANGED since the committed run
+  live XDSKIO2_run1.out disk: xdskio2.asm 0.0 s, zerobas CHANGED since the committed run
+  live XDSKIO2_run3.out nms8250: reference-only row, not re-run
+  live XDSKIO2P_run2.out cf3300: xdskio2p.asm 5.6 s, zerobas CHANGED since the committed run
+  live XDSKIO2P_run1.out disk: xdskio2p.asm 0.1 s, zerobas CHANGED since the committed run
+OK   docs/disk/DSKIO.md: 4 rules, 3 failing on zerobas (live, 13 run file(s))
+===== spec-live: ALL PAGES AGREE =====

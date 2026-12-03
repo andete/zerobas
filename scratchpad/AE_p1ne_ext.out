@@ -1,0 +1,32 @@
+build/disk.rom sha1 af3be9bfae2bf7a0a41f16abad28406dfd8d0e8b
+/opt/homebrew/bin/openmsx -machine C-BIOS_MSX1_EU_REPACK_NODISK -ext zerobas-disk -diska /tmp/zerobas/xp1nonexp_yxko8bkz/a.dsk -script /tmp/zerobas/xp1nonexp_yxko8bkz/s.tcl
+openmsx rc 0 
+SCREEN:
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.11                  
+  Current date is Sun 1984-01-01        
+  Enter new date:                       
+                                        
+  A>COPY SRC.BIN BIG.ROM                
+         1 file copied                  
+  A>                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+
+BIG.ROM 32768 B; SRC.BIN 32768 B; differing bytes 16104 first 3ED3 last 7ED2
+RESULT: WRONG

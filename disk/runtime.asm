@@ -779,6 +779,7 @@ wrseq_wr_writeback:
                 ld      hl, (BDOS_WRCLUS)
                 ld      (FAT_CURCLUS), hl   ; wfk_cache's source: the cluster just written
                 call    wfk_cache           ; +28/29 := it, +30/31 := spc_div(WRBLK_CURSEC)
+wfk_pops:                                   ; (the disk banner's exit too, D-P1NONEXP's room)
                 pop     hl
                 pop     de
                 pop     bc
@@ -966,8 +967,7 @@ dc_unk:
 ; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF (D-SWAPCRLF, 2026-12-03: dsl_text_2 stops at "ready").
 fmt_key_nl:
                 call    fmt_key
-                ld      hl, dsl_text_nl
-                jp      fmt_pr
+                jp      dsb_nl              ; CR LF (D-P1NONEXP's room)
 gdp_ext:
                 push    hl
                 ld      hl, (DSK_STAMP)
@@ -976,6 +976,27 @@ gdp_ext:
                 ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
                 ld      (DSK_STAMP), hl
                 pop     hl
+                ret
+; p1_sel -- D-P1NONEXP (2026-12-03): install_p1blit's choice of P1_BLIT body. p1_blit_tmpl maps page 1 to RAM
+; through the expander at $FFFF, which is page 3's: right only when this ROM's primary slot IS the RAM's (3-1 /
+; 3-0). As a cartridge in a non-expanded slot (openMSX's extension: slot 1, DRVTBL 02 01) page 1 stayed this ROM,
+; the LDIR wrote into it, and a 32 KB COPY got its 16 KB in page 1 wrong (scratchpad/AE_p1ne_ext.out). At install
+; page 1 is this ROM and page 3 the RAM, so port $A8 says which: the same primary -> the expander body; another ->
+; p1n_tmpl, which switches page 1's PRIMARY slot to page 3's (the RAM's subslot there left as the host has it:
+; under MSX-DOS the TPA's). CLEAN-ROOM: port $A8 is the i8255 PPI primary-slot register (MSX2 TH ch.2); own code.
+;   out: Z, HL = p1_blit_tmpl -- or NZ, HL = p1n_tmpl, A = page 1's primary bits XOR page 3's   clobbers B
+p1_sel:
+                in      a, ($A8)
+                ld      b, a
+                rrca
+                rrca
+                rrca
+                rrca
+                xor     b
+                and     $0C                 ; page 3's primary XOR page 1's, in page 1's bits
+                ld      hl, p1_blit_tmpl
+                ret     z                   ; the same primary: the expander body
+                ld      hl, p1n_tmpl
                 ret
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
@@ -990,6 +1011,7 @@ fw_done:                                    ; Z = nothing renamed (fw_end's `or`
                 add     hl, sp              ; (keeps Z)
                 ld      sp, hl              ; the frame dropped
                 jp      z, fren_miss        ; nothing matched: $FF
+fw_hl0:                                     ; (fdel_ok's and wrrnd_zero's exit too, D-P1NONEXP's room)
                 call     clr_f306   ; M20 dispatcher-flag rule
                 ld      h, a
                 ld      l, a                ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)

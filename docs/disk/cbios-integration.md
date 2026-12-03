@@ -41,6 +41,13 @@ The ROM takes its own slot byte from A at INIT (host item 5 below) and the RAM's
 its slot (DRVTBL, SLTWRK). Before D-DISKMSX2HOST it assumed MSX1's layout (RAM in subslot 0, itself in subslot 1):
 MSX2 restarted at MSX-DOS, MSX2+ never reached the BDOS.
 
+**As a cartridge in a slot of its own** (D-P1NONEXP, 2026-12-03): openMSX's extension puts the ROM in slot 1, not
+expanded (DRVTBL 02 01). Copies into page-1 RAM (a COPY's buffer past $4000) switched only page 3's expander, so
+page 1 stayed this ROM and the bytes were lost: a 32 KB COPY got its 16 KB in page 1 wrong. When the ROM's primary
+slot is not the RAM's, they now switch page 1's primary slot (port $A8) instead. Measured with
+`scratchpad/xp1nonexp.py`: C-BIOS MSX1 EU (the repack) and the Philips VG-8020, each with the extension, and the
+3-1 layout above, all byte-identical. Under MSX-DOS the RAM's own subslot in page 1 is left as the host set it.
+
 Only one disk interface is supported. A second one initialised before this one is not handled (Joost, 2026-11-26:
 deferred, very low priority).
 
