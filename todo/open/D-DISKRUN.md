@@ -429,3 +429,16 @@
             📏 2026-12-02, later ([`AE_b2_diskcorpus.out`](../../scratchpad/AE_b2_diskcorpus.out), the batch D-FULLWRITE (3)/(4) .. D-SETRNDR36): UNSETTLED again,
             twice alone (zb PC 9287 both times) -- the same sampling phase; every other row as the last run (🔮 "no row
             worse": MISS by this known flipper only).
+      📏 **CORPUS AFTER D-FOREIGNBASIC's PINS (2026-12-03)** -- [`AE_fb_diskcorpus.out`](../../scratchpad/AE_fb_diskcorpus.out) against [`AE_b5_diskcorpus.out`](../../scratchpad/AE_b5_diskcorpus.out): BOTH-RUN
+        100 -> 99, UNSETTLED 15 -> 16. Three rows moved: f1sp3d-2 UNSETTLED -> BOTH-RUN; FSA1GT2.DSK and UR-1.dsk
+        BOTH-RUN -> UNSETTLED (zerobas now ends on a blank SCREEN 0), deterministic ([`AE_fb_dc_recheck.out`](../../scratchpad/AE_fb_dc_recheck.out)). Bisected in an
+        isolated instance ([`AE_fb_dc_bisect.out`](../../scratchpad/AE_fb_dc_bisect.out)): NOT D-CALSLTSTACK (0e4731ec runs) -- D-FOREIGNBASIC step 1a,
+        NEWSTT pinned at $4601 (49659099), which moved var_name_key and what follows by 14 B.
+          FSA1GT2.DSK -- the FS-A1GT's (turbo R) system disk: its loader CALBASes $4601 (NEWSTT) 414 times on two RAM texts,
+            `:CALL KANJI0:...` and `:CALL SYSTEM` (a breakpoint on our own $4601: [`AE_fb_gt2_newstt.out`](../../scratchpad/AE_fb_gt2_newstt.out)), and expects
+            it to RETURN. Before the pin $4601 was the middle of var_name_key and the run was luck (zerobas then ended in
+            SCREEN 2 where the reference is in SCREEN 1); now it is our NEWSTT, which assumes SP at statement level
+            (SAVSTK) as a handler's exit has it. ➡️ OPEN: what MS-BASIC's NEWSTT does when CALLED on a RAM text
+            (returns at its end? on CALL's error?) -- measure on the VG-8020 before changing ours. A turbo R title.
+          UR-1.dsk -- no NEWSTT call (an empty breakpoint log); the MSX2 demo ruled out of scope (above, 2026-11-07),
+            whose run depends on an address H.READ's HL points at -- any code shift moves it.

@@ -21,3 +21,17 @@
         ➡️ So this item also: classify each piece of the disk ROM's channel code GENERIC (back to zerobas BASIC: frees
           disk-ROM bytes, and MS-BASIC brings its own) or DEVICE (stays); price both sides (main / sub room is tight
           too). The disk side under MS-BASIC then shrinks to device primitives.
+      🧭 **JOOST 2026-12-03: "Yes, all of them"** -- move the GENERIC channel layer back to zerobas BASIC (reversing that part
+        of D-ROMSIZE step (1)): the INPUT # item parsers, LSET / RSET + FIELD's parse, GET / PUT's record-number parse
+        into main; BSAVE / BLOAD's bodies and the post-LOAD walk into the sub ROM after making sub room. The ranked list
+        with its estimates is scratchpad/disk-rom-budget.md (a read-only review's split, ±15%). And: **"when you move the
+        code, perhaps also do a re-read to see if it can also be compacted"** -- each move re-reads the moved code
+        against what already lives where it lands (main's read_into_strscr, gp_common, lrset_finish; sub's tape bodies)
+        and merges where they do the same work, rather than carrying a copy across.
+      🧭 **ORDER (2026-12-03, by reading):** move 2 (LSET / RSET + FIELD's parse) FIRST: disk hk_lrset is mostly calbak glue
+        back into main, whose lrset_finish already does the work, and FIELD's prologue repeats main's gp_common -- the
+        move removes glue, the disk keeps a small "the channel's record buffer" op, and no byte crosses per character.
+        Move 1 (the INPUT # item parsers) needs a DESIGN first: the disk parser leans on din_peek / din_take (a one-byte
+        look-ahead only the disk channel has; CAS: has none and keeps a different field rule); moved to main it would
+        cross to the disk ROM twice per byte (speed tier). MS-BASIC's shape is getchar + "back up one" (H.BAKU): a
+        putback op per device, measured before it is built.

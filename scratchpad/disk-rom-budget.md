@@ -99,6 +99,22 @@ pieces too (hk_chin: one numeric INPUT # item, the CR-swallows-LF rule, next to 
 Moving the generic pieces back to zerobas BASIC frees disk-ROM bytes AND lowers D-FOREIGNCHAN's disk-side cost to
 device primitives (MS-BASIC brings its own layer). D-FOREIGNCHAN classifies and prices it.
 
+**Classified (2026-12-03, a read-only review of the channel hooks; G/D/Z split an estimate, ±15%):** about **1.2 KB**
+of the disk ROM's channel code is GENERIC channel layer (G); the rest is disk-device work (D) or zerobas glue (Z).
+Ranked moves (bytes freed in the disk ROM / estimated cost where it lands -- none assembled yet):
+
+| move | frees (disk) | costs | note |
+|---|---:|---:|---|
+| 1. INPUT # item parsers (numeric item, string item, CR/LF + INPUT$ rules, ^Z soft end) into main's `read_into_strscr` (basic/files.asm), which CAS: already uses | ~240 | ~50-80 main | one parser for every device, as MS-BASIC; zerobas's separate CAS: rule may itself differ from the reference |
+| 2. LSET / RSET and FIELD's parse back into main (lrset_finish is already there; FIELD shares gp_common's prologue) | ~210 | ~110 main | reverses D-LRSETMOVE / D-FIELDMOVE |
+| 3. BSAVE / BLOAD bodies into the sub ROM beside the tape ones, over a byte source / sink | ~180 | ~40 sub | sub has 23 B; each byte a CALLF crossing (speed tier) |
+| 4. the post-LOAD line walk + tok_payload into the sub ROM (tok_payload is already in both) | ~150 | ~20 sub | if the tape scan can run over an image in RAM -- unchecked |
+| 5. GET / PUT's record-number parse into main's gp_common | ~120 | ~60 main + a 32-bit conversion | weakest |
+
+Main page 1 has ~400 B in pads (make basic-reloc), the sub ROM 23 B: moves 1, 2, 5 fit main's room; 3 and 4 need sub
+room first. Every move reverses part of D-ROMSIZE step (1) ("disk BASIC + FAT engine into the disk ROM", Joost
+2026-10-14) -- Joost's call.
+
 ## 4. The question for Joost
 
 Which Disk BASIC features must work on a foreign BASIC (a VG-8020 with this ROM as a cartridge)? Options:

@@ -78,6 +78,9 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
+    "disk_reach.py":
+        "a STATIC tool (2026-12-03, the disk-ROM budget): it walks pasmo's listing of our own disk ROM; the verbs in it "
+        "are hook names in comments, never typed at a machine",
     "dskf2_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 2, 2026-12-03): `DSKF` is inside the asm COMMENTS it inserts "
         "(the measurements it cites), never typed at a machine",
