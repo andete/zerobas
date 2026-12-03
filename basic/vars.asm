@@ -414,7 +414,7 @@ tsn_ary:
 ; CRs and LFs skipped -- but an LF turns blank-skipping off (a blank after it ends an EMPTY item and stays, a comma ends
 ; one and is taken); the item ends at a blank, a comma or a CR; an LF inside it is skipped; then the blanks after it
 ; are eaten and ONE comma, or ONE CR with its LF; any other byte stays for the next read (the put-back).
-; out: CF set only when the end came before any byte (STRSCR empty).   Byte source: arl_getbyte (take) / ni_peek.
+; out: CF set only when the end came before any byte (STRSCR empty).   Byte source: ni_take / ni_peek (files.asm).
 ni_numitem:
                 xor     a
                 ld      (STRSCR),a
@@ -429,7 +429,7 @@ nnm_lead:
                 jr      z,nnm_skip
                 cp      $0A
                 jr      nz,nnm_body
-                call    arl_getbyte         ; an LF: from here on no blank is skipped
+                call    ni_take             ; an LF: from here on no blank is skipped
 nnm_lf:
                 call    ni_peek
                 jr      c,nnm_empty
@@ -442,15 +442,15 @@ nnm_lf:
                 cp      $0A
                 jr      nz,nnm_body
 nnm_lfskip:
-                call    arl_getbyte
+                call    ni_take    
                 jr      nnm_lf
 nnm_lftake:
-                call    arl_getbyte
+                call    ni_take    
 nnm_empty:
                 xor     a                   ; CF clear, STRSCR empty: 0
                 ret
 nnm_skip:
-                call    arl_getbyte
+                call    ni_take    
                 jr      nnm_lead
 nnm_body:
                 call    ni_peek
@@ -461,7 +461,7 @@ nnm_body:
                 jr      z,nnm_tail
                 cp      $0D
                 jr      z,nnm_tail
-                call    arl_getbyte         ; A = the byte
+                call    ni_take             ; A = the byte
                 cp      $0A                 ; an LF inside a number is skipped (D-INPLF)
                 call    nz,ni_put
                 jr      nnm_body
@@ -470,20 +470,20 @@ nnm_tail:
                 jr      c,nnm_ok
                 cp      ' '
                 jr      nz,nnm_delim
-                call    arl_getbyte         ; a blank after the number
+                call    ni_take             ; a blank after the number
                 jr      nnm_tail
 nnm_delim:
                 cp      ','
                 jr      z,nnm_eat
                 cp      $0D
                 jr      nz,nnm_ok           ; the NEXT item's byte: leave it
-                call    arl_getbyte         ; the CR ...
+                call    ni_take             ; the CR ...
                 call    ni_peek
                 jr      c,nnm_ok
                 cp      $0A
                 jr      nz,nnm_ok
 nnm_eat:
-                call    arl_getbyte         ; ... and its LF, or the comma
+                call    ni_take             ; ... and its LF, or the comma
 nnm_ok:
                 or      a
                 ret

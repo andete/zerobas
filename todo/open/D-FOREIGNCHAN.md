@@ -64,3 +64,16 @@
         no RAM added. scratchpad/xcasnum.py: all six rows SAME against the VG-8020 (scratchpad/AE_casnum_fix.out; before:
         scratchpad/AE_casnum.out). Subject suites green: unit, casquote, castype, cas-ascii, eofcas, castail, casrbrk,
         casbrk, input, inputary, inpquote, programs. The disk channel keeps H_CHIN op 4 until step 2.
+      ✅ **MOVE 1 STEP 2 DONE (2026-12-03):** the DISK channel's numeric item is ni_numitem too. disk.rom answers
+        it with hk_chin op 1 (the next byte RAW -- op 0's CR-LF rule would undo the measured LF lead-in) and op 2
+        (din_peek, EOF's test); main's ni_take / ni_peek pick by ARL_GETBYTE (files.asm ni_isdisk). din_num's lead-in
+        and body are out of the disk ROM (a 93 B run, 88 B after op 1's fix); dnm_tail / dnm_delim / dnm_eat stay for
+        din_str (step 3). 🔴 **THE EMULATOR SUITES WERE GREEN ON A BROKEN op 1** (it tested C after din_peek, which
+        clobbers BC, so a CR's LF was swallowed): tests/test_seqin.py's new op-1 row caught it, and its numeric rows
+        now run the REAL ni_numitem in a main-ROM Machine trapped into the disk rig (scratchpad/seqin_test_edit.py).
+        End to end, scratchpad/xdisknum.py (CF-3300 vs zerobas DISK, the LF lead-in rows): 8 of 9 SAME
+        (scratchpad/AE_disknum.out). 🔍 **The 9th, `bl_sp` (" " CR LF " "), is a PRE-EXISTING divergence** -- the same
+        on 7d5922cd, before step 2 (scratchpad/AE_disknum_head.out): when only blanks are left, the CF-3300's next
+        numeric INPUT # is 55 Input past end, zerobas's an empty item (0). " " CR LF then the end reads 0 on both, so
+        the rule that separates them is unmeasured: blanks-then-end vs a skipped CR / LF. Next rows: " " alone, CR
+        alone, CR " ", LF " " -- and the VG-8020's tape, which shares the parser now. 🎚️ TIER 6 (an error edge).

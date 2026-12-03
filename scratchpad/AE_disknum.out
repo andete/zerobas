@@ -1,0 +1,10 @@
+ROW inlf_d   CF=[ 12 -9 -1 0 ] ZB=[ 12 -9 -1 0 ] SAME
+ROW inlf_sp  CF=[ 0 12 -1 0 ] ZB=[ 0 12 -1 0 ] SAME
+ROW inlf_cm  CF=[ 0 12 -1 0 ] ZB=[ 0 12 -1 0 ] SAME
+ROW bl_sp    CF=[ 0 -9 0 55 ] ZB=[ 0 0 -1 0 ] DIVERGES
+ROW bl_end   CF=[ 0 -9 -1 0 ] ZB=[ 0 -9 -1 0 ] SAME
+ROW crlf     CF=[ 1 2 -1 0 ] ZB=[ 1 2 -1 0 ] SAME
+ROW crsp     CF=[ 1 2 -1 0 ] ZB=[ 1 2 -1 0 ] SAME
+ROW sp2      CF=[ 1 2 -1 0 ] ZB=[ 1 2 -1 0 ] SAME
+ROW spc      CF=[ 1 2 -1 0 ] ZB=[ 1 2 -1 0 ] SAME
+refcache: 0 hit, 18 miss, 18 stored

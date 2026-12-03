@@ -6,10 +6,10 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `INPUT` — read a typed line into variables
 
-> **Status (2026-11-06):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. One
-> recorded difference: text after a closing quote read from a cassette file
-> (below); at the console and from a disk file it agrees since 2026-11-05.
+> **Status (2026-12-03):** level 3 — happy path ✓ · reasonable time ✓ · common
+> errors ✓ · RAM usage not yet proven · every error not yet proven. Two
+> recorded differences: text after a closing quote read from a cassette file,
+> and a disk file that ends in blanks (both below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -115,6 +115,11 @@ typed at the console, it is handled as on the references since 2026-11-05
 (*What we found*). A cassette file still drops what follows the quote, which
 is unmeasured on the references (D-INPQUOTE2, TIER 6).
 
+**Blanks and then the end of a file.** When all that is left of a disk file is
+blanks, `INPUT #` into a number is `Input past end` on the CF-3300; zerobas
+reads 0 and no error. Blanks with a line end after them read 0 on both
+([readings](../../scratchpad/AE_disknum.out), row `bl_sp`; D-FOREIGNCHAN).
+
 **Every error** is not yet proven: the full set of errors `INPUT` can raise
 has not been listed and compared yet. **RAM usage** is not proven either: the
 RAM comparison has rows only for the file form `INPUT #`, none yet for the
@@ -138,6 +143,15 @@ keyboard form.
   only when a blank followed it; the rule above is the one that fits all the
   readings, and zerobas follows it since 2026-11-28
   ([readings](../../scratchpad/AE_bfiles_inlf.out)).
+
+- **A number read from tape ran on past a blank** (fixed 2026-12-03,
+  D-FOREIGNCHAN; found by comparing the tape with the disk). On the VG-8020 a
+  number read by `INPUT #` from tape ends at a blank, as it does from a disk
+  file: ` 1  2 ` reads 1 and leaves `2 ` for the next read. zerobas read it as
+  12. MS-BASIC has one reader for every device; zerobas had two, and now has
+  one: the disk file's rules serve the tape too
+  ([readings](../../scratchpad/AE_casnum_fix.out), before:
+  [AE_casnum.out](../../scratchpad/AE_casnum.out)).
 
 - **Ctrl-STOP while `INPUT` waited did nothing** (fixed 2026-11-06,
   D-STOPINPUT; found by a typed session). On the VG-8020 Ctrl-STOP or Ctrl-C
@@ -236,8 +250,10 @@ keyboard form.
   fields for both.
 - `str_inputd` in [basic/strvar.asm](../../basic/strvar.asm) is `INPUT$`.
 - From a disk file, each byte comes from the disk ROM (`hk_chin` in
-  [disk/fat.asm](../../disk/fat.asm), through `$FE8A`, since S10.C), which also
-  reads a numeric `INPUT #` item.
+  [disk/fat.asm](../../disk/fat.asm), through `$FE8A`, since S10.C).
+- A numeric `INPUT #` item, from any device, is `ni_numitem` in
+  [basic/vars.asm](../../basic/vars.asm) (since 2026-12-03); it reads a disk
+  file through `hk_chin`'s raw byte and peek.
 - Design notes: [spec-basic-input.md](../spec-basic-input.md) (2026-07-11;
   its "integer fields" and "lower-case messages" no longer hold — this page is
   current).

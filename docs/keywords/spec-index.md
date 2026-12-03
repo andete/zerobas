@@ -132,7 +132,7 @@ Every keyword page, the region the spec loop takes it in, and how far its page h
 | `SOUND` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](SOUND.md) | — | — |
 | `PLAY` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PLAY.md) | — | — |
 | `INKEY$` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INKEY$.md) | — | — |
-| `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | D-INPQUOTE2 |
+| `INPUT` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](INPUT.md) | — | D-INPQUOTE2, D-FOREIGNCHAN |
 | `STICK` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STICK.md) | — | — |
 | `STRIG` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](STRIG.md) | — | — |
 | `PAD` | [sound-input](../concepts/sound-calls.md) | PSG registers + held keys / rig | VG-8020 | [user page](PAD.md) | — | — |

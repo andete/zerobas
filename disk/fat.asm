@@ -749,7 +749,8 @@ dll_add:
 ;   in   A = 0 the next byte -- FCH_RDMODE 2 (INPUT$) raw, else INPUT# / LINE
 ;            INPUT#'s line rule: a CR swallows the LF after it (D-SEQEOF R2);
 ;        A = 2 EOF()'s test, nothing consumed;
-;        A = 4 one numeric INPUT # item into STRSCR (D-CHANSWITCH);
+;        A = 1 the next byte RAW, no CR-LF rule (D-FOREIGNCHAN 2026-12-03: main's ni_numitem
+;            takes through it and peeks through op 2 -- a numeric item is BASIC's, as in MS-BASIC);
 ;        A = 6 LOF() / 8 LOC() of a DISK channel in ANY mode (S10.E, din_lofloc
 ;            below: DE:HL = the value, nothing else read or moved);
 ;        the live channel (FCH_ACTIVE) is the one main selected.
@@ -783,12 +784,12 @@ hk_chin:
                 ret     nz                  ; no: the end (see the header)
                 call    dout_live           ; IX = the row (BC kept: dout_row / dout_slot0 use A, DE, HL, IX; 2 B)
                 ld      a, c
-                cp      4
-                jr      z, din_num
                 cp      5
                 jp      z, din_str          ; D-INPQUOTE2: a string field
-                or      a
-                jp      nz, din_peek        ; 2: EOF() is the peek's CF (`jp`: din_num sits between)
+                cp      2
+                jp      z, din_peek         ; 2: EOF() / main's peek -- the byte, not consumed
+                dec     a
+                jr      z, din_raw          ; 1: the next byte raw (tested HERE: din_peek clobbers BC)
                 ; 0: the next byte
                 call    din_peek
                 ret     c                   ; the end: nothing consumed
@@ -809,80 +810,10 @@ din_ok:
                 or      a                   ; CF clear: a byte
                 ret
 
-; din_num -- A = 4: ONE NUMERIC INPUT # item into STRSCR = [len][bytes], the
-; length byte the counter (D-CHANSWITCH, the seqio tenant's sq_numitem, moved).
-; Measured on the CF-3300 (inpnum_run2.out, inpnum_run3.out): leading blanks, CRs
-; and LFs are skipped; the item ends at a blank, a comma or a CR; then the blanks
-; after it are eaten, and ONE comma, or ONE CR with its LF, with them -- any
-; other byte belongs to the NEXT item and stays: `" 1  2 "` read with INPUT #1,X
-; leaves "2 " for a LINE INPUT, `" 1 \r\n"` leaves nothing (EOF is -1 after the
-; last number), `"1   ,2"` leaves "2". Leaving a byte needs the PEEK below.
-; out: CF set only when the end came before any byte (length 0 then).
-din_num:
-                xor     a
-                ld      (STRSCR), a
-                ; 🔁 D-COPYSLOW step 1 (2026-11-28, scratchpad/AE_bfiles_inlf.out, AE_bfiles_bl.out),
-                ; the CF-3300's lead-in: blanks, CRs and LFs are skipped, but AN LF TURNS BLANK-
-                ; SKIPPING OFF for the rest of it -- a blank after it ends an EMPTY item and stays
-                ; unread, a comma ends one and is taken, CR / LF are still skipped, a digit is read
-                ; (after INPUT$ took "AB" CR: LF "12" is 12, LF " 12" / LF ",12" are 0, then 12).
-                ; And the END reached after skipping something is an empty item, not an error:
-                ; " " CR LF reads 0 with EOF -1; only a channel ALREADY at its end has no item.
-                ; It replaces D-INPLF (A)'s DIN_CRPEND state ("a CR taken by INPUT$ makes the
-                ; following LF an empty item"), which agreed only when a blank followed the LF.
-                call    din_peek
-                ret     c                   ; already at the end: no item (Input past end)
-dnm_lead:
-                call    din_peek
-                jr      c, dnm_empty        ; the end after skipping: an empty item
-                cp      ' '
-                jr      z, dnm_skip
-                cp      $0D
-                jr      z, dnm_skip
-                cp      $0A
-                jr      nz, dnm_body
-                call    din_take            ; an LF: from here on no blank is skipped
-dnm_lf:
-                call    din_peek
-                jr      c, dnm_empty
-                cp      ' '
-                jr      z, dnm_empty        ; a blank: an empty item, the blank left unread
-                cp      ','
-                jr      z, dnm_lftake       ; a comma: an empty item, the comma taken
-                cp      $0D
-                jr      z, dnm_lfskip
-                cp      $0A
-                jr      nz, dnm_body
-dnm_lfskip:
-                call    din_take
-                jr      dnm_lf
-dnm_lftake:
-                call    din_take
-dnm_empty:
-                xor     a                   ; CF clear, STRSCR empty: 0
-                ret
-dnm_skip:
-                call    din_take
-                jr      dnm_lead
-dnm_body:
-                call    din_peek
-                jr      c, din_ok           ; the end (or Ctrl-Z) closes the item
-                cp      ' '
-                jr      z, dnm_tail
-                cp      ','
-                jr      z, dnm_tail
-                cp      $0D
-                jr      z, dnm_tail
-                call    din_take            ; A = the byte
-                cp      $0A                 ; 🔴 D-INPLF (2026-11-06): an LF INSIDE a
-                call    nz, dst_put         ; number is skipped -- `5<LF>6` is 56,
-                                            ; `-<LF>5` -5, `5.<LF>5` 5.5 on the CF-3300
-                                            ; (scratchpad/inplf_grid2.out 3 / 7 / 8);
-                                            ; it was stored and ended the number
-                                            ; D-DISKREREAD (2026-11-26): dst_put, not
-                                            ; an inline copy of it (a full STRSCR is
-                                            ; read and dropped there too) -- 14 B
-                jr      dnm_body
+; dnm_tail -- after a field: the blanks are eaten, then ONE comma, or ONE CR with its LF; any other byte belongs
+; to the NEXT read and stays (measured on the CF-3300, D-CHANSWITCH: `" 1  2 "` leaves "2 ", `"1   ,2"` leaves
+; "2"). din_str's fields end here. 🔁 D-FOREIGNCHAN move 1 step 2 (2026-12-03): din_num's lead-in and body --
+; the numeric item -- are main's ni_numitem now (basic/vars.asm), over ops 1 / 2.
 dnm_tail:
                 call    din_peek
                 jr      c, din_ok
@@ -930,6 +861,11 @@ dpk_have:
                 or      a
                 ret
 
+; din_raw -- hk_chin's op 1: the next byte, consumed, no CR-LF rule (main's ni_numitem takes through it).
+din_raw:
+                call    din_peek
+                ret     c
+                ; (falls into din_take)
 ; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
 ; HL clobbered. IX = the row.
 din_take:

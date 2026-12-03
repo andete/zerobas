@@ -476,7 +476,7 @@ inp_numitem:
                 call    tgt_parse_req       ; A = 0 (numeric): BC = key, HL past it
                 push    hl                  ; the text cursor
                 push    bc                  ; the key
-                call    inp_numread         ; STRSCR <- the item; CF = the end
+                call    ni_numitem          ; STRSCR <- the item; CF = the end (any device: D-FOREIGNCHAN)
                 call    c,seq_end           ; a failed read / nothing read / the item
 inu_got:
                 call    inp_val             ; lenient: ERR is not a refusal here
@@ -486,21 +486,10 @@ inu_got:
                 pop     hl
                 jp      inp_tail
 
-; inp_numread: one numeric INPUT # item -> STRSCR; CF = the end of the file.
-; A DISK channel reads it in disk.rom (H_CHIN op 4, hk_chin's din_num, S10.C),
-; which can PEEK -- the rules need it (D-CHANSWITCH; it was the seqio tenant's
-; sq_numitem). A CAS: channel has no peek and keeps the field rule (commas and
-; CR split; a blank does not).
-inp_numread:
-                ld      a,4
-inp_devread:                                ; A = the H_CHIN op (A survives the test)
-                ld      hl,(ARL_GETBYTE)
-                ld      de,fat_io_seqbyte
-                or      a
-                sbc     hl,de
-                jp      nz,dev_cas_item    ; CAS: a numeric item through main's one parser (D-FOREIGNCHAN move 1,
-                                            ; basic/vars.asm), a string item the field rule (FCH_RDMODE is 0)
-                jp      din_call
+; A numeric INPUT # item is main's ni_numitem (basic/vars.asm) for EVERY device, as MS-BASIC has one parser:
+; 🔁 D-FOREIGNCHAN move 1 (2026-12-03). Until then a DISK channel read it in disk.rom (H_CHIN op 4, din_num,
+; S10.C -- it could PEEK, which the rules need) and a CAS: channel used the field rule, which the VG-8020's tape
+; contradicts (a blank ends a number there too: scratchpad/AE_casnum.out). The peek is per device (files.asm ni_peek).
 ; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A
 ; DISK channel reads it in disk.rom (H_CHIN op 5, din_str, D-INPQUOTE2 2026-11-05),
 ; which can PEEK past a closing quote; a CAS: channel keeps main's reader.
@@ -508,8 +497,10 @@ inp_strread:
                 ld      a,(FCH_RDMODE)
                 or      a
                 jp      nz,read_into_strscr ; LINE INPUT #: a whole line, main's rule
+                call    ni_isdisk
+                jp      nz,read_into_strscr ; CAS: the field rule
                 ld      a,5
-                jr      inp_devread
+                jp      din_call
 
 ; inp_store: the parsed number -> the resolved target (console INPUT and INPUT #).
 ; in: BC = key, (TGT_ADDR) per tgt_parse, A (the type) / DE / FAC as inp_num leaves them.

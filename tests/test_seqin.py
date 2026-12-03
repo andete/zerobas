@@ -15,6 +15,11 @@ where the CF-3300 measured them (scratchpad/ipe_run*.out, inpnum_run2/3.out):
   numeric INPUT # item: leading blanks / CR / LF skipped, the item ends at a
       blank, comma or CR, then blanks are eaten and ONE comma, or ONE CR with
       its LF -- any other byte is the NEXT item's and stays.
+      🔁 D-FOREIGNCHAN move 1 (2026-12-03): the item is MAIN's (basic/vars.asm
+      ni_numitem, one parser for every device, as MS-BASIC); disk.rom answers it
+      with op 1 (the next byte RAW) and op 2 (the peek). Its rows below run the
+      real ni_numitem in a main-ROM Machine (MainParser) whose din_call is trapped
+      into this rig's ops -- both sides real Z80 code across the refill.
 
 🎯 WHY A HOST TEST. The rows that can break are the ones at a RECORD BOUNDARY,
 and a BASIC-level round trip rarely puts a CR, an LF or a numeric item exactly
@@ -59,9 +64,42 @@ FIRSTDATA = 14                  # the first data sector
 SPC = 2                         # sectors per cluster
 
 
+MAIN_ROM, MAIN_SYM = tp("seqin_main.rom"), tp("seqin_main.sym")
+MAIN_BASE = 0x2781              # tests/test_input.py's RELOC_BASE
+
+
 def build():
     subprocess.run(["pasmo", "-I", "disk", "--bin", "disk/disk.asm", DISK_ROM, DISK_SYM],
                    check=True, capture_output=True, cwd=ROOT)
+    subprocess.run(["pasmo", "--bin", "basic/main.asm", MAIN_ROM, MAIN_SYM],
+                   check=True, capture_output=True, cwd=ROOT)
+
+
+class MainParser:
+    """Main's ni_numitem over a disk Rig: ARL_GETBYTE := fat_io_seqbyte (ni_isdisk's test), din_call trapped into
+    the rig's hk_chin (op 1 take / op 2 peek). item() -> (CF, STRSCR's bytes)."""
+    def __init__(self, rig):
+        self.rig = rig
+        m = self.m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
+        q = self.q = m.sym
+        m.poke(q["ARL_GETBYTE"], q["fat_io_seqbyte"] & 0xFF)
+        m.poke(q["ARL_GETBYTE"] + 1, q["fat_io_seqbyte"] >> 8)
+        self.ops = []
+
+        def din_call(mm):
+            op = mm.cpu.a
+            if op not in (1, 2):
+                raise RuntimeError(f"ni_numitem sent H_CHIN op {op}")
+            self.ops.append(op)
+            b, end = rig.op(op)
+            mm.cpu.a = b
+            mm.cpu.f = (mm.cpu.f & ~0x01) | (0x01 if end else 0)
+        m.trap("din_call", din_call)
+
+    def item(self):
+        cpu = self.m.call("ni_numitem")
+        n = self.m.mem[self.q["STRSCR"]]
+        return carry(cpu), bytes(self.m.peek(self.q["STRSCR"] + 1, n))
 
 
 def row_addr(s, ch=CHAN):
@@ -248,42 +286,55 @@ def run():
     # --- the numeric item, across a refill ----------------------------------
     data = b" " * 253 + b"12345 \r\n7,8"
     r = Rig(data)
-    b, end = r.op(4)
+    p = MainParser(r)
+    end, item = p.item()
     report("numeric item straddling bytes 253..257: one item", not end and
-           r.strscr() == b"12345", f"end={end} {r.strscr()!r}")
+           item == b"12345", f"end={end} {item!r}")
     b, end = r.op(0)
     report("... its blank, CR and LF eaten: the next byte is the next item's",
            not end and b == ord("7"), f"end={end} {b!r}")
     r = Rig(b" 1  2 ")
-    r.op(4)
+    p = MainParser(r)
+    end, item = p.item()
     rest = r.read_all()
     report("` 1  2 `: the item is 1, and `2 ` is left (inpnum_run2)",
-           r.strscr() == b"1" and rest == b"2 ", f"{r.strscr()!r} {rest!r}")
+           item == b"1" and rest == b"2 ", f"{item!r} {rest!r}")
     r = Rig(b"1   ,2")
-    r.op(4)
-    b, end = r.op(4)
+    p = MainParser(r)
+    p.item()
+    end, item = p.item()
     report("`1   ,2`: one comma eaten with the blanks; the next item is 2",
-           r.strscr() == b"2" and not end, f"{r.strscr()!r} end={end}")
+           item == b"2" and not end, f"{item!r} end={end}")
     r = Rig(b" 1 \r\n")
-    r.op(4)
+    p = MainParser(r)
+    p.item()
     b, end = r.op(2)
     report("` 1 CR LF`: nothing left after the last number (EOF -1)", end)
     # 🔁 D-COPYSLOW step 1 (2026-11-28, scratchpad/AE_bfiles_bl.out -- the CF-3300): "blanks only" is NOT the end. The
     # lead-in skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays unread
     # (the CF: X = 0, EOF 0). This row used to pin "the end before any byte" -- zerobas's own guess, never measured.
     r = Rig(b" \r\n ")
-    b, end = r.op(4)
+    p = MainParser(r)
+    end, item = p.item()
     report("blanks only ` CR LF `: an empty item (0), not the end",
-           not end and r.m.mem[r.s["STRSCR"]] == 0, f"end={end}")
+           not end and item == b"", f"end={end}")
     b, end = r.op(2)
     report("... and the blank after the LF is still unread (EOF 0)", not end, f"end={end}")
     # " " CR LF: the end reached AFTER skipping is an empty item too (the CF: X = 0, EOF -1), not Input past end
     r = Rig(b" \r\n")
-    b, end = r.op(4)
+    p = MainParser(r)
+    end, item = p.item()
     report("` CR LF` then the end: an empty item (0), not an error",
-           not end and r.m.mem[r.s["STRSCR"]] == 0, f"end={end}")
+           not end and item == b"", f"end={end}")
     b, end = r.op(2)
     report("... and then EOF is -1", end, f"end={end}")
+
+    # op 1 itself: the next byte RAW -- a CR's LF is NOT swallowed (op 0's R2 would undo the LF lead-in rule)
+    r = Rig(b"A\r\nB")
+    got = [r.op(1)[0] for _ in range(4)]
+    report("op 1: the bytes raw, CR and LF both returned", got == [0x41, 0x0D, 0x0A, 0x42], repr(got))
+    b, end = r.op(1)
+    report("... and CF at the end", end, f"end={end}")
 
     # --- D-LINEJECT: a failed read is pending, not an end -------------------
     data = bytes(b"z" * 700)
