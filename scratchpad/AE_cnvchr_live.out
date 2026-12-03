@@ -1,0 +1,4 @@
+  live XCNV_run1.out nodisk: xcnv.asm 0.8 s, zerobas as committed
+  live XCNV2_run2.out nodisk: xcnv2.asm 0.8 s, zerobas as committed
+OK   docs/bios/CNVCHR.md: 7 rules, 0 failing on zerobas (live, 2 run file(s))
+===== spec-live: ALL PAGES AGREE =====
