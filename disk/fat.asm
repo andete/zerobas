@@ -442,7 +442,7 @@ bb_term:
                 dec     a
                 ret
                 ds      $47D1 - $, $00      ; (zero-size when exact; an overrun empties the ROM)
-k_47D1:         jp      wrzer_body          ; $47D1: BDOS $28 WRZER -- zero-fills the
+k_47D1:         jp      wrz_ent              ; $47D1: BDOS $28 WRZER -- zero-fills the
                                             ; records an extension adds (disk/kernel.asm)
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).

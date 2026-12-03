@@ -1,4 +1,4 @@
-- [ ] **D-WRZERHL — WRZER WITH HL 2 AND RECORD SIZE $0180 WRITES ANOTHER SIZE, CLUSTERS AND DTA THAN THE REFERENCES**
+- [x] **D-WRZERHL — WRZER WITH HL 2 AND RECORD SIZE $0180 WRITES ANOTHER SIZE, CLUSTERS AND DTA THAN THE REFERENCES**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-ROUND4 (scratchpad/XBBLK4_run1.out, run2.out XK4 12 .. 17): WRZER
       ($28) through $F37D at RR 5 with HL 2 and +14 / +15 $0180 on a 384-byte file: the VG-8020 + NMS 1200 and the
@@ -15,3 +15,11 @@
       ➡️ The fix, sized: the $47D1 entry to a wrapper -- fcb_ix, push +15, +15 := 0 (wrrnd_body already clears +14),
         call wrzer_body, then `pop bc / ld (ix+15), b / ret` (A, F, HL kept) -- ~19 B; no region has it (the largest pad
         14 B): a carve first. Then XBBLK4 run 2 again and BLOCKS.md's R-BK-ROUND4.
+      🔨 **FIXED -- CLOSED (2026-12-03):** wrz_ent (in front of $53A7) is WRZER's entry from BOTH dispatchers -- the
+        $47D1 jp (MSX-DOS) and the $F37D table's `dw` (Disk BASIC / a ROM program): +15 := 0 for the call (wrrnd_body
+        clears +14; size 0 is 128), restored after, A / F / HL kept. XBBLK4 on the CF-3300 row: cases 12-17 now as the
+        RS-128 variant -- only the 1-3 byte residue every run has ([`AE_wzhl_fix.out`](../../scratchpad/AE_wzhl_fix.out); predicted "12-17 agree": MISSED on the
+        first build -- the $F37D table still named wrzer_body, and XBBLK4 calls through $F37D --, hit on the second).
+        BLOCKS.md's runs refreshed live: R-BK-ROUND4 holds on zerobas ([`AE_wzhl_speclive.out`](../../scratchpad/AE_wzhl_speclive.out)); its rows trimmed (this one gone:
+        what it still named, R-BK-WORK, is D-F37DREGS's register residue). Room: six carves in $50E0..$53A7, 20 B,
+        from a read-only reviewer's list, each re-read (scratchpad/wzhl_edit.py).

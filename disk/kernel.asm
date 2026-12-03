@@ -1158,10 +1158,8 @@ hkd_read:
                 call    read_sector
 hkd_st:
                 sbc     a,a             ; CF -> $FF, clear -> 0
-                ld      (DISKOP_STATUS),a
                 pop     hl              ; HL = the cursor after `s`
-                scf                     ; claimed
-                ret
+                jp      hka_st          ; DISKOP_STATUS := A, claimed (2026-12-03, 2 B)
 
 ; hk_field -- FIELD #f, w AS v$ [, ...]. 🔁 D-DISKREST slice 4 (2026-10-20): THE
 ; PROLOGUE IS HERE -- it was main's call-back 1, field_prologue. `#` and the comma
@@ -1202,9 +1200,7 @@ hkf_ch:
                 ld      b,(hl)              ; BC = the record length, 1..256
                 pop     af
                 push    bc
-                call    dout_row            ; HL = the channel's row
-                push    hl
-                pop     ix
+                call    dout_ix             ; HL = IX = the channel's row (2026-12-03, 3 B)
                 call    rnd_rec             ; HL = its record, block+9
                 ld      (FLD_CUROFF),hl     ; where the first field starts
                 pop     bc
@@ -1256,8 +1252,7 @@ hkf_dev:
 hkf_bfm:
                 ld      a,61                ; bad file mode
 hkf_raise:
-                ld      ix,raise_error
-                jp      calbak              ; raises; never returns
+                jp      hdg_raise           ; raises; never returns (the same two instructions; 2026-12-03, 4 B)
 
 ; dsm_p1_pre / dsm_p1_post -- D-P1SRCH (2026-10-22): SFIRST / SNEXT's 33-byte entry
 ; reaches a DTA in page 1. The fill (disk/kernel.asm dsm_found) stores byte by byte
@@ -1270,18 +1265,16 @@ hkf_raise:
 ; Sited in front of $53A7: the driver fill at $4465 was full (an EMPTY disk.rom).
 ;   pre:  in HL = the matched entry (kept)     post: clobbers A, BC, DE, HL
 dsm_p1_pre:
-                push    hl
                 ld      de, (DOS_DTAPTR)
                 ld      (P1_DEST), de       ; the real DTA
                 ld      de, FAT_MBUF + 256  ; D-WPFILE (a) S1: the directory buffer's other half
                 or      a
                 sbc     hl, de              ; CF: the entry is in the first half
-                ld      hl, FAT_MBUF + 256
+                add     hl, de              ; HL back (the carry is the sbc's; 2026-12-03, 5 B)
                 jr      c, dpp_set
-                ld      hl, FAT_MBUF
+                dec     d                   ; FAT_MBUF (+256 - 256)
 dpp_set:
-                ld      (DOS_DTAPTR), hl    ; the fill goes to the scratch
-                pop     hl
+                ld      (DOS_DTAPTR), de    ; the fill goes to the scratch
                 ret
 dsm_p1_post:
                 ld      hl, (DOS_DTAPTR)    ; the scratch
@@ -1298,20 +1291,20 @@ dsm_p1_post:
                 ; record count (scratchpad/srchfcb_ref.out). From the FCB form: the
                 ; attribute down one byte, +13 and +15 cleared, 32 bytes from +1.
                 push    hl
-                ld      bc, 13
+                ld      c, 13               ; (B = 0 from the `ld bc, 33` above; 2026-12-03, 4 B)
                 add     hl, bc
                 ld      a, (hl)             ; the attribute (+13)
-                ld      (hl), 0
+                ld      (hl), b
                 dec     hl
                 ld      (hl), a             ; -> +12
                 inc     hl
                 inc     hl
                 inc     hl
-                ld      (hl), 0             ; +15: no record count in the raw form
+                ld      (hl), b             ; +15: no record count in the raw form
                 pop     hl
                 inc     hl                  ; from +1
                 inc     de                  ; to DTA+1
-                ld      bc, 32
+                ld      c, 32
                 jp      P1_BLIT
 
 
@@ -1340,14 +1333,8 @@ fac_mag:
 ; pg0_mainrom_in/out inter-slot path; no stock routine internals decoded.
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
 bb_gtime:
-                xor     a                   ; no clock: 00:00:00.00
-                ld      b, a
-                ld      c, a
-                ld      d, a
-                ld      e, a
-                ld      h, a
-                ld      l, a
-                ret
+                ld      hl, 0               ; no clock: 00:00:00.00 (2026-12-03: gtime_body's zeros, 2 B)
+                jp      gtime_body
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
 bb_version:
                 ld      hl, $0022           ; MSX-DOS 1 answers version 2.2
@@ -1382,6 +1369,19 @@ rr_at_size:
                 ret     nz
                 ld      a, (ix+35)
                 cp      (ix+18)
+                ret
+; wrz_ent -- the $47D1 WRZER entry. 🔨 D-WRZERHL (2026-12-03): WRZER writes 128-byte records whatever the FCB's record size,
+; and keeps +15 (+14 ends 0) -- the references' (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4; separated on the CF-3300:
+; scratchpad/AE_wzhl_v1.out, v2.out). wrzer_body's zero fill writes through wrblk_body, whose record size is +14 / +15:
+; 384 B records for $0180. +15 := 0 for the call (wrrnd_body clears +14; size 0 is 128), restored after; A, F, HL kept.
+wrz_ent:
+                call    fcb_ix
+                ld      a, (ix+15)
+                push    af
+                ld      (ix+15), 0
+                call    wrzer_body
+                pop     bc
+                ld      (ix+15), b
                 ret
                 ds      $53A7 - $, $00  ; pad up to the pinned $53A7 CONOUT-worker entry (M22b)
 k_53A7:
@@ -1454,7 +1454,7 @@ bdos_tab:
                 db      $26
                 dw      wrblk_body
                 db      $28
-                dw      wrzer_body
+                dw      wrz_ent             ; ($28 WRZER: the record-size wrapper, D-WRZERHL)
                 db      $18
                 dw      login_body
                 db      $19
@@ -2512,6 +2512,7 @@ DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its in
 ; dout_live -- IX = the live channel's row. Clobbers A, DE, HL.
 dout_live:
                 ld      a, (FCH_ACTIVE)
+dout_ix:                                    ; (A = the channel: HL = IX = its row)
                 call    dout_row
                 push    hl
                 pop     ix
