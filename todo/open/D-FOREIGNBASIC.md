@@ -176,5 +176,20 @@
         VG-8020); FUNCTION handlers still count. (The probe's end callback hit a Tcl
         error on zerobas's screen dump -- "can't read u" -- which is why some zerobas runs timed out; caught now.) Then the design: one handler set on this
           convention, and zerobas BASIC calling its hooks this way.
-
-
+      🧭 **PLAN (2026-12-03), after D-CALSLTSTACK (C-BIOS's frame = the references', pushed 0e4731ec):** every exit now has a
+        BIOS-independent shape -- statements: SP := (SAVSTK), NEWSTT; functions: drop 3 / 7 (this ROM's own slot: not
+        expanded / expanded) + BASIC's 1, `ret`; errors: E, ERROR; strings: the published cells + FRMEVL on FRE("").
+        What is left is zerobas's half, in this order, each slice measured on BOTH hosts (VG-8020 + the extension,
+        REPACK_DISK):
+        (1) zerobas serves the entries the handlers call, at their published addresses (D-BASICPUB's "as needed" is
+            now needed): NEWSTT $4601, ERROR $406F, FRMEVL $4C64, FRESTR $67D0 (and CHRGTR $4666 if a handler parses).
+            Today: READYR $409B is pinned already; $4601 is inside var_name_key, $406F inside init, $4C64 inside
+            eff_chain, $67D0 cas_ascii_setup's first byte, $4666 inside vst_suffix -- each a 3-byte veneer pinned
+            there (the code around it split), and a wrapper where zerobas's routine takes other registers.
+            Main page-1 bytes: priced before building (make basic-reloc).
+        (2) ONE hook end to end -- H.DSKF (a function: DAC in, DAC out): zerobas calls it with the argument evaluated
+            in DAC / VALTYP, as MS-BASIC; the disk ROM's handler answers by the function exit. DSKF(0) on both hosts.
+        (3) the statements (FILES / KILL / NAME / COPY / DSKO$ ...) by SAVSTK + NEWSTT; then MKI$ / CVI and the rest;
+            then the error route (H.ERRP) and the disk messages.
+        (4) the channel chain (H.PARD .. H.GETP ..), still unmeasured past H.GETP.
+        The disk ROM stays 16 KB (Joost): each handler's rewrite is priced against its current body.
