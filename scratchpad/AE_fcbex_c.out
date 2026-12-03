@@ -1,0 +1,19 @@
+=== capture: regs+mem at occurrence #1 of 0x9000 ===
+  ALIGNED: both hit occurrence #1  (stock t=15.2448, ours t=9.2618, dt=5.9830)
+
+  reg   STOCK  OURS
+  PC    9000   9000
+  SP    D529   D529
+  AF    0050   0050
+  BC    0000   0000
+  DE    0008   0008
+  HL    FE18   FE18
+  IX    01D5   01D5
+>>IY    ED15   DA40
+
+  head stock: 0F 00 00 00 01 A3 00 00
+  head ours : 0F 00 00 00 01 A3 00 00
+
+  memory 0x01cd+8: 0 of 8 bytes differ
+
+  register diffs: IY

@@ -5,6 +5,7 @@
 
     python3 probes/disk/build_bdosxd_disk.py --dos-disk ~/Documents/msx/msx/disks/test.dsk --out /tmp/x.dsk \\
         --step 0x11:B --step 0x0F:A --step 0x12:B [--fcba 1:COMMAND.COM] [--fcbb 2:????????.???]
+        [--fcba-ex N] [--add NAME.EXT:SIZE ...]
 
 A step is FN:SEL[:DE]: SEL A = fcbA, B = fcbB, D = the DTA, N = DE as given (a number). Up to 8 steps. The capture
 block is `recs`: 8 B per step (fn, A, B, C, D, E, H, L); then the DTA (128 B). Prints the capture command; a
@@ -41,6 +42,8 @@ def main() -> int:
     ap.add_argument("--step", action="append", default=[], help="FN:SEL[:DE], e.g. 0x11:B")
     ap.add_argument("--fcba", default="1:COMMAND.COM", help="DRIVE:NAME for fcbA")
     ap.add_argument("--fcbb", default="2:????????.???", help="DRIVE:NAME for fcbB")
+    ap.add_argument("--fcba-ex", type=int, default=0, help="fcbA's +12, the extent (D-FCBEXTENT, 2026-12-03)")
+    ap.add_argument("--add", action="append", default=[], help="NAME.EXT:SIZE -- a file of SIZE bytes ($5A) on the disk")
     a = ap.parse_args()
     if not 1 <= len(a.step) <= 8:
         sys.exit("give 1..8 --step")
@@ -65,9 +68,15 @@ def main() -> int:
         o = addrs[key] - 0x100
         b[o] = int(drv)
         b[o + 1:o + 12] = name11(nm)
+        if key == "fcbA":
+            b[o + 12] = a.fcba_ex & 0xFF
     shutil.copyfile(a.dos_disk, a.out)
     img = bytearray(open(a.out, "rb").read())
     fat12_add(img, "BDOSXD", "COM", bytes(b))
+    for spec in a.add:
+        nm, _, size = spec.partition(":")
+        base, _, ext = nm.upper().partition(".")
+        fat12_add(img, base, ext, bytes([0x5A]) * int(size, 0))
     fat12_add(img, "AUTOEXEC", "BAT", b"BDOSXD\r\n")
     open(a.out, "wb").write(img)
     n = len(a.step)

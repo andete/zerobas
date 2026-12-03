@@ -16,3 +16,13 @@
       fills the gap with clusters (R-BF-SEQ3) or answers 1 (R-BF-EXTENT). Fixing the rest means the gap fill
       (WRBLK's wrblk_position_sec does it) and a disk-full answer before any allocation; FOPEN's extent check is
       untouched.
+      📏 **FOPEN'S EXTENT RULE, MEASURED (2026-12-03):** BDOSXD, one FOPEN on a file of a given size with fcbA +12 set
+        (build_bdosxd_disk.py's new `--fcba-ex` / `--add NAME.EXT:SIZE`), the CF-3300 against zerobas:
+        size 0 / 1 / 16256 with EX 1 and 16383 with EX 2 -> A $FF, HL $00FF (FOPEN's "not found");
+        16257 / 16383 / 16384 / 16385 with EX 1 -> A 0. **THE RULE: extent EX opens when the file's record count
+        ceil(size / 128) >= EX * 128** -- 16257 / 16256 separate it from a byte threshold (predicted: hit; the two
+        earlier guesses, "16384 refused" and "16383 refused", MISSED). zerobas opens every extent ([`AE_fcbex_R127_1.out`](../../scratchpad/AE_fcbex_R127_1.out),
+        [`AE_fcbex_R128_1.out`](../../scratchpad/AE_fcbex_R128_1.out), [`AE_fcbex_E0_1.out`](../../scratchpad/AE_fcbex_E0_1.out), [`AE_fcbex_E1_1.out`](../../scratchpad/AE_fcbex_E1_1.out), [`AE_fcbex_X16KM_2.out`](../../scratchpad/AE_fcbex_X16KM_2.out), [`AE_fcbex_a.out`](../../scratchpad/AE_fcbex_a.out), [`AE_fcbex_b.out`](../../scratchpad/AE_fcbex_b.out), [`AE_fcbex_c.out`](../../scratchpad/AE_fcbex_c.out)).
+        ➡️ The fix, sized: after mnt_find in fopen_fill_body ($4C29..$4E4B region, 0 B free), `call fx_chk` (3 B);
+        fx_chk elsewhere (~28 B): EX = 0 returns; else H = (size + 127) >> 14 against EX, a refusal drops the return
+        and goes to ds_none (A $FF, HL $00FF). Room first. (The opened extent's +15 / RC is not measured.)
