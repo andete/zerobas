@@ -465,3 +465,20 @@
         next (black box: vary the state BASIC is in at the first interrupt), then comply.
         🧭 **TEXT (Joost 2026-12-03): "ZB Disk BASIC 1.0"** -- "it'd make the string smaller" (17 characters; the
         reference's 22, ours today 18). On both BASICs, printed where the reference prints its line.
+      📏 **THE BANNER, CONTINUED (2026-12-03, Joost: "Keep measuring", then "There has to be an official way an extension
+        cartridge can print its banner"):** on the VG-8020 + NMS 1200, H.KEYI is unclaimed ($C9) and H.TIMI claimed ($F7)
+        throughout; the printing interrupt is the one with the SHALLOWEST SP ($DB7D, 26 B below SAVSTK $DB97 -- other
+        interrupts $DB69..$DB75); it prints ONCE (not again while `10 GOTO 10` RUNs at statement level); and no work-area
+        cell, hook cell or cell of the disk ROM's claim changes between the interrupts. Ruled out by pokes at an earlier
+        interrupt: TTYPOS, the cursor (CSRX / CSRY), JIFFY (low byte +20, high byte +1). So the reference's condition is
+        stateless and tied to WHERE BASIC was interrupted -- a reference PC, which the clean room forbids. (A dump that
+        reached into the NMS 1200's own claimed RAM printed what looks like its RAM-resident code: deleted, unused, and the
+        dump mode removed from scratchpad/xbanner.py.)
+        🧭 **JOOST: use H.STKE** -- the published "run once BASIC is up" hook (MSX2 TH: a disk ROM's INIT sets H.STKE; the
+        msx.org cartridge guide) -- which on the VG-8020 + NMS 1200 fires right AFTER the reference's line and before
+        "Ok": the same screen order. 🔴 **BLOCKED ON A BOOT-ORDER DIVERGENCE (scratchpad/AE_banner_zbext.out):** with OUR
+        disk ROM in the VG-8020 the hooks run RUNC (4.96 s), CLEA / LOPD (12.10 s), STKE (22.24 s) BEFORE BASIC's banner
+        (and a ~10 s gap after the date RETURN); the reference runs RUNC / CLEA / LOPD / STKE AFTER the banner. An H.STKE
+        banner would print before BASIC's own on a foreign BASIC. ➡️ FIRST measure and fix that order (our H.RUNC phase
+        2 drives MS-BASIC's start-up differently -- docs/concepts/disk-rom-host.md), THEN the banner from H.STKE, once,
+        the hook put back to RETs, text "ZB Disk BASIC 1.0"; zerobas's private $7F7C call from main goes.

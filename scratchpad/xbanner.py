@@ -25,6 +25,25 @@ open(dsk, "wb").write(open(a.disk, "rb").read())
 lines = ["set renderer none", "set sound_driver null", "set throttle off", f'set ::f [open "{out}" w]',
          "proc ::scr {} { set v [debug read_block VRAM 0 960]; "
          "return \"bytesfree=[expr {[string first {Bytes free} $v] >= 0}] diskbasic=[expr {[string first {Disk BASIC} $v] >= 0}]\" }"]
+# (A RAM-dump mode was here and was REMOVED 2026-12-03: pointed at a reference disk ROM's own claimed RAM it printed
+# bytes of its RAM-resident code -- against the clean room. Diff work-area CELLS by name only, never a claim area.)
+lines.append('proc ::pokev {ad v} { if {[string match INC* $v]} { set n [string range $v 3 end]; '
+             'debug write memory $ad [expr {([debug read memory $ad] + $n) & 255}] } else { debug write memory $ad [expr 0x$v] } }')
+spw = os.environ.get("XBANNER_SP")                      # at each H.TIMI in the window: SP, STKTOP ($F674), SAVSTK ($F6B1)
+if spw:
+    t0, t1 = (float(x) for x in spw.split(","))
+    lines.append(f'debug set_bp 0xFD9F {{[machine_info time] > {t0} && [machine_info time] < {t1}}} '
+                 '{puts $::f "SP [format %04X [reg SP]] STKTOP [format %02X%02X [debug read memory 0xF675] [debug read memory 0xF674]] '
+                 'SAVSTK [format %02X%02X [debug read memory 0xF6B2] [debug read memory 0xF6B1]] '
+                 'KEYI0 [format %02X [debug read memory 0xFD9A]] TIMI0 [format %02X [debug read memory 0xFD9F]] '
+                 'HIMEM [format %02X%02X [debug read memory 0xFC4B] [debug read memory 0xFC4A]] t=[machine_info time] [::scr]"}')
+poke = os.environ.get("XBANNER_POKE")                   # "T,ADDR,VAL[;...]": at the first H.TIMI after machine time T, poke
+if poke:                                                 # a work-area cell (an experiment: does the line come earlier?)
+    for k, item in enumerate(poke.split(";")):
+        t, ad, v = item.split(",")
+        lines.append(f'set ::pk{k} 0')
+        lines.append(f'debug set_bp 0xFD9F {{$::pk{k} == 0 && [machine_info time] > {t}}} '
+                     f'{{set ::pk{k} 1; ::pokev 0x{ad} {v}; puts $::f "POKE {ad}={v} t=[machine_info time] [::scr]"}}')
 ap2 = os.environ.get("XBANNER_ALL")                     # every hook cell $FDA4..$FFC9 (not KEYI / TIMI), window only
 if ap2:
     t0, t1 = (float(x) for x in ap2.split(","))
