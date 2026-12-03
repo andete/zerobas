@@ -25,3 +25,12 @@
         DE := 0 by `sbc hl,hl` (1 B). XBSYS1..4 re-run on both rows: **R-BS-DTA holds on zerobas** (14 cases before),
         R-BS-WORK 136 -> 132, nothing worse; SYSTEM.md rendered, its row gone (predicted: R-BS-DTA holds -- hit).
       ➡️ LEFT: the third case -- a Disk BASIC OPEN moving the CF-3300's $F23D to BASIC's own buffer (seqbugs_probe R4).
+      📏 **THE DISK BASIC OPEN CASE, MEASURED (2026-12-03):** `BASIC` at A>, then `PRINT HEX$(PEEK(-3523)+256*PEEK(-3522))`
+        ($F23D) before and after `OPEN "X" FOR OUTPUT AS 1`, the CF-3300 against the C-BIOS target: the CF-3300 reads
+        **$0100** after the `BASIC` command and **$F5B2** after the OPEN -- an address in its own BASIC work area --
+        while zerobas reads 0 both times ([`AE_f37ddta_open_scr.out`](../../scratchpad/AE_f37ddta_open_scr.out); predicted "it moves to a buffer, zerobas stays $80": half
+        -- it moves, but zerobas is 0, not $80: the DOS session's DTA does not survive BASENT's restart here).
+        Apparatus note: disk_probe_diff's --keys2 goes into a Tcl `type "..."`, so `$` and `"` need `\$` / `\"`.
+        ➡️ Two separate faces now: (a) BASENT from MSX-DOS leaves $F23D 0 where the CF-3300 has $0100; (b) OPEN does
+        not move it. (b) names the reference's own buffer address; which zerobas buffer would stand for it (if any)
+        is a design question before a fix -- a program reading $F23D after OPEN is the only observer.

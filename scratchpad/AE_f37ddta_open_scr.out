@@ -1,0 +1,60 @@
+=== screen: STOCK (National_CF-3300)  [MODE scrmod=01 linlen=1D r2=06 namebase=1800]  settle=60.0s ===
+  ROW00 |  MSX BASIC version 1.0         |
+  ROW01 |  Copyright 1983 by Microsoft   |
+  ROW02 |  23430 Bytes free              |
+  ROW03 |  Disk BASIC version 1.0        |
+  ROW04 |  Ok                            |
+  ROW05 |  PRINT HEX$(PEEK(-3523)+256*PE |
+  ROW06 |  EK(-3522)):OPEN "X" FOR OUTPU |
+  ROW07 |  T AS 1:PRINT HEX$(PEEK(-3523) |
+  ROW08 |  +256*PEEK(-3522))             |
+  ROW09 |  100                           |
+  ROW10 |  F5B2                          |
+  ROW11 |  Ok                            |
+  ROW12 |  .                             |
+  ROW13 |                                |
+  ROW14 |                                |
+  ROW15 |                                |
+  ROW16 |                                |
+  ROW17 |                                |
+  ROW18 |                                |
+  ROW19 |                                |
+  ROW20 |                                |
+  ROW21 |                                |
+  ROW22 |                                |
+  ROW23 |  color auto  goto  list  run   |
+  HEX00 20204D53582042415349432076657273696F6E20312E30202020202020202020
+  HEX01 2020436F707972696768742031393833206279204D6963726F736F6674202020
+  HEX02 2020323334333020427974657320667265652020202020202020202020202020
+  FOUND-MSX at VRAM 1802
+
+=== screen: OURS  (C-BIOS_MSX1_EU_REPACK_DISK)  [MODE scrmod=00 linlen=25 r2=00 namebase=0000]  settle=60.0s ===
+  ROW00 |  zerobas version 0.1                   |
+  ROW01 |  clean-room MSX1 BASIC                 |
+  ROW02 |                                        |
+  ROW03 |  zerobas Disk BASIC                    |
+  ROW04 |  ZB                                    |
+  ROW05 |  PRINT HEX$(PEEK(-3523)+256*PEEK(-3522 |
+  ROW06 |  )):OPEN "X" FOR OUTPUT AS 1:PRINT HEX |
+  ROW07 |  $(PEEK(-3523)+256*PEEK(-3522))        |
+  ROW08 |  0                                     |
+  ROW09 |  0                                     |
+  ROW10 |  ZB                                    |
+  ROW11 |  .                                     |
+  ROW12 |                                        |
+  ROW13 |                                        |
+  ROW14 |                                        |
+  ROW15 |                                        |
+  ROW16 |                                        |
+  ROW17 |                                        |
+  ROW18 |                                        |
+  ROW19 |                                        |
+  ROW20 |                                        |
+  ROW21 |                                        |
+  ROW22 |                                        |
+  ROW23 |  color  auto   goto   list   run       |
+  HEX00 20207A65726F6261732076657273696F6E20302E3120202020202020202020202020202020202020
+  HEX01 2020636C65616E2D726F6F6D204D5358312042415349432020202020202020202020202020202020
+  HEX02 20202020202020202020202020202020202020202020202020202020202020202020202020202020
+  FOUND-MSX at VRAM 0035
+
