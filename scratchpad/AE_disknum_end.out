@@ -1,0 +1,9 @@
+ROW sp_only  CF=[ 0 -9 0 55 ] ZB=[ 0 -9 -1 0 ] DIVERGES
+ROW sp2_only CF=[ 0 -9 0 55 ] ZB=[ 0 -9 -1 0 ] DIVERGES
+ROW cr_only  CF=[ 0 -9 -1 0 ] ZB=[ 0 -9 -1 0 ] SAME
+ROW crlf_only CF=[ 0 -9 -1 0 ] ZB=[ 0 -9 -1 0 ] SAME
+ROW lf_only  CF=[ 0 -9 -1 0 ] ZB=[ 0 -9 -1 0 ] SAME
+ROW sp_cr    CF=[ 0 -9 -1 0 ] ZB=[ 0 -9 -1 0 ] SAME
+ROW cr_sp    CF=[ 0 -9 0 55 ] ZB=[ 0 -9 -1 0 ] DIVERGES
+ROW lf_sp    CF=[ 0 -9 -1 0 ] ZB=[ 0 0 -1 0 ] DIVERGES
+refcache: 0 hit, 16 miss, 16 stored

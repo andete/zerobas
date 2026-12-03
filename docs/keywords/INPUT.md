@@ -7,9 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 # `INPUT` — read a typed line into variables
 
 > **Status (2026-12-03):** level 3 — happy path ✓ · reasonable time ✓ · common
-> errors ✓ · RAM usage not yet proven · every error not yet proven. Two
-> recorded differences: text after a closing quote read from a cassette file,
-> and a disk file that ends in blanks (both below).
+> errors ✓ · RAM usage not yet proven · every error not yet proven. One
+> recorded difference: a disk file that ends in blanks (below).
 > Speed is deliberately left out of these docs until on-par speed is
 > established for every keyword.
 
@@ -110,11 +109,6 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## Differences from the reference
 
-**Text after a closing quote in a cassette file.** From a disk file, and
-typed at the console, it is handled as on the references since 2026-11-05
-(*What we found*). A cassette file still drops what follows the quote, which
-is unmeasured on the references (D-INPQUOTE2, TIER 6).
-
 **Blanks and then the end of a file.** When all that is left of a disk file is
 blanks, `INPUT #` into a number is `Input past end` on the CF-3300; zerobas
 reads 0 and no error. Blanks with a line end after them read 0 on both
@@ -177,10 +171,12 @@ keyboard form.
   quote (blanks aside) goes with the field. A quote that is never closed reads
   to the end of the file, line ends included. zerobas threw away the rest of
   the field, and read an unclosed quote only to the line end. A disk file's
-  field is now read inside the disk ROM, which can look at the next byte
+  field was then read inside the disk ROM, which can look at the next byte
   without taking it ([`inpquote2_after.out`](../../scratchpad/inpquote2_after.out),
   [`inpquote2_gate.out`](../../scratchpad/inpquote2_gate.out)). A cassette file
-  keeps the old reading.
+  followed on 2026-11-07: the VG-8020's tape keeps the same rules
+  ([readings](../../scratchpad/AE_ni3_casquote-acceptance.out)), and since
+  2026-12-03 one reader in the BASIC ROM serves both.
 
 - **`PRINT INPUT$(1)` was a `Type mismatch`** (fixed 2026-10-30, D-PRSTRFN).
   `A$=INPUT$(1)` worked, but `PRINT` sorted its items with its own list of
@@ -246,14 +242,15 @@ keyboard form.
   variable list, `?Redo from start` / `?Extra ignored`, and `LINE INPUT`;
   `inp_num` there reads a number.
 - `ex_input` / `ex_line` in [basic/files.asm](../../basic/files.asm) pick the
-  keyboard or the file form; `read_into_strscr` there splits a line into
-  fields for both.
+  keyboard or the file form; `read_into_strscr` there splits a typed line
+  into fields, and reads every `LINE INPUT`.
 - `str_inputd` in [basic/strvar.asm](../../basic/strvar.asm) is `INPUT$`.
 - From a disk file, each byte comes from the disk ROM (`hk_chin` in
   [disk/fat.asm](../../disk/fat.asm), through `$FE8A`, since S10.C).
-- A numeric `INPUT #` item, from any device, is `ni_numitem` in
-  [basic/vars.asm](../../basic/vars.asm) (since 2026-12-03); it reads a disk
-  file through `hk_chin`'s raw byte and peek.
+- An `INPUT #` item from any device is `ni_numitem` (a number, in
+  [basic/vars.asm](../../basic/vars.asm)) or `ni_stritem` (a string, in
+  [basic/files.asm](../../basic/files.asm)), since 2026-12-03; they read a
+  disk file through `hk_chin`'s raw byte and peek.
 - Design notes: [spec-basic-input.md](../spec-basic-input.md) (2026-07-11;
   its "integer fields" and "lower-case messages" no longer hold — this page is
   current).

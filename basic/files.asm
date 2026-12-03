@@ -1580,22 +1580,10 @@ ris_lp:
                                             ; cas_in_getbyte (CAS: input), set by
                                             ; arl_set_src per channel type
                 jp     c,ris_done          ; EOF -> stop
-                ; 📼 D-INPQUOTE2 (2026-11-07): INSIDE AN OPEN QUOTE ON TAPE, CR AND LF ARE
-                ; DATA -- the VG-8020 reads `"AB,CD` on through the line ends to the end of
-                ; the file (11 B, then 55; scratchpad/inpquote_cas_run.out qopen). Only a
-                ; cassette reaches this state here: a disk field is disk.rom's din_str,
-                ; the console ends at its CR, line mode never opens a quote.
-                ld      c,a
-                ld      a,(STRSCR)
-                cp      '"'
-                jr      nz,ris_nq
-                ld      hl,(ARL_GETBYTE)
-                ld      de,cas_in_getbyte
-                or      a
-                sbc     hl,de
-                jr      z,ris_quoted        ; A = '"', C = the byte: kept as data
-ris_nq:
-                ld      a,c
+                ; (🔁 D-FOREIGNCHAN 2026-12-03: a FILE's field -- tape or disk -- is ni_stritem's, below;
+                ; this reader serves the console's fields and every LINE INPUT. The tape's open-quote
+                ; arm that lived here -- CR and LF are data inside a quote, scratchpad/
+                ; inpquote_cas_run.out qopen -- is ni_stritem's quoted loop now.)
                 cp      $0A                 ; an LF -- ignored in a FIELD, but
                 jr      z,ris_lf            ; see ris_lf for LINE INPUT # from disk
 ris_notlf:
@@ -1650,8 +1638,8 @@ ris_keep:
                 jr      ris_lp
 ; ris_quoted -- A = the quote state (the byte awaited), C = the byte read. Inside
 ; the quotes every byte but `"` is data, commas included; the closing quote
-; switches to `,`, and past it everything up to the comma is DISCARDED (both
-; references consume the rest of the field). CR and EOF already ended the read.
+; switches to `,`, and past it a blank is skipped and anything else is ?Redo
+; (the console's rule -- the only field this reader still reads). CR and EOF already ended the read.
 ris_quoted:
                 cp      c
                 jr      z,ris_qhit
@@ -1666,22 +1654,11 @@ ris_quoted:
                 ld      a,c
                 cp      ' '
                 jr      z,ris_lp
-                ld      hl,(ARL_GETBYTE)
-                ld      de,linebuf_getbyte
-                or      a
-                sbc     hl,de
-                jr      nz,ris_putback      ; a cassette (D-INPQUOTE2, below)
+                ; Only the console reaches here since D-FOREIGNCHAN (2026-12-03): a tape field's
+                ; put-back of this byte (D-INPQUOTE2, `"AB"CD` leaves CD on the VG-8020) is
+                ; ni_stritem's tail -- the same rule as the disk's.
                 pop     af                  ; our return: both console callers hold
                 jp      inpc_redo3          ; [varstart][textcur][key] -> ?Redo
-ris_putback:
-                ; 📼 D-INPQUOTE2: on tape the byte after a closing quote is the NEXT
-                ; read's -- `"AB"CD` leaves CD, `"AB"CD,EF` leaves CD,EF on the VG-8020
-                ; (it was dropped here). Put it back, and the field ends.
-                ld      a,c
-                ld      (CAL_SAVE),a        ; the byte, and CAL_NEEDFILL bit 7 = held
-                ld      hl,CAL_NEEDFILL     ; (cal_getbyte, basic/cload.asm)
-                set     7,(hl)
-                jp      ris_done
 ris_qhit:
                 cp      ','
                 jp      z,ris_done          ; past it, the comma ends the field
@@ -1715,6 +1692,49 @@ ris_lf:
 ; escaping relative jump, not entered by fallthrough, same ROM region).
 ; The NAME and every call site survive; un-alias here for a distinct face.
 ris_done        equ     sidr_done
+
+; --- ni_stritem: ONE STRING INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------
+; 🔁 D-FOREIGNCHAN move 1 step 3 (2026-12-03): disk.rom's din_str (D-INPQUOTE2, measured on the CF-3300:
+; scratchpad/inpquote_run.out) moved here, and the tape's read_into_strscr arms measured on the VG-8020
+; (scratchpad/inpquote_cas_run.out) turned out to be the same rules: leading blanks and LFs are shed; an unquoted
+; field ends at a comma (taken) or a CR (taken with its LF), an LF in it is dropped; a `"` as the first byte opens
+; a quoted field, inside which every byte is data, CR and LF too, until the closing `"`; after it the blanks are
+; eaten and ONE comma, or ONE CR with its LF -- any other byte (`"AB"CD`) is the NEXT read's and stays
+; (ni_numitem's tail, basic/vars.asm). out: CF set when the file ended (seq_end makes that 55 only when nothing
+; was read). Byte source: ni_take / ni_peek.
+ni_stritem:
+                xor     a
+                ld      (STRSCR),a
+nst_lead:
+                call    ni_peek
+                ret     c                   ; the end before any byte
+                cp      ' '
+                jr      z,nst_skip
+                cp      $0A
+                jr      z,nst_skip
+                cp      '"'
+                jr      nz,nst_body
+                call    ni_take             ; the opening quote
+nst_quoted:
+                call    ni_take
+                ret     c                   ; an unclosed quote: to the end, line ends included
+                cp      '"'
+                jp      z,nnm_tail          ; closed: what may follow it
+                call    ni_put
+                jr      nst_quoted
+nst_skip:
+                call    ni_take
+                jr      nst_lead
+nst_body:
+                call    ni_take
+                ret     c
+                cp      ','
+                ret     z                   ; the comma ends the field (Z: CF clear)
+                cp      $0D
+                jp      z,nnm_crlf          ; a CR ends it, with an LF after it
+                cp      $0A
+                call    nz,ni_put           ; an LF is dropped
+                jr      nst_body
 
 ; --- CLOSE [#n]: zerobas-sub2 page 0 since D-P0CB slice C1 (2026-10-21) -----
 ; ex_close is fs_close in sub2/filestmt.asm (dc_finish, an alias of ed_done,

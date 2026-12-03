@@ -478,6 +478,7 @@ nnm_delim:
                 cp      $0D
                 jr      nz,nnm_ok           ; the NEXT item's byte: leave it
                 call    ni_take             ; the CR ...
+nnm_crlf:                                   ; (ni_stritem: a CR already taken)
                 call    ni_peek
                 jr      c,nnm_ok
                 cp      $0A

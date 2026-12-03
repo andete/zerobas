@@ -28,32 +28,6 @@ dsl_bcheck:
                 ret     nc
                 ld      a, 62               ; Bad drive name
                 jp      hdg_raise           ; raises; never returns (D-DISKCARVE 2026-12-02: its own two lines, 4 B)
-; dst_body -- din_str's unquoted field (disk/kernel.asm din_str). A comma ends it
-; (taken), a CR ends it with its LF (din_num's dnm_delim), an LF is dropped.
-dst_body:
-                call    din_peek
-                ret     c
-                cp      ','
-                jp      z, dnm_eat          ; take it: the field is done
-                cp      $0D
-                jp      z, dnm_delim        ; the CR, and an LF after it
-                call    din_take
-                cp      $0A
-                call    nz, dst_put
-                jr      dst_body
-; dst_put -- A = a data byte -> STRSCR (a full one is read and dropped).
-dst_put:
-                ld      c, a
-                ld      hl, STRSCR
-                ld      a, (hl)
-                cp      STRMAX
-                ret     nc
-                inc     (hl)
-                ld      e, (hl)
-                ld      d, 0
-                add     hl, de
-                ld      (hl), c
-                ret
 ; hk_openfind -- the three file hooks' common start (hk_finp, hk_fapp, hk_frnd):
 ; interrupts on (D-HOOKDI), dout_open (IX = the row, mounted), then fat_find of
 ; DISK_FCB_NAME -- CF = not found, FAT_FIRSTCLUS / FAT_FILESIZE / the entry set. A
@@ -784,8 +758,6 @@ hk_chin:
                 ret     nz                  ; no: the end (see the header)
                 call    dout_live           ; IX = the row (BC kept: dout_row / dout_slot0 use A, DE, HL, IX; 2 B)
                 ld      a, c
-                cp      5
-                jp      z, din_str          ; D-INPQUOTE2: a string field
                 cp      2
                 jp      z, din_peek         ; 2: EOF() / main's peek -- the byte, not consumed
                 dec     a
@@ -810,31 +782,10 @@ din_ok:
                 or      a                   ; CF clear: a byte
                 ret
 
-; dnm_tail -- after a field: the blanks are eaten, then ONE comma, or ONE CR with its LF; any other byte belongs
-; to the NEXT read and stays (measured on the CF-3300, D-CHANSWITCH: `" 1  2 "` leaves "2 ", `"1   ,2"` leaves
-; "2"). din_str's fields end here. 🔁 D-FOREIGNCHAN move 1 step 2 (2026-12-03): din_num's lead-in and body --
-; the numeric item -- are main's ni_numitem now (basic/vars.asm), over ops 1 / 2.
-dnm_tail:
-                call    din_peek
-                jr      c, din_ok
-                cp      ' '
-                jr      nz, dnm_delim
-                call    din_take            ; a blank after the number
-                jr      dnm_tail
-dnm_delim:
-                cp      ','
-                jr      z, dnm_eat
-                cp      $0D
-                jr      nz, din_ok          ; the NEXT item's byte: leave it
-                call    din_take            ; the CR ...
-                call    din_peek
-                jr      c, din_ok
-                cp      $0A
-                jr      nz, din_ok
-dnm_eat:
-                call    din_take            ; ... and its LF, or the comma
-                or      a                   ; = din_ok, inlined: the lead-in grew past jr's reach
-                ret
+
+; (🔁 D-FOREIGNCHAN move 1, 2026-12-03: the numeric item (din_num) and the string field (din_str, with dst_body /
+; dst_put / dst_quoted and the dnm_tail they ended through) are main's ni_numitem / ni_stritem now -- one INPUT #
+; parser for every device, as MS-BASIC -- over hk_chin's ops 1 (raw) and 2 (the peek).)
 
 ; 🔁 D-COPYSLOW step 1a slice 4 (2026-11-28): THE CF-3300'S ONE-BYTE READ-AHEAD, in the channel block's
 ; header (scratchpad/AE_bfiles_in2.out, AE_bfiles_in7.out): +3 = a byte fetched and not yet consumed ($00 =

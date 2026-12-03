@@ -27,7 +27,11 @@ ROWS = [("inlf_d", f'"AB"+{C}+"12"', "A$=INPUT$(3,#1):"),
         ("crlf", f'"1"+{C}+"2"', ""),
         ("crsp", f'"1"+{C}+" 2"', ""),
         ("sp2", '" 1  2 "', ""),
-        ("spc", '"1   ,2"', "")]
+        ("spc", '"1   ,2"', ""),
+        # bl_sp's separating rows (2026-12-03): what makes the end after skipping an empty item or Input past end?
+        ("sp_only", '" "', ""), ("sp2_only", '"  "', ""), ("cr_only", 'CHR$(13)', ""), ("crlf_only", C, ""),
+        ("lf_only", 'CHR$(10)', ""), ("sp_cr", '" "+CHR$(13)', ""), ("cr_sp", 'CHR$(13)+" "', ""),
+        ("lf_sp", 'CHR$(10)+" "', "")]
 SIDES = ("National_CF-3300", "C-BIOS_MSX1_EU_REPACK_DISK")
 
 

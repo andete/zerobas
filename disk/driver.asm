@@ -246,16 +246,6 @@ k_436C:
                                             ; fren_body with FDEL's own FCB, corrupting the
                                             ; target directory entry. See tier2-m26-spec.md
                                             ; sec 2.2.)
-; dst_quoted -- din_str inside the quotes: every byte is data, CR and LF too,
-; until the closing `"`; then din_num's dnm_tail eats what may follow it.
-dst_quoted:
-                call    din_peek
-                ret     c
-                call    din_take
-                cp      '"'
-                jp      z, dnm_tail
-                call    dst_put
-                jr      dst_quoted
 ; 📍 D-LOADFAT (2026-11-06): MOVED HERE from the $607B..$75A5 region, where LOAD's
 ; FAT cache needed the room; entered only by call / jp, so it can live in any hole.
 install_hook:                               ; (D-DISKREREAD 2026-11-26: `ld (hl),n`

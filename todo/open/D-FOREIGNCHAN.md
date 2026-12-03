@@ -77,3 +77,24 @@
         numeric INPUT # is 55 Input past end, zerobas's an empty item (0). " " CR LF then the end reads 0 on both, so
         the rule that separates them is unmeasured: blanks-then-end vs a skipped CR / LF. Next rows: " " alone, CR
         alone, CR " ", LF " " -- and the VG-8020's tape, which shares the parser now. 🎚️ TIER 6 (an error edge).
+      🔍 **THE SEPARATING ROWS (2026-12-03, scratchpad/AE_disknum_end.out; [X Y EOF ERR], one INPUT # then a second
+        if not EOF):** CF-3300 `" "` / `"  "` / CR `" "` / `" "` CR LF `" "` -> X 0, **EOF 0**, then **55**; `" "` CR,
+        CR, CR LF, LF, `" "` CR LF -> X 0, EOF -1; LF `" "` -> X 0, **EOF -1**. zerobas: 0 and EOF -1 for all of them,
+        except LF `" "` (0, then an empty Y = 0). So on the CF the lead-in reaching the end with a BLANK as the last
+        byte it skipped leaves EOF() false and the next read 55 -- and after an LF the blank is TAKEN (EOF -1), which
+        contradicts din_num's "a blank after the LF ends an empty item and stays unread". 🔴 **TWO RULES COINCIDED**:
+        the row that pinned "stays unread" (AE_bfiles_bl.out, `" "` CR LF `" "`: EOF 0) is just as well this
+        end-after-a-blank effect, and LF `" 12"` reads 0 then 12 under both "left" and "taken". Next: LF `" "` `"5"`
+        (taken: X 0, Y 5; left: the same -- find a row that separates them, e.g. LF `"  5"`), and the tape side.
+      ✅ **MOVE 1 STEP 3 DONE (2026-12-03) -- MOVE 1 COMPLETE:** the STRING field is main's `ni_stritem` (basic/files.asm,
+        after read_into_strscr), disk.rom's din_str ported over ni_take / ni_peek and ending through ni_numitem's tail
+        (`nnm_tail` / new `nnm_crlf` / `nnm_eat`). It serves the tape too: the VG-8020's tape rules (D-INPQUOTE /
+        D-INPQUOTE2) are the CF-3300's, so read_into_strscr's two tape-only arms died with the move (it keeps the
+        console's fields and every LINE INPUT). Out of disk.rom: din_str, dst_body, dst_put, dst_quoted, dnm_tail /
+        dnm_delim / dnm_eat, hk_chin's op 5 -- disk free 88 -> 224 B (4 runs; scratchpad/AE_ni3_walls.out). Main: +18 B
+        net, taken by the stmt_table alignment pad (field.asm `ds 256 - (low $)`), which the pin-pad readout does not
+        count. Subject suites green (unit incl. 5 new tests/test_seqin.py string rows, inpquote, casquote, castail,
+        cas-ascii, eofcas, input, inputary, inpredo, inputdn, seqmix, diskascii, input-devices, programs).
+        docs/keywords/INPUT.md: its "cassette drops what follows the quote" Difference was stale since 2026-11-07
+        (casquote: all 9 rows SAME) -- removed. **Remaining from the classification: move 4 (the post-LOAD walk to
+        the sub ROM, ~150 B, needs sub room first -- sub page 1 was 23 B on 2026-12-03); the `bl_sp` / LF-blank rows above.**

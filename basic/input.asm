@@ -490,17 +490,14 @@ inu_got:
 ; 🔁 D-FOREIGNCHAN move 1 (2026-12-03). Until then a DISK channel read it in disk.rom (H_CHIN op 4, din_num,
 ; S10.C -- it could PEEK, which the rules need) and a CAS: channel used the field rule, which the VG-8020's tape
 ; contradicts (a blank ends a number there too: scratchpad/AE_casnum.out). The peek is per device (files.asm ni_peek).
-; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A
-; DISK channel reads it in disk.rom (H_CHIN op 5, din_str, D-INPQUOTE2 2026-11-05),
-; which can PEEK past a closing quote; a CAS: channel keeps main's reader.
+; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A field is
+; main's ni_stritem (basic/files.asm) for every device since D-FOREIGNCHAN (2026-12-03) -- until
+; then a DISK channel read it in disk.rom (H_CHIN op 5, din_str) and a CAS: one in read_into_strscr.
 inp_strread:
                 ld      a,(FCH_RDMODE)
                 or      a
                 jp      nz,read_into_strscr ; LINE INPUT #: a whole line, main's rule
-                call    ni_isdisk
-                jp      nz,read_into_strscr ; CAS: the field rule
-                ld      a,5
-                jp      din_call
+                jp      ni_stritem          ; a field: main's one parser, every device (D-FOREIGNCHAN)
 
 ; inp_store: the parsed number -> the resolved target (console INPUT and INPUT #).
 ; in: BC = key, (TGT_ADDR) per tgt_parse, A (the type) / DE / FAC as inp_num leaves them.

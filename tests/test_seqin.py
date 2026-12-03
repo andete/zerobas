@@ -96,8 +96,8 @@ class MainParser:
             mm.cpu.f = (mm.cpu.f & ~0x01) | (0x01 if end else 0)
         m.trap("din_call", din_call)
 
-    def item(self):
-        cpu = self.m.call("ni_numitem")
+    def item(self, entry="ni_numitem"):
+        cpu = self.m.call(entry)
         n = self.m.mem[self.q["STRSCR"]]
         return carry(cpu), bytes(self.m.peek(self.q["STRSCR"] + 1, n))
 
@@ -328,6 +328,30 @@ def run():
            not end and item == b"", f"end={end}")
     b, end = r.op(2)
     report("... and then EOF is -1", end, f"end={end}")
+
+    # --- the string field (ni_stritem, disk.rom's din_str until D-FOREIGNCHAN step 3) -----------------------------
+    # D-INPQUOTE2 (2026-11-05, the CF-3300, scratchpad/inpquote_run.out): leading blanks / LFs shed; an unquoted field
+    # ends at a comma or a CR (with its LF); a quoted one keeps CR / LF; after the closing quote the blanks and ONE
+    # comma or CR LF go with it, anything else is the NEXT read's.
+    def fields(data, n):
+        r = Rig(data)
+        p = MainParser(r)
+        got = [p.item("ni_stritem") for _ in range(n)]
+        return got, r.read_all()
+    got, rest = fields(b"  AB C,D\r\nE", 2)
+    report("string: leading blanks shed, a comma then a CR LF end the fields",
+           [g[1] for g in got] == [b"AB C", b"D"] and rest == b"E", f"{got} {rest!r}")
+    got, rest = fields(b"\"A,B\r\nC\"  ,X", 1)
+    report("string: a quoted field keeps the comma, the CR and the LF",
+           got[0][1] == b"A,B\r\nC" and rest == b"X", f"{got} {rest!r}")
+    got, rest = fields(b"\"AB\"CD,EF", 1)
+    report("string: after the closing quote CD stays for the next read",
+           got[0][1] == b"AB" and rest == b"CD,EF", f"{got} {rest!r}")
+    got, rest = fields(b" " * 250 + b"\"" + b"Q" * 10 + b"\"\r\nZ", 1)
+    report("string: a quoted field across the refill, its CR LF eaten",
+           got[0][1] == b"Q" * 10 and rest == b"Z", f"{got} {rest!r}")
+    got, rest = fields(b"\"AB", 1)
+    report("string: an unclosed quote reads to the end (CF set)", got[0] == (True, b"AB"), f"{got}")
 
     # op 1 itself: the next byte RAW -- a CR's LF is NOT swallowed (op 0's R2 would undo the LF lead-in rule)
     r = Rig(b"A\r\nB")
