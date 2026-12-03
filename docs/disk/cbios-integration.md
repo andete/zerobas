@@ -5,8 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-02):** ready for MSX-DOS 1 on a C-BIOS with no BASIC; Disk BASIC needs zerobas BASIC as host.
-> The hand-off is a git TAG on the ready commit (Joost, 2026-12-02), and the disk ROM's own work goes on after it.
+> **Status (2026-12-03):** ready for MSX-DOS 1 on a C-BIOS with no BASIC; Disk BASIC needs zerobas BASIC as host.
+> The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, then `cbios-disk-rom-2`
+> (2026-12-03, the fixes listed under "Since cbios-disk-rom-1" below). The disk ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -151,6 +152,24 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-acceptance`, and
 update the pin's revision and hashes in the same commit.
 
+## Since cbios-disk-rom-1
+
+Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence.
+
+- **Drives:** every FCB function, SNEXT and GETALLOC select (and prompt for) their own drive ([D-DOSDRVBX2](../../todo/done/D-DOSDRVBX2.md)); the swap
+  prompt waits after "ready" and prints its CR LF after the key, under MSX-DOS and BASIC ([D-SWAPCRLF](../../todo/open/D-SWAPCRLF.md)).
+- **DSKIO / PHYDIO:** a media byte below $F8 is refused with 12; a write past the last cylinder answers 8, a read 2
+  ([D-DSKIOCYLW](../../todo/done/D-DSKIOCYLW.md)); a transfer whose last sector passes $FFFF is refused up front ([D-PHYDIOWRAP16](../../todo/done/D-PHYDIOWRAP16.md)).
+- **DSKCHG / GETDPB:** DSKCHG reads again 60 interrupts after its last read (the CF-3300's 57 .. 64); its reading
+  answer returns the media byte, C as entered and B $FF on a mismatch ([D-DSKCHGFF](../../todo/done/D-DSKCHGFF.md)); a GETDPB no longer
+  restarts its count.
+- **BDOS:** WRBLK holds a part-written sector and writes a whole one in the call (the 32 KB WSEEK write 0.6x the
+  CF-3300's time, [D-BLKIOPERCALL](../../todo/done/D-BLKIOPERCALL.md)); FOPEN refuses an extent the file lacks ([D-FCBEXTENT](../../todo/open/D-FCBEXTENT.md)); WRRND / WRZER leave
+  the references' FCB (+12, +32, +28..31, [D-WRZEREXT](../../todo/open/D-WRZEREXT.md)); WRZER writes 128-byte records whatever the record
+  size ([D-WRZERHL](../../todo/done/D-WRZERHL.md)); the DTA cells start at $0000 and DSKRST resets them to $0080 ([D-F37DDTA](../../todo/open/D-F37DDTA.md)).
+- **Room:** five carve rounds (~140 B) paid for these; the ROM is near full again, so a further fix starts with a
+  carve.
+
 ## Known differences from the CF-3300
 
 | what | on the CF-3300 | here | item |
@@ -158,7 +177,7 @@ update the pin's revision and hashes in the same commit.
 | the drive-A DPB with a foreign claim N > 0 | at $F195 − N | at $F195 ($F355 says so) | [D-CLAIM473](../../todo/done/D-CLAIM473.md), option 2 later; not gated (diskguard reads no DPB address) |
 | BIOS FORMAT ($0147) on a host that is not zerobas BASIC | formats | returns Cy = 1 | [D-BIOSFORMAT](../../todo/open/D-BIOSFORMAT.md) |
 | a second disk interface | supported | not handled | deferred |
-| drive B's FAT on a one-drive machine | its own image at $DF94, loaded once | not cached: read again at each mount (a `DIR B:` reads it 5x) | [D-DRVBIMAGE](../../todo/open/D-DRVBIMAGE.md), speed only |
+| drive B's FAT on a one-drive machine | its own image at $DF94 | kept within DSKCHG's window as drive A's, in A's span at $E595 (a `DIR B:` reads it 6x, as the CF-3300) | [D-DRVBIMAGE](../../todo/open/D-DRVBIMAGE.md), the address only |
 | the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |
 
 There are also BASIC-side differences, which a BASIC-less C-BIOS never meets:

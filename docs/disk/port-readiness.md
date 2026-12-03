@@ -5,10 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # The disk ROM: readiness for C-BIOS
 
-> **Status (2026-12-02):** every row is met for the port's case, MSX-DOS 1 on a C-BIOS with NO BASIC -- and since
+> **Status (2026-12-03, `cbios-disk-rom-2`):** every row is met for the port's case, MSX-DOS 1 on a C-BIOS with NO BASIC -- and since
 > 2026-11-27 the RAM layout is the CF-3300's (D-COPYSLOW), the BDOS fixes of 2026-12-02 are gated (ctlout-,
 > dosdrvbx-acceptance; WRBLK HL 0 in bdos-spec round 12), and a boot disk can be built from your own MSX-DOS files
-> (`tools/make_dos_boot_disk.py`, D-DISKFORCBIOS (e)). The hand-off is a git TAG (Joost, 2026-12-02). That host is
+> (`tools/make_dos_boot_disk.py`, D-DISKFORCBIOS (e)). The hand-off is a git TAG (Joost, 2026-12-02): `cbios-disk-rom-1`, then
+> `cbios-disk-rom-2` (2026-12-03) with the BDOS / DSKIO / DSKCHG fixes listed in the integration note. That host is
 > pinned and gated (`make nobasic-acceptance`), the ROM builds standalone (`make disk-standalone-check`), and no
 > disk-ROM path reaches zerobas's main ROM there. What is left is listed in the integration note's known differences
 > ([cbios-integration.md](cbios-integration.md)), with Disk BASIC on a foreign BASIC as a later step. The priority
