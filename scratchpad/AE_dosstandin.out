@@ -1,0 +1,16 @@
+C-BIOS_MSX1_EU_REPACK_DISK     call=f37d  entries=1 SP=F51F HL=004C BC=004C DE=0001 AF=0144 called=True done=True A=22 HL'=0022
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0
+C-BIOS_MSX1_EU_REPACK_DISK     call=rdslt entries=1 SP=F51F HL=004D BC=004D DE=0001 AF=0144 called=True done=True A=5A HL'=A000
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0
+C-BIOS_MSX1_EU_REPACK_DISK     call=bdos  entries=255 SP=FFFF HL=FFFF BC=FFFF DE=FFFF AF=FFFF called=False done=False A=FF HL'=FFFF
+  slots: 0000: slot 0 4000: slot 3.1 8000: slot 3.0 C000: slot 1
+C-BIOS_MSX1_EU_REPACK_DISK     call=none  entries=1 SP=F51F HL=0041 BC=0041 DE=0001 AF=0144 called=True done=True A=70 HL'=A000
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0
+National_CF-3300               call=f37d  entries=1 SP=F51F HL=004C BC=004C DE=0000 AF=0142 called=True done=True A=22 HL'=0022
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0
+National_CF-3300               call=rdslt entries=1 SP=F51F HL=004D BC=004D DE=0000 AF=0142 called=True done=True A=5A HL'=A000
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0
+National_CF-3300               call=bdos  entries=255 SP=FFFF HL=FFFF BC=FFFF DE=FFFF AF=FFFF called=False done=False A=FF HL'=FFFF
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 1
+National_CF-3300               call=none  entries=1 SP=F51F HL=0041 BC=0041 DE=0000 AF=0142 called=True done=True A=70 HL'=A000
+  slots: 0000: slot 3.0 4000: slot 3.1 8000: slot 3.0 C000: slot 3.0

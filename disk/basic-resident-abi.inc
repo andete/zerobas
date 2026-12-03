@@ -107,11 +107,11 @@ req_operand equ 04143H
 str_eval equ 048EFH
 type_mismatch_error equ 04278H
 stmt_error equ 0426AH
-lrset_finish equ 071A1H
+lrset_finish equ 071A0H
 fch_ctx_addr equ 06EB9H
-disk_error equ 06993H
+disk_error equ 0698EH
 read_line equ 04536H
-chget_getbyte equ 0701CH
+chget_getbyte equ 0701BH
 fch_close_all equ 06F79H
 eval_int16_checked equ 044ACH
 check_expr_errors equ 04388H

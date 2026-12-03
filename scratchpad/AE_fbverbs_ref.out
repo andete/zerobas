@@ -1,0 +1,25 @@
+# the CF-3300 half is not here: xfbvg reads VRAM 0..959, the MSX1 text screen; the CF-3300 (MSX2) keeps it elsewhere.
+# Its answers to these rows are copy-, namegate-, nameord-, dskmsg- and fat-error-acceptance's (green).
+##### C-BIOS_MSX1_EU_REPACK_DISK
+  C
+  ZB
+  NAME "C2.TXT" AS "C3.TXT":PRINT "N"
+  N
+  ZB
+  NAME "C3.TXT" AS "HI.TXT"
+  File already exists
+  ZB
+  KILL "C3.TXT":PRINT "K"
+  K
+  ZB
+  KILL "C3.TXT"
+  File not found
+  ZB
+  NAME "HI.TXT"
+  Syntax error
+  ZB
+  COPY "HI.TXT" TO "C3":PRINT "C"
+  C
+  ZB
+  Ã¿
+  color  auto   goto   list   run

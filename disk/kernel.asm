@@ -169,6 +169,7 @@ hk_fn_exit:
 hfx_drop:
                 add     hl, sp
                 ld      sp, hl
+hfx_page:                                   ; (fb_stmt_end: the same page switch, NEWSTT pushed)
                 in      a, ($A8)
                 and     $F3                 ; page 1 := slot 0, BASIC's
                 ld      d, a                ; RDPRIM writes A, then D: both the same
@@ -3428,6 +3429,15 @@ dsb_key:
 dsb_nl:                                     ; (fmt_key_nl's CR LF too, D-P1NONEXP's room)
                 ld      hl, dsl_text_nl
                 jp      fmt_pr
+; fb_stmt_end -- a STATEMENT hook's exit on any BASIC (D-FOREIGNBASIC step 3b): HL = the text past the statement.
+; SP := (SAVSTK), then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hk_fn_exit's tail, hfx_page) -- the exit
+; measured on the VG-8020 and zerobas (scratchpad/AE_fb_gt2_newstt.out, D-FOREIGNBASIC step 1).
+fb_stmt_end:
+                ld      sp, (SAVSTK)
+                ld      de, $4601           ; NEWSTT
+                push    de
+                ei
+                jp      hfx_page
                 ds      $5C11 - $, $00
 ; 📌 k_5C11 -- D-ROBOREG (2026-11-13): a CF-3300 disk-kernel address that software CALLS.
 ; ROBOCOP.DSK's boot code CALSLTs $5C11 (IY $87) with A $F1, BC 0, DE $8780, HL $8680 on
@@ -6676,8 +6686,10 @@ hdl_answer:
 ; body that does long work in THIS ROM rather than inside a call-back re-opens
 ; it, and 0c's numbers are the ones to re-read then.
 hk_kill:
-                call    hk_fname2           ; 💰 D-DISKCARVE7: the name -> DISK_FCB_NAME; may
-                                            ; RAISE (ERR 13) and NOT return -- see the ABI
+                ; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): MS-BASIC's statement hook on ANY BASIC -- HL = the text past
+                ; KILL; the name through fb_fname (may RAISE 13 / 56 / 62), the end through hkn_done.
+                call    fb_fname            ; DISK_FCB_NAME; HL = the text past the name
+                push    hl                  ; hkn_done's slot: the cursor
                 ; 🎯 EVERY CALL-BACK IS BEHIND US, AND THAT IS THE WHOLE POINT
                 ; OF THE SLICE (D-KILLLOCAL, spec-diskcode-eviction.md §6.6ay).
                 ; What stood here was `ld a,DISKOP_SEL_KILL / ld ix,dirverb_op /
@@ -6724,7 +6736,7 @@ hkk_done:
                 ; answer `Syntax error` at an empty drive (see hkn_done). The
                 ; pre-set that used to stand above was harmless only because the
                 ; tenant it guarded overwrote the cell itself.
-                jr      hk_claim_status ; 0 none matched / 1 deleted / 2 mount
+                jr      hkn_done        ; 0 none matched / 1 deleted / 2 mount
                                         ; or refused (DISKOP_ERR says which)
 
 ; --- hkk_open_check: does an OPEN disk file match DISK_FCB_NAME? (D-KILLOPEN) --
@@ -6792,9 +6804,8 @@ hoc_next:                                   ; a device or cassette channel
 ; RAM is mapped throughout -- so two characters do not need a call-back apiece,
 ; and skip_spaces/upcase stay where they are.
 hk_name:
-                call    hk_fname2           ; 💰 D-DISKCARVE7: the name -> DISK_FCB_NAME; may
-                                            ; RAISE (ERR 13) and NOT return -- see the ABI
-                ld      hl,(FN_RESUME)
+                call    fb_fname            ; D-FOREIGNBASIC step 3b: the OLD name; HL past it
+                push    hl                  ; hkn_done's slot (the new name's start goes in at AS)
                 call    skip_sp             ; skip blanks before `AS` (carve 34)
 hkn_a:
                 call    hkn_up
@@ -6806,7 +6817,7 @@ hkn_a:
                 cp      'S'
                 jr      nz,hkn_noas
                 inc     hl
-                ld      (FN_RESUME),hl      ; the NEW name's text starts here
+                ex      (sp),hl             ; the NEW name's text starts here: into the slot
                 ; 🔴 D-COPYNAMEOPEN (2026-09-28): an OPEN old file is 64, and it
                 ; outranks the new name's 65 -- measured on the CF-3300
                 ; (scratchpad/killopen_probe.py n_oldin/n_oldout/n_both).
@@ -6827,11 +6838,9 @@ hkn_a:
                 jr      c,hkn_open
                 call    ff_name            ; locate the OLD file: FWR_DIRSEC / DIROFF
                 jr      c,hkn_nf
-                ld      hl,(FN_RESUME)
-                call    fname_ev            ; NEW name -> STRSCR, FN_RESUME moved
-                ld      hl,STRSCR + 1
-                ld      ix,parse_disk_fcb
-                call    calbak              ; new -> DISK_FCB_NAME
+                pop     hl                  ; the NEW name's text
+                call    fb_fname            ; -> DISK_FCB_NAME (may RAISE); HL past it
+                push    hl                  ; the slot: the cursor
                 ; 🔴 D-NAMEEXIST (2026-09-28): A NEW NAME THAT ALREADY EXISTS IS
                 ; `File already exists` (65), AND IT USED TO BE STAMPED OVER: the
                 ; directory then held TWO entries of that name. Measured on the
@@ -6876,6 +6885,28 @@ hkn_noas:
 hkn_syn:
                 ld      a,4                 ; no `AS` -> Syntax error
 hkn_done:
+                ; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): KILL's, NAME's and COPY's end, decoded HERE -- main's
+                ; kill_status / ex_name / ex_copy did it from DISKOP_STATUS (the history below). A = 1 done: the next
+                ; statement (fb_stmt_end); 0 -> 53 File not found; 2 -> the code pending in DISKOP_ERR; 3 -> 5 Illegal
+                ; function call; 4 -> 2 Syntax error -- raised through ERROR. The text cursor is the slot on the stack.
+                pop     hl
+                dec     a
+                jp      z, fb_stmt_end      ; 1
+                ld      b, a                ; 0 / 2 / 3 / 4 -> -1 / 1 / 2 / 3
+                ld      a, 53
+                inc     b
+                jr      z, hnd_raise        ; 0: File not found
+                ld      a, (DISKOP_ERR)
+                dec     b
+                dec     b
+                jr      z, hnd_raise        ; 2: the pending disk code
+                ld      a, 5
+                dec     b
+                jr      z, hnd_raise        ; 3: Illegal function call
+                ld      a, 2                ; 4: Syntax error
+hnd_raise:
+                jp      hk_err_exit
+                ; (It FELL THROUGH into hk_claim_status, the DISKOP_STATUS tail FILES and the others still use.)
                 ; 🔴 DISKOP_STATUS IS WRITTEN ONCE, HERE, AFTER EVERY CALL-BACK.
                 ; The first cut PRE-SET it to 2 and let the later paths overwrite
                 ; it -- which could not work, because main's fat_mount and fat_find
@@ -6936,18 +6967,19 @@ hk_claim_status:
 ; main could marshal on to `sub.rom`'s tenant. The stash is an `ldir` here and
 ; the body is `hkc_body` below, so `COPY` reaches no other ROM at all.
 hk_copy:
-                call    hk_fname2           ; 💰 D-DISKCARVE7: the name -> DISK_FCB_NAME; may
-                                            ; RAISE (ERR 13) and NOT return -- see the ABI
+                call    fb_fname            ; D-FOREIGNBASIC step 3b: the SOURCE; HL past it
+                push    hl                  ; hkn_done's slot (the cursor after the destination goes in)
                 ld      hl,DISK_FCB_NAME    ; stash the SOURCE, LOCAL now
-                ld      de,COPY_SRC         ; a main sysvar owned by COPY alone,
+                ld      de,COPY_SRC         ; a disk-claim cell owned by COPY alone,
                 call    ldir_11
-                ld      hl,(FN_RESUME)      ; the ldir clobbered HL
+                ex      (sp),hl             ; HL = the text past the source (the slot: stale until TO)
                 call    skip_sp             ; skip blanks before `TO` (carve 34)
 hkc_to:
                 cp      TO_TOKEN
                 jr      nz,hkc_noto         ; no `TO` -> ERR 5 (measured), not ERR 2
                 inc     hl
-                call    fname_fcb           ; DESTINATION name -> DISK_FCB_NAME
+                call    fb_fname            ; DESTINATION name -> DISK_FCB_NAME (may RAISE); HL past it
+                ex      (sp),hl             ; the slot := the cursor
                 ; 🔴 D-COPYNAMEOPEN (2026-09-28): an OPEN source OR destination is
                 ; 64 on the CF-3300 (scratchpad/killopen_probe.py c_srcin, c_srcout,
                 ; c_dstout, c_wild) and was copied here. Both names are parsed, so
@@ -6981,7 +7013,7 @@ hkc_done:
                 ; rather than storing it, for the same reason: the tenant it
                 ; replaces wrote the cell itself, and two writers on one channel
                 ; is what §6.6aw's empty-drive `Syntax error` was.
-                jr      hk_claim_status     ; D-ERRKEEP: stores it, CF = 1
+                jr      hkn_done            ; D-FOREIGNBASIC step 3b: 0 / 1 / 2 / 3 decoded there
 
 ; hkc_swap -- exchange the 11-byte names in DISK_FCB_NAME and COPY_SRC
 ; (D-COPYNAMEOPEN). Clobbers A, BC, DE, HL.
@@ -7564,15 +7596,8 @@ br6_end:
 ; main's staged cursor -> STRSCR, then -> DISK_FCB_NAME (8.3, wildcards). Either calbak
 ; may RAISE and not return: main's error path resets SP, so this frame's return
 ; address is dropped with the statement, as the handler's own was.
-hk_fname2:
-                ld      hl,(FN_RESUME)      ; the cursor main staged for us
-; fname_fcb -- a string EXPRESSION at HL -> STRSCR (may RAISE), then -> DISK_FCB_NAME
-; (8.3, wildcards); fname_ev -- the expression only. 💰 D-DSKFMT carve 29 (2026-11-10):
-; `ld ix,fname_expr / call calbak` stood at four sites, the pair with pdfcb_resume at two.
-fname_fcb:
-                call    fname_ev
-                ld      ix,pdfcb_resume
-                jp      calbak
+; 🗑️ hk_fname2 / fname_fcb ARE GONE (D-FOREIGNBASIC step 3b, 2026-12-03): KILL, NAME and COPY take their names
+; through fb_fname (disk/fat.asm) -- FRMEVL / FRESTR and this ROM's own parser, on any BASIC. fname_ev (FILES) stays.
 ; (fname_ev -- MOVED by D-DISKCARVE6 step 2 to the pad in front of $436C, disk/driver.asm.)
 ; (skip_sp -- MOVED by D-DISKCARVE6 step 3 to the pad in front of $47B2, disk/fat.asm.)
 ; seq_flush / seq_dirty -- the start of a random positioning.

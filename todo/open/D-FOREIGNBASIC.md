@@ -350,3 +350,25 @@
         (folded) + fb_83; fb_stmt_end (12) goes in front of $5C11 (13 B). Subject suites green, the memory-edge ones
         too (dimedge, deepexpr, stackpool, clearpool: the new call levels are inside disk handlers, not tenants).
         ➡️ NEXT: scratchpad/fbverbs_edit.py -- KILL, NAME and COPY converted together (supersedes fbkill_edit.py).
+      ✅ **STEP 3b DONE FOR KILL, NAME AND COPY (2026-12-03, scratchpad/fbverbs_edit.py):** MS-BASIC's statement-hook
+        convention on BOTH BASICs. zerobas's ex_kill / ex_name / ex_copy: `call zb_chrgtr / call H_xxx / jp gb_illegal`
+        (unclaimed: Illegal function call, as before). The disk ROM: fb_fname (FRMEVL, FRESTR, the string into
+        SECTOR_BUF, then parse_disk_fcb + build_83_name ported -- fb_parse / fb_83), hkn_done decoding the three verbs'
+        0 / 1 / 2 / 3 / 4 itself (53 / the statement exit / DISKOP_ERR / 5 / 2, raised through ERROR), fb_stmt_end
+        (SAVSTK, NEWSTT through hk_fn_exit's RDPRIM tail). hk_fname2 / fname_fcb are gone. 🔴 **zerobas's FRMEVL
+        ($4C64) had two gaps the verbs found** (zb_frmevl): a string followed by anything but the end / ':' / ',' / ')'
+        went the numeric way -- `"A" AS "B"`, `"A" TO "B"` were Type mismatch (now: an operator token $EE..$FC goes
+        numeric, anything else ends the expression, as MS-BASIC's) -- and leading blanks were not skipped (the name
+        after `AS ` / `TO `), and an EMPTY expression was not Missing operand (`KILL` alone: 24 on the CF-3300, 13 here -- the
+        gate's kwsweep row t8killdeletefile24; MS-BASIC's FRMEVL raises 24 at the statement's end, so does zb_frmevl now).
+        tests/test_hk_auto_name.py: NAME rows trap fb_fname / fb_stmt_end / hk_err_exit.
+        MEASURED on the VG-8020 + this disk ROM as a cartridge (scratchpad/AE_fbverbs_vg.out; test720.dsk): `COPY ..
+        TO ..:PRINT "C"` C, `NAME .. AS ..:PRINT "N"` N, `KILL ..:PRINT "K"` K, KILL again File not found, NAME
+        without AS Syntax error, `KILL "A+B"` Bad file name, `KILL 5` Type mismatch, ON ERROR -> `53 10` and RESUME
+        NEXT; zerobas the same (AE_fbverbs_ref.out), with texts where MS-BASIC has none: 62 / 65 print "Unprintable
+        error" on the VG-8020 (60..65's texts: the step 3a note). Predicted: all of it -- MISSED twice before the hit
+        (the FRMEVL end rule, then the blanks), each caught by the subject suites. ⚠️ Probe note: with xfbvg.py the
+        first line after the date RETURN is lost; send two empty lines. And the MSX-DOS disk with MSXDOS.SYS removed
+        (`--nodos`) boots the VG-8020 + this ROM to `Type mismatch in 0` with the hooks not installed -- with the
+        09:01 ROM (9f161b33) too, so not this slice's; UNMEASURED on the CF-3300 -- to file if it reproduces there
+        differently. ➡️ NEXT: FILES / LFILES (H.FILE), then DSKI$ / DSKO$, MKx$ / CVx, FORMAT.

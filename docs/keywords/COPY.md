@@ -164,9 +164,13 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- Main ROM: `ex_copy` in [basic/files.asm](../../basic/files.asm) hands the
-  statement to the disk ROM through the `H_COPY` hook and turns its answer into
-  a BASIC error.
+- Main ROM: `ex_copy` in [basic/files.asm](../../basic/files.asm) calls the
+  `H_COPY` hook with the text after `COPY`; with no disk ROM that is `Illegal
+  function call`. The disk ROM raises the errors itself.
+  The same disk-ROM code runs COPY under MS-BASIC too (a VG-8020 with this
+  disk ROM as a cartridge), since 2026-12-03: the hook is called the way
+  MS-BASIC calls it, and the disk ROM reads the names itself (`fb_fname` in
+  [disk/fat.asm](../../disk/fat.asm)) and raises its own errors.
 - Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_copy` reads the two
   names and checks for open files; `hkc_resolve` walks the directory and copies every wildcard match;
   `hkc_body` does the copy, sector by sector.

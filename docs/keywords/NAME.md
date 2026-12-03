@@ -134,8 +134,13 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- Main ROM: `ex_name` in [basic/files.asm](../../basic/files.asm), through
-  `verb_run` and the `H_NAME` hook.
+- Main ROM: `ex_name` in [basic/files.asm](../../basic/files.asm) calls the
+  `H_NAME` hook with the text after `NAME`; with no disk ROM that is `Illegal
+  function call`.
+  The same disk-ROM code runs NAME under MS-BASIC too (a VG-8020 with this
+  disk ROM as a cartridge), since 2026-12-03: the hook is called the way
+  MS-BASIC calls it, and the disk ROM reads the names itself (`fb_fname` in
+  [disk/fat.asm](../../disk/fat.asm)) and raises its own errors.
 - Disk ROM: `hk_name` in [disk/kernel.asm](../../disk/kernel.asm) looks the
   old file up, checks the open files and the new name, and rewrites the
   directory entry — all with the disk ROM's own FAT code (since 2026-10-19;

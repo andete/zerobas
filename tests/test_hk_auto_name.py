@@ -190,13 +190,36 @@ def name_row(label, entries, text, want_status, want_err=None, fail=(),
     m = machine(d, text)
     s = m.sym
     m.poke(s["DISKOP_ERR"], 0)
-    cpu = m.call("hk_name")
-    st = m.mem[s["DISKOP_STATUS"]]
-    check(carry(cpu), f"name {label}: claimed (CF=1)")
-    check(st == want_status, f"name {label}: status {st} (want {want_status})")
-    if want_err is not None:
-        err = m.mem[s["DISKOP_ERR"]]
-        check(err == want_err, f"name {label}: DISKOP_ERR {err} (want {want_err})")
+    # 🔁 D-FOREIGNBASIC step 3b (2026-12-03): hk_name is MS-BASIC's statement hook now -- HL = the text, the names
+    # through fb_fname (FRMEVL / FRESTR / the disk ROM's parser: modelled here, a literal only), the end decoded in
+    # the handler: fb_stmt_end (done) or hk_err_exit (A = the code). Both are reached by a `jp` after hkn_done's
+    # `pop`, so the trap's RET lands back in this harness. The old status (0 / 1 / 2 / 4) maps to that outcome.
+    out = {}
+
+    def fb_fname(mm):
+        hl = mm.cpu.hl
+        while mm.mem[hl] == 0x20:
+            hl += 1
+        assert mm.mem[hl] == 0x22, "fb_fname model: a literal only"
+        end = hl + 1
+        while mm.mem[end] != 0x22:
+            end += 1
+        mm.poke(s["DISK_FCB_NAME"], name83(bytes(mm.mem[hl + 1:end]).decode()))
+        mm.cpu.hl = end + 1
+        mm.cpu.f &= ~0x01
+
+    def stmt_end(mm):
+        out["end"] = "next statement"
+
+    def err_exit(mm):
+        out["end"] = mm.cpu.a
+
+    m.trap("fb_fname", fb_fname)
+    m.trap("fb_stmt_end", stmt_end)
+    m.trap("hk_err_exit", err_exit)
+    m.call("hk_name", hl=TEXT)
+    want = {1: "next statement", 0: 53, 4: 2}.get(want_status, want_err)
+    check(out.get("end") == want, f"name {label}: ends {out.get('end')!r} (want {want!r}; old status {want_status})")
     for i in range(len(entries)):
         want = before[i]
         if renamed is not None and i == renamed[0]:

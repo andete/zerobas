@@ -1283,6 +1283,174 @@ wzg_nb:
                 pop     bc                  ; do not all fit (scratchpad/AE_fw_grow_img.out); Cy -> wrblk_full
                 ret     c
                 jp      wzg_pos
+; --- fb_fname: a statement's FILE-NAME argument, MS-BASIC's way (D-FOREIGNBASIC step 3b, 2026-12-03) ------------
+; in   HL = the text at the expression (a statement hook's entry). FRMEVL ($4C64) evaluates it, FRESTR ($67D0)
+;      frees the temporary and gives its descriptor [len][addr] (MSX2 TH; served by zerobas at the same addresses,
+;      measured on both hosts: scratchpad/AE_frestr_both.out); FRESTR raises 13 for a number.
+; out  DISK_FCB_DRV / DISK_FCB_NAME as zerobas's parse_disk_fcb leaves them; HL = the text past the expression.
+;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`, so the parser below is
+;      basic/pdfcb-body.inc + fcbname-body.inc's, line for line (a `"` inside the string ends the name there, as in
+;      zerobas's own path). SECTOR_BUF and DISK_FCB are in this ROM's claim on every host.
+fb_fname:
+                ld      ix, $4C64           ; FRMEVL
+                call    $0159               ; CALBAS
+                push    hl
+                ld      ix, $67D0           ; FRESTR
+                call    $0159               ; HL = the descriptor
+                ld      c, (hl)
+                ld      b, 0
+                inc     hl
+                ld      a, (hl)
+                inc     hl
+                ld      h, (hl)
+                ld      l, a                ; HL = the bytes, BC = the length
+                ld      de, SECTOR_BUF
+                push    de
+                ld      a, c
+                or      a
+                jr      z, fbf_empty        ; (ldir with BC = 0 would copy 64 KB)
+                ldir
+fbf_empty:
+                ld      a, '"'
+                ld      (de), a
+                pop     hl                  ; HL = the name, `"`-closed
+                call    fb_parse
+                pop     hl
+                ret     nc
+                ld      a, 56               ; Bad file name
+                jp      hk_err_exit
+fbp_baddrv:
+                ld      a, 62               ; Bad drive name
+                jp      hk_err_exit
+; fb_parse -- parse_disk_fcb: an optional "X:" (A / B, case-insensitive; else 62), then fb_83 (falls into it).
+; out CF = a malformed name (fb_fname raises 56).
+fb_parse:
+                xor     a
+                ld      (DISK_FCB_NAME - 1), a   ; 0 = no drive typed
+                inc     hl
+                ld      a, (hl)
+                dec     hl
+                cp      ':'
+                jr      nz, fb_83           ; not "X:": a bare name
+                ld      a, (hl)
+                call    hkn_up
+                sub     'A'
+                cp      2
+                jr      nc, fbp_baddrv      ; not A / B (a '@' wraps to $FF)
+                inc     a                   ; A: 1, B: 2
+                ld      (DISK_FCB_NAME - 1), a
+                inc     hl
+                inc     hl                  ; past "X:" -- into fb_83
+; fb_83 -- build_83_name (basic/fcbname-body.inc), ported: HL = the name, `"`- or NUL-ended -> DISK_FCB_NAME,
+; 11 bytes, blank-padded, the typed case kept; `*` fills its field with `?`; the illegal set (fcbname-body.inc
+; bn_badchars) and a second `.` are CF; a name full at 8 goes on into the extension; an extension full at 3
+; swallows the rest; an empty name is CF.
+fb_83:
+                ld      de, DISK_FCB_NAME
+                ld      b, 11
+                ld      a, ' '
+f83_fill:
+                ld      (de), a
+                inc     de
+                djnz    f83_fill
+                ld      de, DISK_FCB_NAME
+                ld      b, 8
+f83_name:
+                call    f83_end
+                jr      z, f83_done
+                cp      '.'
+                jr      z, f83_ext
+                cp      '*'
+                jr      z, f83_nstar
+                call    f83_chk
+                ret     c
+                inc     b
+                dec     b
+                jr      z, f83_extpos       ; the name is full: the extension, positionally
+                ld      (de), a
+                inc     de
+                inc     hl
+                dec     b
+                jr      f83_name
+f83_nstar:
+                call    f83_star
+f83_nskip:
+                inc     hl
+                call    f83_end
+                jr      z, f83_done
+                cp      '.'
+                jr      nz, f83_nskip
+f83_ext:
+                inc     hl
+f83_extpos:
+                ld      de, DISK_FCB_NAME + 8
+                ld      b, 3
+f83_eloop:
+                inc     b
+                dec     b
+                jr      z, f83_skip         ; full: swallow the rest
+                call    f83_end
+                jr      z, f83_done
+                cp      '.'
+                scf
+                ret     z                   ; a second `.` while filling
+                cp      '*'
+                jr      z, f83_estar
+                call    f83_chk
+                ret     c
+                ld      (de), a
+                inc     de
+                inc     hl
+                dec     b
+                jr      f83_eloop
+f83_estar:
+                call    f83_star
+f83_skip:
+                call    f83_end
+                jr      z, f83_done
+                inc     hl
+                jr      f83_skip
+f83_done:
+                ld      a, (DISK_FCB_NAME)
+                cp      ' '
+                ret     nz                  ; a name: CF clear
+                scf                         ; empty
+                ret
+; f83_end -- A = (HL); Z at the closing `"` or a NUL.
+f83_end:
+                ld      a, (hl)
+                cp      '"'
+                ret     z
+                or      a
+                ret
+; f83_star -- DE[0..B) := '?'.
+f83_star:
+                inc     b
+                dec     b
+                ret     z
+                ld      a, '?'
+f83_sfill:
+                ld      (de), a
+                inc     de
+                djnz    f83_sfill
+                ret
+; f83_chk -- CF = A is not allowed in a name: below $20, or one of fcbname-body.inc's bn_badchars.
+f83_chk:
+                cp      ' '
+                ret     c
+                push    bc
+                push    hl
+                ld      hl, f83_bad
+                ld      bc, 10
+                cpir
+                pop     hl
+                pop     bc
+                scf
+                ret     z
+                or      a
+                ret
+f83_bad:
+                db      '+', ',', '/', ':', ';', '=', '[', $5C, ']', $FF
                 ds      $4C29 - $, $00      ; pad to fdc_zero (net-zero)
 ; fdc_di_save / fdc_io_done — bracket a sector op with a DI..(EI) guard.
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

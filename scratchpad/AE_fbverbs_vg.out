@@ -1,0 +1,21 @@
+  Ok
+  NAME "C2.TXT" AS "C3.TXT":PRINT "N"
+  N
+  Ok
+  NAME "C3.TXT" AS "HI.TXT"
+  Unprintable error
+  Ok
+  KILL "C3.TXT":PRINT "K"
+  K
+  Ok
+  KILL "C3.TXT"
+  File not found
+  Ok
+  NAME "HI.TXT"
+  Syntax error
+  Ok
+  COPY "HI.TXT" TO "C3":PRINT "C"
+  C
+  Ok
+  ÿ
+  color  auto   goto   list   run

@@ -1,0 +1,39 @@
+- [ ] **D-DOSSTANDIN — A NON-MICROSOFT MSXDOS.SYS IS ENTERED AGAIN AND AGAIN, AND ITS FIRST CALL RESETS THE MACHINE**
+      🎚️ TIER 1 — happy path (filed 2026-12-03): the boot's published contract -- MSXDOS.SYS loaded at $0100 and entered
+      (MSX2 TH ch.3 1.3) -- with a program that calls before it builds a page 0 of its own.
+      🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo): on a copy of an
+      MSX-DOS 1 disk whose MSXDOS.SYS is replaced by a small program assembled for $0100, on C-BIOS_MSX1_EU_REPACK_DISK:
+      (1) zerobas loads it at $0100 and enters it, but a breakpoint on $0100 fired every ~3.5 s, 7 times in 25 s (the
+      CF-3300: once); (2) the program's first call resets the machine and it boots again -- RDSLT ($000C, a byte of page
+      3's RAM slot) in one order, CALL $F37D (C = $0C) in the other. On the CF-3300, the VG-8020 + HBD-F1 and the NMS 8250
+      both calls return (RDSLT A = $5A; $F37D A = $22, HL = $0022), and CALL $0005 too, before any MSXDOS.SYS code runs.
+      Microsoft's MSXDOS.SYS boots on zerobas because it lays its own page 0 before calling anything. A follow-up: with
+      CALL $F37D (C = $0C) first, zerobas entered it once at 3.3 s and page 0 then showed slot 1 (an empty slot) for the
+      rest of the minute. Two later runs entered without the record surviving -- not one reproducible behaviour yet.
+      Entry state, CF-3300: BC = HL = the file length, DE = 0, IX = $F195, IY = $C0AB, SP = $F51F, DI, page 1 = the disk
+      ROM (3-1), pages 0 / 2 / 3 = RAM 3-0. zerobas: the same BC / HL / IX / IY / SP and slots, DE = 1, AF = $0144 (CF
+      $0142).
+      ➡️ FIRST: reproduce here with our own tiny $0100 program (a probe that writes a marker, then calls RDSLT / $F37D /
+      $0005 and writes the result) -- what page 0 holds at the entry (zerobas's boot page 0: p0_env_tab, BR_CALLF) and
+      why a call from it lands in an empty slot. Related: D-F37DNODISK, D-SYSBOOTERR, X-2-TIER2-A-DOS-BOOT-STEPS.
+      📏 **FIRST MEASUREMENT (2026-12-03, scratchpad/dosstandin_probe.py -> scratchpad/AE_dosstandin.out; the build of
+        D-FOREIGNBASIC step 3b):** our own $0100 program as MSXDOS.SYS on a copy of an MSX-DOS 1 disk, one call per row,
+        markers in RAM ($C000..: an entry count behind a signature -- RAM is not zeroed at power-on, a first cut read
+        236 "entries" from garbage). **NOT REPRODUCED for `$F37D` and RDSLT:** zerobas enters it ONCE, and both calls
+        return as on the CF-3300 ($F37D C = $0C: A = $22, HL = $0022; RDSLT: A = $5A), page 0 = RAM 3-0 on both. Entry
+        state the same but DE (zerobas 1, CF 0) and F ($44 / $42) -- the report's own residual. Hypothesis for the
+        reports (UNMEASURED): "C-BIOS_MSX1_EU_REPACK_DISK as installed" is the machine this repo's `make repack-machine`
+        re-installs many times a day, so a run can meet a half-built ROM of a slice in progress.
+        🔍 **`CALL $0005` (C = $0C) is not finished on EITHER machine at 25 s:** page 3 = slot 1 (an empty slot) on both,
+        so the markers read $FF; page 0 differs -- zerobas slot 0 (the BIOS ROM), the CF-3300 RAM 3-0. The report says
+        $0005 returned on the CF-3300 with its program; with this one it does not, so the row needs a sampling probe
+        (the slot state over time, a marker written by a page-3-independent path) before anything is concluded.
+        📏 **SAMPLED (2026-12-03, `--sample`, scratchpad/AE_dosstandin_bdos.out -- the markers read through slot 3-0's
+        'slotted memory', so a switched page 3 cannot hide them):** `CALL $0005` (C = $0C) NEVER RETURNS on EITHER
+        machine within 30 s -- called, no done marker, page 3 = slot 1 (empty) from the call on, on both; page 0 slot 0
+        (the BIOS ROM) on zerobas, RAM 3-0 on the CF-3300. So for this program zerobas has the CF-3300's OUTCOME on all
+        three calls; the reported resets / repeated entries / "$0005 returns on the CF-3300" need the reporting side's
+        own program. 🙋 **FOR JOOST:** can the reporter re-run against a freshly installed machine (`make repack-machine`
+        at a pushed commit, nothing rebuilding meanwhile) and share the program's shape? Until then this stays open
+        with TIER 1 only on the report's word; the page-0 difference after `$0005` (slot 0 vs RAM 3-0) is the one
+        divergence measured here.

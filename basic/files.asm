@@ -291,12 +291,14 @@ verb_run:
                 ld      hl,(FN_RESUME)      ; the cursor the handler resumed at
                 ret
 
+; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): this verb CALLS ITS HOOK THE WAY MS-BASIC DOES -- HL = the text past
+; the token, A = its first byte (CHRGTR's; measured on the VG-8020, scratchpad/AE_fbhook1.out) -- and the disk ROM
+; does the rest: the names (FRMEVL / FRESTR, its own parser), the errors (ERROR), the exit (NEWSTT). The same
+; handler then serves a foreign BASIC. A claimed cell never returns here; an unclaimed one is a bare `ret`.
 ex_copy:
-                ld      de,H_COPY
-                call    verb_run            ; A = status, HL = resume cursor
-                cp      3
-                jp      z,gb_illegal        ; 3: refused, or no `TO` -> ERR 5
-                jp      kill_status         ; 0 / 1 / 2 exactly as KILL decodes them
+                call    zb_chrgtr
+                call    H_COPY
+                jp      gb_illegal
 
 ; --- seq_end: INPUT # / LINE INPUT # reached "the end" (Cy from the read) ------
 ; 🔴 D-LINEJECT (2026-10-11): THE END WAS ALSO A FAILED READ. With the disk ejected
@@ -989,20 +991,26 @@ zb_frmevl:
                 push    ix
                 push    hl
                 pop     ix
+                call    ev_sp               ; 🔴 D-FOREIGNBASIC step 3b: leading blanks skipped, as MS-BASIC's FRMEVL
+                                            ; (NAME's `AS "B"`, COPY's `TO "B"`: the name after a blank was 13)
+                or      a
+                jp      z,zf_missop         ; nothing there: Missing operand, as MS-BASIC's FRMEVL
+                cp      ':'                 ; (`KILL` alone: 24 on the CF-3300, kwsweep t8killdeletefile24)
+                jp      z,zf_missop
                 push    ix                  ; the expression's start
                 call    str_eval_ix         ; CF = a string, HL past it
                 jr      nc,zf_num
                 push    hl
                 pop     ix
                 call    ev_sp               ; A = the byte after it
-                or      a
-                jr      z,zf_str
-                cp      ':'
-                jr      z,zf_str
-                cp      ','
-                jr      z,zf_str
-                cp      ')'
-                jr      nz,zf_num           ; more: a comparison or the like -- the numeric way
+                ; 🔴 D-FOREIGNBASIC step 3b (2026-12-03): an OPERATOR after the string (GT_TOKEN $EE .. IDIV_TOKEN $FC:
+                ; a comparison, arithmetic, logic) goes the numeric way; ANY other byte ends the expression, as
+                ; MS-BASIC's FRMEVL stops there -- NAME's `AS` and COPY's `TO` follow a name. It took the string only
+                ; before the end, ':', ',' or ')', and `"A" AS "B"` evaluated as a number: Type mismatch (namegate-).
+                cp      GT_TOKEN
+                jr      c,zf_str
+                cp      IDIV_TOKEN + 1
+                jr      c,zf_num            ; an operator: a comparison or the like -- the numeric way
 zf_str:
                 pop     af                  ; drop the start
                 ld      de,(STRPTR)
@@ -1142,6 +1150,8 @@ zb_frestr:
                 ret
 ; zb_error -- ERROR ($406F, basic/interp.asm) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
 ; takes A. Never returns.
+zf_missop:
+                ld      e,24                ; Missing operand (falls into zb_error)
 zb_error:
                 ld      a,e
                 jp      raise_error
@@ -2229,10 +2239,15 @@ fcla_next:
 ; ⚠️ THE GATE STAYS, AND IT IS WHAT KEEPS THE DISKLESS ANSWER RIGHT. On a machine
 ; with no disk ROM the cell is unclaimed, chan_gate raises ERR 5 before anything
 ; else happens, and no filename is ever evaluated -- the same order as before.
+; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): this verb CALLS ITS HOOK THE WAY MS-BASIC DOES -- HL = the text past
+; the token, A = its first byte (CHRGTR's; measured on the VG-8020, scratchpad/AE_fbhook1.out) -- and the disk ROM
+; does the rest: the names (FRMEVL / FRESTR, its own parser), the errors (ERROR), the exit (NEWSTT). The same
+; handler then serves a foreign BASIC. A claimed cell never returns here; an unclaimed one is a bare `ret`.
+; (The paragraphs above -- FN_RESUME, chan_gate -- are KILL's history; FILES still crosses that way.)
 ex_kill:
-                ld      de,H_KILL
-                call    verb_run            ; A = status, HL = resume cursor,
-                                            ; and FALLS THROUGH into kill_status
+                call    zb_chrgtr           ; HL -> the argument, A = its first byte
+                call    H_KILL              ; claimed: the disk ROM runs KILL and leaves through NEWSTT
+                jp      gb_illegal          ; no disk ROM: Illegal function call (unchanged)
 ; The wildcard delete itself -- fat_delete finding, freeing and $E5-marking each
 ; match in turn -- is unchanged SOURCE, but it no longer runs where this used to
 ; say. 🧭 D-KILLLOCAL (disk/docs/spec-diskcode-eviction.md §6.6ay): the loop ran
@@ -2302,12 +2317,14 @@ ks_nz_diskerr:                              ; B4: save.asm's disk SAVE exit shar
 ;     NAME"HI.TXT"AS 5  old file EXISTS   cf3300 ERR 13
 ; i.e. LOOK THE OLD FILE UP FIRST, THEN EVALUATE THE NEW NAME. hk_name does them
 ; in that order for the same reason, and the `AS` check sits between them.
+; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): this verb CALLS ITS HOOK THE WAY MS-BASIC DOES -- HL = the text past
+; the token, A = its first byte (CHRGTR's; measured on the VG-8020, scratchpad/AE_fbhook1.out) -- and the disk ROM
+; does the rest: the names (FRMEVL / FRESTR, its own parser), the errors (ERROR), the exit (NEWSTT). The same
+; handler then serves a foreign BASIC. A claimed cell never returns here; an unclaimed one is a bare `ret`.
 ex_name:
-                ld      de,H_NAME
-                call    verb_run            ; A = status, HL = resume cursor
-                cp      4
-                jp      z,stmt_error        ; 4 = no `AS` -> Syntax error
-                jr      kill_status         ; 0 not found / 1 renamed / 2 I-O
+                call    zb_chrgtr
+                call    H_NAME
+                jp      gb_illegal
 
 ; --- MAXFILES = n: a sub-ROM page-0 tenant since D-P0CB slice C1 (2026-10-21) --
 ; ex_maxfiles is fs_maxfiles in sub2/filestmt.asm (zerobas-sub's page 0 since
