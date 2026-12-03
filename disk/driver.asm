@@ -403,13 +403,7 @@ hoc_dout:
                 scf
                 ret     z
                 jp      hoc_next
-; dc_unk -- dskchg_body's "unknown" path (D-DSKCHG; here for room): as the CF-3300 does,
-; bring the DPB at HL up to date (getdpb reads the boot sector), then B = 0. Cy / A are
-; getdpb's (an unreadable disk answers its error).
-dc_unk:
-                call    getdpb
-                ld      b, 0
-                ret
+; (dc_unk moved in front of $7F7C, D-DSKCHGFF 2026-12-03: it grew)
 ; 🐌 D-WRBLKFAT (2026-11-08): WRBLK's chain extension (wroe_need_extend, disk/kernel.asm):
 ; the new cluster's EOC mark and the link from the previous cluster. D-WRBLKFAT deferred both
 ; and wrote the sector once per cluster (it was written after the mark AND after the link,

@@ -73,9 +73,8 @@ five GETDPB calls.
 
 | TODO item | rules zerobas fails |
 |---|---|
-| **D-DSKCHGREGS** (when it reads: A $03, F $04, C 0, DE $0007, HL $A412 -- working values, not the media byte and C as entered) | R-DC-READ, R-DC-F |
-| **D-DSKCHGFF** (a disk whose media byte differs from C answers B 0, not B $FF) | R-DC-READ |
-| **D-DSKCHGTIME** (a GETDPB and a FAILED read restart its count; the reference's do not. Its window -- 97-144 on the runs below -- is 60 since 2026-12-03, the CF-3300's 57 .. 64: XE3 3 / XE3 4 match on a re-run, see Not covered) | R-DC-RECENT, R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
+| **D-DSKCHGREGS** (when it reads: F and HL -- A, C and DE are the reference's since 2026-12-03, D-DSKCHGFF's fix; the table above is still the 11-22 runs') | R-DC-READ, R-DC-F |
+| **D-DSKCHGTIME** (a FAILED read restarts its count; the reference's does not -- a GETDPB no longer does, 2026-12-03. Its window -- 97-144 on the runs below -- is 60 since 2026-12-03, the CF-3300's 57 .. 64: XE3 3 / XE3 4 match on a re-run, see Not covered) | R-DC-RECENT, R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
 | **D-GETDPBMEDIA** (its GETDPB reads the disk -- with no disk, fails -- and either restarts the count: XE1 6, XE3 7, XE5 1 answer B 1) | R-DC-READ, R-DC-NOTREADY, R-DC-NRREGS |
 
 ## On later generations (MSX2, MSX2+)

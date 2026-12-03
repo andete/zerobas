@@ -17,3 +17,7 @@
       ➡️ LEFT: XE3 7 -- a GETDPB restarts zerobas's count (its boot-sector read stamps DSK_STAMP), not the CF-3300's
         or the NMS 1200's; and a FAILED read restarts it (XDENT5 / 6). Then re-run xdent1-7's row D and re-render
         DSKCHG.md / GETDPB.md (xdent_common.py keys its steps by run-file name).
+      🔨 **THE GETDPB HALF (2026-12-03):** gdp_ext, the $4016 entry, keeps DSK_STAMP across getdpb (DSKCHG's own read
+        through dc_unk still restarts the count). XDENT3 on the CF-3300 row: every B now the CF-3300's, XE3 7 included
+        ([`XDENT3_cf3300_gdp.out`](../../scratchpad/XDENT3_cf3300_gdp.out); predicted: hit). 14 B in front of $7F7C (scratchpad/gdpstamp_edit.py). LEFT: a FAILED
+        read restarts zerobas's count (XDENT5 / 6), and the re-render of DSKCHG.md / GETDPB.md from new row-D runs.

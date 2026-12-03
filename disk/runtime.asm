@@ -940,6 +940,38 @@ copy4:
                 ld      bc, 4
                 ldir
                 ret
+; dc_unk -- dskchg_body's reading answer (D-DSKCHG; R-DC-READ, docs/disk/DSKCHG.md): the DPB at HL brought up to date
+; (getdpb reads the boot sector; DE = the entry HL + 19, dpb_copy's ldir), then A = the disk's media byte, C as
+; entered, and B $FF -- CHANGED -- when that media byte differs from C, else B 0. 🔨 D-DSKCHGFF / D-DSKCHGREGS
+; (2026-12-03): it answered B 0 and A / C working values; both references (the VG-8020 + NMS 1200, the CF-3300:
+; scratchpad/XDENT3_run1.out, XDENT3_cf3300.out XE3 0) answer B $FF for C $F8 on the $F9 disk. An unreadable disk:
+; getdpb's Cy / A, B 0. (HL: the DPB's media cell; the references' HL is a working value of their own.)
+dc_unk:
+                push    bc
+                call    getdpb
+                pop     bc                  ; C = the entry's
+                ld      b, 0
+                ret     c
+                ld      hl, -18
+                add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
+                ld      a, (hl)
+                cp      c
+                ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
+                dec     b                   ; B $FF, changed
+                or      a                   ; Cy = 0 (a media byte is never 0)
+                ret
+; gdp_ext -- the $4016 GETDPB entry: getdpb with DSK_STAMP kept. D-DSKCHGTIME (2026-12-03): a GETDPB does not restart
+; DSKCHG's count on either reference (XE3 7: the DSKCHG right after one reads); getdpb's boot-sector read stamps it
+; (fdc_prep). Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
+gdp_ext:
+                push    hl
+                ld      hl, (DSK_STAMP)
+                ex      (sp), hl            ; [the stamp], HL = the caller's
+                call    getdpb
+                ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
+                ld      (DSK_STAMP), hl
+                pop     hl
+                ret
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
                 IF ($ > $7F80)
