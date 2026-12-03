@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3480, ZBD dos 3437, ZBD basic 3437.
 
-719 rows.
+721 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -29,8 +29,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R |   |  |
-| `$D42B-$D500` | 214 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D501-$D518` | 24 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$D42B-$D4F0` | 198 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D4F1-$D518` | 40 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR |   |  |
 | `$D51F-$D524` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D525-$D526` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:DR |   |  |
@@ -64,7 +64,9 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$DB60-$DB61` | 2 |   | D:R B:MD |   | D:R | B:MDR |   | D:R B:M | B:M |  |
 | `$DB62-$DB64` | 3 |   | D:R B:MDR |   | D:R | B:MDR |   | D:R B:M | B:M |  |
 | `$DB65-$DB66` | 2 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:M | B:M |  |
-| `$DB67-$DB70` | 10 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:MD | B:MD |  |
+| `$DB67-$DB6A` | 4 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:MD | B:MD |  |
+| `$DB6B-$DB6C` | 2 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:MDR | B:MD |  |
+| `$DB6D-$DB70` | 4 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:MDS | B:MD |  |
 | `$DB71-$DB71` | 1 |   | D:R B:MDR |   | D:R | B:MR |   | D:R B:MDS | B:MDS |  |
 | `$DB72-$DB72` | 1 |   | D:R B:MR |   | D:R | B:MR |   | D:R B:MDS | B:MDS |  |
 | `$DB73-$DB73` | 1 |   | D:R B:MR |   | D:R | B:M |   | D:R B:MDS | B:MDS |  |
@@ -736,4 +738,4 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FFB1-$FFC9` | 25 |   |   |   |   |   |   | B:R |   | H_ERRO |
 | `$FFCA-$FFD8` | 15 |   | b:D | b:D | b:D | b:D |   |   |   |  |
 | `$FFD9-$FFFE` | 38 |   |   |   |   |   |   |   |   | LINENO_CEIL |
-| `$FFFF-$FFFF` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MD D:R B:MR | I:M H:MD B:M |  |
+| `$FFFF-$FFFF` | 1 |   |   |   | I:M H:MDR D:MR B:MR | I:M H:MDR B:MR |   | I:M H:MD D:R B:MSR | I:M H:MD B:M |  |
