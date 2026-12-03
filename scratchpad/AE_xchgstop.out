@@ -1,0 +1,8 @@
+===== scratchpad/xchgstop.asm nodisk: Philips_VG_8020 vs C-BIOS_MSX1_EU_REPACK_NODISK =====
+  VDP R#1 at the dump: ref 240, ours 240
+  ref : jiffy=5b02 typed=0 scncnt=01 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  ours: jiffy=a201 typed=0 scncnt=03 newkey=ffffffffffffffffffffff hkeyi,htimi=c9c9c9c9c9c9c9c9c9c9
+  CAP ref : 00a5419af1fbf1fb440705000000cb0f00805a5ac3419af1fbf1fb440705000003cb0f00805a5ac3419af1fbf1fb440705000000cb0f00805a5ac30102f0fbf1fb440705000004cb0f00805a5ac3
+  CAP ours: 00a5419af1fbf1fb440705000000cb0f00805a5ac3419af1fbf1fb440705000003cb0f00805a5ac3419af1fbf1fb440705000000cb0f00805a5ac30102f0fbf1fb440705000004cb0f00805a5ac3
+  SAME (0 allowlisted)
+===== biosl: ALL SAME (allowlisted bytes excused) =====
