@@ -115,8 +115,9 @@ reaches the printer waits for it.
 
 ## Where it lives
 
-- Main ROM: `ex_lfiles` in [basic/files.asm](../../basic/files.asm), which
-  shares `ex_files`'s path through `verb_run` and the `H_FILE` hook.
+- Main ROM: `ex_lfiles` in [basic/files.asm](../../basic/files.asm) calls the
+  `H_FILE` hook as `FILES` does, with A = 1 -- what MS-BASIC passes for
+  `LFILES` (measured on the VG-8020, since 2026-12-03).
 - Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_files` and
   `hkf_body`; `df_emit` and `df_end` choose the printer layout and reset the
   head.

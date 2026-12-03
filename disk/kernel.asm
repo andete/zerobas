@@ -2683,8 +2683,7 @@ hfm_fail:
 ; FILES region is pinned full. in: STRSCR+1 = the staged pattern, '"'-ended.
 ; out: FILES_HASPAT 0 (list all) or 1 with DISK_FCB_NAME built.
 hkf_pat:
-                ld      hl,STRSCR+1
-                ld      a,(hl)
+                ld      a,(hl)              ; HL = the name in SECTOR_BUF, `"`-closed (fb_fstr)
                 cp      '"'
                 jr      z,hkp_name          ; "" -> the builder's 56, as there
                 call    hkp_sp              ; leading blanks; A = (HL)
@@ -2707,8 +2706,9 @@ hkp_end:
                 cp      '"'
                 ret     z                   ; nothing left: list it all (HASPAT 0)
 hkp_name:
-                ld      ix,pdfcb_resume
-                call    calbak              ; -> DISK_FCB_NAME (8.3 wildcard)
+                ld      hl,SECTOR_BUF       ; the whole name again (the drive too)
+                call    fb_parse            ; -> DISK_FCB_NAME (8.3 wildcard); CF = malformed
+                jp      c,fbf_bad           ; 56
                 ld      a,1
                 ld      (FILES_HASPAT),a
                 ret
@@ -4426,6 +4426,14 @@ fill_sp:
 cpmver_body:
                 ld      a, $22
                 ld      b, 0
+                ret
+; 📍 (D-FOREIGNBASIC step 3b, FILES: moved here from the $4C29 run -- fb_fname's split needed its bytes.)
+; f83_end -- A = (HL); Z at the closing `"` or a NUL.
+f83_end:
+                ld      a, (hl)
+                cp      '"'
+                ret     z
+                or      a
                 ret
                 ds      $607B - $, $00
                 ret                     ; $607B  (BDOS callback; spec §5.2): k_607B is the shared `ret` --
@@ -7126,12 +7134,11 @@ hka_name:       db      "AUTOEXECBAS"
 ; evaluator hands the dirverb tenant a FAT-primitive selector. An abort inside
 ; the evaluator cannot leak the pushed word: raise_error resets SP from SAVSTK.
 hk_files:
+                ; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): MS-BASIC's statement hook on ANY BASIC -- HL = the text past
+                ; the token; A = 1 for LFILES, else CHRGTR's byte (scratchpad/AE_fbfiles_entry.out). It read the verb's
+                ; token back at FN_RESUME - 1.
                 ei                          ; D-HOOKDI: the hook arrives DI (CALSLT)
-                ld      hl,(FN_RESUME)
-                dec     hl
-                ld      a,(hl)              ; the verb's own token
-                inc     hl
-                cp      LFILES_TOKEN
+                dec     a                   ; Z: LFILES
                 ld      a,DISKOP_SEL_FILES
                 jr      nz,hkf_sel
                 ld      a,DISKOP_SEL_LFILES
@@ -7146,14 +7153,17 @@ hkf_chk:
                 jr      z,hkf_run           ; end of statement -> whole directory
                 cp      COLON
                 jr      z,hkf_run           ; `FILES:...` -> ditto
-                call    fname_ev            ; an EXPRESSION; may RAISE (ERR 13)
+                call    fb_fstr             ; an EXPRESSION (may RAISE 13 / 24): HL = the name, DE = past it
+                push    de
                 call    hkf_pat             ; D-FILESBARE: the name, or none (the fill)
+                pop     hl                  ; the text past the pattern
 hkf_run:
                 pop     af                  ; the selector, asserted only now
+                push    hl                  ; hkn_done's slot: the cursor
                 ld      (DISKOP_OP),a       ; op AND sink AND layout, all three
                 call    hkf_body            ; LOCAL: writes DISKOP_STATUS itself
-                scf                         ; CF=1: the hook is claimed
-                ret
+                ld      a,(DISKOP_STATUS)
+                jp      hkn_done            ; 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
 
 ; --- hkf_body: the root-directory walk and the 8.3 emit, IN THIS ROM --------
 ; D-FILESLOCAL (disk/docs/spec-diskcode-eviction.md §6.6ba). `tnt_files` and its

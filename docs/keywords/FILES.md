@@ -145,8 +145,12 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- Main ROM: `ex_files` in [basic/files.asm](../../basic/files.asm), through
-  the shared `verb_run` prologue and the `H_FILE` hook.
+- Main ROM: `ex_files` in [basic/files.asm](../../basic/files.asm) calls the
+  `H_FILE` hook with the text after `FILES`; with no disk ROM that is `Illegal
+  function call`. The same disk-ROM code runs `FILES` under MS-BASIC too (a
+  VG-8020 with this disk ROM as a cartridge), since 2026-12-03: the disk ROM
+  reads the pattern itself (`fb_fstr` in [disk/fat.asm](../../disk/fat.asm))
+  and raises its own errors.
 - Disk ROM, [disk/kernel.asm](../../disk/kernel.asm): `hk_files` and
   `hkf_body` walk the directory; `df_emit` prints an entry and `df_end` ends
   the walk, for both `FILES` and `LFILES`.

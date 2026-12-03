@@ -372,3 +372,26 @@
         (`--nodos`) boots the VG-8020 + this ROM to `Type mismatch in 0` with the hooks not installed -- with the
         09:01 ROM (9f161b33) too, so not this slice's; UNMEASURED on the CF-3300 -- to file if it reproduces there
         differently. ➡️ NEXT: FILES / LFILES (H.FILE), then DSKI$ / DSKO$, MKx$ / CVx, FORMAT.
+      📏 **WHOSE ARE THE DISK ERROR TEXTS? MEASURED (2026-12-03, scratchpad/xerrtexts.py -> scratchpad/AE_errtexts_vg.out;
+        Joost: "And we're sure they belong there?"):** `ERROR n` for 50..71 on a VG-8020 with NO disk ROM prints its
+        own texts for 50..59 (FIELD overflow .. File not OPEN) and "Unprintable error" for EVERY one of 60..71; with a
+        reference disk interface (Philips NMS 1200) 60..71 print Bad FAT, Bad file mode, Bad drive name, Bad sector
+        number, File still open, File already exists, Disk full, Too many files, Disk write protected, Disk I/O error,
+        Disk offline, Rename across disk. So MS-BASIC's table ends at 59 and **60..71 are the DISK ROM's** (through
+        H.ERRP) -- twelve texts, not step 3a's "60..65": ours hosts 66 / 68..70, zerobas's sub ROM (sub/errmsg.asm
+        em_table) the other eight (60..65, 67, 71), which an MS host therefore lacks.
+        ➡️ Consolidation, not a carve: move the eight into the disk ROM's hk_errp (~125 B there) and out of the sub ROM
+        (the same bytes freed where room is scarcest); zerobas's em_offer already asks H.ERRP first. A diskless zerobas
+        then prints "Unprintable error" for 60..71 as the diskless VG-8020 does -- check nodisk-acceptance's pinned
+        divergences for these codes when doing it. Room: the disk ROM's runs are single bytes after step 3b; FILES'
+        conversion and NAME / COPY's leftovers are the next sources.
+      ✅ **STEP 3b: FILES / LFILES (2026-12-03, scratchpad/fbfiles_edit.py).** H.FILE is entered with HL = the text past
+        the token, FILES with A = CHRGTR's byte and LFILES with A = 1 (scratchpad/AE_fbfiles_entry.out, the VG-8020);
+        hk_files picks LFILES by A = 1 (it read the token back at FN_RESUME - 1), takes the pattern through fb_fstr
+        (fb_fname's first half, split out) and hkf_pat on SECTOR_BUF (its name arm fb_parse, not a call-back), and ends
+        through hkn_done. fname_ev went; f83_end moved to the $607B hole to pay for the split. Main: ex_files /
+        ex_lfiles are CHRGTR + `call H_FILE`; verb_run, kill_status and ks_nz_diskerr went (no callers left).
+        MEASURED on the VG-8020 + this disk ROM (scratchpad/AE_fbfiles_vg.out): `FILES:PRINT "F"` lists then F,
+        `FILES "*.BAS"` the three, `FILES "A:"` everything, `FILES "NOPE"` File not found, `FILES ""` Bad file name;
+        `LFILES` waits on the absent printer there exactly as with the NMS 1200 (the reference disk ROM).
+        ➡️ NEXT: the error texts 60..71 into the disk ROM (the note above), DSKI$ / DSKO$, MKx$ / CVx, FORMAT.

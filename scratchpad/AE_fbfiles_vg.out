@@ -1,0 +1,20 @@
+  PROG2   .BAS PROG3   .BAS
+  F
+  Ok
+  FILES "*.BAS"
+  PROG    .BAS PROG2   .BAS
+  PROG3   .BAS
+  Ok
+  FILES "A:"
+  TEST    .BIN HI      .TXT
+  PROG    .BIN PROG    .BAS
+  PROG2   .BAS PROG3   .BAS
+  Ok
+  FILES "NOPE"
+  File not found
+  Ok
+  FILES ""
+  Bad file name
+  Ok
+  LFILES:PRINT "L"
+  color  auto   goto   list   run

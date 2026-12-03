@@ -1,0 +1,22 @@
+ERROR 50  FIELD overflow            |  FIELD overflow          
+ERROR 51  Internal error            |  Internal error          
+ERROR 52  Bad file number           |  Bad file number         
+ERROR 53  File not found            |  File not found          
+ERROR 54  File already open         |  File already open       
+ERROR 55  Input past end            |  Input past end          
+ERROR 56  Bad file name             |  Bad file name           
+ERROR 57  Direct statement in file  |  Direct statement in file
+ERROR 58  Sequential I/O only       |  Sequential I/O only     
+ERROR 59  File not OPEN             |  File not OPEN           
+ERROR 60  Unprintable error         |  Bad FAT                 
+ERROR 61  Unprintable error         |  Bad file mode           
+ERROR 62  Unprintable error         |  Bad drive name          
+ERROR 63  Unprintable error         |  Bad sector number       
+ERROR 64  Unprintable error         |  File still open         
+ERROR 65  Unprintable error         |  File already exists     
+ERROR 66  Unprintable error         |  Disk full               
+ERROR 67  Unprintable error         |  Too many files          
+ERROR 68  Unprintable error         |  Disk write protected    
+ERROR 69  Unprintable error         |  Disk I/O error          
+ERROR 70  Unprintable error         |  Disk offline            
+ERROR 71  Unprintable error         |  Rename across disk      

@@ -17,6 +17,7 @@ ap.add_argument("--machine", default="Philips_VG_8020")
 ap.add_argument("--ext", default="zerobas-disk")
 ap.add_argument("--no-ext", action="store_true")
 ap.add_argument("--nodos", action="store_true")
+ap.add_argument("--no-disk", action="store_true", help="no -diska (a machine with no drive refuses it)")
 ap.add_argument("--disk", default=DOS, help="the image (copied)")
 ap.add_argument("--line", action="append", default=[])
 ap.add_argument("--at", type=float, default=20.0)
@@ -45,7 +46,7 @@ lines.append(f'after time {t + a.step} {{ set f [open "{scr}" w]; fconfigure $f 
 lines.append(f"after time {t + a.step + 1} {{ exit }}")
 open(tcl, "w").write("\n".join(lines) + "\n")
 cmd = ["/opt/homebrew/bin/openmsx", "-machine", a.machine] + ([] if a.no_ext else ["-ext", a.ext]) + \
-      ["-diska", dsk, "-script", tcl]
+      ([] if a.no_disk else ["-diska", dsk]) + ["-script", tcl]
 print(" ".join(cmd))
 r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
 print("openmsx rc", r.returncode, (r.stderr or "").strip()[-300:])

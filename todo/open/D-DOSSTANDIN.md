@@ -33,7 +33,7 @@
         machine within 30 s -- called, no done marker, page 3 = slot 1 (empty) from the call on, on both; page 0 slot 0
         (the BIOS ROM) on zerobas, RAM 3-0 on the CF-3300. So for this program zerobas has the CF-3300's OUTCOME on all
         three calls; the reported resets / repeated entries / "$0005 returns on the CF-3300" need the reporting side's
-        own program. 🙋 **FOR JOOST:** can the reporter re-run against a freshly installed machine (`make repack-machine`
-        at a pushed commit, nothing rebuilding meanwhile) and share the program's shape? Until then this stays open
-        with TIER 1 only on the report's word; the page-0 difference after `$0005` (slot 0 vs RAM 3-0) is the one
+        own program. ⏳ **ASKED (2026-12-03, through the reporting side's private channel):** a re-run against a machine
+        installed from a pushed commit with nothing rebuilding meanwhile, and the program's shape. Until the answer
+        this stays open with TIER 1 only on the report's word; the page-0 difference after `$0005` (slot 0 vs RAM 3-0) is the one
         divergence measured here.

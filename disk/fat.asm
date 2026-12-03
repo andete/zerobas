@@ -1292,6 +1292,17 @@ wzg_nb:
 ;      basic/pdfcb-body.inc + fcbname-body.inc's, line for line (a `"` inside the string ends the name there, as in
 ;      zerobas's own path). SECTOR_BUF and DISK_FCB are in this ROM's claim on every host.
 fb_fname:
+                call    fb_fstr             ; HL = the name, DE = the text past the expression
+                push    de
+                call    fb_parse
+                pop     hl
+                ret     nc
+fbf_bad:
+                ld      a, 56               ; Bad file name
+                jp      hk_err_exit
+; fb_fstr -- fb_fname's first half (FILES: hkf_pat parses the name its own way): FRMEVL / FRESTR at HL, the string
+; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
+fb_fstr:
                 ld      ix, $4C64           ; FRMEVL
                 call    $0159               ; CALBAS
                 push    hl
@@ -1314,11 +1325,8 @@ fbf_empty:
                 ld      a, '"'
                 ld      (de), a
                 pop     hl                  ; HL = the name, `"`-closed
-                call    fb_parse
-                pop     hl
-                ret     nc
-                ld      a, 56               ; Bad file name
-                jp      hk_err_exit
+                pop     de                  ; DE = the text past the expression
+                ret
 fbp_baddrv:
                 ld      a, 62               ; Bad drive name
                 jp      hk_err_exit
@@ -1415,13 +1423,6 @@ f83_done:
                 cp      ' '
                 ret     nz                  ; a name: CF clear
                 scf                         ; empty
-                ret
-; f83_end -- A = (HL); Z at the closing `"` or a NUL.
-f83_end:
-                ld      a, (hl)
-                cp      '"'
-                ret     z
-                or      a
                 ret
 ; f83_star -- DE[0..B) := '?'.
 f83_star:

@@ -282,14 +282,8 @@ cgb_back:
 ; cursor past the token in FN_RESUME, cross the hook through chan_gate -- and
 ; each then reloaded the status and the cursor: one 12 B body, 6 B per site.
 ; `ex de,hl` is free because chan_gate clobbers DE building its return address.
-verb_run:
-                inc     hl                  ; HL -> bytes after the verb token
-                ld      (FN_RESUME),hl      ; stage the cursor for the handler
-                ex      de,hl               ; HL = the hook cell
-                call    chan_gate           ; unclaimed -> ERR 5 (trappable);
-                                            ; claimed -> disk.rom ran the whole verb
-                ld      hl,(FN_RESUME)      ; the cursor the handler resumed at
-                ret
+; (verb_run -- stage FN_RESUME, cross through chan_gate, reload the cursor -- is gone: its four verbs call their
+; hooks MS-BASIC's way since D-FOREIGNBASIC step 3b, 2026-12-03.)
 
 ; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): this verb CALLS ITS HOOK THE WAY MS-BASIC DOES -- HL = the text past
 ; the token, A = its first byte (CHRGTR's; measured on the VG-8020, scratchpad/AE_fbhook1.out) -- and the disk ROM
@@ -356,11 +350,18 @@ disk_error:
 ; enter PAST the gate, so a diskless LFILES answered differently from a diskless
 ; FILES. There is only one entry now, so that divergence cannot come back by
 ; someone adding a second one.
-ex_files:
+; 🔁 D-FOREIGNBASIC step 3b (2026-12-03): FILES and LFILES call H.FILE the way MS-BASIC does -- HL = the text past
+; the token; FILES with A = CHRGTR's byte, LFILES with A = 1 and CHRGTR's flags (measured on the VG-8020,
+; scratchpad/AE_fbfiles_entry.out). The disk ROM decodes and raises its own errors and leaves through NEWSTT.
 ex_lfiles:
-                ld      de,H_FILE
-                call    verb_run            ; A = status, HL = resume cursor
-                jp      kill_status         ; 0 none matched / 1 listed / 2 I-O
+                call    zb_chrgtr
+                ld      a,1                 ; LFILES (`ld` keeps CHRGTR's flags)
+                jr      ef_call
+ex_files:
+                call    zb_chrgtr
+ef_call:
+                call    H_FILE              ; claimed: never back
+                jp      gb_illegal          ; no disk ROM: Illegal function call (unchanged)
 ; df_notfound — R-LF4 + R-LF6: a filespec that matches nothing prints `File not
 ; found`, on the SCREEN, for LFILES *and* for FILES. Measured on the CF-3300 for
 ; both verbs (lfl-noneb / lfl-nonef); zerobas printed nothing at all before this
@@ -2271,14 +2272,8 @@ ex_kill:
                 ; trappable ERR 53 with no reading behind it. The tenant now
                 ; separates the mount (STATUS = 2) exactly as tnt_files does, and
                 ; these two lines are the head half of that: +4 B, not 0.
-kill_status:                            ; D-COPY shares this decode (0/1/2)
-                                        ; in: A = DISKOP_STATUS, from verb_run
-                or      a
-                jp      z,df_notfound       ; 0 = nothing matched -> ERR 53
-                dec     a
-ks_nz_diskerr:                              ; B4: save.asm's disk SAVE exit shares this tail
-                jp      nz,disk_error       ; 2 = mount / DSKIO error -> the mapped code (D-DISKERR)
-                jp      exec_stmt
+; (kill_status -- the 0 / 1 / 2 decode KILL, NAME, COPY and FILES shared -- is gone: the disk ROM decodes it now,
+; hkn_done in disk/kernel.asm, D-FOREIGNBASIC step 3b, 2026-12-03.)
 
 ; --- NAME "old" AS "new" — rename a file -----------------------------------
 ; Locate the OLD file, then overwrite its directory entry's 11-byte 8.3 name field
