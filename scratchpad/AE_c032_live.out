@@ -1,0 +1,8 @@
+OK   docs/bios/GRPPRT.md: 6 rules, 0 failing on zerobas (live, 2 run file(s))
+OK   docs/bios/BREAKX.md: 4 rules, 0 failing on zerobas (live, 1 run file(s))
+OK   docs/bios/TAPOUT.md: 1 rules, 0 failing on zerobas (live, 5 run file(s))
+OK   docs/bios/SCANR.md: 5 rules, 0 failing on zerobas (live, 2 run file(s))
+OK   docs/bios/SCALXY.md: 3 rules, 0 failing on zerobas (live, 1 run file(s))
+OK   docs/bios/MAPXYC.md: 4 rules, 0 failing on zerobas (live, 1 run file(s))
+OK   docs/bios/CLRSPR.md: 4 rules, 0 failing on zerobas (live, 1 run file(s))
+OK   docs/bios/SETC.md: 5 rules, 0 failing on zerobas (live, 1 run file(s))
