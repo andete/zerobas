@@ -1,0 +1,31 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_jizp80fc/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_jizp80fc/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK end 2']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    0 FOPEN   A=FF F=8A BC=0002 DE=FF02 HL=F277 IX=41A8 IY=018A SP=F08E VT=02 (HL)=00ffff0000ffff00 DAC=0000010000000000
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  OPEN "A" FOR OUTPUT AS 1              
+  Ok                                    
+  PRINT 6                               
+   6                                    
+  Ok                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+  color  auto   goto   list   run       
+
+

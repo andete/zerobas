@@ -1,0 +1,45 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_rhp1skpg/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_rhp1skpg/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 1', 'MARK 2 3', 'MARK 3 5', 'MARK 4 7', 'MARK 5 9', 'MARK 6 11', 'MARK 7 13', 'MARK 8 15', 'MARK end 16']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    1 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#02 line    1 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#03 line    2 DSKF    A=4A F=28 BC=3939 DE=4E99 HL=7C39 IX=4112 IY=0128 SP=F08A VT=02 (HL)=0000000000000000 DAC=4110000000000000
+#04 line    2 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=02 (HL)=0000000000000000 DAC=4110000000000000
+#05 line    3 KILL    A=22 F=22 BC=7C25 DE=39D5 HL=F421 IX=4142 IY=0122 SP=F094 VT=03 (HL)=2241220000000000 DAC=41107af600000000
+#06 line    3 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#07 line    4 NAME    A=22 F=22 BC=7C20 DE=39D3 HL=F421 IX=413C IY=0122 SP=F094 VT=03 (HL)=2241222041532022 DAC=41107af600000000
+#08 line    4 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#09 line    5 MKI     A=5A F=28 BC=3957 DE=4E99 HL=7C57 IX=4118 IY=0128 SP=F086 VT=02 (HL)=0000000000000000 DAC=4110010000000000
+#10 line    5 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=02 (HL)=0000000000000000 DAC=4110010000000000
+#11 line    6 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F08A VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#12 line    6 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#13 line    7 COPY    A=22 F=22 BC=7C2F DE=39D9 HL=F421 IX=416C IY=0122 SP=F094 VT=03 (HL)=22412220d9202242 DAC=41107af600000000
+#14 line    7 ERRP    A=00 F=44 BC=0005 DE=0005 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=41107af600000000
+#15 line    8 FOPEN   A=FF F=8A BC=0002 DE=FF02 HL=F277 IX=41A8 IY=018A SP=F08E VT=02 (HL)=00ffff0000ffff00 DAC=4110010000000000
+SCREEN
+  FILES                                 
+  Illegal function call                 
+  Ok                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  Ok                                    
+  KILL "A"                              
+  Illegal function call                 
+  Ok                                    
+  NAME "A" AS "B"                       
+  Illegal function call                 
+  Ok                                    
+  A$=MKI$(1)                            
+  Illegal function call                 
+  Ok                                    
+  PRINT CVI("AB")                       
+  Illegal function call                 
+  Ok                                    
+  COPY "A" TO "B"                       
+  Illegal function call                 
+  Ok                                    
+  OPEN "A" FOR OUTPUT AS 1              
+                                        
+  color  auto   goto   list   run       
+
+

@@ -1,0 +1,37 @@
+/opt/homebrew/bin/openmsx -machine C-BIOS_MSX1_EU_REPACK_NODISK -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_hix3sz7q/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_hix3sz7q/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 1', 'MARK 2 2', 'MARK 3 3', 'MARK 4 4', 'MARK 5 5', 'MARK 6 6', 'MARK 7 7', 'MARK 8 8', 'MARK end 8']
+#00 line boot RUNC    A=C3 F=60 BC=0000 DE=FC88 HL=FECB IX=41A2 IY=0141 SP=F086 VT=00 (HL)=f701a241c9c9c9c9 DAC=0000000000000000
+#01 line    1 FILE    A=B7 F=A4 BC=00B7 DE=694E HL=FE7B IX=4148 IY=0140 SP=F08C VT=02 (HL)=f7014841c9f70190 DAC=0000000000000000
+#02 line    2 DSKF    A=A6 F=A4 BC=00A6 DE=694E HL=FE12 IX=4112 IY=0140 SP=F080 VT=02 (HL)=f7011241c9f70166 DAC=0000000000000000
+#03 line    3 KILL    A=D4 F=84 BC=00D1 DE=694E HL=FDFE IX=4142 IY=0140 SP=F08C VT=02 (HL)=f7014241c9c9c9c9 DAC=0000000000000000
+#04 line    4 NAME    A=D3 F=80 BC=00FD DE=694E HL=FDF9 IX=413C IY=0140 SP=F08C VT=02 (HL)=f7013c41c9f70142 DAC=0000000000000000
+#05 line    5 MKI     A=02 F=00 BC=0002 DE=49B5 HL=FE30 IX=4118 IY=0140 SP=F088 VT=02 (HL)=f7011841c9f7011e DAC=0000000000000000
+#06 line    6 CVI     A=02 F=00 BC=0002 DE=4FE9 HL=FE3F IX=412A IY=0140 SP=F082 VT=02 (HL)=f7012a41c9f70130 DAC=0000000000000000
+#07 line    7 COPY    A=D6 F=80 BC=00D6 DE=694E HL=FE08 IX=416C IY=0140 SP=F08C VT=02 (HL)=f7016c41c9c9c9c9 DAC=0000000000000000
+SCREEN
+  FILES                                 
+  Illegal function call                 
+  ZB                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  ZB                                    
+  KILL "A"                              
+  Illegal function call                 
+  ZB                                    
+  NAME "A" AS "B"                       
+  Illegal function call                 
+  ZB                                    
+  A$=MKI$(1)                            
+  Illegal function call                 
+  ZB                                    
+  PRINT CVI("AB")                       
+  Illegal function call                 
+  ZB                                    
+  COPY "A" TO "B"                       
+  Illegal function call                 
+  ZB                                    
+  OPEN "A" FOR OUTPUT AS 1              
+                                        
+  color  auto   goto   list   run       
+
+

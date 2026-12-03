@@ -78,6 +78,10 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
+    "xfbhook.py":
+        "D-FOREIGNBASIC (2026-12-03): its own cartridge claims the Disk BASIC hooks on a DISKLESS Philips VG-8020 "
+        "(or zerobas's REPACK_NODISK) -- no disk ROM present is the method: the drive verbs it types reach OUR "
+        "handlers, never a drive",
     "frenrefuse_edit.py":
         "a ROM edit script (D-BDOSCARRY, 2026-12-02): `FILES` is inside the asm COMMENT it inserts "
         "(it cites docs/bdos/FILES.md), never typed at a machine",

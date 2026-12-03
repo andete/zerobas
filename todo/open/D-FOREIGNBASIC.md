@@ -60,4 +60,71 @@
           this host: D-P1NONEXP's COPY ran there byte-identical.
         ➡️ NEXT: per Disk BASIC hook, its entry state on the reference (registers, the text pointer and the cells it
           names -- NO stack word that is a ROM address: that is a reference PC), against what our handler assumes.
+      📏 **HOOK ENTRY, MS-BASIC vs zerobas (2026-12-03)** -- scratchpad/xfbhook.py: a cartridge of OUR OWN claims the 26
+        hooks hook_tab claims, each entry logs the registers, VALTYP, DAC and (HL..+7) when HL is RAM, then RETURNS
+        (no stack word read, no ROM byte read). The same nine lines on both hosts:
+          VG-8020, no disk ([`AE_fbhook1.out`](../../scratchpad/AE_fbhook1.out)): STATEMENT hooks (FILE, KILL, NAME, COPY): HL = the text pointer past
+            the keyword (KBUF, $F420 / $F421), A = its next character (CHRGTR's). FUNCTION hooks (DSKF, MKI, CVI):
+            the argument EVALUATED -- VALTYP 2 with the integer in DAC+2, or 3 with the string descriptor's address
+            there. A plain return -> "Illegal function call", which BASIC prints through H.ERRP (it fires each
+            time). OPEN -> H.FOPEN, and the screen stops after it. H.RUNC fired ONCE, at the cold start -- not per
+            typed line (predicted per line: missed).
+          zerobas, REPACK_NODISK ([`AE_fbhook1_zb.out`](../../scratchpad/AE_fbhook1_zb.out)): EVERY hook entered with HL = the hook's own cell and A = a
+            token / selector; DAC empty, VALTYP 2 throughout; no H.ERRP; OPEN reaches no hook. (The "ZB" prompt
+            is zerobas's own, basic/repl.asm -- not RAM damage, as first suspected; the log moved to $9FE0..$A7FF
+            anyway, below both hosts' strings and stack, and the records came out the same.)
+        ➡️ So the gap is the whole convention, as the item said: zerobas must call the hooks MS-BASIC's way (text pointer
+          / evaluated DAC), and the handlers must answer that way -- including how a handled statement goes back to
+          BASIC without the "Illegal function call" a plain return gets.
+      📏 **HOW A STATEMENT HOOK FINISHES on the VG-8020 (2026-12-03)** -- xfbhook.py `--finish N`: our H.FILE handler,
+        entered through the hook's CALLF, DROPS N stack words from its entry SP (never reading them), puts page 1 back
+        on BASIC's slot (`in a,($A8) / and $F3 / out`), HL := its entry HL (the statement's end), EI, `jp $4601`
+        (NEWSTT, MSX2 TH ch.2). Direct mode is blind to it -- every N from 0 to 8 shows a clean "Ok", the prompt
+        resets the stack ([`AE_fbfin_all.out`](../../scratchpad/AE_fbfin_all.out)) -- but only **N = 5** enters the second FILES with the first one's SP
+        (F094 both), and in a program `10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:PRINT "END"` N = 5 prints 1 2 3 END
+        where N = 4 and N = 6 stop at "NEXT without FOR" ([`AE_fbfin_loop.out`](../../scratchpad/AE_fbfin_loop.out); predicted: hit). So a handled
+        statement leaves by: SP := entry SP + 10, page 1 := BASIC, HL := past the statement, EI, NEWSTT.
+        (On a host whose BASIC slot is expanded, page 1 goes back by ENASLT / the slot tables, not one OUT.)
+      📏 **A FUNCTION HOOK (2026-12-03)** -- H.DSKF's handler: VALTYP := 2, DAC+2 := 777, drop N words, page 1 :=
+        BASIC, EI, a plain `ret`: only **N = 4** answers -- `PRINT DSKF(0)` 777, `PRINT DSKF(0)+1` 778, both DSKF
+        entries at SP F08A, no H.ERRP; N 0..3 "Illegal function call", 5 hangs, 6 prints 777 then "Syntax error"
+        ([`AE_fbdskf_all.out`](../../scratchpad/AE_fbdskf_all.out); predicted "some N in 1..4": hit). The statement exit's 5th word is the one this
+        `ret` consumes.
+      📏 **AN ERROR FROM A HANDLER (2026-12-03)** -- H.KILL's handler: drop 5, page 1 := BASIC, E := 53, `jp $406F`
+        (BASIC's error entry, MSX2 TH): "File not found" in direct mode; under `ON ERROR GOTO` ERR 53 ERL 10, and
+        RESUME goes on ([`AE_fbkill_err.out`](../../scratchpad/AE_fbkill_err.out); predicted: hit).
+      🧭 **THE THREE EXITS, MEASURED** -- a Disk BASIC handler under MS-BASIC, entered through its hook's CALLF, leaves
+        by (a) a statement: SP := entry + 10, page 1 := BASIC, HL := past it, EI, NEWSTT $4601; (b) a function: the
+        result in DAC / VALTYP, SP := entry + 8, page 1 := BASIC, EI, `ret`; (c) an error: page 1 := BASIC, E :=
+        the code, `jp $406F`. (The string side follows.)
+      📏 **A STRING RESULT (2026-12-03)** -- H.MKI's handler allocates with the PUBLISHED cells only: FRETOP ($F69B) -= 2,
+        the bytes there, a descriptor (len, address) at (TEMPPT) ($F678), TEMPPT += 3, DAC+2 := that descriptor,
+        VALTYP := 3, then exit (b): `A$=MKI$(258)` -> LEN 2, ASC 2, 1; `FOR I=1 TO 2000:B$=MKI$(I)+"X":NEXT` runs,
+        FRE("") 197 of 200 ([`AE_fbmki_str.out`](../../scratchpad/AE_fbmki_str.out); predicted: hit). BUT with no concatenation to collect the garbage --
+        `B$=MKI$(I)` alone, 2000 times -- the allocations run off the bottom of the string space: "Syntax error in
+        10" ([`AE_fbmki_nogc.out`](../../scratchpad/AE_fbmki_nogc.out); predicted: hit). So a handler that makes a string must check FRETOP against
+        STKTOP and, when short, have BASIC COLLECT -- and no collector entry is published. Candidate (published
+        interface only): CALBAS ($0159) into FRMEVL ($4C64) on a tokenised `FRE("")` in RAM -- FRE("") collects;
+        then retry, and "Out of string space" (14) if still short.
+        📏 MEASURED (2026-12-03, xfbhook.py `--gc`): FRE("")'s tokens read from a typed line in RAM ($8001: FF 8F 28 22
+        22 29 00; STKTOP $F0A0, FRETOP $F168 there). The MKI$-only loop now finishes, `2 198`; after `CLEAR 4` two
+        2-byte strings fit and the third answers "Out of string space", A$ / B$ intact ([`AE_fbmki_gc.out`](../../scratchpad/AE_fbmki_gc.out);
+        predicted: hit on all three). So a string-making handler needs only PUBLISHED entries: CALBAS, FRMEVL, ERROR
+        and the string cells.
+      📏 **A STRING ARGUMENT (2026-12-03)** -- H.CVI's handler reads its argument through DAC+2 (a descriptor: length,
+        address) and answers the first two bytes as an integer, exit (b): `PRINT CVI("AB")` 16961 either way; but
+        `A$="AB":FOR I=1 TO 500:X=CVI(A$+""):NEXT` dies "String formula too complex in 10" unless the handler first
+        frees the temporary -- CALBAS into FRESTR ($67D0, MSX2 TH) -- and then runs to `16961 200`
+        ([`AE_fbcvi_plain.out`](../../scratchpad/AE_fbcvi_plain.out), [`AE_fbcvi_frestr.out`](../../scratchpad/AE_fbcvi_frestr.out); predicted: hit). A string argument is the HANDLER's to free.
+      📏 **FILES: IT STARTS AT H.PARD (2026-12-03)** -- `OPEN "A" FOR OUTPUT AS 1` with no device went to the cassette
+        (it answered Ok, and the line typed during it was lost -- not a hang); its H.NULO ($FE5D, our H_FOPEN) entry is
+        a file-buffer one ([`AE_fbopen1.out`](../../scratchpad/AE_fbopen1.out)). zerobas's disk ROM claims 26 hooks, the CF-3300 35: the other ten are
+        H.TIMI, H.GETP, H.NOFO, H.BINS, H.BINL, H.LOC, H.LOF, H.EOF, H.BAKU, H.PARD, H.NODE (docs/spec-basic-nodisk.md
+        5.2.2). With those claimed too ([`AE_fbopen2.out`](../../scratchpad/AE_fbopen2.out)): `OPEN "A:X" ...` and `BLOAD "A:X"` both enter **H.PARD**
+        first -- HL = the name's text (`A:X"`), A = 3, its length -- and a plain return is "Bad file name" (56);
+        LOF(1) / EOF(1) answer "File not OPEN" before any hook (predicted "PARD first, HL on the name": hit).
+        ➡️ NEXT: what BASIC wants back from H.PARD (the device code, FILNAM $F866, HL past the name -- each a
+          separating case), then H.NODE / H.GETP / H.NOFO along OPEN. Then the design: one handler set on this
+          convention, and zerobas BASIC calling its hooks this way.
+
 

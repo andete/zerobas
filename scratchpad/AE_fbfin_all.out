@@ -1,0 +1,153 @@
+== N=0
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F08A VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=1
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F08C VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=2
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F08E VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=3
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F090 VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=4
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F092 VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=5
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=6
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F096 VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=7
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F098 VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    
+== N=8
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 2', 'MARK 3 3', 'MARK end 3']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)
+#01 line    0 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F094 VT=03 (HL)
+#02 line    2 FILE    A=00 F=44 BC=6C2F DE=399B HL=F420 IX=4148 IY=0144 SP=F09A VT=03 (HL)
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  FILES                                 
+  Ok                                    
+  PRINT 2                               
+   2                                    
+  Ok                                    
+  FILES                                 
+  Ok                                    

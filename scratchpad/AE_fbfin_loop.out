@@ -1,0 +1,21 @@
+== N=4
+  Ok                                    
+  10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:P 
+  RINT "END"                            
+  RUN                                   
+   1                                    
+  NEXT without FOR in 10                
+== N=5
+  Ok                                    
+  10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:P 
+  RINT "END"                            
+  RUN                                   
+   1  2  3 END                          
+  Ok                                    
+== N=6
+  Ok                                    
+  10 FOR I=1 TO 3:FILES:PRINT I;:NEXT:P 
+  RINT "END"                            
+  RUN                                   
+   1                                    
+  NEXT without FOR in 10                

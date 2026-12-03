@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""D-FOREIGNBASIC (2026-12-03): what a Disk BASIC hook is entered with under a host BASIC -- black box, our own code.
+A 16 KB cartridge of our own (assembled here) claims the hooks zerobas's disk ROM claims (disk/kernel.asm hook_tab),
+each with the standard 5-byte CALLF stub; every entry logs the hook's id, AF / BC / DE / HL / IX / IY / SP, VALTYP
+($F663), 8 bytes at HL (ONLY when HL is RAM, >= $8000: no ROM byte is read) and DAC ($F7F6, 8 B), then RETURNS. No
+stack word is read (one may be a reference PC). The typed lines run, and the log and the screen are printed.
+  python3 -u scratchpad/xfbhook.py [--machine Philips_VG_8020] --line 'FILES' --line 'PRINT DSKF(0)' ...
+CLEAN-ROOM: the hook cells, CALLF, VALTYP and DAC are the MSX2 Technical Handbook's published interface."""
+import argparse
+import os
+import subprocess
+import tempfile
+
+HOOKS = [("DSKF", 0xFE12), ("MKI", 0xFE30), ("MKS", 0xFE35), ("MKD", 0xFE3A), ("CVI", 0xFE3F), ("CVS", 0xFE44),
+         ("CVD", 0xFE49), ("NAME", 0xFDF9), ("KILL", 0xFDFE), ("FILE", 0xFE7B), ("LSET", 0xFE21), ("RSET", 0xFE26),
+         ("FIELD", 0xFE2B), ("DSKO", 0xFDEF), ("DSKI", 0xFE17), ("COPY", 0xFE08), ("ERRP", 0xFEFD), ("FORM", 0xFFAC),
+         ("SYST", 0xFDF4), ("CHOUT", 0xFE85), ("CHCLOSE", 0xFE62), ("DGET", 0xFE80), ("CHIN", 0xFE8A),
+         ("PHYD", 0xFFA7), ("RUNC", 0xFECB), ("FOPEN", 0xFE5D),
+         # the CF-3300's other claims (docs/spec-basic-nodisk.md 5.2.2, names from the MSX2 TH table)
+         ("GETP", 0xFE4E), ("NOFO", 0xFE58), ("BINS", 0xFE71), ("BINL", 0xFE76), ("LOC", 0xFE99), ("LOF", 0xFE9E),
+         ("EOF", 0xFEA3), ("BAKU", 0xFEAD), ("PARD", 0xFEB2), ("NODE", 0xFEB7)]
+LOG, CNT, REC = 0xA000, 0x9FFF, 0x9FE0   # 64 records x 32 B; the count; the scratch record (15 B) -- below both hosts' strings and stack, above a typed-lines-only program (2026-12-03: $D000 was zerobas RAM)
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--machine", default="Philips_VG_8020")
+ap.add_argument("--line", action="append", default=[])
+ap.add_argument("--skip", action="append", default=[], help="a hook name NOT to claim")
+ap.add_argument("--at", type=float, default=12.0)
+ap.add_argument("--step", type=float, default=4.0)
+ap.add_argument("--finish", type=int, default=-1, help="H.FILE only: after the record, drop N stack words, page 1 := "
+                "slot 0, HL := the entry HL, EI, jp NEWSTT ($4601, MSX2 TH) -- the words are never READ")
+ap.add_argument("--fhook", default="FILE", help="the hook --finish applies to")
+ap.add_argument("--fmode", default="newstt", choices=("newstt", "ret", "error"), help="newstt: jp $4601; ret: a plain ret; error: E := --err, jp $406F (ERROR, MSX2 TH)")
+ap.add_argument("--err", type=int, default=53)
+ap.add_argument("--dac-str", default=None, help="before leaving: a string of these HEX bytes -- FRETOP -= len, the bytes "
+                "there, a descriptor (len, addr) at (TEMPPT), TEMPPT += 3, DAC+2 := it, VALTYP := 3 (published cells)")
+ap.add_argument("--gc", action="store_true", help="--dac-str: when FRETOP - len < STKTOP, CALBAS ($0159) into FRMEVL "
+                "($4C64) on a tokenised FRE(\"\") in RAM (FF 8F 28 22 22 29 00, read from a typed line), then again; "
+                "still short -> error 14 via $406F")
+ap.add_argument("--cvi", action="store_true", help="the CVI answer: the string argument's first two bytes as an "
+                "integer (DAC+2 = its descriptor), VALTYP := 2")
+ap.add_argument("--frestr", action="store_true", help="--cvi: first CALBAS ($0159) into FRESTR ($67D0, MSX2 TH)")
+ap.add_argument("--dac-int", type=int, default=None, help="before leaving: VALTYP := 2, DAC+2 := this integer")
+a = ap.parse_args()
+hooks = [h for h in HOOKS if h[0] not in a.skip]
+
+asm = [f"LOG equ ${LOG:04X}", f"CNT equ ${CNT:04X}", f"REC equ ${REC:04X}", "VALTYP equ $F663", "DAC equ $F7F6",
+       "  org $4000", '  db "AB"', "  dw init", "  ds 12, 0",
+       "init:", "  xor a", "  ld (CNT), a",
+       "  in a, ($A8)", "  rrca", "  rrca", "  and 3", "  ld c, a        ; our slot (slot 1, not expanded on this host)"]
+for i, (name, cell) in enumerate(hooks):
+    asm += [f"  ld hl, ${cell:04X}", f"  ld de, e{i}", "  call claim"]
+asm += ["  ret",
+        "claim:", "  ld (hl), $F7", "  inc hl", "  ld (hl), c", "  inc hl", "  ld (hl), e", "  inc hl", "  ld (hl), d",
+        "  inc hl", "  ld (hl), $C9", "  ret"]
+for i, (name, cell) in enumerate(hooks):
+    asm += [f"e{i}:", "  push af", f"  ld a, {i}", "  jp rec"]
+asm += ["rec:",
+        "  ld (REC), a", "  pop af", "  ld (REC + 7), hl", "  push af", "  pop hl", "  ld (REC + 1), hl",
+        "  ld (REC + 3), bc", "  ld (REC + 5), de", "  ld (REC + 9), ix", "  ld (REC + 11), iy", "  ld (REC + 13), sp",
+        "  ld a, (CNT)", "  cp 64", "  jr nc, rdone",
+        "  ld l, a", "  ld h, 0", "  add hl, hl", "  add hl, hl", "  add hl, hl", "  add hl, hl", "  add hl, hl",
+        "  ld de, LOG", "  add hl, de", "  ex de, hl", "  inc a", "  ld (CNT), a",
+        "  ld hl, REC", "  ld bc, 15", "  ldir",
+        "  ld a, (VALTYP)", "  ld (de), a", "  inc de",
+        "  ld hl, (REC + 7)", "  ld a, h", "  cp $80", "  jr c, rnoram", "  ld bc, 8", "  ldir", "  jr rdac",
+        "rnoram:", "  ld b, 8", "  xor a", "rz:", "  ld (de), a", "  inc de", "  djnz rz",
+        "rdac:", "  ld hl, DAC", "  ld bc, 8", "  ldir",
+        "rdone:"] + ([f"  ld a, (REC)", f"  cp {[h[0] for h in hooks].index(a.fhook)}", "  jr z, fin"] if a.finish >= 0 else []) + [
+        "  ld bc, (REC + 3)", "  ld de, (REC + 5)", "  ld hl, (REC + 1)", "  push hl", "  pop af",
+        "  ld hl, (REC + 7)", "  ret"]
+if a.finish >= 0:
+    # the trampoline runs from RAM ($9F00): it switches page 1, which holds this code
+    asm += ["fin:", "  ld hl, tramp", "  ld de, $9F00", "  ld bc, tramp_end - tramp", "  ldir", "  jp $9F00",
+            "tramp:", "  ld hl, (REC + 13)", f"  ld de, {2 * a.finish}", "  add hl, de", "  ld sp, hl",
+            "  in a, ($A8)", "  and $F3", "  out ($A8), a", "  ld hl, (REC + 7)", "  ei",
+            {"newstt": "  jp $4601", "ret": "  ret", "error": f"  ld e, {a.err}\n  jp $406F"}[a.fmode], "tramp_end:"]
+    if a.dac_str is not None:
+        bs = bytes.fromhex(a.dac_str)
+        i = asm.index("fin:") + 1
+        gc = []
+        if a.gc:
+            gc = ["  call room", "  jr nc, haveroom",
+                  "  ld hl, fretxt", "  ld de, $9F40", "  ld bc, 7", "  ldir",
+                  "  ld hl, $9F40", "  ld ix, $4C64", "  call $0159",
+                  "  call room", "  jr nc, haveroom",
+                  "  ld hl, errtail", "  ld de, $9F50", "  ld bc, 12", "  ldir",
+                  "  ld hl, (REC + 13)", "  ld de, 10", "  add hl, de", "  ld sp, hl", "  jp $9F50",
+                  "haveroom:"]
+            asm += ["room:", "  ld hl, ($F69B)", f"  ld de, -{len(bs)}", "  add hl, de", "  ld de, ($F674)",
+                    "  or a", "  sbc hl, de", "  ret      ; Cy: FRETOP - len < STKTOP",
+                    "fretxt:", "  db $FF, $8F, $28, $22, $22, $29, 0",
+                    "errtail:   ; runs at $9F50: page 1 := BASIC, EI, E := 14, jp $406F (12 B)",
+                    "  db $DB, $A8, $E6, $F3, $D3, $A8, $FB, $1E, 14, $C3, $6F, $40"]
+        asm[i:i] = gc + ["  ld hl, ($F69B)", f"  ld de, -{len(bs)}", "  add hl, de", "  ld ($F69B), hl",
+                    "  push hl", "  ex de, hl", "  ld hl, sbytes", f"  ld bc, {len(bs)}", "  ldir", "  pop de",
+                    "  ld hl, ($F678)", f"  ld (hl), {len(bs)}", "  inc hl", "  ld (hl), e", "  inc hl", "  ld (hl), d",
+                    "  inc hl", "  ld de, ($F678)", "  ld ($F678), hl", "  ld (DAC + 2), de",
+                    "  ld a, 3", "  ld (VALTYP), a"]
+        asm += ["sbytes:"] + [f"  db {b}" for b in bs]
+    if a.cvi:
+        i = asm.index("fin:") + 1
+        asm[i:i] = ["  ld hl, (DAC + 2)", "  push hl"] + (["  ld ix, $67D0", "  call $0159"] if a.frestr else []) + [
+                    "  pop hl", "  inc hl", "  ld e, (hl)", "  inc hl", "  ld d, (hl)", "  ex de, hl",
+                    "  ld e, (hl)", "  inc hl", "  ld d, (hl)", "  ld (DAC + 2), de", "  ld a, 2", "  ld (VALTYP), a"]
+    if a.dac_int is not None:
+        i = asm.index("fin:") + 1
+        asm[i:i] = ["  ld a, 2", "  ld (VALTYP), a", f"  ld hl, {a.dac_int}", "  ld (DAC + 2), hl"]
+asm += ["  ds $8000 - $, $FF"]
+tmp = tempfile.mkdtemp(prefix="xfbhook_")
+src, rom, tcl, out = (os.path.join(tmp, n) for n in ("h.asm", "h.rom", "s.tcl", "out.txt"))
+open(src, "w").write("\n".join(asm) + "\n")
+r = subprocess.run(["pasmo", src, rom], capture_output=True, text=True)
+if r.returncode:
+    raise SystemExit("pasmo: " + r.stderr + r.stdout)
+t = a.at
+tl = ["set renderer none", "set sound_driver null", "set throttle off", f'set ::f [open "{out}" w]', 'fconfigure $::f -translation binary']
+for k, ln in enumerate(a.line):
+    esc = ln.replace("\\", "\\\\").replace("$", "\\$").replace('"', '\\"').replace("[", "\\[")
+    tl.append(f'after time {t - 0.5} {{ puts $::f "MARK {k} [debug read memory 0x{CNT:04X}]" }}')
+    tl.append(f'after time {t} {{ type "{esc}\\r" }}')
+    t += a.step
+tl.append(f'after time {t} {{ puts $::f "MARK end [debug read memory 0x{CNT:04X}]"; '
+          f'puts $::f "LOG [debug read_block memory 0x{LOG:04X} 2048]"; puts $::f "SCREEN"; puts $::f [get_screen]; '
+          f'close $::f; exit }}')
+open(tcl, "w").write("\n".join(tl) + "\n")
+cmd = ["/opt/homebrew/bin/openmsx", "-machine", a.machine, "-cart", rom, "-script", tcl]
+print(" ".join(cmd))
+subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+txt = open(out, "rb").read()
+marks, logb, screen = [], b"", ""
+for line in txt.split(b"\n"):
+    if line.startswith(b"MARK"):
+        marks.append(line.decode())
+i = txt.index(b"LOG ") + 4
+j = txt.index(b"\nSCREEN\n")
+logb = txt[i:j]
+screen = txt[j + 8:].decode("latin1")
+cnt = int(marks[-1].split()[-1])
+bounds = [(int(m.split()[2]), m.split()[1]) for m in marks]
+print("MARKS", marks)
+for n in range(min(cnt, 64)):
+    r = logb[32 * n:32 * n + 32]
+    line_no = max([k for c, k in bounds if c <= n and k != "end"] or ["boot"], key=lambda x: (x != "boot", x))
+    w = lambda o: r[o] | r[o + 1] << 8  # noqa: E731
+    print(f"#{n:02d} line {line_no:>4} {hooks[r[0]][0]:<7} A={r[2]:02X} F={r[1]:02X} BC={w(3):04X} DE={w(5):04X} "
+          f"HL={w(7):04X} IX={w(9):04X} IY={w(11):04X} SP={w(13):04X} VT={r[15]:02X} (HL)={r[16:24].hex()} "
+          f"DAC={r[24:32].hex()}")
+print("SCREEN")
+print(screen)

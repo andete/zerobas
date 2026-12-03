@@ -1,0 +1,37 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_g57l18gn/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_g57l18gn/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 3', 'MARK 2 4', 'MARK 3 5', 'MARK 4 6', 'MARK 5 8', 'MARK end 8']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    0 KILL    A=22 F=22 BC=7C25 DE=39D5 HL=F421 IX=4142 IY=0122 SP=F094 VT=03 (HL)=2241220000000000 DAC=00007af600000000
+#02 line    0 ERRP    A=00 F=44 BC=0035 DE=0035 HL=3D75 IX=4172 IY=0144 SP=F096 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#03 line    1 RUNC    A=00 F=44 BC=0000 DE=801E HL=0000 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#04 line    2 RUNC    A=00 F=44 BC=0000 DE=802E HL=0000 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#05 line    3 RUNC    A=00 F=44 BC=0000 DE=803D HL=0000 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#06 line    4 RUNC    A=00 F=44 BC=479E DE=3941 HL=F420 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=00000041434b223a DAC=00007af600000000
+#07 line    4 KILL    A=22 F=22 BC=7C25 DE=39D5 HL=8011 IX=4142 IY=0122 SP=F094 VT=03 (HL)=2241223a9120224e DAC=00007af600000000
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  KILL "A"                              
+  File not found                        
+  Ok                                    
+  10 ON ERROR GOTO 100:KILL "A":PRINT " 
+  NO":END                               
+  100 PRINT ERR;ERL:RESUME 110          
+  110 PRINT "BACK":END                  
+  RUN                                   
+   53  10                               
+  BACK                                  
+  Ok                                    
+  PRINT 7                               
+   7                                    
+  Ok                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+  color  auto   goto   list   run       
+
+

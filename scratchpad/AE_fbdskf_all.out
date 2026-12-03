@@ -1,0 +1,73 @@
+== N=0
+#01 line    0 DSKF  28 SP=F08A 
+#03 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  Ok                                    
+  PRINT DSKF(0)+1                       
+  Illegal function call                 
+  Ok                                    
+  PRINT 5                               
+   5                                    
+== N=1
+#01 line    0 DSKF  28 SP=F08A 
+#03 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  Ok                                    
+  PRINT DSKF(0)+1                       
+  Illegal function call                 
+  Ok                                    
+  PRINT 5                               
+   5                                    
+== N=2
+#01 line    0 DSKF  28 SP=F08A 
+#03 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  Ok                                    
+  PRINT DSKF(0)+1                       
+  Illegal function call                 
+  Ok                                    
+  PRINT 5                               
+   5                                    
+== N=3
+#01 line    0 DSKF  28 SP=F08A 
+#03 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+  Illegal function call                 
+  Ok                                    
+  PRINT DSKF(0)+1                       
+  Illegal function call                 
+  Ok                                    
+  PRINT 5                               
+   5                                    
+== N=4
+#01 line    0 DSKF  28 SP=F08A 
+#02 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+   777                                  
+  Ok                                    
+  PRINT DSKF(0)+1                       
+   778                                  
+  Ok                                    
+  PRINT 5                               
+   5                                    
+== N=5
+== N=6
+#01 line    0 DSKF  28 SP=F08A 
+#03 line    1 DSKF  28 SP=F08A 
+  Ok                                    
+  PRINT DSKF(0)                         
+   777                                  
+  Syntax error                          
+  Ok                                    
+  PRINT DSKF(0)+1                       
+   777                                  
+  Syntax error                          
+  Ok                                    

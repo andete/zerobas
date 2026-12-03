@@ -1,0 +1,44 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -cart /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_tpenvv1z/h.rom -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbhook_tpenvv1z/s.tcl
+MARKS ['MARK 0 1', 'MARK 1 2', 'MARK 2 3', 'MARK 3 15', 'MARK end 15']
+#00 line boot RUNC    A=00 F=44 BC=0004 DE=FCC5 HL=8003 IX=41A2 IY=0144 SP=F094 VT=03 (HL)=00ffff0000ffff00 DAC=00007af600000000
+#01 line    0 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F08A VT=03 (HL)=0000000000000000 DAC=00007af600000000
+#02 line    1 RUNC    A=00 F=44 BC=0000 DE=8032 HL=0000 IX=41A2 IY=0144 SP=F094 VT=02 (HL)=0000000000000000 DAC=4516f40100000000
+#03 line    2 RUNC    A=00 F=44 BC=479E DE=3941 HL=F420 IX=41A2 IY=0144 SP=F094 VT=02 (HL)=0000004142223a82 DAC=4516f40100000000
+#04 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=43507af600000000
+#05 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=41207df600000000
+#06 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=413080f600000000
+#07 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=414083f600000000
+#08 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=415086f600000000
+#09 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=416089f600000000
+#10 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=41708cf600000000
+#11 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=41808ff600000000
+#12 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=419092f600000000
+#13 line    2 CVI     A=4E F=28 BC=3966 DE=4E99 HL=7C66 IX=412A IY=0128 SP=F06D VT=03 (HL)=0000000000000000 DAC=421095f600000000
+#14 line    2 ERRP    A=00 F=44 BC=0010 DE=0010 HL=3D75 IX=4172 IY=0144 SP=F07D VT=03 (HL)=0000000000000000 DAC=421198f600000000
+SCREEN
+  MSX BASIC version 1.0                 
+  Copyright 1983 by Microsoft           
+  28815 Bytes free                      
+  Ok                                    
+  PRINT CVI("AB")                       
+   16961                                
+  Ok                                    
+  10 A$="AB":FOR I=1 TO 500:X=CVI(A$+"" 
+  ):NEXT:PRINT X;FRE("")                
+  RUN                                   
+  String formula too complex in 10      
+  Ok                                    
+  PRINT FRE("")                         
+   200                                  
+  Ok                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+  color  auto   goto   list   run       
+
+
