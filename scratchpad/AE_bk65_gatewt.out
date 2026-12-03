@@ -1,0 +1,14 @@
+GATEWT da5dd7a8: worktree /Users/joost/projects/zerobas-gate, tier scoped
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (5 s)
+--- knives: python3 -u scratchpad/kwknife.py --all
+--- knives: rc=0 (181 s)
+--- fn knives: python3 -u scratchpad/kwknife.py --allfn
+--- fn knives: rc=0 (96 s)
+tape corpus SKIPPED: no main-ROM tree changed (Joost 2026-11-27: the tape corpus only then)
+--- tier sheet (against the re-pinned knives): make -s tiers-md
+--- tier sheet (against the re-pinned knives): rc=0 (34 s)
+TRACKED FILES MOVED by the knives / corpus (amend the commit with /Users/joost/projects/zerobas/scratchpad/gate_wt/da5dd7a8.changed/* before the push): docs/tier-status.md scratchpad/kwknife-connected.json
+--- gate SCOPED: make -s gates-scoped
+--- gate SCOPED: rc=0 (314 s)
+GATEWT da5dd7a8 GREEN
