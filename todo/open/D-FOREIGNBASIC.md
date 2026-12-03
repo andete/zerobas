@@ -228,3 +228,13 @@
         CVS ...), USR, the published entry points (FRMEVL ...) -- with zerobas's binary float core unchanged inside.
         FRMEVL ($4C64, step 1c) needs all three: an instruction starts exactly at $4C64 and the 5 B pad before $4EF8 is
         exactly a `jr` + the pinned `jp`.
+      ✅ **STEP 1c DONE (2026-12-03): FRMEVL at $4C64** (basic/expr.asm: eff_chain `jr`s over the pinned `jp zb_frmevl`, the
+        $4EF8 region's 5 B exactly; zb_frmevl in the $6CF3 pad, basic/files.asm, 254 -> 179 B; scratchpad/frmevl_edit.py):
+        HL = the text in, HL past the expression out, the value in DAC / VALTYP in the reference's shapes (Joost's
+        interface ruling) -- USR's D-ADDR29 marshalling: a whole-expression string -> DAC+2 = its descriptor, VALTYP 3;
+        otherwise ev_logic with FACTYP reset to 2 first (as eval), an integer at DAC+2 with DAC+0..1 = 0, a float the
+        whole DAC (zerobas's FAC is DAC and already BCD -- my "binary floats" in the question to Joost was WRONG).
+        MEASURED (xfbhook.py `--frmevl-text`, a handler CALBAS-ing $4C64 on RAM text): `3*4` VALTYP 2, DAC 00 00 0C 00,
+        HL at the end; `"AB"+"C"` VALTYP 3, DAC+2 = $F67A; `1.5` VALTYP 4, DAC 41 15 00 00 -- byte for byte the
+        VG-8020's ([`AE_frmevl_both.out`](../../scratchpad/AE_frmevl_both.out); predicted: hit, but the integer missed on the first build: ev_logic writes
+        FACTYP only for a non-integer, so a stale 8 stood -- set_factyp2 first).

@@ -980,6 +980,50 @@ bh_store:
                 jp      nc,bh_himem         ; NC: HIMEM := the ceiling
                 ex      de,hl               ; C: keep the HIMEM the disk ROM lowered
                 jp      bh_himem
+; zb_frmevl -- FRMEVL ($4C64, basic/expr.asm) for code outside BASIC: HL = the text in; out: HL past the expression,
+; the value in DAC typed by VALTYP ($F663 = FACTYP) in the reference's shapes -- a string: DAC+2 = its [len][address]
+; descriptor, VALTYP 3 (only when the string IS the expression: anything after it but an end -- `"A"="B"` -- is the
+; numeric path from the start, as ev_usr does); a number: ev_logic's FACTYP, an integer at DAC+2 with DAC+0..1 = 0, a
+; float already the whole DAC (FAC is DAC, BCD). IX kept. Clobbers A, BC, DE. (D-FOREIGNBASIC step 1c, 2026-12-03)
+zb_frmevl:
+                push    ix
+                push    hl
+                pop     ix
+                push    ix                  ; the expression's start
+                call    str_eval_ix         ; CF = a string, HL past it
+                jr      nc,zf_num
+                push    hl
+                pop     ix
+                call    ev_sp               ; A = the byte after it
+                or      a
+                jr      z,zf_str
+                cp      ':'
+                jr      z,zf_str
+                cp      ','
+                jr      z,zf_str
+                cp      ')'
+                jr      nz,zf_num           ; more: a comparison or the like -- the numeric way
+zf_str:
+                pop     af                  ; drop the start
+                ld      de,(STRPTR)
+                ld      (DAC+2),de          ; the descriptor's address
+                ld      a,3
+                ld      (FACTYP),a          ; VALTYP 3
+                jr      zf_out
+zf_num:
+                pop     ix                  ; back to the start
+                call    set_factyp2         ; as eval: ev_logic writes FACTYP only for a non-integer
+                call    ev_logic            ; DE = the value, FACTYP its type
+                call    factyp_is2          ; Z iff an integer
+                jr      nz,zf_out           ; a float is already in DAC
+                ld      hl,0
+                ld      (DAC),hl
+                ld      (DAC+2),de
+zf_out:
+                push    ix
+                pop     hl                  ; HL past the expression
+                pop     ix
+                ret
 ; zb_error -- ERROR ($406F, basic/interp.asm) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
 ; takes A. Never returns.
 zb_error:

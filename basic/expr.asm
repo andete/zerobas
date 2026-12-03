@@ -548,6 +548,13 @@ eff_chain:
                 jp      z,ev_f_neg
                 cp      PLUS_TOKEN          ; unary plus (D-UNARYPLUS)
                 jr      z,ev_f_pos          ; just above ev_f, falls into it
+                jr      ec_paren            ; (over FRMEVL's pinned entry)
+                ; D-FOREIGNBASIC step 1c (2026-12-03): FRMEVL, MS-BASIC's published expression evaluator (MSX2 TH
+                ; ch.2), for code outside BASIC -- a Disk BASIC handler evaluates its arguments through it. zb_frmevl
+                ; (basic/files.asm) hands back the reference's DAC / VALTYP shapes.
+                ds      $4C64 - $, $00
+frmevl_ent:     jp      zb_frmevl           ; $4C64
+ec_paren:
                 cp      '('
                 jp      z,ev_f_paren
                 cp      PEEK_PREFIX         ; $FF -> PEEK / VPEEK / INP function token
