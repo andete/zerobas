@@ -434,3 +434,34 @@
         HL = DISK_FCB_DRV (this ROM's claim) with a 0 written there; the `ei` added this morning went again to pay for it
         (the cartridge's exit has none and BASIC's keyboard works after it). MEASURED (scratchpad/AE_errtexts_vgzb.out):
         the VG-8020 + this disk ROM prints all twelve in direct mode, the next lines run.
+      🧭 **JOOST 2026-12-03 -- MKI$ / MKS$ / MKD$ (and CVx) ON A FOREIGN BASIC: "leave for now, investigate further how
+        the seam works on a real system later".** The question put: MS-BASIC publishes no string allocator (MSX2 TH ch. 2
+        lists CHRGTR, FRMEVL, FRMQNT, GETBYT, FRESTR, PTRGET, NEWSTT, READYR), and "this should not add more
+        duplication" (Joost) rules out a second allocator in the disk ROM. Options weighed: BASIC builds the string
+        through FRMEVL on a generated `CHR$(..)+..` (no second allocator, slower), or direct string-space writes through
+        FRETOP / TEMPPT (a second allocator: refused). ➡️ PARKED: first measure, black box, how a reference disk ROM's
+        MKx$ meets MS-BASIC at that seam (H.MKI entered with VALTYP 2 / the value in DAC -- scratchpad/AE_fbhook1.out;
+        what string state comes back, which work-area cells move). Next in this item meanwhile: DSKI$ / DSKO$, FORMAT.
+      🔍 **THE DISK ROM'S BANNER LINE IS MISSING ON A FOREIGN BASIC (Joost 2026-12-03, after booting the VG-8020 + this disk
+        ROM: "it doesn't tell that it is running disk basic like reference does").** A reference disk ROM prints its own
+        line during BASIC's start, after "Bytes free": `Disk BASIC version 1.0` on the CF-3300 and the NMS 1200
+        (scratchpad/AE_bfiles.out's screens). Ours prints `zerobas Disk BASIC` only because zerobas's main CALSLTs the
+        private entry $7F7C after its banner (basic/interp.asm); MS-BASIC never calls it. 🧭 **JOOST: "Don't invent a
+        way please, measure and comply only."** ➡️ MEASURE (black box, the VG-8020 + NMS 1200 and the CF-3300): WHEN the
+        reference's line appears relative to BASIC's banner and which hook cell BASIC enters around it (a breakpoint on
+        the RAM hook cells, a VRAM sample per step -- never a reference PC); then do exactly that, with the reference's
+        TEXT (`Disk BASIC version 1.0`, replacing zerobas's own `zerobas Disk BASIC` -- D-DOSBASIC's choice yields to
+        this ruling).
+      📏 **MEASURED: HOW THE REFERENCE PRINTS ITS LINE (2026-12-03, scratchpad/xbanner.py; the VG-8020 + NMS 1200 --
+        scratchpad/AE_banner_nms_all.out, AE_banner_nms_ret12.37.out, AE_banner_nms_ret12.71.out):** a breakpoint on every
+        hook CELL logs each entry with A (H.CHPU's A is the character), in a window around the banner. BASIC prints its
+        banner one character at a time through $FEE4 / $FEDF then H.CHPU; after "Bytes free" and its line break come
+        H.KEYI ($FD9A) and H.TIMI ($FD9F) -- ONE interrupt -- and then `Disk BASIC version 1.0` + CR LF through H.CHPU
+        ALONE (the BIOS's CHPUT, not BASIC's output path), and only then BASIC goes on ($FF48 .., H.RUNC $FECB, H.CLEA,
+        H.LOPD, H.STKE). The same with RETURN pressed at 12.00, 12.37 and 12.71 s (a shifted interrupt phase): the line
+        always follows the FIRST interrupt after BASIC's banner. So the reference disk ROM prints it from the interrupt
+        hooks (H.KEYI / H.TIMI -- one interrupt calls both; not separated). NOT YET SEPARATED: what tells it that BASIC's
+        banner is done (a work-area cell it watches? the first interrupt after BASIC enables them?) -- measure that
+        next (black box: vary the state BASIC is in at the first interrupt), then comply.
+        🧭 **TEXT (Joost 2026-12-03): "ZB Disk BASIC 1.0"** -- "it'd make the string smaller" (17 characters; the
+        reference's 22, ours today 18). On both BASICs, printed where the reference prints its line.

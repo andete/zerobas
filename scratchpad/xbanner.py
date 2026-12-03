@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""D-FOREIGNBASIC (2026-12-03, Joost: "measure and comply only"): WHEN does a reference disk ROM print its banner line
+(`Disk BASIC version 1.0`), relative to BASIC's own banner, and which hook cell is BASIC entering around it? A
+breakpoint on each start-up hook CELL (RAM, the MSX2 TH hook table -- the cell's address only, never where it leads)
+logs the machine time and whether "Bytes free" / "Disk BASIC" are already on the screen (VRAM name table, MSX1 screen 0).
+Black box: no reference ROM byte, no reference PC.
+    python3 -u scratchpad/xbanner.py [--ext Philips_NMS_1200] [--machine Philips_VG_8020]"""
+import argparse
+import os
+import subprocess
+import tempfile
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--machine", default="Philips_VG_8020")
+ap.add_argument("--ext", default="Philips_NMS_1200")
+ap.add_argument("--disk", default="disk/test720.dsk")
+a = ap.parse_args()
+HOOKS = {"RUNC": 0xFECB, "STKE": 0xFEDA, "CLEA": 0xFED0, "LOPD": 0xFED5, "ISFL": 0xFEDF, "READ": 0xFF07,
+         "INIP": 0xFDC7, "MAIN": 0xFF0C, "FINI": 0xFEE4, "ERRP": 0xFEFD, "PHYD": 0xFFA7, "FORM": 0xFFAC}
+tmp = tempfile.mkdtemp(prefix="xbanner_")
+dsk, tcl, out = (os.path.join(tmp, n) for n in ("a.dsk", "s.tcl", "o.txt"))
+open(dsk, "wb").write(open(a.disk, "rb").read())
+lines = ["set renderer none", "set sound_driver null", "set throttle off", f'set ::f [open "{out}" w]',
+         "proc ::scr {} { set v [debug read_block VRAM 0 960]; "
+         "return \"bytesfree=[expr {[string first {Bytes free} $v] >= 0}] diskbasic=[expr {[string first {Disk BASIC} $v] >= 0}]\" }"]
+ap2 = os.environ.get("XBANNER_ALL")                     # every hook cell $FDA4..$FFC9 (not KEYI / TIMI), window only
+if ap2:
+    t0, t1 = (float(x) for x in ap2.split(","))
+    for addr in range(0xFD9A, 0xFFCA, 5):
+        lines.append(f'debug set_bp 0x{addr:04X} {{[machine_info time] > {t0} && [machine_info time] < {t1}}} '
+                     f'{{puts $::f "HOOK {addr:04X} A=[format %02X [reg A]] t=[machine_info time] [::scr]"}}')
+else:
+    for name, addr in HOOKS.items():
+        lines.append(f'debug set_bp 0x{addr:04X} {{}} {{puts $::f "HOOK {name} t=[machine_info time] [::scr]"}}')
+lines += [f'after time {os.environ.get("XBANNER_RET", "12")} {{ type "\\r" }}',
+          'after time 25 { puts $::f "END t=[machine_info time] [::scr]"; close $::f; exit }']
+open(tcl, "w").write("\n".join(lines) + "\n")
+subprocess.run(["/opt/homebrew/bin/openmsx", "-machine", a.machine] + (["-ext", a.ext] if a.ext else []) +
+               ["-diska", dsk, "-script", tcl], capture_output=True, timeout=300)
+seen = []
+for ln in open(out).read().splitlines():
+    key = ln.split(" t=")[0] + ln.split("]")[-1] if False else ln
+    seen.append(ln)
+# collapse repeats of the same hook with the same screen state
+last = None
+for ln in seen:
+    sig = (ln.split(" t=")[0], ln.split(" ", 2)[-1])
+    if sig != last:
+        print(ln)
+    last = sig
