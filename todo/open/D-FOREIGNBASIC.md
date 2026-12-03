@@ -214,3 +214,17 @@
         through H.FILE's real entry HL is "Syntax error" on zerobas ([`AE_fbsavstk_zb.out`](../../scratchpad/AE_fbsavstk_zb.out)): zerobas still enters H.FILE
         with HL = the hook cell -- step 3's call-site change. (The probe now reads SCREEN 0's name table from VRAM:
         openMSX's get_screen threw "can't read u" on zerobas's machine.)
+      ✅ **STEP 1b DONE (2026-12-03): ERROR at $406F** (basic/interp.asm; scratchpad/error_edit.py): init jumps over the pinned
+        `jp zb_error` at the boundary before `call init_ext_roms`; zb_error (`ld a,e / jp raise_error`: MS-BASIC's code
+        comes in E, raise_error takes A) and init's TXTCEIL choice (init_ceil, moved out for the room) sit in the $6CF3
+        pin's pad (basic/files.asm; 283 -> 254 B). MEASURED on zerobas -- H.KILL's handler: page 1 := BASIC, E := 53,
+        `jp $406F`: "File not found" in direct mode, ON ERROR `53 10`, RESUME to BACK, as the VG-8020
+        ([`AE_fbkill_err_zb.out`](../../scratchpad/AE_fbkill_err_zb.out), [`AE_fbkill_err.out`](../../scratchpad/AE_fbkill_err.out); predicted: hit).
+      🧭 **JOOST 2026-12-03 -- MATCH THE REFERENCE AT THE INTERFACE:** asked how zerobas's private value conventions meet
+        the handlers ("We need to match the reference obviously?"), then, for floats, chose "BCD at the interface".
+        So: VALTYP at $F663 with the reference's codes (2 integer / 3 string / 4 single / 8 double) -- reversing D-REHOME's
+        REJECT for VALTYP (sysvars.inc) --; a string result as DAC+2 -> a [len][address] descriptor, the reference's
+        (D-STRPTRDAC); a number in DAC in the reference's BCD wherever outside code can see it -- hook calls (MKS$ /
+        CVS ...), USR, the published entry points (FRMEVL ...) -- with zerobas's binary float core unchanged inside.
+        FRMEVL ($4C64, step 1c) needs all three: an instruction starts exactly at $4C64 and the 5 B pad before $4EF8 is
+        exactly a `jr` + the pinned `jp`.

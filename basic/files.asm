@@ -966,6 +966,26 @@ evnf_rel:
                 push    hl                  ; [sentinel]
                 jp      cl_opnd_lo          ; NOT and a string comparison may begin it
 
+; init_ceil -- init's text-ceiling choice (MOVED here from basic/interp.asm by D-FOREIGNBASIC step 1b, 2026-12-03:
+; ERROR's pinned entry at $406F needed its 23 B in front of the READYR pin). The reasons are at its old site.
+init_ceil:
+                ld      hl,TXTMAX_NODISK
+                ld      de,(HIMEM)
+                ld      a,d
+                cp      high TXTMAX
+                jr      nc,bh_store         ; HIMEM not lowered: the diskless ceiling
+                ld      hl,TXTMAX           ; a disk ROM lowered it: the disk ceiling
+bh_store:
+                ld      (TXTCEIL),hl        ; (`ld` leaves the flags: CF still says)
+                jp      nc,bh_himem         ; NC: HIMEM := the ceiling
+                ex      de,hl               ; C: keep the HIMEM the disk ROM lowered
+                jp      bh_himem
+; zb_error -- ERROR ($406F, basic/interp.asm) for code outside BASIC: the code comes in E (MS-BASIC's), raise_error
+; takes A. Never returns.
+zb_error:
+                ld      a,e
+                jp      raise_error
+
     IF BASICINT_PINS
                 ds      $6CF3 - $, $00
 basicint_6cf3:

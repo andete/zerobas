@@ -207,6 +207,13 @@ init:
                 ; `init` never returns, so dropping the boot stack loses nothing live.
                 call    layout_from_himem
                 ld      sp,hl
+                jr      ie_go               ; (over ERROR's pinned entry)
+                ; D-FOREIGNBASIC step 1b (2026-12-03): ERROR, MS-BASIC's published error entry (MSX2 TH ch.2): E = the
+                ; code, page 1 = BASIC. A Disk BASIC handler raises its errors through it (measured on the VG-8020:
+                ; scratchpad/AE_fbkill_err.out). zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
+                ds      $406F - $, $00
+error_ent:      jp      zb_error            ; $406F
+ie_go:
                 call    init_ext_roms       ; run the boot-scan INITs C-BIOS skips
                 call    hrunc               ; D-NMSHOST: the cold start's H.RUNC, after the scan as on the VG-8020
                 ; a disk ROM that lowered HIMEM rebuilt the layout through H.RUNC (the NMS 1200; ours since D-DISKROMHOST 2b), or did not:
@@ -248,17 +255,8 @@ init:
                 ; CEILING (TXTCEIL): a disk ROM that lowered HIMEM means the disk
                 ; build's TXTMAX, otherwise the diskless one. (Equal until lever
                 ; (2) step (b) packs the disk-only tenants at the floor.)
-                ld      hl,TXTMAX_NODISK
-                ld      de,(HIMEM)
-                ld      a,d
-                cp      high TXTMAX
-                jr      nc,bh_store         ; HIMEM not lowered: the diskless ceiling
-                ld      hl,TXTMAX           ; a disk ROM lowered it: the disk ceiling
-bh_store:
-                ld      (TXTCEIL),hl        ; (`ld` leaves the flags: CF still says)
-                jr      nc,bh_himem         ; NC: HIMEM := the ceiling
-                ex      de,hl               ; C: keep the HIMEM the disk ROM lowered
-                jr      bh_himem            ; (over READYR's pinned jump)
+                jp      init_ceil           ; (basic/files.asm since D-FOREIGNBASIC step 1b: ERROR's pin
+                                            ; at $406F needed the room) -- back at bh_himem
                 ; 🏗️ D-CTLOUTPUT (Joost 2026-12-02: "Pin READYR at $409B"): READYR, MS-BASIC's published warm start
                 ; (MSX2 Technical Handbook ch. 2) -- back to the prompt from anywhere, the stack rebuilt. A disk ROM's ^C
                 ; under Disk BASIC leaves a program through it (the CF-3300's: scratchpad/AE_f37dbufin_fix1.out), and
