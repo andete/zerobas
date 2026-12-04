@@ -8,6 +8,7 @@ basic with e.g. a vg8020". Each row boots, on a fresh copy of disk/test720.dsk,
 
   ZB_FOREIGN_VG_8020     the Philips VG-8020 (its own MSX BASIC 1.0) + zerobas's disk ROM in slot 1
   REF_VG_8020_NMS_1200   the Philips VG-8020 + the Philips NMS 1200            (tools/install-foreign-machines.py)
+  National_CF-3300       for the rows in REF_FOR only: the disk interface ours implements (FORMAT's dialogue)
 
 answers the date prompt, clears the screen, types the row's lines and compares the WHOLE screen. The reference side
 is a fixed ROM pair, served by the reference cache after its first run (probe_refcache).
@@ -65,7 +66,11 @@ ROWS = [
                                                  # first run's XPASS, 2026-12-04): the menu that follows
     ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
 ]
-OPEN = {"format", "mki"}   # dski / dsko: slice B, 2026-12-04
+OPEN = {"mki"}   # dski / dsko: slice B; format: slice C (2026-12-04)
+# A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
+# dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
+# CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.
+REF_FOR = {"format": "National_CF-3300"}
 
 NORM = [(re.compile(r"ZB Disk BASIC 1\.0|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
         (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]
@@ -92,6 +97,8 @@ def run(machine: str, name: str, lines) -> str:
         cases, reset = [("direct", ['PRINT "[E]"'])], ("",)
     else:
         cases, reset = [("direct", list(lines))], ("", "CLS")
+        if name in REF_FOR:                             # the CF-3300 boots SCREEN 1: the scrape reads SCREEN 0
+            reset = ("", "SCREEN 0:WIDTH 40", "CLS")    # (both sides alike; scratchpad/AE_sliceC_fmtrow.out)
     r = omsx_repl.run_cases(machine, cases, batch=False, reset=reset, boot=14.0, step=1.5,
                             run_gap=20.0, diska=dsk)[0]
     return r or ""
@@ -112,7 +119,7 @@ def main() -> int:
         return 2
     fault = bad = 0
     for name, lines, anchor in rows:
-        ref, zb = run(REF, name, lines), run(ZB, name, lines)
+        ref, zb = run(REF_FOR.get(name, REF), name, lines), run(ZB, name, lines)
         if not ref.strip() or anchor not in ref:
             print(f"FAULT  {name}: the reference screen lacks {anchor!r} -- the row measured nothing")
             print("  ref: " + norm(ref).replace("\n", "\n       "))

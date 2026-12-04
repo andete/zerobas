@@ -84,6 +84,9 @@ ALLOW = {
     "sliceA_edit.py":
         "a ROM edit script (D-FOREIGNBASIC slice A, 2026-12-04): RUN\"AUTOEXEC.BAS is inside the asm it inserts "
         "(the hand-over's BUF text), never typed at a machine",
+    "sliceC_docs_edit.py":
+        "a docs edit script (D-FOREIGNBASIC slice C, 2026-12-04): DSKF is inside the item text it writes, "
+        "never typed at a machine",
     "sliceB_edit.py":
         "a ROM edit script (D-FOREIGNBASIC slice B, 2026-12-04): DSKI$ / DSKO$ / KILL are inside the asm comments "
         "it inserts, never typed at a machine",

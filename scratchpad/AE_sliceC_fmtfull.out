@@ -1,0 +1,43 @@
+⚠️  ZEROBAS_ECHOGUARD=off -- the delivery echo guard is DISABLED; a mangled line will be reported as a value.
+== format / ZB_FOREIGN_VG_8020
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  and strike a key when ready
+  Format complete
+  Ok
+  K
+  Syntax error
+  Ok
+  PRINT DSKF(0)
+   354
+  Ok
+  FILES
+  File not found
+  Ok
+  color   auto    goto    list    run
+== format / National_CF-3300
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  Strike a key when ready
+  Format complete
+  Ok
+  PRINT DSKF(0)
+   354
+  Ok
+  FILES
+  File not found
+  Ok
+  color   auto    goto    list    run
+refcache: 1 hit, 1 miss, 1 stored

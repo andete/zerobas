@@ -1964,7 +1964,9 @@ rnd_tab:
                 ret
 
 ; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, 82 bytes
-; with the $00. D-DSKFMT, 2026-11-10.
+; with the $00. D-DSKFMT, 2026-11-10. The CR LF in front is fmt_dlg's, after the drive echo (choice_txt - 2):
+; the CF-3300 leaves a blank line there (D-FOREIGNBASIC slice C, scratchpad/AE_sliceC_fmtrow.out).
+                db      13, 10
 choice_txt:
                 db      13, 10, "1 - 1 side"
                 db      13, 10, "2 - 2 sides"
@@ -7710,9 +7712,23 @@ fmt_head:
 ; (fmt_bkey -- MOVED by D-DISKCARVE6 step 4 to the pad in front of $77B8.)
 ; fmt_dos -- $4025, MSX-DOS's FORMAT: keys through our own CHGET body (page 0 is RAM
 ; there); the work area is the TPA from $0100 (COMMAND.COM lives at its top).
+; hk_format_gate -- H_FORM's row (hook_tab). H_FORM is CALL FORMAT under zerobas BASIC, and ALSO the BIOS's
+; FORMAT ($0147: `call H_FORM` on C-BIOS and on a foreign MSX1 BIOS). zerobas BASIC hosting (its marker, ZB_HOST):
+; hk_format, keys through main. Any other host -- a foreign BASIC, or no BASIC at all -- gets the dialogue with keys
+; through our own CHGET body and the work area from $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program,
+; ran the same dialogue and wrote its track buffer at $8000-$98FF, returning A = 0, Cy = 0 (D-BIOSFORMAT; it REFUSED
+; here, Cy = 1, from 2026-11-27 until D-FOREIGNBASIC slice C, 2026-12-04). Page 2 is RAM on every host that runs a
+; program; not the TPA from $0100, which is the CALLER there.
+; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
+hk_format_gate:
+                call    zb_host_cmp
+                jp      z,hk_format
+                ld      de,$8000            ; page 2: the track buffer, as the CF-3300's
+                jr      fmt_wk
 fmt_dos:
-                ld      hl,innoe_body
                 ld      de,$0100
+fmt_wk:
+                ld      hl,innoe_body
                 ld      bc,$1E00
 ; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
 ; The CF-3300's keys and their order: a drive key (echoed), a choice 1..4 (echoed;
@@ -7727,7 +7743,7 @@ fmt_dlg:
                 call    fmt_pr
                 call    fmt_key
                 call    fmt_echo            ; the drive: one drive here, any key is A
-                ld      hl,choice_txt
+                ld      hl,choice_txt - 2   ; CR LF, then the menu (whose own CR LF makes the blank line)
                 call    fmt_pr
                 ld      hl,fmt_t_q
                 call    fmt_pr
@@ -7941,17 +7957,7 @@ zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
                 jp      hl_cmp_de           ; or a / sbc hl,de / ret (hl_cmp_eoc's tail; slice B's room, 1 B)
-hk_format_gate:                             ; H_FORM's row (hook_tab), in front of hk_format
-                ; C-BIOS integration step 1 (2026-11-27, scratchpad/abireach_probe.py): H_FORM is ALSO C-BIOS's BIOS
-                ; FORMAT ($0147: `call H_FORM`), and what follows needs zerobas BASIC -- main's key source through
-                ; calbak, BASIC's STREND. With no zerobas BASIC host (its marker, ZB_HOST) refuse at once, Cy = 1:
-                ; no crash, nothing written. (fmt_dos is no target: its work area is the TPA from $0100 -- the
-                ; CALLER there. A BIOS FORMAT for a BASIC-less host: todo D-BIOSFORMAT.)
-                ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK) and C-BIOS's published source.
-                call    zb_host_cmp
-                scf
-                ret     nz
-                jp      hk_format
+; (hk_format_gate -- MOVED by D-FOREIGNBASIC slice C (2026-12-04) beside fmt_dos, whose tail it shares.)
 ; (bb_term moved in front of the $47D1 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 ; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it neither
 ; moves the logical column nor expands TAB (BDOSXL R2a / H / R2l: `XYZ` leaves it 0, from 2 it stays 2,

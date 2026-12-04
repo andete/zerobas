@@ -47,7 +47,9 @@ entries share three bytes. `DSKF` counts the free entries, so its answer is in
 kilobytes on this disk: 706 on the fresh test disk, whose six files use 7
 clusters. `CALL FORMAT` offers the CF-3300's four layouts: 1 or 2 sides,
 40 or 80 tracks (180, 360, 360 and 720 KB; media `&HFC`, `&HFD`, `&HF8`,
-`&HF9`).
+`&HF9`). The dialogue belongs to the disk ROM, so it is the same under another
+BASIC (the VG-8020's) and through the BIOS's `FORMAT` entry; with no zerobas
+BASIC around, its work area starts at `&H8000`, as on the CF-3300.
 
 **The layout comes from the FAT's first byte, not the BPB.** That byte, the
 media ID, names one of eight standard formats (`&HF8`–`&HFF`), and the machine

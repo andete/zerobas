@@ -1,0 +1,52 @@
+XPASS  format
+  ref: Ok
+       CALL FORMAT
+       Drive name? (A,B) A
+       
+       1 - 1 side
+       2 - 2 sides
+       3 - 1 side, double track
+       4 - 2 sides,double track
+       
+       ?
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       color   auto    goto    list    run
+  zb:  Ok
+       CALL FORMAT
+       Drive name? (A,B) A
+       
+       1 - 1 side
+       2 - 2 sides
+       3 - 1 side, double track
+       4 - 2 sides,double track
+       
+       ?
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       color   auto    goto    list    run
+foreignbasic: 1 rows, 1 of them OPEN (D-FOREIGNBASIC's remaining work); 1 wrong, 0 instrument fault(s)
+FAIL -- a DIFF is a regression; an XPASS means an OPEN row now agrees: move it out of OPEN
+refcache: 1 hit, 1 miss, 1 stored

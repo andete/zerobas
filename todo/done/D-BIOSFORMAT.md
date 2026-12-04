@@ -1,4 +1,4 @@
-- [ ] **BIOS FORMAT ($0147) ON A BASIC-LESS HOST IS REFUSED, NOT PERFORMED (D-BIOSFORMAT, filed 2026-11-27 by C-BIOS
+- [x] **BIOS FORMAT ($0147) ON A BASIC-LESS HOST IS REFUSED, NOT PERFORMED (D-BIOSFORMAT, filed 2026-11-27 by C-BIOS
       integration step 1).**
       🎚️ TIER 6 — every edge: a program that formats through the BIOS entry on a C-BIOS with no BASIC (MSX-DOS 1's
       own FORMAT goes through the disk ROM's $4025 and works).
@@ -21,5 +21,9 @@
         used; the read now happens inside the watchpoint of FMTB's own end-mark write, when page 0 is RAM.
         ➡️ So the BASIC-less path is the dialogue itself, with the track buffer at $8000 (page 2 is RAM on every host
         that runs a program) and keys through the BIOS (CHGET). Not measured yet: from a ROM / boot program.
+      ✅ **CLOSED 2026-12-04 (D-FOREIGNBASIC slice C):** hk_format_gate (disk/kernel.asm, beside fmt_dos) runs the
+        dialogue on any host that is not zerobas BASIC -- keys through our own CHGET body, the work area from $8000.
+        FMTB.COM on the BASIC-less C-BIOS: the dialogue, "Format complete", back with A = 0, carry clear, SP $D529
+        balanced; writes $8000-$9Cxx ([AE_sliceC_biosfmt_nobasic.out](../../scratchpad/AE_sliceC_biosfmt_nobasic.out)). Still unmeasured: a ROM / boot program.
       NEXT (was): on the CF-3300, call $0147 from an MSX-DOS program and from a ROM / boot program (RAM reads only): which
       dialogue, which keys, and which RAM it uses as the track buffer; then give the BASIC-less path that.

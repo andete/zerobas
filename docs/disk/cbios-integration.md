@@ -182,7 +182,6 @@ Each measured against the CF-3300 (or both references) and gated; the item files
 | what | on the CF-3300 | here | item |
 |---|---|---|---|
 | the drive-A DPB with a foreign claim N > 0 | at $F195 − N | at $F195 ($F355 says so) | [D-CLAIM473](../../todo/done/D-CLAIM473.md), option 2 later; not gated (diskguard reads no DPB address) |
-| BIOS FORMAT ($0147) on a host that is not zerobas BASIC | formats | returns Cy = 1 | [D-BIOSFORMAT](../../todo/open/D-BIOSFORMAT.md) |
 | a second disk interface | supported | not handled | deferred |
 | drive B's FAT on a one-drive machine | its own image at $DF94 | kept within DSKCHG's window as drive A's, in A's span at $E595 (a `DIR B:` reads it 6x, as the CF-3300) | [D-DRVBIMAGE](../../todo/open/D-DRVBIMAGE.md), the address only |
 | the date's format at COMMAND.COM's prompt | `84-01-01` | `1984-01-01` | the main ROM's country setting, not the disk ROM's |

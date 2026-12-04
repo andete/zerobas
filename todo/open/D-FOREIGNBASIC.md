@@ -32,7 +32,7 @@
       **DEFINITION OF DONE (owner, 2026-12-04):** boot finish -- AUTOEXEC.BAS (`RUN"AUTOEXEC.BAS` at BUF+10 when the file is
       there) and the line text "ZB Disk BASIC 1.0"; DSKI$ / DSKO$; FORMAT, taking D-BIOSFORMAT along; MKx$ / CVx last.
       Gate: `make foreignbasic-acceptance` (probes/disk/foreignbasic_acceptance.py: the VG-8020 + our disk ROM against
-      the VG-8020 + NMS 1200, whole screens) -- done = its OPEN set empty (today OPEN: format, mki).
+      the VG-8020 + NMS 1200, whole screens) -- done = its OPEN set empty (today OPEN: mki).
 
       **PLAN AND STATUS (agreed 2026-12-04):**
       1. The acceptance suite -- DONE.
@@ -51,8 +51,12 @@
          ([`AE_sliceB_acc.out`](../../scratchpad/AE_sliceB_acc.out)). Room: 6 tail merges (a Sonnet read-only search, re-read here) + 3 local bytes; the disk
          ROM is at 0 B free again. Known edge: a FLOAT argument of 5+ integer digits is Overflow (integers are not).
       5. Pre-flight static locally, one gate per slice.
-      Slice C recommendation (NOT YET RULED): under a foreign BASIC our CALL FORMAT answers as under zerobas (the
-      CF-3300's dialogue), so the suite's format row compares against the CF-3300's text, not the NMS 1200's.
+         C DONE (2026-12-04): the format row's reference is the CF-3300 (the disk interface ours implements; the menu
+         is the disk ROM's) -- this was the recommendation, never ruled: SAY SO if it is wrong. It found one real
+         difference, zerobas-wide: the CF-3300 ends the drive echo with CR LF (a blank line before the menu), fixed
+         ([`AE_sliceC_fmtrow2.out`](../../scratchpad/AE_sliceC_fmtrow2.out)). A whole FORMAT on the VG-8020 + ours: menu, format, DSKF 354, FILES empty, Ok --
+         as the CF-3300 but the ruled wording and D-FMTKEYS's typed-ahead key ([`AE_sliceC_fmtfull.out`](../../scratchpad/AE_sliceC_fmtfull.out)). D-BIOSFORMAT
+         closed: H_FORM on a host that is not zerobas BASIC runs the dialogue, work area $8000 ([`AE_sliceC_biosfmt_nobasic.out`](../../scratchpad/AE_sliceC_biosfmt_nobasic.out)).
 
       **THE MEASURED CONTRACT (what a handler relies on; full measurements in the history file):**
       - Entry: statement hooks HL = the text past the keyword, A = CHRGTR's char; function hooks get the argument
@@ -102,6 +106,5 @@
       - The banner question (where / when the line prints) is resolved by the hand-over; the reverse case -- a reference
         disk ROM on OUR main ROM, where $7D31 lands mid-code -- is D-MAIN7D31.
       - Filed from step 2 (zerobas-wide): D-DSKISECT (sector 1440), D-FMTKEYS (the
-        FORMAT dialogue's wrong-key handling differs from both references), D-SECBUF; D-BIOSFORMAT carries the measured
-        BIOS $0147 note.
+        FORMAT dialogue's wrong-key handling differs from both references), D-SECBUF; D-BIOSFORMAT (closed by slice C).
       📜 History (every measurement, prediction and miss, verbatim): [todo/history/D-FOREIGNBASIC.md](../history/D-FOREIGNBASIC.md)

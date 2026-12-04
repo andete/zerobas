@@ -35,7 +35,7 @@ ROWS = {
                                 '50 PRINT "L";LEN(A$):END', '60 PRINT "E";ERR;ERL:RESUME NEXT', 'RUN']),
     # FORMAT's own key reads swallow what is typed (no echo): these rows run with the echo guard off (NOGUARD); the
     # "Strike a key" is a line of its own ('K' -- its Enter then reaches BASIC after the format)
-    "format": ([REF, CF, ZB], ['CALL FORMAT', 'A', '2', '@WAIT3', 'K', '@WAIT120', 'PRINT DSKF(0)', 'FILES']),
+    "format": ([REF, ZBF, CF, ZB], ['CALL FORMAT', 'A', '2', '@WAIT3', 'K', '@WAIT120', 'PRINT DSKF(0)', 'FILES']),
     "fmtbad": ([REF, CF, ZB], ['CALL FORMAT', 'C', '@WAIT3', 'A', '9', '@WAIT3', '1', '@WAIT3', 'K', '@WAIT120',
                                'PRINT "[E]";DSKF(0)']),
     "fmt1": ([REF, CF, ZB], ['CALL FORMAT', 'A', '1', '@WAIT3', 'K', '@WAIT120', 'PRINT DSKF(0)']),

@@ -1,0 +1,147 @@
+== CBIOS2_CUR_MSX1_EU_NOBASIC_DISK answers A,2,K
+MARK A1 t=7.0427481705077035 SP=D529
+SNAP drive t=7.500003492063935
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+  Drive name? (A,B)                     
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+SNAP menu t=8.000003911111607
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+  Drive name? (A,B) A                   
+                                        
+  1 - 1 side                            
+  2 - 2 sides                           
+  3 - 1 side, double track              
+  4 - 2 sides,double track              
+                                        
+  ?                                     
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+SNAP key t=8.50000488888951
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+  Drive name? (A,B) A                   
+                                        
+  1 - 1 side                            
+  2 - 2 sides                           
+  3 - 1 side, double track              
+  4 - 2 sides,double track              
+                                        
+  ? 2                                   
+  and strike a key when ready           
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+MARK A2 t=41.6331849438965 SP=D529
+SNAP mark2 t=41.6331849438965
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+  Drive name? (A,B) A                   
+                                        
+  1 - 1 side                            
+  2 - 2 sides                           
+  3 - 1 side, double track              
+  4 - 2 sides,double track              
+                                        
+  ? 2                                   
+  and strike a key when ready           
+  Format complete                       
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+SNAP end t=300.00000111746044
+mode 0 nam 0000 w 40
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+  Drive name? (A,B) A                   
+                                        
+  1 - 1 side                            
+  2 - 2 sides                           
+  3 - 1 side, double track              
+  4 - 2 sides,double track              
+                                        
+  ? 2                                   
+  and strike a key when ready           
+  Format complete                       
+                                        
+  FMTRET                                
+                                        
+  A>                                    
+  Insert disk with batch file           
+  and strike any key when ready         
+                                        
+
+ENDSNAP
+STATE 3 ON 0
+REGS 440005000a00657129d5
+PAGES 01:11 7F:506094 80:840 81:512 82:515 83:752 84:512 85:752 86:515 87:512 88:752 89:512 8A:752 8B:512 8C:512 8D:752 8E:512 8F:752 90:512 91:512 92:752 93:512 94:512 95:752 96:512 97:512 98:512 99:512 9A:390 9B:256 9C:8 D4:19146 D5:5642 DE:6 E5:1 F2:144 F3:1391 F6:153 F7:310 FB:1412 FC:3005 FF:2 
+
