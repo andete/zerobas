@@ -4,6 +4,11 @@
 """D-GATEWT -- gate a COMMIT in a worktree of its own, so work goes on here meanwhile.
 
     python3 tools/gate_wt.py [--rev REV] [--tier plan|full|scoped|static|docs] [--no-knives]
+    python3 tools/gate_wt.py --tier rerun-red --from SHA [--rev REV]   # D-GATERERUN: a FULL's reds alone
+
+`rerun-red` (Joost 2026-12-04): SHA's FULL went red, the reds were bookkeeping, and SHA..REV changed no code (the ROM
+trees, probes/ tests/ tools/, the Makefile -- RERUN_FROZEN). It re-runs ONLY those reds at REV and, green, writes the
+records a green FULL writes, so gates-plan counts the day's full from it. Refused otherwise, with the reason.
 
 Why the old rule was "touch nothing in the repo while a gate runs": the installed
 openMSX machines name THIS checkout's build/*.rom by absolute path, so a plain `make`
@@ -82,6 +87,39 @@ KNIFE_STAMP = os.path.join(OUTDIR, "knife_inputs.json")
 FULL_STAMP = os.path.join(OUTDIR, "full_green.json")
 
 
+# D-GATERERUN (2026-12-04): what may differ between a red FULL and the commit its reds are re-run on -- nothing a
+# battery unit reads as code: the ROM trees and run_gates' fingerprinted sources.
+RERUN_FROZEN = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/", "probes/", "tests/", "tools/", "Makefile",
+                "scratchpad/paint_stopwatch.py")
+
+
+def rerun_targets(log_text: str, changed: list[str], excluded5=None) -> tuple[list[str], str]:
+    """-> (the make targets to re-run, "") or ([], why refused). Pure: the selftest drives it."""
+    excluded5 = EXCLUDED5 if excluded5 is None else excluded5
+    if "--- gate FULL:" not in log_text:
+        return [], "that log ran no FULL battery"
+    verdict = [ln for ln in log_text.splitlines() if ln.startswith("GATEWT ")]
+    if not verdict or " RED: " not in verdict[-1]:
+        return [], "that FULL did not end RED"
+    fails = verdict[-1].split(" RED: ", 1)[1].split(" (log ")[0].split(", ")
+    by_name = {t.split()[0]: t for t in excluded5}
+    out = []
+    for f in fails:
+        if f == "full battery":
+            red = [ln for ln in log_text.splitlines() if ln.startswith("RED: ")]
+            if not red:
+                return [], "the battery's own `RED:` line is missing"
+            out += red[-1][5:].split()
+        elif f in by_name:
+            out.append(by_name[f])
+        else:
+            return [], f"{f!r} is not a battery unit (build / knives / corpus / tier sheet reds re-run as a gate)"
+    frozen = [p for p in changed if p.startswith(RERUN_FROZEN)]
+    if frozen:
+        return [], f"the code changed since that FULL: {' '.join(frozen[:4])} -- gate it"
+    return out, ""
+
+
 def full_allowed(today: str, last_green_day: str, ram_map_changed: bool, handoff: bool) -> tuple[bool, str]:
     """Whether a requested FULL runs, and why (pure: the selftest drives it)."""
     if handoff:
@@ -105,6 +143,23 @@ def _selftest() -> int:
         got = full_allowed(*args)[0]
         bad += got != want
         print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {'FULL' if got else 'SCOPED'}")
+    LOG = "--- gate FULL: x\nRED: todo-marker-check ramatlas-acceptance\nGATEWT 3929802e RED: full battery (log x)\n"
+    X5 = ("bdos-acceptance", "fmtdos-acceptance CHOICES=1,4")
+    rr = (("D-GATERERUN the battery's reds, docs changed since", (LOG, ["todo/open/x.md"]),
+           ["todo-marker-check", "ramatlas-acceptance"]),
+          ("D-GATERERUN an excluded-five red keeps its arguments",
+           (LOG.replace("full battery", "full battery, fmtdos-acceptance"), []),
+           ["todo-marker-check", "ramatlas-acceptance", "fmtdos-acceptance CHOICES=1,4"]),
+          ("D-GATERERUN NEGATIVE: a ROM tree changed since", (LOG, ["disk/kernel.asm"]), []),
+          ("D-GATERERUN NEGATIVE: a fingerprinted tool changed since", (LOG, ["tools/x.py"]), []),
+          ("D-GATERERUN NEGATIVE: a knife red", (LOG.replace("full battery", "knives"), []), []),
+          ("D-GATERERUN NEGATIVE: a SCOPED log", (LOG.replace("gate FULL", "gate SCOPED"), []), []),
+          ("D-GATERERUN NEGATIVE: a GREEN log", ("--- gate FULL: x\nGATEWT 1 GREEN\n", []), []))
+    for label, args, want in rr:
+        got = rerun_targets(*args, excluded5=X5)[0]
+        bad += got != want
+        print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {got}")
+    arms = arms + rr
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
 KNIFE_HARNESS = ("scratchpad/kwknife.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
@@ -229,7 +284,9 @@ def copy_state(src_root: str, dst_root: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default="HEAD")
-    ap.add_argument("--tier", choices=("plan", "full", "scoped", "static", "docs"), default="plan")
+    ap.add_argument("--tier", choices=("plan", "full", "scoped", "static", "docs", "rerun-red"), default="plan")
+    ap.add_argument("--from", dest="from_sha", default="",
+                    help="rerun-red: the commit whose FULL went red only on what is re-run (D-GATERERUN)")
     ap.add_argument("--no-knives", action="store_true")
     ap.add_argument("--handoff", action="store_true", help="a hand-off: FULL runs even after today's green FULL")
     ap.add_argument("--selftest", action="store_true", help="the FULL-tier guard's arms, nothing gated")
@@ -289,6 +346,20 @@ def run(a) -> int:
         return r.returncode
 
     say(f"GATEWT {short}: worktree {WT}, tier {a.tier}")
+    rerun = []
+    if a.tier == "rerun-red":
+        old = git("rev-parse", a.from_sha).strip() if a.from_sha else ""
+        old_log = os.path.join(OUTDIR, f"{old[:8]}.log")
+        if not old or not os.path.isfile(old_log):
+            say(f"GATEWT {short} REFUSED: --tier rerun-red needs --from SHA with a gate log ({old_log or 'none'})")
+            return 1
+        rerun, why = rerun_targets(open(old_log, errors="replace").read(),
+                                   [f for f in git("diff", "--name-only", old, sha).splitlines() if f])
+        if not rerun:
+            say(f"GATEWT {short} REFUSED: --tier rerun-red from {old[:8]}: {why}")
+            return 1
+        say(f"rerun-red: {old[:8]}'s FULL went red only on {' '.join(rerun)}; {old[:8]}..{short} leaves the code alone")
+        a.no_knives = True                  # the code is unchanged: the red FULL's knives stand
     if a.tier == "docs":
         bad = docs_tier.refusals(docs_tier.range_changes(parent, sha), docs_tier.range_reader(parent, sha))
         if bad:
@@ -415,13 +486,21 @@ def run(a) -> int:
         elif a.tier == "docs":
             if sh(["python3", "tools/run_gates.py", "--docs"], env, "gate DOCS"):
                 fails.append("gate")
+        elif a.tier == "rerun-red":
+            for t in rerun:
+                if sh(["make", "-s", *t.split()], env, t):
+                    fails.append(t.split()[0])
+            if not fails and sh(["python3", os.path.join(ROOT, "tools/run_gates.py"), "--record-green",
+                                     f"rerun-red of {a.from_sha}", WT],
+                                env, "record the full green"):
+                fails.append("record")
         else:
             if sh(["python3", "tools/run_gates.py", "--static"], env, "gate STATIC"):
                 fails.append("gate")
 
     if not fails:
         copy_state(WT, ROOT)
-        if a.tier == "full":
+        if a.tier in ("full", "rerun-red"):
             with open(FULL_STAMP, "w") as fh:
                 json.dump({"day": time.strftime("%Y-%m-%d"), "sha": sha}, fh)
         say(f"GATEWT {short} GREEN")

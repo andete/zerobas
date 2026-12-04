@@ -836,9 +836,26 @@ def lineerr_shards(k):
 from probe_awake import hold_awake  # noqa: E402  (probes/lib is on sys.path, l.55)
 
 
+def record_green(via, root=None):
+    """D-GATERERUN (2026-12-04): write LAST_GREEN for the tree at `root` (default this one) -- only tools/gate_wt.py
+    --tier rerun-red calls it, with its worktree as `root` (whose own run_gates may predate this), after it proved a
+    FULL's reds were re-run green on unchanged code (ROM trees and fingerprinted sources)."""
+    if root:
+        os.chdir(root)                      # hashes(), source_fingerprint() and LAST_GREEN are cwd-relative
+    with open(LAST_GREEN, "w") as fh:
+        json.dump({"images": hashes(), "sources": source_fingerprint(), "when": time.strftime("%Y-%m-%d %H:%M:%S"),
+                   "sha": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+                                         cwd=os.getcwd()).stdout.strip(), "via": via}, fh)
+    print(f"recorded: a full green ({via})")
+    return 0
+
+
 def main():
     if "--selftest" in sys.argv:
         return selftest()
+    if "--record-green" in sys.argv:
+        i = sys.argv.index("--record-green")
+        return record_green(sys.argv[i + 1], sys.argv[i + 2] if len(sys.argv) > i + 2 else None)
     awake, awake_why = hold_awake()
     ap = argparse.ArgumentParser()
     cpu = os.cpu_count() or 8
