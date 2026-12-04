@@ -1,0 +1,4 @@
+ZBND   plain    3470 addresses written in $D000-$FFFF
+ZBD    dos      9779 addresses written in $D000-$FFFF
+ZBD    basic    6183 addresses written in $D000-$FFFF
+wrote docs/ram-atlas.md: 720 rows over 8 runs

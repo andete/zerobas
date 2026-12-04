@@ -14,7 +14,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 > **Power-on:** the main ROM's writes before any cartridge's INIT are left out of the rows (they are the RAM test and clear, not a use of the RAM). Addresses of the range the main ROM writes at boot, per run: VG plain 12235, VGHBD dos 12235, VGHBD basic 12235, CF dos 12235, CF basic 12235, ZBND plain 3470, ZBD dos 3433, ZBD basic 3433.
 
-721 rows.
+720 rows.
 
 | range | B | VG plain | VGHBD dos | VGHBD basic | CF dos | CF basic | ZBND plain | ZBD dos | ZBD basic | zerobas |
 |---|---:|---|---|---|---|---|---|---|---|---|
@@ -29,8 +29,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R |   |  |
-| `$D42B-$D4F0` | 198 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4F1-$D518` | 40 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$D42B-$D4EE` | 196 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D4EF-$D518` | 42 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR |   |  |
 | `$D51F-$D524` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D525-$D526` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:DR |   |  |
@@ -317,8 +317,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$EFEE-$EFEF` | 2 |   | H:D | B:D | H:D D:D |   |   | b:D H:D D:D B:D | b:D H:D | DBUF_DIRTY |
 | `$EFF0-$EFFD` | 14 |   | H:D | B:D | H:D D:D |   |   |   |   |  |
 | `$EFFE-$F018` | 27 |   | H:D | B:D | H:D D:D |   |   | b:D H:D B:D | b:D H:D | P1_BLIT |
-| `$F019-$F041` | 41 |   | H:D | B:D | H:D D:D |   |   |   |   | FLD_END |
-| `$F042-$F04D` | 12 |   | H:D | B:D | H:D D:D |   |   |   | H:M |  |
+| `$F019-$F03F` | 39 |   | H:D | B:D | H:D D:D |   |   |   |   | FLD_END |
+| `$F040-$F04D` | 14 |   | H:D | B:D | H:D D:D |   |   |   | H:M |  |
 | `$F04E-$F057` | 10 |   | H:D | B:D | H:D D:D |   |   |   | H:M B:M |  |
 | `$F058-$F05D` | 6 |   | H:D | B:D | H:D D:D |   |   | H:M B:M | H:M B:M |  |
 | `$F05E-$F06D` | 16 |   | H:D | B:D | H:D D:D |   |   | H:M B:M | H:MD B:M |  |
@@ -473,8 +473,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F37B-$F37C` | 2 |   | I:D B:D | I:D | I:D | I:D B:D |   |   |   | (in WA_JMPTAB) |
 | `$F37D-$F37F` | 3 |   | I:D H:D | I:D H:D | I:D H:D | I:D H:D |   | H:D B:D | H:D | SYSTEM |
 | `$F380-$F399` | 26 |   |   |   |   |   |   |   |   | CLR_HIMEM_TOP, CLPRIM |
-| `$F39A-$F3AD` | 20 |   |   |   |   |   |   | B:M |   | USRTAB |
-| `$F3AE-$F3AE` | 1 |   |   |   |   |   |   | B:M | H:D | LINL40, BD_LINL40 |
+| `$F39A-$F3AE` | 21 |   |   |   |   |   |   | B:M |   | USRTAB, LINL40, BD_LINL40 |
 | `$F3AF-$F3AF` | 1 |   |   |   |   |   |   |   |   | LINL32 |
 | `$F3B0-$F3B0` | 1 |   | H:M | H:M | H:M | H:M |   | H:M B:M | H:M B:M | LINLEN |
 | `$F3B1-$F3B1` | 1 |   |   |   |   |   |   | B:M | B:M | CRTCNT |
