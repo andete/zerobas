@@ -1086,6 +1086,13 @@ pusing-acceptance: repack-machine
 nodisk-acceptance: repack-machine
 	python3 probes/basic/basic_probe_nodisk.py --gate
 
+# D-FOREIGNBASIC (2026-12-04): zerobas's disk ROM under the VG-8020's OWN BASIC, screen for screen against the
+# VG-8020 + NMS 1200; OPEN rows are the item's remaining work (an XPASS goes red). The two composed machines are
+# installed first (tools/install-foreign-machines.py). Spec: the script's docstring.
+foreignbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK)
+	python3 tools/install-foreign-machines.py --disk-rom $(DISK_ROM)
+	python3 probes/disk/foreignbasic_acceptance.py
+
 diskbasic-acceptance: $(DISK_ROM) $(DISK_TEST_DSK) repack-machine
 	python3 probes/disk/diskbasic_acceptance.py \
 	        --machine $(REPACK_MACHINE) --expect-build repack $(if $(ONLY),--only '$(ONLY)',)

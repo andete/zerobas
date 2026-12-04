@@ -555,3 +555,18 @@
         AE_1b_zb_after.out. docs/concepts/disk-rom-host.md item 5.
         ➡️ NEXT: step 2 -- AUTOEXEC.BAS: `RUN"AUTOEXEC.BAS` at BUF+10 when the file is there (room: none left in the
         $75A5 run -- carve first); step 3 -- the line's text, "ZB Disk BASIC 1.0".
+      ✅ **THE ACCEPTANCE SUITE (2026-12-04, step 1 of the agreed plan): `make foreignbasic-acceptance`**
+        (probes/disk/foreignbasic_acceptance.py, the machines from tools/install-foreign-machines.py: the VG-8020 + our
+        disk ROM against the VG-8020 + NMS 1200, whole screens, on fresh copies of disk/test720.dsk). 12 rows SAME,
+        4 OPEN -- DSKI$, DSKO$, FORMAT (the menu: ours 4 choices, the NMS 1200's 2), MKI$/CVI -- and an OPEN row that
+        starts to agree turns it red: "done" is OPEN empty. Its first run (scratchpad/AE_fbacc_first.out) found:
+        🔴 A REGRESSION OF STEP 1b, FIXED: after the hand-over, every disk error (60..71) hung the VG-8020 after its
+        text -- no Ok, direct and program mode (scratchpad/AE_fberr2_bisect.out: our ROM built at each commit since
+        e1ad28dd6, only 58b6870ac's hangs). One byte at a time on our own image (AE_fberr2_variants.out): hk_errp's
+        E := 0 is what hangs; E kept, it prints "Bad drive name in 10" and Ok. So H.ERRP is now MS-BASIC's convention
+        only -- E the code, HL the text -- and zerobas's em_offer presets HL to "Unprintable error" and prints what HL
+        holds after the hook (one mechanism; disk 1 B and sub 2 B smaller). Measured after: the suite PASS
+        (AE_fbacc_second.out); zerobas DISK all twelve texts, NODISK "Unprintable error" (AE_errtexts_zb2.out);
+        " in 10" on both (AE_fberr2_fixed.out).
+        🎯 The 2026-12-03 commit's "in direct mode too" held then -- the hand-over came a day later. The step-1b
+        commit's own readings typed no error: no row that could reach it -- the gap this suite closes.

@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Joost Yervante Damad
+# SPDX-License-Identifier: BSD-2-Clause
+"""D-FOREIGNBASIC's acceptance (2026-12-04): zerobas's disk ROM under a FOREIGN BASIC, against the reference.
+
+The target (Joost 2026-12-03): "bring the disk rom basic abi to a finish so the disk rom extension can also run disk
+basic with e.g. a vg8020". Each row boots, on a fresh copy of disk/test720.dsk,
+
+  ZB_FOREIGN_VG_8020     the Philips VG-8020 (its own MSX BASIC 1.0) + zerobas's disk ROM in slot 1
+  REF_VG_8020_NMS_1200   the Philips VG-8020 + the Philips NMS 1200            (tools/install-foreign-machines.py)
+
+answers the date prompt, clears the screen, types the row's lines and compares the WHOLE screen. The reference side
+is a fixed ROM pair, served by the reference cache after its first run (probe_refcache).
+
+OPEN rows (OPEN below) are what D-FOREIGNBASIC has not delivered yet: they are EXPECTED to differ, and one that
+starts to agree turns the suite RED ("XPASS") until it is moved out of OPEN -- so "done" is this set being empty.
+
+Normalised before comparing, each a KNOWN divergence with its own record:
+  * the disk ROM's line: "zerobas Disk BASIC" vs "Disk BASIC version 1.0" (D-FOREIGNBASIC step 3: the text is
+    Joost's "ZB Disk BASIC 1.0" -- a chosen difference, not a defect);
+  * "Bytes free": ours 2 B fewer (the FCB area sits 2 B lower: FILTAB $DC61 vs $DC63, todo/open/D-FOREIGNBASIC.md).
+
+Vacuity: a row whose REFERENCE screen is empty, or lacks the row's own anchor text, is an instrument fault (exit 2).
+Clean-room: both machines are black boxes; screens only.
+
+Usage: python3 probes/disk/foreignbasic_acceptance.py [--only ROW] [--list]
+Exit: 0 every row as expected; 1 a divergence or an XPASS; 2 an instrument fault.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import shutil
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
+import omsx_repl  # noqa: E402
+import probe_tmp  # noqa: E402
+
+ZB = "ZB_FOREIGN_VG_8020"
+REF = "REF_VG_8020_NMS_1200"
+DSK = os.path.join(REPO, "disk", "test720.dsk")
+
+# (name, lines, anchor the REFERENCE screen must contain -- the vacuity guard)
+ROWS = [
+    ("banner", None, "Bytes free"),
+    ("files", ['FILES'], "PROG"),
+    ("files_pat", ['FILES "*.BAS"'], "PROG2"),
+    ("files_nf", ['FILES "NOPE"'], "File not found"),
+    ("dskf", ['PRINT "[";DSKF(0);"]"'], "["),
+    ("kill", ['KILL "HI.TXT":FILES'], "PROG"),
+    ("name", ['NAME "HI.TXT" AS "HO.TXT":FILES'], "HO"),
+    ("copy", ['COPY "HI.TXT" TO "H2.TXT":FILES'], "H2"),
+    ("errs_lo", [f"ERROR {n}" for n in range(60, 66)], "Bad"),
+    ("errs_hi", [f"ERROR {n}" for n in range(66, 72)], "Disk"),
+    ("prog", ['10 PRINT "HI"', 'RUN', 'LIST'], "HI"),
+    ("syntax", ['FOO'], "Syntax error"),
+    # --- OPEN: D-FOREIGNBASIC's remaining work (Joost 2026-12-04: boot finish, DSKI$ / DSKO$, FORMAT with
+    #     D-BIOSFORMAT, MKx$ / CVx last)
+    ("dski", ['PRINT "[";LEN(DSKI$(0,0));"]"'], "["),
+    ("dsko", ['DSKO$ 0,700:PRINT "[W]"'], "[W]"),
+    ("format", ['CALL FORMAT', 'A'], "?"),     # past the drive prompt (both machines print the same one -- the
+                                                 # first run's XPASS, 2026-12-04): the menu that follows
+    ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
+]
+OPEN = {"dski", "dsko", "format", "mki"}
+
+NORM = [(re.compile(r"zerobas Disk BASIC|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
+        (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]
+
+
+def norm(screen: str) -> str:
+    # the capture is the 40-column name table in one string: rows FIRST, then the substitutions per row (done on the
+    # whole string they shifted every later row by the length difference -- the first run, 2026-12-04)
+    rows = [screen[i:i + 40] for i in range(0, len(screen), 40)] if "\n" not in screen else screen.splitlines()
+    lines = []
+    for ln in rows:
+        for rx, sub in NORM:
+            ln = rx.sub(sub, ln)
+        lines.append(ln.rstrip())
+    while lines and not lines[-1]:
+        lines.pop()
+    return "\n".join(lines)
+
+
+def run(machine: str, name: str, lines) -> str:
+    dsk = probe_tmp.tmp(f"foreignbasic_{machine}_{name}.dsk")
+    shutil.copyfile(DSK, dsk)
+    if lines is None:                                   # the boot screen: answer the date prompt, nothing else
+        cases, reset = [("direct", ['PRINT "[E]"'])], ("",)
+    else:
+        cases, reset = [("direct", list(lines))], ("", "CLS")
+    r = omsx_repl.run_cases(machine, cases, batch=False, reset=reset, boot=14.0, step=1.5,
+                            run_gap=20.0, diska=dsk)[0]
+    return r or ""
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--only", default="")
+    ap.add_argument("--list", action="store_true")
+    a = ap.parse_args()
+    rows = [r for r in ROWS if not a.only or r[0] in a.only.split(",")]
+    if a.list:
+        for n, ln, _ in ROWS:
+            print(f"{n:10} {'OPEN ' if n in OPEN else '     '} {ln}")
+        return 0
+    if not os.path.isfile(DSK):
+        print(f"INSTRUMENT FAULT: {DSK} missing (make test-dsk)")
+        return 2
+    fault = bad = 0
+    for name, lines, anchor in rows:
+        ref, zb = run(REF, name, lines), run(ZB, name, lines)
+        if not ref.strip() or anchor not in ref:
+            print(f"FAULT  {name}: the reference screen lacks {anchor!r} -- the row measured nothing")
+            print("  ref: " + norm(ref).replace("\n", "\n       "))
+            fault += 1
+            continue
+        same = norm(ref) == norm(zb)
+        if name in OPEN:
+            verdict = "XPASS" if same else "open"
+            bad += same
+        else:
+            verdict = "SAME" if same else "DIFF"
+            bad += not same
+        print(f"{verdict:5}  {name}")
+        if verdict in ("DIFF", "XPASS") or (verdict == "open" and a.only):
+            print("  ref: " + norm(ref).replace("\n", "\n       "))
+            print("  zb:  " + norm(zb).replace("\n", "\n       "))
+    n_open = len([r for r in rows if r[0] in OPEN])
+    print(f"foreignbasic: {len(rows)} rows, {n_open} of them OPEN (D-FOREIGNBASIC's remaining work); "
+          f"{bad} wrong, {fault} instrument fault(s)")
+    if fault:
+        return 2
+    if bad:
+        print("FAIL -- a DIFF is a regression; an XPASS means an OPEN row now agrees: move it out of OPEN")
+        return 1
+    print("PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

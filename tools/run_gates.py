@@ -149,7 +149,7 @@ abort-acceptance interval-trap-acceptance clearpool-acceptance
 stackpool-acceptance trapdepth-acceptance trapsvc-acceptance ctlcross-acceptance ctllim-acceptance
 gosuboom-acceptance biosregs-acceptance
 ramfree-acceptance txtceil-acceptance
-runline-acceptance keystr-acceptance loc-acceptance dskio-acceptance copy-acceptance screditor-acceptance nodiskerr-acceptance parennest-acceptance
+runline-acceptance keystr-acceptance loc-acceptance dskio-acceptance copy-acceptance foreignbasic-acceptance screditor-acceptance nodiskerr-acceptance parennest-acceptance
 diskascii-acceptance
 cursor-acceptance curgeo-acceptance expwrap-acceptance tanbig-acceptance trapstmt-acceptance synchr-acceptance iscntc-acceptance outdlp-acceptance paintbios-acceptance strtms-acceptance catalias-acceptance blds-acceptance slotregs-acceptance fnram-acceptance casquote-acceptance usrdef-acceptance lpterrnl-acceptance inpquote-acceptance inpredo-acceptance posdummy-acceptance errtxt60-acceptance time-acceptance namspc-acceptance arrdim-acceptance
 asciidigit-acceptance

@@ -739,7 +739,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FEDA` |  | `basic` | `H_STKE` | BASIC reset its stack (MSX2 TH hook list; D-HSTKE) |  |
 | `$FEE4` |  | `basic` | `H_OUTD` | published hook OUTDO calls first (MSX2 TH hook table) |  |
 | `$FEFD` |  | `basic` | `H_ERRP` | error-print hook (D-DISKERR): the errmsg tenant offers a code it |  |
-| `$FEFD` |  | `disk` | `H_ERRP` | error-print hook (D-DISKERR): this ROM prints ERR 68..70 |  |
+| `$FEFD` |  | `disk` | `H_ERRP` | error-print hook (D-DISKERR): this ROM prints ERR 60..71 |  |
 | `$FF07` |  | `basic` | `H_READ` | prompt printed ("Ok" / ZB) |  |
 | `$FF0C` |  | `basic` | `H_MAIN` | about to read a line at command level |  |
 | `$FF48` |  | `basic` | `H_CHRG` | published hook CHRGTR calls first (MSX2 TH hook table) |  |

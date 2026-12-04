@@ -1,0 +1,57 @@
+== ZB_FOREIGN_VG_8020 ['ERROR 5', 'PRINT 3']
+    Ok
+    ERROR 5
+    Illegal function call
+    Ok
+    PRINT 3
+     3
+    Ok
+    color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ['ERROR 62', 'PRINT 3']
+    Ok
+    ERROR 62
+    Bad drive name
+    Ok
+    PRINT 3
+     3
+    Ok
+    color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ['10 ERROR 62', 'RUN', 'PRINT 3']
+    Ok
+    10 ERROR 62
+    RUN
+    Bad drive name in 10
+    Ok
+    PRINT 3
+     3
+    Ok
+    color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK ['ERROR 5', 'PRINT 3']
+    ZB
+    ERROR 5
+    Illegal function call
+    ZB
+    PRINT 3
+     3
+    ZB
+    color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK ['ERROR 62', 'PRINT 3']
+    ZB
+    ERROR 62
+    Bad drive name
+    ZB
+    PRINT 3
+     3
+    ZB
+    color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK ['10 ERROR 62', 'RUN', 'PRINT 3']
+    ZB
+    10 ERROR 62
+    RUN
+    Bad drive name in 10
+    ZB
+    PRINT 3
+     3
+    ZB
+    color  auto   goto   list   run
+refcache: 0 hit, 6 miss, 6 stored

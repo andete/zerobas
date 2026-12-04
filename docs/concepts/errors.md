@@ -256,11 +256,13 @@ in [basic/arrays.asm](../../basic/arrays.asm) prints the message and
 Messages are looked up by code: `err_msgtab` in
 [basic/islands.asm](../../basic/islands.asm) covers 1–25, and most of its
 entries defer to the sub-ROM's table, `errmsg_tenant` in
-[sub/errmsg.asm](../../sub/errmsg.asm), which also holds 50–65. A code it does
-not hold is offered to the documented error-print hook `H.ERRP` (`&HFEFD`);
-zerobas's disk ROM claims it and prints 66 and 68–70 (`hk_errp` in
-[disk/kernel.asm](../../disk/kernel.asm)). Without a disk ROM the answer is
-`Unprintable error`.
+[sub/errmsg.asm](../../sub/errmsg.asm), which also holds 50–59. A code it does
+not hold is offered to the documented error-print hook `H.ERRP` (`&HFEFD`) in
+MS-BASIC's convention: the code in E, the text to print in HL, preset to
+`Unprintable error`. zerobas's disk ROM claims the hook and prints 60–71
+itself (`hk_errp` in [disk/kernel.asm](../../disk/kernel.asm)), the same way
+under zerobas BASIC and under a machine's own MSX BASIC. Without a disk ROM
+the answer is `Unprintable error`.
 
 Faults found inside an expression (an overflow, a division by zero, a type
 mismatch) do not unwind mid-expression. `penderr_set` in

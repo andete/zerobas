@@ -75,26 +75,23 @@ em_scan:
                 jr      z,em_print
                 djnz    em_scan
                 ; D-DISKERR: not one of ours -- offer it to H_ERRP first. The disk ROM
-                ; claims that hook and prints the codes IT hosts (68..70), CF=1 when it
-                ; did; a diskless machine leaves the cell a bare `ret`, CF clear, and
-                ; the code prints as `Unprintable error` -- the VG-8020's own answer to
-                ; `ERROR 70`. Joost's "ERR extension mechanism in the Disk ROM": every
-                ; future disk code lives there, and main page 1 pays nothing.
+                ; claims that hook and prints the codes IT hosts (60..71); a diskless
+                ; machine leaves the cell a bare `ret`, and the code prints as
+                ; `Unprintable error` -- the VG-8020's own answer to `ERROR 70`. Joost's
+                ; "ERR extension mechanism in the Disk ROM": every future disk code
+                ; lives there, and main page 1 pays nothing.
                 ; A is still ERRFLG: the walk's `cp (hl)`, `ld r,(hl)`, `inc` and
-                ; `djnz` never write it. hk_errp reads A only.
+                ; `djnz` never write it; it goes to E, which hk_errp reads.
 em_offer:
-                ; D-FOREIGNBASIC step 3a (2026-12-03): MS-BASIC's convention -- the code in E, and a disk ROM that printed
-                ; it hands back E = 0 (and HL -> an empty string, which MS-BASIC prints; we need not). A bare `ret`
-                ; leaves E the code.
+                ; D-FOREIGNBASIC (2026-12-04): MS-BASIC's convention, the one the disk ROM serves -- the code in E, the
+                ; text to print in HL; a disk ROM that printed the text itself hands back HL -> a 0 byte. A bare `ret`
+                ; (no disk ROM) leaves HL our default: not one of ours -- 26..49, 60..255, and anything else main
+                ; routes here. It CANNOT decline (see the header), so it answers with the out-of-table text. (Was
+                ; "E := 0 = printed", 2026-12-03: MS-BASIC hangs on that after the hand-over -- disk/kernel.asm hk_errp.)
                 ld      e,a
+                ld      hl,em_unprintable
                 call    H_ERRP
-                ld      a,e
-                or      a
-                ret     z                   ; the disk ROM printed it
-                ld      de,em_unprintable   ; not one of ours -- 26..49, 65..255, and
-                                            ; anything else main routes here. It
-                                            ; CANNOT decline (see the header), so it
-                                            ; answers with the out-of-table text.
+                ex      de,hl               ; DE = the text (em_print swaps back)
 em_print:
                 ex      de,hl
 em_lp:

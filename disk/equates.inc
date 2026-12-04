@@ -113,7 +113,7 @@ H_DSKO          equ     $FDEF   ; DSKO$ (D-DSKIO) -- 🔴 WAS $FDF4 (D-DSKOHOOK
                                 ; `tools/check_hook_equates.py` now refuses a divergence.
 H_DSKI          equ     $FE17   ; DSKI$ (D-DSKIO)
 H_COPY          equ     $FE08   ; COPY (D-COPY)
-H_ERRP          equ     $FEFD   ; error-print hook (D-DISKERR): this ROM prints ERR 68..70
+H_ERRP          equ     $FEFD   ; error-print hook (D-DISKERR): this ROM prints ERR 60..71
 DISKVE          equ     $F323   ; word -> a cell holding the disk-error handler's address (D-DISKVE)
 KEY_GETPNT      equ     $F3FA   ; MSX work area GETPNT: the key buffer's get pointer (word) -- D-CTLOUTPUT reads the
                                 ; pending key through it without taking it (co_ctl)

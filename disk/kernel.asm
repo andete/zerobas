@@ -8413,10 +8413,13 @@ p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the
 p1n_end:
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (D-FOREIGNBASIC, scratchpad/AE_errtexts_vg.out) ----------------
 ; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH's hook; the oracle: AE_errtexts_vg.out --
-; a diskless VG-8020 answers "Unprintable error" for all twelve, the NMS 1200 prints them). in E = the code (MS-BASIC's
-; convention, step 3a). A code printed here returns E := 0 and HL := $FB23 (a 0 byte: an empty string for BASIC to
-; print after it); any other returns E / HL as they came. The prefix is chosen by range, the suffix is the
-; (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps every register (the BIOS's contract).
+; a diskless VG-8020 answers "Unprintable error" for all twelve, the NMS 1200 prints them). in E = the code, HL = the
+; text BASIC will print (MS-BASIC's convention; zerobas's em_offer the same, sub/errmsg.asm). A code printed here
+; returns HL -> a 0 byte in RAM (BASIC prints an empty string after ours; our text is in page 1, which is BASIC's
+; ROM again when BASIC prints) and E UNCHANGED; any other returns E / HL as they came. 🔴 NOT E := 0 (2026-12-04):
+; after the hand-over (hrunc_tail) MS-BASIC hangs on it, direct and program mode alike -- no Ok
+; (scratchpad/AE_fberr2_bisect.out; E kept: scratchpad/AE_fberr2_variants.out "keepe"). The prefix is chosen by
+; range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps every register (the BIOS's).
 hk_errp:
                 ld      a, e
                 sub     60
@@ -8449,8 +8452,7 @@ hke_last:
                 call    hke_pr              ; the suffix; A = 0
                 ld      hl, DISK_FCB_NAME - 1   ; DISK_FCB_DRV, this ROM's claim: a 0 there (the default drive; every
                 ld      (hl), a             ; file statement sets it again) -- BASIC prints nothing more. NOT $FB23:
-                ld      e, a                ; with HL = $FB23 MS-BASIC hangs after a DIRECT-mode error even with a 0
-                ret                         ; there (scratchpad/AE_errphl.out); E := 0: printed
+                ret                         ; MS-BASIC hung on it (scratchpad/AE_errphl.out); E: the code, unchanged
 dke_bad:        db      "Bad ", 0
 dke_file:       db      "File ", 0
 dke_disk:       db      "Disk ", 0

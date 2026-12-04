@@ -156,7 +156,7 @@ VG-8020. Some of the cells zerobas's disk ROM claims:
 | `H.FILE` | `&HFE7B` | `FILES`, `LFILES` |
 | `H.LSET`, `H.RSET`, `H.FIEL` | `&HFE21`, `&HFE26`, `&HFE2B` | `LSET`, `RSET`, `FIELD` |
 | `H.MKI$` … `H.CVD` | `&HFE30`–`&HFE49` | `MKI$`, `MKS$`, `MKD$`, `CVI`, `CVS`, `CVD` |
-| `H.ERRP` | `&HFEFD` | the messages of disk errors 66 and 68–70 |
+| `H.ERRP` | `&HFEFD` | the messages of disk errors 60–71 |
 | `H.FORM` | `&HFFAC` | `CALL FORMAT` |
 
 Every row is among the 35 cells the CF-3300's disk ROM claims, all pointing

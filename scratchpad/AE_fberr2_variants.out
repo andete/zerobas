@@ -1,0 +1,43 @@
+#### nowrite
+== ZB_FOREIGN_VG_8020 ['ERROR 62', 'PRINT 3']
+    Ok
+    ERROR 62
+    Bad drive name
+    color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ['10 ERROR 62', 'RUN', 'PRINT 3']
+    Ok
+    10 ERROR 62
+    RUN
+    Bad drive name
+    color  auto   goto   list   run
+refcache: 0 hit, 3 miss, 3 stored
+#### keepe
+== ZB_FOREIGN_VG_8020 ['ERROR 62', 'PRINT 3']
+    Ok
+    ERROR 62
+    Bad drive name
+    Ok
+    PRINT 3
+     3
+    Ok
+    color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ['10 ERROR 62', 'RUN', 'PRINT 3']
+    Ok
+    10 ERROR 62
+    RUN
+    Bad drive name in 10
+#### retfirst
+== ZB_FOREIGN_VG_8020 ['ERROR 62', 'PRINT 3']
+    Ok
+    ERROR 62
+    Unprintable error
+    Ok
+    PRINT 3
+     3
+    Ok
+    color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ['10 ERROR 62', 'RUN', 'PRINT 3']
+    Ok
+    10 ERROR 62
+    RUN
+    Unprintable error in 10
