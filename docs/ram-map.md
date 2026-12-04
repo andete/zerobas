@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 35 declared addresses in this project's own workspace `$E000..$F37F` (34 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **81** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **83** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -226,6 +226,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3DD` |  | `basic` | `CSRX` | cursor column (1-based); C-BIOS sysvars / PRINT comma zones |  |
 | `$F3DD` |  | `disk` | `CSRX` | cursor column, 1-based (MSX standard work area; |  |
 | `$F3DE` |  | `basic` | `CNSDFG` | function-key display flag: $FF = shown, 0 = hidden |  |
+| `$F3DE` |  | `disk` | `CNSDFG` | PUBLISHED (MSX2 TH): the function-key row shown (non-zero) |  |
 | `$F3DF` | 8 B | `basic` | `RG0SAV` | VDP register 0..7 mirrors ($F3DF..$F3E6); RG1SAV = +1 |  |
 | `$F3E0` | 2 B | `basic` | `RG1SAV` | VDP register 1 mirror; bits 1..0 = SCREEN's sprite-size |  |
 | `$F3E7` |  | `basic` | `STATFL` | VDP status-register copy kept by the frame ISR |  |
@@ -258,6 +259,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F419` | 2 B | `basic` | `GFX_G8N` | $F419: written index n (int16 LE) (2) |  |
 | `$F41B` | 1 B | `basic` | `GFX_VLEN` | $F41B: the entry size the tenant read back (1) |  |
 | `$F41C` |  | `basic` | `CURLIN` | D-CURLIN (Joost, 2026-09-24): the PUBLISHED current |  |
+| `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
 | `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | repack: crunch buffer = the reference's KBUF (318 B) |  |
 | `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |

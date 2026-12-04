@@ -1850,13 +1850,13 @@ fre_shr:
                 ld      hl, (FAT_FIRSTDATA)
                 scf
                 sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
-                jp      c, fre_out          ; (sh_no, disk/kernel.asm: out of jr reach)
+                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel.asm; out of jr reach)
                 ld      hl, (FAT_DIRSEC)
                 sbc     hl, de              ; (Cy = 0: the `jr c` above)
                 jr      z, fre_have         ; already in FAT_MBUF (D-WPFILE (a) S1)
                 ld      (FAT_DIRSEC), de
                 call    rs_mbuf
-                jp      c, fre_out          ; (sh_no, disk/kernel.asm: out of jr reach)
+                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel.asm; out of jr reach)
 fre_have:
                 pop     hl
                 ld      a, l
@@ -1868,8 +1868,9 @@ fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
-; (fre_out -- `pop hl / scf / ret` -- is sh_no's body, disk/kernel.asm: D-FOREIGNBASIC step 1a round 2, 2026-12-04, 1 B net)
-fre_out         equ     sh_no
+; (fre_out -- `pop hl / scf / ret` -- was here: its two jumps above take sh_no's, disk/kernel.asm -- D-FOREIGNBASIC step
+; 1a round 2, 2026-12-04, 1 B net. Named directly, not through an equ: one used above its own line assembles as 0 on
+; pasmo 0.5.3, alias-order-check.)
 ; 📍 D-FOREIGNBASIC step 1a round 2 (2026-12-04): fw_refuse moved here from the $75A5 region (disk/kernel.asm), where it
 ; ended in `jp fren_refuse`: here it falls into it. 8 B there, 5 here.
 ; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.

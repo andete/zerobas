@@ -78,6 +78,12 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
+    "handover_edit.py":
+        "a ROM edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the asm COMMENTS it "
+        "inserts (the line the references put in BUF), never typed at a machine",
+    "ho_doc_edit.py":
+        "a docs edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the docs text it "
+        "inserts (docs/concepts/disk-rom-host.md item 5), never typed at a machine",
     "disk_reach.py":
         "a STATIC tool (2026-12-03, the disk-ROM budget): it walks pasmo's listing of our own disk ROM; the verbs in it "
         "are hook names in comments, never typed at a machine",

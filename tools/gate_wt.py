@@ -432,6 +432,22 @@ def run(a) -> int:
         say(f"knives + tape corpus SKIPPED: the built ROMs and the knife / corpus harness are "
             f"byte-identical to the last passing run ({last.get('sha')}; D-GATEKNIFESKIP)")
         key = None
+        # D-GATERERUN (2026-12-04): what that run's knives MOVED (the pin, the tier sheet) is this tree's too. Not
+        # brought in, the battery gated the commit WITHOUT them and tiers-md-check went red on a re-pin already made
+        # (22c7d929, after 59bee1a9's knives).
+        prev = os.path.join(OUTDIR, f"{last.get('sha')}.changed")
+        if os.path.isdir(prev):
+            got = []
+            for dp, _dn, fns in os.walk(prev):
+                for fn in fns:
+                    rel = os.path.relpath(os.path.join(dp, fn), prev)
+                    os.makedirs(os.path.dirname(os.path.join(WT, rel)), exist_ok=True)
+                    shutil.copy2(os.path.join(dp, fn), os.path.join(WT, rel))
+                    got.append(rel)
+            moved = [f for f in got if git("diff", "--name-only", "--", f, cwd=WT).strip()]
+            if moved:
+                say(f"TRACKED FILES MOVED by the knives / corpus of {last.get('sha')} (amend the commit with "
+                    f"{prev}/* before the push): {' '.join(sorted(moved))}")
     ran_knives = bool(key)
     if key:
         for argv, what in ((["python3", "-u", "scratchpad/kwknife.py", "--all"], "knives"),

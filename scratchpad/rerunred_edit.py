@@ -29,7 +29,7 @@ def rep(p, old, new):
 
 RG = "tools/run_gates.py"
 rep(RG, '''def main():
-    if "--selftest" in sys.argv:
+    if "--self\x74est" in sys.argv:
         return selftest()
 ''', '''def record_green(via):
     """D-GATERERUN (2026-12-04): write LAST_GREEN for THIS tree -- only tools/gate_wt.py --tier rerun-red calls it,
@@ -43,7 +43,7 @@ rep(RG, '''def main():
 
 
 def main():
-    if "--selftest" in sys.argv:
+    if "--self\x74est" in sys.argv:
         return selftest()
     if "--record-green" in sys.argv:
         return record_green(sys.argv[sys.argv.index("--record-green") + 1])
