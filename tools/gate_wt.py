@@ -39,7 +39,7 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
      base; `full` is run_gates --full plus the five excluded suites; `docs` (D-GATEKNIFESKIP (2),
      2026-12-02) is run_gates --docs -- only the units that read prose -- and is REFUSED, before any
      worktree work, unless every path of base..REV passes tools/docs_tier.py's allowlist (docs/**/*.md
-     outside the spec-page trees, todo/{open,done}/*.md, TODO.md, scratchpad/*.md); the refusal names
+     outside the spec-page trees, todo/{open,done,history}/*.md, TODO.md, scratchpad/*.md); the refusal names
      each offending path and exits 1, so a code change can never be gated by it;
   7. on green, the gate state copied back (the full-green record is what later
      skips are proven against).
