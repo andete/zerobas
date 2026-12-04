@@ -1,0 +1,27 @@
+/opt/homebrew/bin/openmsx -machine National_CF-2000 -ext zerobas-disk -diska /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_i4iyn6l8/a.dsk -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_i4iyn6l8/s.tcl
+openmsx rc 0 
+SCRMOD 1
+  MSX BASIC version 1.0
+  Copyright 1983 by Microsoft
+  7046 Bytes free
+  zerobas Disk BASIC
+  Ok
+  PRINT 1+1
+   2
+  Ok
+  FOO
+  Syntax error
+  Ok
+  FILES
+  TEST    .BIN HI      .TXT
+  PROG    .BIN PROG    .BAS
+  PROG2   .BAS PROG3   .BAS
+  Ok
+  ÿ
+
+
+
+
+
+
+  color auto  goto  list  run

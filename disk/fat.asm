@@ -1850,13 +1850,13 @@ fre_shr:
                 ld      hl, (FAT_FIRSTDATA)
                 scf
                 sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
-                jr      c, fre_out
+                jp      c, fre_out          ; (sh_no, disk/kernel.asm: out of jr reach)
                 ld      hl, (FAT_DIRSEC)
                 sbc     hl, de              ; (Cy = 0: the `jr c` above)
                 jr      z, fre_have         ; already in FAT_MBUF (D-WPFILE (a) S1)
                 ld      (FAT_DIRSEC), de
                 call    rs_mbuf
-                jr      c, fre_out
+                jp      c, fre_out          ; (sh_no, disk/kernel.asm: out of jr reach)
 fre_have:
                 pop     hl
                 ld      a, l
@@ -1868,10 +1868,16 @@ fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
-fre_out:
-                pop     hl
-                scf
-                ret
+; (fre_out -- `pop hl / scf / ret` -- is sh_no's body, disk/kernel.asm: D-FOREIGNBASIC step 1a round 2, 2026-12-04, 1 B net)
+fre_out         equ     sh_no
+; 📍 D-FOREIGNBASIC step 1a round 2 (2026-12-04): fw_refuse moved here from the $75A5 region (disk/kernel.asm), where it
+; ended in `jp fren_refuse`: here it falls into it. 8 B there, 5 here.
+; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
+; [idx][cnt] and the 12-byte frame dropped, A = $FF.
+fw_refuse:
+                ld      hl, 16
+                add     hl, sp
+                ld      sp, hl              ; (falls into fren_refuse: A $FF, carry CLEAR -- D-BDOSCARRY)
 
 ; fren_refuse -- D-BDOSCARRY (2026-12-02): FREN refusing a name that EXISTS answers A $FF with the carry CLEAR -- F $44,
 ; clr_f306's flags -- on both references (docs/bdos/FILES.md R-BF-RENEX, XB2 13); a not-found answer sets it (fren_miss).
@@ -1885,8 +1891,7 @@ frm_ff:
                 ld      a, $FF
                 ret
 fren_ioerr:
-                call     clr_f306   ; M20 dispatcher-flag rule
-                scf
+                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten) -- 1 B (D-FOREIGNBASIC step 1a round 2)
 hkc_io:                                     ; (hk_copy's mount / full / I-O status, disk/kernel.asm -- 💰 FB-ROOM (2026-12-03))
                 ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
                 ret

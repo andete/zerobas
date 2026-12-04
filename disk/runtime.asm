@@ -911,6 +911,9 @@ wroe_read:
                 ld      a, (WRBLK_CNT + 1)
                 cp      2
                 jp      c, fat_read_file_sector ; under 512 bytes left: read it
+; frs_inc -- FAT_CLUSSEC += 1, Cy kept. Also frs_to's tail in disk.rom (basic/fat-prim-body.inc; D-FOREIGNBASIC
+; step 1a round 2, 2026-12-04: 3 B): every disk.rom caller of fat_read_file_sector / frs_to tests Cy alone.
+frs_inc:
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)                ; Cy = 0 from the cp
                 ret

@@ -1,0 +1,98 @@
+diff --git a/disk/equates.inc b/disk/equates.inc
+index fe6589272..bca2eb4e9 100644
+--- a/disk/equates.inc
++++ b/disk/equates.inc
+@@ -198,6 +198,13 @@ FRETOP          equ     $F69B   ; the string heap's low boundary -- the work are
+ ; HIMEM it claims (docs/concepts/disk-rom-host.md item 2; MSX2 TH work-area map)
+ MEMSIZ          equ     $F672   ; PUBLISHED: top of string space
+ STKTOP          equ     $F674   ; PUBLISHED: top of BASIC's stack
++CALBAS          equ     $0159   ; PUBLISHED BIOS (MSX2 TH): inter-slot call into the BASIC ROM, IX = the address
++ENASLT          equ     $0024   ; PUBLISHED BIOS (MSX2 TH): A = the slot, H = an address in the page; all registers changed
++HO_VERLINE      equ     $7D31   ; MEASURED, NOT PUBLISHED (D-FOREIGNBASIC; Joost's ruling 2026-12-03, one host-BASIC
++                                ; target): the host BASIC's version line (+ "Bytes free" on MSX1), returns -- the
++                                ; same on the VG-8020, the CF-2000 and the NMS 8250 (scratchpad/AE_banner_target*_*.out)
++HO_RUNBUF       equ     $4173   ; MEASURED, NOT PUBLISHED (the same ruling): the host BASIC runs the line after HL
++                                ; (= BUF+9), reached by a JP with the stack empty (scratchpad/AE_banner_handback_*.out)
+ SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
+ FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
+ NULBUF          equ     $F862   ; PUBLISHED: -> file #0's buffer
+diff --git a/disk/kernel.asm b/disk/kernel.asm
+index 0bad2c24f..0a9e565ed 100644
+--- a/disk/kernel.asm
++++ b/disk/kernel.asm
+@@ -5740,7 +5740,8 @@ disk_show_banner:
+                                             ; register and the flags), 9 B
+                 jp      wfk_pops            ; pop hl / de / bc / af, ret (D-P1NONEXP's room)
+ disk_banner:
+-                db      "zerobas Disk BASIC",13,10,0
++                db      "zerobas Disk BASIC"
++disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
+ 
+ ; --- (hk_present, D-MKHOOK's spike -- `scf / ret`, "a disk ROM is present" -- is
+ ; GONE: every conversion hook got its own body, and DSKI$ / DSKO$, its last two
+@@ -6348,14 +6349,8 @@ hrh_him:
+                 call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
+                 call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
+                 pop     hl
+-                call    layout_rebuild      ; the last claim
+-                xor     a
+-                ld      (de), a             ; FCB #1's mode := 0 (closed). D-FOREIGNBASIC (2026-12-03): it held the
+-                ret                         ; RAM's $FF fill, and when H.RUNC returned MS-BASIC's start-up "closed"
+-                                            ; #1 and #0 as cassette files -- 5 s each, interrupts off, the motor on
+-                                            ; (scratchpad/AE_bootgap_vg.out); the NMS 1200 leaves both 0 at each
+-                                            ; claim (AE_bootgap_ref.out). Not in layout_rebuild: at INIT's claim
+-                                            ; FCB #1 lies on the boot-scan stack (writing it hung the boot).
++                jp      hrunc_tail          ; the last claim, FCB #1's mode, then back -- or, on a foreign BASIC,
++                                            ; the hand-over (D-FOREIGNBASIC step 1b: in front of $75A5)
+ ; (hr_rdmain moved in front of the $46E6 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
+ 
+ ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it (D-DISKROMHOST step 2b; black-box oracle) ---
+@@ -8532,6 +8527,48 @@ dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 /
+                 db      "I/O error", 0      ; 69
+                 db      "offline", 0        ; 70
+                 db      "Rename across disk", 0 ; 71 (the NMS 1200's text)
++; hrunc_tail -- hrunc_h's end (D-FOREIGNBASIC step 1b, 2026-12-04). The last claim, then FCB #1's mode := 0 (closed:
++; it held the RAM's $FF fill, and when H.RUNC returned MS-BASIC's start-up "closed" #1 and #0 as cassette files --
++; 5 s each, interrupts off, the motor on, scratchpad/AE_bootgap_vg.out; the NMS 1200 leaves both 0 at each claim,
++; AE_bootgap_ref.out. Not in layout_rebuild: at INIT's claim FCB #1 lies on the boot-scan stack.)
++; Then on zerobas's main ROM (ZB_HOST = "ZB") back to H.RUNC's caller: main prints our line ($7F7C) and runs
++; AUTOEXEC.BAS. On a FOREIGN BASIC there is no later moment to show it (no hook between BASIC's banner and READY,
++; and an H.STKE line is wiped by its INITXT -- todo/open/D-FOREIGNBASIC.md), so it does what both reference disk ROMs
++; do, measured on the VG-8020 + NMS 1200, the CF-2000 + NMS 1200 and the NMS 8250's own (AE_banner_stk*_*.out,
++; AE_banner_target*_*.out, AE_banner_handback_*.out): never returns; BASIC's stack from its top, the screen cleared,
++; BASIC's version line through CALBAS, ours under it, then BASIC runs BUF+10 (`RUN`; step 2: RUN"AUTOEXEC.BAS).
++hrunc_tail:
++                call    layout_rebuild      ; the last claim; DE = FCB #1
++                xor     a
++                ld      (de), a             ; FCB #1's mode := 0 (closed)
++                ld      hl, (ZB_HOST)
++                ld      de, ZB_HOST_SIG
++                sbc     hl, de              ; (Cy = 0: the xor)
++                ret     z                   ; zerobas's main: back, as before
++                ld      sp, (STKTOP)        ; the H.RUNC frames abandoned, as the references do
++                ld      a, 12
++                rst     $18                 ; OUTDO (published): the screen cleared
++                ld      ix, HO_VERLINE
++                call    CALBAS              ; BASIC's version line (+ "Bytes free" on MSX1), and back
++                ld      hl, disk_crlf
++                call    hke_pr              ; CR LF first, as the references (the cursor is after "Bytes free")
++                call    disk_show_banner    ; ours, under it
++                ld      hl, ho_tpl
++                ld      de, LINEBUF + 9
++                ld      bc, ho_tpl_end - ho_tpl
++                ldir                        ; BUF+9: 0,"RUN",0, the trampoline behind it (BASIC reads to the 0)
++                jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
++ho_tpl:         db      0, "RUN", 0
++ho_tramp:                                   ; runs in BUF (page 3; position-free): ENASLT takes page 1 from us
++                ld      a, (EXPTBL)         ; the main ROM's slot
++                ld      h, $40
++                call    ENASLT
++                ld      hl, LINEBUF + 9     ; the jump state both references leave (AE_banner_handback_*.out):
++                ld      de, $000C           ; HL = BUF+9, DE = $000C, BC = $00F3, A = 0, Z, NC
++                ld      bc, $00F3
++                xor     a
++                jp      HO_RUNBUF
++ho_tpl_end:
+                 ds      $75A5 - $, $00
+                 jp      k_75A5          ; $75A5
+ 

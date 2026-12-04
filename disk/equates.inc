@@ -198,6 +198,15 @@ FRETOP          equ     $F69B   ; the string heap's low boundary -- the work are
 ; HIMEM it claims (docs/concepts/disk-rom-host.md item 2; MSX2 TH work-area map)
 MEMSIZ          equ     $F672   ; PUBLISHED: top of string space
 STKTOP          equ     $F674   ; PUBLISHED: top of BASIC's stack
+CNSDFG          equ     $F3DE   ; PUBLISHED (MSX2 TH): the function-key row shown (non-zero)
+CURLIN          equ     $F41C   ; PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode
+CALBAS          equ     $0159   ; PUBLISHED BIOS (MSX2 TH): inter-slot call into the BASIC ROM, IX = the address
+ENASLT          equ     $0024   ; PUBLISHED BIOS (MSX2 TH): A = the slot, H = an address in the page; all registers changed
+HO_VERLINE      equ     $7D31   ; MEASURED, NOT PUBLISHED (D-FOREIGNBASIC; Joost's ruling 2026-12-03, one host-BASIC
+                                ; target): the host BASIC's version line (+ "Bytes free" on MSX1), returns -- the
+                                ; same on the VG-8020, the CF-2000 and the NMS 8250 (scratchpad/AE_banner_target*_*.out)
+HO_RUNBUF       equ     $4173   ; MEASURED, NOT PUBLISHED (the same ruling): the host BASIC runs the line after HL
+                                ; (= BUF+9), reached by a JP with the stack empty (scratchpad/AE_banner_handback_*.out)
 SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
 FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
 NULBUF          equ     $F862   ; PUBLISHED: -> file #0's buffer

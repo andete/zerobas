@@ -1,0 +1,27 @@
+/opt/homebrew/bin/openmsx -machine C-BIOS_MSX1_EU_REPACK_DISK -diska /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_kzxltwxt/a.dsk -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_kzxltwxt/s.tcl
+openmsx rc 0 
+SCRMOD 0
+  zerobas version 0.1
+  clean-room MSX1 BASIC
+
+  zerobas Disk BASIC
+  ZB
+  10 PRINT "HI"
+  RUN
+  HI
+  ZB
+  FILES
+  TEST    .BIN HI      .TXT
+  PROG    .BIN PROG    .BAS
+  PROG2   .BAS PROG3   .BAS
+  ZB
+  ÿ
+
+
+
+
+
+
+
+
+  color  auto   goto   list   run

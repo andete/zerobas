@@ -539,3 +539,19 @@
         ❌ A MISS, corrected: an earlier reading called $DB97 an "extra" word ours never has. It is BASIC's FIRST stack
         word; ours sits 2 B lower (FILTAB $DC61 vs $DC63 -- the same 2 B as 23432 vs 23430 Bytes free), so a watch on
         $DB97 could not see ours. Compare stacks from STKTOP, not by address.
+      ✅ **THE HAND-OVER, STEP 1b DONE (2026-12-04; Joost: "let's implement the handover, one step at a time"):** hrunc_tail
+        (disk/kernel.asm, in front of the $75A5 pin; scratchpad/handover_edit.py, handover_crlf_edit.py,
+        ho_cnsdfg_edit.py, ho_txttab_edit.py) does on a foreign BASIC what the references do -- program area, CURLIN,
+        CNSDFG, SP := STKTOP, CHR$(12), CALBAS $7D31, CR LF, "zerobas Disk BASIC", then from BUF: ENASLT, JP $4173 with
+        `RUN` at BUF+10. On zerobas's main (ZB_HOST = "ZB") it returns as before. Room: step 1a's run plus round 2
+        (scratchpad/horoom2.patch, 14 B: hrunc_h falls into hrunc_tail, fw_refuse falls into fren_refuse, fre_out = sh_no,
+        fren_ioerr through fren_miss, frs_to's tail = frs_inc) plus 1 B from one ZB_HOST compare (zb_host_cmp) for
+        hk_format_gate and hrunc_tail. The $75A5 run is now FULL (0 B).
+        FOUND ON THE CF-2000 (16 KB): two cells the reference writes that a 64 KB machine hides -- CURLIN := $FFFF (else
+        "Syntax error in 0") and the program area: both disk ROMs read the boot sector to $C000 = TXTTAB-1 there; the
+        NMS 1200 writes 0, 0, 0 back during its hand-over (AE_1b_cf2000_c000w_*.out, AE_1b_cf2000_txt_*.out), ours
+        RAN the boot sector ("Syntax error" before the first Ok). After: line for line as the NMS 1200, SCREEN 1 and the
+        key row kept (AE_1b_cf2000type_after.out vs AE_1b_cf2000type_ref2.out); VG-8020 AE_1b_vgtype_after.out; zerobas
+        AE_1b_zb_after.out. docs/concepts/disk-rom-host.md item 5.
+        ➡️ NEXT: step 2 -- AUTOEXEC.BAS: `RUN"AUTOEXEC.BAS` at BUF+10 when the file is there (room: none left in the
+        $75A5 run -- carve first); step 3 -- the line's text, "ZB Disk BASIC 1.0".

@@ -1,0 +1,26 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -ext zerobas-disk -diska /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_o3xjilct/a.dsk -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_o3xjilct/s.tcl
+openmsx rc 0 
+  Type mismatch in 0
+  Ok
+  PRINT 1+1
+   2
+  Ok
+  FILES
+  Illegal function call
+  Ok
+  10 PRINT "HI"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

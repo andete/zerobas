@@ -128,7 +128,10 @@ if os.environ.get("XBANNER_WADUMP"):
     lines.append("set ::wad 0")
     lines.append('debug set_bp 0xFF20 {$::wad == 0} {set ::wad 1; for {set a 0xF3AE} {$a < 0xFD9A} {incr a 16} { set r ""; '
                  'for {set j 0} {$j < 16 && $a + $j < 0xFD9A} {incr j} { append r [format %02X [debug read memory [expr {$a+$j}]]] }; '
-                 'puts $::f "WA [format %04X $a] $r" }; puts $::f "WADONE t=[machine_info time] SP=[format %04X [reg SP]]"}')
+                 'puts $::f "WA [format %04X $a] $r" }; puts $::f "WADONE t=[machine_info time] SP=[format %04X [reg SP]]"; '
+                 'set tt [expr {[debug read memory 0xF676] + 256 * [debug read memory 0xF677]}]; set r ""; '
+                 'for {set j -1} {$j < 8} {incr j} { append r [format %02X [debug read memory [expr {$tt+$j}]]] }; '
+                 'puts $::f "TXT [format %04X $tt] (from TXTTAB-1) $r"}')   # the program area: data (2026-12-04)
 # XBANNER_CELLW "T0,T1,A1[,A2..]": every WRITE to the listed work-area cells in the window -- time, SP, IFF, the cell,
 # the value (work-area data; never a stack cell, never a PC).
 cw = os.environ.get("XBANNER_CELLW")

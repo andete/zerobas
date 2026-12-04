@@ -5254,7 +5254,7 @@ fw_q1:
                 ld      hl, 4
                 add     hl, sp
                 call    fat_find            ; Cy = 0: the built name exists
-                jp      nc, fw_refuse       ; (disk/fat.asm, in the $4C29 hole)
+                jp      nc, fw_refuse       ; (disk/fat.asm, in front of fren_refuse)
                 pop     hl
                 push    hl
                 call    fr_entry            ; the entry again (fat_find read others)
@@ -5740,7 +5740,8 @@ disk_show_banner:
                                             ; register and the flags), 9 B
                 jp      wfk_pops            ; pop hl / de / bc / af, ret (D-P1NONEXP's room)
 disk_banner:
-                db      "zerobas Disk BASIC",13,10,0
+                db      "zerobas Disk BASIC"
+disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
 ; --- (hk_present, D-MKHOOK's spike -- `scf / ret`, "a disk ROM is present" -- is
 ; GONE: every conversion hook got its own body, and DSKI$ / DSKO$, its last two
@@ -6285,7 +6286,7 @@ hook_tab:
 ; Sited here rather than in init.asm because the pad before the $41EF pin is only
 ; 25 B and one inline install already spent all of it.
 ; (fat_bufinit, the BDOS buffer pair's set-up, is inline in disk/init.asm's init_p2 since
-; D-DISKROMHOST: its 13 B here went to hrunc_h below.)
+; D-DISKROMHOST: its 13 B here went to hrunc_h, which now sits in front of hrunc_tail.)
 ; --- ftc_totsec: total sectors from the boot sector's BPB +19 ----------------
 ; disk/docs/spec-diskcode-eviction.md §6.4a. Split out of fat_total_clusters
 ; because that routine then sat in a region pinned by `ds $4B59 - $` with no slack (that pin is gone, 2026-10-15):
@@ -6293,69 +6294,6 @@ hook_tab:
 ; label only, so it is position-free here.
 ;   in   the boot sector is already in the METADATA buffer
 ;   out  HL = total sectors (16-bit, BPB +19). Clobbers DE.
-; hrunc_h -- D-DISKROMHOST (2026-11-24): the H.RUNC ($FECB) handler INIT claims
-; (hook_tab's H_RUNC row): this ROM's phase 2 and the DOS boot, ONCE. The hook goes
-; back to five RETs first -- its RST 30h has run already, and the CALLF returns to the
-; stub's own RET at $FECF -- so the later H.RUNC calls (NEW, a typed line, RUN, on
-; either host) find a plain RET and phase 2 never repeats. A BASENT restart reruns
-; INIT, which claims the hook again, and phase 2 then runs once more, as it ran in
-; INIT before. Here in the corridor because the INIT region has 1 B left; it took
-; fat_bufinit's 13 B, whose body is inline in init_p2 now (disk/init.asm).
-; 🏗️ STEP 2b (2026-11-24): before phase 2 it calls the main ROM's start-up-screen routine
-; and makes the second HIMEM claim, as the stock cartridges do in their H.RUNC handler.
-hrunc_h:
-                ld      hl, $C9C9           ; $FECB..$FECE; $FECF is the stub's own RET:
-                ld      (H_RUNC), hl        ; all five RET, as the CF-3300 and the
-                ld      (H_RUNC + 2), hl    ; VG-8020 + HBD-F1 leave the hook after it
-                                            ; (scratchpad/AE_diskhost_*.out, H.RUNC-all-RET)
-                ; --- host contract item 4: the routine whose address the HOST's main ROM keeps
-                ; at $7D2F (docs/concepts/disk-rom-host.md): read the word with RDSLT from the
-                ; main ROM's slot (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do
-                ; (scratchpad/AE_dosref_zbcalls.out). It sets up the machine's start-up screen
-                ; -- TEXT1 37 columns on the VG-8020 and on zerobas EU (STARTUP_SCREEN = INITXT,
-                ; basic/program.asm), SCREEN 1 on the Japanese machines -- before MSX-DOS starts.
-                ; Our code reads a byte of whatever main ROM hosts it; RDSLT keeps HL and IX.
-                ld      hl, STARTUP_WORD + 1
-                call    hr_rdmain           ; A = the high byte
-                ld      ixh, a
-                dec     hl
-                call    hr_rdmain           ; A = the low byte
-                ld      ixl, a
-                call    calbak              ; CALSLT in the main ROM's slot (disk/driver.asm)
-                ; --- the claims, in the CF-3300's moments (D-DISKROMHOST step 4 (c), 2026-11-25;
-                ; docs/ram-atlas.md, scratchpad/AE_diskhost2_ref.out): H.RUNC claims to DOS_RESV_TOP
-                ; ($DF93) -- the HIMEM MSX-DOS runs with -- and only Disk BASIC's start takes the last
-                ; piece, to $DE77 (CTRL held at power-on: the one-drive $E48D, D-BOOTKEYS). Disk BASIC
-                ; starts when init_p2 RETURNS (no disk, a data disk, the date prompt, a BASENT
-                ; restart); MSX-DOS never returns from it, so the DOS path keeps $DF93. CTRL is read
-                ; HERE, before init_p2: the key is still down (the scan and this call are a few ms
-                ; apart), not after a date prompt; its HIMEM waits on the stack.
-                ld      a, 6
-                call    $0141               ; SNSMAT row 6, bit 1 low = CTRL held
-                and     $02
-                ld      hl, DISK_HIMEM - GETWRK_AREA    ; offsets: layout_rebuild adds CLAIM_D
-                jr      nz, hrh_him
-                ld      hl, CTRL_HIMEM - GETWRK_AREA
-hrh_him:
-    IF DISK_HIMEM + 62 + 6*37 > $DF93
-                db      SIX_FCB_SLOTS_PAST_DOS_RESV_TOP     ; step 1b: the slots end at DOS_RESV_TOP, as the CF's
-    ENDIF
-    IF CTRL_HIMEM + 62 + 5*37 > FAT_IMG                     ; D-COPYSLOW step 3 S4: CTRL's slots 1-5 below the image
-                db      CTRL_SLOTS_1_5_OVERLAP_THE_FAT_IMAGE
-    ENDIF
-                push    hl                  ; Disk BASIC's HIMEM, for when init_p2 returns
-                ld      hl, DOS_RESV_TOP - GETWRK_AREA
-                call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
-                call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
-                pop     hl
-                call    layout_rebuild      ; the last claim
-                xor     a
-                ld      (de), a             ; FCB #1's mode := 0 (closed). D-FOREIGNBASIC (2026-12-03): it held the
-                ret                         ; RAM's $FF fill, and when H.RUNC returned MS-BASIC's start-up "closed"
-                                            ; #1 and #0 as cassette files -- 5 s each, interrupts off, the motor on
-                                            ; (scratchpad/AE_bootgap_vg.out); the NMS 1200 leaves both 0 at each
-                                            ; claim (AE_bootgap_ref.out). Not in layout_rebuild: at INIT's claim
-                                            ; FCB #1 lies on the boot-scan stack (writing it hung the boot).
 ; (hr_rdmain moved in front of the $46E6 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it (D-DISKROMHOST step 2b; black-box oracle) ---
@@ -8097,6 +8035,14 @@ fdc_seek:
 ; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register ($FFFF, read inverted) and slot byte F000SSPP.
 ; (ram_p1bits moved in front of the $4217 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 
+; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
+; (D-FOREIGNBASIC step 1b, 2026-12-04: hk_format_gate's and hrunc_tail's compare, shared -- 1 B net.)
+zb_host_cmp:
+                ld      hl,(ZB_HOST)
+                ld      de,ZB_HOST_SIG
+                or      a
+                sbc     hl,de
+                ret
 hk_format_gate:                             ; H_FORM's row (hook_tab), in front of hk_format
                 ; C-BIOS integration step 1 (2026-11-27, scratchpad/abireach_probe.py): H_FORM is ALSO C-BIOS's BIOS
                 ; FORMAT ($0147: `call H_FORM`), and what follows needs zerobas BASIC -- main's key source through
@@ -8104,10 +8050,7 @@ hk_format_gate:                             ; H_FORM's row (hook_tab), in front 
                 ; no crash, nothing written. (fmt_dos is no target: its work area is the TPA from $0100 -- the
                 ; CALLER there. A BIOS FORMAT for a BASIC-less host: todo D-BIOSFORMAT.)
                 ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK) and C-BIOS's published source.
-                ld      hl,(ZB_HOST)
-                ld      de,ZB_HOST_SIG
-                or      a
-                sbc     hl,de
+                call    zb_host_cmp
                 scf
                 ret     nz
                 jp      hk_format
@@ -8468,15 +8411,6 @@ p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the
                 ei
                 ret
 p1n_end:
-; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
-; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
-; [idx][cnt] and the 12-byte frame dropped, A = $FF. (It sat in the $4C29 hole, for
-; the room in front of $75A5: D-FRENWILD.)
-fw_refuse:
-                ld      hl, 16
-                add     hl, sp
-                ld      sp, hl
-                jp      fren_refuse         ; the name exists: A $FF, carry CLEAR (D-BDOSCARRY)
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (D-FOREIGNBASIC, scratchpad/AE_errtexts_vg.out) ----------------
 ; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH's hook; the oracle: AE_errtexts_vg.out --
 ; a diskless VG-8020 answers "Unprintable error" for all twelve, the NMS 1200 prints them). in E = the code (MS-BASIC's
@@ -8532,6 +8466,116 @@ dke_txt:        db      "FAT", 0            ; 60 (the CF-3300's texts, 60..66 / 
                 db      "I/O error", 0      ; 69
                 db      "offline", 0        ; 70
                 db      "Rename across disk", 0 ; 71 (the NMS 1200's text)
+; hrunc_h -- D-DISKROMHOST (2026-11-24): the H.RUNC ($FECB) handler INIT claims
+; (hook_tab's H_RUNC row): this ROM's phase 2 and the DOS boot, ONCE. The hook goes
+; back to five RETs first -- its RST 30h has run already, and the CALLF returns to the
+; stub's own RET at $FECF -- so the later H.RUNC calls (NEW, a typed line, RUN, on
+; either host) find a plain RET and phase 2 never repeats. A BASENT restart reruns
+; INIT, which claims the hook again, and phase 2 then runs once more, as it ran in
+; INIT before. Here in the corridor because the INIT region has 1 B left; it took
+; fat_bufinit's 13 B, whose body is inline in init_p2 now (disk/init.asm).
+; 🏗️ STEP 2b (2026-11-24): before phase 2 it calls the main ROM's start-up-screen routine
+; and makes the second HIMEM claim, as the stock cartridges do in their H.RUNC handler.
+hrunc_h:
+                ld      hl, $C9C9           ; $FECB..$FECE; $FECF is the stub's own RET:
+                ld      (H_RUNC), hl        ; all five RET, as the CF-3300 and the
+                ld      (H_RUNC + 2), hl    ; VG-8020 + HBD-F1 leave the hook after it
+                                            ; (scratchpad/AE_diskhost_*.out, H.RUNC-all-RET)
+                ; --- host contract item 4: the routine whose address the HOST's main ROM keeps
+                ; at $7D2F (docs/concepts/disk-rom-host.md): read the word with RDSLT from the
+                ; main ROM's slot (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do
+                ; (scratchpad/AE_dosref_zbcalls.out). It sets up the machine's start-up screen
+                ; -- TEXT1 37 columns on the VG-8020 and on zerobas EU (STARTUP_SCREEN = INITXT,
+                ; basic/program.asm), SCREEN 1 on the Japanese machines -- before MSX-DOS starts.
+                ; Our code reads a byte of whatever main ROM hosts it; RDSLT keeps HL and IX.
+                ld      hl, STARTUP_WORD + 1
+                call    hr_rdmain           ; A = the high byte
+                ld      ixh, a
+                dec     hl
+                call    hr_rdmain           ; A = the low byte
+                ld      ixl, a
+                call    calbak              ; CALSLT in the main ROM's slot (disk/driver.asm)
+                ; --- the claims, in the CF-3300's moments (D-DISKROMHOST step 4 (c), 2026-11-25;
+                ; docs/ram-atlas.md, scratchpad/AE_diskhost2_ref.out): H.RUNC claims to DOS_RESV_TOP
+                ; ($DF93) -- the HIMEM MSX-DOS runs with -- and only Disk BASIC's start takes the last
+                ; piece, to $DE77 (CTRL held at power-on: the one-drive $E48D, D-BOOTKEYS). Disk BASIC
+                ; starts when init_p2 RETURNS (no disk, a data disk, the date prompt, a BASENT
+                ; restart); MSX-DOS never returns from it, so the DOS path keeps $DF93. CTRL is read
+                ; HERE, before init_p2: the key is still down (the scan and this call are a few ms
+                ; apart), not after a date prompt; its HIMEM waits on the stack.
+                ld      a, 6
+                call    $0141               ; SNSMAT row 6, bit 1 low = CTRL held
+                and     $02
+                ld      hl, DISK_HIMEM - GETWRK_AREA    ; offsets: layout_rebuild adds CLAIM_D
+                jr      nz, hrh_him
+                ld      hl, CTRL_HIMEM - GETWRK_AREA
+hrh_him:
+    IF DISK_HIMEM + 62 + 6*37 > $DF93
+                db      SIX_FCB_SLOTS_PAST_DOS_RESV_TOP     ; step 1b: the slots end at DOS_RESV_TOP, as the CF's
+    ENDIF
+    IF CTRL_HIMEM + 62 + 5*37 > FAT_IMG                     ; D-COPYSLOW step 3 S4: CTRL's slots 1-5 below the image
+                db      CTRL_SLOTS_1_5_OVERLAP_THE_FAT_IMAGE
+    ENDIF
+                push    hl                  ; Disk BASIC's HIMEM, for when init_p2 returns
+                ld      hl, DOS_RESV_TOP - GETWRK_AREA
+                call    layout_rebuild      ; the H.RUNC claim: MSX-DOS runs with $DF93 (- N)
+                call    init_p2             ; MSX-DOS: no return. Otherwise BASIC is next --
+                pop     hl
+                ; (falls into hrunc_tail: the last claim, FCB #1's mode, then back -- or, on a foreign BASIC,
+                ; the hand-over. 📍 D-FOREIGNBASIC step 1a round 2 (2026-12-04): moved here from the hook table's
+                ; end so the `jp hrunc_tail` is gone, 3 B. Reached only by hook_tab's H_RUNC row, by label.)
+; hrunc_tail -- hrunc_h's end (D-FOREIGNBASIC step 1b, 2026-12-04). The last claim, then FCB #1's mode := 0 (closed:
+; it held the RAM's $FF fill, and when H.RUNC returned MS-BASIC's start-up "closed" #1 and #0 as cassette files --
+; 5 s each, interrupts off, the motor on, scratchpad/AE_bootgap_vg.out; the NMS 1200 leaves both 0 at each claim,
+; AE_bootgap_ref.out. Not in layout_rebuild: at INIT's claim FCB #1 lies on the boot-scan stack.)
+; Then on zerobas's main ROM (ZB_HOST = "ZB") back to H.RUNC's caller: main prints our line ($7F7C) and runs
+; AUTOEXEC.BAS. On a FOREIGN BASIC there is no later moment to show it (no hook between BASIC's banner and READY,
+; and an H.STKE line is wiped by its INITXT -- todo/open/D-FOREIGNBASIC.md), so it does what both reference disk ROMs
+; do, measured on the VG-8020 + NMS 1200, the CF-2000 + NMS 1200 and the NMS 8250's own (AE_banner_stk*_*.out,
+; AE_banner_target*_*.out, AE_banner_handback_*.out): never returns; BASIC's stack from its top, the screen cleared,
+; BASIC's version line through CALBAS, ours under it, then BASIC runs BUF+10 (`RUN`; step 2: RUN"AUTOEXEC.BAS).
+hrunc_tail:
+                call    layout_rebuild      ; the last claim; DE = FCB #1
+                xor     a
+                ld      (de), a             ; FCB #1's mode := 0 (closed)
+                call    zb_host_cmp         ; (A kept: 0)
+                ret     z                   ; zerobas's main: back, as before
+                ld      hl, (TXTTAB)        ; the program area: both disk ROMs read the boot sector to $C000 -- on a
+                dec     hl                  ; 16 KB machine (the CF-2000) TXTTAB-1 and the end link; the NMS 1200
+                ld      (hl), a             ; writes 0, 0, 0 back here (AE_1b_cf2000_c000w_*.out), else RUN reads
+                inc     hl                  ; the boot sector as a program: "Syntax error"
+                ld      (hl), a
+                inc     hl
+                ld      (hl), a
+                dec     a                   ; A = $FF (the xor's 0)
+                ld      (CNSDFG), a         ; the function-key row on, as the references (AE_1b_cf2000_wa_*.out)
+                ld      l, a
+                ld      h, a
+                ld      (CURLIN), hl        ; $FFFF: direct mode -- else an error reads "in 0" (the CF-2000)
+                ld      sp, (STKTOP)        ; the H.RUNC frames abandoned, as the references do
+                ld      a, 12
+                rst     $18                 ; OUTDO (published): the screen cleared
+                ld      ix, HO_VERLINE
+                call    CALBAS              ; BASIC's version line (+ "Bytes free" on MSX1), and back
+                ld      hl, disk_crlf
+                call    hke_pr              ; CR LF first, as the references (the cursor is after "Bytes free")
+                call    disk_show_banner    ; ours, under it
+                ld      hl, ho_tpl
+                ld      de, LINEBUF + 9
+                ld      bc, ho_tpl_end - ho_tpl
+                ldir                        ; BUF+9: 0,"RUN",0, the trampoline behind it (BASIC reads to the 0)
+                jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
+ho_tpl:         db      0, "RUN", 0
+ho_tramp:                                   ; runs in BUF (page 3; position-free): ENASLT takes page 1 from us
+                ld      a, (EXPTBL)         ; the main ROM's slot
+                ld      h, $40
+                call    ENASLT
+                ld      hl, LINEBUF + 9     ; the jump state both references leave (AE_banner_handback_*.out):
+                ld      de, $000C           ; HL = BUF+9, DE = $000C, BC = $00F3, A = 0, Z, NC
+                ld      bc, $00F3
+                xor     a
+                jp      HO_RUNBUF
+ho_tpl_end:
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

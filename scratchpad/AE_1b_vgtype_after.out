@@ -1,0 +1,27 @@
+/opt/homebrew/bin/openmsx -machine Philips_VG_8020 -ext zerobas-disk -diska /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_jn6bu5st/a.dsk -script /var/folders/y1/2bp37r696tqbmrlck7mmx3km0000gn/T/xfbvg_jn6bu5st/s.tcl
+openmsx rc 0 
+SCRMOD 0
+  MSX BASIC version 1.0
+  Copyright 1983 by Microsoft
+  23430 Bytes free
+  zerobas Disk BASIC
+  Ok
+  10 PRINT "HI"
+  RUN
+  HI
+  Ok
+  FOO
+  Syntax error
+  Ok
+  ÿ
+
+
+
+
+
+
+
+
+
+
+  color  auto   goto   list   run

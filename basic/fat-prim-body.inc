@@ -600,10 +600,14 @@ frs_to:
                 ; needs one file open twice, which BASIC refuses ("File already open").
                 call    read_sector_nh
                 ret     c
+    IF DISK_BUILD
+                jp      frs_inc             ; Cy = 0 success (disk/runtime.asm; Z / S / P are inc's, not or's: 3 B)
+    ELSE
                 ld      hl, FAT_CLUSSEC
                 inc     (hl)
                 or      a                   ; Cy = 0 success
                 ret
+    ENDIF
 ; frs_head -- the next sector's number, WITHOUT reading it. Moves to the next cluster
 ; when this one is used up; out DE = the absolute sector, Cy = 1 when FAT_CURCLUS is
 ; no data cluster (free, end of chain). Split out for D-LOADRUNS's multi-sector runs

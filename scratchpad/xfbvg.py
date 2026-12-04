@@ -42,7 +42,9 @@ for ln in a.line:
     lines.append(f'after time {t} {{ type "{esc}\\r" }}')
     t += a.step
 lines.append(f'after time {t + a.step} {{ set f [open "{scr}" w]; fconfigure $f -translation binary; '
-             f'puts -nonewline $f [debug read_block VRAM 0 960]; close $f }}')   # get_screen threw on zerobas's machine
+             f'puts -nonewline $f [format %c [debug read memory 0xFCAF]]; '
+             f'puts -nonewline $f [debug read_block VRAM [expr {{[debug read memory 0xF922] + 256 * [debug read memory 0xF923]}}] 960]; '
+             f'close $f }}')   # get_screen threw on zerobas's machine; byte 0 = SCRMOD, then from NAMBAS (2026-12-04: SCREEN 1)
 lines.append(f"after time {t + a.step + 1} {{ exit }}")
 open(tcl, "w").write("\n".join(lines) + "\n")
 cmd = ["/opt/homebrew/bin/openmsx", "-machine", a.machine] + ([] if a.no_ext else ["-ext", a.ext]) + \
@@ -52,6 +54,10 @@ r = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
 print("openmsx rc", r.returncode, (r.stderr or "").strip()[-300:])
 if os.path.exists(scr):
     raw = open(scr, "rb").read()
-    print("\n".join(raw[r:r + 40].decode("latin1").rstrip() for r in range(0, len(raw), 40)))
+    mode, raw = raw[0], raw[1:]
+    w = 40 if mode == 0 else 32
+    raw = raw[:24 * w]
+    print(f"SCRMOD {mode}")
+    print("\n".join(raw[r:r + w].decode("latin1").rstrip() for r in range(0, len(raw), w)))
 else:
     print("<no screen dump>")
