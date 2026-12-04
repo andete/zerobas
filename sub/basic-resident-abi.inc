@@ -22,7 +22,7 @@ widen_uint_to equ 03B90H
 flt_to_int16 equ 032B9H
 vars_reset equ 03D65H
 penderr_set equ 02C57H
-flt_fmt equ 031DDH
+flt_fmt equ 031C7H
 rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
 rl_vaddr equ 00BB2H
@@ -66,7 +66,7 @@ p0_nodisk_dev equ 02C3AH   ; main's nodisk_dev
 p0_pdfcb_resume equ 06D1EH   ; main's pdfcb_resume
 p0_skipsp_test equ 02CF4H   ; main's skipsp_test
 p0_upcase equ 0424AH   ; main's upcase
-p0_eval equ 04A94H   ; main's eval
+p0_eval equ 04A92H   ; main's eval
 p0_eval_byte_arg equ 044C0H   ; main's eval_byte_arg
 p0_stmt_bare_end equ 0425AH   ; main's stmt_bare_end
 p0_mxf_require_end equ 03F02H   ; main's mxf_require_end
@@ -97,7 +97,7 @@ p0_list_all equ 061E6H   ; main's list_all
 p0_cas_ascii_finish equ 068CEH   ; main's cas_ascii_finish
 p0_cas_capture_name equ 06728H   ; main's cas_capture_name
 p0_cas_name_cut equ 03F29H   ; main's cas_name_cut
-p0_req_comma equ 031D5H   ; main's req_comma
+p0_req_comma equ 031BFH   ; main's req_comma
 p0_check_expr_errors equ 04388H   ; main's check_expr_errors
 p0_key_drain equ 05AE2H   ; main's key_drain
 p0_req_operand equ 04143H   ; main's req_operand

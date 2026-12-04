@@ -65,7 +65,7 @@ ROWS = [
                                                  # first run's XPASS, 2026-12-04): the menu that follows
     ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
 ]
-OPEN = {"dski", "dsko", "format", "mki"}
+OPEN = {"format", "mki"}   # dski / dsko: slice B, 2026-12-04
 
 NORM = [(re.compile(r"ZB Disk BASIC 1\.0|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
         (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]

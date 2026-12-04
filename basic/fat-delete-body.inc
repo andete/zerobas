@@ -50,9 +50,8 @@ fdl_marked:
                 add     hl, bc
                 ld      (hl), $E5           ; deleted-entry marker
                 ld      hl, FAT_DBUF
-                call    fatprim_write_sector ; the write's CY (renamed, see
-                ret     c                   ; fat-prim-body.inc's write_sector header)
-                jp      img_flush           ; 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the freed
+                call    fatprim_write_sector ; the write's CY (renamed, see fat-prim-body.inc's write_sector header)
+                jr      fdu_flush           ; ret c / jp img_flush (fdu_write's tail; slice B's room, 2 B) -- 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the freed
                                             ; chain, after the entry (the CF-3300's order)
 
 ; fat_free_chain -- write 0 to every FAT entry of the chain from HL (in the image:

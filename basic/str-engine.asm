@@ -2479,11 +2479,12 @@ ers_mismatch:
 ; shared with DSKI$ (basic/strvar.asm). Both stubs sit in the low region because
 ; page 1 had 43 B; the two regions share one budget.
 ex_dsko:
-                inc     hl                  ; HL -> bytes after the DSKO$ token
-                ld      a,DISKOP_SEL_DSKO
-                ld      de,H_DSKO
-                call    dsk_core
-                jp      exec_stmt
+                ; 🔁 D-FOREIGNBASIC slice B (2026-12-04): H.DSKO CALLED AS MS-BASIC CALLS IT (HL past DSKO$, A = its
+                ; byte -- scratchpad/AE_sliceB_hooks.out); the disk ROM parses, writes and leaves through NEWSTT, as
+                ; KILL (ex_kill). Unclaimed (no disk ROM): Illegal function call, before any argument is read.
+                call    zb_chrgtr
+                call    H_DSKO
+                jp      gb_illegal
 
 ; 🧭 D-DISKVERB3 (2026-09-15): `copy_parse` AND `fname_fcb` ARE GONE FROM HERE.
 ; COPY's parse half moved into disk.rom with the rest of the verb (hk_copy), and
@@ -2494,47 +2495,9 @@ ex_dsko:
 ; 💰 This is the first disk verb whose saving lands in the LOW REGION, which
 ; stood at 0 B free.
 
-; --- dsk_core: the shared half of DSKO$ d,s and DSKI$(d,s) (D-DSKIO) -----------
-; docs/spec-basic-dskio.md §3. In: A = the selector (DISKOP_SEL_DSKO / _DSKI),
-; DE = the hook cell (H_DSKO / H_DSKI), HL = the cursor at `d`. Out: HL = the
-; cursor after `s`.
-; 🔁 D-DISKREST slice 3 (2026-10-20): THE PARSE RUNS IN disk.rom TOO, and the
-; hook is crossed ONCE (the body says how); the paragraph below is how D-DSKLOCAL
-; left it, kept for its measurements.
-; 🧭 D-DSKLOCAL (2026-10-15, D-ROMSIZE step 1): THE SECTOR I/O RUNS IN disk.rom
-; (hk_dsk). The hook is crossed TWICE. First with A = 0, BEFORE the parse: the
-; diskless VG-8020 answers ERR 5 to `DSKO$ 0` where the CF-3300 answers ERR 2, so
-; an unclaimed cell must refuse before any argument is read (and an argument may
-; itself run a disk verb, `DSKO$ 0,LOF(1)`, which is why the selector is parked on
-; the stack). Then, parsed, with A = the selector and BC = the sector: hk_dsk
-; moves one sector between (DSKBUF_PTR) and the disk with disk.rom's own DSKIO.
-; `drive` is a byte -- 0 and 1 both name the one drive; 2.. is `Bad drive name`
-; (ERR 62), measured on the reference with DSKI$(3,0).
-; It used to poke the sector into FWR_DIRSEC and run the sub-ROM dirverb tenant;
-; FWR_DIRSEC is also an open OUTPUT channel's directory pointer, which is what
-; D-ALIASWCELL (2026-09-23) had to restore around. The sector crosses in BC now,
-; so nothing the channel owns is touched. 🗑️ S10.E (2026-10-19): and the restore
-; after the I/O (chan_restore_st) is gone -- no channel stages anything in main
-; any more, and its last job, the LOF / LOC mirror, is disk.rom's FCB read now.
-dsk_core:
-                ; 🧭 D-DISKREST slice 3 (2026-10-20): ONE crossing, and the PARSE is
-                ; disk.rom's (hk_dsk), as on the CF-3300 -- the diskless VG-8020's
-                ; ERR 5 for `DSKO$ 0` (the CF-3300: 2) is still an unclaimed cell
-                ; refusing BEFORE any argument is read. The selector crosses in A,
-                ; the cursor in BC; the handler hands the cursor after `s` back in
-                ; HL. IX is the evaluator's cursor when DSKI$ runs inside an
-                ; expression, and the CALLF clobbers it.
-                push    ix
-                ld      b,h
-                ld      c,l                 ; BC = the cursor at `d`
-                ex      de,hl               ; HL = the hook cell
-                call    chan_gate_bare      ; unclaimed -> ERR 5, trappable
-                ei                          ; a CALLF returns with interrupts OFF
-                pop     ix
-                ld      a,(DISKOP_STATUS)   ; hk_dsk's disposition
-                or      a
-                ret     z                   ; HL = the cursor after `s`
-                jp      disk_error          ; DSKIO error -> its code (D-DISKERR)
+; (dsk_core, DSKO$ / DSKI$'s shared half -- the selector in A, the cursor in BC, one crossing (D-DISKREST slice 3) --
+; is GONE with D-FOREIGNBASIC slice B, 2026-12-04: both hooks are MS-BASIC's now, the parse and the errors the disk
+; ROM's (disk/kernel.asm hk_dski / hk_dsko).)
 
 ; 🎯 PROMOTED HERE FROM basic/interp.asm (page 1) BY D-STACKFLOOR, 2026-09-27: the
 ; evaluator's stack guard needed 3 B more than page 1 had, while the low region

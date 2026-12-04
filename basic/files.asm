@@ -245,8 +245,8 @@ chan_gate_bare:
                 or      a                   ; CF = 0; unclaimed the cell is a
                                             ; bare `ret` and lands below at once
                 ; the hook cells chan_gate_bare's callers load: FIELD (LSET / RSET), GET / PUT,
-                ; CALL FORMAT, and dsk_core's DSKO$ / DSKI$
-                ; z80flow: targets H_FIELD H_LSET H_RSET H_DGET H_FORM H_DSKO H_DSKI
+                ; CALL FORMAT (DSKO$ / DSKI$ call their hooks MS-BASIC's way since D-FOREIGNBASIC slice B)
+                ; z80flow: targets H_FIELD H_LSET H_RSET H_DGET H_FORM
                 jp      (hl)
 cgb_back:
                 ret     c                   ; claimed -> back to the caller
@@ -261,7 +261,7 @@ cgb_back:
 
 ; (dirverb_op -- `ld (DISKOP_OP),a` + the sub-ROM dirverb tenant -- is GONE since
 ; D-DSKLOCAL, 2026-10-15: DSKI$ / DSKO$, its last callers, cross their hook to
-; disk.rom's hk_dsk instead.)
+; disk.rom's hk_dsk instead -- hk_dski / hk_dsko, on MS-BASIC's hooks, since D-FOREIGNBASIC slice B.)
 
 ; --- COPY "src" TO "dst" — the run half (D-COPY) -----------------------------------
 ; copy_parse (low region) did the gate and both names; this runs dirverb op 7

@@ -121,13 +121,14 @@ The one rung not yet proven is **RAM usage**.
 
 ## Where it lives
 
-- Main ROM: `ex_dsko` and `dsk_core` in
-  [basic/str-engine.asm](../../basic/str-engine.asm) hand the statement to the
-  disk ROM through the `H_DSKO` hook (error 5 when no disk ROM claims it).
-- The parse, the drive check and the sector write are `hk_dsk` in the disk
-  ROM, [disk/kernel.asm](../../disk/kernel.asm), which calls back into the main
-  ROM to evaluate each argument (the write since 2026-10-15, the parse since
-  2026-10-20; it was a sub-ROM tenant before).
+- Main ROM: `ex_dsko` in
+  [basic/str-engine.asm](../../basic/str-engine.asm) calls the `H_DSKO` hook
+  as MS-BASIC calls a statement hook (error 5 when no disk ROM claims it).
+- The parse, the drive check and the sector write are `hk_dsko` in the disk
+  ROM, [disk/kernel.asm](../../disk/kernel.asm). It reads `d,s` through
+  MS-BASIC's published `FRMEVL` and returns through `NEWSTT`, so the same code
+  serves a foreign BASIC such as the VG-8020's (since 2026-12-04; it called
+  back into zerobas's own evaluator before).
 - Design and measurements: [spec-basic-dskio.md](../spec-basic-dskio.md).
 
 ## Related concepts

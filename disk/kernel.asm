@@ -36,8 +36,8 @@ frl_xlp:
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
                 ret     c                   ; disk full (66 pending) / drive B's write failed
                 push    hl
-                ld      de, (GP_CLUS)
-                ex      de, hl              ; HL = the last cluster, DE = the new one
+                ex      de, hl
+                ld      hl, (GP_CLUS)       ; HL = the last cluster, DE = the new one (slice B's room, 1 B)
                 call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
                 ret     c
@@ -154,7 +154,7 @@ get_rr:
 ; references' (scratchpad/AE_xcallf.out), and C-BIOS's since D-CALSLTSTACK -- and BASIC's own `call` word (MS-BASIC's,
 ; measured: scratchpad/AE_fbdskf_all.out), then RDPRIM ($F380, page-3 RAM on every BIOS: `out ($A8),a / ld e,(hl) /
 ; ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its `ret` lands in BASIC's evaluator.
-hk_fn_exit:
+hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
                 ld      hl, 8               ; 3 CALLF words + BASIC's
                 ld      a, (HOOK_SLOT)
                 rla                         ; Cy = this ROM's slot is expanded
@@ -163,6 +163,7 @@ hk_fn_exit:
 hfx_drop:
                 add     hl, sp
                 ld      sp, hl
+                ex      de, hl              ; HL := DE (RDPRIM reads D and (HL), keeps HL)
 hfx_page:                                   ; (fb_stmt_end: the same page switch, NEWSTT pushed)
                 in      a, ($A8)
                 and     $F3                 ; page 1 := slot 0, BASIC's
@@ -812,6 +813,7 @@ k_509F:
 ; hkcv_float -- hk_cv's float: the string's bytes into FAC (MOVED here by D-DISKCARVE6 step 4 (2026-11-17)).
 hkcv_float:
                 ld      de,FAC
+hkcv_ldir:                                  ; (hkm_copy's tail too)
                 ldir                        ; the string's bytes ARE the packed value
                 scf                         ; FACTYP is already the width
                 ret
@@ -1125,70 +1127,46 @@ hklr_syn:
 hklr_raise:
                 jp      calbak              ; raises; never returns
 
-; --- hk_dsk: DSKI$ / DSKO$'s sector I/O in the disk ROM (MSX2 TH hooks H.DSKI / H.DSKO) ---
-; D-ROMSIZE step 1 (Joost 2026-10-14/15: the disk evictions first). Main's dsk_core
-; (basic/str-engine.asm) crosses this hook TWICE: first with A = 0, BEFORE the parse,
-; so a diskless machine (cell unclaimed) still answers ERR 5 where the CF-3300
-; answers ERR 2 -- that crossing only says "present"; then, after parsing `d,s`,
-; with A = the selector and BC = the sector. The sector moves between
-; (DSKBUF_PTR) and the disk with THIS ROM's own primitives (basic/fat-prim-body.inc,
-; raw DSKIO through dskio_calslt: no mount, and the DISKOP_ERR mapping inside).
-; It used to be the sub-ROM dirverb tenant, reached through main's dirverb_op with
-; the sector poked into FWR_DIRSEC -- the open OUTPUT channel's own directory
-; pointer, which made a DSKI$ with a file open lose that file (D-ALIASWCELL). The
-; sector now crosses in BC, so that hazard is gone by construction.
-; 🔁 D-DISKREST slice 3 (2026-10-20): AND THE `d,s` PARSE IS HERE, as on the
-; CF-3300 (whose ERR 2 for `DSKO$ 0` is the parse's; the diskless VG-8020's ERR 5
-; is main's unclaimed cell, before it). Main crosses ONCE now, with the cursor in
-; BC; the two-crossing paragraph above is how D-DSKLOCAL left it. Each argument is
-; evaluated by a call-back into main, which may RAISE -- and may itself re-enter
-; this ROM (`DSKO$ 0,LOF(1)`), which is why the selector waits on the stack.
-; Z does not cross a call-back; A and CF do, so each test is re-derived from them.
-;   in   A = DISKOP_SEL_DSKO / DISKOP_SEL_DSKI; BC = the cursor at `d`
-;   out  HL = the cursor after `s`; DISKOP_STATUS = 0 ok / $FF failed
-;        (DISKOP_ERR = the DSKIO code); CF = 1
-hk_dsk:
-                ei                      ; entered through CALLF, masked
-                push    af              ; the selector, across the parse
-                ld      h,b
-                ld      l,c             ; HL = the cursor at `d`
-                ld      ix,eval_byte_arg
-                call    calbak          ; A = E = the drive (0..255, else ERR 5)
-                cp      3               ; D-DSKIB: 2 is B:, the swap prompt (dskib_run.out)
-                jr      c,hkd_drv
-                ld      a,62            ; Bad drive name (DSKI$(3,0), measured)
-                jp      hkf_raise       ; raise_error; never returns (D-DISKREREAD
-                                        ; 2026-11-26: hk_field's copy of the raise; 4 B)
-hkd_drv:
-                ld      (DK_FCB_DRV),a  ; D-DSKIB: this drive, and the swap prompt if it
-                push    hl              ; is the other one -- DSKI$/DSKO$ read the sector
-                call    drv_select      ; straight through DSKIO, past fat_mount
-                pop     hl
-                ld      ix,skip_comma
-                call    calbak          ; A = the next non-blank byte
-                cp      ','
-                jr      nz,hklr_syn     ; ERR 2 the statement's way (D-STMTPEND) --
-                                        ; D-DISKREREAD (2026-11-26): hk_lrset's own
-                                        ; `ld ix,stmt_error / jp calbak`; 7 B
-hkd_comma:
-                inc     hl
-                ld      ix,eval_int16_checked
-                call    calbak          ; DE = the sector, HL past it
-                pop     af              ; A = the selector
-                push    hl              ; the cursor, across the I/O
-                ld      hl,(DSKBUF_PTR) ; HL = the buffer
-                cp      DISKOP_SEL_DSKO
-                jr      nz,hkd_read
-                call    img_inval       ; D-COPYSLOW step 3 S2: DSKO$ may write the FAT (plan §3.2's
-                                        ; cheap rule: any DSKO$ invalidates; A, F only)
-                call    fatprim_write_sector
-                jr      hkd_st
-hkd_read:
+; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
+; 🏗️ D-FOREIGNBASIC slice B (2026-12-04). Measured on the VG-8020 (scratchpad/AE_sliceB_hooks.out, _hooks2.out):
+; H.DSKO is a STATEMENT hook -- HL / A are CHRGTR's state past DSKO$ (HL = $46E6 after a number constant: only
+; BASIC's own CHRGTR / FRMEVL go on from there, so the arguments are read through FRMEVL, never by hand) -- and it
+; leaves by NEWSTT (fb_stmt_end). H.DSKI fires AT the DSKI$ token, before BASIC reads anything (HL = the token,
+; whatever the arguments): the handler reads `(d,s)` itself and leaves as a function with HL past `)`, the value ""
+; (DAC+2 -> a length-0 descriptor in DAC itself, VALTYP 3). zerobas's main calls both the same way
+; (basic/str-engine.asm ex_dsko, basic/strvar.asm str_dski). The sector moves between (DSKBUF_PTR) and the disk with
+; this ROM's own DSKIO; a failure raises the mapped code (DISKOP_ERR). Errors as measured on the VG-8020 + NMS 1200,
+; the CF-3300 and zerobas (scratchpad/AE_step2_basic.out): `DSKI$(0)` / `DSKO$ 0,700,1` Syntax error, `DSKO$` Missing
+; operand (FRMEVL's), a string Type mismatch, drive 3.. Bad drive name, 2 the B: swap prompt (drv_select).
+hk_dski:
+                call    hkd_chr             ; HL -> `(`
+                cp      '('
+                jp      nz, hkd_syn
+                call    hkd_chr             ; HL -> the drive
+                call    hkd_ds              ; DE = the sector, the drive selected; HL at the byte after it
+                cp      ')'
+                jp      nz, hkd_syn
+                call    hkd_chr             ; past `)`
+                push    hl
+                ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
                 call    read_sector
-hkd_st:
-                sbc     a,a             ; CF -> $FF, clear -> 0
-                pop     hl              ; HL = the cursor after `s`
-                jp      hka_st          ; DISKOP_STATUS := A, claimed (2026-12-03, 2 B)
+                call    hkd_chk             ; a failure raises its code
+                ld      hl, FAC + 4         ; "": a length-0 descriptor in DAC itself
+                ld      (FAC + 2), hl
+                ld      (hl), 0
+                ld      a, 3
+                ld      (FACTYP), a         ; VALTYP 3
+                pop     de                  ; DE = the text past `)`: hk_fn_exit hands it to BASIC in HL
+                jp      hk_fn_exit
+hk_dsko:
+                call    hkd_ds              ; DE = the sector, HL at the statement's end (NEWSTT checks it)
+                push    hl
+                ld      hl, (DSKBUF_PTR)    ; HL = the buffer, DE = the sector
+                call    img_inval           ; D-COPYSLOW step 3 S2: DSKO$ may write the FAT (A, F only)
+                call    fatprim_write_sector
+                call    hkd_chk
+                pop     hl
+                jp      fb_stmt_end
 
 ; hk_field -- FIELD #f, w AS v$ [, ...]. 🔁 D-DISKREST slice 4 (2026-10-20): THE
 ; PROLOGUE IS HERE -- it was main's call-back 1, field_prologue. `#` and the comma
@@ -5799,9 +5777,7 @@ hkm_copy:
                 ld      b, 0
                 ld      hl, FAC
                 ld      de, STRSCR + 1
-                ldir                        ; the packed bytes ARE the string
-                scf
-                ret
+                jp      hkcv_ldir           ; ldir / scf / ret (hkcv_float's tail; slice B's room, 1 B)
 
 ; --- hk_field: FIELD's body, RUNNING IN THE DISK ROM -----------------------
 ; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/spec-diskcode-eviction.md
@@ -6222,8 +6198,8 @@ hook_tab:
                 hookrow H_RSET, hk_lrset     ; (one body; LRSET_JUST says which)
                 hookrow H_FIELD, hk_field    ; D-FIELDMOVE: the trio is complete --
                                              ; body here, not just its presence
-                hookrow H_DSKO, hk_dsk       ; D-DSKLOCAL: the sector I/O runs HERE now
-                hookrow H_DSKI, hk_dsk       ; (a sub-ROM tenant behind a presence-only hook before)
+                hookrow H_DSKO, hk_dsko      ; D-DSKLOCAL: the sector I/O runs HERE now
+                hookrow H_DSKI, hk_dski      ; (MS-BASIC's convention since D-FOREIGNBASIC slice B)
                 hookrow H_COPY, hk_copy      ; D-DISKVERB3: body here too
                 hookrow H_ERRP, hk_errp      ; D-DISKERR: the disk codes' messages live HERE
                 hookrow H_FORM, hk_format_gate ; D-FMTHOOK: CALL FORMAT's menu + tenant -- zerobas BASIC's only
@@ -7336,10 +7312,7 @@ df_out:
 dfo_lpt:
                 call    LPTOUT
 dfo_done:
-                pop     bc
-                pop     de
-                pop     hl
-                ret
+                jp      dbf_out             ; pop bc / de / hl, ret (slice B's room, 1 B)
 
 ; --- S10.D: two RANDOM record-engine helpers (disk/kernel.asm hk_dget), at the
 ; end of this corridor; frnd_locate (in the $77BB fill) calls both.
@@ -7967,9 +7940,7 @@ fdc_seek:
 zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
-                or      a
-                sbc     hl,de
-                ret
+                jp      hl_cmp_de           ; or a / sbc hl,de / ret (hl_cmp_eoc's tail; slice B's room, 1 B)
 hk_format_gate:                             ; H_FORM's row (hook_tab), in front of hk_format
                 ; C-BIOS integration step 1 (2026-11-27, scratchpad/abireach_probe.py): H_FORM is ALSO C-BIOS's BIOS
                 ; FORMAT ($0147: `call H_FORM`), and what follows needs zerobas BASIC -- main's key source through
@@ -8505,6 +8476,94 @@ ho_tramp:                                   ; runs in BUF (page 3; position-free
                 xor     a
                 jp      HO_RUNBUF
 ho_tpl_end:
+; hkd_ds -- `d,s` at HL (CHRGTR's state): the drive (0..2; 3.. Bad drive name, not a byte Illegal function call),
+; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
+hkd_ds:
+                call    hkd_num             ; DE = the drive
+                ld      a, d
+                or      a
+                ld      a, 5                ; (flags kept) not a byte: Illegal function call
+                jr      nz, hkd_raise
+                ld      a, e
+                cp      3                   ; D-DSKIB: 2 is B:, the swap prompt (dskib_run.out)
+                ld      a, 62               ; Bad drive name (DSKI$(3,0), measured)
+                jr      nc, hkd_raise
+                ld      a, e
+                ld      (DK_FCB_DRV), a
+                push    hl
+                call    drv_select          ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
+                pop     hl
+                ld      a, (hl)
+                cp      ','
+                jr      nz, hkd_syn
+                call    hkd_chr             ; past `,`
+                call    hkd_num             ; DE = the sector
+                ld      a, (hl)
+                ret
+hkd_chk:                                    ; after the sector I/O: CF = failed
+                ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)
+                ret     nc
+                db      $01                 ; `ld bc,nn` over hkd_syn's `ld a,2` (BC is dead here)
+hkd_syn:
+                ld      a, 2                ; Syntax error
+hkd_raise:
+fbi_raise:
+                jp      hk_err_exit
+; hkd_num -- FRMEVL ($4C64, disk/driver.asm hkd_frm) at HL, the value as an integer in DE; HL past the expression.
+hkd_num:
+                call    hkd_frm             ; (falls into fb_int)
+; fb_int -- D-FOREIGNBASIC slice B: FRMEVL's number in DAC (VALTYP 2: DAC+2; 4 / 8: BCD, the reference's shape on
+; both BASICs) as an integer in DE, truncated toward zero; a string Type mismatch, a float of 5+ digits Overflow.
+; HL kept. Clobbers A, BC.
+fb_int:
+                ld      a, (FACTYP)
+                cp      3
+                ld      de, (FAC + 2)
+                ret     c                   ; VALTYP 2: the integer
+                ld      a, 13               ; (flags kept) a string: Type mismatch
+                jr      z, fbi_raise
+                push    hl
+                ld      de, FAC
+                ld      a, (de)
+                ld      b, a                ; B = sign / exponent (excess 64)
+                and     $7F
+                ld      hl, 0
+                sub     $41                 ; the integer digits - 1; CF: below 1
+                jr      c, fbi_sign
+                cp      4
+                jr      nc, fbi_ovf         ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
+                                            ; or variable comes as VALTYP 2, unbounded by this)
+                inc     a
+                ld      c, a                ; C = the integer digits, 1..4
+fbi_lp:         inc     de                  ; DE -> the next two digits
+                ld      a, (de)
+                rrca
+                rrca
+                rrca
+                rrca
+                call    fbi_add             ; the high digit
+                dec     c
+                jr      z, fbi_sign
+                ld      a, (de)
+                call    fbi_add             ; the low digit
+                dec     c
+                jr      nz, fbi_lp
+fbi_sign:
+                bit     7, b
+                jr      z, fbi_pos
+                xor     a
+                sub     l
+                ld      l, a
+                sbc     a, a
+                sub     h
+                ld      h, a                ; HL = -HL
+fbi_pos:
+                ex      de, hl              ; DE = the value
+                pop     hl
+                ret
+fbi_ovf:
+                ld      a, 6                ; Overflow
+                jr      fbi_raise           ; (hkd_raise's jp, below)
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 
@@ -8912,6 +8971,7 @@ mc_lp:
 ; in front of the $77B8 pin, by step 4 (c) (2026-11-25): hrunc_h needed its 7 bytes in the $75A5 region.
 hl_cmp_eoc:
                 ld      de, $0FF8
+hl_cmp_de:                                  ; (zb_host_cmp's tail too)
                 or      a
                 sbc     hl, de
                 ret

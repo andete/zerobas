@@ -32,7 +32,7 @@
       **DEFINITION OF DONE (owner, 2026-12-04):** boot finish -- AUTOEXEC.BAS (`RUN"AUTOEXEC.BAS` at BUF+10 when the file is
       there) and the line text "ZB Disk BASIC 1.0"; DSKI$ / DSKO$; FORMAT, taking D-BIOSFORMAT along; MKx$ / CVx last.
       Gate: `make foreignbasic-acceptance` (probes/disk/foreignbasic_acceptance.py: the VG-8020 + our disk ROM against
-      the VG-8020 + NMS 1200, whole screens) -- done = its OPEN set empty (today OPEN: dski, dsko, format, mki).
+      the VG-8020 + NMS 1200, whole screens) -- done = its OPEN set empty (today OPEN: format, mki).
 
       **PLAN AND STATUS (agreed 2026-12-04):**
       1. The acceptance suite -- DONE.
@@ -45,6 +45,11 @@
          "Text now, AUTOEXEC later"): measured, `RUN"AUTOEXEC.BAS` at BUF+10 gives "Internal error" on the VG-8020 --
          LOAD of a file goes through BASIC's channel chain (H.GETP on, D-FOREIGNCHAN). BUF+10 stays `RUN` until a
          LOAD-only piece of D-FOREIGNCHAN lands; that piece comes before MKx$ / CVx.
+         B DONE (2026-12-04): hk_dski / hk_dsko on MS-BASIC's hooks, both BASICs -- H.DSKI fires AT the token (the handler
+         reads `(d,s)`), H.DSKO is a statement hook ([`AE_sliceB_hooks2.out`](../../scratchpad/AE_sliceB_hooks2.out)); every step-2 row alike on the VG-8020 + ours and
+         zerobas, the references' too but sector 1440 (D-DSKISECT) ([`AE_sliceB_errs.out`](../../scratchpad/AE_sliceB_errs.out)); the suite's dski / dsko SAME
+         ([`AE_sliceB_acc.out`](../../scratchpad/AE_sliceB_acc.out)). Room: 6 tail merges (a Sonnet read-only search, re-read here) + 3 local bytes; the disk
+         ROM is at 0 B free again. Known edge: a FLOAT argument of 5+ integer digits is Overflow (integers are not).
       5. Pre-flight static locally, one gate per slice.
       Slice C recommendation (NOT YET RULED): under a foreign BASIC our CALL FORMAT answers as under zerobas (the
       CF-3300's dialogue), so the suite's format row compares against the CF-3300's text, not the NMS 1200's.
@@ -90,7 +95,7 @@
         scratchpad/AE_step2_format.out; scratchpad/AE_biosfmt_*.out).
 
       **OPEN / KNOWN:**
-      - Our DSKO$ HANGS under the VG-8020 and DSKI$ gives "Syntax error" (slice B; scratchpad/AE_fbacc_open3.out). AUTOEXEC.BAS
+      - AUTOEXEC.BAS
         does not run there yet (needs LOAD through the channel chain; ruling under plan step 4).
       - The channel chain (H.PARD .. H.GETP, stuck at "Internal error" past H.GETP) is D-FOREIGNCHAN.
       - MKx$ / CVx on a foreign BASIC: parked (ruling above).

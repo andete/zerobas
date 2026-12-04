@@ -78,6 +78,15 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
+    "loadwalk_fix_edit.py":
+        "a ROM / docs edit script (D-FOREIGNBASIC step 3, 2026-12-04): LOAD is inside the asm comments it rewrites, "
+        "never typed at a machine",
+    "sliceA_edit.py":
+        "a ROM edit script (D-FOREIGNBASIC slice A, 2026-12-04): RUN\"AUTOEXEC.BAS is inside the asm it inserts "
+        "(the hand-over's BUF text), never typed at a machine",
+    "sliceB_edit.py":
+        "a ROM edit script (D-FOREIGNBASIC slice B, 2026-12-04): DSKI$ / DSKO$ / KILL are inside the asm comments "
+        "it inserts, never typed at a machine",
     "handover_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the asm COMMENTS it "
         "inserts (the line the references put in BUF), never typed at a machine",

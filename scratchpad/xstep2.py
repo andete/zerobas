@@ -25,13 +25,13 @@ ROWS = {
         'PRINT HEX$(PEEK(&HF34D)+256*PEEK(&HF34E));" ";HEX$(PEEK(&HF351)+256*PEEK(&HF352))',
         'A$=DSKI$(0,1):PRINT LEN(A$)',
         PTR + ':PRINT HEX$(P):IF P>=&H8000 THEN FOR I=0 TO 7:PRINT HEX$(PEEK(P+I));" ";:NEXT']),
-    "dskierr": ([REF, CF, ZB], ['PRINT DSKI$(0,1440)', 'PRINT DSKI$(2,0)', 'PRINT DSKI$(0)', 'PRINT DSKI$(0,-1)',
+    "dskierr": ([REF, ZBF, CF, ZB], ['PRINT DSKI$(0,1440)', 'PRINT DSKI$(2,0)', 'PRINT DSKI$(0)', 'PRINT DSKI$(0,-1)',
                                 'PRINT DSKI$("A",0)', 'PRINT DSKI$(0,1439);"|"']),
-    "dskorw": ([REF, CF, ZB], [
+    "dskorw": ([REF, ZBF, CF, ZB], [
         PTR + ':IF P>=&H8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT:DSKO$ 0,700:PRINT "W"',
         PTR + ':IF P>=&H8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A$=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P+I);:NEXT']),
-    "dskoerr": ([REF, CF, ZB], ['DSKO$ 0,1440', 'DSKO$ 2,0', 'DSKO$ 0', 'DSKO$ 0,700,1', 'DSKO$', 'DSKO$ 0,-1']),
-    "dskprog": ([REF, CF, ZB], ['10 ON ERROR GOTO 60', '20 A$=DSKI$(0,1440)', '30 DSKO$ 2,0', '40 A$=DSKI$(0,1)',
+    "dskoerr": ([REF, ZBF, CF, ZB], ['DSKO$ 0,1440', 'DSKO$ 2,0', 'DSKO$ 0', 'DSKO$ 0,700,1', 'DSKO$', 'DSKO$ 0,-1']),
+    "dskprog": ([REF, ZBF, CF, ZB], ['10 ON ERROR GOTO 60', '20 A$=DSKI$(0,1440)', '30 DSKO$ 2,0', '40 A$=DSKI$(0,1)',
                                 '50 PRINT "L";LEN(A$):END', '60 PRINT "E";ERR;ERL:RESUME NEXT', 'RUN']),
     # FORMAT's own key reads swallow what is typed (no echo): these rows run with the echo guard off (NOGUARD); the
     # "Strike a key" is a line of its own ('K' -- its Enter then reaches BASIC after the format)
@@ -58,10 +58,13 @@ def disk(name, autoexec=False):
 
 
 def main():
+    only = os.environ.get("XSTEP2_ONLY")      # a comma list of machines (slice B: ours + zerobas only)
     want = sys.argv[1:] or list(ROWS)
     for row in want:
         machines, lines = ROWS[row]
         for m in machines:
+            if only and m not in only.split(","):
+                continue
             if lines is None:
                 cases, reset = [("direct", ['PRINT "[E]"'])], ("",)
             else:

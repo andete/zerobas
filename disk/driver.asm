@@ -449,6 +449,7 @@ wroe_ext:
                 ret     z                   ; the file's first cluster: nothing to link (Cy = 0)
                 push    hl
                 ex      de, hl              ; HL = the previous cluster, DE = the new one
+wroe_link:                                  ; (fac_claim's tail too, basic/fat-prim-body.inc)
                 call    fat_write_fat_entry ; link it (in the image)
                 pop     hl
                 ret
@@ -631,15 +632,14 @@ rh_check:
                 cp      low FAT_MBUF
                 jr      nz, rhc_flush
                 pop     hl                  ; a HIT: FAT_MBUF holds it already
-                inc     sp
-                inc     sp                  ; past read_sector itself
                 xor     a                   ; CF = 0, A = 0 (DSKIO's success)
-                ret
+                jr      rhc_drop            ; past read_sector itself (inc sp keeps the flags; slice B's room, 1 B)
 rhc_flush:
                 call    rh_flush
 rhc_go:
                 pop     hl
                 ret     nc                  ; on to the read
+rhc_drop:
                 inc     sp
                 inc     sp                  ; a failed write: read_sector's caller
                 ret                         ; gets its CF and A
@@ -648,6 +648,31 @@ rhc_go:
 dta_80:
                 ld      hl, DTA_DEFAULT
                 jr      dta_set             ; (jr: D-P1NONEXP's room)
+; (D-FOREIGNBASIC slice B: hk_dski / hk_dsko's CALBAS helpers and fb_int's digit step, here for the room)
+fbi_add:                                    ; HL = HL * 10 + (A & 15)
+                push    de
+                and     $0F
+                add     hl, hl
+                ld      d, h
+                ld      e, l
+                add     hl, hl
+                add     hl, hl
+                add     hl, de
+                ld      e, a
+                ld      d, 0
+                add     hl, de
+                pop     de
+                ret
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jr      hkd_calbas
+hkd_frm:                                    ; FRMEVL ($4C64) at HL (fb_fstr's too)
+                ld      ix, $4C64
+hkd_calbas:
+                call    $0159               ; CALBAS
+                ei                          ; C-BIOS's CALSLT returns DI: the clock runs during the I/O
+                ret
                 ds      $44F4 - $, $00      ; pad the rest of the vacated span (net-zero)
 
 ; choice — format-choice string (CHOICE entry point): HL -> the menu FORMAT prints,

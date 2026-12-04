@@ -1327,8 +1327,7 @@ fbf_bad:
 ; fb_fstr -- fb_fname's first half (FILES: hkf_pat parses the name its own way): FRMEVL / FRESTR at HL, the string
 ; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
 fb_fstr:
-                ld      ix, $4C64           ; FRMEVL
-                call    $0159               ; CALBAS
+                call    hkd_frm             ; FRMEVL (disk/kernel.asm, with hk_dski / hk_dsko)
                 push    hl
                 ld      ix, $67D0           ; FRESTR
                 call    $0159               ; HL = the descriptor

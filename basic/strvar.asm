@@ -621,21 +621,24 @@ ple_stmt:
 ; low region (basic/str-engine.asm). The reference returns
 ; the empty string (its descriptor points at a ROM constant) and leaves the data
 ; in the buffer named by DSKBUF_PTR; this does the same with STRSCR at length 0.
+; 🔁 D-FOREIGNBASIC slice B (2026-12-04): H.DSKI CALLED AS MS-BASIC CALLS IT -- AT the token, HL on it, A = it
+; (scratchpad/AE_sliceB_hooks2.out); the disk ROM reads `(d,s)`, the sector, and returns past this routine's
+; `call` with HL past `)` (hk_dski). IX / IY guarded: the evaluator needs both, the CALLF clobbers them.
 str_dski:
-                call    inc_skip_paren      ; past the name and any blanks: '(' ?
-                jp      nz,str_eval_no
-                inc     hl
-                ld      a,DISKOP_SEL_DSKI
-                ld      de,H_DSKI
-                call    dsk_core            ; HL = the cursor after `s`
-                ld      a,(hl)
-                cp      ')'
-                jp      nz,str_eval_no
-                inc     hl                  ; HL past ')'
+                push    ix
+                push    iy
+                call    dski_hook           ; HL = the text past `)`
+                ei                          ; a CALLF returns with interrupts OFF
+                pop     iy
+                pop     ix
                 push    hl                  ; the cursor past the operand, for str_pub_ok
                 xor     a
                 ld      (STRSCR),a          ; length 0: the empty string
                 jp      str_mkf_desc
+dski_hook:
+                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
+                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      gb_illegal          ; no disk ROM -> Illegal function call
 
 ; 📌 PIN REFILL (D-FLDDESC, 2026-10-17): 22 B moved here from past the $73E5 pin
 ; to take back what D-FLDDESC freed in this file (fld_lookup's call, sea_fld),

@@ -705,9 +705,8 @@ fac_claim:
                 ; claim it: EOC in the image (drive A dirty; B written through), return the cluster.
                 push    hl
                 ld      de, EOC
-                call    fat_write_fat_entry ; HL = cluster, DE = value
-                pop     hl                  ; Cy as fat_write_fat_entry's (its exits end `or a`: A / F the same as
-                ret                         ; the `or a` here gave -- D-DISKCARVE 2026-12-02); HL = cluster
+                jp      wroe_link           ; call fat_write_fat_entry / pop hl / ret (disk/driver.asm wroe_ext's
+                                            ; tail; slice B's room, 2 B): Cy as fat_write_fat_entry's; HL = cluster
 fac_full:
                 ; D-DISKFULL (2026-10-02): leave ERR 66 `Disk full` PENDING, the
                 ; way dc_fail leaves a DSKIO code, so `disk_error` raises it.
@@ -1096,6 +1095,7 @@ fat_dir_update:
                 ret     c
 fdu_write:
                 call    fdir_wrback         ; write the dir sector back (carve step 4)
+fdu_flush:                                  ; (fdl_marked's tail too, fat-delete-body.inc)
                 ret     c
                 jp      img_flush           ; D-COPYSLOW step 3 S3: then the FAT (disk/kernel.asm)
 fat_dir_patch:

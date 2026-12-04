@@ -1,0 +1,175 @@
+== dskierr / ZB_FOREIGN_VG_8020
+  Ok
+  PRINT DSKI$(0,1440)
+  Disk offline
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(2,0)
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0)
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,-1)
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$("A",0)
+  Type mismatch
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,1439);"|"
+  |
+  Ok
+  color   auto    goto    list    run
+== dskierr / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  PRINT DSKI$(0,1440)
+  Disk offline
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(2,0)
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0)
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0,-1)
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$("A",0)
+  Type mismatch
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0,1439);"|"
+  |
+  ZB
+  color   auto    goto    list    run
+== dskoerr / ZB_FOREIGN_VG_8020
+  Ok
+  DSKO$ 0,1440
+  Disk I/O error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 2,0
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,700,1
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$
+  Missing operand
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,-1
+  Ok
+  color   auto    goto    list    run
+== dskoerr / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  DSKO$ 0,1440
+  Disk I/O error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 2,0
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0,700,1
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$
+  Missing operand
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0,-1
+  ZB
+  color   auto    goto    list    run
+== dskorw / ZB_FOREIGN_VG_8020
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT
+  :DSKO$ 0,700:PRINT "W"
+  W
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A
+  $=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P
+  +I);:NEXT
+   1  2  3  4
+  Ok
+  color   auto    goto    list    run
+== dskorw / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT
+  :DSKO$ 0,700:PRINT "W"
+  W
+  ZB
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A
+  $=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P
+  +I);:NEXT
+   1  2  3  4
+  ZB
+  color   auto    goto    list    run
+== dskprog / ZB_FOREIGN_VG_8020
+  Ok
+  10 ON ERROR GOTO 60
+  20 A$=DSKI$(0,1440)
+  30 DSKO$ 2,0
+  40 A$=DSKI$(0,1)
+  50 PRINT "L";LEN(A$):END
+  60 PRINT "E";ERR;ERL:RESUME NEXT
+  RUN
+  E 70  20
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+== dskprog / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  10 ON ERROR GOTO 60
+  20 A$=DSKI$(0,1440)
+  30 DSKO$ 2,0
+  40 A$=DSKI$(0,1)
+  50 PRINT "L";LEN(A$):END
+  60 PRINT "E";ERR;ERL:RESUME NEXT
+  RUN
+  E 70  20
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+refcache: 0 hit, 8 miss, 8 stored

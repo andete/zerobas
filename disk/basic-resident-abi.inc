@@ -93,7 +93,7 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (CALL FORMAT eviction, sub/
 fname_expr equ 06D25H
 pdfcb_resume equ 06D1EH
 parse_disk_fcb equ 06689H
-eval equ 04A94H
+eval equ 04A92H
 fch_check equ 06F35H
 fch_mode_class equ 04F7CH
 field_item equ 072F6H
