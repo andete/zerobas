@@ -1,0 +1,37 @@
+disk-mount: 1629 scratch .py — no drive verb 1405, drive verb AND mounts 202, excused 21, 🔴 unmounted 1
+
+  🟢 1 more name the DISKLESS target, where having no drive is the subject rather than an omission:
+     paircarve.py  (KILL)
+  none — every scratch probe that types a drive verb mounts an image, or is excused with a reason.
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.
+PASS  S1 the live scratchpad is clean
+disk-mount: 60 scratch .py — no drive verb 60, drive verb AND mounts 0, excused 0, 🔴 unmounted 0
+  none — every scratch probe that types a drive verb mounts an image, or is excused with a reason.
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.
+PASS  S2 a corpus with no drive verb is green
+disk-mount: 61 scratch .py — no drive verb 60, drive verb AND mounts 0, excused 0, 🔴 unmounted 1
+  offender_probe.py
+      typed literal OPEN"TS.DAT"   OPEN"TS.DAT"AS #1 LEN=128
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.
+PASS  S3 a probe that types OPEN"TS.DAT" with no mount goes RED
+disk-mount: 61 scratch .py — no drive verb 60, drive verb AND mounts 1, excused 0, 🔴 unmounted 0
+  none — every scratch probe that types a drive verb mounts an image, or is excused with a reason.
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.
+PASS  S4 ...and adding a diska= makes it green (the control)
+disk-mount: 62 scratch .py — no drive verb 61, drive verb AND mounts 1, excused 0, 🔴 unmounted 0
+  none — every scratch probe that types a drive verb mounts an image, or is excused with a reason.
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.
+PASS  S5 a DEVICE channel (LPT:) is not a drive verb
+selftest: GREEN
+disk-mount: 1629 scratch .py — no drive verb 1405, drive verb AND mounts 202, excused 21, 🔴 unmounted 1
+
+  🟢 1 more name the DISKLESS target, where having no drive is the subject rather than an omission:
+     paircarve.py  (KILL)
+  none — every scratch probe that types a drive verb mounts an image, or is excused with a reason.
+
+⚠️  TEXTUAL SHORTLIST, NOT A VERDICT: a hit may be a verb inside a docstring, or a probe that mounts through a helper not spelled `diska`. Read the line before believing it.

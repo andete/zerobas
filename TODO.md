@@ -2985,6 +2985,7 @@ open work; the disk/file story (`OPEN`/`CLOSE`/`PRINT#`/…) already landed in
 - [ ] **A kwtime ROW THAT REGRESSES FROM OK TO SLOW OR HANG FAILS NO GATE (D-KWTRATCHET, found 2026-09-28 while fix...** -> [D-KWTRATCHET](todo/open/D-KWTRATCHET.md) <!-- item:open/D-KWTRATCHET -->
 
 - [ ] **`RUN`'S T5 RATIO FLIPS BETWEEN RUNS — 1.1×, 1.5× AND 1.7× ON 2026-09-28 — SO `tiers-md-check` GOES RED AFTE...** -> [D-RUNT5NOISE](todo/open/D-RUNT5NOISE.md) <!-- item:open/D-RUNT5NOISE -->
+- [ ] **D-GOSUBT5 — GOSUB's KEYWORD-ALONE TIME WENT 0.78× → 1.1× THE VG-8020's IN 11 DAYS, AND IT HAS NO DISK REFER...** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
 - [ ] **D-TEMPD10 — TEN NESTED PENDING STRING TEMPORARIES ARE `String formula too complex` ON THE VG-8020 AND ANSWE...** -> [D-TEMPD10](todo/open/D-TEMPD10.md) <!-- item:open/D-TEMPD10 -->
 

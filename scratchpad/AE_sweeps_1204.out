@@ -1,0 +1,104 @@
+=== warm-up (serial build of shared artifacts) ===
+warm-up 20s
+=== refcache REFS for every unit: REFERENCE readings (VG-8020, CF-3300) are replayed from the store, zerobas is MEASURED on every run and never replayed (docs/spec-refcache.md §6) ===
+=== --slow-sweeps: ONLY kwtime / kwram and the daily suites of the emulator tier ===
+=== D-PINSTALE: the kwsweep pin was measured on ROM b48ba6f3 073cf25f a66999a8 a890b92d, this build is b48ba6f3 073cf25f a66999a8 2a83d507: kwsweep RUNS (kwtime / kwram are daily: their last pins are kept) ===
+=== emulator tier RUNS: forced by --full ===
+=== 4 tree-mutating unit(s), SERIAL (they rewrite a shared tracked file) ===
+  (switch-build-check: 1 restored file(s) given back their mtime: basic/sysvars.inc)
+  rc=0              2s  switch-build-check
+  rc=0              8s  diskdep-check
+  rc=0              1s  wall-literal-check
+  (selftest-check: 3 restored file(s) given back their mtime: Makefile basic/sysvars.inc probes/basic/basic_probe_clear.py)
+  rc=0             87s  selftest-check
+  (post-mutator refresh 9s -- the plants moved mtimes, so the pool would otherwise race a rebuild)
+=== 80 units, J=8, lineerr in 8 shards, nice=0 solo=None ===
+  rc=0             19s  basic-reloc
+  rc=0              0s  kwidx-check
+  rc=0              0s  deps-check
+  rc=0              0s  subrom-abi-check
+  rc=0              0s  diskrom-abi-check
+  rc=0              0s  disk-standalone-check
+  rc=0              0s  cbios-abi-check
+  rc=0              0s  rom-parts-check
+  rc=0              4s  subrom-closure-check
+  rc=0            263s  unit-test
+  rc=0              4s  deadcode
+  rc=0             20s  wall-assertion-check
+  rc=0              0s  ram-claim-check
+  rc=0              8s  ram-map-check
+  rc=0             19s  pin-check
+  rc=0              1s  build-assert-check
+  rc=0             20s  needle-case-check
+  rc=0              0s  redundant-load-check
+  rc=0              0s  stubinl-check
+  rc=0              9s  rowshape-check
+  rc=0             32s  injector-check
+  rc=0              0s  dead-alias-check
+  rc=0              1s  alias-order-check
+  rc=0              0s  size-check
+  rc=0             10s  hostkill-check
+  rc=0              4s  session-path-check
+  rc=0              4s  temp-root-check
+  rc=0              0s  tracked-inputs-check
+  rc=0             10s  todo-citation-check
+  rc=0              1s  todo-marker-check
+  rc=0              0s  todo-items-check
+  rc=0              0s  deferral-pin-check
+  rc=0              6s  error-alphabet-check
+  rc=0             12s  chokepoint-check
+  rc=0              0s  filed-pin-check
+  rc=0             13s  disk-mount-check
+  rc=0              0s  bios-spec-index-check
+  rc=0              0s  kw-spec-index-check
+  rc=0             27s  spec-rules-check
+  rc=0            335s  spec-live
+  rc=0              0s  shared-body-check
+  rc=0              0s  probe-reach-check
+  rc=0              0s  battery-membership-check
+  rc=0              0s  fixture-integrity-check
+  rc=0              0s  hook-equate-check
+  rc=0              6s  preflight-check
+  rc=0             17s  latch-check
+  rc=0             38s  patch-freshness-check
+  rc=0             14s  refcache-check
+  rc=0              0s  knife-guard-check
+  rc=0              3s  knife-rom-guard-check
+  rc=0              0s  deffn-selftest
+  rc=0              0s  probe-sides-selftest
+  rc=0              0s  z80flow-selftest
+  rc=0            387s  kwsweep
+  rc=0           1557s  kwtime
+  rc=0           2220s  kwram
+  rc=0             32s  penderr-acceptance
+  rc=0            168s  math-acceptance
+  rc=0            132s  screenerr-acceptance
+  rc=0            314s  deffn-strict
+  rc=0             85s  arrdim-acceptance
+  rc=0             82s  castail-acceptance
+  rc=0            265s  deffn-acceptance
+  rc=0            231s  ifsem-acceptance
+  rc=0            144s  nodisk-acceptance
+  rc=0            144s  pusing-acceptance
+  rc=0            213s  lnblank-acceptance
+  rc=0            263s  lnblank-say-acceptance
+  rc=0             42s  width-acceptance
+  rc=0            512s  ctrlkeys-acceptance
+  rc=0           1102s  nobasic-all-acceptance
+  rc=0             33s  lineerr#1/8
+  rc=0             35s  lineerr#2/8
+  rc=0             33s  lineerr#3/8
+  rc=0             37s  lineerr#4/8
+  rc=0             41s  lineerr#5/8
+  rc=0             36s  lineerr#6/8
+  rc=0             39s  lineerr#7/8
+  rc=0             31s  lineerr#8/8
+=== ⏱ the daily sweeps ran in this battery: docs/tier-status.md re-rendered from their fresh pins (rc=0) -- STAGE IT with the commit ===
+=== 1 post-pool unit(s), SERIAL (they read what the pool just wrote) ===
+  rc=0             34s  tiers-md-check
+
+=== wall 2463s (20s build + 2443s gates) ===
+=== CPU 6959 s over 88 unit(s); the most: kwram 1989, kwtime 1587, nobasic-all-acceptance 794, spec-live 464, unit-test 447, kwsweep 353, lnblank-acceptance 178, lnblank-say-acceptance 114, selftest-check 112, deffn-strict 96 ===
+GATES: 78/78 green
+hashes: b48ba6f3 073cf25f a66999a8 2a83d507
+🔴 THE BATTERY LEFT 1 TRACKED FILE(S) DIRTY that were clean when it started -- a plant that was not restored: docs/tier-status.md

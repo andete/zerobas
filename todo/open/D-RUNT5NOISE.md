@@ -17,3 +17,7 @@
       moved the same run (BLOAD, DSKO$, KILL, LSET). So the fix is not RUN-specific:
       a T5 cell whose REFERENCE side is a disk row needs either several reference
       samples or a stability rule before it is shown as a number.
+      📏 **2026-12-04 -- AGAIN, IN THE DAILY SWEEP** (scratchpad/AE_sweeps_1204.out, the first kwtime since bbed95c66,
+        11 days): FIELD's T5 0.25× -> 1.2×, and the disk rows moved both ways the same run -- OPEN 0.46 -> 0.34, DSKF 1.1 ->
+        0.63, KILL 1.0 -> 0.67, BLOAD 1.0 -> 0.52, BSAVE 0.39 -> 0.53, FILES 0.28 -> 0.61. Not separated from a real change
+        (11 days of disk-ROM work lie between); the disk-row mechanism above predicts exactly such a spread.

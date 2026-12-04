@@ -21,6 +21,20 @@
         ➡️ So this item also: classify each piece of the disk ROM's channel code GENERIC (back to zerobas BASIC: frees
           disk-ROM bytes, and MS-BASIC brings its own) or DEVICE (stays); price both sides (main / sub room is tight
           too). The disk side under MS-BASIC then shrinks to device primitives.
+      🧭 **JOOST 2026-12-04 -- ONE MECHANISM:** "no we only should have one mechanism?" (on my reading that the MS-BASIC
+        channel handlers would sit BESIDE the zerobas-convention ones). As for the verbs (D-FOREIGNBASIC, 2026-11-26:
+        "not two handler sets"): the disk ROM keeps ONE channel handler set, in MS-BASIC's hook convention (H.PARD /
+        H.NOFO / H.NULO / H.GETP / H.FILO / H.INDS / H.NTFL ...), doing the disk DEVICE's operations only; zerobas's main
+        drives channels MS-BASIC's way (its file blocks through the published FILTAB / PTRFIL, the hooks called with
+        MS-BASIC's registers) and today's zerobas-private channel handlers and their calbak glue GO, not stay beside.
+        So the disk-ROM price is a DELTA (likely a saving: the generic layer leaves), not the budget's "500-1500?" added.
+      🧭 **JOOST 2026-12-04 -- WHERE THE ROOM IS:** "the disk rom is within budget (16k) while main rom is over budget
+        (64k vs 32k)"; "as our main rom is almost twice the size of the official ones, I'd think we can find more savings
+        there compared to the disk rom". The disk ROM's 16 KB is the hard limit and is already carved byte by byte; main
+        + sub, twice the reference for the same language, has fat to find. So price this item as what LEAVES the disk
+        ROM; when main's resident page is tight, carve / compact MAIN -- never keep code in the disk ROM for want of
+        main room. Placement in main by speed: per-byte paths (INPUT #, PRINT #) resident, cold ones (OPEN's parse, the
+        post-LOAD walk) in the sub ROM.
       🧭 **JOOST 2026-12-03: "Yes, all of them"** -- move the GENERIC channel layer back to zerobas BASIC (reversing that part
         of D-ROMSIZE step (1)): the INPUT # item parsers, LSET / RSET + FIELD's parse, GET / PUT's record-number parse
         into main; BSAVE / BLOAD's bodies and the post-LOAD walk into the sub ROM after making sub room. The ranked list
