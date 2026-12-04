@@ -2791,6 +2791,7 @@ open work; the disk/file story (`OPEN`/`CLOSE`/`PRINT#`/…) already landed in
 - [ ] **BDOS $00 THROUGH $F37D: THE REST OF THE CALLING LINE STILL RUNS ON ZEROBAS (D-F37DTERMLINE, filed 2026-11-2...** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **THE DISK ROM PAIRED WITH A FOREIGN BASIC -- a goal, at LOWER priority (Joost 2026-11-26: "this is a goal, b...** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
 - [ ] **D-MAIN7D31 — A REFERENCE DISK ROM ON ZEROBAS'S MAIN ROM CALLS BASIC AT $7D31 AND $4173, AND LANDS IN THE MI...** -> [D-MAIN7D31](todo/open/D-MAIN7D31.md) <!-- item:open/D-MAIN7D31 -->
+- [ ] **D-ATLASIRQ — `ramatlas-acceptance` FLIPS ON THE SAME BUILD: 8 B under BASIC's stack top change moment betwe...** -> [D-ATLASIRQ](todo/open/D-ATLASIRQ.md) <!-- item:open/D-ATLASIRQ -->
 - [ ] **D-FOREIGNCHAN — DISK FILE CHANNELS UNDER A FOREIGN BASIC (OPEN / PRINT # / INPUT # / CLOSE / GET / PUT / LO...** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
 - [x] **D-CBIOSCALLF — C-BIOS'S CALLF / CALSLT LEAVES 5 STACK WORDS UNDER THE CALLED ROUTINE; THE REFERENCES LEAVE...** -> [D-CBIOSCALLF](todo/done/D-CBIOSCALLF.md) <!-- item:done/D-CBIOSCALLF -->
 - [ ] **D-MSX2STAGE — SPLIT THE BUILD SO ZEROBAS CAN BE A STAGING AREA FOR C-BIOS'S MSX2 / MSX2+ / TURBO R BIOS-CAL...** -> [D-MSX2STAGE](todo/open/D-MSX2STAGE.md) <!-- item:open/D-MSX2STAGE -->

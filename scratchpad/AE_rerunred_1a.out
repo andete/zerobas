@@ -1,0 +1,9 @@
+GATEWT 52b007d2: worktree /Users/joost/projects/zerobas-gate, tier rerun-red
+rerun-red: 3929802e's FULL went red only on todo-marker-check ramatlas-acceptance; 3929802e..52b007d2 leaves the code alone
+--- build + repack: make -s repack-machine test-dsk
+--- build + repack: rc=0 (7 s)
+--- todo-marker-check: make -s todo-marker-check
+--- todo-marker-check: rc=0 (1 s)
+--- ramatlas-acceptance: make -s ramatlas-acceptance
+--- ramatlas-acceptance: rc=2 (25 s)
+GATEWT 52b007d2 RED: ramatlas-acceptance (log /Users/joost/projects/zerobas/scratchpad/gate_wt/52b007d2.log)
