@@ -222,7 +222,8 @@ ruling, 2026-12-03), and are the same on all three machines -- MSX-BASIC 1.0's a
 
 **zerobas (met in part, 2026-12-04, Joost: "the only real way zerobas can show to the user that a zb disk rom is in
 use"):** on a foreign BASIC (ZB_HOST is not "ZB") hrunc_tail ([disk/kernel.asm](../../disk/kernel.asm)) does steps
-2-7, with `RUN` and "zerobas Disk BASIC"; the jump runs from BUF, behind the line, since ENASLT takes page 1 from
+2-7, with `RUN` and "ZB Disk BASIC 1.0" (the text since 2026-12-04; `RUN"AUTOEXEC.BAS` waits for LOAD on a foreign
+BASIC, which goes through its channel chain -- todo/open/D-FOREIGNCHAN.md); the jump runs from BUF, behind the line, since ENASLT takes page 1 from
 the disk ROM. On zerobas's own main ROM it returns, as before: main prints the line ($7F7C) and runs AUTOEXEC.BAS.
 After: the VG-8020 and the CF-2000 come up line for line as with the NMS 1200 -- SCREEN 1 and the key row kept on
 the CF-2000, an error reads "Syntax error", not "in 0", a stored program runs

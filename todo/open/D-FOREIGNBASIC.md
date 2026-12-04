@@ -41,6 +41,10 @@
          in front of $75A5; sub page 1 147 -> 27 B ([`AE_carve4_walls.out`](../../scratchpad/AE_carve4_walls.out)). The dead-span / dead-alias sweeps found no
          other dead glue.
       4. NEXT -- slices: A AUTOEXEC + text; B DSKI$ / DSKO$; C FORMAT + D-BIOSFORMAT; then MKx$ / CVx.
+         A's text DONE ("ZB Disk BASIC 1.0", both hosts; [`AE_sliceA_autoexec.out`](../../scratchpad/AE_sliceA_autoexec.out)). 🧭 A's AUTOEXEC (Joost 2026-12-04,
+         "Text now, AUTOEXEC later"): measured, `RUN"AUTOEXEC.BAS` at BUF+10 gives "Internal error" on the VG-8020 --
+         LOAD of a file goes through BASIC's channel chain (H.GETP on, D-FOREIGNCHAN). BUF+10 stays `RUN` until a
+         LOAD-only piece of D-FOREIGNCHAN lands; that piece comes before MKx$ / CVx.
       5. Pre-flight static locally, one gate per slice.
       Slice C recommendation (NOT YET RULED): under a foreign BASIC our CALL FORMAT answers as under zerobas (the
       CF-3300's dialogue), so the suite's format row compares against the CF-3300's text, not the NMS 1200's.
@@ -87,7 +91,7 @@
 
       **OPEN / KNOWN:**
       - Our DSKO$ HANGS under the VG-8020 and DSKI$ gives "Syntax error" (slice B; scratchpad/AE_fbacc_open3.out). AUTOEXEC.BAS
-        does not run there yet (slice A); the banner text is still "zerobas Disk BASIC" (slice A, to become "ZB Disk BASIC 1.0").
+        does not run there yet (needs LOAD through the channel chain; ruling under plan step 4).
       - The channel chain (H.PARD .. H.GETP, stuck at "Internal error" past H.GETP) is D-FOREIGNCHAN.
       - MKx$ / CVx on a foreign BASIC: parked (ruling above).
       - The banner question (where / when the line prints) is resolved by the hand-over; the reverse case -- a reference

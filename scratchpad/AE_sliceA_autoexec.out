@@ -1,0 +1,58 @@
+== autoexec / REF_VG_8020_NMS_1200
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    23432 Bytes free
+    Disk BASIC version 1.0
+    AUTO 23413
+    Ok
+    PRINT "[E]"
+    [E]
+    Ok
+    color  auto   goto   list   run
+== autoexec / ZB_FOREIGN_VG_8020
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    23430 Bytes free
+    ZB Disk BASIC 1.0
+    Internal error
+    Ok
+    PRINT "[E]"
+    [E]
+    Ok
+    color  auto   goto   list   run
+🔴 omsx_repl: NOT CACHING National_CF-3300 -- all 3 echo slots read BLIND/mode (SCRMOD != 0): the capture is not the text plane. The readings below are returned as measured, but they are a scrape of the wrong VRAM plane, not the text screen. A stock MSX1 boots SCREEN 1; this module's scrape assumes SCREEN 0 (40 cols at 0x0000), so a machine whose `reset` does not put it there reads the pattern generator table as if it were text.
+== autoexec / National_CF-3300
+          ~B~B~B    T (D      4R      8T
+   (| 8T     |    ~BB~BB~ @~H<(~
+          (D < $L ( \ l P | |D|D|  p
+  ~   "D   |(((N
+                           B$  $B  |  (D
+            TT  0                 PPP
+  PP P PP  x p(       @   @ @   `   @
+    @@@   @     @   p p                  @
+     x         ``      @  p     p  `
+  p   `   p  0  p  0P             0@    p
+          p  p  p p  x  `                @
+   0` `0           `0 0`  p       p  h  p
+   P       HHpHH  0H   H0  PHHHP
+          p     p         p     p 8     `
+                                  p     p
+          p     h         p  p  p
+        p     PP            P P      p
+      @   p@@@@@p  P p p  p     p  P
+          @         p x x           p   p
+    h   h   p   p  (        h  h p
+    `   p   0    `@@HP`PH `     p
+            p   p           h  h
+    x     @@ @@H0       h      P        P
+== autoexec / C-BIOS_MSX1_EU_REPACK_DISK
+    zerobas version 0.1
+    clean-room MSX1 BASIC
+    ZB Disk BASIC 1.0
+    AUTO 23411
+    ZB
+    PRINT "[E]"
+    [E]
+    ZB
+    color  auto   goto   list   run
+refcache: 1 hit, 3 miss, 2 stored

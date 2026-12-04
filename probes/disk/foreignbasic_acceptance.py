@@ -67,7 +67,7 @@ ROWS = [
 ]
 OPEN = {"dski", "dsko", "format", "mki"}
 
-NORM = [(re.compile(r"zerobas Disk BASIC|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
+NORM = [(re.compile(r"ZB Disk BASIC 1\.0|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
         (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]
 
 

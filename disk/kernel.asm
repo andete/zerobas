@@ -5740,7 +5740,7 @@ disk_show_banner:
                                             ; register and the flags), 9 B
                 jp      wfk_pops            ; pop hl / de / bc / af, ret (D-P1NONEXP's room)
 disk_banner:
-                db      "zerobas Disk BASIC"
+                db      "ZB Disk BASIC 1.0"  ; Joost 2026-12-03 (D-FOREIGNBASIC slice A); both hosts print it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
 ; --- (hk_present, D-MKHOOK's spike -- `scf / ret`, "a disk ROM is present" -- is
