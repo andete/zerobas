@@ -1,0 +1,63 @@
+== CBIOS2_CUR_MSX1_EU_NOBASIC_DISK answers A,2,K
+MARK A1 t=7.0427481705077035 SP=D529
+MARK A2 t=7.043564196008152 SP=D529
+SNAP mark2 t=7.043564196008152
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+SNAP end t=120.0
+mode 0 nam 0000 w 40
+                                        
+  MSX-DOS version 1.03                  
+  Copyright 1984 by Microsoft           
+                                        
+  COMMAND version 1.08                  
+                                        
+                                        
+  A>FMTB                                
+  FMTGO                                 
+                                        
+  FMTRET                                
+                                        
+  A>                                    
+  A>                                    
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+                                        
+
+ENDSNAP
+STATE 0 ON 0
+REGS a9a109c95a42a6bd29d5
+PAGES 01:11 D5:80 DE:6 F7:1 FC:2 FF:2 
+

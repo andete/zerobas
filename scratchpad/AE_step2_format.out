@@ -1,0 +1,167 @@
+⚠️  ZEROBAS_ECHOGUARD=off -- the delivery echo guard is DISABLED; a mangled line will be reported as a value.
+== format / REF_VG_8020_NMS_1200
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - Single sided, 80 tracks
+  2 - Double sided, 80 tracks
+  ? 2
+  Strike a key when ready
+  Format complete
+  Ok
+  PRINT DSKF(0)
+   713
+  Ok
+  FILES
+  File not found
+  Ok
+  color   auto    goto    list    run
+== format / National_CF-3300
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  Strike a key when ready
+  Format complete
+  Ok
+  PRINT DSKF(0)
+   354
+  Ok
+  FILES
+  File not found
+  Ok
+  color   auto    goto    list    run
+== format / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  and strike a key when ready
+  Format complete
+  ZB
+  K
+  Syntax error
+  ZB
+  PRINT DSKF(0)
+   354
+  ZB
+  FILES
+  File not found
+  ZB
+  color   auto    goto    list    run
+== fmtbad / REF_VG_8020_NMS_1200
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) C
+  Drive name? (A,B) A
+  1 - Single sided, 80 tracks
+  2 - Double sided, 80 tracks
+  ? 9
+  Strike a key when ready
+  Bad parameter
+  Ok
+  K
+  Syntax error
+  Ok
+  PRINT "[E]";DSKF(0)
+  [E] 706
+  Ok
+  color   auto    goto    list    run
+== fmtbad / National_CF-3300
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) C
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 9
+  Strike a key when ready
+  Bad parameter
+  Ok
+  K
+  Syntax error
+  Ok
+  PRINT "[E]";DSKF(0)
+  [E] 706
+  Ok
+  color   auto    goto    list    run
+== fmtbad / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  CALL FORMAT
+  Drive name? (A,B) C
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 1
+  and strike a key when ready
+  Format complete
+  ZB
+  K
+  Syntax error
+  ZB
+  PRINT "[E]";DSKF(0)
+  [E] 351
+  ZB
+  color   auto    goto    list    run
+== fmt1 / REF_VG_8020_NMS_1200
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - Single sided, 80 tracks
+  2 - Double sided, 80 tracks
+  ? 1
+  Strike a key when ready
+  Format complete
+  Ok
+  PRINT DSKF(0)
+   354
+  Ok
+  color   auto    goto    list    run
+== fmt1 / National_CF-3300
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 1
+  Strike a key when ready
+  Format complete
+  Ok
+  PRINT DSKF(0)
+   351
+  Ok
+  color   auto    goto    list    run
+== fmt1 / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 1
+  and strike a key when ready
+  Format complete
+  ZB
+  K
+  Syntax error
+  ZB
+  PRINT DSKF(0)
+   351
+  ZB
+  color   auto    goto    list    run
+refcache: 0 hit, 9 miss, 9 stored
+rc=0

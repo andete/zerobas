@@ -1,0 +1,151 @@
+⚠️ refcache: ZB_FOREIGN_VG_8020: name says reference, its ROM bytes say zerobas -- treated as ZEROBAS (measured, never replayed)
+open   dski
+  ref:   Ok
+         PRINT "[";LEN(DSKI$(0,0));"]"
+         [ 0 ]
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         PRINT "[";LEN(DSKI$(0,0));"]"
+         [
+         Syntax error
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+open   dsko
+  ref:   Ok
+         DSKO$ 0,700:PRINT "[W]"
+         [W]
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         DSKO$ 0,700:PRINT "[W]"
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+open   mki
+  ref:   Ok
+         PRINT "[";CVI(MKI$(258));"]"
+         [ 258 ]
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         PRINT "[";CVI(MKI$(258));"]"
+         [
+         Illegal function call
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+foreignbasic: 3 rows, 3 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 6 hit, 0 miss, 3 of the hits were ZEROBAS readings

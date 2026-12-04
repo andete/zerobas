@@ -1,0 +1,365 @@
+== dskierr / REF_VG_8020_NMS_1200
+  Ok
+  PRINT DSKI$(0,1440)
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(2,0)
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0)
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,-1)
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$("A",0)
+  Type mismatch
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,1439);"|"
+  |
+  Ok
+  color   auto    goto    list    run
+== dskierr / National_CF-3300
+  Ok
+  PRINT DSKI$(0,1440)
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(2,0)
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0)
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,-1)
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$("A",0)
+  Type mismatch
+  Ok
+  color   auto    goto    list    run
+  Ok
+  PRINT DSKI$(0,1439);"|"
+  |
+  Ok
+  color   auto    goto    list    run
+== dskierr / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  PRINT DSKI$(0,1440)
+  Disk offline
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(2,0)
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0)
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0,-1)
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$("A",0)
+  Type mismatch
+  ZB
+  color   auto    goto    list    run
+  ZB
+  PRINT DSKI$(0,1439);"|"
+  |
+  ZB
+  color   auto    goto    list    run
+== dskorw / REF_VG_8020_NMS_1200
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT
+  :DSKO$ 0,700:PRINT "W"
+  W
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A
+  $=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P
+  +I);:NEXT
+   1  2  3  4
+  Ok
+  color   auto    goto    list    run
+== dskorw / National_CF-3300
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT
+  :DSKO$ 0,700:PRINT "W"
+  W
+  Ok
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A
+  $=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P
+  +I);:NEXT
+   1  2  3  4
+  Ok
+  color   auto    goto    list    run
+== dskorw / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,I+1:NEXT
+  :DSKO$ 0,700:PRINT "W"
+  W
+  ZB
+  P=PEEK(&HF351)+256*PEEK(&HF352):IF P>=&H
+  8000 THEN FOR I=0 TO 3:POKE P+I,0:NEXT:A
+  $=DSKI$(0,700):FOR I=0 TO 3:PRINT PEEK(P
+  +I);:NEXT
+   1  2  3  4
+  ZB
+  color   auto    goto    list    run
+== dskoerr / REF_VG_8020_NMS_1200
+  Ok
+  DSKO$ 0,1440
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 2,0
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,700,1
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$
+  Missing operand
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,-1
+  Ok
+  color   auto    goto    list    run
+== dskoerr / National_CF-3300
+  Ok
+  DSKO$ 0,1440
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 2,0
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,700,1
+  Syntax error
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$
+  Missing operand
+  Ok
+  color   auto    goto    list    run
+  Ok
+  DSKO$ 0,-1
+  Ok
+  color   auto    goto    list    run
+== dskoerr / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  DSKO$ 0,1440
+  Disk I/O error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 2,0
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0,700,1
+  Syntax error
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$
+  Missing operand
+  ZB
+  color   auto    goto    list    run
+  ZB
+  DSKO$ 0,-1
+  ZB
+  color   auto    goto    list    run
+== dskprog / REF_VG_8020_NMS_1200
+  Ok
+  10 ON ERROR GOTO 60
+  20 A$=DSKI$(0,1440)
+  30 DSKO$ 2,0
+  40 A$=DSKI$(0,1)
+  50 PRINT "L";LEN(A$):END
+  60 PRINT "E";ERR;ERL:RESUME NEXT
+  RUN
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+== dskprog / National_CF-3300
+  Ok
+  10 ON ERROR GOTO 60
+  20 A$=DSKI$(0,1440)
+  30 DSKO$ 2,0
+  40 A$=DSKI$(0,1)
+  50 PRINT "L";LEN(A$):END
+  60 PRINT "E";ERR;ERL:RESUME NEXT
+  RUN
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+== dskprog / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  10 ON ERROR GOTO 60
+  20 A$=DSKI$(0,1440)
+  30 DSKO$ 2,0
+  40 A$=DSKI$(0,1)
+  50 PRINT "L";LEN(A$):END
+  60 PRINT "E";ERR;ERL:RESUME NEXT
+  RUN
+  E 70  20
+  Insert diskette for drive B:
+  and strike a key when ready
+  color   auto    goto    list    run
+== format / REF_VG_8020_NMS_1200
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - Single sided, 80 tracks
+  2 - Double sided, 80 tracks
+  ? 2
+  Strike a key when ready
+  color   auto    goto    list    run
+== format / National_CF-3300
+  Ok
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  Strike a key when ready
+  color   auto    goto    list    run
+== format / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  CALL FORMAT
+  Drive name? (A,B) A
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ? 2
+  and strike a key when ready
+  Format complete
+  ZB
+  PRINT DSKF(0)
+   354
+  ZB
+  FILES
+  File not found
+  ZB
+  color   auto    goto    list    run
+== fmtbad / REF_VG_8020_NMS_1200
+  <APPARATUS: omsx_repl: APPARATUS FAILURE -- boot-per-case delivery was mangled; nothing was measured.>
+== fmtbad / National_CF-3300
+  <APPARATUS: omsx_repl: APPARATUS FAILURE -- boot-per-case delivery was mangled; nothing was measured.>
+== fmtbad / C-BIOS_MSX1_EU_REPACK_DISK
+  ZB
+  CALL FORMAT
+  Drive name? (A,B) C
+  1 - 1 side
+  2 - 2 sides
+  3 - 1 side, double track
+  4 - 2 sides,double track
+  ?
+  color   auto    goto    list    run
+== autoexec / REF_VG_8020_NMS_1200
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    23432 Bytes free
+    Disk BASIC version 1.0
+    AUTO 23413
+    Ok
+    PRINT "[E]"
+    [E]
+    Ok
+    color  auto   goto   list   run
+== autoexec / ZB_FOREIGN_VG_8020
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    23430 Bytes free
+    zerobas Disk BASIC
+    Ok
+    PRINT "[E]"
+    [E]
+    Ok
+    color  auto   goto   list   run
+🔴 omsx_repl: NOT CACHING National_CF-3300 -- all 3 echo slots read BLIND/mode (SCRMOD != 0): the capture is not the text plane. The readings below are returned as measured, but they are a scrape of the wrong VRAM plane, not the text screen. A stock MSX1 boots SCREEN 1; this module's scrape assumes SCREEN 0 (40 cols at 0x0000), so a machine whose `reset` does not put it there reads the pattern generator table as if it were text.
+== autoexec / National_CF-3300
+          ~B~B~B    T (D      4R      8T
+   (| 8T     |    ~BB~BB~ @~H<(~
+          (D < $L ( \ l P | |D|D|  p
+  ~   "D   |(((N
+                           B$  $B  |  (D
+            TT  0                 PPP
+  PP P PP  x p(       @   @ @   `   @
+    @@@   @     @   p p                  @
+     x         ``      @  p     p  `
+  p   `   p  0  p  0P             0@    p
+          p  p  p p  x  `                @
+   0` `0           `0 0`  p       p  h  p
+   P       HHpHH  0H   H0  PHHHP
+          p     p         p     p 8     `
+                                  p     p
+          p     h         p  p  p
+        p     PP            P P      p
+      @   p@@@@@p  P p p  p     p  P
+          @         p x x           p   p
+    h   h   p   p  (        h  h p
+    `   p   0    `@@HP`PH `     p
+            p   p           h  h
+    x     @@ @@H0       h      P        P
+== autoexec / C-BIOS_MSX1_EU_REPACK_DISK
+    zerobas version 0.1
+    clean-room MSX1 BASIC
+    zerobas Disk BASIC
+    AUTO 23411
+    ZB
+    PRINT "[E]"
+    [E]
+    ZB
+    color  auto   goto   list   run
+refcache: 0 hit, 20 miss, 19 stored
+rc=0

@@ -81,6 +81,9 @@ ALLOW = {
     "handover_edit.py":
         "a ROM edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the asm COMMENTS it "
         "inserts (the line the references put in BUF), never typed at a machine",
+    "step2_file_edit.py":
+        "a docs edit script (D-FOREIGNBASIC step 2, 2026-12-04): DSKI$ / DSKO$ / DSKF / FORMAT are inside the todo "
+        "notes it inserts (the measuring run's readings), never typed at a machine",
     "chanrule_edit.py":
         "a docs edit script (2026-12-04): DSKF / KILL / FILES / OPEN / BLOAD are inside the todo notes it inserts "
         "(T5 readings by keyword), never typed at a machine",

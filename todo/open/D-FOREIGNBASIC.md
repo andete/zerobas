@@ -570,3 +570,26 @@
         " in 10" on both (AE_fberr2_fixed.out).
         🎯 The 2026-12-03 commit's "in direct mode too" held then -- the hand-over came a day later. The step-1b
         commit's own readings typed no error: no row that could reach it -- the gap this suite closes.
+      📏 **STEP 2, THE ONE MEASURING RUN (2026-12-04; Joost: "do step 2"; scratchpad/xstep2.py, AE_step2_basic.out,
+        AE_step2_basic2.out, AE_step2_format.out; xbiosfmt.py, AE_biosfmt_*.out):** the VG-8020 + NMS 1200, the CF-3300
+        and zerobas DISK, screens and work-area cells.
+        DSKI$ / DSKO$ (slice B's contract): `DSKI$(d,s)` reads the sector into the buffer at (&HF351) and returns an
+        EMPTY string (LEN 0) on all three; (&HF351) = EB97 / EB95 / EB95. `DSKO$ d,s` writes that buffer (a pattern
+        written at 700 reads back on all three). Errors alike on all three: `DSKI$(0)` / `DSKO$ 0` / `DSKO$ 0,700,1`
+        "Syntax error", `DSKO$` "Missing operand", a string drive "Type mismatch", drive 2 the "Insert diskette for drive
+        B:" swap prompt, sector -1 silent. Ours under the VG-8020: DSKI$ "Syntax error", DSKO$ HANGS (no Ok -- the suite's
+        dsko row; scratchpad/AE_fbacc_open3.out). Two zerobas-wide findings filed: D-DSKISECT (sector 1440), D-SECBUF.
+        FORMAT (slice C): the NMS 1200's menu has 2 choices ("Single / Double sided, 80 tracks"; DSKF 354 / 713), the
+        CF-3300's 4 (DSKF 351 / 354 for 1 / 2) -- the menu is the DISK INTERFACE's, and ours is the CF-3300's under any
+        BASIC. 🧭 RECOMMENDATION for slice C (not yet ruled): under a foreign BASIC our CALL FORMAT answers as under
+        zerobas (the CF-3300's dialogue), so the suite's format row compares against the CF-3300's text, not the NMS
+        1200's. The dialogue's wrong-key handling differs from both references: D-FMTKEYS. BIOS $0147 without BASIC:
+        D-BIOSFORMAT's measured note (the same dialogue, track buffer $8000-$98FF, returns Cy 0).
+        AUTOEXEC.BAS (slice A): with `10 PRINT "AUTO";FRE(0)` on the disk the NMS 1200 prints "AUTO 23413" under its
+        "Disk BASIC version 1.0" line, then Ok; zerobas DISK "AUTO 23411"; ours under the VG-8020 nothing (open).
+        Predicted and scored: DSKI$ "" with the sector at (&HF351) -- hit; sector 1440 "Disk I/O error" on the reference
+        -- MISS (silent); drive 2 "Bad drive name" -- MISS (the swap prompt); `DSKI$(0)` Syntax error -- hit; -1 "Illegal
+        function call" -- MISS (silent); string "Type mismatch" -- hit; FORMAT "Strike a key" then DSKF ~713 -- hit;
+        BIOS $0147 from MSX-DOS: the same dialogue, Cy 0 -- hit; ours refuses -- hit. Apparatus: the CF-3300 boots SCREEN 1
+        (rows now reset with `SCREEN 0:WIDTH 40`), a swap prompt eats the next line's first key (error rows now one
+        line per boot), FORMAT's own key reads need the echo guard off.

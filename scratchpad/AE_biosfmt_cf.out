@@ -1,0 +1,147 @@
+== National_CF-3300 answers A,2,K
+MARK A1 t=14.418464357900236 SP=D529
+SNAP drive t=14.500020812701054
+mode 1 nam 1800 w 32
+                                
+  MSX-DOS version 1.03          
+  Copyright 1984 by Microsoft   
+                                
+  COMMAND version 1.08          
+                                
+                                
+  A>FMTB                        
+  FMTGO                         
+  Drive name? (A,B)             
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+
+ENDSNAP
+SNAP menu t=15.000021231748727
+mode 1 nam 1800 w 32
+                                
+  MSX-DOS version 1.03          
+  Copyright 1984 by Microsoft   
+                                
+  COMMAND version 1.08          
+                                
+                                
+  A>FMTB                        
+  FMTGO                         
+  Drive name? (A,B) A           
+                                
+  1 - 1 side                    
+  2 - 2 sides                   
+  3 - 1 side, double track      
+  4 - 2 sides,double track      
+                                
+  ?                             
+                                
+                                
+                                
+                                
+                                
+                                
+                                
+
+ENDSNAP
+SNAP key t=15.500022209526628
+mode 1 nam 1800 w 32
+                                
+  MSX-DOS version 1.03          
+  Copyright 1984 by Microsoft   
+                                
+  COMMAND version 1.08          
+                                
+                                
+  A>FMTB                        
+  FMTGO                         
+  Drive name? (A,B) A           
+                                
+  1 - 1 side                    
+  2 - 2 sides                   
+  3 - 1 side, double track      
+  4 - 2 sides,double track      
+                                
+  ? 2                           
+  Strike a key when ready       
+                                
+                                
+                                
+                                
+                                
+                                
+
+ENDSNAP
+MARK A2 t=81.45480221648282 SP=D529
+SNAP mark2 t=81.45480221648282
+mode 1 nam 1800 w 32
+                                
+  MSX-DOS version 1.03          
+  Copyright 1984 by Microsoft   
+                                
+  COMMAND version 1.08          
+                                
+                                
+  A>FMTB                        
+  FMTGO                         
+  Drive name? (A,B) A           
+                                
+  1 - 1 side                    
+  2 - 2 sides                   
+  3 - 1 side, double track      
+  4 - 2 sides,double track      
+                                
+  ? 2                           
+  Strike a key when ready       
+  Format complete               
+                                
+                                
+                                
+                                
+                                
+
+ENDSNAP
+SNAP end t=300.00000083809533
+mode 1 nam 1800 w 32
+                                
+  COMMAND version 1.08          
+                                
+                                
+  A>FMTB                        
+  FMTGO                         
+  Drive name? (A,B) A           
+                                
+  1 - 1 side                    
+  2 - 2 sides                   
+  3 - 1 side, double track      
+  4 - 2 sides,double track      
+                                
+  ? 2                           
+  Strike a key when ready       
+  Format complete               
+                                
+  FMTRET                        
+                                
+  A>                            
+  Insert disk with batch file   
+  and strike any key when ready 
+                                
+                                
+
+ENDSNAP
+STATE 3 ON 0
+REGS 54003c004900eb6129d5
+PAGES 01:11 40:2 7F:507879 80:35946 81:41216 82:41219 83:41216 84:41216 85:41216 86:41219 87:41216 88:41216 89:41216 8A:41216 8B:41216 8C:41216 8D:41216 8E:41216 8F:41216 90:43205 91:43520 92:24514 93:21504 94:20841 95:20736 96:20736 97:16096 98:35 D4:350134 D5:5874 E5:1 F1:1956 F3:5125 F6:150 FB:21165 FC:11244 FF:3066 
+
