@@ -1128,6 +1128,8 @@ hklr_raise:
                 jp      calbak              ; raises; never returns
 
 ; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
+; CLEAN-ROOM: the hook cells, CHRGTR / FRMEVL / NEWSTT / ERROR and DSKBUF_PTR are the MSX2 TH's published interface;
+; the references are black-box oracles (registers, RAM >= $8000 and screens only).
 ; 🏗️ D-FOREIGNBASIC slice B (2026-12-04). Measured on the VG-8020 (scratchpad/AE_sliceB_hooks.out, _hooks2.out):
 ; H.DSKO is a STATEMENT hook -- HL / A are CHRGTR's state past DSKO$ (HL = $46E6 after a number constant: only
 ; BASIC's own CHRGTR / FRMEVL go on from there, so the arguments are read through FRMEVL, never by hand) -- and it
