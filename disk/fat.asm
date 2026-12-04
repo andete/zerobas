@@ -998,12 +998,14 @@ boot_date:
                 call    auto_find           ; CF = 0: found
                 ret     nc
 bd_ask_date:                                ; D-NODISKHIMEM: an empty drive enters here (no AUTOEXEC.BAS to look for)
-                ; The VG-8020 + NMS 1200 asks at WIDTH 37 (LINL40 = 37, measured: the
-                ; prompt starts one column further in than at C-BIOS's default 39; the
-                ; CF-3300 asks at 39 -- a style split, the VG-8020's wins, Joost
-                ; 2026-09-04). zerobas BASIC sets its own width when it starts, after.
-                ld      a, 37
-                ld      (BD_LINL40), a
+                ; 🧭 IN THE HOST'S START-UP SCREEN (Joost 2026-12-04: "ask in the host start-up
+                ; screen makes total sense"): the screen main ROM $7D2F's routine left (hrunc_h
+                ; calls it just before), cleared -- no mode or width of our own. The VG-8020 +
+                ; NMS 1200 asks at WIDTH 37: its start-up screen (Joost's 2026-09-04 ruling: the
+                ; VG-8020's width); on the National CF-2000 the NMS 1200 asks in SCREEN 1 and never
+                ; writes SCRMOD -- ours switched to SCREEN 0 / 37 here (INITXT, LINL40 := 37), and
+                ; Disk BASIC came up there once the hand-over left the screen alone
+                ; (scratchpad/AE_1b_cf2000_cellw_*.out).
                 ; The keyboard answers the prompt at once: C-BIOS leaves the key-scan
                 ; countdown SCNCNT at its power-on $FF, so the interrupt took no key for
                 ; ~5 s after power-on; main INIT's D-BOOTSCAN store comes after this
@@ -1011,7 +1013,8 @@ bd_ask_date:                                ; D-NODISKHIMEM: an empty drive ente
                 ; (scratchpad/keycells_vg.out); measured here in scratchpad/step7b_scncnt.out.
                 ld      a, 1                ; 1 = scan at the next interrupt
                 ld      (BD_SCNCNT), a
-                call    BIOS_INITXT         ; a cleared SCREEN 0, the cursor home
+                ld      a, 12
+                call    bd_out              ; CHR$(12): cleared, the cursor home, the mode kept
                 ld      hl, bd_prompt
 bd_ask:
                 call    bd_puts

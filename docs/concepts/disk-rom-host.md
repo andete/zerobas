@@ -183,6 +183,12 @@ on the reference ([AE_pin7d2f_after.out](../../scratchpad/AE_pin7d2f_after.out))
 zerobas's own disk ROM calls the routine as well since D-DISKROMHOST step 2b (its H.RUNC handler: RDSLT of $7D2F /
 $7D30 in EXPTBL's slot, CALSLT there): it reads the word of whatever main ROM hosts it, so on the VG-8020 it calls
 the VG-8020's routine and on the zerobas DISK machine STARTUP_SCREEN (item 3's table).
+Its date prompt asks in that screen, cleared with CHR$(12) and nothing else (2026-12-04, Joost: "ask in the host
+start-up screen makes total sense"): 37 columns on the VG-8020 and on zerobas, SCREEN 1 on the National CF-2000 --
+where the NMS 1200 never writes SCRMOD after the routine and ours had switched to SCREEN 0 / 37 for the prompt
+([AE_1b_cf2000_cellw_Philips_NMS_1200.out](../../scratchpad/AE_1b_cf2000_cellw_Philips_NMS_1200.out),
+[AE_date_Philips_VG_8020.out](../../scratchpad/AE_date_Philips_VG_8020.out),
+[AE_date_vg_ref.out](../../scratchpad/AE_date_vg_ref.out), [AE_date_zb.out](../../scratchpad/AE_date_zb.out)).
 
 ## What the disk ROM writes
 

@@ -121,6 +121,23 @@ if hb:
                  'if {$pc < 0x160} { incr ::hbios; if {$::hbios <= 20} { puts $::f "HB-BIOS [format %04X $pc] SP=[format %04X $sp] IFF=[reg iff] t=[machine_info time]" }; set ::hwait $sp; return }; '
                  'set ::harm 0; set ::hdone 1; puts $::f "HANDBACK PC=[format %04X $pc] SP=[format %04X $sp] IFF=[reg iff] A8=$a8 AF=[format %04X [reg AF]] BC=[format %04X [reg BC]] DE=[format %04X [reg DE]] HL=[format %04X [reg HL]] t=[machine_info time]" }')
     lines.append('debug set_condition {$::harm == 1} {::hbstep}')
+# XBANNER_WADUMP: at the FIRST H.CRUN ($FF20) entry, the work area $F3AE..$FD99 as hex (MSX2 TH work area: data). NOT
+# $F380..$F39F (RAM-resident inter-slot code), NOT USRTAB $F39A..$F3AD (default main-ROM addresses), NOT the hook table
+# $FD9A.. (CALLF stubs naming reference code). For diffing two machines' BASIC state at the same moment.
+if os.environ.get("XBANNER_WADUMP"):
+    lines.append("set ::wad 0")
+    lines.append('debug set_bp 0xFF20 {$::wad == 0} {set ::wad 1; for {set a 0xF3AE} {$a < 0xFD9A} {incr a 16} { set r ""; '
+                 'for {set j 0} {$j < 16 && $a + $j < 0xFD9A} {incr j} { append r [format %02X [debug read memory [expr {$a+$j}]]] }; '
+                 'puts $::f "WA [format %04X $a] $r" }; puts $::f "WADONE t=[machine_info time] SP=[format %04X [reg SP]]"}')
+# XBANNER_CELLW "T0,T1,A1[,A2..]": every WRITE to the listed work-area cells in the window -- time, SP, IFF, the cell,
+# the value (work-area data; never a stack cell, never a PC).
+cw = os.environ.get("XBANNER_CELLW")
+if cw:
+    c0, c1, *cells = cw.split(",")
+    for c in cells:
+        lines.append(f'debug set_watchpoint write_mem 0x{c} {{[machine_info time] > {c0} && [machine_info time] < {c1}}} '
+                     '{puts $::f "CELLW t=[machine_info time] SP=[format %04X [reg SP]] IFF=[reg iff] '
+                     'addr=[format %04X $::wp_last_address] val=[format %02X $::wp_last_value] [::scr]"}')
 # XBANNER_BUF: at each H.CRUN ($FF20) entry, BASIC's line buffer BUF ($F55E, MSX2 TH work area; page-3 RAM, data)
 if os.environ.get("XBANNER_BUF"):
     lines.append('debug set_bp 0xFF20 {} {set r ""; for {set j 0} {$j < 48} {incr j} { append r [format %02X [debug read memory [expr {0xF55E+$j}]]] }; '
