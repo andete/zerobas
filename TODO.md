@@ -2789,7 +2789,7 @@ open work; the disk/file story (`OPEN`/`CLOSE`/`PRINT#`/…) already landed in
 - [x] **CTRL-C / CTRL-S DURING CONSOLE OUTPUT, AND THE LINE-EDITING KEYS THROUGH BASIC's $F37D -- NOT MEASURED (D-C...** -> [D-CTLOUTPUT](todo/done/D-CTLOUTPUT.md) <!-- item:done/D-CTLOUTPUT -->
 - [x] **BDOS $00 (TERMINATE) THROUGH $F37D RETURNS ON ZEROBAS; ON THE CF-3300 IT ENDS THE BASIC PROGRAM (D-F37DTERM...** -> [D-F37DTERM](todo/done/D-F37DTERM.md) <!-- item:done/D-F37DTERM -->
 - [ ] **BDOS $00 THROUGH $F37D: THE REST OF THE CALLING LINE STILL RUNS ON ZEROBAS (D-F37DTERMLINE, filed 2026-11-2...** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
-- [ ] **THE DISK ROM PAIRED WITH A FOREIGN BASIC -- a goal, at LOWER priority (Joost 2026-11-26: "this is a goal, b...** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
+- [ ] **THE DISK ROM UNDER A FOREIGN BASIC (e.g. a VG-8020) -- DISK BASIC ON MS-BASIC'S INTERFACE, ONE HANDLER SET...** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
 - [ ] **D-MAIN7D31 — A REFERENCE DISK ROM ON ZEROBAS'S MAIN ROM CALLS BASIC AT $7D31 AND $4173, AND LANDS IN THE MI...** -> [D-MAIN7D31](todo/open/D-MAIN7D31.md) <!-- item:open/D-MAIN7D31 -->
 - [ ] **D-ATLASIRQ — `ramatlas-acceptance` FLIPS ON THE SAME BUILD: 8 B under BASIC's stack top change moment betwe...** -> [D-ATLASIRQ](todo/open/D-ATLASIRQ.md) <!-- item:open/D-ATLASIRQ -->
 - [ ] **D-FOREIGNCHAN — DISK FILE CHANNELS UNDER A FOREIGN BASIC (OPEN / PRINT # / INPUT # / CLOSE / GET / PUT / LO...** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
