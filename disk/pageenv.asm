@@ -88,6 +88,7 @@ srd_load:
                 call    read_sector_nh      ; (dskio clears the tag first)
                 pop     de
                 ret     c
+srd_tag:                                    ; (also ffds's hold, basic/fat-prim-body.inc: flags kept)
                 ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
                 ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
@@ -287,6 +288,9 @@ df_entptr:
                 ld      l,a
                 ld      h,0
                 call    hl_x32            ; *32
+; hl_plus_dbuf -- HL += FAT_DBUF (= SECTOR_BUF), DE = FAT_DBUF; Cy as the add leaves it. df_entptr's tail, called
+; from 7 more sites -- 💰 D-FOREIGNBASIC step 1a (2026-12-04): 1 B a site.
+hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret

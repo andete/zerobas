@@ -121,6 +121,14 @@ a0_ix:
                 push    hl
                 pop     ix
                 ret
+; 📍 D-FOREIGNBASIC step 1a (2026-12-04): moved here from the $607B..$75A5 region (kernel.asm), for the room in front of $75A5.
+; cc_basic -- D-CTLOUTPUT (2026-12-02): ^C at a $F37D line input under Disk BASIC: to READYR ($409B), the BASIC
+; ROM's published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an expanded slot 0
+; too). It never returns: READYR rebuilds the stack and prints the prompt.
+cc_basic:
+                ld      iy, (EXPTBL - 1)    ; IYh = the main ROM's slot
+                ld      ix, $409B           ; READYR
+                jp      CALSLT
                 ds      $46BA - $, $00      ; pure $00 pad (M26, tier2-m26-spec.md
                                             ; §2.4: trace --resync confirmed $46BA is
                                             ; the kernel's real fixed $2F RDABS dispatch
@@ -347,6 +355,13 @@ ff_notfound:
                 ret
                 ds      $4775 - $, $00
 k_4775:         jp      wrseq_rd            ; $4775: BDOS $14 SEQREAD (measured; D-SEQTWO)
+; 📍 D-FOREIGNBASIC step 1a (2026-12-04): moved here from the $4C29..$4E4B region (kernel.asm), for the room in front of $75A5.
+; bb_conout -- $F37D's CONOUT ($02; bb_dirio's output half): the references leave the
+; character in A. (Moved here from in front of $543C by D-F37DCONIN.)
+bb_conout:
+                call    conout_body         ; E = the character (AF kept)
+                ld      a, e                ; the references leave it in A
+                ret
                 ds      $477D - $, $00      ; pad up to the pinned $477D WRSEQ-worker entry
 k_477D:
                 jp      wrseq_body          ; $477D: BDOS $15 WRSEQ canonical entry (M24 slice B)
@@ -783,8 +798,7 @@ hk_chin:
                 ld      c, a                ; C = the operation
                 cp      6
                 jr      nc, din_lofloc      ; S10.E: 6 LOF / 8 LOC, any disk mode
-                xor     a
-                ld      (DISKOP_ERR), a     ; only THIS read's failure is pending
+                call    dc_ok               ; only THIS read's failure is pending (basic/fat-prim-body.inc)
                 ld      a, (FCH_ACTIVE)
                 ld      e, a
                 ld      d, 0
@@ -1284,8 +1298,7 @@ wzp_grow:
                 jr      nz, wzg_nb          ; `jr nc`, 1 B -- A is dead below)
                 dec     hl                  ; HL = (size - 1) >> 8
 wzg_nb:
-                srl     h
-                rr      l                   ; HL = (size - 1) >> 9
+                call    hl_shr1             ; HL = (size - 1) >> 9
                 push    hl                  ; 🔨 D-FULLWRITE (4) (2026-12-02): every cluster the new size needs,
                 call    wf_sec              ; checked BEFORE the walk extends -- the CF-3300 claims none when they
                 pop     bc                  ; do not all fit (scratchpad/AE_fw_grow_img.out); Cy -> wrblk_full
@@ -1628,10 +1641,7 @@ dpb_fill:
                 ; +2..3 sector size (LE) = BPB bytes-per-sector. TH Fig 3.11; we
                 ; validated $0200 (512) at mount, so copy the BPB word verbatim.
                 ld      de, (FAT_MBUF + BPB_BYTSPERSEC)     ; D-DISKCARVE (2026-12-02): one word, 2 B
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
-                inc     hl                  ; HL -> DPB +4
+                call    st_de_inc           ; HL -> DPB +4 (basic/fat-prim-body.inc)
 
                 ; +4 directory mask = (sector size / 32) - 1  (Nextor §4.5.3:
                 ; "directory mask = (sector size/32) - 1"). 512/32 - 1 = 15 = $0F.
@@ -1666,10 +1676,7 @@ gdpb_popdone:
                 ; +8..9 top sector of FAT (LE) = first FAT sector = reserved sectors.
                 ; TH Fig 3.11 "top sector of FAT"; our FAT_FATSTART (fat_mount).
                 ld      de, (FAT_FATSTART)
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
-                inc     hl                  ; HL -> DPB +10
+                call    st_de_inc           ; HL -> DPB +10 (basic/fat-prim-body.inc)
 
                 ; +10 number of FATs. TH Fig 3.11; our FAT_NUMFATS (BPB +16).
                 ld      a, (FAT_NUMFATS)
@@ -1685,10 +1692,7 @@ gdpb_popdone:
                 ; +12..13 top sector of data area (LE) = first data sector.
                 ; TH Fig 3.11 "top sector of data area"; our FAT_FIRSTDATA.
                 ld      de, (FAT_FIRSTDATA)
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
-                inc     hl                  ; HL -> DPB +14
+                call    st_de_inc           ; HL -> DPB +14 (basic/fat-prim-body.inc)
 
                 ; +14..15 amount of cluster + 1 (LE). TH Fig 3.11 "amount of cluster
                 ; + 1"; = data-cluster count + 1. fat_total_clusters returns
@@ -1700,10 +1704,7 @@ gdpb_popdone:
                 call    fat_total_clusters  ; DE = dataClusters + 2 (fat_mount's, D-WCACHE W1)
                 dec     de                  ; DE = dataClusters + 1 (the DPB encoding)
                 pop     hl
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
-                inc     hl                  ; HL -> DPB +16
+                call    st_de_inc           ; HL -> DPB +16 (basic/fat-prim-body.inc)
 
                 ; +16 number of sectors per FAT. TH Fig 3.11; our FAT_SECPERFAT
                 ; (BPB +22). 720 KB = 3. Single byte (FAT fits < 256 sectors).
@@ -1714,9 +1715,7 @@ gdpb_popdone:
                 ; +17..18 top sector of directory area (LE) = first root-dir sector.
                 ; TH Fig 3.11 "top sector of directory area"; our FAT_FIRSTROOT.
                 ld      de, (FAT_FIRSTROOT)
-                ld      (hl), e
-                inc     hl
-                ld      (hl), d
+                call    st_de               ; (disk/kernel.asm)
                 ; +19..20 (FAT address in memory) is filled by the OS, not GETDPB
                 ; (TH Fig 3.11) — left untouched, matching the CF-3300 oracle which
                 ; left those two bytes unwritten.
@@ -1839,8 +1838,7 @@ fr_entry:
                 push    hl
                 ld      b, 4
 fre_shr:
-                srl     h
-                rr      l
+                call    hl_shr1
                 djnz    fre_shr             ; HL = the sector within the root
                 ex      de, hl              ; DE = the sector within the root (D-DISKCARVE 2026-12-02: the bound
                 ld      hl, (FAT_FIRSTROOT) ; is FAT_FIRSTDATA, fat_rootsecs' own difference undone, 2 B)

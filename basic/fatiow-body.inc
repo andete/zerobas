@@ -76,8 +76,12 @@ fip_store:
                 ; the flush wrote the untouched one, which still held the boot
                 ; sector fat_mount had just read. The saved file was the right
                 ; SIZE and contained `EB FE 90 "ZEROBAS "`.
+    IF DISK_BUILD
+                call    hl_plus_dbuf        ; HL = FAT_DBUF + FWR_BUFLEN (disk/pageenv.asm; D-FOREIGNBASIC step 1a)
+    ELSE
                 ld      de, FAT_DBUF        ; per-ROM; see the note above
                 add     hl, de              ; HL = FAT_DBUF + FWR_BUFLEN
+    ENDIF
                 ld      (hl), c             ; store the byte
                 ; advance buffered length and total byte count by 1.
                 ld      hl, (FWR_BUFLEN)
@@ -86,6 +90,26 @@ fip_store:
                 ; FWR_BYTES += 1, 4-byte little-endian (fwr_bytes_inc, its only call, inline
                 ; since D-DISKROMHOST step 2b: 4 B for the corridor)
                 ld      hl, FWR_BYTES
+    IF DISK_BUILD
+                ; 💰 (D-FOREIGNBASIC step 1a, disk.rom only, 2026-12-04: 10 B) a carry ripples only while a
+                ; byte wraps to 0. Cy is already 0 here and nothing below changes it: the `add hl, de`
+                ; above made FAT_DBUF + FWR_BUFLEN with FWR_BUFLEN < 512 (asserted), and `inc (hl)`
+                ; leaves Cy alone. A is no result (disk_putbyte tests Cy only).
+      IF FAT_DBUF + $01FF > $FFFF
+                db      FIP_STORE_NEEDS_THE_ADD_TO_LEAVE_CY_0
+      ENDIF
+                inc     (hl)
+                ret     nz
+                inc     hl
+                inc     (hl)
+                ret     nz
+                inc     hl
+                inc     (hl)
+                ret     nz
+                inc     hl
+                inc     (hl)
+                ret                         ; Cy = 0 success
+    ELSE
                 ld      a, (hl)
                 add     a, 1
                 ld      (hl), a
@@ -103,6 +127,7 @@ fip_store:
                 ld      (hl), a
                 or      a                   ; Cy = 0 success
                 ret
+    ENDIF
 
 ; fat_io_close — finish a sequential-write file durably.
 ;   out: Cy = 0 ok; Cy = 1 = I/O error.

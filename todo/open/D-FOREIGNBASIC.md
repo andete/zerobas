@@ -502,3 +502,40 @@
         (it prints before BASIC's INITXT + banner). 🧭 **JOOST 2026-12-03: "Defer banner till later."**
         ⚠️ Two clean-room slips by the probe, scrubbed and guarded: a stale FILTAB pointer led into the reference disk
         ROM's page 1 ($5FEA, 10 bytes printed) and one wrapped past $FFFF into page 0 (5 bytes); neither used.
+      📏 **THE HAND-OVER, MEASURED TO THE CLEAN-ROOM LINE (2026-12-03, Joost: "we're so close"; xbanner.py modes BUF /
+        BUFW / WAW / STKW / STKR -- stack watchpoints log address, time, SP, IFF ONLY, never the value, a PC):**
+        (4) H.CHPU is not claimed by the reference (its cell stays $C9). (5) During its H.RUNC work (7.84 s, SP ~$C200,
+        IFF 0) it writes `RUN"AUTOEXEC.BAS` to BUF+10 ($F568) -- cut to `RUN` when the file is missing -- and BASIC
+        crunches it (H.CRUN HL=$F568) right after the reference's line (AE_banner_buf*.out). With OUR disk ROM on a
+        VG-8020 AUTOEXEC.BAS does not run. (6) At 12.1228 s (IFF 0, the end of that work) the reference starts BASIC's
+        stack at its top (STKTOP $DB99) and clears the screen itself: RST $18 (OUTDO, documented) with CHR$(12) at SP
+        $DB97 (AE_banner_target_ref.out), back at 12.1448 s. At once a SECOND call from the stack top ($DB97, IFF 1):
+        BASIC prints its banner and "Bytes free", and at 12.1774 s that word is POPPED (SP -> $DB99, the stack empty: a
+        return); a new one is pushed and the line prints at SP $DB7D, IFF 0 (AE_banner_stkw_ref.out,
+        AE_banner_stkr_ref.out). So the reference CALLS BASIC's banner as a subroutine (no CLEA / LOPD / STKE first) and
+        it returns to the reference. 🧭 JOOST 2026-12-03 RULED that the ONE call target into the HOST's BASIC may be
+        recorded (exactly one value, slot-0 page only, never bytes / stepping / a trace / the return address); the first
+        aim caught the OUTDO call above ($0018, documented), not the banner call; re-aimed (Joost) at the 12.1448 push:
+        **CALBAS ($0159, documented) with IX = $7D31** -- the HOST BASIC's banner + "Bytes free", which returns
+        (AE_banner_target2_ref.out; VG-8020, $A8 = $F4: pages 0/1 in slot 0). SAME on a Japanese MSX1 BASIC (Joost:
+        "check it on a second machine"): National CF-2000 + NMS 1200, same STKTOP $DB99, same two calls from $DB97,
+        CALBAS IX = $7D31 ($A8 = $04; AE_banner_stk_cf2000.out, AE_banner_target_cf2000.out). And on an MSX2 (Joost:
+        "check on the nms8250"): the NMS 8250 with its OWN disk ROM (MSX BASIC 2.1, no "Bytes free"): the same STKTOP
+        $DB99, the same two calls from $DB97, CALBAS IX = $7D31 ($A8 = $FC), its line right after BASIC's banner
+        (AE_banner_sp_nms8250.out, AE_banner_stk_nms8250.out, AE_banner_target_nms8250.out). Joost (2026-12-03):
+        unofficially $7D31 is known as the routine that prints the version line -- consistent with what was measured
+        (it prints BASIC's banner, + "Bytes free" on MSX1, and returns). THE HAND-BACK (Joost's second ruling, same
+        terms, "yes"): after its line the reference's continuation is popped (12.1924 s, the stack empty); it calls ENASLT
+        ($0024, documented) and then JUMPS (SP $DB99, IFF 0, $A8 = $F0) to **$4173** in the host's BASIC, which crunches
+        and runs BUF+10 (AE_banner_handback_ref.out). The SAME on the CF-2000 + NMS 1200 and the NMS 8250's own disk ROM:
+        ENASLT, then JP $4173 at SP $DB99, IFF 0 (AE_banner_handback_cf2000.out, AE_banner_handback_nms8250.out). With it every step of the hand-over is known:
+        BUF+10 at H.RUNC; SP := STKTOP; OUTDO CHR$(12); CALBAS $7D31; our line; ENASLT slot 0 to page 1; JP $4173.
+        The reverse case -- a reference disk ROM on OUR main ROM, where $7D31 lands mid-code -- is D-MAIN7D31.
+        🧭 WHY IT MATTERS (Joost 2026-12-04): the hand-over is the only real way zerobas can show the user that a ZB disk
+        ROM is in use on a foreign BASIC -- consistent with (2) / (3) above: an H.STKE line is wiped by BASIC's INITXT, and
+        no other hook is entered between "Bytes free" and the reference's line. Ours: BASIC's
+        first word ($DB95) is never popped after "Bytes free"; BASIC goes to H.READ at SP $DB93 (AE_banner_stkr_zb.out,
+        AE_banner_stkrw_zb.out). Where the reference enters BASIC is a PC -- the clean-room line; not measured.
+        ❌ A MISS, corrected: an earlier reading called $DB97 an "extra" word ours never has. It is BASIC's FIRST stack
+        word; ours sits 2 B lower (FILTAB $DC61 vs $DC63 -- the same 2 B as 23432 vs 23430 Bytes free), so a watch on
+        $DB97 could not see ours. Compare stacks from STKTOP, not by address.

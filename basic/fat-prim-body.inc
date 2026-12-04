@@ -133,6 +133,10 @@ dc_result:
                 ; error` -- and a successful transfer clears it, so a later non-DSKIO
                 ; failure in the same verb keeps its own face.
                 jr      c,dc_fail
+    IF DISK_BUILD
+; dc_ok -- A := 0, DISKOP_ERR := 0, Z, Cy = 0. 3 more disk.rom sites (D-FOREIGNBASIC step 1a, 2026-12-04: 1 B each)
+dc_ok:
+    ENDIF
                 xor     a
                 ld      (DISKOP_ERR),a      ; CY clear: no code pending
                 ret
@@ -541,8 +545,12 @@ fat_next_cluster:
                 jr      nc, fnc_even
                 ld      a, 4
 fnc_odd:
+    IF DISK_BUILD
+                call    hl_shr1             ; (disk/kernel.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 srl     h
                 rr      l
+    ENDIF
                 dec     a
                 jr      nz, fnc_odd         ; odd: the high 12 bits
 fnc_even:
@@ -607,11 +615,15 @@ frs_head:
                 cp      (hl)
                 call    nc, fat_advance     ; current cluster exhausted -> next
                 ; data clusters are 2..$0FF7: cluster - 2 < $0FF6, unsigned
+    IF DISK_BUILD
+                call    hl_cur_isdata       ; (disk/kernel.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 6 B)
+    ELSE
                 ld      hl, (FAT_CURCLUS)
                 dec     hl
                 dec     hl
                 ld      de, -$0FF6          ; Cy iff cluster - 2 >= $0FF6 (D-DISKCARVE 2026-12-02: was or / sbc / ccf)
                 add     hl, de
+    ENDIF
                 ret     c                   ; free (< 2) or end of chain (>= $0FF8)
                 ; sector = firstData + (cluster-2)*secPerClus + clussec: clus_sec's
                 ; arithmetic (disk/kernel.asm), which stood here a second time (D-DSKFMT
@@ -880,8 +892,12 @@ fat_flush_data_sector:
                 ; zero-pad the unused tail of the buffer (bytes WRBUFLEN..511) so a
                 ; partial final sector writes 512 well-defined bytes.
                 ld      hl, (FWR_BUFLEN)
+    IF DISK_BUILD
+                call    hl_plus_dbuf        ; (disk/pageenv.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 ld      de, FAT_DBUF
                 add     hl, de              ; HL = FAT_DBUF + WRBUFLEN = the first pad byte
+    ENDIF
 ffds_padloop:                               ; D-DISKCARVE (2026-12-02): counts UP to the buffer's end, a
                 push    hl                  ; carry test -- none when WRBUFLEN >= 512 (as the old `z` / `c`
                 ld      de, -(FAT_DBUF + 512)   ; exits), all 512 when it is 0 -- 8 B
@@ -931,9 +947,13 @@ ffds_setclus:
 ffds_haveclus:
                 ; absolute sector = firstData + (cluster-2)*secPerClus + WRSECIDX: clus_sec
                 ; (disk/kernel.asm) -- the same arithmetic stood here (D-DSKFMT defrag)
+    IF DISK_BUILD
+                call    fwr_sec             ; DE = sector (disk/kernel.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 6 B)
+    ELSE
                 ld      hl, (FWR_CLUS)
                 ld      a, (FWR_SECIDX)
                 call    clus_sec            ; DE = sector
+    ENDIF
                 ; D-WPFILE (a) S4: WRSEQ (wrseq_flush) marks DBUF_DIRTY $FFFF -- HOLD the sector instead of
                 ; writing it (the CF-3300's), and the buffer's tag names it (srd_load serves it from there)
                 ld      hl, (DBUF_DIRTY)
@@ -942,7 +962,11 @@ ffds_haveclus:
                 or      l
                 jr      nz, ffds_wr
                 ld      (DBUF_DIRTY), de
+    IF DISK_BUILD
+                call    srd_tag             ; (disk/pageenv.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 ld      (DBUF_TAG), de
+    ENDIF
                 jr      ffds_inc            ; (Cy = 0: the `or`)
 ffds_wr:
                 ld      hl, FAT_DBUF
@@ -1037,6 +1061,10 @@ dir_stamp_date:
                 inc     hl
                 ld      (hl), a             ; +22..23 time = 0
                 inc     hl
+    IF DISK_BUILD
+; st_de_inc -- (HL) := DE, HL += 2: called from 6 disk.rom sites (D-FOREIGNBASIC step 1a, 2026-12-04: 1 B each)
+st_de_inc:
+    ENDIF
                 ld      (hl), e
                 inc     hl
                 ld      (hl), d             ; +24..25 date
@@ -1072,17 +1100,25 @@ fat_dir_patch:
                 ret     c
                 ; HL = &entry = FAT_MBUF + DIROFF
                 ld      hl, (FWR_DIROFF)
+    IF DISK_BUILD
+                call    fre_mbuf            ; HL += FAT_MBUF (disk/fat.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 ld      de, FAT_MBUF
                 add     hl, de
+    ENDIF
                 call    dir_stamp_date      ; a written file is dated as the CF-3300's; HL = +26 (D-DISKCARVE)
                 ; +26 first cluster (LE) = FWR_FIRST
                 ld      de, (FWR_FIRST)
+    IF DISK_BUILD
+                call    st_de_inc           ; +28: HL (D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 ld      (hl), e
                 inc     hl
                 ld      (hl), d
                 ; +28 file size (4-byte LE) = FWR_BYTES -- D-DISKREREAD (2026-11-26): HL is at
                 ; +27, so one `inc hl` instead of push / pop and `add 28`, 5 B
                 inc     hl
+    ENDIF
                 ex      de, hl              ; DE = &entry+28
                 ld      hl, FWR_BYTES
                 jp      copy4               ; D-DISKREREAD (2026-11-26): copy4, 2 B (Cy = 0: LDIR keeps it)

@@ -41,8 +41,12 @@ fat_io_find:
                 ; seed FREAD_LEFT = FAT_FILESIZE (4-byte LE).
                 ld      hl, FAT_FILESIZE
                 ld      de, FREAD_LEFT
+    IF DISK_BUILD
+                call    copy4               ; (disk/runtime.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 2 B)
+    ELSE
                 ld      bc, 4
                 ldir
+    ENDIF
                 ; mark the in-RAM sector buffer exhausted (OFF==512 -> first
                 ; getbyte triggers fat_read_file_sector).
                 ld      hl, 512
@@ -88,14 +92,32 @@ fat_io_getbyte:
 fig_have:
                 ; A = FAT_DBUF[OFF]; advance OFF and decrement LEFT.
                 ld      hl, (FREAD_OFF)
+    IF DISK_BUILD
+                call    hl_plus_dbuf        ; (disk/pageenv.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+    ELSE
                 ld      de, FAT_DBUF        ; per-ROM; see the header
                 add     hl, de
+    ENDIF
                 ld      a, (hl)
                 ld      b, a                ; B = the byte (survives the bookkeeping)
                 ld      hl, (FREAD_OFF)
                 inc     hl
                 ld      (FREAD_OFF), hl
                 ; FREAD_LEFT -= 1 (4-byte LE decrement).
+    IF DISK_BUILD
+                ; 💰 (D-FOREIGNBASIC step 1a, disk.rom only, 2026-12-04: 4 B) as two words: the high
+                ; word borrows only when the low one was 0.
+                ld      hl, (FREAD_LEFT)
+                ld      a, h
+                or      l
+                dec     hl
+                ld      (FREAD_LEFT), hl
+                jr      nz, fig_left
+                ld      hl, (FREAD_LEFT + 2)
+                dec     hl
+                ld      (FREAD_LEFT + 2), hl
+fig_left:
+    ELSE
                 ld      hl, FREAD_LEFT
                 ld      a, (hl)
                 sub     1
@@ -112,6 +134,7 @@ fig_have:
                 ld      a, (hl)
                 sbc     a, 0
                 ld      (hl), a
+    ENDIF
                 ld      a, b                ; A = the byte
                 or      a                   ; Cy = 0 (A may be anything; OR clears Cy)
                 ret

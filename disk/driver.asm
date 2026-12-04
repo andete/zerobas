@@ -279,10 +279,7 @@ install_hook:                               ; (D-DISKREREAD 2026-11-26: `ld (hl)
                 ld      a, (HOOK_SLOT)      ; +1: this ROM's slot byte
                 ld      (hl), a
                 inc     hl
-                ld      (hl), e             ; +2: target lo
-                inc     hl
-                ld      (hl), d             ; +3: target hi
-                inc     hl
+                call    st_de_inc           ; +2 / +3: the target (basic/fat-prim-body.inc)
                 ld      (hl), $C9           ; +4: RET
                 ret
 ; 📍 D-FOREIGNBASIC step 3b (2026-12-03): moved here from the $4C29 hole (disk/fat.asm), which KILL's parser needs.
@@ -299,6 +296,10 @@ dout_slot0:
 dso_add:
                 add     hl, de
                 ret
+; 📍 D-FOREIGNBASIC step 1a (2026-12-04): moved here from the $501E..$504E region (kernel.asm), for the room in front of $75A5.
+fmt_echo:
+                ld      e,a
+                jp      conout_emit_e
                 ds      $4392 - $, $00      ; pad remainder up to the next canonical entry
 k_4392:
                 jp      fren_wild           ; $4392: BDOS $17 FREN canonical entry (M26; D-FRENWILD)
@@ -872,8 +873,7 @@ bsr_partial:
                 ld      h, b
                 ld      l, a
                 call    hl_x128            ; HL = RECIDX * 128
-                ld      de, SECTOR_BUF
-                add     hl, de          ; HL = source record in SECTOR_BUF
+                call    hl_plus_dbuf    ; HL = source record in SECTOR_BUF
                 ld      de, (BDOS_DTA)  ; settable DTA (BDOS $1A); default $0080
                 call    P1_BLIT         ; copy n real bytes to the DTA -- D-P1DOS: with
                                         ; page 1 = RAM, so a page-1 DTA gets them too
@@ -983,10 +983,8 @@ swr_pos:
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
                 call    swr_r               ; HL = R (or the end: swr_r, disk/kernel.asm)
-                srl     h
-                rr      l
-                srl     h
-                rr      l                   ; HL = n = R >> 2
+                call    hl_shr1
+                call    hl_shr1             ; HL = n = R >> 2
                 ld      b, h
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
@@ -1054,8 +1052,7 @@ rgb_have:
                 inc     hl
                 ld      (RDBLK_BUFPOS), hl  ; advance for next time
                 dec     hl                  ; HL = the byte's index
-                ld      de, SECTOR_BUF
-                add     hl, de
+                call    hl_plus_dbuf    ; HL += SECTOR_BUF
                 ld      c, (hl)             ; C = the file byte
                 ; BDOS_BYTESLEFT -= 1 (4-byte LE): the borrow rides the carry (DEC E
                 ; leaves it alone). Written out it was 19 B, the loop is 11 (D-DSKFMT's
@@ -1075,7 +1072,7 @@ rgb_dec:
                 or      a                   ; Cy = 0 success
                 ret
 
-; bdos_close ($10) — close the file.
+; bdos_close ($10) — close the file. (📍 the body sits in front of $546E, disk/kernel.asm: D-FOREIGNBASIC step 1a.)
 ;   out: A = $00 ok / $FF error (MSX2 TH, BDOS conventions)
 ; Every FCLOSE closes from ITS OWN FCB (close_read): nothing written since FOPEN /
 ; FMAKE (+24 bit 6) -> nothing to do; else the entry gets +16..19 / +26 / the date and
@@ -1085,9 +1082,6 @@ rgb_dec:
 ; AE_s4wrmode.out). Its write-mode path (bdos_close_wm -> bcw_own, D-SEQMIX2) only
 ; cleared the cell and then closed the same way. D-BDOSUNOP's cold-boot $FF in the
 ; cell, which once sent the first FCLOSE to a globals close, has nothing left to hit.
-bdos_close:
-                call    fcb_drv             ; D-DOSDRVBX (2026-12-02): the FCB's drive
-                jp      close_read
 ; (bdos_close_write -- the write-mode close from the globals -- is gone: D-SEQMIX,
 ; 2026-11-14; every FCLOSE closes from its FCB, kernel.asm bdos_close_wm.)
 
