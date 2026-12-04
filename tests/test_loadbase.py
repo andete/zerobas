@@ -17,7 +17,7 @@ Rows, each on images SAVEd from $8001 and from $C001:
     D-SUB2RETIRE moved the reader out of zerobas-sub2 page 0);
   * CLOAD / LOAD's tape loop (sub2/tapeprog.asm ctp_line, assembled into the sub
     ROM's page 1), TAPIN served by the test;
-  * the disk LOAD (disk/kernel.asm hk_dpload), on test_hk_dpbload's FAT12 model;
+  * the disk LOAD (disk/kernel.asm hk_dpload, then sub/loadwalk.asm lw_tenant), on test_hk_dpbload's FAT12 model;
   * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-sub): it must
     consume exactly the image, or the search loses its place on the tape.
 """
@@ -159,7 +159,16 @@ def run():
         dm.poke(ds["DISK_FCB_NAME"], D.name83("P.BAS"))
         dm.poke(ds["FOPEN_SEL"], ds["FOPEN_SEL_LOAD"])
         dm.poke_w(TXTTAB_CELL, at)
-        if guarded(lambda: dm.call("hk_dpload"), f"disk LOAD {tag}"):
+        # D-FOREIGNBASIC step 3 (2026-12-04): disk.rom answers 0 with END in CLPTR; the line walk is the
+        # sub ROM's lw_tenant (sub/loadwalk.asm), which main's dpl_walk runs before the commit -- run it here.
+        def disk_load():
+            dm.call("hk_dpload")
+            if dm.mem[ds["DISKOP_STATUS"]] == 0:
+                wm = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)
+                wm.mem[0x8000:] = dm.mem[0x8000:]
+                wm.call("lw_tenant")
+                dm.mem[0x8000:] = wm.mem[0x8000:]
+        if guarded(disk_load, f"disk LOAD {tag}"):
             end = dm.mem[ds["CLPTR"]] | dm.mem[ds["CLPTR"] + 1] << 8
             check(dm.mem[ds["DISKOP_STATUS"]] == 0 and bytes(dm.mem[at:end]) == want,
                   f"disk LOAD {tag}: status {dm.mem[ds['DISKOP_STATUS']]}, {end - at} B at "

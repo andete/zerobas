@@ -81,7 +81,7 @@
       ✅ **D-LOADDIRECT, DONE (2026-11-07).** disk/runtime.asm `hdl_direct` reads the file IN
       PLACE (the first sector's rest out of FAT_DBUF, every full sector through
       basic/fat-prim-body.inc's new `frs_to` entry -- one DSKIO a sector -- the last partial
-      one through FAT_DBUF), then disk/kernel.asm `hdl_walk` applies the old stream's rules to
+      one through FAT_DBUF), then the walk (disk/kernel.asm `hdl_walk`; sub/loadwalk.asm `lw_tenant` since 2026-12-04) applies the old stream's rules to
       the bytes in place; the stream (hdl_line / hdl_body / hdl_get_store, D-LOADRUN's
       hdl_run, D-LOADBASE's hdl_scan) is gone, and the swap is byte-neutral (disk.rom holes
       190 B after against 189 before). tests/test_loadrun.py is rewritten: a Python

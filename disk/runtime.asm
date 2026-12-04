@@ -587,7 +587,8 @@ dos_handoff_keep:
 ; 🎯 THE SAME ANSWER AS THE STREAM, NOT A NEW READER. When the file ends at or
 ; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
 ; hdl_len's CLPTR < TXTMAX-4 with two link bytes already read), so the stream's
-; outcome is a function of the bytes alone -- and the walk below applies the
+; outcome is a function of the bytes alone -- and the walk (main's, after the
+; answer: sub/loadwalk.asm) applies the
 ; stream's own rules to the same bytes in place: link deltas, the first line (and
 ; a $FFFF delta) scanned to its $00 over tok_payload, every EOF a loaded program
 ; with CLPTR where the stream's last store left it. A file that does not fit takes
@@ -645,7 +646,7 @@ hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
                 inc     d
                 inc     d
                 jr      hd_full
-; (hd_last / hd_end continue in disk/kernel.asm, in front of hdl_walk: this
+; (hd_last / hd_end continue in disk/kernel.asm: this
 ; region, bounded by the $7F7C pin, has no room for them.)
 
                 ; D-DOSBASIC: zerobas's banner entry, pinned here, OUTSIDE the

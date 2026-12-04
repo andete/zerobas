@@ -525,8 +525,8 @@ install_p1blit:
                 ld      (P1_BLIT + (p1n_flip - p1n_tmpl) + 1), a
                 ret
 ; (boot_call0 moved to the kernel's old CALLF-handler hole, D-BOOTREGS.)
-; (hdl_scan, D-LOADBASE's first-line scan, is D-LOADDIRECT's hdl_walk now.)
-                include "basic/tokpay-body.inc"   ; tok_payload (D-LOADBASE)
+; (hdl_scan, D-LOADBASE's first-line scan, became D-LOADDIRECT's hdl_walk, now sub/loadwalk.asm.)
+; (tok_payload left with the post-LOAD walk: sub/loadwalk.asm, D-FOREIGNBASIC step 3.)
 ; 📍 D-LOADRUN (2026-11-06): MOVED HERE from the $782B..$7F7C region, which LOAD's
 ; hdl_run outgrew by 48 B; entered only by call / jp, so it can live in any hole.
 ; fat_mount_tail — verbatim relocation of disk/fat.asm's fat_mount continuation

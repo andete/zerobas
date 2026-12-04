@@ -247,7 +247,7 @@ ctp_done:
                 or      a
                 jr      nz,ctp_verify_done  ; CLOAD? -> report, do NOT mutate memory
                 ; the commit (end marker, PRGEND, relink, H.STKE): main's
-                ; load_commit_prog, shared with the disk LOAD (dpl_done). CF clear.
+                ; load_commit_prog, shared with the disk LOAD (dpl_walk). CF clear.
                 ld      ix,p0_load_commit_prog
                 jp      p1cb
 

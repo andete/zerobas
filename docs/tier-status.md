@@ -162,12 +162,12 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm:3922 |
 | $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm:4385 |
 | $607B | `(ret )` | no BDOS function named | disk/kernel.asm:4519 |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8581 |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:9027 |
-| $782B | `k_402D` | no BDOS function named | disk/kernel.asm:9119 |
-| $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm:1003 |
-| $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm:1007 |
-| $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm:1021 |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm:8508 |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm:8954 |
+| $782B | `k_402D` | no BDOS function named | disk/kernel.asm:9046 |
+| $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm:1004 |
+| $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm:1008 |
+| $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm:1022 |
 
 64 pinned addresses; 36 name a BDOS function, 28 do not.
 

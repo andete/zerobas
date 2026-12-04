@@ -789,6 +789,9 @@ sub_p1_table:
                 jp      paint_tenant            ; index 35 (SUBROM_IDX_PAINT): the BIOS's
                                                 ;   PNTINI / SCANR / SCANL (sub/paintbios.asm,
                                                 ;   D-BIOSRUNG), C = the op.
+                jp      lw_tenant               ; index 36 (SUBROM_IDX_LOADWALK): LOAD's line
+                                                ;   walk over a file disk.rom read in place
+                                                ;   (sub/loadwalk.asm; D-FOREIGNBASIC step 3).
 
 
 ; --- Page-1 PING (S2a boot-gate tenant) -----------------------------------
@@ -1055,6 +1058,7 @@ p1cb:
                 include "sub2/pgmedit.asm"
                 include "beep.asm"
                 include "paintbios.asm"         ; D-BIOSRUNG: PNTINI / SCANR / SCANL
+                include "loadwalk.asm"          ; D-FOREIGNBASIC step 3: LOAD's line walk
 
 ; --- pad page 1 to the 32 KB ($8000) end -----------------------------------
 ; __MEAS_SUB_P1_END: page-1 free space is $8000 - __MEAS_SUB_P1_END. Same

@@ -283,17 +283,24 @@ cas_bufp_set:
 ; timing study (TODO, D-P0CB) measured >= ~1270 T of slack per byte, and the moved
 ; loop pays one p0cb (the TAPIN, +136 T) per byte. What it calls stays here and is
 ; reached through p0cb: cas_open_match above, cas_ascii_load below, the commit
-; load_commit_prog (below, shared with the disk LOAD as dpl_done), dpl_dio /
+; load_commit_prog (below, shared with the disk LOAD through dpl_walk), dpl_dio /
 ; dpl_err / dpl_oom, and print_msg with err_verify (below: err_msgtab[20] names it).
 ; The history of each rule (D-CASTAIL's CF-out contract, D-LOADBASE, D-CASBRK,
 ; D-OOMTAIL) moved with the code; this file's history has the copy before the slice.
 
+; --- dpl_walk: the disk LOAD's line walk, then the commit (D-FOREIGNBASIC step 3) --
+; disk.rom answered 0 with the file in place and END in CLPTR; the walk that sets
+; CLPTR / CLINK is the sub ROM's lw_tenant (sub/loadwalk.asm; it was disk.rom's hdl_walk).
+dpl_walk:
+                call    sc_inl1             ; tenant call + absent raise
+                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOADWALK)
+                                            ; falls into the commit
 ; --- load_commit_prog: COMMIT A FRESHLY LOADED PROGRAM -----------------------
 ; D-NGRAM12: the SHARED completion tail of BOTH program loaders. The tape reader
 ; (sub2/tapeprog.asm ctp_done, since D-P0CB's tape-loop slice) reaches it through
 ; p0cb as its tail -- it fell through into it while it lived here; disk_prog_load
-; (LOAD "file") reaches it as `dpl_done`, which is an ALIAS of this label and not
-; a second copy -- its whole body was these ten instructions, byte for byte.
+; (LOAD "file") falls into it from dpl_walk (the alias `dpl_done` it used until
+; 2026-12-04 was one name for this label, never a second copy).
 ; Entered with CLPTR = the store cursor just past the last line.
 ; Leaves CF CLEAR = loaded, run it (D-CASTAIL / D-RUNTAIL: the SUCCESS half of
 ; the CF contract both callers publish; `relink`'s own carry is not a result and
@@ -636,7 +643,7 @@ disk_prog_load:
                 ; every other hook in hook_tab answers through (hk_files,
                 ; hk_kill, hk_copy) and main already decodes it that way.
                 ; (A = DISKOP_STATUS, Z iff 0 -- fopen_cross, D-CARVEFO)
-                jp      z,dpl_done          ; 0 = loaded -> relink and commit
+                jp      z,dpl_walk          ; 0 = read in place -> walk, relink, commit
                 dec     a
                 jp      z,df_notfound       ; 1 = not found -> ERR 53, and it
                                             ; RAISES: D-LOADERR measured both
@@ -663,14 +670,10 @@ disk_prog_load:
 ; and DISKOP_OP now carries the SELECTOR, so reading it as a FAT primitive code
 ; would be exactly the stale-cell bug that header warned about. Not-found is
 ; disk.rom's DISKOP_STATUS = 1 now, decoded straight to df_notfound.
-; What stays: dpl_done (the shared commit), dpl_err, dpl_oom and ascii_load --
+; What stays: the shared commit (load_commit_prog, via dpl_walk), dpl_err, dpl_oom and ascii_load --
 ; the ASCII path is still main's, because tokenising is.
-; dpl_done — program fully read; no Close, the read side has no dirty state.
-; D-NGRAM12: an ALIAS, not a second copy. This body WAS ten instructions
-; byte-identical to do_tape_prog's completion tail; they are one routine now,
-; `load_commit_prog`, which carries the comment. The NAME and its call site
-; survive so the disk face still reads as its own.
-dpl_done        equ     load_commit_prog
+; (dpl_done, D-NGRAM12's alias of load_commit_prog, went with its last reference: the disk
+; LOAD reaches the commit through dpl_walk since D-FOREIGNBASIC step 3, 2026-12-04.)
 
 ; dpl_err — take the normal error path. Reached on an unexpected EOF mid-program,
 ; a wrong marker, an Open after the file vanished, a missing disk slot, or any

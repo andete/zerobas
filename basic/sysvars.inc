@@ -5966,6 +5966,9 @@ SUBROM_IDX_BEEP      equ 34     ; beep_tenant (sub/beep.asm): BEEP's body, direc
 SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's PNTINI /
                                 ; SCANR / SCANL, C = the op (0 / 1 / 2), from the page-0
                                 ; stub bios_scanr (basic/biosfnk.asm). PAGE 1. D-BIOSRUNG.
+SUBROM_IDX_LOADWALK  equ 36     ; lw_tenant (sub/loadwalk.asm): LOAD's line walk over a file
+                                ; disk.rom read in place, from main's dpl_walk
+                                ; (basic/cload.asm). PAGE 1. D-FOREIGNBASIC step 3.
 ; EXBRSA ($FAF8): published MSX2 work area for the MSX2 SUB-ROM slot id (D-6).
 ; 🔴 NOT WRITTEN since D-SUBSIG (2026-10-11): it belongs to the real MSX2
 ; SUB-ROM, our sub ROM is our own (marker "ZB"), and both MSX1 references leave

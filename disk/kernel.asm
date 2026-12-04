@@ -6593,11 +6593,11 @@ hk_dpload:
                 cp      BASIC_DISK_ID
                 jr      nz,hdl_ascii        ; 2: main re-opens and tokenises
                 jp      hdl_direct          ; D-LOADDIRECT (disk/runtime.asm): the
-                                            ; whole file in place, then hdl_walk
+                                            ; whole file in place; main walks it
 ; 🗑️ D-LOADDIRECT (2026-11-07): THE BYTE STREAM IS GONE. hdl_line / hdl_len /
 ; hdl_body / hdl_get_store parsed the file a byte at a time through
 ; fat_io_getbyte, with D-LOADRUN's hdl_run (disk/runtime.asm) and D-LOADBASE's
-; hdl_scan (disk/driver.asm) beside them; hdl_direct + hdl_walk apply the same
+; hdl_scan (disk/driver.asm) beside them; hdl_direct + the walk (sub/loadwalk.asm) apply the same
 ; rules to the file read in place.
 hdl_ok:                                     ; D-DISKCARVE (2026-12-02): each answer skips the next
                 xor     a                   ; 0: loaded              `ld a,n` with `db $01` (ld bc,nn:
@@ -7350,7 +7350,8 @@ dfo_done:
 ; reader and writer, D-COPYSLOW step 3 S1 (2026-12-01): an entry's place is FAT_IMG + cluster * 3/2 now
 ; (fat_entaddr, basic/fat-prim-body.inc).)
 ; hd_last / hd_end -- hdl_direct's tail (disk/runtime.asm), here for the room: the
-; last partial sector through FAT_DBUF, then END into FREAD_OFF and the walk.
+; last partial sector through FAT_DBUF, then END into CLPTR; the walk is main's
+; (sub/loadwalk.asm lw_tenant, D-FOREIGNBASIC step 3, 2026-12-04: ~150 B out of disk.rom).
 hd_last:        ld      hl,(FREAD_LEFT)
                 ld      a,h
                 or      l
@@ -7362,82 +7363,8 @@ hd_last:        ld      hl,(FREAD_LEFT)
                 ld      hl,FAT_DBUF
                 ld      bc,(FREAD_LEFT)
                 ldir
-hd_end:         ld      (FREAD_OFF),de      ; END (the stream's cell is free now)
-                ld      hl,(CLPTR)
-                                            ; falls into hdl_walk
-; hdl_walk -- D-LOADDIRECT's second half (hdl_direct, disk/runtime.asm, is the
-; first): the stream's line rules applied to the file IN PLACE. HL = the line's
-; start, FREAD_OFF = END. CLPTR ends where hdl_line's last store would have left
-; it: at a line's start for an EOF inside its link or for the $0000 link, at END
-; for any other EOF.
-hdl_walk:
-                ld      (CLPTR),hl          ; an EOF in the link: CLPTR = here
-                ex      de,hl
-                ld      hl,(FREAD_OFF)
-                or      a
-                sbc     hl,de
-                ld      b,h
-                ld      c,l                 ; BC = the bytes left
-                ex      de,hl
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)              ; DE = the link (read before the test:
-                ld      a,c                 ; past END it is never used)
-                and     $FE
-                or      b
-                jr      z,hw_ok             ; fewer than 2 left: EOF in the link
-hw_link:        ld      a,d
-                or      e
-                jr      z,hw_ok             ; the $0000 link: the program's end
-                ld      hl,(CLINK)
-                ld      (CLINK),de
-                ex      de,hl               ; HL = the link, DE = the last one
-                ld      a,d
-                or      e
-                jr      z,hw_scan           ; the first line: scanned (D-LOADBASE)
-                sbc     hl,de               ; (CF = 0) HL = header + body
-                ld      a,h
-                or      a
-                jr      nz,hw_cmp
-                ld      a,l
-                cp      3
-                jr      z,hw_scan           ; a body of $FFFF: scanned, as hdl_line's
-                jr      c,hw_eof            ; (L < 3: cp 3's carry) header + body >= 64 KB: past END
-hw_cmp:         ex      de,hl               ; (Cy = 0 on both ways in: `or a` / cp 3 with L > 3)
-                ld      h,b
-                ld      l,c
-                sbc     hl,de
-                jr      c,hw_eof            ; runs past END
-                ld      hl,(CLPTR)
-                add     hl,de
-                jr      hdl_walk
-hw_scan:        ld      hl,-4
-                add     hl,bc
-                jr      nc,hw_eof           ; fewer than 4 left: EOF in the header
-                ld      hl,(CLPTR)
-                ld      de,4
-                add     hl,de               ; past the header
-                ld      de,(FREAD_OFF)
-                ld      c,0                 ; C = constant bytes still to pass
-hw_sl:          or      a
-                sbc     hl,de
-                add     hl,de
-                jr      z,hw_eof            ; END before its $00
-                ld      a,c
-                or      a
-                ld      a,(hl)
-                inc     hl
-                jr      z,hw_tok
-                dec     c                   ; inside a constant: any byte, $00 too
-                jr      hw_sl
-hw_tok:         or      a
-                jr      z,hdl_walk          ; its $00: HL = the next line
-                call    tok_payload
-                ld      c,a
-                jr      hw_sl
-hw_eof:         ld      hl,(FREAD_OFF)
-                ld      (CLPTR),hl          ; any other EOF: everything stored
-hw_ok:          jp      hdl_ok
+hd_end:         ld      (CLPTR),de          ; END, for main's walk (lw_tenant, sub/loadwalk.asm,
+                jp      hdl_ok              ; which starts at TXTTAB)
 ; 🔴 D-CALSLTP0 (2026-11-08): br6 -- CALSLT for a page-1 / page-2 target WITH PAGE 0
 ; LEFT THE CALLER'S RAM. The $001C stub used to enter the BIOS's own CALSLT with the
 ; BIOS mapped into page 0 (br_go), so the target ran under it: a DOS program's buffer

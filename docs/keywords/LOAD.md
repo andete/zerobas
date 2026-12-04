@@ -223,9 +223,10 @@ Two items concern `LOAD`:
   2026-11-03 (the second sub-ROM's from 2026-10-24), calling main's `TAPIN` for each byte.
 - Disk ROM: `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) mounts the
   disk and finds the file; `hdl_direct` in
-  [disk/runtime.asm](../../disk/runtime.asm) reads it into place and
-  `hdl_walk` (disk/kernel.asm) checks its lines there — the same split as on
-  the CF-3300, whose whole sector loop runs on the disk ROM's side.
+  [disk/runtime.asm](../../disk/runtime.asm) reads it into place — the same split as on
+  the CF-3300, whose whole sector loop runs on the disk ROM's side. BASIC then checks its
+  lines there: `lw_tenant` in [sub/loadwalk.asm](../../sub/loadwalk.asm), called from main's
+  `dpl_walk` (in the disk ROM until 2026-12-04).
 - The tape search: [basic/casmatch-body.inc](../../basic/casmatch-body.inc).
 
 ## Related concepts

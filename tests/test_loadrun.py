@@ -1,6 +1,7 @@
 """Host test for D-LOADDIRECT (2026-11-07), which replaced D-LOADRUN: LOAD reads
 the file IN PLACE, as the CF-3300 does, then walks it there (disk/runtime.asm
-hdl_direct, disk/kernel.asm hdl_walk; hk_dpload hands over after the marker).
+hdl_direct; the walk is the sub ROM's lw_tenant since D-FOREIGNBASIC step 3, run here by walk();
+hk_dpload hands over after the marker).
 
 The CF-3300's read commands land each full sector at its final address -- HL steps
 $200 a command -- and only the first (the $FF marker's) and the last partial sector
@@ -101,11 +102,24 @@ def machine(data, size, at, fail=()):
     return m, d
 
 
+def walk(m):
+    """main's half since D-FOREIGNBASIC step 3 (2026-12-04): disk.rom answers 0 with END in CLPTR, and main's
+    dpl_walk runs the sub ROM's lw_tenant (sub/loadwalk.asm, the old hdl_walk) before the commit. Run it here
+    over the same RAM; return CLPTR as the commit sees it."""
+    s = m.sym
+    if m.mem[s["DISKOP_STATUS"]] == 0:
+        w = D.Machine(D.SUB_ROM, D.SUB_SYM, rom_base=0)
+        w.mem[0x8000:] = m.mem[0x8000:]
+        w.call("lw_tenant")
+        m.mem[0x8000:] = w.mem[0x8000:]
+    return m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
+
+
 def load(data, size, at, fail=()):
     m, _ = machine(data, size, at, fail)
     s = m.sym
     m.call("hk_dpload")
-    clptr = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
+    clptr = walk(m)
     return m.mem[s["DISKOP_STATUS"]], clptr, bytes(m.mem[at:max(at, clptr)])
 
 
@@ -175,7 +189,7 @@ def run():
         guard = bytes(m.mem[txtmax:txtmax + 16])
         m.call("hk_dpload")
         st = m.mem[s["DISKOP_STATUS"]]
-        clptr = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
+        clptr = walk(m)
         # 🔨 D-COPYSLOW step 3 S5 (2026-12-01): TXTMAX IS NOW THE FAT IMAGE'S START ($E595), which every mount
         # fills with the disk's FAT -- so "untouched" means NO PROGRAM BYTE there: what was there, or the FAT's own.
         after = bytes(m.mem[txtmax:txtmax + 16])
@@ -220,7 +234,7 @@ def run():
         m.poke(s["FOPEN_SEL"], s["FOPEN_SEL_LOAD"])
         m.poke_w(TXTTAB_CELL, 0x8001)
         m.call("hk_dpload")
-        end = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
+        end = walk(m)
         nclus = -(-len(big) // (D.SPC * D.SECSIZE))
         secs = sorted(set((c * 3 // 2) // D.SECSIZE for c in range(first, first + nclus)))
         # (D-COPYSLOW step 3 S3, 2026-12-01: FAT_DEFER -- whose bit 7 this also read, "cache off
@@ -283,7 +297,7 @@ def run():
         m.poke(s["FOPEN_SEL"], s["FOPEN_SEL_LOAD"])
         m.poke_w(TXTTAB_CELL, 0x8001)
         m.call("hk_dpload")
-        end = m.mem[s["CLPTR"]] | m.mem[s["CLPTR"] + 1] << 8
+        end = walk(m)
         ok = m.mem[s["DISKOP_STATUS"]] == 0 and bytes(m.mem[0x8001:end]) == program(nlines=120)[:-2]
         # the full sectors after the first: each from its chain position to its own address
         full = (len(big) - D.SECSIZE) // D.SECSIZE

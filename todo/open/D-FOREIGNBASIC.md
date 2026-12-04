@@ -37,10 +37,10 @@
       **PLAN AND STATUS (agreed 2026-12-04):**
       1. The acceptance suite -- DONE.
       2. One measuring run -- DONE (evidence: the step-2 section of the history, [`AE_step2_basic.out`](../../scratchpad/AE_step2_basic.out)).
-      3. NEXT: ONE BIG CARVE -- move the post-LOAD walk to the sub ROM (~150 B) + the glue made dead by the MS-convention
-         rewrites. Room comes from carving MAIN when main is tight; never keep code in the disk ROM -- it is the hard 16 KB
-         budget.
-      4. Slices: A AUTOEXEC + text; B DSKI$ / DSKO$; C FORMAT + D-BIOSFORMAT; then MKx$ / CVx.
+      3. The carve -- DONE: the post-LOAD walk is the sub ROM's lw_tenant (sub/loadwalk.asm); disk free 0 -> 151 B, 117 B
+         in front of $75A5; sub page 1 147 -> 27 B ([`AE_carve4_walls.out`](../../scratchpad/AE_carve4_walls.out)). The dead-span / dead-alias sweeps found no
+         other dead glue.
+      4. NEXT -- slices: A AUTOEXEC + text; B DSKI$ / DSKO$; C FORMAT + D-BIOSFORMAT; then MKx$ / CVx.
       5. Pre-flight static locally, one gate per slice.
       Slice C recommendation (NOT YET RULED): under a foreign BASIC our CALL FORMAT answers as under zerobas (the
       CF-3300's dialogue), so the suite's format row compares against the CF-3300's text, not the NMS 1200's.

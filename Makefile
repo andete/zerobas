@@ -120,8 +120,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc basic/fatfits-body.inc \
               basic/fatio-body.inc \
               basic/fatiocreate-body.inc basic/fatiow-body.inc \
-              basic/sv-diskwr.inc basic/sv-savdisk.inc basic/sv-bsvdisk.inc \
-              basic/tokpay-body.inc
+              basic/sv-diskwr.inc basic/sv-savdisk.inc basic/sv-bsvdisk.inc
 # A bare `make` builds `all`, wherever that rule sits: it moved below the (since
 # retired) SUB2_ROM's definition (2026-10-13), and the first rule in the file would
 # otherwise win.
@@ -246,7 +245,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/basic-resident-abi.inc \
              sub2/grpprt.asm sub2/edctrl.asm sub2/frelive.asm \
              sub2/loadsave.asm sub2/tapeprog.asm \
-             sub2/scrstmt.asm sub2/pgmedit.asm sub/beep.asm sub/paintbios.asm \
+             sub2/scrstmt.asm sub2/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \
              sub2/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
