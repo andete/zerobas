@@ -10,7 +10,8 @@ form is followed). The PARSE rows are the measured answers (TODO.md D-BOOTDATE,
 scratchpad/bootdate_run.out): what each typed line set, or `Invalid date`.
 Rows marked OWN are own choices the references were not asked about.
 
-The question itself runs with CHGET / CHPUT / INITXT trapped: keys in, the
+The question itself runs with CHGET / CHPUT / INITXT trapped (INITXT must NOT be called since 2026-12-04: the
+prompt asks in the host's start-up screen, cleared with CHR$(12)): keys in, the
 printed bytes and DATE_DAYS out. The marks: $4022 asks only when MSX-DOS never
 started (the mark is not DOS_SIG), MSX-DOS's $50A9 call sets DOS_SIG, and disk
 INIT's BASENT branch leaves DOS_SIG after A>BASIC and clears it after a question.
@@ -123,30 +124,33 @@ def run():
         m.call("basent_resume", hl=start_mark)
         return bytes(out).decode("latin1"), len(initxt), queue
 
+    # 2026-12-04 (Joost: "ask in the host start-up screen"): the prompt clears with CHR$(12) through CHPUT and
+    # keeps the mode the host's start-up routine left -- INITXT is never called (it forced SCREEN 0 / 37).
+    cls = "\x0c"
     prompt = "Enter date (M-D-Y):"
     scr, nini, left = ask("1-2-90\r")
-    check(scr == prompt + "1-2-90" and nini == 1 and days() == days_of((1990, 1, 2))
+    check(scr == cls + prompt + "1-2-90" and nini == 0 and days() == days_of((1990, 1, 2))
           and mark() == 0 and not left,
           f"BD + '1-2-90': screen {scr!r}, INITXT x{nini}, mark {mark():04X} "
           "(want the prompt, the echo, 1990-01-02, the mark cleared)")
     scr, nini, left = ask("\r")
-    check(scr == prompt and days() == BOOT_DAYS and mark() == 0,
+    check(scr == cls + prompt and nini == 0 and days() == BOOT_DAYS and mark() == 0,
           f"BD + RETURN: screen {scr!r}, date kept {days() == BOOT_DAYS}")
     scr, nini, left = ask("13-2-90\r\r")
-    check(scr == prompt + "13-2-90\r\nInvalid date\r\n" + prompt
-          and days() == BOOT_DAYS and nini == 1,
+    check(scr == cls + prompt + "13-2-90\r\nInvalid date\r\n" + prompt
+          and days() == BOOT_DAYS and nini == 0,
           f"BD + '13-2-90', RETURN: screen {scr!r} (want Invalid date and the prompt "
-          "again, INITXT once)")
+          "again, the screen cleared once, no INITXT)")
     scr, nini, left = ask("1-3\b2-90\r")
-    check(scr == prompt + "1-3\b \b2-90" and days() == days_of((1990, 1, 2)),
+    check(scr == cls + prompt + "1-3\b \b2-90" and days() == days_of((1990, 1, 2)),
           f"BD + '1-3', BS, '2-90': screen {scr!r}, "
           f"{EPOCH + datetime.timedelta(days=days())} (want BS erasing, 1990-01-02)")
     scr, nini, left = ask("\b\x1c1-2-90\r")
-    check(scr == prompt + "1-2-90" and days() == days_of((1990, 1, 2)),
+    check(scr == cls + prompt + "1-2-90" and days() == days_of((1990, 1, 2)),
           f"BD + BS on an empty line, a cursor key, '1-2-90': screen {scr!r}")
     scr, nini, left = ask("1" * 30 + "\r\r")
-    check(scr.startswith(prompt + "1" * 24 + "\r\nInvalid date"),
-          f"BD + 30 digits: {len(scr[len(prompt):].split(chr(13))[0])} echoed "
+    check(scr.startswith(cls + prompt + "1" * 24 + "\r\nInvalid date"),
+          f"BD + 30 digits: {len(scr[len(cls + prompt):].split(chr(13))[0])} echoed "
           "(want 24 kept, then Invalid date)")
     m.poke(m.addr("DISK_FCB_NAME"), b"\0" * 11)
     m.poke_w(req_at, MARK_BD)
