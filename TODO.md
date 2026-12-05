@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (230)
+## Open (235)
 
 ### TIER 1 (21)
 
@@ -239,9 +239,14 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (14)
+### OTHER (19)
 
 - [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
+- [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
+- [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages follow the comment r...** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
+- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check every waiting claim** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->
+- [ ] **D-ASMWARN — A clean build prints about 1,060 assembler warnings; a real one drowns** -> [D-ASMWARN](todo/open/D-ASMWARN.md) <!-- item:open/D-ASMWARN -->
+- [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
 - [ ] **D-TODOTITLES — Item titles in one plain shape: ID first, sentence case, no capitals for emphasis** -> [D-TODOTITLES](todo/open/D-TODOTITLES.md) <!-- item:open/D-TODOTITLES -->
 - [ ] **D-TOOLINDEX — A generated index of tools/: one line each, who runs it, when to use it** -> [D-TOOLINDEX](todo/open/D-TOOLINDEX.md) <!-- item:open/D-TOOLINDEX -->
 - [ ] **D-SCRIPTCULL — Most of the 1,659 tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/open/D-SCRIPTCULL.md) <!-- item:open/D-SCRIPTCULL -->

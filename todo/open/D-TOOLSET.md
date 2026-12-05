@@ -1,6 +1,7 @@
 - [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question**
       🎚️ OTHER — the apparatus (Joost 2026-12-05: "we should really try to get to a small set of usable tools or
       utility libraries that can get used again and again").
+      ⏫ D-TIGHTEN rank 5.
       🤖 **AUTONOMOUS** — the direction is Joost's; each consolidation step is a normal slice.
       Today a question gets a new script: ~700 probes and ~270 knives, much of it repeated setup (boot a machine,
       type a program, read the screen, plant a byte, compare two machines). probes/lib/ (21 modules: omsx_repl,

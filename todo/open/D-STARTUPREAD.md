@@ -1,6 +1,7 @@
 - [ ] **D-STARTUPREAD — Cut what every session reads first: LOOP-RESTART.md, the done archive, the agent's memory**
       🎚️ OTHER — efficiency of the working process (Joost 2026-12-05: the project has been "run loose" for too
       long; "time to tighten it up so it runs more efficient").
+      ⏫ D-TIGHTEN rank 1.
       🤖 **AUTONOMOUS** — filed on Joost's go-ahead, 2026-12-05. Do this before the other tightening items: it is
       read every session, so every line cut pays back at once.
       On 2026-12-05 (recount, don't quote): scratchpad/LOOP-RESTART.md is 3,430 lines and the loop prompt says to

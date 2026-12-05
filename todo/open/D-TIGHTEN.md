@@ -1,0 +1,16 @@
+- [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves**
+      🎚️ OTHER — efficiency of the working process (Joost 2026-12-05: the project ran "loose" too long; tighten it
+      "so it runs more efficient"; the items "should be prioritized on impact on the token efficiency of our
+      work").
+      🤖 **AUTONOMOUS** — the order below is the ruling; pick the lowest open rank. Rank = what gets read, times
+      how often.
+      1. D-STARTUPREAD -- read at the start of every session.
+      2. D-COMMENTSTYLE -- every source file opened, every task; biggest files first (disk/kernel.asm).
+      3. D-DOCSREF -- spec pages are read whenever their feature is worked on.
+      4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
+      5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts.
+      6. D-SCRIPTCULL -- every repo grep drags in scratchpad scripts and run outputs.
+      7. D-ASMWARN -- noise in every build and gate log (its four odd-instruction warnings go first regardless).
+      8. D-MAKESLIM -- read only when wiring gates.
+      Not an item: the eight stale branches besides main are Joost's call (no token impact).
+      Close this when every rank is closed.
