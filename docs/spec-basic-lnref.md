@@ -37,7 +37,7 @@ description is refuted by measurement:
 
 🔴 **And one missing arm is a live runtime defect.** `IF 0 THEN 20 ELSE 30`
 raises **`Syntax error`** on zerobas today. `if_false`
-([`basic/interp.asm:1347`](../basic/interp.asm:1347)) already tests
+([`basic/interp.asm if_false`](../basic/interp.asm)) already tests
 `cp LINENO_TOKEN` after the `$A1` and jumps to `ex_goto_at`; the feature is
 written, reachable, and has never fired because the crunch never produced its
 `$0E`.
@@ -63,7 +63,7 @@ written, reachable, and has never fired because the crunch never produced its
 
 * **R-R2 (`ELSE` is reached by its FIRST token byte)** — `ELSE` crunches to
   `COLON,$A1`, and `branch_lineno` is handed the **first** byte emitted
-  (`match_kw`, [`basic/tokenise.inc:576`](../basic/tokenise.inc:576)). So the
+  (`match_kw`, [`basic/tokenise.inc mk_emit`](../basic/tokenise.inc)). So the
   test is `cp COLON`. This is safe because `branch_lineno` is reached **only**
   from the `match_kw` success path and `"ELSE"` is the **only** `kwtable.inc`
   entry whose first token byte is `COLON` (`tk_apos` writes its own `COLON`
@@ -109,7 +109,7 @@ written, reachable, and has never fired because the crunch never produced its
 ### 3.1 `basic/tokenise.inc` — sub-ROM only
 
 `basic/tokenise.inc` is `include`d by
-[`sub/sub.asm:262`](../sub/sub.asm:262) and nothing else, so both tokeniser
+[`sub/sub.asm sis_spin`](../sub/sub.asm) and nothing else, so both tokeniser
 changes are **sub-ROM page-0** changes. Measured on a clean build of HEAD that
 region had **3986 B** free (⚠️ *not* the ~4008 B the project notes carry — that
 figure predates a later slice, and it was re-measured here rather than quoted);
@@ -143,7 +143,7 @@ records that this corpus cannot tell the two apart, so the walk is the evidence.
 
 ### 3.2 `basic/expr.asm` — main ROM page 1, and it must PAY FOR ITSELF
 
-`ev_f`'s literal dispatch ([`basic/expr.asm:505`](../basic/expr.asm:505)) has
+`ev_f`'s literal dispatch ([`basic/expr.asm ev_f`](../basic/expr.asm)) has
 `cp HEX_TOKEN / jp z,ev_f_word` and `cp OCT_TOKEN / jp z,ev_f_word` — **10 B**
 for two members of a four-member family. Page 1 has **5 B** free, so a third
 `cp/jp` pair (5 B) would consume the entire headroom and leave zero.
@@ -170,7 +170,7 @@ observe.
 ### 3.3 What this change does NOT do
 
 * **`RETURN <line>` stays unimplemented.** `ex_return`
-  ([`basic/program.asm:1366`](../basic/program.asm:1366)) pops the frame and
+  ([`basic/program.asm ex_return`](../basic/program.asm)) pops the frame and
   never reads its argument. After this change the argument is stored as `$0E`
   and still ignored, so `lnrd-return` **stays divergent** and is pinned (§5).
   Filed, not fixed — it is a statement feature, not a crunch rule.

@@ -133,8 +133,8 @@ two sites, one attributed `LOW` and one `page1`. Measured:
 
 ```
    ev_sp: 2 site(s), 6 B
-       basic/str-engine.asm:576  (3 B)  LOW   $29F3
-       basic/usr.asm:130  (3 B)  page1 $5347
+       basic/str-engine.asm `ev_str_arg`  (3 B)  LOW   $29F3
+       basic/usr.asm `ev_usr`  (3 B)  page1 $5347
    by REGION (resolved per site, not per file): LOW 3 B, page1 3 B
 ```
 

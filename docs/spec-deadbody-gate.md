@@ -15,10 +15,10 @@ limit, byte-wise, guarding a walk — found **four** sites. One of them was a
 
 | site | walks | verdict |
 |---|---|---|
-| `basic/lineedit-body.inc:211` `rl_lp` | the program, to `PRGEND` | 🔴 **a copy of the fixed loop, in a file nothing assembles** |
-| `sub/lineedit.asm:996` `lrnm_lp` | the program, to `PRGEND` (RENUM's find) | judged: walks a **well-formed** store — every line it steps over was written by `store_line`, which terminates |
-| `sub/arrays.asm:613` `scvf_notfound` | the variable region, to `ARYTAB` | judged: entry lengths are structural, not read from a file |
-| `sub/strheap.asm:841` `sgw_sc_lp` | the scalar region, to `ARYTAB` | judged: same, and it runs *after* `vars_reset` has made the regions consistent |
+| `sub/lineedit.asm open_gap` `rl_lp` | the program, to `PRGEND` | 🔴 **a copy of the fixed loop, in a file nothing assembles** |
+| `sub/lineedit.asm lrnm_lp` `lrnm_lp` | the program, to `PRGEND` (RENUM's find) | judged: walks a **well-formed** store — every line it steps over was written by `store_line`, which terminates |
+| `sub/arrays.asm scvf_lp` `scvf_notfound` | the variable region, to `ARYTAB` | judged: entry lengths are structural, not read from a file |
+| `sub/strheap.asm sgw_sc_lp` `sgw_sc_lp` | the scalar region, to `ARYTAB` | judged: same, and it runs *after* `vars_reset` has made the regions consistent |
 
 **Only the first is reachable from a malformed input**, which is what separates
 it from the other three: `relink` is the one walk a *file* can hand a store to.

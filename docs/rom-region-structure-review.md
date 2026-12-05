@@ -43,21 +43,21 @@ one of those rows would have steered a crashing change.
 1. **A conditional branch read as a terminator.** My first dead-code triage used
    `^\s*(ret|reti|retn|jp|jr)\b` as the "nothing falls through here" test, which
    matches `jp nc,gfx_syntax` and `ret nz`. It reported `ei_set`
-   ([`basic/program.asm:2405`](../basic/program.asm:2405)) and `spr_set`
-   ([`basic/graphics.asm:844`](../basic/graphics.asm:844)) as **dead**. Both are
+   ([`basic/program.asm@4c2831f:2405`](../basic/program.asm)) and `spr_set`
+   ([`basic/graphics.asm spr_set`](../basic/graphics.asm)) as **dead**. Both are
    fallthrough-entered and live. Fixed by reusing
    [`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py)'s own
    `_is_terminator`, which handles the condition field.
 2. **Lines before a file's first label belonged to no span**, so references made
    there were invisible. That reported `sp_done`
-   ([`basic/sprtrap-body.inc:84`](../basic/sprtrap-body.inc:84)) as dead — it is
+   ([`basic/sprtrap-body.inc sp_done`](../basic/sprtrap-body.inc)) as dead — it is
    the target of a `jr z,sp_done` twelve lines above it, in exactly that
    unscanned prologue. Fixed with a synthetic always-live prologue span per file.
 3. 🔴 **A call-graph-only closure missed a DATA reference, and the row it produced
    was actively dangerous.** `zkey_hook` — the C-BIOS function-key hook, the one
    thing [`basic/keytrap.asm`](../basic/keytrap.asm) says "genuinely cannot leave"
    the low region — is installed by `ld hl,zkey_hook`
-   ([`basic/subrom-boot.asm:118`](../basic/subrom-boot.asm:118)), not by a
+   ([`basic/subrom-boot.asm@2aee774:118`](../basic/subrom-boot.asm)), not by a
    `call`/`jp`. Walking only call/jp/jr/djnz therefore never reached it, and
    `keytrap.asm` came out **"PRESSURE-PLACED (whole)"** — i.e. the review would
    have nominated the `$0038` keyboard hook for promotion into page 1, where a
@@ -193,12 +193,12 @@ against their resident stubs:
 
 | tenant | body (sub) | resident stub | margin | site |
 |---|---|---|---|---|
-| `beep_tenant` | 74 B | ~12 B marginal (16 B total) | +62 | [`basic/sound.asm:129`](../basic/sound.asm:129) |
-| `dirverb_tenant` | 77 B | **~42 B across TWO call sites** | +35 | [`files.asm:1215`](../basic/files.asm:1215), [`:1283`](../basic/files.asm:1283) |
-| `title_tenant` | 78 B | **7 B** (`ld ix` + `jp`) | +71 | [`basic/title.asm:30`](../basic/title.asm:30) |
-| `fld_lookup_tenant` | 81 B | 22 B (body was 60 B → returns 38 B) | +38 | [`basic/field.asm:651`](../basic/field.asm:651) |
-| `scan_stmt_end` | 93 B | ~18 B | +75 | [`basic/interp.asm:1342`](../basic/interp.asm:1342) |
-| `deftype_tenant` | 181 B | ~26 B | +155 | [`basic/usr.asm:240`](../basic/usr.asm:240) |
+| `beep_tenant` | 74 B | ~12 B marginal (16 B total) | +62 | [`basic/soundstmt.asm ex_beep`](../basic/soundstmt.asm) |
+| `dirverb_tenant` | 77 B | **~42 B across TWO call sites** | +35 | [`basic/files.asm@2aee774:1215`](../basic/files.asm), [`:1283`](../basic/files.asm) |
+| `title_tenant` | 78 B | **7 B** (`ld ix` + `jp`) | +71 | [`basic/title.asm show_title`](../basic/title.asm) |
+| `fld_lookup_tenant` | 81 B | 22 B (body was 60 B → returns 38 B) | +38 | [`basic/field.asm@4c2831f:651`](../basic/field.asm) |
+| `scan_stmt_end` | 93 B | ~18 B | +75 | [`basic/interp.asm res_next`](../basic/interp.asm) |
+| `deftype_tenant` | 181 B | ~26 B | +155 | [`basic/usr.asm ex_deftype`](../basic/usr.asm) |
 
 The largest stub cost observed is **~42 B** (`dirverb`, the one tenant with two
 resident call sites — the case most likely to cross) against the **smallest body in
@@ -263,7 +263,7 @@ one live caller is not reported):
 
 | # | block | region | bytes | evidence |
 |---|---|---|---|---|
-| C1 | `var_find` + `var_get_key` + `var_set_key` (12 labels) | PAGE 1 `$4760-$47B0` | **80** | the retired lean build's int-only fixed-pool store. [`basic/vars.asm:539`](../basic/vars.asm:539) **already calls it "the dead int-only `var_find` walk above"** |
+| C1 | `var_find` + `var_get_key` + `var_set_key` (12 labels) | PAGE 1 `$4760-$47B0` | **80** | the retired lean build's int-only fixed-pool store. [`basic/vars.asm vft_notfound`](../basic/vars.asm) **already calls it "the dead int-only `var_find` walk above"** |
 | C2 | `div_de_bc` + `mod_de_bc` + `div_zero` | PAGE 1 `$523C-$5256` | **26** | the integer `/`/MOD helpers, superseded by the float pack. `udiv16` below them stays (live). **Not visible to pasmo for `div_zero`** — it is referenced, only from C2 |
 | C3 | `disk_putword` | PAGE 1 `$6B63-$6B73` | **16** | [`basic/sv-diskwr.inc`](../basic/sv-diskwr.inc); **NOT dead code — see §4.1.** Dead in the MAIN build, live in the SUB build. Gated `IF SUB_BUILD`, not deleted. The one reclaimable byte of §3.1's 473 |
 | | **total** | **all PAGE 1** | **122** | **0 B of it in the low region** |
@@ -312,8 +312,8 @@ Why that block is the right 80 B to move, in evidence order:
   [`main.asm`](../basic/main.asm)'s own comment says it was split across both
   regions only because "page 1 could not hold it";
 * **all of its readers are already in main page 1** — `err_msgtab`
-  ([`interp.asm:899`](../basic/interp.asm:899), [`:949`](../basic/interp.asm:949)),
-  `dl_overflow` ([`program.asm:114`](../basic/program.asm:114)), and files.asm's six
+  ([`basic/missing.asm err_msgtab`](../basic/missing.asm), [`:949`](../basic/interp.asm)),
+  `dl_overflow` ([`program.asm dl_overflow`](../basic/program.asm)), and files.asm's six
   OPEN reject sites. The move puts the data *beside* its readers;
 * **zero sub-ROM references** — verified for all 8 symbols in the block. No page-1
   tenant reads it, so promotion cannot page it out from under one;

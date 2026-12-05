@@ -72,6 +72,6 @@ them checks that its cut reached the machine. Filed.
 The first cut of the row set used `SCREEN 1,` for the trailing-argument site.
 Mode 1 leaves text mode, so the harness captured nothing and the row read
 `<NO OUTPUT>` **on all three sides** — three blanks agreeing, scored `SAME`.
-That would have left `screen.asm:140`, one of the six sites, with no witness at
+That would have left `basic/screen.asm@79f49b6:140`, one of the six sites, with no witness at
 all. The rows are mode 0 now, and the probe fails loudly on any row that is
 blank on every side. [[an-unnamed-outcome-reads-as-no-outcome]]

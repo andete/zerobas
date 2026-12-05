@@ -105,7 +105,7 @@ Properties:
 - **The comparison engine is untouched.** `exp_num` → `eval` → `ev_rel` re-parses the operand
   from the start and runs the *existing* string-LHS path (`ev_rel_str`, `str_cmp_bits`, the
   compound-form merge, the D-2 `TMISMATCH` set). The `exp_num` fall-through already checks
-  `TMISMATCH` and jumps to `type_mismatch_error` (print.asm:130) — so `PRINT A$<5` aborts the
+  `TMISMATCH` and jumps to `type_mismatch_error` (print.asm `exp_num`) — so `PRINT A$<5` aborts the
   line **with nothing printed**, because the abort happens *before* any print.
 - **Plain `PRINT A$` / `PRINT "x"` / `PRINT CHR$(65)` are unchanged and pay no re-parse.**
   When no relop follows, we print the descriptor `str_eval` already produced — the exact

@@ -96,7 +96,7 @@ verbs to seven.
 | `SAVE` `LOAD` `BLOAD` | `cp '"'` → `load_error` | **`load error`** | **no** |
 | `FILES` | `cp '"'` → `df_nofilespec` | `Syntax error` | yes, but *later* |
 
-`load_error` ([`basic/bload.asm:207`](../basic/bload.asm:207)) is `TAPIOF`, an
+`load_error` ([`basic/bload.asm load_error`](../basic/bload.asm)) is `TAPIOF`, an
 `ERRMARK` byte, `print_msg`, **`ret`**. It is not an error: no ERR code, no line
 number, no `ON ERROR` trap, and **the program runs on** — `[OK]` prints
 underneath it. That is the same class as the `ex_let_arr_str` swallow D-ARYOOS

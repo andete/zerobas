@@ -125,9 +125,9 @@ in `basic/subromcall.asm` + `sub/format.asm`; addresses from `build/basic-reloc.
 
 Every file verb **straddles** both worlds: it parses arguments with `eval` (page-1) and does
 disk I/O via `CALSLT`→disk ROM ($001C, page-0 BIOS). **No single tenant call holds both.**
-`sub/format.asm:10-13` states this verbatim — `CALL FORMAT` hit the identical wall and resolved
+`sub/format.asm@83ccbca:10-13` states this verbatim — `CALL FORMAT` hit the identical wall and resolved
 it with a **split**: the eval-using menu/dispatch stayed resident; the CALSLT-using build/write
-bulk became a **sub page-1 tenant with its own duplicated CALSLT** (`sub/format.asm:63`,
+bulk became a **sub page-1 tenant with its own duplicated CALSLT** (`sub/format.asm@83ccbca:63`,
 because main's `fat.asm` write path is invisible to a page-1 tenant).
 
 **Consequence for this eviction: the split is forced, not a choice.** Resident keeps the
@@ -187,7 +187,7 @@ walking, directory scan, byte-copy loops, FCB build once its inputs are marshall
 * **`load_error`** — the shared file-error handler (~85 call sites, [[load-error-is-not-abort]]):
   its `ret`-not-abort contract means nested tenant rejects must return CF and let the resident
   head `jp c,load_error` (the BSAVE-,Q bug pattern). The tenant NEVER jumps to `load_error`
-  directly; it returns CF (format's "Cy cannot ride back through CALSLT" rule, `sub/format.asm:30`
+  directly; it returns CF (format's "Cy cannot ride back through CALSLT" rule, `sub/format.asm@83ccbca:30`
   — so results ride in the DISKOP block, not the carry).
 
 **`parse_disk_fcb`** (the shared 8.3/FCB parser, today in bload.asm, called by OPEN/SAVE/CLOAD):
@@ -230,7 +230,7 @@ Land + gate + adversarial-pin each phase; never batch two.
 
 * **`DISKOP` param block** in page-3 RAM (always mapped across the slot switch), sized for the
   widest verb: filename (8.3 / raw), channel #, load/exec addresses, length, record #, mode,
-  drive, and a **result field** (status byte — the carry surrogate, `sub/format.asm:30`). Shape
+  drive, and a **result field** (status byte — the carry surrogate, `sub/format.asm@83ccbca:30`). Shape
   mirrors the `ARY_*` block (`sub/arrays.asm`) and format's block. Exact layout: TBD in Phase 1.
 * **`subrom_call` contract** (`basic/subromcall.asm`): `IX = SUBROM_ENTRY_BASE_P0 + 3*index`;
   CF=1 without calling if the sub-ROM is absent (reduced builds) → resident head errors; runs
@@ -332,13 +332,13 @@ sub-local again). This phase leaves the entire per-byte/vector surface resident 
 burn ~13 P1 indices, use a **single** new `SUBROM_IDX_FATPRIM` (next free P1 index = **12**;
 `SUBROM_ENTRY_BASE_P1=$4010`, indices 1–11 taken through `SCANSTMT`) whose tenant entry reads a
 `DISKOP_OP` selector byte and internally `jp`s to the requested primitive with **HL/DE intact**
-(`subrom_call` passes HL/DE through CALSLT, `basic/subromcall.asm:44-68`). Selector table uses
+(`subrom_call` passes HL/DE through CALSLT, `basic/subromcall.asm subrom_call, subrom_absent_error`). Selector table uses
 BC for indexing so HL/DE survive to the primitive.
 
 **Uniform shim convention (robust against the register-bug trap — the load-bearing lesson).**
 Every primitive is register-input, mostly RAM/CF-output; the *only* register outputs across the
 whole set are: `fat_alloc_cluster`→HL (2 ext callers, field.asm 576/599), `name_cmp`→Z (1 ext,
-files.asm:105), `read_sector`/`write_sector`→A=err (usually only CF consumed — Sonnet must
+disk/kernel.asm `df_entloop`), `read_sector`/`write_sector`→A=err (usually only CF consumed — Sonnet must
 verify no site reads A). `fat_next_cluster`→HL is **internal-only** (fat_advance/fat_delete) →
 stays tenant-local, no marshalling. So adopt ONE convention for ALL: on tenant exit, stash
 `{HL, A, a CF/Z status byte}` into a small **`DISKOP` result block** (page-3 RAM); every resident
@@ -352,7 +352,7 @@ now a ~12-16 B resident shim). Net free ≈ **1666 − ~200 shim ≈ 1460 B** pa
 A2+VPEEK (33 B) + stage B with headroom. Sub page-1 has ~10 KB free (last tenant `scan_stmt_end`
 ≈ `$579E`, page-1 runs to `$7FFF`) → 1.6 KB fits easily.
 
-**Lean byte-identity idiom (mirror `basic/format.asm:125-161`).** Primitive bodies live in a
+**Lean byte-identity idiom (mirror `basic/format.asm@f357c4c:125-161`).** Primitive bodies live in a
 shared `basic/fat-prim-body.inc` (byte-identical bytes). `IF ROM_BASE >= $4000` (lean 16 KB
 cart): include the bodies inline exactly as today → `basic.rom` unchanged. `ELSE` (repack): main
 emits only the shims; `sub/fatprim.asm` includes `fat-prim-body.inc` + the selector dispatch +

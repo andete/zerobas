@@ -26,7 +26,7 @@ asks how many more guards are in that state.
 | `basic/arrays.asm` | 1 |
 
 **Exactly ONE of the 21 raises on the spot** — `str_heap_oom_error`
-(`str-engine.asm:90`), which follows `call penderr_set` with
+(`str-engine.asm str_heap_oom_error`), which follows `call penderr_set` with
 `jp fp_runtime_error`. The other **20 return**, and the fault is realized at the
 statement boundary.
 
@@ -134,8 +134,8 @@ that fail conjunct three (read only inside their own construct). Applying the
 these are **untested**:
 
 * 🔴 **`TRAPSVC`** — *"count of live SERVICING entries == depth of the service
-  stack"*, incremented on trap dispatch (`traps.asm:369`) and decremented by
-  `ex_return`'s `trap_return_check` (`traps.asm:421`), i.e. **only on a normal
+  stack"*, incremented on trap dispatch (`traps.asm check_traps`) and decremented by
+  `ex_return`'s `trap_return_check` (`traps.asm trap_return_check`), i.e. **only on a normal
   `RETURN` from the handler**. A handler left via `RESUME <line>` never returns,
   so the entry is never re-enabled and `TRAPSTK_MAX` is 6.
   ⚠️ **This is a DIFFERENT exposure from the one measured here** — the trigger

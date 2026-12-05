@@ -346,7 +346,7 @@ I applied that lesson, saw that this slice adds a citing comment block to
 
 **The number in that record was right and its explanation was wrong.**
 `provenance-bearing` is not a count of comment blocks at all —
-`tools/audit_citations.py:141` `provenance_files()` returns a list of **FILES**:
+`tools/audit_citations.py provenance_files` `provenance_files()` returns a list of **FILES**:
 the target's `.asm`, its `PROVENANCE.md`, and `probes/<target>/*.py` +
 `**/*.asm`. D-CASTAIL's +1 was its **new probe file**,
 `probes/basic/basic_probe_castail.py`. This slice adds no file under `basic/` or

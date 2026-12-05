@@ -3934,7 +3934,7 @@ H_DSKO          equ     $FDEF   ; DSKO$ handler -- 🔴 WAS $FDF4 AND THAT WAS W
                                 ; the machine can do. 🔴 THE EQUATE BUG WAS REAL; THE
                                 ; INTEROP IT WAS FRAMED AGAINST IS NOT (2026-09-19). This
                                 ; note used to call that interop "the NECESSARY PRICE of the
-                                ; universal sector interface", citing basic/fat.asm:11 --
+                                ; universal sector interface", citing basic/fat.asm@5a8cca7:11 --
                                 ; a justification retired by Joost on 2026-09-15 (a foreign
                                 ; cartridge brings its own Disk BASIC). The WRONG ADDRESS
                                 ; was still wrong, and the gate that now prevents the drift

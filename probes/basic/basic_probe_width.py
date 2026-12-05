@@ -78,7 +78,7 @@ the fixture is broken -> exit 2, score nothing; a zb miss is an ordinary
 divergence, scored.
 
 Message CASE is folded before comparison (the documented two-spelling split,
-basic/arrays.asm:44); the readout is numeric ERR codes anyway.
+basic/arrays.asm@e2810c6:44); the readout is numeric ERR codes anyway.
 """
 from __future__ import annotations
 import argparse

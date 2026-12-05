@@ -87,9 +87,9 @@ Two divergences:
   message and `ret`. In *direct* mode that `ret` unwinds through `dispatch_line`
   back to the REPL — correct. In *run* mode the erroring statement handler was
   reached by a tail `jp` from `exec_stmt`, and `exec` itself was entered by
-  `call exec` at `rp_exec` (`program.asm:480`); the deferred-error discipline
+  `call exec` at `rp_exec` (`program.asm rp_run`); the deferred-error discipline
   (§5.3) means the `jp <error>` fires at the statement boundary with a shallow
-  stack, so the handler's `ret` lands back at `program.asm:481`. The run loop then
+  stack, so the handler's `ret` lands back at `program.asm rp_run`. The run loop then
   finds `ENDFLAG` clear and **advances to the next line**. Nothing sets `ENDFLAG`
   on error. So the program runs on.
 
@@ -266,7 +266,7 @@ real-MSX fix is a saved stack pointer: capture SP at the two flow anchors, and h
 `raise_error` restore it so control returns to a **known** point regardless of call
 depth.
 
-* **Run anchor.** `run_prog` (`program.asm:298`) saves `ld (SAVSTK),sp` at entry
+* **Run anchor.** `run_prog` (`program.asm run_prog`) saves `ld (SAVSTK),sp` at entry
   (before the run loop). On abort, `raise_error` does `ld sp,(SAVSTK)` then jumps to
   a small tail that prints the message and returns to the REPL (equivalently: sets
   `ENDFLAG` and returns into the run loop's `ret nz`, which unwinds to `dispatch_line`
@@ -305,7 +305,7 @@ $EE, $DD) — orthogonal to `ERRCODE`; not touched.
 
 `raise_error` prints, in run mode: `<message>` then ` in ` then `CURLINE+2` as bare
 unsigned decimal (reuse `ln_div_entry`, exactly as `do_break` prints "break in N"
-— `program.asm:302`), then CRLF. In direct mode: `<message>` + CRLF only. The
+— `program.asm do_break`), then CRLF. In direct mode: `<message>` + CRLF only. The
 message strings are the **existing** ones (locked decision: house-style, no churn of
 current capitalization); S1 only re-homes the *dispatch* (an ERR-indexed pointer
 table) and appends the suffix. The column-0 fresh-line rule (`fre_abort_low`,
@@ -421,7 +421,7 @@ like the arrays/float/string engines — see §8).
 * **`RESUME` / `RESUME 0`** — retry the erroring statement; **`RESUME NEXT`** — the
   statement after it; **`RESUME <line>`** — a given line. Clears `ONEFLG`. Needs the
   §5.5 `ERRRESUME` context (the erroring `CURLINE` + statement pointer); the run loop's
-  existing `RESUMEPTR`/`RESUMEFLAG` mid-line-resume machinery (program.asm:858) is the
+  existing `RESUMEPTR`/`RESUMEFLAG` mid-line-resume machinery (program.asm `exr_lp`) is the
   reuse vehicle. `RESUME` with `ONEFLG`=0 → `RESUME without error` (ERR 22).
 * **`ERR` / `ERL`** — numeric functions returning `ERRCODE` / `ERRLINE` (expr.asm
   function tokens). Trivial once S1 records them.

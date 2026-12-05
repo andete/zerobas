@@ -29,7 +29,7 @@ interrupt-live while paged in.
 ## 0. Why this exists (the problem, verified)
 
 A page-0 sub-ROM tenant is entered under `DI`, and today `subrom_call`
-([basic/subromcall.asm:43](../basic/subromcall.asm)) holds `DI` for the tenant's
+([basic/subromcall.asm `subrom_call`](../basic/subromcall.asm)) holds `DI` for the tenant's
 **whole duration**. It must: while a page-0 tenant runs, `CALSLT` has switched
 slot-0 page 0 **out** and mapped the sub-ROM in, so the CPU's `$0038` maskable-
 interrupt vector now reads **sub-ROM bytes, not the BIOS ISR**. An interrupt
@@ -85,7 +85,7 @@ see §1.4a for why we adapt it rather than call it.
 ### 1.3 The slot switch — reuse our own template
 
 We already ship a raw, host-adaptive page-0 slot switch that never CALLs the
-BIOS: [`page0_ram_in`/`page0_ram_out`](../disk/init.asm:329) (primary via
+BIOS: [`page0_ram_in`/`page0_ram_out`](../disk/init.asm) (primary via
 `OUT ($A8)`, secondary via `$FFFF`, derived from the live registers — never a
 hardcoded slot id). The trampoline uses the **same primitive** in both
 directions:

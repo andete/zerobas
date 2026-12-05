@@ -177,7 +177,7 @@
         already exist while the first may be created; `TRON` traces per **LINE**,
         never in direct mode, survives `RUN` but not `NEW`; `MOTOR` is three
         forms and everything else is `Syntax error` — and
-        [`tape/tape.asm:175`](../../tape/tape.asm:175) **already implements `STMOTR`
+        [`tape/tape.asm@69ba3e3:175`](../../tape/tape.asm) **already implements `STMOTR`
         (`$00F3`)** with the matching convention, so its body is a parse and a
         `call`.
       - **`DEF FN`/`FN`** — ⚠️ **THE FILED PRICE IS PART MEASURED AND PART

@@ -38,7 +38,7 @@ OFF=$EB, GOSUB=$8D, the LINENO token $0E all already exist).
 `event_poll` stanza) → T3 = KEY (10 entries, matrix) → T4 = SPRITE (VDP collision,
 D-T-4). (Was INTERVAL → STOP+STRIG → KEY → SPRITE.)
 
-**Already-landed skeleton is reused as-is:** the `ZTRAP` sysvars (`sysvars.inc:1109…`),
+**Already-landed skeleton is reused as-is:** the `ZTRAP` sysvars (`sysvars.inc SAVTXT…`),
 `trap_init`, and the `htimi_service`/`event_poll` scaffold (commits c355c1d, 83422df) all
 stand. Only INTERVAL-specific parts become MSX2-dead: `event_poll`'s INTERVAL tick and
 `ZINTVAL`/`ZINTCNT`. **This slice leaves `event_poll` untouched** (it is verified live at
@@ -88,7 +88,7 @@ PENDING unless OFF, which also clears bit 7); apply the delta to `TRAPENA`. Used
 
 ### 5.1 `ON STOP GOSUB <line>` — arm (sibling peek in `ex_on`)
 
-`ex_on` (`program.asm:977`) already peeks `ERROR_TOKEN` after `ON`. Add a sibling:
+`ex_on` (`program.asm exr_lp`) already peeks `ERROR_TOKEN` after `ON`. Add a sibling:
 ```
                 cp      STOP_TOKEN
                 jp      z,ex_on_stop
@@ -101,7 +101,7 @@ list — that is KEY/STRIG).
 
 ### 5.2 `STOP ON | OFF | STOP` vs bare `STOP` (the break) — extend `ex_stop`
 
-`ex_stop` (`program.asm:387`) is currently `inc hl / jp do_break`. New:
+`ex_stop` (`basic/islands.asm brk_msg`) is currently `inc hl / jp do_break`. New:
 ```
 ex_stop:        inc     hl                  ; past STOP token
                 call    skip_spaces
@@ -122,7 +122,7 @@ after a valid `STOP ON` fall to the next statement / `:` like every other statem
 `IF ROM_BASE < $4000`); the whole trap surface is repack-only.
 
 *(No dispatch-table / kwtable / token changes at all — STOP already dispatches to
-`ex_stop` in `exec`, `program.asm:435`.)*
+`ex_stop` in `exec`, `program.asm rp_resume`.)*
 
 ---
 
@@ -203,7 +203,7 @@ branch").
 
 ## 8. RETURN re-enable — `ex_return` hook (resident, repack-only)
 
-At `ex_return` entry (`program.asm:636`), before the frame pop:
+At `ex_return` entry (`program.asm ex_gosub`), before the frame pop:
 ```
     IF ROM_BASE < $4000
                 ld      a,(TRAPSVC)

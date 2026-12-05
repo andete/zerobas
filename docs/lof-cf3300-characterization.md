@@ -180,7 +180,7 @@ so it rewrites the entry on *every* `PUT`; the reference defers it to `CLOSE`.
 
 **And §3's formula needed separating, not just stating.** The rule was written up
 as `recno × reclen` on the strength of the single **256** — but `OPEN … AS #1`
-with no `LEN=` defaults reclen to 256 ([`basic/files.asm:583`](../basic/files.asm:583)),
+with no `LEN=` defaults reclen to 256 ([`basic/files.asm opr_default`](../basic/files.asm)),
 so `1 × 256 = 256` *and* a 256-byte sector is 256. 🔴 **One cell, two rules, no
 way to tell them apart.** `rnd_put_len` (`LEN=16`) reads **16** on both machines:
 `recno × reclen` holds, sector-granularity is refuted. Its `dir` column reads
@@ -220,7 +220,7 @@ unopened channel raises `load error`, not ERR 59 — filed separately.
 The reference raises `File not found`, the channel stays closed (the following
 `LOF(1)` reports ERR 59) and the directory readout confirms **no entry was made**.
 zerobas creates the file and opens the channel.
-[`basic/fat.asm:270`](../basic/fat.asm:270) states the opposite as settled
+[`basic/fat.asm@224d03f:270`](../basic/fat.asm) states the opposite as settled
 behaviour — *"A missing file is created (append == create)"* — and cites
 `disk_probe_append.py` for CF-3300 parity; that probe appends to an **existing**
 file, so it never covered this case. A separate item: it is an `OPEN` semantics
@@ -239,7 +239,7 @@ defect, not a `LOF` one. Filed in [`TODO.md`](../TODO.md).
   claim.
   ⚠️ **Corrected 2026-07-31 (§3a):** this bullet used to say the stamp happens
   "at CLOSE", citing
-  [`basic/fat-prim-body.inc:1247`](../basic/fat-prim-body.inc:1247). True on the
+  [`basic/fat-prim-body.inc fat_dir_update`](../basic/fat-prim-body.inc). True on the
   SEQUENTIAL path and incomplete on the RANDOM one — `fat_rand_put` tails into
   `jp fat_dir_update` (`basic/randio-body.inc:373` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm)))
   and stamps on every `PUT`. The conclusion the bullet draws is unaffected (the

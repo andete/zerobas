@@ -57,13 +57,13 @@ image. D-P0BASE's "~1" is confirmed, and now has a percentage attached.
 
 Two further facts fell out of the same sweep:
 
-* 🔴 `check_kwtable_identity.py:66` does `reloc = open(sys.argv[1], "rb").read()`
+* 🔴 `tools/check_kwtable_identity.py@fd58b3a:66` does `reloc = open(sys.argv[1], "rb").read()`
   and **the name `reloc` is never referenced again** — a *required* ROM argument
   that is dead. The gate that exists to prove the resident copy is gone proves it
   **only from the symbol table**.
 * `make unit-test` is structurally blind to `build/sub.rom` by design: every
   `tests/test_*.py` that needs a sub-ROM **re-assembles its own** into `/tmp`
-  (`tests/msxtest.py:74`, `test_float.py:61`, `test_graphics.py:591`, …). It is a
+  (`tests/msxtest.py _build_subrom`, `test_float.py build`, `test_graphics.py build_sub`, …). It is a
   SOURCE reader, correctly classified, and cannot score a build artifact.
 
 Outside `basic-reloc`, `build/sub.rom` reaches the emulator corpus verbatim:
@@ -149,7 +149,7 @@ make subrom-acceptance              -> PASS
 inventing 2324 bytes. It reports the size it *wrote*, never the size it *read* —
 [[guard-that-cannot-judge-must-say-so]] and the same shape as (b) one layer down.
 
-And the invariant is already written down, unenforced. `Makefile:225`:
+And the invariant is already written down, unenforced. `Makefile $(BUILD)`:
 
 > *"the source spans `$0000-$7FFF` so pad_rom just asserts the 32 KB size"*
 
@@ -157,7 +157,7 @@ Measured pre-pad sizes of **every live caller**: `sub.rom` **32768/32768**,
 `disk.rom` **16384/16384**, `sub-unguarded.rom` **32768/32768**. **All three pad
 exactly zero bytes today**, so an exact-by-default rule has *zero* slack to
 absorb — it is falsifiable on the first byte. (A fourth call site,
-`tools/build_patches.py:125`, is unreachable: only `_build_page1_retired()` calls
+`tools/build_patches.py@fd58b3a:125`, is unreachable: only `_build_page1_retired()` calls
 it and nothing calls that; `build_page1()` `sys.exit`s. Filed, not touched.)
 
 ### 2.4 🔴 And the measurement found a live false negative in D-P0BASE's own fix
@@ -411,7 +411,7 @@ space and lands a stack byte in the result cell.
   `ds <fixed> - $` sites are under `disk/`**. Filed.
 * **Pad-only damage stays invisible** (§5.1) — deliberately. Closing it means a
   whole-image digest, which pins the ROM against every legitimate change too.
-* **`tools/build_patches.py:125`'s `pad_rom` call is unreachable** —
+* **`tools/build_patches.py@fd58b3a:125`'s `pad_rom` call is unreachable** —
   `ensure_basic_rom()` is called only by `_build_page1_retired()`, which nothing
   calls, since `build_page1()` `sys.exit`s (lean retirement, 2026-07-29). Left
   alone, filed: it is a `build_patches.py` question, not a gate question.

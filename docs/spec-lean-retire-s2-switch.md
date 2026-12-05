@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S2 — RETIRE LEAN: stop building it, stop shipping it, stop measuring it
 
-Step 2 of **RETIRE THE LEAN 16 KB CART** ([`../docs/TODO-done.md:5988 (T-9C566E)`](TODO-done.md:5988)).
+Step 2 of **RETIRE THE LEAN 16 KB CART** ([`../docs/TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
 Follows [`docs/spec-lean-retire-s1-explicit-machine.md`](docs/spec-lean-retire-s1-explicit-machine.md).
 
 Status: ✅ **LANDED 2026-07-29.** §8 answered by the user:
@@ -22,13 +22,13 @@ Not "what the brief listed" — the tree, swept.
 
 | # | consumer | where | kind |
 |---|---|---|---|
-| 1 | `$(ROM)` = `build/basic.rom` is in the default goal `all` | [`Makefile:180`](Makefile:180) | build |
-| 2 | `zerobas-msx1.ips` / `.bps` built from `$(ROM)`, tracked at root, in `all` | [`Makefile:176`](Makefile:176), [`:314`](Makefile:314) | **ship** |
-| 3 | `machines` → 12 release machines carrying the lean IPS | [`Makefile:335`](Makefile:335), [`tools/install-openmsx-machine.py:72`](tools/install-openmsx-machine.py:72) | **ship** |
-| 4 | `install` = `all` + `machines` — the user-facing install path is lean | [`Makefile:345`](Makefile:345) | **ship** |
-| 5 | `diskbasic-acceptance` — the 34/34 lean acceptance column | [`Makefile:411`](Makefile:411) | gate |
-| 6 | `check_reloc.py` check #4 (frozen `LEAN_SHA256`); `basic-reloc` takes `$(ROM)` | [`tools/check_reloc.py:84`](tools/check_reloc.py:84), [`Makefile:281`](Makefile:281) | gate |
-| 7 | `make probe` → `basic_probe_print.py --cart $(ROM)` | [`Makefile:379`](Makefile:379) | gate |
+| 1 | `$(ROM)` = `build/basic.rom` is in the default goal `all` | [`Makefile@4cdb69b:180`](Makefile) | build |
+| 2 | `zerobas-msx1.ips` / `.bps` built from `$(ROM)`, tracked at root, in `all` | [`Makefile@4cdb69b:176`](Makefile), [`basic-reloc`](Makefile) | **ship** |
+| 3 | `machines` → 12 release machines carrying the lean IPS | [`Makefile basic-reloc`](Makefile), [`tools/install-openmsx-machine.py@4c2831f:72`](tools/install-openmsx-machine.py) | **ship** |
+| 4 | `install` = `all` + `machines` — the user-facing install path is lean | [`Makefile zerobas-main-eu.ips`](Makefile) | **ship** |
+| 5 | `diskbasic-acceptance` — the 34/34 lean acceptance column | [`Makefile unit-test`](Makefile) | gate |
+| 6 | `check_reloc.py` check #4 (frozen `LEAN_SHA256`); `basic-reloc` takes `$(ROM)` | [`tools/check_reloc.py main`](tools/check_reloc.py), [`Makefile sub/basic-resident-abi.inc`](Makefile) | gate |
+| 7 | `make probe` → `basic_probe_print.py --cart $(ROM)` | [`Makefile tape-patches`](Makefile) | gate |
 | 8 | ~20 non-gate probes booting the lean cart (`--cart build/basic.rom`) | `probes/basic/`, `probes/tape/` | corpus |
 | 9 | 311 `IF ROM_BASE` gates + the `ROM_BASE` equ/org/ceiling machinery | `basic/` | source |
 | 10 | README / dev-workflow / probes README describe the lean pair as the deliverable | docs | doc |
@@ -42,14 +42,14 @@ boot zerobas that way, the live method is `C-BIOS_MSX1_EU_TAPE --cart build/basi
 (`_clear`, `_cont`, `_list`, `_strvar`, `_usr`, `_print`, …).
 
 **Only one of them is a Makefile gate** — `basic_probe_print.py`, via `make probe`
-([`Makefile:379`](Makefile:379)). The rest are historical/investigation probes with no
+([`Makefile tape-patches`](Makefile)). The rest are historical/investigation probes with no
 target. `probes/basic/` is otherwise already repack: **61** `C-BIOS_MSX1_EU_REPACK_DISK`
 literals against **1** `C-BIOS_MSX1_EU_BASIC`.
 
 ⚠️ The lean cart is a **cartridge**; the repack build is a **slot-0 32 KB main ROM**.
 There is no "swap the cart" port. But the repack machine already declares
 `<CassettePort/>` and the merged ROM already bakes in `tape/tape.asm`
-([`Makefile:303`](Makefile:303), [`tools/install-repack-machine.py:112`](tools/install-repack-machine.py:112)),
+([`Makefile subrom-abi-check`](Makefile), [`tools/install-repack-machine.py config`](tools/install-repack-machine.py)),
 so the cassette corpus *can* move to the repack machine — it just is not a one-line move.
 
 ### 1.2 Two consumers that must be retired TOGETHER
@@ -71,7 +71,7 @@ This is the fact the shipped-artifact decision turns on, and it was not on recor
 
 The lean pair patches **openMSX's own bundled C-BIOS ROM**. The repack pair is built by
 diffing the merged ROM against a `pristine` C-BIOS built from a pinned tag in the user's
-own checkout ([`tools/build_patches.py:182`](tools/build_patches.py:182)) — which reads
+own checkout ([`tools/build_patches.py build_tape`](tools/build_patches.py)) — which reads
 as "end users need a C-BIOS checkout too." **They do not.** Measured directly:
 
 ```
@@ -97,13 +97,13 @@ Measured, and this is the real price:
 * **Region coverage 4 → 1.** The lean IPS is a page-1 splice and is region-universal:
   `make machines` writes 12 machines across `cbios_main_msx1{,_br,_eu,_jp}.rom`. The
   repack rewrites the C-BIOS page-0 layout and is **EU-only by construction** —
-  [`tools/build_repacked_cbios.py:37`](tools/build_repacked_cbios.py:37) applies
+  [`tools/build_repacked_cbios.py@4c2831f:37`](tools/build_repacked_cbios.py) applies
   `cbios-repack/eu-drop-statements.patch` and reads `derived/bin/cbios_main_msx1_eu.rom`.
   Regionalising it is separate work, not part of this slice.
 * **The machine needs a second artifact.** The repack build calls page-0 and page-1
   tenants in the sub-ROM (`fp_sqrt`…`fp_rnd`, `format_tenant`, detok/arrays/strheap/
   printusing), which the machine places in slot 3-2 from `build/sub.rom`
-  ([`tools/install-repack-machine.py:68`](tools/install-repack-machine.py:68)). Lean needs
+  ([`tools/install-repack-machine.py sub_secondary`](tools/install-repack-machine.py)). Lean needs
   no sub-ROM.
 
   🔴 **MEASURED, and the tenant-map reading UNDERSTATED it** (F8, §5). I wrote this as
@@ -236,8 +236,8 @@ gate path. Regenerating the committed pair is `make release`, the maintainer's j
   (one patch, not two — tape is baked into the merged ROM) with `sub.rom` in slot 3-2.
   **`_TAPE` machines survive unchanged**: they carry only the tape patch, never lean, and
   the cassette corpus and `bios_probe_realtape.py` depend on them.
-* README §385 / §180, [`docs/dev-workflow.md:116`](docs/dev-workflow.md:116),
-  [`probes/README.md:34`](probes/README.md:34) updated.
+* README §385 / §180, [`docs/dev-workflow.md "Build"`](docs/dev-workflow.md),
+  [`probes/README.md "Prerequisites"`](probes/README.md) updated.
 
 ### 4.5 The `--cart` corpus (row 8) — **kept working, honestly labelled**
 

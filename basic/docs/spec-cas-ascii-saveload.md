@@ -88,12 +88,12 @@ round-trip of a >256-byte program.
 
 The cassette side handles the **tokenised** program format only:
 
-- `SAVE"CAS:name",A` is a documented `load_error` ([`../save.asm:352`](../save.asm)) —
+- `SAVE"CAS:name",A` is a documented `load_error` ([`basic/save.asm@d16ee5a:352`](../save.asm)) —
   the `,A` clause is explicitly rejected on the tape branch (`sav_is_cas`).
 - `CLOAD` / `LOAD"CAS:"` read only the tokenised format: `do_tape_prog`
-  ([`../cload.asm:193`](../cload.asm)) requires header byte 0 == `BASIC_ID` (`$D3`) and
+  ([`sub2/tapeprog.asm do_tape_prog`](../../sub2/tapeprog.asm)) requires header byte 0 == `BASIC_ID` (`$D3`) and
   `load_error`s anything else — an `$EA` ASCII file cannot be loaded from tape at all.
-- There is **no** `MERGE"CAS:"` (MERGE is disk-only, [`../files.asm:1482`](../files.asm)).
+- There is **no** `MERGE"CAS:"` (MERGE is disk-only, [`basic/program.asm ex_merge`](../program.asm)).
 
 The disk side already does all of this; only the cassette byte layer is missing.
 
@@ -106,7 +106,7 @@ Ctrl-Z (`$1A`). The only cassette-specific parts are the **file-type id** and th
 
 - **Header block id = `$EA`** (ASCII), ×10, then the 6-char filename — vs `$D3` for
   tokenised (`BASIC_ID`) and `$D0` for binary (`BINARY_ID`). Already named in
-  [`../../probes/lib/cas_encode.py:28`](../../probes/lib/cas_encode.py) ("ASCII
+  [`probes/lib/cas_encode.py@d16ee5a:28`](../../probes/lib/cas_encode.py) ("ASCII
   (SAVE/LOAD) = 0xEA") and to be added to `sysvars.inc` as `ASCII_ID` next to the
   existing ids. Source: MSX2 Technical Handbook cassette chapter (same allowed source as
   `BASIC_ID`/`BINARY_ID`).
@@ -126,12 +126,12 @@ read ([[no-reference-rom-disasm]]).
 
 | Need | Already exists | Reuse |
 |---|---|---|
-| detokenise program → ASCII text | `list_walk` + the `pchar`/`PRDEST`/`PRDEV` sink ([`../list.asm`](../list.asm), [`../print.asm:434`](../print.asm)) | SAVE adds a **new `PRDEV` = tape sink** — the LPT/CRT Tier-1 work already made `pchar` a device multiplexer |
-| read ASCII text → tokenise + store | `ascii_read_lines` ([`../files.asm:1564`](../files.asm)) | LOAD reuses it — **but its byte source is hardcoded `fat_io_getbyte`** ([`../files.asm:1155`](../files.asm)); see D2 |
+| detokenise program → ASCII text | `list_walk` + the `pchar`/`PRDEST`/`PRDEV` sink ([`../list.asm`](../list.asm), [`../print.asm pch_file`](../print.asm)) | SAVE adds a **new `PRDEV` = tape sink** — the LPT/CRT Tier-1 work already made `pchar` a device multiplexer |
+| read ASCII text → tokenise + store | `ascii_read_lines` ([`../files.asm ascii_read_lines`](../files.asm)) | LOAD reuses it — **but its byte source is hardcoded `fat_io_getbyte`** ([`../files.asm fch_do_close_ch`](../files.asm)); see D2 |
 | clear current program on LOAD | `new_prog` | ASCII CLOAD/LOAD calls it (disk ASCII load already does) |
 | cassette byte layer | `TAPOON`/`TAPOUT`/`TAPOOF`, `TAPION`/`TAPIN` (tape IPS) | the sink writes via `TAPOUT`; the source reads via `TAPIN` |
 | header-block framing | `tape_save_basic` ($D3 header + data block), `do_tape_prog` (read + `$D3` gate) | SAVE mirrors it with `$EA`; LOAD adds an `$EA` branch at the byte-0 gate |
-| detect ASCII vs tokenised on load | the byte-0 id read in `do_tape_prog` ([`../cload.asm:193`](../cload.asm)) | becomes a 3-way branch (`$D3`→tokenised, `$EA`→ASCII, else→error) |
+| detect ASCII vs tokenised on load | the byte-0 id read in `do_tape_prog` ([`sub2/tapeprog.asm do_tape_prog`](../../sub2/tapeprog.asm)) | becomes a 3-way branch (`$D3`→tokenised, `$EA`→ASCII, else→error) |
 
 ## 4. Design — ASCII CLOAD / LOAD"CAS:" (Milestone 1)
 
@@ -196,7 +196,7 @@ timecurb.
 
 ## 5. Design — SAVE"CAS:name",A (Milestone 2) — IMPLEMENTED 2026-07-08
 
-**Parse.** In `sav_is_cas` ([`../save.asm:339`](../save.asm)) the `,A` after the
+**Parse.** In `sav_is_cas` ([`basic/save.asm@13e38c4:339`](../save.asm)) the `,A` after the
 `"CAS:"` name now → `cas_ascii_save` (any case); anything else still errors. Mirrors
 `sav_ascii_flag` on the disk side.
 

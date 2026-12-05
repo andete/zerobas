@@ -172,10 +172,10 @@ The cap lands one line above a real citation. The four it cuts off:
 
 | header | citation | offset |
 |---|---|---:|
-| `disk/init.asm:51` `'INIT'` | `disk/docs/expansion-protocol.md §4a/§5` | **7** |
-| `disk/runtime.asm:8` `'shared page-0 … helpers'` | `documented MSX BIOS ABI (MSX2 TH ch.2/2.4)` | **10** |
-| `disk/runtime.asm:539` `'dos_handoff …'` | `(tier2-f338-default-spec.md)` | **10** |
-| `disk/kernel.asm:441` `'_GDATE entry …'` | `See docs/tier2-gdate-spec.md.` | **11** |
+| `disk/init.asm@d1cf70c:51` `'INIT'` | `disk/docs/expansion-protocol.md §4a/§5` | **7** |
+| `disk/runtime.asm@d1cf70c:8` `'shared page-0 … helpers'` | `documented MSX BIOS ABI (MSX2 TH ch.2/2.4)` | **10** |
+| `disk/runtime.asm int_h_hiram_end` `'dos_handoff …'` | `(tier2-f338-default-spec.md)` | **10** |
+| `disk/driver.asm write_sector` `'_GDATE entry …'` | `See docs/tier2-gdate-spec.md.` | **11** |
 
 All four are real document references, in the header's own uninterrupted comment
 block, before any code. **They are compliant sections that the rule cannot reach.**
@@ -184,9 +184,9 @@ The three that survive are genuine review candidates:
 
 | header | why |
 |---|---|
-| `disk/driver.asm:87` `'write path'` | 3 comment lines, no citation, then code. Leans on its read-path twin, whose header does cite. |
-| `disk/kernel.asm:65` `'SETDTA-time entry: $5058 (M19)'` | 12 comment lines naming finding, probes and method — but in vocabulary `CITATION` does not carry. See §2.5. |
-| `disk/kernel.asm:2052` `'contract bodies (stubs …)'` | code on the very next line; a stub table with no provenance to cite. |
+| `disk/driver.asm dskio_err` `'write path'` | 3 comment lines, no citation, then code. Leans on its read-path twin, whose header does cite. |
+| `disk/kernel.asm k_504E` `'SETDTA-time entry: $5058 (M19)'` | 12 comment lines naming finding, probes and method — but in vocabulary `CITATION` does not carry. See §2.5. |
+| `disk/kernel.asm@d1cf70c:2052` `'contract bodies (stubs …)'` | code on the very next line; a stub table with no provenance to cite. |
 
 **Re-walking the fixed rule over all 980 commits** ([[a-rule-for-two-corpora-must-be-knifed-in-both]]:
 when a knife changes the rule, restate every number predicted from the old one):
@@ -206,7 +206,7 @@ over its whole life: 4 of 8 additions; 3 of 7 today.
 
 ### 2.3 🔴 The record says so already, in the human's own voice
 
-`docs/clean-room-audit.md:493` records the 2026-07-04 triage:
+`docs/clean-room-audit.md "2026-07-04 — disk, paper trail, WHOLE-TARGET — ⚠→✅ 1 break found + remediated same-pass (at 5712775, fix rides the consolidation commit)"` records the 2026-07-04 triage:
 
 > *"7 genuine advisory headers remain (structural headers **whose bodies carry full
 > citations** — judged individually, all acceptable)."*
@@ -272,14 +272,14 @@ instead.**
 
 ### 2.5 A declined widening, measured — `black-box`
 
-`disk/kernel.asm:65` attests richly (*"Black-box contract (M19, callseq/capture/
+`disk/kernel.asm k_504E` attests richly (*"Black-box contract (M19, callseq/capture/
 callwatch causal pin, no stock CODE decoded)"*) in vocabulary `CITATION` does not
 carry, though `oracle` — the same hop — is already in it. Adding `black[- ]?box`:
 
 | `CITATION` | `[REVIEW]` (block rule) |
 |---|---:|
 | as shipped | 3 |
-| `+ black[- ]?box` | 2 (`kernel.asm:65` only) |
+| `+ black[- ]?box` | 2 (`kernel.asm k_504E` only) |
 | `+ black[- ]?box + CLEAN-ROOM` | 2 (no further effect) |
 
 **Declined.** The §2.2 fix is an instrument correction — a document reference exists
@@ -320,9 +320,9 @@ many rest on a *weak or negated* match rather than a document reference (`§`,
 
 | header | the match | what it really is |
 |---|---|---|
-| `runtime.asm:197` `'const_body …'` | `oracle` in *"no oracle bytes"* | negated — but the line also names *"published CONST contract (map.grauw.nl)"* |
-| `runtime.asm:222` `'conin_body …'` | `oracle` in *"no oracle bytes"* | negated — block names *"the published BDOS $01 CONIN contract"*, `map.grauw.nl` |
-| `runtime.asm:423` `'int_h_body …'` | `VDP` in *"a bare VDP ack is not enough"* | ordinary prose — block names *"the MSX1 standard, BIOS-agnostic"* |
+| `runtime.asm dirioin_done` `'const_body …'` | `oracle` in *"no oracle bytes"* | negated — but the line also names *"published CONST contract (map.grauw.nl)"* |
+| `disk/runtime.asm@d1cf70c:222` `'conin_body …'` | `oracle` in *"no oracle bytes"* | negated — block names *"the published BDOS $01 CONIN contract"*, `map.grauw.nl` |
+| `runtime.asm cinl_done` `'int_h_body …'` | `VDP` in *"a bare VDP ack is not enough"* | ordinary prose — block names *"the MSX1 standard, BIOS-agnostic"* |
 
 ⇒ the mechanism is real; **the class has 0 substantive members today.** All three
 name a public source or a standard, so all three *should* be exempt — they are
@@ -338,7 +338,7 @@ them actually cite, is not in `CITATION`'s vocabulary at all.
 > It fails structurally — `CLEAN-ROOM` is a `NEGATION` token *and* the prefix of
 > this project's citation convention, so the window discards the citation on every
 > header in house style; and `\bno\b` matches inside `NO-OP`.
-> 🔴 **The `runtime.asm:423` row above is wrong: that header is NOT substantively
+> 🔴 **The `runtime.asm cinl_done` row above is wrong: that header is NOT substantively
 > attested.** It names *"the MSX1 standard"* — a standard, not a document — and had
 > been exempt on the word `VDP` in ordinary prose for **708** commits. It is now
 > the 4th acknowledged entry. The class had **1** real member, not 0, and the
@@ -440,9 +440,9 @@ the unacknowledged rule returns 2. Predicted explicitly in §5 (K1c).
 
 | header | acknowledged because |
 |---|---|
-| `driver.asm:87` `'write path'` | the write twin of `dskio_read`; the read path's header carries the `PROVENANCE.md §FDC / §DSKIO` citation both rest on |
-| `kernel.asm:65` `'SETDTA-time entry: $5058 (M19)'` | attested by finding + probes + method in vocabulary `CITATION` does not carry; widening measured and declined, §2.5 |
-| `kernel.asm:2052` `'contract bodies (stubs …)'` | a `ret` stub table; no derived behaviour, so no provenance to cite |
+| `driver.asm dskio_err` `'write path'` | the write twin of `dskio_read`; the read path's header carries the `PROVENANCE.md §FDC / §DSKIO` citation both rest on |
+| `kernel.asm k_504E` `'SETDTA-time entry: $5058 (M19)'` | attested by finding + probes + method in vocabulary `CITATION` does not carry; widening measured and declined, §2.5 |
+| `disk/kernel.asm@d1cf70c:2052` `'contract bodies (stubs …)'` | a `ret` stub table; no derived behaviour, so no provenance to cite |
 
 ### 3.4 Two independent controls, and only removing both is silent
 
@@ -458,7 +458,7 @@ D-BYTEJUDGE confirmed.
 ### 3.5 The record
 
 Per [[a-recommendation-in-the-record-is-still-a-claim]], the refutation is written
-back into the documents that carry the claim: `docs/clean-room-audit.md:493`
+back into the documents that carry the claim: `docs/clean-room-audit.md "2026-07-04 — disk, paper trail, WHOLE-TARGET — ⚠→✅ 1 break found + remediated same-pass (at 5712775, fix rides the consolidation commit)"`
 (the *"7 genuine advisory headers"* triage) and
 `docs/spec-audit-citations-gate.md` §2.5 (*"the same 7 headers … advisory is the
 right call and stays"*, measured at two endpoints rather than walked).
@@ -527,7 +527,7 @@ the zsh word-splitting trap ([[zsh-make-var-word-split]]) cannot apply.
 | **K2c** | control: restore | `rc 0` |
 | **K3** | plant a new uncited section header in `disk/driver.asm` | **`rc 2`** — 1 unacknowledged |
 | **K3c** | the same plant against the **pre-change** tool | **`rc 0`** — prints as advisory #8 and gates nothing |
-| **K4** | give `driver.asm:87` a citation | **`rc 2`** — 1 stale entry |
+| **K4** | give `driver.asm dskio_err` a citation | **`rc 2`** — 1 stale entry |
 | **K5** | break `SECTION_HDR` | **`rc 2`** — section self-test, vectors 1–10 |
 | **K6** | drop the reason from an allowlist line | **`rc 2`** — parse error |
 | **K7** | `make basic-reloc` with the tool red, **twice** | fails both times (PHONY, so re-running does not defeat it) |
@@ -566,7 +566,7 @@ new `tools/citations-advisory-allow.txt` is invisible to that sweep by extension
 predicted in §4 and confirmed.
 
 One incidental confirmation that the digest anchoring works: check 6's allowlisted
-canary moved from `tools/audit_citations.py:421` to `:428` as this slice's
+canary moved from `tools/audit_citations.py@d1cf70c:421` to `tools/audit_citations.py@d1cf70c:428` as this slice's
 insertions pushed it down, and matched anyway — the entry is anchored on content,
 not on a line number.
 

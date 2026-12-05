@@ -17,9 +17,9 @@ User chose "spec + fix the P1 now" + follow-ons {gate allowlist, harness landmin
 `rrnd_recsector` and `rrnd_clussec_tmp` are `db 0` scratch cells that live INSIDE the ROM
 (`fresh .sym`: `rrnd_recsector`=$7C83, `rrnd_clussec_tmp`=$7CAD; both in page-1 ROM $4000–$7FFF).
 They are written at runtime:
-- `ld (rrnd_recsector), a` [kernel.asm:1655](../../disk/kernel.asm:1655) — stashes `r0 & 3`
+- `ld (rrnd_recsector), a` [kernel.asm `rrnd_position`](../../disk/kernel.asm) — stashes `r0 & 3`
   (record-in-sector) across the sector-seek loop, reloaded at :1692 → `BDOS_RECIDX`.
-- `ld (rrnd_clussec_tmp), a` [kernel.asm:1709](../../disk/kernel.asm:1709) — stashes
+- `ld (rrnd_clussec_tmp), a` [kernel.asm `rrnd_sector`](../../disk/kernel.asm) — stashes
   `FAT_CLUSSEC-1` across the cluster→sector multiply loop, reloaded at :1723.
 
 A store to a ROM address silently no-ops (the page is read-only when mapped), so BOTH reloads
@@ -40,9 +40,9 @@ cells in the ROM sources (no third instance).
 **Gate + harness gaps (Fable; to be corrected so the gate is trustworthy):**
 - The acceptance gate has NO allowlist for DOCUMENTED/intentional divergences, so it will stay
   red forever on: the file DATE we intentionally don't stamp (ours=0 vs the DOS-1 default 0x0821;
-  [fat.asm:16](../../disk/fat.asm:16)) and the already-accepted cosmetic devid/dirloc bytes.
+  [disk/fat.asm@37430d9:16](../../disk/fat.asm)) and the already-accepted cosmetic devid/dirloc bytes.
 - `disk_probe_diff.py` `mode_capture` copies `--diska` ONCE and runs OURS then STOCK on that same
-  image ([disk_probe_diff.py:324](../../probes/disk/disk_probe_diff.py:324), :1246) → for a
+  image ([disk_probe_diff.py `mode_capture`](../../probes/disk/disk_probe_diff.py), :1246) → for a
   WRITE exerciser, stock boots an ours-mutated disk. It didn't drive today's diffs (arming +
   fresh rebuilds masked it) but it is a latent soundness landmine.
 - The `disk_probe_diff.py` BDOS name table mislabels $25/$26/$27 ($26=WRBLK, $27=RDBLK per the
@@ -62,7 +62,7 @@ records (no FCB record-size set) — noted for a future exerciser cleanup, not g
   `RRND_RECSEC equ $E760` (byte), `RRND_CLUSSEC equ $E761` (byte). Same free-RAM discipline as
   the existing cells (clear of SECTOR_BUF / FAT_* / WBUF / basic-core; PROVENANCE §Scratch RAM).
   Both are transient-within-a-single-call (no cross-call lifetime), so no init needed.
-- Repoint the four instructions [kernel.asm:1655](../../disk/kernel.asm:1655)/:1692/:1709/:1723
+- Repoint the four instructions [kernel.asm `rrnd_position`](../../disk/kernel.asm)/:1692/:1709/:1723
   from the ROM labels to the RAM equates. Each is `ld (nn),a` / `ld a,(nn)` — **same 3-byte
   size**, only the 16-bit operand changes ⇒ ZERO code-size change ⇒ no address shift.
 - Retire the two ROM `db 0` cells (:1699–1700, :1729–1730): keep the byte as an anonymous

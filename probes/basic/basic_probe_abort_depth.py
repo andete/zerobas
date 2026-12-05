@@ -41,7 +41,7 @@ construction, so they cannot share a boot with anything.
 
 Message CASE is folded before comparison. zerobas ships two spellings of the
 same message on purpose -- lowercase house style, and the reference-verbatim
-capitalised text on the arrays path (basic/arrays.asm:44) -- so `overflow` vs
+capitalised text on the arrays path (basic/arrays.asm@4d35b6d:44) -- so `overflow` vs
 `Overflow` is a documented divergence, not this slice's subject.
 """
 from __future__ import annotations

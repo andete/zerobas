@@ -42,7 +42,7 @@ Four readings decide bytes, and no earlier row asked any of them:
 * 🎯 **`d.big` vs `d.neg`/`d.256`/`d.257` — TWO DIFFERENT ERRORS, AND THAT IS
   WHAT MAKES THE FIX A CALL RATHER THAN A BOUND.** 70000 → `Overflow` (ERR 6),
   −1/256/257 → `Illegal function call` (ERR 5), 0 → accepted. That is
-  **exactly** `get_byte_arg`'s two stages (`basic/interp.asm:1715` —
+  **exactly** `get_byte_arg`'s two stages (`basic/interp.asm eval_byte_arg` —
   `get_int16_checked`, then `ld a,d / or a / jr nz,gb_illegal`), the routine
   `CHR$`, `STRING$`, `SPACE$`, `ON n` and `WIDTH n` already share. Had the
   reference answered one error for all four, the fix would have been a
@@ -69,7 +69,7 @@ And one row set is the **CONSTRAINT** rather than the rule — see §3.2.
 
 ## 2. What is wrong, in one sentence
 
-`ex_field`'s width `call eval` (`basic/field.asm:282`) is followed by nothing at
+`ex_field`'s width `call eval` (`basic/field.asm@4c2831f:282`) is followed by nothing at
 all — no type check, no coercion, no domain test — so its `pop de` takes
 whatever `eval` left in `E`, which is `type_mismatch_set`'s hard **0** for a
 string and the **low byte** of anything out of range; and its target
@@ -127,7 +127,7 @@ exf_item:
                 call    eval                ; DE = field width
 ```
 
-`eval` → `ev_logic` → … → `ev_f` (`basic/expr.asm:460`), whose **first
+`eval` → `ev_logic` → … → `ev_f` (`basic/expr.asm ev_f`), whose **first
 instruction is `call ev_sp`** — the identical `$20`-skipping loop. The
 neighbouring `exf_havech` already proves the pattern from the other side: it
 does `call eval` with **no** preceding skip and `FIELD # 1,…` works.
@@ -144,7 +144,7 @@ behind it is a register reading, not a measurement.
 * **`FIELD overflow` (ERR 50) against the record length.** `d.sum`/`d.sum1`
   measured, priced at ≈27 B against a 6 B wall, DECLINED WITH NUMBERS (§6.5),
   DEFERRED in the probe and filed in `TODO.md`.
-* **`ex_width`'s identical inline sequence.** `basic/screen.asm:160` is `call
+* **`ex_width`'s identical inline sequence.** `basic/program.asm ex_width` is `call
   eval / ld a,(TMISMATCH) / or a / jp nz,type_mismatch_error / call
   get_byte_arg` — 13 B that a shared `eval_byte_checked` helper would collapse
   to 3, funding this slice **and** returning ~10 B (§6.4). It is declined
@@ -172,11 +172,11 @@ exf_item:
                 push    de                  ; DE = D0,E=width
 ```
 
-* `check_expr_errors` (`basic/interp.asm:1298`) is the statement-boundary check
+* `check_expr_errors` (`basic/interp.asm check_expr_errors`) is the statement-boundary check
   `ex_if`, `exp_num` and `eval_chan` already use: `TMISMATCH` → ERR 13,
   `FPERR` → `fp_runtime_error` (which maps FPERR 2 → **ERR 11, Division by
   zero** via `fperr_to_err`). One 3-byte call answers `s.*` **and** `d.div`.
-* `get_byte_arg` (`basic/interp.asm:1725`) is the two-stage rule §1 measured:
+* `get_byte_arg` (`basic/interp.asm eval_byte_arg`) is the two-stage rule §1 measured:
   `get_int16_checked` (ERR 6 past int16) then `ld a,d / or a / jr nz,gb_illegal`
   (ERR 5 outside 0..255, 0 accepted). It returns `D=0, E=byte` — which is
   precisely what the existing `pop de` / `fld_add` pair wants, and what the
@@ -186,7 +186,7 @@ exf_item:
 **ORDER IS FORCED, NOT CHOSEN.** `check_expr_errors` must precede
 `get_byte_arg`: on a `TMISMATCH` state `type_mismatch_set` has hard-zeroed `DE`
 and left `FAC` untouched, so coercing first would fault (or succeed) on a value
-that means nothing. `eval_chan` (`basic/float-arith.asm:1287`) documents the
+that means nothing. `eval_chan` (`basic/float-arith.asm eval_chan`) documents the
 identical constraint at the identical join, and D-BADFNUM measured it.
 
 ### 4.2 Register contract — checked, not assumed
@@ -254,7 +254,7 @@ in its way ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
 Today a float width reaches `DE` through `ev_f_float`'s `flt_to_int16`
 (`CVT_MODE=1`); after the fix it goes through `get_byte_arg`'s
 `fac_to_int_strict` (`CVT_MODE=0`). Those are **two entry points into one body**
-(`domain_convert_core`, `basic/float-arith.asm:1152`) and `CVT_MODE` selects
+(`domain_convert_core`, `basic/float-arith.asm domain_convert_core`) and `CVT_MODE` selects
 only the `dexp==5` bound (32767 strict vs 65535 wrapping) — truncation is
 `dig_to_word` in both. So 10.7 truncates to 10 either way, **and 70000
 (`dexp==5`, positive) is exactly where the two modes differ**: strict bounds at
@@ -347,7 +347,7 @@ the next slice must carve-scout before assuming a budget
 ([[which-wall-binds-is-a-history-question]]).
 
 ⚠️ **A −10 B FUNDING CARVE EXISTS AND IS DECLINED.** `ex_width`
-(`basic/screen.asm:160`) is the same sequence written out inline — 13 B that a
+(`basic/program.asm ex_width`) is the same sequence written out inline — 13 B that a
 shared `eval_byte_checked` (`call eval / call check_expr_errors / jp
 get_byte_arg`, 9 B) would collapse to 3, netting **−1 B here and −10 B there**.
 It is declined because `check_expr_errors` raises on **FPERR** as well, so it
@@ -368,8 +368,8 @@ its number so the next slice can take that reading and claim the bytes.
 | **total, main page 1** | **≈27 B** |
 
 against a **6 B** wall of which this slice already spends 3. There is no
-main-side accessor to borrow: `load_reclen` (`basic/randio-body.inc:270`) is
-**sub-ROM** (`sub/randio.asm:47`) and `GP_RECLEN` is only loaded at GET/PUT
+main-side accessor to borrow: `load_reclen` (`basic/randio-body.inc@65171d6:270`) is
+**sub-ROM** (`sub/randio.asm@65171d6:47`) and `GP_RECLEN` is only loaded at GET/PUT
 time, so reading it here would read a stale cell.
 
 🔴 **AND ITS DENOMINATOR IS NOT BUILT.** Every row in this battery uses the
@@ -398,7 +398,7 @@ implementation accepts it; the CF-3300 refuses it. The check is against
 inline `FCH_RECLENS` read at 14 B — is a count of the *right* code. **The "no
 main-side accessor" note was never a blocker in its own right**: the price
 assumes no accessor and reads the table inline, exactly as
-`oo_parse_reclen` writes it inline at [`basic/files.asm:283`](../basic/files.asm).
+`oo_parse_reclen` writes it inline at [`basic/files.asm@4ef6064:283`](../basic/files.asm).
 
 💰 **RE-PRICED: the wall is 50 B page 1** (D-LOADSWEEP, 2026-08-19) against the
 same ≈27 B, so **the byte half and the measurement half are both now clear.**
@@ -535,7 +535,7 @@ and are touched by no cut.
 | **K-FW1** | `exf_item`: `call check_expr_errors` → `call check_fperr_only` — the **same routine minus its `TMISMATCH` test** (`$43B8`, its documented fall-in entry point), i.e. the TYPE half reverted and the FPERR half kept | 🎯 the **7** string rows: `s.var` `s.lit` `s.ary` `s.fn` `s.join` `m.str2` `m.trap` | the other **35**, and in particular `d.div` (the FPERR half survives), `o.wt` and `o.dt` |
 | **K-FW2** | `exf_item`: `call get_byte_arg` → `call get_int16_checked` (`$44DE`) — the **int16 stage only**, the 0..255 test dropped | 🎯 `d.neg` `d.256` `d.257` `m.neg2` `o.dt` (**5**) | the other **37**, and in particular **`d.big`** — `Overflow` comes from the stage this cut KEEPS |
 | **K-FW3** | the target test: `jp z,type_mismatch_error` → `jp z,exf_syn` (the pre-slice operand) | 🎯 **`t.num` ONLY** (1) | the other **41**, `o.wt` and `o.dt` included — the width check now fires first |
-| **K-FW4** | `ev_sp` (`basic/expr.asm:319`): `cp ' '` → `cp $00` — the loop the §3.3 carve rests on never skips | 🎯 `c.wsp` `c.wsp2` (**2**) | the other **40** — no other fixture here has a space before an expression |
+| **K-FW4** | `ev_sp` (`basic/expr.asm ev_sp`): `cp ' '` → `cp $00` — the loop the §3.3 carve rests on never skips | 🎯 `c.wsp` `c.wsp2` (**2**) | the other **40** — no other fixture here has a space before an expression |
 | **K-FW5** | `CONTROL_WANT["c.lit"]` unmatchable (probe-only), `--sides cf3300,zb` | rc **2**, `NOT MEASURED` banner, ROMs **NOT** moved | — |
 
 All four code red sets are **pairwise disjoint**, and they partition the fix by
@@ -549,7 +549,7 @@ a *different* reason than the rest of their set (`m.trap`'s reading is a trapped
 SHARP.** Both cut sites swap one 3-byte `call` for another 3-byte `call` into a
 routine that *already exists and does part of the job*:
 `check_expr_errors`/`check_fperr_only` are literally one routine with two entry
-points (`basic/interp.asm:1302`), and `get_byte_arg` is `get_int16_checked` plus
+points (`basic/interp.asm check_expr_errors`), and `get_byte_arg` is `get_int16_checked` plus
 a two-instruction byte test. So each knife removes **exactly one clause** of §1's
 rule and leaves the rest standing — which is what makes `d.div` surviving K-FW1
 and `d.big` surviving K-FW2 predictions rather than hopes.

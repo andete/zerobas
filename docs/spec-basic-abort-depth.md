@@ -41,9 +41,9 @@ basic-reloc`: page-1 44 B free, low region 11 B), none assumed:
 ## 1. The defect in one sentence
 
 `raise_error`'s **trap** path resets the stack
-([`basic/interp.asm:952`](../basic/interp.asm:952), `ld sp,(SAVSTK)` then
+([`basic/interp.asm raise_error_hl`](../basic/interp.asm), `ld sp,(SAVSTK)` then
 `jp rp_lp`); its **abort** path does not — `fre_abort_low`
-([`basic/arrays.asm:94`](../basic/arrays.asm:94)) prints the message and
+([`basic/arrays.asm fre_abort_low`](../basic/arrays.asm)) prints the message and
 **returns**. So an error raised from a statement handler's own depth unwinds
 correctly, and an error raised from anything the handler *called* consumes that
 `call`'s frame and lands back **inside the handler**, one instruction past the
@@ -70,7 +70,7 @@ from `73b4842`.
 | `PRINT LEN("abc")` (control) | `3` | `3` ✅ |
 
 `WIDTH` is the severe one and the mechanism is legible in the symptom: the
-abort returns into `ex_width` ([`basic/screen.asm:174`](../basic/screen.asm:174))
+abort returns into `ex_width` ([`basic/program.asm ex_width`](../basic/program.asm))
 just past `call get_byte_arg` with `A` = 5, which then does `ld (LINLEN),a` and
 re-initialises the screen **to width 5**. No error is printed at all — the
 message is emitted and then overwritten by the screen re-init. The 40-column
@@ -81,7 +81,7 @@ Three things this table settles that the roadmap had wrong:
 
 1. **The scope is not four statements.** [`TODO.md`](../TODO.md) scoped it to
    `WIDTH`, `STRING$`, `SPACE$` and `ON n` — the `call get_byte_arg` sites. But
-   `ev_ff_arg` ([`basic/expr.asm:886`](../basic/expr.asm:886) ff.) calls the
+   `ev_ff_arg` ([`basic/expr.asm ev_ff_ckstrig`](../basic/expr.asm) ff.) calls the
    same leaf for `STICK`/`STRIG`/`PDL`/`PAD`, and `get_vram_arg` /
    `fac_to_int_addr` reach the same abort for `VPEEK`/`PEEK`/`INP`. Nine sites
    measured, all below handler depth, all wrong.
@@ -141,7 +141,7 @@ branch four instructions away. Two properties make the `ret` exactly right
 rather than merely safe:
 
 - **Run mode.** `run_prog` does `ld (SAVSTK),sp`
-  ([`basic/program.asm:315`](../basic/program.asm:315)) and then falls into
+  ([`basic/program.asm run_prog`](../basic/program.asm)) and then falls into
   `rp_lp`, whose normal end-of-program exit is a `ret` at that same depth. So
   `ld sp,(SAVSTK)` + `ret` **is** the normal end-of-RUN exit, reached early.
   > ⚠️ **RE-ANCHORED 2026-08-21 (D-RETZ). This bullet said `ret z`, and the
@@ -150,7 +150,7 @@ rather than merely safe:
   > `ret` is the loop's exit `ret`, at the identical depth. **The reading and
   > the conclusion stand as taken; only the instruction named has changed.**
 - **Direct mode.** `dl_cmd` does `ld (SAVSTK),sp`
-  ([`basic/program.asm:58`](../basic/program.asm:58)) and then `jp`s (not
+  ([`basic/program.asm dl_cmd`](../basic/program.asm)) and then `jp`s (not
   `call`s) into the loop, so the same identity holds for a typed line: the
   reset-and-return is the normal end-of-line exit.
 
@@ -168,7 +168,7 @@ makes abort match trap; it cannot create a hazard class that a single
 `ON ERROR GOTO` does not already create. Two further facts bound it:
 
 - `raise_error` is **page-1** code (`interp.asm` is included after
-  `__MEAS_LOW_END`, [`basic/main.asm:135`](../basic/main.asm:135)), so a
+  `__MEAS_LOW_END`, [`basic/main.asm __MEAS_LOW_END`](../basic/main.asm)), so a
   **page-1** sub-ROM tenant cannot reach it at all — `check_tenant_closure
   --page1` is the standing proof.
 - **Page-0** tenants can reach it, and are the residual case. S-AD-3 (§8).
@@ -178,7 +178,7 @@ makes abort match trap; it cannot create a hazard class that a single
 `fre_abort_low`'s body, `raise_error`, `get_byte_arg` and `SAVSTK`'s two stores
 are all inside `IF ROM_BASE < $4000`; the lean build aliases
 `fre_abort_low equ print_string`
-([`basic/interp.asm:599`](../basic/interp.asm:599)). So this change is
+([`basic/arrays.asm fre_abort_low`](../basic/arrays.asm)). So this change is
 **repack-only by construction** and `LEAN_SHA256` must not move. `make
 basic-reloc`'s "lean basic.rom byte-identical" line is the check.
 
@@ -186,7 +186,7 @@ basic-reloc`'s "lean basic.rom byte-identical" line is the check.
 
 Four sites currently pay for this bug per-site, by discarding their own dead
 return address before jumping into the abort chain: `cee_abort_tm` /
-`cee_abort_fp` ([`basic/interp.asm:1148`](../basic/interp.asm:1148)),
+`cee_abort_fp` ([`basic/interp.asm@63bc6b9:1148`](../basic/interp.asm)),
 `check_expr_errors_popbc`, and `check_preexp_bounds`
 (`basic/float-arith.asm`). Once the funnel resets `SP`, those `pop`s are dead
 weight. Removing them is byte-negative but touches four error paths with their
@@ -288,7 +288,7 @@ cannot cover this (§3a).
 - **The two spellings of one message.** `overflow` vs `Overflow`,
   `illegal function call` vs `Illegal function call` — the deliberate
   house-style/arrays split documented at
-  [`basic/arrays.asm:44`](../basic/arrays.asm:44). It shows up in §2 and is not
+  [`basic/arrays.asm@63bc6b9:44`](../basic/arrays.asm). It shows up in §2 and is not
   a finding.
 - **The `WIDTH 300` screen-width surface itself.** Once the error aborts
   correctly, `LINLEN` is never written; whether `WIDTH`'s *valid* domain matches

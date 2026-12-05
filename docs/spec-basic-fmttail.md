@@ -45,7 +45,7 @@ occurs at **0** other main-ROM sites, so there is nothing to share.
 
 🟢 **AND A GATE MADE IT FREE.** The first cut cost 1 byte and `redundant-load-check`
 went **REAL red on the serial retry** — not a flake — naming
-`basic/format.asm:73` as a dead load, because `skip_spaces` **already returns
+`basic/format.asm exc_name` as a dead load, because `skip_spaces` **already returns
 `A = (HL)`**. Dropping the reload put page 1 back to 358 B, so four divergences
 close for nothing. 🎯 The gate knew a calling contract that the code being
 written did not, which is the whole point of asserting contracts rather than

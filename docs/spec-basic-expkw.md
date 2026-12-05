@@ -12,12 +12,12 @@ carried three claims, and the measurement refutes all three:
 
 1. *"`float-acceptance` → `reg.C.if_skip_over_float`, likely the `$0E`/`ELSE`
    class"* — it is neither the `$0E` class nor `tok_skip`'s float stride
-   (`tokskip-body.inc:36` strides `$1D` correctly) nor `if_skip_to_else`. And it
+   (`tokskip-body.inc tok_skip` strides `$1D` correctly) nor `if_skip_to_else`. And it
    is **not about floats**: the same line with an integer literal breaks
    identically ([characterization §1.2](expkw-msx1-characterization.md)).
 2. *"`logicops-acceptance` → 50 rows, all `EQV`/`IMP`, which are genuinely
    unimplemented, a recommended future slice"* — `EQV`/`IMP` landed in `ef098e9`
-   at 156/156 (`basic/expr.asm:148`, `lg_eqv`/`lg_imp`). Of the 49 failing rows
+   at 156/156 (`basic/expr.asm lg_eqv`, `lg_eqv`/`lg_imp`). Of the 49 failing rows
    **every one contains `EQV` and none fails on `IMP` alone.**
 3. *"two unrelated standing failures"* — **one defect.** `ELSE` and `EQV` are the
    only two reserved words in the language that begin with `E`, and the literal

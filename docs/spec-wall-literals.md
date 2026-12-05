@@ -7,7 +7,7 @@ New gate: `make wall-literal-check` ([`tools/check_wall_literals.py`](../tools/c
 
 Both halves check out.
 
-* [`tools/gen_resident_abi.py:86`](../tools/gen_resident_abi.py:86) now reads
+* [`tools/gen_resident_abi.py low_ceiling`](../tools/gen_resident_abi.py) now reads
   `syms.get("__MEAS_LOW_END", LOW_CEILING_FALLBACK)`. The `0x3FE5` is gone; only
   a `0x4000` page-1 fallback remains, and it is documented as always-fatal.
 * [`tools/wall_assertion_check.py`](../tools/wall_assertion_check.py) states its
@@ -51,7 +51,7 @@ describe a rule the gate does not run — the same shape as the defect being fix
 
 [`probes/basic/basic_probe_cas_verbs.py`](../probes/basic/basic_probe_cas_verbs.py)
 bound `STRSCR = 0xE360`. The build resolves `STRSCR` to **`$E26D`**
-([`basic/sysvars.inc:1570`](../basic/sysvars.inc:1570), `RVDESC + 3`); `$E360` was
+([`basic/sysvars.inc STRSCR`](../basic/sysvars.inc), `RVDESC + 3`); `$E360` was
 its address before the string-engine S3 low-region re-layout (`17b9878`), and the
 hand copy never followed. `$E26D..$E36D` is the buffer, so the probe was reading
 **243 bytes into it** instead of at its `[len][bytes]` header.
@@ -103,10 +103,10 @@ Measured on a VG-8020 with the ceiling moved (`CLEAR 200,&HD000` vs `&HC000`),
 | `$F676` | `$8001` | `$8001` | BASIC text base = **TXTTAB** ✅ was right |
 
 🎯 **The correct addresses were already written down in this repo.**
-[`basic/sysvars.inc:1528`](../basic/sysvars.inc:1528) and
-[`docs/sysvar-rehoming-decisions.md:210`](sysvar-rehoming-decisions.md:210) both
+[`basic/sysvars.inc CAS_IN_MODE`](../basic/sysvars.inc) and
+[`docs/sysvar-rehoming-decisions.md "❌ REJECT-GROUP — two, and the group argument is the whole reason"`](sysvar-rehoming-decisions.md) both
 name `MEMSIZ $F672` / `STKTOP $F674` / `FRETOP $F69B`, and
-[`:918`](../basic/sysvars.inc:918) gives the chain `… ARYTAB $F6C4 <= STREND $F6C6`.
+[`:918`](../basic/sysvars.inc) gives the chain `… ARYTAB $F6C4 <= STREND $F6C6`.
 Nothing compared the probe's copies to them. The probe's own prose block
 disagreed even with the code beside it — it said `STREND $F692` above
 `STREND = 0xF693`.
@@ -144,9 +144,9 @@ wide, while its own comment says `(2)`. Three downstream rows inherited it.
 | `GFX_SARGN` | `$E41E` | `$E41C` |
 | `GFX_SFLAGS` | `$E41F` | `$E41D` |
 
-And [`:2615`](../basic/sysvars.inc:2615) told a reader siting a host buffer that
+And [`:2615`](../basic/sysvars.inc) told a reader siting a host buffer that
 basic-core RAM "tops out at STRSCR `$E360..$E380`" — **wrong twice**: `STRSCR` is
-`$E26D..$E36D` per [`:1481`](../basic/sysvars.inc:1481) *in the same file*, and it
+`$E26D..$E36D` per [`:1481`](../basic/sysvars.inc) *in the same file*, and it
 is not the top; the `GFX_PSTK`/`GFX_D*` block above runs to `$E55F`, 512 B higher.
 The real cap is `$E560`, and it is build-enforced (`IF GFX_G8V + 2 > $E560`).
 Another [[two-sections-of-one-doc-disagreed]].

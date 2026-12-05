@@ -437,7 +437,7 @@ Both moves are this slice's own, and neither gate's verdict changed (0 escapes,
   `check_tenant_closure.py` and its absolute counts differ from the tool's by a
   seed-handling offset, so **it accounts for 17 of the 18 and the residual was not
   chased**. Stated rather than rounded off.
-* **the spawn site +1** is [`tests/test_wildcard.py:65`](../tests/test_wildcard.py:65),
+* **the spawn site +1** is [`tests/test_wildcard.py build`](../tests/test_wildcard.py),
   the second `pasmo` call added by §6.6 when `name_cmp`'s test was re-pointed at the
   `$0000`-based sub image. Classified `EXEMPT` (list literal, no `-machine`), which is
   why "require a guard" stays at 95.

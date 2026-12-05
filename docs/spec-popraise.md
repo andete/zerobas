@@ -28,7 +28,7 @@ raising drops out of the sweep instead of leaving a stale verdict behind.
 **16 tails.** Two things the first cut got wrong, both caught rather than shipped:
 
 * **A `pop` directly after a `push` is a MOVE, not a discard.** `push ix / pop hl`
-  at [`basic/missing.asm:509`](../basic/missing.asm) was counted as a discard.
+  at [`basic/missing.asm sw_absent`](../basic/missing.asm) was counted as a discard.
   A move has a reader; a discard by definition does not. Fixed, and it is the
   distinction the whole class rests on.
 * **The first pricing counted only the pops.** An aliased-away tail that is
@@ -125,7 +125,7 @@ tails are dead"; the truth was "this arm cannot see them."
 `stmt_error` and `fp_runtime_error` are *not* interchangeable, even though §5
 shows `stmt_error` funnels a pending FPERR into `fp_runtime_error` anyway.
 `stmt_error` additionally stores **`ERRMARK` = `$DD`**, and that cell has a
-reader: [`basic/missing.asm:576`](../basic/missing.asm) loads it to decide
+reader: [`basic/missing.asm els_tc_common`](../basic/missing.asm) loads it to decide
 "no operand was parsed". Merging the two chains would save 4 B and change that.
 Rejected on the reader, not on a hunch.
 
@@ -139,10 +139,10 @@ Rejected on the reader, not on a hunch.
 
   | member | region | call sites | verdict |
   |---|---|---|---|
-  | `ela_err` | page 1 | 1× `jp` (arrays.asm:849) | **free — 5 B, SHIPPED** |
-  | `ee_synerr_pop` | LOW | 2× `jr` (arrays.asm:601, 707) | pinned; 4 B − 2 B = +2 B |
-  | `ex_let_err` | page 1 | 2× `jr` (interp.asm:639, 675) | pinned; 3 B − 2 B = +1 B |
-  | `ems_err_pop2` | LOW | 2× `jr` (str-engine.asm:1059, 1063) | pinned — it is the canonical |
+  | `ela_err` | page 1 | 1× `jp` (arrays.asm@49c7969:849) | **free — 5 B, SHIPPED** |
+  | `ee_synerr_pop` | LOW | 2× `jr` (arrays.asm@49c7969:601, 707) | pinned; 4 B − 2 B = +2 B |
+  | `ex_let_err` | page 1 | 2× `jr` (interp.asm `ex_let`, 675) | pinned; 3 B − 2 B = +1 B |
+  | `ems_err_pop2` | LOW | 2× `jr` (str-engine.asm `ems_close`, 1063) | pinned — it is the canonical |
 
   A `jr` caller **pins** its target next to itself: moving the body costs +1 B at
   every such site, which eats most of a 3–4 B body. Only `ela_err` is reached

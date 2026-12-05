@@ -57,7 +57,7 @@ was discarded rather than trusted, and the readings above come from the
 
 ## `name.ex5` — the mechanism, and four hypotheses refuted
 
-`els_tc_common` (`basic/missing.asm:562`) is where `fname_expr` sends a non-string
+`els_tc_common` (`basic/missing.asm els_tc_common`) is where `fname_expr` sends a non-string
 operand, and it does **not** simply raise 13:
 
     xor a / ld (ERRMARK),a

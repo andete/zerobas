@@ -53,7 +53,7 @@ class TestPlacement(unittest.TestCase):
         p, A = setup({"main.asm": MAIN})
         self.assertEqual(A.errors, [])
         d, = by_kind(A, "depth")              # on a comment line: the next instruction
-        self.assertEqual((d.addr, d.value, d.where, d.line), (0x1003, 2, "f+3", "main.asm:5"))
+        self.assertEqual((d.addr, d.value, d.where, d.line), (0x1003, 2, "f+3", "main.asm:5"))   # NOT-A-CITATION
         self.assertIn("the caller pops it", d.why)
         i, = by_kind(A, "inline")             # on a label line: the routine
         self.assertEqual(i.addr, 0x1004)

@@ -51,7 +51,7 @@ the **keyboard matrix** on a fixed emulated-time schedule. Two failure modes:
    tip it (the false `OPEN LEN=` failure; `probe-inject-idea`).
 2. **Swallowed Enter** — a ~45-char line takes ~8 emulated s to type char-by-char;
    a fixed 3 s Enter gap fires mid-type, the line echoes but never executes (the
-   F3 S3b `varptr` flake, `basic_probe_float_vars.py:253`).
+   F3 S3b `varptr` flake, `probes/basic/basic_probe_float_vars.py@2b540cf:253`).
 
 Both are properties of the *matrix-scan* delivery path, not the ROM. One boot per
 case also spawns one openMSX process per case (~0.7 s wall each under
@@ -93,7 +93,7 @@ no mid-type Enter. Published contract, no disasm:
 - `GETPNT $F3FA` / `PUTPNT $F3F8` — read/write cursors (empty when equal)
 
 Reference implementation to lift: the `__inj` Tcl proc in
-`probes/disk/disk_probe_getput.py:114` (proven on C-BIOS **and** CF-3300, both
+`probes/disk/disk_probe_getput.py build_tcl` (proven on C-BIOS **and** CF-3300, both
 zerobas and reference machines). Constraint: **line + CR ≤ 40 bytes**.
 
 **Long lines (>40 bytes) split into a stored program.** Every over-cap line in
@@ -161,7 +161,7 @@ def run_batch(machine, cases, *, cf3300=False, step=None, timeout=...) -> list[s
   clear "needs TXTTAB fallback" error until that's built).
 - **Machine-agnostic prompt handling:** reference closes with `Ok`, zerobas with
   `zb>` — the existing `screen_tail` / echo-match conventions
-  (`basic_probe_float_vars.py:330`) move into the shared module.
+  (`probes/lib/omsx_repl.py screen_tail`) move into the shared module.
 - **Reuse over rebuild:** lift `__inj`, `__hex_v`, throttle-off boot, the
   `renderer none` invocation from getput; keep `omsx_run.py` as-is (the
   `--bp`/state-capture core stays the crunch/BLOAD path).

@@ -19,11 +19,11 @@ The candidate [`deferblind-scout-2026-08-23.md`](deferblind-scout-2026-08-23.md)
 `TRAPSVC` (`basic/sysvars.inc`) is *"count of live SERVICING entries == depth of
 the service stack"*. Reading `basic/traps.asm`:
 
-* `check_traps` **increments** it on dispatch (`traps.asm:369`), after pushing a
+* `check_traps` **increments** it on dispatch (`traps.asm check_traps`), after pushing a
   `[GSP-after-frame-push:2][idx:1]` record onto `TRAPSTK`;
 * `trap_return_check` — reached **only** from `ex_return` — is the sole
-  **decrementer** (`traps.asm:421`) **and** the sole writer of the entry's
-  `ZTS_SERVICING -> ZTS_ON` auto-resume (`traps.asm:431`);
+  **decrementer** (`traps.asm trap_return_check`) **and** the sole writer of the entry's
+  `ZTS_SERVICING -> ZTS_ON` auto-resume (`traps.asm trap_return_check`);
 * `ct_find` fires an entry only when its state is **exactly `ZTS_ON`**.
 
 So a handler left by any door other than `RETURN` should leave its entry
@@ -282,7 +282,7 @@ rows, 3 clean builds). Predictions written before the matrix:
 **ALL PASS**. `7942cc20` / `34bb8554` / `031184d9` before and after.
 
 ⚠️ `kwsweep`'s `DIVERGENT=1` is `csrlin`, the documented probe artifact
-(`TODO-done.md:1152 (T-A88F7F)`) — pre-existing, and it cannot be this slice's: no source file
+(`TODO-done.md "✅ `AUTO` / `RENUM` / `LLIST` — the STATEMENT half, CLOSED 2026-08-06 by"`) — pre-existing, and it cannot be this slice's: no source file
 changed and all three images are byte-identical to `b8a8137`.
 
 **Walls, read from this run's `make basic-reloc` (2026-08-23, `b8a8137`), not
@@ -540,7 +540,7 @@ machine where the stack **is**. MSX publishes the answer, so on 2026-09-04
 (`scratchpad/ctlstack_probe.py`) the inference was replaced by a reading.
 
 The system variables are documented (MSX2 Technical Handbook / MSX Assembly Page
-`map.grauw.nl`; already named in `basic/sysvars.inc:951` and `:1561`) and BASIC
+`map.grauw.nl`; already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) and BASIC
 can `PEEK` them: `MEMSIZ` `$F672`, `STKTOP` `$F674`, `STREND` `$F6C6`,
 `FRETOP` `$F69B`.
 
@@ -714,9 +714,9 @@ recursion → `Out of memory` on all three, deffn slice). That is unbounded
 recursion, which every machine must refuse. This is *finite* nesting three deep,
 which both references take in their stride, and it had never been asked.
 
-**The cause is in our own source, not inferred:** `basic/deffn.asm:192` guards a
+**The cause is in our own source, not inferred:** `basic/deffn.asm fn_call` guards a
 nested FN's live-prefix save against `FN_STK_FLOOR` = `$F200`
-(`basic/sysvars.inc:3453`), and `SP` starts at C-BIOS's `$F380` — **384 usable
+(`basic/sysvars.inc FN_STK_FLOOR`), and `SP` starts at C-BIOS's `$F380` — **384 usable
 bytes** for every nested save plus the evaluator's own frames. The comment there
 already says it: *"this machine's Z80 stack is a few hundred bytes"*.
 

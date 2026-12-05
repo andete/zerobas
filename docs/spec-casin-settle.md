@@ -53,7 +53,7 @@ missing file. It printed `MATCH -- full two-block file round-trip closed`.
 
 ## 4. `bios_probe_casin` printed the opposite of its own finding, and exited 0
 
-The recorded fact ([tape/docs/tape-internals.md:66](../tape/docs/tape-internals.md#L66)):
+The recorded fact ([tape/docs/tape-internals.md "2. The hardware model"](../tape/docs/tape-internals.md)):
 
 > PPI-B bit 7 sits *static* while PSG R14 bit 7 carries the FSK transitions.
 

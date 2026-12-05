@@ -51,7 +51,7 @@ all.
 
 ## 2. What is wrong, in one sentence
 
-* **`ex_for`** ([`basic/program.asm:1488`](../basic/program.asm)) — `call
+* **`ex_for`** ([`basic/files.asm ret_frame`](../basic/files.asm)) — `call
   is_letter` / `call upcase` / `ld (FOR_CUR),a` / `inc hl`: **one** byte of name,
   no suffix, no DEFtbl, and the frame it pushes has a **1-byte** variable field
   that `ex_next` compares with a single `cp c`.
@@ -131,8 +131,8 @@ field serves the match and the store.
 
 `var_name_key`'s `vnk_dollar` writes **`(VARTYPE)=8`** for a `$` suffix — byte
 for byte a default-double `A`. Five comments in this tree exist to warn readers
-about that lie (`basic/arrays.asm:535`, `:604`, `:654`, `basic/missing.asm:429`,
-`basic/expr.asm:1851`). **This slice changes it to `DEFTBL_STR`**, the code the
+about that lie (`basic/arrays.asm ary_errmap`, `ed_done`, `ee_lp`, `basic/missing.asm sw_operand`,
+`basic/expr.asm ev_f_varptr`). **This slice changes it to `DEFTBL_STR`**, the code the
 *same cell* already carries for a DEFSTR'd unsuffixed name:
 
 ```
@@ -304,7 +304,7 @@ the honest choices were "relocate" or "6 nested loops instead of 8". `f.dep8` is
 the row that makes that a measurement rather than a preference.
 
 ⚠️ **AND THE FREE-RAM WINDOW IS ONE BYTE SMALLER THAN THE TREE SAYS.**
-`basic/sysvars.inc:3003` reads *"`$EA39..$EAFF` free"*; D-LPTVERB took `$EA39`
+`basic/sysvars.inc FCH_RECLENS` reads *"`$EA39..$EAFF` free"*; D-LPTVERB took `$EA39`
 for `LPTPOS` and the comment was never updated. The real window is
 **`$EA3A..$EAFF`** (198 B) and this slice corrects the comment as well as using
 it. 110 B remain after the FOR stack.
@@ -353,11 +353,11 @@ side effect is a scored row rather than a silent behaviour change
 
 ### 5.5 The `FOR` stack is emptied through its SYMBOL, so the move is free
 
-`clear_vars` ([`basic/vars.asm:1018`](../basic/vars.asm)) resets `FSP` with `ld
+`clear_vars` ([`basic/vars.asm clear_vars`](../basic/vars.asm)) resets `FSP` with `ld
 hl,FOR_STK` — cold boot, `RUN`, `NEW` and `CLEAR`, the four sites D-DIR-2
 established. Nothing anywhere hardcodes `$E070`. The one place the old address is
 written down is a **docstring** in
-[`probes/basic/basic_probe_direct_ctrl.py:21`](../probes/basic/basic_probe_direct_ctrl.py)
+[`probes/basic/basic_probe_direct_ctrl.py@5b03856:21`](../probes/basic/basic_probe_direct_ctrl.py)
 (*"57456 after any RUN"*), which this slice updates.
 
 ---

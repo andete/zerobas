@@ -75,7 +75,7 @@ records it as a known-unobservable case, not a pass/fail assertion.
 
 **The pixel RMW lives in the page-0 tenant** ([sub/graphics.asm](sub/graphics.asm)),
 extended from G1's single self-test into a **selector-dispatched** entry (arc D5, the
-`fatprim`/`dirverb` pattern — [sub/equates.inc:98](sub/equates.inc)). `SUBROM_IDX_
+`fatprim`/`dirverb` pattern — [basic/sysvars.inc `SUBROM_IDX_SCANSTMT`](basic/sysvars.inc)). `SUBROM_IDX_
 GRAPHICS = 8` is unchanged; `graphics_selftest` becomes `graphics_tenant`, which
 reads `GFX_OP` and dispatches:
 
@@ -98,7 +98,7 @@ primitive) needs exactly this home.
 
 **What stays resident** (like `ex_sound`/`ex_play`): the token dispatch, the
 coordinate/color **expression evaluation** (`eval`/`get_int16_checked` are resident,
-[basic/interp.asm:1619](basic/interp.asm)), the `STEP`/`(`/`,`/`)` syntax walk, the
+[basic/interp.asm `get_int16_checked`](basic/interp.asm)), the `STEP`/`(`/`,`/`)` syntax walk, the
 `SCREEN 2`-mode precheck, and the error raises (`raise_error` is resident). The
 resident stub marshals a small param block and issues one `subrom_call`.
 
@@ -137,11 +137,11 @@ correctness because no ISR writes this color byte — only the display reads it.
 a later measurement shows otherwise we widen the guard; flagged, not assumed.)
 
 **3.4 Default color / `PRESET`:**
-- `PSET (x,y)` with `c` omitted → `c = FORCLR` ([basic/sysvars.inc:107](basic/sysvars.inc),
+- `PSET (x,y)` with `c` omitted → `c = FORCLR` ([basic/sysvars.inc `FORCLR`](basic/sysvars.inc),
   `$F3E9`); §11.3 pinned (omitted → `$D4`, i.e. fg = 13 = FORCLR after `COLOR 13`).
 - `PRESET (x,y),c` behaves **exactly** like `PSET (x,y),c` (§11.3: `PRESET(0,0),6`
   → `$80`/`$64` = `PSET,c`).
-- `PRESET (x,y)` with `c` omitted → `c = BAKCLR` ([basic/sysvars.inc:108](basic/sysvars.inc),
+- `PRESET (x,y)` with `c` omitted → `c = BAKCLR` ([basic/sysvars.inc `BAKCLR`](basic/sysvars.inc),
   `$F3EA`). Since bg is usually the group's low nibble, the omitted-`c` `PRESET`
   normally hits branch 3 (clear the bit) — which is the "erase the pixel" intent.
 
@@ -191,10 +191,10 @@ parse_coord:            ; HL = cursor after the verb token; on return DE=x, ...=
 
 - **`STEP` is relative to the last-referenced point** `GRPACX/GRPACY` (§11.5:
   `PSET(10,20):PSET STEP(5,5)` → (15,25); negative STEP verified). `STEP_TOKEN=$DC`
-  and its kwtable entry already exist ([basic/kwtable.inc:131](basic/kwtable.inc)) —
+  and its kwtable entry already exist ([basic/kwtable.inc `kwtable`](basic/kwtable.inc)) —
   G2 only adds *handling* in the coordinate walk, no new token.
 - **`>int16 → ERR 6 (Overflow)`** is raised **inside** `get_int16_checked`
-  ([basic/interp.asm:1621](basic/interp.asm), `fac_to_int_strict` → `check_fperr_
+  ([basic/interp.asm `get_int16_checked`](basic/interp.asm), `fac_to_int_strict` → `check_fperr_
   only`), *before* any clip decision — matching §11.4 (`(32768,0)`/`(−32769,0)` →
   ERR 6). `get_byte_arg` is **not** usable here (it raises ERR 5 on negatives/>255,
   but a coordinate of −1 or 300 is a *legal, silently-ignored* value — §11.4).
@@ -203,7 +203,7 @@ parse_coord:            ; HL = cursor after the verb token; on return DE=x, ...=
   **not** drawn at the edge). The range test `0 ≤ x ≤ 255 ∧ 0 ≤ y ≤ 191` decides
   plot-vs-no-op — **resident** (G2-c): skip the plot `subrom_call` on a no-op, which
   also guarantees the tenant only ever sees in-range pixels, so `gfx_calc_addr`'s
-  "no carry into H" preconditions (y≤191, x≤255 — [sub/graphics.asm:176](sub/graphics.asm))
+  "no carry into H" preconditions (y≤191, x≤255 — [sub/graphics.asm@7f72aa5:176](sub/graphics.asm))
   hold by construction.
 - **BUT the last-referenced point still moves on a no-op — MEASURED (G2-d,
   RESOLVED).** VG-8020 capture: `PSET(10,20):PSET(300,100)` leaves `GRPACX/GRPACY =
@@ -218,7 +218,7 @@ parse_coord:            ; HL = cursor after the verb token; on return DE=x, ...=
   correct and unchanged. Kept as a pointer rather than reworded away, because a
   retired claim that simply vanishes is invisible on the next grep (`bf0dab5`).
   ~~Precheck `(SCRMOD)==2` resident (`SCRMOD`,
-  [basic/screen.asm:125](basic/screen.asm)); else `raise_error` with ERR 5.~~
+  [basic/screen.asm@c0fc46b:125](basic/screen.asm)); else `raise_error` with ERR 5.~~
   The test is the same; its **position** is not. Measured on both references:
   the mode is refused **after** the mandatory coordinate has resolved and after
   the work-area write, and **before** the optional colour —
@@ -240,9 +240,9 @@ drawn and a no-op `PSET` write `GXPOS/GYPOS/GRPACX/GRPACY` to the resolved
 `POINT` is a **function** token (`$ED`, single-byte like `BASE`/`VARPTR`), so it
 dispatches in the expression evaluator, not the statement loop: add
 `cp POINT_TOKEN / jp z,ev_f_point` in the `IF ROM_BASE < $4000` function block of
-[basic/expr.asm:546](basic/expr.asm) (beside `ERR`/`ERL`/`INSTR`). **Cursor
+[basic/expr.asm `ev_f`](basic/expr.asm) (beside `ERR`/`ERL`/`INSTR`). **Cursor
 caution:** the expression evaluator walks with **IX** (`ev_f_var` uses `ix+0`,
-[basic/expr.asm:577](basic/expr.asm)), not the statement `HL` — the POINT stub must
+[basic/expr.asm `ev_f_var`](basic/expr.asm)), not the statement `HL` — the POINT stub must
 parse its `(x,y)` on the evaluator's cursor and return a numeric FAC. This is the
 one structural difference from the PSET/PRESET stubs and a real bug-surface (guard
 the cursor across the `subrom_call`, the `ex_play` `push/pop hl` lesson but for IX).
@@ -302,7 +302,7 @@ reusing it for `GFX_OP=2` made the marshalling *observable*. `POINT` therefore
 has its own pair, `GFX_PTX/GFX_PTY` — the one op in the block whose parameters
 must not be a work-area cell.
 
-These are the standard MSX work-area addresses ([basic/sysvars.inc:68](basic/sysvars.inc)),
+These are the standard MSX work-area addresses ([basic/sysvars.inc `GXPOS`](basic/sysvars.inc)),
 the same faithfulness choice as the audio arc's VCB cells. Whether they are written
 resident (the stub already has x/y in registers) or by the tenant (which computes
 `P`/`M`) is an implementation detail; recommend **resident writes GXPOS/GYPOS/GRPAC**
@@ -311,7 +311,7 @@ computes them) — but the tenant is page-0 and these are page-2/3 RAM, always m
 so either works. Pin at implementation.
 
 **Own-design scratch — the G2 param block** (marshalling): appended to the
-`GFX_*` block ([basic/sysvars.inc:86](basic/sysvars.inc), the probe-only high-scratch
+`GFX_*` block ([basic/sysvars.inc `GFX_DJ`](basic/sysvars.inc), the probe-only high-scratch
 region `$C1xx`, or a dedicated repack-free cell — decide at implementation from the
 live free-RAM map, the G1 discipline). Fields: `GFX_OP` (1, already exists),
 `GFX_X` (2, target x), `GFX_Y` (2, target y), `GFX_C` (1, resolved color 0..15),
@@ -328,9 +328,9 @@ these). Add token equates to [basic/sysvars.inc](basic/sysvars.inc) and rows to
 
 | Keyword | Token | Kind | Dispatch site |
 |---|---|---|---|
-| `PSET` | `$C2` | statement | `interp.asm` `IF ROM_BASE<$4000` block ([basic/interp.asm:268](basic/interp.asm)) |
+| `PSET` | `$C2` | statement | `interp.asm` `IF ROM_BASE<$4000` block ([basic/interp.asm `exec_stmt`](basic/interp.asm)) |
 | `PRESET` | `$C3` | statement | same |
-| `POINT` | `$ED` | function | `expr.asm` `IF ROM_BASE<$4000` fn block ([basic/expr.asm:546](basic/expr.asm)) |
+| `POINT` | `$ED` | function | `expr.asm` `IF ROM_BASE<$4000` fn block ([basic/expr.asm `ev_f`](basic/expr.asm)) |
 
 Collision check (done): no existing equate uses `$C2`/`$C3`/`$ED`; neighbors are
 `BEEP=$C0`, `PLAY=$C1`, `SOUND=$C4`, `VPOKE=$C6`, `BASE=$C9` ([basic/sysvars.inc](basic/sysvars.inc)),
@@ -338,7 +338,7 @@ and `STEP=$DC`/`VARPTR=$E7` on the function side. Capture the three tokens black
 (stored-line crunch, the shape of a throwaway spike_sound_token.py that was
 never committed — not in the repo) as the §8 build
 step before asserting them — the `SOUND`-token-`$C2`-guess-was-wrong discipline
-([basic/sysvars.inc:330](basic/sysvars.inc)); note `$C2` is precisely the value that
+([basic/sysvars.inc `COS_TOKEN`](basic/sysvars.inc)); note `$C2` is precisely the value that
 wrong guess used, so **re-verify** rather than trust the arc-spec table.
 
 ---

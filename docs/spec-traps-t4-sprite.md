@@ -55,7 +55,7 @@ edge trap.** While two sprites overlap it fires every frame, indefinitely. This 
 the opposite of T2's STRIG (a level that is edge-detected against a shadow) and
 unlike T3's KEY (a delivery event) — and it makes T4 *cheaper* than both, because
 **there is no edge shadow to keep and no seed decision to make** (contrast the long
-seed rationale at [`program.asm:470`](../basic/program.asm)).
+seed rationale at [`program.asm es_set`](../basic/program.asm)).
 
 ### 1.2 The cadence is bounded by the STATEMENT-BOUNDARY rate, not only by frames
 
@@ -198,11 +198,11 @@ and `Q5`/`Q6` (`ON SPRITE GOSUB:POKE&HD004,77` / `ON STOP GOSUB:POKE&HD004,77`)
 both wrote **77**, proving the reference's parser stops cleanly at the missing line
 reference rather than swallowing the rest of the statement.
 
-**T1 ships `ON STOP GOSUB` (no line) → ERR 2.** [`program.asm:1341`](../basic/program.asm)
+**T1 ships `ON STOP GOSUB` (no line) → ERR 2.** [`basic/trapstmt.asm ex_on_stop`](../basic/trapstmt.asm)
 does `jp nc,trap_syntax` where the reference accepts the form and **clears the
 handler slot** (§1.4). T2 and T3 already get this right — `ex_on_strig`
-([`program.asm:1424`](../basic/program.asm)) and `ex_on_key`
-([`program.asm:1557`](../basic/program.asm)) both do `jr c,…store` / `ld de,0` — so
+([`basic/program.asm@7ef1919:1424`](../basic/program.asm)) and `ex_on_key`
+([`basic/program.asm@7ef1919:1557`](../basic/program.asm)) both do `jr c,…store` / `ld de,0` — so
 this is T1-only, and it was measured, not inferred from the source. Fix: give
 `ex_on_stop` the same shape (≈ +2 B, §7). **In scope for T4** — the parse surface
 T4 adds is the same routine, and shipping T4 correct while its identical sibling
@@ -269,7 +269,7 @@ The miss row is the control: hit and miss disagreeing is what makes the reading
 worth anything.
 
 **Provenance:** `STATFL` `$F3E7` is a **published MSX work-area address** (already
-declared at [`sysvars.inc:685`](../basic/sysvars.inc) and already what zerobas's
+declared at [`sysvars.inc STATFL`](../basic/sysvars.inc) and already what zerobas's
 `VDP(8)` returns), *not* a C-BIOS internal. The arc spec's worry that option (a)
 "depends on a BIOS internal — weak provenance" does not survive contact: reading a
 documented system variable that the interrupt handler is *specified* to maintain is
@@ -284,7 +284,7 @@ reference ROM ([[no-reference-rom-disasm]] is untouched).
 ## 3. Where the poll lives — page 1, and why the T3 argument does NOT carry over
 
 `event_poll` is main **page-1** resident (`$5ADA`), reached through `htimi_guard`
-([`subromcall.asm:97`](../basic/subromcall.asm)), which **skips the frame entirely**
+([`subromcall.asm htimi_guard`](../basic/subromcall.asm)), which **skips the frame entirely**
 when a sub-ROM page-1 tenant owns page 1. T3 could not accept that and put
 `keytrap.asm` in the low region, because a skipped frame **leaks an undiverted
 keystroke into `KEYBUF`** — a correctness divergence, not a deferral.
@@ -337,7 +337,7 @@ documented deviation rather than pretended away.
 
 Nothing new. T4 uses the arc's existing `ZTRAP` machinery unchanged:
 
-- **entry `ZTI_SPRITE` = 2**, already allocated in [`sysvars.inc:1125`](../basic/sysvars.inc);
+- **entry `ZTI_SPRITE` = 2**, already allocated in [`sysvars.inc ZTI_SPRITE`](../basic/sysvars.inc);
 - **priority falls out for free.** `check_traps` scans ascending and `ZTI_SPRITE`
   (2) sits between STOP (1) and STRIG 0 (3) — exactly the arc spec's §5 enum order.
   No priority work, no scan-direction change (contrast T3's reversed KEY band);
@@ -388,7 +388,7 @@ discipline `event_poll`'s own `push af` fast-out documents.
   the last time this arc assumed sharing was cheaper it was wrong by 11 B in the
   other direction, and the *duplicated* variant shipped.
 - **`SPRITE ON|OFF|STOP`** — promote `spr_noop`
-  ([`graphics.asm:690`](../basic/graphics.asm)) from the D-G7-4 no-op. The token
+  ([`graphics.asm@7ef1919:690`](../basic/graphics.asm)) from the D-G7-4 no-op. The token
   discrimination **already exists** there (it tests `ON_TOKEN`/`OFF_TOKEN`/
   `STOP_TOKEN` and branches to a shared `inc hl` / `jp exec_stmt`); the promotion
   replaces those three branch targets with the `ex_stop` shape —

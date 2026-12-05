@@ -18,7 +18,7 @@ D-ARR-B commit were filed under the wrong cause.
 
 ## 1. There is no cap to match — and it holds to 120
 
-`MAXDIM = 4` ([`basic/sysvars.inc:1544`](../basic/sysvars.inc:1544)) is a slice-1
+`MAXDIM = 4` ([`basic/sysvars.inc@66a7e48:1544`](../basic/sysvars.inc)) is a slice-1
 implementation cap, recorded in [`spec-basic-arrays.md`](spec-basic-arrays.md)
 §9.1 Q-9b as the disposition `>MAXDIM subscripts → Subscript out of range` —
 **chosen, written down, and never measured.**
@@ -105,7 +105,7 @@ not a passing row, it is an unexploded one.**
 > target #9.
 
 The D-ARR-B commit filed `cap-64`/`cap-100` under "MAXDIM=4". They are not.
-`LINEMAX = 96` ([`basic/sysvars.inc:760`](../basic/sysvars.inc:760)) against the
+`LINEMAX = 96` ([`basic/sysvars.inc LINEMAX`](../basic/sysvars.inc)) against the
 reference's 254 is a divergence of its own, already documented as an
 *Input-length caveat* in
 [`spec-basic-arrays-slice4a-string-heap.md`](spec-basic-arrays-slice4a-string-heap.md),

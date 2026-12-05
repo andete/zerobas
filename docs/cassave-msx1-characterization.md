@@ -60,7 +60,7 @@ defect wearing two rows.** The two references agree on every one of the twenty.
 CF-3300. That promotes §3.2's reading from one machine's behaviour to the MSX1
 rule, which is the bar a change to a **shipped save format** has to clear.
 
-zerobas writes `$D3` and its own [`basic/save.asm:12`](../basic/save.asm:12)
+zerobas writes `$D3` and its own [`basic/save.asm@fca8799:12`](../basic/save.asm)
 documents that as intended (*"SAVE "CAS:F" -> tape tokenised"*). The document is
 wrong, not merely the code.
 

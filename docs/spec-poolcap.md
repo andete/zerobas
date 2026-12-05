@@ -108,7 +108,7 @@ free where the references need ≤46 for the same expression, so **one extra cha
 of roughly a temp remains**.
 
 The next site is named, not guessed: `str_concat` snapshots **both** operands into
-owned temps ([`basic/str-engine.asm:1435`](../basic/str-engine.asm:1435), *"Both
+owned temps ([`basic/str-engine.asm ev_f_instr`](../basic/str-engine.asm), *"Both
 a$ and b$ are snapshotted into their OWN owned temp"*). For `X$+X$` that is
 20 + 20 transient on top of the 40 B result. Here `keep` does not help — both
 operands are *variables*, not temps — so closing the rest means re-reading the

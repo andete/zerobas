@@ -18,7 +18,7 @@ un-updated pin is how a fixed row goes back to looking normal.
 T-B42E11 closed "the face for a non-string filename" by measuring SIX verbs
 (OPEN/KILL/SAVE/LOAD/BLOAD/FILES). Its own plan named THREE — OPEN, KILL and
 **NAME** — and NAME is not among the six. `ex_name` calls `fname_expr` twice
-(basic/files.asm:1567, 1586), so it inherits the fix structurally; what is
+(basic/files.asm `fdcc_clear`, 1586), so it inherits the fix structurally; what is
 unmeasured is whether it SAYS so.
 
 🔴 AND THE COMMENT ABOVE THE SECOND CALL STILL NAMES THE PRE-FIX FACE:

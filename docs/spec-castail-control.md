@@ -15,7 +15,7 @@ control the whole run was discarded: **33 printed, 0 scored**.
 A knife is *supposed* to break things. A battery that reads any control failure as
 a broken instrument cannot score one.
 
-🎯 **`basic_probe_namspc.py:1036` already had the right rule and is the precedent:**
+🎯 **`basic_probe_namspc.py main` already had the right rule and is the precedent:**
 
 > ONLY A REFERENCE CAN SAY THE APPARATUS IS BROKEN. A control that fails on `zb`
 > is a finding and is scored below like any other row.

@@ -161,12 +161,12 @@ what was tried and ruled out, for whoever picks this up next.
   distinct new PCs entered), but it immediately returns **EOF (`A=$01`)**
   instead of delivering data — `BDOS_BYTESLEFT` reads `0` at this point.
   Root cause: `BDOS_BYTESLEFT`/`BDOS_RECIDX` (the state `bdos_seqread`
-  depends on) are seeded ONLY by `bdos_open` (`disk/driver.asm:433-483`,
+  depends on) are seeded ONLY by `bdos_open` (`disk/driver.asm@4c2831f:433-483`,
   our OWN internal FOPEN, used when there is no real DOS kernel) and by
-  `bdos_rdblk` (`disk/driver.asm:593-646`, the boot-loader's own local
+  `bdos_rdblk` (`disk/driver.asm@4c2831f:593-646`, the boot-loader's own local
   reseed for `$27` RDBLK). **Neither ever runs for a real kernel-driven
   `$0F` FOPEN in the DOS-boot scenario** — that path goes through
-  `fopen_fill_body` (`disk/fat.asm:1114+`, wired to veneer `$4462`, M21a),
+  `fopen_fill_body` (`disk/fat.asm gdpb_popdone+`, wired to veneer `$4462`, M21a),
   which by its own documented scope ("owns ONLY +14(high)..+31" of the FCB)
   deliberately does NOT touch `BDOS_BYTESLEFT`/`BDOS_RECIDX` or call
   `fat_open` to re-prime the iterator. So `bdos_seqread` has no valid state
@@ -262,7 +262,7 @@ BDOSX3 run (correctly `--arm-check-addr 0x0102 --arm-check-val 0x03`
 anchored — the BDOSX3 fingerprint byte from its own compiled `.com`, NOT
 reused from BDOSX/BDOSX2/BDOSX0's different values) shows exactly ONE
 page-1 entry-PC during the whole `$17` call: `$4392`. That address falls
-mid-body inside `fdc_rd_n1`/`fdc_rd_n2` (disk/driver.asm:206-219, the
+mid-body inside `fdc_rd_n1`/`fdc_rd_n2` (disk/driver.asm@b977c7f:206-219, the
 low-level FDC read-status error decoder — `EQU`s bracket it at `fdc_rd_n1
 $438C` / `fdc_rd_n2 $4395`), entirely unrelated to file rename or directory
 mutation. This is the same NOP-slide/coincidental-landing signature as

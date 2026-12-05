@@ -96,19 +96,19 @@ negation. Every shift in the tree was read; the subject of each is named below.
 
 | site | subject | `$8000` reachable? | verdict |
 |---|---|---|---|
-| `sub/graphics.asm:3335` | `g8_wrshifted`: VRAM base address `>> B` for a VDP register | no — VRAM addresses are `$0000..$3FFF` | not a candidate; no negate feeds it |
-| `sub/playparse.asm:504` | `PLAY` dotted-note addend, seeded from `12000/tl` (always positive) | no | not a candidate |
-| `sub/tkfloat.asm:781` | `srl b` — digit count `PC/2`, 8-bit | n/a | not a 16-bit shift |
-| `tape/tape.asm:488` | tape amplitude `7*sum/16`, sum of unsigned samples | no | not a candidate |
-| `disk/fat.asm:213, 362` | `cluster >> 1` (FAT12 `cluster*3/2`) | no — cluster numbers are unsigned | not a candidate |
-| `disk/fat.asm:1165` | `ceil(filesize/128)` record count | no | not a candidate |
-| `disk/kernel.asm:475, 1820, 2371` | `cluster >> 1` | no | not a candidate |
-| `disk/kernel.asm:778` | 32-bit `DE:HL >>= 7` file size | no | not a candidate |
-| `disk/kernel.asm:1041` | `cluster >> 1` | no | not a candidate |
-| `disk/kernel.asm:1329` | `(target_size+511) >> 9` sector count | no | not a candidate |
-| `disk/kernel.asm:1662, 1998` | `K >> 7` record count | no | not a candidate |
-| `disk/kernel.asm:2467, 2478` | `BDOS_SRCHIDX >> 4` directory sector offset | no | not a candidate |
-| `basic/fat.asm:303`, `disk/driver.asm:40,111`, `disk/fat.asm:222,371`, `disk/kernel.asm:484,1236,1764-7,1829,2380,2727,3121-2` | 8-bit `srl a` / `srl b`, unsigned | n/a | not 16-bit |
+| `sub/graphics.asm g8_wrshifted` | `g8_wrshifted`: VRAM base address `>> B` for a VDP register | no — VRAM addresses are `$0000..$3FFF` | not a candidate; no negate feeds it |
+| `sub/playparse.asm pgf_dot` | `PLAY` dotted-note addend, seeded from `12000/tl` (always positive) | no | not a candidate |
+| `sub/tkfloat.asm tkf_emit_mantissa` | `srl b` — digit count `PC/2`, 8-bit | n/a | not a 16-bit shift |
+| `tape/tape.asm tapion_avg` | tape amplitude `7*sum/16`, sum of unsigned samples | no | not a candidate |
+| `basic/fat-prim-body.inc fat_next_cluster, 362` | `cluster >> 1` (FAT12 `cluster*3/2`) | no — cluster numbers are unsigned | not a candidate |
+| `disk/fat.asm@15b53bf:1165` | `ceil(filesize/128)` record count | no | not a candidate |
+| `disk/kernel.asm@15b53bf:475, 1820, 2371` | `cluster >> 1` | no | not a candidate |
+| `disk/kernel.asm@15b53bf:778` | 32-bit `DE:HL >>= 7` file size | no | not a candidate |
+| `disk/kernel.asm@15b53bf:1041` | `cluster >> 1` | no | not a candidate |
+| `disk/kernel.asm wrblk_shrink` | `(target_size+511) >> 9` sector count | no | not a candidate |
+| `disk/kernel.asm@15b53bf:1662, 1998` | `K >> 7` record count | no | not a candidate |
+| `disk/kernel.asm dsm_shr, 2478` | `BDOS_SRCHIDX >> 4` directory sector offset | no | not a candidate |
+| `basic/fat.asm@15b53bf:303`, `disk/driver.asm@15b53bf:40,111`, `disk/fat.asm@15b53bf:222,371`, `disk/kernel.asm@15b53bf:484,1236,1764-7,1829,2380,2727,3121-2` | 8-bit `srl a` / `srl b`, unsigned | n/a | not 16-bit |
 
 **Every disk, tape and FAT shift in the tree is on a genuinely unsigned
 quantity and none of them is preceded by a negate.** That is the answer to
@@ -118,14 +118,14 @@ quantity and none of them is preceded by a negate.** That is the answer to
 
 | site | routine | fed by | verdict |
 |---|---|---|---|
-| `sub/graphics.asm:2970/2584` | `gdrw_sc_pos` | `gdrw_negate_hl` (the `$8000` arm added by D-DSCALE) | **fixed, 2026-08-11** |
-| `sub/graphics.asm:2981/2595` | `gdrw_sc_neg` | `gdrw_negate_hl` | **fixed, 2026-08-11** |
-| `sub/graphics.asm:649` | `gfx_bres_init` | `gfx_abs16` | §4.1 — reachable, **correct** (unsigned consumer) |
-| `sub/fp_pow.asm:159` | `fpw_lp` | *nothing* — `MATH_N` is built from decimal digits | §4.4 — reachable, **correct by construction** |
+| `sub/graphics.asm gdrw_sc_pos, gdo_c` | `gdrw_sc_pos` | `gdrw_negate_hl` (the `$8000` arm added by D-DSCALE) | **fixed, 2026-08-11** |
+| `sub/graphics.asm gdrw_sc_neg, gdo_s` | `gdrw_sc_neg` | `gdrw_negate_hl` | **fixed, 2026-08-11** |
+| `sub/graphics.asm gbi_fin` | `gfx_bres_init` | `gfx_abs16` | §4.1 — reachable, **correct** (unsigned consumer) |
+| `sub/fp_pow.asm fpw_no_mul` | `fpw_lp` | *nothing* — `MATH_N` is built from decimal digits | §4.4 — reachable, **correct by construction** |
 
 ### 3.3 The only `sra` in the tree
 
-`sub/fp_exp.asm:327/329/331` — `HL := n8 >> 3` **arithmetic**. An arithmetic
+`sub/fp_exp.asm@15b53bf:327/329/331` — `HL := n8 >> 3` **arithmetic**. An arithmetic
 right shift has no fixed-point problem: at `$8000` it yields `$F000` = −4096,
 and −32768/8 = −4096 exactly, so floor and truncate-toward-zero agree. **Not a
 candidate.** Worth recording that this is the one place in 51 301 lines where
@@ -135,7 +135,7 @@ the signed shift was written as a signed shift.
 
 ## §4 The negate half: 15 sites
 
-### 4.1 `gfx_abs16` (`sub/graphics.asm:742`) — 6 consumers, all unsigned
+### 4.1 `gfx_abs16` (`sub/graphics.asm gfx_abs16`) — 6 consumers, all unsigned
 
 `gfx_abs16($8000)` returns `HL=$8000, A=$FF`. This is **already asserted** as
 the expected answer by an existing host unit-test row
@@ -150,7 +150,7 @@ contract is deliberate, not accidental.
 | `gfx_cross_ge0:1463/1467/1475/1479` | `gfx_mul16u`, magnitudes compared with `sbc`+CF (unsigned) | **no** — same bounded domain | out of domain |
 
 The `LINE` route is reachable **and slow**: 32768 masked plot steps.
-`probes/basic/basic_probe_graphics.py:338-191` says so in as many words and
+`probes/basic/basic_probe_graphics.py phase_c` says so in as many words and
 deliberately chose a one-pixel span (`LINE(-32768,0)-(-32767,0)`) to stay off
 that edge — so the `dmaj = $8000` case is *knowingly* untested at the probe
 layer. It is cheap at the **host unit-test layer**, which calls
@@ -160,18 +160,18 @@ layer. It is cheap at the **host unit-test layer**, which calls
 
 | site | routine | `$8000` reachable? | verdict |
 |---|---|---|---|
-| `sub/graphics.asm:1099` | `gfx_circ_bvec_nudge` — applies a sign to a rounded magnitude | no — magnitude is `round(r*QTAB/256)`, `r <= 255` | out of domain |
-| `sub/graphics.asm:1166` | `gcbv_y` — screen convention `Vy = -(sin component)` | no — same bound | out of domain |
-| `sub/graphics.asm:1381` | `gfx_circ_scale`'s re-negate | no — same bound | out of domain |
-| `sub/graphics.asm:1551/1559` | `gfx_neg16_bc` / `gfx_neg16_de` | callers are the circle/arc vectors, same bound | out of domain |
-| `sub/graphics.asm:2535` | `gdrw_negate_hl` | **yes** — this is the D-DSCALE site | **fixed** |
+| `sub/graphics.asm@15b53bf:1099` | `gfx_circ_bvec_nudge` — applies a sign to a rounded magnitude | no — magnitude is `round(r*QTAB/256)`, `r <= 255` | out of domain |
+| `sub/graphics.asm@15b53bf:1166` | `gcbv_y` — screen convention `Vy = -(sin component)` | no — same bound | out of domain |
+| `sub/graphics.asm gfx_circ_scale` | `gfx_circ_scale`'s re-negate | no — same bound | out of domain |
+| `sub/graphics.asm gfx_neg16_bc, gfx_neg16_de` | `gfx_neg16_bc` / `gfx_neg16_de` | callers are the circle/arc vectors, same bound | out of domain |
+| `sub/graphics.asm gdrw_negate_hl` | `gdrw_negate_hl` | **yes** — this is the D-DSCALE site | **fixed** |
 
 ⚠️ The four "out of domain" verdicts above all rest on the **same** stated
 bound — `r <= 255`, written in the `gfx_circ_scale` header as
 "Bounded-domain: `|v|*ASPS` assumed `<=65535` (true for `|v|<=255`…)". That is
 one assumption doing four rows' work, and it is an *overflow* bound, not a
 `$8000` bound. `CIRCLE(0,0),32768` is already a probe row
-(`basic_probe_graphics.py:562`, `ovf_radius`) so the domain is enforced
+(`basic_probe_graphics.py phase_e`, `ovf_radius`) so the domain is enforced
 somewhere; this sweep did not re-derive where. **Filed as a residual, not
 closed.**
 
@@ -215,7 +215,7 @@ this sweep priced becomes necessary exactly when the overflow is fixed.
 > construction — and this sweep already had the fact written down one bullet
 > above the conclusion it did not draw.
 
-### 4.3 `abs16` (`basic/float-arith.asm:1598`) — the int-arithmetic magnitude
+### 4.3 `abs16` (`basic/float-arith.asm abs16`) — the int-arithmetic magnitude
 
 `abs16($8000)` returns `HL=$8000, A=$80`, same fixed point. Four callers, and
 **three of them already have an explicit `$8000` escape**:
@@ -227,7 +227,7 @@ this sweep priced becomes necessary exactly when the overflow is fixed.
 | `sdivmod_mag:1995/2000` ← `signed_div_de_bc` | `\` | yes (`-32768\-1`) | `32768` (spec §10.4, pinned) | **correct**: explicit `DE == $8000 && sign positive → widen_uint_to(32768) → round_and_finalize` |
 | `sdivmod_mag` ← `signed_mod_de_bc` | `MOD` | remainder magnitude can never be 32768 | — | **unreachable, by the remainder bound** |
 
-`evmc_abs` (`basic/expr.asm:1479`) is a fifth member of the family and carries
+`evmc_abs` (`basic/expr.asm evconv_pack_same_type`) is a fifth member of the family and carries
 the **same** escape verbatim for `ABS(-32768%)` → `32768`.
 
 **So the tree contains the `$8000` promotion, written out three times, at `*`,
@@ -237,9 +237,9 @@ the **same** escape verbatim for `ABS(-32768%)` → `32768`.
 
 | site | routine | `$8000` reachable? | verdict |
 |---|---|---|---|
-| `sub/fp_exp.asm:299` | `DE := \|n8\|`, then `widen_uint_to`, then the sign poked to `$80` | if `n8 = $8000` | **correct**: `$8000` widens **unsigned** to 32768, sign negative → −32768, the original value |
-| `sub/fp_log.asm:260` | `DE := \|e'\|`, identical shape | if `e' = $8000` | **correct**, same reason |
-| `sub/fp_pow.asm:159` | `MATH_N` halved by a **logical** shift | **yes** — `combine_pow` sets `n := \|y\|` as a **uint16, 32768 representable**, built by `dig_to_word` from decimal digits with **no negation at all** | **correct by construction**; `(-1)^-32768` = 1 is pinned in the `combine_pow` header, `(-1)^32768` is Illegal function call |
+| `sub/fp_exp.asm@15b53bf:299` | `DE := \|n8\|`, then `widen_uint_to`, then the sign poked to `$80` | if `n8 = $8000` | **correct**: `$8000` widens **unsigned** to 32768, sign negative → −32768, the original value |
+| `sub/fp_log.asm flog_not_negone` | `DE := \|e'\|`, identical shape | if `e' = $8000` | **correct**, same reason |
+| `sub/fp_pow.asm fpw_no_mul` | `MATH_N` halved by a **logical** shift | **yes** — `combine_pow` sets `n := \|y\|` as a **uint16, 32768 representable**, built by `dig_to_word` from decimal digits with **no negation at all** | **correct by construction**; `(-1)^-32768` = 1 is pinned in the `combine_pow` header, `(-1)^32768` is Illegal function call |
 
 `combine_pow`'s asymmetric bound (32767 if `y>=0`, **32768** if `y<0`) is the
 fourth place in the tree that knows about `$8000`.
@@ -248,17 +248,17 @@ fourth place in the tree that knows about `$8000`.
 
 | site | routine | `$8000` reachable? | verdict |
 |---|---|---|---|
-| `basic/print.asm:368` | `print_number`: `HL = -value = magnitude`, then `div10` | **yes**, `PRINT` of any int16 | **correct**: `div10` is unsigned, `$8000` → "32768" behind a `'-'` → `-32768` |
-| `basic/printusing.asm:252` | `pu_fmt_int`, same shape, same `div10` | yes | **correct**, same reason |
-| `basic/input.asm:373` | `INPUT` numeric-field parse: `DE = 0 - DE` | only if the field's digits reached 32768 | **correct**: negating an unsigned 32768 gives exactly `$8000` = −32768 |
-| `sub/strheap.asm:2131` | `VAL`-family int parse: `HL = -DE` | same | **correct**, same reason |
+| `basic/print.asm pn_neg` | `print_number`: `HL = -value = magnitude`, then `div10` | **yes**, `PRINT` of any int16 | **correct**: `div10` is unsigned, `$8000` → "32768" behind a `'-'` → `-32768` |
+| `basic/printusing.asm pu_fmt_int` | `pu_fmt_int`, same shape, same `div10` | yes | **correct**, same reason |
+| `basic/input.asm@15b53bf:373` | `INPUT` numeric-field parse: `DE = 0 - DE` | only if the field's digits reached 32768 | **correct**: negating an unsigned 32768 gives exactly `$8000` = −32768 |
+| `sub/strheap.asm svp_fin` | `VAL`-family int parse: `HL = -DE` | same | **correct**, same reason |
 
 These four are the reverse direction: a *positive* 32768 magnitude negated
 *into* `$8000`, which is the one place the fixed point is the right answer.
 
 ### 4.6 The one negate with no `$8000` guard — `ev_f_neg`
 
-`basic/expr.asm:738`, unary minus:
+`basic/expr.asm ev_f_neg`, unary minus:
 
 ```
 ev_f_neg:
@@ -539,12 +539,12 @@ existing `test_graphics.py`).
 
 ## §6 Explicitly out of scope, named rather than omitted
 
-* **8-bit `neg`, 3 sites** — `basic/float-arith.asm:621` (`fp_add`'s alignment
-  shift amount, range 1..126), `sub/fp_rnd.asm:424`, `disk/driver.asm:540`.
+* **8-bit `neg`, 3 sites** — `basic/float-arith.asm fp_add` (`fp_add`'s alignment
+  shift amount, range 1..126), `sub/fp_rnd.asm frnd_zpad`, `disk/driver.asm bsr_partial`.
   The 8-bit fixed point is `$80` = −128, a different value; none of the three
   subjects can reach it (the first is bounded by the ±63 dexp range). Listed so
   the next reader does not have to re-derive that they were considered.
-* **32-bit quantities** — only one exists (`disk/kernel.asm:778`, a file size)
+* **32-bit quantities** — only one exists (`disk/kernel.asm@15b53bf:778`, a file size)
   and it is unsigned.
 * **`probes/` and `scratchpad/` `.asm`** — inside the 97 files scanned, zero
   matches, not shipped.

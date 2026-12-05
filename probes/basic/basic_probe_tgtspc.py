@@ -22,15 +22,15 @@ THING THIS PROBE'S DENOMINATOR OWES. `TODO.md` and
 `grep -n "call\\s*tgt_parse\\b" basic/` says **EIGHT** `call tgt_parse`
 instructions, from **NINE** statement surfaces:
 
-  ex_next       basic/program.asm:1665   `NEXT`
-  ex_read       basic/program.asm:1845   `READ`
-  inpc_vloop    basic/input.asm:102      console `INPUT`, NUMERIC arm
-  inpc_vstr     basic/input.asm:127      console `INPUT`, STRING arm
-  inpc_line     basic/input.asm:200      `LINE INPUT`
-  ex_mid_stmt   basic/str-engine.asm:1014 `MID$(<var>,n,m) = <expr>`
-  inp_readvar   basic/files.asm:708      `INPUT #n` / `LINE INPUT #n`
-  tgt_parse_fld basic/field.asm:201      -> `FIELD ... AS` (field.asm:288)
-                                         -> `LSET`/`RSET`  (field.asm:384)
+  ex_next       basic/program.asm `nx_head`   `NEXT`
+  ex_read       basic/program.asm `exr_lp`   `READ`
+  inpc_vloop    basic/input.asm `inpc_vloop`      console `INPUT`, NUMERIC arm
+  inpc_vstr     basic/input.asm `inpc_vstr`      console `INPUT`, STRING arm
+  inpc_line     basic/input.asm `inpc_line`      `LINE INPUT`
+  ex_mid_stmt   basic/str-engine.asm@4c2831f:1014 `MID$(<var>,n,m) = <expr>`
+  inp_readvar   basic/files.asm `inp_readvar`      `INPUT #n` / `LINE INPUT #n`
+  tgt_parse_fld basic/field.asm@4c2831f:201      -> `FIELD ... AS` (basic/field.asm@4c2831f:288)
+                                         -> `LSET`/`RSET`  (field.asm `lrset_common`)
 
 The filed list ("READ, console INPUT, LINE INPUT, MID$(...)=, FIELD, LSET/RSET
 and files.asm") is seven OTHER surfaces and forgot to count `ex_next`, the site
@@ -124,7 +124,7 @@ CASES = [
     ("t.ctl",     "tok", False, ['1 NEXT A(1)'], []),
     ("t.spc",     "tok", False, ['1 NEXT A (1)'], []),
 
-    # === 1. NEXT — ex_next (basic/program.asm:1665) =========================
+    # === 1. NEXT — ex_next (basic/program.asm `nx_head`) =========================
     ("n.ctl",     "run", False, ['FOR A=1 TO 2', 'NEXT A(1)',
                                  'PRINT"[OK]"'], []),
     ("n.spc",     "run", False, ['FOR A=1 TO 2', 'NEXT A (1)',
@@ -135,7 +135,7 @@ CASES = [
     ("n.spcoob",  "run", False, ['FOR A=1 TO 2', 'NEXT A (99)',
                                  'PRINT"[OK]"'], []),
 
-    # === 2. READ — ex_read (basic/program.asm:1845) =========================
+    # === 2. READ — ex_read (basic/program.asm `exr_lp`) =========================
     # `PRINT A;A(1)` names WHICH cell took the value: the scalar or the element.
     # A site that read the space as "scalar A, then junk" cannot print ` 0  7 `.
     ("r.ctl",     "run", False, ['DATA 7', 'DIM A(3)', 'READ A(1)',
@@ -151,7 +151,7 @@ CASES = [
     ("r.spcoob",  "run", False, ['DATA 7', 'DIM A(3)', 'READ A (9)',
                                  'PRINT"[OK]"'], []),
 
-    # === 3. console INPUT — inpc_vloop / inpc_vstr (basic/input.asm:102,127) =
+    # === 3. console INPUT — inpc_vloop / inpc_vstr (basic/input.asm `inpc_vloop`, `inpc_vstr`) =
     ("i.ctl",     "run", False, ['DIM A(3)', 'INPUT A(1)',
                                  'PRINT"[";A;A(1);"]"'], ["7"]),
     ("i.spc",     "run", False, ['DIM A(3)', 'INPUT A (1)',
@@ -160,13 +160,13 @@ CASES = [
     ("i.spcstr",  "run", False, ['DIM A$(3)', 'INPUT A$ (1)',
                                  'PRINT"[";A$(1);"]"'], ["HI"]),
 
-    # === 4. LINE INPUT — inpc_line (basic/input.asm:200) =====================
+    # === 4. LINE INPUT — inpc_line (basic/input.asm `inpc_line`) =====================
     ("l.ctl",     "run", False, ['DIM A$(3)', 'LINE INPUT A$(1)',
                                  'PRINT"[";A$(1);"]"'], ["HI"]),
     ("l.spc",     "run", False, ['DIM A$(3)', 'LINE INPUT A$ (1)',
                                  'PRINT"[";A$(1);"]"'], ["HI"]),
 
-    # === 5. MID$(...)= — ex_mid_stmt (basic/str-engine.asm:1014) ==============
+    # === 5. MID$(...)= — ex_mid_stmt (basic/str-engine.asm@4c2831f:1014) ==============
     ("m.ctl",     "run", False, ['DIM A$(3)', 'A$(1)="HELLO"',
                                  'MID$(A$(1),1,2)="XY"',
                                  'PRINT"[";A$(1);"]"'], []),
@@ -181,7 +181,7 @@ CASES = [
     ("m.trail",   "run", False, ['A$="HELLO"', 'MID$(A$ ,1,2)="XY"',
                                  'PRINT"[";A$;"]"'], []),
 
-    # === 6. INPUT #n — inp_readvar (basic/files.asm:708) — DISK BASIC ========
+    # === 6. INPUT #n — inp_readvar (basic/files.asm `inp_readvar`) — DISK BASIC ========
     ("f.ctl",     "run", True,  ['OPEN"TS.TXT"FOR OUTPUT AS #1', 'PRINT#1,"HI"',
                                  'CLOSE#1', 'DIM A$(3)',
                                  'OPEN"TS.TXT"FOR INPUT AS #1', 'INPUT#1,A$(1)',
@@ -192,7 +192,7 @@ CASES = [
                                  'INPUT#1,A$ (1)',
                                  'CLOSE#1', 'PRINT"[";A$(1);"]"'], []),
 
-    # === 7. FIELD — tgt_parse_fld <- ex_field (field.asm:288) — DISK BASIC ===
+    # === 7. FIELD — tgt_parse_fld <- ex_field (basic/field.asm@36a107e:288) — DISK BASIC ===
     ("d.ctl",     "run", True,  ['DIM A$(3)', 'OPEN"TS.DAT"AS #1',
                                  'FIELD#1,10 AS A$(1)', 'CLOSE#1',
                                  'PRINT"[OK]"'], []),
@@ -200,7 +200,7 @@ CASES = [
                                  'FIELD#1,10 AS A$ (1)', 'CLOSE#1',
                                  'PRINT"[OK]"'], []),
 
-    # === 8. LSET/RSET — tgt_parse_fld <- lrset_common (field.asm:384) ========
+    # === 8. LSET/RSET — tgt_parse_fld <- lrset_common (field.asm `lrset_common`) ========
     #     ex_lset and ex_rset fall into ONE parse site, so one pair covers both.
     ("s.ctl",     "run", True,  ['DIM A$(3)', 'OPEN"TS.DAT"AS #1',
                                  'FIELD#1,10 AS A$(1)', 'LSET A$(1)="HI"',

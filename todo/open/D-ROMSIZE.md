@@ -174,7 +174,7 @@
       $75A5 tail) have single-digit slack before their next pin, measured
       2026-10-15 -- 🔴 BUT THOSE PINS, AND THE ONES INSIDE THE 793 B RUN AT $4910,
       ARE MOSTLY NOT REAL. A read-only room brief (2026-10-15, after S10.D) found,
-      and disk/fat.asm:378-391 confirms, that $4919 .. $4C25 are FOURTEEN BARE
+      and disk/fat.asm `bb_dirio` confirms, that $4919 .. $4C25 are FOURTEEN BARE
       `ds` POSITION ASSERTS with no code between them -- the `jp k_49xx` veneers
       went with D-FATENG (06c7574c, 2026-09-18: "position assertions survive,
       code goes") and each `k_49xx` is a lone `ret` near $7835. The drafting

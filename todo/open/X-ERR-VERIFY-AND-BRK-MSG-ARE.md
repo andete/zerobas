@@ -1,7 +1,7 @@
 - [ ] 🔴 **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES,
       AND THEY ARE BLOCKED FOR TWO DIFFERENT REASONS.** Filed 2026-08-02 by
       D-MSGMIGRATE §6.2/§6.3, which measured both and declined both.
-      * `err_verify` (8 B): `verify_error` ([`basic/cload.asm:580`](../../basic/cload.asm:580))
+      * `err_verify` (8 B): `verify_error` ([`basic/cload.asm cig_eof`](../../basic/cload.asm))
         is `ld hl,err_verify / jp print_msg` with **no `ld (ERRFLG),a`**. Adding
         one costs 5 B to save 8 -- a net 3 B not worth taking blind, because it
         also makes `PRINT ERR` read 20 after a `CLOAD?` mismatch, which is an

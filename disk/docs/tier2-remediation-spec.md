@@ -16,7 +16,7 @@ spec first" (2026-07-04).
 - **V1 — Vacuous gate.** The committed BDOSX3 capture (`--at 0x0333`, un-armed) fires occurrence
   #1 of `$0333` during BOOT at **t=0.31 s**, ~20 s before the `\rBDOSX3\r` keys (t=20) load the
   program. Result: "0/293 bytes differ" — a hollow PASS comparing COMMAND.COM idle state. The
-  arm-gate that prevents this (`_capture_arm`, [disk_probe_diff.py:247](../../probes/disk/disk_probe_diff.py:247))
+  arm-gate that prevents this (`_capture_arm`, [disk_probe_diff.py `_capture_arm`](../../probes/disk/disk_probe_diff.py))
   is opt-in and NO `build_bdosx*_disk.py` emits it. The Tier-B "6/6 converged" baseline's
   capture rows are therefore not testing the exercised surface.
 - **V2 — Live create-file regression in `main`.** The SAME BDOSX3 capture, honestly armed
@@ -103,7 +103,7 @@ past-EOF random I/O, rename-collision) — resume after remediation; any hardwar
   p0_env_tab is now ENTIRELY below the window → every DATA entry reads back correctly (the old
   $7FB7 straddle + its "tolerated garbage" reasoning is retired).
 - **B2. Correct the window declaration + guard.** Update `equates.inc` and the
-  [runtime.asm](../../disk/runtime.asm:706) guard to the TRUE window bounds, and turn the
+  [runtime.asm](../../disk/runtime.asm) guard to the TRUE window bounds, and turn the
   build-time assert into one that fails if ANY executable/PINNED-data byte lands in the real
   window (not just past $7FB8).
   → **DONE.** equates.inc documents the ×8 mirror across $7F80–$7FBF; runtime.asm guard is now

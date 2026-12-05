@@ -44,7 +44,7 @@ from stock ROM ([memory: no-reference-rom-disasm]).
 
 | Piece | Slice | Notes |
 |---|---|---|
-| `PLAY_TOKEN` ($C1) statement dispatch | 2a | already captured, [`sysvars.inc:365`](../basic/sysvars.inc) |
+| `PLAY_TOKEN` ($C1) statement dispatch | 2a | already captured, [`sysvars.inc BASE_TOKEN`](../basic/sysvars.inc) |
 | Resident `ex_play` stub: parse `PLAY <str>[,<str>[,<str>]]`, eval each string arg, marshal (body-ptr, len)×3 to RAM | 2a | uses `str_eval` (§4) |
 | `IDX_PLAY_PARSE` tenant: MML → per-voice packet queue; set `MUSICF` last | 2a | the big code chunk; page-1 leaf |
 | GICINI-equiv init (zero queues, clear `MUSICF`, silence 3 tone channels) | 2a | first `PLAY` needs it (arc spec §3.E) |
@@ -122,7 +122,7 @@ differential.
 ## 4. Resident `ex_play` stub (main ROM, repack-only)
 
 Mirrors `ex_sound` + the PRINT string-item loop. Dispatched from
-[`interp.asm:262`](../basic/interp.asm) as `cp PLAY_TOKEN / jp z,ex_play`, inside
+[`interp.asm exec_stmt`](../basic/interp.asm) as `cp PLAY_TOKEN / jp z,ex_play`, inside
 the existing `IF ROM_BASE < $4000` block.
 
 ```
@@ -174,16 +174,16 @@ Key ABI facts (from the tenant survey):
 - **Marshal everything through page-3 RAM** — CALSLT clobbers all registers. The
   stub derefs each string's **body pointer** (not the descriptor) + length and
   writes them to a fresh `AUDIO_*` block in the `$E9xx` scratch region (the
-  `DISKOP_*` idiom, [`sysvars.inc:2549`](../basic/sysvars.inc)). String bodies live
+  `DISKOP_*` idiom, [`disk/equates.inc FWR_DIROFF`](../disk/equates.inc)). String bodies live
   in RAM (program text ≥ `TXTTAB`, or the string heap) — always visible to a page-1
   tenant, which keeps RAM pages 2–3 mapped.
 - **`subrom_call` ABI:** `IX = $4010 + 3*14`; CF=1 means *sub-ROM absent, no call
   made*; the tenant's real success/error rides back in `AUDIO_STATUS`
-  ([`subromcall.asm:39`](../basic/subromcall.asm), [`format.asm:131`](../basic/format.asm)).
-- **`str_eval`** ([`strvar.asm:22`](../basic/strvar.asm)): `HL` at operand → sets
+  ([`subromcall.asm subrom_call`](../basic/subromcall.asm), [`format.asm@4c2831f:131`](../basic/format.asm)).
+- **`str_eval`** ([`basic/strvar.asm@68ea437:22`](../basic/strvar.asm)): `HL` at operand → sets
   `STRPTR`→`[len][ptr]` descriptor (repack build), `VALTYP=1`, `CF=1` on success,
   advances `HL`; deref the body with `pu_deref_body`
-  ([`str-engine.asm:180`](../basic/str-engine.asm)). Errors are deferred → check
+  ([`str-engine.asm pu_deref_body`](../basic/str-engine.asm)). Errors are deferred → check
   `FPERR`/`check_expr_errors` at the statement boundary.
 
 ---

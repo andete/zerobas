@@ -78,8 +78,8 @@ old sentence was true of it.
 
 | span | file | bytes | verdict |
 |---|---|---|---|
-| `gfx_border_read` | [`sub/graphics.asm:2084`](../sub/graphics.asm:2084) | 24 | **orphaned by a bug fix** — superseded by `gfx_paint_read` (the VG-8020 fix; `tests/test_graphics.py:525` names the swap). **DELETE.** |
-| `fmt_menu_text` | [`basic/format-body.inc:118`](../basic/format-body.inc:118) | 16 | **DELIBERATE KEEP** — its own comment: "at its ORIGINAL position (do_format's era) … preserving the pre-eviction byte layout. Unused sub-side … but harmless — sub-ROM space is not tight". **ALLOWLIST.** |
+| `gfx_border_read` | [`sub/graphics.asm@4c2831f:2084`](../sub/graphics.asm) | 24 | **orphaned by a bug fix** — superseded by `gfx_paint_read` (the VG-8020 fix; `tests/test_graphics.py run_asm_paint` names the swap). **DELETE.** |
+| `fmt_menu_text` | [`basic/format-body.inc@d30ce03:118`](../basic/format-body.inc) | 16 | **DELIBERATE KEEP** — its own comment: "at its ORIGINAL position (do_format's era) … preserving the pre-eviction byte layout. Unused sub-side … but harmless — sub-ROM space is not tight". **ALLOWLIST.** |
 
 ⚠️ `gfx_border_read`'s removal has **doc debt attached**: three comments in
 `sub/graphics.asm` (lines 1592, 1724, 1842) still describe it as the live border
@@ -486,7 +486,7 @@ with its own `disk/fat.asm` defining its own `read_sector`; it includes nothing 
 `basic/`.
 
 A stale citation found on the way: the `fat_alloc_cluster` comment cited
-`field.asm:576/599` as its "HL is a real caller-read output" evidence. Those lines
+`basic/field.asm@ea917fb:576/599` as its "HL is a real caller-read output" evidence. Those lines
 are now D-LRVAR's `lrset_notfld`; the HL-reading callers live in
 `basic/randio-body.inc`, **on the sub side** — which is precisely why the main shim
 went callerless.

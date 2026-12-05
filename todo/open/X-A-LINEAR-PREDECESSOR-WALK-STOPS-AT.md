@@ -26,7 +26,7 @@
       real edge, a guessed False only keeps a phantom one).
       ✅ **AND IT WAS HIDING AN 11 B DEAD ROUTINE, NOW REMOVED.**
       `skip_to_eol`/`ste_done` (`basic/interp.asm`) survived the G4 line-editor
-      eviction as a SECOND COPY: `sub/lineedit.asm:738` defines its own and holds
+      eviction as a SECOND COPY: `sub/lineedit.asm rlb_more` defines its own and holds
       all EIGHT callers, while main's whole 50-file closure contained exactly one
       mention — `jr skip_to_eol` INSIDE THE ROUTINE'S OWN BODY. ⚠️ NOT the
       `IF SUB_BUILD` shape (fix 4, `disk_putword`, where deletion broke the build):

@@ -54,10 +54,10 @@ row is a weaker claim, and any slice acting on these rows inherits that.
 
 | site | file | verdict |
 |---|---|---|
-| `ex_mid_stmt` — `MID$(…)=` | [`basic/str-engine.asm:957`](../basic/str-engine.asm) | 🔴 diverges, **two references** |
-| `inp_readvar` — `INPUT #n` | [`basic/files.asm:702`](../basic/files.asm) | 🔴 diverges, one reference |
-| `ex_field` — `FIELD` | [`basic/field.asm:194`](../basic/field.asm) | 🔴 diverges, one reference |
-| `lrset_common` — `LSET`/`RSET` | [`basic/field.asm:283`](../basic/field.asm) | 🔴 diverges **via its FIELDed arm**, one reference |
+| `ex_mid_stmt` — `MID$(…)=` | [`basic/str-engine.asm@e797df6:957`](../basic/str-engine.asm) | 🔴 diverges, **two references** |
+| `inp_readvar` — `INPUT #n` | [`basic/files.asm inp_readvar`](../basic/files.asm) | 🔴 diverges, one reference |
+| `ex_field` — `FIELD` | [`basic/field.asm@e797df6:194`](../basic/field.asm) | 🔴 diverges, one reference |
+| `lrset_common` — `LSET`/`RSET` | [`basic/field.asm lrset_common`](../basic/field.asm) | 🔴 diverges **via its FIELDed arm**, one reference |
 
 All four do `var_str_type` → `var_name_key` → use the KEY, with no `(` peek — the
 same shape D-ARYLV fixed in the other four sites, and the same fix applies

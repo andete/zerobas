@@ -19,9 +19,9 @@ Three structural readings, all present on the commit that wrote that sentence:
 
 | # | reading |
 |---|---|
-| 1 | `("GET/PUT", "disk_probe_getput.py", [], "live")` is row 7 of the `REGISTRY` in [`probes/disk/diskbasic_acceptance.py:81`](../probes/disk/diskbasic_acceptance.py:81) |
-| 2 | that registry is exactly what [`Makefile:527`](../Makefile:527) `diskbasic-acceptance` dispatches |
-| 3 | a **second** registry row imports its openMSX driver — [`probes/disk/disk_probe_openlen.py:34`](../probes/disk/disk_probe_openlen.py:34), `from disk_probe_getput import run` |
+| 1 | `("GET/PUT", "disk_probe_getput.py", [], "live")` is row 7 of the `REGISTRY` in [`probes/disk/diskbasic_acceptance.py@53825bf:81`](../probes/disk/diskbasic_acceptance.py) |
+| 2 | that registry is exactly what [`Makefile diskbasic-acceptance`](../Makefile) `diskbasic-acceptance` dispatches |
+| 3 | a **second** registry row imports its openMSX driver — [`probes/disk/disk_probe_openlen.py@53825bf:34`](../probes/disk/disk_probe_openlen.py), `from disk_probe_getput import run` |
 
 Confirmed live:
 
@@ -285,7 +285,7 @@ measurement.**
 
 | | |
 |---|---|
-| estimate on file (D-LATCH §4bis.5, `TODO.md`, `Makefile:1266`) | **~3.5–4 h** |
+| estimate on file (D-LATCH §4bis.5, `TODO.md`, `Makefile lnblank-echo`) | **~3.5–4 h** |
 | measured, wall clock, `make repack-machine` included | **8 min 58 s** (07:54:20 → 08:03:18) |
 
 204 rows × 3 sides, boot-per-case — about 0.9 s per boot, which is what an

@@ -98,7 +98,7 @@ array**). Cases:
 
 Mapping to existing zerobas machinery — **no new error plumbing**:
 - Tier A → `jp stmt_error` (the existing lowercase-`syntax error` raiser,
-  interp.asm:376). **House-style deviation applies:** zerobas prints lowercase
+  interp.asm `stmt_error`). **House-style deviation applies:** zerobas prints lowercase
   `syntax error` where the VG-8020 prints `Syntax error` — the same documented
   divergence as every other zerobas syntax error (slice-1 `err_syntax`). So Tier
   A cases are **NOT** byte-for-byte differential-gateable; gate them against the
@@ -119,7 +119,7 @@ reached. Confirmed on the oracle (`erase.partial.A.first`, `erase.badname.first`
 
 ### 4.1 Main glue — `ex_erase` (basic/arrays.asm)
 
-Model on `ex_dim` (arrays.asm:289), minus the bound list. Unlike `ex_dim` it
+Model on `ex_dim` (arrays.asm@773e2e3:289), minus the bound list. Unlike `ex_dim` it
 does **not reject** a `$` name (DIM defers string arrays to slice 3); instead it
 **forces the array-lookup type to `1` (string)** for any string name so
 `ary_find` can never match a numeric descriptor → Tier-B IFC (§3, and the F1

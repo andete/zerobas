@@ -16,7 +16,7 @@ print", per machine, verbatim. It does not assert anything about zerobas.
 ## Why it did not exist before
 
 The tree had a standing policy against comparing message text to the reference.
-[`probes/basic/error_acceptance.py:24`](../probes/basic/error_acceptance.py:24)
+[`probes/basic/error_acceptance.py@7d60dd3:24`](../probes/basic/error_acceptance.py)
 states it outright:
 
 > Wording stays house-style (we don't copy MSX's verbatim text — so we DON'T
@@ -63,7 +63,7 @@ must read differently from `25`, or the walk is not tracking the table's end.
 | 26 | `Unprintable error` | `unprintable error` | control — differs from 25 ✅ |
 
 🔴 **ERR 17 is `Can't CONTINUE`, not `Can't continue`.** The table in
-[`docs/spec-basic-error-handling.md:199`](spec-basic-error-handling.md:199) —
+[`docs/spec-basic-error-handling.md "4. The MSX error-code table"`](spec-basic-error-handling.md) —
 sourced from the *published* MSX-BASIC language reference, grade B — says
 `Can't continue`. It is wrong about the case. **This is the whole argument for
 measuring rather than transcribing**: a grade-B source got the one thing wrong
@@ -168,7 +168,7 @@ page 1** — which is where the wall is, and also where the carve is.
 |---|---|
 | `err_too_complex` `$283C` · `err_out_of_str` `$2857` · `msg_redo` `$307F` · `msg_extra` `$3090` · `err_subscript` `$3D05` · `err_redim` `$3D17` · `err_illegal_fn_arr` `$3D2B` · `err_mem_arr` `$3D2E` · `err_syntax` `$3D37` · `err_no_resume` `$3D93` | `err_type_mismatch` `$425D` · `err_fp_divzero` `$42A6` · `err_illegal_fn` `$42B7` · `err_resume_noerr` `$42BA` · `err_unprintable` `$4377` · `err_line` `$4452` · `err_verify` `$6697` · `brk_msg` `$76BB` · `msg_phrase_tab` `$771D` · `err_cont` `$779C` · `err_mem` `$77F3` · `err_noret` `$7A0E` · `err_nofor` `$7A1C` · `err_data` `$7A5C` · `err_missing_operand` `$7D9F` · `err_input_pastend` `$7F75` · `err_seq_only` `$7F84` · `err_bad_filemode` `$7F98` · `err_linebuf_overflow` `$7FA2` · `err_overflow` `$7FAE` · `err_bad_filenum` `$7FDC` · `err_file_notopen` `$7FE8` |
 
-⚠️ **Doc debt found in passing:** [`basic/main.asm:385`](../basic/main.asm:385)
+⚠️ **Doc debt found in passing:** [`basic/list.asm err_notopen_raise`](../basic/list.asm)
 claims `err_bad_filenum`/`err_file_notopen` are "LOW REGION". The symbol table
 says `$7FDC`/`$7FE8` — **page 1**. The comment describes the placement at the
 time it was written; the R1 rebalance moved them. Not corrected here (that is a
@@ -176,7 +176,7 @@ time it was written; the R1 rebalance moved them. Not corrected here (that is a
 
 ## 5. What the phrase encoder does and does not constrain
 
-The escapes ([`basic/sysvars.inc:3916`](../basic/sysvars.inc:3916)) deliberately
+The escapes ([`basic/sysvars.inc@8aa2e55:3916`](../basic/sysvars.inc)) deliberately
 **exclude the leading letter**, precisely so `"Illegal"`/`"illegal"` and
 `"Out of"`/`"out of"` could share a phrase while each message kept its own case:
 

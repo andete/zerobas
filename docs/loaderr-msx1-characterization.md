@@ -32,7 +32,7 @@ Stored programs, `RUN`, read off the screen.
 
 Uniform, on both axes: the reference **raises** an ERR with a line number and
 **stops**; zerobas **prints** a lowercase string and **carries on**.
-[`basic/bload.asm:207`](../basic/bload.asm:207) `load_error` is `TAPIOF`, an
+[`basic/bload.asm load_error`](../basic/bload.asm) `load_error` is `TAPIOF`, an
 `ERRMARK` byte, `print_msg`, **`ret`** — no ERR code, no line number, no
 `ON ERROR` trap.
 
@@ -69,7 +69,7 @@ and not a rename. It is the reason §4 is a design question rather than an edit.
 
 ## 4. Why this is not a jump-target swap — stated by the source itself
 
-[`basic/cload.asm:840`](../basic/cload.asm):
+[`basic/cload.asm cig_eof`](../basic/cload.asm):
 
 > 🔴 THE CONTRACT IS STATED ON THIS ROUTINE'S OWN EXITS, NOT INSIDE
 > `load_error`. `load_error` is `jp`ed to from ~50 sites across
@@ -82,7 +82,7 @@ silently delete every one of those resumes.
 
 So the fix is per-arm, and the arms are themselves conflated:
 
-* `oo_fail` ([`basic/files.asm:347`](../basic/files.asm)) is OPEN's single
+* `oo_fail` ([`basic/files.asm@a242cf7:347`](../basic/files.asm)) is OPEN's single
   post-claim failure exit, and its own comment says it covers **not found /
   dir-full / mount / I-O error**.
 * `dpl_err` ([`basic/cload.asm`](../basic/cload.asm)) is the same for

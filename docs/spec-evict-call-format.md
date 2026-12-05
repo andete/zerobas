@@ -87,8 +87,8 @@ The S2b implementation agent proposed evicting `CALL FORMAT` as a *"clean page-0
 Shape-B tenant, all callees main-page-1-only."* **That classification is WRONG**, traced
 this session:
 
-* `do_format` (basic/format.asm) calls `write_sector` (basic/fat.asm:106), which tail-
-  calls `dskio_calslt` (fat.asm:61) → **`call CALSLT` ($001C)** — a **page-0 BIOS** entry.
+* `do_format` (basic/format.asm) calls `write_sector` (disk/driver.asm `write_sector`), which tail-
+  calls `dskio_calslt` (fat.asm@5838f03:61) → **`call CALSLT` ($001C)** — a **page-0 BIOS** entry.
 * Per the tenant playbook §2, a **page-0 tenant runs with slot-0 page-0 (BIOS + low
   region) switched OUT** — so `CALSLT` is invisible. `write_sector` **cannot run from a
   page-0 tenant.** The agent checked callee *file locations*, not the *page-visibility*
@@ -104,8 +104,8 @@ So `do_format` straddles both pages: **neither pure tenant shape works.** The de
 
 ## 1. What `CALL FORMAT` is (in-tree survey)
 
-* `basic/format.asm` (254 lines), included **unconditionally** by `basic/main.asm:265`
-  → present in **both** lean and repack. Statement dispatch: interp.asm:173-176
+* `basic/format.asm` (254 lines), included **unconditionally** by `basic/main.asm __MEAS_LOW_END`
+  → present in **both** lean and repack. Statement dispatch: interp.asm `exec_stmt`
   (`CALL_TOKEN` / `_` → `ex_call` / `ex_call_us`), **not** behind `IF ROM_BASE<$4000`.
 * Structure:
   * **Dispatch (small):** `ex_call` / `ex_call_us` / `exc_name` / `exc_skip` / `exc_go`,
@@ -172,7 +172,7 @@ format_tenant (sub page-1, SUBROM_IDX_FORMAT):
 ```
 
 **Geometry-menu ownership:** the interactive menu (choice of 360k/720k) is a real
-behaviour to preserve (`fmt_menu`, format.asm:109) — it stays main-side verbatim. Only
+behaviour to preserve (`fmt_menu`, format.asm `fmt_menu`) — it stays main-side verbatim. Only
 its **text** (`fmt_menu_text`) is small; the reclaim is the *build/write* bulk, which is
 the large part.
 

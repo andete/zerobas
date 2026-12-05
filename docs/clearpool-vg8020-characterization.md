@@ -12,7 +12,7 @@ pre-slice measurement and are left as the record; §2.5's stored-literal rows an
 
 Opened by the `BIN$`/`FRE` slice as D-BF-A(c): zerobas has **one free gap**
 where the reference has **two pools**, and `CLEAR`'s `<string-space>` argument
-is evaluated and discarded ([`basic/clear.asm:61`](../basic/clear.asm:61)).
+is evaluated and discarded ([`basic/clear.asm ex_clear`](../basic/clear.asm)).
 
 ---
 
@@ -186,7 +186,7 @@ pool is accepted and leaves `FRE("")` at 0.
 aborts, `FRE("")` still reads **100**. Nothing is partially charged.
 
 This is ERR 14, which
-[`basic/interp.asm:1125`](../basic/interp.asm:1125) currently lists as a **hole**
+[`basic/missing.asm err_msgtab`](../basic/missing.asm) currently lists as a **hole**
 pointing at `err_unprintable` — so the slice must add the message, exactly as
 `LOCATE` had to add ERR 24's.
 

@@ -35,7 +35,7 @@ That sets the `ERRMARK` landmark and returns **a value of zero with no
 clean machine, and the store proceeds with `E` = 0.
 
 🎯 **THE MECHANISM IS NOT MISSING FROM THE TREE — THE END-OF-STATEMENT CASE IS
-MISSING FROM `ev_f`.** `basic/time.asm:62` raises ERR 24 by hand for `TIME=`,
+MISSING FROM `ev_f`.** `basic/time.asm ex_time_assign` raises ERR 24 by hand for `TIME=`,
 and four other verbs do the same thing at their own parse. That is why the fix
 is small and why five rows below are already green.
 
@@ -124,7 +124,7 @@ row is a want or a green.
 ### 4.2 A within-family separator nobody planted
 
 `line.val` is **green** while `pset.val` and `circle.val` are red — same file,
-same colour argument, same statement family. `basic/graphics.asm:215` has LINE's
+same colour argument, same statement family. `basic/graphics.asm elg_second` has LINE's
 own hand-written *"end of line -> Missing operand"*; PSET and CIRCLE do not.
 🎯 **The five green rows are not evidence that the class is small — they are
 five verbs that each paid for the check separately**, which is exactly the shape
@@ -275,7 +275,7 @@ signature for a `basic/*.asm` edit.
     ev_f_missop:                             ; basic/expr.asm, beside ev_f_tmm/ev_f_ifc
                 ld      e,FPERR_MISSOP       ; +2 B
                 jr      ev_f_defer           ; +2 B
-    expr.asm:556  jr nc,ev_f_err -> jr nc,ev_f_missop      0 B (same instruction)
+    expr.asm `ev_f_var`  jr nc,ev_f_err -> jr nc,ev_f_missop      0 B (same instruction)
 
     fperr_to_err:  db 24                     ; +1 B  basic/interp.asm
     FPERR_MISSOP   equ 12 / 11               ;  0 B  basic/sysvars.inc
@@ -482,7 +482,7 @@ DIFFERENT direction", and that was the true shape.
 
     ev_f_missop:  ld   e,FPERR_MISSOP     ; +2 B   the same idiom ev_f_tmm /
                   jr   ev_f_defer         ; +2 B   ev_f_ifc / ev_f_empty use
-    expr.asm:556  jr nc,ev_f_err  ->  jr nc,ev_f_missop      0 B (same instruction)
+    expr.asm `ev_f_var`  jr nc,ev_f_err  ->  jr nc,ev_f_missop      0 B (same instruction)
     ev_f_err                             reverted             -5 B
 
 **Slice cost 4 B + 1 table byte = 5 B**, one byte less than the wide version.

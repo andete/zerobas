@@ -74,7 +74,7 @@ two, and it fires before an emulator boots.
 `Out of memory` are different errors and telling them apart is the entire point;
 the message is also what a user sees, and the tail shows an abort's trailing junk
 as well. Message case is folded (the documented two-spelling split,
-basic/arrays.asm:44).
+basic/arrays.asm@d3ddf9a:44).
 """
 from __future__ import annotations
 import argparse, os, sys
@@ -198,7 +198,7 @@ CASES = [
     # over both machines' free RAM, so it must be `Out of memory` either way.
     ("auto-4d-int",  "dim", ['Q%(1,1,1,1)=1']),        # 14641 el, 29282 B
     # ⚠️ AND WHILE THE MATRIX IS HERE: zerobas caps subscripts at MAXDIM=4
-    # (basic/sysvars.inc:1544, a slice-1 cap -- ">MAXDIM subscripts -> Subscript
+    # (basic/sysvars.inc@d3ddf9a:1544, a slice-1 cap -- ">MAXDIM subscripts -> Subscript
     # out of range"). Whether the REFERENCE caps at 4 was never measured. Tiny
     # bounds, so nothing here is about size: a reference that allows five
     # dimensions simply succeeds and prints no error.
@@ -329,7 +329,7 @@ def _use_case(n):
 
 
 # ⚠️ ZEROBAS HAS ITS OWN, MUCH SHORTER INPUT LINE, AND IT LANDS INSIDE THIS
-# BATTERY. `LINEMAX = 96` (basic/sysvars.inc:760) against the reference's 254 --
+# BATTERY. `LINEMAX = 96` (basic/sysvars.inc `LINEMAX`) against the reference's 254 --
 # a documented divergence of its own (docs/spec-basic-arrays-slice4a-string-heap.md
 # "Input-length caveat"), and `20 DIM A(0,...)` is 2n+9 characters, so it bites at
 # n = 44. That makes `cap-64` and `cap-100` UNREACHABLE ON ZEROBAS WHATEVER
@@ -382,7 +382,7 @@ REPRO_EXPECT = {
 # Rows kept as a RECORD rather than gated, with the reason.
 #
 # 🔴 D-ARR-C -- A SECOND, SEPARATE DIVERGENCE, found by this matrix's calibration
-# while it was measuring something else. `MAXDIM = 4` (basic/sysvars.inc:1544) is
+# while it was measuring something else. `MAXDIM = 4` (basic/sysvars.inc@d3ddf9a:1544) is
 # a slice-1 implementation cap that was written down as a design decision and
 # never measured against the reference: the reference accepts **at least twelve**
 # dimensions and zerobas raises `Subscript out of range` at five. That is its own
@@ -410,7 +410,7 @@ REPRO_EXPECT = {
 # ⚠️ AND FOUR OF THESE ROWS WERE UNGATED FOR THE WRONG CAUSE. `cap-64`/`cap-100`
 # were filed under "MAXDIM=4" by the D-ARR-B commit. They are not: their line 20
 # is 137 and 209 characters, and the `line` battery measures zerobas accepting
-# **95** characters and truncating at 96 (`LINEMAX = 96`, basic/sysvars.inc:760)
+# **95** characters and truncating at 96 (`LINEMAX = 96`, basic/sysvars.inc `LINEMAX`)
 # against the reference's 250. So the interpreter never sees those subscript lists
 # at all -- and RAISING `MAXDIM` CANNOT TURN THEM GREEN. The cap is what hides it:
 # the parse aborts at the fifth subscript long before the truncated tail is

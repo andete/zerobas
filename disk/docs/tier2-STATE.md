@@ -38,7 +38,7 @@ regression, carried only by the one-shot emulator probes. Added 5 tests (same FD
 `test_getdpb`): `test_fat_next_cluster`, `test_fat_write_fat_entry`, `test_fat_find` (+name_cmp),
 `test_fat_alloc_cluster`, `test_fat_dir_create`, `test_fat_read_file_sector`. Disk host coverage now
 **4%** (580 instr, 52 blocks); `make unit-test` 25/25.
-**✅ FOUND + FIXED a real bug:** the write test caught `fat_write_fat_entry` (fat.asm:579) straddling
+**✅ FOUND + FIXED a real bug:** the write test caught `fat_write_fat_entry` (basic/fat-prim-body.inc `fwe_byte1`) straddling
 at the wrong `byteidx` boundary — corrupting FAT entries at clusters 170/341/682 (byteidx 255/511)
 on a 720 KB disk; invisible to the emulator probes (small disk, low clusters only). Fixed with a
 1-byte address-neutral change (`or a`→`dec a`, ROM stays 16384 B), **oracle-confirmed** against 101

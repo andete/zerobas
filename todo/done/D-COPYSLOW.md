@@ -293,12 +293,12 @@
         $DC6C in every step, zerobas does not.
         🔮 "a full record shows only as its position byte; the second CLOSE clears the slot": MISS on both.
       🔎 **STEP 1 INVENTORY (2026-11-28, read-only sweep of basic / sub / sub2 / disk):** ONLY the disk ROM computes a
-      row, through ONE routine, dout_row (disk/kernel.asm:1829; wrapper dout_live, ~14 callers). Row fields past the
+      row, through ONE routine, dout_row (disk/fat.asm `dout_row`; wrapper dout_live, ~14 callers). Row fields past the
       FCB: DOUT_BLK +37 (2 uses), DOUT_FLG +39 (RFULL, DEAD -- and a THIRD bit, DIN_CRPEND: an INPUT row's "a CR was
-      handed over, its LF unread", disk/fat.asm:664), DOUT_FIRST / DIN_LEFT +40 (overlaid), DOUT_CLUS +42,
+      handed over, its LF unread", disk/fat.asm@add1742:664), DOUT_FIRST / DIN_LEFT +40 (overlaid), DOUT_CLUS +42,
       DOUT_SECIDX +44, DOUT_DIRSEC / DIROFF +45..48; +49 unused. FCH_CEIL 15 also sizes FCH_MODES / FCH_RECLENS and
       the MAXFILES bound (those stay: non-disk channels open as #7+ on the CF too); hkk_open_check walks 1..15 with a
-      hard-coded `cp 16` (kernel.asm:6398); the HIMEM asserts at kernel.asm:5919-5922 reserve the old table.
+      hard-coded `cp 16` (kernel.asm `hoc_loop`); the HIMEM asserts at kernel.asm `hrh_him` reserve the old table.
       STILL UNPLACED before building: DIN_CRPEND (the flags byte's third bit), DIN_LEFT (perhaps the block's +6
       position the CF already keeps), and the CTRL boot (HIMEM $E48D sits ABOVE $DEB5 -- are the CF's FCB slots fixed
       or do they follow the claim? $DEB5 = $DE77 + 62).

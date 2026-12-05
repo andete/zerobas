@@ -553,7 +553,7 @@ chose "characterize it next"). Stock steps the user FCB every read (`+32` CR = K
 K div 128, `+28/30` internal FAT current-cluster/index once clusters cross); **ours never advances
 any** — at K=0 ours==stock bar dirloc, so FOPEN is faithful and the ONLY growing divergence is the
 missing write-back. Root cause (our source): the shared `$477D` worker's read side
-`bdos_seqread_body` (kernel.asm:367) tracks position in GLOBAL cells and never writes the FCB copy at
+`bdos_seqread_body` (kernel.asm `bdos_seqread_body`) tracks position in GLOBAL cells and never writes the FCB copy at
 `DE=$DA40` (pointer already live at entry); it also lacks an absolute record counter. **Coupling:**
 the M32 "correct `$24`" reads EX/CR *from the FCB*, which stay 0 without this fix → a correct `$24`
 is useless unless CR-bookkeeping is fixed OR `$24` reads our internal state instead. **⇒ decide this
@@ -614,7 +614,7 @@ not the agent's word):
   occurrence #1 during BOOT at **t=0.31 s** — ~20 s before the `\rBDOSX3\r` keys (t=20) load the
   program. "0/293 bytes differ" is a hollow PASS comparing COMMAND.COM idle state, not the
   exercised BDOS surface. The Tier-B "6/6 converged" baseline included these. The arm-gate that
-  fixes it (`_capture_arm`, disk_probe_diff.py:247-235) is opt-in and NO builder emits it.
+  fixes it (`_capture_arm`, disk_probe_diff.py `_capture_arm`) is opt-in and NO builder emits it.
 - **LIVE create-file DIVERGENCE (verified):** same BDOSX3 capture, HONESTLY armed
   (`--arm-check-val 0x03`, anchor now at t≈31–38 s AFTER the program runs) → **17/293 bytes
   differ, `ours=FF` where `stock=00`** at the FOPEN/RDSEQ results: ours fails to REOPEN a file it
@@ -628,7 +628,7 @@ not the agent's word):
   the first unwritable record) — but it is now the LEAST severe of the findings.
 - **Agent's root-cause DIAGNOSIS (symptom verified, mechanism NOT yet independently checked):**
   the National FDC register window is $7F80–$7FBF (mirrored ×8), not just $7FB8–$7FBF as the
-  guard assumes (runtime.asm:706-726); `fdc_useslot_body` (create's dir-slot claim, ~$7F8E–$7FB5)
+  guard assumes (disk/runtime.asm@2333609:706-726); `fdc_useslot_body` (create's dir-slot claim, ~$7F8E–$7FB5)
   sits IN it → FMAKE stops persisting the dirent; regression landed ~M27. NEEDS a targeted
   independent check before it's trusted as the fix target.
 - **Decision PENDING user:** this is now a P0-in-`main` + verification-gap situation, far beyond
@@ -645,14 +645,14 @@ not the agent's word):
   create→reopen→read region converged 17→0 B. Net-zero canonical; disk.rom=16384; unit-test green.
 - **De-vacuumed gate residuals ROOT-CAUSED (Fable, 2026-07-04; relocation EXONERATED — all
   reproduce fresh-vs-fresh).** Breakdown: **(c) documented/accepted divergences the gate has no
-  allowlist for** — date-stamp (we intentionally don't stamp; fat.asm:16) + dirloc/devid cosmetic;
+  allowlist for** — date-stamp (we intentionally don't stamp; disk/fat.asm@d06b421:16) + dirloc/devid cosmetic;
   **(b) exerciser out-of-contract** — bdosx.asm drives $24/$26/$27 without setting FCB record-size,
   so it compares implementation-defined garbage; **(a) real ROM items** — $23 FSIZE returns A=$03
   not A=0 (return-contract nit); $27 RDBLK (k_47B2) is a documented stream-from-0 simplification;
   $26 WRBLK is UNIMPLEMENTED (feature gap, not a regression).
 - **NEW CONFIRMED P1 (independently verified in source):** RDRND/WRRND ($21/$22) position to the
   WRONG record. `rrnd_recsector` ($7C83) and `rrnd_clussec_tmp` ($7CAD) are `db` scratch cells
-  INSIDE the ROM (kernel.asm:1699/1729), written at runtime (`ld (…),a`, :1655/:1709) → the stores
+  INSIDE the ROM (disk/kernel.asm@d06b421:1699/1729), written at runtime (`ld (…),a`, `rrnd_position`/`rrnd_sector`) → the stores
   no-op (ROM is read-only), reads always return 0 → BDOS_RECIDX≡0 and the WRRND absolute sector is
   wrong. **Same CLASS as the FDC-window P0** (silent store into ROM address space); NOT in the FDC
   window; latent since M26. Invisible to the RAM-only gate — caught only by disk-artifact inspection
@@ -686,7 +686,7 @@ not the agent's word):
   128-B record; the residual is exactly one record's positional offset (`$27` stream-from-0 vs stock's
   random-record position) + the `$26` gap + the `$23` A=3 nit. **Characterisation bonus:** setting
   FCB+14=128 made STOCK read a real block (was `00`), confirming stock MSX-DOS-1 uses FCB+14..15 as
-  record size = our `driver.asm:578` interpretation (retires a latent divergence worry). **BDOSX
+  record size = our `disk/kernel.asm bsr_eof` interpretation (retires a latent divergence worry). **BDOSX
   still cannot go green from this fix alone** — the premise that the record-size fix "unblocks BDOSX
   to green" was optimistic; green needs the `$26` implementation (explicitly excluded by the user)
   AND the `$27` un-simplification. Gate unchanged at 4/6; BDOSX RED is now diagnostic, not garbage.
@@ -737,7 +737,7 @@ signed off after TWO scope rounds (C+P → narrowed to **P only**). Investigatio
   (`wpe_adv`). `fat.asm`/shared kernel untouched. Measured: K=32 single-call extend **2592 → 131**
   FAT reads (quadratic → linear, ~4/cluster); redundant intermediate data-reads gone.
 - **C — no FAT-sector cache (DROPPED):** a `SECTOR_BUF`-keyed cache is clobbered by a data read
-  EVERY hop (kernel.asm:1044 then 1100-1101), so ~0 benefit; and P makes the remaining walk a
+  EVERY hop (kernel.asm `wpe_adv` then 1100-1101), so ~0 benefit; and P makes the remaining walk a
   once-per-call amortized cost. A useful C needs a dedicated FAT buffer — low value, deferred.
 - **A — allocator rescan-from-2 (DEFERRED):** `fat_alloc_cluster` restarts the free-scan at cluster 2
   each call → K-cluster extend still O(K²). Carries a next-free-hint + free-invalidation correctness

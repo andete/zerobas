@@ -212,7 +212,7 @@ def run():
     # ⚠️ THE CONTRACT IS FPERR, NOT ERRMARK, AND THAT IS A PORT, NOT A REWORDING.
     # This group used to assert ERRMARK=$DD, which is the LEAN build's int-only
     # `div_zero` marker. On the shipped build `/` is the float divide, and a zero
-    # divisor sets FPERR=2 (basic/float-arith.asm:1814, "Division by zero"), which
+    # divisor sets FPERR=2 (basic/float-arith.asm@19e8bfd:1814, "Division by zero"), which
     # the statement driver turns into ERR 11 via check_expr_errors. ERRMARK is left
     # at 0. This test ran on the lean build until S3, because msxtest.Machine's
     # rom_base defaulted to $4000 (docs/spec-lean-retire-s3-gates.md §5, F-U).
@@ -220,7 +220,7 @@ def run():
     # ⚠️ AND A PENDING FPERR POISONS THE NEXT eval. Leaving it set made Group 7's
     # VPEEK run off into FAT code and die on an invalid opcode -- which is how this
     # port was found. The real interpreter zeroes FPERR at every statement start
-    # (basic/interp.asm:196), so the test does the same before continuing.
+    # (basic/interp.asm `exec_stmt`), so the test does the same before continuing.
     # -------------------------------------------------------------------------
     FPERR_DIVZERO = 2
     got, em = eval_expr(m, "5/0")
@@ -228,7 +228,7 @@ def run():
     # (No "result=0" row: D-DEFERRSTUDY raises Division by zero AT ONCE, so eval
     # returns no value -- the 0 was the deferred tail's. The FPERR row reads the code.)
     cases.append(("5/0 FPERR=2",    fperr, FPERR_DIVZERO, 0,  0))
-    m.poke(s["FPERR"], 0)           # statement boundary, as interp.asm:196 does
+    m.poke(s["FPERR"], 0)           # statement boundary, as interp.asm `exec_stmt` does
 
     # -------------------------------------------------------------------------
     # Group 7: VPEEK (Tier-2) — stub RDVRM

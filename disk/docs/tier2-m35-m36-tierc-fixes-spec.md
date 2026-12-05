@@ -24,7 +24,7 @@ Fixture: two files `RENSRC.TMP` + `RENDST.TMP`. Exerciser: FREN RENSRC→RENDST
 duplicate directory entry; stock refuses.
 
 ### Root cause (OUR source)
-`fren_body` ([fat.asm:1249](../fat.asm)) does `fat_mount` → `fat_find` on the OLD
+`fren_body` ([disk/fat.asm@6b8e817:1249](../fat.asm)) does `fat_mount` → `fat_find` on the OLD
 name (FCB+1) → overwrites that dirent's name with the NEW name (FCB+17) →
 `write_sector`. **No check that the new name already exists.**
 
@@ -74,10 +74,10 @@ tractable.)
 
 ### Mechanism (investigation DONE, key finding changes scope)
 - File-size field = **FCB+16..19** LE, in both the user FCB and the $DA40 kernel copy
-  ([fat.asm:1180-1188](../fat.asm) seeds it from `FAT_FILESIZE` at FOPEN). The
+  ([fat.asm `ffb_rcok`](../fat.asm) seeds it from `FAT_FILESIZE` at FOPEN). The
   captured 768 vs 256 lives there (diverging byte +17).
 - The kernel does a generic **copy-back $DA40 → user FCB** after the call (same path
-  that already carries WRRND's CR side effect `ix+32:=ix+33`, [kernel.asm:3036](../kernel.asm)),
+  that already carries WRRND's CR side effect `ix+32:=ix+33`, [kernel.asm `wrrnd_body`](../kernel.asm)),
   so `wrrnd_body` updating **`ix+16..19`** propagates to the user FCB — no dispatcher
   change.
 - **Data already persists** (traced: `write_sector` lands record 5's 128 bytes at
@@ -90,7 +90,7 @@ tractable.)
   verification MUST round-trip the disk.
 
 ### Fix (SCOPE ↑ from an FCB bump to FCB + directory persistence)
-In `wrrnd_body`, on the success path after `write_sector` ([kernel.asm:3035](../kernel.asm)),
+In `wrrnd_body`, on the success path after `write_sector` ([kernel.asm `wrrnd_body`](../kernel.asm)),
 before the CR side effect:
 1. `newsize = max(oldsize, (r0+1)*RECSIZE)` — oldsize from `ix+16..19`; compute
    `(r0+1)` as a 16-bit value BEFORE the ×128 shift (r0=255 safe); +18/+19 stay 0
@@ -98,7 +98,7 @@ before the CR side effect:
    WRRND, incl. BDOSX3 rec18-20, is byte-unchanged).
 2. If extending: write `ix+16..19 = newsize` (FCB copy → user via copy-back).
 3. **Persist to the dirent** the same way `fren_body` patches a name in place
-   ([fat.asm:1249](../fat.asm)): `fat_find` the file (name at `ix+1`) → HL = &dirent
+   ([disk/fat.asm@6b8e817:1249](../fat.asm)): `fat_find` the file (name at `ix+1`) → HL = &dirent
    in SECTOR_BUF, `FAT_DIRSEC` = its sector; write `newsize` to **dirent+28..31**
    (`DIRENT_FILESIZE`), leaving +26 first-cluster and the name intact (do NOT use
    `fat_dir_update` — it rewrites first-cluster from BDOS_WRFIRST, which WRRND must
@@ -153,15 +153,15 @@ size unchanged. Wire into `make unit-test`.
 Implemented by Sonnet 5, independently verified by Opus.
 
 **M35 (FREN collision):** ~12-byte in-place pre-check in `fren_body`
-([fat.asm:1264](../fat.asm)) — `fat_find` on FCB+17, `jp nc, fren_miss` on hit.
+([disk/fat.asm@9c9a6c8:1264](../fat.asm)) — `fat_find` on FCB+17, `jp nc, fren_miss` on hit.
 bdosx7 differential: **record 0 FREN now A=FF** (refuses the collision, was A=00),
 **record 1 FOPEN RENSRC A=00** (source survives, was A=FF), record 2 intact. Diff
 dropped 8→3 bytes, all allowlisted classes (FCB+25 dirloc + FREN H/L undefined —
 contract pins A, same class as BDOSX3 rec14).
 
 **M36 (WRRND past-EOF):** new `wrrnd_extend` in the free corridor
-([kernel.asm:1891](../kernel.asm)), called after the record `write_sector`
-([kernel.asm:3128](../kernel.asm)). Grows `ix+16..19` = max(oldsize,(r0+1)*128) AND
+([kernel.asm `wrrnd_extend`](../kernel.asm)), called after the record `write_sector`
+([kernel.asm `wrrnd_body`](../kernel.asm)). Grows `ix+16..19` = max(oldsize,(r0+1)*128) AND
 patches the on-disk dirent+28..31 (the `fren_body` `fat_find`-in-place idiom; NOT
 `fat_dir_update`, to leave first-cluster untouched). Sonnet caught + fixed a real bug
 mid-implementation (the `wre_noext` early-outs originally leaked the size-compare's

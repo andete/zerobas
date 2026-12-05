@@ -104,14 +104,14 @@ CASES = [
     #
     # 🔴 AND THE DENOMINATOR IN THE FILED ITEM NAMED A CALLER THAT IS NOT ONE.
     # `tgt_store_str` has FOUR call sites, by grep over basic/ and sub/:
-    #   basic/program.asm:1908  READ           -- measured, and NO TEST: a stored
+    #   basic/program.asm `exr_str`  READ           -- measured, and NO TEST: a stored
     #                                             DATA literal's descriptor points
     #                                             AT THE PROGRAM TEXT, so the store
     #                                             charges the pool nothing and both
     #                                             references answer `[OK]`
-    #   basic/input.asm:138     console INPUT  -- measured (s.inpary)
-    #   basic/input.asm:224     console LINE INPUT        <- i.oosline below
-    #   basic/files.asm:781     INPUT #n AND LINE INPUT #n, disk AND `CAS:`
+    #   basic/input.asm `inpc_vstr`     console INPUT  -- measured (s.inpary)
+    #   basic/input.asm `inpc_line`     console LINE INPUT        <- i.oosline below
+    #   basic/files.asm `inp_readvar`     INPUT #n AND LINE INPUT #n, disk AND `CAS:`
     #                                                     <- i.oosfile / i.oosfline
     # docs/aryoos-msx1-characterization.md §2.3 calls the fifth one "the FIELD
     # read". THERE IS NO FIELD CALLER: basic/field.asm reaches `tgt_parse_fld` ->
@@ -350,9 +350,9 @@ def main() -> int:
           "a complaint about a missing array")
     print("DENOMINATOR, D-ARYSITE half: tgt_store_str's FOUR call sites, by "
           "grep — READ (basic/program.asm, measured NO TEST), console INPUT "
-          "(basic/input.asm:138, measured by D-ARYOOS), console LINE INPUT "
-          "(basic/input.asm:224), and INPUT#n + LINE INPUT#n sharing "
-          "basic/files.asm:781. FIELD is NOT one: it binds a descriptor into "
+          "(basic/input.asm `inpc_vstr`, measured by D-ARYOOS), console LINE INPUT "
+          "(basic/input.asm `inpc_line`), and INPUT#n + LINE INPUT#n sharing "
+          "basic/files.asm `inp_readvar`. FIELD is NOT one: it binds a descriptor into "
           "the record buffer and never calls tgt_store_str, so the pool OOM "
           "this measures cannot happen there")
     if a.gate and dis:

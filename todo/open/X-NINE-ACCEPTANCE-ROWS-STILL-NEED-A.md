@@ -18,10 +18,10 @@
       | `clip_offscr_ok`, `clip_neg_ok` | CIRCLE | error code | ❌ nothing to retarget |
       | `offscreen`, `empty`, `bare_b` | DRAW | error code | ❌ nothing to retarget |
       🎯 **WHY `M-PSETOFF` WORKED AND THESE CANNOT.** PSET's off-screen decision
-      is a BRANCH IN THE RESIDENT (`basic/graphics.asm:101`,
+      is a BRANCH IN THE RESIDENT (`basic/graphics.asm ex_preset`,
       `jp nc,exec_stmt`), where `gfx_err5` is reachable — so the cut is one
       retarget. LINE/CIRCLE/DRAW do not decide off-screen at all: they clip in
-      the TENANT, at `gfx_plot_cur`'s three bare `ret`s (`sub/graphics.asm:665`
+      the TENANT, at `gfx_plot_cur`'s three bare `ret`s (`sub/graphics.asm gfx_plot_cur`
       /`669`/`672`), deep inside plotting loops that cannot raise. And `empty` /
       `bare_b` are accepted by the **absence** of any test — the only exit they
       share is `gdo_done`, which EVERY `DRAW` takes, so a cut there reddens the
@@ -69,7 +69,7 @@
       pixel plane and assert an off-screen plot changes nothing. They did not.
       **So they are not about `gfx_plot_cur` at all**: their coordinates are
       refused earlier, by the RESIDENT's own off-screen decision
-      ([`basic/graphics.asm:101`](../../basic/graphics.asm:101)), and never reach the
+      ([`basic/graphics.asm ex_preset`](../../basic/graphics.asm)), and never reach the
       tenant. ➡️ Their arm is a cut that makes an off-screen PSET **plot** — not
       one that makes it raise, which is why `M-PSETOFF` left them quiet too
       [[a-coverage-row-whose-geometry-cannot-reach-the-case]].

@@ -231,10 +231,10 @@ denominator correction.
 
 | site | verb(s) | status |
 |---|---|---|
-| `basic/program.asm:1908` | `READ` | measured §2.3 — **no test** (both refs `[OK]`) |
-| `basic/input.asm:138` | console `INPUT` | measured §2.1 (`s.inpary`) |
-| `basic/input.asm:224` | console `LINE INPUT` | **new**: `i.oosline` |
-| `basic/files.asm:781` | `INPUT#n` **and** `LINE INPUT#n`, disk **and** `CAS:` | **new**: `i.oosfile`, `i.oosfline` |
+| `basic/program.asm exr_str` | `READ` | measured §2.3 — **no test** (both refs `[OK]`) |
+| `basic/input.asm inpc_vstr` | console `INPUT` | measured §2.1 (`s.inpary`) |
+| `basic/input.asm inpc_line` | console `LINE INPUT` | **new**: `i.oosline` |
+| `basic/files.asm inp_readvar` | `INPUT#n` **and** `LINE INPUT#n`, disk **and** `CAS:` | **new**: `i.oosfile`, `i.oosfline` |
 
 **There is no FIELD caller.** `basic/field.asm` reaches `tgt_parse_fld` →
 `tgt_parse` and never `tgt_store_str`; FIELD *binds* a descriptor into the record

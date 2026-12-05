@@ -67,7 +67,7 @@ And two rows are the CONSTRAINT, measured rather than assumed — see §3.2 and
 
 ## 2. What is wrong, in one sentence
 
-`is_ident_cont` (`basic/vars.asm:48`) tests the byte its caller loaded with a
+`is_ident_cont` (`basic/vars.asm@f0b688d:48`) tests the byte its caller loaded with a
 bare `ld a,(hl)`, so all three name-scan read points — `var_name_key`'s second
 character, its 3rd+ loop, and `var_str_type`'s suffix walk — stop dead at a
 space, and every variable reference in the interpreter is lexically contiguous.
@@ -82,9 +82,9 @@ space, and every variable reference in the interpreter is lexically contiguous.
 
 | # | site | file:line | what it reads |
 |---|---|---|---|
-| 1 | `var_name_key` | `basic/vars.asm:74` | the **second** name character |
-| 2 | `vnk_more` | `basic/vars.asm:84` | every **3rd+** name character |
-| 3 | `vst_walk` | `basic/vars.asm:167` | `var_str_type`'s walk to the suffix |
+| 1 | `var_name_key` | `basic/vars.asm is_ident_cont` | the **second** name character |
+| 2 | `vnk_more` | `basic/vars.asm iic_no` | every **3rd+** name character |
+| 3 | `vst_walk` | `basic/vars.asm vnk_dollar` | `var_str_type`'s walk to the suffix |
 
 **THREE call sites, all in `basic/vars.asm`, and they are exactly the three read
 points the rule needs.** That is not a coincidence to be relied on quietly — it
@@ -132,7 +132,7 @@ found no keyword in them.
 ### 3.3 🔴 WHAT THE RULE COSTS — `FIELD #1,N AS A$` STOPS WORKING, ON BOTH MACHINES
 
 `AS` is **not** in `basic/kwtable.inc` and is not a token: `ex_field`
-(`basic/field.asm:272`) `eval`s the field width and then reads the two literal
+(`basic/field.asm@f0b688d:272`) `eval`s the field width and then reads the two literal
 characters `'A'`,`'S'`. So a *variable* width is followed by bare letters, and a
 name scan that skips spaces must swallow them.
 
@@ -193,11 +193,11 @@ is_ident_cont:
 immediately before the call becomes dead and is deleted:
 
 ```
-                ld      a,(hl)              ; ← deleted at vars.asm:73, :83, :166
+                ld      a,(hl)              ; ← deleted at basic/vars.asm@f0b688d:73, `is_ident_cont`, `vnk_dollar`
                 call    is_ident_cont
 ```
 
-`skip_spaces` (`basic/interp.asm:674`) is `ld a,(hl)` / `cp ' '` / `ret nz` /
+`skip_spaces` (`basic/interp.asm skip_spaces`) is `ld a,(hl)` / `cp ' '` / `ret nz` /
 `inc hl` / `jr skip_spaces` — with no space it returns **exactly what
 `ld a,(hl)` returned**, with `HL` on the byte in `A`. So the substitution is
 value-for-value at all three sites.
@@ -225,7 +225,7 @@ vnk_dig2:       ld      a,(hl)              ; ← re-reads what A already holds
                 jr      vnk_set2
 ```
 
-`is_letter` (`basic/interp.asm:141`) is `push af` … `pop af` on **both** exits,
+`is_letter` (`basic/interp.asm is_letter`) is `push af` … `pop af` on **both** exits,
 and `is_ident_cont` only `cp`s — so at `vnk_dig2` **`A` already holds the
 digit**. The reload is dead, and `jr nc,vnk_dig2` can point straight at
 `vnk_set2`.

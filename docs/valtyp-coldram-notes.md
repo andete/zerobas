@@ -92,7 +92,7 @@ program's very first statement.
 
 ⚠️ **THE FIRST DRAFT OF THIS KNIFE MATCHED TWO SITES AND THE RUNNER REFUSED IT**
 rather than cutting whichever came first (`ld (FPERR),a` is also at
-`interp.asm:1051`). Same assertion that split D-LOADERR's K-LE2; it has now
+`interp.asm raise_error_forced`). Same assertion that split D-LOADERR's K-LE2; it has now
 earned its keep twice.
 
 ---

@@ -28,7 +28,7 @@
       those two commits.** ⚠️ **THAT 87 IS AN UPPER BOUND ON DAMAGE AND A LOWER
       BOUND ON ROT** — it says the anchors moved, NOT that they were right
       beforehand; several were already stale from earlier commits (the sweep's
-      own control: `basic/vars.asm:174` was 4 lines off with `vars.asm` untouched
+      own control: `basic/vars.asm vnk_dollar` was 4 lines off with `vars.asm` untouched
       by any of the three commits in this window).
       🔴 **AND THE SENTENCE THAT STOOD HERE WAS WRONG.** It said sorting "these
       commits broke it" from "it was already broken" *"needs a semantic notion of

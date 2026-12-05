@@ -2,12 +2,12 @@
       THAT THE CITED BLOCK IS THE ONE THE PROSE IS ABOUT — AND ONE CITATION HAD
       BEEN POINTING AT AN UNRELATED ITEM FOR AN UNKNOWN LENGTH OF TIME.** Found
       2026-09-05 by D-EXPBAND, by accident.
-      `docs/gapsweep-2026-08-21.md:124` reads **“`LOAD"CAS:"` accepts a tokenised
+      `docs/gapsweep-2026-08-21.md "4. A line store is bounded by the constant TXTMAX, not by HIMEM"` reads **“`LOAD"CAS:"` accepts a tokenised
       tape (`../TODO.md:5345 (T-DB105B)`)”**, and `TODO.md:5345` was  NOT-A-CITATION
       `fp_exp`/`fp_log`'s `$8000` reachability item — a different subject
       entirely. The gate was GREEN on it, correctly by its own rule: the id
       really was the id of the block at that line. The real `LOAD"CAS:"` item is
-      at `docs/TODO-done.md:31628 (T-A55F3D)`, now cited. **It surfaced only because closing
+      at `docs/TODO-done.md "`LOAD'CAS:'` ACCEPTS A TOKENISED TAPE; the reference does not return"`, now cited. **It surfaced only because closing
       the `$8000` item changed that headline, so the id stopped resolving** — had
       I not touched that line it would still be wrong and still be green.
       🎯 **THE HOLE IS STRUCTURAL, NOT A TYPO**: the id is derived from the
@@ -20,10 +20,10 @@
       every one of the four citations I inspected named the wrong block:
       | doc | says | actually pointed at | state |
       |---|---|---|---|
-      | `gapsweep-2026-08-21.md:124` | `LOAD"CAS:"` tokenised tape | the `$8000` reachability item | red (today) |
-      | `spec-lean-retire-s3-gates.md:7` | RETIRE THE LEAN 16 KB CART | the DRAW scale-state item | red (today) |
-      | `spec-lean-retire-s2-switch.md:7` | RETIRE THE LEAN 16 KB CART | `GFX_OP=1`'s marshalling | red (today) |
-      | `spec-lean-retire-s1-explicit-machine.md:7` | RETIRE THE LEAN 16 KB CART | "a wall figure hardcoded inside a GATE" | 🔴 **GREEN** |
+      | `gapsweep-2026-08-21.md "4. A line store is bounded by the constant TXTMAX, not by HIMEM"` | `LOAD"CAS:"` tokenised tape | the `$8000` reachability item | red (today) |
+      | `spec-lean-retire-s3-gates.md "S3 — RETIRE LEAN: delete the ROM_BASE gates, the machinery, and the cart corpus"` | RETIRE THE LEAN 16 KB CART | the DRAW scale-state item | red (today) |
+      | `spec-lean-retire-s2-switch.md "S2 — RETIRE LEAN: stop building it, stop shipping it, stop measuring it"` | RETIRE THE LEAN 16 KB CART | `GFX_OP=1`'s marshalling | red (today) |
+      | `spec-lean-retire-s1-explicit-machine.md "S1 — Make the build under test EXPLICIT AT THE CALL SITE"` | RETIRE THE LEAN 16 KB CART | "a wall figure hardcoded inside a GATE" | 🔴 **GREEN** |
       All three lean-retire steps cite the same parent, and the real parent is
       block **T-9C566E** in `docs/TODO-done.md` — a file none of them named.
       (Cited by id, not `file:line`: the checker resolves a citation's path
@@ -66,7 +66,7 @@
       a distinctive-token arm so generic boilerplate cannot collide. Verified by
       falsification: widening the threshold to `> 99` turns the selftest RED.
       ➡️ **RESIDUAL: the LONE wrong citation is still undetectable.** This catches
-      the sibling shape (3 of the 4); `gapsweep-2026-08-21.md:124`, a single
+      the sibling shape (3 of the 4); `gapsweep-2026-08-21.md "4. A line store is bounded by the constant TXTMAX, not by HIMEM"`, a single
       citation naming a single wrong block, has no sibling to disagree with and
       would still be green. Nothing cheap is known for that one — the semantic
       route above is measured shut.

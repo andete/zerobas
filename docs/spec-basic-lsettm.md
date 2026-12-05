@@ -38,7 +38,7 @@ the reference and this is a plain divergence.
 
 ## 3. 🎯 The repair was already written down, in this same machinery
 
-[`basic/printusing.asm:66`](../basic/printusing.asm) records the identical trap
+[`basic/printusing.asm ex_print_using`](../basic/printusing.asm) records the identical trap
 and the identical fix, for `PRINT USING`:
 
 > *"The EOL/':' test must come FIRST, and that is what SPLITS the old shared

@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S3 — RETIRE LEAN: delete the `ROM_BASE` gates, the machinery, and the cart corpus
 
-Step 3 (final) of **RETIRE THE LEAN 16 KB CART** ([`../docs/TODO-done.md:5988 (T-9C566E)`](TODO-done.md:5988)).
+Step 3 (final) of **RETIRE THE LEAN 16 KB CART** ([`../docs/TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
 Follows [`docs/spec-lean-retire-s2-switch.md`](docs/spec-lean-retire-s2-switch.md) (S2,
 `4cdb69b`) and [`docs/spec-lean-retire-s1-explicit-machine.md`](docs/spec-lean-retire-s1-explicit-machine.md).
 
@@ -51,16 +51,16 @@ not resurrected from this hash ([[lean-cart-derive-dont-comaintain]]).
 The brief scopes the edit to `basic/`. Measured, that is not where the symbol lives:
 
 ```
-sub/sub.asm:43   SUB_BUILD  equ  1
-sub/sub.asm:44   ROM_BASE   equ  $2812        ; <- a SECOND, independent definition
-sub/sub.asm:45              include "basic/sysvars.inc"
+sub/sub.asm@19e8bfd:43   SUB_BUILD  equ  1
+sub/sub.asm@19e8bfd:44   ROM_BASE   equ  $2812        ; <- a SECOND, independent definition
+sub/sub.asm@19e8bfd:45              include "basic/sysvars.inc"
 ```
 
 `sub/sub.asm` includes **20 shared `basic/*.inc` files** — `sysvars.inc` (18 gates),
 `tokenise.inc` (9), `kwtable.inc` (4), `detok.inc` (2), and the `*-body.inc` family — so a
 large fraction of the gates this slice deletes are evaluated **twice**, once per ROM. It
-also carries two gates of its own ([`sub/arrays.asm:83`](sub/arrays.asm:83),
-[`sub/strheap.asm:87`](sub/strheap.asm:87)).
+also carries two gates of its own ([`sub/arrays.asm@19e8bfd:83`](sub/arrays.asm),
+[`sub/strheap.asm@19e8bfd:87`](sub/strheap.asm)).
 
 Both definitions are `$2812`, so the fold is the same on both sides and the edit is still
 mechanical. Two consequences that are **not** optional:
@@ -121,16 +121,16 @@ convenience, not the authority — the authority is byte-identity (§5) plus a r
 
 | site | span | shape |
 |---|---|---|
-| [`basic/fat.asm:63`](basic/fat.asm:63) | 63–265 | ELSE @72 — the big one: 9 lines of lean FAT primitives deleted, 193 kept |
-| [`basic/tokenise.inc:456`](basic/tokenise.inc:456) | 294–366 | no ELSE — **72 lines deleted outright** (the lean inline tokeniser) |
-| [`basic/files.asm:1330`](basic/files.asm:1330), [`:1353`](basic/files.asm:1452) | 30 each | ELSE — lean file-verb bodies deleted |
-| [`basic/expr.asm:434`](basic/expr.asm:434) | 25 | no ELSE — lean `cmp16_bits` (repack has it in `float-arith.asm`) |
-| [`basic/print.asm:403`](basic/print.asm:403) | 14 | no ELSE |
-| [`basic/fat.asm:333`](basic/fat.asm:333), [`:360`](basic/fat.asm:360) | 14, 11 | ELSE |
-| [`basic/program.asm:318`](basic/program.asm:318) | 5 | no ELSE |
-| [`basic/interp.asm:108`](basic/interp.asm:108), [`:601`](basic/interp.asm:727), [`:622`](basic/interp.asm:750), [`:649`](basic/interp.asm:649) | 2–4 | no ELSE |
-| [`basic/files.asm:364`](basic/files.asm:364), [`:1069`](basic/files.asm:973), [`:1086`](basic/files.asm:990) | 2–4 | no ELSE |
-| [`basic/save.asm:575`](basic/save.asm:575) | 2 | no ELSE |
+| [`basic/fat.asm@19e8bfd:63`](basic/fat.asm) | 63–265 | ELSE @72 — the big one: 9 lines of lean FAT primitives deleted, 193 kept |
+| [`basic/tokenise.inc tk_hex`](basic/tokenise.inc) | 294–366 | no ELSE — **72 lines deleted outright** (the lean inline tokeniser) |
+| [`basic/files.asm@4c2831f:1330`](basic/files.asm), [`:1353`](basic/files.asm) | 30 each | ELSE — lean file-verb bodies deleted |
+| [`basic/expr.asm@19e8bfd:434`](basic/expr.asm) | 25 | no ELSE — lean `cmp16_bits` (repack has it in `float-arith.asm`) |
+| [`basic/print.asm pch_file`](basic/print.asm) | 14 | no ELSE |
+| [`basic/fat.asm@4c2831f:333`](basic/fat.asm), [`:360`](basic/fat.asm) | 14, 11 | ELSE |
+| [`basic/program.asm rp_lp`](basic/program.asm) | 5 | no ELSE |
+| [`basic/interp.asm init`](basic/interp.asm), [`:601`](basic/interp.asm), [`:622`](basic/interp.asm), [`:649`](basic/interp.asm) | 2–4 | no ELSE |
+| [`basic/files.asm@4c2831f:364`](basic/files.asm), [`:1069`](basic/files.asm), [`:1086`](basic/files.asm) | 2–4 | no ELSE |
+| [`basic/save.asm@4c2831f:575`](basic/save.asm) | 2 | no ELSE |
 
 ### 3.2 The machinery, and the surviving entry point
 
@@ -138,12 +138,12 @@ convenience, not the authority — the authority is byte-identity (§5) plus a r
 every include path, every `SRC`, and every doc already names; the wrapper exists only to
 set a symbol that is about to stop existing. Concretely:
 
-* [`basic/main.asm:35-37`](basic/main.asm:35) — the `IFNDEF ROM_BASE` / `equ $4000` /
+* [`basic/main.asm@19e8bfd:35-37`](basic/main.asm) — the `IFNDEF ROM_BASE` / `equ $4000` /
   `ENDIF` block is replaced by an unconditional constant.
 * **The constant is renamed `BASIC_ORG`, not kept as `ROM_BASE`.** `ROM_BASE` reads as a
   knob with two settings, which is exactly the thing being retired; after this slice it has
   one value and no override path. `org ROM_BASE` → `org BASIC_ORG`, and the
-  `IF $ < ROM_BASE` 64 K-wrap guard ([`basic/main.asm:381`](basic/main.asm:381)) →
+  `IF $ < ROM_BASE` 64 K-wrap guard ([`basic/main.asm __MEAS_LOW_END`](basic/main.asm)) →
   `IF $ < BASIC_ORG`. The `$8000` ceiling guard's diagnostic symbol
   `BASIC_IMAGE_OVERRAN_8000_CEILING__GATE_FEATURE_ON_ROM_BASE_OR_TRIM` loses its now-
   meaningless advice → `…__TRIM_IT_OR_EVICT_TO_SUBROM`.
@@ -181,7 +181,7 @@ a generic "insert a cartridge" option, not a lean reference.
 
 **(c) 9 cassette probes + 11 older cart probes.** 🔴 **The shared harness is ALREADY
 machine-aware, which the brief did not know and which shrinks this item a lot:**
-[`run_typed`](probes/basic/basic_probe_cas_verbs.py:71) and
+[`run_typed`](probes/basic/basic_probe_cas_verbs.py) and
 [`run_save`](probes/basic/basic_probe_tape_save.py) both do
 `if zb_machine == MACHINE_TAPE: cmd += ["-cart", cart]`, and
 `_tape_save` / `_cas_leader_budget` / `_cas_match` already read
@@ -229,18 +229,18 @@ consolidation.
 
 ### 3.4 Tools
 
-* [`tools/install-openmsx-machine.py:35-37`](tools/install-openmsx-machine.py:35) — the
+* [`tools/install-openmsx-machine.py@19e8bfd:35-37`](tools/install-openmsx-machine.py) — the
   `_TAPE` docstring still tells the reader to insert `build/basic.rom`. Rewritten to name
   the ported corpus and the repack machine. The `_TAPE` machines themselves **stay** — they
   carry only the tape patch and `bios_probe_realtape.py` + the tape regression need them.
-* [`tools/clone_scout.py:91`](tools/clone_scout.py:91) — classifies each clone group
+* [`tools/clone_scout.py blocks_of`](tools/clone_scout.py) — classifies each clone group
   `repack`/`lean`/`other` by matching `ROM_BASE < $4000` / `>= $4000`. After S3 every group
   is unconditionally resident, so the classifier is dead and would silently label
   everything `other`. The gate column and its docstring paragraph are removed;
   [[carve-scout-before-proposing]]'s "a candidate's risk is which GATE it sits under" now
   reads off `SUB_BUILD` and region alone.
-* [`tools/check_reloc.py:7`](tools/check_reloc.py:7) and
-  [`tools/build_mainrom.py:47`](tools/build_mainrom.py:47) — docstring/comment references
+* [`tools/check_reloc.py@19e8bfd:7`](tools/check_reloc.py) and
+  [`tools/build_mainrom.py@19e8bfd:47`](tools/build_mainrom.py) — docstring/comment references
   to `basic/main-reloc.asm, ROM_BASE=$2812`. One line each.
 * [`tools/overlay_page1.py`](tools/overlay_page1.py) — its docstring describes the retired
   page-1 lean splice as its purpose. It is **still live** (`build_mainrom.py` imports
@@ -249,10 +249,10 @@ consolidation.
 
 ### 3.5 Docs
 
-* [`README.md:328-357`](README.md:328) — the probe block with S2's warning banner and six
+* [`README.md@19e8bfd:328-357`](README.md) — the probe block with S2's warning banner and six
   `--cart build/basic.rom` invocations, rewritten to the ported commands.
-  [`:213`](README.md:213) (the "region-universal page-1 splice carrying a lean build" note)
-  and [`:401`](README.md:401) (`main.asm # cartridge header…`) corrected.
+  [`:213`](README.md) (the "region-universal page-1 splice carrying a lean build" note)
+  and [`:401`](README.md) (`main.asm # cartridge header…`) corrected.
   ⚠️ **FLAGGED, NOT FIXED (pre-existing, per the brief):** README's "Limitations (this
   slice)" section is stale doc debt predating the lean arc. Left alone; filed in TODO.
 * [`probes/README.md`](probes/README.md) — the `lib/` row and the run examples.
@@ -324,7 +324,7 @@ shipped build does not have. All eight were ported (§9); the diagnosis per test
 [`vars.asm`](basic/vars.asm)'s `var_get_key` / `var_set_key` have **zero callers** in
 `basic/` or `sub/`, and `var_find` is called only by those two — pasmo's own
 `Var … is never used` warnings say the same thing, at `b0b3372` as well. The comment at
-[`vars.asm:268`](basic/vars.asm:268) named it all along: *"the LEAN build's int-only
+[`basic/vars.asm@19e8bfd:268`](basic/vars.asm) named it all along: *"the LEAN build's int-only
 4-byte-stride walk"*. Shipped scalars live in the contiguous chain the ARY sub-ROM tenant
 manages. `VARTAB`/`VARENTSZ`/`VARSLOTS` are likewise read by nothing.
 
@@ -333,7 +333,7 @@ ROM REGION STRUCTURE REVIEW, with the sysvars/vars comments updated to say so.
 
 🔴 **And `test_expr` showed why a pending error is not inert.** `5/0` leaves `FPERR=2`;
 the real interpreter zeroes it at every statement start
-([`interp.asm:196`](basic/interp.asm:196)). Leaving it set made the NEXT group's `VPEEK`
+([`interp.asm exec_stmt`](basic/interp.asm)). Leaving it set made the NEXT group's `VPEEK`
 run off into FAT code and die on an invalid opcode at `$63CD`. The crash was three groups
 downstream of its cause — **a stale flag, not a broken routine.**
 

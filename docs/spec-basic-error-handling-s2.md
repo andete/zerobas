@@ -24,7 +24,7 @@ the `ERR` / `ERL` functions, and the `ERROR n` statement.
 * **`print_in_lineno`** (basic/program.asm) — ` in ` + `CURLINE+2` via `ln_div_entry` +
   CRLF. Reused verbatim; S2 adds no reporting code.
 * **`DIRECTF`** ($E1C2) — 1 direct / 0 run, set before any statement runs.
-* **`RESUMEFLAG` / `RESUMEPTR`** (basic/program.asm:209/242) — the run loop's existing
+* **`RESUMEFLAG` / `RESUMEPTR`** (basic/program.asm `run_prog`, `rp_resume`) — the run loop's existing
   mid-line resume machinery (today: `RETURN` / a continuing `NEXT`). `rp_resume` sets
   `RESUMEFLAG=0` and jumps to `(RESUMEPTR)` = the exact statement to resume at. **This is
   the reuse vehicle for `RESUME`.**
@@ -135,7 +135,7 @@ grade B). Do NOT invent values. `ERR`/`ERL` are functions (evaluated in expr.asm
 
 ### 5.2 `ON ERROR GOTO <line>` / `ON ERROR GOTO 0`
 
-`ON` (interp.asm:204 already branches on `ON_TOKEN`) + `ERROR` → resolve `<line>` to its
+`ON` (interp.asm `exec_stmt` already branches on `ON_TOKEN`) + `ERROR` → resolve `<line>` to its
 link/text address (reuse GOTO's line-number lookup), store in `ONELIN`. `GOTO 0` (line 0)
 → `ONELIN := 0` (disable; and if currently in a handler, re-enable normal aborts). An
 undefined `<line>` → `Undefined line number` at definition time (reference behaviour).

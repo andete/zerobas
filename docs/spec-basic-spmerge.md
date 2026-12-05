@@ -38,11 +38,11 @@ observably, and what `stackpool-acceptance`'s rows already pin for the reference
 
 ## 3. Where `SP` may move — the part that is not free
 
-🔴 **`exec` is CALLED, not jumped to** (`basic/program.asm:597`: `call exec` per
+🔴 **`exec` is CALLED, not jumped to** (`basic/program.asm rp_run`: `call exec` per
 line), so `SP` at `exec_stmt`'s top carries a live return address and a
 per-statement `ld sp,(CSP)` would discard the line loop's return. The safe points
 are the two that already anchor `SAVSTK` — the direct-mode anchor
-(`program.asm:64`) and the run anchor (`:429`) — because the trap path
+(`program.asm dl_cmd`) and the run anchor (`run_prog_at`) — because the trap path
 (`ld sp,(SAVSTK)`) already treats those as places the machine JUMPS back to
 rather than returns to.
 
@@ -157,7 +157,7 @@ allocation dance (pop the return address, allocate, push it back) fixes
 | `gosub_push` (`ex_gosub`) | `call gosub_push` → `jr c` → `jp goto_take_bc` | no — but it tail-calls cleanly: `jp gosub_push`, ending `jp goto_take_bc` / `jp gosub_stk_over` |
 | the `FOR` push | `call ctl_alloc` → `ldir` → `jp pop_exec` | already jump-tailed |
 | the trap record (`traps.asm`) | `call ctl_alloc` → … | reachable from the ISR seam; needs its own reading |
-| 🔴 **`exec`** | **`rp_run: call exec`** (`basic/program.asm:597`) | **no.** The run loop CALLS the line executor, so `exec`'s return address is on the stack for the whole line — and any frame a statement allocates lands below it. `exec`'s `ret` at end of line then pops across the frame. |
+| 🔴 **`exec`** | **`rp_run: call exec`** (`basic/program.asm rp_run`) | **no.** The run loop CALLS the line executor, so `exec`'s return address is on the stack for the whole line — and any frame a statement allocates lands below it. `exec`'s `ret` at end of line then pops across the frame. |
 
 So the merge's real precondition is that **the run loop stops returning across a
 statement's frame**. Three ways out, and the choice is a design decision, not a
@@ -236,11 +236,11 @@ is the remainder, not the full +50.
 
 ### 8.3a 🔴 THE HARD CASE: A SHARED TAIL THAT IS BOTH CALLED AND TAIL-JUMPED
 
-`goto_resolve` (`basic/interp.asm:2036`) is the GOTO/RESUME/IF tail — `find_line_bc`,
+`goto_resolve` (`basic/interp.asm goto_resolve`) is the GOTO/RESUME/IF tail — `find_line_bc`,
 the undefined-line check, then `ld (GOTOTGT),hl` / `ld a,1` / `ld (GOTOFLAG),a` /
 `ret`. It appears in BOTH scout lists, confirmed and ambiguous, and that is not a
 bug in the scout: `ex_goto` reaches it by `jr`, so its `ret` leaves `exec` — and
-`basic/cload.asm:299` does `call goto_resolve`, so the same `ret` also returns to
+`basic/cload.asm dr_lineno` does `call goto_resolve`, so the same `ret` also returns to
 a caller. Converting it to a jump breaks the call; leaving it breaks the merge.
 
 This is [[a-shared-tail-is-not-a-decision]] in its exact form, and it decides the
@@ -353,7 +353,7 @@ nearer 25–30 B. Still one routine against ~93 B over sixty sites.
    The battery must stay 128/128 and the nine pins UNMOVED.
 2. Then move `SP` into the region at the safe point (§3), which is the cut that
    flips the pins.
-3. The trap record (`basic/traps.asm:372`) is the third `ctl_alloc` caller and
+3. The trap record (`basic/traps.asm check_traps`) is the third `ctl_alloc` caller and
    fires from the ISR seam; its stack shape needs its own reading before step 2.
 
 ## 10. 🔴 THE MERGE AS BUILT IS ASYMMETRIC, AND IT BREAKS THE HAPPY PATH
@@ -373,10 +373,10 @@ move the stack at all**:
 
 | site | what frees there |
 |---|---|
-| [`basic/program.asm:1623`](basic/program.asm:1623), [`:1653`](basic/program.asm:1653) | `RETURN`, the GOSUB frame |
-| [`basic/program.asm:1949`](basic/program.asm:1949), [`:2034`](basic/program.asm:2034) | `NEXT` closing inner frames |
-| [`sub/deffn.asm:512`](sub/deffn.asm:512), [`:551`](sub/deffn.asm:551), [`:574`](sub/deffn.asm:574) | the `DEF FN` frame |
-| [`sub/strheap.asm:1844`](sub/strheap.asm:1844) | the string-heap frame |
+| [`basic/program.asm ex_ret_under`](basic/program.asm), [`:1653`](basic/program.asm) | `RETURN`, the GOSUB frame |
+| [`basic/program.asm nx_miss`](basic/program.asm), [`:2034`](basic/program.asm) | `NEXT` closing inner frames |
+| [`sub/deffn.asm fnf_save`](sub/deffn.asm), [`:551`](sub/deffn.asm), [`:574`](sub/deffn.asm) | the `DEF FN` frame |
+| [`sub/strheap.asm sh_ctl_reset`](sub/strheap.asm) | the string-heap frame |
 
 So every alloc/free CYCLE lowers `SP` by the frame's size and never raises it
 back. The gap `CSP - SP` grows monotonically for the life of the program, and
@@ -411,10 +411,10 @@ O(n²) in the number of frames, not the O(1) §9.3 argued for.
 
 ### 10.2 `fnf_save` does `ctl_alloc`'s arithmetic and skips `ctl_reloc`'s half
 
-[`sub/deffn.asm:492`](sub/deffn.asm:492) hand-rolls the allocation — its own header
+[`sub/deffn.asm fnf_save`](sub/deffn.asm) hand-rolls the allocation — its own header
 says so, *"`ctl_alloc`'s arithmetic done here, because main's low region is
 unreachable from a page-0 tenant"* — and then `ldir`s the FN prefix into the
-region it just claimed ([`sub/deffn.asm:524`](sub/deffn.asm:524)). Under the merge
+region it just claimed ([`sub/deffn.asm fnf_save`](sub/deffn.asm)). Under the merge
 that region IS the live stack block `[SP, CSP)`, so the copy lands on top of the
 newest pushed words, including `run_prog`'s return word at the `SAVSTK` anchor.
 
@@ -456,9 +456,9 @@ the stack to the frontier every statement:**
     push    de
     ld      (SAVSTK),sp
 
-All six entries to `rp_lp` ([`basic/program.asm:606`](basic/program.asm:606),
+All six entries to `rp_lp` ([`basic/program.asm rp_run`](basic/program.asm),
 `:614`, `:624`, `:630`, `:1123`,
-[`basic/interp.asm:1508`](basic/interp.asm:1508)) arrive with `SP == SAVSTK`, so
+[`basic/interp.asm ra_abort`](basic/interp.asm)) arrive with `SP == SAVSTK`, so
 the invariant holds on every path in. This removes the drain (a freed frame is
 reclaimed at the next statement, wherever it was freed and by whom), bounds the
 copy at the statement handler's own depth instead of the program's, and makes
@@ -504,8 +504,8 @@ halves that fit:
     and whether that guard is dead is a measurement (does `CSP` read non-zero at the
     first prompt?), not a judgement.
   * `jr_mapper.py` finds **2 B** on 2026-09-12: `$4F5E jp z -> ev_ff_lof`
-    ([`basic/expr.asm:1121`](basic/expr.asm:1121)) and `$65BF jp -> bl_load_error`
-    (`basic/pdfcb-body.inc:53` — ⚠️ a `*-body.inc`, so check whether `sub/` includes
+    ([`basic/expr.asm ev_ff_ckdone`](basic/expr.asm)) and `$65BF jp -> bl_load_error`
+    (`basic/pdfcb-body.inc parse_disk_fcb` — ⚠️ a `*-body.inc`, so check whether `sub/` includes
     it before touching it).
   * The remainder from the pair scout, whose best live candidates on 2026-09-12 are
     `jp nz,stmt_error | inc hl` (11 sites, net 6 B) and
@@ -518,18 +518,18 @@ was needed:
 | carve | B | how it was settled |
 |---|---|---|
 | `repl:`'s whole re-base | **8** | MEASURED: a breakpoint at `repl` over 23 prompt entries, 20 of them deliberately-failing lines (`FOR`, `NEXT X`, `PRINT )`, `GOTO`), reads `SP=D906=CSP gap=0` EVERY time — the error unwind self-levels through `SAVSTK`, so the prompt needs no re-base of its own. Hit #1 is the cold-boot C-BIOS `SP=F2EC`, before anything has re-based. |
-| the RUN anchor, `basic/program.asm:429` | **4** | `rp_lp` rewrites `SAVSTK` on every pass before anything can read it |
-| the direct-mode anchor, `basic/program.asm:64` | **KEPT** | 🔴 I was WRONG that this one was redundant. Deleting it moved `deffn`'s `d.def`/`d.defrun` from `Undefined user function` to `Illegal direct`; restoring it alone took the suite back to 0 of 73. A direct-mode error unwinds back to the REPL, and `rp_lp`'s re-based anchor points into the LOOP. |
+| the RUN anchor, `basic/program.asm run_prog_at` | **4** | `rp_lp` rewrites `SAVSTK` on every pass before anything can read it |
+| the direct-mode anchor, `basic/program.asm dl_cmd` | **KEPT** | 🔴 I was WRONG that this one was redundant. Deleting it moved `deffn`'s `d.def`/`d.defrun` from `Undefined user function` to `Illegal direct`; restoring it alone took the suite back to 0 of 73. A direct-mode error unwinds back to the REPL, and `rp_lp`'s re-based anchor points into the LOOP. |
 
 12 B carved against 10 B spent: **page-1 2 B free, low 0 B, sub page 0 527 B** with
 the `fnf_save` arm in. Whole slice:
 [`scratchpad/d-spmerge-step5.patch`](scratchpad/d-spmerge-step5.patch).
 
 ⚠️ **ROUTE D UN-RENEWS EXACTLY AS IT RENEWS.** `jr_mapper.py` proposed
-`basic/expr.asm:1121` and the ASSEMBLER REFUSED IT — *relative jump out of range* —
+`basic/expr.asm ev_ff_ckdone` and the ASSEMBLER REFUSED IT — *relative jump out of range* —
 because the proposal was measured before this slice moved the layout. Re-run after
 the carve it proposes the SAME site again, so its range model and the assembler
-disagree; that is an instrument bug worth its own item. `basic/pdfcb-body.inc:53`
+disagree; that is an instrument bug worth its own item. `basic/pdfcb-body.inc parse_disk_fcb`
 converted, then went out of range the moment another 4 B was freed.
 
 🟢 **GREEN ON THE REAL BUILD (no scaffold):** `parennest` 16 rows, `WRECKED` empty,
@@ -641,7 +641,7 @@ because `FN` recursion grows the stack about 4× faster than it grows the pool.
 
 An oversized `CLEAR n` (one that puts `CTLTOP` below `CTLLIM`; ERR 7 on the
 reference) is accepted here, and the patch's CLEAR arm
-([`basic/clear.asm:207`](basic/clear.asm:207)) then relocates the stack below the
+([`basic/clear.asm@55450e2:207`](basic/clear.asm)) then relocates the stack below the
 floor — `CTLLIM=8027` with the block moved to `$68B0`, a dead machine. The
 acceptance of the oversized `CLEAR` is a pre-existing gap the merge only makes
 louder.

@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 slice.**
 
 Filed 2026-08-01 by D-CNAME as *"DOES ZEROBAS HONOUR THE OFFICIAL MSX RAM
-VARIABLES? THERE IS NO DENOMINATOR"* ([`TODO-done.md:4398 (T-180A5C)`](TODO-done.md:4398)).
+VARIABLES? THERE IS NO DENOMINATOR"* ([`TODO-done.md "Oracle — disk-ROM independence, both directions"`](TODO-done.md)).
 
 ---
 
@@ -17,7 +17,7 @@ VARIABLES? THERE IS NO DENOMINATOR"* ([`TODO-done.md:4398 (T-180A5C)`](TODO-done
 
 One member of the class is already measured, and zerobas diverges. `$F414` is
 MSX's `ERRFLG`; zerobas neither reads nor writes it, keeping the last error code
-at `$E1C5` ([`../basic/sysvars.inc:847`](../basic/sysvars.inc:847)) inside the
+at `$E1C5` ([`basic/sysvars.inc@2e00cd9:847`](../basic/sysvars.inc)) inside the
 freed `VARTAB` window, whose own comment says *"own choice — just-freed RAM"*.
 
 ```
@@ -76,11 +76,11 @@ C-BIOS checkout the repack build already depends on
 ([`../cbios-repack/README.md`](../cbios-repack/README.md), tag `v0.29-3-gb5ad9cb`).
 
 Admissibility is not a judgement call here — it is already written down.
-[`allowed-sources.md:121`](allowed-sources.md:121) rates **C-BIOS source B /
+[`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md) rates **C-BIOS source B /
 Conditional**, usable *"for facts (published sysvar addresses / memory map)
 only"*. An address table is that fact and nothing else. Corroborating source of
 the same facts: the **MSX Technical Data Book** ch. 2 work-area table
-([`allowed-sources.md:108`](allowed-sources.md:108), B / Scoped). No reference-ROM
+([`allowed-sources.md "System handbooks (official ASCII platform docs)"`](allowed-sources.md), B / Scoped). No reference-ROM
 disassembly is involved on either side.
 
 **279 entries, spanning `$F380`–`$FFFA`.** Measured against the current checkout,
@@ -108,7 +108,7 @@ and checkably**, not by judgement:
   Divergence here is a C-BIOS-vs-reference-BIOS difference *below* the BASIC
   layer. The graphics arc already owns a worked instance: VDP R7 is excluded from
   every G8 assertion because C-BIOS programs it differently from the reference
-  BIOS ([`../probes/basic/basic_probe_graphics.py:1255`](../probes/basic/basic_probe_graphics.py:1255)).
+  BIOS ([`probes/basic/basic_probe_graphics.py@4c2831f:1255`](../probes/basic/basic_probe_graphics.py)).
 * **BASIC-owned** — C-BIOS never touches it. On a real MSX the *BASIC ROM* writes
   it, so on zerobas **zerobas** must, or nobody does. This is the bucket `ERRFLG`
   is in, and it is the bucket this slice is about.
@@ -127,7 +127,7 @@ generates candidates; layer 2 decides.
 ## 5. Instrument — a whole-span memory dump, not 3199 `PEEK`s
 
 `omsx_repl`'s `("mem_abs", [(addr, len)])` capture already exists and is in
-service ([`../probes/lib/omsx_repl.py:296`](../probes/lib/omsx_repl.py:296)); it
+service ([`../probes/lib/omsx_repl.py _cap_expr`](../probes/lib/omsx_repl.py)); it
 lowers to one openMSX `debug read_block memory`. So the entire work area comes
 back in **one capture per case**, with **no BASIC payload delivered for the read
 at all**.

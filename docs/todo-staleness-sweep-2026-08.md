@@ -532,7 +532,7 @@ of the tree at that commit, not recalled:
 | 6579 `LIST <range>` | *"`LIST <range>` the same day with D-LSTRNG"* | same file, line 2904 | ✅ |
 | 6802 numeric→string | *"D-MC-2 SIGNED OFF: folded into the MISSING-class slice"* | the entry's own last line | ✅ |
 | 5445 blank in a name | `docs/spec-basic-namspc.md` + a `namspc-acceptance` target | the tree | ✅ |
-| 3187 `DIM Q(20000)` | *"`arr` IS GONE (2026-07-29): … `oos-dim-huge` graduated into the gated `oos` battery"* | `basic_probe_clearpool.py:90` | ✅ |
+| 3187 `DIM Q(20000)` | *"`arr` IS GONE (2026-07-29): … `oos-dim-huge` graduated into the gated `oos` battery"* | `probes/basic/basic_probe_clearpool.py@0123dff:90` | ✅ |
 | 2883 the prompt | — | only a measurement could | — |
 | 2904 `SWAP` | — | only a measurement could | — |
 

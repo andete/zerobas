@@ -40,7 +40,7 @@ description of each was wrong.
    measurement read the ONELIN/ARYTAB pointers and could only ever have seen the
    three.
 3. 🔴 **And one of the missing arms is a LIVE RUNTIME DEFECT, not a byte-level
-   nicety.** `if_false` ([`basic/interp.asm:1347`](../basic/interp.asm:1347))
+   nicety.** `if_false` ([`basic/interp.asm if_false`](../basic/interp.asm))
    already tests `cp LINENO_TOKEN` after the `$A1` and jumps to `ex_goto_at`.
    The feature is written and reachable and has never fired, because the crunch
    never produces the `$0E` it waits for:
@@ -133,7 +133,7 @@ do.
 
 🔴 **`lnr2-erl` is the row that makes this more than a tokeniser change.** The
 `$0E` lands **inside an expression**, and `ev_f`
-([`basic/expr.asm:505`](../basic/expr.asm:505)) has arms for `$0B` `$0C` `$1C`
+([`basic/expr.asm ev_f`](../basic/expr.asm)) has arms for `$0B` `$0C` `$1C`
 `$0F` and **none for `$0E`**. Arming `ERL` without teaching the evaluator would
 break a shape that works today.
 
@@ -247,7 +247,7 @@ one placement that reproduces every row in §2 and this one.
   puts a `$0E` where `ev_f` has no arm; if the evaluator is not taught, this row
   is what goes red.
 * `lnrd-return` is a **different, separate gap**: `ex_return`
-  ([`basic/program.asm:1366`](../basic/program.asm:1366)) pops the frame and
+  ([`basic/program.asm ex_return`](../basic/program.asm)) pops the frame and
   never looks at its argument, so `RETURN <line>` returns to the caller. The
   crunch fix does not close it and **this row is expected to stay divergent** —
   measured so the claim is a measurement rather than a guess.

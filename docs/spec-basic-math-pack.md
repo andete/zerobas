@@ -276,7 +276,7 @@ layer. Audit each for hidden page-1 reverse-deps before finalizing.
   (repack block), crunch entries to [basic/kwtable.inc](../basic/kwtable.inc) (repack-only,
   like the string-engine tokens). Values **captured** by a new crunch probe (targets above),
   cross-checked vs MSX2 TH Table 2.20 — no disasm.
-- **Evaluator:** extend `ev_f_ff` ([basic/expr.asm:787](../basic/expr.asm:787)) with a new
+- **Evaluator:** extend `ev_f_ff` ([basic/expr.asm `ev_f_ff`](../basic/expr.asm)) with a new
   **numeric-math group**: recognize the seven selectors, parse `( <numeric expr> )`
   leaving the arg in FAC/FACTYP (as a float factor is evaluated in the repack build), apply
   the function, set the result FACTYP + DE. This is a new arg path distinct from `ev_ff_arg`
@@ -507,7 +507,7 @@ reverse-dep — the recurring `neg_de`-class trap).
 ### 10.5 Dispatch integration
 
 - **Evaluator:** extend the slice-1a **`evmc_` numeric-math group** (`ev_ff_mathconv`,
-  [expr.asm:619](basic/expr.asm:619)) with an `SQR_TOKEN` selector → new `evmc_sqr`:
+  [expr.asm `ev_f_ff`](basic/expr.asm)) with an `SQR_TOKEN` selector → new `evmc_sqr`:
   parse `( <numeric expr> )` leaving the arg in FAC/FACTYP (the existing math-group arg
   path), `call fp_sqrt`, on CF/status≠0 raise "Illegal function call" via the disposition
   map, else set result FACTYP per §10.2. Same shape as `evmc_abs`/`evmc_int`.

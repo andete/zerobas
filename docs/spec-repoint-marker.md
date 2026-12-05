@@ -1,6 +1,6 @@
 # D-REPOINTMARK — the citation opt-out marker, honoured by the REWRITER too
 
-**2026-09-01.** Closes the residual filed at `TODO-done.md:16557 (T-B42BAC)`, whose own candidate was *"an explicit escape the tools honour ... plus a gate arm that a
+**2026-09-01.** Closes the residual filed at `TODO-done.md "🟢 `check_todo_citations.py --fix` CANNOT TELL A CITATION QUOTED AS AN"`, whose own candidate was *"an explicit escape the tools honour ... plus a gate arm that a
 marked example survives `--fix`"*. Half of that had already shipped and the item
 did not know it; the other half was a live hole with five exposed lines.
 
@@ -34,11 +34,11 @@ the tracked tree for lines that carry the marker *and* match the repointer's own
 
 | exposed line | what it is |
 |---|---|
-| `tools/split_todo_archive.py:199` | the comment explaining the backtracking bug |
-| `tools/split_todo_archive.py:328` | arm **S1**'s message |
-| `tools/split_todo_archive.py:331` | arm **S2**'s *input* vector |
-| `tools/split_todo_archive.py:332` | arm **S2**'s *expected* vector |
-| `tools/split_todo_archive.py:335` | arm **S3**'s vector |
+| `tools/split_todo_archive.py@ace8fcc:199` | the comment explaining the backtracking bug |
+| `tools/split_todo_archive.py main` | arm **S1**'s message |
+| `tools/split_todo_archive.py main` | arm **S2**'s *input* vector |
+| `tools/split_todo_archive.py main` | arm **S2**'s *expected* vector |
+| `tools/split_todo_archive.py main` | arm **S3**'s vector |
 
 **Five, all in the rewriter's own file.** The next `--apply` would have repointed
 its own test fixtures.

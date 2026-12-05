@@ -153,9 +153,9 @@ All byte checks below are `build/disk.rom` — our OWN artifact (allowed).
 
 ### 4.1 `$41EF` CPMVER — collision with `p0_env_tab` tail + `callf_body`
 Ours: `$41EF`=`$00` (the last byte of `p0_env_tab`'s `dw 0` terminator,
-[pageenv.asm:63-71](../pageenv.asm)), `$41F0`=`C3 69 54` (`callf_body: jp
+[disk/kernel.asm `p0_env_tab`](../kernel.asm)), `$41F0`=`C3 69 54` (`callf_body: jp
 callf_body_body`). The kernel's CALL lands on the pad byte, NOP-slides into
-`callf_body` — a handler that ([kernel.asm:185-206](../kernel.asm)) pops the return
+`callf_body` — a handler that ([disk/kernel.asm@da488a1:185-206](../kernel.asm)) pops the return
 address and reads the 3 bytes AFTER the call site as a CALLF `[slot][lo][hi]` operand,
 then **jumps to that address**. Called from a plain kernel CALL, those 3 bytes are kernel
 CODE, so the "target" is arbitrary: ours' `$0C` window walks `$5469-$5491`
@@ -194,7 +194,7 @@ return without consuming the staged key. (Unreached today only because ours dies
 GTIME first.)
 
 ### 4.6 `$5462` DIRIN — collision with `fat_find_body`
-`$5462` falls inside `fat_find_body` (`$5457..$5468`, [kernel.asm:177-183](../kernel.asm)).
+`$5462` falls inside `fat_find_body` (`$5457..$5468`, [disk/kernel.asm@da488a1:177-183](../kernel.asm)).
 
 ### 4.7 `$5454` DIRIO — wired but body incomplete
 The kernel routes BOTH `$02` CONOUT and `$06` DIRIO to `$5454`. Stock's routine branches

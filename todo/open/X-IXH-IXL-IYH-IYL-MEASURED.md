@@ -12,10 +12,10 @@
       that decides it is *does anything else read the cell*: `factyp` has 36
       refs, `fp_lhsval` 12, `directf` 10, `trapena`/`in_rdlen` 9, `mul_i`/
       `mul_carry`/`cas_wcnt` 8 — those are STATE, not spills. Only `mul_adig`
-      (2 refs, `basic/float-arith.asm:827→844`, low region) qualifies.
+      (2 refs, `basic/float-arith.asm fpa_sub_finalize→844`, low region) qualifies.
       ⚠️ **AND THE TREE'S ONLY THREE HALF-INDEX REFERENCES TODAY ARE ABI, NOT
       OPTIMISATION** — all three are `IYh` carrying a slot id for `CALSLT`
-      (`initext.asm:127`, `subromcall.asm:49`, `sub/format.asm:76`), so IY is
+      (`basic/initext.asm@fcf3d54:127`, `basic/subromcall.asm@fcf3d54:49`, `sub/format.asm:76`), so IY is
       spoken for on any path reaching a BIOS or sub-ROM call.
       ➡️ **THE PERF AXIS IS THE LIVE ONE AND HAS NO MEASUREMENT.** The 24
       sub-ROM pairs are in the inner loops (**9 in `sub/graphics.asm`**, 11 in

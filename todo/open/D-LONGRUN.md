@@ -6,13 +6,13 @@
       WHICH SILENTLY STOLE ANOTHER ITEM'S ROW** — `tools/tier_table.py`'s TAG
       regex wants `TIER n —`, so ` funding` made it parse as NOTHING; this item
       is the first top-level `- [ ]` in a ~1900-line stretch that has no other,
-      so its block swallowed the `🎚️` line at docs/TODO-done.md:11056 (T-6443D1) and the sheet printed
+      so its block swallowed the `🎚️` line at docs/TODO-done.md *"✅ D-TWOFILE IS WITHDRAWN: THERE IS NO DEFECT. IT WAS THE PROBE'S"* and the sheet printed
       THAT text against THIS line number. The TIER 1 count read 3 before and 3
       after. [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
       Every route in [[carve-routes-measured-shut]] re-measured from a clean
       tree: `clone_scout --min 4 --extend` **0 groups** of 1278 spans;
       `scratchpad/jr_mapper.py` **2 sites / 2 B on 2026-09-17** (both page 1,
-      `jp kill_status` at `basic/files.asm:1609` and `:1681`) — and Route D
+      `jp kill_status` at `basic/files.asm fch_select` and `dl_bare`) — and Route D
       RENEWS on every insertion, so that figure was taken, not predicted; promotion still
       moves the page-1 ↔ low split 1:1 and **cannot raise their sum**;
       `scratchpad/pair_carve_scout.py` best row **net 5 B**. 🔴 **THE ONE
@@ -41,7 +41,7 @@
       lost one to `IF !G8_RESIDENT`. 🎯 **AND THE TOP ROW OF THE NEW SCAN IS
       PRE-REFUSED IN THE SOURCE**: `push de`+`call push_lhs_frame`+`call
       set_factyp_int_ret` (6 sites, net 14) is declined at
-      [basic/float-arith.asm:1550](../../basic/float-arith.asm:1550) because the run
+      [basic/float-arith.asm `wsrc_mbytes_ok`](../../basic/float-arith.asm) because the run
       is a FIXED-SIZE FRAME PROTOCOL and a helper's return address lands INSIDE
       the frame — a comment that ends *"the sweep will keep ranking it, and the
       answer will keep being no"*, and it was right. **Reading it also found

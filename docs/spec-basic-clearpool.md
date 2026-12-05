@@ -26,7 +26,7 @@ zerobas has **one free gap**; the reference has **two pools**. Strings allocate
 down from a ceiling `C` into `[FRETOP, C)` and variables/arrays grow up to
 `ARYEND`; `heap_alloc` fails only when the two meet. `CLEAR`'s `<string-space>`
 argument is evaluated and thrown away
-([`basic/clear.asm:61`](../basic/clear.asm:61)).
+([`basic/clear.asm ex_clear`](../basic/clear.asm)).
 
 Consequences, all measured (characterization §2):
 
@@ -132,9 +132,9 @@ stays ERR 7 — an array that will not fit ran out of VARIABLE space.
   what bounds the region. Restoring `ld hl,(FRETOP)` turns both red.
 
 **`basic/interp.asm`** — `err_msgtab` entry 14 currently points at
-`err_unprintable` ([`basic/interp.asm:1125`](../basic/interp.asm:1125)). Point it
+`err_unprintable` ([`basic/missing.asm err_msgtab`](../basic/missing.asm)). Point it
 at a new `out of string space` string. ⚠️ **Put the string where `LOCATE` put
-ERR 24's, not next to the table**: [`basic/missing.asm:70`](../basic/missing.asm:70)
+ERR 24's, not next to the table**: [`basic/missing.asm mot_go`](../basic/missing.asm)
 records that inserting bytes beside `err_msgtab` pushes page 1's dense forward
 `jr`s out of reach.
 

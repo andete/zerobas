@@ -536,7 +536,7 @@ which is about absent reserved words — which is precisely why it survived it.
 
 `ASC("")` reports lowercase `illegal function call` while `STRING$(-1,65)`
 reports capitalised `Illegal function call`. This is **deliberate and already
-documented** at [`basic/arrays.asm:44`](../basic/arrays.asm:44): the arrays path
+documented** at [`basic/arrays.asm@de310ed:44`](../basic/arrays.asm): the arrays path
 uses the reference-verbatim capitalised text rather than the lowercase house
 style. Recorded because it looks like a defect in a diff and is not.
 

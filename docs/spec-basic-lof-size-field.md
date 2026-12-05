@@ -13,10 +13,10 @@ cases / **0** filed. F1–F3 all falsified with the knives verified to have cut.
 ## 1. The defect
 
 `FAT_FILESIZE` ($E9CE, 4-byte LE) is the per-channel size field
-[`basic/sysvars.inc:2513`](../basic/sysvars.inc:2513), inside the 50-byte
+[`disk/equates.inc FAT_FILESIZE`](../disk/equates.inc), inside the 50-byte
 `FCH_STATE0` span that `fch_save_active`/`fch_load_ctx` swap per channel. It is
 the *only* thing `ev_ff_lof` reads
-([`basic/expr.asm:1084`](../basic/expr.asm:1084)):
+([`basic/expr.asm ev_ff_lof`](../basic/expr.asm)):
 
 ```
 ev_ff_lof:      …  call fch_select
@@ -25,10 +25,10 @@ ev_ff_lof:      …  call fch_select
 ```
 
 `fat_find` writes it on every path that OPENS AN EXISTING FILE
-([`basic/fat-prim-body.inc:250`](../basic/fat-prim-body.inc:250)). **No create
+([`basic/fat-prim-body.inc ff_found`](../basic/fat-prim-body.inc)). **No create
 path writes it at all.** `fat_io_create` zeroes `FWR_SECIDX`/`FWR_CLUS`/
 `FWR_FIRST`/`FWR_BUFLEN`/`FWR_BYTES` and stops
-([`basic/fatiocreate-body.inc:31`](../basic/fatiocreate-body.inc:31)); so does
+([`basic/fatiocreate-body.inc fat_io_create`](../basic/fatiocreate-body.inc)); so does
 `fro_create` (`basic/randio-body.inc:82` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm))). `LOF`
 therefore returns whatever the previous tenant of the channel state left behind —
 **measured at 26 and at 2048** (characterization §2). The famous −1 is just what
@@ -60,8 +60,8 @@ Enumerated from the source, not from the probe's path:
 | 9 | `fch_save_active`/`fch_load_ctx` | carry it per channel | ✅ none |
 
 ⚠️ **Both bodies with two homes are covered by editing the body once.**
-`fatiocreate-body.inc` is included by [`basic/fat.asm:262`](../basic/fat.asm:262)
-(resident) and [`sub/save.asm:119`](../sub/save.asm:119) (sub tenant);
+`fatiocreate-body.inc` is included by [`basic/fat.asm@4c2831f:262`](../basic/fat.asm)
+(resident) and [`disk/kernel.asm sv_load_error`](../disk/kernel.asm) (sub tenant);
 `randio-body.inc` is **sub-only** (`sub/randio.asm:47` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm))),
 so sites 5 and 6 cost **no main ROM at all**. The disk ROM (`disk/fat.asm`) has
 no `fat_io_create` and no `LOF` — out of scope.
@@ -107,7 +107,7 @@ No carve or promotion needed; this is the "may well fit as-is" case.
 ## 5. Why this cannot reach the disk
 
 `fat_dir_update` stamps the directory from **`FWR_BYTES`**, never from
-`FAT_FILESIZE` ([`basic/fat-prim-body.inc:1266`](../basic/fat-prim-body.inc:1266)),
+`FAT_FILESIZE` ([`basic/fat-prim-body.inc fat_dir_update`](../basic/fat-prim-body.inc)),
 so zeroing the `LOF` field cannot truncate a file. `roundtrip` (write → `CLOSE` →
 re-open FOR INPUT → 8 on both machines) is the two-sided row that holds that
 claim, and it must stay green.
@@ -169,7 +169,7 @@ Two things the falsification showed that the plan did not predict:
 **`OPEN … FOR APPEND` on a missing file creates it; the reference raises
 `File not found` and creates nothing** (characterization §4). Found by this
 battery's denominator rows. It is an `OPEN` semantics defect, not a `LOF` one —
-and [`basic/fat.asm:270`](../basic/fat.asm:270) documents the current behaviour as
+and [`basic/fat.asm@224d03f:270`](../basic/fat.asm) documents the current behaviour as
 deliberate, citing a probe that only ever appended to an *existing* file. Filed as
 its own `TODO.md` item; `append_new` is allowlisted in the gate naming that item,
 per the `KNOWN_DIVERGE` discipline.
@@ -183,7 +183,7 @@ and it has been stable, but it is exposed to the same mangling this battery hit
 1. **`append_new` stays a SEPARATE item** (§8), filed in `TODO.md` with its
    measurement and allowlisted in the gate naming it. It changes `OPEN`
    semantics, and the comment it contradicts
-   ([`basic/fat.asm:270`](../basic/fat.asm:270)) deserves its own slice.
+   ([`basic/fat.asm@224d03f:270`](../basic/fat.asm)) deserves its own slice.
 2. **Both targets**: `make lof-characterize` and `make lof-acceptance`, wired into
    the standing set beside `chancost-characterize`.
 

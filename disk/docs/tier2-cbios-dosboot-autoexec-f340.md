@@ -70,7 +70,7 @@ runs). So `$F340` being non-zero is the whole cause.
 | disk-ROM init | **`$40D5` (our `set_ramad`) → `00`** | *(no write — gate skipped)* |
 | result at DOS read | `00` → cold | `C9` → warm |
 
-Our disk ROM already clears `$F340` — in [`set_ramad`](../init.asm) ([init.asm:389](../init.asm#L383)),
+Our disk ROM already clears `$F340` — in [`set_ramad`](../init.asm) ([init.asm `set_ramad`](../init.asm)),
 added for the CF-3300 DOS boot (§8.33). But the clear sits **after a gate**:
 
 ```asm
@@ -87,7 +87,7 @@ The gate assumes an uninitialised host leaves `RAMAD0 = $FF` (true on the real
 CF-3300). **C-BIOS pre-fills `RAMAD0` with `$C9`** (its `$F330…` RAM fill), so
 `inc a` = `$CA` ≠ 0, `ret nz` returns early, and **`$F340` is never cleared**. The
 routine's own comment states the now-invalidated assumption verbatim
-([init.asm:373](../init.asm#L373)): *"the C-BIOS hosts set their own RAMAD (observed
+([disk/driver.asm `page0_ram_out`](../driver.asm)): *"the C-BIOS hosts set their own RAMAD (observed
 `$C9..`) … and **C-BIOS never boots DOS, so nothing reads RAMAD there**."* That last
 clause is false — the `*_BASIC_DISK` machine boots MSX-DOS on C-BIOS (this whole
 investigation; and `disk_probe_lstout_cbios.py` depends on it).

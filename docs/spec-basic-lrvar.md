@@ -73,7 +73,7 @@ agreement is a result of the measurement, not an assumption behind it.
 
 ## 2. What is wrong, in one sentence
 
-* **`lrset_notfld`** ([`basic/field.asm:479`](../basic/field.asm)) — reached when
+* **`lrset_notfld`** ([`basic/field.asm lrset_common`](../basic/field.asm)) — reached when
   `fld_find` misses, it is `pop hl` / `jp stmt_error`. The **parse** half of this
   site is already complete: D-FLDARY's `tgt_parse_fld` hands `lrset_common` either
   a name key or an ARYTAB-relative element key and leaves the element address in
@@ -201,7 +201,7 @@ Measured, and it is not the divergence anyone had listed:
 
 `lrset_common`'s `call var_str_type` / `or a` / `jp z,stmt_error` rejects a
 numeric target as a *syntax* error. `type_mismatch_error`
-([`basic/interp.asm:734`](../basic/interp.asm), `$426A`, page 1) is a `jp` target
+([`basic/interp.asm type_mismatch_error`](../basic/interp.asm), `$426A`, page 1) is a `jp` target
 of exactly the same width, so the fix is **`jp z,stmt_error` →
 `jp z,type_mismatch_error`: byte-neutral**.
 
@@ -246,7 +246,7 @@ This is the same shape `ex_mid_stmt` uses one file away, and for the same reason
 
 ### 5.3 The `ARYTAB` snapshot is D-LVFIX's, reused rather than re-invented
 
-`tgt_desc` / `tgt_desc_fix` ([`basic/vars.asm:433`](../basic/vars.asm)) already
+`tgt_desc` / `tgt_desc_fix` ([`basic/vars.asm tgt_desc`](../basic/vars.asm)) already
 solve "a target held across an evaluation": a scalar's descriptor address is
 stashed verbatim, an element's is stashed as its **ARYTAB-relative offset** and
 re-added afterwards, so an `ARYTAB` move between the parse and the store cannot
@@ -312,7 +312,7 @@ and leave the observability behind, so the residual is closed here.
 
 **The correct fix is to FIX UP the keys, and re-sited it costs nothing on the wall
 that binds.** An element key is `(elem − ARYTAB)`; `aeng_erase`
-([`sub/arrays.asm:199`](../sub/arrays.asm)) compacts the descriptor list by
+([`sub/arrays.asm aeng_erase`](../sub/arrays.asm)) compacts the descriptor list by
 sliding everything above the erased array down by exactly one `stride`. So every
 element key at or above the erased array's own offset moves by the same known
 delta, and every key *inside* it names a variable that no longer exists:

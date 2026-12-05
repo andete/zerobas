@@ -50,9 +50,9 @@ Three pieces of structural evidence, all present on `76ea851`:
 
 | evidence | where |
 |---|---|
-| `("GET/PUT", "disk_probe_getput.py", [], "live")` is a registry row | [`probes/disk/diskbasic_acceptance.py:81`](../probes/disk/diskbasic_acceptance.py:81) |
-| that registry is what `make diskbasic-acceptance` dispatches | [`Makefile:527`](../Makefile:527) |
-| a **second** row imports its openMSX driver | [`probes/disk/disk_probe_openlen.py:34`](../probes/disk/disk_probe_openlen.py:34) — `from disk_probe_getput import run` |
+| `("GET/PUT", "disk_probe_getput.py", [], "live")` is a registry row | [`probes/disk/diskbasic_acceptance.py@53825bf:81`](../probes/disk/diskbasic_acceptance.py) |
+| that registry is what `make diskbasic-acceptance` dispatches | [`Makefile diskbasic-acceptance`](../Makefile) |
+| a **second** row imports its openMSX driver | [`probes/disk/disk_probe_openlen.py@53825bf:34`](../probes/disk/disk_probe_openlen.py) — `from disk_probe_getput import run` |
 
 Confirmed live: `python3 probes/disk/diskbasic_acceptance.py --list` prints both
 `GET/PUT -> disk_probe_getput.py` and `OPEN(LEN=) -> disk_probe_openlen.py`.

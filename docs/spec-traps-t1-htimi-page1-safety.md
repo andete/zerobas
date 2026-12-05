@@ -8,7 +8,7 @@ Root cause + repro: [traps-t1-wiring-blocker.md](traps-t1-wiring-blocker.md).
 `play_install` (playsvc.asm) points the **H.TIMI** hook ($FD9F) at `jp play_service`, and
 `play_service` is **main-ROM PAGE-1 resident**. That placement (audio §4a) rests on a stated
 invariant — *"subrom_call runs every page-1 tenant under DI … no page-1 tenant opts into EI,
-so a VBLANK never fires while main page 1 is switched out"* (playsvc.asm:15-23).
+so a VBLANK never fires while main page 1 is switched out"* (basic/playsvc.asm@867934b:15-23).
 
 **The invariant is false.** The **FATPRIM** page-1 tenant (`SUBROM_IDX_FATPRIM=12`) runs
 `dskio_calslt` → `call CALSLT` to the disk ROM's **DSKIO**, with no DI guard; **DSKIO enables

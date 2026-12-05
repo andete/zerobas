@@ -79,7 +79,7 @@ is only as wide as the exercisers, and the gap below sits on a path none of them
 ### 1.2 Under-tracked limitation — RESOLVED 2026-07-08 (document-and-gate, Q5.2)
 
 - **`$21`/`$22` RDRND/WRRND — 8-bit random record + fixed 128-byte record.**
-  `rrnd_position` reads only `+33` (r0), ignoring `+34`/`+35` ([kernel.asm:3112](../kernel.asm)),
+  `rrnd_position` reads only `+33` (r0), ignoring `+34`/`+35` ([kernel.asm `rrnd_position`](../kernel.asm)),
   and the transfer is a hardcoded 128 bytes, ignoring the `+14..15` record-size field.
   A file > 256 records (> 32 KB) or a non-128 record size random-accesses the wrong
   location. In-code acknowledged ("0..255; see scope note") but, unlike `$26`/`$27` which
@@ -140,8 +140,8 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 
 | Verb | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `SAVE` | `"[dev:]name"[,A]` | ✅ | `,A` ASCII done ([save.asm:245](../../basic/save.asm:245)); `SAVE"CAS:",A` rejected (tape ASCII = follow-on) |
-| `LOAD` | `"[dev:]name"[,R]` | ◐ | `,R` disk ✅; **`,R` ignored on the `CAS:` branch** ([cload.asm:98](../../basic/cload.asm:98)); ASCII/tokenised autodetect ✅ |
+| `SAVE` | `"[dev:]name"[,A]` | ✅ | `,A` ASCII done ([basic/save.asm@28588c4:245](../../basic/save.asm)); `SAVE"CAS:",A` rejected (tape ASCII = follow-on) |
+| `LOAD` | `"[dev:]name"[,R]` | ◐ | `,R` disk ✅; **`,R` ignored on the `CAS:` branch** ([basic/cload.asm@28588c4:98](../../basic/cload.asm)); ASCII/tokenised autodetect ✅ |
 | `RUN"f"` | `"[dev:]name"[,R]` | ◐ | runs implicitly; no `CAS:`; trailing `,R` is a no-op |
 | `MERGE` | `"[dev:]name"` (ASCII) | ◐ | disk ASCII ✅; **no `CAS:` merge**; tokenised-file merge unsupported |
 | `BLOAD` | `"[dev:]name"[,R][,S][,offset]` | ✅ | `,S` VRAM ✅ (WRTVRM sink, [bload.asm](../../basic/bload.asm)); `,R` ✅; `CAS:` ✅; unrecognized flag → trappable Syntax error; **`,offset` ✅ (D-BLOADOFS, 2026-10-07)**: added to start, end AND exec, 16-bit wrap, an ADDRESS (-32768..65535), parsed before the file is opened -- disk measured on the CF-3300 (`probes/disk/disk_probe_bloadofs.py`); the cassette face is coded but UNMEASURED |
@@ -151,19 +151,19 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 
 | Verb | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `OPEN` | `"dev:name" [FOR INPUT\|OUTPUT\|APPEND] AS [#]n [LEN=r]` | ◐ | modes ✅ ([files.asm:206](../../basic/files.asm:206)); **`LEN=r` ◐** (2026-07-08, Item 3; **re-scoped 2026-08-19**) — sector-tiling sizes (power of two 1..256; `oo_parse_reclen`, per-channel `FCH_RECLENS`); byte-identical to CF-3300 **for a TILING record** ([disk_probe_openlen.py](../../probes/disk/disk_probe_openlen.py), which drives **LEN=128 and nothing else**). 🔴 **THE `non-tiling → Syntax error` HALF IS A DIVERGENCE, NOT A MATCH, AND THE BYTE-IDENTITY CLAIM NEVER COVERED IT**: measured 2026-08-19 (D-RECLEN, row `r.len100`), `OPEN"TS.DAT"AS #1 LEN=100` reads `OK` on the CF-3300 and **`Syntax error`** here. The claim rested on a corpus that contained no non-tiling case — see `TODO.md`; **device channels `CAS:`/`CRT:`/`LPT:`/`GRP:`/`COM:` still ABSENT** (routed to the plain-BASIC axis, Q3.0) |
+| `OPEN` | `"dev:name" [FOR INPUT\|OUTPUT\|APPEND] AS [#]n [LEN=r]` | ◐ | modes ✅ ([basic/files.asm@4ef6064:206](../../basic/files.asm)); **`LEN=r` ◐** (2026-07-08, Item 3; **re-scoped 2026-08-19**) — sector-tiling sizes (power of two 1..256; `oo_parse_reclen`, per-channel `FCH_RECLENS`); byte-identical to CF-3300 **for a TILING record** ([disk_probe_openlen.py](../../probes/disk/disk_probe_openlen.py), which drives **LEN=128 and nothing else**). 🔴 **THE `non-tiling → Syntax error` HALF IS A DIVERGENCE, NOT A MATCH, AND THE BYTE-IDENTITY CLAIM NEVER COVERED IT**: measured 2026-08-19 (D-RECLEN, row `r.len100`), `OPEN"TS.DAT"AS #1 LEN=100` reads `OK` on the CF-3300 and **`Syntax error`** here. The claim rested on a corpus that contained no non-tiling case — see `TODO.md`; **device channels `CAS:`/`CRT:`/`LPT:`/`GRP:`/`COM:` still ABSENT** (routed to the plain-BASIC axis, Q3.0) |
 | `CLOSE` | `[[#]n[,[#]m]…]` | ✅ | bare (all) ✅, single ✅, **comma list ✅** (2026-07-08, Item 4; `dc_listloop`, [files.asm](../../basic/files.asm)); [disk_probe_closelist.py](../../probes/disk/disk_probe_closelist.py) |
-| `PRINT#` | `#n[,\|;][USING …;]items` | ✅ | incl. `PRINT#n,USING` ([print.asm:143](../../basic/print.asm:143)); `TAB()`/`SPC()` not in item loop |
-| `INPUT#` | `#n, var[,var…]` | ◐ | one **string** var only; **numeric ✗ (Phase-3)** ([files.asm:699](../../basic/files.asm:699)); no var list |
+| `PRINT#` | `#n[,\|;][USING …;]items` | ✅ | incl. `PRINT#n,USING` ([print.asm `exp_hash_go`](../../basic/print.asm)); `TAB()`/`SPC()` not in item loop |
+| `INPUT#` | `#n, var[,var…]` | ◐ | one **string** var only; **numeric ✗ (Phase-3)** ([files.asm `inp_readvar`](../../basic/files.asm)); no var list |
 | `LINE INPUT#` | `#n, strvar$` | ✅ | single string var (matches doc); shares `input_common` |
-| `INPUT$` | `(n[,[#]f])` | ◐ | file form ✅; **keyboard `INPUT$(n)` ✗** ([strvar.asm:159](../../basic/strvar.asm:159)) |
+| `INPUT$` | `(n[,[#]f])` | ◐ | file form ✅; **keyboard `INPUT$(n)` ✗** ([strvar.asm `str_inputd`](../../basic/strvar.asm)) |
 
 ### Random-access record I/O
 
 | Verb | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
-| `FIELD` | `[#]n, w AS v$[,w AS v$…]` | ✅ | multi-field list ✅ ([field.asm:292](../../basic/field.asm:292)) |
-| `GET#`/`PUT#` | `[#]n[,recno]` | ◐ | optional record-number ✅; **recno capped at 255** (high byte forced 0, [field.asm:642](../../basic/field.asm:642)) |
+| `FIELD` | `[#]n, w AS v$[,w AS v$…]` | ✅ | multi-field list ✅ ([basic/field.asm@4c2831f:292](../../basic/field.asm)) |
+| `GET#`/`PUT#` | `[#]n[,recno]` | ◐ | optional record-number ✅; **recno capped at 255** (high byte forced 0, [disk/kernel.asm `fat_rand_put`](../kernel.asm)) |
 | `LSET`/`RSET`, `MK*$`/`CV*` | (no options) | ✅ | — |
 
 ### Directory / management / functions
@@ -172,8 +172,8 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 |---|---|:--:|---|
 | `FILES` | `["filespec"]` | ✅ | **8.3 `*`/`?` wildcard filespec ✅** (2026-07-08, Item 4; per-entry `name_cmp` filter, [files.asm](../../basic/files.asm)); bare FILES lists all; byte-identical to CF-3300 ([disk_probe_files_wildcard.py](../../probes/disk/disk_probe_files_wildcard.py)) |
 | `KILL` | `"filespec"` (wildcard) | ✅ | **8.3 `*`/`?` wildcard ✅** (2026-07-08, Item 4; loop `fat_delete` over matches, File-not-found if none); byte-identical to CF-3300 ([disk_probe_kill_wildcard.py](../../probes/disk/disk_probe_kill_wildcard.py)) |
-| `NAME` | `"old" AS "new"` | ◐ | works; **no "new exists" collision guard** ([files.asm:731](../../basic/files.asm:731)) — see §4 doc-fix |
-| `MAXFILES` | `= n` (1..15) | ◐ | **capped at 2** ([files.asm:827](../../basic/files.asm:827)) |
+| `NAME` | `"old" AS "new"` | ◐ | works; **no "new exists" collision guard** ([basic/files.asm@28588c4:731](../../basic/files.asm)) — see §4 doc-fix |
+| `MAXFILES` | `= n` (1..15) | ◐ | **capped at 2** ([basic/program.asm `ex_maxfiles`](../../basic/program.asm)) |
 | `CALL FORMAT` | `CALL FORMAT` (interactive) | ✅ | arg ignored; interactive menu (see §4 doc-fix) |
 | `EOF`/`LOF`/`DSKF` | `(n)` / `(d)` | ✅ | `DSKF` drive arg required-but-ignored (single drive) |
 
@@ -196,7 +196,7 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
   correctness trap:** `BSAVE"f",0,100,S` today evaluates `S` as an exec expression and
   saves RAM with a garbage exec — silently wrong, not an error.
 - **Silent-parse hygiene** — `BLOAD`/`LOAD` accept and *ignore* any unrecognized comma-flag
-  ([bload.asm:375](../../basic/bload.asm:375)); `BSAVE` mis-eats `S`. Violates
+  ([basic/bload.asm@28588c4:375](../../basic/bload.asm)); `BSAVE` mis-eats `S`. Violates
   "honest at the walls" — a typo or an unimplemented flag should be a clean `Syntax error`,
   not a silent no-op. Cheap; same parse sites as the VRAM work.
 
@@ -226,13 +226,13 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 
 1. **`NAME` "shares the M35 refusal".** [spec-diskbasic-verbs.md](spec-diskbasic-verbs.md)
    §1 states the `NAME` verb rejects a rename collision. It does **not**: the handler
-   overwrites the dir entry with no "new exists" check ([files.asm:731](../../basic/files.asm:731),
+   overwrites the dir entry with no "new exists" check ([basic/files.asm@28588c4:731](../../basic/files.asm),
    its own comment: *"no 'new already exists' check (own design)"*). The M35 collision
    refusal + `test_fren_collision` are on the **BDOS `$17` FREN** path (MSX-DOS / `.COM`),
    which the BASIC verb does not route through. → spec corrected.
 2. **`CALL FORMAT` "no prompts".** The [format.asm](../../basic/format.asm) header comment
    says the format path shows no prompts, but `do_format` reads an interactive
-   `1=360k 2=720k?` menu ([format.asm:108](../../basic/format.asm:108)). → comment corrected.
+   `1=360k 2=720k?` menu ([format.asm `do_format`](../../basic/format.asm)). → comment corrected.
 
 ---
 

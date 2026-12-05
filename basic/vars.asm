@@ -959,7 +959,7 @@ ary_apply_offset_hl_sub:
 ; -5 B of page 1. Witnessed alone by K-EL1 (row `s.ary`, ERR 2 -> ERR 5 under a
 ; gb_illegal retarget): scratchpad/elaerr_knife.py.
 ; 🎯 THIS IS THE ONLY ZERO-COST MEMBER OF THAT GROUP, and the thing that decides
-; it is not the address but the CALL SITE'S JUMP FORM. arrays.asm:849 reaches
+; it is not the address but the CALL SITE'S JUMP FORM. arrays.asm `asw_wb_int` reaches
 ; ela_err by `jp`, so the body may move anywhere. ee_synerr_pop and ex_let_err
 ; are reached by `jr`, which PINS them next to their callers: aliasing either
 ; costs +1 B per site and nets +1/+2 B, so the group is worth 5 B, not the 13 B

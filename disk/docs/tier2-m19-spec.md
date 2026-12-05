@@ -105,15 +105,15 @@ reached by 3-byte `jp` veneers at the two canonical entries. They reuse our own
 (b) the DTA copy of the 32-byte found entry.
 
 ### 4.1 What we already own (read from fat.asm/driver.asm — reusable as-is)
-- `fat_mount` (fat.asm:114): parse BPB → `FAT_FIRSTROOT`, `FAT_ROOTSECS`, `FAT_FIRSTDATA`,
+- `fat_mount` (basic/fat-prim-body.inc `fat_mount`): parse BPB → `FAT_FIRSTROOT`, `FAT_ROOTSECS`, `FAT_FIRSTDATA`,
   `FAT_SECPERCLUS`, geometry; leaves boot sector in `SECTOR_BUF`. Reuse verbatim.
-- `fat_find`'s root-dir walk (fat.asm:171-244): iterates root-dir sectors via
+- `fat_find`'s root-dir walk (basic/fat-prim-body.inc `fat_find`, `ff_found`): iterates root-dir sectors via
   `FAT_DIRSEC`/`FAT_DIRREM`, 16 entries/sector, skips `$E5` (deleted) and end-mark `$00`,
   skips `attr & $18` (volume-label|directory), compares the 11-byte 8.3 name with
   `name_cmp` (case-insensitive via `toupper`). This is exactly the scan M19 needs; M19
   generalises it from "find the one open-file name, stop" to "find the next entry matching a
   (possibly wildcarded) pattern, remember where we stopped."
-- `read_sector` (fat.asm:106), `SECTOR_BUF` ($E2A0, 512 B), the DPB layer.
+- `read_sector` (basic/fat-prim-body.inc `read_sector`), `SECTOR_BUF` ($E2A0, 512 B), the DPB layer.
 - The DTA pointer: our `bdos_entry` path uses `BDOS_DTA` ($E4C0), but that is the PRIVATE
   loader BDOS surface (char doc §1), NOT the runtime kernel's DTA. The runtime DTA is the
   kernel-established DTA the `$4FB8`/`$5006` calls target (`HL=$5800` region, §2.3); the

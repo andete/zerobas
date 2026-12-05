@@ -65,7 +65,7 @@ Its *conclusion* survives anyway, for a reason the item did not name. Both frame
 must coexist during binding, and the shadow area holds **nine slots, full stop**:
 
 ```
-FN_AREA equ ((LINEBUF - FN_PAREA)/FN_SLOTSZ)*FN_SLOTSZ    ; basic/sysvars.inc:3325
+FN_AREA equ ((LINEBUF - FN_PAREA)/FN_SLOTSZ)*FN_SLOTSZ    ; basic/sysvars.inc `FN_AREA`
 FN_MAXP equ FN_AREA/FN_SLOTSZ                             ; the ceiling IS this division (9)
 ```
 
@@ -149,7 +149,7 @@ divergences:
    `LINEBUF`.
 2. Evaluate actuals into RAM temps before binding — the temps cannot live on the
    Z80 stack (a `CALSLT` is not resumable, which is why the parse state is in RAM
-   at all: `basic/sysvars.inc:3293`), so this is the same RAM question in a
+   at all: `basic/sysvars.inc FOR_STK_END`), so this is the same RAM question in a
    different shape.
 3. Fix `o.alias` only (**−8 B**, delete the grow) and leave `o.aliasnest`
    diverging — a real improvement, but it ships a knowingly-partial rule.

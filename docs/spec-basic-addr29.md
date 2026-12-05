@@ -104,7 +104,7 @@ declared at the published address.
    read wrong, (b) change zerobas's integer layout on every integer path, which
    costs ROM on every site, or (c) leave `DAC` alone. **This also touches the USR
    convention:** zerobas passes a USR argument in `HL` and leaves DAC untouched
-   (`basic/usr.asm:19`), a deliberate divergence D-REHOME recorded.
+   (`basic/usr.asm@9dcd814:19`), a deliberate divergence D-REHOME recorded.
 2. **`TEMPST` capacity.** The reference holds 10 temporary descriptors in 30 B.
    zerobas's pool holds 32 in 96 B and cannot sit at `$F67A` without overrunning
    `DSCTMP`/`FRETOP`. Either shrink the pool to 10 (a behaviour change at depth:

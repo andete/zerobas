@@ -2731,7 +2731,7 @@ ev_f_base:
                 ; ⚠️ AND THE FILED CLAIM ABOUT THESE TWO SITES WAS STALE: TODO
                 ; and spec-basic-missop §14.1 said "BASE is descoped and carries
                 ; its own inline ERRMARK body", but G8 retired that years of
-                ; slices ago -- the shipping ev_f_base is graphics.asm:1292 and
+                ; slices ago -- the shipping ev_f_base is graphics.asm `ev_f_base` and
                 ; raises gfx_syntax. Right conclusion, dead reasoning.
                 inc     ix
                 call    ev_logic            ; evaluate + discard the index argument

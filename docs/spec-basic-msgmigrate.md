@@ -42,16 +42,16 @@ every print site of every one of the nineteen strings. `err_msgtab` is not the
 key — **`ERRFLG` is** — and `ERRFLG` is written before the print at almost every
 direct site too:
 
-* `rerr_sparse` opens with `ld a,(ERRFLG)` ([`basic/main.asm:349`](../basic/main.asm:349)).
+* `rerr_sparse` opens with `ld a,(ERRFLG)` ([`basic/save.asm oo_fail_bfn`](../basic/save.asm)).
   All five of the strings §8 called *"a different key"* are reached under an
   `ERRFLG` the code has just re-read. **Same key.**
 * `raise_error_forced` writes `ld (ERRFLG),a` (A=22) before loading
-  `err_resume_noerr` ([`basic/interp.asm:1011`](../basic/interp.asm:1011)).
+  `err_resume_noerr` ([`basic/interp.asm rerr_unprintable`](../basic/interp.asm)).
 * `ex_cont_no` writes `ld a,17 / ld (ERRFLG),a` before loading `err_cont`
-  ([`basic/program.asm:998`](../basic/program.asm:998)) — D-DELETE's `dlt-cont`
+  ([`basic/program.asm ex_cont`](../basic/program.asm)) — D-DELETE's `dlt-cont`
   put that store there.
 * `dl_overflow`'s 25-arm writes `ld (ERRFLG),a` (A=25) before loading
-  `err_linebuf_overflow` ([`basic/program.asm:149`](../basic/program.asm:149)).
+  `err_linebuf_overflow` ([`basic/program.asm dl_overflow`](../basic/program.asm)).
 
 **No second selector is needed and none is specified.** Fifteen of the nineteen
 strings migrate at zero main-side bytes. Four cannot, and §6 gives each one its
@@ -66,7 +66,7 @@ That was not in §8's sizing at all.
 ⚠️ **ONE §8 FIGURE IS CORRECTED HERE.** §8 and the TODO both describe the sparse
 apparatus as low-region. It is not, and has not been since R1: `rerr_sparse` is at
 **$7FAB**, `err_bad_filenum` at **$7FD0** — the whole S-FCH-2 block rode R1's
-promotion into page 1 ([`basic/main.asm:275`](../basic/main.asm:275)). So this
+promotion into page 1 ([`basic/main.asm __MEAS_LOW_END`](../basic/main.asm)). So this
 slice relieves **page 1 only**; the low region's 23 B does not move. Measured from
 `build/basic-reloc.sym`, not recalled.
 
@@ -168,9 +168,9 @@ strings sub-side, so this is what `sub/errmsg.asm` must spell:
 | site | change | B |
 |---|---|---:|
 | `err_msgtab` 1, 3, 4, 8, 11, 13, 17, 22, 24, 25 | `dw <string>` → `dw err_subhosted` | 0 |
-| `raise_error_forced` ([interp.asm:1014](../basic/interp.asm:1014)) | `ld hl,err_resume_noerr` → `ld hl,err_subhosted` | 0 |
-| `ex_cont_no` ([program.asm:946](../basic/program.asm:946)) | `ld hl,err_cont` → `ld hl,err_subhosted` | 0 |
-| `dl_overflow` 25-arm ([program.asm:150](../basic/program.asm:150)) | `ld hl,err_linebuf_overflow` → `ld hl,err_subhosted` | 0 |
+| `raise_error_forced` ([interp.asm `rerr_unprintable`](../basic/interp.asm)) | `ld hl,err_resume_noerr` → `ld hl,err_subhosted` | 0 |
+| `ex_cont_no` ([program.asm `ex_cont`](../basic/program.asm)) | `ld hl,err_cont` → `ld hl,err_subhosted` | 0 |
+| `dl_overflow` 25-arm ([program.asm `dl_overflow`](../basic/program.asm)) | `ld hl,err_linebuf_overflow` → `ld hl,err_subhosted` | 0 |
 | the 15 string bodies | **deleted** | **−216** |
 
 🎯 **DELETING THE STRING MAKES A MISSED REPOINT A BUILD FAILURE.** Any `ld hl,` or
@@ -188,9 +188,9 @@ identical to the fall-through, which is `rerr_unprintable`.
 
 | site | change | B |
 |---|---|---:|
-| `rerr_sparse` + `rsp_go` ([main.asm:348..366](../basic/main.asm:348)) | **deleted** | −23 |
-| `rerr_sparse2` + `rsp2_go` ([missing.asm:600..612](../basic/missing.asm:600)) | **deleted** | −27 |
-| `jp nc,rerr_sparse` ([interp.asm:917](../basic/interp.asm:917)) | → `jp nc,rerr_unprintable` | 0 |
+| `rerr_sparse` + `rsp_go` ([basic/save.asm `oo_fail_bfn`](../basic/save.asm)) | **deleted** | −23 |
+| `rerr_sparse2` + `rsp2_go` ([basic/missing.asm@40647bd:600..612](../basic/missing.asm)) | **deleted** | −27 |
+| `jp nc,rerr_sparse` ([interp.asm `rerr_msg`](../basic/interp.asm)) | → `jp nc,rerr_unprintable` | 0 |
 
 ⚠️ **THE TRAP DECISION IS WHAT MUST BE SHOWN UNCHANGED, NOT THE MESSAGE.** Both
 selector arms end at `jp raise_error_hl`; so does `rerr_unprintable`. 52/59/55/58/61
@@ -228,7 +228,7 @@ the equate for free.
 
 ### 4.5 `pm_sub` becomes register-transparent — +8 B *(sign-off Q2)*
 
-[`basic/program.asm:778`](../basic/program.asm:778)'s own header states the
+[`basic/program.asm@4c2831f:778`](../basic/program.asm)'s own header states the
 precondition this slice retires:
 
 > *"Safe at the one site that can reach it: only the ABORT path resolves a message
@@ -281,7 +281,7 @@ instead of a four-caller audit that has to be redone on every future edit
 `em_table` grows 14 → **29** rows; fifteen plain strings are appended. Nothing
 else changes: no marshalling, no new index, no new file (so the `SUB_PARTS`
 trap ([[makefile-subparts-stale-tenant]]) does not recur — `sub/errmsg.asm` is
-already tracked at [`Makefile:191`](../Makefile:191); **re-verified, not assumed**).
+already tracked at [`Makefile@40647bd:191`](../Makefile); **re-verified, not assumed**).
 
 ⚠️ Two tenant comments become false and must be corrected in the same edit: the
 `em_table` header's row-order note is fine, but the `em_bad_fat` block's remark
@@ -349,7 +349,7 @@ gated by `mid-ifc`.
 The two new direct reachers do **not** pass through `fre_abort_low`:
 
 * `ex_cont_no` runs as a statement under `repl`, which zeroes `PRDEST` at the top
-  of every prompt iteration ([`basic/repl.asm:50`](../basic/repl.asm:50)).
+  of every prompt iteration ([`basic/repl.asm repl`](../basic/repl.asm)).
 * `dl_overflow` runs at line-**entry** time, before any statement executes.
 
 🔴 **AND THAT IS WHERE THE HAZARD LIVES, SO SAY IT PROPERLY.** D-MSGSUB wrote two
@@ -372,20 +372,20 @@ adjacency **is** the absent-sub-ROM degradation, and
 
 Its companion constraint also holds unchanged: **`err_illegal_fn_arr` stays
 main-resident** because `err_subrom_absent` aliases it
-([`basic/subromcall.asm:65`](../basic/subromcall.asm:65)) — the one message that
+([`basic/subromcall.asm subrom_absent_error`](../basic/subromcall.asm)) — the one message that
 must survive an absent sub-ROM cannot be hosted in it. It is low-region and out of
 this slice's scope anyway, but the alias is re-verified, not assumed.
 
 ### 6.2 `brk_msg` (6 B) — a different PRINTER, not a different key
 `do_break` prints it with `call print_string`
-([`basic/program.asm:671`](../basic/program.asm:671)). **`print_string` has no
+([`basic/program.asm rp_do_break`](../basic/program.asm)). **`print_string` has no
 escape decoder at all** — it is the raw CHPUT loop `pm_emit` itself calls for
 phrases. A `MSGESC_SUB` byte there would be `pchar`'d as a literal $06. And
 `Break` is not an error, so `ERRFLG` holds whatever the last error left.
 Two independent blockers; migrating it needs a printer change, not a selector.
 
 ### 6.3 `err_verify` (8 B) — `verify_error` sets no `ERRFLG`
-[`basic/cload.asm:580`](../basic/cload.asm:580) is `ld hl,err_verify / jp
+[`basic/cload.asm@4c2831f:580`](../basic/cload.asm) is `ld hl,err_verify / jp
 print_msg` with no `ld (ERRFLG),a`. Adding one costs 5 B to save 8 — a net 3 B
 that is not worth taking blind, because it also makes `PRINT ERR` read 20 after a
 `CLOAD?` mismatch, which is **an observable change with no oracle reading behind
@@ -488,7 +488,7 @@ Added to `EXTRA`, each asserting the exact text:
 | `sparse-trap` | `ON ERROR GOTO` + `ERROR 52` | `T 52|No RESUME in 40` | the **trap decision** for an out-of-dense code (added mid-slice, see below) |
 
 `ovf-line`'s shape is lifted from
-[`probes/basic/basic_probe_linemax.py:238`](../probes/basic/basic_probe_linemax.py:238)'s
+[`probes/basic/basic_probe_linemax.py _lnum_case`](../probes/basic/basic_probe_linemax.py)'s
 `code-over`, which is the measured way to make the crunched body exceed
 `TOKMAX_BODY` (float literals *expand* under crunching).
 
@@ -715,7 +715,7 @@ a green `--gate` alone would only say zerobas agrees with a locked table; `--rel
 says the locked table still agrees with the machines.
 
 Standing and NOT caused by this work, verified identical: `audit_citations.py`'s
-two gating findings (`basic/fat.asm:81`, `basic/missing.asm:1`); `lnblank-echo`'s
+two gating findings (`basic/fat.asm@40647bd:81`, `basic/missing.asm@40647bd:1`); `lnblank-echo`'s
 `dec-eol`/`dec-eolctl` MANGLED on all three sides (non-gating, exit 0).
 
 ### 12.5 What is left main-resident, and why

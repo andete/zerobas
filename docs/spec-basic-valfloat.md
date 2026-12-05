@@ -107,7 +107,7 @@ bytes of stack in a tenant is nothing.
 **And the float value still reaches the main ROM without shared scratch**, because
 `FAC` is already shared: the sub-ROM copies the token's value bytes into `FAC`,
 sets `FACTYP` (4 or 8), and returns a "float in FAC" marker. The glue then calls
-`flt_to_int16` (`basic/float.asm:384`) for the `DE` that `ev_f`'s int consumers
+`flt_to_int16` (`basic/float.asm flt_to_int16`) for the `DE` that `ev_f`'s int consumers
 still expect — exactly what `ev_f_float` does for a literal.
 
 ⚠️ **Remaining work, named honestly:** the sign. A leading `-` is easy to apply to

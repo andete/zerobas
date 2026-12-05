@@ -3945,7 +3945,7 @@ as the Z surrogate) and `fat_count_free` (DE, not Cy/HL — mirrored into
 `FAT_WRTMP2`, its own already-RAM-visible scratch, rather than a new RAM
 cell, since the DISKOP block's 5-byte gap was already fully claimed by
 OP/STATUS/A/HL). `fat_alloc_cluster`'s HL (the one real caller-read register
-output besides the two above, `field.asm:576/599`) is covered by the
+output besides the two above, `basic/field.asm@4b131d6:576/599`) is covered by the
 uniform reload — no bespoke handling needed.
 
 **RAM.** The `DISKOP` block claims the LAST 5 free bytes below `FCH_CTX`
@@ -4976,7 +4976,7 @@ supplies is the contract it has to meet.
 National CF-3300, `scratchpad/ctlstack_probe.py`, reading the **documented** MSX
 system variables `MEMSIZ` `$F672`, `STKTOP` `$F674`, `STREND` `$F6C6` and
 `FRETOP` `$F69B` (MSX2 Technical Handbook / MSX Assembly Page `map.grauw.nl`;
-already named in `basic/sysvars.inc:951` and `:1561`) through `PEEK` from BASIC.
+already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) through `PEEK` from BASIC.
 No ROM code was decoded and no internal layout was lifted.
 
 Three facts, both references agreeing on every row
@@ -5043,7 +5043,7 @@ distinct from the already-agreed `b.recurse` row (unbounded self-recursion, whic
 raises on all three); finite nesting had never been asked.
 
 The cause is in this project's own source and is stated rather than inferred:
-`basic/deffn.asm:192` refuses a nested save that would cross `FN_STK_FLOOR`
+`basic/deffn.asm fn_call` refuses a nested save that would cross `FN_STK_FLOOR`
 (`$F200`) and `SP` begins at C-BIOS's `$F380` — 384 bytes.
 
 Full rows and what they mean for the control-frame-pool arc:

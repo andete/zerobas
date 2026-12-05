@@ -7,7 +7,7 @@
 
 Not by looking for it. D-POPRAISE ([spec-popraise.md](spec-popraise.md)) needed a
 BASIC row that reached `ee_synerr_pop`, one of the `stmt_error` discard-tails it
-was pricing. `arrays.asm:601` reaches that tail with the comment
+was pricing. `arrays.asm@81ac3f5:601` reaches that tail with the comment
 
 > `jr ee_synerr_pop ; DIM requires a bound list`
 

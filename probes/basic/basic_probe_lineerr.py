@@ -546,7 +546,7 @@ CASES = [
     # LITERAL path (`sub/graphics.asm gdrw_arg_try`) accumulates UNSIGNED and
     # refuses only past 65535; the SUBSTITUTION path leaves the tenant for the
     # resident `gdw_want_int` -> `gfx_eval_int16` -> `get_int16_checked`, whose
-    # domain is -32768..32767 (basic/interp.asm:1619). So `DRAW"BU40000"` and
+    # domain is -32768..32767 (basic/interp.asm `get_int16_checked`). So `DRAW"BU40000"` and
     # `V=40000:DRAW"BU=V;"` should be the same statement and are not.
     # ⚠️ THIS IS A SIBLING QUESTION, NOT THIS SLICE'S RULE: if it diverges it is
     # FILED with the row behind it, not folded in. `d.lit2` is what makes
@@ -770,7 +770,7 @@ CASES = [
     # checking reader in zerobas reports the pending fault correctly, so
     # `ex_draw` is the only one that does not. THE SIBLING SITE is what decides
     # whether the fix is one edit or a shared rule: `SPRITE$(n)=` (G7,
-    # basic/graphics.asm:868) has the IDENTICAL order, `jp nc,gfx_typeerr` with
+    # basic/graphics.asm `spr_off`) has the IDENTICAL order, `jp nc,gfx_typeerr` with
     # `call check_expr_errors` only after it. §2.2's lesson is that a verb the
     # slice claims nothing about is exactly where the rule's real scope shows up.
     ("n.sprdz",   "t", S2, f"SPRITE$(0)=STR$({DZ})"),

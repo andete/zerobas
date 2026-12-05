@@ -277,7 +277,7 @@
       `ON n GOTO`, `ON n GOSUB`, `ON KEY GOSUB`, `ON STOP GOSUB`, `ON INTERVAL=n GOSUB`,
       `ON SPRITE GOSUB` and `ON STRIG GOSUB` are **STATEMENTS IN THEIR OWN RIGHT**, not
       forms of one keyword — the traps have their own handlers (`ex_on_key`,
-      `ex_on_interval`, `ex_on_strig`, `eos_common`, `basic/interp.asm:284`). **Three
+      `ex_on_interval`, `ex_on_strig`, `eos_common`, `basic/interp.asm bh_himem`). **Three
       rows spoke for three of EIGHT composites and the table called it 3/3.**
       > (TODO.md@12f23e9d:730-775, lines 755-767)
       > 🔭 **AND A LIMIT MEASURED RATHER THAN CLAIMED: A COMPOSITE CANNOT YET BE AWARDED AT

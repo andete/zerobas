@@ -14,11 +14,11 @@ count)**, clobbered by `pu_deref_body`, not the descriptor length read.
 ## Problem
 
 `PRINT# n, USING "fmt"; values…` — the file form of `PRINT USING` — is dispatched
-by [basic/print.asm:143](../basic/print.asm) (the file-form item loop routes a
+by [basic/print.asm `exp_hash_go`](../basic/print.asm) (the file-form item loop routes a
 following `USING` token into `ex_print_using` with `PRDEST=1`), but the formatter's
 format-string **copy step was never made file-form-safe**. The module header itself
-records the file form as deferred ([basic/printusing.asm:25](../basic/printusing.asm)),
-and [basic/PROVENANCE.md:1855](../basic/PROVENANCE.md) calls it "a later item." So
+records the file form as deferred ([basic/printusing.asm@16686d3:25](../basic/printusing.asm)),
+and [basic/PROVENANCE.md "file channel — sequential write (OPEN FOR OUTPUT / PRINT# / CLOSE) (basic/files.asm, basic/print.asm, basic/interp.asm, basic/repl.asm, basic/strvar.asm, basic/sysvars.inc)"](../basic/PROVENANCE.md) calls it "a later item." So
 the dispatch is wired but the feature is unfinished, and it emits corruption.
 
 `probes/disk/disk_probe_printusing_file.py` (in the `diskbasic-acceptance-repack`
@@ -53,18 +53,18 @@ PU_FMT[0:16] = b'###";\x16\x00 AS #\x12\x00...'
 The intended format `###` is followed by the tail of the **tokenised direct-line
 buffer** (`";` … ` AS #1` is literally from the preceding `open"u.dat" ... as #1`
 line). i.e. the format-string copy in `ex_print_using`
-([basic/printusing.asm:50–67](../basic/printusing.asm)) reads a **wrong/oversized
+([basic/printusing.asm@16686d3:50-67](../basic/printusing.asm)) reads a **wrong/oversized
 length** and overruns `"###"` into adjacent buffer bytes.
-`pu_emit_tail` ([basic/printusing.asm:207](../basic/printusing.asm)) then walks
+`pu_emit_tail` ([basic/printusing.asm `pu_emit_tail`](../basic/printusing.asm)) then walks
 `PU_FMT[PU_POS..PU_FMTLEN)` and streams that residue into the file — exactly the
 `";\x16\x00 AS ` seen on disk.
 
 Why the screen form is unaffected: the trigger is the file-form **entry preamble**.
 Before `ex_print_using`, the file form runs `eval` (channel number) + `fch_valid` +
-`fch_select` ([basic/print.asm:37–62](../basic/print.asm)); `fch_select` LDIRs a
+`fch_select` ([basic/print.asm `ex_print`](../basic/print.asm)); `fch_select` LDIRs a
 channel context over the engine globals. This perturbs the temporary string
 descriptor that `STRPTR` points at (a string **constant**'s descriptor is transient),
-so the `ld a,(hl)` length read at [printusing.asm:51](../basic/printusing.asm)
+so the `ld a,(hl)` length read at [printusing.asm `ex_print_using`](../basic/printusing.asm)
 picks up a stale/oversized length. The screen form has no such preamble.
 
 **Empirical disproof of the "harness race" theory:** the probe was rewritten to
@@ -114,8 +114,8 @@ self-fund or golf locally before considering a tenant.
 - The Phase-1 checklist (now [todo/history/TODO-prose.md](../todo/history/TODO-prose.md)) lists `PRINT# USING` under a **DONE** umbrella — false;
   it is unfinished/broken. Correct to reflect the real state (see the interim
   doc-truth fix already applied).
-- On landing: update [basic/printusing.asm:25–27](../basic/printusing.asm) and
-  [basic/PROVENANCE.md:1855](../basic/PROVENANCE.md) from "deferred / later item" to
+- On landing: update [basic/printusing.asm@16686d3:25-27](../basic/printusing.asm) and
+  [basic/PROVENANCE.md "file channel — sequential write (OPEN FOR OUTPUT / PRINT# / CLOSE) (basic/files.asm, basic/print.asm, basic/interp.asm, basic/repl.asm, basic/strvar.asm, basic/sysvars.inc)"](../basic/PROVENANCE.md) from "deferred / later item" to
   implemented + gated.
 
 ## Clean-room

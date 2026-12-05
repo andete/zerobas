@@ -109,7 +109,7 @@ before it writes, and it does not partially apply.
 
 The bottom two were on nobody's list. `Missing operand` is the same ERR 24
 `LOCATE` turned up — the distinct error whose message
-[`basic/missing.asm:70`](../basic/missing.asm:70) had to add because `err_msgtab`
+[`basic/missing.asm mot_go`](../basic/missing.asm) had to add because `err_msgtab`
 stopped at 23.
 
 **The int16/byte stage already agrees exactly.** `-32768` → ERR 5 and `-32769` →
@@ -151,7 +151,7 @@ mode re-applies that mode's recorded default. Both already agree.
 
 ## 3. What zerobas does today — five divergences, every one SILENT
 
-[`basic/screen.asm:223`](../basic/screen.asm:223) evaluates the argument, runs it
+[`basic/program.asm ex_width`](../basic/program.asm) evaluates the argument, runs it
 through `get_byte_arg` (whose whole domain is 0..255), then writes `LINLEN`, a
 per-mode default and calls `CHGMOD` **unconditionally**. There is no bound
 anywhere and no correct mode-dependence.

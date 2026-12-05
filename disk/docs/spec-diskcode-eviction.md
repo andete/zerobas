@@ -101,7 +101,7 @@ for BDOS/MSX-DOS, so BASIC's engine arriving there would make two. **That is
 ruled out.** One engine serves both.
 
 🟢 **THE TWO CONTROL BLOCKS ARE ALREADY BYTE-IDENTICAL IN LAYOUT** (read
-2026-09-18 from `disk/equates.inc:123-171` and `basic/sysvars.inc:2831-2866`).
+2026-09-18 from `disk/equates.inc SECTOR_BUF, FAT_NAMEPTR` and `basic/sysvars.inc@7c29803:2831-2866`).
 Same fields, same order, same offsets — `+0` SECPERCLUS, `+1` FATSTART, `+3`
 FIRSTROOT, `+5` ROOTSECS, `+7` FIRSTDATA, `+9` CURCLUS, `+B` CLUSSEC, `+C`
 FIRSTCLUS, `+E` FILESIZE, continuing identically through `FAT_DIRREM`. Only the
@@ -112,7 +112,7 @@ already done and nobody noticed.
 🔴 **CORRECTED 2026-09-18 (D-FATENG): BOTH ENGINES HAVE TWO BUFFERS.** This
 paragraph claimed the disk-side engine had ONE `SECTOR_BUF` and that the split
 was BASIC's alone. It has `SECTOR_BUF` (`$E2A0`, 512 B) **and `WBUF` (`$E560`,
-512 B)** — `disk/equates.inc:123,250` — exactly mirroring BASIC's `FSECTOR_BUF`
+512 B)** — `disk/equates.inc SECTOR_BUF, WBUF` — exactly mirroring BASIC's `FSECTOR_BUF`
 (`$E5C0`) / `FWBUF` (`$E7C0`). The data/metadata split is the SAME STRUCTURE on
 both sides; only the base addresses differ. That makes unification easier than
 this section assumed, not harder, and it is why §0.1a's measurement of the
@@ -216,7 +216,7 @@ of the six files they cover; they are simply not the whole subject any more.
 by an independent review of this spec, each verified against the tree):
 
 1. **`basic/fatiow-body.inc` IS MISSING FROM THE FILE LIST** although
-   `basic/fat.asm:341` includes it (`fat_io_putbyte` / `fat_io_close`). A census
+   `basic/fat.asm@7c29803:341` includes it (`fat_io_putbyte` / `fat_io_close`). A census
    whose own subject includes a file it does not list is not a denominator.
 2. **`basic/files.asm` IS NOT "DISK CODE AND NOTHING ELSE".** Roughly half of
    its 1459 B is device-generic or tape code — the `LPT:`/`CRT:`/`CAS:` channel
@@ -369,15 +369,15 @@ contains about hot-path cost is sound and only its INPUT was bad.
 
 **(a) Three of the six "files outside" are not in main at all.**
 `basic/bload-body.inc`, `basic/fat-prim-body.inc` and `basic/fat-delete-body.inc`
-are `include`d only from `sub/*.asm` (`sub/bload.asm:246`, `sub/fatprim.asm:250`,
-`sub/fatprim.asm:251`); `basic/main.asm` includes none of them. Their call sites
+are `include`d only from `sub/*.asm` (`sub/bload.asm dev_cas`, `sub/fatprim.asm@7c29803:250`,
+`sub/fatprim.asm@7c29803:251`); `basic/main.asm` includes none of them. Their call sites
 bind SUB-LOCALLY and pin nothing in main. The main-side count is **13 sites in
 five files**, not 25 in six.
 
 **(b) The list omits the caller that actually does the pinning.**
-`basic/input.asm:278` — `arl_set_src` — installs `fat_io_getbyte` into the
-`ARL_GETBYTE` RAM vector (`basic/sysvars.inc:1619`), and `arl_getbyte`
-(`basic/files.asm:1974`) jumps through that vector **once per byte** from three
+`basic/input.asm arl_set_src` — `arl_set_src` — installs `fat_io_getbyte` into the
+`ARL_GETBYTE` RAM vector (`basic/sysvars.inc ARL_GETBYTE`), and `arl_getbyte`
+(`basic/files.asm arl_getbyte`) jumps through that vector **once per byte** from three
 loops (`ascii_read_lines`, `read_into_strscr`, `sidr_lp`).
 
 **(c) 🔴 AND THE COUNT HAS NOW BEEN WRONG FOUR TIMES, SO IT IS A TOOL.**
@@ -397,7 +397,7 @@ do not quote this paragraph.
 
 | class | count | what it means |
 |---|---|---|
-| **VECTOR** | **3** | `ld hl,fat_io_getbyte` stored into `ARL_GETBYTE` — `cload.asm:852`, `files.asm:1181`, `input.asm:278`. Dispatched ONCE PER BYTE. **This is the pin.** |
+| **VECTOR** | **3** | `ld hl,fat_io_getbyte` stored into `ARL_GETBYTE` — `cload.asm cas_ascii_drive`, `files.asm init_filechan`, `input.asm arl_set_src`. Dispatched ONCE PER BYTE. **This is the pin.** |
 | CALL | 18 | ordinary `call`/`jp`; moves with its verb or becomes a call-back |
 
 ⚠️ **AND THE FRAMING WAS WRONG TOO, WHICH IS WHY THIS LOOKED UNMOVABLE.** These
@@ -705,8 +705,8 @@ must be supplied another way, and there are two ways:
 
 **(a) SHARE ONE BUFFER PAIR — no parameter at all.** 🟢 Measured 2026-09-18: the
 BASIC path never enters BDOS. Every mention of `bdos_entry` under `basic/` is a
-comment saying the loader drives DSKIO `$4010` *instead* (`basic/fat.asm:10`,
-`basic/sv-diskwr.inc:14`, `basic/fat-prim-body.inc:52`). The two paths do not
+comment saying the loader drives DSKIO `$4010` *instead* (`basic/fat.asm@3edc7c9:10`,
+`basic/sv-diskwr.inc@3edc7c9:14`, `basic/fat-prim-body.inc@3edc7c9:52`). The two paths do not
 interleave, so they could use the same pair. ⚠️ It must be BASIC's addresses
 that win: disk's `SECTOR_BUF $E2A0` overlaps BASIC's `STRSCR` (`$E26D`+255), so
 BASIC cannot move to disk's. That makes it a **BDOS RAM remap**, gated by
@@ -804,7 +804,7 @@ Every call-back target step 9 needs is in **main PAGE 1** — `load_commit_prog`
 $67F1, `load_error` $664A, `df_or_loaderr` $6C8E, `new_prog` $75CE, `print_msg`
 $776F — which `disk.rom` cannot reach by an ordinary `call`. The standing note
 that *"zerobas has NEVER made a disk→BASIC inter-slot call"* is **STALE**:
-`calbak` (`disk/kernel.asm:2318`) is exactly that call, and it has ~20 live sites
+`calbak` (`disk/driver.asm calbak`) is exactly that call, and it has ~20 live sites
 since D-FIELDMOVE. Verified rather than assumed — `hk_field` reaches
 `field_prologue` at **$7265, main page 1**. So the mechanism exists and is
 shipping.
@@ -839,11 +839,11 @@ The shape is Option 2's and needs no new ruling: **one source, two ROMs** —
 
 | | |
 |---|---|
-| `FSECTOR_BUF` (`basic/sysvars.inc:2831`) | **$E5C0** |
-| `SECTOR_BUF` (`disk/equates.inc:123`) | **$E2A0** |
+| `FSECTOR_BUF` (`basic/sysvars.inc FSECTOR_BUF`) | **$E5C0** |
+| `SECTOR_BUF` (`disk/equates.inc SECTOR_BUF`) | **$E2A0** |
 | what `fat_read_file_sector` fills | `FAT_DBUF` — *aliased per ROM* |
 
-🔴 **`disk/basic-resident-abi.inc:25` ALSO binds `FSECTOR_BUF equ 0E5C0H`**, so
+🔴 **`disk/basic-resident-abi.inc FSECTOR_BUF` ALSO binds `FSECTOR_BUF equ 0E5C0H`**, so
 a naive port would **assemble without a single error** and read a buffer nobody
 filled. This is the same class as Option 2's `FSECTOR_BUF` alias collision, one
 layer up, and the fix is the same: the ported body must use the neutral
@@ -851,8 +851,8 @@ layer up, and the fix is the same: the ported body must use the neutral
 
 ### 6.6d 🟢 WHAT STAYS IN MAIN, AND WHY IT IS NOT A SECOND ENGINE
 
-The `ARL_GETBYTE` RAM vector keeps main's copy: `basic/input.asm:278` and
-`basic/files.asm:1181` store `fat_io_getbyte` into it for the ASCII path, and
+The `ARL_GETBYTE` RAM vector keeps main's copy: `basic/input.asm arl_set_src` and
+`basic/files.asm init_filechan` store `fat_io_getbyte` into it for the ASCII path, and
 **a RAM vector cannot hold a foreign-slot address** — D-FATDEP named this the
 pin. The tokenised loop calls the cursor DIRECTLY, so the two paths can be served
 by two assemblies of ONE source. That is Joost's 2026-09-18 ruling applied, not
@@ -861,7 +861,7 @@ bypassed: what is forbidden is two FAT engines, not one engine assembled twice.
 ⚠️ **THE TOOL CORRECTED ITSELF HERE TOO, AND THE GUARD IS WHY.** `--move`'s
 first real run REFUSED: the include resolver had two rules (relative to the
 including file, relative to the root) and pasmo uses a **third** — the Makefile
-runs `pasmo -I disk` FROM THE REPO ROOT, so `disk/kernel.asm:2295`'s
+runs `pasmo -I disk` FROM THE REPO ROOT, so `disk/kernel.asm@f271bb9:2295`'s
 `include "basic/fat-prim-body.inc"` resolves against the CWD. Without the strict
 arm the shared FAT body would have been dropped silently and **every FAT
 primitive would have been reported as needing a call-back** — a plausible table
@@ -4034,7 +4034,7 @@ and concluding that with a foreign cartridge present **its** Disk BASIC claims t
 hooks and runs, whichever ROM our FAT sits in — ordinary MSX behaviour, not a loss.
 **So "interop with a DSKIO-only disk ROM" describes hardware that does not exist
 and is NOT a reason to keep the FAT in BASIC.** That spec further records that
-`basic/fat.asm:11`'s *"disk-ROM-INDEPENDENT"* and the relocation spec's *"the
+`basic/fat.asm@5aacc09:11`'s *"disk-ROM-INDEPENDENT"* and the relocation spec's *"the
 NECESSARY PRICE of the universal sector interface"* **rest on it and are
 overstated**, with the correction **filed and awaiting Joost**.
 
@@ -4053,7 +4053,7 @@ they are an ordinary cost/benefit against §6.6t's blocking correlation and the
 size of the move.
 
 ⚠️ **WHAT THIS SECTION STILL DOES NOT DO.** It does not propose the inversion or
-price it in bytes. And the filed correction to `basic/fat.asm:11` and the
+price it in bytes. And the filed correction to `basic/fat.asm@5aacc09:11` and the
 relocation spec is still open — this section does not close it, it only stops
 re-importing the claim they overstate.
 

@@ -220,7 +220,7 @@ tooling. The failure question is *what breaks if these three are wrong?*
 * **The live harm is the sentence**, not the files. A reader of a green
   `injector-check` concludes the class is closed. It is not.
 * **The forward harm is promotion, and it is not hypothetical in this tree.**
-  `docs/rom-region-structure-review.md:249`: *"This sweep is no longer a scratchpad
+  `docs/rom-region-structure-review.md "4. THE FREE CARVE — 122 B, and it is bigger than the TODO expected"`: *"This sweep is no longer a scratchpad
   script. It landed as `tools/check_dead_code.py`"* — a hard gate inside
   `make basic-reloc`. A scratchpad script here is a candidate for promotion, and
   promotion carries whatever body it holds. That is precisely how six copies of the
@@ -232,11 +232,11 @@ The obvious close — rewrite the three to call `key_proc()` — is refused, on 
 same grounds as D-BYTEJUDGE's decline [[a-policy-that-forbids-by-provenance]].
 All three are cited as the apparatus behind landed specs:
 
-* `basic/PROVENANCE.md:3923` and `docs/spec-basic-input-devices.md:18` cite
+* `basic/PROVENANCE.md "Phase 3: input devices, I1 — STICK(n) / STRIG(n) (basic/expr.asm, basic/kwtable.inc, basic/sysvars.inc)"` and `docs/spec-basic-input-devices.md "zerobas BASIC — input devices: STICK / STRIG / PAD / PDL"` cite
   `i1_input_char2.py`;
-* `docs/spec-basic-input-devices.md:351` and `tape/PROVENANCE.md:88` cite
+* `docs/spec-basic-input-devices.md "9. I2 — PDL(n) / PAD(n), specified"` and `tape/PROVENANCE.md "Joystick-port analog inputs — GTPDL (paddle) and GTPAD (touch panel)"` cite
   `i2_frame.py`;
-* `docs/spec-basic-graphics-g4.md:191` and `tests/test_graphics.py:879` cite
+* `docs/spec-basic-graphics-g4.md "5. Arcs — start/end angle + negative-angle spokes (measured §11.4) — crux 3"` and `tests/test_graphics.py run` cite
   `g4_hang_probe.py`.
 
 A provenance record is a statement about **what was run**. Rewriting the injector

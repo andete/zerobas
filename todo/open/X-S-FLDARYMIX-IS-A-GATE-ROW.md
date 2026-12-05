@@ -16,7 +16,7 @@
       `FLD_ELEMENT_KEY_BIT15_NOT_FREE__ARRAY_REGION_MAY_EXCEED_…`.
       `basic/field.asm` restored byte-identically after.
       • **The two key spaces are disjoint by construction**, read at the sites:
-      `basic/field.asm:245` does `set 7,h` on the ARYTAB-relative offset, so an
+      `basic/field.asm lrset_store` does `set 7,h` on the ARYTAB-relative offset, so an
       element `k0` is `>= $80`; a scalar's `k0` is the UPCASED FIRST CHARACTER of
       a name whose `is_letter` the caller has already checked, so `$41..$5A`.
       • **And the assert guards exactly the right thing**: `set 7,h` is only a

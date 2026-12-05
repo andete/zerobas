@@ -152,7 +152,7 @@ in them.
 ## 4. ⏸ `z.fldvar` / `z.fldstr` — DEFERRED, and the row that says why has NO SPACE IN IT
 
 `AS` is **not** in `basic/kwtable.inc` and is not a token: `ex_field`
-(`basic/field.asm:270`) `eval`s the width and then reads the two literal
+(`basic/field.asm@f0b688d:270`) `eval`s the width and then reads the two literal
 characters `'A'`,`'S'`. So a *variable* width is followed by bare letters, and a
 name scan that skips spaces must swallow them — which is exactly what both
 references do, and why the CF-3300 **refuses** `FIELD#1,N AS A$(1)`.

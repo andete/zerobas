@@ -9,7 +9,7 @@ SPDX-License-Identifier: BSD-2-Clause
 slice until §9's questions are answered.**
 
 Filed 2026-08-01 by D-SYSVAR as *"THE RE-HOMING CLASS: 8 PUBLISHED NAMES AT
-PRIVATE ADDRESSES, AND NOBODY DECIDED THAT"* ([`TODO-done.md:4406 (T-2C1131)`](TODO-done.md:4406)),
+PRIVATE ADDRESSES, AND NOBODY DECIDED THAT"* ([`TODO-done.md "Black-box the DEVICE/STATEMENT expansion + file-channel protocol"`](TODO-done.md)),
 out of [`sysvar-msx1-coverage.md`](sysvar-msx1-coverage.md) §3.
 
 ---
@@ -23,18 +23,18 @@ choice — just-freed RAM"*.
 
 | Symbol | zerobas | published | size |
 |---|---|---|---:|
-| `VALTYP` | [`$E0C8`](../basic/sysvars.inc:1232) | `$F663` | 1 |
-| `FRETOP` | [`$E268`](../basic/sysvars.inc:1320) | `$F69B` | 2 |
-| `SAVTXT` | [`$E1CF`](../basic/sysvars.inc:957) | `$F6AF` | 2 |
-| `SAVSTK` | [`$E1C3`](../basic/sysvars.inc:888) | `$F6B1` | 2 |
-| `ONELIN` | [`$E1C8`](../basic/sysvars.inc:901) | `$F6B9` | 2 |
-| `ONEFLG` | [`$E1CA`](../basic/sysvars.inc:925) | `$F6BB` | 1 |
-| `ARYTAB` | [`$E1C0`](../basic/sysvars.inc:876) | `$F6C4` | 2 |
-| `DEFTBL` | [`$F153`](../basic/sysvars.inc:3223) | `$F6CA` | 26 |
+| `VALTYP` | [`$E0C8`](../basic/sysvars.inc) | `$F663` | 1 |
+| `FRETOP` | [`$E268`](../basic/sysvars.inc) | `$F69B` | 2 |
+| `SAVTXT` | [`$E1CF`](../basic/sysvars.inc) | `$F6AF` | 2 |
+| `SAVSTK` | [`$E1C3`](../basic/sysvars.inc) | `$F6B1` | 2 |
+| `ONELIN` | [`$E1C8`](../basic/sysvars.inc) | `$F6B9` | 2 |
+| `ONEFLG` | [`$E1CA`](../basic/sysvars.inc) | `$F6BB` | 1 |
+| `ARYTAB` | [`$E1C0`](../basic/sysvars.inc) | `$F6C4` | 2 |
+| `DEFTBL` | [`$F153`](../basic/sysvars.inc) | `$F6CA` | 26 |
 
 Plus the pair the name-match structurally **cannot** see, because it is spelled
-differently: `ERRCODE` [`$E1C5`](../basic/sysvars.inc:896) / `ERRLINE`
-[`$E1C6`](../basic/sysvars.inc:898) against the published `ERRFLG $F414` /
+differently: `ERRCODE` [`$E1C5`](../basic/sysvars.inc) / `ERRLINE`
+[`$E1C6`](../basic/sysvars.inc) against the published `ERRFLG $F414` /
 `ERRLIN $F6B3`. **Ten variables, and the list is a lower bound.**
 
 Every published extent matches zerobas' size exactly (1/2/2/2/2/1/2/26 B), so
@@ -50,7 +50,7 @@ different, and the refutations cost nothing but a `grep`.
 
 ### 2.1 🔴 "NOBODY DECIDED THAT" is FALSE for `VALTYP`
 
-[`../basic/usr.asm:19`](../basic/usr.asm:19) already carries a written,
+[`basic/usr.asm@656d653:19`](../basic/usr.asm) already carries a written,
 **measured** decision about `$F663`:
 
 > *"CALLING CONVENTION (own design …): zerobas is integer-only and has no
@@ -80,11 +80,11 @@ independent instance (after `$F414`) of *the repo knowing something its own
 **chain**: `TXTTAB $F676` ≤ `VARTAB $F6C2` ≤ `ARYTAB $F6C4` ≤ `STREND $F6C6`, and
 a program that wants "bytes of array space" computes `STREND − ARYTAB`. This
 repo already documents that chain as a group and sources all four addresses
-together ([`../basic/docs/spec-bload-r.md:68`](../basic/docs/spec-bload-r.md:68)).
+together ([`../basic/docs/spec-bload-r.md "4. Work-area sysvars (oracle dump)"`](../basic/docs/spec-bload-r.md)).
 
 zerobas defines `TXTTAB` at its published address, `ARYTAB` re-homed, and
 **`VARTAB` and `STREND` not at all** (the scalar base is *derived* as
-`(PRGEND)+2`, [`../basic/sysvars.inc:1703`](../basic/sysvars.inc:1703)). So:
+`(PRGEND)+2`, [`../basic/sysvars.inc GFX_DTX`](../basic/sysvars.inc)). So:
 
 > 🔴 **Honouring `ARYTAB $F6C4` alone would be WORSE than leaving it at zero.**
 > A consumer subtracting a power-on `STREND` of `$0000` from a now-plausible

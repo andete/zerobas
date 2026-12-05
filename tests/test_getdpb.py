@@ -9,7 +9,7 @@ them: each is trapped and replaced by a Python callback that leaves exactly the
 scratch a real 720 KB mount would, then returns Cy=0. GETDPB's own field
 assembly then runs for real, and we assert the resulting DPB byte-for-byte
 against the National CF-3300 black-box oracle (disk/PROVENANCE.md §DPB; the
-values are cited inline in disk.asm:716-823).
+values are cited inline in disk/fat.asm `getdpb`, `gdpb_popdone`).
 
 This exercises: load disk.rom + call an internal routine by symbol, dependency
 mocking, and an oracle assertion — the whole harness loop end to end.

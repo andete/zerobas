@@ -76,7 +76,7 @@ $ python3 tools/carve_scout.py build/basic-reloc.sym --entries play_install,play
     VERDICT: page-0-tenant CLEAN
 ```
 
-[`basic/playsvc.asm:59`](../basic/playsvc.asm:59) is `ld hl,htimi_guard`, and
+[`basic/playsvc.asm play_install`](../basic/playsvc.asm) is `ld hl,htimi_guard`, and
 `htimi_guard` is at **`$3C7E`** — the main low region, switched out under a page-0
 call. Same *shape* as the `ld hl,zkey_hook` reference that made the review build
 a data-aware closure in the first place (§0.1 error 3), a different instance, in
@@ -85,7 +85,7 @@ time in this tool** ([[carve-scout-before-proposing]] point 5).
 
 ### 2.2 🔴 The page-0 entry table has ONE SPARE BYTE
 
-[`sub/sub.asm:124`](../sub/sub.asm:124)'s own comment says so; **filed claims are
+[`sub/sub.asm sub_p0_table`](../sub/sub.asm)'s own comment says so; **filed claims are
 claims** ([[filed-justification-is-a-claim]] — five slices, five wrong), so it was
 re-measured from `build/sub.rom` and `build/sub.sym`:
 
@@ -135,7 +135,7 @@ be tempted by the same shortcut.
 
 ### 2.4 The candidate, vetted with the FIXED tool
 
-`parse_lineno` — [`basic/program.asm:274`](../basic/program.asm:274), the ASCII
+`parse_lineno` — [`basic/files.asm new_prog`](../basic/files.asm), the ASCII
 line-number scanner `dl_store` calls once per typed/loaded numbered line.
 
 ```
@@ -160,12 +160,12 @@ be unclassifiable — **checked empty for this candidate**, not waved past
 
 Why it is a good candidate on the axes that are not size:
 
-* **One call site**, [`basic/program.asm:81`](../basic/program.asm:81). Live
+* **One call site**, [`basic/program.asm dl_store`](../basic/program.asm). Live
   across it: `HL` in, `BC`+`HL` out. `DE` is dead (set two lines later), `A` is
   documented-clobbered, no `IX`/`IY`, no cursor.
 * **Same cold path as an existing tenant.** `dl_store` calls `tokenise` — itself a
   page-0 tenant — five instructions later, and
-  [`basic/interp.asm:110`](../basic/interp.asm:110) already argues the coldness:
+  [`basic/interp.asm init`](../basic/interp.asm) already argues the coldness:
   "line-entry / program-LOAD only, so a whole-line DI span is cosmetic".
 * **The best-gated behaviour surface in the tree.** This routine *is* D-LNBLANK:
   `lnblank-acceptance` is **536 rows**, `lnblank-say-acceptance` another 204, and

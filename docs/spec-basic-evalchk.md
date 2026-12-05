@@ -42,7 +42,7 @@ fault classes (`1/0` → ERR 11, `SQR(-1)` → ERR 5), three verbs, two referenc
 
 🔴 **THE BLOCKER ROW WAS ALREADY GREEN, AND THE SOURCE SAYS WHY.**
 `get_byte_arg` → `get_int16_checked` ends `jp check_fperr_only`
-([`basic/interp.asm:1623`](../basic/interp.asm:1623)), and `fac_to_int_strict`
+([`basic/interp.asm get_int16_checked`](../basic/interp.asm)), and `fac_to_int_strict`
 does **not** clear `FPERR` on its way through. So a deferred FPERR left by
 `eval` is *already* surfaced by the coercion, one step later than
 `check_expr_errors` would surface it — with the **same** code, for every value
@@ -79,17 +79,17 @@ listed here so the walk is auditable rather than asserted.
 
 | site | shape | in this slice? |
 |---|---|---|
-| [`basic/field.asm:310`](../basic/field.asm:310) `exf_item` | `call eval` / `call check_expr_errors` / `call get_byte_arg` | ✅ **folded** — 9 B → 3 B, **behaviour-identical** (it already had the right order; D-FLDWIDTH put it there) |
-| [`basic/screen.asm:231`](../basic/screen.asm:231) `ex_width` | `call eval` / inline `TMISMATCH` / `call get_byte_arg` | ✅ **folded** — 13 B → 3 B, and `dfe-ovfdiv`/`dfe-ovfsqr` change |
-| [`basic/clear.asm:64`](../basic/clear.asm:64) `ex_clear` | `call eval` / inline `TMISMATCH` / `call get_int16_checked` | ✅ **folded** — 13 B → 3 B, and `cl-ovfdiv` changes. **A DIFFERENT COERCION**, which is why the helper has two entry points |
-| [`basic/missing.asm:237`](../basic/missing.asm:237) `loc_next` | `call eval` / inline `TMISMATCH` / the whole two-stage check **written out** | ❌ **DECLINED, WITH ITS READING TAKEN** — §6.6 |
-| [`basic/float-arith.asm:1289`](../basic/float-arith.asm:1289) `eval_chan` | `call eval` / `TMISMATCH` / **conditional** coercion / `jp check_expr_errors` | ❌ different shape: the coercion is SKIPPED on a mismatch by design (D-BADFNUM §6) |
-| [`basic/arrays.asm:808`](../basic/arrays.asm:808) `ex_let_arr` | `TMISMATCH` then `FPERR`, both with **stack unwinding** arms (`ela_abort_tm`) | ❌ needs `check_expr_errors_popbc`'s shape, no coercion |
-| [`basic/files.asm:1108`](../basic/files.asm:1108) `fch_check_d` | a channel-number test, no `eval`, no coercion | ❌ |
-| [`basic/str-engine.asm:1112`](../basic/str-engine.asm:1112) | promotes `TMISMATCH` **into** `FPERR`, first-error-wins | ❌ |
-| [`basic/expr.asm:884`](../basic/expr.asm:884) `ev_ff_ckpdl` | suppresses PDL's ERR 5 so a deferred `TMISMATCH` can surface | ❌ |
-| [`basic/interp.asm:151`](../basic/interp.asm:151) | the per-statement **clear** of both flags | ❌ |
-| `sysvars.inc`, `print.asm:242`, `str-engine.asm:1544` | the address, the SETTER, the comparator | ❌ |
+| [`basic/field.asm@4c2831f:310`](../basic/field.asm) `exf_item` | `call eval` / `call check_expr_errors` / `call get_byte_arg` | ✅ **folded** — 9 B → 3 B, **behaviour-identical** (it already had the right order; D-FLDWIDTH put it there) |
+| [`basic/program.asm ex_width`](../basic/program.asm) `ex_width` | `call eval` / inline `TMISMATCH` / `call get_byte_arg` | ✅ **folded** — 13 B → 3 B, and `dfe-ovfdiv`/`dfe-ovfsqr` change |
+| [`basic/clear.asm ex_clear`](../basic/clear.asm) `ex_clear` | `call eval` / inline `TMISMATCH` / `call get_int16_checked` | ✅ **folded** — 13 B → 3 B, and `cl-ovfdiv` changes. **A DIFFERENT COERCION**, which is why the helper has two entry points |
+| [`basic/missing.asm loc_next`](../basic/missing.asm) `loc_next` | `call eval` / inline `TMISMATCH` / the whole two-stage check **written out** | ❌ **DECLINED, WITH ITS READING TAKEN** — §6.6 |
+| [`basic/float-arith.asm eval_chan`](../basic/float-arith.asm) `eval_chan` | `call eval` / `TMISMATCH` / **conditional** coercion / `jp check_expr_errors` | ❌ different shape: the coercion is SKIPPED on a mismatch by design (D-BADFNUM §6) |
+| [`basic/arrays.asm ex_let_arr`](../basic/arrays.asm) `ex_let_arr` | `TMISMATCH` then `FPERR`, both with **stack unwinding** arms (`ela_abort_tm`) | ❌ needs `check_expr_errors_popbc`'s shape, no coercion |
+| [`basic/files.asm fch_check_d`](../basic/files.asm) `fch_check_d` | a channel-number test, no `eval`, no coercion | ❌ |
+| [`basic/str-engine.asm str_fn_radix`](../basic/str-engine.asm) | promotes `TMISMATCH` **into** `FPERR`, first-error-wins | ❌ |
+| [`basic/expr.asm ev_ff_ckpdl`](../basic/expr.asm) `ev_ff_ckpdl` | suppresses PDL's ERR 5 so a deferred `TMISMATCH` can surface | ❌ |
+| [`basic/interp.asm exec_stmt`](../basic/interp.asm) | the per-statement **clear** of both flags | ❌ |
+| `sysvars.inc`, `print.asm exps_notrel`, `str-engine.asm type_mismatch_set` | the address, the SETTER, the comparator | ❌ |
 
 ### 3.2 🔴 THE CONSTRAINT — the interposed frame must not break the abort
 
@@ -100,8 +100,8 @@ exactly the hazard `basic/missing.asm`'s header describes as a live bug.
 **It is closed, and the closure is in the tree, not in this argument.** Both
 abort arms reset SP from `SAVSTK` before they print:
 
-* trap armed → [`raise_error_hl`](../basic/interp.asm:952) `ld sp,(SAVSTK)`;
-* no trap → [`fre_abort_low`](../basic/arrays.asm:118) `ld sp,(SAVSTK)`, added
+* trap armed → [`raise_error_hl`](../basic/interp.asm) `ld sp,(SAVSTK)`;
+* no trap → [`fre_abort_low`](../basic/arrays.asm) `ld sp,(SAVSTK)`, added
   by `4d35b6d` (D-CUR-D, [`spec-basic-abort-depth.md`](spec-basic-abort-depth.md)
   §4) **precisely because** `get_byte_arg`'s reject used to return into
   `ex_width` with `A` = the error code.

@@ -94,7 +94,7 @@ The build was clean. Every row still agreed. `basic-reloc` was happy.
 `audit_citations` said:
 
 ```
-[NO-ATTEST] basic/save.asm:1: no clean-room / no-disassembly / PROVENANCE
+[NO-ATTEST] basic/save.asm@31f0073:1: no clean-room / no-disassembly / PROVENANCE
             attestation in header
 ```
 

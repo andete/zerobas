@@ -7,7 +7,7 @@
 WHY THIS EXISTS
 ===============
 zerobas keeps the last error code at $E1C5 ("own choice -- just-freed RAM",
-basic/sysvars.inc:847) and neither reads nor writes MSX's ERRFLG at $F414. That
+basic/sysvars.inc@2e00cd9:847) and neither reads nor writes MSX's ERRFLG at $F414. That
 was found 2026-08-01 BY ACCIDENT, while asking an unrelated question about
 clearing ERR between probe cases:
 
@@ -123,11 +123,11 @@ verified on a side yields NO READING on that side.
 DENOMINATOR SOURCE (a GENERATOR ONLY -- every verdict comes from measurement)
 ============================================================================
 ~/projects/cbios/src/systemvars.asm from the pinned repack checkout
-(cbios-repack/README.md, tag v0.29-3-gb5ad9cb). docs/allowed-sources.md:121
+(cbios-repack/README.md, tag v0.29-3-gb5ad9cb). docs/allowed-sources.md "Tooling / project-internal"
 rates C-BIOS source B / Conditional, usable "for facts (published sysvar
 addresses / memory map) only" -- an address table is that fact and nothing else.
 Corroborating source of the same facts: the MSX Technical Data Book ch. 2
-work-area table (allowed-sources.md:108). No reference-ROM disassembly on either
+work-area table (allowed-sources.md "System handbooks (official ASCII platform docs)"). No reference-ROM disassembly on either
 side. If C-BIOS names an address the references do not honour, THE REFERENCES
 WIN and the report says so.
 
@@ -155,7 +155,7 @@ import omsx_repl  # noqa: E402
 # repack machine expands slot 3 (zerobas-disk in 3-1, zerobas-sub in 3-2) and
 # the VG-8020 does not, so including it would manufacture a guaranteed
 # three-way divergence out of a hardware difference that is not a behaviour --
-# the same shape as the link word basic_probe_lnblank.py:60 has to drop.
+# the same shape as the link word probes/basic/basic_probe_lnblank.py@2e00cd9:60 has to drop.
 WORK_LO, WORK_HI = 0xF380, 0xFFFE
 WORK_LEN = WORK_HI - WORK_LO + 1
 
@@ -165,7 +165,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK
 CBIOS_SRC = os.path.expanduser(
     os.environ.get("CBIOS", "~/projects/cbios")) + "/src/systemvars.asm"
 
-# side -> how to drive it. Lifted from basic_probe_lnblank.py:88 (same three
+# side -> how to drive it. Lifted from probes/basic/basic_probe_lnblank.py@2e00cd9:88 (same three
 # sides, same cadences; the CF-3300's 4.5 s step is not a guess -- D-LOF measured
 # it EATING keystrokes at shorter ones).
 SIDES = {
@@ -409,7 +409,7 @@ EVIDENCE = {
     # perfectly and did NOT trap is caught -- an ordinary "no error / an error"
     # guard would pass s6 and s7 on a machine that ran neither handler. Matched
     # lowercase because zerobas prints its messages lowercase by design
-    # (basic/program.asm:682 `db "break",0`), and a raw text match would VOID
+    # (basic/islands.asm `brk_msg` `db "break",0`), and a raw text match would VOID
     # every zerobas row and classify nothing.
     "s6-armed":   lambda t: "break in 20" in t.lower(),
     "s7-fired":   lambda t: "break in 100" in t.lower(),
@@ -537,7 +537,7 @@ def build_owner(table, cbios_src):
 
       BIOS   C-BIOS supplies it. zerobas does not, and must not -- a divergence
              here is a C-BIOS-vs-reference-BIOS difference BELOW the BASIC layer,
-             the same class as the VDP R7 exclusion basic_probe_graphics.py:1255
+             the same class as the VDP R7 exclusion probes/basic/basic_probe_graphics.py@4c2831f:1255
              already carries.
       BASIC  C-BIOS never touches it, so on a real MSX the BASIC ROM writes it
              and on zerobas ZEROBAS must, or nobody does. ERRFLG is here.
@@ -582,7 +582,7 @@ def build_namer(table):
 # =============================================================================
 def _tmpdisk(side, diska):
     """⚠️ NEVER hand openMSX the repo's own .dsk -- a probe that does is one bug
-    away from mutating a committed artifact (basic_probe_lnblank.py:85)."""
+    away from mutating a committed artifact (probes/basic/basic_probe_lnblank.py@2e00cd9:85)."""
     if not diska:
         return None
     t = tempfile.NamedTemporaryFile(suffix=".dsk", prefix=f"svs_{side}_",
@@ -599,7 +599,7 @@ def run_side(side, keys, repeat, mode):
 
     ⚠️ BOOT-PER-CASE IS MANDATORY AND IS THE WHOLE POINT. This sweep measures
     what LEAKS BETWEEN cases: `reset` clears the program, it does NOT clear the
-    error state, and basic_probe_lnblank.py:3356 records a control that AGREED
+    error state, and basic_probe_lnblank.py `run_side` records a control that AGREED
     FOR THE WRONG REASON when an err row shared a boot with the row before it.
     Here every case is an error-state case.
     ⚠️ batch=False makes run_cases IGNORE `reset` entirely, which is where the

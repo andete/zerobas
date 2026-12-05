@@ -12,11 +12,11 @@ target ([[a-hand-listed-denominator-is-a-scope-claim]]). Walking every caller of
 docs/spec-basic-arylv.md §3 and none of them measured, because each needs a
 file/FIELD fixture rather than a bare boot:
 
-  inp_readvar   basic/files.asm:702      `INPUT #n` / `LINE INPUT #n`
-  ex_field      basic/field.asm:194      `FIELD #n, w AS <var>`
-  lrset_common  basic/field.asm:283      `LSET` / `RSET`   (ONE site: ex_lset and
+  inp_readvar   basic/files.asm `inp_readvar`      `INPUT #n` / `LINE INPUT #n`
+  ex_field      basic/field.asm@e797df6:194      `FIELD #n, w AS <var>`
+  lrset_common  basic/field.asm `lrset_common`      `LSET` / `RSET`   (ONE site: ex_lset and
                                           ex_rset both fall into it)
-  ex_mid_stmt   basic/str-engine.asm:957 `MID$(<var>,n,m) = <expr>` -- whose own
+  ex_mid_stmt   basic/str-engine.asm@e797df6:957 `MID$(<var>,n,m) = <expr>` -- whose own
                                           header already says "array lvalues
                                           deferred", i.e. the gap was KNOWN and
                                           never priced

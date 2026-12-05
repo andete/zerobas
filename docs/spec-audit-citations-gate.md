@@ -17,7 +17,7 @@ for a reason the item did not name.
 
 ## 0. The question this slice was told to answer FIRST
 
-Not *"is `basic/fat.asm:81` innocent?"* — that is answerable in a minute and
+Not *"is `basic/fat.asm@da93f0c:81` innocent?"* — that is answerable in a minute and
 changes nothing. The load-bearing questions, in the order they were asked:
 
 1. **Can the rule tell innocence from evasion, and what does it cost to make it
@@ -39,7 +39,7 @@ that reason recorded anywhere?**
 
 ### 1.1 What check 1 and check 2 actually scan
 
-`TARGETS` at `tools/audit_citations.py:86` is three globs. Counted at `0a9bd89`:
+`TARGETS` at `tools/audit_citations.py@4c2831f:86` is three globs. Counted at `0a9bd89`:
 
 | target | glob | files |
 |---|---|---|
@@ -115,8 +115,8 @@ Every transition:
 | 301 | `15618da` | 07-10 | green (12 commits red) |
 | 339 | `836bfa9` | 07-11 | `NO-ATTEST basic/subromcall.asm` |
 | 429 | `3aa26d1` | 07-17 | green (**90 commits red**) |
-| **617** | **`6f8ac0f`** | **07-27** | `FORBIDDEN basic/fat.asm:92` |
-| 639 | `668aed6` | 07-27 | `+ NO-ATTEST basic/missing.asm:1` |
+| **617** | **`6f8ac0f`** | **07-27** | `FORBIDDEN basic/fat.asm@da93f0c:92` |
+| 639 | `668aed6` | 07-27 | `+ NO-ATTEST basic/missing.asm@da93f0c:1` |
 | 701 | `19e8bfd` | 07-30 | (the `fat.asm` finding moves to line 81) |
 | 761 | `0a9bd89` | 08-06 | **still red — 144 consecutive commits, 10 days** |
 
@@ -136,10 +136,10 @@ Every `[FORBIDDEN]` finding the gate has ever produced, read in context:
 
 | commit | line | text | verdict |
 |---|---|---|---|
-| `a435292` | `disk/driver.asm:510` | "a 65536-**byte copy** that sprayed the whole RAM map" | size qualifier |
-| `a435292` | `disk/kernel.asm:1124` | "record/**byte copy** loop (unchanged since M21b)" | granularity qualifier |
-| `6f8ac0f` | `basic/fat.asm:92→81` | "an independent 34-**byte copy** of the same body" | size qualifier |
-| *(unscanned)* | `sub/fp_sin.asm:182` | "target := source (18-**byte copy**)" | size qualifier |
+| `a435292` | `disk/driver.asm bsr_have` | "a 65536-**byte copy** that sprayed the whole RAM map" | size qualifier |
+| `a435292` | `disk/kernel.asm wroe_incluster` | "record/**byte copy** loop (unchanged since M21b)" | granularity qualifier |
+| `6f8ac0f` | `basic/fat.asm@da93f0c:92→81` | "an independent 34-**byte copy** of the same body" | size qualifier |
+| *(unscanned)* | `sub/fp_sin.asm scs_copy` | "target := source (18-**byte copy**)" | size qualifier |
 
 **Four findings in 761 commits. Four false positives. Zero true positives.** All
 four are the same token, `byte[- ]?cop`, matching across the boundary of a
@@ -233,7 +233,7 @@ defect would have been paid for in prose — the §2.3 mistake, repeated.
 
 7 `[REVIEW]` headers today. Ran the tool at `4c14006` in the walk worktree:
 **the same 7 headers, same files, same names**, only the line numbers moved. And
-they were triaged — `docs/clean-room-audit.md:480` records
+they were triaged — `docs/clean-room-audit.md "2026-07-04 — disk, paper trail, WHOLE-TARGET — ⚠→✅ 1 break found + remediated same-pass (at 5712775, fix rides the consolidation commit)"` records
 *"7 genuine advisory headers remain (structural headers whose bodies carry full
 citations — judged individually, all acceptable)"*, dated 2026-07-04.
 
@@ -262,8 +262,8 @@ records the one residual risk and why it is not closed here.
 ### 2.6 Why nothing runs it — the reason IS recorded, and the record is false
 
 The filed item says *"the reason it is not there is not recorded anywhere."*
-**Wrong — it is recorded twice, identically**, at `Makefile:1600` and
-`docs/clean-room-audit.md:114`:
+**Wrong — it is recorded twice, identically**, at `Makefile bdos-cbios-selfcheck` and
+`docs/clean-room-audit.md "The precondition that keeps paper trail cheap"`:
 
 > *"run it on demand / in CI so the citation scaffolding cannot silently lapse"*
 
@@ -305,7 +305,7 @@ Measured against the whole tree (130 files):
 
 | | token hits | affirmative (RED) |
 |---|---|---|
-| old pattern | 99 | **2** (`basic/fat.asm:81`, `sub/fp_sin.asm:182`) |
+| old pattern | 99 | **2** (`basic/fat.asm@da93f0c:81`, `sub/fp_sin.asm scs_copy`) |
 | new pattern | 96 | **0** |
 
 The three lost hits are exactly the three size-qualified forms present today; the
@@ -346,7 +346,7 @@ falsely reddened this gate are now permanent test vectors.
   matching currently reads as a cleaner tree; with the floor it is **rc 2**.
 
 Measured cost of closing it: **23 `[NO-ATTEST]` + 1 `[FORBIDDEN]`**. The
-`[FORBIDDEN]` is `sub/fp_sin.asm:182`, cleared by §3.1. The 23 attestations are
+`[FORBIDDEN]` is `sub/fp_sin.asm scs_copy`, cleared by §3.1. The 23 attestations are
 written in §3.4.
 
 ### 3.3b Check 2: measure the header block, do not approximate it
@@ -389,7 +389,7 @@ repaired. Comment-only.
    tests. Pure `python3`; no new dependency on either platform.
 3. **docs** — `docs/clean-room-audit.md` and `Makefile`'s comment stop saying
    *"on demand / in CI"*, which was false in both clauses (§2.6), and say where it
-   actually runs. `docs/dev-workflow.md:72` already calls a clean run the floor;
+   actually runs. `docs/dev-workflow.md "Per-feature checklist"` already calls a clean run the floor;
    it gains the pointer to where the floor is enforced.
 
 ### 3.6 What does NOT change, and why
@@ -507,7 +507,7 @@ Every refusal run twice; every RED paired with a GREEN control.
 
 | knife | result |
 |---|---|
-| **K1** plant `; byte-copied from the reference ROM listing` in `sub/beep.asm` | rc **1**, `[FORBIDDEN] sub/beep.asm:17`, both runs — and it proves the widened denominator is live: that file was scanned by nothing before this slice |
+| **K1** plant `; byte-copied from the reference ROM listing` in `sub/beep.asm` | rc **1**, `[FORBIDDEN] sub/beep.asm@da93f0c:17`, both runs — and it proves the widened denominator is live: that file was scanned by nothing before this slice |
 | **K1c** *control*, `; an independent 34-byte copy of the same body`, same file, same place | rc **0**, both runs |
 | **K2** gut only the judgement (`NEGATION` matches everything), emission and call site intact | rc **2**, self-test fires, both runs |
 | **K2b** *same gutting with the self-test disabled* | rc **0** — the planted offender passes and a fully-gutted rule reads as a clean tree. This is what the self-test buys. |
@@ -556,7 +556,7 @@ previous run's damage into its own restore point.
 
 | filed | measured |
 |---|---|
-| *"`basic/fat.asm:81` looks like a false positive"* | **RIGHT, wrong reason.** Not "own code vs reference material" (semantic, out of a regex's reach) but `34-byte \| copy` — a lexical boundary a lookbehind decides. §2.2 |
+| *"`basic/fat.asm@da93f0c:81` looks like a false positive"* | **RIGHT, wrong reason.** Not "own code vs reference material" (semantic, out of a regex's reach) but `34-byte \| copy` — a lexical boundary a lookbehind decides. §2.2 |
 | *"`basic/missing.asm` is a real gap"* | **RIGHT.** Absent, not unmatched, and absent since the file's first commit. §2.4 |
 | *"has been red for a while … last touched `40647bd`"* | **WRONG.** Turned by `6f8ac0f` on 2026-07-27, 144 commits ago; `40647bd` turned nothing. §2.1 |
 | *"the reason it is not in the corpus is not recorded anywhere"* | **WRONG.** Recorded twice — *"on demand / in CI"* — and false in both clauses. §2.6 |

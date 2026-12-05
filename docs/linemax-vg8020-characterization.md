@@ -22,7 +22,7 @@ here.
 Every length battery reads `("stored_line", TXTTAB)` — omsx_repl dereferences the
 BASIC text base and returns the first stored line's **exact bytes**. `REM` keeps
 the rest of its line verbatim on both machines
-([`basic/tokenise.inc:164`](../basic/tokenise.inc:164)/[`:181`](../basic/tokenise.inc:276)),
+([`basic/tokenise.inc tk_nondot`](../basic/tokenise.inc)/[`:181`](../basic/tokenise.inc)),
 so `20 REM` + filler stores one token plus the surviving filler and the
 truncation point is **counted**, not inferred from a proxy variable.
 
@@ -68,7 +68,7 @@ plateau above it as its own evidence.
 ## 2. 🔴 The crunched line is the real defect, and it is live TODAY
 
 The tokeniser **expands**. A double literal is `DBL_TOKEN` + 8 value bytes
-([`basic/sysvars.inc:287`](../basic/sysvars.inc:287),
+([`basic/sysvars.inc DBL_TOKEN`](../basic/sysvars.inc),
 [`sub/tkfloat.asm`](../sub/tkfloat.asm) `tkf_double`), so the two characters `0#`
 become **nine bytes** — 4.5×. zerobas's `TOKBUF` is **96 bytes** (`$E160..$E1BF`)
 and [`basic/tokenise.inc`](../basic/tokenise.inc) bounds its writes **nowhere**.
@@ -125,7 +125,7 @@ green; leave `TOKBUF` where it is and no amount of `LINEMAX` work can move them.
 
 The obvious reading is that this is a repack-only defect: the lean 16 KB cart has
 **no float pack**, its integer crunch `tk_number`
-([`tokenise.inc:279`](../basic/tokenise.inc:279)) emits at most 3 bytes from 3
+([`basic/tokenise.inc@d0e9692:279`](../basic/tokenise.inc)) emits at most 3 bytes from 3
 characters, and measured directly it crunches `0#` as `11 23` — two characters,
 two bytes, no expansion at all.
 
@@ -161,7 +161,7 @@ Only the `corrupt`-shaped rows, which read the damage, separate them.
 
 ## 3. The third consumer agrees — measured, not assumed
 
-`ascii_read_lines` ([`basic/files.asm:1580`](../basic/files.asm:1580)) bounds an
+`ascii_read_lines` ([`basic/files.asm arl_charloop`](../basic/files.asm)) bounds an
 ASCII-LOADed line with the same idiom and the same constant as the keyboard
 reader. That is a reason to *expect* agreement, not a measurement of it, and the
 reference's ASCII loader is not obliged to share its editor's ceiling. The

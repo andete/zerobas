@@ -201,7 +201,7 @@ Two hits in the whole repository. That is a gate.
 
 ### 2.3 🔴 And the audit doc's own follow-on candidate does NOT work
 
-`docs/clean-room-audit.md:298` proposes:
+`docs/clean-room-audit.md "2026-08-06 — whole-repo, MECHANICAL (check 5 built + its first catch) — ⚠→✅ one unremediated site of the 2026-07-07 class found and remediated; the 2026-07-07 'fully remediated' verdict was INCOMPLETE (at da93f0c, fix rides this commit)"` proposes:
 
 > *"teach `audit_citations.py` a heuristic for 'instruction mnemonic adjacent to a
 > non-`$4xxx-$7xxx` address' so this class gets a mechanical floor"*
@@ -249,7 +249,7 @@ The 673 red commits are one file, held open for its entire life — see §2.5.
 
 ### 2.5 🔴 THE LIVE FINDING: an unremediated site of the same class, in a file the sweep itself edited
 
-`disk/docs/tier2-f338-default-spec.md:22–24` carries a **3-instruction column
+`disk/docs/tier2-f338-default-spec.md "1. Why (evidence)"` carries a **3-instruction column
 listing of COMMAND.COM's resident startup code at `$C26B`** — a proprietary binary,
 ✗ per [`allowed-sources.md`](allowed-sources.md), the identical class as the
 2026-06-30 M12 incident and the 2026-07-04 §11.1 remediation. Introduced
@@ -269,7 +269,7 @@ already editing.**
 
 ### 2.6 The second hit adjudicated, and why it is an allowlist entry
 
-`probes/lib/omsx_repl.py:366` renders 3 instructions of **C-BIOS**'s keyboard-buffer
+`probes/lib/omsx_repl.py key_proc` renders 3 instructions of **C-BIOS**'s keyboard-buffer
 path in a docstring explaining the D-LATCH2 injection window.
 
 C-BIOS is **not** a forbidden source: `allowed-sources.md` grades it **B /
@@ -366,7 +366,7 @@ be the breach.
 
 ### 3.5 Remediate §2.5's finding
 
-`disk/docs/tier2-f338-default-spec.md:22–24` is regrounded to behavioural form —
+`disk/docs/tier2-f338-default-spec.md "1. Why (evidence)"` is regrounded to behavioural form —
 the observed branch condition and its two outcomes, which is what the section
 actually rests on (a poke test, already cited two paragraphs below) — following
 the M20 §11.1 / `e8558c2` pattern verbatim. The `$C26B` **address** and the
@@ -484,7 +484,7 @@ d061cd58ad4cede795221fef1c0b0c9ae2c0d0c7a090f6a2b8fcef1154d9e28e  build/zerobas-
 | G6 | **690** files swept | 🔴 **692** — see below |
 | G7 | check 5 self-test 10/10 | **11/11** — a vector was added, see below |
 | G8 | 0 unallowlisted, **1** allowlisted | 🔴 **0 unallowlisted, 2 allowlisted** — see below |
-| G9 | 2 runs over the pre-remediation tree | **2** (`tier2-f338-default-spec.md:22` digest `1f6d05d3a66f`, `omsx_repl.py:366`), measured live at rc 1 before §3.5 |
+| G9 | 2 runs over the pre-remediation tree | **2** (`tier2-f338-default-spec.md "1. Why (evidence)"` digest `1f6d05d3a66f`, `omsx_repl.py key_proc`), measured live at rc 1 before §3.5 |
 | G10–G13 | four hashes | **all four identical** |
 | G14 | 23 / 356 / 3869 / 2324 | **23 / 356 / 3869 / 2324** (sub walls read off the byte-identical image) |
 | G15 | abi 122+4, p0 718+15, p1 522+41 | **122+4, 718+15, 522+41** |
@@ -502,7 +502,7 @@ include the prediction's own deliverables.
 
 🔴 **G8 missed because the prediction was made with the defective instrument.**
 "1 allowlisted" was measured with a `LISTING_LINE` whose prefix class had no
-comment leaders — see §6.2a. The second site (`probes/lib/latch_check.py:82`) was
+comment leaders — see §6.2a. The second site (`probes/lib/latch_check.py@2525ddf:82`) was
 *present the whole time* and invisible to the rule that produced the prediction.
 ⇒ **a predicted set is only as good as the instrument that produced it**; when a
 knife changes the rule, every number predicted from the old rule is stale.
@@ -512,8 +512,8 @@ G7 moved 10→11 for the same reason: K1b's finding earned a permanent vector.
 
 | knife | result |
 |---|---|
-| **K1** synthetic 3-line listing in `docs/dev-workflow.md` | rc **1**, `[LISTING] docs/dev-workflow.md:289` |
-| **K1b** the same in a **scanned** `.asm` comment (`sub/beep.asm`) | rc **1**, `[LISTING] sub/beep.asm:17` — **only after §6.2a's fix** |
+| **K1** synthetic 3-line listing in `docs/dev-workflow.md` | rc **1**, `[LISTING] docs/dev-workflow.md@2525ddf:289` |
+| **K1b** the same in a **scanned** `.asm` comment (`sub/beep.asm`) | rc **1**, `[LISTING] sub/beep.asm@2525ddf:17` — **only after §6.2a's fix** |
 | **K1c** *control*, a single address+mnemonic line (a branch target) | rc **0** |
 | **K1d** *control*, 3 prose lines using `and`/`or`/`set`/`in`/`ret` | rc **0** |
 | **K2** gut the judgement (matches everything) | rc **2**, self-test fires |
@@ -548,7 +548,7 @@ comments). K1b planted there and the gate stayed green.
 Per [[knife-aimed-at-the-wrong-gate]] the first question is *did the knife cut* —
 it had. The rule was wrong. Fixed by adding `;`, `#` and `/` to the prefix class.
 Cost over all 692 files: **one additional finding, and it is genuine**
-(`probes/lib/latch_check.py:82`, the same C-BIOS window as §2.6, allowlisted with
+(`probes/lib/latch_check.py@2525ddf:82`, the same C-BIOS window as §2.6, allowlisted with
 the same reason). The plant became self-test vector 11.
 
 ⇒ **a rule aimed at two corpora must be knifed in both.** The doc half passed on

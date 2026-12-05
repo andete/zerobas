@@ -129,15 +129,15 @@
       items; the 11-17 inventory's 13 gaps: 1, 4, 5, 6, 8, 9, 11, 12, 13 CLOSED, 2, 3, 7, 10 reduced to the rows below).
       STILL OPEN, most harmful first:**
         1. **The BASIC-less host is never DIFFED in a gate** -- nobasic-acceptance runs the MSX-DOS session and the
-           reach proof only (disk_probe_nobasichosts.py:61-62); nobasicreach checks that no breakpoint fires, not results
-           (disk_probe_nobasicreach.py:16-18); the 30/30 BDOS diff there was by hand (scratchpad/AE_nobasic_bdos.out);
+           reach proof only (disk_probe_nobasichosts.py `main`); nobasicreach checks that no breakpoint fires, not results
+           (probes/disk/disk_probe_nobasicreach.py@519cb2e:16-18); the 30/30 BDOS diff there was by hand (scratchpad/AE_nobasic_bdos.out);
            bdos-cbios-selfcheck defaults to a BASIC host and is in no battery. Cheapest: bdos-acceptance with
            ZEROBAS_OURS_MACHINE=CBIOS2_CUR_MSX1_EU_NOBASIC_DISK as a gate; a NOBASIC row in biosl_run for xdskio* / xdent*.
         2. Disk errors through the BDOS: only Ignore is gated (BDOSXE); Retry / Abort by hand; an EMPTY drive through
-           the BDOS, write-protect on WRSEQ / WRBLK / FCLOSE unmeasured; CRC / seek / RNF at no level (DSKIO.md:116).
+           the BDOS, write-protect on WRSEQ / WRBLK / FCLOSE unmeasured; CRC / seek / RNF at no level (DSKIO.md "Open (not measured)").
         3. DSKIO direct: write-protect / not-ready / wrong media on a WRITE, multi-sector writes inside the disk
-           (DSKIO.md:120, PHYDIO.md:148) -- extend disk_probe_phydioerr.py's ROWS.
-        4. DSKCHG / GETDPB never run on the CF-3300's spec row (DSKCHG.md:110, GETDPB.md:87; XDENT* only on the NMS 1200
+           (DSKIO.md "Open (not measured)", PHYDIO.md "Open (not measured)") -- extend disk_probe_phydioerr.py's ROWS.
+        4. DSKCHG / GETDPB never run on the CF-3300's spec row (DSKCHG.md "Open (not measured)", GETDPB.md "Open (not measured)"; XDENT* only on the NMS 1200
            / 8250) -- `biosl_run --row cf3300` on xdent1..7.
         5. Drive B edges (D-DOSDRVBX2; DSKIO / DSKCHG / GETDPB / DSKFMT with A = 1 never called; SELDSK / ALLOC E >= 2).
         6. F under $0005 never captured (the exercisers' `snap` stores A..L) -- decides whether D-BDOSCARRY reaches .COMs.

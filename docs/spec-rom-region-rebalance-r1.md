@@ -18,9 +18,9 @@ Two independent parts, deliberately coupled so the second is paid for by the fir
 
 | # | delete | file | region | bytes |
 |---|---|---|---|---|
-| A1 | `var_find`, `vf_lp`, `vf_test`, `vf_next`, `vf_hit`, `vf_free`, `vf_full`, `var_get_key`, `vgk_zero`, `var_set_key`, `vsk_new`, `vsk_store` | [`basic/vars.asm:464-265`](../basic/vars.asm:464) | page 1 `$4760-$47B0` | **80** |
-| A2 | `div_de_bc`, `mod_de_bc`, `div_zero` | [`basic/expr.asm:2003-1918`](../basic/expr.asm:2003) | page 1 `$523C-$5256` | **26** |
-| A3 | `disk_putword` | [`basic/sv-diskwr.inc:41`](../basic/sv-diskwr.inc:41) | page 1 `$6B63-$6B73` | **16** |
+| A1 | `var_find`, `vf_lp`, `vf_test`, `vf_next`, `vf_hit`, `vf_free`, `vf_full`, `var_get_key`, `vgk_zero`, `var_set_key`, `vsk_new`, `vsk_store` | [`basic/vars.asm tgt_desc_fix`](../basic/vars.asm) | page 1 `$4760-$47B0` | **80** |
+| A2 | `div_de_bc`, `mod_de_bc`, `div_zero` | [`basic/expr.asm mul_skip`](../basic/expr.asm) | page 1 `$523C-$5256` | **26** |
+| A3 | `disk_putword` | [`basic/sv-diskwr.inc disk_write_begin`](../basic/sv-diskwr.inc) | page 1 `$6B63-$6B73` | **16** |
 | A4 | `VARTAB`, `VARENTSZ`, `VARSLOTS` equates | [`basic/sysvars.inc`](../basic/sysvars.inc) | RAM `$E1C0-$E240` | 0 ROM, **128 B RAM** |
 
 🔴 **A3 AND A4 AS WRITTEN ABOVE ARE BOTH WRONG — see §7.1 and §7.2.** Left here
@@ -38,7 +38,7 @@ A2 ends at `udiv16`, exclusive.
 
 ⚠️ **`var_find_typed` STAYS** — the live F3 typed store, immediately below A1. A1
 ends at `var_find_typed`, exclusive. The two are easy to confuse:
-[`vars.asm:539`](../basic/vars.asm:539)'s own comment distinguishes them.
+[`vars.asm vft_notfound`](../basic/vars.asm)'s own comment distinguishes them.
 
 ### §1.2 Part B — promote the 80 B message pool from low to page 1
 
@@ -79,10 +79,10 @@ slice must not violate:
 2. **Zero sub-ROM references.** Verified for all 8 named symbols: `sub/` mentions
    none of them. Nothing sub-side can be reading the block at all.
 3. **Every reader is already main page 1** — `err_msgtab`
-   ([`interp.asm:899`](../basic/interp.asm:899),
-   [`:949`](../basic/interp.asm:949)), `dl_overflow`
-   ([`program.asm:114`](../basic/program.asm:114),
-   [`:118`](../basic/program.asm:118)), and files.asm's six OPEN reject sites. A
+   ([`basic/missing.asm err_msgtab`](../basic/missing.asm),
+   [`:949`](../basic/interp.asm)), `dl_overflow`
+   ([`program.asm dl_overflow`](../basic/program.asm),
+   [`:118`](../basic/program.asm)), and files.asm's six OPEN reject sites. A
    page-0 tenant would still reach it (main page 1 stays mapped during a page-0
    call), so the move is strictly safer than the status quo, not merely neutral.
 

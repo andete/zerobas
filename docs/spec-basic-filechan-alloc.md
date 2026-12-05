@@ -23,7 +23,7 @@ zerobas reserved its channel contexts **statically and permanently**:
 whether or not a channel is ever opened. Of each 562 B, **512 B is nothing but a
 save copy** of the single global `FSECTOR_BUF` — `fch_save_active` /
 `fch_load_ctx` `memcpy` it in and out
-([`basic/files.asm:914`](../basic/files.asm:914)).
+([`basic/files.asm fch_ctx_addr`](../basic/files.asm)).
 
 Measured consequences:
 
@@ -110,7 +110,7 @@ trap cleanly (`ERR` reads 5 and 59), but the bad-channel `OPEN` prints
 comes from the `ERROR n` map rather than from `ERR` — and it is a behaviour the
 gate should pin rather than quietly "fix".
 
-⚠️ [`basic/files.asm:332`](../basic/files.asm:332) **already says
+⚠️ [`basic/files.asm@036455d:332`](../basic/files.asm) **already says
 `; 0 or > MAXF -> bad file number`** and then jumps to `oo_fail_syn` →
 `stmt_error`. The comment names an error the code does not raise; four sites do
 the same (`files.asm` 329/332/496/499/584/587, `field.asm` 154/157).
@@ -570,7 +570,7 @@ region and 6 B free in page 1**. Known cost drivers, none of them sized:
    plausibly near-neutral, *plausibly* being the operative word;
 2. the pool-ceiling arithmetic of §3.2 at every consumer of the ceiling;
 3. **ERR 52 and 59.** `err_msgtab` currently stops at **25**
-   ([`basic/interp.asm:997`](../basic/interp.asm:997)). Reaching index 59 as a
+   ([`basic/missing.asm err_msgtab`](../basic/missing.asm)). Reaching index 59 as a
    dense table is 34 more words = **68 B** plus the two message strings, ~100 B
    total — an order of magnitude more than the free space. §7's S-FCH-2 is about
    this.
@@ -687,7 +687,7 @@ rest: removing `MAXFILES`' `CLEAR` flips `sem_var`/`sem_str`/`sem_same` to
   (b) a small **sparse** side-table for the disk block, which the file verbs are
   the only users of; (c) land the allocation work and leave both codes raising
   today's `syntax error`, filing the codes separately. ⚠️ (c) leaves
-  [`files.asm:332`](../basic/files.asm:332)'s comment still naming an error it
+  [`basic/files.asm@036455d:332`](../basic/files.asm)'s comment still naming an error it
   does not raise, at six sites. **Recommended: (b)**, but only after S-FCH-1
   gives a real budget.
 

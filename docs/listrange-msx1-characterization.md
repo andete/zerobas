@@ -40,7 +40,7 @@ cannot read one either, for a different reason: it returns **one value**, and
 "which lines were listed" is a **set**.
 
 The readout used instead is **`screen_tail`**
-([`probes/lib/omsx_repl.py:1233`](../probes/lib/omsx_repl.py:1233)) — the rows
+([`probes/lib/omsx_repl.py screen_tail`](../probes/lib/omsx_repl.py)) — the rows
 between the echoed command and the closing prompt, `|`-joined. It is not new
 (three probes already use it); what is new here is a third decode arm in
 `run_side`, `TAIL_ONLY`, a subset of `SAY_ONLY` that keeps all of that set's
@@ -59,7 +59,7 @@ indistinguishable from a machine the scraper lost, and both would compare EQUAL.
 ⚠️ **The LIST must be the case's last typed line**, because `screen_tail` stops
 at the first row that IS a prompt and the closing prompt is bare only when
 nothing was typed after it. And a command line whose echo WRAPS breaks the
-readout silently ([`basic_probe_missing.py:188`](../probes/basic/basic_probe_missing.py:188));
+readout silently ([`probes/basic/basic_probe_missing.py@4d43294:188`](../probes/basic/basic_probe_missing.py));
 the longest here is `LIST 10-65529` at 13 columns against 40.
 
 ---
@@ -280,7 +280,7 @@ and **pinned**.
 
 ## 4. What zerobas does today
 
-`ex_list` ([`basic/list.asm:41`](../basic/list.asm:41)) does `inc hl` past the
+`ex_list` ([`basic/list.asm@4d43294:41`](../basic/list.asm)) does `inc hl` past the
 `LIST` token and walks the whole program, so **every** row reads the full
 listing `A|B|C|D` — 16 of the 20 diverge. `lst-all` and `lst-empty` agree (their
 subject is the whole-program walk, which is what zerobas implements), and

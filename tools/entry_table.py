@@ -430,8 +430,17 @@ def pinned_rows(bdos=None):
                 st = f"BDOS ${fn:02X} {bdos[fn]['name']}{how}: {bdos[fn]['status']}"
             else:
                 st = "no BDOS function named"
-            out.append(dict(addr=addr, name=name or "?", fn=fn, status=st,
-                            where=f"{os.path.relpath(f, REPO)}:{i + 1}"))
+            # cite the pin by a label, never by line number: the entry's own label
+            # when it has one, else the nearest label above the pin
+            anchor = name if name and not name.startswith("(") else None
+            k = i
+            while anchor is None and k >= 0:
+                lm = LABEL.match(lines[k])
+                if lm:
+                    anchor = lm.group(1)
+                k -= 1
+            where = os.path.relpath(f, REPO) + (f" `{anchor}`" if anchor else "")
+            out.append(dict(addr=addr, name=name or "?", fn=fn, status=st, where=where))
     return sorted(out, key=lambda r: r["addr"])
 
 

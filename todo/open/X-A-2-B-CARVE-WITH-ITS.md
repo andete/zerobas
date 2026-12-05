@@ -45,7 +45,7 @@
       moving the body costs +1 B per site and eats most of a 3–4 B body.
       `ee_synerr_pop` (2 `jr`) nets **+2 B**, `ex_let_err` (2 `jr`) nets **+1 B**,
       `ems_err_pop2` (2 `jr`) is the canonical; only `ela_err` is reached solely
-      by `jp` (arrays.asm:849) and only it could move. Witnessed alone by K-EL1
+      by `jp` (arrays.asm@fcf3d54:849) and only it could move. Witnessed alone by K-EL1
       ([`scratchpad/elaerr_knife.py`](../../scratchpad/elaerr_knife.py), row `s.ary`).
       ➡️ **STILL OPEN, measured, not shipped:**
       `gosub_stk_over` (**4 B, measured 2026-08-28**, adjacent, page 1, but

@@ -1395,7 +1395,7 @@ kwram: repack-machine $(DISK_TEST_DSK)
 # volatile bytes in the whole work area, JIFFY included.
 # The denominator is generated from the pinned C-BIOS checkout's systemvars.asm
 # (CBIOS=<path>, default ~/projects/cbios), admissible for published sysvar
-# addresses per docs/allowed-sources.md:121 -- a GENERATOR ONLY; every verdict comes
+# addresses per docs/allowed-sources.md "Tooling / project-internal" -- a GENERATOR ONLY; every verdict comes
 # from measurement. Repack-only + oracle-dependent (boots openMSX; needs your
 # VG-8020 and CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`.
 sysvarsweep: repack-machine $(DISK_TEST_DSK)
@@ -4611,6 +4611,14 @@ citation-check:
 todo-citation-check:
 	python3 tools/check_todo_citations.py
 
+# D-NOLINECITE (Joost 2026-12-05: "any line citation is a recipe for breakage"): no tracked file cites another
+# file by `<file>.<ext>:<n>`. A citation names the file and a LABEL / def / heading, or is commit-pinned
+# (`path@<sha>:<n>`). scratchpad/, todo/history/ and docs/TODO-done.md are records and exempt. <1 s, read-only,
+# no emulator. Spec: the header of tools/check_line_citations.py.
+line-citation-check:
+	python3 tools/check_line_citations.py --selftest
+	python3 tools/check_line_citations.py
+
 # tiers: Joost's priority-tier table, compactly, whenever he asks (D-TIERS,
 # 2026-09-10). Reads the 🎚️ tag on every open TODO item and the keyword
 # denominator in basic/kwtable.inc plus the keywords filed as missing.
@@ -4902,7 +4910,7 @@ clean:
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
-        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check todo-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check todo-citation-check line-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 

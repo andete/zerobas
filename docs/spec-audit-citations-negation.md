@@ -149,14 +149,14 @@ and the negation token that kills it:
 
 | header | the citation the window discards | killed by |
 |---|---|---|
-| `kernel.asm:441` `_GDATE entry` | `docs/tier2-gdate-spec.md`, on the block's last line | `no` in *"no stock bytes"*, two lines earlier |
-| `runtime.asm:8` `page-0 helpers` | `MSX2 TH ch.2/2.4` | **`CLEAN-ROOM`**, same line |
-| `runtime.asm:167` `dirio_in_body` | `§5.3`, `§5.2` | `no` in *"no echo"* |
-| `runtime.asm:197` `const_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
-| `runtime.asm:222` `conin_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
-| `runtime.asm:279` `login_body` | `§5.3` | `rather than` |
-| `runtime.asm:323` `verify_body` | `§5.3`, `§5.4` | **`NO`** — matched inside **`NO-OP`** |
-| `kernel.asm:221` `console entries` | `tier2-m22-cpmver-spec.md §4.5` | `instead` |
+| `disk/driver.asm write_sector` `_GDATE entry` | `docs/tier2-gdate-spec.md`, on the block's last line | `no` in *"no stock bytes"*, two lines earlier |
+| `disk/runtime.asm@6270177:8` `page-0 helpers` | `MSX2 TH ch.2/2.4` | **`CLEAN-ROOM`**, same line |
+| `runtime.asm conout_tab_loop` `dirio_in_body` | `§5.3`, `§5.2` | `no` in *"no echo"* |
+| `runtime.asm dirioin_done` `const_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
+| `disk/runtime.asm@6270177:222` `conin_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
+| `disk/kernel.asm cpmver_body` `login_body` | `§5.3` | `rather than` |
+| `disk/pageenv.asm gtime_body` `verify_body` | `§5.3`, `§5.4` | **`NO`** — matched inside **`NO-OP`** |
+| `kernel.asm k_53A7` `console entries` | `tier2-m22-cpmver-spec.md §4.5` | `instead` |
 
 Two mechanisms, both structural:
 
@@ -210,9 +210,9 @@ The three weak-token exemptions, re-read in full:
 
 | header | exempt on | verdict |
 |---|---|---|
-| `runtime.asm:197` `const_body` | `oracle` in *"no oracle bytes"* | **attested** — the same line reads *"published CONST contract (map.grauw.nl)"*. A URL to a public artifact is a document reference; `CITATION` simply does not carry it. |
-| `runtime.asm:222` `conin_body` | `oracle` in *"no oracle bytes"* | **attested** — *"published CONIN contract (map.grauw.nl)"*, same shape. |
-| `runtime.asm:423` `int_h_body` | **`VDP`** in *"A bare VDP ack is not enough"* | 🔴 **prose, not a citation.** |
+| `runtime.asm dirioin_done` `const_body` | `oracle` in *"no oracle bytes"* | **attested** — the same line reads *"published CONST contract (map.grauw.nl)"*. A URL to a public artifact is a document reference; `CITATION` simply does not carry it. |
+| `disk/runtime.asm@6270177:222` `conin_body` | `oracle` in *"no oracle bytes"* | **attested** — *"published CONIN contract (map.grauw.nl)"*, same shape. |
+| `runtime.asm cinl_done` `int_h_body` | **`VDP`** in *"A bare VDP ack is not enough"* | 🔴 **prose, not a citation.** |
 
 On the third: the block's provenance claim is *"the MSX1 standard,
 BIOS-agnostic"*. That names a standard but no document — no `§`, no spec
@@ -221,7 +221,7 @@ outside the block. The token that exempts it, `VDP`, is a subsystem abbreviation
 used as an ordinary noun in a sentence about what an implementation must do.
 **This is a citation-less header, and it is a review candidate.**
 
-It is also the same class as `kernel.asm:65`, which the 2026-07-04 human triage
+It is also the same class as `kernel.asm k_504E`, which the 2026-07-04 human triage
 and D-REVJUDGE §2.5 both deliberately **kept** as a review candidate despite a
 12-line attestation: *what counts as a citation is a judgement this tool declines
 to make*. `int_h_body` attests less richly than that one. Treating it as a finding
@@ -269,9 +269,9 @@ carrying no exemption at all.** Only three are load-bearing:
 
 | removed | `[REVIEW]` | headers it alone was exempting |
 |---|---:|---|
-| `§` | 8 | `kernel.asm:43`, `runtime.asm:270`, `:279`, `:323`, `:336` |
-| `oracle` | 5 | `runtime.asm:197`, `:222` |
-| **`VDP`** | **4** | **`runtime.asm:423`** |
+| `§` | 8 | `kernel.asm snext`, `disk/runtime.asm@6270177:270`, `cpmver_body`, `gtime_body`, `verify_body` |
+| `oracle` | 5 | `runtime.asm dirioin_done`, `disk/runtime.asm@6270177:222` |
+| **`VDP`** | **4** | **`runtime.asm cinl_done`** |
 | each of the other 22 | 3 | — |
 
 `PSG` never exempted anything, in any commit. `Z80` and `TMS9918` likewise — and
@@ -369,7 +369,7 @@ there because a knife or a measurement put it there.
 | G3 | `[FORBIDDEN]` / `[NO-ATTEST]` / `[PRIVATE-REF]` | **0 / 0 / 0** |
 | G4 | provenance-bearing | **97 / 181 / 15** |
 | G5 | `[REVIEW]` advisory | **4**, all acknowledged |
-| G6 | the 4th is | `disk/runtime.asm:423` `int_h_body …` (`d8340dfd8ba4`) |
+| G6 | the 4th is | `disk/runtime.asm cinl_done` `int_h_body …` (`d8340dfd8ba4`) |
 | G7 | self-tests | **10/10, 11/11, 12/12, 14/14** |
 | G8 | files swept | **697**, 2 listing-allowlisted, 1 dump-allowlisted |
 | G9 | `sha256 build/disk.rom` | `2c630d3dfeec727b5ec87c3c3140cfa5fdedc6b6a144d346467e6142b6e33c27` |
@@ -492,15 +492,15 @@ without one.
   URL it is exactly a no-op (V9 ≡ V7 at all 981 commits).
 * **`PSG`, `Z80`, `TMS9918` kept.** `PSG` has never exempted anything; the other
   two are part numbers whose datasheets are chain-terminating sources.
-* **No `.asm` edited.** `runtime.asm:423` is *acknowledged*, not fixed: whether to
+* **No `.asm` edited.** `runtime.asm cinl_done` is *acknowledged*, not fixed: whether to
   cite §8.70 or delete the dead body is a human judgement, filed in `TODO.md`.
 * **Check 3 stays advisory and disk-only.** Promotion (red in 918 of 980 commits)
   and widening (348 findings) were measured and declined by D-REVJUDGE.
 
 ### 6.5 Re-open bars
 
-**For a negation window:** a discriminator that (a) leaves `runtime.asm:8`,
-`:167`, `:197`, `:222`, `:279`, `:323`, `kernel.asm:221` and `:441` exempt — the
+**For a negation window:** a discriminator that (a) leaves `disk/runtime.asm@6270177:8`,
+`:167`, `:197`, `:222`, `:279`, `:323`, `kernel.asm k_53A7` and `write_sector` exempt — the
 eight house-style headers a 3-line window discards — (b) still flags a header
 whose *only* citation-shaped word is negated, and (c) scores at least one genuine
 finding across the 981-commit walk that the shipped rule misses. The corpus for
@@ -524,7 +524,7 @@ wrong.**
 |---|---|
 | *"3 of the 48 exempt rest on a weak or negated match"* | **right** — 48 exempt, exactly 3 with no strong reference in their block |
 | *"check 1 has a negation window; check 3 does not"* | **right, and misdirected** — true, and the wrong axis: the fix it implies has precision 0 over 981 commits, while the vocabulary axis it does not name has 9 of 9 ([[correct-claim-can-be-the-wrong-question]]) |
-| *"all three are substantively attested … 0 real members today"* | **WRONG on 1 of 3** — `runtime.asm:423` names a standard, not a document; the class has had **1** member for **708** commits, and the filed fix does not catch it |
+| *"all three are substantively attested … 0 real members today"* | **WRONG on 1 of 3** — `runtime.asm cinl_done` names a standard, not a document; the class has had **1** member for **708** commits, and the filed fix does not catch it |
 
 Arc running total: **twenty-three checked — eleven wrong, five right-but-
 misdirected, seven right** ([[filed-justification-is-a-claim]]).

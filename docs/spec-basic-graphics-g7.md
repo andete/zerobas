@@ -28,7 +28,7 @@ disassembly.
 - `PUT SPRITE <plane>[,(x,y)|STEP(dx,dy)][,<colour>][,<pattern>]` — write a
   sprite attribute entry.
 - **`SCREEN <mode>,<sprite-size>`** — the second argument, today *evaluated and
-  discarded* ([basic/screen.asm:60](../basic/screen.asm:60)). G7 must make it
+  discarded* ([basic/screen.asm@06bc139:60](../basic/screen.asm)). G7 must make it
   real: it selects 8×8 vs 16×16, which changes the `SPRITE$` entry size **and**
   the `PUT SPRITE` pattern-number scaling, and it **persists** across later
   `SCREEN` statements (§5).

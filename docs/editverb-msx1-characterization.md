@@ -28,7 +28,7 @@ STATEMENT half. Tokens are byte-exact (D-KWGAP4); **nothing executes them**."*
 (`ex_delete`, [`basic/program.asm`](../basic/program.asm)), a whole-verb
 sub-ROM implementation (`le_delrange`, [`sub/lineedit.asm`](../sub/lineedit.asm))
 and 33 gated rows. The tree already said so in two places the index did not
-follow — [`basic/sysvars.inc:2002`](../basic/sysvars.inc) (*"THREE OF THE FOUR
+follow — [`basic/sysvars.inc LIST_TOKEN`](../basic/sysvars.inc) (*"THREE OF THE FOUR
 are still not dispatched"*) and `delete-range-slice`. The index line is stale,
 not the code.
 

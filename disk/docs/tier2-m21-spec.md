@@ -196,7 +196,7 @@ The kernel's RDBLK (`$27`) handler CALLs page-1 **`$47B2`** from **`$D887`** (`r
 **HL = the requested record count**, DE = a kernel work pointer — i.e. `$47B2` is the **generic**
 "read the current FCB's records into the DTA" entry, not a COMMAND.COM-boot-only hook as
 previously assumed. Every prior milestone only ever exercised it via MSXDOS.SYS's own boot call
-(`~$D821, DE=$DC5B`); our body (`k_47B2`, disk/kernel.asm:452) is a first-cut diagnostic that
+(`~$D821, DE=$DC5B`); our body (`k_47B2`, disk/fat.asm `k_47B2`) is a first-cut diagnostic that
 **ignores the caller's FCB entirely** — it opens its own ROM-resident FCB naming `"COMMAND COM"`
 through our private mini-BDOS (`bdos_entry`) and sequential-reads it to `(BDOS_DTA)=$0100`.
 
@@ -291,7 +291,7 @@ record-count +15 derived from it), and devid/dirloc bookkeeping (+24/+25) that s
 also wrote (`$44AE/$44B3` -> `$DA58/$DA59` = FCB+24/+25 = devid/dirloc). **A second, smaller
 consequence: `getdpb`'s own PROVIDER-direction contract ($4016) is untouched by this finding —
 stock's fill routine merely happens to route through the same numeric addresses our `getdpb`
-occupies; nothing here implies `getdpb`'s black-box contract (disk/driver.asm:437-465) needs to
+occupies; nothing here implies `getdpb`'s black-box contract (disk/driver.asm@132c797:437-465) needs to
 change.**
 
 ### 5.3 Item 2 — relocation plan for the colliding PAGE1 span (`$4462` through `$44C8`)
@@ -304,15 +304,15 @@ artifact) plus a full-ROM zero-run scan (own bytes, `disk.rom`):
    incidental instruction inside `dskio_rd`'s body, not its entry point.
 2. `$4488-$44C8` = the tail of `div9` (`fdc_div_nob`/`fdc_div_done`) + **all of `dskchg`
    ($448C) and `getdpb` ($448E-$44F3, 102 bytes, ending at `gdpb_popdone`+3)** — `getdpb` is
-   itself a **canonical, load-bearing disk-ROM entry** (`$4016`, disk/init.asm:31, and also
-   called directly at disk/init.asm:604), so it is NOT a free-standing internal helper —
+   itself a **canonical, load-bearing disk-ROM entry** (`$4016`, disk/init.asm@132c797:31, and also
+   called directly at disk/init.asm `build_resident`), so it is NOT a free-standing internal helper —
    relocating it must repoint `$4016`'s `jp` target, which pasmo does automatically from the
    symbol (no hardcoded address anywhere in our source references `getdpb`/`dskchg` except the
-   two `jp`s in init.asm and the one `call` in init.asm:604 — confirmed by grep, all
+   two `jp`s in init.asm and the one `call` in init.asm `build_resident` — confirmed by grep, all
    symbol-based).
    `$4462`/`$4465` themselves (RC-1's exact collision point) fall inside `fdc_di_save`
    (`$445B-$4465`) / `fdc_di_on` (`$4466-$446B`) — called from `dskio`'s three transfer sites
-   (disk/driver.asm:55,131,238) and internally by `fdc_di_save`→`fdc_di_on` (driver.asm:388),
+   (disk/driver.asm `dskio_next`, `fdc_read_phys`, `fdc_write_phys`) and internally by `fdc_di_save`→`fdc_di_on` (disk/fat.asm `fdc_di_save`),
    all symbol-based `call`/`jp`, no hardcoded addresses.
 
 **Byte budget needed.** The full span that must vacate `$445B-$44F3` (`fdc_di_save` through
@@ -354,7 +354,7 @@ alongside the relocated FDC/GETDPB code in the SAME free region, keeping the dif
    3 of the 153 newly-freed bytes, net **+150 bytes free** at the old location (a wash against
    the ROM's total free-byte accounting; net-zero is about total ROM size, $16384 B, which is
    unaffected by moving code from one internal region to another).
-3. The canonical `$4010/$4013/$4016/...` disk-ROM entry table (disk/init.asm:28-34) is
+3. The canonical `$4010/$4013/$4016/...` disk-ROM entry table (disk/init.asm@132c797:28-34) is
    UNTOUCHED — it already `jp`s to `dskio`/`dskchg`/`getdpb` by symbol; pasmo re-links to
    wherever those symbols now live. **No canonical-address shift for anything external**
    (`$4010-$401F`'s six entries keep their fixed offsets; only their JP TARGETS' addresses
@@ -436,7 +436,7 @@ the answer to item 4):**
   hands the CALLER (COMMAND.COM) the byte count it loaded, which COMMAND.COM uses to know
   where the loaded program ends. `IY=$DA40` unchanged (still the FCB pointer, register-stable
   across the call, matching M20's "register-transparent except the documented outputs" pattern
-  already proven for `$47B2`'s boot use at `k47b2_done`, disk/kernel.asm:481-485).
+  already proven for `$47B2`'s boot use at `k47b2_done`, disk/kernel.asm@132c797:481-485).
 - **Ours (unfixed, for contrast — NOT the target contract):** `AF=$0100`, `HL=$0001` — the
   M20 `$F306`-mirror artifact (`H:=B,L:=A` with `B=0,A=1`), because `k_47B2`'s hardcoded
   COMMAND.COM-reload path never clears `$F306` and its own `A` (EOF flag from ITS OWN
@@ -451,7 +451,7 @@ the answer to item 4):**
 - **Boot-context cross-check (not yet captured this span, flagged as the one remaining
   verification step before implementation):** `k47b2_done`'s EXISTING contract (HL=BC=
   FAT_FILESIZE, IX=DRVA_DPB, IY=saved entry DE) was pinned by a DIFFERENT prior probe
-  (disk/kernel.asm:470-480, "measured at the $0100 entry") rather than at `$C51D`/`$D88A` —
+  (disk/kernel.asm@132c797:470-480, "measured at the $0100 entry") rather than at `$C51D`/`$D88A` —
   because, per §5.4, the boot call doesn't route through `$C51D` at all (different caller). A
   clean implementation of M21b must therefore satisfy TWO independently-pinned contracts at
   TWO different observation points (boot: register state at COMMAND.COM's `$0100` entry;
@@ -464,7 +464,7 @@ the answer to item 4):**
   SINGLE shared body is unverified.
 
 - **Collateral cleanup from M21a for free:** stop runtime FOPEN clobbering `$E299` (=`FDC_IFF`,
-  disk/equates.inc:35, "saved caller IFF2 across a sector op") — RC-1's `ld ($E299),a` side
+  disk/equates.inc `FDC_IFF`, "saved caller IFF2 across a sector op") — RC-1's `ld ($E299),a` side
   effect, harmless today only because no sector op is concurrently in flight during FOPEN, but
   latent corruption of a real work cell that goes away automatically once `$4462` is a real
   veneer instead of a slide into `fdc_di_save`'s body.
@@ -493,7 +493,7 @@ the answer to item 4):**
   (byte-identical to stock, §5.5) instead of the `$F306`-mirror `AF=$0100 HL=$0001`.
 - Boot-context regression (the ORIGINAL, still load-bearing contract): `capture` at
   COMMAND.COM's `$0100` entry — `HL=BC=$1A00` (COMMAND.COM's own size), `IX=$F195`,
-  `IY=$DC5B` UNCHANGED from the current `k47b2_done` contract (disk/kernel.asm:481-485) —
+  `IY=$DC5B` UNCHANGED from the current `k47b2_done` contract (disk/kernel.asm@132c797:481-485) —
   M21b's generic body must reproduce this exactly for the boot caller while ALSO satisfying
   the `$C51D` contract for the runtime caller (§5.5's flagged open verification: confirm both
   are simultaneously satisfiable by one body before declaring this closed).

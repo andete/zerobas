@@ -28,16 +28,16 @@ capability.
 
 ## 2. What is wrong, in one sentence per site
 
-`var_name_key` ([`basic/vars.asm:102`](../basic/vars.asm)) walks a name and a type
+`var_name_key` ([`basic/vars.asm var_name_key`](../basic/vars.asm)) walks a name and a type
 suffix and **never a subscript**, and all four target-parse sites call it and then
 store through a **key**:
 
 | # | site | file | today | the store it needs |
 |---|---|---|---|---|
 | 1 | `exr_lp` (`READ`) | [`basic/program.asm`](../basic/program.asm) | page 1 | numeric **and** string, mode-selected |
-| 2 | `inpc_vloop` (`INPUT`, numeric) | [`basic/input.asm:97`](../basic/input.asm) | low region | numeric |
-| 3 | `inpc_vstr` (`INPUT`, string) | [`basic/input.asm:117`](../basic/input.asm) | low region | string |
-| 4 | `inpc_line` (`LINE INPUT`) | [`basic/input.asm:187`](../basic/input.asm) | low region | string |
+| 2 | `inpc_vloop` (`INPUT`, numeric) | [`basic/input.asm inpc_vloop`](../basic/input.asm) | low region | numeric |
+| 3 | `inpc_vstr` (`INPUT`, string) | [`basic/input.asm inpc_vstr`](../basic/input.asm) | low region | string |
+| 4 | `inpc_line` (`LINE INPUT`) | [`basic/input.asm inpc_line`](../basic/input.asm) | low region | string |
 
 ---
 
@@ -60,9 +60,9 @@ console. 18 divergent rows (12 in the scout battery + the 6 already filed).
   problem, not an *array* one. Mixing it in would make one slice's knives unable
   to separate two rules ([[one-row-cannot-separate-two-rules]]).
 * ⚠️ **Four more lvalue-shaped parse sites, UNMEASURED** — `INPUT #n`
-  ([`basic/files.asm:702`](../basic/files.asm)), `FIELD` and `LSET`/`RSET`
-  ([`basic/field.asm:194`/`283`](../basic/field.asm)), `MID$(…)=`
-  ([`basic/str-engine.asm:957`](../basic/str-engine.asm), whose own header already
+  ([`basic/files.asm inp_readvar`](../basic/files.asm)), `FIELD` and `LSET`/`RSET`
+  ([`basic/field.asm@54f6e62:194`/`283`](../basic/field.asm)), `MID$(…)=`
+  ([`basic/str-engine.asm@54f6e62:957`](../basic/str-engine.asm), whose own header already
   says *"array lvalues deferred"*). They need a file/`FIELD` fixture rather than a
   bare boot. **The "four parse sites" in the filed item is the count of sites
   measured to diverge, not the count of sites that parse an lvalue**

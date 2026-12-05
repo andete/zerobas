@@ -3,7 +3,7 @@
       `CLEAR 300,TXTTAB+1000` both references have **148** free bytes and refuse
       a 32-byte line with `Out of memory`; zerobas has **646**, stores it, and
       prints nothing — `CLEAR`'s HIMEM argument does not reach the store check
-      at [`sub/lineedit.asm:139`](../../sub/lineedit.asm:139), which compares
+      at [`sub/lineedit.asm le_store`](../../sub/lineedit.asm), which compares
       `PRGEND + size` against a fixed `$BB00`.
       💰 **SCOUTED 2026-08-20 (not priced, not opened).** The right ceiling
       already exists and is already reachable — the obstacle is neither the
@@ -235,8 +235,8 @@
         says **SHIPPED** in its middle and **"Nothing is shipped"** at its
         bottom; a reader who scrolls to the end concludes the opposite of the
         truth [[two-sections-of-one-doc-disagreed]]. The ROM settles it, not the
-        prose: [`sub/lineedit.asm:170`](../../sub/lineedit.asm:170) reads
-        `ld de,(SL_CEIL)`, [`basic/program.asm:163`](../../basic/program.asm:163)
+        prose: [`sub/lineedit.asm le_store`](../../sub/lineedit.asm) reads
+        `ld de,(SL_CEIL)`, [`basic/program.asm dl_lnok`](../../basic/program.asm)
         publishes it, commit `0731a3e0` is titled *D-TXTCEIL SHIPS*, and
         `make txtceil-acceptance` is collected in the emulator tier and ran green
         in 19 s in today's battery.
@@ -313,7 +313,7 @@
         the fault is specifically two channels sharing one record buffer.
         🎯 **ROOT CAUSE LOCATED 2026-09-07 (D-FIELDFIX), AND IT IS A PREMISE THAT
         WAS WITHDRAWN WITHOUT ITS DEPENDANT BEING TOLD.**
-        [`basic/field.asm`](../../basic/field.asm:21)'s header states the design its
+        [`basic/field.asm`](../../basic/field.asm)'s header states the design its
         code rests on — *"the record buffer is the channel's `FSECTOR_BUF` … so a
         field's bytes live in the channel's context and **travel with it**"* —
         and the repack then set `FCH_CTXSZ equ FCH_STATESZ` with the comment
@@ -321,7 +321,7 @@
         stayed in the source after the mechanism left
         [[a-fix-falsifies-the-justification-beside-it]].
         🔴 **AND THE WRITE-BACK CACHE DOES NOT COVER THE GAP.**
-        `fat_restage_channel` ([`basic/fat-prim-body.inc:467`](../../basic/fat-prim-body.inc:467))
+        `fat_restage_channel` ([`basic/fat-prim-body.inc fat_next_cluster`](../../basic/fat-prim-body.inc))
         dispatches on mode — `1 = INPUT`, `2 = OUTPUT`, **everything else returns
         with "device channels own no sector"** — and `fat_detach_channel` flushes
         only mode 2. A RANDOM channel is outside BOTH, so its record is neither
@@ -352,7 +352,7 @@
         THE RESERVATION EVIDENCE. BOTH DEFECTS CLOSED, 114/114 GREEN.**
         `FCH_CTXSZ` 50 → 306 (`FCH_STATESZ + FCH_RECMAX`), plus one `ldir` in
         each of `fch_save_active` / `fch_load_ctx` so the record travels with its
-        channel — which is what [`basic/field.asm`](../../basic/field.asm:21)'s header
+        channel — which is what [`basic/field.asm`](../../basic/field.asm)'s header
         always claimed. **16 B of main page 1** (23 → 7 B free, 2026-09-07).
         | probe | before | after |
         |---|---|---|

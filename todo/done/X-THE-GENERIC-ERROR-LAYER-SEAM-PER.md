@@ -7,9 +7,9 @@
         (`basic/interp.asm`) already raises `Syntax error` for any leftover token
         after a statement returns via `jp exec_stmt`. Bespoke duplicates alias
         `pl_syntax` and are reached from a `cp ','`/`cp COLON`/`or a` peek PAST
-        the last valid argument: `graphics.asm:748/798` (PAINT 3rd/4th arg),
+        the last valid argument: `graphics.asm@fcf3d54:748/798` (PAINT 3rd/4th arg),
         `1203`/`1210` (`PUT SPRITE 0`/`0,`), `1250` (5th sprite arg),
-        `play.asm:73` (PLAY 4th voice). **DELETED so far: SWAP, PAINT `:798`,
+        `play.asm pl_voice` (PLAY 4th voice). **DELETED so far: SWAP, PAINT `basic/play.asm@fcf3d54:798`,
         SPRITE `:1250`, CIRCLE `cpt_asp_done`** (D-SWAP3/D-PAINT4/D-SPRITE5/
         D-CIRCTC). ⚠️ The incomplete-arg siblings (PAINT `:748`, SPRITE
         `:1203`/`:1210`) are NOT deletable — they raise before the effect and

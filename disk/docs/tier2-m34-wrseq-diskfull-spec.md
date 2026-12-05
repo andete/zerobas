@@ -41,7 +41,7 @@ This corrects the old `tier2-tierC-spec.md` §2 numbers (which said stock onset 
 
 ## 2. Mechanism (pinned in OUR source — clean-room)
 
-**D1 root cause.** `bdos_seqwrite_body` ([kernel.asm:2883](../kernel.asm)) copies
+**D1 root cause.** `bdos_seqwrite_body` ([kernel.asm `bdos_seqwrite_body`](../kernel.asm)) copies
 each 128-B record into `SECTOR_BUF` and only calls `fat_flush_data_sector` when
 `BDOS_WRBUFLEN` reaches 512 (line 2620). Cluster allocation happens *inside* the
 flush (`ffds_nopad_body` → `ffds_alloc` → `fat_alloc_cluster`). So records #1–3
@@ -50,7 +50,7 @@ flush (`ffds_nopad_body` → `ffds_alloc` → `fat_alloc_cluster`). So records #
 allocates the fresh file's first cluster **eagerly on record #1**, so it fails
 immediately.
 
-`ffds_nopad_body`'s allocation decision (kernel.asm:523) is exactly:
+`ffds_nopad_body`'s allocation decision (disk/kernel.asm@4c2831f:523) is exactly:
 
 ```
 needs-a-new-cluster  ==  (BDOS_WRCLUS == 0)            ; no cluster yet (fresh file)
@@ -58,7 +58,7 @@ needs-a-new-cluster  ==  (BDOS_WRCLUS == 0)            ; no cluster yet (fresh f
 ```
 
 **D2 root cause — DOWNSTREAM of D1.** `bdos_close_write`
-([driver.asm:697](../driver.asm)): if `BDOS_WRBUFLEN > 0` it flushes the partial
+([disk/driver.asm@4bef3a3:697](../driver.asm)): if `BDOS_WRBUFLEN > 0` it flushes the partial
 sector before the dir update. On the full disk ours buffered 384 B (records #1–3),
 so FCLOSE's flush calls `fat_flush_data_sector` → allocation fails → `Cy=1` →
 `bdos_close_err` → `A=FF`. Stock never buffered anything (fail-fast at #1), so its
@@ -125,7 +125,7 @@ cluster quickly.
 - `fat_flush_data_sector`, `fat_alloc_cluster`, `ffds_nopad_body` — untouched (the
   real allocation still happens at flush; the M34 check only *gates* entry).
 - `bdos_close` / `driver.asm` — untouched (D2 resolves via the `WRBUFLEN==0` path
-  that already exists at driver.asm:704).
+  that already exists at disk/driver.asm@4bef3a3:704).
 - `bdos_seqread` / RDSEQ, RRND, boot mini-BDOS — untouched (the check lives in the
   write body only, reached solely via `wrseq_body`'s write branch).
 - No canonical address moves; the `$46EE → bdos_seqwrite` veneer and every pinned

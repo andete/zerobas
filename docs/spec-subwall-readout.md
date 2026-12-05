@@ -517,7 +517,7 @@ wrong site to fix — they had no site at all. [`spec-basic-lfiles.md`](spec-bas
 `0cbf495`, measured here and attributed here, marked as *not part of that slice's own
 run*. It names the two moves as D-LFILES's own: the page-1 closure **564 → 582** (the
 evicted `FILES` walk) and the spawn site **180 → 181**
-([`tests/test_wildcard.py:65`](../tests/test_wildcard.py:65), the second `pasmo` call
+([`tests/test_wildcard.py build`](../tests/test_wildcard.py), the second `pasmo` call
 its §6.6 added). ⚠️ Both of those mechanisms were asserted from plausibility first and
 **both were wrong on the first pass** — the spawn site was attributed to the `lfl-`
 battery, and the closure delta to a routine set an independent re-walk accounts for

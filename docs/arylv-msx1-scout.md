@@ -155,15 +155,15 @@ lvalue-shaped ones:
 | site | file | in this slice? |
 |---|---|---|
 | `exr_lp` (`READ`) | [`basic/program.asm`](../basic/program.asm) | ✅ measured, IN |
-| `inpc_vloop` (`INPUT`, numeric) | [`basic/input.asm:97`](../basic/input.asm) | ✅ measured, IN |
-| `inpc_vstr` (`INPUT`, string) | [`basic/input.asm:117`](../basic/input.asm) | ✅ measured, IN |
-| `inpc_line` (`LINE INPUT`) | [`basic/input.asm:187`](../basic/input.asm) | ✅ measured, IN |
+| `inpc_vloop` (`INPUT`, numeric) | [`basic/input.asm inpc_vloop`](../basic/input.asm) | ✅ measured, IN |
+| `inpc_vstr` (`INPUT`, string) | [`basic/input.asm inpc_vstr`](../basic/input.asm) | ✅ measured, IN |
+| `inpc_line` (`LINE INPUT`) | [`basic/input.asm inpc_line`](../basic/input.asm) | ✅ measured, IN |
 | `ex_for` (`FOR`) | [`basic/program.asm`](../basic/program.asm) | ✅ measured — **OUT, correctly** (§2.1) |
-| `inp_readvar` (`INPUT #n` / `LINE INPUT #n`) | [`basic/files.asm:702`](../basic/files.asm) | ⚠️ **UNMEASURED** |
-| `FIELD` target | [`basic/field.asm:194`](../basic/field.asm) | ⚠️ **UNMEASURED** |
-| `LSET` / `RSET` target | [`basic/field.asm:283`](../basic/field.asm) | ⚠️ **UNMEASURED** |
-| `MID$(…)=` lvalue | [`basic/str-engine.asm:957`](../basic/str-engine.asm) | ⚠️ **UNMEASURED** — its own header already says *"array lvalues deferred"* |
-| `sw_operand` (`SWAP`) | [`basic/missing.asm:425`](../basic/missing.asm) | ✅ **ALREADY HANDLES ARRAYS** — §4 |
+| `inp_readvar` (`INPUT #n` / `LINE INPUT #n`) | [`basic/files.asm inp_readvar`](../basic/files.asm) | ⚠️ **UNMEASURED** |
+| `FIELD` target | [`basic/field.asm@54f6e62:194`](../basic/field.asm) | ⚠️ **UNMEASURED** |
+| `LSET` / `RSET` target | [`basic/field.asm lrset_common`](../basic/field.asm) | ⚠️ **UNMEASURED** |
+| `MID$(…)=` lvalue | [`basic/str-engine.asm@54f6e62:957`](../basic/str-engine.asm) | ⚠️ **UNMEASURED** — its own header already says *"array lvalues deferred"* |
+| `sw_operand` (`SWAP`) | [`basic/missing.asm sw_operand`](../basic/missing.asm) | ✅ **ALREADY HANDLES ARRAYS** — §4 |
 
 The four unmeasured rows need a file/`FIELD` fixture rather than a bare boot, so
 they are not free the way this battery's rows were. They are **named, not

@@ -228,7 +228,7 @@ cnm-long     20 CALL ABCDEFGHIJKLMNOPQRSTUVWXYZ
 
 `cnm-format` is the cell this slice must not move. `call format` →
 `CA 20 46 4F 52 4D 41 54` is shipped behaviour, and
-[`basic/format.asm:48`](../basic/format.asm:48) `ex_call` reads exactly those
+[`basic/format.asm ex_call`](../basic/format.asm) `ex_call` reads exactly those
 bytes back.
 
 ---

@@ -841,7 +841,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "FORM:substring-to-end the TWO-argument form, which runs to the end of the "
      "string -- `llo`. The three-argument row supplies the length, so it cannot "
      "see a handler that computes the default one wrongly."),
-    # 🔴 AND MID$ IS ALSO A STATEMENT. `ex_mid_stmt` (basic/str-engine.asm:1359) is
+    # 🔴 AND MID$ IS ALSO A STATEMENT. `ex_mid_stmt` (basic/str-engine.asm `ex_mid_stmt`) is
     # a SEPARATE handler from the function selector, so no read row reaches it --
     # the same shape as VDP(n) and TIME.
     ("mid_c",   'mid$(a$,2,3)="xyz"',
@@ -1365,7 +1365,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "FORM:read D-KWDRAIN: the VDP register's VALUE, not its non-zero-ness -- 240. "
      "The `vdpkw` row's `>0` passes on any wrong non-zero read."),
     # 🌾 D-KWBATCH2: `VDP(n)` IS ALSO AN ASSIGNMENT TARGET, and every row above
-    # reads. `ex_vdp_assign` (basic/interp.asm:747) is a SEPARATE handler from the
+    # reads. `ex_vdp_assign` (basic/field.asm `stmt_table`) is a SEPARATE handler from the
     # `$C8` selector in expr.asm, so the read rows cannot speak for it at all.
     # 🔴 WHAT THIS ROW CAN AND CANNOT PROVE, SAID PLAINLY: MSX VDP registers are
     # WRITE-ONLY at the chip, so no reader anywhere can see what the chip got.
@@ -1582,7 +1582,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "(top), so (60,50) is ON the arc and (40,50) is not. 15 4 for an arc, 15 15 if "
      "the start/end are parsed and discarded."),
     # 🌾 D-KWBATCH3: the remaining three of CIRCLE's five forms. Grammar
-    # (basic/graphics.asm:564): `CIRCLE [STEP](x,y),r[,[c][,[start][,[end][,aspect]]]]`.
+    # (basic/graphics.asm `gfx_store_colour_checked`): `CIRCLE [STEP](x,y),r[,[c][,[start][,[end][,aspect]]]]`.
     # 🎯 EACH ROW READS A PIXEL IT MUST DRAW **AND** ONE IT MUST NOT, because a
     # single rim reading cannot tell "drawn in the right place" from "drawn at all".
     ("circlekw_c", 'circle step(20,20),10,15',
@@ -1750,7 +1750,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "given afterwards."),
     ("basekw",    'a=base(2)',         'PRINT"[";BASE(2);"]"',               "direct", "FORM:read D-KWDRAIN"),
     # D-KWBATCH7: `BASE(n)` is an assignment TARGET too -- `ex_base_assign`
-    # (basic/interp.asm:749) is a separate handler from the read selector, exactly
+    # (basic/field.asm `stmt_table`) is a separate handler from the read selector, exactly
     # like VDP(n). Every existing row reads.
     # WARNING: index 5, not 2. BASE(2) is the SCREEN 0 name table and writing it
     # MOVES THE TEXT PLANE the capture scrapes. BASE(5) belongs to SCREEN 1, which
@@ -2172,7 +2172,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "SUBJECT:RESUME FORM:line 7 not 8 -- control resumed AT line 40 and skipped the line in between"),
     ("defintkw",  'defint a',         
      'DEFINT A:A=1.7:PRINT"[";A;"]"',                           "direct", "FORM:single-letter D-KWDRAIN: 1, not 1.7 -- a DEFINT that parses and does nothing still prints 1.7"),
-    # 🌾 D-KWBATCH6: `ex_deftype` (basic/usr.asm:210) parses a comma-list of
+    # 🌾 D-KWBATCH6: `ex_deftype` (basic/usr.asm@cdc29e8:210) parses a comma-list of
     # `letter` OR `letter-letter` RANGE items and rejects a reversed range, so the
     # range is a second behaviour and not a second input. Each of the four rows
     # below proves the range reached a letter the single-letter form never names.
@@ -2493,7 +2493,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "NOECHO:[P FORM:box the BOX form -- (9,1) is a corner of the rectangle but not "
      "a point on the diagonal, so a discarded `,B` reads 4 instead of 15"),
     # 🌾 D-KWBATCH4: the remaining FOUR of LINE's six forms. Grammar
-    # (basic/graphics.asm:182): `LINE [[STEP](x1,y1)] - [STEP](x2,y2) [,[c][,B|BF]]`.
+    # (basic/graphics.asm `pt_return`): `LINE [[STEP](x1,y1)] - [STEP](x2,y2) [,[c][,B|BF]]`.
     # 🎯 EVERY ONE READS A PIXEL IT MUST DRAW **AND** ONE IT MUST NOT, and the second
     # reading is chosen to be where the WRONG interpretation would have drawn --
     # not merely somewhere blank, which only proves the screen is not all 15.
@@ -2602,7 +2602,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "`locate` row sets only a COLUMN and scores the marker's indentation; CLS "
      "anchors the cursor so this reads the ROW and not the scroll history."),
     # 🌾 D-KWBATCH1: THE OMITTED POSITION, WHICH IS THE COLOR SHAPE AGAIN. An
-    # omitted LOCATE axis KEEPS its current value (basic/missing.asm:97 records the
+    # omitted LOCATE axis KEEPS its current value (basic/missing.asm `mot_go` records the
     # measurement), so `LOCATE ,7` after `LOCATE 9,3` must move the ROW to 7 and
     # LEAVE the column at 9. A parser that shifted the argument left would put 7 in
     # the COLUMN -- and neither `locate` nor `locate_b` could see that, because each
@@ -2961,7 +2961,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "FORM:read THE discriminator: a real TIME advances across a delay loop; the "
      "variable `TI` does not. This is the row that catches the silent gap."),
     # 🌾 D-KWBATCH2: `TIME = <expr>` is the WRITE half (ex_time_assign,
-    # basic/time.asm:43), a different handler from the `$CB` read selector.
+    # basic/time.asm@8ca6f6c:43), a different handler from the `$CB` read selector.
     # 🎯 AND IT IS ALSO WHERE TIME'S **VALUE** GETS SCORED. `timetick` above can
     # only ask `TIME>T`, a BOOLEAN, and it has to: zerobas is 2.5-3.8x slower than
     # the reference (the open on-par-speed item), so a delay loop's TIME VALUE would
@@ -3114,12 +3114,12 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
      "returning to SCREEN 0 because a graphics screen cannot be scraped as text. "
      "FORM:mode"),
     # 🌾 D-KWBATCH1: SCREEN'S SECOND ARGUMENT IS REAL HERE (G7_RESIDENT=1,
-    # basic/sysvars.inc:489) and no row ever read it. RG1SAV ($F3E0, DECLARED) is
+    # basic/sysvars.inc `G7_RESIDENT`) and no row ever read it. RG1SAV ($F3E0, DECLARED) is
     # the VDP register 1 mirror whose bits 1..0 ARE the sprite size, so the row
     # prints the mirror at size 3 and again at size 0: the two readings must differ
     # by exactly 3 and agree in every other bit.
     # 🔴 AND THE HISTORY SAYS WHY THIS IS WORTH A ROW: `SCREEN 1,,99` once applied
-    # 99 AS THE SPRITE SIZE (basic/screen.asm:121) and NO row could see it -- the
+    # 99 AS THE SPRITE SIZE (basic/screen.asm@25b10e0:121) and NO row could see it -- the
     # old `and $03` turned it into size 3, and a wrong sprite size does not show up
     # in SCRMOD, which is the only cell `screenkw` reads.
     ("screenkw_c", "screen 2,3",
@@ -3254,7 +3254,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
     # `WAIT &HA8,&H0F,&H0F` returns at once because the xor turns those four zero
     # bits into ones. That is the whole discrimination: a WAIT that PARSED the xor
     # and dropped it does not come back, so the `[1m]` is the xor being APPLIED and
-    # not merely accepted. `ex_wait` (basic/vdpio.asm:72) does apply it, which is
+    # not merely accepted. `ex_wait` (basic/vdpio.asm `ex_wait`) does apply it, which is
     # why this row is safe to run at all -- the row above scores absence, this one
     # scores the operand.
     ("waitkw_b", "wait 0,1,1",
@@ -5036,7 +5036,7 @@ SWEEP: list[tuple[str, str, str | None, str, str]] = [
     # CRUNCH-ONLY -- exec `None`, note "BLOCKS waiting for a keypress" -- because
     # nothing could type a response, so `INPUT$(n)` had never been executed at all.
     # Executed, the reference reads `[0yZ]` and zerobas answers `Syntax error`:
-    # `str_inputd` (basic/strvar.asm:415) requires `,#f` -- "file form requires
+    # `str_inputd` (basic/strvar.asm `str_inputd`) requires `,#f` -- "file form requires
     # '#f'" -- and falls to `str_eval_no` without it, so the CONSOLE form of
     # `INPUT$` is not implemented here.
     # 🎯 THIS ROW DOUBLES AS THE CHANNEL'S CONTROL ON THE REFERENCE SIDE: `INPUT$`

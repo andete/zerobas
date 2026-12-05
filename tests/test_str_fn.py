@@ -112,7 +112,7 @@ def run():
         m.poke(0x9002, b"\x00\x00")
 
     def stmt_boundary():
-        """Mirror exec_stmt (interp.asm:129): at each statement boundary clear
+        """Mirror exec_stmt (interp.asm `exec_stmt`): at each statement boundary clear
         the deferred pending-error cell FPERR AND empty the temp-
         descriptor stack, so neither error state nor temps accumulate across the
         many direct str_eval/eval calls this test makes (they bypass exec_stmt).

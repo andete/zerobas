@@ -36,8 +36,8 @@ first — plus the appendable tail, so the number you must not spend is on scree
 next to the numbers you may.
 
 As measured on 2026-09-01: **9328 B of 16384 (56.9 %) sits in pads**, the largest
-being 3464 B ending at `$75A5` (`disk/kernel.asm:2046`) and 2531 B ending at
-`$5FE5` (`disk/kernel.asm:573`).
+being 3464 B ending at `$75A5` (`disk/kernel.asm@eebe65b:2046`) and 2531 B ending at
+`$5FE5` (`disk/kernel.asm k_55FF`).
 
 ⚠️ **STATED LIMIT:** a pad is measured as the `$00` run ending at its pinned
 target, so a preceding body whose final bytes are genuinely `$00` inflates that
@@ -49,7 +49,7 @@ Put the code **immediately before the `ds` that creates the pad**. The pad
 shrinks by exactly what you add, and every pinned address after it stays put.
 
 The disk banner is the worked example: `disk_show_banner` and its string sit just
-above `disk/kernel.asm:2046`'s `ds $75A5 - $, $00`, and the ROM's pinned entries
+above `disk/kernel.asm@eebe65b:2046`'s `ds $75A5 - $, $00`, and the ROM's pinned entries
 are unmoved.
 
 ## Reaching it from outside

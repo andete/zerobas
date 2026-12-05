@@ -314,7 +314,7 @@ The largest groups, from the run at `84e080c`:
 🔴 **EVERY ROW IS A CANDIDATE, NOT A VERDICT, AND THE TOOL SAYS SO.** Two things
 it cannot decide were checked by hand on the ERR-5 family and both bite:
 
-* **Some sites are FALLTHROUGH targets.** `sw_illegal` ([`basic/missing.asm:483`](../basic/missing.asm:483))
+* **Some sites are FALLTHROUGH targets.** `sw_illegal` ([`basic/missing.asm@1a0d84e:483`](../basic/missing.asm))
   is entered by falling off a `pop hl` above it; aliasing it away needs a `jp`
   in its place, so it recovers 2 B, not 5.
 * **Some callers use `jr`.** `gb_illegal`, `snd_illegal`, `pl_absent`,

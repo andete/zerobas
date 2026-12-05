@@ -315,7 +315,7 @@ AND SO WAS THE LESSON DRAWN FROM IT.** This section originally said the +1 was
 cites `spec-basic-castail.md`"*, and concluded that predicting "unchanged" for a
 count of *"comment blocks that cite a document"* is a habit rather than a
 prediction. **`provenance-bearing` is not a count of comment blocks.**
-`tools/audit_citations.py:141` `provenance_files()` returns a list of **FILES** —
+`tools/audit_citations.py provenance_files` `provenance_files()` returns a list of **FILES** —
 the target's `.asm`, its `PROVENANCE.md`, and `probes/<target>/*.py` +
 `**/*.asm`. Measured: `basic` = 107 sources + 1 `PROVENANCE.md` + 78 probe files.
 `cload.asm` was **already** in that list, so a comment block added inside it

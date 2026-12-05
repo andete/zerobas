@@ -47,7 +47,7 @@ DATA REFERENCES COUNT AS ESCAPES (D-EVLNO, 2026-08-05). Question 2 used to walk
 check_tenant_closure.py and promote_scout.py and fixed there
 (docs/spec-rom-region-promote-input.md §2.3). This tool was the third sibling and
 was NOT audited then. It graded `basic/playsvc.asm` "page-0-tenant CLEAN, 0
-absent-region callees" while basic/playsvc.asm:59 does `ld hl,htimi_guard`
+absent-region callees" while basic/playsvc.asm `play_install` does `ld hl,htimi_guard`
 ($3C7E, main low region) -- the same shape as the `ld hl,zkey_hook` reference that
 made the review build a data-aware closure in the first place. A tenant READS
 those bytes with page 0 switched out just as surely as it would execute a callee,

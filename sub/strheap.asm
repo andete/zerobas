@@ -1131,7 +1131,7 @@ sgw_tm_lp:
                 jr      sgw_tm_lp
 ; --- sg_walk_fnframe: the DEF FN shadow slots [FN_PAREA, FN_FEND) --------
 ; 🔴 WITHOUT THIS, A STRING FORMAL'S BODY IS REACHABLE FROM NOTHING THE GC WALKS
-; (D-FNGCROOT, docs/spec-deffn-gcroot.md). `str_set_key` (basic/vars.asm:979)
+; (D-FNGCROOT, docs/spec-deffn-gcroot.md). `str_set_key` (basic/vars.asm `str_set_key`)
 ; snapshots the actual into a temp, stores THAT COPY's descriptor into the
 ; destination, and then restores TEMPTOP -- releasing the temp. While an FN call
 ; is live the destination is a shadow slot, because scv_find consults

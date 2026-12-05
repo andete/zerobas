@@ -10,7 +10,7 @@ as recommended.** A prerequisite slice for
 The repacked main ROM is one contiguous slot-0 image `$2812–$8000`; `$8000` is the hard
 program-RAM ceiling (`TXTTAB`), immovable without breaking the MSX memory map. We are
 **already at the achievable repack boundary** `ROM_BASE=$2812` — the **Tier-A "relocate
-above-font content" plan is confirmed impossible** ([cbios-repack-space-analysis.md:74](cbios-repack-space-analysis.md)
+above-font content" plan is confirmed impossible** ([cbios-repack-space-analysis.md "Approach 1 — Repack: ~6 KB contiguous, the escalation"](cbios-repack-space-analysis.md)
 own 2026-07-10 correction; the pre-font gaps hold ≤~590 B fragmented, the keep-content is
 1107 B). The only clean hole below `$2812` is gap2 = 245 B.
 
@@ -35,7 +35,7 @@ the best target — VERIFIED, correcting the survey:**
   to the fatprim **body labels that already exist sub-locally** (the shared
   `fat-prim-body.inc`, included in the sub-ROM), so co-located after fatprim they become
   **sub-local calls with no rewiring** — the exact mechanism the landed **`dirverb`**
-  eviction already uses ([sub/sub.asm:713](sub/sub.asm): "a RAM+BIOS leaf whose bodies
+  eviction already uses ([sub/sub.asm `sub_p1_ping`](sub/sub.asm): "a RAM+BIOS leaf whose bodies
   call the Phase-1 fatprim primitives sub-locally, placed AFTER fatprim").
 - `fch_select` (the one true straddle the survey flagged) is called by the **resident
   driver** (`gp_common`/`ex_field`), which **stays resident** — it is on the resident side
@@ -79,7 +79,7 @@ G4 tightly at +530 — riskier, relies on the full DRY; **not recommended**.)
   after `dirverb`. Add to Makefile `SUB_PARTS` (the [[makefile-subparts-stale-tenant]]
   trap) + `DEPS`.
 - **ABI (cheapest, survey-endorsed):** extend fatprim's existing selector `fp_table`
-  ([sub/fatprim.asm:79](sub/fatprim.asm)) with three new rows
+  ([sub/fatprim.asm@d3885b3:79](sub/fatprim.asm)) with three new rows
   (`DISKOP_SEL_RAND_OPEN`/`_GET`/`_PUT` = 15/16/17) → `t_fat_rand_open`/`get`/`put`
   wrappers that `call` the moved bodies and stash `{HL,A,STATUS}` via the existing
   `fp_stash_ok`/`fp_stash_err` tails. Reuses `SUBROM_IDX_FATPRIM` (no new index), the

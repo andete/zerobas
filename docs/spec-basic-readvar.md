@@ -126,12 +126,12 @@ sides answer them.
 ## 4. The design — make `ex_read`'s target parse what `ex_input`'s already is
 
 The string machinery is **already resident and already exercised**. The literal
-sequence at `basic/input.asm:117` is:
+sequence at `basic/input.asm inpc_vstr` is:
 
 ```
 call    var_str_type        ; A = 1 if the name carries a '$'
 call    var_name_key        ; BC = key, HL past the name + suffix
-...                         ; numeric: var_store_fac    (input.asm:104)
+...                         ; numeric: var_store_fac    (input.asm `inpc_vloop`)
 call    strscr_desc         ; string: RVDESC -> [len][ptr] wrapping STRSCR
 call    str_set_key         ; var$[key] = the bytes
 ```
@@ -140,7 +140,7 @@ call    str_set_key         ; var$[key] = the bytes
 of `read_one_value`** that captures the DATA item's raw ASCII span into `STRSCR`
 instead of parsing it as an int — and `read_one_value` **already positions HL at
 the item start** and already owns the comma / `data_seek` walk
-(`basic/readdata-body.inc:49-51`).
+(`basic/readdata-body.inc read_one_value, rov_at`).
 
 ### 4.1 🔴 The sub/main split is FORCED, not chosen
 
@@ -186,7 +186,7 @@ later be quoted back as a measured cost ([[filed-justification-is-a-claim]]).
 
 `basic/input.asm` has **no array handling whatsoever** — `var_name_key` parses a
 name and a suffix, never a subscript — so the array face needs `ex_let`'s lvalue
-path (`ary_op0_resolve` / `ary_store_write`, `basic/arrays.asm:773/721`) and is
+path (`ary_op0_resolve` / `ary_store_write`, `basic/arrays.asm@6698e70:773/721`) and is
 **not priced by the twin**.
 
 It is measured here anyway (`a.ary`, `a.arystr`) because a deferral has to carry
@@ -314,7 +314,7 @@ that actually landed changed four of the seven, and one of them changed a
 |---|---|---|
 | **K-RV1** | **cut SITE.** "Restore the one-letter parse" cannot be a verbatim revert: the DATA engine's return contract is now `A = status`, not `CF`, so the old body's `jr nc` would misread status 2, and the old body never wrote `RDV_MODE`, so a restored `READ` would read whatever the previous statement left there. The cut restores the *parse and key* — `ld a,(hl)` / `upcase` / `ld b,a` / `ld c,0` / `inc hl` / `deftbl_num_type` → `VARTYPE`, i.e. exactly what `var_set` used to build — and keeps `exr_bad`. | a restore that changes the ENGINE's contract is not a restore of `ex_read`; and a knife whose subject reads uninitialised RAM measures the RAM |
 | **K-RV2** | **predicted GREEN gains `b.empty`.** Forcing the numeric arm makes `DATA ,X` / `READ A$` parse 0 into the *numeric* `A`, leaving `A$` unset — which prints as the empty string, **which is exactly what the references print**. The row agrees for the wrong reason. | a row can agree for the wrong reason; predicting it RED would have scored a MISS as a defect |
-| **K-RV3** | **split, and the filed cut is now a PREDICTED MISS.** 🔴 The leading-space strip is implemented **twice** — `data_seek`'s `ds_sp` strips them after the `DATA` token, and `rov_str` strips them again — and **every B row is its statement's FIRST item**, so `ds_sp` alone already answers `b.leadsp`. Cutting `rov_str`'s skip (as filed) reddens **nothing**. Cutting both (**K-RV3b**) reddens **every string row — 14 of the 22**, not one: `tk_data_rest` (`basic/tokenise.inc:284`) copies a `DATA` body *verbatim from the character after the keyword*, so the crunched stream is `$84 $20 …` and with no skip anywhere every unquoted item gains a leading space and every quoted one fails its `"` test. | [[rule-gated-structurally-has-no-knife]] — a doubly-implemented rule has no one-row knife, and saying so is the finding |
+| **K-RV3** | **split, and the filed cut is now a PREDICTED MISS.** 🔴 The leading-space strip is implemented **twice** — `data_seek`'s `ds_sp` strips them after the `DATA` token, and `rov_str` strips them again — and **every B row is its statement's FIRST item**, so `ds_sp` alone already answers `b.leadsp`. Cutting `rov_str`'s skip (as filed) reddens **nothing**. Cutting both (**K-RV3b**) reddens **every string row — 14 of the 22**, not one: `tk_data_rest` (`basic/tokenise.inc tk_data_rest`) copies a `DATA` body *verbatim from the character after the keyword*, so the crunched stream is `$84 $20 …` and with no skip anywhere every unquoted item gains a leading space and every quoted one fails its `"` test. | [[rule-gated-structurally-has-no-knife]] — a doubly-implemented rule has no one-row knife, and saying so is the finding |
 | **K-RV4** | **cut SITE narrowed to the UNQUOTED path.** A trim applied after both paths converge also trims `b.qspace` (`" P "` → `" P"`), reddening two rows. The plausible mis-implementation — "skip leading, take verbatim, trim trailing" written as the *unquoted lexer's* rule — reddens exactly one. | the knife has to be the mistake a person would make, not the widest edit that moves the row |
 | **K-RV5** | **cut SITE.** `jr nz,rovs_lp` → `jr rovs_lp` would orphan the quoted loop and be refused by `check_dead_code.py`, the D-MOUNTROW trap. Cut the *comparand* instead (`cp '"'` → `cp $01`): byte-neutral, statically reachable, orphans nothing. | [[a-knife-reddens-its-own-target-row]] — a cut can be refused by a gate other than the one it targets |
 | **K-RV7** | **exempt from the ROM-hash assertion.** Its subject is the PROBE's own case table; the ROMs are *supposed* to be byte-identical, so the standard "the cut reached no ROM → nothing was measured" abort would kill it. | the hash guard's premise is a cut in the tree |
@@ -362,7 +362,7 @@ at all.
 
 ⚠️ **One byte-count claim in §5 is now measured and was NOT a bound:** the `:`
 arm the first draft carried in the trailing-junk test is **unreachable**.
-`tk_data_rest` ([`basic/tokenise.inc:284`](../basic/tokenise.inc)) ends a `DATA`
+`tk_data_rest` ([`basic/tokenise.inc tk_data_rest`](../basic/tokenise.inc)) ends a `DATA`
 body **at** a `:`, so a stored body never contains one. Deleted, 4 B of sub p0.
 
 ### 10.2 The walls, measured from clean

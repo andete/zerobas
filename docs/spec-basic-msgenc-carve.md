@@ -75,7 +75,7 @@ under `IF ROM_BASE < $4000`; exact-duplicate sharing is fully harvested.
 | low region | 11 | **212** (after the existing `Line buffer `→`overflow` fall-through) |
 
 ⚠️ That low-region figure is **corrected**. A naive per-label sum reads 223 B
-because [`basic/main.asm:117`](../basic/main.asm:117) already suffix-shares
+because [`basic/main.asm@416baa5:117`](../basic/main.asm) already suffix-shares
 `err_linebuf_overflow` into `err_overflow` — 11 B that a source-text scan
 double-counts. **A byte already saved is not a byte available to save again.**
 
@@ -117,7 +117,7 @@ expand a phrase into the user's program text. Messages get their **own entry**;
 `print_string` is untouched and still emits the phrases themselves.
 
 Run mode and direct mode already split at
-[`basic/arrays.asm:152`](../basic/arrays.asm:152) (`DIRECTF` picks
+[`basic/arrays.asm fre_abort_low`](../basic/arrays.asm) (`DIRECTF` picks
 `print_string` vs `print_string_stopcr` *before* printing, so `print_in_lineno`
 can append `" in <line>"`). With an implicit CRLF that split gets simpler: the
 body-only routine is the primitive and the CRLF is the wrapper.
@@ -242,7 +242,7 @@ the error print path — but none of them is a *decoder* test.
 * **Assert the clobber contract**, don't claim it: `print_msg` must preserve
   exactly what `print_string` preserved. A refactor inherits clobber contracts
   [[refactor-inherits-clobber-contracts]], and the abort path is depth-sensitive
-  (D-CUR-D, [`basic/arrays.asm:95`](../basic/arrays.asm:95)).
+  (D-CUR-D, [`basic/arrays.asm fre_abort_low`](../basic/arrays.asm)).
 * **The lean cart must stay byte-identical** — `tools/check_reloc.py` gates it.
   Everything here is gated `IF ROM_BASE < $4000`; the lean build keeps plain
   strings and `print_string`. This is the established pattern already used by

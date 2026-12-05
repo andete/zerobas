@@ -43,22 +43,22 @@ oracle does not diff.
 (44 mod 4 = 0 still 3), any size (5-record file still 3). Never writes fcb+33..35. Stock returns
 `A=L=0` + r0=ceil(size/128) on found and `A=L=$FF` on not-found (map.grauw.nl `_FSIZE`; seasip:
 dir codes belong to F_OPEN/CLOSE/SFIRST/SNEXT, never F_SIZE). See
-[tier2-bdos-coverage.md](tier2-bdos-coverage.md:54).
+[tier2-bdos-coverage.md](tier2-bdos-coverage.md).
 
 **$26 WRBLK — NOT IMPLEMENTED (black-box).** Post-run image unchanged after a WRBLK; no persisted
-random block write. See [tier2-bdos-coverage.md](tier2-bdos-coverage.md:56).
+random block write. See [tier2-bdos-coverage.md](tier2-bdos-coverage.md).
 
 **Infrastructure that already exists (code map, our source):**
 - **Dispatch pattern** — the RAM BDOS dispatcher (`$D831`; table `$D8BE + 3*C`) routes certain FCB
   functions to page-1 ROM canonical entries. `$21`→`$4788`, `$22`→`$4793` are `jp <body>` pad-wires
-  in the `fat_find` corridor ([fat.asm:133](../fat.asm:133)/:137), pinned in M26 via black-box
+  in the `fat_find` corridor ([fat.asm `k_4788`](../fat.asm)/:137), pinned in M26 via black-box
   `trace --resync`. Entry contract (M26 §): kernel passes a 37-byte FCB **copy** at `$DA40`
   (copy+33..35 = r0/r1/r2, copy+32 = CR); the USER FCB is a separate address; exit `A=H=L=0`; CR
   (user fcb+32) := r0 as the one random-op side effect.
-- **Random positioning helper** — `rrnd_position` ([kernel.asm:3107](../kernel.asm:3107)) seeds the
+- **Random positioning helper** — `rrnd_position` ([kernel.asm `rrnd_position`](../kernel.asm)) seeds the
   file iterator to record r0 (target sector r0>>2, record-in-sector r0&3 → `RRND_RECSEC $E760`),
-  `rrnd_sector` ([kernel.asm:3170](../kernel.asm:3170)) recovers the absolute sector. `wrrnd_body`
-  ([kernel.asm:3214](../kernel.asm:3214)) already does the read-modify-write overlay + `write_sector`
+  `rrnd_sector` ([kernel.asm `rrnd_sector`](../kernel.asm)) recovers the absolute sector. `wrrnd_body`
+  ([kernel.asm `wrrnd_body`](../kernel.asm)) already does the read-modify-write overlay + `write_sector`
   that WRBLK needs per-record. **$26 WRBLK ≈ loop `wrrnd_body`'s core HL times, advancing r0.**
 - **Dir search** — `fat_mount` + `fat_find`/`dsm_found` ([fat.asm](../fat.asm)) locate an entry by
   exact 8.3 name and expose size via `FAT_FILESIZE` (entry+28..31). **$23 FSIZE ≈ fat_mount +
@@ -107,7 +107,7 @@ the fix stays page-1-wired. Live table dump (self-checks against M26's `$21`/`$2
 
 - **$23 → `$501E`: editable dead-$00 pad.** Sits in the `$50xx` kernel-entry corridor between
   `snext` (`jp snext_body` at `$5006`, ends `$5008`) and `k_504E`; `$5009-$504D` is
-  `ds $504E-$,$00` pad ([kernel.asm:40](../kernel.asm:40)). A 3-byte `jp fsize_body` wires directly,
+  `ds $504E-$,$00` pad ([kernel.asm `sfirst`](../kernel.asm)). A 3-byte `jp fsize_body` wires directly,
   RDABS/M26-style, no relocation. Entry regs: `A=$25, B=$00, C=$00` (NOT the fn number), `DE=$DA40`
   (kernel 37-byte FCB copy, name pre-filled), `SP=$DBFE`, `ret=$D88A`. Same dispatcher class as
   `$4788`/`$4793`. The current `A=L=$03` is our stub's own output, not a kernel-supplied constant
@@ -116,16 +116,16 @@ the fix stays page-1-wired. Live table dump (self-checks against M26's `$21`/`$2
 - **$26 → `$47BE`: LIVE CODE — 3b-relocate `ff_secloop`, do NOT "repoint".** `$47BE` is
   `jr z, ff_notfound` **5 bytes inside** `ff_secloop` (the fat_find scan loop anchored at `$47B9`:
   `$47B9 ld hl,(FAT_DIRREM)` [3B] → `$47BC ld a,h` → `$47BD or l` → `$47BE jr z,ff_notfound`,
-  [fat.asm:141](../fat.asm:141)). The unimplemented WRBLK currently nop-slides into that loop and
+  [basic/fat-prim-body.inc `ff_secloop`](../../basic/fat-prim-body.inc)). The unimplemented WRBLK currently nop-slides into that loop and
   returns **harmless-by-luck** — a latent accidental target, never exercised because COMMAND.COM
   does not call WRBLK during boot. **ARCHITECTURE CORRECTION (Opus verification pass, folded in):**
   the source agent's "repoint the `$D930` table entry" is WRONG for our design. **The `$D8BE` table
-  is the relocated MSX-DOS-1 kernel's — the FIXED shared-kernel ABI ([kernel.asm:561-532](../kernel.asm:561)),
+  is the relocated MSX-DOS-1 kernel's — the FIXED shared-kernel ABI ([kernel.asm `k_55FF`](../kernel.asm)),
   not ours to edit.** We do not own the dispatch table; we expose `jp k_XXXX` **veneers at the
   kernel's fixed canonical addresses**, and when a canonical address **collides with our active
   code** the established fix is the **3b relocation pass** — relocate OUR colliding code out to the
   free tail (same technique as the FDC-window fix and M26's collision entries,
-  [kernel.asm:568-529](../kernel.asm:568)), freeing the canonical address for a `jp wrblk_body`
+  [kernel.asm `k_55FF`](../kernel.asm)), freeing the canonical address for a `jp wrblk_body`
   veneer. `$26`→`$47BE` is exactly such a collision. So: **relocate `ff_secloop` (position-free —
   reached only by label; internal `jr`s are all local) to the `$60EC` corridor, then pad `$47B9-$47BD`
   and place `jp wrblk_body` at `$47BE`** (see §3.1). Entry regs: `A=$26, B=$00, C=$00, DE=$DA40`
@@ -150,9 +150,9 @@ and every canonical address past it stays fixed (net-zero). The `$23` table entr
 **$26 WRBLK — 3b-relocate `ff_secloop`, expose `$47BE` as a veneer.** `$47BE` is the kernel's FIXED
 canonical WRBLK entry ([LANDED-B]); it collides with live `ff_secloop` code, so we free it the same
 way M26 and the FDC-window fix free colliding canonical addresses — relocate OUR code, NOT the
-kernel's table (which we do not own). Steps ([fat.asm:141-199](../fat.asm:141) is the block):
+kernel's table (which we do not own). Steps ([basic/fat-prim-body.inc `ff_secloop`, `ff_found`](../../basic/fat-prim-body.inc) is the block):
 1. **Relocate the `ff_secloop`…(end of the fat_find scan block) body** out of the `$47xx` corridor
-   into the `$60EC-$75A4` free tail, exactly like `fdc_entloop_body` ([kernel.asm:594](../kernel.asm:594)):
+   into the `$60EC-$75A4` free tail, exactly like `fdc_entloop_body` ([disk/kernel.asm@4c2831f:594](../kernel.asm)):
    move the label + body verbatim; it is position-free (entered only via the `ff_secloop` label from
    `fat_find_body` and the `jr ff_secloop` back-edge, and every internal target — `ff_entloop`,
    `ff_skip`, `ff_endmark`, `ff_notfound`, `ff_found` — is a local label the assembler recomputes).
@@ -183,7 +183,7 @@ Reuses the dir-search wholesale; the only new code is the ceil-divide + field st
 ### 3.3 $26 WRBLK body  (`wrblk_body`)  — contract per [LANDED-A]
 Inputs: RS = fcb+14..15 (0→128); count = HL; start = 24-bit RR = fcb+33..35. Byte budget =
 (HL × RS) & 0xFFFF (mod-64K). **New shared helper needed: 24-bit positioning** — `rrnd_position`
-today reads ONLY r0 ([kernel.asm:3112](../kernel.asm:3112)); WRBLK/RDBLK need the full RR. Extend it
+today reads ONLY r0 ([kernel.asm `rrnd_position`](../kernel.asm)); WRBLK/RDBLK need the full RR. Extend it
 (or add `rrnd_position24`) to take a 24-bit record number: target sector = RR>>2, record-in-sector
 = RR&3, walk the FAT chain to that sector — same shape, wider arithmetic (~+20-30 B). Loop over the
 byte budget, RS bytes per record, rec = RR, RR+1, …:

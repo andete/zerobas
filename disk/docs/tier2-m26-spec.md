@@ -54,7 +54,7 @@ partial walk into a REAL routine written for a different function.
 
 ### 2.1 `$17` FREN — confirmed simple NOP-slide (LOW risk, straightforward fix)
 `callwatch --in-func 0x17` → **one** page-1 hit, `$4392`. That address falls
-mid-body inside `fdc_rd_n1`/`fdc_rd_n2` (disk/driver.asm:206-219, the
+mid-body inside `fdc_rd_n1`/`fdc_rd_n2` (disk/driver.asm@eaf9d48:206-219, the
 low-level FDC read-status error decoder — `fdc_rd_n1 EQU $438C` / `fdc_rd_n2
 EQU $4395`), entirely unrelated to directory rename. Same signature as
 M13/M19/M21/M22b's un-wired entries: the kernel's real `$17` dispatch target
@@ -165,7 +165,7 @@ NOT linear across this milestone — 15→18, 22→29, 23→30, 18→22, 19→24
 re-derived per function, never assumed) finds **TWO distinct real dispatch
 addresses**: `$21` RDRND → **`$4788`**, `$22` WRRND → **`$4793`**. The
 "byte-identical" callwatch read was a dedup artifact: both entries are pure
-`$00` pad sitting in the existing `fat_find` corridor (disk/fat.asm:124-128
+`$00` pad sitting in the existing `fat_find` corridor (basic/fat-prim-body.inc `fat_find`
 — `fat_find_body` at `$4782`, `ds $47B2 - $, $00` = 45 pad bytes, then
 `jp k_47B2`), so both un-wired calls nop-slide through the SAME downstream
 routine set (`bdos_seqread_body`/`frs_mul_body` via `k_47B2`/
@@ -264,7 +264,7 @@ tail, false success status (MEDIUM risk — needs a FREN-class relocation,
 not a pad-wire like RDABS)
 `callwatch --in-func 0x30` → three hits, `$4720,$4724,$4727`, landing inside
 `bdos_seqwrite`'s body (`$46EE`) and running straight into `bsw_ok`
-(`$4727`, disk/kernel.asm:2745 area) — `bdos_seqwrite`'s own SUCCESS exit
+(`$4727`, basic/fat-prim-body.inc `fm_fatacc` area) — `bdos_seqwrite`'s own SUCCESS exit
 path. **Re-derived FREN/RDABS-style** (third M26 function in a row where the
 callwatch-only read needed correction): `trace --resync` (anchored at
 BDOSX3's `n=30` WRABS call) confirms `$4720` is the kernel's own real, fixed

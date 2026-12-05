@@ -217,7 +217,7 @@ Sites: 3 × −3 B, 2 × −2 B, 3 × −4 B, 1 × −3 B, `fch_mode_class` −5
 = **−23 B**.
 
 **(b) `oo_parse_as_chan` — the `AS #n` clause, duplicated VERBATIM.**
-`oo_setmode` (files.asm:251, the disk `OPEN`) and `oocas_setmode` (files.asm:539,
+`oo_setmode` (basic/files.asm@4c2831f:251, the disk `OPEN`) and `oocas_setmode` (files.asm `dev_cmp`,
 the cassette `OPEN`) contain a byte-identical 47-byte run: `skip_spaces`, match
 `A`, match `S`, optional `#`, `eval`, `ld a,d / or a / jp nz,oo_fail_bfn`,
 `ld a,e / call fch_valid / jp nc,oo_fail_bfn`. Same raisers, same registers, same
@@ -245,13 +245,13 @@ it.
 ## 3. The change — the SAME reuse D-NOTOPEN made, at the three remaining sites
 
 🔴 **All three sites are further hand-inlined copies of `fch_mode_class`**
-([`basic/expr.asm:1118`](../basic/expr.asm:1118)). D-NOTOPEN found two copies that
+([`basic/expr.asm fch_mode_class`](../basic/expr.asm)). D-NOTOPEN found two copies that
 had dropped the `or a`; these three kept the test but raise the wrong code (or, in
 `FIELD`'s case, index the array by hand and then raise ERR 2). The fix is again
 **delete the copy, call the original** — no new routine, no new code path, no new
 message, and the raiser (`err_notopen_raise`) is the one `LOF` already reaches.
 
-### 3.1 `FIELD` — [`basic/field.asm:270`](../basic/field.asm:270) (`ex_field`)
+### 3.1 `FIELD` — [`basic/field.asm@4c2831f:270`](../basic/field.asm) (`ex_field`)
 
 ```
                 ld      (FLD_CHAN),a
@@ -270,7 +270,7 @@ message, and the raiser (`err_notopen_raise`) is the one `LOF` already reaches.
 ```
 
 `E` is still the channel here (`fch_valid` clobbers only A and B —
-[`files.asm:1096`](../basic/files.asm:1096)), so the local `ld e,a` goes with the
+[`basic/files.asm@e9c4f93:1096`](../basic/files.asm)), so the local `ld e,a` goes with the
 rest. ⚠️ The filed item predicted a **0-byte** change for `FIELD`; the not-open
 half alone is −9, because the item costed the `jp` swap and not the inlined array
 read sitting above it.
@@ -293,7 +293,7 @@ is exactly the 61-vs-5 split, so no new classifier is needed:
 
 **14 B → 5 B for the not-open half, +15 B for the two wrong-mode arms = +6 B.**
 
-### 3.2 `GET` / `PUT` — [`basic/field.asm:517`](../basic/field.asm:517) (`gp_common`)
+### 3.2 `GET` / `PUT` — [`basic/field.asm gp_nochan`](../basic/field.asm) (`gp_common`)
 
 ```
                 push    hl                  ; guard cursor across select + disk op
@@ -322,7 +322,7 @@ is exactly the 61-vs-5 split, so no new classifier is needed:
 `gp_err` disappears; the disk-error `jp c,load_error` at `gp_fin` keeps its own
 `pop hl` and is untouched.
 
-### 3.3 `INPUT$` — [`basic/strvar.asm:220`](../basic/strvar.asm:220) (`str_inputd`)
+### 3.3 `INPUT$` — [`basic/strvar.asm str_inputd`](../basic/strvar.asm) (`str_inputd`)
 
 ⚠️ The filed item warned that `INPUT$` "fails via `str_eval_no`, i.e. the error is
 raised by the CALLER". Measured: that caller's answer is ERR **2**, and the fix
@@ -376,10 +376,10 @@ back to.
   arm). Same depth-independence `LOF` and D-NOTOPEN already rely on. ✅
 * **Dropping `stmt_error`'s two side effects is safe.** `stmt_error` does
   `xor a / ld (PRDEST),a` and `ld a,$DD / ld (ERRMARK),a`; `err_notopen_raise`
-  does neither. `exec_stmt` ([`interp.asm:160`](../basic/interp.asm:160)) zeroes
+  does neither. `exec_stmt` ([`interp.asm exec_stmt`](../basic/interp.asm)) zeroes
   `PRDEST` at the head of **every** statement, so it is already 0 on these paths —
   the clear is redundant here (it exists for errors raised *inside* `PRINT#`'s item
-  loop). `ERRMARK`'s only reader is [`missing.asm:537`](../basic/missing.asm:537),
+  loop). `ERRMARK`'s only reader is [`missing.asm els_tc_common`](../basic/missing.asm),
   which **clears it itself** at line 517 before the call it inspects, so an unset
   landmark from these paths is inert. ✅
 * **Order is unchanged**: `fch_valid` still rejects 0 / >MAXF *before* the mode
@@ -398,7 +398,7 @@ ERR **5** needs nothing (`err_msgtab[5]` already). ERR **59** needs nothing
                 db      "bad ",MSGESC_FILE,"mode",0     ; 61 -- 10 B (MSGESC_FILE)
 ```
 
-and three arms in `rerr_sparse` ([`main.asm:347`](../basic/main.asm:347)), which is
+and three arms in `rerr_sparse` ([`basic/main.asm@e9c4f93:347`](../basic/main.asm)), which is
 already the "sparse disk-range codes past the dense `err_msgtab`" path and already
 routes through `raise_error_hl`, so **trappability comes for free and the untrapped
 wording comes from the same table as 52 and 59**. 7 B per arm, 21 B.
@@ -422,7 +422,7 @@ own comment makes that argument for the 52/59 pair already).
 | | | **≈ −23 B net** |
 
 `field.asm`, `strvar.asm`, `files.asm` and `expr.asm` are all page-1
-(`main.asm:158`, `main.asm:261`); the messages and the `rerr_sparse` arms are
+(`main.asm __MEAS_LOW_END`, `main.asm __MEAS_LOW_END`); the messages and the `rerr_sparse` arms are
 **low region** (beside `err_bad_filenum`/`err_file_notopen`), and the low region has
 23 B — so **66 B of the new material must be placed deliberately**: the three
 strings go to the page-1 tail (a string is position-independent within the slot, and

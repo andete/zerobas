@@ -44,7 +44,7 @@ The `CLOAD` row of the option matrix
 
 1. **`CLOAD"name"` / `LOAD"CAS:name"` — the name is parsed-past and *ignored*.** We open
    the **next** tape file regardless. This is an own-design simplification (no tape
-   catalogue — [cload.asm:36](../../basic/cload.asm)); Tier 3 turns it into real
+   catalogue — [basic/cload.asm@ea49f56:36](../../basic/cload.asm)); Tier 3 turns it into real
    **name-matching** (skip non-matching files until the named one, or "file not found").
 2. **`CLOAD?` verify — not implemented at all.** The compare-after-read form.
 
@@ -64,11 +64,11 @@ compares the 6-byte field). If the named file is never found before the tape run
 is a load failure (the tape stalls on silence → our existing `load_error`, see §A.4).
 
 ### Current behaviour (the gap)
-`do_tape_prog` ([cload.asm:284](../../basic/cload.asm)) reads header byte 0, then **skips
+`do_tape_prog` ([basic/cascap-body.inc `ccn_lp`](../../basic/cascap-body.inc)) reads header byte 0, then **skips
 the remaining 15 header bytes** (`ctp_skip_hdr`) — the 6-char name (header bytes 10–15) is
 discarded. The callers likewise discard the name: `do_cload`'s `skip_quoted`
-([cload.asm:268](../../basic/cload.asm)) and `do_load`'s `do_load_fn`
-([cload.asm:112](../../basic/cload.asm)) both advance HL past the quoted string without
+([basic/cascap-body.inc `cas_capture_name`](../../basic/cascap-body.inc)) and `do_load`'s `do_load_fn`
+([basic/cload.asm@4c2831f:112](../../basic/cload.asm)) both advance HL past the quoted string without
 capturing it. So every caller loads whatever file comes next.
 
 ### Contract to implement
@@ -104,7 +104,7 @@ capturing it. So every caller loads whatever file comes next.
    Then loop to the next header (`TAPION` for the next header block).
 5. **Not-found termination.** If the tape runs out before a match, the next `TAPION`/`TAPIN`
    stalls on silence and returns CF (the same real-tape end condition the whole reader is
-   built around, [cload.asm:251](../../basic/cload.asm)) → `load_error`. We do **not** invent
+   built around, [basic/casmatch-body.inc `com_next`](../../basic/casmatch-body.inc)) → `load_error`. We do **not** invent
    a catalogue-backed "file not found"; the walls behave as tape always has.
 
 ### Design
@@ -146,7 +146,7 @@ Two findings:
 2. **The stock CF-3300 does REAL name-matching** — `CLOAD"xyz"` against a tape holding only
    `abc` loads *nothing* (it does not fall back to "load next"). So Item A's matching is
    **more** oracle-faithful than our current "accept-and-discard the name, load next"
-   shortcut ([cload.asm:36](../../basic/cload.asm)); implementing it aligns us *toward* the
+   shortcut ([basic/cload.asm@ea49f56:36](../../basic/cload.asm)); implementing it aligns us *toward* the
    oracle, not away.
 
 (Aside, also observed: on the MSX1 CF-3300, `LOAD"CAS:name"` itself is a no-op — `CLOAD` is
@@ -184,9 +184,9 @@ program currently in memory, **without altering memory**. Identical → `Ok`; an
 
 ### Current behaviour (the gap)
 Not implemented. `CLOAD?` tokenises to `CLOAD_TOKEN` + `PRINT_TOKEN` (`?` abbreviates PRINT,
-[interp.asm:107](../../basic/interp.asm)). `do_cload` today only handles bare / quoted-name
+[basic/tokenise.inc `tk_notkw`](../../basic/tokenise.inc)). `do_cload` today only handles bare / quoted-name
 forms; a leading `PRINT_TOKEN` falls into `load_error` (`jp nz,load_error`,
-[cload.asm:66](../../basic/cload.asm)).
+[basic/cload.asm@4c2831f:66](../../basic/cload.asm)).
 
 ### Contract to implement
 1. **Recognise the verify form in `do_cload`.** After `skip_spaces`, if `(HL) ==

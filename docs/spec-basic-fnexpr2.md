@@ -42,7 +42,7 @@ ranking it*. A deferred row is a denominator only while somebody re-reads it.
 ### 1.2 🔴 `RUN`'s "genuine ambiguity" is refuted by the stored bytes
 
 D-FNEXPR §2 and `TODO.md` both name `RUN`'s bare-`RUN` fallthrough
-([`basic/cload.asm:185`](../basic/cload.asm:185)) as *"genuinely ambiguous with
+([`basic/cload.asm@227a1d3:185`](../basic/cload.asm)) as *"genuinely ambiguous with
 `RUN <lineno>`"* and price it as a probable **decline**. That is a claim about
 the token stream, and this probe has an instrument for those — the `t.*` rows,
 which read the STORED LINE BYTES rather than the screen:

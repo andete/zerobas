@@ -40,13 +40,13 @@ So this spec has two deliverables, and the second is the load-bearing one.
 
 `LINEMAX` becomes **255** (254 characters + the 0 terminator), matching the
 measured reference ceiling. Both readers are unchanged in *shape*:
-[`repl.asm:125`](../basic/repl.asm:125) and
-[`files.asm:1580`](../basic/files.asm:1580) keep
+[`repl.asm rl_get`](../basic/repl.asm) and
+[`files.asm arl_charloop`](../basic/files.asm) keep
 `cp (LINEBUF+LINEMAX-1) & $FF`.
 
 **The one-page trick survives and is not the obstacle the item assumed.** That
 compare, and `read_line`'s backspace `cp LINEBUF & $FF`, and console INPUT's
-`ld h,high LINEBUF` ([`input.asm:258`](../basic/input.asm:258)/[`:258`](../basic/input.asm:277)),
+`ld h,high LINEBUF` ([`input.asm inpc_more_input`](../basic/input.asm)/[`:258`](../basic/input.asm)),
 are all correct for **any** `LINEBUF` at a page base with `LINEMAX ≤ 256`.
 `$BB00 + 254 = $BBFE` is one page. The constraint is *page-aligned base, ≤ 256
 bytes* — not ≤ 96. No reader logic changes.
@@ -61,7 +61,7 @@ raising the reference's `Line buffer overflow` — **ERR 25**, measured — and
 storing/executing nothing. `TOKBUF` is sized **315** bytes (314 + terminator).
 
 * Message wording: `Line buffer overflow` (measured verbatim from the screen).
-* `err_msgtab` ([`interp.asm:1093`](../basic/interp.asm:1093)) currently ends at 24;
+* `err_msgtab` ([`basic/missing.asm err_msgtab`](../basic/missing.asm)) currently ends at 24;
   it gains entry 25, and `raise_error`'s range test moves `cp 24` → `cp 25` —
   the same two-places-one-fact pair the ERR-24 entry already noted.
 * The refusal happens at line **entry**, like the existing `TKOVF` float-overflow
@@ -72,7 +72,7 @@ storing/executing nothing. `TOKBUF` is sized **315** bytes (314 + terminator).
 [`tokenise.inc`](../basic/tokenise.inc) is expensive and easy to miss one. A
 single test at the top of `tk_loop` is enough if the buffer carries slack for the
 largest single emission — a double literal is 9 bytes
-([`sysvars.inc:287`](../basic/sysvars.inc:287)), the largest of any one step — so
+([`sysvars.inc DBL_TOKEN`](../basic/sysvars.inc)), the largest of any one step — so
 one compare per source character, with 9 bytes of headroom, covers every path.
 The tokeniser body is a sub-ROM tenant in the repack build, which is *not* the
 tight wall.
@@ -95,7 +95,7 @@ writes the other). Both must move.
 Page `$E0`–`$F3` is dense from `$E010` to `$F3FC`; there is no 570-byte hole.
 
 **Proposed home: a page-2 window below `DETOKBUF`**, lowering `TXTMAX` from
-`$BE00` to `$BB00` ([`sysvars.inc:1492`](../basic/sysvars.inc:1492)) — the same
+`$BE00` to `$BB00` ([`sysvars.inc TXTMAX`](../basic/sysvars.inc)) — the same
 move already made once for `DETOKBUF`:
 
 | | address | size |
@@ -107,7 +107,7 @@ move already made once for `DETOKBUF`:
 
 **Page 2 is safe during the crunch.** The tokeniser runs as a page-0 sub-ROM
 tenant via `subrom_call`, whose contract is args "marshalled in **page-2/3 RAM**
-by the caller" ([`subromcall.asm:34`](../basic/subromcall.asm:34)); `CALSLT`
+by the caller" ([`basic/subromcall.asm@d0e9692:34`](../basic/subromcall.asm)); `CALSLT`
 switches page 0 only, and `sub/detok.asm` already fills `DETOKBUF` at `$BE00`
 from a tenant. This was the item's stated risk and it does not hold.
 
@@ -124,7 +124,7 @@ do not spend it in this slice.
 
 `GFX_X1..GFX_CPHASE` (`$E100..$E157`) are homed on the documented argument that
 `LINEBUF` is dead during any graphics statement
-([`sysvars.inc:575`](../basic/sysvars.inc:575)). With `LINEBUF` gone from page 3
+([`sysvars.inc GFX_REL`](../basic/sysvars.inc)). With `LINEBUF` gone from page 3
 those cells stop aliasing anything and simply own free RAM — the argument becomes
 unnecessary rather than weaker. **The comments that state it must be updated**, or
 a later reader will re-derive a constraint that no longer exists.
@@ -181,7 +181,7 @@ Three things fall out, and together they decide it:
 
 1. **The reference supports at least 15 channels**, charging a flat **267 bytes**
    each ((28815 − 25077)/14). zerobas caps at 2
-   ([`sysvars.inc:2224`](../basic/sysvars.inc:2224)) and already refuses 4.
+   ([`sysvars.inc FCH_CEIL`](../basic/sysvars.inc)) and already refuses 4.
    Dropping `FCH_CEIL` to 1 moves **further from** the reference on an axis where
    zerobas is already 13 channels short — option **(b) is the unfaithful one**.
 2. **Free program space already diverges by 13148 bytes** (15667 vs 28815). Option
@@ -194,7 +194,7 @@ Three things fall out, and together they decide it:
 **Decision: (a)** — the page-2 window, `TXTMAX` down 768 bytes.
 
 **Filed, not acted on — and my number is NOT yet a target.** zerobas charges
-**562 bytes** per file-channel context ([`sysvars.inc:2227`](../basic/sysvars.inc:2227),
+**562 bytes** per file-channel context ([`sysvars.inc FCH_CTXSZ`](../basic/sysvars.inc),
 50 B state + a 512 B sector buffer) against the 267 B/channel measured above. That
 2.1x is the reason the channel contexts, not the program area, are where RAM
 should be found — but ⚠️ **the 267 came from the VG-8020, which has no disk
@@ -265,7 +265,7 @@ this spec never mentioned it. [`spec-basic-subrom-wave3-detok.md`](spec-basic-su
 §0.2 derives its 512 bytes as *"every char a `?`→PRINT (5× per char) = 95×5 = 475"*,
 and that spec's §5 **considered the 255-character case explicitly and dismissed it**
 because "the source line is capped at 96 bytes, not 255". R-1 removes that premise.
-[`sub/detok.asm:53`](../sub/detok.asm:53)'s `pchar` says in as many words: *"No
+[`sub/detok.asm pchar`](../sub/detok.asm)'s `pchar` says in as many words: *"No
 overflow check (the buffer is sized for the worst case)"*.
 
 So R-1 would have turned a second, previously-safe unbounded buffer into a

@@ -407,7 +407,7 @@ theirs 2026-06-24). Phase A = paper trail (read); Phase B = empirical re-check.
   diff keeps raw reference-machine bytes in **2** of its own replacement lines and in
   **16** unchanged lines inside the very hunks it edited — `C3 AE DD`, `C3 57 DF`,
   `95 E5 01 F9 …`, `D0 C9` — and **15** such lines are live in the tree today. On
-  `tier2-a3-spec.md:20` the leading bytes are **byte-identical across the edit**; only
+  `tier2-a3-spec.md "Why (located root cause, §8.77 + 2026-06-26 stock comparison)"` the leading bytes are **byte-identical across the edit**; only
   the mnemonics decoding the target's body were removed. ⇒ the operative rubric was
   **body-vs-vector/data**, and the bytes rode along with it. This is not a criticism of
   the remediation — every one of those keeps is defensible under the ✗ list, which
@@ -468,7 +468,7 @@ Not a whole-target pass — a **targeted empirical (full-verify-class) check** o
 fix, done because the Tier-A host suite found a real defect in `fat_write_fat_entry`
 (FAT12 write-side pack straddled at the wrong sector boundary; corrupts entries at
 clusters 170/341/682 on a 720 KB disk — see the review-archive entry). The fix
-(fat.asm:579, `or a`→`dec a`, 1-byte, ROM 16384 B unchanged) needed a stock-behaviour
+(fat.asm@7caca53:579, `or a`→`dec a`, 1-byte, ROM 16384 B unchanged) needed a stock-behaviour
 oracle before landing on milestone-closed code.
 
 - **Empirical oracle:** `probes/disk/disk_fat_straddle_oracle.py` — black-box read of
@@ -599,7 +599,7 @@ apply; the audit targets the span's **4 docs + the one probe** instead.
   Option A.** Two non-blocking notes: (1) the decoded material persists in git **history**
   (`971fc78`'s message + its committed-then-reverted state) — already flagged for the
   public-release history squash; (2) one out-of-scope, pre-existing item surfaced by the
-  tree-wide grep — [`provider-oracle-scope.md:1789`](../disk/docs/provider-oracle-scope.md)
+  tree-wide grep — [`provider-oracle-scope.md "8.28 NEXT GAP — the disk RESIDENT WORK AREA $F100-$F3FF is unbuilt on Tier-1"`](../disk/docs/provider-oracle-scope.md)
   names individual *real*-ROM byte values (`$47B2` real `$AF`, …) in an ours-vs-real
   comparison; not part of the M12 span, but worth a separate provenance look before public
   release. When CONIN Option A is built it must cite ONLY the clean sources above and pin the
@@ -673,7 +673,7 @@ swept the whole file.
   `fdc_di_save`/`fdc_io_done`, `p1_blit`, `dskio_ok` `B=0`, `bdos_rdblk` `BC=HL`,
   `build_resident`, `$50A9`); then the whole `disk.asm` (302 defs / 60 sections).
 - **§8.37 smoking guns — all confirmed reverted clean:** `$F340=0` present
-  (disk.asm:560); `fdc_di_save` a clean single-purpose IFF guard, no dual entry;
+  (disk/init.asm `set_ramad`); `fdc_di_save` a clean single-purpose IFF guard, no dual entry;
   `fat_find` a clean single-purpose FAT12 scan, no overload. The
   disassembly-derived changes are **not in the working tree**.
 - **Whole-file:** every section header carries a source citation; **zero**

@@ -46,8 +46,8 @@ suffix and **never a subscript**. Both sites call it and then use the KEY:
 
 | # | site | file | region | what it does with the key |
 |---|---|---|---|---|
-| 1 | `ex_mid_stmt` | [`basic/str-engine.asm:957`](../basic/str-engine.asm) | **LOW** | `str_get_key` → a **descriptor address**, stashed in `MIDS_DEST` across the whole arg parse |
-| 2 | `inp_readvar` | [`basic/files.asm:702`](../basic/files.asm) | **page 1** | `strscr_desc` + `str_set_key` — a plain **store** |
+| 1 | `ex_mid_stmt` | [`basic/str-engine.asm@8c284ad:957`](../basic/str-engine.asm) | **LOW** | `str_get_key` → a **descriptor address**, stashed in `MIDS_DEST` across the whole arg parse |
+| 2 | `inp_readvar` | [`basic/files.asm inp_readvar`](../basic/files.asm) | **page 1** | `strscr_desc` + `str_set_key` — a plain **store** |
 
 🔴 **The regions are the opposite of the guess D-ARYLV's shape invites.**
 `basic/str-engine.asm` has **0 of its 103 labels in page 1** — `ex_mid_stmt` is
@@ -339,7 +339,7 @@ not the same *fix*, and the reason is not bytes:
 
 **1. The READ path is a third site, and nobody listed it.** `FLD_TAB` maps a
 2-byte variable KEY to a (channel, offset, width) slice, and a fielded variable
-behaves because `str_eval_one` ([`basic/strvar.asm:79`](../basic/strvar.asm))
+behaves because `str_eval_one` ([`basic/strvar.asm str_eval_one`](../basic/strvar.asm))
 calls `fld_lookup` **on the scalar path only**. `str_eval_arr`
 ([`basic/arrays.asm`](../basic/arrays.asm), **LOW region**) points `STRPTR`
 straight at the element and never consults the table. So `s.fldary` —

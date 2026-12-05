@@ -118,7 +118,7 @@ def call_store_line(m, lineno, token_bytes):
 def call_delete_line(m, lineno):
     """Delete a line: store_line with empty body (first byte = 0x00)."""
     # An empty body is just the $00 terminator; store_line detects (hl)==0
-    # and jumps to sl_delete (program.asm:347 "empty body -> delete only").
+    # and jumps to sl_delete (basic/files.asm `store_line` "empty body -> delete only").
     ptr = place_body(m, [])  # places [0x00] at TOKBUF_SCRATCH
     m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])   # see call_store_line above
     m.call("store_line", bc=lineno, hl=ptr)

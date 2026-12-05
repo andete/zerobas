@@ -35,7 +35,7 @@ wrong by inheritance.
 
 ## 2. 🔴 THE FILING COUNTED INSTRUCTIONS, AND `pl_voice` IS A LOOP
 
-`basic/play.asm:74` is `jr pl_voice`, so the three entry-side tests are
+`basic/play.asm pl_voice` is `jr pl_voice`, so the three entry-side tests are
 re-entered **after every comma**. Each has **two entry conditions** — the FIRST
 voice and a SUBSEQUENT one — so *"two of four call sites"* is a claim about
 instructions, and the rows are seven:

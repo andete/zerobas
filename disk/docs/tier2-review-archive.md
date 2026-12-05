@@ -13,7 +13,7 @@ Newest first; this is provenance, not a working list.
 
 **[Tier-A test-hardening / FAT12 straddle-write bug — FOUND + FIXED, oracle-confirmed
 (2026-07-04).]** A new host unit test (`tests/test_fat_write_fat_entry.py`) found a
-real latent defect in `fat_write_fat_entry`: its straddle test (fat.asm:579) checked
+real latent defect in `fat_write_fat_entry`: its straddle test (basic/fat-prim-body.inc `fwe_byte1`) checked
 the `byteidx` HIGH byte `== 0`, but the straddle case `byteidx == 511 = 0x01FF` has
 high byte 1 — so a FAT12 entry whose low byte sits at sector offset 511 (and inversely
 255) was packed into the wrong sector, disagreeing with the validated reader
@@ -214,7 +214,7 @@ After M25 landed, characterised BDOSX3 record 14's FREN divergence per the
 established falsify-first method: `grep` confirms no `fren_body`-shaped routine
 exists anywhere in source; `callwatch --in-func 0x17` shows the kernel's `$17`
 call lands at exactly one page-1 PC (`$4392`), which falls mid-body inside our
-OWN unrelated `fdc_rd_n1`/`fdc_rd_n2` FDC-status decoder (driver.asm:206-219) —
+OWN unrelated `fdc_rd_n1`/`fdc_rd_n2` FDC-status decoder (disk/driver.asm@4c14006:206-219) —
 same NOP-slide-onto-unrelated-code signature as the M13/M19/M21/M22b un-wired-
 entry family. `grep` shows FDEL/RDRND/WRRND/RDABS/WRABS equally absent, so this
 is a 6-function block, not a one-liner. Decision: do NOT continue implementing
@@ -1596,7 +1596,7 @@ artifact and validate empirically after.
 **[M12 / CONIN — UNIFY: the M11 "two-bug" model collapses into ONE missing veneer. ROOT CAUSE PINNED;
 spec drafted; NO asm yet.]** · **what I decided:** ran a falsify-first differential span and concluded
 the sole DOS-boot blocker is that the relocated kernel's **`$544E` CONIN entry has no veneer** — it is
-`$00` padding (`kernel.asm:244 ds $5454-$,$00`) that falls through into `$5454` (`jp conout_body`,
+`$00` padding (`kernel.asm k_544E ds $5454-$,$00`) that falls through into `$5454` (`jp conout_body`,
 CONOUT). So COMMAND.COM's BUFIN→`CALL $544E` emits one garbage char and returns without CHGET/blocking →
 the infinite prompt spin + `D8 3E 40` garbage. · **decisive evidence:** CHGET (`$009F`) called **1× on
 stock, 0× on ours** (`callseq --log 0x009F`). · **what this OVERTURNS (logged so the next sync re-levels
@@ -1710,7 +1710,7 @@ its own comment says *"Our first cut CONSUMES the string … it does not yet emi
 §7.2's "caller is NOT RES_PRINT" was wrong (reasoned from return addr $D88E; the actual consumer is
 $F1C9). · **Fix (approach A, spec §9.2):** add `push de / ld e,a / call conout_body / pop de` before
 the `jr` — emit each char via our proven CONOUT ($5454→CHPUT, char-in-E per M10), exactly as
-`conin_line_body` echoes (runtime.asm:401). Preserves the DE-past-$/A=$24 return contract. Clean-room
+`conin_line_body` echoes (runtime.asm `cinl_store`). Preserves the DE-past-$/A=$24 return contract. Clean-room
 (published func-9 + our own CONOUT). · **judgment call:** hard-stopped at the asm boundary
 ([[spec-before-implementation]]) — wrote spec §9 + updated STATE + committed the `callwatch` mode, did
 NOT write the fix asm. · **the one build risk:** the pre-$41FD template budget (§7.3 silent-overflow

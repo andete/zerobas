@@ -22,10 +22,10 @@ D-CONTR.
 
 ## 1. What is missing
 
-`ex_list` ([`basic/list.asm:41`](../basic/list.asm:41)) does `inc hl` past the
+`ex_list` ([`basic/list.asm@4d43294:41`](../basic/list.asm)) does `inc hl` past the
 `LIST` token and walks the whole program; **the argument is discarded**. That is
 a Phase-2 divergence filed in the file's own header
-([`basic/list.asm:31`](../basic/list.asm:31)) and in `TODO.md`. Sixteen of the
+([`basic/list.asm@4d43294:31`](../basic/list.asm)) and in `TODO.md`. Sixteen of the
 twenty `lst` rows and two of the fourteen `lse` rows diverge because of it.
 
 This slice takes **numeric arguments only**. `.` is measured, understood and
@@ -191,8 +191,8 @@ skip to the next line. Both exits reuse the link the loop has already pushed.
 ### 3.3 🔴 `list_walk` HAS THREE CALLERS AND A RANGE MUST NOT LEAK INTO TWO OF THEM
 
 `ex_list` is not the only caller: `ascii_save`
-([`basic/save.asm:239`](../basic/save.asm:239)) and `cas_ascii_save`
-([`basic/save.asm:280`](../basic/save.asm:280)) drive the same walk to disk and
+([`basic/save.asm@4c2831f:239`](../basic/save.asm)) and `cas_ascii_save`
+([`basic/save.asm@4d43294:280`](../basic/save.asm)) drive the same walk to disk and
 to tape. Left unhandled, `LIST 20-30` followed by `SAVE"F",A` would silently
 write **two lines** — a data-loss bug in a verb this slice never mentions.
 
@@ -241,8 +241,8 @@ listrange are never in flight together.
    arm in `lineedit_tenant`'s selector.
 
 ⚠️ No `stmt_table` change: `LIST` already has its row
-([`basic/interp.asm:357`](../basic/interp.asm:357)) and is already declared in
-[`tests/test_stmt_dispatch.py:134`](../tests/test_stmt_dispatch.py:134), so that
+([`basic/field.asm stmt_table`](../basic/field.asm)) and is already declared in
+[`tests/test_stmt_dispatch.py@4c2831f:134`](../tests/test_stmt_dispatch.py), so that
 gate will not fire for this slice.
 
 ## 5. Rows and pins
@@ -260,7 +260,7 @@ gate will not fire for this slice.
   rule is implemented correctly — `lse-comma` reads ` 2 ` on all three sides, so
   the error CLASS agrees. What differs is the message TEXT: zerobas prints
   `syntax error` where both references print `Syntax error`. Described at
-  [`basic/arrays.asm:608`](../basic/arrays.asm:608) as a deliberate lowercase
+  [`basic/arrays.asm ed_done`](../basic/arrays.asm) as a deliberate lowercase
   house style — *"the same documented deviation as every other zerobas syntax
   error"*. Pinning it inside a `LIST` slice, with the owner named, is the honest
   option. **It is the first row in this probe to read an error MESSAGE rather

@@ -34,11 +34,11 @@ light.
 `LINE INPUT`/`MERGE`/`MAX FILES`, 975 B) are **not** approved by it and stay
 parked — widening the move is a new decision, not an implementation detail.
 ⚠️ **§5's interop warning is attached to OPTION 4, not to this rung.** The
-BASIC-side FAT stays where it is, so `basic/fat.asm:11` and
+BASIC-side FAT stays where it is, so `basic/fat.asm@f9dd048:11` and
 `expansion-protocol.md` §251 are **not** to be "corrected" in this slice.
 🔴 **§8 STILL GOVERNS: ONE SLICE PER STEP, and the first step is not a move.**
 The `$4004` consumer slot-walk does not exist — measured 2026-09-15,
-`disk/init.asm:18` is `dw 0` (the provider side is a stub) and an unknown
+`disk/init.asm@f9dd048:18` is `dw 0` (the provider side is a stub) and an unknown
 statement falls to `stmt_error`. That walk is INTERPRETER code and lands on its
 own. Siting is not the constraint: `disk.rom` has a **3182 B hole at `$6937`**
 bounded by the pin at `$75A5` (`tools/check_disk_walls.py`, 2026-09-15).
@@ -193,7 +193,7 @@ with a verb: they stay, or they need a provider-side entry.
 | 5. tape → sub ROM (`cload.asm`) | 864 B | does not fit today: sub p0 has 505 B, p1 50 B. Needs a sub-ROM carve first (Joost ruled: carve the sub ROM first) |
 
 🔴 **On the interop — SUPERSEDED 2026-09-19, and this note anticipated it.**
-It used to read that `basic/fat.asm:11` and the 2026-06 spike record the BASIC-side
+It used to read that `basic/fat.asm@5a8cca7:11` and the 2026-06 spike record the BASIC-side
 FAT as *"the NECESSARY PRICE of the universal sector interface"*, real and
 spike-proven but ungated. The PROPERTY is still real: every disk verb did pass
 with the foreign CF-3300 disk ROM in slot 3-1, and no standing gate asserts it.

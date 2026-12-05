@@ -29,7 +29,7 @@ indistinguishable here from one it does not maintain at all — §3 is that stor
 ## 0. Why there was no denominator
 
 `$F414` is MSX's `ERRFLG`. zerobas keeps the last error code at `$E1C5`
-([`../basic/sysvars.inc:847`](../basic/sysvars.inc:847)), inside the freed
+([`basic/sysvars.inc@2e00cd9:847`](../basic/sysvars.inc)), inside the freed
 `VARTAB` window, whose own comment says *"own choice — just-freed RAM"*, and
 `$F414` appears **nowhere** in the repo. The standard address was never
 considered, and never rejected.
@@ -46,11 +46,11 @@ surface.
 **279 named entries spanning `$F380`–`$FFFA`**, generated from
 `~/projects/cbios/src/systemvars.asm` in the pinned repack checkout
 ([`../cbios-repack/README.md`](../cbios-repack/README.md), tag
-`v0.29-3-gb5ad9cb`). [`allowed-sources.md:121`](allowed-sources.md:121) rates
+`v0.29-3-gb5ad9cb`). [`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md) rates
 C-BIOS source **B / Conditional**, usable *"for facts (published sysvar addresses
 / memory map) only"* — an address table is that fact and nothing else.
 Corroborating source of the same facts: the **MSX Technical Data Book** ch. 2
-work-area table ([`allowed-sources.md:108`](allowed-sources.md:108)). No
+work-area table ([`allowed-sources.md "System handbooks (official ASCII platform docs)"`](allowed-sources.md)). No
 reference-ROM disassembly on either side.
 
 🔴 **The list is a GENERATOR ONLY. Every verdict below comes from measurement.**

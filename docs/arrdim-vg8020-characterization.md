@@ -249,7 +249,7 @@ its error trapped — buys the whole 254-character input line. Compare
 [[missing-class-slice]] (a statement that MOVES THE CURSOR) and
 [[width-domain-slice]] (one that MOVES THE INSTRUMENT); this is the third shape:
 a statement **too long for the instrument**.
-[`basic/sysvars.inc:1544`](../basic/sysvars.inc:1544) caps subscripts at
+[`basic/sysvars.inc@d3ddf9a:1544`](../basic/sysvars.inc) caps subscripts at
 `MAXDIM = 4` and [`spec-basic-arrays.md`](spec-basic-arrays.md) §9.1 Q-9b records
 that as a "slice-1 subscript-count cap" with the disposition `>MAXDIM subscripts
 → Subscript out of range`. That disposition was **chosen, written down, and never

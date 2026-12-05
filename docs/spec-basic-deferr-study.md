@@ -34,8 +34,8 @@ realisation points sit in the statement handlers. The per-site classification
 ### 1b. The per-site classification (draft, 2026-10-24)
 
 [`deferr_sites_table.md`](../scratchpad/deferr_sites_table.md): 67 writer sites (the grep
-of section 1 plus 7 it missed: `arrays.asm:497`, `expr.asm:146` / `:725` / `:1758`,
-`str-engine.asm:1054`, `deffn.asm:178`, and one store in disk.rom, `kernel.asm:1419`).
+of section 1 plus 7 it missed: `arrays.asm@d861114:497`, `expr.asm cl_not_oom` / `ev_f_missop` / `cvi_tmm`,
+`str-engine.asm esa_tmm`, `deffn.asm@d861114:178`, and one store in disk.rom, `kernel.asm hkmi_ovf`).
 Read from the source; nothing was run. Verdict if the site raised at once: SAME 36,
 DIFFERENT 2, UNSAFE 10, UNSURE 14, n/a 5. Two of its load-bearing claims were
 checked by hand before this was written: CLEAR's ordering (below) and that the sub

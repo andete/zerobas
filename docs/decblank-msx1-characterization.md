@@ -139,7 +139,7 @@ is blank-transparent, not just the mantissa's.
 malformed-exponent divergence is a **separate live defect** that has nothing to
 do with this item — zerobas' `tkf_try_exponent` rolls the marker back and leaves
 it for the ordinary tokeniser, which its own header
-([`sub/tkfloat.asm:230`](../sub/tkfloat.asm:230)) records as own-design rather
+([`sub/tkfloat.asm tksd_advance`](../sub/tkfloat.asm)) records as own-design rather
 than oracle-pinned. Filed as **D-EXPBAD**
 ([`spec-basic-decblank.md`](spec-basic-decblank.md) §5.1).
 
@@ -161,7 +161,7 @@ half of round 2 is purely the blank rule, and only the exponent half is not.
 
 ⚠️ **A literal may begin with the dot, and that decision is taken before
 `tk_float` is entered.** `tk_loop`'s dispatch
-([`basic/tokenise.inc:68`](../basic/tokenise.inc:68)) looks exactly one character
+([`basic/tokenise.inc tk_namedig`](../basic/tokenise.inc)) looks exactly one character
 past the `.` and demands a digit. A blank there is a cell no change inside
 `tk_float` can reach, and a slice that measured only the scanner would have
 shipped a hole its own rule predicts.

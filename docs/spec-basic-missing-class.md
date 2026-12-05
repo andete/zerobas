@@ -210,7 +210,7 @@ document whose whole claim was that it inferred nothing.
 
 ## 4. Design — `LOCATE`
 
-Model it on `ex_color` ([`screen.asm:163`](../basic/screen.asm:163)), which is
+Model it on `ex_color` ([`basic/program.asm ex_color`](../basic/program.asm)), which is
 the same three-optional-comma-separated-argument parse and measures 100 B with
 *no* domain check and *no* clamp. Differences:
 
@@ -245,9 +245,9 @@ silently invalidating it.
 The one statement in the language that writes two lvalues, and the tree already
 has the pieces:
 
-- **`var_find_typed`** ([`vars.asm:504`](../basic/vars.asm:504)) returns
+- **`var_find_typed`** ([`basic/varfind.asm var_find_typed`](../basic/varfind.asm)) returns
   `CF set, HL = entry address` and **does not allocate**.
-- **`var_alloc_or_find`** ([`vars.asm:544`](../basic/vars.asm:544)) allocates.
+- **`var_alloc_or_find`** ([`basic/varfind.asm var_alloc_or_find`](../basic/varfind.asm)) allocates.
 
 So the measured asymmetry (§3.3) is reproduced *directly by choosing the right
 routine per side*: **first operand → `var_alloc_or_find`, second operand →
@@ -267,7 +267,7 @@ matching the measured `SWAP A,Q(0)` acceptance.
 
 **S-MC-3 — DECIDED: reuse `ary_op0_resolve`.** It is already the shared
 address-returning entry into the array engine — `ev_f_varptr` calls it at
-[`expr.asm:1916`](../basic/expr.asm:1916) with `A` = type, `BC` = name key, `HL`
+[`expr.asm vptr_arr`](../basic/expr.asm) with `A` = type, `BC` = name key, `HL`
 = cursor at `'('`, and gets back `Z` with `DE` = the element address and `HL`
 past the `')'`; on `NZ` it has already mapped subscript-out-of-range /
 illegal-function-call / syntax onto `FPERR`, which is exactly the error surface
@@ -296,7 +296,7 @@ already proven repack-only in the crunch probe.
 
 ### 6.2 `MOTOR` — a parse and a `call`
 
-[`tape/tape.asm:175`](../tape/tape.asm:175) already implements **`STMOTR`
+[`tape/tape.asm@5b45ec9:175`](../tape/tape.asm) already implements **`STMOTR`
 (`$00F3`)** with the MSX convention (`A=0` stop, `A=$FF` toggle, otherwise
 start), and `tape/tape.asm` is a dependency of the merged repack ROM, so the
 entry is present on the target machine. The three forms map 1:1:
@@ -337,7 +337,7 @@ not a variant of the share.
 The flag is a byte, cleared by `NEW`, untouched by `RUN`, `END` and `TROFF`-less
 program end.
 
-The hook goes in `run_program`'s loop ([`program.asm:349`](../basic/program.asm:349)),
+The hook goes in `run_program`'s loop ([`program.asm rp_lp`](../basic/program.asm)),
 on the **non-resume path only** — `rp_lp` reaches `rp_exec` two ways, and the
 measured behaviour distinguishes them exactly:
 
@@ -358,8 +358,8 @@ stored line", the condition a line-number decoration needs anyway.
 ### 6.5 D-MISS-1
 
 Add the RHS type check to the **string-lvalue** assignment path
-(`ex_let_str`, [`interp.asm:624`](../basic/interp.asm:624), and the array-element
-form `ex_let_arr_str`, [`arrays.asm:958`](../basic/arrays.asm:958)) so a numeric
+(`ex_let_str`, [`interp.asm ex_let_str`](../basic/interp.asm), and the array-element
+form `ex_let_arr_str`, [`arrays.asm@4c2831f:958`](../basic/arrays.asm)) so a numeric
 RHS raises `Type mismatch` instead of falling through to the parser. The
 numeric-lvalue mirror already does this correctly and is the model.
 
@@ -599,7 +599,7 @@ would have falsified it.* It was caught only because the gate was run.
   the §3.5 measurement cited at its definition. Zero bytes, and it is the one
   artefact that would flag the clamp if a function-key row is ever added.
 - **S-MC-3** ✅ **Reuse `ary_op0_resolve`** — the shared op=0 RESOLVE entry
-  `ev_f_varptr` itself calls ([`expr.asm:1916`](../basic/expr.asm:1916)): `Z`,
+  `ev_f_varptr` itself calls ([`expr.asm vptr_arr`](../basic/expr.asm)): `Z`,
   `DE` = element address, `HL` = cursor past `')'`, with subscript-out-of-range /
   illegal-function-call / syntax already mapped onto `FPERR`. It auto-dims,
   which is exactly the measured `SWAP A,Q(0)` acceptance. The 90–130 B estimate

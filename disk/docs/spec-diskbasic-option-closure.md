@@ -58,22 +58,22 @@ to/from VRAM instead of RAM. `exec` is meaningless for a VRAM save (no run targe
 
 **Approach — minimal swap of the byte source/sink.** The existing data loops already
 move `RAM[start..end]` one byte at a time:
-- `BSAVE` RAM path: [save.asm:107](../../basic/save.asm:107) (`bsv_data`) reads
-  `RAM[cur]` → file. VRAM variant: read `RDVRM(cur)` ([sysvars.inc:48](../../basic/sysvars.inc:48),
+- `BSAVE` RAM path: [basic/sv-bsvdisk.inc `bsv_data`](../../basic/sv-bsvdisk.inc) (`bsv_data`) reads
+  `RAM[cur]` → file. VRAM variant: read `RDVRM(cur)` ([sysvars.inc `RDVRM`](../../basic/sysvars.inc),
   `$004A`) instead.
 - `BLOAD` RAM path: the header-directed store loop. VRAM variant: `WRTVRM(addr)`
-  ([sysvars.inc:47](../../basic/sysvars.inc:47), `$004D`) instead of a RAM store.
+  ([sysvars.inc `WRTVRM`](../../basic/sysvars.inc), `$004D`) instead of a RAM store.
 
 A single `VRAM_FLAG` scratch byte selects the source/sink. Byte-by-byte `RDVRM`/`WRTVRM`
 is the low-risk fit (mirrors the existing loop shape); a `LDIRMV`/`LDIRVM` block move is a
 later perf option, not needed for correctness.
 
 **Parse-site changes.**
-- `BSAVE` ([save.asm:82-89](../../basic/save.asm:82)): the optional-4th-arg parse must
+- `BSAVE` ([basic/save.asm@28588c4:82-89](../../basic/save.asm)): the optional-4th-arg parse must
   peek the token *before* `eval`. If it is the literal `S` (not part of an expression),
   set `VRAM_FLAG`, leave `exec = start`, and do **not** feed `S` to `eval`. **This is the
   fix for the current silent trap** where `S` is mis-evaluated as an exec expression.
-- `BLOAD` ([bload.asm:104-378](../../basic/bload.asm:104), `parse_close_run`): add an `S`
+- `BLOAD` ([bload.asm@4c2831f:104-378](../../basic/bload.asm), `parse_close_run`): add an `S`
   branch alongside the existing `R` test; `S` sets `VRAM_FLAG`.
 
 **Verification.** New gate cells `BSAVE(VRAM)` / `BLOAD(VRAM)`: BSAVE a known VRAM region
@@ -101,7 +101,7 @@ FAT12 header/byte check of the `.SC*` file.
 ## Item 2 — Silent-parse hygiene ("honest at the walls")
 
 **Problem.** After the closing quote, `BLOAD`/`LOAD` silently *ignore* any comma-flag that
-is not `R` ([bload.asm:375](../../basic/bload.asm:375), `jr nz,pcr_ok`); `BSAVE`
+is not `R` ([basic/bload.asm@28588c4:375](../../basic/bload.asm), `jr nz,pcr_ok`); `BSAVE`
 mis-evaluates a stray 4th token. A typo (`BLOAD"f",X`) or an unimplemented flag produces a
 silent no-op, not a diagnostic — the exact failure mode that hid the VRAM gap.
 
@@ -139,11 +139,11 @@ OPEN "dev:name" [FOR INPUT|OUTPUT|APPEND] AS [#]n [LEN=reclen]
 
 **Approach.**
 - **`LEN=` (in-scope, low-risk):** parse an optional `LEN` token + `= expr` after `AS #n`
-  ([files.asm:290](../../basic/files.asm:290)); pass `reclen` (1..256, default 256) into
-  `fat_rand_open` and the FIELD record size ([field.asm:31](../../basic/field.asm:31)),
+  ([basic/files.asm@28588c4:290](../../basic/files.asm)); pass `reclen` (1..256, default 256) into
+  `fat_rand_open` and the FIELD record size ([basic/field.asm@28588c4:31](../../basic/field.asm)),
   replacing the hard-wired 256.
 - **Device channels (pending Q3.0):** add a device-name dispatch *ahead of*
-  `parse_disk_fcb` in `ex_open` ([files.asm:216](../../basic/files.asm:216)) — a prefix
+  `parse_disk_fcb` in `ex_open` ([basic/files.asm@28588c4:216](../../basic/files.asm)) — a prefix
   peek (same shape as the `CAS:` peek the loaders use). Recommended MSX1 subset to
   implement: `CRT:` (→ screen, `CHPUT`), `LPT:` (→ printer, `LPTOUT`), and `CAS:`
   (→ tape sequential, delegating to the tape stack). Defer `GRP:` (graphics text) and
@@ -176,12 +176,12 @@ CLOSE [[#]n [,[#]m]…]   ; channel list
 
 **Approach.**
 - **`FILES` filespec:** today the arg is consumed-and-ignored
-  ([files.asm:102](../../basic/files.asm:102)); instead parse it into an 8.3 pattern and
+  ([basic/files.asm@28588c4:102](../../basic/files.asm)); instead parse it into an 8.3 pattern and
   match each dir entry (`*` = fill remainder, `?` = any one char) before listing. Bare
   `FILES` stays "list all".
 - **`KILL` wildcard:** loop the dir scan, deleting every entry matching the 8.3 pattern
   (reuse the FILES matcher + the existing single-file `ex_kill` free-chain logic).
-- **`CLOSE` list:** after closing one channel ([files.asm:503](../../basic/files.asm:503)),
+- **`CLOSE` list:** after closing one channel ([basic/files.asm@28588c4:503](../../basic/files.asm)),
   loop while the next token is `,` — parse `[#]expr`, close, repeat.
 
 **Verification.** `FILES"*.BAS"` lists only `.BAS` entries (differential vs CF-3300);
@@ -203,8 +203,8 @@ CLOSE [[#]n [,[#]m]…]   ; channel list
 
 **The gap.** M33 added `wrseq_writeback` (advance FCB `+32` CR / `+12` EX / cluster ptr per
 sequential record) but wired it to the **read** branch only
-([kernel.asm:2788](../kernel.asm)); `wrseq_body_write` is a bare `jp bdos_seqwrite`
-([kernel.asm:2699](../kernel.asm)) with no advance. Stock MSX-DOS-1 advances the FCB on
+([disk/fat.asm `wrseq_body`](../fat.asm)); `wrseq_body_write` is a bare `jp bdos_seqwrite`
+([disk/kernel.asm@9db67a6:2699](../kernel.asm)) with no advance. Stock MSX-DOS-1 advances the FCB on
 sequential *writes* too. Our written file is byte-correct (the internal write-iterator
 tracks position); only the **caller-visible FCB position** goes stale. Observable via a
 `WRSEQ`-then-`$24 SETRND` sequence (SETRND reads `+12`/`+32` to compute RR).

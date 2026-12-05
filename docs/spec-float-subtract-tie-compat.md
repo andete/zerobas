@@ -7,7 +7,7 @@ this one is **cleanly characterized and small**, division is not — independent
 
 > **Correction (post-implementation):** the whole float engine (`float.asm`,
 > `float-arith.asm`, `str-engine.asm`, …) is wrapped `IF ROM_BASE < $4000` in
-> [basic/main.asm:54](../basic/main.asm:54) — it is **repack-only**; the lean 16 KB cart
+> [basic/main.asm@547b39b:54](../basic/main.asm) — it is **repack-only**; the lean 16 KB cart
 > has no float arithmetic at all. So this fix ships in the **repack build only**, the lean
 > `basic.rom` is **provably unaffected**, and `LEAN_SHA256` did **not** change (§3 below
 > is corrected accordingly — the earlier "ships in lean / re-baseline lean SHA" wording
@@ -41,11 +41,11 @@ guard 6–9 still round up, guard 0–4 still down. Multiply is half-up on both 
 
 ## 2. Why our build diverges
 
-`fp_sub` = flip ARGB sign then `jp fp_add` ([float-arith.asm:700](../basic/float-arith.asm:700)),
+`fp_sub` = flip ARGB sign then `jp fp_add` ([basic/float-arith.asm@4c2831f:700](../basic/float-arith.asm)),
 so effective subtraction is the **opposite-sign** branch `fpa_diffsign`
-([float-arith.asm:645](../basic/float-arith.asm:645)). All its exits merge into
+([float-arith.asm `fpa_diffsign`](../basic/float-arith.asm)). All its exits merge into
 `fpa_done` → `round_and_finalize`, whose guard round is a blanket half-up
-(`ld a,(ARGA_DIG+14); cp 5; jr c,noround; …inc` — [float-arith.asm:446](../basic/float-arith.asm:446)).
+(`ld a,(ARGA_DIG+14); cp 5; jr c,noround; …inc` — [float-arith.asm `round_and_finalize`](../basic/float-arith.asm)).
 So effective-subtract ties wrongly round away from zero, identical to add.
 
 ## 3. Proposed change (minimal; shared tail stays byte-identical)
@@ -68,7 +68,7 @@ fpa_sub_finalize:
 
 Re-target the **three diffsign exits** (`fpa_zero_result`-via-`jr c`,
 the `k=0` `jr z,fpa_done`, and the post-shift `jr fpa_done` at
-[float-arith.asm:672](../basic/float-arith.asm:672)/[:595](../basic/float-arith.asm:679)/[:606](../basic/float-arith.asm:690))
+[float-arith.asm `fpa_leadzero`](../basic/float-arith.asm)/[:595](../basic/float-arith.asm)/[:606](../basic/float-arith.asm))
 from `fpa_done` to `fpa_sub_finalize`. The **same-sign** add exits (line 558/560)
 keep going to `fpa_done` (= `round_and_finalize`) untouched → add ties stay half-up.
 `fpa_zero_result` routing through the new tail is harmless (all-zero, guard 0, no tie).

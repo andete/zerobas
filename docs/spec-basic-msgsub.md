@@ -43,7 +43,7 @@ radius.
 Main-resident the fourteen strings cost ≈**227 B** against **39 B** of page 1.
 Not fundable.
 
-[`spec-basic-msgenc-carve.md:286`](spec-basic-msgenc-carve.md:286) Q4 resolved
+[`spec-basic-msgenc-carve.md "9. Sign-off questions"`](spec-basic-msgenc-carve.md) Q4 resolved
 "does the encoding belong in the sub-ROM?" with **no** — the decoder runs on the
 abort path, *"which must work when the sub-ROM is absent"*. That argument is
 about **one** message (`err_subrom_absent`, whose alias target
@@ -92,7 +92,7 @@ pm_lp:          ld      a,(hl)
 
 ⚠️ It **must** precede the bound test: `MSGESC_SUB` > `MSGESC_HI`, so the
 existing `jr nc,pm_lit` would otherwise `pchar` a raw `$06`. And it must **not**
-be folded into the phrase range: `tests/test_msgenc.py:115` reads exactly
+be folded into the phrase range: `tests/test_msgenc.py@4c2831f:115` reads exactly
 `MSGESC_HI - MSGESC_LO + 1` phrases out of `msg_phrase_tab`, so bumping
 `MSGESC_HI` would make that test read one entry PAST the table and compare
 against whatever follows — a readout that fails by producing plausible garbage.
@@ -122,9 +122,9 @@ pm_sub:         push    hl                  ; +1  CALSLT clobbers everything
 ```
 
 ⚠️ **`A` cannot carry a status and neither can `CF` from the tenant.** A is not
-preserved across CALSLT ([`basic/float-arith.asm:1799`](../basic/float-arith.asm:1799),
+preserved across CALSLT ([`basic/float-arith.asm combine_div_float`](../basic/float-arith.asm),
 the SQR/ATN/EXP/LOG lesson) and `subrom_call`'s own `CF` means "absent", never
-"found" ([`basic/field.asm:638`](../basic/field.asm:638)). So the tenant cannot
+"found" ([`basic/field.asm lrset_store`](../basic/field.asm)). So the tenant cannot
 say *"not my code"* — it must print **something** for every input, and it
 carries its own `Unprintable error` for codes outside its table. The only signal
 main reads back is `subrom_call`'s absent-CF.
@@ -134,7 +134,7 @@ main reads back is `subrom_call`'s absent-CF.
 | site | change | B |
 |---|---|---:|
 | `err_msgtab` 12 / 15 / 18 / 19 | `dw err_unprintable` → `dw err_subhosted` | 0 |
-| `rerr_unprintable` ([`interp.asm:992`](../basic/interp.asm:992)) | `ld hl,err_unprintable` → `ld hl,err_subhosted` | 0 |
+| `rerr_unprintable` ([`interp.asm rerr_unprintable`](../basic/interp.asm)) | `ld hl,err_unprintable` → `ld hl,err_subhosted` | 0 |
 
 `rerr_unprintable` is the fall-through of `rerr_sparse` → `rerr_sparse2`
 (52/59, then 55/58/61), i.e. **every out-of-dense-table code**. Repointing it

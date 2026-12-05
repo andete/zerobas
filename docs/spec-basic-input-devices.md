@@ -230,7 +230,7 @@ Three further arguments for this placement, beyond it being the documented home:
    body cost moves off the constrained budget onto an unconstrained one.
 
 This was in fact anticipated by the project's own space strategy:
-[`decision-phase3-space-strategy.md:107`](decision-phase3-space-strategy.md:107)
+[`decision-phase3-space-strategy.md "3b. The blocks (calibrated ranges)"`](decision-phase3-space-strategy.md)
 sizes input devices as "thin wrappers **(+ possible tape-component BIOS
 completions)**". This spec now takes that option.
 
@@ -545,7 +545,7 @@ worth keeping: a page-1 tenant does *not* need a page-0 stub. `CALSLT`'s glue is
 page-0 BIOS, which stays mapped, and the shipped `cas_open_match` stub already
 calls a page-1 tenant from page-1 resident code. The page-0-closure rule applies
 to page-**0** tenants. The other precondition held: `init_ext_roms`, which sets
-`SUBSLOT_OK`, runs at `interp.asm:98` — the line immediately before `show_title`.
+`SUBSLOT_OK`, runs at `interp.asm init` — the line immediately before `show_title`.
 
 ### 9.6 Implementation order (signed off 2026-07-23)
 

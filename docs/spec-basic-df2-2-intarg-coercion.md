@@ -35,7 +35,7 @@ green build hid** ([[error-handling-arc]] recurring lesson): `get_byte_arg`'s FP
 correct, but the host `test_str_fn.py` harness cleared ERRMARK/TEMPTOP per case yet **not FPERR**,
 so a stale `FPERR=4` from a prior `STRING$(3,"")` deferred-error case misfired the next case's
 coercion — fixed by making the harness's `stmt_boundary()` mirror `exec_stmt` fully (clear
-TMISMATCH + FPERR, interp.asm:129). All standing gates green (unit-test 46/46, string/error/
+TMISMATCH + FPERR, interp.asm `exec_stmt`). All standing gates green (unit-test 46/46, string/error/
 error-trap/float/math/input/subrom, diskbasic 34/34; array 149/150 = one `arrelem.varptr.nested`
 divergence, logged here at the time as "PRE-EXISTING, baseline-identical,
 unrelated" — **that annotation was wrong on every count**. It was a real bug
@@ -173,17 +173,17 @@ see above.**)
 
 ## 2. Current zerobas mechanism (why it silently coerces)
 
-`eval` returns `DE` = the value run through **`flt_to_int16`** (`basic/float.asm:379`):
+`eval` returns `DE` = the value run through **`flt_to_int16`** (`basic/float.asm flt_to_int16`):
 out-of-int16 → **DE = 0, no FPERR**. So any `call eval` + use-`DE`/`E` site silently
 accepts a wrong value. The checked alternatives already exist and are used by the wired
 sites:
 
-* **`fac_to_int_addr`** (`float-arith.asm:1265` / helper `eval_addr`) — address domain
+* **`fac_to_int_addr`** (`float-arith.asm eval_addr` / helper `eval_addr`) — address domain
   −32768..65535, wrap-then-truncate, **FPERR=1 (Overflow) outside**. Group A wants this.
-* **`fac_to_int_strict`** (`float-arith.asm:1248`) — strict int16 −32768..32767, **FPERR=1
+* **`fac_to_int_strict`** (`float-arith.asm fac_to_int_strict`) — strict int16 −32768..32767, **FPERR=1
   outside**. The int16 layer of Group B.
 
-The wired template (POKE, `basic/poke.asm:18`): `call eval_addr` (replaces `call eval`,
+The wired template (POKE, `basic/poke.asm do_poke`): `call eval_addr` (replaces `call eval`,
 byte-neutral) then ONCE per statement `ld a,(FPERR) / or a / jp nz,fp_runtime_error`.
 `fp_runtime_error` maps FPERR 1 → ERR 6 via `fperr_to_err` (interp.asm) and aborts/traps
 through the landed S1/S2a/S2b funnel.
@@ -204,8 +204,8 @@ through the landed S1/S2a/S2b funnel.
   **Q1 RESOLVED 2026-07-19 (the same char_a2_vpeek.py harness, not in the repo)
   — inline, NOT the boundary path.**
   Two empirical facts settle it: (a) the FPERR model is sound for propagation — `exec_stmt`
-  (interp.asm:130) clears FPERR once per statement, float ops only ever *set* it (sticky, no
-  mid-expression unwind, interp.asm:747), so `A=PEEK(99999)+1` carries the flag to a boundary.
+  (interp.asm `exec_stmt`) clears FPERR once per statement, float ops only ever *set* it (sticky, no
+  mid-expression unwind, interp.asm `type_mismatch_error`), so `A=PEEK(99999)+1` carries the flag to a boundary.
   BUT (b) the reference aborts at the function in **every** consuming context, including ones
   that run **no** `check_expr_errors`: `FOR I=PEEK(99999) TO 1` and `FOR I=1 TO PEEK(99999)`
   both → **ERR 6** on VG-8020 (FOR bounds skip the check per [[empty-expr-syntax-error]]'s

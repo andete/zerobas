@@ -2118,7 +2118,7 @@ differ**, confirmed by a RAM dump of `$F365-$F373`:
 | `$F36B` | `C3 59 DF` = `JP $DF59` | `C3 9A 41` = `JP $419A` |
 | `$F36E` | `C3 70 DF` = `JP $DF70` | `C3 9A 41` = `JP $419A` |
 
-`$419A` is our `wa_stub` (a bare `RET`, disk.asm:742) — so §8.56's "long disk-ROM routine" was an artefact: the
+`$419A` is our `wa_stub` (a bare `RET`, disk/driver.asm `wa_stub`) — so §8.56's "long disk-ROM routine" was an artefact: the
 kernel just hits our `RET`, makes no progress, and retries (~14 k×). Stock points each slot at a **distinct**
 routine; the staged 32 bytes are meant to be *processed* by `$DF57`-et-al, which our `RET` skips.
 
@@ -2134,7 +2134,7 @@ plain-64K segment-hook model) concluded these 7 slots are register/flag-transpar
 with `JP wa_stub`; the differential proves they are real routines with side effects the kernel depends on.
 **NEXT (M5.6, asm):** per-vector contract probe — arm on each of the ~7 slots (`$F368`, `$F36B`, …) on stock,
 capture in/out registers + memory deltas — then install our own resident routines in reserved top-of-RAM and
-repoint the table at them (replacing the uniform `wa_stub` fill in `build_wa_table`, disk.asm:607). Probes:
+repoint the table at them (replacing the uniform `wa_stub` fill in `build_wa_table`, disk/init.asm `build_wa_table`). Probes:
 disk_probe_dosboot_pctrace.py (`--arm 0xD87F`), the `$F365-F373` write-watch.
 
 **§8.58 M5.6 CONTRACT — the `$F368`/`$F36B` slots are paired slot-3 page-1 subslot-switch hooks (map disk-ROM
@@ -2162,7 +2162,7 @@ hook bodies live in always-mapped page-3 high RAM (`$DF57`), so they can flip pa
 themselves — the same discipline as our `p1_blit` (§8.35). **NEXT (M5.6 asm, spec `tier2-m5.6-spec.md` for
 review first):** install two clean-room high-RAM resident routines — `wa_seg_rom` (set slot-3 subslot `$04`)
 and `wa_seg_ram` (`$00`), each writing `$FFFF` + `$FCC8` under DI and preserving all registers — and point
-`$F368`/`$F36B` at them (replacing the uniform `wa_stub` fill in `build_wa_table`, disk.asm:607). Probe:
+`$F368`/`$F36B` at them (replacing the uniform `wa_stub` fill in `build_wa_table`, disk/init.asm `build_wa_table`). Probe:
 disk_probe_dosboot_wacontract.py.
 
 **§8.59 M5.6 LANDED — `wa_seg_rom`/`wa_seg_ram` implement the `$F368`/`$F36B` subslot hooks; the `$D87F` retry

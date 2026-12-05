@@ -21,7 +21,7 @@ That policy is **withdrawn**. Every message zerobas prints is to be the
 reference's verbatim text.
 
 ⚠️ **The `TODO.md` item that opened this slice misreads its own evidence.**
-It cites [`basic/arrays.asm:608`](../basic/arrays.asm:608) — *"the same documented
+It cites [`basic/arrays.asm ed_done`](../basic/arrays.asm) — *"the same documented
 deviation as every other zerobas syntax error"* — as a false claim disproved by
 `Illegal function call`. It is not false: it is scoped to **syntax** errors, and
 `err_syntax` is the only one. The same comment block, four lines down, names
@@ -36,11 +36,11 @@ policy (not fixing a bug) is the right frame.
 suspected a message-CASE defect. **It is a stale probe expectation.**
 
 `INSTR(0,…)` no longer reaches `ev_f_ifc`. D-MISS-2 folded INSTR's position check
-into `eval_pos_arg` ([`basic/interp.asm:1708`](../basic/interp.asm:1708)), whose
+into `eval_pos_arg` ([`basic/interp.asm eval_pos_arg`](../basic/interp.asm)), whose
 reject path is `gb_illegal` → `ld a,5 : jp raise_error` → `err_msgtab[5]` →
 `err_illegal_fn_arr` → **capitalised**. The deletion is documented at
-[`basic/str-engine.asm:1427`](../basic/str-engine.asm:1427). The probe at
-[`basic_probe_arrays.py:748`](../probes/basic/basic_probe_arrays.py:748) still
+[`basic/str-engine.asm efi_dup_a`](../basic/str-engine.asm). The probe at
+[`probes/basic/basic_probe_arrays.py@7d60dd3:748`](../probes/basic/basic_probe_arrays.py) still
 asserts the pre-D-MISS-2 lowercase route.
 
 So zerobas already does what this spec wants for those two rows, and the fix is
@@ -65,20 +65,20 @@ duplicated. Make the wording exact and the duplicates become byte-identical:
 
 Keep the **low-region** copy of each and delete the page-1 one; every reader is
 an absolute address, so placement is free
-([`basic/interp.asm:873`](../basic/interp.asm:873)).
+([`basic/catalias.asm fperr_to_err`](../basic/catalias.asm)).
 
 Once merged, `fp_runtime_error`'s whole one-code-two-dispositions apparatus is
 dead — the `cp 6`/`cp 3` interceptions and the three routines they feed
-([`basic/interp.asm:782`](../basic/interp.asm:782)–709). Verified: `fre_arymem_oom`
+([`basic/interp.asm fp_runtime_error`](../basic/interp.asm)–709). Verified: `fre_arymem_oom`
 and `fre_illegalfn_lc` have **no other callers**; `fre_store_raise` is reached
-only from those two. `raise_error_hl` survives — `main.asm:365`, `missing.asm:612`
-and `interp.asm:1004` still use it.
+only from those two. `raise_error_hl` survives — `basic/main.asm@7d60dd3:365`, `basic/missing.asm@7d60dd3:612`
+and `interp.asm rerr_unprintable` still use it.
 
 `fperr_to_err`'s slots 3 and 6 stop being `db 0` placeholders and become real
 entries (3→5, 6→7). Table size unchanged.
 
-Repoint two aliases: `err_subrom_absent` ([`basic/subromcall.asm:67`](../basic/subromcall.asm:67))
-and `err_stack` ([`basic/program.asm:1805`](../basic/program.asm:1805)).
+Repoint two aliases: `err_subrom_absent` ([`basic/aliases-early.inc err_subrom_absent`](../basic/aliases-early.inc))
+and `err_stack` ([`basic/program.asm err_stack`](../basic/program.asm)).
 
 ### 3.2 Byte accounting — page 1 (sizes from `build/basic-reloc.sym`, not estimated)
 
@@ -115,7 +115,7 @@ from `rm -rf build && make basic-reloc` and nothing else
 ### 3.3 One free fix
 
 `err_msgtab[20]` is `dw err_unprintable`, but `err_verify`
-([`basic/cload.asm:584`](../basic/cload.asm:584)) already reads `Verify error`.
+([`basic/cload.asm err_verify`](../basic/cload.asm)) already reads `Verify error`.
 Repointing the entry costs **0 B** and makes `ERROR 20` exact.
 
 ### 3.4 The full edit list
@@ -150,7 +150,7 @@ for codes zerobas never raises.**
 Asked at sign-off: *can't we put error messages in the sub-ROM?* **Yes**, and the
 prior objection does not apply.
 
-[`spec-basic-msgenc-carve.md:286`](spec-basic-msgenc-carve.md:286) Q4 resolved
+[`spec-basic-msgenc-carve.md "9. Sign-off questions"`](spec-basic-msgenc-carve.md) Q4 resolved
 "does the encoding belong in the sub-ROM?" with **no**, because the decoder runs
 on the abort path, *"which must work when the sub-ROM is absent"* —
 `subrom_absent_error` prints `err_subrom_absent`, an alias of `err_illegal_fn`.
@@ -248,7 +248,7 @@ A control that cannot move its own subject is decoration
 |---|---|---|---|
 | K1 | revert only `err_syntax`'s `"S"`→`"s"` | "leading-letter flips are byte-neutral" | **build size IDENTICAL**, row 2 alone reddens |
 | K2 | delete `fre_illegalfn_lc` outright after the merge | "it has no other callers" | **GREEN** — nothing references it |
-| K3 | revert `fperr_to_err[3]` to `db 0` | "the merge preserves TRAPPING" — the S2b fix at [`interp.asm:690`](../basic/interp.asm:690) warns these paths exist *so `SQR(-1)` traps* | **RED** on `10 ON ERROR GOTO 100 : 20 B=SQR(-1)` |
+| K3 | revert `fperr_to_err[3]` to `db 0` | "the merge preserves TRAPPING" — the S2b fix at [`interp.asm fp_runtime_error`](../basic/interp.asm) warns these paths exist *so `SQR(-1)` traps* | **RED** on `10 ON ERROR GOTO 100 : 20 B=SQR(-1)` |
 | K4 | corrupt `err_illegal_fn_arr`'s leading byte | "row 5 is a live control" | **RED** on 5 |
 | K5 | restore the `err_overflow` fall-through | "the +9 B was NECESSARY" | **RED** on 25 (`Line buffer Overflow`) |
 
@@ -277,8 +277,8 @@ Mechanical, but it is where a mistake hides: an assertion updated to match a
 taking `lnblank-say-acceptance` to 108/108 with **6** pins.
 
 Two docs need correcting with the fix (both currently state the withdrawn policy
-as fact): [`error_acceptance.py:24`](../probes/basic/error_acceptance.py:24) and
-the ERR table at [`spec-basic-error-handling.md:199`](spec-basic-error-handling.md:199)
+as fact): [`probes/basic/error_acceptance.py@7d60dd3:24`](../probes/basic/error_acceptance.py) and
+the ERR table at [`spec-basic-error-handling.md "4. The MSX error-code table"`](spec-basic-error-handling.md)
 — whose row 17 (`Can't continue`) is **measurably wrong** about the case.
 
 ## 6b. THE APPARATUS FINDING — a case-insensitive CLASSIFIER is not an assertion

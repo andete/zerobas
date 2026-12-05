@@ -74,7 +74,7 @@ unaffected.
 | site | change | bytes |
 |---|---|---|
 | `sav_is_cas` no-flag arm | `jp tape_save_basic` → `jp cas_ascii_save` | **±0** |
-| `basic/save.asm:12` header | the format table now documents ASCII for `SAVE"CAS:"` | comment |
+| `basic/save.asm@fca8799:12` header | the format table now documents ASCII for `SAVE"CAS:"` | comment |
 | `basic_probe_tape_save.py` `test_save_cas_format` | oracle inverted: `$EA` + the listing, not `$D3` + the image | probe |
 | `basic_probe_lnblank.py` `KNOWN_DIVERGE` | `csv-tok` re-measured — §4.1 | probe |
 

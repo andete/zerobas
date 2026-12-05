@@ -1862,7 +1862,7 @@ cepb_fp:
 ; of four tails read "unwitnessed" for a reason that was not about the tails.
 ; That is also why fp_runtime_error and stmt_error are NOT interchangeable here
 ; and the two chains stay separate: stmt_error additionally stores ERRMARK $DD,
-; which basic/missing.asm:576 reads.
+; which basic/missing.asm `els_tc_common` reads.
 cepb_abort_fp:
                 pop     de                  ; discard the caller's saved key
 cee_abort_fp:
@@ -2102,10 +2102,10 @@ tok_skip_to:                                ; C = the terminator token
 
 ; --- skip_to_eol / ste_done: DELETED FROM THIS BUILD (D-ENDIFWALK, 11 B) ------
 ; Token-aware "advance past the line's 00 terminator". It survived the G4
-; line-editor eviction as a SECOND COPY: sub/lineedit.asm:738 defines its own
+; line-editor eviction as a SECOND COPY: sub/lineedit.asm `skip_to_eol` defines its own
 ; `skip_to_eol`/`ste_done` and holds all EIGHT real callers, while `basic/main.asm`'s
 ; whole closure contained exactly one mention -- `jr skip_to_eol` at what used to
-; be interp.asm:1675, INSIDE THE ROUTINE'S OWN BODY. A self-loop is not a caller.
+; be interp.asm `tok_skip_to`, INSIDE THE ROUTINE'S OWN BODY. A self-loop is not a caller.
 ; ⚠️ NOT the `IF SUB_BUILD` shape this file's dead-code header warns about (fix 4,
 ; `disk_putword`): that is ONE definition in a SHARED body .inc, live in the other
 ; build. This was TWO definitions in two files, and the sub build does not include

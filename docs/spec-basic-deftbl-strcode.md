@@ -1,7 +1,7 @@
 # D-DEFSTR — the DEFtbl string code, and the two namespaces it was hiding
 
 *Spec + measurement. Filed as **"`DEFTBL_STR` should be `3`, not `1`"** by
-D-REHOME ([`docs/sysvar-rehoming-decisions.md:279`](sysvar-rehoming-decisions.md:279)),
+D-REHOME ([`docs/sysvar-rehoming-decisions.md "5. Filed by this slice"`](sysvar-rehoming-decisions.md)),
 which deliberately unbundled it from the address move.*
 
 Status: ✅ **LANDED.** Signed off as F1 + F2 + F3; implemented, measured, gated.
@@ -30,29 +30,29 @@ with a *string* code:
   `2` / **`1`** / `4` / `8`.
 * **Namespace C (chain).** The variable-chain entry's `type` byte, alias
   `ARY_TYPE` — zerobas' own design, `2/4/8` numeric and **`1` string**, with
-  [`elsize_from_type`](../sub/arrays.asm:943) mapping `1 → 3` because a string
+  [`elsize_from_type`](../sub/arrays.asm) mapping `1 → 3` because a string
   element is a 3-byte `[len][ptr]` descriptor. (On the references the two
   namespaces are ONE: `3` is both the code and the descriptor width, so the
   identity `elsize == type` holds and no map is needed.)
 
 **The two namespaces are distinct, and they happen to agree on the value `1`.**
-`DEFTBL_STR` is used symmetrically for the write ([`sub/deftype.asm:87`](../sub/deftype.asm:87))
-and the test ([`basic/vars.asm:178`](../basic/vars.asm:178)), so namespace P is
+`DEFTBL_STR` is used symmetrically for the write ([`sub/deftype.asm edt_codes`](../sub/deftype.asm))
+and the test ([`basic/vars.asm vnk_dollar`](../basic/vars.asm)), so namespace P is
 internally consistent whatever its value. But **three sites feed a namespace-P
 code straight into namespace C**, and today that is invisible because `1 == 1`:
 
 | | site | what it does with the value |
 |---|---|---|
-| **B1** | [`basic/vars.asm:147`](../basic/vars.asm:147) `vnk_suffix` | writes it into `(VARTYPE)`, read by `ev_f_var` / `ev_f_arr` |
-| **B2** | [`basic/vars.asm:583`](../basic/vars.asm:583) `var_get` | passes it to `var_load_fac` as the chain type **and byte count** |
-| **B3** | [`basic/vars.asm:595`](../basic/vars.asm:595) `var_set` | passes it to `var_store_fac` as the chain type **and byte count** |
+| **B1** | [`basic/vars.asm vnk_suffix`](../basic/vars.asm) `vnk_suffix` | writes it into `(VARTYPE)`, read by `ev_f_var` / `ev_f_arr` |
+| **B2** | [`basic/vars.asm@cb698bc:583`](../basic/vars.asm) `var_get` | passes it to `var_load_fac` as the chain type **and byte count** |
+| **B3** | [`basic/vars.asm@cb698bc:595`](../basic/vars.asm) `var_set` | passes it to `var_store_fac` as the chain type **and byte count** |
 
-"Byte count" is literal: [`var_load_fac`](../basic/vars.asm:585) and
-[`var_store_fac`](../basic/vars.asm:392) both reach `ld c,a` / `ld b,0` / `ldir`
+"Byte count" is literal: [`var_load_fac`](../basic/vars.asm) and
+[`var_store_fac`](../basic/vars.asm) both reach `ld c,a` / `ld b,0` / `ldir`
 for any type that is not `2`. **A is the width.** So B2/B3 do not merely mislabel
 a variable — they `ldir` `A` bytes.
 
-The source comment at [`basic/vars.asm:147`](../basic/vars.asm:147) calls the B1
+The source comment at [`basic/vars.asm vnk_suffix`](../basic/vars.asm) calls the B1
 leak *"harmless: the numeric path is never entered for a name `var_str_type`
 routed to STRTAB"*. §3 shows that claim is **false**, and that the rows which
 appear to confirm it confirm it for a different reason.
@@ -73,7 +73,7 @@ Two apparatus faults were found and fixed before any row counted as a reading:
   reads as "the machine declined" when it means "the probe never asked". Without
   the bare-CR date-prompt answer and an explicit `SCREEN 0`, the CF-3300 sits at
   its date prompt rendering a SCREEN 1 name table into a SCREEN 0 scraper. Per-
-  side `reset` lifted from [`basic_probe_lnblank.py:88`](../probes/basic/basic_probe_lnblank.py:88).
+  side `reset` lifted from [`probes/basic/basic_probe_lnblank.py@cb698bc:88`](../probes/basic/basic_probe_lnblank.py).
 * 🔴 **A stored row read with `result_span` reports the ECHO of its own source
   line when `RUN` prints nothing.** `l2.str.for` came back `'";I;"'` and
   `l3.str.read` came back `'42'` — both are the *listing*, not output, and both
@@ -121,7 +121,7 @@ row's own echo must be locatable or the row reports no reading.
 
 `l1.str.rvalue` / `.set` / `l1b.str.arr` are green, and it is tempting to read
 them as *"B1 is guarded, the comment is right."* They do not say that. The
-guard they exercise is [`ev_rel`](../basic/expr.asm:203)'s `str_eval` probe,
+guard they exercise is [`ev_rel`](../basic/expr.asm)'s `str_eval` probe,
 which runs **at the top of an operand only** — LHS once, RHS once per relational.
 It is not inside `ev_e`'s term/factor recursion. So `B=S` is intercepted and
 `B=1+S` is not, and the three `l1c` rows say so: **the same variable, the same
@@ -137,7 +137,7 @@ shape it would have concluded B1 was dead code and left it leaking.
 `l2.str.for` does not print a wrong number. It prints arbitrary RAM. Mechanism,
 read off the three sites above:
 
-1. `ex_for` guards `FOR A$=` explicitly ([`basic/program.asm:1152`](../basic/program.asm:1152),
+1. `ex_for` guards `FOR A$=` explicitly ([`basic/program.asm ex_for`](../basic/program.asm),
    *measured VG-8020*) and **does not consult the DEFtbl at all**, so a
    `DEFSTR`'d bare letter walks straight past it.
 2. `var_set` → `deftbl_lookup` → `A = 1` → `var_store_fac`. `1` is neither `2`
@@ -166,7 +166,7 @@ into it. A different corruption, no better.
 * **`READ` — a genuine STRING read.** `DATA 42` gives `[42]`, not `[ 42 ]`: no
   leading/trailing space, so it is the *string* `"42"`, not the number. `DATA AB`
   gives `[AB]`. zerobas has no string `READ` at all —
-  [`ex_read`](../basic/program.asm:1815) consumes one letter and calls
+  [`ex_read`](../basic/program.asm) consumes one letter and calls
   `read_one_value` for an int16, with no `$` handling anywhere.
 
 ---
@@ -175,7 +175,7 @@ into it. A different corruption, no better.
 
 ### F1 — the filed item (namespace P)
 
-[`basic/sysvars.inc:3375`](../basic/sysvars.inc:3375): `DEFTBL_STR equ 1` → `3`,
+[`basic/sysvars.inc DEFTBL`](../basic/sysvars.inc): `DEFTBL_STR equ 1` → `3`,
 and rewrite the note beside it (and D-REHOME's block above it) to state the
 two-namespace split rather than the "0/1 sentinel" reading the measurement
 refuted. All 26 published bytes then match both references in every state.
@@ -190,7 +190,7 @@ disposition `ex_for` already applies to `FOR A$=`, and exactly what both
 references do for `l2.str.for`.
 
 `raise_error` is depth-independent (`fre_abort_low` resets `SP` from `SAVSTK` as
-its first act, [`basic/interp.asm:974`](../basic/interp.asm:974)), so raising
+its first act, [`basic/interp.asm ra_abort`](../basic/interp.asm)), so raising
 from inside `var_set` with the caller's cursor still pushed is safe — the same
 contract `ex_for`'s own `jp z,type_mismatch_error` relies on.
 
@@ -201,7 +201,7 @@ They stay divergent from the references' string read — that is a missing featu
 
 ### F3 — close B1 (proposed; behaviour parity, 3 red rows)
 
-One guard in [`ev_f_var`](../basic/expr.asm:543), placed after `var_name_key`
+One guard in [`ev_f_var`](../basic/expr.asm), placed after `var_name_key`
 and **before** the `cp '('` dispatch to `ev_f_arr`, so it covers the scalar and
 the array-element road with one check. Makes `l1c.str.nested`, `.set` and `.arr`
 match both references.

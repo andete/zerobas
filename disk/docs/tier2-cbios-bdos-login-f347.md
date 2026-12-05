@@ -25,7 +25,7 @@ byte-identical, so this is specifically the login vector, not a harness/timing a
 
 ## 2. Mechanism (black-box)
 
-Our `login_body` ([runtime.asm:284](../runtime.asm#L284)) builds the bitmap
+Our `login_body` ([runtime.asm `login_body`](../runtime.asm)) builds the bitmap
 `A := (1 << DRVCNT) - 1` from **DRVCNT = `$F347`** (the logical-drive count). The comment
 notes it "fits one byte for DRVCNT<8"; for any DRVCNT ≥ 8 the low byte of `(1<<n)-1` is
 `0xFF`. So a garbage DRVCNT ≥ 8 ⇒ LOGIN `0xFF`.
@@ -43,7 +43,7 @@ On C-BIOS DRVCNT = `C9` → `login_body` low byte = `0xFF`. Confirmed.
 
 ## 3. Root cause — the `$F347` seed sits below the RAMAD `$FF` gate
 
-`set_ramad` ([init.asm:389](../init.asm#L389)) clears `$F340` unconditionally (the earlier
+`set_ramad` ([init.asm `set_ramad`](../init.asm)) clears `$F340` unconditionally (the earlier
 fix) and then gates on RAMAD:
 
 ```asm
@@ -54,7 +54,7 @@ fix) and then gates on RAMAD:
 
 Everything after the `ret nz` — the RAMAD fill, `build_wa_table`, `build_drvtbl`,
 `build_resident`, AND the `ld (DRVCNT),$02` / `ld (CURDRV_CELL),$00` seeds (was
-[init.asm:538](../init.asm#L537)) — is **skipped on C-BIOS**, whose page-3 RAM is
+[disk/init.asm@4c2831f:538](../init.asm)) — is **skipped on C-BIOS**, whose page-3 RAM is
 pre-filled with `$C9`. The whole table above confirms it (RAMAD/DRVTBL/CURDRV/DRVCNT all
 left at the C-BIOS fill). This is the SAME bug class as `$F340`
 ([tier2-cbios-dosboot-autoexec-f340.md](tier2-cbios-dosboot-autoexec-f340.md)): the `$FF`
@@ -64,7 +64,7 @@ seed.
 Why DOS still boots on C-BIOS despite the skipped plumbing: MSX-DOS on C-BIOS provisions
 its own RAM paging and does not depend on our CF-3300 `$F348` DRVTBL / resident-routine
 build (all `C9` and it boots fine). But **DRVCNT (`$F347`) is a DATA cell the kernel reads
-directly** — via `login_body` and the `$50D5` SELDSK entry ([kernel.asm:2263](../kernel.asm#L2168))
+directly** — via `login_body` and the `$50D5` SELDSK entry ([disk/kernel.asm@4c2831f:2263](../kernel.asm))
 — so the garbage leaks straight into LOGIN. `CURDRV` (`$F247`, read by `$50C4`) is the same
 class and was likewise left `FF` on C-BIOS (latent).
 

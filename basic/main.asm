@@ -49,7 +49,7 @@ SUB_BUILD       equ     0
 ; sector primitive reaches DSKIO. In disk.rom it is LOCAL; everywhere else it is
 ; a CALSLT into whatever disk ROM holds the slot. DISK_BUILD gates that, on the
 ; SUB_BUILD pattern above -- "it gates body .inc files that genuinely differ by
-; side" (sub/sub.asm:54).
+; side" (sub/sub.asm@b431255:54).
 ; (Since then the engine left the other ROMs: today only disk/kernel.asm includes
 ; basic/fat-prim-body.inc -- checked 2026-11-26, D-DISKREREAD.)
 DISK_BUILD      equ     0

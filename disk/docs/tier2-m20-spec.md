@@ -172,18 +172,18 @@ the cluster count + geometry) and the `$000`-scan loop already inside `fat_alloc
 (generalised from "stop at the first free cluster" to "count ALL free clusters").
 
 ### 4.1 What we already own (read from fat.asm — reusable)
-- `fat_total_clusters` (fat.asm:739): reads the boot sector, returns **DE = dataClusters
+- `fat_total_clusters` (disk/fat.asm@959725b:739): reads the boot sector, returns **DE = dataClusters
   + 2** (its highest-cluster-plus-one bound); also leaves `FAT_SECPERCLUS`,
   `FAT_FIRSTDATA` etc. set. The DPB's "total clusters" the footer wants is `dataClusters`
   = that value − 2 = 713 on test.dsk (matches the pinned `DE=$02C9`). Reuse verbatim.
-- `fat_alloc_cluster` (fat.asm:478): its scan `fac_loop`/`fac_have_sec`/
+- `fat_alloc_cluster` (basic/fat-prim-body.inc `fat_alloc_cluster`): its scan `fac_loop`/`fac_have_sec`/
   `fac_entry_from_wbuf` linearly walks clusters 2..total, reading the FAT SECTOR-BY-SECTOR
   into WBUF and unpacking each 12-bit entry, testing `$000`. **The free-count body is that
   same loop with `jr z, fac_found` replaced by `inc (free-counter)`** — walk to the end
   instead of stopping at the first free cluster. Do NOT modify `fat_alloc_cluster` itself
   (loader/write path); write a sibling scan (or factor the shared inner unpack) so the
   Tier-1 write path is untouched.
-- `read_sector` (fat.asm:106), `WBUF` ($E560, 512 B), `SECTOR_BUF` ($E2A0), the DPB layer,
+- `read_sector` (basic/fat-prim-body.inc `read_sector`), `WBUF` ($E560, 512 B), `SECTOR_BUF` ($E2A0), the DPB layer,
   `FAT_SECPERCLUS`. All reusable.
 
 ### 4.2 `getalloc_body` (the `$505D` entry) — shape
@@ -248,7 +248,7 @@ rendered footer, §7.1).
 - total data clusters **713** (`$02C9`) = `fat_total_clusters` (715) − 2.
 - sectors/cluster **2**; bytes/sector **512** (`$0200`).
 - footer = 367 × 2 × 512 = **375808 bytes free**.
-(`fat_total_clusters` already returns 715 on this image per driver.asm:558-560's CF-3300
+(`fat_total_clusters` already returns 715 on this image per disk/fat.asm `gdpb_popdone`'s CF-3300
 oracle note — cross-checks the pinned `DE=$02C9`.)
 
 ## 7. Acceptance criteria (falsify-first — cheapest disproving experiment first)

@@ -17,7 +17,7 @@ After the `k_47B2` loader (M5.4) COMMAND.COM is in the TPA, but the relocated
 kernel spins ~14 k× in a retry loop at `$D87F-$D8A7` (§8.56). The `$D87F`
 differential (§8.57) localised it to the seven-slot work-area jump table at
 `$F368-$F37C`: stock fills the slots with distinct resident routines, ours fills
-**every** slot with one catch-all `JP wa_stub` (a bare `RET`, `disk.asm:742`). The
+**every** slot with one catch-all `JP wa_stub` (a bare `RET`, `disk/driver.asm wa_stub`). The
 write-watch proved the **disk ROM** owns the table (no hiRAM writer), so those
 bodies are part of the ROM we reimplement — clean-room from contract, never bytes.
 
@@ -87,7 +87,7 @@ Notes / decisions to confirm:
 - `$FFFF` readback is inverted by hardware; we never read it (we keep the mirror
   in `$FCC8`), so inversion is irrelevant.
 
-### Wiring (`build_wa_table`, `disk.asm:607`)
+### Wiring (`build_wa_table`, `disk/init.asm build_wa_table`)
 
 Currently the loop writes `JP wa_stub` into all 7 slots. Change to: keep the
 uniform `wa_stub` fill (covers `$F36E/$F371/$F374/$F377/$F37A` — still no-ops /

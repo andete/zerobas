@@ -9,17 +9,17 @@ and the fix is **30 B of sub page 0**. One residual is refiled 🙋.
 
 Filed against the **draft**; DEF FN shipped 2026-08-23. Both halves still hold:
 
-* `sg_walk` ([`sub/strheap.asm:750`](../sub/strheap.asm:750)) called
+* `sg_walk` ([`sub/strheap.asm sg_walk`](../sub/strheap.asm)) called
   `sg_walk_scalars`, `sg_walk_arrays`, `sg_walk_temps` — **and nothing else**.
 * A string formal's slot really is a `[len][ptr]` descriptor at `entry+3`,
-  because `str_set_key` ([`basic/vars.asm:979`](../basic/vars.asm:979)) snapshots
+  because `str_set_key` ([`basic/vars.asm str_set_key`](../basic/vars.asm)) snapshots
   the actual into a temp, stores **that copy's** descriptor into the destination,
   and then restores `TEMPTOP` — releasing the temp. While an FN call is live the
   destination is a shadow slot, since `scv_find` consults `fn_shadow_find` first
   ([`sub/arrays.asm`](../sub/arrays.asm)).
 
 ⚠️ One thing in the neighbouring prose is **not** true of the tree:
-`basic/deffn.asm:48` describes *"four `call fn_shadow` preludes in
+`basic/deffn.asm@fa02a10:48` describes *"four `call fn_shadow` preludes in
 basic/vars.asm"*. There is no `fn_shadow` symbol anywhere — that paragraph
 records a **rejected** design (~64 B of main ROM) whose job the sub-side
 `scv_find` does instead. Read as current, it sends you looking for the redirect

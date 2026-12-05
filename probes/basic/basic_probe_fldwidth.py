@@ -5,7 +5,7 @@
 """D-FLDWIDTH — what a `FIELD` width may BE, and what `FIELD` does when it isn't.
 
 The residual D-NAMSPC filed and DEFERRED in `TODO.md`: `ex_field`
-(basic/field.asm:282) `eval`s its field width and NEVER CHECKS WHAT THE RESULT
+(basic/field.asm@4c2831f:282) `eval`s its field width and NEVER CHECKS WHAT THE RESULT
 IS, so a STRING is accepted as a field width. The row that says so has no space
 in it at all:
 
@@ -128,7 +128,7 @@ CASES = [
     # 🟢 THE "MUST NOT DISTURB" PAIR, and they exist because of a CARVE. A
     # LEADING space before the width is skipped by `exf_item`'s own
     # `call skip_spaces` -- which is DEAD, because `eval` reaches `ev_f` whose
-    # very first instruction is `call ev_sp` (basic/expr.asm:461). Deleting it
+    # very first instruction is `call ev_sp` (basic/expr.asm `ev_f`). Deleting it
     # pays for half the fix, so it needs rows that would go RED if that reading
     # were wrong: one at the FIRST item (fallthrough into exf_item) and one at
     # the SECOND (the `jr` from exf_comma, past the comma). Green BEFORE and
@@ -246,7 +246,7 @@ CASES = [
                           'PRINT"[";LEN(A$);LEN(B$);"]"']),
     # 🔴 r.sum MISSED, AND THE MISS IS A SECOND DIVERGENCE, NOT A BAD ROW.
     # Predicted zb ` 60  50 `; measured `<Syntax error>`. `oo_parse_reclen`
-    # (basic/files.asm:578) validates the record length to a POWER OF TWO in
+    # (basic/files.asm `dev_crt`) validates the record length to a POWER OF TWO in
     # 1..256 "so records tile the 512-byte sector with no straddle", and 100 is
     # not one. The CF-3300 got as far as raising FIELD overflow, so it ACCEPTED
     # LEN=100. These two rows separate the two questions r.sum ran together:

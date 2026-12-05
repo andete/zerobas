@@ -30,7 +30,7 @@ The item was filed as *"8 published names at private addresses, and **nobody
 decided that**"*.
 
 **Nobody decided it for nine. For `VALTYP` somebody did** — measured it, wrote it
-down, and oracle-locked it — in [`../basic/usr.asm:19`](../basic/usr.asm:19):
+down, and oracle-locked it — in [`basic/usr.asm@656d653:19`](../basic/usr.asm):
 zerobas is integer-only, does not use MSX's DAC/`VALTYP` argument protocol, and
 *"the reference … sets `VALTYP` (`$F663`) `=$02`"* was established by black-box
 differential against the VG-8020
@@ -46,7 +46,7 @@ differential against the VG-8020
 And the second: **"per variable" is the wrong unit.** `ARYTAB $F6C4` is not read
 alone; the published contract is the chain `TXTTAB ≤ VARTAB ≤ ARYTAB ≤ STREND`,
 which this repo already sources as a set
-([`../basic/docs/spec-bload-r.md:68`](../basic/docs/spec-bload-r.md:68)). Signed
+([`../basic/docs/spec-bload-r.md "4. Work-area sysvars (oracle dump)"`](../basic/docs/spec-bload-r.md)). Signed
 off: **decide per variable, reason per group.**
 
 ⚠️ A third premise, from the brief itself, is also not binding: *"low is 23 B and
@@ -197,7 +197,7 @@ Two further notes, both recorded at the equates:
 
 **`ARYTAB $F6C4`** — `SAME-VAR`, byte-identical, and *still rejected*. zerobas
 has no stored `VARTAB` (derived as `(PRGEND)+2`,
-[`../basic/sysvars.inc:1703`](../basic/sysvars.inc:1703)) and **no `STREND` at
+[`../basic/sysvars.inc GFX_DTX`](../basic/sysvars.inc)) and **no `STREND` at
 all**. A consumer computes array space as `STREND − ARYTAB`; publishing a
 plausible `ARYTAB` beside two power-on zeros yields a **large negative length —
 a confident wrong answer** — where today it gets `0 − 0` and an obviously dead
@@ -219,7 +219,7 @@ Neither is a defer-by-omission — the group is the reason, and it is stated.
 instant in all nine states. There is nothing at that address for zerobas to be
 right about at any moment a `PEEK` could observe it. The one real observer is the
 `USR` calling convention, and **that decision already exists, measured**
-([`../basic/usr.asm:19`](../basic/usr.asm:19)): zerobas passes the argument in
+([`basic/usr.asm@656d653:19`](../basic/usr.asm)): zerobas passes the argument in
 `HL` and leaves DAC/`VALTYP` untouched, a deliberate own-design divergence.
 Recording it at the equate is this slice's only change for `VALTYP`.
 
@@ -301,7 +301,7 @@ Build: **low 23 B, page 1 8 B — unchanged** — and dead-code `0/0` in both bu
 * **D-SYSVAR's 311-byte `NO-ORACLE` bucket is re-filed** — for pointer-valued
   cells it is the method, not the machines, that fails to agree (§1.3).
 * **The ownership generator matches COMMENTS.** `build_owner` rated `VALTYP`
-  *BIOS-owned* because C-BIOS's `main.asm:1580` mentions it — in the header
+  *BIOS-owned* because C-BIOS's `basic/main.asm@656d653:1580` mentions it — in the header
   comment of `GETYPR`, whose body is a **stub that prints a debug string**. Had
   that verdict been taken at face value it would have been a reason to reject
   `VALTYP` for the wrong cause. The generator is labelled a generator everywhere

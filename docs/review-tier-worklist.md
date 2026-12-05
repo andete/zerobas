@@ -211,13 +211,13 @@ MECHANISM before trusting the name — and the filed suspicions.
   [[two-rules-that-coincide-on-every-row-you-have]].
   💰 **PRICED, NOT SHIPPED: 5 B or 10 B of main page 1, against 2 B free
   (2026-09-08, all three carve routes measured shut — D-CARVEOUT).**
-  `tok_skip_to` ([`basic/interp.asm:1989`](../basic/interp.asm:1989)) is a
+  `tok_skip_to` ([`basic/interp.asm tok_skip_to`](../basic/interp.asm)) is a
   main-ROM token-aware skipper with a parameterised terminator, so the site cost
   is `ld c,COLON / call tok_skip_to` = **5 B** — far cheaper than reusing
   `scan_stmt_end`, which is a sub-ROM tenant needing ~13 B of marshaling.
   ⚠️ **BUT `gosub_push` HAS THREE CALLERS, AND ONLY TWO ARE THIS.** Siting the
   skip inside it fixes `ex_gosub` AND `eon_gosub` for one 5 B spend — and also
-  changes the TRAP dispatcher's push ([`basic/traps.asm:360`](../basic/traps.asm:360)),
+  changes the TRAP dispatcher's push ([`basic/traps.asm check_traps`](../basic/traps.asm)),
   whose resume point is an interrupted statement, not a parsed one. That path is
   UNVERIFIED here. The safe shape is the two branch sites separately, **10 B**
   [[a-shared-tail-is-not-a-decision]].

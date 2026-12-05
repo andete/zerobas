@@ -103,8 +103,8 @@ Filed by D-FLDWIDTH, re-priced by D-EVALCHK. **≈27 B** (14 B to fetch
 🔴 **It is still declined, and its own document says why bytes were never the
 whole blocker:**
 
-1. **No accessor to borrow.** `load_reclen` (`basic/randio-body.inc:270`) is
-   **sub-ROM** (`sub/randio.asm:47`) and not callable from `ex_field`;
+1. **No accessor to borrow.** `load_reclen` (`basic/randio-body.inc@0f1a2a8:270`) is
+   **sub-ROM** (`sub/randio.asm@0f1a2a8:47`) and not callable from `ex_field`;
    `GP_RECLEN` is only loaded at GET/PUT time, so reading it at `FIELD` time
    reads a stale cell.
 2. **🔴 THE DENOMINATOR IS NOT BUILT.** Every measured row uses the **default

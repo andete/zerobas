@@ -57,7 +57,7 @@ minor scale, and the arc angle mask.
 is **not yet** in [basic/kwtable.inc](basic/kwtable.inc); G4 adds one row
 (`db 6,"CIRCLE",1,CIRCLE_TOKEN`) and one interp dispatch arm (`cp CIRCLE_TOKEN /
 jp z,ex_circle`), the exact G2 `PSET` pattern
-([basic/kwtable.inc:543](basic/kwtable.inc), [basic/interp.asm:274](basic/interp.asm)).
+([basic/kwtable.inc `kwtable`](basic/kwtable.inc), [basic/field.asm `stmt_table`](basic/field.asm)).
 `$BC` collides with nothing (arc §7). The kwtable row + dispatch are **repack-only**
 (guarded like PSET) so the lean cart stays byte-identical — the tenant op is
 unreachable on lean, and `ex_circle` compiles only under the repack guard.
@@ -76,7 +76,7 @@ settle in `gfx_rd_raw` ([memory: vdp-direct-port-read-fetch-window]). A large ci
 
 **Reuse, not re-derive.** The per-pixel primitive is G3's **`gfx_plot_cur`** verbatim
 (clip-by-mask + DI-guarded clash RMW reusing `gfx_calc_addr`/`gfx_color_rmw`/
-`gfx_rd_raw`, [sub/graphics.asm:438](sub/graphics.asm)). The only new tenant code is the
+`gfx_rd_raw`, [sub/graphics.asm@6d147f2:438](sub/graphics.asm)). The only new tenant code is the
 octant generator, the per-point minor scale, and the arc mask — each emitting pixels
 through `gfx_plot_cur`. Spokes (§5) reuse the **landed G3 `GFX_OP=3` line op**, not new
 code.
@@ -288,7 +288,7 @@ are written **resident** (the stub holds centre/r).
 
 `CIRCLE=$BC` → new kwtable row + interp arm → **`ex_circle`** (new resident stub in
 [basic/graphics.asm](basic/graphics.asm), repack-only). Exactly the G2 `PSET` shape
-([basic/interp.asm:274](basic/interp.asm)): `cp CIRCLE_TOKEN / jp z,ex_circle`. On the
+([basic/interp.asm `exec_stmt`](basic/interp.asm)): `cp CIRCLE_TOKEN / jp z,ex_circle`. On the
 **lean** build the row + dispatch compile out (repack guard), so the lean cart is
 byte-identical and `CIRCLE` keeps emitting verbatim as today. Unlike G3's `LINE`, there
 is **no runtime disambiguation** — `CIRCLE` is unambiguous.

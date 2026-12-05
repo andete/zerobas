@@ -650,7 +650,7 @@ tkf_ref32767:
 ; basic/float-arith.asm -- which is NOT in sub/sub.asm's closure. All three loads
 ; (`ld de,tkf_ref32767/32768/65535`, dcc_bound_pick) are main-side and BY NAME,
 ; with no address arithmetic over the table, so nothing here could reach them.
-; ⚠️ `tkf_ref32767` above STAYS: sub/tkfloat.asm:522 loads it for tkf_cmp32767.
+; ⚠️ `tkf_ref32767` above STAYS: sub/tkfloat.asm `tkf_cmp32767` loads it for tkf_cmp32767.
 ; This file's header says "the tkf_ref* bound tables live INSIDE this body (used
 ; by tkf_cmp32767)" -- true of ONE of the three, and that plural is how two dead
 ; tables kept their place.

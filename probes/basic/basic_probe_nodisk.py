@@ -194,14 +194,14 @@ CONTROLS = {"c.print", "c.str", "v.eof", "v.lof"}
 # all without Disk BASIC -- a keyword-surface question no handler hook fixes.
 # 🔴 REFILLED AGAIN 2026-09-15 (D-NODISKGAP) BY `h.field`, AND THAT IS THIS
 # SET DOING ITS JOB rather than a regression: the row is NEW, not newly broken.
-# `ex_field` (basic/field.asm:257) has NO disk-presence gate at all -- it goes
+# `ex_field` (basic/field.asm `ex_field`) has NO disk-presence gate at all -- it goes
 # straight to `fch_check`/`fch_mode_class` -- so a diskless build answers the
 # CHANNEL's error (59, `File not open`) where the oracle answers 5 because the
 # verb is not there. Measured on four sides (scratchpad/nodiskgap_probe.py); the
 # BARE form diverges the same way (24 against 5), which is what says this is the
 # GATE and not the parse.
 # 🔭 Unlike FILES/KILL/NAME/COPY there is NO `H_FIELD` equate to gate with --
-# basic/sysvars.inc:3139-3144 has no slot for it -- so fixing this needs a
+# basic/sysvars.inc `H_NAME`, `H_COPY` has no slot for it -- so fixing this needs a
 # decision about WHAT the presence test should be, not just a call. Filed in
 # TODO.md; borrowing `H_FILE` would work mechanically and would be a lie.
 # ✅ `h.field` LEFT THIS SET on 2026-09-15 (D-FLDGATE). It was pinned at

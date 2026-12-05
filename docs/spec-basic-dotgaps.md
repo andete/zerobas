@@ -20,7 +20,7 @@ written and before any `basic/`/`sub/` edit.
 ## 1. Why now
 
 All three were named in D-DOTLINE's own sign-off text, and one of them
-(`sub/lineedit.asm:155`) carries the word UNMEASURED in the shipped source. Gap 3
+(`sub/lineedit.asm le_store`) carries the word UNMEASURED in the shipped source. Gap 3
 turned out to be a real divergence, and gaps 1 and 2 turned out to be correct —
 which is exactly the distribution that makes "we reasoned about it" an unsafe
 place to leave three items: **the reasoning was 2-for-3, and nothing in the tree
@@ -61,7 +61,7 @@ Restated from the characterization §5, which supersedes
 | **E5** | probe `KNOWN_DIVERGE` + [`TODO.md`](../TODO.md) | pin the three rows that diverge for reasons this slice does **not** own (§3.2) | 3 pins |
 
 🔴 **E1 IS PLACED BY A MEASUREMENT AND NOT BY TASTE.** The 65529 ceiling is
-checked in the RESIDENT head ([`basic/program.asm:99`](../basic/program.asm:99)
+checked in the RESIDENT head ([`basic/program.asm dl_store`](../basic/program.asm)
 `dl_store`), long before `store_line` marshals to the sub-ROM — so `le_store`'s
 head is reached only for line numbers that were accepted, which is precisely
 where R-DOT3a′ puts the write. One instruction earlier (in `dl_store`) would
@@ -259,9 +259,9 @@ it cut, both ROMs re-hashed to baseline afterwards.
 
 🔴 **K2's PREDICTED-RED SET WAS EXACT AND ONE OF ITS PREDICTED VALUES WAS NOT.**
 `crf-huge` (`99999 REM B`) was predicted ` 159  134 ` — 34463, the wrapped value
-`basic/program.asm:91` records — and read ` 255  255 `. The prediction was read
+`basic/program.asm dl_store` records — and read ` 255  255 `. The prediction was read
 off a comment describing the **pre-fix** behaviour: D-LNBLANK added `pl_sat`
-([`basic/program.asm:303`](../basic/program.asm:303)) precisely because *a bound
+([`sub/lineno.asm pl_sat`](../sub/lineno.asm)) precisely because *a bound
 tested after a lossy step tests the wrong number*, so `parse_lineno` **saturates
 at 65535** and 34463 has not been reachable since. The row still went red, and the
 direction of the finding (the write must sit AFTER the ceiling check) is

@@ -85,39 +85,39 @@ error handling).
 
 Verified in-tree this session:
 
-* **`raise_error`** (basic/interp.asm:892) — the dispatcher. `in: A = MSX ERR code`.
+* **`raise_error`** (basic/interp.asm `raise_error`) — the dispatcher. `in: A = MSX ERR code`.
   Records `ERRCODE`, calls `record_errline`, looks the code up in `err_msgtab`, and
   falls into `fre_abort_low` (the S1 abort body). Its header comment already marks the
   **exact seam** for S2b's trap branch: *"between the `call record_errline` below and
-  the message lookup."* (interp.asm:614-616.)
-* **`record_errline`** (interp.asm:1039) — `ERRLINE := run? (CURLINE+2) : 65535`.
+  the message lookup."* (basic/aliases-early.inc `err_illegal_fn`.)
+* **`record_errline`** (interp.asm `record_errline`) — `ERRLINE := run? (CURLINE+2) : 65535`.
   Reused unchanged; the direct-mode 65535 sentinel is already the pinned convention.
-* **`err_msgtab`** (interp.asm:1093) — ERR-code-indexed (1..23) message pointer table.
+* **`err_msgtab`** (basic/missing.asm `err_msgtab`) — ERR-code-indexed (1..23) message pointer table.
   Codes **21 (No RESUME)** and **22 (RESUME without error)** are currently holes
   pointing at `err_unprintable`; S2b fills them (§8). **(AS-LANDED: 22 filled by
   S2b; 21 stayed a hole until D-ERR21, 2026-07-31 —
   [`docs/spec-basic-err21-no-resume.md`](spec-basic-err21-no-resume.md) — which
   is why `ERROR 21` printed `unprintable error` for a whole arc.)
 * **`ERRCODE`** ($E1C5, 1 B), **`ERRLINE`** ($E1C6, 2 B) — live RAM cells
-  (basic/sysvars.inc:448-450). **Not** zeroed by `clear_vars` (S2a adversarial fix,
+  (basic/sysvars.inc@a10dc5e:448-450). **Not** zeroed by `clear_vars` (S2a adversarial fix,
   commit 5967659): they persist across NEW/CLEAR/RUN, zeroed only at cold boot in
   `init`. See §7 — the analogous question for `ONELIN` is **open and must be pinned**.
 * **`DIRECTF`** ($E1C2) — 1 direct / 0 run, set before any statement runs.
-* Tokens `ERROR`=$A6 (interp statement switch already dispatches it, interp.asm:242→
-  `ex_error`), `ERR`=$E2, `ERL`=$E1 (basic/kwtable.inc:496-298; equs
-  sysvars.inc:835-837). The kwtable is **resident in main** (basic/kwtable.inc), NOT
+* Tokens `ERROR`=$A6 (interp statement switch already dispatches it, interp.asm `exec_stmt`→
+  `ex_error`), `ERR`=$E2, `ERL`=$E1 (basic/kwtable.inc `kwtable`; equs
+  sysvars.inc `ERROR_TOKEN`, `ERL_TOKEN`). The kwtable is **resident in main** (basic/kwtable.inc), NOT
   sub-side — the S2 spec §5.1's "kwtable is sub-side" note is **stale** (it moved back);
   so adding `RESUME` needs **no sub.rom rebuild**, no `SUB_PARTS` concern.
 * **Run-loop resume vehicle** (basic/program.asm): `RESUMEFLAG`/`RESUMEPTR`
-  (program.asm:209/242). `rp_lp` (line 223) checks `RESUMEFLAG`; if set, `rp_resume`
+  (program.asm `run_prog`, `rp_resume`). `rp_lp` (line 223) checks `RESUMEFLAG`; if set, `rp_resume`
   (239) clears it and jumps to `(RESUMEPTR)` = an exact mid-line statement pointer,
   `CURLINE` already pointing at its line. Today set by `RETURN` and a continuing `NEXT`.
   **This is the reuse vehicle for `RESUME`.**
-* **`ex_on`** (program.asm:1965) — `ON <expr> GOTO/GOSUB`. `ON ERROR` extends it (§5).
+* **`ex_on`** (program.asm `ex_on`) — `ON <expr> GOTO/GOSUB`. `ON ERROR` extends it (§5).
 * **`err_msgtab` string reuse** and the `DIRECTF`/`CURLINE+2` conventions are all in
   place; S2b adds no new reporting code.
 
-**What S2a deliberately deferred to S2b** (its header comment, interp.asm:611-615):
+**What S2a deliberately deferred to S2b** (its header comment, basic/aliases-early.inc `err_illegal_fn`):
 the **trap branch** in `raise_error`, and the **`SAVSTK`** stack anchor (S2a saved the
 8 page-1 bytes by not writing it — no trap exists yet to need it).
 
@@ -155,7 +155,7 @@ detected inside `ex_on` (§5).
 
 ## 3. RAM state (new cells)
 
-Freed VARTAB window, below the live cells. Current occupancy (sysvars.inc:904-450):
+Freed VARTAB window, below the live cells. Current occupancy (sysvars.inc `ARYTAB`):
 `ARYTAB` $E1C0 (live), `DIRECTF` $E1C2, **$E1C3/C4 reserved for `SAVSTK`**, `ERRCODE`
 $E1C5, `ERRLINE` $E1C6/C7. Next free = **$E1C8**; window is clear up to `$E240`.
 
@@ -181,7 +181,7 @@ Total new RAM: 11 B, all in the free window — **zero ROM-image cost for RAM**.
 the erroring statement's **start** pointer is not in any register at that moment. So we
 capture it continuously and read it at trap time:
 
-* **`SAVTXT` capture.** At `exec_stmt` entry (interp.asm:160 — the per-statement
+* **`SAVTXT` capture.** At `exec_stmt` entry (interp.asm `exec_stmt` — the per-statement
   dispatch head, reached at line start AND after every `:` via `ex_sep`), save
   `ld (SAVTXT),hl` before dispatching. This mirrors MSX's `SAVTXT`/NEWSTT. Cost: 3 B on
   the statement hot path (page-1). **This is the ONE hot-path edit** — measure it stays
@@ -251,8 +251,8 @@ Design notes:
 ### 5.2 `SAVSTK` anchors (§6)
 
 `ld (SAVSTK),sp` at:
-* **`run_prog`** (program.asm:298, at RUN entry before the run loop) — the run anchor.
-* **`dispatch_line`** direct entry (program.asm:30) — so a direct-mode `ERROR n`/error
+* **`run_prog`** (program.asm `run_prog`, at RUN entry before the run loop) — the run anchor.
+* **`dispatch_line`** direct entry (program.asm `dispatch_line`) — so a direct-mode `ERROR n`/error
   with a handler resets cleanly. (Direct error *without* handler stays S1-correct.)
 
 Both are 4 B (`ld (SAVSTK),sp` = ED 73 nn nn). 8 B total, page-1 (run_prog) + page-1
@@ -260,7 +260,7 @@ Both are 4 B (`ld (SAVSTK),sp` = ED 73 nn nn). 8 B total, page-1 (run_prog) + pa
 
 ### 5.3 `ON ERROR GOTO <line>` / `GOTO 0`  (extend `ex_on`)
 
-`ex_on` (program.asm:1965) currently does `inc hl` (past ON) then `call eval`. Insert a
+`ex_on` (program.asm `ex_on`) currently does `inc hl` (past ON) then `call eval`. Insert a
 peek: after `inc hl`, `call skip_spaces`; if `(hl)==ERROR_TOKEN`, branch to `ex_on_error`:
 
 ```
@@ -288,7 +288,7 @@ oe_disable:
 ```
 
 The single-`$0E`-line read (`eon_seek_line`) is a trivial subset of `eon_seek_nth`
-(program.asm:2038) — read `$0E lo hi` → BC. May be able to reuse a shared line-number
+(program.asm `eon_seek_nth`) — read `$0E lo hi` → BC. May be able to reuse a shared line-number
 reader (the GOTO path has one: `ex_goto` reads a `$0E` operand — reuse it).
 
 ### 5.4 `RESUME` family  (`ex_resume`, interp.asm)

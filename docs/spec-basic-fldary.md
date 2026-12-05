@@ -48,16 +48,16 @@ Measured, CF-3300:
 
 ## 2. What is wrong, in one sentence per site
 
-* **`ex_field`** ([`basic/field.asm:225`](../basic/field.asm)) — `call var_name_key`
+* **`ex_field`** ([`basic/field.asm@4c2831f:225`](../basic/field.asm)) — `call var_name_key`
   and then straight to `fld_add`. A `(` after the name is never peeked at, so the
   cursor stops on it, the following `cp ','` fails and the statement is
   `Syntax error`.
-* **`lrset_common`** ([`basic/field.asm:365`](../basic/field.asm)) — the identical
+* **`lrset_common`** ([`basic/field.asm@4c2831f:365`](../basic/field.asm)) — the identical
   shape, one `fld_find` later. ⚠️ **`RSET` shares this body with `LSET`**, so it is
   ONE parse site and is **not separately measurable even after the fix** (§10).
-* **`str_eval_arr`** ([`basic/arrays.asm:1028`](../basic/arrays.asm), **LOW region**)
+* **`str_eval_arr`** ([`basic/arrays.asm str_eval_arr`](../basic/arrays.asm), **LOW region**)
   — the READ side, and **the site nobody had listed**. A fielded variable behaves
-  only because `str_eval_one` ([`basic/strvar.asm:79`](../basic/strvar.asm)) calls
+  only because `str_eval_one` ([`basic/strvar.asm str_eval_one`](../basic/strvar.asm)) calls
   `fld_lookup` **on the scalar path**; the array path points `STRPTR` straight at
   the element and never consults `FLD_TAB`.
 
@@ -249,7 +249,7 @@ with the field WIDTH still pushed.
 
 🎯 **Unlike D-LVFIX's two aborts, this one IS falsifiable, and the reason is a
 property of the site rather than a hope.** `exec_stmt`
-([`basic/interp.asm:152`](../basic/interp.asm)) **CLEARS** `FPERR` at every
+([`basic/interp.asm exec_stmt`](../basic/interp.asm)) **CLEARS** `FPERR` at every
 statement boundary; it does not check it. `ex_field`'s next acts after the abort
 are `fld_add` and `jp exec_stmt`, with no `check_expr_errors` between — so with
 the abort cut, `FIELD#1,10 AS A$(9)` writes a garbage entry and prints `OK`. That
@@ -257,7 +257,7 @@ is K-FA5, predicted to redden exactly the two out-of-range rows.
 
 ### 5.4 🔴 `ERASE` OF A FIELDED ARRAY IS A NEW NAMED LIMIT, WITH A PRICE AND NO ORACLE
 
-`aeng_erase` ([`sub/arrays.asm:196`](../sub/arrays.asm)) **compacts** the
+`aeng_erase` ([`sub/arrays.asm aeng_dim_err`](../sub/arrays.asm)) **compacts** the
 descriptor list, sliding every FOLLOWING array down. An element key above the
 erased array is then stale, and the next `LSET A$(1)` writes into a different
 variable's field. Today's scalar-keyed entries are immune (a name key does not

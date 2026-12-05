@@ -26,14 +26,14 @@ and that D-MISSOPFIX served one. Grepping the INSTRUCTIONS on today's tree finds
 grep -rnE '^\s+(jp|jr|call)\s+(z,|nz,|c,|nc,)?ev_f_err\b' --include='*.asm' --include='*.inc' .
 ```
 
-`expr.asm:2032`/`:2037` sit inside `IF !G8_RESIDENT`, and
-`basic/sysvars.inc:475` is `G8_RESIDENT equ 1`. **The live set is FIVE.**
+`expr.asm vptr_arr`/`vptr_none` sit inside `IF !G8_RESIDENT`, and
+`basic/sysvars.inc G8_RESIDENT` is `G8_RESIDENT equ 1`. **The live set is FIVE.**
 
 🔴 **AND THE FILED REASON FOR THAT PAIR IS DEAD, THOUGH ITS CONCLUSION HOLDS.**
 `TODO.md` and `spec-basic-missop.md` §14.1 both say *"those two sites are never
 reached: BASE is descoped and carries its own inline `ERRMARK` body."* BASE has
 not been descoped since graphics slice G8 — the shipping `ev_f_base` is
-`basic/graphics.asm:1292` and raises `gfx_syntax`, and the stub the filing
+`basic/graphics.asm ev_f_base` and raises `gfx_syntax`, and the stub the filing
 describes **is not in the ROM at all**. The rows still agree; the sentence that
 said why does not survive contact with `grep`. Same family as
 [[a-justification-parenthesis-is-an-unrun-claim]]: nobody re-runs a parenthesis,
@@ -41,11 +41,11 @@ and nobody re-greps a reason.
 
 | site | reached by | reference answer | after |
 |---|---|---|---|
-| `expr.asm:835` | `ev_f_paren`: `(expr` not closed by `)` | **2** | `ev_f_empty` |
-| `expr.asm:1135` | `EOF(n)`, n an OPEN length-less channel | **5** | `ev_f_ifc` |
-| `expr.asm:1157` | `LOF(n)`, same | **5** | `ev_f_ifc` |
-| `expr.asm:1928` | `VARPTR` with no `(` | **2** | `ev_f_empty` |
-| `expr.asm:1932` | `VARPTR(<not a name>)` | **2** | `ev_f_empty` |
+| `expr.asm ev_f_paren` | `ev_f_paren`: `(expr` not closed by `)` | **2** | `ev_f_empty` |
+| `expr.asm ev_ff_eof` | `EOF(n)`, n an OPEN length-less channel | **5** | `ev_f_ifc` |
+| `expr.asm ev_ff_lof` | `LOF(n)`, same | **5** | `ev_f_ifc` |
+| `expr.asm ev_f_varptr` | `VARPTR` with no `(` | **2** | `ev_f_empty` |
+| `expr.asm ev_f_varptr` | `VARPTR(<not a name>)` | **2** | `ev_f_empty` |
 
 ---
 
@@ -136,7 +136,7 @@ says it cost nothing, the hash says it happened
 ([[apparatus-is-part-of-the-measurement]] — *"a 5 B edit that costs 0 B has not
 happened"*, inverted).
 
-`vptr_close` (`expr.asm:1993`) had carried the cure and the price in its own
+`vptr_close` (`expr.asm vptr_close`) had carried the cure and the price in its own
 comment since the arrays slice — *"the CHECKED deferred FPERR=4 syntax error,
 not the bare `ERRMARK` `ev_f_err` … **Byte-neutral vs `ev_f_err`**"*. Every site
 whose reference answer is a syntax error is that same one-word retarget; the two

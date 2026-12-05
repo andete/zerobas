@@ -49,7 +49,7 @@ carrying the subject in `A$` keeps every line inside one row with margin.
 
 Message CASE is folded before comparison: zerobas ships two spellings of the
 same message on purpose (lowercase house style, and the reference-verbatim
-capitalised text on the arrays path, basic/arrays.asm:44).
+capitalised text on the arrays path, basic/arrays.asm@f3ca8a9:44).
 """
 from __future__ import annotations
 import argparse, os, sys

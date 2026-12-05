@@ -17,16 +17,16 @@ Swept `basic/*.asm` + `basic/sysvars.inc` for every numeric literal in the
 
 | Category | Sites | Verdict |
 |---|---|---|
-| **`org $4000`** (`main.asm:23`) | 1 | **The only self-referential absolute address.** This is what changes. |
-| External-cartridge `"AB"` header scan `$4000–$4003` (`initext.asm:106–102`) | 4 | **Stays `$4000`.** Scans *other* slots (e.g. zerobas-disk) whose headers are in their own page 1. Not a self-reference. |
-| Cross-slot DSKIO ABI offset `DSKIO_ENTRY = $4010` (`sysvars.inc:2461`, used `fat.asm:66`) | 1 | **Stays `$4010`.** Fixed disk-cartridge interface offset (ROM base + `$10`), not zerobas's own address. |
-| Cassette timing constants `CAS_LOW_1200 = $5C53`, `CAS_LOW_2400 = $2D25` (`sysvars.inc:143–90`, `save.asm:491`) | 3 | **Not addresses** — FSK low-signal-length words. |
+| **`org $4000`** (`basic/main.asm@f242fa1:23`) | 1 | **The only self-referential absolute address.** This is what changes. |
+| External-cartridge `"AB"` header scan `$4000–$4003` (`basic/islands.asm try_init_slot`) | 4 | **Stays `$4000`.** Scans *other* slots (e.g. zerobas-disk) whose headers are in their own page 1. Not a self-reference. |
+| Cross-slot DSKIO ABI offset `DSKIO_ENTRY = $4010` (`sysvars.inc DSKIO_ENTRY`, used `fat.asm@4c2831f:66`) | 1 | **Stays `$4010`.** Fixed disk-cartridge interface offset (ROM base + `$10`), not zerobas's own address. |
+| Cassette timing constants `CAS_LOW_1200 = $5C53`, `CAS_LOW_2400 = $2D25` (`sysvars.inc CAS_LOW_1200`, `save.asm@4c2831f:491`) | 3 | **Not addresses** — FSK low-signal-length words. |
 | Comments citing `$4010`/`$4000`/`$8000` | ~18 | Prose, no code effect. |
 | Char/ASCII arithmetic (`sub $20`, `cp $7F`, `or $80`) | 4 | **Not address math** — uppercasing, DEL key, expanded-slot flag. |
 | `$8000` | 2 | Only the `ds $8000 - $` page pad + a comment. |
 
 **Control-flow dispatch is 100 % label-based.** The statement executor
-(`interp.asm:156+`) is a linear `cp TOKEN / jp z,<label>` chain — no `dw`-label
+(`interp.asm il_no+`) is a linear `cp TOKEN / jp z,<label>` chain — no `dw`-label
 jump tables. The single `dw <label>` in the whole source is `dw init` (the
 cartridge header's INIT pointer), which relocates automatically. Every internal
 CALL/JP targets a label, so pasmo re-fixes all of them for free when `org` moves.
@@ -37,7 +37,7 @@ absent.
 ## The one real structural constraint the audit surfaced: the header must stay at `$4000`
 
 C-BIOS boots zerobas by finding its `"AB"` cartridge header at **`$4000`** during
-the slot cartridge scan (`main.asm:15`, `initext.asm:15`). The cartridge scan
+the slot cartridge scan (`basic/main.asm@f242fa1:15`, `basic/initext.asm@f242fa1:15`). The cartridge scan
 checks pages 1 and 2 (`$4000`, `$8000`) of each slot — **not page 0.** So a naive
 `org $2812` would move the header into page 0, where the scan never looks, and the
 machine would not boot into BASIC.

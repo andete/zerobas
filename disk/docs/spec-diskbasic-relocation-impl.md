@@ -115,16 +115,16 @@ accepts FAT duplication** (loader-side DSKIO engine vs BDOS-side FDC engine). Wh
 
 RAM co-existence is already engineered: `basic/fat.asm` uses `FSECTOR_BUF $E5C0`/`FWBUF
 $E7C0`/`FAT_* $E9C0+`; `disk/fat.asm` uses `SECTOR_BUF $E2A0`/`WBUF $E560+`. They overlap
-partially but never run concurrently ([sysvars.inc:610](../../basic/sysvars.inc:610)).
+partially but never run concurrently ([sysvars.inc `EOC`](../../basic/sysvars.inc)).
 
 ### 2.5 The dispatcher gap and the cross-slot idiom that already exists
 
 - `basic/interp.asm` dispatches statements from a **linear `cp TOKEN / jp z,handler` chain**
-  ([interp.asm:719](../../basic/interp.asm:719)); an unknown statement falls to `stmt_error`
-  ([interp.asm:688](../../basic/interp.asm:688)). There is **no** slot-walk / STATEMENT
+  ([interp.asm `exec_stmt`](../../basic/interp.asm)); an unknown statement falls to `stmt_error`
+  ([interp.asm `skip_spaces`](../../basic/interp.asm)). There is **no** slot-walk / STATEMENT
   dispatcher (the "one gap", [msx1-basic-bios-coupling.md](../../basic/docs/msx1-basic-bios-coupling.md)).
 - `disk/init.asm` lays `"AB"` + **STATEMENT vector = 0** at `$4004`
-  ([init.asm:18](../init.asm:18)); the provider side is unimplemented.
+  ([disk/init.asm@29210b6:18](../init.asm)); the provider side is unimplemented.
 - The cross-slot mechanism is **already proven**: `basic/fat.asm:dskio_calslt` does
   `CALSLT ($001C)` into `disk.rom`'s `$4010` using the **`DISKSLOT`** slot id captured by the
   INIT scan. The same `DISKSLOT` + `CALSLT` reaches a `$4004` STATEMENT handler directly — for

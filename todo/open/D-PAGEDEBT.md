@@ -74,11 +74,11 @@
         `basic/tokenise.inc` ("NONE OF THE FOUR HAS A stmt_table ROW");
         `basic/sysvars.inc` (the `$B700..$BFFF` buffer map; HIMEM "record-only";
         FRETOP before "All 29"; `H_CHCLOSE ; FILES handler`);
-        `basic/keytrap.asm:37` ("TRAPS_T3 = 0 … never run" — it is 1);
+        `basic/keytrap.asm es_latch` ("TRAPS_T3 = 0 … never run" — it is 1);
         `basic/traps.asm` header (`check_traps` "in a sub-ROM tenant" — resident);
         `sub/errmsg.asm` header ("codes zerobas never RAISES");
         `docs/chancost-cf3300-characterization.md` §10 / headline and
-        `docs/spec-basic-filechan-alloc.md:106` ("52 not trappable" — a confound;
+        `docs/spec-basic-filechan-alloc.md "2.3 Error codes — measured, with the whole disk block mapped"` ("52 not trappable" — a confound;
         "50 B a channel"); `spec-traps-t1-stop-reslice.md` §1 (INTERVAL "MSX2");
         `sub/strheap.asm` header (heap/array collision before D-CLP, DETOKBUF sort
         buffer before D-DETOKBUF S2, "GC only in heap_alloc / ary_alloc");

@@ -6,7 +6,7 @@ Scope decision (user, 2026-07-05): **`$27` only, as M31.** The gate-green work i
 user scoped M31 to `$27` alone. `$24`/CR are **out of scope** here and stay tracked.
 
 Clean-room: a completeness rewrite of OUR OWN `$27` page-1 hook `k_47B2`
-([kernel.asm:1413](../kernel.asm)) to the published `_RDBLK` (27H) contract. No stock
+([disk/kernel.asm@a8e11da:1413](../kernel.asm)) to the published `_RDBLK` (27H) contract. No stock
 code read; contract pinned by the public map.grauw.nl `_RDBLK` doc + a black-box
 behavioural characterisation (the M31 investigation, 2026-07-05, §1).
 
@@ -26,7 +26,7 @@ return contract intact.
 
 **Q1 — routing (settled).** A running program's `$27` enters **`k_47B2`** (verified
 aligned on ours + stock: SP=$DBFE, DE=IY=$DA40, HL=$0001, ret=$D88A). Our mini-BDOS
-`bdos_rdblk` ([driver.asm:593](../driver.asm)) is **never** hit by a running program —
+`bdos_rdblk` ([disk/driver.asm@a8e11da:593](../driver.asm)) is **never** hit by a running program —
 it serves only the pre-kernel boot `MSXDOS.SYS` load. ⇒ **M31 touches `k_47B2` only;
 `bdos_rdblk`/`rdb_recloop_body` stay byte-identical.**
 
@@ -92,7 +92,7 @@ untouched.
 
 ### 3.1 New/used state
 - Reuse `RDBLK_REQ`/`RDBLK_RECSIZE`/`RDBLK_DONE`/`RDBLK_CNT`/`RDBLK_BUFPOS`/`RDBLK_DST`
-  (`$E76C-$E777`, [init.asm:174](../init.asm)) + `BDOS_BYTESLEFT` (`$E542`) +
+  (`$E76C-$E777`, [init.asm `RDBLK_REQ`](../init.asm)) + `BDOS_BYTESLEFT` (`$E542`) +
   `BDOS_DTA` (`$E4C0`).
 - One new cell for the entry RR (needed for the `RR := RR + HL` write-back). A word
   suffices for realistic RR, but `FCB+33..35` is a 24-bit field: park **`RDBLK_RRSTART`
@@ -100,7 +100,7 @@ untouched.
   gap currently ends at `FAT_ALLOCHINT`=$E7FB word ⇒ $E7FD-$E7FF free). Document it as
   an RDBLK cell with per-call lifetime.
 
-### 3.2 Body (replaces the `push de … ld a,1 / ret` span at kernel.asm:1413-1453)
+### 3.2 Body (replaces the `push de … ld a,1 / ret` span at disk/kernel.asm@a8e11da:1413-1453)
 1. **Save the FCB pointer** (entry DE) — needed for RR write-back AND the IY return.
 2. **Record size** ← `FCB+14..15` word; `0 → 128` default (same normalisation as
    `bdos_rdblk` fat.asm rdb path). Store `RDBLK_RECSIZE`.

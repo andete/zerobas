@@ -109,8 +109,8 @@ HIMEM        = 0xFC4A
 #     $F676  $8001 / $8001   BASIC text base                     = TXTTAB ✅ kept
 #
 # 🎯 THE CORRECT ADDRESSES WERE ALREADY WRITTEN DOWN IN THIS REPO: basic/sysvars.inc
-# :1528 and docs/sysvar-rehoming-decisions.md:210 both name `MEMSIZ $F672` /
-# `STKTOP $F674` / `FRETOP $F69B`, and :918 gives the chain STREND $F6C6. This
+# (the `MEMSIZ`/`STKTOP`/`FRETOP` rows) and docs/sysvar-rehoming-decisions.md "❌ REJECT-GROUP — two, and the group argument is the whole reason" both name `MEMSIZ $F672` /
+# `STKTOP $F674` / `FRETOP $F69B`, and the `STREND` row gives the chain STREND $F6C6. This
 # file's hand copies never agreed with them and nothing compares the two -- the
 # founding shape of D-DUPSPAN2 §5.2. The old prose block disagreed even with the
 # code beside it (it said STREND $F692 above `STREND = 0xF693`).

@@ -15,9 +15,9 @@ are **worth**.
 
 | site | what it is |
 |---|---|
-| [`basic/initext.asm:127`](../basic/initext.asm) | `IYh` = slot id for `CALSLT` |
-| [`basic/subromcall.asm:49`](../basic/subromcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
-| [`sub/format.asm:76`](../sub/format.asm) | `IYh` = disk-ROM slot id |
+| [`basic/islands.asm try_init_slot`](../basic/islands.asm) | `IYh` = slot id for `CALSLT` |
+| [`basic/subromcall.asm subrom_call`](../basic/subromcall.asm) | `IYh` = sub-ROM slot id (`CALSLT` ABI) |
+| [`disk/driver.asm write_sector`](../disk/driver.asm) | `IYh` = disk-ROM slot id |
 
 All three are the **MSX inter-slot call ABI**, not register allocation. So `IY`
 is already spoken for on any path that reaches a BIOS or sub-ROM call, and `IX`
@@ -65,7 +65,7 @@ value has to stay in memory. Every main-region candidate but one fails it:
 | `mul_i` · `mul_carry` · `cas_wcnt` | 8 | state |
 | `scan_prim` | 6 | state |
 | `subslot_ok` | 4 | state |
-| **`mul_adig`** | **2** | ✅ the only convertible pair ([`float-arith.asm:827→844`](../basic/float-arith.asm), MAIN low) |
+| **`mul_adig`** | **2** | ✅ the only convertible pair ([`float-arith.asm fpm_outer→844`](../basic/float-arith.asm), MAIN low) |
 
 ## 5. Verdict
 

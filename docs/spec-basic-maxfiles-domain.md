@@ -62,7 +62,7 @@ So the item is **closeable**. This slice does not close it on that alone.
 
 The filed claim is a statement about a **domain** — "over-ceiling `MAXFILES`".
 The gate pins that domain at exactly **two** points, and both are on the same
-side of the same test. `ex_maxfiles` ([`basic/files.asm:1382`](../basic/files.asm:1382))
+side of the same test. `ex_maxfiles` ([`basic/program.asm ex_maxfiles`](../basic/program.asm))
 has **two** reject arms:
 
 ```
@@ -83,11 +83,11 @@ than all 7* ([[gpfi-wrongmode-grid-slice]]) and *measure the DENOMINATOR*.
 `get_byte_arg`. That matters and is the reason to expect an answer rather than a
 formality:
 
-* `get_byte_arg` ([`basic/interp.asm:1730`](../basic/interp.asm:1730)) is the
+* `get_byte_arg` ([`basic/interp.asm get_byte_arg`](../basic/interp.asm)) is the
   reference-faithful byte-argument path — `get_int16_checked` first (**ERR 6
   `Overflow`** outside int16), *then* the 0..255 test (ERR 5). `WIDTH`, `ON n`,
   `STRING$`, `SPACE$` and `CHR$` all go through it.
-* `eval` ([`basic/expr.asm:35`](../basic/expr.asm:35)) is documented as
+* `eval` ([`basic/expr.asm eval`](../basic/expr.asm)) is documented as
   *"unsigned 16-bit, low-word on overflow"* and has **no int16 stage at all**.
 
 If that documented wrap is what happens, then `MAXFILES=65536` **wraps to 0 and
@@ -169,7 +169,7 @@ until §2's measurement says what is wrong.
 
 ## 4. Doc debt this repairs — it CONTRADICTS the code today
 
-1. [`basic/files.asm:1366`](../basic/files.asm:1366) — the `ex_maxfiles` header
+1. [`basic/files.asm@2b08785:1366`](../basic/files.asm) — the `ex_maxfiles` header
    still reads *"A larger value is still a `syntax error` where the reference
    raises ERR 5 Illegal function call — the CLASS is wrong"*. Thirty lines below
    it, the code raises ERR 5. A header that contradicts its own body is worse

@@ -366,10 +366,10 @@ of each shape are unmeasured).
 | `PLAY "E"` — the control | *(no error)* | *(no error)* | *(no error)* | ✅ |
 
 **ERR 24 is `Missing operand`, and this tree already implements that rule three
-times over** — `LINE` ([`basic/graphics.asm:215`](../basic/graphics.asm:215)),
+times over** — `LINE` ([`basic/graphics.asm elg_second`](../basic/graphics.asm)),
 `SCREEN` (*"an argument list that ends where a value was required is Missing
 operand at all four such slots"*, `PROVENANCE.md`) and `TIME=`
-([`basic/time.asm:62`](../basic/time.asm:62)). **`PLAY` is the same class and
+([`basic/time.asm ex_time_assign`](../basic/time.asm)). **`PLAY` is the same class and
 does not.**
 
 🎯 **The divergence is TWO of `pl_syntax`'s four call sites, not four.** The

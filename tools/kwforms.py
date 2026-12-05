@@ -38,7 +38,7 @@ from __future__ import annotations
 # pattern is the set of keywords that must ALL appear; longer sets are tried first.
 # ⚠️ GROUNDED IN WHAT THIS TREE SHIPS, not in the MSX manual: every one below has a
 # handler here (the ON-traps are ex_on_key / ex_on_interval / ex_on_strig /
-# eos_common, basic/interp.asm:284).
+# eos_common, basic/str-engine.asm `req_comma`).
 COMPOSITES: tuple[tuple[frozenset[str], str], ...] = tuple(
     (frozenset(ws.split()), name) for ws, name in (
         ("ON ERROR GOTO",   "ON ERROR GOTO"),

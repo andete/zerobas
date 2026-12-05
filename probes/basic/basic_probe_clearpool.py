@@ -10,7 +10,7 @@ DOWN from a ceiling into `[FRETOP, C)` and variables/arrays grow UP to `ARYEND`;
 `heap_alloc` fails only when the two meet (sub/strheap.asm `ha_ok`). So the
 string area and the variable area are the same piece of memory, and `CLEAR`'s
 `<string-space>` argument is evaluated and **discarded**
-([`basic/clear.asm:61`](../basic/clear.asm:61)).
+([`basic/clear.asm ex_clear`](../basic/clear.asm)).
 
 The reference partitions them: `CLEAR n` sizes a string pool, and the
 `BIN$`/`FRE` slice already measured the headline contract exactly, to the byte
@@ -66,7 +66,7 @@ whole file exists to avoid, so each case is now a LIST of short lines with the
 exactly this; the warning was read and walked into anyway.
 
 Message CASE is folded before comparison (the documented two-spelling split,
-basic/arrays.asm:44).
+basic/arrays.asm@b4d0c6f:44).
 """
 from __future__ import annotations
 import argparse, os, sys

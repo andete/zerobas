@@ -124,7 +124,7 @@ which Joost directed and which supersedes this document's relocation plan.
   and cannot move. Only the BODY can.**
   **What actually reaches the disk ROM is the standard MSX hook**: `H_NAME $FDF9`,
   `H_KILL $FDFE`, `H_COPY $FE08`, `H_FILE $FE7B` (`basic/sysvars.inc`), claimed by
-  `disk/kernel.asm` and called through by `chan_gate` (`basic/files.asm:84`), which
+  `disk/kernel.asm` and called through by `chan_gate` (`basic/files.asm chan_gate`), which
   raises ERR 5 when the cell is an unclaimed bare `ret` — exactly the diskless
   reading above. **Today the hook is only a PRESENCE TEST (`hk_present`) with the
   body still in main page 1**, so the move is: point the hook at the real body in

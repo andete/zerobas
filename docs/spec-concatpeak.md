@@ -11,7 +11,7 @@ found on the way and is filed, not fixed (§7).
 *"zerobas exhausts a `CLEAR 100` string pool where both references cope"*:
 
 > `str_concat` snapshots **BOTH** operands
-> (`basic/str-engine.asm:1435`), so `X$+X$` is 20+20 transient over the 40 B
+> (`basic/str-engine.asm ev_f_instr`), so `X$+X$` is 20+20 transient over the 40 B
 > result.
 
 🔴 **Three things wrong with that, and acting on it would have edited the wrong
@@ -22,7 +22,7 @@ verb:**
    operands (`efi_dup_a` / the `bT` snapshot), which is presumably how the claim
    arose. It is not concatenation.
 3. Concatenation is **`str_concat_tail`**
-   ([basic/str-engine.asm:426](../basic/str-engine.asm)), and it snapshots
+   ([basic/str-engine.asm `str_concat_tail`](../basic/str-engine.asm)), and it snapshots
    **operand 1 only** — operand 2 is passed straight through as `SH_SRC` and
    never copied.
 
@@ -32,7 +32,7 @@ keeps moving is a claim with a shelf life.
 
 ## 2. The real mechanism
 
-`sh_append` ([sub/strheap.asm:1309](../sub/strheap.asm)) — op 2, the concat
+`sh_append` ([sub/strheap.asm `sh_append`](../sub/strheap.asm)) — op 2, the concat
 accumulator step — **never appends in place.** For any non-empty total it:
 
 ```

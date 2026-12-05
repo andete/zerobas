@@ -35,7 +35,7 @@
       we'd use the plain stack we wouldn't need a dedicated region."* Correct,
       and the record supports it more strongly than the question assumed.
       🔴 **WE MEASURED THE REFERENCE AND THEN DID SOMETHING ELSE.**
-      `docs/spec-basic-graphics-g5.md:131` (D3, SIGNED OFF) records, measured:
+      `docs/spec-basic-graphics-g5.md "4. The fill engine (own-design) — recommended shape"` (D3, SIGNED OFF) records, measured:
       *"its stack grows down from `STKTOP` and only overflows under
       pathologically tight memory (box + ~73 full-height parallel channels
       completes at normal HIMEM and down to himem=`$8800`; only himem=`$8500`

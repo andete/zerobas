@@ -140,10 +140,10 @@ and R5 (§4) are still open.
 
 | # | slice | main B | slice-specific conditions (from the refuter) |
 |---|---|---|---|
-| A1 | **C3** dead C-BIOS strings, lower `BASIC_ORG` | 173 | Sweep the base literal in `probes/disk/bas_tokenise.py:53` (and teach `check_wall_literals` the alias). Run `make repack-boot` (cold boot + `PRINT 12+34`) and `make patches` / `patch-freshness-check`. |
+| A1 | **C3** dead C-BIOS strings, lower `BASIC_ORG` | 173 | Sweep the base literal in `probes/disk/bas_tokenise.py@9034bc7:53` (and teach `check_wall_literals` the alias). Run `make repack-boot` (cold boot + `PRINT 12+34`) and `make patches` / `patch-freshness-check`. |
 | A2 | **DT-3** data into islands | 124 | Watch the rows: Break in N, RENUM, FORMAT menu, LOG, the `$FF` function arg table. Watch that island data is invisible to a page-0 tenant (none reads it today: assert that). |
 | A3 | **DT-2** error tables into islands | 63 | Run `switch-build-check` (CLEARPOOL=0). Any ERROR n / FPERR raise row. |
-| A4 | **C2-GAP1** islands 3/4 | 53 | `tools/build_mainrom.py` must REFUSE `tape_end > $0CC9` and island-4 top > `TAPE_BODY_LO`; the non-zero-overlap check alone misses zero bytes. Record that it takes C-BIOS's "wrong jumper" NOP slide at `$0CC9–$0CF1`. Fix `keytrap.asm:51`, `main.asm:251-253`, `rom-region-structure-review.md:59`, TODO lever-B note. |
+| A4 | **C2-GAP1** islands 3/4 | 53 | `tools/build_mainrom.py` must REFUSE `tape_end > $0CC9` and island-4 top > `TAPE_BODY_LO`; the non-zero-overlap check alone misses zero bytes. Record that it takes C-BIOS's "wrong jumper" NOP slide at `$0CC9–$0CF1`. Fix `basic/keytrap.asm@9034bc7:51`, `main.asm __MEAS_LOW_END`, `rom-region-structure-review.md "0.1 Three apparatus errors found and fixed *during* the review"`, TODO lever-B note. |
 
 After phase A: about **413 B** free (page 1 + low combined).
 
@@ -171,7 +171,7 @@ After phase B: about **740 B**, before overlaps.
 - C-1 **C6** (sample of step 13), after its fix (`ei` after chan_gate in
   `dsk_core`, 1 B low): it frees sub p1 +47.
 - C-2 then **SBH-1** (77 B; record or fix the pending-DSKIO-after-APPEND
-  difference, ~3 B sub; fix `fiawalked-body.inc:10`, `fatprim.asm:74`,
+  difference, ~3 B sub; fix `basic/fiawalked-body.inc@9034bc7:10`, `fatprim.asm fatprim_tenant`,
   `spec-eviction-g7-space.md` §4, `spec-basic-append-missing-refuse.md` F1,
   a TODO.md entry that no longer resolves -- its line citation had rotted; 2026-12-05).
 - ✅ **C-3 C5-LOW DONE 2026-10-12** -- +90 B main (low region 0 -> 47 B, page 1

@@ -3858,7 +3858,7 @@ rdrnd_ex:
 ;       (init.asm did page0_ram_in), so we page the main BIOS ROM back in from EXPTBL[0].
 ;   (ii) cursor-home: CSRY ($F3DC) := 1, CSRX ($F3DD) := 1 (documented work-area sysvars).
 ; STAY-DI (OI-3 §5.3): the caller (init.asm) holds DI across the whole page-0-RAM handoff
-; until MSXDOS.SYS is entered (init.asm:294); we restore page 0 but do NOT `ei` here, to
+; until MSXDOS.SYS is entered (init.asm `init`); we restore page 0 but do NOT `ei` here, to
 ; avoid an interrupt firing mid-handoff while $0038 is not yet the BIOS handler.
 ; MUST preserve IX = $F195 (DRVA_DPB, required into MSXDOS.SYS, §8.31/M18) -- FILVRM does
 ; not contractually preserve IX -> push/pop guards it.
@@ -4893,7 +4893,7 @@ wf_count:
 ; WRBLK_REC (24-bit). M29 (tier2-m29-wrblk-position-cursor-spec.md): keeps an
 ; incremental cursor (WRBLK_CURVALID/WRBLK_CURSEC) across calls within one
 ; wrblk_body invocation instead of re-fat_open-ing and re-walking from the head
-; every time -- WRBLK_REC is strictly non-decreasing per call (kernel.asm:884),
+; every time -- WRBLK_REC is strictly non-decreasing per call (kernel.asm `wrblk_loop`),
 ; so the target sector-in-file is always >= the cursor's last position. First
 ; call this wrblk_body invocation (or any call once positioned) still walks
 ; forward via wrblk_read_or_extend_sector exactly as the old from-head walk did;

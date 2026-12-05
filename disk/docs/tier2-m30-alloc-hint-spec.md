@@ -14,7 +14,7 @@ to the CF-3300 oracle — see §4). No stock code read.
 
 ## 1. The defect — and its true (CPU-only) shape
 
-`fat_alloc_cluster` (fat.asm:391) restarts its free-cluster scan at **cluster 2 on
+`fat_alloc_cluster` (basic/fat-prim-body.inc `fat_alloc_cluster`) restarts its free-cluster scan at **cluster 2 on
 every call**. N allocations in one operation (a WRBLK past-EOF extend, a long WRSEQ)
 each re-scan 2..(first-free), so the operation is O(N²) in **FAT-entry tests**.
 
@@ -55,9 +55,9 @@ stock's allocation order. **That surface does not exist here**, because of two f
 established by reading every FAT-mutation site:
 
 **(i) The complete free-site map (only two, both simple chain-free loops):**
-- `wrblk_shrink` freeloop — kernel.asm:1368 (`de=0`; `fat_write_fat_entry`).
-- `$13` DELETE `fdel_body` loop — kernel.asm:2313 (`de=0`; `fat_write_fat_entry`).
-- `$16` create "truncate-if-exists" **orphans** the old chain (fat.asm:791-792,
+- `wrblk_shrink` freeloop — kernel.asm `wshrink_freeloop` (`de=0`; `fat_write_fat_entry`).
+- `$13` DELETE `fdel_body` loop — kernel.asm `fdel_body` (`de=0`; `fat_write_fat_entry`).
+- `$16` create "truncate-if-exists" **orphans** the old chain (disk/fat.asm@8d97208:791-792,
   documented divergence) — it frees **nothing**.
 
 **(ii) No single BDOS operation both frees-a-low-cluster and then allocates:**
@@ -95,9 +95,9 @@ confirm `fat_mount` is called exactly once per operation and always precedes
 `fat_alloc_cluster`; it is — no code path re-mounts mid-allocation.)
 
 ### 3.3 `fat_alloc_cluster` — scan from the hint, advance on success
-Two edits to fat.asm:391:
-- Replace the scan seed `ld hl, 2` (fat.asm:397) with `ld hl, (FAT_ALLOCHINT)`.
-- At `fac_found` (fat.asm:419), after the cluster is claimed and before `ret`, set
+Two edits to basic/fat-prim-body.inc `fat_alloc_cluster`:
+- Replace the scan seed `ld hl, 2` (basic/fat-prim-body.inc `fat_alloc_cluster`) with `ld hl, (FAT_ALLOCHINT)`.
+- At `fac_found` (disk/fat.asm@8d97208:419), after the cluster is claimed and before `ret`, set
   `FAT_ALLOCHINT := cluster + 1` (the claimed cluster is in HL there).
 
 Nothing else changes: the FAT-sector cache (`FAT_WRTMP2`), straddle handling, EOC

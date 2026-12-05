@@ -106,14 +106,14 @@
         the RAM map and a FULL gate; ROM room (16 B usable today).
       🔍 **THE SECTOR_BUF AUDIT (2026-12-02, a read-only agent over disk/*.asm + basic/fat-prim-body.inc + pageenv.asm).**
         SECTOR_BUF ($ED95, = FAT_DBUF / FSECTOR_BUF) is NOT a data-only buffer. Besides file data it takes: the
-        mount's FAT / boot sector (fat_geom_read, kernel.asm:276-289, on every fat_mount the 2 s skip misses --
+        mount's FAT / boot sector (fat_geom_read, disk/kernel.asm@f523f45:276-289, on every fat_mount the 2 s skip misses --
         FOPEN, SFIRST/SNEXT, FMAKE, FSIZE, FREN, FDEL, GETALLOC, RDRND/WRRND, and via mnt_if RDBLK / RDSEQ / WRBLK /
         WRSEQ / FCLOSE); directory sectors (fat_find ff_secloop, dirscan_match, fr_entry, fren_wild, fdel_relocate,
         cr_chkdir); SFIRST's DTA scratch (dsm_p1_pre); the FAT read-back verify (img_wr from img_flush: FCLOSE,
-        DSKRST, every random call's end, FDEL, the img_inval callers); RDABS's page-1 bounce (driver.asm:43-59);
+        DSKRST, every random call's end, FDEL, the img_inval callers); RDABS's page-1 bounce (driver.asm `dskio_next`);
         BASENT's trampoline (bb_mark). Cache assumptions on it: DBUF_TAG (srd_load), WRBLK's delta-0 sector, WRRND's
         patched sector, fr_entry's FAT_DIRSEC skip, dpb_boot_b, hdl_direct (BASIC); DRVTBL+7 PUBLISHES $ED95 to outside
-        code (init.asm:815). The FCLOSE order matters: cr_chkdir reads the directory into it BEFORE fdu_write.
+        code (init.asm `drvtbl_tmpl`). The FCLOSE order matters: cr_chkdir reads the directory into it BEFORE fdu_write.
         So two designs: (1) the dirty sector stays in SECTOR_BUF -- every non-data user above moves to FAT_MBUF or
         flushes first: ~15 routines, ROM the disk ROM does not have (16 B usable); (2) a DEDICATED 512 B buffer at
         the CF-3300's third span $EF95..$F194 -- small code, but our cells live there ($EFA7.. FCH_RECLENS, GP_RECNO

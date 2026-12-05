@@ -77,7 +77,7 @@ name/value axis is settled by exactly two rows (`SWAP ,B`, `SCREEN2:DRAW`).
 three. It is **0 / 0 / 2** — a valid statement that both references complete and
 zerobas refuses.
 
-`basic/screen.asm:294` says so in its own comment: `jp stmt_error` for
+`basic/program.asm ex_key` says so in its own comment: `jp stmt_error` for
 *"KEY <n>,\"str\" / KEY LIST unsupported"*. `ex_key` implements `KEY ON`,
 `KEY OFF` and the T3 `KEY(n)` arming form, and nothing else. `KEY LIST` is
 **0 / 0 / 2** too.

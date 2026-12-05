@@ -295,8 +295,8 @@ disk ROM holds `ld a,(nn)` there, which does not return — so `$1112` can only 
 main page 1 was mapped and main's bytes ran.
 
 🔴 **AND THIS FALSIFIES A FILED CLAIM THAT IS CURRENTLY BLOCKING A VERB.** Four
-sites say *"DE — a register CALSLT does not preserve"* (`disk/kernel.asm:2138`
-and `:2251`, `basic/strvar.asm:344` and `:395`), and `hook_tab` routes `H_MKI` at
+sites say *"DE — a register CALSLT does not preserve"* (`disk/kernel.asm hk_mkfloat`
+and `:2251`, `basic/strvar.asm str_mkf` and `mkf_have`), and `hook_tab` routes `H_MKI` at
 `hk_present` instead of a real disk-side body **because of it**. DE was measured
 preserved on both legs. Correcting those four sites, and revisiting whether
 `MKI$` can now move, is its own slice.
@@ -490,7 +490,7 @@ He is right, and it follows that with a foreign cartridge present **its** Disk
 BASIC is what claims the hooks and what runs, whichever ROM our FAT sits in. That
 is ordinary MSX behaviour, not a loss. So "interop with a DSKIO-only disk ROM"
 describes hardware that does not exist and is NOT a reason to keep the FAT in
-BASIC. `basic/fat.asm:11`'s *"disk-ROM-INDEPENDENT"* and the relocation spec's
+BASIC. `basic/fat.asm@f318814:11`'s *"disk-ROM-INDEPENDENT"* and the relocation spec's
 *"the NECESSARY PRICE of the universal sector interface"* both rest on it and are
 overstated; correcting them is a filed, separate item awaiting Joost.
 🎯 **WHAT DOES STILL BEAR ON IT** is the charter, and only for OUR OWN primary

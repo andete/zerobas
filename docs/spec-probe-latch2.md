@@ -271,7 +271,7 @@ predecessor 10 spaces; fire at `k = 4`, where `HL = $FC17` and `inc hl` wraps.
 small emulated interval, up to a bounded number of attempts, and only then
 injects anyway.
 
-⚠️ **The bound is load-bearing, not decoration.** `omsx_repl.py:133` records a
+⚠️ **The bound is load-bearing, not decoration.** `probes/lib/omsx_repl.py@07e9c0a:133` records a
 standing contract: during a cassette LOAD/SAVE the harness keeps injecting for
 10–30 emulated seconds while the machine is *not* reading the keyboard, and each
 `__key` **overwrites whatever is still pending**. An unbounded wait would convert

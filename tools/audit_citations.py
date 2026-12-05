@@ -382,7 +382,7 @@ def listing_selftest_failures():
 #     commits carry a hex-byte run and checks 1 and 5 flag 0 of them, one of them
 #     in disk/kernel.asm which check 1 has scanned since day one (§2.1);
 #   * and it is still undecidable, by proof rather than by threshold. On
-#     tier2-a3-spec.md:20 the remediation KEPT the row's leading three bytes
+#     tier2-a3-spec.md "Why (located root cause, §8.77 + 2026-06-26 stock comparison)" the remediation KEPT the row's leading three bytes
 #     byte-for-byte and removed only the mnemonics that decoded the target
 #     routine's body. Offender and hand-reviewed innocent are lexically identical
 #     in the hex run, so no line rule can separate them (§2.2);
@@ -390,7 +390,7 @@ def listing_selftest_failures():
 #     read and KEPT by the 2026-07-07 sweep; 2 of them are in this tool's own
 #     governance documents (§2.3);
 #   * allowed-sources.md forbids proprietary bytes "read as anything other than an
-#     oracle" -- provenance, not text. clean-room-audit.md:508 adjudicates a
+#     oracle" -- provenance, not text. clean-room-audit.md "2026-07-04 — disk, paper trail, WHOLE-TARGET — ⚠→✅ 1 break found + remediated same-pass (at 5712775, fix rides the consolidation commit)" adjudicates a
 #     5-byte hex run as legal because it was OBSERVED output (§2.4);
 #   * and the lexical class cannot even tell hex from decimal: "10, 20, 30, 40"
 #     is a run of hex byte pairs (§2.5).

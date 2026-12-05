@@ -40,18 +40,18 @@ past blanks and keeps them unless it actually consumes what it finds.
 ## 1. The sites
 
 All four are in the **sub-ROM**, page 0. `basic/tokenise.inc` is `include`d by
-[`sub/sub.asm:262`](../sub/sub.asm:262) **and by nothing else** — the whole
+[`sub/sub.asm sis_spin`](../sub/sub.asm) **and by nothing else** — the whole
 tokeniser body was evicted there in subrom wave 2 — so this slice does not touch
 the main ROM at all. See §6.1 for the assertion that makes that checkable rather
 than asserted.
 
 | # | site | file |
 |---|---|---|
-| S1 | the `'.'`-led entry (`.5`), which looks exactly one char past the dot | [`basic/tokenise.inc:68`](../basic/tokenise.inc:68) |
-| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | [`sub/tkfloat.asm:175`](../sub/tkfloat.asm:175) |
-| S3 | the `'.'` test between the two digit runs | [`sub/tkfloat.asm:61`](../sub/tkfloat.asm:61) |
-| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | [`sub/tkfloat.asm:243`](../sub/tkfloat.asm:243) |
-| S5 | `tkf_try_suffix` — `!` / `#` / `%` | [`sub/tkfloat.asm:397`](../sub/tkfloat.asm:397) |
+| S1 | the `'.'`-led entry (`.5`), which looks exactly one char past the dot | [`basic/tokenise.inc tk_namedig`](../basic/tokenise.inc) |
+| S2 | `tkf_scan_digits` — the mantissa digit runs, integer and fractional | [`sub/tkfloat.asm tkf_overflow`](../sub/tkfloat.asm) |
+| S3 | the `'.'` test between the two digit runs | [`sub/tkfloat.asm tk_float`](../sub/tkfloat.asm) |
+| S4 | `tkf_try_exponent` — the marker, the sign, and the exponent's own digits | [`sub/tkfloat.asm tksd_stop`](../sub/tkfloat.asm) |
+| S5 | `tkf_try_suffix` — `!` / `#` / `%` | [`sub/tkfloat.asm tke_go`](../sub/tkfloat.asm) |
 
 ⚠️ **S1 is in the other file and a fix aimed at `tk_float` cannot reach it.**
 `20 A=. 5` is 0.5 on both references; zerobas stores `.` verbatim, then a blank,
@@ -61,7 +61,7 @@ taken before `tk_float` is entered. This cell exists only because the battery
 asked about the entry as well as the scanner — the D-NOTOPEN2 lesson, where 3 of
 7 rows gave a different answer than all 7.
 
-`tk_hex` ([`basic/tokenise.inc:440`](../basic/tokenise.inc:440)) is **not** a
+`tk_hex` ([`basic/tokenise.inc@4c2831f:440`](../basic/tokenise.inc)) is **not** a
 site: measured, it does not skip, for `&H` *and* for `&O` (§2, R-D5).
 
 ---
@@ -203,7 +203,7 @@ tail, which is *smaller* than the three it replaced.
 
 **Estimate was ≈ 55 B, all in sub-ROM page 0, which had 4057 B free** (measured from
 `build/sub.rom`'s `$FF` tail — the sub-ROM pads with `$FF`, so a trailing-zero
-scan reports 0 and is wrong, [`docs/rom-region-structure-review.md:32`](rom-region-structure-review.md:32)).
+scan reports 0 and is wrong, [`docs/rom-region-structure-review.md "0. The instrument, and its own control"`](rom-region-structure-review.md)).
 
 ⚠️ **The space warning in the handoff does not apply to this slice, and the check
 that says so is free**: main page 1 is at 8 B and the low region at 23 B, but
@@ -229,7 +229,7 @@ The reference **consumes** a marker and sign that turn out not to introduce an
 exponent, and the mere presence of the marker forces the literal to single
 precision. zerobas rolls back and leaves the `E` for the ordinary tokeniser —
 own-design, and its header
-([`sub/tkfloat.asm:230`](../sub/tkfloat.asm:230)) says in as many words that it is
+([`sub/tkfloat.asm tksd_advance`](../sub/tkfloat.asm)) says in as many words that it is
 own-design rather than oracle-pinned. **Both rows carry no blank at all**, which
 is what makes this a separate defect and not this one; attributing it here would
 be the D-MFDOM trap of closing an item on a measurement belonging to another.
@@ -313,7 +313,7 @@ which is why each was chosen to produce a reading *no other knife produces*.
 | `build/basic-reloc.rom`, `build/zerobas-main-eu.rom` | **byte-identical to HEAD** — this slice edits no main-ROM input |
 | `make basic-reloc` dead-code gate | 0/0 both builds |
 | `make lnblank-acceptance` | all `lit-` entries **retired from `KNOWN_DIVERGE`**; `dec` battery green except the §5.1 pins |
-| `make linemax-acceptance` | 60/60 — ⚠️ **the one to watch**: its `tok`/`bnd` batteries measure crunch expansion byte-for-byte, and joining `1 0` shortens a body while `1 #` (integer→double) *lengthens* one. Its payload comment ([`basic_probe_linemax.py:139`](../probes/basic/basic_probe_linemax.py:139)) was already rewritten once by D-LNBLANK; re-read it before calling a red row a regression |
+| `make linemax-acceptance` | 60/60 — ⚠️ **the one to watch**: its `tok`/`bnd` batteries measure crunch expansion byte-for-byte, and joining `1 0` shortens a body while `1 #` (integer→double) *lengthens* one. Its payload comment ([`probes/basic/basic_probe_linemax.py@ab271b9:139`](../probes/basic/basic_probe_linemax.py)) was already rewritten once by D-LNBLANK; re-read it before calling a red row a regression |
 | `make unit-test` | 55/55 |
 | the rest of the corpus | `badfnum` 93 · `lof` 45 · `chancost` 53 (allowlist empty) · `diskbasic` 34/34 · `bdos` 12/12 · `fat-error` 8/8+dir · `error-trap` · `abort` 49/49 · `stop-trap` · `arrdim` 73/73 · `clearpool` 52/52 · `array` 149/151 (the two standing rows confirmed **by name**: `ifc.instr.zero`, `ifc.instr.neg`) |
 

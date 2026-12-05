@@ -378,7 +378,7 @@ raise_now:
 ; listed 24 before LOCATE needed it. Homed HERE (low region) and not beside the
 ; table for the same reason err_too_complex and LOCATE's err_missing_operand are:
 ; bytes inserted next to err_msgtab push page 1's dense forward `jr`s out of
-; reach (basic/missing.asm:70).
+; reach (basic/missing.asm `mot_go`).
 ; C5-LOW (2026-10-12): err_out_of_str is GONE too -- ERR 14 is sub-hosted
 ; (em_out_of_str) on BOTH switch settings, so CLEARPOOL=0's old
 ; `Unprintable error` hole for ERR 14 closes with it.
@@ -1709,7 +1709,7 @@ ems_close:
                 ; factor, via ev_f_missop), a clean parse means a real numeric
                 ; RHS -> ERR 13, and the $DD landmark means nothing parsed ->
                 ; ERR 2. It is what already makes `A$=` and `A$=+` read 24, and
-                ; files.asm:724 records that a THIRD entry point costs nothing:
+                ; files.asm `dev_crt` records that a THIRD entry point costs nothing:
                 ; each caller pops its own saved words and enters the tail.
                 ; ~~`jp nc` here cost +1 B over the `jr`~~ 🟢 D-CARVE6
                 ; (2026-09-08): it IS the `jr` now. The extra byte was paid
@@ -1803,9 +1803,9 @@ mo_oom:
 ; [n][m] and enters els_tc_common at statement-handler depth, exactly as
 ; els_typecheck pops its dest key and elas_typecheck pops [OFFSET].
 ; ⚠️ THE POPS ARE KEPT DELIBERATELY, AND TWO RECORDS DISAGREE ABOUT WHETHER THEY
-; ARE NEEDED. files.asm:732 says raise_error's own `ld sp,(SAVSTK)` discards
+; ARE NEEDED. files.asm `dev_crt` says raise_error's own `ld sp,(SAVSTK)` discards
 ; whatever is left, and the code agrees -- the trap arm resets SP at
-; interp.asm:1022 and the abort arm through fre_abort_low (interp.asm:1731,
+; interp.asm `raise_error_hl` and the abort arm through fre_abort_low (interp.asm `get_vram_arg`,
 ; citing 4d35b6d / docs/spec-basic-abort-depth.md). The
 ; abort-chain-returns-into-caller note says the opposite, and it predates that
 ; fix. Popping is correct under BOTH readings and costs 2 B, so this does not

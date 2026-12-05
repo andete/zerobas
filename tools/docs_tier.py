@@ -41,7 +41,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # the units that read prose (measured; see the docstring). tiers-md-check is a POSTCHECK in run_gates.
 DOCS_UNITS = ("basic-reloc", "wall-assertion-check", "ram-map-check", "size-check", "session-path-check",
-              "tracked-inputs-check", "todo-citation-check", "todo-marker-check", "todo-items-check",
+              "tracked-inputs-check", "todo-citation-check", "line-citation-check", "todo-marker-check", "todo-items-check",
               "filed-pin-check", "bios-spec-index-check", "kw-spec-index-check", "tiers-md-check")
 # selftest-check runs ~90 scripts' --selftest (~3.5 min); the audit found ONE that reads prose. run_gates --docs
 # keeps selftest-check and limits it to these (ZEROBAS_SELFTEST_ONLY, tools/check_selftests.py).
@@ -52,7 +52,7 @@ AUDITED = frozenset("""basic-reloc kwidx-check deps-check subrom-abi-check diskr
 cbios-abi-check rom-parts-check subrom-closure-check unit-test deadcode wall-assertion-check ram-claim-check
 ram-map-check pin-check build-assert-check needle-case-check redundant-load-check stubinl-check rowshape-check
 injector-check dead-alias-check alias-order-check size-check hostkill-check session-path-check temp-root-check
-tracked-inputs-check todo-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check
+tracked-inputs-check todo-citation-check line-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check
 chokepoint-check wall-literal-check filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check
 spec-rules-check spec-live shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check preflight-check latch-check diskdep-check switch-build-check patch-freshness-check refcache-check

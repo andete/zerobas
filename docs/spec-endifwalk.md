@@ -58,13 +58,13 @@ class — the sweep reports 4 spans it previously could not:
 
 ### 3.1 `skip_to_eol` / `ste_done` — verified, and deleted
 
-It survived the **G4 line-editor eviction as a second copy**. `sub/lineedit.asm:738`
+It survived the **G4 line-editor eviction as a second copy**. `sub/lineedit.asm skip_to_eol`
 defines its own `skip_to_eol`/`ste_done` and holds **all eight** real callers
 (`:157 :329 :566 :650 :743 :941 :1013 :1100`). Walking `basic/main.asm`'s entire
 50-file closure finds **exactly one** mention of the name:
 
 ```
-basic/interp.asm:1675: jr      skip_to_eol
+basic/interp.asm `tok_skip_to`: jr      skip_to_eol
 ```
 
 — which was **inside the routine's own body**. A self-loop is not a caller.
@@ -88,7 +88,7 @@ invented a fallthrough into `skip_to_eol`, keeping an 11 B dead routine
 ### 4.1 `fat_delete` — the same shape again, another 5 B
 
 `basic/fat.asm` is in the **main** closure only; `basic/fat-delete-body.inc` and
-both callers (`sub/dirverb.asm:128`, `sub/fatprim.asm:205`) are in the **sub**
+both callers (`sub/dirverb.asm@e772b13:128`, `sub/fatprim.asm@e772b13:205`) are in the **sub**
 closure only. Main's copy is the thirteenth *uniform resident shim*
 (`ld a,DISKOP_SEL_FAT_DELETE / jp fatprim_bounce`) — and it had no caller.
 

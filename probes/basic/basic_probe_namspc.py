@@ -228,7 +228,7 @@ CASES = [
     # === 7. 🔴 WHAT THE JOIN COSTS — the ONE construct it takes away ========
     # `AS` is NOT in `basic/kwtable.inc` and is NOT a token: `ex_field` reads it
     # as the two literal characters 'A','S' after a full `eval` of the width
-    # (basic/field.asm:272). So a NAME as the width is followed by bare letters,
+    # (basic/field.asm@f0b688d:272). So a NAME as the width is followed by bare letters,
     # and a name scan that skips spaces must swallow them.
     # 🎯 AND THE REFERENCE DOES EXACTLY THAT -- IT REFUSES THE PROGRAM. Measured
     # on the CF-3300: `FIELD#1,10 AS A$(1)` is OK and `FIELD#1,N AS A$(1)` is
@@ -246,7 +246,7 @@ CASES = [
     # NO SPACE anywhere in the reference below: `B$` is spelled contiguously and
     # is simply the wrong TYPE for a field width. The CF-3300 answers `Type
     # mismatch`; zerobas answers `OK`, because `ex_field`'s `call eval`
-    # (basic/field.asm:270) never checks what the width evaluates TO. That is
+    # (basic/field.asm@f0b688d:270) never checks what the width evaluates TO. That is
     # what makes `z.fldvar`'s residual gap an ERROR-CLASS defect in FIELD rather
     # than a name-scan one, and it is a MEASUREMENT rather than an argument
     # ([[row-with-two-candidate-causes]]).
@@ -601,7 +601,7 @@ CASES = [
     #              this slice collapsed onto `dev_cmp`)
     #
     # 🎯 AND THE SECOND VERB IS WHAT MAKES THE ROW A READING RATHER THAN A
-    # ROUND TRIP. `do_kill` (basic/files.asm:1327) goes STRAIGHT to
+    # ROUND TRIP. `do_kill` (basic/files.asm@3704e24:1327) goes STRAIGHT to
     # `parse_disk_fcb` -- no device dispatch at all -- so it sees the true
     # filename whatever the dispatch did to the first verb's copy of it. A row
     # that both WROTE and READ through the dispatch would corrupt the name
@@ -686,7 +686,7 @@ CASES = [
 
     # === D-FNEXPR2: IS `RUN` REALLY AMBIGUOUS? ===============================
     # TODO.md and docs/spec-basic-fnexpr.md §2 both name `RUN`'s bare-RUN
-    # fallthrough (basic/cload.asm:185) as "genuinely ambiguous with
+    # fallthrough (basic/cload.asm@227a1d3:185) as "genuinely ambiguous with
     # RUN <lineno>" and price it as a probable DECLINE. That is a claim about
     # the TOKEN STREAM, and this project has an instrument for claims about the
     # token stream -- the `t.*` rows, which read the STORED LINE BYTES rather
@@ -836,7 +836,7 @@ SITE_CONTROL = {
 
 # --- DEFERRED: measured, printed, NEVER scored ------------------------------
 # 🔴 THE TWO `FIELD` ROWS ARE A DIVERGENCE THIS SLICE CANNOT CLOSE, AND THE
-# ROW THAT SAYS SO HAS NO SPACE IN IT. `ex_field` (basic/field.asm:270) `eval`s
+# ROW THAT SAYS SO HAS NO SPACE IN IT. `ex_field` (basic/field.asm@1e62f69:270) `eval`s
 # its width and never checks the TYPE of the result, so `FIELD#1,B$ AS A$(1)`
 # -- contiguous, no space anywhere -- is `OK` here and `Type mismatch` on the
 # CF-3300 (`z.fldstr`). Once the name scan joins `N AS A$(1)` the same way the
@@ -861,7 +861,7 @@ SITE_CONTROL = {
 # `File not found`. And a BLANK filespec is "no filespec at all" there -- it
 # lists the whole directory -- where here it is another `File not found`.
 # ⚠️ THE FIX BELONGS IN `parse_disk_fcb`, WHICH HAS ELEVEN CALL SITES
-# (basic/files.asm:768 names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
+# (basic/files.asm `dev_crt` names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
 # it is one routine serving every disk verb and a change there changes all of
 # them [[a-shared-tail-is-not-a-decision]]. The same forms have NOT been measured
 # on those verbs, and doing that is the next step -- not writing the check.
@@ -893,7 +893,7 @@ SITE_CONTROL = {
 
 # --- DEFERRED: measured, printed, NEVER scored ------------------------------
 # 🔴 THE TWO `FIELD` ROWS ARE A DIVERGENCE THIS SLICE CANNOT CLOSE, AND THE
-# ROW THAT SAYS SO HAS NO SPACE IN IT. `ex_field` (basic/field.asm:270) `eval`s
+# ROW THAT SAYS SO HAS NO SPACE IN IT. `ex_field` (basic/field.asm@f0b688d:270) `eval`s
 # its width and never checks the TYPE of the result, so `FIELD#1,B$ AS A$(1)`
 # -- contiguous, no space anywhere -- is `OK` here and `Type mismatch` on the
 # CF-3300 (`z.fldstr`). Once the name scan joins `N AS A$(1)` the same way the
@@ -918,7 +918,7 @@ SITE_CONTROL = {
 # `File not found`. And a BLANK filespec is "no filespec at all" there -- it
 # lists the whole directory -- where here it is another `File not found`.
 # ⚠️ THE FIX BELONGS IN `parse_disk_fcb`, WHICH HAS ELEVEN CALL SITES
-# (basic/files.asm:768 names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
+# (basic/files.asm `dev_crt` names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
 # it is one routine serving every disk verb and a change there changes all of
 # them [[a-shared-tail-is-not-a-decision]]. The same forms have NOT been measured
 # on those verbs, and doing that is the next step -- not writing the check.
@@ -1008,7 +1008,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 #     d.err24  Missing operand   Missing operand   Missing operand  <- the TABLE
 #     d.err2   Syntax error      Syntax error      Syntax error     <- CONTROL
 #
-# 🎯 `d.err24` IS WHAT SEPARATES THE TWO EXPLANATIONS: sub/errmsg.asm:231's
+# 🎯 `d.err24` IS WHAT SEPARATES THE TWO EXPLANATIONS: sub/errmsg.asm `em_missing_operand`'s
 # `em_missing_operand` is wired and reachable, so the old face was about which
 # CODE the verb raised, not about a missing message. So they are SCORED now.
 #
@@ -1131,7 +1131,7 @@ ERRORS = ("Syntax error", "Type mismatch", "Subscript out of range",
           # lets these rows stay an honest DEFERRED divergence instead of a
           # silence that looks like agreement.
           # 🟢 2026-09-05 (D-MISSOPMSG): "a THIRD wording zerobas does not
-          # produce here" is FALSIFIED -- sub/errmsg.asm:231 carries it and all
+          # produce here" is FALSIFIED -- sub/errmsg.asm `em_missing_operand` carries it and all
           # three machines now print `Missing operand` for these verbs, so the
           # rows are SCORED. The sentence above is kept because it is why the
           # name is in this list at all; only its tense is wrong.

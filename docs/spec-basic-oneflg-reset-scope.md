@@ -14,13 +14,13 @@ Owns filed defect (2) of [`docs/spec-basic-filechan-alloc.md`](spec-basic-filech
 `ONEFLG` ($E1CA) means *"execution is currently inside an `ON ERROR` handler with
 no intervening `RESUME`"*. `raise_error_hl` sets it to 1 when it takes the trap,
 and reads it to decide **trap vs forced abort**
-([`basic/interp.asm:872`](../basic/interp.asm:872)). It is written back to 0 at
+([`basic/interp.asm raise_error`](../basic/interp.asm)). It is written back to 0 at
 exactly four places today: `run_prog` (RUN,
-[`basic/program.asm:332`](../basic/program.asm:332)), cold `init`
-([`basic/interp.asm:65`](../basic/interp.asm:65)), `ON ERROR GOTO 0`
-([`basic/program.asm:2131`](../basic/program.asm:2131)) and the `RESUME` family
-([`basic/interp.asm:1299`](../basic/interp.asm:1299),
-[`:1166`](../basic/interp.asm:1339)).
+[`basic/program.asm run_prog`](../basic/program.asm)), cold `init`
+([`basic/interp.asm init`](../basic/interp.asm)), `ON ERROR GOTO 0`
+([`basic/program.asm ex_on_error`](../basic/program.asm)) and the `RESUME` family
+([`basic/interp.asm ex_resume`](../basic/interp.asm),
+[`:1166`](../basic/interp.asm)).
 
 **Nothing on the abort path clears it, and nothing on any run-termination path
 clears it.** So every re-entry that is not a fresh `RUN` — `GOTO <line>`,
@@ -83,7 +83,7 @@ which zerobas does not raise at all (§7, newly filed).
 
 * **"Clear at the prompt / at every direct line"** — falsified by c6 and c4b.
 * **"Clear at the run-loop exit"** — the `ENDFLAG` exit
-  ([`basic/program.asm:467`](../basic/program.asm:467)) is shared by `END` and
+  ([`basic/program.asm rp_trapchk`](../basic/program.asm)) is shared by `END` and
   the `STOP` statement, and c6 says those two must differ.
 * **"Clear at the run-loop exit gated on `CONTVALID`"** — this *does* reproduce
   every measured row, in 8 B at a single site, and it was the leading candidate.
@@ -100,7 +100,7 @@ lean 16 KB `basic.rom` stays byte-identical and **no label aliasing or call-site
 gating is needed** (contrast the S-FCH-2 trick).
 
 **Site A — the abort funnel**, `fre_abort_low`
-([`basic/arrays.asm:94`](../basic/arrays.asm:94), low region, repack-only
+([`basic/arrays.asm fre_abort_low`](../basic/arrays.asm), low region, repack-only
 wholesale). It already does `xor a` / `ld (PRDEST),a`; add one store:
 
 ```
@@ -113,7 +113,7 @@ wholesale). It already does `xor a` / `ld (PRDEST),a`; add one store:
 what c10 measures. Covers all ten `jp fre_abort_low` sites; the raisers that
 never set the flag store an already-0 value, which is a no-op.
 
-**Site B — `ex_end`** ([`basic/interp.asm:505`](../basic/interp.asm:505), page 1):
+**Site B — `ex_end`** ([`basic/interp.asm ex_end`](../basic/interp.asm), page 1):
 
 ```
 ex_end:
@@ -129,7 +129,7 @@ ex_end:
 ```
 
 **+3 B, page 1.** `ex_stop` does not come through here
-([`basic/interp.asm:384`](../basic/interp.asm:384) dispatches it separately), so
+([`basic/field.asm stmt_table`](../basic/field.asm) dispatches it separately), so
 the c6/c4b asymmetry is structural rather than a test.
 
 **Site C — falling off the end of the program** — 🔴 **DELETED 2026-07-31 by
@@ -145,7 +145,7 @@ and the new `e21_typed`/`e21_ctl_typed` pair holds down the absence of the
 clear. As filed, the site read:
 
 `rp_lp`'s `$0000`-link exit
-([`basic/program.asm:338`](../basic/program.asm:338), page 1). **AS-BUILT — 1 B
+([`basic/program.asm rp_lp`](../basic/program.asm), page 1). **AS-BUILT — 1 B
 cheaper than specced, and the reason is worth keeping:** the branch is taken
 exactly when `A` (which holds `d|e`) is zero, so the clear needs **no `xor a`
 and no out-of-line tail**:
@@ -166,7 +166,7 @@ rp_notend:
 **+5 B, page 1** (specced 6 with a `jr z,rp_endprog` + out-of-line tail — which
 would additionally have been a long-jump risk: a throwaway variant of this site
 that grew the run loop by 5 B in a different spot pushed an *unrelated* `jr` at
-[`basic/program.asm:550`](../basic/program.asm:550) out of range).
+[`basic/program.asm rp_break`](../basic/program.asm) out of range).
 
 ### 4.1 Wall accounting — AS-BUILT
 
@@ -256,7 +256,7 @@ so the whole error surface is the regression surface.
    difference: its handler line was also its last line).
 2. **`CONT` after a plain `END` must continue.** VG-8020 resumes at the
    statement after `END` (c7); zerobas reports `can't continue`. The comment at
-   [`basic/program.asm:683`](../basic/program.asm:683) asserts the opposite as
+   [`basic/program.asm@6ac2285:683`](../basic/program.asm) asserts the opposite as
    fact and is wrong — `END` records a resume point on the reference.
 
 Both are independent of this fix and neither is touched by it.

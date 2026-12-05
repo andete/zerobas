@@ -2,7 +2,7 @@
       Opened 2026-08-27 by D-WALLIT,
       [`docs/spec-wall-literals.md`](../../docs/spec-wall-literals.md) §3.1.
       `basic_probe_cas_verbs.py` had **two failing cases for an unknown number of
-      months** — it returns a correct `rc=1`, it is listed in `README.md:360`, and
+      months** — it returns a correct `rc=1`, it is listed in `README.md "Layout"`, and
       nothing ever ran it. The new `wall-literal-check` covers the CAUSE of that
       particular break (a stale address literal) but not the SHAPE: a probe outside
       every battery fails silently for any other reason too. **Two things are owed

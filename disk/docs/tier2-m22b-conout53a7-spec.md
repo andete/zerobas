@@ -100,7 +100,7 @@ Method: `callwatch` (region entry-PC sets, both machines) + `callseq --log 0x53A
 | fingerprint | `B` = entry low byte `$A7` | every call; same dispatcher rule as the M22a eleven |
 | inputs | **E = the character**; `C=$02`; `A=$00` observed | E walks `Sun 84-01-01`, CR/LF, `A`, `>` … char-for-char |
 | gating func | `$02` CONOUT only | all 400 region entries logged with `C=02`; funcs `$01/$06/$07/$08/$0B` dispatch to their own M22a entries |
-| stock-internal (NOT our ABI) | `$53A8` (CONIN-echo entry, `ret=$544C`; also stock's resident func-9/`$F1C9` output call, `B=$C9` there — no dispatcher fingerprint), `$5412/$5415` (per-char helper), `$541D-$542A` (INNOE), writers `$53D3`/`$53EA` | M22a spec §3 helper columns + this pass's func-9 writewatch (§5.5); provider-oracle-scope.md:1450 (the `$F1C9` body's `CALL $53A8`) |
+| stock-internal (NOT our ABI) | `$53A8` (CONIN-echo entry, `ret=$544C`; also stock's resident func-9/`$F1C9` output call, `B=$C9` there — no dispatcher fingerprint), `$5412/$5415` (per-char helper), `$541D-$542A` (INNOE), writers `$53D3`/`$53EA` | M22a spec §3 helper columns + this pass's func-9 writewatch (§5.5); provider-oracle-scope.md "8.28 NEXT GAP — the disk RESIDENT WORK AREA $F100-$F3FF is unbuilt on Tier-1" (the `$F1C9` body's `CALL $53A8`) |
 | dead-or-internal, unobserved | `$53F0–$5411`, `$542B–$543B` | never entered in any window; either straight-line interior or filler — irrelevant to ours (we implement contracts, not layouts) |
 
 Repro:

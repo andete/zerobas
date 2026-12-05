@@ -25,11 +25,11 @@
       ✅ **THE FLAG-CHANGING RULES ARE A MEASURED NEGATIVE, 2026-08-28 — the
       ~20 B ceiling is really 1 B, and sweeping it would have shipped SIX
       REGRESSIONS.** Every one of the six main-region `ld a,0` sites is
-      LOAD-BEARING: `cload.asm:777`/`:850` are `call cal_refill / ld a,0 /
-      jr nc` (xor clears the carry the branch tests), `float.asm:308`/`:351` are
+      LOAD-BEARING: `cload.asm ascii_load`/`fch_modes_ptr` are `call cal_refill / ld a,0 /
+      jr nc` (xor clears the carry the branch tests), `float.asm `flt_to_int16``/`basic/float.asm@fcf3d54:351` are
       16-bit NEGATES where the borrow from `sub l`/`sub e` must reach the
-      following `sbc` — and `program.asm:555`/`:1994` already said so in a
-      comment. Only the `djnz` at `cload.asm:376` converts: **1 B, taken**
+      following `sbc` — and `program.asm rp_notend`/`ex_for` already said so in a
+      comment. Only the `djnz` at `cload.asm err_verify` converts: **1 B, taken**
       (nothing reads `dec b`'s flags — `ccn_flag` opens `ld a,c / or a`).
       🔴 **AND THE SWEEP WAS REPORTING A DISHONEST 18.** It counted every
       `ld a,0` as a candidate. It now walks forward and rejects the site if any
@@ -44,14 +44,14 @@
       ✅ **MEASURED 2026-09-05 (D-PEEPINC), AND THE MAIN REGION YIELDS EXACTLY
       3 B — WHICH WERE TAKEN.** Main page 1 read **0 → 3 B free** (and sub page 1
       917 → 920). The census's own *"MAIN p1 12 B ceiling"* is 0 in practice:
-      all four sites it attributes there — [`basic/screen.asm`](../../basic/screen.asm:134)
-      and [`basic/traps.asm`](../../basic/traps.asm:272) ×3 — were ALREADY read and
+      all four sites it attributes there — [`basic/screen.asm`](../../basic/screen.asm)
+      and [`basic/traps.asm`](../../basic/traps.asm) ×3 — were ALREADY read and
       rejected, each carrying a 🔴 comment saying HL is live (the parse cursor in
       one, the entry byte `ss_write` stores to in the others).
       🔴 **AND THE CENSUS MIS-ATTRIBUTED THE ONE SITE THAT PAID.** A direct scan
       finds **17** sites in the main tree, not 4: twelve are in `.inc` bodies
       included ONLY into sub tenants (not a carve), and one —
-      [`basic/sv-tne.inc`](../../basic/sv-tne.inc:36) — is a SHARED body included into
+      [`basic/sv-tne.inc`](../../basic/sv-tne.inc) — is a SHARED body included into
       `sub/save.asm` **and** `basic/save.asm`, so its bytes are in main page 1
       too. The by-region table saw the sub include and filed it there. **The
       region of an `.inc` is its INCLUDE SITE, and a body can have two** — the
@@ -60,8 +60,8 @@
       🔬 **HL IS DEAD THERE, READ RATHER THAN ASSUMED**: `ld (TSV_PTR),hl` two
       instructions up has already stored it and the loop top reloads it. The
       hazard is that the after-form changes **A and Zf on return** where the
-      contract documents only CF — all three callers (`basic/save.asm:354`,
-      `basic/sv-tsb.inc:37`, `basic/sv-bsvcas.inc:43`) test CF alone and go
+      contract documents only CF — all three callers (`basic/save.asm@fcf3d54:354`,
+      `basic/sv-tsb.inc tsb_data`, `basic/sv-bsvcas.inc bsv_cas_open`) test CF alone and go
       straight into `call TAPOOF`. `unit-test` 59/59, `cassave-acceptance` green,
       battery 114/114.
       ⚠️ The remaining twelve are sub-only and stay unconverted: a sub byte is a

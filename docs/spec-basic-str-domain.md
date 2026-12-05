@@ -46,7 +46,7 @@ them were never measured before this probe existed.
 stage 1 accepts the whole int16 range **−32768..32767** and rejects only what
 falls outside it. It is *not* `|x| ≤ 32767`.
 
-This mattered because `get_byte_arg`'s own header (`basic/interp.asm:1718`) is
+This mattered because `get_byte_arg`'s own header (`basic/interp.asm eval_byte_arg`) is
 written in terms of `fac_to_int_strict`, documented as "FPERR set if
 |x| > 32767" — which would have made `−32768` an `Overflow` and put every
 existing caller off by one at that single value. **It does not.** The `bnd`
@@ -87,7 +87,7 @@ it must add.
 ## 3. The `MID$` STATEMENT is a second broken surface — newly found
 
 `MID$(a$,p[,m])=b$` is a different code path
-([`basic/str-engine.asm:995`](../basic/str-engine.asm:995)) from the `MID$`
+([`basic/str-engine.asm ex_mid_stmt`](../basic/str-engine.asm)) from the `MID$`
 function, with the same two numeric arguments and the same domain. **It was not
 in the roadmap item and it is broken in both possible ways:**
 
@@ -107,7 +107,7 @@ The first seven are wrong-error-code (`ON ERROR` sees the wrong `ERR`); the last
 two are silent wrong answers of exactly the D-MISS-2 kind. Leaving them would
 fix half a verb.
 
-⚠️ **Doc debt this exposes.** `basic/str-engine.asm:848` states the range errors
+⚠️ **Doc debt this exposes.** `basic/str-engine.asm sfm_reject2` states the range errors
 raise `stmt_error` because *"zerobas has no `Illegal function call`, D-3"*. That
 has not been true for a long time — `ASC("")` raises it, and the `ctl` battery
 proves it is reachable from evaluator depth. The comment is the reason the
@@ -130,7 +130,7 @@ tested instead of trusted, and it was **wrong**:
 | `INSTR(99999,A$,"b")` | **`Overflow`** | `illegal function call` |
 
 `INSTR` has **half** the rule: it hand-rolls a `p < 1` test
-([`basic/str-engine.asm:1423`](../basic/str-engine.asm:1423)) and has neither an
+([`basic/str-engine.asm efi_dup_a`](../basic/str-engine.asm)) and has neither an
 upper bound nor a stage-1 int16 gate. So `INSTR(256,…)` is a silent wrong
 answer of exactly the D-MISS-2 kind, and it survived the SILENT-GAP sweep for
 exactly the reason D-MISS-2 did.
@@ -149,7 +149,7 @@ agreeing today. `STRING$`'s char code and `SPACE$(256)` also agree.
 ## 4. The design
 
 Two shared helpers in **page 1**, beside `get_byte_arg`
-([`basic/interp.asm:1730`](../basic/interp.asm:1730)):
+([`basic/interp.asm get_byte_arg`](../basic/interp.asm)):
 
 ```
 eval_pos_arg:                       ; MID$'s position: 1..255
@@ -197,7 +197,7 @@ calls it, so the direction is proven, not new.
 ### 4.2 Registers — why no guard bytes are needed
 
 `get_int16_checked` **guards HL** across the conversion (its own header says so,
-`basic/interp.asm:1615`) and `get_byte_arg` returns `D=0, E=byte` with only `A`
+`sub/lineedit.asm ste_done`) and `get_byte_arg` returns `D=0, E=byte` with only `A`
 clobbered. Every site keeps its token cursor in `HL` and either has `BC` on the
 stack or dead. `IX` is not an issue: `str_fn_space` already does exactly
 `eval` + `get_byte_arg` inside the same `$FF` dispatch context, and `SPACE$`
@@ -212,7 +212,7 @@ push/pop guards around each call.
 numeric argument, so a raise now unwinds out of a half-built expression. That is
 safe: `raise_error` resets `SP` from `SAVSTK` (`4d35b6d`), and `exec_stmt`
 empties the temp-descriptor stack at **every** statement boundary
-([`basic/interp.asm:194`](../basic/interp.asm:194)), so the orphaned temp's slot
+([`basic/interp.asm exec_stmt`](../basic/interp.asm)), so the orphaned temp's slot
 and heap body are both reclaimed at the next statement.
 
 ### 4.4 Why this had to wait for `4d35b6d`
@@ -306,7 +306,7 @@ bracket-delimited** (abort junk can be whitespace, which a right-stripped scrape
 reads as clean); **`WIDTH 40` is pinned and the subject is carried in `A$`** (the
 two machines boot at different widths, and a wrapped echo breaks the
 `screen_tail` readout silently); **message case is folded** (the documented
-two-spelling divergence at `basic/arrays.asm:44`).
+two-spelling divergence at `basic/arrays.asm@f3ca8a9:44`).
 
 ### 6.1 Results
 
@@ -378,7 +378,7 @@ record**, and each needs an edit as part of the slice — none is a regression:
    this harness structurally cannot model. **There is direct precedent**: when
    D-F2-2 moved `SPACE$`/`STRING$` onto `get_byte_arg`, those out-of-domain rows
    were removed from this same file with a comment pointing at the openMSX gate
-   ([`tests/test_str_fn.py:209`](../tests/test_str_fn.py:209)). *Edit: same
+   ([`tests/test_str_fn.py run`](../tests/test_str_fn.py)). *Edit: same
    treatment, pointing at `make str-domain-acceptance`.*
 
 ⚠️ Note what #3 means for coverage: **no host unit test can cover any row in this
@@ -393,7 +393,7 @@ optional.
 - **`DEF FN`/`FN`** — an arc, not a slice.
 - **The `CLEAR` string-pool partition** — its own spec, its own gate.
 - **The two spellings of one message** (`overflow` vs `Overflow`) — the
-  deliberate house-style/arrays split at `basic/arrays.asm:44`. Folded in the
+  deliberate house-style/arrays split at `basic/arrays.asm@f3ca8a9:44`. Folded in the
   comparison, not a finding.
 - **`WIDTH 300`'s valid domain** — still open from the abort-depth slice.
 - **`VAL`** — takes a string, so it has no numeric argument domain to check.

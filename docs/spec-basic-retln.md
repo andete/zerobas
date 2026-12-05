@@ -19,12 +19,12 @@ page 0 **3910 B** free.
 
 D-LNREF already made the **crunch** correct: `40 RETURN 30` stores
 `<8E> <0E><1E><00>` byte-identically on all three sides. `ex_return`
-([`basic/program.asm:1369`](../basic/program.asm:1369)) never advances `HL` past
+([`basic/program.asm ex_return`](../basic/program.asm)) never advances `HL` past
 the `RETURN` token, so the `$0E` sits in the token stream unread.
 
 Unlike the four editor verbs D-KWGAP4 re-filed as blocked, `RETURN` **already has
 a `stmt_table` row and a handler**. Verified at `6efafed`: `ex_return` is
-dispatched from `stmt_table` ([`basic/interp.asm:266`](../basic/interp.asm:266))
+dispatched from `stmt_table` ([`basic/field.asm stmt_table`](../basic/field.asm))
 and lives at `$7897`, main-ROM page 1. So this is an edit to an existing handler
 — no new dispatch row, and none of the 3 B/row page-1 cost D-KWGAP4's knife K5
 measured.
@@ -62,7 +62,7 @@ dead-instruction sweep** (signed off 2026-08-02; the first draft of this spec
 proposed only the two files this slice edits, and the wider sweep was taken
 instead):
 
-`skip_spaces` ([`basic/interp.asm:574`](../basic/interp.asm:574)) is
+`skip_spaces` ([`basic/interp.asm skip_spaces`](../basic/interp.asm)) is
 `ld a,(hl) / cp ' ' / ret nz / inc hl / jr skip_spaces` — it returns **only** via
 `ret nz`, so `A = (hl)` on every exit, always. Every `call skip_spaces`
 immediately followed by `ld a,(hl)` therefore reloads a register that already
@@ -149,7 +149,7 @@ ret_frame:                                   ; the existing pop, now a subroutin
 ⚠️ **The stray stack entry on the `ex_ret_under` path is deliberate and safe.**
 `jp z,ex_ret_under` leaves the pushed `HL` behind, and `ex_ret_under` →
 `raise_error`. Both of that routine's exits reset `SP` from `SAVSTK` — the trap
-arm does `ld sp,(SAVSTK)` ([`basic/interp.asm:829`](../basic/interp.asm:829)) and
+arm does `ld sp,(SAVSTK)` ([`basic/interp.asm raise_error_hl`](../basic/interp.asm)) and
 the abort arm's `fre_abort_low` does the same as its first act. Paying a `pop hl`
 there would be a byte for nothing; **the row `lnrt-leak` (§6.1) is what proves
 it**, not this paragraph.
@@ -244,7 +244,7 @@ touched.
 
 ### 6.3 🔴 The corpus caught a regression the 28-row battery structurally could not
 
-`trap_return_check` ([`basic/traps.asm:400`](../basic/traps.asm:400)) **destroys
+`trap_return_check` ([`basic/traps.asm trap_return_check`](../basic/traps.asm)) **destroys
 `HL` unconditionally** — `ld l,a / ld h,0 / add hl,hl / …`. Before this slice
 that was free: `ex_return`'s very next act was `ld hl,(GSP)`, so `HL` was dead
 across the call. Making the token cursor live across it is exactly the clobber

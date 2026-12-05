@@ -591,10 +591,10 @@ is what to fix.
 > retarget.
 >
 > **Why `M-PSETOFF` worked and the other six cannot.** PSET decides off-screen
-> in the **resident** (`basic/graphics.asm:101`, `jp nc,exec_stmt`), where
+> in the **resident** (`basic/graphics.asm gfx_plot_go`, `jp nc,exec_stmt`), where
 > `gfx_err5` is reachable — one retarget. LINE, CIRCLE and DRAW never make that
 > decision: they clip in the **tenant**, at `gfx_plot_cur`'s three bare `ret`s
-> (`sub/graphics.asm:665`/`669`/`672`), deep inside plotting loops that cannot
+> (`sub/graphics.asm gfx_plot_cur`/`669`/`672`), deep inside plotting loops that cannot
 > raise. `empty` and `bare_b` are accepted by the **absence** of a test, and the
 > only exit they share is `gdo_done`, which every `DRAW` takes — a cut there
 > reddens the whole verb and isolates nothing. 🎯 **All six read only the ERROR

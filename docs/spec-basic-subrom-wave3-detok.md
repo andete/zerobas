@@ -28,14 +28,14 @@ Both are now settled from the actual source; only Q3 (buffer home) remains.
 
 ### 0.1 Q2 — the leaf-audit: the core is a CLEAN LIFT (no BIOS in any `dt_*`)
 
-The full call-graph of the detok region ([`list.asm:245-611`](../basic/list.asm:245))
+The full call-graph of the detok region ([`basic/list.asm@4c2831f:245-611`](../basic/list.asm))
 resolves to exactly **three** symbols defined *outside* `list.asm`:
 
 | symbol | defined in | role | disposition |
 |---|---|---|---|
-| `pchar` | [`print.asm:421`](../basic/print.asm:421) | the I/O sink (CHPUT / fat_io_putbyte / LPTOUT / cas_wbyte) | **STAYS RESIDENT** — this is the drain |
+| `pchar` | [`print.asm pchar`](../basic/print.asm) | the I/O sink (CHPUT / fat_io_putbyte / LPTOUT / cas_wbyte) | **STAYS RESIDENT** — this is the drain |
 | `print_string` | [`repl.asm`](../basic/repl.asm) | a 0-terminated-buffer→`pchar` loop | resident; the number renderers stop calling it (see §0.3) |
-| `div10` | [`print.asm:332`](../basic/print.asm:332) | HL/=10, shift-and-subtract — **pure compute, no BIOS** | **clone sub-side** (the `neg_de`/`upcase` pattern) |
+| `div10` | [`basic/print.asm@78ffc19:332`](../basic/print.asm) | HL/=10, shift-and-subtract — **pure compute, no BIOS** | **clone sub-side** (the `neg_de`/`upcase` pattern) |
 
 Everything else (`dt_*`, `detok_*`, `dop_*`, `dk_*`/`dk2_*`, `dh_*`, `do_*`,
 `hex_digit`, `oct_digit`, `ln_div_entry`, `de_shift3`) is **local to `list.asm` and
@@ -47,14 +47,14 @@ the BIOS) is **discharged**: the core is a clean lift plus one `div10` clone.
 
 The sketch (§5) feared a 255-char source line → ~767 B output. **The source line is
 capped at 96 bytes, not 255**: `LINEMAX equ 96`, `LINEBUF` is one page `$E100..$E15F`
-([`sysvars.inc:317`](../basic/sysvars.inc:317)), and **both** program-line entry
+([`sysvars.inc LINEBUF`](../basic/sysvars.inc)), and **both** program-line entry
 paths bound to it — `read_line` ([`repl.asm`](../basic/repl.asm), Enter guard at
-`LINEBUF+LINEMAX-1`) and `ascii_read_lines` ([`files.asm:1579`](../basic/files.asm:1579),
+`LINEBUF+LINEMAX-1`) and `ascii_read_lines` ([`files.asm arl_charloop`](../basic/files.asm),
 same guard, covering MERGE / ASCII-LOAD / CLOAD). So every stored line LIST can
 encounter came from **≤95 source chars**.
 
 The **only** source-expanding token is `?`→`PRINT` (1 char → 5;
-[`tokenise.inc:416`](../basic/tokenise.inc:416)) — all keywords are typed in full,
+[`tokenise.inc tk_print_q`](../basic/tokenise.inc)) — all keywords are typed in full,
 so they render at their typed length; numbers render at their typed length. Bounds:
 
 - **Realistic worst case** — densest valid `?:?:…?` in 95 chars = 48 `?` + 47 `:` →
@@ -70,7 +70,7 @@ whole line detokenised into a ≤512 B buffer, drained once.
 
 `detok_dec` / `detok_hex16` / `detok_oct16` already build their **full** text into
 `NUMBUF` and only touch I/O via a terminal `jp print_string`
-([`list.asm:326`](../basic/list.asm:326), `:345`, `:400`). Reshaping them = replace
+([`basic/list.asm@78ffc19:326`](../basic/list.asm), `:345`, `:400`). Reshaping them = replace
 that terminal drain with a **`NUMBUF`→`DETOKBUF` append**. They are already
 buffer-shaped; only `dt_*`/`detok_op`/`detok_kw*`'s direct `pchar` calls become
 `DETOKBUF` appends.
@@ -86,14 +86,14 @@ the tokeniser was pure by nature (its output is already a RAM buffer), detok is 
 ## 2. Why it's worth the refactor (the `kwtable` payoff)
 
 `kwtable`'s only two code readers are `match_kw` (tokenise) and `detok_kw`/
-`detok_kw2` (LIST — [`list.asm:495`](../basic/list.asm:495),
-[`list.asm:555`](../basic/list.asm:555)). Wave 2 sends the first sub-side, leaving
+`detok_kw2` (LIST — [`basic/detok.inc detok_kw`](../basic/detok.inc),
+[`basic/detok.inc detok_kw2`](../basic/detok.inc)). Wave 2 sends the first sub-side, leaving
 **two** copies (resident + sub). Wave 3 sends the second sub-side too, so:
 
 - **Both readers are sub-side → drop the resident `kwtable`** — recovers wave-2's
   duplication *and* frees its page-0 low-region bytes.
 - **Frees the detok-core code from page 1** (the byte-full wall — `list.asm` is a
-  page-1 include, [`main.asm:188`](../basic/main.asm:188)).
+  page-1 include, [`main.asm __MEAS_LOW_END`](../basic/main.asm)).
 - One shared table, one source of truth (the drift risk R-W2-3 disappears).
 
 The core is also cold (LIST/SAVE are peripheral verbs), so the DI span is cosmetic,
@@ -167,7 +167,7 @@ be a fixed `equ` (repack-only). Candidates:
   through `DETOKBUF`; the drain honours `PRDEST` exactly as today. (This is why Q3-c
   is rejected — the ASCII-SAVE sink owns the FAT buffers.)
 - **R-W3-5 — `div10` clone drift.** The sub-side `div10` clone must stay
-  byte-behaviour-identical to [`print.asm:332`](../basic/print.asm:332); same trap as
+  byte-behaviour-identical to [`basic/print.asm@78ffc19:332`](../basic/print.asm); same trap as
   wave-2's leaf clones. Mitigated: it is a 12-instruction pure loop; the byte-
   identical LIST oracle catches any drift.
 

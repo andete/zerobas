@@ -52,10 +52,10 @@ and `tests/`, classified by what it actually opens.
 
 | reader | reads ROM **BYTES** | judges them |
 |---|---|---|
-| `tools/pad_rom.py` (Makefile:232) | **length only** | **YES** — exact 16384, refuses SHORT and EMPTY |
+| `tools/pad_rom.py` (Makefile `$(DISK_ROM)`) | **length only** | **YES** — exact 16384, refuses SHORT and EMPTY |
 | `tools/install-repack-machine.py` | no — `os.path.abspath` into the machine XML | — |
 | `tools/install-openmsx-machine.py` | no — path + `os.path.isfile` | — |
-| `probes/basic/basic_probe_kwsweep.py:442` | **all 16384**, `sha256[:12]` | **NO** — a report fingerprint, printed so a concurrent `make` cannot silently re-target a measurement |
+| `probes/basic/basic_probe_kwsweep.py _rom_fingerprint` | **all 16384**, `sha256[probes/basic/basic_probe_kwsweep.py@4c2831f:12]` | **NO** — a report fingerprint, printed so a concurrent `make` cannot silently re-target a measurement |
 | `tests/test_getdpb.py` and every other `tests/test_*.py` | no — **re-assembles `disk/disk.asm` into `/tmp`** | (SOURCE reader) |
 | `probes/disk/wrblk_perf.py` | no — re-assembles, optionally at a git ref | (SOURCE reader) |
 | `probes/disk/disk_probe_diskrom_crossvendor.py` | other vendors' ROMs, not ours | — |
@@ -70,7 +70,7 @@ content reader at 3.2 % — and §2 is where it stops mattering.
 
 ### 1.2 The instrument that does exist: the emulator
 
-`tools/install-repack-machine.py:136` writes `build/disk.rom`'s **absolute path**
+`tools/install-repack-machine.py config` writes `build/disk.rom`'s **absolute path**
 into `~/.openMSX/share/machines/C-BIOS_MSX1_EU_REPACK_DISK.xml`, slot 3-1. Every
 gate whose Makefile line carries `repack-machine` therefore executes the exact
 bytes on disk. Four families read it by **running** it:
@@ -90,8 +90,8 @@ Every `ds <fixed> - $` directive under `disk/`, with the pad length **measured
 from the golden image** (count the `$00` run below each pinned address):
 
 ```
-68 sites, min pad 1 B ($4C29 fat.asm:838, $50C8 kernel.asm:193),
-          max pad 3464 B ($75A5 kernel.asm:2046)
+68 sites, min pad 1 B ($4C29 fat.asm@a405560:838, $50C8 kernel.asm `curdrv`),
+          max pad 3464 B ($75A5 disk/kernel.asm@a405560:2046)
 sites with ZERO slack: 0
 ```
 
@@ -108,7 +108,7 @@ places that *pin* one. The only way to move an entry is to edit the pad line
 itself — knife **S3**, §5.
 
 `disk/` also carries the tree's only *source-level* address asserts, and they
-guard the one region a pad cannot: `disk/runtime.asm:666,677`, the
+guard the one region a pad cannot: `disk/runtime.asm@a405560:666,677`, the
 `IF ($ > $7F80)` / `IF ($ <= $7FBF)` pair around the WD2793 FDC register window.
 
 ---
@@ -171,7 +171,7 @@ pass — and the directory check passes too, because a machine that cannot write
 also cannot create `NOSUCH.DAT`.
 
 ⚠️ **The probe's own comment already names this class and closed only one instance
-of it.** `disk_probe_fat_error_disposition.py:221`:
+of it.** `probes/disk/disk_probe_fat_error_disposition.py@4c2831f:221`:
 
 > *"With an empty drive every case fails in `fat_mount` and never reaches
 > `fat_find` at all — so the whole battery measured the MOUNT miss while the
@@ -344,9 +344,9 @@ Every knife names the gate **by the file it runs**, not by a plausible target na
 
 | knife | cut | predicted |
 |---|---|---|
-| **S1** | comment out `disk/runtime.asm:721` `ds $8000 - $, $00` → short assembly | `make disk` rc 2, `pad_rom` SHORT naming the byte count. **Run 2:** still rc 2, `build/disk.rom` **absent** (`.DELETE_ON_ERROR:` covers this rule) |
-| **S2** | insert 4 bytes before `disk/fat.asm:838` `ds $4C29 - $` (1 B slack) → negative `ds` | pasmo warns at **exit 0**, writes **0 bytes**; `pad_rom` refuses EMPTY, rc 2. **Run 2:** still rc 2, artifact absent |
-| **S3** | delete `disk/kernel.asm:40` `ds $5006 - $, $00` → `snext` displaced, image **still 16384** | `pad_rom` **GREEN** (the producer cannot see it) → `make bdos-acceptance` **RED** on the SNEXT/DIR differentials. This is the knife that decides §3.1 |
+| **S1** | comment out `disk/runtime.asm@a405560:721` `ds $8000 - $, $00` → short assembly | `make disk` rc 2, `pad_rom` SHORT naming the byte count. **Run 2:** still rc 2, `build/disk.rom` **absent** (`.DELETE_ON_ERROR:` covers this rule) |
+| **S2** | insert 4 bytes before `disk/fat.asm@a405560:838` `ds $4C29 - $` (1 B slack) → negative `ds` | pasmo warns at **exit 0**, writes **0 bytes**; `pad_rom` refuses EMPTY, rc 2. **Run 2:** still rc 2, artifact absent |
+| **S3** | delete `disk/kernel.asm sfirst` `ds $5006 - $, $00` → `snext` displaced, image **still 16384** | `pad_rom` **GREEN** (the producer cannot see it) → `make bdos-acceptance` **RED** on the SNEXT/DIR differentials. This is the knife that decides §3.1 |
 | **K2** | keep the new control's emission and call site, gut only its judgement (`good = True`) | `make fat-error-acceptance` **rc 0 on an all-`$00` disk.rom** — i.e. reproduces §2.2 exactly. Proves the new row's PASS comes from its assertion, not its presence |
 | **K3** | delete `tools/build_patches.py`'s deleted functions' *callers* — n/a | no knife: the deletion is proved by `make release` + `make patches` still building, plus the grep in §3.3 |
 
@@ -400,7 +400,7 @@ Gates: see §6.5.
 
 | knife | predicted | measured |
 |---|---|---|
-| **S1** short assembly (`disk/runtime.asm:721` pad cut) | rc 2 twice, artifact gone | ✅ `SHORT -- the assembler wrote 16382 bytes, 2 short of 16384`, **rc 2 both runs**, `make: *** Deleting file 'build/disk.rom'` both times, `ls` says absent both times |
+| **S1** short assembly (`disk/runtime.asm@a405560:721` pad cut) | rc 2 twice, artifact gone | ✅ `SHORT -- the assembler wrote 16382 bytes, 2 short of 16384`, **rc 2 both runs**, `make: *** Deleting file 'build/disk.rom'` both times, `ls` says absent both times |
 | **S2** negative `ds` at the 1-byte `$4C29` pad | pasmo exit 0 + 0 bytes, EMPTY refusal twice | ✅ `WARNING: 64KB limit passed inside instruction on line 839 of file fat.asm`, **pasmo rc 0**, **0-byte output**, `pad_rom` `EMPTY`, rc 2 both runs, artifact deleted both times |
 | **S3** delete the `$5006` pad line | producer green, `bdos-acceptance` red | ✅ `snext` moved `$5006` → **`$4FBB`** (`k_501E` unmoved — the next pad absorbed it), image **16384 exact**, `pad_rom` **GREEN** — and `make bdos-acceptance` **10/12**, the two `BDOSX` dir-search captures `MISALIGNED — ours never reached the anchor`. `make probe` stayed **GREEN** on the same image (the in-knife control) |
 | **R1** new control vs all-`$00` `disk.rom` | rc 2, rows unscored | ✅ `FAIL fat-alive … -> 'load error' [PRECONDITION]`, **rc 2**, all eight rows printed `(not scored)`, `NOT MEASURED (precondition failed)` |

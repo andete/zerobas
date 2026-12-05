@@ -5,7 +5,7 @@
 
 WHY THIS EXISTS
 ===============
-`LINEMAX equ 96` (basic/sysvars.inc:760) against the reference's ~250+ is a
+`LINEMAX equ 96` (basic/sysvars.inc `LINEMAX`) against the reference's ~250+ is a
 measured divergence: docs/arrdim-c-vg8020-characterization.md §4 put zerobas's
 last INTACT line at 95 characters and the VG-8020's at 250 (the `line` battery in
 basic_probe_arrdim.py, which stopped there). Four `cap` rows in that probe were
@@ -34,7 +34,7 @@ rejected on entry. So "dropped the tail" and "refused the line" are different
 readings, not the same 0, and a truncation point is COUNTED rather than inferred.
 
 `REM` is what makes it 1:1. REM keeps the rest of its line VERBATIM on both
-machines (basic/tokenise.inc:164/181; standard MS-BASIC), so `20 REM` + N-6 filler
+machines (basic/tokenise.inc `tk_nondot`, `tk_notkw`; standard MS-BASIC), so `20 REM` + N-6 filler
 characters stores exactly one token plus the surviving filler: count the filler
 bytes and you have the machine's input-line ceiling as a NUMBER, with no proxy
 variable and no error-message wording in the way.
@@ -59,7 +59,7 @@ machine, and no other row in it may be read as a finding.
 
 THE THIRD CONSUMER
 ==================
-`ascii_read_lines` (basic/files.asm:1580) bounds an ASCII-LOADed line with the
+`ascii_read_lines` (basic/files.asm `arl_charloop`) bounds an ASCII-LOADed line with the
 IDENTICAL idiom and the same constant, and neither battery above touches it: both
 type at the prompt. The `cas` battery carries a long line in on a cassette ASCII
 tape instead, which is the only ASCII-program path the VG-8020 can be given
@@ -88,7 +88,7 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK
 omsx_repl.MAX_BUF = 320
 
 TXTTAB = 0xF676          # sysvar: pointer to the BASIC text base (both machines)
-REM_TOKEN = 0x8F         # basic/sysvars.inc:242 (MSX2 TH Table 2.20)
+REM_TOKEN = 0x8F         # basic/sysvars.inc `REM_TOKEN` (MSX2 TH Table 2.20)
 
 # The echo-anchored `dir` battery's own limit -- the reference's boot LINLEN, the
 # tighter of the two machines (docs/width-vg8020-characterization.md). Only the
@@ -120,7 +120,7 @@ CASES = [_rem_case(n) for n in
 
 # --- the `tok` battery: DOES THE *CRUNCHED* LINE HAVE A LIMIT OF ITS OWN? -----
 # ⚠️ THE CRUNCH EXPANDS. A double literal is DBL_TOKEN + 8 value bytes
-# (basic/sysvars.inc:287, sub/tkfloat.asm tkf_double), so the two characters `0#`
+# (basic/sysvars.inc `DBL_TOKEN`, sub/tkfloat.asm tkf_double), so the two characters `0#`
 # become NINE bytes -- 4.5x. zerobas's TOKBUF is 96 bytes ($E160..$E1BF, with
 # ARYTAB/the error-trap block/ZTRAP/POOLSIZE/STRTAB directly above it) and the
 # crunch writes there with NO bound anywhere in tokenise.inc, so eleven `0#`
@@ -229,7 +229,7 @@ CASES += [_lnum_case(k) for k in (5, 20, 22, 23, 30, 42)]
 
 # --- the `code` battery: WHICH ERR CODE `Line buffer overflow` IS -------------
 # The message is measured (§2); the CODE is what an implementation actually
-# raises, and zerobas's err_msgtab (basic/interp.asm:1093) stops at 24, so
+# raises, and zerobas's err_msgtab (basic/missing.asm `err_msgtab`) stops at 24, so
 # whatever this reads may need a new entry. Asked by measuring rather than
 # recalled from an error-code list: the refusal happens at line ENTRY, not during
 # RUN, so the only way to see the code is to ask afterwards.
@@ -417,7 +417,7 @@ def say(raw, lines):
 
 
 # --- the `cas` battery: THE THIRD CONSUMER, the one nobody types into ---------
-# `ascii_read_lines` (basic/files.asm:1580) bounds an ASCII-LOADed line with the
+# `ascii_read_lines` (basic/files.asm `arl_charloop`) bounds an ASCII-LOADed line with the
 # SAME `(LINEBUF+LINEMAX-1) & $FF` idiom and the SAME constant as the keyboard
 # reader, and neither battery above can reach it: both type at the prompt. That
 # the two share an idiom is a reason to EXPECT them to agree, not a measurement

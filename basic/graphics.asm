@@ -965,7 +965,7 @@ ex_draw:
                 ; els_tc_common (basic/missing.asm, D-MISS-1): it evaluates the
                 ; operand NUMERICALLY and lets check_expr_errors decide.
                 ; 0 B -- the same instruction, retargeted. Nothing is pushed
-                ; here, so this is the case files.asm:732 calls "this caller has
+                ; here, so this is the case files.asm `dev_crt` calls "this caller has
                 ; none to pop, so it enters at the common label directly", and
                 ; gfx_typeerr keeps its four other callers (:724, :936, :1065,
                 ; :1370) so nothing is orphaned.

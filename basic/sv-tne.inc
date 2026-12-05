@@ -46,8 +46,8 @@ tne_loop:
                 ; reloads it with `ld hl,(TSV_PTR)`.
                 ; ⚠️ A AND Zf ON RETURN CHANGE, AND ALL THREE CALLERS WERE CHECKED.
                 ; The old form left A = 0 on the fall-through; this one leaves
-                ; whatever the last TAPOUT byte was. basic/save.asm:354,
-                ; basic/sv-tsb.inc:37 and basic/sv-bsvcas.inc:43 each test CF
+                ; whatever the last TAPOUT byte was. basic/save.asm `caw_id`,
+                ; basic/sv-tsb.inc@8a55d46:37 and basic/sv-bsvcas.inc@8a55d46:43 each test CF
                 ; alone (`ret c` / `jp c,sv_load_error`) and go straight into
                 ; `call TAPOOF`. `or a` below still clears CF, which is the
                 ; documented half of the contract.

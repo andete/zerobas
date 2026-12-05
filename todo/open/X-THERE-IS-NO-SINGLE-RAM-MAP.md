@@ -374,7 +374,7 @@
       also provides disk basic"*, *"this seems a theoretical situation"*): a
       foreign cartridge's own Disk BASIC claims the hooks whichever ROM our FAT
       sits in, so DSKIO-only interop **describes hardware that does not exist**.
-      That spec also records `basic/fat.asm:11` and the relocation spec's
+      That spec also records `basic/fat.asm@fcf3d54:11` and the relocation spec's
       *"necessary price"* as OVERSTATED, correction filed and still open.
       ➡️ **So rows 2 and 5 are not a trade against a second direction** — they are
       cost/benefit against §6.6t's blocking correlation and the size of the move.

@@ -745,7 +745,7 @@ found buried in `- [x]` blocks.
 `basic_probe_castail.py` gates its controls with `for lab in CONTROLS: for s in
 sides:` — every side, zerobas included — so a control failing on **zb** voids the
 run, exactly as filed. It contains **zero** occurrences of the split-by-side
-rule. `basic_probe_namspc.py:1036` carries that rule verbatim: *"ONLY A REFERENCE
+rule. `basic_probe_namspc.py main` carries that rule verbatim: *"ONLY A REFERENCE
 CAN SAY THE APPARATUS IS BROKEN."*
 
 **One probe has the rule, the other does not, and nothing carries it across** —
@@ -793,7 +793,7 @@ screen); here it is the strongest, and the difference is whether the item's clai
 is about presence or about a gap.
 
 The error-layer seam is confirmed with the sites documenting themselves:
-`graphics.asm:748` still carries `jp z,ep_syntax`, and the comments around it
+`graphics.asm@cfcc832:748` still carries `jp z,ep_syntax`, and the comments around it
 record D-PAINT4 removing one such site while **deliberately keeping this one**.
 
 ⚠️ **AND ONE ITEM I COULD NOT IDENTIFY THE SUBJECT OF.** `face()` exists in two
@@ -881,7 +881,7 @@ result and not a hedge.
 
 🎯 **BUT IT PRODUCES SOMETHING THE FILING DID NOT: A MECHANICALLY DECIDABLE
 SUBSET.** **90 citations are provably broken** — 66 unresolvable, 24 past EOF
-(`disk/disk.asm:742` where the file has **62** lines; `PROVENANCE.md:3591` where
+(`disk/disk.asm@70cfa28:742` where the file has **62** lines; `PROVENANCE.md@70cfa28:3591` where
 it has **29**). Nothing checks them. That subset is a gate's worth of work
 tomorrow, where the semantic majority is not.
 
@@ -1140,7 +1140,7 @@ Two are countable; both were taken.
 **Type-code namespaces — LIVE.** `elsize_from_type` still exists and is still
 deletable in principle. Call sites: **6** today against the item's *"~7"*.
 
-🔴 **AND THE ITEM CITES `sub/arrays.asm:943`. THE ROUTINE IS AT `:1037`** — a
+🔴 **AND THE ITEM CITES `sub/arrays.asm ary_mul16_checked`. THE ROUTINE IS AT `elsize_from_type`** — a
 drift of **94 lines**. That is a live instance of tranche 28's class (90 provably
 broken `file:LINE` anchors, nothing checking them) sitting **inside a pending item
 on the same list**.
@@ -1178,10 +1178,10 @@ Drift magnitudes:
 
 | cited | for | actually at | drift |
 |---|---|---|---|
-| `basic/vars.asm:1061` | `clear_vars` | `:1047` | 14 |
-| `basic/cload.asm:580` | `err_verify` | `:664` | 84 |
-| `basic/interp.asm:574` | `skip_spaces` | `:712` | 138 |
-| `basic/cload.asm:840` | `dpl_nf` | `:1113` | **273** |
+| `basic/vars.asm clear_vars` | `clear_vars` | `clear_vars` | 14 |
+| `sub2/tapeprog.asm ctp_done` | `err_verify` | `err_verify` | 84 |
+| `basic/interp.asm ex_data` | `skip_spaces` | `skip_spaces` | 138 |
+| `basic/cload.asm@dcb2f14:840` | `dpl_nf` | `basic/cload.asm@dcb2f14:1113` | **273** |
 
 🔴 **THE FILED 31% AND THIS 47% ARE THE SAME KIND OF NUMBER. MY 95% IS NOT.**
 Structural and semantic differ by roughly a factor of two — exactly what the
@@ -1208,7 +1208,7 @@ into a measured one** — the opposite move from §1.2, where widening it was.
 | K-FA5's falsifiability premise is stale | **LIVE — its own spec says so** |
 
 🔴 **AND THE FIRST ONE FALSIFIES PART OF TRANCHE 38.** That measurement flagged
-this item's citation — `basic/vars.asm:1061` — as **drifted**, because
+this item's citation — `basic/vars.asm clear_vars` — as **drifted**, because
 `clear_vars` is defined 14 lines earlier at `:1047`. **The citation is exactly
 right**: `:1061` is the `ld (GSP),hl` the item is *about*. This is the
 *call-site-versus-definition* false positive I attached as a caveat to that
@@ -1357,7 +1357,7 @@ says outright:
 > reserves for a human**, which is why it is written down here rather than decided
 > by the tool.
 
-**`disk/runtime.asm:423` — LIVE.** The `int_h_body` header sits exactly there:
+**`disk/runtime.asm cinl_done` — LIVE.** The `int_h_body` header sits exactly there:
 *"the OLD page-1 `$0038` handler — SUPERSEDED by A-3 … DEAD as of A-3 … kept in
 place (net-zero, no address shift) pending removal"*, with one matching entry in
 the advisory allowlist — acknowledged, not resolved.
@@ -1491,7 +1491,7 @@ docstring confirms it: *"…an aborted case's echoed `[` is not misread as print
 output. **None** if the [span is absent]"*, with `return None` on both the
 raw-is-None and echo-not-found paths.
 
-🔴 **AND THE ITEM CITES `probes/lib/omsx_repl.py:1212`. THE FUNCTION IS AT
+🔴 **AND THE ITEM CITES `probes/lib/omsx_repl.py _run_batch`. THE FUNCTION IS AT
 `:1765` — 553 LINES OF DRIFT**, the largest measured anywhere in this sweep
 (previous worst: 273, `basic/cload.asm`'s `dpl_nf`).
 
@@ -1512,7 +1512,7 @@ same shape as unfinished work.
 **`err_verify` / `brk_msg` — LIVE.** Both still in `basic/`: `cload.asm`:664 and
 `program.asm`:658. 🎯 The **ninth** not-a-task item — D-MSGMIGRATE *"measured both
 and declined both"*, so the state is unchanged because a **decision** was taken,
-not because work is outstanding. (Its citation of `cload.asm:580` for `err_verify`
+not because work is outstanding. (Its citation of `sub2/tapeprog.asm ctp_done` for `err_verify`
 is one of the drifts tranche 38 counted; the label is at `:664`.)
 
 **An indirect reacher cannot be enumerated by naming the callee — LIVE.** Today's

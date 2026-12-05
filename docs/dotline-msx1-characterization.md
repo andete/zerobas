@@ -53,7 +53,7 @@ value readable at all.** C-BIOS `systemvars.asm`:
 DOT:            equ     $F6B5
 ```
 
-That is the same allowed source ([`allowed-sources.md:121`](allowed-sources.md:121),
+That is the same allowed source ([`allowed-sources.md "Tooling / project-internal"`](allowed-sources.md),
 rated **B / Conditional** *for published sysvar addresses*) the sysvar
 denominator is generated from, and the same one D-REHOME honoured `ERRFLG` /
 `ERRLIN` / `ONELIN` / `ONEFLG` / `DEFTBL` out of. `$F6B5` sits in the gap
@@ -252,7 +252,7 @@ list from 30, or from whatever the previous listing left.
 
 ⚠️ **This is the one rule in the slice that is not free**, and §3 of the spec is
 where that is costed: "the last line printed" is known only inside the walk, and
-zerobas's walk (`list_walk`, [`basic/list.asm:163`](../basic/list.asm:163)) has
+zerobas's walk (`list_walk`, [`basic/list.asm list_walk`](../basic/list.asm)) has
 **three callers** — `ex_list` and the two ASCII-SAVE paths through `list_all`.
 D-LSTRNG's §3.3 found the mirror-image hazard in the same routine (a `LIST`
 range leaking into `SAVE",A"`); a `DOT` write placed in the walk would leak the
@@ -297,14 +297,14 @@ value the machine holds rather than one nothing has written yet.
 structurally blind here — after a `NEW` there is nothing to list either way —
 so this is a rule an implementation would have had to guess. It is also the
 opposite of `TRACEFLAG`, whose *only* writer besides its own statements is
-`new_prog` (sysvars.inc:1215); "NEW clears the editor's state" would have been
+`new_prog` (sysvars.inc `TRACEFLAG`); "NEW clears the editor's state" would have been
 the natural assumption and it is wrong.
 
 🔴 **A DIRECT-MODE ERROR DOES NOT WRITE `.` — IT IS NOT `ERRLIN`'S 65535
 CONVENTION, IT IS NO WRITE AT ALL.** `clp-direrr` types `ERROR 7` at the prompt
 with `.` = 20 and reads **20**, unchanged. This matters because the obvious
 implementation is to hang the write on `record_errline`
-([`basic/interp.asm:1039`](../basic/interp.asm:1039)), which already computes
+([`basic/interp.asm record_errline`](../basic/interp.asm)), which already computes
 "the erroring line, or 65535 in direct mode" — and its direct arm would file
 65535 where the reference files nothing. Two cells, two conventions, one
 routine: `ERRLIN` and `DOT` part company exactly here.
@@ -482,4 +482,4 @@ The **cold** value is the one item still not measured, for the reason given here
   cassette support this probe does not have.
 * whether the cold **0** is a written value or power-on RAM. openMSX zero-fills
   RAM, so no emulator reading can tell; the same argument `init`'s ERR/ERL reset
-  already carries (`basic/interp.asm:51`).
+  already carries (`basic/interp.asm init`).

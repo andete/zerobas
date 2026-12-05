@@ -31,15 +31,15 @@ dispositions:
 
 | site | verb | today's disposition | class printed |
 |---|---|---|---|
-| [`print.asm:82`](../basic/print.asm:82) | `PRINT#`, `PRINT# USING` | `load_error` | `load error` |
-| [`files.asm:657`](../basic/files.asm:657) | `INPUT#`, `LINE INPUT#` | `load_error` | `load error` |
-| [`files.asm:799`](../basic/files.asm:799) | `CLOSE#` | `dc_done` | **nothing at all** |
-| [`files.asm:1028`](../basic/files.asm:1028) | `OPEN … AS #n` | `oo_fail_bfn` | ERR 52 |
-| [`field.asm:270`](../basic/field.asm:270) | `FIELD` | `stmt_error` | ERR 2 |
-| [`field.asm:740`](../basic/field.asm:740) | `GET`, `PUT` | `stmt_error` | ERR 2 |
-| [`strvar.asm:217`](../basic/strvar.asm:217) | `INPUT$(n,#f)` | `str_eval_no` | ERR 2 |
-| [`expr.asm:1065`](../basic/expr.asm:1065) | `EOF()` | `ev_f_err` | **nothing at all** |
-| [`expr.asm:1087`](../basic/expr.asm:1087) | `LOF()` | `ev_f_err` | **nothing at all** |
+| [`print.asm ex_print`](../basic/print.asm) | `PRINT#`, `PRINT# USING` | `load_error` | `load error` |
+| [`files.asm input_common`](../basic/files.asm) | `INPUT#`, `LINE INPUT#` | `load_error` | `load error` |
+| [`basic/files.asm@4c2831f:799`](../basic/files.asm) | `CLOSE#` | `dc_done` | **nothing at all** |
+| [`basic/files.asm@4c2831f:1028`](../basic/files.asm) | `OPEN … AS #n` | `oo_fail_bfn` | ERR 52 |
+| [`basic/field.asm@4c2831f:270`](../basic/field.asm) | `FIELD` | `stmt_error` | ERR 2 |
+| [`field.asm gp_nochan`](../basic/field.asm) | `GET`, `PUT` | `stmt_error` | ERR 2 |
+| [`strvar.asm str_inputd`](../basic/strvar.asm) | `INPUT$(n,#f)` | `str_eval_no` | ERR 2 |
+| [`expr.asm ev_ff_eof`](../basic/expr.asm) | `EOF()` | `ev_f_err` | **nothing at all** |
+| [`expr.asm ev_ff_lof`](../basic/expr.asm) | `LOF()` | `ev_f_err` | **nothing at all** |
 
 ## 2. The DENOMINATOR — MEASURED, swept, not sampled
 
@@ -280,13 +280,13 @@ the first run and paid for the whole apparatus.
   `FIELD`'s guarded cursor need no `pop`. ✅
 * **`oo_fail_bfn` clears `FCH_MODE`, and that is harmless for the eight new
   callers.** `FCH_MODE` is a *mirror* re-stamped by `fch_select`
-  ([`files.asm:1130`](../basic/files.asm:1130)), and **every one of its three
-  readers** ([`print.asm:75`](../basic/print.asm:75),
-  [`files.asm:720`](../basic/files.asm:720),
-  [`files.asm:1135`](../basic/files.asm:1135)) is immediately preceded by a
+  ([`files.asm fch_check`](../basic/files.asm)), and **every one of its three
+  readers** ([`print.asm ex_print`](../basic/print.asm),
+  [`files.asm input_common`](../basic/files.asm),
+  [`files.asm fch_check_d`](../basic/files.asm)) is immediately preceded by a
   `call fch_select`. Verified by reading all three, not by inference from the name. ✅
 * **ERR 5 prints the right text.** `err_msgtab[5]` → `err_illegal_fn_arr`
-  ([`interp.asm:1098`](../basic/interp.asm:1098)); `field.asm`'s `exf_dev` already
+  ([`basic/missing.asm err_msgtab`](../basic/missing.asm)); `field.asm`'s `exf_dev` already
   raises 5 exactly this way and `wm_lpt_fld` pins it green. ✅
 * **`INPUT$`'s reject stops being a parse fallback.** `str_eval_no` means "not a
   string operand" (CF clear); after this it raises. That is the reference's
@@ -334,7 +334,7 @@ than left as a dict that silently matches nothing. `DIR_DIVERGE` still holds
 ## 6. IN SCOPE OR NOT — the `TMISMATCH` channel, decided by measurement
 
 `PRINT #A$,"X"` hard-zeroes the channel to 0 and derails to `load error`
-([`float-arith.asm:1291`](../basic/float-arith.asm:1291) — `eval_chan` skips the
+([`float-arith.asm eval_chan`](../basic/float-arith.asm) — `eval_chan` skips the
 int coercion on a type mismatch, deliberately). The reference answers **`Type
 mismatch`**.
 
@@ -350,7 +350,7 @@ evc_check:      jp      check_fperr_only    ->    jp      check_expr_errors
 ```
 
 `check_expr_errors` is the same routine with the `TMISMATCH` test *in front*
-([`interp.asm:1170`](../basic/interp.asm:1170) — `check_fperr_only` is documented
+([`interp.asm check_expr_errors`](../basic/interp.asm) — `check_fperr_only` is documented
 as its fall-in entry point, "adds no bytes"). On the non-mismatch path `TMISMATCH`
 is 0, so that arm is bit-identical to today. The tail-`jp` shape that makes the
 abort chain SP-clean is unchanged, because both entry points pop the same
@@ -366,9 +366,9 @@ knowingly shipping a cell this slice made worse. Rows `tm_prw` / `tm_inp` /
 out-of-range or type-mismatched channel — the behaviour change in §4 only bites
 where one exists. **RUN BEFORE THE FIRST EDIT. Two hits, both benign:**
 
-* [`disk_probe_maxfiles.py:13`](../probes/disk/disk_probe_maxfiles.py:13) — types
+* [`probes/disk/disk_probe_maxfiles.py@f504900:13`](../probes/disk/disk_probe_maxfiles.py) — types
   `MAXFILES=2` before touching `#2`, so the channel is in range.
-* [`disk_probe_open_device.py:75`](../probes/disk/disk_probe_open_device.py:75) —
+* [`probes/disk/disk_probe_open_device.py@4c2831f:75`](../probes/disk/disk_probe_open_device.py) —
   the same, with the comment already saying so ("`#2` needs the ceiling raised
   from the default 1").
 

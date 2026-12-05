@@ -1606,9 +1606,9 @@ lc_one:
 ; 🔴 D-FATENG: THE FOUR `SECTOR_BUF + n` READS BELOW ARE THE ONLY LITERAL BUFFER
 ; REFERENCES LEFT IN THIS FILE, AND THEY ARE DELIBERATE. Everything else now
 ; loads its base from (DBUF_PTR)/(MBUF_PTR) so one engine can serve two callers.
-; GETDPB does not need to: it is the disk DRIVER's $4016 entry (disk/init.asm:31),
+; GETDPB does not need to: it is the disk DRIVER's $4016 entry (disk/init.asm@3f41291:31),
 ; reached by MSX-DOS and by our own init -- never by BASIC, whose loader drives
-; DSKIO $4010 instead (basic/fat.asm:10). Its buffer is therefore always the BDOS
+; DSKIO $4010 instead (basic/fat.asm@3f41291:10). Its buffer is therefore always the BDOS
 ; one. Converting them would cost a register getdpb does not have spare: HL walks
 ; the DPB destination across all four, and IX is not free in this file (22 uses;
 ; BDOS callers hold the FCB there).

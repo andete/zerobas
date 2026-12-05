@@ -13,7 +13,7 @@
       🟢 **THE HOOK HALF IS ALREADY DONE, MEASURED 2026-09-17: all 16 verb hooks
       ARE consulted.** ⚠️ And the first measurement said four were not —
       `H_DSKI` `H_DSKO` `H_LSET` `H_RSET` — because it grepped `ld hl,H_*`, and
-      those four load the cell through **DE** (`basic/field.asm:492`, HL being
+      those four load the cell through **DE** (`basic/field.asm basicint_taprd`, HL being
       the statement cursor). 🔴 **A GREP THAT ASSUMES ONE SPELLING IS NOT A
       MEASUREMENT** — the inverse of [[a-shared-tail-is-not-a-decision]]'s "grep
       instructions, not the symbol". `H_TIMI`/`H_ZKEY` are inbound (we install
@@ -21,12 +21,12 @@
       📏 **WHAT REMAINS IS THE BODY HALF.** Six bodies already live in
       `disk.rom` behind their hook — `hk_mkfloat` (`MKS$`/`MKD$`), `hk_name`,
       `hk_kill`, `hk_files` (`FILES`+`LFILES`), `hk_copy`, `hk_errp` — and ten
-      cells are gate-only with the body main-side (`disk/kernel.asm:2250`).
+      cells are gate-only with the body main-side (`disk/kernel.asm hkm_end`).
       The cluster to move: **`MKI$` `DSKF` `CVI` `CVS` `CVD` `LSET` `RSET`
       `FIELD`** (`DSKI$`/`DSKO$` bodies are already a sub-ROM tenant).
       🔴 **CORRECTION 2026-09-17, SAME DAY: "THE PRICE IS NOT ON THE CRITICAL
       PATH" AND "ALL SIX MOVED BODIES DID IT WITH NO DISK→BASIC CALL" ARE BOTH
-      FALSE, AND I WROTE THEM HERE.** `calbak` (`disk/kernel.asm:2362`) is
+      FALSE, AND I WROTE THEM HERE.** `calbak` (`disk/kernel.asm dout_pos`) is
       `ld iy,(EXPTBL-1) / jp CALSLT` and stands at **19 call sites**, reaching
       six PAGE-1 targets declared in `gen_resident_abi.py`'s CALLBACK list —
       `fname_expr` `$6E72`, `pdfcb_resume`, `dirverb_op`, `main_fat_mount`,
@@ -162,7 +162,7 @@
       🔴 **AND THE SPEC HAS NOW BEEN WRONG ABOUT THE FAT LAYER THREE TIMES** —
       the order (step 5 as "the bulk": it is ~394 B, ~16 %), the blocker (§6.1
       listed three files that are `include`d only by `sub/`, and MISSED
-      `input.asm:278`, which installs the per-byte `ARL_GETBYTE` RAM vector — the
+      `input.asm isc_slow`, which installs the per-byte `ARL_GETBYTE` RAM vector — the
       real pin is a VECTOR, not a call count), and the subject (§0.0). All three
       were caught by re-deriving from the tree, not by reading the document.
       ➡️ **ORDER:** ~~`MKI$`~~ ~~`CVI`/`CVS`/`CVD`~~ ~~`DSKF`~~ ~~`LSET`/`RSET`~~
@@ -180,7 +180,7 @@
       HOOK** — the hook is the compatibility surface, not the feature.
       ⚠️ **`CALL` IS MIS-AUTHORED AND THAT IS MY ERROR FROM D-AKCM (same day)**:
       `tools/kwforms.py` has it in `REFUSE_ONLY` with its form list `("refuse",)`,
-      yet this tree IMPLEMENTS `CALL FORMAT` (`basic/format.asm:50`, bulk in
+      yet this tree IMPLEMENTS `CALL FORMAT` (`basic/format.asm@fcf3d54:50`, bulk in
       `sub/format.asm`, tested by `probes/disk/diskbasic_probe_format.py`). Its
       real form is `format`. 🎯 **AND THE KNIFE'S `BLIND` VERDICT ON `CALL` WAS
       THE TRUE SIGNAL**: cutting `ex_call` cannot change `CALL FOO`'s ERR 2,

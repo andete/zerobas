@@ -20,7 +20,7 @@ Two halves, modelled on basic_probe_str_cmp.py:
    zerobas's result equals the reference's.
 
 One documented exception to "zerobas == reference": SPACE$/STRING$ clamp their
-length to STRMAX=64 (repack build; basic/sysvars.inc:327) -- an OWN-DESIGN
+length to STRMAX=64 (repack build; basic/sysvars.inc `STRMAX`) -- an OWN-DESIGN
 divergence (spec §2/D-3), not present on real hardware (whose own ceiling is
 255). For those two "clamp" cases the reference half still asserts the real,
 UNCLAMPED result; the zerobas half asserts zerobas's own CLAMPED result

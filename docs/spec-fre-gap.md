@@ -25,7 +25,7 @@ at its own addresses (`ARYTAB $E1C0`), which `make sysvarsweep` already records.
 
 ## The real ceiling is TXTMAX, not HIMEM
 
-`basic/sysvars.inc:2001`:
+`basic/sysvars.inc TXTMAX`:
 
 ```
 TXTMAX          equ     $BB00   ; repack: text ceiling, 1280 B below the $C000 BLOAD

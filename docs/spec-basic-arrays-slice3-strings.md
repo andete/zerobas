@@ -95,7 +95,7 @@ two-tier split; slice 3 needs none — the fork below is purely internal.)
 ## 4. The one internal change that matters: `elsize ≠ type`
 
 Slice 1 baked the identity **`elsize = type`** (2/4/8 bytes) into the tenant
-(`sub/arrays.asm:26`, and the literal use at `:435`/`:613`). A string element is
+(`sub/arrays.asm@5a571c3:26`, and the literal use at `ary_stride`/`aal_bounds_done`). A string element is
 **not** `type` (=1) bytes. The element format decision (§8) sets a string element to
 an **inline `[len][bytes:STRMAX]` value — 65 bytes (repack, STRMAX=64) / 33 (lean)**,
 **byte-identical to the value portion of a STRTAB slot**. So:

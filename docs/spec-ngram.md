@@ -66,7 +66,7 @@ as the open-coded form did: CF still set on return, A still the letter, HL still
 the cursor — `call`/`ret` touch none of them.
 
 ⚠️ The extra return address costs nothing on the failing path: `stmt_error` never
-returns and both its arms reset SP (the trap arm at `interp.asm:1022`, the abort
+returns and both its arms reset SP (the trap arm at `interp.asm rerr_msg`, the abort
 arm through `fre_abort_low`) — the same fact D-POPRAISE's discard-tails rest on.
 
 ## 4. Folding lines orphans the comments that lived on them

@@ -302,7 +302,7 @@ res_print_tmpl:
   slack first: build with `--sym`/3-positional-arg mode and check the OBJECT-FILE SIZE, not exit code
   — 2-arg mode hides this overflow, §7.3).
 - **(ii, safer, recommended)** Relocate `res_print_tmpl` to the FREE TAIL where `p1_blit_tmpl` /
-  `wa_seg_*_tmpl` already live (init.asm:616 notes they're there precisely to keep this region in
+  `wa_seg_*_tmpl` already live (disk/kernel.asm `res_print_end` notes they're there precisely to keep this region in
   budget), and have `build_resident`'s existing LDIR copy it from the new location. No budget limit in
   the tail. Net-zero overall (the template moves, doesn't duplicate).
 

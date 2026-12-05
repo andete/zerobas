@@ -59,7 +59,7 @@ reference is real however the fallthrough is judged.
   `basic/float-arith.asm`, which is **not in `sub/sub.asm`'s closure**. All three
   loads (`dcc_bound_pick`) are main-side and **by name**, with no arithmetic over
   the table — checked, because arithmetic is exactly what this class is about.
-  ⚠️ `tkf_ref32767` stays: `sub/tkfloat.asm:522` loads it. That file's header says
+  ⚠️ `tkf_ref32767` stays: `sub/tkfloat.asm tkf_cmp32767` loads it. That file's header says
   *"the tkf_ref\* bound tables live INSIDE this body (used by tkf_cmp32767)"* —
   true of **one** of the three, and that plural is how two dead tables kept their
   place. **sub page 0: 2434 B → 2444 B free.**

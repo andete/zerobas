@@ -73,7 +73,7 @@ The tenant lands on **sub page-0** (`SUBROM_ENTRY_BASE_P0`). A page-0 tenant see
 routine the tenant calls must be sub-local, RAM, or a page-1 main routine whose *transitive*
 closure never dips below `$4000`. The render leaves qualify because their only external needs
 are `pchar`→(becomes a buffer append) and `div10`@$32CA (LOW) → the **sub-local div10 clone**
-already in [sub/detok.asm:82](../sub/detok.asm).
+already in [sub/detok.asm `div10`](../sub/detok.asm).
 
 ## 3. The cut (measured spans from build/basic-reloc.sym)
 
@@ -86,7 +86,7 @@ untouched** (the 003ff70 format-copy fix and its PRDEST routing stay main-side v
   loop (`skip_spaces` / separators / `exec_stmt` / `stmt_error`), and the `eval`/`str_eval`
   call heads of `pu_do_number`/`pu_do_string`. These touch page-1/low services (eval, the
   format copy) and MUST stay resident.
-- **`pu_fmt_int` stays resident** (~58 B). STR$ ([str-engine.asm:735](../basic/str-engine.asm))
+- **`pu_fmt_int` stays resident** (~58 B). STR$ ([basic/str-engine.asm@4c2831f:735](../basic/str-engine.asm))
   keeps calling it directly — the string path is entirely unchanged (zero risk to
   string-acceptance). The tenant does NOT call this resident copy (it would drag in the
   resident `div10`@LOW, invisible to page-0); the tenant renders integers with its own
@@ -129,7 +129,7 @@ S2a + S2b margin. If S2b later overruns, format.asm (~150–200 B) is the record
 
 ## 6. Lean byte-identity
 
-The moved body is kept inline under `IF ROM_BASE >= $4000` (the [list.asm:109](../basic/list.asm)
+The moved body is kept inline under `IF ROM_BASE >= $4000` (the [list.asm `list_num`](../basic/list.asm)
 precedent — lean has no sub-ROM, so it keeps the resident PRINT USING). Every sub-side and
 glue byte is repack-only. **Verify lean `build/basic.rom` SHA is unchanged** (shasum, not
 assumed).

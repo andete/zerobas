@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S1 — Make the build under test EXPLICIT AT THE CALL SITE
 
-Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md:5988 (T-9C566E)`](TODO-done.md:5988)).
+Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
 Touches **no assembly** and changes **no ROM byte**. Pure test-harness plumbing.
 
 Status: ✅ **LANDED 2026-07-29.** Specced and measured at `1bbf6eb`; signed off; implemented;
@@ -46,16 +46,16 @@ by cross-referencing `diskbasic_acceptance.py --list` against the grep:
   [`disk_probe_init.py`](probes/disk/disk_probe_init.py), [`disk_probe_write.py`](probes/disk/disk_probe_write.py).
   All five default to `C-BIOS_MSX1_BASIC_DISK`. They are FDC/BDOS-layer probes; no
   acceptance target runs them, and **`disk_probe_dskio.py` is run by `make probe`**
-  ([`Makefile:375`](Makefile:375)) with no machine argument at all.
+  ([`Makefile probe`](Makefile)) with no machine argument at all.
 
 So "38 = the Disk-BASIC corpus" is 33 + 5-not-in-the-corpus. `make probe` is a real
 call site the plumbing has to cover; it would otherwise break under §4.
 
 ### 1.2 The coupling that bounds the slice
 
-* [`diskbasic-acceptance`](Makefile:395) sets **no** env var → the corpus falls through to
+* [`diskbasic-acceptance`](Makefile) sets **no** env var → the corpus falls through to
   its lean literals. *This is the 34/34 lean gate.*
-* [`diskbasic-acceptance-repack`](Makefile:418) sets `ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE)`.
+* [`diskbasic-acceptance-repack`](Makefile) sets `ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE)`.
 
 Repointing the 38 defaults at repack would make the two targets **the same test**, both
 still printing 34/34 — the lean gate would vanish with no red anywhere. Not done here.
@@ -67,7 +67,7 @@ still printing 34/34 — the lean gate would vanish with no red anywhere. Not do
 installed machine is a prerequisite. The lean machine boots `zerobas-msx1.ips`, which is
 built from `build/basic.rom`; `make -q zerobas-msx1.ips` at `1bbf6eb` returns **1
 (out of date)**. The repack side was given a real file rule for exactly this reason
-(see the `$(MAIN_ROM)` comment, [`Makefile:296`](Makefile:296),
+(see the `$(MAIN_ROM)` comment, [`Makefile basic-reloc`](Makefile),
 [[ips-rebuild-after-basic-change]]); the lean side never was.
 
 **(b) …but it is not currently testing a stale build, and cannot.** Regenerating
@@ -197,7 +197,7 @@ a config the tree no longer describes.
 
 ### 2.4 Doc debt fixed in passing
 
-[`tools/install-repack-machine.py:22`](tools/install-repack-machine.py:22) documents
+[`tools/install-repack-machine.py@f486594:22`](tools/install-repack-machine.py) documents
 `ZEROBAS_MACHINE_MAP=…` as the way to point the runner at the repack machine. **Grep
 finds that name in exactly one place in the tree: that docstring.** The mechanism does
 not exist; the real one is `ZEROBAS_BASIC_MACHINE`. One-line correction.

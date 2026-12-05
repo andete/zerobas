@@ -414,7 +414,7 @@ mkf_have:
                 ; presence-only spike, is gone since D-DSKLOCAL).
                 ; 🔑 SO ALL THREE ARRIVE THE SAME WAY -- bytes in STRSCR+1.., the
                 ; length in STRSCR -- and `strscr_desc` re-reads that length
-                ; itself (basic/str-engine.asm:319), which is why nothing needs
+                ; itself (basic/str-engine.asm `strscr_desc`), which is why nothing needs
                 ; the width back in A. That removed `ld a,(STRSCR)` + `cp 2` + the
                 ; `jr`, 7 B, on top of the 8 B store and the 2 B push/pop.
                 ; ⚠️ A CLAIMING ROM STILL WINS: a foreign disk ROM's MKI$ writes

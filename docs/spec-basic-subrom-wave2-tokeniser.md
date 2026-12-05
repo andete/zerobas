@@ -24,7 +24,7 @@ Slice spec for the sub-ROM arc
 successor to §5's "S3 — eviction wave 1" (which shipped as the `tk_float` crunch,
 not `float.asm` — see the arc memory). Cross-refs: wave-1 tenant
 [`sub/tkfloat.asm`](../sub/tkfloat.asm), dispatch [`basic/subromcall.asm`](../basic/subromcall.asm),
-the tokeniser [`basic/interp.asm:109`](../basic/interp.asm:109).
+the tokeniser [`basic/interp.asm init`](../basic/interp.asm).
 
 ---
 
@@ -50,7 +50,7 @@ keyword table), leaving only the two-site line-entry stub resident.
 
 1. **It relieves the *actual* wall.** The outer loop lives in **page 1**, the
    byte-full region (`interp.asm` is included after the `$4000` header,
-   [`main.asm:87`](../basic/main.asm:87)). Wave 1's crunch eviction freed *page 0*;
+   [`basic/main.asm@0d924d6:87`](../basic/main.asm)). Wave 1's crunch eviction freed *page 0*;
    this frees *page 1*. Measured page-1 headroom today is **29 B** (`__MEAS_*`),
    so any page-1 body is worth evicting.
 2. **The tokeniser is cold.** It runs only at line-entry and program-LOAD, never
@@ -68,7 +68,7 @@ keyword table), leaving only the two-site line-entry stub resident.
 
 ## 3. The eviction surface (leaf-audit — DONE, verify at build)
 
-The whole `tokenise` body was audited ([`interp.asm:109–593`](../basic/interp.asm:109)).
+The whole `tokenise` body was audited ([`interp.asm init, ex_let`](../basic/interp.asm)).
 **No `RST`, `CALSLT`, `CHPUT`, `ISCNTC`, error-jump, `IN`/`OUT`, or any BIOS/
 low-region touch anywhere in the path** — it is pure buffer computation over RAM.
 That is the page-0-tenant purity precondition, and it holds.
@@ -86,7 +86,7 @@ becomes an in-slot callee of the co-located loop.
 stay for the rest of the interpreter):
 - `upcase` — **already cloned** in `tkfloat.asm`.
 - `is_letter` → calls `upcase`. Clone.
-- `is_ident_cont` ([`vars.asm:74`](../basic/vars.asm:74)) → calls `is_letter` →
+- `is_ident_cont` ([`vars.asm is_ident_cont`](../basic/vars.asm)) → calls `is_letter` →
   `upcase`. **Clone the whole chain.**
 - `cmp16_bits`, `neg_de` — **already cloned** in `tkfloat.asm`.
 
@@ -94,8 +94,8 @@ stay for the rest of the interpreter):
 all in `sysvars.inc`, so **byte-address-identical** sub-side (sub.asm includes it).
 No marshalling.
 
-**Caller / stub sites — exactly two**, both in [`program.asm:49`](../basic/program.asm:49)
-and [`program.asm:118`](../basic/program.asm:118) (direct-line + program-line entry;
+**Caller / stub sites — exactly two**, both in [`program.asm dl_cmd`](../basic/program.asm)
+and [`program.asm dl_lnok`](../basic/program.asm) (direct-line + program-line entry;
 ASCII LOAD/MERGE/CLOAD funnel through the same insert path). Each becomes:
 `DI → set HL/DE → CALSLT sub tokenise entry → EI`, then act on the returned
 cursors. Marshalling is nil — HL (source), DE (dest) pass through `CALSLT`
@@ -104,8 +104,8 @@ unchanged, exactly as the wave-1 crunch already relies on.
 ## 4. The keyword table — MUST duplicate, cannot move (the sharp trap)
 
 `kwtable` is **shared**: read by `match_kw` (tokenise, evictable) **and** by
-`detok_kw`/`detok_kw2` for **LIST** ([`list.asm:495`](../basic/list.asm:495),
-[`list.asm:555`](../basic/list.asm:555)). LIST is I/O-bound (CHPUT) → **resident,
+`detok_kw`/`detok_kw2` for **LIST** ([`basic/detok.inc detok_kw`](../basic/detok.inc),
+[`basic/detok.inc detok_kw2`](../basic/detok.inc)). LIST is I/O-bound (CHPUT) → **resident,
 cannot go sub-side**. A page-0 sub tenant cannot see the main-ROM page-0 low
 region either. Therefore:
 

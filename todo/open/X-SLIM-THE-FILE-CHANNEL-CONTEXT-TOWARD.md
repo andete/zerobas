@@ -20,7 +20,7 @@
       AND 2 — **it does not move at all**, because `FCH_CTX $EA00..$EE63` is
       reserved statically whether or not a channel is open. Its 512 B per
       channel is **purely a save copy** of the single global `FSECTOR_BUF`
-      (`fch_save_active`/`fch_load_ctx`, [`basic/files.asm:914`](../../basic/files.asm:914));
+      (`fch_save_active`/`fch_load_ctx`, [`basic/files.asm dcmp_lp`](../../basic/files.asm));
       the reference gets the same effect by treating the shared buffer as a
       **cache** — flush on switch away, re-read on switch back.
       **Sizing:** drop the save copy → at `FCH_CEIL=2` the table falls 1124 B →
@@ -60,7 +60,7 @@
       ⚠️ **`Bad file number` is NOT trappable on the reference** — with a
       handler installed the other two trap cleanly but this one prints
       `Bad file number in 30` and never reaches it. Pin it, don't "fix" it.
-      ⚠️ [`basic/files.asm:332`](../../basic/files.asm:332) **already comments
+      ⚠️ [`basic/files.asm disk_error`](../../basic/files.asm) **already comments
       `bad file number`** and jumps to `stmt_error`; six sites do the same.
       ⚠️ **`err_msgtab` stops at 25** — reaching 59 densely is ~100 B against
       9 B/6 B free. S-FCH-2 offers a sparse side-table instead.

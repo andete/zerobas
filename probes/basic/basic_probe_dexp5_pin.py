@@ -7,7 +7,7 @@ docs/spec-rom-region-promote-input.md §5.
 
 `basic/float.asm`'s `tkf_ref32767` / `tkf_ref65535` / `tkf_ref32768` are three
 5-byte unpacked-digit bound tables. `domain_convert_core`'s dexp==5 arm loads
-their ADDRESS (`ld de,tkf_ref32768`, basic/float-arith.asm:1182) -- a DATA
+their ADDRESS (`ld de,tkf_ref32768`, basic/float-arith.asm@a191119:1182) -- a DATA
 reference, never a call -- and `dcc_bound5` reads the bytes there. The arm is
 entered only for `|value|+0.5` in 10000..99999.
 

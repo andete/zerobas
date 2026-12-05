@@ -207,7 +207,7 @@ and 10 % of `ECHO_GAP` (0.8 s), the point at which the echo guard dumps the
 screen to judge a line — a deferral near *that* would make the echo guard judge a
 line that had not landed yet.
 
-⚠️ **The bound is load-bearing.** `omsx_repl.py:133` records a standing contract:
+⚠️ **The bound is load-bearing.** `probes/lib/omsx_repl.py@07e9c0a:133` records a standing contract:
 during a cassette LOAD/SAVE the harness keeps injecting for 10–30 emulated
 seconds while the machine is not reading the keyboard, and each `__key`
 overwrites what is pending. An unbounded wait would turn that documented collapse
