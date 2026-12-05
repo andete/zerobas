@@ -23,7 +23,7 @@
 ; all map to key (`S`,`C`); the type comes from the suffix, else from the per-letter
 ; DEFtbl.
 ;
-; Clean-room: original code. Variable *semantics* (a named 16-bit cell, 2
+; Clean-room: original code. Variable *semantics* (2
 ; significant characters, default 0) follow the public MSX-BASIC language
 ; reference; the table layout is our own choice (see PROVENANCE.md). No
 ; disassembly.

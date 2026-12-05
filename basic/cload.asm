@@ -44,9 +44,7 @@
 ; MSX2 Technical Handbook (cassette file format, an allowed source); the in-RAM
 ; line-link program format and TXTBASE are this project's own / oracle-confirmed
 ; (program.asm, sysvars.inc). TAPION/TAPIN/TAPIOF are the documented BIOS
-; contract (sysvars.inc). The "accept and discard the filename, load the next
-; tape file" behaviour is an own-design simplification (no tape file catalogue);
-; see PROVENANCE.md. No disassembly.
+; contract (sysvars.inc). See PROVENANCE.md. No disassembly.
 
 ; --- do_cload / do_load: MOVED to sub2/loadsave.asm, D-P0CB slice C2 ----------
 ; CLOAD (ls_cload: the `?` verify form, the name or none, D-CASTYPE's "tokenised

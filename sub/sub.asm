@@ -38,9 +38,9 @@
 ; Pages 2/3 (program RAM, sysvars) stay visible from either page, so the PINGs
 ; can write their page tag to SUB_PING in RAM from both sides.
 ;
-; CLEAN-ROOM: every byte here is own-design. Discovery convention (sub-ROMs
-; carry `CD`, cartridges `AB`; EXBRSA $FAF8 records the sub-ROM slot) is from the
-; MSX2 Technical Handbook / MSX Assembly Page (allowed). Nothing is derived from
+; CLEAN-ROOM: every byte here is own-design. The slot conventions it relies on
+; (cartridges carry `AB`, CALSLT) are from the MSX2 Technical Handbook / MSX
+; Assembly Page (allowed). Nothing is derived from
 ; any stock ROM's code. See sub/PROVENANCE.md.
 ; ===========================================================================
 
@@ -62,7 +62,7 @@ DISK_BUILD      equ     0   ; D-FATENG: 1 only in disk.rom, where DSKIO is LOCAL
                 include "basic/sysvars.inc"
 
 ; ===========================================================================
-; PAGE 0 — $0000-$3FFF (the callable-from-main region; `CD` signature)
+; PAGE 0 — $0000-$3FFF (the callable-from-main region; `ZB` signature)
 ; ===========================================================================
                 org     $0000
 

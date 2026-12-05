@@ -15,12 +15,7 @@
 ; FATs and root directory are written there, not in this file.
 ;
 ; Clean-room: original code. The CALL token ($CA) is oracle-locked to the VG-8020
-; crunch. The BPB *geometry* (512 B/sec, 2 sec/clus, 1 reserved, 2 FATs, 112 root
-; entries, 1440 sectors, media $F9, 3 sec/FAT) is the standard 720 KB FAT12 layout
-; (Microsoft FAT spec / MSX2 TH), confirmed field-for-field against a black-box
-; National CF-3300 "2 sides, double track" format. The boot-CODE region and OEM name
-; are zerobas' OWN (not copied from any ROM) — the one documented divergence from a
-; byte-identical CF-3300 format. No disassembly. See basic/PROVENANCE.md §CALL FORMAT.
+; crunch. No disassembly. See basic/PROVENANCE.md §CALL FORMAT.
 ;
 ; REPACK EVICTION (docs/spec-evict-call-format.md, funding error-handling S2b): the
 ; sector-build/write BULK (everything past the menu — clear/stamp/boot-write, the

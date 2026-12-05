@@ -24,8 +24,7 @@
 ;
 ; Clean-room: nothing here is derived from a disassembly or byte-copy of any
 ; reference BIOS/BASIC ROM. The RDSLTs read only our own sub-ROM's signature
-; bytes; the CD signature / EXBRSA / CALSLT contracts are public MSX2 Technical
-; Handbook ABIs, and the dispatch glue is own-design. See basic/PROVENANCE.md.
+; bytes; the CALSLT contract is a public MSX2 Technical Handbook ABI, and the dispatch glue is own-design. See basic/PROVENANCE.md.
 
 ; try_sub_slot (and sub_int_install, gone since D-SCANRSAVE) were PROMOTED out of this file and into main
 ; page 1 (basic/subrom-boot.asm) to fund the KEY trap's low-region hook — see that

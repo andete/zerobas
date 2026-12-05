@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (225)
+## Open (224)
 
 ### TIER 1 (21)
 
@@ -238,10 +238,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (10)
+### OTHER (9)
 
 - [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
-- [ ] **D-PROVSTALE — PROVENANCE LINES WHOSE FACTUAL PART IS NOW FALSE** -> [D-PROVSTALE](todo/open/D-PROVSTALE.md) <!-- item:open/D-PROVSTALE -->
 - [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — ALSO RUN THE DIFFERENTIALS AGAINST THE VG 8020/20 (filed 2026-10-13, Joost: "add testing aga...** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
@@ -263,8 +262,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **THE NEGATIVE-EXP DEVIATION IS WIDER THAN §12.9 RECORDED — and it is DELIBERATE, not a defect.** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (102)
+## Done (103)
 
+- [x] **D-PROVSTALE — PROVENANCE LINES WHOSE FACTUAL PART IS NOW FALSE** -> [D-PROVSTALE](todo/done/D-PROVSTALE.md) <!-- item:done/D-PROVSTALE -->
 - [x] **D-HEADERS — EVERY SOURCE FILE'S HEADER DESCRIBES THE CODE AS IT IS NOW** -> [D-HEADERS](todo/done/D-HEADERS.md) <!-- item:done/D-HEADERS -->
 - [x] **D-NOLINECITE — CITE A FILE + LABEL OR HEADING, NEVER A LINE NUMBER; A GATE REFUSES NEW LINE CITATIONS** -> [D-NOLINECITE](todo/done/D-NOLINECITE.md) <!-- item:done/D-NOLINECITE -->
 - [x] **`check_todo_citations.py` VERIFIES THAT AN ID MATCHES ITS LINE, NEVER THAT THE CITED BLOCK IS THE ONE THE P...** -> [X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT](todo/done/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT.md) <!-- item:done/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT -->

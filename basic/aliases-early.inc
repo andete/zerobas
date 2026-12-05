@@ -3,7 +3,7 @@
 
 ; aliases-early.inc -- label ALIASES that must be defined before any use.
 ; ===========================================================================
-; Clean-room: own code. Fifteen `equ` lines moved verbatim from the files each
+; Clean-room: own code. The `equ` lines here were moved verbatim from the files each
 ; comment names; nothing here is derived from a disassembly or byte-copy of any
 ; reference ROM. Basis: basic/PROVENANCE.md.
 ; ===========================================================================

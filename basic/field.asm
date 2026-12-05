@@ -54,8 +54,7 @@
 ;
 ; Clean-room: original code. Verb semantics (FIELD partitions a buffer; LSET left-
 ; justifies + space-pads, RSET right-justifies; a too-long value truncates from the
-; right) follow the public MSX-BASIC language reference; the side-table layout is
-; zerobas' own design (forced by the inline string store). Tokens are oracle-locked
+; right) follow the public MSX-BASIC language reference. Tokens are oracle-locked
 ; to the VG-8020 crunch (FIELD $B1, LSET $B8, RSET $B9). No disassembly. See
 ; basic/PROVENANCE.md §random-access records.
 ;

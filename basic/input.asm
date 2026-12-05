@@ -27,7 +27,7 @@
 ;                                       target on all THREE of its arms.
 ; The only genuinely new code is `linebuf_getbyte` (the LINEBUF byte source), the
 ; prompt/var-list driver, the strict numeric-field reader `inp_num` (D-INPNUM), and
-; the D-2 re-prompt loop (?redo from start / ?extra ignored).
+; the re-prompt loop (?Redo from start / ?Extra ignored).
 ;
 ; FCH_RDMODE distinguishes the two entries (set by files.asm before the hook):
 ;   0 = INPUT       -> "? " prompt, comma-separated field list, per-var parse
@@ -35,9 +35,7 @@
 ;
 ; Clean-room: original code. INPUT *semantics* (the `;`/`,` prompt separators, the
 ; re-prompt on a bad/short line, integer numeric fields) are from the public
-; MSX-BASIC language reference; the re-prompt WORDING is zerobas's own lowercase
-; (like "syntax error" / "type mismatch"), NOT MSX's verbatim "?Redo from start".
-; No disassembly.
+; MSX-BASIC language reference. No disassembly.
 
 ; --- input_console: the console INPUT / LINE INPUT driver -------------------
 ; in: HL -> first token after INPUT (a '"' prompt or the first variable);
