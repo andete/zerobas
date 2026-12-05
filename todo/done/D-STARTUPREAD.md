@@ -1,4 +1,4 @@
-- [ ] **D-STARTUPREAD — Cut what every session reads first: LOOP-RESTART.md, the done archive, the agent's memory**
+- [x] **D-STARTUPREAD — Cut what every session reads first: LOOP-RESTART.md, the done archive, the agent's memory**
       🎚️ OTHER — efficiency of the working process (Joost 2026-12-05: the project has been "run loose" for too
       long; "time to tighten it up so it runs more efficient").
       ⏫ D-TIGHTEN rank 1.
@@ -23,3 +23,4 @@
         rule, today's rulings in, dropped links kept reachable through the overflow index; 59 finished-slice notes
         moved to an archive folder that is not loaded. Close when Joost has seen the restart page and the new loop
         command.
+      🧭 **JOOST 2026-12-05:** "the order is right" (the restart page's What to pick). Closed.
