@@ -233,3 +233,20 @@
       retired (now agrees); 208/208 ([`fcb0_lnblank_after.out`](../../scratchpad/fcb0_lnblank_after.out)).
       The reserve is D-DIMRESERVE's 256 B stack margin (noted there).
       ([`varptrch_run.out`](../../scratchpad/varptrch_run.out))
+      🧭 **RULINGS CARRIED FROM TODO.md (2026-12-05):**
+      (TODO.md@12f23e9d:1164-1183, lines 1164-1170)
+      🙋 **OPEN QUESTION, carried into the item at Joost's 2026-12-05 request (VARPTR address form; unanswered):**
+      ⚠️ **THIS IS THE FIRST BLOCKER THIS SESSION THAT SURVIVED RE-VERIFICATION.**
+      Fifteen re-verified, fourteen stale, this one REAL — and it only became a reason
+      rather than a word once it had a number. 🙋 What Joost gets to decide: implement
+      it anyway (the address form stops being a Syntax error, and the stride row simply
+      records a documented divergence), or leave it deferred and score `VARPTR` at 1/2
+      by design. The same shape as the `STICK`/`STRIG` breadth question already waiting
+      on him.
+      (TODO.md@12f23e9d:1191-1230, lines 1209-1210)
+      🎯 **RULED (Joost, 2026-09-16): NEITHER — *"I think this means we need to change to
+      the MSX's FCB shape."***
+      (TODO.md@12f23e9d:1231-1279, lines 1247-1249)
+      ⚠️ **NOTED, NOT STARTED** (*"just note it, you don't need to do anything now"*). ➡️ **FILED 2026-09-26 as the
+      TIER 4 item D-FCBSHAPE** (Joost: *"file it as a tier 4 item"*) — the open work
+      lives there now; this paragraph is its measurement record.

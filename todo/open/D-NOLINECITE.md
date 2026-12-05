@@ -12,5 +12,6 @@
         the ROM sources (scratchpad/ evidence is a record and is exempt), wired into the pre-commit pass;
         (2) convert the existing ones per directory, each to the nearest enclosing label / def / heading, with a
         resolver that refuses an anchor it cannot find; (3) retire `check_todo_citations.py --fix`.
-      ⚠️ The TODO.md citations are converted by the TODO switch (generated index, prose to docs/roadmap.md and
-        todo/history/), which goes first; this item is everything else.
+      ✅ The TODO.md citations went with the TODO switch (2026-12-05: TODO.md a generated index, prose to
+        docs/roadmap.md and todo/history/): `check_todo_citations.py` now REDs any `TODO.md:<n>` outside scratchpad/
+        -- the first slice of step (1). This item is everything else (code files, docs, `TODO-done.md`).

@@ -6,7 +6,7 @@ both references agree on all of them, oracle-locked before zerobas ran).
 
 ## 1. What was filed, and why it was the wrong subject
 
-`../TODO.md:15628 (T-51AAE2)` filed **two standing-red acceptance suites with no expectation
+A TODO.md entry (its line citation had rotted by 2026-12-05; the subject is no longer findable) filed **two standing-red acceptance suites with no expectation
 written down** and asked for each to be fixed or pinned by name. The brief
 carried three claims, and the measurement refutes all three:
 

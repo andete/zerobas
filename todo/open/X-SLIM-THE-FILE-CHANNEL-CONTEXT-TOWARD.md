@@ -97,3 +97,118 @@
       Usability CHECKED, not assumed: `CLEAR 200 : DIM A%(7000)` (14002 B, over
       the old 13875) now succeeds with **both ends written and read back**
       (11/22), 889 B still free. A `DIM` that merely succeeds witnesses nothing.
+      📜 FROM TODO.md (2026-12-05): the item body's tail (TODO.md@12f23e9d:4487-4600: TXTMAX/DETOKBUF, §3.2 MAXFILES, S-FCH-2, its tier line and marker), which had stayed in TODO.md after the stub; moved verbatim:
+      ⚠️ **`TXTMAX` IS NOW BOUNDED BY `DETOKBUF`, NOT BY FREE RAM** — at 1280 B
+      it does not fit the 1024 B window, so `$BB00` is the stop until DETOKBUF
+      is dealt with. Of D-LINEMAX's 1792 B, **1024 recovered, 768 still charged**.
+      ✅ The ~12 KB string workload D-LINEMAX cost the suite is affordable again
+      (the array rows' shrunken payloads were deliberately LEFT — restoring them
+      is a separate call, not a silent side effect of a RAM change).
+      **§3.2 ✅ BUILT + GATED 2026-07-29 — `MAXFILES` IS NOW FAITHFUL IN
+      MECHANISM.** The channel table is CARVED OUT OF THE POOL at `MAXFILES`
+      time, immediately below the string-pool floor
+      (`min(HIMEM,TXTMAX) − POOLSIZE − MAXF×50`), so **`FRE(0)` moves −50 per
+      channel** (14899 at `MAXFILES=0` → 14149 at 15), `FRE("")` stays 200,
+      `OPEN` costs zero further, and **`FCH_CEIL` is 15** — the measured
+      reference ceiling. `MAXFILES` now also **CLEARs variables
+      unconditionally**, the `sem_same` behaviour.
+      **Cost: 1 B of main page 1, 0 B of low region, NO CARVE** (measured by
+      relaxing the `$8000` guard and reading `__MEAS_PAGE1_END`, then
+      restoring). ⚠️ **Page 1 was at 0 B free on 2026-07-29** (`$8000` exactly).
+      🔴 **THE COST WAS SITING, A THIRD TIME.** The first build overran by 8 B
+      and all 8 were `MAXFILES`' `CLEAR` — which is verbatim `ex_clear`'s own
+      tail. `jp clr_done` costs the 3 bytes the `jp exec_stmt` it replaced
+      already spent, so the `CLEAR` came free. The allocation itself was ~free
+      because its whole arithmetic chain (`strheap_varceil` →
+      `strheap_floor` → `strheap_ceiling`) was ALREADY sub-ROM.
+      **DECISION (user, 2026-07-29): charge 50 B/channel, not the reference's
+      267.** A zerobas block genuinely IS 50 B (shared `FSECTOR_BUF` cache), so
+      it charges what it uses; padding to 267 would reserve 217 B/channel that
+      nothing reads and cost a user 4005 B at `MAXFILES=15` instead of 750.
+      ⚠️ **This CORRECTS spec §6**, which asked the gate to assert 267 on both
+      sides — the gate asserts the MECHANISM (linear per-channel, ceiling 15,
+      both sides) and reports each machine's own constant.
+      ⚠️ **THE SLOPE ALONE IS A GATE THAT CAN MEASURE NOTHING, AND THIS WAS
+      FALSIFIED, NOT REASONED.** With the array ceilings reverted to
+      `strheap_floor` — i.e. the carve REPORTED but not RESERVED — `mf0`/`mf2`/
+      `mf15` still read a flawless 14899/14799/14149 while arrays grew straight
+      through the channel table. The new two-sided `dim_fits`/`dim_over` rows
+      catch it (`dim_over` returned 7777 instead of `Out of memory`); its +400 B
+      overshoot is sized against the 750 B of slack the bug creates.
+      ⚠️ **AND ONE EXISTING ROW WAS UNMEASURABLE**: `sem_str` typed
+      `PRINT A$`, and a cleared A$ (empty line) and an uncleared one (`XY`) BOTH
+      score `<none>` in this probe's readout — equal on both sides, PASS
+      forever. Now `PRINT LEN(A$)` (0 vs 2) with a `REM` control.
+      `make chancost-characterize` is now a real GATE (non-zero on unfiled
+      divergence / oracle drift / a flat ladder), 31 cases, 9 filed divergences.
+      **S-FCH-2 ✅ MEASURED 2026-07-29 (built all four parts, measured each,
+      kept the free one).** Full cost **45 B page 1 + 41 B low region = 86 B**
+      against **0 B / 9 B free** — the ~100 B estimate was close this time.
+      ✅ **ERR 5 IS LANDED AND COST EXACTLY ZERO**: `gb_illegal` is already the
+      ERR 5 raiser and already in page 1, so `jp cc,gb_illegal` spends the same
+      3 bytes `jp cc,stmt_error` did. `MAXFILES=16`/`255` now raise **Illegal
+      function call** and `err_over` traps **ERR 5** — the gate's filed
+      divergences drop **9 → 6**.
+      **Breakdown (spec §5c):** ERR 5 = 0 B · ERR 59 (closed-channel EOF/LOF)
+      = 8 B page 1 · ERR 52 raiser + 2 message strings + sparse table = 14 B
+      page 1 + 41 B low · the sparse lookup in `raise_error` = 23 B page 1.
+      ⚠️ **64 of the 86 bytes are MESSAGE DATA + A TABLE WALK** — the most
+      evictable shape there is. A page-0 sub-ROM tenant could own it and stage
+      the message into the **208 B still free at `$EA30..$EAFF`**, leaving a
+      shim; that would cut the resident need to ~35-40 B. **MEASURE THAT BEFORE
+      SCOUTING A CARVE** — this arc has three times found the cost was siting.
+      ✅ **THE EVICTION IS MEASURED TOO: the carve drops 77 B -> 26 B.** The
+      table, both strings and the walk move to the EXISTING string-heap tenant
+      as op 19 (no new dispatch index), staging the message into page-3 RAM at
+      `$EA30`; the two raisers move to the low region. Result: page 1 20 over,
+      low 6 over. Moving the shim down too only trades one wall for the other --
+      the total stays 26 B, so ONLY A CARVE closes it.
+      ⚠️ **BOTH S-FCH-2 BUILDS ARE COST PROBES: MEASURED, NEVER RUN.** ERR 5 is
+      the only part executed and gated. Before any of the rest lands: (1)
+      `err_bad_filenum` forces `ONEFLG=1` to reach the abort arm and LEAVES IT
+      SET -- if the REPL return does not clear it, the NEXT error force-aborts
+      instead of trapping; (2) the ten repointed `jp` sites are unconditional in
+      the probe, so the LEAN CART WOULD NOT ASSEMBLE -- landing needs per-site
+      gating, or the lean cart retired.
+      ⚠️ **THE MEASUREMENT APPARATUS WAS WRONG FIRST AND READ PLAUSIBLY (77 B).**
+      Relaxing the low region's guard removes its `ds $4000 - $` pad — and that
+      pad is what puts the cartridge header at `$4000`. Without it page 1 slides
+      down with the low region and `__MEAS_PAGE1_END` measures BOTH walls. Pin
+      the header with an explicit `org $4000`. Corrected: 45 B, not 77.
+      ✅ **THE CARVE IS DONE: D-MSGENC LANDED 2026-07-29 (`9a0300d`,
+      docs/spec-basic-msgenc-carve.md).** Phrase-encoding the 25 resident error
+      messages took page 1 from **0 → 24 B free** and the low region from
+      **9 → 68 B free**. S-FCH-2's evicted form needs 20 + 15: **funded, with
+      4 B and 53 B spare.**
+      ✅ **S-FCH-2 LANDED ALL-RESIDENT 2026-07-29 (spec §5d).** ERR 52 `bad file
+      number` and ERR 59 `file not open` are raised and printed by the resident
+      ROM. It cost **11 B of page 1 + 59 B of low**, not the 45 + 32 estimated:
+      page 1 **24 → 13 B free**, low **68 → 9 B free**, lean cart byte-identical.
+      No eviction, no tenant op 19, no `ERRMSG_BUF` staging, no repointed `jp`
+      sites — **both §5c blockers dissolved rather than gated.** The gate goes
+      31 cases / 6 filed divergences → **39 / 4**, closing `sem_zero`,
+      `sem_hinum`, `sem_reopen` and `err_notopen`.
+      ⚠️ **AND IT WAS NEVER A DEMOTION.** The scout ran first and returned
+      **zero**: page-0 tenants reach *no* main routine at all (709 routines,
+      every one sub-local — the only main-side import list in the sub-ROM is
+      `sub/basic-resident-abi.inc`, eleven page-1-tenant seeds already below
+      `$4000`). Nothing in page 1 is pinned there by tenancy, so the cheap move
+      was to site S-FCH-2's OWN new content low and leave existing code alone.
+      **A shortfall stated as "N bytes short" invites relocating N bytes; ask
+      first whether the NEW content has to be where the estimate put it.**
+      🔴 **BLOCKER (2) — the lean cart — was dissolved by aliasing the LABEL,
+      not by gating the SITES:** `IF ROM_BASE >= $4000 : oo_fail_bfn equ
+      oo_fail_syn`. All six rejects keep their existing 3-byte `jp cc,`, which in
+      the lean build assembles to the exact bytes it did before. Zero sites
+      gated.
+      🔴 **BLOCKER (1) — "ERR 52 is not trappable" — WAS A CONFOUND, and so was
+      the ONEFLG forcing built on it.** The `err_badchan` row types `MAXFILES=1`
+      BETWEEN the arm and the error, and that statement suppresses the handler
+      on the reference. Measured three unconfounded ways on the CF-3300:
+      `OPEN…AS #2`, `OPEN…AS #0` and `EOF(1)` on a closed channel ALL trap
+      (ERR 52, 52, 59). So both codes go through the shared `raise_error_hl`
+      trap decision like every other code and **write `ONEFLG` nowhere**.
+      Gate rows `bfn_trap`/`bfn_zero`/`fno_eof` + the `bfn_ctl` two-sided
+      control now measure the CODE instead of its neighbours.
+      🎚️ BUDGET — file-channel context
+      🙋 NEEDS-JOOST — a call that is yours to make (retire / delete).

@@ -188,3 +188,4 @@
       does not reach the code. A `CALL FORMAT` row IS cut-sensitive. Also:
       `ex_call` matches only `"FORMAT"` and otherwise `jp nc,stmt_error`, with
       **no offer to any other extension**, which is the same gap as `ATTR$`.
+      📜 History (the D-CFARCH record: how the CF-3300 wires Disk BASIC, observed): [todo/history/D-CFARCH.md](../history/D-CFARCH.md)

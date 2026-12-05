@@ -381,3 +381,4 @@
       finishes in seconds; `cf3300_arch_probe` had the same launch and got the
       same fix (re-run: 35 claimed cells, as filed). The sweep now also
       refuses any probe that launches openMSX without `renderer none`.
+      📜 History (LSET/RSET and STICK/STRIG hold-rig narrative): [todo/history/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md](../history/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md)

@@ -195,3 +195,22 @@
             kernel calls it. See §8.25.
             ⛔ BLOCKED — inherits `2-Tier2-a`'s own ⛔ (the no-disassembly wall).
             Stated here rather than left implicit, for the reason a2 above gives.
+      🧭 **RULINGS CARRIED FROM TODO.md (2026-12-05):**
+      (TODO.md@12f23e9d:2556-2572, lines 2557-2565)
+      - **Tier-2 provider oracle** (a real MSX-DOS 1 host driving zerobas-disk) — a
+        distinct DOS-boot sub-track. **ACTIVE again (2026-06-23):** an earlier "walled by
+        policy" call (§8.12) was retracted — it forgot that undocumented disk-ROM entries are
+        characterisable by **black-box oracle** (the same discipline that nailed GETDPB), not
+        only by published docs. The boot already loads+executes MSXDOS.SYS byte-perfect off
+        our `bdos_entry`; the gap is one disk-ROM entry (`$4030`), now under active black-box
+        characterisation (oracle built, first contract captured). **Not** writing our own
+        MSX-DOS 1 — existing disks drive our clean-room reimplementation of the observed entry
+        contract. See below + provider-oracle-scope.md §8.13.
+      (TODO.md@12f23e9d:2723-2730, lines 2723-2729)
+      ### Carried oracle — Tier-2 provider (DOS1; a distinct DOS-boot sub-track)
+      The only Phase-2 thread still genuinely open: a real **MSX-DOS 1** filesystem host
+      (black-box; **DOS1 is the confirmed ceiling**), the only organic `GETDPB` consumer,
+      driving zerobas-disk end-to-end. Per the circularity finding a real DOS only exists
+      once a disk ROM loads `MSXDOS.SYS`, so this is gated on building **MSX-DOS-boot
+      support** in zerobas-disk — a distinct sub-track from the verb surface above. **DOS2**
+      (Nextor / Sunrise 2.20 / the open MSX-DOS2 kernel) is a future axis, not this phase.

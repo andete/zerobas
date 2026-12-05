@@ -95,7 +95,7 @@ cleanly documented negative result is still a contribution.
 - **Charter raises are explicit.** Post-MSX1 axes — MSX2 / 2+ / Turbo-R (a *clone* axis
   with oracles) and extension-cartridge hardware such as the V9990 and Konami SCC/SCC+
   (a *greenfield, own-design* axis with no oracle) — are catalogued in
-  [`TODO.md`](TODO.md) but out of charter until that document says otherwise.
+  [`docs/roadmap.md`](docs/roadmap.md) but out of charter until that document says otherwise.
 
 ## In one line
 

@@ -3,6 +3,7 @@
       ACTS ON IT.** Measured 2026-08-25, `scratchpad/harness_walltime.py`
       (attribution over a real probe) and `scratchpad/harness_tail.py` (minimal
       reproducer, phase-split).
+      🤖 **AUTONOMOUS** — re-measure on an idle host first; feeds D-TESTSTRATEGY (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)
 
       📏 **THE SHAPE, MEASURED.** `basic_probe_graphics` = 463 openMSX
       invocations, 216.7 s wall, 23209 emulated s scheduled. Median invocation

@@ -16,10 +16,10 @@ builds from the commit, is what proves the pair.
 ROM sources (basic/kwidx.inc) are deliberately NOT here: a ROM byte is rebuilt on purpose, not by a hook.
 
 THE ROADMAP IS ONE FILE PER ITEM (2026-11-23, tools/todo_items.py): todo/open/<id>.md, todo/done/<id>.md, and
-TODO.md's stub lines generated from them. So (1) an item file is an input of the two generators that read the
-roadmap; (2) when any todo/**.md is staged, the STAGED TODO.md's stub lines are rewritten from the staged item files
-(`todo_items.stub_line`) -- index only, the working TODO.md gets the same stub rewrite, its prose is never staged by
-this; (3) the commit is REFUSED (exit 1) when `todo_items.check()`, run on the STAGED tree, reports a problem -- a
+TODO.md GENERATED WHOLE from them since 2026-12-05 (an open and a done index, no prose). So (1) an item file is an
+input of the two generators that read the roadmap; (2) when any todo/**.md is staged, the STAGED TODO.md is
+re-rendered from the STAGED item files (`todo_items.render`, in a temp checkout of the index) and staged -- the working
+TODO.md is re-rendered the same way from the working files; (3) the commit is REFUSED (exit 1) when `todo_items.check()`, run on the STAGED tree, reports a problem -- a
 stub naming a missing file, an item file with no stub, a box that does not match its folder. Unlike a generator's
 refusal this one blocks: a commit that loses an item, or carries one nothing indexes, is the defect itself.
 """
@@ -62,31 +62,31 @@ def _todo_items(root):
 
 
 def todo_index(root):
-    """Rewrite the STAGED TODO.md's stub lines from the STAGED item files; the working TODO.md the same way."""
+    """Re-render the STAGED TODO.md from the STAGED item files and stage it; the working TODO.md the same way."""
     ti = _todo_items(root)
-    r = git("show", ":TODO.md", cwd=root)
-    if r.returncode != 0:
-        return
-    lines = r.stdout.split("\n")
-    for i, line in enumerate(lines):
-        m = ti.STUB.search(line)
-        if not m:
-            continue
-        rel = f"todo/{m.group(1)}/{m.group(2)}.md"
-        t = git("show", f":{rel}", cwd=root)
-        if t.returncode == 0:      # a stub with no staged file: todo_check() refuses it below
-            lines[i] = ti.stub_line(ti.Item(m.group(1), m.group(2), t.stdout))
-    new = "\n".join(lines)
-    if new != r.stdout:
+    tmp = tempfile.mkdtemp(prefix="precommit-index-")
+    try:
+        paths = git("ls-files", "--cached", "--", "TODO.md", "todo", cwd=root).stdout.split()
+        subprocess.run(["git", "checkout-index", f"--prefix={tmp}/", "--", *paths], cwd=root, capture_output=True)
+        saved = ti.ROOT, ti.TODO, ti.DIR
+        ti.ROOT, ti.TODO, ti.DIR = tmp, os.path.join(tmp, "TODO.md"), os.path.join(tmp, "todo")
+        try:
+            old = ti.skeleton() if os.path.isfile(ti.TODO) else ""
+            new = ti.render(ti._order() if old else [])
+        finally:
+            ti.ROOT, ti.TODO, ti.DIR = saved
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    if new != old:
         sha = subprocess.run(["git", "hash-object", "-w", "--stdin"], input=new, capture_output=True, text=True,
                              cwd=root).stdout.strip()
-        git("update-index", "--cacheinfo", f"100644,{sha},TODO.md", cwd=root)
-        print("precommit_generated: TODO.md stub lines regenerated from the staged item files and staged (todo-index)",
+        git("update-index", "--add", "--cacheinfo", f"100644,{sha},TODO.md", cwd=root)
+        print("precommit_generated: TODO.md re-rendered from the staged item files and staged (todo-index)",
               file=sys.stderr)
     try:
-        ti.write_index()           # the working copy: stub lines only, never staged from here
+        ti.write_index()           # the working copy, from the working item files; never staged from here
     except OSError:
-        pass                       # a stub whose file is gone: todo_check() below names it
+        pass
 
 
 def todo_check(root):

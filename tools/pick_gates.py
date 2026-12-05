@@ -805,8 +805,8 @@ def selftest():
     arm("P13 D-WIDTHKEEP's real shape (a handler + the regenerated ABI + patches) "
         "is SCOPED with the disk canary, not FULL",
         m == "SCOPED" and "width-acceptance" in e and set(DISK_CANARY) <= set(x))
-    cite = ("--- a/x.py\n+++ b/x.py\n@@ -3 +3 @@\n-# see TODO.md:12236 (T-1)\n"
-            "+# see TODO.md:12238 (T-1)\n")
+    cite = ("--- a/x.py\n+++ b/x.py\n@@ -3 +3 @@\n-# see TODO.md:12236 (T-1)\n"   # NOT-A-CITATION
+            "+# see TODO.md:12238 (T-1)\n")   # NOT-A-CITATION
     arm("P17 a probe whose diff only renumbers TODO.md citations is NOT a change",
         citation_only(cite))
     arm("P17b NEGATIVE: a real line change beside a citation renumber IS a change",

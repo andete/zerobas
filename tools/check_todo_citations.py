@@ -187,6 +187,17 @@ def scan(files, root=ROOT):
             rel, n = where[cn - 1] if where else (crel, cn)
             for m in CITE.finditer(src):
                 spelled, line, bid = m.group(1), int(m.group(2)), m.group(3)
+                if os.path.basename(spelled) == "TODO.md":
+                    # 🧭 Joost 2026-12-05: "any line citation is a recipe for breakage". TODO.md is a GENERATED
+                    # index since then: no line of it is a stable target. Cite the item FILE (todo/open/<ID>.md),
+                    # an archive block by its title, or a commit-pinned `TODO.md@<sha>:<lines>`. scratchpad/ is a
+                    # record (its old citations stay as written, unchecked); anywhere else it is RED, and --fix
+                    # has nothing to rewrite it to.
+                    if not crel.startswith("scratchpad/"):
+                        out.append((rel, n, spelled, line, bid, "RED",
+                                    "a LINE citation of TODO.md (a generated index): cite the item file "
+                                    "todo/open/<ID>.md, or a pinned TODO.md@<sha>:<lines>"))
+                    continue
                 tgt = resolve(crel, spelled)
                 if tgt is None:
                     out.append((rel, n, spelled, line, bid, "RED",
@@ -452,7 +463,7 @@ def selftest():
     # indistinguishable from a check that cannot [[a-case-that-agrees-can-agree-
     # for-the-wrong-reason]].
     _CACHE.clear()
-    tb = [b for b in blocks_of("TODO.md") if b["id"]][:2]
+    tb = [b for b in blocks_of("docs/TODO-done.md") if b["id"]][:2]   # TODO.md has no citable lines since 2026-12-05
     if len(tb) < 2:
         print("SELFTEST rc 2: fewer than two identified blocks to point at.")
         return 2
@@ -461,7 +472,7 @@ def selftest():
     def _plant(l0, l1):
         for name, blk in (("s_a.md", l0), ("s_b.md", l1)):
             with open(os.path.join(tmp, "docs", name), "w") as fh:
-                fh.write(f"{sent} (../TODO.md:{blk['start']} ({blk['id']}))\n")
+                fh.write(f"{sent} (TODO-done.md:{blk['start']} ({blk['id']}))\n")
         _CACHE.clear()
         found = scan(["docs/s_a.md", "docs/s_b.md"], root=tmp)
         return subject_conflicts(found, root=tmp), found
@@ -490,6 +501,16 @@ def selftest():
     if _sentence("the `LOAD\"CAS:\"` tokenised-tape item, parent of this step") is None:
         print("SELFTEST rc 2: a sentence WITH a distinctive token was rejected; "
               "the check would see nothing.")
+        return 2
+    # --- 2026-12-05: a LINE citation of the generated TODO.md is RED outside scratchpad/, skipped inside --
+    os.makedirs(os.path.join(tmp, "scratchpad"), exist_ok=True)
+    for name in ("docs/l_cite.md", "scratchpad/l_cite.md"):
+        with open(os.path.join(tmp, name), "w") as fh:
+            fh.write("see ../TODO.md:3 for the rule\n")   # NOT-A-CITATION
+    _CACHE.clear()
+    lc = {f[0]: f[5] for f in scan(["docs/l_cite.md", "scratchpad/l_cite.md"], root=tmp)}
+    if lc.get("docs/l_cite.md") != "RED" or "scratchpad/l_cite.md" in lc:
+        print(f"SELFTEST rc 2: a TODO.md line citation: docs/ should be RED and scratchpad/ skipped, got {lc}")
         return 2
     _CACHE.clear()
 

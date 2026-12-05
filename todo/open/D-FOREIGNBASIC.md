@@ -107,4 +107,8 @@
         disk ROM on OUR main ROM, where $7D31 lands mid-code -- is D-MAIN7D31.
       - Filed from step 2 (zerobas-wide): D-DSKISECT (sector 1440), D-FMTKEYS (the
         FORMAT dialogue's wrong-key handling differs from both references), D-SECBUF; D-BIOSFORMAT (closed by slice C).
+      🧭 **JOOST 2026-12-05:** "I think call system should no longer be exclosed [sic]. It is part of the disk basic <->
+      main basic ABI" -- so `CALL SYSTEM` belongs to this item's ABI: measure it with the disk ROM on the VG-8020
+      (foreign BASIC) against the CF-3300, as the other ABI rows. Its known divergences on zerobas BASIC: D-SYSLATE,
+      D-SYSBOOTERR.
       📜 History (every measurement, prediction and miss, verbatim): [todo/history/D-FOREIGNBASIC.md](../history/D-FOREIGNBASIC.md)

@@ -256,3 +256,88 @@
       deliberate act this sentence asked for). If that arm ever fires, a proving
       row type was added — which must be a deliberate act carrying its own
       definition of what the row proves, not a side effect of some other change.
+      🧭 **RULINGS CARRIED FROM TODO.md (2026-12-05):**
+      (TODO.md@12f23e9d:207-262, lines 207-212)
+      🎯 **RULED (Joost, 2026-09-13): "kwsweep SUPPORTED is not evidence for tier 1",
+      then "let's call no tier established tier 0 to make it clear" — and, shown the
+      BROAD reading, "yes, this is what I mean indeed". EVERY KEYWORD IS TIER 0.**
+      An open TIER n item says a defect is FILED at n, **not** that n−1 was reached;
+      a row that agrees is ONE AGREEMENT POINT. Neither is attainment, so the table
+      no longer prints a ladder: every row reads TIER 0 and the text beside it says
+      > (TODO.md@12f23e9d:649-689, lines 649-653)
+      > 🎚️ **D-KWTIER1 (2026-09-14) — `PSET` IS THE FIRST KEYWORD TO REACH ANY TIER.**
+      > Joost's rule, ruled the same day: **CONNECTED + N distinct FORMS + no open item,
+      > with N depending on the complexity of each individual keyword.** `PSET` now reads
+      > **TIER 1** in `make tiers` and in `docs/tier-status.md`: knife-proven CONNECTED,
+      > 4/4 authored forms, no open item — every clause derived from the tool's own data,
+      (TODO.md@12f23e9d:730-775, lines 730-737)
+      🔴 **RETRACTED THE SAME MORNING — `ON` WAS AWARDED TIER 1 AND THE AWARD WAS NOT
+      SUPPORTED (D-KWCOMPOSITE, Joost 2026-09-14: *"one could consider the ON + second
+      keyword one composite keyword requiring its own tests"*).** `ON ERROR GOTO`,
+      `ON n GOTO`, `ON n GOSUB`, `ON KEY GOSUB`, `ON STOP GOSUB`, `ON INTERVAL=n GOSUB`,
+      `ON SPRITE GOSUB` and `ON STRIG GOSUB` are **STATEMENTS IN THEIR OWN RIGHT**, not
+      forms of one keyword — the traps have their own handlers (`ex_on_key`,
+      `ex_on_interval`, `ex_on_strig`, `eos_common`, `basic/interp.asm:284`). **Three
+      rows spoke for three of EIGHT composites and the table called it 3/3.**
+      > (TODO.md@12f23e9d:730-775, lines 755-767)
+      > 🔭 **AND A LIMIT MEASURED RATHER THAN CLAIMED: A COMPOSITE CANNOT YET BE AWARDED AT
+      > ALL.** `tier1_keywords()` iterates the 159-keyword table, and no composite is in
+      > it, so an authored form list for `ON GOTO` would still award nothing. Widening that
+      > set is the next slice and it touches the DENOMINATOR — including S20, *"the full
+      > list names every keyword exactly once"*. ⚠️ **DO NOT WEAKEN A SELFTEST TO MAKE A
+      > COUNT COME OUT.**
+      > ✅ **ANSWERED (Joost, 2026-09-14): *"yes, bare print and print # and print using
+      > have a different function"* — A PARENT TIERS INDEPENDENTLY OF ITS COMPOSITES.**
+      > Bare `PRINT`, `PRINT #` and `PRINT USING` are three subjects with three form lists
+      > and three N values. Still open and NOT answered by this: `USING` is UNCONNECTABLE
+      > BY CONSTRUCTION (token `$E4` is not in `stmt_table`), yet `PRINT USING` is a unit
+      > in its own right — so the connectedness clause must be satisfied by the
+      > COMPOSITE's own cut, not the second word's, and no such cut exists yet.
+      (TODO.md@12f23e9d:3019-3059, lines 3019-3031)
+      ✂️ **D-KWPARTICLE — SYNTAX PARTICLES LEAVE THE STATEMENT DENOMINATOR** (Joost,
+      2026-09-14, asked whether the ⛔ on re-tiering the keyword umbrella covered the
+      DENOMINATOR as well as the tier assignment: **"Drop them and mark them"**).
+      🎯 **`THEN`, `ELSE`, `TO`, `STEP` and `OFF` APPEAR ONLY *INSIDE* ANOTHER
+      STATEMENT AND HAVE NOTHING OF THEIR OWN TO GET RIGHT.** There is no `THEN`
+      statement, only `IF ... THEN`. They stay in the TOKEN denominator — the reference
+      tokenises them, so we must too — and are MARKED in the table under their own class
+      rather than silently vanishing from the sheet. **STATEMENT: 171 → 166** (149
+      keywords with a bare form + 17 composites).
+      ⚠️ **AND THE OPERATORS DELIBERATELY STAY, MARKED.** `AND OR NOT XOR EQV IMP MOD`
+      are never statements either, but **unlike a particle each HAS BEHAVIOUR OF ITS OWN
+      worth tiering** — `A AND B` has a truth table to get right and `THEN` has nothing.
+      I put that distinction to Joost explicitly rather than deciding it quietly.
+      > (TODO.md@12f23e9d:3060-3103, lines 3066-3071)
+      > two instruments never meet.
+      > 🙋 **STILL OPEN AND NOT SETTLED BY THIS**: whether a dedicated acceptance suite may
+      > SUPPLY TIER 1 breadth. `input-devices-acceptance` properly exercises
+      > `STICK`/`STRIG`/`PDL` whose kwsweep rows read 0 — correct with nothing plugged in
+      > AND exactly what a stub returns, so they are not awarded. Joost answered a
+      > different question; this one waits.
+      (TODO.md@12f23e9d:3060-3103, answer)
+      JOOST ANSWERED 2026-12-05 (verbatim, as recorded in the owner-confirmed inventory): *"just keep in mind the test device is not plugged in most of the time"*.
+      Read as: the device-plugged acceptance suite (`input-devices-acceptance`) may supply the `STICK`/`STRIG`/`PDL` breadth; `kwsweep` runs unplugged, so its 0 rows are expected there, not evidence.
+      (TODO.md@12f23e9d:3144-3188, lines 3144-3149)
+      🎯 **AN ITEM AT TIER n SAYS TIER n IS NOT REACHED. IT SAYS NOTHING ABOUT TIER
+      n−1.** Joost's own ladder is HAPPY PATH → REASONABLE TIME → COMMON ERRORS → ON-PAR
+      SPEED → EVERY ERROR, so a keyword that is SLOWER THAN THE REFERENCE can still have
+      a perfect happy path — **and the TIER 4 item on `FOR`/`GOTO` says exactly that in
+      its own text**: *"the interpreter is 2.5–3.8× slower (TIER 2, reasonable time, is
+      met)"*. I had that sentence in front of me and still blocked TIER 1 on it.
+      (TODO.md@12f23e9d:3144-3188, lines 3172-3180)
+      🚫 **D-KWREFUSE — `SET`, `IPL` AND `CMD` LEAVE THE STATEMENT DENOMINATOR** (Joost,
+      2026-09-14: *"Drop them and mark them"*, the same ruling he gave the particles).
+      All three answer **ERR 5 on BOTH references** — they are tokenised and then refused
+      — so they have **no happy path on this machine at all**, and a bar reading
+      "refuses correctly" would be a TIER 5 reading wearing a TIER 1 label. They stay in
+      the TOKEN denominator and get their own class in the table. **STATEMENT 167 → 164.**
+      Selftest **S35**. ⚠️ The class arm sits BEFORE the tier arms for the same reason
+      the particle arm does: all three have AGREEING rows, so without it they would
+      print as "1 row agrees" beside statements that actually do something.
+      (TODO.md@12f23e9d:3273-3314, lines 3303-3308)
+      🔴 **AND `SWAP` AND `DSKF` ARE THE FIRST AWARDS TO EXERCISE THE CORRECTED
+      OPEN-ITEM RULE.** `SWAP` carries an open **TIER 5** item and `DSKF` an open
+      **TIER 3** one; under the old reading of *"no open item"* both were barred from
+      TIER 1 by defects that say nothing about the happy path. Joost's ruling — *tier n
+      blocks tier n only* — is what lets them through, and the tier table still shows
+      their items beside them.

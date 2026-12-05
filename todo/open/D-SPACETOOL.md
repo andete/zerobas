@@ -97,3 +97,36 @@
         places what is left (shared helpers), into each region's slack.
       - First measure (part of step 2): per pin -- entry or our wall; veneer or body; the body's size vs the room to the
         next pin; who else calls the body.
+      🛑 **"PARK IT, CARVE SOMEWHERE ELSE" (Joost 2026-09-15, D-VERBPART rung 3) -- moved here from docs/roadmap.md
+      2026-12-05 (Joost: "yes move park it"). The ruling stands; the byte figures in it are 2026-09-15's and have rotted.**
+      *(from TODO.md@12f23e9d:4316-4369)*
+
+      🛑 **JOOST RULED 2026-09-15, VERBATIM: *"Park it — carve somewhere else"*.**
+      **RUNG 3 IS PARKED.** The approval he gave earlier the same day was against
+      **256 B**; 36 B does not justify a relocation slice plus its verification cost
+      (full `kwknife.py --all` AND `--allfn`, `diskbasic-acceptance` 34/34, `bdos`, the
+      loader path, `nodisk-acceptance`). ⛔ **NO BYTES MOVE, AND RUNGS 3, 3b AND 4 DO
+      NOT RE-OPEN WITHOUT A NEW RULING.**
+
+      📍 **WHERE TO CARVE INSTEAD, cheapest first**: Route D (`jp`→`jr`,
+      [`scratchpad/jr_mapper.py`](../../scratchpad/jr_mapper.py)), which **RENEWS ON EVERY
+      INSERTION** and has had bytes added to `files.asm` and `sub/playparse.asm` since
+      it last ran; then the INSTRUCTION-PAIR ngram sweep, worth 113 B the one time it
+      ran because it sees what a label-BLOCK scan cannot; then ruling 5's sub-ROM carve (the PLACEMENT ruling at the end of this item)
+      for tape LAST (`cload.asm` is 864 B against sub p0's 505 B and p1's 87 B on
+      2026-09-15, so it fits neither island until the sub ROM itself is carved — which
+      is the order Joost already set). ⛔ **PROMOTION IS MEASURED SHUT**: the low region
+      had **0 B** free on 2026-09-15 and page 1 and low share ONE budget.
+      📍 **PLACEMENT (Joost 2026-09-15, ruling 5 of five; moved here from TODO.md 2026-12-05).** Its disk half follows
+      from the disk-ROM goal (reference-compatible within 16 KB; docs/roadmap.md, Charter); its TAPE half -- tape code
+      a sub-ROM candidate -- is a placement consideration for this item. Verbatim:
+      5. 📍 **PLACEMENT (Joost, same message): DISK CODE BELONGS IN THE DISK ROM as
+         much as possible, and TAPE CODE IS A GOOD CANDIDATE FOR THE SUB ROM.** That is
+         the lever the carve should pull first: `make basic-reloc` on 2026-09-15 reads
+         **8 B free in main page 1 and 0 in the low region**, against **~8820 B free in
+         `disk.rom` across 32 runs, largest usable hole 3182 B**, and 505 B in sub
+         page 0. 🔴 **`ascii_save` IS ITSELF DISK CODE SITTING IN THE MAIN IMAGE** —
+         the `SAVE",A"` tail this arc is about — so it is a migration candidate, not
+         only a +3 B edit. Instruction-level shaving is the LAST resort, not the first.
+
+      ⚠️ The byte figures above are 2026-09-15's and have rotted (the disk ROM has since filled); the RULE stands -- for today's room run `make basic-reloc`.

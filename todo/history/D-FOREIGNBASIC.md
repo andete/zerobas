@@ -595,3 +595,12 @@
         BIOS $0147 from MSX-DOS: the same dialogue, Cy 0 -- hit; ours refuses -- hit. Apparatus: the CF-3300 boots SCREEN 1
         (rows now reset with `SCREEN 0:WIDTH 40`), a swap prompt eats the next line's first key (error rows now one
         line per boot), FORMAT's own key reads need the echo guard off.
+
+## From TODO.md (moved verbatim on 2026-12-05)
+
+<!-- TODO.md@12f23e9d:2522-2527 -->
+† `zerobas-BASIC` reaches the disk through zerobas-disk's **private** `bdos_entry`
+(published at SYSTEM vector `$F37D`), **not** the standard `$4010` DSKIO sector
+interface — so a *foreign* disk ROM does not work under it, and zerobas-disk is not
+reachable by real BASIC/DOS. Phase 1.5 (below) closes this by driving standard
+DSKIO loader-side and installing the standard `HPHYD` hook provider-side.
