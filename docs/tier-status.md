@@ -551,8 +551,8 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | the PUBLISHED way for a cartridge to get more than 2 bytes of RAM (MSX2 Technical Handbook | T-AE0EF5 |
 | — | TIER 1 | 🤖 | the measured keyword-completeness remainder, now an | T-D2A359 |
 | — | TIER 2 | 🤖 | a gate that goes red on unchanged code costs a re-run each time and hides a real move behind "the | T-6F5EDD |
-| — | TIER 2 | ? | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-8CE2D2 |
-| — | TIER 2 | ? | room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it | T-670FF3 |
+| — | TIER 2 | 🔭 | the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL | T-8CE2D2 |
+| — | TIER 2 | 🔭 | room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it | T-670FF3 |
 | — | TIER 3 | 🤖 | ALLOC's IX / IY (function $1B is published: MSX2 TH ch.3 -- IY = the drive's FAT buffer); TIER 6 for | T-0BE7CE |
 | — | TIER 4 | 🤖 | the rung's own definition; it is the bar every other item at | T-83DBAC |
 | — | TIER 4 | 🤖 | RAM usage: this item is the measurement the RAM rung is | T-169379 |

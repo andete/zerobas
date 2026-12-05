@@ -1,6 +1,7 @@
 - [ ] **D-SPACETOOL — Z80 SPACE AND THE ASSEMBLER: MEASURE, THEN DECIDE (AN EXTERNAL PLACER? EMBRACE THE PINS?)**
       🎚️ TIER 2 — reasonable time: room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it
       MOVING code between pinned regions rather than saving bytes.
+      🔭 SCOUT-THEN-ASK — steps 2 and 3 measure only; whether to build a placer / embrace the pins is Joost's call.
       🧭 **JOOST 2026-12-05:** "finding z80 space: here I think we should probably make a dedicated tool ... not re-invent
       the wheel all the time"; "compiler limitations: I wonder if pasmo limitations are making us trip on the same issues
       over and over again ... I'm not convinced yet"; "are you keeping in mind we eventually need to port the changes to

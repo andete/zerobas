@@ -1,6 +1,7 @@
 - [ ] **D-TESTSTRATEGY — FORMALISE THE TEST STRATEGY AT A HIGH LEVEL, THEN OPTIMISE THE WHOLE TEST SYSTEM**
       🎚️ TIER 2 — reasonable time: the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL
       longer; most reds are bookkeeping found late).
+      🔭 SCOUT-THEN-ASK — write the strategy down and price each unit, then Joost decides what to cut / merge / move.
       🧭 **JOOST 2026-12-05:** "I do think at some point we should probably formalize the test strategy at high level and
       optimize the whole test system." -- NOT NOW (the approved quick fix, "2", is below); this item is the later,
       whole-system pass.
