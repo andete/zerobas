@@ -1,0 +1,172 @@
+
+==== main: build/basic-full.bin, 32768 B -- code+data 21867 B, reserved DEFS 18 B, FREE PADS 366 B in 14 pad(s) in front of 17 pin(s) in the sources
+  reconcile: 32768 B image = 21867 + 18 + 366 + 10517 B not emitted by any line (ORG gaps / the image's tail)
+  not emitted by any line, base $0000: $0000+8, $000B+5, $0013+5, $001B+13, $002B+143, $00C0+96, $0123+39, $0150+9, $015C+4, $01F9+2335, $0C48+1299, $115E+2455, $1BA7+4106
+  free pads by size: 1-3B: 3 pads / 5 B  4-7B: 1 pads / 7 B  8-15B: 2 pads / 23 B  16-31B: 4 pads / 106 B  32-63B: 3 pads / 116 B  64-B: 1 pads / 109 B
+  the largest free pads (address, size, the pin it fronts):
+    $733F    109 B  -> $73AC
+    $7FD3     45 B  -> $8000
+    $67A9     39 B  -> $67D0
+    $73C5     32 B  -> $73E5
+    $72B6     30 B  -> $72D4
+    $6CD6     29 B  -> $6CF3
+    $4741     25 B  -> $475A
+    $3281     22 B  -> $3297
+  reserved DEFS (not free; tables / buffers in ROM), the largest:
+    $71EE     18 B  after label gp_raise
+  bytes by source file (top 20):
+      2418 B   11.1%  basic/program.asm
+      2163 B    9.9%  basic/float-arith.asm
+      2062 B    9.4%  basic/expr.asm
+      1704 B    7.8%  basic/files.asm
+      1558 B    7.1%  basic/str-engine.asm
+      1108 B    5.1%  basic/interp.asm
+      1066 B    4.9%  basic/graphics.asm
+       749 B    3.4%  basic/vars.asm
+       672 B    3.1%  basic/print.asm
+       530 B    2.4%  basic/arrays.asm
+       519 B    2.4%  basic/input.asm
+       504 B    2.3%  basic/traps.asm
+       464 B    2.1%  basic/islands.asm
+       453 B    2.1%  basic/field.asm
+       452 B    2.1%  basic/missing.asm
+       423 B    1.9%  basic/strvar.asm
+       385 B    1.8%  basic/printusing.asm
+       361 B    1.7%  basic/usr.asm
+       340 B    1.6%  basic/cload.asm
+       335 B    1.5%  basic/deffn.asm
+  bytes by label span (top 20; a span runs to the next label):
+       176 B  stmt_table  (basic/field.asm)
+        93 B  init  (basic/interp.asm)
+        84 B  ec_paren  (basic/expr.asm)
+        69 B  ex_for  (basic/fat.asm|basic/program.asm)
+        66 B  bh_himem  (basic/interp.asm)
+        65 B  try_init_slot  (basic/islands.asm)
+        62 B  check_traps  (basic/traps.asm)
+        61 B  ev_ff_ckdone  (basic/expr.asm)
+        58 B  seo_chain  (basic/strvar.asm)
+        56 B  dl_cmd  (basic/program.asm)
+        54 B  nx_again  (basic/program.asm)
+        53 B  nxi_take  (basic/program.asm)
+        52 B  dcc_full  (basic/float-arith.asm)
+        52 B  ex_let_arr_str  (basic/arrays.asm)
+        52 B  try_text_slot  (basic/basicrom.asm)
+        51 B  tok_skip  (basic/tokskip-body.inc)
+        51 B  ev_ff_cv  (basic/expr.asm)
+        50 B  ev_ff_mathconv  (basic/expr.asm)
+        49 B  fpd_go  (basic/float-arith.asm)
+        49 B  evu_run  (basic/usr.asm)
+
+==== sub: build/sub.rom, 32768 B -- code+data 32727 B, reserved DEFS 5 B, FREE PADS 36 B in 2 pad(s) in front of 18 pin(s) in the sources
+  reconcile: 32768 B image = 32727 + 5 + 36 + 0 B not emitted by any line (ORG gaps / the image's tail)
+  not emitted by any line, base $0000: 
+  free pads by size: 1-3B: 0 pads / 0 B  4-7B: 0 pads / 0 B  8-15B: 1 pads / 9 B  16-31B: 1 pads / 27 B  32-63B: 0 pads / 0 B  64-B: 0 pads / 0 B
+  the largest free pads (address, size, the pin it fronts):
+    $7FE5     27 B  -> $8000
+    $002F      9 B  -> $0038
+  reserved DEFS (not free; tables / buffers in ROM), the largest:
+    $003B      5 B  after label sub_isr
+  bytes by source file (top 20):
+      4797 B   14.7%  sub/graphics.asm
+      3001 B    9.2%  sub/strheap.asm
+      2459 B    7.5%  sub/playparse.asm
+      1589 B    4.9%  sub/math-coeffs.inc
+      1232 B    3.8%  sub2/loadsave.asm
+      1214 B    3.7%  sub/arrays.asm
+      1197 B    3.7%  basic/kwtable.inc
+      1106 B    3.4%  sub/lineedit.asm
+       955 B    2.9%  sub2/frelive.asm
+       951 B    2.9%  sub2/filestmt.asm
+       854 B    2.6%  basic/detok.inc
+       766 B    2.3%  sub/tkfloat.asm
+       723 B    2.2%  sub/punum.asm
+       687 B    2.1%  basic/tokenise.inc
+       671 B    2.1%  sub/fp_sqrt.asm
+       657 B    2.0%  sub/errmsg.asm
+       654 B    2.0%  sub/deffn.asm
+       623 B    1.9%  basic/pu-render.inc
+       532 B    1.6%  sub/circleparse.asm
+       498 B    1.5%  sub/readline.asm
+  bytes by label span (top 20; a span runs to the next label):
+      1197 B  kwtable  (basic/kwtable.inc)
+       194 B  pt_period  (sub/playparse.asm)
+       181 B  EXP_COEF  (sub/math-coeffs.inc)
+       163 B  ATAN_COEF  (sub/math-coeffs.inc)
+       144 B  POW8_TBL  (sub/math-coeffs.inc)
+       144 B  NEGLNK_TBL  (sub/math-coeffs.inc)
+       144 B  LOG_BP  (sub/math-coeffs.inc)
+       128 B  kw_ord  (basic/kwidx.inc)
+       127 B  SIN_COEF  (sub/math-coeffs.inc)
+       127 B  COS_COEF  (sub/math-coeffs.inc)
+       126 B  strheap_gc  (sub/strheap.asm)
+       126 B  EXP_TCOR  (sub/math-coeffs.inc)
+       126 B  LNK_TBL  (sub/math-coeffs.inc)
+       116 B  flog_no_fold  (sub/fp_log.asm)
+       111 B  sub_p1_table  (sub/sub.asm)
+       109 B  LOG_COEF  (sub/math-coeffs.inc)
+       109 B  fexp_n8widen  (sub/fp_exp.asm)
+       108 B  g8_reprogram  (sub/graphics.asm)
+       105 B  gfx_box_outline  (sub/graphics.asm)
+        91 B  gfx_bres_init  (sub/graphics.asm)
+
+==== disk: build/disk.rom, 16384 B -- code+data 16253 B, reserved DEFS 66 B, FREE PADS 65 B in 29 pad(s) in front of 82 pin(s) in the sources
+  reconcile: 16384 B image = 16253 + 66 + 65 + 0 B not emitted by any line (ORG gaps / the image's tail)
+  not emitted by any line, base $4000: 
+  free pads by size: 1-3B: 25 pads / 42 B  4-7B: 3 pads / 14 B  8-15B: 1 pads / 9 B  16-31B: 0 pads / 0 B  32-63B: 0 pads / 0 B  64-B: 0 pads / 0 B
+  the largest free pads (address, size, the pin it fronts):
+    $4C20      9 B  -> $4C29
+    $4028      5 B  -> $402D
+    $44EF      5 B  -> $44F4
+    $53A3      4 B  -> $53A7
+    $461A      3 B  -> $461D
+    $5003      3 B  -> $5006
+    $5451      3 B  -> $5454
+    $5471      3 B  -> $5474
+  reserved DEFS (not free; tables / buffers in ROM), the largest:
+    $7F80     64 B  after label <dead window>
+    $4B0E      2 B  after label br_cf_bios_tmpl
+  bytes by source file (top 20):
+     10414 B   64.1%  disk/kernel.asm
+      1857 B   11.4%  disk/fat.asm
+      1036 B    6.4%  disk/runtime.asm
+      1002 B    6.2%  disk/driver.asm
+       863 B    5.3%  basic/fat-prim-body.inc
+       315 B    1.9%  disk/init.asm
+       231 B    1.4%  disk/pageenv.asm
+       119 B    0.7%  basic/sv-bsvdisk.inc
+        97 B    0.6%  basic/fatio-body.inc
+        74 B    0.5%  basic/fat-delete-body.inc
+        60 B    0.4%  basic/fatiow-body.inc
+        56 B    0.3%  basic/sv-savdisk.inc
+        41 B    0.3%  basic/fatfits-body.inc
+        37 B    0.2%  ?
+        20 B    0.1%  basic/sv-diskwr.inc
+        19 B    0.1%  basic/fatiocreate-body.inc
+         6 B    0.0%  basic/interp.asm|disk/init.asm
+         6 B    0.0%  basic/readdata-body.inc|disk/kernel.asm
+  bytes by label span (top 20; a span runs to the next label):
+       138 B  dke_txt  (disk/kernel.asm)
+       117 B  bdos_tab  (disk/kernel.asm)
+        98 B  hk_dpload  (disk/kernel.asm)
+        85 B  set_ramad  (disk/init.asm)
+        85 B  hk_lrset  (disk/kernel.asm)
+        82 B  choice_txt  (disk/kernel.asm)
+        79 B  hook_tab  (disk/kernel.asm)
+        78 B  install_dos_env  (disk/runtime.asm)
+        73 B  fmt_boot  (disk/kernel.asm)
+        68 B  br_p0in_tmpl  (disk/runtime.asm)
+        67 B  hkf_ch  (disk/kernel.asm)
+        64 B  hrunc_tail  (disk/kernel.asm)
+        64 B  k47b2_at  (disk/kernel.asm)
+        63 B  fopen_fill_body  (disk/fat.asm)
+        63 B  dos_handoff_keep  (disk/runtime.asm)
+        62 B  rrnd_pos_hl  (disk/kernel.asm)
+        60 B  bd_parse  (disk/fat.asm)
+        60 B  dskfmt_body  (disk/kernel.asm)
+        58 B  layout_rebuild  (disk/kernel.asm)
+        57 B  dskio_next  (disk/driver.asm)
+
+==== summary: image, free pad bytes, pads, emitted bytes
+  main     366 B free in  14 pads    21867 B emitted
+  sub       36 B free in   2 pads    32727 B emitted
+  disk      65 B free in  29 pads    16253 B emitted
