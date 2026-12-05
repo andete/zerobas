@@ -312,7 +312,7 @@ P1_BLIT         equ     $EFFE   ; installed blit routine (27 B, D-TPAPTAIL (b); 
 ; disk system's resident area (install_dos_env's fourth LDIR; asserted at the end of
 ; runtime.asm), not at $F756. A program that has the machine to itself -- frayd1.dsk's
 ; loader, run in place of MSXDOS.SYS -- uses BASIC's RAM at $F756 and calls $F368
-; after: it went down with the bodies (scratchpad/fray_bisect.out). The CF-3300 keeps
+; after: it went down with the bodies. The CF-3300 keeps
 ; its own in the same resident area. WA_SEG is declared with the bridges (pageenv.asm);
 ; the chain below keeps its old base, WA_CHAIN.
 WA_CHAIN        equ     $F756   ; base of the inter-slot scratch chain (was WA_SEG's)

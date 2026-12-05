@@ -54,3 +54,6 @@ scratchpad/.autolock/
 # repo artifact — a committed one would go stale the moment ordinary work
 # changes a routine body, which is exactly what the checker refuses.
 tools/layout-invariant-baseline.json
+
+# IDE project settings (IntelliJ IDEA)
+.idea/

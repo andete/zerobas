@@ -352,7 +352,7 @@ LEN_TOKEN       equ     $92     ; LEN function-token suffix (after PEEK_PREFIX)
 ; String-engine function tokens (Phase 3, repack-only — docs/spec-basic-string-engine.md).
 ; All $FF-prefixed function suffixes from the same contiguous MSX-BASIC function table as
 ; LEN/STR$/VAL above (MSX2 TH Table 2.20) AND black-box-captured from the Philips VG-8020
-; crunch 2026-07-10 (scratchpad/capture_str_tokens.py; e.g. `a$=left$("hi",1)` -> ...EF FF
+; crunch (e.g. `a$=left$("hi",1)` -> ...EF FF
 ; 81 28...). The `$` in a keyword is part of the name (like MKI$); the equate drops it (…D).
 ; These crunch entries land in kwtable. No disassembly.
 LEFTD_TOKEN     equ     $81     ; LEFT$(a$,n)  -> $FF $81
@@ -472,14 +472,14 @@ VARPTR_TOKEN    equ     $E7     ; VARPTR(var) (single-byte function token)
 BASE_TOKEN      equ     $C9     ; BASE(n)     (single-byte function token)
 ; Audio (docs/spec-basic-audio-play.md). SOUND is a single-byte STATEMENT token,
 ; black-box VG-8020 crunch capture ("sound 1,255" -> C4 20 12 2C 0F FF 00 =>
-; SOUND=$C4; scratchpad/spike_sound_token.py, 2026-07-21) cross-checked vs MSX2
+; SOUND=$C4) cross-checked vs MSX2
 ; TH Table 2.20 -- NOT asserted from memory (the guessed $C2 was wrong). PLAY is
 ; captured as $C1 for its later slice. Same provenance discipline as DIM/ERASE.
 SOUND_TOKEN     equ     $C4     ; SOUND reg,value (statement)
 PLAY_TOKEN      equ     $C1     ; PLAY "mml"[,..] (statement; audio Slice 2a, play.asm)
 BEEP_TOKEN      equ     $C0     ; BEEP (statement, no args; audio close-out, sound.asm).
                                 ; Black-box VG-8020 crunch capture ("beep" -> C0 00;
-                                ; "beep:beep" -> C0 3A C0 00; scratchpad/spike_beep_token.py)
+                                ; "beep:beep" -> C0 3A C0 00)
                                 ; + MSX2 TH Table 2.20 cross-check. See spec-basic-audio-beep.md.
 ; Graphics G2 (docs/spec-basic-graphics-g2.md). Single-byte tokens, RE-VERIFIED
 ; black-box on VG-8020 (stored-line crunch, arc §11.9): "PSET(0,0)" -> C2 28 11 2C

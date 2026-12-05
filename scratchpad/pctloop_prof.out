@@ -1,0 +1,65 @@
+msxtest: BASIC image carries islands -- loaded at $0000, not $2781
+
+=== (c) empty I% loop: `FOR I%=1 TO 40:NEXT` ===
+T per pass (M1 incl.): mean 3074, min 3074, max 3074 over 20 passes  [program printed '']
+  by region: main 3063, hook 11
+  sub-ROM crossings per pass: 0
+  MACHINE MODEL per pass: 3159 T (host 3074 + crossings + BREAKX); -> 15 TIME ticks per 300 passes at 63000 usable T/tick
+  trapped calls per pass (0 T on the host): {'BREAKX': 1.0}
+  -- top by EXCLUSIVE T, per label --
+          461 T  15.0%  nx_have
+          416 T  13.5%  exec_stmt
+          138 T   4.5%  es_idx
+          126 T   4.1%  nx_fast
+          123 T   4.0%  nx_again
+          112 T   3.6%  vft_go
+          110 T   3.6%  nx_fadd
+          104 T   3.4%  rp_exec
+           99 T   3.2%  rp_lp
+           87 T   2.8%  nx_fcmp
+           85 T   2.8%  curlin_pub
+           76 T   2.5%  check_fperr_only
+           75 T   2.4%  rp_trapchk
+           74 T   2.4%  var_find_typed
+           68 T   2.2%  skipsp_test
+           62 T   2.0%  cgt_lp
+           57 T   1.9%  nx_head
+           56 T   1.8%  skip_spaces
+           52 T   1.7%  vft_lp
+           49 T   1.6%  is_letter
+           45 T   1.5%  nx_bound
+           44 T   1.4%  c16_ne
+           43 T   1.4%  derive_directf
+           42 T   1.4%  nx_find
+           41 T   1.3%  nx_fint
+  -- top by EXCLUSIVE T, per call target (locals folded) --
+         1763 T  57.4%  exec_stmt  (1 calls/pass)
+          377 T  12.3%  run_prog  (0 calls/pass)
+          238 T   7.7%  var_find_typed  (1 calls/pass)
+          181 T   5.9%  derive_directf  (1 calls/pass)
+          104 T   3.4%  cmp16_bits  (1 calls/pass)
+           91 T   3.0%  island$0010  (1 calls/pass)
+           76 T   2.5%  is_letter  (1 calls/pass)
+           76 T   2.5%  check_fperr_only  (2 calls/pass)
+           68 T   2.2%  skipsp_test  (2 calls/pass)
+           56 T   1.8%  skip_spaces  (2 calls/pass)
+           33 T   1.1%  set_factyp2  (1 calls/pass)
+           11 T   0.4%  hook$FF48  (1 calls/pass)
+  -- top by INCLUSIVE T, per call target --
+         3074 T 100.0%  run_prog  (0 calls/pass)
+         2489 T  81.0%  exec_stmt  (1 calls/pass)
+          238 T   7.7%  var_find_typed  (1 calls/pass)
+          181 T   5.9%  derive_directf  (1 calls/pass)
+          124 T   4.0%  skipsp_test  (2 calls/pass)
+          104 T   3.4%  cmp16_bits  (1 calls/pass)
+          102 T   3.3%  island$0010  (1 calls/pass)
+           76 T   2.5%  is_letter  (1 calls/pass)
+           76 T   2.5%  check_fperr_only  (2 calls/pass)
+           56 T   1.8%  skip_spaces  (2 calls/pass)
+           33 T   1.1%  set_factyp2  (1 calls/pass)
+           11 T   0.4%  hook$FF48  (1 calls/pass)
+  -- calls per pass, caller -> callee --
+      exec_stmt->check_fperr_only 2, exec_stmt->skipsp_test 2, skipsp_test->skip_spaces 2, island$0010->hook$FF48 1, run_prog->derive_directf 1, run_prog->TRAP:BREAKX 1, run_prog->exec_stmt 1, exec_stmt->island$0010 0.95, exec_stmt->is_letter 0.95, exec_stmt->var_find_typed 0.95, exec_stmt->cmp16_bits 0.95, exec_stmt->set_factyp2 0.95
+
+=== summary: modelled machine T/pass vs the measured TIME ticks per 300 passes ===
+  (c) model   3159 T/pass ->    15 ticks; measured zb 39 (implies 24300 usable T/tick); VG-8020 8 ticks = ~1680 T/pass

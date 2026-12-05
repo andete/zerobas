@@ -475,7 +475,7 @@ sid_filef:
                 ; follow the comma. This required `#` IMMEDIATELY after the comma, so
                 ; `INPUT$(5,1)` was Type mismatch and `INPUT$(5, #1)` Syntax error,
                 ; while the CF-3300 reads the file for both (the documented form is
-                ; INPUT$(n[,[#]f]); scratchpad/nohash_probe.py). 1 B smaller, too.
+                ; INPUT$(n[,[#]f])).
                 rst     $10                 ; CHRGTR: past ',' and spaces; A = (HL)
                 cp      '#'
                 jr      nz,sid_fnum         ; no '#': the file number starts here

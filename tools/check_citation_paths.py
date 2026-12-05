@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""check_citation_paths.py — a committed doc may not cite a `scratchpad/` path
-the repo does not contain.
+"""check_citation_paths.py — a committed doc or source comment may not cite a
+`scratchpad/` path the repo does not contain.
+
+The corpus is every committed .md, plus the comments of committed source (.asm,
+.inc, .py, .tcl) outside scratchpad/ and tools/: a source comment citing evidence
+is a citation like any other. tools/ is left out because its paths are mostly the
+state and output files a tool writes, not evidence. A range `name_run1..4.out`
+stands for name_run1.out .. name_run4.out.
 
 THE INVARIANT: every `scratchpad/<name>.<ext>` path named by a COMMITTED doc must
 resolve in a FRESH CLONE. `scratchpad/` is tracked on purpose (knives, probes,
@@ -95,11 +101,33 @@ def ignored(paths: list[str]) -> set[str]:
     return set(x for x in p.stdout.split("\n") if x)
 
 
+SOURCE_EXT = (".asm", ".inc", ".py", ".tcl")
+SOURCE_SKIP = ("scratchpad/", "tools/")
+# Files whose scratchpad/ paths are test data, not citations.
+EXEMPT = {"tests/test_docs_tier.py"}
+
+
 def corpus() -> list[str]:
-    """Every COMMITTED markdown doc. Committed, because an in-progress doc citing
-    a script staged in the same commit is not a dangling citation — and because
-    the invariant is about what a CLONE gets."""
-    return sorted(f for f in tracked_set() if f.endswith(".md"))
+    """Every COMMITTED markdown doc and source file (see the module doc).
+    Committed, because an in-progress doc citing a script staged in the same
+    commit is not a dangling citation — and because the invariant is about what
+    a CLONE gets."""
+    return sorted(f for f in tracked_set()
+                  if f not in EXEMPT
+                  and (f.endswith(".md")
+                       or (f.endswith(SOURCE_EXT) and not f.startswith(SOURCE_SKIP))))
+
+
+RANGE = re.compile(r'^(.*?)(\d+)\.\.(\d+)(\.[A-Za-z0-9]+)$')
+
+
+def expand(path: str) -> list[str]:
+    """`scratchpad/x_run1..4.out` -> the four paths it names; others unchanged."""
+    m = RANGE.match(path)
+    if not m or int(m.group(3)) - int(m.group(2)) > 50:
+        return [path]
+    pre, lo, hi, ext = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+    return [f"{pre}{i}{ext}" for i in range(lo, hi + 1)]
 
 
 def scan(files: list[str]) -> dict[str, set[str]]:
@@ -110,7 +138,8 @@ def scan(files: list[str]) -> dict[str, set[str]]:
         except FileNotFoundError:          # tracked but deleted in the worktree
             continue
         for m in CITE.finditer(text):
-            cites.setdefault("scratchpad/" + m.group(1), set()).add(f)
+            for p in expand("scratchpad/" + m.group(1)):
+                cites.setdefault(p, set()).add(f)
     return cites
 
 
@@ -148,6 +177,7 @@ VECTORS = [
     ("prose placeholder", "for every scratchpad/<name>.py named", None),
     ("bare directory",    "`scratchpad/` has no sweep for this",  None),
     ("other directory",   "tools/p1scout.py is the live one",     None),
+    ("asm comment",       "; as the VG-8020 (scratchpad/x_diag.out)", "scratchpad/x_diag.out"),
 ]
 VECTOR_FLOOR = 9
 SENSE_FLOOR = 2          # at least this many of each sense (fires / does not)
@@ -171,6 +201,12 @@ def selftest() -> int:
                 bad.append(f"{label}: expected NO citation, got {got}")
         elif got != [want]:
             bad.append(f"{label}: expected [{want}], got {got}")
+    if expand("scratchpad/c_run1..3.out") != ["scratchpad/c_run1.out",
+                                               "scratchpad/c_run2.out",
+                                               "scratchpad/c_run3.out"]:
+        bad.append("range: scratchpad/c_run1..3.out did not expand to three paths")
+    if expand("scratchpad/a.b.out") != ["scratchpad/a.b.out"]:
+        bad.append("range: a plain path was expanded")
     if bad:
         print("SELF-TEST MISCLASSIFIED — the rule is broken, findings below are "
               "not trustworthy:")
@@ -203,7 +239,7 @@ def main() -> int:
 
     docs = corpus()
     if len(docs) < CORPUS_FLOOR:
-        print(f"CORPUS COLLAPSED: {len(docs)} committed .md files, floor is "
+        print(f"CORPUS COLLAPSED: {len(docs)} committed files, floor is "
               f"{CORPUS_FLOOR}. Nothing below this was measured.")
         return 2
 
@@ -212,7 +248,7 @@ def main() -> int:
     findings = classify(cites, tracked)
 
     print(f"citation-paths: {len(cites)} distinct scratchpad/ path(s) cited by "
-          f"{len(docs)} committed doc(s)")
+          f"{len(docs)} committed doc(s) and source file(s)")
     if a.verbose:
         for p in sorted(cites):
             mark = "ok  " if p in tracked else "DANG"

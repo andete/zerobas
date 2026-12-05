@@ -25,7 +25,7 @@
 ; `2.5` -> 3 on both references pin the direction as HALF-UP, not banker's.
 ;
 ; CLEAN-ROOM: original code. The rounding DIRECTION is a black-box reading of both
-; references (scratchpad/pufloat_probe.py c.round / c.round2); the rendering is
+; references (scratchpad/pufloat_probe.py@41b272789 c.round / c.round2); the rendering is
 ; our own flt_fmt. No disassembly.
 ; ===========================================================================
 

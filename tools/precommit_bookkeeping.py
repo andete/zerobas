@@ -27,7 +27,8 @@ import omsx_preflight  # noqa: E402  -- preflight-check: a variable argv must be
 UNITS = ["todo-marker-check", "line-citation-check", "todo-items-check", "ram-map-check", "disk-mount-check",
          "wall-assertion-check", "temp-root-check", "switch-build-check", "redundant-load-check", "dead-alias-check",
          "rom-parts-check", "battery-membership-check", "probe-reach-check", "preflight-check"]
-DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"]}
+DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
+          "citation-paths": ["python3", "tools/check_citation_paths.py"]}
 
 
 def run(name, cmd):
@@ -61,6 +62,9 @@ def main():
     for name, rc, dt, out in red:
         print(f"🔴 {name} (rc={rc}, {dt:.0f} s):")
         print("   " + "\n   ".join(out.strip().splitlines()[-12:]))
+    # a report, never a refusal: run output nobody has committed or deleted yet
+    lo = subprocess.run(["python3", "tools/scratch_leftovers.py"], cwd=ROOT, capture_output=True, text=True)
+    print(lo.stdout.rstrip())
     print(f"precommit_bookkeeping: {len(res) - len(red)}/{len(res)} green in {time.time() - t0:.0f} s"
           + (" -- REFUSING the commit (fix, or bypass: ZB_SKIP_BOOKKEEPING=1)" if red else ""))
     return 1 if red else 0

@@ -284,9 +284,31 @@ def main() -> int:
     with open(LOCK, "w") as fh:
         fh.write(f"{os.getpid()} {time.time():.0f}\n")
     try:
+        prune_outdir()
         return run(a)
     finally:
         os.remove(LOCK)
+
+
+PRUNE_DAYS = 14
+RUN_ENTRY = re.compile(r'^[0-9a-f]{8}\.(log|changed)$')
+
+
+def prune_outdir() -> None:
+    """Drop run logs and .changed/ copies older than PRUNE_DAYS: this directory is the
+    tool's working output, not evidence (a log worth keeping is copied out and cited).
+    The .changed/ of the knife stamp's run is kept whatever its age: a byte-identical
+    later run brings it in."""
+    try:
+        keep = (json.load(open(KNIFE_STAMP)).get("sha") or "")[:8]
+    except (OSError, ValueError):
+        keep = ""
+    cutoff = time.time() - PRUNE_DAYS * 86400
+    for name in os.listdir(OUTDIR):
+        path = os.path.join(OUTDIR, name)
+        if not RUN_ENTRY.match(name) or name == f"{keep}.changed" or os.path.getmtime(path) >= cutoff:
+            continue
+        shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
 
 
 def run(a) -> int:

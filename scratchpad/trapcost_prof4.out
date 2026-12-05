@@ -1,0 +1,142 @@
+msxtest: BASIC image carries islands -- loaded at $0000, not $2781
+
+=== (e) GOSUB + H(M)=H(M)+1:RETURN: `DIM H(9):M=3:FOR I=1 TO 40:GOSUB 100:NEXT:END
+100 H(M)=H(M)+1:RETURN` ===
+T per pass (M1 incl.): mean 44646, min 44142, max 44842 over 20 passes  [program printed '']
+  by region: main 36205, subp0 8408, hook 33
+  sub-ROM crossings per pass: 5  -> + 5315 T subrom_call body + CALSLT round trip(s) not executed
+  MACHINE MODEL per pass: 50216 T (host 44646 + crossings + BREAKX); -> 239 TIME ticks per 300 passes at 63000 usable T/tick
+      p0 ary_engine: 5/pass
+  trapped calls per pass (0 T on the host): {'subrom_call': 5.0, 'BREAKX': 3.0}
+  -- top by EXCLUSIVE T, per label --
+         2108 T   4.7%  dcc_fast_lp
+         1716 T   3.8%  ev_f
+         1705 T   3.8%  is_letter
+         1384 T   3.1%  SUB:amc_skip
+         1206 T   2.7%  exec_stmt
+          948 T   2.1%  SUB:amc_lp
+          912 T   2.0%  deftbl_lookup
+          804 T   1.8%  str_eval_one
+          735 T   1.6%  domain_convert_core
+          732 T   1.6%  vlf_value
+          701 T   1.6%  wsrc_unpack
+          700 T   1.6%  SUB:aryr_have_desc
+          696 T   1.6%  is_ident_cont
+          669 T   1.5%  nx_have
+          624 T   1.4%  SUB:aryr_inrange
+          620 T   1.4%  upcase
+          616 T   1.4%  skip_spaces
+          570 T   1.3%  apf_lp
+          526 T   1.2%  apsub_close
+          522 T   1.2%  SUB:aryr_lp
+          516 T   1.2%  vst_suffix
+          494 T   1.1%  npi_tlp
+          492 T   1.1%  ev_sp
+          490 T   1.1%  npks_lp
+          484 T   1.1%  ctl_reloc
+          480 T   1.1%  var_find_typed
+          460 T   1.0%  vnk_suffix
+          457 T   1.0%  ev_f_var
+          444 T   1.0%  ev_f_notword
+          444 T   1.0%  SUB:ary_mul16_checked
+          438 T   1.0%  npi_x10
+          414 T   0.9%  es_idx
+          389 T   0.9%  SUB:scvf_go
+          378 T   0.8%  npk_pos
+          368 T   0.8%  stk_guard
+          362 T   0.8%  rp_lp
+          355 T   0.8%  SUB:ary_engine
+          342 T   0.8%  cl_cmp
+          325 T   0.7%  ary_engine_call
+          312 T   0.7%  rp_exec
+  -- top by EXCLUSIVE T, per call target (locals folded) --
+         4908 T  11.0%  ev_f  (4 calls/pass)
+         3853 T   8.6%  exec_stmt  (3 calls/pass)
+         3688 T   8.3%  SUB:ary_mul16_checked  (6 calls/pass)
+         2423 T   5.4%  ev_logic  (3 calls/pass)
+         2292 T   5.1%  SUB:ary_resolve  (2 calls/pass)
+         1948 T   4.4%  is_letter  (23 calls/pass)
+         1136 T   2.5%  ary_parse_call  (2 calls/pass)
+         1128 T   2.5%  nx_pki  (2 calls/pass)
+         1118 T   2.5%  nx_pack  (2 calls/pass)
+         1104 T   2.5%  var_str_type  (4 calls/pass)
+         1036 T   2.3%  arga_widen  (1 calls/pass)
+          970 T   2.2%  SUB:ary_engine  (0 calls/pass)
+          912 T   2.0%  deftbl_lookup  (8 calls/pass)
+          879 T   2.0%  SUB:scv_find  (3 calls/pass)
+          874 T   2.0%  ctl_alloc  (1 calls/pass)
+          852 T   1.9%  str_eval_one  (3 calls/pass)
+          824 T   1.8%  is_ident_cont  (12 calls/pass)
+          819 T   1.8%  gosub_push  (1 calls/pass)
+          768 T   1.7%  var_name_key  (4 calls/pass)
+          739 T   1.7%  run_prog  (0 calls/pass)
+          703 T   1.6%  widen_and_finalize  (1 calls/pass)
+          698 T   1.6%  arga_pack_fac  (1 calls/pass)
+          674 T   1.5%  domain_convert_core  (2 calls/pass)
+          620 T   1.4%  upcase  (31 calls/pass)
+          616 T   1.4%  skip_spaces  (22 calls/pass)
+          554 T   1.2%  npk_sub  (8 calls/pass)
+          543 T   1.2%  derive_directf  (3 calls/pass)
+          492 T   1.1%  ev_sp  (12 calls/pass)
+          480 T   1.1%  var_find_typed  (3 calls/pass)
+          438 T   1.0%  npi_x10  (3.5 calls/pass)
+          429 T   1.0%  inc_eval  (3 calls/pass)
+          368 T   0.8%  stk_guard  (4 calls/pass)
+          343 T   0.8%  ary_store_write  (1 calls/pass)
+          329 T   0.7%  island$0010  (3 calls/pass)
+          325 T   0.7%  ary_engine_call  (5 calls/pass)
+          312 T   0.7%  SUB:ary_find  (2 calls/pass)
+          307 T   0.7%  cmp16_bits  (3 calls/pass)
+          304 T   0.7%  check_fperr_only  (8 calls/pass)
+          296 T   0.7%  find_line_bc  (1 calls/pass)
+          238 T   0.5%  skipsp_test  (7 calls/pass)
+  -- top by INCLUSIVE T, per call target --
+        44646 T 100.0%  run_prog  (0 calls/pass)
+        43399 T  97.2%  exec_stmt  (3 calls/pass)
+        37392 T  83.8%  gosub_push  (1 calls/pass)
+        23406 T  52.4%  inc_eval  (3 calls/pass)
+        23054 T  51.6%  ev_logic  (3 calls/pass)
+        18954 T  42.5%  ary_op0_vt  (2 calls/pass)
+        18786 T  42.1%  ary_parse_call  (2 calls/pass)
+        15540 T  34.8%  ev_f  (4 calls/pass)
+         8918 T  20.0%  ary_engine_call  (5 calls/pass)
+         8593 T  19.2%  sc_call  (5 calls/pass)
+         8408 T  18.8%  TRAP:subrom_call  (5 calls/pass)
+         8408 T  18.8%  SUB:ary_engine  (0 calls/pass)
+         6332 T  14.2%  SUB:ary_resolve  (2 calls/pass)
+         4119 T   9.2%  str_eval_ix  (3 calls/pass)
+         3906 T   8.7%  str_eval_one  (3 calls/pass)
+         3688 T   8.3%  SUB:ary_mul16_checked  (6 calls/pass)
+         3636 T   8.1%  var_str_type  (4 calls/pass)
+         3239 T   7.3%  ary_store_write  (1 calls/pass)
+         2896 T   6.5%  widen_and_finalize  (1 calls/pass)
+         2558 T   5.7%  var_find_typed  (3 calls/pass)
+         2408 T   5.4%  is_letter  (23 calls/pass)
+         2380 T   5.3%  is_ident_cont  (12 calls/pass)
+         2124 T   4.8%  var_name_key  (4 calls/pass)
+         1672 T   3.7%  nx_pack  (2 calls/pass)
+         1566 T   3.5%  nx_pki  (2 calls/pass)
+         1106 T   2.5%  SUB:scv_find  (3 calls/pass)
+         1069 T   2.4%  arga_widen  (1 calls/pass)
+         1027 T   2.3%  ctl_alloc  (1 calls/pass)
+          994 T   2.2%  fx_cvt  (1 calls/pass)
+          912 T   2.0%  deftbl_lookup  (8 calls/pass)
+          886 T   2.0%  fac_to_int_strict  (2 calls/pass)
+          698 T   1.6%  arga_pack_fac  (1 calls/pass)
+          674 T   1.5%  domain_convert_core  (2 calls/pass)
+          620 T   1.4%  upcase  (31 calls/pass)
+          616 T   1.4%  skip_spaces  (22 calls/pass)
+          554 T   1.2%  npk_sub  (8 calls/pass)
+          543 T   1.2%  derive_directf  (3 calls/pass)
+          492 T   1.1%  ev_sp  (12 calls/pass)
+          438 T   1.0%  npi_x10  (3.5 calls/pass)
+          434 T   1.0%  skipsp_test  (7 calls/pass)
+          382 T   0.9%  ret_frame  (1 calls/pass)
+          368 T   0.8%  stk_guard  (4 calls/pass)
+          362 T   0.8%  island$0010  (3 calls/pass)
+          336 T   0.8%  check_preexp_bounds  (1 calls/pass)
+  -- calls per pass, caller -> callee --
+      is_letter->upcase 23, is_ident_cont->skip_spaces 12, is_ident_cont->is_letter 12, nx_pack->npk_sub 8, exec_stmt->check_fperr_only 8, var_str_type->is_ident_cont 8, ev_logic->ev_sp 8, exec_stmt->skipsp_test 7, skipsp_test->skip_spaces 7, SUB:ary_resolve->SUB:ary_mul16_checked 6, ary_engine_call->sc_call 5, sc_call->TRAP:subrom_call 5, var_str_type->upcase 4, var_str_type->is_letter 4, var_str_type->deftbl_lookup 4, var_name_key->upcase 4, var_name_key->is_ident_cont 4, var_name_key->deftbl_lookup 4, ev_logic->ev_f 4, ev_f->stk_guard 4, ev_f->ev_sp 4, nx_pki->npi_x10 3.5, island$0010->hook$FF48 3, var_find_typed->ary_engine_call 3, SUB:ary_engine->SUB:scv_find 3, SUB:scv_find->SUB:fn_shadow_find 3, ctl_alloc->ctl_put 3, inc_eval->set_factyp2 3, inc_eval->ev_logic 3, ev_logic->str_eval_ix 3, str_eval_ix->str_eval_one 3, str_eval_one->is_letter 3, str_eval_one->var_str_type 3, ev_f->is_letter 3, ev_f->var_name_key 3, ev_f->check_vartype_num 3, ret_frame->ctl_get 3, run_prog->derive_directf 2, run_prog->TRAP:BREAKX 2, run_prog->exec_stmt 2, ary_op0_vt->ary_parse_call 2, ary_parse_call->inc_eval 2, ev_f->var_find_typed 2, ary_parse_call->fac_to_int_strict 2, fac_to_int_strict->factyp_is2 2, fac_to_int_strict->domain_convert_core 2, ary_parse_call->skip_comma 2, skip_comma->skip_spaces 2, ary_parse_call->fperr_test 2, ary_parse_call->ary_engine_call 2, SUB:ary_engine->SUB:ary_resolve 2, SUB:ary_resolve->SUB:ary_find 2, SUB:ary_resolve->SUB:elsize_from_type 2, check_preexp_bounds->cmp16_bits 2, exec_stmt->island$0010 1.95, SUB:scv_find->SUB:elsize_from_type 1, exec_stmt->req_lineno 1, req_lineno->is_lref 1, exec_stmt->skip_stmt_tail 1, skip_stmt_tail->tok_skip_to 1, exec_stmt->gosub_push 1, gosub_push->ctl_alloc 1, gosub_push->find_line_bc 1, gosub_push->derive_directf 1, gosub_push->TRAP:BREAKX 1, gosub_push->exec_stmt 1, exec_stmt->var_str_type 1, exec_stmt->var_name_key 1, exec_stmt->ary_op0_vt 1, exec_stmt->ary_snapshot_offset 1, exec_stmt->skip_eq 1, skip_eq->skip_spaces 1, exec_stmt->inc_eval 1, ev_f->ary_op0_vt 1, ev_logic->push_lhs_frame 1, ev_logic->lg_go 1, lg_go->pop_lhs_and_probe 1, ev_logic->fx_cvt 1, fx_cvt->factyp_is2 1, fx_cvt->nx_pki 1, ev_logic->caddsub_int 1, ev_logic->factyp_is2 1, ev_logic->fac_zero_mantissa 1, ev_logic->nx_pack 1, exec_stmt->fperr_test 1, exec_stmt->ary_apply_offset 1, exec_stmt->ary_store_write 1, ary_store_write->widen_and_finalize 1, widen_and_finalize->arga_widen 1, arga_widen->factyp_is2 1, widen_and_finalize->arga_dig_iszero 1, widen_and_finalize->check_preexp_bounds 1, widen_and_finalize->arga_pack_fac 1, exec_stmt->stmt_bare_end 1, stmt_bare_end->island$0010 1, exec_stmt->ret_frame 1, exec_stmt->is_letter 0.95, exec_stmt->var_find_typed 0.95, exec_stmt->nx_pki 0.95, exec_stmt->nx_pack 0.95, exec_stmt->cmp16_bits 0.95, exec_stmt->set_factyp2 0.95
+
+=== summary: modelled machine T/pass vs the measured TIME ticks per 300 passes ===
+  (e) model  50216 T/pass ->   239 ticks; measured zb 288 (implies 52308 usable T/tick); VG-8020 117 ticks = ~24570 T/pass

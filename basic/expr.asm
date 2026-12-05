@@ -718,8 +718,8 @@ ev_f_ifc:                                   ; deferred FPERR=3 "illegal function
 ; the tokeniser takes digits after letters as part of a name. A FACTOR that then
 ; starts on that digit was Missing operand / Syntax error here, while the
 ; CF-3300 reads it as the number: `AS 1` opens #1, `AS 1+1` opens #2, `AS 12` is
-; Bad file number (52) and `AS 1 LEN=8` opens a random file
-; (scratchpad/nohash_probe.py). So an ASCII digit run is a decimal integer
+; Bad file number (52) and `AS 1 LEN=8` opens a random file.
+; So an ASCII digit run is a decimal integer
 ; factor. 🎯 Only an UNTOKENISED word leaves a factor starting there -- OPEN's
 ; `AS` is the case that exists -- so nothing that tokenised can reach this arm.
 ; ⚠️ Integer digits only, wrapping at 16 bits: what a channel number needs. An

@@ -332,9 +332,7 @@ def pow_frac_cap(x, y) -> "decimal.Decimal":
 # quadrant reduction (Decimal prec~60, k=round-half-even(x/(pi/2)),
 # r=x-k*(pi/2), Taylor series for sin(r)/cos(r) -- NOT zerobas's own
 # Cody-Waite-style round-then-truncate reduction or its own minimax Horner
-# polys) -- the SAME reduction shape as scratchpad/char_trig.py's own
-# truth() (the slice's black-box characterization tool) and
-# tools/sim_math_chain.py's sincos_truth, promoted here to the same
+# polys) -- the same reduction shape as tools/sim_math_chain.py's sincos_truth, promoted here to the same
 # 14-significant-digit correctly-rounded quantize every other truth_*14
 # oracle in this file uses.
 _TRIG_PI = D("3.14159265358979323846264338327950288419716939937510582097494")
@@ -587,8 +585,7 @@ RND_SPECS: list[tuple[str, list[str]]] = [
     # (c) single-vs-double mant14 widening for the SAME mathematical value
     # 1/3 (§15.1: A!=1/3 is single -> mant14="333333" + 8 zeros; the bare
     # literal division 1/3 evaluates double -> mant14=14 threes -- DIFFERENT
-    # reseed states). Exact idiom from scratchpad/char_rnd4.py (characterized
-    # 2026-07-14, don't re-probe).
+    # reseed states).
     ("reseed single-vs-double 1/3",
      ["A!=1/3", "DEFDBL B",
       'B=RND(-A!):PRINT"[";B;"]"',
@@ -598,16 +595,14 @@ RND_SPECS: list[tuple[str, list[str]]] = [
      ["DEFDBL A", 'A=RND(-1):PRINT"[";A;"]"',
       'A=RND(0):PRINT"[";A;"]"', 'A=RND(0):PRINT"[";A;"]"']),
     # (e) positive-arg-ignored: RND(7)/RND(.3)/RND(12345)/RND(1)/RND(99)/
-    # RND(2) all step identically to RND(1) (§15.1) -- exact idiom from
-    # scratchpad/char_rnd3.py boot2.
+    # RND(2) all step identically to RND(1) (§15.1).
     ("positive-arg-ignored (varied x, all step like RND(1))",
      ["DEFDBL A", 'A=RND(-1):PRINT"[";A;"]"']
      + [f'A=RND({x}):PRINT"[";A;"]"'
         for x in ("7", ".3", "12345", "1", "99", "2")]),
-    # (f) a LONG RND(1) run past a reseed -- the over-determine battery,
-    # scratchpad/char_rnd3.py boot1 (verbatim shape: 2 setup lines + 6
-    # prints). Capped at 6 prints deliberately (char_rnd3.py's own docstring:
-    # "scroll-safe, <=6 prints/boot") -- SCREEN 0 only holds so many rows
+    # (f) a LONG RND(1) run past a reseed -- the over-determine battery
+    # (2 setup lines + 6 prints). Capped at 6 prints deliberately
+    # -- SCREEN 0 only holds so many rows
     # before the top scrolls off, which would make an EARLIER (still
     # correct) value silently vanish from the capture and read as a
     # mismatch; this is a CAPTURE-WINDOW limit, not an algorithm one (found
