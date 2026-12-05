@@ -2024,7 +2024,11 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
             # marker can say "N REFERENCE, 0 zerobas" rather than just "N"
             settle["replayed_subject"] = rc.is_subject(machine, [args.get("cart")])
             rc.STATS["replayed"] += 1
-        rc.replay_media(rc.load_media(key), args)   # a disk the run wrote
+        # a disk the run wrote; only into a scratch image, as a live run only
+        # writes there (a stored entry from before fixtures were copied would
+        # otherwise write into the fixture)
+        rc.replay_media({k: v for k, v in rc.load_media(key).items()
+                         if _is_scratch(args.get(k) or "")}, args)
         return cached
 
     _media0 = rc.media_snapshot(args)
