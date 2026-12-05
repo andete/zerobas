@@ -19,4 +19,7 @@
         (T2/T5 measuring, only Joost reverses a ruling, the ROM-space rulings, C-BIOS rebases keep our patches,
         `PUT` past the last record) are now in docs/roadmap.md. Three citations of the old text are pinned to
         `scratchpad/LOOP-RESTART.md@3e58af1f3`. Nothing read at startup points at docs/TODO-done.md.
-        Left: step 3 (the agent's memory notes).
+      ✅ **Step 3 done 2026-12-05.** The memory index loaded every session went from 12.1 KB to 6.7 KB: one line per
+        rule, today's rulings in, dropped links kept reachable through the overflow index; 59 finished-slice notes
+        moved to an archive folder that is not loaded. Close when Joost has seen the restart page and the new loop
+        command.
