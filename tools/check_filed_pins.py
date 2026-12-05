@@ -155,6 +155,13 @@ def selftest(sweep) -> bool:
                 fh.write(body + "\nzzz_nosuch_probe: r.one -- PLANTED BY SELFTEST\n")
             sweep.KNOWN_FILE = planted
             rc_bad, out_bad = run_orphans(sweep)
+            # (c) the same unowned probe declared NO-VERDICT: it pins no
+            #     divergence, so nothing can go stale and it must stay green.
+            nover = os.path.join(d, "noverdict.txt")
+            with open(nover, "w") as fh:
+                fh.write(body + "\nzzz_nosuch_probe: NO-VERDICT -- PLANTED BY SELFTEST\n")
+            sweep.KNOWN_FILE = nover
+            rc_nv, out_nv = run_orphans(sweep)
     finally:
         sweep.KNOWN_FILE = real
 
@@ -162,6 +169,10 @@ def selftest(sweep) -> bool:
     if rc_bad == 0 or "zzz_nosuch_probe" not in out_bad:
         print(f"🔴 SELFTEST: a planted orphan did NOT go red (rc={rc_bad}). "
               f"This gate cannot see the thing it exists for.")
+        ok = False
+    if "zzz_nosuch_probe" in out_nv:
+        print("🔴 SELFTEST: an unowned NO-VERDICT declaration was reported as an "
+              "orphan, though it pins no divergence that could go stale.")
         ok = False
     if rc_ctl != 0 and "ORPHANED" not in out_ctl:
         print("🔴 SELFTEST: the control run failed for a reason that is not an "

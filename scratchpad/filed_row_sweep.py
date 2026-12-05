@@ -304,11 +304,13 @@ def check_orphans() -> int:
         if not m:
             continue
         pinned.append(m.group(1))
-        if m.group(1) not in corpus:
+        # a NO-VERDICT declaration pins no divergence, so it has nothing that can
+        # go stale and needs no owning item
+        if m.group(1) not in corpus and not ln.strip()[m.end():].lstrip().startswith("NO-VERDICT"):
             orphans.append(m.group(1))
     print(f"pins: {len(pinned)}   sweep corpus: {len(corpus)} probe(s)")
     if not orphans:
-        print("  no orphans — every pin names a probe this sweep still runs")
+        print("  no orphans — every pin that claims a divergence names a probe this sweep still runs")
         return 0
     print(f"🔴 {len(orphans)} ORPHANED PIN(S) — cited by no OPEN item, so this "
           f"sweep never runs them and cannot see them go stale:")
