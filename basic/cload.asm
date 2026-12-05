@@ -7,7 +7,7 @@
 ; The CLOAD and LOAD statements themselves, and the tape reader that drives them,
 ; live in the sub-ROM (sub2/loadsave.asm, sub2/tapeprog.asm); this file keeps what
 ; they call back into:
-;   * do_run: bare RUN and RUN <lineno> (the RUN <name> arm is sub2's), and
+;   * do_run: bare RUN and RUN <lineno> (the RUN <name> arm is the sub-ROM's ls_run), and
 ;     run_prog_top.
 ;   * the tape side: cas_open_match (a stub into the sub-ROM name-match tenant),
 ;     cas_ascii_load / cas_ascii_setup / cal_getbyte / cas_in_getbyte (the
@@ -28,14 +28,14 @@
 ;                             then the optional filename.
 ;
 ; Cassette file format (MSX2 Technical Handbook, cassette file format). Like a
-; BSAVE binary, a tokenised BASIC file is TWO tape blocks: a header block (10x
+; BSAVE binary, a tokenised BASIC file is two tape blocks: a header block (10x
 ; file-id $D3 + a 6-char filename) and a data block (the program-area image) —
-; so, like BLOAD, there are TWO TAPION calls, one per block tone. The data block
+; so, like BLOAD, there are two TAPION calls, one per block tone. The data block
 ; omits the binary's 6-byte address header; it is the program image: a chain of
 ; [link:2 LE][lineno:2 LE][tokens...][00] lines ending in a $0000 link word (the
 ; same line-link layout zerobas stores at TXTBASE — see program.asm). The device
-; half blocks on tape silence once a block's data runs out (it does NOT signal a
-; clean end-of-data), so the reader stops EXACTLY at the program's $0000 end-link
+; half blocks on tape silence once a block's data runs out (it does not signal a
+; clean end-of-data), so the reader stops exactly at the program's $0000 end-link
 ; and never reads a byte past it. The saved absolute links are recomputed by
 ; `relink` after the load, so the loaded program's bytes become byte-identical to
 ; one typed in.
@@ -46,131 +46,72 @@
 ; (program.asm, sysvars.inc). TAPION/TAPIN/TAPIOF are the documented BIOS
 ; contract (sysvars.inc). See PROVENANCE.md. No disassembly.
 
-; --- do_cload / do_load: MOVED to sub2/loadsave.asm, D-P0CB slice C2 ----------
-; CLOAD (ls_cload: the `?` verify form, the name or none, D-CASTYPE's "tokenised
-; only" bit, then the line ends -- D-CLOADPROG) and LOAD (ls_load: the name, the
-; "CAS:" / disk dispatch, the `,R` tail, then end_line_end or run_prog_top --
-; D-MERGERET, D-RUNTAIL) run in zerobas-sub2 page 0 since 2026-10-21. The loaders
-; they call: disk_prog_load stays here (autoexec_run's too), reached through
-; p0cb; do_tape_prog, the tape reader, followed them into zerobas-sub2 page 0 on
-; 2026-10-24 (sub2/tapeprog.asm, after the TAPIN timing study -- one p0cb per
-; program byte, the TAPIN). A load that FAILED has already reported, and the tenant
-; then returns main's bp_ret -- the handler's own `ret c`. The history of each
-; rule (D-CSAVEEXPR, D-FNEXPR2, D-SAVECOLON, D-CASTAIL) is in this file's history
-; before the slice.
+; --- CLOAD / LOAD statements ---------------------------------------------------
+; ls_cload (the `?` verify form, the name or none, the "tokenised only" bit) and
+; ls_load (the name, the "CAS:" / disk dispatch, the `,R` tail, then end_line_end or
+; run_prog_top) live in the sub-ROM's page 1 (sub2/loadsave.asm). Of the loaders they
+; call, disk_prog_load stays here (autoexec_run's too), reached through p1cb; the tape
+; reader is in sub2/tapeprog.asm. A load that failed has already reported, and the
+; tenant then returns main's bp_ret -- the handler's own `ret c`.
 
 ; --- do_run: RUN | RUN <lineno> | RUN <name expression> ---------------------
 ; Entry: HL -> the bytes after the RUN token.
 ;
-; RUN <name> is a thin wrapper: load a tokenised BASIC program from disk
-; (exactly as LOAD <name> does — same parse_disk_fcb + disk_prog_load path) and
-; then RUN it. The implicit run is the only difference from LOAD: there is
-; no ,R option, running is the whole point.
+; Dispatch on the first non-space byte after RUN:
+;   end / ':'      -> a bare tokenised RUN
+;   LINENO_TOKEN   -> RUN <lineno> (the tokeniser stored the number as $0E + a
+;                     16-bit value): dr_lineno
+;   anything else  -> RUN <name>, a string expression naming a program. That arm is
+;                     sub2/loadsave.asm's ls_run: the expression, "CAS:" vs disk, the
+;                     tail, the load, and the run at top level (run_prog_top, returned
+;                     as the continuation). It loads exactly as LOAD <name> does, minus
+;                     the ,R option: running is the whole point. CAS_VERIFY is cleared
+;                     on that arm; only the tape reader reads it.
+; Bare RUN and RUN <lineno> stay here: they load nothing.
 ;
-; ✅ D-FNRUN (docs/spec-basic-fnrun.md): THE NAME IS A STRING EXPRESSION, and
-; the reason this verb was left out of D-FNEXPR2 was MEASURED FALSE rather than
-; argued away. Both that slice and D-FNEXPR §2 called this dispatch "genuinely
-; ambiguous with RUN <lineno>" and priced the fix as a probable DECLINE. It is
-; not ambiguous, and the rows that say so read the STORED LINE BYTES rather than
-; the screen (t.runnum / t.runvar, byte-identical on vg8020, cf3300 AND zb):
+; The name is a string expression (docs/spec-basic-fnrun.md), and it is not ambiguous
+; with RUN <lineno>. The stored line bytes differ in the first byte after the token
+; (rows t.runnum / t.runvar, byte-identical on vg8020, cf3300 and zb):
 ;
 ;       1 RUN 30   ->  8a 20 0e 1e 00 00      RUN_TOKEN ' ' $0E + word 30
 ;       1 RUN A$   ->  8a 20 41 24 00         RUN_TOKEN ' ' "A$"
 ;
-; basic/tokenise.inc arms line-number mode on RUN_TOKEN and emits LINENO_TOKEN
-; ($0E) for that form and NOTHING ELSE, so the two forms differ in their first
-; byte and a test for $0E separates them exactly. The tokeniser had already done
-; the work the decline was priced against
-; [[a-filed-blocker-can-name-the-wrong-obstacle]].
-;
-; 🔴 AND WHAT THE OLD DISPATCH DID WITH `RUN A$` WAS NOT A REFUSAL. A non-quote
-; fell to `jp run_prog`, so the argument was not rejected, it was EATEN and the
-; statement RESTARTED THE PROGRAM -- forever, for a stored `RUN A$`. The
-; CF-3300 answers `File not found in 30` (row n.runvar).
-;
-; Four cases, dispatched on the first non-space byte after RUN:
-;   end / ':'      -> a bare tokenised RUN
-;   LINENO_TOKEN   -> RUN <lineno> (the tokeniser stored the number as $0E + a
-;                     16-bit value). ⚠️ THIS ARM IS UNCHANGED AND STILL WRONG:
-;                     both references RESTART AT THAT LINE and we still ignore
-;                     the number and restart from the top. Row `n.runline`
-;                     holds that divergence open, with `n.runlinectl` as its
-;                     green control, so this slice cannot be read as having
-;                     fixed a form it merely learned to RECOGNISE.
-;   anything else  -> a string EXPRESSION naming a program: evaluate it
-;                     (fname_expr), dispatch "CAS:" vs disk, load, and run.
-;
-; Mirrors do_load's disk path exactly (fname_expr + parse_disk_fcb +
-; disk_prog_load), so RUN <name> parses identically to LOAD <name> minus the
-; RUNFLAG test. The load logic is NOT duplicated.
-; 🏗️ D-P0CB slice C2 (2026-10-21): THE NAME ARM IS sub2/loadsave.asm's (ls_run):
-; the expression, "CAS:" vs disk, the tail, the load and the run at top level
-; (run_prog_top, returned as the continuation). Bare RUN and RUN <lineno> stay
-; here -- they load nothing. CAS_VERIFY is cleared on the name arm now (it was
-; cleared here first): only the tape reader reads it, and these two arms never
-; reach it.
-ex_run:                                     ; (D-REREAD batch 10: was a trampoline in
-                inc     hl                  ; interp.asm) HL -> args (past the RUN token)
+; basic/tokenise.inc arms line-number mode on RUN_TOKEN and emits LINENO_TOKEN ($0E)
+; for that form and nothing else, so a test for $0E separates them exactly. A
+; non-quote argument must not fall to `jp run_prog`: that would eat the argument and
+; restart the program forever, where the CF-3300 answers `File not found in 30` (row
+; n.runvar).
+ex_run:
+                inc     hl                  ; HL -> args (past the RUN token)
 do_run:
                 call    skipsp_test ; A = the first non-space byte
                 jr      z,dr_stored         ; end of statement -> bare RUN
                 cp      COLON
                 jr      z,dr_stored         ; `RUN : ...`      -> bare RUN
                 cp      LINENO_TOKEN        ; $0E -> RUN <lineno>
-                jr      z,dr_lineno         ; D-RUNLINE: start AT that line
-                ld      c,RUN_TOKEN         ; RUN <name>: zerobas-sub page 1 (ls_tenant,
-                jp      ex_ls               ; D-SUB2RETIRE), HL on the name (program.asm)
+                jr      z,dr_lineno         ; start at that line
+                ld      c,RUN_TOKEN         ; RUN <name>: zerobas-sub page 1 (ls_tenant)
+                jp      ex_ls               ; HL on the name (program.asm)
 dr_stored:
                 jr      run_prog_top        ; bare RUN: the stored program from the top,
-                                            ; at TOP LEVEL like every sibling arm.
-                ; \U0001f7e2 D-BARERUN (2026-09-09): CONVERTED AT LAST, 0 B, AND THE ROW
-                ; IS WHAT UNBLOCKED IT. This arm stood ⛔ BLOCKED since 2026-08-22
-                ; on *"needs a fixture"*: a bare RUN CLEARS VARIABLES, so the
-                ; program restarts forever on the references too and there is no
-                ; value to read back. The fixture that works makes the CORRECT
-                ; behaviour visible instead of the wrong one -- an endless
-                ; `PRINT"X";` before the RUN, so "restarts forever, silently"
-                ; reads as a screen full of X and the defect reads as an error
-                ; message among them:
-                ;     s.bare   vg 835 X no error | cf 869 X no error | zb 210 X + error
-                ;     c.goto   vg 825 X         | cf 897 X          | zb 911 X
-                ; `c.goto` is the same endless loop reached by GOTO instead of RUN
-                ; -- the control that separates "hangs correctly" from "the
-                ; harness captured nothing", which is the trap this row had to
-                ; avoid [[an-unnamed-outcome-reads-as-no-outcome]].
-                ; The old note, which was right about everything except that the
-                ; fixture could not be built:
-                                            ; ⚠️ STILL THE ONE ARM D-RUNTAIL DID NOT
-                                            ; CONVERT, and D-RUNLINE deliberately left
-                                            ; it that way. `jp run_prog_top` is the
-                                            ; 0-byte fix and it is NOT shipped, because
-                                            ; the form it changes -- a bare RUN inside a
-                                            ; RUNNING program -- cannot be rowed the
-                                            ; obvious way: RUN clears variables, so a
-                                            ; program that reaches a bare RUN restarts
-                                            ; FOREVER on the references too. The row has
-                                            ; to separate "hangs silently" (correct) from
-                                            ; "prints a bogus error then stops" (the
-                                            ; defect) on a TIMEOUT, which needs a control
-                                            ; of its own. That is the real reason D-FNRUN
-                                            ; said "a form no row drives" -- see
-                                            ; docs/spec-basic-runline.md §4.
+                                            ; at top level, like every sibling arm.
+                ; Bare RUN clears variables, so a program that reaches it restarts forever on the
+                ; references too (rows s.bare, c.goto): the visible behaviour is a screen full of
+                ; output with no error.
 
-; --- dr_lineno: RUN <lineno> -- restart, then begin AT the named line --------
-; D-RUNLINE (docs/spec-basic-runline.md). HL -> the $0E LINENO_TOKEN.
+; --- dr_lineno: RUN <lineno> -- restart, then begin at the named line --------
+; HL -> the $0E LINENO_TOKEN (docs/spec-basic-runline.md).
 ;
-; 🎯 NO LINE-FINDER AND NO RUN LOOP IS WRITTEN. `RUN <lineno>` is a bare RUN
-; whose CURLINE starts somewhere else, and both halves already exist:
-; goto_resolve (interp.asm) is GOTO's own tail -- find_line_bc + the undefined-
-; line check (ERR 8) + the GOTOTGT store -- and run_prog_at (program.asm) is
-; run_prog entered with GOTOTGT already naming the start line. The operand
-; grammar is GOTO's too: $0E + the line number LE.
+; `RUN <lineno>` is a bare RUN whose CURLINE starts somewhere else, and both halves
+; already exist: goto_resolve (interp.asm) is GOTO's own tail (find_line_bc + the
+; undefined-line check (ERR 8) + the GOTOTGT store), and run_prog_at (program.asm) is
+; run_prog entered with GOTOTGT already naming the start line. The operand grammar is
+; GOTO's too: $0E + the line number LE.
 ;
-; ⚠️ `ld sp,(SAVSTK)` is run_prog_top's half, inlined rather than jumped to
-; because the variant needed is run_prog_AT: RUN discards any GOSUB/FOR context
-; between here and the prompt, which is what RUN means (see run_prog_top).
-; It sits AFTER goto_resolve deliberately -- an undefined line must raise ERR 8
-; from the ORIGINAL depth, so the trap sees the real stack.
+; `ld sp,(SAVSTK)` is run_prog_top's half, inlined because the variant needed is
+; run_prog_at: RUN discards any GOSUB/FOR context between here and the prompt (see
+; run_prog_top). It sits after goto_resolve deliberately -- an undefined line must
+; raise ERR 8 from the original depth, so the trap sees the real stack.
 dr_lineno:
                 inc     hl                  ; past $0E
                 ld      c,(hl)              ; target line number, LE (GOTO's grammar)
@@ -179,50 +120,47 @@ dr_lineno:
                 call    goto_resolve        ; find_line_bc + ERR 8 + GOTOTGT := the line
                 ld      sp,(SAVSTK)         ; ...then top level, as bare RUN does
                 jp      run_prog_at
-; (dr_is_cas / dr_cas_close, RUN "CAS:name": MOVED to sub2/loadsave.asm's ls_run
-; with the disk arm, D-P0CB slice C2. They fell through into run_prog_top below;
-; the tenant returns it as the continuation instead.)
+; RUN "CAS:name" is ls_run's (sub2/loadsave.asm), which returns run_prog_top as the
+; continuation.
 
-; --- run_prog_top: enter run_prog at TOP LEVEL, from a statement context ------
-; D-RUNTAIL (docs/spec-basic-runtail.md §3.1), measured in
-; docs/runtail-msx1-characterization.md.
+; --- run_prog_top: enter run_prog at top level, from a statement context ------
+; (docs/spec-basic-runtail.md §3.1; measured in docs/runtail-msx1-characterization.md.)
 ;
-; 🔴 `RUN"A:name"` IS NOT THE REPL'S `RUN` COMMAND. dispatch_line's is_cmd needs
-; the byte after "RUN" to be end/space/':' and this one is '"', so the line is
-; crunched and reaches do_run as a STATEMENT -- inside the enclosing line's own
-; run loop. A plain `jp run_prog` there enters the loop NESTED and overwrites
-; CURLINE; when the loaded program ends, run_prog's `ret` lands back in `exec`
-; and the ENCLOSING loop resumes with CURLINE pointing at the loaded program's
-; end marker. Its "fall through to the next line" then walks off that into
-; CURLINE := $0000, finds a NON-zero link there ($C3F3 -- the page-0 ROM's own
-; `DI / JP`), re-derives DIRECTF as RUN mode and dispatches the byte at $0004 as
-; a BASIC statement. Measured symptom: `Illegal function call in 3346` after
-; EVERY RUN"file"/LOAD"file",R -- hit and miss alike -- where 3346 is the word at
-; $0002 printed as CURLINE+2 by print_in_lineno. The reference prints nothing.
+; `RUN"A:name"` is not the REPL's RUN command. dispatch_line's is_cmd needs the byte
+; after "RUN" to be end/space/':' and this one is '"', so the line is crunched and
+; reaches do_run as a statement, inside the enclosing line's own run loop. A plain
+; `jp run_prog` there would enter the loop nested and overwrite CURLINE; when the
+; loaded program ends, run_prog's `ret` would land back in `exec` and the enclosing
+; loop would resume with CURLINE pointing at the loaded program's end marker, walk off
+; that into CURLINE := $0000, find a non-zero link there ($C3F3 -- the page-0 ROM's own
+; `DI / JP`), re-derive DIRECTF as RUN mode and dispatch the byte at $0004 as a BASIC
+; statement. Measured symptom: `Illegal function call in 3346` after every
+; RUN"file"/LOAD"file",R, hit and miss alike, where 3346 is the word at $0002 printed
+; as CURLINE+2 by print_in_lineno. The reference prints nothing.
 ;
-; The REPL's own bare RUN never had this: dl_run's `jp run_prog` is reached at
-; dispatch_line's depth, which is the depth whose `ret` returns TO THE PROMPT.
-; SAVSTK is exactly that depth -- dispatch_line records it before any statement
-; runs (basic/program.asm) -- so restoring it here reproduces the command path's
-; shape from a statement context. A stored line's RUN"file" inherits the
-; enclosing run_prog's anchor, which is the SAME value for the same reason.
+; The REPL's own bare RUN does not have this: dl_run's `jp run_prog` is reached at
+; dispatch_line's depth, whose `ret` returns to the prompt. SAVSTK is exactly that
+; depth -- dispatch_line records it before any statement runs (basic/program.asm) -- so
+; restoring it here reproduces the command path's shape from a statement context. A
+; stored line's RUN"file" inherits the enclosing run_prog's anchor, which is the same
+; value for the same reason.
 ;
-; Discarding any GOSUB/FOR context between here and the prompt is not a side
-; effect to be tolerated: it is what RUN means.
+; Discarding any GOSUB/FOR context between here and the prompt is intended: it is what
+; RUN means.
 ;
-; ⚠️ autoexec_run (below) keeps a plain `jp run_prog` DELIBERATELY: it is called
-; from `init`, before the REPL, where SAVSTK has never been written -- and it has
-; no enclosing loop to corrupt, so it has no defect A to fix.
+; autoexec_run (below) keeps a plain `jp run_prog` deliberately: it is called from
+; `init`, before the REPL, where SAVSTK has never been written, and it has no enclosing
+; loop to corrupt.
 ;
-; 🔴 D-ROBOREG (2026-11-13): SAVSTK = 0 -- NEVER WRITTEN -- IS A REAL ENTRY STATE.
-; ROBOCOP.DSK's boot code loads a BASIC program and jumps to basicint_run ($73AC)
-; from the disk boot, BEFORE the prompt ever ran, so nothing had written the anchor
-; (the C-BIOS cold start leaves it $0000): `ld sp,(SAVSTK)` made SP $0000, the
-; next `ret` took $FFFF and the machine re-booted, its RAM scan leaving $F0 at
-; every $xx00 of the loaded program (scratchpad/roboirq_fix9.out, fix13.out:
-; `SP pc=6558 sp=0000 ... savstk=0000`). The CF-3300 runs the program. With no
-; anchor there is no prompt depth to return to, so the caller's own stack stays
-; and the program's `ret` goes to the prompt, as a cold start's would.
+; SAVSTK = 0 (never written) is a real entry state. ROBOCOP.DSK's boot code loads a
+; BASIC program and jumps to basicint_run ($73AC) from the disk boot, before the prompt
+; ever ran, so nothing wrote the anchor (the C-BIOS cold start leaves it $0000). Then
+; `ld sp,(SAVSTK)` would make SP $0000, the next `ret` would take $FFFF and the machine
+; would re-boot, its RAM scan leaving $F0 at every $xx00 of the loaded program
+; (scratchpad/roboirq_fix9.out, fix13.out: `SP pc=6558 sp=0000 ... savstk=0000`). The
+; CF-3300 runs the program. With no anchor there is no prompt depth to return to, so
+; the caller's own stack stays and the program's `ret` goes to the prompt, as a cold
+; start's would.
 run_prog_top:
                 ld      hl,(SAVSTK)
                 ld      a,h
@@ -236,28 +174,25 @@ rpt_cold:
                 jp      run_prog
 
                 include "basic/cascap-body.inc"     ; cas_capture_name (shared with
-                                                    ; the sub BLOAD tenant, D-CASBIN)
+                                                    ; the sub BLOAD tenant)
 
 ; --- cas_open_match: resident marshalling shim ------------------------------
 ; docs/spec-eviction-g5-space.md. The full name-match loop + cas_skip_data
-; (com_next/com_hdr/com_cmp/csd_tok/csd_ascii/... -- basic/casmatch-body.inc)
-; moved whole to sub/casmatch.asm (SUBROM_IDX_CASMATCH) to free page-1 tail
-; space for the G5 PAINT slice. No register inputs to marshal -- the body
-; already reads/writes only RAM (CAS_WANT*/CAS_HDRNAME/CAS_HDRID) and BIOS
-; (TAPION/TAPIN), both visible from a page-1 tenant. This stub just
-; subrom_calls the tenant and converts its CM_STATUS byte back to the
-; existing CF-return convention (out: CF clear = matched, CAS_HDRID set / CF
-; set = not found or tape error) -- its callers (the tape reader do_tape_prog,
-; MERGE "CAS:" and OPEN "CAS:", all three zerobas-sub2's since D-P0CB, through
-; p0cb: sub2/tapeprog.asm, sub2/filestmt.asm) just test CF.
+; (com_next/com_hdr/com_cmp/csd_tok/csd_ascii/... -- basic/casmatch-body.inc) live in
+; sub/casmatch.asm (SUBROM_IDX_CASMATCH), which keeps page-1 tail space free. No
+; register inputs to marshal: the body reads/writes only RAM
+; (CAS_WANT*/CAS_HDRNAME/CAS_HDRID) and BIOS (TAPION/TAPIN), both visible from a page-1
+; tenant. This stub subrom_calls the tenant and converts its CM_STATUS byte to the
+; CF-return convention (out: CF clear = matched, CAS_HDRID set / CF set = not found or
+; tape error); its callers (the tape reader, MERGE "CAS:" and OPEN "CAS:", all
+; sub-ROM tenants: sub2/tapeprog.asm through p1cb, sub2/filestmt.asm through p0cb) just test CF.
 cas_open_match:
-                ; D-CASFCB: the search SKIPS non-matching files by reading their
-                ; blocks into the tape buffer, so the buffer is set first -- channel
-                ; #0's, which always exists; OPEN for input re-points it at its own
-                ; channel once the file is found (files.asm oocas).
+                ; The search skips non-matching files by reading their blocks into the tape buffer,
+                ; so the buffer is set first -- channel #0's, which always exists; OPEN for input
+                ; re-points it at its own channel once the file is found (files.asm oocas).
                 xor     a
                 call    cas_bufp_set
-                call    sc_inl1             ; D-STUBINL: D-SCCALL: tenant call + absent raise
+                call    sc_inl1             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH)
                 ld      a,(CM_STATUS)
                 or      a
@@ -266,12 +201,11 @@ cas_open_match:
                 ret
 
 ; --- cas_bufp_set: point the cassette buffer at channel A's record buffer -----
-; 🏛️ D-CASFCB (2026-10-13, Joost's RAM rule; measured: scratchpad/casbuf_probe.out):
-; the VG-8020 does ALL tape I/O through the CHANNEL's own 256-byte buffer -- SAVE /
-; LOAD "CAS:" through #0's, OPEN "CAS:" ... AS #n through #n's. zerobas kept a
-; separate page-aligned double buffer (512 B) for it; it uses the channel's record
-; buffer now (block + FCH_HDRSZ: D-FCBSHAPE's block is the reference's 9 + 256). The
-; channel blocks only move on MAXFILES / CLEAR, which close every file first.
+; The VG-8020 does all tape I/O through the channel's own 256-byte buffer: SAVE / LOAD
+; "CAS:" through #0's, OPEN "CAS:" ... AS #n through #n's (measured:
+; scratchpad/casbuf_probe.out). zerobas uses the channel's record buffer too (block +
+; FCH_HDRSZ; the block is the reference's 9 + 256), so it needs no buffer of its own.
+; The channel blocks only move on MAXFILES / CLEAR, which close every file first.
 ;   in: A = channel 0..MAXF. Clobbers A, BC, DE, HL, IX (fch_ctx_addr).
 cas_bufp_set:
                 call    fch_ctx_addr        ; HL = the channel's block
@@ -280,38 +214,33 @@ cas_bufp_set:
                 ld      (CAS_BUFP),hl
                 ret
 
-; --- do_tape_prog: MOVED to sub2/tapeprog.asm (D-P0CB, the tape-loop slice) -------
+; --- do_tape_prog: lives in sub2/tapeprog.asm --------------------------------
 ; The tape program reader -- the header dispatch ($D3 tokenised / $EA ASCII), the
-; tokenised line loop (ctp_begin / ctp_line / ctp_len / ctp_body, D-LOADBASE's
-; ctp_scan) and its error shims, ctp_done / ctp_verify_done / ctp_oom, cas_put and
-; verify_error -- runs in zerobas-sub2 page 0 since 2026-10-24, called directly by
-; ls_cload / ls_load / ls_run (sub2/loadsave.asm). Until then slice C2 had left it
-; here, run whole through ONE p0cb, because the TAPIN loop is real-time; the TAPIN
-; timing study (TODO, D-P0CB) measured >= ~1270 T of slack per byte, and the moved
-; loop pays one p0cb (the TAPIN, +136 T) per byte. What it calls stays here and is
-; reached through p0cb: cas_open_match above, cas_ascii_load below, the commit
-; load_commit_prog (below, shared with the disk LOAD through dpl_walk), dpl_dio /
-; dpl_err / dpl_oom, and print_msg with err_verify (below: err_msgtab[20] names it).
-; The history of each rule (D-CASTAIL's CF-out contract, D-LOADBASE, D-CASBRK,
-; D-OOMTAIL) moved with the code; this file's history has the copy before the slice.
+; tokenised line loop (ctp_begin / ctp_line / ctp_len / ctp_body, ctp_scan) and its
+; error shims, ctp_done / ctp_verify_done / ctp_oom, cas_put and verify_error -- runs
+; in the sub-ROM's page 1, called directly by ls_cload / ls_load / ls_run
+; (sub2/loadsave.asm). The TAPIN loop is real-time; in page 1 the BIOS is mapped, so
+; TAPIN is a plain call, well inside the ~1270 T of slack per byte measured. What
+; it calls stays here and is reached through p1cb: cas_open_match above,
+; cas_ascii_load below, the commit load_commit_prog (below, shared with the disk LOAD
+; through dpl_walk), dpl_dio / dpl_err / dpl_oom, and print_msg with err_verify
+; (below: err_msgtab[20] names it).
 
-; --- dpl_walk: the disk LOAD's line walk, then the commit (D-FOREIGNBASIC step 3) --
+; --- dpl_walk: the disk LOAD's line walk, then the commit ---------------------
 ; disk.rom answered 0 with the file in place and END in CLPTR; the walk that sets
-; CLPTR / CLINK is the sub ROM's lw_tenant (sub/loadwalk.asm; it was disk.rom's hdl_walk).
+; CLPTR / CLINK is the sub ROM's lw_tenant (sub/loadwalk.asm).
 dpl_walk:
                 call    sc_inl1             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOADWALK)
                                             ; falls into the commit
-; --- load_commit_prog: COMMIT A FRESHLY LOADED PROGRAM -----------------------
-; D-NGRAM12: the SHARED completion tail of BOTH program loaders. The tape reader
-; (sub2/tapeprog.asm ctp_done, since D-P0CB's tape-loop slice) reaches it through
-; p0cb as its tail -- it fell through into it while it lived here; disk_prog_load
-; (LOAD "file") falls into it from dpl_walk (the alias `dpl_done` it used until
-; 2026-12-04 was one name for this label, never a second copy).
+; --- load_commit_prog: commit a freshly loaded program -----------------------
+; The shared completion tail of both program loaders. The tape reader (sub2/tapeprog.asm
+; ctp_done) reaches it through p1cb as its tail; disk_prog_load (LOAD "file") falls
+; into it from dpl_walk.
 ; Entered with CLPTR = the store cursor just past the last line.
-; Leaves CF CLEAR = loaded, run it (D-CASTAIL / D-RUNTAIL: the SUCCESS half of
-; the CF contract both callers publish; `relink`'s own carry is not a result and
-; may not be passed off as one, which is what the `or a` is for).
+; Leaves CF clear = loaded, run it: the success half of the CF contract both callers
+; publish. `relink`'s own carry is not a result and may not be passed off as one, which
+; is what the `or a` is for.
 load_commit_prog:
                 ; --- write the $0000 end-of-program marker and set PRGEND ---
                 ld      hl,(CLPTR)
@@ -319,149 +248,128 @@ load_commit_prog:
                 ld      (hl),0
                 inc     hl
                 ld      (hl),0
-                ; (D-TXTTAB: TXTTAB is left as it stands -- the load went there)
+                ; (TXTTAB is left as it stands -- the load went there)
 
                 ; --- relink: recompute every line's absolute link pointer ---
                 ; The saved links were absolute addresses on the saving machine;
                 ; relink (program.asm) recomputes them from the loaded bytes, so
                 ; the program is now byte-identical to one typed in.
                 call    relink
-                call    hstke               ; D-HSTKE: LOAD, once (stke_when3.out)
-                or      a                   ; D-CASTAIL: the SUCCESS half of the CF
-                ret                         ; contract -- CF clear = loaded, run it
+                call    hstke               ; LOAD, once (stke_when3.out)
+                or      a                   ; CF clear: the success half of the CF
+                ret                         ; contract -- loaded, run it
 
-err_prog_mem    equ     err_mem             ; repack: share sl_oom's "out of memory"
-                                            ; (program.asm) — identical bytes. Part of
-                                            ; D-2's self-funding string dedup (S1).
+err_prog_mem    equ     err_mem             ; shares sl_oom's "out of memory"
+                                            ; (program.asm): identical bytes.
 
 ; --- err_verify: the CLOAD? mismatch text -------------------------------------
-; Printed by the tape reader's ctp_verify_error (sub2/tapeprog.asm, through p0cb
+; Printed by the tape reader's ctp_verify_error (sub2/tapeprog.asm, through p1cb
 ; to print_msg) and named by err_msgtab[20] (basic/missing.asm), so it stays here.
 err_verify:     db      "Verify error",0
 
 ; --- cas_ascii_load: LOAD of an ASCII (SAVE"CAS:",A) cassette program --------
-; Reached from do_tape_prog's header dispatch (sub2/tapeprog.asm, through p0cb,
-; as its tail) when byte 0 is $EA (ASCII) instead of $D3 (tokenised). Mirrors disk ascii_load (files.asm): LOAD
-; replaces the current program (new_prog), then the file is tokenised + stored
-; line-by-line by the shared MERGE reader (ascii_read_lines, files.asm) — the
-; same path disk ASCII LOAD/MERGE use. The only cassette-specific part is the
-; byte SOURCE: ascii_read_lines is re-pointed (D2 getbyte indirection,
-; ARL_GETBYTE) at cal_getbyte (below), a TAPIN wrapper, instead of the default
-; fat_io_getbyte — restored again before returning so a later MERGE/disk LOAD
-; is unaffected.
+; Reached from do_tape_prog's header dispatch (sub2/tapeprog.asm, through p1cb, as its
+; tail) when byte 0 is $EA (ASCII) instead of $D3 (tokenised). Mirrors disk ascii_load
+; (files.asm): LOAD replaces the current program (new_prog), then the file is
+; tokenised + stored line-by-line by the shared MERGE reader (ascii_read_lines,
+; files.asm) -- the same path disk ASCII LOAD/MERGE use. The only cassette-specific
+; part is the byte source: ascii_read_lines is re-pointed (ARL_GETBYTE) at
+; cal_getbyte (below), a TAPIN wrapper, instead of the default fat_io_getbyte.
 ;
-; Entry: cas_open_match has already consumed the FULL 16-byte header (10x $EA +
-; 6-char name) and matched the requested name; cas_ascii_setup then primes data
-; block 1. (Pre-Tier-3 this routine skipped the 15 trailing header bytes itself.)
+; Entry: cas_open_match has already consumed the full 16-byte header (10x $EA + 6-char
+; name) and matched the requested name; cas_ascii_setup then primes data block 1.
 ;
-; BLOCK-BUFFERED byte source (D2 refinement, see spec §4): TAPIN is a REAL-TIME
-; read — the tape keeps moving whether or not the CPU polls — so tokenising
-; BETWEEN two TAPINs desyncs the next byte. ascii_read_lines does a full
-; dispatch_line/tokenise/store_line per line, far more than enough to desync (a
-; 34-byte file corrupted after line 1 in an unbuffered first cut). So cal_getbyte
-; serves bytes instantly from a 256-byte buffer, refilled (cal_refill) by a tight
-; TAPIN*256 loop only at a block boundary — exactly how real MSX slurps a block
-; then tokenises during the inter-block leader gap. Symmetric with
+; Block-buffered byte source (spec §4): TAPIN is a real-time read -- the tape keeps
+; moving whether or not the CPU polls -- so tokenising between two TAPINs desyncs the
+; next byte. ascii_read_lines does a full dispatch_line/tokenise/store_line per line,
+; far more than enough to desync (a 34-byte file corrupted after line 1 when read
+; unbuffered). So cal_getbyte serves bytes instantly from a 256-byte buffer, refilled
+; (cal_refill) by a tight TAPIN*256 loop only at a block boundary -- exactly how a real
+; MSX slurps a block then tokenises during the inter-block leader gap. Symmetric with
 ; fat_io_getbyte serving from the 512-byte FSECTOR_BUF on disk.
 ;
-; DOUBLE-BUFFERED (CAL_BUF / CAL_BUF2, sysvars.inc CAL_CURHI), not single: a
-; single buffer's refill-on-drain still calls TAPION for block N+1 only once
-; block N is fully drained, i.e. after ascii_read_lines has tokenised every line
-; block N held. The tape keeps playing throughout that tokenise work (requirement
-; 2 below), so a block with unusually slow-to-tokenise lines (long ones: nested
-; parens, several keywords) lets the tape run past block N+1's leader before
-; TAPION is even called — TAPION then locks onto whatever cycles happen to be at
-; the CURRENT, too-late position, which on a well-formed tape is misaligned data
-; rather than a leader, and the very first TAPIN of that "block" fails.
-; (Measured: a single buffer here fixed the ORIGINAL bug — a 21-line, 4-block
-; real program truncating after line 50 — but only moved the failure to one
-; block later, truncating after line 110 instead of surviving to the end.)
+; Double-buffered (CAL_BUF / CAL_BUF2, sysvars.inc CAL_CURHI), not single: a single
+; buffer's refill-on-drain calls TAPION for block N+1 only once block N is fully
+; drained, i.e. after ascii_read_lines has tokenised every line block N held. The tape
+; keeps playing throughout that tokenise work (requirement 2 below), so a block with
+; slow-to-tokenise lines (long ones: nested parens, several keywords) lets the tape run
+; past block N+1's leader before TAPION is even called -- TAPION then locks onto
+; whatever cycles happen to be at the current, too-late position, which on a
+; well-formed tape is misaligned data rather than a leader, and the very first TAPIN
+; of that "block" fails. (A single buffer truncated a 21-line, 4-block program after
+; line 50, and after line 110 once the first failure was fixed.)
 ;
-; So every block is read ONE BLOCK AHEAD of when ascii_read_lines actually needs
-; it: cas_ascii_setup primes block 1 into one buffer, then IMMEDIATELY (before
-; any tokenising) primes block 2 into the other. Thereafter, cal_getbyte drains
-; whichever buffer CAL_CURHI names, and on the byte that drains it, SWAPS to the
-; other one (already pre-fetched — an instant swap, no TAPION on the byte-serve
-; path) and kicks off refilling the just-freed buffer with the block after next.
-; A block's own TAPION therefore always fires when the block BEFORE its
-; predecessor drains — one whole block's tokenise time earlier than a single
-; buffer gives it, which is what let the same 21-line program's block 4 succeed
-; (block 3's slow lines no longer delay block 4's own TAPION — see
-; sysvars.inc's CAL_CURHI comment and docs/spec-cas-ascii-saveload.md).
+; So every block is read one block ahead of when ascii_read_lines actually needs it:
+; cas_ascii_setup primes block 1 into one buffer, then immediately (before any
+; tokenising) primes block 2 into the other. Thereafter, cal_getbyte drains whichever
+; buffer CAL_CURHI names, and on the byte that drains it, swaps to the other one
+; (already pre-fetched -- an instant swap, no TAPION on the byte-serve path) and kicks
+; off refilling the just-freed buffer with the block after next. A block's own TAPION
+; therefore always fires when the block before its predecessor drains -- one whole
+; block's tokenise time earlier than a single buffer gives it (see sysvars.inc's
+; CAL_CURHI comment and docs/spec-cas-ascii-saveload.md).
 ;
-; TWO HARD REQUIREMENTS ON cal_refill, both learned the hard way:
-;  (1) STATE LIVES IN RAM, NOT ON THE STACK, ACROSS TAPIN. TAPIN clobbers every
-;      register AND does not preserve a caller value pushed on the stack across
-;      it — a `push hl`/`pop hl` of the buffer pointer around TAPIN reads back the
-;      whole block as $00 (confirmed: the exact same tokenised block ctp_body
-;      reads byte-perfect came back all-zero through a stack-guarded loop). So the
-;      fill keeps its position in CAL_CNT (RAM) and recomputes the address each
-;      byte — the same "state in RAM across a BIOS tape call" discipline
-;      do_tape_prog's ctp_body uses (it guards CLPTR in RAM, not the stack;
-;      sub2/tapeprog.asm since D-P0CB's tape-loop slice). The
-;      fill TARGET (which buffer) lives in RAM too (CAL_CURHI), for the same reason.
-;  (2) THE DATA-BLOCK TAPION MUST BE PROMPT — for EVERY block, not just block 1.
+; Two requirements on cal_refill:
+;  (1) State lives in RAM, not on the stack, across TAPIN. TAPIN clobbers every
+;      register and does not preserve a caller value pushed on the stack across it -- a
+;      `push hl`/`pop hl` of the buffer pointer around TAPIN reads back the whole block
+;      as $00 (confirmed: the exact same tokenised block ctp_body reads byte-perfect
+;      came back all-zero through a stack-guarded loop). So the fill keeps its position
+;      in CAL_CNT (RAM) and recomputes the address each byte -- the same "state in RAM
+;      across a BIOS tape call" discipline do_tape_prog's ctp_body uses (it guards CLPTR
+;      in RAM, not the stack; sub2/tapeprog.asm). The fill target (which buffer) lives
+;      in RAM too (CAL_CURHI), for the same reason.
+;  (2) The data-block TAPION must be prompt, for every block, not just block 1.
 ;      Deferring it past new_prog + the ascii-reader entry makes it miss the block
-;      leader and fail to relock. Block 1 is primed HERE, right after the header
-;      skip, back-to-back like do_tape_prog; block 2 is primed immediately after
-;      block 1, just as promptly. cal_getbyte's steady-state read-ahead (below)
-;      keeps every later block just as prompt, one block early.
+;      leader and fail to relock. Block 1 is primed in cas_ascii_setup, right after the
+;      header skip, back-to-back like do_tape_prog; block 2 is primed immediately after
+;      block 1, just as promptly. cal_getbyte's steady-state read-ahead (below) keeps
+;      every later block just as prompt, one block early.
 ;
-; 🔴 D-CAS4BLK (2026-09-27): EVERYTHING ABOVE ASSUMES THE TAPE KEEPS PLAYING, AND
-; SINCE THEN IT DOES NOT. cal_refill never stopped the motor, which is why block
-; timing mattered at all -- and a 4-block program regressed to 360 of 631 bytes
-; once tokenising got slower. It now ends with TAPIOF, so the tape WAITS while a
-; block is tokenised and TAPION restarts it at the next block's leader. The
-; double buffer and requirement (2) are kept (both still hold, and harmless),
-; but they are no longer what makes a long program load.
-; ascii_read_lines stops at the first Ctrl-Z ($1A) — which every producer puts in
-; the LAST real block (§0.1) — so the reader stops before ever draining the final
-; block, and the read-ahead is never asked for a non-existent block on a
-; well-formed tape. `,R`/RUN is unchanged — the caller (do_load's LOAD"CAS:",R /
-; do_cload) applies RUNFLAG exactly as the tokenised path's `ret`.
+; cal_refill ends with TAPIOF, so the tape waits while a block is tokenised and TAPION
+; restarts it at the next block's leader; the timing argument above assumes the tape
+; keeps playing, and the double buffer and requirement (2) are kept as harmless margin.
+; ascii_read_lines stops at the first Ctrl-Z ($1A) -- which every producer puts in the
+; last real block (§0.1) -- so the reader stops before ever draining the final block,
+; and the read-ahead is never asked for a non-existent block on a well-formed tape.
+; `,R`/RUN is unchanged -- the caller (ls_load's LOAD"CAS:",R / ls_cload) applies
+; RUNFLAG exactly as the tokenised path's `ret`.
 cas_ascii_load:
-                ; D-CASRBRK: the program goes at `Found:`, BEFORE the data blocks
-                ; are read -- on the VG-8020 a Ctrl-STOP after it is an untrapped
-                ; `Device I/O error` (no handler left, no line), before it (the
-                ; search, D-CASBRK) a trapped `19 in 20`. Ours replaced it only
-                ; after priming two blocks, so a break there was still trapped
-                ; (basic_probe_casrbrk's ab2).
+                ; The program goes at `Found:`, before the data blocks are read: on the VG-8020 a
+                ; Ctrl-STOP after it is an untrapped `Device I/O error` (no handler left, no line),
+                ; and before it (the search) a trapped `19 in 20` (basic_probe_casrbrk's ab2).
                 call    new_prog            ; LOAD replaces the current program
                 ld      a,1                 ; ... so an error from here on is a
-                ld      (DIRECTF),a         ; direct-mode one (ours said `in 22`)
+                ld      (DIRECTF),a         ; direct-mode one
                 call    cas_ascii_setup     ; skip the rest of the header + prime block 1
-                jp      c,dpl_dio           ; header / block-1 unreadable -> 19 (D-CASBRK)
-                                            ; (jp again: D-FOREIGNBASIC step 2 moved this code 27 B
-                                            ; away from dpl_dio, across the $67D0 pin)
+                jp      c,dpl_dio           ; header / block-1 unreadable -> 19
+                                            ; (`jp`: the $67D0 pin below puts dpl_dio out of `jr` range)
                 call    cas_ascii_drive     ; read+tokenise+store via the tape source
-                jp      c,dpl_direct        ; non-numbered line -> 57 (D-CASDIRECT)
+                jp      c,dpl_direct        ; non-numbered line -> 57
                 ret                         ; caller handles ,R / returns to the REPL.
-                                            ; D-CASTAIL: CF is ALREADY CLEAR here (the
-                                            ; `jp c` above did not take), so the ASCII
-                                            ; success path needs no `or a` -- 0 bytes
+                                            ; CF is already clear here (the `jp c` above did not
+                                            ; take), so the ASCII success path needs no `or a`
 
-; --- FRESTR ($67D0, MSX2 TH ch.2): free a temporary string, for code outside BASIC ------------------------------
-; D-FOREIGNBASIC step 1d (2026-12-03): a Disk BASIC handler frees its string argument's temporary through it. The
-; body is zb_frestr (basic/files.asm); cas_ascii_setup, which starts here, moved up 3 B.
+; --- FRESTR ($67D0, MSX2 TH ch.2): free a temporary string, for code outside BASIC ---
+; A Disk BASIC handler frees its string argument's temporary through it. The body is
+; zb_frestr (basic/files.asm).
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 
-; --- cas_ascii_setup: prime data blocks 1 AND 2 of an $EA cassette file -------
-; The whole 16-byte header (id + name) is now consumed upstream by cas_open_match
-; (Tier-3 name-matching), so this PRIMES the first data block -- then, for the
-; double buffer (cload.asm header comment), the SECOND, just as promptly, before
-; any caller processing. Shared by cas_ascii_load (LOAD), merge_cas and
-; oo_dev_cas (all of which reach it via cas_open_match).
+; --- cas_ascii_setup: prime data blocks 1 and 2 of an $EA cassette file -------
+; The whole 16-byte header (id + name) is consumed upstream by cas_open_match, so this
+; primes the first data block -- then, for the double buffer (see cas_ascii_load), the
+; second, just as promptly, before any caller processing. Shared by cas_ascii_load
+; (LOAD), merge_cas and oo_dev_cas (all of which reach it via cas_open_match).
 ; Leaves CAL_CURHI = CAL_BUF (block 1 is what gets served first), CAL_CNT = 0,
 ; and CAL_NEEDFILL reporting whether CAL_BUF2 holds a genuine block 2 (0) or the
 ; file was only ever one block long (1 -- fine, ascii_read_lines's Ctrl-Z stops
 ; it inside block 1 well before a block 2 would ever be asked for).
 ;   out: CF set = data block 1 read failed.
 cas_ascii_setup:
-                ; 💰 D-CARVECAS: the body (prime block 1, then block 2 at once) is
-                ; the casget tenant's op 1 now (sub/casmatch.asm), beside the sub
-                ; ROM's own cal_refill; it answers A = $FF when block 1 is
-                ; unreadable, and `rra` turns that back into this label's CF.
+                ; The body (prime block 1, then block 2 at once) is the casget tenant's op 1
+                ; (sub/casmatch.asm), beside the sub ROM's own cal_refill; it answers A = $FF when
+                ; block 1 is unreadable, and `rra` turns that back into this label's CF.
                 ld      l,1
                 call    casget_call
                 rra                         ; $FF -> CF set, 0 -> CF clear
@@ -469,34 +377,30 @@ cas_ascii_setup:
 
 ; --- cas_ascii_drive: run ascii_read_lines off the tape byte source, then stop
 ; the motor. Shared by cas_ascii_load (LOAD) and merge_cas (MERGE"CAS:"). The
-; getbyte indirection (ARL_GETBYTE) is pointed at cal_getbyte for the read; it
-; was put back to fat_io_getbyte afterwards until S10.C (every reader sets it).
+; getbyte indirection (ARL_GETBYTE) is pointed at cal_getbyte for the read and is not
+; put back: every reader points it itself first.
 ;   out: CF from ascii_read_lines (set = a non-blank, non-numbered line).
 cas_ascii_drive:
                 ld      hl,cal_getbyte
                 ld      (ARL_GETBYTE),hl
                 call    ascii_read_lines    ; tokenise + store; CF set = bad line
                 push    af                  ; preserve the ascii_read_lines result CF
-                ; (S10.C, 2026-10-15: the vector is no longer put back on main's
-                ; fat_io_getbyte -- that body left main, and every reader points
-                ; the vector itself first: files.asm init_filechan's note.)
+                ; (ARL_GETBYTE is not restored: every reader points it itself first --
+                ; files.asm init_filechan's note.)
                 call    TAPIOF              ; motor off (file fully read), as ctp_done
                 pop     af
                 ret     c
-                ; 🔴 D-CASRBRK (2026-10-11): THE SOURCE RAN DRY BEFORE THE CTRL-Z.
-                ; A tape ASCII file always ends in $1A (SAVE pads its last block),
-                ; so cal_getbyte's mark 3 means the read was cut -- Ctrl-STOP in
-                ; the data (TAPION / TAPIN return CF). The VG-8020 says `Device
-                ; I/O error`; this loaded the lines read so far and said nothing
-                ; (scratchpad/casrbrk_diag.out). Raised HERE, after the hook is
-                ; back on fat_io_getbyte, never from inside the reader.
+                ; The source ran dry before the Ctrl-Z. A tape ASCII file always ends in $1A (SAVE
+                ; pads its last block), so cal_getbyte's mark 3 means the read was cut -- Ctrl-STOP in
+                ; the data (TAPION / TAPIN return CF). The VG-8020 says `Device I/O error`
+                ; (scratchpad/casrbrk_diag.out). Raised here, never from inside the reader.
                 ld      a,(CAL_NEEDFILL)
                 cp      3                   ; CF <=> not marked
-                ccf                         ; (the first cut returned THAT carry:
-                ret     nc                  ; every clean LOAD read `load error`)
+                ccf                         ; CF <=> marked
+                ret     nc                  ; not marked: a clean read
                 jr      dpl_dio
 ; cal_gb_past -- cal_getbyte asked at the latched terminal EOF: answered here, no
-; crossing, and MARKED (2 -> 3+): a reader that asks PAST the end never met the
+; crossing, and MARKED (2 -> 3+): a reader that asks past the end never met the
 ; file's Ctrl-Z (cas_in_getbyte stops at it too), so the data stopped early.
 cal_gb_past:
                 inc     (hl)
@@ -505,25 +409,23 @@ cal_gb_past:
 
 ; --- cal_getbyte: cassette ASCII-load byte source (D2 indirection target) ----
 ; Serves the next byte from whichever buffer CAL_CURHI names, at position
-; CAL_CNT (0..255), instantly — NO tape I/O — so the tokenise/store work
+; CAL_CNT (0..255), instantly — no tape I/O — so the tokenise/store work
 ; ascii_read_lines does between calls is harmless. The byte that DRAINS a buffer
-; (position wraps 255->0) SWAPS CAL_CURHI to the other one, which the double
-; buffer guarantees is ALREADY pre-fetched (an instant swap, no TAPION on this
+; (position wraps 255->0) swaps CAL_CURHI to the other one, which the double
+; buffer guarantees is already pre-fetched (an instant swap, no TAPION on this
 ; path) — then kicks off refilling the just-freed buffer with the block after
 ; next, so a fresh block is always one full block ahead of when it's needed
 ; (requirement 2; see the header comment above and sysvars.inc's CAL_CURHI).
 ; The drained byte is parked in CAL_SAVE across that refill (requirement 1).
 ;   out: A = byte, CF clear; or CF set = no more data at all.
 cal_getbyte:
-                ; 📼 D-INPQUOTE2 (2026-11-07): A PUT-BACK BYTE FIRST. read_into_strscr
-                ; returns the byte after a closing quote on a tape field (the VG-8020
-                ; leaves it for the next read). It rides in two cells this reader
-                ; already owns, so no RAM is added -- a cell for it was tried at $F023
-                ; and that is the DISKLESS FLOOR, program RAM on exactly the machines
-                ; that use tape (ram-map-check's A17 caught it): CAL_NEEDFILL bit 7 =
-                ; held (the cell's own values are 0..2), CAL_SAVE = the byte (it parks a
-                ; byte only INSIDE a drain, never between two reads). A tape open writes
-                ; CAL_NEEDFILL := 0, which drops a stale one.
+                ; A put-back byte comes first. read_into_strscr returns the byte after a closing quote
+                ; on a tape field (the VG-8020 leaves it for the next read). It rides in two cells this
+                ; reader already owns, so no RAM is added (a dedicated cell would come out of program
+                ; RAM on the diskless machines, which are the ones that use tape; ram-map-check's A17
+                ; guards it): CAL_NEEDFILL bit 7 = held (the cell's own values are 0..2), CAL_SAVE =
+                ; the byte (it parks a byte only inside a drain, never between two reads). A tape open
+                ; writes CAL_NEEDFILL := 0, which drops a stale one.
                 ld      hl,CAL_NEEDFILL
                 bit     7,(hl)
                 jr      z,cgb_tape
@@ -535,16 +437,14 @@ cgb_tape:
                 ld      a,(hl)
                 cp      2
                 jr      nc,cal_gb_past      ; terminal EOF, latched by a prior drain
-                ; 💰 D-CARVECAS: serving the byte -- and the buffer swap + the
-                ; read-ahead refill on the byte that drains one -- is the casget
-                ; tenant's op 0 (sub/casmatch.asm). A crosses back as the byte, and
-                ; subrom_call's own `or a` is exactly this routine's "CF clear = a
-                ; byte" answer, so the tail needs no conversion. The tape timing
-                ; requirements above are unchanged: the refill still runs
-                ; back-to-back with the drain, one CALSLT later.
+                ; Serving the byte -- and the buffer swap + the read-ahead refill on the byte that
+                ; drains one -- is the casget tenant's op 0 (sub/casmatch.asm). A crosses back as the
+                ; byte, and subrom_call's own `or a` is exactly this routine's "CF clear = a byte"
+                ; answer, so the tail needs no conversion. The tape timing requirements above still
+                ; hold: the refill runs back-to-back with the drain, one CALSLT later.
                 ld      l,0
 casget_call:
-                call    sc_inl1             ; D-STUBINL: A = the tenant's answer, CF clear
+                call    sc_inl1             ; A = the tenant's answer, CF clear
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASGET)
                 ret
 
@@ -558,12 +458,11 @@ casget_call:
 ;   out: A = byte, CF clear; or CF set = end of file.
 cas_in_getbyte:
                 call    cal_getbyte
-                ; D-CASRBRK: cal_getbyte's CF is the MARKED past-the-end (its serve
-                ; path never sets it) -- the data stopped before the file's Ctrl-Z
-                ; (cig_eof, below): a read cut by Ctrl-STOP. The VG-8020 raises 19
-                ; in the LINE INPUT # line; this read it as the end, 55
-                ; (basic_probe_casrbrk's ib8). arl_set_src re-installs this hook
-                ; at every INPUT #, so raising from here strands nothing.
+                ; cal_getbyte's CF is the marked past-the-end (its serve path never sets it): the data
+                ; stopped before the file's Ctrl-Z (cig_eof, below), i.e. a read cut by Ctrl-STOP. The
+                ; VG-8020 raises 19 in the LINE INPUT # line (basic_probe_casrbrk's ib8).
+                ; arl_set_src re-installs this hook at every INPUT #, so raising from here strands
+                ; nothing.
                 jr      c,dpl_dio
                 cp      $1A
                 jr      z,cig_eof           ; Ctrl-Z -> end of file
@@ -573,12 +472,11 @@ cig_eof:
                 scf
                 ret
 
-; cal_refill: NO LONGER RESIDENT (D-CARVECAS). Its only main callers were
-; cal_getbyte's refill and cas_ascii_setup, and both bodies are the casget
-; tenant's now (sub/casmatch.asm), which reaches the sub ROM's own copy of
-; basic/cal-refill-body.inc -- the one casmatch already carried. 32 B.
+; cal_refill is not resident: cal_getbyte's refill and cas_ascii_setup reach it through
+; the casget tenant (sub/casmatch.asm), which uses the sub ROM's copy in
+; basic/cal-refill-body.inc.
 
-; --- disk_prog_load: load a TOKENISED BASIC program from disk ----------------
+; --- disk_prog_load: load a tokenised BASIC program from disk ----------------
 ; The disk analogue of do_tape_prog. The FCB at DISK_FCB is fully built (drive
 ; code + 8.3 name) by parse_disk_fcb. This opens the file through the disk ROM's
 ; BDOS FCB layer, requires the on-disk tokenised-BASIC marker ($FF), streams the
@@ -589,12 +487,12 @@ cig_eof:
 ; On-disk tokenised-BASIC format (MSX-BASIC file formats, an allowed public
 ; language reference; see PROVENANCE.md §disk
 ; LOAD): a leading marker byte $FF (BASIC_DISK_ID), then the in-memory program
-; image — the SAME line-link chain do_tape_prog reads:
+; image — the same line-link chain do_tape_prog reads:
 ;   [link:2 LE][lineno:2 LE][tokens...][00] per line, ending in a $0000 link word.
-; This is DISTINCT from the BSAVE binary's $FE disk marker.
+; This is distinct from the BSAVE binary's $FE disk marker.
 ;
-; Unlike the tape path (which has no clean end-of-data and must stop EXACTLY at
-; the $0000 end-link), the disk reader has BOTH a real EOF (fat_io_getbyte CF=EOF)
+; Unlike the tape path (which has no clean end-of-data and must stop exactly at
+; the $0000 end-link), the disk reader has both a real EOF (fat_io_getbyte CF=EOF)
 ; and the $0000 end-link. The $0000 link is the authoritative end (we stop there
 ; and close); an EOF encountered mid-line is a truncated/corrupt file -> error.
 ;
@@ -602,157 +500,126 @@ cig_eof:
 ; (disk-ROM-independent): fat_io_open (mount + find + prime) and fat_io_getbyte
 ; (the file byte stream). Mirrors do_tape_prog's ctp_line/ctp_body/ctp_done
 ; line-for-line, but sourcing bytes from fat_io_getbyte. No Close on the read side.
-; ⚠️ CF-OUT CONTRACT (D-RUNTAIL, docs/spec-basic-runtail.md §3.2): CF clear =
-; a program is loaded; CF SET = the load failed and has ALREADY REPORTED. The
-; callers that RUN what was loaded (do_run, do_load's ,R arm) refuse on CF, so a
-; RUN"missing" runs NOTHING -- it used to print its message and then run whatever
-; program happened to be resident (measured on the CF-3300: it does not,
-; docs/runtail-msx1-characterization.md §4).
+; CF-out contract (docs/spec-basic-runtail.md §3.2): CF clear = a program is loaded;
+; CF set = the load failed and has already reported. The callers that run what was
+; loaded (do_run, do_load's ,R arm) refuse on CF, so RUN"missing" runs nothing
+; (measured on the CF-3300: docs/runtail-msx1-characterization.md §4).
 ;
-; 🔴 THE CONTRACT IS STATED ON THIS ROUTINE'S OWN EXITS, NOT INSIDE load_error.
-; load_error is `jp`ed to from ~50 sites across files/save/print/field/format/
-; bload/cload, several of which RESUME into their caller on purpose (see
-; save.asm's bsave_opt4 header). An `scf` in load_error would change the returned
-; CF for every one of them. So the failure exits below funnel through dpl_err,
-; which calls load_error and sets CF itself.
+; The contract is stated on this routine's own exits, not inside load_error.
+; load_error is `jp`ed to from ~50 sites across files/save/print/field/format/bload/
+; cload, several of which resume into their caller on purpose (see save.asm's
+; bsave_opt4 header). An `scf` in load_error would change the returned CF for every
+; one of them. So the failure exits below funnel through dpl_err, which calls
+; load_error and sets CF itself.
 disk_prog_load:
                 ; (1) disk ROM slot must have been recorded by the INIT scan.
                 call    diskslot_test
-                jr      z,dpl_err           ; no disk ROM at all: NO primitive has
-                                            ; run, so DISKOP_OP would be stale --
-                                            ; and dpl_err is the SAFE tail now
-                ; (2) HAND THE WHOLE LOAD TO disk.rom (step 9, D-DPLWIRE).
-                ; 🏗️ Joost's ruling (spec-diskcode-eviction.md §6.6m, re-affirmed
-                ; in §6.7's *"we do as the reference does"*): mount, directory
-                ; search, FAT walk and the entire byte loop live where the
-                ; reference keeps them, reached through ONE claimed cell. Main's
-                ; side of the contract is the three lines below plus a decode --
-                ; it evaluates the filespec, says which verb is asking, and
-                ; commits the program that comes back.
+                jr      z,dpl_err           ; no disk ROM: no primitive has
+                                            ; run, so DISKOP_OP would be stale;
+                                            ; dpl_err does not read it
+                ; (2) Hand the whole load to disk.rom. Mount, directory search, FAT walk and the
+                ; entire byte loop live where the reference keeps them, reached through one claimed
+                ; cell (spec-diskcode-eviction.md §6.6m; "we do as the reference does", §6.7). Main's
+                ; side of the contract is the three lines below plus a decode: it evaluates the
+                ; filespec, says which verb is asking, and commits the program that comes back.
                 ;
-                ; 🔴 THE SELECTOR GOES IN FIRST, and it is not a formality:
-                ; FOPEN_SEL aliases DISKOP_OP, and $FE5D is reached on paths that
-                ; are not ours, so hk_dpload answers CF=0 to anything that is not
-                ; exactly FOPEN_SEL_LOAD ($4C, outside DISKOP_SEL_*'s 0..7 range).
-                ; Steps 10-12 (OPEN, MERGE, SAVE) add a value each here and an
-                ; arm there; that is the whole shape (§6.6n).
+                ; The selector goes in first: FOPEN_SEL aliases DISKOP_OP, and $FE5D is reached on
+                ; paths that are not ours, so hk_dpload answers CF=0 to anything that is not exactly
+                ; FOPEN_SEL_LOAD ($4C, outside DISKOP_SEL_*'s 0..7 range). Other verbs add a value
+                ; each here and an arm there (§6.6n).
                 ;
-                ; ⚠️ WHY chan_gate AND NOT A BARE `call H_FOPEN`. The cell is
-                ; `F7 <slot> <lo> <hi> C9`; unclaimed it is a bare `ret` and the
-                ; call returns with CF as we left it. chan_gate is the one place
-                ; that reads that answer -- CF=0 -> ERR 5, trappable, which is
-                ; what the reference gives a diskless machine. diskslot_test
-                ; above still runs first, so the diskless path is unchanged.
+                ; Why chan_gate and not a bare `call H_FOPEN`: the cell is `F7 <slot> <lo> <hi> C9`;
+                ; unclaimed it is a bare `ret` and the call returns with CF as we left it. chan_gate is
+                ; the one place that reads that answer -- CF=0 -> ERR 5, trappable, which is what the
+                ; reference gives a diskless machine. diskslot_test above still runs first, so the
+                ; diskless path is unchanged.
                 ld      a,FOPEN_SEL_LOAD
-                call    fopen_cross           ; claimed -> disk.rom ran the WHOLE
+                call    fopen_cross           ; claimed -> disk.rom ran the whole
                                             ; load, and CLPTR/CLINK are seeded
                 ; (3) decode what it did. DISKOP_STATUS, not A: that is what
                 ; every other hook in hook_tab answers through (hk_files,
                 ; hk_kill, hk_copy) and main already decodes it that way.
-                ; (A = DISKOP_STATUS, Z iff 0 -- fopen_cross, D-CARVEFO)
+                ; (A = DISKOP_STATUS, Z iff 0 -- fopen_cross)
                 jp      z,dpl_walk          ; 0 = read in place -> walk, relink, commit
                 dec     a
                 jp      z,df_notfound       ; 1 = not found -> ERR 53, and it
-                                            ; RAISES: D-LOADERR measured both
-                                            ; references stopping here, and
+                                            ; raises: both references stop here, and
                                             ; do_run must not run the old program
                 dec     a
                 jr      z,ascii_load        ; 2 = not tokenised -> main re-opens
                                             ; from offset 0 and tokenises
                 dec     a
                 jr      nz,dpl_oom          ; 4 = out of memory
-                ; 3 = mount / I-O. `call`, not `jp`: disk_error raises the MAPPED
-                ; code when disk.rom recorded one in DISKOP_ERR (the shared DSKIO
-                ; mapping that survived D-DPLMOVE's back-out) and otherwise falls
-                ; to the non-raising `load error` -- which must still return with
-                ; CF SET, the D-RUNTAIL contract in this routine's header.
+                ; 3 = mount / I-O. `call`, not `jp`: disk_error raises the mapped code when disk.rom
+                ; recorded one in DISKOP_ERR (the shared DSKIO mapping) and otherwise falls to the
+                ; non-raising `load error`, which must still return with CF set, the CF-out contract
+                ; in this routine's header.
                 call    disk_error
                 scf
                 ret
-; 🟢 THE TOKENISED LOAD LOOP IS GONE FROM MAIN (step 9, D-DPLWIRE 2026-09-20).
-; dpl_line / dpl_body / dpl_get_store / dpl_eof / dpl_oom_pop and dpl_nf lived
-; here and are now hk_dpload's, in disk.rom -- 120 B of main page 1 returned.
-; dpl_nf went with them because its own header said it was ONLY safe for an arm
-; whose CF came DIRECTLY from a main-side fat_io_open; there is no such arm left,
-; and DISKOP_OP now carries the SELECTOR, so reading it as a FAT primitive code
-; would be exactly the stale-cell bug that header warned about. Not-found is
-; disk.rom's DISKOP_STATUS = 1 now, decoded straight to df_notfound.
-; What stays: the shared commit (load_commit_prog, via dpl_walk), dpl_err, dpl_oom and ascii_load --
-; the ASCII path is still main's, because tokenising is.
-; (dpl_done, D-NGRAM12's alias of load_commit_prog, went with its last reference: the disk
-; LOAD reaches the commit through dpl_walk since D-FOREIGNBASIC step 3, 2026-12-04.)
+; The tokenised load loop is hk_dpload's, in disk.rom. Main keeps the shared commit
+; (load_commit_prog, via dpl_walk), dpl_err, dpl_oom and ascii_load -- the ASCII path
+; is main's because tokenising is. Not-found is disk.rom's DISKOP_STATUS = 1, decoded
+; straight to df_notfound; DISKOP_OP carries the selector, so reading it as a FAT
+; primitive code would be a stale-cell bug.
 
-; dpl_err — take the normal error path. Reached on an unexpected EOF mid-program,
-; a wrong marker, an Open after the file vanished, a missing disk slot, or any
+; dpl_err -- take the normal error path. Reached on an unexpected EOF mid-program, a
+; wrong marker, an Open after the file vanished, a missing disk slot, or any
 ; ascii_load failure. (No Close: read side has no dirty state.)
-; D-RUNTAIL: `call` + `scf`, not `jp` — this IS the CF-set half of the contract
-; above, and load_error's own return carry belongs to its other ~50 callers.
+; `call` + `scf`, not `jp`: this is the CF-set half of the CF-out contract above, and
+; load_error's own return carry belongs to its other ~50 callers.
 ;
-; ⚠️ D-CASTAIL: SHARED WITH do_tape_prog (sub2/tapeprog.asm since D-P0CB's tape-
-; loop slice: its ctp_bad_file reaches here through p0cb). Every tape failure exit repointed here
-; (docs/spec-basic-castail.md §3.2) -- 🔴 until D-CASBRK (2026-10-08) moved the
-; TAPE BIOS failures (search / TAPION / TAPIN) to dpl_dio below, which RAISES 19
-; as the VG-8020 does; only the content faults stay. So defect B's PRODUCER costs 0 B on the
-; tape path -- these five bytes already say exactly 'reported, and failed'. The
-; `dpl_` prefix is therefore no longer disk-only; renaming it would churn eight
-; disk call sites and make spec-basic-runtail.md §3.2's table stale for nothing.
-; 🔴 dpl_err IS SHARED WITH THE WHOLE CASSETTE PATH (do_tape_prog, which had nine
-; `jp c,dpl_err` sites when this was written) AND THAT IS WHY THE NOT-FOUND TEST IS NOT HERE.
-; D-LOADERR's first draft put `call df_or_loaderr` in this tail. It reads
-; DISKOP_OP, which only `fatprim_bounce` writes — so on a CASSETTE failure the
-; cell is STALE from whatever disk statement ran last, and when that happened to
-; be a `fat_find` the machine answered `File not found` to a broken TAPE.
-; `castail-acceptance`'s `cas-run-brk` caught it: vg8020/cf3300 `Device I/O
-; error`, zerobas `File not found`. An existing gate ran a knife nobody wrote.
-; 🎯 SO THE DEFAULT IS INVERTED: this tail is the SAFE one and reading the stale
-; cell is OPT-IN, at `dpl_nf` below, reached only from an arm whose CF came
-; DIRECTLY from a main-side `fat_io_open`. A new caller that lands here gets the
-; unchanged behaviour instead of a wrong message.
+; Shared with the tape reader (sub2/tapeprog.asm: its ctp_bad_file reaches here through
+; p1cb): every tape content-fault exit lands here (docs/spec-basic-castail.md §3.2),
+; and the tape BIOS failures (search / TAPION / TAPIN) go to dpl_dio below, which
+; raises 19 as the VG-8020 does. The `dpl_` prefix is therefore not disk-only.
+;
+; The not-found test is deliberately not here. It would read DISKOP_OP, which only
+; `fatprim_bounce` writes, so on a cassette failure the cell is stale from whatever
+; disk statement ran last and a broken tape would answer `File not found` (the
+; VG-8020 and CF-3300 say `Device I/O error`; castail-acceptance's cas-run-brk). A
+; caller that lands here gets the unchanged `load error` + CF set, never a message
+; derived from DISKOP_OP.
 dpl_err:
                 call    load_error
                 scf
                 ret
-; dpl_direct -- D-CASDIRECT (2026-10-11): an ASCII program with a line that has
-; NO line number. Both references print `Direct statement in file` (57) with no
-; line and run NO handler, for LOAD and MERGE, from tape and from disk -- and for
-; a BSAVE binary LOADed as a program, which trips the same reader guard
-; (scratchpad/casdirect_diag.out, _disk.out, _bin.out). The verb has already left
-; the run when its reader fails (LOAD at `Found:`, MERGE at command level), so a
-; plain raise is direct-mode and untrapped by itself: a first cut also set
-; DIRECTF and took raise_error_forced, and neither knife moved a row
-; (scratchpad/casdirect_knives_run1.out) -- both dropped, 5 B.
-; Ours printed `load error` and RAN ON (LOAD) or raised `Syntax error` with a
-; garbage line (MERGE, via stmt_error).
+; dpl_direct -- an ASCII program with a line that has no line number. Both references
+; print `Direct statement in file` (57) with no line and run no handler, for LOAD and
+; MERGE, from tape and from disk -- and for a BSAVE binary LOADed as a program, which
+; trips the same reader guard (scratchpad/casdirect_diag.out, _disk.out, _bin.out). The
+; verb has already left the run when its reader fails (LOAD at `Found:`, MERGE at
+; command level), so a plain raise is direct-mode and untrapped by itself; setting
+; DIRECTF and using raise_error_forced moved no row
+; (scratchpad/casdirect_knives_run1.out).
 dpl_direct:
                 ld      a,57                ; Direct statement in file
                 jp      raise_error
-; dpl_dio -- D-CASBRK (2026-10-08): a TAPE BIOS failure (TAPION / TAPIN / the
-; header search returning CF: an I/O error or Ctrl-STOP) RAISES 19, `Device I/O
-; error`, as the VG-8020 does (probes/basic/basic_probe_casbrk.py): typed, it
-; prints that; under ON ERROR a LOAD / CLOAD / RUN "CAS:" broken mid-search
-; reads `19 in 20`. dpl_err's `load error` RETURNED, and inside a program the
-; next line ran. Motor off first, as load_error did. The CONTENT faults (an
-; unrecognised file id, CLOAD? of an ASCII file, a non-numbered line) and the
-; disk arms stay on dpl_err: no row has measured them [[a-shared-tail-is-not-a-decision]].
+; dpl_dio -- a tape BIOS failure (TAPION / TAPIN / the header search returning CF: an
+; I/O error or Ctrl-STOP) raises 19, `Device I/O error`, as the VG-8020 does
+; (probes/basic/basic_probe_casbrk.py): typed, it prints that; under ON ERROR a LOAD /
+; CLOAD / RUN "CAS:" broken mid-search reads `19 in 20`. Motor off first. The content
+; faults (an unrecognised file id, CLOAD? of an ASCII file, a non-numbered line) and
+; the disk arms stay on dpl_err: no row has measured them.
 dpl_dio:
                 call    TAPIOF
                 ld      a,19                ; Device I/O error
                 jp      raise_error
 ; dpl_oom — store overflow: leave a clean (empty) program, report "out of memory".
-; Mirrors ctp_oom for the disk store-overflow case -- and IS ctp_oom's tail: the
-; tape reader (sub2/tapeprog.asm) reaches it through p0cb. (No Close: read side is clean.)
+; Mirrors ctp_oom for the disk store-overflow case -- and is ctp_oom's tail: the
+; tape reader (sub2/tapeprog.asm) reaches it through p1cb. (No Close: read side is clean.)
 dpl_oom:
                 call    new_prog            ; leave a clean (empty) program
                 ld      a,$CC               ; out-of-memory landmark (as store_line)
                 ld      (ERRMARK),a
                 ld      hl,err_prog_mem
-                call    print_msg           ; D-MSGENC
-                scf                         ; D-RUNTAIL: a store overflow is a FAILED
+                call    print_msg
+                scf                         ; CF set: a store overflow is a failed
                 ret                         ; load too -- RUN"file" must not then run the
                                             ; empty program new_prog just left
 
 ; --- ascii_load — LOAD of an ASCII (SAVE",A") program ------------------------
-; Reached from disk_prog_load when the first byte is NOT the $FF tokenised marker.
+; Reached from disk_prog_load when the first byte is not the $FF tokenised marker.
 ; LOAD replaces the current program (unlike MERGE, which keeps it): clear it,
 ; re-open the stream from offset 0 (the marker probe consumed byte 0), then
 ; tokenise + store each line via the shared MERGE reader (ascii_read_lines,
@@ -763,21 +630,19 @@ dpl_oom:
 ; no reference ROM read. See basic/docs/spec-ascii-saveload.md §4.
 ascii_load:
                 call    new_prog            ; LOAD replaces the current program
-                ; 🔴 STEP 11 (D-MERGEPORT): THE RE-OPEN CROSSES NOW. The disk ROM
-                ; already has this file open -- hk_dpload read its first byte to
-                ; decide the format -- so what main needs is a REWIND, and asking
-                ; the disk side to open it again is the rewind. Same selector and
-                ; same byte source `MERGE` uses, because on the reference ASCII
-                ; `LOAD` and `MERGE` are ONE mechanism: an identical 47-cell set,
-                ; counts differing by at most 1 on nine of them (§8.6a).
+                ; The re-open crosses to the disk side. The disk ROM already has this file open --
+                ; hk_dpload read its first byte to decide the format -- so what main needs is a
+                ; rewind, and asking the disk side to open it again is the rewind. Same selector and
+                ; same byte source MERGE uses, because on the reference ASCII LOAD and MERGE are one
+                ; mechanism: an identical 47-cell set, counts differing by at most 1 on nine of them
+                ; (§8.6a).
                 call    dsk_aopen           ; mount + find + prime, on the disk side
                 jr      c,dpl_err           ; file vanished between opens -> error
                 call    dsk_ascii_drive     ; tokenise + store; CF set = bad line
                 jr      c,dpl_direct        ; non-numbered line / not an ASCII program
-                                            ; -> 57, as on the CF-3300 (D-CASDIRECT)
+                                            ; -> 57, as on the CF-3300
                 ret                         ; caller handles ,R / returns to the REPL
-                                            ; (D-RUNTAIL: CF is clear here -- the `jp c`
-                                            ; two lines up did not fire)
+                                            ; (CF is clear here: the `jp c` above did not fire)
 
 ; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run (disk/docs/autoexec-bas-spec.md) ---
 ; Called once from interp.asm's `init`, between the startup banner (show_title)
@@ -788,70 +653,43 @@ ascii_load:
 ; National_CF-3300; see disk/docs/autoexec-bas-spec.md §2).
 ;
 ; This is the do_run disk pattern (do_run, above) minus the command parser, plus
-; a SILENT presence probe up front: disk_prog_load's own not-found path RAISES
+; a silent presence probe up front: disk_prog_load's own not-found path raises
 ; (right for a typed RUN"missing", wrong for a boot-time probe that must stay
 ; quiet on the common no-AUTOEXEC.BAS case). The probe answers "no disk" / "not
 ; found" / "empty" quietly, and only a confirmed non-empty file reaches
 ; disk_prog_load.
-; 🏗️ D-ROMSIZE step 1 (2026-10-19): THE PROBE IS disk.rom's NOW (hk_auto, through
-; H_FOPEN with FOPEN_SEL_AUTO): it stages "AUTOEXECBAS" in DISK_FCB_NAME, mounts,
-; finds and tests the size with that ROM's own FAT, where the CF-3300 keeps its
-; disk BASIC. It was 43 B here -- the name from a main island, main's fat_mount /
-; fat_find shims into the sub-ROM's FAT tenant, the four-byte size test -- and
-; those shims went with it (basic/fat.asm). What stays is what must: the gate
-; (diskslot_test first, so a diskless machine never meets chan_gate's ERR 5 for
-; an unclaimed cell), and the load + RUN through main's own loader.
+; The presence probe is disk.rom's (hk_auto, through H_FOPEN with FOPEN_SEL_AUTO): it
+; stages "AUTOEXECBAS" in DISK_FCB_NAME, mounts, finds and tests the size with that
+; ROM's own FAT, where the CF-3300 keeps its disk BASIC. What stays here is the gate
+; (diskslot_test first, so a diskless machine never meets chan_gate's ERR 5 for an
+; unclaimed cell), and the load + RUN through main's own loader.
 autoexec_run:
                 call    diskslot_test       ; no disk ROM: silent skip (the same
                 ret     z                   ; gate disk_prog_load uses)
                 ld      a,FOPEN_SEL_AUTO
                 call    fopen_cross         ; A = disk.rom's verdict, Z iff "run it"
                 ret     nz                  ; absent / empty / no disk: silent
-                ; found & non-empty -> load the tokenised program, then RUN it
-                ; (clear_vars + control-flow reset), and fall through to the
-                ; caller's `jp repl`. disk_prog_load opens it again on the disk
-                ; side (hk_dpload: mount + find + the byte loop). A load failure
-                ; is reported in there exactly as for RUN "file"; when it RETURNS
-                ; (CF set) the trailing run_prog still runs, as it always did
-                ; (spec §3 point 5) -- unchanged by the move.
+                ; found and non-empty -> load the tokenised program, then RUN it (clear_vars +
+                ; control-flow reset), and fall through to the caller's `jp repl`. disk_prog_load
+                ; opens it again on the disk side (hk_dpload: mount + find + the byte loop). A load
+                ; failure is reported in there exactly as for RUN "file"; when it returns (CF set) the
+                ; trailing run_prog still runs (spec §3 point 5).
                 call    disk_prog_load
                 jp      run_prog
 
-; 📌 PIN REFILL (2026-10-19): 51 B moved here to take back the 51 B freed in
-; front of the $6CF3 pin -- this probe's move to disk.rom (27), the fat_mount /
-; fat_find shims (basic/fat.asm, 8), the push / pop af round INPUT$'s
-; fch_select (basic/strvar.asm, 2), PRINT#'s FCH_MODE re-read (basic/print.asm,
-; 3) and OPEN's three FCH_MODE clears (basic/files.asm oo_fail / oo_fail_syn /
-; oo_fail_e, 11). Every byte removed ahead of a pinned address grows its pad
-; (`ds $6CF3 - $` / the `jr` bridge), and Joost: no growing holes. Sited HERE,
-; before OPEN: oo_storemode's `jr oo_hdr_tail` reaches forward across the pad
-; and must not lengthen (it shortens by OPEN's 11), and the CAS: arm's `jr`s back
-; to oo_fail_syn / oo_fail_bfname only get shorter. ctl_reloc (42 B) came from
-; past $73E5 (basic/program.asm); fch_modes_ptr (9 B) from in front of $72D4
-; (basic/files.asm), whose hole onoff_decode refills -- the tail has no chunk
-; set that fills 51 and 15 B apart. Both are whole and entered only by label,
-; with no `jr` across their edges (tools/pin_plan.py chunks()).
-; fch_modes_ptr — HL = &FCH_MODES[A]. A = channel. Clobbers A and HL ONLY.
+; Page-1 siting: this code fills the space ahead of the $6CF3 pin, whose pad grows with
+; every byte removed ahead of it. It sits here, before OPEN, so that oo_storemode's
+; `jr oo_hdr_tail` across the pad does not lengthen. ctl_reloc and fch_modes_ptr are
+; whole and entered only by label, with no `jr` across their edges (tools/pin_plan.py
+; chunks()).
+; fch_modes_ptr -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only.
 ;
-; D-NOTOPEN2 §2d(a): the index math was hand-inlined at TEN sites (three spelled
-; with BC, five with DE, one inside fch_mode_class itself).
 ; The 8-bit page-local form costs 1 byte more than the obvious
-; `ld e,a / ld d,0 / ld hl,FCH_MODES / add hl,de`, and buys DE preservation.
-; ⚠️ I JUSTIFIED THAT BYTE WITH A CLAIM THAT MEASUREMENT REFUTED. The claim was
-; that the DE-clobbering form BREAKS the two callers which read E after the index
-; (fch_do_close_ch's fdcc_disk `ld a,e`, and the CLOSE arm). It does not: every
-; call site passes the channel in **A**, so the naive form's `ld e,a` puts the
-; same channel straight back into E. Built and gated (K0', 2026-07-31):
-; diskbasic-acceptance 34/34 and the 41-case lof battery both GREEN, at 8 bytes.
-; The form is KEPT anyway, and the honest reason is the smaller one: with the
-; naive helper those two callers are correct only BY LUCK -- they depend on
-; A == E holding at every present and future call site, which nothing enforces
-; (cf. cont-depth-slice, where one exit was clean by luck and the next slice paid
-; for it). One byte for a contract that does not rest on a coincidence.
-; See `refactor-inherits-clobber-contracts` -- the failure mode is real, this
-; particular instance of it was not.
+; `ld e,a / ld d,0 / ld hl,FCH_MODES / add hl,de`, and buys DE preservation: callers
+; that read E after the index (fch_do_close_ch's fdcc_disk `ld a,e`, and the CLOSE arm)
+; do not have to depend on A == E holding at every call site.
 ; Relies on FCH_MODES not straddling a page boundary -- the same assumption
-; fch_mode_class (basic/expr.asm) already documented and relied on.
+; fch_mode_class (basic/expr.asm) relies on.
 fch_modes_ptr:
                 add     a,FCH_MODES & $FF
                 ld      l,a
@@ -861,29 +699,28 @@ fch_modes_ptr:
                 ret
 
 ; --- ctl_reloc: move the live block out of the new frame's way --------------
-; D-SPMERGE cut 2 (docs/spec-basic-spmerge.md §9), reached by a TAIL jump from
-; ctl_alloc (basic/str-engine.asm), which has already set CSP to the frame's base.
+; Reached by a tail jump from ctl_alloc (basic/str-engine.asm), which has already set
+; CSP to the frame's base (docs/spec-basic-spmerge.md §9).
 ;   in:  HL = the base (== the new frontier), DE = the frame size
-;   out: HL = the base, CF = 0, and `ret` goes to ctl_alloc's OWN caller
+;   out: HL = the base, CF = 0, and `ret` goes to ctl_alloc's own caller
 ;
-; Once `SP` lives in this region a frame would otherwise land BELOW whatever return
+; `SP` lives in this region, so a frame would otherwise land below whatever return
 ; addresses are in flight, and the next `ret` would pop the frame. So the block
 ; between `SP` and the frontier moves down by `size` and the frame takes the space
 ; it vacated: nothing that can `ret` is left above the frame.
 ;
-; 🎯 THE BLOCK IS SMALL, AND THAT IS THE WHOLE ARGUMENT. Frames are only ever
-; pushed at a STATEMENT BOUNDARY, where the expression evaluator has already
-; unwound -- so this is the statement handler's own chain (gosub_push's `push bc`
-; / `push hl`, a return address or two), about ten bytes, and it does NOT grow as
-; expressions get deeper. §9.3 records that the first reading of this called it an
-; O(depth) copy of the whole stack, and that reading was wrong.
+; The block is small. Frames are only ever pushed at a statement boundary, where the
+; expression evaluator has already unwound -- so it is the statement handler's own
+; chain (gosub_push's `push bc` / `push hl`, a return address or two), about ten bytes,
+; and it does not grow as expressions get deeper (§9.3: it is not an O(depth) copy of
+; the whole stack).
 ;
-; 🔴 SITED IN PAGE 1, NOT BESIDE ctl_alloc. The low region had 4 B free and this is
-; ~40; page 1 had 48. The two regions share one budget but have SEPARATE ceilings,
-; and the split costs one `jp` because the jump is a TAIL -- a `call` here would
-; put a return address on the very stack this routine relocates.
+; Sited in page 1, not beside ctl_alloc: the low region has little free space and this
+; is ~40 B. The two regions share one budget but have separate ceilings, and the split
+; costs one `jp` because the jump is a tail -- a `call` here would put a return
+; address on the very stack this routine relocates.
 ctl_reloc:
-                add     hl,de               ; HL = the OLD frontier
+                add     hl,de               ; HL = the old frontier
                 ld      b,h
                 ld      c,l
                 ld      hl,0
@@ -894,25 +731,17 @@ ctl_reloc:
                 ld      a,b
                 sbc     a,h
                 ld      b,a                 ; BC = frontier - SP = the block length
-                jr      c,ctr_done          ; 🔴 SP is ABOVE the frontier: the machine
-                                            ; stack and the pool are still disjoint, so
+                jr      c,ctr_done          ; SP is above the frontier: the machine
+                                            ; stack and the pool are disjoint, so
                                             ; there is nothing between them to move.
-                                            ; TRUE FOR EVERY CALL until the `SP`
-                                            ; relocation lands (§9.4 step 3) -- which is
-                                            ; what makes this step behaviour-identical,
-                                            ; and why it needs a unit test rather than
-                                            ; the battery to be witnessed at all.
-                ; 🎯 NO EMPTY-BLOCK TEST, AND IT IS NOT AN OMISSION. `ldir` with BC=0
-                ; copies 65536 bytes, so a zero length would be fatal -- but it cannot
-                ; occur: ctl_alloc is always CALLED, so its caller's return address is
-                ; already on the stack BELOW the frontier, which makes the block at
-                ; least two bytes. The four bytes that test went to the anchor fix.
+                ; No empty-block test: `ldir` with BC=0 would copy 65536 bytes, but a zero length
+                ; cannot occur. ctl_alloc is always called, so its caller's return address is already
+                ; on the stack below the frontier, which makes the block at least two bytes.
                 or      a
                 sbc     hl,de               ; HL = SP - size = where the block goes
-                di                          ; 🔴 SP MOVES BEFORE THE COPY, so an
+                di                          ; SP moves before the copy, so an
                                             ; interrupt landing between the two would
-                                            ; push INTO the block being copied. Closed
-                                            ; here, now that the branch is reachable.
+                                            ; push into the block being copied.
                                             ; A bare `ei` below is correct because every
                                             ; ctl_alloc caller runs with interrupts ON:
                                             ; gosub_push and the FOR push are statement
@@ -923,17 +752,14 @@ ctl_reloc:
                 ; the block between SP and the old frontier moves whole: frames and
                 ; return addresses with it
                 ; z80flow: ld-sp same
-                ld      sp,hl               ; ⚠️ SP MOVES BEFORE THE COPY.
-                ; 🔴 SAVSTK POINTS INTO THE BLOCK, SO IT MOVES WITH IT (§3 hazard 3).
-                ; It is a saved SP -- the depth an abort or RESUME unwinds to, and the
-                ; word AT it is the return address the abort's tail `ret` consumes. The
-                ; block slides down by `size`, so an unadjusted SAVSTK addresses the
-                ; byte that USED to be there and the `ret` takes a wrong word.
-                ; MEASURED before this line existed: an untrapped error at top level
-                ; printed correctly, and the same error inside a GOSUB -- one live
-                ; frame, so one relocation -- REBOOTED the machine. That pair is what
-                ; separates "the abort path is broken" from "the anchor went stale",
-                ; and only the second is true.
+                ld      sp,hl
+                ; SAVSTK points into the block, so it moves with it (§3 hazard 3). It is a saved SP --
+                ; the depth an abort or RESUME unwinds to, and the word at it is the return address the
+                ; abort's tail `ret` consumes. The block slides down by `size`, so an unadjusted SAVSTK
+                ; would address the byte that used to be there and the `ret` would take a wrong word.
+                ; Measured without this adjustment: an untrapped error at top level printed correctly,
+                ; but the same error inside a GOSUB -- one live frame, so one relocation -- rebooted
+                ; the machine.
                 ld      hl,(SAVSTK)
                 sbc     hl,de               ; CF is already clear -- the `sbc` that made
                                             ; the destination cannot borrow (SP > size)
@@ -942,8 +768,7 @@ ctl_reloc:
                 add     hl,sp               ; HL = the destination again `ld sp,de`
                                             ; is not a Z80 instruction (HL/IX/IY only),
                                             ; so the destination has to be in HL here.
-                                            ; `ldir` never touches SP; the window this
-                                            ; opens is §9's DI note, for step 3.
+                                            ; `ldir` never touches SP.
                 ex      de,hl               ; DE = destination
                 add     hl,de               ; HL = source (destination + size == SP)
                 ldir                        ; forward copy; destination < source, so the
@@ -953,6 +778,3 @@ ctr_done:
                 ld      hl,(CSP)            ; the frame's base
                 or      a                   ; CF = 0
                 ret
-
-; autoexec_name -- GONE (2026-10-19): it was the $0160 island's copy of the name
-; (D-ISLDATA2); disk.rom's hk_auto stages its own (hka_name).
