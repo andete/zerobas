@@ -9,7 +9,8 @@ ram-map 10, disk-mount 10, wall-assertion 7, temp-root 6, switch-build 6, redund
 battery-membership 3 ... ; and the citation audit that stops the gate's warm-up. Each of these runs in seconds
 (timed 2026-12-05: all <= 10 s; selftest-check, 71 s, is left to the gate; tiers-md is precommit_generated's).
 
-Builds the ROMs first (`make -s all`, a no-op when fresh), then runs the units IN PARALLEL and REFUSES the commit
+Builds the ROMs first (`make -s all`, a no-op when fresh), runs the units that rewrite a tracked source alone
+(run_gates.MUTATORS), then the rest IN PARALLEL, and REFUSES the commit
 (exit 1) on a red, printing the tail of its log. They read the WORKING tree, so a partially staged commit can differ
 from what the gate sees -- the gate stays the check of record.
 Bypass (e.g. a WIP commit that will be fixed before the gate): ZB_SKIP_BOOKKEEPING=1 git commit ...
@@ -40,17 +41,22 @@ def main():
         print("precommit_bookkeeping: SKIPPED (ZB_SKIP_BOOKKEEPING=1) -- the gate will run these units")
         return 0
     t0 = time.time()
-    # every build artefact a unit READS is built HERE, before the units run in parallel: redundant-load-check has
-    # build/basic-reloc.sym as a prerequisite (not in `all`), so a stale one was rebuilt by it WHILE ram-map-check
-    # read it -- a half-written .sym, `KeyError: 'HORNER_PTR'`, twice on 2026-12-05, never alone
+    # every build artefact a unit reads is built here, before any unit runs, so no unit rebuilds one while
+    # another reads it (redundant-load-check has build/basic-reloc.sym as a prerequisite, and `all` does not build it)
     b = subprocess.run(["make", "-s", "all", "build/basic-reloc.sym"], cwd=ROOT, capture_output=True, text=True)
     if b.returncode:
         print("precommit_bookkeeping: the build FAILED -- refusing (bypass: ZB_SKIP_BOOKKEEPING=1)")
         print("\n".join((b.stdout + b.stderr).splitlines()[-15:]))
         return 1
-    jobs = [(u, ["make", "-s", u]) for u in UNITS] + list(DIRECT.items())
+    # a unit that temporarily rewrites a tracked source to test itself (run_gates.MUTATORS) runs alone, first:
+    # switch-build-check swaps basic/sysvars.inc, and ram-map-check reading it mid-swap failed about one commit
+    # in three (a missing HORNER_PTR, or one selftest arm). run_gates already serialises the same list.
+    import run_gates
+    serial = [u for u in UNITS if u in run_gates.MUTATORS]
+    res = [run(u, ["make", "-s", u]) for u in serial]
+    jobs = [(u, ["make", "-s", u]) for u in UNITS if u not in serial] + list(DIRECT.items())
     with ThreadPoolExecutor(max_workers=8) as ex:
-        res = list(ex.map(lambda j: run(*j), jobs))
+        res += list(ex.map(lambda j: run(*j), jobs))
     red = [r for r in res if r[1]]
     for name, rc, dt, out in red:
         print(f"🔴 {name} (rc={rc}, {dt:.0f} s):")
