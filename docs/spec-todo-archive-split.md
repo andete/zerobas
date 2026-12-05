@@ -98,7 +98,11 @@ halves disagree is RED.** 9 citations are link targets checked that way.
 
 ---
 
-## 4. The gate — `make todo-citation-check`
+## 4. The gate — `make todo-citation-check` (retired)
+
+Retired 2026-12-05: line citations are now refused outright by `tools/check_line_citations.py`
+(`make line-citation-check`), so there is no line number left to drift and nothing for `--fix` to chase.
+What follows describes the tool as it was.
 
 [`tools/check_todo_citations.py`](../tools/check_todo_citations.py), a step of
 `basic-reloc` and a unit of `make gates`. <1 s, read-only, no emulator.

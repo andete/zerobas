@@ -57,8 +57,6 @@ def main():
           + (f" -- UNCLASSIFIED: {' '.join(new)} (measure what it reads, then add it to docs_tier.AUDITED and, "
              f"if it reads prose, to DOCS_UNITS)" if new else ""))
     check(set(D.DOCS_UNITS) <= units, "every DOCS unit is a real run_gates unit")
-    check(all(os.path.isfile(os.path.join(os.path.dirname(HERE), p)) for p in D.PROSE_SELFTESTS),
-          "every prose selftest script exists")
     print()
     print(f"{len(fails)} CHECK(S) FAILED" if fails else "ALL CHECKS PASSED")
     return 1 if fails else 0

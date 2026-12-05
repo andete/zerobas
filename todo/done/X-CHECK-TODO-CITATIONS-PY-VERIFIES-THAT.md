@@ -1,4 +1,4 @@
-- [ ] 🔴 **`check_todo_citations.py` VERIFIES THAT AN ID MATCHES ITS LINE, NEVER
+- [x] 🔴 **`check_todo_citations.py` VERIFIES THAT AN ID MATCHES ITS LINE, NEVER
       THAT THE CITED BLOCK IS THE ONE THE PROSE IS ABOUT — AND ONE CITATION HAD
       BEEN POINTING AT AN UNRELATED ITEM FOR AN UNKNOWN LENGTH OF TIME.** Found
       2026-09-05 by D-EXPBAND, by accident.
@@ -146,3 +146,6 @@
       💰 Zero ROM bytes; a tools-only change.
       🎚️ APPARATUS — citation tooling
       🤖 AUTONOMOUS — a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ CLOSED 2026-12-05, MOOT: `tools/check_todo_citations.py` is retired. Line citations are refused outright
+        (`tools/check_line_citations.py`), so no id-plus-line pair remains for `--fix` to preserve. A citation can
+        still name the wrong subject; that is a reviewing concern for each citation, not a mechanism to fix here.

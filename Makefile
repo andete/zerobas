@@ -4596,21 +4596,6 @@ audit-citations:
 citation-check:
 	python3 tools/check_citation_paths.py
 
-# A `TODO.md:NNN` citation rots the moment TODO.md is edited, and the 2026-08-26
-# archive split moved 8829 lines at once. Every citation now carries the block's
-# CONTENT-DERIVED id beside the line, so the line is for a human's click and the
-# id is what this check trusts; `--fix` repairs a drifted line from the id and
-# `--annotate` attaches an id to a citation that lacks one. Also catches a
-# markdown link whose two halves disagree -- the exact defect the split's first
-# repointing pass introduced.
-# ⚠️ DELIBERATELY *NOT* A STEP OF `basic-reloc`, unlike citation-check: that
-# target is a prerequisite of 112 others, and a stale line number in a doc does
-# not gate ROM correctness. One unit of `make gates` is the right weight.
-# <1 s, read-only, no emulator.
-# Spec: docs/spec-todo-archive-split.md.
-todo-citation-check:
-	python3 tools/check_todo_citations.py
-
 # D-NOLINECITE (Joost 2026-12-05: "any line citation is a recipe for breakage"): no tracked file cites another
 # file by `<file>.<ext>:<n>`. A citation names the file and a LABEL / def / heading, or is commit-pinned
 # (`path@<sha>:<n>`). scratchpad/, todo/history/ and docs/TODO-done.md are records and exempt. <1 s, read-only,
@@ -4757,8 +4742,8 @@ kwcover-report:
 # call") as a marker and had put an unmarked item INSIDE the 🤖 tally the /loop
 # picks from. This target requires the bucket NAME, correctly paired with its
 # emoji; the 8 arms include two that go green under the old loose rule.
-# <1 s, read-only, no emulator. Same weight and the same non-prerequisite
-# reasoning as todo-citation-check above.
+# <1 s, read-only, no emulator. A unit of `make gates`, not a `basic-reloc` step:
+# a stale queue marker does not gate ROM correctness.
 todo-marker-check:
 	python3 tools/check_todo_markers.py --selftest
 	python3 tools/check_todo_markers.py
@@ -4843,7 +4828,7 @@ error-alphabet-check:
 #   READER   the echo fence               separated on 4/4 cases
 # Every rule states its own denominator; exceptions are pinned WITH a reason in
 # tools/chokepoint-allow.txt and may shrink, never grow (a stale pin is RED).
-# Like todo-citation-check and unlike citation-check, NOT a `basic-reloc` step:
+# Unlike citation-check, NOT a `basic-reloc` step:
 # none of this gates ROM correctness, and 112 targets depend on that path.
 # <1 s, read-only, no emulator. Spec: docs/spec-chokepoint-gate.md.
 chokepoint-check:
@@ -4919,7 +4904,7 @@ clean:
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
-        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check todo-citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 

@@ -125,9 +125,9 @@ each file opened and each directory listed. spec-live, latch-check and refcache-
 shared store, so they were classified from their source instead. The units that opened a `*.md`, a todo item or
 TODO.md make up the tier. They are listed in `tools/docs_tier.py`: `basic-reloc` (for its two citation steps),
 wall-assertion, ram-map, size, session-path, tracked-inputs, the three TODO checks, filed-pin, the BIOS and
-keyword spec indexes, and tiers-md-check. selftest-check runs about 90 selftests, and the hook found that only
-`check_todo_citations.py --selftest` reads prose, so the DOCS tier runs that one selftest
-(`ZEROBAS_SELFTEST_ONLY`). unit-test reads no prose and is left out. A unit run_gates gains later is in neither
+keyword spec indexes, and tiers-md-check. selftest-check runs about 90 selftests; the hook found that only
+`check_todo_citations.py --selftest` read prose, and since that tool was retired (2026-12-05: line citations are
+refused outright by `tools/check_line_citations.py`) the DOCS tier leaves selftest-check out. unit-test reads no prose and is left out. A unit run_gates gains later is in neither
 list, and `tests/test_docs_tier.py` goes red until someone measures what it reads.
 
 **Which paths: the proof.** `docs_tier.refusals()` accepts a range only when every path it touches, counting both

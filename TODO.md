@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (227)
+## Open (226)
 
 ### TIER 1 (21)
 
@@ -172,12 +172,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE (D-DSKIBCOPY, found 2026-10-27 by D-D...** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 - [ ] **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE RAM (D-BOOTKEYS, raised by Joost...** -> [D-BOOTKEYS](todo/open/D-BOOTKEYS.md) <!-- item:open/D-BOOTKEYS -->
 
-### APPARATUS (45)
+### APPARATUS (44)
 
 - [ ] **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost 2026-11-01: "I have...** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found 2026-10-06 by S10.B increm...** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
 - [ ] **`refcache-check` GOES RED ON THE CALENDAR, AND THE RETRY ARM CALLS IT "REAL".** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
-- [ ] **`check_todo_citations.py` VERIFIES THAT AN ID MATCHES ITS LINE, NEVER THAT THE CITED BLOCK IS THE ONE THE P...** -> [X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT](todo/open/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT.md) <!-- item:open/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT -->
 - [ ] **ANY BATTERY OR KNIFE SCORE TAKEN 2026-08-30 EVENING .. 2026-08-31 04:30 IS SUSPECT — THE HOST WAS ASLEEP UN...** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
 - [ ] **A FILED FACE ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING DETECTS THAT.** -> [X-A-FILED-FACE-ROTS-WITHOUT-THE](todo/open/X-A-FILED-FACE-ROTS-WITHOUT-THE.md) <!-- item:open/X-A-FILED-FACE-ROTS-WITHOUT-THE -->
 - [ ] **SEVEN FILED PROBES PRINT DIVERGENCES AND EXIT 0.** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
@@ -265,8 +264,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **THE NEGATIVE-EXP DEVIATION IS WIDER THAN §12.9 RECORDED — and it is DELIBERATE, not a defect.** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (99)
+## Done (100)
 
+- [x] **`check_todo_citations.py` VERIFIES THAT AN ID MATCHES ITS LINE, NEVER THAT THE CITED BLOCK IS THE ONE THE P...** -> [X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT](todo/done/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT.md) <!-- item:done/X-CHECK-TODO-CITATIONS-PY-VERIFIES-THAT -->
 - [x] **D-GATESPEED — THE BATTERY'S WALL TIME, EVERY ITEM OF THE 2026-11-25 REVIEW (Joost: "fix all of these please...** -> [D-GATESPEED](todo/done/D-GATESPEED.md) <!-- item:done/D-GATESPEED -->
 - [x] **D-FLDDESC — FIELD AS THE REFERENCE DOES IT: NO TABLE, THE VARIABLE'S OWN DESCRIPTOR POINTS INTO THE CHANNEL...** -> [D-FLDDESC](todo/done/D-FLDDESC.md) <!-- item:done/D-FLDDESC -->
 - [x] **PAINT's SPAN STACK IS A FIXED ARRAY; THE REFERENCE'S GROWS DOWN FROM `STKTOP` — A DIVERGENCE NO ROW COVERS,...** -> [X-PAINT-S-SPAN-STACK-IS-A](todo/done/X-PAINT-S-SPAN-STACK-IS-A.md) <!-- item:done/X-PAINT-S-SPAN-STACK-IS-A -->

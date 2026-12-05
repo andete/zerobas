@@ -74,7 +74,7 @@ WARM = ["repack-machine", "basic-reloc", "subrom-abi-check", "disk/test720.dsk"]
 STATIC = """basic-reloc kwidx-check deps-check subrom-abi-check diskrom-abi-check disk-standalone-check cbios-abi-check rom-parts-check subrom-closure-check unit-test deadcode
 wall-assertion-check ram-claim-check ram-map-check pin-check build-assert-check needle-case-check redundant-load-check stubinl-check rowshape-check injector-check
 dead-alias-check alias-order-check size-check hostkill-check session-path-check
-temp-root-check tracked-inputs-check todo-citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
+temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
 filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check spec-rules-check spec-live
 shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
 hook-equate-check
@@ -895,10 +895,8 @@ def main():
     if a.docs:
         import docs_tier
         a.static = True
-        excl |= set(GATES + MUTATORS + POSTCHECKS) - set(docs_tier.DOCS_UNITS) - {"selftest-check"}
-        os.environ["ZEROBAS_SELFTEST_ONLY"] = " ".join(docs_tier.PROSE_SELFTESTS)
-        print(f"=== --docs: ONLY the prose readers ({' '.join(docs_tier.DOCS_UNITS)}; selftest-check limited to "
-              f"{' '.join(docs_tier.PROSE_SELFTESTS)}) ===", flush=True)
+        excl |= set(GATES + MUTATORS + POSTCHECKS) - set(docs_tier.DOCS_UNITS)
+        print(f"=== --docs: ONLY the prose readers ({' '.join(docs_tier.DOCS_UNITS)}) ===", flush=True)
     # Units left out BY SCHEDULE, not by request: kwtime / kwram (their own run,
     # 2026-10-31) and the daily suites (Joost 2026-11-01). They do not stop a
     # run from being the full green the 24 h rule reads -- see LAST_GREEN below.
