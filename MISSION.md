@@ -92,10 +92,29 @@ cleanly documented negative result is still a contribution.
   Contributions are held to it by [`CONTRIBUTING.md`](CONTRIBUTING.md); the public/private
   boundary that keeps proprietary oracle material out of this repo is
   [`PUBLISHING.md`](PUBLISHING.md).
-- **Charter raises are explicit.** Post-MSX1 axes — MSX2 / 2+ / Turbo-R (a *clone* axis
-  with oracles) and extension-cartridge hardware such as the V9990 and Konami SCC/SCC+
-  (a *greenfield, own-design* axis with no oracle) — are catalogued in
-  [`docs/roadmap.md`](docs/roadmap.md) but out of charter until that document says otherwise.
+- **The disk ROM is reference-compatible within the reference's 16 KB.** It must run
+  Disk BASIC beside a foreign BASIC (e.g. a VG-8020's) as well as beside zerobas's own, so
+  all of Disk BASIC lives in the disk ROM — including `CALL SYSTEM`, which is part of the
+  Disk BASIC ↔ main BASIC interface — and room comes from carving, never from a bigger or
+  banked ROM.
+- **Temporarily out of scope** (out for now, not forever): `CALL CHDRV` and the other
+  Disk BASIC v2/v3 additions, beyond the DOS1-class 1.0 interface.
+- **Charter raises are explicit.** Two axes lie past MSX1, and they differ in
+  *provenance*, which is why they are kept apart:
+  - **Later generations (MSX2, MSX2+, Turbo-R) — a *clone* axis, with oracles.** Official
+    BASIC shipped for these and real machines exist, so this is today's method with more
+    surface: the V9938/V9958 `SCREEN 4–12` modes and blitter, MSX-DOS 2, R800 timing,
+    and each generation's extra BASIC verbs. Already in charter: zerobas may serve as a
+    staging area for C-BIOS's MSX2 / MSX2+ / Turbo-R **BIOS-call** fixes. BASIC for these
+    generations still needs a charter raise.
+  - **Extension-cartridge hardware (e.g. the V9990, the Konami SCC / SCC+) — a
+    *greenfield* axis, with no oracle.** Additive, own-design BASIC support for hardware
+    that never had official BASIC: correctness is defined by our own spec and the
+    hardware's documentation (or our own characterisation of it, see above), and the rule
+    is *additive-compatible* — new verbs and `SCREEN` numbers above the built-in range,
+    standard programs untouched. Third-party BASIC extensions for this hardware exist,
+    are proprietary, and are **not** a source. Out of charter until this document says
+    otherwise.
 
 ## In one line
 

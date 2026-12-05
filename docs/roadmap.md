@@ -3,7 +3,7 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# zerobas roadmap: charter, scope and standing rules
+# zerobas roadmap: tiers, markers, process and standing rules
 
 The project-wide rulings and working rules, lifted out of the prose of
 [`TODO.md`](../TODO.md) on 2026-12-05. The open work itself is **one file per item**
@@ -15,61 +15,9 @@ the measurement narrative that sat around these rules is kept in
 
 ## 1. Charter and scope
 
-*(from TODO.md@12f23e9d:3-12)* zerobas is a **clean-room reimplementation of MSX1 system software** (BASIC
-interpreter + cassette + disk, combined with an open BIOS, C-BIOS, only at runtime) with
-**two co-equal goals**: the clean-room implementations themselves, and the clean-provenance
-**documentation** of how these systems work that the same discipline yields. The BASIC half
-targets **faithful, full MSX1 BASIC**; tape and disk are device-complete (read and write).
-Charter and legal/provenance firewall: [`README.md`](../README.md); the two deliverables:
-[`MISSION.md`](../MISSION.md).
-
-*(from TODO.md@12f23e9d:2761-2770)* **Charter raised 2026-07-17 from loader-stub to faithful, full MSX1 BASIC** (see the
-banner in [`README.md`](../README.md) and [`MISSION.md`](../MISSION.md)); this is the
-**active work-face**, no longer aspirational.
-
-**The disk ROM** (Joost 2026-12-03, D-FOREIGNBASIC): as compatible with the reference as possible **within the
-reference's 16 KB** -- it must run Disk BASIC beside a foreign BASIC (e.g. a VG-8020's) too. So all of Disk BASIC
-lives in the disk ROM, and room comes from carves, never a bigger or banked ROM. (This is why 2026-09-15's "disk
-code belongs in the disk ROM" needs no rule of its own: it follows from the goal -- Joost 2026-12-05.)
-
-### Scope exclusions: TEMPORARY
-
-*(from TODO.md@12f23e9d:2717-2718)* **TEMPORARY: out for now, not forever** (Joost, 2026-12-05):
-
-- `CALL CHDRV` etc. **[out]** — Disk BASIC v2/v3 additions, beyond DOS1-class 1.0.
-
-### Beyond MSX1: post-MSX1 axes
-
-Two distinct axes past MSX1. They differ in *provenance*, which is the whole point of listing them apart.
-**Charter (Joost 2026-12-03):** zerobas may serve as a staging area for C-BIOS's MSX2 / MSX2+ / turbo R **BIOS-call**
-fixes; MSX2-and-later **BASIC**, and everything else on these axes, still needs a charter raise.
-
-*(from TODO.md@12f23e9d:4626-4632)*
-
-**A. Later generations — a *clone* axis (has oracles).** MSX2, MSX2+, Turbo-R.
-Official ASCII BASIC shipped for these and real machines exist, so this is **today's
-method with more surface**: clone-and-validate against an oracle. New ground would be
-the V9938/V9958 `SCREEN 4–12` modes + blitter, MSX-DOS 2, R800 timing, and the extra
-BASIC verbs each generation added. Methodologically identical to current work — just
-bigger.
-
-*(from TODO.md@12f23e9d:4633-4639)*
-
-**B. Extension-cartridge hardware — a *greenfield* axis (no oracle).** Additive,
-**own-design** BASIC support for cartridge hardware that **never had official BASIC**.
-This is the project's only own-authorship corner: no reference implementation to
-clone, no oracle to match — correctness is defined by our own spec + the hardware
-documentation, and the rule is *additive-compatible* (new verbs / `SCREEN` numbers
-above the built-in range; standard programs untouched). Provenance varies **per chip**:
-
-*(from TODO.md@12f23e9d:4640-4658)* Per-chip provenance of the extension-cartridge hardware (Yamaha V9990: an official
-datasheet exists; Konami SCC / SCC+: none, so it needs our own black-box characterisation,
-which is itself a lasting documentation deliverable): see [`MISSION.md`](../MISSION.md).
-
-*(from TODO.md@12f23e9d:4659-4661)*
-
-(Third-party BASIC extensions exist for both — proprietary, **not** a source; design
-our own from the hardware docs / our own characterisation.)
+What zerobas is, its two goals and its scope — the disk ROM's goal, what is temporarily
+out, and the charter raises past MSX1 — are in [`MISSION.md`](../MISSION.md) (the
+legal / provenance firewall: [`README.md`](../README.md)). This page is how the work is done.
 
 ## 2. Priority tiers
 
