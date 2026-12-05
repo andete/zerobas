@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (224)
+## Open (227)
 
 ### TIER 1 (21)
 
@@ -240,8 +240,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (7)
+### OTHER (10)
 
+- [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
+- [ ] **D-HEADERS — EVERY SOURCE FILE'S HEADER DESCRIBES THE CODE AS IT IS NOW** -> [D-HEADERS](todo/open/D-HEADERS.md) <!-- item:open/D-HEADERS -->
+- [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — ALSO RUN THE DIFFERENTIALS AGAINST THE VG 8020/20 (filed 2026-10-13, Joost: "add testing aga...** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
 - [ ] **2-Tier2-a — DOS boot (steps 4–7).** -> [X-2-TIER2-A-DOS-BOOT-STEPS](todo/open/X-2-TIER2-A-DOS-BOOT-STEPS.md) <!-- item:open/X-2-TIER2-A-DOS-BOOT-STEPS -->

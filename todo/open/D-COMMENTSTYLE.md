@@ -1,0 +1,11 @@
+- [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE**
+      🎚️ OTHER — presentation of the documentation deliverable (an outside view: "the comments read like a lab
+      notebook").
+      🤖 **AUTONOMOUS** — the RULE applies from now on to every comment written; the existing-code cleanup is GRADUAL
+      (a file touched for another reason is brought in line); a whole-tree sweep only when Joost asks for one.
+      🧭 **JOOST 2026-12-05:** "2 yes" to the rule: source comments state what the code does and why, in plain prose --
+      no slice IDs, no dates, no emoji, no shouting capitals; the history of HOW a piece came to be lives in the item
+      files, `todo/history/` and git. The timing question (gradual vs. sweep) went unanswered: gradual is the default.
+      ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
+        before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
+        slice narrative goes.
