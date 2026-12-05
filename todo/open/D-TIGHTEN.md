@@ -5,7 +5,8 @@
       🤖 **AUTONOMOUS** — the order below is the ruling; pick the lowest open rank. Rank = what gets read, times
       how often.
       1. D-STARTUPREAD -- read at the start of every session.
-      2. D-COMMENTSTYLE -- every source file opened, every task; biggest files first (disk/kernel.asm).
+      2. D-COMMENTSTYLE -- every source file opened, every task; biggest files first (disk/kernel.asm);
+         D-FILESIZE in the same pass -- a file is cleaned, then split under 1,000 lines.
       3. D-DOCSREF -- spec pages are read whenever their feature is worked on.
       4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
       5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts.

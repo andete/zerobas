@@ -128,6 +128,8 @@ costs a question.
   is required and never changes the tier it was given.
 - *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
   nothing meanwhile (D-CASTYPE once reversed a 2026-09-27 ruling unasked).
+- *(Joost 2026-12-05)* **No source file over 1,000 lines, comments included** (*"poor form"*). A new file stays
+  under; an existing one only shrinks until it is split (D-FILESIZE).
 
 ## 5. Standing technical rulings
 
