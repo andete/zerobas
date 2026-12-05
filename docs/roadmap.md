@@ -39,6 +39,10 @@ ORDER.** Set after a night whose three commits were all TIER 5 or apparatus:
 | **TIER 5** | faster than or on par with the reference | the baseline is NOT 1.0 (D-INTERPSPEED §4); T5 rows RECORD the ratio and set no bar yet (Joost, 2026-09-24) |
 | **TIER 6** | handles every error situation correctly | nesting depth 11, `+$$###`, string-temp-stack overflow, which of two errors wins |
 
+**Measuring T2 and T5** (Joost, 2026-09-24). T2: the keyword's test program finishes within 10x the VG-8020's
+time (*"use 10x, it will be slow, but it finishes"*). T2 times the whole program; T5 times the keyword alone, as
+the difference to a twin program without the keyword's statement, per form (`TIMED:<n>` names the timed form).
+
 *(from TODO.md@12f23e9d:197-206)* The `🎚️` tags on the items are the only live numbering; [`tools/tier_table.py`](../tools/tier_table.py)
 reads those, never the prose. (The numbering moved twice in September 2026, so older prose that says
 "TIER 5" may mean a different rung; that history is in `todo/history/TODO-prose.md`.)
@@ -122,6 +126,8 @@ costs a question.
   tier.** One SCOPED (or STATIC) gate per slice; FULL only when Joost asks for one. `tools/pick_gates.py` only
   advises (it prints the tier a change touches and why, and `--run` refuses a FULL plan); `tools/gate_wt.py --tier`
   is required and never changes the tier it was given.
+- *(Joost 2026-10-09)* **Only Joost reverses a ruling.** When work points at reversing one, put it to him and change
+  nothing meanwhile (D-CASTYPE once reversed a 2026-09-27 ruling unasked).
 
 ## 5. Standing technical rulings
 
@@ -156,6 +162,27 @@ and of the dozen unasked verbs, the eight that can be asked all agree. **A claim
 hook marks a CANDIDATE, not a defect** — which is exactly why the divergence is
 measured before a slot is ever hunted, and why that order kept the last hunt to
 two verbs instead of four.
+
+### ROM space (Joost 2026-10-20 / 10-21)
+
+- **Pin pads are free space.** The holes in front of pinned addresses need not be filled every time, but they
+  count as free space to use again (*"we do need to consider them free space"*). `make basic-reloc` lists them;
+  `make pin-check` fails only on a wrong pin.
+- **Free main and shrink the total in turn** (*"Interleave both"*): a slice that moves code out of main alternates
+  with one that makes the whole smaller.
+- **The fast string collector stays.** Sub-ROM bytes are not the budget, main is (*"as long as we have the sub
+  rom, there is no point"*).
+
+### C-BIOS rebases keep our patches (Joost 2026-11-11)
+
+A rebase onto a newer C-BIOS keeps zerobas's own patches. Upstream's optimisations are ideas to learn from
+(BSD-2, ideas only); a fix upstream has and ours lacks is adopted with a gate row; a patch upstream took verbatim
+retires. (*"keep ours but learn from the optimizations and or fixes upstream has"*.)
+
+### `PUT` past the last record keeps "Disk full" (Joost 2026-11-05)
+
+`PUT #1,4294967295#` answers `Disk full`. The CF-3300 wraps the record number and reports success; that is not
+copied (*"such an rare corner case ... keep the better behavior"*).
 
 ### Inputs are read-only (Joost 2026-12-05)
 

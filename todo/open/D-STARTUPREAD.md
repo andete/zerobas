@@ -13,3 +13,10 @@
       restart page does not send anyone there; (3) the memory notes are consolidated the same way: durable
       rules and how to apply them, no dated narrative, merged duplicates. Check after each step: a fresh session
       can restart from the page alone.
+      ✅ **Steps 1 and 2 done 2026-12-05.** scratchpad/LOOP-RESTART.md is 40 lines (was 3,430): where things live,
+        what to pick, how a slice runs, the loop command. Its 222 rulings and lessons were inventoried first: 96
+        already covered elsewhere, 29 already in their items, 47 stale, 24 superseded; the ones with no other home
+        (T2/T5 measuring, only Joost reverses a ruling, the ROM-space rulings, C-BIOS rebases keep our patches,
+        `PUT` past the last record) are now in docs/roadmap.md. Three citations of the old text are pinned to
+        `scratchpad/LOOP-RESTART.md@3e58af1f3`. Nothing read at startup points at docs/TODO-done.md.
+        Left: step 3 (the agent's memory notes).

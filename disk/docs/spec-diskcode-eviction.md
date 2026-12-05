@@ -1198,7 +1198,7 @@ ONTO IT.** `disk/docs/spec-diskbasic-hook-rearchitecture.md` (D-CHANHOOK,
 2026-09-15) carries a measured table: of twenty unidentified cells, `$FE5D` is
 the ONLY one that moves `OPEN"NOSUCH.DAT"FOR INPUT AS#1` **and** the only one
 that moves `MERGE"NOSUCH.BAS"`, both ERR 70 -> ERR 51. `scratchpad/
-LOOP-RESTART.md` states it outright: *"`$FE5D` is recovered (it is the cell BOTH
+LOOP-RESTART.md@3e58af1f3` states it outright: *"`$FE5D` is recovered (it is the cell BOTH
 `OPEN` and `MERGE` arrive through)"*. So §6.6j did not discover an unexplained
 cell — it added a THIRD verb, `LOAD`, to a shared cell the tree had already
 named. That is a stronger result than the one recorded, and it was available

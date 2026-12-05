@@ -519,7 +519,7 @@
       inside the handler, then the handler's RETURN) reads 1 1 on all three, and
       both knives redden it alone: 2/2 HIT (scratchpad/gosub7_knife.out).
       ✅ **RULED: match the reference, the 7 B frame** -- 2026-09-24 ("shrink ours
-      only -> GOSUB 8 -> 7 B", LOOP-RESTART's 09-24 table) and re-confirmed
+      only -> GOSUB 8 -> 7 B", scratchpad/LOOP-RESTART.md@3e58af1f3, the 09-24 table) and re-confirmed
       2026-10-16 (*"we have to match reference"*; re-asked by mistake, this 🙋 had
       never been struck). ~~🙋 BACK TO JOOST: take the frame
       redesign for 1 B per GOSUB, or state~~
