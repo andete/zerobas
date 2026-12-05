@@ -1,0 +1,98 @@
+- [ ] **D-SPACETOOL — Z80 SPACE AND THE ASSEMBLER: MEASURE, THEN DECIDE (AN EXTERNAL PLACER? EMBRACE THE PINS?)**
+      🎚️ TIER 2 — reasonable time: room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it
+      MOVING code between pinned regions rather than saving bytes.
+      🧭 **JOOST 2026-12-05:** "finding z80 space: here I think we should probably make a dedicated tool ... not re-invent
+      the wheel all the time"; "compiler limitations: I wonder if pasmo limitations are making us trip on the same issues
+      over and over again ... I'm not convinced yet"; "are you keeping in mind we eventually need to port the changes to
+      C-BIOS?"; "I feel we're going over it too lightly"; then "do step 1 only now", and: write steps 2 and 3 down for
+      later, with ALL the placer considerations, and "I do wonder if we should embrace pinned addresses instead of work
+      around them... they kind of dictate what code lives near them?"
+
+      ✅ **STEP 1 DONE (2026-12-05): THE SIZE PROFILE + FRAGMENTATION MAP** -- [`space_profile.py`](../../scratchpad/space_profile.py), read-only, output
+        [`AE_space_profile.out`](../../scratchpad/AE_space_profile.out). Instrument: pasmo's own `-d` trace (pass 2) from the Makefile's command lines, refused
+        unless the image rebuilds byte for byte; it RECONCILES every image byte (code+data / reserved DEFS / free pad in
+        front of a pin / ORG gap) and prints the reconciliation. Three instrument faults found by that reconciliation:
+        long DEFB / DEFW continue on bare hex lines (370 B hidden in the disk ROM), DEFW counts words, and the disk ROM's
+        FDC window $7F80..$7FBF is $00 but never room. RESULTS (never quote them later -- re-run):
+        - disk: 16253 B used, **65 B free in 29 pads** (largest 9 B, 25 pads of 1-3 B); 64% is disk/kernel.asm.
+        - sub: 32727 B used, **36 B free in 2 pads** -- the tightest image; graphics.asm 4.8 KB, math tables 1.6 KB,
+          the keyword table 1.2 KB.
+        - main (BASIC above $2BB1): 21867 B, **366 B free in 14 pads** (largest 109 B at $733F); program / float-arith /
+          expr / files / str-engine are 45% of it.
+        - ➡️ Packing alone can never fund a feature in the disk ROM (65 B is everything); a placer's value there is the
+          LABOUR it removes, not bytes. Room comes from carving.
+      📏 **THE PIN MEASUREMENT (2026-12-05, the first instruction at each pinned address, same trace):** disk 72 pins hit:
+        **50 are a bare `jp` veneer** to a body elsewhere, 21 start real code, 1 data; main 16: 7 veneers, 7 code, 2 data;
+        sub 11: 1 veneer, 1 jr, 7 code, 2 data. Each veneer is 3 B and the region after it hosts UNRELATED code.
+
+      ➡️ **STEP 2 (an experiment, no committed build change): PACK THE DISK ROM.** Using the step-1 trace: cut the image
+        into BLOCKS (maximal code runs with no fall-through in or out -- `_is_terminator`, as the dup-span tooling already
+        does), collect the HOLES between pins, and pack with constraints (below); then report: the contiguous room that
+        appears, how many `jp` become `jr` when callers sit near their targets, and -- the pin question -- how many
+        veneers could be replaced by the body itself at its pin (its head fits before the next pin, or a head + tail
+        jump still saves bytes). Output a number, not a source change. If the number is small, carving is the only lever
+        and step 3's scout comes first.
+      ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
+        promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
+        `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x
+        saving, EXCLUDING `*-body.inc` shared with sub/); duplicate spans within and ACROSS images; veneer->body at the
+        pin (step 2's finding); and DATA (text and tables -- sub's math tables, disk's dke_txt / choice_txt /
+        bdos_tab), which no instruction-level scout sees. Each candidate emits an anchored edit; the rest of the image
+        must stay byte-identical except the expected shift.
+
+      🧭 **CONSIDERATIONS FOR AN EXTERNAL PLACER (for re-consideration; nothing decided):**
+      - **What pasmo can do (tested 2026-12-05, a scratch file):** one image from blocks at OUT-OF-ORDER `org`s -- gaps
+        zero-filled, jumps resolved across blocks, a hard error on an out-of-range `jr`. So pasmo is a usable LINKER if
+        something hands it addresses.
+      - **What pasmo does silently (recorded):** overlapping `org`s OVERWRITE with rc 0 (tested); a negative `ds` is a
+        warning, exit 0 (the overflow is not an error); an empty image with rc 0; under 0.5.3 (Debian / Ubuntu, CI) an
+        `equ` alias of a LATER label assembles as 0; no IFDEF / `--equ` (0.5.3); a recorded flake. Each cost an external
+        check -- part of why the gates are heavy (links to D-TESTSTRATEGY).
+      - **Design A (preferred so far): the placer writes ADDRESSES, not code.** Each movable block gets `org PLACE_<name>`;
+        a generated, COMMITTED `layout.inc` holds the addresses; the tool loops assemble -> block sizes from the trace ->
+        pack into the holes between pins -> write layout.inc -> assemble -> verify (refuse overlap; refuse size drift;
+        fixpoint, since `jp`->`jr` changes sizes). Gains: freeing a byte anywhere makes it usable everywhere; a fix
+        touches its routine + layout.inc, never five other files; source stays in LOGICAL order.
+      - **C-BIOS (Joost):** C-BIOS builds with pasmo (`Z80_ASSEMBLER?=pasmo`, sjasm optional). What is ported must be
+        plain, readable source upstream can take, with no tool of ours in their build. Design A qualifies: `org` + a
+        committed layout.inc assembles anywhere; the placer is only needed when sizes change. A pasmo FORK with new
+        directives, a preprocessor the build depends on, or another assembler would make every port a translation.
+      - **Constraints the packer must take as INPUT (each bit us before):** pins (fixed entries); fall-through chains stay
+        contiguous; `jr` reach; address-dependent code -- fmt_off's loop tests a pointer's LOW BYTE for equality,
+        field.asm's `ds 256 - (low $)` alignment, same-page assumptions; the region a block may live in (main's low
+        region vs page 1 -- ONE budget, include order decides today; sub page 0 vs page 1 tenants; dead windows like the
+        FDC's $7F80..$7FBF); blocks shared by two images through `*-body.inc`.
+      - **Risks:** `org` noise in the source; a block boundary that is wrong is a silent wrong jump target (fall-through
+        must be explicit -- verify every block ends in a terminator); readability of "where does X live" moves into a
+        generated map, which must be easy to read; the audits / z80flow / sym tools must keep working on the new
+        shape; byte-identical proof is lost on every repack (the knives / gates must then carry it).
+      - **Alternatives weighed:** (B) an assembler with free sections (WLA-DX's FREE sections pack automatically;
+        z88dk z80asm and SDCC's sdas / sdld link) -- mature, but every audit / z80flow / sym tool rebased, and C-BIOS
+        incompatible. (C) a pasmo fork -- only a STRICT mode is worth having (negative `ds` and overlapping `org` as hard
+        errors; upstreamable), and even that can be a ~20-line check over the trace instead. (D) status quo + the step-3
+        scout: keeps the moving labour.
+      - **What a placer can NOT do:** create bytes. Step 1 says the disk ROM's whole free space is 65 B.
+
+      🧭 **JOOST'S QUESTION -- EMBRACE THE PINS INSTEAD OF WORKING AROUND THEM? (for re-consideration)**
+      - The idea: a pinned address is where a routine STARTS on the reference; so let the region from pin N to pin N+1
+        hold pin N's own routine and its private helpers, body at the pin, no veneer. The layout then means something
+        ("what lives near $4392 is FREN"), moves become rare, and each region's pad is that routine's own slack.
+      - For it: the pin measurement above -- 50 of the disk ROM's 72 pins are a 3 B `jp` veneer, up to ~150 B, more than double
+        all its free room; the body-at-the-pin saves the veneer wherever the body (or its head + a tail jump that is
+        cheaper) fits before the next pin; locality also turns `jp`s into `jr`s; and it is how a hand-built ROM with
+        published entries is naturally laid out.
+      - Against / open: our routine for an entry is a different size from the reference's, so some regions are too
+        small for theirs (then the head sits at the pin and jumps on -- no saving) and others are too big (the slack
+        is room for UNRELATED code, which is today's mess again); several of our pins are ours, not entries (region
+        boundaries kept for diff stability -- each needs classifying: an ENTRY software calls vs a wall of our own,
+        which could go); helpers shared by several entries still need a home.
+      - ⚠️ CLEAN ROOM: we know the pinned ADDRESSES (published / measured entries); embracing them must never become
+        "lay our code out like theirs" by learning what the reference keeps between entries -- addresses only, our own
+        routine order.
+      - 🧭 **JOOST 2026-12-05 -- A REQUIREMENT FOR ANY PACKING TOOL:** "I think if we eventually make that packing tool,
+        it definitely should keep this in mind" -- the placer treats each entry pin + its own body as the anchor of
+        its region (body at the pin, no veneer, where it fits) and places only what is left.
+      - It COMBINES with design A rather than replacing it: pins + their bodies are fixed anchors; the placer only
+        places what is left (shared helpers), into each region's slack.
+      - First measure (part of step 2): per pin -- entry or our wall; veneer or body; the body's size vs the room to the
+        next pin; who else calls the body.
