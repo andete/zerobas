@@ -400,7 +400,7 @@ See §5.1 on why `build/sub.rom` legitimately changes despite no `sub/` edit.
    > ✅ **FIXED 2026-08-21 as D-RETZ, 0 ROM bytes.** The conclusion was inverted
    > rather than the paragraph deleted: the depth argument is still true and
    > still load-bearing, so what changed is the instruction it points at.
-   > ⚠️ **This finding's own line anchor had drifted from `:111` to `:116`** with
+   > ⚠️ **This finding's own line anchor had drifted from `:111` to `:116`** with <!-- NOT-A-CITATION -->
    > the file untouched by the fix — corrected above, and re-derived *after* the
    > last edit to that file rather than before it
    > ([[a-fix-falsifies-the-justification-beside-it]]).

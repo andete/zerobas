@@ -373,9 +373,9 @@ move the stack at all**:
 
 | site | what frees there |
 |---|---|
-| [`basic/program.asm ex_ret_under`](basic/program.asm), [`:1653`](basic/program.asm) | `RETURN`, the GOSUB frame |
-| [`basic/program.asm nx_miss`](basic/program.asm), [`:2034`](basic/program.asm) | `NEXT` closing inner frames |
-| [`sub/deffn.asm fnf_save`](sub/deffn.asm), [`:551`](sub/deffn.asm), [`:574`](sub/deffn.asm) | the `DEF FN` frame |
+| [`basic/program.asm ex_ret_under`](basic/program.asm), [`basic/program.asm@55450e2:1653`](basic/program.asm) | `RETURN`, the GOSUB frame |
+| [`basic/program.asm nx_miss`](basic/program.asm), [`nx_end`](basic/program.asm) | `NEXT` closing inner frames |
+| [`sub/deffn.asm fnf_save`](sub/deffn.asm), [`fnf_restore`](sub/deffn.asm), [`fnf_uw_lp`](sub/deffn.asm) | the `DEF FN` frame |
 | [`sub/strheap.asm sh_ctl_reset`](sub/strheap.asm) | the string-heap frame |
 
 So every alloc/free CYCLE lowers `SP` by the frame's size and never raises it
@@ -457,7 +457,7 @@ the stack to the frontier every statement:**
     ld      (SAVSTK),sp
 
 All six entries to `rp_lp` ([`basic/program.asm rp_run`](basic/program.asm),
-`:614`, `:624`, `:630`, `:1123`,
+`rp_goto`, `ex_cont_no`,
 [`basic/interp.asm ra_abort`](basic/interp.asm)) arrive with `SP == SAVSTK`, so
 the invariant holds on every path in. This removes the drain (a freed frame is
 reclaimed at the next statement, wherever it was freed and by whom), bounds the

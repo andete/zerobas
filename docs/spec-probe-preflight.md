@@ -65,7 +65,7 @@ slice.
   ([`Makefile $(MAIN_ROM)`](../Makefile)) — a `basic/*.asm` edit does retrigger the
   merged ROM.
 * `tools/install-repack-machine.py` validates `isfile` at **install** time
-  (~:182). Install time is not measure time; that is the whole gap.
+  (`main`). Install time is not measure time; that is the whole gap.
 
 ---
 

@@ -60,7 +60,7 @@ both rows. Clean tree: 31/31 agree, unchanged.
 
 🔴 **THE INSTRUCTION ALONE WAS NOT THE SITE.** `ld hl,(FN_RESUME) ; D-FNRUN:
 resume past the EXPRESSION` occurs **twice** in `basic/cload.asm` — the disk path
-at `:231`, whose comment continues `--`, and the cassette path — so the bare line
+at `do_run`, whose comment continues `--`, and the cassette path — so the bare line
 matched both *as a prefix* and the knife's uniqueness guard refused to cut. It is
 anchored on the **label** instead, which is what makes it `dr_cas_close`'s. The
 guard doing its job is the only reason a wrong site was not cut silently.

@@ -126,7 +126,7 @@ depend on lowering any reserve.
 ## 3. Inventory: every site that consumes stack or heap below a test
 
 "Below a test" means: after the last `stk_guard` (`basic/expr.asm stk_guard`, called at
-`:470` in `ev_f` and `:189` in `ev_not_do`), or with no test at all. "Failure"
+`ev_f` and `basic/expr.asm@cfd7a9c:189` in `ev_not_do`), or with no test at all. "Failure"
 means what the site does when its own resource runs out today. "Publishes" means
 the value a caller reads after a failure.
 
@@ -136,11 +136,11 @@ the value a caller reads after a failure.
 |---|---|---|---|---|---|
 | R1 | `str_eval_paren` [`basic/strvar.asm str_eval_paren`](../basic/strvar.asm) | 6 B of stack per `(`; reached from every string probe | none: unbounded, up to about 125 levels per line | — | **UNSAFE, LB1** |
 | R2 | `str_eval_plus` [`basic/main.asm str_eval_plus`](../basic/main.asm) | 2 B per `+` | none | — | **UNSAFE, LB2** |
-| R3 | `str_arg_open` / `str_arg_snap` [`basic/str-engine.asm str_arg_open`](../basic/str-engine.asm), `:1151` | 8 B per `LEFT$`/`RIGHT$`/`MID$` source level | none | — | **UNSAFE, LB3** |
-| R4 | `str_fn_string`, second argument [`basic/str-engine.asm str_fn_string`](../basic/str-engine.asm) | the `STRING$` nest | the count is `inc_eval` → `ev_f` → `stk_guard` at the same level (`:1983`), so every level passes a guard about 2 B above its recursion | — | SAFE |
-| R5 | `str_ev_fn` → `fn_call` [`basic/deffn.asm str_ev_fn`](../basic/deffn.asm), `:170` | a pool frame plus about 10 B of stack per string FN level | `fnf_save` tests **where SP would land** against `CTL_FRAME_MARGIN` 256 (`sub/deffn.asm fnf_save`) → ERR 7, raised eagerly | — | SAFE, but its economy is unmatched (256 mid-expression, Q6) |
+| R3 | `str_arg_open` / `str_arg_snap` [`basic/str-engine.asm str_arg_open`](../basic/str-engine.asm), `str_arg_snap` | 8 B per `LEFT$`/`RIGHT$`/`MID$` source level | none | — | **UNSAFE, LB3** |
+| R4 | `str_fn_string`, second argument [`basic/str-engine.asm str_fn_string`](../basic/str-engine.asm) | the `STRING$` nest | the count is `inc_eval` → `ev_f` → `stk_guard` at the same level (`str_fn_string`), so every level passes a guard about 2 B above its recursion | — | SAFE |
+| R5 | `str_ev_fn` → `fn_call` [`basic/deffn.asm str_ev_fn`](../basic/deffn.asm), `fn_call` | a pool frame plus about 10 B of stack per string FN level | `fnf_save` tests **where SP would land** against `CTL_FRAME_MARGIN` 256 (`sub/deffn.asm fnf_save`) → ERR 7, raised eagerly | — | SAFE, but its economy is unmatched (256 mid-expression, Q6) |
 | R6 | `sct_loop`'s operand [`basic/str-engine.asm sct_loop`](../basic/str-engine.asm) | iteration only | recursion goes only through R1–R5 | — | SAFE once R1–R3 are |
-| R7 | `ev_f` / `ev_not_do` [`basic/expr.asm ev_f`](../basic/expr.asm), `:189` | numeric recursion | `stk_guard`: defers `FPERR_OOM`, DE=0, drops its own frame | 0 | SAFE (the existing guard) |
+| R7 | `ev_f` / `ev_not_do` [`basic/expr.asm ev_f`](../basic/expr.asm), `basic/expr.asm@cfd7a9c:189` | numeric recursion | `stk_guard`: defers `FPERR_OOM`, DE=0, drops its own frame | 0 | SAFE (the existing guard) |
 
 ### 3.2 Class H: string-heap tenant calls (`sh_go` → `sc_call` → `subrom_call` → CALSLT, DI)
 
@@ -151,25 +151,25 @@ HL=`STR_EMPTY`, DE=0, BC unchanged).
 
 | id | site (op) | allocates | failure today (heap) | publishes on that failure | skip outcome under §4.3 | verdict with the skip |
 |---|---|---|---|---|---|---|
-| H1 | `str_temp_alloc` [`str-engine.asm str_temp_alloc`](../basic/str-engine.asm) (op 3); callers STR$ `:1304`, INKEY$ `:1946`/`:1961`, `INPUT$` [`strvar.asm sid_read`](../basic/strvar.asm), SPRITE$ [`graphics.asm@cfd7a9c:1173`](../basic/graphics.asm) | a temp slot plus a body | OOM: STROOM deferred, the neutralised `[0][0]` slot in HL, DE=0. Overflow: FPERR 9, `STR_EMPTY` | a valid empty slot / `STR_EMPTY` | `cp 2` fails → STROOM (loses) → `ret_de0`: HL=`STR_EMPTY`, DE=0. Callers skip the fill (`DE=0`). `INPUT$` raises ERR 7 at its `check_expr_errors` before taking a key | SAFE |
-| H2 | `sst_op` [`str-engine.asm sst_op`](../basic/str-engine.asm) (ops 4/16/21): `str_snapshot_to_temp` (INSTR `:2113`/`:2124`, `fn_sn` [`deffn.asm@cfd7a9c:341`](../basic/deffn.asm)), `_keep` (`str_set_at` `:231`, `str_set_key` [`vars.asm str_set_key`](../basic/vars.asm)), `_arg` (`sct_go` `:776`, `ev_rel_str` `:2392`, PRINT USING [`printusing.asm@cfd7a9c:224`](../basic/printusing.asm)), `_slice` (`str_arg_snap` `:1155`) | a temp copy | OOM: STROOM, then falls into `sh_publish` with the tenant's slot. Overflow: `STR_EMPTY` (`sst_overflow`, `:737`) | the tenant's neutralised slot / `STR_EMPTY` | STROOM (loses) → `sh_publish` HL=`STR_EMPTY` | SAFE with P1. **UNSAFE without P1:** a naive skip leaves HL = the SOURCE descriptor, which is then published as STRPTR, and a later slice or append writes through it (the 2026-10-12 🔴) |
-| H3 | `sct_go` APPEND [`str-engine.asm sct_loop`](../basic/str-engine.asm) (op 2) | R's new body | `sct_append_err` (`:857`): FPERR 14/16/15, R unchanged, the fold continues | R (valid) | A=6 → `cp 2` NC/NZ → `FPERR_STRLONG` (loses); R unchanged | SAFE |
+| H1 | `str_temp_alloc` [`str-engine.asm str_temp_alloc`](../basic/str-engine.asm) (op 3); callers STR$ `sfs_build`, INKEY$ `str_fn_inkey`/`sfi_empty`, `INPUT$` [`strvar.asm sid_read`](../basic/strvar.asm), SPRITE$ [`graphics.asm@cfd7a9c:1173`](../basic/graphics.asm) | a temp slot plus a body | OOM: STROOM deferred, the neutralised `[0][0]` slot in HL, DE=0. Overflow: FPERR 9, `STR_EMPTY` | a valid empty slot / `STR_EMPTY` | `cp 2` fails → STROOM (loses) → `ret_de0`: HL=`STR_EMPTY`, DE=0. Callers skip the fill (`DE=0`). `INPUT$` raises ERR 7 at its `check_expr_errors` before taking a key | SAFE |
+| H2 | `sst_op` [`str-engine.asm sst_op`](../basic/str-engine.asm) (ops 4/16/21): `str_snapshot_to_temp` (INSTR `efi_dup_a`, `fn_sn` [`deffn.asm@cfd7a9c:341`](../basic/deffn.asm)), `_keep` (`str_set_at`, `str_set_key` [`vars.asm str_set_key`](../basic/vars.asm)), `_arg` (`sct_go`, `ev_rel_str`, PRINT USING [`printusing.asm@cfd7a9c:224`](../basic/printusing.asm)), `_slice` (`str_arg_snap`) | a temp copy | OOM: STROOM, then falls into `sh_publish` with the tenant's slot. Overflow: `STR_EMPTY` (`sst_overflow`) | the tenant's neutralised slot / `STR_EMPTY` | STROOM (loses) → `sh_publish` HL=`STR_EMPTY` | SAFE with P1. **UNSAFE without P1:** a naive skip leaves HL = the SOURCE descriptor, which is then published as STRPTR, and a later slice or append writes through it (the 2026-10-12 🔴) |
+| H3 | `sct_go` APPEND [`str-engine.asm sct_loop`](../basic/str-engine.asm) (op 2) | R's new body | `sct_append_err`: FPERR 14/16/15, R unchanged, the fold continues | R (valid) | A=6 → `cp 2` NC/NZ → `FPERR_STRLONG` (loses); R unchanged | SAFE |
 | H4 | `str_temp_slice` [`str-engine.asm str_temp_slice`](../basic/str-engine.asm) (op 5, a pushed fourth word) | none (in place) or a new result (`she_slice_new`) | the tenant always reports 0 | the temp | temp unsliced, still valid; the caller pops its own word | SAFE |
 | H5 | `ev_ff_val` [`str-engine.asm ev_ff_val`](../basic/str-engine.asm) (op 13) | none (parse) | `evv_refuse` → `ev_f_defer`, E=4/1 | DE=0 | A=6 → E=4 → `ev_f_defer` (loses), DE=0 | SAFE |
-| H6 | `shx_tail` [`str-engine.asm shx_op_tail`](../basic/str-engine.asm) (ops 6/7/8/14: CHR$ `:1242`, HEX$/OCT$/BIN$ `:1818`, SPACE$ `:1930`, STRING$ `:2034`) | a temp plus body | `shx_finish` (`:1886`): STROOM, then `sh_publish` HL / `STR_EMPTY` on overflow | the tenant's slot / `STR_EMPTY` | STROOM (loses) → HL=`STR_EMPTY` | SAFE |
+| H6 | `shx_tail` [`str-engine.asm shx_op_tail`](../basic/str-engine.asm) (ops 6/7/8/14: CHR$ `str_fn_chr`, HEX$/OCT$/BIN$ `str_fn_space`, SPACE$ `str_fn_space`, STRING$ `sfg_close`) | a temp plus body | `shx_finish` (`basic/str-engine.asm@cfd7a9c:1886`): STROOM, then `sh_publish` HL / `STR_EMPTY` on overflow | the tenant's slot / `STR_EMPTY` | STROOM (loses) → HL=`STR_EMPTY` | SAFE |
 | H7 | INSTR `efi_p_ok` [`str-engine.asm efi_p_ok`](../basic/str-engine.asm) (op 11) | none | no error path (ERR 0) | the position in HL | **HL=`STR_EMPTY` becomes the value 18648**, a plausible number | UNSAFE as a *verdict* (P3: needs DE=0) |
-| H8 | `str_cmp_bits` [`str-engine.asm str_cmp_bits`](../basic/str-engine.asm) (op 10), from `ev_rel_str` `:2425` | none; the tenant pops two temps | none | bits in A | A=6 → `and c` → −1/0. The two temps are not popped; `exec_stmt` empties the stack ([`interp.asm exec_stmt`](../basic/interp.asm)) | SAFE (a −1/0 value with ERR 7 pending) |
+| H8 | `str_cmp_bits` [`str-engine.asm str_cmp_bits`](../basic/str-engine.asm) (op 10), from `ev_rel_str` | none; the tenant pops two temps | none | bits in A | A=6 → `and c` → −1/0. The two temps are not popped; `exec_stmt` empties the stack ([`interp.asm exec_stmt`](../basic/interp.asm)) | SAFE (a −1/0 value with ERR 7 pending) |
 | H9 | `FRE` [`expr.asm ev_fre_close`](../basic/expr.asm) → `fre_go` [`main.asm fre_go`](../basic/main.asm) (ops 15/17), then `subrom2_call` into sub2 `frelive` | none | none | HL | HL=`STR_EMPTY` → 18648; the sub2 tenant still runs | UNSAFE as a verdict (P3), and the sub2 CALSLT would run with less than R free |
 | H10 | `VARPTR(#n)` `ev_ff_varptrch` [`expr.asm ev_ff_varptrch`](../basic/expr.asm) → `fch_ctx_addr` [`files.asm fch_ctx_addr`](../basic/files.asm) (op 18) | none | none | HL→DE | not routed through the guarded entry: `fch_ctx_addr` serves statement callers too | gets its own `stk_room` (§4.3) |
-| H11 | `str_set_key` / `ssk_store` [`vars.asm str_set_key`](../basic/vars.asm), `:1117` (op 16 snapshot, then op 12 VAR_STORE). Expression-time through FN binding `fn_st_s` [`deffn.asm@cfd7a9c:328`](../basic/deffn.asm); statement-time through LET (`str_set_at`, `str-engine.asm str_set_at`) | the variable's body | `jp str_heap_oom_error` → `fp_runtime_error` (eager, reads FPERR) | nothing written | a skipped op 12 is safe. **But the op-16 snapshot sits 2 B (`str_set_key`) / 4 B (`str_set_at`) deeper than the op-12 store**, so a skipped snapshot (`STR_EMPTY`) can be followed by a passing store that writes `""` into the variable before ERR 7 is raised | UNSAFE as a *value* (P2) |
+| H11 | `str_set_key` / `ssk_store` [`vars.asm str_set_key`](../basic/vars.asm), `ssk_store` (op 16 snapshot, then op 12 VAR_STORE). Expression-time through FN binding `fn_st_s` [`deffn.asm@cfd7a9c:328`](../basic/deffn.asm); statement-time through LET (`str_set_at`, `str-engine.asm str_set_at`) | the variable's body | `jp str_heap_oom_error` → `fp_runtime_error` (eager, reads FPERR) | nothing written | a skipped op 12 is safe. **But the op-16 snapshot sits 2 B (`str_set_key`) / 4 B (`str_set_at`) deeper than the op-12 store**, so a skipped snapshot (`STR_EMPTY`) can be followed by a passing store that writes `""` into the variable before ERR 7 is raised | UNSAFE as a *value* (P2) |
 
 **Statement-time, raw `sh_go`, exempt.** Each of these runs at statement depth, which
 `STK_EDGE_RESERVE` 131 covers (sized over the deepest unguarded path, the editor at
 92 B):
 
-* `MID$()=` (op 9, `:1687`) and `mid_own` (op 0, `:1731`).
+* `MID$()=` (op 9, `mid_own`) and `mid_own` (op 0, `mid_own`).
 * `INPUT`'s `inp_val` (op 19, [`input.asm inp_val`](../basic/input.asm)).
-* `ctl_reset` (op 20, `:309`).
+* `ctl_reset` (op 20, `ctl_reset`).
 * `fch_ctx_addr` for FIELD ([`basic/field.asm@cfd7a9c:598`](../basic/field.asm)), file I/O
   ([`basic/files.asm@cfd7a9c:892`](../basic/files.asm)), CLOAD ([`cload.asm cas_bufp_set`](../basic/cload.asm)),
   boot ([`program.asm dl_lnok`](../basic/program.asm)) and disk.rom
@@ -181,7 +181,7 @@ HL=`STR_EMPTY`, DE=0, BC unchanged).
 |---|---|---|---|
 | S1 | scalar / array read: `ev_f_var` [`expr.asm ev_f_var`](../basic/expr.asm), `ev_f_arr` [`arrays.asm@cfd7a9c:940`](../basic/arrays.asm) → `ary_engine_call` → `sc_call` → the arrays tenant | 39 B ([`guardattr_var.out`](../scratchpad/guardattr_var.out)) | SAFE under R ≥ 39; auto-DIM is LB4 |
 | S2 | transcendentals / VAL / STR$ / HEX$ / INSTR leaves | 6–30 B ([`leafdepth_run.out`](../scratchpad/leafdepth_run.out), measured before S1/S2: re-measure) | SAFE under R ≥ 30 + overlay |
-| S3 | DEF FN dispatch `deffn_subcall` ([`deffn.asm@cfd7a9c:191`](../basic/deffn.asm), `:295`, `:376`) | 12 B (leafdepth `fn`) | SAFE |
+| S3 | DEF FN dispatch `deffn_subcall` ([`deffn.asm@cfd7a9c:191`](../basic/deffn.asm), `fn_lp`, `fn_leave`) | 12 B (leafdepth `fn`) | SAFE |
 | S4 | disk.rom hooks reached from an expression: MKI$/MKS$/MKD$ ([`strvar.asm mkf_hook`](../basic/strvar.asm)), CVI/CVS/CVD, EOF/LOC/LOF/DSKF, `INPUT$(n,#f)`'s `arl_getbyte`, DSKI$ (`strvar.asm str_dski`) | **unmeasured below a test.** `stackhwdisk_run.out` reads statement totals of 143–147 against `A=1`'s 145 | Q7 |
 | S5 | USR (`ev_usr`, [`usr.asm ev_usr`](../basic/usr.asm)) | the user's machine code: unbounded | out of scope; the program owns its own code's stack, on the reference too |
 | S6 | the interrupt overlay: `htimi_guard` ([`subromcall.asm htimi_guard`](../basic/subromcall.asm)) → traps + PLAY | about 24 B where interrupts are on ([`stackattr_run.out`](../scratchpad/stackattr_run.out)). Tenants run DI (`subromcall.asm sr_slot`) | added to R |
@@ -337,12 +337,12 @@ The raw `sh_go` keeps its statement-time users (§3.2) and `ctl_reset`.
 1. `penderr_set` writes `FPERR_OOM` (`sysvars.inc FPERR_OOM`) set-if-empty.
 2. It is raised at the first reader:
    * `check_expr_errors` / `check_fperr_only` ([`interp.asm check_expr_errors`](../basic/interp.asm));
-   * `cepb_fp` (`:1853`);
-   * `fp_stmt_done` (`:976`);
-   * `stmt_error`'s D-STMTPEND check (`:1200`);
+   * `cepb_fp`;
+   * `fp_stmt_done`;
+   * `stmt_error`'s D-STMTPEND check (`stmt_error`);
    * failing all of those, `exec_stmt`'s `check_fperr_only` at the next statement
-     head (`:605`).
-3. `fp_runtime_error` (`:1283`) maps it through `fperr_to_err`
+     head (`exec_stmt`).
+3. `fp_runtime_error` maps it through `fperr_to_err`
    ([`basic/catalias.asm fperr_to_err`](../basic/catalias.asm)) to ERR 7 on both CLEARPOOL arms.
 
 ### 4.4 Class S: no new test unless a measurement demands one

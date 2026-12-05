@@ -845,7 +845,7 @@ ep_b_dom:
                 ; jp z,ep_syntax` raised ERR 2 BEFORE ep_draw -- right code, wrong
                 ; ordering (no fill). ep_draw guards HL across the tenant and
                 ; `jp exec_stmt`s, so the cursor lands on the leftover token. The
-                ; :748 site KEEPS ep_syntax: a doubled comma raises before B is
+                ; ep_parse_b's third-comma site KEEPS ep_syntax: a doubled comma raises before B is
                 ; complete (ERR 2, no fill -- agrees on both refs, pa.ccomma).
                 jr      ep_store_b          ; GFX_B := A, shared with the default arm
                 ; 🔴 D-PAINTMISS: the dangling-comma raiser gets its OWN label,
@@ -967,8 +967,8 @@ ex_draw:
                 ; 0 B -- the same instruction, retargeted. Nothing is pushed
                 ; here, so this is the case files.asm `dev_crt` calls "this caller has
                 ; none to pop, so it enters at the common label directly", and
-                ; gfx_typeerr keeps its four other callers (:724, :936, :1065,
-                ; :1370) so nothing is orphaned.
+                ; gfx_typeerr keeps its four other callers (ex_paint, gdw_call, spr_assign,
+                ; g8_num_operand) so nothing is orphaned.
                 jp      nc,els_tc_common    ; 24 / 13, decided by eval
                 call    check_expr_errors   ; surface a deferred string error
                 push    hl                  ; guard the statement cursor
@@ -1276,7 +1276,7 @@ pspr_pattern:
                 ; sp.5arg / sp.5colon `2 30` on the VG-8020 AND the CF-3300,
                 ; docs/spec-basic-sprite5.md). pspr_go guards HL across the tenant
                 ; and `jp exec_stmt`s, so the cursor lands on the leftover token.
-                ; The incomplete-arg sites (:1203/:1210, `PUT SPRITE 0`/`0,`) keep
+                ; The incomplete-arg sites (in ex_put_sprite, `PUT SPRITE 0`/`0,`) keep
                 ; their gfx_syntax: they raise before the placement (sp.incomp /
                 ; sp.barep `2 209`, agree on both refs).
 pspr_go:

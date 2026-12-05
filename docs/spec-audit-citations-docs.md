@@ -525,7 +525,7 @@ G7 moved 10→11 for the same reason: K1b's finding earned a permanent vector.
 | **K4b** same, floor zeroed | rc **2** — canary again |
 | **K4c** same, floor zeroed **and** canary emptied | rc **0**, *"clean"* |
 | **K5** corrupt the allowlisted digest | rc **2** — the canary, exactly as designed |
-| **K6** *control*, restore `da93f0c`'s pre-remediation revision verbatim | rc **1**, `[LISTING] …:22` — proves §3.5's regrounding is what turned it green |
+| **K6** *control*, restore `da93f0c`'s pre-remediation revision verbatim | rc **1**, `[LISTING] …sub/beep.asm@2525ddf:22` — proves §3.5's regrounding is what turned it green |
 | **K7** plant the offender, `make basic-reloc` | **fails both runs**; PHONY, so a second `make` re-runs and refuses again |
 | **K8** *control*, same plant with check 5 gutted | **passes** — K7's failure is check 5, not the plant |
 

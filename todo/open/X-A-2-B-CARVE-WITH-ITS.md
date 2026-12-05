@@ -3,8 +3,8 @@
       ([`docs/spec-basic-midop.md`](../../docs/spec-basic-midop.md) §4). They were
       written to be correct under a DISAGREEMENT between two records about
       whether `raise_error` resets SP — and **knife K-MD2 deleted both and moved
-      0 rows of 9**, so it does: the trap arm at `basic/interp.asm`:1022, the
-      abort arm through `fre_abort_low` (`:1731`, citing `4d35b6d`).
+      0 rows of 9**, so it does: the trap arm at `basic/interp.asm raise_error_hl`, the
+      abort arm through `fre_abort_low` (`basic/interp.asm@52f81fc:1731`, citing `4d35b6d`).
       🎯 **NOT TAKEN AT THE TIME ON PURPOSE**: popping is correct under both
       readings, and removing it makes the code DEPEND on the SAVSTK behaviour
       rather than merely survive it. `els_tc_common`'s header says *"every path

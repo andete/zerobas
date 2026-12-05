@@ -12,7 +12,7 @@ picked out by the one-pass classifier (`scratchpad/seam_classify.py`).
 `PUT SPRITE p,(x,y),c,n,<trailing>` — a trailing token on a complete argument
 list — PLACES the sprite on both references and THEN raises `Syntax error`;
 zerobas raised ERR 2 **before** the placement via a bespoke `gfx_syntax` check
-(`:1250`) above `pspr_go`. Same class as SWAP and PAINT.
+(`pspr_pattern`) above `pspr_go`. Same class as SWAP and PAINT.
 
 ## 2. The mechanism
 
@@ -25,10 +25,10 @@ lands on `es_noentry` → trappable ERR 2, after the placement. `pspr_go` has no
 post-tenant check at all (unlike PAINT's `ep_overflow`), so the delegation is
 even cleaner.
 
-The incomplete-arg sites keep their `gfx_syntax`: `PUT SPRITE 0` (`:1198`) and
-`PUT SPRITE 0,` (`:1210`) raise before the placement (sp.barep / sp.incomp
+The incomplete-arg sites keep their `gfx_syntax`: `PUT SPRITE 0` (`ex_put_sprite`) and
+`PUT SPRITE 0,` (`ex_put_sprite`) raise before the placement (sp.barep / sp.incomp
 `2 209`) and agree on both references — the per-site oracle split, same shape as
-PAINT's `:748`.
+PAINT's `ep_parse_b`.
 
 ## 3. The measurement — 3 DIFF → 0, references unanimous on 8 rows
 

@@ -18,9 +18,9 @@ User chose "spec + fix the P1 now" + follow-ons {gate allowlist, harness landmin
 (`fresh .sym`: `rrnd_recsector`=$7C83, `rrnd_clussec_tmp`=$7CAD; both in page-1 ROM $4000–$7FFF).
 They are written at runtime:
 - `ld (rrnd_recsector), a` [kernel.asm `rrnd_position`](../../disk/kernel.asm) — stashes `r0 & 3`
-  (record-in-sector) across the sector-seek loop, reloaded at :1692 → `BDOS_RECIDX`.
+  (record-in-sector) across the sector-seek loop, reloaded at `rrnd_pos_loop` → `BDOS_RECIDX`.
 - `ld (rrnd_clussec_tmp), a` [kernel.asm `rrnd_sector`](../../disk/kernel.asm) — stashes
-  `FAT_CLUSSEC-1` across the cluster→sector multiply loop, reloaded at :1723.
+  `FAT_CLUSSEC-1` across the cluster→sector multiply loop, reloaded at `disk/kernel.asm@37430d9:1723`.
 
 A store to a ROM address silently no-ops (the page is read-only when mapped), so BOTH reloads
 always return the assembled `0`. Consequence: `BDOS_RECIDX ≡ 0` (record-in-sector forced to 0)
@@ -42,7 +42,7 @@ cells in the ROM sources (no third instance).
   red forever on: the file DATE we intentionally don't stamp (ours=0 vs the DOS-1 default 0x0821;
   [disk/fat.asm@37430d9:16](../../disk/fat.asm)) and the already-accepted cosmetic devid/dirloc bytes.
 - `disk_probe_diff.py` `mode_capture` copies `--diska` ONCE and runs OURS then STOCK on that same
-  image ([disk_probe_diff.py `mode_capture`](../../probes/disk/disk_probe_diff.py), :1246) → for a
+  image ([disk_probe_diff.py `mode_capture`](../../probes/disk/disk_probe_diff.py), `common`) → for a
   WRITE exerciser, stock boots an ours-mutated disk. It didn't drive today's diffs (arming +
   fresh rebuilds masked it) but it is a latent soundness landmine.
 - The `disk_probe_diff.py` BDOS name table mislabels $25/$26/$27 ($26=WRBLK, $27=RDBLK per the
@@ -65,7 +65,7 @@ records (no FCB record-size set) — noted for a future exerciser cleanup, not g
 - Repoint the four instructions [kernel.asm `rrnd_position`](../../disk/kernel.asm)/:1692/:1709/:1723
   from the ROM labels to the RAM equates. Each is `ld (nn),a` / `ld a,(nn)` — **same 3-byte
   size**, only the 16-bit operand changes ⇒ ZERO code-size change ⇒ no address shift.
-- Retire the two ROM `db 0` cells (:1699–1700, :1729–1730): keep the byte as an anonymous
+- Retire the two ROM `db 0` cells (`disk/kernel.asm@37430d9:1699-1700`, `disk/kernel.asm@37430d9:1729-1730`): keep the byte as an anonymous
   `ds 1, $00` pad (drop the now-unused label) so every following address is unshifted.
   Net effect: byte-for-byte identical ROM except the 4 operand words + 2 (now label-less) pad
   bytes ⇒ **net-zero canonical addresses, disk.rom stays 16384 B.**

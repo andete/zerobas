@@ -20,7 +20,7 @@ exactly four places today: `run_prog` (RUN,
 ([`basic/interp.asm init`](../basic/interp.asm)), `ON ERROR GOTO 0`
 ([`basic/program.asm ex_on_error`](../basic/program.asm)) and the `RESUME` family
 ([`basic/interp.asm ex_resume`](../basic/interp.asm),
-[`:1166`](../basic/interp.asm)).
+[`basic/interp.asm@8aa2e55:1166`](../basic/interp.asm)).
 
 **Nothing on the abort path clears it, and nothing on any run-termination path
 clears it.** So every re-entry that is not a fresh `RUN` — `GOTO <line>`,

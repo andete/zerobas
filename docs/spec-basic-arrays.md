@@ -92,7 +92,7 @@ $8001  TXTTAB ─▶ [ program text .......... ] 0000
 **The load-bearing consequence for game loaders.** A loader stub does
 `CLEAR 200,&HBFFF : BLOAD"GAME",R` — the `CLEAR` lowers HIMEM below the high
 BLOAD blob so the variable/array area cannot grow into it. zerobas already parses
-this and records HIMEM ([basic/clear.asm](../basic/clear.asm):70) **record-only**;
+this and records HIMEM ([basic/clear.asm clr_himem](../basic/clear.asm)) **record-only**;
 the comment there already anticipates "a future … variable mover would read it."
 This arc makes HIMEM the **real allocator ceiling** — the mechanism that keeps
 arrays from colliding with a loaded game. This is why the model is correct for the
@@ -410,11 +410,11 @@ convention should VARPTR arrive later.
   Q-9a) then `var_name_key` (BC=key, A/`VARTYPE`=type); parse the bound list (each
   bound `eval`'d to int16 ≥ 0); `ary_find` — if already present → **`Redimensioned
   array`** (§4.1 #4); else allocate + zero (OOM-checked). Loop on `,`.
-- **lvalue `A(i)=x`:** in `ex_let` ([interp.asm](../basic/interp.asm):279), after
+- **lvalue `A(i)=x`:** in `ex_let` ([interp.asm ex_let](../basic/interp.asm)), after
   `var_name_key` peek `(HL)`: if `'('` → `ary_parse_subs` + `ary_store` (RHS after
   `=` via `eval`), else the existing scalar path. The `$`-name string-array lvalue is
   slice 3.
-- **rvalue `A(i)`:** in `ev_f_var` ([expr.asm](../basic/expr.asm):551), after
+- **rvalue `A(i)`:** in `ev_f_var` ([expr.asm ev_f_var](../basic/expr.asm)), after
   `var_name_key` peek `(HL)`: if `'('` → `ary_parse_subs` + `ary_load` (auto-dim on
   read), else the existing `var_load_fac`. This is the array-vs-function
   disambiguation (§5): `ev_f` reaches `ev_f_var` only for a plain letter, never a

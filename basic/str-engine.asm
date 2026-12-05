@@ -1899,8 +1899,8 @@ str_fn_radix:                               ; C = the build op (rst $10 keeps it
 ; Four verbs ended with the identical 10 B run -- CHR$ (str_fn_chr),
 ; HEX$/OCT$/BIN$ (str_fn_radix), SPACE$ (str_fn_space) and STRING$ (sfg_close):
 ; 🔴 NAMED FROM THE ENCLOSING LABEL, NOT FROM NEARBY COMMENTS. The first version
-; of this list read "SPACE$ (:733)" because the sweep reports LINE NUMBERS and I
-; read the verb off the surrounding prose. :733 is CHR$. The mistake was caught
+; of this list named SPACE$ for a site the sweep had reported only by LINE NUMBER, and I
+; read the verb off the surrounding prose. That site is CHR$. The mistake was caught
 ; by a knife: K-N4B moved five rows and none of them was the one I thought
 ; covered that site -- because CHR$ had NO ROW AT ALL.
 ;     call call_strheap / call shx_finish / pop hl / jp str_eval_ok

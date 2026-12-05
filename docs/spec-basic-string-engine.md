@@ -45,13 +45,13 @@ loader stubs + everyday string one-liners."
 ## 2. Background — what already exists (do not rebuild)
 
 - **String value** = a `[len:1][bytes…]` descriptor. `STRPTR` → descriptor,
-  `VALTYP` = 1 flags "current operand is a string" ([`basic/sysvars.inc`](../basic/sysvars.inc):300).
+  `VALTYP` = 1 flags "current operand is a string" ([`basic/sysvars.inc@5096fc6:300`](../basic/sysvars.inc)).
 - **`STRSCR`** ($E360, 33 B = `[len][bytes:STRMAX]`) — the **single** scratch that
   currently holds one computed string value (a literal, `MKI$`, `INPUT$`).
 - **Variable store** `STRTAB` ($E240) — a **fixed-slot** table, `STRSLOTS`=8 ×
   `STRENTSZ`=35, `STRMAX`=32 chars/var. `str_find`/`str_get_key`/`str_set_key`
-  ([`basic/vars.asm`](../basic/vars.asm):207) look up / clamp-copy; no heap, no growth.
-- **`str_eval`** ([`basic/strvar.asm`](../basic/strvar.asm):30) recognises a string
+  ([`basic/vars.asm@5096fc6:207`](../basic/vars.asm)) look up / clamp-copy; no heap, no growth.
+- **`str_eval`** ([`basic/strvar.asm str_eval`](../basic/strvar.asm)) recognises a string
   operand (literal / `$`-var / `INPUT$` / `MKI$` / FIELDed) and sets `STRPTR`+`VALTYP`.
 - **`print_strval`** emits a descriptor via `pchar`.
 - **Evaluator** ([`basic/expr.asm`](../basic/expr.asm)) is recursive-descent

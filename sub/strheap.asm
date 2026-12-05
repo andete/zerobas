@@ -905,7 +905,7 @@ shc_have:
 ;  the sort's outer/inner pointers afterward — never overlapping in time.)
 ; Clobbers A,B,C,D,E,H,L,IX. PRESERVES IY (the body never touches it) -- load-
 ; bearing: heap_alloc holds its retry flag in (iy+3) ACROSS its `call strheap_gc`
-; (heap_alloc ~:307), and ary_alloc likewise relies on IY surviving the GC.
+; (heap_alloc), and ary_alloc likewise relies on IY surviving the GC.
 strheap_gc:
                 ld      hl,-22
                 add     hl,sp

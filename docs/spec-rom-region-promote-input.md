@@ -151,7 +151,7 @@ low-region labels that are pinned ONLY by a data edge:
 They are unpacked-digit bound tables at [`basic/float.asm@a191119:29`](../basic/float.asm).
 The reference is `ld de,tkf_ref32768` at
 [`basic/float-arith.asm@a191119:1182`](../basic/float-arith.asm) (`dcc_dexp5`) and
-[`:1871`](../basic/float-arith.asm) (`cpow_dexp5`) — an **address load**,
+[`cpow_dexp5`](../basic/float-arith.asm) — an **address load**,
 never a call. `dcc_dexp5` is reached from `domain_convert_core`, reached from
 `flt_to_int16`, which is a **resident-ABI export**
 ([`sub/basic-resident-abi.inc`](../sub/basic-resident-abi.inc)) that the page-1
@@ -359,7 +359,7 @@ And the last link, read out of the source once the measurement pointed at it:
 `cpt_asp_scale256` ([`sub/circleparse.asm cpt_asp_scale256`](../sub/circleparse.asm)) is
 the tenant's only `cpt_round` caller, and it converts `minor_ratio*256` where the
 ratio is whichever of `aspect` / `1/aspect` is ≤ 1
-([`:186-215`](../sub/circleparse.asm)). So the tenant's argument is ≤ 256.5,
+([`cpt_at_aspect`](../sub/circleparse.asm)). So the tenant's argument is ≤ 256.5,
 **dexp ≤ 3, and the dexp==5 arm is unreachable from the only tenant caller.**
 
 ⇒ **The blind spot is real and demonstrated; the runtime consequence for THIS

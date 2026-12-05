@@ -658,7 +658,7 @@ not the agent's word):
   window; latent since M26. Invisible to the RAM-only gate — caught only by disk-artifact inspection
   (ours wrote wrpat to BDOSX.BIN record 0, stock to record 1). Fix = move the 2 cells to RAM.
 - **Harness landmines to fix (Fable):** (1) disk_probe_diff.py copies `--diska` ONCE and runs OURS
-  then STOCK on that same image (:324/:1246) → unsound for write-exercisers (stock boots an
+  then STOCK on that same image (`mode_capture, common`) → unsound for write-exercisers (stock boots an
   ours-mutated disk); didn't drive today's diffs but is a landmine. (2) the BDOS name table
   mislabels $25/$26/$27 ($26=WRBLK, $27=RDBLK). (3) gate needs an allowlist for documented
   divergences + on-disk evidence (RAM capture is blind to wrong-record writes); the exerciser

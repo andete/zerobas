@@ -1,7 +1,7 @@
 - [x] ⚠️ **FIVE MORE NON-ATOMIC PUBLISHES INTO THE SHARED openMSX TREE, AND NO
       GATE WOULD SEE A SIXTH.** Filed 2026-08-26 by D-MACHXML
       ([`docs/spec-probe-machxml.md`](../../docs/spec-probe-machxml.md)), which fixed
-      the one that FIRED. `tools/install-openmsx-machine.py`:379/392/401/440/455
+      the one that FIRED. `tools/install-openmsx-machine.py main`
       all publish with `open(out, "w").write(...)` into
       `~/.openMSX/share/{machines,extensions}` — the same truncate-then-write
       window, **measured at 34.3 % of concurrent reads torn**

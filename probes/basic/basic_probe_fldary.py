@@ -148,7 +148,7 @@ CASES = [
     # fielded element is fixed-width (5 here), an unfielded one is 0, and that
     # holds without depending on what LSET does to a non-fielded variable (a
     # separate residual).
-    # ⚠️ THE DRIVER NUMBERS THESE ITSELF (10, 20, 30 ... at :250), so the handler
+    # ⚠️ THE DRIVER NUMBERS THESE ITSELF (10, 20, 30 ...), so the handler
     # target is positional: entry 3 is line 30, entry 6 is line 60. A first cut
     # wrote its own line numbers and produced `30 10 ONERRORGOTO100` -- the row
     # read `<UNREADABLE>` against a bare function-key row, i.e. nothing ran.

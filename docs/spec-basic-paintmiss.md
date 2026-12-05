@@ -37,21 +37,21 @@ by grepping the symbol ([[a-shared-tail-is-not-a-decision]]):
 
     grep -rnE '^[ \t]+(jp|jr|call)[ \t]+(z,|nz,|c,|nc,)?ep_default_b'
 
-| line (pre-fix) | instruction | reached | verdict |
+| enclosing label (pre-fix) | instruction | reached | verdict |
 |---|---|---|---|
-| `:701` | `jr nz,ep_default_b` | no comma at all | ✅ **LEGITIMATE** |
-| `:707` | `jr z,ep_default_b` | after the C comma, end of line | 🔴 dangling |
-| `:709` | `jr z,ep_default_b` | after the C comma, `:` | 🔴 dangling |
-| `:718` | `jr nz,ep_default_b` | C given, no `,B` | ✅ **LEGITIMATE** |
-| `:726` | `jr z,ep_default_b` | in `ep_parse_b`, end of line | 🔴 dangling |
-| `:728` | `jr z,ep_default_b` | in `ep_parse_b`, `:` | 🔴 dangling |
+| `ex_paint` | `jr nz,ep_default_b` | no comma at all | ✅ **LEGITIMATE** |
+| `ex_paint` | `jr z,ep_default_b` | after the C comma, end of line | 🔴 dangling |
+| `ex_paint` | `jr z,ep_default_b` | after the C comma, `:` | 🔴 dangling |
+| `ex_paint` | `jr nz,ep_default_b` | C given, no `,B` | ✅ **LEGITIMATE** |
+| `ep_parse_b` | `jr z,ep_default_b` | in `ep_parse_b`, end of line | 🔴 dangling |
+| `ep_parse_b` | `jr z,ep_default_b` | in `ep_parse_b`, `:` | 🔴 dangling |
 
 **The property that separates them is not the slot and not the terminator — it
 is whether a comma has already been consumed.** Four have; two have not. Putting
 the raiser on `ep_default_b` itself would have served all six and broken
 `PAINT(50,50)`.
 
-⚠️ **And NOT the `cp ','` arm three lines below `:728`.** A *third* comma there
+⚠️ **And NOT the `cp ','` arm three lines below `ex_paint`.** A *third* comma there
 is a fourth argument and is **ERR 2**, measured by D-PAINTBORD's `od2.b16c` /
 `od3.b15c`. Shape is not a verdict: D-LINERR measured LINE's colour slot as 24
 and LINE's *box* slot — one field along in the same statement — as 2.
@@ -115,8 +115,8 @@ size-neutral cuts, each with a row set predicted before the run
 
 | knife | cut | predicted | moved |
 |---|---|---|---|
-| K-PM1 | `:701` (no comma at all) → `ep_missing` | `p.none` → `24 4` | **1, exactly `p.none`** ✅ |
-| K-PM2 | `:718` (no `,B`) → `ep_missing` | `p.plain` → `24 4` | **1, exactly `p.plain`** ✅ |
+| K-PM1 | `ex_paint` (no comma at all) → `ep_missing` | `p.none` → `24 4` | **1, exactly `p.none`** ✅ |
+| K-PM2 | `basic/graphics.asm@8cc45d2:718` (no `,B`) → `ep_missing` | `p.plain` → `24 4` | **1, exactly `p.plain`** ✅ |
 | K-PM3 | the C slot's end-of-line arm back to `ep_default_b` | `p.colour` → `0 15` | **1, exactly `p.colour`** ✅ |
 | K-PM4 | the B slot's end-of-line arm back to `ep_default_b` | `p.b` **and** `p.cc` → `0 15` | **2, exactly `p.b` + `p.cc`** ✅ |
 | K-PM5 | `ep_c_empty`'s `inc hl` → `nop` | `p.cc`/`p.kcc`/`p.omit` → `2 4` | **3, exactly those** ✅ |

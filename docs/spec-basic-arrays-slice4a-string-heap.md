@@ -265,13 +265,13 @@ remaining work is the **byte-compare clamp sites**, which today assume `STRMAX <
 and break at exactly 255 (`cp STRMAX+1` = `cp 0`; `ld a,STRMAX+1` = `ld a,0`). Each
 must be rewritten to compare against 255 directly / use the length as a full byte.
 Sites (from the map):
-- `basic/vars.asm` `ssk_store` (`:687,689`) — LET store clamp → now clamps the
+- `basic/vars.asm` `ssk_store` — LET store clamp → now clamps the
   *descriptor+heap-copy* path (§10), not an inline slot.
-- `sub/arrays.asm` `aeng_copy_str` (`:273,275`) + `elsize_from_type` (`:411`, → 3).
-- `basic/str-engine.asm` `str_copy_desc`/`str_append_desc` (`:57,85`), `SPACE$`
-  (`:990`), `STRING$` (`:1067`), INSTR (`:1243`) — length/room arithmetic at 255.
-- `basic/strvar.asm` literal lift (`:104`), INPUT$ (`:248`).
-- `basic/files.asm` `read_into_strscr` (`:825`).
+- `sub/arrays.asm` `aeng_copy_str` + `elsize_from_type` (`elsize_from_type`, → 3).
+- `basic/str-engine.asm` `str_copy_desc`/`str_append_desc` (`basic/str-engine.asm@1b714df:57/85`), `SPACE$`
+  (`sfi_empty`), `STRING$` (`str_fn_string`), INSTR (`basic/str-engine.asm@1b714df:1243`) — length/room arithmetic at 255.
+- `basic/strvar.asm` literal lift (`basic/strvar.asm@1b714df:104`), INPUT$ (`sidr_lp`).
+- `basic/files.asm` `read_into_strscr`.
 - **`str_min_bc` / SPACE$ / STRING$ boundary math** (`str-engine.asm`) — the
   "count ≥ 256 → clamp" reasoning must be re-derived for the 255 boundary.
 
@@ -365,8 +365,8 @@ input **hang battery confirms NO remaining hangs / no corruption** — the sever
 *wrong error message* on two value-error edge cases, both pre-existing (`ev_f_err`
 sets `ERRMARK` only, no `FPERR`, since before slice-4a) and both a silent ` 0` where the
 reference raises **`Illegal function call`**: (1) `INSTR(0,…)` / negative-p (str-engine.asm
-`efi_p_nonneg`/`efi_p_ok`, the `p<1` exits ~:1256/:1263); (2) `ASC("")` (str-engine.asm
-~:517, `jp z,ev_f_err`).
+`efi_p_nonneg`/`efi_p_ok`, the `p<1` exits `basic/str-engine.asm@14e579c:1256/1263`); (2) `ASC("")` (str-engine.asm
+`ev_ff_asc`, `jp z,ev_f_err`).
 
 **FIXED 2026-07-17 (follow-up session).** Added `ev_f_ifc` (expr.asm, repack-gated) — a
 deferred **`FPERR=3`** ("illegal function call") sibling of `ev_f_empty`, sharing its
@@ -389,7 +389,7 @@ a genuinely-numeric arg → type mismatch, a *nested malformed* string fn
 18 structural `str_fn_*` missing-delimiter exits (`cp '('/','/')' ; jp nz,str_eval_no`)
 through `str_arg_empty` (0-byte retargets; direct-mode behaviour unchanged by
 first-error-wins, only the nested leak corrected). The negative-n value exit
-(str-engine.asm ~:1043, `bit 7,d`) was deliberately NOT retargeted. Gates `tmm.len/asc/val.num`
+(str-engine.asm `str_fn_space`, `bit 7,d`) was deliberately NOT retargeted. Gates `tmm.len/asc/val.num`
 → type mismatch, `tmm.len/rt.nested.syn` → syntax error, `tmm.len.chr/str.ok` value guards.
 **All KNOWN RESIDUAL 2 items now resolved.** Final: array-acceptance **119/119**, string 6/6,
 lean SHA held, closure clean, 9 B low / 3 B page-1 free.

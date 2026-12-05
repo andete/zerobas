@@ -194,7 +194,7 @@ against their resident stubs:
 | tenant | body (sub) | resident stub | margin | site |
 |---|---|---|---|---|
 | `beep_tenant` | 74 B | ~12 B marginal (16 B total) | +62 | [`basic/soundstmt.asm ex_beep`](../basic/soundstmt.asm) |
-| `dirverb_tenant` | 77 B | **~42 B across TWO call sites** | +35 | [`basic/files.asm@2aee774:1215`](../basic/files.asm), [`:1283`](../basic/files.asm) |
+| `dirverb_tenant` | 77 B | **~42 B across TWO call sites** | +35 | [`basic/files.asm@2aee774:1215`](../basic/files.asm), [`basic/files.asm@16de204:1283`](../basic/files.asm) |
 | `title_tenant` | 78 B | **7 B** (`ld ix` + `jp`) | +71 | [`basic/title.asm show_title`](../basic/title.asm) |
 | `fld_lookup_tenant` | 81 B | 22 B (body was 60 B → returns 38 B) | +38 | [`basic/field.asm@4c2831f:651`](../basic/field.asm) |
 | `scan_stmt_end` | 93 B | ~18 B | +75 | [`basic/interp.asm res_next`](../basic/interp.asm) |
@@ -312,7 +312,7 @@ Why that block is the right 80 B to move, in evidence order:
   [`main.asm`](../basic/main.asm)'s own comment says it was split across both
   regions only because "page 1 could not hold it";
 * **all of its readers are already in main page 1** — `err_msgtab`
-  ([`basic/missing.asm err_msgtab`](../basic/missing.asm), [`:949`](../basic/interp.asm)),
+  ([`basic/missing.asm err_msgtab`](../basic/missing.asm), [`record_errline`](../basic/interp.asm)),
   `dl_overflow` ([`program.asm dl_overflow`](../basic/program.asm)), and files.asm's six
   OPEN reject sites. The move puts the data *beside* its readers;
 * **zero sub-ROM references** — verified for all 8 symbols in the block. No page-1

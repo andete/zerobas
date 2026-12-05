@@ -109,7 +109,7 @@ This is the **durable gotcha flagged in slice 2**: "string type code = 1; a `$` 
 parsed by var_name_key alone looks like a double." Now it becomes a one-line map
 (`elsize_from_type`) consulted wherever the tenant currently reads `type` as a byte
 count: `ary_alloc` (data-region sizing + zero-fill), `ary_resolve` (elem_addr =
-data + off·elsize), the `stride` cache (`:331`). **No other descriptor field
+data + off·elsize), the `stride` cache (`sub/arrays.asm@773e2e3:331`). **No other descriptor field
 changes** — `[name0][name1][type=1][ndim][bounds…]` is unchanged; only the
 per-element byte count differs.
 
@@ -137,7 +137,7 @@ slice 4 introduces the real heap.
   `(name,type)` and walk descriptors; type=1 already flows through since slice 2.
 
 ### 5.2 Main glue (`basic/arrays.asm` + LET/expr hooks) — string store/load
-- **`ex_dim` (`:293-295`):** delete the `jp nz,stmt_error` that rejects `$` names.
+- **`ex_dim`:** delete the `jp nz,stmt_error` that rejects `$` names.
   A `$` name now sets type=1 (via the existing `var_str_type`/`VARTYPE` path — note
   the slice-2 F1 lesson: force type=1, don't trust `var_name_key`'s VARTYPE=8) and
   dispatches op=DIM exactly like numeric. The tenant sizes it with the string elsize.
@@ -151,7 +151,7 @@ slice 4 introduces the real heap.
   (the STRTAB `[len][bytes]` LDIR with the STRMAX clamp) writing to `elem_addr`
   instead of a STRTAB slot: `str_eval` the RHS → `STRPTR` = source `[len][bytes]`
   descriptor → clamp len to STRMAX → LDIR into `elem_addr`. Value semantics fall out
-  of the byte copy. This mirrors `ary_store_write` (`:445`, the numeric FAC-copy) as
+  of the byte copy. This mirrors `ary_store_write` (the numeric FAC-copy) as
   its string sibling.
 - **Load (`S$(i)` rvalue), the string-factor path:** resolve `elem_addr` (op=RESOLVE,
   type=1) → **set `STRPTR = elem_addr`, VALTYP=1, done.** The element *is* a valid

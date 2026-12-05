@@ -144,8 +144,8 @@ ERR/ERROR). `ERROR` (for `ON ERROR`) is already $A6.
 
 * `basic/sysvars.inc`: add `RESUME_TOKEN equ $A7`.
 * `basic/kwtable.inc`: add `db 6,"RESUME",1,RESUME_TOKEN` (repack-guarded region, near
-  the ERROR/ERR/ERL block at :296). No ordering hazard.
-* `basic/interp.asm` statement switch (~:244, in the `IF ROM_BASE<$4000` block by
+  the ERROR/ERR/ERL block at `kwtable`). No ordering hazard.
+* `basic/interp.asm` statement switch (`exec_stmt`, in the `IF ROM_BASE<$4000` block by
   `ERROR_TOKEN`): `cp RESUME_TOKEN` / `jp z,ex_resume`.
 
 `ON ERROR` needs **no** new token — it is `ON_TOKEN` ($95) + `ERROR_TOKEN` ($A6),
@@ -201,7 +201,7 @@ granularity only — would break mid-`:` `RESUME`). Recommend `exec_stmt`.
 
 ## 5. `raise_error` trap branch + `ON ERROR` + `RESUME`
 
-### 5.1 The trap branch (insert at the marked seam, interp.asm ~:620)
+### 5.1 The trap branch (insert at the marked seam, interp.asm `raise_error`)
 
 ```
 raise_error:

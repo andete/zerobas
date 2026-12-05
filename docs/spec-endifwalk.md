@@ -60,7 +60,7 @@ class — the sweep reports 4 spans it previously could not:
 
 It survived the **G4 line-editor eviction as a second copy**. `sub/lineedit.asm skip_to_eol`
 defines its own `skip_to_eol`/`ste_done` and holds **all eight** real callers
-(`:157 :329 :566 :650 :743 :941 :1013 :1100`). Walking `basic/main.asm`'s entire
+(`le_store ldr_skip delete_at rlb_more skip_to_eol lrn_p3next lrnm_step lrno_next`). Walking `basic/main.asm`'s entire
 50-file closure finds **exactly one** mention of the name:
 
 ```

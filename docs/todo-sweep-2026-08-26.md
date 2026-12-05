@@ -808,7 +808,7 @@ to a file.
 
 Tranche 25 refused to score the *"unnamed outcome"* item because `face()` exists
 in two probes and `UNTRAPPED` naming in two others, and the item named none of
-them. Reading `docs/spec-basic-clrtrap.md`:150-156 identifies the subject in one
+them. Reading `docs/spec-basic-clrtrap.md@193ed1d:150-156` identifies the subject in one
 line: **`scratchpad/circmiss_sib2.py`**.
 
 **Verdict: LIVE structurally.** The `UNTRAPPED` branch shipped — and the probe's
@@ -909,7 +909,7 @@ that had just bitten; the sweep is what shows the surface had siblings.
 
 `check_report_shape.py` walks every probe and names this one at line 29: the
 kwsweep case is handled *"out loud (`basic_probe_kwsweep.py`, spec §2.4) — never
-silently skipped"*. And `basic_probe_fldary.py`:34 says *"🎯 `s.fldary2` AND
+silently skipped"*. And `probes/basic/basic_probe_fldary.py@0daa02d:34` says *"🎯 `s.fldary2` AND
 `s.fldarymix` EXIST BECAUSE A KNIFE WAS DRAFTED FIRST"* — the row was written to
 satisfy a knife that then could not redden it, and the file says so.
 
@@ -936,7 +936,7 @@ found buried in `- [x]` blocks, which had no such home.
 | no knife runner shares a way to scope a cut | **LIVE — 30 runners, 0 sharing** |
 | `a.spr` is blind to a cut stopping the sprite size | **LIVE, exact** |
 
-`str-engine.asm`:988 still carries `call tgt_parse` / `jp nz,fp_runtime_error` —
+`str-engine.asm ex_mid_stmt` still carries `call tgt_parse` / `jp nz,fp_runtime_error` —
 the 3 B unchanged. And `a.spr` is `("a.spr", "t", "SCREEN 1,3")`: it scores the
 `SCREEN` statement's own outcome and reads back **nothing** about the resulting
 sprite size, so a cut that stops the size being applied leaves it green.
@@ -954,7 +954,7 @@ each time the number is what turns a note into a priority.
 
 **`GRPACX`: LIVE for the gate it names — and the store is pinned by a different
 one.** The 360 rows are `graphics-acceptance`, which only *mentions* `GRPACX` in
-comments. But `basic_probe_lineerr.py`:42 **reads it back**:
+comments. But `probes/basic/basic_probe_lineerr.py@2972209:42` **reads it back**:
 `X = PEEK(&HFCB7)+256*PEEK(&HFCB8)` — a live readout of the very address `K-GR4`
 diverts.
 
@@ -989,7 +989,7 @@ disposition (NAME), `K-FE3` zeroes `build/disk.rom` (dead subject, nothing
 scored). **None** separates `bload-alive`/`open-alive`/`append-alive` from the
 shared `fat_io_getbyte` layer.
 
-**Phase Q3 — LIVE, exact.** `docs/gate-blindness-sweep.md`:250 says it outright:
+**Phase Q3 — LIVE, exact.** `docs/gate-blindness-sweep.md "§9 The predictions, scored — ten exact, and the two misses"` says it outright:
 
 > Q3's control exists to prove the emulator is alive when the subject case
 > freezes TIME — but its **restore line** is `VDP(1)=VDP(1)OR32`, **the very
@@ -1151,7 +1151,7 @@ what that 95% is hiding.** The upper bound was correctly labelled an upper bound
 here is one of the cases that separates it from the real rate.
 
 **The `NO-ORACLE` bucket — partly answered.** `SAME-DELTA` **is** implemented
-(`basic_probe_sysvarsweep.py`:802). But the item's claim is narrower — that the
+(`basic_probe_sysvarsweep.py rehome_verdict`). But the item's claim is narrower — that the
 verdict is applied *only* in the re-homing table while the 3199-byte census still
 classifies absolutely — and establishing that needs a read of which path the
 census takes, not a grep for the string. **The question it asks (how much of the
@@ -1209,8 +1209,8 @@ into a measured one** — the opposite move from §1.2, where widening it was.
 
 🔴 **AND THE FIRST ONE FALSIFIES PART OF TRANCHE 38.** That measurement flagged
 this item's citation — `basic/vars.asm clear_vars` — as **drifted**, because
-`clear_vars` is defined 14 lines earlier at `:1047`. **The citation is exactly
-right**: `:1061` is the `ld (GSP),hl` the item is *about*. This is the
+`clear_vars` is defined 14 lines earlier at `clear_vars`. **The citation is exactly
+right**: `clear_vars` is the `ld (GSP),hl` the item is *about*. This is the
 *call-site-versus-definition* false positive I attached as a caveat to that
 measurement, **caught firing on a real row**.
 
@@ -1220,19 +1220,19 @@ filed 31% sits below both. Naming the direction of each error is the most that
 can be said without reading all 1990 by hand — and saying that is better than
 picking the number that sounds most decisive.
 
-**And one item is narrower than it reads, again.** `graphics.asm`:22 confirms
-`GXPOS`/`GYPOS` still move on every `PSET`/`PRESET` — but `:106-111` records that
+**And one item is narrower than it reads, again.** `basic/graphics.asm@e7d22c0:22` confirms
+`GXPOS`/`GYPOS` still move on every `PSET`/`PRESET` — but `ev_f_point` records that
 D-GIRDOM **already moved `POINT` off them** (*"marshal through POINT'S OWN cells,
 NOT GXPOS/GYPOS"*). The decision the item says *"nothing re-examines"* **has** been
 re-examined for one verb and left for the other two.
 
 ## 2al. Tranche 40 — a lesson that DID cross the corridor
 
-**`t.zero` — LIVE.** The row is at `basic_probe_locarg.py`:129 and the probe's own
-comment at `:118` documents the blindness: a cut *"breaks the SEED too, and
+**`t.zero` — LIVE.** The row is at `probes/basic/basic_probe_locarg.py@04ec170:129` and the probe's own
+comment at `probes/basic/basic_probe_locarg.py@04ec170:118` documents the blindness: a cut *"breaks the SEED too, and
 `t.zero` — whose target IS home — then reads…"*.
 
-🟢 **AND THE LESSON PROPAGATED.** `basic_probe_screenerr.py`:112 carries it —
+🟢 **AND THE LESSON PROPAGATED.** `probes/basic/basic_probe_screenerr.py@04ec170:112` carries it —
 *"[[t.zero is blind to a cut that also disables its seed]], caught before it…"* —
 **a different probe, citing this row's lesson to avoid repeating it.**
 
@@ -1272,9 +1272,9 @@ side by side.
 ## 2an. Tranche 42 — an unenforced constraint, and an item that needs wiring not building
 
 **Page-alignment asserts — LIVE.** The requirements exist **only as comments**:
-`sysvars.inc`:796 (*"LINEBUF is one PAGE (page-aligned, ≤ 256 B)"*), `:808`
-(*"PAGE-ALIGNED base and ≤ 256 bytes — NOT ≤ 96"*), `:1973`, `:3182`
-(*"PAGE-ALIGNED at `$E600` so the read…"*), and `save.asm`:376. **No assembler
+`basic/sysvars.inc@49bcb50:796` (*"LINEBUF is one PAGE (page-aligned, ≤ 256 B)"*), `basic/sysvars.inc@49bcb50:808`
+(*"PAGE-ALIGNED base and ≤ 256 bytes — NOT ≤ 96"*), `basic/sysvars.inc@49bcb50:1973`, `basic/sysvars.inc@49bcb50:3182`
+(*"PAGE-ALIGNED at `$E600` so the read…"*), and `save.asm cas_wbyte`. **No assembler
 assert enforces any of them, and no tool checks alignment.** Each comment states a
 constraint the next edit to that address can silently break, and the comment is
 the only thing standing between the constraint and a landmine.
@@ -1295,13 +1295,13 @@ because nothing re-read it after the tool landed.
 
 ## 2ao. Tranche 43 — the same pattern, a third time
 
-**Hardcoded page-0 entries — LIVE, exact.** `subrom_inttest.py`:19 `ld ix,$0049`;
-`graphics_floor.py`:16 `ld ix,$0058` **and** `:76` the same address as **raw
+**Hardcoded page-0 entries — LIVE, exact.** `subrom_inttest.py`:19 `ld ix,$0049`; <!-- NOT-A-CITATION: both files since removed -->
+`graphics_floor.py`:16 `ld ix,$0058` **and** `:76` the same address as **raw <!-- NOT-A-CITATION -->
 opcode bytes** `0xDD, 0x21, 0x58, 0x00`. 🎯 The raw-byte copy is the worse half:
 a change to `SUBROM_IDX_GRAPHICS` would be caught by nothing and would not even
 **look** like an address to a reader scanning for one.
 
-**Identical `SCAN_DIRS` — LIVE, exact.** `check_probe_preflight.py`:43 still
+**Identical `SCAN_DIRS` — LIVE, exact.** `check_probe_preflight.py SCAN_DIRS` still
 carries the **hand-listed** `SCAN_DIRS = ("probes", "tools", "tests")`.
 `check_probe_injectors.py` has **no such constant** — D-INJJUDGE replaced its
 hand-list with a derived denominator and now names the three directories only in
@@ -1340,8 +1340,8 @@ source. **A number is stable exactly when nothing a human edits can reach it.**
 That is a usable rule for reading the rest of the list: a figure about generated
 output can be quoted; a figure about source must be re-run.
 
-**Raw-byte class recall — LIVE.** `audit_citations.py`:58 still carries *"Recall
-against the class is 1 of 20 and the check says so"*, with `:263`/`:266`
+**Raw-byte class recall — LIVE.** `tools/audit_citations.py@81f4b28:58` still carries *"Recall
+against the class is 1 of 20 and the check says so"*, with `tools/audit_citations.py@81f4b28:263`/`tools/audit_citations.py@81f4b28:266`
 recording the two variants declined for **0 recall and 26 affirmative false
 positives over 278 files**. 🎯 That is the **fifth** gate found stating its own
 limit in its own source — the tranche-29 pattern holds across the whole `tools/`
@@ -1349,8 +1349,8 @@ directory.
 
 ## 2aq. Tranche 45 — two items that are decisions, not tasks
 
-**Both check-5 allowlist entries — LIVE.** `latch_check.py` (:22) and
-`omsx_repl.py` (:24) are both present with their full adjudication, and the second
+**Both check-5 allowlist entries — LIVE.** `latch_check.py` (`probes/lib/latch_check.py@14e9762:22`) and
+`omsx_repl.py` (`probes/lib/omsx_repl.py@14e9762:24`) are both present with their full adjudication, and the second
 says outright:
 
 > Flagged for the human paper trail … **a judgement `docs/clean-room-audit.md`
@@ -1368,7 +1368,7 @@ coverage trade, a spec sign-off, a stated instrument limit, and a past event who
 evidence was discarded. **None can be advanced by re-running anything**, and all
 six read identically to real work on a `- [ ]` list.
 
-🟢 **AND THE SECOND ITEM'S CITATION IS EXACT.** `:423` lands precisely on the
+🟢 **AND THE SECOND ITEM'S CITATION IS EXACT.** `cinl_done` lands precisely on the
 header it names. Tranche 38 measured a 47 % semantic rate and tranche 39 showed
 that figure is itself an under-estimate; this is a clean counter-example. **The
 citation class contains both failures and successes**, which is exactly why the
@@ -1382,7 +1382,7 @@ honest output was a bracket rather than a single rate.
 > D-INJSINK, D-ROMJUDGE, D-DSKJUDGE, D-CITEJUDGE, D-DOCJUDGE, …)
 
 🔴 **`lof-acceptance` IS NOT IN THE BATTERY.** It is a real target
-(`Makefile`:1736, `.PHONY` at :2785) but it is **not** in `run_gates.py`'s `GATES`
+(`Makefile@deaf9b7:1736`, `.PHONY` at `Makefile@deaf9b7:2785`) but it is **not** in `run_gates.py`'s `GATES`
 list, so `make gates` never runs it. Those eight slices ran the battery; the
 battery does not include this gate.
 
@@ -1453,8 +1453,8 @@ divergences buried in `- [x]` blocks (§1.2)**: same defect — stale text — o
 consequences, and the entire difference is whether the staleness is **declared
 where it is read**.
 
-**Inline decoded form — LIVE, undecidable by proof.** `audit_citations.py`:50
-records that the general raw-byte class is *"UNDECIDABLE from text"*, and :384
+**Inline decoded form — LIVE, undecidable by proof.** `tools/audit_citations.py@27c1565:50`
+records that the general raw-byte class is *"UNDECIDABLE from text"*, and `tools/audit_citations.py@27c1565:384`
 that it is *"still undecidable, **by proof** rather than by threshold"*.
 
 🎯 **A hole proven unclosable by the available instrument is not a task either —
@@ -1464,7 +1464,7 @@ instrument limit and a past event whose evidence was discarded.
 
 ## 2au. Tranche 49 — the same sentence, sound for one gate and void for another
 
-**`FCH_MODES` 7/8 — LIVE, exact.** `fch_mode_class` (`expr.asm`:1163) classifies
+**`FCH_MODES` 7/8 — LIVE, exact.** `fch_mode_class` (`expr.asm`) classifies
 by `FCH_MODES[E] < LPT_MODE`, so modes 7/8 take the device arm **by
 construction** — exactly the inference the item flags, with no CF-3300
 measurement behind it.
@@ -1492,28 +1492,28 @@ output. **None** if the [span is absent]"*, with `return None` on both the
 raw-is-None and echo-not-found paths.
 
 🔴 **AND THE ITEM CITES `probes/lib/omsx_repl.py _run_batch`. THE FUNCTION IS AT
-`:1765` — 553 LINES OF DRIFT**, the largest measured anywhere in this sweep
+`result_span_after_echo` — 553 LINES OF DRIFT**, the largest measured anywhere in this sweep
 (previous worst: 273, `basic/cload.asm`'s `dpl_nf`).
 
-🎯 **AND `:1212` IS NOT EMPTY.** It holds settle-instrument regex parsing —
+🎯 **AND `_run_batch` IS NOT EMPTY.** It holds settle-instrument regex parsing —
 unrelated code that a reader following the citation lands in and tries to make
 sense of. **A citation that points at nothing is a dead end; one that points at
 the wrong live code is a trap**, and both count identically under tranche 28's
 structural walk, which only asked whether the line exists.
 
 **`VALTYP` reads `$FF` at cold boot — NOT A TASK.** Cause measured (D-VALTYP), fix
-priced at 3 B and **declined**; `sysvars.inc`:1400-1407 documents VALTYP as an
+priced at 3 B and **declined**; `basic/sysvars.inc@ff19401:1400-1407` documents VALTYP as an
 own-design **transient** whose value at any moment is not a contract. 🎯 The
 **eighth** not-a-task item — a decision already taken, sitting on the list in the
 same shape as unfinished work.
 
 ## 2aw. Tranche 51 — an item unfalsifiable by the instrument it criticises
 
-**`err_verify` / `brk_msg` — LIVE.** Both still in `basic/`: `cload.asm`:664 and
-`program.asm`:658. 🎯 The **ninth** not-a-task item — D-MSGMIGRATE *"measured both
+**`err_verify` / `brk_msg` — LIVE.** Both still in `basic/`: `cload.asm err_verify` and
+`basic/program.asm@975f6b7:658`. 🎯 The **ninth** not-a-task item — D-MSGMIGRATE *"measured both
 and declined both"*, so the state is unchanged because a **decision** was taken,
 not because work is outstanding. (Its citation of `sub2/tapeprog.asm ctp_done` for `err_verify`
-is one of the drifts tranche 38 counted; the label is at `:664`.)
+is one of the drifts tranche 38 counted; the label is at `err_verify`.)
 
 **An indirect reacher cannot be enumerated by naming the callee — LIVE.** Today's
 direct-call denominator: **15** `(jp|call|jr) … print_msg` reachers across
@@ -1536,7 +1536,7 @@ lesson the project has already learned elsewhere.
 ## 2ax. Tranche 52 — the battery gap starts reclassifying items
 
 **`--say` un-gated — LIVE, and worse than filed.** `lnblank-say-acceptance` **is**
-a make target (`Makefile`:1439), **is** in `.PHONY` (:2760), and is **not** in
+a make target (`Makefile@f55cf7f:1439`), **is** in `.PHONY` (`Makefile@f55cf7f:2760`), and is **not** in
 `run_gates.py`'s `GATES` list.
 
 🔴 **THE ITEM SAYS THE SURFACE IS UN-GATED OUTSIDE ONE FILTER. THE MEASUREMENT
@@ -1616,8 +1616,8 @@ matters. Two readers, two different wrong questions, same gate.
 ## 2ba. Tranche 55 — an item that caught the person auditing it
 
 **The `[...]` readout family — LIVE.** The **defended** readers exist and are
-shared: `omsx_repl.py`'s `result_span` (:1725) and `result_span_after_echo`
-(:1765), the latter written specifically so *"an aborted case's echoed `[` is not
+shared: `omsx_repl.py`'s `result_span` and `result_span_after_echo`
+(`result_span_after_echo`), the latter written specifically so *"an aborted case's echoed `[` is not
 misread as printed output"*. Meanwhile **8 scratch probes carry their own bracket
 reader** and inherit none of that defence.
 
@@ -1636,7 +1636,7 @@ probe starts by copying another scratch probe. Nothing pushes the defence outwar
 it has to be reached for.
 
 **Two type-code namespaces — LIVE**, in the source's own words:
-`sysvars.inc`:3601 — *"`DEFTBL_STR equ 1` sentinel below reads like an own-design
+`basic/sysvars.inc@a7d5fdc:3601` — *"`DEFTBL_STR equ 1` sentinel below reads like an own-design
 0/1"*. The three crossing sites were fixed by D-DEFSTR; the namespaces are still
 unmerged and still collide on `1`.
 
@@ -1760,7 +1760,7 @@ residuals** — and the three fail in three *different* ways:
 
 | block | what the screen matched | what it actually was |
 |---|---|---|
-| sub-ROM walls | *"HAVE NO GATED READOUT"* | the **headline describing the original problem**, now closed — `check_sub_walls.py` runs at `Makefile`:328 inside `basic-reloc`, which ran green today |
+| sub-ROM walls | *"HAVE NO GATED READOUT"* | the **headline describing the original problem**, now closed — `check_sub_walls.py` runs at `Makefile@3cd0afc:328` inside `basic-reloc`, which ran green today |
 | `fat-error` NAME control | *"THAT case prints NOT MEASURED"* | the **fix's own behaviour** |
 | `CLEAR 200,` | *"UNMEASURED… an APPARATUS gap"* | a claim **quoted inside a rebuttal** (*"It is not."*) |
 

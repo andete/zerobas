@@ -1,7 +1,7 @@
 - [x] 🔴 **D-TODOSWEEP'S OWN ELEVEN PROBES RE-IMPLEMENT THE `[...]` READER, WHICH
       IS THE TRAP THE ITEM BELOW DESCRIBES.** Filed 2026-08-26 by D-TODOSWEEP
       tranche 55, against itself. `probes/lib/omsx_repl.py` ships
-      `result_span_after_echo` (:1765) specifically so *"an aborted case's echoed
+      `result_span_after_echo` specifically so *"an aborted case's echoed
       `[` is not misread as printed output"* — and
       `scratchpad/sweep_tranche{1,11,12,16,17}.py`,
       `scratchpad/{citepaths,patchfresh}_falsify.py` and

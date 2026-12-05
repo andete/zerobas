@@ -9,7 +9,7 @@ references unanimous on all 11, 4 DIFF → 0, +2 B.**
 `scratchpad/playop_probe.py` (`playop_base.out`, `playop_after.out`).
 Predictions pinned in `playop_predictions.md` before the probe ran once.
 
-Closes `TODO.md`:1711, filed 2026-08-22 by D-DUPSPAN §6.3 — the last open member
+Closes `TODO.md@8bc614e:1711`, filed 2026-08-22 by D-DUPSPAN §6.3 — the last open member
 of THE GENERIC ERROR-LAYER SEAM's missing-operand half.
 
 ---
@@ -42,10 +42,10 @@ instructions, and the rows are seven:
 
 | site | test | first voice | subsequent voice |
 |---|---|---|---|
-| `:42` | `or a` | `PLAY` → **24** | `PLAY"A",` → **24** |
-| `:44` | `cp COLON` | `PLAY:PRINT1` → **24** | `PLAY"A",:PRINT1` → **24** |
-| `:46` | `cp ','` | `PLAY,"E"` → **2** | `PLAY"A",,"C"` → **2** |
-| `:73` | `cp 3` | — | `PLAY"A","B","C","D"` → **2** |
+| `ex_play` | `or a` | `PLAY` → **24** | `PLAY"A",` → **24** |
+| `ex_play` | `cp COLON` | `PLAY:PRINT1` → **24** | `PLAY"A",:PRINT1` → **24** |
+| `pl_voice` | `cp ','` | `PLAY,"E"` → **2** | `PLAY"A",,"C"` → **2** |
+| `pl_voice` | `cp 3` | — | `PLAY"A","B","C","D"` → **2** |
 
 **Both entry conditions answer the same way at every site**, so the filing's
 conclusion holds — but that is a *result*, not something the instruction count
@@ -116,5 +116,5 @@ slice to reach for it will have its own count.
   first. Named, not covered.
 * The `PLAY(n)` **function** (background-queue query) remains unimplemented and
   is a separate open item.
-* Voice counts beyond four are not swept; `:73` is `cp 3`, so a fifth behaves as
+* Voice counts beyond four are not swept; `pl_voice` is `cp 3`, so a fifth behaves as
   the fourth by construction, not by measurement.

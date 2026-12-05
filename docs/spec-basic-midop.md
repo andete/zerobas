@@ -65,7 +65,7 @@ lets `check_expr_errors` decide — a deferred FPERR aborts with its own code (2
 via `ev_f_missop`), a clean parse means a real numeric RHS (13), and the `$DD`
 landmark means nothing parsed (2).
 
-`basic/files.asm`:724 already records that **a third entry point costs zero
+`basic/files.asm dev_crt` already records that **a third entry point costs zero
 bytes**: *"`els_typecheck` and `elas_typecheck` each pop their own saved word and
 fall into it"*. MID$ is the fourth, popping `[n][m]`:
 
@@ -89,9 +89,9 @@ failed every knife for the wrong reason.
 
 ## 4. 🔴 TWO RECORDS DISAGREE ON WHETHER THE POPS ARE NEEDED
 
-`files.asm`:732 says `raise_error`'s own `ld sp,(SAVSTK)` discards whatever is
-left, and the code agrees — the trap arm resets SP at `interp.asm`:1022, the
-abort arm through `fre_abort_low` (`interp.asm`:1731, citing `4d35b6d` /
+`files.asm dev_crt` says `raise_error`'s own `ld sp,(SAVSTK)` discards whatever is
+left, and the code agrees — the trap arm resets SP at `interp.asm raise_error_hl`, the
+abort arm through `fre_abort_low` (`basic/interp.asm@52f81fc:1731`, citing `4d35b6d` /
 `docs/spec-basic-abort-depth.md`). The `abort-chain-returns-into-caller` note
 says the opposite, and **predates that fix**.
 
@@ -99,7 +99,7 @@ says the opposite, and **predates that fix**.
 costs 2 B, so the fix did not bet a stack on which record is current.
 
 🎯 **AND K-MD2 SETTLED IT: DELETING BOTH POPS MOVES NOTHING — 0 rows of 9.**
-`raise_error` **does** reset SP from `SAVSTK` on both arms; `files.asm`:732 is
+`raise_error` **does** reset SP from `SAVSTK` on both arms; `files.asm dev_crt` is
 right and the `abort-chain-returns-into-caller` note is **stale on this point**
 (it describes the tree before `4d35b6d`). That note has been corrected.
 

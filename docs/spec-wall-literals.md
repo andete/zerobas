@@ -106,7 +106,7 @@ Measured on a VG-8020 with the ceiling moved (`CLEAR 200,&HD000` vs `&HC000`),
 [`basic/sysvars.inc CAS_IN_MODE`](../basic/sysvars.inc) and
 [`docs/sysvar-rehoming-decisions.md "❌ REJECT-GROUP — two, and the group argument is the whole reason"`](sysvar-rehoming-decisions.md) both
 name `MEMSIZ $F672` / `STKTOP $F674` / `FRETOP $F69B`, and
-[`:918`](../basic/sysvars.inc) gives the chain `… ARYTAB $F6C4 <= STREND $F6C6`.
+[`basic/sysvars.inc@5ed2347:918`](../basic/sysvars.inc) gives the chain `… ARYTAB $F6C4 <= STREND $F6C6`.
 Nothing compared the probe's copies to them. The probe's own prose block
 disagreed even with the code beside it — it said `STREND $F692` above
 `STREND = 0xF693`.
@@ -144,9 +144,9 @@ wide, while its own comment says `(2)`. Three downstream rows inherited it.
 | `GFX_SARGN` | `$E41E` | `$E41C` |
 | `GFX_SFLAGS` | `$E41F` | `$E41D` |
 
-And [`:2615`](../basic/sysvars.inc) told a reader siting a host buffer that
+And [`basic/sysvars.inc@5ed2347:2615`](../basic/sysvars.inc) told a reader siting a host buffer that
 basic-core RAM "tops out at STRSCR `$E360..$E380`" — **wrong twice**: `STRSCR` is
-`$E26D..$E36D` per [`:1481`](../basic/sysvars.inc) *in the same file*, and it
+`$E26D..$E36D` per [`basic/sysvars.inc@5ed2347:1481`](../basic/sysvars.inc) *in the same file*, and it
 is not the top; the `GFX_PSTK`/`GFX_D*` block above runs to `$E55F`, 512 B higher.
 The real cap is `$E560`, and it is build-enforced (`IF GFX_G8V + 2 > $E560`).
 Another [[two-sections-of-one-doc-disagreed]].

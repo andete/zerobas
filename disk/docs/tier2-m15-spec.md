@@ -236,7 +236,7 @@ falsify-first-build gate the spec already called for (§7.1: sign-off before ANY
 
 **The entire §§3–7 wa_seg / `$F365` / page-1-paging investigation was chasing a red herring.**
 The func-9 output routine ours calls is **`RES_PRINT` at `$F1C9`, which is OUR OWN clean-room
-routine** (`res_print_tmpl`, [init.asm](../init.asm):609), and its own source comment already
+routine** (`res_print_tmpl`, [disk/init.asm@84080a4:609](../init.asm)), and its own source comment already
 states the bug: *"Our first cut CONSUMES the string (advance DE past it) and returns; it does not
 yet emit the characters."*
 
@@ -266,9 +266,9 @@ its string. Same class as the M10 CONOUT gap and the M13 CONIN gap: a console pa
 wired to `conout_body`.
 
 ### 9.2 The fix (approach A, now unambiguous) — emit each char via `conout_body`
-Make `res_print_tmpl` call our existing, proven CONOUT (`conout_body`, [runtime.asm](../runtime.asm):91,
+Make `res_print_tmpl` call our existing, proven CONOUT (`conout_body`, [runtime.asm conout_body](../runtime.asm),
 the `$5454` body func-2 already uses) for every char before the `$` terminator — exactly as
-`conin_line_body` already echoes via `conout_body` ([runtime.asm](../runtime.asm):165). Shape:
+`conin_line_body` already echoes via `conout_body` ([runtime.asm cinl_store](../runtime.asm)). Shape:
 
 ```
 res_print_tmpl:

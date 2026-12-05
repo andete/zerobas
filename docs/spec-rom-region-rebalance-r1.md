@@ -80,9 +80,9 @@ slice must not violate:
    none of them. Nothing sub-side can be reading the block at all.
 3. **Every reader is already main page 1** — `err_msgtab`
    ([`basic/missing.asm err_msgtab`](../basic/missing.asm),
-   [`:949`](../basic/interp.asm)), `dl_overflow`
+   [`basic/interp.asm@860d1bc:949`](../basic/interp.asm)), `dl_overflow`
    ([`program.asm dl_overflow`](../basic/program.asm),
-   [`:118`](../basic/program.asm)), and files.asm's six OPEN reject sites. A
+   [`dl_overflow`](../basic/program.asm)), and files.asm's six OPEN reject sites. A
    page-0 tenant would still reach it (main page 1 stays mapped during a page-0
    call), so the move is strictly safer than the status quo, not merely neutral.
 

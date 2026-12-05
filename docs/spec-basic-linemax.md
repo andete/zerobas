@@ -46,7 +46,7 @@ measured reference ceiling. Both readers are unchanged in *shape*:
 
 **The one-page trick survives and is not the obstacle the item assumed.** That
 compare, and `read_line`'s backspace `cp LINEBUF & $FF`, and console INPUT's
-`ld h,high LINEBUF` ([`input.asm inpc_more_input`](../basic/input.asm)/[`:258`](../basic/input.asm)),
+`ld h,high LINEBUF` ([`input.asm inpc_more_input`](../basic/input.asm)/[`inpc_more_input`](../basic/input.asm)),
 are all correct for **any** `LINEBUF` at a page base with `LINEMAX ≤ 256`.
 `$BB00 + 254 = $BBFE` is one page. The constraint is *page-aligned base, ≤ 256
 bytes* — not ≤ 96. No reader logic changes.

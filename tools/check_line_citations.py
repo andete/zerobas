@@ -18,6 +18,15 @@ a file and a STABLE ANCHOR instead:
 
 RED = a line citation `<file>.<ext>:<n>` (or `:<n>-<m>`, or an `.ext#L<n>` link fragment)
 where <file> names a tracked file of this repo, in a tracked file that is not exempt.
+Two further shapes are caught, because a line number rots the same way when it is written
+differently:
+
+    a wrapped file name    `str-engine.asm`:988   "x.py":34   [init.asm](../init.asm):609   NOT-A-CITATION
+    a bare fragment        `:470` in `ev_f`       `ev_f` (`:470`)       , :34   NOT-A-CITATION
+                           a `:<n>` of two or more digits that is not glued to a word, in
+                           markdown (any line) and in COMMENT text of .py .asm .inc .sh .tcl
+                           and Makefile (a Python slice `[:12]`, a time `12:34`, a dict
+                           `{a:12}`, an `ERR 5:20` and a pinned `@sha:120` are not matched)
 
 EXEMPT: `scratchpad/` and `todo/history/` (records: what was true when written),
 `docs/TODO-done.md` (the frozen archive), any line carrying `NOT-A-CITATION` (a test vector or
@@ -47,6 +56,39 @@ EXT = r"(?:asm|inc|py|md|txt|tcl|sh)"
 # `x.asm@abc1234:5` never matches: after the extension the next char must be `:` or `#L`.
 CITE = re.compile(r"(?<![\w@.-])((?:[\w.-]+/)*(?:[\w-]+\.%s|Makefile))"
                   r"(?::(\d+)(?:-(\d+))?|#L(\d+))(?![\w])" % EXT)
+
+
+# a file name wrapped in a backtick / quote / link before the colon: `x.asm`:5  "x.py":5  [x.md](u):5  [x.md]:5
+WRAPPED = re.compile(r"(?<![\w@.-])((?:[\w.-]+/)*(?:[\w-]+\.%s|Makefile))"
+                     r"(?:[`\"']|\]\([^)\s]*\)|\])\s?:(\d+)(?:[-\u2013](\d+))?(?![\w])" % EXT)
+# a bare `:<n>` (two or more digits) standing alone; `[:12]`, `12:34`, `{a:12}`, `x@sha:12` all have a glued char before
+BARE = re.compile(r"(?<![\w.@#:/\]\[)$\"'])~?:(\d{2,5})(?:[-\u2013]\d+)?(?![\w:])")
+COMMENT_EXT = (".py", ".asm", ".inc", ".sh", ".tcl")
+
+
+def comment_text(f, text):
+    """-> {lineno: comment text} for a code file (only comment and docstring text is scanned)."""
+    out = {}
+    lines = text.split("\n")
+    if f.endswith(".py"):
+        import io
+        import tokenize
+        try:
+            for tok in tokenize.generate_tokens(io.StringIO(text).readline):
+                if tok.type == tokenize.COMMENT:
+                    out[tok.start[0]] = tok.string
+                elif tok.type == tokenize.STRING and tok.string.lstrip("rbfuRBFU")[:3] in ('"""', "'''"):
+                    for k, part in enumerate(tok.string.split("\n")):
+                        out[tok.start[0] + k] = part
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            pass
+        return out
+    mark = "#" if (f.endswith((".sh", ".tcl")) or os.path.basename(f) == "Makefile") else ";"
+    for n, line in enumerate(lines, 1):
+        i = line.find(mark)
+        if i >= 0:
+            out[n] = line[i:]
+    return out
 
 
 def tracked():
@@ -80,7 +122,14 @@ def scan(files, root=ROOT):
             continue
         if ":" not in text and "#L" not in text:
             continue
-        for n, line in enumerate(text.split("\n"), 1):
+        lines = text.split("\n")
+        if f.endswith(".md"):
+            bare_lines = {n: line for n, line in enumerate(lines, 1)}
+        elif f.endswith(COMMENT_EXT) or os.path.basename(f) == "Makefile":
+            bare_lines = comment_text(f, text)
+        else:
+            bare_lines = {}
+        for n, line in enumerate(lines, 1):
             if NOCITE in line:
                 continue
             for m in CITE.finditer(line):
@@ -88,6 +137,16 @@ def scan(files, root=ROOT):
                 if pre and not pre[-1].isspace() and "://" in pre.rsplit(None, 1)[-1]:
                     continue                       # a URL path, not a repo path
                 if is_repo_file(m.group(1), by_base, files):
+                    out.append((f, n, m.group(0)))
+            for m in WRAPPED.finditer(line):
+                pre = line[:m.start()]
+                if pre and not pre[-1].isspace() and "://" in pre.rsplit(None, 1)[-1]:
+                    continue
+                if is_repo_file(m.group(1), by_base, files):
+                    out.append((f, n, m.group(0)))
+            btext = bare_lines.get(n)
+            if btext:
+                for m in BARE.finditer(btext):
                     out.append((f, n, m.group(0)))
     return out
 
@@ -137,6 +196,42 @@ def selftest():
         ("A10 a URL path passes", not any(f == "docs/url.md" for f, _ in hit)),
         ("A11 docs/TODO-done.md (frozen archive) is exempt", not any(f == "docs/TODO-done.md" for f, _ in hit)),
         ("A12 exactly the three planted offences, nothing else", len(got) == 3),
+    ]
+    # the wrapped-file and bare-fragment shapes, each on its own file so an arm names its subject
+    put("docs/w_tick.md", "see `x.asm`:2 here\n")                                            # NOT-A-CITATION
+    put("docs/w_quote.md", 'see "x.asm":2 here\n')                                           # NOT-A-CITATION
+    put("docs/w_link.md", "see [x.asm](../basic/x.asm):2 here\n")                           # NOT-A-CITATION
+    put("docs/w_range.md", "see `basic/x.asm`:1-2 here\n")                                  # NOT-A-CITATION
+    put("docs/b_md.md", "the site `:470` in `ev_f`, and :34\n")                             # NOT-A-CITATION
+    put("docs/b_asm.asm", "        ret             ; :470 site keeps it\n        nop\n")   # NOT-A-CITATION
+    put("docs/b_py.py", "x = 1  # see :470 for the rest\n")                                 # NOT-A-CITATION
+    put("docs/b_doc.py", 'def f():\n    """the site at :470 matters"""\n    return 0\n')   # NOT-A-CITATION
+    put("docs/b_mk.sh", "echo hi  # the :470 arm\n")                                        # NOT-A-CITATION
+    put("docs/f_slice.py", "a = b[:12]\nd = {1:12}\nq = {'k':12}\ns = f\"{x}:{n}\"\n")
+    put("docs/f_comment.py", "a = b[:12]  # a[:12] slice, a {k:12} dict, 12:34 time, ERR 5:20\n")
+    put("docs/f_md.md", "at 12:34 the slice `a[:12]` and `{k:12}` and ERR 5:20 and `x.asm@abc1234:120`\n"
+                        "a lone colon : and `:name` and `:<n>` and a one-digit :5\n")
+    put("docs/f_marked.md", "the site `:470` here " + NOCITE + "\n")
+    put("scratchpad/b_rec.md", "the record says `:470` and `x.asm`:2\n")                    # NOT-A-CITATION
+    shapes = ["docs/w_tick.md", "docs/w_quote.md", "docs/w_link.md", "docs/w_range.md", "docs/b_md.md",
+              "docs/b_asm.asm", "docs/b_py.py", "docs/b_doc.py", "docs/b_mk.sh", "docs/f_slice.py",
+              "docs/f_comment.py", "docs/f_md.md", "docs/f_marked.md", "scratchpad/b_rec.md", "basic/x.asm"]
+    got2 = {f for f, _, _ in scan(shapes, root=d)}
+    arms += [
+        ("B1 a backticked file then `:n` is RED", "docs/w_tick.md" in got2),
+        ("B2 a double-quoted file then `:n` is RED", "docs/w_quote.md" in got2),
+        ("B3 a markdown link then `:n` is RED", "docs/w_link.md" in got2),
+        ("B4 a backticked path with a range is RED", "docs/w_range.md" in got2),
+        ("B5 a bare `:470` / `, :34` in markdown is RED", "docs/b_md.md" in got2),
+        ("B6 a bare `:470` in an asm comment is RED", "docs/b_asm.asm" in got2),
+        ("B7 a bare `:470` in a python comment is RED", "docs/b_py.py" in got2),
+        ("B8 a bare `:470` in a python docstring is RED", "docs/b_doc.py" in got2),
+        ("B9 a bare `:470` in a shell comment is RED", "docs/b_mk.sh" in got2),
+        ("B10 python code `b[:12]`, `{1:12}`, `{'k':12}`, f-string is green", "docs/f_slice.py" not in got2),
+        ("B11 a comment holding a slice / dict / time / ERR n:m is green", "docs/f_comment.py" not in got2),
+        ("B12 markdown time, slice, dict, ERR n:m, pinned @sha:n, lone colon is green", "docs/f_md.md" not in got2),
+        ("B13 a NOT-A-CITATION bare line is green", "docs/f_marked.md" not in got2),
+        ("B14 a bare fragment in scratchpad/ is exempt", "scratchpad/b_rec.md" not in got2),
     ]
     bad = [a for a, ok in arms if not ok]
     for a, ok in arms:

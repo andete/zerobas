@@ -296,7 +296,7 @@ main page 1 was mapped and main's bytes ran.
 
 🔴 **AND THIS FALSIFIES A FILED CLAIM THAT IS CURRENTLY BLOCKING A VERB.** Four
 sites say *"DE — a register CALSLT does not preserve"* (`disk/kernel.asm hk_mkfloat`
-and `:2251`, `basic/strvar.asm str_mkf` and `mkf_have`), and `hook_tab` routes `H_MKI` at
+and `hook_tab`, `basic/strvar.asm str_mkf` and `mkf_have`), and `hook_tab` routes `H_MKI` at
 `hk_present` instead of a real disk-side body **because of it**. DE was measured
 preserved on both legs. Correcting those four sites, and revisiting whether
 `MKI$` can now move, is its own slice.

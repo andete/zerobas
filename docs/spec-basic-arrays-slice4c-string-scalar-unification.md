@@ -152,7 +152,7 @@ marks scalar-end/array-base; string scalars simply join the region below it.
 The 4b tenant's `scv_find` ([`sub/arrays.asm scv_find`](../sub/arrays.asm)) and
 `scv_alloc` ([`sub/arrays.asm scv_alloc`](../sub/arrays.asm)) compute stride as raw
 `type+3` ([`sub/arrays.asm scv_alloc`](../sub/arrays.asm) and the `scvf_lp` advance
-`:414-429`). 4c routes both through **`elsize_from_type`** so a type-1 entry strides by
+`sub/arrays.asm@047d2d6:414-429`). 4c routes both through **`elsize_from_type`** so a type-1 entry strides by
 6 not 4. Because `elsize_from_type` is identity for numerics, **numeric behaviour is
 byte-for-byte unchanged**; the map is already a co-resident in-page sibling
 (`ary_stride`/`ary_alloc` already call it), preserves the registers the stride loop

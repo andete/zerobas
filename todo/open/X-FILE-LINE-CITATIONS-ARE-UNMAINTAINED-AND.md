@@ -79,9 +79,9 @@
       `docs/spec-basic-deftbl-strcode.md`'s anchor, because a drifted line number
       contains no symbol. Found only by reading the cited line.
       🔴 **AND THE RE-ANCHORING ITSELF DRIFTED, INSIDE ONE COMMIT.** `0936943`
-      corrected that anchor `:66` -> `:86` from a grep taken BEFORE its own
+      corrected that anchor `:66` -> `:86` from a grep taken BEFORE its own <!-- NOT-A-CITATION -->
       `sub/deftype.asm` header edit, which shifted the target by one; the write is
-      at `:87`. **Re-read an anchor AFTER the last edit to the file it points
+      at `:87`. **Re-read an anchor AFTER the last edit to the file it points <!-- NOT-A-CITATION -->
       into, not before.** Both anchors in that sentence are corrected now.
       **Options, priced, none taken**: (a) do nothing, accept prose-only anchors
       as approximate — free, and honest only if the docs say so; (b) drop line

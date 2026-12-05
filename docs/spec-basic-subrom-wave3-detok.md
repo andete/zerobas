@@ -70,7 +70,7 @@ whole line detokenised into a ≤512 B buffer, drained once.
 
 `detok_dec` / `detok_hex16` / `detok_oct16` already build their **full** text into
 `NUMBUF` and only touch I/O via a terminal `jp print_string`
-([`basic/list.asm@78ffc19:326`](../basic/list.asm), `:345`, `:400`). Reshaping them = replace
+(the last line of each, now in [`basic/detok.inc`](../basic/detok.inc)). Reshaping them = replace
 that terminal drain with a **`NUMBUF`→`DETOKBUF` append**. They are already
 buffer-shaped; only `dt_*`/`detok_op`/`detok_kw*`'s direct `pchar` calls become
 `DETOKBUF` appends.

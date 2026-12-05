@@ -207,7 +207,7 @@ are **page 1**, which **was 2 B free on 2026-08-23** at `051630f`
   tried first and measured wrong. A deferred FPERR changes which error wins
   there — and for `A$=` / `A$=+` the references say the new answer (24) is the
   **right** one, so this is a row to re-measure, not a reason to stop.
-* `basic/str-engine.asm` has backtracking `jp ev_f_err` sites (`:544`, `:579`)
+* `basic/str-engine.asm` has backtracking `jp ev_f_err` sites (`ev_ff_strnum`, `ev_str_arg`)
   whose comments already note that the bare form *"set only ERRMARK"*. A string
   path that falls through `ev_f_err` **benignly** would be poisoned by a
   deferred error. **This is the one that can sink the design**, and it is
@@ -401,7 +401,7 @@ anything about the rows it was aimed *past*.
 |---|---|---|---|
 | **K-MO1** | `ld e,FPERR_MISSOP` → `ld e,0` (`penderr_set` with A=0 is a no-op) | the **13** closed rows, back to their pre-fix faces | EXACT |
 | **K-MO2** | `db 24` → `db 5` in `fperr_to_err` | the same **13**, now answering `5` | EXACT |
-| **K-MO3** | site `:807` `jp nz,ev_f_err` → `jp nz,ev_f_missop` | **`b.paren` alone**, `0` → `24` | EXACT |
+| **K-MO3** | site `ev_f_paren` `jp nz,ev_f_err` → `jp nz,ev_f_missop` | **`b.paren` alone**, `0` → `24` | EXACT |
 
 ### 12.1 What each one actually established
 
@@ -447,18 +447,18 @@ missing operand**:
 
 | site | what reaches it | correct error |
 |---|---|---|
-| `:556` | `ev_f_var`'s `is_letter` fails — end of line, `:`, a stray operator | **24** ← the subject |
-| `:807` | a parenthesised expression closed by something other than `)` | **2** |
-| `:1095` / `:1116` | `EOF(n)` / `LOF(n)` on a device or cassette channel | — |
-| `:1880` / `:1884` | `VARPTR` with no `(`, or of a non-variable | — |
-| `:2026` / `:2031` | `BASE` with no `(`, or with no closing `)` | — |
+| `ev_f_var` | `ev_f_var`'s `is_letter` fails — end of line, `:`, a stray operator | **24** ← the subject |
+| `ev_f_paren` | a parenthesised expression closed by something other than `)` | **2** |
+| `ev_ff_eof` / `ev_ff_lof` | `EOF(n)` / `LOF(n)` on a device or cassette channel | — |
+| `ev_f_varptr` | `VARPTR` with no `(`, or of a non-variable | — |
+| `ev_f_base` | `BASE` with no `(`, or with no closing `)` | — |
 
 🎯 **`make lineerr-acceptance` FOUND IT — 209 of 210:**
 
     DIFF a.noclose   vg8020=' 2 , 7 , 4 '  cf3300=' 2 , 7 , 4 '  zb=' 24 , 7 , 4 '
 
 `a.noclose` is `LINE (11,12-(20,21)`: the inner `(20,21)` is a parenthesised
-expression closed by a `,`, i.e. site `:807`, and **both references call that
+expression closed by a `,`, i.e. site `ev_f_paren`, and **both references call that
 Syntax error**.
 
 ### 13.1 The instrument this slice built could not have found it
@@ -519,7 +519,7 @@ non-subject rows would read `24` under the wide fix. **Only three did.**
 
 * `b.basenopar` / `b.basenoclose` never reach `ev_f_err` at all — `BASE` is
   descoped and carries its **own inline** `ERRMARK` body, so the
-  `jp nz,ev_f_err` I read at `:2026`/`:2031` is not on the path those statements
+  `jp nz,ev_f_err` I read at `ev_f_varptr`/`ev_f_base` is not on the path those statements
   take.
 * `b.vpnoclose` answers `5`, not `24` — `VARPTR`'s own domain check gets there
   first.
@@ -540,7 +540,7 @@ the same reason the four were wrong — nothing had been measured either way.
 Both survive the narrowing and neither is this slice's doing:
 
 * **`A=(1+2` completes silently on zerobas** (`0`) where both references say
-  Syntax error. Same site as `lineerr-acceptance`'s `a.noclose` (`:807`) but a
+  Syntax error. Same site as `lineerr-acceptance`'s `a.noclose` (`ev_f_paren`) but a
   *different construct*, and here it is **silent** rather than wrongly-coded.
 * **`A=VARPTR(B` answers ERR 5** where both references say ERR 2.
 

@@ -101,11 +101,11 @@ gate — §4, D-6):
 A **pure mirror of S4's `CHR$`/`STR$`**. Each is a 2-byte `$FF <selector>` function
 token; the crunch/LIST wiring is one `kwtable.inc` line each (repack-gated block), and the
 dispatch is one `cp <TOKEN> / jp z,<handler>` case appended to **`str_func_ff`**
-([`basic/str-engine.asm`](../basic/str-engine.asm):385) — the same entry that already
+([`basic/str-engine.asm str_func_ff`](../basic/str-engine.asm)) — the same entry that already
 fields `CHR$`/`STR$`/`LEFT$`/`RIGHT$`/`MID$`. Zero new architecture.
 
 - **`HEX$` / `OCT$`** reuse the **existing** `detok_hex16` / `detok_oct16` formatters
-  ([`basic/list.asm`](../basic/list.asm):330,372) — today they emit an unsigned-16 value
+  ([`basic/list.asm@d96dc67:330/372`](../basic/list.asm)) — today they emit an unsigned-16 value
   via the LIST `pchar` sink for `&H`/`&O` detokenising. Factor each to a small
   "emit into a descriptor" variant (the same move S4 did for `STR$` reusing `pu_fmt_int`):
   allocate a ring temp, evaluate the numeric arg, run the digit loop writing bytes into the
@@ -133,7 +133,7 @@ ring temp and fill `min(n,STRMAX)` copies of the resolved fill byte; read `)`.
 ### 3c. Group C — single-byte token, number-returning: `INSTR` (`$E5`)
 
 `INSTR` returns a **number**, so it belongs in the numeric factor `ev_f`
-([`basic/expr.asm`](../basic/expr.asm):350) — which already dispatches single-byte
+([`basic/expr.asm ev_f`](../basic/expr.asm)) — which already dispatches single-byte
 function tokens `USR`/`VARPTR`/`BASE`. Add a repack-gated `cp INSTR_TOKEN / jp z,ev_f_instr`
 branch right beside them (the lean `ev_f` stays byte-identical — the branch is behind the
 gate). `ev_f_instr`:

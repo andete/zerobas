@@ -401,7 +401,7 @@ il_no:
 ; flags EXACTLY as the open-coded form left them: CF still set on return,
 ; A still the letter, HL still the cursor -- `call`/`ret` touch none of them.
 ; ⚠️ The extra return address costs nothing on the failing path: stmt_error
-; never returns, and both its arms reset SP (the trap arm at :1022, the abort
+; never returns, and both its arms reset SP (the trap arm in raise_error_hl, the abort
 ; arm through fre_abort_low) -- the same fact D-POPRAISE's discard-tails rest on.
 req_letter:
                 call    skip_spaces

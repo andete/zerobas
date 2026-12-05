@@ -86,10 +86,10 @@ file answers ERR 13.
 
 | # | surface | `field.asm` | in scope? |
 |---|---|---|---|
-| 1 | the CHANNEL's `call eval` at `exf_havech` | :246 | **NO** — `ch.str` and `o.chan` are already green on both sides |
-| 2 | the WIDTH's `call eval` at `exf_item` | :270 | **YES** — the subject |
-| 3 | the TARGET's `var_str_type` miss | :286 | **YES** — `t.num`, 0 B (§4.3) |
-| 4 | the running total in `fld_add` | :310 | **NO** — priced and DECLINED, §6.5 |
+| 1 | the CHANNEL's `call eval` at `exf_havech` | `basic/field.asm@79f6bdb:246` | **NO** — `ch.str` and `o.chan` are already green on both sides |
+| 2 | the WIDTH's `call eval` at `exf_item` | `basic/field.asm@79f6bdb:270` | **YES** — the subject |
+| 3 | the TARGET's `var_str_type` miss | `basic/field.asm@79f6bdb:286` | **YES** — `t.num`, 0 B (§4.3) |
+| 4 | the running total in `fld_add` | `basic/field.asm@76685e9:310` | **NO** — priced and DECLINED, §6.5 |
 
 ⚠️ Surface 1 is **not** left alone on faith: `ch.str` (`FIELD#N$,10 AS A$`)
 reads `Type mismatch` on **both** sides and `o.chan` (`FIELD#2,N$ AS A$`) reads

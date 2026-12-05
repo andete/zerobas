@@ -25,7 +25,7 @@ with `SH_OP` already set.
 ## 2. 🔴 I NAMED THE SITES FROM NEARBY PROSE, AND ONE OF THEM WENT UNWITNESSED
 
 The sweep reports **line numbers**. I read each verb off the surrounding
-comments and wrote *"SPACE$ (:733)"*. **`:733` is CHR$.** SPACE$ is 579 lines
+comments and wrote *"SPACE$ (:733)"*. **`:733` is CHR$.** SPACE$ is 579 lines <!-- NOT-A-CITATION -->
 further down.
 
 The row set therefore looked complete — one row per site, four sites — while
@@ -34,7 +34,7 @@ The row set therefore looked complete — one row per site, four sites — while
 🎯 **THE KNIFE IS WHAT SAID SO, AND ONLY BECAUSE ITS PREDICTION WAS SPECIFIC.**
 K-N4B (drop the `SH_OP` store from the second entry) should move exactly the
 rows whose sites enter *there*. It moved **five**: SPACE$ ×2 and the three radix
-rows — and none of them was the row I believed covered `:733`. A knife predicted
+rows — and none of them was the row I believed covered `:733`. A knife predicted <!-- NOT-A-CITATION -->
 only as *"some rows will move"* would have passed and taught nothing.
 
 With CHR$ rows added: K-N4A moves all **10** subject rows; K-N4B moves exactly

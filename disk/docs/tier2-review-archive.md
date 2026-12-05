@@ -1705,7 +1705,7 @@ is a red herring — this retroactively explains §7.3's negative build. · **Re
 1.08\r\n\r\n$` via reader PC **$F1C9 = RES_PRINT = our own `res_print_tmpl`** (stock reads via $F1CC,
 its +3 equivalent, NOT decoded). Ours traverses the whole string and emits nothing — matching M14
 (CHPUT gets 0 func-9 chars). · **Confirmed from OUR OWN SOURCE (no stock decode):** `res_print_tmpl`
-([init.asm] :609) is straight-line `ld a,(de)/inc de/cp '$'/ret z/jr` with NO CHPUT/CONOUT call — and
+([init.asm]) is straight-line `ld a,(de)/inc de/cp '$'/ret z/jr` with NO CHPUT/CONOUT call — and
 its own comment says *"Our first cut CONSUMES the string … it does not yet emit the characters."* So
 §7.2's "caller is NOT RES_PRINT" was wrong (reasoned from return addr $D88E; the actual consumer is
 $F1C9). · **Fix (approach A, spec §9.2):** add `push de / ld e,a / call conout_body / pop de` before

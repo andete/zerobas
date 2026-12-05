@@ -139,10 +139,10 @@ purpose-built probe's denominator does not describe.
 
 ## 6. The seam is closed
 
-Four members, all measured, all shipped: SWAP (−23 B), PAINT `:798` (−8 B),
-SPRITE `:1250` (−8 B), CIRCLE `cpt_asp_done` (−5 B). Every one was a delete of a
+Four members, all measured, all shipped: SWAP (−23 B), PAINT `ep_b_dom` (−8 B),
+SPRITE `pspr_pattern` (−8 B), CIRCLE `cpt_asp_done` (−5 B). Every one was a delete of a
 bespoke trailing-token check whose job the statement boundary already does; every
 one also fixed an ordering bug (side-effect-then-raise). The classifier's KEEP
-verdicts (PAINT `:748`, SPRITE `:1203`/`:1210`, PLAY `:73`) stand — those raise
+verdicts (PAINT `ep_parse_b`, SPRITE `ex_put_sprite`, PLAY `pl_voice`) stand — those raise
 before their effect and agree on both references. The one RESTRUCTURE verdict was
 the only one it got wrong, and it got it wrong by reasoning instead of measuring.

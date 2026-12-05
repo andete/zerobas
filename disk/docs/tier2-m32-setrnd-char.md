@@ -101,7 +101,7 @@ where stock shows EX/CR/pointers stepped (K=130: stock EX=01 CR=02 +28=`60` +30=
 
 ## 5. Gate implication + the decision fork (HARD-STOP)
 
-BDOSX (the acceptance gate, [bdosx.asm](../../probes/disk/bdosx.asm):72/80) calls `$24`
+BDOSX (the acceptance gate, [bdosx.asm start](../../probes/disk/bdosx.asm)) calls `$24`
 **before** it sets the record size, so stock's SETRND sees FCB+14 = 0 → **`RR := 1`**. To match
 stock in the gate, ours' `$24` must write `FCB+33 := 1` (the r2-leak never fires there).
 

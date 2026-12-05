@@ -1,7 +1,7 @@
 - [x] 🔴 **`KEY n,"str"` AND `KEY LIST` ARE UNIMPLEMENTED — A WELL-FORMED
       STATEMENT IS `Syntax error` HERE AND SILENT ON BOTH REFERENCES.** Filed
       2026-08-26 by D-MISSOP3. `KEY1,"X"` reads **0 / 0 / 2**: both references
-      complete it, zerobas refuses it. [`basic/screen.asm`](../../basic/screen.asm):294
+      complete it, zerobas refuses it. [`basic/program.asm ex_key`](../../basic/program.asm)
       is `jp stmt_error` with the comment *"KEY <n>,\"str\" / KEY LIST
       unsupported"*, so `ex_key` handles only `KEY ON` / `KEY OFF` (plus the T3
       `KEY(n)` arming form).

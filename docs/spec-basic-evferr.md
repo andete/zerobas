@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # D-EVFERR — splitting `ev_f_err` by MEANING: five sites, ZERO bytes
 
 Status: **✅ SHIPPED.** 2026-08-26, on `423d298`. The open half of THE GENERIC
-ERROR-LAYER SEAM (`TODO.md`:1447) and the slice `TODO.md`:1069 asked for by
+ERROR-LAYER SEAM (`TODO.md@3421324:1447`) and the slice `TODO.md@3421324:1069` asked for by
 name: *"`ev_f_err` IS NOW A NAME FOR TWO THINGS ... splitting the label by
 MEANING is the shape of the next slice, and each site needs its own reference
 reading before it is priced."*
@@ -18,7 +18,7 @@ reading before it is priced."*
 
 ## 1. The filing was priced off a source reading that had rotted twice
 
-`TODO.md`:1069 says `ev_f_err` is reached by **EIGHT** `jp`/`jr` instructions
+`TODO.md@3421324:1069` says `ev_f_err` is reached by **EIGHT** `jp`/`jr` instructions
 and that D-MISSOPFIX served one. Grepping the INSTRUCTIONS on today's tree finds
 **SEVEN**, and **two of those are not assembled**:
 
@@ -267,13 +267,13 @@ independent confirmation that §7.1 is those 8 bytes and nothing else.
 `s.strparen` (`A$=(1+2`) moved to **24** under K-EV2 and I had predicted it would
 not move at all. `missing.asm`'s `els_tc_common` clears `ERRMARK`, evaluates the
 RHS numerically and calls `check_expr_errors` — so it reads the **deferred code**,
-and the code chosen at `:835` propagates straight through to the string-LET
+and the code chosen at `ev_f_paren` propagates straight through to the string-LET
 answer. `spec-basic-missop.md` §6.1 named this path as *"the one that can sink
 the design"*; the knife shows it would have sunk a **different** choice than the
 one considered. `ev_f_empty` is right there for two independent reasons — the
 references say 2, and `A$=(1+2` says 2 — and only the knife separates them.
 
-⚠️ **So `s.strparen` is a LIVE DETECTOR for the code at `:835`, not a control**,
+⚠️ **So `s.strparen` is a LIVE DETECTOR for the code at `ev_f_paren`, not a control**,
 and the shipping row's green is load-bearing rather than incidental
 ([[a-pinned-divergence-is-a-live-detector]]).
 
@@ -318,7 +318,7 @@ it twice more while writing the slice about it.
   scope claim and not a coverage one ([[a-hand-listed-denominator-is-a-scope-claim]]).
   Every `ev_f_err` jump instruction in the tree is covered; every *row* that can
   reach one is not.
-* **`e.eofcrt`/`e.lofcrt` reach `:1135`/`:1157` through a `CRT:` channel only.**
+* **`e.eofcrt`/`e.lofcrt` reach `ev_ff_eof`/`ev_ff_lof` through a `CRT:` channel only.**
   The cassette arm of `fch_mode_class`'s NC branch is untested here — it needs a
   tape image and it is the same instruction.
 * The two `IF !G8_RESIDENT` sites were retargeted with the rest and **have never

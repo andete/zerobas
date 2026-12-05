@@ -263,9 +263,9 @@ LFL = [
     # `FILES INPUT$(...)`, and `f.filesinp` in namspc-acceptance was built that
     # way; it HOLDS under a faithful pre-fix knife, and now we know why.
     # 🎯 EVERY CONSUMER OF DISKOP_OP INSIDE THE TENANT IS THE SAME BINARY TEST.
-    # sub/dirverb.asm reads it at four more places past the dispatch -- :260
-    # (trailing CR/LF), :297 (field layout), :349 (the printer's own space) and
-    # :375 (the SINK, CHPUT vs LPTOUT) -- and every one of them is
+    # sub/dirverb.asm reads it at four more places past the dispatch -- the
+    # trailing CR/LF, the field layout, the printer's own space and the SINK
+    # (CHPUT vs LPTOUT) -- and every one of them is
     # `cp DISKOP_SEL_LFILES`. FILES is 2, LFILES is 3, the clobber is 7. So for
     # FILES the clobber is INVISIBLE BY CONSTRUCTION: 2 and 7 are both "not 3"
     # and take the identical branch at all four. No `FILES` row can ever pin this

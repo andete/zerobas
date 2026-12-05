@@ -58,7 +58,7 @@ PAD_PDL_VECS = (0x00DB, 0x00E1)    # GTPAD ($00DB) + GTPDL ($00DE) JP vectors,
 CASSETTE_VECS = (0x00E2, 0x00F6)   # seven cassette vector targets
 # MAKING ROOM lever B (TODO.md, Joost 2026-09-25 "B first, then A"): C-BIOS's own
 # alignment padding that BASIC islands may occupy -- each a `ds <pin> - $` in the
-# C-BIOS source, confirmed 2026-09-25: src/main.asm:620 pads to $0200, :3091 to the
+# C-BIOS source, confirmed 2026-09-25: src/main.asm:620 pads to $0200, :3091 to the  NOT-A-CITATION
 # font at $1BBF. An island byte anywhere else, or onto a non-zero C-BIOS byte,
 # refuses the build.
 # D-HOMEKEY (2026-09-26): cbios-repack patch #4 adds 12 bytes to key_ascii, which

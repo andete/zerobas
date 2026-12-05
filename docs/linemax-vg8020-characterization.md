@@ -22,7 +22,7 @@ here.
 Every length battery reads `("stored_line", TXTTAB)` — omsx_repl dereferences the
 BASIC text base and returns the first stored line's **exact bytes**. `REM` keeps
 the rest of its line verbatim on both machines
-([`basic/tokenise.inc tk_nondot`](../basic/tokenise.inc)/[`:181`](../basic/tokenise.inc)),
+([`basic/tokenise.inc tk_nondot`](../basic/tokenise.inc)/[`tk_notkw`](../basic/tokenise.inc)),
 so `20 REM` + filler stores one token plus the surviving filler and the
 truncation point is **counted**, not inferred from a proxy variable.
 

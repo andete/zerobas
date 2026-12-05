@@ -10,7 +10,7 @@ moved** (`fa720d6a` / `ae796ccb` / `cb06e156` throughout). 2026-08-26, on
 (`missop3_base.out`, `missop3_sep.out`). Predictions pinned in
 `missop3_predictions.md` before either round ran.
 
-`TODO.md`:762 carried the `Missing operand` residual as *"3 rows still
+`TODO.md@9644bf2:762` carried the `Missing operand` residual as *"3 rows still
 diverge"* plus a denominator it named as *"unmeasured, not green"*. This is
 that measurement, and **the filed set was wrong in both directions at once**:
 two of its three rows are no longer defects, and the sweep found **eight more**.
@@ -87,7 +87,7 @@ statement form being absent. The filed item proposed to move it from 2 to 24;
 that repair would have been **correct in the row and wrong in the tree**, and
 only the control could tell the difference. Filed as its own `- [ ]` item.
 
-⚠️ **IT WAS ALREADY WRITTEN DOWN AND STILL INVISIBLE**: `TODO.md`:6645, a
+⚠️ **IT WAS ALREADY WRITTEN DOWN AND STILL INVISIBLE**: `TODO.md@9644bf2:6645`, a
 Phase-1 `- [x]` block ending *"all Phase-3 scope"*. The 2026-08-09 staleness
 sweep enumerated `- [ ]` items, so it could not see it, and
 `docs/kwsweep-msx1-coverage.md` explicitly scopes itself to **reserved words
@@ -107,7 +107,7 @@ denominator that looks like it covers verbs does not cover verb FORMS.
 | `r.keylist` | `KEY LIST` | **0** | 2 | 🔴 same |
 | `r.key` | `KEY1,` | 24 | 2 | 🔴 symptom of the two above |
 | `r.midd` | `MID$(A$,2)=` | 24 | 2 | 🔴 the one filed row that survives |
-| `d.play` | `PLAY` | 24 | 2 | 🔴 confirms `TODO.md`:1569 |
+| `d.play` | `PLAY` | 24 | 2 | 🔴 confirms `TODO.md@d9de2e0:1569` |
 | `d.using` | `PRINT USING` | 24 | 2 | 🔴 new |
 | `d.usingfmt` | `PRINT USING"##"` | **2** | **0** | 🔴 new — SILENTLY COMPLETES |
 | `d.ongoto` | `ON 1 GOTO` | 2 | **0** | 🔴 new — SILENTLY COMPLETES |

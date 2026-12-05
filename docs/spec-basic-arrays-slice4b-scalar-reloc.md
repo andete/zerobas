@@ -138,7 +138,7 @@ $8001            PRGEND+2         (ARYEND=$0000)   FRETOP            C = min(HIM
 | `TXTMAX` | `$BE00` (repack) | constant | ceiling input |
 
 - Array base is computed **four times** as `(PRGEND)+2`:
-  [`sub/arrays.asm scv_find, scvf_go`](../sub/arrays.asm) (`ary_alloc`), `:455-457` (`ary_find`),
+  [`sub/arrays.asm scv_find, scvf_go`](../sub/arrays.asm) (`ary_alloc`), `ary_find`,
   [`sub/strheap.asm strheap_aryend`](../sub/strheap.asm) (`strheap_aryend`), and
   [`basic/arrays.asm ary_reset`](../basic/arrays.asm) (`ary_reset`).
 - Collision invariant `ARYEND ≤ FRETOP`; on a bump collision the allocator GCs the

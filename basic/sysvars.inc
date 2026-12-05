@@ -3348,7 +3348,7 @@ EOC             equ     $0FFF   ; end-of-chain marker we write (Microsoft FAT §
 ; buffers were at $E5C0/$E7C0 ABOVE basic-core RAM, capped at $E560; the
 ; paragraphs below describe that siting and are kept as history.
 ; 🔴 THIS READ "tops out at STRSCR $E360..$E380" UNTIL 2026-08-27 (D-WALLIT) AND WAS
-; WRONG TWICE: STRSCR is $E26D..$E36D (this same file, :1481), and it is not the top
+; WRONG TWICE: STRSCR is $E26D..$E36D (this same file, the STRSCR row of the RAM map), and it is not the top
 ; -- the GFX_PSTK/GFX_D* block above it runs to $E55F, 512 B higher. A reader siting
 ; a new host buffer off this sentence would have overlapped live graphics scratch.
 ;

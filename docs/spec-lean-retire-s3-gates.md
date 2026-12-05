@@ -123,13 +123,13 @@ convenience, not the authority — the authority is byte-identity (§5) plus a r
 |---|---|---|
 | [`basic/fat.asm@19e8bfd:63`](basic/fat.asm) | 63–265 | ELSE @72 — the big one: 9 lines of lean FAT primitives deleted, 193 kept |
 | [`basic/tokenise.inc tk_hex`](basic/tokenise.inc) | 294–366 | no ELSE — **72 lines deleted outright** (the lean inline tokeniser) |
-| [`basic/files.asm@4c2831f:1330`](basic/files.asm), [`:1353`](basic/files.asm) | 30 each | ELSE — lean file-verb bodies deleted |
+| [`basic/files.asm@4c2831f:1330`](basic/files.asm), [`basic/files.asm@4c2831f:1353`](basic/files.asm) | 30 each | ELSE — lean file-verb bodies deleted |
 | [`basic/expr.asm@19e8bfd:434`](basic/expr.asm) | 25 | no ELSE — lean `cmp16_bits` (repack has it in `float-arith.asm`) |
 | [`basic/print.asm pch_file`](basic/print.asm) | 14 | no ELSE |
-| [`basic/fat.asm@4c2831f:333`](basic/fat.asm), [`:360`](basic/fat.asm) | 14, 11 | ELSE |
+| [`basic/fat.asm@4c2831f:333`](basic/fat.asm), and a second site in the same file | 14, 11 | ELSE |
 | [`basic/program.asm rp_lp`](basic/program.asm) | 5 | no ELSE |
-| [`basic/interp.asm init`](basic/interp.asm), [`:601`](basic/interp.asm), [`:622`](basic/interp.asm), [`:649`](basic/interp.asm) | 2–4 | no ELSE |
-| [`basic/files.asm@4c2831f:364`](basic/files.asm), [`:1069`](basic/files.asm), [`:1086`](basic/files.asm) | 2–4 | no ELSE |
+| [`basic/interp.asm init`](basic/interp.asm), [`ex_let`](basic/interp.asm), [`ex_let_err`](basic/interp.asm), [`ex_let_str`](basic/interp.asm) | 2–4 | no ELSE |
+| [`basic/files.asm@4c2831f:364`](basic/files.asm), [`basic/files.asm@4c2831f:1069`](basic/files.asm), [`basic/files.asm@b5f4135:1086`](basic/files.asm) | 2–4 | no ELSE |
 | [`basic/save.asm@4c2831f:575`](basic/save.asm) | 2 | no ELSE |
 
 ### 3.2 The machinery, and the surviving entry point
@@ -251,8 +251,8 @@ consolidation.
 
 * [`README.md@19e8bfd:328-357`](README.md) — the probe block with S2's warning banner and six
   `--cart build/basic.rom` invocations, rewritten to the ported commands.
-  [`:213`](README.md) (the "region-universal page-1 splice carrying a lean build" note)
-  and [`:401`](README.md) (`main.asm # cartridge header…`) corrected.
+  [`"How it runs: patched in next to the BIOS"`](README.md) (the "region-universal page-1 splice carrying a lean build" note)
+  and [`"Layout"`](README.md) (`main.asm # cartridge header…`) corrected.
   ⚠️ **FLAGGED, NOT FIXED (pre-existing, per the brief):** README's "Limitations (this
   slice)" section is stale doc debt predating the lean arc. Left alone; filed in TODO.
 * [`probes/README.md`](probes/README.md) — the `lib/` row and the run examples.

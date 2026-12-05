@@ -34,7 +34,7 @@
       MEASURED`. Clean tree 31/31, unchanged, so no row starts being scored today.
       🔴 **THE KNIFE TAUGHT TWO THINGS.** The instruction alone was NOT the site:
       `ld hl,(FN_RESUME) ; D-FNRUN: …` occurs TWICE in `basic/cload.asm` (the disk
-      path at :231, whose comment continues `--`), so the bare line matched both as
+      path at `do_run`, whose comment continues `--`), so the bare line matched both as
       a PREFIX and the uniqueness guard refused to cut — anchored on the LABEL
       instead. And ⚠️ **`make`'s exit code is not the probe's**: `make` exits 2 on
       any failed target, and the first reading nearly recorded "still voided" when

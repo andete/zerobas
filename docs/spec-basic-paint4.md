@@ -31,7 +31,7 @@ token, which `es_noentry` rejects as a trappable ERR 2 — after the fill.
 
 The domain check stays ABOVE the fill, so an out-of-domain border still gives
 ERR 5 before the ERR 2 (D-PAINTBORD `od2.b256c`, unchanged — the graphics gate
-covers it). The `:748` site keeps `ep_syntax`: a doubled comma (`PAINT(x,y),C,,`)
+covers it). The `ep_parse_b` site keeps `ep_syntax`: a doubled comma (`PAINT(x,y),C,,`)
 raises before B is complete — ERR 2, no fill, and it AGREES on both references
 (pa.ccomma). So only the after-complete-args site moves.
 
@@ -74,7 +74,7 @@ after-complete-args site.
 
 ## 5. Scope
 
-* Only the site after a COMPLETE `,C,B`. The `:748` doubled-comma and the ERR-24
+* Only the site after a COMPLETE `,C,B`. The `TODO.md@b08d356:748` doubled-comma and the ERR-24
   dangling-border cases raise before the fill and already agree — left alone.
 * The out-of-domain-border ordering (ERR 5 before the boundary ERR 2) is
   preserved by `gfx_chk_dom` staying above `ep_draw`.

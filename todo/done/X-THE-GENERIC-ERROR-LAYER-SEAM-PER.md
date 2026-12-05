@@ -10,10 +10,10 @@
         the last valid argument: `graphics.asm@fcf3d54:748/798` (PAINT 3rd/4th arg),
         `1203`/`1210` (`PUT SPRITE 0`/`0,`), `1250` (5th sprite arg),
         `play.asm pl_voice` (PLAY 4th voice). **DELETED so far: SWAP, PAINT `basic/play.asm@fcf3d54:798`,
-        SPRITE `:1250`, CIRCLE `cpt_asp_done`** (D-SWAP3/D-PAINT4/D-SPRITE5/
-        D-CIRCTC). ⚠️ The incomplete-arg siblings (PAINT `:748`, SPRITE
-        `:1203`/`:1210`) are NOT deletable — they raise before the effect and
-        agree on both refs — the per-site oracle split, measured. PLAY `:73` is
+        SPRITE `pspr_pattern`, CIRCLE `cpt_asp_done`** (D-SWAP3/D-PAINT4/D-SPRITE5/
+        D-CIRCTC). ⚠️ The incomplete-arg siblings (PAINT `ep_parse_b`, SPRITE
+        `ex_put_sprite`) are NOT deletable — they raise before the effect and
+        agree on both refs — the per-site oracle split, measured. PLAY `pl_voice` is
         KEEP (raises before playing). 🟢 **CIRCLE turned out DELETABLE too, not a
         restructure** (D-CIRCTC — the classifier's one wrong verdict, reasoned not
         measured): the resident's `cp_done` already `jp exec_stmt`s after the
@@ -81,12 +81,12 @@
       shared handler is the payoff.
       📏 **ONE-PASS CLASSIFICATION 2026-08-24** (`scratchpad/seam_classify.py`,
       SPRITE/CIRCLE/PLAY in a single differential, each with an effect column):
-      * **SPRITE `PUT SPRITE …,` (`:1250`, 5th arg) → DELETABLE — ✅ SHIPPED
+      * **SPRITE `PUT SPRITE …,` (`pspr_pattern`, 5th arg) → DELETABLE — ✅ SHIPPED
         (D-SPRITE5, −8 B).** Refs PLACE then raise (`2 30`, sprite-0 Y attr), zb
         raised before placing (`2 209`); `pspr_go` guards the cursor like `ep_draw`
         (and has no overflow check, so even cleaner). 8 rows, 3 DIFF → 0, knives
         2/2 EXACT. [`docs/spec-basic-sprite5.md`](../../docs/spec-basic-sprite5.md).
-        The `:1203`/`:1210` incomplete-arg sites KEEP their gfx_syntax (raise
+        The `ex_put_sprite` incomplete-arg sites KEEP their gfx_syntax (raise
         before place, agree — sp.incomp/sp.barep).
       * **CIRCLE trailing comma → classified RESTRUCTURE, but SHIPPED AS A CLEAN
         DELETE** (D-CIRCTC, −5 B). Refs DRAW then raise (`2 15`/`2 5`), zb raised
@@ -97,7 +97,7 @@
         draw-then-raise, like the other three. 🎯 The one wrong verdict in the
         one-pass classification, and it was wrong by reasoning where the others
         were right by measuring.
-      * **PLAY 4th voice (`:73`) → KEEP.** Refs raise BEFORE any voice plays
+      * **PLAY 4th voice (`pl_voice`) → KEEP.** Refs raise BEFORE any voice plays
         (`2 0`, `PLAY(0)`=0-not-playing) — the bespoke check's ordering is CORRECT.
         🎯 This is the concrete verb a blind batch delete would have REGRESSED
         (it would have made zb play 3 voices then error, where the reference plays

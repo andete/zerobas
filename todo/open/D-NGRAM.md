@@ -45,7 +45,7 @@
       region read 70 -> 94 B free on 2026-08-28** (a READING; run
       `make basic-reloc`). 13 rows, DIFF 0/13.
       🔴 **I NAMED THE SITES FROM NEARBY PROSE AND ONE WENT UNWITNESSED**: the
-      sweep reports LINE NUMBERS, and `:733` is CHR$, not SPACE$ as I wrote — so
+      sweep reports LINE NUMBERS, and `:733` is CHR$, not SPACE$ as I wrote — so <!-- NOT-A-CITATION -->
       CHR$ had no row while the set looked complete. The knife caught it only
       because its prediction named WHICH rows should move. **Name a site from
       its ENCLOSING LABEL.**

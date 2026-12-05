@@ -37,12 +37,12 @@ real set is four labels and `cpt_after_aspect` is not one of them.** The
 property that matters is *reached only after a comma has been consumed*, and
 that is exactly:
 
-| label | line | reached from |
-|---|---|---|
-| `cpt_at_c` | :99 | `cpt_after_r` consumed the `,` after the radius |
-| `cpt_at_start` | :130 | `cpt_start_intro` consumed the `,` introducing start |
-| `cpt_at_end` | :153 | `cpt_after_start` / `cpt_start_empty` consumed a `,` |
-| `cpt_at_aspect` | :179 | `cpt_after_end` / `cpt_end_empty` consumed a `,` |
+| label | reached from |
+|---|---|
+| `cpt_at_c` | `cpt_after_r` consumed the `,` after the radius |
+| `cpt_at_start` | `cpt_start_intro` consumed the `,` introducing start |
+| `cpt_at_end` | `cpt_after_start` / `cpt_start_empty` consumed a `,` |
+| `cpt_at_aspect` | `cpt_after_end` / `cpt_end_empty` consumed a `,` |
 
 `cpt_after_aspect` carries no such pair at all; `cpt_at_end` and `cpt_at_aspect`
 do. Each of the four carries
@@ -222,7 +222,7 @@ green** — the zerobas run never reached its `PRINT`, and `p.ok` fails on all
 three machines, so that case is the instrument's fault and not a finding.
 
 🎯 **The deliverable is still a size, not a guess**: `basic/graphics.asm`'s
-`ep_default_b` is reached from **two** slots (:708 the colour, :727 the B
+`ep_default_b` is reached from **two** slots (`ex_paint` the colour, `ep_parse_b` the B
 field), each on two terminators — **4 more jumps**, of which 2 are measured
 divergent and 2 are unmeasured. **And unlike CIRCLE this IS byte-blocked: PAINT's
 grammar is main page 1, which is 4 B free.** ⚠️ `CLEAR 200,` is **24 on both
@@ -253,7 +253,7 @@ ROMs `abfefa7f` / **`490ffc49`** / `a8173c25` throughout.
 
 ⚠️ **`latch-check` WENT RED ON THE FIRST PASS AND THE TREE WAS NOT AT FAULT.**
 It is the one gate in the battery with **no prerequisites at all** (`Makefile`
-:2498) — my driver ran it straight after `rm -rf build`, before anything had
+`Makefile@c0fc46b:2498`) — my driver ran it straight after `rm -rf build`, before anything had
 built the merged ROM, and it refused: *"a probe booted against this machine
 would report the absence of the ROM as the absence of the FEATURE."* Re-run with
 the ROMs present: **16/16**. 🎯 The gate did exactly the right thing, and the

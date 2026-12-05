@@ -825,7 +825,7 @@ LABEL_W = 22
 # knife is SUPPOSED to break things; a battery that reads any control failure as a
 # broken instrument cannot score one.
 #
-# 🎯 `basic_probe_namspc.py`:1036 already had the right rule and is the precedent:
+# 🎯 `basic_probe_namspc.py main` already had the right rule and is the precedent:
 # a control that fails on `zb` is a FINDING and is scored like any other row, while
 # a control that fails on a REFERENCE means the fixture, the ROMs or the cassette
 # are wrong and nothing below it can be believed. The controls exist because a

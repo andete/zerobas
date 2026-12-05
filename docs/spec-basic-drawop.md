@@ -55,7 +55,7 @@ IS WRITTEN NEXT TO.**
 
 ## 3. The source's own justification, re-run
 
-`graphics.asm`:876-886 argues in prose that DRAW's mode gate belongs FIRST —
+`graphics.asm ex_draw` argues in prose that DRAW's mode gate belongs FIRST —
 unlike PSET/PRESET/LINE/CIRCLE/PAINT, where D-LINERR moved it DOWN — citing:
 
 > *"`DRAW 5` in SCREEN 0 is ERR 5 on both references while the same statement in
@@ -85,9 +85,9 @@ size-neutral and the generated resident ABI did not move.
 `SCREEN2:DRAW+` is **24**, and `+` is neither end-of-line nor `:`. The question
 is *"can a FACTOR start here"*, which is `ev_f`'s — so ask `els_tc_common`, which
 evaluates the operand numerically and lets `check_expr_errors` decide. Nothing is
-pushed at this point, so this is the case `basic/files.asm`:732 calls *"this
+pushed at this point, so this is the case `basic/files.asm dev_crt` calls *"this
 caller has none to pop, so it enters at the common label directly"*, and
-`gfx_typeerr` keeps its four other callers (`:724`, `:936`, `:1065`, `:1370`).
+`gfx_typeerr` keeps its four other callers (`ex_paint`, `ex_draw`, `spr_assign`, `g8_num_operand`).
 
 **Three verbs, one rule, three different fix costs** — D-PUSING −6 B (a carve),
 D-MIDOP +6 B (a fourth pop-and-enter), D-DRAWOP 0 B. The rule is shared; the

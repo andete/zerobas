@@ -19,10 +19,20 @@
         ~1,400 became file + label / def / heading (or a TODO-done block title), ~500 are commit-pinned `path@<sha>:<n>`
         (the anchor is gone today, or the line was blank / label-less at that commit), ~30 name a file that is not in this
         repo (C-BIOS) and stay. ROM hashes identical before and after.
+      ✅ BARE FRAGMENTS AND WRAPPED FILE NAMES DONE 2026-12-05 (worktree branch, unmerged): the gate now also REDs a
+        wrapped file before the colon (`` `x.asm`:988 ``, `"x.py":34`, `[x.md](u):5`) and a bare `:<n>` of two or more  NOT-A-CITATION
+        digits in markdown and in comment / docstring text of .py .asm .inc .sh .tcl and Makefile (a slice `[:12]`, a  NOT-A-CITATION
+        time `12:34`, a dict `{a:12}`, `ERR 5:20`, a pinned `@sha:120` and a `NOT-A-CITATION` line stay green; 14 new
+        selftest arms). Converted the same way, at the commit that last wrote the citing line (blame ignoring the step-2
+        rewrite, following moves for todo/): about 48 wrapped-file citations in 9 files and about 245 bare fragments in
+        55 .md files; roughly 160 became a label / def / heading, about 16 simply dropped the number because the label
+        was already named beside it, about 75 are commit-pinned, 7 line-number discussions and 2 citations of files no
+        longer in the tree carry `NOT-A-CITATION`, and ~14 refusals of the resolver were settled by hand. 11 code-comment
+        sites (graphics, interp, str-engine, sysvars, strheap, three probes) were reworded to name the label or the
+        thing. The line numbers in several of these docs were written from an uncommitted working copy, so the commit
+        pin is the best the history can say for them, not a proof.
       ⏳ STILL OPEN: (3) retire `check_todo_citations.py --fix` / `--annotate` (their selftest arms exercise them; not a
-        trivial deletion); and ~260 BARE `:<n>` fragments (a citation followed by a `, :34`-style continuation whose file sits
-        elsewhere on the line, or two lines up) that the gate cannot see and the converter would not bind -- grep
-        `(?<![\w.@#:]):\d{2,5}\b` in docs/ (most are spec-basic-*, todo-sweep-2026-08-26.md); convert by hand or widen the gate.
+        trivial deletion).
       ✅ The TODO.md citations went with the TODO switch (2026-12-05: TODO.md a generated index, prose to
         docs/roadmap.md and todo/history/): `check_todo_citations.py` now REDs any `TODO.md:<n>` outside scratchpad/
         -- the first slice of step (1). This item is everything else (code files, docs, `TODO-done.md`).
