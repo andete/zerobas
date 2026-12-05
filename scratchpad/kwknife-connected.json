@@ -1,5 +1,5 @@
 {
- "rom_fingerprint": "3ede1010 5f0ebd0c 58330a14 21cc37a4",
+ "rom_fingerprint": "b5bb4271 49289c4a ddb3570d 3556ddb9",
  "rows": {
   "ABS": {
    "connected": true,
@@ -2591,5 +2591,5 @@
    }
   }
  },
- "written": "2026-12-04 19:48:09"
+ "written": "2026-12-04 21:25:25"
 }
