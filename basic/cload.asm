@@ -248,7 +248,7 @@ cas_ascii_load:
                 ld      (DIRECTF),a         ; direct-mode one
                 call    cas_ascii_setup     ; skip the rest of the header + prime block 1
                 jp      c,dpl_dio           ; header / block-1 unreadable -> 19
-                                            ; `jp`: dpl_dio is out of `jr` range (the $67D0 pin below)
+                                            ; `jp`: out of `jr` range
                 call    cas_ascii_drive     ; read+tokenise+store via the tape source
                 jp      c,dpl_direct        ; non-numbered line -> 57
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
@@ -358,9 +358,6 @@ cig_eof:
                 scf
                 ret
 
-; cal_refill is not resident: the casget tenant (sub/casmatch.asm) uses the sub ROM's
-; copy (basic/cal-refill-body.inc).
-
 ; --- disk_prog_load: load a tokenised BASIC program from disk ----------------
 ; The disk analogue of the tape reader. DISK_FCB is fully built (drive code + 8.3 name)
 ; by parse_disk_fcb. Loads the program into the stored-program area, relinks, and
@@ -416,10 +413,6 @@ disk_prog_load:
                 call    disk_error
                 scf
                 ret
-; The tokenised load loop is hk_dpload's, in disk.rom. Main keeps the commit
-; (load_commit_prog, via dpl_walk), dpl_err, dpl_oom and ascii_load (tokenising is
-; main's). Not-found is DISKOP_STATUS = 1, decoded straight to df_notfound. DISKOP_OP
-; carries the selector, so reading it as a FAT primitive code would be stale.
 
 ; dpl_err -- the normal error path: an unexpected EOF mid-program, a wrong marker, an
 ; Open after the file vanished, a missing disk slot, or any ascii_load failure. No Close
@@ -512,18 +505,9 @@ autoexec_run:
                 call    disk_prog_load
                 jp      run_prog
 
-; Page-1 siting: this code fills the space ahead of the $6CF3 pin, whose pad grows with
-; every byte removed ahead of it, and sits before OPEN so oo_storemode's
-; `jr oo_hdr_tail` across the pad does not lengthen. ctl_reloc and fch_modes_ptr are
-; whole and entered only by label, with no `jr` across their edges (tools/pin_plan.py
-; chunks()).
-; fch_modes_ptr -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only.
-;
-; The 8-bit page-local form costs 1 byte more than `ld e,a / ld d,0 / ld hl,FCH_MODES /
-; add hl,de` but preserves DE: callers that read E after the index (fch_do_close_ch's
-; fdcc_disk `ld a,e`, the CLOSE arm) need not rely on A == E.
-; Relies on FCH_MODES not straddling a page boundary, as fch_mode_class (basic/expr.asm)
-; does.
+; fch_modes_ptr -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only; DE is kept
+; because callers read E afterwards (fch_do_close_ch's fdcc_disk `ld a,e`). Relies on
+; FCH_MODES not straddling a page boundary, as fch_mode_class (basic/expr.asm) does.
 fch_modes_ptr:
                 add     a,FCH_MODES & $FF
                 ld      l,a
@@ -547,9 +531,8 @@ fch_modes_ptr:
 ; `push bc` / `push hl`, a return address or two), about ten bytes, independent of
 ; expression depth.
 ;
-; Sited in page 1, not beside ctl_alloc: the low region has little free space and this
-; is ~40 B. The regions share one budget but have separate ceilings. The split costs one
-; `jp`, a tail: a `call` would push a return address on the stack being relocated.
+; ctl_alloc jumps here rather than calling: a `call` would push a return address onto
+; the block being relocated.
 ctl_reloc:
                 add     hl,de               ; HL = the old frontier
                 ld      b,h

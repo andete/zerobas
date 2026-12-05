@@ -14,6 +14,9 @@
       🧭 **JOOST 2026-12-05 (same pass):** a comment describes code in ITS OWN file. A block narrating another
         file's internals (cload.asm's do_tape_prog block, describing sub2/tapeprog.asm) goes; at most one contract line
         stays at the routine it concerns ("reached from sub2/tapeprog.asm through p1cb").
+      🧭 **JOOST 2026-12-05 (same pass):** placement and size prose goes too -- why code sits in this page,
+        byte costs, pins and pads. Keep only an invariant that breaks if the code moves or changes
+        (e.g. "a `call` would push onto the block being relocated", "FCH_MODES must not straddle a page").
       ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
         before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
         slice narrative goes.
