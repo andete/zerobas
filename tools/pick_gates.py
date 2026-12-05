@@ -207,30 +207,6 @@ def changed_files():
     return sorted({l for l in git("diff", "--name-only", BASE).splitlines() if l})
 
 
-# D-SUITESWEEP side finding (2026-11-01): `check_todo_citations.py --fix` rewrites
-# the `TODO.md:<n>` line numbers that probes cite in their comments whenever
-# TODO.md moves, so EVERY TODO edit changed three probes and a docs-only commit
-# planned SCOPED (~9 min of emulator suites for a comment). A diff whose removed
-# and added lines are equal once those numbers are normalised changes nothing a
-# suite runs.
-# 📂 2026-11-23 (one file per item): a citation of an item file, todo/open/<id>.md:<n>
-# or todo/done/<id>.md:<n>, is renumbered the same way and is normalised too.
-CITE_NUM = re.compile(r"((?:TODO(?:-done)?|todo/(?:open|done)/[A-Za-z0-9][A-Za-z0-9._-]*)\.md):\d+")
-
-
-def citation_only(diff_text):
-    """True iff a unified diff (-U0) only rewrites TODO(-done).md:<n> (or item-file) numbers."""
-    old, new = [], []
-    for ln in diff_text.splitlines():
-        if ln.startswith(("---", "+++", "@@", "diff ", "index ")):
-            continue
-        if ln.startswith("-"):
-            old.append(CITE_NUM.sub(r"\1:N", ln[1:]))
-        elif ln.startswith("+"):
-            new.append(CITE_NUM.sub(r"\1:N", ln[1:]))
-    return bool(old or new) and sorted(old) == sorted(new)
-
-
 # 🧩 2026-12-05 (Joost approved): a Makefile diff that only changes WHICH FILES a ROM part list names (DISK_PARTS /
 # SUB_PARTS) is a ROM change -- the build reads other sources -- not a change of the gate harness. The carve e4f566bf
 # (sub/loadwalk.asm in, basic/tokpay-body.inc out) went FULL on it. Both Makefile versions are compared with every
@@ -280,16 +256,6 @@ def drop_parts_only_makefile(changed):
     if delta is None:
         return changed
     return sorted((set(changed) - {"Makefile"}) | delta)
-
-
-def drop_citation_only(changed):
-    """`changed` minus the .py / .tcl files whose diff is citation numbers only."""
-    keep = []
-    for f in changed:
-        if f.endswith((".py", ".tcl")) and citation_only(git("diff", "-U0", BASE, "--", f)):
-            continue
-        keep.append(f)
-    return keep
 
 
 def module_file(name):
@@ -776,20 +742,6 @@ def selftest():
     arm("P13 D-WIDTHKEEP's real shape (a handler + the regenerated ABI + patches) "
         "is SCOPED with the disk canary, not FULL",
         m == "SCOPED" and "width-acceptance" in e and set(DISK_CANARY) <= set(x))
-    cite = ("--- a/x.py\n+++ b/x.py\n@@ -3 +3 @@\n-# see TODO.md:12236 (T-1)\n"   # NOT-A-CITATION
-            "+# see TODO.md:12238 (T-1)\n")   # NOT-A-CITATION
-    arm("P17 a probe whose diff only renumbers TODO.md citations is NOT a change",
-        citation_only(cite))
-    arm("P17b NEGATIVE: a real line change beside a citation renumber IS a change",
-        not citation_only(cite + "@@ -9 +9 @@\n-x = 1\n+x = 2\n"))
-    arm("P17c NEGATIVE: an empty diff is not 'citation only' (nothing to drop)",
-        not citation_only(""))
-    icite = ("--- a/x.py\n+++ b/x.py\n@@ -3 +3 @@\n-# see todo/open/D-X.md:12 (T-1)\n"
-             "+# see todo/open/D-X.md:14 (T-1)\n")
-    arm("P17d an item-file citation renumber (todo/open/<id>.md:<n>) is NOT a change",
-        citation_only(icite))
-    arm("P17e NEGATIVE: repointing a citation at a DIFFERENT item file IS a change",
-        not citation_only(icite.replace("+# see todo/open/D-X.md", "+# see todo/done/D-Z.md")))
     _mk = "A := 1\nDISK_PARTS := a.asm \\\n  b.inc\nall:\n\tpasmo x\n"
     arm("P18 a Makefile that only changes a part list's MEMBERSHIP is those files, not the harness",
         parts_only_delta(_mk, _mk.replace("  b.inc", "  b.inc c.asm")) == {"c.asm"}
@@ -804,7 +756,7 @@ def selftest():
 def main(argv):
     if "--selftest" in argv:
         return selftest()
-    changed = drop_parts_only_makefile(drop_citation_only(changed_files()))
+    changed = drop_parts_only_makefile(changed_files())
     targets = list(run_gates.EMULATOR) + list(EXCLUDED5)
     suites, own = suite_files(targets)
     layout = layout_moves()
