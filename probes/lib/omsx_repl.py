@@ -97,6 +97,7 @@ cannot share a boot and stays boot-per-case.
 from __future__ import annotations
 
 import glob
+import itertools
 import os
 import re
 import shutil
@@ -1068,6 +1069,47 @@ def _settings_read() -> str | None:
     return None                         # never clean: omit the flag, as before
 
 
+def _is_scratch(path: str) -> bool:
+    """True when `path` already lives in scratch space: the project temp root, the
+    per-battery temp tree, or the system temp directory. Such a file is some
+    probe's own working copy, not a shared fixture or external material."""
+    real = os.path.realpath(path)
+    roots = {probe_tmp.ROOT, probe_tmp.BASE, tempfile.gettempdir(), "/tmp"}
+    for r in roots:
+        r = os.path.realpath(r)
+        if real == r or real.startswith(r + os.sep):
+            return True
+    return False
+
+
+def _own_copy(image: str | None, dest: str) -> str | None:
+    """The path to mount for `image`: the image itself when it is already scratch
+    (or does not exist, so openMSX reports it as before), else a fresh copy at
+    `dest` that keeps the original's extension (openMSX picks a tape's format
+    from it). The copy is made per launch, so every launch starts from the
+    source's bytes, which is also what the reference cache keys on."""
+    if not image or not os.path.isfile(image) or _is_scratch(image):
+        return image
+    dest += os.path.splitext(image)[1]
+    shutil.copyfile(image, dest)
+    return dest
+
+
+def private_image(image: str, name: str | None = None) -> str:
+    """A copy of `image` under this process's own scratch directory, for a probe
+    that writes to a disk or tape and then reads back what it wrote (a later
+    launch, or the file itself). Mount the returned path; it is scratch, so the
+    launcher mounts it as it is and the writes stay visible in it. The source is
+    never touched."""
+    dest = probe_tmp.tmp(f"{os.getpid()}_{next(_PRIVATE_N)}_"
+                         f"{name or os.path.basename(image)}")
+    shutil.copyfile(image, dest)
+    return dest
+
+
+_PRIVATE_N = itertools.count()
+
+
 def _rm(path: str) -> None:
     try:
         os.unlink(path)
@@ -1269,14 +1311,24 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
             with open(settings, "w") as sf:
                 sf.write(blob)
 
+        # openMSX writes a mounted image back (a disk on every write, a tape as
+        # it records), so mounting a shared fixture or an external sample would
+        # change it. Each launch therefore mounts its own copy under this run's
+        # temp name, swept with the rest of `out*` below. An image that already
+        # lives in scratch space is the caller's own copy and is mounted as it
+        # is, so a probe that reads its image back keeps working; a probe that
+        # needs the copy of a fixture takes it first with `private_image`.
+        diska_mount = _own_copy(diska, out + ".diska")
+        cassette_mount = _own_copy(cassette, out + ".cassette")
+
         cmd = [binary, "-machine", machine]
         if settings:
             cmd += ["-setting", settings]
         if cart:
             cmd += ["-cart", cart]
-        if diska:
-            cmd += ["-diska", diska]
-        if cassette:
+        if diska_mount:
+            cmd += ["-diska", diska_mount]
+        if cassette_mount:
             # 🔴 D-CASORACLE (2026-09-13): THE COMMAND-LINE FORM, AND IT IS NOT THE
             # SAME AS THE Tcl ONE. A tape mounted from a `prologue` with
             # `cassetteplayer <file>` is read by zerobas's repack machine and by
@@ -1286,7 +1338,7 @@ def _run_batch(machine: str, cases: list[tuple[str, list[str]]], *,
             # passes `-cassetteplayer` HERE instead -- and every one of them runs on
             # the repack machine only, so the difference had never been tested
             # against a reference. This is that seam, added so it can be.
-            cmd += ["-cassetteplayer", cassette]
+            cmd += ["-cassetteplayer", cassette_mount]
         cmd += ["-command", "set renderer none; set sound_driver null", "-script", tcl]
 
         # 🔴 openMSX's OWN OUTPUT USED TO GO TO `DEVNULL`, AND SO DID THE ONE

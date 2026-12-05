@@ -15,3 +15,7 @@
         to keep the leak).
       ⚠️ Mind the cost of copying large images per run (the disk collection): copy-on-mount only for images the run
         could write, or a read-only mount where openMSX offers one -- measure before choosing.
+      ✅ STATE: step 1 is in `probes/lib/omsx_repl.py` (`_own_copy`, `private_image`; an image already under scratch space
+        is mounted as it is) and `probes/disk/omsx_session.py`; step 2 is `tools/check_inputs_unchanged.py`
+        (`make inputs-unchanged-check`; wrap a run with `--run -- <command>`). Measurement and what remains (own command
+        lines, Tcl-prologue mounts, the `omsx_run.py` CLI): `scratchpad/readonlyinputs_inventory.md`.

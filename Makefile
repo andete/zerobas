@@ -4619,6 +4619,15 @@ line-citation-check:
 	python3 tools/check_line_citations.py --selftest
 	python3 tools/check_line_citations.py
 
+# Inputs are read-only (docs/roadmap.md, "Inputs are read-only"): openMSX writes a mounted image back, so the launcher
+# (probes/lib/omsx_repl.py) mounts a per-launch copy. This unit proves it without an emulator: the selftest arms
+# (a changed, vanished or added input is RED; the launcher mounts a copy and an image already in scratch space as it
+# is), then every image present is run through the launcher's copy and written to. Around a real run, wrap it:
+# `python3 tools/check_inputs_unchanged.py --run -- <command>` (watches disk/*.dsk, $TAPECORPUS_DIR, $ZB_WATCH_DIRS).
+inputs-unchanged-check:
+	python3 tools/check_inputs_unchanged.py --selftest
+	python3 tools/check_inputs_unchanged.py --launcher-copy
+
 # tiers: Joost's priority-tier table, compactly, whenever he asks (D-TIERS,
 # 2026-09-10). Reads the 🎚️ tag on every open TODO item and the keyword
 # denominator in basic/kwtable.inc plus the keywords filed as missing.
@@ -4910,7 +4919,7 @@ clean:
         badfnum-characterize badfnum-acceptance \
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
-        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check todo-citation-check line-citation-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check todo-citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 

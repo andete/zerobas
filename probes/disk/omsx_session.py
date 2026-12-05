@@ -273,9 +273,14 @@ after time {settle:.4f} {{
 after time {settle + safety:.4f} {{ emit "TIMEOUT-SAFETY"; exit }}
 """
         open(tcl_path, "w").write(script)
+        # openMSX writes the mounted disk back, so a fixture or sample is mounted
+        # as a per-run copy (an image already in scratch space is mounted as it is;
+        # see omsx_repl._own_copy). The copy is removed with the run's other files.
+        import omsx_repl
+        diska_mount = omsx_repl._own_copy(self.diska, tcl_path + ".diska")
         cmd = [self.openmsx, "-machine", self.machine, "-script", tcl_path]
-        if self.diska:
-            cmd += ["-diska", self.diska]
+        if diska_mount:
+            cmd += ["-diska", diska_mount]
         proc = subprocess.Popen(omsx_preflight.guarded(cmd), stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, start_new_session=True)
         self._wait(proc, timeout, stall_timeout, hbfile)
@@ -284,6 +289,8 @@ after time {settle + safety:.4f} {{ emit "TIMEOUT-SAFETY"; exit }}
             lines = [l for l in open(out).read().splitlines() if l.strip()]
             os.unlink(out)
         os.unlink(tcl_path)
+        if diska_mount != self.diska and os.path.exists(diska_mount):
+            os.unlink(diska_mount)
         if os.path.exists(hbfile):
             os.unlink(hbfile)
         return lines
