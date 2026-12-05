@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (226)
+## Open (229)
 
 ### TIER 1 (21)
 
@@ -239,10 +239,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (10)
+### OTHER (13)
 
 - [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-TODOTITLES — Item titles in one plain shape: ID first, sentence case, no capitals for emphasis** -> [D-TODOTITLES](todo/open/D-TODOTITLES.md) <!-- item:open/D-TODOTITLES -->
+- [ ] **D-TOOLINDEX — A generated index of tools/: one line each, who runs it, when to use it** -> [D-TOOLINDEX](todo/open/D-TOOLINDEX.md) <!-- item:open/D-TOOLINDEX -->
+- [ ] **D-SCRIPTCULL — Most of the 1,659 tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/open/D-SCRIPTCULL.md) <!-- item:open/D-SCRIPTCULL -->
+- [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/open/D-TOOLSET.md) <!-- item:open/D-TOOLSET -->
 - [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — ALSO RUN THE DIFFERENTIALS AGAINST THE VG 8020/20 (filed 2026-10-13, Joost: "add testing aga...** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
