@@ -1,7 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; title.asm — zerobas startup header.
+; title.asm -- zerobas startup header: the resident stub show_title, which calls the
+; sub-ROM tenant that prints it.
 ;
 ; The few left-aligned lines printed at the top of the screen before the
 ; interpreter is ready — the same role as MSX-BASIC's "version / copyright /

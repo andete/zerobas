@@ -1,12 +1,24 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; files.asm — Disk BASIC file-channel verbs (Phase 2), built by EXTEND over the
-; existing basic/fat.asm engine (file-channel-protocol.md §4/§5: the file verbs
-; move bytes through the SAME standard DSKIO+FAT12 substrate as the loader, so
-; they are layered on fat.asm, not delegated to the in-slot Disk BASIC).
+; files.asm -- the main-ROM side of the Disk BASIC file-channel verbs, and a number of
+; other main page 1 routines that were placed in this stretch to fit fixed addresses.
+; The disk work itself is done by disk.rom and the sub-ROM tenants; what is here is
+; the head of each verb and the plumbing around it:
+;   * the crossings into the disk ROM: chan_gate / chan_gate_bare (the presence gate
+;     the channel verbs share), fopen_cross, hook_call, disk_error;
+;   * the channel table and its helpers: init_filechan, fch_select, fch_check,
+;     fch_do_close_ch, fch_close_all;
+;   * the statement heads ex_files / ex_lfiles (described below), ex_kill, ex_name,
+;     ex_copy, ex_new / new_prog, ex_line, ex_input / input_common,
+;     ex_strig_stmt, ex_on_interval;
+;   * the BASIC-service entries for code outside BASIC (zb_frmevl, zb_chrgtr,
+;     zb_frestr, zb_error) and basicint_6cf3, at a fixed address;
+;   * variable and array access shortcuts (ev_f_keyed, str_eval_keyed, var_load_fac,
+;     ary_resolve_fast) and the ASCII-file line reader (ascii_read_lines).
+; The FILES / LFILES part of this file is described next.
 ;
-; First verbs: FILES / LFILES — list the root-directory file names.
+; FILES / LFILES -- list the root-directory file names.
 ;
 ;   FILES  ["[drive:]pattern"]   list the root directory on the SCREEN
 ;   LFILES ["[drive:]pattern"]   list it on the PRINTER, one entry per line

@@ -1,7 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; missing.asm — LOCATE / SWAP / TRON / TROFF / MOTOR, the MISSING class.
+; missing.asm -- the statements LOCATE, SWAP, TRON, TROFF and MOTOR (ex_locate,
+; ex_swap, ex_tron, ex_troff, ex_motor), and some unrelated routines that share
+; this region of main page 1: the two string-assignment type-check exits
+; (els_typecheck, elas_typecheck), err_msgtab (the table from ERR code to message
+; text), lh_runr / lh_adopt (the VARTAB hand-over around BLOAD ,R), and sub_first
+; (the early sub-ROM scan and the setting of a few work-area cells before the
+; cartridge INITs run).
 ; ===========================================================================
 ; Clean-room: own design. Every one of the five words' behaviours -- including
 ; the MOTOR STOP oddity and the LOCATE row/column edges -- is a BLACK-BOX

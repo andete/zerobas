@@ -1,15 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; printusing.asm — PRINT USING formatted output.
+; printusing.asm -- PRINT USING formatted output: the resident driver.
 ;
 ;   PRINT USING <format$> ; <value> [ ; <value> ]...
 ;
 ; The format string is scanned left to right: literal characters are emitted as-is,
-; and "fields" are replaced by successive values from the list. Supported fields:
-;   #...#    numeric field, width = the count of '#'. The (integer) value is right-
-;            justified in the field; a negative value's '-' takes a position; a value
-;            that does not fit is printed in full preceded by '%' (MSX overflow).
+; and "fields" are replaced by successive values from the list. Fields:
+;   #...#    numeric field, width = the count of '#'. The value is right-justified;
+;            a value that does not fit is printed in full preceded by '%'. The
+;            field can also carry a decimal point, a thousands comma, a leading or
+;            trailing sign, `**` fill, `$$` and a `^^^^` exponent, which pu_to_field
+;            (basic/pu-render.inc, a sub-ROM tenant) recognises.
 ;   \...\    fixed-width string field, width = 2 + the characters between the
 ;            backslashes. The string is left-justified and space-padded (truncated
 ;            if longer than the field).
@@ -20,30 +22,12 @@
 ; run out, the remaining literal text up to the next field is emitted and output
 ; stops. A trailing ';' suppresses the closing newline, exactly like PRINT.
 ;
-; 🔴 THE PARAGRAPH THAT STOOD HERE IS STALE, AND ITS CONDITION HAS BEEN MET.
-; It read: "This is the COMPLETE feature for zerobas's current numeric domain
-; (integers): the float-only format specs — the decimal point '.', exponential
-; '^^^^', and the '+'/'-'/','/'**'/'$$' embellishments — arrive with Phase-3
-; floats. The '_' literal-escape is likewise deferred."
-; FLOATS HAVE ARRIVED (SNG/DBL tokens, the float-pack arc is concluded,
-; `PRINT 1.5` renders), so the deferral's own precondition is satisfied and the
-; specs are simply MISSING. Measured 2026-09-02 (D-PUSING,
-; scratchpad/pusing_probe.py), both references agreeing on every one:
-;
-;   PRINT USING"##.##";1.5        refs ` 1.50`      here ` 1.`
-;   PRINT USING"##.##";5          refs ` 5.00`      here ` 5.`
-;   PRINT USING"#,###";1234       refs `1,234`      here `%1234,`
-;   PRINT USING"+##";5            refs ` +5`        here `+ 5`
-;   PRINT USING"##-";5            refs ` 5 `        here ` 5-`
-;   PRINT USING"**##";5           refs `***5`       here `** 5`
-;   PRINT USING"##.##^^^^";1.5    refs ` 1.50E+00`  here ` 1.`
-;
-; ⚠️ READ AS CURRENT, THE OLD TEXT PRICED THE FEATURE OUT OF EXISTENCE -- the
-; same trap play.asm's "NO live drain" header sprang on D-PLAYFN. `_` and `$$`
-; are NOT in that list: `_` agrees on all three today, and `$$` is a
-; REFERENCES-DISAGREE row (vg8020 `  $5` vs cf3300 `$$ 5`, and this tree matches
-; the CF-3300). Filed in TODO.md; unpriced.
-; [[a-fix-falsifies-the-justification-beside-it]]
+; What is in this file: ex_print_using (the head, with its error cases for a missing
+; or non-string format, a bad separator, and a format with no field), pu_main (one
+; value per field, cycling the format), pu_hold_fmt, pu_do_number (an integer takes
+; pu_fmt_int; anything else goes to the sub-ROM number renderer), and pu_do_string.
+; Padding and emission of the finished field are done by sub-ROM tenants whose
+; output is drained through print_string, so the output sink is honoured.
 ;
 ; PRINT# USING (the file form) IS supported (repack): ex_print (basic/print.asm)
 ; dispatches a USING after a #channel here with PRDEST=1, so the formatter streams

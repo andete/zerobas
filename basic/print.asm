@@ -11,13 +11,17 @@
 ; CR/LF. A bare PRINT prints an empty line. (The `?` abbreviation crunches to the
 ; PRINT token in the tokeniser.)
 ;
-; Numbers print in the MSX integer format: a leading space for non-negative
+; Numbers print in the MSX number format: a leading space for non-negative
 ; values (the sign position) or '-' for negative, the decimal digits with no
-; leading zeros, and a trailing space (public MSX-BASIC language reference). The
-; value is treated as signed 16-bit, matching MSX integer variables.
+; leading zeros, and a trailing space (public MSX-BASIC language reference).
+; Integers are formatted here (pn_fmt, num_fmt_end); single and double values go
+; through flt_fmt (basic/float.asm). String items may be literals, string variables
+; or string expressions; temporaries are released after printing
+; (print_strval_rel).
 ;
-; zerobas has no string engine yet, so string *variables* and string functions
-; (CHR$, etc.) are not printable — only string literals and numeric expressions.
+; The file also holds the output path: pchar (one character to the current sink:
+; screen, printer, or a file channel), print_crlf, the tab and zone helpers (exp_tab,
+; exp_spc, print_comma_zone), and ex_lprint (LPRINT).
 ;
 ; Clean-room: original code. PRINT *semantics* + number format from the public
 ; MSX-BASIC language reference; CHPUT/CSRX from C-BIOS. No disassembly.

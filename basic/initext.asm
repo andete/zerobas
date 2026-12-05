@@ -1,8 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; initext.asm — initialise extension ROMs (e.g. zerobas-disk) from zerobas's
-; own INIT, before entering the REPL.
+; initext.asm -- documentation of the extension-ROM boot scan. This file holds no
+; code any more: init_ext_roms and rdslt_scan are in basic/islands.asm (see the note
+; below). What it records is why zerobas's own INIT has to initialise the extension
+; ROMs (e.g. zerobas-disk) itself, before entering the REPL.
 ;
 ; WHY THIS EXISTS. On the combined machine, C-BIOS's boot scan reaches
 ; zerobas-BASIC (slot 0, page 1) before the disk ROM (slot 3-1). zerobas's INIT

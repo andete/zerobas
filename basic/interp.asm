@@ -1,13 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; interp.asm — the tokeniser + execution-loop front-end.
+; interp.asm -- the interpreter spine: cold-boot entry, the statement execution
+; loop, and error handling.
 ;
-; A small interpreter spine: crunch an ASCII line into tokens, then walk the
-; line statement-by-statement (separated by ':'), dispatching each on its
-; leading token. Statements implemented: BLOAD (cassette load + ,R handoff),
-; POKE, a single-letter variable assignment, and REM (comment). PEEK is a
-; function handled inside the expression evaluator.
+; The main pieces are: `init` (the cartridge's INIT entry); `tokenise` (a stub that
+; calls the tokeniser in the sub-ROM); exec / exec_stmt (walk a line statement by
+; statement, separated by ':', dispatching each through the statement table in
+; basic/field.asm on its leading token); the error path (raise_error, error_ent,
+; fp_runtime_error, ex_error, ex_resume and the ON ERROR bookkeeping); and the
+; statements that belong to the spine itself: REM, DATA, LET (ex_let, ex_letkw),
+; GOTO and IF. The small argument helpers the other statements share (skip_comma,
+; skip_eq, get_int16_checked, get_byte_arg and the like) are here too.
 ;
 ; Derived only from this project's own black-box oracle observations
 ; (basic-spec/docs/spec-tokenise.md, spec-tokens-statements.md) and the public

@@ -1,12 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; vdpio.asm — the VPOKE and OUT statement handlers.
+; vdpio.asm -- the VPOKE, OUT and WAIT statement handlers.
 ;
 ;   VPOKE addr,value   write one byte to VDP VRAM address `addr`
 ;   OUT   port,value   write one byte to Z80 I/O `port`
+;   WAIT  port,mask[,xor]   wait until the port read, xor-ed and masked, is non-zero
 ;
-; Both take two 16-bit integer expressions and write the low byte of `value`.
+; VPOKE and OUT take two integer expressions and write `value`, which must be a byte.
 ; VPOKE addresses the VDP's video RAM through the BIOS (so the VRAM access
 ; protocol stays the BIOS's job); OUT issues a raw Z80 port write. These are the
 ; write halves; the read counterparts VPEEK / INP live in the expression

@@ -4,17 +4,13 @@
 ; fat-delete-body.inc — fat_delete (shared body), the LAST primitive-layer
 ; routine (docs/spec-evict-diskfile-cluster.md §11).
 ;
-; SEPARATE from basic/fat-prim-body.inc only because fat_delete sits AFTER the
-; resident fat_io_* byte cursor in the original basic/fat.asm (mount/find/
-; next-cluster/alloc/dir-create/dir-update come BEFORE the cursor; fat_delete
-; comes AFTER it) — so the original byte order (primitives, then cursor,
-; then fat_delete) can only be preserved by including this
-; routine at its ORIGINAL position, separately from the earlier bulk. Same
-; two-home inclusion pattern as fat-prim-body.inc (see that file's header):
-; retired lean 16 KB cart inlined it verbatim at
-; its original position; the sub-ROM PAGE-1 tenant (sub/fatprim.asm) includes
-; it alongside fat-prim-body.inc (order doesn't matter there — no byte-
-; identity constraint on the tenant image).
+; Kept separate from basic/fat-prim-body.inc because fat_delete sat AFTER the
+; resident fat_io_* byte cursor in the original basic/fat.asm (mount / find /
+; next-cluster / alloc / dir-create / dir-update came BEFORE the cursor), and the
+; original byte order could only be kept by including this routine at its own
+; position. Its one home now is disk.rom: disk/kernel.asm includes this file after
+; fat-prim-body.inc and uses its fat_find, fat_next_cluster and
+; fat_write_fat_entry.
 ;
 ; Clean-room: our own code, extracted verbatim from basic/fat.asm (see that
 ; file's header for the full FAT12/DSKIO provenance / oracle citations).

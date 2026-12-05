@@ -1,7 +1,15 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; field.asm — random-access record fields (Phase 2c slice 1): FIELD / LSET / RSET.
+; field.asm -- the main-ROM heads of the random-access record statements (FIELD,
+; LSET, RSET, GET, PUT), and some code that shares this stretch of main page 1:
+;   * ex_field, field_item, ex_lset / ex_rset (lrset_common), and the GET / PUT heads
+;     ex_get / ex_put (gp_common); the record I/O itself runs in disk.rom;
+;   * stmt_table, the statement dispatch table: one handler word per statement token,
+;     in token order, indexed by exec_stmt;
+;   * for_alloc, and the code at the pinned addresses $72D4, $72E9 and $73AC
+;     (basicint_taprd, basicint_tapst, basicint_run), with `ds` pads in front of each.
+; The FIELD / LSET / RSET / GET / PUT description follows.
 ;
 ; MSX random-access files partition a channel's fixed record buffer into named
 ; string "fields"; GET reads a record into that buffer and PUT writes it back

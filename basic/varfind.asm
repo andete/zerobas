@@ -1,7 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; var_find_typed's fast walk (D-TRAPCOST, 2026-11-05). The contract is the one in
+; varfind.asm -- var_find_typed's fast walk, var_alloc_or_find, and getypr (the
+; published BIOS GETYPR entry). The contract is the one in
 ; basic/vars.asm's header: BC = key (name0, name1), A = type -> CF set + HL = the
 ; entry, CF clear = not found (HL undefined). Clobbers A, D, E, H, L.
 ; LAST in the low region, after every low-region pin (basic/main.asm), so no

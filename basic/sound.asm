@@ -1,7 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; sound.asm — the SOUND statement handler (audio arc, Slice 1).
+; sound.asm -- the contract of the SOUND statement, and psg_silence.
+;
+; The SOUND and BEEP handlers themselves (ex_sound, ex_beep) are in
+; basic/soundstmt.asm. The only code in this file is psg_silence, which stops the
+; music queue and silences the three tone channels. The notes below document SOUND.
 ;
 ;   SOUND register, value    write one byte to a PSG register
 ;
@@ -43,7 +47,7 @@
 ; protocol is from the MSX Assembly Page BIOS list (see PROVENANCE.md). No
 ; disassembly.
 ;
-; Entry: ex_sound, HL on the SOUND token. On success continue the statement loop
+; Entry: ex_sound (basic/soundstmt.asm), HL on the SOUND token. On success continue the statement loop
 ; (jp exec_stmt) so the verbs chain on one `:`-separated line.
 PSG_ADDR        equ     $A0                 ; PSG register-latch port (write reg number)
 PSG_DATW        equ     $A1                 ; PSG data-write port

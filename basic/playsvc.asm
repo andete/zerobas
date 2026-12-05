@@ -1,9 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; playsvc.asm — the background music player (audio arc, Slice 3; rebuilt 2026-11-21).
+; playsvc.asm -- the background music player's model, and its two remaining routines
+; here: play_install (points H.TIMI at htimi_guard) and psv_flush (resets the PLAY
+; state after BEEP, a break or an abort). The per-frame player itself is no longer
+; ours: since the rebase on C-BIOS 0.33 the repacked C-BIOS's own player drains the
+; queues from its timer interrupt. The text below is the model our former player,
+; play_service, implemented, kept as the record of the black-box measurements.
 ; ===========================================================================
-; play_service plays one frame of the queued music. PLAY's parser tenant
+; play_service played one frame of the queued music. PLAY's parser tenant
 ; (sub/playparse.asm) -- or any program, through PUTQ ($00F9) -- fills the three
 ; queues (QUETAB $F959, VOICAQ / VOICBQ / VOICCQ) in the VG-8020's packet format and
 ; STRTMS ($0099) starts them; from then on this routine plays them from the BIOS's
@@ -39,7 +44,7 @@
 
 ; play_install: point H.TIMI at htimi_guard (BASIC's traps poll). Called once at boot
 ; from init_ext_roms (basic/initext.asm), after the extension-ROM scan. The music is no
-; longer on this hook: the BIOS's own interrupt plays it (isr_music). Clobbers A, HL.
+; longer on this hook: the BIOS's own interrupt plays it. Clobbers A, HL.
 play_install:
                 ld      a,$C3               ; JP opcode
                 ld      (H_TIMI),a

@@ -1,9 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; biosfnk.asm -- the BIOS's INIFNK ($003E), ERAFNK ($00CC), DSPFNK ($00CF) and BEEP
-; ($00C0), D-BIOSCONTRACT
-; (2026-11-09). C-BIOS's were print_debug stubs: a program's own KEY OFF / KEY ON
+; biosfnk.asm -- BIOS entry points whose bodies replace C-BIOS's stubs or skeletons.
+; Included from float-arith.asm into the page-0 pad in front of the fixed $3283
+; pin, so everything here is main page 0 and must fit that pad. Real code here:
+; bios_calbas (CALBAS), bios_outdlp and its odl_* helpers (OUTDLP), bios_iscntc
+; (ISCNTC / CKCNTC), st_start (STRTMS's body) and the nsx_* loop of NSETCX,
+; bios_isflio (ISFLIO). The comment blocks for INIFNK, ERAFNK, DSPFNK, BEEP, BREAKX,
+; PNTINI, SCANL / SCANR, PUTQ, PINLIN / INLIN / QINLIN, CLRSPR, MAPXYC, SCALXY and
+; NSETCX record what each entry must do; their code is not in this file (the
+; repacked C-BIOS supplies most of those bodies; see basic/cbios-abi.inc and
+; cbios-repack/).
+; ERAFNK / DSPFNK: C-BIOS's were print_debug stubs: a program's own KEY OFF / KEY ON
 ; through the BIOS did nothing. Measured on the Philips VG-8020, called directly
 ; (scratchpad/biossweep_fnk.out): ERAFNK sets CNSDFG ($F3DE) to 0 and blanks the
 ; function-key row; DSPFNK sets it to $FF and paints the row; in a graphics mode
@@ -13,7 +21,7 @@
 ; ⚠️ The VG-8020 leaves CRTCNT 24 after DSPFNK too -- it protects the key row
 ; through CNSDFG, and its BASIC holds 24 under KEY ON (biossweep_crt.out); zerobas's
 ; console bounds its scroll by CRTCNT, so DSPFNK writes 23 until that is changed
-; (TODO D-BIOSCONTRACT). Page 0 (the $3297 pad): a caller's page 1 may be RAM.
+; (TODO D-BIOSCONTRACT). Page 0 (the pad before $3283): a caller's page 1 may be RAM.
 ; Clean-room: own code; the published entry names and work-area cells.
 
 ; INIFNK ($003E): C-BIOS's was a stub; the VG-8020 rewrites the ten defaults into

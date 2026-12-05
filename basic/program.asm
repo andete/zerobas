@@ -1,14 +1,22 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; program.asm — stored numbered-line program: storage, NEW, RUN (Step B).
+; program.asm -- the stored numbered-line program and everything that runs it.
 ;
-; The interpreter so far is direct-mode only: a typed line is crunched and run
-; immediately. This module adds a *stored* program — numbered lines kept in the
-; real MSX line-link format at the real text base ($8001) — plus the editor
-; logic that decides, per input line, whether to store it, run the program, or
-; clear it. RUN walks the stored lines top-to-bottom, feeding each line's token
-; body to the existing `exec`.
+; A *stored* program is numbered lines kept in the real MSX line-link format at the
+; real text base ($8001). This file holds the editor logic that decides, per input
+; line, whether to store it, run the program, or clear it (dispatch_line, dl_store),
+; and the program run loop (run_prog, rp_*), which walks the stored lines
+; top-to-bottom and feeds each line's token body to `exec`. Around the loop are
+; the control statements and their bookkeeping:
+;   * program control and interruption: NEW, STOP, CONT, the break handler
+;     (do_break) and the message printers (print_msg, print_in_lineno);
+;   * GOSUB / RETURN and the FOR / NEXT frames (ex_gosub, ex_return, ex_next);
+;   * READ / RESTORE, ON ... GOTO / GOSUB, and ON ERROR GOTO;
+;   * the statement heads for the disk, screen and file verbs (ex_save, ex_load,
+;     ex_screen, ex_open, ex_close, ...), most of which only forward to code in the
+;     sub-ROM or the disk ROM, and ex_ff_stmt, the dispatch for statements that
+;     start with the $FF prefix.
 ;
 ; Line-link format (one line):
 ;     [link:2 LE] [lineno:2 LE] [crunched tokens...] [00]

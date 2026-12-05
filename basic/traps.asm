@@ -1,17 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; traps.asm — the resident half of the interrupt-trap machinery (arc slice T1).
+; traps.asm -- the interrupt-trap machinery in main page 1.
 ; ===========================================================================
-; docs/spec-basic-interrupt-traps.md. Only the interrupt-path code lives here:
-; the per-frame event poll (event_poll), reached from C-BIOS's $0038 timer ISR
-; through the H.TIMI ($FD9F) hook ahead of the PLAY servicer; the H.TIMI
-; trampoline that chains the two; and trap_init (cold-boot / RUN reset of the
-; ZTRAP table). The DISPATCH half (check_traps + the RETURN re-enable) is NOT
-; here — it runs in the EI run loop, touches only RAM, and lives in a sub-ROM
-; page-1 tenant reached by subrom_call, gated by the resident TRAPPEND byte
-; event_poll raises (D-T-2a): the per-statement cost is one RAM load, and the
-; expensive tenant call fires ~once per trap event, never per statement.
+; docs/spec-basic-interrupt-traps.md. The interrupt-path code: the per-frame event
+; poll (event_poll), reached from C-BIOS's $0038 timer ISR through the H.TIMI
+; ($FD9F) hook, and htimi_service, which the hook's guard (htimi_guard,
+; basic/subromcall.asm) enters; and trap_init
+; (cold-boot / RUN reset of the ZTRAP table). The rest is the table and dispatch
+; side, which runs in the EI run loop and touches only RAM: ztrap_entry and set_state
+; (the ZTRAP table and its ON / OFF / STOP states), es_trap, ct_find, check_traps
+; (fire the highest-priority armed and pending trap) and trap_return_check (the RETURN
+; re-enable). check_traps is called only when the resident TRAPPEND byte, which
+; event_poll raises, is non-zero, so the per-statement cost is one RAM load.
+; trap_pend / trap_pend_late set that byte. The file also holds tgt_store_ref
+; and its neighbours (the string target stores), which were moved here.
 ;
 ; INTERRUPT DISCIPLINE (inherited from play_service, playsvc.asm §): event_poll
 ; is entered DI (it's the ISR), stays DI, and is register-transparent — it saves

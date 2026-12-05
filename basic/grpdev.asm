@@ -11,7 +11,8 @@
 ; 1 had 49 B against the ~79 B the device costs; D-EDCARVE gave page 1 284 B
 ; back the same day, and D-DIMRESERVE needed the low bytes, so it moved here.
 ; Nothing page-0-side calls it, so its region is free to choose.
-; The drawing itself is zerobas-sub2's grpprt_tenant (sub2/grpprt.asm).
+; The drawing itself is grpprt_tenant, a zerobas-sub page-1 tenant whose source is
+; sub2/grpprt.asm.
 ; Clean-room: own design; every behaviour here is a black-box measurement of
 ; the VG-8020 (TODO.md D-OPENGRP, scratchpad/opengrp*_probe.out). No disassembly,
 ; no reference ROM bytes read. See basic/PROVENANCE.md.

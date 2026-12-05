@@ -1,30 +1,18 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; format.asm — CALL FORMAT (initialise a blank FAT12 filesystem on the disk).
+; format.asm -- the CALL statement's main-ROM side: CALL FORMAT, and the offer of
+; any other CALL / _ name to disk.rom.
 ;
 ;   CALL FORMAT          (or the abbreviation _FORMAT)
 ;
-; A real MSX CALL FORMAT is interactive: it asks "Drive name? (A,B)" and then offers
-; the disk ROM's CHOICE menu of geometries (on the National CF-3300: 1-side / 2-sides
-; / ±double-track — 360 KB up to 720 KB). zerobas-disk targets drive A only, so it
-; skips the drive prompt, but it DOES prompt a minimal geometry menu: "1=360K 2=720K"
-; read via the REPL line editor (do_format, below) — the two supported FAT12 layouts
-; (media $F9/720 KB and media $FD/360 KB). Any drive argument typed after the verb is
-; parsed-past and ignored.
-;
-; zerobas-BASIC owns the FAT12 logic and drives the standard $4010 DSKIO read+write
-; (basic/fat.asm's resident layer; since the eviction below, the write primitive
-; itself is sub/format.asm's sub-local copy), so it lays the filesystem down
-; ITSELF — a fresh boot sector (BPB)
-; + two FAT copies + an empty root directory via write_sector — without needing
-; zerobas-disk's DSKFMT (a stub). This is the Phase-1.5 "BASIC owns the filesystem"
-; model applied to formatting.
-;
-; GEOMETRY IS PARAMETERISED. All geometry lives in descriptor tables (GEOM_720K,
-; GEOM_360K); the format logic reads their fields, with no hardcoded constants. The
-; menu selection just picks which descriptor to hand the routine — the routine itself
-; does not change. A further geometry is a new descriptor + a menu line.
+; ex_call / ex_call_us / exc_name parse the name (fmt_match_format). FORMAT must end
+; the statement (a colon may follow); anything else is passed to H_SYST for a disk ROM
+; to claim, and is a Syntax error when none does. do_format is only the gate and the
+; crossing: with no disk ROM it reports an error, otherwise it calls the disk ROM's
+; format hook (H_FORM, disk/kernel.asm hk_format), which runs the drive / geometry
+; dialogue and the format itself and leaves its answer in FMT_RESULT. The boot sector,
+; FATs and root directory are written there, not in this file.
 ;
 ; Clean-room: original code. The CALL token ($CA) is oracle-locked to the VG-8020
 ; crunch. The BPB *geometry* (512 B/sec, 2 sec/clus, 1 reserved, 2 FATs, 112 root

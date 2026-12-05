@@ -1,17 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; subromcall.asm — zerobas-sub discovery recorder + dispatch helper
-; (included by basic/main.asm,
-; in the PAGE-0 low region freed by evicting the float PRINT formatter).
-; docs/spec-basic-subrom.md §3c/§3g, WAVE-1 AMENDMENT.
+; subromcall.asm -- the zerobas-sub dispatch helpers, in the page-0 low region (included
+; by basic/main.asm). docs/spec-basic-subrom.md §3c/§3g, WAVE-1 AMENDMENT.
 ;
-; WHY PAGE 0. init_ext_roms (basic/initext.asm) lives in page 1, whose tail is
-; nearly full; these ~90 B of bodies would overrun the $8000 ceiling there. They
-; belong in the space the formatter eviction frees (page 0 low region). Their
-; callers reach them under normal (fully slot-0-mapped) contexts — try_sub_slot
-; from the boot scan, subrom_call from the PRINT stub — so a page-1→page-0 call
-; is fine. subrom_call issuing a page-0 CALSLT from page-0 code is also fine:
+; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
+; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
+; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
+; is absent), deffn_subcall, st_play (the music start), htimi_guard (the H.TIMI hook, which includes
+; basic/sprtrap-body.inc), zks_p2 (tail of the function-key repaint) and fch_park.
+; The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
+;
+; WHY PAGE 0. These bodies must stay below $4000: they are reached from contexts where
+; main page 1 is switched out (a sub-ROM page-1 tenant) or from the interrupt. Their
+; callers elsewhere reach them under normal (fully slot-0-mapped) contexts, so a
+; page-1 to page-0 call is fine. subrom_call issuing a page-0 CALSLT from page-0 code is also fine:
 ; CALSLT restores page 0 to slot 0 before returning, exactly as the 163 disk
 ; call sites already switch their OWN page (page 1) out across a CALSLT.
 ;
@@ -246,15 +249,6 @@ sc_call:
                 call    subrom_call
                 jr      c,subrom_absent_error   ; jr: both low, same file (B-11)
                 ret
-
-; isr_music: the background music, from the BIOS's OWN timer interrupt. C-BIOS's
-; $0038 handler calls here in place of its `ld (JIFFY),hl` (patched at $170F,
-; basic/islands.asm), right after H.TIMI -- so the music plays without BASIC and
-; whoever owns H.TIMI, as on the VG-8020. MUSICF 0: nothing (the reference starts
-; nothing from the interrupt then, whatever PLYCNT says: probes/bios/play_trace.py
-; scenario 12). Else main page 1 (primary slot 0, the merged-machine invariant below)
-; is mapped for play_service (basic/playsvc.asm) and the caller's page 1 put back.
-; The handler has saved every register and reads none after this.
 
 ; st_play: PLAY's start, after a window has published every voice (sub/playparse.asm,
 ; through st_go): music playing, or every ring empty -> nothing; else st_start (basic/biosfnk.asm). B, DE, HL

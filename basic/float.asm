@@ -12,10 +12,12 @@
 ;   * flt_fmt   — the PRINT formatter (FAC/FACTYP -> FOUTBUF; PRINT prints it).
 ;     RUNTIME-HOT (every float PRINT), so it stays resident (it is NOT paged out
 ;     — the user's "never evict a hot path" rule, spec §WAVE-1 AMENDMENT);
-;   * flt_to_int16 / flt_neg / flt_int_result — the hot per-factor glue;
-;   * a RESIDENT copy of the tkf_ref* bound tables, because float-arith.asm's
-;     domain_convert_core reads them and the crunch (which owns the originals)
-;     now lives in the sub-ROM, invisible from the low region.
+;   * flt_to_int16 and neg_de — the hot per-factor glue (flt_neg now lives at the
+;     end of the low region, in basic/main.asm; flt_int_result is an alias set in
+;     basic/aliases-early.inc);
+;   * the tkf_ref* bound tables, which float-arith.asm's domain_convert_core reads
+;     and the crunch (which owns the originals) cannot supply from the sub-ROM.
+;     The tables themselves are in basic/islands.asm.
 ;
 ; Representation and all format/classification RULES are unchanged and live with
 ; their code (crunch rules in sub/tkfloat.asm; format rules below). Own-design

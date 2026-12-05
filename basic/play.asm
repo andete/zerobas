@@ -1,7 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; play.asm — the PLAY statement's RESIDENT stub (audio arc, Slice 2a).
+; play.asm -- the PLAY statement's resident head (ex_play) and the PLAY(n) function
+; (ev_f_play, true while the asked-about voices are sounding).
 ;
 ;   PLAY "mml"[,"mml"[,"mml"]]     parse up to three MML voice strings
 ;
@@ -10,8 +11,8 @@
 ; this resident stub only evaluates the up-to-three string arguments and marshals
 ; each voice's (body pointer, length) into that voice's VCB, then hands off with a
 ; single subrom_call. The tenant parses each string into its VOICxQ ring buffer and
-; sets MUSICF last; Slice 2a has NO live drain (the interrupt servicer is Slice 3),
-; so PLAY returns immediately after the parse.
+; sets MUSICF last. PLAY returns immediately after the parse; the queued music is
+; played by the repacked C-BIOS's own player from the timer interrupt.
 ;
 ; Marshalling is faithful (Q2): each voice's MML (ptr,len) go into the standard MSX
 ; VCB fields VCXPTR/VCXLEN (basic/sysvars.inc), and AUDIO_VMASK (reusing DISKOP_OP

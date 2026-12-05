@@ -1,21 +1,30 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; cload.asm — the CLOAD and LOAD"CAS:" statement handlers.
+; cload.asm -- the resident (main page 1) support for the cassette and disk program
+; loaders, plus RUN.
 ;
-; This is the *interpreter half* of the cassette program-load verbs. Where
-; BLOAD (bload.asm) reads a BSAVE *binary image* into raw RAM, CLOAD and
-; LOAD"CAS:" read a *tokenised BASIC program* off cassette into the stored-
-; program area — the same line-link area that NEW / RUN / LIST manage — and make
-; it the current program, as if it had been typed.
+; The CLOAD and LOAD statements themselves, and the tape reader that drives them,
+; live in the sub-ROM (sub2/loadsave.asm, sub2/tapeprog.asm); this file keeps what
+; they call back into:
+;   * do_run: bare RUN and RUN <lineno> (the RUN <name> arm is sub2's), and
+;     run_prog_top.
+;   * the tape side: cas_open_match (a stub into the sub-ROM name-match tenant),
+;     cas_ascii_load / cas_ascii_setup / cal_getbyte / cas_in_getbyte (the
+;     double-buffered reader for ASCII program files) and the error text strings.
+;   * the load commit: load_commit_prog, dpl_walk, disk_prog_load (the disk LOAD
+;     and RUN "name" path), ascii_load, and autoexec_run.
+;   * ctl_reloc, which moves the live stack block down when a control frame is
+;     allocated (a tail jump from ctl_alloc in str-engine.asm; CLEAR calls it too).
+; cascap-body.inc is included here for cas_capture_name.
 ;
-; Both verbs share one cassette I/O path (do_tape_prog, zerobas-sub2 page 0 since
-; D-P0CB's tape-loop slice: sub2/tapeprog.asm). They differ only in how they parse
-; their argument:
-;   CLOAD ["filename"]      — the device is implicitly cassette; the optional
-;                             quoted name is the tape file to find (we accept and
-;                             ignore it: TAPION loads the next file on the tape).
-;   LOAD "CAS:filename"     — the OPEN-style form: the device "CAS:" is explicit,
+; Where BLOAD (bload.asm) reads a BSAVE binary image into raw RAM, CLOAD and
+; LOAD"CAS:" read a tokenised BASIC program off cassette into the stored-program
+; area and make it the current program, as if it had been typed. The two verbs
+; differ only in how they parse their argument:
+;   CLOAD ["filename"]      -- the device is implicitly cassette; the optional
+;                             quoted name is the tape file to find.
+;   LOAD "CAS:filename"     -- the OPEN-style form: the device "CAS:" is explicit,
 ;                             then the optional filename.
 ;
 ; Cassette file format (MSX2 Technical Handbook, cassette file format). Like a

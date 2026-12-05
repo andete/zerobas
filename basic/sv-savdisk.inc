@@ -20,6 +20,8 @@
 ; disk.rom (the only home of this engine now) sv_load_error ABORTS to
 ; hk_dpsave (D-DISKFULL, `hkds_run`), see [[load-error-is-not-abort]].
 ;
+; Included by disk/kernel.asm (disk.rom) only.
+;
 ; CLEAN-ROOM: our own code, moved. Cassette/disk format provenance unchanged
 ; (basic/PROVENANCE.md).
 ; ===========================================================================

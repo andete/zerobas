@@ -1,7 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; strvar.asm — minimal string-VALUE layer (own-design; see PROVENANCE.md).
+; strvar.asm -- the string-VALUE layer and string-operand dispatcher (own-design; see
+; PROVENANCE.md). Besides str_eval / str_eval_one / str_eval_ix, the file holds the
+; MKI$ / MKS$ / MKD$ builders (str_mkf), INPUT$ (str_inputd), DSKI$ (str_dski), and
+; two small routines placed here to fit fixed addresses, relink and trace_line.
 ;
 ; The STRING-OPERAND DISPATCHER: given a cursor, decide whether what it points at
 ; is a string operand at all, and if so leave STRPTR on its [len][bytes]

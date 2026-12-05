@@ -1,9 +1,18 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; save.asm — BSAVE / SAVE / CSAVE statement handlers (disk + cassette write).
+; save.asm -- the resident (main page 1) side of BSAVE / SAVE / CSAVE.
 ;
-; The WRITE mirror of bload.asm / cload.asm. Implements three verbs:
+; The statement parsing for the three verbs is in sub2/loadsave.asm, and the disk
+; writes are done by disk.rom. What stays here is what other verbs and the tenant
+; share: cas_write_ea_header, cas_ascii_finish, cas_wbyte and cas_flush_block (the
+; ASCII tape writer, also used by OPEN "CAS:" and PRINT #), sv_tenant (the call
+; into the sub-ROM save tenant, which carries the tape writers), and the
+; oo_fail_bfn / err_badfnum_raise error exits. basic/sv-tne.inc is included for
+; the tape name writer. The rest of this header describes the three verbs and the
+; file formats they write.
+;
+; The WRITE mirror of bload.asm / cload.asm. The three verbs:
 ;
 ;   BSAVE "A:F",start,end[,exec]    -> disk binary: [$FE][start][end][exec] + data.
 ;   BSAVE "CAS:F",start,end[,exec]  -> tape binary: 10x$D0 + 6-char name (header

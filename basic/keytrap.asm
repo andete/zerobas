@@ -17,6 +17,9 @@
 ; CLEAN-ROOM: the rule is measured black-box on the VG-8020's work-area RAM (FNKFLG, TRPTBL, ONGSBF,
 ; KEYBUF, CURLIN -- published cells) with keys pressed on the matrix; no reference-ROM byte, no
 ; disassembly.
+;
+; The only code in this file is es_latch (below): the consumer of the CTRL-STOP / STOP
+; latch (INTFLG) that runs before each statement.
 
 
 ; es_latch -- D-BRKLATCH step 2 (2026-11-12), page 0 AFTER the pins (page 1's last

@@ -1,10 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; str-engine.asm — the string expression engine (repack build only).
+; str-engine.asm -- the string expression engine.
 ; ===========================================================================
-; This file is assembled into the reclaimed page-0 low region ($2812-$3FFF). The
-; minimal string-VALUE layer it builds on is basic/strvar.asm.
+; This file is assembled into the reclaimed page-0 low region. The string-VALUE
+; layer it builds on is basic/strvar.asm. It holds the temp-descriptor stack
+; (str_temp_alloc, str_snapshot_*), concatenation (str_concat_tail), the string
+; functions (LEN, ASC, VAL, CHR$, STR$, LEFT$, RIGHT$, MID$ and the MID$ statement,
+; HEX$, OCT$, BIN$, SPACE$, INKEY$, STRING$), heap_reset, the control-frame
+; allocator ctl_alloc and ctl_reset, and several error-raising helpers.
 ; See docs/spec-basic-arrays-slice4a-string-heap.md and basic/PROVENANCE.md.
 ;
 ; REVISED arrays slice-4a (docs/spec-basic-arrays-slice4a-string-heap.md):

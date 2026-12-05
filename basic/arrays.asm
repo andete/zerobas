@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; arrays.asm — BASIC numeric arrays + DIM (slice 1, SPLIT design, main-ROM
-; glue half). docs/spec-basic-arrays.md §10. The array *engine* (ary_find/
+; arrays.asm -- BASIC arrays, DIM and ERASE (SPLIT design, main-ROM glue half).
+; docs/spec-basic-arrays.md §10. The array *engine* (ary_find/
 ; ary_alloc/ary_resolve, the descriptor walk, offset arithmetic, bound
 ; checks, DIM allocation) now lives in the sub-ROM page-0 tenant
 ; sub/arrays.asm (SUBROM_IDX_ARY) — a pure-RAM leaf that calls nothing
@@ -27,6 +27,10 @@
 ;     ary_op0_resolve). D-ARR-C fused the parse and the call — the subscripts
 ;     now stay on that routine's own stack frame instead of being copied into
 ;     a fixed buffer, and a stack block cannot outlive its frame's `ret`.
+;   - ex_erase (ERASE), ex_let_arr_str and str_eval_arr (string array elements),
+;     check_vartype_num, and ary_errmap (the engine's error codes to ERR codes).
+;   - a few error and abort routines that happen to be in this region: err_syntax,
+;     err_no_resume, fre_abort_low and fperr_test.
 ;
 ; Clean-room: array *semantics* are oracle-locked to the public MSX-BASIC
 ; language reference + the VG-8020 black-box capture (spec §4.1/§5); the

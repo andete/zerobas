@@ -1,13 +1,16 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; bload.asm — the BLOAD statement handler.
+; bload.asm -- the resident (main page 1) half of the BLOAD statement.
 ;
-; This is the *interpreter half* of BLOAD: it does NOT decode the cassette
-; signal itself (that is the BIOS "device half" — TAPION/TAPIN). It parses its
-; arguments from the crunched token stream, drives the documented cassette BIOS
-; contract to read a BSAVE-format binary, places the bytes in RAM, and (for ,R)
-; performs the handoff by jumping to the exec address.
+; The statement's argument parse lives in sub2/loadsave.asm (ls_bload), and the
+; cassette / disk-name work in the sub-ROM BLOAD tenant (sub/bload.asm), which is
+; built from basic/bload-body.inc. What stays here: bload_sub (the wrapper that
+; calls the tenant), bload_cont (the continuation ls_bload returns: runs the tenant,
+; crosses to disk.rom for a disk file, and decides on BL_STAT), load_handoff (the
+; `,R` call into the loaded program, which must not run inside a CALSLT),
+; build_83_name, and load_error / err_io. parse_disk_fcb (pdfcb-body.inc) is
+; included here as the resident copy, because other statements call it.
 ;
 ; Derived only from basic-spec/docs/spec-bload-r.md and spec-tokenise.md (this
 ; project's own black-box oracle observations) + the MSX2 Technical Handbook.

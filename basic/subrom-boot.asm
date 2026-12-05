@@ -1,9 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; subrom-boot.asm — the BOOT-TIME half of the zerobas-sub plumbing.
+; subrom-boot.asm -- the BOOT-TIME half of the zerobas-sub plumbing. It now holds one
+; routine, try_sub_slot, which records the slot of a sub-ROM found by the boot scan.
+; (sub_first, which records the sub-ROM before that scan, is at the end of
+; basic/missing.asm.)
 ;
-; WHY THIS FILE EXISTS — A PROMOTION, NOT A NEW FEATURE. Every routine here was
+; WHY THIS FILE EXISTS -- A PROMOTION, NOT A NEW FEATURE. The routines here were
 ; written in basic/subromcall.asm and lived in the page-0 low region. That
 ; placement was never a correctness requirement: subromcall.asm's own header
 ; records the reason as "init_ext_roms lives in page 1, whose tail is nearly
@@ -14,12 +17,12 @@
 ; boot-time half moves UP and pays for the ISR-path half. tools/promote_scout.py
 ; is the gate that says which low-region routines may do this.
 ;
-; WHAT MAY BE PROMOTED, AND WHY THESE TWO QUALIFY. Two callers cannot see main
+; WHAT MAY BE PROMOTED, AND WHY THIS ONE QUALIFIES. Two callers cannot see main
 ; page 1, so anything they reach is pinned low: a sub-ROM PAGE-1 tenant (main
 ; page 1 is switched out under it) and the $0038 ISR (which can land inside that
-; window). Both routines below run exactly once, from init_ext_roms, under the
-; boot DI, BEFORE any tenant has ever been dispatched — so neither caller can
-; reach them, by construction rather than by audit. Promotion is also
+; window). The routine below runs only from init_ext_roms, under the boot DI,
+; BEFORE any tenant has ever been dispatched — so neither caller can reach it,
+; by construction rather than by audit. Promotion is also
 ; monotonically safe for page-0 tenants, which see main page 1 but not the low
 ; region: moving a routine up can only remove a violation.
 ;

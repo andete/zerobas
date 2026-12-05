@@ -1,16 +1,19 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; list.asm — the LIST statement (display the stored program).
+; list.asm -- the LIST and LLIST statements (display the stored program), and the
+; resident `detok` stub that serves them and ASCII SAVE.
 ;
-;   LIST          list the whole stored program
+;   LIST          list the whole stored program (LLIST: the same, on the printer)
 ;
 ; LIST walks the stored numbered-line program (the same one NEW / RUN manage,
 ; in program.asm) and prints each line as source text: the decimal line number,
 ; a space, then the *de-tokenised* body, then CR/LF.
 ;
-; The hard part is the detokeniser (`detok`) — the exact inverse of interp.asm's
-; `tokenise:`. It walks a line's crunched token body and renders every token the
+; The detokeniser (`detok`) is the exact inverse of the tokeniser. Its body is
+; basic/detok.inc, which runs as a sub-ROM page-0 tenant (sub/detok.asm); the `detok`
+; here is the stub that calls it and prints the result (see the note at `detok`
+; below). The body walks a line's crunched token body and renders every token the
 ; tokeniser can emit back to ASCII:
 ;   - keyword tokens                -> their keyword text (reverse of `kwtable`)
 ;   - 2-byte function token $FF $97 -> PEEK

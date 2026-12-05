@@ -16,6 +16,14 @@
 ; DEFtbl) — the MS-BASIC / MSX-BASIC semantics: CLEAR frees the variable space,
 ; not just resizes the heap.
 ;
+; In the code below: the string-space value becomes the new pool size (POOLSIZE),
+; stored only once the whole statement has been accepted, and a negative value is
+; Illegal function call. A memory-top value is range-checked (clr_himem, clr_chk),
+; and both values must leave room above the program (clr_floor), otherwise Out of
+; memory (clr_oom). An accepted CLEAR then wipes the variables, closes every open
+; file (clr_files) and moves the stack when the pool's frontier moves (ctl_reloc).
+; A rejected CLEAR changes nothing.
+;
 ; 🔴 THE FIVE LINES BELOW WERE TRUE UNTIL D-CLP AND ARE NOW FALSE: there IS a
 ; string pool, `CLEAR n` sizes it (POOLSIZE; clearpool-acceptance pins FRE("")
 ; after every size 0..4000), and the HIMEM half two bullets down moves under

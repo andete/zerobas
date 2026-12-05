@@ -3,11 +3,13 @@
 
 ; zerobas — main.asm
 ; ===========================================================================
-; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image spanning the
-; reclaimed page-0 low region ($2812-$3FFF) plus page 1 ($4000-$7FFF). This is the
-; ONLY entry point: `pasmo basic/main.asm` is the whole interpreter build, and the
-; merged main ROM (zerobas-main-eu.ips/.bps) is this image spliced into a repacked
-; C-BIOS. See README.md and PROVENANCE.md.
+; A clean-room MSX1 BASIC, assembled as one contiguous slot-0 image that starts at
+; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
+; This is the ONLY entry point: `pasmo basic/main.asm` is the whole interpreter
+; build, and the merged main ROM (zerobas-main-eu.ips/.bps) is this image spliced
+; into a repacked C-BIOS. main.asm itself holds BASIC_ORG, the SUB_BUILD / DISK_BUILD
+; switches, a number of small routines in the low region, and the include list that
+; fixes the order of every other file in basic/. See README.md and PROVENANCE.md.
 ;
 ; CLEAN-ROOM DISCIPLINE: every constant, address, and algorithm in this repo
 ; is traceable to an allowed source (MSX2 Technical Handbook, MSX Assembly
@@ -16,14 +18,15 @@
 ; disassembly or a reference ROM disassembly. See PROVENANCE.md.
 ;
 ; Runtime model: the "AB" header stays pinned at $4000. The BIOS finds it during
-; boot and calls INIT. INIT never returns — it tokenises a line, the executor
-; dispatches it, and the BLOAD handler hands off to the loaded binary. C-BIOS's
-; CALBAS ($0159) is therefore never touched.
+; boot and calls INIT. INIT never returns: it scans the other slots for extension
+; ROMs, then enters the prompt loop (basic/repl.asm), which tokenises each line and
+; has the executor dispatch it.
 ; ===========================================================================
 
 ; --- image base (cbios-repack arc, WS-2) -----------------------------------
-; The C-BIOS repack (docs/spec-cbios-repack-tooling.md) reclaims $2812-$3FFF of
-; page 0 *contiguous below* page 1, so BASIC is one ~21.5 KB $2812-$7FFF image.
+; The C-BIOS repack (docs/spec-cbios-repack-tooling.md) reclaims the end of page 0
+; *contiguous below* page 1 (from BASIC_ORG up), so BASIC is one image that
+; ends at $7FFF.
 ; See docs/cbios-repack-ws2-audit.md — the hardcoded-address audit proved the
 ; interpreter is 100% label-based, so this org is the only base-dependent site in
 ; the whole source.

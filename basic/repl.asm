@@ -1,12 +1,15 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; repl.asm — keyboard line editor + read/eval loop.
+; repl.asm -- the prompt loop, the keyboard line reader, and print_string.
 ;
-; Reads a line from the keyboard via the BIOS (CHGET), echoes it with simple
-; editing (Backspace/DEL), and on Enter hands the line to `dispatch_line`
-; (store a numbered line, RUN, NEW, or tokenise+execute a direct line), then
-; loops.
+; `repl` prints the prompt, then `read_line` reads a line from the keyboard into
+; LINEBUF: it gets each key from the BIOS and passes it to the sub-ROM's key-handling
+; and line-editing tenants (the screen editor), and returns when Enter, Ctrl-C or
+; Ctrl-STOP ends the line. On Enter the line goes to `dispatch_line` (store a
+; numbered line, RUN, NEW, or tokenise and execute a direct line), and the loop
+; repeats. repl_abort handles an abandoned line. txt_mode is the prompt's
+; text-screen setup.
 ;
 ; The prompt is deliberately "ZB", NOT the original interpreter's "Ok": zerobas
 ; should never be mistaken for stock MSX-BASIC.

@@ -1,7 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; sv-diskwr.inc -- the sequential DISK write helpers (disk_write_begin/putword/putbyte/write_end).
+; sv-diskwr.inc -- the sequential DISK write helpers disk_write_begin and disk_write_end
+; (included by disk/kernel.asm).
 ; ===========================================================================
 ; Clean-room: zerobas's own code, built on this project's own FAT12 engine over
 ; the STANDARD $4010 DSKIO entry -- the public FAT12 format, no disk-ROM

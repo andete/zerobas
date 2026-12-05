@@ -1,10 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; fat.asm — loader-side FAT12 read+write engine driving the STANDARD $4010 DSKIO
-; sector interface of whatever disk ROM occupies the slot.
+; fat.asm -- main page 1 code placed beside the fixed $6CF3 pin: ex_for (the FOR
+; statement), cont_record (the CONT resume point), ctl_put, and fatprim_op (the
+; call into the sub-ROM's FAT-primitive tenant). The first three are assembled only
+; when the fixed-address pins are in force (BASICINT_PINS); program.asm holds the
+; other copies.
+;
+; The loader-side FAT12 engine this file was written as is no longer assembled
+; here. Its bodies are the shared files basic/fat-prim-body.inc,
+; fat-delete-body.inc, fatio-body.inc, fatiocreate-body.inc and fatiow-body.inc,
+; which disk/kernel.asm includes. The text below is that engine's design and
+; provenance, and the history of the shims that once stood in for it in main.
 ; ===========================================================================
-; This is the Phase-1.5 HOST side: zerobas-BASIC's disk loader verbs reach files
+; The engine drives the STANDARD $4010 DSKIO sector interface of whatever disk ROM
+; occupies the slot. It was the Phase-1.5 HOST side: zerobas-BASIC's disk loader verbs reach files
 ; through the disk ROM's standard DSKIO ($4010) physical-sector entry and own the
 ; FAT12 / directory logic themselves, instead of calling zerobas-disk's PRIVATE
 ; bdos_entry (SYSTEM vector $F37D). Driving the standard sector interface makes the

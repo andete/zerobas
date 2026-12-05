@@ -1,7 +1,11 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; sysvars.inc — BIOS entry points and RAM scratch for zerobas.
+; sysvars.inc -- the shared equates for every ROM in the tree: BIOS entry points,
+; the MSX work-area cells, zerobas's own RAM cells and their layout, token and error
+; codes, sub-ROM tenant indices, and build switches (CLEARPOOL, SWAP_RESIDENT and
+; others). It contains almost no code; the few `db` lines are assembly-time checks.
+; It includes basic/cbios-abi.inc.
 ;
 ; CLEAN-ROOM: every address below is traced to an allowed source (see
 ; PROVENANCE.md). No value is taken from any MSX-BASIC / GW-BASIC disassembly

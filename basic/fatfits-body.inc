@@ -3,9 +3,9 @@
 
 ; fatfits-body.inc -- fat_fits, the free-space verdict of the writers the CF-3300
 ; refuses whole (D-SAVEFULLSTAMP). Its own file, not a part of fat-prim-body.inc:
-; that body sits in a pinned disk.rom region with no room for it, so disk.rom
-; includes this one in the free region before $5FE5, and the sub-ROM next to its
-; fat-prim-body include. It calls fat_count_free, which both homes assemble.
+; that body sits in a pinned disk.rom region with no room for it, so disk/kernel.asm
+; includes this one in the free region before $5FE5. It calls fat_count_free, which
+; fat-prim-body.inc assembles.
 ;
 ; CLEAN-ROOM: our own code; the behaviour it serves is measured black-box
 ; (scratchpad/bsvfull_stamp.out, scratchpad/savefull_probe.py).

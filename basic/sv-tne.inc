@@ -9,9 +9,8 @@
 ; SUB-LOCAL copy because the resident one is switched out while a page-1 tenant
 ; runs. A duplicate in the sub-ROM costs no main page-1 bytes.
 ;
-; This is a COPY, not an eviction: every routine here keeps a resident caller
-; (do_save's ASCII path for disk_write_begin/disk_write_end; cas_write_ea_header,
-; which files.asm's OPEN"CAS:" calls, for tape_name_emit).
+; This is a COPY, not an eviction: tape_name_emit keeps a resident caller
+; (cas_write_ea_header, which files.asm's OPEN"CAS:" calls).
 ;
 ; CLEAN-ROOM: our own code, moved. See basic/PROVENANCE.md.
 ; ===========================================================================

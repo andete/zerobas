@@ -5,9 +5,10 @@
 ;
 ;   POKE addr,value
 ;
-; Writes the low byte of `value` to memory address `addr`. Both are 16-bit
-; integer expressions (see expr.asm). PEEK is the read counterpart and lives in
-; the evaluator, not here.
+; Writes `value` to memory address `addr`. The address is evaluated by eval_addr
+; (the address domain, which wraps), and the value by eval_byte_checked: it must be
+; 0..255 or the statement raises Illegal function call and writes nothing. PEEK is
+; the read counterpart and lives in the evaluator, not here.
 ;
 ; Clean-room: original code. POKE *semantics* (write one byte to an address)
 ; from the public MSX-BASIC language reference. No disassembly.

@@ -1,19 +1,27 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; vars.asm — integer variable store (multi-character names).
+; vars.asm -- variable names, typed variable access, and variable reset.
 ;
-; Each variable is a 16-bit integer held in a dynamically-allocated table of
-; 4-byte entries: [name0][name1][value:2]. Names are significant to two
-; characters (public MSX-BASIC language reference): `name0` is the first letter,
-; `name1` the second name char (letter or digit) or 0 for a single-char name.
-; Any 3rd+ name characters and a trailing type-suffix (`% ! # $`) are consumed
-; but ignored, so e.g. `SCORE`, `SC` and `SCX` all map to key (`S`,`C`). A name0
-; of 0 marks the first free slot; lookup of an unset variable yields 0 (MSX
-; auto-initialises numerics to 0).
+; What is here: the variable-name scan (var_name_key reads a name and its type
+; suffix into a two-character key plus a type; var_str_type; is_ident_cont); the
+; assignment-target parse and stores (tgt_parse, tgt_store_num, tgt_store_fac,
+; tgt_store_str, tgt_desc); typed numeric variable access (var_store_fac,
+; deftbl_lookup, for_get / for_set_typed); string scalar access (str_get_key,
+; str_set_key); the array-element offset helpers (ary_snapshot_offset,
+; ary_apply_offset); the numeric-item reader of INPUT # (ni_numitem);
+; parse_lineno; and the resets (rnd_reset, clear_vars).
 ;
-; Phase 1 grew this from the single-letter A..Z store. zerobas is still
-; integer-only: there are no string variables, arrays, or floats yet.
+; The variable store itself, scalars and arrays alike, is in the sub-ROM arrays tenant
+; (sub/arrays.asm); the routines here reach it through the vft_engine and vaof_engine
+; calls.
+;
+; Names are significant to two characters (public MSX-BASIC language reference):
+; `name0` is the first letter, `name1` the second name char (letter or digit) or 0 for
+; a single-char name. Any 3rd+ name characters and a trailing type suffix
+; (`% ! # $`) are consumed but do not enter the key, so e.g. `SCORE`, `SC` and `SCX`
+; all map to key (`S`,`C`); the type comes from the suffix, else from the per-letter
+; DEFtbl.
 ;
 ; Clean-room: original code. Variable *semantics* (a named 16-bit cell, 2
 ; significant characters, default 0) follow the public MSX-BASIC language

@@ -1,8 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; graphics.asm — the SCREEN-2 pixel statements' RESIDENT stubs (graphics arc,
-; Slice G2). docs/spec-basic-graphics-g2.md.
+; graphics.asm -- the resident (main ROM) heads of the graphics statements and
+; functions: PSET, PRESET, POINT, LINE (and boxes), CIRCLE, PAINT, DRAW, SPRITE
+; (statement and function forms), PUT SPRITE, and the VDP(n) and BASE(n) function
+; and assignment forms. Each head parses and evaluates its arguments here and hands
+; the drawing to the sub-ROM graphics tenant (gfx_call, gfx_tenant, spr_tenant).
+; The pixel statements, which the rest of this header describes in detail, are the
+; first group in the file (docs/spec-basic-graphics-g2.md):
 ;
 ;   PSET (x,y)[,c]      plot one pixel (colour-clash read-modify-write)
 ;   PRESET (x,y)[,c]    = PSET whose default colour is BAKCLR (not FORCLR)

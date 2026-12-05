@@ -1,7 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; input.asm — console INPUT / LINE INPUT (Phase-3 interactivity slice).
+; input.asm -- console INPUT / LINE INPUT, plus a few unrelated routines placed in
+; this region of main page 0 / 1: isc_slow, stop_pause and inp_break (the ISCNTC /
+; CKCNTC slow path: a CTRL-STOP break, or the STOP pause), fat_io_eof /
+; fat_io_seqbyte / din_call (the byte-source crossing into the disk ROM, also used
+; by LOF / LOC), ary_engine_call (the array engine's sub-ROM call), and mul16x16_32.
+; The rest of this header describes the INPUT driver.
 ;
 ; The keyboard forms `INPUT ["prompt"{;|,}] var[,var...]` and
 ; `LINE INPUT ["prompt";] A$`. The FILE forms (`INPUT #n`, `LINE INPUT #n`) ship

@@ -1,28 +1,36 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; expr.asm — 16-bit integer expression evaluator.
+; expr.asm -- the expression evaluator.
 ;
-; Evaluates an expression from the token/char stream. Grammar (small,
-; precedence-climbing):
+; Evaluates an expression from the crunched token stream (spec-tokens-statements.md
+; §3/§4): numeric constants arrive as their MSX-BASIC tokens ($11+n digit, $0F+byte,
+; $1C+word, $0C+word for &H, and the floating-point constant forms) and are decoded
+; here; operators and function names are tokens, '(' ')' stay verbatim.
 ;
-;   rel    := expr [ relop expr ]   (relop: < = > and compound <= >= <>)
-;   expr   := term  { ('+' | '-') term }
-;   term   := factor { '*' factor }
-;   factor := const | letter(variable) | 'PEEK' '(' rel ')'
-;           | 'VPEEK' '(' rel ')' | 'INP' '(' rel ')'
-;           | 'VARPTR' '(' var ')' | 'BASE' '(' rel ')'
-;           | '(' rel ')' | '-' factor
+; Values are typed. The result type is left in FACTYP (integer, single, double or
+; string). Integers are 16-bit, floating-point values live in the FAC registers
+; (basic/float.asm, basic/float-arith.asm), and strings are handled by
+; basic/str-engine.asm. Operands of mixed type are coerced as the operator requires.
 ;
-; A comparison yields -1 (true) or 0 (false). `eval` enters at `rel`; the bare
-; arithmetic entry `ev_e` is still used where a relational makes no sense.
+; Entry points: `eval` (HL = cursor in; DE = value, HL advanced past the expression),
+; `inc_eval` (step past one byte, then eval), `ev_logic` (a full expression, cursor
+; in IX), `ev_e` (the arithmetic levels only, for a numeric argument) and `ev_pw`
+; (`^` only: the operand of a unary minus).
 ;
-; The stream is the *crunched* token line (spec-tokens-statements.md §3/§4):
-; constants arrive as their real MSX-BASIC tokens ($11+n digit, $0F+byte,
-; $1C+word, $0C+word for &H) carrying a binary value; operators are tokens
-; ('+' $F1, '-' $F2, '*' $F3); '(' ')' stay verbatim; PEEK is its two-byte
-; function token ($FF $97); a variable is a single upcased letter. The evaluator
-; *decodes* these tokens. All arithmetic is unsigned 16-bit, low-word on overflow.
+; Precedence, tightest first, is handled by one operator-precedence loop (the table
+; and the way it keeps its operator stack are described below):
+;     ^  >  unary -  >  * /  >  \  >  MOD  >  + -  >  relational  >  NOT
+;        >  AND  >  OR  >  XOR / EQV  >  IMP
+; Relationals compare numbers or strings and yield -1 (true) or 0 (false).
+;
+; Factors (ev_f and its arms) are: numeric constants, variables and array elements,
+; parenthesised expressions, unary minus, user functions (ev_fn), the reserved
+; variables ERR, ERL, CSRLIN and TIME, VARPTR, BASE, and the function tokens behind
+; the $FF prefix (ev_f_ff: PEEK, VPEEK, INP, STICK, STRIG, PAD, PDL, POS, LPOS, EOF,
+; LOF, LOC, FRE, CVI / CVS / CVD, and through ev_ff_mathconv ABS, SGN, INT, FIX,
+; CINT, CSNG, CDBL, SQR, LOG, EXP). mul16 and udiv16 (16-bit multiply and divide)
+; are at the end of the file.
 ;
 ; Clean-room: original code. POKE/PEEK *semantics* from the public MSX-BASIC
 ; language reference; the evaluator algorithm is our own. No disassembly.

@@ -1,7 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
-; catalias.asm -- D-CATALIAS (2026-11-13): `V$=V$+<computed>` reaches the VG-8020's
-; string-space capacity. Main page 1, in front of the $6CF3 pin (basic/main.asm).
+; catalias.asm -- a set of main page 1 routines included from basic/main.asm in front
+; of the $6CF3 pin. Two groups:
+;   * The string-concatenation alias slot (sct_op, se2_fin, sas_var / sas_have,
+;     sct_resolve, sct_zero), described below: `V$=V$+<computed>` reaches the
+;     VG-8020's string-space capacity.
+;   * Routines moved here from other files to free space there, reached by `call`
+;     only: set_errflg (calls the error hook H.ERRO, then stores ERR), brk_release
+;     (waits for Ctrl-STOP to be released), boot_wa (seeds work-area cells at cold
+;     start: the cassette tables from bw_cas, LINL40, CLIKSW), set_clmlst (CLMLST
+;     from LINLEN), scr_call (calls the
+;     SCRSTMT tenant for SCREEN / COLOR / WIDTH / KEY / DELETE / AUTO / RENUM),
+;     and fperr_to_err (the FPERR -> ERR byte map).
 ;
 ; The reference's peak for `V$=V$+X` is old V$ + the new result (2N+2: 100 at CLEAR 200,
 ; 94 with a 12-byte Q$, 80 with 40 -- scratchpad/strspace_run5.out, catalias_vg2.out);

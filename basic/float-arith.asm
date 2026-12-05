@@ -1,9 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; float-arith.asm — math float pack, slice F2: arithmetic + relationals +
-; signed-int migration (repack build only — the whole file is included only
-; inside basic/main.asm. docs/spec-basic-float-core.md
+; float-arith.asm -- the floating-point arithmetic core, included only inside
+; basic/main.asm. It holds the digit-array arithmetic (dig15_* helpers, fp_add,
+; fp_sub, fp_mul, fp_div, fp_cmp), the typed binary operators built on them
+; (combine_add, combine_sub, combine_mul, combine_div_float, combine_pow,
+; combine_cmp), operand widening (widen_*, push_lhs_frame), conversion of the FAC to
+; integers (domain_convert_core, fac_to_int_*), signed integer \ and MOD
+; (signed_div_de_bc, signed_mod_de_bc), fp_trunc, and the cmp16_bits and div10
+; leaves that must sit in the page-0 low region. The file also includes
+; basic/biosfnk.asm into the pad in front of the fixed $3283 pin and holds the console
+; row-bound helpers crt_rows / crt_cp. The rest of this header is the
+; design of the arithmetic core. docs/spec-basic-float-core.md
 ; §10 is the oracle-pinned behavioural contract this file implements; §9.4 is
 ; the F1 runtime protocol (FAC/FACTYP) it extends. No disassembly anywhere —
 ; every algorithm below is own-design over the MSX2 TH BCD number FORMAT

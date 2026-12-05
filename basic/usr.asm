@@ -1,7 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; usr.asm — DEF USR[n]=addr (statement) and USR[n](arg) (expression function).
+; usr.asm -- DEF USR[n]=addr (statement) and USR[n](arg) (expression function), and
+; the DEFINT / DEFSNG / DEFDBL / DEFSTR type statements (ex_deftype, which have their
+; own tokens). ex_def hands DEF FN to basic/deffn.asm. clear_usrtab, which sets the
+; ten USR vectors at boot, is also here.
 ;
 ;   DEFUSR[n] = <addr>      ; store a machine-code entry address (USR0..USR9)
 ;   x = USR[n](<arg>)       ; call that routine; the non-,R way a loader stub

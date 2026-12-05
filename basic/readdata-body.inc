@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; readdata-body.inc -- the READ/DATA value engine: read_one_value + data_seek +
-; data_parse_int. ONE body, TWO homes (the casmatch/lineedit pattern):
+; data_parse_int. ONE body, one home now (the casmatch/lineedit pattern):
 ;
 ;   * included by the PAGE-0 sub-ROM tenant sub/readdata.asm
 ;     (SUBROM_IDX_READVAL), with a thin resident stub left behind in program.asm.
