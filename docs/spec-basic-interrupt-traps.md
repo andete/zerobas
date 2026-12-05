@@ -285,7 +285,7 @@ entries; leaves state OFF (arm ≠ enable).
 - `INTERVAL ON/OFF/STOP` — new keyword+token (§8), new `ex_interval`.
 - `STOP ON/OFF/STOP` — `ex_stop` ([`program.asm ex_stop`](../basic/program.asm)) currently
   takes no argument; add the `ON/OFF/STOP` sub-parse (bare `STOP` stays the break).
-- `SPRITE ON/OFF/STOP` — promote `spr_noop` ([`graphics.asm@23db0c4:1023-1038`](../basic/graphics.asm))
+- `SPRITE ON/OFF/STOP` — promote `spr_noop` ([`basic/graphics.asm ex_sprite`](../basic/graphics.asm))
   to set the SPRITE entry's state (from D-G7-4 no-op → real).
 - `STRIG(n) ON/OFF/STOP` — new `ex_strig_stmt`, replaces the D-I-5 `ERR 2`; parse
   `(n)` (0..4), set entry n's state.
@@ -294,7 +294,7 @@ entries; leaves state OFF (arm ≠ enable).
   the D-I-5 `ERR 2` for `KEY(n)`.
 
 Malformed forms follow the **trappable** `ld a,2 / jp raise_error` convention
-(`gfx_syntax`, [`graphics.asm@23db0c4:1044`](../basic/graphics.asm)), not `stmt_error`, so a
+(`gfx_syntax`, [`basic/graphics.asm@23db0c4:1044`](../basic/graphics.asm)), not `stmt_error`, so a
 program can `ON ERROR`-trap its own bad trap statement — consistent with the
 error-handling follow-up (statement syntax errors are trappable).
 
@@ -519,7 +519,7 @@ the sub image already owns the name `upcase` in its (unmapped-here) page-0 islan
 **Next span: wire `basic/traps.asm` in + `check_traps`/`ex_return` dispatch + parsers.**
 
 The option-1 scout found the cheap path exists. **Chosen: evict `build_83_name`** (the
-disk 8.3-FCB-name builder, `basic/bload.asm@4c2831f:83-411`, ~139 B) to a new **page-0 sub-ROM
+disk 8.3-FCB-name builder, `basic/bload.asm@4c2831f`, ~139 B) to a new **page-0 sub-ROM
 tenant** — substituted for the non-viable PAINT+CIRCLE. Why it's the pick:
 - **Closure is clean:** its only external callee is `upcase`, **already sub-resident**
   (`sub/tkfloat.asm upcase`); everything else (`bn_*`) is private. No `eval`/`fp_*`, no

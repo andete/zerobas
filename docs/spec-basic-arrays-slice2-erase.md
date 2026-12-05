@@ -119,7 +119,7 @@ reached. Confirmed on the oracle (`erase.partial.A.first`, `erase.badname.first`
 
 ### 4.1 Main glue — `ex_erase` (basic/arrays.asm)
 
-Model on `ex_dim` (arrays.asm@773e2e3:289), minus the bound list. Unlike `ex_dim` it
+Model on `ex_dim` (basic/arrays.asm ex_dim), minus the bound list. Unlike `ex_dim` it
 does **not reject** a `$` name (DIM defers string arrays to slice 3); instead it
 **forces the array-lookup type to `1` (string)** for any string name so
 `ary_find` can never match a numeric descriptor → Tier-B IFC (§3, and the F1

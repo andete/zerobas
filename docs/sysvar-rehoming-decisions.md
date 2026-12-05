@@ -301,7 +301,7 @@ Build: **low 23 B, page 1 8 B — unchanged** — and dead-code `0/0` in both bu
 * **D-SYSVAR's 311-byte `NO-ORACLE` bucket is re-filed** — for pointer-valued
   cells it is the method, not the machines, that fails to agree (§1.3).
 * **The ownership generator matches COMMENTS.** `build_owner` rated `VALTYP`
-  *BIOS-owned* because C-BIOS's `basic/main.asm@656d653:1580` mentions it — in the header
+  *BIOS-owned* because C-BIOS's `basic/main.asm@656d653:1580` mentions it — in the header  <!-- NOT-A-CITATION -->
   comment of `GETYPR`, whose body is a **stub that prints a debug string**. Had
   that verdict been taken at face value it would have been a reason to reject
   `VALTYP` for the wrong cause. The generator is labelled a generator everywhere

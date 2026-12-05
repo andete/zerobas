@@ -88,7 +88,7 @@ Shape-B tenant, all callees main-page-1-only."* **That classification is WRONG**
 this session:
 
 * `do_format` (basic/format.asm) calls `write_sector` (disk/driver.asm `write_sector`), which tail-
-  calls `dskio_calslt` (fat.asm@5838f03:61) → **`call CALSLT` ($001C)** — a **page-0 BIOS** entry.
+  calls `dskio_calslt` (basic/fat.asm@5838f03:61) → **`call CALSLT` ($001C)** — a **page-0 BIOS** entry.
 * Per the tenant playbook §2, a **page-0 tenant runs with slot-0 page-0 (BIOS + low
   region) switched OUT** — so `CALSLT` is invisible. `write_sector` **cannot run from a
   page-0 tenant.** The agent checked callee *file locations*, not the *page-visibility*

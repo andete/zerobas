@@ -2344,7 +2344,7 @@ CSV = [
     # references -- decoded off the recorded WAV, characterization §3.2 -- so it
     # drives the same walk `,A` does and writes `.` for the same reason. It is
     # kept as a separate row because zerobas writes $D3 here (its own
-    # save.asm@b4f5f54:12 says "SAVE "CAS:F" -> tape tokenised"), which is a SAVE-FORMAT
+    # basic/save.asm@b4f5f54:12 says "SAVE "CAS:F" -> tape tokenised"), which is a SAVE-FORMAT
     # divergence this battery found and does not own.
     ("csv-tok",   _CSVPROG + ['SAVE"CAS:E"'] + _W_SAVE + _DOTRD),
     # ...and THIS is the tokenised one. CSAVE writes $D3 on every side, walks no

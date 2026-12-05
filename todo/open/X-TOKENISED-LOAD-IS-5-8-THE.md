@@ -73,7 +73,7 @@
       **0.32 s**, so we win on small files and lose on large ones.
       ⚠️ **NOT THE EVICTION'S BUSINESS** — §6.2c measured this only to price step
       9's inter-slot question, and step 9's answer does not depend on it. Picking
-      this up means profiling `dpl_*`'s per-byte path in `basic/cload.asm@fcf3d54:1027`
+      this up means profiling `dpl_*`'s per-byte path in `basic/cload.asm@fcf3d54`
       onwards, which is a TIER 4 slice of its own.
       ⚠️ **AND WHATEVER IS FOUND, RE-MEASURE — DO NOT QUOTE THE FIGURES ABOVE.**
       They were taken before step 9 moved `dpl_*` anywhere, and step 9 adds an

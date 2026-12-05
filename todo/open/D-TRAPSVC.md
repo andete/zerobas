@@ -165,7 +165,7 @@
       🔴 **A THIRD FINDING, IN THE SOURCE**: this run flagged `KEY(1) ON` arming
       **entry 17** as unexpected. The entry was RIGHT — the KEY band is laid out
       REVERSED, KEY 10 at `ZTI_KEY1` and KEY 1 at `ZTI_KEY1+9`
-      ([`basic/keytrap.asm@69ba3e3:121`](../../basic/keytrap.asm),
+      ([`basic/keytrap.asm@69ba3e3`](../../basic/keytrap.asm),
       [`basic/program.asm npks_lp`](../../basic/program.asm), three `ld a,ZTI_KEY1+9`
       sites) — and [`basic/sysvars.inc`](../../basic/sysvars.inc)'s *"KEY n → 7+n,
       n=1..10"* was the wrong half of a two-file disagreement

@@ -27,7 +27,7 @@ Clean-room: our own routine (fat.asm), our own FAT image, public Microsoft FAT
 spec §3.1/§3.2 — no stock-ROM disassembly.
 
 KNOWN BUG (found by this test, 2026-07-04): the STRADDLE cases currently FAIL
-against the shipped ROM. fat_write_fat_entry's straddle test at fat.asm@e4582c1:579-581
+against the shipped ROM. fat_write_fat_entry's straddle test at basic/fat.asm@e4582c1:579-581
 checks the byteidx HIGH byte == 0, but the straddle case byteidx == 511 = 0x01FF
 has high byte 1 — so a FAT entry whose low byte sits at sector offset 511 (and,
 inversely, offset 255) is packed into the wrong sector, disagreeing with the

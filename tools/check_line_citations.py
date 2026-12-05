@@ -13,7 +13,7 @@ a file and a STABLE ANCHOR instead:
     python       the def / class      tools/run_gates.py `main`
     markdown     the HEADING          docs/roadmap.md "Standing rules"
     todo item    the item FILE / id   todo/open/D-NOLINECITE.md
-    anything     a commit-PINNED line `basic/main.asm@3f41291:620` (an `@<sha>` makes the
+    anything     a commit-PINNED line `basic/main.asm@3f41291:620` (an `@<sha>` makes the  NOT-A-CITATION
                  reference immutable -- the one allowed form for a line with no anchor)
 
 RED = a line citation `<file>.<ext>:<n>` (or `:<n>-<m>`, or an `.ext#L<n>` link fragment)
@@ -27,6 +27,11 @@ differently:
                            markdown (any line) and in COMMENT text of .py .asm .inc .sh .tcl
                            and Makefile (a Python slice `[:12]`, a time `12:34`, a dict
                            `{a:12}`, an `ERR 5:20` and a pinned `@sha:120` are not matched)
+
+PIN RULE: a pin must name the FULL repo-relative path, that path must exist at that commit, and the
+line (or the end of the range) must not be past the end of the file there; RED otherwise. A bare
+`arrays.asm@sha:n` is ambiguous (basic/ and sub/ both hold one) and a pin whose line is past the end was
+bound to the wrong file.
 
 EXEMPT: `scratchpad/` and `todo/history/` (records: what was true when written),
 `docs/TODO-done.md` (the frozen archive), any line carrying `NOT-A-CITATION` (a test vector or
@@ -53,7 +58,7 @@ NOCITE = "NOT-A-CITATION"
 EXEMPT_PREFIX = ("scratchpad/", "todo/history/")
 EXEMPT_FILES = ("docs/TODO-done.md",)
 EXT = r"(?:asm|inc|py|md|txt|tcl|sh)"
-# `x.asm@abc1234:5` never matches: after the extension the next char must be `:` or `#L`.
+# `x.asm@abc1234:5` never matches  NOT-A-CITATION: after the extension the next char must be `:` or `#L`.
 CITE = re.compile(r"(?<![\w@.-])((?:[\w.-]+/)*(?:[\w-]+\.%s|Makefile))"
                   r"(?::(\d+)(?:-(\d+))?|#L(\d+))(?![\w])" % EXT)
 
@@ -89,6 +94,70 @@ def comment_text(f, text):
         if i >= 0:
             out[n] = line[i:]
     return out
+
+
+# a commit pin: <path>@<sha>:<n> or :<n>-<m>
+PIN = re.compile(r"(?<![\w@.-])((?:[\w.-]+/)*(?:[\w-]+\.%s|Makefile))@([0-9a-f]{7,40}):(\d+)(?:[-\u2013](\d+))?(?![\w])" % EXT)
+
+
+def git_lookup(pairs):
+    """{(sha, path): line count, or None when sha:path does not exist}, one cat-file process."""
+    pairs = sorted(set(pairs))
+    res = {}
+    if not pairs:
+        return res
+    proc = subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT, stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE)
+    out = proc.communicate(("".join(f"{s}:{p}\n" for s, p in pairs)).encode())[0]
+    pos = 0
+    for key in pairs:
+        eol = out.index(b"\n", pos)
+        head = out[pos:eol].decode().split()
+        pos = eol + 1
+        if len(head) == 3 and head[1] == "blob":
+            size = int(head[2])
+            blob = out[pos:pos + size]
+            pos += size + 1
+            res[key] = blob.count(b"\n") + (0 if blob.endswith(b"\n") or not blob else 1)
+        else:
+            res[key] = None
+    return res
+
+
+def check_pins(files, root=ROOT, lookup=git_lookup):
+    """-> [(file, lineno, pin, why)] for every pin that does not resolve to a real line."""
+    found = []
+    for f in files:
+        if f.startswith(EXEMPT_PREFIX) or f in EXEMPT_FILES:
+            continue
+        try:
+            text = open(os.path.join(root, f), encoding="utf-8").read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "@" not in text:
+            continue
+        for n, line in enumerate(text.split("\n"), 1):
+            if NOCITE in line or "@" not in line:
+                continue
+            for m in PIN.finditer(line):
+                found.append((f, n, m))
+    res = lookup([(m.group(2), m.group(1)) for _, _, m in found])
+    bad = []
+    for f, n, m in found:
+        path, sha = m.group(1), m.group(2)
+        last = int(m.group(4) or m.group(3))
+        if "/" not in path and path not in ("Makefile", "README.md", "TODO.md", "PROVENANCE.md", "MISSION.md", "LICENSE"):
+            why = "a bare basename: name the full repo path"
+        else:
+            cnt = res.get((sha, path))
+            if cnt is None:
+                why = f"{path} does not exist at {sha} (or {sha} is not a commit)"
+            elif last > cnt:
+                why = f"line {last} is past the end ({cnt} lines) of {path} at {sha[:7]}"
+            else:
+                continue
+        bad.append((f, n, m.group(0), why))
+    return bad
 
 
 def tracked():
@@ -188,7 +257,7 @@ def selftest():
         ("A2 a range `x.asm:1-2` is RED", ("docs/range.md", "basic/x.asm:1-2") in hit),
         ("A3 an `.asm#L2` link fragment is RED", ("docs/range.md", "x.asm#L2") in hit),
         ("A4 the same citation in scratchpad/ is skipped", not any(f.startswith("scratchpad/") for f, _ in hit)),
-        ("A5 a commit-pinned `x.asm@abc1234:2` passes", not any(f == "docs/pinned.md" for f, _ in hit)),
+        ("A5 a commit-pinned `x.asm@abc1234:2` passes", not any(f == "docs/pinned.md" for f, _ in hit)),  # NOT-A-CITATION
         ("A6 a NOT-A-CITATION line passes", not any(f == "docs/vector.md" for f, _ in hit)),
         ("A7 an f-string `f\"{a}:{n}\"` passes", not any(f == "docs/fstring.py" for f, _ in hit)),
         ("A8 file + anchor passes", not any(f == "docs/anchor.md" for f, _ in hit)),
@@ -209,7 +278,7 @@ def selftest():
     put("docs/b_mk.sh", "echo hi  # the :470 arm\n")                                        # NOT-A-CITATION
     put("docs/f_slice.py", "a = b[:12]\nd = {1:12}\nq = {'k':12}\ns = f\"{x}:{n}\"\n")
     put("docs/f_comment.py", "a = b[:12]  # a[:12] slice, a {k:12} dict, 12:34 time, ERR 5:20\n")
-    put("docs/f_md.md", "at 12:34 the slice `a[:12]` and `{k:12}` and ERR 5:20 and `x.asm@abc1234:120`\n"
+    put("docs/f_md.md", "at 12:34 the slice `a[:12]` and `{k:12}` and ERR 5:20 and `x.asm@abc1234:120`\n"  # NOT-A-CITATION
                         "a lone colon : and `:name` and `:<n>` and a one-digit :5\n")
     put("docs/f_marked.md", "the site `:470` here " + NOCITE + "\n")
     put("scratchpad/b_rec.md", "the record says `:470` and `x.asm`:2\n")                    # NOT-A-CITATION
@@ -233,6 +302,27 @@ def selftest():
         ("B13 a NOT-A-CITATION bare line is green", "docs/f_marked.md" not in got2),
         ("B14 a bare fragment in scratchpad/ is exempt", "scratchpad/b_rec.md" not in got2),
     ]
+    # the pin rule, against a fake object store
+    put("docs/p_good.md", "see `basic/x.asm@abc1234:2` and `basic/x.asm@abc1234:1-2`\n")           # NOT-A-CITATION
+    put("docs/p_past.md", "see `basic/x.asm@abc1234:99`\n")                                       # NOT-A-CITATION
+    put("docs/p_bare.md", "see `x.asm@abc1234:2`\n")                                              # NOT-A-CITATION
+    put("docs/p_nosha.md", "see `basic/x.asm@fffffff:2`\n")                                       # NOT-A-CITATION
+    put("docs/p_nofile.md", "see `basic/y.asm@abc1234:2`\n")                                      # NOT-A-CITATION
+    put("docs/p_marked.md", "see `x.asm@abc1234:2` " + NOCITE + "\n")  # NOT-A-CITATION
+    store = {("abc1234", "basic/x.asm"): 2}
+    look = lambda pairs: {k: store.get(k) for k in pairs}
+    pf = ["docs/p_good.md", "docs/p_past.md", "docs/p_bare.md", "docs/p_nosha.md", "docs/p_nofile.md", "docs/p_marked.md"]
+    pbad = {f for f, _, _, _ in check_pins(pf, root=d, lookup=look)}
+    real = git_lookup([("deadbeef0000", "basic/main.asm")])
+    arms += [
+        ("P1 a pin with a full path, a real sha and a line inside the file is green", "docs/p_good.md" not in pbad),
+        ("P2 a pin whose line is past the end of the file is RED", "docs/p_past.md" in pbad),
+        ("P3 a pin naming a bare basename is RED", "docs/p_bare.md" in pbad),
+        ("P4 a pin at a sha that does not exist is RED", "docs/p_nosha.md" in pbad),
+        ("P5 a pin naming a path absent at that sha is RED", "docs/p_nofile.md" in pbad),
+        ("P6 a NOT-A-CITATION pin line is skipped", "docs/p_marked.md" not in pbad),
+        ("P7 the real object store answers None for an unknown commit", real == {("deadbeef0000", "basic/main.asm"): None}),
+    ]
     bad = [a for a, ok in arms if not ok]
     for a, ok in arms:
         print(f"  {'PASS' if ok else 'FAIL'}  {a}")
@@ -251,9 +341,14 @@ def main():
         return selftest()
     if selftest():
         return 2
-    found = scan(tracked())
+    files = tracked()
+    found = scan(files)
     for f, n, c in found:
         print(f"{f}:{n} -> {c}")
+    pins = check_pins(files)
+    for f, n, c, why in pins:
+        print(f"{f}:{n} -> {c}: {why}")
+    found = found + pins
     if found:
         print(f"🔴 {len(found)} line citation(s): cite the file + a label / def / heading, or a "
               f"commit-pinned <path>@<sha>:<n> (docs: tools/check_line_citations.py header)")

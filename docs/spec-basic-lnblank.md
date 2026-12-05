@@ -411,7 +411,7 @@ Fixing the defect does not change those rows, but the comment that explains the
   measured; if they reveal a missing range check that is its own slice, in the
   shape D-MFDOM took).
 * The other open TODO items: `CAS:` modes 7/8, reset-between-`PUT`-and-`CLOSE`,
-  the stale README "Limitations", the `PROVENANCE.md@5eaf1d7:3591` policy sharpening.
+  the stale README "Limitations", the `basic/PROVENANCE.md@5eaf1d7:3591` policy sharpening.
 
 ## 8. Deliverables
 

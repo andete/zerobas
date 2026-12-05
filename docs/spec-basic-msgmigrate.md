@@ -189,7 +189,7 @@ identical to the fall-through, which is `rerr_unprintable`.
 | site | change | B |
 |---|---|---:|
 | `rerr_sparse` + `rsp_go` ([basic/save.asm `oo_fail_bfn`](../basic/save.asm)) | **deleted** | −23 |
-| `rerr_sparse2` + `rsp2_go` ([basic/missing.asm@40647bd:600..612](../basic/missing.asm)) | **deleted** | −27 |
+| `rerr_sparse2` + `rsp2_go` ([basic/missing.asm@4115940:600..612](../basic/missing.asm)) | **deleted** | −27 |
 | `jp nc,rerr_sparse` ([interp.asm `rerr_msg`](../basic/interp.asm)) | → `jp nc,rerr_unprintable` | 0 |
 
 ⚠️ **THE TRAP DECISION IS WHAT MUST BE SHOWN UNCHANGED, NOT THE MESSAGE.** Both

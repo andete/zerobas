@@ -359,7 +359,7 @@ stored line", the condition a line-number decoration needs anyway.
 
 Add the RHS type check to the **string-lvalue** assignment path
 (`ex_let_str`, [`interp.asm ex_let_str`](../basic/interp.asm), and the array-element
-form `ex_let_arr_str`, [`arrays.asm@4c2831f:958`](../basic/arrays.asm)) so a numeric
+form `ex_let_arr_str`, [`basic/arrays.asm ex_let_arr_str`](../basic/arrays.asm)) so a numeric
 RHS raises `Type mismatch` instead of falling through to the parser. The
 numeric-lvalue mirror already does this correctly and is the model.
 

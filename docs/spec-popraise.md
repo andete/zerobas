@@ -139,8 +139,8 @@ Rejected on the reader, not on a hunch.
 
   | member | region | call sites | verdict |
   |---|---|---|---|
-  | `ela_err` | page 1 | 1× `jp` (arrays.asm@49c7969:849) | **free — 5 B, SHIPPED** |
-  | `ee_synerr_pop` | LOW | 2× `jr` (arrays.asm@49c7969:601, 707) | pinned; 4 B − 2 B = +2 B |
+  | `ela_err` | page 1 | 1× `jp` (basic/arrays.asm ela_rterr) | **free — 5 B, SHIPPED** |
+  | `ee_synerr_pop` | LOW | 2× `jr` (basic/arrays.asm ed_lp, 707) | pinned; 4 B − 2 B = +2 B |
   | `ex_let_err` | page 1 | 2× `jr` (interp.asm `ex_let`, 675) | pinned; 3 B − 2 B = +1 B |
   | `ems_err_pop2` | LOW | 2× `jr` (str-engine.asm `ems_close`, 1063) | pinned — it is the canonical |
 

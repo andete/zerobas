@@ -793,7 +793,7 @@ screen); here it is the strongest, and the difference is whether the item's clai
 is about presence or about a gap.
 
 The error-layer seam is confirmed with the sites documenting themselves:
-`graphics.asm@cfcc832:748` still carries `jp z,ep_syntax`, and the comments around it
+`basic/graphics.asm ep_parse_b` still carries `jp z,ep_syntax`, and the comments around it
 record D-PAINT4 removing one such site while **deliberately keeping this one**.
 
 ⚠️ **AND ONE ITEM I COULD NOT IDENTIFY THE SUBJECT OF.** `face()` exists in two
@@ -881,7 +881,7 @@ result and not a hedge.
 
 🎯 **BUT IT PRODUCES SOMETHING THE FILING DID NOT: A MECHANICALLY DECIDABLE
 SUBSET.** **90 citations are provably broken** — 66 unresolvable, 24 past EOF
-(`disk/disk.asm@70cfa28:742` where the file has **62** lines; `PROVENANCE.md@70cfa28:3591` where
+(`disk/disk.asm@70cfa28:742` where the file has **62** lines; `PROVENANCE.md@70cfa28:3591` where  <!-- NOT-A-CITATION -->
 it has **29**). Nothing checks them. That subset is a gate's worth of work
 tomorrow, where the semantic majority is not.
 

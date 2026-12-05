@@ -468,7 +468,7 @@ Not a whole-target pass — a **targeted empirical (full-verify-class) check** o
 fix, done because the Tier-A host suite found a real defect in `fat_write_fat_entry`
 (FAT12 write-side pack straddled at the wrong sector boundary; corrupts entries at
 clusters 170/341/682 on a 720 KB disk — see the review-archive entry). The fix
-(fat.asm@7caca53:579, `or a`→`dec a`, 1-byte, ROM 16384 B unchanged) needed a stock-behaviour
+(disk/fat.asm@7caca53:579, `or a`→`dec a`, 1-byte, ROM 16384 B unchanged) needed a stock-behaviour
 oracle before landing on milestone-closed code.
 
 - **Empirical oracle:** `probes/disk/disk_fat_straddle_oracle.py` — black-box read of

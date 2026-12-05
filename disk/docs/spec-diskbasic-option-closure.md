@@ -73,7 +73,7 @@ later perf option, not needed for correctness.
   peek the token *before* `eval`. If it is the literal `S` (not part of an expression),
   set `VRAM_FLAG`, leave `exec = start`, and do **not** feed `S` to `eval`. **This is the
   fix for the current silent trap** where `S` is mis-evaluated as an exec expression.
-- `BLOAD` ([bload.asm@4c2831f:104-378](../../basic/bload.asm), `parse_close_run`): add an `S`
+- `BLOAD` ([basic/bload.asm@4c2831f](../../basic/bload.asm), `parse_close_run`): add an `S`
   branch alongside the existing `R` test; `S` sets `VRAM_FLAG`.
 
 **Verification.** New gate cells `BSAVE(VRAM)` / `BLOAD(VRAM)`: BSAVE a known VRAM region

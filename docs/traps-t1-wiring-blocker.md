@@ -228,7 +228,7 @@ byte-identity gate (both pass); only the live merged-machine acceptance catches 
    4 crossing addresses (and their preceding tables), looking for a table read/dispatch that
    computes an address by `ld l,idx` / `add a,l` / `jp (hl)` with a **fixed high byte** (no
    `adc h,0`), or a self-modifying `ld (nn),a` whose `nn` low byte is computed. Two known
-   `jp (hl)` sites: `bload.asm@4c2831f:130`, `files.asm arl_getbyte` (disk-path — likely NOT it since the
+   `jp (hl)` sites: `basic/bload.asm lh_jphl`, `files.asm arl_getbyte` (disk-path — likely NOT it since the
    crash is broad; check the console/print and statement-walk paths first).
 2. Harden it (carry into the high byte, or `align` the table so it never crosses a page).
 3. THEN wire in traps.asm normally (seam + trap_init at ier_done/run_prog). The ZTRAP RAM

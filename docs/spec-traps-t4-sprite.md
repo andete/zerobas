@@ -388,7 +388,7 @@ discipline `event_poll`'s own `push af` fast-out documents.
   the last time this arc assumed sharing was cheaper it was wrong by 11 B in the
   other direction, and the *duplicated* variant shipped.
 - **`SPRITE ON|OFF|STOP`** — promote `spr_noop`
-  ([`graphics.asm@7ef1919:690`](../basic/graphics.asm)) from the D-G7-4 no-op. The token
+  ([`basic/graphics.asm@7ef1919:690`](../basic/graphics.asm)) from the D-G7-4 no-op. The token
   discrimination **already exists** there (it tests `ON_TOKEN`/`OFF_TOKEN`/
   `STOP_TOKEN` and branches to a shared `inc hl` / `jp exec_stmt`); the promotion
   replaces those three branch targets with the `ex_stop` shape —

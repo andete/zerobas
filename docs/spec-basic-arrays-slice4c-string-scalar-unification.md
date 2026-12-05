@@ -307,7 +307,7 @@ collision GC), not cleared by static reasoning — the standing arc rule.
 
 **H2 — array-element LHS stale across a mid-eval STRING-scalar alloc (the §13a class, generalised).**
 4b's §13a fix (snapshot `ARYTAB` pre-eval, correct the element addr by the `ARYTAB` delta
-post-eval; [`vars.asm deftbl_lookup`](../basic/vars.asm), sites [`arrays.asm@4c2831f:608,629,795,817`](../basic/arrays.asm))
+post-eval; [`vars.asm deftbl_lookup`](../basic/vars.asm), sites [`basic/arrays.asm ee_synerr_pop,629,795,817`](../basic/arrays.asm))
 fires for `A(0)=…` / `S$(0)=…` when the RHS eval allocates a scalar. The only mid-eval
 scalar allocator is `VARPTR`. **Audit + verify:** (a) does `VARPTR(A$)` on an unset string
 var force-allocate a string scalar (⇒ a shift)? (b) if so, does the existing delta-correction

@@ -90,7 +90,7 @@ Every `ds <fixed> - $` directive under `disk/`, with the pad length **measured
 from the golden image** (count the `$00` run below each pinned address):
 
 ```
-68 sites, min pad 1 B ($4C29 fat.asm@a405560:838, $50C8 kernel.asm `curdrv`),
+68 sites, min pad 1 B ($4C29 disk/fat.asm@a405560:838, $50C8 kernel.asm `curdrv`),
           max pad 3464 B ($75A5 disk/kernel.asm@a405560:2046)
 sites with ZERO slack: 0
 ```

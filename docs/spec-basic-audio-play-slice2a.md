@@ -179,7 +179,7 @@ Key ABI facts (from the tenant survey):
   tenant, which keeps RAM pages 2–3 mapped.
 - **`subrom_call` ABI:** `IX = $4010 + 3*14`; CF=1 means *sub-ROM absent, no call
   made*; the tenant's real success/error rides back in `AUDIO_STATUS`
-  ([`subromcall.asm subrom_call`](../basic/subromcall.asm), [`format.asm@4c2831f:131`](../basic/format.asm)).
+  ([`subromcall.asm subrom_call`](../basic/subromcall.asm), [`basic/format.asm@4c2831f:131`](../basic/format.asm)).
 - **`str_eval`** ([`basic/strvar.asm@68ea437:22`](../basic/strvar.asm)): `HL` at operand → sets
   `STRPTR`→`[len][ptr]` descriptor (repack build), `VALTYP=1`, `CF=1` on success,
   advances `HL`; deref the body with `pu_deref_body`

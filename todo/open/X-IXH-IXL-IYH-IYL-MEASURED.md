@@ -15,7 +15,7 @@
       (2 refs, `basic/float-arith.asm fpa_sub_finalize→844`, low region) qualifies.
       ⚠️ **AND THE TREE'S ONLY THREE HALF-INDEX REFERENCES TODAY ARE ABI, NOT
       OPTIMISATION** — all three are `IYh` carrying a slot id for `CALSLT`
-      (`basic/initext.asm@fcf3d54:127`, `basic/subromcall.asm@fcf3d54:49`, `sub/format.asm:76`), so IY is
+      (`basic/initext.asm@fcf3d54`, `basic/subromcall.asm@fcf3d54:49`, `sub/format.asm:76`), so IY is
       spoken for on any path reaching a BIOS or sub-ROM call.
       ➡️ **THE PERF AXIS IS THE LIVE ONE AND HAS NO MEASUREMENT.** The 24
       sub-ROM pairs are in the inner loops (**9 in `sub/graphics.asm`**, 11 in

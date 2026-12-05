@@ -28,7 +28,7 @@ Both are now settled from the actual source; only Q3 (buffer home) remains.
 
 ### 0.1 Q2 — the leaf-audit: the core is a CLEAN LIFT (no BIOS in any `dt_*`)
 
-The full call-graph of the detok region ([`basic/list.asm@4c2831f:245-611`](../basic/list.asm))
+The full call-graph of the detok region ([`basic/list.asm@4c2831f`](../basic/list.asm))
 resolves to exactly **three** symbols defined *outside* `list.asm`:
 
 | symbol | defined in | role | disposition |

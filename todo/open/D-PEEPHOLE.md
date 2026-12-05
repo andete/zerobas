@@ -26,7 +26,7 @@
       ~20 B ceiling is really 1 B, and sweeping it would have shipped SIX
       REGRESSIONS.** Every one of the six main-region `ld a,0` sites is
       LOAD-BEARING: `cload.asm ascii_load`/`fch_modes_ptr` are `call cal_refill / ld a,0 /
-      jr nc` (xor clears the carry the branch tests), `float.asm `flt_to_int16``/`basic/float.asm@fcf3d54:351` are
+      jr nc` (xor clears the carry the branch tests), `float.asm `flt_to_int16``/`basic/float.asm flt_to_int16` are
       16-bit NEGATES where the borrow from `sub l`/`sub e` must reach the
       following `sbc` — and `program.asm rp_notend`/`ex_for` already said so in a
       comment. Only the `djnz` at `cload.asm err_verify` converts: **1 B, taken**
@@ -60,7 +60,7 @@
       🔬 **HL IS DEAD THERE, READ RATHER THAN ASSUMED**: `ld (TSV_PTR),hl` two
       instructions up has already stored it and the loop top reloads it. The
       hazard is that the after-form changes **A and Zf on return** where the
-      contract documents only CF — all three callers (`basic/save.asm@fcf3d54:354`,
+      contract documents only CF — all three callers (`basic/save.asm@fcf3d54`,
       `basic/sv-tsb.inc tsb_data`, `basic/sv-bsvcas.inc bsv_cas_open`) test CF alone and go
       straight into `call TAPOOF`. `unit-test` 59/59, `cassave-acceptance` green,
       battery 114/114.

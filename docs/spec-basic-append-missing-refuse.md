@@ -48,7 +48,7 @@ fat_io_append   fat_find miss -> Cy=1 -> (this slice) ret c
   basic/files.asm@4c2831f:314   jr c,oo_fail
   basic/files.asm@4c2831f:335   oo_fail: FCH_MODES[ch]=0, FCH_MODE=0, FCH_ACTIVE=0
   basic/files.asm@25b0b1e:430   jp load_error
-  bload.asm@25b0b1e:162   load_error: TAPIOF, ERRMARK=$EE, print err_io = "load error"
+  basic/bload.asm load_error   load_error: TAPIOF, ERRMARK=$EE, print err_io = "load error"
 ```
 
 **So the class is zerobas's `load error` — NOT the string `File not found`.** That
@@ -85,8 +85,8 @@ one of those two is wrong.
 | 3 | [`basic/files.asm@4c2831f:1331`](../basic/files.asm) `NAME`'s old file | Cy=1 → error | refuses | ✅ correct |
 | 4 | [`cload.asm autoexec_run`](../basic/cload.asm) cassette-side find | Cy=1 → error | — | ✅ correct |
 | 5 | [`sub/fatprim.asm@25b0b1e:148`](../sub/fatprim.asm) tenant dispatch | marshals Cy back | — | ✅ transport, not policy |
-| 6 | `randio-body.inc@551c16c:72` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm)) `fat_rand_open` → `fro_create` | **creates** | `rand_new`: ref `dir` = **0**, i.e. the reference CREATES | ✅ **intentional** |
-| 7 | [`fat.asm@4c2831f:282`](../basic/fat.asm) `fat_io_append` | **creates** | `append_new`: ref `dir` = **absent** | 🔴 **the defect** |
+| 6 | `basic/randio-body.inc@40c62a1:72` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm)) `fat_rand_open` → `fro_create` | **creates** | `rand_new`: ref `dir` = **0**, i.e. the reference CREATES | ✅ **intentional** |
+| 7 | [`basic/fat.asm@b624c24:282`](../basic/fat.asm) `fat_io_append` | **creates** | `append_new`: ref `dir` = **absent** | 🔴 **the defect** |
 
 The other `fat_io_create` callers do not consult a miss at all and are creates by
 definition: `oo_create` (OPEN FOR OUTPUT, [`basic/files.asm@4c2831f:301`](../basic/files.asm))
@@ -120,7 +120,7 @@ Cy=1 propagates unchanged through `oo_done`'s two `pop`s (neither affects flags)
 to `jr c,oo_fail`, which releases the claimed channel slot and clears
 `FCH_MODES[ch]` / `FCH_MODE` / `FCH_ACTIVE` before `jp load_error`. That is the
 same disposition `fat_mount` failure already takes two lines above
-([`fat.asm@4c2831f:279`](../basic/fat.asm) `ret c`), so no new state is left dirty.
+([`basic/fat.asm@0bfea44:279`](../basic/fat.asm) `ret c`), so no new state is left dirty.
 
 **[`basic/fat.asm@4c2831f:266`](../basic/fat.asm)** — the comment, rewritten to state
 the measured rule and to say what the cited probe actually covers:

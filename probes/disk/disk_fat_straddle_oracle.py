@@ -12,7 +12,7 @@ byte pair across the sector boundary (straddle at byteidx 511), NOT at any other
 offset.
 
 WHY IT EXISTS. It is the oracle for the fat_write_fat_entry straddle fix
-(fat.asm@7caca53:579, 2026-07-04): the shipped writer tested the byteidx HIGH byte == 0
+(basic/fat.asm@7caca53:579, 2026-07-04): the shipped writer tested the byteidx HIGH byte == 0
 as its straddle condition, but 511 == 0x01FF has high byte 1 — so it mis-packed
 entries at clusters 170/341/682 on a 720 KB disk. A host unit test
 (tests/test_fat_write_fat_entry.py) reproduced it; this probe supplies the

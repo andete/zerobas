@@ -171,7 +171,7 @@ sidesteps the question entirely.
 (read `make basic-reloc`; it was 14 B when this was written). The sub ROM is not:
 sub page 0 had 1416 B.
 
-* **main page 1: ~7 B net** — the `jp stmt_error` at `basic/screen.asm@dbee127:294` (3 B)
+* **main page 1: ~7 B net** — the `jp stmt_error` at `basic/screen.asm@5f5bf00:294` (3 B)
   becomes a tenant dispatch (`ld ix` / `call subrom_call` / `jp c,…`, ~10 B). A
   page-0 tenant may call main page 1, so the tenant can reach the expression
   evaluator, which is the D-PUSIGN / D-PUEMIT pattern.

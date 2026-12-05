@@ -512,7 +512,7 @@ G7 moved 10→11 for the same reason: K1b's finding earned a permanent vector.
 
 | knife | result |
 |---|---|
-| **K1** synthetic 3-line listing in `docs/dev-workflow.md` | rc **1**, `[LISTING] docs/dev-workflow.md@2525ddf:289` |
+| **K1** synthetic 3-line listing in `docs/dev-workflow.md` | rc **1**, `[LISTING] docs/dev-workflow.md@2525ddf:289` |  <!-- NOT-A-CITATION -->
 | **K1b** the same in a **scanned** `.asm` comment (`sub/beep.asm`) | rc **1**, `[LISTING] sub/beep.asm@2525ddf:17` — **only after §6.2a's fix** |
 | **K1c** *control*, a single address+mnemonic line (a branch target) | rc **0** |
 | **K1d** *control*, 3 prose lines using `and`/`or`/`set`/`in`/`ret` | rc **0** |
