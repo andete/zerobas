@@ -6,4 +6,7 @@
 # Enable once per clone:  git config core.hooksPath tools/git-hooks
 top="$(git rev-parse --show-toplevel)"
 python3 "$top/tools/check_file_sizes.py" --staged || exit 1
-exec python3 "$top/tools/precommit_generated.py"
+python3 "$top/tools/precommit_generated.py" || exit 1
+# (3) the gate's FAST bookkeeping units, in parallel -- refuses on a red (Joost 2026-12-05;
+# tools/precommit_bookkeeping.py; bypass: ZB_SKIP_BOOKKEEPING=1)
+exec python3 "$top/tools/precommit_bookkeeping.py"

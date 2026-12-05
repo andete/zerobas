@@ -78,75 +78,19 @@ DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 # FILE. The set may shrink freely; it grows only in a visible diff carrying a
 # sentence, which is the same discipline as the other pinned sets in tools/.
 ALLOW = {
-    "loadwalk_fix_edit.py":
-        "a ROM / docs edit script (D-FOREIGNBASIC step 3, 2026-12-04): LOAD is inside the asm comments it rewrites, "
-        "never typed at a machine",
-    "sliceA_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC slice A, 2026-12-04): RUN\"AUTOEXEC.BAS is inside the asm it inserts "
-        "(the hand-over's BUF text), never typed at a machine",
-    "chanload_item_edit.py":
-        "an item edit script (D-FOREIGNCHAN, 2026-12-04): LOAD is inside the item text it writes, never typed at a machine",
-    "sliceC_docs_edit.py":
-        "a docs edit script (D-FOREIGNBASIC slice C, 2026-12-04): DSKF is inside the item text it writes, "
-        "never typed at a machine",
-    "sliceB_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC slice B, 2026-12-04): DSKI$ / DSKO$ / KILL are inside the asm comments "
-        "it inserts, never typed at a machine",
-    "handover_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the asm COMMENTS it "
-        "inserts (the line the references put in BUF), never typed at a machine",
-    "step2_file_edit.py":
-        "a docs edit script (D-FOREIGNBASIC step 2, 2026-12-04): DSKI$ / DSKO$ / DSKF / FORMAT are inside the todo "
-        "notes it inserts (the measuring run's readings), never typed at a machine",
-    "chanrule_edit.py":
-        "a docs edit script (2026-12-04): DSKF / KILL / FILES / OPEN / BLOAD are inside the todo notes it inserts "
-        "(T5 readings by keyword), never typed at a machine",
-    "ho_doc_edit.py":
-        "a docs edit script (D-FOREIGNBASIC step 1b, 2026-12-04): `RUN\"AUTOEXEC.BAS` is inside the docs text it "
-        "inserts (docs/concepts/disk-rom-host.md item 5), never typed at a machine",
-    "disk_reach.py":
-        "a STATIC tool (2026-12-03, the disk-ROM budget): it walks pasmo's listing of our own disk ROM; the verbs in it "
-        "are hook names in comments, never typed at a machine",
-    "dskf2_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 2, 2026-12-03): `DSKF` is inside the asm COMMENTS it inserts "
-        "(the measurements it cites), never typed at a machine",
-    "newstt_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 1a, 2026-12-03): `FILES` is inside the asm COMMENT it inserts "
-        "(the measurement it cites), never typed at a machine",
-    "fbkill_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 3b, 2026-12-03): `KILL` is inside the asm COMMENTS it inserts "
-        "(the verb it converts), never typed at a machine",
-    "fbfiles_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 3b, FILES, 2026-12-03): FILES / LFILES are the asm it rewrites and "
-        "the COMMENTS it inserts, never typed at a machine",
-    "fbverbs_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 3b, 2026-12-03): KILL / NAME / COPY are the asm it rewrites and "
-        "the COMMENTS it inserts, never typed at a machine",
-    "defrag_fb_edit.py":
-        "a ROM edit script (D-FOREIGNBASIC step 3b's room, 2026-12-03): `KILL` is inside the asm COMMENT it "
-        "inserts (why the routines moved), never typed at a machine",
+    "diskmount_machine_edit.py":
+        "the edit script of starts_machine() itself (2026-12-05): it writes the selftest's planted probe text, "
+        "a drive verb AND a launcher, into this file; it starts no machine",
     "xfbhook.py":
         "D-FOREIGNBASIC (2026-12-03): its own cartridge claims the Disk BASIC hooks on a DISKLESS Philips VG-8020 "
         "(or zerobas's REPACK_NODISK) -- no disk ROM present is the method: the drive verbs it types reach OUR "
         "handlers, never a drive",
-    "frenrefuse_edit.py":
-        "a ROM edit script (D-BDOSCARRY, 2026-12-02): `FILES` is inside the asm COMMENT it inserts "
-        "(it cites docs/bdos/FILES.md), never typed at a machine",
-    "DCV3_carve.py":
-        "a ROM-carve edit script (D-DISKCARVE6 step 3): `FILES` is inside the asm "
-        "COMMENT it anchors on (skip_sp's callers), never typed at a machine",
-    "file6_todo.py":
-        "a TODO-filing edit script: `SAVE \"X\",A` is prose inside the D-LISTFLT "
-        "item text it writes into TODO.md, never typed at a machine",
     "filesguard2_knife.py":
         "the literal is the knife's own VERDICT MESSAGE ('...every plain LFILES "
         "control held...'), printed to stdout and never typed at a machine",
     "strtm_probe.py":
         "`KILL 5` is a Type-mismatch row (t.kill, expecting 'bail-missed') -- a "
         "NUMERIC argument raises before any drive access, so no image is needed",
-    "tierscope_sweep.py":
-        "prose in a non-docstring string ('an entry naming ex_poke and the FILES "
-        "verb'), describing the tier scope rather than driving a machine",
     # 🔴 D-CFEVAL (2026-09-15): FIVE PROBES WHOSE SUBJECT *IS* THE ABSENCE OF
     # A DISK. They run `FILES` on the CF-3300 with no image precisely so the verb
     # fails on the medium, because what is being measured is the CALL PATH -- which
@@ -226,6 +170,27 @@ def mounts(src: str, seen=None) -> bool:
     return False
 
 
+# 🧩 2026-12-05 (Joost approved): A SCRIPT THAT STARTS NO MACHINE TYPES NOTHING. Edit scripts carry drive verbs in the
+# asm / docs text they write (sliceB_edit.py, chanload_item_edit.py ...); five such false hits in two days, each an
+# ALLOW entry. A file counts as a PROBE only if it -- or one level of what it imports, as `mounts` -- names a launcher.
+LAUNCHERS = ("omsx_repl", "openmsx", "omsx_preflight", "probe_sides", "run_cases", "-machine")
+
+
+def starts_machine(src: str) -> bool:
+    if any(w in src for w in LAUNCHERS):
+        return True
+    for mod in imported_modules(src):
+        for d in SEARCH_DIRS:
+            cand = os.path.join(ROOT, d, mod + ".py")
+            if os.path.exists(cand):
+                try:
+                    if any(w in open(cand, errors="replace").read() for w in LAUNCHERS):
+                        return True
+                except OSError:
+                    pass
+    return False
+
+
 def typed_strings(src: str):
     """Every string literal in the file EXCEPT docstrings.
 
@@ -273,7 +238,7 @@ def scan(scratch=SCRATCH, floor=50) -> int:
             if t:
                 trig = (t, lit.strip()[:96].replace("\n", " "))
                 break
-        if not trig:
+        if not trig or not starts_machine(src):
             clean += 1
             continue
         if mounts(src):
@@ -339,7 +304,7 @@ def selftest() -> int:
             open(os.path.join(d, f"filler{i}.py"), "w").write("X = 1\n")
         arm("S2 a corpus with no drive verb is green", scan(d) == 0)
         open(os.path.join(d, "offender_probe.py"), "w").write(
-            'CASES = [("r.one", \'OPEN"TS.DAT"AS #1 LEN=128\')]\n')
+            'OMSX = "openmsx"\nCASES = [("r.one", \'OPEN"TS.DAT"AS #1 LEN=128\')]\n')
         arm("S3 a probe that types OPEN\"TS.DAT\" with no mount goes RED",
             scan(d) == 1)
         # ...and the same file WITH a mount is green again: this is what proves
@@ -350,8 +315,14 @@ def selftest() -> int:
         # A device channel must NOT trip it -- that is the false-positive class
         # this scan exists to avoid.
         open(os.path.join(d, "device_probe.py"), "w").write(
-            'CASES = [("r.lpt", \'OPEN"LPT:" FOR OUTPUT AS #1\')]\n')
+            'OMSX = "openmsx"\nCASES = [("r.lpt", \'OPEN"LPT:" FOR OUTPUT AS #1\')]\n')
         arm("S5 a DEVICE channel (LPT:) is not a drive verb", scan(d) == 0)
+        # 2026-12-05: an EDIT SCRIPT (no launcher) carries a drive verb in the text it writes -- not a hit; the
+        # same file once it starts a machine is (the control: starts_machine keys the arm, not the file name)
+        open(os.path.join(d, "x_edit.py"), "w").write("NEW = 'FILES then KILL\"A.TXT\"'\n")
+        arm("S6 a script that starts no machine is not a hit (an edit script's text)", scan(d) == 0)
+        open(os.path.join(d, "x_edit.py"), "a").write("OMSX = 'openmsx'\n")
+        arm("S6 ...and the same file starting a machine IS (the control)", scan(d) == 1)
     print("selftest:", "GREEN" if ok else "🔴 RED")
     return 0 if ok else 1
 
