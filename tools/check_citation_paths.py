@@ -59,8 +59,13 @@ ROOT = Path(__file__).resolve().parent.parent
 # A CITATION is a path: the `scratchpad/` prefix, then a name with an extension.
 # `<` and `>` are deliberately outside the character class so the placeholder
 # form `scratchpad/<name>.py` — the one prose has to use to talk about this
-# check at all — is not itself a citation.
-CITE = re.compile(r'\bscratchpad/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)')
+# check at all — is not itself a citation. A commit pin, `scratchpad/x.py@<sha>`,
+# is not one either: it names the file as it was in that commit, which a fresh
+# clone resolves through history (the pin rule of check_line_citations.py checks
+# that it exists there). The lookahead also stops a backtrack to a shorter
+# extension (`x.p` before `y@<sha>`).
+CITE = re.compile(r'\bscratchpad/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
+                  r'(?![A-Za-z0-9]*@[0-9a-f]{7,40})')
 
 # The corpus floor. Below this many committed docs the sweep has not run over the
 # project, whatever it prints; that is an instrument fault, not a clean tree.
@@ -134,6 +139,7 @@ VECTORS = [
     ("plain path",        "runner: `scratchpad/foo_knives.py`",   "scratchpad/foo_knives.py"),
     ("markdown link",     "[x](../scratchpad/bar.py) says",       "scratchpad/bar.py"),
     ("subdirectory",      "see scratchpad/sncap/rowdiff.py now",  "scratchpad/sncap/rowdiff.py"),
+    ("commit pin",        "`scratchpad/gone_audit.py@d26eb3bc2` (removed)", None),
     ("non-.py class",     "the log scratchpad/run_gap.out shows", "scratchpad/run_gap.out"),
     ("hyphen in name",    "`scratchpad/a2-vpeek-impl.patch`",     "scratchpad/a2-vpeek-impl.patch"),
     # ...and the senses that must NOT fire. The first is the whole reason the
