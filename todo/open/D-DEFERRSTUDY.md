@@ -53,6 +53,7 @@
       order question for its own measurement. PRINT agrees (items realised one by one).
       📏 **STEP 1b DONE 2026-10-24** (spec §2b, [`tmorder_run.out`](../../scratchpad/tmorder_run.out)): the
       type-mismatch order is its own divergence, filed as D-TMORDER (TIER 6) below.
+      🧹 When this item closes, delete the local branch `deferr-proto` (Joost 2026-12-05: kept only until then).
       📏 **PROTOTYPE MEASURED 2026-10-24, branch `deferr-proto` (local, unpushed;
       spec §4 there):** step 1a 11/12 as the VG-8020, every emulator suite green,
       tapes 42/42; `unit-test` RED (4 files assert the deferred contract; 1 differs
