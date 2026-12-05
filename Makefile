@@ -4959,26 +4959,16 @@ gates-full:
 gates-sweeps:
 	python3 tools/run_gates.py --full --slow-sweeps $(GATE_ARGS)
 
-# --- D-GATESCOPE (Joost, 2026-09-24): scoped batteries, FULL only on risk ------
-# `gates-plan` prints which tier THIS change needs and why; `gates-scoped` runs
-# it. STATIC for docs; SCOPED (static + the emulator suites a changed file or a
-# changed handler's keyword reaches, + a canary set) for a probe/tool or a
-# handler-local ROM change; FULL for shared code, an unknown blast radius, every
-# 5th commit since the last full green, and every hand-off (`HANDOFF=1`).
-# ⏱ RE-RULED 2026-10-13 (Joost: "a tradeoff allowing to move faster"): FULL once
-# a day, at every hand-off, on a RAM-address move and on a gate-harness change;
-# every other ROM change is SCOPED; kwtime / kwram run only in FULL -- and since
-# 2026-10-31 not even there: `make gates-sweeps`, alone, daily (Joost).
-# Every commit message states the tier that ran (`GATE TIER RAN:` line).
-# ⏱ D-GATEKNIFESKIP (2), 2026-12-02: a STATIC plan whose every path is prose
-# (tools/docs_tier.py) also prints "DOCS tier available" -- `tools/gate_wt.py
-# --tier docs` (run_gates.py --docs) runs only the units that read prose, and
-# refuses, naming the paths, for any range that is not docs-only.
+# --- scoped batteries: the tier is named by whoever runs the gate --------------
+# `gates-plan` prints which tier THIS change touches and why (tools/pick_gates.py);
+# it is advice. `gates-scoped` runs a STATIC or SCOPED plan and refuses a FULL one:
+# FULL runs only when Joost asks (`tools/gate_wt.py --tier full`). A STATIC plan
+# whose every path is prose also offers the DOCS tier (`gate_wt.py --tier docs`).
 gates-plan:
-	python3 tools/pick_gates.py $(if $(HANDOFF),--handoff,)
+	python3 tools/pick_gates.py
 
 gates-scoped:
-	python3 tools/pick_gates.py --run $(if $(HANDOFF),--handoff,)
+	python3 tools/pick_gates.py --run
 
 # --- z80flow: register contracts (tools/z80flow/README.md) --------------------
 # Static control-flow + liveness analysis of the built images (main, both sub-ROMs,

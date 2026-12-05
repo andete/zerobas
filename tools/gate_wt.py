@@ -3,12 +3,15 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-GATEWT -- gate a COMMIT in a worktree of its own, so work goes on here meanwhile.
 
-    python3 tools/gate_wt.py [--rev REV] [--tier plan|full|scoped|static|docs] [--no-knives]
+    python3 tools/gate_wt.py --tier full|scoped|static|docs [--rev REV] [--no-knives]
     python3 tools/gate_wt.py --tier rerun-red --from SHA [--rev REV]   # D-GATERERUN: a FULL's reds alone
 
 `rerun-red` (Joost 2026-12-04): SHA's FULL went red, the reds were bookkeeping, and SHA..REV changed no code (the ROM
 trees, probes/ tests/ tools/, the Makefile -- RERUN_FROZEN). It re-runs ONLY those reds at REV and, green, writes the
-records a green FULL writes, so gates-plan counts the day's full from it. Refused otherwise, with the reason.
+records a green FULL writes. Refused otherwise, with the reason.
+
+The tier is always named by the caller and is exactly what runs: this tool never picks one and never changes
+one. Which tier a change needs is the caller's decision (docs/roadmap.md); `tools/pick_gates.py` only advises.
 
 Why the old rule was "touch nothing in the repo while a gate runs": the installed
 openMSX machines name THIS checkout's build/*.rom by absolute path, so a plain `make`
@@ -35,8 +38,9 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
      knife pin, the tier sheet) is reported and copied to scratchpad/gate_wt/<sha>.changed/: the
      battery then gates the tree WITH it, and the commit is amended with those exact
      bytes before the push;
-  6. the gate: `plan` (default) is pick_gates --run with ZEROBAS_GATE_BASE = REV's
-     base; `full` is run_gates --full plus the five excluded suites; `docs` (D-GATEKNIFESKIP (2),
+  6. the gate: `full` is run_gates --full plus the five excluded suites; `scoped` is `make gates-scoped`,
+     the suites the change reaches, and it goes RED (refused) when tools/pick_gates.py plans FULL for the
+     change -- a SCOPED run never turns into a FULL one; `static` is run_gates --static; `docs` (D-GATEKNIFESKIP (2),
      2026-12-02) is run_gates --docs -- only the units that read prose -- and is REFUSED, before any
      worktree work, unless every path of base..REV passes tools/docs_tier.py's allowlist (docs/**/*.md
      outside the spec-page trees, todo/{open,done,history}/*.md, TODO.md, scratchpad/*.md); the refusal names
@@ -80,11 +84,6 @@ OUTDIR = os.path.join(ROOT, "scratchpad", "gate_wt")
 # commit whose build hashes the same skips them: the same bytes were already knifed. A docs /
 # probe commit stacked on unpushed ROM commits re-ran ~3.5 min of knives for nothing.
 KNIFE_STAMP = os.path.join(OUTDIR, "knife_inputs.json")
-# 🔴 THE FULL TIER IS A CHECKPOINT, NOT A HABIT (Joost 2026-11-27/28; the slide recurred 2026-12-02: "we're wasting
-# 3/4 of our time waiting for full gates"). `--tier full` runs only for the day's FIRST full, a RAM-map change in the
-# gated range (docs/ram-map.md is regenerated whenever a cell is added or moved), or `--handoff`; otherwise it is
-# downgraded to SCOPED with the reason printed. Every GREEN full writes this stamp.
-FULL_STAMP = os.path.join(OUTDIR, "full_green.json")
 
 
 # D-GATERERUN (2026-12-04): what may differ between a red FULL and the commit its reds are re-run on -- nothing a
@@ -120,29 +119,8 @@ def rerun_targets(log_text: str, changed: list[str], excluded5=None) -> tuple[li
     return out, ""
 
 
-def full_allowed(today: str, last_green_day: str, ram_map_changed: bool, handoff: bool) -> tuple[bool, str]:
-    """Whether a requested FULL runs, and why (pure: the selftest drives it)."""
-    if handoff:
-        return True, "a hand-off (--handoff)"
-    if ram_map_changed:
-        return True, "a RAM-map change in the gated range (docs/ram-map.md)"
-    if last_green_day != today:
-        return True, f"the first FULL today (the last green one: {last_green_day or 'none recorded'})"
-    return False, (f"a FULL already went green today ({today}) and no RAM-map change is in the range -- "
-                   f"SCOPED instead (Joost: FULL only daily / at hand-off / on a RAM-address move; --handoff forces it)")
-
-
 def _selftest() -> int:
-    arms = (("first of the day", ("2026-12-03", "2026-12-02", False, False), True),
-            ("second today, nothing special", ("2026-12-02", "2026-12-02", False, False), False),
-            ("second today, the RAM map changed", ("2026-12-02", "2026-12-02", True, False), True),
-            ("second today, a hand-off", ("2026-12-02", "2026-12-02", False, True), True),
-            ("no stamp yet", ("2026-12-02", "", False, False), True))
     bad = 0
-    for label, args, want in arms:
-        got = full_allowed(*args)[0]
-        bad += got != want
-        print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {'FULL' if got else 'SCOPED'}")
     LOG = "--- gate FULL: x\nRED: todo-marker-check ramatlas-acceptance\nGATEWT 3929802e RED: full battery (log x)\n"
     X5 = ("bdos-acceptance", "fmtdos-acceptance CHOICES=1,4")
     rr = (("D-GATERERUN the battery's reds, docs changed since", (LOG, ["todo/open/x.md"]),
@@ -159,7 +137,7 @@ def _selftest() -> int:
         got = rerun_targets(*args, excluded5=X5)[0]
         bad += got != want
         print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {got}")
-    arms = arms + rr
+    arms = rr
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
 KNIFE_HARNESS = ("scratchpad/kwknife.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
@@ -284,15 +262,16 @@ def copy_state(src_root: str, dst_root: str) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--rev", default="HEAD")
-    ap.add_argument("--tier", choices=("plan", "full", "scoped", "static", "docs", "rerun-red"), default="plan")
+    ap.add_argument("--tier", choices=("full", "scoped", "static", "docs", "rerun-red"))
     ap.add_argument("--from", dest="from_sha", default="",
                     help="rerun-red: the commit whose FULL went red only on what is re-run (D-GATERERUN)")
     ap.add_argument("--no-knives", action="store_true")
-    ap.add_argument("--handoff", action="store_true", help="a hand-off: FULL runs even after today's green FULL")
-    ap.add_argument("--selftest", action="store_true", help="the FULL-tier guard's arms, nothing gated")
+    ap.add_argument("--selftest", action="store_true", help="the rerun-red arms, nothing gated")
     a = ap.parse_args()
     if a.selftest:
         return _selftest()
+    if not a.tier:
+        ap.error("--tier is required: the caller names the tier, this tool never picks one")
 
     os.makedirs(OUTDIR, exist_ok=True)
     if os.path.exists(LOCK):
@@ -323,20 +302,6 @@ def run(a) -> int:
         print(msg, flush=True)
         log.write(msg + "\n")
 
-    if a.tier == "full":                    # the FULL-tier guard (FULL_STAMP above)
-        today = time.strftime("%Y-%m-%d")
-        try:
-            last_day = json.load(open(FULL_STAMP)).get("day", "")
-        except (OSError, ValueError):
-            last_day = ""
-        ram_changed = bool(git("diff", "--name-only", parent, sha, "--", "docs/ram-map.md").strip())
-        ok, why = full_allowed(today, last_day, ram_changed, a.handoff)
-        if ok:
-            say(f"FULL tier: {why}")
-        else:
-            say(f"FULL tier REFUSED: {why}")
-            a.tier = "scoped"
-
     def sh(argv, env, what):
         say(f"--- {what}: {' '.join(argv)}")
         t0 = time.time()
@@ -366,7 +331,7 @@ def run(a) -> int:
             for p, why in bad:
                 say(f"  {p}: {why}")
             say(f"GATEWT {short} REFUSED: --tier docs, {len(bad)} path(s) of {parent[:8]}..{short} are not prose "
-                f"(tools/docs_tier.py) -- gate it with --tier static or plan")
+                f"(tools/docs_tier.py) -- gate it with --tier static")
             return 1
     if not os.path.isdir(os.path.join(WT, ".git")) and not os.path.isfile(os.path.join(WT, ".git")):
         git("worktree", "add", "--detach", WT, sha)
@@ -487,10 +452,7 @@ def run(a) -> int:
             json.dump({"key": key, "sha": short, "written": time.strftime("%Y-%m-%d %H:%M")}, fh)
 
     if not fails:
-        if a.tier == "plan":
-            if sh(["python3", "tools/pick_gates.py", "--run"], env, "gate (planned)"):
-                fails.append("gate")
-        elif a.tier == "full":
+        if a.tier == "full":
             if sh(["python3", "tools/run_gates.py", "--full"], env, "gate FULL"):
                 fails.append("full battery")
             for t in EXCLUDED5:
@@ -516,9 +478,6 @@ def run(a) -> int:
 
     if not fails:
         copy_state(WT, ROOT)
-        if a.tier in ("full", "rerun-red"):
-            with open(FULL_STAMP, "w") as fh:
-                json.dump({"day": time.strftime("%Y-%m-%d"), "sha": sha}, fh)
         say(f"GATEWT {short} GREEN")
         return 0
     say(f"GATEWT {short} RED: {', '.join(fails)} (log {log_path})")

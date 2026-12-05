@@ -27,7 +27,11 @@ says when they are due)
     path (D-ISRPLAN, 2026-11-20)                 handler (INTERRUPT_PATH)
   the gate harness itself             FULL    -- an instrument change cannot be
                                                  vouched for by a scoped run of it
-  --handoff, or 24 h since the last full green   FULL
+
+The plan is ADVICE. `--run` runs it only when it is STATIC or SCOPED; a FULL plan is
+refused with its reasons, because whether FULL runs is Joost's call (2026-12-04: no FULL
+unless he asks) -- `tools/gate_wt.py --tier full` when he does. No time- or
+commit-count rule ever plans FULL; only what the change touches does.
 
 🔴 WHY A BACKSTOP AT ALL: on 2026-08-26 a fix that was right by its own gate broke
 a DIFFERENT suite three times, and a later one turned 32 other suites red. Each
@@ -43,8 +47,7 @@ patches plan FULL"*), a cbios-repack/ patch on the interrupt path: D-TRGFLGISR p
 changed the key scan, planned SCOPED, and a PLAY race it tipped reached main.
 
     python3 tools/pick_gates.py              # print the plan
-    python3 tools/pick_gates.py --run        # run it (`make gates-scoped`)
-    python3 tools/pick_gates.py --handoff    # force FULL (session end)
+    python3 tools/pick_gates.py --run        # run a STATIC / SCOPED plan (`make gates-scoped`)
     python3 tools/pick_gates.py --selftest
 """
 from __future__ import annotations
@@ -446,19 +449,6 @@ def mentions(files, word, read=None):
     return any(pat.search(read(f)) for f in files)
 
 
-def hours_since_full():
-    """Hours since the last FULL, fully green battery (run_gates.LAST_GREEN's
-    `when`, local time), or None when there is no record."""
-    try:
-        import json
-        import time
-        with open(run_gates.LAST_GREEN) as fh:
-            when = json.load(fh).get("when")
-        return (time.time() - time.mktime(time.strptime(when, "%Y-%m-%d %H:%M:%S"))) / 3600
-    except (OSError, ValueError, TypeError):
-        return None
-
-
 EQU = re.compile(r"^\s*([A-Za-z_]\w*)\s*:?\s+equ\s+([^;]*)", re.I)
 
 
@@ -526,12 +516,12 @@ def layout_moves(diff=None, value_of=None, base_of=None):
 INTERRUPT_PATH = re.compile(r"keyint|int_end|H_TIMI|H_KEYI|KEY_SCAN|SCNCNT")
 
 
-def plan(changed, suites, handlers_of, since, handoff=False, read=None, own=None,
+def plan(changed, suites, handlers_of, read=None, own=None,
          layout=()):
     """-> (mode, reasons, emulator suites, excluded-five suites).
 
     Pure: `suites` is target->files, `handlers_of(path)` the keyword set or None,
-    `since` the HOURS since the last full green (None = unknown), `own` the
+    `own` the
     suites' own scripts for the keyword match (default: `suites`), `layout` the
     RAM-address moves (layout_moves())."""
     own = suites if own is None else own
@@ -543,8 +533,6 @@ def plan(changed, suites, handlers_of, since, handoff=False, read=None, own=None
               or any(f.startswith(s) for s in SHARED if s.endswith("/"))]
     code = [f for f in changed if f.endswith(".py") or f.endswith(".tcl")]
     data = [f for f in changed if f.endswith(DATA_EXT)]
-    if handoff:
-        reasons.append("--handoff: every hand-off runs the full battery")
     if shared:
         reasons.append("the gate harness changed: " + " ".join(shared))
     if layout:
@@ -566,10 +554,6 @@ def plan(changed, suites, handlers_of, since, handoff=False, read=None, own=None
                 kws |= h
         else:
             unknown.append(f)
-    if not reasons and (rom or code) and (since is None or since >= DAILY_HOURS):
-        reasons.append("the once-a-day rule: "
-                       + ("no full green on record" if since is None
-                          else f"{since:.0f} h since the last full green"))
     if reasons:
         return "FULL", reasons, sorted(suites), sorted(
             EXCLUDED5 if (rom or shared) else ())
@@ -626,13 +610,11 @@ def selftest():
             "probes/disk/diskbasic_acceptance.py": "FILES"}
     rd = lambda p: text.get(p, "")
     h_width = lambda f: {"WIDTH"}
-    m, r, e, x = plan(["TODO.md", "docs/a.md"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["TODO.md", "docs/a.md"], files, h_width, read=rd)
     arm("P1 docs-only -> STATIC, no emulator suite", m == "STATIC" and e == [])
-    m, r, e, x = plan(["TODO.md", "todo/open/D-X.md", "todo/done/D-Y.md"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["TODO.md", "todo/open/D-X.md", "todo/done/D-Y.md"], files, h_width, read=rd)
     arm("P1b one-file-per-item: the skeleton + todo/open/*.md + todo/done/*.md -> STATIC, "
         "no emulator suite, like TODO.md", m == "STATIC" and e == [] and x == [])
-    m, r, e, x = plan(["todo/open/D-X.md"], files, h_width, 99.0, read=rd)
-    arm("P1c an item file alone never triggers the daily FULL by itself", m == "STATIC")
     arm("P-SPECLIVE an item-file change reads nothing spec-live reads",
         spec_live_inputs(["todo/open/D-X.md", "todo/done/D-Y.md"]) == [])
     arm("P-SPECLIVE a TODO / concept-page change reads nothing spec-live reads",
@@ -661,37 +643,37 @@ def selftest():
         "resolve in a freshly cleaned worktree, where gate_logs does not exist yet)",
         ".." not in os.path.normpath(run_gates.LAST_GREEN).split(os.sep)
         and ".." not in run_gates.LAST_GREEN.split(os.sep))
-    m, r, e, x = plan(["probes/lib/omsx_repl.py"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["probes/lib/omsx_repl.py"], files, h_width, read=rd)
     arm("P2 NEGATIVE: the harness is shared -> FULL", m == "FULL")
     tfiles = dict(files, **{"tapebios-acceptance": {"probes/bios/x.py"},
                             "lstout-acceptance": {"probes/disk/y.py"}})
-    m, r, e, x = plan(["tape/tape.asm"], tfiles, lambda f: None, 0, read=rd)
+    m, r, e, x = plan(["tape/tape.asm"], tfiles, lambda f: None, read=rd)
     arm("P-TAPEPLAN a tape/ change is a ROM change: SCOPED with the tape suites and the canary",
         m == "SCOPED" and "tapebios-acceptance" in e and "lstout-acceptance" in e
         and "error-acceptance" in e)
-    m, r, e, x = plan(["cbios-repack/x.patch"], tfiles, lambda f: None, 0, read=rd)
+    m, r, e, x = plan(["cbios-repack/x.patch"], tfiles, lambda f: None, read=rd)
     arm("P-TAPEPLAN a cbios-repack/ patch is a ROM change (the canary), not STATIC -- and "
         "NEGATIVE: it does not drag the tape suites in",
         m == "SCOPED" and "error-acceptance" in e and "tapebios-acceptance" not in e)
     rdi = lambda p: dict(text, **{"cbios-repack/isr.patch": "@@ -2301 +2301 @@ keyint:\n+ ld a,$0F"}).get(p, "")
-    m, r, e, x = plan(["cbios-repack/isr.patch"], tfiles, lambda f: None, 0, read=rdi)
+    m, r, e, x = plan(["cbios-repack/isr.patch"], tfiles, lambda f: None, read=rdi)
     arm("P-ISRPLAN a cbios-repack/ patch on the interrupt path (keyint) -> FULL with the five "
         "excluded suites", m == "FULL" and x == sorted(EXCLUDED5)
         and any("D-ISRPLAN" in w for w in r))
-    m, r, e, x = plan(["cbios-repack/x.patch"], tfiles, lambda f: None, 0, read=rdi)
+    m, r, e, x = plan(["cbios-repack/x.patch"], tfiles, lambda f: None, read=rdi)
     arm("P-ISRPLAN NEGATIVE: a patch off the interrupt path stays SCOPED", m == "SCOPED")
-    m, r, e, x = plan(["basic/screen.asm"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["basic/screen.asm"], files, h_width, read=rd)
     arm("P3 a WIDTH-handler change -> SCOPED: the WIDTH suite + the canary, "
         "not math", m == "SCOPED" and "width-acceptance" in e
         and "error-acceptance" in e and "math-acceptance" not in e)
-    m, r, e, x = plan(["basic/screen.asm"], files, lambda f: None, 0, read=rd)
+    m, r, e, x = plan(["basic/screen.asm"], files, lambda f: None, read=rd)
     arm("P4 an asm change outside any ex_ handler -> SCOPED with the canary "
         "(⏱ 2026-10-13: was FULL; the daily FULL backs it)",
         m == "SCOPED" and "error-acceptance" in e and "math-acceptance" not in e)
-    m, r, e, x = plan(["basic/interp.asm"], files, lambda f: None, 0, read=rd)
+    m, r, e, x = plan(["basic/interp.asm"], files, lambda f: None, read=rd)
     arm("P4b interpreter shared code with no RAM move -> SCOPED (⏱ was FULL)",
         m == "SCOPED")
-    m, r, e, x = plan(["basic/sysvars.inc"], files, lambda f: None, 0, read=rd,
+    m, r, e, x = plan(["basic/sysvars.inc"], files, lambda f: None, read=rd,
                       layout=["FSECTOR_BUF"])
     arm("P4c NEGATIVE: a RAM-address move -> FULL with the five excluded suites",
         m == "FULL" and x == sorted(EXCLUDED5))
@@ -712,18 +694,12 @@ def selftest():
         "different number or a name new to the base still is",
         layout_moves(_adiff, {"CNSDFG": 0xF3DE, "NEW_CELL": 0xEB46, "MOVED": 0xEB48}.get,
                      lambda n: _abase.get(n, set())) == ["MOVED", "NEW_CELL"])
-    m, r, e, x = plan(["probes/lib/helper.py"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["probes/lib/helper.py"], files, h_width, read=rd)
     arm("P5 a probes/lib file is shared even when only one suite imports it",
         m == "FULL")
-    m, r, e, x = plan(["probes/basic/basic_probe_math.py"], files, h_width, 0, read=rd)
+    m, r, e, x = plan(["probes/basic/basic_probe_math.py"], files, h_width, read=rd)
     arm("P6 a probe change selects ITS suite and not an unrelated one",
         m == "SCOPED" and e == ["math-acceptance"])
-    m, r, e, x = plan(["basic/screen.asm"], files, h_width, float(DAILY_HOURS), read=rd)
-    arm("P7 NEGATIVE: 24 h since the last full green -> FULL", m == "FULL")
-    m, r, e, x = plan(["basic/screen.asm"], files, h_width, DAILY_HOURS - 0.5, read=rd)
-    arm("P7b 23.5 h since the last full green -> still SCOPED", m == "SCOPED")
-    m, r, e, x = plan(["TODO.md"], files, h_width, 99.0, read=rd)
-    arm("P7c a docs-only change never triggers the daily FULL by itself", m == "STATIC")
     # D-PLANDATA: a program a suite runs is an input
     fl = dict(files, **{"programs-acceptance": {"probes/programs/run_programs.py"},
                         "catcopy-acceptance": {"probes/basic/basic_probe_catcopy.py",
@@ -732,7 +708,7 @@ def selftest():
                         "catcopy-acceptance": {"probes/basic/basic_probe_catcopy.py"}})
     tx = dict(text, **{"probes/basic/basic_probe_catcopy.py": '"scratchpad/catcopy_temp.bas"'})
     rdx = lambda p: tx.get(p, "")
-    m, r, e, x = plan(["probes/programs/L9_new.bas"], fl, h_width, 0, read=rdx, own=ow)
+    m, r, e, x = plan(["probes/programs/L9_new.bas"], fl, h_width, read=rdx, own=ow)
     arm("P16 a new ladder program -> SCOPED with programs-acceptance only (the "
         "catcopy probe IMPORTS the runner but does not run the ladder)",
         m == "SCOPED" and e == ["programs-acceptance"])
@@ -748,33 +724,28 @@ def selftest():
     fs = dict(fl, **{"sessions-acceptance": {"probes/programs/run_sessions.py",
                                              "probes/programs/run_programs.py"}})
     os_ = dict(ow, **{"sessions-acceptance": {"probes/programs/run_sessions.py"}})
-    m, r, e, x = plan(["probes/sessions/S9_new.ses"], fs, h_width, 0, read=rdx, own=os_)
+    m, r, e, x = plan(["probes/sessions/S9_new.ses"], fs, h_width, read=rdx, own=os_)
     arm("P16d a new typed session -> SCOPED with sessions-acceptance only (it IMPORTS "
         "the ladder runner but is not the ladder)",
         m == "SCOPED" and e == ["sessions-acceptance"])
-    m, r, e, x = plan(["scratchpad/catcopy_temp.bas"], fl, h_width, 0, read=rdx, own=ow)
+    m, r, e, x = plan(["scratchpad/catcopy_temp.bas"], fl, h_width, read=rdx, own=ow)
     arm("P16b a .bas a probe names by path -> that suite",
         m == "SCOPED" and e == ["catcopy-acceptance"])
-    m, r, e, x = plan(["scratchpad/kwsweep-rig-carry.json"], fl, h_width, 0, read=rdx, own=ow)
+    m, r, e, x = plan(["scratchpad/kwsweep-rig-carry.json"], fl, h_width, read=rdx, own=ow)
     arm("P16c NEGATIVE: a non-.bas data file plans nothing (STATIC)", m == "STATIC")
-    m, r, e, x = plan(["basic/screen.asm"], files, h_width, None, read=rd)
-    arm("P8 NEGATIVE: no full green on record -> FULL, never 'assume recent'",
-        m == "FULL")
     sw = dict(files, kwsweep={"probes/basic/basic_probe_kwsweep.py"},
               kwtime={"probes/basic/basic_probe_kwtime.py"},
               kwram={"probes/basic/basic_probe_kwram.py"})
-    m, r, e, x = plan(["basic/screen.asm"], sw, h_width, 0, read=rd)
+    m, r, e, x = plan(["basic/screen.asm"], sw, h_width, read=rd)
     arm("P-STATICEMU a handler-local ROM change schedules kwsweep -- and NOT "
         "kwtime / kwram (⏱ daily since 2026-10-13)",
         m == "SCOPED" and "kwsweep" in e and not {"kwtime", "kwram"} & set(e))
-    m, r, e, x = plan(["TODO.md", "docs/a.md"], sw, h_width, 0, read=rd)
+    m, r, e, x = plan(["TODO.md", "docs/a.md"], sw, h_width, read=rd)
     arm("P-STATICEMU NEGATIVE: a docs-only plan schedules NO emulator unit, sweeps "
         "included", m == "STATIC" and e == [])
-    m, r, e, x = plan(["probes/basic/basic_probe_math.py"], sw, h_width, 0, read=rd)
+    m, r, e, x = plan(["probes/basic/basic_probe_math.py"], sw, h_width, read=rd)
     arm("P-STATICEMU a probe-only change does not drag the sweeps in",
         m == "SCOPED" and e == ["math-acceptance"])
-    m, r, e, x = plan(["TODO.md"], files, h_width, 0, handoff=True, read=rd)
-    arm("P9 --handoff forces FULL even on docs", m == "FULL")
     arm("P10 the handler walk: a local label inside ex_width belongs to WIDTH",
         changed_handlers("x.asm", "ex_width:\n  nop\nwid_bound:\n  cp b\n", [(4, 1)])
         == {"WIDTH"})
@@ -796,12 +767,12 @@ def selftest():
     _own = {t: {f for f in fs if not f.startswith("probes/lib/")} for t, fs in files.items()}
     text["probes/lib/omsx_repl.py"] = "a comment naming WIDTH"
     files["math-acceptance"] |= {"probes/lib/omsx_repl.py"}
-    m, r, e, x = plan(["basic/screen.asm"], files, h_width, 0, read=rd, own=_own)
+    m, r, e, x = plan(["basic/screen.asm"], files, h_width, read=rd, own=_own)
     arm("P14 NEGATIVE: a keyword named only in a SHARED LIBRARY's comment does not "
         "select the suite (the 81-of-90 fault)", m == "SCOPED"
         and "width-acceptance" in e and "math-acceptance" not in e)
     m, r, e, x = plan(["basic/screen.asm", "disk/basic-resident-abi.inc",
-                       "zerobas-main-eu.bps", "tools/kwforms.py"], files, h_width, 1, read=rd)
+                       "zerobas-main-eu.bps", "tools/kwforms.py"], files, h_width, read=rd)
     arm("P13 D-WIDTHKEEP's real shape (a handler + the regenerated ABI + patches) "
         "is SCOPED with the disk canary, not FULL",
         m == "SCOPED" and "width-acceptance" in e and set(DISK_CANARY) <= set(x))
@@ -833,13 +804,11 @@ def selftest():
 def main(argv):
     if "--selftest" in argv:
         return selftest()
-    handoff = "--handoff" in argv
     changed = drop_parts_only_makefile(drop_citation_only(changed_files()))
     targets = list(run_gates.EMULATOR) + list(EXCLUDED5)
     suites, own = suite_files(targets)
-    since = hours_since_full()
     layout = layout_moves()
-    mode, reasons, emu, x5 = plan(changed, suites, changed_handlers, since, handoff,
+    mode, reasons, emu, x5 = plan(changed, suites, changed_handlers,
                                   own=own, layout=layout)
     print(f"GATE TIER: {mode}")
     for r in reasons:
@@ -858,9 +827,6 @@ def main(argv):
         else:
             print(f"  DOCS tier not available: {bad[0][0]} ({bad[0][1]})"
                   + (f" and {len(bad) - 1} more" if len(bad) > 1 else ""))
-    print(f"  hours since the last full green: "
-          f"{'unknown' if since is None else f'{since:.1f}'} (full once a day, "
-          f"at every hand-off, and on a RAM-address move)")
     # ⏱ (Joost 2026-10-31) kwtime / kwram left every battery: say when they are due.
     import time
     ages = []
@@ -889,6 +855,10 @@ def main(argv):
         print(f"  excluded-five suites: {' '.join(x5)}")
     if "--run" not in argv:
         return 0
+    if mode == "FULL":
+        print("  REFUSED to run: the plan is FULL, and FULL runs only when Joost asks "
+              "(tools/gate_wt.py --tier full). Otherwise gate with a tier you name.")
+        return 3
     # ⚠️ LIST LITERALS, NOT A `cmd` VARIABLE: `preflight-check` cannot prove a
     # variable argv is not an openMSX launch, and caught this file's first cut.
     # ⏱ A1 (2026-11-25): below FULL, spec-live runs only the pages a change can move (spec_live_scope); FULL runs all

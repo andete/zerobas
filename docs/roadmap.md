@@ -118,6 +118,10 @@ costs a question.
   inspecting or reading it; its verdicts rot like any other figure, so re-derive, never quote.
 - *(from TODO.md@12f23e9d:1951-1968)* **When a slice lands, grep `todo/open/` for what it just shipped.** A residual gets
   closed by a slice aiming at something else, and nothing re-reads the list.
+- *(Joost 2026-12-04/05)* **The gate tier is chosen by whoever runs the gate, and the tools run exactly that
+  tier.** One SCOPED (or STATIC) gate per slice; FULL only when Joost asks for one. `tools/pick_gates.py` only
+  advises (it prints the tier a change touches and why, and `--run` refuses a FULL plan); `tools/gate_wt.py --tier`
+  is required and never changes the tier it was given.
 
 ## 5. Standing technical rulings
 
