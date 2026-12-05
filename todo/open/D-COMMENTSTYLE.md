@@ -6,6 +6,8 @@
       🧭 **JOOST 2026-12-05:** "2 yes" to the rule: source comments state what the code does and why, in plain prose --
       no slice IDs, no dates, no emoji, no shouting capitals; the history of HOW a piece came to be lives in the item
       files, `todo/history/` and git. The timing question (gradual vs. sweep) went unanswered: gradual is the default.
+      🧭 **JOOST 2026-12-05 (timing answered):** "low prio and should be picked up as we go" -- GRADUAL, confirmed; no
+        sweep.
       ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
         before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
         slice narrative goes.
