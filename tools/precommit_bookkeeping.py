@@ -40,7 +40,10 @@ def main():
         print("precommit_bookkeeping: SKIPPED (ZB_SKIP_BOOKKEEPING=1) -- the gate will run these units")
         return 0
     t0 = time.time()
-    b = subprocess.run(["make", "-s", "all"], cwd=ROOT, capture_output=True, text=True)
+    # every build artefact a unit READS is built HERE, before the units run in parallel: redundant-load-check has
+    # build/basic-reloc.sym as a prerequisite (not in `all`), so a stale one was rebuilt by it WHILE ram-map-check
+    # read it -- a half-written .sym, `KeyError: 'HORNER_PTR'`, twice on 2026-12-05, never alone
+    b = subprocess.run(["make", "-s", "all", "build/basic-reloc.sym"], cwd=ROOT, capture_output=True, text=True)
     if b.returncode:
         print("precommit_bookkeeping: the build FAILED -- refusing (bypass: ZB_SKIP_BOOKKEEPING=1)")
         print("\n".join((b.stdout + b.stderr).splitlines()[-15:]))
