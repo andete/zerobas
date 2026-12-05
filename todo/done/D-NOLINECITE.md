@@ -1,4 +1,4 @@
-- [ ] **D-NOLINECITE — CITE A FILE + LABEL OR HEADING, NEVER A LINE NUMBER; A GATE REFUSES NEW LINE CITATIONS**
+- [x] **D-NOLINECITE — CITE A FILE + LABEL OR HEADING, NEVER A LINE NUMBER; A GATE REFUSES NEW LINE CITATIONS**
       🎚️ APPARATUS — every line citation rots on the next edit above it, and each rot costs a fix cycle
       (`check_todo_citations.py --fix` exists only because of this).
       🤖 AUTONOMOUS — the rule is ruled; the conversion is mechanical and may go to a Sonnet agent in a worktree,
@@ -31,8 +31,16 @@
         sites (graphics, interp, str-engine, sysvars, strheap, three probes) were reworded to name the label or the
         thing. The line numbers in several of these docs were written from an uncommitted working copy, so the commit
         pin is the best the history can say for them, not a proof.
-      ⏳ STILL OPEN: (3) retire `check_todo_citations.py --fix` / `--annotate` (their selftest arms exercise them; not a
-        trivial deletion).
+      ✅ PINS MUST RESOLVE (2026-12-05): a check over every `path@sha:n` found 59 of 599 broken -- bound to the wrong
+        file (the line past the file's end at that commit; a bare line number bound to the citation before it) or a bare
+        basename ambiguous at that sha (`arrays.asm`: basic/ and sub/). The gate now REDs a pin that is not a full path
+        present at its sha with its lines inside the file; all were re-resolved (22 to a label, 18 re-pinned, 7 pinned
+        to the commit without a number because the number came from an uncommitted copy, 5 C-BIOS / quoted lines
+        marked `NOT-A-CITATION`).
+      ✅ STEP (3) DONE 2026-12-05: `tools/check_todo_citations.py` deleted rather than trimmed -- the only citations it
+        still verified sit in frozen records, and `TODO.md:<n>` is refused by the line-citation gate. Its prose selftest
+        went with it (the DOCS tier drops selftest-check), and so did pick_gates' citation-renumber filter.
+      ⚠️ WHAT NO GATE CAN SEE: a label that exists but is the WRONG one for the sentence. Samples after step 3: 13/15
+        and 4/6 right, the rest coarse or a guess (closed items). Read a cited label before building on it.
       ✅ The TODO.md citations went with the TODO switch (2026-12-05: TODO.md a generated index, prose to
-        docs/roadmap.md and todo/history/): `check_todo_citations.py` now REDs any `TODO.md:<n>` outside scratchpad/
-        -- the first slice of step (1). This item is everything else (code files, docs, `TODO-done.md`).
+        docs/roadmap.md and todo/history/) -- the first slice of step (1). This item is everything else (code files, docs, `TODO-done.md`).
