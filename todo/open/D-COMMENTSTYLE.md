@@ -8,6 +8,12 @@
       files, `todo/history/` and git. The timing question (gradual vs. sweep) went unanswered: gradual is the default.
       🧭 **JOOST 2026-12-05 (timing answered):** "low prio and should be picked up as we go" -- GRADUAL, confirmed; no
         sweep.
+      🧭 **JOOST 2026-12-05 (after the cload.asm pilot):** "it looks okay", but still high in prose -- e.g. explaining how
+        the VG-8020 does it and then saying zerobas does the same. Rule: say what the code does; the reference is a few
+        words of evidence (`as the VG-8020 (probe.out)`), not a narrative; one fact is stated once.
+      🧭 **JOOST 2026-12-05 (same pass):** a comment describes code in ITS OWN file. A block narrating another
+        file's internals (cload.asm's do_tape_prog block, describing sub2/tapeprog.asm) goes; at most one contract line
+        stays at the routine it concerns ("reached from sub2/tapeprog.asm through p1cb").
       ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
         before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
         slice narrative goes.
