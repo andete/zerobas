@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (224)
+## Open (225)
 
 ### TIER 1 (21)
 
@@ -172,7 +172,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE (D-DSKIBCOPY, found 2026-10-27 by D-D...** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 - [ ] **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE RAM (D-BOOTKEYS, raised by Joost...** -> [D-BOOTKEYS](todo/open/D-BOOTKEYS.md) <!-- item:open/D-BOOTKEYS -->
 
-### APPARATUS (43)
+### APPARATUS (44)
 
 - [ ] **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost 2026-11-01: "I have...** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found 2026-10-06 by S10.B increm...** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
@@ -217,6 +217,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A `--say` row with no brackets cannot have a reading.** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
 - [ ] **A TRAILING BLANK at end of line is not measurable through the keyboard.** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **2-Tier2-c — regression.** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
+- [ ] **D-CASTAILROWS — THE TOKENISED TAPE READER'S FAILURE EXITS HAVE NO ROW** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
 ### BUDGET (17)
 
