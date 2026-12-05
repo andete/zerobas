@@ -24,6 +24,10 @@
 ; print_string, honouring PRDEST — so the ONE scanner feeds both PRINT USING ->
 ; screen and PRINT# USING -> file (the 003ff70 file-form fix stays main-side).
 ;
+; A third tenant, pu_sign_tenant (SUBROM_IDX_PUSIGN), is sited here too: it
+; places the `+` / `-` sign of a numeric field (leading or trailing) in the
+; rendered PU_NUM text; it is independent of the scanners above.
+;
 ; RAM: DETOKBUF ($BE00, 512 B) + DB_CUR ($F108) are shared sysvars.inc equates,
 ; byte-identical main/sub. Since D-PULONG a format is up to 255 B, so a literal
 ; run can outgrow the 96 B window: pu_pchar stops the scanner there instead.

@@ -1,8 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; deftype.asm -- DEFINT / DEFSNG / DEFDBL / DEFSTR as a PAGE-0 sub-ROM tenant
-; (SUBROM_IDX_DEFTYPE). docs/spec-eviction-g6-space.md.
+; deftype.asm -- DEFINT / DEFSNG / DEFDBL / DEFSTR as a sub-ROM tenant
+; (SUBROM_IDX_DEFTYPE), included in sub PAGE 1. docs/spec-eviction-g6-space.md.
+; The reasoning below about page-0 tenancy describes why the routine was first
+; carved out as a page-0 tenant; it has since moved to page 1.
 ;
 ; WHY THIS ONE. G6 (DRAW) needed ~86 B of page-1 tail that did not exist, and the
 ; runway scouted for it turned out to straddle. This carve was found by the

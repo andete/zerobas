@@ -4,19 +4,14 @@
 ; zerobas-sub — fcbname.asm  (8.3-FCB-name builder tenant)
 ; ===========================================================================
 ; build_83_name (+ bn_star_name/bn_star_ext/bn_star_fill), the disk 8.3-FCB-name
-; builder from basic/bload.asm, evicted whole into sub-ROM PAGE 1 (docs/spec-
-; basic-interrupt-traps.md §10.4, D-T-8c/D-T-8d) to free repack-main page-1 space
-; for the interrupt-traps T1 slice. Follows the casmatch/title eviction pattern:
-; the moved code is VERBATIM (shared via basic/fcbname-body.inc, included both
-; at basic/bload.asm's own original position --
-; byte-identical there).
+; builder, hosted in sub-ROM PAGE 1 (docs/spec-basic-interrupt-traps.md §10.4).
+; Its source is basic/fcbname-body.inc, included only here;
+; basic/bload.asm keeps a small shim that calls in through subrom_call.
 ;
-; PAGE 1, not page 0: the page-0 dispatch table is FULL (12 rows fill $0010..$0037
-; up to the $0038 interrupt vector). A page-1 tenant has no such cap and can host
-; a 13th-plus entry. The one cost: a page-1 tenant runs with main-ROM page 1
-; switched OUT, so it can't reach the resident `upcase` -- INLINE a byte-identical
-; clone here (below). With that, the body is a pure RAM leaf: it reads the source
-; filename via HL, writes DISK_FCB_NAME, both always-mapped page-3 RAM. No BIOS,
+; PAGE 1, not page 0. A page-1 tenant runs with main-ROM page 1 switched OUT, so
+; it cannot reach the resident `upcase`: a byte-identical clone is inline here
+; (below). With that, the body is a pure RAM leaf: it reads the source filename
+; via HL and writes DISK_FCB_NAME, both always-mapped page-3 RAM. No BIOS,
 ; no eval/float, no page-0-low escape -> passes tools/check_tenant_closure.py
 ; --page1.
 ;

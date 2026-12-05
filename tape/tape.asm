@@ -2,16 +2,20 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ;================================================================================
-; tape.asm -- clean-room MSX cassette (tape) BIOS routines for C-BIOS v0.29 MSX1.
+; tape.asm -- clean-room MSX cassette (tape) BIOS routines for C-BIOS v0.29 MSX1,
+; plus the two other BIOS entries the same patch completes: LPTOUT and GTPAD /
+; GTPDL.
 ;
-; SELF-CONTAINED. This file assembles to *only the bytes our patch adds*: the seven
-; repointed cassette jump vectors and the routine bodies in spare ROM. It needs
-; no C-BIOS source -- assemble it on its own with pasmo and dist/build-patches.sh
-; slices the two changed regions straight out of the output. openMSX tests these
-; routines by booting a stock C-BIOS ROM with the resulting patch applied on load.
+; SELF-CONTAINED. This file assembles to *only the bytes our patch adds*: the
+; repointed jump vectors (LPTOUT at $00A5, GTPAD and GTPDL at $00DB/$00DE, the
+; seven cassette vectors TAPION..STMOTR at $00E1-$00F3) and the routine bodies in
+; spare ROM from FREE_ORG on. It needs no C-BIOS source -- assemble it on its own
+; with pasmo; tools/build_patches.py (run by `make patches` in tape/) slices the
+; four changed regions straight out of the output. openMSX tests these routines
+; by booting a stock C-BIOS ROM with the resulting patch applied on load.
 ;
 ; Everything below is either our own clean-room code (the routine bodies, written
-; against a black-box oracle -- see ../docs/clean-room-policy.md) or a published
+; against a black-box oracle -- see docs/clean-room-policy.md under tape/) or a published
 ; address (MSX hardware ports, BIOS work-area slots, and two layout facts of the
 ; baf2e9c6... v0.29 ROM). No stock-C-BIOS *code* appears here.
 ;
@@ -19,8 +23,8 @@
 ; bit is two cycles of the high frequency (~2400 Hz); the leader is a continuous
 ; high-frequency carrier. The half-period counts are derived from the documented
 ; FSK frequencies and the 3.58 MHz Z80 clock, then tuned until the recording
-; round-trips through tools/omsx/cas_decode.py -- never copied loop counts.
-; See ../docs/spec-cassette.md.
+; round-trips through tape/cassette-tool/cas_decode.py -- never copied loop counts.
+; See docs/spec-cassette.md (under tape/).
 ;================================================================================
 
 ;--------------------------------------------------------------------------------

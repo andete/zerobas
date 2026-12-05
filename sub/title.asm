@@ -3,12 +3,9 @@
 
 ; zerobas-sub — title.asm  (startup-header tenant)
 ; ===========================================================================
-; show_title + banner_text (basic/title.asm), evicted whole into sub-ROM PAGE 1
-; to free main-ROM page-1 tail space for the input-devices I2 slice
-; (docs/spec-basic-input-devices.md §9.5 — a measured 55 B deficit). Follows the
-; landed casmatch/lineedit/randio eviction pattern: the moved code is VERBATIM,
-; shared through basic/title-body.inc, which basic/title.asm still includes at
-; its own original position.
+; show_title + banner_text, hosted in sub-ROM PAGE 1 (docs/spec-basic-input-devices.md
+; §9.5). The source is basic/title-body.inc, included only here; basic/title.asm
+; keeps a bare stub that calls in through subrom_call.
 ;
 ; PAGE 1, not page 0: the body's only outward edges are INITXT and CHPUT, which
 ; are page-0 BIOS. A page-1 tenant keeps page 0 mapped and so can call them; a

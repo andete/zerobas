@@ -1,7 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; FAT12 + BDOS/FCB file layer (read + write-back substrate)
+; The FAT12 and BDOS/FCB file layer: the entry points that wrap the shared FAT
+; engine. Contents: directory-geometry helpers (fat_dir_start, fat_rootsecs),
+; BDOS sequential write (wrseq_body), the random-record reader (rnd_parse,
+; fat_rand_get), FOPEN (fopen_fill_body), rename (fr_entry, fren_*), absolute
+; sector read/write (rdabs_body, wrabs_body), getdpb, the FDC data-phase loops
+; (fdc_write_data_body), the INPUT-channel record reader (din_open, din_fill
+; and friends), the boot-time date prompt (boot_date), the 8.3 file-name
+; parser for BASIC statements (fb_fname, fb_fstr, fb_83), the canonical-address
+; jump veneers for several BDOS entries (k_4775, k_4788, k_4793 ...), and the
+; page-3 slot-bridge templates (br2_tmpl).
+; The FAT chain, directory and allocation primitives themselves are shared with
+; the main ROM and come in as basic/*.inc bodies included from kernel.asm.
+; The ROM is laid out around pinned addresses, so some of these routines sit
+; here only because the room was here.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 

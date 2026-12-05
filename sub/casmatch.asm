@@ -3,13 +3,13 @@
 
 ; zerobas-sub — casmatch.asm  (cassette name-match/skip tenant)
 ; ===========================================================================
-; cas_open_match + cas_skip_data (tape Tier-3 name-matching, basic/cload.asm),
-; evicted whole into sub-ROM PAGE 1 (docs/spec-eviction-g5-space.md) to free
-; main-ROM page-1 tail space for the G5 PAINT slice. Follows the landed G4-
-; eviction pattern (sub/randio.asm, sub/lineedit.asm): the moved code is
-; VERBATIM (shared via basic/casmatch-body.inc, included both here and at
-; basic/cload.asm's own original position -- byte-
-; identical there).
+; Page-1 sub-ROM tenants for the cassette reader: cas_open_match and
+; cas_skip_data (tape name matching and skipping, with the tok_payload helper)
+; behind casmatch_tenant, and the ASCII byte source behind casget_tenant. The
+; bodies are source in basic/casmatch-body.inc, basic/tokpay-body.inc and
+; basic/cal-refill-body.inc, included at the end of this file; nothing in main
+; page 1 includes them -- basic/cload.asm keeps only small stubs that call in
+; through subrom_call.
 ;
 ; NO MARSHALLING: cas_open_match takes no register inputs and its only
 ; caller-visible output is CF (matched vs not-found/tape-error) + the RAM

@@ -33,6 +33,13 @@
 ; records the widened contract. Its own header (below le_oom) carries the
 ; measured rules.
 ;
+; The later ops serve the other program-editing verbs. LE_OP_LSTRANGE and
+; LE_OP_LLSTRANGE parse the line range of LIST / LLIST (the same parse; only
+; the resident head's output sink differs), LE_OP_RENUM and LE_OP_RENUM_NEXT run
+; RENUM (le_renum, resumable), and LE_OP_AUTO parses AUTO's arguments only (its
+; modal loop stays resident). le_dispatch is an explicit ladder over all eight
+; ops.
+;
 ; WHY vars_reset IS NOT A STRADDLE. relink's own tail (repack) calls
 ; vars_reset (arrays slice-1/4b's scalar-region re-anchor + arrays-slice-4c's
 ; string-heap reset, basic/arrays.asm) to invalidate live scalars/arrays on

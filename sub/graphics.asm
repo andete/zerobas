@@ -1,14 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; graphics.asm — the SCREEN-2 geometry engine's page-0 sub-ROM island.
-; Slice G1 (docs/spec-basic-graphics-g1.md): the VDP-access FLOOR + its
-; interrupt-under-draw proof. No user-visible statement yet — G1 exists to build
-; and *prove* the architecture every later slice (PSET/LINE/CIRCLE/PAINT/DRAW)
-; rides on, before any feature does.
+; graphics.asm — the graphics engine, a page-0 sub-ROM tenant
+; (SUBROM_IDX_GRAPHICS). graphics_tenant dispatches on GFX_OP: 0 the
+; VDP-latch self-test (graphics_selftest), 1 PSET/PRESET (gfx_plot), 2 POINT,
+; 3 LINE and the ,B / ,BF boxes (gfx_line_op), 4 CIRCLE with ellipses, arcs and
+; spokes (gfx_circle_op), 5 PAINT (gfx_paint_op), 6 DRAW (gfx_draw_op, the
+; macro-language interpreter), 7-12 the sprite pattern and attribute work
+; (gfx_spr_*), 13 VDP(n)= (gfx_vdp_wr) and 14 BASE(n)= (gfx_base_wr). Below the
+; dispatcher sit the VDP-access floor (gfx_vram_wr / gfx_vram_rd, the pixel
+; address routines gfx_calc_addr for SCREEN 2 and gfx_calc_addr_mc for SCREEN 3)
+; and the shared arithmetic and clamp helpers. The resident halves in basic/
+; evaluate the arguments and call in through subrom_call.
 ;
 ; WHY PAGE 0. This island is reached via subrom_call to SUBROM_IDX_GRAPHICS=8
-; ($0028), which runs under the RAM interrupt trampoline (basic/subromcall.asm),
+; (jp row at $0058), which runs under the RAM interrupt trampoline (basic/subromcall.asm),
 ; so a tenant may EI and keep interrupts serviced through the paged-out BIOS. A
 ; long draw therefore does NOT starve H.TIMI/JIFFY — music keeps playing, exactly
 ; as it does on a real MSX (arc D1, docs/spec-basic-graphics.md §2). A page-0

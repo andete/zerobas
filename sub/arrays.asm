@@ -43,6 +43,13 @@
 ; unchanged from the WIP) rewrites that sentinel at the current PRGEND+2
 ; whenever the program area is rebased.
 ;
+; --- scalar variables share this tenant (ops 4 and 5) -----------------------
+; The same engine also owns the scalar-variable region [PRGEND+2, ARYTAB): op 4
+; (aeng_scalar_find) finds a scalar without creating it and op 5
+; (aeng_scalar_alloc) finds or inserts one, shifting the array region up. Both
+; go through scv_find / scv_alloc, and fn_shadow_find lets the formal parameters
+; of an FN call in progress shadow a variable of the same name first.
+;
 ; --- WHY THIS IS A SUB-ROM TENANT (spec §10, SIGNED OFF 2026-07-15) --------
 ; The monolithic engine overran the repack ROM by ~284 B. This is the fix:
 ; the resolver/allocator leaf is a PURE-RAM operation (array-area walk,

@@ -26,10 +26,10 @@
 ;     glyph byte-64 (`CHR$(1);"A"` is the smiley, glyph 1); ANY other byte acts
 ;     as if no header came -- a control code acts (CR is a new line), 32..63
 ;     and 96..255 draw themselves (round 6: "0", "?", "`" and 255 measured).
-; HOW: each 1 bit is ONE CALL OF THE GRAPHICS TENANT'S OWN PLOT (ROM 1 page 0,
+; HOW: each 1 bit is ONE CALL OF THE GRAPHICS TENANT'S OWN PLOT (sub-ROM page 0,
 ; GFX_OP 1, the routine PSET uses), by a nested CALSLT straight from here --
-; the BIOS is page 0 while a page-1 tenant runs -- ROM 2 page 1 -> ROM 1 page
-; 0, under DI as subrom_call makes it. NOT through main's sr_inl0: that drags
+; the BIOS is page 0 while a page-1 tenant runs -- sub page 1 -> sub page 0,
+; under DI as subrom_call makes it. NOT through main's sr_inl0: that drags
 ; its whole static call graph (the absent-ROM print path among it) into the
 ; resident closure, which the closure gate rightly refuses. So the colour-clash
 ; rule is PSET's by construction, not a second copy of it; the cost is a slot

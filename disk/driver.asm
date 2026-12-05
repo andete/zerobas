@@ -1,7 +1,19 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; the disk driver: DSKIO/DSKCHG/GETDPB/DSKFMT + WD2793 FDC primitives
+; The sector engine and the BDOS front door. dskio is the sector read/write
+; engine behind the $4010 entry (the DSKIO register contract is documented at
+; its label); fdc_read_phys, fdc_write_phys and the fdc_cmd / fdc_wait_ready /
+; fdc_settle helpers drive the WD2793 FDC. bdos_entry is the BDOS dispatcher
+; (it hands the function number to bdos_tab in kernel.asm), with dta_init and
+; dta_set for the DTA cells. calbak is the one inter-slot call back into the
+; main ROM's page 1, and install_p1blit lays down the page-1 bounce for dskio.
+; DSKCHG, GETDPB and DSKFMT are not here: see dskchg_body and dskfmt_body
+; (kernel.asm), getdpb (fat.asm) and gdp_ext (runtime.asm).
+; The ROM is laid out around pinned addresses, so this file also holds
+; unrelated routines that were sited where they fit: a few BASIC hook handlers
+; (hk_chout, hk_frnd, hk_ochk, hkn_stamp), the MSX-DOS kernel worker entries
+; $456F and $461D, and block-read byte helpers.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 

@@ -3,9 +3,11 @@
 
 ; zerobas-disk — disk.asm
 ; ===========================================================================
-; A clean-room MSX1 disk-interface ROM. Standalone 16 KB ROM that lives in an
-; internal expansion slot (slot 3-1, page 1, $4000-$7FFF) on a built-in-disk
-; MSX1. See README.md and disk/PROVENANCE.md.
+; A clean-room MSX1 disk-interface ROM: one 16 KB image assembled at
+; $4000-$7FFF (page 1) and padded to a full page. It is built for an MSX1 with a
+; built-in disk interface (the target machines carry it in an internal
+; expansion slot); INIT learns its slot from the BIOS scan, not from a
+; constant. See README.md and disk/PROVENANCE.md.
 ;
 ; CLEAN-ROOM DISCIPLINE: every constant, address, and algorithm here traces to
 ; an allowed source (MSX2 Technical Handbook, the FDC datasheet, Microsoft FAT
@@ -19,29 +21,38 @@
 ; byte-identical to the real CF-3300). openMSX models this FDC as a WD2793.
 ; "WD2793" below refers to that compatible interface, not a different chip.
 ;
-; Runtime model: this is an "AB" disk-interface ROM. At boot the BIOS finds the
-; header at $4000 and calls INIT, which (1) installs the standard HPHYD ($FFA7)
-; -> DSKIO ($4010) inter-slot hook so a real MSX-BASIC / MSX-DOS host can drive
-; us via PHYDIO (the Phase-1.5 PROVIDER surface), and (2) publishes the BDOS
-; entry point via the SYSTEM ($F37D) sysvar (and seeds the default DTA), then
-; returns. (Since D-DISKROMHOST INIT only claims HIMEM and the hooks -- (1), and
-; H.RUNC; (2), the rest of the set-up and the DOS boot run from the host's first
-; H.RUNC call, as on a stock disk ROM -- disk/init.asm.) zerobas-BASIC itself reaches the file layer
-; through that SYSTEM-vector BDOS entry across slots with CALSLT (the internal
-; path) — NOT through the H.* / HPHYD chain; HPHYD exists for FOREIGN hosts. The
-; disk subsystem reaches the physical driver through the six fixed-offset entry
-; points at $4010..$401F.
+; Runtime model: an "AB" ROM that serves two kinds of caller.
 ;
-; STATUS: INIT installs the HPHYD->DSKIO hook (provider direction) and publishes
-; the BDOS entry + DTA default (internal direction). The FDC driver is
-; implemented (WD2793, National memory-mapped register map, polled sector read
-; AND polled sector write — physical write primitive). The FAT12 read layer is
-; implemented (BPB parse, cluster-
-; chain walk, root-directory 8.3 search, sequential file-sector read) as
-; internal helpers. The BDOS/FCB layer is implemented (bdos_entry dispatches
-; Open $0F / Sequential Read $14 / Close $10 on top of the FAT12 helpers); it is
-; reached through the SYSTEM vector and is the bridge zerobas's BLOAD path
-; calls. GETDPB ($4016) is REAL: it builds a Drive Parameter Block from the
+;   Provider face. A host MSX-BASIC or MSX-DOS finds the standard disk-ROM
+;   entries: six jumps at $4010..$401F (DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT,
+;   MTOFF), BASENT at $4022, FORMAT at $4025, and the kernel entries MSX-DOS
+;   calls at $402D and $4030. The ROM also installs the standard HPHYD hook
+;   (HPHYD -> DSKIO) so a foreign host can drive the sector engine, and it
+;   supplies the MSX-DOS-1 kernel entry addresses a booted MSXDOS.SYS expects.
+;
+;   Host face. zerobas-BASIC reaches the file layer through the BDOS entry
+;   behind the SYSTEM vector ($F37D), called across slots with CALSLT -- not
+;   through the H.* / HPHYD chain. This ROM also claims the BASIC-extension
+;   hooks (install_basic_hooks, disk/kernel.asm) so the disk statements and
+;   functions (FILES, KILL, NAME, COPY, FIELD, LSET/RSET, DSKF, DSKI$/DSKO$,
+;   MKI$/CVI and friends, file channels, CALL FORMAT, CALL SYSTEM, the disk
+;   error texts) run from here.
+;
+; INIT is init_gate (disk/kernel.asm): SHIFT held at power-on keeps the ROM out.
+; Otherwise INIT is the first of two phases: it records the slot byte the scan
+; passes in A, lowers HIMEM, claims the hooks (including H.RUNC) and returns.
+; The second phase, init_p2 (disk/init.asm), runs from the host's first H.RUNC
+; call: it publishes the BDOS entry at SYSTEM, seeds the DTA, fills the RAM-slot
+; and drive tables, and runs the DOS-boot bridge.
+;
+; Contents, by layer: the WD2793 FDC driver (National memory-mapped registers,
+; polled sector read and write); the FAT12 layer (geometry from the media
+; byte / BPB, cluster chains, root-directory search and update, allocation,
+; write-back through a RAM image of the FAT); the BDOS/FCB layer (dispatch
+; table bdos_tab: open, close, create, delete, rename, sequential, random and
+; block I/O, directory search, date and console functions); the BASIC hook
+; bodies; and the page-0 environment, RAM templates and bridges the MSX-DOS
+; boot path needs. GETDPB ($4016) is REAL: it builds a Drive Parameter Block from the
 ; on-disk BPB for a foreign host (provider direction), field-for-field confirmed
 ; against a black-box CF-3300 GETDPB trace (see getdpb / disk/PROVENANCE.md §DPB).
 ; End-to-end disk I/O is implemented and the read + BDOS paths are differentially

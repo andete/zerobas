@@ -24,10 +24,9 @@
 ; are page-1 because their one outward edge is CHPUT (page-0 BIOS, invisible to a
 ; page-0 tenant). THIS body calls nothing at all -- no BIOS, no main low region,
 ; no main page 1, no CALSLT of its own -- so it is legal on EITHER island and
-; needs neither one's privilege. The tie is broken by capacity: the page-0 entry
-; table is FULL, 13 rows $0010..$0036 with ONE spare byte before the fixed $0038
-; vector (sub/sub.asm), so the review's "prefer page 0" costing rule has no room
-; to apply. Measured, not assumed: $0037 reads $FF and $0038 reads C3 0A F1.
+; needs neither one's privilege. The tie was broken by capacity: when it was
+; written the page-0 entry table sat at $0010..$0036 below the fixed $0038
+; vector and was full, so page 1 took it. (The page-0 table now starts at $0040.)
 ;
 ; COLD, and the tree already argued it. dl_store calls this once per typed or
 ; loaded numbered line and then calls `tokenise` -- itself a sub-ROM tenant --

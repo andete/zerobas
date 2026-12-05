@@ -3,9 +3,10 @@
 
 ; zerobas-sub — errmsg.asm  (sub-hosted error-message tenant, D-MSGSUB)
 ; ===========================================================================
-; The fourteen MSX ERR codes zerobas never RAISES but must still be able to
-; PRINT -- reachable only through `ERROR n`, and worth ~227 B against a main
-; page 1 that has tens. docs/spec-basic-msgsub.md.
+; The message bodies for the MSX ERR codes that main does not keep itself
+; (em_table, EM_ROWS rows): the codes zerobas never RAISES but must still be able
+; to PRINT -- reachable only through `ERROR n` -- plus several that were moved
+; here from main's low region (9, 10, 14 and 16 among them). docs/spec-basic-msgsub.md.
 ;
 ; PAGE 1, not page 0, and the reason is the same one title_tenant records: the
 ; only outward edge is CHPUT, which is page-0 BIOS. A page-1 tenant keeps page 0

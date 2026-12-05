@@ -42,6 +42,11 @@
 ; docs/spec-traps-t1-htimi-page1-safety.md was written for. (disk.rom's
 ; hk_dpbload enables them for the disk load the same way, D-LOADDI.)
 ;
+; The file also hosts a second, unrelated tenant, seqio_tenant
+; (SUBROM_IDX_SEQIO): the EOF() answer for a non-disk channel, which in
+; practice means the cassette (sq_deveof). It takes the channel's mode in H and
+; leaves the answer in the RAM cell SEQ_EOF.
+;
 ; MARSHALLING: BL_PTR in (the staged filename), BL_STAT out (0 = loaded, 1 =
 ; load_error, FOPEN_SEL_BLOAD = a disk file for main to hand disk.rom, else an
 ; ERR code -- D-BLNF / D-BLMODE). subrom_call clobbers every register and forces

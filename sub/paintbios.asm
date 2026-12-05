@@ -1,9 +1,9 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
-; paintbios.asm -- PNTINI ($0129) / SCANR ($012C) / SCANL ($012F), PAINT's published
-; BIOS helpers, as one zerobas-sub PAGE-1 tenant (SUBROM_IDX_PAINT) behind the
-; page-0 stub bios_pntini / bios_scanl / bios_scanr (basic/biosfnk.asm). D-BIOSRUNG,
-; 2026-11-12: C-BIOS's three were bare `ret`s.
+; paintbios.asm -- SCANR ($012C) / SCANL ($012F), PAINT's published BIOS helpers, as
+; one zerobas-sub PAGE-1 tenant (SUBROM_IDX_PAINT) behind the page-0 entry stubs in
+; basic/biosfnk.asm. PNTINI ($0129) is not here: main answers it (also in
+; basic/biosfnk.asm). C-BIOS's three were bare `ret`s.
 ;
 ; Behaviour measured on the Philips VG-8020 (MSX1), called directly with the cursor
 ; placed by MAPXYC (zerobas scratchpad/paintbios_probe.py, paintbios_run.out ..

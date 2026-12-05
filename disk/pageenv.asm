@@ -1,7 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; page-0 DOS environment: lay_page0_env + inter-slot vector handlers + int_h trampoline (Interface B)
+; The page-0 MSX-DOS environment. lay_page0_env writes a JP vector into each
+; page-0 cell listed in p0_env_tab (kernel.asm): the inter-slot entries $000C,
+; $0014, $001C, $0024, $0030 and the interrupt vector $0038. The slot entries
+; point at the page-3 bridges whose templates (br1_tmpl: RDSLT / WRSLT /
+; CALSLT / ENASLT) live here; the interrupt vector points at the int_h_hiram
+; template in runtime.asm. install_dos_env (runtime.asm) copies the templates
+; into RAM first.
+; The ROM is laid out around pinned addresses, so the file also holds several
+; small routines sited here for room: srd_load (sequential-read sector load),
+; din_fetch, wzp_seed, hkn_up, wrblk_off24, ram_p1bits, the $41EF CPMVER entry
+; and gtime_body.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
@@ -10,25 +20,20 @@
 ; inter-slot primitives the boot code + MSXDOS.SYS reach through ($000C RDSLT,
 ; $0014 WRSLT, $001C CALSLT, $0024 ENASLT, $0030 CALLF) and the maskable-interrupt
 ; vector ($0038) no longer exist. lay_page0_env writes a JP-vector table into
-; those page-0 cells pointing at OUR OWN handlers. The SYNCHRONOUS handlers (RDSLT/
-; WRSLT/CALSLT/ENASLT/CALLF) live here in page 1 and are only ever reached while page 1
-; is the disk ROM, so they survive every page-0 change. The MASKABLE-INTERRUPT handler
-; is the EXCEPTION (A-3): $0038 fires asynchronously, including AFTER COMMAND.COM
-; reclaims page 1 as the TPA (wa_seg_ram) — so it must NOT live in page 1. It is
-; installed into always-mapped high RAM (INT_H_HIRAM) and $0038 points there.
+; those page-0 cells pointing at OUR OWN handlers. None of them may live in page 1:
+; MSX-DOS runs programs with RAM there, and $0038 fires asynchronously, including
+; after COMMAND.COM reclaims page 1 as the TPA. So all of them are page-3 RAM code,
+; copied from templates by install_dos_env: the slot entries are the bridges
+; described at br1_tmpl below, and $0038 points at the INT_H_HIRAM handler.
 ;
 ; CLEAN-ROOM: the vector SHAPE is the documented MSX inter-slot layout (MSX2 TH
 ; ch.2; the §8.6 black-box trace confirmed live cells $000C/$001C/$0024/$0030/
 ; $0038 in the working boot's page 0). The reference kernel's $DDxx targets are
 ; opaque and never read/replicated — our targets are our own RAM-resident code.
 ;
-; KEY ADVANTAGE (§8.4): our disk ROM stays in page 1 throughout boot, so the disk
-; path needs no real inter-slot switch — the $0030 CALLF handler routes H.PHYD's
-; CALLF straight to our DSKIO with a direct call. RDSLT/WRSLT/CALSLT operate on
-; the currently-mapped memory (sufficient while the boot's targets — our page-1
-; ROM and page-3 work area — stay mapped); ENASLT does a real primary-slot switch.
-; If the Tier-1 trap (a3) shows the boot reaches a genuinely-unmapped slot through
-; one of these, that handler is deepened then — never by reading the boot code.
+; Each bridge pages the main BIOS into page 0 and enters the BIOS's own RDSLT /
+; WRSLT / CALSLT / ENASLT / CALLF with the caller's registers, so a slot argument
+; is honoured as on a stock machine.
 lay_page0_env:
                 ; A-3: install the maskable-interrupt handler into ALWAYS-MAPPED high RAM
                 ; ($DDAE) BEFORE pointing $0038 at it, so the first interrupt after the
@@ -58,16 +63,15 @@ lpe_loop:
                 ld      (de), a
                 inc     hl
                 jr      lpe_loop
-; p0_env_tab (cell, handler pairs; terminated by a 0 cell) now lives in the free
-; tail (runtime.asm) — M22a freed $41D6..$41F2 (the table's own span + the
+; p0_env_tab (cell, handler pairs; terminated by a 0 cell) lives in kernel.asm.
+; Moving it out freed $41D6..$41F2 (the table's own span + the
 ; $0030 entry's 3-byte `jp callf_body_body` veneer) to make room for the BDOS
 ; $0C CPMVER canonical page-1 entry at $41EF, which the shared kernel calls
 ; directly. Previously un-wired: the CALL landed on the table's own zero-
 ; terminator byte and NOP-slid into the CALLF veneer, which misparsed 3 kernel
 ; CODE bytes as a CALLF operand and warm-booted the machine by GTIME
-; (docs/tier2-m22-cpmver-spec.md §4.1). The table's $0030 entry now points
-; DIRECTLY at callf_body_body (label reference, position-free); moving the
-; table or deleting the veneer changes nothing about lay_page0_env's own loop.
+; (docs/tier2-m22-cpmver-spec.md §4.1). Every entry is a label reference, so
+; moving the table changes nothing about lay_page0_env's own loop.
 ; (srd_same -- D-SEQMIX3's "is SEQREAD's iterator there already?", BDOS_SEQREC = this
 ; record and FAT_FIRSTCLUS = this FCB's +26 -- went with D-COPYSLOW 2.4b-2 S2: SEQREAD
 ; keeps no iterator, and the test was unsound besides -- an FSIZE or SFIRST in between

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; zerobas-sub — playparse.asm  (audio Slice 2a: the MML parser tenant)
+; zerobas-sub — playparse.asm  (the PLAY MML parser tenant)
 ; ===========================================================================
 ; play_parse_tenant — SUBROM_IDX_PLAY_PARSE (page 1), the heavy PLAY parser
 ; evicted to the sub-ROM (docs/spec-basic-audio-play-slice2a.md). A pure RAM leaf
@@ -9,23 +9,25 @@
 ; up-to-three MML string arguments and marshals each present voice's (body ptr,
 ; length) into that voice's VCB (VCXPTR/VCXLEN) plus a voices-present bitmask in
 ; AUDIO_VMASK; this tenant parses each string into its VOICxQ ring buffer as an
-; own-design PLAY_OP_* packet stream, then sets MUSICF LAST (so a Slice-3 VBLANK
-; can never drain a half-built queue, arc spec §4.3). NO live drain here — the
-; interrupt servicer is Slice 3; PLAY returns immediately after this parse.
+; own-design PLAY_OP_* packet stream, then sets MUSICF LAST (so the VBLANK
+; servicer can never drain a half-built queue, arc spec §4.3). There is no live
+; drain here: the servicer lives in main, and PLAY returns right after this parse.
 ;
-; The linear MML grammar (Slice 2a; `X` substring-exec is Slice 2b):
+; The linear MML grammar this parser accepts:
 ;   A-G [#|+|-] [len][.]   note with optional accidental, length, dots
 ;   N n                    note by absolute number (0 = rest), default length
 ;   R [len][.]             rest
-;   O n / > / <            octave set / up / down (1..8)
+;   O n                    octave set (1..8)
 ;   L n                    default note length (1..64)
 ;   T n                    tempo (32..255)
 ;   V n                    volume (0..15)  [also disables envelope mode]
 ;   S n                    envelope shape (0..15) [enables envelope mode] -> OP_ENV
 ;   M n                    envelope period (0..65535) -> OP_ENV
+;   X<var>;                run the string variable's text as MML, nested (pt_cmd_x)
 ;   space                  ignored
-; ('&' tie is NOT MSX1 PLAY MML -- the VG-8020 raises Illegal function call for it,
-;  empirically confirmed; it lands in the unknown-command path.)
+; A command's number may also be given as =name; (pt_numeq). The tie '&' and the
+; octave steps '>' and '<' are not MSX1 PLAY commands -- both references raise
+; Illegal function call for them -- so they fall into the unknown-command path.
 ; The per-voice state (octave/length/tempo/volume/envelope) lives in the VCB and
 ; PERSISTS across PLAY statements (D4-B, faithful); pt_init seeds the cold-boot
 ; defaults once (TEMPOX==0 sentinel; C-BIOS zeroes $F380.. at boot).

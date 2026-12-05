@@ -1,70 +1,26 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; zerobas-sub — fatprim.asm  (FAT12 primitive/sector-layer tenant)
+; zerobas-sub — fatprim.asm  (the FCB-header stamp tenant, once the FAT12 primitive layer)
 ; ===========================================================================
-; 🗑️ 2026-10-19 (D-ROMSIZE step 1): WHAT FOLLOWS IS MOSTLY HISTORY. Every row
-; that reached a primitive is retired (fatprim_tenant, below): the resident shims in
-; basic/fat.asm that sent them are all gone, and the last sub-ROM writer through
-; this engine -- BSAVE's disk engine in the save tenant -- moved to disk.rom. The
-; tenant's one live row is 23 (t_fch_hdr, OPEN's FCB header stamp, a pure RAM
-; leaf). And the FAT engine it once carried is gone from this ROM: BLOAD's disk
-; load, the last sub-ROM caller of its READ half, moved to disk.rom (hk_dpbload)
-; later the same day, and the include went with it (the note at the end).
-; The FAT12 primitive/sector layer, evicted from the repack main ROM's
-; basic/fat.asm into sub-ROM PAGE 1 (docs/spec-evict-diskfile-cluster.md §11,
-; Phase 1 of the disk/file cluster eviction), to free page-1 window space
-; (funding D-F2-2 A2+VPEEK and the eviction roadmap beyond it).
+; A page-1 sub-ROM tenant (SUBROM_IDX_FATPRIM) reached through subrom_call from
+; the FAT shims in basic/fat.asm. It once carried the whole FAT12 primitive and
+; sector layer, selected by a DISKOP_OP byte; that engine now lives only in the
+; disk ROM, and this file keeps one live operation: DISKOP_SEL_FCH_HDR (op 23),
+; t_fch_hdr, which stamps the header a program can PEEK through VARPTR(#n) into
+; a channel's FCB (+0 the mode, +4 the device, +6 the position). Any other op
+; value just returns through fp_stash_ok with A = the op and the caller's HL.
 ;
-; ONE index, SELECTOR-DISPATCHED (not one index per primitive): 15 marshalled
-; routines would otherwise burn 15 of the scarce SUBROM_ENTRY_BASE_P1 slots
-; for a single eviction. Instead `fatprim_tenant` (SUBROM_IDX_FATPRIM) reads
-; a DISKOP_OP byte (RAM, set by the resident shim before subrom_call) and
-; jumps to the requested primitive via a local jp table indexed by BC*3 (NOT
-; HL/DE -- subrom_call passes the caller's real HL/DE through CALSLT
-; untouched, spec §11, so the dispatch machinery must never touch them; A/BC/
-; IX are free because none of the 15 primitives use them as an input).
-;
-; WHY PAGE 1, no split needed (unlike CALL FORMAT). Every one of these
-; primitives is ALREADY pure CALSLT-side code (fat.asm's own header: "the
-; ONLY routines that differ from disk.asm" are exactly the ones that CALSLT
-; the disk ROM) -- none of them touch `eval` or any other main-page-1-only
-; resident code, so the WHOLE primitive/sector layer moves as one leaf tenant,
-; no resident/tenant split within a single primitive (playbook §2/§3;
-; sub/format.asm needed a split only because CALL FORMAT's menu needed
-; console I/O AND write_sector needed CALSLT -- no such straddle here).
-;
-; The shared bodies are basic/fat-prim-body.inc (dskio_calslt..fat_dir_update)
-; and basic/fat-delete-body.inc (fat_delete -- kept in a separate file only
-; because it sits AFTER the resident fat_io_* byte cursor in basic/fat.asm,
-; so the original byte order can't be preserved by concatenating it into
-; the first file; see that file's own header). Included here WHOLESALE: since
-; the primitive/sector layer being moved already STARTS at dskio_calslt/
-; read_sector/write_sector, this file's own copies of those (via the
-; include) ARE the tenant's sub-local CALSLT path -- no separate duplication
-; is needed the way sub/format.asm needed one for write_sector alone (that
-; eviction moved a bulk that did NOT include write_sector itself).
-;
-; RESULT MARSHALLING (spec §11's uniform shim convention -- the load-bearing
-; correctness point, docs/error-handling-arc lesson: green builds hide
-; register/order bugs). Cy cannot ride back through subrom_call/CALSLT (its
-; own `or a` always clears it, sub/format.asm's rule) -- so every primitive's
-; exit path here funnels through fp_stash_ok/fp_stash_err, which persist
-; {HL, A, a 0/nonzero STATUS byte} into the DISKOP result block (basic/
-; sysvars.inc) before returning; the resident shim in basic/fat.asm reloads
-; HL+A and reconstructs Cy from STATUS identically for every primitive. Two
-; primitives need a DIFFERENT real output and get their own tail instead of
-; the uniform one: name_cmp (Z, not Cy -- STATUS doubles as the Z surrogate,
-; same 0=match polarity) and fat_count_free (DE, not Cy/HL -- mirrored into
-; FAT_WRTMP2, its own already-RAM-visible scratch, rather than a new DISKOP
-; cell; see that cell's sysvars.inc comment for why no new RAM was free).
-; fat_alloc_cluster's HL (the one real caller-read HL output, field.asm
-; 576/599) is covered by the uniform path -- no bespoke tail needed.
+; RESULT MARSHALLING. Cy cannot ride back through subrom_call / CALSLT (its own
+; `or a` always clears it), so the result is persisted in the DISKOP block
+; (basic/sysvars.inc): fp_stash_ok stores {HL, A, STATUS = 0} and the resident
+; shim reloads them. HL goes in untouched, since subrom_call passes the caller's
+; HL through CALSLT.
 ;
 ; CLEAN-ROOM: original code (the dispatch/marshalling glue is own-design, the
 ; CALL FORMAT precedent + MSX2 Technical Handbook CALSLT/EXBRSA/sub-ROM-
-; signature ABIs); the primitive bodies are copied verbatim from our own
-; basic/fat.asm via basic/fat-prim-body.inc / basic/fat-delete-body.inc (see
+; signature ABIs); the primitive bodies it once carried were copied verbatim
+; from our own basic/fat.asm via basic/fat-prim-body.inc / basic/fat-delete-body.inc (see
 ; those files' headers, and basic/fat.asm's own header, for the full FAT12/
 ; DSKIO provenance / oracle citations). No reference-ROM disassembly.
 ; ===========================================================================

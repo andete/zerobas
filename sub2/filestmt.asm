@@ -41,8 +41,8 @@
 ;     >= $4000 by asserts in sub/sub.asm;
 ;   * a leaf this page already has is called locally: skip_spaces
 ;     (sub/readdata.asm) and upcase (sub/tkfloat.asm), the same bodies as main's;
-;   * every other main routine is reached through this page's p0cb (sub/sub.asm,
-;     sub2/p0cb.asm's body) with its `p0_` alias from basic-resident-abi.inc, and
+;   * every other main routine is reached through this page's p0cb (sub/sub.asm)
+;     with its `p0_` alias from basic-resident-abi.inc, and
 ;     main's CHRGTR through fs_chrgtr below -- no `rst`, which the sub build's
 ;     closure gate refuses (an rst here would land in THIS ROM's $0010).
 ; A raise reached through p0cb never returns -- raise_error resets SP and runs

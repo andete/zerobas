@@ -44,8 +44,8 @@
 ; (lowest bug risk) while every OTHER cell in this file stays in the
 ; codebase's own MSD-first convention.
 ;
-; HOME: the sub-ROM PAGE-1 island (sub/sub.asm), the 9th and LAST page-1
-; tenant, appended to sub_p1_table after fp_tan: `jp fp_rnd` at
+; HOME: the sub-ROM PAGE-1 island (sub/sub.asm), the ninth and last of the
+; math-pack tenants, appended to sub_p1_table after fp_tan: `jp fp_rnd` at
 ; SUBROM_IDX_RND=9. Dispatched from evmc_rnd (basic/expr.asm) via
 ; SUBROM_ENTRY_BASE_P1+3*SUBROM_IDX_RND, the evmc_atn shape (total function,
 ; no domain check). COMPUTE-ONLY: leaves FAC correct but does NOT touch

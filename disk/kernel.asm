@@ -1,7 +1,22 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; Tier-2 MSX-DOS-1 kernel veneers + relocated bodies (Interface A: the de-facto DOS ABI)
+; The MSX-DOS-1 kernel's entry bodies, the BASIC-extension hook bodies and the
+; routines that connect them. Contents: the kernel entries at their canonical
+; addresses ($4FB8 SFIRST .. $55FF VERIFY: console, date, login, DSKRST,
+; SETDTA, GETALLOC and the rest); the BDOS dispatch table bdos_tab and the
+; $F37D door (install_f37d); media-ID geometry (fat_geom_read, fat_media);
+; the BASIC hooks (hk_*: KILL, NAME, COPY, FILES, FIELD, LSET/RSET, DSKF,
+; DSKI$/DSKO$, BSAVE/BLOAD to disk, tokenised and ASCII LOAD/SAVE, the
+; MKI$/CVI conversions, the disk error texts); the file-channel engine for
+; OUTPUT, INPUT and RANDOM files (dout_*, hk_dget); CALL FORMAT and
+; CALL SYSTEM; BASENT and the DOS date; init_gate, install_basic_hooks,
+; layout_rebuild and hrunc_h (the INIT and H.RUNC phases); dskchg_body,
+; dskio_ext, dskfmt_body and fmt_dos; p0_env_tab, the page-0 vector table.
+; The shared FAT engine bodies (fat-prim, fat-delete, fatio and the save/load
+; disk writers) are included from basic/*.inc inside this file.
+; The ROM is laid out around pinned addresses, so a routine's position here
+; often reflects where its bytes fit rather than what it belongs with.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
@@ -4522,7 +4537,7 @@ wz_out:                                     ; (wrrnd's zero-fill exit: `pop hl /
 ; THROUGH the ROM page (`ld hl, p0_env_tab`; pageenv.asm). Formerly pinned at $7FB7,
 ; straddling the FDC window (its head entries read back as register garbage, tolerated
 ; only empirically); now fully clear of every window so EVERY entry reads correctly.
-; The $0030 entry points DIRECTLY at callf_body_body (M22a: no intermediate veneer).
+; The slot entries point at the page-3 bridges (BR_*), $0038 at the high-RAM handler.
 ; (cell, handler) pairs; terminated by a 0 cell. No two JP triples overlap.
 p0_env_tab:
                 dw      $000C, BR_RDSLT ; RST 8  RDSLT  -- D-TPAP1: page-3 bridges to the

@@ -1,7 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
-; free-tail runtime: relocated templates + shared pg0_mainrom_* helpers + conout_body + int_h_body (Interface B)
+; The free-tail runtime: page-3 RAM templates and bodies sited in the room left
+; between pinned regions. Contents: the contract of the page-0 main-ROM switch
+; (now br_mainin_tmpl here, with pg0_mainrom_out in fat.asm); the console
+; entries (conout_body, dirio_in_body, const_body, conin_line_body); the
+; int_h_hiram template (the live $0038 handler) with the br_* bridge templates
+; that share its RAM block; dos_handoff (loads and enters the DOS system);
+; install_dos_env; relocated FCB and file-size helpers (frl_cache,
+; close_size_upd, frnd_pass_len, wrseq_wr_writeback); gdp_ext; the disk banner
+; entry at $7F7C (k_7F7C); and the pad that fills the page to 16 KB.
+; The ROM is laid out around pinned addresses, so several of these routines
+; sit here only because the room was here.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
@@ -26,7 +36,7 @@
 ; (fac_cached_entry -- D-DISKCARVE3: fat_have_free_cluster's and getalloc_body's sector-cached FAT entry read,
 ; FAT_WRTMP2 the cached sector -- is GONE, D-COPYSLOW step 3 S1 (2026-12-01): both scan the RAM image.)
 
-; (pg0_mainrom_out is in disk/kernel.asm in front of the $75A5 pin since D-WRRNDEXT,
+; (pg0_mainrom_out is in disk/fat.asm since D-WRRNDEXT,
 ; whose wrapper needed this region's bytes.)
 
 ; --- conout_body - the real $5454 CONOUT (M8/8.67; char-reg fix M10/§8.80) ------
