@@ -18,7 +18,7 @@
       🤖 AUTONOMOUS — 🏗️ **RULED BY JOOST 2026-10-27**: *"Measure first, then decide"* -- take the CLOAD? reading (ERR after a Verify error) on the VG-8020; move `Verify error` only if it matches; `Break` stays.
       📏 **MEASURED 2026-10-28** ([`cloadverr_probe.py`](../../scratchpad/cloadverr_probe.py) -> [`cloadverr_run.out`](../../scratchpad/cloadverr_run.out)): after a CLOAD? mismatch the
       VG-8020 prints `Verify error` and `PRINT ERR` reads **20**; zerobas read 0. 🔮 Both HIT. So
-      it IS an error there, and raising it matches: sub2/tapeprog.asm's ctp_verify_error is now
+      it IS an error there, and raising it matches: sub/tapeprog.asm's ctp_verify_error is now
       `ld a,20 / jp p0_raise_error` -- the same text (err_msgtab[20] = err_verify), ERR / ERL set
       ([`cloadverr_after.out`](../../scratchpad/cloadverr_after.out)). Gate: cloadverr-acceptance ([`basic_probe_cloadverr.py`](../../probes/basic/basic_probe_cloadverr.py): our own program and
       tape, both machines, `Verify error | E 20`; [`cloadverr_gate.out`](../../scratchpad/cloadverr_gate.out)) -- NOT

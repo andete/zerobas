@@ -1,5 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, moved out of basic/save.asm, basic/bload.asm and basic/cload.asm; the
+; provenance stated there applies (cassette format: MSX2 Technical Handbook). No disassembly.
 ; loadsave.asm -- zerobas-sub PAGE 1 (SUBROM_IDX_LOADSAVE, 32) since D-SUB2RETIRE's
 ; p1cb slice (2026-11-03; zerobas-sub2 page 0 before): the program SAVE / LOAD
 ; statements SAVE, CSAVE, BSAVE, LOAD, CLOAD, BLOAD and the name arm of RUN (D-P0CB
@@ -10,7 +12,7 @@
 ; offset, BSAVE's addresses and fourth slot, CSAVE's speed) -- and the decision
 ; each statement makes at its end.
 ;
-; THE TAPE PROGRAM READER IS THIS ROM'S: do_tape_prog (sub2/tapeprog.asm; it moved
+; THE TAPE PROGRAM READER IS THIS ROM'S: do_tape_prog (sub/tapeprog.asm; it moved
 ; to the sub ROM's page 1 WITH this file -- a page-1 tenant cannot call sub2), moved
 ; out of main after the TAPIN timing study (D-P0CB, 2026-10-24) -- its loop is
 ; real-time; in sub2 it paid one p0cb (the TAPIN) per program byte, here TAPIN is
@@ -67,7 +69,7 @@
 ; as well, so disk.rom's handler is entered with main's page 1 mapped, as before.
 ; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5),
 ; ls_dio (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec and ls_disk_error are
-; this file's own copies of sub2/filestmt.asm's fs_* (a page-1 tenant cannot
+; this file's own copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot
 ; reach sub2); ls_pop_exec, ls_trsyntax and ls_raise joined them for scrstmt.asm
 ; and pgmedit.asm (D-SUB2RETIRE step 2d).
 ; The code is otherwise main's, statement for statement, and each arm keeps the
@@ -120,7 +122,7 @@ lrn_cas:
                 ld      hl,(FN_RESUME)      ; D-FNRUN: resume past the EXPRESSION
                 call    ls_pcr_load         ; (+ a harmless ,R: run is implicit)
                 call    do_tape_prog        ; tokenised OR $EA ASCII; CF = failed
-                                            ; (sub2/tapeprog.asm, this ROM's own)
+                                            ; (sub/tapeprog.asm, this ROM's own)
 lrn_loaded:
                 jr      c,ls_ret            ; failed and reported: run NOTHING
 ls_run_top:                                 ; main's `jp run_prog_top`: a CONTINUATION
@@ -201,7 +203,7 @@ lcl_noname:
 lcl_load:
                 ld      hl,CAS_WANT_ON
                 set     7,(hl)              ; D-CASTYPE: a tokenised ($D3) file only
-                call    do_tape_prog        ; sub2/tapeprog.asm
+                call    do_tape_prog        ; sub/tapeprog.asm
                 jr      c,ls_ret            ; failed: already reported
                 jr      ls_end_line         ; D-CLOADPROG: the line ends
 
@@ -763,9 +765,9 @@ ltpn_fill:
                 djnz    ltpn_fill
                 ret
 
-; --- the shared tails (sub2/filestmt.asm's fs_*, copied: a page-1 tenant cannot
+; --- the shared tails (sub/filestmt.asm's fs_*, copied: a page-1 tenant cannot
 ; reach sub2). Since D-SUB2RETIRE step 2d they serve this page's other statement
-; tenants too: sub2/scrstmt.asm and sub2/pgmedit.asm (ls_pop_exec, ls_trsyntax,
+; tenants too: sub/scrstmt.asm and sub/pgmedit.asm (ls_pop_exec, ls_trsyntax,
 ; ls_raise and ls_end_line are theirs). -----------------------------------------
 ls_pop_exec:                                ; main's `jp pop_exec` (scrstmt.asm's)
                 pop     hl
@@ -804,10 +806,10 @@ ls_dio:                                     ; dpl_dio: motor off, ERR 19
                 jp      p1cb
 ls_trsyntax:                                ; pl_syntax (trap_syntax): a TRAPPABLE
                 ld      a,2                 ; ERR 2 -- scrstmt.asm's SCREEN arity
-                jr      ls_raise            ; (sub2/filestmt.asm's fs_trsyntax until 2d)
+                jr      ls_raise            ; (sub/filestmt.asm's fs_trsyntax until 2d)
 ls_fail_ifc:                                ; SAVE "GRP:": ERR 5 (fs's fo_fail_ifc)
                 ld      e,5
                 ld      a,e
-ls_raise:                                   ; A = the ERR code (sub2/pgmedit.asm's;
-                ld      ix,p0_raise_error   ; sub2/filestmt.asm's fs_raise until 2d)
+ls_raise:                                   ; A = the ERR code (sub/pgmedit.asm's;
+                ld      ix,p0_raise_error   ; sub/filestmt.asm's fs_raise until 2d)
                 jp      p1cb

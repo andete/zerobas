@@ -4,7 +4,7 @@
 """D-EDCARVE knife on `make screditor-acceptance`: is the moved tenant what
 makes the CTRL editing keys work?
 
-K-E1  sub2/edctrl.asm edctrl_tenant answers "not ours" WITHOUT calling
+K-E1  sub/edctrl.asm edctrl_tenant answers "not ours" WITHOUT calling
       ek_ctrl. Predicted: e.ctrle, e.ctrlu, e.ctrlb, e.ctrlf DIVERGE (the keys
       reach the readline tenant, which does not edit with them); every other
       row stays ok.
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.join(REPO, "scratchpad"))
 import knife_guard                                 # noqa: E402
 
 TMP = os.path.join(tempfile.gettempdir(), "zerobas", "edcarve_knife")
-SRC = os.path.join(REPO, "sub2/edctrl.asm")
+SRC = os.path.join(REPO, "sub/edctrl.asm")
 OLD = ("                call    ek_ctrl\n                ld      a,0\n"
        "                ret     z                   ; handled\n")
 NEW = "                ld      a,1\n                ret                         ; KNIFE: never edits\n"

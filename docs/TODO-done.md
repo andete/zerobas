@@ -13499,7 +13499,7 @@ the section headings they were written beneath.
       a subagent in its own worktree (build + unit tests only), integrated and measured
       here. ev_fre_close calls `fre_go` (basic/main.asm, past every pin: 34 B of main
       page 1, 379 -> 345 B free); FRE(n) asks a new zerobas-sub2 page-1 tenant
-      (sub2/frelive.asm, SUB2_IDX_FRELIVE 3, ~950 B) for the depth -- a shunting-yard
+      (sub/frelive.asm, SUB2_IDX_FRELIVE 3, ~950 B) for the depth -- a shunting-yard
       over the CURRENT statement's tokens (SAVTXT, which exec_stmt writes at every
       statement head) up to the FRE being closed -- and subtracts it, with the statement
       base (LET 18, PRINT / IF 14, FOR 20). FRE("") is untouched; the hot evaluator is
@@ -15125,7 +15125,7 @@ the section headings they were written beneath.
       `oodv_notout` (FOR INPUT -> 56) after files.asm's device strings; PRINT
       #'s `GRP_MODE` (9) arm and PRDEV 4; the comma zone counts from column 0
       on GRP:; `fhd_tab`'s `2,$FC` row (sub/fatprim.asm, +2 B sub page 1).
-      sub2: `grpprt_tenant` (sub2/grpprt.asm, 172 B of page 1): each lit bit
+      sub2: `grpprt_tenant` (sub/grpprt.asm, 172 B of page 1): each lit bit
       is ONE call of ROM 1's graphics tenant op 1 (PSET's plot) by a nested
       CALSLT straight from the tenant -- not through main's `sr_inl0`, whose
       static call graph the closure gate rightly refused. Walls (clean build,
@@ -15188,7 +15188,7 @@ the section headings they were written beneath.
       the best COLD closure -- 294 B, one outside entry; everything above it is
       hot, ISR-side or waits for a key. Its callees are main-LOW only (rl_vpeek /
       rl_vpoke / rl_lastrow, already the readline tenant's resident ABI) and
-      work-area cells, so the file moved WHOLE: sub2/edctrl.asm, page-1 index 2
+      work-area cells, so the file moved WHOLE: sub/edctrl.asm, page-1 index 2
       behind `edctrl_tenant` (key from RL_KEY; A = 0 handled -> Z through
       subrom_call's `or a`). rl_get calls it through `subrom2_call` only for keys
       below 22 -- printable keys never pay the crossing. **Main page 1 6 -> 290
@@ -15323,7 +15323,7 @@ the section headings they were written beneath.
       Knife K-2C ([`sub2c_knife.out`](scratchpad/sub2c_knife.out)): the store
       dropped -> those two rows $00, red; restored green. HIT.
       ✅ **(d) DONE 2026-10-12:** the first tenant is D-OPENGRP's
-      `grpprt_tenant` (sub2/grpprt.asm, page-1 index 1). The nested call is
+      `grpprt_tenant` (sub/grpprt.asm, page-1 index 1). The nested call is
       ROM 2 page 1 -> BIOS CALSLT -> ROM 1 page 0 (the graphics tenant's plot),
       straight from the tenant: routing it through main's low `sr_inl0`, as
       planned, pulled that stub's whole static call graph (the absent-ROM
@@ -32075,7 +32075,7 @@ the section headings they were written beneath.
       the CF-3300): the run ENDS first; `SAVE "LPT:"` (and `"LPT:X"`) lists the
       program to the printer, `SAVE "CRT:"` lists it on the screen as LIST does,
       `SAVE "GRP:"` is ERR 5 in 65535 -- and the ON ERROR handler still runs. Both
-      zerobas targets said 56. sub2/loadsave.asm `ls_save` now matches the three
+      zerobas targets said 56. sub/loadsave.asm `ls_save` now matches the three
       device names before the tape / disk arms (`lsv_lpt` / `lsv_crt` /
       `lsv_grp`): DIRECTF=1, then `list_all` into LLIST's printer sink or LIST's
       screen sink, or ERR 5. Gate savedev-acceptance (each device on each target
@@ -32851,7 +32851,7 @@ the section headings they were written beneath.
       That is TTYPOS ($F661), already kept right since D-ADDR29.
       ✅ **FIXED 2026-10-30.** POS(0) reads TTYPOS (basic/expr.asm, 1 B smaller);
       the prompt opens a new line when TTYPOS is not 0 (basic/repl.asm), as the
-      VG-8020 does; WIDTH clears it after its CHGMOD (sub2/scrstmt.asm). Gate
+      VG-8020 does; WIDTH clears it after its CHGMOD (sub/scrstmt.asm). Gate
       postty-acceptance; knives K-P / K-W, and K-O with G2 as its witness
       ([`postty_knife.out`](scratchpad/postty_knife.out)) -- K-O first MISSED:
       swapping only the load made the prompt ALWAYS open a line, which G2's own
@@ -35070,7 +35070,7 @@ the phase narrative above still have somewhere to land.
       the rest hit. sub/fp_sin.asm: tn_turns / cs_turns / sn_kernel (q = 4*frac, r = (q-n)*HALF_PI,
       own polys unchanged), TAN runs the kernel twice with x stashed 18 B on the stack;
       math-coeffs.inc INV_TWO_PI + HALF_PI replace TWO_OVER_PI / SIN_C1 / SIN_C2. Sub page 1:
-      123 B free after; sub2/frelive.asm fl_costtab straddled a page (assert) -> page carry
+      123 B free after; sub/frelive.asm fl_costtab straddled a page (assert) -> page carry
       restored. All rows ([`tanbig_after.out`](scratchpad/tanbig_after.out)): every error edge and
       quantised value identical; ordinary angles within 1-2 units of the 14th digit (the
       polynomial). Gate `make tanbig-acceptance` (probes/basic/basic_probe_tanbig.py, 15 rows,
@@ -35263,7 +35263,7 @@ the section headings they were written beneath.
       `CAS:` on the staged name, plus the diskless bare name, which is tape too --
       is ~16-20 B of main (page 1 10 B, low 19 B on 2026-10-11).
       ✅ **FIXED 2026-11-07, AND NOT IN MAIN:** the tail parse has moved to the sub ROM since
-      (sub2/loadsave.asm `ls_pcr_bload`, D-P0CB), and `ls_fname_cas` -- the tape test LOAD
+      (sub/loadsave.asm `ls_pcr_bload`, D-P0CB), and `ls_fname_cas` -- the tape test LOAD
       and SAVE already use (CAS:, or a bare name with no disk) -- answers it: on the tape `S`
       falls to the offset expression, anything else keeps the VRAM flag. +10 B, sub page 1
       80 -> 70. 🔮 "S=0 at its address, S=16 sixteen higher, as the VG-8020": HIT
@@ -35283,12 +35283,12 @@ the section headings they were written beneath.
       matches; OPEN already was here (D-OPENWILD); NAME (both sides), KILL, FILES and COPY
       take wildcards and agree. zerobas wrote `P???????.BAS`, `Q???????`, `B???????.BIN`
       and LOAD / RUN / MERGE / BLOAD read the first match (MERGE of a tokenised one: 61).
-      ✅ **FIXED:** sub2/loadsave.asm `ls_fcb` (main's pdfcb_resume, then a `?` in the
+      ✅ **FIXED:** sub/loadsave.asm `ls_fcb` (main's pdfcb_resume, then a `?` in the
       FCB name raises 56) for RUN / LOAD / SAVE / BSAVE; the same check after MERGE's
-      pdfcb_resume (sub2/filestmt.asm) and in BLOAD's tenant (basic/bload-body.inc, BL_STAT =
+      pdfcb_resume (sub/filestmt.asm) and in BLOAD's tenant (basic/bload-body.inc, BL_STAT =
       56). NOT in pdfcb_resume itself: the disk kernel's COPY calls it too, and its first
       cut there made `COPY "*.DAT" TO "*.BAK"` 56 (S14 caught it). The sub ROM moved, which
-      put sub2/frelive.asm's fl_fftab across a page: its lookup now carries into H (+3 B)
+      put sub/frelive.asm's fl_fftab across a page: its lookup now carries into H (+3 B)
       and the straddle assertion went. After: both scratch sessions, S14 and S15 SAME
       ([`wildsave_after.out`](scratchpad/wildsave_after.out)); session S15_wildnames is the gate row. docs/keywords
       SAVE / LOAD / BSAVE / BLOAD / MERGE / RUN updated.
@@ -35474,7 +35474,7 @@ the section headings they were written beneath.
       actual reads 27 + 12 per actual already read, single, double, string variable or
       literal alike. zerobas: 24, 35, and 34 whatever the count. 🔮 "zerobas costs MORE
       per argument (its 11-B parked entry)": MISSED -- in the body the cost is per CALL on
-      every machine; zerobas's FRE model (sub2/frelive.asm) charged an FN call as a
+      every machine; zerobas's FRE model (sub/frelive.asm) charged an FN call as a
       built-in function (10) and the parked actuals nothing, and its frame was 13 B.
       ✅ **FIXED:** the FN frame is 14 B (a pad byte at its top, sub/deffn.asm: save /
       restore / unwind) and the FRE model gives an FN call its own class (2) and pushes a
@@ -38087,7 +38087,7 @@ the phase narrative above still have somewhere to land.
       of the $3297 low-region pin pad -- page 0, since a caller's page 1 may be RAM) does
       BASIC's KEY OFF / KEY ON work there; the main ROM's islands overlay points the
       jump-table slots $00CC / $00CF at it (tools/build_mainrom.py PATCH_RANGES checks C-BIOS's
-      old `jp`s); sub2/scrstmt.asm's KEY OFF / KEY ON now only call the BIOS (sub page 1 +25
+      old `jp`s); sub/scrstmt.asm's KEY OFF / KEY ON now only call the BIOS (sub page 1 +25
       B). 📏 [`biossweep_fnk2.out`](scratchpad/biossweep_fnk2.out): **CNSDFG, the row and VRAM SAME in all four; four
       biosregs-acceptance rows (71/71).** 🔮 HIT, misses none.
       ✅ **(b) INIFNK AND (e) BEEP SHIPPED (2026-11-09)**, beside them in basic/biosfnk.asm (+20 B of
@@ -38186,7 +38186,7 @@ the phase narrative above still have somewhere to land.
       ERAFNK, the boot and SCREEN store CRTCNT 24 always. [`crtbound_run3.out`](scratchpad/crtbound_run3.out): all 7 rows
       SAME as the VG-8020, the POKEd CRTCNT included; B1's CRTCNT pin is gone.
       🔴 Two readers were missed by the source search (`(CRTCNT)` over basic / sub / disk):
-      sub/readline.asm's rl_echo (`ld hl,CRTCNT / sub (hl)`) and sub2/edctrl.asm's ekx_row
+      sub/readline.asm's rl_echo (`ld hl,CRTCNT / sub (hl)`) and sub/edctrl.asm's ekx_row
       (sub2/ is built into the sub-ROM) -- screditor's i.wrap read the prompt into a
       wrapped INPUT (47 for 45). A scan of the BUILT images for $F3B1 operands found both;
       now no ROM addresses CRTCNT but crt_rows itself. 10 console / editor suites green.
@@ -40610,7 +40610,7 @@ the phase narrative above still have somewhere to land.
       letters into control codes in openMSX.)
       ✅ **DONE 2026-11-22.** Measured on the VG-8020 (probes/bios/spec/xlin6.asm, 15 cases, keys queued so no typing
       race; scratchpad/XLIN6_run1.out): every claim tested held. zerobas's keys (D-EDCTRL) already did the same but for
-      one value: the rows CTRL+U / CTRL+E clear were marked LINTTB 1, the VG-8020's $AF (sub2/edctrl.asm ek_erase).
+      one value: the rows CTRL+U / CTRL+E clear were marked LINTTB 1, the VG-8020's $AF (sub/edctrl.asm ek_erase).
       docs/bios/PINLIN.md section 6 (R-L-CTLU / CTLE / CTLN / CTLF / CTLB / CTLINS / CTLLT); run 1 fails R-L-CTLLT.
       Not measured: CTRL+F with no word left (row 24 column 40), CTRL+U / E in insert mode.
 - [x] **D-EDITINS — THE LINE EDITOR'S INSERT MODE, MEASURED (30 CASES)**

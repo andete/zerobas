@@ -4,7 +4,7 @@
 """D-OPENGRP knives on `make opengrp-acceptance` (basic_probe_opengrp.py).
 Each cut must turn a NAMED case red; predicted before the run:
 
-K-G1  sub2/grpprt.asm: the header's 64..95 range check dropped (byte-64 for
+K-G1  sub/grpprt.asm: the header's 64..95 range check dropped (byte-64 for
       every byte after CHR$(1)) -> `header` and `sweepLo` red.
 K-G2  basic/print.asm: the comma zone's GRP: column-0 rule dropped -> `zones` red.
       FIRST RUN: GREEN -- a MISS. With the text cursor at column 1 (as it is in
@@ -13,7 +13,7 @@ K-G2  basic/print.asm: the comma zone's GRP: column-0 rule dropped -> `zones` re
       VG-8020 still pads 14, so column 0 IS the rule; the row is now in `zones`.
       Re-run alone (`opengrp_knife.py K-G2`): predicted red.
 K-G3  basic/grpdev.asm: pch_grp's SCREEN 0/1 refusal dropped -> `errors` red.
-K-G4  sub2/grpprt.asm: the y wrap at 192 dropped (y keeps counting) -> `core` red.
+K-G4  sub/grpprt.asm: the y wrap at 192 dropped (y keeps counting) -> `core` red.
 
 Built through knife_guard (a cut that did not reach the ROM says so); every
 cut is restored and the gate re-run green on a CLEAN build at the end (a
@@ -26,7 +26,7 @@ import knife_guard                                 # noqa: E402
 
 TMP = os.path.join(tempfile.gettempdir(), "zerobas", "opengrp_knife")
 CUTS = [
-    ("K-G1", "sub2/grpprt.asm",
+    ("K-G1", "sub/grpprt.asm",
      "                cp      64                  ; only 64..95 are graphic-glyph codes:\n"
      "                jr      c,gp_plain          ; below, the byte is itself (a control\n"
      "                cp      96                  ; acts, 32..63 draws itself) -- above,\n"
@@ -40,7 +40,7 @@ CUTS = [
     ("K-G3", "basic/grpdev.asm",
      "                jp      c,gfx_err5          ; SCREEN 0/1 -> ERR 5\n",
      "", {"errors"}),
-    ("K-G4", "sub2/grpprt.asm",
+    ("K-G4", "sub/grpprt.asm",
      "                cp      192\n"
      "                jr      c,gp_sty            ; y reaching 192 wraps to the top\n",
      "                jr      gp_sty\n", {"core"}),

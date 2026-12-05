@@ -49,7 +49,7 @@
       c5c6cbea -> 673b05a5. 🔮 HIT. Docs: STRIG.md, SPRITE.md, ON.md; examples PASS 3.
       ✅ **SLICE C1 DONE 2026-10-21: OPEN, CLOSE, MERGE, MAXFILES LEFT MAIN.** Drafted
       by a subagent in its own worktree (build + static checks only, no emulator),
-      integrated and measured here. sub2/filestmt.asm's `file_tenant`, reached through
+      integrated and measured here. sub/filestmt.asm's `file_tenant`, reached through
       trap_tenant's head (C >= 8 is a token) from ONE 1-byte main entry (`ld c,a` in
       front of ex_sub2: exec_stmt enters a handler with A = its token), so the four
       stmt_table rows cost 0 B each. Only OWNED code moved; everything shared or called
@@ -81,7 +81,7 @@
       casdirect are green on it; a long or tape MERGE is where it would show.
       ✅ **SLICE C2 DONE 2026-10-21: SAVE, CSAVE, BSAVE, LOAD, CLOAD, BLOAD AND RUN
       "name" LEFT MAIN.** Drafted in a worktree (build + unit tests, no emulator),
-      integrated here. sub2/loadsave.asm's `ls_tenant`, reached from file_tenant's
+      integrated here. sub/loadsave.asm's `ls_tenant`, reached from file_tenant's
       tail; the six 4 B ex_* stubs in interp.asm are now labels on C1's shared `ld c,a`
       entry, and do_run's name arm does `ld c,RUN_TOKEN / jp ex_sub2`. Moved: the
       parse halves of do_bload / do_cload / do_load / do_run's name arm, and most of
@@ -110,7 +110,7 @@
       only after a TAPIN timing study.
       ✅ **SLICE D DONE 2026-10-24: SCREEN, COLOR, WIDTH AND KEY LEFT MAIN.** Drafted by a
       subagent in its own worktree (build, host tests and static checks only), integrated and
-      measured here. sub2/scrstmt.asm's `scr_tenant`, reached from ls_tenant's tail; the four
+      measured here. sub/scrstmt.asm's `scr_tenant`, reached from ls_tenant's tail; the four
       stmt_table labels sit on C1's shared `ld c,a` byte (0 B). Moved: ex_screen / scr_extra,
       ex_color and its helpers (clr_eval / clr_prep / clr_commit from the LOW region),
       ex_width, ex_key and its arms, and SCREEN's sprite-argument helpers from graphics.asm.
@@ -122,7 +122,7 @@
       page-1 tail 287 -> 291 B (418 B of main); sub2 page 0 13476 -> 12940 B. Host tests 87/87;
       tests/msxtest.py bridges subrom2_call into sub2 when a test seeds SUBSLOT2.
       📏 screenerr-acceptance 76/76 agree on slice D ([`scrbaud_knife_base.out`](../../scratchpad/scrbaud_knife_base.out));
-      🔪 the D-SCRBAUD knives, re-pointed at sub2/scrstmt.asm (their old target had moved --
+      🔪 the D-SCRBAUD knives, re-pointed at sub/scrstmt.asm (their old target had moved --
       an inert knife until then): K-SB1..4 each reach sub2.rom and move exactly their rows,
       restore BYTE-IDENTICAL ([`slicED_scrbaud_knives.out`](../../scratchpad/slicED_scrbaud_knives.out)).
       📏 **THE TAPIN TIMING STUDY (2026-10-24), the tape loop's precondition:**
@@ -146,9 +146,9 @@
       reference-written 2400-baud tape is MORE tolerant (>= ~2100 T) than openMSX's .cas
       playback (~1300-1700 T), which is the worst case measured.
       ✅ **THE TAPE LOOP MOVED 2026-10-24 (drafted in a subagent's worktree, integrated and
-      measured here).** sub2/tapeprog.asm: do_tape_prog's header dispatch, the ctp_* read
+      measured here).** sub/tapeprog.asm: do_tape_prog's header dispatch, the ctp_* read
       loop and its error shims, the end of the read, cas_put, verify_error and the tok_payload
-      include (none has another caller); sub2/loadsave.asm calls it directly. STAYED in main,
+      include (none has another caller); sub/loadsave.asm calls it directly. STAYED in main,
       through p0cb: TAPION / TAPIN / TAPIOF (BIOS), cas_open_match (OPEN / MERGE use it),
       cas_ascii_load, load_commit_prog and the dpl_* tails (shared with the disk LOAD),
       print_msg / err_verify. ONE p0cb per program byte (TAPIN): +136 T per byte (256 -> 392 T,
@@ -161,7 +161,7 @@
       📼 The tape collection after it ([`tapecorpus_tapeloop.out`](../../scratchpad/tapecorpus_tapeloop.out)):
       SAME 9, NEAR 12, RUNS? 21, RESET 0 -- all 42 titles in their previous class.
       ✅ **SLICE E DONE 2026-10-24: DELETE, RENUM AND AUTO'S HEAD LEFT MAIN** (drafted in a
-      subagent's worktree, integrated and measured here). sub2/pgmedit.asm's `pe_tenant`,
+      subagent's worktree, integrated and measured here). sub/pgmedit.asm's `pe_tenant`,
       reached from scr_tenant's tail; the three stmt_table labels on the shared `ld c,a`
       byte. The engines were already the sub ROM's lineedit tenant -- only the statement
       heads moved, so 88 B of main (page-1 tail 291 -> 361, the $72D4 pad 496 -> 514; sub2

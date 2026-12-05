@@ -157,7 +157,7 @@ rung requires. **RAM usage** is not yet proven either.
 ## Where it lives
 
 - `ls_bsave`, `ls_opt4` (the disk fourth argument) and `ls_opt4_cas` (the
-  tape one) in [sub2/loadsave.asm](../../sub2/loadsave.asm), in the
+  tape one) in [sub/loadsave.asm](../../sub/loadsave.asm), in the
   sub-ROM's page 1 since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_bsave` hands it over): the
   whole parse, including the end of the statement, and the device choice. It
   calls back into main for `fname_expr`, `eval` and the disk hook crossing.

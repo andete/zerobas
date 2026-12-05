@@ -32,7 +32,7 @@ KNIVES = [
     ("ifsem-acceptance", "basic/interp.asm",
      "inc     b                   ; a nested IF claims the next ELSE",
      "nop                         ; a nested IF claims the next ELSE"),
-    ("width-acceptance", "sub2/scrstmt.asm",
+    ("width-acceptance", "sub/scrstmt.asm",
      "ld      a,40                ; (no flags -- the `dec a` Z survives)",
      "ld      a,41                ; (no flags -- the `dec a` Z survives)"),
     ("lineerr-acceptance", "basic/graphics.asm",

@@ -52,7 +52,7 @@ HAZARDS CHECKED per split point: a 1-byte `db <opcode>` skip trick just before
 the transfer that would SWALLOW it (then execution falls through after all);
 `jr`/`djnz` whose span crosses P and would overflow +/-128 once P grows by
 gap+len; labels inside [b, PIN+len) (they move -- harmless for `jp`/`call`, the
-jr check covers the rest); a file that sub/, sub2/ or disk/ ALSO include (a pad
+jr check covers the rest); a file that sub/ or disk/ ALSO include (a pad
 there would be assembled into that ROM too). NOT checked: the tree's own
 `if ... db ERROR_NAME endif` layout assertions -- a re-assembly runs them.
 
@@ -125,7 +125,7 @@ SRC = "basic/main.asm"
 BASE, TOP = BASIC_ORG, 0x8000
 REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),
            ("page1", 0x4000, 0x8000, "__MEAS_PAGE1_END"))
-SHARING_TREES = ("sub", "sub2", "disk")
+SHARING_TREES = ("sub", "disk")
 
 # ---------------------------------------------------------------------------
 # Z80 helpers (only for OUR bytes: transfer opcodes and the db-skip check)

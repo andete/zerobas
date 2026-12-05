@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-CV1 (err_verify, 2026-10-28): put sub2/tapeprog.asm back as it was
+"""K-CV1 (err_verify, 2026-10-28): put sub/tapeprog.asm back as it was
 (scratchpad/mbpin_knife.py's runner) (the commit given, default HEAD), rebuild, run the
 cloadverr-acceptance gate and read its rc, then restore the files and
 rebuild CLEAN; all five images must hash as before (knife_guard).
@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(REPO, "scratchpad"))
 os.chdir(REPO)
 import knife_guard  # noqa: E402
 
-FILES = ["sub2/tapeprog.asm"]
+FILES = ["sub/tapeprog.asm"]
 TMP = "/tmp/cloadverr_knife"
 
 

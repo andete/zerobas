@@ -3,8 +3,8 @@ E = {
  "Makefile": [
   ("              basic/sv-diskwr.inc basic/sv-savdisk.inc basic/sv-bsvdisk.inc \\\n              basic/tokpay-body.inc\n",
    "              basic/sv-diskwr.inc basic/sv-savdisk.inc basic/sv-bsvdisk.inc\n"),
-  ("sub2/scrstmt.asm sub2/pgmedit.asm sub/beep.asm sub/paintbios.asm \\\n",
-   "sub2/scrstmt.asm sub2/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \\\n")],
+  ("sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm \\\n",
+   "sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \\\n")],
  "basic/cload.asm": [
   ("; load_commit_prog (below, shared with the disk LOAD as dpl_done), dpl_dio /",
    "; load_commit_prog (below, shared with the disk LOAD through dpl_walk), dpl_dio /"),
@@ -21,7 +21,7 @@ dpl_done        equ     load_commit_prog
 """, """; (dpl_done, D-NGRAM12's alias of load_commit_prog, went with its last reference: the disk
 ; LOAD reaches the commit through dpl_walk since D-FOREIGNBASIC step 3, 2026-12-04.)
 """)],
- "sub2/tapeprog.asm": [("; load_commit_prog, shared with the disk LOAD (dpl_done). CF clear.",
+ "sub/tapeprog.asm": [("; load_commit_prog, shared with the disk LOAD (dpl_done). CF clear.",
                         "; load_commit_prog, shared with the disk LOAD (dpl_walk). CF clear.")],
 }
 for f, pairs in E.items():

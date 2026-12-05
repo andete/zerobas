@@ -362,7 +362,7 @@ def tenant_keywords(path, read=None):
     read = read or _text
     labels = set(re.findall(r"^([A-Za-z_]\w*):", read(path), re.M))
     tables = [os.path.relpath(q, ROOT) for q in
-              glob.glob(os.path.join(ROOT, "sub", "*.asm")) + glob.glob(os.path.join(ROOT, "sub2", "*.asm"))]
+              glob.glob(os.path.join(ROOT, "sub", "*.asm"))]
     rows = [(m.group(1), m.group(2)) for t in tables for m in TENANT_ROW.finditer(read(t))]
     idx = {i for lab, i in rows if lab in labels}
     if not idx and labels:
@@ -512,7 +512,7 @@ def plan(changed, suites, handlers_of, read=None, own=None,
     for f in rom:
         if f.endswith(".asm"):
             h = handlers_of(f)
-            if h is None and f.startswith(("sub/", "sub2/")):
+            if h is None and f.startswith("sub/"):
                 h = tenant_keywords(f, read)     # D-PICKPLAY: through the tenant index
             if h is None:
                 unknown.append(f)        # ⏱ SCOPED with the canary since 2026-10-13

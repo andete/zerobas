@@ -95,7 +95,7 @@ def _colon_labels():
     import re
     pat = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):")
     names = set()
-    for d in ("basic", "sub", "sub2"):
+    for d in ("basic", "sub"):
         for f in glob.glob(os.path.join(ROOT, d, "*.asm")) + glob.glob(os.path.join(ROOT, d, "*.inc")):
             for ln in open(f, encoding="utf-8", errors="replace"):
                 mm = pat.match(ln)

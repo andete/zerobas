@@ -208,7 +208,7 @@ fld_gate_resume:                            ; C4 shared tail (2026-10-03): LSET/
 ; from past $73E5), the GET / PUT heads -- ex_put .. gp_nochan, then gp_dev ..
 ; gp_raise, which they `jr` to (71 B, from past $73E5; gp_fin stays there, beside
 ; basic/format.asm's `jr gp_fin`), ex_delete (18 B, basic/program.asm; gone to
-; zerobas-sub2 with D-P0CB, 2026-10-24 -- sub2/pgmedit.asm), and
+; zerobas-sub2 with D-P0CB, 2026-10-24 -- sub/pgmedit.asm), and
 ; exf_comma (6 B, from behind $72E9). exf_fits stays LAST, so field_item's
 ; `jr exf_fits` and its own `jr z,exf_comma` reach as before; dir_line / run_kw
 ; (D-FCHNUM's 8 B) moved on to the $73E5 gap. Every chunk is whole and entered
@@ -330,7 +330,7 @@ gp_bfm:
 gp_raise:
                 jp      raise_error         ; no `pop` -- raise_error resets SP
 ; (ex_delete's 18 B body stood here, a PIN REFILL since D-FLDDESC: DELETE's
-; statement head is zerobas-sub2's since D-P0CB, 2026-10-24 -- sub2/pgmedit.asm
+; statement head is zerobas-sub2's since D-P0CB, 2026-10-24 -- sub/pgmedit.asm
 ; pe_delete; main's ex_delete is a label on ex_sub2's shared byte, basic/
 ; program.asm. Its 18 B are free space in front of the $72D4 pin.)
 ; (exf_comma / exf_fits -- field_item's comma tail, CF = another item -- are
@@ -495,7 +495,7 @@ for_alloc:
 ; (scratchpad/basicint_tape_probe.py): A = the next byte off the tape, across
 ; block boundaries; HL and B come back intact (the probe's stub loops on both);
 ; a read failure raises ERR 19 (Device I/O error). BC/DE/HL are kept here because
-; this tree's TAPIN clobbers C (sub2/tapeprog.asm ctp_line, once basic/cload.asm's).
+; this tree's TAPIN clobbers C (sub/tapeprog.asm ctp_line, once basic/cload.asm's).
                 ds      $72D4 - $, $00
 basicint_taprd:
                 push    bc

@@ -12,5 +12,5 @@
       by NEITHER H nor O must still copy the '&' and its blanks verbatim, so HL is saved and restored: ~8 B), VAL's
       svp_base (sub/strheap.asm) and its leading-blank test before the '&', and READ's DATA `&` path (not located
       yet). ~8 B for tk_hex alone; sub page 0 had 17 B after D-VALWS's jp -> jr carve and D-VALWS took 8 -- a carve
-      first (more jp -> jr sites: `jp p0cb` at sub2/filestmt.asm lines 434 / 474 / 603 were out of range then).
+      first (more jp -> jr sites: `jp p0cb` at sub/filestmt.asm lines 434 / 474 / 603 were out of range then).
       Measure first what the reference stores for `& X1` (a gap, then neither H nor O) in a LOADed line.

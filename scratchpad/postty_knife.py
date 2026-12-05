@@ -7,7 +7,7 @@ refused, and build() lets the clock tick (make's 1-second mtimes).
 
   K-P  basic/expr.asm POS(0) reads the screen cursor again (`ld a,(TTYPOS)` ->
        `ld a,(CSRX)`)                          witness: postty-acceptance
-  K-W  sub2/scrstmt.asm WIDTH leaves the print column (`xor a` /
+  K-W  sub/scrstmt.asm WIDTH leaves the print column (`xor a` /
        `ld (TTYPOS),a` -> four `nop`s)        witness: postty-acceptance
   K-O  basic/repl.asm the prompt's new line follows the cursor again
        (`ld a,(TTYPOS)` / `or a` -> `ld a,(CSRX)` / `dec a`, the pre-fix pair;
@@ -22,7 +22,7 @@ G2 = [sys.executable, "-u", "probes/programs/run_programs.py", "--gaps", "G2_run
 KNIVES = [
     ("K-P", "basic/expr.asm", "                ld      a,(TTYPOS)          ; 0-based already\n",
      "                ld      a,(CSRX)            ; 0-based already\n", GATE),
-    ("K-W", "sub2/scrstmt.asm",
+    ("K-W", "sub/scrstmt.asm",
      "                xor     a                   ; D-POSTTY: and BASIC's print column with it\n"
      "                ld      (TTYPOS),a ",
      "                nop                         ; D-POSTTY: and BASIC's print column with it\n"

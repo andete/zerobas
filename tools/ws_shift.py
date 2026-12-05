@@ -46,7 +46,7 @@ import ram_map                                      # noqa: E402
 
 EQU_LIT = re.compile(r"^(\s*([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+)\$([0-9A-Fa-f]{4})\b(.*)$",
                      re.IGNORECASE)
-CODE_GLOBS = ("basic/*.asm", "basic/*.inc", "sub/*.asm", "sub2/*.asm", "disk/*.asm", "disk/*.inc")
+CODE_GLOBS = ("basic/*.asm", "basic/*.inc", "sub/*.asm", "disk/*.asm", "disk/*.inc")
 
 
 def resolve_all():

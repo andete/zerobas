@@ -471,7 +471,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # sub2's scr_key hands back to main's trap arm on the `(` (step 2c).
     "p0_ex_key_stmt=ex_key_stmt",
     # D-P0CB slice C1 (2026-10-21): OPEN / CLOSE / MERGE / MAXFILES,
-    # sub2/filestmt.asm. Raises (never return through p0cb):
+    # sub/filestmt.asm. Raises (never return through p0cb):
     "p0_stmt_error=stmt_error",
     "p0_raise_error=raise_error",
     "p0_pdf_badname=pdf_badname",
@@ -521,7 +521,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_dsk_ascii_drive=dsk_ascii_drive",
     "p0_dsk_agetbyte=dsk_agetbyte",   # D-MERGETOK: MERGE reads the format byte first
     # D-P0CB slice C2 (2026-10-21): SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD /
-    # RUN <name>, sub2/loadsave.asm. CONTINUATIONS (returned in DE, never p0cb'd):
+    # RUN <name>, sub/loadsave.asm. CONTINUATIONS (returned in DE, never p0cb'd):
     "p0_run_prog_top=run_prog_top",   # LOAD ,R / RUN <name>
     # (p0_bp_ret above doubles as the handler's own `ret`)
     # ordinary returning routines -- the loaders and writers stay main's:
@@ -536,7 +536,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_cas_name_cut=cas_name_cut",
     "p0_req_comma=req_comma",
     "p0_check_expr_errors=check_expr_errors",
-    # D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY, sub2/scrstmt.asm.
+    # D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY, sub/scrstmt.asm.
     # CONTINUATION (returned in DE, never p0cb'd):
     "p0_key_drain=key_drain",         # KEY LIST / KEY n,"str": the print loop, in main
     # ordinary returning routines (CHGMOD / CHGCLR / ERAFNK / DSPFNK are the
@@ -547,7 +547,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_key_repaint=key_repaint",     # shared with CLS and the prompt
     "p0_key_op=key_op",               # the keystr tenant (an inline-byte call)
     # D-P0CB, the tape-loop slice (2026-10-24): the tape program reader,
-    # sub2/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are the BIOS's fixed
+    # sub/tapeprog.asm. Its TAPION / TAPIN / TAPIOF are the BIOS's fixed
     # jump-table addresses (sysvars.inc), not imports. All are p0cb TAILS or
     # returning calls -- the read's per-byte path imports nothing:
     "p0_cas_ascii_load=cas_ascii_load",       # an $EA program (the ASCII reader)
@@ -558,7 +558,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     # DATA in main page 1, read by main's print_msg (called through p0cb):
     "p0_err_verify=err_verify",       # err_msgtab[20] names it too
     # D-P0CB, the editor-verb slice (2026-10-24): DELETE / AUTO / RENUM,
-    # sub2/pgmedit.asm. CONTINUATION (returned in DE, never p0cb'd):
+    # sub/pgmedit.asm. CONTINUATION (returned in DE, never p0cb'd):
     "p0_exa_loop=exa_loop",           # AUTO's modal loop: blocks on the keyboard, in main
     # ordinary returning routines (end_line_end / raise_error are imported above):
     "p0_le_call_op=le_call_op",       # the lineedit tenant (LIST and the line store too)

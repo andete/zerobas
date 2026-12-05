@@ -1,5 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, moved out of basic/graphics.asm; the provenance stated there applies.
+; No disassembly.
 ; scrstmt.asm -- zerobas-sub PAGE 1: the screen-setup STATEMENTS SCREEN, COLOR,
 ; WIDTH and KEY (D-P0CB slice D, docs/spec-sub2-p0cb.md §5). Moved out of main
 ; on 2026-10-24 into zerobas-sub2's page 0: ex_screen / ex_color / ex_width /
@@ -7,10 +9,10 @@
 ; (spr_mode_save, spr_mode_restore, spr_extra_arg, sea_click) from main page 1
 ; (basic/graphics.asm), and COLOR's three helpers (clr_eval, clr_prep,
 ; clr_commit) from main's LOW region (basic/main.asm). 🏗️ D-SUB2RETIRE step 2d
-; (2026-11-04): this file -- with sub2/pgmedit.asm, its tail -- is zerobas-sub's
+; (2026-11-04): this file -- with sub/pgmedit.asm, its tail -- is zerobas-sub's
 ; PAGE-1 tenant SUBROM_IDX_SCRSTMT now (sub/sub.asm), calling main back through
-; p1cb (docs/spec-sub2-p0cb.md §6) exactly as loadsave does; the file keeps its
-; sub2/ path. KEY(n) ON|OFF|STOP -- the trap form -- is main's ex_key_stmt
+; p1cb (docs/spec-sub2-p0cb.md §6) exactly as loadsave does.
+; KEY(n) ON|OFF|STOP -- the trap form -- is main's ex_key_stmt
 ; (basic/trapstmt.asm), returned as a CONTINUATION.
 ;
 ; WHAT STAYS IN MAIN, and is reached through p1cb:
@@ -41,7 +43,7 @@
 ; (basic/program.asm): main's seven entry labels (these four and DELETE / AUTO /
 ; RENUM) share ONE byte, `ld c,a` in front of it -- exec_stmt hands a handler
 ; A = its token (tests/test_stmt_dispatch.py asserts it). A token that is none
-; of these four goes on to pe_tenant (sub2/pgmedit.asm: DELETE / AUTO / RENUM).
+; of these four goes on to pe_tenant (sub/pgmedit.asm: DELETE / AUTO / RENUM).
 ;   in   HL = the cursor ON the statement token (exec_stmt's contract)
 ;        C = the token (A = the slot id, subrom_call's)
 ;   out  DE = the main address to continue at, HL = what it expects:
@@ -58,7 +60,7 @@
 ; exactly as the `jp` it replaces never returned; a frame this code pushed is
 ; discarded by the same unwind. The shared tails ls_illegal (gb_illegal, ERR 5),
 ; ls_exec, ls_pop_exec and ls_trsyntax (pl_syntax, a trappable ERR 2) are
-; sub2/loadsave.asm's (sub2/filestmt.asm's fs_* until step 2d: a page-1 tenant
+; sub/loadsave.asm's (sub/filestmt.asm's fs_* until step 2d: a page-1 tenant
 ; cannot reach sub2).
 ; The code is otherwise main's, statement for statement, and each arm keeps the
 ; original's order of checks and of side effects (CHGMOD before the trailing
@@ -87,7 +89,7 @@ scr_tenant:                                 ; index 33: C = the token (main's ex
                 jp      z,scr_width
                 cp      KEY_TOKEN
                 jp      nz,pe_tenant        ; D-P0CB 2026-10-24: DELETE / AUTO / RENUM
-                                            ; (sub2/pgmedit.asm) -- every other token
+                                            ; (sub/pgmedit.asm) -- every other token
                                             ; main sends here is one of those three
                 ; FALL THROUGH: KEY_TOKEN
 

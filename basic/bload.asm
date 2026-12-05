@@ -3,7 +3,7 @@
 
 ; bload.asm -- the resident (main page 1) half of the BLOAD statement.
 ;
-; The statement's argument parse lives in sub2/loadsave.asm (ls_bload), and the
+; The statement's argument parse lives in sub/loadsave.asm (ls_bload), and the
 ; cassette / disk-name work in the sub-ROM BLOAD tenant (sub/bload.asm), which is
 ; built from basic/bload-body.inc. What stays here: bload_sub (the wrapper that
 ; calls the tenant), bload_cont (the continuation ls_bload returns: runs the tenant,
@@ -16,7 +16,7 @@
 ; project's own black-box oracle observations) + the MSX2 Technical Handbook.
 ; No disassembly.
 ;
-; Entry: ls_bload (sub2/loadsave.asm since D-P0CB slice C2 -- the statement's
+; Entry: ls_bload (sub/loadsave.asm since D-P0CB slice C2 -- the statement's
 ; parse left main; bload_sub and load_handoff below are what it calls back and
 ; continues at), HL -> the BLOAD token. spec-tokenise.md: the arguments are kept
 ; verbatim as ASCII, i.e. `"CAS:",R` followed by 0x00.
@@ -35,7 +35,7 @@
 bl_upcase       equ     upcase
 bl_load_error   equ     load_error
 
-; --- do_bload: MOVED to sub2/loadsave.asm (ls_bload), D-P0CB slice C2 -------
+; --- do_bload: MOVED to sub/loadsave.asm (ls_bload), D-P0CB slice C2 -------
 ; The parse -- the filename expression and the whole `,R` / `,S` / offset tail
 ; (main's pcr_bload, D-BLOADOFS) -- and the decision on the tenant's BL_STAT run
 ; in zerobas-sub2 page 0 since 2026-10-21, calling main back through p0cb. What
@@ -139,7 +139,7 @@ build_83_name:
                 ret
 
 ; pcr_noquote / pcr_load (LOAD / RUN's `,R` tail, D-LOADTAIL) and pcr_bload
-; (BLOAD's `[,R|,S][,offset]`, D-BLOADOFS): MOVED to sub2/loadsave.asm
+; (BLOAD's `[,R|,S][,offset]`, D-BLOADOFS): MOVED to sub/loadsave.asm
 ; (ls_pcr_noquote, ls_pcr_load, ls_pcr_bload), D-P0CB slice C2 -- their only
 ; callers were the LOAD / RUN <name> / BLOAD arms that moved with them.
 

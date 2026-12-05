@@ -11,7 +11,7 @@ Entry convention: each handler is entered with HL ON its own keyword token
 and A = that token (exec_stmt's contract; tests/test_stmt_dispatch.py).
 exec_stmt dispatches directly to ex_screen / ex_color / ex_cls / ex_key
 without the intermediary `inc hl` wrapper used by ex_poke. Since D-P0CB slice D
-SCREEN / COLOR / KEY run in a sub-ROM tenant (sub2/scrstmt.asm): zerobas-sub2's
+SCREEN / COLOR / KEY run in a sub-ROM tenant (sub/scrstmt.asm): zerobas-sub2's
 page 0 until D-SUB2RETIRE step 2d, zerobas-sub's PAGE 1 since. Their labels are
 one shared `ld c,a` byte in front of ex_scr's subrom_call, and msxtest's sub-ROM
 bridge (with p1cb back into main) runs the tenant.
@@ -104,7 +104,7 @@ def run():
     m = Machine(ROM, SYM, rom_base=BASIC_BASE)
     s = m.sym
     # 🚚 D-P0CB slice D (2026-10-24): SCREEN / COLOR / WIDTH / KEY run in a
-    # sub-ROM tenant (sub2/scrstmt.asm; zerobas-sub's page 1 since D-SUB2RETIRE
+    # sub-ROM tenant (sub/scrstmt.asm; zerobas-sub's page 1 since D-SUB2RETIRE
     # step 2d). The handler labels are one shared byte, `ld c,a`, in front of
     # ex_scr: they take the TOKEN in A, as exec_stmt hands it
     # (tests/test_stmt_dispatch.py), so each call below passes it. (SUBSLOT2, the

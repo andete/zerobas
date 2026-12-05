@@ -131,7 +131,7 @@ exl_walk:
                 ; the run, the sink leaks into the next statement and `llt-sink`
                 ; is the row that would catch it.
                 ; R-LS7: and then the run stops. Same mechanism as ex_end / DELETE
-                ; (sub2/pgmedit.asm pe_delete since D-P0CB)
+                ; (sub/pgmedit.asm pe_delete since D-P0CB)
                 ; -- the run loop tests ENDFLAG immediately after `exec` returns.
                 ; ⚠️ AND UNLIKE DELETE, CONTVALID IS *NOT* CLEARED: R-LS8, LIST
                 ; is not a program edit, and lse-cont (whose CONT must still resume,
@@ -145,7 +145,7 @@ err_notopen_raise:                          ; EOF()/LOF() on a closed channel (E
 
 ; --- lst_setall / list_all: the WHOLE program ------------------------------
 ; 🔴 list_walk HAS THREE CALLERS AND A LIST RANGE MUST NOT LEAK INTO TWO OF THEM
-; (spec §3.3). SAVE ,A and SAVE "CAS:" (sub2/loadsave.asm since D-P0CB slice C2,
+; (spec §3.3). SAVE ,A and SAVE "CAS:" (sub/loadsave.asm since D-P0CB slice C2,
 ; through p0cb) drive the same walk
 ; to disk and to tape; left alone, `LIST 20-30` followed by `SAVE"F",A` would
 ; silently write TWO LINES -- a data-loss bug in a verb this slice never
@@ -164,7 +164,7 @@ list_all:
 ; --- list_walk — walk the stored program, emitting each line as "number space
 ; detokenised-body CRLF" through pchar. pchar follows the PRDEST sink: the screen
 ; for LIST (PRDEST=0), or the open file channel for ASCII SAVE (PRDEST=1, see
-; SAVE ,A in sub2/loadsave.asm) — so the ONE detokeniser feeds both. Returns after the
+; SAVE ,A in sub/loadsave.asm) — so the ONE detokeniser feeds both. Returns after the
 ; $0000 end-of-program link. Clean-room: our own detokeniser; the ASCII listing
 ; format is the public MSX-BASIC language reference.
 list_walk:

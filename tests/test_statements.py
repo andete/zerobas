@@ -7,10 +7,10 @@ bypass by calling internals directly:
   - PRINT  (ex_print + exp_* + print_number) — captured CHPUT stream
   - GOTO   (ex_goto, the bare statement form)
   - CLEAR  (ex_clear / clr_himem — records HIMEM)
-  - WIDTH  (ex_width -> scr_width, sub2/scrstmt.asm: zerobas-sub2 page 0 from
+  - WIDTH  (ex_width -> scr_width, sub/scrstmt.asm: zerobas-sub2 page 0 from
              D-P0CB slice D, zerobas-sub page 1 since D-SUB2RETIRE step 2d —
              sets LINLEN, re-inits via CHGMOD)
-  - DELETE / RENUM / AUTO  (their statement heads -> sub2/pgmedit.asm since
+  - DELETE / RENUM / AUTO  (their statement heads -> sub/pgmedit.asm since
              D-P0CB, 2026-10-24 -- zerobas-sub page 1 since D-SUB2RETIRE step 2d
              -- calling the sub ROM's lineedit tenant back through p1cb; AUTO's
              loop stays main's exa_loop)
@@ -199,7 +199,7 @@ def run():
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
     # --- DELETE / RENUM / AUTO: their heads run in a sub-ROM tenant (D-P0CB) --
-    # sub2/pgmedit.asm (zerobas-sub page 1 since D-SUB2RETIRE step 2d), reached
+    # sub/pgmedit.asm (zerobas-sub page 1 since D-SUB2RETIRE step 2d), reached
     # through ex_scr, calling main's le_call_op back through p1cb -- which reaches
     # the lineedit tenant through the ROM-1 bridge again (nested).
     # The oracle is the measured rules the code encodes (docs/spec-basic-delete.md

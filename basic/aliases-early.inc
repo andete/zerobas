@@ -32,7 +32,7 @@ inpc_synpop     equ     ex_let_err
 vlf_unset_int   equ     vptr_none
                                 ; (was basic/vars.asm)
 ; (rn_in -- `equ in_msg`, D-ISLDATA2 -- left with RENUM's report loop for
-; sub2/pgmedit.asm, D-P0CB 2026-10-24: it imports in_msg itself, as p0_rn_in)
+; sub/pgmedit.asm, D-P0CB 2026-10-24: it imports in_msg itself, as p0_rn_in)
 ; (eoi_err5 -- ON INTERVAL=0's ERR 5 -- went with the trap statements to
 ; sub2/trapstmt.asm, D-P0CB slice B 2026-10-21; they are main's again since
 ; D-SUB2RETIRE step 2c, basic/trapstmt.asm, which jumps to gb_illegal itself)

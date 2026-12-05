@@ -243,10 +243,10 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/math-coeffs.inc basic/sysvars.inc basic/cbios-abi.inc basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \
              sub/basic-resident-abi.inc \
-             sub2/grpprt.asm sub2/edctrl.asm sub2/frelive.asm \
-             sub2/loadsave.asm sub2/tapeprog.asm \
-             sub2/scrstmt.asm sub2/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \
-             sub2/filestmt.asm
+             sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
+             sub/loadsave.asm sub/tapeprog.asm \
+             sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \
+             sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 
 # Tracked patch deliverables (regenerable; live at their committed paths).
@@ -297,8 +297,7 @@ sub: $(SUB_ROM)
 # (zerobas-sub2 -- D-SUB2, ruled 2026-10-11: the SECOND plain 32 KB sub ROM in
 # slot 3-3, sub2/sub2.asm, $(BUILD)/sub2.rom -- is RETIRED by D-SUB2RETIRE step 2f,
 # 2026-11-04: every tenant moved to main or zerobas-sub (steps 1, 2a-2e), and the
-# ROM, its `sub2` target and slot 3-3 in the machine configs went with it. The
-# tenant sources that still live under sub2/ are zerobas-sub's: SUB_PARTS above.)
+# ROM, its `sub2` target and slot 3-3 in the machine configs went with it.)
 all: $(DISK_ROM) $(SUB_ROM) $(TAPE_PATCHES)
 
 # --- Relocated BASIC proof (cbios-repack arc, WS-2 / S3) -----------------------

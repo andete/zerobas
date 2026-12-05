@@ -67,7 +67,7 @@ pe = disk/pageenv.asm, sv = basic/sysvars.inc, fpb = basic/fat-prim-body.inc.
 | addr | name(s) | B | declared | who | DOS? |
 |---|---|---:|---|---|---|
 | $ED9F | DRV_TRAMP | 20 | i:384 | disk build_drvtbl (i:689-709), only behind set_ramad's $FF gate (CF-BIOS host); nothing can call it (DRVTBL finding) | CF-host only; atlas: never written on ZBD |
-| $EE4D | FCH_RECLENS | 32 | sv:4276 | disk k:1111/3331, sub2/filestmt.asm:202-206 | BASIC |
+| $EE4D | FCH_RECLENS | 32 | sv:4276 | disk k:1111/3331, sub/filestmt.asm:202-206 | BASIC |
 | $EE77/$EE79/$EE7D | GP_SRC / GP_LEFT / GP_RECNO | 2/2/4 | sv:4713-4714/4280 | disk (k, f, d, rt) | BASIC |
 | $EEC3 | FLD_CUROFF | 2 | sv:951 | disk k | BASIC |
 | $EEC6-$EEC9 | LRSET_JUST / LRSET_W / LRSET_DEST | 1/1/2 | sv:958-960 | disk k (JUST), basic/field.asm, sub/lrsetst.asm | BASIC |
@@ -75,7 +75,7 @@ pe = disk/pageenv.asm, sv = basic/sysvars.inc, fpb = basic/fat-prim-body.inc.
 | $EF42-$EF47 | SCAN_PRIM / SLOT / INIT / IY | 1/1/2/2 | sv:3085-3088 | main islands/basicrom/missing/subrom-boot -- **live across every cartridge INIT** (held across RDSLT/CALSLT) | BOOT-ONLY (main's scan; not on the nobasic host) |
 | $EF48 | DISK_FCB = DISK_FCB_DRV = DK_FCB_DRV | 1 | sv:3098-3099, k:668 | INIT stores 0 (i:610), **fat_mount reads it on every mount (k:265, dsel_bdos)**, BASIC parsers write it | **DOS** |
 | $EF49 | DISK_FCB_NAME | 11 | sv:3100 | disk (k 18, d 2, fpb ff_name), main pdfcb/bload, sub2 | BASIC (BDOS paths pass FAT_NAMEPTR) |
-| $EF59/$EF5B | DSV_PTR / DSV_END | 2/2 | sv:3212-3213 | main sv-*.inc, sub2/loadsave.asm | BASIC |
+| $EF59/$EF5B | DSV_PTR / DSV_END | 2/2 | sv:3212-3213 | main sv-*.inc, sub/loadsave.asm | BASIC |
 | $EF62 | FMT_RESULT | 1 | sv:3246 | main format.asm, disk k | BASIC |
 | $EF63 | FILES_ENTIDX | 1 | sv:3267 | disk k, pe | BASIC |
 

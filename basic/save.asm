@@ -3,7 +3,7 @@
 
 ; save.asm -- the resident (main page 1) side of BSAVE / SAVE / CSAVE.
 ;
-; The statement parsing for the three verbs is in sub2/loadsave.asm, and the disk
+; The statement parsing for the three verbs is in sub/loadsave.asm, and the disk
 ; writes are done by disk.rom. What stays here is what other verbs and the tenant
 ; share: cas_write_ea_header, cas_ascii_finish, cas_wbyte and cas_flush_block (the
 ; ASCII tape writer, also used by OPEN "CAS:" and PRINT #), sv_tenant (the call
@@ -111,7 +111,7 @@
 ; (expect_comma_eval, bsave_opt4, bsave_opt4_cas), SAVE's `,A` (sav_flag_a), the
 ; disk SAVE / BSAVE crossing tail (sv_cross -> ks_nz_diskerr), SAVE ,A to disk
 ; (ascii_save) and SAVE "CAS:" (cas_ascii_save), and CSAVE (do_csave, csav_speed,
-; tape_parse_name / tape_parse_cut) -- are sub2/loadsave.asm's, in zerobas-sub2
+; tape_parse_name / tape_parse_cut) -- are sub/loadsave.asm's, in zerobas-sub2
 ; page 0, calling main back through p0cb. What stays here is what other verbs
 ; and the tenant share: the tape writers below (cas_write_ea_header for OPEN
 ; "CAS:" too, cas_ascii_finish for its CLOSE, cas_wbyte as pchar's tape sink,
@@ -216,7 +216,7 @@ cas_fb_lp:
                 jp      TAPOOF              ; block complete; CAS_WCNT = 0 for next fill
 
 ; ===========================================================================
-; (csav_speed, do_csave and tape_parse_name: MOVED to sub2/loadsave.asm --
+; (csav_speed, do_csave and tape_parse_name: MOVED to sub/loadsave.asm --
 ; ls_csav_speed, ls_csave, ls_tape_parse_name -- D-P0CB slice C2.)
 
 ; ===========================================================================
@@ -229,7 +229,7 @@ cas_fb_lp:
 ;  by `sub/save.asm` — arrived; the future tense here was stale until 2026-09-03.)
 
 ; ===========================================================================
-; (bsave_opt4, bsave_opt4_cas and expect_comma_eval: MOVED to sub2/loadsave.asm
+; (bsave_opt4, bsave_opt4_cas and expect_comma_eval: MOVED to sub/loadsave.asm
 ; -- ls_opt4, ls_opt4_cas, ls_comma_eval -- D-P0CB slice C2.)
 
 ; (S10 increment 3, D-ASAVEDOUT: basic/sv-diskwr.inc is no longer included
@@ -238,7 +238,7 @@ cas_fb_lp:
 
 ; ===========================================================================
 ; sv_tenant — the one marshalling stub the carved TAPE engines are reached through
-; (repack). Reached through p0cb from sub2/loadsave.asm's ls_sv_tenant (CSAVE and
+; (repack). Reached through p0cb from sub/loadsave.asm's ls_sv_tenant (CSAVE and
 ; the tape BSAVE, D-P0CB slice C2); it RETURNS on success, and the tenant then
 ; hands main's bp_ret back as the continuation -- the handler's own `ret`, which
 ; is what this stub's `ret z` was when do_csave reached it by `jp`.

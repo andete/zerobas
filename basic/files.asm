@@ -450,7 +450,7 @@ df_notfound:
 ; --- OPEN: a sub-ROM page-0 tenant since D-P0CB slice C1 (2026-10-21) -------
 ; ex_open / do_open and every arm only OPEN reaches (the disk modes, LPT: /
 ; CRT: / GRP:, CAS:, the AS clause, the header stamp) are fo_* in
-; sub2/filestmt.asm -- zerobas-sub2's page 0 until D-SUB2RETIRE step 2e
+; sub/filestmt.asm -- zerobas-sub2's page 0 until D-SUB2RETIRE step 2e
 ; (2026-11-04), zerobas-sub's page 0 (SUBROM_IDX_FILESTMT) since; main's ex_open
 ; is one shared byte in front of ex_file (basic/program.asm). What stays here is what other verbs or disk.rom also
 ; reach: fname_expr, pdfcb_resume, dev_cmp and the device names, fopen_cross,
@@ -579,7 +579,7 @@ store_line:
                 ld      a,$CC               ; out-of-memory landmark (distinct byte)
                 jp      err7_mark           ; D-TAILMERGE: ERRMARK := A, then ERR 7 --
                                             ; gosub_stk_over's own tail, verbatim
-; (oo_create .. oo_fail: moved to sub2/filestmt.asm, D-P0CB slice C1.)
+; (oo_create .. oo_fail: moved to sub/filestmt.asm, D-P0CB slice C1.)
 ; 📌 PIN REFILL (D-FCHNUM, 2026-10-17): 8 B moved here from past the $73E5 pin
 ; (basic/missing.asm, basic/program.asm) to take back the 8 B D-FCHNUM and
 ; D-JRSLICE3's front-of-pin `jr`s freed ahead of $6CF3. Sited before
@@ -692,7 +692,7 @@ str_snapshot_ro:
                 ret
 
 ; (oo_fail_syn, oo_fail_bfname, oo_fail_ifc, oo_fail_e and the LPT: / CRT: arms
-; moved to sub2/filestmt.asm, D-P0CB slice C1, 2026-10-21. The CRT: arm used to
+; moved to sub/filestmt.asm, D-P0CB slice C1, 2026-10-21. The CRT: arm used to
 ; run THROUGH the pin below on a `jr` bridge; nothing flows into it now, so the
 ; bridge is a plain pad.)
 ;
@@ -1176,7 +1176,7 @@ basicint_6cf3:
     ENDIF
 ; (the OPEN device and cassette arms -- oo_dev_open, oo_stamp_devtype,
 ; oo_hdr_tail, oo_dev_cas, oocas_* -- and oodv_notout: moved to
-; sub2/filestmt.asm, D-P0CB slice C1, 2026-10-21)
+; sub/filestmt.asm, D-P0CB slice C1, 2026-10-21)
 
 ; dev_cmp — case-insensitive compare of the string at (HL) against the
 ; 0-terminated device name at (DE). Match: Z, HL advanced past the prefix.
@@ -1760,7 +1760,7 @@ nst_body:
                 jr      nst_body
 
 ; --- CLOSE [#n]: zerobas-sub2 page 0 since D-P0CB slice C1 (2026-10-21) -----
-; ex_close is fs_close in sub2/filestmt.asm (dc_finish, an alias of ed_done,
+; ex_close is fs_close in sub/filestmt.asm (dc_finish, an alias of ed_done,
 ; went with it: its `jp exec_stmt` is the continuation the tenant hands back).
 ; fch_check_d / fch_check_nz / fch_do_close_ch / fch_close_all stay here.
 
@@ -1859,7 +1859,7 @@ fch_ctx_addr:
 ;     call subrom_call / jp c,subrom_absent_error / ld a,(LE_STATUS) / or a
 ; -- LIST (list.asm), the line STORE, DELETE, RENUM and AUTO (this file). 70 B in
 ; all; one 15 B body plus five 3 B calls is 30 B. (Since D-P0CB, 2026-10-24,
-; DELETE / RENUM / AUTO call it from zerobas-sub2 -- sub2/pgmedit.asm, through
+; DELETE / RENUM / AUTO call it from zerobas-sub2 -- sub/pgmedit.asm, through
 ; p0cb, as p0_le_call_op -- so two main sites remain: LIST and the store.)
 ; 🎯 AND FOUR OF THE FIVE SET LE_OP IMMEDIATELY BEFORE IT, so `le_call_op` is a
 ; 3 B second ENTRY rather than a second body: those four drop their own
@@ -1970,7 +1970,7 @@ dl_bare:
                 or      a                   ; anything else -> an ARGUMENT: crunch it
                 ret
 
-; (oo_parse_as_chan / oo_fail_54: moved to sub2/filestmt.asm as fo_parse_as_chan,
+; (oo_parse_as_chan / oo_fail_54: moved to sub/filestmt.asm as fo_parse_as_chan,
 ; D-P0CB slice C1, 2026-10-21 -- OPEN was its only caller.)
 
 ; 📌 PIN REFILL (2026-10-19): 24 B moved here from past the $73E5 pin
@@ -2334,14 +2334,14 @@ ex_name:
                 jp      gb_illegal
 
 ; --- MAXFILES = n: a sub-ROM page-0 tenant since D-P0CB slice C1 (2026-10-21) --
-; ex_maxfiles is fs_maxfiles in sub2/filestmt.asm (zerobas-sub's page 0 since
+; ex_maxfiles is fs_maxfiles in sub/filestmt.asm (zerobas-sub's page 0 since
 ; D-SUB2RETIRE step 2e); it hands clr_wipe back to main's ex_file as its
 ; continuation. The domain notes (D-MFDOM, D-MAXFTAIL)
 ; travelled with it; basic/PROVENANCE.md §MAXFILES is unchanged.
 
 ; --- MERGE "name" / MERGE "CAS:name": zerobas-sub2 page 0 since D-P0CB slice C1
 ; (2026-10-21) -- ex_merge, mrg_fin, mrg_ioerr, merge_cas, mc_ioerr and
-; mc_found_dio are fm_* in sub2/filestmt.asm, which reaches dsk_aopen /
+; mc_found_dio are fm_* in sub/filestmt.asm, which reaches dsk_aopen /
 ; dsk_ascii_drive / cas_ascii_drive here through p0cb. The shared reader below
 ; (ascii_read_lines, the disk and tape drives) stays: LOAD uses it too.
 

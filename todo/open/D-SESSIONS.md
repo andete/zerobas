@@ -53,7 +53,7 @@
       (`# @DISK`: SAVE, SAVE ,A, FILES, NEW + LOAD, MERGE over a typed program, NAME, KILL,
       LOAD ,R, RUN "file"; CF-3300 vs the DISK target). **D-MERGETOK:** MERGE of a
       TOKENISED file is `Bad file mode` (61) on the CF-3300; zerobas fed the binary to the
-      ASCII driver and said `Direct statement in file` (57). fs_merge (sub2/filestmt.asm) reads
+      ASCII driver and said `Direct statement in file` (57). fs_merge (sub/filestmt.asm) reads
       byte 0 first (`$FF` = tokenised, LOAD's own marker) through a new resident-ABI entry
       `p0_dsk_agetbyte`, then re-opens -- ascii_load's rewind. (I first wrote 54, which is
       `File already open`; the next run said so.) 🔮 Predicted "a FILES layout or MERGE-of-a-
@@ -286,10 +286,10 @@
             🎚️ TIER 3 — on both references `SCREEN ,,,2` copies CS240 (5 B) into the active
             LOW / HIGH / HEADER slots ($F406) and ,,,1 copies CS120 ([`cstables.out`](../../scratchpad/cstables.out)); on zerobas
             SCREEN's fourth argument leaves the slots untouched, so a program that SCREEN ,,,2s
-            and CSAVEs writes 1200 baud. CSAVE ,n sets the LOW word only (sub2/loadsave.asm
+            and CSAVEs writes 1200 baud. CSAVE ,n sets the LOW word only (sub/loadsave.asm
             ls_csav_speed; HIGH / HEADER stay). The sub ROM has ~2 B free.
-            ✅ **D-CASBAUD (2026-11-14):** cas_sel (sub2/loadsave.asm) copies the selected 5-byte set
-            (CS120 / CS240, seeded at boot since D-CASSEED) into $F406; SCREEN's slot 3 (sub2/
+            ✅ **D-CASBAUD (2026-11-14):** cas_sel (sub/loadsave.asm) copies the selected 5-byte set
+            (CS120 / CS240, seeded at boot since D-CASSEED) into $F406; SCREEN's slot 3 (sub/
             scrstmt.asm) and CSAVE ,n call it. Room: `ld ix,p0_skipsp_test / call p1cb` stood six
             times in loadsave.asm -> ls_skipsp (a `jp p1cb` tail returns to the caller's site, as
             CLPRIM returns to whatever is on the stack); sub page 1 2 -> 9 B free WITH the feature
@@ -301,7 +301,7 @@
             "[D]"` prints [C] and [D] on the VG-8020, only [D] here (found 2026-11-14 writing
             casbaud-acceptance; present on HEAD before D-CASBAUD). 🤖 AUTONOMOUS.
             ✅ **FIXED 2026-11-14:** BSAVE "CAS:" had it too, SAVE "CAS:" did not -- it ENDS the run
-            on both machines ([`CR_run1.out`](../../scratchpad/CR_run1.out)). ls_sv_tenant (sub2/loadsave.asm, CSAVE's and BSAVE
+            on both machines ([`CR_run1.out`](../../scratchpad/CR_run1.out)). ls_sv_tenant (sub/loadsave.asm, CSAVE's and BSAVE
             "CAS:"'s only exit) continued with ls_ret, a handler `ret` that ends the LINE; it
             keeps the cursor across the save engine now and continues at exec_stmt (+3 B; sub
             page 1 6 B free, 2026-11-14). casbaud-acceptance gained the three mid-line rows: 7 / 7

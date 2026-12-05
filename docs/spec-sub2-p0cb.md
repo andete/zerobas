@@ -12,15 +12,15 @@ ROM, and so was `make sub2-acceptance`; the sections below are the record of how
 statements got out of main. Earlier status: **slices A and B BUILT 2026-10-21** (D-P0CB): `p0cb`, sub2's RST 10h / 18h
 and a self-test (`make sub2-acceptance`, both repack machines), then the event-trap
 statements moved (main page 1 +255 B). Slice C1 (OPEN / CLOSE / MERGE / MAXFILES,
-sub2/filestmt.asm) is DRAFTED 2026-10-21: ~800 B of main page 1, all of it pad in
+sub/filestmt.asm) is DRAFTED 2026-10-21: ~800 B of main page 1, all of it pad in
 front of the $6CF3 and $72D4 pins. Slice C2 (SAVE / CSAVE / BSAVE / LOAD / CLOAD /
-BLOAD / RUN <name>, sub2/loadsave.asm) is DRAFTED 2026-10-21: ~780 B of main page 1
+BLOAD / RUN <name>, sub/loadsave.asm) is DRAFTED 2026-10-21: ~780 B of main page 1
 (pad in front of $6CF3) and 5 B of the low region; the loaders and writers stay in
 main (do_tape_prog's real-time TAPIN loop runs whole inside one p0cb). Slice D (SCREEN /
-COLOR / WIDTH / KEY, sub2/scrstmt.asm) is BUILT 2026-10-24 (418 B of main), and the tokenised
-tape loop followed the same day (sub2/tapeprog.asm, 317 B of main): one p0cb per TAPIN, +136 T
+COLOR / WIDTH / KEY, sub/scrstmt.asm) is BUILT 2026-10-24 (418 B of main), and the tokenised
+tape loop followed the same day (sub/tapeprog.asm, 317 B of main): one p0cb per TAPIN, +136 T
 per byte against >= ~1270 T of measured slack (TODO.md, D-P0CB's TAPIN study).
-The direct-mode statements DELETE / RENUM / AUTO's head followed (sub2/pgmedit.asm, 88 B of
+The direct-mode statements DELETE / RENUM / AUTO's head followed (sub/pgmedit.asm, 88 B of
 main; AUTO's prompt loop stays in main as a continuation).
 
 ## 1. Why
@@ -131,8 +131,8 @@ Estimates are the 2026-10-21 study's (label spans, ±10%); each slice re-measure
 
 ## 6. `p1cb` -- the same call back from the sub ROM's PAGE 1 (D-SUB2RETIRE, 2026-11-03)
 
-D-SUB2RETIRE's p1cb slice moved slice C2 (sub2/loadsave.asm) and the tape reader
-it calls (sub2/tapeprog.asm) to the sub ROM's page 1 (`SUBROM_IDX_LOADSAVE`, 32;
+D-SUB2RETIRE's p1cb slice moved slice C2 (sub/loadsave.asm) and the tape reader
+it calls (sub/tapeprog.asm) to the sub ROM's page 1 (`SUBROM_IDX_LOADSAVE`, 32;
 main's `ex_ls` in basic/program.asm). A page-1 tenant has main's page 0 mapped
 and NOT main's page 1, so `p1cb` (sub/sub.asm) is p0cb with the other mask:
 `ex af,af' / in a,($A8) / push af / and $F3 / jp CLPRIM` (9 B). Its contract is
@@ -153,8 +153,8 @@ sub build, so the moved `rst $10`s are `call p0_chrgtr` (direct) and the one
 TAPIOF are plain BIOS calls again (main's original 256 T per byte, not p0cb's
 +136 T), and its `tok_payload` is the sub ROM's own (casmatch.asm's include).
 
-**Step 2d (2026-11-04): slice D, the edit verbs and BEEP follow.** sub2/scrstmt.asm
-(SCREEN / COLOR / WIDTH / KEY) with sub2/pgmedit.asm behind it (DELETE / AUTO /
+**Step 2d (2026-11-04): slice D, the edit verbs and BEEP follow.** sub/scrstmt.asm
+(SCREEN / COLOR / WIDTH / KEY) with sub/pgmedit.asm behind it (DELETE / AUTO /
 RENUM) is `SUBROM_IDX_SCRSTMT` (33; main's `ex_scr`, the seven rows' shared
 `ld c,a`), and sub/beep.asm is `SUBROM_IDX_BEEP` (34; main's ex_beep). The same
 rules as loadsave: every `ld ix,p0_X / call p0cb` is `call p1cb`, the one `rst $10`
@@ -170,7 +170,7 @@ index 1 as a retired `ret / nop / nop` row; file_tenant forwards nothing any mor
 
 ## 7. Step 2e: slice C1 in the sub ROM's PAGE 0, with that ROM's own `p0cb` (2026-11-04)
 
-sub2/filestmt.asm (OPEN / CLOSE / MERGE / MAXFILES) is zerobas-sub's page-0
+sub/filestmt.asm (OPEN / CLOSE / MERGE / MAXFILES) is zerobas-sub's page-0
 tenant `SUBROM_IDX_FILESTMT` (19) now; main's `ex_file` (basic/program.asm, the
 four rows' shared `ld c,a`) is a plain `subrom_call` into it and shares
 `exs_tail`. A page-0 tenant of the sub ROM sees what one of sub2 saw -- main's

@@ -278,7 +278,7 @@ le_st:                                          ; the shared status tail: A -> L
 ; below and the parse marshals as one pointer; basic/program.asm's ex_delete
 ; was a ~34 B marshalling head (18 B by D-P0CB), against the ~88 B of main page 1
 ; a resident parse would have cost (spec §3.1). Since D-P0CB (2026-10-24) the head
-; is zerobas-sub2's (sub2/pgmedit.asm pe_delete), calling here through main's
+; is zerobas-sub2's (sub/pgmedit.asm pe_delete), calling here through main's
 ; le_call_op by p0cb.
 ;   IN : SL_DELPTR = the statement cursor, ON the DELETE token (an alias of
 ;        SL_TOK -- §3.2 records the proof that store_line's cells are never in
@@ -847,7 +847,7 @@ ste_done:
 ; docs/editverb-msx1-characterization.md §2.
 ;   IN : RN_PTR = the statement cursor, ON the RENUM token (op 5 only).
 ;   OUT: LE_STATUS = 0 (done) / 1 (RN_TGT + RN_LINE hold ONE undefined-line
-;        report; the head -- sub2/pgmedit.asm pe_renum since D-P0CB -- prints it
+;        report; the head -- sub/pgmedit.asm pe_renum since D-P0CB -- prints it
 ;        and re-enters with op 6) / else
 ;        the ERR CODE ITSELF -- 2 (R-RN14, R-RN15) or 5 (R-RN11..R-RN13).
 ;
@@ -1185,7 +1185,7 @@ lrno_ok:
 ; CHPUT -- all main page 1, none reachable from a page-1 tenant. This is the
 ; same head/body split LIST uses, with the halves the other way round. (Since
 ; D-P0CB, 2026-10-24, the statement head that calls this is zerobas-sub2's
-; sub2/pgmedit.asm pe_auto; the loop stays main's exa_loop, its continuation.)
+; sub/pgmedit.asm pe_auto; the loop stays main's exa_loop, its continuation.)
 ;   IN : RN_PTR = the statement cursor, ON the AUTO token.
 ;   OUT: AU_NUM / AU_INC; LE_STATUS = 0, or the ERR CODE (2 or 5).
 ;

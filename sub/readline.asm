@@ -187,7 +187,7 @@ rl_enter:
                 xor     a
                 ld      (INSFLG),a          ; Enter ends insert mode (measured)
                 call    ek_firstrow         ; B = the logical line's first row (1-based):
-                                            ; the CTRL-U/N walk, sub2/edctrl.asm -- up
+                                            ; the CTRL-U/N walk, sub/edctrl.asm -- up
                                             ; while LINTTB says the row above continues
 rl_first:
                 ld      a,(RL_ROW0)

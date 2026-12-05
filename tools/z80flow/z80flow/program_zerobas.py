@@ -176,7 +176,7 @@ def add_subroms(p, zerobas_dir, byname, whole_image):
     # "HL / DE / BC / A / F cross in BOTH directions; IX is consumed"; it
     # parks the caller's AF in AF', so AF' does not survive)
     # D-SUB2RETIRE step 2e (2026-11-04): zerobas-sub's page 0 has the same p0cb
-    # (sub/sub.asm, for sub2/filestmt.asm), with the same contract.
+    # (sub/sub.asm, for sub/filestmt.asm), with the same contract.
     def back(vals, site):
         ix, = vals
         return list(ix) if ix else None          # main code, or a hook cell called through

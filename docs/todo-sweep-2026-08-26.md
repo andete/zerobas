@@ -1179,7 +1179,7 @@ Drift magnitudes:
 | cited | for | actually at | drift |
 |---|---|---|---|
 | `basic/vars.asm clear_vars` | `clear_vars` | `clear_vars` | 14 |
-| `sub2/tapeprog.asm ctp_done` | `err_verify` | `err_verify` | 84 |
+| `sub/tapeprog.asm ctp_done` | `err_verify` | `err_verify` | 84 |
 | `basic/interp.asm ex_data` | `skip_spaces` | `skip_spaces` | 138 |
 | `basic/cload.asm@dcb2f14:840` | `dpl_nf` | `basic/cload.asm@dcb2f14:1113` | **273** |
 
@@ -1512,7 +1512,7 @@ same shape as unfinished work.
 **`err_verify` / `brk_msg` — LIVE.** Both still in `basic/`: `cload.asm err_verify` and
 `basic/program.asm@975f6b7:658`. 🎯 The **ninth** not-a-task item — D-MSGMIGRATE *"measured both
 and declined both"*, so the state is unchanged because a **decision** was taken,
-not because work is outstanding. (Its citation of `sub2/tapeprog.asm ctp_done` for `err_verify`
+not because work is outstanding. (Its citation of `sub/tapeprog.asm ctp_done` for `err_verify`
 is one of the drifts tranche 38 counted; the label is at `err_verify`.)
 
 **An indirect reacher cannot be enumerated by naming the callee — LIVE.** Today's

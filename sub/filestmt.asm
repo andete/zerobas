@@ -1,5 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, moved out of basic/files.asm and basic/grpdev.asm; the provenance
+; stated there applies. No disassembly.
 ; filestmt.asm -- zerobas-sub PAGE 0 (since D-SUB2RETIRE step 2e, 2026-11-04;
 ; zerobas-sub2's page 0 before that): the file-channel STATEMENTS OPEN, CLOSE,
 ; MERGE and MAXFILES (D-P0CB slice C1, docs/spec-sub2-p0cb.md §5 and §7). Moved out

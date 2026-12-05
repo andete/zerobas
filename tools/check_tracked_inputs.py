@@ -12,7 +12,7 @@ open patch`). Nothing in the battery compared the tree with what a clone gets.
 
 What it checks, against `git ls-files`:
   1. every patch in tools/build_repacked_cbios.py's PATCHES is tracked;
-  2. every `include "X"` in a TRACKED .asm / .inc under basic/ sub/ sub2/ disk/ tape/
+  2. every `include "X"` in a TRACKED .asm / .inc under basic/ sub/ disk/ tape/
      names a tracked file (X resolved from the repo root, as pasmo is run, beside the
      including file, or under sub/ -- the Makefile assembles both sub ROMs with
      `pasmo -I sub`). An include of build/ or derived/ output is skipped:
@@ -31,7 +31,7 @@ import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DIRS = ("basic", "sub", "sub2", "disk", "tape")
+DIRS = ("basic", "sub", "disk", "tape")
 INCLUDE = re.compile(r'^\s*include\s+"([^"]+)"', re.IGNORECASE)
 GENERATED = ("build/", "derived/")
 

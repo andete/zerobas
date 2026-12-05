@@ -1,8 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, moved out of basic/cload.asm; the cassette format is the MSX2
+; Technical Handbook's (see cload.asm). No disassembly.
 ; tapeprog.asm -- the tape program reader of CLOAD, CLOAD?, LOAD "CAS:" and RUN "CAS:"
 ; (sub-ROM page 1; docs/spec-sub2-p0cb.md §5). Called by ls_cload / ls_load / ls_run
-; (sub2/loadsave.asm) once the statement is parsed.
+; (sub/loadsave.asm) once the statement is parsed.
 ;
 ; do_tape_prog finds the file, dispatches on its id ($D3 tokenised here, $EA ASCII to
 ; main's cas_ascii_load) and copies or compares the program image line by line.

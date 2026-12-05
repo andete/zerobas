@@ -53,7 +53,7 @@ cursor_tenant:
                 ld      de,(T32CGP)
 ct_geom:
                 push    de                  ; [cgp]
-                call    ek_getcsr           ; B = CSRY, C = CSRX (sub2/edctrl.asm)
+                call    ek_getcsr           ; B = CSRY, C = CSRX (sub/edctrl.asm)
                 call    rl_vaddr            ; HL = NAMBAS + (row-1)*pitch + border +
                                             ; (col-1) -- the cell the line editor
                                             ; reads (basic/edscreen.asm; clobbers

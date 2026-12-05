@@ -211,7 +211,7 @@ Two items concern `LOAD`:
 ## Where it lives
 
 - `ls_load` and `ls_pcr_load` (the `,R` tail) in
-  [sub2/loadsave.asm](../../sub2/loadsave.asm), in the sub-ROM's page 1
+  [sub/loadsave.asm](../../sub/loadsave.asm), in the sub-ROM's page 1
   since 2026-11-03 (the second sub-ROM's page 0 from 2026-10-21; main's `ex_load` hands it over): the name, the device, the
   tail, and what happens after the load (back to the prompt, or `RUN`).
 - Main ROM, called back from there: `disk_prog_load` in
@@ -219,7 +219,7 @@ Two items concern `LOAD`:
   an ASCII file goes through `ascii_load`, which tokenises each line as if it
   were typed; an ASCII tape goes through `cas_ascii_load`, whose tape reading
   runs entirely in main. A tokenised tape is read by `do_tape_prog` in
-  [sub2/tapeprog.asm](../../sub2/tapeprog.asm), in the sub-ROM's page 1 since
+  [sub/tapeprog.asm](../../sub/tapeprog.asm), in the sub-ROM's page 1 since
   2026-11-03 (the second sub-ROM's from 2026-10-24), calling main's `TAPIN` for each byte.
 - Disk ROM: `hk_dpload` in [disk/kernel.asm](../../disk/kernel.asm) mounts the
   disk and finds the file; `hdl_direct` in

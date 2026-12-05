@@ -1383,7 +1383,7 @@ err_mem         equ     err_mem_arr
 ; --- DELETE / RENUM / AUTO: zerobas-sub2 page 0 (D-P0CB, 2026-10-24) -----------
 ; The three editor verbs' STATEMENT halves -- ex_delete's marshalling head (a pin
 ; refill in basic/field.asm until then), ex_renum whole (its report loop
-; included) and ex_auto's argument head -- are sub2/pgmedit.asm's, reached through
+; included) and ex_auto's argument head -- are sub/pgmedit.asm's, reached through
 ; the shared `ld c,a` byte in front of ex_sub2 (below; their stmt_table labels sit
 ; on it). Their contracts, the measured R-D* / R-RN* / R-AU* rules and the history
 ; travelled with the code; docs/spec-basic-delete.md and spec-basic-editverb.md
@@ -1399,7 +1399,7 @@ err_mem         equ     err_mem_arr
 
 ; --- exa_loop: AUTO's modal loop, a CONTINUATION (D-EDITVERB) -------------------
 ; docs/spec-basic-editverb.md §3.3, measured in
-; docs/editverb-msx1-characterization.md §3. Entered from sub2's pe_auto (sub2/
+; docs/editverb-msx1-characterization.md §3. Entered from pe_auto (sub/
 ; pgmedit.asm) through exs_tail, with AU_NUM / AU_INC parsed (le_auto) and RL_AUTO
 ; = 1; HL is not read. The loop is here because it drives read_line,
 ; dispatch_line, find_line_bc, list_num and CHPUT -- and blocks on the keyboard.
@@ -3507,7 +3507,7 @@ oe_reraise:
 ; ISR side -- never left.
 ; --- OPEN / CLOSE / MERGE / MAXFILES: a sub-ROM page-0 tenant (D-P0CB slice C1) --
 ; ~1 KB of basic/files.asm (and OPEN "GRP:"'s arm, basic/grpdev.asm) is
-; sub2/filestmt.asm's since 2026-10-21. The four stmt_table rows land on ONE byte:
+; sub/filestmt.asm's since 2026-10-21. The four stmt_table rows land on ONE byte:
 ; exec_stmt enters every handler with A = its token (tests/test_stmt_dispatch.py
 ; asserts it), so `ld c,a` hands the token over and file_tenant dispatches on
 ; it. 🏗️ D-SUB2RETIRE step 2e (2026-11-04): file_tenant is zerobas-sub's PAGE-0
@@ -3517,7 +3517,7 @@ oe_reraise:
 ; disk_error / load_error, which print and RETURN to the statement's caller --
 ; which is why they are continuations, never p0cb calls.
 ; --- and SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD (D-P0CB slice C2) ----------
-; Their parse and their end-of-statement decisions are sub2/loadsave.asm's since
+; Their parse and their end-of-statement decisions are sub/loadsave.asm's since
 ; 2026-10-21 (from basic/save.asm, cload.asm, bload.asm). 🏗️ D-SUB2RETIRE (the p1cb
 ; slice, 2026-11-03): that file -- with the tape reader it calls -- is zerobas-sub's
 ; PAGE-1 tenant SUBROM_IDX_LOADSAVE now, calling main back through p1cb, so the six
@@ -3530,7 +3530,7 @@ oe_reraise:
 ; own `ret`).
 ; --- and SCREEN / COLOR / WIDTH / KEY (D-P0CB slice D, 2026-10-24) -------------
 ; basic/screen.asm's four handlers (and SCREEN's sprite-size arms from
-; graphics.asm, COLOR's helpers from main's low region) are sub2/scrstmt.asm's.
+; graphics.asm, COLOR's helpers from main's low region) are sub/scrstmt.asm's.
 ; 🏗️ D-SUB2RETIRE step 2d (2026-11-04): that file -- with pgmedit.asm behind it --
 ; is zerobas-sub's PAGE-1 tenant SUBROM_IDX_SCRSTMT now, calling main back
 ; through p1cb, so their seven rows land on their own `ld c,a` in front of a
@@ -3540,7 +3540,7 @@ oe_reraise:
 ; (the keystr tenant's inline-byte call) and the continuation key_drain (KEY
 ; LIST's print loop, off the tenant's frame).
 ; --- and DELETE / AUTO / RENUM (D-P0CB, 2026-10-24) -----------------------------
-; Their statement halves are sub2/pgmedit.asm's (scr_tenant forwards the token);
+; Their statement halves are sub/pgmedit.asm's (scr_tenant forwards the token);
 ; the engines stay the sub ROM's lineedit tenant, through le_call_op. AUTO's modal
 ; loop stays here as the continuation exa_loop (above), off the tenant's frame.
 ex_save:
@@ -3576,8 +3576,8 @@ exs_tail:
                 jp      c,subrom_absent_error
                 push    de
                 ; DE = the tenant's continuation: every `ld de,p0_X / ret` exit of
-                ; file_tenant (sub2/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
-                ; (sub2/loadsave.asm + tapeprog.asm) and of scr_tenant (sub2/scrstmt.asm +
+                ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
+                ; (sub/loadsave.asm + tapeprog.asm) and of scr_tenant (sub/scrstmt.asm +
                 ; pgmedit.asm) -- all three in sub.sym since D-SUB2RETIRE 2e / 2a / 2d;
                 ; ex_key_stmt is scr_key's KEY(n) exit (basic/trapstmt.asm, D-SUB2RETIRE 2c)
                 ; z80flow: targets exec_stmt run_prog_top end_line_end bp_ret bload_cont key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt

@@ -6,7 +6,7 @@
 ; zerobas-sub page-1 index 29 (SUBROM_IDX_GRPPRT), reached from main's pchar
 ; (basic/grpdev.asm pch_grp) through subrom_call. It was the FIRST tenant of the
 ; second sub ROM (D-SUB2 stage d), sub2 page-1 index 1, until D-SUB2RETIRE
-; (2026-11-03) moved it here; the file keeps its sub2/ path.
+; (2026-11-03) moved it here.
 ;   in:  E = the byte. Main has already refused SCREEN 0/1 (ERR 5).
 ;   out: nothing; GRPACX/GRPACY moved. Clobbers everything (it is a CALSLT).
 ;

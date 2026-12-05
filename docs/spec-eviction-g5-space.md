@@ -20,9 +20,9 @@ the hard gate).
 
 ## Why it's clean (non-straddle) — VERIFIED
 - **Single entry** `cas_open_match`. `cas_skip_data` (the block's other label) is
-  called only from *inside* the block (`com_miss` skip branch, sub2/tapeprog.asm `ctp_data_tokenised`). No
+  called only from *inside* the block (`com_miss` skip branch, sub/tapeprog.asm `ctp_data_tokenised`). No
   external ref into any `com_*`/`csd_*` internal label (grep-confirmed).
-- **3 call sites, all resident & unchanged:** `do_tape_prog` (sub2/tapeprog.asm `ctp_body`),
+- **3 call sites, all resident & unchanged:** `do_tape_prog` (sub/tapeprog.asm `ctp_body`),
   `merge_cas` (basic/files.asm@4c2831f:496), `oo_dev_cas` (basic/files.asm@4c2831f:1530). They call a **resident
   stub** at the same `cas_open_match` label (~17–20 B, modeled on the landed
   `relink` shim): `ld ix,ENTRY / call subrom_call / jp c,<absent> / ld a,(STATUS) /

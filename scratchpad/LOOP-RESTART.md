@@ -554,7 +554,7 @@ verdict moves with ANY timing change -- never read one title's move as a fix's e
    COLOR / KEY slower, T5 paused). ➡️ D-P0CB's next: the tape loop (~230 B) -- the TAPIN
    study (2026-10-24) found ~1300-1700 T of per-byte slack at the .cas rate, the move would
    spend ~300 T; the 2400-baud WAV the VG-8020 writes holds >= 160 passes -- the move is
-   timing-safe -- MOVED 2026-10-24 (sub2/tapeprog.asm, 317 B of main, +136 T per byte, the
+   timing-safe -- MOVED 2026-10-24 (sub/tapeprog.asm, 317 B of main, +136 T per byte, the
    collection unchanged); slice E (DELETE / RENUM / AUTO's head, 88 B) done. D-ROMSIZE (2)-(4) WAIT (Joost
    10-21: the sub ROM has room; only main bytes pay now).
 

@@ -711,7 +711,7 @@
                         AND SCREEN 1: each font pixel a 4x4 block at (GRPACX/4, GRPACY/4), set
                         pixels in FORCLR, unset ones untouched (over $99), advance and CR 32
                         ([`grpprt3_run2.out`](../../scratchpad/grpprt3_run2.out) .. [`grpprt3_run4.out`](../../scratchpad/grpprt3_run4.out)) -- which is BASIC's own PRINT #-to-GRP:
-                        tenant exactly (sub2/grpprt.asm, D-OPENGRP). ➡️ $008D now jumps to an 18 B
+                        tenant exactly (sub/grpprt.asm, D-OPENGRP). ➡️ $008D now jumps to an 18 B
                         stub (basic/biosfnk.asm, the crt_rows pad, 71 -> 53 B, read 2026-11-12) that calls that tenant,
                         byte in E, registers kept. After ([`grpprt3_run5.out`](../../scratchpad/grpprt3_run5.out)): GRPACX / GRPACY /
                         registers SAME in SCREEN 1, 2 and 3; the glyph bytes differ only by the font

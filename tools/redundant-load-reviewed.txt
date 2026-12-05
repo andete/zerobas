@@ -25,6 +25,7 @@
 #                    flag), so the load is the caller's first sight of (ptr).
 
 fch_modes_ptr    POINTER  returns HL = FCH_MODES + A; the load reads the mode byte
+fs_modes_e       POINTER  `ld a,e` then a tail jump to fch_modes_ptr: returns HL = FCH_MODES + E (sub/filestmt.asm); the load reads the mode byte (2026-12-05, seen once sub2/ moved into sub/)
 name_cmp         POINTER  on a MATCH (Z) returns HL = the directory entry + 11, the attribute byte -- name_cmp walks all 11 name bytes; the load reads it (disk/kernel.asm hkc_resolve, D-COPYALL 2026-11-06)
 pu_deref_body    POINTER  returns HL = RVDESC / the body pointer it just built
 pnt_digstart     POINTER  returns HL = PU_NUM, or PU_NUM+1 past a `-` (sub/punum.asm); the load reads the first digit (2026-10-29, D-PUNEGLEAD)
@@ -115,4 +116,4 @@ dout_blk         POINTER  returns HL = the channel block's +0, the mode byte (di
 din_held         POINTER  returns HL = the channel block's +3, the read-ahead byte (disk/fat.asm, D-COPYSLOW step 1a slice 4); din_peek's load reads it (2026-11-28)
 fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FAT_IMG + cluster * 3/2; basic/fat-prim-body.inc, D-COPYSLOW step 3 S1), A = the cluster's low byte rotated right (rra), not the entry; fat_next_cluster's load reads the entry (2026-12-01, found red at S1 by step 3 S2)
 gfx_neg16_de     CLOBBER  returns DE := -DE built through A (sub/graphics.asm); A is left as the negated high byte, so the load reloads the octant flags (2026-11-03, sub D-REREAD batch 2)
-ek_hladd         POINTER  returns HL += A (sub2/edctrl.asm, now in the sub ROM page 1); A = the new L, so the load reads the LINTTB byte HL points at (2026-11-03, sub D-REREAD batch 3)
+ek_hladd         POINTER  returns HL += A (sub/edctrl.asm, now in the sub ROM page 1); A = the new L, so the load reads the LINTTB byte HL points at (2026-11-03, sub D-REREAD batch 3)

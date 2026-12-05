@@ -25,7 +25,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES = {   # name: (pasmo args, the build's image, source trees)
     "main": (["--bin", "basic/main.asm"], "build/basic-full.bin", ("basic",)),
-    "sub": (["-I", "sub", "--bin", "sub/sub.asm"], "build/sub.rom", ("sub", "sub2", "basic")),
+    "sub": (["-I", "sub", "--bin", "sub/sub.asm"], "build/sub.rom", ("sub", "basic")),
     "disk": (["-I", "disk", "--bin", "disk/disk.asm"], "build/disk.rom", ("disk", "basic")),
 }
 # address windows where a $00 pad is NOT room (tools/check_disk_walls.py DEAD_LO / DEAD_HI): the disk ROM's FDC

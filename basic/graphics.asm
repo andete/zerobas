@@ -1214,7 +1214,7 @@ spr_tenant:
 
 ; --- SCREEN's sprite-size argument (D-G7-2): spr_mode_save / spr_mode_restore /
 ; spr_extra_arg / sea_click were here, called only by SCREEN. D-P0CB slice D
-; (2026-10-24) moved them with SCREEN into zerobas-sub2 (sub2/scrstmt.asm,
+; (2026-10-24) moved them with SCREEN into zerobas-sub2 (sub/scrstmt.asm,
 ; scs_mode_save / scs_mode_restore / scs_extra_arg / scs_click); they reach
 ; spr_tenant above through p0cb. Their history is this file's before that slice.
 

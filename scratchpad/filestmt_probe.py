@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-P0CB slice C1 (2026-10-21): OPEN / CLOSE / MERGE / MAXFILES moved from main
-into zerobas-sub2 page 0 (sub2/filestmt.asm). Each statement's answers against the
+into zerobas-sub2 page 0 (sub/filestmt.asm). Each statement's answers against the
 CF-3300, each row under ON ERROR GOTO (basic_probe_deffn's frame: ERR and ERL), with
 a /tmp copy of disk/test720.dsk per case (the harness boots with the drive empty).
 The suites cover much of this; this probe is the slice's own witness and its knives'.

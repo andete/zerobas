@@ -9,7 +9,7 @@ every cut, and an unbuilt cut is refused.
 import hashlib, os, subprocess, sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(REPO)
-PATH = "sub2/loadsave.asm"
+PATH = "sub/loadsave.asm"
 KNIVES = [("K-L", "jp      z,lsv_lpt", '"LPT:"'), ("K-C", "jp      z,lsv_crt", '"CRT:"'),
           ("K-G", "jp      z,lsv_grp", '"GRP:"')]
 

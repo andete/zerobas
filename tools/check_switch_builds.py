@@ -70,10 +70,10 @@ PASMO = "pasmo"
 # is a scope that has chosen its own denominator.
 SWITCHES = {
     "G6_RESIDENT": ("basic",),
-    "G7_RESIDENT": ("basic",),
+    "G7_RESIDENT": ("basic", "sub"),
     "G8_RESIDENT": ("basic",),
     "I1_RESIDENT": ("basic",),
-    "TRAPS_T3": ("basic",),
+    "TRAPS_T3": ("basic", "sub"),
     "TRAPS_T4": ("basic",),
     "CLEARPOOL": ("basic", "sub"),
 }

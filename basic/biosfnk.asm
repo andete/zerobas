@@ -16,7 +16,7 @@
 ; (scratchpad/biossweep_fnk.out): ERAFNK sets CNSDFG ($F3DE) to 0 and blanks the
 ; function-key row; DSPFNK sets it to $FF and paints the row; in a graphics mode
 ; only the cells change (VRAM untouched). HL / BC kept here (the VG-8020 keeps HL).
-; This is the work BASIC's KEY OFF / KEY ON did after the stub returned (sub2/
+; This is the work BASIC's KEY OFF / KEY ON did after the stub returned (sub/
 ; scrstmt.asm, which now only calls the BIOS): CRTCNT = 24 + A, so 24 / 23.
 ; ⚠️ The VG-8020 leaves CRTCNT 24 after DSPFNK too -- it protects the key row
 ; through CNSDFG, and its BASIC holds 24 under KEY ON (biossweep_crt.out); zerobas's

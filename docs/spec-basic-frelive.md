@@ -60,7 +60,7 @@ reference's depth **at the call**:
    where it called `sh_go` — the same 3 bytes, so nothing ahead of the pins
    moved. `fre_go` is `sh_go` untouched for `FRE("")` (op 15). For `FRE(n)`
    (op 17) it calls the page-1 tenant `frelive_tenant`
-   ([sub2/frelive.asm](../sub2/frelive.asm)) with
+   ([sub/frelive.asm](../sub/frelive.asm)) with
    **the mark** — the evaluator's cursor one past this `FRE`'s own `)` — and the
    address of a result word on its stack, and subtracts what comes back (never
    below 0; without the sub ROM the word stays 0). The tenant was zerobas-sub2's

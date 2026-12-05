@@ -7,7 +7,7 @@
 ;   CLS                                     clear the screen
 ;
 ; 🚚 D-P0CB slice D (2026-10-24): SCREEN, COLOR, WIDTH and KEY (OFF / ON / LIST /
-; n,"text") are zerobas-sub2's now -- sub2/scrstmt.asm, page 0, reached through
+; n,"text") are zerobas-sub2's now -- sub/scrstmt.asm, page 0, reached through
 ; ONE CALSLT per statement (main's four stmt_table rows land on ex_open's shared
 ; `ld c,a` byte in front of ex_sub2, basic/program.asm) and calling main back
 ; through p0cb (docs/spec-sub2-p0cb.md). Their history is this file's before that
@@ -71,7 +71,7 @@ key_repaint:
                 ld      (CRTCNT),a          ; (crt_rows), as on the VG-8020
                 ld      a,KEYOP_FNKPAINT
 ; key_op -- the keystr tenant (sub/keystr.asm) with A = the op (KEYOP_*), KEYARG
-; set here; preserves HL and IX. sub2's KEY ON / KEY OFF (sub2/scrstmt.asm) call
+; set here; preserves HL and IX. sub2's KEY ON / KEY OFF (sub/scrstmt.asm) call
 ; it through p0cb to paint / blank the line once they have set CNSDFG and CRTCNT
 ; (D-FNKLINE). A name on key_repaint's existing tail: 0 B.
 key_op:
@@ -85,7 +85,7 @@ key_op:
                 ret
 
 ; --- key_drain: KEY LIST / KEY n,"text"'s CONTINUATION (D-P0CB slice D) ---------
-; sub2's scr_key (sub2/scrstmt.asm) parses and sets KEYARG (255 = LIST, else the
+; sub2's scr_key (sub/scrstmt.asm) parses and sets KEYARG (255 = LIST, else the
 ; key number, with the text staged in STRSCR), then returns this address in DE;
 ; exs_tail jumps here with HL = the cursor and the stack as the statement entered.
 ; The keystr tenant leaves its render window printable after EVERY op -- KEY

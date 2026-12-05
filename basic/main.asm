@@ -182,7 +182,7 @@ mxf_require_end:
 
 ; (clr_eval / clr_prep / clr_commit -- COLOR's component check and its D-PARTIAL
 ; shadow pair -- stood here, 33 B of the low region, until D-P0CB slice D
-; (2026-10-24) moved COLOR into zerobas-sub2: sub2/scrstmt.asm scc_eval and
+; (2026-10-24) moved COLOR into zerobas-sub2: sub/scrstmt.asm scc_eval and
 ; scr_color / scc_apply's inline copies. Their history is this file's before it.)
 
 ; From in front of the $3297 pin (D-BIOSINT, 2026-10-17): the repacked C-BIOS
@@ -207,7 +207,7 @@ flt_neg:
 ; seven callers are -- only changes call targets.
                 include "basic/cascut-body.inc"     ; cas_capture_cut, cas_name_cut
 ; (tape_parse_cut -- SAVE"CAS:" / BSAVE"CAS:"'s tape_parse_name + the cut: MOVED
-; to sub2/loadsave.asm's ls_tape_parse_cut, D-P0CB slice C2, which calls
+; to sub/loadsave.asm's ls_tape_parse_cut, D-P0CB slice C2, which calls
 ; cas_name_cut here back through p0cb.)
 
 ; ===========================================================================
@@ -558,7 +558,7 @@ __MEAS_LOW_END:
 ; Keyboard line editor + read/eval loop (defines `repl`, `print_string`).
                 include "basic/repl.asm"
                 ; basic/edctrl.asm (D-EDCTRL's CTRL keys) moved to zerobas-sub2 on
-                ; 2026-10-12 (D-EDCARVE): sub2/edctrl.asm, reached from rl_get.
+                ; 2026-10-12 (D-EDCARVE): sub/edctrl.asm, reached from rl_get.
 
 ; Integer variable store (defines `var_get`, `var_set`, `clear_vars`) + the
 ; minimal string-variable store (defines `str_find`, `str_get_key`,
@@ -599,7 +599,7 @@ __MEAS_LOW_END:
 
 ; CLS and the function-key-line helpers (ex_cls, key_repaint, key_op, key_drain);
 ; SCREEN / COLOR / WIDTH / KEY are zerobas-sub2's since D-P0CB slice D
-; (sub2/scrstmt.asm; their entry labels are in basic/program.asm).
+; (sub/scrstmt.asm; their entry labels are in basic/program.asm).
                 include "basic/screen.asm"
 
 
@@ -657,18 +657,18 @@ __MEAS_LOW_END:
                 include "basic/catalias.asm"    ; D-CATALIAS: V$=V$+X's variable slot
 
 ; BLOAD's main half: the ,R handoff (load_handoff) and the sub-ROM call
-; (bload_sub); the statement's parse is sub2/loadsave.asm's (D-P0CB slice C2).
+; (bload_sub); the statement's parse is sub/loadsave.asm's (D-P0CB slice C2).
 ; INPUT, promoted from the low region (D-SETCLAST, 2026-11-19): into the $6CF3 pin's pad.
                 include "basic/input.asm"
                 include "basic/bload.asm"
 
 ; The program loaders (do_tape_prog, disk_prog_load) and RUN's bare / <line>
-; arms (do_run); the CLOAD / LOAD statements are sub2/loadsave.asm's. Reuses bload.asm's `load_error` / `dev_cas` and program.asm's
+; arms (do_run); the CLOAD / LOAD statements are sub/loadsave.asm's. Reuses bload.asm's `load_error` / `dev_cas` and program.asm's
 ; `relink` / `new_prog`, so it follows bload.asm in the include order.
                 include "basic/cload.asm"
 
 ; The tape writers SAVE / BSAVE / CSAVE / OPEN "CAS:" share (cas_write_ea_header,
-; cas_wbyte, ...) and sv_tenant; the statements are sub2/loadsave.asm's. Reuses bload.asm's `load_error` / `dev_cas` /
+; cas_wbyte, ...) and sv_tenant; the statements are sub/loadsave.asm's. Reuses bload.asm's `load_error` / `dev_cas` /
 ; `parse_disk_fcb` and the fat.asm engine and expr.asm's `eval`, so it follows them.
                 include "basic/save.asm"
 
@@ -794,7 +794,7 @@ __MEAS_LOW_END:
 ; whatever its evaluator holds open when FRE runs -- a `(`, a pending operator
 ; with its left operand, a function, a subscript -- is missing from it; zerobas's
 ; value is fixed against the control pool's frontier. So FRE(n) asks the sub-ROM's
-; page-1 frelive_tenant (sub2/frelive.asm; zerobas-sub2's until D-SUB2RETIRE)
+; page-1 frelive_tenant (sub/frelive.asm; zerobas-sub2's until D-SUB2RETIRE)
 ; what the reference holds HERE: it re-scans the current statement (SAVTXT) up to this FRE's own `)` and sums the measured costs
 ; (docs/spec-basic-frelive.md; scratchpad/freshape_run3.out), plus the
 ; statement's base -- 18 B below the fixed value in a LET, 14 in a PRINT or an IF

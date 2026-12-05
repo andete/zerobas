@@ -383,7 +383,7 @@ def _forward(lines, i, labels, hops=4, limit=40):
 def _ix_reaches_callback(lines, i, labels):
     """(b) the IX loaded at line i is the one a p0cb / p1cb transfer consumes:
     one is reached on the forward path before IX is overwritten. `push ix` /
-    `pop ix` nest (sub2/filestmt.asm's focas_buf calls p0cb once in between
+    `pop ix` nest (sub/filestmt.asm's focas_buf calls p0cb once in between
     with a different IX, then once with this one)."""
     depth = 0
     for _, code in _forward(lines, i, labels):

@@ -16,13 +16,12 @@
 ; page 0, sub_p1_table at $4010 in page 1). Each tenant is its own source file,
 ; included in the page it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, lrsetst, deffn, keystr, sub2/filestmt, plus the
+;           graphics, readdata, lrsetst, deffn, keystr, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, fatprim, playparse, lineedit, casmatch, title, fcbname,
 ;           circleparse, bload, save, errmsg, lineno, punum, readline, cursor,
-;           the sub2/ files (grpprt, edctrl, frelive, loadsave, tapeprog,
-;           scrstmt, pgmedit), beep, paintbios and loadwalk.
+;           grpprt, edctrl, frelive, loadsave, tapeprog, scrstmt, pgmedit, beep, paintbios and loadwalk.
 ; Besides the tenants this file holds the page-0 interrupt entry (sub_isr), the
 ; two call-backs into the main ROM (p0cb, p1cb), a boot-gate PING in each page, an
 ; interrupt self-test tenant, and the pads that fill both pages to the 32 KB end.
@@ -272,7 +271,7 @@ sub_p0_table:
                                                 ;   pchar/print_crlf are page 1.
                 jp      file_tenant             ; index 19 (SUBROM_IDX_FILESTMT): OPEN /
                                                 ;   CLOSE / MERGE / MAXFILES by token
-                                                ;   (sub2/filestmt.asm, D-P0CB slice
+                                                ;   (sub/filestmt.asm, D-P0CB slice
                                                 ;   C1), main's ex_file. Calls main
                                                 ;   back through p0cb (below). From
                                                 ;   zerobas-sub2's page-0 index 3 with
@@ -444,7 +443,7 @@ p0cb:
                 and     $FC                 ; page 0 := slot 0, main
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
 ; --- OPEN / CLOSE / MERGE / MAXFILES (index 19, D-SUB2RETIRE step 2e) ---------
-                include "sub2/filestmt.asm"
+                include "sub/filestmt.asm"
 
 ; --- sub-local is_letter (byte-identical own-design clone) ------------------
 ; The resident copy stays in the main ROM (basic/interp.asm) for the rest of the
@@ -768,24 +767,24 @@ sub_p1_table:
                                                 ;   hk_chin since S10.C.
                 jp      grpprt_tenant           ; index 29 (SUBROM_IDX_GRPPRT): one
                                                 ;   byte of PRINT # to OPEN "GRP:"
-                                                ;   (D-OPENGRP; sub2/grpprt.asm).
+                                                ;   (D-OPENGRP; sub/grpprt.asm).
                                                 ;   From zerobas-sub2 (D-SUB2RETIRE).
                 jp      edctrl_tenant           ; index 30 (SUBROM_IDX_EDCTRL): the
                                                 ;   editor's CTRL-B/E/F/N/U (D-EDCTRL;
-                                                ;   sub2/edctrl.asm). From sub2.
+                                                ;   sub/edctrl.asm). From sub2.
                 jp      frelive_tenant          ; index 31 (SUBROM_IDX_FRELIVE): FRE(n)'s
                                                 ;   live-stack depth (D-FREPLUS14;
-                                                ;   sub2/frelive.asm). From sub2.
+                                                ;   sub/frelive.asm). From sub2.
                 jp      ls_tenant               ; index 32 (SUBROM_IDX_LOADSAVE): SAVE /
                                                 ;   CSAVE / BSAVE / LOAD / CLOAD / BLOAD /
                                                 ;   RUN <name> (D-P0CB slice C2;
-                                                ;   sub2/loadsave.asm + tapeprog.asm),
+                                                ;   sub/loadsave.asm + tapeprog.asm),
                                                 ;   C = the token. From sub2's page 0
                                                 ;   (D-SUB2RETIRE, the p1cb slice).
                 jp      scr_tenant              ; index 33 (SUBROM_IDX_SCRSTMT): SCREEN /
                                                 ;   COLOR / WIDTH / KEY (D-P0CB slice D;
-                                                ;   sub2/scrstmt.asm) and DELETE / AUTO /
-                                                ;   RENUM (sub2/pgmedit.asm), C = the
+                                                ;   sub/scrstmt.asm) and DELETE / AUTO /
+                                                ;   RENUM (sub/pgmedit.asm), C = the
                                                 ;   token. From sub2's page 0
                                                 ;   (D-SUB2RETIRE step 2d).
                 jp      beep_tenant             ; index 34 (SUBROM_IDX_BEEP): the BEEP
@@ -823,7 +822,7 @@ sub_p1_ping:
 ; sub.rom) forces a regen, and `make subrom-abi-check` is a standing strong
 ; consistency gate (re-diffs the shipped sub.rom against a fresh regen).
                 include "basic-resident-abi.inc"
-; D-SUB2RETIRE step 2e: sub2/filestmt.asm (page 0, index 19) CALLS these main
+; D-SUB2RETIRE step 2e: sub/filestmt.asm (page 0, index 19) CALLS these main
 ; routines DIRECTLY, not through p0cb, because main's page 1 is mapped under a
 ; page-0 tenant and each is a page-1 leaf (dev_cmp -> upcase; fch_modes_ptr).
 ; Here, not in that file: the p0_ names are forward references in page 0.
@@ -1009,9 +1008,9 @@ sub_p1_ping:
 ; whole (indexes 29-31). Their callees are main-LOW (rl_vpeek / rl_vpoke /
 ; rl_lastrow, basic-resident-abi.inc above), work-area RAM and BIOS -- all
 ; visible from this island exactly as from sub2's.
-                include "sub2/grpprt.asm"
-                include "sub2/edctrl.asm"
-                include "sub2/frelive.asm"
+                include "sub/grpprt.asm"
+                include "sub/edctrl.asm"
+                include "sub/frelive.asm"
 
 ; --- p1cb (D-SUB2RETIRE, 2026-11-03): the call back into MAIN from this page ----
 ; sub2/p0cb.asm's twin (that file went with sub2, step 2f; this ROM's page-0
@@ -1051,16 +1050,16 @@ p1cb:
                 jp      CLPRIM              ; ...whose `ret` returns to OUR caller
 ; ls_tenant (index 32): SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>,
 ; and do_tape_prog, the tape program reader they call (D-SUB2RETIRE, the p1cb
-; slice: both from zerobas-sub2's page 0, their files keep the sub2/ path). Every
+; slice: both from zerobas-sub2's page 0). Every
 ; call back into main is p1cb's (above).
-                include "sub2/loadsave.asm"
-                include "sub2/tapeprog.asm"
+                include "sub/loadsave.asm"
+                include "sub/tapeprog.asm"
 ; scr_tenant (index 33): SCREEN / COLOR / WIDTH / KEY, with DELETE / AUTO / RENUM
 ; behind it, and beep_tenant (index 34): BEEP's body (D-SUB2RETIRE step 2d, all
 ; three from zerobas-sub2's page 0; the files keep their paths). Calls back into
 ; main are p1cb's; the shared statement tails are loadsave.asm's ls_*.
-                include "sub2/scrstmt.asm"
-                include "sub2/pgmedit.asm"
+                include "sub/scrstmt.asm"
+                include "sub/pgmedit.asm"
                 include "beep.asm"
                 include "paintbios.asm"         ; D-BIOSRUNG: PNTINI / SCANR / SCANL
                 include "loadwalk.asm"          ; D-FOREIGNBASIC step 3: LOAD's line walk

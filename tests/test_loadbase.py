@@ -15,7 +15,7 @@ Rows, each on images SAVEd from $8001 and from $C001:
   * tok_payload against the format table, all 256 byte values (the tape
     reader's copy: zerobas-sub's page 1, shared with the tape file skip, since
     D-SUB2RETIRE moved the reader out of zerobas-sub2 page 0);
-  * CLOAD / LOAD's tape loop (sub2/tapeprog.asm ctp_line, assembled into the sub
+  * CLOAD / LOAD's tape loop (sub/tapeprog.asm ctp_line, assembled into the sub
     ROM's page 1), TAPIN served by the test;
   * the disk LOAD (disk/kernel.asm hk_dpload, then sub/loadwalk.asm lw_tenant), on test_hk_dpbload's FAT12 model;
   * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-sub): it must
@@ -136,7 +136,7 @@ def run():
         want = stored(base)
         tag = f"SAVEd from ${base:04X}" + (f", TXTTAB moved to ${at:04X}" if at != TXTBASE else "")
 
-        # --- CLOAD / LOAD: ctp_line (sub2/tapeprog.asm) -----------------------
+        # --- CLOAD / LOAD: ctp_line (sub/tapeprog.asm) -----------------------
         # The read ends at ctp_done, whose tail is main's load_commit_prog
         # through p1cb: trapped there, so CLPTR is what the loop left.
         m = Machine(MAIN_ROM, MAIN_SYM, rom_base=BASIC_BASE)

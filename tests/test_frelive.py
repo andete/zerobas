@@ -6,7 +6,7 @@ D-SUB2RETIRE, 2026-11-03), no emulator.
 FRE(n) reads what the VG-8020 reads in every expression shape (Joost,
 2026-10-16): the reference counts FRE(0) down to its LIVE stack, so whatever its
 evaluator holds open at the FRE costs free memory. main's fre_go
-(basic/main.asm) asks sub2/frelive.asm how much: it re-scans the current
+(basic/main.asm) asks sub/frelive.asm how much: it re-scans the current
 statement (SAVTXT) up to the FRE's own `)` (the mark) and returns the statement's
 base (18 B in a LET, 14 in a PRINT or an IF condition, 20 in a FOR) plus the
 reference's depth there. This test runs the tenant itself over statements

@@ -463,8 +463,8 @@ entry-table version byte for forward-compat, but S1 does not require one.)
 > arm of `try_sub_slot`, `make sub2-acceptance`, `check_sub_walls.py --sub2`, and
 > the 3-3 ROM in both repack machines and the user machines -- slot 3-3 is empty
 > again (D-2's map). `SUBSLOT2` ($FD0B since D-WSZERO) is kept in sysvars.inc,
-> unused, pending a RAM ruling. The tenant sources still under `sub2/` assemble
-> into this ROM (Makefile `SUB_PARTS`). The paragraph above is history.
+> unused, pending a RAM ruling. Its tenant sources now live in `sub/` and
+> assemble into this ROM (Makefile `SUB_PARTS`). The paragraph above is history.
 
 ## 4. Decisions to ratify (S1 sign-off)
 

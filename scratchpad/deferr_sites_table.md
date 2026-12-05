@@ -139,7 +139,7 @@ means a zerobas-sub page-1 tenant. **disk** means disk.rom.
   coercion overflow, or a syntax fault. CLEAR is then rejected, but the pool floor has
   moved (strheap_floor is *derived* from POOLSIZE). The fix is to evaluate and validate
   the second argument before storing POOLSIZE, or to store it last.
-  Sweep result: COLOR (sub2/scrstmt.asm) uses shadow cells and is safe. No other
+  Sweep result: COLOR (sub/scrstmt.asm) uses shadow cells and is safe. No other
   "store, eval, restore" site was found in basic/. The sub2 and disk tenants that call
   `eval` back through p0cb/calbak were **not** audited for held state.
 * **H2: the immediate helper must realise the pending code first.** `record_errline`

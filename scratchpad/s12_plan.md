@@ -54,7 +54,7 @@ user and lifetime (refs in `refs_compact.out`; "eval-reach." = runnable from ins
 | Bresenham CX..SDY 17 | gfx_draw_seg/bres_* (sub/graphics.asm:646-880): LINE, box, CIRCLE spokes/points, PAINT rows, **DRAW** | T (gfx_draw_seg runs a whole segment and returns, :646-656) | no | FN slots |
 | RN_PTR/RN_OLD 4 | ex_renum/ex_auto (basic/program.asm:1414,1476) → lineedit (sub/lineedit.asm:832-1004, 1175) | T within RENUM (round trips print only) | no | BUF |
 | PU_NUM 32, PU_DIG 32 | basic/printusing.asm:310-356 → punum / pusign / puemit tenants | T: written after the item's eval, consumed into DB_WIN before `print_string` (:353-355) | no | FN slots |
-| RL_* 7 | read_line basic/repl.asm:144-221, sub/readline.asm, sub2/edctrl.asm | T per line (re-set at rl_loop :157-162) | no | FN slots |
+| RL_* 7 | read_line basic/repl.asm:144-221, sub/readline.asm, sub/edctrl.asm | T per line (re-set at rl_loop :157-162) | no | FN slots |
 | PLN_NUM/PTR 4 | parse_lineno basic/program.asm:389-395, sole caller :94 (dispatch_line) | T | no | FN slots |
 | MRG_PTR 2 | ascii_read_lines basic/files.asm:2365-2400, mrg_storeline :2557 | T per line | no | FN slots |
 | SV_OP/SV_STAT 2 | sv_tenant basic/save.asm:793-803, save_tenant sub/save.asm:76-90 | T | no | FN slots |

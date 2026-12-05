@@ -73,9 +73,9 @@ sys.path.insert(0, os.path.join(ROOT, "scratchpad"))
 import knife_guard                                                # noqa: E402
 
 # D-P0CB slice D (2026-10-24): SCREEN's trailing arguments moved to sub2 --
-# spr_extra_arg / sea_bound are scs_extra_arg / scs_bound in sub2/scrstmt.asm.
+# spr_extra_arg / sea_bound are scs_extra_arg / scs_bound in sub/scrstmt.asm.
 # knife_guard hashes build/sub2.rom too, so a cut there cannot be inert unseen.
-SRC = os.path.join(ROOT, "sub2", "scrstmt.asm")
+SRC = os.path.join(ROOT, "sub", "scrstmt.asm")
 WATCH = ("t.b0", "t.b1", "t.b2", "t.b3", "a.sprbad", "a.spr", "a.sprslot1")
 
 # 🔴 EVERY CUT HERE IS THE SAME NUMBER OF BYTES AS WHAT IT REPLACES.

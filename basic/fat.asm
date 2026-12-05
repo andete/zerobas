@@ -194,7 +194,7 @@
 ; fatprim_op`, then the disposition read back from DISKOP_STATUS with HL / A
 ; reloaded from DISKOP_HL / DISKOP_A and Cy=1 on an error. Its last caller,
 ; OPEN's header stamp (oo_hdr_tail), moved to zerobas-sub2 page 0
-; (sub2/filestmt.asm fo_hdr_tail) and discarded all three outputs -- its tail is
+; (sub/filestmt.asm fo_hdr_tail) and discarded all three outputs -- its tail is
 ; `pop_exec` -- so the tenant calls fatprim_op through p0cb directly. The probes
 ; that cite the old error tail (disk_probe_fat_error_disposition.py) measure
 ; verbs that left it with S10.

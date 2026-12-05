@@ -1,10 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
+; CLEAN-ROOM: own code, moved out of basic/field.asm; the provenance stated there applies.
+; No disassembly.
 ; pgmedit.asm -- zerobas-sub PAGE 1: the STATEMENT halves of the program-editing
 ; verbs DELETE, RENUM and AUTO (D-P0CB, docs/spec-sub2-p0cb.md §5). In zerobas-sub2's
 ; page 0 from 2026-10-24 until D-SUB2RETIRE step 2d (2026-11-04) moved it, with
-; sub2/scrstmt.asm, to zerobas-sub's page 1 (SUBROM_IDX_SCRSTMT; the file keeps its
-; sub2/ path), calling main back through p1cb (docs/spec-sub2-p0cb.md §6). Moved out
+; sub/scrstmt.asm, to zerobas-sub's page 1 (SUBROM_IDX_SCRSTMT),
+; calling main back through p1cb (docs/spec-sub2-p0cb.md §6). Moved out
 ; of main page 1 on 2026-10-24: ex_delete's marshalling head (basic/field.asm, a pin
 ; refill in front of $72D4), ex_renum whole -- its report loop included -- and
 ; ex_auto's argument head (basic/program.asm).
@@ -30,7 +32,7 @@
 ;                    main at the statement's own SP, OFF this tenant's CALSLT
 ;                    frame (the D-BLOADSTK rule: nothing long runs nested here)
 ;
-; Entered through scr_tenant (sub2/scrstmt.asm, zerobas-sub page-1 index
+; Entered through scr_tenant (sub/scrstmt.asm, zerobas-sub page-1 index
 ; SUBROM_IDX_SCRSTMT), which forwards every token but its own four here. Main's
 ; three entry labels share ex_screen's ONE byte, `ld c,a` in front of ex_scr
 ; (basic/program.asm): exec_stmt hands a handler A = its token
@@ -41,7 +43,7 @@
 ; A raise reached through p1cb never returns (raise_error resets SP and runs
 ; main's error path with main's pages mapped), exactly as the `jp raise_error`
 ; it replaces never returned. ls_raise (A = the ERR code) and ls_end_line (the
-; end_line_end continuation) are sub2/loadsave.asm's (sub2/filestmt.asm's fs_*
+; end_line_end continuation) are sub/loadsave.asm's (sub/filestmt.asm's fs_*
 ; until step 2d: a page-1 tenant cannot reach sub2).
 ;
 ; 📏 STACK, counted from the statement's SP (S, ex_scr's entry). This tenant runs

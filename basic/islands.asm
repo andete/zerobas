@@ -165,7 +165,7 @@ rdslt_scan:
 ; disk.rom on 2026-10-04 -- four blocks, 41 B, now.)
 ; Same rules as the $0160 block: absolute `ld` readers only. `rn_in` became an
 ; equ alias of in_msg in basic/program.asm (both were " in ",0); since D-P0CB
-; (2026-10-24) it is sub2/pgmedit.asm's import p0_rn_in = in_msg.
+; (2026-10-24) it is sub/pgmedit.asm's import p0_rn_in = in_msg.
 ; rn_undefined -- MOVED to island 2 (D-CTRLKEYS, 2026-10-05): island 1 lost
 ; 23 B to the CTRL arm in C-BIOS's key_ascii. Same readers, same rules.
 ; fmt_menu_text WAS here (D-ISLDATA2) until space plan B-7 (C6-FORMAT,
@@ -325,7 +325,7 @@ prompt_text:
                 db      "ZB",13,10,0
 ; rn_undefined -- from island 1 (D-CTRLKEYS, 2026-10-05): pure data, absolute
 ; `ld` readers only, exactly as in its D-ISLDATA2 home. Its one reader is RENUM's
-; report in sub2/pgmedit.asm since D-P0CB (2026-10-24): an `ld hl,p0_rn_undefined`
+; report in sub/pgmedit.asm since D-P0CB (2026-10-24): an `ld hl,p0_rn_undefined`
 ; handed to main's print_string through p0cb, which maps this page back in.
 rn_undefined:   db      "Undefined line ",0
 
@@ -520,7 +520,7 @@ bsc_out:
 ; screen draws nothing and keeps GRPACX / GRPACY. CR is a line feed on the LOW bytes
 ; (R-GP-ACC). A, F, BC, DE, HL, IX, IY kept; interrupts on after a printable code, as they
 ; were after a control code (R-GP-KEEP / R-GP-EI). The font through CGPNT's slot (RDSLT).
-; BASIC's PRINT # to GRP: keeps its own tenant (sub2/grpprt.asm), measured at BASIC level.
+; BASIC's PRINT # to GRP: keeps its own tenant (sub/grpprt.asm), measured at BASIC level.
 BGP_RIGHTC      equ     $00FC
 BGP_TDOWNC      equ     $010B
 BGP_MAPXYC      equ     $0111

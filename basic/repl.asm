@@ -239,7 +239,7 @@ rl_get:
                                             ; harness's injector latch (latch-check) sees
                                             ; the same wait it always modelled
                 ; D-EDCTRL: CTRL-B/E/F/N/U, the sub-ROM page-1 edctrl_tenant
-                ; (sub2/edctrl.asm; zerobas-sub2's from D-EDCARVE 2026-10-12 until
+                ; (sub/edctrl.asm; zerobas-sub2's from D-EDCARVE 2026-10-12 until
                 ; D-SUB2RETIRE 2026-11-03). All five are below 22,
                 ; so every other key -- every printable one -- skips the crossing.
                 cp      22

@@ -34,7 +34,7 @@
       ✅ FIXED 2026-11-25 (the decimal half): sub/tkfloat.asm tkf_fetch -- the one place tk_float reads the source,
       for the tokeniser, READ and VAL alike -- skips TAB and LF as it skips a space (`cp ' '` kept last for its
       callers' flags), +8 B in the sub ROM's page 0, made room for by a jp -> jr carve there (2 -> 17 B free: 14 sites
-      in basic/tokenise.inc, sub/arrays.asm, sub/strheap.asm, sub/deffn.asm, sub2/filestmt.asm; tools/check_tenant_closure.py
+      in basic/tokenise.inc, sub/arrays.asm, sub/strheap.asm, sub/deffn.asm, sub/filestmt.asm; tools/check_tenant_closure.py
       learned that `jr p0cb` is the same IX-target transfer as `jp p0cb`, selftest arms B1j / B1n). Now SAME as the
       reference: READ of `1<TAB>2` / `1<LF>2` 12, `1E<TAB>2` 100, `VAL("1"+CHR$(9)+"2")` 12, and a LOADed
       `A=1<TAB>2` stored as `A=12` (scratchpad/AE_readtab_after.out, AE_readtab_load_after.out); VAL.md's R-VAL-SPACE

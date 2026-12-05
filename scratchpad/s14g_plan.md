@@ -319,7 +319,7 @@ only while PRDEST ≠ 0 within the statement that set it; the statement's item e
 only at STRSCR+0..8 (S14d); PRINT USING's cells (BUFTX), the render window ($F600+), TSV_PTR/CNT
 ($F5FA-$F5FC) are distinct bytes; INPUT / LINE INPUT / INPUT # staging that passes $F5FD are other
 statements that never read PRDEV; the CAS: sink buffers in the channel block (cload.asm:430), the
-GRP: sink (sub2/grpprt.asm) and LPTOUT touch no BUF (grep).
+GRP: sink (sub/grpprt.asm) and LPTOUT touch no BUF (grep).
 ```
 sysvars.inc:1774  PRDEST equ $F864 ; D-WSZERO S14g: PTRFIL's low byte -- nonzero while output goes to a
                                    ; device, the byte C-BIOS's ISFLIO tests; the high byte is never written (was $EF38)

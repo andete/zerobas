@@ -91,7 +91,7 @@ The cassette side handles the **tokenised** program format only:
 - `SAVE"CAS:name",A` is a documented `load_error` ([`basic/save.asm@d16ee5a:352`](../save.asm)) —
   the `,A` clause is explicitly rejected on the tape branch (`sav_is_cas`).
 - `CLOAD` / `LOAD"CAS:"` read only the tokenised format: `do_tape_prog`
-  ([`sub2/tapeprog.asm do_tape_prog`](../../sub2/tapeprog.asm)) requires header byte 0 == `BASIC_ID` (`$D3`) and
+  ([`sub/tapeprog.asm do_tape_prog`](../../sub/tapeprog.asm)) requires header byte 0 == `BASIC_ID` (`$D3`) and
   `load_error`s anything else — an `$EA` ASCII file cannot be loaded from tape at all.
 - There is **no** `MERGE"CAS:"` (MERGE is disk-only, [`basic/program.asm ex_merge`](../program.asm)).
 
@@ -131,7 +131,7 @@ read ([[no-reference-rom-disasm]]).
 | clear current program on LOAD | `new_prog` | ASCII CLOAD/LOAD calls it (disk ASCII load already does) |
 | cassette byte layer | `TAPOON`/`TAPOUT`/`TAPOOF`, `TAPION`/`TAPIN` (tape IPS) | the sink writes via `TAPOUT`; the source reads via `TAPIN` |
 | header-block framing | `tape_save_basic` ($D3 header + data block), `do_tape_prog` (read + `$D3` gate) | SAVE mirrors it with `$EA`; LOAD adds an `$EA` branch at the byte-0 gate |
-| detect ASCII vs tokenised on load | the byte-0 id read in `do_tape_prog` ([`sub2/tapeprog.asm do_tape_prog`](../../sub2/tapeprog.asm)) | becomes a 3-way branch (`$D3`→tokenised, `$EA`→ASCII, else→error) |
+| detect ASCII vs tokenised on load | the byte-0 id read in `do_tape_prog` ([`sub/tapeprog.asm do_tape_prog`](../../sub/tapeprog.asm)) | becomes a 3-way branch (`$D3`→tokenised, `$EA`→ASCII, else→error) |
 
 ## 4. Design — ASCII CLOAD / LOAD"CAS:" (Milestone 1)
 

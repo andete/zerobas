@@ -1848,7 +1848,7 @@ cvi_tmm:
 ; that gap. Computed sub-side (op 15) because the array-region walk lives there.
 ; D-FREPLUS14 (2026-10-17): FRE(n) then takes off what the VG-8020's evaluator
 ; holds open at this FRE (ev_fre_close -> fre_go, basic/main.asm; the
-; re-scan is sub2/frelive.asm). FRE(s$) is unchanged.
+; re-scan is sub/frelive.asm). FRE(s$) is unchanged.
 ev_ff_fre:
                 call    ixsp_open           ; D-IXSP
                                            ; bare FRE -> deferred syntax error

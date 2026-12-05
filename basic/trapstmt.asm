@@ -24,7 +24,7 @@
 ; reaches ex_on_stop / ex_on_sprite / ex_on_key / ex_on_strig / ex_on_interval,
 ; ex_ff_stmt reaches ex_strig_stmt / ex_interval, with HL where those stubs got it
 ; and the stack as the statement entered (exec_stmt's contract). ex_key_stmt is a
-; CONTINUATION: sub2's scr_key (sub2/scrstmt.asm) returns it in DE with HL on the
+; CONTINUATION: sub2's scr_key (sub/scrstmt.asm) returns it in DE with HL on the
 ; `(`, and main's exs_tail does `push de / ret` off the tenant's CALSLT frame.
 ;
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
@@ -163,7 +163,7 @@ tt_eostr_idx:                               ; A = the ZTRAP index
 
 
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
-; A CONTINUATION: sub2's scr_key (sub2/scrstmt.asm) peeks the `(` after KEY and
+; A CONTINUATION: sub2's scr_key (sub/scrstmt.asm) peeks the `(` after KEY and
 ; returns here in DE with HL on it, off its CALSLT frame (main's exs_tail does the
 ; `push de / ret`), so the stack is the statement's own.
 ; NOT under TRAPS_T3, although its only way in is: tools/gen_resident_abi.py

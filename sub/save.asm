@@ -26,7 +26,7 @@
 ;   * THE WHOLE PARSE. Every save verb evaluates its arguments with `eval`, and
 ;     `eval` is main page 1 — switched out while this tenant runs. So the BSAVE /
 ;     SAVE / CSAVE statements and their argument parsers stay out of this
-;     tenant (in basic/save.asm until D-P0CB slice C2; sub2/loadsave.asm since,
+;     tenant (in basic/save.asm until D-P0CB slice C2; sub/loadsave.asm since,
 ;     which reaches main's eval through p0cb). The
 ;     happy consequence is that this tenant needs NO cursor and NO argument
 ;     marshalling: by the time it is entered every value is already in its RAM

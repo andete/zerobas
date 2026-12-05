@@ -5,7 +5,7 @@
 ; loaders, plus RUN.
 ;
 ; CLOAD and LOAD themselves and the tape reader live in the sub-ROM
-; (sub2/loadsave.asm, sub2/tapeprog.asm). This file keeps what they call back into:
+; (sub/loadsave.asm, sub/tapeprog.asm). This file keeps what they call back into:
 ;   * do_run: bare RUN and RUN <lineno> (RUN <name> is the sub-ROM's ls_run), and
 ;     run_prog_top.
 ;   * tape: cas_open_match (stub into the sub-ROM name-match tenant), cas_ascii_load /
@@ -37,7 +37,7 @@
 ; contract (sysvars.inc). See PROVENANCE.md. No disassembly.
 
 ; --- CLOAD / LOAD statements ---------------------------------------------------
-; ls_cload / ls_load (sub2/loadsave.asm) and the tape reader (sub2/tapeprog.asm) call
+; ls_cload / ls_load (sub/loadsave.asm) and the tape reader (sub/tapeprog.asm) call
 ; back into the routines below through p1cb.
 
 ; --- do_run: RUN | RUN <lineno> | RUN <name expression> ---------------------
@@ -45,7 +45,7 @@
 ; Dispatch on the first non-space byte:
 ;   end / ':'      -> bare RUN
 ;   LINENO_TOKEN   -> RUN <lineno> ($0E + 16-bit value): dr_lineno
-;   anything else  -> RUN <name>: sub2/loadsave.asm's ls_run loads as LOAD <name> does,
+;   anything else  -> RUN <name>: sub/loadsave.asm's ls_run loads as LOAD <name> does,
 ;                     minus ,R, and runs at top level (it returns run_prog_top as the
 ;                     continuation). It clears CAS_VERIFY; only the tape reader reads it.
 ; Bare RUN and RUN <lineno> load nothing and stay here.
@@ -137,7 +137,7 @@ rpt_cold:
 ; inputs: the body touches only RAM (CAS_WANT*/CAS_HDRNAME/CAS_HDRID) and BIOS
 ; (TAPION/TAPIN). This stub subrom_calls the tenant and converts CM_STATUS to CF.
 ;   out: CF clear = matched, CAS_HDRID set; CF set = not found or tape error.
-; Callers are sub-ROM tenants (sub2/tapeprog.asm via p1cb, sub2/filestmt.asm via p0cb).
+; Callers are sub-ROM tenants (sub/tapeprog.asm via p1cb, sub/filestmt.asm via p0cb).
 cas_open_match:
                 ; The search reads non-matching files' blocks into the tape buffer, so
                 ; point it at channel #0's first. OPEN for input re-points it once the

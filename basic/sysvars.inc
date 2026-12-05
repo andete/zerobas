@@ -631,13 +631,13 @@ G8_RESIDENT     equ     1
 ; Gated like G8_RESIDENT/I1_RESIDENT, and it MUST be: the
 ; T3 parse surface (ex_on_key/ex_key_stmt) lives in the low region, so it exists
 ; only in the repack build, while its two call sites (ex_on's peek in program.asm
-; and ex_key's peek in basic/screen.asm, which is sub2/scrstmt.asm's since
+; and ex_key's peek in basic/screen.asm, which is sub/scrstmt.asm's since
 ; D-P0CB slice D) sit in always-assembled page-1 code, so
 ; a bare `IF TRAPS_T3` there would leave them referencing symbols the disabled
 ; build never assembles -- i.e. the gate could not be flipped at all without this
 ; ELSE. (It also had to carry the retired lean cart, which assembled neither.)
 ; 🚚 Since D-P0CB slices B / D the parse surface is zerobas-sub2's
-; (sub2/trapstmt.asm), and ex_key's `(` peek is sub2/scrstmt.asm's scr_key; the
+; (sub2/trapstmt.asm), and ex_key's `(` peek is sub/scrstmt.asm's scr_key; the
 ; flag gates that peek and main's ex_on_key stub (program.asm).
 TRAPS_T3        equ     1
 
@@ -1627,7 +1627,7 @@ CON_LASTROW     equ     23      ; 0-based; CSRY is 1-based, so CSRY max = 24
 ; under `KEY ON` and 0 under `KEY OFF` (measured both ways in ONE run,
 ; scratchpad/cnsdfg_probe.py: 0 -> 255 on the VG-8020).
 ; 🔴 AND C-BIOS DOES NOT MAINTAIN IT -- it reads 0 in BOTH states here, which is
-; why KEY ON / KEY OFF WRITE it instead of reading it (sub2/scrstmt.asm's
+; why KEY ON / KEY OFF WRITE it instead of reading it (sub/scrstmt.asm's
 ; sck_on / sck_off since D-P0CB slice D; basic/screen.asm's key_on / key_off
 ; before). That makes this MORE
 ; faithful, not less: a program PEEKing $F3DE now sees the MSX-correct value on
@@ -2970,7 +2970,7 @@ LIST_TOKEN      equ     $93     ; LIST
 ; (docs/spec-basic-delete.md, 2026-08-02); LLIST/AUTO/RENUM got theirs in
 ; D-EDITVERB (docs/spec-basic-editverb.md, 2026-08-06) -- ex_llist sharing
 ; ex_list's body, ex_renum, ex_auto (whose statement halves are zerobas-sub2's
-; sub2/pgmedit.asm since D-P0CB, 2026-10-24, as DELETE's is), gated at 61 rows on three sides by
+; sub/pgmedit.asm since D-P0CB, 2026-10-24, as DELETE's is), gated at 61 rows on three sides by
 ; `make editverb-acceptance`. No token in this block falls through to
 ; es_noentry -> stmt_error any more.
 ;
@@ -3629,7 +3629,7 @@ SL_DELPTR       equ     SL_TOK          ; DELETE: the statement cursor, on the t
 ; returns readers in exactly two files: basic/program.asm (store_line,
 ; ex_delete) and sub/lineedit.asm (le_store, le_delrange, prog_find_del,
 ; delete_at, open_gap). (Since D-P0CB, 2026-10-24, ex_delete's write of
-; SL_DELPTR is sub2/pgmedit.asm's pe_delete -- a third file, the same one
+; SL_DELPTR is sub/pgmedit.asm's pe_delete -- a third file, the same one
 ; writer, the same single LE_OP per call.) NO detok, save, FAT or cassette path appears. One
 ; subrom_call reaches exactly one LE_OP, so a store, a delrange and a listrange
 ; are never in flight together.
@@ -4724,7 +4724,7 @@ GP_LEFT         equ     $EFC9   ; DISK-ONLY: record bytes still to move, ends $E
 ; --- D-PARTIAL: COLOR's shadow colour pair (2026-09-08) ----------------------
 ; `COLOR 7,99` must leave the foreground UNCHANGED: both references reject the
 ; statement ATOMICALLY, and zerobas stored each component as it validated it.
-; COLOR now writes the fg/bg here and its commit copies them out (sub2/
+; COLOR now writes the fg/bg here and its commit copies them out (sub/
 ; scrstmt.asm's scr_color / scc_apply since D-P0CB slice D), so NOTHING
 ; reaches the real sysvars until the statement has committed — which makes every
 ; failure path atomic for free, including the ones that reset SP.
@@ -5209,7 +5209,7 @@ GRPHED          equ     $FCA6   ; published: 1 = the previous character was a gr
 GRP_HDR         equ     GRPHED  ; D-OPENGRP: 1 = a CHR$(1) header is pending on the GRP:
                                 ; channel (the next byte draws glyph byte-64), or held back by
                                 ; OUTDLP for a non-MSX printer (basic/biosfnk.asm). Cleared by
-                                ; OPEN "GRP:"; sub2/grpprt.asm and bios_outdlp keep it.
+                                ; OPEN "GRP:"; sub/grpprt.asm and bios_outdlp keep it.
                                 ; D-PAINTRAMCLASH (2026-11-20; Joost: "use the cells the reference
                                 ; uses"): was $F953, inside the VG-8020's PAINT scratch, with the
                                 ; GRP: header in bit 0 and OUTDLP's held $01 in bit 1. MEASURED: the
@@ -5739,7 +5739,7 @@ SUBROM_IDX_KEYSTR    equ 18     ; keystr_tenant (sub/keystr.asm): KEY n,"str",
                                 ; defaults at cold boot (D-KEYSTR). PAGE 0: RAM
                                 ; in, RAM out; its only calls, pchar and
                                 ; print_crlf, are main page 1. Op in KEYARG.
-SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub2/filestmt.asm): OPEN / CLOSE /
+SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub/filestmt.asm): OPEN / CLOSE /
                                 ; MERGE / MAXFILES (D-P0CB slice C1), C = the
                                 ; token, HL = the cursor; DE / HL out = the main
                                 ; continuation (main's ex_file). PAGE 0, calling
@@ -5935,27 +5935,26 @@ SUBROM_IDX_PARSELN   equ 23     ; parseln_tenant (sub/lineno.asm): the ASCII
                                 ; Sole caller basic/program.asm `parse_lineno`.
 ; D-SUB2RETIRE (2026-11-03): the three page-1 tenants zerobas-sub2 used to host
 ; (its SUB2_IDX_GRPPRT 1 / EDCTRL 2 / FRELIVE 3) moved HERE, to zerobas-sub's
-; page 1, unchanged -- sub2's page 1 is empty now. Their files keep the sub2/
-; path; main reaches them through subrom_call, not subrom2_call.
-SUBROM_IDX_GRPPRT    equ 29     ; grpprt_tenant (sub2/grpprt.asm): one byte of
+; page 1, unchanged; main reaches them through subrom_call.
+SUBROM_IDX_GRPPRT    equ 29     ; grpprt_tenant (sub/grpprt.asm): one byte of
                                 ; PRINT # to OPEN "GRP:" (D-OPENGRP), E = the
                                 ; byte. PAGE 1: it CALSLTs the graphics tenant's
                                 ; plot on this ROM's page 0 (BIOS is page 0).
-SUBROM_IDX_EDCTRL    equ 30     ; edctrl_tenant (sub2/edctrl.asm): the editor's
+SUBROM_IDX_EDCTRL    equ 30     ; edctrl_tenant (sub/edctrl.asm): the editor's
                                 ; CTRL-B/E/F/N/U (D-EDCTRL, D-EDCARVE), key in
                                 ; RL_KEY, A = 0 handled. PAGE 1: RDVRM/WRTVRM
                                 ; through main-low rl_vpeek / rl_vpoke.
-SUBROM_IDX_FRELIVE   equ 31     ; frelive_tenant (sub2/frelive.asm): FRE(n)'s
+SUBROM_IDX_FRELIVE   equ 31     ; frelive_tenant (sub/frelive.asm): FRE(n)'s
                                 ; live-stack depth (D-FREPLUS14), HL = the
                                 ; result word's address, DE = the mark.
-SUBROM_IDX_LOADSAVE  equ 32     ; ls_tenant (sub2/loadsave.asm + sub2/tapeprog.asm):
+SUBROM_IDX_LOADSAVE  equ 32     ; ls_tenant (sub/loadsave.asm + sub/tapeprog.asm):
                                 ; SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD /
                                 ; RUN <name> (D-P0CB slice C2), C = the token,
                                 ; HL = the cursor; DE / HL out = the main
                                 ; continuation (main's ex_ls). PAGE 1, calling
                                 ; main back through p1cb (sub/sub.asm). From
                                 ; zerobas-sub2's page 0 (D-SUB2RETIRE, 2026-11-03).
-SUBROM_IDX_SCRSTMT   equ 33     ; scr_tenant (sub2/scrstmt.asm + sub2/pgmedit.asm):
+SUBROM_IDX_SCRSTMT   equ 33     ; scr_tenant (sub/scrstmt.asm + sub/pgmedit.asm):
                                 ; SCREEN / COLOR / WIDTH / KEY (D-P0CB slice D)
                                 ; and DELETE / AUTO / RENUM, C = the token, HL =
                                 ; the cursor; DE / HL out = the main continuation
