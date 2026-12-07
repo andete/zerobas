@@ -38,7 +38,9 @@ is the verdict, `GATEWT <sha> GREEN` or `GATEWT <sha> RED: ...`):
      knife pin, the tier sheet) is reported and copied to scratchpad/gate_wt/<sha>.changed/: the
      battery then gates the tree WITH it, and the commit is amended with those exact
      bytes before the push;
-  6. the gate: `full` is run_gates --full plus the five excluded suites; `scoped` is `make gates-scoped`,
+  6. the gate. First: when a `scoped` / `static` / `docs` run builds ROMs byte-identical to ones a green `scoped` or
+     `full` gate passed (scratchpad/gate_wt/rom_green.json), no battery runs -- only the changed tests/test_*.py
+     and a compile of every changed .py (Joost 2026-12-07). Otherwise: `full` is run_gates --full plus the five excluded suites; `scoped` is `make gates-scoped`,
      the suites the change reaches, and it goes RED (refused) when tools/pick_gates.py plans FULL for the
      change -- a SCOPED run never turns into a FULL one; `static` is run_gates --static; `docs` (D-GATEKNIFESKIP (2),
      2026-12-02) is run_gates --docs -- only the units that read prose -- and is REFUSED, before any
@@ -156,6 +158,32 @@ def knife_key(wt: str) -> str:
         h.update(os.path.relpath(f, wt).encode() + b"\0")
         h.update(open(f, "rb").read())
     return h.hexdigest()
+# Joost 2026-12-07: when every built ROM is byte-identical to one a gate passed and the bookkeeping is green,
+# no battery runs ("if we get a byte-identical rom, why run any gate at all?"); changed tool / test code runs alone.
+ROM_STAMP = os.path.join(OUTDIR, "rom_green.json")
+
+
+def rom_key(wt: str) -> str:
+    """sha256 over the built ROM images (build/*.rom, *.bin), by path; .sym and the harness are not in it."""
+    files = sorted(glob.glob(os.path.join(wt, "build", "*.rom")) + glob.glob(os.path.join(wt, "build", "*.bin")))
+    if not files:
+        raise SystemExit("FAIL: rom_key: no built ROM in the worktree")
+    h = hashlib.sha256()
+    for f in files:
+        h.update(os.path.relpath(f, wt).encode() + b"\0")
+        h.update(open(f, "rb").read())
+    return h.hexdigest()
+
+
+def changed_code_argvs(changed: list[str]) -> list[list[str]]:
+    """What a byte-identical gate still runs: each changed tests/test_*.py, and a compile of every changed .py."""
+    py = [f for f in changed if f.endswith(".py")]
+    out = [["python3", f] for f in py if f.startswith("tests/test_")]
+    if py:
+        out.append(["python3", "-m", "py_compile", *py])
+    return out
+
+
 LOCK = os.path.join(OUTDIR, "running.pid")
 STATE = ("scratchpad/gate_last_green.json", "scratchpad/gate_pins")
 SWEEP_PINS = ("build/sweeps-rom.txt", "build/kwsweep-verdicts.json", "build/kwtime.json", "build/kwram.json")
@@ -473,7 +501,19 @@ def run(a) -> int:
         with open(KNIFE_STAMP, "w") as fh:
             json.dump({"key": key, "sha": short, "written": time.strftime("%Y-%m-%d %H:%M")}, fh)
 
-    if not fails:
+    ident = None
+    if not fails and a.tier in ("scoped", "static", "docs"):
+        try:
+            ident = json.load(open(ROM_STAMP))
+        except (OSError, ValueError):
+            ident = {}
+        ident = ident.get("sha") if ident.get("key") == rom_key(WT) else None
+    if ident:
+        say(f"battery SKIPPED: every built ROM is byte-identical to green {ident}; only the changed code runs")
+        for argv in changed_code_argvs([f for f in changed if os.path.exists(os.path.join(WT, f))]):
+            if sh(argv, env, " ".join(argv[:3])):
+                fails.append("changed code")
+    elif not fails:
         if a.tier == "full":
             if sh(["python3", "tools/run_gates.py", "--full"], env, "gate FULL"):
                 fails.append("full battery")
@@ -500,6 +540,10 @@ def run(a) -> int:
 
     if not fails:
         copy_state(WT, ROOT)
+        if a.tier in ("scoped", "full") and not ident:   # only a battery run vouches for these bytes
+            os.makedirs(OUTDIR, exist_ok=True)
+            with open(ROM_STAMP, "w") as fh:
+                json.dump({"key": rom_key(WT), "sha": short, "written": time.strftime("%Y-%m-%d %H:%M")}, fh)
         say(f"GATEWT {short} GREEN")
         return 0
     say(f"GATEWT {short} RED: {', '.join(fails)} (log {log_path})")

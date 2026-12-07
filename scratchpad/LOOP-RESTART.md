@@ -29,7 +29,8 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
 - One gate per slice, from the main checkout, the tier named by whoever runs it (roadmap §4):
   `TAPECORPUS_DIR=<the tape corpus> python3 -u tools/gate_wt.py --rev <sha> --tier <tier>`
   -- `docs` for item / doc text, `static` for comments and docs, `scoped` for a tool or a local ROM change, `full`
-  only when Joost asks. Predict the result; push only on green.
+  only when Joost asks. Predict the result; push only on green. ROMs byte-identical to a gated build run no
+  battery (gate_wt skips it; roadmap §4).
 - Never two emulator probes at once. Parallel agents work in isolated instances (`tools/agent_wt.py NAME --fresh`,
   briefs in [ISO-AGENT-BRIEF.md](ISO-AGENT-BRIEF.md)), cherry-picked serially into main.
 
