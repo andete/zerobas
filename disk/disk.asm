@@ -117,6 +117,18 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "driver.asm"
                 include "fat.asm"
                 include "kernel.asm"
+                include "kernel-console.asm"
+                include "kernel-date.asm"
+                include "kernel-chanout.asm"
+                include "kernel-chanrand.asm"
+                include "kernel-basent.asm"
+                include "kernel-wrblk.asm"
+                include "kernel-rdblk.asm"
+                include "kernel-hooks.asm"
+                include "kernel-filecmd.asm"
+                include "kernel-dskfmt.asm"
+                include "kernel-errtext.asm"
+                include "kernel-dirsearch.asm"
                 include "runtime.asm"
                 ; D-IFFREAD2 (2026-11-14): the two RAM templates that grew by a second
                 ; `ld a,i` -- here, below every label they use (D-PASMO053).

@@ -1082,7 +1082,7 @@ dskf_hook:
                 call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
                 jp      gb_illegal          ; no disk ROM -> Illegal function call
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives with the
-                ; body in disk/kernel.asm hk_dskf, which raises it through ERROR since D-FOREIGNBASIC step 2.)
+                ; body in disk/kernel-rdblk.asm hk_dskf, which raises it through ERROR since D-FOREIGNBASIC step 2.)
 ; --- D-FOREIGNCHAN move 1's helpers for ni_numitem (basic/vars.asm) ---
 ; ni_isdisk -- Z = the live INPUT channel is a DISK one (its byte source fat_io_seqbyte). Clobbers DE, HL.
 ni_isdisk:

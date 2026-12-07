@@ -13,7 +13,7 @@ rotational wait included, so keys typed meanwhile were lost: 7-12 of 22
 characters arrived here, 15-18 on the National CF-3300
 (scratchpad/fdcdi_typeahead*.out). Since 2026-10-11 the wait for a sector's
 FIRST byte opens interrupt windows when the caller had interrupts on (disk/fat.asm
-fdc_fdrq, the inline poll in disk/kernel.asm's fdc_read_data_body), and a first
+fdc_fdrq, the inline poll in disk/kernel-dirsearch.asm's fdc_read_data_body), and a first
 byte lost to an interrupt is simply read again; every delay ARRIVED whole.
 🔴 2026-10-12 (D-TOKOVF): "every delay" WAS THREE PHASES, NOT A PROPERTY. A
 change of ~2 T-states per crunched character in the tokeniser -- nowhere near

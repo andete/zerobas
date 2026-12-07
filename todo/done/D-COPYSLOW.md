@@ -298,7 +298,7 @@
       handed over, its LF unread", disk/fat.asm@add1742:664), DOUT_FIRST / DIN_LEFT +40 (overlaid), DOUT_CLUS +42,
       DOUT_SECIDX +44, DOUT_DIRSEC / DIROFF +45..48; +49 unused. FCH_CEIL 15 also sizes FCH_MODES / FCH_RECLENS and
       the MAXFILES bound (those stay: non-disk channels open as #7+ on the CF too); hkk_open_check walks 1..15 with a
-      hard-coded `cp 16` (kernel.asm `hoc_loop`); the HIMEM asserts at kernel.asm `hrh_him` reserve the old table.
+      hard-coded `cp 16` (kernel-filecmd.asm `hoc_loop`); the HIMEM asserts at kernel-errtext.asm `hrh_him` reserve the old table.
       STILL UNPLACED before building: DIN_CRPEND (the flags byte's third bit), DIN_LEFT (perhaps the block's +6
       position the CF already keeps), and the CTRL boot (HIMEM $E48D sits ABOVE $DEB5 -- are the CF's FCB slots fixed
       or do they follow the claim? $DEB5 = $DE77 + 62).

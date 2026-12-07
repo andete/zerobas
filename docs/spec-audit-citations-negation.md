@@ -154,9 +154,9 @@ and the negation token that kills it:
 | `runtime.asm conout_tab_loop` `dirio_in_body` | `§5.3`, `§5.2` | `no` in *"no echo"* |
 | `runtime.asm dirioin_done` `const_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
 | `disk/runtime.asm@6270177:222` `conin_body` | `map.grauw.nl` | **`CLEAN-ROOM`**, same line |
-| `disk/kernel.asm cpmver_body` `login_body` | `§5.3` | `rather than` |
+| `disk/kernel-basent.asm cpmver_body` `login_body` | `§5.3` | `rather than` |
 | `disk/pageenv.asm gtime_body` `verify_body` | `§5.3`, `§5.4` | **`NO`** — matched inside **`NO-OP`** |
-| `kernel.asm k_53A7` `console entries` | `tier2-m22-cpmver-spec.md §4.5` | `instead` |
+| `kernel-console.asm k_53A7` `console entries` | `tier2-m22-cpmver-spec.md §4.5` | `instead` |
 
 Two mechanisms, both structural:
 
@@ -500,7 +500,7 @@ without one.
 ### 6.5 Re-open bars
 
 **For a negation window:** a discriminator that (a) leaves `disk/runtime.asm@6270177:8`,
-`disk/kernel.asm@e84e774:167`, `disk/kernel.asm@2d1ba5c:197`, `disk/kernel.asm@2d1ba5c:222`, `disk/kernel.asm@84638ea:279`, `disk/kernel.asm@84638ea:323`, `kernel.asm k_53A7` and `write_sector` exempt — the
+`disk/kernel.asm@e84e774:167`, `disk/kernel.asm@2d1ba5c:197`, `disk/kernel.asm@2d1ba5c:222`, `disk/kernel.asm@84638ea:279`, `disk/kernel.asm@84638ea:323`, `kernel-console.asm k_53A7` and `write_sector` exempt — the
 eight house-style headers a 3-line window discards — (b) still flags a header
 whose *only* citation-shaped word is negated, and (c) scores at least one genuine
 finding across the 981-commit walk that the shipped rule misses. The corpus for

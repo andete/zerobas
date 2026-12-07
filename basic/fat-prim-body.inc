@@ -9,7 +9,7 @@
 ; directory search (fat_find/name_cmp), cluster-chain walk (fat_open/
 ; fat_advance/fat_next_cluster/fat_read_file_sector), free-cluster allocation
 ; and FAT12 write-back (fat_alloc_cluster/fat_write_fat_entry -- the image, written
-; back by disk/kernel.asm's img_flush since D-COPYSLOW step 3 S3 -- fat_total_clusters/fat_count_free/
+; back by disk/kernel-dskfmt.asm's img_flush since D-COPYSLOW step 3 S3 -- fat_total_clusters/fat_count_free/
 ; fat_flush_data_sector), and directory create/update (fat_dir_create/
 ; fat_dir_update). The BYTE-GRANULAR fat_io_* cursor (fat_io_open..
 ; fat_io_close) is NOT part of this file — it stays main-ROM-resident in both

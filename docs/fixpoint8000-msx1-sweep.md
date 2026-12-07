@@ -105,9 +105,9 @@ negation. Every shift in the tree was read; the subject of each is named below.
 | `disk/kernel.asm@15b53bf:475, 1820, 2371` | `cluster >> 1` | no | not a candidate |
 | `disk/kernel.asm@15b53bf:778` | 32-bit `DE:HL >>= 7` file size | no | not a candidate |
 | `disk/kernel.asm@15b53bf:1041` | `cluster >> 1` | no | not a candidate |
-| `disk/kernel.asm wrblk_shrink` | `(target_size+511) >> 9` sector count | no | not a candidate |
+| `disk/kernel-wrblk.asm wrblk_shrink` | `(target_size+511) >> 9` sector count | no | not a candidate |
 | `disk/kernel.asm@15b53bf:1662, 1998` | `K >> 7` record count | no | not a candidate |
-| `disk/kernel.asm dsm_shr, 2478` | `BDOS_SRCHIDX >> 4` directory sector offset | no | not a candidate |
+| `disk/kernel-dirsearch.asm dsm_shr, 2478` | `BDOS_SRCHIDX >> 4` directory sector offset | no | not a candidate |
 | `basic/fat.asm@15b53bf:303`, `disk/driver.asm@15b53bf:40,111`, `disk/fat.asm@15b53bf:222,371`, `disk/kernel.asm@15b53bf:484,1236,1764-7,1829,2380,2727,3121-2` | 8-bit `srl a` / `srl b`, unsigned | n/a | not 16-bit |
 
 **Every disk, tape and FAT shift in the tree is on a genuinely unsigned

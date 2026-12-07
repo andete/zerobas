@@ -11,7 +11,7 @@
       into the entry at FCLOSE of a written file; every write stamps the current date into the FCB first (a date
       poked before WRSEQ is overwritten, one poked after it reaches the entry); an unwritten FCLOSE writes no date.
       The prediction scored: FCB-date-at-close ✓, unwritten close ✓, "a write leaves a poked date" ✗ (it stamps).
-      zerobas already stamped the FCB on a write; its close re-stamped the clock. disk/kernel.asm close_read now
+      zerobas already stamped the FCB on a write; its close re-stamped the clock. disk/kernel-date.asm close_read now
       copies the FCB's time and date into the entry cr_chkdir has just written (FAT_MBUF at FWR_DIROFF) and writes
       it back (fdir_wrback); its three exits share one `sbc a,a` (45 -> 43 B; FCLOSE's F after a written close is
       now the references' $42 too). BASIC's own close (fat_dir_update, shared with the sub ROM) is unchanged.

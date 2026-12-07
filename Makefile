@@ -116,7 +116,12 @@ DISK_SRC := disk/disk.asm
 # too -- one engine, one source, two ROMs. It must be a prerequisite or an edit to
 # it leaves disk.rom quietly stale; `rom-parts-check` refused exactly that.
 DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
-              disk/fat.asm disk/kernel.asm disk/runtime.asm \
+              disk/fat.asm \
+              disk/kernel.asm disk/kernel-console.asm disk/kernel-date.asm disk/kernel-chanout.asm \
+              disk/kernel-chanrand.asm disk/kernel-basent.asm disk/kernel-wrblk.asm disk/kernel-rdblk.asm \
+              disk/kernel-hooks.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm \
+              disk/kernel-dirsearch.asm \
+              disk/runtime.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc basic/fatfits-body.inc \
               basic/fatio-body.inc \
               basic/fatiocreate-body.inc basic/fatiow-body.inc \
@@ -2632,7 +2637,7 @@ bloadrtail-acceptance: repack-machine
 # --- diskfre-acceptance: the disk machine's free RAM is the CF-3300's (D-DISKHIMEM) ---
 # Joost's RAM priority 2 (2026-10-16). FRE(0) at boot / MAXFILES 0 and 2 / CLEAR 200,
 # and HIMEM, on the CF-3300 and zerobas DISK; zerobas had 517 B more until its boot
-# HIMEM stopped following TXTMAX (disk/kernel.asm install_basic_hooks).
+# HIMEM stopped following TXTMAX (disk/kernel-rdblk.asm install_basic_hooks).
 diskfre-acceptance: repack-machine $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_diskfre.py
 
@@ -2974,7 +2979,7 @@ wcache-acceptance: repack-machine $(DISK_TEST_DSK)
 
 # --- fdcdi-acceptance: keys typed during long disk work are kept (D-FDCDI)
 # The wait for a sector's first byte opens interrupt windows (disk/fat.asm
-# fdc_fdrq, disk/kernel.asm fdc_read_data_body); a line typed 3 / 5 / 8 s into a
+# fdc_fdrq, disk/kernel-dirsearch.asm fdc_read_data_body); a line typed 3 / 5 / 8 s into a
 # 4200 B PRINT# + CLOSE must arrive whole.
 fdcdi-acceptance: repack-machine $(DISK_TEST_DSK)
 	python3 probes/disk/disk_probe_fdcdi.py

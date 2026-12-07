@@ -660,7 +660,7 @@ fxc_n:
                 pop     af                  ; fopen_fill_body's return: dropped
                 jp      ds_none
 
-; --- S10.D: the RANDOM record reader (disk/kernel.asm hk_dget), in this fill
+; --- S10.D: the RANDOM record reader (disk/kernel-chanrand.asm hk_dget), in this fill
 ; below $4C29 (no pin in between since 2026-10-15). IX = the channel's FCB row.
 
 ; fat_rand_get -- read record GP_RECNO into the record (block+9 [0..reclen):
@@ -755,7 +755,7 @@ din_open:
 ;        directory knows); op 8 the random record, +33..35, high byte 0.
 ; Main sends op 8 for a DOUT_MODE or a RANDOM channel: an INPUT channel's LOC is
 ; its LOF (D-LOCSEM's 26,26,26 -- its +33 is the read-ahead's offset, not a LOC).
-; A RANDOM row's +33..34 is its last record (disk/kernel.asm rnd_loc, D-RECBIG
+; A RANDOM row's +33..34 is its last record (disk/kernel-date.asm rnd_loc, D-RECBIG
 ; 2026-11-04: main read FCH_RECNOS[ch] as a SIGNED int until then).
 ; 🏗️ UNTIL S10.E THIS WAS A MIRROR: dout_mirror (disk/kernel.asm) copied +16 and
 ; +33 into main's FAT_FILESIZE / FWR_BYTES after every OPEN and record write, and
@@ -1752,7 +1752,7 @@ gdpb_popdone:
 bdos_open:                                  ; BDOS $0F, bdos_tab's row (disk/driver.asm -- 💰 FB-ROOM (2026-12-03))
 fopen_fill_body:
                 call    fcb_ix              ; IX = FCB pointer throughout; D-DOSDRVBX (2026-12-02):
-                                            ; its drive (disk/kernel.asm fcb_drv)
+                                            ; its drive (disk/kernel-chanrand.asm fcb_drv)
                 xor     a
                 ld      (ix+14), a          ; +14 unconditional pre-search clear (§0.1 facts 2/3)
                 call    mnt_find            ; HL = &matched dirent (a miss -> fren_miss)

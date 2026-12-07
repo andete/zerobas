@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Host test for D-BOOTDATE (disk/fat.asm boot_date .. bd_field, and the marks in
-disk/kernel.asm basent_body / basent_pending / w50a9_stub).
+disk/kernel-basent.asm basent_body / basent_pending / w50a9_stub).
 
 A boot code that cannot open MSXDOS.SYS jumps to $4022; both disk references
 then ask `Enter date (M-D-Y):` before BASIC starts (the EU VG-8020 + NMS 1200's

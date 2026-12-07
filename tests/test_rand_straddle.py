@@ -30,7 +30,7 @@ overlay from the cluster walk exactly as test_fat_read_file_sector.py isolates
 the address math from `fat_advance`. read_sector / fatprim_write_sector serve and
 capture a virtual disk.
 
-🧭 S10.D (2026-10-15): THE ENGINE IS disk.rom's NOW (disk/kernel.asm hk_dget, the
+🧭 S10.D (2026-10-15): THE ENGINE IS disk.rom's NOW (disk/kernel-chanrand.asm hk_dget, the
 record I/O behind H_DGET), so this drives the DISK image at $4000 -- it drove the
 sub image while the engine was the sub-ROM's randio tenant. Two contract changes
 come with it, and the rows are unchanged by both: the file's size is the

@@ -17,9 +17,9 @@ User chose "spec + fix the P1 now" + follow-ons {gate allowlist, harness landmin
 `rrnd_recsector` and `rrnd_clussec_tmp` are `db 0` scratch cells that live INSIDE the ROM
 (`fresh .sym`: `rrnd_recsector`=$7C83, `rrnd_clussec_tmp`=$7CAD; both in page-1 ROM $4000–$7FFF).
 They are written at runtime:
-- `ld (rrnd_recsector), a` [kernel.asm `rrnd_position`](../../disk/kernel.asm) — stashes `r0 & 3`
+- `ld (rrnd_recsector), a` [kernel-dirsearch.asm `rrnd_position`](../../disk/kernel.asm) — stashes `r0 & 3`
   (record-in-sector) across the sector-seek loop, reloaded at `rrnd_pos_loop` → `BDOS_RECIDX`.
-- `ld (rrnd_clussec_tmp), a` [kernel.asm `rrnd_sector`](../../disk/kernel.asm) — stashes
+- `ld (rrnd_clussec_tmp), a` [kernel-console.asm `rrnd_sector`](../../disk/kernel.asm) — stashes
   `FAT_CLUSSEC-1` across the cluster→sector multiply loop, reloaded at `disk/kernel.asm@37430d9:1723`.
 
 A store to a ROM address silently no-ops (the page is read-only when mapped), so BOTH reloads
@@ -62,7 +62,7 @@ records (no FCB record-size set) — noted for a future exerciser cleanup, not g
   `RRND_RECSEC equ $E760` (byte), `RRND_CLUSSEC equ $E761` (byte). Same free-RAM discipline as
   the existing cells (clear of SECTOR_BUF / FAT_* / WBUF / basic-core; PROVENANCE §Scratch RAM).
   Both are transient-within-a-single-call (no cross-call lifetime), so no init needed.
-- Repoint the four instructions [kernel.asm `rrnd_position`](../../disk/kernel.asm)/:1692/:1709/:1723
+- Repoint the four instructions [kernel-dirsearch.asm `rrnd_position`](../../disk/kernel.asm)/:1692/:1709/:1723
   from the ROM labels to the RAM equates. Each is `ld (nn),a` / `ld a,(nn)` — **same 3-byte
   size**, only the 16-bit operand changes ⇒ ZERO code-size change ⇒ no address shift.
 - Retire the two ROM `db 0` cells (`disk/kernel.asm@37430d9:1699-1700`, `disk/kernel.asm@37430d9:1729-1730`): keep the byte as an anonymous

@@ -57,7 +57,7 @@
       next CLEAR. WHO MOVES SP: the cartridge -- SP is below the new STKTOP inside the INIT and inside each H.RUNC
       step, and the host calls H.RUNC on whatever stack the scan returned with (with our cartridge, which moves no
       stack, the VG-8020 calls it at SP $F09A, STKTOP $EEB5) -- so zerobas's main ROM needs no change.
-      DONE: INIT claims INIT_HIMEM $F195 (the CF-3300's) and rebuilds the layout (disk/kernel.asm layout_rebuild);
+      DONE: INIT claims INIT_HIMEM $F195 (the CF-3300's) and rebuilds the layout (disk/kernel-hooks.asm layout_rebuild);
       hrunc_h calls the routine named by the HOST main ROM's word at $7D2F (RDSLT x2 + CALSLT, EXPTBL's slot), then
       claims $DE77 (CTRL: $E48D, the SNSMAT test moved here from INIT) and rebuilds again, then phase 2.
       RESULT: VG-8020 + our cartridge, no disk: HIMEM $DE77, MEMSIZ $DC5F, STKTOP $DB97, FILTAB $DC61 [DC65 DD6E],
@@ -133,7 +133,7 @@
       writes the band here -- correct, not a gap. disk/init.asm's comment ("the 128-byte work area DOS fills") was
       wrong and is corrected (no byte changed). So on zerobas $DCB5-$DDAD and $DF86-$E8AC are claimed and unused:
       room for (d) -- the work area addressed from a base -- without moving anything visible.
-      ✅ STEP 4 (c) DONE (2026-11-25): disk/kernel.asm hrunc_h claims to DOS_RESV_TOP ($DF93) and rebuilds the layout,
+      ✅ STEP 4 (c) DONE (2026-11-25): disk/kernel-errtext.asm hrunc_h claims to DOS_RESV_TOP ($DF93) and rebuilds the layout,
       CALLS init_p2, and only when it returns -- Disk BASIC starts: no disk, a data disk, the date prompt, a BASENT
       restart -- takes the last piece (DISK_HIMEM $DE77, or CTRL's $E48D read before init_p2 while the key is down)
       and rebuilds again; MSX-DOS never returns. MSX-DOS now runs with HIMEM $DF93 as on the CF-3300
@@ -149,7 +149,7 @@
       not. The full base-addressed rewrite (~2.5 KB, estimated) stays filed for later.
       📋 The readiness map for the C-BIOS port: [docs/disk/port-readiness.md](../../docs/disk/port-readiness.md) (2026-11-25):
       the disk ROM has 0 B usable, so the guard needs room carved first.
-      ✅ STEP 4 (d), THE GUARD (2026-11-25). disk/kernel.asm init_gate: after the SHIFT test, HIMEM is compared with
+      ✅ STEP 4 (d), THE GUARD (2026-11-25). disk/kernel-basent.asm init_gate: after the SHIFT test, HIMEM is compared with
       $F380; any other value means a cartridge scanned before us claimed RAM, and INIT declines exactly as SHIFT held
       does (no hooks, no claim, DISKSLOT_OK 0). Room: carved the same day (D-DISKROOM, below). 🔴 THE FIRST FULL GATE
       WAS RED in 4 disk units (scratchpad/AE_room_full.out): A>BASIC reruns the ROM INITs with MSX-DOS's HIMEM $DF93

@@ -8,7 +8,7 @@
       buffer if it starts at $012D: page 1. The wrong bytes are not the disk ROM's image. C-BIOS MSX1 EU / JP, MSX2 EU,
       MSX2+ EU and the Philips VG-8020 with the extension: all wrong. The same ROM in expanded slot 3-1 (the
       C-BIOS_*_DISK machines, DRVTBL 02 87): byte-identical on all 12. COPY of COMMAND.COM (6656 B) is right everywhere.
-      🔬 **READ (2026-12-03), our own code:** P1_BLIT (disk/kernel.asm p1_blit_tmpl, installed at $EFFE by install_p1blit)
+      🔬 **READ (2026-12-03), our own code:** P1_BLIT (disk/kernel-errtext.asm p1_blit_tmpl, installed at $EFFE by install_p1blit)
         maps page 1 to RAM by flipping the page-1 bits of the SECONDARY register $FFFF only (p1_patch: our subslot XOR the
         RAM's). With the disk ROM in a non-expanded primary slot, $FFFF is page 3's expander and page 1 stays the disk
         ROM: the LDIR writes into the ROM and the RAM under it keeps what it had. Every page-1 copy goes this way: dskio's

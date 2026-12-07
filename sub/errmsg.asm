@@ -88,7 +88,7 @@ em_offer:
                 ; text to print in HL; a disk ROM that printed the text itself hands back HL -> a 0 byte. A bare `ret`
                 ; (no disk ROM) leaves HL our default: not one of ours -- 26..49, 60..255, and anything else main
                 ; routes here. It CANNOT decline (see the header), so it answers with the out-of-table text. (Was
-                ; "E := 0 = printed", 2026-12-03: MS-BASIC hangs on that after the hand-over -- disk/kernel.asm hk_errp.)
+                ; "E := 0 = printed", 2026-12-03: MS-BASIC hangs on that after the hand-over -- disk/kernel-errtext.asm hk_errp.)
                 ld      e,a
                 ld      hl,em_unprintable
                 call    H_ERRP

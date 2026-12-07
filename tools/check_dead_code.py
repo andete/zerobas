@@ -160,6 +160,7 @@ because the fix is a per-tool lookup model, not a stricter regex.
 from __future__ import annotations
 import ast
 import collections
+import glob
 import io
 import os
 import re
@@ -539,13 +540,14 @@ def disk_seeds(spans):
     drift: the hook bodies come from `hook_tab`, not from a copy of it.
     """
     out = {n for n in spans.nodes if n.startswith(PROLOGUE)}
-    src = os.path.join('disk', 'kernel.asm')   # repo-relative, as DISK_ABI is
-    txt = open(src, errors='replace').read() if os.path.exists(src) else ''
+    # the kernel is split into disk/kernel*.asm; the hook table sits in one of them
+    txt = ''.join(open(p, errors='replace').read()
+                  for p in sorted(glob.glob(os.path.join('disk', 'kernel*.asm'))))
     # the hook table's own rows: `hookrow H_xxx, hk_yyy` (D-DSKFMT carve 27)
     hooks = set(re.findall(r'^\s*hookrow\s+H_[A-Z0-9_]+\s*,\s*([A-Za-z_][\w]*)',
                            txt, re.M))
     if not hooks:
-        sys.exit("FAIL: no `hookrow H_*, hk_*` rows found in disk/kernel.asm -- the "
+        sys.exit("FAIL: no `hookrow H_*, hk_*` rows found in disk/kernel*.asm -- the "
                  "hook-table scrape broke, and a disk sweep without the hook "
                  "bodies would report the whole ROM dead")
     out |= {h for h in hooks if h in spans.nodes}

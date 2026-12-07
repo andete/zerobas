@@ -7,7 +7,7 @@
 ; (32 B claimed; scratchpad/AE_wasize.md). This one's second run sees HIMEM moved and returns.
 ; N is the word at claim_n ($4010): probes/disk/disk_probe_guard.py patches it per row (0 never: that row boots
 ; without a cartridge). On zerobas an A>BASIC restart puts HIMEM back to $F380 and reruns every INIT, so this one
-; claims its N again there (disk/kernel.asm bt_keep).
+; claims its N again there (disk/kernel-basent.asm bt_keep).
 ; CLEAN-ROOM: 100% own code; only the published HIMEM cell.
 HIMEM           equ     $FC4A
                 org     $4000

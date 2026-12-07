@@ -3821,7 +3821,7 @@ H_TIMI          equ     $FD9F   ; timer-interrupt hook, 5-byte inter-slot call a
 ; $FD9A..$FFE7) and leaves CF exactly as the caller set it, which is what makes
 ; "CF=0 -> no disk ROM" a sound test rather than a guess.
 H_DSKF          equ     $FE12   ; DSKF handler
-H_MKI           equ     $FE30   ; MKI$ handler (disk/kernel.asm hk_mki)
+H_MKI           equ     $FE30   ; MKI$ handler (disk/kernel-date.asm hk_mki)
 H_MKS           equ     $FE35   ; MKS$ handler
 H_MKD           equ     $FE3A   ; MKD$ handler
 H_CVI           equ     $FE3F   ; CVI handler
@@ -3841,12 +3841,12 @@ H_FILE          equ     $FE7B
 ; "File not OPEN" check (TODO D-ROMSIZE, S10.D's first and second measurements:
 ; scratchpad/getputhook_run.out, dget_run*.out). Our contract, not the
 ; reference's: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past
-; `#n`; the handler (disk/kernel.asm hk_dget) parses `,r` itself, as there.
+; `#n`; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 H_DGET          equ     $FE80   ; GET / PUT handler
 ; D-FMTHOOK: CALL FORMAT's cell -- H.FORM in the MSX2 TH hook table, and one of
 ; the 35 cells the CF-3300's disk ROM claims (docs/spec-basic-nodisk.md §5.2
 ; census). Main's do_format gates on DISKSLOT_OK, then crosses here through
-; chan_gate_bare; disk/kernel.asm's hk_format runs the geometry menu and the
+; chan_gate_bare; disk/kernel-basent.asm's hk_format runs the geometry menu and the
 ; sub-ROM dispatch that basic/format.asm used to keep resident.
 H_FORM          equ     $FFAC   ; CALL FORMAT handler (D-FMTHOOK)
 H_SYST          equ     $FDF4   ; CALL SYSTEM handler (D-CALLSYSTEM): see disk/equates.inc

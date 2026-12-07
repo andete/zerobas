@@ -10,7 +10,7 @@
 ; the statement (a colon may follow); anything else is passed to H_SYST for a disk ROM
 ; to claim, and is a Syntax error when none does. do_format is only the gate and the
 ; crossing: with no disk ROM it reports an error, otherwise it calls the disk ROM's
-; format hook (H_FORM, disk/kernel.asm hk_format), which runs the drive / geometry
+; format hook (H_FORM, disk/kernel-basent.asm hk_format), which runs the drive / geometry
 ; dialogue and the format itself and leaves its answer in FMT_RESULT. The boot sector,
 ; FATs and root directory are written there, not in this file.
 ;
@@ -23,7 +23,7 @@
 ; and the page-0 BIOS (write_sector -> CALSLT), so it can't be a single-shape sub-ROM
 ; tenant (playbook §3). The design is a SPLIT: this file keeps the CALL dispatch
 ; and the DISKSLOT_OK gate RESIDENT; the interactive menu + the tenant dispatch
-; moved on to disk.rom (D-FMTHOOK, disk/kernel.asm hk_format behind H_FORM --
+; moved on to disk.rom (D-FMTHOOK, disk/kernel-basent.asm hk_format behind H_FORM --
 ; they were resident until 2026-10-04, space plan B-7). The bulk was a sub-ROM
 ; PAGE-1 tenant (sub/format.asm format_tenant, basic/format-body.inc) until
 ; 2026-11-11: since D-DSKFMT, hk_format runs the CF-3300's dialogue and disk.rom's
@@ -116,7 +116,7 @@ do_format:
 fmt_menu:
                 ; D-FMTHOOK (C6-FORMAT, space plan B-7): the dialogue and the
                 ; format (D-DSKFMT: DSKFMT; the sub-ROM tenant retired) RUN IN DISK.ROM now
-                ; (disk/kernel.asm hk_format), behind H_FORM $FFAC -- H.FORM in
+                ; (disk/kernel-basent.asm hk_format), behind H_FORM $FFAC -- H.FORM in
                 ; the MSX2 TH hook table, the cell the published BIOS FORMAT entry
                 ; ($0147) goes through, and one of the 35 cells the CF-3300's disk
                 ; ROM claims (docs/spec-basic-nodisk.md §5.2). Everything past the

@@ -77,7 +77,7 @@ def verify_reads(off, on):
 
 
 # D-VERIFYREAD (measured 2026-11-26, scratchpad/AE_verify1.out): the CF-3300 reads back every sector a write sends under
-# VERIFY ON; zerobas ignored the switch. FIXED the same day (disk/kernel.asm dskio_verify): the pin is gone.
+# VERIFY ON; zerobas ignored the switch. FIXED the same day (disk/kernel-dskfmt.asm dskio_verify): the pin is gone.
 KNOWN = {}
 
 

@@ -37,6 +37,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 0x4000
+KERNEL_PARTS = ("kernel.asm", "kernel-console.asm",
+                "kernel-date.asm", "kernel-chanout.asm", "kernel-chanrand.asm", "kernel-basent.asm",
+                "kernel-wrblk.asm", "kernel-rdblk.asm", "kernel-hooks.asm", "kernel-filecmd.asm",
+                "kernel-dskfmt.asm", "kernel-errtext.asm", "kernel-dirsearch.asm")
 PAD = re.compile(r"^\s+ds\s+\$([0-9A-Fa-f]{4})\s*-\s*\$", re.M)
 MIN_PADS = 10          # a parse finding fewer than this is broken, not a finding
 
@@ -45,7 +49,7 @@ def pads() -> list[tuple[str, int, int]]:
     """[(file:line, target address, source order), ...] for every fixed-address pad."""
     out = []
     for rel in ("init.asm", "pageenv.asm", "driver.asm", "fat.asm",
-                "kernel.asm", "runtime.asm"):          # disk.asm's include order
+                *KERNEL_PARTS, "runtime.asm"):         # disk.asm's include order
         p = os.path.join(ROOT, "disk", rel)
         if not os.path.exists(p):
             continue

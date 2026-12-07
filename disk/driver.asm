@@ -696,7 +696,7 @@ choice:
                 ld      hl, choice_txt
                 ret
 
-; dskfmt — format disk: the CF-3300's four choices (D-DSKFMT, kernel.asm dskfmt_body).
+; dskfmt — format disk: the CF-3300's four choices (D-DSKFMT, kernel-dskfmt.asm dskfmt_body).
 ; (dskfmt -- a `jp dskfmt_body` veneer -- retired by D-DSKFMT carve 32: its callers jump there)
 
 ; mtoff — turn off disk motor(s).
@@ -811,7 +811,7 @@ hkn_stamp:
                 jp      wsb_hl              ; HL = FAT_DBUF, write_sector: its CF is our answer (💰 FB-ROOM (2026-12-03), 3 B)
 ; D-DSKFMT: one sector of the track -- sync, the ID mark ($F5 writes A1), C H R
 ; (set per track by fmt_track) N = 2, the CRC ($F7), gap 2, sync, the data mark,
-; 512 x $E5, the CRC, gap 3. 14 runs; read by address (kernel.asm dskfmt_body).
+; 512 x $E5, the CRC, gap 3. 14 runs; read by address (kernel-dskfmt.asm dskfmt_body).
 fmt_sec:
                 db      12, $00, 3, $F5, 1, $FE, 3, $00, 1, $02, 1, $F7, 22, $4E
                 db      12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E  ; data $40: the CF-3300's (D-FMTFILL)

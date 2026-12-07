@@ -61,7 +61,7 @@ Enumerated from the source, not from the probe's path:
 
 ⚠️ **Both bodies with two homes are covered by editing the body once.**
 `fatiocreate-body.inc` is included by [`basic/fat.asm@4c2831f:262`](../basic/fat.asm)
-(resident) and [`disk/kernel.asm sv_load_error`](../disk/kernel.asm) (sub tenant);
+(resident) and [`disk/kernel-hooks.asm sv_load_error`](../disk/kernel.asm) (sub tenant);
 `randio-body.inc` is **sub-only** (`sub/randio.asm:47` (deleted by c577b59c; now [`hk_dget`](../disk/kernel.asm))),
 so sites 5 and 6 cost **no main ROM at all**. The disk ROM (`disk/fat.asm`) has
 no `fat_io_create` and no `LOF` — out of scope.

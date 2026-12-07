@@ -17,7 +17,7 @@
       ✅ **SECOND CUT (2026-11-07, after Joost: "if we still need more room in the disk rom, that
       might be worth spending time on?"): 57 B from duplicate spans.** [`dupspan_disk.py`](../../scratchpad/dupspan_disk.py) (the main
       tool pointed at disk.rom: [`diskcarve_dupspan.out`](../../scratchpad/diskcarve_dupspan.out), 30 byte-identical groups, a measured safe
-      net of 96 B on 2026-11-07, all page 1). (1) disk/kernel.asm's wroe_have_valid was a 47-byte PARALLEL
+      net of 96 B on 2026-11-07, all page 1). (1) disk/kernel-wrblk.asm's wroe_have_valid was a 47-byte PARALLEL
       COPY of the shared body's sector computation (basic/fat-prim-body.inc, now labelled
       frs_sector; SECTOR_BUF = FAT_DBUF in the disk build) -- now `jp frs_sector`: the $75A5
       pad 6 -> 52 B. (2) ffb_miss and fdel_miss were byte-identical to fren_miss: their five

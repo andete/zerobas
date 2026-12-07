@@ -137,7 +137,7 @@ Every `[FORBIDDEN]` finding the gate has ever produced, read in context:
 | commit | line | text | verdict |
 |---|---|---|---|
 | `a435292` | `disk/driver.asm bsr_have` | "a 65536-**byte copy** that sprayed the whole RAM map" | size qualifier |
-| `a435292` | `disk/kernel.asm wroe_incluster` | "record/**byte copy** loop (unchanged since M21b)" | granularity qualifier |
+| `a435292` | `disk/kernel-wrblk.asm wroe_incluster` | "record/**byte copy** loop (unchanged since M21b)" | granularity qualifier |
 | `6f8ac0f` | `basic/fat.asm@da93f0c:92→81` | "an independent 34-**byte copy** of the same body" | size qualifier |
 | *(unscanned)* | `sub/fp_sin.asm scs_copy` | "target := source (18-**byte copy**)" | size qualifier |
 

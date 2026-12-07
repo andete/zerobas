@@ -37,7 +37,7 @@ next to the numbers you may.
 
 As measured on 2026-09-01: **9328 B of 16384 (56.9 %) sits in pads**, the largest
 being 3464 B ending at `$75A5` (`disk/kernel.asm@eebe65b:2046`) and 2531 B ending at
-`$5FE5` (`disk/kernel.asm k_55FF`).
+`$5FE5` (`disk/kernel-date.asm k_55FF`).
 
 ⚠️ **STATED LIMIT:** a pad is measured as the `$00` run ending at its pinned
 target, so a preceding body whose final bytes are genuinely `$00` inflates that

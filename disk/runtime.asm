@@ -508,7 +508,7 @@ int_h_hiram_end:
 ; fully re-aligns the call stream, "ALIGNED, NO DIVERGENCE in 90 shared calls")
 ; is sufficient -- COMMAND.COM's own save/restore keeps it at 0 across the
 ; whole session once seeded. Same DOS-only save/restore discipline as $F338.
-; D-CALLSYSTEM (2026-10-09): CALL SYSTEM (kernel.asm hk_system) enters at
+; D-CALLSYSTEM (2026-10-09): CALL SYSTEM (kernel-basent.asm hk_system) enters at
 ; dos_handoff_keep -- the CF-3300 returns to MSX-DOS without clearing the screen
 ; (scratchpad/callsystem_warm.out). Both entries mark BASENT_REQ for the duration:
 ; a disk that returns puts the old value back. D-BOOTDATE (2026-10-21): the mark
@@ -707,7 +707,7 @@ frl_done:
 ; (bdos_close_write, the globals-path FCLOSE, retired by D-SEQMIX 2026-11-14; its
 ; D-BDOSSEQ lesson -- the size comes from the FCB, a WRRND / WRBLK past the end grows
 ; +16..19, never BDOS_WRBYTES -- is now the only close rule: close_read / cr_dir.)
-; 💰 D-DSKFMT carve 18: BASIC's CLOSE (kernel.asm hcc_stamp) calls in here with HL = its
+; 💰 D-DSKFMT carve 18: BASIC's CLOSE (kernel-chanout.asm hcc_stamp) calls in here with HL = its
 ; channel (the size at +16..19 as in an FCB): out CF = fat_dir_update failed (A = $FF), else
 ; A = $00.
 close_size_upd:
@@ -718,7 +718,7 @@ close_size_upd:
                 sbc     a, a                ; A = $00 success / $FF (CF kept) --
                 ret                         ; D-DISKREREAD (2026-11-26): 5 B
 ; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. It stood
-; twice, in kernel.asm's wrblk_fcb_keep and wrseq_wr_writeback (D-DSKFMT carve 12,
+; twice, in kernel-errtext.asm's wrblk_fcb_keep and wrseq_wr_writeback (D-DSKFMT carve 12,
 ; 2026-11-10: -11 B). Clobbers HL.
 fcb_size_keep:
                 ld      hl, (BDOS_WRBYTES)

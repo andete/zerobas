@@ -77,7 +77,7 @@ tractable.)
   ([fat.asm `ffb_rcok`](../fat.asm) seeds it from `FAT_FILESIZE` at FOPEN). The
   captured 768 vs 256 lives there (diverging byte +17).
 - The kernel does a generic **copy-back $DA40 → user FCB** after the call (same path
-  that already carries WRRND's CR side effect `ix+32:=ix+33`, [kernel.asm `wrrnd_body`](../kernel.asm)),
+  that already carries WRRND's CR side effect `ix+32:=ix+33`, [kernel-dirsearch.asm `wrrnd_body`](../kernel.asm)),
   so `wrrnd_body` updating **`ix+16..19`** propagates to the user FCB — no dispatcher
   change.
 - **Data already persists** (traced: `write_sector` lands record 5's 128 bytes at
@@ -90,7 +90,7 @@ tractable.)
   verification MUST round-trip the disk.
 
 ### Fix (SCOPE ↑ from an FCB bump to FCB + directory persistence)
-In `wrrnd_body`, on the success path after `write_sector` ([kernel.asm `wrrnd_body`](../kernel.asm)),
+In `wrrnd_body`, on the success path after `write_sector` ([kernel-dirsearch.asm `wrrnd_body`](../kernel.asm)),
 before the CR side effect:
 1. `newsize = max(oldsize, (r0+1)*RECSIZE)` — oldsize from `ix+16..19`; compute
    `(r0+1)` as a 16-bit value BEFORE the ×128 shift (r0=255 safe); +18/+19 stay 0
@@ -160,8 +160,8 @@ dropped 8→3 bytes, all allowlisted classes (FCB+25 dirloc + FREN H/L undefined
 contract pins A, same class as BDOSX3 rec14).
 
 **M36 (WRRND past-EOF):** new `wrrnd_extend` in the free corridor
-([kernel.asm `wrrnd_extend`](../kernel.asm)), called after the record `write_sector`
-([kernel.asm `wrrnd_body`](../kernel.asm)). Grows `ix+16..19` = max(oldsize,(r0+1)*128) AND
+([kernel-rdblk.asm `wrrnd_extend`](../kernel.asm)), called after the record `write_sector`
+([kernel-dirsearch.asm `wrrnd_body`](../kernel.asm)). Grows `ix+16..19` = max(oldsize,(r0+1)*128) AND
 patches the on-disk dirent+28..31 (the `fren_body` `fat_find`-in-place idiom; NOT
 `fat_dir_update`, to leave first-cluster untouched). Sonnet caught + fixed a real bug
 mid-implementation (the `wre_noext` early-outs originally leaked the size-compare's

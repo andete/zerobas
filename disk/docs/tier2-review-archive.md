@@ -113,7 +113,7 @@ RDSEQ round-trip) — confirmed via baseline-diff against the FDEL-only ROM
 a regression). Full regression suite green (unit-test, probe, boot callseq
 18/18, BDOSX/BDOSX2 zero-diff, BDOSX0 43/43). Full writeup:
 [tier2-m26-spec.md](tier2-m26-spec.md) §10. Undo: straightforward, all in
-disk/fat.asm (pad-wires only) + disk/kernel.asm (`rrnd_position`/
+disk/fat.asm (pad-wires only) + disk/kernel-dirsearch.asm (`rrnd_position`/
 `rrnd_sector`/`rdrnd_body`/`wrrnd_body`/`rrnd_finish`/`rrnd_eof`/
 `wrrnd_ioerr`). **This closes M26 — the whole BDOS surface is now covered
 (tier2-bdos-coverage.md: 8/8 ✅ on the mutation/random/absolute-I/O block,
@@ -174,7 +174,7 @@ but not FDEL's larger body) — moved `fdel_body` to disk/kernel.asm's own
 free tail (same spot as `fdc_read_data_body`/`bdos_seqwrite_body`) and unit
 tests went back to 19/19 with the earlier "64KB limit passed" warning class
 gone entirely from the build log. Undo: straightforward, all in
-disk/driver.asm (veneer only) + disk/kernel.asm (`fdel_body` and its
+disk/driver.asm (veneer only) + disk/kernel-dirsearch.asm (`fdel_body` and its
 labels); disk/fat.asm net change from this slice is zero (the body never
 stayed there). Verified: BDOSX3 record 15 zero-diff (baseline-diff:
 13→12, exactly the target `L`-byte removed); full regression suite green
@@ -1596,7 +1596,7 @@ artifact and validate empirically after.
 **[M12 / CONIN — UNIFY: the M11 "two-bug" model collapses into ONE missing veneer. ROOT CAUSE PINNED;
 spec drafted; NO asm yet.]** · **what I decided:** ran a falsify-first differential span and concluded
 the sole DOS-boot blocker is that the relocated kernel's **`$544E` CONIN entry has no veneer** — it is
-`$00` padding (`kernel.asm k_544E ds $5454-$,$00`) that falls through into `$5454` (`jp conout_body`,
+`$00` padding (`kernel-console.asm k_544E ds $5454-$,$00`) that falls through into `$5454` (`jp conout_body`,
 CONOUT). So COMMAND.COM's BUFIN→`CALL $544E` emits one garbage char and returns without CHGET/blocking →
 the infinite prompt spin + `D8 3E 40` garbage. · **decisive evidence:** CHGET (`$009F`) called **1× on
 stock, 0× on ours** (`callseq --log 0x009F`). · **what this OVERTURNS (logged so the next sync re-levels

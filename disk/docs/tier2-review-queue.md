@@ -553,7 +553,7 @@ chose "characterize it next"). Stock steps the user FCB every read (`+32` CR = K
 K div 128, `+28/30` internal FAT current-cluster/index once clusters cross); **ours never advances
 any** — at K=0 ours==stock bar dirloc, so FOPEN is faithful and the ONLY growing divergence is the
 missing write-back. Root cause (our source): the shared `$477D` worker's read side
-`bdos_seqread_body` (kernel.asm `bdos_seqread_body`) tracks position in GLOBAL cells and never writes the FCB copy at
+`bdos_seqread_body` (kernel-date.asm `bdos_seqread_body`) tracks position in GLOBAL cells and never writes the FCB copy at
 `DE=$DA40` (pointer already live at entry); it also lacks an absolute record counter. **Coupling:**
 the M32 "correct `$24`" reads EX/CR *from the FCB*, which stay 0 without this fix → a correct `$24`
 is useless unless CR-bookkeeping is fixed OR `$24` reads our internal state instead. **⇒ decide this
@@ -686,7 +686,7 @@ not the agent's word):
   128-B record; the residual is exactly one record's positional offset (`$27` stream-from-0 vs stock's
   random-record position) + the `$26` gap + the `$23` A=3 nit. **Characterisation bonus:** setting
   FCB+14=128 made STOCK read a real block (was `00`), confirming stock MSX-DOS-1 uses FCB+14..15 as
-  record size = our `disk/kernel.asm bsr_eof` interpretation (retires a latent divergence worry). **BDOSX
+  record size = our `disk/kernel-date.asm bsr_eof` interpretation (retires a latent divergence worry). **BDOSX
   still cannot go green from this fix alone** — the premise that the record-size fix "unblocks BDOSX
   to green" was optimistic; green needs the `$26` implementation (explicitly excluded by the user)
   AND the `$27` un-simplification. Gate unchanged at 4/6; BDOSX RED is now diagnostic, not garbage.
@@ -737,7 +737,7 @@ signed off after TWO scope rounds (C+P → narrowed to **P only**). Investigatio
   (`wpe_adv`). `fat.asm`/shared kernel untouched. Measured: K=32 single-call extend **2592 → 131**
   FAT reads (quadratic → linear, ~4/cluster); redundant intermediate data-reads gone.
 - **C — no FAT-sector cache (DROPPED):** a `SECTOR_BUF`-keyed cache is clobbered by a data read
-  EVERY hop (kernel.asm `wpe_adv` then 1100-1101), so ~0 benefit; and P makes the remaining walk a
+  EVERY hop (kernel-wrblk.asm `wpe_adv` then 1100-1101), so ~0 benefit; and P makes the remaining walk a
   once-per-call amortized cost. A useful C needs a dedicated FAT buffer — low value, deferred.
 - **A — allocator rescan-from-2 (DEFERRED):** `fat_alloc_cluster` restarts the free-scan at cluster 2
   each call → K-cluster extend still O(K²). Carries a next-free-hint + free-invalidation correctness

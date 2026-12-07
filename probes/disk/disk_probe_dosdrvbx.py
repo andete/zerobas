@@ -14,7 +14,7 @@ Both machines boot the reference DOS disk (disk_probe_dossession's harness) and 
 
 Each step's screen is classed (PROMPT-B / PROMPT-A / LISTING / other); a row is SAME when the two machines' classes
 agree. zerobas listed drive A three times with no prompt until D-DOSDRVBX (2026-12-02): the BDOS FCB functions now
-take the drive from the FCB's drive byte ($80 + the named drive) under MSX-DOS (disk/kernel.asm fcb_ix / fcb_drv).
+take the drive from the FCB's drive byte ($80 + the named drive) under MSX-DOS (disk/kernel-chanrand.asm fcb_ix / fcb_drv).
 
 Clean room: typed keys in, the screen out; Microsoft's DOS files run as they are. Exit 0 all SAME; 1 a divergence;
 2 no reading.

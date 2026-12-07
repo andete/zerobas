@@ -14021,7 +14021,7 @@ the section headings they were written beneath.
         BLANK (` 1-2-90`).
       - zerobas: no prompt; whatever is typed lands in BASIC as a direct line (`1-2-90` is
         stored as program line 1; `XYZ` is a Syntax error).
-      ➡️ FIX: zerobas's $4022 (disk/kernel.asm basent_body), when the boot path enters it (the
+      ➡️ FIX: zerobas's $4022 (disk/kernel-basent.asm basent_body), when the boot path enters it (the
       BASENT_REQ / DOS_SIG mark says DOS never ran), prints the prompt, reads a line, applies
       the rules above, re-prompts with `Invalid date`, sets the DOS date the stamps use, then
       starts BASIC as now. Measure first what the screen shows BEFORE the prompt on the
@@ -29916,7 +29916,7 @@ the phase narrative above still have somewhere to land.
       960.7 ms, the same as a real `DSKF(0)` (966.7), where the CF-3300 answers
       `DSKF()` in 88 ms and `DSKF(0)` in 1016.9 (so the COUNT itself is on par). A
       plain `PRINT 1+` / `PRINT ASC(5)` error is 92 ms: the cost was DSKF's alone.
-      **FIX (disk/kernel.asm `hk_dskf`):** while FPERR is non-zero, count nothing
+      **FIX (disk/kernel-rdblk.asm `hk_dskf`):** while FPERR is non-zero, count nothing
       and hand back 0; main raises the SAME deferred error at the SAME point. FPERR
       joins the generated disk ABI (`tools/gen_resident_abi.py`), 0 main bytes.
       📏 [`dskfslow_after.out`](scratchpad/dskfslow_after.out): `DSKF()` 92.0 ms /
@@ -30026,7 +30026,7 @@ the phase narrative above still have somewhere to land.
         block, and is still crawling at 150 s (ALT2 never reached).
       - An FOPEN'd empty file with RS = 128 MATCHES stock, which separates the
         record size from "empty file" and from alternation.
-      🔬 **CAUSE, from the code (disk/kernel.asm `wrblk_body` / `wrblk_position_ext`):**
+      🔬 **CAUSE, from the code (disk/kernel-wrblk.asm `wrblk_body` / `wrblk_position_ext`):**
       the header's contract reads RS from the FCB, but the per-record loop
       positions as if every record were 128 B. Record-in-sector is `WRBLK_REC & 3`,
       the copy destination is `RECSEC × 128` and the target sector is `REC / 4`.
@@ -31023,7 +31023,7 @@ the phase narrative above still have somewhere to land.
       reference ends a row as soon as it is full; zerobas only before the next
       name. Check `LFILES` (the shared directory walk) with the same shapes.
       ✅ **FIXED 2026-10-09 — TWO RULES, the second found by the gate.**
-      (1) disk/kernel.asm `df_emit`: after a SCREEN entry, if fewer than 13
+      (1) disk/kernel-filecmd.asm `df_emit`: after a SCREEN entry, if fewer than 13
       columns remain, CR/LF at once (the same `cp 13` as the pre-check).
       (2) the new row `midline` (`PRINT "AB";:FILES`) showed the CF-3300 also
       STARTS the listing on a fresh row; zerobas fitted the first name beside AB.
@@ -34775,7 +34775,7 @@ the phase narrative above still have somewhere to land.
       📏 **THE RULE, MEASURED 2026-11-04 (CF-3300, PUT and GET alike):** truncate toward zero; 1..
       used as is and WIDER than 16 bits (65536, 70000, 100000 write that record; 1000000 is Disk
       full); -32767..-1 wrap to n + 65536; -32768 and below Overflow; 0 Illegal function call.
-      ✅ **FIXED UP TO 65535 (2026-11-04):** disk/kernel.asm hk_dget parses with `eval` +
+      ✅ **FIXED UP TO 65535 (2026-11-04):** disk/kernel-chanrand.asm hk_dget parses with `eval` +
       `rnd_parse` (disk/fat.asm) by that rule; the record lives in the FCB row's +33..35, where the
       CF-3300 keeps it; LOC on a random channel reads it UNSIGNED (it printed -1 after record
       65535; the CF-3300 65535). Gate `make recbig-acceptance` (probes/disk/disk_probe_recbig.py, 19
@@ -37197,7 +37197,7 @@ the phase narrative above still have somewhere to land.
       the one that widened the rule — **`COPY "A1.TXT" TO "H?.TXT"` → H1.TXT: a '?'
       in the DESTINATION takes the source's character even when the source is
       plain.** zerobas made a file literally named `H?.TXT` there.
-      **FIX (disk/kernel.asm `hkc_body`, zero main bytes):** a '?' source is
+      **FIX (disk/kernel-date.asm `hkc_body`, zero main bytes):** a '?' source is
       COUNTED against the root directory (`hkc_resolve`, fat_find's walk and
       `name_cmp`): 0 → 53, exactly 1 → its real name becomes the source, 2+ → 5 as
       before; then every destination '?' is filled from the source, for a plain
@@ -40699,7 +40699,7 @@ the phase narrative above still have somewhere to land.
       🎚️ TIER 3 — a valid call refused (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/SYSTEM.md R-BS-DATE / R-BS-TIME (scratchpad/XBSYS1_run1.out, run2.out): through
       $F37D, SDATE ($2B) of 2026-11-22 and STIME ($2D) of 12:34:56 answer A 0 on the VG-8020 + NMS 1200 and the
-      CF-3300 (GDATE then reads the new date); zerobas answers A $FF and keeps 1984-01-01 -- disk/kernel.asm
+      CF-3300 (GDATE then reads the new date); zerobas answers A $FF and keeps 1984-01-01 -- disk/kernel-console.asm
       `bdos_tab` (the $F37D dispatch) has no $2B / $2D rows, so they fall to "not in the table". sdate_body /
       stime_body serve MSX-DOS already (k_5552, k_55E6). The fix is 2 rows (6 B) -- disk.rom reads 0 B free
       (`make basic-reloc`): a carve first (the exact-fit pads of D-DISKCARVE6's list).
@@ -40723,7 +40723,7 @@ the phase narrative above still have somewhere to land.
       MSX-DOS ($0005) path too. disk/ (k47b2_body: the end-of-file test after a partial record).
 - [x] **D-RRND256 — RANDOM ACCESS PAST RECORD 255 (32 KB) ADDRESSES RECORD RR MOD 256: RDRND / WRRND / WRZER READ AND OVERWRITE THE WRONG RECORD**
       🎚️ TIER 3 — silent data corruption on files over 32 KB (filed 2026-11-22; the root of D-WRZER64K).
-      🤖 **AUTONOMOUS** — disk/kernel.asm rrnd_position reads the target record from +33 ALONE ("only r0 (0..255, up
+      🤖 **AUTONOMOUS** — disk/kernel-dirsearch.asm rrnd_position reads the target record from +33 ALONE ("only r0 (0..255, up
       to a 32640-byte file) positions the record; r1 / r2 are NOT read" -- a scope narrowing signed off when it was
       written, never filed). The size and cluster bookkeeping use the whole RR (wrrnd_extend), so the FCB looks right
       (docs/bdos/BLOCKS.md round 7: RR 300's size and clusters agree) while the BYTES go to record RR mod 256: RR 600
@@ -40770,7 +40770,7 @@ the phase narrative above still have somewhere to land.
       ✅ **FIXED 2026-11-22.** Main's extension-ROM scan (basic/islands.asm try_init_slot) wrote every started "AB"
       ROM's slot to $FB22 and bumped $FB21 -- a leftover from before D-DRVINT, when the disk ROM did not write DRVTBL
       itself. It now records nothing: DRVTBL is the disk ROM's (install_res_print), and the SHIFT-held "stay out"
-      path writes 0 itself (disk/kernel.asm init_gate, `xor a`: 1 B smaller). XDRVTBL re-run: the NODISK row reads 0
+      path writes 0 itself (disk/kernel-basent.asm init_gate, `xor a`: 1 B smaller). XDRVTBL re-run: the NODISK row reads 0
       / 0 as the VG-8020; the disk row 2 / $87 as before. Pinned by docs/disk/DSKIO.md R-DI-FIND.
 ## Done — storage transports
 
@@ -40820,7 +40820,7 @@ the phase narrative above still have somewhere to land.
       🤖 **AUTONOMOUS** — docs/bdos/CONIN.md R-BC-HOLD / RAW / ECHO / BUFIN (scratchpad/XBCON1_run1.out, run2.out XN 2,
       5 .. 10): through $F37D with the key in the BIOS buffer, the VG-8020 + NMS 1200 and the CF-3300 return it (CONIN
       and BUFIN echoing it, $07 / $08 not); zerobas answers A $FF, leaves the key in the buffer and echoes nothing --
-      disk/kernel.asm `bdos_tab` has rows for $02, $06, $0B but none for $01, $07, $08, $0A, so they fall to "not in
+      disk/kernel-console.asm `bdos_tab` has rows for $02, $06, $0B but none for $01, $07, $08, $0A, so they fall to "not in
       the table". A C-BIOS program reading the keyboard through $F37D gets $FF. The MSX-DOS ($0005) side has bodies
       for them (check); the fix is rows (+ any glue), and disk.rom reads 0 B free (`make basic-reloc`): a carve
       first, as D-F37DSETDATE. The hold (D-F37DCONHOLD) comes with it.

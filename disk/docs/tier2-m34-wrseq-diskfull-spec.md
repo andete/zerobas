@@ -41,7 +41,7 @@ This corrects the old `tier2-tierC-spec.md` §2 numbers (which said stock onset 
 
 ## 2. Mechanism (pinned in OUR source — clean-room)
 
-**D1 root cause.** `bdos_seqwrite_body` ([kernel.asm `bdos_seqwrite_body`](../kernel.asm)) copies
+**D1 root cause.** `bdos_seqwrite_body` ([kernel-dirsearch.asm `bdos_seqwrite_body`](../kernel.asm)) copies
 each 128-B record into `SECTOR_BUF` and only calls `fat_flush_data_sector` when
 `BDOS_WRBUFLEN` reaches 512 (line 2620). Cluster allocation happens *inside* the
 flush (`ffds_nopad_body` → `ffds_alloc` → `fat_alloc_cluster`). So records #1–3

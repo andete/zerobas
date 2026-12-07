@@ -79,7 +79,7 @@ is only as wide as the exercisers, and the gap below sits on a path none of them
 ### 1.2 Under-tracked limitation — RESOLVED 2026-07-08 (document-and-gate, Q5.2)
 
 - **`$21`/`$22` RDRND/WRRND — 8-bit random record + fixed 128-byte record.**
-  `rrnd_position` reads only `+33` (r0), ignoring `+34`/`+35` ([kernel.asm `rrnd_position`](../kernel.asm)),
+  `rrnd_position` reads only `+33` (r0), ignoring `+34`/`+35` ([kernel-dirsearch.asm `rrnd_position`](../kernel.asm)),
   and the transfer is a hardcoded 128 bytes, ignoring the `+14..15` record-size field.
   A file > 256 records (> 32 KB) or a non-128 record size random-accesses the wrong
   location. In-code acknowledged ("0..255; see scope note") but, unlike `$26`/`$27` which
@@ -163,7 +163,7 @@ error). "Ref" = the documented option. Evidence is `file:line` in `basic/`.
 | Verb | Documented option surface | Status | Evidence / note |
 |---|---|:--:|---|
 | `FIELD` | `[#]n, w AS v$[,w AS v$…]` | ✅ | multi-field list ✅ ([basic/field.asm@4c2831f:292](../../basic/field.asm)) |
-| `GET#`/`PUT#` | `[#]n[,recno]` | ◐ | optional record-number ✅; **recno capped at 255** (high byte forced 0, [disk/kernel.asm `fat_rand_put`](../kernel.asm)) |
+| `GET#`/`PUT#` | `[#]n[,recno]` | ◐ | optional record-number ✅; **recno capped at 255** (high byte forced 0, [disk/kernel-basent.asm `fat_rand_put`](../kernel.asm)) |
 | `LSET`/`RSET`, `MK*$`/`CV*` | (no options) | ✅ | — |
 
 ### Directory / management / functions

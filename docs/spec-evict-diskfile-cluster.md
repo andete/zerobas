@@ -338,7 +338,7 @@ BC for indexing so HL/DE survive to the primitive.
 **Uniform shim convention (robust against the register-bug trap — the load-bearing lesson).**
 Every primitive is register-input, mostly RAM/CF-output; the *only* register outputs across the
 whole set are: `fat_alloc_cluster`→HL (2 ext callers, field.asm 576/599), `name_cmp`→Z (1 ext,
-disk/kernel.asm `df_entloop`), `read_sector`/`write_sector`→A=err (usually only CF consumed — Sonnet must
+disk/kernel-filecmd.asm `df_entloop`), `read_sector`/`write_sector`→A=err (usually only CF consumed — Sonnet must
 verify no site reads A). `fat_next_cluster`→HL is **internal-only** (fat_advance/fat_delete) →
 stays tenant-local, no marshalling. So adopt ONE convention for ALL: on tenant exit, stash
 `{HL, A, a CF/Z status byte}` into a small **`DISKOP` result block** (page-3 RAM); every resident

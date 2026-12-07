@@ -14,7 +14,7 @@
       The disk ROM has ~0 B usable (docs/disk/port-readiness.md row 5): carve first.
       ✅ **FIXED 2026-11-26.** No RAM cell holds the VERIFY state on either machine in $C000-$FFFF (scratchpad/
       verifyflag_find.py, [AE_verifyflag.out](../../scratchpad/AE_verifyflag.out): only the typed line's bytes move), so zerobas keeps its own: VERIFY_F ($F1C5,
-      the INIT-private block; INIT clears it, verify_body -- moved in front of $75A5 -- stores E). disk/kernel.asm
+      the INIT-private block; INIT clears it, verify_body -- moved in front of $75A5 -- stores E). disk/kernel-dskfmt.asm
       dskio_verify, called by DSKIO's write loop after each sector: VERIFY on -> the sector read back into $4000..,
       this ROM's own page during DSKIO (the stores are dropped; no buffer touched), its error the write's. +~40 B.
       The gate now scores the VERDICT -- "every written sector read back" -- not the raw count: zerobas's COPY writes 6

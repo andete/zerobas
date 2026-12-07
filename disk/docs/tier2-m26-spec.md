@@ -446,7 +446,7 @@ return `A=$FF`/`Cy=1`.
 
 `disk.rom` stays exactly 16384 B (no wrap warnings after moving the
 insertion point to kernel.asm's genuine free tail). Changed:
-disk/driver.asm (relocation thunk + veneer), disk/kernel.asm
+disk/driver.asm (relocation thunk + veneer), disk/kernel-dirsearch.asm
 (`fdc_read_data_body`), disk/fat.asm (`fren_body`).
 
 ## 7. RDABS (`$2F`) — LANDED 2026-07-03
@@ -561,7 +561,7 @@ removes the fall-through entirely.
 - BDOSX0: `callseq --log 0x0005` 43/43 shared calls aligned, no divergence.
 
 `disk.rom` stays exactly 16384 B (no wrap warnings). Changed: disk/fat.asm
-(thunk + `k_4720` veneer + `wrabs_body`/`wrabs_ioerr`), disk/kernel.asm
+(thunk + `k_4720` veneer + `wrabs_body`/`wrabs_ioerr`), disk/kernel-dirsearch.asm
 (`bdos_seqwrite_body`).
 
 Investigation credit: characterised by a Fable subagent dispatch (per
@@ -641,7 +641,7 @@ class of silent corruption immediately.**
 - BDOSX0: `callseq --log 0x0005` 43/43 shared calls aligned, no divergence.
 
 `disk.rom` stays exactly 16384 B (no wrap warnings). Changed: disk/driver.asm
-(`k_436C` veneer), disk/kernel.asm (`fdel_body`/`fdel_miss`/`fdel_ioerr`/
+(`k_436C` veneer), disk/kernel-dirsearch.asm (`fdel_body`/`fdel_miss`/`fdel_ioerr`/
 `fdel_relocate`/`fdel_free_loop`/`fdel_chain_ioerr`).
 
 Investigation credit: characterised by a Fable subagent dispatch (per
@@ -744,7 +744,7 @@ BDOSX2 zero-diff (0 of 112 bytes), BDOSX0 `callseq --log 0x0005` 43/43
 aligned.
 
 `disk.rom` stays exactly 16384 B (no wrap warnings). Changed: disk/fat.asm
-(`k_4788`/`k_4793` pad-wires), disk/kernel.asm (`rrnd_position`/
+(`k_4788`/`k_4793` pad-wires), disk/kernel-dirsearch.asm (`rrnd_position`/
 `rrnd_sector`/`rdrnd_body`/`wrrnd_body`/`rrnd_finish`/`rrnd_eof`/
 `wrrnd_ioerr`).
 

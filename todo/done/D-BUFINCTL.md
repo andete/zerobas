@@ -30,7 +30,7 @@
       `ABCD`); Ctrl-E / Ctrl-S stored; Ctrl-R / Ctrl-N dropped; Ctrl-U / ESC erase the line; Ctrl-P is dropped and
       turns the printer echo on -- the CF-3300's flag is $F23B 0 -> 1, Ctrl-N back to 0 ([AE_prnflag.out](../../scratchpad/AE_prnflag.out)), the cell
       COMMAND.COM's DIR already reads (M27) -- and the rest of the line reaches the printer; Ctrl-C abandons the program.
-      The fix (disk/kernel.asm cinl_ctl / cinl_echo, disk/runtime.asm conin_line_body / conout_not_dispatch), under
+      The fix (disk/kernel-dskfmt.asm cinl_ctl / cinl_echo, disk/runtime.asm conin_line_body / conout_not_dispatch), under
       MSX-DOS only (DISKVE's high byte, as bdos_dskio): the keys as measured; a stored control key echoes as `^E`;
       console output goes to the printer while $F23B = 1 (exactly 1: BASIC keeps the RAM fill $FF there). Ctrl-C:
       `^C` (no CR LF -- with one, a blank row more than the CF-3300), then the warm boot (`jp $0000`, as bdos_dskio's

@@ -423,7 +423,7 @@ BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word; M19)
 ; reads it back (PCs $4FCC/$4FEF); on ours it was never written until the $5058
 ; veneer (setdta_cache_body) was wired to cache DE here (M19). SFIRST/SNEXT read
 ; it fresh each call. Black-box pinned (entry DE=DTA, write-target $F23D); no stock
-; code decoded. See disk/kernel.asm setdta_cache_body / docs/tier2-m19-spec.md.
+; code decoded. See disk/kernel-console.asm setdta_cache_body / docs/tier2-m19-spec.md.
 DOS_DTAPTR      equ     $F23D   ; disk work-area current-DTA cache (word, LE; M19)
 ; FAT12 working scratch (transient within a single call)
 FAT_PARITY      equ     $F2EC   ; nonzero = odd cluster, 0 = even (FAT12 nibble pack; fat_write_fat_entry's) (1 B)
@@ -658,7 +658,7 @@ WRBLK_NEXTCLUS  equ     $F2E4   ; shrink path: next cluster to free, saved acros
                                 ; fat_write_fat_entry call that frees the CURRENT one (word)
 ; M29 (tier2-m29-wrblk-position-cursor-spec.md) incremental position cursor --
 ; persists wrblk_position_ext's iterator ACROSS calls within one wrblk_body loop
-; (WRBLK_REC is strictly non-decreasing, kernel.asm `wrblk_loop`) so a same-sector or
+; (WRBLK_REC is strictly non-decreasing, kernel-wrblk.asm `wrblk_loop`) so a same-sector or
 ; next-sector call can skip the from-head fat_open+re-walk. Cross-call lifetime
 ; WITHIN a single wrblk_body invocation only -- wrblk_body clears CURVALID once
 ; before wrblk_loop.
@@ -740,7 +740,7 @@ CMD_WRITE       equ     $A0     ; write sector, single record (Type II, $A0 base
 ; ($D0 = force interrupt / abort — unused: no command is ever aborted mid-flight.)
 
 ; D-DISKHIMEM (2026-10-19): the disk machine's boot HIMEM -- the CF-3300's
-; (scratchpad/clearmax_run.out, diskfre_run.out). disk/kernel.asm install_basic_hooks.
+; (scratchpad/clearmax_run.out, diskfre_run.out). disk/kernel-rdblk.asm install_basic_hooks.
 DISK_HIMEM      equ     $DE77
 ; D-BOOTKEYS CTRL RAM (2026-10-27, Joost: "Ctrl boot should behave same as ref"):
 ; the CF-3300's boot HIMEM with CTRL held -- one drive, a smaller disk work

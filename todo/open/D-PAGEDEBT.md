@@ -21,7 +21,7 @@
         `basic/poke.asm`: "writes the low byte" (D-RAWVAL). `basic/interp.asm`
         above `ex_error`: disk codes "unprintable" (D-MSGSUB). `basic/expr.asm`
         `ev_ff_loc`: "unmeasured for LOC" (t6enum_b8 measured it).
-        `disk/kernel.asm` `hk_dskf` header: the deleted `fat_count_free` stub.
+        `disk/kernel-rdblk.asm` `hk_dskf` header: the deleted `fat_count_free` stub.
       - `tools/kwforms.py` notes: DEFSNG "single is the default" (it is double,
         spec-basic-float-core §11.1 — also kwsweep.py ~2833); DATA "trimmed at the
         edges" (trailing spaces are kept, readvar b.trailsp); USR "only the

@@ -80,7 +80,7 @@ juggling). (A) is a lower-churn fallback.
    clobber it (see address choice below).
 
 3. **Repoint `$0038`.** Change the page-0 vector table entry
-   `disk/kernel.asm p0_env_tab  dw $0038, int_h`  →  `dw $0038, INT_H_HIRAM`. `lay_page0_env` then
+   `disk/kernel-basent.asm p0_env_tab  dw $0038, int_h`  →  `dw $0038, INT_H_HIRAM`. `lay_page0_env` then
    writes `jp INT_H_HIRAM` at `$0038`. The page-1 `int_h`/`int_h_body` become dead and
    are removed (recovering their bytes / restoring net-zero).
 

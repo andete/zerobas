@@ -55,8 +55,8 @@ stock's allocation order. **That surface does not exist here**, because of two f
 established by reading every FAT-mutation site:
 
 **(i) The complete free-site map (only two, both simple chain-free loops):**
-- `wrblk_shrink` freeloop — kernel.asm `wshrink_freeloop` (`de=0`; `fat_write_fat_entry`).
-- `$13` DELETE `fdel_body` loop — kernel.asm `fdel_body` (`de=0`; `fat_write_fat_entry`).
+- `wrblk_shrink` freeloop — kernel-wrblk.asm `wshrink_freeloop` (`de=0`; `fat_write_fat_entry`).
+- `$13` DELETE `fdel_body` loop — kernel-dirsearch.asm `fdel_body` (`de=0`; `fat_write_fat_entry`).
 - `$16` create "truncate-if-exists" **orphans** the old chain (disk/fat.asm@8d97208:791-792,
   documented divergence) — it frees **nothing**.
 

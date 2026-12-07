@@ -21,12 +21,12 @@
       📏 **WHAT REMAINS IS THE BODY HALF.** Six bodies already live in
       `disk.rom` behind their hook — `hk_mkfloat` (`MKS$`/`MKD$`), `hk_name`,
       `hk_kill`, `hk_files` (`FILES`+`LFILES`), `hk_copy`, `hk_errp` — and ten
-      cells are gate-only with the body main-side (`disk/kernel.asm hkm_end`).
+      cells are gate-only with the body main-side (`disk/kernel-date.asm hkm_end`).
       The cluster to move: **`MKI$` `DSKF` `CVI` `CVS` `CVD` `LSET` `RSET`
       `FIELD`** (`DSKI$`/`DSKO$` bodies are already a sub-ROM tenant).
       🔴 **CORRECTION 2026-09-17, SAME DAY: "THE PRICE IS NOT ON THE CRITICAL
       PATH" AND "ALL SIX MOVED BODIES DID IT WITH NO DISK→BASIC CALL" ARE BOTH
-      FALSE, AND I WROTE THEM HERE.** `calbak` (`disk/kernel.asm dout_pos`) is
+      FALSE, AND I WROTE THEM HERE.** `calbak` (`disk/kernel-chanout.asm dout_pos`) is
       `ld iy,(EXPTBL-1) / jp CALSLT` and stands at **19 call sites**, reaching
       six PAGE-1 targets declared in `gen_resident_abi.py`'s CALLBACK list —
       `fname_expr` `$6E72`, `pdfcb_resume`, `dirverb_op`, `main_fat_mount`,

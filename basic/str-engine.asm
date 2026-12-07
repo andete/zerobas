@@ -2501,7 +2501,7 @@ ex_dsko:
 
 ; (dsk_core, DSKO$ / DSKI$'s shared half -- the selector in A, the cursor in BC, one crossing (D-DISKREST slice 3) --
 ; is GONE with D-FOREIGNBASIC slice B, 2026-12-04: both hooks are MS-BASIC's now, the parse and the errors the disk
-; ROM's (disk/kernel.asm hk_dski / hk_dsko).)
+; ROM's (disk/kernel-console.asm hk_dski / hk_dsko).)
 
 ; 🎯 PROMOTED HERE FROM basic/interp.asm (page 1) BY D-STACKFLOOR, 2026-09-27: the
 ; evaluator's stack guard needed 3 B more than page 1 had, while the low region

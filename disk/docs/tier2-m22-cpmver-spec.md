@@ -153,7 +153,7 @@ All byte checks below are `build/disk.rom` — our OWN artifact (allowed).
 
 ### 4.1 `$41EF` CPMVER — collision with `p0_env_tab` tail + `callf_body`
 Ours: `$41EF`=`$00` (the last byte of `p0_env_tab`'s `dw 0` terminator,
-[disk/kernel.asm `p0_env_tab`](../kernel.asm)), `$41F0`=`C3 69 54` (`callf_body: jp
+[disk/kernel-basent.asm `p0_env_tab`](../kernel.asm)), `$41F0`=`C3 69 54` (`callf_body: jp
 callf_body_body`). The kernel's CALL lands on the pad byte, NOP-slides into
 `callf_body` — a handler that ([disk/kernel.asm@da488a1:185-206](../kernel.asm)) pops the return
 address and reads the 3 bytes AFTER the call site as a CALLF `[slot][lo][hi]` operand,

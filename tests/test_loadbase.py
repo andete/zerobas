@@ -17,7 +17,7 @@ Rows, each on images SAVEd from $8001 and from $C001:
     D-SUB2RETIRE moved the reader out of zerobas-sub2 page 0);
   * CLOAD / LOAD's tape loop (sub/tapeprog.asm ctp_line, assembled into the sub
     ROM's page 1), TAPIN served by the test;
-  * the disk LOAD (disk/kernel.asm hk_dpload, then sub/loadwalk.asm lw_tenant), on test_hk_dpbload's FAT12 model;
+  * the disk LOAD (disk/kernel-hooks.asm hk_dpload, then sub/loadwalk.asm lw_tenant), on test_hk_dpbload's FAT12 model;
   * the tape file skip (basic/casmatch-body.inc csd_tok, zerobas-sub): it must
     consume exactly the image, or the search loses its place on the tape.
 """

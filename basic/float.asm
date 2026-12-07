@@ -214,7 +214,7 @@ flo_fx_b_zloop:
 ; filtab_fill -- MS-BASIC's FILE TABLE, filled as the CF-3300's BASIC fills it (D-COPYSLOW step 1a, Joost
 ; 2026-11-28 "Fill FILTAB, read it"; scratchpad/AE_bfiles_tab.out -- after MAXFILES=2 its FILTAB DB56 -> DB5C DC65
 ; DD6E): the word at (FILTAB) + 2*i = FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart from FCB #0 = (FILTAB) +
-; 2*(MAXF+1), sh_chan_addr's own layout. The disk ROM finds a channel's block here (disk/kernel.asm dout_blk).
+; 2*(MAXF+1), sh_chan_addr's own layout. The disk ROM finds a channel's block here (disk/kernel-chanout.asm dout_blk).
 ; heap_cells' tail (main.asm), so every clear_vars -- boot, CLEAR, MAXFILES. 🔴 IN PAGE 0: heap_cells is in the
 ; page-1 tenant's resident closure (basic-reloc's escape check failed the first build, which had it in page 1 --
 ; switched out while a tenant runs). Split across the low region's two holes: this set-up in front of the $3297

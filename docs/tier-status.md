@@ -145,26 +145,26 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $50C8 | `setrnd` | BDOS $24 SETRND: exercised | disk/kernel.asm `setrnd` |
 | $50D5 | `seldsk_drv` | BDOS $0E SELDSK (by its label): exercised | disk/kernel.asm `seldsk_drv` |
 | $50E0 | `conin` | BDOS $01 CONIN (by its label): exercised | disk/kernel.asm `conin` |
-| $53A7 | `k_53A7` | BDOS $02 CONOUT: exercised | disk/kernel.asm `k_53A7` |
-| $543C | `k_543C` | BDOS $0B CONST: exercised | disk/kernel.asm `k_543C` |
-| $5445 | `k_5445` | BDOS $01 CONIN: exercised | disk/kernel.asm `k_5445` |
-| $544E | `k_544E` | BDOS $08 INNOE: exercised | disk/kernel.asm `k_544E` |
-| $5454 | `conout` | BDOS $02 CONOUT (by its label): exercised | disk/kernel.asm `conout` |
-| $5462 | `k_5462` | BDOS $07 DIRIN: exercised | disk/kernel.asm `k_5462` |
-| $546E | `k_546E` | BDOS $03 AUXIN: exercised | disk/kernel.asm `k_546E` |
-| $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel.asm `k_5474` |
-| $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel.asm `gdate_handler` |
-| $5552 | `k_5552` | no BDOS function named | disk/kernel.asm `k_5552` |
-| $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel.asm `k_55DB` |
-| $55E6 | `k_55E6` | BDOS $2D STIME: exercised | disk/kernel.asm `k_55E6` |
-| $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel.asm `k_55FF` |
-| $5C11 | `k_5C11` | no BDOS function named | disk/kernel.asm `k_5C11` |
-| $5E10 | `mb_5e10` | no BDOS function named | disk/kernel.asm `mb_5e10` |
-| $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel.asm `hkds_run` |
-| $607B | `(ret )` | no BDOS function named | disk/kernel.asm `wz_out` |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel.asm `fbi_ovf` |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel.asm `img_inval` |
-| $782B | `k_402D` | no BDOS function named | disk/kernel.asm `k_402D` |
+| $53A7 | `k_53A7` | BDOS $02 CONOUT: exercised | disk/kernel-console.asm `k_53A7` |
+| $543C | `k_543C` | BDOS $0B CONST: exercised | disk/kernel-console.asm `k_543C` |
+| $5445 | `k_5445` | BDOS $01 CONIN: exercised | disk/kernel-console.asm `k_5445` |
+| $544E | `k_544E` | BDOS $08 INNOE: exercised | disk/kernel-console.asm `k_544E` |
+| $5454 | `conout` | BDOS $02 CONOUT (by its label): exercised | disk/kernel-console.asm `conout` |
+| $5462 | `k_5462` | BDOS $07 DIRIN: exercised | disk/kernel-console.asm `k_5462` |
+| $546E | `k_546E` | BDOS $03 AUXIN: exercised | disk/kernel-console.asm `k_546E` |
+| $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel-console.asm `k_5474` |
+| $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel-date.asm `gdate_handler` |
+| $5552 | `k_5552` | no BDOS function named | disk/kernel-date.asm `k_5552` |
+| $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55DB` |
+| $55E6 | `k_55E6` | BDOS $2D STIME: exercised | disk/kernel-date.asm `k_55E6` |
+| $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
+| $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
+| $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
+| $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel-basent.asm `hkds_run` |
+| $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `wz_out` |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel-errtext.asm `fbi_ovf` |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel-errtext.asm `img_inval` |
+| $782B | `k_402D` | no BDOS function named | disk/kernel-errtext.asm `k_402D` |
 | $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm `k_7F7C` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm `fw_hl0` |
