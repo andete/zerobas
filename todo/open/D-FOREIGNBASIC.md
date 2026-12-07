@@ -1,5 +1,4 @@
-- [ ] 🧭 **THE DISK ROM UNDER A FOREIGN BASIC (e.g. a VG-8020) -- DISK BASIC ON MS-BASIC'S INTERFACE, ONE HANDLER SET
-      (D-FOREIGNBASIC).**
+- [ ] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI**
       🎚️ TIER 1 — RE-TIERED (Joost 2026-12-03): the NEXT BIG TARGET, first of two (the second: D-MSX2STAGE) --
       "bring the disk rom basic abi to a finish so the disk rom extension can also run disk basic with e.g. a vg8020".
       (Was: TIER 6, "a goal, at lower priority", 2026-11-26.)

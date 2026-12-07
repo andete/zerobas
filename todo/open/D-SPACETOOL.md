@@ -1,4 +1,4 @@
-- [ ] **D-SPACETOOL — Z80 SPACE AND THE ASSEMBLER: MEASURE, THEN DECIDE (AN EXTERNAL PLACER? EMBRACE THE PINS?)**
+- [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image**
       🎚️ TIER 2 — reasonable time: room work is ~14% of all commits since 2026-08 (468 of 3406 subjects), much of it
       MOVING code between pinned regions rather than saving bytes.
       🔭 SCOUT-THEN-ASK — steps 2 and 3 measure only; whether to build a placer / embrace the pins is Joost's call.

@@ -1,4 +1,4 @@
-- [ ] **D-ATLASIRQ — `ramatlas-acceptance` FLIPS ON THE SAME BUILD: 8 B under BASIC's stack top change moment between runs**
+- [ ] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move**
       🎚️ TIER 2 — a gate that goes red on unchanged code costs a re-run each time and hides a real move behind "the
       atlas again".
       🤖 **AUTONOMOUS** — apparatus; no ruling needed.

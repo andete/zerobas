@@ -1,4 +1,4 @@
-- [ ] **D-FSIZERS — FSIZE LEAVES THE FCB'S +14; BOTH REFERENCES CLEAR IT (AND KEEP +15)**
+- [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-FSIZE (XK 9, 11): FSIZE over a record size 1 / 128 answers the
       records of 128 on all three machines; the references then read +14 0, zerobas keeps the record size.

@@ -1,5 +1,4 @@
-- [ ] 🔴 **CLEAN ROOM: PROBES RECORD REFERENCE PC VALUES -- IN TRACKED OUTPUTS AND IN THE REFERENCE CACHE (D-REFPCAUDIT,
-      found 2026-11-27).**
+- [ ] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache**
       🎚️ APPARATUS — the clean-room rule "never record a reference PC value" (Joost 2026-11-27: "keep the rule, redact
       them" -- asked "Is sampling PC that bad really?", answered: it is the inside of the reference, and the one trace
       on record misled D-BOOTREGS, see D-BOOTP0).

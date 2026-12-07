@@ -1,5 +1,5 @@
-- [ ] 🐛 **WHEN RND'S STATE IS 0, ITS RESULT IS 8 ZERO BYTES ON THE VG-8020 AND A ZERO WITH LEFTOVER DIGIT BYTES HERE
-      (D-RNDZERO, found 2026-11-24 by D-KWSPEC's RND unit).**
+- [ ] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here**
+      (Found 2026-11-24 by D-KWSPEC's RND unit.)
       🎚️ TIER 6 — the value is 0 on both machines (exponent byte 0); only the result's bytes (VARPTR / PEEK, a USR
       routine's DAC) differ, and only in the one state out of 10^14 that is 0.
       🤖 **AUTONOMOUS** — measured by [`krnd.py`](../../probes/basic/spec/krnd.py) (groups SQ2, FX) ->

@@ -1,4 +1,4 @@
-- [ ] **D-VCBLAYOUT — PLAY'S VOICE-BLOCK BYTES: ZEROBAS'S OWN LAYOUT, NOT THE REFERENCE'S**
+- [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — Measured on the VG-8020 (scratchpad/AE_d23_vcbcmd.out): offset 18 of a voice block holds the
       packet's vol byte ($80 | V, $90 | S, + $40 while an M is pending), offsets 19-20 the M period; zerobas's

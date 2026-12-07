@@ -1,4 +1,4 @@
-- [ ] **D-GOSUBT5 — GOSUB's KEYWORD-ALONE TIME WENT 0.78× → 1.1× THE VG-8020's IN 11 DAYS, AND IT HAS NO DISK REFERENCE TO BLAME**
+- [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's**
       🎚️ TIER 5 — on-par speed: a core statement crossing 1× (slower than the reference).
       🤖 **AUTONOMOUS** — measure first; no ruling needed.
       📏 **SEEN (2026-12-04, the daily sweep, scratchpad/AE_sweeps_1204.out; docs/tier-status.md before / after):** GOSUB's

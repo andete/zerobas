@@ -1,6 +1,4 @@
-- [ ] 🟢 **STEP 9 RE-OPENED WITH AN ANSWER: `LOAD` HAS CELLS OF ITS OWN, AND THE
-      REFERENCE'S LOOP IS **PER SECTOR** — SO THE SLICE THAT WAS BUILT IS THE
-      WRONG SHAPE.**
+- [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape**
       🎚️ TIER 5 — on-par speed, on `LOAD`. ⏱ **RE-TAGGED 2026-10-10 FROM TIER 2:
       REASONABLE TIME ON `LOAD` IS MEASURED MET.** A 14 KB `LOAD"x",R`, timed
       OUTSIDE the guest (emulated time between two `CURLIN` writes,

@@ -1,5 +1,5 @@
-- [ ] 🔴 **A TYPE MISMATCH IS RAISED AT A DIFFERENT POINT OF THE EXPRESSION THAN ON
-      THE VG-8020, IN BOTH DIRECTIONS (D-TMORDER, found 2026-10-24 by D-DEFERRSTUDY).**
+- [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020**
+      (Found 2026-10-24 by D-DEFERRSTUDY.)
       🎚️ TIER 6 — which side effects happen before a type mismatch
       🤖 **AUTONOMOUS** — the reference settles it; ten cases are already measured.
       📏 [`tmorder_run.out`](../../scratchpad/tmorder_run.out) ([`spec-basic-deferr-study.md`](../../docs/spec-basic-deferr-study.md) §2b),

@@ -1,4 +1,4 @@
-- [ ] **D-MSX2STAGE — SPLIT THE BUILD SO ZEROBAS CAN BE A STAGING AREA FOR C-BIOS'S MSX2 / MSX2+ / TURBO R BIOS-CALL FIXES**
+- [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes**
       🎚️ TIER 1 — Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC.
       🤖 **AUTONOMOUS** — after D-FOREIGNBASIC; its design goes to Joost before it is built (below).
       🧭 **JOOST 2026-12-03:** "consider splitting zerobas's build so it can also do msx2, msx2+ and turbor" -- and, asked

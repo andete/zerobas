@@ -1,4 +1,4 @@
-- [ ] **D-PHYDIOGEOM — A $FF DISK HAS 80 TRACKS IN ZEROBAS'S DSKIO; THE REFERENCE'S HAS 40**
+- [ ] **D-PHYDIOGEOM — A $FF disk has 80 tracks in zerobas's DSKIO; the reference's has 40**
       🎚️ TIER 6 — every error (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bios/PHYDIO.md R-PD-PAST (scratchpad/XDSK4_run1.out D49): PHYDIO with media $FF,
       sector 700 (track 43 of a 2-side x 8-sector disk): the VG-8020 + NMS 1200 refuses it as past (A 2), zerobas's

@@ -1,4 +1,4 @@
-- [ ] **D-CBIOSMSX2FIX — FIX C-BIOS'S MSX2 / MSX2+ SUB-ROM WHERE D-MSX2SPEC MEASURED IT WRONG -- POSTPONED**
+- [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)**
       🎚️ TIER 6 — POSTPONED (Joost 2026-11-23): "since we don't do MSX2 and MSX2+ and turbor yet, those should be
       postponed". Pick up when zerobas takes on MSX2 / MSX2+ (and turbo R for its own).
       🧭 **JOOST 2026-12-03: zerobas takes it on -- D-MSX2STAGE (after D-FOREIGNBASIC): "the prime goal is be able to use

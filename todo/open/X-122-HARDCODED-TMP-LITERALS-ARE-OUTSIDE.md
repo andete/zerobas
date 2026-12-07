@@ -1,4 +1,4 @@
-- [ ] 🧹 **122 HARDCODED `/tmp/...` LITERALS ARE OUTSIDE THE TEMP ROOT** — pinned,
+- [ ] **122 hardcoded /tmp literals are outside the probe_tmp temp root** — pinned,
       not fixed. `probes/lib/probe_tmp.py` owns `/tmp/zerobas` and sets
       `tempfile.tempdir`, which relocated **140** bare `tempfile.*` call sites at
       a stroke; string literals cannot be relocated that way. **67 files, 10 of

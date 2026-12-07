@@ -1,4 +1,4 @@
-- [ ] **D-DSKFMTREGS — DSKFMT RETURNS OTHER WORKING REGISTERS THAN THE CF-3300'S (THE DISKS ARE THE SAME)**
+- [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/disk/DSKFMT.md R-DF-OKREGS / R-DF-BADF (scratchpad/XDFMT1_run2.out, the CF-3300 row):
       both format the same four disks (choices 1-4: $FC $FD $F8 $F9) and refuse 0 / 5 the same way (A 12, carry, B

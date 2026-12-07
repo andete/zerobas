@@ -1,4 +1,4 @@
-- [ ] **A `--say` row with no brackets cannot have a reading.**
+- [ ] **A --say row with no brackets cannot have a reading**
       Found 2026-08-01 in D-NAMBLANK. `result_span_after_echo`
       ([`probes/lib/omsx_repl.py _run_batch`](../../probes/lib/omsx_repl.py)) returns the
       text between the last `[` and its `]`, so a `SAY_ONLY` payload that prints

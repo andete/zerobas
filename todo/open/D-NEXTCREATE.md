@@ -1,5 +1,5 @@
-- [ ] 🐛 **A FAILING `NEXT I` (NO FOR) CREATES THE VARIABLE I ON THE VG-8020, NOT ON ZEROBAS (D-NEXTCREATE, found 2026-11-25
-      by D-KWSPEC's flow region).**
+- [ ] **D-NEXTCREATE — A failing NEXT I (no FOR) creates the variable I on the VG-8020, not on zerobas**
+      (Found 2026-11-25 by D-KWSPEC's flow region.)
       🎚️ TIER 6 — every edge: only VARPTR of I afterwards tells (error 5 here, an address there).
       🤖 **AUTONOMOUS** — [`kfor.py`](../../probes/basic/spec/kfor.py) -> [`KFR_run1.out`](../../scratchpad/KFR_run1.out)
       KFR FX 36: after `NEXT I` (error 1 on both) the reference's VARPTR(I) returns an address, zerobas's raises error 5

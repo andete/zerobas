@@ -1,4 +1,4 @@
-- [ ] **D-SECBUF — SECBUF ($F34D, the MSX-DOS work area's sector-buffer pointer) IS 0 ON zerobas DISK; THE CF-3300 POINTS IT AT $EF95, THE NMS 1200 AT $EF97**
+- [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97**
       🎚️ TIER 6 — no program known to read it yet; one that does writes a sector to $0000 here.
       🤖 **AUTONOMOUS** — measure first.
       📏 **SEEN (2026-12-04, D-FOREIGNBASIC step 2's run, scratchpad/AE_step2_basic2.out row bufptr -- first run

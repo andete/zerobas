@@ -1,4 +1,4 @@
-- [ ] **D-TESTSTRATEGY — FORMALISE THE TEST STRATEGY AT A HIGH LEVEL, THEN OPTIMISE THE WHOLE TEST SYSTEM**
+- [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system**
       🎚️ TIER 2 — reasonable time: the gate system is rigorous but holds the work back (a scoped gate ~40 min, FULL
       longer; most reds are bookkeeping found late).
       🔭 SCOUT-THEN-ASK — write the strategy down and price each unit, then Joost decides what to cut / merge / move.

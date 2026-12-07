@@ -1,5 +1,4 @@
-- [ ] 🔴 **`refcache-check` GOES RED ON THE CALENDAR, AND THE RETRY ARM CALLS IT
-      "REAL".**
+- [ ] **refcache-check goes red on the calendar, and the retry arm calls it real**
       🎚️ APPARATUS — a time-dependent red is indistinguishable from a
       regression at the moment you have to decide whether to commit.
       🤖 **AUTONOMOUS** — no ruling needed.

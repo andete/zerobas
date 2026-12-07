@@ -228,6 +228,24 @@ def write_index(order=None):
     return False
 
 
+# English function words that a BASIC keyword never is (AND / OR / NOT are operators, so not listed): two of them in
+# capitals means the title shouts, however many keywords it names.
+SHOUT_WORDS = frozenset("THE ARE WITH FROM THAT THIS BUT ITS HAS WAS WERE ONE WHEN WHICH INTO ONLY BEEN HAVE WHAT "
+                        "WHERE THERE THEY THEM THAN ALSO STILL EVERY ITSELF SHOULD WOULD CAN'T DOES IS IN OF AT BY "
+                        "IT AN BE".split())   # not ON / AS (keywords) nor A (a sentence's first word)
+TITLE_MAX = 110
+
+
+def title_problem(t):
+    """why an open item's title is refused, or None: it shouts, or it is longer than the index line shows."""
+    shout = [w for w in re.findall(r"[A-Za-z']+", t) if w.isupper() and w in SHOUT_WORDS]
+    if len(shout) >= 2:
+        return f"title in capitals ({' '.join(shout[:4])} ...): sentence case, acronyms and keywords only (D-TODOTITLES)"
+    if len(t) > TITLE_MAX:
+        return f"title is {len(t)} characters, over {TITLE_MAX}: the index cuts it"
+    return None
+
+
 def check():
     bad = []
     named = set()
@@ -251,6 +269,10 @@ def check():
                     bad.append(f"{rel}: does not start with an item line `- [ ] ` / `- [x] `")
                 elif (m.group(1) == " ") != (st == "open"):
                     bad.append(f"{rel}: its box `[{m.group(1)}]` does not match its folder {st}/")
+                if st == "open":
+                    why = title_problem(Item(st, f[:-3], _read(os.path.join(d, f))).title())
+                    if why:
+                        bad.append(f"{rel}: {why}")
                 rl = root_links(_read(os.path.join(d, f)))
                 if rl:
                     bad.append(f"{rel}: {len(rl)} link(s) written from the repo root ({rl[0]} ...) -- an item file lives "

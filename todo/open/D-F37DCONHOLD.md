@@ -1,4 +1,4 @@
-- [ ] **D-F37DCONHOLD — CONST THROUGH $F37D LEAVES THE KEY IN THE BIOS BUFFER; THE REFERENCES MOVE IT INTO THE DOS'S ONE-KEY HOLD**
+- [ ] **D-F37DCONHOLD — CONST through $F37D leaves the key in the BIOS buffer; references hold it in the DOS**
       ➕ 2026-11-22: since D-F37DCONIN, R-BC-RAW and R-BC-ECHO fail through this alone (the screen shows CONIN's
       echo of the waiting 'A' where the references echoed the held 'X'; scratchpad/AE_speclive_conin.out).
       🎚️ TIER 6 — every edge (filed 2026-11-22).

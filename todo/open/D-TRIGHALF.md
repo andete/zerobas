@@ -1,6 +1,4 @@
-- [ ] 🐛 **NEAR A HALF OR WHOLE TURN, ZEROBAS'S SIN / COS / TAN KEEP MORE OF THE ANGLE THAN THE VG-8020'S 14-DIGIT
-      REDUCTION: `SIN(3.1415926535898#)` IS -1.5707963267949E-13 HERE, -1.2566370614359E-13 THERE (D-TRIGHALF, found
-      2026-11-24 by D-KWSPEC's transcendentals unit).**
+- [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020**
       🎚️ TIER 1 — a printed number differs in a plain calculation, in its leading digits (as D-COSHALFPI).
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->
       [`KTR_run1.out`](../../scratchpad/KTR_run1.out), rules R-SIN-NEAR / R-COS-NEAR / R-TAN-NEAR on

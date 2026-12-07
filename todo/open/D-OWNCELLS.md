@@ -1,6 +1,5 @@
-- [ ] 🐛 **ZEROBAS KEEPS 29 BYTES OF ITS OWN STATE IN BYTES MSX1 LEAVES UNDEFINED ($FAF5-$FB02, $FC88-$FC98), WHERE BOTH
-      REFERENCES READ 0 -- A PEEK THERE DIFFERS, AND AN RS-232C OR KANJI CARTRIDGE WOULD OVERWRITE THEM (D-OWNCELLS,
-      filed 2026-11-25 from D-BOOTCELLS step 3).**
+- [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0**
+      (Filed 2026-11-25 from D-BOOTCELLS step 3.)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs today; a PEEK of those bytes, or a cartridge that uses
       the MSX1 RS-232C queue ($FAF5 up) or the MSX2-named cells there, sees or clobbers zerobas's state.
       🙋 **NEEDS-JOOST** — the goal is his (2026-11-25, accepting step 3 for now): "eventually we need to either avoid

@@ -1,4 +1,4 @@
-- [ ] 💰 **D-DISKCARVE -- TWO FIXES WAIT ON DISK-ROM BYTES THAT ARE NOT THERE (filed 2026-11-07)**
+- [ ] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there**
       🎚️ BUDGET — disk-ROM carve: the space D-SDSBOOT's ENASLT bridge (TIER 1, ~14 B in the
       int_h_hiram template, disk/runtime.asm) and the D-FATRES re-do (TIER 5, LOAD 3x the
       CF-3300; scratchpad/fatres_wip.patch, ~150 B in fragments, no longer applies) both need.

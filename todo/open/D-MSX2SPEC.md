@@ -1,4 +1,4 @@
-- [ ] **D-MSX2SPEC — ELEPHANT / GOLDFISH SPEC PAGES FOR THE MSX2 AND MSX2+ BIOS CALLS (THE SUB-ROM AND THE NEW MAIN-ROM ENTRIES)**
+- [ ] **D-MSX2SPEC — Elephant / goldfish spec pages for the MSX2 and MSX2+ BIOS calls**
       🎚️ TIER 1 — Joost 2026-11-23, second of "3, 2, 1"; feeds C-BIOS's next step ("fix all msx2 and msx2+ bios
       calls").
       🤖 **AUTONOMOUS** — References: Sony HB-F900 (msx2, JP), Philips NMS 8250 (msx2_eu), Panasonic FS-A1WSX (msx2plus)

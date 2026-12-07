@@ -1,5 +1,5 @@
-- [ ] 🧰 **D-KWTIMESYMRACE — `kwtime` CAN DIE IN 0 s ON `KeyError: 'tokenise'` WHEN ANOTHER BATTERY
-      UNIT REWRITES main's .sym (found twice: 2026-10-04 during B-3, 2026-10-05 during B-11; MEASURED)**
+- [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym**
+      (Found twice: 2026-10-04 during B-3, 2026-10-05 during B-11; measured.)
       🎚️ TIER 6 — apparatus: the runner's serial retry turns it green both
       times, but a flake that hides behind a retry is one a real red can hide
       behind too.

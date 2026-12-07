@@ -1,5 +1,4 @@
-- [ ] **UNDER MSX-DOS THE CF-3300'S DRIVE-SWAP PROMPT WAITS FOR THE KEY *BEFORE* ITS CLOSING CR LF; ZEROBAS PRINTS THE
-      CR LF FIRST (D-SWAPCRLF, found 2026-12-02 by D-DOSDRVBX2 (1)'s screen).**
+- [ ] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first**
       🎚️ TIER 6 — the cursor's place while the prompt waits; the screen after the key is the same.
       🤖 **AUTONOMOUS** — black box against the CF-3300 (a screen taken DURING the wait).
       BDOSXD SFIRST B:, FOPEN A:, SNEXT, keys at 25 and 40 s only, screen at 60 s: both stop at the third "Insert

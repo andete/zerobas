@@ -1,5 +1,4 @@
-- [ ] ⚠️ **`clone_scout` prices LABEL-BLOCKS, so a routine split by an interior
-      label is priced at a fraction of its collapse.** Filed 2026-08-23 by
+- [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** Filed 2026-08-23 by
       D-DEFFNLAND, [`docs/spec-basic-deffnland.md`](../../docs/spec-basic-deffnland.md)
       §4.3. `arga_pack_fac`/`arga_pack_single` were ranked at **14 B** and
       measured at **27 B**: the tool compared only their 22-byte header spans,

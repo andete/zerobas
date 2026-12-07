@@ -1,5 +1,5 @@
-- [ ] 🐛 **AN EXPONENT-0 ZERO TIMES 3 (`FIX(.5!)*3`) IS A DOUBLE ZERO WITH DIGIT BYTES 30 00 ... ON THE VG-8020, EIGHT
-      ZERO BYTES HERE (D-ZEROMUL, found 2026-11-24 by D-KWSPEC's goldfish pass 1 over the maths unit).**
+- [ ] **D-ZEROMUL — Zero (exponent 0) times 3, as FIX(.5!) x 3: the VG-8020 keeps 3's digit bytes, zerobas not**
+      (Found 2026-11-24 by D-KWSPEC's goldfish pass 1 over the maths unit.)
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (USR / VARPTR) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) (group FY) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out). Rules R-FIX-ZEROUSE / R-INT-ZEROUSE on

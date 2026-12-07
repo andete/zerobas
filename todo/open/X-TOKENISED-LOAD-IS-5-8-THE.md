@@ -1,5 +1,4 @@
-- [ ] 🔴 **TOKENISED `LOAD` IS 5.8× THE REFERENCE PER BYTE, AND THAT IS NOT THE
-      INTERPRETATION GAP.**
+- [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap**
       🎚️ TIER 5 — on-par speed, on `LOAD`.
       📏 **RE-MEASURED 2026-11-08, AFTER D-LOADDIRECT + D-KEYSKIP** ([`loadclock_ab_persec.out`](../../scratchpad/loadclock_ab_persec.out), both
       machines, outside the guest): **0.188 ms/byte here, 0.119 on the CF-3300 -- 1.58x, down

@@ -1,5 +1,5 @@
-- [ ] 🎚️ **T6 — WHAT BOUNDS "THE EXHAUSTIVE ERROR SET"? THE ONE RUNG STILL
-      WITHOUT A DEFINITION (split from D-KWPROVEN, 2026-09-24).**
+- [ ] **D-KWPROVEN-2 — T6: what bounds "the exhaustive error set"? The one rung still without a definition**
+      (Split from D-KWPROVEN, 2026-09-24.)
       🎚️ TIER 1 — it is part of the bar every other item is measured against.
       🏗️ **RULED BY JOOST 2026-09-27: THE REFERENCE'S ERRORS, DOCUMENTED FORMS.** A keyword
       proves T6 when, for each documented syntax form, it has one row per

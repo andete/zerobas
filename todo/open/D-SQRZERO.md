@@ -1,5 +1,4 @@
-- [ ] 🐛 **`SQR(0%)` RETURNS A ZERO WITH LEFTOVER DIGIT BYTES HERE; THE VG-8020 RETURNS 8 ZERO BYTES (D-SQRZERO,
-      found 2026-11-24 by D-KWSPEC's maths unit).**
+- [ ] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes**
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out), rule R-SQR-ASSIGN on

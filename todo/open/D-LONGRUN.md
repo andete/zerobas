@@ -1,5 +1,5 @@
-- [ ] 💰 **THE CARVE INVENTORY, RE-RUN 2026-09-17 (D-LONGRUN) — THE MECHANICAL
-      FAMILY IS NOT SHUT, IT IS JUST SMALL: ~20-40 B, NONE OF IT IN ONE PIECE.**
+- [ ] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece**
+      (Re-run 2026-09-17.)
       🤖 **AUTONOMOUS** — a carve inventory; ROM-budget items carve freely (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)
       🎚️ BUDGET — funding for TIER 1: this is what `PLAY`'s `X<var>;` is ~30 B
       short of. 🔴 **AND THIS LINE READ `🎚️ TIER 1 funding —` FOR ONE COMMIT,

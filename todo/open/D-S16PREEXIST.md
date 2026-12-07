@@ -1,5 +1,5 @@
-- [ ] 🔎 **D-S16PREEXIST -- THREE DIFFERENCES THE S16 ROWS FOUND, PRESENT ON HEAD'S ROM TOO
-      (2026-10-16)**
+- [ ] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too**
+      (Filed 2026-10-16.)
       🎚️ TIER 6 — provisional, until each is isolated (the first may be higher).
       🤖 AUTONOMOUS — measure, isolate, then tier each.
       Found by the first cuts of the S16 behaviour rows, identical before S16

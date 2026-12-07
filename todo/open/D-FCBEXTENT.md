@@ -1,4 +1,4 @@
-- [ ] **D-FCBEXTENT — SEQUENTIAL WRITES IGNORE THE FCB'S EXTENT AND CURRENT RECORD (THEY WRITE AT ZEROBAS'S OWN POSITION); FOPEN OPENS ANY EXTENT**
+- [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/FILES.md R-BF-EXTENT (XB2 4-9): with +12 = $FF (left by FMAKE over a pre-filled
       FCB) the references' WRSEQ answers A 1 and writes nothing, FOPEN answers A $FF (no extent 255); zerobas's write

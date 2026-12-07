@@ -1,5 +1,4 @@
-- [ ] 🔴 **D-TEMPD10 — TEN NESTED PENDING STRING TEMPORARIES ARE `String formula too
-      complex` ON THE VG-8020 AND ANSWER HERE (found 2026-11-05 by the D-FNALIAS plan)**
+- [ ] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only**
       🎚️ TIER 6 — which of an error and a value a deep string expression gets.
       🤖 **AUTONOMOUS** — measured.
       📏 [`fnstrtemp_run.out`](../../scratchpad/fnstrtemp_run.out) `ctl` row: `X$=MID$("Z",1)+(` x k

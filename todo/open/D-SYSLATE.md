@@ -1,6 +1,5 @@
-- [ ] 🔴 **DATA DISK AT POWER-ON, MSX-DOS DISK INSERTED LATER: `CALL SYSTEM` RESTARTS
-      DISK BASIC ON THE CF-3300 (banner, 23430 bytes free) AND IS `Illegal function
-      call` HERE (D-SYSLATE, found 2026-10-09 by D-CALLSYSTEM).**
+- [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here**
+      (Found 2026-10-09 by D-CALLSYSTEM.)
       🎚️ TIER 6 — `CALL SYSTEM` after a disk swap
       🤖 **AUTONOMOUS** — the reference settles it.
       [`callsystem_swap.out`](../../scratchpad/callsystem_swap.out) `late` (CF-3300),

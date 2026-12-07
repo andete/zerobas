@@ -1,5 +1,5 @@
-- [ ] 🔧 **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found
-      2026-10-06 by S10.B increment 2; NOT TRACED)**
+- [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)**
+      (Found 2026-10-06 by S10.B increment 2.)
       🎚️ APPARATUS — a gate's blind spot, not a keyword defect.
       📏 After `oo_append` stopped calling it, main's `fat_io_append` (89 B of
       page 1, with `fia_walk`/`fia_walked`/`fia_empty`) had no caller anywhere

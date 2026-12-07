@@ -1,4 +1,4 @@
-- [ ] **OUTDLP on a non-MSX printer: the hiragana -> katakana transform** (NTMSXP $F417 != 0): the published hiragana ->
+- [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured**
       🎚️ TIER 6 — every edge (docs/bios/OUTDLP.md measures the graphic characters and NTMSXP's held $01;
       🤖 **AUTONOMOUS** — lifted from D-ENTRYTIERS; picked up by tier.
       the kana transform is not measured).

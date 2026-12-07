@@ -1,4 +1,4 @@
-- [ ] **omsx_repl: a typed line whose CHUNK ends on `\` breaks the Tcl**
+- [ ] **omsx_repl: a typed line whose chunk ends on a backslash breaks the Tcl brace quoting**
       🎚️ APPARATUS —
       🤖 **AUTONOMOUS** — lifted from D-ENTRYTIERS; picked up by tier.
       `slot()` braces each chunk (`{text}`), and a chunk ending on a backslash escapes its own

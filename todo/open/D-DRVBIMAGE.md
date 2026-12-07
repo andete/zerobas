@@ -1,5 +1,4 @@
-- [ ] **DRIVE B's FAT IS NOT CACHED: ITS IMAGE AT $DF94 (THE CF-3300's) IS UNUSED, AND A B: LISTING READS THE FAT 5x (D-DRVBIMAGE,
-      filed 2026-12-02 when D-DOSDRVBX closed -- the condition of Joost's Q8 ruling).**
+- [ ] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x**
       🎚️ TIER 6 — RAM-location parity with the CF-3300 only (re-tagged 2026-12-02 from TIER 5: step 1 made B's FAT
       reads the CF's count, and step 2 saves no read -- the CF-3300 reloads A's FAT after the swap back too).
       🤖 **AUTONOMOUS** — 🏗️ RULED (Joost 2026-12-01, D-COPYSLOW Q8): *"After D-DOSDRVBX"* -- step 3 cached drive A

@@ -1,4 +1,4 @@
-- [ ] **D-F37DSETDTAA — $F37D SETDTA RETURNS A = $E1 (THE REFERENCES $08), AND THE INTERRUPT STATE AFTER A CALL DIFFERS**
+- [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08); interrupt state after a call differs**
       🎚️ TIER 6 — every edge (filed 2026-12-03): neither is a published output.
       🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo): a sweep that called the disk ROM's own $F37D for every
       MSX-DOS 1 function with no MSXDOS.SYS loaded (from Disk BASIC, from a bare DOS-like page 0, and from a page 0 with

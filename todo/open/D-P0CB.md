@@ -1,5 +1,4 @@
-- [ ] 🧱 **D-P0CB — COLD STATEMENTS OUT OF MAIN INTO zerobas-sub2 PAGE 0, THROUGH A
-      PAGE-0 CALL-BACK (Joost 2026-10-21: "Yes, but no new RAM")**
+- [ ] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back**
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — spec [`spec-sub2-p0cb.md`](../../docs/spec-sub2-p0cb.md). A
       read-only study (2026-10-21) found no statement could move to sub2 page 0 under

@@ -1,4 +1,4 @@
-- [ ] **D-GETDPBMEDIA — GETDPB READS THE DISK AND FILLS ITS FORMAT'S DPB; THE REFERENCE BUILDS IT FROM THE MEDIA BYTE IN B**
+- [ ] **D-GETDPBMEDIA — GETDPB reads the disk for its DPB; the reference builds it from the media byte in B**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/disk/GETDPB.md R-GD-DPB / R-GD-REGS (scratchpad/XDENT1_run1.out, XDENT2_run1.out): the
       VG-8020 + NMS 1200's GETDPB ($4016) fills HL + 1 .. HL + 18 with the standard format of the media byte in B

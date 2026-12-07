@@ -1,6 +1,4 @@
-- [ ] 🔬 **THE HARNESS'S WALL TIME HAS A ~5.7 s PERIODIC STALL THAT COSTS ~50 % OF
-      AN EMULATOR GATE — AND IT MUST BE RE-MEASURED ON AN IDLE HOST BEFORE ANYONE
-      ACTS ON IT.** Measured 2026-08-25, `scratchpad/harness_walltime.py`
+- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** Measured 2026-08-25, `scratchpad/harness_walltime.py`
       (attribution over a real probe) and `scratchpad/harness_tail.py` (minimal
       reproducer, phase-split).
       🤖 **AUTONOMOUS** — re-measure on an idle host first; feeds D-TESTSTRATEGY (marked 2026-12-05: its old marker came from TODO.md prose that followed its stub, not from the item)

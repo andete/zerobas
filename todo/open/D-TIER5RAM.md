@@ -1,6 +1,4 @@
-- [ ] 🎚️ **~~TIER 5~~ TIER 4 (SWAPPED 2026-09-24) IS NOW "MATCHES THE REFERENCE'S
-      RAM USAGE" — THE RUNG, AND WHAT CAN AND CANNOT BE IN IT (D-TIER5RAM,
-      2026-09-22)**
+- [ ] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it**
       🎚️ TIER 4 — the rung's own definition; it is the bar every other item at
       this tier is measured against.
       🏗️ **SWAPPED WITH SPEED BY JOOST, 2026-09-24 (D-TIERSWAP): RAM USAGE IS

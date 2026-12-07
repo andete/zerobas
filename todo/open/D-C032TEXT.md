@@ -1,4 +1,4 @@
-- [ ] **D-C032TEXT — TEXT-REGION FACTS TO CHECK: FSTPOS ON SCROLL, BUFMIN, LINL40 / LINL32 AT START, CLS SIZES**
+- [ ] **D-C032TEXT — Text facts to check: FSTPOS on scroll, BUFMIN, LINL40 / LINL32 at start, CLS sizes**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — From the C-BIOS 0.32 port's measurements (Joost, 2026-11-21; headless openMSX, BIOS calls made directly, VG-8020 = NMS 8250 unless noted). Check zerobas against them first.
       (1) CHPUT's scroll (LF or a wrap on the bottom row) and ESC M move FSTPOS's row ($FBCA) up by one (16 -> 15, 0 -> $FF);

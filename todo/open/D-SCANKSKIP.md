@@ -1,4 +1,4 @@
-- [ ] **D-SCANKSKIP — A SCANR THAT ENDS IN ITS SKIP KEEPS K; ZEROBAS STORES THE SKIP'S HL 0**
+- [ ] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — From the C-BIOS 0.32 port's measurements (Joost, 2026-11-21; headless openMSX, BIOS calls made directly, VG-8020 = NMS 8250 unless noted). Check zerobas against them first.
       docs/bios/SCANR.md / SCANL.md (34 cases, registers included). (1) A SCANR ending in its skip (DE runs out, HL 0) KEEPS

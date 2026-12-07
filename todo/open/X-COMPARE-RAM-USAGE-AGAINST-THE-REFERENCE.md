@@ -1,5 +1,4 @@
-- [ ] 🔬 **COMPARE RAM *USAGE* AGAINST THE REFERENCE, CELL BY CELL — AND JOOST'S
-      HUNCH IS THE HYPOTHESIS TO SCORE**
+- [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map**
       🎚️ TIER 4 — RAM usage: this item is the measurement the RAM rung is
       derived from (re-tagged 2026-09-24, D-TIERSWAP; it had read TIER 2 —
       *"a cost comparison that feeds the eviction's remaining RAM blockers"* —

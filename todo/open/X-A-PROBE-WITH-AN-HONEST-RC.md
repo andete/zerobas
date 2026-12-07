@@ -1,4 +1,4 @@
-- [ ] ⚠️ **A probe with an honest `rc` that NO battery collects is not an oracle.**
+- [ ] **A probe with an honest rc that no battery collects is not an oracle**
       Opened 2026-08-27 by D-WALLIT,
       [`docs/spec-wall-literals.md`](../../docs/spec-wall-literals.md) §3.1.
       `basic_probe_cas_verbs.py` had **two failing cases for an unknown number of

@@ -1,5 +1,4 @@
-- [ ] 🧱 **D-ROMSIZE — BRING THE ROM FOOTPRINT TOWARD THE REFERENCE: ~2.2x ITS BASIC
-      TODAY (Joost, 2026-10-14)**
+- [ ] **D-ROMSIZE — Bring the ROM footprint toward the reference's**
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — in Joost's order, AFTER the tape fixes (D-TAPELOAD: external
       testers are waiting on those).

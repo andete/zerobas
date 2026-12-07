@@ -1,4 +1,4 @@
-- [ ] ⚠️ **D-DUPSPAN2 shipped 28 aliases with NO per-site row set.** Filed
+- [ ] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** Filed
       2026-08-22, [`docs/spec-basic-dupspan2.md`](../../docs/spec-basic-dupspan2.md)
       §5.1. Eleven emulator batteries say the collapse broke nothing; none of
       them can say it was OBSERVABLE — a site nothing exercises stays green

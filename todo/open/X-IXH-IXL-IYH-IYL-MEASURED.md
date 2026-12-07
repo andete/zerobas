@@ -1,4 +1,4 @@
-- [ ] 🔬 **IXH/IXL/IYH/IYL: MEASURED **NO** ON SIZE (2 B), UNMEASURED ON SPEED.**
+- [ ] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed**
       Asked by Joost 2026-08-28, who confirmed every official MSX machine
       supports them (and `pasmo` encodes them correctly), so availability is
       SETTLED and is not the question.

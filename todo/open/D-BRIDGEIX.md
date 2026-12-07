@@ -1,5 +1,5 @@
-- [ ] 🔬 **D-BRIDGEIX — THE HOST SUBROM BRIDGE KEEPS IX (AND A, F) THE WAY THE MACHINE DOES NOT
-      (found 2026-10-22 by D-PLAYIY)**
+- [ ] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not**
+      (Found 2026-10-22 by D-PLAYIY.)
       🎚️ TIER 6 — apparatus: a caller that keeps IX across a tenant call is green on the host
       and wrong on the machine, exactly as IY was.
       🤖 **AUTONOMOUS** — make tests/msxtest.py's bridge set IX to a poison value after the

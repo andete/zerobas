@@ -1,5 +1,4 @@
-- [ ] 🧮 **THERE IS NO SINGLE RAM MAP, AND THAT IS WHAT MAKES EVERY RAM QUESTION
-      EXPENSIVE** — Joost, 2026-09-21: *"Don't you have a single RAM map?"*
+- [ ] **There is no single RAM map, and that makes every RAM question expensive** — Joost, 2026-09-21: *"Don't you have a single RAM map?"*
       🎚️ TIER 5 — re-tagged 2026-10-10 from TIER 2 (*"reasonable time; it is
       apparatus, and it gates steps 10-11"*): the map shipped with a gate
       (D-RAMGATE, `make ram-map-check`), step 11 is done, and step 10's last

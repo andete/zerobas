@@ -1,6 +1,5 @@
-- [ ] 🔴 **STUDY: DEFERRED ERRORS VS RAISING AT THE POINT OF DETECTION — HOW MUCH OF
-      THE PER-COMMAND "WHICH ERROR WINS" CODE EXISTS ONLY BECAUSE ZEROBAS DEFERS?
-      (D-DEFERRSTUDY, filed 2026-10-24 at Joost's request.)**
+- [ ] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral**
+      (Filed 2026-10-24 at Joost's request.)
       🎚️ TIER 1 — ruled by Joost 2026-10-24: *"it doesn't really fit the tiers I
       guess, so just file as tier 1"*. It is an architecture question, not a keyword.
       🤖 **AUTONOMOUS** — the study (inventory, one prototype family, the

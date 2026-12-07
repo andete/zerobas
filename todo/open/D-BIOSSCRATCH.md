@@ -1,5 +1,5 @@
-- [ ] 🧩 **D-BIOSSCRATCH — UNDOCUMENTED REGISTERS AFTER SNSMAT / GTTRIG / GTSTCK /
-      CLRSPR (2026-10-16)**
+- [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR**
+      (Filed 2026-10-16.)
       🎚️ TIER 6 — no program known to read them.
       🤖 **AUTONOMOUS** — only if a title needs it.
       📏 scratchpad/calatr_probe.out: SNSMAT returns C = the row on the VG-8020

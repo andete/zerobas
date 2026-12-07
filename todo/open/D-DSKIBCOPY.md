@@ -1,5 +1,5 @@
-- [ ] 🔴 **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE
-      (D-DSKIBCOPY, found 2026-10-27 by D-DSKIB).**
+- [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here**
+      (Found 2026-10-27 by D-DSKIB; the copy is `COPY "A:X" TO "B:Y"`.)
       🎚️ TIER 6 — the prompts of a copy between the two logical drives
       🤖 **AUTONOMOUS** — the CF-3300 settles it; measure a bigger file first.
       📏 [`dskib_run3.out`](../../scratchpad/dskib_run3.out) `copyab`: B:, A:, B:, A: for one small file

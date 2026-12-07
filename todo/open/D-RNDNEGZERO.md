@@ -1,5 +1,5 @@
-- [ ] 🐛 **RND OF A SIGN-BIT ZERO (A SINGLE 80 00 00 00) RESEEDS FROM m = 0 ON THE VG-8020; ZEROBAS TREATS IT AS A
-      ZERO AND REPEATS THE LAST NUMBER (D-RNDNEGZERO, found 2026-11-24 by the goldfish review of RND.md).**
+- [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats**
+      (Found 2026-11-24 by the goldfish review of RND.md.)
       🎚️ TIER 6 — only a number whose bytes were POKEd reaches it (typed `-0`, `-0!`, `-0#` are stored as zero
       bytes, KRN SQ1); but from there every later number differs.
       🤖 **AUTONOMOUS** — measured by [`krnd.py`](../../probes/basic/spec/krnd.py) group EDIT ->

@@ -1,5 +1,4 @@
-- [ ] 📊 **THE CORRECTNESS SCOREBOARD — WHAT "FULL CORRECTNESS" ACTUALLY
-      REQUIRES, 2026-09-02.** Built the moment Joost's sequencing (below) made
+- [ ] **The correctness scoreboard: what full correctness actually requires** Built the moment Joost's sequencing (below) made
       "reach full correctness" the goal, because the file had no map of it.
       🔴 **54 PINNED DIVERGENT ROWS IS NOT 54 DEFECTS**, and reading it that way
       would send the next slice at the wrong things. Classified from

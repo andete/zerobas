@@ -1,5 +1,5 @@
-- [ ] 🐛 **`VAL`'S DECIMAL EXPONENT AT ITS 8-BIT EDGES: THE VG-8020 WRAPS PAST 255 DIGITS AND KEEPS THE DIGITS OF A
-      ZERO; zerobas OVERFLOWS AND CLEARS THEM (D-VALEXP, found 2026-11-24 by D-KWSPEC's strings probe).**
+- [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows**
+      (Found 2026-11-24 by D-KWSPEC's strings probe.)
       🎚️ TIER 6 — every edge: 200-digit strings, and bytes only `VARPTR` / `PEEK` / `MKD$` can see.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->
       [`KNM_run1.out`](../../scratchpad/KNM_run1.out), rule R-VAL-RANGE on [VAL.md](../../docs/keywords/VAL.md). On

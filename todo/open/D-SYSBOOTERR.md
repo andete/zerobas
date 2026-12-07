@@ -1,6 +1,5 @@
-- [ ] 🔴 **`CALL SYSTEM` WITH MSXDOS.SYS DELETED: THE CF-3300 LOOPS ON `Boot error` /
-      `Press any key for retry`; ZEROBAS RESTARTS DISK BASIC WITH ITS BANNER
-      (D-SYSBOOTERR, found 2026-10-09 by D-CALLSYSTEM's `doskillsys` row).**
+- [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts**
+      (Found 2026-10-09 by D-CALLSYSTEM's doskillsys row.)
       🎚️ TIER 6 — `CALL SYSTEM` after the system file is deleted
       🤖 **AUTONOMOUS** — the reference settles it.
       [`callsystem_after.out`](../../scratchpad/callsystem_after.out) `doskillsys`.

@@ -1,4 +1,4 @@
-- [ ] ⚠️ **NINE ACCEPTANCE ROWS STILL NEED A REFUSAL CUT, ONE PER PATH.** Filed
+- [ ] **Nine acceptance rows still need a refusal cut, one per path** Filed
       2026-08-17 by D-GATEBLIND round 5 (§20). `M-PSETOFF` and `M-DRWSCALE` proved
       the shape works — an off-screen `PSET` made to raise reddens
       `pset_offscr_ok`, and a narrowed `S` bound reddens `scale255ok`/`scale0` —

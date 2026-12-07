@@ -1,4 +1,4 @@
-- [ ] **D-CBIOS033PIN — MOVE THE C-BIOS PIN FROM c0c0b31 (prepare-0.33) TO THE 0.33 RELEASE (980fd2c)**
+- [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)**
       🎚️ TIER 4 — RAM usage (filed 2026-12-03): the boot changes move the memory layout.
       🤖 **AUTONOMOUS** — C-BIOS 0.33 is released (2026-12-03, tag v0.33 = 980fd2c), with zerobas's disk ROM at tag
       cbios-disk-rom-2 (its src/disk/ = our 19 files, SHA-1 af3be9bf...). tools/build_repacked_cbios.py's PINNED_TAG is

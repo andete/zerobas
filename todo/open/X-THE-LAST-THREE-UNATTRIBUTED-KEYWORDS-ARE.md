@@ -1,5 +1,4 @@
-- [ ] 🙋 **THE LAST THREE UNATTRIBUTED KEYWORDS ARE AN APPARATUS PRICE, NOT A
-      METHOD — `CLOAD`, `CSAVE`, `INKEY$`.** Joost's 2026-09-12 ruling drains the
+- [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** Joost's 2026-09-12 ruling drains the
       "no known gap" list to ZERO before TIER 4, and the drain has run from 114 to
       these three. Every one of them now needs APPARATUS rather than a cleverer
       row, and the ruling was about draining EVIDENCE — whether that evidence is

@@ -1,4 +1,4 @@
-- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check every waiting claim**
+- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 4 (before D-TODOTITLES, so dead items are not retitled).
       🤖 **AUTONOMOUS** — closing is mechanical where the item's own ruling says so; anything that changes scope
       goes to Joost as a list.
@@ -26,7 +26,9 @@
       ❓ **ALSO FOR JOOST:** D-P0CB (slices A-E and the tape loop are done; only "graphics after a stopwatch" remains
         -- close, or keep for the graphics move?); X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD (its work is built: close?);
         D-INITEDGES (its key-row / CRTCNT / margins part is parked by his ruling: unpark or close?).
-      ➡️ FOR D-TODOTITLES: 12 open items are standing rulings or reference records, never "done": D-KWPROVEN,
+      ❓ FOR JOOST (where standing rulings live): 12 open items are standing rulings or reference records, never "done" --
+        re-tag them 🎚️ STANDING (the index already has that group; their tier counts would move), or move them to
+        docs/roadmap.md? D-KWPROVEN,
         D-LONGRUN, D-TIER5RAM, X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE, X-AN-UNNAMED-OUTCOME-READS-AS-NO,
         X-JOOST-RULED-2026-09-17-EVERY, X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY, X-S-FLDARYMIX-IS-A-GATE-ROW,
         X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND, X-STANDING-SEQUENCING-JOOST-2026-09-02,

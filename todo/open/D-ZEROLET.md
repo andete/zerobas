@@ -1,6 +1,4 @@
-- [ ] 🐛 **A SINGLE WHOSE EXPONENT BYTE IS 0 BUT WHOSE DIGIT BYTES ARE NOT (WHAT `FIX(.5!)` RETURNS) IS STORED AS ALL
-      ZERO BYTES HERE; THE VG-8020 STORES ITS BYTES AS THEY ARE (D-ZEROLET, found 2026-11-24 by D-KWSPEC's maths
-      unit).**
+- [ ] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them**
       🎚️ TIER 6 — the value is 0 on both machines; only the variable's bytes (VARPTR / PEEK) differ.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out). On both machines `FIX` / `INT` of a single below 1 in size

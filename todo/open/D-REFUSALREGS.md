@@ -1,5 +1,4 @@
-- [ ] **THE REGISTERS AND FCB AFTER A REFUSED DISK OPERATION: FCB +24, WRRND'S L / CR, DSKFMT'S B (D-REFUSALREGS,
-      split 2026-12-02 from D-FULLWRITE and D-DSKFMTWP when their damage was fixed).**
+- [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B**
       🎚️ TIER 6 — every error: the residue of an error answer, nothing on the disk.
       🤖 **AUTONOMOUS** — black box against the CF-3300; the rows exist (BDOSXG, dskfmt.asm `--waitkey` / read-only).
       (1) A WRBLK / WRRND refused for room on a file FMAKE made: zerobas's FCB keeps +24's $40, the CF-3300's is 0

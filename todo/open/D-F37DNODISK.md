@@ -1,5 +1,4 @@
-- [ ] **D-F37DNODISK — WITH NO DISK INTERFACE $F37D HOLDS $C9 HERE, $00 ON THE VG-8020
-      (found 2026-11-10 by D-BIOSLADDER B8's NODISK row)**
+- [ ] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020**
       🎚️ TIER 6 — a work-area cell nobody should call without checking H.PHYD first.
       🤖 **AUTONOMOUS** — pinned in biosl_run.py ALLOW (b8save $A002). Find what writes $C9
       there on the diskless target, and whether the VG-8020's $00 is worth matching (a CALL

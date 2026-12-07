@@ -6,260 +6,260 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (220)
+## Open (219)
 
 ### TIER 1 (20)
 
-- [ ] **BOULDER DASH II IS FRAGILE TO LOW-REGION CHANGES THAT PRESERVE EVERY VALUE (D-BD2FRAGILE, 2026-10-31).** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
-- [ ] **THE PROGRAM LADDER: WHOLE 1980s-STYLE BASIC PROGRAMS AS INTEGRATION TESTS (D-PROGLADDER, Joost's idea 2026-...** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
-- [ ] **STUDY: DEFERRED ERRORS VS RAISING AT THE POINT OF DETECTION — HOW MUCH OF THE PER-COMMAND "WHICH ERROR WINS...** -> [D-DEFERRSTUDY](todo/open/D-DEFERRSTUDY.md) <!-- item:open/D-DEFERRSTUDY -->
-- [ ] **D-DISKRUN — THE DISK COLLECTION ON BOTH MACHINES: 18 SYSTEM DISKS REACH MSX-DOS ON THE CF-3300 AND BASIC ON...** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
-- [ ] **D-TAPELOAD — MANY `.cas` AND `.wav` TAPES DO NOT LOAD (Joost, 2026-10-11; TRIAGED 2026-10-14, see the end)** -> [D-TAPELOAD](todo/open/D-TAPELOAD.md) <!-- item:open/D-TAPELOAD -->
-- [ ] **D-BASICPUB — THE PUBLISHED BASIC-ROM ENTRY POINTS (MATH-PACK + INTERPRETER INTERNALS) ARE NOT AT THEIR ADDR...** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
-- [ ] **D-SESSIONS -- TYPED SESSIONS AS INTEGRATION TESTS: THE PROMPT, NOT A LOADED PROGRAM (started 2026-11-06; Jo...** -> [D-SESSIONS](todo/open/D-SESSIONS.md) <!-- item:open/D-SESSIONS -->
-- [ ] **WHAT PROVES A RUNG? T2, T4, T5 AND T6 HAVE NO PROVING ROW TYPE, SO `0 of 159` KEYWORDS PROVE ANY OF THEM (D...** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
-- [ ] **T6 — WHAT BOUNDS "THE EXHAUSTIVE ERROR SET"? THE ONE RUNG STILL WITHOUT A DEFINITION (split from D-KWPROVEN...** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
-- [ ] **D-DISKCONTRACT — THE DISK ROM'S BIOS-LEVEL ENTRIES AND THE BDOS: WHAT IS COMPARED, NOT ONLY CALLED (filed 2...** -> [D-DISKCONTRACT](todo/open/D-DISKCONTRACT.md) <!-- item:open/D-DISKCONTRACT -->
-- [ ] **THE DISK ROM UNDER A FOREIGN BASIC (e.g. a VG-8020) -- DISK BASIC ON MS-BASIC'S INTERFACE, ONE HANDLER SET...** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
-- [ ] **D-MAIN7D31 — A REFERENCE DISK ROM ON ZEROBAS'S MAIN ROM CALLS BASIC AT $7D31 AND $4173, AND LANDS IN THE MI...** -> [D-MAIN7D31](todo/open/D-MAIN7D31.md) <!-- item:open/D-MAIN7D31 -->
-- [ ] **D-MSX2STAGE — SPLIT THE BUILD SO ZEROBAS CAN BE A STAGING AREA FOR C-BIOS'S MSX2 / MSX2+ / TURBO R BIOS-CAL...** -> [D-MSX2STAGE](todo/open/D-MSX2STAGE.md) <!-- item:open/D-MSX2STAGE -->
-- [ ] **D-MSX2SPEC — ELEPHANT / GOLDFISH SPEC PAGES FOR THE MSX2 AND MSX2+ BIOS CALLS (THE SUB-ROM AND THE NEW MAIN...** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
-- [ ] **D-MSX1ON2 — THE MSX1 BIOS CALLS ON THE MSX2 / MSX2+ REFERENCES: SAME CASES, NOT ASSUMED THE SAME ANSWERS** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
-- [ ] **D-TRSPEC — ELEPHANT / GOLDFISH SPEC PAGES FOR THE MSX TURBO R BIOS CALLS** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
-- [ ] **D-KWSPEC — ELEPHANT / GOLDFISH SPEC PAGES FOR THE BASIC KEYWORDS** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
-- [ ] **A CARTRIDGE'S HIMEM CLAIM IS LOST AT BOOT: ZEROBAS BASIC PUTS HIMEM BACK TO $F380 (D-CARTCLAIM, found 2026-...** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
-- [ ] **ZEROBAS BASIC IGNORES BOTTOM: A CARTRIDGE'S CONVENTIONAL WORK AREA SITS INSIDE THE PROGRAM TEXT (D-BOTTOMIG...** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
-- [ ] **NEAR A HALF OR WHOLE TURN, ZEROBAS'S SIN / COS / TAN KEEP MORE OF THE ANGLE THAN THE VG-8020'S 14-DIGIT RED...** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
+- [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
+- [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
+- [ ] **D-DEFERRSTUDY — Study: deferred errors vs raising at detection; code that exists only for deferral** -> [D-DEFERRSTUDY](todo/open/D-DEFERRSTUDY.md) <!-- item:open/D-DEFERRSTUDY -->
+- [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300** -> [D-DISKRUN](todo/open/D-DISKRUN.md) <!-- item:open/D-DISKRUN -->
+- [ ] **D-TAPELOAD — Many .cas and .wav tapes do not load** -> [D-TAPELOAD](todo/open/D-TAPELOAD.md) <!-- item:open/D-TAPELOAD -->
+- [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses** -> [D-BASICPUB](todo/open/D-BASICPUB.md) <!-- item:open/D-BASICPUB -->
+- [ ] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program** -> [D-SESSIONS](todo/open/D-SESSIONS.md) <!-- item:open/D-SESSIONS -->
+- [ ] **D-KWPROVEN — What proves a rung? T2, T4, T5 and T6 have no proving row type** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
+- [ ] **D-KWPROVEN-2 — T6: what bounds "the exhaustive error set"? The one rung still without a definition** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
+- [ ] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/open/D-DISKCONTRACT.md) <!-- item:open/D-DISKCONTRACT -->
+- [ ] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
+- [ ] **D-MAIN7D31 — A reference disk ROM on our main ROM calls BASIC at $7D31 and $4173, landing mid-code** -> [D-MAIN7D31](todo/open/D-MAIN7D31.md) <!-- item:open/D-MAIN7D31 -->
+- [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes** -> [D-MSX2STAGE](todo/open/D-MSX2STAGE.md) <!-- item:open/D-MSX2STAGE -->
+- [ ] **D-MSX2SPEC — Elephant / goldfish spec pages for the MSX2 and MSX2+ BIOS calls** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
+- [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers** -> [D-MSX1ON2](todo/open/D-MSX1ON2.md) <!-- item:open/D-MSX1ON2 -->
+- [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls** -> [D-TRSPEC](todo/open/D-TRSPEC.md) <!-- item:open/D-TRSPEC -->
+- [ ] **D-KWSPEC — Elephant / goldfish spec pages for the BASIC keywords** -> [D-KWSPEC](todo/open/D-KWSPEC.md) <!-- item:open/D-KWSPEC -->
+- [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
+- [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
+- [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
 
 ### TIER 2 (3)
 
-- [ ] **D-ATLASIRQ — `ramatlas-acceptance` FLIPS ON THE SAME BUILD: 8 B under BASIC's stack top change moment betwe...** -> [D-ATLASIRQ](todo/open/D-ATLASIRQ.md) <!-- item:open/D-ATLASIRQ -->
-- [ ] **D-TESTSTRATEGY — FORMALISE THE TEST STRATEGY AT A HIGH LEVEL, THEN OPTIMISE THE WHOLE TEST SYSTEM** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
-- [ ] **D-SPACETOOL — Z80 SPACE AND THE ASSEMBLER: MEASURE, THEN DECIDE (AN EXTERNAL PLACER? EMBRACE THE PINS?)** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
+- [ ] **D-ATLASIRQ — `ramatlas-acceptance` flips on the same build: 8 B under the stack top move** -> [D-ATLASIRQ](todo/open/D-ATLASIRQ.md) <!-- item:open/D-ATLASIRQ -->
+- [ ] **D-TESTSTRATEGY — Formalise the test strategy at a high level, then optimise the whole test system** -> [D-TESTSTRATEGY](todo/open/D-TESTSTRATEGY.md) <!-- item:open/D-TESTSTRATEGY -->
+- [ ] **D-SPACETOOL — Z80 space tooling over pasmo: the placer, then one space scout over every image** -> [D-SPACETOOL](todo/open/D-SPACETOOL.md) <!-- item:open/D-SPACETOOL -->
 
 ### TIER 3 (1)
 
-- [ ] **D-DOSDEFACTO — THE UNPUBLISHED ENTRIES MSXDOS.SYS CALLS ($5604, $402D) AND ALLOC'S IX / IY ANSWER OTHERWISE...** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
+- [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
 
 ### TIER 4 (7)
 
-- [ ] **~~TIER 5~~ TIER 4 (SWAPPED 2026-09-24) IS NOW "MATCHES THE REFERENCE'S RAM USAGE" — THE RUNG, AND WHAT CAN...** -> [D-TIER5RAM](todo/open/D-TIER5RAM.md) <!-- item:open/D-TIER5RAM -->
-- [ ] **COMPARE RAM USAGE AGAINST THE REFERENCE, CELL BY CELL — AND JOOST'S HUNCH IS THE HYPOTHESIS TO SCORE** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
-- [ ] **AFTER A PLAIN POWER-ON, ZEROBAS'S PUBLISHED SYSTEM CELLS DIFFER FROM THE VG-8020'S: FRETOP, AND ~20 MS-BASI...** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
-- [ ] **ZEROBAS KEEPS 29 BYTES OF ITS OWN STATE IN BYTES MSX1 LEAVES UNDEFINED ($FAF5-$FB02, $FC88-$FC98), WHERE BO...** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
-- [ ] **D-RAMATLAS — A MEASURED ATLAS OF HIGH RAM ($D000-$FFFF): WHO CLAIMS AND WHO WRITES EACH RANGE, AT EACH MOME...** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
-- [ ] **D-CBIOS033PIN — MOVE THE C-BIOS PIN FROM c0c0b31 (prepare-0.33) TO THE 0.33 RELEASE (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
-- [ ] **D-STRPTRDAC — THE REFERENCE KEEPS THE CURRENT STRING RESULT AT DAC+2; ZEROBAS KEEPS STRPTR APART** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
+- [ ] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it** -> [D-TIER5RAM](todo/open/D-TIER5RAM.md) <!-- item:open/D-TIER5RAM -->
+- [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
+- [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
+- [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
+- [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
+- [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
+- [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
 
 ### TIER 5 (8)
 
-- [ ] **STEP 9 RE-OPENED WITH AN ANSWER: `LOAD` HAS CELLS OF ITS OWN, AND THE REFERENCE'S LOOP IS** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
-- [ ] **AN ASCII BASIC TAPE (`RUN"CAS:"`) TAKES ~40% LONGER TO LOAD THAN ON THE VG-8020 (D-ASCTAPESPD, found 2026-1...** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
-- [ ] **THERE IS NO SINGLE RAM MAP, AND THAT IS WHAT MAKES EVERY RAM QUESTION EXPENSIVE** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
-- [ ] **TOKENISED `LOAD` IS 5.8× THE REFERENCE PER BYTE, AND THAT IS NOT THE INTERPRETATION GAP.** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
-- [ ] **ZEROBAS'S SINE IS UP TO 6.1 UNITS OF THE 14TH DIGIT OFF THE REDUCED ANGLE'S SINE, WHERE THE VG-8020 STAYS W...** -> [D-SINDIGITS](todo/open/D-SINDIGITS.md) <!-- item:open/D-SINDIGITS -->
-- [ ] **D-PLAYLONGTIME — A RING-FILLING PLAY RETURNS 14-15 JIFFIES EARLIER THAN ON THE VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
-- [ ] **D-LOOPPROF — WHERE A PLAIN STATEMENT'S TIME GOES: FIVE MEASURED LEVERS (filed 2026-10-20 from a host profile)** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
-- [ ] **D-GOSUBT5 — GOSUB's KEYWORD-ALONE TIME WENT 0.78× → 1.1× THE VG-8020's IN 11 DAYS, AND IT HAS NO DISK REFER...** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
+- [ ] **LOAD has cells of its own and the reference's loop is per sector; the built slice is the wrong shape** -> [X-STEP-9-RE-OPENED-WITH-AN](todo/open/X-STEP-9-RE-OPENED-WITH-AN.md) <!-- item:open/X-STEP-9-RE-OPENED-WITH-AN -->
+- [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed** -> [D-ASCTAPESPD](todo/open/D-ASCTAPESPD.md) <!-- item:open/D-ASCTAPESPD -->
+- [ ] **There is no single RAM map, and that makes every RAM question expensive** -> [X-THERE-IS-NO-SINGLE-RAM-MAP](todo/open/X-THERE-IS-NO-SINGLE-RAM-MAP.md) <!-- item:open/X-THERE-IS-NO-SINGLE-RAM-MAP -->
+- [ ] **Tokenised LOAD costs more per byte than the reference, and that is not the interpretation gap** -> [X-TOKENISED-LOAD-IS-5-8-THE](todo/open/X-TOKENISED-LOAD-IS-5-8-THE.md) <!-- item:open/X-TOKENISED-LOAD-IS-5-8-THE -->
+- [ ] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9** -> [D-SINDIGITS](todo/open/D-SINDIGITS.md) <!-- item:open/D-SINDIGITS -->
+- [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020** -> [D-PLAYLONGTIME](todo/open/D-PLAYLONGTIME.md) <!-- item:open/D-PLAYLONGTIME -->
+- [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
+- [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
 ### TIER 6 (103)
 
-- [ ] **fp_mul WITH AN INVALID BCD DIGIT (> 9): THE NEW LOOP'S LEFTMOST CELL CAN DIFFER FROM THE OLD ONE (D-FPMULBC...** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
-- [ ] **A TYPE MISMATCH IS RAISED AT A DIFFERENT POINT OF THE EXPRESSION THAN ON THE VG-8020, IN BOTH DIRECTIONS (D...** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
-- [ ] **D-CLOADREAD — AFTER CLOAD zerobas CALLS H.READ; THE VG-8020 PRINTS `Ok` AND CALLS H.MAIN ALONE (measured 20...** -> [D-CLOADREAD](todo/open/D-CLOADREAD.md) <!-- item:open/D-CLOADREAD -->
-- [ ] **D-S16PREEXIST -- THREE DIFFERENCES THE S16 ROWS FOUND, PRESENT ON HEAD'S ROM TOO (2026-10-16)** -> [D-S16PREEXIST](todo/open/D-S16PREEXIST.md) <!-- item:open/D-S16PREEXIST -->
-- [ ] **D-BRIDGEIX — THE HOST SUBROM BRIDGE KEEPS IX (AND A, F) THE WAY THE MACHINE DOES NOT (found 2026-10-22 by D...** -> [D-BRIDGEIX](todo/open/D-BRIDGEIX.md) <!-- item:open/D-BRIDGEIX -->
-- [ ] **D-TAPINBLK — $72D4 PAST A BLOCK'S END, AND $72E9 WITH NO TAPE (2026-10-16)** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
-- [ ] **D-SPRBASE0 — IN SCREEN 0, ATRBAS / PATBAS READ 0 (2026-10-16)** -> [D-SPRBASE0](todo/open/D-SPRBASE0.md) <!-- item:open/D-SPRBASE0 -->
-- [ ] **D-BIOSSCRATCH — UNDOCUMENTED REGISTERS AFTER SNSMAT / GTTRIG / GTSTCK / CLRSPR (2026-10-16)** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
-- [ ] **D-RECHOLE -- A RANDOM RECORD NEVER WRITTEN READS THE CF-3300'S STALE SECTOR BUFFER, AND BLANKS HERE (found...** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
-- [ ] **D-FCBSHAPE — ADOPT THE MSX FCB LAYOUT FOR FILE CHANNELS (39 B A CHANNEL OVER THE REFERENCE; UNLOCKS `VARPTR...** -> [D-FCBSHAPE](todo/open/D-FCBSHAPE.md) <!-- item:open/D-FCBSHAPE -->
-- [ ] **`PLAY(n)` READ IMMEDIATELY AFTER `PLAY` SEES A REFERENCE TRANSIENT THAT zerobas DOES NOT REPRODUCE.** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->
-- [ ] **THE REGISTERS AND FCB AFTER A REFUSED DISK OPERATION: FCB +24, WRRND'S L / CR, DSKFMT'S B (D-REFUSALREGS, s...** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
-- [ ] **BDOS $00 THROUGH $F37D: THE REST OF THE CALLING LINE STILL RUNS ON ZEROBAS (D-F37DTERMLINE, filed 2026-11-2...** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
-- [ ] **D-FOREIGNCHAN — DISK FILE CHANNELS UNDER A FOREIGN BASIC (OPEN / PRINT # / INPUT # / CLOSE / GET / PUT / LO...** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
-- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: THE KEY LINE'S ROW AND MARGINS, R0'S KEPT BITS, TH...** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
-- [ ] **D-CBIOSMSX2FIX — FIX C-BIOS'S MSX2 / MSX2+ SUB-ROM WHERE D-MSX2SPEC MEASURED IT WRONG -- POSTPONED** -> [D-CBIOSMSX2FIX](todo/open/D-CBIOSMSX2FIX.md) <!-- item:open/D-CBIOSMSX2FIX -->
-- [ ] **D-DOCLINKS — ~3,400 RELATIVE LINKS IN TOP-LEVEL docs/.md AND ~900 IN scratchpad/.md DO NOT RESOLVE FROM T...** -> [D-DOCLINKS](todo/open/D-DOCLINKS.md) <!-- item:open/D-DOCLINKS -->
-- [ ] **WHEN RND'S STATE IS 0, ITS RESULT IS 8 ZERO BYTES ON THE VG-8020 AND A ZERO WITH LEFTOVER DIGIT BYTES HERE...** -> [D-RNDZERO](todo/open/D-RNDZERO.md) <!-- item:open/D-RNDZERO -->
-- [ ] **RND OF A SIGN-BIT ZERO (A SINGLE 80 00 00 00) RESEEDS FROM m = 0 ON THE VG-8020; ZEROBAS TREATS IT AS A ZER...** -> [D-RNDNEGZERO](todo/open/D-RNDNEGZERO.md) <!-- item:open/D-RNDNEGZERO -->
-- [ ] **`USR(CSNG(9.999995D62))` RUNS THE USR ROUTINE (VALTYP 8, DAC ZERO) BEFORE ERROR 6 ON ZEROBAS; THE VG-8020 R...** -> [D-CSNGOVERUSR](todo/open/D-CSNGOVERUSR.md) <!-- item:open/D-CSNGOVERUSR -->
-- [ ] **CSNG AND CDBL OF A SINGLE WHOSE EXPONENT BYTE IS 0 OR &H80 (DIGIT BYTES LEFT IN IT) KEEP ITS BYTES ON THE V...** -> [D-CONVZERO](todo/open/D-CONVZERO.md) <!-- item:open/D-CONVZERO -->
-- [ ] **`MKI$`, `MKS$` AND `MKD$` WITHOUT A PARENTHESIS (`S$=MKI$`) ARE ERROR 24 (MISSING OPERAND) ON ZEROBAS, ERRO...** -> [D-MKNOPAREN](todo/open/D-MKNOPAREN.md) <!-- item:open/D-MKNOPAREN -->
-- [ ] **WITHOUT DISK BASIC, `MKI$("A")` / `MKS$("A")` / `MKD$("A")` AND `CVI(5)` / `CVS(5)` / `CVD(5)` ARE ERROR 13...** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
-- [ ] **`A=1:SWAP A,B` WITH NO `B` IS ERROR 5 ON BOTH MACHINES, BUT ZEROBAS HAS CREATED `B` HOLDING A'S VALUE (1);...** -> [D-SWAPNEW](todo/open/D-SWAPNEW.md) <!-- item:open/D-SWAPNEW -->
-- [ ] **SDFSCR IS A STUB IN C-BIOS'S SUB ROM: MSX-DOS ON MSX2 / MSX2+ STARTS IN SCREEN 1, NOT FROM THE RTC (D-SDFSC...** -> [D-SDFSCR](todo/open/D-SDFSCR.md) <!-- item:open/D-SDFSCR -->
-- [ ] **WITH A FOREIGN CLAIM N > 0 THE CF-3300'S DRIVE-A DPB SITS AT $F195 - N; ZEROBAS'S STAYS AT $F195 (D-DPBMOVE...** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
-- [ ] **UNDER MSX-DOS THE CF-3300'S DRIVE-SWAP PROMPT WAITS FOR THE KEY BEFORE ITS CLOSING CR LF; ZEROBAS PRINTS...** -> [D-SWAPCRLF](todo/open/D-SWAPCRLF.md) <!-- item:open/D-SWAPCRLF -->
-- [ ] **DRIVE B's FAT IS NOT CACHED: ITS IMAGE AT $DF94 (THE CF-3300's) IS UNUSED, AND A B: LISTING READS THE FAT 5...** -> [D-DRVBIMAGE](todo/open/D-DRVBIMAGE.md) <!-- item:open/D-DRVBIMAGE -->
-- [ ] **THE WORK-AREA VECTORS $F371 / $F374 READ $C9 ON ZEROBAS; THE CF-3300 HOLDS JP $F327 / JP $F32C THERE (D-F37...** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
-- [ ] **AFTER D-COPYSLOW: A CLEANUP PASS -- THE SOURCE COMMENTS, SPECS AND TOOLS STILL DESCRIBE THE DISK RAM MODEL...** -> [D-COPYSLOWCLEAN](todo/open/D-COPYSLOWCLEAN.md) <!-- item:open/D-COPYSLOWCLEAN -->
-- [ ] **DISK BASIC: A SUCCESSFUL `LOAD` (TOKENISED OR ASCII) OR `MERGE` CLOSES EVERY OPEN FILE ON THE CF-3300; ZERO...** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
-- [ ] **A DISK WHOSE FAT DOES NOT START WITH AN MSX MEDIA ID: ZEROBAS READS IT THROUGH THE BPB, THE CF-3300 DOES NO...** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
-- [ ] **`ABS("A"` (NO `)`) AND `ABS("A",2)` ARE A SYNTAX ERROR (2) ON THE VG-8020 AND A TYPE MISMATCH (13) HERE --...** -> [D-ARGTYPEORDER](todo/open/D-ARGTYPEORDER.md) <!-- item:open/D-ARGTYPEORDER -->
-- [ ] **AN EXPONENT-0 ZERO TIMES 3 (`FIX(.5!)3`) IS A DOUBLE ZERO WITH DIGIT BYTES 30 00 ... ON THE VG-8020, EIGHT...** -> [D-ZEROMUL](todo/open/D-ZEROMUL.md) <!-- item:open/D-ZEROMUL -->
-- [ ] **THE ZERO RESULTS OF SIN / COS / TAN / EXP / ATN CARRY OTHER DIGIT BYTES HERE THAN ON THE VG-8020 (D-TRANSZE...** -> [D-TRANSZERO](todo/open/D-TRANSZERO.md) <!-- item:open/D-TRANSZERO -->
-- [ ] **`ABS(-32768%)` IS A SINGLE ON THE VG-8020 AND A DOUBLE HERE (D-ABSINTEDGE, found 2026-11-24 by D-KWSPEC's m...** -> [D-ABSINTEDGE](todo/open/D-ABSINTEDGE.md) <!-- item:open/D-ABSINTEDGE -->
-- [ ] **`INT` OF A NEGATIVE NON-WHOLE SINGLE OR DOUBLE CHANGES TYPE ON THE VG-8020 -- THE INTEGER -1 ABOVE -1, A DO...** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
-- [ ] **A SINGLE WHOSE EXPONENT BYTE IS 0 BUT WHOSE DIGIT BYTES ARE NOT (WHAT `FIX(.5!)` RETURNS) IS STORED AS ALL...** -> [D-ZEROLET](todo/open/D-ZEROLET.md) <!-- item:open/D-ZEROLET -->
-- [ ] **`SQR(0%)` RETURNS A ZERO WITH LEFTOVER DIGIT BYTES HERE; THE VG-8020 RETURNS 8 ZERO BYTES (D-SQRZERO, found...** -> [D-SQRZERO](todo/open/D-SQRZERO.md) <!-- item:open/D-SQRZERO -->
-- [ ] **`VAL("-32768%")` IS `Overflow` HERE AND -32768 ON THE VG-8020: zerobas TESTS `%`'S RANGE ON THE MAGNITUDE (...** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
-- [ ] **A GAP AFTER `&` (`& H10`, `&<TAB>H10`), OR A TAB / LF BEFORE IT: THE VG-8020 SKIPS IT IN VAL, READ AND THE...** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
-- [ ] **`FOR I%=1 TO 40000`: AN INTEGER LOOP VARIABLE WITH A LIMIT PAST 32767 IS OVERFLOW AT THE FOR ON THE VG-8020...** -> [D-FORINTLIM](todo/open/D-FORINTLIM.md) <!-- item:open/D-FORINTLIM -->
-- [ ] **`FOR I=3 TO 1 STEP 0`: THE VG-8020 LOOPS FOR EVER, ZEROBAS RUNS THE BODY ONCE (D-FORSTEP0, found 2026-11-25...** -> [D-FORSTEP0](todo/open/D-FORSTEP0.md) <!-- item:open/D-FORSTEP0 -->
-- [ ] **A FAILING `NEXT I` (NO FOR) CREATES THE VARIABLE I ON THE VG-8020, NOT ON ZEROBAS (D-NEXTCREATE, found 2026...** -> [D-NEXTCREATE](todo/open/D-NEXTCREATE.md) <!-- item:open/D-NEXTCREATE -->
-- [ ] **A FAILED `NEXT J` DROPS THE OPEN FOR FRAME ON ZEROBAS; THE VG-8020 KEEPS IT (D-NEXTFRAME, found 2026-11-25...** -> [D-NEXTFRAME](todo/open/D-NEXTFRAME.md) <!-- item:open/D-NEXTFRAME -->
-- [ ] **`FOR I=1 TO 2 STEP 1,2`: ONE SYNTAX ERROR ON THE VG-8020, TWO ON ZEROBAS (D-FORCOMMA, found 2026-11-25 by D...** -> [D-FORCOMMA](todo/open/D-FORCOMMA.md) <!-- item:open/D-FORCOMMA -->
-- [ ] **`GOSUB 65000` (A MISSING LINE) PUSHES A RETURN FRAME ON ZEROBAS, NONE ON THE VG-8020 (D-GOSUBFRAME, found 2...** -> [D-GOSUBFRAME](todo/open/D-GOSUBFRAME.md) <!-- item:open/D-GOSUBFRAME -->
-- [ ] **END CLOSES OPEN FILES ON THE VG-8020; ZEROBAS LEAVES THEM OPEN (D-ENDCLOSE, found 2026-11-25 by D-KWSPEC's...** -> [D-ENDCLOSE](todo/open/D-ENDCLOSE.md) <!-- item:open/D-ENDCLOSE -->
-- [ ] **DELETING A LINE THAT DOES NOT EXIST AFTER A STOP: ZEROBAS SAYS `Undefined line number in 10`, AND THE NEXT...** -> [D-DELNOLINE](todo/open/D-DELNOLINE.md) <!-- item:open/D-DELNOLINE -->
-- [ ] **`RUN 15` TO A MISSING LINE KEEPS THE CONT POINT ON ZEROBAS; THE VG-8020 DROPS IT FIRST (D-RUNCONT, found 20...** -> [D-RUNCONT](todo/open/D-RUNCONT.md) <!-- item:open/D-RUNCONT -->
-- [ ] **`ON ERROR GOTO A` IS `ON ERROR GOTO 0` ON THE VG-8020; ZEROBAS SAYS SYNTAX ERROR (D-ONERRVAR, found 2026-11...** -> [D-ONERRVAR](todo/open/D-ONERRVAR.md) <!-- item:open/D-ONERRVAR -->
-- [ ] **A VARIABLE'S ENTRY IS [name0][name1][type][value] ON ZEROBAS, [type][name0][name1][value] ON THE VG-8020 (D...** -> [D-VARLAYOUT](todo/open/D-VARLAYOUT.md) <!-- item:open/D-VARLAYOUT -->
-- [ ] **`VAL`'S DECIMAL EXPONENT AT ITS 8-BIT EDGES: THE VG-8020 WRAPS PAST 255 DIGITS AND KEEPS THE DIGITS OF A ZE...** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
-- [ ] **D-VCBLAYOUT — PLAY'S VOICE-BLOCK BYTES: ZEROBAS'S OWN LAYOUT, NOT THE REFERENCE'S** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
-- [ ] **D-INITIORACE — A FRAME INTERRUPT PENDING AT INITIO'S ENTRY PLAYS A STALE QUEUED NOTE ON THE REFERENCES; ZER...** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
-- [ ] **D-CALSLTIY — IY IN A CALLF TARGET (AND IN A TARGET IN AN EXPANDED SLOT) DIFFERS FROM THE REFERENCES'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
-- [ ] **D-PHYDIOREGS — PHYDIO / DSKIO RETURN OTHER F, C, DE AND HL ON ZEROBAS** -> [D-PHYDIOREGS](todo/open/D-PHYDIOREGS.md) <!-- item:open/D-PHYDIOREGS -->
-- [ ] **D-PHYDIOB0 — PHYDIO WITH B 0 TRANSFERS NOTHING ON ZEROBAS; THE REFERENCE READS 256 SECTORS** -> [D-PHYDIOB0](todo/open/D-PHYDIOB0.md) <!-- item:open/D-PHYDIOB0 -->
-- [ ] **D-GETDPBMEDIA — GETDPB READS THE DISK AND FILLS ITS FORMAT'S DPB; THE REFERENCE BUILDS IT FROM THE MEDIA BY...** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
-- [ ] **D-FCBEXTENT — SEQUENTIAL WRITES IGNORE THE FCB'S EXTENT AND CURRENT RECORD (THEY WRITE AT ZEROBAS'S OWN POS...** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
-- [ ] **D-FSIZERS — FSIZE LEAVES THE FCB'S +14; BOTH REFERENCES CLEAR IT (AND KEEP +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
-- [ ] **D-WRZEREXT — WRZER PAST 16 KB LEAVES +12 0 AND RR'S LOW BYTE IN +32; THE REFERENCES SPLIT RR INTO EXTENT AN...** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->
-- [ ] **D-WRBLKGAP — WRBLK PAST THE END: THE NEW-CLUSTER SECTOR IT WRITES INTO KEEPS THE DISK'S BYTES; BOTH REFEREN...** -> [D-WRBLKGAP](todo/open/D-WRBLKGAP.md) <!-- item:open/D-WRBLKGAP -->
-- [ ] **D-F37DCONHOLD — CONST THROUGH $F37D LEAVES THE KEY IN THE BIOS BUFFER; THE REFERENCES MOVE IT INTO THE DOS'...** -> [D-F37DCONHOLD](todo/open/D-F37DCONHOLD.md) <!-- item:open/D-F37DCONHOLD -->
-- [ ] **D-F37DDTA — THE DTA CELL STARTS AT $0080 AND DSKRST DOES NOT RESET IT; THE REFERENCES: $0000, AND DSKRST ->...** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
-- [ ] **D-F37DREGS — THE $F37D BDOS RETURNS OTHER WORKING REGISTERS THAN BOTH REFERENCES** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
-- [ ] **D-F37DSETDTAA — $F37D SETDTA RETURNS A = $E1 (THE REFERENCES $08), AND THE INTERRUPT STATE AFTER A CALL DIF...** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
-- [ ] **D-DSKFMTREGS — DSKFMT RETURNS OTHER WORKING REGISTERS THAN THE CF-3300'S (THE DISKS ARE THE SAME)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
-- [ ] **D-DSKCHGTIME — DSKCHG'S "UNCHANGED" WINDOW IS ~3 S IN ZEROBAS, LESS THAN 2 S (96 INTERRUPTS) ON THE REFERENCE** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
-- [ ] **D-DSKCHGREGS — DSKCHG'S "UNKNOWN" ANSWER RETURNS WORKING VALUES WHERE THE REFERENCE RETURNS THE MEDIA BYTE** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
-- [ ] **D-PHYDIOGEOM — A $FF DISK HAS 80 TRACKS IN ZEROBAS'S DSKIO; THE REFERENCE'S HAS 40** -> [D-PHYDIOGEOM](todo/open/D-PHYDIOGEOM.md) <!-- item:open/D-PHYDIOGEOM -->
-- [ ] **D-SCANKSKIP — A SCANR THAT ENDS IN ITS SKIP KEEPS K; ZEROBAS STORES THE SKIP'S HL 0** -> [D-SCANKSKIP](todo/open/D-SCANKSKIP.md) <!-- item:open/D-SCANKSKIP -->
-- [ ] **D-TAPEPHASE — OUR TAPE CYCLES START HIGH; THE VG-8020'S START LOW (THE SIGNAL IS INVERTED)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
-- [ ] **D-TAPOUTEI — TAPOUT LEAVES INTERRUPTS OFF; THE REFERENCES KEEP THE ENTRY STATE** -> [D-TAPOUTEI](todo/open/D-TAPOUTEI.md) <!-- item:open/D-TAPOUTEI -->
-- [ ] **D-SELECTKEY — THE SELECT KEY DELIVERS NOTHING; THE REFERENCES DELIVER $18** -> [D-SELECTKEY](todo/open/D-SELECTKEY.md) <!-- item:open/D-SELECTKEY -->
-- [ ] **D-GRPPRTSETC — GRPPRT DRAWS EACH SET GLYPH BIT AS ONE SETC; docs/bios/GRPPRT.md R-GP-VRAM SAYS OTHERWISE** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
-- [ ] **D-C032TEXT — TEXT-REGION FACTS TO CHECK: FSTPOS ON SCROLL, BUFMIN, LINL40 / LINL32 AT START, CLS SIZES** -> [D-C032TEXT](todo/open/D-C032TEXT.md) <!-- item:open/D-C032TEXT -->
-- [ ] **D-C032GFX — GRAPHICS FACTS TO CHECK: SETC SCREEN 3 WITH ANY CMASK, CLRSPR IN SCREEN 0, INIT32'S ORDER** -> [D-C032GFX](todo/open/D-C032GFX.md) <!-- item:open/D-C032GFX -->
-- [ ] **D-C032INPUT — INPUT FACTS TO CHECK: BREAKX ON CTRL+STOP, ISCNTC / CKCNTC IDLE, OUTDO WITH PRTFLG** -> [D-C032INPUT](todo/open/D-C032INPUT.md) <!-- item:open/D-C032INPUT -->
-- [ ] **D-INIREGS — INIGRP / INIMLT RETURN OTHER DE AND HL ON ZEROBAS** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
-- [ ] **D-TAPECORPUSNOISE — THE TAPE CORPUS'S PER-TITLE DIFFERENCE COUNTS SWING WITH TIMING, NOT ONLY WITH CORRECTNESS** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
-- [ ] **D-CHRGTRSKIP — CHRGTR SKIPS ONLY THE SPACE; THE VG-8020'S SKIPS TAB AND LF TOO, AND ITS END-OF-LINE F IS $44** -> [D-CHRGTRSKIP](todo/open/D-CHRGTRSKIP.md) <!-- item:open/D-CHRGTRSKIP -->
-- [ ] **D-CHRGTRTOK — CHRGTR TREATS THE NUMERIC-CONSTANT TOKENS $0B-$1F AS PLAIN CHARACTERS; THE VG-8020'S DECODES...** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
-- [ ] **D-TEXTAF — THE TEXT CALLS' A / F ON RETURN DIFFER FROM THE VG-8020'S** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
-- [ ] **D-SLACK — A NEW FILE'S NEVER-WRITTEN RECORDS HOLD DIFFERENT GARBAGE** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
-- [ ] **A PLAY zeroes the OTHER voices' amplitudes on the VG-8020, not here** -> [X-A-PLAY-ZEROES-THE-OTHER-VOICES](todo/open/X-A-PLAY-ZEROES-THE-OTHER-VOICES.md) <!-- item:open/X-A-PLAY-ZEROES-THE-OTHER-VOICES -->
-- [ ] **OUTDLP on a non-MSX printer: the hiragana -> katakana transform** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
+- [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
+- [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
+- [ ] **D-CLOADREAD — After CLOAD zerobas calls H.READ; the VG-8020 prints Ok and calls H.MAIN alone** -> [D-CLOADREAD](todo/open/D-CLOADREAD.md) <!-- item:open/D-CLOADREAD -->
+- [ ] **D-S16PREEXIST — Three differences the S16 rows found, present on HEAD's ROM too** -> [D-S16PREEXIST](todo/open/D-S16PREEXIST.md) <!-- item:open/D-S16PREEXIST -->
+- [ ] **D-BRIDGEIX — The host subrom bridge keeps IX (and A, F) the way the machine does not** -> [D-BRIDGEIX](todo/open/D-BRIDGEIX.md) <!-- item:open/D-BRIDGEIX -->
+- [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape** -> [D-TAPINBLK](todo/open/D-TAPINBLK.md) <!-- item:open/D-TAPINBLK -->
+- [ ] **D-SPRBASE0 — In SCREEN 0, ATRBAS / PATBAS read 0** -> [D-SPRBASE0](todo/open/D-SPRBASE0.md) <!-- item:open/D-SPRBASE0 -->
+- [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
+- [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
+- [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))** -> [D-FCBSHAPE](todo/open/D-FCBSHAPE.md) <!-- item:open/D-FCBSHAPE -->
+- [ ] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->
+- [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
+- [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
+- [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
+- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths** -> [D-INITEDGES](todo/open/D-INITEDGES.md) <!-- item:open/D-INITEDGES -->
+- [ ] **D-CBIOSMSX2FIX — Fix C-BIOS's MSX2 / MSX2+ sub-ROM where D-MSX2SPEC measured it wrong (postponed)** -> [D-CBIOSMSX2FIX](todo/open/D-CBIOSMSX2FIX.md) <!-- item:open/D-CBIOSMSX2FIX -->
+- [ ] **D-DOCLINKS — About 3,400 relative links in docs/ and 900 in scratchpad/ markdown do not resolve** -> [D-DOCLINKS](todo/open/D-DOCLINKS.md) <!-- item:open/D-DOCLINKS -->
+- [ ] **D-RNDZERO — RND state 0 gives 8 zero bytes on the VG-8020, a zero with leftover digit bytes here** -> [D-RNDZERO](todo/open/D-RNDZERO.md) <!-- item:open/D-RNDZERO -->
+- [ ] **D-RNDNEGZERO — RND of a sign-bit zero (80 00 00 00) reseeds from m = 0 on VG-8020; zerobas repeats** -> [D-RNDNEGZERO](todo/open/D-RNDNEGZERO.md) <!-- item:open/D-RNDNEGZERO -->
+- [ ] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it** -> [D-CSNGOVERUSR](todo/open/D-CSNGOVERUSR.md) <!-- item:open/D-CSNGOVERUSR -->
+- [ ] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020** -> [D-CONVZERO](todo/open/D-CONVZERO.md) <!-- item:open/D-CONVZERO -->
+- [ ] **D-MKNOPAREN — MKI$ / MKS$ / MKD$ without a parenthesis: error 24 on zerobas, 2 on the references** -> [D-MKNOPAREN](todo/open/D-MKNOPAREN.md) <!-- item:open/D-MKNOPAREN -->
+- [ ] **D-DISKFNTYPE — Without Disk BASIC, MKI$ / CVI and kin give error 13 here and 5 on the VG-8020** -> [D-DISKFNTYPE](todo/open/D-DISKFNTYPE.md) <!-- item:open/D-DISKFNTYPE -->
+- [ ] **D-SWAPNEW — SWAP A,B with no B is error 5 on both, but zerobas has created B holding A's value** -> [D-SWAPNEW](todo/open/D-SWAPNEW.md) <!-- item:open/D-SWAPNEW -->
+- [ ] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1** -> [D-SDFSCR](todo/open/D-SDFSCR.md) <!-- item:open/D-SDFSCR -->
+- [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays** -> [D-DPBMOVE](todo/open/D-DPBMOVE.md) <!-- item:open/D-DPBMOVE -->
+- [ ] **D-SWAPCRLF — The CF-3300's drive-swap prompt waits for the key before CR LF; zerobas prints it first** -> [D-SWAPCRLF](todo/open/D-SWAPCRLF.md) <!-- item:open/D-SWAPCRLF -->
+- [ ] **D-DRVBIMAGE — Drive B's FAT is not cached: its $DF94 image is unused, a B: listing reads it 5x** -> [D-DRVBIMAGE](todo/open/D-DRVBIMAGE.md) <!-- item:open/D-DRVBIMAGE -->
+- [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C** -> [D-F371VEC](todo/open/D-F371VEC.md) <!-- item:open/D-F371VEC -->
+- [ ] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM** -> [D-COPYSLOWCLEAN](todo/open/D-COPYSLOWCLEAN.md) <!-- item:open/D-COPYSLOWCLEAN -->
+- [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them** -> [D-LOADCLOSE](todo/open/D-LOADCLOSE.md) <!-- item:open/D-LOADCLOSE -->
+- [ ] **D-NOMEDIAID — A FAT without an MSX media ID: zerobas reads it through the BPB, the CF-3300 does not** -> [D-NOMEDIAID](todo/open/D-NOMEDIAID.md) <!-- item:open/D-NOMEDIAID -->
+- [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here** -> [D-ARGTYPEORDER](todo/open/D-ARGTYPEORDER.md) <!-- item:open/D-ARGTYPEORDER -->
+- [ ] **D-ZEROMUL — Zero (exponent 0) times 3, as FIX(.5!) x 3: the VG-8020 keeps 3's digit bytes, zerobas not** -> [D-ZEROMUL](todo/open/D-ZEROMUL.md) <!-- item:open/D-ZEROMUL -->
+- [ ] **D-TRANSZERO — Zero results of SIN / COS / TAN / EXP / ATN carry other digit bytes than on VG-8020** -> [D-TRANSZERO](todo/open/D-TRANSZERO.md) <!-- item:open/D-TRANSZERO -->
+- [ ] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here** -> [D-ABSINTEDGE](todo/open/D-ABSINTEDGE.md) <!-- item:open/D-ABSINTEDGE -->
+- [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here** -> [D-INTNEGTYPE](todo/open/D-INTNEGTYPE.md) <!-- item:open/D-INTNEGTYPE -->
+- [ ] **D-ZEROLET — A single with exponent byte 0 and non-zero digits is stored as zeros; VG-8020 keeps them** -> [D-ZEROLET](todo/open/D-ZEROLET.md) <!-- item:open/D-ZEROLET -->
+- [ ] **D-SQRZERO — SQR(0%) returns a zero with leftover digit bytes here; the VG-8020 returns 8 zero bytes** -> [D-SQRZERO](todo/open/D-SQRZERO.md) <!-- item:open/D-SQRZERO -->
+- [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020** -> [D-VALPCT](todo/open/D-VALPCT.md) <!-- item:open/D-VALPCT -->
+- [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors** -> [D-AMPGAP](todo/open/D-AMPGAP.md) <!-- item:open/D-AMPGAP -->
+- [ ] **D-FORINTLIM — FOR I%=1 TO 40000 is overflow at the FOR on the VG-8020; zerobas loops** -> [D-FORINTLIM](todo/open/D-FORINTLIM.md) <!-- item:open/D-FORINTLIM -->
+- [ ] **D-FORSTEP0 — FOR I=3 TO 1 STEP 0: the VG-8020 loops for ever, zerobas runs the body once** -> [D-FORSTEP0](todo/open/D-FORSTEP0.md) <!-- item:open/D-FORSTEP0 -->
+- [ ] **D-NEXTCREATE — A failing NEXT I (no FOR) creates the variable I on the VG-8020, not on zerobas** -> [D-NEXTCREATE](todo/open/D-NEXTCREATE.md) <!-- item:open/D-NEXTCREATE -->
+- [ ] **D-NEXTFRAME — A failed NEXT J drops the open FOR frame on zerobas; the VG-8020 keeps it** -> [D-NEXTFRAME](todo/open/D-NEXTFRAME.md) <!-- item:open/D-NEXTFRAME -->
+- [ ] **D-FORCOMMA — FOR I=1 TO 2 STEP 1,2 raises one syntax error on the VG-8020, two on zerobas** -> [D-FORCOMMA](todo/open/D-FORCOMMA.md) <!-- item:open/D-FORCOMMA -->
+- [ ] **D-GOSUBFRAME — GOSUB 65000 (missing line) pushes a return frame on zerobas, none on the VG-8020** -> [D-GOSUBFRAME](todo/open/D-GOSUBFRAME.md) <!-- item:open/D-GOSUBFRAME -->
+- [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open** -> [D-ENDCLOSE](todo/open/D-ENDCLOSE.md) <!-- item:open/D-ENDCLOSE -->
+- [ ] **D-DELNOLINE — Deleting a nonexistent line after a STOP says `in 10`; the next CONT reruns the STOP** -> [D-DELNOLINE](todo/open/D-DELNOLINE.md) <!-- item:open/D-DELNOLINE -->
+- [ ] **D-RUNCONT — RUN to a missing line keeps the CONT point here; the VG-8020 drops it first** -> [D-RUNCONT](todo/open/D-RUNCONT.md) <!-- item:open/D-RUNCONT -->
+- [ ] **D-ONERRVAR — ON ERROR GOTO A is ON ERROR GOTO 0 on the VG-8020; zerobas says syntax error** -> [D-ONERRVAR](todo/open/D-ONERRVAR.md) <!-- item:open/D-ONERRVAR -->
+- [ ] **D-VARLAYOUT — Variable entry layout: [name][type][value] here, [type][name][value] on the VG-8020** -> [D-VARLAYOUT](todo/open/D-VARLAYOUT.md) <!-- item:open/D-VARLAYOUT -->
+- [ ] **D-VALEXP — VAL's exponent at its 8-bit edges: VG-8020 wraps past 255 digits, zerobas overflows** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
+- [ ] **D-VCBLAYOUT — PLAY's voice-block bytes: zerobas's own layout, not the reference's** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
+- [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
+- [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
+- [ ] **D-PHYDIOREGS — PHYDIO / DSKIO return other F, C, DE and HL on zerobas** -> [D-PHYDIOREGS](todo/open/D-PHYDIOREGS.md) <!-- item:open/D-PHYDIOREGS -->
+- [ ] **D-PHYDIOB0 — PHYDIO with B 0 transfers nothing on zerobas; the reference reads 256 sectors** -> [D-PHYDIOB0](todo/open/D-PHYDIOB0.md) <!-- item:open/D-PHYDIOB0 -->
+- [ ] **D-GETDPBMEDIA — GETDPB reads the disk for its DPB; the reference builds it from the media byte in B** -> [D-GETDPBMEDIA](todo/open/D-GETDPBMEDIA.md) <!-- item:open/D-GETDPBMEDIA -->
+- [ ] **D-FCBEXTENT — Sequential writes ignore the FCB's extent and record; FOPEN opens any extent** -> [D-FCBEXTENT](todo/open/D-FCBEXTENT.md) <!-- item:open/D-FCBEXTENT -->
+- [ ] **D-FSIZERS — FSIZE leaves the FCB's +14; both references clear it (and keep +15)** -> [D-FSIZERS](todo/open/D-FSIZERS.md) <!-- item:open/D-FSIZERS -->
+- [ ] **D-WRZEREXT — WRZER past 16 KB leaves +12 0 and RR's low byte in +32; references split RR** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->
+- [ ] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer** -> [D-WRBLKGAP](todo/open/D-WRBLKGAP.md) <!-- item:open/D-WRBLKGAP -->
+- [ ] **D-F37DCONHOLD — CONST through $F37D leaves the key in the BIOS buffer; references hold it in the DOS** -> [D-F37DCONHOLD](todo/open/D-F37DCONHOLD.md) <!-- item:open/D-F37DCONHOLD -->
+- [ ] **D-F37DDTA — The DTA cell starts at $0080 and DSKRST does not reset it; the references differ on both** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
+- [ ] **D-F37DREGS — The $F37D BDOS returns other working registers than both references** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
+- [ ] **D-F37DSETDTAA — $F37D SETDTA returns A = $E1 (references $08); interrupt state after a call differs** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
+- [ ] **D-DSKFMTREGS — DSKFMT returns other working registers than the CF-3300's (the disks are the same)** -> [D-DSKFMTREGS](todo/open/D-DSKFMTREGS.md) <!-- item:open/D-DSKFMTREGS -->
+- [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference** -> [D-DSKCHGTIME](todo/open/D-DSKCHGTIME.md) <!-- item:open/D-DSKCHGTIME -->
+- [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte** -> [D-DSKCHGREGS](todo/open/D-DSKCHGREGS.md) <!-- item:open/D-DSKCHGREGS -->
+- [ ] **D-PHYDIOGEOM — A $FF disk has 80 tracks in zerobas's DSKIO; the reference's has 40** -> [D-PHYDIOGEOM](todo/open/D-PHYDIOGEOM.md) <!-- item:open/D-PHYDIOGEOM -->
+- [ ] **D-SCANKSKIP — A SCANR that ends in its skip keeps K; zerobas stores the skip's HL 0** -> [D-SCANKSKIP](todo/open/D-SCANKSKIP.md) <!-- item:open/D-SCANKSKIP -->
+- [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)** -> [D-TAPEPHASE](todo/open/D-TAPEPHASE.md) <!-- item:open/D-TAPEPHASE -->
+- [ ] **D-TAPOUTEI — TAPOUT leaves interrupts off; the references keep the entry state** -> [D-TAPOUTEI](todo/open/D-TAPOUTEI.md) <!-- item:open/D-TAPOUTEI -->
+- [ ] **D-SELECTKEY — The SELECT key delivers nothing; the references deliver $18** -> [D-SELECTKEY](todo/open/D-SELECTKEY.md) <!-- item:open/D-SELECTKEY -->
+- [ ] **D-GRPPRTSETC — GRPPRT draws each set glyph bit as one SETC; GRPPRT.md R-GP-VRAM says otherwise** -> [D-GRPPRTSETC](todo/open/D-GRPPRTSETC.md) <!-- item:open/D-GRPPRTSETC -->
+- [ ] **D-C032TEXT — Text facts to check: FSTPOS on scroll, BUFMIN, LINL40 / LINL32 at start, CLS sizes** -> [D-C032TEXT](todo/open/D-C032TEXT.md) <!-- item:open/D-C032TEXT -->
+- [ ] **D-C032GFX — Graphics facts to check: SETC in SCREEN 3, CLRSPR in SCREEN 0, INIT32's order** -> [D-C032GFX](todo/open/D-C032GFX.md) <!-- item:open/D-C032GFX -->
+- [ ] **D-C032INPUT — Input facts to check: BREAKX on CTRL+STOP, ISCNTC / CKCNTC idle, OUTDO with PRTFLG** -> [D-C032INPUT](todo/open/D-C032INPUT.md) <!-- item:open/D-C032INPUT -->
+- [ ] **D-INIREGS — INIGRP / INIMLT return other DE and HL on zerobas** -> [D-INIREGS](todo/open/D-INIREGS.md) <!-- item:open/D-INIREGS -->
+- [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness** -> [D-TAPECORPUSNOISE](todo/open/D-TAPECORPUSNOISE.md) <!-- item:open/D-TAPECORPUSNOISE -->
+- [ ] **D-CHRGTRSKIP — CHRGTR skips only the space; the VG-8020's skips TAB and LF too, and F is $44 at 00** -> [D-CHRGTRSKIP](todo/open/D-CHRGTRSKIP.md) <!-- item:open/D-CHRGTRSKIP -->
+- [ ] **D-CHRGTRTOK — CHRGTR treats numeric tokens $0B-$1F as plain characters; the VG-8020's decodes them** -> [D-CHRGTRTOK](todo/open/D-CHRGTRTOK.md) <!-- item:open/D-CHRGTRTOK -->
+- [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's** -> [D-TEXTAF](todo/open/D-TEXTAF.md) <!-- item:open/D-TEXTAF -->
+- [ ] **D-SLACK — A new file's never-written records hold different garbage** -> [D-SLACK](todo/open/D-SLACK.md) <!-- item:open/D-SLACK -->
+- [ ] **PLAY zeroes the other voices' amplitudes on the VG-8020, not here** -> [X-A-PLAY-ZEROES-THE-OTHER-VOICES](todo/open/X-A-PLAY-ZEROES-THE-OTHER-VOICES.md) <!-- item:open/X-A-PLAY-ZEROES-THE-OTHER-VOICES -->
+- [ ] **OUTDLP on a non-MSX printer (NTMSXP $F417 != 0): the hiragana to katakana transform is unmeasured** -> [X-OUTDLP-ON-A-NON-MSX-PRINTER](todo/open/X-OUTDLP-ON-A-NON-MSX-PRINTER.md) <!-- item:open/X-OUTDLP-ON-A-NON-MSX-PRINTER -->
 - [ ] **SCREEN 3 leaves unused VRAM unlike the VG-8020** -> [X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE](todo/open/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE.md) <!-- item:open/X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE -->
 - [ ] **A BASIC output file and $F37D RDRND / WRRND in one program** -> [X-A-BASIC-OUTPUT-FILE-AND-F37D](todo/open/X-A-BASIC-OUTPUT-FILE-AND-F37D.md) <!-- item:open/X-A-BASIC-OUTPUT-FILE-AND-F37D -->
-- [ ] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's disk ROM does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/open/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:open/X-THE-NMS-1200-DISK-ROM-BEEPS -->
-- [ ] **D-FMTERR — FORMAT'S DIALOGUE OFF THE HAPPY PATH IS UNMEASURED (filed 2026-11-11 by D-DSKFMT's close)** -> [D-FMTERR](todo/open/D-FMTERR.md) <!-- item:open/D-FMTERR -->
-- [ ] **D-F37DNODISK — WITH NO DISK INTERFACE $F37D HOLDS $C9 HERE, $00 ON THE VG-8020 (found 2026-11-10 by D-BIOSL...** -> [D-F37DNODISK](todo/open/D-F37DNODISK.md) <!-- item:open/D-F37DNODISK -->
-- [ ] **D-DOSSTANDIN — A NON-MICROSOFT MSXDOS.SYS IS ENTERED AGAIN AND AGAIN, AND ITS FIRST CALL RESETS THE MACHINE** -> [D-DOSSTANDIN](todo/open/D-DOSSTANDIN.md) <!-- item:open/D-DOSSTANDIN -->
-- [ ] **D-KWTIMESYMRACE — `kwtime` CAN DIE IN 0 s ON `KeyError: 'tokenise'` WHEN ANOTHER BATTERY UNIT REWRITES main...** -> [D-KWTIMESYMRACE](todo/open/D-KWTIMESYMRACE.md) <!-- item:open/D-KWTIMESYMRACE -->
-- [ ] **A FILE WHOSE CLUSTER CHAIN POINTS PAST THE VOLUME LOADS AS AN EMPTY PROGRAM HERE, SILENTLY; THE CF-3300 SAY...** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
-- [ ] **D-DSKISECT — A SECTOR PAST THE DISK'S END: `DSKI$(0,1440)` IS "Disk offline" AND `DSKO$ 0,1440` "Disk I/O e...** -> [D-DSKISECT](todo/open/D-DSKISECT.md) <!-- item:open/D-DSKISECT -->
-- [ ] **D-FMTKEYS — CALL FORMAT's KEYS, MEASURED: THE REFERENCES ASK THE DRIVE AGAIN, ANSWER A BAD CHOICE "Bad para...** -> [D-FMTKEYS](todo/open/D-FMTKEYS.md) <!-- item:open/D-FMTKEYS -->
-- [ ] **D-SECBUF — SECBUF ($F34D, the MSX-DOS work area's sector-buffer pointer) IS 0 ON zerobas DISK; THE CF-3300...** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
-- [ ] **D-TEMPD10 — TEN NESTED PENDING STRING TEMPORARIES ARE `String formula too complex` ON THE VG-8020 AND ANSWE...** -> [D-TEMPD10](todo/open/D-TEMPD10.md) <!-- item:open/D-TEMPD10 -->
-- [ ] **`CALL SYSTEM` WITH MSXDOS.SYS DELETED: THE CF-3300 LOOPS ON `Boot error` / `Press any key for retry`; ZEROB...** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
-- [ ] **DATA DISK AT POWER-ON, MSX-DOS DISK INSERTED LATER: `CALL SYSTEM` RESTARTS DISK BASIC ON THE CF-3300 (banne...** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
-- [ ] **THREE TAPE CASES NOBODY COMPARED (D-TAPEQ3, found 2026-10-09 by the cassette concept page).** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
-- [ ] **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE (D-DSKIBCOPY, found 2026-10-27 by D-D...** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
+- [ ] **The NMS 1200 disk ROM beeps at boot (R0 = $55 at a cartridge's INIT); zerobas's does not** -> [X-THE-NMS-1200-DISK-ROM-BEEPS](todo/open/X-THE-NMS-1200-DISK-ROM-BEEPS.md) <!-- item:open/X-THE-NMS-1200-DISK-ROM-BEEPS -->
+- [ ] **D-FMTERR — FORMAT's dialogue off the happy path is unmeasured** -> [D-FMTERR](todo/open/D-FMTERR.md) <!-- item:open/D-FMTERR -->
+- [ ] **D-F37DNODISK — With no disk interface $F37D holds $C9 here, $00 on the VG-8020** -> [D-F37DNODISK](todo/open/D-F37DNODISK.md) <!-- item:open/D-F37DNODISK -->
+- [ ] **D-DOSSTANDIN — A non-Microsoft MSXDOS.SYS is entered repeatedly; its first call resets the machine** -> [D-DOSSTANDIN](todo/open/D-DOSSTANDIN.md) <!-- item:open/D-DOSSTANDIN -->
+- [ ] **D-KWTIMESYMRACE — kwtime can die in 0 s on KeyError 'tokenise' when another unit rewrites .sym** -> [D-KWTIMESYMRACE](todo/open/D-KWTIMESYMRACE.md) <!-- item:open/D-KWTIMESYMRACE -->
+- [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline** -> [D-BADCLUSTER](todo/open/D-BADCLUSTER.md) <!-- item:open/D-BADCLUSTER -->
+- [ ] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references** -> [D-DSKISECT](todo/open/D-DSKISECT.md) <!-- item:open/D-DSKISECT -->
+- [ ] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not** -> [D-FMTKEYS](todo/open/D-FMTKEYS.md) <!-- item:open/D-FMTKEYS -->
+- [ ] **D-SECBUF — SECBUF ($F34D) is 0 on zerobas DISK; the CF-3300 sets $EF95, the NMS 1200 $EF97** -> [D-SECBUF](todo/open/D-SECBUF.md) <!-- item:open/D-SECBUF -->
+- [ ] **D-TEMPD10 — Ten nested pending string temporaries: String formula too complex on VG-8020 only** -> [D-TEMPD10](todo/open/D-TEMPD10.md) <!-- item:open/D-TEMPD10 -->
+- [ ] **D-SYSBOOTERR — CALL SYSTEM with MSXDOS.SYS deleted: CF-3300 loops on Boot error; zerobas restarts** -> [D-SYSBOOTERR](todo/open/D-SYSBOOTERR.md) <!-- item:open/D-SYSBOOTERR -->
+- [ ] **D-SYSLATE — MSX-DOS disk inserted after power-on: CALL SYSTEM restarts BASIC on CF-3300, errors here** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
+- [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
+- [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 
 ### APPARATUS (39)
 
-- [ ] **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost 2026-11-01: "I have...** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
-- [ ] **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found 2026-10-06 by S10.B increm...** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
-- [ ] **`refcache-check` GOES RED ON THE CALENDAR, AND THE RETRY ARM CALLS IT "REAL".** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
-- [ ] **ANY BATTERY OR KNIFE SCORE TAKEN 2026-08-30 EVENING .. 2026-08-31 04:30 IS SUSPECT — THE HOST WAS ASLEEP UN...** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
-- [ ] **SEVEN FILED PROBES PRINT DIVERGENCES AND EXIT 0.** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
-- [ ] **A HAND-WRITTEN ERROR-MESSAGE ALPHABET IS A BLIND SPOT, AND 19 PROBES CARRY ONE.** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
-- [ ] **122 HARDCODED `/tmp/...` LITERALS ARE OUTSIDE THE TEMP ROOT** -> [X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](todo/open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md) <!-- item:open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE -->
-- [ ] **THE HARNESS'S WALL TIME HAS A ~5.7 s PERIODIC STALL THAT COSTS ~50 % OF AN EMULATOR GATE — AND IT MUST BE R...** -> [X-THE-HARNESS-S-WALL-TIME-HAS](todo/open/X-THE-HARNESS-S-WALL-TIME-HAS.md) <!-- item:open/X-THE-HARNESS-S-WALL-TIME-HAS -->
-- [ ] **CAPTURE ON A `done` SENTINEL** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
-- [ ] **KEY / STRIG / SPRITE / STOP were NOT run against the D-TRAPSVC rows.** -> [D-TRAPSVC](todo/open/D-TRAPSVC.md) <!-- item:open/D-TRAPSVC -->
-- [ ] **AN UNNAMED OUTCOME READS AS NO OUTCOME, AND THE FIX MOVES THE HOLE ONE MESSAGE ALONG.** -> [X-AN-UNNAMED-OUTCOME-READS-AS-NO](todo/open/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md) <!-- item:open/X-AN-UNNAMED-OUTCOME-READS-AS-NO -->
-- [ ] **A RULE WITNESSED ONLY BY A DEFERRED ERROR IS WITNESSED BY NOTHING — and one shipped guard was in exactly...** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
-- [ ] **D-DUPSPAN2 shipped 28 aliases with NO per-site row set.** -> [D-DUPSPAN2](todo/open/D-DUPSPAN2.md) <!-- item:open/D-DUPSPAN2 -->
-- [ ] **A probe with an honest `rc` that NO battery collects is not an oracle.** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
-- [ ] **A linear predecessor walk stops at `ENDIF` and calls it an instruction.** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
-- [ ] **Two `fat-error` gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
-- [ ] **`basic_probe_kwsweep.py` PRINTS ROWS NO RUNNER CAN PARSE, AND ITS EXIT-2 PATH PRINTS A DIFFERENT TABLE ENTI...** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
-- [ ] **`s.fldarymix` IS A GATE ROW NO KNIFE CAN REDDEN, and that is recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/open/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:open/X-S-FLDARYMIX-IS-A-GATE-ROW -->
-- [ ] **NINE ACCEPTANCE ROWS STILL NEED A REFUSAL CUT, ONE PER PATH.** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
-- [ ] **THE BATTERY IS NOW 846 s AND EACH EMULATOR UNIT PAYS ITS OWN BOOT — COLLAPSE SUITES THAT SHARE A MACHINE IN...** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
-- [ ] **`check_probe_preflight.py` carries the IDENTICAL `SCAN_DIRS`** -> [X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE](todo/open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE.md) <!-- item:open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE -->
-- [ ] **`build/disk.rom` pad-only damage is invisible ON PURPOSE** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
-- [ ] **The raw-byte class beyond the dump row has NO mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
-- [ ] **The INLINE decoded form is measured UNDECIDABLE, and that is a standing hole, not a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/open/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:open/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->
-- [ ] **`lof-acceptance` intermittent oracle drift — two sightings, nothing since.** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
-- [ ] **D-READONLYINPUTS — THE HARNESS MOUNTS A PER-RUN COPY OF EVERY DISK / TAPE IMAGE; A CHECK CATCHES AN INPUT T...** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
-- [ ] **omsx_repl: a typed line whose CHUNK ends on `\` breaks the Tcl** -> [X-OMSX-REPL-A-TYPED-LINE-WHOSE](todo/open/X-OMSX-REPL-A-TYPED-LINE-WHOSE.md) <!-- item:open/X-OMSX-REPL-A-TYPED-LINE-WHOSE -->
+- [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
+- [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
+- [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
+- [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
+- [ ] **Seven filed probes print divergences and exit 0** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
+- [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
+- [ ] **122 hardcoded /tmp literals are outside the probe_tmp temp root** -> [X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](todo/open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md) <!-- item:open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE -->
+- [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** -> [X-THE-HARNESS-S-WALL-TIME-HAS](todo/open/X-THE-HARNESS-S-WALL-TIME-HAS.md) <!-- item:open/X-THE-HARNESS-S-WALL-TIME-HAS -->
+- [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
+- [ ] **D-TRAPSVC — KEY / STRIG / SPRITE / STOP traps not yet run against the trap-service rows** -> [D-TRAPSVC](todo/open/D-TRAPSVC.md) <!-- item:open/D-TRAPSVC -->
+- [ ] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** -> [X-AN-UNNAMED-OUTCOME-READS-AS-NO](todo/open/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md) <!-- item:open/X-AN-UNNAMED-OUTCOME-READS-AS-NO -->
+- [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
+- [ ] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** -> [D-DUPSPAN2](todo/open/D-DUPSPAN2.md) <!-- item:open/D-DUPSPAN2 -->
+- [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
+- [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
+- [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
+- [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
+- [ ] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/open/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:open/X-S-FLDARYMIX-IS-A-GATE-ROW -->
+- [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
+- [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
+- [ ] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** -> [X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE](todo/open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE.md) <!-- item:open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE -->
+- [ ] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
+- [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
+- [ ] **The inline decoded form is measured undecidable, a standing hole rather than a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/open/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:open/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->
+- [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** -> [X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO](todo/open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO.md) <!-- item:open/X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO -->
+- [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
+- [ ] **omsx_repl: a typed line whose chunk ends on a backslash breaks the Tcl brace quoting** -> [X-OMSX-REPL-A-TYPED-LINE-WHOSE](todo/open/X-OMSX-REPL-A-TYPED-LINE-WHOSE.md) <!-- item:open/X-OMSX-REPL-A-TYPED-LINE-WHOSE -->
 - [ ] **lptout_upframes: two VG-8020 readings of the same bytes disagree** -> [X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS](todo/open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS.md) <!-- item:open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS -->
-- [ ] **D-CHANFORREF — kwsweep's `chanfor` HAS READ THE CF-3300'S FUNCTION-KEY BAR, NOT ITS VALUE, ON EVERY BATCH R...** -> [D-CHANFORREF](todo/open/D-CHANFORREF.md) <!-- item:open/D-CHANFORREF -->
-- [ ] **GATE_WT'S PRIVATE SHARE DOES NOT ISOLATE THE RTC: openMSX's SRAM (.cmos) goes to ~/.openMSX/persistent unle...** -> [D-GATEWTRTC](todo/open/D-GATEWTRTC.md) <!-- item:open/D-GATEWTRTC -->
-- [ ] **CLEAN ROOM: PROBES RECORD REFERENCE PC VALUES -- IN TRACKED OUTPUTS AND IN THE REFERENCE CACHE (D-REFPCAUDI...** -> [D-REFPCAUDIT](todo/open/D-REFPCAUDIT.md) <!-- item:open/D-REFPCAUDIT -->
-- [ ] **A kwtime ROW THAT REGRESSES FROM OK TO SLOW OR HANG FAILS NO GATE (D-KWTRATCHET, found 2026-09-28 while fix...** -> [D-KWTRATCHET](todo/open/D-KWTRATCHET.md) <!-- item:open/D-KWTRATCHET -->
-- [ ] **`RUN`'S T5 RATIO FLIPS BETWEEN RUNS — 1.1×, 1.5× AND 1.7× ON 2026-09-28 — SO `tiers-md-check` GOES RED AFTE...** -> [D-RUNT5NOISE](todo/open/D-RUNT5NOISE.md) <!-- item:open/D-RUNT5NOISE -->
-- [ ] **A KNIFE HARNESS SCORES THE ROWS A CRASHED PROBE NEVER PRINTED AS UNMOVED (D-KNIFEROWS, found 2026-10-09 by...** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
-- [ ] **THE `--say` SURFACE IS STILL UN-GATED OUTSIDE `ONLY=lnrd-`.** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
-- [ ] **A `--say` row with no brackets cannot have a reading.** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
-- [ ] **A TRAILING BLANK at end of line is not measurable through the keyboard.** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
-- [ ] **2-Tier2-c — regression.** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
-- [ ] **D-CASTAILROWS — THE TOKENISED TAPE READER'S FAILURE EXITS HAVE NO ROW** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
+- [ ] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value** -> [D-CHANFORREF](todo/open/D-CHANFORREF.md) <!-- item:open/D-CHANFORREF -->
+- [ ] **D-GATEWTRTC — gate_wt's private share does not isolate the RTC: openMSX's .cmos goes to ~/.openMSX** -> [D-GATEWTRTC](todo/open/D-GATEWTRTC.md) <!-- item:open/D-GATEWTRTC -->
+- [ ] **D-REFPCAUDIT — Clean room: probes record reference PC values in tracked outputs and the cache** -> [D-REFPCAUDIT](todo/open/D-REFPCAUDIT.md) <!-- item:open/D-REFPCAUDIT -->
+- [ ] **D-KWTRATCHET — A kwtime row that regresses from OK to SLOW or HANG fails no gate** -> [D-KWTRATCHET](todo/open/D-KWTRATCHET.md) <!-- item:open/D-KWTRATCHET -->
+- [ ] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs** -> [D-RUNT5NOISE](todo/open/D-RUNT5NOISE.md) <!-- item:open/D-RUNT5NOISE -->
+- [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved** -> [D-KNIFEROWS](todo/open/D-KNIFEROWS.md) <!-- item:open/D-KNIFEROWS -->
+- [ ] **The --say surface is still un-gated outside ONLY=lnrd-** -> [X-THE-SAY-SURFACE-IS-STILL-UN](todo/open/X-THE-SAY-SURFACE-IS-STILL-UN.md) <!-- item:open/X-THE-SAY-SURFACE-IS-STILL-UN -->
+- [ ] **A --say row with no brackets cannot have a reading** -> [X-A-SAY-ROW-WITH-NO-BRACKETS](todo/open/X-A-SAY-ROW-WITH-NO-BRACKETS.md) <!-- item:open/X-A-SAY-ROW-WITH-NO-BRACKETS -->
+- [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
+- [ ] **DOS Tier-2 regression: host unit test of the sector-0 read and handoff, plus a pinned A> screen** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
+- [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
 ### BUDGET (13)
 
-- [ ] **D-ROMSIZE — BRING THE ROM FOOTPRINT TOWARD THE REFERENCE: ~2.2x ITS BASIC TODAY (Joost, 2026-10-14)** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
-- [ ] **D-P0CB — COLD STATEMENTS OUT OF MAIN INTO zerobas-sub2 PAGE 0, THROUGH A PAGE-0 CALL-BACK (Joost 2026-10-21...** -> [D-P0CB](todo/open/D-P0CB.md) <!-- item:open/D-P0CB -->
-- [ ] **D-TWOVARIANT — "BEST WITH SUB ROM" AND "GOOD WITHOUT SUB ROM" (Joost 2026-10-21, an idea, NOT a plan)** -> [D-TWOVARIANT](todo/open/D-TWOVARIANT.md) <!-- item:open/D-TWOVARIANT -->
-- [ ] **D-PAGE2ISLAND — TENANTS MAPPED INTO PAGE 2 ($8000-$BFFF), FOR AUDITED TENANTS ONLY (ruled open 2026-10-11)** -> [D-PAGE2ISLAND](todo/open/D-PAGE2ISLAND.md) <!-- item:open/D-PAGE2ISLAND -->
-- [ ] **THE CARVE INVENTORY, RE-RUN 2026-09-17 (D-LONGRUN) — THE MECHANICAL FAMILY IS NOT SHUT, IT IS JUST SMALL: ~...** -> [D-LONGRUN](todo/open/D-LONGRUN.md) <!-- item:open/D-LONGRUN -->
-- [ ] **D-NGRAM: EXACT REPEATED INSTRUCTION SEQUENCES — `req_letter` SHIPPED (−50 B), THREE CANDIDATES LEFT.** -> [D-NGRAM](todo/open/D-NGRAM.md) <!-- item:open/D-NGRAM -->
-- [ ] **IXH/IXL/IYH/IYL: MEASURED** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
-- [ ] **A 2 B CARVE WITH ITS EVIDENCE ALREADY ATTACHED: `ems_typecheck`'s two `pop de` ARE PROVABLY UNNECESSARY.** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
-- [ ] **D-DISKCARVE -- TWO FIXES WAIT ON DISK-ROM BYTES THAT ARE NOT THERE (filed 2026-11-07)** -> [D-DISKCARVE](todo/open/D-DISKCARVE.md) <!-- item:open/D-DISKCARVE -->
-- [ ] **`clone_scout` prices LABEL-BLOCKS, so a routine split by an interior label is priced at a fraction of its c...** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
-- [ ] **The bare-`jp raise_error` carve family is worth ~2 B, and the reason is worth more than the bytes.** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
-- [ ] **SLIM THE FILE-CHANNEL CONTEXT toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
-- [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
+- [ ] **D-ROMSIZE — Bring the ROM footprint toward the reference's** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
+- [ ] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back** -> [D-P0CB](todo/open/D-P0CB.md) <!-- item:open/D-P0CB -->
+- [ ] **D-TWOVARIANT — "Best with sub ROM" and "good without sub ROM": an idea, not a plan** -> [D-TWOVARIANT](todo/open/D-TWOVARIANT.md) <!-- item:open/D-TWOVARIANT -->
+- [ ] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only** -> [D-PAGE2ISLAND](todo/open/D-PAGE2ISLAND.md) <!-- item:open/D-PAGE2ISLAND -->
+- [ ] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece** -> [D-LONGRUN](todo/open/D-LONGRUN.md) <!-- item:open/D-LONGRUN -->
+- [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** -> [D-NGRAM](todo/open/D-NGRAM.md) <!-- item:open/D-NGRAM -->
+- [ ] **IXH / IXL / IYH / IYL: no gain on size (2 B), unmeasured on speed** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
+- [ ] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
+- [ ] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there** -> [D-DISKCARVE](todo/open/D-DISKCARVE.md) <!-- item:open/D-DISKCARVE -->
+- [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
+- [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
+- [ ] **Slim the file-channel context toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
+- [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (17)
+### OTHER (16)
 
-- [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
+- [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
 - [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
 - [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
-- [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages follow the comment r...** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
-- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check every waiting claim** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->
+- [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
+- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->
 - [ ] **D-ASMWARN — A clean build prints about 1,060 assembler warnings; a real one drowns** -> [D-ASMWARN](todo/open/D-ASMWARN.md) <!-- item:open/D-ASMWARN -->
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
-- [ ] **D-TODOTITLES — Item titles in one plain shape: ID first, sentence case, no capitals for emphasis** -> [D-TODOTITLES](todo/open/D-TODOTITLES.md) <!-- item:open/D-TODOTITLES -->
 - [ ] **D-TOOLINDEX — A generated index of tools/: one line each, who runs it, when to use it** -> [D-TOOLINDEX](todo/open/D-TOOLINDEX.md) <!-- item:open/D-TOOLINDEX -->
-- [ ] **D-SCRIPTCULL — Most of the 1,659 tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/open/D-SCRIPTCULL.md) <!-- item:open/D-SCRIPTCULL -->
+- [ ] **D-SCRIPTCULL — Most tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/open/D-SCRIPTCULL.md) <!-- item:open/D-SCRIPTCULL -->
 - [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/open/D-TOOLSET.md) <!-- item:open/D-TOOLSET -->
-- [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
-- [ ] **D-VG8020-20 — ALSO RUN THE DIFFERENTIALS AGAINST THE VG 8020/20 (filed 2026-10-13, Joost: "add testing aga...** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
-- [ ] **2-Tier2-b — organic GETDPB.** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
-- [ ] **STALE COMMENTS AND DOCS THE KEYWORD-PAGE AGENTS FOUND (D-PAGEDEBT, 2026-10-09).** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
-- [ ] **THE TWO TYPE-CODE NAMESPACES SHOULD PROBABLY BECOME ONE.** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
+- [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
+- [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
+- [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
+- [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
+- [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 
 ### STANDING (9)
 
-- [ ] **JOOST RULED 2026-09-17: EVERY HOOK-IMPLEMENTABLE KEYWORD MUST USE ITS HOOK, AND EVERY DISK COMMAND'S IMPLEM...** -> [X-JOOST-RULED-2026-09-17-EVERY](todo/open/X-JOOST-RULED-2026-09-17-EVERY.md) <!-- item:open/X-JOOST-RULED-2026-09-17-EVERY -->
-- [ ] **A PER-KEYWORD TABLE (implementation · error handling · performance) — PARKED BY JOOST 2026-09-10, WITH THE...** -> [X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR](todo/open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR.md) <!-- item:open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR -->
-- [ ] **THE CORRECTNESS SCOREBOARD — WHAT "FULL CORRECTNESS" ACTUALLY REQUIRES, 2026-09-02.** -> [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md) <!-- item:open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS -->
-- [ ] **STANDING (Joost, 2026-09-04): A PURELY STYLISTIC ORACLE SPLIT GOES TO THE VG-8020, ON BOTH TARGETS.** -> [X-STANDING-JOOST-2026-09-04-A](todo/open/X-STANDING-JOOST-2026-09-04-A.md) <!-- item:open/X-STANDING-JOOST-2026-09-04-A -->
-- [ ] **STANDING SEQUENCING (Joost, 2026-09-02): SPEED MATTERS AND WE SHOULD AT LEAST TRY — BUT CORRECTNESS COMES F...** -> [X-STANDING-SEQUENCING-JOOST-2026-09-02](todo/open/X-STANDING-SEQUENCING-JOOST-2026-09-02.md) <!-- item:open/X-STANDING-SEQUENCING-JOOST-2026-09-02 -->
-- [ ] **STANDING TIER (Joost, 2026-08-31): WHEN THE 🤖 QUEUE DRAINS, REVIEW EACH STATEMENT'S IMPLEMENTATION IN FULL,...** -> [X-STANDING-TIER-JOOST-2026-08-31](todo/open/X-STANDING-TIER-JOOST-2026-08-31.md) <!-- item:open/X-STANDING-TIER-JOOST-2026-08-31 -->
-- [ ] **THE LAST THREE UNATTRIBUTED KEYWORDS ARE AN APPARATUS PRICE, NOT A METHOD — `CLOAD`, `CSAVE`, `INKEY$`.** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
-- [ ] **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
-- [ ] **THE NEGATIVE-EXP DEVIATION IS WIDER THAN §12.9 RECORDED — and it is DELIBERATE, not a defect.** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
+- [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom** -> [X-JOOST-RULED-2026-09-17-EVERY](todo/open/X-JOOST-RULED-2026-09-17-EVERY.md) <!-- item:open/X-JOOST-RULED-2026-09-17-EVERY -->
+- [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** -> [X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR](todo/open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR.md) <!-- item:open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR -->
+- [ ] **The correctness scoreboard: what full correctness actually requires** -> [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md) <!-- item:open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS -->
+- [ ] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** -> [X-STANDING-JOOST-2026-09-04-A](todo/open/X-STANDING-JOOST-2026-09-04-A.md) <!-- item:open/X-STANDING-JOOST-2026-09-04-A -->
+- [ ] **Standing sequencing: speed matters and we should try, but correctness comes first** -> [X-STANDING-SEQUENCING-JOOST-2026-09-02](todo/open/X-STANDING-SEQUENCING-JOOST-2026-09-02.md) <!-- item:open/X-STANDING-SEQUENCING-JOOST-2026-09-02 -->
+- [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** -> [X-STANDING-TIER-JOOST-2026-08-31](todo/open/X-STANDING-TIER-JOOST-2026-08-31.md) <!-- item:open/X-STANDING-TIER-JOOST-2026-08-31 -->
+- [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
+- [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
+- [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (120)
+## Done (121)
 
+- [x] **D-TODOTITLES — Item titles in one plain shape: ID first, sentence case, no capitals for emphasis** -> [D-TODOTITLES](todo/done/D-TODOTITLES.md) <!-- item:done/D-TODOTITLES -->
 - [x] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/done/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:done/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [x] **`file:LINE` CITATIONS ARE UNMAINTAINED AND BROADLY ROTTED — ONLY 31% OF THEM WERE STILL CORRECT, AND NO GAT...** -> [X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND](todo/done/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND.md) <!-- item:done/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND -->
 - [x] **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN, FLAG-CHANGING CLASS STILL OPEN (20 B).** -> [D-PEEPHOLE](todo/done/D-PEEPHOLE.md) <!-- item:done/D-PEEPHOLE -->

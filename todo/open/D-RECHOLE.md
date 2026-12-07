@@ -1,5 +1,5 @@
-- [ ] 💽 **D-RECHOLE -- A RANDOM RECORD NEVER WRITTEN READS THE CF-3300'S STALE SECTOR BUFFER, AND
-      BLANKS HERE (found 2026-11-07 by typed session S14_diskbin)**
+- [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks**
+      (Found 2026-11-07 by typed session S14_diskbin.)
       🎚️ TIER 6 — what an undefined read returns.
       🤖 **AUTONOMOUS** — measured; read the buffer's provenance before deciding.
       📏 [`sessions_S14_diskbin_hole.out`](../../scratchpad/sessions_S14_diskbin_hole.out): records 1 and 3 of a 20-byte file PUT,

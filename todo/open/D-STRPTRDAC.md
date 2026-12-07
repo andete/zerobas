@@ -1,4 +1,4 @@
-- [ ] **D-STRPTRDAC — THE REFERENCE KEEPS THE CURRENT STRING RESULT AT DAC+2; ZEROBAS KEEPS STRPTR APART**
+- [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart**
       🎚️ TIER 4 — RAM usage (VG-8020) (filed 2026-11-20, from D-PAINTRAMCLASH's measurement).
       🤖 **AUTONOMOUS** — scratchpad/STRPTR_run1.out: after `A$="AB"+"CDE"` (and LEFT$, a literal, CHR$+...) both references
       hold DAC+2 ($F7F8) -> TEMPST $F67A, the result's descriptor; TEMPPT ($F678) -> $F67A. zerobas: STRPTR (now SLTWRK

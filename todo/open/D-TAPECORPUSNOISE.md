@@ -1,4 +1,4 @@
-- [ ] **D-TAPECORPUSNOISE — THE TAPE CORPUS'S PER-TITLE DIFFERENCE COUNTS SWING WITH TIMING, NOT ONLY WITH CORRECTNESS**
+- [ ] **D-TAPECORPUSNOISE — Tape corpus per-title difference counts swing with timing, not only correctness**
       🎚️ TIER 6 — apparatus (filed 2026-11-20).
       🤖 **AUTONOMOUS** — scratchpad/tapecorpus_run.py compares screens captured at fixed times after a load. Five runs
       on 2026-11-19 were byte-identical; then two commits that only shifted timing moved titles: the VDP batch

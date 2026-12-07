@@ -1,4 +1,4 @@
-- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: THE KEY LINE'S ROW AND MARGINS, R0'S KEPT BITS, THE NAME TABLE'S TAIL, THE ODD WIDTHS**
+- [ ] **D-INITEDGES — INITXT / INIT32 / DSPFNK / ERAFNK / FNKSB: key line row, margins, R0 bits, odd widths**
       🏗️ **RULED (Joost, 2026-11-18): the key-row part (sub ROM page 0) is PARKED**; the C-BIOS parts stay autonomous.
       🎚️ TIER 6 — every edge (each needs a program that changes CRTCNT, garbles RG0SAV or sets LINL40 above 40;
       filed 2026-11-17).

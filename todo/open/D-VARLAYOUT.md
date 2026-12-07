@@ -1,5 +1,5 @@
-- [ ] 🐛 **A VARIABLE'S ENTRY IS [name0][name1][type][value] ON ZEROBAS, [type][name0][name1][value] ON THE VG-8020
-      (D-VARLAYOUT, found 2026-11-25 by D-KWSPEC's errors region, the DEF-type unit).**
+- [ ] **D-VARLAYOUT — Variable entry layout: [name][type][value] here, [type][name][value] on the VG-8020**
+      (Found 2026-11-25 by D-KWSPEC's errors region, the DEF-type unit.)
       🎚️ TIER 6 — every edge: VARPTR(v) and the value's own bytes agree on both machines; only a program that PEEKs
       BEFORE the value -- `PEEK(VARPTR(v)-3)` for the type, the published MSX entry layout -- reads a different byte
       (the name's first letter here, the type code there).

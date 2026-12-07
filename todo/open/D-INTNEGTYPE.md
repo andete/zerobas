@@ -1,5 +1,5 @@
-- [ ] 🐛 **`INT` OF A NEGATIVE NON-WHOLE SINGLE OR DOUBLE CHANGES TYPE ON THE VG-8020 -- THE INTEGER -1 ABOVE -1, A
-      DOUBLE BELOW -- AND KEEPS THE ARGUMENT'S TYPE HERE (D-INTNEGTYPE, found 2026-11-24 by D-KWSPEC's maths unit).**
+- [ ] **D-INTNEGTYPE — INT of a negative non-whole single or double changes type on the VG-8020, not here**
+      (Found 2026-11-24 by D-KWSPEC's maths unit.)
       🎚️ TIER 6 — the values agree in every case; only the result's TYPE differs, which no PRINT tried shows.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out) (the result's type through the probe's own USR routine). Rule

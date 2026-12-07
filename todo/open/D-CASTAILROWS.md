@@ -1,4 +1,4 @@
-- [ ] **D-CASTAILROWS — THE TOKENISED TAPE READER'S FAILURE EXITS HAVE NO ROW**
+- [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row**
       🎚️ APPARATUS — a failure exit no row reaches.
       🤖 **AUTONOMOUS** — mechanical: find or add the rows.
       Of sub/tapeprog.asm's exits only the header search (the Ctrl-STOP abort) is scored by a row; a TAPION /

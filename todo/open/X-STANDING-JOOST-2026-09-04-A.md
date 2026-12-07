@@ -1,5 +1,5 @@
-- [ ] 🔁 **STANDING (Joost, 2026-09-04): A PURELY STYLISTIC ORACLE SPLIT GOES TO
-      THE VG-8020, ON BOTH TARGETS.** *"when there is stylish differences (color,
+- [ ] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** *"when there is stylish differences (color,
+      (Standing ruling by Joost, 2026-09-04.)
       screen) between the oracles, pick the VG8020"*. So a references-split row
       that is only presentational is neither a NO-ORACLE park nor a per-target
       answer: the VG-8020 value ships everywhere, including the disk build whose

@@ -1,6 +1,4 @@
-- [ ] 🐛 **`USR(CSNG(9.999995D62))` RUNS THE USR ROUTINE (VALTYP 8, DAC ZERO) BEFORE ERROR 6 ON ZEROBAS; THE
-      VG-8020 RAISES OVERFLOW INSIDE CSNG AND NEVER REACHES USR (D-CSNGOVERUSR, found 2026-11-24 by D-KWSPEC's
-      conversion unit).**
+- [ ] **D-CSNGOVERUSR — `USR(CSNG(9.999995D62))` runs USR before error 6 here; the VG-8020 never reaches it**
       🎚️ TIER 6 — the error is the same (6) and `R=CSNG(x)` assigns nothing on both; only an enclosing USR routine
       sees a call it should not (a double zero).
       🤖 **AUTONOMOUS** — measured by [`kconv.py`](../../probes/basic/spec/kconv.py) group CD ->

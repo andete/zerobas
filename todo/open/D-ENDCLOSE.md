@@ -1,5 +1,4 @@
-- [ ] 🐛 **END CLOSES OPEN FILES ON THE VG-8020; ZEROBAS LEAVES THEM OPEN (D-ENDCLOSE, found 2026-11-25 by D-KWSPEC's goldfish pass
-      1 over END / STOP / CONT / RUN).**
+- [ ] **D-ENDCLOSE — END closes open files on the VG-8020; zerobas leaves them open**
       🎚️ TIER 6 — every edge: only a `PRINT #` after END can see it.
       🤖 **AUTONOMOUS** — [`kstop.py`](../../probes/basic/spec/kstop.py) -> [`KSP_run1.out`](../../scratchpad/KSP_run1.out)
       KST FY 2: `10 OPEN "CRT:" FOR OUTPUT AS #1:END` / `RUN` / `PRINT #1,"[X]"` -- the VG-8020 says `File not OPEN`,

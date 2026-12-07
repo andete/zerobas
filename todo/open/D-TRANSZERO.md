@@ -1,5 +1,4 @@
-- [ ] 🐛 **THE ZERO RESULTS OF SIN / COS / TAN / EXP / ATN CARRY OTHER DIGIT BYTES HERE THAN ON THE VG-8020
-      (D-TRANSZERO, found 2026-11-24 by D-KWSPEC's transcendentals unit).**
+- [ ] **D-TRANSZERO — Zero results of SIN / COS / TAN / EXP / ATN carry other digit bytes than on VG-8020**
       🎚️ TIER 6 — the value is 0 on both machines; only the result's bytes (VARPTR / PEEK, a USR routine's DAC) differ.
       One case is VISIBLE (goldfish pass 1, below): ATN of a POKEd signed zero PRINTs "-." here -- reachable only
       through POKEd bytes, so the tier is left for the lead to judge.

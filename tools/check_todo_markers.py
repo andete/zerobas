@@ -99,7 +99,7 @@ MARKER = {
 LOOSE = {m: re.compile(r"^[ \t]*" + m + r" ", re.M) for m in BUCKETS}
 
 BLOCK_SPLIT = re.compile(r"\n(?=- \[[ x]\] )")
-ITEM_ID = re.compile(r"\*\*~*(D-[A-Z0-9]+)\b")
+ITEM_ID = re.compile(r"\*\*~*(D-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b")   # D-KWPROVEN-2 is its own ID
 
 
 def blocks(text):

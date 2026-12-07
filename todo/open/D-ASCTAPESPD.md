@@ -1,5 +1,5 @@
-- [ ] 🐌 **AN ASCII BASIC TAPE (`RUN"CAS:"`) TAKES ~40% LONGER TO LOAD THAN ON THE VG-8020
-      (D-ASCTAPESPD, found 2026-10-27 by D-TAPELOAD's corpus).**
+- [ ] **D-ASCTAPESPD — An ASCII BASIC tape's load (RUN"CAS:") and SAVE ,A against the VG-8020's speed**
+      (Found 2026-10-27 by D-TAPELOAD's corpus.)
       🎚️ TIER 5 — on-par speed of loading an ASCII program from tape (within T2's 10×)
       🤖 **AUTONOMOUS** — black-box timing settles it; ⏸️ speed is PAUSED (Joost 10-20:
       ROM space first), so this is filed, not chased.

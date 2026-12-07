@@ -1,4 +1,4 @@
-- [ ] **D-WRBLKGAP — WRBLK PAST THE END: THE NEW-CLUSTER SECTOR IT WRITES INTO KEEPS THE DISK'S BYTES; BOTH REFERENCES BUILD IT FROM THE DOS'S SECTOR BUFFER**
+- [ ] **D-WRBLKGAP — WRBLK past the end: the new-cluster sector keeps disk bytes; references use DOS buffer**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/bdos/BLOCKS.md R-BK-ROUND5 (scratchpad/XBBLK5_run1.out, run2.out XK5 10 / 15): WRBLK
       1 x 1 at RR 2000 on an 896-byte file through $F37D; read back, the VG-8020 + NMS 1200 and the CF-3300 both show

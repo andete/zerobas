@@ -1,4 +1,4 @@
-- [ ] **D-DSKCHGREGS — DSKCHG'S "UNKNOWN" ANSWER RETURNS WORKING VALUES WHERE THE REFERENCE RETURNS THE MEDIA BYTE**
+- [ ] **D-DSKCHGREGS — DSKCHG's unknown answer returns working values; the reference returns the media byte**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/disk/DSKCHG.md R-DC-UNKNOWN / R-DC-F (scratchpad/XDENT2_run1.out): when DSKCHG ($4013)
       answers B 0 (after 3 s idle, or first), the VG-8020 + NMS 1200 returns A = the disk's media byte, C as entered,

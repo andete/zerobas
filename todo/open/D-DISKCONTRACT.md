@@ -1,5 +1,5 @@
-- [ ] 🎯 **D-DISKCONTRACT — THE DISK ROM'S BIOS-LEVEL ENTRIES AND THE BDOS: WHAT IS COMPARED, NOT ONLY CALLED (filed
-      2026-11-17, Joost widening the focus: *"Widen to BDOS/disk BIOS"*)**
+- [ ] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called**
+      (Filed 2026-11-17; Joost widening the focus: "Widen to BDOS/disk BIOS".)
       🎚️ TIER 1 — the entry surface; the disk ROM's first user is C-BIOS WITHOUT BASIC (Joost 2026-11-14).
       🤖 **AUTONOMOUS** — black box: registers, RAM, the disk image, the FDC's port traffic; the CF-3300 the reference.
       ~~⏸️ DEFERRED (Joost 2026-11-27): "It may make sense to first port to c-bios as is and then start on that, so skip

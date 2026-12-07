@@ -1,4 +1,4 @@
-- [ ] 🔴⚡ ~~**CAPTURE ON A `done` SENTINEL**~~ — original framing, kept for its
+- [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** The original framing is kept for its
       reasoning; the speed case it was filed on is DEAD (the window it removes is
       idle emulation, ~0.3 s/case, under the noise floor) and the win was the
       budgets' SCOPE instead. Filed 2026-08-24 (user), out of the

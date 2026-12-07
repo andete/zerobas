@@ -1,5 +1,4 @@
-- [ ] 🐌 **THE BATTERY IS NOW 846 s AND EACH EMULATOR UNIT PAYS ITS OWN BOOT —
-      COLLAPSE SUITES THAT SHARE A MACHINE INTO ONE RUN.** Joost's suggestion,
+- [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** Joost's suggestion,
       filed 2026-09-01 with the number that motivates it: D-COLLECTALL took the
       battery from **49 units / 450 s to 92 units / 846 s**. Nothing is wasted —
       every added unit measures something real and 92/92 are green — but the

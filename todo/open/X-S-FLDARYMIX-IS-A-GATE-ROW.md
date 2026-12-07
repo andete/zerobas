@@ -1,5 +1,4 @@
-- [ ] ⚠️ **`s.fldarymix` IS A GATE ROW NO KNIFE CAN REDDEN, and that is recorded
-      rather than fixed** (D-FLDARY, spec §10.6). A scalar field and an
+- [ ] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** (D-FLDARY, spec §10.6). A scalar field and an
       array-element field coexisting in one `FIELD` is the row that makes §4.2's
       disjoint-key-space argument a measurement — but **no reachable program can
       collide the two spaces** (a scalar `k0` is an upcased letter `$41..$5A`; an

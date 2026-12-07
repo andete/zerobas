@@ -1,5 +1,5 @@
-- [ ] 🎚️ **WHAT PROVES A RUNG? T2, T4, T5 AND T6 HAVE NO PROVING ROW TYPE, SO
-      `0 of 159` KEYWORDS PROVE ANY OF THEM (D-KWPROVEN, 2026-09-23).**
+- [ ] **D-KWPROVEN — What proves a rung? T2, T4, T5 and T6 have no proving row type**
+      (Dated 2026-09-23. Full old headline: 0 of 159 keywords prove any of T2, T4, T5, T6.)
       🏗️ **RULED BY JOOST 2026-09-29 — DO NOT RE-ASK: T6✓ IMPLIES T3✓** (*"go with
       (a)"*). T6 proves every error the reference raises for every form, so the
       common errors T3 asks about are among them; `tools/tier_table.py`

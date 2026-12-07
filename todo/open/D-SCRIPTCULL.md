@@ -1,4 +1,4 @@
-- [ ] **D-SCRIPTCULL — Most of the 1,659 tracked scratchpad scripts were run once; keep what is cited or called**
+- [ ] **D-SCRIPTCULL — Most tracked scratchpad scripts were run once; keep what is cited or called**
       🎚️ OTHER — the apparatus: one-off scripts outnumber the tools 15 to 1 and hide the ones that matter.
       🤖 **AUTONOMOUS** — filed on Joost's go-ahead, 2026-12-05.
       On 2026-12-05 (recount, don't quote): 1,659 tracked scratchpad/*.py -- about 700 probes, 270 knives, 640

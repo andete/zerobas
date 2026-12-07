@@ -1,5 +1,5 @@
-- [ ] 🐛 **`VAL("-32768%")` IS `Overflow` HERE AND -32768 ON THE VG-8020: zerobas TESTS `%`'S RANGE ON THE MAGNITUDE
-      (D-VALPCT, found 2026-11-24 by D-KWSPEC's goldfish pass 1 on VAL).**
+- [ ] **D-VALPCT — VAL("-32768%") is Overflow here and -32768 on the VG-8020**
+      (Found 2026-11-24 by D-KWSPEC's goldfish pass 1 on VAL.)
       🎚️ TIER 6 — one value at one edge: a `%`-marked string at exactly -32768 (or -32768.x), an error where the
       reference returns a number.
       🤖 **AUTONOMOUS** — measured by [`knum.py`](../../probes/basic/spec/knum.py) ->

@@ -1,4 +1,4 @@
-- [ ] **D-PHYDIOB0 — PHYDIO WITH B 0 TRANSFERS NOTHING ON ZEROBAS; THE REFERENCE READS 256 SECTORS**
+- [ ] **D-PHYDIOB0 — PHYDIO with B 0 transfers nothing on zerobas; the reference reads 256 sectors**
       🎚️ TIER 6 — every edge (filed 2026-11-20).
       🤖 **AUTONOMOUS** — docs/bios/PHYDIO.md (XDSK1_run2.out, XDSK2_run1.out, row D: the VG-8020 + NMS 1200 against
       zerobas's disk build). zerobas's H.PHYD ($FFA7) goes to its own DSKIO ($4010, disk/init.asm installs the hook), so

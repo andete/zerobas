@@ -1,6 +1,4 @@
-- [ ] ⌨️ **D-SESSIONS -- TYPED SESSIONS AS INTEGRATION TESTS: THE PROMPT, NOT A LOADED PROGRAM
-      (started 2026-11-06; Joost: *"Having typed sessions as integration tests is actually a
-      splendid idea."*)**
+- [ ] **D-SESSIONS — Typed sessions as integration tests: the prompt, not a loaded program**
       🎚️ TIER 1 — happy path: what a user does AT THE PROMPT (typing lines in, AUTO, RENUM,
       DELETE, LIST, retyping a line, STOP / CONT, NEW, MERGE) was never exercised end to end:
       the ladder loads a finished program from tape. 20 of 161 keywords appear in no ladder

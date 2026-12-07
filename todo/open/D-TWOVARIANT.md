@@ -1,5 +1,5 @@
-- [ ] 💡 **D-TWOVARIANT — "BEST WITH SUB ROM" AND "GOOD WITHOUT SUB ROM" (Joost
-      2026-10-21, an idea, NOT a plan)**
+- [ ] **D-TWOVARIANT — "Best with sub ROM" and "good without sub ROM": an idea, not a plan**
+      (Joost's idea of 2026-10-21, not a plan.)
       🎚️ BUDGET — a possible future direction for ROM size.
       🙋 **NEEDS-JOOST** — *"It may even be interesting to eventually have two variants of
       zerobas: the "best with sub rom" and the "good without sub rom""*, after ruling

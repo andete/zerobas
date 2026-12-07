@@ -1,4 +1,4 @@
-- [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages follow the comment rules**
+- [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 3.
       🤖 **AUTONOMOUS** — gradual, like D-COMMENTSTYLE; filed on Joost's go-ahead, 2026-12-05.
       On 2026-12-05 (recount, don't quote): 861 committed docs/*.md, about 235,000 lines; 351 spec pages. Many

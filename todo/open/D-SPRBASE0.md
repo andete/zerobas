@@ -1,4 +1,5 @@
-- [ ] 🧩 **D-SPRBASE0 — IN SCREEN 0, ATRBAS / PATBAS READ 0 (2026-10-16)**
+- [ ] **D-SPRBASE0 — In SCREEN 0, ATRBAS / PATBAS read 0**
+      (Filed 2026-10-16.)
       🎚️ TIER 6 — CALATR / CALPAT in text mode; no title known.
       🤖 **AUTONOMOUS** — measure first.
       📏 scratchpad/calatr_probe.out rows atr / pat8 / calatr2: in SCREEN 0 (even

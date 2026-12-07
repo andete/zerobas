@@ -1,5 +1,5 @@
-- [ ] 📌 **ANY BATTERY OR KNIFE SCORE TAKEN 2026-08-30 EVENING .. 2026-08-31
-      04:30 IS SUSPECT — THE HOST WAS ASLEEP UNDER IT.** Found 2026-08-31 by
+- [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** Found 2026-08-31 by
+      (Affected window: battery or knife scores taken 2026-08-30 evening to 2026-08-31 04:30.)
       D-NOSLEEP2, [`docs/spec-nosleep2.md`](../../docs/spec-nosleep2.md).
       `caffeinate -i` asserts `PreventUserIdleSystemSleep` and does NOT block
       macOS's scheduled **'Maintenance Sleep'**, which fired on AC power at 100%

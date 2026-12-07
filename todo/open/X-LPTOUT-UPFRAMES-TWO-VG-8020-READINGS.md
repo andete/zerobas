@@ -1,4 +1,4 @@
-- [ ] **lptout_upframes: two VG-8020 readings of the same bytes disagree** -- two VG-8020 readings of the same bytes disagree (the
+- [ ] **lptout_upframes: two VG-8020 readings of the same bytes disagree**
       🎚️ APPARATUS — a measurement to settle before building on either reading.
       🤖 **AUTONOMOUS** — lifted from D-ENTRYTIERS; picked up by tier.
       gate's form `Break in 20`, the scratch form `[C-1 0]`) -- the

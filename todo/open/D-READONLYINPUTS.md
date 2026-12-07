@@ -1,4 +1,4 @@
-- [ ] **D-READONLYINPUTS — THE HARNESS MOUNTS A PER-RUN COPY OF EVERY DISK / TAPE IMAGE; A CHECK CATCHES AN INPUT THAT CHANGED**
+- [ ] **D-READONLYINPUTS — The harness mounts a per-run copy of every disk / tape image; checks flag changes**
       🎚️ APPARATUS — a probe that writes (`SAVE`, `BSAVE`, `FORMAT`, `CSAVE` ...) to a mounted image writes the
       tracked fixture or an external sample itself: one suite's run silently moves another's results.
       🤖 AUTONOMOUS — the rule is ruled (docs/roadmap.md, *Inputs are read-only*); this item enforces it.

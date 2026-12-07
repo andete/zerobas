@@ -1,4 +1,4 @@
-- [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE**
+- [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history**
       🎚️ OTHER — presentation of the documentation deliverable (an outside view: "the comments read like a lab
       notebook").
       ⏫ D-TIGHTEN rank 2 (Joost 2026-12-05: token efficiency first): besides the gradual rule, clean the biggest

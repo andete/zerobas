@@ -1,4 +1,4 @@
-- [ ] ⚠️ **THE `--say` SURFACE IS STILL UN-GATED OUTSIDE `ONLY=lnrd-`.** Split
+- [ ] **The --say surface is still un-gated outside ONLY=lnrd-** Split
       out 2026-08-09 from the `dir-name` item above, whose *payload* is now green
       (D-NAMSPC) but whose *apparatus* half never was. `--say` rows are filtered
       out of `lnblank-acceptance` entirely; `make lnblank-say-acceptance` exists

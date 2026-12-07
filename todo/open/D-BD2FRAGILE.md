@@ -1,5 +1,4 @@
-- [ ] 🔍 **BOULDER DASH II IS FRAGILE TO LOW-REGION CHANGES THAT PRESERVE EVERY VALUE
-      (D-BD2FRAGILE, 2026-10-31).**
+- [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value**
       🎚️ TIER 1 — a program that runs on the reference stops running.
       🤖 **AUTONOMOUS** — registers / RAM only, the tape is RUN, never decoded. With batch 6's fp_trunc (identical INT / FIX in value and
       RAM) the title sits at line 10 with the PC in $FCE0-$FD69 from T120 on; without

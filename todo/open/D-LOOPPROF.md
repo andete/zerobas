@@ -1,5 +1,5 @@
-- [ ] 🐌 **D-LOOPPROF — WHERE A PLAIN STATEMENT'S TIME GOES: FIVE MEASURED LEVERS (filed
-      2026-10-20 from a host profile)**
+- [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers**
+      (Filed 2026-10-20 from a host profile.)
       🎚️ TIER 5 — on-par speed: the `%` FOR loop, 84 ticks against 73 over 3000 passes on 2026-11-14 (the rest is faster than the VG-8020).
       🤖 **AUTONOMOUS** — each lever is a slice; results must stay byte-identical.
       📏 **RE-MEASURED 2026-11-06 ON BOTH MACHINES** ([`loops4_time.out`](../../scratchpad/loops4_time.out),

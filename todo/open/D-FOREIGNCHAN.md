@@ -1,4 +1,4 @@
-- [ ] **D-FOREIGNCHAN — DISK FILE CHANNELS UNDER A FOREIGN BASIC (OPEN / PRINT # / INPUT # / CLOSE / GET / PUT / LOAD / SAVE / BLOAD / BSAVE): MEASURE AND PRICE FIRST**
+- [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first**
       🎚️ TIER 6 — every edge (filed 2026-12-03): split out of D-FOREIGNBASIC by Joost's scope ruling.
       🤖 **AUTONOMOUS** — measure and price only; what to build is Joost's call once the price is known.
       🧭 **JOOST 2026-12-03 ("Verbs now, channels later"):** on a foreign BASIC (the VG-8020 with this ROM as a cartridge)

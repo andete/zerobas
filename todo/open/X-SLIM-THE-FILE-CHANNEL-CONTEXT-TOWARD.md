@@ -1,4 +1,4 @@
-- [ ] **SLIM THE FILE-CHANNEL CONTEXT toward the reference** — ✅ **MEASURED
+- [ ] **Slim the file-channel context toward the reference** — ✅ **MEASURED
       2026-07-29; awaiting spec sign-off.**
       [`docs/chancost-cf3300-characterization.md`](../../docs/chancost-cf3300-characterization.md),
       probe [`probes/disk/diskbasic_probe_chancost.py`](../../probes/disk/diskbasic_probe_chancost.py)

@@ -1,6 +1,5 @@
-- [ ] 🐛 **`MKI$`, `MKS$` AND `MKD$` WITHOUT A PARENTHESIS (`S$=MKI$`) ARE ERROR 24 (MISSING OPERAND) ON ZEROBAS,
-      ERROR 2 (SYNTAX ERROR) ON THE CF-3300 AND THE VG-8020 (D-MKNOPAREN, found 2026-11-24 by D-KWSPEC's conversion
-      unit).**
+- [ ] **D-MKNOPAREN — MKI$ / MKS$ / MKD$ without a parenthesis: error 24 on zerobas, 2 on the references**
+      (Found 2026-11-24 by D-KWSPEC's conversion unit.)
       🎚️ TIER 6 — an error code; both refuse the statement.
       🤖 **AUTONOMOUS** — measured by [`kmkcv.py`](../../probes/basic/spec/kmkcv.py) groups FX / DFX ->
       [`KMC_run1.out`](../../scratchpad/KMC_run1.out); rules R-MKI-SYNTAX, R-MKS-SYNTAX, R-MKD-SYNTAX on

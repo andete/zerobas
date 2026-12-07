@@ -1,4 +1,4 @@
-- [ ] **D-CALSLTIY — IY IN A CALLF TARGET (AND IN A TARGET IN AN EXPANDED SLOT) DIFFERS FROM THE REFERENCES'**
+- [ ] **D-CALSLTIY — IY in a CALLF target (and in a target in an expanded slot) differs from the references'**
       🎚️ TIER 6 — every edge (a target reading IY on entry after CALLF, or after CALSLT into an expanded slot;
       filed 2026-11-18).
       🤖 **AUTONOMOUS** — docs/bios/CALLF.md R-CF-IY, docs/bios/CALSLT.md R-CS-IY ([`XCALSLT_run4.out`](../../scratchpad/XCALSLT_run4.out),

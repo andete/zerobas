@@ -1,5 +1,5 @@
-- [ ] **AFTER D-COPYSLOW: A CLEANUP PASS -- THE SOURCE COMMENTS, SPECS AND TOOLS STILL DESCRIBE THE DISK RAM MODEL IT REPLACED
-      (D-COPYSLOWCLEAN; Joost 2026-11-28: *"seems like at some point we need to do a cleanup?"*).**
+- [ ] **D-COPYSLOWCLEAN — Cleanup after D-COPYSLOW: comments, specs, tools still describe the old disk RAM**
+      (Joost 2026-11-28: "seems like at some point we need to do a cleanup?".)
       🎚️ TIER 6 — every error: doc / comment debt, no behaviour. Do it once step 4 is in, so one sweep covers every
       step's leftovers instead of chasing a moving layout.
       🤖 **AUTONOMOUS** — a grep-driven sweep, then a STATIC gate (docs / comments) or SCOPED (tools).

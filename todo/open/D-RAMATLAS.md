@@ -1,5 +1,4 @@
-- [ ] **D-RAMATLAS — A MEASURED ATLAS OF HIGH RAM ($D000-$FFFF): WHO CLAIMS AND WHO WRITES EACH RANGE, AT EACH MOMENT, ON
-      EACH MACHINE -- GENERATED, SO IT CANNOT ROT (filed 2026-11-25).**
+- [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range**
       🎚️ TIER 4 — RAM usage (VG-8020): the knowledge every RAM decision rests on (D-DISKROMHOST step 4, D-OWNCELLS,
       D-BOOTCELLS step 4); without it each one re-measures the same kilobytes and our own RAM map is the only record
       (it named DRVA_DPB's 18 B, which nothing writes: scratchpad/AE_claimuse_zb.out).

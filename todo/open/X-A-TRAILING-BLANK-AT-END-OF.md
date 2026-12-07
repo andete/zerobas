@@ -1,4 +1,4 @@
-- [ ] **A TRAILING BLANK at end of line is not measurable through the keyboard.**
+- [ ] **A trailing blank at end of line is not measurable through the keyboard**
       Found 2026-07-31 in D-DECBLANK (`dec-eol` / `dec-eolctl`, both
       informational **by construction**). At `--repeat 2` the references drop a
       trailing blank and zerobas keeps it — in a `REM` tail as well as after a

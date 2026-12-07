@@ -1,4 +1,4 @@
-- [ ] **D-DSKCHGTIME — DSKCHG'S "UNCHANGED" WINDOW IS ~3 S IN ZEROBAS, LESS THAN 2 S (96 INTERRUPTS) ON THE REFERENCE**
+- [ ] **D-DSKCHGTIME — DSKCHG's unchanged window is about 3 s here, under 2 s on the reference**
       🎚️ TIER 6 — every edge (filed 2026-11-22).
       🤖 **AUTONOMOUS** — docs/disk/DSKCHG.md R-DC-RECENT / R-DC-READ (scratchpad/XDENT3_run1.out XE3 3-5): the
       reference reads again 96 timer interrupts after its last read (B 1 at 48), zerobas answers B 1 at 96 and reads

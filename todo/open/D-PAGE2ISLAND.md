@@ -1,5 +1,4 @@
-- [ ] 🏗️ **D-PAGE2ISLAND — TENANTS MAPPED INTO PAGE 2 ($8000-$BFFF), FOR AUDITED
-      TENANTS ONLY (ruled open 2026-10-11)**
+- [ ] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only**
       🎚️ BUDGET — supply, and only for a tenant that can prove its RAM footprint.
       🏗️ **RULED BY JOOST, 2026-10-11:** *"Open it for audited tenants"*. A
       tenant mapped into page 2 hides the BASIC program text, variables,

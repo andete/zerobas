@@ -1,4 +1,4 @@
-- [ ] **D-FMTKEYS — CALL FORMAT's KEYS, MEASURED: THE REFERENCES ASK THE DRIVE AGAIN, ANSWER A BAD CHOICE "Bad parameter", AND DO NOT TAKE A TYPED-AHEAD KEY AS "STRIKE A KEY"; OURS DOES NONE OF THE THREE**
+- [ ] **D-FMTKEYS — CALL FORMAT's keys: the references re-ask the drive and answer Bad parameter; zerobas does not**
       🎚️ TIER 6 — every error (the dialogue's wrong keys; fmt_dlg's own header says "other keys ignored --
       unmeasured, TIER 6"). The wording ("and strike a key when ready" vs the CF-3300's "Strike a key when ready") is
       Joost's ruling of 2026-11-10 (disk/kernel-dskfmt.asm fmt_dlg) and not part of this item.

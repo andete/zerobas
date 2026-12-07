@@ -1,5 +1,5 @@
-- [ ] 🔁 **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN
-      PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** Asked as *"do you want to
+- [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** Asked as *"do you want to
+      (Standing budget ruled by Joost, 2026-09-09.)
       keep approving these one at a time, or give me a standing budget?"*;
       answered **"yes, with the cap"**.
       🎯 **WHAT THIS REPLACES.** Nine open items carried a 🙋 whose stated reason

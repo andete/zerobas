@@ -1,4 +1,4 @@
-- [ ] **D-INITIORACE — A FRAME INTERRUPT PENDING AT INITIO'S ENTRY PLAYS A STALE QUEUED NOTE ON THE REFERENCES; ZEROBAS'S GICINI-FIRST DOES NOT**
+- [ ] **D-INITIORACE — A frame interrupt pending at INITIO's entry plays a stale queued note on references**
       🎚️ TIER 6 — every edge (filed 2026-11-22, from a C-BIOS 0.32 port measurement).
       🤖 **AUTONOMOUS** — reported, not yet measured here: with interrupts off, a frame interrupt pending (a ~30 ms DI
       loop before JP $003B), MUSICF $01, voice A's word 1 and a note packet (vol $8F, tone $0123) in queue A, the

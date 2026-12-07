@@ -1,6 +1,4 @@
-- [ ] 🏗️ **JOOST RULED 2026-09-17: EVERY HOOK-IMPLEMENTABLE KEYWORD MUST USE ITS
-      HOOK, AND EVERY DISK COMMAND'S IMPLEMENTATION BELONGS IN `disk.rom`
-      BEHIND IT — NO EXCEPTIONS.**
+- [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom**
       🎚️ STANDING — a ruling, not a task; the tasks it creates are listed below.
       🤖 AUTONOMOUS — the ruling is given; each step below is ordinary work.
       Verbatim, in three messages: *"every one of the hook implementable

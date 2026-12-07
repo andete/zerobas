@@ -1,4 +1,4 @@
-- [ ] 🔴 **SEVEN FILED PROBES PRINT DIVERGENCES AND EXIT 0.** Measured
+- [ ] **Seven filed probes print divergences and exit 0** Measured
       2026-08-31 by D-FILEDROT,
       [`docs/spec-filed-row-rot.md`](../../docs/spec-filed-row-rot.md), instrument
       `scratchpad/filed_row_sweep.py` — every open TODO item's cited row set,

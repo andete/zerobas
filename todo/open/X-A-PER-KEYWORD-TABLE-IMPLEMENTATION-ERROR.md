@@ -1,5 +1,4 @@
-- [ ] 🙋 **A PER-KEYWORD TABLE (implementation · error handling · performance) —
-      PARKED BY JOOST 2026-09-10, WITH THE FEASIBILITY MEASURED.** Asked for as
+- [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** Asked for as
       three columns over every BASIC keyword. The row denominator is solid —
       **155 entries in [`basic/kwtable.inc`](../../basic/kwtable.inc)** plus the ~8 the
       reference tokenises and zerobas does not — but the three columns are not

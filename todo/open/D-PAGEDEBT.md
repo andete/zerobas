@@ -1,4 +1,5 @@
-- [ ] 📝 **STALE COMMENTS AND DOCS THE KEYWORD-PAGE AGENTS FOUND (D-PAGEDEBT, 2026-10-09).**
+- [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found**
+      (Dated 2026-10-09.)
       🎚️ OTHER — docs: comments and prose that contradict a later measurement
       🤖 **AUTONOMOUS** — each is a reading; verify against the cited fix first.
       Comment-only changes leave the ROM hashes unchanged (check them).

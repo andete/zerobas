@@ -1,5 +1,5 @@
-- [ ] 🔴 **THE PROGRAM LADDER: WHOLE 1980s-STYLE BASIC PROGRAMS AS INTEGRATION
-      TESTS (D-PROGLADDER, Joost's idea 2026-10-28).**
+- [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests**
+      (Joost's idea, 2026-10-28.)
       🎚️ TIER 1 — it finds what a real user hits first, so its findings are
       ranked by the tier they land in, not by this item's tier.
       🤖 **AUTONOMOUS** — write the programs, run them, file what diverges.

@@ -1,4 +1,4 @@
-- [ ] 📁 **D-FCBSHAPE — ADOPT THE MSX FCB LAYOUT FOR FILE CHANNELS (39 B A CHANNEL OVER THE REFERENCE; UNLOCKS `VARPTR(#n)`)**
+- [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))**
       🎚️ TIER 6 — re-tagged 2026-10-10 from TIER 4: the RAM half is DONE. A
       channel costs 267 B on both references and here (S1+S2, 2026-09-30; FCB #0
       2026-10-10), and `VARPTR(#n)` shipped (D-VARPTRCH). What is left is the

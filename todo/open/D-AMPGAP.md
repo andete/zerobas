@@ -1,5 +1,5 @@
-- [ ] 🐛 **A GAP AFTER `&` (`& H10`, `&<TAB>H10`), OR A TAB / LF BEFORE IT: THE VG-8020 SKIPS IT IN VAL, READ AND THE
-      TOKENISER; ZEROBAS SAYS SYNTAX ERROR (OR 0) (D-AMPGAP, split from D-VALWS 2026-11-25).**
+- [ ] **D-AMPGAP — A gap after `&` or a TAB / LF before it: the VG-8020 skips it, zerobas errors**
+      (Split from D-VALWS 2026-11-25.)
       🎚️ TIER 6 — every edge: a blank between `&` and its letter is rare in typed BASIC and in data; the everyday
       half of D-VALWS (a TAB inside a decimal number) is fixed.
       🤖 **AUTONOMOUS** — measured (scratchpad/readtab_probe.py --load --prefix, AE_readtab_prefix.out): the CF-3300

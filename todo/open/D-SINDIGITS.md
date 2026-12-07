@@ -1,5 +1,4 @@
-- [ ] 🐛 **ZEROBAS'S SINE IS UP TO 6.1 UNITS OF THE 14TH DIGIT OFF THE REDUCED ANGLE'S SINE, WHERE THE VG-8020 STAYS
-      WITHIN 1.9 (D-SINDIGITS, found 2026-11-24 by D-KWSPEC's transcendentals unit).**
+- [ ] **D-SINDIGITS — SIN is up to 6.1 units of the 14th digit off the reduced angle's sine; VG-8020 1.9**
       🎚️ TIER 5 — the last printed digit of SIN / TAN differs, and zerobas's is the further from the true value
       too; Joost's 2026-07-13 ruling accepted last-digit differences on the ground that zerobas is the more accurate.
       🤖 **AUTONOMOUS** — measured by [`ktrans.py`](../../probes/basic/spec/ktrans.py) ->

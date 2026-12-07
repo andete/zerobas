@@ -1,5 +1,4 @@
-- [ ] ⚠️ **The raw-byte class beyond the dump row has NO mechanical floor, by
-      measurement** — check 6 covers 1 of the 20 residue lines. The other 19 are
+- [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** — check 6 covers 1 of the 20 residue lines. The other 19 are
       the human full-verify trail's job, exactly like the inline decoded form
       below. Re-open only with a discriminator scoring **0** on all three of the
       179-line replacement corpus, the **984-line kept-context corpus** (the new

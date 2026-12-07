@@ -1,5 +1,4 @@
-- [ ] 🐛 **ZEROBAS BASIC IGNORES BOTTOM: A CARTRIDGE'S CONVENTIONAL WORK AREA SITS INSIDE THE PROGRAM TEXT (D-BOTTOMIGN, found
-      2026-11-26 by D-DISKROMHOST (d)'s CF-3300 check).**
+- [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text**
       🎚️ TIER 1 — happy path: the PUBLISHED way for a cartridge to get more than 2 bytes of RAM (MSX2 Technical Handbook
       ch.5 §7: store BOTTOM, $FC48, in its SLTWRK entry and raise BOTTOM by what it needs) is lost on zerobas -- the first
       program line typed overwrites that work area.

@@ -1,5 +1,4 @@
-- [ ] 🔴 **A kwtime ROW THAT REGRESSES FROM OK TO SLOW OR HANG FAILS NO GATE
-      (D-KWTRATCHET, found 2026-09-28 while fixing D-DSKFSLOW).**
+- [ ] **D-KWTRATCHET — A kwtime row that regresses from OK to SLOW or HANG fails no gate**
       🎚️ APPARATUS — the T2 rung (reasonable time) has no regression guard per ROW.
       🤖 **AUTONOMOUS** — design is the whole item.
       📏 `make kwtime` exits 0 on SLOW/HANG by design ("findings, reported, not gate

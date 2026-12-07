@@ -1,5 +1,4 @@
-- [ ] 🔴 **A KNIFE HARNESS SCORES THE ROWS A CRASHED PROBE NEVER PRINTED AS UNMOVED
-      (D-KNIFEROWS, found 2026-10-09 by D-CALLSYSTEM's K-CS4).**
+- [ ] **D-KNIFEROWS — A knife harness scores the rows a crashed probe never printed as unmoved**
       🎚️ APPARATUS — knife harness completeness
       🤖 **AUTONOMOUS** — mechanical.
       The `*_knives.py` harnesses in `scratchpad/` share one template

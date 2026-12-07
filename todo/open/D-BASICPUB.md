@@ -1,5 +1,5 @@
-- [ ] 🔁 **D-BASICPUB — THE PUBLISHED BASIC-ROM ENTRY POINTS (MATH-PACK + INTERPRETER
-      INTERNALS) ARE NOT AT THEIR ADDRESSES (found 2026-10-15 by D-BASICINT)**
+- [ ] **D-BASICPUB — Published BASIC ROM entry points (math pack, interpreter) are not at their addresses**
+      (Found 2026-10-15 by D-BASICINT.)
       🎚️ TIER 1 — happy path: machine code that calls the published BASIC ROM
       (PROPOSED -- the same class Joost ruled in for the undocumented three;
       he confirms or re-tiers it in the question below).

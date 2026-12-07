@@ -1,5 +1,5 @@
-- [ ] 🔧 **D-CHANFORREF — kwsweep's `chanfor` HAS READ THE CF-3300'S FUNCTION-KEY BAR, NOT ITS VALUE,
-      ON EVERY BATCH RUN OF 2026-10-07 (filed 2026-10-07)**
+- [ ] **D-CHANFORREF — kwsweep's `chanfor` reads the CF-3300's function-key bar, not its value**
+      (Filed 2026-10-07; seen on every batch run of 2026-10-07.)
       🎚️ APPARATUS — a row that silently stops measuring.
       📏 Three full kwsweep runs that day (the D-OPENWILD, D-LOADTAIL and
       D-INPUTDN gates-fast) all printed `DIVERGENT chanfor` with ref

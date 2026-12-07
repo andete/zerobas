@@ -1,5 +1,4 @@
-- [ ] 🐛 **`ABS(-32768%)` IS A SINGLE ON THE VG-8020 AND A DOUBLE HERE (D-ABSINTEDGE, found 2026-11-24 by D-KWSPEC's
-      maths unit).**
+- [ ] **D-ABSINTEDGE — `ABS(-32768%)` is a single on the VG-8020 and a double here**
       🎚️ TIER 6 — one value at one edge, and only its TYPE differs: both machines give 32768.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out), which sees a result's type through the probe's own USR

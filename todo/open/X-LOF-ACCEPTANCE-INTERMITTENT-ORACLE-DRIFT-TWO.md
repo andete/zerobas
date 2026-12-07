@@ -1,5 +1,4 @@
-- [ ] ⚠️ **`lof-acceptance` intermittent oracle drift — two sightings, nothing
-      since.** Sighting 3 has not occurred across EIGHT consecutive slices
+- [ ] **lof-acceptance intermittent oracle drift: two sightings, nothing since** Sighting 3 has not occurred across EIGHT consecutive slices
       (D-PINDATA, D-INJSINK, D-ROMJUDGE, D-DSKJUDGE, D-CITEJUDGE, D-DOCJUDGE,
       D-BYTEJUDGE, D-REVJUDGE — the last at 45 cases, 0 oracle drift, whole log
       captured, 59 lines). A third IS a finding to

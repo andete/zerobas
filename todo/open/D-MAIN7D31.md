@@ -1,4 +1,4 @@
-- [ ] **D-MAIN7D31 — A REFERENCE DISK ROM ON ZEROBAS'S MAIN ROM CALLS BASIC AT $7D31 AND $4173, AND LANDS IN THE MIDDLE OF OUR CODE**
+- [ ] **D-MAIN7D31 — A reference disk ROM on our main ROM calls BASIC at $7D31 and $4173, landing mid-code**
       🎚️ TIER 1 — a common disk interface (the NMS 1200) on the diskless target boots to a broken screen; a happy-path boot.
       🧭 FILED 2026-12-03 (Joost: "yes" to filing it; out of D-FOREIGNBASIC's scope, which is OUR disk ROM on a foreign BASIC).
       🤖 **AUTONOMOUS** — measured, two published-interface-shaped entries to pin; no ruling outstanding.

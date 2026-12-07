@@ -1,4 +1,4 @@
-- [ ] **D-CHRGTRTOK — CHRGTR TREATS THE NUMERIC-CONSTANT TOKENS $0B-$1F AS PLAIN CHARACTERS; THE VG-8020'S DECODES THEM**
+- [ ] **D-CHRGTRTOK — CHRGTR treats numeric tokens $0B-$1F as plain characters; the VG-8020's decodes them**
       🎚️ TIER 6 — every edge (machine code -- a USR routine or a CALL handler -- walking program text with CHRGTR across
       a constant; zerobas's own interpreter reads constants without it; filed 2026-11-18).
       🤖 **AUTONOMOUS** — docs/bios/CHRGTR.md R-C-NUM / R-C-CONST / R-C-10 / R-C-1E / R-C-CHAIN

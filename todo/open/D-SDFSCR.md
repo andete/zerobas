@@ -1,5 +1,5 @@
-- [ ] **SDFSCR IS A STUB IN C-BIOS'S SUB ROM: MSX-DOS ON MSX2 / MSX2+ STARTS IN SCREEN 1, NOT FROM THE RTC (D-SDFSCR,
-      from the C-BIOS session 2026-11-27).**
+- [ ] **D-SDFSCR — SDFSCR is a stub in C-BIOS's sub ROM: MSX-DOS on MSX2 / MSX2+ starts in SCREEN 1**
+      (From the C-BIOS session of 2026-11-27.)
       🎚️ TIER 6 — MSX2 is on HOLD (Joost: "not the focus of this release"); for zerobas's MSX2 sub-ROM patch set.
       🤖 **AUTONOMOUS** — when MSX2 comes off hold; black box against the Philips NMS 8250.
       WHAT: main ROM $7D2F (MSX2 builds) -> call_sdfscr -> sub-ROM $0185 SDFSCR, which in C-BIOS only prints a debug

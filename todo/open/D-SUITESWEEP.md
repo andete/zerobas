@@ -1,5 +1,4 @@
-- [ ] 🔬 **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost
-      2026-11-01: "I have a feeling 90% of our test suite is wasted time" -- the sweep: "yes").**
+- [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep**
       🎚️ APPARATUS — every commit pays for the batteries (a FULL run is ~25-29 min today).
       🤖 **AUTONOMOUS** — the OUTPUT is a LIST for Joost to rule on (drop / merge / move to a
       daily sweep, as kwtime / kwram were); nothing is removed automatically.

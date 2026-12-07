@@ -1,5 +1,4 @@
-- [ ] 🔴 **A RULE WITNESSED ONLY BY A *DEFERRED* ERROR IS WITNESSED BY NOTHING —
-      and one shipped guard was in exactly that state.** Filed 2026-08-23 by
+- [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** Filed 2026-08-23 by
       D-DEFFNKNIFE,
       [`docs/spec-basic-deffnknife.md`](../../docs/spec-basic-deffnknife.md) §4.
       `raise_error`'s `FN_FEND` reset had a comment in TWO files

@@ -1,6 +1,5 @@
-- [ ] 🔴 **A FILE WHOSE CLUSTER CHAIN POINTS PAST THE VOLUME LOADS AS AN EMPTY
-      PROGRAM HERE, SILENTLY; THE CF-3300 SAYS `Disk offline` — AND `DSKI$` PAST THE
-      LAST SECTOR DIVERGES THE OTHER WAY (D-BADCLUSTER, found 2026-09-29).**
+- [ ] **D-BADCLUSTER — A cluster chain past the volume loads empty, silently; the CF-3300 says Disk offline**
+      (Found 2026-09-29.)
       🎚️ TIER 6 — corrupt media: neither shape arises on an intact disk.
       🤖 **AUTONOMOUS** — the reference settles both.
       📏 A crafted copy of `disk/test720.dsk` with one extra root entry, `BAD.BAS`,

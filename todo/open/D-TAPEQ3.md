@@ -1,5 +1,5 @@
-- [ ] 🔴 **THREE TAPE CASES NOBODY COMPARED (D-TAPEQ3, found 2026-10-09 by the cassette
-      concept page).**
+- [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names**
+      (Found 2026-10-09 by the cassette concept page.)
       🎚️ TIER 6 (latent) — cassette edge cases
       🤖 **AUTONOMOUS** — measure each on the VG-8020 first.
       - End of tape with no file found and no Ctrl-STOP: zerobas's `TAPION`

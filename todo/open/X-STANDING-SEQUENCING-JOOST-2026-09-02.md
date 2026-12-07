@@ -1,5 +1,5 @@
-- [ ] 🔁 **STANDING SEQUENCING (Joost, 2026-09-02): SPEED MATTERS AND WE SHOULD
-      AT LEAST TRY — BUT CORRECTNESS COMES FIRST.** Answers the charter question
+- [ ] **Standing sequencing: speed matters and we should try, but correctness comes first** Answers the charter question
+      (Standing sequencing ruling by Joost, 2026-09-02.)
       D-INTERPSPEED raised (*does "faithful MSX1 BASIC" include speed?*): **yes**,
       and the 2.5–3.8× measured against the CF-3300 (the band was 2.5–3.1× until
       2026-09-04, when the missing seventh row was measured at 3.81×) is

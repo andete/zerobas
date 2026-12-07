@@ -1,5 +1,4 @@
-- [ ] ⚠️ **AN UNNAMED OUTCOME READS AS NO OUTCOME, AND THE FIX MOVES THE HOLE
-      ONE MESSAGE ALONG.** Filed 2026-08-23, D-CLRTRAP §5 — a probe-design
+- [ ] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** Filed 2026-08-23, D-CLRTRAP §5 — a probe-design
       residual, not a BASIC one. `face()` knew only about a numeric fence, so an
       untrapped `Missing operand in 30` scored `<NO OUTPUT>`; naming
       `UNTRAPPED <msg> in <line>` fixed it, and **within the hour `t.after`

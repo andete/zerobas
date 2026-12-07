@@ -1,5 +1,5 @@
-- [ ] **WITH A FOREIGN CLAIM N > 0 THE CF-3300'S DRIVE-A DPB SITS AT $F195 - N; ZEROBAS'S STAYS AT $F195 (D-DPBMOVE --
-      D-CLAIM473's option 2, split off 2026-11-27).**
+- [ ] **D-DPBMOVE — With a foreign claim N > 0 the CF-3300's drive-A DPB sits at $F195 - N; zerobas's stays**
+      (Split off 2026-11-27 from D-CLAIM473's option 2.)
       🎚️ TIER 6 — only a cartridge that both breaks the MSX convention (a top claim) and sits before the disk ROM sees it.
       🤖 **AUTONOMOUS** — black box: $F355 / IX at the boot, the $50A9 pointers, the CF-3300 the reference.
       MEASURED (scratchpad/claim_ix_probe.py, [AE_claim_dpb.out](../../scratchpad/AE_claim_dpb.out)): the CF-3300's $F355 = $F195 - N (N = 0, 300, 473) -- it

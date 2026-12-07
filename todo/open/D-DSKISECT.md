@@ -1,4 +1,4 @@
-- [ ] **D-DSKISECT — A SECTOR PAST THE DISK'S END: `DSKI$(0,1440)` IS "Disk offline" AND `DSKO$ 0,1440` "Disk I/O error" HERE, NO ERROR ON BOTH REFERENCES**
+- [ ] **D-DSKISECT — A sector past the disk's end: DSKI$ / DSKO$ error here, silent success on references**
       🎚️ TIER 6 — every error: a raw-sector number past a 720 KB disk's last (1439), on the CF-3300 and the VG-8020 +
       NMS 1200 a silent success.
       🤖 **AUTONOMOUS** — measure first.

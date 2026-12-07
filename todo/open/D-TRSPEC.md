@@ -1,4 +1,4 @@
-- [ ] **D-TRSPEC — ELEPHANT / GOLDFISH SPEC PAGES FOR THE MSX TURBO R BIOS CALLS**
+- [ ] **D-TRSPEC — Elephant / goldfish spec pages for the MSX turbo R BIOS calls**
       🎚️ TIER 1 — Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor
       bios calls" -- AFTER D-MSX2SPEC / D-MSX1ON2, before D-KWSPEC unless Joost reorders.
       🤖 **AUTONOMOUS** — turbo R additions (CHGCPU / GETCPU, PCM PCMPLY / PCMREC, the R800 and its own slot / timing

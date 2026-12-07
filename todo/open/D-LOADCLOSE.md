@@ -1,5 +1,4 @@
-- [ ] **DISK BASIC: A SUCCESSFUL `LOAD` (TOKENISED OR ASCII) OR `MERGE` CLOSES EVERY OPEN FILE ON THE CF-3300; ZEROBAS KEEPS
-      THEM OPEN (D-LOADCLOSE, found 2026-12-01).**
+- [ ] **D-LOADCLOSE — A successful LOAD or MERGE closes every open file on the CF-3300; zerobas keeps them**
       🎚️ TIER 6 — every edge: no program seen relying on it either way. Raise it if one turns up (a chained program
       that keeps writing #1 after a MERGE works here and fails on the CF; one that leaves #1 unclosed before a LOAD has
       it flushed and closed there, left open here).

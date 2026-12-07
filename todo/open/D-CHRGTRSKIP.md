@@ -1,4 +1,4 @@
-- [ ] **D-CHRGTRSKIP — CHRGTR SKIPS ONLY THE SPACE; THE VG-8020'S SKIPS TAB AND LF TOO, AND ITS END-OF-LINE F IS $44**
+- [ ] **D-CHRGTRSKIP — CHRGTR skips only the space; the VG-8020's skips TAB and LF too, and F is $44 at 00**
       🎚️ TIER 6 — every edge (a TAB or an LF inside stored program text, or a program testing F after CHRGTR at 00;
       filed 2026-11-18).
       🤖 **AUTONOMOUS** — docs/bios/CHRGTR.md R-C-SKIP / R-C-END ([`XCHRGTR_run4.out`](../../scratchpad/XCHRGTR_run4.out)): the

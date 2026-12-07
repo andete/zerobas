@@ -1,4 +1,4 @@
-- [ ] **D-PHYDIOREGS — PHYDIO / DSKIO RETURN OTHER F, C, DE AND HL ON ZEROBAS**
+- [ ] **D-PHYDIOREGS — PHYDIO / DSKIO return other F, C, DE and HL on zerobas**
       🎚️ TIER 6 — every edge (a machine-code caller reading PHYDIO's registers; filed 2026-11-20).
       🤖 **AUTONOMOUS** — docs/bios/PHYDIO.md (XDSK1_run2.out, XDSK2_run1.out, row D: the VG-8020 + NMS 1200 against
       zerobas's disk build). zerobas's H.PHYD ($FFA7) goes to its own DSKIO ($4010, disk/init.asm installs the hook), so

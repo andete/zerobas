@@ -1,4 +1,4 @@
-- [ ] ⚠️ **`check_probe_preflight.py` carries the IDENTICAL `SCAN_DIRS`** — the
+- [ ] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** — the
       denominator D-INJJUDGE derived for `injector-check` was left hand-listed
       here, and **6** out-of-scope `.py` launch openMSX. Same shape, different
       rule, and **that rule has not been walked**: widening it on the strength of

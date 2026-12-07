@@ -1,6 +1,5 @@
-- [ ] 🐛 **AFTER A PLAIN POWER-ON, ZEROBAS'S PUBLISHED SYSTEM CELLS DIFFER FROM THE VG-8020'S: FRETOP, AND ~20 MS-BASIC
-      CELLS ZEROBAS USES FOR ITS OWN STATE (D-BOOTCELLS, found 2026-11-24, Joost: "I also wonder if we already match the
-      VG8020 for memory" / "make the measurement without a cartridge").**
+- [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's**
+      (Found 2026-11-24; Joost: "I also wonder if we already match the VG8020 for memory" / "make the measurement without a cartridge".)
       🎚️ TIER 4 — RAM usage (VG-8020): no program run differs, but a program or extension ROM that PEEKs / uses a
       published MS-BASIC cell sees zerobas's value.
       🤖 **AUTONOMOUS** — [`memboot_probe.py`](../../scratchpad/memboot_probe.py) (no cartridge, BASIC's Ok, 12 s; only

@@ -1,4 +1,4 @@
-- [ ] **D-TEXTAF — THE TEXT CALLS' A / F ON RETURN DIFFER FROM THE VG-8020'S**
+- [ ] **D-TEXTAF — The text calls' A / F on return differ from the VG-8020's**
       🎚️ TIER 6 — every edge (a program testing A or the flags after DSPFNK / ERAFNK / FNKSB / CLS / POSIT; filed
       2026-11-17).
       🤖 **AUTONOMOUS** — docs/bios/DSPFNK.md R-K-AF and docs/bios/CLS.md R-CP-AF

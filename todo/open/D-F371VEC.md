@@ -1,5 +1,4 @@
-- [ ] **THE WORK-AREA VECTORS $F371 / $F374 READ $C9 ON ZEROBAS; THE CF-3300 HOLDS JP $F327 / JP $F32C THERE (D-F371VEC -- a
-      published-vector divergence nothing was seen to call).**
+- [ ] **D-F371VEC — Vectors $F371 / $F374 read $C9 on zerobas; the CF-3300 holds JP $F327 / JP $F32C**
       🎚️ TIER 6 — every error: no caller measured. Raise it if any software is found reading or calling either vector.
       🏗️ **JOOST 2026-11-28: *"Leave unwritten, file it"*** — after *"Measure callers first"* found none.
       MEASURED 2026-11-28 (D-COPYSLOW; [vectors_probe.py](../../scratchpad/vectors_probe.py),

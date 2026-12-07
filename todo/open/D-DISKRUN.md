@@ -1,5 +1,5 @@
-- [ ] 💽 **D-DISKRUN — THE DISK COLLECTION ON BOTH MACHINES: 18 SYSTEM DISKS REACH
-      MSX-DOS ON THE CF-3300 AND BASIC ON zerobas (run 2026-10-21, Joost: "Disk test run")**
+- [ ] **D-DISKRUN — The disk collection on both machines: 18 system disks reach MSX-DOS on the CF-3300**
+      (Run 2026-10-21; Joost: "Disk test run".)
       🎚️ TIER 1 — happy path: booting a disk is the first thing a disk machine does.
       🤖 **AUTONOMOUS** — the CF-3300 settles every row; triage is black box (screens,
       CURLIN, PC, our own ROM's breakpoints), the software is RUN, never decoded.

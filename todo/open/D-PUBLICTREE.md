@@ -1,4 +1,4 @@
-- [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL**
+- [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first**
       🎚️ OTHER — the public face: 9,375 of 12,166 tracked files are scratchpad/ (measured 2026-12-05; the product
       code is 243 files in basic/ disk/ sub/ tape/).
       🤖 **AUTONOMOUS** — the direction is ruled; every move keeps the evidence links resolving (a resolver refuses

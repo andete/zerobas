@@ -1,5 +1,4 @@
-- [ ] 💰 **D-NGRAM: EXACT REPEATED INSTRUCTION SEQUENCES — `req_letter` SHIPPED
-      (−50 B), THREE CANDIDATES LEFT.** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
+- [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** [`docs/spec-ngram.md`](../../docs/spec-ngram.md),
       `scratchpad/ngram_sweep.py --main`. Built because `clone_scout` masks two
       operands BY DESIGN and so cannot see EXACT repeats collapsible into a
       shared body — the shape that paid in D-BAREEND (+45 B) and D-POPRAISE.

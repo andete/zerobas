@@ -1,4 +1,4 @@
-- [ ] **THE TWO TYPE-CODE NAMESPACES SHOULD PROBABLY BECOME ONE.** Filed
+- [ ] **The two type-code namespaces should probably become one** Filed
       2026-08-01 by D-DEFSTR. The references use `3` for **both** the DEFtbl code
       and the variable-chain type byte, which makes `elsize == type` an identity
       and [`elsize_from_type`](../../sub/arrays.asm) — plus ~7 call sites —

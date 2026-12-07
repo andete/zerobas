@@ -1,5 +1,4 @@
-- [ ] 💰 **A 2 B CARVE WITH ITS EVIDENCE ALREADY ATTACHED: `ems_typecheck`'s
-      two `pop de` ARE PROVABLY UNNECESSARY.** Filed 2026-08-26 by D-MIDOP
+- [ ] **ems_typecheck's two pop de are provably unnecessary (knife K-MD2 moved 0 of 9 rows)** Filed 2026-08-26 by D-MIDOP
       ([`docs/spec-basic-midop.md`](../../docs/spec-basic-midop.md) §4). They were
       written to be correct under a DISAGREEMENT between two records about
       whether `raise_error` resets SP — and **knife K-MD2 deleted both and moved

@@ -1,4 +1,4 @@
-- [ ] ⚠️ **KEY / STRIG / SPRITE / STOP were NOT run against the D-TRAPSVC rows.**
+- [ ] **D-TRAPSVC — KEY / STRIG / SPRITE / STOP traps not yet run against the trap-service rows**
       2026-08-23, [`docs/spec-basic-trapsvc.md`](../../docs/spec-basic-trapsvc.md) §7.
       `ON INTERVAL` is the only self-firing MSX1 trap, so the other four are
       covered by a **code** argument (they share `check_traps`, `ct_find`,

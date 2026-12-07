@@ -1,5 +1,5 @@
-- [ ] **BDOS $00 THROUGH $F37D: THE REST OF THE CALLING LINE STILL RUNS ON ZEROBAS (D-F37DTERMLINE, filed 2026-11-26 when
-      D-F37DTERM landed its program-end half).**
+- [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs**
+      (Filed 2026-11-26 when D-F37DTERM landed its program-end half.)
       🎚️ TIER 6 — every edge: a program that calls function 0 through $F37D, with more statements after the call.
       🤖 **AUTONOMOUS** — the gate pins it (`make f37dterm-acceptance`, row `after`).
       `30 DEFUSR=&HD000:X=USR(0):PRINT "AFTER"` with the stub `ld c,0 / call $F37D / ret`: the CF-3300 prints nothing

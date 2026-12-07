@@ -1,4 +1,4 @@
-- [ ] **D-MSX1ON2 — THE MSX1 BIOS CALLS ON THE MSX2 / MSX2+ REFERENCES: SAME CASES, NOT ASSUMED THE SAME ANSWERS**
+- [ ] **D-MSX1ON2 — The MSX1 BIOS calls on the MSX2 / MSX2+ references: same cases, not assumed same answers**
       🔁 THE RULE IS GENERAL (Joost 2026-11-23): every generation's calls are re-measured on EVERY later one --
       MSX1 on MSX2 / MSX2+ / turbo R, MSX2 on MSX2+ / turbo R, MSX2+ on turbo R. An MSX2 page's MSX2+ row is a
       separate reading (the FS-A1WSX), never inherited from the NMS 8250 / HB-F900 rows.

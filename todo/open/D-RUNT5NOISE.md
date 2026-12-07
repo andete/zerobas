@@ -1,5 +1,5 @@
-- [ ] 🔴 **`RUN`'S T5 RATIO FLIPS BETWEEN RUNS — 1.1×, 1.5× AND 1.7× ON 2026-09-28 —
-      SO `tiers-md-check` GOES RED AFTER ANY BATTERY THAT RE-RUNS `kwtime` (D-RUNT5NOISE).**
+- [ ] **D-RUNT5NOISE — RUN's T5 ratio flips between runs, so tiers-md-check goes red after kwtime re-runs**
+      (The three T5 readings (1.1x, 1.5x, 1.7x) were on 2026-09-28.)
       🎚️ APPARATUS — a red that carries no information about the ROM.
       🤖 **AUTONOMOUS** — find why RUN's keyword-alone reading is unstable (its row
       re-runs a program, so the twin subtraction may be timing the reboot of the run

@@ -1,5 +1,4 @@
-- [ ] ⚠️ **A linear predecessor walk stops at `ENDIF` and calls it an
-      instruction.** Filed 2026-08-22 by D-DUPSPAN,
+- [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** Filed 2026-08-22 by D-DUPSPAN,
       [`docs/spec-basic-dupspan.md`](../../docs/spec-basic-dupspan.md) §2.1.
       D-DUPSPAN's fallthrough survey reported `gfx_syntax` as a fallthrough
       target because the line above it is `ENDIF`, which

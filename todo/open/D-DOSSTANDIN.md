@@ -1,4 +1,4 @@
-- [ ] **D-DOSSTANDIN — A NON-MICROSOFT MSXDOS.SYS IS ENTERED AGAIN AND AGAIN, AND ITS FIRST CALL RESETS THE MACHINE**
+- [ ] **D-DOSSTANDIN — A non-Microsoft MSXDOS.SYS is entered repeatedly; its first call resets the machine**
       🎚️ TIER 6 — re-tiered 2026-12-03 (was TIER 1): every reported difference needs `CALL $0005` into an empty page 0,
       which no correct MSXDOS.SYS makes; the published calls agree with the CF-3300 (filed 2026-12-03): the boot's published contract -- MSXDOS.SYS loaded at $0100 and entered
       (MSX2 TH ch.3 1.3) -- with a program that calls before it builds a page 0 of its own.

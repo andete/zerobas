@@ -1,5 +1,5 @@
-- [ ] 🔍 **fp_mul WITH AN INVALID BCD DIGIT (> 9): THE NEW LOOP'S LEFTMOST CELL CAN DIFFER
-      FROM THE OLD ONE (D-FPMULBCD, found 2026-10-31 by D-REREAD batch 5).**
+- [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ**
+      (Found 2026-10-31 by D-REREAD batch 5.)
       🎚️ TIER 6 — only reachable through `CVD` / `CVS` of arbitrary bytes or a POKE
       into a float variable.
       🤖 **AUTONOMOUS** — measure first: what the VG-8020 prints for a product of a

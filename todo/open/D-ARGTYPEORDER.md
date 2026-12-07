@@ -1,6 +1,4 @@
-- [ ] 🐛 **`ABS("A"` (NO `)`) AND `ABS("A",2)` ARE A SYNTAX ERROR (2) ON THE VG-8020 AND A TYPE MISMATCH (13) HERE --
-      THE REFERENCE REQUIRES THE `)` BEFORE IT REFUSES A STRING ARGUMENT (D-ARGTYPEORDER, found 2026-11-24 by
-      D-KWSPEC's goldfish pass 1 over the maths unit).**
+- [ ] **D-ARGTYPEORDER — `ABS("A"` without `)` is Syntax error on the VG-8020, Type mismatch here**
       🎚️ TIER 6 — a malformed call that is also wrongly typed; only the error code differs.
       🤖 **AUTONOMOUS** — measured by [`kmath.py`](../../probes/basic/spec/kmath.py) (group FY) ->
       [`KMA_run1.out`](../../scratchpad/KMA_run1.out). Rule R-*-ORDER on [ABS.md](../../docs/keywords/ABS.md),

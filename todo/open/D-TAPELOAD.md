@@ -1,5 +1,5 @@
-- [ ] 📼 **D-TAPELOAD — MANY `.cas` AND `.wav` TAPES DO NOT LOAD (Joost, 2026-10-11;
-      TRIAGED 2026-10-14, see the end)**
+- [ ] **D-TAPELOAD — Many .cas and .wav tapes do not load**
+      (Filed by Joost 2026-10-11; triaged 2026-10-14.)
       🏗️ **JOOST 2026-10-28: *"yes, triage the RUNS? tapes after the deferred work"*.** The 21 titles
       tapecorpus_run.py tallies RUNS? (both running, screens far apart): per title, a timing / phase
       difference or a real divergence -- fix ours, file the rest with their evidence. Queued right

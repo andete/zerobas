@@ -1,5 +1,4 @@
-- [ ] 🐛 **A CARTRIDGE'S HIMEM CLAIM IS LOST AT BOOT: ZEROBAS BASIC PUTS HIMEM BACK TO $F380 (D-CARTCLAIM, found 2026-11-25
-      by D-DISKROMHOST step 4(d)'s guard probe).**
+- [ ] **D-CARTCLAIM — A cartridge's HIMEM claim is lost at boot: zerobas BASIC puts HIMEM back to $F380**
       🎚️ TIER 1 — happy path: any cartridge with a work area of its own under HIMEM (one claim, a few bytes) has that RAM
       handed back to BASIC, and the string space sits directly under HIMEM.
       MEASURED (probes/disk/disk_probe_guard.py, scratchpad/AE_room_guard.out): a test cartridge (probes/disk/claimer.asm)

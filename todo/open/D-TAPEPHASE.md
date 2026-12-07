@@ -1,4 +1,4 @@
-- [ ] **D-TAPEPHASE — OUR TAPE CYCLES START HIGH; THE VG-8020'S START LOW (THE SIGNAL IS INVERTED)**
+- [ ] **D-TAPEPHASE — Our tape cycles start high; the VG-8020's start low (the signal is inverted)**
       🎚️ TIER 6 — every edge (filed 2026-11-21).
       🤖 **AUTONOMOUS** — Found by scratchpad/castrace_lead.py run 4 (scratchpad/CASTRACE_LEAD_run4.out, a CSAVE on
       each machine, a watchpoint on the PPI's cassette-out bit): the VG-8020's start bit is LO 1487-1568 T then HI

@@ -1,5 +1,5 @@
-- [ ] 📼 **D-TAPINBLK — $72D4 PAST A BLOCK'S END, AND $72E9 WITH NO TAPE
-      (2026-10-16)**
+- [ ] **D-TAPINBLK — $72D4 past a block's end, and $72E9 with no tape**
+      (Filed 2026-10-16.)
       🎚️ TIER 6 — no title known to need it.
       🤖 **AUTONOMOUS** — measure first.
       📏 scratchpad/basicint_tape_probe.out: reading 40 bytes from a one-file tape

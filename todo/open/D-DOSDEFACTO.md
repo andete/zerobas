@@ -1,4 +1,4 @@
-- [ ] **D-DOSDEFACTO — THE UNPUBLISHED ENTRIES MSXDOS.SYS CALLS ($5604, $402D) AND ALLOC'S IX / IY ANSWER OTHERWISE THAN ALL THREE REFERENCES**
+- [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references**
       🎚️ TIER 3 — ALLOC's IX / IY (function $1B is published: MSX2 TH ch.3 -- IY = the drive's FAT buffer); TIER 6 for
       $5604 / $402D (unpublished; Microsoft's MSXDOS.SYS boots on zerobas regardless). Filed 2026-12-03.
       🤖 **AUTONOMOUS** — reported 2026-12-03 (measured outside this repo, on a machine built from pushed commit

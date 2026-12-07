@@ -1,4 +1,4 @@
-- [ ] **D-PLAYLONGTIME — A RING-FILLING PLAY RETURNS 14-15 JIFFIES EARLIER THAN ON THE VG-8020**
+- [ ] **D-PLAYLONGTIME — A ring-filling PLAY returns 14-15 jiffies earlier than on the VG-8020**
       🎚️ TIER 5 — on-par speed (filed 2026-11-20).
       🤖 **AUTONOMOUS** — `PLAY "T255L64CDEFGAB..."` (40 notes, the ring fills) returns after 86 jiffies here and
       100-101 on the VG-8020, the same on 3e302ee5 (before D-TRGFLGISR / D-PLAYVOICEORDER):

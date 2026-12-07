@@ -1,6 +1,4 @@
-- [ ] 🐛 **CSNG AND CDBL OF A SINGLE WHOSE EXPONENT BYTE IS 0 OR &H80 (DIGIT BYTES LEFT IN IT) KEEP ITS BYTES ON THE
-      VG-8020; ZEROBAS MAKES A CLEAN ZERO, AND ITS CSNG OF 80 10 00 00 IS A DOUBLE (D-CONVZERO, found 2026-11-24 by
-      D-KWSPEC's conversion unit).**
+- [ ] **D-CONVZERO — CSNG / CDBL of a single with exponent byte 0 or &H80 keep its bytes on the VG-8020**
       🎚️ TIER 6 — only a POKEd single reaches it; the value is 0 on both.
       🤖 **AUTONOMOUS** — measured by [`kconv.py`](../../probes/basic/spec/kconv.py) group FX ->
       [`KCV_run1.out`](../../scratchpad/KCV_run1.out); rules R-CSNG-ODD, R-CDBL-ODD on

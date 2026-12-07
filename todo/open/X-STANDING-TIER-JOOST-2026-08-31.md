@@ -1,5 +1,4 @@
-- [ ] 🔁 **STANDING TIER (Joost, 2026-08-31): WHEN THE 🤖 QUEUE DRAINS, REVIEW
-      EACH STATEMENT'S IMPLEMENTATION IN FULL, one verb at a time.** The
+- [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** The
       calibration: PLAY was picked at RANDOM for review and yielded D-MUSICF (a
       stuck-voice bug both references separate,
       [`docs/spec-basic-musicf.md`](../../docs/spec-basic-musicf.md)) plus
