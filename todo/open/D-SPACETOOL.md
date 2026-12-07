@@ -62,8 +62,23 @@
         - pasmo cannot choose the form itself: a macro testing a forward label's distance in IF fails ("Symbol is
           undefined", tested 2026-12-07). The placer writes the choice as the plain `jr` / `jp` in the source, beside
           the addresses it writes to layout.inc; the source stays plain pasmo (C-BIOS-portable).
-        First placer milestone: the same measurement as step 2, with branch forms in the loop -- how many of the 285
-        become JR, and the net bytes.
+      🧭 **JOOST 2026-12-07 -- ADJACENCY AND CALL / RET:** "if two pieces of codes are linked together by a single jp or
+        jr or call, the most optimal placement is after each other ; we also need to consider call / ret". Counted the
+        same day (disk ROM, one-off, re-count before quoting):
+        - **fall-through removes the branch:** an unconditional `jp X` / `jr X` at a block's end disappears when X is
+          placed right after it (3 B / 2 B). 152 JP + 17 JR such links lead to targets nothing falls into yet; 119 of
+          those targets have exactly one such link, 18 have several (only one can fall in). 149 targets are already
+          fallen into. Joined blocks become one longer chain, which packs less freely: a trade-off the placer weighs.
+        - **call / ret:** `call X` + `ret` (a tail call, `jp X` or fall-through) occurs 0 times today -- hand carving
+          took them all. 351 disk-ROM routines are called, 138 of them once; putting a once-called body in its
+          caller saves `call` + `ret` (4 B), but that is a code transform (the body goes in the middle of the
+          caller), not placement, and it is safe only when the body does not read its return address or the stack
+          depth and has one `ret`. It belongs to the step-3 scout, with the placer supplying the room.
+        - **pins:** a block whose last `jp` targets a pinned body falls into it only if it ends exactly at the pin --
+          the placer can try it when the sizes fit.
+        First placer milestone: the same measurement as step 2 with branch forms and adjacency in the loop -- how many
+        of the 285 JP become JR, how many of the 169 unconditional links become fall-through, the JR / DJNZ broken, and
+        the net bytes.
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
         promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
         `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x
