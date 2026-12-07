@@ -76,6 +76,17 @@
           depth and has one `ret`. It belongs to the step-3 scout, with the placer supplying the room.
         - **pins:** a block whose last `jp` targets a pinned body falls into it only if it ends exactly at the pin --
           the placer can try it when the sizes fit.
+      🧭 **JOOST 2026-12-07 -- CONDITIONALS:** "and are you also keeping conditionals in mind?" Counted the same day
+        (disk ROM, re-count before quoting): 95 `jp cc`, 548 `jr cc`, 18 `call cc`.
+        - a conditional never vanishes by fall-through (the other path continues), but it gains or loses JR reach like
+          any branch: `jp cc` -> `jr cc` saves 1 B for Z / NZ / C / NC only (7 `jp cc` use PO / PE / P / M: no JR form);
+          a `jr cc` pushed out of reach costs +1 B;
+        - **inversion:** a conditional right before an unconditional (`jp z,A` / `jp B`) lets EITHER target fall in, by
+          flipping the condition (`jp nz,B`, then A follows): 16 such pairs (9 `jr cc`, 7 `jp cc` first). The placer
+          picks the successor that saves most;
+        - a conditional to a bare `ret` becomes `ret cc` (-2 B / -1 B): 0 today, hand carving took them; it is a scout
+          rule, independent of placement;
+        - `call cc` only changes with nothing; it is in the model only as an edge that pulls code together for locality.
         First placer milestone: the same measurement as step 2 with branch forms and adjacency in the loop -- how many
         of the 285 JP become JR, how many of the 169 unconditional links become fall-through, the JR / DJNZ broken, and
         the net bytes.
