@@ -98,6 +98,8 @@ fcb_drv:
                 ret     z                   ; BASIC: DK_FCB_DRV is its parser's
                 ld      a, (de)
                 and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
+                                            ; DK_FCB_DRV := it AND the drive selected there, so a call that
+                                            ; does not mount asks for its drive, as the CF-3300
 ; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
 ; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
 ; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
@@ -108,7 +110,6 @@ dsel_keep:
                 push    bc
                 call    dsel_bdos
                 jp      dbf_out             ; pop bc / de / hl, ret
-                                            ; does not mount asks for its drive, as the CF-3300
 ; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
 ; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (scratchpad/AE_claim_dpb.out);

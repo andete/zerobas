@@ -91,6 +91,7 @@ dsk_chan_ok:
                 ld      a, (FCH_ACTIVE)
                 cp      7
                 ret     c
+                                            ; 52 pending, our return dropped, hfm_fail (disk/fat.asm)
 hof_bfn:
                 ld      a, 52               ; Bad file number, pending: the CF-3300's six FCB slots
                 ld      (DISKOP_ERR), a
@@ -676,7 +677,7 @@ w50a9_stub:
 ; tier2-m18-spec.md §2.1). Contract (readwatch causal pin): read the current-drive index from $F247
 ; into A, preserve BC/DE/HL/IX/IY. Body = curdrv_body.
                 ds      $50C4 - $, $00  ; pinned: kernel CURDRV entry
-curdrv:
+curdrv:                                     ; A = ($F247) current drive
 ; curdrv_body: A := the current-drive index.
 curdrv_body:
                 ld      a, (CURDRV_CELL) ; CURDRV_CELL = $F247 = current-drive index ($00)

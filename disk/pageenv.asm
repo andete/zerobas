@@ -175,7 +175,7 @@ p1_patch:
                 ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
                 ret
                 ds      $41EF - $, $00      ; pad (frees the old table tail + callf_body jp)
-k_41EF:
+k_41EF:                                     ; $41EF: BDOS $0C CPMVER canonical entry
 ; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
 cpmver_body:
                 ld      a, $22

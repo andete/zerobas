@@ -135,6 +135,12 @@
         - moved comments that say "below" / "above" are flagged for review (3 were false and fixed by hand);
         - no move may take a file past 1,000 lines or grow one already over, which holds bytes back until
           disk/fat.asm, driver.asm and runtime.asm are split (D-FILESIZE).
+        ✅ FOUND AFTER THE PUSH (2026-12-07, by tiers-md-check): the first run dropped the comment of every unlabelled
+        jump it removed (20 of them, four the BDOS canonical-entry lines docs/tier-status.md reads: $456F FCLOSE and
+        $461D FMAKE fell to "no BDOS function named") and left six comment continuations behind when their block moved.
+        Restored by hand, every ROM byte-identical. tools/placer.py now keeps a dropped jump's comment whether or not
+        it is labelled, and a block's lines run over the indented comment lines after its last instruction. With
+        that, `--plan` finds one more join (+3 B, 210 B free): not applied.
         Not yet: the 45 joins that do not fit; JP -> JR pulls beyond adjacency; topic order (D-KERNELTOPIC) -- the
         placer moves by bytes, not by topic.
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,

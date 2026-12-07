@@ -887,6 +887,7 @@ wa_patch:
                 ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
                 call    ram_p1bits
                 ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
+                                            ; ... and br6
 ; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
 ; ended (DE runs on).
 install_br6:
@@ -987,6 +988,8 @@ co_brk:                                     ; `^C`, then the warm boot -- the li
 cc_break:       ld      hl, cc_ctlc
                 call    fmt_pr
                 jp      $0000               ; the warm boot: COMMAND.COM's A> again, as bdos_dskio's
+                                            ; Abort. (Entering the handler BREAKV names, $D76D, from
+                                            ; inside the call hung after the ^C: AE_bufctl_dosctl1.out.)
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
                 IF ($ > $7F80)

@@ -211,6 +211,7 @@ dskio_ext:
                 push    af
                 call    c, img_inval        ; a write: the image first
                 pop     af
+                                            ; the last sector must fit 16 bits, then dskio
 ; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
 ; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (docs/bios/PHYDIO.md R-PD-PAST,
 ; scratchpad/XDSK6_run1.out D73: 2 from $FFFF; 1 from $FFFF reads).
@@ -560,6 +561,9 @@ frg_eofchk:
                 or      a
                 scf
                 ret     nz                  ; a read failure
+                                            ; a clean end: the record is spaces, CF = 0
+                                            ; (FCH_RECMAX of it, hk_frnd's own fill: a 512 B fill at block+9
+                                            ; would run into the next block)
 ; fill_rec -- the record (rnd_rec, FCH_RECMAX bytes) := spaces, CF = 0 (fill_sp).
 ; IX = the row. Clobbers BC, DE, HL. GET's clean end (hk_frnd's OPEN fill went
 ; with D-FLDDESC: the reference never clears the record).
@@ -567,8 +571,6 @@ fill_rec:
                 call    rnd_rec
                 ld      bc, FCH_RECMAX-1
                 jp      fill_sp
-                                            ; (FCH_RECMAX of it, hk_frnd's own fill: a 512 B fill at block+9
-                                            ; would run into the next block)
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
 ; EX * 128 + CR: after RDRND RR 6 (CR 6) it reads record 6 and leaves CR 7 (scratchpad/bdosfcb_run4.out, row 23).
 ; Also seeds BDOS_DTA.

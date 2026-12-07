@@ -484,6 +484,7 @@ bb_term:
                 ret
                 ds      $47D1 - $, $00      ; (zero-size when exact; an overrun empties the ROM)
 k_47D1:                                      ; $47D1: BDOS $28 WRZER -- zero-fills the
+                                            ; records an extension adds (disk/kernel.asm)
 ; wrz_ent: the $47D1 WRZER entry. WRZER writes 128-byte records whatever the FCB's record size, and
 ; keeps +15 (+14 ends 0), as the references (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4; separated on the
 ; CF-3300: scratchpad/AE_wzhl_v1.out, v2.out). wrzer_body's zero fill writes through wrblk_body, whose
@@ -498,7 +499,6 @@ wrz_ent:
                 pop     bc
                 ld      (ix+15), b
                 ret
-                                            ; records an extension adds (disk/kernel.asm)
 
 ; fat_total_clusters — total cluster count of the volume (2 + data clusters).
 ;   out: DE = total clusters; preserves HL
@@ -751,6 +751,9 @@ din_open:
                 inc     hl
                 inc     hl
                 ld      (hl), 255           ; +6 at the last index: the first fetch fills
+                                            ; OPEN does (its header after OPEN: +3 = the
+                                            ; first byte); a failed read stays pending for
+                                            ; the next one (a fetch at 255 retries the fill)
 ; din_peek -- A = the row's next byte, NOT consumed, CF clear; CF set when there
 ; is none (the end, a failed read) or it is a Ctrl-Z (which stays held, so a second
 ; read still meets it). IX = the row (kept). Clobbers BC, DE, HL.
@@ -770,9 +773,6 @@ dpk_have:
                 ret     z                   ; Ctrl-Z: the soft end (R1)
                 or      a
                 ret
-                                            ; OPEN does (its header after OPEN: +3 = the
-                                            ; first byte); a failed read stays pending for
-                                            ; the next one (a fetch at 255 retries the fill)
 
 ; din_lofloc -- A = C = 6 LOF / 8 LOC (S10.E, 2026-10-19): the live channel's
 ; value straight from its FCB row, for a DISK channel in any mode -- INPUT,
@@ -1825,12 +1825,12 @@ ffb_rcok:
                 ; is seeded by FMAKE (bdos_create_body) until S3 retires it.
                 ld      h, a
                 ld      l, a                ; HL = 0 (A = 0 from the +30 / +31 stores)
+                                            ; the dispatcher-flag rule; HL = 0 out (clr_f306 keeps it)
 ; clr_f306: A := 0 (Z, CF = 0) and the dispatcher's HL-passthrough flag $F306 := 0.
 clr_f306:
                 xor     a
                 ld      ($F306), a
                 ret
-                                    ; keeps it) -- D-DISKREREAD (2026-11-26): 4 B
 ; (ffb_miss -- byte-identical to fren_miss below -- removed by D-DISKCARVE, 2026-11-07:
 ; its two callers jump to fren_miss)
 

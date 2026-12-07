@@ -110,11 +110,11 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $41EF | `k_41EF` | BDOS $0C CPMVER: exercised | disk/pageenv.asm `k_41EF` |
 | $41FD | `(jp k_41FD)` | no BDOS function named | disk/pageenv.asm `hkn_up` |
 | $4217 | `(BR_MAININ equ INT_H_HIRAM + (br_ma)` | no BDOS function named | disk/pageenv.asm `ram_p1bits` |
-| $4257 | `?` | no BDOS function named | disk/pageenv.asm `gtime_body` |
+| $4257 | `?` | no BDOS function named | disk/pageenv.asm `hl_plus_dbuf` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
 | $43A4 | `fdc_write_phys` | no BDOS function named | disk/driver.asm `fdc_write_phys` |
-| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `wzg_pos` |
+| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `f83_chk` |
 | $44F4 | `choice` | no BDOS function named | disk/driver.asm `choice` |
 | $4558 | `(jp k_4558)` | no BDOS function named | disk/driver.asm `op_lfiles` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
@@ -131,7 +131,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $47BE | `k_47BE` | BDOS $26 WRBLK: exercised | disk/fat.asm `k_47BE` |
 | $47D1 | `k_47D1` | BDOS $28 WRZER: exercised | disk/fat.asm `k_47D1` |
 | $4C29 | `fdc_di_save` | no BDOS function named | disk/fat.asm `fdc_di_save` |
-| $4E4B | `(jp k_4E4B)` | no BDOS function named | disk/kernel.asm `hke_pr` |
+| $4E4B | `(jp k_4E4B)` | no BDOS function named | disk/kernel.asm `dxe_bad` |
 | $4EDE | `(jp k_4EDE)` | no BDOS function named | disk/kernel.asm `hr_rdmain` |
 | $4FB8 | `sfirst` | BDOS $11 SFIRST (by its label): exercised | disk/kernel.asm `sfirst` |
 | $5006 | `snext` | BDOS $12 SNEXT (by its label): exercised | disk/kernel.asm `snext` |
@@ -162,8 +162,8 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(jp k_5FE5)` | no BDOS function named | disk/kernel-basent.asm `hkds_run` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `wz_out` |
-| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel-errtext.asm `fbi_ovf` |
-| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel-errtext.asm `img_inval` |
+| $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel-errtext.asm `dxe_wrap` |
+| $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel-errtext.asm `hl_cmp_de` |
 | $782B | `k_402D` | no BDOS function named | disk/kernel-errtext.asm `k_402D` |
 | $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm `k_7F7C` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |

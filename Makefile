@@ -473,6 +473,7 @@ alias-order-check:
 # tools/large-files-allow.txt. 0b417fb3 pushed a 21 MB probe log to the public repo
 # with every gate green; the pre-commit hook (tools/git-hooks/pre-commit, enabled by
 # `git config core.hooksPath tools/git-hooks`) runs the same check on the staged set.
+# The same script holds the 1,000-line rule for source files (tools/long-files-allow.txt).
 size-check:
 	python3 tools/check_file_sizes.py --selftest
 	python3 tools/check_file_sizes.py

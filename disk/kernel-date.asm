@@ -76,6 +76,7 @@ bdos_seqread_body:                      ; [bdos_seqread, bsr_have) -> falls into
                 or      d
                 or      e
                 jp      z, bsr_eof                  ; no bytes left -> EOF
+                                            ; sector and RECIDX are set by RDRND (rrnd_pos_hl)
 bsr_have:
                 ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
                 ; BYTESLEFT is nonzero here; if the high word is set or low word
@@ -278,7 +279,7 @@ hl_x32:
                 add     hl, hl
                 ret
                 ds      $55E6 - $, $00  ; pad up to the pinned $55E6 STIME entry
-k_55E6:
+k_55E6:                                     ; $55E6: BDOS $2D STIME canonical entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
 ; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
@@ -302,7 +303,7 @@ st_res:
                 ld      c, l
                 ret
                 ds      $55FF - $, $00  ; pad up to the pinned $55FF VERIFY entry
-k_55FF:
+k_55FF:                                     ; $55FF: BDOS $2E VERIFY canonical entry
 ; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
 verify_body:
                 ld      a, e                ; E kept for DSKIO's write
@@ -503,6 +504,7 @@ hkc_same:       dec     hl
                 call    toupper_cmp
                 jr      nz,hkc_differ
                 djnz    hkc_same
+                                            ; all 11 bytes equal: a self-copy
 ; hkc_body's result tails (A = hk_copy's status).
 hkc_ill:        ld      a,3                 ; refused -> ERR 5
                 ret

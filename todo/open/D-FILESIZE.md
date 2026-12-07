@@ -9,6 +9,10 @@
       tools/check_tenant_closure.py). Recount, never quote.
       ➡️ 1. A ratchet in the pre-commit bookkeeping: no new file over 1,000 lines; the list of existing ones
            may only shrink (a reviewed list file, like tools/redundant-load-reviewed.txt).
+      ✅ 1. done 2026-12-07: tools/check_file_sizes.py (the pre-commit hook on the staged set, `make size-check`
+           on every tracked file) refuses a .asm / .inc / .py outside scratchpad/ over 1,000 lines unless
+           tools/long-files-allow.txt names it, a named file grown past its `max=`, and a stale entry. Knifed:
+           a lowered max=, a dropped entry and an entry for a short file each refused.
       ➡️ 2. Per file, biggest first: run the D-COMMENTSTYLE pass first (comment cuts alone bring some under), then
            split at the file's own section boundaries. ROM sources: every image byte-identical before / after;
            where the layout is pinned (the disk ROM) the pieces are consecutive and included in the same order.

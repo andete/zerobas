@@ -226,6 +226,7 @@ hk_chout_e:
                 or      a
                 jr      z, hco_asav         ; no channel: SAVE ,A's listing
                 pop     af
+                                            ; a channel: its 256 B record writer
 ; hk_chout -- PRINT# to an OUTPUT channel (H_CHOUT): A = the byte.
 hk_chout:
                 ei

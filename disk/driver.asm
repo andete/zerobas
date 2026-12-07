@@ -173,6 +173,7 @@ fdc_again:
                 ld      (FDC_TRY), a
                 jr      z, fdc_ag_last
                 pop     af
+                                            ; falls into fdc_restore: recalibrate; the caller retries
 ; fdc_restore — recalibrate the head to track 0 (Type I restore).
 fdc_restore:
                 ld      a, CMD_RESTORE
@@ -844,7 +845,7 @@ fmt_key:
 jp_hl:                                      ; (D-DISKVE: bdos_dskio's call into the handler)
                 jp      (hl)
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
-k_456F:
+k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.
 bdos_close:
                 call    fcb_drv             ; the FCB's drive
@@ -1005,7 +1006,7 @@ dpb_ptr:
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $55FF pad's region), for the room in front of $75A5.
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $75A5 pad's region), for the room in front of $75A5.
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
-k_461D:
+k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
                 call    fcb_drv         ; the FCB's drive
                 push    de              ; FCB across fat_mount

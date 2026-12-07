@@ -178,7 +178,7 @@ def source_map(c):
             why["lines do not match the records"] += 1
             continue
         top = n0
-        while top > 0 and lines[top - 1].lstrip().startswith(";") and not PIN.match(lines[top - 1]):
+        while top > 0 and lines[top - 1].startswith(";"):   # an indented comment continues the line above it
             top -= 1
         # the block's own comment starts at the line that names it ("; hdl_direct -- ..."), else at its
         # `; --- x ---` / `; === x ===` header, else after the last empty `;` line; what is above belongs elsewhere
@@ -187,7 +187,10 @@ def source_map(c):
         heads = [t for t in range(top, n0) if re.match(r"^;\s*(-{2,}|={2,}).*(-{2,}|={2,})\s*$", lines[t])]
         blank = [t + 1 for t in range(top, n0) if lines[t].strip() == ";"]
         top = (named or heads or blank or [top])[-1]
-        smap[i] = (f, top, at[-1], at)
+        hi = at[-1]
+        while hi + 1 < len(lines) and re.match(r"^\s+;", lines[hi + 1]):   # its last line's comment, continued
+            hi += 1
+        smap[i] = (f, top, hi, at)
     return smap, files, why
 
 
@@ -542,9 +545,11 @@ def apply(m, smap, files, st, addr):
             lab, code, com = split(ln)
             pre = ln[:len(ln) - len(code) - len(com)] if lab else ""
             if drop.get(i) and k == len(row) - 1:
-                # a labelled jump keeps its label and its comment (tools/entry_table.py reads which BDOS function
-                # an entry is from it); only the instruction goes
-                edits[(f, n)] = [(pre + " " * len(code) + com).rstrip()] if lab else []
+                # a dropped jump keeps its label and its comment, labelled or not (tools/entry_table.py reads
+                # which BDOS function an entry is from it; others state the registers at the fall-through);
+                # only the instruction goes
+                kept = (ln[:len(ln) - len(code) - len(com)] + " " * len(code) + com).rstrip()
+                edits[(f, n)] = [kept] if kept.strip() else []
                 log.append(f"fall-through  {f}:{n + 1}  {code.strip()}  (removed)")
                 continue
             new = code

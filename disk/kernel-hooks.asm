@@ -300,6 +300,7 @@ hk_dpload:
                 jr      c,hdl_ok            ; EOF here is an empty program, not an error
                 cp      BASIC_DISK_ID
                 jr      nz,hdl_ascii        ; 2: main re-opens and tokenises
+                                            ; the whole file in place; main walks it
 ; hdl_direct -- D-LOADDIRECT (2026-11-07): LOAD the way the CF-3300 does. Its read
 ; commands land each FULL sector straight at its final address -- HL steps $200 a
 ; command, one command per sector -- and only the first sector (the $FF marker's)

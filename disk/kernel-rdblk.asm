@@ -567,6 +567,7 @@ dsb_dos:
                 call    conout_emit_e       ; the drive letter
                 ld      hl, dsl_text_2
                 call    fmt_pr              ; ":" CR LF "and strike a key when ready"
+                                            ; the key, no echo, then CR LF
 ; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
 ; cursor after "ready" (scratchpad/AE_xd_snext_scr.out). A: fmt_pr's (no caller reads the key).
 dsb_key:

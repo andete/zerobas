@@ -1,0 +1,52 @@
+# tools/long-files-allow.txt -- .asm / .inc / .py files outside scratchpad/ allowed over the 1,000-line limit
+# that tools/check_file_sizes.py enforces (the pre-commit hook and `make size-check`). One per line:
+# `path  max=LINES`. A file may not grow past its max=; when it shrinks, lower the max=, and when it is
+# at 1,000 lines or fewer, drop the line (the check refuses a stale entry). Never add a line.
+probes/basic/basic_probe_kwsweep.py  max=6444
+basic/sysvars.inc  max=6200
+sub/graphics.asm  max=4532
+probes/basic/basic_probe_lnblank.py  max=3921
+basic/program.asm  max=3661
+sub/strheap.asm  max=3055
+basic/expr.asm  max=2938
+basic/files.asm  max=2543
+basic/str-engine.asm  max=2534
+probes/lib/omsx_repl.py  max=2465
+basic/float-arith.asm  max=2454
+tools/z80flow/z80flow/analysis.py  max=2293
+basic/interp.asm  max=2279
+probes/basic/basic_probe_math_conv.py  max=2266
+probes/basic/basic_probe_graphics.py  max=2171
+tools/tier_table.py  max=2158
+probes/lib/probe_refcache.py  max=1969
+disk/fat.asm  max=1958
+sub/playparse.asm  max=1719
+probes/bios/spec/xgfx2.asm  max=1608
+tools/ram_map.py  max=1594
+sub/arrays.asm  max=1545
+probes/basic/basic_probe_namspc.py  max=1526
+basic/graphics.asm  max=1456
+probes/disk/disk_probe_diff.py  max=1455
+tools/run_gates.py  max=1418
+tests/test_graphics.py  max=1401
+probes/basic/basic_probe_sysvarsweep.py  max=1366
+basic/vars.asm  max=1346
+tools/check_tenant_closure.py  max=1297
+sub/lineedit.asm  max=1244
+probes/basic/basic_probe_missing.py  max=1228
+probes/basic/basic_probe_lineerr.py  max=1216
+probes/bios/spec/xchput5.asm  max=1210
+tape/tape.asm  max=1199
+tools/kwforms.py  max=1158
+basic/arrays.asm  max=1152
+probes/basic/basic_probe_arrays.py  max=1139
+basic/fat-prim-body.inc  max=1128
+disk/driver.asm  max=1079
+sub/sub.asm  max=1072
+disk/runtime.asm  max=1070
+tests/test_arrays.py  max=1060
+probes/basic/spec/kstop_model.py  max=1060
+tools/audit_citations.py  max=1057
+probes/basic/basic_probe_msgexact.py  max=1053
+probes/basic/basic_probe_castail.py  max=1028
+tools/check_dead_code.py  max=1004

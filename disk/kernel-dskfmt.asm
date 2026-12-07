@@ -393,8 +393,6 @@ cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every s
                 ld      hl, cinl_bs
                 call    fmt_pr
                 jr      cc_erase
-                                            ; Abort. (Entering the handler BREAKV names, $D76D, from
-                                            ; inside the call hung after the ^C: AE_bufctl_dosctl1.out.)
 ; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its result to the
 ; write, as the CF-3300 reads back every sector it writes under VERIFY ON (scratchpad/AE_verify1.out: 9 READs
 ; to 9 WRITEs; the count is what the gate scores, not the order). The data lands in this ROM's own page, so
