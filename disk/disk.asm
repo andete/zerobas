@@ -116,6 +116,20 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "pageenv.asm"
                 include "driver.asm"
                 include "fat.asm"
+    ; The kernel, in ROM address order: a routine sits where its bytes fit around the pinned entries, so
+    ; one topic can span several files. Where each topic lives:
+    ;   MSX-DOS kernel entries at fixed addresses   kernel, kernel-console, kernel-date, kernel-errtext
+    ;   BDOS functions                              kernel, kernel-console, kernel-wrblk, kernel-rdblk,
+    ;                                               kernel-dirsearch
+    ;   date and time                               kernel-date, kernel-chanrand, kernel-dskfmt
+    ;   BASIC disk hooks and the hook table         kernel-console, kernel-date, kernel-rdblk, kernel-hooks,
+    ;                                               kernel-filecmd, kernel-basent, kernel-errtext
+    ;   OUTPUT / INPUT channels                     kernel-chanout
+    ;   RANDOM channels and the record engine       kernel-chanrand, kernel-basent, kernel-date,
+    ;                                               kernel-filecmd, kernel-errtext
+    ;   start-up (INIT, H.RUNC, BASENT)             kernel-basent, kernel-hooks, kernel-errtext
+    ;   formatting (DSKFMT, CALL FORMAT)            kernel-dskfmt, kernel-basent
+    ;   shared FAT engine bodies (basic/*.inc)      kernel-hooks
                 include "kernel.asm"
                 include "kernel-console.asm"
                 include "kernel-date.asm"

@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (235)
+## Open (236)
 
 ### TIER 1 (21)
 
@@ -239,10 +239,11 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (19)
+### OTHER (20)
 
 - [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
+- [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
 - [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
 - [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages follow the comment r...** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
 - [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check every waiting claim** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->

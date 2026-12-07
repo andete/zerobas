@@ -15,4 +15,6 @@
            Python: split into a module plus helpers, reusing probes/lib and tools rather than new copies.
       ➡️ 3. disk/kernel.asm first: its sections already fall at about 830-3,000 lines; the 3,000-line
            FSIZE/WRBLK/random-read section needs a second cut.
+      ✅ disk/kernel.asm done 2026-12-07: 13 consecutive pieces (disk/kernel*.asm), comment pass on each, every ROM
+         byte-identical; a topic index in disk/disk.asm. Regrouping by topic is D-KERNELTOPIC.
       Close when the ratchet's list is empty.

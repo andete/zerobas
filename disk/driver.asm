@@ -281,11 +281,12 @@ k_436C:
                                             ; fren_body with FDEL's own FCB, corrupting the
                                             ; target directory entry. See tier2-m26-spec.md
                                             ; sec 2.2.)
-; 📍 D-LOADFAT (2026-11-06): MOVED HERE from the $607B..$75A5 region, where LOAD's
-; FAT cache needed the room; entered only by call / jp, so it can live in any hole.
-install_hook:                               ; (D-DISKREREAD 2026-11-26: `ld (hl),n`
-                                            ; for +0 / +4, 2 B; A out = the slot byte,
-                                            ; which ibh_lp reloads)
+; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
+; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
+; slots of the CF-3300 (scratchpad/hookdiff_probe.py, docs/spec-basic-nodisk.md §5.2).
+; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM
+; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
+install_hook:
                 ld      (hl), $F7           ; +0: RST 30h (CALLF)
                 inc     hl
                 ld      a, (HOOK_SLOT)      ; +1: this ROM's slot byte

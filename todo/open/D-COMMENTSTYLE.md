@@ -22,3 +22,7 @@
       ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
         before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
         slice narrative goes.
+      📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
+        kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
+        read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
+        check 3). Agents must also write their scratch files outside the repo and one directory per agent.
