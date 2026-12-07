@@ -86,7 +86,7 @@
           picks the successor that saves most;
         - a conditional to a bare `ret` becomes `ret cc` (-2 B / -1 B): 0 today, hand carving took them; it is a scout
           rule, independent of placement;
-        - `call cc` only changes with nothing; it is in the model only as an edge that pulls code together for locality.
+        - `call cc` has no shorter form; it is in the model only as an edge that pulls code together.
         First placer milestone: the same measurement as step 2 with branch forms and adjacency in the loop -- how many
         of the 285 JP become JR, how many of the 169 unconditional links become fall-through, the JR / DJNZ broken, and
         the net bytes.
