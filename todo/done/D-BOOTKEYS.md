@@ -1,4 +1,4 @@
-- [ ] 🔴 **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE
+- [x] 🔴 **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE
       RAM (D-BOOTKEYS, raised by Joost 2026-10-09).**
       🎚️ TIER 6 — the `$F347` cell after a SHIFT boot (below); the TIER 4 face (SHIFT, CTRL's drive and RAM halves) shipped 2026-10-10 / 2026-10-27
       🤖 **AUTONOMOUS** — the CF-3300 settles it; measure before building.
@@ -94,3 +94,4 @@
       `ctrlram` alone DIVERGES (ZB 23313 / $DE77), rc=2, all five images restored
       ([`ctrlram_knife.out`](../../scratchpad/ctrlram_knife.out)). probes/disk/omsx_session.py's
       DRV_TRAMP range follows the move. Docs: concepts/disk.md, memory-map.md, rom-layout.md.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** SHIFT and both CTRL halves shipped; the $F347 residual was settled 2026-10-20 as C-BIOS's own fill, kept (TIER 6).

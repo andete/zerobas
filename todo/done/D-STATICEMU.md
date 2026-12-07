@@ -1,4 +1,4 @@
-- [ ] 🔧 **D-STATICEMU — THE "STATIC" GATE TIER BOOTS EMULATORS: `kwsweep`, `kwtime` AND `kwram` SIT IN
+- [x] 🔧 **D-STATICEMU — THE "STATIC" GATE TIER BOOTS EMULATORS: `kwsweep`, `kwtime` AND `kwram` SIT IN
       `tools/run_gates.py`'s STATIC LIST AND COST ~26 OF ITS ~27 MINUTES (found 2026-10-07)**
       🎚️ APPARATUS — a gate tier whose cost contradicts its own definition.
       📏 The STATIC list's own header says a STATIC unit "reads tracked FILES; an
@@ -44,3 +44,4 @@
       does not need to. (~~LOOP RULE~~ RETIRED 2026-10-09: D-PINSTALE makes
       gates-fast run them itself when the ROM moved.) That commit's sheet was re-rendered from FULL's fresh pins
       (same ROM) and `tiers-md-check` re-run green alone.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** fixed 2026-10-08; the loop rule it spawned was retired 2026-10-09 (D-PINSTALE).

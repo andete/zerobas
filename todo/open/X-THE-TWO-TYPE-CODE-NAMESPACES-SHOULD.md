@@ -12,3 +12,4 @@
       🔁 **RULED (Joost, 2026-09-10): stays as classed** — not before TIERS 1–4 unless it
       blocks a keyword tier; still his call when it is picked.
       🤖 AUTONOMOUS — 🏗️ **RULED BY JOOST 2026-10-27**: *"Merge to reference codes"* (asked as the namespace item above; the scouting and pricing come first, then the merge).
+      (D-ITEMTRIAGE 2026-12-07: [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](../done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) merged here -- the same ruling, filed twice.)

@@ -1,4 +1,4 @@
-- [ ] 💰 **D-REREAD — REREAD EACH ROUTINE AGAINST ITS CONTRACT: 82 B FROM THE FIRST TEN
+- [x] 💰 **D-REREAD — REREAD EACH ROUTINE AGAINST ITS CONTRACT: 82 B FROM THE FIRST TEN
       (2026-10-30).**
       🎚️ BUDGET — ROM space toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — Joost noticed that the zerobas fixes he ported into C-BIOS
@@ -302,3 +302,4 @@
       (13 B; IX / CF across sub-ROM calls), DEFINT's verdict in A (7 B main; a tenant
       interface change), PLAY's P2-P4 / P6, mkf_back S2 / S3 / S6 / S7, ex_get (6 B, only into
       the $72D4 pad), E2 / E3 / HB-a..f.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** concluded 2026-11-03 at 60 B; the rest went to D-SUB2RETIRE.

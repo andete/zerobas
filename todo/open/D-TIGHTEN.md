@@ -7,6 +7,10 @@
       1. D-STARTUPREAD -- read at the start of every session.
       2. D-COMMENTSTYLE -- every source file opened, every task; biggest files first (disk/kernel.asm);
          D-FILESIZE in the same pass -- a file is cleaned, then split under 1,000 lines.
+         🧭 JOOST 2026-12-07: "do 2, but only on disk/kernel.asm as another test" -- done (D-FILESIZE). The comment
+         pass on further files waits for his verdict on that test; what needs no comment pass goes on (the
+         1,000-line ratchet; kwsweep's row table moved out, 2026-12-07). basic/sysvars.inc, next by size, is 79 %
+         comment lines: its comment pass comes first, so it waits too.
       3. D-DOCSREF -- spec pages are read whenever their feature is worked on.
       4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
       5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts.

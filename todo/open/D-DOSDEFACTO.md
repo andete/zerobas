@@ -28,3 +28,4 @@
         drive's FAT, which is what the published contract promises (the CF-3300's separate B: buffer at $DF94 is step 3
         S4's, D-COPYSLOW). IX by the drive fat_mount selected. ~10-14 B, and the region in front of $7F7C has 0 B free
         (2026-12-03): room first (one more routine out, or a carve).
+      (D-ITEMTRIAGE 2026-12-07: [D-ALLOCIXIY](../done/D-ALLOCIXIY.md) merged here -- points (3) / (4) above are the same gap.)

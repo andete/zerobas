@@ -1,4 +1,4 @@
-- [ ] 🔴 **A FILED *FACE* ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING
+- [x] 🔴 **A FILED *FACE* ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING
       DETECTS THAT.** Found three times on 2026-09-04, each by hand while picking
       the item up:
       • the NAME rows — entry and the corrected comment in `basic/files.asm` both
@@ -200,3 +200,4 @@
       **exactly rc=2** and the row NAMED, each followed by a restore control that
       requires the drift report to be GONE. The design question this entry opened
       on 2026-09-04 is closed.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** both halves done (D-DEFERPIN; D-FACEPIN batch 5, b9384f419); the item's own tail says the design question is closed.

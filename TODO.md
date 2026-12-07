@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (236)
+## Open (225)
 
 ### TIER 1 (21)
 
@@ -63,7 +63,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — WHERE A PLAIN STATEMENT'S TIME GOES: FIVE MEASURED LEVERS (filed 2026-10-20 from a host profile)** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's KEYWORD-ALONE TIME WENT 0.78× → 1.1× THE VG-8020's IN 11 DAYS, AND IT HAS NO DISK REFER...** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (106)
+### TIER 6 (103)
 
 - [ ] **fp_mul WITH AN INVALID BCD DIGIT (> 9): THE NEW LOOP'S LEFTMOST CELL CAN DIFFER FROM THE OLD ONE (D-FPMULBC...** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **A TYPE MISMATCH IS RAISED AT A DIFFERENT POINT OF THE EXPRESSION THAN ON THE VG-8020, IN BOTH DIRECTIONS (D...** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
@@ -118,7 +118,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **`ON ERROR GOTO A` IS `ON ERROR GOTO 0` ON THE VG-8020; ZEROBAS SAYS SYNTAX ERROR (D-ONERRVAR, found 2026-11...** -> [D-ONERRVAR](todo/open/D-ONERRVAR.md) <!-- item:open/D-ONERRVAR -->
 - [ ] **A VARIABLE'S ENTRY IS [name0][name1][type][value] ON ZEROBAS, [type][name0][name1][value] ON THE VG-8020 (D...** -> [D-VARLAYOUT](todo/open/D-VARLAYOUT.md) <!-- item:open/D-VARLAYOUT -->
 - [ ] **`VAL`'S DECIMAL EXPONENT AT ITS 8-BIT EDGES: THE VG-8020 WRAPS PAST 255 DIGITS AND KEEPS THE DIGITS OF A ZE...** -> [D-VALEXP](todo/open/D-VALEXP.md) <!-- item:open/D-VALEXP -->
-- [ ] **D-SETREGSCBIOS — SETTXT / SETT32 / SETGRP / SETMLT RETURN C-BIOS'S LEFTOVER REGISTERS SINCE THE REBASE** -> [D-SETREGSCBIOS](todo/open/D-SETREGSCBIOS.md) <!-- item:open/D-SETREGSCBIOS -->
 - [ ] **D-VCBLAYOUT — PLAY'S VOICE-BLOCK BYTES: ZEROBAS'S OWN LAYOUT, NOT THE REFERENCE'S** -> [D-VCBLAYOUT](todo/open/D-VCBLAYOUT.md) <!-- item:open/D-VCBLAYOUT -->
 - [ ] **D-INITIORACE — A FRAME INTERRUPT PENDING AT INITIO'S ENTRY PLAYS A STALE QUEUED NOTE ON THE REFERENCES; ZER...** -> [D-INITIORACE](todo/open/D-INITIORACE.md) <!-- item:open/D-INITIORACE -->
 - [ ] **D-CALSLTIY — IY IN A CALLF TARGET (AND IN A TARGET IN AN EXPANDED SLOT) DIFFERS FROM THE REFERENCES'** -> [D-CALSLTIY](todo/open/D-CALSLTIY.md) <!-- item:open/D-CALSLTIY -->
@@ -130,7 +129,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-WRZEREXT — WRZER PAST 16 KB LEAVES +12 0 AND RR'S LOW BYTE IN +32; THE REFERENCES SPLIT RR INTO EXTENT AN...** -> [D-WRZEREXT](todo/open/D-WRZEREXT.md) <!-- item:open/D-WRZEREXT -->
 - [ ] **D-WRBLKGAP — WRBLK PAST THE END: THE NEW-CLUSTER SECTOR IT WRITES INTO KEEPS THE DISK'S BYTES; BOTH REFEREN...** -> [D-WRBLKGAP](todo/open/D-WRBLKGAP.md) <!-- item:open/D-WRBLKGAP -->
 - [ ] **D-F37DCONHOLD — CONST THROUGH $F37D LEAVES THE KEY IN THE BIOS BUFFER; THE REFERENCES MOVE IT INTO THE DOS'...** -> [D-F37DCONHOLD](todo/open/D-F37DCONHOLD.md) <!-- item:open/D-F37DCONHOLD -->
-- [ ] **D-ALLOCIXIY — ALLOC THROUGH $F37D LEAVES IX / IY; THE REFERENCES RETURN THE DPB AND FAT-BUFFER ADDRESSES** -> [D-ALLOCIXIY](todo/open/D-ALLOCIXIY.md) <!-- item:open/D-ALLOCIXIY -->
 - [ ] **D-F37DDTA — THE DTA CELL STARTS AT $0080 AND DSKRST DOES NOT RESET IT; THE REFERENCES: $0000, AND DSKRST ->...** -> [D-F37DDTA](todo/open/D-F37DDTA.md) <!-- item:open/D-F37DDTA -->
 - [ ] **D-F37DREGS — THE $F37D BDOS RETURNS OTHER WORKING REGISTERS THAN BOTH REFERENCES** -> [D-F37DREGS](todo/open/D-F37DREGS.md) <!-- item:open/D-F37DREGS -->
 - [ ] **D-F37DSETDTAA — $F37D SETDTA RETURNS A = $E1 (THE REFERENCES $08), AND THE INTERRUPT STATE AFTER A CALL DIF...** -> [D-F37DSETDTAA](todo/open/D-F37DSETDTAA.md) <!-- item:open/D-F37DSETDTAA -->
@@ -170,15 +168,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **DATA DISK AT POWER-ON, MSX-DOS DISK INSERTED LATER: `CALL SYSTEM` RESTARTS DISK BASIC ON THE CF-3300 (banne...** -> [D-SYSLATE](todo/open/D-SYSLATE.md) <!-- item:open/D-SYSLATE -->
 - [ ] **THREE TAPE CASES NOBODY COMPARED (D-TAPEQ3, found 2026-10-09 by the cassette concept page).** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE (D-DSKIBCOPY, found 2026-10-27 by D-D...** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
-- [ ] **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE RAM (D-BOOTKEYS, raised by Joost...** -> [D-BOOTKEYS](todo/open/D-BOOTKEYS.md) <!-- item:open/D-BOOTKEYS -->
 
-### APPARATUS (44)
+### APPARATUS (41)
 
 - [ ] **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost 2026-11-01: "I have...** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found 2026-10-06 by S10.B increm...** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
 - [ ] **`refcache-check` GOES RED ON THE CALENDAR, AND THE RETRY ARM CALLS IT "REAL".** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **ANY BATTERY OR KNIFE SCORE TAKEN 2026-08-30 EVENING .. 2026-08-31 04:30 IS SUSPECT — THE HOST WAS ASLEEP UN...** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
-- [ ] **A FILED FACE ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING DETECTS THAT.** -> [X-A-FILED-FACE-ROTS-WITHOUT-THE](todo/open/X-A-FILED-FACE-ROTS-WITHOUT-THE.md) <!-- item:open/X-A-FILED-FACE-ROTS-WITHOUT-THE -->
 - [ ] **SEVEN FILED PROBES PRINT DIVERGENCES AND EXIT 0.** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
 - [ ] **A HAND-WRITTEN ERROR-MESSAGE ALPHABET IS A BLIND SPOT, AND 19 PROBES CARRY ONE.** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
 - [ ] **122 HARDCODED `/tmp/...` LITERALS ARE OUTSIDE THE TEMP ROOT** -> [X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](todo/open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md) <!-- item:open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE -->
@@ -205,8 +201,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-READONLYINPUTS — THE HARNESS MOUNTS A PER-RUN COPY OF EVERY DISK / TAPE IMAGE; A CHECK CATCHES AN INPUT T...** -> [D-READONLYINPUTS](todo/open/D-READONLYINPUTS.md) <!-- item:open/D-READONLYINPUTS -->
 - [ ] **omsx_repl: a typed line whose CHUNK ends on `\` breaks the Tcl** -> [X-OMSX-REPL-A-TYPED-LINE-WHOSE](todo/open/X-OMSX-REPL-A-TYPED-LINE-WHOSE.md) <!-- item:open/X-OMSX-REPL-A-TYPED-LINE-WHOSE -->
 - [ ] **lptout_upframes: two VG-8020 readings of the same bytes disagree** -> [X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS](todo/open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS.md) <!-- item:open/X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS -->
-- [ ] **D-STATICEMU — THE "STATIC" GATE TIER BOOTS EMULATORS: `kwsweep`, `kwtime` AND `kwram` SIT IN `tools/run_gat...** -> [D-STATICEMU](todo/open/D-STATICEMU.md) <!-- item:open/D-STATICEMU -->
-- [ ] **D-PINSTALE — gates-fast SHOULD RE-MEASURE THE KEYWORD SWEEPS WHEN THE ROM HAS MOVED SINCE THEIR PINS (filed...** -> [D-PINSTALE](todo/open/D-PINSTALE.md) <!-- item:open/D-PINSTALE -->
 - [ ] **D-CHANFORREF — kwsweep's `chanfor` HAS READ THE CF-3300'S FUNCTION-KEY BAR, NOT ITS VALUE, ON EVERY BATCH R...** -> [D-CHANFORREF](todo/open/D-CHANFORREF.md) <!-- item:open/D-CHANFORREF -->
 - [ ] **GATE_WT'S PRIVATE SHARE DOES NOT ISOLATE THE RTC: openMSX's SRAM (.cmos) goes to ~/.openMSX/persistent unle...** -> [D-GATEWTRTC](todo/open/D-GATEWTRTC.md) <!-- item:open/D-GATEWTRTC -->
 - [ ] **CLEAN ROOM: PROBES RECORD REFERENCE PC VALUES -- IN TRACKED OUTPUTS AND IN THE REFERENCE CACHE (D-REFPCAUDI...** -> [D-REFPCAUDIT](todo/open/D-REFPCAUDIT.md) <!-- item:open/D-REFPCAUDIT -->
@@ -219,9 +213,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **2-Tier2-c — regression.** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
 - [ ] **D-CASTAILROWS — THE TOKENISED TAPE READER'S FAILURE EXITS HAVE NO ROW** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### BUDGET (17)
+### BUDGET (15)
 
-- [ ] **D-REREAD — REREAD EACH ROUTINE AGAINST ITS CONTRACT: 82 B FROM THE FIRST TEN (2026-10-30).** -> [D-REREAD](todo/open/D-REREAD.md) <!-- item:open/D-REREAD -->
 - [ ] **D-ROMSIZE — BRING THE ROM FOOTPRINT TOWARD THE REFERENCE: ~2.2x ITS BASIC TODAY (Joost, 2026-10-14)** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
 - [ ] **D-P0CB — COLD STATEMENTS OUT OF MAIN INTO zerobas-sub2 PAGE 0, THROUGH A PAGE-0 CALL-BACK (Joost 2026-10-21...** -> [D-P0CB](todo/open/D-P0CB.md) <!-- item:open/D-P0CB -->
 - [ ] **D-TWOVARIANT — "BEST WITH SUB ROM" AND "GOOD WITHOUT SUB ROM" (Joost 2026-10-21, an idea, NOT a plan)** -> [D-TWOVARIANT](todo/open/D-TWOVARIANT.md) <!-- item:open/D-TWOVARIANT -->
@@ -231,7 +224,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN, FLAG-CHANGING CLASS STILL OPEN (20 B).** -> [D-PEEPHOLE](todo/open/D-PEEPHOLE.md) <!-- item:open/D-PEEPHOLE -->
 - [ ] **IXH/IXL/IYH/IYL: MEASURED** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
 - [ ] **A 2 B CARVE WITH ITS EVIDENCE ALREADY ATTACHED: `ems_typecheck`'s two `pop de` ARE PROVABLY UNNECESSARY.** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
-- [ ] **A 4 B DUP-SPAN THE D-ONLIST FIX CREATED, AND ITS OWN KNIFE FOUND IT.** -> [D-ONLIST](todo/open/D-ONLIST.md) <!-- item:open/D-ONLIST -->
 - [ ] **D-DISKCARVE -- TWO FIXES WAIT ON DISK-ROM BYTES THAT ARE NOT THERE (filed 2026-11-07)** -> [D-DISKCARVE](todo/open/D-DISKCARVE.md) <!-- item:open/D-DISKCARVE -->
 - [ ] **`clone_scout` prices LABEL-BLOCKS, so a routine split by an interior label is priced at a fraction of its c...** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
 - [ ] **The bare-`jp raise_error` carve family is worth ~2 B, and the reason is worth more than the bytes.** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
@@ -239,7 +231,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (20)
+### OTHER (17)
 
 - [ ] **D-COMMENTSTYLE — SOURCE COMMENTS SAY WHAT THE CODE DOES AND WHY, IN PLAIN PROSE; HISTORY LIVES ELSEWHERE** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -255,10 +247,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/open/D-TOOLSET.md) <!-- item:open/D-TOOLSET -->
 - [ ] **D-PUBLICTREE — A STRANGER FINDS THE PRODUCT FIRST: PRUNE scratchpad/, RENAME WHAT STAYS, TIDY THE TOP LEVEL** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — ALSO RUN THE DIFFERENTIALS AGAINST THE VG 8020/20 (filed 2026-10-13, Joost: "add testing aga...** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
-- [ ] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
-- [ ] **2-Tier2-a — DOS boot (steps 4–7).** -> [X-2-TIER2-A-DOS-BOOT-STEPS](todo/open/X-2-TIER2-A-DOS-BOOT-STEPS.md) <!-- item:open/X-2-TIER2-A-DOS-BOOT-STEPS -->
 - [ ] **2-Tier2-b — organic GETDPB.** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
-- [ ] **CONCEPT PAGES — HUMAN-FRONTING DOCS FOR WHAT IS NOT A KEYWORD (D-CONCEPTDOCS, Joost 2026-10-09).** -> [D-CONCEPTDOCS](todo/open/D-CONCEPTDOCS.md) <!-- item:open/D-CONCEPTDOCS -->
 - [ ] **STALE COMMENTS AND DOCS THE KEYWORD-PAGE AGENTS FOUND (D-PAGEDEBT, 2026-10-09).** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
 - [ ] **THE TWO TYPE-CODE NAMESPACES SHOULD PROBABLY BECOME ONE.** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 
@@ -274,8 +263,19 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **THE NEGATIVE-EXP DEVIATION IS WIDER THAN §12.9 RECORDED — and it is DELIBERATE, not a defect.** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (104)
+## Done (115)
 
+- [x] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
+- [x] **D-ALLOCIXIY — ALLOC THROUGH $F37D LEAVES IX / IY; THE REFERENCES RETURN THE DPB AND FAT-BUFFER ADDRESSES** -> [D-ALLOCIXIY](todo/done/D-ALLOCIXIY.md) <!-- item:done/D-ALLOCIXIY -->
+- [x] **A FILED FACE ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING DETECTS THAT.** -> [X-A-FILED-FACE-ROTS-WITHOUT-THE](todo/done/X-A-FILED-FACE-ROTS-WITHOUT-THE.md) <!-- item:done/X-A-FILED-FACE-ROTS-WITHOUT-THE -->
+- [x] **D-SETREGSCBIOS — SETTXT / SETT32 / SETGRP / SETMLT RETURN C-BIOS'S LEFTOVER REGISTERS SINCE THE REBASE** -> [D-SETREGSCBIOS](todo/done/D-SETREGSCBIOS.md) <!-- item:done/D-SETREGSCBIOS -->
+- [x] **2-Tier2-a — DOS boot (steps 4–7).** -> [X-2-TIER2-A-DOS-BOOT-STEPS](todo/done/X-2-TIER2-A-DOS-BOOT-STEPS.md) <!-- item:done/X-2-TIER2-A-DOS-BOOT-STEPS -->
+- [x] **D-STATICEMU — THE "STATIC" GATE TIER BOOTS EMULATORS: `kwsweep`, `kwtime` AND `kwram` SIT IN `tools/run_gat...** -> [D-STATICEMU](todo/done/D-STATICEMU.md) <!-- item:done/D-STATICEMU -->
+- [x] **D-REREAD — REREAD EACH ROUTINE AGAINST ITS CONTRACT: 82 B FROM THE FIRST TEN (2026-10-30).** -> [D-REREAD](todo/done/D-REREAD.md) <!-- item:done/D-REREAD -->
+- [x] **A 4 B DUP-SPAN THE D-ONLIST FIX CREATED, AND ITS OWN KNIFE FOUND IT.** -> [D-ONLIST](todo/done/D-ONLIST.md) <!-- item:done/D-ONLIST -->
+- [x] **D-PINSTALE — gates-fast SHOULD RE-MEASURE THE KEYWORD SWEEPS WHEN THE ROM HAS MOVED SINCE THEIR PINS (filed...** -> [D-PINSTALE](todo/done/D-PINSTALE.md) <!-- item:done/D-PINSTALE -->
+- [x] **SHIFT OR CTRL HELD AT BOOT — THE DISK ROM'S OWN BOOT OPTIONS FOR MORE FREE RAM (D-BOOTKEYS, raised by Joost...** -> [D-BOOTKEYS](todo/done/D-BOOTKEYS.md) <!-- item:done/D-BOOTKEYS -->
+- [x] **CONCEPT PAGES — HUMAN-FRONTING DOCS FOR WHAT IS NOT A KEYWORD (D-CONCEPTDOCS, Joost 2026-10-09).** -> [D-CONCEPTDOCS](todo/done/D-CONCEPTDOCS.md) <!-- item:done/D-CONCEPTDOCS -->
 - [x] **D-STARTUPREAD — Cut what every session reads first: LOOP-RESTART.md, the done archive, the agent's memory** -> [D-STARTUPREAD](todo/done/D-STARTUPREAD.md) <!-- item:done/D-STARTUPREAD -->
 - [x] **D-PROVSTALE — PROVENANCE LINES WHOSE FACTUAL PART IS NOW FALSE** -> [D-PROVSTALE](todo/done/D-PROVSTALE.md) <!-- item:done/D-PROVSTALE -->
 - [x] **D-HEADERS — EVERY SOURCE FILE'S HEADER DESCRIBES THE CODE AS IT IS NOW** -> [D-HEADERS](todo/done/D-HEADERS.md) <!-- item:done/D-HEADERS -->

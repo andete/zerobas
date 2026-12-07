@@ -1,0 +1,240 @@
+D-ITEMTRIAGE first pass, 2026-12-07: 236 open items, four Sonnet readers (read-only), every non-LIVE verdict
+re-checked against the item here. Items over ~30 lines were read head, tail and ruling lines only, so a LIVE
+verdict is the default where nothing concrete was found, not a confirmed reading. ACTION: closed / to Joost / kept.
+
+D-TEXTAF                                      OVERTAKEN    to Joost  Priced as not cheap and deliberately left unmatched under the item own rule; re-open only if a real program reads these registers.
+D-SETREGSCBIOS                                OVERTAKEN    closed    Joost told C-BIOS to skip the fix and zerobas dropped setregs-order.patch; the item itself says re-carry only if a program reads the registers.
+D-INIREGS                                     OVERTAKEN    to Joost  The item's own pricing (2026-11-20) decided to leave INIGRP/INIMLT's DE/HL unmatched as risk without a measured program behind it; closable as a won't
+X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE    NEEDS-JOOST  to Joost  Item asks whether the apparatus for CLOAD, CSAVE and INKEY$ attribution is worth building.
+X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD        NEEDS-JOOST  to Joost  Item is flagged as waiting on a retire/delete call, though the lean-cart blocker it names was dissolved by aliasing and S-FCH-2 landed, so the marker 
+X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE        NEEDS-JOOST  to Joost  The walk is done (123/109, not 6); whether throwaway knife runners should preflight at all is a scope call.
+D-VG8020-20                                   NEEDS-JOOST  to Joost  Starts only when Joost provides the VG 8020/20 BIOS ROM in openMSX systemroms; nothing is actionable until then.
+D-TWOVARIANT                                  NEEDS-JOOST  to Joost  An idea, not a plan; whether zerobas ever ships a with-sub-ROM and a without-sub-ROM variant is Joost's call.
+D-RECHOLE                                     NEEDS-JOOST  to Joost  Waiting on Joost to accept the divergence (zerobas fills a new record sector with spaces) or chase the CF-3300's stale-buffer history; recommendation 
+D-OWNCELLS                                    NEEDS-JOOST  to Joost  Waiting on Joost to choose how zerobas stops using bytes MSX1 leaves undefined (fewer cells, the references' mechanism, or a mix).
+X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE          DUPLICATE    closed    Same work (merge the DEFTBL and variable-chain string type codes into one namespace) with the same 2026-10-27 ruling as the other item, which is fulle
+D-KWPROVEN                                    DUPLICATE    kept      Its T2/T4/T5 row types are built, T3 is ruled, and the one rung left (T6) was split into D-KWPROVEN-2, which is the fuller live item.
+D-ALLOCIXIY                                   DUPLICATE    closed    ALLOC leaving IX/IY unset is covered, with a design and the CF-3300 addresses, by D-DOSDEFACTO items (3)/(4); D-DOSDEFACTO is the fuller one.
+X-A-FILED-FACE-ROTS-WITHOUT-THE               DONE         closed    Both halves are finished: deferrals pinned (D-DEFERPIN) and all 50 scored rows accounted for (44 pinned, 6 declined in writing), and the entry says th
+X-2-TIER2-A-DOS-BOOT-STEPS                    DONE         closed    The carried DOS-boot track is complete: MSX-DOS 1 boots to a visible A> on zerobas-disk (goal MET 2026-07-03), so this old blocked checklist is stale.
+D-STATICEMU                                   DONE         closed    The keyword sweeps left the STATIC gate tier and D-PINSTALE closed the follow-on stale-pin hazard; gates-fast went from ~55 min to 127 s.
+D-REREAD                                      DONE         closed    The item ends with a CONCLUDED banner: the main ROM is mined out and the remaining reread work moved to D-SUB2RETIRE.
+D-PINSTALE                                    DONE         closed    The item's own text records the fix as FIXED 2026-10-09, with a selftested sweeps_needed in tools/run_gates.py and an end-to-end measurement.
+D-ONLIST                                      DONE         closed    The deliverable (the widened pair-carve sweep) was built 2026-09-09; the item says the 4 B itself stays not-worth-taking and the found candidates are 
+D-CONCEPTDOCS                                 DONE         closed    The concept pages the item asked for exist under docs/concepts/ (editor, MSX-DOS, disk, cassette, memory map, errors, ROM layout, interrupts).
+D-BOOTKEYS                                    DONE         closed    Every face shipped (SHIFT, CTRL drive half, CTRL RAM half) and the only residual ( = C-BIOS's own fill) was settled as TIER 6 and kept; the item is op
+X-TWO-FAT-ERROR-GAPS-LEFT-BY                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-TOKENISED-LOAD-IS-5-8-THE                   LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THERE-IS-NO-SINGLE-RAM-MAP                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD         LIVE         kept      Merge of the two type-code namespaces is ruled (2026-10-27) but not built; this is the fuller of the duplicate pair.
+X-THE-SAY-SURFACE-IS-STILL-UN                 LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-RAW-BYTE-CLASS-BEYOND-THE               LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-NMS-1200-DISK-ROM-BEEPS                 LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER         LIVE         kept      Deliberate carve-out recorded as a standing note; the pending call only arises if Joost ever re-opens the carve-out, so no decision is currently waiti
+X-THE-INLINE-DECODED-FORM-IS-MEASURED         LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-HARNESS-S-WALL-TIME-HAS                 LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-BATTERY-IS-NOW-846-S                    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-THE-BARE-JP-RAISE-ERROR-CARVE               LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-STEP-9-RE-OPENED-WITH-AN                    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-STANDING-TIER-JOOST-2026-08-31              LIVE         kept      Standing instruction to review each statement verb by verb when the queue drains.
+X-STANDING-SEQUENCING-JOOST-2026-09-02        LIVE         kept      Standing sequencing ruling, partly superseded 2026-09-10 but still the working rule.
+X-STANDING-JOOST-2026-09-04-A                 LIVE         kept      Standing ruling kept open on purpose (stylistic oracle splits ship the VG-8020 value); not pickable work.
+X-STANDING-BUDGET-JOOST-2026-09-09            LIVE         kept      Standing ruling kept open on purpose so the loop keeps reading it; not pickable work.
+X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-SCREEN-3-LEAVES-UNUSED-VRAM-UNLIKE          LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-S-FLDARYMIX-IS-A-GATE-ROW                   LIVE         kept      Kept open only as a note to readers (do not fix s.fldarymix or K-FA1); nothing to do but it is deliberately visible.
+X-REFCACHE-CHECK-GOES-RED-ON-THE              LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY          LIVE         kept      Declined divergence kept open so its two pins stay cited and swept.
+X-OUTDLP-ON-A-NON-MSX-PRINTER                 LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-OMSX-REPL-A-TYPED-LINE-WHOSE                LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A           LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-LPTOUT-UPFRAMES-TWO-VG-8020-READINGS        LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-LOF-ACCEPTANCE-INTERMITTENT-ORACLE-DRIFT-TWO LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-JOOST-RULED-2026-09-17-EVERY                LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-IXH-IXL-IYH-IYL-MEASURED                    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-HOW-MUCH-OF-THE-311-BYTE                    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-ERR-VERIFY-AND-BRK-MSG-ARE                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-DEF-FN-S-KNIFE-ROSTER-IS                    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE     LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO          LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-CAPTURE-ON-A-DONE-SENTINEL                  LIVE         kept      Adoption and differentials are done but the item itself says the standing sentinel-vs-fixed gate over the real corpus remains.
+X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE              LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS          LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN            LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-AN-UNNAMED-OUTCOME-READS-AS-NO              LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-TRAILING-BLANK-AT-END-OF                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-SAY-ROW-WITH-NO-BRACKETS                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-RULE-WITNESSED-ONLY-BY-A                  LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-PROBE-WITH-AN-HONEST-RC                   LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-PLAY-ZEROES-THE-OTHER-VOICES              LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR    LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT          LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET       LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-BASIC-OUTPUT-FILE-AND-F37D                LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-A-2-B-CARVE-WITH-ITS                        LIVE         kept      Real remaining work is named in the item (unchecked or standing-open steps); no concrete evidence that it is finished or moot.
+X-2-TIER2-C-REGRESSION                        LIVE         kept      Unchecked step; disk_probe_provider_dosboot.py is not tracked and no commit shows the pin.
+X-2-TIER2-B-ORGANIC-GETDPB                    LIVE         kept      Unchecked step; no commit or file shows the $4016 trap on a real DOS command was done.
+X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE      LIVE         kept      De-escalated: convert the pinned literals opportunistically when touching each probe; the set is not empty.
+D-ZEROMUL                                     LIVE         kept      Filed bug, no fix commit; multiply on zeros still to be measured.
+D-ZEROLET                                     LIVE         kept      Filed bug, no fix commit.
+D-WRZEREXT                                    LIVE         kept      Split fixed 2026-12-03 but LEFT rounds 8-11 (cluster fields) remain.
+D-WRBLKGAP                                    LIVE         kept      Filed difference; the related D-BLKIOPERCALL closed without fixing the buffer-content rule.
+D-VCBLAYOUT                                   LIVE         kept      Waits for sub page 1 room; not done.
+D-VARLAYOUT                                   LIVE         kept      Filed layout difference, no fix commit.
+D-VALPCT                                      LIVE         kept      Filed bug, no fix commit.
+D-VALEXP                                      LIVE         kept      Filed bug at an exotic edge; no fix commit.
+D-TRSPEC                                      LIVE         kept      Pages largely done, small OPEN items (DSKRST cause, PCMREC details, second goldfish pass) remain.
+D-TRIGHALF                                    LIVE         kept      Joost ruled 2026-11-25 to copy the reference reduction; no fix commit yet.
+D-TRAPSVC                                     LIVE         kept      Conversion is done but a corpus blind spot of ~16 scratch files remains per the item end.
+D-TRANSZERO                                   LIVE         kept      Filed bug family, no fix commit.
+D-TOOLSET                                     LIVE         kept      Only the filing commit exists.
+D-TOOLINDEX                                   LIVE         kept      Only the filing commit exists.
+D-TODOTITLES                                  LIVE         kept      Only the filing commit exists; plan steps not done.
+D-TMORDER                                     LIVE         kept      Ten measured cases, including two that still differ; no closing commit for this item.
+D-TIGHTEN                                     LIVE         kept      Umbrella item that closes only when every rank is closed; ranks 1-8 still have open items.
+D-TIER5RAM                                    LIVE         kept      Standing definition of the RAM-usage tier with its measurement work ongoing.
+D-TESTSTRATEGY                                LIVE         kept      Joost said the whole-system pass is for later; only the quick fix shipped.
+D-TEMPD10                                     LIVE         kept      Mechanism measured and hazards written down, fix not built.
+D-TAPOUTEI                                    LIVE         kept      Measured and handed to C-BIOS; zerobas takes it with a later pin, not yet landed.
+D-TAPINBLK                                    LIVE         kept      Behaviour at block end and with no tape still differs; no fix.
+D-TAPEQ3                                      LIVE         kept      Three tape cases are still unmeasured (only the nested D-RECSLOW part is fixed).
+D-TAPEPHASE                                   LIVE         kept      Signal polarity difference still open; no phase-swap commit.
+D-TAPELOAD                                    LIVE         kept      Large tape-loading arc with open per-title sub-findings.
+D-TAPECORPUSNOISE                             LIVE         kept      Apparatus item: a timing-synchronised capture or per-title tolerance was proposed and not built.
+D-SYSLATE                                     LIVE         kept      Re-measured; the cold Disk BASIC restart path is still to be built.
+D-SYSBOOTERR                                  LIVE         kept      Boot-error retry loop behaviour still unmeasured and unmatched.
+D-SWAPNEW                                     LIVE         kept      Filed bug, no fix commit.
+D-SWAPCRLF                                    LIVE         kept      CR LF order fixed but BASIC prompt wait still draws no cursor (LEFT).
+D-SUITESWEEP                                  LIVE         kept      Steps 1 and 2a done, later steps and the D-DISKWINDOW sub-item remain open.
+D-STRPTRDAC                                   LIVE         kept      Audit of 181 STRPTR uses not started; only the PAINT scratch part was done under D-PAINTRAMCLASH.
+D-SQRZERO                                     LIVE         kept      Filed bug, no fix commit.
+D-SPRBASE0                                    LIVE         kept      ATRBAS / PATBAS in SCREEN 0 still unmeasured as to who writes them; only a doc cites it.
+D-SPACETOOL                                   LIVE         kept      Joost ruled 2026-12-07 to go with the placer; steps 2 and 3 and the placer milestones are in progress.
+D-SLACK                                       LIVE         kept      Filed difference in unwritten-record garbage; no fix commit.
+D-SINDIGITS                                   LIVE         kept      Filed bug with R-SIN-NEAR as acceptance; no fix commit.
+D-SESSIONS                                    LIVE         kept      Open sub-items remain (SAVE CAS: pause, 2400-baud high tone, more disk sessions).
+D-SELECTKEY                                   LIVE         kept      Statically checked fixed in the pin, but the item says to close it only after a measurement that has not been done.
+D-SECBUF                                      LIVE         kept      Measured and filed with steps (1)-(3) all still open.
+D-SDFSCR                                      LIVE         kept      MSX2 is on hold per Joost; work is not started and the item says it resumes when MSX2 comes off hold.
+D-SCRIPTCULL                                  LIVE         kept      Only the filing commit exists; D-TIGHTEN rank 6, waits on D-TOOLINDEX.
+D-SCANKSKIP                                   LIVE         kept      Filed from the C-BIOS port measurements; no fix commit.
+D-S16PREEXIST                                 LIVE         kept      Three differences listed as unbisected; no fix or closing commit.
+D-RUNT5NOISE                                  LIVE         kept      Apparatus noise in T5 ratios re-observed 2026-12-04 and not yet stabilised.
+D-RUNCONT                                     LIVE         kept      Filed bug, no fix commit; RUN to a missing line must drop the CONT point first.
+D-ROMSIZE                                     LIVE         kept      Long-running size arc with steps (2)-(4) still waiting on the main-ROM / no-sub-ROM goal.
+D-RNDZERO                                     LIVE         kept      Filed bug, no fix commit; RND state-0 result bytes still differ.
+D-RNDNEGZERO                                  LIVE         kept      Filed bug, no fix commit; RND sign-bit-zero handling still to do.
+D-REFUSALREGS                                 LIVE         kept      Parts (1), (2) and (4) are fixed, but (3) DSKFMT B on a protected disk is still open.
+D-REFPCAUDIT                                  LIVE         kept      Redaction of tracked outputs is done, but LEFT items (1) classify 92 probes, (2) purge the reference cache, (3) history rewrite (Joost call), (4) stat
+D-READONLYINPUTS                              LIVE         kept      Steps 1 and 2 are in (4f548284b), but own command lines, Tcl-prologue mounts and the omsx_run.py CLI remain.
+D-RAMATLAS                                    LIVE         kept      V1 shipped but next steps (drift rules, per-range CLASS) remain.
+D-PUBLICTREE                                  LIVE         kept      Ruled by Joost 2026-12-05, steps 1-4 not done.
+D-PROGLADDER                                  LIVE         kept      Standing integration-test ladder; findings keep coming.
+D-PLAYLONGTIME                                LIVE         kept      Measure-first step not done.
+D-PHYDIOREGS                                  LIVE         kept      Not fixed: D-PHYDIOPAST's closure names C/DE/HL differences as left to this item.
+D-PHYDIOGEOM                                  LIVE         kept      No fix commit; $FF disk track count still differs.
+D-PHYDIOB0                                    LIVE         kept      Not fixed: the B 0 case D04 remains (D-PHYDIOPAST's closure names it as left to this item).
+D-PEEPHOLE                                    LIVE         kept      Flag-changing class (20 B) still open.
+D-PAGEDEBT                                    LIVE         kept      List of stale comments/docs with no completion marker.
+D-PAGE2ISLAND                                 LIVE         kept      Parked by Joost (2026-10-11), no candidate; stays open until he reopens it.
+D-P0CB                                        LIVE         kept      Ongoing budget campaign with next slice named.
+D-ONERRVAR                                    LIVE         kept      Filed difference with no fix commit.
+D-NOMEDIAID                                   LIVE         kept      Fix and the 3-sector half still open.
+D-NGRAM                                       LIVE         kept      Three candidates left per its own title.
+D-NEXTFRAME                                   LIVE         kept      Filed difference with no fix commit.
+D-NEXTCREATE                                  LIVE         kept      Filed difference with no fix commit.
+D-MSX2STAGE                                   LIVE         kept      Design step first, not started; follows D-FOREIGNBASIC.
+D-MSX2SPEC                                    LIVE         kept      Spec campaign; D-TRSPEC is next and open.
+D-MSX1ON2                                     LIVE         kept      General re-measuring rule item still accumulating findings.
+D-MKNOPAREN                                   LIVE         kept      Filed difference with no fix commit.
+D-MAKESLIM                                    LIVE         kept      Filed 2026-12-05, no work started.
+D-MAIN7D31                                    LIVE         kept      Pins at $7D31 and $4173 not yet built.
+D-LOOPPROF                                    LIVE         kept      Five levers, the % loop's gap still needs a design.
+D-LONGRUN                                     LIVE         kept      Carve inventory with live candidates.
+D-LOADCLOSE                                   LIVE         kept      Measured but the close-all fix and its order question are open.
+D-KWTRATCHET                                  LIVE         kept      Design only; no tracked per-row baseline exists.
+D-KWTIMESYMRACE                               LIVE         kept      Fix (lazy TAPE_PROGRAM) not done; kwsweep still builds it at module level.
+D-KWSPEC                                      LIVE         kept      Region-by-region spec campaign still in progress (region 7 goldfish pass, region 8 next).
+D-KWPROVEN-2                                  LIVE         kept      T6 row type shipped but per-keyword enumeration is still being built.
+D-KNIFEROWS                                   LIVE         kept      Only callsystem_knives.py got the incomplete-run refusal; the other harnesses still lack it.
+D-KERNELTOPIC                                 LIVE         kept      Plan filed 2026-12-07; no topic regrouped yet.
+D-ITEMTRIAGE                                  LIVE         kept      This triage pass itself is the work in progress.
+D-INTNEGTYPE                                  LIVE         kept      Filed difference with no fix commit.
+D-INITIORACE                                  LIVE         kept      First step (a measuring row on INITIO.md) not done.
+D-INITEDGES                                   LIVE         kept      Parts 1 and 2 landed; the key-row/CRTCNT/margins part is parked by Joost but remains.
+D-GRPPRTSETC                                  LIVE         kept      Re-measure then fix the page; no follow-up commit.
+D-GOSUBT5                                     LIVE         kept      Its measuring steps (1)-(3) are unchecked.
+D-GOSUBFRAME                                  LIVE         kept      Filed difference with no fix commit.
+D-GETDPBMEDIA                                 LIVE         kept      No fix commit; media-byte table not built.
+D-GATEWTRTC                                   LIVE         kept      Only filed; gate_wt.py does not set OPENMSX_HOME.
+D-FSIZERS                                     LIVE         kept      FSIZE half fixed, WRZER's half is not separated and still needs a new XBBLK case.
+D-FPMULBCD                                    LIVE         kept      Measure-first step not done.
+D-FORSTEP0                                    LIVE         kept      Filed difference with no fix commit.
+D-FORINTLIM                                   LIVE         kept      Filed difference with no fix commit.
+D-FOREIGNCHAN                                 LIVE         kept      Measure-and-price item; move 4 and the bl_sp/LF-blank rows remain.
+D-FOREIGNBASIC                                LIVE         kept      Tier 1 campaign with open/known items listed (AUTOEXEC.BAS, CALL SYSTEM ABI rows).
+D-FORCOMMA                                    LIVE         kept      Filed difference with no fix commit.
+D-FMTKEYS                                     LIVE         kept      Measured, but its three steps (flush question, re-ask keys, fmt_dlg fix) are all unchecked.
+D-FMTERR                                      LIVE         kept      No work done; FORMAT's error paths are unmeasured.
+D-FILESIZE                                    LIVE         kept      Ratchet and disk/kernel.asm are done but the item closes only when the ratchet list is empty; many files remain.
+D-FCBSHAPE                                    LIVE         kept      The RAM half is done but the moving position byte (+6) tail is still listed as left.
+D-FCBEXTENT                                   LIVE         kept      FOPEN's half is fixed but the item says WRSEQ past the end (gap fill, disk-full answer) is LEFT.
+D-F37DTERMLINE                                LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F37DSETDTAA                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F37DREGS                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F37DNODISK                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F37DDTA                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F37DCONHOLD                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-F371VEC                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ENDCLOSE                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DUPSPAN2                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DSKISECT                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DSKIBCOPY                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DSKFMTREGS                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DSKCHGTIME                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DSKCHGREGS                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DRVBIMAGE                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DPBMOVE                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DOSSTANDIN                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DOSDEFACTO                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DOCSREF                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DOCLINKS                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DISKRUN                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DISKFNTYPE                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DISKCONTRACT                                LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DISKCARVE                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DELNOLINE                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DEFERRSTUDY                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-DEADSEED                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CSNGOVERUSR                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-COPYSLOWCLEAN                               LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CONVZERO                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-COMMENTSTYLE                                LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CLOADREAD                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CHRGTRTOK                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CHRGTRSKIP                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CHANFORREF                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CBIOSMSX2FIX                                LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CBIOS033PIN                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CASTAILROWS                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CARTCLAIM                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-CALSLTIY                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-C032TEXT                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-C032INPUT                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-C032GFX                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BRIDGEIX                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BOTTOMIGN                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BOOTCELLS                                   LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BIOSSCRATCH                                 LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BD2FRAGILE                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BASICPUB                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-BADCLUSTER                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ATLASIRQ                                    LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ASMWARN                                     LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ASCTAPESPD                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ARGTYPEORDER                                LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-AMPGAP                                      LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.
+D-ABSINTEDGE                                  LIVE         kept      No evidence in the item or git that the remaining work is finished, moot or duplicated.

@@ -1779,7 +1779,7 @@ from evidence already in this file or in a gate that runs on every build**: a
 residual gets closed by a slice aiming at something else, and nothing re-reads the
 list. **When a slice lands, grep this list for what it just shipped.**
 
-<!-- TODO.md@12f23e9d:2471-2471 (heading of the block whose ruling went to todo/open/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) -->
+<!-- TODO.md@12f23e9d:2471-2471 (heading of the block whose ruling went to todo/done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) -->
 **Apparatus / gate limits (each is a stated limit, not a filed defect)**
 
 <!-- TODO.md@12f23e9d:2487-2490 -->
@@ -1850,10 +1850,10 @@ real Philips VG-8020. The in-RAM halves of these verbs now also carry a fast
 emulator-free regression (`make unit-test`: `test_tokenise`/`test_field`/
 `test_printusing`); the sector-moving halves stay in the openMSX probes.
 
-<!-- TODO.md@12f23e9d:2556-2556 (rest of a block whose ruling went to todo/open/X-2-TIER2-A-DOS-BOOT-STEPS.md) -->
+<!-- TODO.md@12f23e9d:2556-2556 (rest of a block whose ruling went to todo/done/X-2-TIER2-A-DOS-BOOT-STEPS.md) -->
 **Explicitly carried / deferred (not part of "complete"):**
 
-<!-- TODO.md@12f23e9d:2566-2571 (rest of a block whose ruling went to todo/open/X-2-TIER2-A-DOS-BOOT-STEPS.md) -->
+<!-- TODO.md@12f23e9d:2566-2571 (rest of a block whose ruling went to todo/done/X-2-TIER2-A-DOS-BOOT-STEPS.md) -->
 - **`DSKI$` / `DSKO$`** — investigated, **deferred to Phase 3** (obscure CF-3300
   semantics + needs the Phase-3 string heap; see the item below).
 - **`MKS$`/`MKD$`/`CVS`/`CVD`** (random-access float conversions) and the float-only

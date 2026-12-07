@@ -1,4 +1,4 @@
-- [ ] 📚 **CONCEPT PAGES — HUMAN-FRONTING DOCS FOR WHAT IS NOT A KEYWORD (D-CONCEPTDOCS,
+- [x] 📚 **CONCEPT PAGES — HUMAN-FRONTING DOCS FOR WHAT IS NOT A KEYWORD (D-CONCEPTDOCS,
       Joost 2026-10-09).**
       🎚️ OTHER — docs, after the keyword-page rollout (his words: "after the keyword
       rollout is fine")
@@ -17,3 +17,4 @@
       behaviour, example where one fits, differences, what we found); no speed
       figures. The trigger is not a tier level: write a concept page once it has
       no open TIER 1–3 item.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** every candidate page is written (docs/concepts/: screen editor, MSX-DOS, disk, cassette, memory map, errors, ROM layout, interrupts and traps); a new concept page is filed as its own item.

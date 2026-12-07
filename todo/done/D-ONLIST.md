@@ -1,4 +1,4 @@
-- [ ] 💰 **A 4 B DUP-SPAN THE D-ONLIST FIX CREATED, AND ITS OWN KNIFE FOUND
+- [x] 💰 **A 4 B DUP-SPAN THE D-ONLIST FIX CREATED, AND ITS OWN KNIFE FOUND
       IT.** Filed 2026-08-26. `esn_notlineno`'s discriminator
       (`dec de / ld a,d / or e / jr …`) is **byte-identical to `esn_p1`'s own
       countdown test** four instructions above it — the K-OL2 anchor guard
@@ -52,3 +52,4 @@
       🎚️ BUDGET — 4 B dup-span
       🤖 AUTONOMOUS — the sweep is the deliverable and the 4 B this item filed
       stays not-worth-taking. The candidates it found are the follow-on.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its deliverable, the widened pair-carve sweep, is built (scratchpad/pair_carve_scout.py); its own 4 B stays not worth taking, as the item says.

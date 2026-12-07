@@ -1,4 +1,4 @@
-- [ ] 🔧 **D-PINSTALE — gates-fast SHOULD RE-MEASURE THE KEYWORD SWEEPS WHEN THE ROM HAS MOVED SINCE THEIR PINS
+- [x] 🔧 **D-PINSTALE — gates-fast SHOULD RE-MEASURE THE KEYWORD SWEEPS WHEN THE ROM HAS MOVED SINCE THEIR PINS
       (filed 2026-10-08 by D-STATICEMU's first ROM commit)**
       🎚️ APPARATUS — a manual loop step stands in for a check the tool can make.
       📏 D-STATICEMU took kwsweep / kwtime / kwram out of STATIC and keeps the last
@@ -19,3 +19,4 @@
       [`pinstale_fast2.out`](../../scratchpad/pinstale_fast2.out)): the first gates-fast
       found no stamp and ran the sweeps (1833 s, 48/48 green) and wrote it; the
       second, same ROM, skipped them (129 s, 45/45). 🔮 Predicted both: HIT.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** fixed 2026-10-09 (tools/run_gates.py sweeps_needed and build/sweeps-rom.txt).
