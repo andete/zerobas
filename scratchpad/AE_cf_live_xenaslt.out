@@ -1,6 +1,0 @@
-  live XENASLT_run4.out nodisk: xenaslt.asm 0.3 s, zerobas as committed
-  live XENASLT_run4d.out disk: xenaslt.asm 0.3 s, zerobas as committed
-  live XENASLT_run4c.out cf3300: xenaslt.asm 0.3 s, zerobas as committed
-  live XENASLT2_run5c.out cf3300: xenaslt2.asm 0.3 s, zerobas as committed
-OK   docs/bios/ENASLT.md: 8 rules, 0 failing on zerobas (live, 4 run file(s))
-===== spec-live: ALL PAGES AGREE =====

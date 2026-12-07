@@ -12,3 +12,17 @@
       (2) one library entry or one command-line tool per job, documented in the index; (3) new probes and knives
       are written against it -- a new script that repeats library setup is the thing to fix; (4) existing
       callers move over as they are touched (gradual).
+      Methods whose only home was a script D-SCRIPTCULL deleted (2026-12-08; read with `git show 5ef2571bc:<path>`):
+        - `scratchpad/fullclash_knife.py@5ef2571bc` -- the knife-runner skeleton: hash the ROMs around the cut, refuse a cut that was not built (also usrres_knife.py, drawclamp_knife_run.py) -- a probes/lib knife module.
+        - `scratchpad/namegate_blindness.py@5ef2571bc` -- mutation test that a pinned gate face goes red in both directions, incl. pin drift with the ROM asserted identical.
+        - `scratchpad/irqlat_probe.py@5ef2571bc` -- frame-interrupt latency, VDP IRQ rise to the Z80 accepting it, PCs named from .sym.
+        - `scratchpad/stackattr_probe.py@5ef2571bc` -- write watchpoint under the stack pointer recording the call chain at each new minimum SP.
+        - `scratchpad/dosbasic_trace.py@5ef2571bc` -- a slot-qualified PC trace mapped to the nearest label by bisecting the .sym.
+        - `scratchpad/prnflag_find.py@5ef2571bc` -- find an unknown RAM cell by snapshot diff minus idle noise (also verifycell_probe.py) -- extends tools/ram_atlas.py.
+        - `scratchpad/ramfree_e5ac.py@5ef2571bc` -- "is this RAM range free?": write watchpoint, scripted workload, control POKE -- extends ram_atlas / ram_map.
+        - `scratchpad/cb_aligncheck.py@5ef2571bc` -- label-aligned diff of two builds: every changed byte must be an operand pointing at a moved label.
+        - `scratchpad/layout_prize.py@5ef2571bc` -- histogram of jp target distances (which jp could become jr) -- extends carve_scout; uses scratchpad/ngram_sweep.py.
+        - `scratchpad/carve_legality_sweep.py@5ef2571bc` -- per-label / per-file evictability sweep -- extends carve_scout.
+        - `scratchpad/kwdrain_wavsplice.py@5ef2571bc` -- record a tape WAV, splice silence in, replay it on the reference (also kwdrain_wavlead2.py).
+        - `scratchpad/repoint_deadlinks.py@5ef2571bc` -- repoint markdown links whose target file no longer exists.
+        - `scratchpad/prose_pending_scan.py@5ef2571bc` -- find comments that still call something pending after it landed.

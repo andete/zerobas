@@ -1,7 +1,0 @@
-ours: National_CF-3300_ZEROBASDISK (omsx_session default)
-
-===== BDOSXW (build_bdosxw_disk.py) =====
-  PASS  BDOSXW capture 0x0274:0x5a: 0-byte-diff (all 17 allowlisted — D-WPFILE: the handler's calls on a protected disk (WRSEQ / FCLOSE extra on ours))
-
-===== BDOSX acceptance: 1/1 gated differentials converged (0 screen skipped) =====
-ALL CONVERGED — the BDOS surface still matches the stock oracle byte-for-byte.

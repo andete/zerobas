@@ -1,6 +1,0 @@
-  live XRDSLT_run5.out nodisk: xrdslt.asm 0.3 s, zerobas as committed
-  live XRDSLT_run5c.out cf3300: xrdslt.asm 0.3 s, zerobas as committed
-  live XRDSLT_run5d.out disk: xrdslt.asm 0.3 s, zerobas as committed
-  live XRDSLT2_run1c.out cf3300: xrdslt2.asm 0.3 s, zerobas as committed
-OK   docs/bios/WRSLT.md: 9 rules, 0 failing on zerobas (live, 4 run file(s))
-===== spec-live: ALL PAGES AGREE =====

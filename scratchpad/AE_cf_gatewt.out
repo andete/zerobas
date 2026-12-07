@@ -1,6 +1,0 @@
-GATEWT 3b64ff46: worktree /Users/joost/projects/zerobas-gate, tier docs
---- build + repack: make -s repack-machine test-dsk
---- build + repack: rc=0 (5 s)
---- gate DOCS: python3 tools/run_gates.py --docs
---- gate DOCS: rc=0 (60 s)
-GATEWT 3b64ff46 GREEN

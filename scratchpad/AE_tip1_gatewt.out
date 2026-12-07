@@ -1,7 +1,0 @@
-GATEWT 0c40d80b: worktree /Users/joost/projects/zerobas-gate, tier scoped
---- build + repack: make -s repack-machine test-dsk
---- build + repack: rc=0 (5 s)
-knives + tape corpus SKIPPED: the built ROMs and the knife / corpus harness are byte-identical to the last passing run (90858b69; D-GATEKNIFESKIP)
---- gate SCOPED: make -s gates-scoped
---- gate SCOPED: rc=2 (468 s)
-GATEWT 0c40d80b RED: gate (log /Users/joost/projects/zerobas/scratchpad/gate_wt/0c40d80b.log)

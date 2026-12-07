@@ -1,7 +1,0 @@
-KEPT    D#1 dir_ldm helper: -19 B $75A5-19
-KEPT    D#1 ff_secloop uses it: +14 B $75A5+14
-KEPT    D#1 fdcr_secloop uses it: +14 B $75A5+14
-KEPT    D#1 fdcr_full gone: +2 B $75A5+2
-TOTAL   +11 B; the $75A5 pad is now 37 B
-KEPT    B#2 wpe_adv -> wpe_walk: +9 B $75A5+9
-TOTAL   +9 B; the $75A5 pad is now 46 B

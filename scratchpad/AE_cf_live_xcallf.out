@@ -1,6 +1,0 @@
-  live XCALSLT_run4.out nodisk: xcalslt.asm 0.3 s, zerobas CHANGED since the committed run
-  live XCALSLT_run4c.out cf3300: xcalslt.asm 0.3 s, zerobas CHANGED since the committed run
-  live XCALSLT_run4d.out disk: xcalslt.asm 0.3 s, zerobas CHANGED since the committed run
-FAIL docs/bios/CALLF.md: 8 rules, 1 failing on zerobas (live, 3 run file(s))
-     STALE PAGE R-CF-SP: the page lists it as a difference, but it holds on zerobas
-===== spec-live: DISAGREEMENT =====

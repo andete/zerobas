@@ -1,3 +1,0 @@
-nodisk PASS  TXTCEIL=$F380 HIMEM=$F380   want TXTCEIL = HIMEM = $F380
-disk   PASS  TXTCEIL=$E595 HIMEM=$DE77   want TXTCEIL = $E595, HIMEM below it
-ceiling gate: PASS

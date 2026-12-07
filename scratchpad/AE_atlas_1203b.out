@@ -1,9 +1,0 @@
-ZBND   plain    3480 addresses written in $D000-$FFFF
-ZBD    dos      9777 addresses written in $D000-$FFFF
-ZBD    basic    6173 addresses written in $D000-$FFFF
-wrote docs/ram-atlas.md: 719 rows over 8 runs
-  ZBND/plain: as measured (3480 addresses)
-  ZBD/dos: as measured (9777 addresses)
-  ZBD/basic: as measured (6173 addresses)
-wrote ../../../../tmp/zerobas/zbprobe_20166_immv3o5b/ram-atlas.md: 719 rows over 8 runs
-ram-atlas: the atlas describes this build
