@@ -72,6 +72,8 @@
         incompatible. (C) a pasmo fork -- only a STRICT mode is worth having (negative `ds` and overlapping `org` as hard
         errors; upstreamable), and even that can be a ~20-line check over the trace instead. (D) status quo + the step-3
         scout: keeps the moving labour.
+      - **Pro/con study, pasmo vs an assembler with a linker (2026-12-07):** [decision-assembler-linker.md](../../docs/decision-assembler-linker.md)
+        -- only WLA-DX places code around pins by itself; the study recommends design A.
       - **What a placer can NOT do:** create bytes. Step 1 says the disk ROM's whole free space is 65 B.
 
       🧭 **JOOST'S QUESTION -- EMBRACE THE PINS INSTEAD OF WORKING AROUND THEM? (for re-consideration)**
