@@ -90,6 +90,24 @@
         First placer milestone: the same measurement as step 2 with branch forms and adjacency in the loop -- how many
         of the 285 JP become JR, how many of the 169 unconditional links become fall-through, the JR / DJNZ broken, and
         the net bytes.
+      ✅ **FIRST PLACER MILESTONE DONE (2026-12-07):** [`space_place.py`](../../scratchpad/space_place.py), read-only, output
+        [`AE_space_place.out`](../../scratchpad/AE_space_place.out). It reuses step 2's cut; refuses unless its layout
+        function, given today's order and forms, reproduces every block address and branch target; and checks every
+        result with an independent verifier (every block once, fixed blocks and spans in place, each short branch in
+        reach, each dropped jump falling into its target, no bin overflow), itself knifed with a planted bad drop and
+        a planted out-of-reach JR. Kept together and frozen: 8 spans from `a - b` label differences (RAM templates,
+        table sizes) and 4 blocks a `label + n` operand points into. RESULTS (re-run, never quote):
+        - today's layout, branch forms only: +4 B (4 JP -> JR the hand sweeps left);
+        - **placing from scratch fails**: every movable block re-placed by affinity breaks ~370 JR and overflows by
+          ~250-315 B, with or without adjacency. Today's hand layout already holds the JR locality;
+        - **today's layout + one adjacency move at a time, each kept only if the whole ROM gets smaller** (moving a
+          bin's trailing blocks into the room a move frees, when the jumper's bin is full): 73 fall-throughs
+          (211 B), 9 JP -> JR, 31 JR -> JP, **net +189 B: 254 B free instead of 65**, largest hole 51 B. Greedy, so a
+          lower bound.
+        - ➡️ The placer must IMPROVE today's layout, not rebuild it: moves that pay, verified each time. That also
+          keeps every diff small and reviewable (and portable to C-BIOS).
+        - Not yet: consolidating the 254 B into fewer holes; the 41 moves that do not fit even with eviction; the
+          once-called bodies and `ret cc` rules (step 3).
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
         promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
         `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x

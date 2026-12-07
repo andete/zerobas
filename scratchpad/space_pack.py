@@ -66,7 +66,8 @@ def records():
     return recs, labels, incs, img
 
 
-def main():
+def cut():
+    """The step-2 cut: pins, pads and blocks, refused unless they reconcile to the image. Shared with space_place.py."""
     recs, labels, incs, img = records()
     pins = set()
     for f in incs:
@@ -75,11 +76,6 @@ def main():
             pins |= {int(x, 16) for x in PIN.findall(open(p, errors="replace").read())}
     pins = {p for p in pins if BASE <= p < TOP}
     anchors = sorted(pins | {BASE})
-    region_of = lambda a: max(i for i, x in enumerate(anchors) if x <= a)   # noqa: E731
-    label_at = {}
-    for a, ns in labels.items():
-        for n in ns:
-            label_at[n] = a
 
     # pads, then blocks
     pads, blocks, cur, prev = [], [], None, None
@@ -108,6 +104,16 @@ def main():
         sys.exit(f"REFUSING: blocks + pads = {used} B, image {len(img)} B -- the cut misread the trace")
     live = lambda a, n: max(0, min(a + n, DEAD[0]) - a) + max(0, a + n - max(a, DEAD[1]))   # noqa: E731
     padfree = sum(live(a, n) for a, n in pads)
+    return dict(recs=recs, labels=labels, pins=pins, anchors=anchors, blocks=blocks, pads=pads, img=img,
+                padfree=padfree, live=live, used=used)
+
+
+def main():
+    c = cut()
+    recs, labels, pins, anchors, blocks, pads, img, padfree, live, used = (
+        c[k] for k in ("recs", "labels", "pins", "anchors", "blocks", "pads", "img", "padfree", "live", "used"))
+    deadb = DEAD[1] - DEAD[0]
+    region_of = lambda a: max(i for i, x in enumerate(anchors) if x <= a)   # noqa: E731
     print(f"disk ROM: {len(anchors) - 1} pins + $4000, {len(blocks)} blocks, {len(pads)} pads, "
           f"{padfree} B free (dead window {deadb} B excluded); reconciles to {used} B")
 

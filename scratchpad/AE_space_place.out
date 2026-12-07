@@ -1,0 +1,10 @@
+model: 720 blocks, 71 fixed, 8 spans (25 blocks, branches frozen); 71 bins; branches inside the ROM: DJNZ 54, JP 203, JP cc 88, JR 146, JR cc 548
+`label + n` operands point into 4 blocks; their branch forms are frozen
+instrument check: today's order and forms reproduce all 720 block addresses and every branch target; 65 B free today
+0. today's layout, branch forms only: FITS; fall-through drops 0 (0 B); JP -> JR 4; JR -> JP 0; DJNZ -> DEC B / JP NZ 0; net +4 B saved; free 69 B, largest hole 9 B
+3. 4 passes; last pass: does not fit, even evicting 41; target fixed, in a span, or already joined 43; jumper already joined 76; overflows after branch forms 3; no net gain (broken JR cost more) 4; joined in all 73
+3. today's layout + adjacency moves that pay: FITS; fall-through drops 73 (211 B); JP -> JR 9; JR -> JP 31; DJNZ -> DEC B / JP NZ 0; net +189 B saved; free 254 B, largest hole 51 B
+1. placement, no adjacency: VERIFY FAILED: 28: ['bin at $4025 overflows by 1 B', 'bin at $402D overflows by 21 B', 'bin at $423B overflows by 2 B', 'bin at $4257 overflows by 7 B', 'bin at $436C overflows by 2 B']
+1. placement, no adjacency: OVERFLOWS 315 B; fall-through drops 0 (0 B); JP -> JR 7; JR -> JP 374; DJNZ -> DEC B / JP NZ 4; net -375 B saved; free -310 B, largest hole 1 B
+2. adjacency + placement: VERIFY FAILED: 28: ['bin at $4025 overflows by 1 B', 'bin at $402D overflows by 1 B', 'bin at $41FD overflows by 2 B', 'bin at $4257 overflows by 5 B', 'bin at $436C overflows by 1 B']
+2. adjacency + placement: OVERFLOWS 247 B; fall-through drops 99 (289 B); JP -> JR 5; JR -> JP 358; DJNZ -> DEC B / JP NZ 4; net -72 B saved; free -7 B, largest hole 229 B
