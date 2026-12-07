@@ -1,0 +1,6 @@
+disk ROM: 65 pins + $4000, 720 blocks, 29 pads, 65 B free (dead window 64 B excluded); reconciles to 16384 B
+clusters: 518 (402 JR / DJNZ edges between blocks); fixed 70 (66 holds a pinned block, 3 spans two regions, 1 page-sensitive); movable 448, 15425 B, largest 256 B
+gaps between fixed blocks: 67, 15490 B; minus movable code = 65 B (must equal the free pads: OK)
+A. largest free pad today: 9 B; after packing, the largest contiguous hole: 51 B at $5476 (FFD, a lower bound; the upper bound is 65 B, all free room in one gap)
+B. veneers at pins: body at the pin already 17; veneer to another pin 9; body larger than the room at the pin 22; CANDIDATE 15; body is fallen into (mid-block) 2
+   placed 15 bodies at their pins (saving 45 B); the remaining movable code still packs: 110 B free

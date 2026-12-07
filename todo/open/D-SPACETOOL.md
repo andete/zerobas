@@ -29,6 +29,8 @@
       📏 **THE PIN MEASUREMENT (2026-12-05, the first instruction at each pinned address, same trace):** disk 72 pins hit:
         **50 are a bare `jp` veneer** to a body elsewhere, 21 start real code, 1 data; main 16: 7 veneers, 7 code, 2 data;
         sub 11: 1 veneer, 1 jr, 7 code, 2 data. Each veneer is 3 B and the region after it hosts UNRELATED code.
+        ⚠️ **CORRECTED 2026-12-07 (step 2):** the disk count read pins from every file under disk/ and basic/; 7 of
+        the 72 come from BASIC files the disk build does not include. The disk ROM has **65 pins**, 48 of them veneers.
 
       ➡️ **STEP 2 (an experiment, no committed build change): PACK THE DISK ROM.** Using the step-1 trace: cut the image
         into BLOCKS (maximal code runs with no fall-through in or out -- `_is_terminator`, as the dup-span tooling already
@@ -37,6 +39,19 @@
         veneers could be replaced by the body itself at its pin (its head fits before the next pin, or a head + tail
         jump still saves bytes). Output a number, not a source change. If the number is small, carving is the only lever
         and step 3's scout comes first.
+      ✅ **STEP 2 DONE (2026-12-07):** [`space_pack.py`](../../scratchpad/space_pack.py), read-only, output
+        [`AE_space_pack.out`](../../scratchpad/AE_space_pack.out); it refuses unless the cut reconciles to the image byte for
+        byte and the gaps minus movable code equal the free pads. RESULTS (re-run, never quote):
+        - 720 blocks in 518 clusters (402 JR / DJNZ edges join blocks; a cluster moves whole, in order). 70 clusters
+          are fixed (they hold a pinned block, span two regions, or hold fmt_off); 448 movable, 15425 B.
+        - **Placement works:** every movable cluster packs back into the gaps between the fixed blocks.
+        - **Consolidation:** today's largest pad is 9 B; after packing, one hole of at least 51 B (first-fit-decreasing;
+          at most 65 B, all free room).
+        - **Veneers:** of 48, 15 bodies fit at their pin (BDOS bodies: open, close, create, CONIN, CONOUT, the dates,
+          ...), saving 45 B, and the rest still packs (110 B free). 22 bodies are larger than the room at their pin,
+          9 veneers jump to another pin, 2 bodies are fallen into.
+        - ➡️ The gain in bytes is small (about 110 B, one contiguous hole); the placer's value is the labour and topic
+          order. JP -> JR after a repack is not measured (it needs design A's fixpoint loop).
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
         promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
         `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x
