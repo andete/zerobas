@@ -154,7 +154,9 @@ def knife_key(wt: str) -> str:
         raise SystemExit("FAIL: knife_key: no built ROM in the worktree -- refusing to key a skip "
                          "on an empty build")
     h = hashlib.sha256()
-    for f in files + [os.path.join(wt, x) for x in KNIFE_HARNESS]:
+    harness = [os.path.join(wt, x) for x in KNIFE_HARNESS]
+    harness += sorted(glob.glob(os.path.join(wt, "probes", "basic", "kwsweep_rows_*.py")))   # the sweep's rows
+    for f in files + harness:
         h.update(os.path.relpath(f, wt).encode() + b"\0")
         h.update(open(f, "rb").read())
     return h.hexdigest()

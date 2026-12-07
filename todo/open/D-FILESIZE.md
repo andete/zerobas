@@ -21,4 +21,8 @@
            FSIZE/WRBLK/random-read section needs a second cut.
       ✅ disk/kernel.asm done 2026-12-07: 13 consecutive pieces (disk/kernel*.asm), comment pass on each, every ROM
          byte-identical; a topic index in disk/disk.asm. Regrouping by topic is D-KERNELTOPIC.
+      ✅ probes/basic/basic_probe_kwsweep.py, step 1 of 2 (2026-12-07): the SWEEP table (1,000 literal rows) moved into
+         probes/basic/kwsweep_rows_1..6.py at its own section headers; the reassembled list equals the old one row for
+         row. The probe is at 1,814 lines; its code is the second cut. tools/gate_wt.py keys the knife skip on the
+         row files too.
       Close when the ratchet's list is empty.
