@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""docs/bios/index.md -- every MSX1 BIOS entry, its region, its contract level and its PAGE's spec
+"""Generate docs/bios/index.md: every MSX1 BIOS entry, its region, contract level and spec state.
+
+docs/bios/index.md -- every MSX1 BIOS entry, its region, its contract level and its PAGE's spec
 state (docs/spec-method.md: one page per call, docs/bios/<NAME>.md, which is both the user page
 and the specification).
 

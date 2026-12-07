@@ -4707,6 +4707,16 @@ kw-spec-index:
 kw-spec-index-check:
 	python3 tools/kw_spec_index.py --check
 
+# docs/tools.md -- every top-level tools/*.py: its docstring's first sentence and who runs it (make targets,
+# calling code). Generated from code, never from prose; the check also refuses a tool with no one-line
+# description. <1 s, read-only.
+tool-index:
+	python3 tools/tool_index.py --write
+
+tool-index-check:
+	python3 tools/tool_index.py --selftest
+	python3 tools/tool_index.py --check
+
 # docs/spec-method.md §3a: every page's EXECUTABLE RULES hold on the reference's own measured
 # cases, and each page's rendered rule tables match their rules file. Reads committed evidence only.
 # docs/spec-method.md §8 step 2 (2026-11-18): every BIOS spec page AS a gate. Re-runs each page's
@@ -4917,6 +4927,7 @@ clean:
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
+        tool-index tool-index-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 

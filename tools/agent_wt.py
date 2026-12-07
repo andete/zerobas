@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""agent_wt -- run anything in an ISOLATED zerobas: its own git worktree, its own openMSX home (machine configs,
+"""agent_wt -- run anything in an isolated zerobas: its own worktree, openMSX home and temp root.
+
+agent_wt -- run anything in an ISOLATED zerobas: its own git worktree, its own openMSX home (machine configs,
 settings, and PERSISTENT state -- the clock chip's battery memory, SRAM), its own temp root.
 
 Joost 2026-11-23: "having that isolation possible is interesting to have of its own, it means we can isolately run

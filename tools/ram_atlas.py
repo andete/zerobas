@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-RAMATLAS: a MEASURED atlas of high RAM ($D000-$FFFF) -- who writes each range, at which moment, on which
+"""A measured atlas of high RAM ($D000-$FFFF): who writes each range, when, and on which machine.
+
+D-RAMATLAS: a MEASURED atlas of high RAM ($D000-$FFFF) -- who writes each range, at which moment, on which
 machine -- rendered to docs/ram-atlas.md, so the knowledge every RAM decision rests on is a generated page and not a
 reading that rots (Joost 2026-11-25: "eventually we'd have to build up even more knowledge about these ram areas").
 

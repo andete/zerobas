@@ -13,7 +13,7 @@
          comment lines: its comment pass comes first, so it waits too.
       3. D-DOCSREF -- spec pages are read whenever their feature is worked on.
       4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
-      5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts.
+      5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts. (D-TOOLINDEX done 2026-12-08: docs/tools.md.)
       6. D-SCRIPTCULL -- every repo grep drags in scratchpad scripts and run outputs.
       7. D-ASMWARN -- noise in every build and gate log (its four odd-instruction warnings go first regardless).
       8. D-MAKESLIM -- read only when wiring gates.

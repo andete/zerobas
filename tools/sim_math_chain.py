@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Simulate the math-pack transcendental op chains at EXACT 14-digit BCD
+"""Simulate the math-pack transcendental op chains in exact 14-digit BCD and measure their accuracy.
+
+Simulate the math-pack transcendental op chains at EXACT 14-digit BCD
 precision and measure end-to-end accuracy vs high-precision truth
 (docs/spec-basic-mathpack-slice2.md §12 -- the slice-2a lesson §11.10: the
 FIT error is not the story, the CHAIN accumulation is; 2a only discovered

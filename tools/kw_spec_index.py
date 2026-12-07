@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""docs/keywords/spec-index.md -- every keyword page, its REGION and its SPEC state (D-KWSPEC; the plan is
+"""Generate docs/keywords/spec-index.md: every keyword page, its region and its spec state.
+
+docs/keywords/spec-index.md -- every keyword page, its REGION and its SPEC state (D-KWSPEC; the plan is
 docs/keywords/spec-plan.md, the method docs/spec-method.md). The keyword counterpart of tools/bios_spec_index.py.
 
 The denominator is the keyword pages themselves (docs/keywords/<KW>.md, every one listed in docs/keywords/README.md).

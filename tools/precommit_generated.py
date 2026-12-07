@@ -45,6 +45,8 @@ GENERATORS = [
      "docs/bios/index.md", ("write", ["tools/bios_spec_index.py", "--write"])),
     ("kw-spec-index", re.compile(r"^(docs/keywords/(?!spec-index\.md$)[^/]+\.md|tools/kw_spec_index\.py)$"),
      "docs/keywords/spec-index.md", ("write", ["tools/kw_spec_index.py", "--write"])),
+    ("tool-index", re.compile(r"^(Makefile|docs/tools\.md|tools/[^/]+\.py|tools/git-hooks/.+|(probes|tests)/.+\.py)$"),
+     "docs/tools.md", ("write", ["tools/tool_index.py", "--write"])),
 ]
 
 
