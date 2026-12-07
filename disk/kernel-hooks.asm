@@ -61,7 +61,94 @@ sltwrk_pub:
                 push    af
                 call    sw_put
                 pop     af
-                jp      init
+; INIT: it does `ld a,(SCAN_SLOT)` immediately before loading IY/IX and calling
+; CALSLT, and CALSLT passes AF through to the target — black-box confirmed: at
+; our INIT entry A = $87 (slot 3-1) on every C-BIOS_MSX1_*_BASIC_DISK machine.
+; So we read the slot byte from A as the FIRST thing INIT does, before anything
+; clobbers it. COUPLING: this depends on the caller delivering the slot in A,
+; which both the standard BIOS scan and basic/initext.asm do (the latter is our
+; own code; the dependence is documented here and in disk/PROVENANCE.md §INIT).
+;
+; Sources: SYSTEM $F37D — MSX2 TH, work area; C-BIOS systemvars.asm. HPHYD $FFA7,
+; CALLF/RST 30h idiom — disk/docs/expansion-protocol.md (CF-3300 black-box trace)
+; + MSX2 TH §2. Slot-in-A INIT convention — MSX2 TH + CF-3300/own-scan oracle.
+init:
+                ; --- capture this ROM's slot byte (A on INIT entry; see header) ---
+                ; Do this FIRST, before anything clobbers A.
+                ld      (HOOK_SLOT), a      ; HOOK_SLOT = our slot byte (e.g. $87 = 3-1)
+
+                ; --- install the hooks this ROM claims -------------------------
+                ; Each is the standard 5-byte CALLF stub `F7 <slot> <lo> <hi> C9`
+                ; (RST 30h ; slot ; addr-lo ; addr-hi ; RET -- MSX2 TH §2), written
+                ; by the shared `install_hook` helper through the table-driven loop
+                ; `install_basic_hooks` (disk/kernel.asm), which also makes the HIMEM
+                ; claim. 🔴 The pad before the $41EF pin has shaped this code three
+                ; times (D-MKHOOK: inline installs overran it and pasmo emitted an
+                ; EMPTY image, which tools/pad_rom.py refuses): every hook is a
+                ; 3-byte table row there, none is inline here. The table holds HPHYD
+                ; (so a foreign MSX-BASIC / MSX-DOS host reaches our DSKIO), the
+                ; BASIC-extension hooks, and H.RUNC (init_p2).
+                ;
+                ; 🏗️ D-DISKROMHOST step 2 (2026-11-24): INIT IS PHASE 1 ONLY -- the
+                ; slot byte, the HIMEM claim and the hooks, nothing else -- and
+                ; everything below `init_p2` runs from H.RUNC ($FECB), as a stock disk
+                ; ROM does it (docs/concepts/disk-rom-host.md items 1-3: the INIT runs
+                ; on the host's boot-scan stack INSIDE the RAM a disk ROM claims, with
+                ; MS-BASIC's layout still there; the stock ROMs patch H.RUNC in INIT
+                ; and boot MSX-DOS from inside the cold start's H.RUNC call). zerobas's
+                ; main ROM calls H.RUNC once after its scan (basic/interp.asm), so
+                ; the order on the DISK machine is the one it had: phase 2 before the
+                ; banner, the DOS boot before BASIC.
+; The raw-sector buffer cell (DSKBUF_PTR) points at FWBUF, not FSECTOR_BUF (main's file-data sector): otherwise, with a file
+; open, DSKI$ would read a raw sector over the channel's staged data and DSKO$ would write the channel's data over whatever
+; sector it is given (DSKO$ 0,0 wrote the open file's records over sector 0). This is the reference's own geometry: the
+; CF-3300 answers the same cell with $EB95, its directory/raw sector buffer, disjoint from its file-data buffer at $ED95
+; (scratchpad/refbuf_*.out); FWBUF is our directory/metadata buffer. Nothing pins the value: every probe and gate row
+; reaches the buffer through `PEEK(&HF351)+256*PEEK(&HF352)`, the MSX idiom. The buffer stays volatile across a later disk
+; operation (a re-stage may re-read the FAT through FWBUF), as the reference's raw buffer is across directory work.
+install_basic_hooks:
+                ; The claim is in two steps, as the stock disk ROMs make it, and each step rebuilds MS-BASIC's layout under the new HIMEM
+                ; (layout_rebuild). Measured black box (scratchpad/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
+                ; lowers HIMEM $F380 -> $F195 (the VG-8020 + HBD-F1's $F196) and its H.RUNC handler to $DF93 (/ $DF94), and both rewrite
+                ; MEMSIZ / STKTOP / SAVSTK / FILTAB + its table / NULBUF by MS-BASIC's rule at each step. This INIT step reserves our
+                ; cells from INIT_HIMEM up (DRVA_DPB $F195 is the lowest); hrunc_h makes the second, to the CF-3300's $DE77 (CTRL held:
+                ; $E48D), which keeps the engine table rows 1..FCH_CEIL reserved (asserted there). Every HIMEM is passed as an offset from
+                ; GETWRK_AREA; layout_rebuild adds CLAIM_D (= GETWRK_AREA - N).
+                ; set_ramad (the drive count, DRVINT $FB21, DSKIO's seating, the RAMAD / DRVTBL cells) runs here in phase 1 too: C-BIOS
+                ; calls H.STKE before H.RUNC, and a cartridge whose INIT points H.STKE at its own code found DRVINT 0 / 0 (no disk) where
+                ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (scratchpad/stkedrv_before.out). init_p2 still calls it on
+                ; the first H.RUNC.
+                call    set_ramad
+                ld      hl, INIT_HIMEM - GETWRK_AREA
+                call    layout_rebuild
+                ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
+                ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (docs/spec-basic-dskio.md)
+                xor     a                   ; no disk-error handler under BASIC:
+                ld      (DISKVE + 1), a     ; bdos_dskio's key
+                ld      hl, hook_tab
+ibh_lp:
+                ld      a, (hl)             ; the hook cell's index ((cell - HOOK_LO) / 5)
+                inc     a
+                ret     z                   ; $FF terminates the table
+                dec     a
+                inc     hl
+                ld      e, (hl)             ; ...and ITS OWN handler: the table is
+                inc     hl                  ; pairs, because MKS$/MKD$ answer with a
+                ld      d, (hl)             ; real body while the rest only report
+                inc     hl                  ; presence
+                push    hl
+                ld      l, a
+                ld      h, 0
+                ld      b, h
+                ld      c, l
+                add     hl, hl
+                add     hl, hl
+                add     hl, bc              ; x 5: the MSX hooks are 5 B apart
+                ld      bc, HOOK_LO
+                add     hl, bc              ; HL = the hook cell
+                call    install_hook
+                pop     hl
+                jr      ibh_lp
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:
@@ -213,7 +300,78 @@ hk_dpload:
                 jr      c,hdl_ok            ; EOF here is an empty program, not an error
                 cp      BASIC_DISK_ID
                 jr      nz,hdl_ascii        ; 2: main re-opens and tokenises
-                jp      hdl_direct          ; the whole file in place (disk/runtime.asm); main walks it
+; hdl_direct -- D-LOADDIRECT (2026-11-07): LOAD the way the CF-3300 does. Its read
+; commands land each FULL sector straight at its final address -- HL steps $200 a
+; command, one command per sector -- and only the first sector (the $FF marker's)
+; and the last partial one pass through a buffer (scratchpad/fdccmd_cf1107.out:
+; the `82` / `8A` reads; the `A2` / `AA` run before them is its SAVE). Ours read
+; every sector into FAT_DBUF and parsed it there. Read this way, ours misses a
+; revolution 11 times in 28 sector gaps (scratchpad/fdccmd_direct.out); the
+; CF-3300's LOAD misses 4 of 26.
+; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1,
+; FREAD_LEFT = the bytes after the marker, CLPTR = TXTTAB, CLINK = 0.
+; 🎯 THE SAME ANSWER AS THE STREAM, NOT A NEW READER. When the file ends at or
+; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
+; hdl_len's CLPTR < TXTMAX-4 with two link bytes already read), so the stream's
+; outcome is a function of the bytes alone -- and the walk (main's, after the
+; answer: sub/loadwalk.asm) applies the
+; stream's own rules to the same bytes in place: link deltas, the first line (and
+; a $FFFF delta) scanned to its $00 over tok_payload, every EOF a loaded program
+; with CLPTR where the stream's last store left it. A file that does not fit takes
+; hdl_line, unchanged. A read that fails is an EOF at that sector, as
+; fat_io_getbyte's is. The only new write is the file's tail past its $0000
+; link, into the free space below TXTMAX.
+hdl_direct:
+                ld      hl,(FREAD_LEFT+2)
+                ld      a,h
+                or      l
+                jp      nz,hdl_oom          ; 64 KB or more
+                ld      bc,(FREAD_LEFT)
+                ld      hl,(CLPTR)
+                add     hl,bc               ; the file's end in memory
+                jp      c,hdl_oom
+                ld      de,TXTMAX+1
+                sbc     hl,de
+                jp      nc,hdl_oom          ; past TXTMAX: out of memory, nothing read
+                ; the first sector's rest: min(511, LEFT) from the buffer
+                ld      hl,(FREAD_LEFT)
+                ld      bc,511
+                or      a
+                sbc     hl,bc
+                jr      nc,hd_rest
+                add     hl,bc
+                ld      b,h
+                ld      c,l                 ; BC = LEFT, all of it
+                ld      hl,0
+hd_rest:        ld      (FREAD_LEFT),hl
+                ld      hl,FAT_DBUF+1
+                ld      de,(CLPTR)          ; DE = the destination, throughout
+                ld      a,b
+                or      c
+                jp      z,hd_end            ; the marker alone: an empty program
+                ldir
+; ⚠️ ONE DSKIO A SECTOR, ON PURPOSE. D-LOADRUNS (2026-11-07) read each run of
+; consecutive clusters with ONE multi-sector DSKIO -- built on a misreading: the
+; "B counts down from $1B" it copied was the CF-3300's SAVE, and its LOAD's DSKIO
+; count is not visible (BC holds $7FBC there). Measured on its own it was SLOWER
+; here (14 KB 3.45 s against 3.07 one call a sector, with the key-scan fix in both, scratchpad/loadclock_keyskip.out / loadclock_ab_persec.out):
+; our driver's own per-sector path between two sectors is no shorter than this
+; call's, so the run only moved the FAT walk, it did not remove a miss. What made
+; the misses was the ~3 ms keyboard-scan interrupt, fixed in C-BIOS (D-KEYSKIP).
+hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
+                ld      a,h
+                sub     2
+                jp      c,hd_last
+                ld      h,a                 ; (2026-12-03: sub's result, 1 B)
+                ld      (FREAD_LEFT),hl
+                push    de
+                ex      de,hl
+                call    frs_to
+                pop     de
+                jp      c,hd_end
+                inc     d
+                inc     d
+                jr      hd_full
 hdl_ok:                                     ; each answer skips the next `ld a,n` with `db $01` (ld bc,nn; BC is dead here)
                 xor     a                   ; 0: loaded
                 db      $01

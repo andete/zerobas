@@ -198,61 +198,34 @@ hkd_syn:
 hkd_raise:
 fbi_raise:
                 jp      hk_err_exit
-; hkd_num -- FRMEVL ($4C64, disk/driver.asm hkd_frm) at HL, the value as an integer in DE; HL past the expression.
-hkd_num:
-                call    hkd_frm             ; (falls into fb_int)
-; fb_int -- FRMEVL's number in DAC (VALTYP 2: DAC+2; 4 / 8: BCD, the reference's shape on
-; both BASICs) as an integer in DE, truncated toward zero; a string Type mismatch, a float of 5+ digits Overflow.
-; HL kept. Clobbers A, BC.
-fb_int:
-                ld      a, (FACTYP)
-                cp      3
-                ld      de, (FAC + 2)
-                ret     c                   ; VALTYP 2: the integer
-                ld      a, 13               ; (flags kept) a string: Type mismatch
-                jr      z, fbi_raise
+; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the
+; engine -- nothing in zerobas calls $4010; its own transfers call dskio / bdos_dskio -- and may hit the
+; FAT span (a disk tool's PHYDIO), so it invalidates the image first, without looking at which sectors
+; the caller writes. A read leaves it. Registers as dskio takes them.
+dskio_ext:
+                push    af                  ; Cy = the direction
+                ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
+                cp      $F8                 ; as the CF-3300, with a disk or without
+                jp      c, dxe_bad          ; (scratchpad/AE_media_sweep.out); zerobas's own C 0 calls go to dskio
+                pop     af
+                push    af
+                call    c, img_inval        ; a write: the image first
+                pop     af
+; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
+; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (docs/bios/PHYDIO.md R-PD-PAST,
+; scratchpad/XDSK6_run1.out D73: 2 from $FFFF; 1 from $FFFF reads).
+dxe_wrap:
+                push    af
                 push    hl
-                ld      de, FAC
-                ld      a, (de)
-                ld      b, a                ; B = sign / exponent (excess 64)
-                and     $7F
-                ld      hl, 0
-                sub     $41                 ; the integer digits - 1; CF: below 1
-                jr      c, fbi_sign
-                cp      4
-                jr      nc, fbi_ovf         ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
-                                            ; or variable comes as VALTYP 2, unbounded by this)
-                inc     a
-                ld      c, a                ; C = the integer digits, 1..4
-fbi_lp:         inc     de                  ; DE -> the next two digits
-                ld      a, (de)
-                rrca
-                rrca
-                rrca
-                rrca
-                call    fbi_add             ; the high digit
-                dec     c
-                jr      z, fbi_sign
-                ld      a, (de)
-                call    fbi_add             ; the low digit
-                dec     c
-                jr      nz, fbi_lp
-fbi_sign:
-                bit     7, b
-                jr      z, fbi_pos
-                xor     a
-                sub     l
+                ld      a, b
+                dec     a
                 ld      l, a
-                sbc     a, a
-                sub     h
-                ld      h, a                ; HL = -HL
-fbi_pos:
-                ex      de, hl              ; DE = the value
+                ld      h, 0                ; HL = B - 1
+                add     hl, de              ; Cy: the last sector is past $FFFF
                 pop     hl
-                ret
-fbi_ovf:
-                ld      a, 6                ; Overflow
-                jr      fbi_raise           ; (hkd_raise's jp, below)
+                jp      c, dxw_bad
+                pop     af
+                jp      dskio
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 
@@ -587,7 +560,13 @@ frg_eofchk:
                 or      a
                 scf
                 ret     nz                  ; a read failure
-                jp      fill_rec            ; a clean end: the record is spaces, CF = 0
+; fill_rec -- the record (rnd_rec, FCH_RECMAX bytes) := spaces, CF = 0 (fill_sp).
+; IX = the row. Clobbers BC, DE, HL. GET's clean end (hk_frnd's OPEN fill went
+; with D-FLDDESC: the reference never clears the record).
+fill_rec:
+                call    rnd_rec
+                ld      bc, FCH_RECMAX-1
+                jp      fill_sp
                                             ; (FCH_RECMAX of it, hk_frnd's own fill: a 512 B fill at block+9
                                             ; would run into the next block)
 ; srd_pos -- SEQREAD's first act (wrseq_rd, IX = the FCB). The CF-3300 reads the record the FCB names,
@@ -613,7 +592,25 @@ srd_pos:
                 ld      a, (ix+32)
                 and     RECPERSEC - 1       ; R & 3 = CR & 3
                 ld      (BDOS_RECIDX), a
-                jp      srd_load            ; disk/pageenv.asm
+; srd_load -- D-COPYSLOW 2.4b-2 S2 (2026-11-30), srd_pos's tail (kernel.asm), here for
+; room: SECTOR_BUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC), unless DBUF_TAG already
+; names it -- the tag is set only here, after a good read, and every DSKIO clears it
+; (dbt_clr), so a hit means no transfer of any kind has happened since SEQREAD loaded
+; this sector. Out: Cy = 1 no data cluster there, or the read failed; Cy = 0 loaded.
+srd_load:
+                call    frs_head            ; DE = the sector; Cy: no data cluster
+                ret     c
+                ld      hl, (DBUF_TAG)
+                sbc     hl, de              ; (Cy = 0: clus_sec's)
+                ret     z                   ; SECTOR_BUF holds it: no DSKIO
+                push    de
+                ld      hl, SECTOR_BUF
+                call    read_sector_nh      ; (dskio clears the tag first)
+                pop     de
+                ret     c
+srd_tag:                                    ; (also ffds's hold, basic/fat-prim-body.inc: flags kept)
+                ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
+                ret
 ; mulacc_cmp -- WRBLK_MULACC vs FAT_FILESIZE, 32-bit unsigned, MSB first: Z = equal,
 ; Cy = MULACC below. Shared by wrblk_zero_path and wrblk_size_max. Clobbers A, HL, DE, B (16-bit `dec` and
 ; `djnz` keep the last `cp`'s flags); both callers load DE / BC before they use them (to_wrbytes,
@@ -637,39 +634,6 @@ hl_cmp_eoc:
 hl_cmp_de:                                  ; also zb_host_cmp's tail
                 or      a
                 sbc     hl, de
-                ret
-; p1_patch -- install_p1blit's tail: P1_BLIT's flip operand := our page-1 bits XOR the RAM's
-p1_patch:
-                call    ram_p1bits
-                ld      hl, HOOK_SLOT
-                xor     (hl)
-                and     $0C
-                ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
-                ret
-; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
-; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not FAT_SECPERCLUS: Disk BASIC's output channel
-; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses the geometry cells at every later
-; PRINT# / CLOSE without a test -- a 0 there would make clus_sec's `djnz` run 256 times and write a wrong
-; sector. Called at every swap prompt (dsl_prompt, dsel_bdos's DOS arm), by FORMAT (dskfmt_body), WRABS
-; (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
-; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
-; A dirty image is written back first (img_flush), while its disk is still in the drive, and then dropped
-; whatever the write-back answered: the image is not the next disk's FAT. A failed write-back leaves its code
-; pending (DISKOP_ERR; DISKVE's Retry / Ignore / Abort under MSX-DOS) and the FAT on disk as it was; nothing
-; here returns it (no caller has an error path at these points).
-;   out: A = 0, Cy = 0. Keeps BC, DE, HL, IX.
-img_inval:
-                push    hl
-                push    de
-                push    bc
-                push    ix
-                call    img_flush
-                pop     ix
-                pop     bc
-                pop     de
-                pop     hl
-                xor     a
-                ld      (IMG_ST), a
                 ret
                 ds      $77B8 - $, $00
                 jp      k_77B8          ; $77B8

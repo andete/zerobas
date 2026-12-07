@@ -178,7 +178,23 @@ hklr_tm:
 hklr_syn:
                 ld      ix,stmt_error
 hklr_raise:
-                jp      calbak              ; raises; never returns
+; --- calbak: ONE inter-slot call back into main page 1 (MSX2 TH) ------------
+; D-DISKVERB. IX = the main page-1 target (an address from the GENERATED
+; basic-resident-abi.inc, so a page-1 shift cannot leave us calling a stale one).
+; A/HL/DE/BC pass through in both directions -- MEASURED, not assumed
+; (D-XSLOTABI, scratchpad/xslot_abi.py); IY is ours and IX is consumed.
+; 🔴 D-HOOKDI: and it RETURNS WITH INTERRUPTS ON. CALSLT returns DI, and the FDC
+; driver keeps the caller's state per sector (fdc_di_save), so every disk verb
+; whose work followed a calbak ran masked to its end: TIME stood still for a
+; whole SAVE / KILL / COPY / NAME, keys typed meanwhile were lost
+; (scratchpad/verbclock_run.out, against the CF-3300's 30-75 %). Every caller is
+; a BASIC-facing hook handler; the one that hands over to MSX-DOS masks again
+; itself (hsy_ok). It was `jp CALSLT`, CALSLT's `ret` landing on our caller.
+calbak:
+                ld      iy,(EXPTBL-1)   ; IYh = main-ROM slot id (MSX2 TH idiom)
+                call    CALSLT
+                ei
+                ret
 
 ; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
 ; CLEAN-ROOM: the hook cells, CHRGTR / FRMEVL / NEWSTT / ERROR and DSKBUF_PTR are the MSX2 TH's published interface;
@@ -213,7 +229,26 @@ hk_dski:
                 ld      a, 3
                 ld      (FACTYP), a         ; VALTYP 3
                 pop     de                  ; DE = the text past `)`: hk_fn_exit hands it to BASIC in HL
-                jp      hk_fn_exit
+; hk_fn_exit: a FUNCTION hook's exit under any BASIC. The result is in DAC typed by VALTYP; SP = the
+; handler's entry SP. Drops the CALLF frame -- 3 words, 7 when this ROM's slot is expanded, as the
+; references (scratchpad/AE_xcallf.out) -- and BASIC's own `call` word (MS-BASIC's, measured:
+; scratchpad/AE_fbdskf_all.out), then RDPRIM ($F380, page-3 RAM on every BIOS: `out ($A8),a / ld e,(hl) /
+; ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its `ret` lands in BASIC's evaluator.
+hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
+                ld      hl, 8               ; 3 CALLF words + BASIC's
+                ld      a, (HOOK_SLOT)
+                rla                         ; Cy = this ROM's slot is expanded
+                jr      nc, hfx_drop
+                ld      l, 16               ; 7 + 1
+hfx_drop:
+                add     hl, sp
+                ld      sp, hl
+                ex      de, hl              ; HL := DE (RDPRIM reads D and (HL), keeps HL)
+hfx_page:                                   ; (fb_stmt_end: the same page switch, NEWSTT pushed)
+                in      a, ($A8)
+                and     $F3                 ; page 1 := slot 0, BASIC's
+                ld      d, a                ; RDPRIM writes A, then D: both the same
+                jp      $F380               ; RDPRIM -> BASIC
 hk_dsko:
                 call    hkd_ds              ; DE = the sector, HL at the statement's end (NEWSTT checks it)
                 push    hl
@@ -222,7 +257,15 @@ hk_dsko:
                 call    fatprim_write_sector
                 call    hkd_chk
                 pop     hl
-                jp      fb_stmt_end
+; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
+; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hk_fn_exit's tail, hfx_page): the exit measured
+; on the VG-8020 and zerobas (scratchpad/AE_fb_gt2_newstt.out).
+fb_stmt_end:
+                ld      sp, (SAVSTK)
+                ld      de, $4601           ; NEWSTT
+                push    de
+                ei
+                jr      hfx_page
 
 ; hk_field: FIELD #f, w AS v$ [, ...]. `#` and the comma are read locally (hkp_sp is main's
 ; skip_spaces); the channel expression, fch_check (5 / 59 / 52) and fch_mode_class (59 if not open;
@@ -308,7 +351,9 @@ hkf_dev:
 hkf_bfm:
                 ld      a,61                ; bad file mode
 hkf_raise:
-                jp      hdg_raise           ; raises; never returns
+hdg_raise:
+                ld      ix, raise_error     ; A = the code; never returns
+                jp      calbak
 
 ; dsm_p1_pre / dsm_p1_post: SFIRST / SNEXT's 33-byte entry reaches a DTA in page 1. The fill
 ; (disk/kernel-dirsearch.asm dsm_found) stores byte by byte and with an overlapping LDIR into
@@ -371,7 +416,17 @@ dsm_p1_post:
 ; pg0_mainrom_in/out inter-slot path; no stock routine internals decoded.
 bb_gtime:
                 ld      hl, 0               ; no clock: 00:00:00.00 (gtime_body's zeros)
-                jp      gtime_body
+; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------
+; A := B := C := D := E := 0 — the oracle's pinned constant 00:00:00
+; (clockless-MSX1 default; deliberately NOT fed by STIME's stored value, which
+; would diverge from the observed oracle, §5.1 r3).
+gtime_body:
+                xor     a
+                ld      b, a
+                ld      c, a
+                ld      d, a
+                ld      e, a
+                ret
 ; --- innoe_body / dirin_body - the $544E INNOE / $5462 DIRIN canonical entries
 ; -- blocking read, no echo (the published BDOS $08/$07 contract, as distinct from $01 CONIN's echo).
 ; Pinned identical at this probe's granularity (tier2-m22-cpmver-spec.md §6.3): dirin_body
@@ -396,36 +451,6 @@ rr_at_size:
                 ret     nz
                 ld      a, (ix+35)
                 cp      (ix+18)
-                ret
-; wrz_ent: the $47D1 WRZER entry. WRZER writes 128-byte records whatever the FCB's record size, and
-; keeps +15 (+14 ends 0), as the references (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4; separated on the
-; CF-3300: scratchpad/AE_wzhl_v1.out, v2.out). wrzer_body's zero fill writes through wrblk_body, whose
-; record size is +14 / +15: 384 B records for $0180. So +15 := 0 for the call (wrrnd_body clears +14;
-; size 0 is 128), restored after; A, F, HL kept.
-wrz_ent:
-                call    fcb_ix
-                ld      a, (ix+15)
-                push    af
-                ld      (ix+15), 0
-                call    wrzer_body
-                pop     bc
-                ld      (ix+15), b
-                ret
-; wh_pre: WRBLK's whole-sector chunk, before its copy: a held sector that is the target is dropped
-; (the write covers it -- WRSEQ's record 0 held in sector 0, then a WRBLK of sector 0 whole; the
-; CF-3300 writes it once), any other held sector is written first (nothing read the buffer in, so it
-; would be overwritten). Keeps HL, BC. Cy = 0 for the sbc: rrnd_sector's clus_sec ends in an `add`
-; that does not carry for a data sector, and `ld` keeps it. A failed flush is dropped, as dbuf_chk's.
-wh_pre:
-                push    hl
-                push    bc
-                call    rrnd_sector         ; DE = the target
-                ld      hl, (DBUF_DIRTY)
-                sbc     hl, de
-                call    z, dbuf_drop        ; the target itself: dropped (then dbuf_flush finds nothing)
-                call    dbuf_flush          ; another one: written (keeps BC, DE, HL)
-                pop     bc
-                pop     hl
                 ret
                 ds      $53A7 - $, $00  ; pinned: CONOUT-worker entry
 k_53A7:
@@ -621,10 +646,6 @@ k_5465:
 ; CLEAN-ROOM: E=char is the BDOS LSTOUT ($05) ABI; $00A5 LPTOUT is the published BIOS
 ; entry (same documented class as CHPUT $00A2 already called by conout_body); no oracle
 ; bytes decoded.
-; bdos_close: FCLOSE's body.
-bdos_close:
-                call    fcb_drv             ; the FCB's drive
-                jp      close_read
                 ds      $546E - $, $00
 ; $546E is BDOS $03 AUXIN's canonical entry. MSX-DOS's kernel CALLs it (disk_probe_diff.py callwatch
 ; --in-func 0x03; scratchpad/auxin_callwatch.out). No AUX device on either target; the CF-3300 answers

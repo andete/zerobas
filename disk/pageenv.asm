@@ -76,25 +76,6 @@ lpe_loop:
 ; record and FAT_FIRSTCLUS = this FCB's +26 -- went with D-COPYSLOW 2.4b-2 S2: SEQREAD
 ; keeps no iterator, and the test was unsound besides -- an FSIZE or SFIRST in between
 ; left FIRSTCLUS and SEQREC alone while overwriting SECTOR_BUF.)
-; srd_load -- D-COPYSLOW 2.4b-2 S2 (2026-11-30), srd_pos's tail (kernel.asm), here for
-; room: SECTOR_BUF := the sector at (FAT_CURCLUS, FAT_CLUSSEC), unless DBUF_TAG already
-; names it -- the tag is set only here, after a good read, and every DSKIO clears it
-; (dbt_clr), so a hit means no transfer of any kind has happened since SEQREAD loaded
-; this sector. Out: Cy = 1 no data cluster there, or the read failed; Cy = 0 loaded.
-srd_load:
-                call    frs_head            ; DE = the sector; Cy: no data cluster
-                ret     c
-                ld      hl, (DBUF_TAG)
-                sbc     hl, de              ; (Cy = 0: clus_sec's)
-                ret     z                   ; SECTOR_BUF holds it: no DSKIO
-                push    de
-                ld      hl, SECTOR_BUF
-                call    read_sector_nh      ; (dskio clears the tag first)
-                pop     de
-                ret     c
-srd_tag:                                    ; (also ffds's hold, basic/fat-prim-body.inc: flags kept)
-                ld      (DBUF_TAG), de      ; SECTOR_BUF holds this sector
-                ret
 ; din_fetch -- A = an INPUT channel's next record byte, +6 moved onto it; at the record's last index (255, or
 ; (size - 1) mod 256 once the random record has reached the size: the file's last record) the next record is
 ; loaded first (din_fill, disk/fat.asm). CF = none (the end, a failed read). IX = the row. Clobbers BC, DE, HL.
@@ -160,9 +141,46 @@ cinl_echo:
                 ld      e, a
 ce_out:
                 jp      conout_body
+; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat_mount loads in full
+; and mnt_if (WRBLK / RDBLK) mounts again. IMG_ST only, not FAT_SECPERCLUS: Disk BASIC's output channel
+; (hk_chout / hk_chclose -> dout_write) mounts once at OPEN and uses the geometry cells at every later
+; PRINT# / CLOSE without a test -- a 0 there would make clus_sec's `djnz` run 256 times and write a wrong
+; sector. Called at every swap prompt (dsl_prompt, dsel_bdos's DOS arm), by FORMAT (dskfmt_body), WRABS
+; (wrabs_body), DSKO$ (hk_dsk) and a write through the $4010 entry (dskio_ext). (bdos_dskio's failed transfer
+; and mnt_keep's full mount clear bit 0 inline, keeping a dirty image.)
+; A dirty image is written back first (img_flush), while its disk is still in the drive, and then dropped
+; whatever the write-back answered: the image is not the next disk's FAT. A failed write-back leaves its code
+; pending (DISKOP_ERR; DISKVE's Retry / Ignore / Abort under MSX-DOS) and the FAT on disk as it was; nothing
+; here returns it (no caller has an error path at these points).
+;   out: A = 0, Cy = 0. Keeps BC, DE, HL, IX.
+img_inval:
+                push    hl
+                push    de
+                push    bc
+                push    ix
+                call    img_flush
+                pop     ix
+                pop     bc
+                pop     de
+                pop     hl
+                xor     a
+                ld      (IMG_ST), a
+                ret
+; p1_patch -- install_p1blit's tail: P1_BLIT's flip operand := our page-1 bits XOR the RAM's
+p1_patch:
+                call    ram_p1bits
+                ld      hl, HOOK_SLOT
+                xor     (hl)
+                and     $0C
+                ld      (P1_BLIT + (pb_flip - p1_blit_tmpl) + 1), a
+                ret
                 ds      $41EF - $, $00      ; pad (frees the old table tail + callf_body jp)
 k_41EF:
-                jp      cpmver_body         ; $41EF: BDOS $0C CPMVER canonical entry (M22a)
+; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
+cpmver_body:
+                ld      a, $22
+                ld      b, 0
+                ret
 ; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
 ; hkn_up: upcase A. Six bytes of our own rather than a call-back for one
 ; character -- own-design, and the same fold main's `upcase` does.
@@ -299,16 +317,5 @@ hl_plus_dbuf:
                 add     hl,de
                 ret
 ; (moved here from kernel.asm by the D-DSKFMT defrag)
-; --- gtime_body - the $55DB GTIME canonical entry (M22a) -------------------------
-; A := B := C := D := E := 0 — the oracle's pinned constant 00:00:00
-; (clockless-MSX1 default; deliberately NOT fed by STIME's stored value, which
-; would diverge from the observed oracle, §5.1 r3).
-gtime_body:
-                xor     a
-                ld      b, a
-                ld      c, a
-                ld      d, a
-                ld      e, a
-                ret
                 ds      $4257 - $, $00      ; net-zero: keep dskio at its canonical offset
 

@@ -39,7 +39,13 @@ frl_xlp:
                 dec     hl                  ; (`dec` / `ld` keep Z)
                 ld      (GP_CLIDX), hl
                 jr      nz, frl_xlp
-                jp      frl_done
+frl_done:
+                ld      hl, (GP_CLUS)
+                call    set_c28
+                ld      a, (GP_SECINCL)
+                call    clus_sec            ; (its adds cannot carry: CF = 0)
+                ld      (GP_PHYS), de
+                ret
 ; frl_fits: are GP_CLIDX + 1 clusters free? CF = no, with ERR 66 pending (fac_full's). Counts with
 ; fcf_count over the RAM image, without a mount: frnd_locate has walked that image already
 ; (fat_count_upto's mount fails where nothing is mounted; tests/test_rand_extend.py sets the image
@@ -53,13 +59,6 @@ frl_fits:
                 sbc     hl, bc              ; CF iff free < needed
                 ret     nc
                 jp      fac_full
-; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
-; ended (DE runs on).
-install_br6:
-                ld      hl, br6_tmpl
-                ld      bc, br6_end - br6_tmpl
-                ldir
-                ret
 ; dskchg_body: the window test (60 interrupts) is dsk_aged, shared with mnt_keep (fat_mount's
 ; skip).
 dskchg_body:
@@ -92,7 +91,12 @@ dsk_chan_ok:
                 ld      a, (FCH_ACTIVE)
                 cp      7
                 ret     c
-                jp      hof_bfn             ; 52 pending, our return dropped, hfm_fail (disk/fat.asm)
+hof_bfn:
+                ld      a, 52               ; Bad file number, pending: the CF-3300's six FCB slots
+                ld      (DISKOP_ERR), a
+hof_fail:
+                pop     hl                  ; our return address
+                jp      hfm_fail
 ; dop_fill: the FCB at IX as both OPENs build it: +0 the default drive, +1..11 the name
 ; (DISK_FCB_NAME), +12..+36 zero, RS (+14) = 1 -- a record is a byte, so the random record +33 is a
 ; byte offset. f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
@@ -113,19 +117,6 @@ dop_z:
                 inc     a
                 ld      (ix+14), a          ; RS = 1
                 ret
-; kr_copy: k47b2_run's copy: BC bytes HL -> (RDBLK_DST), the pointer moved; out Cy = 0 (k47b2_run's
-; "a run went in"). A page-1 DTA goes through P1_BLIT, which gives F back as it took it; any other is
-; an LDIR, which leaves Cy alone. The page test is an `xor`, not a `cp`: `cp $40` left Cy = 1 for a
-; page-0 DTA (COMMAND.COM's $0100) and the byte path then took one more byte on top of the run
-; (tests/test_comload_run.py).
-kr_copy:
-                ld      de, (RDBLK_DST)
-                ld      a, d
-                and     $C0
-                xor     $40                 ; Z: page 1; Cy = 0 either way
-                jr      nz, kc_ldir
-                call    P1_BLIT
-                jr      kc_put
 kc_ldir:
                 ldir
 kc_put:
@@ -136,26 +127,6 @@ get_rr:
                 ld      l, (ix+33)
                 ld      h, (ix+34)
                 ret
-; hk_fn_exit: a FUNCTION hook's exit under any BASIC. The result is in DAC typed by VALTYP; SP = the
-; handler's entry SP. Drops the CALLF frame -- 3 words, 7 when this ROM's slot is expanded, as the
-; references (scratchpad/AE_xcallf.out) -- and BASIC's own `call` word (MS-BASIC's, measured:
-; scratchpad/AE_fbdskf_all.out), then RDPRIM ($F380, page-3 RAM on every BIOS: `out ($A8),a / ld e,(hl) /
-; ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its `ret` lands in BASIC's evaluator.
-hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
-                ld      hl, 8               ; 3 CALLF words + BASIC's
-                ld      a, (HOOK_SLOT)
-                rla                         ; Cy = this ROM's slot is expanded
-                jr      nc, hfx_drop
-                ld      l, 16               ; 7 + 1
-hfx_drop:
-                add     hl, sp
-                ld      sp, hl
-                ex      de, hl              ; HL := DE (RDPRIM reads D and (HL), keeps HL)
-hfx_page:                                   ; (fb_stmt_end: the same page switch, NEWSTT pushed)
-                in      a, ($A8)
-                and     $F3                 ; page 1 := slot 0, BASIC's
-                ld      d, a                ; RDPRIM writes A, then D: both the same
-                jp      $F380               ; RDPRIM -> BASIC
 ; hke_pr -- print the 0-ended string at HL through CHPUT; A = 0, HL past the 0.
 hke_pr:
                 ld      a, (hl)
@@ -164,6 +135,27 @@ hke_pr:
                 ret     z
                 call    CHPUT
                 jr      hke_pr
+; wh_pre: WRBLK's whole-sector chunk, before its copy: a held sector that is the target is dropped
+; (the write covers it -- WRSEQ's record 0 held in sector 0, then a WRBLK of sector 0 whole; the
+; CF-3300 writes it once), any other held sector is written first (nothing read the buffer in, so it
+; would be overwritten). Keeps HL, BC. Cy = 0 for the sbc: rrnd_sector's clus_sec ends in an `add`
+; that does not carry for a data sector, and `ld` keeps it. A failed flush is dropped, as dbuf_chk's.
+wh_pre:
+                push    hl
+                push    bc
+                call    rrnd_sector         ; DE = the target
+                ld      hl, (DBUF_DIRTY)
+                sbc     hl, de
+                call    z, dbuf_drop        ; the target itself: dropped (then dbuf_flush finds nothing)
+                call    dbuf_flush          ; another one: written (keeps BC, DE, HL)
+                pop     bc
+                pop     hl
+                ret
+dxe_bad:
+                pop     af
+                ld      a, 12
+                scf
+                ret
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---
@@ -303,7 +295,13 @@ wr_sbuf:
                 call    dbuf_drop           ; WRBLK / WRRND write the buffer: a held sector can only be this one, the write covers it
 wsb_hl:                                     ; (hkn_stamp's tail too: FAT_DBUF is SECTOR_BUF)
                 ld      hl, SECTOR_BUF
-                jp      write_sector
+; write_sector -- one sector from HL to logical sector DE of drive A. 📍 D-DISKROOM (2026-11-25): moved here from
+; the $5E10..$5FE5 region (disk/kernel.asm), which needed the bytes for bt_keep's HIMEM reset; 10 B -> 8 B.
+write_sector:
+                ld      bc, $0100       ; B = one sector, C = media 0: not an ID -> the mounted disk's (D-SIDES)
+                xor     a               ; drive 0 (ignored); the scf below sets Cy again
+                scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
+                jp      bdos_dskio      ; tail-call (D-DISKVE: DISKVE's handler on an error)
 fgr_media:
                 ld      (DSK_MEDIA), a      ; CF = 0 here (reached by `jr nc`); fat_mount tests CF only
                 ret
@@ -411,28 +409,18 @@ co_ctl:
                 jr      z, co_out
                 ld      hl, (KEY_GETPNT)
                 ld      a, (hl)             ; the pending key, NOT taken
-                jp      co_ctl2
+; co_ctl2: co_ctl's tail. A = the pending key, HL pushed.
+co_ctl2:
+                cp      $13
+                jp      nz, co_c            ; not ^S
+                push    bc
+                call    innoe_body          ; take the ^S (CHGET, the BIOS paged in)
+                call    innoe_body          ; wait for the next key; it is eaten
+                pop     bc
+                cp      $03
+                jp      z, co_brk           ; ^S then ^C: abort
 co_out:
                 pop     hl
-                ret
-; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the
-; engine -- nothing in zerobas calls $4010; its own transfers call dskio / bdos_dskio -- and may hit the
-; FAT span (a disk tool's PHYDIO), so it invalidates the image first, without looking at which sectors
-; the caller writes. A read leaves it. Registers as dskio takes them.
-dskio_ext:
-                push    af                  ; Cy = the direction
-                ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
-                cp      $F8                 ; as the CF-3300, with a disk or without
-                jr      c, dxe_bad          ; (scratchpad/AE_media_sweep.out); zerobas's own C 0 calls go to dskio
-                pop     af
-                push    af
-                call    c, img_inval        ; a write: the image first
-                pop     af
-                jp      dxe_wrap            ; the last sector must fit 16 bits, then dskio
-dxe_bad:
-                pop     af
-                ld      a, 12
-                scf
                 ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
@@ -561,11 +549,6 @@ fac_mag:
                 ret     z                   ; CF = 0 (or's)
                 scf
                 ret
-; clr_f306: A := 0 (Z, CF = 0) and the dispatcher's HL-passthrough flag $F306 := 0.
-clr_f306:
-                xor     a
-                ld      ($F306), a
-                ret
                 ds      $504E - $, $00  ; pinned: LOGIN entry
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry
@@ -629,38 +612,27 @@ dsl_cmp:
                 cp      (hl)
                 ret     z                   ; the drive already holds it: silent
                 ld      (hl),a
-                jp      dsl_prompt          ; the prompt
-; co_ctl2: co_ctl's tail. A = the pending key, HL pushed.
-co_ctl2:
-                cp      $13
-                jr      nz, co_c            ; not ^S
-                push    bc
-                call    innoe_body          ; take the ^S (CHGET, the BIOS paged in)
-                call    innoe_body          ; wait for the next key; it is eaten
-                pop     bc
-                cp      $03
-                jr      z, co_brk           ; ^S then ^C: abort
-                jp      co_out
-co_c:           cp      $03
-                jp      nz, co_out          ; any other key: left in the buffer
-                call    innoe_body          ; take the ^C
-co_brk:         jp      cc_break            ; `^C`, then the warm boot -- the line input's ^C
-; kr_clip_sub / kr_clip: k47b2_run's limits: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.
-kr_clip_sub:
-                or      a
-                sbc     hl, de
-kr_clip:
-                inc     h
-                dec     h
-                ret     nz                  ; 256 or more: no limit
-                ld      a, l
-                cp      b
-                ret     nc
-                ld      b, a
-                ret
-; curdrv_body: A := the current-drive index.
-curdrv_body:
-                ld      a, (CURDRV_CELL) ; CURDRV_CELL = $F247 = current-drive index ($00)
+; dsl_prompt -- drv_select's prompt.
+;   in   A = the new drive, 0 / 1 (DSK_CURDRV already holds it)
+dsl_prompt:
+                push    ix
+                push    af                  ; the new drive, 0 / 1
+                call    img_inval           ; the other disk's FAT is not the image's: before the prompt
+                                            ; (A, F only)
+                ld      hl,dsl_text_nl      ; CR LF first, at column 1 too: the CF-3300's blank row
+                call    hke_pr
+                ld      hl,dsl_text_1
+                call    hke_pr
+                pop     af
+                add     a,'A'
+                call    CHPUT               ; the drive letter
+                ld      hl,dsl_text_2
+                call    hke_pr
+                ld      ix,DK_CHGET
+                call    calbak              ; one key, with main in page 1
+                ld      hl,dsl_text_nl
+                call    hke_pr
+                pop     ix
                 ret
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 k_509F:
@@ -705,7 +677,10 @@ w50a9_stub:
 ; into A, preserve BC/DE/HL/IX/IY. Body = curdrv_body.
                 ds      $50C4 - $, $00  ; pinned: kernel CURDRV entry
 curdrv:
-                jp      curdrv_body     ; A = ($F247) current drive
+; curdrv_body: A := the current-drive index.
+curdrv_body:
+                ld      a, (CURDRV_CELL) ; CURDRV_CELL = $F247 = current-drive index ($00)
+                ret
 ; --- MSX-DOS-1 kernel SETRND entry: $50C8 (tier2-m33-m32-fcb-position-
 ; spec.md §3) --------------------------------------------------------------
 ; The relocated kernel CALLs this page-1 entry while processing BDOS $24 SETRND (same FCB-copy

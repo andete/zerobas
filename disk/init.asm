@@ -107,45 +107,6 @@ k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
 ; convention); established here by black-box oracle — a trace of the CF-3300 BIOS
 ; calling its disk INIT observed A = C = $87 = slot 3-1. zerobas-BASIC's own slot scan
 ; (basic/initext.asm) likewise leaves the slot byte in A at the CALSLT to this
-; INIT: it does `ld a,(SCAN_SLOT)` immediately before loading IY/IX and calling
-; CALSLT, and CALSLT passes AF through to the target — black-box confirmed: at
-; our INIT entry A = $87 (slot 3-1) on every C-BIOS_MSX1_*_BASIC_DISK machine.
-; So we read the slot byte from A as the FIRST thing INIT does, before anything
-; clobbers it. COUPLING: this depends on the caller delivering the slot in A,
-; which both the standard BIOS scan and basic/initext.asm do (the latter is our
-; own code; the dependence is documented here and in disk/PROVENANCE.md §INIT).
-;
-; Sources: SYSTEM $F37D — MSX2 TH, work area; C-BIOS systemvars.asm. HPHYD $FFA7,
-; CALLF/RST 30h idiom — disk/docs/expansion-protocol.md (CF-3300 black-box trace)
-; + MSX2 TH §2. Slot-in-A INIT convention — MSX2 TH + CF-3300/own-scan oracle.
-init:
-                ; --- capture this ROM's slot byte (A on INIT entry; see header) ---
-                ; Do this FIRST, before anything clobbers A.
-                ld      (HOOK_SLOT), a      ; HOOK_SLOT = our slot byte (e.g. $87 = 3-1)
-
-                ; --- install the hooks this ROM claims -------------------------
-                ; Each is the standard 5-byte CALLF stub `F7 <slot> <lo> <hi> C9`
-                ; (RST 30h ; slot ; addr-lo ; addr-hi ; RET -- MSX2 TH §2), written
-                ; by the shared `install_hook` helper through the table-driven loop
-                ; `install_basic_hooks` (disk/kernel.asm), which also makes the HIMEM
-                ; claim. 🔴 The pad before the $41EF pin has shaped this code three
-                ; times (D-MKHOOK: inline installs overran it and pasmo emitted an
-                ; EMPTY image, which tools/pad_rom.py refuses): every hook is a
-                ; 3-byte table row there, none is inline here. The table holds HPHYD
-                ; (so a foreign MSX-BASIC / MSX-DOS host reaches our DSKIO), the
-                ; BASIC-extension hooks, and H.RUNC (see below).
-                ;
-                ; 🏗️ D-DISKROMHOST step 2 (2026-11-24): INIT IS PHASE 1 ONLY -- the
-                ; slot byte, the HIMEM claim and the hooks, nothing else -- and
-                ; everything below `init_p2` runs from H.RUNC ($FECB), as a stock disk
-                ; ROM does it (docs/concepts/disk-rom-host.md items 1-3: the INIT runs
-                ; on the host's boot-scan stack INSIDE the RAM a disk ROM claims, with
-                ; MS-BASIC's layout still there; the stock ROMs patch H.RUNC in INIT
-                ; and boot MSX-DOS from inside the cold start's H.RUNC call). zerobas's
-                ; main ROM calls H.RUNC once after its scan (basic/interp.asm), so
-                ; the order on the DISK machine is the one it had: phase 2 before the
-                ; banner, the DOS boot before BASIC.
-                jp      install_basic_hooks
 ; init_p2 -- PHASE 2, entered from the H.RUNC handler `hrunc_h` (disk/kernel.asm, in
 ; the corridor: this region before the $41EF pin has 1 B left).
 init_p2:

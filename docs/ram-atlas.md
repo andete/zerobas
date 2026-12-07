@@ -29,8 +29,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$D40F-$D412` | 4 |   | D:DR |   | D:DR |   |   | D:R |   |  |
 | `$D413-$D428` | 22 |   | D:R |   | D:R |   |   | D:R |   |  |
 | `$D429-$D42A` | 2 |   | D:R |   | D:R B:R |   |   | D:R |   |  |
-| `$D42B-$D4EE` | 196 |   | D:R |   | D:R |   |   | D:R |   |  |
-| `$D4EF-$D518` | 42 |   | D:R |   | D:R |   |   | D:MR |   |  |
+| `$D42B-$D500` | 214 |   | D:R |   | D:R |   |   | D:R |   |  |
+| `$D501-$D518` | 24 |   | D:R |   | D:R |   |   | D:MR |   |  |
 | `$D519-$D51E` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:MR |   |  |
 | `$D51F-$D524` | 6 |   | D:R B:R |   | D:R B:R |   |   | D:R B:R |   |  |
 | `$D525-$D526` | 2 |   | D:R B:R |   | D:R B:R |   |   | D:R B:DR |   |  |

@@ -76,24 +76,78 @@ bdos_seqread_body:                      ; [bdos_seqread, bsr_have) -> falls into
                 or      d
                 or      e
                 jp      z, bsr_eof                  ; no bytes left -> EOF
-                jp      bsr_have        ; sector and RECIDX are set by RDRND (rrnd_pos_hl)
-
-bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
-                call    fcb_drv         ; the FCB's drive
-                push    de              ; FCB across fat_mount
-                call    fat_mount
-                pop     hl              ; HL = FCB (pop leaves the flags alone)
-                jp      c, bsw_err      ; A = $FF
-                call    fcb_clear_tail  ; FCB +16..31 := 0 (HL kept)
-                push    hl
-                inc     hl              ; HL = FCB+1 = 8.3 name
-                call    fat_dir_create  ; find/make a dir slot, write the entry
-                pop     hl              ; HL = FCB (pop leaves the flags alone)
-                jp      c, bsw_err                  ; A = $FF
-                call    fmake_fcb_fill  ; FCB +20..21, +24, +25
-                ; SEQWRITE derives its state per call (swr_pos) and has no write mode: no cursor reset here.
-                xor     a                   ; A = $00 success
+bsr_have:
+                ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
+                ; BYTESLEFT is nonzero here; if the high word is set or low word
+                ; >= RECSIZE then a full RECSIZE record; otherwise n = low byte.
+                ; D-DISKREREAD (2026-11-26): the three high bytes OR'd through HL
+                ; (3 B), and BC = n set before the source is computed -- hl_x128
+                ; touches only HL -- so n needs no pop / push there (3 B).
+                ld      hl, BDOS_BYTESLEFT + 3
+                ld      a, (hl)
+                dec     hl
+                or      (hl)
+                dec     hl
+                or      (hl)
+                jr      nz, bsr_full                ; >= 256 left -> full record
+                dec     hl
+                ld      a, (hl)                     ; < 256 bytes left
+                cp      RECSIZE
+                jr      c, bsr_partial              ; < 128 -> partial record
+bsr_full:
+                ld      a, RECSIZE                  ; full 128-byte record
+bsr_partial:
+                ; A = n (real bytes, 1..128). Compute source in SECTOR_BUF.
+                push    af                          ; save n (for the pad and the decrement)
+                ld      c, a
+                ld      b, 0            ; BC = n real bytes
+                ld      a, (BDOS_RECIDX)
+                ld      h, b
+                ld      l, a
+                call    hl_x128            ; HL = RECIDX * 128
+                call    hl_plus_dbuf    ; HL = source record in SECTOR_BUF
+                ld      de, (BDOS_DTA)  ; settable DTA (BDOS $1A); default $0080
+                call    P1_BLIT         ; copy n real bytes to the DTA -- D-P1DOS: with
+                                        ; page 1 = RAM, so a page-1 DTA gets them too
+                                        ; (an LDIR there wrote into this ROM)
+                ; zero-fill the remaining RECSIZE - n bytes of the record (DE now
+                ; points just past the real bytes in the DTA).
+                pop     af              ; A = n
+                push    af              ; keep n for the decrement
+                neg
+                add     a, RECSIZE      ; A = RECSIZE - n (pad count, 0..127)
+                jr      z, bsr_nopad
+                ld      b, a            ; B = pad byte count
+bsr_padloop:
+                push    bc              ; D-P1DOS: each pad byte through P1_BLIT too
+                xor     a               ; a $00 source byte (oracle: MSX-DOS pads with $00)
+                call    blit1           ; DE advances (D-DISKREREAD: shared, 9 B)
+                pop     bc
+                djnz    bsr_padloop
+bsr_nopad:
+                ; BYTESLEFT -= n (n in A on stack); 4-byte LE subtract.
+                pop     af              ; A = n
+; bl_sub_a -- D-COMLOAD (2026-12-02): BDOS_BYTESLEFT -= A (1..255), the same subtract for
+; k47b2_run's run copy (disk/kernel.asm). Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
+bl_sub_a:
+                ld      hl, BDOS_BYTESLEFT
+                ld      c, a
+                ld      a, (hl)
+                sub     c
+                ld      (hl), a
+                inc     hl
+                ld      b, 3            ; propagate borrow through the upper 3 bytes
+bsr_borrow:
+                ld      a, (hl)
+                sbc     a, 0
+                ld      (hl), a
+                inc     hl
+                djnz    bsr_borrow
+                                        ; (no RECIDX ++: D-COPYSLOW S2 -- SEQREAD and
+                                        ; RDRND each set RECIDX before every record)
+                xor     a               ; A = $00 success
                 ret
+
 
 
 ; cr_copy1 / cr_copy2 -- copy the closed FCB's first cluster and size (wrblk_fcbstate loaded them
@@ -102,7 +156,10 @@ bdos_create_body:                       ; [bdos_create, bdos_create_failpop) —
 ; Entered only by `call` (cr_dir).
 cr_copy1:
                 call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
-                jp      cr_copy2
+cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
+                ld      hl, FAT_FILESIZE
+                call    to_wrbytes
+                jp      fat_dir_patch       ; patch only: close_read writes once (fdu_write)
 ; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
 fdc_wp_chkrdy:
                 ld      a, (FDC_STATUS)
@@ -110,56 +167,6 @@ fdc_wp_chkrdy:
                 ret     z
                 ld      a, 2
                 scf
-                ret
-; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above ($F1AA),
-; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_bdos / drv_select
-; from the operation's drive; not DK_FCB_DRV, whose numbering is 0 = default / 1 A: / 2 B:.
-; Trashes F, DE.
-dpb_ptr:
-                ld      hl, (DPBLIST)
-                ld      a, (DSK_CURDRV)
-                or      a
-                ret     z
-                ld      de, 21
-                add     hl, de
-                ret
-; swr_grow -- the record (FCB record R) ended past the file's bytes in its sector: the pad starts
-; at its end (HL, BDOS_WRBUFLEN), and the size becomes (R + 1) * 128 (BDOS_WRBYTES, 3 bytes: a
-; 720 KB disk; byte 3 stays the FCB's 0). Never called for a record inside the file, whose size
-; stands (4 records, two rewritten: 512 B). Clobbers A, DE, HL.
-swr_grow:
-                ld      (BDOS_WRBUFLEN), hl
-                call    swr_r
-                inc     hl
-                xor     a
-                call    hl_shr1
-                rra                         ; H:L:A = (R + 1) * 128
-                ld      (BDOS_WRBYTES), a
-                ld      (BDOS_WRBYTES + 1), hl
-                ret
-; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
-verify_body:
-                ld      a, e                ; E kept for DSKIO's write
-                ld      (VERIFY_F), a
-                ret
-; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is the
-; row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read unsigned by
-; main's LOC through H_CHIN op 8 (din_lofloc) and by the bare GET / PUT form (hdg_next). hk_dget
-; sets it to n - 1 before the I/O and to n after it succeeds, as the CF-3300 (PUT #1,1E9: Disk
-; full, LOC 999999999; PUT 5 then GET 9: Input past end, LOC 8). The record's own k = n - 1 is
-; therefore what frnd_off reads during the I/O.
-; IX = the row. Clobbers BC, HL.
-rnd_loc:
-                push    ix
-                pop     hl
-                ld      bc, 33
-                add     hl, bc
-                push    hl
-                ex      de, hl
-                ld      hl, GP_RECNO
-                ld      c, 4
-                ldir
-                pop     de                  ; DE = row+33 (CF = 0: add's)
                 ret
                 ds      $553C - $, $00      ; pad to the canonical _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
@@ -272,25 +279,35 @@ hl_x32:
                 ret
                 ds      $55E6 - $, $00  ; pad up to the pinned $55E6 STIME entry
 k_55E6:
-                jp      stime_body      ; $55E6: BDOS $2D STIME canonical entry
-cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
-                ld      hl, FAT_FILESIZE
-                call    to_wrbytes
-                jp      fat_dir_patch       ; patch only: close_read writes once (fdu_write)
-; dpb_copy -- getdpb's tail: the mounted drive's DPB +1 .. +18 into the caller's DE = its DPB +1;
-; Cy = 0.
-dpb_copy:
-                push    de                  ; dpb_ptr trashes DE on drive B (test_getdpb caught it)
-                call    dpb_ptr             ; HL = the mounted drive's DPB
-                pop     de
-                inc     hl                  ; +1 .. +18: media through the first root sector
-                ld      bc, 18
-                ldir
-                or      a                   ; Cy = 0 success
+; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
+; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
+; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
+; takes 23:59:59 (R-BS-DATE3). An MSX1 keeps no clock: nothing is stored (GTIME still reads 0,
+; R-BS-TIME).
+; Out: A = 0 / $FF; BC = HL as before.
+stime_body:
+                ld      a, 23
+                cp      h
+                jr      c, st_res           ; hour > 23
+                ld      a, 59
+                cp      l
+                jr      c, st_res           ; minute > 59
+                cp      d                   ; second > 59 -> Cy
+                jr      c, st_res
+                ld      a, 99               ; hundredths > 99 -> Cy: the CF-3300 answers $FF to 100
+                cp      e                   ; under MSX-DOS too (BDOSXT row 11, scratchpad/XT_stock.out)
+st_res:
+                sbc     a, a                ; A = $FF refused / 0 taken
+                ld      b, h
+                ld      c, l
                 ret
                 ds      $55FF - $, $00  ; pad up to the pinned $55FF VERIFY entry
 k_55FF:
-                jp      verify_body     ; $55FF: BDOS $2E VERIFY canonical entry
+; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
+verify_body:
+                ld      a, e                ; E kept for DSKIO's write
+                ld      (VERIFY_F), a
+                ret
 
 ; ===== COMMAND.COM-load kernel entries: veneer scaffold =====
 ; The relocated MSX-DOS-1 kernel + COMMAND.COM call back into ~21 disk-ROM entry points at fixed
@@ -486,7 +503,9 @@ hkc_same:       dec     hl
                 call    toupper_cmp
                 jr      nz,hkc_differ
                 djnz    hkc_same
-                jp      hkc_ill             ; all 11 bytes equal: a self-copy
+; hkc_body's result tails (A = hk_copy's status).
+hkc_ill:        ld      a,3                 ; refused -> ERR 5
+                ret
 hkc_differ:     ld      hl,COPY_SRC
                 call    fat_find
                 jp      c,hkc_nf            ; A = 0
@@ -667,44 +686,4 @@ hkm_out:        ld      hl,24
                 ret
 
 
-; close_read -- FCLOSE of a file written since FOPEN / FMAKE. The CF-3300 writes the FCB's own
-; date and time (+20 / +22) into the entry at FCLOSE, and every write stamps the current date into
-; the FCB first (probes/bios/spec/xbfile5.asm, scratchpad/XB5_cf.out: a date poked after the write
-; reaches the entry, one poked before it is overwritten by the write, an unwritten close writes
-; nothing). So a plain write still dates the file today (FIXD.TXT, dated 0, FOPEN + WRRND +
-; FCLOSE reads 0821h, probes/disk/disk_probe_dosdate.py), and COMMAND.COM's COPY, which sets the
-; source's date in the FCB after its last write, keeps it. The FCB says whether a write happened
-; (+24's 40h cleared, fcb_mark_written).
-; cr_chkdir has just written the entry's size and first cluster through fat_dir_update, whose
-; sector is still in FAT_MBUF at FWR_DIROFF: the FCB's time and date go there and the sector goes
-; back (fdir_wrback). One exit for all three ends, A := 0 - carry: the `add hl, de` of 24 to an
-; FCB address leaves the carry clear for "not written", and cr_chkdir's failure and fdir_wrback's
-; I/O error both come with it set.
-;   in: DE = the FCB; out: A = $00 ok / $FF I/O error
-close_read:
-                ld      hl, 24
-                add     hl, de              ; Cy = 0
-                bit     6, (hl)
-                jr      nz, cr_end          ; not written since FOPEN: nothing to do (A 0)
-                call    cr_chkdir_f         ; the entry must carry the FCB's name (the held WRSEQ sector goes out first);
-                                            ; then the size + first cluster; HL = +25
-                jr      c, cr_end           ; (A $FF)
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the FCB + 22 (its time)
-                ex      de, hl
-                ld      hl, (FWR_DIROFF)
-                ld      bc, FAT_MBUF + 22
-                add     hl, bc              ; HL = the entry + 22 (its time)
-                ex      de, hl
-                call    ldi2                ; entry +22..23 := FCB +22..23, the time
-                dec     hl
-                dec     hl
-                dec     hl
-                dec     hl                  ; HL = the FCB + 20
-                call    ldi2                ; entry +24..25 := FCB +20..21, the date
-                call    fdu_write           ; the one entry write, then the FAT; Cy = an I/O error
-cr_end:
-                sbc     a, a                ; A = $00, or $FF with the carry
-                ret
 

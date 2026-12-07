@@ -175,10 +175,19 @@ def rom_key(wt: str) -> str:
     return h.hexdigest()
 
 
-def changed_code_argvs(changed: list[str]) -> list[list[str]]:
-    """What a byte-identical gate still runs: each changed tests/test_*.py, and a compile of every changed .py."""
+def changed_code_argvs(changed: list[str], root: str = ROOT) -> list[list[str]]:
+    """What a byte-identical gate still runs: each changed tests/test_*.py, every test that names a changed file
+    (test_docs_tier reads run_gates.py: a unit added there went unclassified past a skipped battery, 2026-12-07),
+    and a compile of every changed .py."""
     py = [f for f in changed if f.endswith(".py")]
-    out = [["python3", f] for f in py if f.startswith("tests/test_")]
+    names = {os.path.splitext(os.path.basename(f))[0] for f in changed
+             if f.endswith((".py", ".txt", ".json")) or os.path.basename(f) == "Makefile"}
+    tests = set(f for f in py if f.startswith("tests/test_"))
+    for t in glob.glob(os.path.join(root, "tests", "test_*.py")):
+        txt = open(t, errors="replace").read()
+        if any(re.search(rf"\b{re.escape(n)}\b", txt) for n in names):
+            tests.add(os.path.relpath(t, root))
+    out = [["python3", f] for f in sorted(tests)]
     if py:
         out.append(["python3", "-m", "py_compile", *py])
     return out
@@ -510,7 +519,7 @@ def run(a) -> int:
         ident = ident.get("sha") if ident.get("key") == rom_key(WT) else None
     if ident:
         say(f"battery SKIPPED: every built ROM is byte-identical to green {ident}; only the changed code runs")
-        for argv in changed_code_argvs([f for f in changed if os.path.exists(os.path.join(WT, f))]):
+        for argv in changed_code_argvs([f for f in changed if os.path.exists(os.path.join(WT, f))], WT):
             if sh(argv, env, " ".join(argv[:3])):
                 fails.append("changed code")
     elif not fails:

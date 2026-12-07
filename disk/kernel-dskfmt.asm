@@ -338,28 +338,6 @@ ccd_out:
     IF (BDOS_WRBYTES + 4 - BDOS_WRCLUS - 11) or (BDOS_WRFIRST - BDOS_WRCLUS - 2) or (BDOS_WRSECIDX - BDOS_WRCLUS - 4) or (BDOS_WRBUFLEN - BDOS_WRCLUS - 5)
                 db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
     ENDIF
-; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
-; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
-; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
-; takes 23:59:59 (R-BS-DATE3). An MSX1 keeps no clock: nothing is stored (GTIME still reads 0,
-; R-BS-TIME).
-; Out: A = 0 / $FF; BC = HL as before.
-stime_body:
-                ld      a, 23
-                cp      h
-                jr      c, st_res           ; hour > 23
-                ld      a, 59
-                cp      l
-                jr      c, st_res           ; minute > 59
-                cp      d                   ; second > 59 -> Cy
-                jr      c, st_res
-                ld      a, 99               ; hundredths > 99 -> Cy: the CF-3300 answers $FF to 100
-                cp      e                   ; under MSX-DOS too (BDOSXT row 11, scratchpad/XT_stock.out)
-st_res:
-                sbc     a, a                ; A = $FF refused / 0 taken
-                ld      b, h
-                ld      c, l
-                ret
 ; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------
 ; Measured, one key between `AB` and `CD` (scratchpad/AE_bufinctl_keys.out: the screen;
 ; AE_bufinctl_buf.out / _buf2.out: the buffer and the printer): Ctrl-C echoes ^C and the program is
@@ -387,7 +365,7 @@ cinl_ctl:
                 jp      z, cc_basic
 cc_dos:
                 cp      $03
-                jr      z, cc_break
+                jp      z, cc_break
                 cp      $10
                 jr      z, cc_prn
                 cp      $0E
@@ -415,9 +393,6 @@ cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every s
                 ld      hl, cinl_bs
                 call    fmt_pr
                 jr      cc_erase
-cc_break:       ld      hl, cc_ctlc
-                call    fmt_pr
-                jp      $0000               ; the warm boot: COMMAND.COM's A> again, as bdos_dskio's
                                             ; Abort. (Entering the handler BREAKV names, $D76D, from
                                             ; inside the call hung after the ^C: AE_bufctl_dosctl1.out.)
 ; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its result to the
@@ -512,28 +487,6 @@ a0_getb:
                 call    nc, din_take        ; consumed (A, F kept)
                 pop     bc
                 ld      c,a                 ; (ld keeps CF)
-                ret
-; dsl_prompt -- drv_select's prompt.
-;   in   A = the new drive, 0 / 1 (DSK_CURDRV already holds it)
-dsl_prompt:
-                push    ix
-                push    af                  ; the new drive, 0 / 1
-                call    img_inval           ; the other disk's FAT is not the image's: before the prompt
-                                            ; (A, F only)
-                ld      hl,dsl_text_nl      ; CR LF first, at column 1 too: the CF-3300's blank row
-                call    hke_pr
-                ld      hl,dsl_text_1
-                call    hke_pr
-                pop     af
-                add     a,'A'
-                call    CHPUT               ; the drive letter
-                ld      hl,dsl_text_2
-                call    hke_pr
-                ld      ix,DK_CHGET
-                call    calbak              ; one key, with main in page 1
-                ld      hl,dsl_text_nl
-                call    hke_pr
-                pop     ix
                 ret
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
@@ -791,16 +744,6 @@ bdd_nr:
 bnr_out:
                 ld      a, $FF
                 ret
-; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
-; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
-; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
-dsel_keep:
-                ld      (DK_FCB_DRV), a
-                push    hl
-                push    de
-                push    bc
-                call    dsel_bdos
-                jr      dbf_out             ; pop bc / de / hl, ret
 ; p1n_tmpl -- P1_BLIT's body for a primary slot of its own (p1_sel): page 1's primary
 ; := the RAM's for the copy. The IFF handling is p1_blit_tmpl's: `in a,(n)` leaves
 ; the flags, so the pushed F is still the IFF read's.   in / out: as p1_blit_tmpl

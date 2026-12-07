@@ -134,23 +134,18 @@ hk_fmake:
                 or      a
                 jr      z, hk_asav          ; no channel: SAVE"name",A (below)
                 call    dout_open
-                jr      c, hfm_fail
+                jp      c, hfm_fail
 hfm_create:                                 ; (hk_frnd's create joins here)
                 push    ix
                 pop     hl
                 inc     hl
                 call    fat_dir_create      ; HL = the 8.3 name; make or truncate
-                jr      c, hfm_fail
+                jp      c, hfm_fail
 hfm_ok:
                 call    dout_dirpos         ; LOF / LOC are read from the FCB (din_lofloc)
 hfm_zero:                                   ; (hk_asav ends here)
                 xor     a
                 jp      hdl_answer          ; status 0, selector disarmed, claimed
-hfm_fail:
-                xor     a
-                ld      (FOPEN_SEL), a      ; disarm, as hdl_answer does
-                inc     a
-                jp      hk_claim_status     ; status 1, the code pending
 
 ; hkf_pat -- FILES's pattern, or NONE. A non-empty pattern holding only blanks and an optional
 ; `A:` / `B:` lists the whole disk on the CF-3300 -- `FILES " "`, `FILES "A:"`, `"a:"`, `"A: "` --
@@ -231,7 +226,15 @@ hk_chout_e:
                 or      a
                 jr      z, hco_asav         ; no channel: SAVE ,A's listing
                 pop     af
-                jp      hk_chout            ; a channel: its 256 B record writer
+; hk_chout -- PRINT# to an OUTPUT channel (H_CHOUT): A = the byte.
+hk_chout:
+                ei
+                push    af
+                call    dout_live
+                pop     af
+                call    dout_put
+                scf                         ; claimed
+                ret
 hco_asav:
                 pop     af
                 ei                          ; as hk_chout's own entry
@@ -295,7 +298,11 @@ hk_fapp:
 hfa_nf:                                     ; hk_finp's refusal too (disk/fat.asm)
                 ld      a, 53               ; not found: refused, `File not found`
                 ld      (DISKOP_ERR), a
-                jp      hfm_fail
+hfm_fail:
+                xor     a
+                ld      (FOPEN_SEL), a      ; disarm, as hdl_answer does
+                inc     a
+                jp      hk_claim_status     ; status 1, the code pending
 hfa_found:
                 call    set_first           ; the row's first cluster
                 ld      hl, (FAT_FILESIZE)
@@ -340,7 +347,7 @@ hfa_clus:
                 ld      (FWR_CLUS), hl
                 call    dout_secread        ; FAT_DBUF = the record's sector
                 pop     bc
-                jp      c, hfm_fail
+                jr      c, hfm_fail
                 ld      hl, FAT_DBUF
                 bit     0, (ix+34)          ; the sector's second half?
                 jr      z, hfa_src
@@ -601,7 +608,19 @@ hcc_entry:
                 call    ix_fwr_first
                 push    ix
                 pop     hl
-                jp      close_size_upd
+; (bdos_close_write, the globals-path FCLOSE, retired by D-SEQMIX 2026-11-14; its
+; D-BDOSSEQ lesson -- the size comes from the FCB, a WRRND / WRBLK past the end grows
+; +16..19, never BDOS_WRBYTES -- is now the only close rule: close_read / cr_dir.)
+; 💰 D-DSKFMT carve 18: BASIC's CLOSE (kernel-chanout.asm hcc_stamp) calls in here with HL = its
+; channel (the size at +16..19 as in an FCB): out CF = fat_dir_update failed (A = $FF), else
+; A = $00.
+close_size_upd:
+                ld      de, 16
+                add     hl, de
+                call    to_wrbytes
+                call    fat_dir_update      ; write true size + first cluster
+                sbc     a, a                ; A = $00 success / $FF (CF kept) --
+                ret                         ; D-DISKREREAD (2026-11-26): 5 B
 
 ; wrblk_fcbstate -- WRBLK's per-call state from the FCB instead of a mount and a find. The geometry
 ; is mounted only when mnt_if says so (never read, as RDBLK's own rule k47b2_seek, or drive A's

@@ -188,7 +188,19 @@ kr_cnt:
                 ld      (RDBLK_BUFPOS), hl
                 pop     hl
                 call    hl_plus_dbuf        ; HL = the run's first byte; Cy = 0
-                jp      kr_copy
+; kr_copy: k47b2_run's copy: BC bytes HL -> (RDBLK_DST), the pointer moved; out Cy = 0 (k47b2_run's
+; "a run went in"). A page-1 DTA goes through P1_BLIT, which gives F back as it took it; any other is
+; an LDIR, which leaves Cy alone. The page test is an `xor`, not a `cp`: `cp $40` left Cy = 1 for a
+; page-0 DTA (COMMAND.COM's $0100) and the byte path then took one more byte on top of the run
+; (tests/test_comload_run.py).
+kr_copy:
+                ld      de, (RDBLK_DST)
+                ld      a, d
+                and     $C0
+                xor     $40                 ; Z: page 1; Cy = 0 either way
+                jp      nz, kc_ldir
+                call    P1_BLIT
+                jp      kc_put
 
 ; setrnd_body: BDOS $24 SETRND ($50C8's body; $F37D's through bb_setrnd). Measured on three disk systems (the CF-3300,
 ; the VG-8020 + NMS 1200 and the NMS 8250 (MSX2)) through $F37D and, on the CF-3300, through MSX-DOS's $0005 too
@@ -356,11 +368,11 @@ hk_dskf:
                 ld      a, d
                 or      a
                 ld      a, 5                ; (flags kept) not a byte -> 5
-                jr      nz, hk_err_exit
+                jp      nz, hk_err_exit
                 ld      a, e
                 cp      3                   ; 0..2 accepted, 3+ refused
                 ld      a, 62               ; (flags kept) no such drive -> 62
-                jr      nc, hk_err_exit
+                jp      nc, hk_err_exit
                 ld      a, e                ; the drive DSKF named: fat_mount's
                 ld      (DK_FCB_DRV), a     ; drv_select prompts for B: (2) or back to A:
                 call    fat_count_free      ; DE = free clusters
@@ -368,13 +380,6 @@ hk_dskf:
                 ld      a, 2
                 ld      (FACTYP), a         ; VALTYP 2
                 jp      hk_fn_exit
-; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it and CALBAS ($0159) into ERROR ($406F,
-; MS-BASIC's published entry). ERROR resets the stack, so the frames above are let go. Measured:
-; scratchpad/AE_fbkill_err.out, AE_fbkill_err_zb.out.
-hk_err_exit:
-                ld      e, a
-                ld      ix, $406F
-                jp      $0159               ; CALBAS
 
 ; --- hk_cv: CVI/CVS/CVD's conversion, run in the disk ROM ------------------
 ; docs/spec-basic-nodisk.md §9 establishes these three as the disk ROM's verbs, the same section basic/expr.asm's gate
@@ -431,6 +436,43 @@ hk_cv:
 ; own, the write command with no medium is accepted and completes clean on the emulated FDC (measured, 3/3), so the
 ; write path asks the seek's status first. Out: CY, A = 2 (not ready) / NC.
 
+bdd_hand:
+                pop     af
+                ld      c, a                ; DSKIO's code
+                pop     af                  ; A = the drive, Cy = a write
+                push    af
+                ld      b, a
+                sbc     a, a
+                and     1
+                or      c
+                ld      c, a                ; C = the code | the write bit
+                ld      hl, (DISKVE)
+                ld      e, (hl)
+                inc     hl
+                ld      d, (hl)
+                ex      de, hl              ; HL = the handler; DE = the cell + 1, as the CF-3300's
+                ld      a, b                ; A = the drive
+                ld      b, 1
+                push    bc
+                call    jp_hl
+                ld      a, c                ; the answer
+                pop     bc                  ; B = 1, C = the code | write: what Ignore returns
+                dec     a
+                jr      z, bdd_retry        ; 1 Retry
+                jp      p, $0000            ; 2 Abort: the warm boot
+                call    bdd_nr              ; Ignore on a NOT-READY read into the directory buffer is a
+                jr      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
+                pop     hl                  ; 0 Ignore: A = $FF already
+                pop     hl
+                pop     de
+                pop     hl
+                or      a                   ; Cy = 0, A = $FF: "ignored"
+                ret
+bdd_retry:
+                pop     af
+                pop     bc
+                pop     de
+                pop     hl
 ; bdos_dskio: dskio for the BDOS's own transfers (write_sector, dskio_calslt -> read_sector, RDABS / WRABS; never the
 ; published $4010, whose raw codes PHYDIO and Disk BASIC expect). Same interface as dskio. On an error, when a
 ; disk-error handler is installed (DISKVE ($F323) names a cell holding its address; our init zeroes the high byte under
@@ -469,44 +511,6 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
                 inc     sp
                 inc     sp
                 ret
-bdd_hand:
-                pop     af
-                ld      c, a                ; DSKIO's code
-                pop     af                  ; A = the drive, Cy = a write
-                push    af
-                ld      b, a
-                sbc     a, a
-                and     1
-                or      c
-                ld      c, a                ; C = the code | the write bit
-                ld      hl, (DISKVE)
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ex      de, hl              ; HL = the handler; DE = the cell + 1, as the CF-3300's
-                ld      a, b                ; A = the drive
-                ld      b, 1
-                push    bc
-                call    jp_hl
-                ld      a, c                ; the answer
-                pop     bc                  ; B = 1, C = the code | write: what Ignore returns
-                dec     a
-                jr      z, bdd_retry        ; 1 Retry
-                jp      p, $0000            ; 2 Abort: the warm boot
-                call    bdd_nr              ; Ignore on a NOT-READY read into the directory buffer is a
-                jr      z, bdd_retry        ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
-                pop     hl                  ; 0 Ignore: A = $FF already
-                pop     hl
-                pop     de
-                pop     hl
-                or      a                   ; Cy = 0, A = $FF: "ignored"
-                ret
-bdd_retry:
-                pop     af
-                pop     bc
-                pop     de
-                pop     hl
-                jr      bdos_dskio
 
 ; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
 ; $F247 (CURDRV_CELL) as on the CF-3300, so CURDRV answers it (scratchpad/XB_stock.out). An E past the count leaves $F247
@@ -563,58 +567,14 @@ dsb_dos:
                 call    conout_emit_e       ; the drive letter
                 ld      hl, dsl_text_2
                 call    fmt_pr              ; ":" CR LF "and strike a key when ready"
-                jp      dsb_key             ; the key, no echo, then CR LF
+; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
+; cursor after "ready" (scratchpad/AE_xd_snext_scr.out). A: fmt_pr's (no caller reads the key).
+dsb_key:
+                call    innoe_body
+dsb_nl:                                     ; fmt_key_nl's CR LF too
+                ld      hl, dsl_text_nl
+                jp      fmt_pr
 
-; The raw-sector buffer cell (DSKBUF_PTR) points at FWBUF, not FSECTOR_BUF (main's file-data sector): otherwise, with a file
-; open, DSKI$ would read a raw sector over the channel's staged data and DSKO$ would write the channel's data over whatever
-; sector it is given (DSKO$ 0,0 wrote the open file's records over sector 0). This is the reference's own geometry: the
-; CF-3300 answers the same cell with $EB95, its directory/raw sector buffer, disjoint from its file-data buffer at $ED95
-; (scratchpad/refbuf_*.out); FWBUF is our directory/metadata buffer. Nothing pins the value: every probe and gate row
-; reaches the buffer through `PEEK(&HF351)+256*PEEK(&HF352)`, the MSX idiom. The buffer stays volatile across a later disk
-; operation (a re-stage may re-read the FAT through FWBUF), as the reference's raw buffer is across directory work.
-install_basic_hooks:
-                ; The claim is in two steps, as the stock disk ROMs make it, and each step rebuilds MS-BASIC's layout under the new HIMEM
-                ; (layout_rebuild below). Measured black box (scratchpad/diskhost2_ref.py -> AE_diskhost2_ref.out): the CF-3300's INIT
-                ; lowers HIMEM $F380 -> $F195 (the VG-8020 + HBD-F1's $F196) and its H.RUNC handler to $DF93 (/ $DF94), and both rewrite
-                ; MEMSIZ / STKTOP / SAVSTK / FILTAB + its table / NULBUF by MS-BASIC's rule at each step. This INIT step reserves our
-                ; cells from INIT_HIMEM up (DRVA_DPB $F195 is the lowest); hrunc_h makes the second, to the CF-3300's $DE77 (CTRL held:
-                ; $E48D), which keeps the engine table rows 1..FCH_CEIL reserved (asserted there). Every HIMEM is passed as an offset from
-                ; GETWRK_AREA; layout_rebuild adds CLAIM_D (= GETWRK_AREA - N).
-                ; set_ramad (the drive count, DRVINT $FB21, DSKIO's seating, the RAMAD / DRVTBL cells) runs here in phase 1 too: C-BIOS
-                ; calls H.STKE before H.RUNC, and a cartridge whose INIT points H.STKE at its own code found DRVINT 0 / 0 (no disk) where
-                ; the CF-3300's disk ROM under the same C-BIOS has 2 / $87 (scratchpad/stkedrv_before.out). init_p2 still calls it on
-                ; the first H.RUNC.
-                call    set_ramad
-                ld      hl, INIT_HIMEM - GETWRK_AREA
-                call    layout_rebuild
-                ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
-                ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (docs/spec-basic-dskio.md)
-                xor     a                   ; no disk-error handler under BASIC:
-                ld      (DISKVE + 1), a     ; bdos_dskio's key
-                ld      hl, hook_tab
-ibh_lp:
-                ld      a, (hl)             ; the hook cell's index ((cell - HOOK_LO) / 5)
-                inc     a
-                ret     z                   ; $FF terminates the table
-                dec     a
-                inc     hl
-                ld      e, (hl)             ; ...and ITS OWN handler: the table is
-                inc     hl                  ; pairs, because MKS$/MKD$ answer with a
-                ld      d, (hl)             ; real body while the rest only report
-                inc     hl                  ; presence
-                push    hl
-                ld      l, a
-                ld      h, 0
-                ld      b, h
-                ld      c, l
-                add     hl, hl
-                add     hl, hl
-                add     hl, bc              ; x 5: the MSX hooks are 5 B apart
-                ld      bc, HOOK_LO
-                add     hl, bc              ; HL = the hook cell
-                call    install_hook
-                pop     hl
-                jr      ibh_lp
 ; The conversion and verb hooks, each one of the 35 slots the CF-3300's disk ROM claims (scratchpad/hookdiff_probe.py)
 ; and each named in the MSX2 TH table. A row is the cell's index in the hook area (one byte; every cell here is an MSX hook,
 ; 5 B apart, $FDEF..$FFAC) and the handler. tools/check_dead_code.py reads the `hookrow` lines.

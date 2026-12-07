@@ -383,7 +383,35 @@ wroe_have_valid:
                 ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build), entered at its top: the cluster is
                 ; valid and FAT_CLUSSEC < FAT_SECPERCLUS here. wroe_read (disk/runtime.asm) reads only when the pass leaves some of the
                 ; sector's bytes unwritten.
-                jp      wroe_read
+; wroe_read -- wrblk_read_or_extend_sector's last step (disk/kernel.asm), here in front of the $7F7C
+; pin for room. D-COPYSLOW (2026-12-01): the whole-sector write skips its pre-read. When WRBLK's pass
+; starts on a sector boundary (WRBLK_REC AND 511 = 0) with at least 512 bytes still to write
+; (WRBLK_CNT >= 512), every byte of the sector is the caller's, so the read is wasted: only the
+; iterator moves on (FAT_CLUSSEC + 1, what fat_read_file_sector does after its read -- the cluster
+; is valid and FAT_CLUSSEC < FAT_SECPERCLUS here, so its head would pass straight through). A pass
+; that starts mid-sector or ends before the sector's end still reads it, a freshly allocated sector
+; included (its bytes outside the record stay whatever the disk held, as before). The test is the
+; TARGET's, so a walk of several steps (an empty file's head walk, an extension's gap) skips the
+; reads of the sectors it passes too: nothing uses them. SECTOR_BUF and DBUF_TAG are left as they
+; are; wrblk_body fills SECTOR_BUF from the DTA (dta_chunk) and writes it -- a whole sector in the call, a part-
+; written one HELD (DBUF_DIRTY, D-BLKIOPERCALL 2026-12-03) -- and the write's DSKIO clears the tag (dbt_clr) before any
+; transfer, so no stale tag outlives the copy.
+; Out: Cy = 0 positioned (skip), or fat_read_file_sector's.
+wroe_read:
+                ld      hl, (WRBLK_REC)
+                ld      a, h
+                and     1
+                or      l
+                jp      nz, fat_read_file_sector ; starts mid-sector: read it
+                ld      a, (WRBLK_CNT + 1)
+                cp      2
+                jp      c, fat_read_file_sector ; under 512 bytes left: read it
+; frs_inc -- FAT_CLUSSEC += 1, Cy kept. Also frs_to's tail in disk.rom (basic/fat-prim-body.inc; D-FOREIGNBASIC
+; step 1a round 2, 2026-12-04: 3 B): every disk.rom caller of fat_read_file_sector / frs_to tests Cy alone.
+frs_inc:
+                ld      hl, FAT_CLUSSEC
+                inc     (hl)                ; Cy = 0 from the cp
+                ret
 
 ; wmr_core: DE:HL := RR (ix+33..35) x RS (WRBLK_RS), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
 ; shift-and-add over RR's 24 bits, most significant first (tests/test_wrblk_fsize.py checks it). Trashes A, BC.
@@ -584,7 +612,11 @@ fw_io:
                 ld      hl, 16
                 add     hl, sp
                 ld      sp, hl
-                jp      fren_ioerr
+fren_ioerr:
+                call    fren_miss           ; clr_f306, Cy = 1 (A $FF, overwritten) -- 1 B (D-FOREIGNBASIC step 1a round 2)
+hkc_io:                                     ; (hk_copy's mount / full / I-O status, disk/kernel.asm -- 💰 FB-ROOM (2026-12-03))
+                ld      a, 2                ; generic FDC I/O error (fdc_read_data convention)
+                ret
 
 ; wrblk_shrink: HL requested = 0 and the target size (WRBLK_MULACC, already RR*RS) is before the file's current end:
 ; frees the tail chain and EOF-marks the new last cluster so FCLOSE keeps succeeding (stock corrupts the FAT here; a

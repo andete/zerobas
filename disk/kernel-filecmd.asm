@@ -166,7 +166,13 @@ hkn_done:
                 jr      z, hnd_raise        ; 3: Illegal function call
                 ld      a, 2                ; 4: Syntax error
 hnd_raise:
-                jp      hk_err_exit
+; hk_err_exit: an error from a hook handler under any BASIC, A = the code: E := it and CALBAS ($0159) into ERROR ($406F,
+; MS-BASIC's published entry). ERROR resets the stack, so the frames above are let go. Measured:
+; scratchpad/AE_fbkill_err.out, AE_fbkill_err_zb.out.
+hk_err_exit:
+                ld      e, a
+                ld      ix, $406F
+                jp      $0159               ; CALBAS
 
 ; --- hk_claim_status: the claimed-hook tail (own design; behaviour measured, scratchpad/killopen_probe.py n_open and k_* rows) ---
 ; A = the verb's DISKOP_STATUS. Stores it, returns CF=1 (claimed). A pending code does not mark
@@ -242,21 +248,6 @@ hks_lp:
                 djnz    hks_lp
                 ret
 
-; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths
-; both need it: the CF-3300 looks the source up before refusing the missing connective
-; (scratchpad/noasto_run.out).
-;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
-hk_srcfind:
-                ei                          ; as hk_ochk (disk/driver.asm): the mount's reads are
-                                            ; masked otherwise (scratchpad/FW5_stack.out)
-                push    hl
-                call    fat_mount
-                pop     hl
-                ld      a,2                 ; (flags kept) mount failure -> I/O
-                ret     c
-                call    fat_find
-                ld      a,0                 ; (flags kept) 0 = not found -> 53
-                ret
 
 ; --- hk_auto: AUTOEXEC.BAS's silent presence probe (H_FOPEN, FOPEN_SEL_AUTO) ---
 ; Main's cold start (basic/cload.asm autoexec_run) asks here, after the banner and before the
@@ -300,7 +291,21 @@ auto_find:
                 push    de
                 call    ldir_11
                 pop     hl
-                jr      hk_srcfind
+; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths
+; both need it: the CF-3300 looks the source up before refusing the missing connective
+; (scratchpad/noasto_run.out).
+;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
+hk_srcfind:
+                ei                          ; as hk_ochk (disk/driver.asm): the mount's reads are
+                                            ; masked otherwise (scratchpad/FW5_stack.out)
+                push    hl
+                call    fat_mount
+                pop     hl
+                ld      a,2                 ; (flags kept) mount failure -> I/O
+                ret     c
+                call    fat_find
+                ld      a,0                 ; (flags kept) 0 = not found -> 53
+                ret
 ; The upcased 11-byte 8.3 dirent name: "AUTOEXEC" (8) + "BAS" (3), disk/docs/autoexec-bas-spec.md §2.
 hka_name:       db      "AUTOEXECBAS"
 

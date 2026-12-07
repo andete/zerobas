@@ -1,0 +1,192 @@
+disk ROM: 694 blocks; source-mapped 611 (14 no label at its start, 9 lines do not match the records, 60 not in disk/*.asm); fixed 162; 11 spans; 65 B free today
+plan (5 passes): 56 joins (0 by a flipped condition), 80 blocks move; JP -> JR 5, JR -> JP 22, fall-through 56; net +142 B: 207 B free; verifier OK
+  last pass: jumper already joined 57; target fixed, in a span, or already joined 38; overflows (or breaks a DJNZ) after branch forms 3; does not fit, even passing blocks on 31; no net gain 2
+CHECK comment  disk/driver.asm:1054 (moves with rh_flush)  ; runs inside whatever hook reads next, and a
+CHECK comment  disk/driver.asm:1059 (moves with rh_flush)  ; never hold one, and return above.
+CHECK comment  disk/driver.asm:270 (moves with write_sector)  ; drive 0 (ignored); the scf below sets Cy again
+CHECK comment  disk/driver.asm:400 (moves with fdc_restore)  ; fall through to fdc_wait_ready
+CHECK comment  disk/fat.asm:1477 (moves with f83_chk)  ; f83_chk -- CF = A is not allowed in a name: below $20, or one of fcbname-body.inc's bn_b
+CHECK comment  disk/fat.asm:1917 (moves with rdabs_body)  ; above). Target buffer = the runtime DTA (DOS_DTAPTR, $F23D -- M19/M21
+CHECK comment  disk/fat.asm:860 (moves with din_peek)  ; din_peek -- A = the row's next byte, NOT consumed, CF clear; CF set when there
+CHECK comment  disk/fat.asm:869 (moves with din_peek)  ; A = the next byte, CF = none
+CHECK comment  disk/init.asm:136 (moves with init)  ; BASIC-extension hooks, and H.RUNC (see below).
+CHECK comment  disk/init.asm:140 (moves with init)  ; everything below `init_p2` runs from H.RUNC ($FECB), as a stock disk
+CHECK comment  disk/kernel-date.asm:114 (moves with dpb_ptr)  ; dpb_ptr -- HL = the mounted drive's DPB: drive A at (DPBLIST) ($F195), B 21 bytes above 
+CHECK comment  disk/kernel-errtext.asm:203 (moves with hkd_num)  ; (falls into fb_int)
+CHECK comment  disk/kernel-errtext.asm:220 (moves with hkd_num)  ; the integer digits - 1; CF: below 1
+CHECK comment  disk/kernel-errtext.asm:227 (moves with hkd_num)  ; DE -> the next two digits
+CHECK comment  disk/kernel-errtext.asm:255 (moves with fbi_ovf)  ; (hkd_raise's jp, below)
+CHECK comment  disk/kernel-errtext.asm:649 (moves with img_inval)  ; img_inval -- the image may not be this disk's FAT any more: IMG_ST := 0, so the next fat
+CHECK comment  disk/kernel-errtext.asm:657 (moves with img_inval)  ; whatever the write-back answered: the image is not the next disk's FAT. A failed write-b
+CHECK comment  disk/kernel-rdblk.asm:372 (moves with hk_err_exit)  ; MS-BASIC's published entry). ERROR resets the stack, so the frames above are let go. Mea
+CHECK comment  disk/kernel-rdblk.asm:451 (moves with bdos_dskio)  ; A failed transfer (a disk taken out, write-protected, unreadable): the next mount loads 
+CHECK comment  disk/kernel-rdblk.asm:453 (moves with bdos_dskio)  ; image (bit 7) stays dirty, so a failed write-back is written again by the next img_flush
+CHECK comment  disk/kernel-rdblk.asm:577 (moves with install_basic_hooks)  ; (layout_rebuild below). Measured black box (scratchpad/diskhost2_ref.py -> AE_diskhost2_
+CHECK comment  disk/kernel.asm:424 (moves with dskio_ext)  ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
+CHECK comment  disk/kernel.asm:639 (moves with co_ctl2)  ; wait for the next key; it is eaten
+CHECK comment  disk/runtime.asm:598 (moves with hdl_direct)  ; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
+CHECK comment  disk/runtime.asm:607 (moves with hdl_direct)  ; link, into the free space below TXTMAX.
+fall-through  disk/driver.asm:1071  jp      bdos_create_body  (removed)
+fall-through  disk/driver.asm:176  jp      fdc_restore  (removed)
+fall-through  disk/driver.asm:181  jp      fdc_io_done  (removed)
+fall-through  disk/driver.asm:884  jp      bdos_close  (removed)
+fall-through  disk/fat.asm:1322  jp      wzg_pos  (removed)
+fall-through  disk/fat.asm:151  jp      rdabs_body  (removed)
+fall-through  disk/fat.asm:1646  jp      dpb_copy  (removed)
+fall-through  disk/fat.asm:1822  jp      clr_f306  (removed)
+fall-through  disk/fat.asm:488  jp      wrz_ent  (removed)
+fall-through  disk/fat.asm:621  jr      fdc_write_data_body  (removed)
+fall-through  disk/fat.asm:743  jr      din_peek  (removed)
+fall-through  disk/init.asm:148  jp      install_basic_hooks  (removed)
+fall-through  disk/kernel-basent.asm:52  jp      wrblk_full  (removed)
+fall-through  disk/kernel-chanout.asm:234  jp      hk_chout  (removed)
+fall-through  disk/kernel-chanout.asm:298  jp      hfm_fail  (removed)
+fall-through  disk/kernel-chanout.asm:604  jp      close_size_upd  (removed)
+fall-through  disk/kernel-chanrand.asm:71  jr      hdg_cmp  (removed)
+fall-through  disk/kernel-chanrand.asm:93  jp      dsel_keep  (removed)
+fall-through  disk/kernel-console.asm:181  jp      calbak  (removed)
+fall-through  disk/kernel-console.asm:216  jp      hk_fn_exit  (removed)
+fall-through  disk/kernel-console.asm:225  jp      fb_stmt_end  (removed)
+fall-through  disk/kernel-console.asm:311  jp      hdg_raise  (removed)
+fall-through  disk/kernel-console.asm:374  jp      gtime_body  (removed)
+fall-through  disk/kernel-console.asm:627  jp      close_read  (removed)
+fall-through  disk/kernel-date.asm:105  jp      cr_copy2  (removed)
+fall-through  disk/kernel-date.asm:275  jp      stime_body  (removed)
+fall-through  disk/kernel-date.asm:293  jp      verify_body  (removed)
+fall-through  disk/kernel-date.asm:489  jp      hkc_ill  (removed)
+fall-through  disk/kernel-date.asm:79  jp      bsr_have  (removed)
+fall-through  disk/kernel-dirsearch.asm:103  jp      fren_miss  (removed)
+fall-through  disk/kernel-dirsearch.asm:312  jr      fdc_read_data_body  (removed)
+fall-through  disk/kernel-dirsearch.asm:466  jr      fdel_ioerr  (removed)
+fall-through  disk/kernel-errtext.asm:590  jp      fill_rec  (removed)
+fall-through  disk/kernel-errtext.asm:616  jp      srd_load  (removed)
+fall-through  disk/kernel-filecmd.asm:169  jp      hk_err_exit  (removed)
+fall-through  disk/kernel-filecmd.asm:303  jr      hk_srcfind  (removed)
+fall-through  disk/kernel-hooks.asm:216  jp      hdl_direct  (removed)
+fall-through  disk/kernel-hooks.asm:64  jp      init  (removed)
+fall-through  disk/kernel-rdblk.asm:191  jp      kr_copy  (removed)
+fall-through  disk/kernel-rdblk.asm:509  jr      bdos_dskio  (removed)
+fall-through  disk/kernel-rdblk.asm:566  jp      dsb_key  (removed)
+fall-through  disk/kernel-wrblk.asm:386  jp      wroe_read  (removed)
+fall-through  disk/kernel-wrblk.asm:587  jp      fren_ioerr  (removed)
+fall-through  disk/kernel.asm:306  jp      write_sector  (removed)
+fall-through  disk/kernel.asm:414  jp      co_ctl2  (removed)
+fall-through  disk/kernel.asm:42  jp      frl_done  (removed)
+fall-through  disk/kernel.asm:431  jp      dxe_wrap  (removed)
+fall-through  disk/kernel.asm:632  jp      dsl_prompt  (removed)
+fall-through  disk/kernel.asm:643  jp      co_out  (removed)
+fall-through  disk/kernel.asm:647  jp      cc_break  (removed)
+fall-through  disk/kernel.asm:708  jp      curdrv_body  (removed)
+fall-through  disk/kernel.asm:95  jp      hof_bfn  (removed)
+fall-through  disk/pageenv.asm:165  jp      cpmver_body  (removed)
+fall-through  disk/runtime.asm:1013  jp      install_br6  (removed)
+fall-through  disk/runtime.asm:255  jr      cinl_store  (removed)
+fall-through  disk/runtime.asm:97  jr      dirio_in_body  (removed)
+form          disk/driver.asm:144  jp      nc, fdc_io_done  ->  jr      nc, fdc_io_done
+form          disk/driver.asm:353  jp      c, fdc_io_done  ->  jr      c, fdc_io_done
+form          disk/fat.asm:1899  jr      frm_ff  ->  jp      frm_ff
+form          disk/fat.asm:1937  jr      abs_go  ->  jp      abs_go
+form          disk/fat.asm:446  jp      bb_conout  ->  jr      bb_conout
+form          disk/fat.asm:53  jr      nc, hof_bfn  ->  jp      nc, hof_bfn
+form          disk/fat.asm:55  jr      c, hof_fail  ->  jp      c, hof_fail
+form          disk/kernel-chanout.asm:137  jr      c, hfm_fail  ->  jp      c, hfm_fail
+form          disk/kernel-chanout.asm:143  jr      c, hfm_fail  ->  jp      c, hfm_fail
+form          disk/kernel-chanout.asm:343  jp      c, hfm_fail  ->  jr      c, hfm_fail
+form          disk/kernel-chanrand.asm:129  jr      c, dxw_bad  ->  jp      c, dxw_bad
+form          disk/kernel-chanrand.asm:152  jp      hfx_page  ->  jr      hfx_page
+form          disk/kernel-chanrand.asm:198  jr      nz, hdg_next  ->  jp      nz, hdg_next
+form          disk/kernel-chanrand.asm:204  jr      hdg_have  ->  jp      hdg_have
+form          disk/kernel-chanrand.asm:231  jr      z, hdg_raise  ->  jp      z, hdg_raise
+form          disk/kernel-dskfmt.asm:390  jr      z, cc_break  ->  jp      z, cc_break
+form          disk/kernel-dskfmt.asm:803  jr      dbf_out  ->  jp      dbf_out
+form          disk/kernel-errtext.asm:213  jr      z, fbi_raise  ->  jp      z, fbi_raise
+form          disk/kernel-errtext.asm:223  jr      nc, fbi_ovf  ->  jp      nc, fbi_ovf
+form          disk/kernel-errtext.asm:255  jr      fbi_raise  ->  jp      fbi_raise
+form          disk/kernel-rdblk.asm:359  jr      nz, hk_err_exit  ->  jp      nz, hk_err_exit
+form          disk/kernel-rdblk.asm:363  jr      nc, hk_err_exit  ->  jp      nc, hk_err_exit
+form          disk/kernel.asm:126  jr      nz, kc_ldir  ->  jp      nz, kc_ldir
+form          disk/kernel.asm:128  jr      kc_put  ->  jp      kc_put
+form          disk/kernel.asm:426  jr      c, dxe_bad  ->  jp      c, dxe_bad
+form          disk/kernel.asm:636  jr      nz, co_c  ->  jp      nz, co_c
+form          disk/kernel.asm:642  jr      z, co_brk  ->  jp      z, co_brk
+moved         a0_ix (disk/fat.asm)  now after  rdblk_rs (disk/driver.asm)
+moved         bdos_close (disk/kernel-console.asm)  now after  k_456F (disk/driver.asm)
+moved         bdos_create_body (disk/kernel-date.asm)  now after  k_461D (disk/driver.asm)
+moved         bdos_dskio (disk/kernel-rdblk.asm)  now after  bdd_retry (disk/kernel-rdblk.asm)
+moved         bsr_have (disk/driver.asm)  now after  bdos_seqread_body (disk/kernel-date.asm)
+moved         calbak (disk/driver.asm)  now after  hklr_syn (disk/kernel-console.asm)
+moved         cc_basic (disk/fat.asm)  now after  a0_ix (disk/fat.asm)
+moved         cc_break (disk/kernel-dskfmt.asm)  now after  co_c (disk/kernel.asm)
+moved         cinl_store (disk/runtime.asm)  now after  conin_line_body (disk/runtime.asm)
+moved         close_read (disk/kernel-date.asm)  now after  bdos_close (disk/kernel-console.asm)
+moved         close_size_upd (disk/runtime.asm)  now after  hcc_entry (disk/kernel-chanout.asm)
+moved         clr_f306 (disk/kernel.asm)  now after  bdos_open (disk/fat.asm)
+moved         co_c (disk/kernel.asm)  now after  hk_frnd (disk/driver.asm)
+moved         co_ctl2 (disk/kernel.asm)  now after  co_ctl (disk/kernel.asm)
+moved         co_out (disk/kernel.asm)  now after  co_ctl2 (disk/kernel.asm)
+moved         cpmver_body (disk/kernel-basent.asm)  now after  k_41EF (disk/pageenv.asm)
+moved         cr_copy2 (disk/kernel-date.asm)  now after  cr_copy1 (disk/kernel-date.asm)
+moved         curdrv_body (disk/kernel.asm)  now after  curdrv (disk/kernel.asm)
+moved         dbuf_drop (disk/driver.asm)  now after  rh_flush (disk/driver.asm)
+moved         din_peek (disk/fat.asm)  now after  din_open (disk/fat.asm)
+moved         dirio_in_body (disk/runtime.asm)  now after  conout_body (disk/runtime.asm)
+moved         div_hl_bc (disk/kernel-chanrand.asm)  now after  fcb_setrec (disk/driver.asm)
+moved         dpb_copy (disk/kernel-date.asm)  now after  getdpb (disk/fat.asm)
+moved         dpb_ptr (disk/kernel-date.asm)  now after  swr_grow (disk/kernel-date.asm)
+moved         dsb_key (disk/kernel-chanrand.asm)  now after  dsb_dos (disk/kernel-rdblk.asm)
+moved         dsel_keep (disk/kernel-dskfmt.asm)  now after  fcb_ix (disk/kernel-chanrand.asm)
+moved         dskio_bump (disk/kernel-chanrand.asm)  now after  install_br6 (disk/kernel.asm)
+moved         dskio_ext (disk/kernel.asm)  now after  hkd_chk (disk/kernel-errtext.asm)
+moved         dsl_prompt (disk/kernel-dskfmt.asm)  now after  drv_select (disk/kernel.asm)
+moved         dxe_bad (disk/kernel.asm)  now after  wh_pre (disk/kernel-console.asm)
+moved         dxe_wrap (disk/kernel-chanrand.asm)  now after  dskio_ext (disk/kernel.asm)
+moved         f83_bad (disk/fat.asm)  now after  dxw_bad (disk/kernel-chanrand.asm)
+moved         f83_chk (disk/fat.asm)  now after  div_hl_bc (disk/kernel-chanrand.asm)
+moved         fb_stmt_end (disk/kernel-chanrand.asm)  now after  hk_dsko (disk/kernel-console.asm)
+moved         fbi_ovf (disk/kernel-errtext.asm)  now after  cc_basic (disk/fat.asm)
+moved         fdc_io_done (disk/fat.asm)  now after  fdc_ag_last (disk/driver.asm)
+moved         fdc_read_data_body (disk/kernel-dirsearch.asm)  now after  fdc_rd_byte (disk/kernel-dirsearch.asm)
+moved         fdc_restore (disk/driver.asm)  now after  fdc_again (disk/driver.asm)
+moved         fdc_write_data_body (disk/fat.asm)  now after  fwd_chk (disk/fat.asm)
+moved         fdel_ioerr (disk/kernel-dirsearch.asm)  now after  fdel_chain_ioerr (disk/kernel-dirsearch.asm)
+moved         fill_rec (disk/fat.asm)  now after  frg_eofchk (disk/kernel-errtext.asm)
+moved         fren_ioerr (disk/fat.asm)  now after  fw_io (disk/kernel-wrblk.asm)
+moved         fren_miss (disk/fat.asm)  now after  ds_none (disk/kernel-dirsearch.asm)
+moved         frl_done (disk/runtime.asm)  now after  frl_ext (disk/kernel.asm)
+moved         gtime_body (disk/pageenv.asm)  now after  bb_gtime (disk/kernel-console.asm)
+moved         hdg_cmp (disk/kernel-chanrand.asm)  now after  hk_dget (disk/kernel-chanrand.asm)
+moved         hdg_raise (disk/kernel-chanrand.asm)  now after  hkf_bfm (disk/kernel-console.asm)
+moved         hdl_direct (disk/runtime.asm)  now after  hk_dpload (disk/kernel-hooks.asm)
+moved         hfm_fail (disk/kernel-chanout.asm)  now after  hk_fapp (disk/kernel-chanout.asm)
+moved         hk_chout (disk/driver.asm)  now after  hk_chout_e (disk/kernel-chanout.asm)
+moved         hk_err_exit (disk/kernel-rdblk.asm)  now after  hkn_noas (disk/kernel-filecmd.asm)
+moved         hk_fn_exit (disk/kernel.asm)  now after  hk_dski (disk/kernel-console.asm)
+moved         hk_frnd (disk/driver.asm)  now after  hkd_num (disk/kernel-errtext.asm)
+moved         hk_srcfind (disk/kernel-filecmd.asm)  now after  auto_find (disk/kernel-filecmd.asm)
+moved         hkc_ill (disk/kernel-basent.asm)  now after  hkc_body (disk/kernel-date.asm)
+moved         hkd_num (disk/kernel-errtext.asm)  now after  dskio_bump (disk/kernel-chanrand.asm)
+moved         hl_shr1 (disk/kernel-basent.asm)  now after  frl_alloc (disk/fat.asm)
+moved         hof_bfn (disk/fat.asm)  now after  dsk_chan_ok (disk/kernel.asm)
+moved         img_inval (disk/kernel-errtext.asm)  now after  cc_ctlc (disk/pageenv.asm)
+moved         init (disk/init.asm)  now after  sltwrk_pub (disk/kernel-hooks.asm)
+moved         install_basic_hooks (disk/kernel-rdblk.asm)  now after  init (disk/init.asm)
+moved         install_br6 (disk/kernel.asm)  now after  wa_patch (disk/runtime.asm)
+moved         kr_clip_sub (disk/kernel.asm)  now after  f83_bad (disk/fat.asm)
+moved         kr_copy (disk/kernel.asm)  now after  k47b2_run (disk/kernel-rdblk.asm)
+moved         new_taken (disk/kernel-chanrand.asm)  now after  dsk_aged (disk/kernel-basent.asm)
+moved         p1_patch (disk/kernel-errtext.asm)  now after  img_inval (disk/kernel-errtext.asm)
+moved         rdabs_body (disk/fat.asm)  now after  k_46BA (disk/fat.asm)
+moved         rh_flush (disk/driver.asm)  now after  kr_clip_sub (disk/kernel.asm)
+moved         rnd_loc (disk/kernel-date.asm)  now after  fbi_ovf (disk/kernel-errtext.asm)
+moved         srd_load (disk/pageenv.asm)  now after  srd_pos (disk/kernel-errtext.asm)
+moved         stime_body (disk/kernel-dskfmt.asm)  now after  k_55E6 (disk/kernel-date.asm)
+moved         swr_grow (disk/kernel-date.asm)  now after  rnd_loc (disk/kernel-date.asm)
+moved         swr_pos (disk/driver.asm)  now after  dbuf_drop (disk/driver.asm)
+moved         verify_body (disk/kernel-date.asm)  now after  k_55FF (disk/kernel-date.asm)
+moved         wh_pre (disk/kernel-console.asm)  now after  hke_pr (disk/kernel.asm)
+moved         wrblk_full (disk/fat.asm)  now after  wrblk_huge (disk/kernel-basent.asm)
+moved         write_sector (disk/driver.asm)  now after  wr_sbuf (disk/kernel.asm)
+moved         wroe_read (disk/runtime.asm)  now after  wrblk_read_or_extend_sector (disk/kernel-wrblk.asm)
+moved         wrz_ent (disk/kernel-console.asm)  now after  k_47D1 (disk/fat.asm)
+moved         wzg_pos (disk/driver.asm)  now after  wzp_grow (disk/fat.asm)
+wrote 18 file(s): disk/driver.asm, disk/fat.asm, disk/init.asm, disk/kernel-basent.asm, disk/kernel-chanout.asm, disk/kernel-chanrand.asm, disk/kernel-console.asm, disk/kernel-date.asm, disk/kernel-dirsearch.asm, disk/kernel-dskfmt.asm, disk/kernel-errtext.asm, disk/kernel-filecmd.asm, disk/kernel-hooks.asm, disk/kernel-rdblk.asm, disk/kernel-wrblk.asm, disk/kernel.asm, disk/pageenv.asm, disk/runtime.asm; expectations in scratchpad/placer_expect.json -- now `make -s all` and `python3 tools/placer.py --check`

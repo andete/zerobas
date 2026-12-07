@@ -49,7 +49,12 @@ wrblk_huge:
                 ret     c
 wh_full:
                 pop     hl
-                jp      wrblk_full
+; (moved here from kernel.asm by the D-DSKFMT defrag, 2026-11-09)
+wrblk_full:                                 ; D-FULLWRITE (2026-12-02): A 1, HL 0 -- the CF-3300's answer to a
+                ld      a, 1                ; WRBLK / WRRND that does not fit (nothing written: wrblk_fits checks
+                ld      hl, 0               ; first, scratchpad/AE_g8_wrblk.out); it answered HL = the request
+                ld      (ix+24), h          ; D-REFUSALREGS (1): +24 := 0 -- the CF-3300's FCB after a refusal (FMAKE's
+                jp      wrblk_finish        ; $40 gone); IX = the FCB copy on every way in (wrblk_body's), 3 B
 rdrnd_ex:
                 ld      a, (ix+33)
                 rla                         ; Cy = r0 bit 7
@@ -112,10 +117,19 @@ dsk_aged:
                 pop     de
                 pop     hl
                 ret
-; hl_shr1 -- HL >>= 1 (Cy = the bit shifted out; A and the rest kept).
-hl_shr1:
-                srl     h
-                rr      l
+; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
+; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
+; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).
+new_taken:
+                ld      hl, (FWR_DIRSEC)
+                push    hl
+                ld      hl, (FWR_DIROFF)
+                push    hl
+                call    ff_name
+                pop     hl
+                ld      (FWR_DIROFF), hl
+                pop     hl
+                ld      (FWR_DIRSEC), hl
                 ret
                 ds      $5E10 - $, $00
 ; $5E10 is pinned: mb.dsk's boot code calls it (scratchpad/mb_5e10.out); on the VG-8020 + NMS 1200 it starts
@@ -502,9 +516,6 @@ swr_r:
                 ret     c
                 ex      de, hl              ; past it (or at it): the end
                 ret
-; hkc_body's result tails (A = hk_copy's status).
-hkc_ill:        ld      a,3                 ; refused -> ERR 5
-                ret
 ; (hkc_io -- 2, mount / full / I-O -> load_error -- is fren_ioerr's `ld a,2 / ret` tail,
 ; disk/fat.asm; hkc_nf -- 0, source not found -> ERR 53 -- is dpb_mnt's `xor a / ret`.)
 ; The first failure ends the save: sv_load_error unwinds to hk_dpsave (resident, it is disk_error and
@@ -622,11 +633,6 @@ fill_sp:
                 or      a
                 ret
 
-; cpmver_body -- BDOS $0C CPMVER. Entered only by `jp` from the BDOS dispatch.
-cpmver_body:
-                ld      a, $22
-                ld      b, 0
-                ret
 ; f83_end -- A = (HL); Z at the closing `"` or a NUL.
 f83_end:
                 ld      a, (hl)

@@ -108,6 +108,35 @@
           keeps every diff small and reviewable (and portable to C-BIOS).
         - Not yet: consolidating the 254 B into fewer holes; the 41 moves that do not fit even with eviction; the
           once-called bodies and `ret cc` rules (step 3).
+      ✅ **THE PLACER, FIRST RUN ON THE DISK ROM (2026-12-07, Joost: "yes"):** [`tools/placer.py`](../../tools/placer.py)
+        `--plan` / `--apply` / `--check`; the run's edit log is [`AE_placer_apply.out`](../../scratchpad/AE_placer_apply.out).
+        It maps each block to its source lines (611 of 694 match line for line; the rest stay), moves whole blocks
+        with their own comment, removes the jumps that become fall-throughs, and rewrites `jp` / `jr` by reach.
+        After `make`, `--check` found all 1265 labels at the planned address.
+        RESULT: 56 fall-throughs, 5 JP -> JR, 22 JR -> JP, **net +142 B: 207 B free instead of 65 B**.
+        Lessons the runs taught (each now in the tool):
+        - **a FULL gate caught what every static check passed:** BDOS $05 printed nothing. $5465 (LSTOUT) is an
+          entry with no pad -- held only by the 3-byte veneer at $5462 in front of it -- and it drifted to $546C. A
+          label named for its own address is now a pin, and the code back to the previous pin keeps its exact size;
+        - removing the veneer at $47D1 dropped its comment, which tools/entry_table.py reads to tie the entry to
+          WRZER: a removed labelled jump now keeps label and comment;
+        - data can be executed (`db $01` swallowing the next instruction as `ld bc,nn`): blocks end only after a
+          jump or return, and a block with data before an instruction, or a jump before its end (a table), keeps
+          its branch forms; neighbouring one-jump blocks (a labelled table) stay together;
+        - the RAM atlas's DOS run moved 42 stack-area writes ($D4EF.., $DBxx) between BIOS and MSX-DOS writers:
+          interrupts landing at other depths once the timing shifted; re-measured and re-rendered;
+        - only a pin holds an address; any other unmovable block follows what precedes it in the source (the first
+          apply put 290 labels off by 5..23 B: the model had held `hook_tab` at its address);
+        - a frozen JR that a move pushes out of reach refuses the move; a DJNZ is never broken (DEC B + JP NZ
+          changes the flags);
+        - the verifier's flipped-join check was wrong (the condition's old target follows, not the jump's);
+        - a block's comment starts at the line naming it, else its `; --- ---` / `; === ===` header, else after the
+          last empty `;` (calbak and hdl_direct had dragged other code's paragraphs along);
+        - moved comments that say "below" / "above" are flagged for review (3 were false and fixed by hand);
+        - no move may take a file past 1,000 lines or grow one already over, which holds bytes back until
+          disk/fat.asm, driver.asm and runtime.asm are split (D-FILESIZE).
+        Not yet: the 45 joins that do not fit; JP -> JR pulls beyond adjacency; topic order (D-KERNELTOPIC) -- the
+        placer moves by bytes, not by topic.
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
         promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
         `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x

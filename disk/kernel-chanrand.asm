@@ -68,7 +68,15 @@ hk_dget:
                 push    bc                  ; [B = GET / PUT, C = the channel]
                 ld      hl, (FN_RESUME)
                 call    hkp_sp              ; A = the first non-blank
-                jr      hdg_cmp             ; skip the k_5C11 entry below
+hdg_cmp:
+                cp      ','
+                jp      nz, hdg_next
+                inc     hl
+                ld      ix, eval
+                call    calbak              ; FAC = the record (DE = it, an int)
+                ld      (FN_RESUME), hl
+                call    rnd_parse           ; GP_RECNO = the record, the CF-3300's rule
+                jp      hdg_have
 ; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive. At A> the CF-3300 asks
 ; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (scratchpad/drvb_probe.py). The DOS
 ; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
@@ -90,7 +98,16 @@ fcb_drv:
                 ret     z                   ; BASIC: DK_FCB_DRV is its parser's
                 ld      a, (de)
                 and     $7F                 ; $80 + n from the DOS kernel -> n: 0 default, 1 A:, 2 B:
-                jp      dsel_keep           ; DK_FCB_DRV := it AND the drive selected there, so a call that
+; dsel_keep -- fcb_drv's tail under MSX-DOS: DK_FCB_DRV := A (the FCB's drive code), then
+; dsel_bdos (the swap prompt) with HL / DE / BC kept: fcb_drv's callers hold the FCB in DE. (IX: dsel_bdos's DOS
+; path keeps it -- img_inval saves it; CHPUT, CHGET and innoe_body do not touch it.) Reached by `jp` from fcb_drv.
+dsel_keep:
+                ld      (DK_FCB_DRV), a
+                push    hl
+                push    de
+                push    bc
+                call    dsel_bdos
+                jp      dbf_out             ; pop bc / de / hl, ret
                                             ; does not mount asks for its drive, as the CF-3300
 ; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
@@ -114,78 +131,85 @@ igd_put:
                 ld      (DPBLIST), hl
                 pop     hl
                 ret
-; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
-; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (docs/bios/PHYDIO.md R-PD-PAST,
-; scratchpad/XDSK6_run1.out D73: 2 from $FFFF; 1 from $FFFF reads).
-dxe_wrap:
-                push    af
-                push    hl
-                ld      a, b
-                dec     a
-                ld      l, a
-                ld      h, 0                ; HL = B - 1
-                add     hl, de              ; Cy: the last sector is past $FFFF
-                pop     hl
-                jr      c, dxw_bad
-                pop     af
-                jp      dskio
 dxw_bad:
                 pop     af
                 ld      a, 2
                 scf
                 ret
-; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
-; cursor after "ready" (scratchpad/AE_xd_snext_scr.out). A: fmt_pr's (no caller reads the key).
-dsb_key:
-                call    innoe_body
-dsb_nl:                                     ; fmt_key_nl's CR LF too
-                ld      hl, dsl_text_nl
-                jp      fmt_pr
-; fb_stmt_end -- a STATEMENT hook's exit on any BASIC: HL = the text past the statement. SP := (SAVSTK),
-; then NEWSTT ($4601) with page 1 := BASIC through RDPRIM (hk_fn_exit's tail, hfx_page): the exit measured
-; on the VG-8020 and zerobas (scratchpad/AE_fb_gt2_newstt.out).
-fb_stmt_end:
-                ld      sp, (SAVSTK)
-                ld      de, $4601           ; NEWSTT
-                push    de
-                ei
-                jp      hfx_page
-; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both directions.
-; Both read arms must store the destination: the page-1 arm's FDC_DEST is SECTOR_BUF until this puts the
-; real one back.
-dskio_bump:
-                ld      (FDC_DEST), hl
-                ld      hl, (FDC_LSEC)
-                inc     hl
-                ld      (FDC_LSEC), hl
-                ld      a, (FDC_CNT)
-                dec     a
-                ld      (FDC_CNT), a
-                ret
-; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
-; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
-; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).
-new_taken:
-                ld      hl, (FWR_DIRSEC)
-                push    hl
-                ld      hl, (FWR_DIROFF)
-                push    hl
-                call    ff_name
-                pop     hl
-                ld      (FWR_DIROFF), hl
-                pop     hl
-                ld      (FWR_DIRSEC), hl
-                ret
-; div_hl_bc -- DE := HL / BC by subtraction (HL ends one BC past the remainder, Cy set);
-; wrblk_shrink's. Clobbers A, BC, HL.
-div_hl_bc:
-                ld      de, 0
-dhb_lp:
+f83_bad:
+                db      '+', ',', '/', ':', ';', '=', '[', $5C, ']', $FF
+; kr_clip_sub / kr_clip: k47b2_run's limits: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.
+kr_clip_sub:
                 or      a
-                sbc     hl, bc
-                ret     c
-                inc     de
-                jr      dhb_lp
+                sbc     hl, de
+kr_clip:
+                inc     h
+                dec     h
+                ret     nz                  ; 256 or more: no limit
+                ld      a, l
+                cp      b
+                ret     nc
+                ld      b, a
+                ret
+; rh_flush -- D-PUTCACHE: write the sector a PUT left in FAT_MBUF (RND_HSEC) and
+; forget it. CF / A as fatprim_write_sector's (the tag is cleared either way: a
+; failed write is reported once, not retried at every read after). Keeps BC, DE.
+rh_flush:
+                ld      hl, (RND_HSEC)
+                ld      a, h
+                or      l
+                ret     z                   ; nothing held (CF = 0)
+                ei                          ; the write's rotational wait with the ISR
+                                            ; running, as the PUT that left it had: this
+                                            ; runs inside whatever hook reads next, and a
+                                            ; hook arrives through CALSLT masked -- a
+                                            ; 352 ms masked gap in L5_stock (D-GCDI's
+                                            ; rule; D-LOADDI / D-HOOKDI's reasoning).
+                                            ; Only with a sector held: BDOS / DOS paths
+                                            ; never hold one, and return above.
+                push    bc
+                push    de
+                ex      de, hl              ; DE = the held sector
+                ld      hl, 0
+                ld      (RND_HSEC), hl
+                call    fws_mbuf
+                pop     de
+                pop     bc
+                ret
+; dbuf_drop -- D-WPFILE (a) S4: forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
+; unclosed file's last sector is lost there, as ruled). HL kept.
+dbuf_drop:
+                push    hl
+                ld      hl, 0
+                ld      (DBUF_DIRTY), hl
+                pop     hl
+                ret
+; swr_pos -- 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): SEQWRITE positions itself from ITS FCB on
+; every call, as WRBLK does (bdos_seqwrite_body, disk/kernel.asm, ran wrblk_fcbstate just
+; before: FAT_FIRSTCLUS / FAT_FILESIZE from +26 / +16..19). WRFIRST := +26, WRBYTES := the
+; size, WRBLK_CURSEC := n, the sector the record goes to (wrseq_wr_writeback's +30 is n's
+; cluster index, through wfk_cache), and wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC
+; = n's cluster and sector in it, or the chain's last cluster and SPC ("exhausted": the
+; flush extends) when n starts a cluster the chain does not have yet.
+; 🔨 D-COPYSLOW 2.4b-2 S4 (2026-11-30): n = R >> 2, R = the FCB's record EX * 128 + CR --
+; the CF-3300 writes AT THE RECORD, not at the size: FOPEN on a 4-record A.DAT, two
+; SEQWRITEs, FCLOSE left "abCD", 512 B (scratchpad/AE_s4wrmode.out, W1). It was
+; size >> 9; for a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128).
+; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
+; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). A record past the
+; chain's end + 1 cluster (CR set beyond the size by hand) is not handled -- not measured
+; on the CF-3300 (D-COPYSLOW). In: IX = the FCB. Clobbers all but IX.
+swr_pos:
+                call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS (💰 FB-ROOM (2026-12-03), 3 B)
+                ld      hl, FAT_FILESIZE
+                call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
+                call    swr_r               ; HL = R (or the end: swr_r, disk/kernel.asm)
+                call    hl_shr1
+                call    hl_shr1             ; HL = n = R >> 2
+                ld      b, h
+                ld      c, l
+                ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
+                jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680 (scratchpad/roboirq_run9.out). There it returns with no
@@ -193,15 +217,6 @@ dhb_lp:
 ; changed (scratchpad/k5c11_run2.out, k5c11_run3.out). A bare `ret`, as the other bodiless canonical
 ; entries (k_4919 ..). Must stay at $5C11.
 k_5C11:         ret
-hdg_cmp:
-                cp      ','
-                jr      nz, hdg_next
-                inc     hl
-                ld      ix, eval
-                call    calbak              ; FAC = the record (DE = it, an int)
-                ld      (FN_RESUME), hl
-                call    rnd_parse           ; GP_RECNO = the record, the CF-3300's rule
-                jr      hdg_have
 hdg_next:
                 ; No record number means the next one, LOC + 1: the CF-3300's disk FCB already holds it
                 ; (+33 = 2 after `GET#1,2`), and so does ours (rnd_loc): the row's +33..34.
@@ -228,7 +243,7 @@ hdg_have:
                 inc     hl
                 or      (hl)
                 ld      a, 5
-                jr      z, hdg_raise        ; record 0 is Illegal function call, raised (trappable), GET and PUT
+                jp      z, hdg_raise        ; record 0 is Illegal function call, raised (trappable), GET and PUT
                 pop     bc
                 push    bc
                 ld      a, c
@@ -258,9 +273,6 @@ hdg_fin:
                 call    c, calbak           ; the pending code raised (70 with the disk out); none -> `load error`, which returns
                 scf                         ; claimed
                 ret
-hdg_raise:
-                ld      ix, raise_error     ; A = the code; never returns
-                jp      calbak
 
 
 ; frnd_calc -- split the record's offset into GP_SEC (the file sector) and GP_WITHIN

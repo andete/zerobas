@@ -94,7 +94,35 @@ conout_body:
                 jp      nz, conout_dirio_out ; both continuations reload A) -- DIRIO OUTPUT: raw (D-CONCOL)
                 pop     hl                  ; restore caller's HL
                 pop     af                  ; restore caller's AF for dirio_in_body
-                jr      dirio_in_body
+; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
+; Non-blocking read: CHSNS ($009C) — if a key is queued, CHGET ($009F) it (no
+; echo, per the published DIRIO contract) and return A=char; else A=$00. B/C/D/E
+; must survive untouched (§5.3); only A changes (HL is overwritten by the
+; kernel's own exit mirror regardless, §5.2, so it needs no attention here).
+; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
+; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
+dirio_in_body:
+                push    bc
+                push    de
+                push    hl
+                di
+                call    br_mainin_tmpl
+                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
+                or      a
+                jr      z, dirioin_done     ; no key queued: A = 0 already
+; 💰 D-DSKFMT carve 15: innoe_body (kernel.asm) jumps in here after its own entry.
+dirio_chget:
+                call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
+; the shared exit of the console bodies: page the BIOS back out, keep A.
+dirioin_done:
+                push    af                  ; stash result across mainrom_out (clobbers A)
+                call    pg0_mainrom_out
+                ei
+                pop     af
+                pop     hl
+                pop     de
+                pop     bc
+                ret
 ; M22b slice 2 (TAB expansion + $F237 logical-column bookkeeping). The per-char emit
 ; (conout_emit_e) is RELOCATED above the FDC hole $7FB8-$7FBF (it doesn't fit below);
 ; conout_tab stays HERE, below the hole (jr-reachable), and calls up. This emit tail is
@@ -133,35 +161,6 @@ conout_tab_loop:
                 ld      a, 0                ; exit A := $00 (stock's post-TAB value, §8.1)
                 ret
 
-; --- dirio_in_body - the $5454/$06 DIRIO input direction (M22a) ------------------
-; Non-blocking read: CHSNS ($009C) — if a key is queued, CHGET ($009F) it (no
-; echo, per the published DIRIO contract) and return A=char; else A=$00. B/C/D/E
-; must survive untouched (§5.3); only A changes (HL is overwritten by the
-; kernel's own exit mirror regardless, §5.2, so it needs no attention here).
-; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
-; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
-dirio_in_body:
-                push    bc
-                push    de
-                push    hl
-                di
-                call    br_mainin_tmpl
-                call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
-                or      a
-                jr      z, dirioin_done     ; no key queued: A = 0 already
-; 💰 D-DSKFMT carve 15: innoe_body (kernel.asm) jumps in here after its own entry.
-dirio_chget:
-                call    $009F               ; CHGET: A := char (no echo, DIRIO contract)
-; the shared exit of the console bodies: page the BIOS back out, keep A.
-dirioin_done:
-                push    af                  ; stash result across mainrom_out (clobbers A)
-                call    pg0_mainrom_out
-                ei
-                pop     af
-                pop     hl
-                pop     de
-                pop     bc
-                ret
 
 ; --- const_body - the $543C CONST canonical entry (M22a) -------------------------
 ; Non-blocking poll: CHSNS ($009C) -> A=$FF ready / A=$00 empty (the published
@@ -252,19 +251,6 @@ cinl_getchar:
                 jr      z, cinl_bsp
                 cp      $20                 ; D-BUFINCTL: the other control keys (disk/kernel.asm)
                 jp      c, cinl_ctl
-                jr      cinl_store
-cinl_bsp:
-                ld      hl, CONIN_COUNT
-                ld      a, (hl)
-                or      a
-                jr      z, cinl_getchar     ; nothing to erase -> ignore
-                dec     (hl)
-                ; 🔴 D-BUFINECHO (2026-11-17): and UN-ECHO it -- BS, space, BS. The CF-3300's
-                ; BUFIN erases the character on screen; this left it (`Helz` BS `lo` showed
-                ; "Helzlo", `Helz` BS Return "Helz": scratchpad/XK_stock.out, XK2_*.out).
-                ld      hl, cinl_bs
-                call    fmt_pr
-                jr      cinl_getchar
 cinl_store:
                 ld      c, a                ; C = the char to store/echo
                 ld      hl, (CONIN_MAX)     ; L = max, H = current fill count (CONIN_COUNT
@@ -282,6 +268,18 @@ cinl_store:
                 inc     (hl)                ; count++
                 ld      e, c                ; echo (E = char): conout_body, or ^E for a control
                 call    cinl_echo           ; key under MSX-DOS (D-BUFINCTL)
+                jr      cinl_getchar
+cinl_bsp:
+                ld      hl, CONIN_COUNT
+                ld      a, (hl)
+                or      a
+                jr      z, cinl_getchar     ; nothing to erase -> ignore
+                dec     (hl)
+                ; 🔴 D-BUFINECHO (2026-11-17): and UN-ECHO it -- BS, space, BS. The CF-3300's
+                ; BUFIN erases the character on screen; this left it (`Helz` BS `lo` showed
+                ; "Helzlo", `Helz` BS Return "Helz": scratchpad/XK_stock.out, XK2_*.out).
+                ld      hl, cinl_bs
+                call    fmt_pr
                 jr      cinl_getchar
 cinl_cr:
                 ld      e, a                ; D-BUFINECHO: Return echoes CR -- the CF-3300 leaves
@@ -584,78 +582,6 @@ dos_handoff_keep:
 ; $7FB8-$7FBF mirrored x8). The window is now entirely dead $00 pad. The IF turns any
 ; below-window code that grows INTO the window into a LOUD build error (a bare
 ; negative `ds` only warns -> a silent empty object).
-; hdl_direct -- D-LOADDIRECT (2026-11-07): LOAD the way the CF-3300 does. Its read
-; commands land each FULL sector straight at its final address -- HL steps $200 a
-; command, one command per sector -- and only the first sector (the $FF marker's)
-; and the last partial one pass through a buffer (scratchpad/fdccmd_cf1107.out:
-; the `82` / `8A` reads; the `A2` / `AA` run before them is its SAVE). Ours read
-; every sector into FAT_DBUF and parsed it there. Read this way, ours misses a
-; revolution 11 times in 28 sector gaps (scratchpad/fdccmd_direct.out); the
-; CF-3300's LOAD misses 4 of 26.
-; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1,
-; FREAD_LEFT = the bytes after the marker, CLPTR = TXTTAB, CLINK = 0.
-; 🎯 THE SAME ANSWER AS THE STREAM, NOT A NEW READER. When the file ends at or
-; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
-; hdl_len's CLPTR < TXTMAX-4 with two link bytes already read), so the stream's
-; outcome is a function of the bytes alone -- and the walk (main's, after the
-; answer: sub/loadwalk.asm) applies the
-; stream's own rules to the same bytes in place: link deltas, the first line (and
-; a $FFFF delta) scanned to its $00 over tok_payload, every EOF a loaded program
-; with CLPTR where the stream's last store left it. A file that does not fit takes
-; hdl_line, unchanged. A read that fails is an EOF at that sector, as
-; fat_io_getbyte's is. The only new write is the file's tail past its $0000
-; link, into the free space below TXTMAX.
-hdl_direct:
-                ld      hl,(FREAD_LEFT+2)
-                ld      a,h
-                or      l
-                jp      nz,hdl_oom          ; 64 KB or more
-                ld      bc,(FREAD_LEFT)
-                ld      hl,(CLPTR)
-                add     hl,bc               ; the file's end in memory
-                jp      c,hdl_oom
-                ld      de,TXTMAX+1
-                sbc     hl,de
-                jp      nc,hdl_oom          ; past TXTMAX: out of memory, nothing read
-                ; the first sector's rest: min(511, LEFT) from the buffer
-                ld      hl,(FREAD_LEFT)
-                ld      bc,511
-                or      a
-                sbc     hl,bc
-                jr      nc,hd_rest
-                add     hl,bc
-                ld      b,h
-                ld      c,l                 ; BC = LEFT, all of it
-                ld      hl,0
-hd_rest:        ld      (FREAD_LEFT),hl
-                ld      hl,FAT_DBUF+1
-                ld      de,(CLPTR)          ; DE = the destination, throughout
-                ld      a,b
-                or      c
-                jp      z,hd_end            ; the marker alone: an empty program
-                ldir
-; ⚠️ ONE DSKIO A SECTOR, ON PURPOSE. D-LOADRUNS (2026-11-07) read each run of
-; consecutive clusters with ONE multi-sector DSKIO -- built on a misreading: the
-; "B counts down from $1B" it copied was the CF-3300's SAVE, and its LOAD's DSKIO
-; count is not visible (BC holds $7FBC there). Measured on its own it was SLOWER
-; here (14 KB 3.45 s against 3.07 one call a sector, with the key-scan fix in both, scratchpad/loadclock_keyskip.out / loadclock_ab_persec.out):
-; our driver's own per-sector path between two sectors is no shorter than this
-; call's, so the run only moved the FAT walk, it did not remove a miss. What made
-; the misses was the ~3 ms keyboard-scan interrupt, fixed in C-BIOS (D-KEYSKIP).
-hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
-                ld      a,h
-                sub     2
-                jp      c,hd_last
-                ld      h,a                 ; (2026-12-03: sub's result, 1 B)
-                ld      (FREAD_LEFT),hl
-                push    de
-                ex      de,hl
-                call    frs_to
-                pop     de
-                jp      c,hd_end
-                inc     d
-                inc     d
-                jr      hd_full
 ; (hd_last / hd_end continue in disk/kernel.asm: this
 ; region, bounded by the $7F7C pin, has no room for them.)
 
@@ -697,26 +623,6 @@ frl_cache:
 frc_miss:
                 or      1                   ; NZ: from the first cluster
                 ret
-frl_done:
-                ld      hl, (GP_CLUS)
-                call    set_c28
-                ld      a, (GP_SECINCL)
-                call    clus_sec            ; (its adds cannot carry: CF = 0)
-                ld      (GP_PHYS), de
-                ret
-; (bdos_close_write, the globals-path FCLOSE, retired by D-SEQMIX 2026-11-14; its
-; D-BDOSSEQ lesson -- the size comes from the FCB, a WRRND / WRBLK past the end grows
-; +16..19, never BDOS_WRBYTES -- is now the only close rule: close_read / cr_dir.)
-; 💰 D-DSKFMT carve 18: BASIC's CLOSE (kernel-chanout.asm hcc_stamp) calls in here with HL = its
-; channel (the size at +16..19 as in an FCB): out CF = fat_dir_update failed (A = $FF), else
-; A = $00.
-close_size_upd:
-                ld      de, 16
-                add     hl, de
-                call    to_wrbytes
-                call    fat_dir_update      ; write true size + first cluster
-                sbc     a, a                ; A = $00 success / $FF (CF kept) --
-                ret                         ; D-DISKREREAD (2026-11-26): 5 B
 ; fcb_size_keep -- FCB (IX) +16..19 := BDOS_WRBYTES, the file's size so far. It stood
 ; twice, in kernel-errtext.asm's wrblk_fcb_keep and wrseq_wr_writeback (D-DSKFMT carve 12,
 ; 2026-11-10: -11 B). Clobbers HL.
@@ -899,35 +805,6 @@ cec_done:       ld      a, (hl)
                 pop     bc
                 ret
 ; (conout_dirio_out: in front of $75A5, disk/kernel.asm -- this region is full)
-; wroe_read -- wrblk_read_or_extend_sector's last step (disk/kernel.asm), here in front of the $7F7C
-; pin for room. D-COPYSLOW (2026-12-01): the whole-sector write skips its pre-read. When WRBLK's pass
-; starts on a sector boundary (WRBLK_REC AND 511 = 0) with at least 512 bytes still to write
-; (WRBLK_CNT >= 512), every byte of the sector is the caller's, so the read is wasted: only the
-; iterator moves on (FAT_CLUSSEC + 1, what fat_read_file_sector does after its read -- the cluster
-; is valid and FAT_CLUSSEC < FAT_SECPERCLUS here, so its head would pass straight through). A pass
-; that starts mid-sector or ends before the sector's end still reads it, a freshly allocated sector
-; included (its bytes outside the record stay whatever the disk held, as before). The test is the
-; TARGET's, so a walk of several steps (an empty file's head walk, an extension's gap) skips the
-; reads of the sectors it passes too: nothing uses them. SECTOR_BUF and DBUF_TAG are left as they
-; are; wrblk_body fills SECTOR_BUF from the DTA (dta_chunk) and writes it -- a whole sector in the call, a part-
-; written one HELD (DBUF_DIRTY, D-BLKIOPERCALL 2026-12-03) -- and the write's DSKIO clears the tag (dbt_clr) before any
-; transfer, so no stale tag outlives the copy.
-; Out: Cy = 0 positioned (skip), or fat_read_file_sector's.
-wroe_read:
-                ld      hl, (WRBLK_REC)
-                ld      a, h
-                and     1
-                or      l
-                jp      nz, fat_read_file_sector ; starts mid-sector: read it
-                ld      a, (WRBLK_CNT + 1)
-                cp      2
-                jp      c, fat_read_file_sector ; under 512 bytes left: read it
-; frs_inc -- FAT_CLUSSEC += 1, Cy kept. Also frs_to's tail in disk.rom (basic/fat-prim-body.inc; D-FOREIGNBASIC
-; step 1a round 2, 2026-12-04: 3 B): every disk.rom caller of fat_read_file_sector / frs_to tests Cy alone.
-frs_inc:
-                ld      hl, FAT_CLUSSEC
-                inc     (hl)                ; Cy = 0 from the cp
-                ret
 ; wrblk_size_max — BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC). Simple 32-bit unsigned compare
 ; (MSB byte first); copies the winner into BDOS_WRBYTES. MOVED here from disk/kernel.asm with to_wrbytes /
 ; copy4 by D-COMLOAD (2026-12-02), for k47b2_run's room.
@@ -1010,7 +887,106 @@ wa_patch:
                 ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
                 call    ram_p1bits
                 ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
-                jp      install_br6         ; ... and br6 (D-CALSLTP0)
+; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
+; ended (DE runs on).
+install_br6:
+                ld      hl, br6_tmpl
+                ld      bc, br6_end - br6_tmpl
+                ldir
+                ret
+; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both directions.
+; Both read arms must store the destination: the page-1 arm's FDC_DEST is SECTOR_BUF until this puts the
+; real one back.
+dskio_bump:
+                ld      (FDC_DEST), hl
+                ld      hl, (FDC_LSEC)
+                inc     hl
+                ld      (FDC_LSEC), hl
+                ld      a, (FDC_CNT)
+                dec     a
+                ld      (FDC_CNT), a
+                ret
+; hkd_num -- FRMEVL ($4C64, disk/driver.asm hkd_frm) at HL, the value as an integer in DE; HL past the expression.
+hkd_num:
+                call    hkd_frm             ; (falls into fb_int)
+; fb_int -- FRMEVL's number in DAC (VALTYP 2: DAC+2; 4 / 8: BCD, the reference's shape on
+; both BASICs) as an integer in DE, truncated toward zero; a string Type mismatch, a float of 5+ digits Overflow.
+; HL kept. Clobbers A, BC.
+fb_int:
+                ld      a, (FACTYP)
+                cp      3
+                ld      de, (FAC + 2)
+                ret     c                   ; VALTYP 2: the integer
+                ld      a, 13               ; (flags kept) a string: Type mismatch
+                jp      z, fbi_raise
+                push    hl
+                ld      de, FAC
+                ld      a, (de)
+                ld      b, a                ; B = sign / exponent (excess 64)
+                and     $7F
+                ld      hl, 0
+                sub     $41                 ; the integer digits - 1; CF: below 1
+                jr      c, fbi_sign
+                cp      4
+                jp      nc, fbi_ovf         ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
+                                            ; or variable comes as VALTYP 2, unbounded by this)
+                inc     a
+                ld      c, a                ; C = the integer digits, 1..4
+fbi_lp:         inc     de                  ; DE -> the next two digits
+                ld      a, (de)
+                rrca
+                rrca
+                rrca
+                rrca
+                call    fbi_add             ; the high digit
+                dec     c
+                jr      z, fbi_sign
+                ld      a, (de)
+                call    fbi_add             ; the low digit
+                dec     c
+                jr      nz, fbi_lp
+fbi_sign:
+                bit     7, b
+                jr      z, fbi_pos
+                xor     a
+                sub     l
+                ld      l, a
+                sbc     a, a
+                sub     h
+                ld      h, a                ; HL = -HL
+fbi_pos:
+                ex      de, hl              ; DE = the value
+                pop     hl
+                ret
+; hk_frnd -- OPEN "f" AS #n (no FOR clause: RANDOM) -- H_FOPEN, FOPEN_SEL_RAND.
+; FCH_ACTIVE is the channel being opened (OPEN stores it), DISK_FCB_NAME the parsed
+; 8.3 name. The sub-ROM's fat_rand_open, moved: LOC := 0 (D-LOC: the CF-3300
+; reads 0 before any GET / PUT -- dout_open's zeroed +33..35 since D-RECBIG,
+; 2026-11-04; it was a separate FCH_RECNOS[ch] store), find the file -- or create
+; it (no truncation: RANDOM keeps an existing file). The record (block+9) is NOT touched.
+; 📏 D-FLDDESC (2026-10-17): this space-filled the record (fld_fill_record's 512 B,
+; then the block's FCH_RECMAX), and the CF-3300 never does -- a fielded B$ still
+; reads `  Z` after CLOSE and a re-OPEN (scratchpad/flddesc_run.out r8), a FRESH
+; block reads whatever RAM held (159 146 on #1, 255 255 on #2), and CLEAR +
+; MAXFILES leave an old `QQ` in place (scratchpad/fldfresh_run.out f1-f3). So the
+; fill is gone; a PUT before any LSET writes those bytes, as the reference does.
+; hk_fmake's tail: status 0 open; 1 with the code pending.
+hk_frnd:
+                call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / ... / the entry
+                jp      c, hfm_create       ; D-DISKREREAD (2026-11-26): hk_fmake's create,
+                                            ; byte for byte (a new, empty entry -- dout_open
+                                            ; zeroed the first cluster and the size); 12 B
+                call    set_first           ; the row's first cluster (D-DISKREREAD)
+hfr_size:
+                call    hfr_copy
+                jp      hfm_ok              ; the entry's place, LOF, status 0
+co_c:           cp      $03
+                jp      nz, co_out          ; any other key: left in the buffer
+                call    innoe_body          ; take the ^C
+co_brk:                                     ; `^C`, then the warm boot -- the line input's ^C
+cc_break:       ld      hl, cc_ctlc
+                call    fmt_pr
+                jp      $0000               ; the warm boot: COMMAND.COM's A> again, as bdos_dskio's
                 ds      $7F7C - $, $00
 k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
                 IF ($ > $7F80)

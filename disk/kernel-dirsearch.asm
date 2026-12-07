@@ -100,7 +100,12 @@ ga_bc:
 ; CF-3300's after an SFIRST that finds nothing (scratchpad/AE_carry_sfirst.out).
 ds_none:
                 ld      hl, $00FF
-                jp      fren_miss
+fren_miss:
+                call     clr_f306   ; M20 dispatcher-flag rule
+                scf
+frm_ff:
+                ld      a, $FF
+                ret
 sfirst_body:
                 ld      hl, 0
                 ld      (BDOS_SRCHIDX), hl  ; scan cursor := entry 0
@@ -249,6 +254,35 @@ dsm_found:
 
 ; --- relocated bodies (tier2-m24-fclose-multicluster-spec.md §6) --
 
+fdc_rd_blk:
+                ld      b, 0            ; djnz 0 -> 256 iterations
+fdc_rd_wait:
+                ld      a, (FDC_STATUS)
+                bit     1, a            ; DRQ?
+                jr      nz, fdc_rd_byte
+                bit     0, a            ; BUSY?
+                jr      nz, fdc_rd_wait
+                jr      fdc_rd_status   ; finished with no DRQ -> short/error
+fdc_rd_byte:
+                ld      a, (FDC_DATA)
+                ld      (hl), a
+                inc     hl
+                djnz    fdc_rd_wait
+                dec     e
+                jr      nz, fdc_rd_blk
+fdc_rd_drain:
+                ld      a, (FDC_STATUS) ; all 512 read; wait for command end
+                bit     0, a
+                jr      nz, fdc_rd_drain
+fdc_rd_status:
+                ld      a, (FDC_STATUS)
+                and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
+                ret     z               ; A = 0, Cy = 0 (the `and`)
+                ld      b, a            ; keep the error bits
+                call    fdc_lostwin     ; lost data under a window? try again
+                jp      nz, fwd_nowin   ; the write path's decoder (disk/fat.asm)
+                ld      a, CMD_READ
+                ld      (FDC_STATUS), a
 ; fdc_read_data_body — the FDC sector read (tier2-m26-spec.md); driver.asm's fdc_read_data is a `jp`
 ; thunk to here, so the body stays clear of the canonical $17 FREN dispatch entry at $4392.
 fdc_read_data_body:
@@ -280,36 +314,6 @@ frdw_poll:
                 nop                     ; a pending interrupt is taken here
                 di
                 jr      frdw_poll
-fdc_rd_blk:
-                ld      b, 0            ; djnz 0 -> 256 iterations
-fdc_rd_wait:
-                ld      a, (FDC_STATUS)
-                bit     1, a            ; DRQ?
-                jr      nz, fdc_rd_byte
-                bit     0, a            ; BUSY?
-                jr      nz, fdc_rd_wait
-                jr      fdc_rd_status   ; finished with no DRQ -> short/error
-fdc_rd_byte:
-                ld      a, (FDC_DATA)
-                ld      (hl), a
-                inc     hl
-                djnz    fdc_rd_wait
-                dec     e
-                jr      nz, fdc_rd_blk
-fdc_rd_drain:
-                ld      a, (FDC_STATUS) ; all 512 read; wait for command end
-                bit     0, a
-                jr      nz, fdc_rd_drain
-fdc_rd_status:
-                ld      a, (FDC_STATUS)
-                and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST
-                ret     z               ; A = 0, Cy = 0 (the `and`)
-                ld      b, a            ; keep the error bits
-                call    fdc_lostwin     ; lost data under a window? try again
-                jp      nz, fwd_nowin   ; the write path's decoder (disk/fat.asm)
-                ld      a, CMD_READ
-                ld      (FDC_STATUS), a
-                jr      fdc_read_data_body
 
 ; bdos_seqwrite_body — bdos_seqwrite (tier2-m26-spec.md); disk/fat.asm's bdos_seqwrite is a 3-byte `jp` thunk
 ; to here, so the body stays clear of the canonical $30 WRABS dispatch address $4720. Only symbolic callers
@@ -463,7 +467,8 @@ fdel_free_loop:
                 jr      fdel_free_loop
 fdel_chain_ioerr:
                 pop     hl                  ; discard the saved "next", keep the stack balanced
-                jr      fdel_ioerr
+fdel_ioerr:
+                jp      fren_ioerr          ; clr_f306, CF, A = 2
 fdel_relocate:
                 ; SECTOR_BUF now holds FAT-sector content (clobbered by the chain
                 ; walk above, or untouched if this file was zero-length) -- re-run
@@ -477,8 +482,6 @@ fdel_relocate:
                 jr      c, fdel_ioerr       ; (the CF-3300's order: the directory, then the FAT)
 fdel_ok:                                    ; (fdel_body's success exit too)
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0 (pinned exit value)
-fdel_ioerr:
-                jp      fren_ioerr          ; clr_f306, CF, A = 2
 
 ; mnt_find -- IX = an FCB: fat_mount, then fat_find its name (+1). Found: returns,
 ; HL = the entry, Cy = 0. Unreadable or not found: DROPS its return address and goes
