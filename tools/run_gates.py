@@ -77,7 +77,7 @@ dead-alias-check alias-order-check size-check hostkill-check session-path-check
 temp-root-check tracked-inputs-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check chokepoint-check wall-literal-check
 filed-pin-check disk-mount-check bios-spec-index-check kw-spec-index-check spec-rules-check spec-live
 shared-body-check probe-reach-check battery-membership-check fixture-integrity-check
-hook-equate-check
+hook-equate-check asm-strict-check
 preflight-check latch-check diskdep-check switch-build-check
 patch-freshness-check refcache-check knife-guard-check knife-rom-guard-check
 selftest-check

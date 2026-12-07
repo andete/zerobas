@@ -5,8 +5,9 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Study: an assembler with a linker, or stay on pasmo?
 
-Status: **open, for Joost** (asked 2026-12-07: "a short pro - con study of using an assembler with linker vs
-sticking to pasmo"). Nothing is decided and no build changes.
+Status: **decided 2026-12-07: stay on pasmo, build the placer.** Joost asked for "a short pro - con study of using
+an assembler with linker vs sticking to pasmo" and, on reading it: "yes, go with the recommendation". The strict
+check is done (`make asm-strict-check`, tools/check_asm_strict.py); D-SPACETOOL step 2 is next.
 
 ## The problem
 
