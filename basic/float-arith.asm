@@ -1084,7 +1084,7 @@ fpd_go:
                 ld      e,c                 ; DE = DIVPAD + LB (fpd_pack never writes D)
                 ld      (FPD_PB),de
                 ld      a,c
-                add     a,(low DIVREM) - (low DIVPAD)
+                add     a,0 + (low DIVREM) - (low DIVPAD)
                 pop     bc                  ; C = low (DIVREM + LA)
                 cp      c
                 jr      nc,fpd_shok
@@ -1140,7 +1140,7 @@ ftr_cmp:
 ftr_sub:
                 ld      hl,(FPD_PB)
                 ld      a,l
-                add     a,(low DIVREM) - (low DIVPAD)
+                add     a,0 + (low DIVREM) - (low DIVPAD)
                 ld      e,a
                 sub     (low DIVREM) - 1    ; B = LB+1, and no borrow: CF = 0
                 ld      b,a
