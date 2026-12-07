@@ -1,4 +1,4 @@
-- [ ] ⚠️ **DEF FN's knife roster is EIGHT, and eight is a candidate roster, not a
+- [x] ⚠️ **DEF FN's knife roster is EIGHT, and eight is a candidate roster, not a
       verdict.** Filed 2026-08-23 by D-DEFFNKNIFE,
       [`docs/spec-basic-deffnknife.md`](../../docs/spec-basic-deffnknife.md) §9.
       `scratchpad/deffn_knives.py` (+ `scratchpad/deffn_de_knife.py`'s K-DE1)
@@ -62,3 +62,4 @@
       UNOBSERVABLE by this row set — like K-GS1, not a licence to delete them.
       🎚️ APPARATUS — knife roster
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (3 of 5 knifed 2026-08-26; 2 remain, unsited).
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** both remaining sites knifed 2026-09-27 (roster 12 -> 14); the footer saying two remain was stale.

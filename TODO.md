@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (225)
+## Open (220)
 
-### TIER 1 (21)
+### TIER 1 (20)
 
 - [ ] **BOULDER DASH II IS FRAGILE TO LOW-REGION CHANGES THAT PRESERVE EVERY VALUE (D-BD2FRAGILE, 2026-10-31).** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **THE PROGRAM LADDER: WHOLE 1980s-STYLE BASIC PROGRAMS AS INTEGRATION TESTS (D-PROGLADDER, Joost's idea 2026-...** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -30,7 +30,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A CARTRIDGE'S HIMEM CLAIM IS LOST AT BOOT: ZEROBAS BASIC PUTS HIMEM BACK TO $F380 (D-CARTCLAIM, found 2026-...** -> [D-CARTCLAIM](todo/open/D-CARTCLAIM.md) <!-- item:open/D-CARTCLAIM -->
 - [ ] **ZEROBAS BASIC IGNORES BOTTOM: A CARTRIDGE'S CONVENTIONAL WORK AREA SITS INSIDE THE PROGRAM TEXT (D-BOTTOMIG...** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 - [ ] **NEAR A HALF OR WHOLE TURN, ZEROBAS'S SIN / COS / TAN KEEP MORE OF THE ANGLE THAN THE VG-8020'S 14-DIGIT RED...** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
-- [ ] **Keyword-completeness gaps — the measured remainder of MSX1 BASIC.** -> [X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER](todo/open/X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER.md) <!-- item:open/X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER -->
 
 ### TIER 2 (3)
 
@@ -169,7 +168,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **THREE TAPE CASES NOBODY COMPARED (D-TAPEQ3, found 2026-10-09 by the cassette concept page).** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **`COPY "A:X" TO "B:Y"` PROMPTS FOUR TIMES ON THE CF-3300 AND ONCE HERE (D-DSKIBCOPY, found 2026-10-27 by D-D...** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 
-### APPARATUS (41)
+### APPARATUS (39)
 
 - [ ] **WHICH GATE SUITES EARN THEIR TIME? A CENSUS, THEN A MUTATION SWEEP (D-SUITESWEEP, Joost 2026-11-01: "I have...** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` STAYED GREEN WITH `fat_io_append` UNCALLED (found 2026-10-06 by S10.B increm...** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
@@ -183,12 +182,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **KEY / STRIG / SPRITE / STOP were NOT run against the D-TRAPSVC rows.** -> [D-TRAPSVC](todo/open/D-TRAPSVC.md) <!-- item:open/D-TRAPSVC -->
 - [ ] **AN UNNAMED OUTCOME READS AS NO OUTCOME, AND THE FIX MOVES THE HOLE ONE MESSAGE ALONG.** -> [X-AN-UNNAMED-OUTCOME-READS-AS-NO](todo/open/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md) <!-- item:open/X-AN-UNNAMED-OUTCOME-READS-AS-NO -->
 - [ ] **A RULE WITNESSED ONLY BY A DEFERRED ERROR IS WITNESSED BY NOTHING — and one shipped guard was in exactly...** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
-- [ ] **DEF FN's knife roster is EIGHT, and eight is a candidate roster, not a verdict.** -> [X-DEF-FN-S-KNIFE-ROSTER-IS](todo/open/X-DEF-FN-S-KNIFE-ROSTER-IS.md) <!-- item:open/X-DEF-FN-S-KNIFE-ROSTER-IS -->
 - [ ] **D-DUPSPAN2 shipped 28 aliases with NO per-site row set.** -> [D-DUPSPAN2](todo/open/D-DUPSPAN2.md) <!-- item:open/D-DUPSPAN2 -->
 - [ ] **A probe with an honest `rc` that NO battery collects is not an oracle.** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at `ENDIF` and calls it an instruction.** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two `fat-error` gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
-- [ ] **`file:LINE` CITATIONS ARE UNMAINTAINED AND BROADLY ROTTED — ONLY 31% OF THEM WERE STILL CORRECT, AND NO GAT...** -> [X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND](todo/open/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND.md) <!-- item:open/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND -->
 - [ ] **`basic_probe_kwsweep.py` PRINTS ROWS NO RUNNER CAN PARSE, AND ITS EXIT-2 PATH PRINTS A DIFFERENT TABLE ENTI...** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
 - [ ] **`s.fldarymix` IS A GATE ROW NO KNIFE CAN REDDEN, and that is recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/open/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:open/X-S-FLDARYMIX-IS-A-GATE-ROW -->
 - [ ] **NINE ACCEPTANCE ROWS STILL NEED A REFUSAL CUT, ONE PER PATH.** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
@@ -213,7 +210,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **2-Tier2-c — regression.** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
 - [ ] **D-CASTAILROWS — THE TOKENISED TAPE READER'S FAILURE EXITS HAVE NO ROW** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### BUDGET (15)
+### BUDGET (13)
 
 - [ ] **D-ROMSIZE — BRING THE ROM FOOTPRINT TOWARD THE REFERENCE: ~2.2x ITS BASIC TODAY (Joost, 2026-10-14)** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
 - [ ] **D-P0CB — COLD STATEMENTS OUT OF MAIN INTO zerobas-sub2 PAGE 0, THROUGH A PAGE-0 CALL-BACK (Joost 2026-10-21...** -> [D-P0CB](todo/open/D-P0CB.md) <!-- item:open/D-P0CB -->
@@ -221,14 +218,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PAGE2ISLAND — TENANTS MAPPED INTO PAGE 2 ($8000-$BFFF), FOR AUDITED TENANTS ONLY (ruled open 2026-10-11)** -> [D-PAGE2ISLAND](todo/open/D-PAGE2ISLAND.md) <!-- item:open/D-PAGE2ISLAND -->
 - [ ] **THE CARVE INVENTORY, RE-RUN 2026-09-17 (D-LONGRUN) — THE MECHANICAL FAMILY IS NOT SHUT, IT IS JUST SMALL: ~...** -> [D-LONGRUN](todo/open/D-LONGRUN.md) <!-- item:open/D-LONGRUN -->
 - [ ] **D-NGRAM: EXACT REPEATED INSTRUCTION SEQUENCES — `req_letter` SHIPPED (−50 B), THREE CANDIDATES LEFT.** -> [D-NGRAM](todo/open/D-NGRAM.md) <!-- item:open/D-NGRAM -->
-- [ ] **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN, FLAG-CHANGING CLASS STILL OPEN (20 B).** -> [D-PEEPHOLE](todo/open/D-PEEPHOLE.md) <!-- item:open/D-PEEPHOLE -->
 - [ ] **IXH/IXL/IYH/IYL: MEASURED** -> [X-IXH-IXL-IYH-IYL-MEASURED](todo/open/X-IXH-IXL-IYH-IYL-MEASURED.md) <!-- item:open/X-IXH-IXL-IYH-IYL-MEASURED -->
 - [ ] **A 2 B CARVE WITH ITS EVIDENCE ALREADY ATTACHED: `ems_typecheck`'s two `pop de` ARE PROVABLY UNNECESSARY.** -> [X-A-2-B-CARVE-WITH-ITS](todo/open/X-A-2-B-CARVE-WITH-ITS.md) <!-- item:open/X-A-2-B-CARVE-WITH-ITS -->
 - [ ] **D-DISKCARVE -- TWO FIXES WAIT ON DISK-ROM BYTES THAT ARE NOT THERE (filed 2026-11-07)** -> [D-DISKCARVE](todo/open/D-DISKCARVE.md) <!-- item:open/D-DISKCARVE -->
 - [ ] **`clone_scout` prices LABEL-BLOCKS, so a routine split by an interior label is priced at a fraction of its c...** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
 - [ ] **The bare-`jp raise_error` carve family is worth ~2 B, and the reason is worth more than the bytes.** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
 - [ ] **SLIM THE FILE-CHANNEL CONTEXT toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
-- [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/open/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:open/X-HOW-MUCH-OF-THE-311-BYTE -->
 - [ ] **`err_verify` AND `brk_msg` ARE THE LAST TWO MAIN-RESIDENT MESSAGES, AND THEY ARE BLOCKED FOR TWO DIFFERENT...** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
 ### OTHER (17)
@@ -263,8 +258,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **STANDING BUDGET (Joost, 2026-09-09): SPEND UP TO 20 B OF MAIN PAGE 1 ON A MEASURED DIVERGENCE WITHOUT ASKING.** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **THE NEGATIVE-EXP DEVIATION IS WIDER THAN §12.9 RECORDED — and it is DELIBERATE, not a defect.** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (115)
+## Done (120)
 
+- [x] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** -> [X-HOW-MUCH-OF-THE-311-BYTE](todo/done/X-HOW-MUCH-OF-THE-311-BYTE.md) <!-- item:done/X-HOW-MUCH-OF-THE-311-BYTE -->
+- [x] **`file:LINE` CITATIONS ARE UNMAINTAINED AND BROADLY ROTTED — ONLY 31% OF THEM WERE STILL CORRECT, AND NO GAT...** -> [X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND](todo/done/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND.md) <!-- item:done/X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND -->
+- [x] **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN, FLAG-CHANGING CLASS STILL OPEN (20 B).** -> [D-PEEPHOLE](todo/done/D-PEEPHOLE.md) <!-- item:done/D-PEEPHOLE -->
+- [x] **DEF FN's knife roster is EIGHT, and eight is a candidate roster, not a verdict.** -> [X-DEF-FN-S-KNIFE-ROSTER-IS](todo/done/X-DEF-FN-S-KNIFE-ROSTER-IS.md) <!-- item:done/X-DEF-FN-S-KNIFE-ROSTER-IS -->
+- [x] **Keyword-completeness gaps — the measured remainder of MSX1 BASIC.** -> [X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER](todo/done/X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER.md) <!-- item:done/X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER -->
 - [x] **Two type-code namespaces share the value `1`** -> [X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE](todo/done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE.md) <!-- item:done/X-TWO-TYPE-CODE-NAMESPACES-SHARE-THE -->
 - [x] **D-ALLOCIXIY — ALLOC THROUGH $F37D LEAVES IX / IY; THE REFERENCES RETURN THE DPB AND FAT-BUFFER ADDRESSES** -> [D-ALLOCIXIY](todo/done/D-ALLOCIXIY.md) <!-- item:done/D-ALLOCIXIY -->
 - [x] **A FILED FACE ROTS WITHOUT THE ROW CEASING TO DIVERGE, AND NOTHING DETECTS THAT.** -> [X-A-FILED-FACE-ROTS-WITHOUT-THE](todo/done/X-A-FILED-FACE-ROTS-WITHOUT-THE.md) <!-- item:done/X-A-FILED-FACE-ROTS-WITHOUT-THE -->

@@ -1,4 +1,4 @@
-- [ ] 📌 **`file:LINE` CITATIONS ARE UNMAINTAINED AND BROADLY ROTTED — ONLY
+- [x] 📌 **`file:LINE` CITATIONS ARE UNMAINTAINED AND BROADLY ROTTED — ONLY
       31% OF THEM WERE STILL CORRECT, AND NO GATE READS ONE.** Filed 2026-08-19
       by D-DEFTYPEDOC's follow-up sweep, which found a drifted anchor by READING
       and then found the class by MACHINE.
@@ -94,3 +94,4 @@
       convention decision, not a defect fix, so it is filed rather than taken.
       🎚️ APPARATUS — citations
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** settled by Joost's ruling in D-NOLINECITE (a line citation is a recipe for breakage): the citations were converted and make line-citation-check refuses new ones.

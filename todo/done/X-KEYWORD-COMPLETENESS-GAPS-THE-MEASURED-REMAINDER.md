@@ -1,4 +1,4 @@
-- [ ] **Keyword-completeness gaps — the measured remainder of MSX1 BASIC.**
+- [x] **Keyword-completeness gaps — the measured remainder of MSX1 BASIC.**
       **The coverage denominator now exists** (2026-07-26,
       [`docs/kwsweep-msx1-coverage.md`](../../docs/kwsweep-msx1-coverage.md), probe
       [`probes/basic/basic_probe_kwsweep.py`](../../probes/basic/basic_probe_kwsweep.py),
@@ -491,3 +491,4 @@
       DIVERGENT row, `chanfor`, had the REFERENCE's screen garbled (a column of `|`, the key
       row) where zerobas printed `1 2 3 10 20 30`, and alone reads SUPPORTED
       ([`kwsweep_chanfor1.out`](../../scratchpad/kwsweep_chanfor1.out)) -- a capture fault of the long run, not a keyword gap. No MISSING.
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** its classes are empty: no SILENT-GAP, MISSING or DIVERGENT keyword, UNPROVEN empty, the 2026-11-13 kwsweep shows no MISSING; per-keyword proof continues in D-KWPROVEN-2.

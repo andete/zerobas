@@ -20,6 +20,15 @@
           X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE (build the apparatus for CLOAD, CSAVE, INKEY$?),
           X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE (should throwaway knife runners preflight?),
           X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD (its "retire" marker may be stale: S-FCH-2 landed 2026-07-29).
-      ➡️ Not done by this pass: items over ~30 lines were read head, tail and ruling lines only, so 215 LIVE is the
-        default, not a confirmed reading; a second pass reads the long ones through. The four X-STANDING-* items are
-        standing rulings, not work: D-TODOTITLES should decide where they live.
+      ✅ **SECOND PASS 2026-12-07** (same file): the 78 items over 30 lines, each read in full. CLOSED 5
+        (X-KEYWORD-COMPLETENESS-GAPS-THE-MEASURED-REMAINDER, X-DEF-FN-S-KNIFE-ROSTER-IS, D-PEEPHOLE,
+        X-FILE-LINE-CITATIONS-ARE-UNMAINTAINED-AND, X-HOW-MUCH-OF-THE-311-BYTE). 225 -> 220 open.
+      ❓ **ALSO FOR JOOST:** D-P0CB (slices A-E and the tape loop are done; only "graphics after a stopwatch" remains
+        -- close, or keep for the graphics move?); X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD (its work is built: close?);
+        D-INITEDGES (its key-row / CRTCNT / margins part is parked by his ruling: unpark or close?).
+      ➡️ FOR D-TODOTITLES: 12 open items are standing rulings or reference records, never "done": D-KWPROVEN,
+        D-LONGRUN, D-TIER5RAM, X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE, X-AN-UNNAMED-OUTCOME-READS-AS-NO,
+        X-JOOST-RULED-2026-09-17-EVERY, X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY, X-S-FLDARYMIX-IS-A-GATE-ROW,
+        X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND, X-STANDING-SEQUENCING-JOOST-2026-09-02,
+        X-STANDING-TIER-JOOST-2026-08-31, X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.
+      ➡️ What is left of this item is Joost's answers to the two ❓ lists; the per-item work is done.

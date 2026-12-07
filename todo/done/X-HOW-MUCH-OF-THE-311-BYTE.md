@@ -1,4 +1,4 @@
-- [ ] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** Filed
+- [x] **HOW MUCH OF THE 311-BYTE `NO-ORACLE` BUCKET IS A POINTER?** Filed
       2026-08-01 by D-REHOME. `FRETOP` sat in that bucket scored as *"no
       reading"* while all three sides agreed **perfectly** on the movement
       (−4/−20). The sweep now has a `SAME-DELTA` verdict, but it is only applied
@@ -30,3 +30,4 @@
       the baseline for the same reason.
       🎚️ BUDGET — NO-ORACLE bucket
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (no his-decision signal found).
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** answered 2026-09-05 (D-NOORCNT): 14 B of the bucket are pointers that agree on the delta; the census prints the breakdown every run.

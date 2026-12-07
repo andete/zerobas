@@ -1,4 +1,4 @@
-- [ ] 💰 **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN,
+- [x] 💰 **D-PEEPHOLE: THE CLASSIC Z80 SIZE IDIOMS, COUNTED — SAFE CLASS TAKEN,
       FLAG-CHANGING CLASS STILL OPEN (20 B).** Pattern list from the WikiTI
       "Z80 Optimization" page (Joost, 2026-08-28);
       `scratchpad/peephole_sweep.py --sites` counts each against basic/ + sub/
@@ -80,3 +80,4 @@
       +6: hit); a re-run finds 0, so the route is spent until code moves again
       ([`carve_jrmap.out`](../../scratchpad/carve_jrmap.out) →
       [`carve_jrmap2.out`](../../scratchpad/carve_jrmap2.out)).
+      ✅ **CLOSED 2026-12-07 (D-ITEMTRIAGE):** the safe class shipped, the flag-changing class measured negative, the inc pair took 3 B and the jp -> jr route is spent; re-file if code moves enough to reopen it.
