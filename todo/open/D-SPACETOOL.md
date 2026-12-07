@@ -52,6 +52,18 @@
           9 veneers jump to another pin, 2 bodies are fallen into.
         - ➡️ The gain in bytes is small (about 110 B, one contiguous hole); the placer's value is the labour and topic
           order. JP -> JR after a repack is not measured (it needs design A's fixpoint loop).
+      🧭 **JOOST 2026-12-07 -- A REQUIREMENT FOR THE PLACER:** "I think the placer makes sense, however if it doesn't
+        keep jr vs jp in mind that is only half the story". So branch form is part of placement, not a later pass:
+        - every JP / JP cc (Z, NZ, C, NC) to a disk-ROM target is a 1 B saving when placed within JR reach: 285 today,
+          4 already in reach (the hand conversions took the rest); its caller and target pull together;
+        - a JR (694) or DJNZ (54) is a soft constraint: breaking it costs +1 B (JR -> JP) or +2 B (DJNZ -> DEC B / JP NZ),
+          paid only when the move it allows saves more;
+        - sizes change addresses, so place -> choose branch forms -> re-place until nothing changes;
+        - pasmo cannot choose the form itself: a macro testing a forward label's distance in IF fails ("Symbol is
+          undefined", tested 2026-12-07). The placer writes the choice as the plain `jr` / `jp` in the source, beside
+          the addresses it writes to layout.inc; the source stays plain pasmo (C-BIOS-portable).
+        First placer milestone: the same measurement as step 2, with branch forms in the loop -- how many of the 285
+        become JR, and the net bytes.
       ➡️ **STEP 3: ONE SPACE SCOUT over all images' traces**, replacing the per-slice reinventions (jr_mapper, clone_scout,
         promote_scout, the instruction-pair grep, ad-hoc pad scanners, a Sonnet search): ranked by bytes saved --
         `jp`->`jr`; tail merges; `call x / ret` -> `jp x`; repeated 2-3 instruction sequences worth a helper (count x
