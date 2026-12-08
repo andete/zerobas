@@ -2,52 +2,34 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Keyword-completeness SWEEP — the MSX1 BASIC reserved-word denominator.
+"""Keyword-completeness sweep: the MSX1 BASIC reserved-word denominator.
 
-WHY THIS EXISTS
-===============
-zerobas has twice discovered a missing keyword *by accident*, and both had the
-same silent shape — the word parses as an ordinary VARIABLE, so nothing errors
-and the program just computes the wrong answer:
+Measures the whole reserved-word set at once, so a missing keyword cannot go
+unnoticed. A missing keyword is silent: the word parses as an ordinary
+variable or array, nothing errors, and the program computes the wrong answer.
+  * `TIME` parses as the variable `TI`, reads 0 forever, and
+    `IF TIME-T<400 GOTO` becomes an infinite loop.
+  * `TAB(` parses as an array, so `PRINT TAB(99999)` raises ERR 6 on both
+    sides for different reasons: the subscript bound-check gives the same error
+    code and the feature is absent (docs/spec-basic-df2-2-intarg-coercion.md
+    §1.2).
 
-  * `TIME`  — found as collateral during the T3 KEY slice (20e04b4). `TIME`
-    parses as the variable `TI`, reads 0 forever, and `IF TIME-T<400 GOTO`
-    becomes an infinite loop.
-  * `TAB(`  — found 2026-07-26 while auditing coverage. Worse: it was recorded
-    as "already faithful (NO work)" in docs/spec-basic-df2-2-intarg-coercion.md
-    §1.2 because `PRINT TAB(99999)` raises ERR 6 on BOTH sides. It does so for
-    the WRONG REASON — zerobas has no `TAB(`, so `TAB` is an ARRAY and the
-    subscript bound-check produces the same error code. The probe agreed; the
-    feature is absent.
-
-This probe closes that discovery channel by measuring the WHOLE reserved-word
-set at once, so "complete MSX1 BASIC" finally has an honest denominator.
-
-TWO LAYERS, BECAUSE ONE IS NOT ENOUGH
-=====================================
-The `INTERVAL` retraction (60e0ab6) is the standing lesson: a crunch probe
-answers a TOKENISATION question, not a SUPPORT question. `INTERVAL` is absent
-from every MSX1 keyword table — it is not a keyword at all, it is the
-reserved-word compound `INT`+"ER"+`VAL` — and it works perfectly on the
-VG-8020. "Absent from the keyword table" != "absent from the language."
-
-The `TAB(` case is the mirror-image trap: identical OBSERVED BEHAVIOUR on one
-probe, for structurally different reasons.
-
-So every word is measured twice, and the two layers are reported separately:
+Every word is measured twice and the layers are reported separately, because a
+crunch probe answers a tokenisation question, not a support question.
+`INTERVAL` is absent from every MSX1 keyword table (it is the reserved-word
+compound `INT`+"ER"+`VAL`) and works on the VG-8020; `TAB(` is the mirror-image
+trap, identical observed behaviour for structurally different reasons.
 
   Layer 1 CRUNCH  — store `1 <body>` (tokenised into the program area, never
                     executed) and diff the token bytes ref vs zerobas. Reuses
                     basic_probe_crunch's stored-line capture wholesale.
   Layer 2 SUPPORT — EXECUTE a usage chosen so that "parses as a variable/array"
-                    yields a VISIBLY DIFFERENT answer than real support, then
-                    compare the OUTCOME CLASS (value vs which error) rather than
-                    raw text — zerobas's error wording is lowercase by design
-                    (a documented divergence), so a raw text diff would flag
-                    every case and classify nothing.
+                    yields a visibly different answer than real support, then
+                    compare the outcome class (value vs which error) rather
+                    than raw text.
 
-Layer 2 is the load-bearing one. Layer 1 alone would have mis-called both
-`INTERVAL` (absent token, works) and `TAB(` (present-looking, absent feature).
+Layer 2 is the load-bearing one: Layer 1 alone would mis-call both `INTERVAL`
+(absent token, works) and `TAB(` (present-looking, absent feature).
 
 READING THE VERDICT
 ===================
@@ -88,74 +70,59 @@ import tempfile
 _sys.path.insert(0, _os.path.join(
     _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "disk"))  # bas_tokenise
 
-import errmsg_alphabet  # D-KWERRWORDS: the derived alphabet, both ROMs' message texts
-import cas_decode  # reads the recording back -- the NEEDS-BLANKTAPE: capture
-import cas_encode  # the clean-room .cas encoder -- the NEEDS-TAPE: fixture
+import errmsg_alphabet  # derived alphabet of both ROMs' message texts
+import cas_decode  # reads the recording back (NEEDS-BLANKTAPE: rows)
+import cas_encode  # clean-room .cas encoder (NEEDS-TAPE: fixture)
 from bas_tokenise import make_multiline_program
 import omsx_repl  # typing-free KEYBUF-injection REPL driver
 import rigfw  # the RP2040-Zero input rig (tools/rigfw) -- NEEDS-RIG: rows
-import probe_report  # 🔴 D-KWFOOT: I3 -- every exit path that prints
-                      # rows ends with a POSITIVE statement of what it measured
+import probe_report  # every exit that prints rows ends with a footer saying
+                      # what was measured
 
 MACHINE = "Philips_VG_8020"
-# A DISK-EQUIPPED reference, for the rows whose verbs live in Disk BASIC.
+# A disk-equipped reference, for the rows whose verbs live in Disk BASIC
+# (NEEDS-DISK: rows take their reference capture from it). The default
+# reference is a diskless VG-8020 while the zerobas side is
+# C-BIOS_MSX1_EU_REPACK_DISK, so every MK$/CV/Disk-BASIC row would compare "no
+# disk ROM" against "disk ROM" and attribute the difference to zerobas.
 #
-# This exists because the first full run tripped its own control group: `mki`
-# (MKI$, which zerobas implements correctly) came back as the reference raising
-# `Illegal function call` while zerobas printed the right answer. The language was
-# never the asymmetry — the MACHINES were. The default reference is a DISKLESS
-# VG-8020, while the zerobas side is C-BIOS_MSX1_EU_REPACK_**DISK**, so every
-# MK$/CV/Disk-BASIC row was comparing "no disk ROM" against "disk ROM" and
-# attributing the difference to zerobas. Rows tagged NEEDS-DISK: get their
-# reference capture from this machine instead.
-#
-# 🟢 STATUS 2026-09-12 (D-KWDISK): THE ORACLE READS, AND THE NOTE THAT SAID IT
-# DOES NOT IS RETRACTED HERE. The 2026-07-26 filing — "does NOT yet yield a
-# readable SCREEN-0 capture ... reports NO-ORACLE rather than a verdict" — was
-# already falsified by D-KWORACLE's `MACH_BOOT` / `MACH_RESET_PRE` fix below (a
-# 14 s boot and a `SCREEN 0`), which is what `mki` `mks` `mkd` `cvs` `cvd` `cvi`
-# now return real verdicts through. The sentence survived the fix that killed it;
-# NO-ORACLE is still the answer
-# when the capture really is unreadable, but that is now an exception, not the
-# expected state.
+# Its capture is readable thanks to MACH_BOOT / MACH_RESET_PRE below (a 14 s
+# boot and a `SCREEN 0`); NO-ORACLE is the answer only when a capture really is
+# unreadable.
 DISK_MACHINE = "National_CF-3300"
 
-# 🔴 AND THE SECOND HALF OF THE SAME BLOCKER: A DISK-EQUIPPED MACHINE WITH NO
-# DISK IN IT. Until 2026-09-12 this file named neither `diska` nor an image, so
-# every Disk-BASIC row was measured on two machines with an EMPTY drive — which
-# is why `DSKF(0)` read 0 and got filed as "reads 0, exactly what a stub reads".
-# It reads 707 with the image in. The fixture was never missing: `disk/test720.dsk`
-# (`make test-dsk`, tools/make_test_dsk.py) carries TEST.BIN, HI.TXT, PROG.BIN,
-# PROG.BAS and PROG2.BAS with known contents, and `ramfree-acceptance` has mounted
-# it for months.
-# ⚠️ A PRIVATE COPY PER RUN, NEVER THE ORIGINAL: `kill` deletes a file, `copy`,
-# `save`, `bsave` and `close` add one, and `dsko` rewrites the first byte of the
-# root directory. The image is generated, so `make kwsweep` must declare
-# `$(DISK_TEST_DSK)` — `diskdep-check` refuses a target that names it without.
+# The disk rows also need a disk in the drive: with an empty one `DSKF(0)`
+# reads 0, with the image in it reads 707. `disk/test720.dsk` (`make test-dsk`,
+# tools/make_test_dsk.py) carries TEST.BIN, HI.TXT, PROG.BIN, PROG.BAS and
+# PROG2.BAS with known contents.
+#
+# Each run mounts a private copy, never the original: `kill` deletes a file,
+# `copy`, `save`, `bsave` and `close` add one, and `dsko` rewrites the first
+# byte of the root directory. The image is generated, so `make kwsweep` must
+# declare `$(DISK_TEST_DSK)`; `diskdep-check` refuses a target that names it
+# without.
 DISK_TEST_DSK = _os.path.join(
     _os.path.dirname(_os.path.dirname(_os.path.dirname(
         _os.path.abspath(__file__)))), "disk", "test720.dsk")
 
-# 🔴 THE DISK ROWS NEED TIME, AND THE FAILURE LOOKS EXACTLY LIKE A REFUSAL.
-# At the shared default (`cap_gap` 2.5) every WRITING row came back BLANK on the
-# CF-3300 — no marker, no error, no prompt — which reads as "the reference
-# declines this verb" and would have published five divergences that are pure
-# apparatus. The capture was simply firing before a real FAT write finished.
-# Measured: at `cap_gap` 8 the reference still blanks on all five; at 12/3.5 both
-# machines answer; 20/5 is the proven setting and the cost is EMULATED time, not
-# wall time. Applied to the NEEDS-DISK group only.
-# 🔴 D-KWRUNFILE: `step` WENT 5.0 -> 8.0, AND `open_c` IS WHY -- TWICE. A case
-# SLOWER THAN `step` has its SUCCESSOR typed into a still-running program, and on
-# the CF-3300 a row with two open/write/close cycles sits right at the 5 s edge:
-# `open_c` read cleanly alone and came back with a BLANK REFERENCE SCREEN as the
-# disk group grew, once when `bsave_b` joined it and again when the RUN/LOAD rows
-# did. Shrinking the row fixed it the first time and did not the second -- the
-# fix belongs to the GROUP, not to whichever row happens to be at the edge.
+# The disk rows need time, and a failure looks exactly like a refusal. At the
+# shared default (`cap_gap` 2.5) every writing row came back blank on the
+# CF-3300 (no marker, no error, no prompt) because the capture fired before a
+# real FAT write finished. Measured: at `cap_gap` 8 the reference still blanks
+# on all five; at 12/3.5 both machines answer; 20/5 is the proven setting, and
+# the cost is emulated time, not wall time. Applied to the NEEDS-DISK group
+# only.
+#
+# `step` is 8.0 because a case slower than `step` has its successor typed into
+# a still-running program, and a row with two open/write/close cycles sits
+# right at the 5 s edge on the CF-3300 (`open_c` came back with a blank
+# reference screen as the disk group grew). The fix belongs to the group, not
+# to whichever row is at the edge.
 DISK_TIMING = dict(step=8.0, cap_gap=20.0, timeout=900.0)
 
 
 def _disk_image() -> str:
-    """A writable private copy of the test image, mounted for ONE machine's run.
+    """A writable private copy of the test image, mounted for one machine's run.
 
     Each side gets its own, so a row that writes on zerobas cannot change what
     the reference reads two rows later -- the two runs must see the same disk
@@ -171,74 +138,60 @@ def _disk_image() -> str:
 
 # Tape rows are the slowest in the sweep; see _rig_kwargs for why these figures
 # and not the disk ones.
-# 🔴 `run_gap` IS THE RUN->CAPTURE BUDGET AND THE TAPE ROWS NEEDED ONE
-# (D-CAPGAP, fixed 2026-09-23). `cap_gap` is the gap AFTER the capture and buys
-# a slow case nothing; the budget was `step` (5 s), which does not cover a tape
-# SEARCH -- a 16000-cycle leader alone is ~7 emulated seconds per file and
-# `cload` has to skip ZQ to reach ZR.
-# 🎯 WHAT IT WAS HIDING WAS A REAL DEFECT, AND A VACUOUS AGREEMENT WAS HIDING IT:
-#     ref  'Skip :ZQ'            zb  'Skip :ZQ'            -> SUPPORTED
-# Both machines were captured MID-SEARCH, so they agreed on the shared prefix.
-# With a real budget the reference finishes and finds the file while we fail:
-#     ref  'Skip :ZQ|Found:ZR'   zb  'Skip :ZQ|load error' -> MISSING
-# That is this tree's own do-not-award shape: two machines agreeing about
-# nothing, on one of its
-# named DENOMINATORS -- exactly the hole the denominator exists to close.
-# 🔴 AND IT IS HERE, ON THE TAPE ROWS, RATHER THAN ON THE SUITE. A blanket
-# `run_gap` FIXES `cload` AND BREAKS FOUR OTHER ROWS: `stick_hold`,
-# `strig_hold`, `onstrig` and `onstrig_b` are `NEEDS-HOLD:` rows, the hold is
-# pressed at the capture slot MINUS `step`, and `run_gap` raises that slot --
-# so a wide budget moves the PRESS past the program's own 120-tick sampling
-# window and all four reference readings flip from held (1/-1) to idle (0).
-# MEASURED at ZEROBAS_RUN_GAP=90: `[2d 1 ]`->`[2d 0 ]`, `[1w-1 ]`->`[1w 0 ]`,
-# `[1x-1 ]`->`[1x 0 ]`, `[1y 1 ]`->`[1y 0 ]`. **Those four are the instrument
-# breaking, not the truth emerging** -- the opposite direction from `cload`, in
-# the same run. A per-SUITE budget cannot tell them apart; a per-RIG one can.
+# `run_gap` is the run->capture budget the tape rows need. `cap_gap` is the gap
+# after the capture and buys a slow case nothing, and `step` (5 s) does not
+# cover a tape search: a 16000-cycle leader alone is ~7 emulated seconds per
+# file, and `cload` has to skip ZQ to reach ZR. Without a real budget both
+# machines are captured mid-search and agree on the shared prefix (`Skip :ZQ`
+# on both), which hides that zerobas fails where the reference finds the file
+# (ref `Skip :ZQ|Found:ZR`, zb `Skip :ZQ|load error`): two machines agreeing
+# about nothing.
+#
+# It is set on the tape rows, not on the suite: a blanket `run_gap` fixes
+# `cload` and breaks four other rows. `stick_hold`, `strig_hold`, `onstrig` and
+# `onstrig_b` are `NEEDS-HOLD:` rows, the hold is pressed at the capture slot
+# minus `step`, and `run_gap` raises that slot, so the press moves past the
+# program's own 120-tick sampling window. Measured at ZEROBAS_RUN_GAP=90: `[2d
+# 1 ]`->`[2d 0 ]`, `[1w-1 ]`->`[1w 0 ]`, `[1x-1 ]`->`[1x 0 ]`, `[1y 1 ]`->`[1y
+# 0 ]`: the instrument breaking, not the truth emerging. A per-suite budget
+# cannot tell the two groups apart; a per-rig one can.
 TAPE_TIMING = dict(step=5.0, cap_gap=90.0, run_gap=60.0, timeout=1200.0)
 TAPE_MARK = "\x00TAPE\x00"
 TAPE_NAME = "ZQ"
 TAPE_PROGRAM = make_multiline_program([(10, 'PRINT"[Z9]"')], 0x8001)
-# 🎯 D-KWTAPE4: A SECOND FILE, AND IT IS WHAT MAKES EITHER `CLOAD` FORM MEAN
-# ANYTHING. With ONE file on the tape a named `CLOAD"ZQ"` and a bare `CLOAD` both
-# read the same first file and print the same `Found:ZQ` -- two forms, one
-# reading, and a CLOAD that ignored its name argument passed both. `ZR` sits
-# SECOND, so the named row has to SEARCH PAST a non-matching file to reach it and
-# the bare row takes `ZQ` because it is simply the NEXT one.
+# A second file is what makes either `CLOAD` form mean anything: with one file,
+# a named `CLOAD"ZQ"` and a bare `CLOAD` both read the first file and print
+# `Found:ZQ`, and a CLOAD that ignored its name argument passed both. `ZR` sits
+# second, so the named row has to search past a non-matching file to reach it
+# and the bare row takes `ZQ` because it is the next one.
 TAPE_NAME2 = "ZR"
 TAPE_PROGRAM2 = make_multiline_program([(10, 'PRINT"[Z8]"')], 0x8001)
 
 
 def _tape_fixture() -> str:
-    """A PREPARED tape for a reading row: a clean-room `.cas` carrying one known
-    program under a known name, fresh per machine like the disk images.
+    """A prepared tape for a reading row: a clean-room `.cas` carrying known
+    programs under known names, fresh per machine like the disk images.
 
-    🎯 The program prints a MARKER, so a row can do more than reach `Ok`: the
-    reference announces `Found:ZQ` on the screen as it reads, which is the
-    machine's own witness that the verb did something and not merely parsed."""
+    The programs print a marker, so a row can do more than reach `Ok`: the
+    reference announces `Found:ZQ` on the screen as it reads, the machine's own
+    witness that the verb did something and not merely parsed."""
     fh = tempfile.NamedTemporaryFile(suffix=".cas", delete=False)
-    # Two logical images back to back IS a two-file tape: each is
-    # `sync+header+sync+data`, which is exactly how a multi-program .cas is laid
-    # out. Nothing in the encoder needed changing.
-    # 🔴 CSAVE-FAITHFUL -- SEVEN TRAILING $00, NOT 16 AND NOT 0 -- AND THIS FIXTURE WAS NOT, WHICH IS
-    # WHAT THE `cload` ROW WAS ACTUALLY MEASURING (D-CLOADSKIP, 2026-09-23).
-    # `cas_encode.build_cas_basic` appends 16 $00 bytes after the end-link for
-    # SINGLE-file framing. On a MULTI-file tape those unread pad bytes leave a
-    # SKIPPED tokenised file mid-block so the next TAPION cannot relock -- which
-    # `cload.asm`'s `cas_skip_data` states as its own assumption ("assumes the
-    # tokenised data block ENDS at the $0000 end-link ... cas_encode's
-    # single-file 16-byte pad would leave slack"), and which
-    # `basic_probe_cas_match.py:tok_file_nopad` had already built a helper to
-    # avoid. This probe kept using the padded builder, so `CLOAD"ZR"` was being
-    # asked to skip a file that a real CSAVE never writes.
-    # 🔴 D-CASRELOCK (2026-09-28): AND THE UNPADDED FORM WAS NOT FAITHFUL EITHER.
-    # "Real CSAVE tapes have no such pad" came from OUR save.asm; decoded off the
-    # recordings, CSAVE writes the end-link then SEVEN $00 on the VG-8020, the
-    # CF-3300 and zerobas (scratchpad/csavetail_probe.out). On the unpadded tape
-    # the VG-8020 never returned from `CLOAD"ZR"` -- `Found:ZR` and no `Ok`, even
-    # at 200 s -- and these rows AGREED ANYWAY, because both sides are read
-    # mid-search (`Skip :ZQ`). kwtime could not time the reference at all. On
-    # the faithful tape zerobas read `load error`: the D-CLOADSKIP defect was
-    # real, and is fixed in tape/tape.asm (CAS_SKIP).
+    # Two logical images back to back is a two-file tape: each is
+    # `sync+header+sync+data`, which is how a multi-program .cas is laid out.
+    #
+    # The framing is CSAVE-faithful: the end-link followed by seven trailing
+    # $00, not 16 and not 0. `cas_encode.build_cas_basic` appends 16 $00 for
+    # single-file framing; on a multi-file tape those unread pad bytes leave a
+    # skipped tokenised file mid-block so the next TAPION cannot relock
+    # (`cload.asm`'s `cas_skip_data` assumes the block ends at the $0000
+    # end-link; `basic_probe_cas_match.py:tok_file_nopad` has a helper to avoid
+    # the pad). The unpadded form is not faithful either: decoded off the
+    # recordings, CSAVE writes the end-link then seven $00 on the VG-8020, the
+    # CF-3300 and zerobas (scratchpad/csavetail_probe.out). On the unpadded
+    # tape the VG-8020 never returned from `CLOAD"ZR"` (`Found:ZR` and no `Ok`,
+    # even at 200 s) and these rows agreed anyway, both sides being read
+    # mid-search; on the faithful tape zerobas read `load error`, which
+    # tape/tape.asm (CAS_SKIP) now handles.
     fh.write(cas_encode.build_cas_basic_csave(TAPE_NAME, TAPE_PROGRAM)
              + cas_encode.build_cas_basic_csave(TAPE_NAME2, TAPE_PROGRAM2))
     fh.close()
@@ -249,9 +202,9 @@ def _tape_fixture() -> str:
 
 
 def _tape_blank() -> str:
-    """A path for a BLANK recording tape. openMSX's `cassetteplayer new` creates
-    the file itself, so this hands back a name that does NOT exist yet -- for this
-    rig the fixture IS the absence."""
+    """A path for a blank recording tape. openMSX's `cassetteplayer new` creates
+    the file itself, so this hands back a name that does not exist yet -- for this
+    rig the fixture is the absence."""
     fh = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
     fh.close()
     _os.unlink(fh.name)
@@ -262,24 +215,21 @@ def _tape_blank() -> str:
 
 
 def _tape_readback(path: str, subject: bool = False) -> str:
-    """The BYTES on the recorded tape, as one hex string -- this rig's reading.
+    """The bytes on the recorded tape, as one hex string: this rig's reading.
 
-    🔴 IT IS DECODED IN PYTHON, NOT HEXED THROUGH Tcl like the printer log: a
-    recording is ~580 KB, and the `screen_printer` capture would push more than a
+    It is decoded in Python, not hexed through Tcl like the printer log: a
+    recording is ~580 KB, and a `screen_printer` capture would push more than a
     megabyte of hex per case through the control socket. The probe created the
     file, so it can simply read it."""
-    # 🔴 AN ABSENT TAPE IS AN APPARATUS FAILURE, NOT A READING, and it must not be
-    # allowed to look like one: the first cut RETURNED "<no tape written>" and the
-    # row scored SUPPORTED because both sides returned it -- two missing fixtures
-    # agreeing with each other. (The cause was this rig recovering the path by
-    # slicing its own Tcl string at the wrong offset.)
-    # 🔴 D-KNIFENOREAD (2026-09-24): BUT ONLY ON THE REFERENCE. The knife cuts
-    # CSAVE on the SUBJECT side and the subject then writes no tape -- which is
-    # exactly the defect this row exists to see, and the blanket refusal turned
-    # it into "nothing was measured" (and the knife scored that as proof). A
-    # reference that records nothing IS a broken rig; a subject that records
-    # nothing is a READING, and it can never agree with the reference's real
-    # tape, so the two-missing-fixtures trap above stays shut.
+    # An absent tape on the reference is an apparatus failure, not a reading,
+    # and must not look like one: returning "<no tape written>" scored
+    # SUPPORTED because both sides returned it (two missing fixtures agreeing
+    # with each other).
+    #
+    # On the subject side it is a reading: the knife cuts CSAVE there and the
+    # subject then writes no tape, which is the defect the row exists to see.
+    # It can never agree with the reference's real tape, so the
+    # two-missing-fixtures trap stays shut.
     if not _os.path.exists(path) and subject:
         return "<no tape written>"
     if not _os.path.exists(path):
@@ -305,17 +255,15 @@ def _drop_tape_temps() -> None:
 _TAPE_TEMPS: list[str] = []
 
 
-# 🔴 THE PRINTER IS A RIG TOO, AND ITS ABSENCE IS A HANG, NOT A BLANK.
-# Measured (scratchpad/kwdrain_lptchk.py): with a printer PLUGGED, `LPOS(0)`
-# reads 0 at rest, 3 after `LPRINT"ABC";` and 7 after seven bytes, IDENTICALLY on
-# zerobas and the VG-8020. With NOTHING on the port the same rows produce no
-# output at all -- the LSTOUT hazard the TODO warned about is real, and it is why
-# the plug is load-bearing rather than decoration.
-# 🎯 AND THE LOG IS NOT NEEDED FOR THESE TWO. `LPOS` is the head's COLUMN and it
-# reaches the SCREEN, so the filed blocker ("a reader for the PRINTER LOG -- the
-# output never reaches the screen") is true of the printed TEXT and not of these
-# rows. `LLIST` and `LFILES` DO need the log (their subject is the text), and the
-# slice that adds a `screen_printer` capture group is the one to take them.
+# The printer is a rig too, and its absence is a hang, not a blank. Measured
+# (scratchpad/kwdrain_lptchk.py): with a printer plugged, `LPOS(0)` reads 0 at
+# rest, 3 after `LPRINT"ABC";` and 7 after seven bytes, identically on zerobas
+# and the VG-8020. With nothing on the port the same rows produce no output at
+# all (the LSTOUT hazard), which is why the plug is load-bearing.
+#
+# The log is not needed for these two: `LPOS` is the head's column and it
+# reaches the screen. `LLIST` and `LFILES` do need the log, since their subject
+# is the printed text.
 def _printer_log() -> str:
     """A private printer log file for one machine's run."""
     fh = tempfile.NamedTemporaryFile(suffix=".prn", delete=False)
@@ -333,103 +281,97 @@ def _printer_plug(path: str) -> tuple[str, ...]:
     return (f"set printerlogfilename {{{path}}}", "plug printerport logger")
 
 
-# 🟢 D-KWLOG (2026-09-13): `NEEDS-LOG:` IS THE THIRD RIG, and it is a CAPTURE
-# rather than a device -- it implies the printer plug and then READS the log
-# instead of merely keeping the port ready. `LLIST` is why: measured, the program
-# STOPS at it on both machines so nothing reaches the screen, direct mode has no
-# program to list, and its printed bytes are IDENTICAL on both. The verb is fine;
-# what it lacked was a path from the verb to a reading
-# (scratchpad/kwdrain_llistchk.out).
-# 🟢 D-KWTAPE2: `NEEDS-TAPE:` mounts a PREPARED tape carrying a known program.
-# A WRITING row would need the opposite fixture -- a blank tape openMSX creates --
-# and no row needs one yet, because CSAVE turns out to have no screen-observable
-# consequence at all (see the item): that rig arrives with the row that uses it.
-# 🟢 D-KWAUTO: `NEEDS-BOOT:` IS THE SEVENTH RIG AND THE SMALLEST -- it asks for
-# NOTHING but a boot of its own. Every other rig that needs boot-per-case gets it
-# as a SIDE EFFECT of the device it wants (the printer log is never truncated, a
-# blank tape must be re-created), so a row whose only requirement is isolation had
-# no way to say so and had to be LAST BY PLACEMENT instead. `AUTO` is why: it
-# leaves the machine in LINE-ENTRY MODE, which ate 21 following rows once, and
-# placement can only ever protect ONE such row.
+# `NEEDS-LOG:` is a capture rather than a device: it implies the printer plug
+# and then reads the log instead of merely keeping the port ready. `LLIST` is
+# why: measured, the program stops at it on both machines so nothing reaches
+# the screen, direct mode has no program to list, and its printed bytes are
+# identical on both (scratchpad/kwdrain_llistchk.out).
+#
+# `NEEDS-TAPE:` mounts a prepared tape carrying a known program. A writing row
+# needs the opposite fixture, a blank tape openMSX creates
+# (`NEEDS-BLANKTAPE:`).
+#
+# `NEEDS-BOOT:` asks for nothing but a boot of its own. Every other rig that
+# needs boot-per-case gets it as a side effect of its device, so a row whose
+# only requirement is isolation had no way to say so. `AUTO` is why: it leaves
+# the machine in line-entry mode, which ate 21 following rows once, and
+# placement can protect only one such row.
 _RIG_TAGS = {"NEEDS-DISK:": "disk", "NEEDS-PRINTER:": "printer",
              "NEEDS-LOG:": "log", "NEEDS-TAPE:": "tape",
              "NEEDS-BLANKTAPE:": "tapew", "NEEDS-BOOT:": "boot"}
 
-# 🟢 D-KWHOLD: THE SIXTH RIG IS THE KEY MATRIX, AND IT IS THE ONLY ONE THAT TAKES
-# AN ARGUMENT. `NEEDS-HOLD:<row>,<mask>` holds ONE matrix bit down for the whole
-# of the case's RUN -- row 8 bit 0 is the SPACE bar, row 8 bits 4/5/6/7 are
-# left/up/down/right, row 6 bit $20 is F1 (the published MSX work-area layout, and
-# the same constants basic_probe_input_devices.py and basic_probe_key_trap.py
-# already drive).
-# 🔴 IT EXISTS BECAUSE KEYBUF INJECTION CANNOT REACH A MATRIX SCAN. Every other
-# delivery here writes DECODED characters into the ROM's type-ahead buffer, which
-# bypasses the matrix entirely -- so STICK/STRIG (GTSTCK/GTTRIG) and the ON KEY /
-# ON STRIG traps read IDLE no matter what the driver "types", and idle is 0, which
-# is exactly what a stub returns.
-# `omsx_repl.run_cases` has carried the `holds=` seam since the input-devices arc;
-# this only routes it per row.
-# ⚠️ THE ARGUMENT IS PART OF THE GROUP KEY, so two rows holding DIFFERENT keys are
-# captured in different batches -- one `holds` value per batch is all the timeline
-# can express.
+# `NEEDS-HOLD:<row>,<mask>` holds one key-matrix bit down for the whole of the
+# case's RUN: row 8 bit 0 is the SPACE bar, row 8 bits 4/5/6/7 are
+# left/up/down/right, row 6 bit $20 is F1 (the published MSX work-area layout,
+# and the constants basic_probe_input_devices.py and basic_probe_key_trap.py
+# drive). It is the only rig tag that takes an argument.
+#
+# It exists because KEYBUF injection cannot reach a matrix scan: every other
+# delivery here writes decoded characters into the ROM's type-ahead buffer,
+# bypassing the matrix, so STICK/STRIG (GTSTCK/GTTRIG) and the ON KEY / ON
+# STRIG traps read idle, which is 0, which is what a stub returns.
+# `omsx_repl.run_cases` carries the `holds=` seam; this routes it per row.
+#
+# The argument is part of the group key, so rows holding different keys are
+# captured in different batches: the timeline can express one `holds` value per
+# batch.
 _HOLD_TAG = "NEEDS-HOLD:"
 
-# 🟢 D-KWPLUG: THE SEVENTH RIG PLUGS A DEVICE INTO A JOYSTICK PORT.
 # `NEEDS-PLUG:<port>,<device>` becomes openMSX's `plug joyport<port> <device>`,
-# run ONCE before the timeline (the connectors exist at script start, so this
+# run once before the timeline (the connectors exist at script start, so this
 # needs no scheduling).
-# 🔴 IT EXISTS BECAUSE A DEVICE THAT IS MERELY PLUGGED ALREADY CHANGES WHAT THE
-# REFERENCE REPORTS, AND NOTHING ELSE HERE CAN DRIVE ONE. openMSX offers no host
-# mouse or paddle to turn, so a PDL value cannot be DRIVEN -- but a plugged paddle
-# reads **128** where an empty port idles at 255, and an arkanoidpad answers
-# PAD(0) = -1 where an empty port reads 0. Those are the only teeth PDL and PAD
-# have: their unplugged rows read the IDLE line, and 255 is as much a constant as
-# 0: a case that agrees can agree for the wrong reason.
-# The values are `basic_probe_input_devices.py`'s own measured table (its PHASE D
-# and PHASE E), not guesses.
+#
+# It exists because a device that is merely plugged already changes what the
+# reference reports, and nothing else here can drive one: openMSX offers no
+# host mouse or paddle to turn, but a plugged paddle reads 128 where an empty
+# port idles at 255, and an arkanoidpad answers PAD(0) = -1 where an empty port
+# reads 0. Those are the only teeth PDL and PAD have, since their unplugged
+# rows read the idle line, and 255 is as much a constant as 0: a case that
+# agrees can agree for the wrong reason. The values are
+# `basic_probe_input_devices.py`'s own measured table (its PHASE D and PHASE
+# E).
 _PLUG_TAG = "NEEDS-PLUG:"
 
-# 🟢 D-RIGFW: THE EIGHTH RIG IS A REAL USB JOYSTICK. `NEEDS-RIG:<state>` puts the
-# RP2040-Zero (tools/rigfw/rigfw.ino, driven by probes/lib/rigfw.py) into a
-# state -- `upright`, `trig1`, `downleft+trig2` -- BEFORE each machine's boot and
-# holds it for the whole group, then centres it. The prologue binds openMSX's
-# `msxjoystick1` (port A) to that host stick.
-# 🔴 IT EXISTS BECAUSE NOTHING ELSE CAN MOVE A JOYSTICK PORT. Every STICK/STRIG
-# row before it read the KEYBOARD forms (n=0) or the idle 0 a stub returns;
-# openMSX's Tcl cannot drive a joystick (D-RIGBLOCK), and the PSG-latch injection
-# fakes a TRIGGER behind GTTRIG's back but never a direction. The board is a
-# genuine HID device, so SDL enumerates it even headless (measured, D-RIGFW).
-# ⚠️ THE STATE IS WRITTEN INTO THE PROLOGUE TEXT (`set ::zb_rig_state ...`) so
-# that the reference cache keys on it: the board is set OUTSIDE run_cases, and
-# two groups with different states would otherwise share one cached answer.
-# ⚠️ NO BOARD, NO NEW READING: without a board answering `id`, these rows run
-# crunch-only. 🏗️ Joost, 2026-09-26: *"carry last verdict; ask me to plug in the
-# board when really needed"* -- he does not keep the board attached. So each one
-# CARRIES its last board-backed verdict from the previous pin, marked `carried`
-# with the date it was really measured, and the report lists them apart; a row
-# never measured on the board stays unscored. A carried verdict is from an OLDER
-# build by construction -- plug the board in when a change touches STICK/STRIG.
-# 🔴 THE CARRY LIVES IN A TRACKED FILE, NOT IN THE PIN. The first cut carried
-# from build/kwsweep-verdicts.json and was proven with `ZEROBAS_RIG=off` at the
-# prompt -- then the battery's own kwsweep, which runs after `rm -rf build`, found
-# no pin, carried nothing, and turned STICK/STRIG PARTIAL (tiers-md-check red).
-# RIG_CARRY survives a clean build, and git shows when it was last measured. It
-# is written ONLY by a run that found the board, so it only ever holds readings
-# a board really produced.
+# `NEEDS-RIG:<state>` puts the RP2040-Zero (tools/rigfw/rigfw.ino, driven by
+# probes/lib/rigfw.py) into a state (`upright`, `trig1`, `downleft+trig2`)
+# before each machine's boot and holds it for the whole group, then centres it.
+# The prologue binds openMSX's `msxjoystick1` (port A) to that host stick.
+#
+# It exists because nothing else can move a joystick port: openMSX's Tcl cannot
+# drive a joystick, and PSG-latch injection fakes a trigger behind GTTRIG's
+# back but never a direction. The board is a genuine HID device, so SDL
+# enumerates it even headless (measured).
+#
+# The state is written into the prologue text (`set ::zb_rig_state ...`) so the
+# reference cache keys on it: the board is set outside run_cases, and two
+# groups with different states would otherwise share one cached answer.
+#
+# Without a board answering `id`, these rows run crunch-only. Each then carries
+# its last board-backed verdict, marked `carried` with the date it was really
+# measured, and the report lists them apart; a row never measured on the board
+# stays unscored. A carried verdict is from an older build by construction:
+# plug the board in when a change touches STICK/STRIG.
+#
+# The carry lives in a tracked file, not in the pin: a carry read from
+# build/kwsweep-verdicts.json was lost when the battery's kwsweep ran after `rm
+# -rf build`, carried nothing, and turned STICK/STRIG PARTIAL (tiers-md-check
+# red). RIG_CARRY survives a clean build, and git shows when it was last
+# measured. Only a run that found the board writes it, so it holds only
+# readings a board really produced.
 RIG_CARRY = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
     _os.path.abspath(__file__)))), "scratchpad", "kwsweep-rig-carry.json")
 _RIG_TAG = "NEEDS-RIG:"
-# 🪟 D-PADWIN: `NEEDS-WINDOW:<state>` -- a row whose input reaches openMSX ONLY
-# through its own focused WINDOW (the touchpad's pen and switch are host mouse
-# events; headless, the board's mouse reaches nothing). kwsweep has no windowed
-# runner, so such a row is CRUNCH-ONLY in SWEEP (exec None -- which is also what
-# keeps kwknife from ever choosing it as a witness) and its verdict is CARRIED
-# from WIN_CARRY, a tracked file written from a real windowed measurement.
-# 🏗️ Joost, 2026-09-28: *"as pad is very much a leaf command it makes sense to
-# have a stored verdict, having it go invalid on any rom change seems harsh"* --
-# so a carried window verdict does NOT expire with the ROM. What it records
-# beside the verdict is a digest of `gtpad`'s own INSTRUCTIONS (tape/tape.asm,
-# comments and blanks stripped), and a mismatch WARNS -- re-measure windowed --
-# without dropping the verdict.
+# `NEEDS-WINDOW:<state>`: a row whose input reaches openMSX only through its
+# own focused window (the touchpad's pen and switch are host mouse events;
+# headless, the board's mouse reaches nothing). kwsweep has no windowed runner,
+# so such a row is crunch-only here (exec None, which also keeps kwknife from
+# choosing it as a witness) and its verdict is carried from WIN_CARRY, a
+# tracked file written from a real windowed measurement.
+#
+# A carried window verdict does not expire with the ROM, since pad is a leaf
+# command. The file records beside the verdict a digest of `gtpad`'s own
+# instructions (tape/tape.asm, comments and blanks stripped); a mismatch warns,
+# to re-measure windowed, without dropping the verdict.
 _WIN_TAG = "NEEDS-WINDOW:"
 WIN_CARRY = _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.dirname(
     _os.path.abspath(__file__)))), "scratchpad", "kwsweep-window-carry.json")
@@ -485,12 +427,11 @@ def _plug_of(rigs: tuple[str, ...]) -> tuple[str, ...]:
 def _hold_of(rigs: tuple[str, ...]):
     """What a rig tuple asks to hold down, or None.
 
-    ONE `(row, mask)` for a single key, or a TUPLE of them for a combo --
-    `run_cases` takes either. 🔴 D-KWSTOP: the combo exists because Ctrl-STOP is
-    TWO keys on DIFFERENT MATRIX ROWS (CTRL row 6 bit $02 + STOP row 7 bit $10),
-    which is the whole reason `ON STOP GOSUB` had no row while its five sibling
-    trap composites got theirs. Written `NEEDS-HOLD:6,0x02+7,0x10`: the MODIFIER
-    FIRST, because the keys go down in the order given and come up in reverse."""
+    One `(row, mask)` for a single key, or a tuple of them for a combo;
+    `run_cases` takes either. The combo exists because Ctrl-STOP is two keys on
+    different matrix rows (CTRL row 6 bit $02 + STOP row 7 bit $10). Written
+    `NEEDS-HOLD:6,0x02+7,0x10`: the modifier first, because the keys go down in
+    the order given and come up in reverse."""
     for r in rigs:
         if r.startswith("hold:"):
             spec = r[len("hold:"):].split("@")[0]
@@ -503,20 +444,19 @@ def _hold_of(rigs: tuple[str, ...]):
 def _holdtime_of(rigs: tuple[str, ...]) -> tuple[float, float] | None:
     """The `@<lead>/<secs>` a hold tag carries, or None for the defaults.
 
-    🔴 D-KWSTOP: CTRL-STOP NEEDED BOTH, AND THE DEFAULTS BLANK THE REFERENCE'S
-    SCREEN. Measured on the VG-8020 with every combination separated one at a
-    time (`scratchpad/ctrlstop_probe.py`):
-      * the DURATION -- a 2 s Ctrl-STOP reads a clean `Break in 20`; 5 s and the
-        12 s default leave the screen COMPLETELY BLANK. CTRL alone and STOP alone
-        at 12 s both leave the program running to completion, so it is the COMBO
-        and it is the DURATION, and it is the reference's own behaviour at
-        command level rather than an injection fault.
-      * the LEAD -- pressing at the default RUN+0.3 blanks it too, while
+    Ctrl-STOP needs both, and the defaults blank the reference's screen.
+    Measured on the VG-8020 with each combination separated
+    (`scratchpad/ctrlstop_probe.py`):
+      * duration: a 2 s Ctrl-STOP reads a clean `Break in 20`; 5 s and the 12 s
+        default leave the screen completely blank. CTRL alone and STOP alone at
+        12 s both leave the program running to completion, so it is the combo
+        and the duration, the reference's own behaviour at command level.
+      * lead: pressing at the default RUN+0.3 blanks it too, while
         RUN+step+0.5 (the program already looping) is clean.
-    The stop-trap arc's own docstring says the same from the other side: the
-    happy path appears with a brief TAP during a delay, never a hold.
-    ⚠️ Both are per-CALL `run_cases` kwargs, and the whole tag is part of the
-    capture GROUP KEY, so every row in a group shares them."""
+    The stop-trap arc's docstring says the same: the happy path is a brief tap
+    during a delay, never a hold.
+    Both are per-call `run_cases` kwargs, and the whole tag is part of the
+    capture group key, so every row in a group shares them."""
     for r in rigs:
         if r.startswith("hold:") and "@" in r:
             lead, secs = r.split("@", 1)[1].split("/")
@@ -524,24 +464,21 @@ def _holdtime_of(rigs: tuple[str, ...]) -> tuple[float, float] | None:
     return None
 
 
-# A flag tag is a prefix tag that selects no apparatus -- it changes how the
-# SCREEN is read, not what is plugged in.
-# 🟢 D-KWT3 (2026-09-13, Joost: "add more tests for each keyword proving the
-# tier"): `PROVES-T3:` is a row DECLARING WHAT IT PROVES, not what it needs.
-# tier_table's own source says the reached column "becomes a measurement only when
-# gate rows declare their keyword" -- this is that declaration, made by a row we
-# WROTE rather than inferred from a suite we hope is load-bearing.
-# 🎚️ TIER 3 is "handles the most common error situations", and the legend's own
-# test is the filter: *would a 1985 magazine listing plausibly hit this?* -- Type
-# mismatch, Illegal function call on a bad argument, Subscript out of range,
-# Division by zero, Out of DATA, File not found. Not nesting depth 11; that is
-# TIER 5 and does not belong on one of these rows.
+# A flag tag is a prefix tag that selects no apparatus: it changes how the
+# screen is read, not what is plugged in.
+#
+# `PROVES-T3:` is a row declaring what it proves, not what it needs:
+# tier_table's reached column becomes a measurement only when gate rows declare
+# their keyword. Tier 3 is "handles the most common error situations", filtered
+# by whether a 1985 magazine listing would plausibly hit it: Type mismatch,
+# Illegal function call on a bad argument, Subscript out of range, Division by
+# zero, Out of DATA, File not found. Not nesting depth 11; that is tier 5.
 _FLAG_TAGS = ("NOFURN:", "PROVES-T3:")
-# 🏗️ D-KWT6 (Joost, 2026-09-27): `PROVES-T6:<code>` -- one error the REFERENCE
-# raises for this row's FORM, matched in code AND line. The code is DECLARED on the
-# row (e.g. `PROVES-T6:5`) so the tier table can join it against the measured set
-# in tools/kwerrset.py; the row must run `stored` (so ` in <line>` is compared) and
-# carry a `FORM:` tag. `main` refuses a row that breaks any of the three.
+# `PROVES-T6:<code>`: one error the reference raises for this row's form,
+# matched in code and line. The code is declared on the row (e.g.
+# `PROVES-T6:5`) so the tier table can join it against the measured set in
+# tools/kwerrset.py; the row must run `stored` (so ` in <line>` is compared)
+# and carry a `FORM:` tag. `main` refuses a row that breaks any of the three.
 _T6_TAG = "PROVES-T6:"
 
 
@@ -549,13 +486,12 @@ def row_t6_code(note: str):
     """The error code a `PROVES-T6:<code>` row declares; -1 if malformed; None if
     the row makes no T6 claim.
 
-    🔴 A LEADING `NOECHO:<marker>` IS STEPPED OVER HERE, AND ONLY HERE (D-KWT6
-    batch 7, 2026-09-27). A graphics error returns BOTH machines to the text
-    screen, which clears the echoed RUN the reader anchors on, so those rows are
-    read from the error message's own first word. `NOECHO:` must be a note's
-    FIRST token, and `_row_prefix_tags` deliberately does not step past it (that
-    would move where `PROVES-T3:` is seen on every row with both) -- so the T6
-    reader skips it itself and nothing else changes."""
+    A leading `NOECHO:<marker>` is stepped over here, and only here: a graphics
+    error returns both machines to the text screen, which clears the echoed RUN
+    the reader anchors on, so those rows are read from the error message's own
+    first word. `NOECHO:` must be a note's first token, and `_row_prefix_tags`
+    deliberately does not step past it (that would move where `PROVES-T3:` is
+    seen on every row with both)."""
     if note.startswith("NOECHO:"):
         note = note.split(None, 1)[1] if " " in note else ""
     for tok in _row_prefix_tags(note):
@@ -564,67 +500,67 @@ def row_t6_code(note: str):
             return int(v) if v.isdigit() and 0 < int(v) < 256 else -1
     return None
 
-# 🎚️ `FORM:<name>` — WHICH SYNTACTIC FORM OF ITS KEYWORD THIS ROW EXERCISES, and
-# the reason TIER 1 needs it (Joost, 2026-09-14: "connected + N forms + no open
-# item, N depending on the complexity of each individual keyword"). Counting ROWS
-# would let three rows of the SAME form satisfy N=3 -- and that is not a
-# hypothetical: `psetkw` and `psetkw_b` both drive `PSET(x,y),c`, differing only in
-# WHICH colour, so before this tag existed PSET looked like two independent pieces
-# of evidence for one form. The name is free text; what the tier table counts is
-# DISTINCT names per keyword, against the form list authored in tools/kwforms.py.
+# `FORM:<name>`: which syntactic form of its keyword a row exercises. Tier 1
+# needs it because counting rows would let three rows of the same form satisfy
+# N=3: `psetkw` and `psetkw_b` both drive `PSET(x,y),c`, differing only in
+# which colour. The name is free text; the tier table counts distinct names per
+# keyword against the form list authored in tools/kwforms.py.
 _FORM_TAG = "FORM:"
 
 
 def row_form(note: str) -> str | None:
     """The form name a row declares, or None. `FORM:step-relative` -> that name.
 
-    🔴 SCANS THE WHOLE NOTE, DELIBERATELY NOT THE PREFIX RUN. `NOECHO:` is matched
-    with `startswith` and must be the note's FIRST token, so a form tag can never
-    precede it on those rows; and widening `_row_prefix_tags` to step past NOECHO
-    would change where `PROVES-T3:` is seen on every row that has both. A form name
-    selects no apparatus and changes no capture -- it is metadata the tier table
-    counts -- so it is parsed independently and cannot disturb rig or flag parsing."""
+    Scans the whole note, deliberately not the prefix run: `NOECHO:` is matched
+    with `startswith` and must be the note's first token, so a form tag can
+    never precede it, and widening `_row_prefix_tags` to step past NOECHO would
+    change where `PROVES-T3:` is seen on every row that has both. A form name
+    selects no apparatus and changes no capture, so it is parsed independently
+    and cannot disturb rig or flag parsing."""
     for tok in note.split():
         if tok.startswith(_FORM_TAG) and len(tok) > len(_FORM_TAG):
             return tok[len(_FORM_TAG):]
     return None
 
 
-# 🎚️ D-KWSUBJECT (2026-09-14). WHICH STATEMENT A ROW IS ABOUT CANNOT ALWAYS BE
-# DERIVED. The tier table reads the subject off the crunch body -- first keyword,
-# or a composite name when the body carries one -- and that is right for most
-# rows and MEASURABLY WRONG for the rest:
-#   * `using`'s crunch body is `using "##"` and NEVER MENTIONS PRINT. Derivation
-#     scores it for USING, a token that is not even in `stmt_table`.
-#   * `inputkw`'s body is about `INPUT #1`, but `#` is punctuation and invisible
-#     to keyword matching, so it is indistinguishable from bare `INPUT`.
-#   * an exec line cannot stand in: it is apparatus-dominated (`inputkw`'s opens
-#     a file, reads it, closes it and prints a length).
-# Joost ruled the parents tier independently of their composites ("bare print and
-# print # and print using have a different function"), so the distinction has to
-# survive into the pin. THE ROW DECLARES IT. `_` becomes a space, because a note
-# token cannot contain one: `SUBJECT:PRINT_USING` -> `PRINT USING`.
-# ⚠️ A DECLARED SUBJECT IS VALIDATED IN `tier_table.stmt_subject`, NOT HERE -- a
-# typo that named nothing would otherwise delete the row from its real keyword's
-# evidence while looking like a tag that worked.
-# ⌨️ D-KWRESPOND (Joost, 2026-09-14: *"Build it"*). BARE CONSOLE `INPUT "x";A$`
-# AND `LINE INPUT` HAD NEVER HAD A ROW, and the reason was the row format: the
-# harness types the numbered lines and `RUN` and then nothing, so a program that
-# blocks on the keyboard simply hangs there.
-# 🔴 AND THE UNBLOCK I PROPOSED WAS UNNECESSARY. I offered to stuff KEYBUF ($FBF0)
-# with GETPNT/PUTPNT from inside the stored program -- apparatus INSIDE the program
-# under test, which is exactly where this session kept getting bitten. Reading
-# `probes/basic/basic_probe_input.py` first showed it does nothing of the kind: it
-# types the response as a TRAILING RAW LINE AFTER `RUN`, and the line editor
-# consumes it in order, so by the time it is injected RUN is executing and the read
-# is blocked -- the CR-terminated line lands in KEYBUF by itself and CHGET hands it
-# to INPUT. No POKEs, and a mechanism `input-acceptance` has been proving for
-# months.
-# 🎯 SO A `RESPOND:` ROW IS BUILT AS A **DIRECT** CASE CARRYING ITS OWN NUMBERED
-# LINES, `RUN`, AND THE RESPONSES -- exactly the shape `basic_probe_input.spec`
-# returns -- because `run_cases` appends `RUN` itself in stored mode and has no
-# hook for anything after it. Nothing in omsx_repl changes.
-# ⚠️ `_` becomes a space and `|` separates responses, since a note token can hold
+# `SUBJECT:<name>`: which statement a row is about, when it cannot be derived.
+# The tier table reads the subject off the crunch body (first keyword, or a
+# composite name) and that is wrong for some rows:
+#
+#   * `using`'s crunch body is `using "##"` and never mentions PRINT, so
+#     derivation scores it for USING, a token that is not in `stmt_table`.
+#
+#   * `inputkw`'s body is about `INPUT #1`, but `#` is punctuation and
+#     invisible to keyword matching, so it looks like bare `INPUT`.
+#
+#   * an exec line cannot stand in: it is dominated by apparatus (`inputkw`'s
+#     opens a file, reads it, closes it and prints a length).
+#
+# The parents tier independently of their composites (bare print, print # and
+# print using have different functions), so the distinction must survive into
+# the pin. `_` becomes a space, because a note token cannot contain one:
+# `SUBJECT:PRINT_USING` -> `PRINT USING`.
+#
+# A declared subject is validated in `tier_table.stmt_subject`, not here: a
+# typo that named nothing would otherwise delete the row from its real
+# keyword's evidence while looking like a tag that worked.
+# `RESPOND:<lines>`: the lines a row types after `RUN`, for a program that
+# blocks on the keyboard (bare console `INPUT "x";A$` and `LINE INPUT`). The
+# harness types the numbered lines and `RUN` and then nothing, so such a
+# program would hang.
+#
+# No apparatus inside the program is needed: as in
+# `probes/basic/basic_probe_input.py`, the response is typed as a trailing raw
+# line after `RUN`; the line editor consumes it in order, so by the time it is
+# injected RUN is executing and the read is blocked, and the CR-terminated line
+# lands in KEYBUF and CHGET hands it to INPUT.
+#
+# So a `RESPOND:` row is built as a direct case carrying its own numbered
+# lines, `RUN`, and the responses (the shape `basic_probe_input.spec` returns),
+# because `run_cases` appends `RUN` itself in stored mode and has no hook for
+# anything after it.
+#
+# `_` becomes a space and `|` separates responses, since a note token can hold
 # neither.
 _RESPOND_TAG = "RESPOND:"
 
@@ -642,14 +578,15 @@ _PROGRAM_TAG = "PROGRAM:"
 
 
 def row_program(note: str) -> list[str] | None:
-    """The COMPLETE numbered lines a row types BEFORE its exec line, or None.
+    """The complete numbered lines a row types before its exec line, or None.
 
-    `PROGRAM:10_REM_Z1|20_REM_Z2` -> ['10 REM Z1', '20 REM Z2'] (`_` is a space,
-    the same spelling RESPOND: uses). The line NUMBERS are part of the tag on
-    purpose: `RENUM` bare is a no-op on a program that already runs 10/20/30, so
-    a row must be able to state 5/7/9 and read the renumbering. A row carrying
-    this types the lines, then its exec line, then any RESPOND: lines -- and
-    never `RUN`, because these verbs are what a user types AT THE PROMPT."""
+    `PROGRAM:10_REM_Z1|20_REM_Z2` -> ['10 REM Z1', '20 REM Z2'] (`_` is a
+    space, the same spelling RESPOND: uses). The line numbers are part of the
+    tag on purpose: bare `RENUM` is a no-op on a program that already runs
+    10/20/30, so a row must be able to state 5/7/9 and read the renumbering. A
+    row carrying this types the lines, then its exec line, then any RESPOND:
+    lines, and never `RUN`, because these verbs are what a user types at the
+    prompt."""
     for tok in note.split():
         if tok.startswith(_PROGRAM_TAG) and len(tok) > len(_PROGRAM_TAG):
             return [p.replace("_", " ")
@@ -674,10 +611,10 @@ def row_subject(note: str) -> str | None:
 def _row_prefix_tags(note: str) -> tuple[str, ...]:
     """The prefix run of tags on a note, rig and flag tags in any order.
 
-    🔴 THIS EXISTS BECAUSE `NOFURN:` WAS TESTED WITH `startswith` and the tape
-    rows are the first to need a rig tag AND a flag: `NEEDS-TAPE: NOFURN: ...`
-    silently lost the flag, and the row it lost it on diverged only in the
-    reference's function-key line -- a furniture difference reported as a defect."""
+    A rig tag and a flag can both lead a note (`NEEDS-TAPE: NOFURN: ...`);
+    testing `NOFURN:` with `startswith` lost the flag, and the row it was lost
+    on diverged only in the reference's function-key line, a furniture
+    difference reported as a defect."""
     out = []
     for tok in note.split():
         if (tok in _RIG_TAGS or tok in _FLAG_TAGS or tok.startswith(_T6_TAG)
@@ -692,11 +629,10 @@ def _row_prefix_tags(note: str) -> tuple[str, ...]:
 def _row_rigs(note: str) -> tuple[str, ...]:
     """Every rig a row needs, as a stable tuple (the capture group key).
 
-    🟢 GENERALISED BY THE ROW THAT NEEDED IT, not ahead of it: `lfiles` walks a
-    DISK and prints to a PRINTER, and the single-tag form could not express it.
-    The tags are a PREFIX RUN of the note -- the first token that is not a known
-    tag is where the prose starts -- so a note reads
-    `"NEEDS-DISK: " "NEEDS-PRINTER: " "why this row..."`."""
+    A row can need several (`lfiles` walks a disk and prints to a printer). The
+    tags are a prefix run of the note: the first token that is not a known tag
+    is where the prose starts, so a note reads `"NEEDS-DISK: " "NEEDS-PRINTER:
+    " "why this row..."`."""
     def _one(t):
         if t in _RIG_TAGS:
             return _RIG_TAGS[t]
@@ -711,21 +647,20 @@ def _row_rigs(note: str) -> tuple[str, ...]:
 
 
 def _rig_kwargs(rigs: tuple[str, ...]) -> dict:
-    """The run_cases kwargs those rigs need -- a FRESH image and a FRESH log per
+    """The run_cases kwargs those rigs need -- a fresh image and a fresh log per
     call, so two machines never share one.
 
-    🔴 `log` FORCES BOOT-PER-CASE, and that is not a preference. openMSX holds the
-    log open and never truncates it, so BATCHED every case captures the whole log
-    and each row would read its predecessors' output as its own -- D-BATCH2
-    measured exactly that on `basic_probe_lptverb.py` and both modes still exited
-    0, so no exit status can catch it. `batch` is returned here as a kwarg and
-    popped by `capture()`."""
+    `log` forces boot-per-case: openMSX holds the log open and never truncates
+    it, so batched every case captures the whole log and each row reads its
+    predecessors' output as its own. Measured on `basic_probe_lptverb.py`: both
+    modes still exited 0, so no exit status can catch it. `batch` is returned
+    here as a kwarg and popped by `capture()`."""
     kw: dict = {}
     if "boot" in rigs:
-        # 🎯 THE WHOLE RIG. A row that poisons the SESSION rather than the SCREEN
-        # cannot be cleaned up by `reset` -- `NEW`/`CLS` are typed INTO whatever
-        # mode the previous row left behind -- so the only fix is not to share a
-        # boot with anyone.
+        # A row that poisons the session rather than the screen cannot be
+        # cleaned up by `reset` (`NEW`/`CLS` are typed into whatever mode the
+        # previous row left behind), so the only fix is not to share a boot
+        # with anyone.
         kw["batch"] = False
     if "disk" in rigs:
         kw.update(DISK_TIMING)
@@ -737,31 +672,29 @@ def _rig_kwargs(rigs: tuple[str, ...]) -> dict:
             kw["capture"] = ("screen_printer", path)
             kw["batch"] = False
     if "tapew" in rigs:
-        # 🔴 CSAVE'S OUTPUT NEVER REACHES THE SCREEN -- it reaches the TAPE, which
-        # is the same shape `LLIST` had and the same answer: read the artefact,
-        # not the display. Boot-per-case for the same reason the printer log needs
-        # it, and with a bonus this rig gets for free: `cassetteplayer new`
-        # re-creates the file each boot, so every case records onto a FRESH tape
-        # instead of appending to its predecessors'.
+        # CSAVE's output reaches the tape, not the screen: the same shape
+        # `LLIST` had and the same answer, read the artefact, not the display.
+        # Boot-per-case for the same reason as the printer log; `cassetteplayer
+        # new` also re-creates the file each boot, so every case records onto a
+        # fresh tape instead of appending to its predecessors'.
         kw.update(TAPE_TIMING)
         path = _tape_blank()
         kw["prologue"] = (f"cassetteplayer new {{{path}}}",)
         kw["batch"] = False
         kw["_tape_path"] = path
     if "tape" in rigs:
-        # Both tape rigs are SLOW by construction: a 16000-cycle leader is ~7 s of
-        # emulated time before a single byte moves, and a search reads the whole
-        # tape. The disk timings are nowhere near enough, and at the default
-        # cap_gap both rows come back BLANK -- which reads as a refusal.
+        # Both tape rigs are slow by construction: a 16000-cycle leader is ~7 s
+        # of emulated time before a single byte moves, and a search reads the
+        # whole tape. The disk timings are nowhere near enough; at the default
+        # cap_gap both rows come back blank, which reads as a refusal.
         kw.update(TAPE_TIMING)
         kw["cassette"] = _tape_fixture()
-        # 🔴 D-KWTAPE4: BOOT-PER-CASE, THE MOMENT THERE WAS A SECOND ROW. The
-        # capture waits `cap_gap` (90 s) but the NEXT case is typed after `step`
-        # (5 s), and a tape read is still running then -- so case 2 would be typed
-        # into a machine chewing through a leader. That is the same shape that
-        # blanked `open_c`'s reference screen when a slow writer sat upstream of
-        # it; here it is structural rather than marginal. A fresh boot also
-        # REWINDS the tape, which the bare `CLOAD` row depends on.
+        # Boot-per-case: the capture waits `cap_gap` (90 s) but the next case
+        # is typed after `step` (5 s), while a tape read is still running, so
+        # case 2 would be typed into a machine chewing through a leader (the
+        # shape that blanked `open_c`'s reference screen when a slow writer sat
+        # upstream of it). A fresh boot also rewinds the tape, which the bare
+        # `CLOAD` row depends on.
         kw["batch"] = False
     return kw
 
@@ -793,33 +726,34 @@ def _drop_disk_images() -> None:
 _DISK_TEMPS: list[str] = []
 TXTTAB = 0xF676   # sysvar: 2-byte LE pointer to the BASIC text base (both machines)
 
-# Widest direct-mode exec line whose prompt echo still fits ONE SCREEN-0 row, so
-# omsx_repl.screen_tail can find it. Anything wider must use mode="stored" (whose
-# echoed command is the short "RUN"). Enforced at startup — see main().
-# 🔴 36, NOT 38 (D-BOOTWIDTH + D-ZBCRLF, 2026-09-24). 38 silently assumed
-# zerobas's screen was 39 wide. zerobas now boots at the VG-8020's 37, and a
-# line that exactly FILLS the row wraps the cursor: 37 - 1 = 36. Measured on the
-# way there: while `ZB` still shared the typed line's row, 36-37-char rows went
-# UNREADABLE (the echo split) and a 35-char one gained a stray row break; Joost
-# then ruled the CR/LF after `ZB` (D-ZBCRLF), which gave the 2 columns back. The
-# five rows moved to stored mode in between stay stored -- harmless either way.
+# Widest direct-mode exec line whose prompt echo still fits one SCREEN-0 row,
+# so omsx_repl.screen_tail can find it. Anything wider must use mode="stored"
+# (whose echoed command is the short "RUN"). Enforced at startup, see main().
+#
+# 36, not 38: zerobas boots at the VG-8020's 37 columns, and a line that
+# exactly fills the row wraps the cursor (37 - 1 = 36). Measured: while `ZB`
+# shared the typed line's row, 36-37-char rows went unreadable (the echo split)
+# and a 35-char one gained a stray row break; the CR/LF after `ZB` gave the 2
+# columns back. The rows moved to stored mode stay stored, which is harmless
+# either way.
 MAX_DIRECT_ECHO = 36
-DISK_ORACLE_WIDTH = 39      # the CF-3300's boot width (D-BOOTWIDTH, measured)
+DISK_ORACLE_WIDTH = 39      # the CF-3300's boot width (measured)
 
-# The MSX1 BASIC reserved-word set. CANDIDATE GENERATOR ONLY — this list decides
-# what gets measured, never what the answer is. Sourced from the published
-# keyword/token tables (MSX Technical Data Book; MSX2 Technical Handbook Table
-# 2.20 — both allowed-sources.md tier B), which is the same provenance the
-# existing kwtable.inc token locks already cite.
+# The MSX1 BASIC reserved-word set. A candidate generator only: this list
+# decides what gets measured, never what the answer is. Sourced from the
+# published keyword/token tables (MSX Technical Data Book; MSX2 Technical
+# Handbook Table 2.20, both allowed-sources.md tier B), the same provenance the
+# kwtable.inc token locks already cite.
 #
 # Each row: (key, crunch_body, exec_line, exec_mode, note)
 #   crunch_body — stored as `1 <body>`; never executed
 #   exec_line   — the Layer-2 usage; None => crunch-only (also list in SKIP_EXEC)
 #   exec_mode   — "direct" (typed at the prompt) or "stored" (numbered + RUN)
 #
-# The exec_line for a SUSPECTED-MISSING word is designed against the failure mode
-# in this file's header: it must distinguish real support from a variable/array
-# parse. `PRINT TAB(99999)` is the counter-example of how NOT to write one.
+# The exec_line for a suspected-missing word is designed against the failure
+# mode in this file's header: it must distinguish real support from a
+# variable/array parse. `PRINT TAB(99999)` is the counter-example of how not to
+# write one.
 
 from kwsweep_rows_1 import ROWS as _ROWS_1  # noqa: E402
 from kwsweep_rows_2 import ROWS as _ROWS_2  # noqa: E402
@@ -831,14 +765,10 @@ from kwsweep_rows_6 import ROWS as _ROWS_6  # noqa: E402
 SWEEP: list[tuple[str, str, str | None, str, str]] = (
     _ROWS_1 + _ROWS_2 + _ROWS_3 + _ROWS_4 + _ROWS_5 + _ROWS_6)
 
-# 🔴 A DUPLICATE ROW KEY IS SILENT AND DESTRUCTIVE, AND NOTHING CHECKED FOR ONE
-# UNTIL D-KWBATCH5 (2026-09-14). A second `mki_b` was added beside an existing one
-# and the sweep RAN BOTH: they printed as two rows with the same name, and the pin
-# is a dict keyed by row, so whichever finished last SILENTLY REPLACED the other's
-# verdict. The same shape as `GOSUB:ongosub` overwriting GOSUB's good reading --
-# merged by key, with no witness that a merge happened.
-# 🎯 It is one line to make impossible, and the cost of not having it was a row
-# whose reading belonged to a different row entirely.
+# A duplicate row key is silent and destructive: both rows would run and print
+# under one name, and the pin is a dict keyed by row, so whichever finished
+# last would silently replace the other's verdict, with no witness that a merge
+# happened. It is one line to make impossible.
 _dups = sorted({k for k in (r[0] for r in SWEEP)
                 if [r[0] for r in SWEEP].count(k) > 1})
 if _dups:
@@ -848,78 +778,63 @@ if _dups:
 
 
 # Rows deliberately not executed, with the reason surfaced in the report. Named
-# explicitly so a reader can audit the exclusions instead of inferring them from
-# a silent absence (no-silent-caps).
+# explicitly so a reader can audit the exclusions instead of inferring them
+# from a silent absence (no-silent-caps).
 SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 
 # --------------------------------------------------------------------------
 # --- CRUNCH_DIFF_PINNED: the keywords zerobas does not tokenise ------------
-# 🔴 UNTIL 2026-09-07 THE CRUNCH LAYER SCORED NOTHING AT ALL. `main()`
-# returned 0 unless the ROMs moved mid-run or the CONTROL GROUP failed, so this
-# file — collected by `make gates`, green in the 114/114 battery of that morning
-# — printed EIGHT words the reference tokenises and zerobas does not, and exited
-# 0. Layer 1's states are SAME/DIFF; `MISSING` is a LAYER 2 state, and all eight
-# are crunch-only rows that Layer 2 never runs. **A word absent from
-# `kwtable.inc` that is also crunch-only was structurally incapable of being
-# scored**.
+# The crunch layer must score. A word absent from `kwtable.inc` that is also
+# crunch-only was structurally incapable of being scored: Layer 1's states are
+# SAME/DIFF, and `MISSING` is a Layer 2 state that a crunch-only row never
+# reaches. `main()` therefore fails on any crunch DIFF not pinned here.
 #
-# 🎯 AND THE "NO-ORACLE" REASONING DOES NOT REACH THIS LAYER. The rows are
-# tagged NEEDS-DISK because their SUPPORT oracle is a disk-equipped reference;
-# the probe declines to attribute a support difference to zerobas. Tokenising
-# needs no disk. The reference's bytes are right there, the difference is
-# unambiguous (a single token vs the raw ASCII of a variable name), and it IS
-# attributable.
+# The "no-oracle" reasoning does not reach this layer. The rows are tagged
+# NEEDS-DISK because their support oracle is a disk-equipped reference, and the
+# probe declines to attribute a support difference to zerobas without one.
+# Tokenising needs no disk: the reference's bytes are right there, the
+# difference (a single token vs the raw ASCII of a variable name) is
+# unambiguous, and it is attributable.
 #
-# The values are ORACLE-SOURCED — read out of the reference's own program area by
-# this probe's Layer 1, the same provenance as every token in kwtable.inc.
-# 🟢 ATTR$ ($E9) LEFT THIS SET on 2026-09-08 too (D-ATTRFN) — the same class, but
-# a FUNCTION, so its handler is an `ev_f` arm and not a stmt_table row. Measured on
-# four sides: `PRINT ATTR$` / `A$=ATTR$` / `A$=ATTR$(0)` are ERR 5 and `ATTR$="Z"`
-# is ERR 2, both references agreeing, and zerobas now matches all four.
-# 🟢 SET ($D2), IPL ($D5) and CMD ($D7) LEFT THIS SET on 2026-09-08 (D-DONOTHING3):
-# zerobas now crunches all three and dispatches them to `gb_illegal`, so they read
-# SAME. A pinned row that stops diverging is a STALE PIN and this probe returns 5
-# on one, which is what removing them here answers.
-# 🔴 AND THEY WERE NEVER DISK-BASIC WORDS. This block sat under a Disk-BASIC
-# heading and the fix was filed as needing a disk-equipped oracle; measured, the
-# DISKLESS VG-8020 answers ERR 5 to `SET`, `IPL`, `CMD` AND to `SET=1` -- so all
-# three are reserved in plain MSX BASIC and the VG-8020 is a perfectly good oracle
-# for them (scratchpad/donothing_probe.py, four sides).
-# D-KWDIVPIN (2026-10-07): support rows that diverge ON PURPOSE, each with its
-# measured why. Empty: every known divergence is fixed or filed elsewhere.
-# D-KWERRWORDS (2026-10-27): EXTRA rows (the reference errors, zerobas does not)
-# redden too now, so a FILED one is pinned here against its item until it is fixed.
+# The values are oracle-sourced: read out of the reference's own program area
+# by Layer 1, the same provenance as every token in kwtable.inc.
+#
+# A pinned row that stops diverging is a stale pin, and this probe returns 5 on
+# one. SET ($D2), IPL ($D5) and CMD ($D7) are not Disk BASIC words: the
+# diskless VG-8020 answers ERR 5 to `SET`, `IPL`, `CMD` and `SET=1`, so all
+# three are reserved in plain MSX BASIC and the VG-8020 is a good oracle for
+# them (scratchpad/donothing_probe.py, four sides).
+#
+# SUPPORT_DIVERGENT_PINNED holds support rows that diverge on purpose, each
+# with its measured why. It is empty: every known divergence is fixed or filed
+# elsewhere. EXTRA rows (the reference errors, zerobas does not) redden the
+# sweep too, so a filed one is pinned here against its item until it is fixed.
 SUPPORT_DIVERGENT_PINNED: dict[str, str] = {
-    # D-DEFFNPARAM's two rows (t7deffnnumeric2 / t7deffnstringvalued2) left 2026-10-27: fixed.
 }
 
 CRUNCH_DIFF_PINNED = {
 }
-# 🎯 `LFILES` IS THE CONTROL THAT MAKES THIS A LIST AND NOT A CLASS: it is
-# a Disk-BASIC word too, it IS in kwtable.inc, and it crunches SAME. So "zerobas
-# omits Disk BASIC's keywords" is not the finding — these eight specific words
-# are.
+# `LFILES` is the control that makes this a list and not a class: it is a Disk
+# BASIC word too, it is in kwtable.inc, and it crunches SAME. So "zerobas omits
+# Disk BASIC's keywords" is not the finding; specific words are.
 
 
-# 🔴 EVERY ENTRY MUST STAY LOWERCASE. `classify` below does `low = tail.lower()`
-# and then `phrase in low`, so a capitalised entry can NEVER match -- it does not
+# Every entry must stay lowercase. `classify` below does `low = tail.lower()`
+# and then `phrase in low`, so a capitalised entry can never match: it does not
 # fail loudly, it silently reclassifies that row from `error:<phrase>` to
-# `value`, which reads as "the keyword ran and printed something".
-# ⚠️ D-MSGEXACT nearly broke exactly this. A tree-wide sweep that capitalised
-# message literals hit seven of these, because they LOOK like the message
-# expectations it was updating. They are not: this is a CLASSIFIER vocabulary,
-# not an assertion, and it is deliberately case-insensitive.
-# The original reason for lowercasing -- zerobas's own lowercase wording being a
-# documented divergence -- is GONE (D-MSGEXACT made every message the
-# reference's verbatim text). The lowercasing stays anyway: the CLASS is the
-# comparable thing here, and a classifier that is insensitive to case cannot be
-# broken by a future wording change.
+# `value`, which reads as "the keyword ran and printed something". This is a
+# classifier vocabulary, not an assertion, so a tree-wide sweep that
+# capitalises message literals must not touch it.
+#
+# The lowercasing stays deliberately: the class is the comparable thing here,
+# and a classifier that is insensitive to case cannot be broken by a future
+# wording change.
 ERROR_WORDS = (
     "syntax error", "type mismatch", "overflow", "illegal function call",
     "out of memory", "undefined line", "subscript out of range",
     "division by zero", "redimensioned array", "missing operand",
     "illegal direct", "nexus", "bad file", "file not found", "disk offline",
-    "device i/o error", "not found", "error",   # bare "error" LAST: catch-all
+    "device i/o error", "not found", "error",   # bare "error" last: catch-all
 )
 ERRMSG_LOWER = tuple(m.lower() for m in errmsg_alphabet.MESSAGES)   # longest first
 assert ERROR_WORDS[-1] == "error", "the catch-all must stay last (classify splits on it)"
@@ -938,31 +853,29 @@ def tokens(raw: str | None) -> bytes | None:
 def marker_tail(raw: str | None, marker: str) -> str | None:
     """Rows from the one carrying `marker` to the closing prompt, '|'-joined.
 
-    🔴 THE ECHO-FREE CAPTURE, AND WHY IT HAS TO EXIST (D-KWDRAIN step 4a).
-    `screen_tail` anchors on the ECHOED COMMAND, which is why every row in this
-    sweep had to leave the display alone: `CLS`, `SCREEN`, `WIDTH` and `COLOR`
-    erase or move the echo, so the capture reported ?noecho and the word could
-    never be attributed at all. I filed that as "these words cannot take a
-    kwsweep row" -- WRONG: it was this probe's choice of anchor, not a limit.
-    Other suites (arrays, deffn) have always run `CLS:PRINT"[";...` and read the
-    bracketed marker straight off the screen.
-    ⚠️ THE MARKER MUST BE UNIQUE PER ROW. Without the echo there is nothing to
-    prove the text came from THIS case rather than surviving from the last one,
-    so each NOECHO row prints its own tag and this function matches that tag --
-    a stale screen then reads as ?nomarker, which is a refusal, not a pass.
+    The echo-free capture. `screen_tail` anchors on the echoed command, so rows
+    had to leave the display alone: `CLS`, `SCREEN`, `WIDTH` and `COLOR` erase
+    or move the echo, and the capture reported ?noecho. That is this probe's
+    choice of anchor, not a limit: other suites (arrays, deffn) run
+    `CLS:PRINT"[";...` and read the bracketed marker straight off the screen.
+
+    The marker must be unique per row. Without the echo there is nothing to
+    prove the text came from this case rather than surviving from the last one,
+    so each NOECHO row prints its own tag and this function matches it; a stale
+    screen then reads as ?nomarker, a refusal, not a pass.
     """
     if raw is None:
         return None
     rows = [raw[r * omsx_repl.COLS:(r + 1) * omsx_repl.COLS].strip()
             for r in range(omsx_repl.ROWS)]
-    # 🔴 THE **LAST** MATCHING ROW, NOT THE FIRST, AND THAT COST A ROW TO LEARN.
-    # The exec line prints the marker, so the marker text is also inside the
-    # ECHOED COMMAND. On a machine whose echo SURVIVES the row's own feature
-    # (`WIDTH 37` reformats but does not clear on the reference) a first-match
-    # anchored on the echo and captured the command plus the answer, while the
-    # side whose echo was gone captured the answer alone -- and the row came back
-    # DIVERGENT with BOTH sides having printed `[W 37 ]`. The output always
-    # follows the echo, so the last match is the answer on both.
+    # The last matching row, not the first. The exec line prints the marker, so
+    # the marker text is also inside the echoed command. On a machine whose
+    # echo survives the row's own feature (`WIDTH 37` reformats but does not
+    # clear on the reference) a first match anchored on the echo and captured
+    # the command plus the answer, while the side whose echo was gone captured
+    # the answer alone, and the row came back DIVERGENT with both sides having
+    # printed `[W 37 ]`. The output always follows the echo, so the last match
+    # is the answer on both.
     idx = next((i for i in range(len(rows) - 1, -1, -1) if marker in rows[i]), None)
     if idx is None:
         return None
@@ -977,25 +890,22 @@ def marker_tail(raw: str | None, marker: str) -> str | None:
 
 
 def screen_tail_nofurn(raw: str | None, cmdline: str) -> str | None:
-    """`screen_tail` with the LAST screen row discarded.
+    """`screen_tail` with the last screen row discarded.
 
-    🔴 THE LAST ROW IS MACHINE FURNITURE, NOT OUTPUT, and only one row has ever
-    needed to say so: `AUTO` leaves the machine in LINE-ENTRY MODE, which never
-    prints a closing prompt — so the ordinary tail runs to the bottom of the
-    screen and collects the CF-3300's FUNCTION-KEY DISPLAY, which zerobas does not
-    show. The row then reads DIVERGENT for a machine-configuration reason, exactly
-    like the `FILES`/`CSRLIN` row this sweep already threw away.
-    🎯 `basic_probe_lptverb.screen_rows` DOES THE SAME `[:-1]` FOR THE SAME
-    REASON, in its own words: "Row 24 is the SCREEN-0 function-key display, which
-    both references show and zerobas does not; left in, every row would diverge for
-    a reason unrelated to the subject."
-    ⚠️ POSITION, NEVER CONTENT. The obvious rule — drop a row that reads
-    `color auto goto list run` — is wrong here: this sweep's own `keykw` row
-    REWRITES that line to `ZZQ auto goto list run`.
-    ⚠️ AND IT IS KWSWEEP-LOCAL ON PURPOSE. `omsx_repl.screen_tail` is a shared
-    leaf; one row does not justify changing what every other probe reads. The echo
-    anchor is still the harness's own `_echo_idx`, so the two differ in the row set
-    and in nothing else."""
+    The last row is machine furniture, not output. `AUTO` leaves the machine in
+    line-entry mode, which never prints a closing prompt, so the ordinary tail
+    runs to the bottom of the screen and collects the CF-3300's function-key
+    display, which zerobas does not show. `basic_probe_lptverb.screen_rows`
+    does the same `[:-1]` for the same reason.
+
+    Position, never content: dropping a row that reads `color auto goto list
+    run` is wrong, since this sweep's `keykw` row rewrites that line to `ZZQ
+    auto goto list run`.
+
+    It is kwsweep-local on purpose: `omsx_repl.screen_tail` is a shared leaf,
+    and one row does not justify changing what every other probe reads. The
+    echo anchor is still the harness's `_echo_idx`, so the two differ in the
+    row set and in nothing else."""
     if raw is None:
         return None
     rows = [raw[r * omsx_repl.COLS:(r + 1) * omsx_repl.COLS].strip()
@@ -1018,9 +928,9 @@ def printer_text(raw: str | None) -> str:
 
     The framing is part of the answer -- `X\\r\\n` is the rule and `X` is not --
     so it may not be stripped. Same decode as `basic_probe_lptverb.prn_reading`.
-    ⚠️ THE SEPARATOR IS THE FIRST `7c` (a literal `|` byte), so a SCREEN that
+    The separator is the first `7c` (a literal `|` byte), so a screen that
     contains the two characters `7c` would split in the wrong place. No row here
-    types them, and the lptverb suite has relied on the same rule since D-EDITVERB."""
+    types them, and the lptverb suite has relied on the same rule."""
     if raw is None:
         return "<NO CAPTURE>"
     _, _, prn = raw.partition("7c")
@@ -1040,21 +950,21 @@ def classify(raw: str | None, cmdline: str,
     """(outcome_class, text) for one executed case.
 
     class is "value" (ran, printed something), "error:<phrase>", or "?<reason>".
-    Comparing the CLASS first is what makes the sweep readable across zerobas's
-    lowercase error wording.
+    Comparing the class first keeps the sweep readable across wording
+    differences between the two ROMs.
 
     `marker` selects the echo-free capture for rows whose own feature destroys
     the echo -- see marker_tail.
 
-    🔴 `log` IS THE ROW SAYING WHICH HALF IT SCORES, and a `screen_printer`
-    capture has two. The CLASS still comes from the SCREEN -- a keyword the
-    machine does not have answers `Syntax error` there and prints nothing at all,
-    which is the differential -- while the TEXT compared becomes the printer log.
-    Scoring the screen half of a log row would compare two blank screens and call
-    it agreement."""
+    `log` is the row saying which half it scores, and a `screen_printer`
+    capture has two. The class still comes from the screen (a keyword the
+    machine does not have answers `Syntax error` there and prints nothing at
+    all, which is the differential) while the text compared becomes the printer
+    log. Scoring the screen half of a log row would compare two blank screens
+    and call it agreement."""
     if log == "tape":
-        # The screen says the program RAN (its class), the tape says what CSAVE
-        # actually wrote (the text compared) -- the same division of labour as a
+        # The screen says the program ran (its class), the tape says what CSAVE
+        # actually wrote (the text compared): the same division of labour as a
         # printer-log row, minus the hex, because this capture is not hex.
         screen, _, tape = (raw or "").partition(TAPE_MARK)
         cls, _ = classify(screen, cmdline, marker, log=False, nofurn=nofurn)
@@ -1062,15 +972,14 @@ def classify(raw: str | None, cmdline: str,
             return (cls, "")
         return (cls, tape or "<no tape reading>")
     if log:
-        # 🔴 BOTH HALVES OF A `screen_printer` CAPTURE ARE HEX, including the
-        # screen one -- `__hex_v` does not come back decoded the way a plain
-        # "screen" capture does. The first cut passed the raw half straight to
-        # screen_tail and every row read `?noecho` on BOTH sides, which is
-        # UNREADABLE and therefore honest, but only because the guard existed:
-        # with the echo anchor gone there is nothing to compare and two blank
-        # readings would otherwise have agreed.
-        # (`basic_probe_lptverb.py` never hits this: its screen batteries take the
-        # DEFAULT capture and only its printer battery takes this one.)
+        # Both halves of a `screen_printer` capture are hex, including the
+        # screen one: `__hex_v` does not come back decoded the way a plain
+        # "screen" capture does. Passing the raw half straight to screen_tail
+        # read `?noecho` on both sides, unreadable and so honest, but only
+        # because that guard exists: with the echo anchor gone there is nothing
+        # to compare, and two blank readings would otherwise agree.
+        # (`basic_probe_lptverb.py` never hits this: its screen batteries take
+        # the default capture and only its printer battery takes this one.)
         half, _, _ = raw.partition("7c") if raw is not None else ("", "", "")
         try:
             screen = bytes.fromhex(half).decode("latin-1") if half else ""
@@ -1092,14 +1001,13 @@ def classify(raw: str | None, cmdline: str,
     for phrase in ERROR_WORDS[:-1]:
         if phrase in low:
             return (f"error:{phrase}", tail)
-    # 🔴 D-KWERRWORDS (2026-10-27): the hand list above cannot name `NEXT without
-    # FOR`, `RETURN without GOSUB`, `Out of DATA`, `Can't CONTINUE`... -- so a row
-    # where zerobas raised one of those read as a VALUE, and with the reference
-    # erroring it scored EXTRA, which does not redden the sweep (D-ERRORARG's knife,
-    # scratchpad/errorarg_knife.out). The derived alphabet (probes/lib/
-    # errmsg_alphabet.py, D-ALPHAGATE) names every message either ROM prints; it is
-    # consulted BEFORE the bare-"error" catch-all and AFTER the hand list, so every
-    # class string the hand list produced is unchanged.
+    # The hand list above cannot name `NEXT without FOR`, `RETURN without
+    # GOSUB`, `Out of DATA`, `Can't CONTINUE`..., so a row where zerobas raised
+    # one read as a value, and with the reference erroring it scored EXTRA
+    # (scratchpad/errorarg_knife.out). The derived alphabet
+    # (probes/lib/errmsg_alphabet.py) names every message either ROM prints; it
+    # is consulted after the hand list and before the bare-"error" catch-all,
+    # so every class string the hand list produced is unchanged.
     for msg in ERRMSG_LOWER:
         if msg in low:
             return (f"error:{msg}", tail)
@@ -1112,34 +1020,27 @@ def verdict(ref_cls: str, ref_txt: str, zb_cls: str, zb_txt: str,
             crunch_state: str | None) -> str:
     """The six-way call described in the module header.
 
-    `crunch_state` ("SAME"/"DIFF"/None) is what separates SILENT-GAP from a
-    plain DIVERGENT: when NEITHER side errors, the answers still differ, AND
-    zerobas failed to tokenise the word, the word is being parsed as an ordinary
-    variable/array — the TIME / TAB( shape, the failure mode this whole probe
-    exists to catch. That inference needs BOTH layers, which is why the support
-    pass runs after the crunch pass rather than standalone."""
+    `crunch_state` ("SAME"/"DIFF"/None) separates SILENT-GAP from a plain
+    DIVERGENT: when neither side errors, the answers differ, and zerobas failed
+    to tokenise the word, the word is being parsed as an ordinary variable/array
+    (the TIME / TAB( shape). That inference needs both layers, which is why the
+    support pass runs after the crunch pass rather than standalone."""
     if ref_cls.startswith("?") or zb_cls.startswith("?"):
         return "UNREADABLE"
     ref_err = ref_cls.startswith("error")
     zb_err = zb_cls.startswith("error")
-    # A DIFF crunch is a DEFINITIVE fact: zerobas did not tokenise the word, so
-    # whatever it did instead was a variable/array parse. When it then declines to
-    # error, that is a silent wrong answer NO MATTER what the reference did —
+    # Agreement wins first: identical observable behaviour is decided before
+    # tokenisation weighs in at all. Otherwise a word supported without a
+    # kwtable entry (the INTERVAL shape, not a gap) is called SILENT-GAP while
+    # both sides print identical answers.
+    #
+    # A DIFF crunch is then definitive: zerobas did not tokenise the word, so
+    # whatever it did instead was a variable/array parse. When it then declines
+    # to error, that is a silent wrong answer no matter what the reference did,
     # including when the reference itself refused the case (MKS$/MKD$ on a
-    # diskless VG-8020). Checking this before the ref-vs-zb comparison stops such
-    # rows being labelled "EXTRA", which would read as zerobas having a feature it
-    # provably lacks.
-    # AGREEMENT WINS FIRST. An earlier revision tested the DIFF-crunch rule before
-    # comparing the outputs, and promptly called DEFSNG/DEFDBL/DEFSTR "SILENT-GAP"
-    # while printing two IDENTICAL answers — at the time those three had no
-    # kwtable entry by design (they reached the then-ex_def_type as DEF_TOKEN +
-    # literal ASCII) and worked fine. A no-entry word that produces the right
-    # answer is the INTERVAL shape, not a gap, so identical observable behaviour
-    # must be decided before tokenisation is allowed to weigh in at all.
-    # ⚠️ THE ORDERING RULE OUTLIVED ITS EXAMPLE: those three got rows and
-    # tokens of their own in D-DEFTYPETOK (2026-08-19) and no longer exercise this
-    # path. INTERVAL still does, and the rule is kept for the CLASS, not the
-    # instance — any word supported without a kwtable entry lands here.
+    # diskless VG-8020). Checking this before the ref-vs-zb comparison stops
+    # such rows being labelled "EXTRA", which would read as zerobas having a
+    # feature it provably lacks.
     if not ref_err and not zb_err and ref_txt.strip() == zb_txt.strip():
         return "SUPPORTED"
     if crunch_state == "DIFF" and not zb_err:
@@ -1195,10 +1096,9 @@ def main() -> int:
     args = ap.parse_args()
 
     # A direct-mode line wider than one SCREEN-0 row wraps, so screen_tail can
-    # never match its echo and the case silently reports ?noecho -> UNREADABLE.
-    # That is a probe defect masquerading as a measurement, so fail loudly at
-    # startup rather than emitting an unreadable row (the T3 KEY lesson: the
-    # apparatus is part of the measurement).
+    # never match its echo and the case reports ?noecho -> UNREADABLE. That is
+    # a probe defect masquerading as a measurement, so fail loudly at startup
+    # (the apparatus is part of the measurement).
     too_long = [(k, len(ex)) for k, _, ex, mode, _ in SWEEP
                 if ex is not None and mode == "direct" and len(ex) > MAX_DIRECT_ECHO]
     if too_long:
@@ -1206,26 +1106,25 @@ def main() -> int:
               f"({MAX_DIRECT_ECHO} cols); use mode='stored' for these:")
         for k, n in too_long:
             print(f"    {k:9} {n} chars")
-        # 🔴 D-KWFOOT: THIS EXIT PRINTS A DIFFERENT TABLE ENTIRELY, and without a
-        # footer a runner holding a kwsweep baseline sees ZERO rows and cannot
-        # tell "the probe measured nothing" from "I failed to parse it". The
-        # abort is CORRECT; what was missing is it SAYING SO.
+        # This exit prints a different table entirely; without a footer, a
+        # runner holding a kwsweep baseline sees zero rows and cannot tell "the
+        # probe measured nothing" from "I failed to parse it".
         print(probe_report.footer(
             len(too_long), 0,
             "probe defect, nothing measured: the listed words' direct-mode exec "
             "lines exceed one screen row, so their echo can never match"))
         return 2
 
-    # 🏗️ D-KWT6: a T6 row that could not prove what it declares is a PROBE DEFECT,
-    # refused before anything runs -- never a row the tier table silently skips.
+    # A T6 row that could not prove what it declares is a probe defect, refused
+    # before anything runs, never a row the tier table silently skips.
     bad_t6 = [(k, why) for k, _, _, mode, n in SWEEP if row_t6_code(n) is not None
               for why in (("not `stored` (the line would not be compared)"
                            if mode != "stored" else None),
                           ("no FORM: tag" if not row_form(n) else None),
                           ("malformed code" if row_t6_code(n) == -1 else None))
               if why]
-    # ...and a tag written AFTER the prefix run is IGNORED by the parser, the
-    # `NOFURN:`-lost-on-the-tape-rows class: refuse it rather than lose it.
+    # ...and a tag written after the prefix run is ignored by the parser (the
+    # `NOFURN:`-lost-on-the-tape-rows class): refuse it rather than lose it.
     bad_t6 += [(k, "PROVES-T6: is not in the note's prefix run, so it is ignored")
                for k, _, _, _, n in SWEEP
                if _T6_TAG in n and row_t6_code(n) is None]
@@ -1250,9 +1149,9 @@ def main() -> int:
             return 2
     batch = not args.boot_per_case
 
-    # D-RIGFW: find the board ONCE, and only if a selected row needs it. With no
-    # board those rows lose their exec line -- crunch-only, listed with the
-    # reason under NOT EXECUTED, and never scored.
+    # Find the board once, and only if a selected row needs it. With no board
+    # those rows lose their exec line: crunch-only, listed with the reason
+    # under NOT EXECUTED, and never scored.
     RIG = {"port": None}
     CARRY: dict[str, dict] = {}         # rig rows carrying a board-backed verdict
     if any(_rigstate_of(_row_rigs(r[4])) for r in rows if r[2] is not None):
@@ -1275,7 +1174,7 @@ def main() -> int:
                     if _rigstate_of(_row_rigs(n)) else (k, c, ex, m, n)
                     for k, c, ex, m, n in rows]
 
-    # D-PADWIN: window rows never execute here; each carries its windowed verdict.
+    # Window rows never execute here; each carries its windowed verdict.
     WCARRY: dict[str, dict] = {}
     if any(_win_state(r[4]) for r in rows if len(r) > 4):
         try:
@@ -1293,41 +1192,38 @@ def main() -> int:
 
     results: dict[str, dict] = {k: {} for k, *_ in rows}
 
-    # Route each row's REFERENCE capture to a machine that can actually run it.
-    # A Disk-BASIC verb on a diskless reference measures the absence of a disk
-    # ROM, not the absence of a language feature — see DISK_MACHINE.
+    # Route each row's reference capture to a machine that can run it. A
+    # Disk-BASIC verb on a diskless reference measures the absence of a disk
+    # ROM, not the absence of a language feature (see DISK_MACHINE).
     def ref_machine_for(note: str) -> str:
         return args.disk_machine if "disk" in _row_rigs(note) else args.machine
 
-    # 🔴 D-KWORACLE (2026-09-03): THE SECOND REFERENCE WAS NEVER BOOTED IN TIME,
-    # AND ALL FIVE OF ITS WITH-ORACLE ROWS CAME BACK EMPTY. `run_cases` defaults
-    # to `boot=8.0`, which is right for the VG-8020 and ~6 s SHORT for the
-    # CF-3300; and the CF-3300 boots into a screen mode the scrape cannot read
-    # until a `SCREEN 0`. So every NEEDS-DISK row was typed into an unbooted
-    # machine: layer 2 got `ref ''` -> NO-ORACLE, and layer 1 read TXTTAB before
-    # the line was there -> `<not stored>` -> ABSENT, which called even `MKI$`
-    # absent from the reference's own keyword table.
+    # `run_cases` defaults to `boot=8.0`, right for the VG-8020 and ~6 s short
+    # for the CF-3300, which also boots into a screen mode the scrape cannot
+    # read until a `SCREEN 0`. Without these, every NEEDS-DISK row was typed
+    # into an unbooted machine: layer 2 got `ref ''` -> NO-ORACLE, and layer 1
+    # read TXTTAB before the line was there -> `<not stored>` -> ABSENT, which
+    # called even `MKI$` absent from the reference's own keyword table.
     #
-    # 🎯 THE FAMILY CONTROL IS WHAT MADE IT VISIBLE. `mki` is in the row set
-    # precisely because MKI$/CVI ship on BOTH sides; when the control reports no
-    # oracle, nothing else in the family can be believed. It did, and the summary
-    # line -- `NO-ORACLE=5`, with no MISSING count -- reads like a clean bill of
-    # health if you do not look at which five.
+    # `mki` is in the row set as the family control: MKI$/CVI ship on both
+    # sides, so when the control reports no oracle nothing else in the family
+    # can be believed. The summary line (`NO-ORACLE=5`, with no MISSING count)
+    # reads like a clean bill of health unless you look at which five.
     #
-    # The values here are the SAME ones basic_probe_deffn.SIDES already carries
-    # for these machines; the two tables disagreeing is what let this sit.
+    # The values are the same ones basic_probe_deffn.SIDES carries for these
+    # machines.
     MACH_BOOT = {"National_CF-3300": 14.0}
     MACH_RESET_PRE = {"National_CF-3300": ("", "SCREEN 0")}
 
     def capture(machine_for, specs, sel_rows, mount: bool = True, **kw):
-        """Capture `specs`, split by (machine, RIG) and re-interleaved in row
-        order. ONE function for both sides on purpose: the subject side needs the
-        same disk and the same printer as the reference, and two near-copies is
-        how the sweep came to compare a reference holding a disk against a
-        zerobas holding none.
+        """Capture `specs`, split by (machine, rig) and re-interleaved in row
+        order. One function for both sides on purpose: the subject side needs
+        the same disk and the same printer as the reference, and two
+        near-copies compare a reference holding a disk against a zerobas
+        holding none.
 
-        `mount=False` is the crunch layer, which stores a line and never runs it,
-        so no row there can reach a disk or a printer."""
+        `mount=False` is the crunch layer, which stores a line and never runs
+        it, so no row there can reach a disk or a printer."""
         out: list[str | None] = [None] * len(specs)
         keys: list[tuple[str, str]] = []
         for r in sel_rows:
@@ -1340,34 +1236,34 @@ def main() -> int:
             mkw = dict(kw)
             mkw["boot"] = MACH_BOOT.get(mach, 8.0)
             pre = MACH_RESET_PRE.get(mach, ())
-            # 📏 D-BOOTWIDTH (2026-09-24): THE DISK GROUP COMPARES AT ITS ORACLE'S
-            # WIDTH. The references boot at DIFFERENT widths -- the VG-8020 at 37,
-            # the CF-3300 (the disk rows' oracle) at 39 -- and zerobas now boots
-            # at the VG's 37. Measured: `files_b` then compared FILES packed
-            # 2-per-line against 3-per-line, the split and not a FILES defect.
-            # zerobas's side of the disk group therefore starts at 39, as before
-            # today; a per-row `WIDTH 39` could not do it, because the change
-            # re-inits the screen on one side only and wipes the anchor echo.
+            # The disk group compares at its oracle's width. The references
+            # boot at different widths (the VG-8020 at 37, the CF-3300, the
+            # disk rows' oracle, at 39) and zerobas boots at the VG's 37.
+            # Measured: `files_b` compared FILES packed 2-per-line against
+            # 3-per-line, a split and not a FILES defect. So zerobas's side of
+            # the disk group starts at 39; a per-row `WIDTH 39` cannot do it,
+            # because the change re-inits the screen on one side only and wipes
+            # the anchor echo.
             if "disk" in rig and mach == args.zb_machine:
                 pre = pre + (f"WIDTH {DISK_ORACLE_WIDTH}",)
             if pre:
                 mkw["reset"] = pre + tuple(kw.get("reset", ()))
             if mount:
                 mkw.update(_rig_kwargs(rig))
-                # 🔴 PER CASE, NOT PER CALL: `run_cases` takes one (row, mask) or
+                # Per case, not per call: `run_cases` takes one (row, mask) or
                 # None per case, aligned with `cases`. Every row in this group
-                # asked for the SAME key -- the argument is part of the group key
-                # -- so the list is that one hold repeated. `mount=False` is the
-                # crunch layer, which stores a line and never RUNs it, so there is
-                # nothing for a held key to be read by.
+                # asked for the same key (the argument is part of the group
+                # key), so the list is that one hold repeated. `mount=False` is
+                # the crunch layer, which stores a line and never RUNs it, so
+                # there is nothing for a held key to be read by.
                 held = _hold_of(rig)
                 if held is not None:
                     mkw["holds"] = [held] * len(idx)
                     ht = _holdtime_of(rig)
                     if ht is not None:
                         mkw["hold_lead"], mkw["hold_secs"] = ht
-                # ⚠️ `prologue` is a WHOLE-CALL kwarg, so a plug and a printer log
-                # would overwrite one another -- no row asks for both, and the
+                # `prologue` is a whole-call kwarg, so a plug and a printer log
+                # would overwrite one another; no row asks for both, and the
                 # group key would separate them anyway.
                 plugs = _plug_of(rig)
                 if plugs:
@@ -1405,21 +1301,23 @@ def main() -> int:
                 if rstate is not None:
                     rigfw.set_state(RIG["port"], "centre")
             if tape_out is not None:
-                # 🔴 A MARKER, NOT `screen_printer`'s `7c`: this rig takes the
-                # DEFAULT capture, which comes back DECODED, while both halves of a
-                # `screen_printer` capture are hex. Appending hex to decoded text
-                # made `bytes.fromhex` fail and the row read `?noecho` on both
-                # sides -- honest, but only because that guard exists. A NUL cannot
-                # appear in a 40x24 screen scrape, so the split is unambiguous.
+                # A marker, not `screen_printer`'s `7c`: this rig takes the
+                # default capture, which comes back decoded, while both halves
+                # of a `screen_printer` capture are hex. Appending hex to
+                # decoded text made `bytes.fromhex` fail and the row read
+                # `?noecho` on both sides. A NUL cannot appear in a 40x24
+                # screen scrape, so the split is unambiguous.
                 got = [(g or "") + TAPE_MARK
                        + _tape_readback(tape_out, subject=mach == args.zb_machine)
                        for g in got]
             return idx, got
 
-        # ⏱ B3 (2026-11-25, gate_time_review): the (machine, rig) groups are independent run_cases calls, so they
-        # run on a small pool -- kwsweep was the critical path of every ROM-change SCOPED run, its groups one after
-        # another. NOT when a hardware rig board is attached and a group drives it: the board has one state.
-        # Results land by row index, so the order of completion cannot reorder a row.
+        # The (machine, rig) groups are independent run_cases calls, so they
+        # run on a small pool: kwsweep was the critical path of every
+        # ROM-change scoped run, its groups one after another. Not when a
+        # hardware rig board is attached and a group drives it: the board has
+        # one state. Results land by row index, so the order of completion
+        # cannot reorder a row.
         hw = RIG["port"] is not None and any(_rigstate_of(rig) is not None for _, rig in keys)
         jobs = 1 if hw else max(1, int(_os.environ.get("KWSWEEP_JOBS") or 4))
         if jobs > 1 and len(keys) > 1:
@@ -1465,20 +1363,20 @@ def main() -> int:
                 _resp = row_respond(_rnote)
                 _prog = row_program(_rnote)
                 if _prog:
-                    # D-KWEDIT: an EDITOR row. The program goes in, the exec line
-                    # edits it, and a RESPOND: line reads the result back -- with
-                    # NO `RUN` anywhere, which is the whole point: these verbs
-                    # were closed as unrateable only because they had been
-                    # measured from inside a running program.
+                    # An editor row: the program goes in, the exec line edits
+                    # it, and a RESPOND: line reads the result back, with no
+                    # `RUN` anywhere. These verbs were closed as unrateable
+                    # only because they had been measured from inside a running
+                    # program.
                     if not _resp:
                         sys.exit("kwsweep: a PROGRAM: row with no RESPOND: types "
                                  "a program and never reads it back -- refusing "
                                  "rather than scoring an unread edit")
                     specs.append(("direct", _prog + [line] + _resp))
                 elif _resp:
-                    # D-KWRESPOND: numbered lines + RUN + the responses, as a
-                    # DIRECT case, because run_cases appends RUN itself in stored
-                    # mode and nothing can follow it there.
+                    # Numbered lines + RUN + the responses, as a direct case,
+                    # because run_cases appends RUN itself in stored mode and
+                    # nothing can follow it there.
                     specs.append(("direct",
                                   [f"{10 * (i + 1)} {b}" for i, b in
                                    enumerate(omsx_repl.as_stored(line))]
@@ -1613,8 +1511,8 @@ def main() -> int:
 
     # ---- summary + the apparatus tripwire ----------------------------------
     # WEAK rows are excluded from the tally: counting a known-false SUPPORTED
-    # would overstate coverage, which is the exact error this probe was built to
-    # stop making.
+    # would overstate coverage, which is the exact error this probe was built
+    # to stop making.
     tally: dict[str, int] = {}
     for key, s in executed:
         tally["WEAK(excluded)" if notes[key].startswith("WEAK:") else s[0]] = \
@@ -1631,15 +1529,16 @@ def main() -> int:
         f"{len(skipped)} crunch-only word(s) carry no support reading and are "
         f"printed but not scored"))
 
-    # ---- D-TIERS (2026-09-10): a machine-readable pin for `make tiers` --------
-    # Every row here IS a keyword, so this run is the first per-keyword
-    # evidence the tier table can read without running an emulator. Written
-    # to build/ (regenerated, never tracked) and ONLY when the ROMs held still
-    # for the whole run -- a discarded report must not leave a pin behind.
-    # 🔴 D-PINONLY (2026-09-24): an `--only` run writes NO pin. A one-row
-    # `make kwsweep ONLY=widthkw` overwrote the full pin and tools/tier_table.py
-    # drew SQR/PAINT/MOTOR as GAP from it; the reader now refuses a partial pin
-    # too, but the writer must not produce one.
+    # ---- a machine-readable pin for `make tiers` ------------------------------
+    # Every row here is a keyword, so this run is the first per-keyword
+    # evidence the tier table can read without running an emulator. Written to
+    # build/ (regenerated, never tracked) and only when the ROMs held still for
+    # the whole run: a discarded report must not leave a pin behind.
+    #
+    # An `--only` run writes no pin: a one-row `make kwsweep ONLY=widthkw`
+    # overwrote the full pin and tools/tier_table.py drew SQR/PAINT/MOTOR as
+    # GAP from it. The reader now refuses a partial pin too, but the writer
+    # must not produce one.
     if args.only:
         print("pin: NOT written -- an --only run measures a subset, and the pin "
               "is the whole sweep")
@@ -1651,11 +1550,11 @@ def main() -> int:
                "rom_fingerprint": fp_after,
                "rows": {key: {"verdict": s[0],
                               "weak": notes[key].startswith("WEAK:"),
-                              # what the row CLAIMS to prove; absent = TIER 1 only
+                              # what the row claims to prove; absent = tier 1 only
                               "proves": ("T3" if "PROVES-T3:" in
                                          _row_prefix_tags(notes[key]) else
                                          "T6" if row_t6_code(notes[key]) else None),
-                              # D-KWT6: the reference error a T6 row proves
+                              # the reference error a T6 row proves
                               **({"t6code": row_t6_code(notes[key])}
                                  if row_t6_code(notes[key]) else {}),
                               # which FORM of the keyword this row exercises
@@ -1663,12 +1562,12 @@ def main() -> int:
                               # the statement it is about, when derivation is wrong
                               "subject": row_subject(notes[key]),
                               "stmt": stmt[key],
-                              # D-RIGFW: when a rig row was really measured
+                              # when a rig row was really measured
                               **({"measured": _time.strftime("%Y-%m-%d %H:%M:%S")}
                                  if _rigstate_of(_row_rigs(notes[key])) else {})}
                         for key, s in executed}}
-        # D-RIGFW: rig rows with no board this run keep their last board-backed
-        # verdict -- visibly: `carried`, and the date of the real measurement.
+        # Rig rows with no board this run keep their last board-backed verdict,
+        # visibly: `carried`, and the date of the real measurement.
         if RIG["port"] is not None:
             # a board answered: these rig verdicts are real -- keep them for
             # the runs that will not have the board (RIG_CARRY)
@@ -1690,7 +1589,7 @@ def main() -> int:
                                 "subject": row_subject(notes[key]),
                                 "stmt": stmt[key], "carried": True,
                                 "measured": cv["measured"]}
-        for key, cv in WCARRY.items():        # D-PADWIN: the same shape
+        for key, cv in WCARRY.items():        # the same shape
             pin["rows"][key] = {"verdict": cv["verdict"], "weak": False,
                                 "proves": None, "form": row_form(notes[key]),
                                 "subject": row_subject(notes[key]),
@@ -1718,7 +1617,7 @@ def main() -> int:
         return 3
 
     # NEEDS-DISK rows cannot be controls: their oracle is the disk-equipped
-    # reference, which is not yet readable (see DISK_MACHINE).
+    # reference (see DISK_MACHINE).
     controls = [k for k, _, ex, _, n in rows
                 if ex is not None and n.startswith("control")]
     bad = [k for k in controls
@@ -1761,14 +1660,14 @@ def main() -> int:
                   "one.")
             return 5
 
-    # --- the SUPPORT pin (D-KWDIVPIN, 2026-10-07) ------------------------------
-    # 🔴 UNTIL HERE NO SUPPORT VERDICT COULD FAIL THIS GATE: a row that turned
-    # DIVERGENT printed and the run still exited 0. t8openappend2 (`OPEN "X.TXT"
-    # FOR APPEND AS 1,2`: 2 on the CF-3300) read 53 on ours from ed213e5c on and
-    # rode four green FULL batteries. A DIVERGENT row now FAILS when BOTH sides
-    # gave a real reading -- the shape a regression has -- unless it is pinned
-    # below with its why. A blank / unreadable side is reported, not failed: in
-    # batch mode the REFERENCE's capture can miss (chanfor, the same night, read
+    # --- the support pin ----------------------------------------------------
+    # No support verdict could otherwise fail this gate: a row that turned
+    # DIVERGENT printed and the run still exited 0 (t8openappend2, `OPEN
+    # "X.TXT" FOR APPEND AS 1,2`, which reads 2 on the CF-3300, read 53 on ours
+    # and rode four green FULL batteries). A DIVERGENT row now fails when both
+    # sides gave a real reading, the shape a regression has, unless it is
+    # pinned below with its why. A blank or unreadable side is reported, not
+    # failed: in batch mode the reference's capture can miss (chanfor read
     # blank on the CF-3300 and right on ours, and SUPPORTED alone).
     if args.layer in ("support", "both"):
         import re                                   # (not imported at module level)
@@ -1782,11 +1681,12 @@ def main() -> int:
             if (sv and sv[0] == "DIVERGENT" and key not in SUPPORT_DIVERGENT_PINNED
                     and _readable(sv[2]) and _readable(sv[4])):
                 regress.append(key)
-            # 🔴 D-KWERRWORDS (2026-10-27): EXTRA -- the reference ERRORS and zerobas
-            # does not -- is a divergence too, and used to leave this gate green: twice
-            # measured hiding a real one (scratchpad/errorarg_knife.out,
-            # scratchpad/defusrrange_knife.out). zerobas's side is typically blank (no
-            # message), so only the reference's side has to be readable.
+            # EXTRA (the reference errors and zerobas does not) is a divergence
+            # too, twice measured hiding a real one
+            # (scratchpad/errorarg_knife.out,
+            # scratchpad/defusrrange_knife.out). zerobas's side is typically
+            # blank (no message), so only the reference's side has to be
+            # readable.
             elif (sv and sv[0] == "EXTRA" and key not in SUPPORT_DIVERGENT_PINNED
                     and _readable(sv[2])):
                 regress.append(key)
