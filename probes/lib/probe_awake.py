@@ -1,60 +1,40 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Hold off macOS idle sleep for the life of THIS process.
+"""Hold off macOS idle and system sleep for the life of this process.
 
-🔴 WHY THIS EXISTS, AND WHY IT IS AT A CHOKEPOINT RATHER THAN A CALL SITE.
-On 2026-08-30 an overnight run was read as a busy host: `math-acceptance`
-refusing in 4 s, `intarg-acceptance` in 0 s, emulators "stalling". It was
-macOS idle sleep -- `pmset -g log` showed `Using BATT`, `DarkWake to FullWake
-from Deep Idle` and 610 sleep/wakes since boot, with `PreventUserIdleSystemSleep`
-held only by powerd *while the display is on*. A suspended process burns WALL
-CLOCK without progress, which is exactly the signature the stall watchdog
-reports -- and its own message says a host-clock deadline "CANNOT separate a
-frozen emulator from one starved of CPU". Cost: two thrown-away batteries and
-one CORRECT change withdrawn unshipped.
-⚠️ THE TELL: refusals in 0-4 SECONDS are not contention. Contention makes work
-SLOW; a 0-second refusal means it was never scheduled at all.
+A suspended process burns wall-clock time without progress, which the stall
+watchdog reports as a frozen emulator; refusals within 0-4 seconds are the
+tell, since contention makes work slow while a 0-second refusal means it was
+never scheduled. `pmset -g log` showed the cause: macOS sleep.
 
-D-NOSLEEP put the assertion in `tools/run_gates.py`, which covered `make gates`
-and NOTHING ELSE. Every ad-hoc probe and every knife runner -- which is most of
-what an unattended session actually runs, and all of what it runs BEFORE the
-battery -- stayed exposed. This module is that fix: it is imported by
-`probes/lib/omsx_repl.py`, the one function every probe in the tree reaches the
-emulator through, and it asserts AS A SIDE EFFECT OF IMPORT. Same reasoning as
-`probe_tmp` establishing the temp root: one chokepoint beats 200 call sites that
-each have to remember.
+The assertion lives at a chokepoint, not at call sites: it is made as a side
+effect of import, and `probes/lib/omsx_repl.py`, the one function every probe
+reaches the emulator through, imports this module, so ad-hoc probes and knife runners
+are covered as well as `make gates` (tools/run_gates.py). One chokepoint
+beats 200 call sites that each have to remember (same as `probe_tmp` setting
+the temp root).
 
-🔴 `-i` IS NOT ENOUGH, AND ONE NIGHT OF BAD BATTERIES PROVED IT (2026-08-31).
-`caffeinate -i` asserts `PreventUserIdleSystemSleep` -- it blocks IDLE sleep, the
-kind that follows inactivity. It does NOT block macOS's scheduled
-**'Maintenance Sleep' / 'Sleep Service'** cycle, which fires on AC power with the
-machine 100% charged and a probe actively running. `pmset -g log` from that
-night:
+`caffeinate -i` blocks only idle sleep. It does not block the scheduled
+'Maintenance Sleep' / 'Sleep Service' cycle, which fires on AC power with a
+probe running. Measured in `pmset -g log`:
 
     03:51:15  Entering Sleep state due to 'Maintenance Sleep' ... 939 secs
     04:07:39  Entering Sleep state due to 'Sleep Service Back to Sleep' ... 979 secs
 
-Fifteen minutes asleep, forty-five seconds awake, repeatedly -- and
-`graphics-acceptance` reported a **977 s** stall, which is that 979-second sleep
-almost to the second. A full battery walled at **3861 s against 471 s**, with
-`REAL (still red)` verdicts on units that are green on a live machine.
-`-s` (prevent system sleep) is the assertion that covers it; macOS ignores `-s`
-on battery, so it is safe to pass unconditionally.
-⚠️ THE OLD ARM PASSED THROUGHOUT. It checked that *an* assertion was held, and
-one was -- the idle one. **An arm that checks the wrong assertion is an arm that
-certifies the exposure.** S6 below names `PreventSystemSleep` specifically.
+One run reported a 977 s stall, which is that 979-second sleep almost to the
+second. `-s` (prevent system sleep) covers it; macOS ignores `-s` on battery,
+so it is passed unconditionally. A check must name the assertion it needs:
+one that only asks whether some assertion is held certifies the exposure
+(S6 below names `PreventSystemSleep`).
 
-`caffeinate -i -s -w <pid>` asserts for exactly as long as that pid lives, so it is
-released when this process exits HOWEVER it exits -- no atexit, no leak if we are
-killed, and no way for it to outlive the run. Nothing to install: caffeinate
-ships with macOS. Concurrent probes each hold their own; they are cheap and each
-dies with its owner.
+`caffeinate -i -s -w <pid>` asserts for exactly as long as that pid lives, so
+it is released however this process exits: no atexit, no leak if killed.
+caffeinate ships with macOS. Concurrent probes each hold their own.
 
-🟢 SILENT ON SUCCESS, LOUD ON FAILURE. Probe stdout is PARSED by knife runners,
-several of which merge stderr into the same file, so a chatty success line is a
-new way to break a reading. A failure prints once, because an exposed run that
-says nothing is exactly the night this module exists to prevent.
+Silent on success, loud on failure: probe stdout is parsed by knife runners,
+several of which merge stderr into the same file. A failure prints once,
+because an exposed run that says nothing is the case this module prevents.
 """
 from __future__ import annotations
 
@@ -71,14 +51,12 @@ def hold_awake():
     if sys.platform != "darwin":
         return False, "not macOS -- no idle-sleep hazard to hold off"
     try:
-        # -i: idle sleep.  -s: SYSTEM sleep, which is what macOS's scheduled
-        # 'Maintenance Sleep' uses and what -i alone does not touch. macOS
-        # ignores -s on battery, so it needs no power-source test.
+        # -i: idle sleep.  -s: system sleep, which 'Maintenance Sleep' uses
+        # and -i does not touch. Ignored on battery, so no power-source test.
         subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except (OSError, subprocess.SubprocessError) as e:
-        # Not fatal: a run without the assertion still RUNS, it is just exposed.
-        # Say so rather than failing, and never say "held" when it is not.
+        # Not fatal: the run proceeds exposed. Say so; never claim "held".
         return False, f"🔴 caffeinate unavailable ({type(e).__name__}) -- "
     return True, "caffeinate -i -s held for this run"
 
@@ -117,12 +95,9 @@ def _selftest() -> int:
                            capture_output=True, text=True).stdout
         arm("S1 the assertion is ACTUALLY held, per pmset",
             held and "caffeinate" in a)
-        # 🔴 It must die with US, not leak: a caffeinate bound to a dead pid
-        # must not still be asserting.
-        # 🎯 S6 IS THE ARM THAT WOULD HAVE CAUGHT THE 2026-08-31 NIGHT. S1 asks
-        # only whether SOME caffeinate assertion is held, and one always was --
-        # the IDLE one -- while macOS's scheduled 'Maintenance Sleep' walked
-        # straight past it and froze four hours of batteries. Name the assertion.
+        # S1 only asks whether some caffeinate assertion is held, and the idle
+        # one always is; S6 names PreventSystemSleep, which 'Maintenance Sleep'
+        # needs. The assertion must also die with this process (S2).
         sysheld = any(ln.split()[-1] not in ("0", "")
                       for ln in a.splitlines()
                       if "PreventSystemSleep" in ln)
@@ -140,12 +115,9 @@ def _selftest() -> int:
         arm("S1 off macOS this is a no-op and says so",
             not held and "macOS" in why)
 
-    # 🎯 THE ARM THAT MATTERS, AND THE ONE A PRIVATE COPY COULD NOT HAVE HAD.
-    # Holding the assertion is worthless if the CHOKEPOINT does not reach it, and
-    # nothing else in the tree can see that wiring. Both halves are checked
-    # because either alone is satisfiable without the other: an import with no
-    # call holds nothing, and a call with no import cannot run.
-    #
+    # The assertion is worthless if the chokepoint does not reach it, and
+    # nothing else can see that wiring. Both halves are checked: an import
+    # with no call holds nothing, and a call with no import cannot run.
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "omsx_repl.py"), errors="replace").read()
     imports = "import probe_awake" in src

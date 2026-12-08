@@ -4,93 +4,89 @@
 
 """omsx_preflight -- refuse to measure a machine whose ROMs are missing or stale.
 
-A probe names its openMSX machine as a STRING (`-machine C-BIOS_MSX1_EU_REPACK_DISK`)
-and has no visibility into which files that name resolves to. So when the machine
-XML points at a ROM that was deleted, or at one built before the sources it is
-supposed to contain, the probe boots anyway and reports the absence of the ROM as
-the absence of the FEATURE. Both directions have bitten this tree:
+A probe names its openMSX machine as a string (`-machine C-BIOS_MSX1_EU_REPACK_DISK`)
+and cannot see which files that name resolves to. If the machine XML points at a
+ROM that was deleted, or built before the sources it should contain, the probe
+boots anyway and reports the absence of the ROM as the absence of the feature.
+Two cases seen in this tree:
 
-  * 2026-07-26 (traps T5): a control run repointed the shared machine at a worktree
-    ROM, the worktree was deleted, and 32 of 42 gate cases came back `ERR 2` -- the
-    exact signature of `INTERVAL` not existing, on a complete implementation.
-  * 2026-08-03 (D-DOTGAPS): a corpus script ran `rm -rf build && make basic-reloc`
-    and then a probe, before any target had rebuilt the MERGED repack ROM the
-    machine XML points at. Every row read `<none>` and the gate reported 55 red
-    rows INCLUDING ITS OWN CONTROLS (docs/spec-basic-dotgaps.md s9.2).
+  * A control run repointed the shared machine at a worktree ROM, the worktree
+    was deleted, and 32 of 42 gate cases came back `ERR 2`, the signature of
+    `INTERVAL` not existing, on a complete implementation.
+  * A corpus script ran `rm -rf build && make basic-reloc` and then a probe,
+    before any target had rebuilt the merged repack ROM the machine XML points
+    at. Every row read `<none>` and the gate reported 55 red rows including its
+    own controls (docs/spec-basic-dotgaps.md s9.2).
 
-Neither is detectable from inside the emulator: openMSX starts, the machine runs,
-the screen scrapes cleanly. The only place the truth is available is BEFORE the
-boot, on the host, where the XML and the files it names can both be read.
+Neither is detectable from inside the emulator. The truth is available only
+before the boot, on the host, where the XML and the files it names can be read.
 
-WHAT IS CHECKED (docs/spec-probe-preflight.md s3.2)
+What is checked (docs/spec-probe-preflight.md s3.2)
 ---------------------------------------------------
 The machine XML is resolved by name and its <filename> elements are read.
 
-  * ABSOLUTE paths OUTSIDE every openMSX share/user dir are this repo's (or
+  * Absolute paths outside every openMSX share/user dir are this repo's (or
     another checkout's) build products -> checked.
-  * bare / relative filenames, and paths INSIDE an openMSX share or user dir, are
+  * Bare / relative filenames, and paths inside an openMSX share or user dir, are
     the user's own ROM set: openMSX resolves those through its systemroms search
-    path and its sha1 database, so a missing FILE there is not necessarily a
-    missing ROM -> NOT checked.
+    path and its sha1 database, so a missing file there is not necessarily a
+    missing ROM -> not checked.
 
-⚠️ THAT SECOND RULE IS WHAT KEEPS THE REFERENCE MACHINES OUT OF THE GUARD'S WAY,
-AND IT IS STRUCTURAL RATHER THAN A NAME LIST. `Philips_VG_8020.xml` and
+The second rule is what keeps the reference machines out of the guard's way, and
+it is structural rather than a name list. `Philips_VG_8020.xml` and
 `National_CF-3300.xml` name their ROMs as bare filenames with sha1 siblings and
-carry ZERO absolute paths, so a reference-only run checks nothing and can never be
-refused. An `if machine in REFERENCE_MACHINES: return` exemption would have been a
-filter of exactly the shape that blinded the lnblank echo guard
- -- one edit away from exempting the subject.
+carry no absolute paths, so a reference-only run checks nothing and is never
+refused. An `if machine in REFERENCE_MACHINES: return` exemption would be a
+filter of the shape that blinded the lnblank echo guard: one edit from
+exempting the subject.
 
 Each checked file must:
-  1. EXIST                                                   -> else MISSING
+  1. exist                                                   -> else MISSING
   2. be up to date, per `make -q <path>` in the repo root     -> else STALE
-     (only for files under THIS repo's build/; this Makefile cannot speak for
+     (only for files under this repo's build/; this Makefile cannot speak for
      another checkout's build products)
 
-🔴 THERE IS NO THIRD CHECK FOR THE mtime RACE, AND THAT IS A MEASUREMENT, NOT AN
-OMISSION. records a rebuild `make` silently
-skipped on an equal mtime, so this module shipped a check for it -- and the knife
-aimed at that check found the check cannot exist:
+There is no third check for the mtime race, and that is a measurement, not an
+omission. A rebuild that `make` silently skipped on an equal mtime was once
+recorded, a check for it was written, and the knife aimed at that check showed
+it cannot exist:
 
-  * GNU Make 3.81 (this host) compares mtimes at ONE-SECOND granularity. Measured
-    on a two-file scratch Makefile: with the target 1 ns OLDER than its
-    prerequisite, `make -q` still answers "up to date". So the hazard is not
-    "equal mtime" as filed -- it is ANY pair inside the same whole second.
-  * A same-second check FIRES ON A CORRECT, JUST-BUILT TREE. `sub/basic-resident-
-    abi.inc` is GENERATED by the build (Makefile sub/basic-resident-abi.inc, tools/gen_resident_abi.py)
-    68 ms before `build/sub.rom` consumes it, so every clean build produces the
-    signature. The guard refused the clean tree before the knife ever cut.
+  * GNU Make 3.81 compares mtimes at one-second granularity. Measured on a
+    two-file scratch Makefile: with the target 1 ns older than its prerequisite,
+    `make -q` still answers "up to date". So the hazard is any pair inside the
+    same whole second, not only an equal mtime.
+  * A same-second check fires on a correct, just-built tree.
+    `sub/basic-resident-abi.inc` is generated by the build (Makefile
+    sub/basic-resident-abi.inc, tools/gen_resident_abi.py) 68 ms before
+    `build/sub.rom` consumes it, so every clean build produces the signature.
   * Narrowing to "source strictly newer by a whole second" makes the check
-    identical to `make -q` -- it stops being a second opinion.
+    identical to `make -q`, so it is no second opinion.
 
-So the sub-second race is REAL and NOT PREFLIGHTABLE: from mtimes alone, "raced"
-and "built fast" are the same observation. It stays where the memory already puts
-it -- hash the artifact in the knife runner, and `rm -rf build` before a build
-whose input you just wrote.
+So the sub-second race is real and not preflightable: from mtimes alone, "raced"
+and "built fast" are the same observation. The remedy is to hash the artifact in
+the knife runner, and to `rm -rf build` before a build whose input you just wrote.
 
-WHY `make -q` AND NOT AN mtime SWEEP
+Why `make -q` and not an mtime sweep
 ------------------------------------
-The obvious rule -- "no ROM older than the newest file under basic/ sub/ disk/
-tape/" -- is WRONG, and would have refused every ordinary slice. `build/disk.rom`
-depends on `disk/` only and `build/sub.rom` on `sub/` only, so editing
-`basic/list.asm` and running `make repack-machine` (the correct, complete build
-for a BASIC slice) leaves both older than the newest source under those four
-directories. `make -q` asks the authority instead: the Makefile already holds the
-per-artifact dependency map, and a second copy here is one more thing to drift --
-which is the failure this module exists to prevent.
+"No ROM older than the newest file under basic/ sub/ disk/ tape/" is wrong and
+would refuse every ordinary slice. `build/disk.rom` depends on `disk/` only and
+`build/sub.rom` on `sub/` only, so editing `basic/list.asm` and running
+`make repack-machine` (the correct, complete build for a BASIC slice) leaves
+both older than the newest source under those four directories. `make -q` asks
+the authority instead: the Makefile already holds the per-artifact dependency
+map, and a second copy here would drift.
 
-THE TRIGGER IS `-machine`, NOT THE BINARY NAME
+The trigger is `-machine`, not the binary name
 ----------------------------------------------
-`guard_cmd` fires on the PRESENCE of `-machine` in the argv, not on
+`guard_cmd` fires on `-machine` being present in the argv, not on
 `basename(argv[0]) == "openmsx"`. A basename test is a filter, and a filter is
-where a guard loses sight of its subject; nothing else in this tree takes
-`-machine`, and preflighting a non-openMSX argv that happens to carry one costs a
-stat.
+where a guard loses sight of its subject. Nothing else in this tree takes
+`-machine`, and preflighting a non-openMSX argv that carries one costs a stat.
 
-ESCAPE HATCH
+Escape hatch
 ------------
 `ZEROBAS_PREFLIGHT=off` skips the check and prints a banner to stderr on every
-launch. A bug in here would otherwise wedge all 146 probes with no way out; the
+launch. A bug in here would otherwise wedge all the probes with no way out; the
 banner is the price, because a bypass nobody can see is worse than no guard.
 """
 from __future__ import annotations
@@ -104,16 +100,15 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(_HERE))          # probes/lib -> probes -> repo
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import openmsx_paths  # noqa: E402
-# 🎯 ESTABLISHES THE PROJECT TEMP ROOT (`/tmp/zerobas`) AS A SIDE EFFECT OF
-# IMPORT -- see probes/lib/probe_tmp.py. Imported here, at a chokepoint every
-# probe reaches, so a bare `tempfile.*` anywhere lands under the one root.
+# Importing probe_tmp sets the project temp root (`/tmp/zerobas`) as a side
+# effect (probes/lib/probe_tmp.py). Imported here, where every probe passes, so
+# a bare `tempfile.*` lands under that root.
 import probe_tmp  # noqa: E402,F401
 
 BUILD = os.path.join(REPO, "build")
 
-# argv operands that name a host file openMSX must be able to open. A missing
-# cartridge or disk image is the same failure wearing different clothes: openMSX
-# boots without it and the probe measures a machine it did not ask for.
+# argv operands that name a host file openMSX must open. A missing cartridge or
+# disk image boots without it and the probe measures a machine it did not ask for.
 FILE_OPTS = ("-cart", "-carta", "-cartb", "-diska", "-diskb")
 
 _checked: dict[str, None] = {}          # machine -> already preflighted this process
@@ -124,8 +119,8 @@ _hatch_warned = False
 # --- host layout ------------------------------------------------------------
 
 def _omsx_dirs() -> list[str]:
-    """Every openMSX-owned directory: its share dirs and its user dirs. A
-    <filename> under one of these is part of the user's own ROM set."""
+    """The openMSX share and user dirs. A <filename> under one is the user's own
+    ROM set."""
     out = []
     for d in list(openmsx_paths.SHARE_CANDIDATES) + list(openmsx_paths.USER_CANDIDATES):
         if d and os.path.isdir(d):
@@ -139,11 +134,11 @@ def _under(path: str, roots: list[str]) -> bool:
 
 
 def machine_xml(name: str) -> str | None:
-    """Resolve an openMSX machine name to its config file, searching the same
-    places openMSX does: user dirs first (an installed machine SHADOWS a bundled
-    one of the same name), then share dirs, then recursively under both."""
+    """Resolve an openMSX machine name to its config file in openMSX's search
+    order: user dirs first (an installed machine shadows a bundled one of the
+    same name), then share dirs, then recursively under both."""
     seen: list[str] = []
-    if os.environ.get("OPENMSX_USER_DATA"):   # D-GATEWT: openMSX reads this one first
+    if os.environ.get("OPENMSX_USER_DATA"):   # openMSX reads this one first
         seen.append(os.path.join(os.environ["OPENMSX_USER_DATA"], "machines"))
     for u in openmsx_paths.USER_CANDIDATES:
         seen.append(os.path.join(u, "share", "machines"))
@@ -169,12 +164,12 @@ _FILENAME = re.compile(r"<filename>\s*(.*?)\s*</filename>", re.S)
 def xml_filenames(path: str) -> list[str]:
     """The <filename> texts of a machine config.
 
-    Deliberately textual rather than `xml.etree`: the config
-    `tools/install-repack-machine.py` writes has (had) a literal `--` inside an
-    XML comment, which is illegal and makes ElementTree refuse the WHOLE file.
-    openMSX's own parser tolerates it. A preflight that cannot read a config it
-    is meant to vouch for is a guard that fails open, so comments are stripped
-    and the elements read directly."""
+    Textual rather than `xml.etree`: the config
+    `tools/install-repack-machine.py` writes can carry a literal `--` inside an
+    XML comment, which is illegal and makes ElementTree refuse the whole file,
+    though openMSX's parser tolerates it. A guard that cannot read the config it
+    vouches for fails open, so comments are stripped and the elements read
+    directly."""
     with open(path, "r", errors="replace") as f:
         text = f.read()
     return [m.strip() for m in _FILENAME.findall(_COMMENT.sub("", text))]
@@ -184,34 +179,31 @@ def xml_filenames(path: str) -> list[str]:
 
 def _make_q(rel: str) -> int:
     """`make -q <rel>` in the repo root: 0 = up to date, 1 = out of date, 2 = make
-    cannot judge it, -1 = make could not be run at all. Runs no recipe (measured
-    at 11-17 ms). Memoised per process, so a batched matrix pays once."""
+    cannot judge it, -1 = make could not be run. Runs no recipe (measured at
+    11-17 ms). Memoised per process."""
     if rel not in _mkq:
         try:
             p = subprocess.run(["make", "-q", rel], cwd=REPO,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             _mkq[rel] = p.returncode
         except BaseException:
-            # 🔴 FAIL CLOSED, AND CATCH EVERYTHING TO DO IT. This was `except
-            # OSError` and the E-matrix harness proved that too narrow: its test
-            # double replaced `subprocess.Popen` globally, `subprocess.run` uses
-            # that same global internally, and the harness exception escaped
-            # `preflight` -- THROWING AWAY AN ALREADY-ACCUMULATED `MISSING` FAULT
-            # and letting a machine with no ROM behind it through. A guard that
-            # cannot judge must say so, never fall silent.
+            # Fail closed, catching everything: a test double that replaces
+            # `subprocess.Popen` globally also breaks `subprocess.run`, and an
+            # exception escaping `preflight` would discard an accumulated MISSING
+            # fault and let a machine with no ROM through. A guard that cannot
+            # judge must say so, not pass.
             _mkq[rel] = -1
     return _mkq[rel]
 
 
 def check_file(path: str) -> tuple[str, str] | None:
     """Run the checks on one build product. Returns (REASON, detail) or None
-    when the file is sound. See the module docstring on why there is no third,
-    mtime-race check: it was built, knifed, and found to be unbuildable."""
+    when the file is sound. There is no mtime-race check; see the module
+    docstring."""
     if not os.path.isfile(path):
         return ("MISSING", "the machine points at a file that does not exist")
     if not _under(path, [os.path.realpath(BUILD)]):
-        # Another checkout's build/ (a worktree control run left behind). It
-        # exists, which is all this Makefile can honestly say about it.
+        # Another checkout's build/: existence is all this Makefile can vouch for.
         return None
     rel = os.path.relpath(os.path.realpath(path), REPO)
     rc = _make_q(rel)
@@ -260,8 +252,7 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
     """Refuse (SystemExit 2) unless `machine` resolves to a config whose repo-built
     ROMs all exist and are up to date, and every path in `files` exists.
 
-    Idempotent and memoised per machine per process: a batched matrix pays for
-    this once, and a boot-per-case run pays for it once too."""
+    Idempotent and memoised per machine per process."""
     global _hatch_warned
     if os.environ.get("ZEROBAS_PREFLIGHT", "").lower() in ("off", "0", "no"):
         if not _hatch_warned:
@@ -277,7 +268,7 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
             faults.append(("MISSING", os.path.relpath(p, REPO)
                            if p.startswith(REPO) else p,
                            "argv names a cartridge/disk image that does not exist"))
-    if faults:                          # report these even for a cached machine
+    if faults:                          # reported even for a cached machine
         _fail(machine, machine_xml(machine), faults)
 
     if machine in _checked:
@@ -291,9 +282,9 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
     omsx_dirs = _omsx_dirs()
     for fn in xml_filenames(xml):
         if not os.path.isabs(fn):
-            continue                    # openMSX resolves it via systemroms/sha1
+            continue                    # resolved by openMSX via systemroms/sha1
         if _under(fn, omsx_dirs):
-            continue                    # the user's own ROM set, not ours to judge
+            continue                    # user's own ROM set
         verdict = check_file(fn)
         if verdict:
             reason, detail = verdict
@@ -306,44 +297,36 @@ def preflight(machine: str, *, files: list[str] = ()) -> None:
 
 def guarded(cmd):
     """`subprocess.Popen(omsx_preflight.guarded(cmd), ...)` -- preflight the argv
-    and hand it straight back. THE call every launch site in this tree makes.
+    and hand it straight back. Every launch site in this tree calls it.
 
-    It WRAPS the argument rather than sitting on the line above it so that the
-    guard cannot be aimed at anything other than the list actually being spawned.
-    A separate `guard_cmd(cmd)` statement is one careless edit away from guarding
-    a variable the spawn no longer uses -- a guard filtered away from its own
-    subject, which is the failure mode this whole module is built against.
-   Wrapping makes that unexpressible, and it
-    is what tools/check_probe_preflight.py looks for.
+    It wraps the argument rather than sitting on the line above so the guard
+    cannot be aimed at anything other than the list actually spawned: a separate
+    `guard_cmd(cmd)` statement is one edit from guarding a variable the spawn no
+    longer uses. tools/check_probe_preflight.py looks for the wrapping.
 
-    🔴 D-AUTORUN (2026-10-11): IT ALSO KEEPS openMSX FROM ACTING ON ITS OWN
-    (`isolate`), two ways, both measured (scratchpad/noautorun_diag.out):
-      * every launch gets `set save_settings_on_exit false`. openMSX SAVES ITS
-        SETTINGS ON EXIT, so any `set` a probe made landed in the user's own
-        ~/.openMSX/share/settings.xml -- a diagnosis wrote `autoruncassettes
-        false` there on 2026-10-11, and `sound_driver null` is there from
-        earlier runs. A test run must not reconfigure the user's emulator.
-      * every launch gets the AUTORUN BREAKPOINT removed (UNARM_HOOK). openMSX
-        types the load command by itself (H.READ arms a breakpoint on H.MAIN,
-        which types it) whenever `autoruncassettes` is on -- its default.
-        zerobas called neither hook until D-AUTORUN, so it was inert there; the
-        fix made it live and eight cassette suites went red with `RUN"CAS:"`
-        typed at boot. `set autoruncassettes off` as a `-command` does NOT stop
-        it in this openMSX, before `-cassetteplayer` or not (variant B; the
-        msgexact doc's rule): the commands run after the insertion has armed
-        the breakpoint. Removing `::openmsx::auto_run_bp` does (variants C, D),
-        and changes no setting. ~40 sites insert a tape from TCL, after
-        startup (lnblank-say's prologue autoran with only an argv un-arm), so
-        the hook is an execution TRACE on `cassetteplayer` plus one direct
-        un-arm -- `-script` runs BEFORE the `-command`s, so an early scripted
-        insertion is cleared by the direct call and a later one by the trace
-        (scratchpad/noautorun_diag2.out, variants G H I J). A launch that WANTS
-        autorun (the autorun gate) removes the trace and inserts from an
-        `after`, as variant J does."""
+    It also keeps openMSX from acting on its own (`isolate`), in two ways, both
+    measured (scratchpad/noautorun_diag.out):
+      * every launch gets `set save_settings_on_exit false`. openMSX saves its
+        settings on exit, so any `set` a probe made would land in the user's own
+        ~/.openMSX/share/settings.xml. A test run must not reconfigure the
+        user's emulator.
+      * every launch gets the autorun breakpoint removed (UNARM_HOOK). With
+        `autoruncassettes` on (the default) openMSX types the load command by
+        itself (H.READ arms a breakpoint on H.MAIN, which types it), so cassette
+        suites saw `RUN"CAS:"` typed at boot. `set autoruncassettes off` as a
+        `-command` does not stop it in this openMSX, before `-cassetteplayer`
+        or not: the commands run after the insertion has armed the breakpoint.
+        Removing `::openmsx::auto_run_bp` does, and changes no setting. About 40
+        sites insert a tape from TCL after startup, so the hook is an execution
+        trace on `cassetteplayer` plus one direct un-arm: `-script` runs before
+        the `-command`s, so an early scripted insertion is cleared by the direct
+        call and a later one by the trace (scratchpad/noautorun_diag2.out). A
+        launch that wants autorun (the autorun gate) removes the trace and
+        inserts from an `after`."""
     cmd = isolate(cmd)
     guard_cmd(cmd)
-    # ⏱ B4 (2026-11-25): with ZEROBAS_EMU_SLOTS=N, every emulator holds one of N host-wide slots while it runs
-    # (probes/lib/emu_slot.py: flock + exec, same pid). Unset: the argv is unchanged.
+    # With ZEROBAS_EMU_SLOTS=N every emulator holds one of N host-wide slots while
+    # it runs (probes/lib/emu_slot.py: flock + exec, same pid). Unset: argv unchanged.
     if os.environ.get("ZEROBAS_EMU_SLOTS") and cmd and "openmsx" in os.path.basename(str(cmd[0])).lower():
         cmd = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "emu_slot.py"), *cmd]
     return cmd
@@ -355,11 +338,11 @@ UNARM_HOOK = ("proc ::__zb_unarm {args} { if {[info exists ::openmsx::auto_run_b
               "catch {trace add execution cassetteplayer leave ::__zb_unarm}; ::__zb_unarm")
 
 # openMSX 22.0's tape autorun types nothing: its `auto_run_cb`, defined inside
-# `namespace eval ::openmsx`, sets `openmsx::auto_run_bp` -- RELATIVE, so it
-# resolves to ::openmsx::openmsx (stderr: "parent namespace doesn't exist") and the
-# next hit dies reading the unset id. A harness that WANTS autorun puts this right
-# after its `cassetteplayer insert` (which is what (re)defines the proc): the same
-# body with the name qualified. Harmless on a build without the defect.
+# `namespace eval ::openmsx`, sets `openmsx::auto_run_bp` relative, so it resolves
+# to ::openmsx::openmsx (stderr: "parent namespace doesn't exist") and the next
+# hit dies reading the unset id. A harness that wants autorun puts this right
+# after its `cassetteplayer insert` (which redefines the proc): the same body
+# with the name qualified. Harmless on a build without the defect.
 AUTORUN_FIX = (
     "proc ::openmsx::auto_run_cb {args} {\n"
     "  debug remove_bp $::openmsx::auto_run_bp; unset ::openmsx::auto_run_bp\n"
@@ -369,16 +352,19 @@ AUTORUN_FIX = (
     "  set ::openmsx::auto_run_bp [debug set_bp 0xFF0C 1 \"::openmsx::auto_run_cb $next\"]\n"
     "}")
 
-# 🔴 D-NODISKHIMEM (Joost 2026-12-02: "Harness first, then fix"): a disk machine switched on with its drive EMPTY
-# stops at the disk ROM's DATE PROMPT -- the CF-3300 and the VG-8020 + NMS 1200 both do, and zerobas will (the
-# item's two-line fix). ~93 runners boot zerobas's DISK machine with no `-diska` and type BASIC at once; on such
-# a launch the harness answers the prompt itself: it reads the screen (the name table, VRAM -- never a ROM byte)
-# every 0.1 emulated s until "Enter date" shows, types ONE Enter (both references accept a bare Enter: the date
-# stays), and stops -- or gives up after 60 s, so a machine that never asks costs nothing but the polls. Only
-# OUR disk-ROM machines (a reference's prompt is the runner's own business), only with no `-diska` (a runner
-# that mounts a disk already answers the prompt a disk brings), and not when ZEROBAS_DATE_PROMPT=keep (a probe
-# that wants to SEE the prompt, e.g. scratchpad/nodiskhimem_probe.py). A `reset` re-arms it (an execution trace, as
-# UNARM_HOOK's): the machine boots again, with the drive still empty, and asks again (resetboot-acceptance).
+# A disk machine switched on with its drive empty stops at the disk ROM's date
+# prompt (the CF-3300 and the VG-8020 + NMS 1200 both do). About 93 runners boot
+# our disk machine with no `-diska` and type BASIC at once, so on such a launch
+# the harness answers the prompt itself: it reads the screen (the name table in
+# VRAM, never a ROM byte) every 0.1 emulated s until "Enter date" shows, types one
+# Enter (both references accept a bare Enter: the date stays), and stops, or
+# gives up after 60 s so a machine that never asks costs only the polls. Applies
+# only to our disk-ROM machines (a reference's prompt is the runner's business),
+# only with no `-diska` (a runner that mounts a disk already answers the prompt a
+# disk brings), and not when ZEROBAS_DATE_PROMPT=keep (a probe that wants to see
+# the prompt, e.g. scratchpad/nodiskhimem_probe.py). A `reset` re-arms it (an
+# execution trace, as UNARM_HOOK's): the machine boots again with the drive still
+# empty and asks again (resetboot-acceptance).
 DATE_ANSWER_MACHINES = ("C-BIOS_MSX1_EU_REPACK_DISK", "National_CF-3300_ZEROBASDISK")
 DATE_ANSWER = (
     "proc ::__zb_dateans {n} { if {$n <= 0} return; "
@@ -396,9 +382,9 @@ def _wants_date_answer(machine: str, has_diska: bool) -> bool:
 
 
 def isolate(cmd):
-    """`cmd` with NO_SAVE and UNARM_HOOK added to every openMSX launch (one naming
-    -machine), as `-command`s ahead of `-machine`. A list stays a list (a new
-    one), a shell string a string; anything else is returned untouched."""
+    """`cmd` with NO_SAVE and UNARM_HOOK added as `-command`s ahead of `-machine`
+    on every openMSX launch (one naming -machine). A list stays a (new) list, a
+    shell string a string; anything else is returned untouched."""
     if isinstance(cmd, str):
         if "-machine" not in cmd:
             return cmd
@@ -464,9 +450,8 @@ def _selftest() -> int:
 def guard_cmd(cmd) -> None:
     """Preflight an about-to-be-spawned argv. A no-op unless it carries `-machine`.
 
-    THIS is what every launch site calls, so it must not care what the argv looks
-    like otherwise: `cmd` may be a list or a shell string, and argv[0] may be any
-    of the four ways this tree spells the openMSX binary."""
+    `cmd` may be a list or a shell string, and argv[0] may be any of the four
+    ways this tree spells the openMSX binary."""
     if isinstance(cmd, str):
         m = re.search(r"-machine\s+(\S+)", cmd)
         if not m:
@@ -478,7 +463,7 @@ def guard_cmd(cmd) -> None:
         return
     i = argv.index("-machine")
     if i + 1 >= len(argv):
-        return                          # malformed; openMSX will complain itself
+        return                          # malformed; openMSX complains itself
     files = [argv[j + 1] for j, a in enumerate(argv)
              if a in FILE_OPTS and j + 1 < len(argv)]
     preflight(argv[i + 1], files=files)

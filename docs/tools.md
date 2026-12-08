@@ -149,7 +149,7 @@ The shared modules in `probes/lib/`. A new probe or knife imports these instead 
 - [omsx_preflight.py](../probes/lib/omsx_preflight.py) -- Refuse to measure a machine whose ROMs are missing or stale. *imported by 127 files: probes/disk 68, probes/basic 38, tools 9, probes/lib 5 +3 more directories*
 - [omsx_repl.py](../probes/lib/omsx_repl.py) -- Typing-free REPL driver for the differential acceptance probes. *imported by 227 files: probes/basic 163, probes/disk 40, probes/basic/spec 7, tools 6 +4 more directories*
 - [omsx_run.py](../probes/lib/omsx_run.py) -- Drive openMSX headlessly and capture machine state to a file. *imported by 28 files: probes/basic 20, probes/lib 3, probes/tape 3, probes/programs 2*
-- [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle sleep for the life of THIS process. *imported by 2 files: probes/lib 1, tools 1*
+- [probe_awake.py](../probes/lib/probe_awake.py) -- Hold off macOS idle and system sleep for the life of this process. *imported by 2 files: probes/lib 1, tools 1*
 - [probe_cart.py](../probes/lib/probe_cart.py) -- Mint a tiny, self-authored MSX cartridge for the openMSX harness. *imported by nothing*
 - [probe_refcache.py](../probes/lib/probe_refcache.py) -- Cache of the raw capture of a `run_cases` call, so a repeat is served from disk. *make `refcache-check`; imported by 30 files: probes/basic 23, probes/disk 3, probes/lib 2, probes/programs 2*
 - [probe_report.py](../probes/lib/probe_report.py) -- The ONE report-row grammar this tree prints, and its parser. *imported by 32 files: probes/basic 29, probes/disk 1, tests 1, tools 1*

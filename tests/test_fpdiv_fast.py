@@ -1,40 +1,40 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: D-DIVPACK (2026-10-20) -- fp_div over PACKED BCD, on the host Z80,
-as a DIFFERENTIAL against the unpacked-digit fp_div it replaced.
+"""Unit test: fp_div over packed BCD, on the host Z80, as a differential against
+the unpacked-digit fp_div it replaced.
 
-The slice changes HOW the quotient digits are found (basic/float-arith.asm
+The change alters how the quotient digits are found (basic/float-arith.asm
 fp_div: packed remainder/divisor, DAA subtraction over the divisor's own span, a
 one-digit-divisor binary shortcut) and must change nothing a caller can see:
 
   V1  fp_div called directly, OLD image vs NEW image, on the same RAM: FAC (8),
-      FACTYP, FPERR, ARGA (18), ARGB (18), registers A/F/BC/DE/HL, and EVERY RAM
-      byte in $8000-$FFFF except the stack band and fp_div's own scratch (DIVREM,
-      DIVPAD and four single cells the old code wrote and nobody reads after it --
-      DEAD below, each named) -- and the new one must leave the tails of those
-      blocks (DIVPAD+8..14, home of the tokeniser / fp_mul / combine guests, and
-      DIVREM+12..14) exactly as it found them. The corpus: hand cases (the timing rows, exact vs
-      repeating, x/x, x/1, 1/x, negatives, 0/x, x/0, 0/0, FPERR already set),
-      every pair of digit counts 1..14 x 1..14, int/single/double-shaped operands,
-      the exponent walls (pre-check 62/63/64 and -62/-63/-64, the a<b shift, a
-      rounding carry that crosses 63), unnormalised mantissas and a nonzero guard
-      digit in the inputs (both outside what any producer makes; both identical),
-      and a seeded random corpus (FPDIV_RANDOM, default 1000; FPDIV_FULL=1 runs
-      200000 across all cores).
+      FACTYP, FPERR, ARGA (18), ARGB (18), registers A/F/BC/DE/HL, and every RAM
+      byte in $8000-$FFFF except the stack band and the cells the old code wrote
+      as scratch and nobody reads after (dead_set, each named). The new one must
+      also leave the tails of DIVPAD+8..14 (home of the tokeniser / fp_mul /
+      combine guests) and DIVREM+12..14 exactly as it found them. Corpus: hand
+      cases (the timing rows, exact vs repeating, x/x, x/1, 1/x, negatives, 0/x,
+      x/0, 0/0, FPERR already set), every pair of digit counts 1..14 x 1..14,
+      int/single/double-shaped operands, the exponent walls (pre-check 62/63/64
+      and -62/-63/-64, the a<b shift, a rounding carry that crosses 63),
+      unnormalised mantissas and a nonzero guard digit in the inputs (both
+      outside what any producer makes; both identical), and a seeded random
+      corpus (FPDIV_RANDOM, default 1000; FPDIV_FULL=1 runs 200000 across all
+      cores).
   V2  the same, end to end through eval(): `X/Y` for every int/single/double
       pairing (token literals, negatives in parentheses), and SQR / EXP / LOG /
       ATN / `^` -- the sub-ROM math tenants that call fp_div (SIN / COS / TAN
-      left the comparison with D-TANBIG, their reduction changed on purpose) --
-      compared on FAC, FACTYP, FPERR, DE and the same RAM window.
+      are not compared: their reduction changed on purpose) -- compared on FAC,
+      FACTYP, FPERR, DE and the same RAM window.
   V3  the new quotient is the true quotient: for normalised inputs the decoded
       FAC equals the exact quotient truncated to 15 digits and rounded half-up
       (an oracle independent of both images).
   K   knives: a difference planted on the new side only (DE, a FAC byte, an ARGA
       byte, a guest cell) must be reported, or the differential is blind.
   V4  T-states (host-counted, M1 waits included, sub-ROM tenant steps included)
-      for the rows the item names, before and after; the new must be cheaper.
+      for the named rows, before and after; the new must be cheaper.
 
-The OLD image is assembled from git (BASE_SHA, the tree before D-DIVPACK), main
+The OLD image is assembled from git (BASE_SHA, the tree before the change), main
 and sub-ROM both; FPDIV_OLD_DIR may name an already-extracted old tree instead.
 No openMSX anywhere.
 """
@@ -62,7 +62,7 @@ from test_paintcell import _timing  # noqa: E402
 
 getcontext().prec = 60
 
-BASE_SHA = "1f6e53a3"          # the tree before D-DIVPACK
+BASE_SHA = "1f6e53a3"          # the tree before the change
 BASE = 0x2781
 NEW_ROM, NEW_SYM = tp("zb_fpdiv_new.rom"), tp("zb_fpdiv_new.sym")
 OLD_DIR = tp("zb_fpdiv_old")
@@ -94,7 +94,7 @@ def build():
 
 
 def machines():
-    """(old, new). Each carries the sub-ROM of ITS OWN tree: the sub-ROM's math
+    """(old, new). Each carries the sub-ROM of its own tree: the sub-ROM's math
     tenants reach fp_div through sub/basic-resident-abi.inc, whose address moved."""
     with open(OLD_SUB, "rb") as fh:
         old_sub = fh.read()
@@ -103,7 +103,7 @@ def machines():
     old = Machine(OLD_ROM, OLD_SYM, BASE)
     msxtest._SUB_CACHE.clear()                 # the new one assembles the tree's
     new = Machine(NEW_ROM, NEW_SYM, BASE)
-    new.trap_raise_now()   # D-DEFERRSTUDY: routines are called, not run (msxtest)
+    new.trap_raise_now()   # routines are called, not run (msxtest)
     return old, new
 
 
@@ -161,33 +161,30 @@ def int_rec(n):
 
 
 # --- one comparison ---------------------------------------------------------------
-# DEAD: cells the OLD fp_div wrote as its own scratch and that nobody reads after
-# it (every reader writes them first -- grep FP_LHSVAL / FP_SHIFTAMT / MUL_CARRY /
-# FP_RSIGN): the new fp_div does not write them, so they keep what they held.
+# Dead cells: scratch the old fp_div wrote and nobody reads after it (every reader
+# writes them first -- grep FP_LHSVAL / FP_SHIFTAMT / MUL_CARRY / FP_RSIGN). The
+# new fp_div does not write them, so they keep what they held.
 def dead_set(sym):
     d = set(range(sym["DIVREM"], sym["DIVREM"] + 15))
     d |= set(range(sym["DIVPAD"], sym["DIVPAD"] + 15))
     for k in ("FP_LHSVAL", "FP_SHIFTAMT", "MUL_CARRY", "FP_RSIGN"):
         d.add(sym[k])
-    # WIDIG: widen_uint_to's digit buffer, which it no longer writes since
-    # D-REREAD batch 2 (2026-10-31: the digits ride the stack) -- the OLD image's
-    # int widening fills it, the new one leaves it as it was.
+    # WIDIG: widen_uint_to's digit buffer; the new image keeps the digits on the
+    # stack, the old one's int widening fills it.
     d |= set(range(sym["WIDIG"], sym["WIDIG"] + 5))
-    # fp_mul's old scratch cells: D-REREAD batch 5 (2026-10-31) keeps its state in
-    # registers (digit_mul inlined), so the new image no longer writes them; the
-    # old one's SQR / EXP / LOG / SIN do. Every value stays identical.
+    # fp_mul's scratch cells: the new image keeps that state in registers
+    # (digit_mul inlined); the old one's SQR / EXP / LOG / SIN write them.
     for k in ("MUL_ADIG", "MUL_CARRY", "MUL_I"):
         d.add(sym[k])
     d |= set(range(sym["MUL_PP"], sym["MUL_PP"] + 2))
-    # pop_lhs_and_probe's caller-return stash: D-REREAD batch 6 (2026-10-31) carries
-    # that address down the frame in HL instead, so PLF_RA2 is no longer written.
+    # pop_lhs_and_probe's caller-return stash: the new image carries that address
+    # down the frame in HL, so PLF_RA2 is not written.
     d |= set(range(sym["PLF_RA2"], sym["PLF_RA2"] + 2))
     # CVT (= ARGB) and WSRC: domain_convert_core's own unpack target and source
     # pointer. fp_div and every tenant end in fac_dbl_int16, whose conversion
-    # always overwrote both, so ARGB here was only ever the quotient a second time
-    # (FAC already holds it). D-TRAPCOST (2026-11-05) reads a 1..4-digit integer
-    # part straight from FAC's packed bytes and writes neither; every reader of
-    # ARGB widens an operand into it first.
+    # overwrites both with the quotient a second time (FAC already holds it); the
+    # new image reads a 1..4-digit integer part straight from FAC's packed bytes
+    # and writes neither. Every reader of ARGB widens an operand into it first.
     d |= set(range(sym["CVT"], sym["CVT"] + 18))
     d |= set(range(sym["WSRC"], sym["WSRC"] + 2))
     return d
@@ -199,8 +196,8 @@ class Pair:
         assert self.old.sym["DIVREM"] == self.new.sym["DIVREM"]
         self.dead = dead_set(self.new.sym)
         # HORNER_PTR is left pointing into a sub-ROM coefficient table, so it moves
-        # with the sub ROM's layout (D-GCDI's `ei` in math_wrap shifted it 1 byte);
-        # both readers, fp_atan and fp_log, write it before they read it.
+        # with the sub ROM's layout; both readers, fp_atan and fp_log, write it
+        # before they read it.
         self.dead |= {self.new.sym["HORNER_PTR"], self.new.sym["HORNER_PTR"] + 1}
         self.s = self.new.sym
         self.untouched = (list(range(self.s["DIVPAD"] + 8, self.s["DIVPAD"] + 15))
@@ -220,7 +217,7 @@ class Pair:
         return None if i < 0 else (labs[i][1], addr - labs[i][0])
 
     def _same_code_ref(self, a):
-        """A cell that holds a RETURN ADDRESS into the image (pop_lhs_and_probe's
+        """A cell that holds a return address into the image (pop_lhs_and_probe's
         PLF_RA, say) differs between two images whose code moved: equal iff both
         words name the same label + offset."""
         for base in (a - 1, a):
@@ -251,10 +248,9 @@ class Pair:
         lo, hi = STACK_BAND
         if a[0x8000:lo] == b[0x8000:lo] and a[hi:] == b[hi:]:
             return []
-        # TXTCEIL is LAYOUT, not output: msxtest seeds it with each tree's own TXTMAX,
-        # and TXTMAX moved after the old tree (D-BOOTKEYS CTRL RAM, 2026-10-27).
-        # And the CELL moved after it too (D-BOOTCELLS step 3, CONLO -> $FAFB), so each
-        # tree's own TXTCEIL is masked.
+        # TXTCEIL is layout, not output: msxtest seeds it with each tree's own
+        # TXTMAX, and both TXTMAX and the cell itself moved after the old tree, so
+        # each tree's own TXTCEIL is masked.
         lay = {m.sym["TXTCEIL"] + k for m in (self.old, self.new) for k in (0, 1)}
         return [i for i in list(range(0x8000, lo)) + list(range(hi, 0x10000))
                 if a[i] != b[i] and i not in lay]
@@ -272,9 +268,8 @@ class Pair:
             if regs:
                 # DE only: fp_div's contract is "Clobbers A, B, C, D, E, H, L"
                 # and DE is the one register a caller reads (the int result of a
-                # following flt_to_int16). D-REREAD batch 4 (2026-10-31) rewrote
-                # domain_convert_core's exits: identical values, different dead
-                # A / F / BC / HL.
+                # following flt_to_int16). The two images' domain_convert_core exits
+                # return identical values but leave different dead A / F / BC / HL.
                 st["regs"] = (cpu.de,)
             out.append((st, _T["t"]))
         (so, to), (sn, tn) = out
@@ -285,22 +280,22 @@ class Pair:
         self.seen_code |= set(code)
         live = [a for a in live if a not in code]
         if regs:
-            # fp_div ALONE: the new one must not write the old blocks' tails at
+            # fp_div alone: the new one must not write the old blocks' tails at
             # all -- DIVPAD+8..14 hosts the tokeniser / fp_mul / combine guests
             # (TKPOS.., MUL_I, MUL_PP, FP_OPMODE) and DIVREM+12..14 is spare. That
-            # is what makes "dead" above a SUBSET claim, not a hope.
+            # makes the dead set a subset claim.
             live += [a for a in self.untouched
                      if self.new.mem[a] != self._junk[a - JUNK[0]]]
         if so.get("FPERR") and so.get("FPERR") == sn.get("FPERR"):
-            # D-DEFERRSTUDY family 1 (2026-10-27): the SAME fault on both sides, but
-            # the new image RAISES it at once -- it leaves VALTYP as the VG-8020 does
-            # (scratchpad/herro_run2.out) and returns no DE. Those two are the change
-            # itself; FAC and FPERR must still agree.
+            # The same fault on both sides, but the new image raises it at once:
+            # it leaves VALTYP as the VG-8020 does (scratchpad/herro_run2.out) and
+            # returns no DE. Those two are the change itself; FAC and FPERR must
+            # still agree.
             so = {k: v for k, v in so.items() if k not in ("FACTYP", "DE")}
             sn = {k: v for k, v in sn.items() if k not in ("FACTYP", "DE")}
             live = [x for x in live if x != self.new.sym["FACTYP"]]
-            # ...and the float scratch: family 4 (2026-10-28) raises an overflow found in
-            # a math tenant BEFORE fac_dbl_int16 ran over it, so ARGB keeps what it held
+            # ...and the float scratch: an overflow found in a math tenant is
+            # raised before fac_dbl_int16 runs over it, so ARGB keeps what it held
             live = [x for x in live if not JUNK[0] <= x < JUNK[1]]
         ok = so == sn and not live
         detail = "" if ok else (f"old={so} new={sn} live RAM diffs="
@@ -408,7 +403,7 @@ def edge_cases(r):
         for i in range(r.randint(0, 2)):
             a[2][i] = 0
         if r.random() < 0.7:
-            b[2][0] = 0                         # (two would make the OLD loop crawl)
+            b[2][0] = 0                         # (two would make the old loop crawl)
         if any(b[2][:14]):
             c.append((a, b, 0))
     return c
@@ -536,10 +531,10 @@ def eval_corpus(r, per_div, per_fn):
             kind = r.choice(["single", "double"])
             if kind == "single":
                 x = (x[0], x[1], x[2][:6] + [0] * 9)
-            # D-TANBIG (2026-11-04) changed the SIN/COS/TAN tenants ON PURPOSE (the
-            # reference's reduction), so the OLD image is no oracle for them: the
-            # draws are kept so ATN / ^ see the same inputs, the rows are not
-            # compared. fp_div through a tenant stays covered by SQR/EXP/LOG/ATN/^.
+            # The SIN/COS/TAN tenants changed on purpose (the reference's
+            # reduction), so the old image is no oracle for them: the draws are
+            # kept so ATN / ^ see the same inputs, the rows are not compared.
+            # fp_div through a tenant stays covered by SQR/EXP/LOG/ATN/^.
             if name in ("SIN", "COS", "TAN"):
                 continue
             out.append((name, bytes([0xFF, tok]) + b"(" + lit(x, kind) + b")"))
@@ -567,16 +562,15 @@ def run():
             print(f"      {b}")
 
     # ---------------------------------------------------------------- V1 + V3
-    # ---------------------------------------------------------------- K: the
-    # comparator can FAIL. Each knife plants one difference on the NEW side only
-    # (a register, a result byte, an operand byte, a guest cell fp_div must not
-    # touch) and must be reported; a differential that cannot see them proves
-    # nothing.
+    # ---------------------------------------------------------------- K
+    # Each knife plants one difference on the new side only (a register, a result
+    # byte, an operand byte, a guest cell fp_div must not touch) and must be
+    # reported; a differential that cannot see them proves nothing.
     print("# --- K: knives -- a planted difference is reported ---")
     s0 = pair.s
     knives = [("register E", lambda m: setattr(m.cpu, "e", m.cpu.e ^ 1)),
               ("FAC+7", lambda m: m.poke(s0["FAC"] + 7, m.peek(s0["FAC"] + 7)[0] ^ 1)),
-              # ARGB is DEAD after the conversion (dead_set); ARGA is still compared
+              # ARGB is dead after the conversion (dead_set); ARGA is still compared
               ("ARGA+9", lambda m: m.poke(s0["ARGA"] + 9, m.peek(s0["ARGA"] + 9)[0] ^ 1)),
               ("DIVPAD+14 (FP_OPMODE)", lambda m: m.poke(s0["DIVPAD"] + 14,
                                                          m.peek(s0["DIVPAD"] + 14)[0] ^ 1))]

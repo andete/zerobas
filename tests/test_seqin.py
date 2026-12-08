@@ -2,12 +2,11 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: disk.rom's INPUT-channel reader (hk_chin, H_CHIN $FE8A) -- no emulator.
 
-🏗️ S10.C (D-ROMSIZE, 2026-10-15) moved the INPUT side of disk files into disk.rom:
-the channel is an MSX-DOS FCB in its engine row (RS = 1, the random record the
-byte offset past what has been loaded), its read-ahead the channel block's 256 B
+The channel is an MSX-DOS FCB in its engine row (RS = 1, the random record the
+byte offset past what has been loaded); its read-ahead is the channel block's 256 B
 record (+9, the position at +6), refilled through RDBLK's own k47b2_seek /
-k47b2_nextbyte. The text rules moved with it from the sub-ROM's seqio tenant,
-where the CF-3300 measured them (scratchpad/ipe_run*.out, inpnum_run2/3.out):
+k47b2_nextbyte. The text rules were measured on the CF-3300
+(scratchpad/ipe_run*.out, inpnum_run2/3.out):
 
   R1  Ctrl-Z ($1A) is a SOFT end, never consumed; EOF() is -1 when it is next;
   R2  INPUT# / LINE INPUT# swallow the LF after a CR -- INPUT$ (FCH_RDMODE 2)
@@ -15,24 +14,22 @@ where the CF-3300 measured them (scratchpad/ipe_run*.out, inpnum_run2/3.out):
   numeric INPUT # item: leading blanks / CR / LF skipped, the item ends at a
       blank, comma or CR, then blanks are eaten and ONE comma, or ONE CR with
       its LF -- any other byte is the NEXT item's and stays.
-      🔁 D-FOREIGNCHAN move 1 (2026-12-03): the item is MAIN's (basic/vars.asm
-      ni_numitem, one parser for every device, as MS-BASIC); disk.rom answers it
-      with op 1 (the next byte RAW) and op 2 (the peek). Its rows below run the
-      real ni_numitem in a main-ROM Machine (MainParser) whose din_call is trapped
-      into this rig's ops -- both sides real Z80 code across the refill.
+      The item is main's (basic/vars.asm ni_numitem, one parser for every device);
+      disk.rom answers it with op 1 (the next byte RAW) and op 2 (the peek). Its
+      rows run the real ni_numitem in a main-ROM Machine (MainParser) whose
+      din_call is trapped into this rig's ops, so both sides are real Z80 code
+      across the refill.
 
-🎯 WHY A HOST TEST. The rows that can break are the ones at a RECORD BOUNDARY,
+Why a host test: the rows that can break are the ones at a record boundary,
 and a BASIC-level round trip rarely puts a CR, an LF or a numeric item exactly
 there: a CR as byte 255 with its LF as byte 256 (the peek after the CR is what
 refills), a number straddling 255/256, a file that is an exact multiple of 256
 (the refill that must NOT happen at the end), and a read that fails mid-file
-(D-LINEJECT: the code must be pending, not swallowed as an end). The disk is a
-Python model laid down by OFFSET, never by the ROM, so a mis-placed byte or a
-lost one is visible.
+(the code must be pending, not swallowed as an end). The disk is a Python model
+laid down by offset, never by the ROM, so a mis-placed or lost byte is visible.
 
-🏗️ S10.E (2026-10-19) added ops 6 LOF / 8 LOC to the same cell: a pure read of
-the live channel's FCB row (+16..19 / +33..35) in DE:HL, for every disk mode --
-they replace main's LOF / LOC mirror. Their rows are at the end.
+Ops 6 LOF / 8 LOC are a pure read of the live channel's FCB row (+16..19 /
++33..35) in DE:HL, for every disk mode. Their rows are at the end.
 
 read_sector serves the model (contiguous chain: fat_next_cluster is cluster + 1);
 everything between -- hk_chin, din_peek / din_take / din_fill, k47b2_seek,
@@ -103,8 +100,8 @@ class MainParser:
 
 
 def row_addr(s, ch=CHAN):
-    """dout_row's arithmetic (D-COPYSLOW step 1b: the CF-3300's 37 B FCB slots from the disk claim + 62), with the
-    rig's claim cells as the plain boot leaves them -- CLAIM_D = GETWRK_AREA (no foreign claim), DRVCNT = 2."""
+    """dout_row's arithmetic (the CF-3300's 37 B FCB slots from the disk claim + 62), with the rig's
+    claim cells as the plain boot leaves them -- CLAIM_D = GETWRK_AREA (no foreign claim), DRVCNT = 2."""
     return s["DISK_HIMEM"] + 62 + 37 * (ch - 1)
 
 
@@ -129,8 +126,7 @@ class Rig:
         self.fail_at = fail_at          # a sector whose read fails (70)
         m.poke(s["FAT_SECPERCLUS"], SPC)
         m.poke_w(s["FAT_FIRSTDATA"], FIRSTDATA)
-        m.poke(s["IMG_ST"], 1)          # D-COPYSLOW step 3 S2: drive A's image valid, as a mount left it --
-                                        # mnt_if mounts again (k47b2_at) when it is not
+        m.poke(s["IMG_ST"], 1)          # drive A's image valid, as a mount left it (else mnt_if remounts)
         m.poke(s["FCH_ACTIVE"], CHAN)
         m.poke(s["FCH_MODES"] + CHAN, mode)
         m.poke(s["FCH_RDMODE"], 1)      # LINE INPUT #: the line rule
@@ -142,11 +138,11 @@ class Rig:
         m.poke(row + 14, 1)                                  # RS = 1
         m.poke(row + 16, len(data).to_bytes(4, "little"))    # the size
         m.poke_w(row + 26, FIRST)                            # the first cluster
-        m.poke_w(s["FILTAB"], 0xBF00)         # D-COPYSLOW step 1a: the block from FILTAB's table, as BASIC fills it
+        m.poke_w(s["FILTAB"], 0xBF00)         # the block from FILTAB's table, as BASIC fills it
         m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
         m.poke(BLOCK, bytes(265))
-        # D-COPYSLOW step 1a slice 4: hk_finp's state before its read-ahead -- +3 = 0 (nothing held), +6 = 255 (at the
-        # last index, so the first fetch fills); +6 is the INDEX of the last byte fetched now, not a count
+        # hk_finp's state before its read-ahead: +3 = 0 (nothing held), +6 = 255 (at the last index,
+        # so the first fetch fills); +6 is the INDEX of the last byte fetched, not a count
         m.poke(BLOCK + 6, 255)
 
         def read_sector(mm):
@@ -247,11 +243,10 @@ def run():
     r.m.poke(r.s["FCH_RDMODE"], 2)
     got = r.read_all()
     report("512 B file: 512 bytes, then the end", got == data, f"len {len(got)}")
-    # --- the end is answered WITHOUT a seek (din_fill's RR = size test) ----------
-    # 🔴 A 300 B FILE, NOT THE 512 ONE ABOVE: k47b2_seek reads a sector only when
-    # the offset is INSIDE one, so at 512 it would read nothing either way and the
-    # row could not tell the test from its absence (checked: a knife removing the
-    # test leaves the 512 row green and turns this one red).
+    # --- the end is answered without a seek (din_fill's RR = size test) ----------
+    # A 300 B file, not the 512 one above: k47b2_seek reads a sector only when the
+    # offset is inside one, so at 512 it reads nothing either way and the row could
+    # not tell the test from its absence.
     r = Rig(bytes(b"Q" * 300))
     r.m.poke(r.s["FCH_RDMODE"], 2)
     r.read_all()
@@ -310,9 +305,9 @@ def run():
     p.item()
     b, end = r.op(2)
     report("` 1 CR LF`: nothing left after the last number (EOF -1)", end)
-    # 🔁 D-COPYSLOW step 1 (2026-11-28, scratchpad/AE_bfiles_bl.out -- the CF-3300): "blanks only" is NOT the end. The
-    # lead-in skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays unread
-    # (the CF: X = 0, EOF 0). This row used to pin "the end before any byte" -- zerobas's own guess, never measured.
+    # Measured on the CF-3300 (scratchpad/AE_bfiles_bl.out): "blanks only" is not the end. The lead-in
+    # skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays
+    # unread (X = 0, EOF 0).
     r = Rig(b" \r\n ")
     p = MainParser(r)
     end, item = p.item()
@@ -320,7 +315,7 @@ def run():
            not end and item == b"", f"end={end}")
     b, end = r.op(2)
     report("... and the blank after the LF is still unread (EOF 0)", not end, f"end={end}")
-    # " " CR LF: the end reached AFTER skipping is an empty item too (the CF: X = 0, EOF -1), not Input past end
+    # " " CR LF: the end reached after skipping is an empty item too (the CF: X = 0, EOF -1), not Input past end
     r = Rig(b" \r\n")
     p = MainParser(r)
     end, item = p.item()
@@ -329,8 +324,8 @@ def run():
     b, end = r.op(2)
     report("... and then EOF is -1", end, f"end={end}")
 
-    # --- the string field (ni_stritem, disk.rom's din_str until D-FOREIGNCHAN step 3) -----------------------------
-    # D-INPQUOTE2 (2026-11-05, the CF-3300, scratchpad/inpquote_run.out): leading blanks / LFs shed; an unquoted field
+    # --- the string field (ni_stritem) -----------------------------
+    # Measured on the CF-3300 (scratchpad/inpquote_run.out): leading blanks / LFs shed; an unquoted field
     # ends at a comma or a CR (with its LF); a quoted one keeps CR / LF; after the closing quote the blanks and ONE
     # comma or CR LF go with it, anything else is the NEXT read's.
     def fields(data, n):
@@ -360,7 +355,7 @@ def run():
     b, end = r.op(1)
     report("... and CF at the end", end, f"end={end}")
 
-    # --- D-LINEJECT: a failed read is pending, not an end -------------------
+    # --- a failed read is pending, not an end -------------------
     data = bytes(b"z" * 700)
     r = Rig(data, fail_at=FIRSTDATA + 1)       # the second sector
     r.m.poke(r.s["FCH_RDMODE"], 2)
@@ -370,7 +365,7 @@ def run():
     report("... with its code pending in DISKOP_ERR (70)",
            r.m.mem[r.s["DISKOP_ERR"]] == 70, f"DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
 
-    # --- the guard: a live channel that is not open FOR INPUT ---------------
+    # --- the guard: a live channel that is not open for input ---------------
     r = Rig(b"DATA", mode=4)
     before = bytes(r.m.peek(BLOCK, 265))
     b, end = r.op(0)
@@ -378,18 +373,13 @@ def run():
            end and not r.reads and bytes(r.m.peek(BLOCK, 265)) == before,
            f"end={end} reads={r.reads}")
 
-    # --- S10.E: ops 6 LOF / 8 LOC answer from the FCB row, any disk mode -------
-    # 🎯 WHAT THESE ROWS PIN. LOF / LOC read a MIRROR in main until S10.E
-    # (FAT_FILESIZE / FWR_BYTES, kept by disk.rom's dout_mirror and the sub-ROM's
-    # t_fch_load); now main asks H_CHIN and gets DE:HL. So: the row's own +16..19
-    # (LOF, all 32 bits) and +33..36 (LOC, all 32 bits since D-RECBIG 2026-11-04:
-    # the CF-3300's record is 1 .. 2^32-1, and +36 carries its top byte -- planted
-    # NONZERO here so a reader that dropped it goes red), in every disk mode; the
-    # row is FCH_ACTIVE's (two channels, different values); and the op is a pure
-    # read -- no sector, no DISKOP_ERR clear (it is not a read's code), row and
-    # record untouched. The DOUT value is the case the mirror got WRONG in main:
-    # an APPEND channel on a 300 B file has LOF 300, LOC 256 (the last record's
-    # start), and main's tenant read LOC's digits from FAT_FILESIZE.
+    # --- ops 6 LOF / 8 LOC answer from the FCB row, any disk mode -------
+    # LOF / LOC are answered from the row itself: +16..19 (LOF, all 32 bits) and +33..36 (LOC, all
+    # 32 bits: the CF-3300's record is 1 .. 2^32-1, and +36 carries its top byte, planted NONZERO so a
+    # reader that dropped it goes red), in every disk mode; the row is FCH_ACTIVE's (two channels,
+    # different values); and the op is a pure read -- no sector, no DISKOP_ERR clear (it is not a
+    # read's code), row and record untouched. The DOUT case is the one a mirror in main got wrong:
+    # an APPEND channel on a 300 B file has LOF 300, LOC 256 (the last record's start).
     # modes: 1 INPUT, 3 DOUT_MODE (OUTPUT / APPEND), 4 RANDOM
     for mode, size, rr in ((1, 26, 0x0100), (3, 300, 256),
                            (4, 0x01_2C_00_00 + 76800, 0x0004_57),
@@ -398,8 +388,8 @@ def run():
         sym = r.s
         r.m.poke(r.row + 16, size.to_bytes(4, "little"))
         r.m.poke(r.row + 33, rr.to_bytes(3, "little"))
-        r.m.poke(r.row + 36, 0x12)                 # LOC's top byte (D-RECBIG)
-        # a SECOND channel, live instead: its row must be the one read
+        r.m.poke(r.row + 36, 0x12)                 # LOC's top byte
+        # a second channel, live instead: its row must be the one read
         r2 = row_addr(sym, 2)
         r.m.poke(r2, bytes(37))
         r.m.poke(r2 + 16, (12345).to_bytes(4, "little"))
