@@ -87,6 +87,10 @@
         `make unit-test` and the citation audit green. Seven orphan headers went (bios_cls, bios_gicini, scan_k and
         others: no such label exists any more). Residual: tools/gen_cbios_abi.py still writes "basic/main.asm
         bios_cls / bios_gicini" into basic/cbios-abi.inc; those routines are gone.
+      📝 tape/tape.asm (2026-12-08): 1,199 -> 1,058 lines, comment-only 581 -> 441; every ROM byte-identical,
+        `make unit-test` and the citation audit green. The first drafts dropped the provenance sentences (TH
+        figures, the uPD7001 datasheet, "no reference ROM was read", the black-box sources); they went back in, and
+        the brief now says: keep every statement of where a fact came from, in short form.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

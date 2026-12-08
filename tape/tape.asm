@@ -6,35 +6,27 @@
 ; plus the two other BIOS entries the same patch completes: LPTOUT and GTPAD /
 ; GTPDL.
 ;
-; SELF-CONTAINED. This file assembles to *only the bytes our patch adds*: the
-; repointed jump vectors (LPTOUT at $00A5, GTPAD and GTPDL at $00DB/$00DE, the
-; seven cassette vectors TAPION..STMOTR at $00E1-$00F3) and the routine bodies in
-; spare ROM from FREE_ORG on. It needs no C-BIOS source -- assemble it on its own
-; with pasmo; tools/build_patches.py (run by `make patches` in tape/) slices the
-; four changed regions straight out of the output. openMSX tests these routines
-; by booting a stock C-BIOS ROM with the resulting patch applied on load.
+; Self-contained: it assembles to only the bytes the patch adds (the repointed
+; jump vectors LPTOUT $00A5, GTPAD/GTPDL $00DB/$00DE and the seven cassette
+; vectors TAPION..STMOTR $00E1-$00F3, plus the routine bodies in spare ROM from
+; FREE_ORG on). No C-BIOS source is needed; tools/build_patches.py slices the four
+; changed regions out of the output.
 ;
-; Everything below is either our own clean-room code (the routine bodies, written
-; against a black-box oracle -- see docs/clean-room-policy.md under tape/) or a published
-; address (MSX hardware ports, BIOS work-area slots, and two layout facts of the
-; baf2e9c6... v0.29 ROM). No stock-C-BIOS *code* appears here.
+; Everything here is either our own clean-room code (written against a black-box
+; oracle, no disassembly -- see docs/clean-room-policy.md under tape/) or a
+; published address (MSX hardware ports, BIOS work-area slots, and two layout
+; facts of the baf2e9c6... v0.29 ROM). No stock-C-BIOS code appears.
 ;
 ; FSK at 1200 baud: a '0' bit is one cycle of the low frequency (~1200 Hz), a '1'
 ; bit is two cycles of the high frequency (~2400 Hz); the leader is a continuous
-; high-frequency carrier. The half-period counts are derived from the documented
-; FSK frequencies and the 3.58 MHz Z80 clock, then tuned until the recording
-; round-trips through tape/cassette-tool/cas_decode.py -- never copied loop counts.
-; See docs/spec-cassette.md (under tape/).
+; high-frequency carrier. See docs/spec-cassette.md (under tape/).
 ;================================================================================
 
 ;--------------------------------------------------------------------------------
-; Environment: published addresses, NOT code.
-;
+; Environment: published addresses, not code.
 ; MSX hardware ports + BIOS work area (MSX2 Technical Handbook / MSX Assembly
-; Page), and one layout fact: FREE_ORG, the start of the unused 0x00 fill in page
-; 0 our code lands in. (We implement the motor routine ourselves rather than
-; calling C-BIOS's, so its address is no longer a dependency -- see stmotr below.)
-; A different C-BIOS build would re-derive only FREE_ORG.
+; Page), and FREE_ORG, the start of the unused 0x00 fill in page 0 that our code
+; lands in.
 ;--------------------------------------------------------------------------------
 PSG_REGS:       equ     $A0             ; PSG register-select write port
 PSG_WRITE:      equ     $A1             ; PSG value write port (R15 = general-output port B)
@@ -43,51 +35,41 @@ BREAKX:         equ     $00B7           ; published BIOS entry: CF = Ctrl-STOP h
                                         ; read from the matrix (interrupts may be off)
 PPI_REGS:       equ     $AB             ; i8255 PPI control (BSR) register
 PPI_PORTC:      equ     $AA             ; i8255 PPI Port C (motor bit 4, CASW bit 5)
-; Active cassette-write timing table. When the baud is selected, the system
-; copies one of two reference tables -- CS120 ($F3FC, 1200) or CS240 ($F401,
-; 2400) -- into the active LOW/HIGH/HEADER slots ($F406/$F408/$F40A). Verified
-; on a real VG-8020 as a black box: `SCREEN ,,,1` leaves the active LOW word at
-; CS120 (53 5c), `SCREEN ,,,2` sets it to CS240 (25 2d). TAPOON reads the active
-; LOW word (cas_baud) to honour the baud the system chose -- no user-set flag.
-; Layout: MSX2 Tech Handbook / MSX Assembly Page, corroborated by C-BIOS
-; systemvars.asm and a boot-state oracle dump.
+; Active cassette-write timing table. Selecting a baud copies one of two
+; reference tables, CS120 ($F3FC, 1200) or CS240 ($F401, 2400), into the active
+; LOW/HIGH/HEADER slots ($F406/$F408/$F40A). Verified on a real VG-8020 as a
+; black box: `SCREEN ,,,1` leaves the active LOW word at CS120 (53 5c), `SCREEN
+; ,,,2` sets it to CS240 (25 2d). TAPOON reads the active LOW word (cas_baud) to
+; honour the baud the system chose; there is no user-set flag. Layout: MSX2 Tech
+; Handbook / MSX Assembly Page, corroborated by C-BIOS systemvars.asm.
 CS120_LOW:      equ     $F3FC           ; 1200-baud reference: low-signal length word
 CS240_LOW:      equ     $F401           ; 2400-baud reference: low-signal length word
 ACT_LOW:        equ     $F406           ; active low-signal length word (the live baud)
-; Oracle-sourced reference LOW words (black-box VG-8020, matching sysvars.inc):
-; SCREEN,,,1 leaves CS120 LOW = bytes 53 5C; SCREEN,,,2 sets CS240 LOW = 25 2D.
-; cas_seed writes these when the work area is blank (real BIOS cold-init does the
-; same); csav_speed then only picks which one is the active word.
+; Oracle-sourced reference LOW words (black-box VG-8020, matching C-BIOS
+; systemvars): CS120 = bytes 53 5C, CS240 = 25 2D. cas_seed writes these when the
+; work area is blank; csav_speed then only picks which one is the active word.
 CAS_LOW_1200:   equ     $5C53           ; CS120 reference low-signal length word (53 5C)
 CAS_LOW_2400:   equ     $2D25           ; CS240 reference low-signal length word (25 2D)
-LOWLIM:         equ     $FCA4           ; read discrimination threshold work byte (real sysvar)
-; CASBAUD: our resolved-baud cache for one write session. TAPOON computes the
-; baud from the active table above and stores it here (0 = 1200, $FF = 2400);
-; TAPOUT/TAPOOF read it cheaply per byte, so the per-bit cost stays a single
-; load and the FSK stays tight enough to read back at 2400. Parked on WINWID
-; ($FCA5), a cassette READ var that is idle during a write -- not one of the
-; write-timing tables, so it never collides. It is a derived cache, not a baud
-; selector: the system's choice still lives in the active table, read each TAPOON.
+LOWLIM:         equ     $FCA4           ; read discrimination threshold work byte
+; CASBAUD: the resolved baud for one write session (0 = 1200, $FF = 2400).
+; TAPOON computes it from the active table and TAPOUT/TAPOOF read it per byte, so
+; the per-bit cost stays a single load. It sits on WINWID ($FCA5), a cassette READ
+; var that is idle during a write. A cache only: the system's choice still lives
+; in the active table, read at each TAPOON.
 CASBAUD:        equ     $FCA5           ; = WINWID (resolved-baud cache; see above)
-; Touch-panel coordinate latches -- the real MSX work bytes GTPAD writes on a
-; contacted sense and the X/Y sub-calls read back (C-BIOS systemvars.asm, an
-; allowed source: "FC9C last read Y-position of a touchpad", "FC9D last read X").
-; Zeroed by cold-init, so an untouched panel reads 0. See gtpad below.
+; Touch-panel coordinate latches: the work bytes GTPAD writes on a contacted sense
+; and the X/Y sub-calls read back. Zeroed by cold-init, so an untouched panel
+; reads 0. See gtpad below.
 PADY:           equ     $FC9C           ; touch-panel latched Y (C-BIOS PADY)
 PADX:           equ     $FC9D           ; touch-panel latched X (C-BIOS PADX)
-; FREE_ORG history: $3A72 until 2026-07-11 (D5, spec-cbios-repack-tooling.md §6);
-; retargeted to $09EE when the float pack (F2) grew the merged-ROM BASIC window
-; over the old block (D5 revision, same spec). $09EE-$0D00 is 0x00 fill in ALL
-; twelve C-BIOS main variants (MSX1/2/2+ x generic/EU/JP/BR, measured 2026-07-11
-; by tools/build_patches.py verify_all_variants -- the MSX2 mains have content up
-; to $09ED, so the old MSX1-only gap start $09D9 is NOT universal). Layout fact
-; observed from the BSD-licensed C-BIOS artifacts themselves; no reference ROM.
+; $09EE-$0D00 is 0x00 fill in all twelve C-BIOS main variants (MSX1/2/2+ x
+; generic/EU/JP/BR); the MSX2 mains have content up to $09ED, so the MSX1-only
+; gap start $09D9 is not universal.
 FREE_ORG:       equ     $09EE           ; start of unused page-0 ROM fill (all variants)
 
-; Printer (Centronics) interface ports -- MSX2 Technical Handbook Ch.5a §4.1
-; "Printer interface": port 91H = 8-bit data latch; port 90H bit 0 (WRITE) =
-; STROBE*, active-low ("send data when 0"); port 90H bit 1 (READ) = status,
-; 0 = READY, 1 = BUSY. Used by our LPTOUT below.
+; Printer (Centronics) interface ports -- MSX2 Technical Handbook Ch.5a §4.1:
+; port 91H = 8-bit data latch; port 90H bit 0 (write) = STROBE*, active-low;
+; port 90H bit 1 (read) = status, 0 = READY, 1 = BUSY. Used by lptout below.
 PRN_DATA:       equ     $91             ; data latch (write)
 PRN_STAT:       equ     $90             ; status (read bit1) / strobe (write bit0)
 PRN_BUSY:       equ     %00000010       ; port 90H read bit 1: 1 = BUSY, 0 = READY
@@ -100,114 +82,86 @@ CASW_0:         equ     $0A             ; PPI BSR command: Port C bit 5 := 0
 MOTOR_ON:       equ     $08             ; PPI BSR command: Port C bit 4 := 0 (motor on)
 MOTOR_OFF:      equ     $09             ; PPI BSR command: Port C bit 4 := 1 (motor off)
 
-; djnz half-period iteration counts. NOT copied loop counts, and since D-CASDUTY
-; no longer computed from the documented tone either: each is SOLVED from a
-; direct measurement of the reference machine's own waveform.
-; 🔬 THE INSTRUMENT (scratchpad/kwdrain_castrace.py): a watchpoint on the PPI
-; control register logs both edges of every cassette cycle against openMSX's own
-; clock, and the VG-8020 runs the same CSAVE through the same watchpoint -- two
-; half-period sequences in T-STATES, with no recording in between. Every earlier
-; reading in this defect came from a recorded WAV, which is the writer convolved
-; with the cassette port and quantised to 44.1 kHz; that is why they could rank
-; two builds and never say WHICH emission was late.
+; djnz half-period iteration counts, solved from a T-state trace of the
+; reference machine's own CSAVE waveform (a watchpoint on the PPI control
+; register logging both edges of every cycle).
 ;
 ;                 short tone HI / LO      long tone HI / LO
 ;   VG-8020         740 / 756  (+16)       1492 / 1476  (-16)
-;   zerobas was     720 / 779  (+59)       1448 / 1554  (+106)
-;   zerobas now     748 / 750  ( +2)       1504 / 1498  (  -6)
+;   zerobas         748 / 750  ( +2)       1504 / 1498  (  -6)
 ;
-; The reference's high half is EXACTLY 740 in all 19532 short cycles and ours was
-; EXACTLY 720 in all 6368: the variation is entirely in the LOW half, on both
-; machines, because that is the half the `ret` and the caller's next `call` run
-; inside. Full-cycle periods already agreed (1499 against 1496) -- what was wrong
-; was the SPLIT, by about four times the reference's own asymmetry.
-; 🔬 THE MODEL THE TRACE FITS, which is what makes these solved and not swept: a
-; djnz iteration costs 14 T (not 13 -- M1 contention), a high half carries 20 T of
-; overhead and a plain low half 92 T, so half = 14*count + b. Two tones at two
-; counts (50 -> 720 and 102 -> 1448) determine both figures with nothing over.
-; A bit's LAST low half carries the per-bit tail as well, b = 210.
+; The reference's high half is exactly 740 in every short cycle; all the variation
+; is in the low half, because that is the half the `ret` and the caller's next
+; `call` run inside.
+; Model the trace fits: a djnz iteration costs 14 T (M1 contention), a high half
+; carries 20 T of overhead and a plain low half 92 T, so half = 14*count + b.
+; A bit's last low half carries the per-bit tail as well, b = 210.
 ;   CAS_HHALF  52 -> 748 high, 52-CAS_DUTY = 47 -> 750 low
 ;   CAS_LHALF 106 -> 1504 high, and 106-CAS_BITCOMP0 = 92 -> 1498 for a '0' bit
 ;   52-CAS_BITCOMP = 39 -> 756 for a '1' bit's last cycle and the byte boundary
-; ⚠️ ITERATIONS, NOT SAMPLES: a tail is a fixed T-state cost, so the same count is
-; right at both bauds. Each must stay BELOW the smallest half-period count in use
-; (CAS_HHALF24 = 24) or the subtraction would wrap.
-; ⚠️ 2400 BAUD IS NOT MEASURED against an oracle -- the trace above is a 1200-baud
-; CSAVE. Only the identity CAS_LHALF24 == CAS_HHALF is carried up to it.
-; 🔴 THE DUTY FIX AND THE LEADER LENGTH ARE COUPLED, MEASURED, AND NOT OBVIOUS:
-; with the reference-matching duty and the OLD 4000-cycle leader the VG-8020
-; stops decoding our header entirely -- worse than the lopsided waveform it
-; replaced. The standard 16000-cycle leader restores it. Shorten the long leader far and
-; this waveform stops being readable; the two must move together. (D-TAPLEADN, 2026-11-13:
-; the leader is now the reference's HEADER x 1024 -- 15360 at 1200 -- in TAPOON itself;
-; tapebios / cassave's reference-load leg re-read it.)
+; The corrections are iteration counts, not samples: a tail is a fixed T-state
+; cost, so the same count is right at both bauds. Each must stay below the
+; smallest half-period count in use (CAS_HHALF24 = 24) or the subtraction wraps.
+; The 2400 baud counts are not measured against the reference (the trace is a
+; 1200-baud CSAVE); only the identity CAS_LHALF24 == CAS_HHALF carries up to it.
+; The waveform and the leader length are coupled: the reference-matching duty
+; with a short leader is not decoded by the VG-8020, so shortening the leader far
+; needs the waveform revisited. TAPOON's leader is the reference's HEADER x 1024
+; cycles (15360 at 1200).
 CAS_HHALF:      equ     52              ; 1200 baud high tone ~2400 Hz half cycle
 CAS_LHALF:      equ     106             ; 1200 baud low  tone ~1200 Hz half cycle
 CAS_HHALF24:    equ     24              ; 2400 baud high tone ~4800 Hz half cycle
 CAS_LHALF24:    equ     CAS_HHALF       ; 2400's low tone IS 1200's high tone --
                                         ; an identity, so it cannot drift apart
 
-; (CAS_LONGLEN 16000 / CAS_SHORTLEN 4000 retired by D-TAPLEADN: TAPOON computes the
-; leader from the baud, HEADER x 1024 / x 256.)
-; The three low-half corrections, each solved from the model above against the
-; reference's own figures. CAS_DUTY applies to EVERY cycle (the ret/call
-; overhead); the other two additionally absorb the per-bit tail on the two bit
-; paths, which differ because the '0' and '1' arms reach the next cycle
-; differently.
+; The three low-half corrections, each solved from the model above. CAS_DUTY
+; applies to every cycle (the ret/call overhead); the other two also absorb the
+; per-bit tail on the two bit paths, which reach the next cycle differently.
 CAS_DUTY:       equ     5               ; every low half: ret + the caller's call
 CAS_BITCOMP:    equ     13              ; '1' bit and the stop-bit/byte boundary
 CAS_BITCOMP0:   equ     14              ; '0' bit: its own tail, its own figure
-; D-CASWBRK: the byte boundary also carries TAPOUT's `call BREAKX` / `jr c` with
-; STOP up: call 18 + jp 11 + in/and/or/out/in/and 64 + ret nz 12 + jr 8 = 113 T
-; with the M1 waits = eight 14 T iterations. Its own figure, so the '1' bit's last
-; cycle keeps CAS_BITCOMP; 21 < CAS_HHALF24 = 24.
+; The byte boundary also carries TAPOUT's `call BREAKX` / `jr c`: call 18 + jp 11
+; + in/and/or/out/in/and 64 + ret nz 12 + jr 8 = 113 T, eight 14 T iterations with
+; the M1 waits. Its own figure, so the '1' bit's last cycle keeps CAS_BITCOMP;
+; 21 < CAS_HHALF24 = 24.
 CAS_BYTECOMP:   equ     CAS_BITCOMP + 8
-; D-TAPELEADEREND (2026-11-21): the leader's LAST cycle is followed by TAPOON's exit, the
-; caller and TAPOUT's entry (di, push, BREAKX, cas_long) before the start bit's first edge:
-; ~317 T more low half (1067 T on a CSAVE, the VG-8020's 740-756; the C-BIOS 0.32 port
-; measured 1043 and the VG-8020 reading the first byte after the leader wrong). 23 = the
-; largest tail below CAS_HHALF24 = 24 (24 would wrap the djnz at 2400 baud).
+; The leader's last cycle is followed by TAPOON's exit, the caller and TAPOUT's
+; entry (di, push, BREAKX, cas_long) before the start bit's first edge: ~317 T more
+; low half. 23 is the largest tail below CAS_HHALF24 = 24 (24 would wrap the djnz
+; at 2400 baud).
 CAS_LEADCOMP:   equ     23
-; D-TAPESTARTBIT: the start bit's tail (pop af, ld b, rra, push, push, jr, cas_long, ld e)
-; -- 1597 T against the 0 bits' 1498 and the VG-8020's 1492.
+; The start bit's tail (pop af, ld b, rra, push, push, jr, cas_long, ld e) makes
+; its last low half longer than a 0 bit's.
 CAS_STARTCOMP:  equ     12
 CAS_FLUSHLEN:   equ     32              ; trailing carrier cycles flushed at TAPOOF
 
 ; TAPION lock: skip CAS_SKIP edges to clear the motor-restart spin-up, then
-; average LOWLIM over CAS_RUNLEN leader halves. CAS_RUNLEN stays 16 (the >>4
+; average LOWLIM over CAS_RUNLEN leader halves. CAS_RUNLEN must stay 16 (the >>4
 ; LOWLIM scaling depends on it).
-; 🔴 D-CASRELOCK (2026-09-28): 256, WAS 32 -- AND THE LENGTH IS THE WHOLE FIX.
-; CSAVE writes the program's $0000 end-link and then SEVEN $00 bytes -- measured
-; identical on the VG-8020, the CF-3300 and zerobas (scratchpad/csavetail_probe.out).
-; A reader that stops at the end-link leaves them on the tape, and a zero byte
-; is ~26 halves with no flat, so 32+16 edges LOCKED INSIDE THEM: `CLOAD` then
-; `CLOAD`, and `CLOAD"B"` over a first file, read `load error` here where both
-; references load the second file. The tail is ~182 halves (+64 of TAPOOF's
-; flush carrier on a tape WE wrote) and silence follows it, so a lock that needs
-; 256+16 unbroken halves cannot complete inside it: it meets the gap, sees a
-; flat and relocks on the real leader (>= 8000 halves). A per-half STEADINESS
-; test was tried first and refused REAL leaders: on openMSX's rendering a leader
-; half is 2-4 counts, and any compare between halves shifts the next edge
-; (scratchpad/tapion_trace.out: 4,2,4,2). Only the lean edge count survives.
+; CAS_SKIP must be long enough that the lock cannot complete inside the tail of
+; the previous file. CSAVE writes the program's $0000 end-link and then seven $00
+; bytes; a reader that stops at the end-link leaves them on the tape. A zero byte
+; is ~26 halves with no flat, so a short skip locked inside them. The tail is ~182
+; halves (+64 of TAPOOF's flush carrier on a tape we wrote) and silence follows
+; it, so a lock needing 256+16 unbroken halves meets the gap, sees a flat and
+; relocks on the real leader (>= 8000 halves). A per-half steadiness test was
+; refused by real leaders (a leader half is 2-4 counts and any compare between
+; halves shifts the next edge); only the lean edge count works.
 CAS_SKIP:       equ     256
 CAS_RUNLEN:     equ     16
-CAS_VERIFY:     equ     128             ; D-TAPLEAD: short halves a lock must be followed by
-; Leading-silence tolerance. openMSX renders a .cas as audio with ~2 s of silence
-; before the leader (CasImage.cc LONG_SILENCE), and a real/recorded tape can have
-; an arbitrary gap before the carrier too. Before measuring, TAPION waits for the
-; first real edge for as long as it takes, testing Ctrl-STOP on every flat timeout
-; (~256 sample iterations each, ~3 ms). (A 16-bit budget, CAS_FLATMAX = 1500, ~5 s,
-; used to fail a dead tape on its own; the reference waits -- D-TAPENEXT.)
+CAS_VERIFY:     equ     128             ; short halves a lock must be followed by
+; Leading-silence tolerance. A .cas rendered as audio has ~2 s of silence before
+; the leader, and a real tape can have an arbitrary gap before the carrier. Before
+; measuring, TAPION waits for the first real edge for as long as it takes, testing
+; Ctrl-STOP on every flat timeout (~256 sample iterations each, ~3 ms).
 
 CASIN_R14:      equ     14              ; PSG register holding CAS-in on bit 7
 
 ;================================================================================
-; LPTOUT jump vector ($00A5), repointed into our code. C-BIOS ships $00A5 as a
-; stub (JP into an unimplemented routine), so BDOS $05 LSTOUT / BASIC LPRINT
-; produce nothing on the C-BIOS target. We supply a real LPTOUT below; this is a
-; "select improvement" beyond cassette -- see DESIGN.md "Scope". $00A5 is a
-; standard BIOS jump-table entry (C3 xx xx) in all 12 C-BIOS main ROMs, so
-; overwriting its target byte-safely repoints it (build-time asserted).
+; LPTOUT jump vector ($00A5), repointed into our code. C-BIOS ships it as a stub,
+; so BDOS $05 LSTOUT / BASIC LPRINT produce nothing there; we supply a real LPTOUT
+; below. $00A5 is a standard BIOS jump-table entry (C3 xx xx) in all 12 C-BIOS
+; main ROMs, so overwriting its target is byte-safe (build-time asserted).
 ;================================================================================
                 org     $00A5
                 jp      lptout          ; $00A5 LPTOUT
@@ -215,19 +169,16 @@ CASIN_R14:      equ     14              ; PSG register holding CAS-in on bit 7
 ;================================================================================
 ; GTPAD ($00DB) / GTPDL ($00DE) jump vectors, repointed into our code. C-BIOS
 ; ships both as debug stubs that CHPUT the literal text "GTPAD"/"GTPDL" onto the
-; user's screen (they were never implemented), so on the C-BIOS target BASIC's
-; PAD()/PDL() -- and any other caller -- get garbage. We supply real routines
-; below (decision D-I-6: complete a stubbed $00xx vector in the BIOS, not in
-; basic.rom). Both are standard C3-xx-xx JP entries in every C-BIOS main ROM
-; (build-time asserted, tools/build_patches.py), so repointing their targets is
-; byte-safe. $00DB..$00E0 are the two JPs, contiguous with the cassette block.
+; screen, so BASIC's PAD()/PDL() get garbage. We supply real routines below. Both
+; are standard C3-xx-xx JP entries in every C-BIOS main ROM (build-time asserted,
+; tools/build_patches.py), so repointing their targets is byte-safe.
 ;================================================================================
                 org     $00DB
                 jp      gtpad           ; $00DB GTPAD
                 jp      gtpdl           ; $00DE GTPDL
 
 ;================================================================================
-; All seven cassette jump vectors ($00E1-$00F3), repointed into our code --
+; All seven cassette jump vectors ($00E1-$00F3), repointed into our code,
 ; including STMOTR ($00F3), so the patch relies on no stock-C-BIOS motor routine.
 ;================================================================================
                 org     $00E1
@@ -245,16 +196,14 @@ CASIN_R14:      equ     14              ; PSG register holding CAS-in on bit 7
                 org     FREE_ORG
 
 ;--------------------------------
-; $00F3 STMOTR -- cassette motor control, our own implementation.
+; $00F3 STMOTR -- cassette motor control.
 ; The MSX motor relay is i8255 PPI Port C bit 4 (0 = on), driven through the PPI
-; control register's Bit-Set/Reset mode -- the same published mechanism CASW
-; (Port C bit 5) uses. Implementing it here means the patch depends on no
-; stock-C-BIOS code or address; it works on any C-BIOS build with the spare ROM.
-; In:      A = 0 stop; bit 7 set toggle; otherwise start -- as the VG-8020 (D-STMOTRTOGGLE:
-;          $80, $81, $FE toggle there too, not only $FF; zerobas docs/bios/STMOTR.md R-SM-MOTOR)
+; control register's Bit-Set/Reset mode, as CASW (Port C bit 5) is.
+; In:      A = 0 stop; bit 7 set toggle; otherwise start (as the VG-8020: $80, $81,
+;          $FE toggle there too, not only $FF)
 ; Out:     A = the PPI bit command left behind ($08 running, $09 stopped); F = $54 when it ends
-;          stopped, $10 when a toggle starts it, else the flags AND A gives on the entry A
-;          (D-STMOTRAF, R-SM-AF). BC, DE, HL kept.
+;          stopped, $10 when a toggle starts it, else the flags AND A gives on the entry A.
+;          BC, DE, HL kept.
 ; Changes: AF only  (so it is safe for the tape routines to call mid-operation)
 stmotr:
                 and     a               ; F = AND A's flags: the start answer; Z for A = 0
@@ -263,24 +212,22 @@ stmotr:
                 in      a,(PPI_PORTC)   ; bit 7 set -> toggle: read the Port C output latch
                 and     $10             ; Z: running -> stop (F $54); NZ: stopped -> start (F $10)
                 jr      z,stmotr_off
-stmotr_on:                              ; ⚠️ MUST stay the fall-through of the toggle
-                ld      a,MOTOR_ON      ; Port C bit 4 := 0  (D-TAPLEAD's first reorder put
-stmotr_out:                             ; stmotr_off here and A=1 stopped the motor --
-                out     (PPI_REGS),a    ; test_tape caught it)
+stmotr_on:                              ; must stay the fall-through of the toggle
+                ld      a,MOTOR_ON      ; Port C bit 4 := 0
+stmotr_out:
+                out     (PPI_REGS),a
                 ret
 stmotr_off:
                 ld      a,MOTOR_OFF     ; Port C bit 4 := 1
-                jr      stmotr_out      ; D-TAPLEAD: one shared out/ret tail (-1 B)
+                jr      stmotr_out      ; shared out/ret tail
 
 ;--------------------------------
-; cas_seed: seed-if-zero of the CS120/CS240 reference LOW words. On a real MSX the
+; cas_seed: seed-if-zero of the CS120/CS240 reference LOW words. A real MSX's
 ; main-BIOS cold-init fills these tables; the C-BIOS + zerobas-tape stack has no
-; such cold-init (no BIOS seed, no cold-init hook, no SCREEN,,,baud), so a blank
-; work area leaves them reading 0. TAPOON calls this first so the whole write
-; stack has valid reference tables regardless of caller -- BASIC (csav_speed) then
-; only sets the active word. Seed-if-zero, never clobber: the pair is only ever
-; both-blank (cold) or both-set (a genuine cold-init), so CS120_LOW == 0 is a
-; sufficient sentinel and a legitimately-seeded table is left untouched.
+; such cold-init, so a blank work area reads 0. TAPOON calls this first so the
+; write stack has valid reference tables regardless of caller; BASIC (csav_speed)
+; then only sets the active word. The pair is only ever both-blank or both-set, so
+; CS120_LOW == 0 is a sufficient sentinel and a seeded table is left untouched.
 ; Changes: AF, HL
 cas_seed:
                 ld      hl,(CS120_LOW)
@@ -294,18 +241,12 @@ cas_seed:
                 ret
 
 ;--------------------------------
-; cas_baud: detect the active write baud from the cassette work area, honouring
-; whatever the system selected -- no private flag. When a baud is chosen (e.g.
-; SCREEN ,,,baud), the system copies its reference table CS120 ($F3FC, 1200) or
-; CS240 ($F401, 2400) into the active LOW slot ($F406). We compare the active
-; LOW word against CS240: a match means 2400, anything else -- a CS120 match or
-; any unrecognised value -- defaults to the MSX-standard 1200. TAPOON's cas_seed
-; guarantees CS120/CS240 hold their real reference words before we get here, so
-; an unselected baud (active still 0) simply matches neither table and falls to
-; the 1200 default. (D-CASWBRK: it used to test CS120 first, but a CS120 match
-; and no match both gave 1200, so that test decided nothing -- 26 B, spent on
-; TAPOUT's Ctrl-STOP test.) Runs before the motor is on: its time is free.
-; Pure comparison against the live tables: no copied timing constants.
+; cas_baud: detect the active write baud from the cassette work area. Compare the
+; active LOW word with CS240: a match means 2400; anything else (a CS120 match or
+; an unrecognised value) is the MSX-standard 1200. TAPOON's cas_seed guarantees
+; CS120/CS240 hold their reference words first, so an unselected baud (active
+; still 0) matches neither table and gives 1200. Runs before the motor is on, so
+; its time is free.
 ; Out:     Z set => 1200 (A = 0), Z clear (NZ) => 2400 (A = $FF).
 ; Changes: AF, DE, HL
 cas_baud:
@@ -321,10 +262,9 @@ cas_baud:
 
 ;--------------------------------
 ; cas_short / cas_long: load C with the high-/low-tone half-period count for the
-; active write baud. The baud was resolved once from the work area by TAPOON
-; (cas_baud -> CASBAUD); reading the cached byte here keeps the per-bit cost to a
-; single load, so the inter-cycle gap stays small and the FSK waveform reads back
-; cleanly even at 2400, where a heavier per-bit baud lookup desynced the framing.
+; active write baud. TAPOON resolved the baud once (cas_baud -> CASBAUD); reading
+; the cached byte keeps the per-bit cost to a single load, so the inter-cycle gap
+; stays small enough for the FSK to read back at 2400.
 ; Changes: AF, C
 cas_short:
                 ld      a,(CASBAUD)
@@ -342,7 +282,7 @@ cas_long:
                 ret
 
 ;--------------------------------
-; cas_cycle: emit ONE full square-wave cycle on CAS-out.
+; cas_cycle: emit one full square-wave cycle on CAS-out.
 ; Input:   C = half-period djnz count (from cas_short / cas_long)
 ; Changes: AF, B  (preserves C, DE, HL)
 cas_cycle:
@@ -353,24 +293,22 @@ cas_cycle_h:    djnz    cas_cycle_h
                 ld      a,CASW_0
                 out     (PPI_REGS),a
                 ld      a,c
-                sub     CAS_DUTY        ; D-CASDUTY: the ret/call overhead lands
-                ld      b,a             ; in the low half of EVERY cycle
+                sub     CAS_DUTY        ; the ret/call overhead lands
+                ld      b,a             ; in the low half of every cycle
 cas_cycle_l:    djnz    cas_cycle_l
                 ret
 
 ;--------------------------------
-; cas_cycle_last: cas_cycle for the FINAL cycle of a data bit -- the low half is
+; cas_cycle_last: cas_cycle for the final cycle of a data bit. The low half is
 ; shortened by E because the per-bit tail (pop/pop/djnz/rra/push/push/jr/call)
 ; runs after the line goes low and before the next cycle raises it, so that time
-; is part of THIS half-period whether we count it or not.
+; is part of this half-period.
 ; In: C = half-period count, E = the tail to subtract (CAS_BITCOMP/CAS_BITCOMP0).
 ; TAPOUT's BIOS contract is "Changes: all", so E is ours to use.
-; 🎯 ONLY the final cycle of a bit: a `1` bit's first cycle is followed by a bare
-; `call cas_cycle` and measures clean, and the LEADER loop measures clean too --
-; both keep the uncompensated routine, which is what the measurement says they
-; should. (Since D-TAPELEADEREND / D-TAPESTARTBIT, 2026-11-21, the leader's LAST
-; cycle and the start bit are compensated too: their tails are TAPOON's exit + the
-; caller + TAPOUT's entry, and the bit loop's entry.) Input/Output/Changes as cas_cycle.
+; Only the final cycle of a bit, the leader's last cycle and the start bit are
+; compensated: a `1` bit's first cycle is followed by a bare `call cas_cycle` and
+; the rest of the leader loop measures clean, so they keep the plain routine.
+; Input/Output/Changes as cas_cycle.
 cas_cycle_last:
                 ld      a,CASW_1
                 out     (PPI_REGS),a
@@ -387,21 +325,19 @@ cas_cyl_l:      djnz    cas_cyl_l
 ;================================
 ; Clean-room cassette READ path.
 ;
-; CAS-in is PSG register 14 bit 7 (located empirically: PPI Port B bit 7 is
-; static, PSG R14 bit 7 carries the FSK).  We latch R14 once (OUT PSG_REGS,14)
-; and then sample its read port (IN PSG_STAT) bit 7.
+; CAS-in is PSG register 14 bit 7. We latch R14 once (OUT PSG_REGS,14) and then
+; sample its read port (IN PSG_STAT) bit 7.
 ;
-; The reader is baud-agnostic: TAPION *measures* the leader's half-period and
+; The reader is baud-agnostic: TAPION measures the leader's half-period and
 ; derives the discrimination threshold (LOWLIM); TAPIN then classifies each half
 ; as short (high freq, a '1' carrier half) or long (low freq, a '0' carrier
-; half).  A '0' bit = one long cycle (2 long halves); a '1' bit = two short
-; cycles (4 short halves).  Byte framing: start(0)/8 data LSB-first/stop(1).
+; half). A '0' bit = one long cycle (2 long halves); a '1' bit = two short
+; cycles (4 short halves). Byte framing: start(0)/8 data LSB-first/stop(1).
 ;================================
 
 ;--------------------------------
 ; cas_level: select PSG R14 (so IN (PSG_STAT) returns the CAS-in byte) and read
-; the current CAS-in level. (D-CASRBRK: was cas_latch, with the read inlined at
-; its two callers -- folded, -5 B, to pay for cas_stop.)
+; the current CAS-in level.
 ; Out:     D = level (bit 7: $00 or $80).   Changes: AF, D
 cas_level:
                 ld      a,CASIN_R14
@@ -412,28 +348,20 @@ cas_level:
                 ret
 
 ;--------------------------------
-; (cas_stop -- "CF = Ctrl-STOP, returning only once the key is up" -- is GONE, D-TAPEBIOS
-; 2026-11-13: called DIRECTLY, the VG-8020's TAPION, TAPIN and TAPOUT all return with
-; Cy set WHILE THE KEY IS STILL DOWN (probes/tape/bios_probe_tapdiff.py, SNSMAT row 7 at
-; the return: scratchpad/tapdiff_break3.out, tapdiff_lbreak1.out). The release-wait it
-; did is BASIC's (D-CASWBRK's handler-not-broken rule): raise_error waits for the key
-; when it raises 19, basic/interp.asm.)
+; Ctrl-STOP is tested by calling BREAKX directly and returning with Cy set while
+; the key is still down, as the VG-8020's TAPION, TAPIN and TAPOUT do; BASIC's
+; raise_error does the wait for the key to be released (basic/interp.asm).
 
 ;--------------------------------
 ; cas_half: time one CAS-in half-period -- wait for the next edge, counting.
-; Direction-aware: a single "compare to previous level" hot loop (AND $80 / CP D)
-; costs ~45 T-states/iteration; splitting the wait into a currently-low and a
-; currently-high branch lets the hot path test bit 7 with ADD A,A (bit 7 -> CF)
-; instead, dropping it to ~36 T/iteration. The half-period is unchanged, so a
-; cheaper iteration means MORE iterations counted per half -- finer resolution.
-; That matters only at fast bauds: at 3744 a leader half is just ~3 counts and a
-; data '0' half ~6, so the long/short discrimination margin was under one count;
-; more counts per half widens it. The interface and the count's meaning are
-; unchanged (B = same-level iterations before the edge, starting at 1), so the
-; leader-measured LOWLIM self-calibrates to the new, larger counts -- no other
-; routine changes.
+; Direction-aware: a single "compare to previous level" loop (AND $80 / CP D)
+; costs ~45 T per iteration; splitting the wait into a currently-low and a
+; currently-high branch lets the hot path test bit 7 with ADD A,A (bit 7 -> CF),
+; dropping it to ~36 T. More iterations per half give finer resolution, which
+; matters at fast bauds: at 3744 a leader half is only ~3 counts and a data '0'
+; half ~6. The leader-measured LOWLIM self-calibrates to whatever counts result.
 ; In:      D = current CAS-in level (bit 7: $00 or $80)
-; Out:     D = new level; B = iteration count to the edge; CF set on timeout.
+; Out:     D = new level; B = iteration count to the edge (starting at 1); CF set on timeout.
 ; Changes: AF, B, D   (R14 must already be latched)
 cas_half:
                 ld      b,1
@@ -466,10 +394,9 @@ cas_half_loset:
 
 ;--------------------------------
 ; cas_islong: classify the last half-period (count in B) as long or short.
-; LOWLIM is the threshold in QUARTER-count units, so we compare B*4 against it
-; -- the extra two fractional bits matter at fast bauds, where short/artifact/
-; long counts differ by only ~3 and an integer threshold cannot land between the
-; ~1.5x transition artifact and a real ~2x long.
+; LOWLIM is in quarter-count units, so B*4 is compared against it: at fast bauds
+; short/artifact/long counts differ by only ~3, and an integer threshold cannot
+; land between the ~1.5x transition artifact and a real ~2x long.
 ; Out:     CF = 1 if long (low-freq half), 0 if short. Changes: AF (B, D, HL kept)
 cas_islong:
                 ld      a,b
@@ -507,42 +434,31 @@ cas_readbit_0:
 ; Output:  CF = set if failed (no tape / no leader)
 ; Changes: all
 tapion:
-                call    stmotr_on       ; motor on -> inserted tape plays (D-TAPLEAD:
-                                        ; `ld a,1 / call stmotr` reached the same code
-                                        ; in 2 more bytes)
+                call    stmotr_on       ; motor on -> inserted tape plays
                 di
                 call    cas_level       ; D = current CAS-in level
-                ; Lock onto a SUSTAINED leader carrier, tolerating silence and
-                ; transients wherever they fall. openMSX prepends ~2 s of silence
-                ; before a .cas leader (CasImage.cc LONG_SILENCE) and ~1 s between
-                ; blocks (SHORT_SILENCE); a mid-tape motor restart injects a flat
-                ; patch, a stray ~100-count half, and chatter. Crucially the
-                ; carrier can come BEFORE the silence too (the previous block's
-                ; stop bits), so a one-shot "wait then skip" latches onto the stop
-                ; bits and then measures across the gap.
+                ; Lock onto a sustained leader carrier, tolerating silence and
+                ; transients wherever they fall. A .cas rendered as audio has ~2 s
+                ; of silence before a leader and ~1 s between blocks; a mid-tape
+                ; motor restart injects a flat patch, a stray ~100-count half, and
+                ; chatter. The carrier can also come before the silence (the
+                ; previous block's stop bits), so a one-shot "wait then skip" would
+                ; latch onto the stop bits and measure across the gap.
                 ;
-                ; So: (1) WAIT for a real edge -- until Ctrl-STOP, as the reference
-                ; waits (D-TAPENEXT, below); (2) SKIP
+                ; So: (1) wait for a real edge, until Ctrl-STOP; (2) skip
                 ; CAS_SKIP edges to clear the spin-up transient / stray halves; (3)
-                ; MEASURE CAS_RUNLEN clean halves into LOWLIM. A flat during the
-                ; skip OR the measure means we latched onto stop bits / chatter,
-                ; not a real leader -- restart from the wait. This locates a run of
-                ; CAS_SKIP+CAS_RUNLEN consecutive carrier halves and averages only
-                ; those, so a stray boundary half never enters LOWLIM. The loops
-                ; stay lean so their per-half overhead matches TAPIN's (a heavier
-                ; loop biases the counts, and thus LOWLIM).
+                ; measure CAS_RUNLEN clean halves into LOWLIM. A flat during the
+                ; skip or the measure means we latched onto stop bits / chatter,
+                ; not a real leader -- restart from the wait. Only a run of
+                ; CAS_SKIP+CAS_RUNLEN consecutive carrier halves is averaged, so a
+                ; stray boundary half never enters LOWLIM. The loops stay lean so
+                ; their per-half overhead matches TAPIN's (a heavier loop biases
+                ; the counts, and thus LOWLIM).
 tapion_relock:
-                ; 🔴 D-TAPENEXT (2026-11-06): A SILENT TAPE IS WAITED ON, NOT FAILED.
-                ; The VG-8020 searches past the last file until Ctrl-STOP (an
-                ; encoded tape holding one other file: `Skip :OTHER`, then nothing
-                ; for 8 s, then STOP -> Device I/O error, scratchpad/tapenext_b.out);
-                ; a 16-bit flat budget (CAS_FLATMAX, ~5 s) used to end the search
-                ; with 19 on its own. Now every flat timeout (~3 ms of silence)
-                ; tests Ctrl-STOP instead -- the first cut tested it only when the
-                ; budget ran out and missed a 0.2 s press (tapenext_b2.out). A
-                ; real edge leaves at once, so the test costs nothing on carrier.
-                ; (D-CASRBRK's "no Ctrl-STOP test here" was about the per-lock test
-                ; it tried, which TAPIN's per-byte test always beat to a break.)
+                ; A silent tape is waited on, not failed: the VG-8020 searches
+                ; past the last file until Ctrl-STOP. Every flat timeout (~3 ms of
+                ; silence) tests Ctrl-STOP, so a short press is not missed; a real
+                ; edge leaves at once, so the test costs nothing on carrier.
 tapion_wait:
                 call    cas_half        ; CF set = flat (silence / spin-up)
                 jr      nc,tapion_skip0 ; a real edge -> carrier present
@@ -571,18 +487,14 @@ tapion_nocy:
                 dec     c
                 jr      nz,tapion_meas
 tapion_haveavg:
-                ; LOWLIM = 1.75 * avg-short, kept in QUARTER-count units so the
-                ; threshold has fractional precision (HL holds the sum of 16
-                ; shorts, so avg = HL/16 and 1.75*avg*4 = 7*HL/16). A real long
-                ; half is ~2x short; the single transition half at each
-                ; leader->data / stop->start boundary measures ~1.5x short, so a
-                ; threshold at 1.75x rejects it with symmetric margin -- but at
-                ; fast bauds only the fractional precision keeps 1.5x and 2x on
-                ; opposite sides. cas_islong compares B*4 against this.
-                ld      b,h             ; BC = sum -- NOT DE: D is cas_half's current
+                ; LOWLIM = 1.75 * avg-short, kept in quarter-count units for
+                ; fractional precision (HL holds the sum of 16 shorts, so avg =
+                ; HL/16 and 1.75*avg*4 = 7*HL/16). A real long half is ~2x short;
+                ; the single transition half at each leader->data / stop->start
+                ; boundary measures ~1.5x, so a threshold at 1.75x rejects it with
+                ; symmetric margin. cas_islong compares B*4 against this.
+                ld      b,h             ; BC = sum, not DE: D is cas_half's current
                 ld      c,l             ; LEVEL, and the verify below measures with it
-                                        ; (via DE the first verify half read against a
-                                        ; garbage level and could come back B = 1)
                 add     hl,hl           ; 2*sum
                 add     hl,hl           ; 4*sum
                 add     hl,hl           ; 8*sum
@@ -595,38 +507,30 @@ tapion_avg:
                 djnz    tapion_avg
                 ld      a,l
                 ld      (LOWLIM),a
-                ; D-TAPLEAD (2026-10-14): VERIFY it is a LEADER, not data. The
-                ; skip + measure above accept any carrier without a flat, so a
-                ; TAPION called while the previous file's data / stop bits are
-                ; still playing (a game loader calling it straight after BASIC's
-                ; own load) locked onto DATA in ~27 ms, set a long-half LOWLIM,
-                ; and the next TAPIN failed -- five reported titles' loaders
-                ; stopped there with their own `Load error`. Data cannot hold
+                ; Verify it is a leader, not data. The skip + measure above accept
+                ; any carrier without a flat, so a TAPION called while the previous
+                ; file's data / stop bits are still playing (a game loader calling
+                ; it straight after BASIC's own load) would lock onto data, set a
+                ; long-half LOWLIM, and the next TAPIN would fail. Data cannot hold
                 ; CAS_VERIFY short halves in a row (every byte has a long-half
-                ; start bit; the longest run is ~40); a real leader has
-                ; thousands. A long half or a flat -> relock.
-                ; 🔴 AND IT CHECKS FULL CYCLES, BOTH WAYS (2026-10-15: the residual `mid`,
-                ; and Punch & Judy on a real tape). Called deep inside data, the measure
-                ; can average a run of LONG halves (zero bits): LOWLIM comes out ~1.75 x
-                ; long (41 against a leader's 21), every half classifies short, and an
-                ; upper bound alone passes on data. A per-HALF lower bound was built
-                ; first and refused real leaders on openMSX: its halves alternate
-                ; (4,2,4,2 -- tapion_trace.out) and, worse, the arithmetic above eats
-                ; most of the half in progress, so the first verify half read B = 1 on
-                ; 290 of 347 locks (scratchpad/taplead_bvals.out). A CYCLE (two halves)
-                ; is stable on openMSX and on hardware alike, and the window is a ratio,
-                ; so it is scale-free: LOWLIM = 3.5 x the average cycle, and a leader
-                ; cycle (1.0) must satisfy cycle*2 < LOWLIM (< 1.75: a 0-bit cycle,
-                ; 2.0, is data) AND cycle*4 >= LOWLIM (>= 0.875: a 1-bit cycle in a
-                ; long-half lock, 0.5, is data). The half in progress is DISCARDED
-                ; first (the settle half), and the verify spans the same tape as
-                ; before: CAS_VERIFY halves = CAS_VERIFY / 2 cycles.
+                ; start bit; the longest run is ~40); a real leader has thousands.
+                ; A long half or a flat -> relock.
+                ; The check is on full cycles, both ways. Called deep inside data,
+                ; the measure can average a run of long halves (zero bits): LOWLIM
+                ; comes out ~1.75 x long, every half classifies short, and an upper
+                ; bound alone passes on data. A per-half lower bound refused real
+                ; leaders: their halves alternate (4,2,4,2) and the arithmetic
+                ; above eats most of the half in progress. A cycle (two halves) is
+                ; stable, and the window is a ratio, so it is scale-free:
+                ; LOWLIM = 3.5 x the average cycle, and a leader cycle (1.0) must
+                ; satisfy cycle*2 < LOWLIM (< 1.75: a 0-bit cycle, 2.0, is data)
+                ; and cycle*4 >= LOWLIM (>= 0.875: a 1-bit cycle in a long-half
+                ; lock, 0.5, is data). The half in progress is discarded first
+                ; (the settle half), and the verify spans CAS_VERIFY / 2 cycles.
                 ld      hl,LOWLIM       ; (the sum is spent; HL is free)
-                call    cas_half        ; SETTLE a whole CYCLE: the half the arithmetic
-                call    cas_half        ; ate, and the next -- with ONE settle half the
-                                        ; first verified cycle still read 4-5 counts
-                                        ; against the leader's steady 6 (openMSX,
-                                        ; scratchpad/taplead_cycles.out); a flat here
+                call    cas_half        ; settle a whole cycle: the half the arithmetic
+                call    cas_half        ; ate, and the next (one settle half left the
+                                        ; first verified cycle short); a flat here
                                         ; is caught by the verify's own first call
                 ld      c,CAS_VERIFY / 2
 tapion_verify:
@@ -648,17 +552,14 @@ tapion_verify:
                 dec     c
                 jr      nz,tapion_verify
                 ret                     ; CF = 0 -- the last `cp` passed: locked
-
 ;--------------------------------
 ; $00E4 TAPIN
 ; Read one framed byte from the tape (requires a prior TAPION).
 ; Output:  A = byte read; CF = set on error/timeout
 ; Changes: all
 tapin:
-                ; D-CASRBRK: Ctrl-STOP between bytes breaks the read, as on the
-                ; VG-8020 (a BLOAD broken in its data: `19 in 15` there, read on
-                ; to the end here, scratchpad/casrbrk_diag2.out). Before the
-                ; hunt, which only looks for a LONG half: the stop bits' slack.
+                ; Ctrl-STOP between bytes breaks the read, as on the VG-8020. Tested before
+                ; the hunt, which only looks for a long half.
                 call    BREAKX          ; CF = Ctrl-STOP (returns at once, the key down)
                 ret     c
                 call    cas_level       ; D = current level
@@ -691,7 +592,7 @@ tapin_bit:
 ;--------------------------------
 ; $00E7 TAPIOF
 ; Stops reading from the tape: motor off, interrupts back on. A, F, BC, DE and HL are kept, as
-; the VG-8020's (D-TAPOFFREGS, zerobas docs/bios/TAPIOF.md R-TI-KEEP).
+; the VG-8020's.
 tapiof:
                 push    af
                 call    stmotr_off      ; motor off -- touches A / F only
@@ -706,31 +607,26 @@ tapiof:
 ; Output:  CF = reset (success)
 ; Changes: all
 tapoon:
-                push    de              ; D-TAPOONDE: DE kept, as the VG-8020's (TAPOON.md R-TN-DE)
+                push    de              ; DE kept, as the VG-8020's
                 push    af              ; remember long/short selector
-                ; Resolve the system baud BEFORE the motor is on, so cas_baud's
-                ; cost does not lengthen the motor-on -> leader gap: at 2400 a
-                ; longer gap shifts the spin-up transient and desyncs the
-                ; mid-tape TAPION re-lock (CAS_SKIP) on the next block's read.
+                ; Resolve the baud before the motor is on: cas_baud's cost must not
+                ; lengthen the motor-on -> leader gap, or at 2400 the spin-up transient
+                ; shifts and the mid-tape TAPION re-lock on the next block fails.
                 call    cas_seed        ; ensure CS120/CS240 hold their reference words
                 call    cas_baud        ; resolve the system baud from the work area
                 ld      (CASBAUD),a     ; cache it for this session (0=1200, $FF=2400)
                 di                      ; waveform timing must not be jittered
-                ; D-TAPOONPORT: one write to Port C, as the VG-8020 leaves it (TAPOON.md R-TN-PORT):
-                ; bits 6-7 kept, bit 4 := 0 (motor on), bit 5 := 0 (CAS-out low), the low nibble
-                ; (the keyboard row select) := 7. Interrupts are off first, so the timer's key
-                ; scan cannot rewrite the row select under us.
+                ; One write to Port C, as the VG-8020 leaves it: bits 6-7 kept, bit 4 := 0
+                ; (motor on), bit 5 := 0 (CAS-out low), low nibble (keyboard row select)
+                ; := 7. Interrupts are off first so the timer's key scan cannot rewrite
+                ; the row select.
                 in      a,(PPI_PORTC)
                 and     $C0
                 or      7
                 out     (PPI_PORTC),a
-                ; D-TAPOONDLY (2026-11-13): the motor runs SILENT for 0.567 s before the
-                ; leader, as on the VG-8020 -- every SAVE / CSAVE / BSAVE "CAS:" and a direct
-                ; TAPOON recording starts its signal 0.567 s after the motor (zerobas
-                ; scratchpad/tapoon_delay_run1.out, savecas_len_*.out); ours started at once.
-                ; 2 x 33827 x 30 T = 2.03 M T-states, 0.567 s at 3.58 MHz -- 30, not 26: the
-                ; MSX adds one wait state to every M1 (a 26 T count measured 0.654 s,
-                ; scratchpad/savecas_len_after.out).
+                ; The motor runs silent for 0.567 s before the leader, as on the VG-8020.
+                ; 2 x 33827 x 30 T = 2.03 M T-states = 0.567 s at 3.58 MHz; 30 T, not 26,
+                ; because the MSX adds one wait state to every M1.
                 ld      e,2
 tpo_dly1:
                 ld      bc,33827
@@ -742,13 +638,10 @@ tpo_dly2:
                 dec     e
                 jr      nz,tpo_dly1
                 call    cas_short       ; C = leader carrier half (cached baud)
-                ; D-TAPLEADN (2026-11-13): the leader is HEADER x 256 cycles (short) or x 1024
-                ; (long), HEADER being the work area's 15 at 1200 baud and 31 at 2400 on the
-                ; VG-8020 and the CF-3300 -- 3840 / 15360 cycles at 1200 (counted on the
-                ; VG-8020's recordings: 3839 / 15359, the first cycle after the silence
-                ; uncounted -- scratchpad/leader_count_run1.out, header_cell.out). Ours was a
-                ; fixed 4000 / 16000 at BOTH bauds -- half the reference's leader at 2400. From
-                ; the resolved baud, not the cell: our CSAVE ,n / SCREEN ,,,n set only ACT_LOW.
+                ; The leader is HEADER x 256 cycles (short) or x 1024 (long), HEADER being
+                ; 15 at 1200 baud and 31 at 2400, as on the VG-8020 and CF-3300. Taken from
+                ; the resolved baud, not the work-area cell: CSAVE ,n / SCREEN ,,,n set
+                ; only ACT_LOW.
                 ; cas_short left A = CASBAUD (0 = 1200, $FF = 2400): D = 15 + (A and 16)
                 and     16
                 add     a,15
@@ -760,7 +653,7 @@ tpo_dly2:
                 sla     d
                 sla     d               ; DE = HEADER x 1024: the long leader
 tapoon_emit:
-                dec     de              ; D-TAPELEADEREND: the last cycle is cas_cycle_last's
+                dec     de              ; the last cycle is cas_cycle_last's
 tpo_emit:
                 call    cas_cycle
                 dec     de
@@ -780,11 +673,8 @@ tpo_emit:
 ; Output:  CF = set if failed: Ctrl-STOP held (that byte not written)
 ; Changes: all
 ; Frames A as: start bit (0), 8 data bits LSB-first, 2 stop bits (1).
-; 🔴 D-CASWBRK (2026-10-11): THE VG-8020 BREAKS A TAPE WRITE ON Ctrl-STOP -- a 2 KB
-; BSAVE / a 1.6 KB CSAVE broken in the data raise `19 in 15` there, trapped, and
-; ran to the end here (scratchpad/caswbrk_diag4.out); STOP ALONE does not break it
-; (an 8 KB BSAVE under a STOP press every 4 s completes, caswbrk_diag5.out), which
-; is BREAKX's own test. Once per byte, at the byte boundary (CAS_BYTECOMP).
+; Ctrl-STOP breaks a tape write, as on the VG-8020; STOP alone does not (that is
+; BREAKX's own test). Tested once per byte, at the byte boundary (CAS_BYTECOMP).
 tapout:
                 di
                 push    af              ; save the data byte across cycle calls
@@ -792,7 +682,7 @@ tapout:
                 jr      c,tapout_brk
                 call    cas_long        ; start bit = '0' = one low-freq cycle
                 ld      e,CAS_STARTCOMP
-                call    cas_cycle_last  ; D-TAPESTARTBIT: its low half carries the bit loop's entry
+                call    cas_cycle_last  ; its low half carries the bit loop's entry
                 pop     af
                 ld      b,8             ; 8 data bits, LSB first
 tapout_bit:
@@ -802,13 +692,13 @@ tapout_bit:
                 jr      c,tapout_one
                 call    cas_long        ; '0' bit: one low-freq cycle
                 ld      e,CAS_BITCOMP0
-                call    cas_cycle_last  ; D-CASCOMP: the bit's LAST cycle
+                call    cas_cycle_last  ; the bit's last cycle
                 jr      tapout_next
 tapout_one:
                 call    cas_short       ; '1' bit: two high-freq cycles
                 call    cas_cycle       ; first cycle: measures clean, uncompensated
                 ld      e,CAS_BITCOMP
-                call    cas_cycle_last  ; D-CASCOMP: the bit's LAST cycle
+                call    cas_cycle_last  ; the bit's last cycle
 tapout_next:
                 pop     bc
                 pop     af
@@ -817,18 +707,15 @@ tapout_next:
                 call    cas_cycle
                 call    cas_cycle
                 call    cas_cycle
-                ; 🔴 D-CASCOMP: THE BYTE BOUNDARY IS A TAIL TOO, and a bigger one
-                ; than a bit boundary -- this cycle is followed by `or a`, `ret`,
-                ; and the NEXT tapout's `di` / `push af` / `call cas_long` before
-                ; any line change. Compensating only the bit boundaries left the
-                ; reference DECODING but garbling the name; this is the other site.
-                ld      e,CAS_BYTECOMP  ; D-CASWBRK: + the BREAKX test
+                ; The byte boundary is a tail too, a longer one than a bit boundary: this
+                ; cycle is followed by `or a`, `ret` and the next tapout's `di` / `push af`
+                ; / `call cas_long` before any line change, so it is compensated as well.
+                ld      e,CAS_BYTECOMP  ; includes the BREAKX test
                 call    cas_cycle_last
                 or      a               ; CF = 0: success
                 ret
-; Ctrl-STOP: Cy set, returned at once with the key still down, as the VG-8020's
-; (D-TAPEBIOS). The wait for the release that D-CASWBRK put here is raise_error's
-; now (error 19), where BASIC's ON ERROR handler needs it.
+; Ctrl-STOP: Cy set, returned at once with the key still down, as the VG-8020's.
+; The wait for the release is raise_error's (error 19).
 tapout_brk:
                 pop     de              ; drop the byte (CF kept)
                 ret
@@ -837,7 +724,7 @@ tapout_brk:
 ; $00F0 TAPOOF
 ; Stops writing on the tape: flush a trailing carrier, motor off.
 ; A, F, BC, DE and HL are kept and CAS-out (Port C bit 5) is left as it was on entry, as the
-; VG-8020's (D-TAPOFFREGS / D-TAPOOFBIT5, zerobas docs/bios/TAPOOF.md R-TO-KEEP / R-TO-MOTOR).
+; VG-8020's.
 tapoof:
                 push    af
                 push    bc
@@ -864,34 +751,23 @@ tapoof_lo:
 ;================================================================================
 ; $00A5 LPTOUT -- send one character to the Centronics printer port.
 ;
-; C-BIOS stubs this vector, so on the C-BIOS target BDOS $05 LSTOUT (and BASIC
-; LPRINT) produce no output. zerobas-disk's lstout_body deliberately DELEGATES to
-; main-BIOS $00A5 (the two-interface rule), so supplying a real LPTOUT here makes
-; list output work with zero change to the disk ROM.
-;
-; Protocol (MSX2 Technical Handbook Ch.5a §4.1 "Printer interface"): wait until
+; Protocol (MSX2 Technical Handbook Ch.5a §4.1, "Printer interface"): wait until
 ; port 90H bit 1 (READ) is 0 (READY), latch the byte to port 91H, then pulse the
-; active-low STROBE* on port 90H bit 0 -- assert with a $00 write, release with a
-; $FF write. The whole-byte $00/$FF strobe writes reproduce the on-the-wire
-; sequence observed on real hardware (disk/docs/tier2-lstout-characterisation.md
-; §3.2), so a printer driven by our LPTOUT sees exactly the standard waveform.
+; active-low STROBE* on port 90H bit 0: assert with a $00 write, release with a
+; $FF write. The whole-byte $00/$FF writes reproduce the on-the-wire sequence
+; observed on real hardware.
 ;
-; 🔴 D-LPTSTOP (2026-11-12): THE WAIT CAN BE LEFT WITH CTRL-STOP. It could not: with no
-; printer the port reads BUSY forever, and this spun with no way out but a reset -- an
-; LPRINT typed by mistake hung the machine. The VG-8020's LPTOUT returns (A kept) on a
-; CTRL-STOP, its LPRINT then says `Device I/O error`, its OUTDLP the same
-; (scratchpad/outdlp_fail_probe.py, outdlp_fail_run5.out / _run6.out). BREAKX polled in
-; the wait; held -> CY set, nothing sent.
+; The wait can be left with Ctrl-STOP (BREAKX is polled in it), as on the VG-8020;
+; with no printer the port reads BUSY forever. Held -> CY set, nothing sent.
 ; In:      A = character to print
 ; Out:     CY reset = sent; CY set = CTRL-STOP while waiting (nothing sent)
-; Changes: F only. A and every other register are preserved, per the published
-;          LPTOUT contract (map.grauw.nl msxbios: "Affected: F"). We save the char
+; Changes: F only. A and every other register are preserved. The char is saved
 ;          in B (restored) because reading the status port clobbers A.
 lptout:
                 push    bc
                 ld      b,a             ; save char (A must be preserved on return)
 lptout_wait:
-                call    BREAKX          ; D-LPTSTOP: CTRL-STOP leaves the wait
+                call    BREAKX          ; CTRL-STOP leaves the wait
                 jr      c,lptout_stop
                 in      a,(PRN_STAT)    ; 90H read: bit 1 = status
                 and     PRN_BUSY
@@ -904,8 +780,8 @@ lptout_wait:
                 out     (PRN_STAT),a    ; 90H <- $FF: STROBE* released (bit0 = 1)
                 ld      a,b             ; restore the character to A
                 pop     bc
-                and     a               ; CY = 0 (success); D-LPTOUTF (2026-11-19): an AND's
-                ret                     ;   flags on A (H set), as the VG-8020 (docs/bios/LPTOUT.md R-LO-F)
+                and     a               ; CY = 0 (success); AND's flags on A (H set), as the VG-8020
+                ret
 lptout_stop:
                 ld      a,b             ; A kept, as the VG-8020's
                 pop     bc
@@ -914,11 +790,10 @@ lptout_stop:
 
 ;================================================================================
 ; General-purpose joystick-port I/O for the analog input devices, shared by
-; GTPDL and GTPAD. Source for the port wiring: MSX2 Technical Handbook ch.5
-; (figs. 5.21/5.22), corroborated by our own black-box oracle characterisation
-; (scratchpad/i2_input_notes.md). The PSG's second 8-bit port (register 15,
-; output) drives the two joystick connectors; register 14 (input) reads the one
-; the select bit points at:
+; GTPDL and GTPAD. The PSG's second 8-bit port (register 15, output) drives the
+; two joystick connectors; register 14 (input) reads the one the select bit
+; points at. Source for the wiring: MSX2 Technical Handbook ch.5 (figs. 5.21/5.22),
+; corroborated by our own black-box oracle characterisation:
 ;
 ;   R15 b6 = 0  -> R14 b0..b5 read joystick port 1 terminals 1,2,3,4,6,7
 ;   R15 b6 = 1  -> ... port 2
@@ -927,8 +802,8 @@ lptout_stop:
 ;   R15 b7      -> keep 1 (kana lamp off); R15 b0..b3 = terminals 6/7 outputs
 ;
 ; No reference ROM was read: the bit meanings are the published PSG-port map and
-; the pin identities were recovered from openMSX as a black box (i2_pinmap.py /
-; i2_frame.py), the same footing as the cassette FSK derivation above.
+; the pin identities were recovered from openMSX as a black box, the same footing
+; as the cassette FSK derivation above.
 ;================================================================================
 
 ;--------------------------------
@@ -943,14 +818,14 @@ psg_r15:
 
 ;--------------------------------
 ; $00DE GTPDL -- read one paddle (a dial that turns a variable resistor). The
-; paddle is a retriggerable one-shot (TH fig. 5.24): pulse the port's 8th
-; terminal and the dial answers on its data terminal, held for 10 us..3 ms in
-; proportion to the angle. GTPDL times that pulse -- ~11.8 us per count (3 ms/255)
-; -- capping at 255, which is also the idle reading when no paddle pulls the line.
+; paddle is a retriggerable one-shot (TH fig. 5.24): pulse the port's 8th terminal and the dial
+; answers on its data terminal, held for 10 us..3 ms in proportion to the angle.
+; GTPDL times that pulse, ~11.8 us per count, capping at 255, which is also the
+; idle reading when no paddle pulls the line.
 ;
-; PDL index -> terminal was settled two ways (TH's published circuit AND our
-; black-box mirror test, i2_input_notes.md §2): odd index = port 1, even = port 2,
-; and paddle k (1..6) of that port answers on R14 bit (k-1).
+; PDL index -> terminal (from TH's published circuit and our black-box mirror
+; test): odd index = port 1, even = port 2, and paddle k (1..6)
+; of that port answers on R14 bit (k-1).
 ;
 ; In:  A = paddle number 1..12
 ; Out: A = 0..255   (255 = at rest / no device)
@@ -961,8 +836,8 @@ gtpdl:
                 srl     a               ; A = terminal bit position 0..5 = (n-1)>>1
                 ld      b,a
                 inc     b
-                ld      a,$80           ; bit+1 left rotations of $80 leave 1<<bit (D-TAPOONPORT
-gtpdl_mk:                               ; paid for: 3 B under the old shift loop)
+                ld      a,$80           ; bit+1 left rotations of $80 leave 1<<bit
+gtpdl_mk:
                 rlca
                 djnz    gtpdl_mk
                 ld      h,a             ; H = R14 mask for this paddle's terminal
@@ -976,9 +851,9 @@ gtpdl_go:
                 ; A = 8th-terminal-high value, C = 8th-terminal-low value, H = mask.
                 ; The one-shot triggers on the 8th terminal's HIGH->LOW edge and
                 ; then holds its data terminal high for the dial-proportional time
-                ; while the 8th terminal stays low; GTPDL counts that window. (Edge
-                ; and levels recovered from the openMSX device as a black box,
-                ; scratchpad/i2_input_notes.md; nothing-plugged idles high -> 255.)
+                ; while the 8th terminal stays low; GTPDL counts that window. (Edge and levels
+; recovered from the openMSX device as a black box; nothing plugged idles high
+; -> 255.)
                 di                      ; the count is a real-time measurement
                 ld      b,a             ; B = 8th-terminal-high value
                 ld      a,15
@@ -997,13 +872,11 @@ gtpdl_go:
                                         ;  hold low across the count
                 ld      a,14
                 out     (PSG_REGS),a    ; select R14 for the read loop
-                ; The loop is timed, not incidental: openMSX holds the dial's data
-                ; terminal high for a fixed window (~4.7 ms-equivalent for a centred
-                ; paddle) and the count = window / loop-time, so the loop-time SETS
-                ; the 0..255 scale. This body is 36 T/iteration (in 11 + and 4 +
-                ; jr-nt 7 + dec 4 + jp 10), which lands the centred paddle on 128 and
-                ; caps at 255 -- both pinned by the Phase D gate, not asserted here.
-                ; jp (a flat 10 T) rather than jr keeps the period at exactly 36.
+                ; The loop is timed: openMSX holds the dial's data terminal high for a fixed
+                ; window and count = window / loop-time, so the loop time sets the 0..255
+                ; scale. The body is 36 T/iteration (in 11 + and 4 + jr-nt 7 + dec 4 +
+                ; jp 10), which puts a centred paddle on 128 and caps at 255. jp (a flat
+                ; 10 T) rather than jr keeps the period at exactly 36.
                 ld      c,255           ; count DOWN so 255 iterations = the cap
 gtpdl_loop:
                 in      a,(PSG_STAT)    ; read R14                          (11)
@@ -1013,18 +886,16 @@ gtpdl_loop:
                 jp      nz,gtpdl_loop   ; until the window caps at 255       (10)
 gtpdl_done:                             ; count = 255 - c (c=0 on the cap path)
                 ld      a,c
-                cpl                     ; = 255 - c (F is not GTPDL's answer: R-PD-KEEP)
+                cpl                     ; = 255 - c (F is not GTPDL's answer)
                 ei
                 ret
 
 ;--------------------------------
 ; $00DB GTPAD -- read the touch panel (a NEC uPD7001 4-channel serial ADC). The
-; TH publishes the caller contract (List 5.8: sense with A&3 = 0, then read the
-; X / Y) and the uPD7001's own datasheet (1982 NEC Microcomputer Catalog
-; pp.479-482, A/Clean) publishes the serial protocol. 📏 THE PIN MAP IS MEASURED
-; (D-PADTRACE, 2026-09-27, scratchpad/padtrace_probe.py + padtrace_decode.py): the
-; VG-8020's I/O PORT traffic during each PAD(n), windowed, with the rig's mouse
-; holding the pen -- ports only, no ROM byte. Port 1:
+; caller contract is TH's (List 5.8: sense with A&3 = 0, then read X / Y); the
+; serial protocol is the uPD7001 datasheet's (1982 NEC Microcomputer Catalog).
+; The pin map is measured: the VG-8020's I/O port traffic during each PAD(n),
+; ports only, no ROM byte. Port 1:
 ;   R15 (out): b0 = SCK (terminal 6), b1 = DI (terminal 7, the channel select),
 ;              b4 = /CS (terminal 8, low = selected)
 ;   R14 (in):  b0 = pen contact (terminal 1, low = touched), b1 = end of
@@ -1035,28 +906,18 @@ gtpdl_done:                             ; count = 255 - c (c=0 on the cap path)
 ; A = device*4 + sub:  device 0/1 = touch panel 1/2; sub 0 sense (report whether
 ; the panel is contacted, $FF/$00), 1 = X (channel 0), 2 = Y (channel 3), 3 =
 ; button ($FF pressed else $00). BASIC passes 0..7 only; ids 8..19 (light pen,
-; mouse) are real BIOS surface but out of this arc's scope -> 0.
+; mouse) are not supported -> 0.
 ;
-; 🔴 D-I-7's TWO GUESSES ARE RETIRED BY THAT TRACE. The address phase was omitted
-; ("the data path's values are not validatable": an undriven panel converts to 0)
-; and the clock was driven on R15 b4 -- which is /CS -- so nothing converted and
-; X/Y read 0 while the VG-8020 followed the pen; and the switch was read off R14
-; b4 where the trace shows b3. A FRAME, as traced: wait for end-of-conversion,
-; select with SCK high and DI set, then eight times SCK low / read SO / SCK high,
-; then deselect. The value read is the conversion the PREVIOUS frame's DI chose
-; (DI 0 = X, DI 1 = Y): the reference's frames read X X Y X Y after a discarded
-; first, e.g. 22 22 23 22 23 for PAD(1)=22 PAD(2)=23. Three frames give the same
-; X and Y: discard (select X), X (select Y), Y.
+; A frame: wait for end-of-conversion, select with SCK high and DI set, then
+; eight times SCK low / read SO / SCK high, then deselect. The value read is the
+; conversion the PREVIOUS frame's DI chose (DI 0 = X, DI 1 = Y), so three frames
+; give X and Y: discard (select X), X (select Y), Y.
 ;
-; The X/Y LATCH (TH List 5.8, matched to the VG-8020): a `sense` (sub 0) that
-; finds the panel contacted runs the conversion and stores the coordinates in
-; PADX/PADY; a sense that finds it NOT contacted leaves them untouched. The X/Y
-; sub-calls just read PADX/PADY. So X/Y report the last CONTACTED reading -- which
-; is why, in a `FOR i=0 TO 7` sweep, an empty port 2's X/Y still read the value a
-; contacted port 1 latched two calls earlier, and why nothing-plugged reads 0
-; (the latch is never written). This reproduces the reference bit-for-bit; the
-; latch is the mechanism, not a workaround (user's call: bug-for-bug where
-; achievable, 2026-07-23).
+; The X/Y latch (TH List 5.8, matched to the VG-8020): a `sense` (sub 0) that finds the panel contacted runs the
+; conversion and stores the coordinates in PADX/PADY; a sense that finds it NOT
+; contacted leaves them untouched. The X/Y sub-calls just read PADX/PADY. So X/Y
+; report the last contacted reading, even for an empty port, and read 0 until the
+; latch is first written. This matches the VG-8020.
 ;
 ; In:  A = 0..19    Out: A = $00/$FF (sense/button) or 0..255 (X/Y)
 ; Changes: AF, BC, DE, HL
@@ -1095,8 +956,7 @@ gtpad_dev:
                 di                      ; sense / button touch the port
                 or      a
                 jr      z,gtpad_sense   ; sub 0
-                ; sub 3: the pen SWITCH (terminal 4, R14 b3, active low -- the
-                ; trace's B3 against BB; D-I-7 read b4, and PAD(3) read 0)
+                ; sub 3: the pen SWITCH (terminal 4, R14 b3, active low)
                 call    gtpad_selread   ; select the port, read R14
                 and     %00001000
                 ei
@@ -1150,7 +1010,7 @@ gtpad_contact:
                 ret                     ; Z = contacted
 
 ;--------------------------------
-; gtpad_frame: one uPD7001 frame, as the VG-8020 runs it (D-PADTRACE). In: C = the
+; gtpad_frame: one uPD7001 frame. In: C = the
 ; R15 value "selected, SCK high, DI as wanted", H = the port's SCK bit, L = its
 ; /CS bit. Out: A = the 8 bits read off SO (R14 b2), MSB first -- the conversion
 ; the PREVIOUS frame's DI selected. Changes: AF, DE   (B, C, H, L preserved)
@@ -1192,8 +1052,7 @@ gtpad_cnext:
                 ld      a,d
                 ret
 
-tape_end:       ; marks the end of the routine block (the patch slices to here)
-; Guard: cassette routines must stay in the first 16K (page 0); the second 16K
-; ($4000-$7FFF) is paged out for BASIC/cartridges. A negative ds here means the
-; code crossed $4000 -- move it to a smaller free region.
+tape_end:       ; marks the end of the routine block
+; Guard: cassette routines must stay in the first 16K (page 0); a negative ds here
+; means the code crossed $4000.
                 ds      $4000 - tape_end
