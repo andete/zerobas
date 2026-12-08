@@ -78,7 +78,7 @@ build_name:
                 ; RAISED. It was `jp bl_load_error`, and load_error PRINTS AND
                 ; RETURNS -- from inside here, so the `ret` landed in the CALLER
                 ; and do_files walked the directory anyway with a half-built
-                ; pattern, printing TWO messages [[load-error-is-not-abort]].
+                ; pattern, printing TWO messages (load_error returns; it does not abort).
                 ; Measured uniform across KILL/LOAD/SAVE/OPEN/FILES on the
                 ; reference, which is why one site serves all eleven callers.
                 ; ✅ The DRIVE-LETTER reject above is measured now (D-DRVNAME,

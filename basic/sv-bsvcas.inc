@@ -17,7 +17,7 @@
 ; `sv_load_error` is the one rebound name: resident it is a zero-byte EQU onto
 ; `load_error` (which is what kept the then-lean bytes unchanged), in the tenant it is the
 ; sub-local reporter that sets SV_STAT and lets the resident stub report ONCE.
-; Its `ret`-not-abort shape is preserved exactly -- see [[load-error-is-not-abort]].
+; Its `ret`-not-abort shape is preserved exactly: load_error returns to its caller.
 ;
 ; CLEAN-ROOM: our own code, moved. Cassette/disk format provenance unchanged
 ; (basic/PROVENANCE.md).

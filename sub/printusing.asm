@@ -3,59 +3,51 @@
 
 ; zerobas-sub — printusing.asm  (PRINT USING format-scanner tenant)
 ; ===========================================================================
-; The PRINT USING format literal-scanners (pu_to_field + pu_emit_tail), evicted
-; from the repack main ROM's basic/printusing.asm into sub-ROM PAGE 0
-; (docs/spec-evict-printusing.md), to free page-1 window space for the
-; error-handling S2a slice.
+; The PRINT USING format literal-scanners (pu_to_field + pu_emit_tail) as a
+; sub-ROM page 0 tenant (docs/spec-evict-printusing.md). Both are pure leaves
+; over the PU_* RAM sysvars + pchar: they scan the format string (through
+; PU_FMTD) and emit its literal characters, identifying the next #/!/&/\..\
+; field (pu_to_field) or stopping at it (pu_emit_tail). No eval, no
+; pu_deref_body, no div10, so they are a valid page-0 tenant run under DI.
 ;
-; WHY SUB-SIDE. Both routines are PURE leaves over the PU_* RAM sysvars + pchar:
-; they scan the format string (through PU_FMTD) and emit its literal characters,
-; identifying the next #/!/&/\..\ field (pu_to_field) or stopping at it
-; (pu_emit_tail). No eval, no pu_deref_body, no div10 — so they are a valid
-; page-0 tenant run under DI, and the fragile value-render/deref paths
-; (pu_do_number / pu_do_string / pu_fmt_int) stay RESIDENT and unchanged.
+; The shared body is basic/pu-render.inc. Here it binds `pchar` to the
+; sub-local DETOKBUF append in sub/detok.asm (co-resident page-0 tenants share
+; the one definition). The two entry wrappers reset the DETOKBUF cursor, run
+; the scanner and 0-terminate the buffer; the resident stubs
+; (basic/printusing.asm) drain DETOKBUF through the real print_string,
+; honouring PRDEST, so one scanner feeds both PRINT USING -> screen and
+; PRINT# USING -> file.
 ;
-; The shared body lives in basic/pu-render.inc (the shared
-; inline copy). Here it binds `pchar` to sub/detok.asm's sub-local DETOKBUF
-; append (both are co-resident page-0 tenants — SUB_PARTS — so pchar is defined
-; once, there, and shared). The two entry wrappers reset the DETOKBUF cursor,
-; run the scanner, and 0-terminate the buffer; the resident stubs
-; (basic/printusing.asm) drain DETOKBUF through the real
-; print_string, honouring PRDEST — so the ONE scanner feeds both PRINT USING ->
-; screen and PRINT# USING -> file (the 003ff70 file-form fix stays main-side).
-;
-; A third tenant, pu_sign_tenant (SUBROM_IDX_PUSIGN), is sited here too: it
-; places the `+` / `-` sign of a numeric field (leading or trailing) in the
-; rendered PU_NUM text; it is independent of the scanners above.
+; pu_sign_tenant (SUBROM_IDX_PUSIGN) and pu_emit_tenant are also here; they
+; place the `+` / `-` sign of a numeric field and pad/emit a rendered number,
+; independent of the scanners above.
 ;
 ; RAM: DETOKBUF ($BE00, 512 B) + DB_CUR ($F108) are shared sysvars.inc equates,
-; byte-identical main/sub. Since D-PULONG a format is up to 255 B, so a literal
-; run can outgrow the 96 B window: pu_pchar stops the scanner there instead.
+; byte-identical main/sub. A format is up to 255 B, so a literal run can
+; outgrow the 96 B window: pu_pchar stops the scanner there instead.
 ;
 ; CLEAN-ROOM: original code (the scanners are copied verbatim from our own
 ; basic/printusing.asm via basic/pu-render.inc). No disassembly.
 ; ===========================================================================
 
 BACKSLASH       equ     $5C                 ; '\' field char (pu-render.inc)
-; 🪟 D-DETOKBUF: these tenants are not re-runnable from the START (pu_to_field
-; advances PU_POS) -- but they RESUME: they read PU_POS afresh on entry. Until
-; D-PULONG (2026-10-14) a 32 B format cap kept every literal run inside one
-; window and a build assert pinned it; the cap is gone, so pu_pchar below stops
-; a scanner when the window is full, with PU_POS ON the character it did not
-; store, and the resident side drains the window and calls again (pu_to_field's
+; These tenants are not re-runnable from the start (pu_to_field advances
+; PU_POS) but they resume: they read PU_POS afresh on entry. pu_pchar below
+; stops a scanner when the window is full, with PU_POS on the character it did
+; not store; the resident side drains the window and calls again (pu_to_field's
 ; stub loops on DB_MORE; pu_emit_tail's driver, detok_emit, already does).
 
-; --- pu_pchar: pchar, or STOP THE SCANNER when the window is full ----------
+; --- pu_pchar: pchar, or stop the scanner when the window is full ----------
 ; Every emit site in basic/pu-render.inc sits at its scanner's own stack depth
 ; (no push between the scanner's entry and the call), so dropping our return
-; address returns from the SCANNER itself, NC, with DB_MORE set. The character
+; address returns from the scanner itself, NC, with DB_MORE set. The character
 ; was not stored and PU_POS was not advanced past it. Preserves every register
 ; when it emits.
 pu_pchar:
                 push    af
                 ld      a,(DB_CUR)
                 cp      low(DB_WIN + DB_WINSZ - 1)
-                jr      nc,ppc_full         ; pchar would only flag it now
+                jr      nc,ppc_full ; window full
                 pop     af
                 jp      pchar
 ppc_full:
@@ -63,12 +55,13 @@ ppc_full:
                 pop     af                  ; drop the return into the scanner
                 ld      a,1
                 ld      (DB_MORE),a
-                or      a                   ; NC: "not the no-field answer"
-                ret                         ; ...out of the scanner
+                or      a           ; NC: not the no-field answer
+                ret                 ; out of the scanner
 
-; --- pu_fmtc / pu_fmte: HL = the format's CURRENT body + C / + E (D-PULONG) ---
-; Through PU_FMTD's [len][ptr]: the GC may have moved a heap body since the last
-; read. Out: HL = body + index, DE = index (D = 0); A kept, flags as `add hl,de`.
+; --- pu_fmtc / pu_fmte: HL = the format's current body + C / + E ------------
+; Read through PU_FMTD's [len][ptr] each time: the GC may have moved a heap
+; body since the last read. Out: HL = body + index, DE = index (D = 0); A kept,
+; flags as `add hl,de`.
 pu_fmtc:
                 ld      e,c
 pu_fmte:
@@ -85,16 +78,16 @@ pu_fmte:
                 ret
 
 ; --- pu_tofield_tenant: the SUBROM_IDX_PU_TOFIELD entry --------------------
-; Reset the DETOKBUF cursor, run pu_to_field (emits leading literals via the
-; sub-local pchar, sets PU_TYPE/PU_W/PU_POS, CF set if no field), 0-terminate the
-; buffer, and return the answer in A (0 = a field was found, or the window filled
-; first -- DB_MORE says which; 1 = no field; 2 = a field over 24 wide, D-PUWIDE) —
-; A is the CALSLT-safe result channel; the resident stub turns it back into CF.
+; Reset the DETOKBUF cursor, run pu_to_field (emits leading literals, sets
+; PU_TYPE/PU_W/PU_POS), 0-terminate the buffer, and return the answer in A
+; (CALSLT-safe; the resident stub turns it back into CF): 0 = a field was
+; found, or the window filled first (DB_MORE says which); 1 = no field; 2 = a
+; field over 24 wide.
 pu_tofield_tenant:
-                call    db_begin0           ; D-DETOKBUF: cursor -> the window, no skip
+                call    db_begin0   ; cursor -> the window, no skip
                 call    pu_to_field         ; NC field / window full; CF: A = 1 or 2
                 ld      hl,(DB_CUR)
-                ld      (hl),0              ; 0-terminate (ld: no flag effect, CF survives)
+                ld      (hl),0      ; 0-terminate (ld: CF survives)
                 ret     c                   ; A = 1 no field / 2 too wide
                 xor     a                   ; field found (or DB_MORE) -> A=0
                 ret
@@ -103,13 +96,13 @@ pu_tofield_tenant:
 ; Reset the cursor, run pu_emit_tail (emits trailing literals up to the next
 ; field / format end), 0-terminate. No result flag.
 pu_tail_tenant:
-                call    db_begin0           ; D-DETOKBUF: cursor -> the window, no skip
+                call    db_begin0   ; cursor -> the window, no skip
                 call    pu_emit_tail
                 ld      hl,(DB_CUR)
                 ld      (hl),0
                 ret
 
-; --- pu_sign_tenant: PRINT USING's `+` / `-` sign placement (D-PUSIGN) ------
+; --- pu_sign_tenant: PRINT USING's `+` / `-` sign placement ------------------
 ; docs/spec-basic-pufloat.md. Reached only when PU_FLAGS bit 3 says the field
 ; carried a sign specifier.
 ;
@@ -117,29 +110,27 @@ pu_tail_tenant:
 ;        PU_FLAGS bit4 = TRAILING (else leading), bit5 = the char is `+`
 ;   out  PU_NUM rewritten; A = its new length. Clobbers AF, BC, DE, HL.
 ;
-; Three transformations, and the measured contract is what picks them:
-;     `+##` ·  5   ->  ` +5`   a `+` is PREPENDED
+; Three transformations, as the measured contract requires:
+;     `+##` ·  5   ->  ` +5`   a `+` is prepended
 ;     `+##` · -5   ->  ` -5`   the `-` pu_fmt_int already wrote is the sign
-;     `##+` ·  5   ->  ` 5+`   a `+` is APPENDED
-;     `##+` · -5   ->  ` 5-`   the `-` MOVES to the end -- and it is `-`, not `+`
-;     `##-` ·  5   ->  ` 5 `   a SPACE is appended, not nothing
+;     `##+` ·  5   ->  ` 5+`   a `+` is appended
+;     `##+` · -5   ->  ` 5-`   the `-` moves to the end, and stays `-`
+;     `##-` ·  5   ->  ` 5 `   a space is appended
 ;     `##-` · -5   ->  ` 5-`
 ;
-; ⚠️ SITED SUB-SIDE BECAUSE OF SPACE, NOT STRUCTURE. It is pure RAM work and could
-; equally live in basic/printusing.asm -- but that is main page 1, which had 50 B
-; free, and this is ~60. Page-0 closure holds trivially: no main-ROM call at all.
+; Pure RAM work with no main-ROM call, so the page-0 closure holds.
 ;
 ; PU_NUM is 8 bytes and the widest case fits: "-32768" is 6 + terminator, and the
 ; trailing form only MOVES that byte, while the leading form prepends to at most
 ; "32767" -> 6 + terminator.
 pu_sign_tenant:
                 ld      a,(PU_NUM)
-                cp      '%'                 ; D-PUTINY: an E-form overflow is final
+                cp      '%'         ; an E-form overflow is final
                 jr      z,pst_len
                 ld      a,(PU_FLAGS)
                 bit     4,a
                 jr      nz,pst_trail
-                ; --- LEADING: only a POSITIVE value changes ------------------
+                ; --- LEADING: only a positive value changes ------------------
                 ld      a,(PU_NUM)
                 cp      '-'
                 jr      z,pst_len           ; negative: the `-` already leads
@@ -158,7 +149,7 @@ pst_trail:
                 ld      a,(PU_NUM)
                 cp      '-'
                 jr      z,pst_tneg
-                ; positive: append `+` (bit5) or a SPACE
+                ; positive: append `+` (bit5) or a space
                 call    pst_end             ; HL -> terminator
                 ld      a,(PU_FLAGS)
                 bit     5,a
@@ -172,7 +163,7 @@ pst_tput:
                 jr      pst_len
 pst_tneg:
                 ; negative: drop the leading `-`, then append one. Always `-`,
-                ; even under `##+` -- measured.
+                ; even under `##+` (measured).
                 ld      hl,PU_NUM+1
                 ld      de,PU_NUM
                 call    pst_end_hl          ; BC = bytes remaining incl. terminator
@@ -197,7 +188,7 @@ pse_lp:
                 inc     hl
                 inc     b
                 jr      pse_lp
-; pst_end_hl -- BC = bytes from HL through the terminator INCLUSIVE.
+; pst_end_hl -- BC = bytes from HL through the terminator inclusive.
 pst_end_hl:
                 push    hl
                 ld      bc,1
@@ -212,28 +203,26 @@ psh_done:
                 pop     hl
                 ret
 
-; --- pu_emit_tenant: PRINT USING's numeric PAD + EMIT (D-PUEMIT) ------------
+; --- pu_emit_tenant: PRINT USING's numeric pad + emit ------------------------
 ; docs/spec-basic-pufloat.md. Builds the finished field into DETOKBUF; the
-; resident stub drains it through the real print_string, honouring PRDEST -- so
-; PRINT# USING's file form is untouched.
+; resident stub drains it through the real print_string, honouring PRDEST.
 ;
-; ⚠️ WHY IT BUFFERS RATHER THAN PRINTING. A tenant cannot call the real `pchar`
-; at all: `pchar` reaches CHPUT in the BIOS (PAGE 0) and lives in main PAGE 1, and
-; whichever island a tenant runs on, one of those two is switched out. That is the
-; same constraint pu_to_field already lives under, and the reason this file binds
-; `pchar` to the sub-local DETOKBUF append instead.
+; It buffers rather than prints because a tenant cannot call the real `pchar`:
+; `pchar` reaches CHPUT in the BIOS (PAGE 0) and lives in main PAGE 1, and
+; whichever island a tenant runs on, one of those two is switched out. So
+; `pchar` is bound to the sub-local DETOKBUF append instead.
 ;
 ;   in   PU_NUM holds the rendered digits; PU_W the field width; PU_FLAGS bit2
-;        the asterisk fill; PU_TYPE bit2 D-PUDOLLAR's floating `$`
+;        the asterisk fill; PU_TYPE bit2 the floating `$`
 ;   out  DETOKBUF = pad + digits (or `%` + digits on overflow), 0-terminated
 pu_emit_tenant:
-                call    db_begin0           ; D-DETOKBUF: cursor -> the window, no skip
-                ld      hl,PU_NUM           ; length, measured here rather than
+                call    db_begin0   ; cursor -> the window, no skip
+                ld      hl,PU_NUM   ; length measured here, not passed
                 ld      a,(hl)
-                cp      '%'                 ; D-PUTINY: an E-form overflow prints as
-                jr      z,pet_cp            ; it is -- no pad, no fill, no `$`
-                ld      b,0                 ; passed -- a marshalled byte would be
-pet_len:                                    ; one more thing to keep in step
+                cp      '%'         ; an E-form overflow prints as
+                jr      z,pet_cp    ; it is: no pad, no fill, no `$`
+                ld      b,0
+pet_len:
                 ld      a,(hl)
                 or      a
                 jr      z,pet_have
@@ -241,12 +230,10 @@ pet_len:                                    ; one more thing to keep in step
                 inc     b
                 jr      pet_len
 pet_have:
-                ; D-PUDOLLAR: THE FLOATING `$` IS CONTENT, NOT PAD. Counting it
-                ; into the length here is what makes `$$###`;12345 read
-                ; `%$12345` on this machine as it does on the VG-8020: the `$`
-                ; pushes six characters into a five-column field, so the same
-                ; `jr c,pet_over` that serves every other overflow fires, and
-                ; the marker costs no code of its own.
+                ; The floating `$` is content, not pad: counting it into the length
+                ; makes `$$###`;12345 read `%$12345` as on the VG-8020 (six
+                ; characters in a five-column field), so the ordinary overflow
+                ; branch serves it.
                 ld      a,(PU_TYPE)
                 and     $04
                 jr      z,pet_nodol
@@ -258,7 +245,7 @@ pet_nodol:
                 jr      z,pet_body
                 ld      b,a
                 ld      a,(PU_FLAGS)
-                bit     2,a                 ; D-PUSTAR: `**` pads with asterisks
+                bit     2,a         ; `**` pads with asterisks
                 ld      a,' '
                 jr      z,pet_pad
                 ld      a,'*'
@@ -269,18 +256,17 @@ pet_pad:
                 djnz    pet_pad
                 jr      pet_body
 pet_over:
-                ld      a,'%'               ; field overflow marker (MSX)
+                ld      a,'%'       ; field overflow marker
                 call    pchar
 pet_body:
                 ld      hl,PU_NUM
                 ld      a,(PU_TYPE)
                 and     $04
                 jr      z,pet_cp
-                ; The `$` sits immediately before the DIGITS and AFTER any sign:
+                ; The `$` goes immediately before the digits and after any sign:
                 ; `$$###` with -42 is ` -$42` on the VG-8020, not ` $-42`. So a
-                ; leading sign character is emitted first and the `$` follows it.
-                ; ⚠️ `pet_over` FALLS THROUGH to here, which is why the overflow
-                ; form keeps its `$` too -- one path, not two.
+                ; leading sign character is emitted first. `pet_over` falls
+                ; through to here, so the overflow form keeps its `$` too.
                 ld      a,(hl)
                 cp      '-'
                 jr      z,pet_dol_sign
@@ -307,9 +293,9 @@ pet_cp:
                 jr      pet_cp
 pet_done:
                 ld      hl,(DB_CUR)
-                ld      (hl),0              ; 0-terminate for the drain
+                ld      (hl),0      ; 0-terminate for the drain
                 ret
 
-; The shared scanner body (pu_to_field/ptf_* + pu_emit_tail). Binds pchar to
-; sub/detok.asm's sub-local DETOKBUF append (defined once, co-resident).
+; The shared scanner body (pu_to_field/ptf_* + pu_emit_tail), with pchar bound
+; to the sub-local DETOKBUF append.
                 include "basic/pu-render.inc"

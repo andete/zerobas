@@ -171,6 +171,13 @@
         byte-identical, guards green, no generated doc moved. Put back: casmatch's four "the reference"
         words, bload's CF-3300 wildcard measurement, pageenv's "measured", fp_log's leaf-call note and its
         own "clean-room" wording (the drafter had replaced it with an attestation sentence it made up).
+      📝 sub/printusing.asm 315 -> 301, basic/detok.inc 718 -> 707, sub/keystr.asm 308 -> 286,
+        basic/vdpio.asm 163 -> 118, sub/fatprim.asm 155 -> 81 (2026-12-08); every ROM byte-identical, guards
+        green, docs/ram-map.md regenerated (FNKSTR's note, comment text only). Put back: printusing's and
+        detok's page-0 closure notes, fatprim's "a pointer into the reference's work area" at FCB +1..+8.
+        Four comments linked to the assistant's private notes with `[[slug]]` (vdpio, pdfcb-body,
+        sv-bsvcas, sv-savdisk); replaced with the fact or dropped. `git grep '\[\[[a-z0-9-]*\]\]'` over
+        *.asm / *.inc is now empty.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

@@ -18,7 +18,7 @@
 ; sub-local reporter that sets SV_STAT and lets the resident stub report ONCE.
 ; ~~Its `ret`-not-abort shape is preserved exactly~~ -- 🔴 NOT ANY MORE: in
 ; disk.rom (the only home of this engine now) sv_load_error ABORTS to
-; hk_dpsave (D-DISKFULL, `hkds_run`), see [[load-error-is-not-abort]].
+; hk_dpsave (`hkds_run`).
 ;
 ; Included by disk/kernel.asm (disk.rom) only.
 ;

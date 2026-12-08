@@ -3,19 +3,17 @@
 
 ; detok.inc — the LIST / ASCII-SAVE detokeniser body (token stream -> source text).
 ; ===========================================================================
-; Extracted verbatim from basic/list.asm so its PLACEMENT can be gated (subrom arc
-; WAVE 3, docs/spec-basic-subrom-wave3-detok.md). Home:
-;   * repack build: NOT included resident; evicted to sub-ROM
-;     page 0 (sub/detok.asm) where `pchar`/`print_string` are re-bound to buffer
-;     appends into DETOKBUF, `div10` is a sub-local clone, and `kwtable` is the
-;     co-located sub copy (shared with the wave-2 tokeniser). The resident `detok`
-;     becomes a subrom_call stub that drains DETOKBUF back through the real pchar.
+; Shared body of basic/list.asm's detokeniser, kept separate so its placement can be
+; chosen per build (docs/spec-basic-subrom-wave3-detok.md). In the repack build it
+; lives in sub-ROM page 0 (sub/detok.asm), where `pchar`/`print_string` append to
+; DETOKBUF, `div10` is a sub-local clone and `kwtable` is the co-located sub copy.
+; The resident `detok` is a subrom_call stub that drains DETOKBUF through the real
+; pchar.
 ;
-; The body below is unaware of its home: it only issues `call pchar` /
-; `jp print_string` / `call div10` / `ld ix,kwtable` and lets each build bind those
-; four symbols. `ln_div_entry` lives here too (used by detok_dec); the repack build
-; keeps a SEPARATE resident copy for list_num + program.asm's line-number printing,
-; which stay resident.
+; The body only issues `call pchar` / `jp print_string` / `call div10` /
+; `ld ix,kwtable`; each build binds those four symbols. `ln_div_entry` lives here
+; too (used by detok_dec); the repack build keeps a separate resident copy for
+; list_num and program.asm's line-number printing.
 ;
 ; Clean-room: original code (the reverse of this project's own tokeniser). No
 ; constant here is new; no disassembly. See list.asm's header for the token map.
@@ -27,8 +25,9 @@
 ; does, so an operand byte is never mistaken for a token. HL is consumed.
 detok:
 dt_lp:
-                ; D-DETOKBUF: every token start is a RESUME point (the loop is
-                ; stateless between tokens -- each is decoded fresh from HL, and
+                ; Every token start is a resume point: the loop keeps no state between
+                ; tokens (each is decoded fresh from HL, and the verbatim sub-loops
+                ; return here at a token boundary).
                 ; the verbatim sub-loops return here at a token boundary).
                 ld      (DT_TOK),hl
                 xor     a
@@ -62,18 +61,18 @@ dt_notdigit:
                 jp      z,dt_word
                 cp      HEX_TOKEN           ; $0C,<word LE> -> &Hxxxx
                 jp      z,dt_hex
-                cp      OCT_TOKEN           ; $0B,<word LE> -> &Oxxxx (not emitted, but
-                jp      z,dt_oct            ;  rendered for completeness)
-                or      2                   ; D-LISTFLT: $1D|2 = $1F|2 = $1F, and no
-                cp      DBL_TOKEN           ; other byte ORs to it -> one test for
-                ld      a,(hl)              ; both float literals (A reloaded for
-                jp      z,dt_float          ; detok_op below)
-                call    detok_op            ; operator token ($EF $F1.. ) -> its char
+                cp      OCT_TOKEN           ; $0B,<word LE> -> &Oxxxx (never emitted by
+                jp      z,dt_oct            ; the tokeniser)
+                or      2                   ; $1D|2 = $1F|2 = $1F and no other byte ORs to
+                cp      DBL_TOKEN           ; it: one test for both float literals (A
+                ld      a,(hl)              ; reloaded for detok_op below)
+                jp      z,dt_float
+                call    detok_op            ; operator token -> its char
                 jr      c,dt_step1          ; CF set -> char already printed, step 1
                 call    detok_kw            ; keyword token -> its text from kwtable
                 jr      c,dt_step1          ; CF set -> text printed, step 1
                 ; plain byte (variable letter, space, '(' ')' ',' ';' '&' etc.).
-                ; detok_op / detok_kw clobbered A, so reload the byte before output.
+                ; detok_op / detok_kw clobbered A: reload the byte.
                 ld      a,(hl)
                 call    pchar
 dt_step1:
@@ -82,8 +81,7 @@ dt_step1:
 
 ; --- dt_colon: ':' — fold ":'" -> ' and ":ELSE" -> ELSE --------------------
 ; The tokeniser stores ' as $3A $8F $E6 and ELSE as $3A $A1; LIST renders those
-; as ' and ELSE with the leading colon swallowed (public language reference). A
-; plain ':' otherwise.
+; as ' and ELSE with the leading colon swallowed. A plain ':' otherwise.
 dt_colon:
                 inc     hl
                 ld      a,(hl)
@@ -91,23 +89,23 @@ dt_colon:
                 jr      z,dt_else
                 cp      REM_TOKEN           ; ':' $8F $E6 -> ' (apostrophe comment)
                 jr      z,dt_apos_try
-dt_col_plain:                               ; plain ':' -> emit it verbatim (HL
-                ld      a,COLON             ; stays past it: pchar keeps HL, and
-                call    pchar               ; its abort resumes from DT_TOK, not HL)
+dt_col_plain:                               ; plain ':' -> emit it (HL stays past it:
+                ld      a,COLON             ; pchar keeps HL, and its abort resumes
+                call    pchar               ; from DT_TOK, not HL)
                 jr      dt_lp
 dt_else:
-                ld      a,COLON             ; ELSE is the 2-byte token $3A,$A1; render it
-                ld      c,ELSE_TOKEN        ; via the tlen==2 kwtable lookup -> "ELSE"
+                ld      a,COLON             ; ELSE is the 2-byte token $3A,$A1: render
+                ld      c,ELSE_TOKEN        ; it via the tlen==2 kwtable lookup
                 call    detok_kw2
-                jr      dt_step1            ; step past $A1 (dt_step1: inc hl, and
-                                            ; the loop head, out of jr range here)
+                jr      dt_step1            ; step past $A1 (the loop head is out of
+                                            ; jr range)
 dt_apos_try:
                 inc     hl
                 ld      a,(hl)
                 cp      APOS_MARK           ; the $E6 marker confirms the ' form
                 jr      z,dt_apos
-                dec     hl                  ; not ':REM... ' form: it was ':' then REM
-                jr      dt_col_plain        ; HL on the REM token -> dt_rem handles it
+                dec     hl                  ; not the ' form: ':' then REM
+                jr      dt_col_plain        ; HL on the REM token -> dt_rem
 dt_apos:
                 inc     hl                  ; past $E6
                 ld      a,QUOTE_REM         ; print '
@@ -158,7 +156,7 @@ dt_str_lp:
                 jr      dt_str_lp
 
 ; --- dt_func: $FF,<fn> two-byte function token -----------------------------
-; Only PEEK ($FF $97) exists today. detok_kw reverse-looks-up the 2-byte form.
+; Only PEEK ($FF $97) exists. detok_kw2 reverse-looks-up the 2-byte form.
 dt_func:
                 ld      a,(hl)              ; A = $FF (first token byte)
                 inc     hl
@@ -182,7 +180,7 @@ dt_byte:
                 jr      dt_ln_dec
 
 ; --- dt_word / dt_lineno: $1C / $0E / $0D ,<word LE> -> decimal --------------
-; (dt_laddr shares the operand read: A still holds the token byte here.)
+; dt_laddr shares the operand read: A still holds the token byte.
 dt_word:
 dt_lineno:
 dt_laddr:
@@ -195,12 +193,10 @@ dt_laddr:
                 jr      nz,dt_ln_dec
 
 ; --- dt_laddr: $0D,<pointer LE> -> the NUMBER of the line it points at -------
-; D-LISTLPTR (2026-10-13): the reference rewrites a jump's `$0E <number>` into
-; `$0D <pointer>` when it runs, the pointer being the byte BEFORE the target line
-; (scratchpad/listlptr_probe.py: `10 GOTO 20` holds `0D 0A 80` after RUN, line 20
-; at $800B) -- so the number sits at pointer+3, past the line's link word. A BASIC
-; cartridge saved after it ran carries this form; this printed the pointer
-; (`GOSUB 2000` as `GOSUB37271`), and the VG-8020 prints the number.
+; The reference rewrites a jump's `$0E <number>` into `$0D <pointer>` when it
+; runs, the pointer being the byte BEFORE the target line, so the number sits at
+; pointer+3, past the line's link word. A program saved after it ran carries this
+; form; LIST prints the line number, as the VG-8020 does, not the pointer.
 ; DE = the pointer, HL past the operand (read above, shared with dt_word).
                 ex      de,hl
                 inc     hl
@@ -216,8 +212,8 @@ dt_ln_dec:
                 jp      dt_lp
 
 ; --- dt_hex / dt_oct: $0C / $0B,<word LE> -> &Hxxxx / &Oxxxx -----------------
-; &O is reserved but never emitted by the tokeniser; rendered here so the
-; detokeniser covers the whole `tok_skip` token set. C = the radix letter.
+; &O is never emitted by the tokeniser; it is rendered so the detokeniser covers
+; the whole `tok_skip` token set. C = the radix letter.
 dt_oct:
                 ld      c,'O'
                 jr      dt_ho
@@ -229,7 +225,7 @@ dt_ho:
                 inc     hl
                 ld      d,(hl)
                 inc     hl
-                push    hl                  ; guard the cursor across the print
+                push    hl                  ; keep the cursor across the print
                 ld      a,'&'
                 call    pchar
                 ld      a,c
@@ -245,19 +241,16 @@ dt_ho_end:
                 jp      dt_lp
 
 ; --- dt_float: $1D,<4> / $1F,<8> float literal -> the reference's LIST text --
-; D-LISTFLT (reported by Vampier, 2026-10-11). There was no arm: LIST and ASCII
-; SAVE printed the value bytes as themselves (`0.123456789` -> `@14VxSTOP`).
-; The value is an excess-64 decimal exponent byte (0 = the value zero) and
-; packed BCD, 6 digits (single) / 14 (double), already rounded when the line
-; was crunched -- so this is digit layout, no arithmetic, and needs nothing
-; outside sub page 0. The rules are the VG-8020's, measured
-; (scratchpad/listflt_probe.out, listflt_probe2.out): PRINT's text without
-; the sign space (x = exponent-64 = integer-digit count; FIXED iff
-; -1 <= x <= 14: `.5` `.05` `1500` `10000000000`; else `d.dddE+xx`:
-; `1.5E-10` `1E+20`), then a type suffix -- `#` on a double in FIXED form,
-; `!` on a single in fixed form with no '.', none in E form (`1.5D20` lists
-; `1.5E+20`). Pure over the token (re-runnable for DETOKBUF's windows);
-; digits unpacked into TKDIG (the tokeniser/formatter's, idle during LIST).
+; The value is an excess-64 decimal exponent byte (0 = the value zero) and packed
+; BCD, 6 digits (single) / 14 (double), already rounded when the line was crunched:
+; this is digit layout, no arithmetic, and needs nothing outside sub page 0. The
+; rules are the VG-8020's, measured:
+; PRINT's text without the sign space (x = exponent-64 = integer-digit
+; count; FIXED iff -1 <= x <= 14: `.5` `.05` `1500` `10000000000`; else `d.dddE+xx`:
+; `1.5E-10` `1E+20`), then a type suffix: `#` on a double in FIXED form, `!` on a
+; single in fixed form with no '.', none in E form (`1.5D20` lists `1.5E+20`).
+; Pure over the token (re-runnable for DETOKBUF's windows); digits are unpacked into
+; TKDIG (idle during LIST).
 dt_float:
                 inc     hl
                 ld      c,(hl)              ; C = exponent byte
@@ -363,9 +356,9 @@ dtf_e10:
                 call    pchar               ; units
                 pop     af
                 jr      dtf_end
-; dtf_run: emit B digits from (HL), a '.' once E reaches 0 while digits
-; remain (D = 1 then), '0' for any position before the point past the last
-; digit. E counts down to the point.
+; dtf_run: emit B digits from (HL); a '.' once E reaches 0 while digits remain
+; (D = 1 then); '0' for any position before the point once the digits are spent.
+; E counts down to the point.
 dtf_run:
                 ld      a,e
                 or      a
@@ -396,9 +389,8 @@ dtf_r2:
                 ret
 
 ; --- detok_dec: print DE as unsigned decimal (no sign, no spaces) -----------
-; Reuses list_num's formatter, which prints HL. Preserves HL? No — it clobbers
-; HL via div10, so callers guard the cursor. Here detok already advanced HL past
-; the operand and re-loads from the stack on return, so we save/restore it.
+; Reuses list_num's digit loop, which prints HL; div10 clobbers HL, so the cursor
+; is saved and restored here.
 detok_dec:
                 push    hl
                 ld      h,d
@@ -433,7 +425,7 @@ dde_tail:
                 jr      do_term             ; and prints NUMBUF
 
 ; --- detok_hex16: print DE as uppercase hex, no leading zeros (>=1 digit) ----
-; Build into NUMBUF most-significant nibble first, skipping leading zeros.
+; Built into NUMBUF most-significant nibble first, skipping leading zeros.
 detok_hex16:
                 ld      b,0                 ; B = "a non-zero nibble was seen" flag
                 ld      hl,NUMBUF
@@ -446,7 +438,7 @@ detok_hex16:
                 ld      a,e
                 and     $0F                 ; the last nibble is always emitted
                 call    dh_emit
-                jr      do_term             ; 0-terminate + print (detok_oct16's)
+                jr      do_term             ; 0-terminate + print (shared with detok_oct16)
 dh_nib_hi:
                 rrca
                 rrca
@@ -471,9 +463,9 @@ dh_dec:
                 ret
 
 ; --- detok_oct16: print DE as octal, no leading zeros (>=1 digit) ------------
-; 16-bit value -> 6 octal digits MSB-first (digit 0 = bit 15 alone, digits 1..5
-; = three bits each from bits 14..0), built into NUMBUF with leading zeros
-; suppressed but the last digit always emitted.
+; 16-bit value -> 6 octal digits MSB-first (digit 0 = bit 15 alone, digits 1..5 =
+; three bits each from bits 14..0), built into NUMBUF with leading zeros suppressed
+; but the last digit always emitted.
 detok_oct16:
                 ld      b,0                 ; leading-zero suppression flag
                 ld      hl,NUMBUF
@@ -524,7 +516,7 @@ dsh1:                                       ; one bit: DE <<= 1, its top -> A bi
 
 ; --- detok_op: single-byte operator token -> its source char ----------------
 ; in:  A = token byte. out: CF set + the char printed (A clobbered) if it was an
-; operator; CF clear (nothing printed) otherwise. The reverse of tk_op_*.
+; operator; CF clear (nothing printed) otherwise. Reverse of tk_op_*.
 detok_op:
                 cp      EQ_TOKEN            ; '='
                 jr      z,dop_eq
@@ -538,9 +530,8 @@ detok_op:
                 jr      z,dop_div
                 cp      IDIV_TOKEN          ; '\'
                 jr      z,dop_idiv
-                cp      POW_TOKEN           ; '^' (math pack slice 2c, repack-
-                jr      z,dop_pow           ; only -- docs/spec-basic-mathpack-
-                                            ; slice2.md §13.3)
+                cp      POW_TOKEN           ; '^' (repack build only: docs/spec-basic-mathpack-
+                jr      z,dop_pow           ; slice2.md §13.3)
                 cp      GT_TOKEN            ; '>'
                 jr      z,dop_gt
                 cp      LT_TOKEN            ; '<'
@@ -572,19 +563,17 @@ dop_emit:
 ; --- detok_kw: single-byte keyword token -> its text (reverse kwtable) -------
 ; in:  A = token byte. out: CF set + the keyword text printed if a tlen==1 entry
 ; in kwtable carries this token; CF clear (nothing printed) otherwise. Preserves
-; the caller's HL. Found through basic/kwidx.inc (D-KWIDX), not a walk. Reverse of match_kw.
+; the caller's HL. Found through basic/kwidx.inc, not a walk. Reverse of match_kw.
 detok_kw:
                 ld      c,a                 ; C = the wanted token byte
                 push    hl
                 push    bc
                 push    ix
-                ; 🐌 D-KWIDX (2026-11-11): an INDEX, not a walk. The walk (D-ASAVESPD's,
-                ; ~140 T an entry over 161 entries) was ~half of a 150-line `SAVE ,A`
-                ; (scratchpad/asave_pc3.out). basic/kwidx.inc, GENERATED from
-                ; kwtable.inc by tools/gen_kwidx.py (kwidx-check keeps it current):
-                ; kw_ord = the token's entry ordinal ($FF: none), kw_bkt = where entry
-                ; 16*k starts. Jump to the bucket, skip ord MOD 16 entries (~55 T each).
-                ; The SAME entry the walk found: the first tlen==1 entry with this token.
+                ; An index, not a walk: basic/kwidx.inc (generated from kwtable.inc by
+                ; tools/gen_kwidx.py) gives kw_ord = the token's entry ordinal ($FF:
+                ; none) and kw_bkt = where entry 16*k starts. Jump to the bucket and skip
+                ; ord MOD 16 entries. Finds the same entry a walk would: the first
+                ; tlen==1 entry with this token.
                 sub     $80
                 jr      c,dk_nokw           ; below $80: no keyword token
                 ld      e,a
@@ -599,7 +588,7 @@ detok_kw:
 dk_nokw:
                 xor     a                   ; CF clear: not a keyword token
                 jr      dk_none
-; dk_ordent -- D-KWIDX2: kwtable entry number A (an ordinal from kw_ord / kw_ord2) ->
+; dk_ordent: kwtable entry number A (an ordinal from kw_ord / kw_ord2) ->
 ; B = its klen, IY -> its chars. Jumps to the bucket (kw_bkt), skips A MOD 16 entries.
 ; Clobbers A, DE, HL.
 dk_ordent:
@@ -657,16 +646,16 @@ dk_none:                                    ; (from `or a` with A = 0: CF clear 
 
 ; --- detok_kw2: 2-byte function/keyword token ($FF + C) -> its text ----------
 ; in:  A = first token byte ($FF), C = second token byte. Prints the matching
-; tlen==2 kwtable entry's text (PEEK for $FF $97). Preserves HL. If no match,
-; prints nothing (defensive; the tokeniser only emits PEEK in this form).
+; tlen==2 kwtable entry's text (PEEK for $FF $97). Preserves HL. No match prints
+; nothing (defensive; the tokeniser only emits PEEK in this form).
 detok_kw2:
                 ld      b,a                 ; B = first token byte ($FF)
                 push    hl
                 push    bc
                 push    ix
-                ; 🐌 D-KWIDX2 (2026-11-12): $FF + a second byte in KW2_LO.. -> kw_ord2,
-                ; generated with kw_ord (basic/kwidx.inc); anything else walks as before
-                ; (the ':'-prefixed pair, a byte outside the range, an unknown token)
+                ; $FF + a second byte in KW2_LO.. goes through kw_ord2 (basic/kwidx.inc);
+                ; anything else walks (the ':'-prefixed pair, a byte outside the range,
+                ; an unknown token)
                 inc     a
                 jr      nz,dk2_walk         ; not $FF
                 ld      a,c
@@ -688,7 +677,7 @@ dk2_walk:
 dk2_entry:
                 ld      a,(ix+0)            ; klen (0 = end)
                 or      a
-                jr      z,dk_none           ; (detok_kw's: same pushes, same pops)
+                jr      z,dk_none           ; (same pushes and pops as detok_kw)
                 push    ix
                 pop     iy
                 inc     iy                  ; IY -> keyword chars
@@ -714,5 +703,5 @@ dk2_next:
                 jr      dk2_entry
 dk2_hit:
                 ld      b,(iy-1)            ; B = klen, the byte before the chars
-                jr      dk_print            ; detok_kw's loop + tail (its CF: no
-                                            ; caller of detok_kw2 reads flags)
+                jr      dk_print            ; detok_kw's loop + tail (no caller reads
+                                            ; the flags)

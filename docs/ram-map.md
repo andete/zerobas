@@ -585,7 +585,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F879` |  | `basic` | `CAS_VMIS` | sticky: 1 = a verify mismatch was seen (1) -- FILNM2+8 |  |
 | `$F87C` | 1 B | `basic` | `VARTYPE` | var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix |  |
 | `$F87D` | 2 B | `basic` | `TSV_END` | tape save: last source-byte address, inclusive (2) |  |
-| `$F87F` |  | `basic` | `FNKSTR` | measured base (D-KEYSTR scout) |  |
+| `$F87F` |  | `basic` | `FNKSTR` | measured base |  |
 | `$F91F` | 1 B | `basic` | `CGPNT` | published: the font's slot (1 B) then address (2 B) |  |
 | `$F922` |  | `basic` | `NAMBAS` | name-table base of the current text mode (MSX work area) |  |
 | `$F926` | 2 B | `basic` | `PATBAS` | the sprite pattern table's VRAM address (2) |  |
