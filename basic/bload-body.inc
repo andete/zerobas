@@ -3,9 +3,8 @@
 
 ; bload-body.inc — the BLOAD verb body (dispatch + tape load + the disk name).
 ; ===========================================================================
-; Home: the sub-ROM page-1 tenant (sub/bload.asm, SUBROM_IDX_BLOAD), evicted
-; there in the repack build to free main page-1 space (docs/spec-traps-t3-key.md
-; §7.6). No other ROM includes this file.
+; Home: the sub-ROM page-1 tenant (sub/bload.asm, SUBROM_IDX_BLOAD;
+; docs/keywords/BLOAD.md "Where it lives"). No other ROM includes this file.
 ;
 ; The disk load is disk.rom's (hk_dpbload, disk/kernel.asm), reached through
 ; H_FOPEN with FOPEN_SEL_BLOAD, the cell the CF-3300's BLOAD enters. For a disk

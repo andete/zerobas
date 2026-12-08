@@ -102,7 +102,7 @@ stanza, plus a sub-ROM-tenant parse surface (off-budget). Treat 48 B as a LOWER
 BOUND** — every estimate in this arc came in low (T2 by 70 B, T3 by 106 B = 1.8×).
 
 **Owed: a signed-off T5 packet**, in the style of
-[T2](spec-traps-t2-strig.md) / [T3](spec-traps-t3-key.md) / [T4](spec-traps-t4-sprite.md).
+[T2](spec-traps-t2-strig.md) / [T3](archive/spec-traps-t3-key.md) / [T4](spec-traps-t4-sprite.md).
 Characterization is *partly* done (the §0 table); a packet should add at minimum:
 the `n` domain and its errors, `n=0`, re-arming after `RETURN`, `ON INTERVAL` with
 no line (cf. T1's `f302d78` — a missing line **clears** the handler), interaction
@@ -151,7 +151,7 @@ shape, like BLOAD was.
    cheapest honesty check on the §4 estimate; do it first either way.
 3. **Write + sign off the T5 packet**, then land it.
 4. On landing `TIME`: **retire the harness rule "no probe program may use `TIME` on
-   the zerobas side"** ([`spec-traps-t3-key.md`](spec-traps-t3-key.md) §4.2) and
+   the zerobas side"** ([`archive/spec-traps-t3-key.md`](archive/spec-traps-t3-key.md) §4.2) and
    restore `TIME`-bounded observation windows — every gate since T3 has been sizing
    windows by iteration count because of this gap.
 

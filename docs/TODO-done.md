@@ -5021,7 +5021,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       policy in [`basic/keytrap.asm`](basic/keytrap.asm). Auto-repeat is inherited from
       the host BIOS rather than replicated. `make key-trap-acceptance` — 28 cases /
       54 assertions vs the VG-8020. Spec
-      [`docs/spec-traps-t3-key.md`](docs/spec-traps-t3-key.md).
+      [`docs/archive/spec-traps-t3-key.md`](docs/archive/spec-traps-t3-key.md).
       **Funding:** the BLOAD carve (page 1 9 B → 271 B) paid the page-1 half; the
       low-region half was paid by **promotion** — 74 B of boot-time-only sub-ROM
       plumbing moved up into the freed page 1

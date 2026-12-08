@@ -429,7 +429,7 @@ ss_off:
 ;        CF=0 -> none firable.  Firable == state==ON && PENDING && handler!=0.
 ;   Clobbers A, B, C, DE, HL.
 ; The scan is descending over the reference's TRPTBL order -- KEY 3 -> 2 -> 1 in one
-; frame, as measured (spec-traps-t3-key.md §1.3 V2); the other families' relative
+; frame, as measured (docs/concepts/interrupts-and-traps.md); the other families' relative
 ; order is unmeasured.
 ct_find:
                 ld      hl,ZTRAP+(ZTRAP_NENT-1)*ZTRAP_ENTSZ

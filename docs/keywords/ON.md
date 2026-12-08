@@ -46,7 +46,7 @@ differs per trap, as measured on the VG-8020: for `INTERVAL` it holds one
 event back until `INTERVAL ON` (below), but for `KEY`, `STRIG` and `SPRITE`
 it behaves exactly like `OFF` — a key press, button or collision while
 stopped is never delivered later ([spec-traps-t2-strig.md](../spec-traps-t2-strig.md)
-§1, [spec-traps-t3-key.md](../spec-traps-t3-key.md), [`SPRITE`](SPRITE.md)).
+§1, [interrupts and traps](../concepts/interrupts-and-traps.md), [`SPRITE`](SPRITE.md)).
 
 ## `ON INTERVAL=n GOSUB` — a timer
 

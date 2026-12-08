@@ -551,7 +551,7 @@ rp_break:
                 ; ...and only if the entry actually has a handler. With `STOP ON` but a
                 ; cleared handler the VG-8020 breaks the program normally. This is
                 ; the opposite of the KEY trap, where `KEY(n) ON` with an empty handler
-                ; slot still swallows the key (spec-traps-t3-key.md §1.2); do not
+                ; slot still swallows the key (docs/concepts/interrupts-and-traps.md); do not
                 ; harmonise them. STOP tracks handler != 0, which is also what
                 ; check_traps' fire condition requires.
                 inc     hl

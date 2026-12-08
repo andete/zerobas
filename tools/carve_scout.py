@@ -174,7 +174,7 @@ def main() -> int:
             # A file usually hosts BOTH a verb and shared service routines. Only the
             # verb moves: anything called from OUTSIDE the file must stay resident for
             # those callers. Sizing without this split is how the same carve measured
-            # 470 B and 381 B -- see docs/spec-traps-t3-key.md §7.6.
+            # 470 B and 381 B -- see docs/archive/spec-traps-t3-key.md §7.6.
             callers = {}
             for src, tgts in graph.items():
                 if src in moved:

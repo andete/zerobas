@@ -15,7 +15,7 @@ divergence is fixed **first, in its own commit**. D-T4-1/4/5 as written.
 
 Fourth and last slice of the interrupt-trap
 arc ([`spec-basic-interrupt-traps.md`](spec-basic-interrupt-traps.md), D-T-6 order
-T1→T2→T3→T4). Follows [`spec-traps-t3-key.md`](spec-traps-t3-key.md). Closes the
+T1→T2→T3→T4). Follows [`archive/spec-traps-t3-key.md`](archive/spec-traps-t3-key.md). Closes the
 graphics arc's **D-G7-4** handoff, which left `SPRITE ON/OFF/STOP` as an accepted
 no-op and `ON SPRITE GOSUB` unimplemented.
 

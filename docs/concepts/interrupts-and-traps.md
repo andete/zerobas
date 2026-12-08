@@ -78,6 +78,10 @@ nothing, F3 300. `INTERVAL` is not a keyword on MSX1 — it is typed as `INT`,
 - **`KEY`** fires once when the key goes down and again at every auto-repeat
   while it is held. While `KEY(n)` is on, the key's text is
   *not* typed — even when no handler line is set. F6–F10 are SHIFT with F1–F5.
+  The trap fires whether or not the key has text: after `KEY 1,""` the key
+  types nothing and still fires the handler (measured on the VG-8020). An
+  empty slot in `ON KEY GOSUB` clears that key's handler, but `KEY(n) ON`
+  still holds, so the key is still not typed and nothing fires.
   An 11th line in `ON KEY GOSUB` is `Syntax error`; `KEY(0) ON` and
   `KEY(11) ON` are `Illegal function call`.
 - **`STRIG`** fires once per press; holding the button does not repeat, and a
@@ -350,7 +354,7 @@ the trap back on. `trap_init` empties the table at power-on, `RUN`, `NEW` and
   [disk.md](disk.md), [memory-map.md](memory-map.md).
 - Design notes: [spec-basic-interrupt-traps.md](../spec-basic-interrupt-traps.md),
   [T1](../spec-traps-t1-stop-reslice.md), [T2](../spec-traps-t2-strig.md),
-  [T3](../spec-traps-t3-key.md), [T4](../spec-traps-t4-sprite.md),
+  [T3](../archive/spec-traps-t3-key.md), [T4](../spec-traps-t4-sprite.md),
   [T5](../spec-traps-t5-interval.md); where they disagree, this page is current.
 - More keywords: [`GOSUB`](../keywords/GOSUB.md).
 

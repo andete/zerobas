@@ -577,7 +577,7 @@ sub_p1_ping:
 ; low-region, as for fp_sqrt). Bounces eval/parse_coord back to ex_circle.
                 include "circleparse.asm"
 
-; BLOAD verb body (index 20, sub/bload.asm; docs/spec-traps-t3-key.md §7.6):
+; BLOAD verb body (index 20, sub/bload.asm; docs/keywords/BLOAD.md):
 ; device dispatch, the cassette load loop and a disk file's 8.3 name. The disk
 ; load is disk.rom's (hk_dpbload); build_83_name (fcbname.asm) is still a
 ; page-1 callee.

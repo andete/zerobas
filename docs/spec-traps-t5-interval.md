@@ -24,7 +24,7 @@ reporting 55 B free — only `rm -rf build && make basic-reloc` measures the wal
 **With T5 landed the interrupt-trap arc closes for the second time — honestly.**
 The fifth and last slice of
 the interrupt-trap arc, after [T1 STOP](spec-traps-t1-stop-reslice.md) ·
-[T2 STRIG](spec-traps-t2-strig.md) · [T3 KEY](spec-traps-t3-key.md) ·
+[T2 STRIG](spec-traps-t2-strig.md) · [T3 KEY](archive/spec-traps-t3-key.md) ·
 [T4 SPRITE](spec-traps-t4-sprite.md). Arc spec:
 [spec-basic-interrupt-traps.md](spec-basic-interrupt-traps.md) — **read its §0
 first**, it is the retraction that reopened the arc.

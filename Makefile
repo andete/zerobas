@@ -1721,7 +1721,7 @@ stop-trap-acceptance: $(DISK_ROM) repack-machine
 strig-trap-acceptance: $(DISK_ROM) repack-machine
 	python3 probes/basic/basic_probe_strig_trap.py $(if $(ONLY),--only '$(ONLY)',)
 
-# --- KEY interrupt-trap gate, slice T3 (docs/spec-traps-t3-key.md §8) ---------
+# --- KEY interrupt-trap gate (docs/concepts/interrupts-and-traps.md) -----------
 # VG-8020 differential for `ON KEY GOSUB` / `KEY(n) ON|OFF|STOP`. Function keys are
 # pressed straight through the matrix (row 6 bits 5/6/7 = F1..F3, row 7 bits 0/1 =
 # F4/F5, + row 6 bit 0 SHIFT for F6..F10). Needs the repack machine because the

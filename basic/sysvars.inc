@@ -442,9 +442,9 @@ FPERR_OOM       equ     6       ; -> ERR 7 "Out of memory" -- the SAME code on b
 ; the descoped ev_f_base stub instead.
 ; Evidence: scratchpad/g8_vdp_notes.md.
 G8_RESIDENT     equ     1
-; --- TRAPS_T3: the KEY-trap build gate (docs/spec-traps-t3-key.md §7.2) ------
+; --- TRAPS_T3: the KEY-trap build gate --------------------------------------
 ; A gate rather than a bare `equ`: the parse surface (ex_on_key/ex_key_stmt, in
-; sub2/trapstmt.asm) exists only in the repack build, while its two call sites (ex_on's
+; basic/trapstmt.asm) exists only in the repack build, while its two call sites (ex_on's
 ; peek in program.asm, ex_key's peek in sub/scrstmt.asm scr_key) are always-assembled
 ; page-1 code, so a bare `IF TRAPS_T3` there would reference symbols the disabled
 ; build never assembles. The flag gates that peek and main's ex_on_key stub
@@ -864,7 +864,7 @@ SAVTXT          equ     $F6AF   ; 2 B: the current statement's text pointer (the
 ; TRPTBL span ($FC4C-$FC99, 78 B; C-BIOS writes none of it), one contiguous block because trap_init zero-fills it.
 ; The interrupt service reads it every frame, so it must be zeroed at cold boot (garbage RAM would be phantom armed
 ; traps); RUN re-arms via the same reset. Behaviour-faithful, layout own-design (PROVENANCE.md). Repack build only.
-; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/spec-traps-t3-key.md §1.3
+; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md
 ;           docs/spec-traps-t2-strig.md §3.
 ; Evidence: scratchpad/trapcells_probe.out.
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
@@ -913,7 +913,7 @@ TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth 
 ; it, out of the [CSP,FSP) run a NEXT walks. TRAPSVC is only the count, because ex_return gates on it with one RAM
 ; load per RETURN. A RETURN is the trap's own when TSP + TRAP_FRAME == GSP; there is no stored key.
 ; Do not add a timing grace for the STOP trap: the entry's edge shadow (ZTS_SHADOW) does that job.
-; --- BLOAD tenant marshalling (docs/spec-traps-t3-key.md §7.6) ---------------
+; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
 ; DISKOP_HL/DISKOP_STATUS): the tenant holds its status across the whole load, while the fatprim cells are live on
@@ -2336,19 +2336,10 @@ H_ERRO          equ     $FFB1   ; PUBLISHED error hook: called on EVERY
                                 ; error, before ERR is stored, with E = the code; the code
                                 ; is RE-READ from E afterwards, so a hook may rewrite it.
                                 ; RET by default.
-; --- the KEY-trap fn-key hook (interrupt-traps T3, docs/spec-traps-t3-key.md §4) ---
-; Not a standard MSX hook: it is added by our C-BIOS patch
-; (cbios-repack/key-trap-hook.patch) because no published hook can see the current
-; frame's KEYBUF insertion -- both H.KEYI and H.TIMI run before the keyboard scan,
-; and no post-scan seam exists with a program running (spec §4.1).
-; $FFCF sits just past H.BEXT ($FFCA..$FFCE), the highest hook C-BIOS defines, and
-; inside the span C-BIOS $C9-fills at boot ($FD9A..$FFE7). So the slot needs no
-; initialisation of ours and defaults to `ret` with CF undisturbed; an unpatched or
-; non-BASIC boot is unaffected. The span has no standard hook meaning and nothing
-; else in zerobas claims it.
 ; NEWKEY ($FBE5): the published MSX key-matrix work area, 11 rows, ACTIVE LOW
-; (0 = pressed; C-BIOS seeds it $FF at boot). zkey_hook reads row 6 bit 0 = SHIFT
-; to fold F1-F5 into F6-F10; C-BIOS does not fold it itself.
+; (0 = pressed; C-BIOS seeds it $FF at boot). Row 6 bit 0 is SHIFT. The KEY trap
+; itself needs no hook: the BIOS keyboard scan diverts a trapped function key on
+; the published cells (docs/concepts/interrupts-and-traps.md).
 ; Evidence: scratchpad/herro2_run.out.
 NEWKEY          equ     $FBE5   ; key matrix snapshot, 11 B (row 6 bit 0 = SHIFT)
 ; INTFLG / BASROM -- published work-area cells ISCNTC reads.

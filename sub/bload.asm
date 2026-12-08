@@ -4,7 +4,7 @@
 ; zerobas-sub — bload.asm  (the BLOAD verb tenant)
 ; ===========================================================================
 ; The BLOAD verb's device dispatch, cassette load loop and disk 8.3 name, run
-; as a tenant of sub-ROM page 1 (docs/spec-traps-t3-key.md §7.6). The body is
+; as a tenant of sub-ROM page 1 (docs/keywords/BLOAD.md "Where it lives"). The body is
 ; shared with the resident side through basic/bload-body.inc.
 ;
 ; The disk load loop itself is disk.rom's (hk_dpbload, disk/kernel-console.asm),

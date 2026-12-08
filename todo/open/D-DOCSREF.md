@@ -47,4 +47,10 @@
         record sits below its GOSUB frame (TSP + TRAP_FRAME == GSP), ret_frame pops GOSUB_FRAME not 6, MAXFILES ends
         in clr_wipe so CTLTOP has no staleness window, and the unused FN_STK_FLOOR constant is gone. ROMs
         byte-identical, no new broken links.
-        Next by code citations: docs/spec-traps-t3-key.md (24), docs/spec-basic-float-core.md (21).
+      📝 Slice 6 (2026-12-08): docs/spec-traps-t3-key.md archived whole; no new page. Its current facts are
+        docs/concepts/interrupts-and-traps.md's (one added: an empty key text still fires, an empty ON KEY slot
+        clears the handler and the key stays swallowed) and docs/keywords/BLOAD.md's (the BLOAD tenant); 18 code
+        sites point there, 6 funding-history sites at the archive. Fixed on the way: the sysvars block for the
+        removed $FFCF hook, subrom-boot's claim that the low region holds a KEY hook, a sub2/ path, and
+        promote_scout's dead zkey_isr seed (output identical). Filed D-RETIREDNAMES for the rest.
+        Next by code citations: docs/spec-basic-float-core.md (21).

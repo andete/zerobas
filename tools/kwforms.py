@@ -783,7 +783,7 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
     ),
     "ON KEY GOSUB": (
         ("arm", "list-positional", "empty-slot-clears"),
-        "`ON KEY GOSUB <list>` -- the list is the statement. docs/spec-traps-t3-key.md "
+        "`ON KEY GOSUB <list>` -- the list is the statement. docs/archive/spec-traps-t3-key.md "
         "measured all three on the reference: K1 arms KEY 1 from a single-entry list, "
         "K8 shows the list is POSITIONAL (slot n is function key n, so `100,200` with "
         "`KEY(2) ON` fires 200), and T5 shows an EMPTY slot leaves the entry enabled "

@@ -11,7 +11,7 @@
 ; Split out of bload-body.inc because it has NINE external callers (do_files,
 ; do_kill, do_name, do_open, do_run, ex_merge, bsv_is_disk, sav_is_disk,
 ; dl_is_disk) and so must stay RESIDENT in the repack build even though the
-; BLOAD verb around it moves to a sub-ROM tenant (docs/spec-traps-t3-key.md §7.6).
+; BLOAD verb around it moves to a sub-ROM tenant (docs/archive/spec-traps-t3-key.md §7.6).
 ; Included from THREE places, byte-identically:
 ;   * bload-body.inc, at its original position;
 ;   * basic/bload.asm's repack branch -- the resident copy those nine keep calling;

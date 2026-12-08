@@ -8,7 +8,7 @@ The mirror image of carve_scout.py. A carve moves page-1 code OUT to the sub-ROM
 a PROMOTION moves main low-region code ($2781-$3FFF) UP into main page 1
 ($4000-$7FFF), inside the same assembly. It is the only way a page-1 carve can
 fund a LOW-REGION need: free page 1 first, then promote low-region content into
-the space (docs/spec-traps-t3-key.md §7.4).
+the space (docs/archive/spec-traps-t3-key.md §7.4).
 
 Promotion is nearly free -- same ROM, same slot, ordinary in-slot calls, and the
 interpreter is 100% label-based (docs/cbios-repack-ws2-audit.md) -- but it is not
@@ -61,10 +61,8 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 PAGE1 = 0x4000
 LOWREGION = BASIC_ORG
-# The ISR-side pins. htimi_guard is the frame-skip decision itself; a trap hook
-# that must NOT skip a frame (zkey_isr -- a missed frame leaks an undiverted
-# keystroke, docs/spec-traps-t3-key.md §5) is pinned with its whole closure.
-DEFAULT_ISR_SEEDS = ("htimi_guard", "zkey_isr")   # zkey_hook went with H_ZKEY (D-KEYTRAPREF)
+# The ISR-side pin: htimi_guard, the frame-skip decision, with its whole closure.
+DEFAULT_ISR_SEEDS = ("htimi_guard",)
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
 
 

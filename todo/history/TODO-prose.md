@@ -2568,7 +2568,7 @@ that depends on it may be believed. Every STICK/STRIG/PDL row in the file reads 
 IDLE value, which is 0 — exactly what a stub returns.
 🟢 **`ON STRIG GOSUB` 3/3 and `ON KEY GOSUB` 3/3**, authored from the two trap
 specs: ARM from a single-entry list, the POSITIONAL list, and a listed-EMPTY slot
-clearing that handler (`spec-traps-t2-strig.md` Q1/R5/S3, `spec-traps-t3-key.md`
+clearing that handler (`spec-traps-t2-strig.md` Q1/R5/S3, `docs/archive/spec-traps-t3-key.md`
 K1/K8/T5). **Trigger 0 IS the space bar**, which is why all three STRIG forms are
 reachable with a key matrix and no joystick; the KEY rows hold F1 (`6,$20`) and F2
 (`6,$40`).
@@ -2585,7 +2585,7 @@ marker off the screen. **The reference is 2.5–3.8× faster, so it got far more
 repeats than zerobas did**: interpreter speed leaking into a reading for the sixth
 time this arc. Fixed with `KEY n,""` as each row's FIRST statement — an empty
 expansion still fires the trap (the event is upstream of string expansion,
-`spec-traps-t3-key.md` §1.1 R8/R9) and types nothing.
+`docs/archive/spec-traps-t3-key.md` §1.1 R8/R9) and types nothing.
 🔭 **TWO COMPOSITES LEFT.** `ON STOP GOSUB` needs **Ctrl-STOP, which is TWO
 keys on different matrix rows** (CTRL row 6 bit 1 + STOP row 7 bit 4) and `holds`
 takes ONE `(row, mask)` per case — a real extension, not a row. `INPUT$` needs its

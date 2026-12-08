@@ -220,7 +220,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # that says it reaches GTTRIG (`strig_hold`). Trigger 0 is the space bar, so every STRIG
     # row here holds matrix row 8 bit 0; the KEY rows hold F1 (row 6, $20) and F2 (row 6, $40).
     # The list rows are why one press is enough for the positional form: the reference fires
-    # slot n for trigger n / key n (spec-traps-t2-strig.md R5, spec-traps-t3-key.md K8), so an
+    # slot n for trigger n / key n (spec-traps-t2-strig.md R5, docs/concepts/interrupts-and-traps.md), so an
     # implementation that armed the last entry, or armed them all, reads the other handler's
     # value from the same single press.
     ("onstrig", 'on strig gosub 60',
@@ -257,7 +257,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # into the BASIC prompt for the rest of it; each repeat types the function key's
     # expansion, and the reference is 2.5-3.8x faster so it gets far more of them. `color ` x
     # ~160 scrolled the marker off the screen on the reference alone. An empty expansion still
-    # fires the trap (spec-traps-t3-key.md §1.1 R8/R9: the event is upstream of string
+    # fires the trap (docs/concepts/interrupts-and-traps.md: the event is upstream of string
     # expansion) and types nothing.
     # The sixth of `ON`'s trap composites needs a combo: Ctrl-STOP is CTRL row 6 bit $02 plus
     # STOP row 7 bit $10, two keys on different matrix rows. `@0.5/2.0` is a 2-second press
@@ -289,19 +289,19 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      'KEY 1,"":C=0:ON KEY GOSUB 60:KEY(1) ON:T=TIME:V$="VVVVVVVVVVVVVVVVVVVVVVVV":IF C=0 AND TIME-T<120 THEN 40:PRINT"[2a";C>0;"]":END:W$="WWWWWWWWW":C=C+1:RETURN',
      "stored",
      "NEEDS-HOLD:6,0x20 FORM:arm F1 held: the trap fires. A trapped key is DIVERTED "
-     "(spec-traps-t3-key.md \u00a71.2), so its expansion never reaches the screen"),
+     "(docs/concepts/interrupts-and-traps.md), so its expansion never reaches the screen"),
     ("onkey_b", 'on key gosub 60,80',
      'KEY 2,"":C=0:ON KEY GOSUB 60,80:KEY(2) ON:T=TIME:V$="VVVVVVVVVVVVVVVVVVVVVV":IF C=0 AND TIME-T<120 THEN 40:PRINT"[2b";C;"]":END:W$="WWWWWWWWWWW":C=1:RETURN:U$="UUUUUUUUUUUUUUUUUUUUUUUUUUU":C=2:RETURN',
      "stored",
      "NEEDS-HOLD:6,0x40 FORM:list-positional 2, not 1: F2 takes the SECOND slot "
-     "(spec-traps-t3-key.md K8). Only `KEY(2)` is enabled, so the first slot cannot "
+     "(docs/concepts/interrupts-and-traps.md). Only `KEY(2)` is enabled, so the first slot cannot "
      "fire even if it were armed"),
     ("onkey_c", 'on key gosub ,60',
      'KEY 1,"":C=0:ON KEY GOSUB 60:ON KEY GOSUB ,60:KEY(1) ON:T=TIME:V$="VVVVVVVVVVVVVVVVVVVVVVVV":IF C=0 AND TIME-T<120 THEN 40:PRINT"[2c";C;"]":END:W$="WWWWWWWW":C=C+1:RETURN',
      "stored",
      "NEEDS-HOLD:6,0x20 FORM:empty-slot-clears 0 fires with F1 held: the empty slot "
      "cleared the handler. \u26a0\ufe0f the key is STILL SWALLOWED -- diversion follows "
-     "the entry STATE, not the handler (spec-traps-t3-key.md T5) -- which is why "
+     "the entry STATE, not the handler (docs/concepts/interrupts-and-traps.md) -- which is why "
      "no F1 expansion appears on the screen this row scrapes"),
     ("errorkw",   'error 7',          
      'ON ERROR GOTO 20:ERROR 7:END:PRINT"[R";ERR;ERL;"]":END',  "stored", "FORM:raise D-KWDRAIN: ERROR 7 is what raises it"),

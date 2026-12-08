@@ -5,10 +5,10 @@
 ; which records the slot of a sub-ROM found by the boot scan. (sub_first, which
 ; records the sub-ROM before that scan, is at the end of basic/missing.asm.)
 ;
-; These routines come from basic/subromcall.asm. They live in main page 1 (the
-; BLOAD carve, docs/spec-traps-t3-key.md §7.5), not the page-0 low region, which is
-; kept for the KEY trap's $0038-path hook (basic/keytrap.asm). tools/promote_scout.py
-; says which low-region routines may be promoted this way.
+; These routines come from basic/subromcall.asm. They live in main page 1, not the
+; page-0 low region, which is kept for what a page-1 tenant or the ISR must reach
+; (docs/concepts/rom-layout.md "The byte budget, and the walls").
+; tools/promote_scout.py says which low-region routines may be promoted this way.
 ;
 ; Why try_sub_slot may sit in main page 1: two callers cannot see main page 1, so
 ; anything they reach must stay low: a sub-ROM page-1 tenant (main page 1 is

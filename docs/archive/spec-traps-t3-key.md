@@ -1,10 +1,13 @@
 # spec — interrupt-traps T3: the KEY trap (`ON KEY GOSUB` + `KEY(n) ON/OFF/STOP`)
 
+> Archived: how the KEY trap was measured, funded and built. The current design is
+> [../concepts/interrupts-and-traps.md](../concepts/interrupts-and-traps.md).
+
 > ⚠️ **The event source in this spec is SUPERSEDED (2026-11-22, D-KEYTRAPREF).** The `H_ZKEY`
 > hook (`$FFCF`, key-trap-hook.patch, `zkey_hook`) and the reversed KEY band are gone: the
 > repacked C-BIOS's keyboard scan diverts a trapped key on the published cells (FNKFLG / TRPTBL /
 > ONGSBF), as the VG-8020 does, and the table is the reference's TRPTBL order, scanned
-> descending ([concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md) "The
+> descending ([concepts/interrupts-and-traps.md](../concepts/interrupts-and-traps.md) "The
 > function-key trap in the BIOS"). The behaviour this spec measured still holds.
 
 Status: ✅ **LANDED AND VERIFIED 2026-07-25.** `TRAPS_T3 = 1`; the low-region half is
@@ -15,11 +18,11 @@ fully closed.** Everything below the status line is the slice's working record, 
 order it was learned; §7.3 and the "gated off" language it carries are superseded.
 
 Slice packet for T3 of the interrupt-traps arc
-([`docs/spec-basic-interrupt-traps.md`](spec-basic-interrupt-traps.md), signed off
+([`docs/spec-basic-interrupt-traps.md`](../spec-basic-interrupt-traps.md), signed off
 2026-07-24, slicing T1→T2→T3→T4). T1 (STOP) landed 2026-07-25 (`4fef347`,
-[`spec-traps-t1-stop-reslice.md`](spec-traps-t1-stop-reslice.md)) with the reusable
+[`spec-traps-t1-stop-reslice.md`](../spec-traps-t1-stop-reslice.md)) with the reusable
 skeleton; T2 (STRIG) landed 2026-07-25 (`00a593a`,
-[`spec-traps-t2-strig.md`](spec-traps-t2-strig.md)) with the first device event source.
+[`spec-traps-t2-strig.md`](../spec-traps-t2-strig.md)) with the first device event source.
 **T3 closes the other half of the input-devices `D-I-5` handoff** — `KEY(n) ON/OFF/STOP`
 currently aborts with a divergence `ERR 2`.
 
@@ -28,7 +31,7 @@ the RAM layout, the detection mechanism and the divert mechanism are own-design.
 reference ROM bytes were read or decoded. The keyboard matrix rows, `NEWKEY`, and
 `KEYBUF`/`GETPNT`/`PUTPNT` are **published contracts** (MSX Technical Handbook; the
 buffer trio is already relied on and black-box-verified against C-BIOS — see
-[`basic/PROVENANCE.md "Harness note"`](../basic/PROVENANCE.md)).
+[`basic/PROVENANCE.md "Harness note"`](../../basic/PROVENANCE.md)).
 
 > **T3 is NOT "T2 with ten entries."** T2's STRIG source samples a *level* and
 > edge-detects it. The oracle says the KEY trap is a **delivery** trap: it fires on the
@@ -67,7 +70,7 @@ handler from a *measured* loop rate, and the handler itself records entry (`1`) 
 exit (`2`) so "was it still running?" is observed rather than assumed.
 
 > This is the **T2 lesson recurring for the third time in this arc**
-> ([[traps-t2-strig-slice]]): the measurement apparatus is part of the measurement,
+> (*traps t2 strig slice*): the measurement apparatus is part of the measurement,
 > and a baseline that cannot produce a non-zero answer proves nothing. **Calibrated
 > constant:** `FOR J=1 TO 3000` takes **~4.8 s** on the VG-8020 (~625 iterations/s).
 
@@ -162,8 +165,8 @@ produces its next repeat delivery — there is no spurious edge to suppress.
 ## 3. RAM
 
 No new allocation: `ZTRAP` entries 8..17 (`ZTI_KEY1` = 8, `KEY n` → `7+n`) are already
-reserved and already zeroed by `trap_init` ([`basic/sysvars.inc ZTI_KEY1`](../basic/sysvars.inc),
-[`basic/traps.asm ep_out`](../basic/traps.asm)). T3 adds only the detector's own scratch:
+reserved and already zeroed by `trap_init` ([`basic/sysvars.inc ZTI_KEY1`](../../basic/sysvars.inc),
+[`basic/traps.asm ep_out`](../../basic/traps.asm)). T3 adds only the detector's own scratch:
 a 2-byte previous-matrix snapshot (rows 6 and 7), a 1-byte "which key is repeating"
 and a 1-byte repeat countdown — 4 B, inside the ~53 B of headroom the arc spec §3 left
 in the VARTAB window.
@@ -172,7 +175,7 @@ in the VARTAB window.
 
 ## 4. The event source — and the one real design fork
 
-`event_poll` ([`basic/traps.asm event_poll`](../basic/traps.asm)) runs from `H.TIMI`, DI,
+`event_poll` ([`basic/traps.asm event_poll`](../../basic/traps.asm)) runs from `H.TIMI`, DI,
 register-transparent, and is **pinned to resident page-1 code** (the VBLANK `CALSLT`
 ban). The KEY source must live there too.
 
@@ -196,13 +199,13 @@ cost of rewiring zerobas's readers. **The decision is to patch C-BIOS** — whic
 a real MSX does, since there BASIC *is* the BIOS and its KEY trap sits inside the scan.
 
 **This is an established, audited mechanism, not a new one.** zerobas already ships
-[`cbios-repack/eu-drop-statements.patch`](../cbios-repack/eu-drop-statements.patch): a
+[`cbios-repack/eu-drop-statements.patch`](../../cbios-repack/eu-drop-statements.patch): a
 tracked BSD-2-Clause patch describing edits to BSD-licensed C-BIOS **source**, applied to a
 **pinned tag** in a throwaway worktree at build time and **sha1-verified**
-([`tools/build_repacked_cbios.py`](../tools/build_repacked_cbios.py)); **no C-BIOS bytes
+([`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py)); **no C-BIOS bytes
 live in the zerobas repo** (decision D1). C-BIOS source is a *build input*, not a stock
 reference ROM, so reading it does not touch the no-disassembly rule
-([[no-reference-rom-disasm]]).
+(*no reference rom disasm*).
 
 **Thin hook, not fat logic.** The patch must NOT teach C-BIOS about `ZTRAP` — that would
 put BASIC policy inside the BIOS and force a re-pin on every semantic change. Instead it
@@ -296,14 +299,14 @@ mainline BASIC for the ~19 ms between the frame-*N−1* insert and our frame-*N*
 
 **Exposure, measured rather than assumed:** a BASIC `INKEY$` polling loop runs
 **~80 polls/s on the VG-8020 — ~1.6 per 50 Hz frame**. zerobas is ~7× slower
-([[traps-t2-strig-slice]]), so ~0.25 polls/frame — i.e. a flush at the next `H.TIMI`
+(*traps t2 strig slice*), so ~0.25 polls/frame — i.e. a flush at the next `H.TIMI`
 would still lose the race on **roughly one trapped press in four**. Nondeterministic
 diversion is worse than an honest deviation, which is what drove D-T3-1 to the patch.
 
 ### 4.1 Falsifying the cheap way out — the full hook sweep
 
 Before accepting a C-BIOS patch, the cheap possibility was tested rather than assumed
-([[dont-prematurely-wall]]): the MSX hook area is ~112 five-byte slots
+(*dont prematurely wall*): the MSX hook area is ~112 five-byte slots
 (`$FD9A`–`$FFC9`), and *any* of them firing between the insertion and the end of the ISR
 would be an exact, **BIOS-agnostic** seam — strictly better than a patch.
 `hook_sweep_probe.py` breakpoints every slot plus a `KEYBUF` watchpoint.
@@ -327,23 +330,23 @@ false positive and a seam that evaporates the moment a trap could actually fire.
 ## 5. Parsing — T3 is mostly a generalisation of T2, not new code
 
 T2 deliberately pre-paid for this: `trap_line_link`
-([`basic/program.asm@4c2831f:2323`](../basic/program.asm)) already factors the optional
+([`basic/program.asm@4c2831f:2323`](../../basic/program.asm)) already factors the optional
 `$0E,lo,hi` handler-line resolver "for T3's `ON KEY` list."
 
 - **`ON KEY GOSUB <l1>,…,<l10>`** — `ex_on_strig`
-  ([`basic/trapstmt.asm ex_on_strig`](../basic/trapstmt.asm)) is already exactly this loop with a base
+  ([`basic/trapstmt.asm ex_on_strig`](../../basic/trapstmt.asm)) is already exactly this loop with a base
   index and a slot limit hard-coded (`ZTI_STRIG0`, 5). Generalise those two into
   registers and `ON KEY` is a handful of bytes plus a `cp KEY_TOKEN` peek in `ex_on`
-  ([`program.asm ex_on`](../basic/program.asm)). `KEY` is the single-byte token `$CC`
-  ([`sysvars.inc KEY_TOKEN`](../basic/sysvars.inc)), so the peek is cheaper than T2's
+  ([`program.asm ex_on`](../../basic/program.asm)). `KEY` is the single-byte token `$CC`
+  ([`sysvars.inc KEY_TOKEN`](../../basic/sysvars.inc)), so the peek is cheaper than T2's
   two-byte `$FF $A3`.
 - **`KEY(n) ON|OFF|STOP`** — `ex_strig_stmt`
-  ([`basic/files.asm ex_strig_stmt`](../basic/files.asm)) is likewise the same parser with
+  ([`basic/files.asm ex_strig_stmt`](../../basic/files.asm)) is likewise the same parser with
   `ZTI_STRIG0`/limit 5/`ERR 5` baked in. Generalise to (base, lo, hi) and the KEY form
   is the `(`-peek in `ex_key` plus a parameter load. The T2 shadow-seeding tail (§2:
   not needed for KEY) is skipped via the same parameter.
 - **`KEY ON` / `KEY OFF` disambiguation** — `ex_key`
-  ([`basic/program.asm ex_key`](../basic/program.asm)) currently accepts only `ON`/`OFF` and
+  ([`basic/program.asm ex_key`](../../basic/program.asm)) currently accepts only `ON`/`OFF` and
   falls through to `stmt_error`. Add a `(` test ahead of them (K10 confirms the display
   form must keep working unchanged).
 
@@ -353,7 +356,7 @@ Sharing rather than duplicating is what makes T3 affordable; see §7.
 
 ## 6. Dispatch and priority
 
-`check_traps`/`ct_find` ([`basic/traps.asm ss_off`](../basic/traps.asm)) need no structural
+`check_traps`/`ct_find` ([`basic/traps.asm ss_off`](../../basic/traps.asm)) need no structural
 change — the KEY entries are already in the table and already scanned.
 
 **D-T3-4 — intra-family order.** `ct_find` scans **ascending**, so with F1+F2+F3 pending
@@ -392,11 +395,11 @@ diversion machinery outright:
 | **total** | **~220 B** | **~130 B** |
 
 Plus, outside the BASIC ROM: ~10 lines of C-BIOS source patch, a re-pinned
-`REPACKED_SHA1`, and an IPS/BPS rebuild ([[ips-rebuild-after-basic-change]]).
+`REPACKED_SHA1`, and an IPS/BPS rebuild (*ips rebuild after basic change*).
 
 **Funding — the carve is available, and this is the good news of the slice.** A closure
 scout over page-1 (`carve_scout.py`, static call-graph walk against
-[[page0-tenant-eval-eviction-constraint]]: a page-0 tenant may call main page-1, RAM and
+*page0 tenant eval eviction constraint*: a page-0 tenant may call main page-1, RAM and
 BIOS, but nothing in `$2812–$3FFF`) found the cassette program-load cluster is a clean
 candidate:
 
@@ -415,14 +418,14 @@ UP FRONT** — ~906 + ~253 = **~1159 B** reclaimed, before any T3 code is writte
 deliberately ~9× the T3 need; the surplus is headroom for T4/T5. The recommendation had
 been the narrower "build first, carve to fit"; sign-off widened the *scope* and reversed
 the *sequencing*. The playbook's **"measure + classify BEFORE implementing"** rule still
-governs *how* each lift is done ([`subrom-tenant-playbook`](subrom-tenant-playbook.md))
+governs *how* each lift is done ([`subrom-tenant-playbook`](../subrom-tenant-playbook.md))
 — what was overridden is only the order relative to T3, not the discipline.
 
 ### 7.1 🔴 THE TABLE ABOVE IS WRONG — the carve does not exist as scoped (2026-07-25)
 
 Acting on the sign-off, the very first step was the playbook's measure-and-classify
 pass. It **falsified the classification the decision was based on.** The scout has been
-rebuilt and committed as [`tools/carve_scout.py`](../tools/carve_scout.py) so this is
+rebuilt and committed as [`tools/carve_scout.py`](../../tools/carve_scout.py) so this is
 reproducible and does not have to be re-derived again.
 
 **The methodological error.** The original scout measured each cluster's **direct**
@@ -449,7 +452,7 @@ line through the ordinary typed-line path:
 do_tape_prog → cas_ascii_load → … → mrg_storeline → dispatch_line → tokenise → subrom_call
 ```
 
-`dispatch_line` ([`basic/program.asm dispatch_line`](../basic/program.asm)) reaches the whole
+`dispatch_line` ([`basic/program.asm dispatch_line`](../../basic/program.asm)) reaches the whole
 interpreter and, through it, **385 low-region routines** including the float pack. This
 is not a dependency that can be re-expressed sub-side: `dispatch_line` and `tokenise`
 stay resident, so their calls cannot be rewritten from the sub ROM. Note the irony —
@@ -470,7 +473,7 @@ no large self-contained cluster left. The remaining bulk (`expr.asm` 2077 B,
 **One piece of good news.** The same audit was run against the **12 page-0 tenants
 already shipping**, walking through their main-page-1 callees into the main graph:
 **none reaches the low region.** There is no latent bug in shipped code. But
-[`tools/check_tenant_closure.py`](../tools/check_tenant_closure.py) `--page0` has the
+[`tools/check_tenant_closure.py`](../../tools/check_tenant_closure.py) `--page0` has the
 same blind spot by construction — it walks only sub sources, so it *would not catch*
 this class. It passes today because no tenant triggers it, which is luck plus taste,
 not a gate. **Closing that hole is a separate task; raised, not actioned here.**
@@ -647,7 +650,7 @@ in `bload_tenant`, the `SUB_BUILD` handoff stub, and the resident `,R` jump.
 > The probe first **timed out**, and it was written up as "no installed machine
 > carries both the carved build and a working tape device — bare C-BIOS's
 > `TAPION`/`TAPIN` are stubs." **That is false:**
-> [`tools/build_mainrom.py`](../tools/build_mainrom.py) overlays the zerobas-tape
+> [`tools/build_mainrom.py`](../../tools/build_mainrom.py) overlays the zerobas-tape
 > completions (cassette vectors `$00E2–$00F6`, bodies at `$09EE`) into the merged
 > repack ROM — the machine has a working cassette device.
 >
@@ -708,7 +711,7 @@ the slice is funded: `git show a4e4bd4 -- basic/program.asm basic/screen.asm | g
 removing a call.** Every `fat_*` routine `do_disk_bload` reaches is a *stub* whose entire
 body is "set `DISKOP_OP`, load `IX`, `call subrom_call`" — dispatching into
 **`fatprim_tenant`, which is already a sub-ROM PAGE-1 tenant**
-([`sub/fatprim.asm fatprim_tenant`](../sub/fatprim.asm)) with a selector for each one
+([`sub/fatprim.asm fatprim_tenant`](../../sub/fatprim.asm)) with a selector for each one
 (`t_fat_mount`, `t_fat_find`, `t_fat_open`, `t_fat_read_file_sector`, …). A BLOAD tenant
 placed in **sub page 1, co-resident with `fatprim`**, calls those **directly and
 sub-locally**: no `subrom_call`, no `CALSLT`, no low-region touch. The blocker only
@@ -775,8 +778,8 @@ page 1 136 B free.** So the promoted cluster had to be **60–136 B** — the tw
 walls are coupled, because page 1 pays exactly what the low region is relieved of.
 
 **Promoted: `try_sub_slot` (33 B) + `sub_int_install` (41 B) = 74 B**, out of the
-low-region [`basic/subromcall.asm`](../basic/subromcall.asm) into a new page-1
-[`basic/subrom-boot.asm`](../basic/subrom-boot.asm). This is the best-justified
+low-region [`basic/subromcall.asm`](../../basic/subromcall.asm) into a new page-1
+[`basic/subrom-boot.asm`](../../basic/subrom-boot.asm). This is the best-justified
 74 B in the region because `subromcall.asm`'s own header already recorded why they
 were low — *"init_ext_roms is in page 1, whose tail is nearly full; these ~90 B of
 bodies would overrun the $8000 ceiling there"* — a **space** reason, never a
@@ -788,7 +791,7 @@ than by audit**. What stays below `$4000` is what must: `subrom_call` (the runti
 dispatcher — the one routine that issues the CALSLT into a tenant), `htimi_guard`
 (literally the ISR path), and `sub_int_template` (the RAM trampoline body).
 
-**New standing tool: [`tools/promote_scout.py`](../tools/promote_scout.py)**, the
+**New standing tool: [`tools/promote_scout.py`](../../tools/promote_scout.py)**, the
 mirror of `carve_scout.py`. It walks the main call graph from the page-1-tenant
 resident ABI and the ISR seeds and reports which low-region routines are pinned and
 which may move up. Inventory: **4561 B promotable, 1550 B pinned** — confirming
@@ -804,8 +807,8 @@ which may move up. Inventory: **4561 B promotable, 1550 B pinned** — confirmin
 
 The slice does not fit, so it must not break the build for everyone else:
 
-- **`TRAPS_T3`** ([`basic/sysvars.inc`](../basic/sysvars.inc)) is a build gate, default
-  **0**. It covers [`basic/keytrap.asm`](../basic/keytrap.asm) in full and the
+- **`TRAPS_T3`** ([`basic/sysvars.inc`](../../basic/sysvars.inc)) is a build gate, default
+  **0**. It covers [`basic/keytrap.asm`](../../basic/keytrap.asm) in full and the
   `zkey_install` boot call. Flip it to 1 once the space exists.
 - The **T3 parse surface in the tree is the DUPLICATED variant** (§7.5), entirely inside
   `IF TRAPS_T3`, so it costs nothing with the gate off and leaves T2's shipped parsers
@@ -817,9 +820,9 @@ The slice does not fit, so it must not break the build for everyone else:
   byte-identical, all four closure gates passing.
 
 **Landed and verified regardless of funding:** the C-BIOS side is complete and
-reproducible — [`cbios-repack/key-trap-hook.patch`](../cbios-repack/key-trap-hook.patch)
+reproducible — [`cbios-repack/key-trap-hook.patch`](../../cbios-repack/key-trap-hook.patch)
 applies to the pinned tag, assembles clean, and
-[`tools/build_repacked_cbios.py`](../tools/build_repacked_cbios.py) now applies both
+[`tools/build_repacked_cbios.py`](../../tools/build_repacked_cbios.py) now applies both
 patches in order and verifies the new pin `557aed9352cf8367eabb9a3cc081c83252579ab9`.
 
 ---
@@ -843,7 +846,7 @@ the §1.0 discipline as a **hard requirement**:
 
 ### 8.1 ✅ AS BUILT — `make key-trap-acceptance`, **28 cases, 54/54 ALL PASS**
 
-[`probes/basic/basic_probe_key_trap.py`](../probes/basic/basic_probe_key_trap.py),
+[`probes/basic/basic_probe_key_trap.py`](../../probes/basic/basic_probe_key_trap.py),
 boot-per-case differential against the VG-8020. Every requirement above is met, plus
 two design points the list above did not anticipate:
 
@@ -877,7 +880,7 @@ never KEY 1, in both directions.
 > and widening the schedule then **doubled** a keystroke, turning the error handler
 > `900 ...` into `9900 ...` → `undefined line in 1`. Trading one direction of flake for
 > the other is the signal that **timing was the wrong knob**: program entry now goes
-> through [`probes/lib/omsx_repl.py`](../probes/lib/omsx_repl.py)'s KEYBUF injection,
+> through [`probes/lib/omsx_repl.py`](../../probes/lib/omsx_repl.py)'s KEYBUF injection,
 > which lands each line atomically with no per-character schedule to race. (The
 > function-key presses still go through the real matrix — injecting those would bypass
 > the very mechanism under test.) **What made this tractable was reading the SCREEN**;
@@ -891,7 +894,7 @@ while the reference accepted it. Bisecting the list forms showed the rule: **any
 slot followed by a further slot** broke — `100,,600`, `,600`, `100,,,600` all failed,
 while `100,600` and a lone trailing empty were fine.
 
-The cause is in the **shared crunch path**, [`basic/tokenise.inc`](../basic/tokenise.inc)
+The cause is in the **shared crunch path**, [`basic/tokenise.inc`](../../basic/tokenise.inc)
 `branch_lineno`: the ON…GOTO/GOSUB list-extension loop only continued *after a
 successfully emitted number*. An empty slot reached `bl_num`, found a `,` instead of a
 digit and **returned**, abandoning the list — so every later target was crunched as an
@@ -930,7 +933,7 @@ all five halves of `string-acceptance` **ALL PASS**.
 >
 > `JIFFY` advances on zerobas exactly as on the reference; the ISR clock is fine.
 > **`TIME` is simply not implemented** — it is absent from
-> [`basic/kwtable.inc`](../basic/kwtable.inc), so it never crunches to a token and is
+> [`basic/kwtable.inc`](../../basic/kwtable.inc), so it never crunches to a token and is
 > parsed as the *variable* `TI` (2 significant chars), which reads 0 forever. Hence
 > `TIME-T` ≡ `0-0` ≡ 0 `< 400` **always**, and the loop is infinite. This is a **silent**
 > divergence: no error, no `Syntax error`, just a wrong answer.
@@ -941,7 +944,7 @@ all five halves of `string-acceptance` **ALL PASS**.
 > loop rate (§1.0: `FOR J=1 TO 3000` ≈ 4.8 s on the VG-8020, ~625 iter/s; zerobas ~7×
 > slower). §1's `TIME`-bounded windows are unaffected — they all ran on the reference.
 >
-> ✅ **RULE RETIRED 2026-07-26 — `TIME` HAS LANDED** ([`spec-basic-time.md`](spec-basic-time.md),
+> ✅ **RULE RETIRED 2026-07-26 — `TIME` HAS LANDED** ([`spec-basic-time.md`](../spec-basic-time.md),
 > `make time-acceptance` 105/105 both sides). Probe programs may use `TIME` on the
 > zerobas side again, and windows may be `TIME`-bounded rather than sized by iteration
 > count. Two caveats carry forward, both measured while landing it:
@@ -953,7 +956,7 @@ all five halves of `string-acceptance` **ALL PASS**.
 >
 > **Out-of-slice gap raised, NOT actioned here.** `TIME` (both the function and the
 > `TIME=n` assignment statement) is standard MSX1 BASIC and is in charter
-> ([[charter-faithful-full-msx1-basic]]), but it is tracked in no doc. It is not T3's
+> (*charter faithful full msx1 basic*), but it is tracked in no doc. It is not T3's
 > job; recorded here so it is not lost.
 
 Coverage: the §1.1 delivery/repeat table, the §1.2 diversion table including T5 and the
@@ -978,7 +981,7 @@ for the matrix→key-number fold and the repeat counter.
 > **Consequence of the wider D-T3-5:** the carve is now a *prerequisite* task, not a
 > fit-up afterthought, and it is sized well beyond T3 — the surplus is deliberate
 > headroom for T4/T5. The playbook's "measure + classify before implementing" rule
-> still governs *how* the lift is done ([`subrom-tenant-playbook`](subrom-tenant-playbook.md));
+> still governs *how* the lift is done ([`subrom-tenant-playbook`](../subrom-tenant-playbook.md));
 > what the sign-off overrode is only the *sequencing*.
 >
 > **Consequence of the stricter D-T3-4:** high-to-low is now a hard requirement of the
@@ -1006,7 +1009,7 @@ for the matrix→key-number fold and the repeat counter.
 - **D-T3-4** — ✅ **DECIDED 2026-07-25: match the reference's high-to-low order,
   unconditionally.** The ≤10 B condition in the recommendation was struck; ascending is
   not an acceptable fallback. Implement by scanning the KEY band descending in `ct_find`
-  ([`basic/traps.asm ss_off`](../basic/traps.asm)) or by laying the band out reversed —
+  ([`basic/traps.asm ss_off`](../../basic/traps.asm)) or by laying the band out reversed —
   whichever measures smaller. Gate-enforced (§8, case V2).
 - **D-T3-5** — ⛔ **REOPENED 2026-07-25, same day** — the decision below was taken on a
   classification that the first measure-and-classify pass **falsified**. `cload.asm` is

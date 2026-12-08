@@ -32,7 +32,7 @@ KEY OFF
 
 `n` is 1 to 10. `KEY(n) ON`, `KEY(n) OFF` and `KEY(n) STOP` are a different
 statement: they control the function-key interrupt used by `ON KEY GOSUB`
-([spec-traps-t3-key.md](../spec-traps-t3-key.md)).
+([interrupts and traps](../concepts/interrupts-and-traps.md)).
 
 ## Details
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""KEY interrupt-trap acceptance — slice T3 (docs/spec-traps-t3-key.md §8).
+"""KEY interrupt-trap acceptance (docs/concepts/interrupts-and-traps.md).
 
 Differential of `ON KEY GOSUB` / `KEY(n) ON|OFF|STOP` against the reference oracle
 Philips VG-8020, alongside the relocated repack build

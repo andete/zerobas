@@ -5,7 +5,7 @@
 ; ===========================================================================
 ; Included by disk.rom only (disk/kernel.asm: LOAD, MERGE and BLOAD's hk_dpbload),
 ; where fat_mount/fat_find/fat_open/fat_read_file_sector bind to its own FAT
-; engine. The sub-ROM BLOAD tenant (sub/bload.asm, docs/spec-traps-t3-key.md
+; engine. The sub-ROM BLOAD tenant (sub/bload.asm, docs/archive/spec-traps-t3-key.md
 ; §7.6; its binding was sub/fatprim.asm) no longer includes it, and
 ; basic/fat.asm does not either.
 ;

@@ -15,7 +15,7 @@ it is not in the keyword table, so a program writing `TIME` gets the *variable*
 `TI` and reads 0 forever. That is a **silent** divergence: an `IF TIME-T<400`
 loop never terminates. It was found as collateral during the T3 KEY trap slice
 (`20e04b4`) and recorded as an open charter gap in
-[`spec-traps-t3-key.md`](spec-traps-t3-key.md) §4.2, tracked in no other doc
+[`archive/spec-traps-t3-key.md`](archive/spec-traps-t3-key.md) §4.2, tracked in no other doc
 until this one. It is also a standing **tax on the probe harness**: the T3 gate
 rule "no probe program may use `TIME` on the zerobas side" exists only because of
 this gap, and every acceptance window since has had to be sized by iteration
@@ -396,7 +396,7 @@ review queue.
 3. `ex_time_assign` (write) + the conversion and error rows.
 4. `di`/`ei` (D-TIME-2).
 5. Retire the "no `TIME` on the zerobas side" probe rule in
-   [`spec-traps-t3-key.md`](spec-traps-t3-key.md) §4.2 and re-enable
+   [`archive/spec-traps-t3-key.md`](archive/spec-traps-t3-key.md) §4.2 and re-enable
    `TIME`-bounded observation windows in the harness.
 
 Steps 2–4 are blocked on **D-TIME-4** (funding). Step 1 is not: measure it first,

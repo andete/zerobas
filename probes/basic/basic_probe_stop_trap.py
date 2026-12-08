@@ -357,7 +357,7 @@ ASSERTED = [
     # MEASURED on the VG-8020: flag = 0, twice. So `STOP ON` with a CLEARED handler
     # does NOT swallow Ctrl-STOP -- the break happens normally. Worth stating because
     # it is the OPPOSITE of the KEY trap, where `KEY(1) ON` with an empty handler
-    # slot still swallows the key and fires nothing (spec-traps-t3-key.md §1.2, and
+    # slot still swallows the key and fires nothing (docs/concepts/interrupts-and-traps.md, and
     # diversion there follows the STATE ALONE). For STOP the break suppression tracks
     # handler!=0, not the state bit -- consistent with check_traps' fire condition
     # (state==ON && PENDING && handler!=0) but NOT derivable from the T3 analogue,
