@@ -1,14 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; paintbios.asm -- SCANR ($012C) / SCANL ($012F), PAINT's published BIOS helpers, as
-; one zerobas-sub PAGE-1 tenant (SUBROM_IDX_PAINT) behind the page-0 entry stubs in
-; basic/biosfnk.asm. PNTINI ($0129) is not here: main answers it (also in
-; basic/biosfnk.asm). C-BIOS's three were bare `ret`s.
+; a zerobas-sub PAGE-1 tenant behind the page-0 entry stubs in basic/biosfnk.asm.
+; PNTINI ($0129) is main's own (also basic/biosfnk.asm). C-BIOS's three were bare `ret`s.
 ;
 ; Behaviour measured on the Philips VG-8020 (MSX1), called directly with the cursor
-; placed by MAPXYC (zerobas scratchpad/paintbios_probe.py, paintbios_run.out ..
+; placed by MAPXYC (scratchpad/paintbios_probe.py, paintbios_run.out ..
 ; paintbios_run10.out; TODO.md). Black-box: registers, work-area RAM, VRAM.
-;   PNTINI   (main's own: basic/biosfnk.asm bios_pntini.)
 ;   SCANR    B = the fill switch (SCREEN 2; SCREEN 3 always fills), DE = the skip
 ;            count. While the pixel at the cursor is border-coloured: DE -= 1, stop
 ;            with HL = 0 when it reaches 0, else step right. Then count (HL) and fill
@@ -19,19 +17,17 @@
 ;            the next border pixel; the cursor left on the LAST FILLED pixel
 ;            (unmoved when the first one is a border); stops on x 0 / block 0. HL =
 ;            the count.
-;   The fill: the run is COUNTED first and then painted in one NSETCX call from its first
-;   pixel -- SCREEN 2 bytes decided whole, a covered byte pattern
-;   $00 / colour ATRBYT; SCREEN 3 the blocks' nibbles. Painting while scanning recoloured a
-;   cell's foreground before the scan reached the cell's border pixel.
-;   SCANR records the run's start in CSAVEA / CSAVEM ($F942 / $F944), as the VG-8020 (the RAM interrupt
-;   trampoline no longer sits there, sub/sub.asm sub_isr).
+;   The run is counted first, then painted in one NSETCX call from its first pixel:
+;   SCREEN 2 bytes decided whole (pattern $00 / colour ATRBYT), SCREEN 3 the blocks'
+;   nibbles.
+;   SCANR records the run's start in CSAVEA / CSAVEM ($F942 / $F944), as the VG-8020
+;   (no RAM interrupt trampoline there: sub/sub.asm sub_isr).
 ;   BC / A on exit are not the VG-8020's leftovers (no documented contract, origin unread).
 ;
 ; The tenant runs through CALSLT into page 1 with slot-0 page 0 still mapped, so it
 ; uses the BIOS's own cursor family (READC / NSETCX / RIGHTC / LEFTC -- the
 ; graphics-cursor span, cbios-repack/graphics-cursor.patch) instead of a copy.
-; In: C = the op (0 SCANR, 1 SCANL). PNTINI moved to main (basic/biosfnk.asm bios_pntini):
-; its registers and interrupt state are kept there.
+; In: C = the op (0 SCANR, 1 SCANL).
 ;
 ; Clean-room: own design from the black-box measurements above (registers, work-area
 ; RAM and VRAM read after a direct call); C-BIOS's own versions were bare `ret`s.
@@ -58,10 +54,10 @@ pb_skip:
                 call    pb_right
                 jr      nc,pb_skip
                 ret
-; COUNT the run first, THEN paint it -- as the VG-8020 (docs/bios/
-; SCANR.md R-SR-SCAN / R-SR-PAINT). Painting pixel by pixel while scanning recoloured a
-; cell's foreground to ATRBYT before the scan reached that cell's border pixel, so a
-; border drawn in a cell's foreground colour was read as paint and the run went on.
+; Count the run first, then paint it, as the VG-8020 (docs/bios/
+; SCANR.md R-SR-SCAN / R-SR-PAINT): painting while scanning would recolour a
+; cell's foreground before the scan reached its border pixel, so a border drawn in
+; a cell's foreground colour was read as paint and the run went on.
 pb_run:
                 push    de                      ; DE back as the skip left it
                 ld      de,(CLOC)
@@ -106,8 +102,8 @@ pb_lend:
                 ld      b,a                     ;  basic/main.asm scan_k)
                 jp      pb_paint
 
-; Z iff the pixel at the cursor is the border colour. HL / DE / BC kept. In main's low region
-; (basic/main.asm scan_isbd, through the resident ABI): this page had no room.
+; Z iff the pixel at the cursor is the border colour. HL / DE / BC kept. Lives in main's low
+; region (basic/main.asm scan_isbd, through the resident ABI).
 pb_isbd         equ     scan_isbd
 
 ; One pixel (block) right / left; Cy and no move on the screen's last / first one.

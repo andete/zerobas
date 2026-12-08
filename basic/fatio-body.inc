@@ -1,72 +1,54 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; fatio-body.inc — the sequential FAT12 READ layer (fat_io_open + fat_io_getbyte).
+; fatio-body.inc -- the sequential FAT12 READ layer (fat_io_open + fat_io_getbyte).
 ; ===========================================================================
-; ONE home now: disk.rom (disk/kernel.asm -- LOAD, MERGE and
-; BLOAD's hk_dpbload), where fat_mount/fat_find/fat_open/
-; fat_read_file_sector bind to its own FAT engine. It was shared, byte-identically,
-; with the sub-ROM PAGE-1 BLOAD tenant (sub/bload.asm, docs/spec-traps-t3-key.md
-; §7.6), whose copy bound them to sub/fatprim.asm's; that disk path moved to
-; disk.rom and the sub-ROM include went with it.
-; THE RESIDENT MAIN COPY IS GONE. This header said "The
-; resident copy must stay — do_load, ex_merge and the file verbs all use it";
-; do_load and ex_merge moved to disk.rom, and so did OPEN FOR INPUT,
-; the last file verb on it (hk_finp / hk_chin read the channel's FCB
-; row, not this cursor). basic/fat.asm no longer includes it.
+; Included by disk.rom only (disk/kernel.asm: LOAD, MERGE and BLOAD's hk_dpbload),
+; where fat_mount/fat_find/fat_open/fat_read_file_sector bind to its own FAT
+; engine. The sub-ROM BLOAD tenant (sub/bload.asm, docs/spec-traps-t3-key.md
+; §7.6; its binding was sub/fatprim.asm) no longer includes it, and
+; basic/fat.asm does not either.
 ;
 ; CLEAN-ROOM: extracted verbatim from our own basic/fat.asm. FAT12 provenance is
 ; unchanged (basic/PROVENANCE.md §disk DSKIO host engine).
 ; ===========================================================================
 
-; fat_io_open -- `call fat_mount / ret c` falling into fat_io_find, the
-; combined open -- IS GONE. Main was its only caller (OPEN FOR
-; INPUT); both ROMs that then included this body mount SEPARATELY and enter
-; below, which is the whole point, so its 4 B were dead in each and
-; allowlisted as "load-bearing in main" (tools/deadcode-allow.txt). That reason
-; left with main's copy, and so did the two allowlist lines.
-; fat_io_find — open the file named in DISK_FCB_NAME for sequential READ, for a
-; caller that has already mounted and wants the find's carry BY ITSELF. Cy out
-; of here means precisely "the volume mounted and the 8.3 name is NOT in the
-; directory" — the tail below cannot set it (it ends `or a`). That is how
-; disk.rom's hk_dpload / hk_aopen / hk_dpbload tell NOT FOUND from a mount/I-O
-; fault (disk/kernel.asm) -- hk_dpbload too, since it took the BLOAD
-; tenant's disk path, which told them apart the same way. Primes the read iterator, seeds the
-; bytes-remaining counter from the true file size, and marks the sector buffer
-; empty so the first fat_io_getbyte refills it.
+; fat_io_find -- open the file named in DISK_FCB_NAME for sequential READ, for a
+; caller that has already mounted and wants the find's carry by itself. Cy out
+; means precisely "the volume mounted and the 8.3 name is NOT in the directory";
+; the tail below cannot set it (it ends `or a`). That is how disk.rom's
+; hk_dpload / hk_aopen / hk_dpbload (disk/kernel.asm) tell NOT FOUND from a
+; mount/I-O fault. Primes the read iterator, seeds the bytes-remaining counter
+; from the true file size, and marks the sector buffer empty so the first
+; fat_io_getbyte refills it. No tools/deadcode-allow.txt entry covers it.
 fat_io_find:
                 call    ff_name
                 ret     c
                 call    fat_open
-                ; seed FREAD_LEFT = FAT_FILESIZE (4-byte LE).
+                ; FREAD_LEFT = FAT_FILESIZE (4-byte LE).
                 ld      hl, FAT_FILESIZE
                 ld      de, FREAD_LEFT
     IF DISK_BUILD
-                call    copy4               ; (disk/runtime.asm: 2 B)
+                call    copy4               ; (disk/runtime.asm)
     ELSE
                 ld      bc, 4
                 ldir
     ENDIF
-                ; mark the in-RAM sector buffer exhausted (OFF==512 -> first
-                ; getbyte triggers fat_read_file_sector).
+                ; sector buffer exhausted: OFF = 512, so the first getbyte refills.
                 ld      hl, 512
                 ld      (FREAD_OFF), hl
                 or      a                   ; Cy = 0 success
                 ret
 
-; fat_io_getbyte — return the next file byte in A; Cy set on EOF (no more data).
+; fat_io_getbyte -- return the next file byte in A; Cy set on EOF.
 ; State: FREAD_OFF = next byte index within FAT_DBUF (0..512); FREAD_LEFT =
 ; bytes of the file still undelivered (bounds the true EOF). Refills FAT_DBUF
 ; from the cluster chain when the in-RAM sector is exhausted.
-; 🔴 THE BUFFER IS NAMED `FAT_DBUF`, NEVER `FSECTOR_BUF`, AND THAT IS
-; LOAD-BEARING FOR A ROM THIS FILE IS NOT IN YET. `FAT_DBUF` is the per-ROM alias
-; of whatever buffer THIS build's `fat_read_file_sector` actually fills --
-; $E5C0 in main/sub, $E2A0 in disk.rom (Option 2's parametrisation). In the main
-; build the two names are the same cell, so this rename is byte-identical; in a
-; disk build they are 800 bytes apart. `disk/basic-resident-abi.inc` ALSO binds
-; `FSECTOR_BUF equ 0E5C0H`, so spelling it the old way would assemble WITHOUT ONE
-; ERROR and read a buffer nobody filled (spec-diskcode-eviction.md §6.6c).
-; Step 9 ports this file into `disk.rom`; the name must already be right then.
+; The buffer must be named `FAT_DBUF`, never `FSECTOR_BUF`: FAT_DBUF is the per-ROM
+; alias of the buffer this build's `fat_read_file_sector` fills ($E5C0 in main/sub,
+; $E2A0 in disk.rom). `disk/basic-resident-abi.inc` also binds
+; `FSECTOR_BUF equ 0E5C0H`, so the wrong name assembles without error and reads a
+; buffer nobody filled (spec-diskcode-eviction.md §6.6c).
 ;
 ; CALSLT (inside fat_read_file_sector's DSKIO) clobbers every register, so all
 ; loop state lives in RAM and is reloaded here each call.
@@ -93,7 +75,7 @@ fig_have:
                 ; A = FAT_DBUF[OFF]; advance OFF and decrement LEFT.
                 ld      hl, (FREAD_OFF)
     IF DISK_BUILD
-                call    hl_plus_dbuf        ; (disk/pageenv.asm: 1 B)
+                call    hl_plus_dbuf        ; (disk/pageenv.asm)
     ELSE
                 ld      de, FAT_DBUF        ; per-ROM; see the header
                 add     hl, de
@@ -105,8 +87,7 @@ fig_have:
                 ld      (FREAD_OFF), hl
                 ; FREAD_LEFT -= 1 (4-byte LE decrement).
     IF DISK_BUILD
-                ; (disk.rom only, 4 B) as two words: the high
-                ; word borrows only when the low one was 0.
+                ; as two words: the high word borrows only when the low one was 0.
                 ld      hl, (FREAD_LEFT)
                 ld      a, h
                 or      l

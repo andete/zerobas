@@ -3,39 +3,34 @@
 
 ; ===========================================================================
 ; grpprt_tenant -- one byte of PRINT # to an OPEN "GRP:" channel
-; zerobas-sub page-1 index 29 (SUBROM_IDX_GRPPRT), reached from main's pchar
-; (basic/grpdev.asm pch_grp) through subrom_call. It was the FIRST tenant of the
-; second sub ROM (sub2 page-1 index 1) until it was moved here.
+; Sub page-1 index 29 (SUBROM_IDX_GRPPRT), reached from basic/grpdev.asm pch_grp
+; through subrom_call.
 ;   in:  E = the byte. Main has already refused SCREEN 0/1 (ERR 5).
 ;   out: nothing; GRPACX/GRPACY moved. Clobbers everything (it is a CALSLT).
 ;
-; THE RULE, ALL OF IT MEASURED ON THE VG-8020 (TODO.md, OPEN "GRP:" rounds 1-5;
+; The rule, all of it measured on the VG-8020 (TODO.md, OPEN "GRP:" rounds 1-5;
 ; scratchpad/opengrp*_probe.out):
-;   * CHR$(32..255): the font glyph at the graphic cursor (GRPACX, GRPACY),
-;     each 1 bit set exactly as PSET sets a pixel in FORCLR -- round 4 drew a
-;     glyph both ways over clashing 8x1 colour cells and read every pixel back
-;     identical -- and 0 bits left alone (transparent). Then the cursor moves
-;     8 right. SCREEN 3: every bit is a 4x4 block (PSET there sets the block),
-;     the pitch is 4 and the advance 32.
+;   * CHR$(32..255): the font glyph at the graphic cursor (GRPACX, GRPACY).
+;     Each 1 bit is set as PSET sets a pixel in FORCLR (round 4 drew a glyph
+;     both ways over clashing 8x1 colour cells and read every pixel back
+;     identical); 0 bits are left alone. Then the cursor moves 8 right.
+;     SCREEN 3: every bit is a 4x4 block, the pitch is 4 and the advance 32.
 ;   * x reaching 256 -> x 0 and down one line; y reaching 192 -> y 0. A glyph
 ;     that crosses the right or bottom edge is clipped, not moved.
-;   * CHR$(13): x 0, down one line (8 / 32). Every other code below 32 -- LF
-;     and CLS's 12 included -- is ignored.
-;   * CHR$(1) is a header, consumed by the next byte: a byte in 64..95 then draws
-;     glyph byte-64 (`CHR$(1);"A"` is the smiley, glyph 1); ANY other byte acts
-;     as if no header came -- a control code acts (CR is a new line), 32..63
-;     and 96..255 draw themselves (round 6: "0", "?", "`" and 255 measured).
-; HOW: each 1 bit is ONE CALL OF THE GRAPHICS TENANT'S OWN PLOT (sub-ROM page 0,
-; GFX_OP 1, the routine PSET uses), by a nested CALSLT straight from here --
-; the BIOS is page 0 while a page-1 tenant runs -- sub page 1 -> sub page 0,
-; under DI as subrom_call makes it. NOT through main's sr_inl0: that drags
-; its whole static call graph (the absent-ROM print path among it) into the
-; resident closure, which the closure gate rightly refuses. So the colour-clash
-; rule is PSET's by construction, not a second copy of it; the cost is a slot
-; crossing per lit pixel (TIER 5 business, not this item's).
-; The clip is the plot's own precondition (gfx_in_range's: x 0..255, y 0..191,
-; checked on the 16-bit value) -- the tenant must never be handed an
-; off-screen GXPOS (basic/graphics.asm, the note there).
+;   * CHR$(13): x 0, down one line (8 / 32). Every other code below 32 (LF
+;     and CLS's 12 included) is ignored.
+;   * CHR$(1) is a header, consumed by the next byte: a byte in 64..95 draws
+;     glyph byte-64 (`CHR$(1);"A"` is the smiley, glyph 1); any other byte acts
+;     as if no header came: a control code acts (CR is a new line), 32..63 and
+;     96..255 draw themselves (round 6: "0", "?", "`" and 255 measured).
+; Each 1 bit is one call of the graphics tenant's plot (sub-ROM page 0, GFX_OP 1,
+; the routine PSET uses), by a nested CALSLT straight from here (the BIOS is
+; page 0 while a page-1 tenant runs), under DI as subrom_call makes it. It does
+; not go through main's sr_inl0: that would pull its whole static call graph
+; into the resident closure. The colour-clash rule is thus PSET's own.
+; The clip is the plot's precondition (gfx_in_range's: x 0..255, y 0..191,
+; checked on the 16-bit value): the plot must never be handed an off-screen
+; GXPOS (basic/graphics.asm).
 ; CLEAN-ROOM: own design; the behaviour is measured, the font is read through
 ; the published CGPNT pointer. No reference code read.
 ; ===========================================================================
@@ -52,10 +47,10 @@ grpprt_tenant:
                 bit     0,(hl)              ; a CHR$(1) header pending?
                 ld      (hl),b              ; any next byte consumes it
                 jr      z,gp_plain
-                cp      64                  ; only 64..95 are graphic-glyph codes:
-                jr      c,gp_plain          ; below, the byte is itself (a control
-                cp      96                  ; acts, 32..63 draws itself) -- above,
-                jr      nc,gp_plain         ; it draws itself too (round 6)
+                cp      64                  ; only 64..95 are graphic-glyph codes;
+                jr      c,gp_plain          ; below: a control acts, 32..63 draws
+                cp      96                  ; itself; above: draws itself too
+                jr      nc,gp_plain         ; (round 6)
                 sub     64                  ; header + 64..95 -> glyph 0..31
                 jr      gp_glyph
 gp_plain:
@@ -75,8 +70,8 @@ gp_glyph:
                 add     hl,hl
                 add     hl,hl
                 add     hl,hl               ; the glyph's offset, 8 bytes each
-                ld      de,(CGPNT+1)        ; the font (main ROM, page 0: visible
-                add     hl,de               ; from a page-1 tenant)
+                ld      de,(CGPNT+1)        ; the font (main ROM, page 0)
+                add     hl,de               
                 ld      a,1
                 ld      (GFX_OP),a          ; the plot (PSET's op)
                 ld      a,(FORCLR)

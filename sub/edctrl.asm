@@ -2,14 +2,11 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; sub/edctrl.asm -- the screen editor's CTRL editing keys
 ; CTRL-B / CTRL-E / CTRL-F / CTRL-N / CTRL-U, handled before a key goes to the
-; sub-ROM readline tenant (basic/repl.asm rl_get). MOVED OUT OF MAIN
-; (the first main carve into zerobas-sub2): it was basic/edctrl.asm in
-; main page 1; it was zerobas-sub2's page-1 index 2, and since zerobas-sub2 was retired
-; it is zerobas-sub's page-1 index 30, behind edctrl_tenant
-; below. It moved WHOLE: its only callees are main-LOW (rl_vpeek / rl_vpoke /
-; rl_lastrow, the resident ABI the readline tenant already uses) and work-area
-; cells, which a page-1 tenant sees. Each behaviour below
-; is the VG-8020's, MEASURED (scratchpad/edctrl_probe.py), not the manual's:
+; sub-ROM readline tenant (basic/repl.asm rl_get). Whole routine lives in
+; zerobas-sub page 1 (index 30, behind edctrl_tenant; formerly basic/edctrl.asm); its only callees are
+; main-LOW (rl_vpeek / rl_vpoke / rl_lastrow, the resident ABI the readline
+; tenant uses) and work-area cells, which a page-1 tenant sees.
+; Behaviour is the VG-8020's, measured (scratchpad/edctrl_probe.py), not the manual's:
 ;   CTRL-E  blank from the cursor to the end of the LOGICAL line; each row of
 ;           that tail now ends a line (LINTTB); the cursor stays.
 ;   CTRL-U  the same from the line's start: column 1 of its first row, or the
@@ -23,23 +20,20 @@
 ;   CTRL-N  to just past the last non-blank character of the logical line --
 ;           column 1 of the next row when that character ends a full row.
 ;   All five end insert mode (INSFLG := 0).
-; The cell arithmetic is basic/edscreen.asm's (rl_vpeek/rl_vpoke/rl_lastrow),
-; the same code the readline tenant calls. Coordinates are 1-based (row B,
-; column C), as CSRY/CSRX are.
+; Cell arithmetic is basic/edscreen.asm's (rl_vpeek/rl_vpoke/rl_lastrow).
+; Coordinates are 1-based (row B, column C), as CSRY/CSRX are.
 ; CLEAN-ROOM: original code over documented work-area cells (CSRX, CSRY, LINLEN,
 ; CRTCNT, LINTTB, INSFLG) and the RDVRM/WRTVRM BIOS entries. No reference-ROM
 ; disassembly; the behaviours are black-box readings of the screen and RAM.
 
 ; --- edctrl_tenant: zerobas-sub page-1 index 30 (SUBROM_IDX_EDCTRL) ----------
-; (zerobas-sub2's page-1 index 2 until zerobas-sub2 was retired)
-; in: RL_KEY = the key (main stored it just before). out: A = 0 if the key was
-; an editing key and is done, 1 if not ours -- subrom_call's closing `or a`
-; turns that into main's Z / NZ, the flag ek_ctrl used to hand back in place.
+; in: RL_KEY = the key. out: A = 0 if the key was an editing key and is done,
+; 1 if not ours -- subrom_call's closing `or a` turns that into main's Z / NZ.
 edctrl_tenant:
                 ld      a,(RL_KEY)          ; falls into ek_ctrl
 
-; --- ek_ctrl: A = the key. Returns A = 0 (handled: every handled path ends at
-; ek_done's `xor a`) or A = 1 (not ours, ek_notours) -- the tenant's result.
+; --- ek_ctrl: A = the key. Returns A = 0 (handled, via ek_done's `xor a`) or
+; A = 1 (ek_notours).
 ek_ctrl:
                 cp      2
                 jr      z,ek_b
@@ -50,7 +44,7 @@ ek_ctrl:
                 cp      14
                 jp      z,ek_n              ; jp: past jr's reach
                 cp      21
-                jr      nz,ek_notours       ; not an editing key: the tenant's
+                jr      nz,ek_notours       ; not an editing key
                 ; --- CTRL-U: to the line's start, then CTRL-E's erase ---
                 call    ek_firstrow         ; B = the logical line's first row
                 ld      a,(RL_ROW0)
@@ -63,16 +57,16 @@ eku_at:
                 call    ek_setcsr
                 jr      ek_erase
 ek_notours:
-                ld      a,1                 ; not ours (A = 1, NZ from the cp)
+                ld      a,1                 ; not ours (NZ)
                 ret
 ek_e:
                 call    ek_getcsr
 ek_erase:                                   ; blank (B,C) .. the line's end
                 push    bc
-                call    rl_lastrow          ; B = the line's last row (from CSRY)
+                call    rl_lastrow          ; B = the line's last row
                 ld      d,b                 ; D = that row
                 pop     bc
-                push    bc                  ; the first row we touch, for LINTTB
+                push    bc                  ; first row touched, for LINTTB
 eke_lp:
                 ld      a,' '
                 call    rl_vpoke
@@ -91,14 +85,12 @@ eke_mlp:
                 ld      hl,LINTTB-1
                 ld      a,b
                 call    ek_hladd            ; HL = LINTTB[row-1]
-                ld      (hl),$AF            ; this row ends a line now: $AF, as the VG-8020's
-                                            ; (docs/bios/PINLIN.md R-L-CTLLT; it was 1)
+                ld      (hl),$AF            ; this row ends a line: $AF, as the VG-8020's
+                                            ; (docs/bios/PINLIN.md R-L-CTLLT)
                 ld      a,b                 ; the row just marked
                 inc     b
-                cp      d                   ; AFTER the inc: `inc` sets Z itself, so
-                jr      nz,eke_mlp          ; cp-then-inc ran B round to 0, writing 1
-                                            ; over LINTTB..$FCB0 -- SCRMOD, INSFLG
-                                            ; and all (caught by the edctrl probe)
+                cp      d                   ; compare after the inc, so B cannot wrap
+                jr      nz,eke_mlp          ; past D and run over the work area
                 jr      ek_done
 ek_f:
                 call    ek_getcsr
@@ -186,7 +178,7 @@ ek_next:
                 or      a
                 ret
 ekx_row:
-                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0, $3283)
+                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0)
                 cp      b
                 scf
                 ret     z                   ; the last cell of the window
