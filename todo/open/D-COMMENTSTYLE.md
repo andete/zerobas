@@ -153,6 +153,8 @@
         green. Evidence put back by hand in four files (the 380-vs-5 seek count, `d.lead`'s known divergence,
         several "measured"). kernel-date's SDATE note says outright that the $5552 PC was measured on our own
         ROM: without "on ours" it read as a reference PC, which the clean-room rule forbids recording.
+        tools/entry_table.py reads a `BDOS $NN` mention beside each pinned entry; the pass had shortened
+        three to "GTIME ($2C) entry" and docs/tier-status.md lost GTIME's row; the mentions are back.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

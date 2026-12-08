@@ -252,7 +252,7 @@ dta_rec_w:
                 jp      dta_rec
                 ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
-                jp      gtime_body      ; GTIME ($2C) entry
+                jp      gtime_body      ; BDOS $2C GTIME entry
 ; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
 hl_x128:
                 add     hl, hl
@@ -265,7 +265,7 @@ hl_x32:
                 add     hl, hl
                 ret
                 ds      $55E6 - $, $00  ; pad to the $55E6 STIME entry
-k_55E6:                                     ; STIME ($2D) entry
+k_55E6:                                     ; BDOS $2D STIME entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
 ; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
@@ -289,7 +289,7 @@ st_res:
                 ld      c, l
                 ret
                 ds      $55FF - $, $00  ; pad to the $55FF VERIFY entry
-k_55FF:                                     ; VERIFY ($2E) entry
+k_55FF:                                     ; BDOS $2E VERIFY entry
 ; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
 verify_body:
                 ld      a, e                ; E kept for DSKIO's write
