@@ -484,7 +484,10 @@
       refusal: it is what the slice has to solve, and the PAINT span-stack lever
       is the named candidate (`GFX_PSTK` is a FIXED 120 × 3 = 360 B array, where
       the reference grows its spans DOWN FROM `STKTOP` and costs nothing while
-      `PAINT` is not running — `docs/spec-basic-graphics-g5.md` D3).
+      `PAINT` is not running — `docs/archive/spec-basic-graphics-g5.md` D3).
+      📝 2026-12-08: this instance is closed. The span stack now grows down below SP (D-PAINTSP;
+        basic/sysvars.inc, the GFX_POVF block) and costs nothing while PAINT is not running; `GFX_PSTK`
+        holds only the three cursors.
       ⚠️ **AND IT IS DOWNSTREAM OF THE SAME-ADDRESS RULING**, which Joost
       approved in the same breath: both are about where the two ROMs' buffers
       live, and §6.6q's hazard (`GFX_PSTK` sitting in disk's `SECTOR_BUF`

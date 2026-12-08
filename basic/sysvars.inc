@@ -364,7 +364,7 @@ POINT_TOKEN     equ     $ED     ; POINT(x,y)          (function -> pixel colour 
 ; CIRCLE is a single-byte STATEMENT token ("CIRCLE(30,30),10" -> BC 28 ... 29 ... 00).
 ; Evidence: docs/spec-basic-graphics-g4.md §7/§11.1.
 CIRCLE_TOKEN    equ     $BC     ; CIRCLE (x,y),r[,c[,start[,end[,aspect]]]] (statement)
-; PAINT is a single-byte STATEMENT token. (docs/spec-basic-graphics-g5.md §7; black-box crunch)
+; PAINT is a single-byte STATEMENT token. (docs/archive/spec-basic-graphics-g5.md §7; black-box crunch)
 ; Evidence: scratchpad/g5_paint_notes.md.
 PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; G6_RESIDENT gates DRAW's resident half (ex_draw + the pre-pass, with the kwtable row
@@ -525,8 +525,8 @@ STAR_TOKEN      equ     $F3     ; '*'
 ; instead. Before reusing a pinned cell as a parameter, ask whether THIS op writes it
 ; as part of its contract, not whether the block does. All cells are dead outside a
 ; GFX call. GFX_OP=0 is the floor self-test.
-GFX_OP          equ     $F6F2   ; main->tenant op: 0=selftest(G1) 1=plot(PSET/PRESET) 2=point (1)
-GFX_C           equ     $F6F3   ; main->tenant: resolved plot colour 0..15 (PSET/PRESET) (1)
+GFX_OP          equ     $F6F2   ; main->tenant op 0..14, listed in sub/graphics.asm's header (1)
+GFX_C           equ     $F6F3   ; main->tenant: resolved colour 0..15; ops 1-6 stamp it into ATRBYT (1)
 GFX_RES         equ     $F6F4   ; tenant->main: POINT result colour 0..15 (1)
 GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0 = absolute (1)
 ; LINE marshalling + Bresenham state. It needs ~40 B that persist for the WHOLE draw
@@ -618,9 +618,8 @@ GFX_ENEG        equ     BUFTX + 14   ; resident: end angle was negative -> spoke
 GFX_WE_P        equ     $F5E0   ; wedge END boundary: in-octant position, 0..M-1 (2)
 GFX_WE_O        equ     $F5E2   ; wedge END boundary: octant 0..7 (1)
 GFX_WRAPF       equ     $F5E3   ; wedge wraps 0: pair S > pair E lexicographically (1)
-; PAINT (docs/spec-basic-graphics-g5.md §6): the resident-marshalled border colour
-; (the raw comparison value). GFX_OP=5 selects the tenant arm. The span stack and its
-; working scratch live in a separate repack-only RAM window (GFX_PSTK).
+; PAINT: GFX_OP=5, GFX_C the fill colour, GFX_B (below) the border, the start point in
+; GXPOS/GYPOS. The span stack is not a cell: it grows below SP (see GFX_POVF).
 CSAVEA          equ     $F942   ; published: SCANR's run start, the CLOC of its first pixel (2 B)
 CSAVEM          equ     $F944   ; published: SCANR's run start, its CMASK (1 B)
 GFX_B           equ     $FCB2   ; PAINT's border colour (the reference's BRDATR), range-checked against the mode's
@@ -1131,8 +1130,7 @@ STRENG_SPARE    equ     $ECFC               ; NOT-A-CELL: $ECFC: 1 B free
 ; Basic-core RAM (this window, DB_WIN, the graphics union, DRAW's state and the persistent cells) sits above
 ; disk.rom's cell block; its ceiling is basic's own FAT block, FAT_SECPERCLUS (below in this file).
 BASIC_WS_CEIL   equ     $EDFD  ; NOT-A-CELL: basic-core RAM stays below basic's FAT block
-; --- G5 PAINT (docs/spec-basic-graphics-g5.md §4/D3): the scanline span-fill
-; stack home.
+; --- PAINT's span fill (docs/keywords/PAINT.md) --------------------------------
 ; PAINT's working cells. The span stack itself is not here: it grows down from
 ; SP - GFX_PAINT_MARGIN toward ARYEND+2 (the free gap the string GC's sort buffer
 ; also uses), so a fill runs out only when memory does. A span entry is

@@ -416,7 +416,7 @@ gfx_chk_dom:
 ; colour parses. CIRCLE does not check its colour in the resident: the tenant
 ; does, and reports through GFX_RES. Clobbers A.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
-                ; Evidence: docs/spec-basic-graphics-g5.md §8.
+                ; Evidence: docs/archive/spec-basic-graphics-g5.md §8.
                 call    eval                ; three colour sites' pair
                 call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
                                             ; gfx_eval_int16, so the depth under eval
@@ -522,28 +522,27 @@ cp_done:
                 jp      exec_stmt           ; continue the statement stream after CIRCLE
 
 ; =============================================================================
-; PAINT (SCREEN-2 flood fill). docs/spec-basic-graphics-g5.md. Entry: HL
-; just past the PAINT token. Grammar (§3): PAINT [STEP](x,y)[,[C][,[B]]].
+; PAINT (SCREEN 2 and 3 flood fill; docs/keywords/PAINT.md). Entry: HL just past
+; the PAINT token. Grammar: PAINT [STEP](x,y)[,[C][,[B]]].
 ;
 ; The tenant (sub/graphics.asm, GFX_OP=5) owns the whole scanline span-fill
-; engine; this resident stub owns the grammar walk, the SCREEN-2 precheck, the
+; engine; this resident stub owns the grammar walk, the mode gate, the
 ; off-screen-seed ERR 5 (distinct from PSET/LINE, which silently clip/no-op a
-; point -- spec §3), the C/B parses (incl. the MSX2 tile$ -> ERR 13 reject and the
+; point), the C/B parses (incl. the MSX2 tile$ -> ERR 13 reject and the
 ; 4th-argument -> ERR 2 reject), and the work-area writes. The tenant's own
 ; span-stack overflow (GFX_POVF) is surfaced here as ERR 7 (Out of memory).
 ;
 ; PAINT calls gfx_point_gate at the same site as the other four verbs; the only
-; thing that distinguishes it is the extra off-screen-seed reject underneath
-; (spec §3), which no sibling has.
+; thing that distinguishes it is the extra off-screen-seed reject underneath,
+; which no sibling has.
 ; =============================================================================
 ex_paint:
                 inc     hl                  ; past the PAINT token
                 call    parse_coord         ; BC = seed x, DE = seed y (STEP resolved)
-                ; --- work area := the seed, then the SCREEN-2 gate ---
+                ; --- work area := the seed, then the mode gate ---
                 ; Neither is first or last: `PAINT((Q$<5),21)` in SCREEN 0 is ERR 13 (the gate
                 ; does not open the routine), and `PAINT(20,21),0*(1/0)` leaves GRPAC/GXPOS on
-                ; (20,21) (the write does not wait for the last field), on both references;
-                ; This departs from docs/spec-basic-graphics-g5.md §6, which deferred the write.
+                ; (20,21) (the write does not wait for the last field), on both references.
                 ; PAINT shares the gate with its siblings, MULTICOLOUR included. The fill
                 ; stops at an already-C cell, as the references do, so the walk pitch is 4
                 ; in MC to land on the next cell (sub/graphics.asm gfx_pstep).
@@ -614,7 +613,7 @@ ep_b_dom:
 ep_default_b:
                 ld      a,(GFX_C)           ; B omitted -> B = C
 ep_store_b:
-                ld      (GFX_B),a           ; low byte only (spec §6: GFX_B is 1 B)
+                ld      (GFX_B),a           ; low byte only: GFX_B is 1 B
 ep_draw:
                 ld      a,5                 ; GFX_OP = 5 -> tenant PAINT
                 call    gfx_call            ; op in A; HL restored, gfx_absent owns the bail

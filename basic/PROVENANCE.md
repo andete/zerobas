@@ -4793,7 +4793,7 @@ have shipped a partial rule under a green gate.
 
 ⚠️ **SUPERSEDED BY THIS SLICE, kept as pointers rather than deleted** (`bf0dab5`:
 a retired claim that simply vanishes is invisible on the next grep):
-[`docs/spec-basic-graphics-g5.md`](../docs/spec-basic-graphics-g5.md) §6's
+[`docs/archive/spec-basic-graphics-g5.md`](../docs/archive/spec-basic-graphics-g5.md) §6's
 `ex_paint` order (**both** ends wrong — the gate was not first and the work-area
 write was not last), and the word *"precheck"* in
 [`docs/spec-basic-graphics-g2.md`](../docs/spec-basic-graphics-g2.md) §4's

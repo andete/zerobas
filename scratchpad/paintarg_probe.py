@@ -18,7 +18,7 @@ but with nothing to stop it that floods the WHOLE screen, which is slow, so the
 second reading cannot separate the two causes. Every case below is its OWN boot
 with a long capture gap, so slowness cannot masquerade as a fault.
 
-🎚️ THE BAR STAYS AT N=3 WHATEVER THIS SAYS. docs/spec-basic-graphics-g5.md is
+🎚️ THE BAR STAYS AT N=3 WHATEVER THIS SAYS. docs/archive/spec-basic-graphics-g5.md is
 explicit that the border is supported here -- the FOURTH argument is the ERR 2,
 and the border `B` is parsed and RANGE-CHECKED (ERR 5 outside 0..255) -- so a
 missing reading is a missing ROW, not a missing form.
@@ -67,7 +67,7 @@ after RUN and see whether it answers) -- that separates "the interpreter is stuc
 in PAINT" from "the capture is looking in the wrong place", and it is the one
 question this probe has not yet asked.
 ⚠️ WHAT THIS DOES **NOT** SAY: it does not say the 3-argument form is broken.
-No error is raised, and docs/spec-basic-graphics-g5.md is explicit that the border
+No error is raised, and docs/archive/spec-basic-graphics-g5.md is explicit that the border
 is parsed and RANGE-CHECKED here. PAINT stays at 1/3 for want of a ROW, not a form.
 
 """

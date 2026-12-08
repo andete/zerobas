@@ -115,7 +115,7 @@ a claim. `C == B` is what does it, and it is the SAME wall:
 
 🎯 **So the wall's GEOMETRY decides nothing, and the filed item's "clash policy"
 framing is the wrong frame.** This is
-[`spec-basic-graphics-g5.md`](spec-basic-graphics-g5.md) §5's own dichotomy —
+[`docs/archive/spec-basic-graphics-g5.md`](archive/spec-basic-graphics-g5.md) §5's own dichotomy —
 `C == B` bounded, `C != B` **floods the entire screen** — which was measured on a
 BOX and holds here for walls too:
 

@@ -630,7 +630,7 @@ def phase_g_rneg() -> int:
 
 
 # =====================================================================
-# G5 -- PAINT (SCREEN-2 flood fill). docs/spec-basic-graphics-g5.md §10.
+# G5 -- PAINT (SCREEN-2 flood fill). docs/archive/spec-basic-graphics-g5.md §10.
 #
 # Harness budget: PAINT is slow in emulated time. A small `step` (the 2.5 s default omsx_repl
 # uses between the RUN line and the capture) fires the capture mid-fill and looks like a hang or

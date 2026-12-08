@@ -2377,7 +2377,7 @@ BOTH machines; reduced to `SCREEN2:PAINT(15,15),11,15` with no box it read
 `?nomarker` again — **but with nothing to stop it that floods the WHOLE screen**,
 which is slow, so the second reading cannot separate *"the 3-argument form
 faults"* from *"the flood outran the capture"*. 🔴 **THE BAR STAYS AT N=3**: the
-spec is explicit that the border IS supported here (`spec-basic-graphics-g5.md` —
+spec is explicit that the border IS supported here (`docs/archive/spec-basic-graphics-g5.md` —
 the FOURTH argument is the ERR 2, and the border is parsed and range-checked), so
 this is a missing ROW, not a missing form.
 **`SAVE` stays 1/2.** Its `,A` row read `[ 49 ]` on zerobas — the first byte of the
@@ -2425,7 +2425,7 @@ colour, with or without an explicit border, outruns the capture. **And it is NOT
 raising an error**: the trap never fires, so it has simply not finished 30 seconds
 of capture gap later.
 🔴 **WHAT THIS DOES NOT SAY: THAT THE 3-ARGUMENT FORM IS BROKEN.** No error is
-raised, both machines behave identically, and `spec-basic-graphics-g5.md` is
+raised, both machines behave identically, and `docs/archive/spec-basic-graphics-g5.md` is
 explicit that the border is parsed and RANGE-CHECKED here. **PAINT stays at 1/3
 for want of a ROW, not a form**, and the next question — *"the border is not
 honoured so it floods"* versus *"PAINT is simply this slow in SCREEN 2"* — wants a

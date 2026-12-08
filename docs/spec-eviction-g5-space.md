@@ -1,7 +1,7 @@
 # Spec — Eviction slice (G5 space): cassette name-match/skip → sub tenant
 
 **Status: SIGNED OFF (2026-07-22).** Frees the main-ROM page-1 tail so resident
-`ex_paint` (G5 PAINT, [spec-basic-graphics-g5.md](spec-basic-graphics-g5.md))
+`ex_paint` (G5 PAINT, [docs/archive/spec-basic-graphics-g5.md](archive/spec-basic-graphics-g5.md))
 fits under `$8000`. The G5 tenant + resident + host tests are already written
 (working tree); only space blocks the landing (`__MEAS_PAGE1_END=$807A`, 122 B
 over). Follows the landed G4-eviction pattern

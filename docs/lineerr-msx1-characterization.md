@@ -369,7 +369,7 @@ K-PS3 (PAINT gates but never writes the work area) had its RED/GREEN sets exact,
 but two per-row **value** predictions written with them were wrong: `p.ok2` and
 `p.edge2` were predicted to fall back to the box's own last point and both came
 back `<NO CAPTURE>`. `GXPOS/GYPOS` is not just this probe's instrument — it is
-how the seed is **marshalled to the tenant** (`spec-basic-graphics-g5.md` §6), so
+how the seed is **marshalled to the tenant** (`docs/archive/spec-basic-graphics-g5.md` §6), so
 cutting the write cuts the argument passing too and the fill runs from stale
 cells. At a verb whose ABI *is* the work area, "cut the instrument" and "cut the
 subject" are the same cut.

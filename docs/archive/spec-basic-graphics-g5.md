@@ -1,8 +1,11 @@
 # Spec — graphics Slice G5: `PAINT` (SCREEN-2 flood fill)
 
+> Archived: how `PAINT` was specified and first measured. The current behaviour is
+> [../keywords/PAINT.md](../keywords/PAINT.md); the work list now grows below the stack, and SCREEN 3 is supported.
+
 Status: **SIGNED OFF (2026-07-21) — ready for impl (Sonnet-5).** D1/D2/D4/D5 as
 written; D3 overflow = ERR 7 (measured). Part of the graphics arc
-([docs/spec-basic-graphics.md](spec-basic-graphics.md), slice G5). All pins are
+([docs/spec-basic-graphics.md](../spec-basic-graphics.md), slice G5). All pins are
 MEASURED black-box on the Philips VG-8020 (no ROM disassembly); the raw
 characterization + probes are in `scratchpad/g5_paint_*` and
 `scratchpad/g5_paint_notes.md`. Clean-room: the flood algorithm, the parser and
@@ -26,7 +29,7 @@ the 4-connected region with colour `C`, bounded by pixels of colour `B`.
 ## 2. Placement + EI-during-draw discipline (inherited from G3/G4)
 
 Same as LINE/CIRCLE: the fill runs in the **page-0 EI-trampoline graphics
-tenant** ([sub/graphics.asm](../sub/graphics.asm)), a new arm `GFX_OP=5`. It uses
+tenant** ([sub/graphics.asm](../../sub/graphics.asm)), a new arm `GFX_OP=5`. It uses
 **direct VDP port I/O** and reuses the landed pixel primitives verbatim:
 - `gfx_plot_cur` — the G2/G3 colour-clash read-modify-write (paints one pixel).
 - `gfx_point` (effective-colour read) — the border test (reads the *current*,
@@ -52,7 +55,7 @@ PAINT [STEP] (x,y) [, [C] [, B]]
 - **`B` (border colour):** omitted → **`= C`**. Evaluated int16, then
   **RANGE-CHECKED AGAINST THE MODE'S DOMAIN** — `0..255` in SCREEN 2 and
   `0..15` in MULTICOLOUR; outside → **ERR 5**
-  ([`spec-basic-paintbord.md`](spec-basic-paintbord.md)). The `,,B` form
+  ([`spec-basic-paintbord.md`](../spec-basic-paintbord.md)). The `,,B` form
   (colour omitted, border given) is legal.
   ⚠️ **THE SENTENCE THAT USED TO STAND HERE IS INVERTED, NOT DELETED.** It read
   *"NOT range-checked (`B=16` raises no error — it is only a comparison value
@@ -168,7 +171,7 @@ Reuse the shared tenant block. New/used cells:
 - The span-stack RAM window (D3).
 
 ⚠️ **SUPERSEDED 2026-08-11 by D-LINERR**
-([`spec-basic-lineerr.md`](spec-basic-lineerr.md) §5). The order below was a
+([`spec-basic-lineerr.md`](../spec-basic-lineerr.md) §5). The order below was a
 design choice, never measured against a reference, and **both of its ends are
 wrong**. Kept rather than deleted, because a retired claim that simply vanishes
 is invisible on the next grep (`bf0dab5`):
@@ -194,7 +197,7 @@ seed across the `C`/`B` parses — which is why the change gives 25 bytes back a
 this verb. Rows `v.paint0.tm` / `v.paint0.c` / `v.paint2.c`; knife **K-LE4a**.
 
 ⚠️ **SUPERSEDED 2026-08-11 by D-PAINTSEED**
-([`spec-basic-lineerr.md`](spec-basic-lineerr.md) §9), hours after the paragraph
+([`spec-basic-lineerr.md`](../spec-basic-lineerr.md) §9), hours after the paragraph
 above was written. Kept rather than deleted, per the same rule:
 
 > ~~The off-screen-seed ERR 5 stays **above** the gate and is untouched. Both
@@ -277,7 +280,7 @@ See `scratchpad/g5_paint_notes.md` for the full log. Summary: grammar/tokens
 (C1), work-area = seed (C5), errors (C6: off-screen seed → ERR5, C-range → ERR5,
 coord ovf → ERR6, tile$ → ERR13, 4th-arg → ERR2, *"border unchecked"* —
 ⚠️ **that last one is RETRACTED**, see §3/§5 and
-[`spec-basic-paintbord.md`](spec-basic-paintbord.md): the characterization only
+[`spec-basic-paintbord.md`](../spec-basic-paintbord.md): the characterization only
 ever exercised `B=16`, which is inside the SCREEN-2 domain), the
 harness-budget trap (PAINT slow in emulated time — not a hang), and the
 `C==B`-bounded / `C!=B`-flood dichotomy (POINT-verified across thin box + thick
@@ -288,10 +291,10 @@ where the work area stood, and that gap is what let §6 ship the seed test above
 the write for the whole life of G5. D-PAINTSEED (2026-08-11) re-measured the seed
 domain on **both** references through `GRPACX/GRPACY` *and* `GXPOS/GYPOS`, added
 the accepted edge `(255,191)` that C6 had no row for, and moved the test — 16
-rows in `make lineerr-acceptance`, [`spec-basic-lineerr.md`](spec-basic-lineerr.md)
+rows in `make lineerr-acceptance`, [`spec-basic-lineerr.md`](../spec-basic-lineerr.md)
 §9. The code C6 pinned is unchanged; what it did not pin is what moved.
 
 ## Appendix — sources
 Public MSX-BASIC language reference for `PAINT` grammar/semantics; all
 mode/colour/clash/flood/error specifics are VG-8020 black-box pins. No
-disassembly. See [basic/PROVENANCE.md](../basic/PROVENANCE.md).
+disassembly. See [basic/PROVENANCE.md](../../basic/PROVENANCE.md).

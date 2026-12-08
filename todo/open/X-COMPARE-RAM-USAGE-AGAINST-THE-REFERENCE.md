@@ -31,9 +31,12 @@
       🟢 **ONE INSTANCE IS ALREADY CONFIRMED AND IT IS OURS:** the PAINT span
       stack is a FIXED `GFX_PSTK_CAP * GFX_PSTK_ENTSZ` = 120 × 3 = 360 B array,
       where the reference grows its spans DOWN FROM `STKTOP` and costs nothing
-      while PAINT is not running (`docs/spec-basic-graphics-g5.md` D3). That is
+      while PAINT is not running (`docs/archive/spec-basic-graphics-g5.md` D3). That is
       the lever step 10 is still waiting on, so this item and that one are the
       same question asked twice.
+      📝 2026-12-08: this instance is closed. The span stack now grows down below SP (D-PAINTSP;
+        basic/sysvars.inc, the GFX_POVF block) and costs nothing while PAINT is not running; `GFX_PSTK`
+        holds only the three cursors.
       🔬 **THE METHOD EXISTS — IT IS D-DISKWRITES's, POINTED SOMEWHERE ELSE.**
       `scratchpad/diskwrites_probe.py` already arms a `write_mem` watchpoint over
       a band, brackets it between two breakpoints and reports every address

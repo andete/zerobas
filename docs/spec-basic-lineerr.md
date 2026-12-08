@@ -170,7 +170,7 @@ resident-only change).
 Both are corrected in place with a **SUPERSEDED pointer**, not deleted: a
 retired claim that simply vanishes is invisible on the next grep (`bf0dab5`).
 
-1. [`spec-basic-graphics-g5.md`](spec-basic-graphics-g5.md) §6 —
+1. [`docs/archive/spec-basic-graphics-g5.md`](archive/spec-basic-graphics-g5.md) §6 —
    *"Resident `ex_paint`: **SCREEN-2 precheck** → `parse_coord` … → set
    GRPAC/GXPOS = seed → marshal"*. **Both ends are wrong.** The gate is not
    first (`v.paint0.tm` is ERR 13), and the work-area write is not last
@@ -605,7 +605,7 @@ box's own last point (` 0 , 10 , 10 ` and ` 0 , 250 , 186 `) and both came back
 
 The reason is a fact about the ABI that the knife's framing ignored:
 `GXPOS/GYPOS` is not only *this probe's instrument*, it is **how the seed
-reaches the tenant** (`spec-basic-graphics-g5.md` §6). So cutting PAINT's
+reaches the tenant** (`docs/archive/spec-basic-graphics-g5.md` §6). So cutting PAINT's
 work-area write does not cut the reading alone — it cuts the argument passing,
 and the fill runs from whatever those cells last held. **K-PS3 is therefore not
 a clean instrument-only knife at this verb**, and it cannot distinguish "the

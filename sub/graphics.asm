@@ -1847,7 +1847,7 @@ gfx_neg16_de:
                 ret
 
 ; ===========================================================================
-; PAINT (SCREEN-2 flood fill). GFX_OP=5. docs/spec-basic-graphics-g5.md.
+; PAINT (SCREEN 2 and 3 flood fill). GFX_OP=5. docs/keywords/PAINT.md.
 ; Scanline span-fill engine with a span stack (GFX_PSTK, sysvars.inc).
 ;
 ; Inside test: a pixel needs fill (gfx_paint_inside) iff its live effective
@@ -1998,7 +1998,7 @@ gfx_paint_plot:
 ; extend at all although nothing is drawn there; the reference still floods.
 ; So a border is a drawn pixel (bit set) whose colour is B; an undrawn pixel
 ; is never a border. (Empirical VG-8020 PAINT differential,
-; docs/spec-basic-graphics-g5.md.)
+; docs/archive/spec-basic-graphics-g5.md.)
 ; ---------------------------------------------------------------------------
 gfx_paint_read:
                 ; MULTICOLOUR arm: there is no pattern bit, a cell is its colour, so
@@ -2072,7 +2072,7 @@ gfx_paint_inside:
 ; fg is already C). With the stricter test, a border pixel recoloured to C by
 ; an adjacent painted pixel's group clash ("border eaten") would look like a
 ; stop and trap the fill inside the wall (confirmed by the VG-8020 differential,
-; docs/spec-basic-graphics-g5.md).
+; docs/archive/spec-basic-graphics-g5.md).
 ; ---------------------------------------------------------------------------
 gfx_paint_passable:
                 ld      a,(GFX_PTESTY)
@@ -2105,7 +2105,6 @@ gpsb_ok:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_op -- GFX_OP=5 entry. EI for the (possibly long) fill; DI only
-; gfx_paint_op -- GFX_OP=5 entry. EI for the (possibly long) fill; DI only
 ; around each pixel's VDP access (gfx_paint_read/gfx_paint_plot bracket their
 ; own). Seed = (GXPOS,GYPOS) low bytes, already range-checked on-screen by the
 ; resident (an off-screen seed is ERR 5 there). GFX_C/GFX_B = the paint/border
@@ -2120,7 +2119,6 @@ gfx_paint_op:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_extend_lr -- given a starting span (GFX_PFY,GFX_PXL,GFX_PXR)
 ; gfx_paint_extend_lr -- IN: span (GFX_PFY,GFX_PXL,GFX_PXR) known to lie in
 ; the fillable region. Extends PXL leftward and PXR rightward while passable
 ; (stops at a drawn==B border or the x=0/255 edge). Updates GFX_PXL/GFX_PXR in
@@ -2133,7 +2131,7 @@ gfx_paint_op:
 ;
 ; Uses gfx_paint_passable, not gfx_paint_inside: a wall pixel eaten by a
 ; painted neighbour's group clash reads as C, and the stricter test would stop
-; the walk there (VG-8020 differential, docs/spec-basic-graphics-g5.md).
+; the walk there (VG-8020 differential, docs/archive/spec-basic-graphics-g5.md).
 ;
 ; Each newly crossed pixel is painted at once. A group clash takes effect only
 ; when a pixel is painted, so recording the bound and painting later would let
@@ -2188,7 +2186,7 @@ gpel_right_done:
 ; border still floods, and so does a seed placed on a drawn border pixel.
 ; "== B stops the walk" applies only to pixels the flood extends into. A seed
 ; that already reads the paint colour is refused: see the admission test below
-; (VG-8020 differential, docs/spec-basic-graphics-g5.md; docs/spec-basic-paints2seed.md).
+; (VG-8020 differential, docs/archive/spec-basic-graphics-g5.md; docs/spec-basic-paints2seed.md).
 ; ---------------------------------------------------------------------------
 gfx_paint_flood:
                 ; Snap the seed onto the pitch lattice. C = pitch-1 = 0 (SCREEN 2, a

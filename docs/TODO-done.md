@@ -2820,7 +2820,7 @@ point into it are checked by `make todo-citation-check`.
       read 1 either way — a coverage row whose geometry could not reach its case.
       `C = 9` makes the flood real.
       🔴 Four doc-debt sites INVERTED, not deleted: `ep_parse_b`'s own comment,
-      `spec-basic-graphics-g5.md` §3/§5/§11, and `GFX_B`'s sysvar comment.
+      `docs/archive/spec-basic-graphics-g5.md` §3/§5/§11, and `GFX_B`'s sysvar comment.
 
 - [x] ✅ **`POINT` IN SCREEN 3 IS A SILENT WRONG ANSWER** — **STALE. CLOSED
       2026-08-22 BY RE-MEASUREMENT**, `scratchpad/point3_recheck.py`. Filed the
@@ -24306,7 +24306,7 @@ the section headings they were written beneath.
       **9** on both references and **4** here. Three stacked plain LINEs: the
       references cross **all three rows**. A VERTICAL 1-px wall: **all three
       cross**, because there the 8-pixel group straddles it and this engine's
-      eating does reach. It is `spec-basic-graphics-g5.md` §5's own dichotomy,
+      eating does reach. It is `docs/archive/spec-basic-graphics-g5.md` §5's own dichotomy,
       measured on a box and holding here for walls: **`C == B` bounded,
       `C != B` floods everything.** `C == B` on the same wall agrees on all
       three sides, which is what stops the claim being unfalsifiable.

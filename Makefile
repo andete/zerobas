@@ -4268,7 +4268,7 @@ screenerr-acceptance: repack-machine $(DISK_TEST_DSK)
 # shipped doc claim: a LINE/PSET colour is a 0..15 RANGE CHECK (`PSET(20,21),16`
 # -> ERR 5 on both references), not spec-basic-graphics-g2.md §11.9's silent
 # nibble mask; and PAINT's work-area write is NOT deferred past every field, as
-# spec-basic-graphics-g5.md §6 had it.
+# docs/archive/spec-basic-graphics-g5.md §6 had it.
 # 🎯 THE WORK AREA IS THE INSTRUMENT, so trapped rows read `[ ERR , X , Y ]`
 # over a `PSET(7,4)` seed -- the code AND how far the statement got: (7,4) = it
 # moved nothing, (11,12) = the first endpoint was staged and it then died,

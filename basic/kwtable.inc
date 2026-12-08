@@ -366,7 +366,7 @@ kwtable:
                 ; (unlike LINE, which reuses LINE=$AF). No prefix collision.
                 db      6,"CIRCLE",1,CIRCLE_TOKEN                ; $BC
                 ; --- PAINT ----------------------------------------------------
-                ; docs/spec-basic-graphics-g5.md §7. PAINT is a new single-byte statement token
+                ; docs/archive/spec-basic-graphics-g5.md §7. PAINT is a new single-byte statement token
                 ; (sysvars.inc PAINT_TOKEN=$BF), black-box crunch-pinned. No prefix collision.
                 ; Evidence: scratchpad/g5_paint_notes.md.
                 db      5,"PAINT",1,PAINT_TOKEN                  ; $BF

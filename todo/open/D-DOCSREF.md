@@ -60,4 +60,12 @@
         the `-32768\-1` promotion, the exponent pre-check for `/`, and single-store carry renormalisation.
         Stale comments fixed: float-arith's FPERR 0/1/2 header, float.asm's references to sections that do not
         exist, g6_smoke's "documented deviation" for a truncation that matches the reference.
-        Next: rerun the citation count over docs/*.md.
+      📝 Slice 8 (2026-12-08): docs/spec-basic-graphics-g5.md (PAINT) archived whole; no new page. PAINT.md
+        "Where it lives" now states the tenant hand-off and the work list below SP; the code's measurement notes
+        cite the archive as their record. The spec had parted from the code in five places (cell addresses, the
+        fixed span table, SCREEN 2 only, the walk rule, the check order); the code won. Fixed on the way: the
+        GFX_OP/GFX_C/PAINT comments in sysvars.inc, ex_paint's "SCREEN-2 precheck" header, two doubled headers
+        in sub/graphics.asm, test_graphics' dead routine name; the two open items that still called the span
+        stack a fixed 360 B table carry a closing note.
+        Next by code citations: docs/spec-basic-arrays.md (19), docs/spec-basic-input-devices.md (18),
+        docs/spec-basic-graphics-g6.md (17). docs/spec-method.md is the live method page, not history.

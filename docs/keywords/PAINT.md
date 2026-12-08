@@ -101,7 +101,7 @@ The one rung not yet proven is **RAM usage**.
 - **`PAINT` arrived on 2026-07-22** (graphics slice G5). Measuring the VG-8020
   first is what showed the SCREEN 2 rule above; a textbook flood fill would
   have stopped at walls the reference fills straight through
-  ([spec-basic-graphics-g5.md](../spec-basic-graphics-g5.md)).
+  ([docs/archive/spec-basic-graphics-g5.md](../archive/spec-basic-graphics-g5.md)).
 - **An off-screen start point** (2026-08-11, D-PAINTSEED): the error code was
   right, but both references move the last point *before* raising it, and
   zerobas did not ([spec-basic-lineerr.md](../spec-basic-lineerr.md) §9).
@@ -132,6 +132,15 @@ The one rung not yet proven is **RAM usage**.
 arguments and checks the start point; the fill is `gfx_paint_op` and
 `gfx_paint_flood` in [sub/graphics.asm](../../sub/graphics.asm), with the
 border test in `gfx_paint_inside` / `gfx_paint_passable`.
+
+`ex_paint` hands the fill to the sub-ROM graphics tenant with `GFX_OP` = 5: the
+colour in `GFX_C`, the border in `GFX_B` (the reference's `BDRATR`, `&HFCB2`),
+the start point in the work-area cells `GXPOS`/`GYPOS`, which is why the last
+point moves before the fill. The tenant runs with interrupts on and turns them
+off only around each pixel's video-memory access. The work list is not a fixed
+table: it grows down from 128 bytes below the stack pointer toward the end of
+the arrays, three bytes per span (row, left, right); when it would cross them
+the tenant sets `GFX_POVF` and `ex_paint` raises error 7.
 
 ## Related concepts
 

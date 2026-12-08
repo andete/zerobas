@@ -349,7 +349,7 @@ $F194    1  MATH_BREAK/MATH_J/SQRT_POW10              4950 fp_atan's reduction-2
    38 B  12 cells  Phase 2: MAXFILES multi-channel control (free $E011.. 
    38 B   4 cells  Math pack slice 2a RAM (repack build only) -----------
    35 B   6 cells  Cassette ASCII load 256-byte block buffer (cload.asm c
-   33 B  12 cells  G5 PAINT (docs/spec-basic-graphics-g5.md §4/D3): the s
+   33 B  12 cells  G5 PAINT (docs/archive/spec-basic-graphics-g5.md §4/D3): the s
    32 B  13 cells  STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRE
    26 B  16 cells  repack build: string HEAP RAM (arrays slice-4a, spec-b
    16 B   7 cells  Phase 2c slice 2: GET/PUT random-record I/O scratch --

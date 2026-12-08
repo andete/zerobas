@@ -473,11 +473,11 @@ def zbres(m, x0, y0, x1, y1):
     return set(pts)
 
 
-# --- G5 PAINT (docs/spec-basic-graphics-g5.md) -----------------------------
+# --- PAINT (docs/keywords/PAINT.md) -----------------------------------------
 # The tenant's span-fill engine (sub/graphics.asm gfx_paint_flood/_process/
-# _scan_row + the GFX_PSTK stack) is pure RAM-and-VDP-access logic. msxtest has
+# _scan_row + the span stack below SP) is pure RAM-and-VDP-access logic. msxtest has
 # no VDP model (real colour-clash/latch behaviour is differential-only,
-# probes/basic_probe_graphics.py), so gfx_border_read (the border test's VDP
+# probes/basic/basic_probe_graphics.py), so gfx_paint_read (the border test's VDP
 # read) and gfx_paint_plot (the paint) are trapped against a host-side "virtual
 # screen" dict {(x,y): colour}. The span stack and the extend/scan/push/pop
 # control flow are the real assembled tenant.

@@ -50,7 +50,7 @@ green evaporated and the divergence became visible.
 
 which is right about what a border of 16 **does** in SCREEN 2 and wrong about the
 **domain**, and was never right in multicolour at all.
-[`spec-basic-graphics-g5.md`](spec-basic-graphics-g5.md) §3, §5 and §11 say the
+[`docs/archive/spec-basic-graphics-g5.md`](archive/spec-basic-graphics-g5.md) §3, §5 and §11 say the
 same thing three more times. All four are **inverted, not deleted**.
 
 ---

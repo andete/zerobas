@@ -110,7 +110,7 @@ CASES: dict[str, tuple[list[str], list[tuple[int, int]]]] = {
 # BELOW the wall, and zerobas reads 4. The reference's fill is not merely
 # recolouring a wall it has reached; it is getting PAST a wall that has no gap.
 #
-# 🎯 SO THE HYPOTHESIS UNDER TEST IS NOW `spec-basic-graphics-g5.md` §5's OWN
+# 🎯 SO THE HYPOTHESIS UNDER TEST IS NOW `docs/archive/spec-basic-graphics-g5.md` §5's OWN
 # SENTENCE, which was measured for ONE geometry and may be the whole rule:
 #
 #     C != B  ->  FLOODS THE ENTIRE SCREEN, regardless of wall geometry.
@@ -253,7 +253,7 @@ EXPR_CASES["vp.blank"]     = (["SCREEN 2"], _G_EXPR, 8.0)
 #   hp3  does the reference erase ONE wall row and stop, or all of them? Three
 #        stacked plain LINEs; if it erases as it goes it reaches y=23, if it eats
 #        one group's worth it stops at 21. This is the shape a fix has to match.
-#   cb   is `C == B` still bounded on this geometry? `spec-basic-graphics-g5.md`
+#   cb   is `C == B` still bounded on this geometry? `docs/archive/spec-basic-graphics-g5.md`
 #        §5's dichotomy (C==B bounded / C!=B floods everything) was measured on a
 #        BOX. If it holds here, the wall geometry is not what decides anything and
 #        the filed item's "clash policy" framing is the wrong frame.

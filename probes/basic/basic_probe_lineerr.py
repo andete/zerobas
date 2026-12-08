@@ -361,7 +361,7 @@ CASES = [
     #
     # `v.paint0.c` (`PAINT(20,21),0*(1/0)` in SCREEN 0 is ERR 5 with GRPAC already
     # on (20,21)) pins A < B. C was never sited against either: `ex_paint` tests
-    # the seed first, and spec-basic-graphics-g5.md §5's off-screen rule is a
+    # the seed first, and docs/archive/spec-basic-graphics-g5.md §5's off-screen rule is a
     # VG-8020 pin of the error code only (§11 C6).
     #
     # What these rows can decide. C-vs-A is observable: a seed that never reaches
