@@ -754,6 +754,9 @@ GFX_REL         equ     $F6F5   ; parse_coord: 1 = STEP (relative) coordinate, 0
 ; reads an INPUT$ argument IN PLACE in STRSCR (s12_plan.md §3.1, knife K-WS52). The
 ; precondition IS load-bearing again, for those cells; the guards at the end of
 ; this file pin the layout half of it.
+LINEBUF         equ     $F55E   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
+BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
+WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
 GFX_X1          equ     $F70A   ; LINE endpoint 1 X (int16 LE) -- resident marshals, tenant reads
 GFX_Y1          equ     $F70C   ; LINE endpoint 1 Y (int16 LE)
 GFX_X2          equ     $F70E   ; LINE endpoint 2 X (int16 LE)
@@ -1043,7 +1046,7 @@ INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; tests compare the cap's LOW byte for EQUALITY (unique within 255 B; files.asm's
 ; was an ORDER test, `jr nc`) and console INPUT's cursor is a 16-bit pointer.
 ; 254 characters + the 0 end at $F65C, inside BUF ($F55E..$F65F).
-LINEBUF         equ     $F55E   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
+; LINEBUF is defined ahead of the graphics cells, which overlay it, so the first pass knows its value.
 ; 🏗️ D-WSZERO S14c (2026-10-16): WSTX, BUF's last two bytes ($F65E-$F65F). Nothing an
 ; EXPRESSION runs reaches them: STRSCR staging is [len] + at most STRMAX bytes from
 ; LINEBUF, ending at $F65D; the render window ends there too (DB_WINSZ 94);
@@ -1052,7 +1055,6 @@ LINEBUF         equ     $F55E   ; repack: ASCII input line = the reference's BUF
 ; target, COLOR's pair, LOCATE's, LET's LHS type, OPEN's device type -- and those
 ; statements never run inside one another (an expression runs no statement).
 ; NOT-A-CELL: the slot's base; its tenants are the aliases.
-WSTX            equ     LINEBUF + 256   ; NOT-A-CELL: $F65E, the statement-exclusive slot (2 B)
 LINEMAX         equ     255     ; 254 chars + the 0 terminator (measured reference ceiling)
 ; The largest STORABLE line number. Anything past this is refused outright with
 ; `Syntax error` (ERR 2) at line entry -- MEASURED on both the VG-8020 and the
@@ -2067,11 +2069,8 @@ STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX]
 ; to 255 B, for every file statement. S14f's TSV_NAME here was overwritten by its
 ; own copy (SAVE"CAS:PDXY" wrote "PDXYPD"); it moved to FILNAM. A cell a FILE
 ; statement holds while its staged name is still read must not live here.
-BUFTX           equ     LINEBUF + 9         ; NOT-A-CELL: $F567, the statement-exclusive host (57 B)
-                                            ; buffer — UNCHANGED role from pre-4a,
-                                            ; just widened 65->256 B (1+STRMAX).
-                                            ; NOT a heap root (fixed RAM, outside
-                                            ; [FRETOP,C)) — same as a literal.
+; BUFTX (defined above the graphics cells, which live in it) is not a heap root: fixed RAM
+; outside [FRETOP,C), like a literal.
 ; String-heap sub-ROM tenant (SUBROM_IDX_STRHEAP, sub/equates.inc) param block —
 ; mirrors the ARY_* block's marshalling convention (basic/sysvars.inc §10.2).
 ; ops: 0=ALLOC, 1=GC, 2=BUILD_CONCAT, 3=TEMP_ALLOC, 4=SNAPSHOT (the last two
@@ -2412,6 +2411,10 @@ GFX_SFLAGS      equ     $F958           ; $F958: which arguments were GIVEN -- (
 ; `IFNDEF SUBROM_ENTRY_BASE_P0`, which the sub-ROM build skips -- and the tenant
 ; needs these addresses.
 DEFT_PTR        equ     $F776           ; $F776: token cursor in AND out (2)
+DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
+                                ; D-WSZERO S14a: FLBMEM, idle on zerobas and C-BIOS (was $EE39)
+                                ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
+                                ; or no-match (NZ), per primitive
 DEFT_STATUS     equ     DISKOP_STATUS   ; tenant -> main: 0 ok / 1 = stmt_error
 ; --- READ/DATA tenant ABI (SUBROM_IDX_READVAL, docs/spec-eviction-g7-space.md) -
 ; read_one_value's (A, DE) contract cannot ride back through subrom_call, so the
@@ -3233,6 +3236,7 @@ TSV_END         equ     $F87D   ; tape save: last source-byte address, inclusive
                                   ; D-WSZERO S8: the reference's SAVEND (was $EF5F)
 TSV_CNT         equ     $F5FC   ; tape save: loop counter (1)
                                 ; D-WSZERO S14c: BUF (was $EF61)
+CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -- FILNAM+0
 SCAN_K          equ     CAS_WANT+1 ; SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it (D-SCANLPAINT)
 TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padded), FILNAM $F866..$F86B
                                 ; D-WSZERO S14f put it in BUFTX ($F567, was $EF62). 🔴 D-TSVOVL
@@ -3441,10 +3445,6 @@ DSK_STAMP       equ     $F31B   ; DISK-ONLY: JIFFY at the last sector command (f
 ; (sub/fatprim.asm) alike.
 DISKOP_OP       equ     $FCAC   ; main -> tenant: DISKOP_SEL_* primitive selector (1)
                                 ; D-WSZERO S14g-a: KANAST, a kana-keyboard cell idle on C-BIOS (an armed selector: not a register) (was $EE38)
-DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
-                                ; D-WSZERO S14a: FLBMEM, idle on zerobas and C-BIOS (was $EE39)
-                                ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
-                                ; or no-match (NZ), per primitive
 ; 🔴 D-WSZERO S15 (2026-10-16): DISKOP_A / DISKOP_HL / DISKOP_ERR were tagged DISK-ONLY
 ; and are NOT: the FAT tenant's shared entry clears DISKOP_ERR and its shared exit
 ; (fp_stash_ok) stores DISKOP_A / DISKOP_HL for EVERY op -- the device-channel ones
@@ -3680,6 +3680,7 @@ AU_INC          equ     RN_INC          ; AUTO: the increment (2)
 ; clear it, and so does every hit.
 USRC_KEY        equ     RN_NEW          ; USR cache: cursor at the token (2)
 USRC_AFTER      equ     RN_INC          ; USR cache: cursor after `USR(...)` (2)
+TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
 USRC_TYPE       equ     TKDCOUNT        ; USR cache: the result's type 2/4/8 (1)
 ; read_line's mode flag. 0 = block in CHGET (the REPL); 1 = poll CHSNS and
 ; BREAKX (an AUTO session), because Ctrl-STOP is NOT a character and can never
@@ -4305,7 +4306,6 @@ FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in
 ; D-WSZERO slice 1: the tape search's names live in the published FILNAM / FILNM2
 ; ($F866 / $F871, 11 B each), as on the VG-8020 (it writes $F866-$F876 on a tape
 ; BLOAD: scratchpad/refwork_bload_probe.out).
-CAS_WANT        equ     $F866   ; requested 6-char tape name, space-padded (6) -- FILNAM+0
 CAS_WANT_ON     equ     $F86C   ; FILNAM+6; bit 0: 1 = match CAS_WANT, 0 = next file (bare form); bit 7: CLOAD = want $D3; bit 6: BLOAD = $D0 (D-CASBIN); neither = $EA (D-CASTYPE) (1)
 CAS_HDRNAME     equ     $F871   ; 6-char name read from the current tape header (6) -- FILNM2+0
 CAS_HDRID       equ     $F877   ; file-type id byte read from the current header (1) -- FILNM2+6
@@ -4971,7 +4971,6 @@ TKPOS           equ     $F842   ; running digit-position counter (1)
 TKINTLEN        equ     $F843   ; integer-part digit count = P (1)
 TKHAVESIG       equ     $F844   ; 1 once the first nonzero digit is seen (1)
 TKNZPOS         equ     $F7FE   ; position of the first nonzero digit = f (1)
-TKDCOUNT        equ     $F7FF   ; classification digit count = D, saturating (1)
 TKSTORED        equ     $F800   ; digits actually written to TKDIG, capped 24 (1)
 TKFLAGS         equ     $F801   ; bit0=dot bit1=exp bit2=expD bit3=! bit4=# bit5=% (1)
 TKEXP           equ     $F845   ; signed explicit exponent, saturated +-9999 (2)

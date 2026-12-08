@@ -15,7 +15,7 @@
       4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
       5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts. (D-TOOLINDEX done 2026-12-08: docs/tools.md.)
       6. D-SCRIPTCULL -- every repo grep drags in scratchpad scripts and run outputs. (done 2026-12-08: 3,219 files.)
-      7. D-ASMWARN -- noise in every build and gate log (its four odd-instruction warnings go first regardless).
+      7. D-ASMWARN -- noise in every build and gate log (its four odd-instruction warnings go first regardless). (done 2026-12-08.)
       8. D-MAKESLIM -- read only when wiring gates.
       Not an item: the eight stale branches besides main are Joost's call (no token impact).
       Close this when every rank is closed.

@@ -278,7 +278,8 @@ $(BUILD):
 # gates that selected it. $(SRC) now assembles the one $2781-based image.
 
 $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
-	$(PASMO) -I disk --bin $(DISK_SRC) $(DISK_ROM) $(DISK_SYM)
+	$(PASMO) -I disk --bin $(DISK_SRC) $(DISK_ROM) $(DISK_SYM) > $(BUILD)/disk.asmlog 2>&1 || { cat $(BUILD)/disk.asmlog; exit 1; }
+	@python3 tools/asm_warnings.py --show disk $(BUILD)/disk.asmlog
 	python3 tools/pad_rom.py $(DISK_ROM) 16384
 
 disk: $(DISK_ROM)
@@ -294,7 +295,8 @@ disk-standalone-check: $(DISK_ROM)
 # the source spans $0000-$7FFF so pad_rom just asserts the 32 KB size.
 SUB_SYM   := $(BUILD)/sub.sym
 $(SUB_ROM): $(SUB_SRC) $(SUB_PARTS) | $(BUILD)
-	$(PASMO) -I sub --bin $(SUB_SRC) $(SUB_ROM) $(SUB_SYM)
+	$(PASMO) -I sub --bin $(SUB_SRC) $(SUB_ROM) $(SUB_SYM) > $(BUILD)/sub.asmlog 2>&1 || { cat $(BUILD)/sub.asmlog; exit 1; }
+	@python3 tools/asm_warnings.py --show sub $(BUILD)/sub.asmlog
 	python3 tools/pad_rom.py $(SUB_ROM) 32768
 
 sub: $(SUB_ROM)
@@ -322,7 +324,8 @@ RELOC_SYM := $(BUILD)/basic-reloc.sym
 RELOC_FULL := $(BUILD)/basic-full.bin
 ISLANDS    := $(BUILD)/basic-islands.bin
 $(RELOC_SYM): $(SRC) $(DEPS) tools/split_islands.py | $(BUILD)
-	$(PASMO) --bin $(SRC) $(RELOC_FULL) $(RELOC_SYM)
+	$(PASMO) --bin $(SRC) $(RELOC_FULL) $(RELOC_SYM) > $(BUILD)/main.asmlog 2>&1 || { cat $(BUILD)/main.asmlog; exit 1; }
+	@python3 tools/asm_warnings.py --show main $(BUILD)/main.asmlog
 	python3 tools/split_islands.py $(RELOC_FULL) $(RELOC_ROM) $(ISLANDS)
 # Grouped-target workaround (GNU make 3.81 has no `&:`): $(RELOC_SYM)'s recipe
 # above produces BOTH files; this is a no-op follower, same pattern as the
@@ -4717,6 +4720,13 @@ tool-index-check:
 	python3 tools/tool_index.py --selftest
 	python3 tools/tool_index.py --check
 
+# Assembler warnings: the build writes each image's pasmo output to build/<image>.asmlog and prints only
+# the warnings tools/asm-warn-allow.txt does not accept; this fails on any such warning and on an entry that no
+# longer warns, so the list only shrinks. Reads the logs of the last build. <1 s.
+asm-warn-check: $(RELOC_SYM) $(DISK_ROM) $(SUB_ROM)
+	python3 tools/asm_warnings.py --selftest
+	python3 tools/asm_warnings.py --check
+
 # docs/spec-method.md §3a: every page's EXECUTABLE RULES hold on the reference's own measured
 # cases, and each page's rendered rule tables match their rules file. Reads committed evidence only.
 # docs/spec-method.md §8 step 2 (2026-11-18): every BIOS spec page AS a gate. Re-runs each page's
@@ -4927,7 +4937,7 @@ clean:
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
-        tool-index tool-index-check \
+        tool-index tool-index-check asm-warn-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 
