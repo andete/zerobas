@@ -1,29 +1,28 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSX3.COM -- Tier-2 BDOS exerciser, M24: block C (mutation + random +
-; absolute I/O). See disk/docs/tier2-bdos-remaining-spec.md SS5.3 for the
-; full design. Runs a create->write(x9, forcing a second-cluster FAT
-; allocation)->close->reopen->read-back->close->rename->delete->negative-
-; reopen lifecycle on a scratch file, then a random-record round trip and an
-; absolute sector read/write-back on the resident BDOSX.BIN / boot sector,
-; recording every call's outward registers into a fixed RAM buffer, then
-; self-looping at `done` -- the anchor for disk_probe_diff.py's
-; `capture --at <done> --mem ...` differential. Same skeleton as bdosx.asm/
-; bdosx2.asm (fillfcb-style setup, IX-indexed `snap`, 8-byte records).
+; BDOSX3.COM -- Tier-2 BDOS exerciser, block C (mutation + random + absolute
+; I/O); design in disk/docs/tier2-bdos-remaining-spec.md SS5.3. Runs a
+; create -> write x9 (forces a second-cluster FAT allocation) -> close ->
+; reopen -> read back -> close -> rename -> delete -> negative reopen
+; lifecycle on a scratch file, then a random-record round trip and an
+; absolute sector read/write-back on the resident BDOSX.BIN / boot sector.
+; Every call's outward registers go into a fixed RAM buffer, then the program
+; self-loops at `done`, the anchor for disk_probe_diff.py's
+; `capture --at <done> --mem ...` differential. Same skeleton as
+; bdosx.asm/bdosx2.asm (fillfcb-style setup, IX-indexed `snap`, 8-byte
+; records).
 ;
-; Deliberately isolated in its own program (not folded into bdosx.asm/
-; bdosx2.asm): this is the highest-risk block (dir-write + FAT-allocate
-; machinery has never run through the runtime kernel before this test) so a
-; divergence/hang here must not corrupt the already-proven Phase-1/BDOSX2
-; evidence, per the spec's own reasoning (SS5, "why three programs").
+; Kept separate from bdosx.asm/bdosx2.asm: the dir-write + FAT-allocate path
+; is the highest-risk block, so a divergence or hang here must not corrupt
+; the other programs' evidence (spec SS5, "why three programs").
 ;
 ; CLEAN-ROOM: 100% own code. BDOS function contracts are the published
 ; map.grauw.nl MSX-DOS function reference (this DOS-1-compatible subset) +
 ; MSX2 Technical Handbook Chapter 3 + CP/M 2.2 equivalents (FCB layout incl.
 ; the random field +33..35 and the rename old-name/+1, new-name/+17
-; convention -- already cited in disk/PROVENANCE.md SS FCB layout). No
-; stock/kernel bytes decoded.
+; convention -- see disk/PROVENANCE.md SS FCB layout). No stock/kernel bytes
+; decoded.
 ;
 ; Build: pasmo -s bdosx3.sym --bin bdosx3.asm bdosx3.com
 
@@ -36,12 +35,10 @@ BDOS            equ     $0005
 ;        FDEL -> FOPEN(post-delete, negative) -> FOPEN(BDOSX.BIN) ->
 ;        RDRND -> WRRND -> RDRND -> FCLOSE -> RDABS -> WRABS
 ;
-; Records 1-9 (WRSEQ) all write the SAME 128-byte `wrpat` buffer -- CP/M
-; sequential write auto-advances the FCB's current-record field each call, so
-; nine identical-content writes still land in nine distinct file records
-; (1152 B total, > one 1024-B cluster -- forces the never-before-exercised
-; second-cluster FAT allocation). Record 12's RDSEQ readback of record 0
-; against the same pattern is the round-trip proof.
+; Records 1-9 (WRSEQ) all write the same 128-byte `wrpat` buffer; sequential
+; write advances the FCB's current record each call, so they land in nine
+; distinct file records (1152 B, more than one 1024-B cluster). Record 12's
+; RDSEQ of record 0 against the pattern is the round-trip proof.
 ; ---------------------------------------------------------------------------
 start:
                 call    build_wrpat
@@ -271,16 +268,11 @@ start:
                 call    snap
 
 done:
-                jr      done                    ; self-loop; disk_probe_diff.py
-                                                ; `capture --at <done> --mem ...`
-                                                ; anchor (SS7 of the earlier Phase-1
-                                                ; spec; unarmed like BDOSX2 -- `done`
-                                                ; sits well past any early boot
-                                                ; busy-loop address).
+                jr      done                    ; self-loop; capture anchor (unarmed like BDOSX2)
 
 ; ---------------------------------------------------------------------------
-; build_wrpat -- fill `wrpat` with byte[i] = (i*3 + 1) & $FF, i=0..127 (the
-; spec SS5.3 deterministic write pattern). Clobbers AF/B/HL.
+; build_wrpat -- fill `wrpat` with byte[i] = (i*3 + 1) & $FF, i=0..127 (spec
+; SS5.3 write pattern). Clobbers AF/B/HL.
 ; ---------------------------------------------------------------------------
 build_wrpat:
                 ld      hl, wrpat
@@ -314,8 +306,7 @@ ffn_zero:
 
 ; ---------------------------------------------------------------------------
 ; fillfren -- zero the FCB, old name ("BDOSXW  TMP") at +1, new name
-; ("BDOSXR  TMP") at +17 (published CP/M FREN convention). Clobbers
-; AF/BC/DE/HL.
+; ("BDOSXR  TMP") at +17 (CP/M FREN convention). Clobbers AF/BC/DE/HL.
 ; ---------------------------------------------------------------------------
 fillfren:
                 ld      hl, fcb
@@ -336,8 +327,8 @@ fr_zero:
                 ret
 
 ; ---------------------------------------------------------------------------
-; snap -- store A, B, C, D, E, H, L into (ix+1)..(ix+7). (ix+0) is pre-filled
-; by the caller with the literal BDOS function number.
+; snap -- store A, B, C, D, E, H, L into (ix+1)..(ix+7); the caller pre-fills
+; (ix+0) with the BDOS function number.
 ; ---------------------------------------------------------------------------
 snap:
                 ld      (ix+1), a
@@ -352,15 +343,13 @@ snap:
 ; ---------------------------------------------------------------------------
 ; data (8.3 name tables + FCB + result buffers)
 ; ---------------------------------------------------------------------------
-name_bdosxw_tmp: db     "BDOSXW  TMP"           ; scratch file, created/written/closed/reopened
+name_bdosxw_tmp: db     "BDOSXW  TMP"           ; scratch file
 name_bdosxr_tmp: db     "BDOSXR  TMP"           ; scratch file's post-rename name
-name_bdosx_bin:  db     "BDOSX   BIN"           ; Phase-1's resident 384-byte data file
+name_bdosx_bin:  db     "BDOSX   BIN"           ; Phase-1 resident data file
 
-; Addresses below are NOT hand-pinned (the code is longer than bdosx.asm/
-; bdosx2.asm's provisional $0300/$0340/$0480 budget -- a fixed `ds` to those
-; addresses here would go negative and wrap). They fall wherever the
-; assembled code ends; build_bdosx3_disk.py reads the real addresses from
-; the .sym and reports them (M15 SS7.3 no-hand-guessed-addresses lesson).
+; Addresses below are not pinned: they fall wherever the code ends (a fixed
+; `ds` to bdosx.asm's $0300/$0340/$0480 budget would go negative). The disk
+; builder reads the real addresses from the .sym.
 fcb:            ds      37                      ; 37-byte FCB
 regs:           ds      32*8                    ; 32 records x 8 B
 wrpat:          ds      128                     ; deterministic write pattern

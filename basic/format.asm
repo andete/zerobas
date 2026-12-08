@@ -17,23 +17,14 @@
 ; Clean-room: original code. The CALL token ($CA) is oracle-locked to the VG-8020
 ; crunch. No disassembly. See basic/PROVENANCE.md §CALL FORMAT.
 ;
-; REPACK EVICTION (docs/spec-evict-call-format.md, funding error-handling S2b): the
-; sector-build/write BULK (everything past the menu — clear/stamp/boot-write, the
-; geometry helpers, the GEOM_* tables) straddles both main-BASIC page-1 (console I/O)
-; and the page-0 BIOS (write_sector -> CALSLT), so it can't be a single-shape sub-ROM
-; tenant (playbook §3). The design is a SPLIT: this file keeps the CALL dispatch
-; and the DISKSLOT_OK gate RESIDENT; the interactive menu + the tenant dispatch
-; moved on to disk.rom (D-FMTHOOK, disk/kernel-basent.asm hk_format behind H_FORM --
-; they were resident until 2026-10-04, space plan B-7). The bulk was a sub-ROM
-; PAGE-1 tenant (sub/format.asm format_tenant, basic/format-body.inc) until
-; 2026-11-11: since D-DSKFMT, hk_format runs the CF-3300's dialogue and disk.rom's
-; own DSKFMT, and that tenant was retired (its sub-table row is a `ret`).
+; Design (docs/spec-evict-call-format.md): this file keeps the CALL dispatch and the
+; DISKSLOT_OK gate resident; the dialogue and the format run in disk.rom behind H_FORM.
 
-; --- ex_call / _<name> — extended-statement dispatch -----------------------
+; --- ex_call / _<name> -- extended-statement dispatch -----------------------
 ; HL -> the CALL token (ex_call) or the '_' char (ex_call_us). CALL FORMAT is
-; handled here; every other name is offered to H_SYST (D-CALLSYSTEM: disk.rom's
-; hk_system takes SYSTEM and raises for anything else), and unclaimed -- no disk
-; ROM -- that cell's RET keeps the Syntax error.
+; handled here; every other name is offered to H_SYST (disk.rom's hk_system takes
+; SYSTEM and raises for anything else); unclaimed (no disk ROM), that cell's RET
+; keeps the Syntax error.
 ex_call:
                 inc     hl                  ; past the CALL token
                 jr      exc_name
@@ -45,20 +36,15 @@ exc_name:
                 call    fmt_match_format    ; CF set if (HL) == "FORMAT"
                 call    nc,H_SYST           ; not FORMAT: disk.rom's CALL SYSTEM, if present
                 jp      nc,stmt_error       ; unsupported CALL extension
-                ; 🔴 THE REFERENCE REJECTS EVERY TAIL — MEASURED, NOT ASSUMED
-                ; (D-FMTTAIL, docs/spec-basic-fmttail.md). On the National
-                ; CF-3300 `CALL FORMATX`, `CALL FORMATFOO`, `CALL FORMAT X` and
-                ; `_FORMAT("A:")` are ALL `Syntax error`, raised BEFORE the
-                ; format prompt appears. So the name must END the statement and
-                ; CALL FORMAT takes no argument at all.
-                ; What was here swallowed everything up to ':'/EOL, which made a
-                ; TYPO silently FORMAT THE DISK: `CALL FORMATX` wiped it where
-                ; the reference refuses. It was also quote-blind, so
-                ; `_FORMAT("A:")` stopped at the colon INSIDE the quotes (the
-                ; D-DATACOLON class).
-                ; ⚠️ COLON MUST STILL PASS: `CALL FORMAT:PRINT 1` is accepted on
-                ; both references, so this requires end-of-STATEMENT, not
-                ; end-of-line. That row is why the test is not a bare `or a`.
+                ; The name must end the statement and CALL FORMAT takes no
+                ; argument (docs/spec-basic-fmttail.md). Measured on the National
+                ; CF-3300: `CALL FORMATX`, `CALL FORMATFOO`, `CALL FORMAT X` and
+                ; `_FORMAT("A:")` are all Syntax error, raised before the format
+                ; prompt appears. Scanning to ':'/EOL instead would let a typo
+                ; format the disk (the reference refuses), and would stop at a colon inside quotes.
+                ; A colon must still pass: `CALL FORMAT:PRINT 1` is accepted on
+                ; both references, so this tests end-of-statement, not end-of-line
+                ; (hence not a bare `or a`).
                 call    skipsp_test ; returns A = (HL) -- no reload
                 jr      z,exc_go
                 cp      COLON
@@ -67,12 +53,10 @@ exc_go:
                 push    hl                  ; save the statement-end cursor (CALSLT clobbers)
                 call    do_format
                 jr      gp_fin              ; pop the cursor; CF -> load_error (format
-                                            ; I/O error, or repack: the tenant absent/
-                                            ; reporting an error — folded into Cy by
-                                            ; do_format below, spec §4); else exec_stmt.
-                                            ; C4 (2026-10-03): field.asm's tail, shared.
+                                            ; I/O error or no disk, see do_format);
+                                            ; else exec_stmt (spec §4). Tail shared with field.asm.
 
-; fmt_match_format — CF set iff the 6 chars at (HL) are "FORMAT" (case-insensitive);
+; fmt_match_format -- CF set iff the 6 chars at (HL) are "FORMAT" (case-insensitive);
 ; HL is advanced past them on a match. Clobbers A, B, DE, HL.
 fmt_match_format:
                 ld      de,fmt_name
@@ -92,21 +76,14 @@ fmf_lp:
 fmf_no:
                 or      a                   ; CF clear -> no match
                 ret
-; fmt_name -- MOVED to basic/islands.asm (D-ISLDATA2, 2026-10-03): pure data,
-; read only by absolute `ld` from main; now in the $0160 island.
+; fmt_name (the "FORMAT" text) lives in basic/islands.asm.
 
 
-; --- do_format — interactively pick a geometry, then write a fresh filesystem ----
-;   out: Cy = 0 ok; Cy = 1 = no disk / write error (repack: OR the sub-ROM tenant
-;        is absent, spec §4 — same disposition class as any other format I/O error).
-; A real CALL FORMAT lets you choose the disk geometry; with two geometries there now
-; IS something to choose, so zerobas prompts a minimal 1=360K / 2=720K menu (its own —
-; zerobas-disk's CHOICE offers none) and reads the answer via the REPL line editor.
-; Only the DISKSLOT_OK gate and the H_FORM crossing are resident now (D-FMTHOOK):
-; the rest runs in disk.rom's hk_format -- since D-DSKFMT (2026-11-10) the
-; CF-3300's drive / CHOICE dialogue and DSKFMT -- which leaves its answer in
-; FMT_RESULT (0 ok / 1 failed). (The 1=360K / 2=720K menu above and the sub-ROM
-; quick format it dispatched to are history; the tenant retired 2026-11-11.)
+; --- do_format -- gate on a disk ROM, then format through H_FORM ----
+;   out: Cy = 0 ok; Cy = 1 = no disk / write error.
+; Only the DISKSLOT_OK gate and the H_FORM crossing are resident. The drive /
+; CHOICE dialogue and DSKFMT run in disk.rom's hk_format, which leaves its answer
+; in FMT_RESULT (0 ok / 1 failed).
 do_format:
                 ld      a,(DISKSLOT_OK)
                 or      a
@@ -114,31 +91,22 @@ do_format:
                 scf                         ; no disk -> error
                 ret
 fmt_menu:
-                ; D-FMTHOOK (C6-FORMAT, space plan B-7): the dialogue and the
-                ; format (D-DSKFMT: DSKFMT; the sub-ROM tenant retired) RUN IN DISK.ROM now
-                ; (disk/kernel-basent.asm hk_format), behind H_FORM $FFAC -- H.FORM in
-                ; the MSX2 TH hook table, the cell the published BIOS FORMAT entry
-                ; ($0147) goes through, and one of the 35 cells the CF-3300's disk
-                ; ROM claims (docs/spec-basic-nodisk.md §5.2). Everything past the
-                ; gate above is disk-only behaviour, so it lives with the disk
-                ; code; a diskless machine never reaches the cell (DISKSLOT_OK is
-                ; 0 there) and answers exactly as before.
+                ; The dialogue and the format run in disk.rom (disk/kernel-basent.asm
+                ; hk_format), behind H_FORM $FFAC: H.FORM in the MSX2 TH hook table,
+                ; the cell the published BIOS FORMAT entry ($0147) goes through, and
+                ; one of the 35 cells the CF-3300's disk ROM claims
+                ; (docs/spec-basic-nodisk.md §5.2). A diskless machine never reaches
+                ; the cell (DISKSLOT_OK is 0 there).
                 ; chan_gate_bare, not chan_gate: FORMAT stages no channel sector
-                ; and the tenant rewrites the whole medium anyway. No live
+                ; and the format rewrites the whole medium anyway. No live
                 ; pointer to guard: exc_go saved HL before `call do_format`.
                 ld      hl,H_FORM
-                call    chan_gate_bare      ; claimed -> back here. The body's
-                                            ; disposition crosses in RAM: CF is the
-                                            ; gate's own claimed/unclaimed answer.
-                ld      a,(FMT_RESULT)      ; 0 ok / 1 the tenant's write error OR
-                                            ; the sub-ROM absent (hk_format folds
-                                            ; both into one disposition, spec §4)
+                call    chan_gate_bare      ; claimed -> back here. The result
+                                            ; crosses in RAM: CF is the gate's
+                                            ; own claimed/unclaimed answer.
+                ld      a,(FMT_RESULT)      ; 0 ok / 1 write error or no disk
+                                            ; ROM (hk_format folds both into one, spec §4)
                 or      a
                 ret     z                   ; ok -> Cy=0
                 scf                         ; error -> Cy=1 (exc_go: load_error)
                 ret
-; The "1=360k 2=720k? " text has no copy in MAIN any more: it lives in
-; disk/kernel.asm beside hk_format (and since D-DSKFMT not at all: the CF-3300's
-; dialogue replaced it; basic/format-body.inc's copy retired with the tenant).
-; Its island copy (D-ISLDATA2, basic/islands.asm) went with it -- 17 B of the
-; font island are free again.
