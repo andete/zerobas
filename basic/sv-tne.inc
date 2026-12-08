@@ -3,14 +3,10 @@
 
 ; sv-tne.inc -- tape_name_emit, the 6-byte cassette filename emitter.
 ; ===========================================================================
-; Shared, byte-identically, between the RESIDENT main ROM (basic/save.asm, where
-; it is included at its ORIGINAL POSITION in BOTH builds, so no emitted byte
-; moves) and the sub-ROM PAGE-1 SAVE tenant (sub/save.asm), which needs its own
-; SUB-LOCAL copy because the resident one is switched out while a page-1 tenant
-; runs. A duplicate in the sub-ROM costs no main page-1 bytes.
-;
-; This is a COPY, not an eviction: tape_name_emit keeps a resident caller
-; (cas_write_ea_header, which files.asm's OPEN"CAS:" calls).
+; Shared byte-identically by the resident main ROM (basic/save.asm) and the
+; sub-ROM page-1 SAVE tenant (sub/save.asm), which needs its own copy because
+; the resident one is switched out while a page-1 tenant runs. Its resident
+; caller cas_write_ea_header is reached from files.asm's OPEN"CAS:".
 ;
 ; CLEAN-ROOM: our own code, moved. See basic/PROVENANCE.md.
 ; ===========================================================================
@@ -32,24 +28,13 @@ tne_loop:
                 ld      hl,(TSV_PTR)
                 inc     hl
                 ld      (TSV_PTR),hl
-                ; `ld hl,nn / dec (hl)` is 4 B where
-                ; `ld a,(nn) / dec a / ld (nn),a` is 7 -- and this is the ONLY
-                ; site of that shape in the whole tree where HL is free AND the
-                ; bytes land in MAIN PAGE 1. The other four main-tree sites
-                ; (basic/screen.asm -- SCREEN's GFX_SARGN count, in
-                ; sub/scrstmt.asm since the page-0 carve -- and basic/traps.asm
-                ; x3) each already carry a comment saying HL is live there; the other twelve are in
-                ; sub-only bodies, where a byte is not a carve.
-                ; ⚠️ HL IS DEAD HERE and that is READ, not assumed: `ld (TSV_PTR),hl`
-                ; two instructions up has already stored it, and the loop top
-                ; reloads it with `ld hl,(TSV_PTR)`.
-                ; ⚠️ A AND Zf ON RETURN CHANGE, AND ALL THREE CALLERS WERE CHECKED.
-                ; The old form left A = 0 on the fall-through; this one leaves
-                ; whatever the last TAPOUT byte was. basic/save.asm `caw_id`,
-                ; basic/sv-tsb.inc@8a55d46:37 and basic/sv-bsvcas.inc@8a55d46:43 each test CF
-                ; alone (`ret c` / `jp c,sv_load_error`) and go straight into
-                ; `call TAPOOF`. `or a` below still clears CF, which is the
-                ; documented half of the contract.
+                ; HL is dead here (stored to TSV_PTR above, reloaded at the loop
+                ; top), so the count uses `ld hl,nn / dec (hl)`, 4 B against 7 for
+                ; `ld a,(nn) / dec a / ld (nn),a`. The 7-byte sites in
+                ; basic/screen.asm, sub/scrstmt.asm and basic/traps.asm have HL live.
+                ; A and Z on return are whatever the last TAPOUT left; the callers
+                ; (basic/save.asm caw_id, basic/sv-tsb.inc, basic/sv-bsvcas.inc) test CF
+                ; alone, and `or a` below clears it.
                 ld      hl,TSV_CNT
                 dec     (hl)
                 jr      nz,tne_loop
