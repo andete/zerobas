@@ -96,6 +96,10 @@
         the MS hooks with MS-BASIC's registers, and the disk ROM keeps one handler set. The families still convert
         one at a time inside the work, but nothing ships with a cell carrying two conventions or a crossing of our
         own. First: measure every contract the hooks page lists as not yet measured.
+      🧭 **JOOST 2026-12-08:** "it is okay to temporary break zerobas basic". So the disk ROM converts first, one family
+        at a time (LOAD + AUTOEXEC first): its private arms go, the MS handlers come in, and the foreign BASIC gains
+        the family at once; zerobas BASIC's same family is broken until main drives the MS chain. Each break is
+        listed here with the gate rows it turns red, and those rows are the done test for main's side.
       📏 **STEP 1 MEASURED (2026-12-08, build only, reverted):** hk_aopen, hk_agetb, a0_getb and their two selector
         tests out: `make diskmap` 262 -> 319 B in pads (+57, the estimate), two new runs: 35 B before $5FE5
         (kernel-basent.asm) and 30 B before $75A5 (kernel-errtext.asm). Runs >= 16 B now 35 + 30 + 24 + 23 + 20 =
