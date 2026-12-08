@@ -2,138 +2,128 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""System-variable SWEEP — the MSX work-area denominator ($F380..$FFFE).
+"""System-variable sweep: the MSX work-area denominator ($F380..$FFFE).
 
-WHY THIS EXISTS
-===============
-zerobas keeps the last error code at $E1C5 ("own choice -- just-freed RAM",
-basic/sysvars.inc@2e00cd9:847) and neither reads nor writes MSX's ERRFLG at $F414. That
-was found 2026-08-01 BY ACCIDENT, while asking an unrelated question about
-clearing ERR between probe cases:
+Why it exists
+=============
+zerobas kept the last error code at $E1C5 (basic/sysvars.inc@2e00cd9:847) and
+neither read nor wrote MSX's ERRFLG at $F414. That showed up while clearing ERR
+between probe cases:
 
                                 vg8020  cf3300   zb
   POKE&HF414,0  then PRINT ERR      0       0     8    (no effect on zb)
   PEEK(&HF414)  after an error      8       8     0
 
-$F414 appears NOWHERE in the repo -- the standard address was never considered,
-and never rejected. That is not the finding. The finding is that there was no
-LIST against which the question could have been asked, exactly as there was none
-for the keyword surface until 162 reserved words became `make kwsweep`.
+The finding is that no list of work-area addresses existed to ask the question
+against, as none existed for the keyword surface before `make kwsweep`. This
+probe is that list. Spec: docs/spec-basic-sysvar-denominator.md.
 
-This probe is that list. Spec: docs/spec-basic-sysvar-denominator.md.
+ERRFLG now lives at $F414: docs/sysvar-rehoming-decisions.md honoured it along
+with ERRLIN, ONELIN, ONEFLG and DEFTBL, at zero ROM cost. The table above is the
+shape the sweep must still be able to find. C-REPRO pins $F414 under s1-err as
+HONOURED (refs=08, zb=08). The sweep still measures "does a READ of that address
+return the same value", on the C-BIOS-named entries.
 
-⚠️ THAT ROW IS NOW HISTORY: ERRFLG LIVES AT $F414. D-REHOME (2026-08-01,
-docs/sysvar-rehoming-decisions.md) honoured it along with ERRLIN, ONELIN, ONEFLG
-and DEFTBL, at zero ROM cost. The paragraph above is kept because it is why this
-probe exists and because the -- now failing -- shape it describes is exactly what
-the probe must keep being able to find. C-REPRO below still pins $F414 under
-s1-err with refs=08/zb=00 and IS EXPECTED TO FAIL against a build that honours
-it; see its own note. What the sweep measures did not change: it is still "does
-a READ of that address return the same value", still on 279 named entries.
+The re-homing table (docs/spec-basic-sysvar-rehoming.md)
+========================================================
+The census answers "is the published address honoured". It cannot answer "is
+the published variable the same variable as the one zerobas keeps privately",
+because every zerobas private cell is below the swept span. PRIV_SEGS closes
+that: the published and the private cell are read by one instrument in one
+capture. Four paired stimulus states (s6..s13) make each reading a delta rather
+than a value comparison, which turns a name match into a semantics test.
 
-THE RE-HOMING TABLE (docs/spec-basic-sysvar-rehoming.md)
-=======================================================
-The census answers "is the published address honoured". It CANNOT answer "is the
-published variable the SAME VARIABLE as the one zerobas keeps privately", because
-every zerobas private cell is BELOW the swept span. PRIV_SEGS closes that: the
-published and the private cell are read by ONE instrument in ONE capture. Four
-PAIRED stimulus states (s6..s13) make each reading a DELTA rather than a value
-comparison -- which is what turns a name match into a semantics test.
+Scope (spec section 2): "does a READ of that address return the same value".
+Not "does zerobas write what the reference writes" (unobservable except through
+the read) and not "does zerobas depend on it internally" (a question about this
+repo's own memory map). The cost: a variable zerobas maintains correctly at a
+different address looks the same here as one it does not maintain at all. ERRFLG
+was that case; what this probe reports, a divergence at $F414, is what a
+program sees.
 
-SCOPE (spec §2, signed off): "does a READ of that address return the same value".
-NOT "does zerobas write what the reference writes" (unobservable except through
-the read) and NOT "does zerobas depend on it internally" (a question about this
-repo's own memory map, not a fidelity question). ⚠️ The cost is stated, not
-hidden: a variable zerobas maintains CORRECTLY AT A DIFFERENT ADDRESS is
-indistinguishable here from one it does not maintain at all. ERRFLG is exactly
-that case, and what this probe reports -- a divergence at $F414 -- is what a
-PROGRAM sees, which is the thing fidelity turns on.
-
-THE INSTRUMENT, AND WHY IT IS NOT `PEEK`
-========================================
+The instrument, and why it is not PEEK
+======================================
 omsx_repl's ("mem_abs", ...) capture lowers to one openMSX `debug read_block
-memory`, so the WHOLE work area comes back in ONE capture per case with no BASIC
-payload delivered for the read at all -- no tokeniser, no 38-char KEYBUF budget,
-no display-width ceiling, no undeliverable characters. The `}` fake (a stable,
-BOTH-references-agreeing `<CA> X{5}` from a payload containing neither brace)
-cannot happen to a read_block.
+memory`, so the whole work area comes back in one capture per case with no BASIC
+payload for the read: no tokeniser, no 38-char KEYBUF budget, no display-width
+ceiling, no undeliverable characters. The `}` fake (a stable, both-references-
+agreeing `<CA> X{5}` from a payload containing neither brace) cannot happen to a
+read_block.
 
-🔴 But that makes the instrument a different one from the scope, so the gap is
-PINNED, not assumed -- C-INSTR below reads the same addresses BOTH ways, and the
-run is void if they disagree.
+That makes it a different instrument from the scope, so the gap is pinned:
+C-INSTR reads the same addresses both ways, and the run is void if they
+disagree.
 
-WHAT MAKES A VERDICT MEAN SOMETHING
+What makes a verdict mean something
 ===================================
 Three of the six verdict classes exist only because a naive sweep would count
 them as successes:
 
-  VOLATILE   the byte differs between the two repeats of the SAME side. JIFFY,
+  VOLATILE   the byte differs between the two repeats of the same side. JIFFY,
              the keyboard scan state, the RND seed and the cursor-blink counters
-             move with no stimulus at all, and one run cannot tell such a byte
-             apart from a divergence. EACH SIDE IS ITS OWN CONTROL here -- this
-             is why --repeat 2 is not optional.
+             move with no stimulus, and one run cannot tell such a byte from a
+             divergence. Each side is its own control, which is why --repeat 2
+             is not optional.
   NO-ORACLE  stable on both references, but vg8020 != cf3300. The two are
              structurally different machines (the CF-3300 has a disk ROM that
              claims work-area RAM and hooks), so this bucket is large and
-             LEGITIMATELY so. It means "not measurable by this method", which is
-             NOT the same statement as "not required".
+             legitimately so. It means "not measurable by this method", not
+             "not required".
   INERT      the references do not move the byte under this stimulus, so an
-             agreement here is agreement for the WRONG REASON -- a machine that
-             never touches a byte agrees with one that does. `PRINT TAB(99999)`
-             raised ERR 6 on both sides while the feature was ABSENT; a byte
-             reading 00 everywhere is the same shape. INERT bytes are EXCLUDED
+             agreement is agreement for the wrong reason: a machine that never
+             touches a byte agrees with one that does. INERT bytes are excluded
              from the honoured tally.
 
 and the three that carry information:
 
-  HONOURED   the references MOVE it under the stimulus and zerobas moves it the
+  HONOURED   the references move it under the stimulus and zerobas moves it the
              same way, from the same baseline.
   DIVERGE    the references move it and zerobas does not, or moves it
              differently.  <- the ERRFLG class
-  EXTRA      zerobas moves it and the references do not -- zerobas scribbling in
+  EXTRA      zerobas moves it and the references do not: zerobas scribbling in
              the published work area where the reference leaves it alone.
 
-Every stimulus verdict is a DELTA against the s0-boot baseline ON THE SAME SIDE,
-never an absolute value: a value like 0 means nothing without a row pinning what
+Every stimulus verdict is a delta against the s0-boot baseline on the same
+side, never an absolute value: 0 means nothing without a row pinning what
 "unset" looks like.
 
-THE TWO SELF-CONTROLS
+The two self-controls
 =====================
-  C-INSTR  a handful of addresses read BOTH through PEEK from BASIC and through
-           read_block, on all three sides, must agree -- and one of them is
-           $F414 in the ERROR state, so the instrument is pinned on the very
-           byte the finding turns on. Failure voids the run.
-  C-REPRO  the sweep must INDEPENDENTLY re-find the filed $F414 row under
-           s1-err: DIVERGE, refs 08, zb 00, from the same C-BIOS table as every
-           other entry and with no special handling. A sweep that reports
-           nothing is indistinguishable from a sweep that measures nothing; if
-           C-REPRO does not fire, THE APPARATUS IS BROKEN, not the finding.
+  C-INSTR  a handful of addresses read both through PEEK from BASIC and through
+           read_block, on all three sides, must agree. One of them is $F414 in
+           the error state, so the instrument is pinned on the byte the finding
+           turns on. Failure voids the run.
+  C-REPRO  the sweep must independently re-find the $F414 row under s1-err, from
+           the same C-BIOS table as every other entry and with no special
+           handling. A sweep that reports nothing is indistinguishable from one
+           that measures nothing; if C-REPRO does not fire, the apparatus is
+           broken, not the finding.
 
-THE ECHO GUARD IS LOAD-BEARING IN A NEW WAY HERE
-================================================
-🔴 A memory dump cannot tell "the byte did not move" apart from "the stimulus
-never arrived". A stimulus line that fails to deliver produces a capture
-identical to the baseline on EVERY side -- a perfect, silent, three-way
-agreement from a case that never ran, and it fails TOWARD "pass". So every
-stimulus state is also run as a SCREEN pass, on every side INCLUDING zerobas,
-and must show its own evidence (s1-err: an Undefined-line-number error;
-s2-noerr: a clean prompt and no error). A state whose delivery cannot be
-verified on a side yields NO READING on that side.
+The echo guard
+==============
+A memory dump cannot tell "the byte did not move" from "the stimulus never
+arrived". A stimulus line that fails to deliver produces a capture identical to
+the baseline on every side, a silent three-way agreement from a case that never
+ran, which fails toward "pass". So every stimulus state is also run as a screen
+pass, on every side including zerobas, and must show its own evidence (s1-err:
+an Undefined-line-number error; s2-noerr: a clean prompt and no error). A state
+whose delivery cannot be verified on a side yields no reading on that side.
 
-DENOMINATOR SOURCE (a GENERATOR ONLY -- every verdict comes from measurement)
-============================================================================
+Denominator source (a generator only; every verdict comes from measurement)
+===========================================================================
 ~/projects/cbios/src/systemvars.asm from the pinned repack checkout
-(cbios-repack/README.md, tag v0.29-3-gb5ad9cb). docs/allowed-sources.md "Tooling / project-internal"
-rates C-BIOS source B / Conditional, usable "for facts (published sysvar
-addresses / memory map) only" -- an address table is that fact and nothing else.
-Corroborating source of the same facts: the MSX Technical Data Book ch. 2
-work-area table (allowed-sources.md "System handbooks (official ASCII platform docs)"). No reference-ROM disassembly on either
-side. If C-BIOS names an address the references do not honour, THE REFERENCES
-WIN and the report says so.
+(cbios-repack/README.md, tag v0.29-3-gb5ad9cb). docs/allowed-sources.md
+"Tooling / project-internal" rates C-BIOS source B / Conditional, usable "for
+facts (published sysvar addresses / memory map) only"; an address table is that
+fact and nothing else. Corroborating source of the same facts: the MSX Technical
+Data Book ch. 2 work-area table (allowed-sources.md "System handbooks (official
+ASCII platform docs)"). No reference-ROM disassembly on either side. If C-BIOS
+names an address the references do not honour, the references win and the report
+says so.
 
-⚠️ The list is not the span. The sweep reads every byte of $F380..$FFFE, not the
-279 named ones; names are an interpretation layer applied afterwards, so a
-divergent byte with no name survives instead of being thrown away.
+The list is not the span: the sweep reads every byte of $F380..$FFFE, not only
+the named ones. Names are an interpretation layer applied afterwards, so a
+divergent byte with no name survives.
 
 USAGE
     python3 probes/basic/basic_probe_sysvarsweep.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK
@@ -149,13 +139,11 @@ import omsx_repl  # noqa: E402
 
 # --- the swept span ----------------------------------------------------------
 # $F380 is where the published MSX work area starts; C-BIOS's own table runs to
-# $FFFA.
-# ⚠️ $FFFF IS DELIBERATELY EXCLUDED, and not for tidiness: on a machine with an
-# EXPANDED slot it is the secondary-slot-select register, not RAM. zerobas's
-# repack machine expands slot 3 (zerobas-disk in 3-1, zerobas-sub in 3-2) and
-# the VG-8020 does not, so including it would manufacture a guaranteed
-# three-way divergence out of a hardware difference that is not a behaviour --
-# the same shape as the link word probes/basic/basic_probe_lnblank.py@2e00cd9:60 has to drop.
+# $FFFA. $FFFF is excluded: with an expanded slot it is the secondary-slot-select
+# register, not RAM. zerobas's repack machine expands slot 3 (zerobas-disk in
+# 3-1, zerobas-sub in 3-2) and the VG-8020 does not, so including it would
+# manufacture a three-way divergence from a hardware difference. The same shape
+# as the link word probes/basic/basic_probe_lnblank.py@2e00cd9:60 has to drop.
 WORK_LO, WORK_HI = 0xF380, 0xFFFE
 WORK_LEN = WORK_HI - WORK_LO + 1
 
@@ -165,9 +153,9 @@ ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK
 CBIOS_SRC = os.path.expanduser(
     os.environ.get("CBIOS", "~/projects/cbios")) + "/src/systemvars.asm"
 
-# side -> how to drive it. Lifted from probes/basic/basic_probe_lnblank.py@2e00cd9:88 (same three
-# sides, same cadences; the CF-3300's 4.5 s step is not a guess -- D-LOF measured
-# it EATING keystrokes at shorter ones).
+# side -> how to drive it. Taken from probes/basic/basic_probe_lnblank.py@2e00cd9:88
+# (same sides, same cadences). The CF-3300's 4.5 s step is measured: shorter
+# steps made it eat keystrokes.
 SIDES = {
     "vg8020": dict(machine="Philips_VG_8020", boot=8.0, step=2.5, diska=None),
     "cf3300": dict(machine="National_CF-3300", boot=14.0, step=4.5, diska=SRC_DSK),
@@ -177,24 +165,19 @@ REF_SIDES = ("vg8020", "cf3300")
 ALL_SIDES = ("vg8020", "cf3300", "zb")   # narrowed by --sides (see main)
 
 # --- the RE-HOMING class: published name, private address ---------------------
-# (name, published addr, size, zerobas addr) -- docs/spec-basic-sysvar-
-# rehoming.md §1. ERRFLG/ERRLIN were spelled ERRCODE/ERRLINE on the zerobas side
-# until D-REHOME, which is exactly why name_collisions() could not see them: it
-# matches on the NAME, so the pair that STARTED this whole item was invisible to
-# the layer that found the other eight. They are still listed here BY HAND, and
-# the hand-written list is what stays honest if a future variable is re-homed
-# under yet another spelling.
-# ✅ D-REHOME (2026-08-01) honoured five of the ten, so for those the "zerobas
-# address" IS the published one and the row becomes a REGRESSION check: zerobas
-# must keep tracking the reference at that cell. The five it did not honour keep
-# their private address and their recorded reason
-# (docs/sysvar-rehoming-decisions.md §3).
+# (name, published addr, size, zerobas addr, status) -- docs/spec-basic-sysvar-
+# rehoming.md §1. ERRFLG/ERRLIN were spelled ERRCODE/ERRLINE on the zerobas side,
+# which is why name_collisions() could not see them: it matches on the name. They
+# are listed by hand, and the hand-written list stays honest if a future variable
+# is re-homed under yet another spelling.
+# Those that were honoured are rows where the "zerobas address" is the
+# published one and the row is a regression check: zerobas must keep tracking the
+# reference at that cell. The rest keep their private address and their recorded
+# reason (docs/sysvar-rehoming-decisions.md §3).
 def _sym(name):
-    """A zerobas-PRIVATE address, read from the build: the workspace moves (RAM
-    lever work). D-RAMSHIFT (2026-10-13) moved these four +$0B00 and the hand
-    copies here ($E0C8 / $E268 / $E1CF / $E1C3) were stale until D-RAMFLD's
-    probe grep found them -- this table is tuples, which wall-literal-check
-    does not parse."""
+    """A zerobas-private address, read from the build, because the workspace
+    moves. A hand-copied table here goes stale, and tuples are not parsed by
+    wall-literal-check."""
     import re as _re
     _p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.abspath(__file__)))), "build", "basic-reloc.sym")
@@ -206,8 +189,8 @@ def _sym(name):
 
 
 REHOMED = [
-    # D-WSZERO S8 re-homed it onto the published cell and renamed the symbol
-    # VALTYP_PUB; `_sym("VALTYP")` then stopped the whole sweep at import time.
+    # VALTYP was re-homed onto the published cell and the symbol renamed
+    # VALTYP_PUB; `_sym("VALTYP")` would stop the whole sweep at import time.
     ("VALTYP", 0xF663,  1, _sym("VALTYP_PUB"), "REJECT-UNOBSERVABLE"),
     ("ERRFLG", 0xF414,  1, 0xF414, "HONOURED"),
     ("FRETOP", 0xF69B,  2, _sym("FRETOP"), "REJECT-GROUP"),
@@ -216,42 +199,34 @@ REHOMED = [
     ("ERRLIN", 0xF6B3,  2, 0xF6B3, "HONOURED"),
     ("ONELIN", 0xF6B9,  2, 0xF6B9, "HONOURED"),
     ("ONEFLG", 0xF6BB,  1, 0xF6BB, "HONOURED"),
-    # ✅ D-ADDR29 S2 (2026-09-25): REJECT-GROUP's own condition met -- the
-    # WHOLE chain is published (VARTAB/STREND rows below), so ARYTAB moved to
-    # $F6C4 and $E1C0 is VACATED. scratchpad/ptrchain_probe.py --after: 0/9.
+    # ARYTAB moved to $F6C4 and $E1C0 is vacated: the whole pointer chain is
+    # published (VARTAB/STREND rows below). scratchpad/ptrchain_probe.py --after: 0/9.
     ("ARYTAB", 0xF6C4,  2, 0xF6C4, "HONOURED"),
     ("VARTAB", 0xF6C2,  2, 0xF6C2, "HONOURED"),
     ("STREND", 0xF6C6,  2, 0xF6C6, "HONOURED"),
     ("DEFTBL", 0xF6CA, 26, 0xF6CA, "HONOURED"),
-    # ✅ D-DOTLINE (2026-08-02) — `DOT`, the line `.` names in LIST/DELETE.
-    # 🎯 THE FIRST ENTRY HERE THAT WAS NEVER RE-HOMED, because it was never
-    # anywhere else: the cell did not exist until this slice, so claiming the
-    # published address cost ZERO ROM bytes and no VACATED twin. Every other row
-    # above records a decision about a variable zerobas had already placed.
-    # PUB-FREE was measured BEFORE the claim: zerobas' byte at $F6B5 read 0 in
-    # all 24 states of the `clp` battery (basic_probe_lnblank.py) at HEAD
-    # 40647bd, so nothing — zerobas or C-BIOS — held it.
-    # ⚠️ This row is a REGRESSION check like the other four HONOURED ones, and
-    # the SEMANTICS behind it live in the `clp` battery, not here: this sweep
-    # asks "does the byte move with the reference", the `clp` rows ask "is the
-    # byte what `.` RESOLVES", and only the pair is evidence. See
-    # docs/spec-basic-dotline.md §3.
+    # DOT, the line `.` names in LIST/DELETE. Never re-homed: the cell did not
+    # exist before, so claiming the published address cost zero ROM bytes and left
+    # no vacated twin. The byte at $F6B5 was measured free first: zerobas read 0 in
+    # all 24 states of the `clp` battery (basic_probe_lnblank.py), so nothing held
+    # it. A regression check like the other HONOURED rows; the semantics live in
+    # the `clp` battery, not here: this sweep asks whether the byte moves with the
+    # reference, `clp` asks whether it is what `.` resolves, and only the pair is
+    # evidence. See docs/spec-basic-dotline.md §3.
     ("DOT",    0xF6B5,  2, 0xF6B5, "HONOURED"),
 ]
 
-# 🆕 C-VACATED. The cells the honoured five MOVED OUT OF. They are ordinary
-# unused RAM now, and they must GO QUIET: a leftover writer at an old address is
-# the classic half-completed relocation, and it is invisible to every other check
-# here -- the published cell would look perfectly honoured while a stale store
-# kept scribbling somewhere nobody reads. Captured and asserted, not assumed.
+# C-VACATED: the cells the honoured rows moved out of. They must go quiet: a
+# leftover writer at an old address is a half-completed relocation, invisible to
+# every other check (the published cell looks honoured while a stale store keeps
+# scribbling elsewhere). Captured and asserted, not assumed.
 VACATED = [("ERRCODE", 0xE1C5, 1), ("ERRLINE", 0xE1C6, 2),
            ("ONELIN'", 0xE1C8, 2), ("ONEFLG'", 0xE1CA, 1),
            ("DEFTBL'", 0xF153, 26), ("ARYTAB'", 0xE1C0, 2)]
-# 🎯 A PRIVATE CELL KEPT ONLY FOR C-PRIV. The control needs a zerobas cell that
-# is private BY DESIGN and moves when scalars are created; ARYTAB $E1C0 was it
-# until D-ADDR29 S2 honoured it -- the fourth control a re-homing inverted.
-# CTLLIM is the control pool's collision floor (= STREND+2): it will never be
-# published, because the reference has no such cell.
+# A private cell kept only for C-PRIV: the control needs a zerobas cell that is
+# private by design and moves when scalars are created. CTLLIM is the control
+# pool's collision floor (= STREND+2); it will never be published, because the
+# reference has no such cell.
 CONTROL_PRIV = [("CTLLIM", 0xE056, 2)]
 
 
@@ -268,19 +243,16 @@ def _merge_segs(spans, gap=16):
     return out
 
 
-# 🔴 THE EXISTING SWEEP CANNOT SEE ZEROBAS' SIDE OF THE RE-HOMING, AND THAT IS
-# NOT A DETAIL. It reads $F380..$FFFE; EVERY zerobas private cell above is BELOW
-# that span ($E0C8, $E1C0.., $E268, $F153). So the sweep can say "the published
-# address is not honoured" and cannot say "and here is the same value, 1440 bytes
-# lower" -- which is the difference between a divergence and a RE-HOMING, i.e.
-# between a defect and a placement decision. These segments close that gap, and
-# they are read by the SAME instrument in the SAME capture, so the published and
-# the private cell are sampled at one emulated instant on each side.
-# ⚠️ ONLY cells OUTSIDE the swept span belong here. Once D-REHOME honoured five
-# addresses, their "private" address became a work-area one already covered by
-# the main capture -- and _idx resolves those through the work span, so a segment
-# for them would be read twice and indexed never. Filtering here keeps the
-# capture honest rather than relying on _idx's ordering to paper over it.
+# The main sweep cannot see zerobas' side of the re-homing: it reads
+# $F380..$FFFE and every private cell above is below that span ($E056, $E1C0..,
+# $F153). It could say "the published address is not honoured" but not "here is
+# the same value, 1440 bytes lower", the difference between a divergence and a
+# re-homing. These segments close that gap, read by the same instrument in the
+# same capture, so the published and the private cell are sampled at one emulated
+# instant on each side.
+# Only cells outside the swept span belong here: _idx resolves in-span cells
+# through the work span, so a segment for them would be read twice and indexed
+# never.
 PRIV_SEGS = _merge_segs(
     [(a, n) for a, n in
      [(z, n) for _s, _p, n, z, _st in REHOMED] + [(a, n) for _s, a, n in VACATED]
@@ -302,40 +274,32 @@ def _idx(addr):
     raise KeyError(f"${addr:04X} is in no captured segment")
 
 # --- the common prefix -------------------------------------------------------
-# ⚠️ EVERY STATE ON EVERY SIDE STARTS WITH ONE BARE CR, INCLUDING THE BASELINE.
-# The CF-3300 needs it to answer the boot date prompt; the other two do not need
-# it at all. Giving it to only the machine that needs it would mean the baseline
-# had a line editor run on one side and not the others, and every byte the
-# editor touches would then read as a reference disagreement. One CR everywhere
-# is the closest the three machines get to the same starting state -- and where
-# it still is not (the date prompt scrolls the CF-3300's screen and the others'
-# it does not), the difference lands in NO-ORACLE, which is the conservative
+# Every state on every side starts with one bare CR, the baseline included. The
+# CF-3300 needs it to answer the boot date prompt; the others do not. Giving it
+# to only that machine would run a line editor on one side of the baseline and
+# not the others, and every byte the editor touches would read as a reference
+# disagreement. Where the starting states still differ (the date prompt scrolls
+# the CF-3300's screen), the difference lands in NO-ORACLE, the conservative
 # direction.
 PREFIX = [""]
 
-# Emulated seconds added to the BOOT delay per extra repeat -- the control that
-# makes a clock-derived byte visible (see run_side).
-#
-# 🔴 IT IS `boot`, AND THE FIRST CUT JITTERED `cap_gap`, WHICH MOVES NOTHING.
-# `cap_gap` is the gap AFTER a case's capture (omsx_repl._tcl schedules the
-# capture at `t`, then does `t += cap_gap` for the NEXT case) -- and this probe
-# runs boot-per-case, so there IS no next case and the knob was connected to the
-# emulator's exit, not to the reading. Measured rather than argued: the same
-# payload at cap_gap 2.5 and 4.2 returns JIFFY=$01D3 BOTH TIMES, while shifting
-# `boot` by 1.7 s returns $0229 -- a delta of 85 ticks, exactly 1.7 s of the
-# VG-8020's 50 Hz. A control that cannot move its own subject is not a control,
-# and this one reported VOLATILE=0 across the entire work area while looking
-# like it worked.
+# Emulated seconds added to the boot delay per extra repeat: the control that
+# makes a clock-derived byte visible (see run_side). It shifts `boot`, not
+# `cap_gap`: cap_gap is the gap after a case's capture and this probe boots per
+# case, so it never reaches the reading. Measured: the same payload at cap_gap
+# 2.5 and 4.2 returns JIFFY=$01D3 both times, while shifting `boot` by 1.7 s
+# returns $0229, a delta of 85 ticks, exactly 1.7 s of the VG-8020's 50 Hz. A
+# control that cannot move its own subject is not a control.
 CAP_JITTER = 1.7
 
 # --- the stimulus battery (spec §7) -----------------------------------------
-# The load-bearing trio is s0/s1/s2. s3..s5 are EXPLORATORY breadth: whatever
+# The load-bearing trio is s0/s1/s2; s3..s5 are exploratory breadth, so whatever
 # they find is a candidate, not a conclusion.
 #
-# `evidence` is what the SCREEN pass must show for that state's delivery to
-# count on a side -- a callable over the joined screen text, so it can be one
-# rule for three machines whose error WORDING differs by design (zerobas's is
-# lowercase; a raw text match would fail every zerobas row and classify nothing).
+# `evidence` is what the screen pass must show for that state's delivery to
+# count on a side: a callable over the joined screen text, so one rule covers
+# three machines whose error wording differs (zerobas's is lowercase; a raw text
+# match would fail every zerobas row).
 STATES = [
     # key          lines                 role / evidence
     ("s0-boot",    [],                   "CONTROL: the 'unset' pin -- every "
@@ -349,10 +313,10 @@ STATES = [
     ("s4-var",     ['A=1:B$="X"'],       "exploratory"),
     ("s5-width",   ["WIDTH 32"],         "exploratory"),
     # --- the RE-HOMING battery (docs/spec-basic-sysvar-rehoming.md §5.2) ------
-    # Four PAIRS. Each pair differs in exactly the property under test, so the
-    # reading is a DELTA and not a value comparison -- which is what makes it a
-    # SEMANTICS test. A shared name cannot answer "is this the same variable";
-    # "does it move by 16 when 16 bytes of string are allocated" can.
+    # Four pairs. Each differs in exactly the property under test, so the reading
+    # is a delta, not a value comparison. A shared name cannot answer "is this the
+    # same variable"; "does it move by 16 when 16 bytes of string are allocated"
+    # can.
     ("s6-armed",   ["10 ON ERROR GOTO 100", "20 STOP", "100 STOP", "RUN"],
                                          "CONTROL for s7-fired: the handler is "
                                          "ARMED and never FIRES. A variable that "
@@ -386,41 +350,38 @@ BASELINE = "s0-boot"
 
 
 def _has_error(txt: str) -> bool:
-    """An error was reported, in ANY of the three machines' wordings. zerobas
-    prints lowercase by design (a documented divergence), so this matches on the
-    stem only and never on capitalisation."""
+    """An error was reported, in any of the three machines' wordings. Matches on
+    the stem only, never on capitalisation: zerobas prints lowercase."""
     return "undefined line number" in txt.lower()
 
 
 EVIDENCE = {
-    # s0 types nothing but the prefix CR, so its only evidence is that the
-    # machine reached a BASIC prompt at all -- which is a real check: a CF-3300
-    # still sitting at its date prompt would otherwise be read as a baseline.
+    # s0 types only the prefix CR, so its evidence is that the machine reached a
+    # BASIC prompt: a CF-3300 still at its date prompt would otherwise be read as
+    # a baseline.
     "s0-boot":  lambda t: any(p in t for p in omsx_repl.PROMPTS),
     "s1-err":   _has_error,
-    # 🟢 THE CONTROL'S EVIDENCE IS THE ABSENCE OF THE OTHER'S. A no-error state
-    # that silently errored would be a stimulus mix-up, not a reading.
+    # The control's evidence is the absence of the other's: a no-error state that
+    # silently errored is a stimulus mix-up, not a reading.
     "s2-noerr": lambda t: not _has_error(t),
     "s3-def":   lambda t: not _has_error(t),
     "s4-var":   lambda t: not _has_error(t),
     "s5-width": lambda t: not _has_error(t),
-    # 🔴 THESE GUARDS ARE STRONGER THAN DELIVERY, AND DELIBERATELY SO. `break in
-    # 20` vs `break in 100` names the BRANCH TAKEN, so a state that arrived
-    # perfectly and did NOT trap is caught -- an ordinary "no error / an error"
-    # guard would pass s6 and s7 on a machine that ran neither handler. Matched
-    # lowercase because zerobas prints its messages lowercase by design
-    # (basic/islands.asm `brk_msg` `db "break",0`), and a raw text match would VOID
-    # every zerobas row and classify nothing.
+    # These guards are stronger than delivery. `break in 20` vs `break in 100`
+    # names the branch taken, so a state that arrived and did not trap is caught;
+    # a plain "an error / no error" guard would pass s6 and s7 on a machine that
+    # ran neither handler. Matched lowercase because zerobas prints its messages
+    # lowercase (basic/islands.asm `brk_msg` `db "break",0`).
     "s6-armed":   lambda t: "break in 20" in t.lower(),
     "s7-fired":   lambda t: "break in 100" in t.lower(),
-    # The string pair proves its own payload LENGTH reached the heap: a dropped
-    # keystroke inside STRING$(20,67) yields a different run of Cs, not the same
-    # screen. `BBBB` cannot come from the echo (which shows `STRING$(4,66)`).
+    # The string pair proves its own payload length reached the heap: a dropped
+    # keystroke inside STRING$(20,67) yields a different run of Cs. `BBBB` cannot
+    # come from the echo (which shows `STRING$(4,66)`).
     "s8-str4":    lambda t: "BBBB" in t,
     "s9-str20":   lambda t: "C" * 20 in t,
-    # 🟢 DIAGNOSTIC, NOT MERELY DELIVERY: `[ 0 ]` vs `[]` IS the type decision
-    # under test, printed. A state whose DEFTBL write silently did nothing shows
-    # the other pair member's screen and is voided.
+    # Diagnostic, not just delivery: `[ 0 ]` vs `[]` is the type decision under
+    # test, printed. A state whose DEFTBL write did nothing shows the other pair
+    # member's screen and is voided.
     "s10-defint": lambda t: "[ 0 ]" in t,
     "s11-defstr": lambda t: "[]" in t,
     "s12-scal1":  lambda t: "[ 1 ]" in t,
@@ -428,40 +389,26 @@ EVIDENCE = {
 }
 
 # --- C-INSTR: pin the instrument against a real PEEK -------------------------
-# ⚠️ THE ADDRESSES ARE CHOSEN TO BE STABLE ACROSS THE `PRINT` ITSELF. CSRY
-# ($F3DC) would be a natural pick and is WRONG here: PEEK reads it mid-PRINT
-# while read_block reads it after the line finished, so the two would disagree
-# for a reason that is not an instrument fault -- a false void.
-# The state is s1-err, so $F414 is pinned in the ERROR state: the instrument is
-# checked on the very byte the whole finding turns on, where the three sides are
-# known to disagree, rather than on a byte that reads 0 everywhere.
+# The addresses are stable across the PRINT itself. CSRY ($F3DC) would be wrong:
+# PEEK reads it mid-PRINT while read_block reads it after the line finished, a
+# false void. The state is s1-err, so $F414 is pinned in the error state, where
+# the three sides are known to disagree, rather than on a byte that reads 0
+# everywhere.
 #
-# 🔴 AND C-INSTR RUNS ITS OWN MEMORY PASS RATHER THAN BORROWING s1-err's.
-# The first cut compared PEEK here against the s1-err dump, and that comparison
-# was WRONG BY CONSTRUCTION: the screen pass must set `SCREEN 0` (the CF-3300
-# boots Disk BASIC in SCREEN 1, whose name table this scraper does not read) and
-# the memory pass must NOT. `SCREEN 0` reloads LINLEN from LINL40, so on the
-# CF-3300 the two passes would have read 39 and 29 -- an instrument FAILURE
-# reported from a difference that is not one, voiding every run on that side.
-# Comparing two passes over the IDENTICAL payload removes the question instead
-# of arguing about which addresses a mode switch is safe for.
+# C-INSTR runs its own memory pass rather than borrowing s1-err's. The screen
+# pass must set `SCREEN 0` (the CF-3300 boots Disk BASIC in SCREEN 1, whose name
+# table this scraper does not read) and the memory pass must not. `SCREEN 0`
+# reloads LINLEN from LINL40, so on the CF-3300 the two passes read 39 and 29, an
+# instrument failure from a difference that is not one. Two passes over the
+# identical payload remove the question.
 CINSTR_ADDRS = [0xF414, 0xF3B0, 0xF676, 0xF3E9]   # ERRFLG, LINLEN, TXTTAB, FORCLR
 CINSTR_LINES = ["SCREEN 0", "CLS"] + STATE_LINES["s1-err"] + [
     'PRINT"[";' + ";".join(f"PEEK(&H{a:04X})" for a in CINSTR_ADDRS) + ';"]"']
 
-# --- C-REPRO: the filed row, re-derived --------------------------------------
-# 🔴 THE FIX INVERTED THIS CONTROL, AND DELETING IT WOULD HAVE BEEN THE WRONG
-# ANSWER. C-REPRO was `verdict=DIVERGE, refs=08, zb=00`: the sweep had to
-# independently re-find the filed $F414 row, because a sweep that reports nothing
-# is indistinguishable from a sweep that measures nothing. D-REHOME then HONOURED
-# $F414 -- so the row it was pinned to stopped existing, and the control would
-# have failed the whole run for the best possible reason.
-#
-# The control's JOB is unchanged: assert a known-from-elsewhere answer about the
-# one byte this arc turns on. What changed is the known answer. It is now
-# HONOURED/08/08, and that is a STRICTLY STRONGER assertion than the old one --
-# the old row passed whenever zerobas did nothing at all with $F414, and this one
-# fails the moment the honouring regresses. It is the fix's own regression gate.
+# --- C-REPRO: the known row, re-derived -------------------------------------
+# Asserts a known answer about the one byte this arc turns on: $F414 under
+# s1-err is HONOURED, 08/08. That fails the moment the honouring regresses; it
+# is the regression gate for it.
 CREPRO = dict(addr=0xF414, state="s1-err", verdict="HONOURED",
               refs=0x08, zb=0x08)
 
@@ -471,14 +418,12 @@ CREPRO = dict(addr=0xF414, state="s1-err", verdict="HONOURED",
 # =============================================================================
 def load_table(path: str):
     """Return [(name, addr, disabled)] for every `NAME: equ $XXXX` in C-BIOS's
-    systemvars.asm, including the three that are COMMENTED OUT (RDPRIM/WRPRIM/
-    CLPRIM -- defined in main.asm instead). Those are kept because the question
-    is what the ADDRESS is called in the published map, not what C-BIOS chose to
-    do about it here.
+    systemvars.asm, including the three commented out (RDPRIM/WRPRIM/CLPRIM,
+    defined in main.asm instead): the question is what the address is called in
+    the published map, not what C-BIOS chose to do about it.
 
-    ⚠️ THIS IS A GENERATOR, NEVER A VERDICT (the `INTERVAL` failure mode). A name
-    in this table is a label for a byte; whether that byte is honoured is
-    decided downstream by measurement alone."""
+    A generator, never a verdict: whether a byte is honoured is decided
+    downstream by measurement alone."""
     if not os.path.exists(path):
         raise SystemExit(
             f"sysvarsweep: no C-BIOS table at {path}\n"
@@ -486,12 +431,11 @@ def load_table(path: str):
             "(cbios-repack/README.md); point CBIOS=<path> at it.")
     out = []
     for m in re.finditer(
-            # ⚠️ THE TRAILING-COMMENT ALTERNATIVE IS NOT COSMETIC. Anchoring on a
-            # bare end-of-line silently dropped the 10 entries C-BIOS annotates
-            # inline -- among them JIFFY ($FC9E) -- and the extent derivation
-            # then absorbed the hole into its neighbour, labelling the single
-            # most VOLATILE byte in the whole work area "PADX+1". A wrong name on
-            # a divergent byte is worse than no name.
+            # The trailing-comment alternative is needed: anchoring on a bare
+            # end-of-line drops the 10 entries C-BIOS annotates inline, JIFFY
+            # ($FC9E) among them, and the extent derivation then absorbs the hole
+            # into its neighbour, naming the most volatile byte "PADX+1". A wrong
+            # name on a divergent byte is worse than no name.
             r'^(;?)([A-Za-z_][A-Za-z0-9_.]*): *equ +\$([0-9A-Fa-f]{4})'
             r'\s*(?:;.*)?$',
             open(path).read(), re.M):
@@ -500,25 +444,21 @@ def load_table(path: str):
 
 
 def name_collisions(table, sysvars_inc):
-    """Symbols that zerobas defines under a PUBLISHED NAME at a PRIVATE ADDRESS.
+    """Symbols that zerobas defines under a published name at a private address.
 
-    Layer 0 of the denominator: it needs no emulator, no reference ROM and no
-    stimulus, and it finds the same class the ERRFLG row did -- a standard
-    variable re-homed into zerobas' own RAM window, keeping the standard name.
-    Returns (matching, moved) as lists of (name, zb_addr, published_addr).
+    Layer 0 of the denominator: no emulator, reference ROM or stimulus. It finds
+    a standard variable re-homed into zerobas' own RAM window under the standard
+    name. Returns (matching, moved) as lists of (name, zb_addr, published_addr).
 
-    ⚠️ TWO LIMITS, BOTH LOAD-BEARING, BECAUSE THIS IS THE LAYER MOST LIKELY TO BE
-    MISREAD AS A VERDICT:
-      * It matches on the NAME. The pair that started this whole item --
-        zerobas' ERRCODE/ERRLINE against the published ERRFLG/ERRLIN -- is
-        SPELLED DIFFERENTLY and is therefore INVISIBLE here. So this list is a
-        LOWER BOUND on the class, never a census of it; the measured sweep is
-        what closes it.
-      * A shared name is not shared semantics. zerobas' SAVSTK is documented as
-        an SP anchor for the trap unwind; whether that is what the published
-        SAVSTK holds is a question this comparison does not ask and cannot
-        answer. A row here says "the standard address was not used", not "the
-        behaviour is wrong"."""
+    Two limits, because this layer is the one most likely to be read as a
+    verdict:
+      * It matches on the name. A pair spelled differently on the zerobas side is
+        invisible here, so the list is a lower bound on the class, not a census;
+        the measured sweep closes it.
+      * A shared name is not shared semantics. zerobas' SAVSTK is an SP anchor
+        for the trap unwind; whether the published SAVSTK holds that is not asked
+        here. A row says "the standard address was not used", not "the behaviour
+        is wrong"."""
     cb = {n: a for n, a, _d in table}
     zb = {}
     for m in re.finditer(r'^([A-Za-z_][A-Za-z0-9_]*)\s+equ\s+\$([0-9A-Fa-f]{4})',
@@ -533,20 +473,19 @@ def name_collisions(table, sysvars_inc):
 
 def build_owner(table, cbios_src):
     """addr -> "BIOS" | "BASIC", by the mechanical test of spec §4: is the symbol
-    referenced anywhere in C-BIOS *outside* systemvars.asm?
+    referenced anywhere in C-BIOS outside systemvars.asm?
 
-      BIOS   C-BIOS supplies it. zerobas does not, and must not -- a divergence
-             here is a C-BIOS-vs-reference-BIOS difference BELOW the BASIC layer,
+      BIOS   C-BIOS supplies it. zerobas does not, and must not: a divergence
+             here is a C-BIOS-vs-reference-BIOS difference below the BASIC layer,
              the same class as the VDP R7 exclusion probes/basic/basic_probe_graphics.py@4c2831f:1255
              already carries.
       BASIC  C-BIOS never touches it, so on a real MSX the BASIC ROM writes it
-             and on zerobas ZEROBAS must, or nobody does. ERRFLG is here.
+             and on zerobas zerobas must. ERRFLG is here.
 
-    ⚠️ A GENERATOR, NOT A VERDICT -- and the weakest link in the report, so it is
-    labelled everywhere it appears. A whole-word source match cannot see an
-    address written through a computed expression, and C-BIOS merely *mentioning*
-    a symbol is not proof it maintains the byte the way the reference does. It
-    sorts the findings; it never decides one."""
+    A generator, not a verdict, and the weakest link in the report. A whole-word
+    source match cannot see an address written through a computed expression, and
+    C-BIOS mentioning a symbol is not proof it maintains the byte as the
+    reference does. It sorts findings; it never decides one."""
     d = os.path.dirname(cbios_src)
     other = ""
     for f in sorted(os.listdir(d)):
@@ -557,11 +496,10 @@ def build_owner(table, cbios_src):
 
 
 def build_namer(table):
-    """addr -> "NAME" or "NAME+n" or None. Extent is DERIVED from the next
+    """addr -> "NAME" or "NAME+n" or None. Extent is derived from the next
     symbol's address (C-BIOS's table declares no sizes), so a multi-byte
-    variable's tail bytes are named as offsets from its head. That derivation is
-    an aid to READING the report and is never load-bearing: every verdict is
-    per-byte and computed without it."""
+    variable's tail bytes are named as offsets from its head. An aid to reading
+    the report only: every verdict is per-byte and computed without it."""
     heads = sorted({a for _n, a, _d in table})
     byaddr = {}
     for n, a, d in table:
@@ -581,8 +519,9 @@ def build_namer(table):
 # driving one side
 # =============================================================================
 def _tmpdisk(side, diska):
-    """⚠️ NEVER hand openMSX the repo's own .dsk -- a probe that does is one bug
-    away from mutating a committed artifact (probes/basic/basic_probe_lnblank.py@2e00cd9:85)."""
+    """Copy of the .dsk for openMSX. Never hand it the repo's own .dsk: a probe
+    that does is one bug from mutating a committed artifact
+    (probes/basic/basic_probe_lnblank.py@2e00cd9:85)."""
     if not diska:
         return None
     t = tempfile.NamedTemporaryFile(suffix=".dsk", prefix=f"svs_{side}_",
@@ -597,44 +536,29 @@ def run_side(side, keys, repeat, mode):
     mode="mem"    -> reading is `bytes` of length WORK_LEN, or None
     mode="screen" -> reading is the joined screen text, or None
 
-    ⚠️ BOOT-PER-CASE IS MANDATORY AND IS THE WHOLE POINT. This sweep measures
-    what LEAKS BETWEEN cases: `reset` clears the program, it does NOT clear the
-    error state, and basic_probe_lnblank.py `run_side` records a control that AGREED
-    FOR THE WRONG REASON when an err row shared a boot with the row before it.
-    Here every case is an error-state case.
-    ⚠️ batch=False makes run_cases IGNORE `reset` entirely, which is where the
-    CF-3300's date-prompt CR and the screen pass's `SCREEN 0` live -- so both are
-    prepended to the case itself. Isolating rows without carrying the setup
-    forward once left the CF-3300 sitting at its date prompt being read through a
-    40-column scraper.
+    Boot-per-case is mandatory: the sweep measures what leaks between cases, and
+    `reset` clears the program, not the error state (basic_probe_lnblank.py
+    `run_side` records a control that agreed for the wrong reason when an err row
+    shared a boot with the row before it). batch=False makes run_cases ignore
+    `reset`, which is where the CF-3300's date-prompt CR and the screen pass's
+    `SCREEN 0` live, so both are prepended to the case itself.
 
-    ⚠️ THE MEMORY PASS DELIBERATELY DOES NOT SET `SCREEN 0`. A RAM reading is
-    screen-mode independent, so the memory pass observes each machine in ITS OWN
-    boot mode and only the guard pass perturbs it. The CF-3300 boots Disk BASIC
-    in SCREEN 1, whose name table this scraper does not read -- so the SCREEN
-    pass needs the mode set and the MEMORY pass must not have it.
+    The memory pass does not set `SCREEN 0`. A RAM reading is screen-mode
+    independent, so it observes each machine in its own boot mode; only the guard
+    pass needs the mode set (the CF-3300 boots in SCREEN 1, whose name table the
+    scraper does not read).
 
-    ⚠️ REPEAT IS NOT OPTIONAL, AND HERE IT IS ALSO THE VOLATILITY CONTROL. On a
-    reference pass a dropped keystroke in the ORACLE-LOCK direction is a false
-    PASS forever. On THIS surface it does double duty: a byte whose two readings
-    differ on the same side is VOLATILE and has no reading on any side.
-
-    🔴 AND A PLAIN REPEAT CANNOT SEE THE VOLATILITY THAT MATTERS HERE, WHICH THE
-    FIRST RUN PROVED BY REPORTING **ZERO** VOLATILE BYTES IN THE WHOLE WORK AREA
-    -- JIFFY INCLUDED. openMSX is DETERMINISTIC: two runs of an identical
-    timeline sample every clock-derived byte at the identical emulated instant,
-    so JIFFY, the scan counters and the repeat counters read back BIT-IDENTICAL
-    and a time-derived byte is indistinguishable from a semantic one. That is the
-    same determinism that makes a harness race reproduce exactly,
-   pointed at a different target.
-    `REPCNT` was the tell: it was reported as zerobas EXTRA-moving a byte the
-    references leave alone (A6->7C), stable across both repeats, from a
-    keyboard-repeat counter that is a pure function of elapsed time.
-    So the repeats are JITTERED: each one samples at a different emulated
-    capture delay, and any byte that moves under a shift of the sampling instant
-    ALONE is time-derived and has no reading. This strictly strengthens the
-    delivery guard rather than trading against it -- the payload timeline is
-    untouched, only the moment of the read moves."""
+    Repeat is also the volatility control: a byte whose two readings differ on
+    the same side is VOLATILE and has no reading on any side. A plain repeat
+    cannot see the volatility that matters, though: openMSX is deterministic, so
+    two runs of an identical timeline sample every clock-derived byte at the
+    identical emulated instant and JIFFY, the scan counters and the repeat
+    counters read back bit-identical (REPCNT showed as zerobas "EXTRA", A6->7C,
+    from a keyboard-repeat counter that is a pure function of elapsed time). So
+    the repeats are jittered: each samples at a different emulated capture delay,
+    and any byte that moves under a shift of the sampling instant alone is
+    time-derived and has no reading. The payload timeline is untouched, only the
+    moment of the read moves."""
     cfg = SIDES[side]
     tmp = _tmpdisk(side, cfg["diska"])
     pre = list(PREFIX) + (["SCREEN 0", "CLS"] if mode == "screen" else [])
@@ -655,23 +579,19 @@ def run_side(side, keys, repeat, mode):
         if any(v is None for v in vals):
             out[k] = None                      # NOCAPTURE -- apparatus failure
         elif mode == "screen":
-            # ⚠️ THE GUARD DOES NOT DEMAND TWO IDENTICAL SCREENS, it demands the
-            # evidence on EVERY repeat. Byte-identity is stricter than the
-            # question and would void a side over furniture (a blinking cursor
-            # cell, a scroll offset) -- a guard that fails on noise gets
-            # loosened, and a loosened guard is the one that misses a real
-            # delivery failure. Every repeat is returned; EVIDENCE judges all.
+            # The guard demands the evidence on every repeat, not two identical
+            # screens: byte-identity would void a side over furniture (a blinking
+            # cursor cell, a scroll offset), and a guard that fails on noise gets
+            # loosened. Every repeat is returned; EVIDENCE judges all.
             out[k] = [" ".join(v[r * omsx_repl.COLS:(r + 1) * omsx_repl.COLS].strip()
                                for r in range(omsx_repl.ROWS)) for v in vals]
         else:
             bs = [bytes.fromhex(v) for v in vals]
             # per-byte volatility: a byte differing across this side's own
-            # repeats has no reading. Carried as a mask alongside the value.
-            # ⚠️ THE LAST REPEAT IS KEPT TOO, so a VOLATILE row can SHOW its own
-            # evidence. Reporting only repeat 0 printed the same value twice next
-            # to the word VOLATILE -- a row that looks like a misclassification
-            # is one a reader learns to skip, and this is the class the whole
-            # jitter control exists to surface.
+            # repeats has no reading, carried as a mask beside the value. The
+            # last repeat is kept too, so a VOLATILE row shows its own evidence
+            # (repeat 0 alone would print the same value twice beside the word
+            # VOLATILE).
             vol = bytes(0 if all(b[j] == bs[0][j] for b in bs) else 1
                         for j in range(len(bs[0])))
             out[k] = (bs[0], vol, bs[-1])
@@ -707,25 +627,23 @@ def _bracket(raw):
     """The `[ a b c d ]` span PRINTed by C-INSTR, as a list of ints.
 
     The bracket convention exists because a bare number on a screen cannot be
-    told from furniture; a payload printing without its brackets has NO reading
-    at all on any side, and those compare EQUAL (the say-row lesson).
+    told from furniture; a payload printing without brackets has no reading on
+    any side, and those compare equal.
 
-    🔴 IT IS THE **LAST** BRACKET PAIR, AND THE FIRST CUT GOT THIS WRONG ON ALL
-    THREE SIDES AT ONCE. The C-INSTR payload contains `"["` and `"]"` as literals,
-    so its own ECHO puts a bracket pair on the screen ahead of the output:
+    It is the last bracket pair. The C-INSTR payload contains `"["` and `"]"` as
+    literals, so its own echo puts a bracket pair on the screen ahead of the
+    output:
 
         PRINT"[";PEEK(&HF414);PEEK(&HF3B0);PE      <- echo, wrapped
         EK(&HF676);PEEK(&HF3E9);"]"                <- echo, and its `]`
         [ 8  37  1  15 ]                           <- the actual reading
 
     A leftmost match spans from the echo's `[` to the echo's `]` and yields
-    non-numeric text -> None -> "C-INSTR NO READING" on every side, which reads
-    exactly like an instrument failure and is not one. `result_span_after_echo`
-    is the library answer to this and cannot be used here either: it anchors on a
-    row that EQUALS the command line, and this echo WRAPS across two rows.
-    Anchoring on the last pair is correct and fails in the safe direction -- if
-    the payload printed nothing, the last pair is the echo's, the parse fails,
-    and the run is VOIDED rather than passed."""
+    non-numeric text, so no reading on any side, which looks like an instrument
+    failure. `result_span_after_echo` cannot be used either: it anchors on a row
+    that equals the command line, and this echo wraps across two rows. Anchoring
+    on the last pair fails in the safe direction: if the payload printed nothing,
+    the last pair is the echo's, the parse fails, and the run is voided."""
     if raw is None:
         return None
     rows = [raw[r * omsx_repl.COLS:(r + 1) * omsx_repl.COLS].rstrip()
@@ -768,12 +686,12 @@ def _delta(base, cur):
 
 
 def rehome_verdict(mem, state, pub, size, zba, sides):
-    """Verdict for ONE re-homed variable under ONE stimulus.
+    """Verdict for one re-homed variable under one stimulus.
 
-    🔴 THE QUESTION IS NOT "does zerobas honour the address" -- the sweep already
-    answers that, and answers it "no" for all ten. It is "is the PUBLISHED
-    variable the SAME VARIABLE as the one zerobas keeps privately", which needs
-    both cells read at once and cannot be answered by a name.
+    The question is not "does zerobas honour the address" (the sweep answers that,
+    "no" for every row) but "is the published variable the same variable as the one
+    zerobas keeps privately", which needs both cells read at once and cannot be
+    answered by a name.
 
     Returns (verdict, detail-string)."""
     rp = {s: _cells(mem, s, state, pub, size) for s in REF_SIDES if s in sides}
@@ -783,20 +701,17 @@ def rehome_verdict(mem, state, pub, size, zba, sides):
         return "VOLATILE", ""
     vals = {(v[0], v[1]) for v in rp.values()}
     if len(vals) != 1:
-        # 🔴 NO-ORACLE IS A VERDICT ABOUT THE COMPARISON, NOT ABOUT THE VARIABLE,
-        # AND THE ORACLE-LOCK PASS PROVED IT ON FRETOP. The two references hold
-        # DIFFERENT absolute values there ($F168 vs $DC5F) because their string
-        # spaces begin in different places -- and they agree PERFECTLY on the
+        # NO-ORACLE is a verdict about the comparison, not the variable. The two
+        # references hold different absolute values for FRETOP ($F168 vs $DC5F)
+        # because their string spaces begin in different places, yet agree on the
         # quantity that carries the meaning: both move -4 for a 4-byte string and
-        # -20 for a 20-byte one. An absolute comparison of a POINTER into
-        # machine-dependent RAM can only ever answer "the machines disagree",
-        # which is true and is not what was asked.
+        # -20 for a 20-byte one. An absolute comparison of a pointer into
+        # machine-dependent RAM can only say "the machines disagree".
         #
         # So a pointer-sized cell whose refs disagree absolutely gets a second
-        # question: do they agree on the DELTA from the baseline? If they do,
-        # there IS an oracle -- the movement -- and zerobas can be right or wrong
-        # about it. This strictly ADDS readings; a cell that fails here falls
-        # through to NO-ORACLE exactly as before.
+        # question: do they agree on the delta from the baseline? If so there is
+        # an oracle, the movement, and zerobas can be right or wrong about it. A
+        # cell that fails here falls through to NO-ORACLE.
         det = "  ".join(f"{s}={rp[s][0].hex()}->{rp[s][1].hex()}" for s in rp)
         if size != 2:
             return "NO-ORACLE", det
@@ -814,15 +729,11 @@ def rehome_verdict(mem, state, pub, size, zba, sides):
             return "VOLATILE", det
         zd = _delta(zv[0], zv[1])
         det += f"  zb@privΔ={zd:+d} ({zv[0].hex()}->{zv[1].hex()})"
-        # 🔴 A KNIFE ON MY OWN FIX. The first cut of this branch returned
-        # DIFF-DELTA for every one-sided movement, and SAVSTK is what showed it
-        # up: the references never move it under any stimulus here (refsΔ=+0)
-        # while zerobas writes a real SP anchor (zbΔ=-3349), and "DIFF-DELTA"
-        # reads as "zerobas moves it WRONGLY" when the truth is "the references
-        # do not move it here AT ALL, so there is nothing to be wrong about."
-        # The absolute branch above has always said ZB-ONLY/REF-ONLY for exactly
-        # this shape; the delta branch disagreed with it, and the two must not
-        # answer the same question differently.
+        # One-sided movement must not read as "zerobas moves it wrongly". SAVSTK:
+        # the references never move it under any stimulus here (refsΔ=+0) while
+        # zerobas writes a real SP anchor (zbΔ=-3349), so the truth is "the
+        # references do not move it, nothing to be wrong about". This branch must
+        # answer like the absolute branch below, ZB-ONLY/REF-ONLY, for that shape.
         if rd == 0 and zd == 0:
             return "INERT", det
         if rd == 0:
@@ -846,8 +757,8 @@ def rehome_verdict(mem, state, pub, size, zba, sides):
     priv_moved = zv[1] != zv[0]
 
     if not ref_moved and not priv_moved:
-        # ⚠️ A NON-RESULT, NEVER A PASS. It says this stimulus does not exercise
-        # this variable -- the INERT lesson, one layer up.
+        # A non-result, never a pass: this stimulus does not exercise this
+        # variable.
         return "INERT", det
     if ref_moved and not priv_moved:
         return "REF-ONLY", det
@@ -859,8 +770,8 @@ def rehome_verdict(mem, state, pub, size, zba, sides):
 def classify(j, mem, state):
     """Verdict for byte index `j` in `state`. `mem[side][key] = (values, vol)`.
 
-    Order matters: an unreadable byte must never fall through into a verdict
-    that reads like a finding."""
+    Order matters: an unreadable byte must not fall through into a verdict that
+    reads like a finding."""
     base, cur = {}, {}
     for s in ALL_SIDES:
         b, c = mem[s].get(BASELINE), mem[s].get(state)
@@ -876,9 +787,8 @@ def classify(j, mem, state):
     rb, rc, zb, zc = base[r1], cur[r1], base["zb"], cur["zb"]
 
     if state == BASELINE:
-        # At the baseline there is no movement to measure, so an agreement here
-        # is the WEAKEST reading in the whole report and is labelled as such:
-        # a machine that never touches a byte agrees with one that does.
+        # No movement to measure at the baseline, so agreement is the weakest
+        # reading in the report and is labelled as such.
         return "INERT" if zc == rc else "BASE-DIFF"
 
     ref_moved, zb_moved = rc != rb, zc != zb
@@ -918,15 +828,14 @@ def main() -> int:
         return _fail(f"unknown side(s) in --sides {args.sides!r}")
     ALL_SIDES = tuple(s for s in ("vg8020", "cf3300", "zb") if s in want_sides)
     if not set(REF_SIDES) <= set(ALL_SIDES):
-        # A run without both references has no oracle at all: every verdict in
-        # the lattice is defined against "the two references agree".
+        # No oracle without both references: every verdict is defined against
+        # "the two references agree".
         return _fail("--sides must include both references")
     refs_only = "zb" not in ALL_SIDES
 
     if args.repeat < 2:
-        # ⚠️ NOT a style preference. With one run per side there is no volatility
-        # control at all, and JIFFY/RND/scan bytes are then reported as
-        # divergences -- a report whose loudest rows are all apparatus noise.
+        # With one run per side there is no volatility control, and JIFFY/RND/scan
+        # bytes would be reported as divergences, apparatus noise.
         return _fail("--repeat must be >= 2 (it IS the volatility control)")
 
     keys = [k for k, _l, _r in STATES]
@@ -937,8 +846,7 @@ def main() -> int:
             return _fail(f"unknown state key(s): {sorted(bad)}")
         keys = [k for k in keys if k in want]
         if BASELINE not in keys:
-            # Every verdict is a delta from the baseline; without it there is
-            # nothing to be a delta FROM.
+            # Every verdict is a delta from the baseline.
             keys = [BASELINE] + keys
 
     table = load_table(args.cbios)
@@ -957,7 +865,7 @@ def main() -> int:
               "recorded BEFORE zerobas runs on these states.")
     print()
 
-    # --- pass 0: STATIC — published name, private address (no emulator) -------
+    # --- pass 0: static, published name vs private address (no emulator) ------
     sysinc = os.path.join(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))), "basic", "sysvars.inc")
     same, moved = name_collisions(table, sysinc)
@@ -972,7 +880,7 @@ def main() -> int:
     print("     different spelling would be just as invisible as those two "
           "were. See REHOMED above.\n")
 
-    # --- pass 1: the ECHO GUARD, on every side, BEFORE any reading is trusted -
+    # --- pass 1: the echo guard, on every side, before any reading is trusted -
     print("=== echo guard (delivery) — a state that cannot be verified on a "
           "side yields NO READING there ===")
     voided = set()
@@ -1013,10 +921,9 @@ def main() -> int:
     print()
 
     # --- pass 2b: the RE-HOMING table -----------------------------------------
-    # The report the DECISION is written from. Every other pass answers "is the
-    # published address honoured" (no, for all ten); this one answers "is the
-    # published variable the SAME VARIABLE as the private one", which is the
-    # question a placement decision actually turns on.
+    # The report the placement decision is written from. The other passes answer
+    # "is the published address honoured"; this one answers "is the published
+    # variable the same variable as the private one".
     stimuli = [k for k in keys if k != BASELINE]
     print("=== the RE-HOMING table — published cell vs zerobas' PRIVATE cell ===")
     print("  SAME-VAR  = zb's private value EQUALS the refs' published value "
@@ -1045,10 +952,9 @@ def main() -> int:
         print()
 
     if refs_only:
-        # 🔒 Nothing below this line can run without zerobas, and NOTHING here
-        # may pretend to: C-REPRO, C-PRIV and C-REPRO-2 are all zerobas-vs-refs
-        # statements. The oracle-lock pass ends by saying so rather than by
-        # printing an empty section that reads like a pass.
+        # Nothing below can run without zerobas: C-REPRO, C-PRIV and C-REPRO-2 are
+        # all zerobas-vs-refs statements. The oracle-lock pass ends by saying so
+        # rather than printing an empty section that reads like a pass.
         if voided:
             return _fail(f"{len(voided)} state/side deliveries could not be "
                          f"verified")
@@ -1062,8 +968,8 @@ def main() -> int:
     rows = {}
     for k in keys:
         cls = {v: [] for v in VERDICTS}
-        # A state is unreadable if ANY side's delivery could not be verified for
-        # it OR for the baseline it is a delta from -- per state, not per byte.
+        # Unreadable if any side's delivery could not be verified for it or for
+        # its baseline: per state, not per byte.
         dead = any((s, k) in voided or (s, BASELINE) in voided for s in ALL_SIDES)
         for j in idx:
             cls["NOREAD" if dead else classify(j, mem, k)].append(j)
@@ -1091,27 +997,19 @@ def main() -> int:
         print(f"=== {k}  ({ROLE[k]}) ===")
         print("    " + "  ".join(f"{v}={len(cls[v])}" for v in VERDICTS
                                  if cls[v]) + f"   (of {tot} B)")
-        # 🔴 NO-ORACLE IS A VERDICT ABOUT THE COMPARISON, NOT ABOUT THE
-        # VARIABLE, AND THE CENSUS STILL ASKS IT ABSOLUTELY — filed 2026-08-01
-        # by D-REHOME after `FRETOP` sat in this bucket scored "no reading"
-        # while all three sides agreed PERFECTLY on the movement (-4/-20). The
-        # re-homing table below already asks the delta question; the byte census
-        # did not, so the bucket is an over-count by an amount nobody had
-        # measured. This measures it.
+        # The census asks NO-ORACLE absolutely, so FRETOP sat in this bucket as
+        # "no reading" while all three sides agreed on the movement (-4/-20). The
+        # re-homing table already asks the delta question; this measures how much
+        # the bucket over-counts.
         #
-        # ⚠️ THE PAIRING RULE IS THE WHOLE DIFFICULTY, and the filing says so:
-        # "naive per-byte deltas on a 16-bit cell will agree by luck on the high
-        # byte". So a pair is never guessed from adjacency — it is a PUBLISHED
-        # head whose DERIVED extent (distance to the next published symbol) is
-        # exactly 2, and BOTH of whose bytes are in this bucket. Bytes in cells
-        # of any other width are counted separately and left alone: we do not
-        # know their width, and inventing one is the error being avoided.
-        # ⚠️ NOT AT THE BASELINE, and the first run of this block is why: it
-        # reported all 13 cells "agreeing on the delta" there, because at the
-        # baseline every delta is 0 and 0 == 0. That is the same vacuous
-        # agreement `classify` already refuses to dress up ("a machine that never
-        # touches a byte agrees with one that does"), and it would have inflated
-        # the answer from 7 cells to 13.
+        # The pairing rule is the whole difficulty: naive per-byte deltas on a
+        # 16-bit cell agree by luck on the high byte. So a pair is never guessed
+        # from adjacency: it is a published head whose derived extent (distance to
+        # the next published symbol) is exactly 2, with both bytes in this bucket.
+        # Bytes in cells of any other width are counted separately and left alone;
+        # inventing a width is the error being avoided.
+        # Not at the baseline: every delta is 0 there and 0 == 0 is vacuous
+        # agreement, the kind `classify` refuses to dress up.
         if cls["NO-ORACLE"] and k != BASELINE:
             noor = set(cls["NO-ORACLE"])
             ext = {}
@@ -1151,14 +1049,14 @@ def main() -> int:
                       f"the delta too — NO-ORACLE stands for those")
         for v in ("BASE-DIFF", "DIVERGE", "EXTRA"):
             if cls[v]:
-                # The ownership split is what says whose defect a row is. A BIOS
-                # row is C-BIOS's; only a BASIC row is zerobas' to answer for.
+                # The ownership split says whose defect a row is: a BIOS row is
+                # C-BIOS's; only a BASIC row is zerobas' to answer for.
                 nb = sum(1 for j in cls[v] if owner(WORK_LO + j) == "BASIC")
                 print(f"      {v}: {nb} BASIC-owned, {len(cls[v]) - nb} "
                       f"BIOS-owned/unnamed")
-        # VOLATILE is listed at the baseline because the set of bytes that CANNOT
-        # be read is part of the denominator, not an aside: it is what an
-        # unjittered repeat silently reported as measurable.
+        # VOLATILE is listed at the baseline because the set of bytes that cannot
+        # be read is part of the denominator; an unjittered repeat silently
+        # reported them as measurable.
         listed = (("DIVERGE", "EXTRA", "BASE-DIFF") if k != BASELINE
                   else ("VOLATILE", "BASE-DIFF"))
         for v in listed:
@@ -1171,7 +1069,7 @@ def main() -> int:
             for j in lst:
                 print(show(j, k, volatile=(v == "VOLATILE")))
             if len(lst) < len(cls[v]):
-                # 🔴 NO SILENT CAPS: a bounded listing that does not say what it
+                # No silent caps: a bounded listing that does not say what it
                 # dropped reads as "that was all of them".
                 print(f"    ... {len(cls[v]) - len(lst)} more (--max-rows 0)")
         if k != BASELINE:
@@ -1181,16 +1079,12 @@ def main() -> int:
         print()
 
     # --- the NAMED view: the denominator as a reader can use it ---------------
-    # A byte census answers "how much"; it does not answer "which variable", and
-    # a 3199-row table is not a denominator anybody consults. Roll every byte up
-    # to the C-BIOS symbol that owns it.
+    # A byte census says "how much", not "which variable", so every byte is rolled
+    # up to the C-BIOS symbol that owns it.
     #
-    # 🔴 THE `err-only` COLUMN IS WHAT THE s2-noerr CONTROL BUYS. A variable that
-    # diverges under `GOTO 99999` AND under `A=1` is not error state -- it is
-    # something the reference touches on every direct-mode line. Without the
-    # control every one of those would have been written up as an error-state
-    # divergence, which is the filed finding's own shape generalised one step too
-    # far.
+    # The `err-only` column is what the s2-noerr control buys. A variable that
+    # diverges under `GOTO 99999` and under `A=1` is not error state; it is
+    # something the reference touches on every direct-mode line.
     print("=== the NAMED view — divergent work-area variables, by symbol ===")
     stim = [k for k in keys if k != BASELINE]
     bysym = {}
@@ -1248,29 +1142,19 @@ def main() -> int:
     print()
 
     # --- C-PRIV: the private segments must be shown to be READ ----------------
-    # 🔴 A NEW INSTRUMENT NEEDS ITS OWN POSITIVE CONTROL. A segment list that is
-    # silently mis-ordered, short, or dropped renders every private cell as a
-    # plausible constant -- and a constant is exactly what most of them look like
-    # anyway, so the failure would be invisible. Pin it on a cell whose movement
-    # is INDEPENDENTLY visible on the screen guard.
+    # A new instrument needs its own positive control. A segment list that is
+    # mis-ordered, short, or dropped renders every private cell as a plausible
+    # constant, which most of them look like anyway. Pin it on a cell whose
+    # movement is independently visible on the screen guard.
     #
-    # 🔴 AND THIS CONTROL WAS PINNED ON A CELL ITS OWN FIX VACATED. The first cut
-    # pinned DEFTBL['A'] at $F153 (s10-defint `[ 0 ]` vs s11-defstr `[]`) --
-    # then D-REHOME moved DEFTBL to the published $F6CA, so $F153 became ordinary
-    # unused RAM reading $FF in both states and C-PRIV failed, CORRECTLY, on the
-    # post-fix build. That is the third control this fix inverted; C-REPRO and
-    # C-REPRO-2 were re-aimed and this one was missed, because it was being
-    # thought of as "the DEFTBL cell" rather than as "a cell that must still be
-    # PRIVATE". A control pinned to a moving target has to be re-checked whenever
-    # the target moves: a control can be inverted by its own fix.
-    #
-    # ARYTAB $E1C0 WAS the anchor "precisely because it is a REJECT verdict" --
-    # and D-ADDR29 S2 (2026-09-25) honoured it, so that premise failed exactly the
-    # way the paragraph above describes. The anchor is now CTLLIM $E056
-    # (CONTROL_PRIV): private BY DESIGN, since the reference has no control-pool
-    # floor at all, so no honouring can reach it. It still moves with the
-    # scalars (it is STREND+2), which `[ 1 ]` vs `[ 3 ]` corroborates on screen,
-    # and it is 2 bytes, so it still exercises multi-byte indexing.
+    # A control pinned to a moving target must be re-checked whenever the target
+    # moves; a control can be inverted by its own fix. DEFTBL['A'] at $F153 and
+    # then ARYTAB $E1C0 were each honoured at the published address, leaving the
+    # old cell ordinary unused RAM. The anchor is CTLLIM $E056 (CONTROL_PRIV):
+    # private by design, since the reference has no control-pool floor, so no
+    # honouring can reach it. It moves with the scalars (it is STREND+2), which
+    # `[ 1 ]` vs `[ 3 ]` corroborates on screen, and it is 2 bytes, so it
+    # exercises multi-byte indexing.
     priv_ok = True
     print("=== C-PRIV — can the private segments be shown to MOVE? ===")
     if not {"s12-scal1", "s13-scal3"} <= set(keys):
@@ -1290,14 +1174,10 @@ def main() -> int:
     print()
 
     # --- C-REPRO-2: both halves of the filed statement ------------------------
-    # The coverage doc could only make ONE half of it ("$F414 diverges"); the
-    # other half ("...and the value is at $E1C5") is what turns a divergence into
-    # a RE-HOMING. If the new pass cannot re-derive both, the pass is broken.
-    # 🔴 D-REHOME INVERTED THIS CONTROL TOO. It used to assert "ERRFLG is
-    # SAME-VAR against $E1C5 and zerobas' $F414 must NOT move" -- the re-homing,
-    # found from both ends. $F414 is now ERRFLG's real home, so the assertion is
-    # the OTHER way round and is again strictly stronger: zerobas must TRACK the
-    # references at the published cell under the run-mode trap.
+    # The coverage doc could make only one half ("$F414 diverges"); the other
+    # half is what turns a divergence into a re-homing. $F414 is now ERRFLG's real
+    # home, so zerobas must track the references at the published cell under the
+    # run-mode trap.
     print("=== C-REPRO-2 — does the table confirm $F414 is now TRACKED? ===")
     if "s7-fired" not in keys:
         print("  SKIPPED (s7-fired not in this run)")
@@ -1315,12 +1195,10 @@ def main() -> int:
                       "FAIL — THE NEW PASS IS BROKEN, not the finding"))
     print()
 
-    # --- C-VACATED: the addresses the honoured five moved OUT of --------------
-    # 🔴 THE FAILURE MODE NOTHING ELSE HERE CAN SEE. A half-completed relocation
-    # leaves a stale store at the old address: the published cell looks perfectly
-    # honoured, the census is green, and a dead cell is being written by code
-    # nobody knows still exists. The old homes must be INERT on every side in
-    # every state -- asserted, not assumed.
+    # --- C-VACATED: the addresses the honoured rows moved OUT of --------------
+    # A half-completed relocation leaves a stale store at the old address while
+    # the published cell looks honoured and the census is green. The old homes
+    # must be INERT on every side in every state: asserted, not assumed.
     print("=== C-VACATED — did the old private cells go quiet? ===")
     vac_ok = True
     for nm, addr, size in VACATED:
