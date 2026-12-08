@@ -373,7 +373,7 @@ def main() -> int:
     # `--cart` it used to hand openMSX a literal `None` and the preflight
     # reported `MISSING None`, an accurate refusal with a useless name in it.
     # The cart it was written for is `build/basic.rom`, removed by
-    # docs/spec-lean-retire-s1..s3 ("there is no `build/basic.rom` rule any
+    # docs/archive/spec-lean-retire-s1..s3 ("there is no `build/basic.rom` rule any
     # more"), so a bare run can no longer work at all and should say WHY.
     # Found 2026-08-31 by D-PROBEREACH4, the third probe with this shape after
     # basic_probe_cas_verify and basic_probe_cas_match -- all three invisible
@@ -381,7 +381,7 @@ def main() -> int:
     if machine == MACHINE_TAPE and not args.cart:
         print(f"no cart for {machine}: that rig carries no BASIC, so it needs "
               f"--cart. The lean 16 KB cart this probe was written for is "
-              f"RETIRED (docs/spec-lean-retire-s1..s3); pass a cartridge "
+              f"RETIRED (docs/archive/spec-lean-retire-s1..s3); pass a cartridge "
               f"explicitly, or --machine C-BIOS_MSX1_EU_REPACK_DISK to run "
               f"against the merged build instead.")
         return 2

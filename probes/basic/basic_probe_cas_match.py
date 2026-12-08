@@ -20,7 +20,7 @@ RUN"CAS:name" both finds AND runs, so it witnesses matching in one step.
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/spec-lean-retire-s3-gates.md); that rig is still
+C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
 selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
 in which --cart means anything.
 our own cas codec / tokeniser; the reference ROM is never read. NB fixture .cas
@@ -67,7 +67,7 @@ from basic_probe_cas_verbs import (                     # noqa: E402
 OMSX = os.environ.get("OPENMSX") or shutil.which("openmsx") or "/opt/homebrew/bin/openmsx"
 # 🗄️ DEFAULT_CART is GONE (D-PROBEREACH3, 2026-08-31). It named
 # `build/basic.rom` -- the lean 16 KB cart retired by
-# docs/spec-lean-retire-s1..s3, for which the Makefile says there is no rule
+# docs/archive/spec-lean-retire-s1..s3, for which the Makefile says there is no rule
 # any more -- and after `--cart` stopped defaulting to it, nothing referenced
 # it. A dead constant naming a retired artifact is the same rot this slice is
 # clearing; pass `--cart` explicitly with the MACHINE_TAPE rig instead.
@@ -175,7 +175,7 @@ def main() -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     # 🔴 NO DEFAULT CART, AND THE CHECK ONLY FIRES WHEN ONE IS GIVEN. `--cart`
     # used to default to `build/basic.rom` -- the lean 16 KB cart retired by
-    # docs/spec-lean-retire-s1..s3, which the Makefile says has no rule any more
+    # docs/archive/spec-lean-retire-s1..s3, which the Makefile says has no rule any more
     # -- so this probe REFUSED at startup on a cartridge that, by this file's own
     # header, "is simply unused" on the default repack rig. It only means
     # anything with --machine C-BIOS_MSX1_EU_TAPE. Same half-finished migration

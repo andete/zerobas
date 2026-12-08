@@ -62,7 +62,7 @@ MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE")
 if not MACHINE:
     sys.exit("no zerobas machine: pass ZEROBAS_BASIC_MACHINE (there is no "
              "default; one would silently pick the build under test -- "
-             "docs/spec-lean-retire-s1-explicit-machine.md)")
+             "docs/archive/spec-lean-retire-s1-explicit-machine.md)")
 
 CASES = [
     ('bload"a:nosuch.bin"', 1, b"NOSUCH  BIN"),

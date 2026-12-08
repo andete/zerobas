@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # S1 — Make the build under test EXPLICIT AT THE CALL SITE
 
-Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](TODO-done.md)).
+Step 1 of **RETIRE THE LEAN 16 KB CART** ([`TODO-done.md "RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3)"`](../TODO-done.md)).
 Touches **no assembly** and changes **no ROM byte**. Pure test-harness plumbing.
 
 Status: ✅ **LANDED 2026-07-29.** Specced and measured at `1bbf6eb`; signed off; implemented;
@@ -37,25 +37,25 @@ by cross-referencing `diskbasic_acceptance.py --list` against the grep:
 
 * the acceptance registry has **34** entries;
 * **33** of them carry a lean fallback;
-* **1 registry probe carries none** — [`disk_probe_rdblk_roundtrip.py`](probes/disk/disk_probe_rdblk_roundtrip.py)
+* **1 registry probe carries none** — [`disk_probe_rdblk_roundtrip.py`](../probes/disk/disk_probe_rdblk_roundtrip.py)
   delegates to `disk_probe_diff --machine both`, i.e. it boots the disk-ROM machines and
   is build-invariant. This is why `_check_repack_wiring`'s `DISK_ROM_DELEGATORS` escape
   hatch exists;
-* **5 lean-defaulting probes are OUTSIDE the registry** — [`disk_probe_bdos.py`](probes/disk/disk_probe_bdos.py),
-  [`disk_probe_dskio.py`](probes/disk/disk_probe_dskio.py), [`disk_probe_fwrite.py`](probes/disk/disk_probe_fwrite.py),
-  [`disk_probe_init.py`](probes/disk/disk_probe_init.py), [`disk_probe_write.py`](probes/disk/disk_probe_write.py).
+* **5 lean-defaulting probes are OUTSIDE the registry** — [`disk_probe_bdos.py`](../probes/disk/disk_probe_bdos.py),
+  [`disk_probe_dskio.py`](../probes/disk/disk_probe_dskio.py), [`disk_probe_fwrite.py`](../probes/disk/disk_probe_fwrite.py),
+  [`disk_probe_init.py`](../probes/disk/disk_probe_init.py), [`disk_probe_write.py`](../probes/disk/disk_probe_write.py).
   All five default to `C-BIOS_MSX1_BASIC_DISK`. They are FDC/BDOS-layer probes; no
   acceptance target runs them, and **`disk_probe_dskio.py` is run by `make probe`**
-  ([`Makefile probe`](Makefile)) with no machine argument at all.
+  ([`Makefile probe`](../Makefile)) with no machine argument at all.
 
 So "38 = the Disk-BASIC corpus" is 33 + 5-not-in-the-corpus. `make probe` is a real
 call site the plumbing has to cover; it would otherwise break under §4.
 
 ### 1.2 The coupling that bounds the slice
 
-* [`diskbasic-acceptance`](Makefile) sets **no** env var → the corpus falls through to
+* [`diskbasic-acceptance`](../Makefile) sets **no** env var → the corpus falls through to
   its lean literals. *This is the 34/34 lean gate.*
-* [`diskbasic-acceptance-repack`](Makefile) sets `ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE)`.
+* [`diskbasic-acceptance-repack`](../Makefile) sets `ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE)`.
 
 Repointing the 38 defaults at repack would make the two targets **the same test**, both
 still printing 34/34 — the lean gate would vanish with no red anywhere. Not done here.
@@ -67,7 +67,7 @@ still printing 34/34 — the lean gate would vanish with no red anywhere. Not do
 installed machine is a prerequisite. The lean machine boots `zerobas-msx1.ips`, which is
 built from `build/basic.rom`; `make -q zerobas-msx1.ips` at `1bbf6eb` returns **1
 (out of date)**. The repack side was given a real file rule for exactly this reason
-(see the `$(MAIN_ROM)` comment, [`Makefile basic-reloc`](Makefile),
+(see the `$(MAIN_ROM)` comment, [`Makefile basic-reloc`](../Makefile),
 [[ips-rebuild-after-basic-change]]); the lean side never was.
 
 **(b) …but it is not currently testing a stale build, and cannot.** Regenerating
@@ -96,7 +96,7 @@ one-word typo. A startup guard converts it to an instant, named failure.
 
 ### 1.4 🔴 A LIVE DEFECT, found by the sweep itself
 
-[`disk_probe_format.py`](probes/disk/disk_probe_format.py) declared `--machine`,
+[`disk_probe_format.py`](../probes/disk/disk_probe_format.py) declared `--machine`,
 defaulted it from `$ZEROBAS_BASIC_MACHINE`, called `ap.parse_args()` — **and threw the
 result away**, then booted a hardcoded literal:
 
@@ -153,7 +153,7 @@ gate**, not assumed.
 
 ### 2.2 The zerobas-side vacuity guard
 
-New `_check_machine_provenance()` in [`diskbasic_acceptance.py`](probes/disk/diskbasic_acceptance.py),
+New `_check_machine_provenance()` in [`diskbasic_acceptance.py`](../probes/disk/diskbasic_acceptance.py),
 numbered **§3.1.3–§3.1.5** to sit in the existing oracle-side guard family (§3.1.1
 registry / §3.1.2 oracle-ran / the 0-denominator guard). It runs at startup, before any
 probe boots. Three claims, each independently able to go red:
@@ -197,7 +197,7 @@ a config the tree no longer describes.
 
 ### 2.4 Doc debt fixed in passing
 
-[`tools/install-repack-machine.py@f486594:22`](tools/install-repack-machine.py) documents
+[`tools/install-repack-machine.py@f486594:22`](../tools/install-repack-machine.py) documents
 `ZEROBAS_MACHINE_MAP=…` as the way to point the runner at the repack machine. **Grep
 finds that name in exactly one place in the tree: that docstring.** The mechanism does
 not exist; the real one is `ZEROBAS_BASIC_MACHINE`. One-line correction.

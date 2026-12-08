@@ -5986,7 +5986,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       in the review itself.**
 
 - [x] **RETIRE THE LEAN 16 KB CART — ✅ DONE 2026-07-29 (S1 + S2 + S3).**
-      [`docs/spec-lean-retire-s3-gates.md`](docs/spec-lean-retire-s3-gates.md).
+      [`docs/archive/spec-lean-retire-s3-gates.md`](docs/archive/spec-lean-retire-s3-gates.md).
       **S3 deleted all 284 `IF ROM_BASE` directives** (this entry's "311" was a grep
       count including 22 comment mentions and 7 in PROVENANCE.md), the `ROM_BASE`
       symbol, and `basic/main-reloc.asm`. `basic/main.asm` is the sole entry point and
@@ -6053,7 +6053,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       has drifted up by 35), and has **~68 free bytes** of its 16384. In an
       emulator both forms are equally easy to run and the repack build is
       strictly better.
-      ✅ **S2 DONE 2026-07-29** — [`docs/spec-lean-retire-s2-switch.md`](docs/spec-lean-retire-s2-switch.md).
+      ✅ **S2 DONE 2026-07-29** — [`docs/archive/spec-lean-retire-s2-switch.md`](docs/archive/spec-lean-retire-s2-switch.md).
       **Lean is no longer built, shipped, or measured.** `zerobas-msx1.ips/.bps`
       are DELETED; the shipped BASIC is `zerobas-main-eu.ips/.bps` (user decision
       A1). `diskbasic-acceptance` IS the repack gate now (34/34) and
@@ -6081,7 +6081,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       SEPARATE item (see ROM REGION STRUCTURE REVIEW below), deliberately sequenced
       after S3 so it reads source with no `IF ROM_BASE` wrappers obscuring which
       region things are in.
-      ✅ **S1 DONE 2026-07-29** — [`docs/spec-lean-retire-s1-explicit-machine.md`](docs/spec-lean-retire-s1-explicit-machine.md).
+      ✅ **S1 DONE 2026-07-29** — [`docs/archive/spec-lean-retire-s1-explicit-machine.md`](docs/archive/spec-lean-retire-s1-explicit-machine.md).
       Both gates now NAME their machine (`LEAN_MACHINE` / `REPACK_MACHINE`) and
       assert it with `--expect-build`, so the two can no longer collapse into one
       test; all 38 probe fallbacks are GONE (the machine is mandatory); the runner
@@ -31669,7 +31669,7 @@ the phase narrative above still have somewhere to land.
       for now: these are C-BIOS *region* variants, not hardware the project
       targets, and the CF-3300 oracle plus every standing gate already run
       EU-only. Revisit if a BR/JP user turns up, or when the repack tooling is
-      next opened. Measured: [`docs/spec-lean-retire-s2-switch.md`](docs/spec-lean-retire-s2-switch.md) §2.1.
+      next opened. Measured: [`docs/archive/spec-lean-retire-s2-switch.md`](docs/archive/spec-lean-retire-s2-switch.md) §2.1.
       ✅ **RETIRED 2026-09-09 (Joost: *"yes"*).** The block had already reasoned
       its own answer — *"judged nominal for now... revisit if a BR/JP user turns
       up"* — and was waiting only for someone to say so. The coverage loss stays

@@ -167,7 +167,7 @@ def main() -> int:
     if not args.machine:
         sys.exit("no zerobas machine: pass --machine or set $ZEROBAS_BASIC_MACHINE; there is no default,\n"
                  "one would silently pick the BUILD under test "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
     rc = 0
 
     # Case 1 — native width: content + directory order.

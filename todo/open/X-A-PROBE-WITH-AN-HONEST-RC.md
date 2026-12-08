@@ -38,7 +38,7 @@
       target runs it; **3 genuinely preflight-refuse**, and for those the
       preflight's own advice ("FIX: make repack-machine") cannot help.
       🗄️ Original wording: they default to `build/basic.rom`,
-      the LEAN CART that `docs/spec-lean-retire-s1..s3` removed — the Makefile
+      the LEAN CART that `docs/archive/spec-lean-retire-s1..s3` removed — the Makefile
       says "there is no `build/basic.rom` rule any more". Run bare they REFUSE at
       preflight. A three-slice arc retired the artifact and six probes still ask
       for it. (The first count was 2: grepping `build/basic.rom` misses

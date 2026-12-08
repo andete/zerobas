@@ -34,7 +34,7 @@ from msxtest import Machine  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_cflow.rom")
@@ -103,7 +103,7 @@ def var(m, name):
     live in the contiguous chain the ARY sub-ROM tenant manages, so var_get_key
     reads back 0 for every variable a program actually set. This test used to run
     on the lean build (msxtest.Machine's rom_base defaulted to $4000) and so never
-    noticed. docs/spec-lean-retire-s3-gates.md §5, F-U.
+    noticed. docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
 
     ⚠️ AND IT TAKES A KEY, NOT A LETTER, SINCE D-FORVAR (spec-basic-forvar.md).
     This was `var_get`, a single-letter shim that upcased its argument and asked

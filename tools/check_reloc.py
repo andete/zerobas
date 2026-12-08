@@ -7,7 +7,7 @@
 The image (basic/main.asm, org $2781) spans $2781-$7FFF, with the string engine
 and its keyword table in the reclaimed low region $2781-$3FFF (string-engine arc,
 spec §5b). Until 2026-07-29 a second, page-1-only "lean" build existed that could
-not fit them; it is retired (docs/spec-lean-retire-s3-gates.md), along with this
+not fit them; it is retired (docs/archive/spec-lean-retire-s3-gates.md), along with this
 file's 4th check, which pinned that build to a frozen baseline.
 
 The original WS-2/S3 gate asserted the reloc page-1 body was byte-identical to the
@@ -39,7 +39,7 @@ runs from the same `make basic-reloc` recipe, immediately after this one, so all
 four walls print together.
 
 REMOVED 2026-07-29 (RETIRE THE LEAN 16 KB CART, S2 --
-docs/spec-lean-retire-s2-switch.md): a 4th check pinned the lean 16 KB basic.rom
+docs/archive/spec-lean-retire-s2-switch.md): a 4th check pinned the lean 16 KB basic.rom
 to a frozen LEAN_SHA256 baseline, proving the co-maintained lean build never
 drifted. zerobas no longer builds or ships lean; a build that would be CHERRY-
 PICKED on demand from the finished tree needs no anti-drift proof, because it is

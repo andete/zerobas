@@ -40,7 +40,7 @@ from msxtest import Machine  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_stmt.rom")
@@ -100,7 +100,7 @@ def var(m, name):
     # LEAN build's int-only store. On the shipped image scalars live in the
     # contiguous chain the ARY sub-ROM tenant manages, so var_get_key reads back 0
     # for everything a program set. This test ran on the lean build until S3
-    # (docs/spec-lean-retire-s3-gates.md §5, F-U) and so never noticed.
+    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U) and so never noticed.
     # ⚠️ AND IT TAKES A KEY, NOT A LETTER, SINCE D-FORVAR: the FOR frame carries
     # the loop variable's whole identity as [name1][name0][type] (the order
     # `LD (nn),BC` lays BC down in, so name0 is at +1). Type from DEFTBL, not

@@ -45,7 +45,7 @@ sys.path.insert(0, HERE)
 from msxtest import Machine, StackLost  # noqa: E402
 
 # The shipped image at its ORG, named here rather than defaulted -- msxtest's old
-# default was $4000, the retired lean cart's org (docs/spec-lean-retire-s3-gates.md §5).
+# default was $4000, the retired lean cart's org (docs/archive/spec-lean-retire-s3-gates.md §5).
 BASIC_BASE = 0x2781
 ROM = tp("zb_hguard.rom")
 SYM = tp("zb_hguard.sym")

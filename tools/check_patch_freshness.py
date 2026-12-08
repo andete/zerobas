@@ -48,7 +48,7 @@ loud, not silent.
 
 SKIP, NEVER PASS. Regenerating needs a C-BIOS checkout (CBIOS=<path>), and
 `patches` is deliberately NOT a prerequisite of `machines` so the build stays
-usable without one (docs/spec-lean-retire-s2-switch.md §4.4). With no checkout
+usable without one (docs/archive/spec-lean-retire-s2-switch.md §4.4). With no checkout
 this prints `GATE-SKIPPED:` and exits 0 — and `tools/run_gates.py` reads that
 sentinel and counts the unit as SKIPPED, not green. A check that silently passes
 when it cannot run is the 0/0-ALL-CONVERGED shape and is worse than nothing.

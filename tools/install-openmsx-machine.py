@@ -16,13 +16,13 @@ Slot 3 is expanded so that 3-2 holds zerobas-sub (--sub-rom): the relocated BASI
 calls sub-ROM tenants for floats, CALL FORMAT, detokenising, arrays, the string
 heap and PRINT USING. ⚠️ It is NOT optional and NOT merely a per-verb dependency --
 a machine with an empty 3-2 never reaches the prompt at all (measured,
-docs/spec-lean-retire-s2-switch.md §2.1), so --sub-rom defaults ON.
+docs/archive/spec-lean-retire-s2-switch.md §2.1), so --sub-rom defaults ON.
 
 ⚠️ EU ONLY. The repack rewrites C-BIOS's page-0 layout and is built for the EU ROM
 (tools/build_repacked_cbios.py). Until 2026-07-29 this installed a region-universal
 page-1 splice (zerobas-msx1.ips) carrying the LEAN 16 KB build, giving _BASIC machines
 for all four MSX1 C-BIOS regions; lean is retired (RETIRE THE LEAN 16 KB CART,
-docs/spec-lean-retire-s2-switch.md) and regionalising the repack is its own TODO
+docs/archive/spec-lean-retire-s2-switch.md) and regionalising the repack is its own TODO
 entry. The _TAPE machines below carry no BASIC and stay region-universal.
 
 It also writes a "<name>_TAPE" machine for EVERY stock MSX1 C-BIOS machine (all four
@@ -33,7 +33,7 @@ needs nothing but the patch.
 
 ⚠️ THESE MACHINES NO LONGER CARRY A zerobas BASIC, AND NOTHING INSERTS ONE. They used
 to be driven with `-cart build/basic.rom`, the lean 16 KB build, which is retired and
-unbuildable (docs/spec-lean-retire-s3-gates.md). The cassette corpus
+unbuildable (docs/archive/spec-lean-retire-s3-gates.md). The cassette corpus
 (probes/basic/basic_probe_cas_*.py, _tape_save, _bload_openstack) now runs on the
 REPACK machine, which bakes the merged main ROM into slot 0 and has its own
 <CassettePort/>; those probes still accept `--machine C-BIOS_MSX1_EU_TAPE` if you want
@@ -86,7 +86,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The shipped BASIC patch: the merged repack main ROM, diffed against a pristine
 # C-BIOS EU built from the pinned tag -- which is byte-identical to openMSX's own
 # bundled cbios_main_msx1_eu.rom, so this applies with no C-BIOS checkout
-# (measured, docs/spec-lean-retire-s2-switch.md §2).
+# (measured, docs/archive/spec-lean-retire-s2-switch.md §2).
 MAIN_IPS = os.path.join(REPO, "zerobas-main-eu.ips")
 TAPE_IPS = os.path.join(REPO, "tape", "zerobas-tape-msx1.ips")
 DISK_ROM = os.path.join(REPO, "build", "disk.rom")
@@ -164,7 +164,7 @@ def expand_slot3(text: str, disk_rom_abs: str = "", sub_rom_abs: str = "") -> st
     and page-1 tenants (fp_sqrt..fp_rnd, format_tenant, detok/arrays/strheap/
     printusing), and BASIC reaches into them during startup: with 3-2 empty the machine
     does not reach a prompt at all -- the screen fills with garbage (measured,
-    docs/spec-lean-retire-s2-switch.md §2.1). It is placed in 3-2 per the
+    docs/archive/spec-lean-retire-s2-switch.md §2.1). It is placed in 3-2 per the
     2026-07-11 slot-map amendment, matching tools/install-repack-machine.py.
 
     The stock block is:
@@ -328,7 +328,7 @@ def main():
                          "(default MACHINE: National_CF-3300). Uses --disk-rom's "
                          "ROM, or build/disk.rom if --disk-rom is absent.")
     # NOT opt-in, unlike --disk-rom: a _BASIC machine with an empty slot 3-2 does not
-    # boot at all -- measured, docs/spec-lean-retire-s2-switch.md §2.1. Defaulting it ON
+    # boot at all -- measured, docs/archive/spec-lean-retire-s2-switch.md §2.1. Defaulting it ON
     # means the installer cannot quietly write an unbootable release machine.
     ap.add_argument("--sub-rom", default=SUB_ROM, metavar="ROM",
                     help=f"zerobas-sub ROM for slot 3-2 (default: {SUB_ROM}). The "

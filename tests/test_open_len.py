@@ -44,7 +44,7 @@ from msxtest import Machine  # noqa: E402
 # hk_dget), and before that inlined in the lean cart's main ROM: until S3 this
 # test built basic/main.asm and read frnd_calc out of the main symbol file, which
 # worked only because msxtest.Machine's rom_base defaulted to $4000 and it was
-# therefore assembling the LEAN cart (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# therefore assembling the LEAN cart (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 # The arithmetic is the same; this loads it from the ROM that carries it, mapped
 # at $4000 as disk.rom is. FCH_ACTIVE / FCH_RECLENS / GP_* are MAIN's cells,
 # reached through the generated disk/basic-resident-abi.inc, so the symbols this

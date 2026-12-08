@@ -49,7 +49,7 @@ stub (~5-10 B) there is nothing left to take.
 GATING: this used to report a repack/lean/both column per group, because the lean
 16 KB cart was byte-frozen and a group present in BOTH builds could only be
 collapsed behind an `IF ROM_BASE < $4000`.  That build and its 284 gates are gone
-(docs/spec-lean-retire-s3-gates.md), so every group is unconditionally resident and
+(docs/archive/spec-lean-retire-s3-gates.md), so every group is unconditionally resident and
 free to collapse; the column would report `both` for everything and has been
 dropped.  What still constrains a candidate is its REGION (page 1 vs the low
 region) and whether it is shared with the sub-ROM side."""

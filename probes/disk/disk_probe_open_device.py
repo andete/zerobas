@@ -138,7 +138,7 @@ def main() -> int:
     if not args.ours_machine:
         sys.exit("no zerobas machine: pass --ours-machine or set $ZEROBAS_BASIC_MACHINE; there is no\n"
                  "default, one would silently pick the BUILD under test "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
 
     print("OPEN device channels: PRINT# routes to LPT: (printer) / CRT: (screen).")
     dsk = build_disk()

@@ -50,7 +50,7 @@ from msxtest import Machine  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_io.rom")

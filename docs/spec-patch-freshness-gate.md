@@ -66,7 +66,7 @@ uncommitted.
 
 Regenerating needs a C-BIOS checkout (`CBIOS=<path>`), and `patches` is
 deliberately **not** a prerequisite of `machines` so the build stays usable
-without one (`docs/spec-lean-retire-s2-switch.md` §4.4). That trade is right and
+without one (`docs/archive/spec-lean-retire-s2-switch.md` §4.4). That trade is right and
 this gate does not reverse it.
 
 With no checkout the check prints `GATE-SKIPPED: …` and exits 0, and

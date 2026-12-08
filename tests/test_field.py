@@ -39,7 +39,7 @@ from msxtest import Machine  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_field.rom")
@@ -92,7 +92,7 @@ def run():
         # the shipped str-engine build stores a POINTER to a heap body, and
         # pu_deref_body (str-engine.asm) is what every reader goes through. This
         # test seeded the lean shape and ran on the lean build until S3
-        # (docs/spec-lean-retire-s3-gates.md §5, F-U), so it never saw the
+        # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U), so it never saw the
         # difference. Body goes in its own buffer; the descriptor points at it.
         src = text.encode("ascii")
         m.mem[SBODY:SBODY + len(src)] = src

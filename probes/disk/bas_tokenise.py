@@ -83,7 +83,7 @@ class Tokeniser:
         # lean 16 KB cart's org. This module builds basic/main.asm to get a real
         # tokeniser for the disk corpus's .BAS fixtures, so until 2026-07-29 those
         # fixtures were crunched by the LEAN tokeniser. The base is named at the call
-        # site now (docs/spec-lean-retire-s3-gates.md §5, F-U).
+        # site now (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
         self.m = Machine(ROM_PATH, SYM_PATH, rom_base=BASIC_BASE)
 
     def crunch(self, body_text: str) -> bytes:

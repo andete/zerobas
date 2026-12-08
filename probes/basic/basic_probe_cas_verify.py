@@ -22,7 +22,7 @@ Cases (typed harness; the outcome is the ON-SCREEN message, read from VRAM):
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/spec-lean-retire-s3-gates.md); that rig is still
+C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
 selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
 in which --cart means anything.
 """
@@ -59,14 +59,14 @@ MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
 # stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/spec-lean-retire-s3-gates.md).
+# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
 # MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
 # stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
 # which a `-cart` is passed at all.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 # 🗄️ DEFAULT_CART is GONE (D-PROBEREACH3, 2026-08-31). It named
 # `build/basic.rom` -- the lean 16 KB cart retired by
-# docs/spec-lean-retire-s1..s3, for which the Makefile says there is no rule
+# docs/archive/spec-lean-retire-s1..s3, for which the Makefile says there is no rule
 # any more -- and after `--cart` stopped defaulting to it, nothing referenced
 # it. A dead constant naming a retired artifact is the same rot this slice is
 # clearing; pass `--cart` explicitly with the MACHINE_TAPE rig instead.
@@ -107,7 +107,7 @@ def run_typed_scr(cart, cas, type_cmds, cap_time=40.0, timeout=110.0):
     # unconditionally, `cart=None` reached openMSX as a literal None and `main`
     # crashed before that on `os.path.exists(None)` -- so the probe could not run
     # in its DEFAULT mode at all. Half of the S3 lean-cart retirement
-    # (docs/spec-lean-retire-s3-gates.md) landed in the prose and not in the code,
+    # (docs/archive/spec-lean-retire-s3-gates.md) landed in the prose and not in the code,
     # and nothing noticed because no `make` target runs this probe
     # (D-PROBEREACH2).
     cmd = [OMSX, "-machine", ZB_MACHINE]

@@ -1,0 +1,12 @@
+# Archive: finished-work specs
+
+The pages here record how a finished piece of work was specified, measured and signed off. They are kept as
+evidence -- source comments cite their sections for why the code is shaped as it is -- but they do not describe the
+code as it is now. For current behaviour read the reference pages: the code, `docs/concepts/`, `docs/keywords/`,
+`docs/bios/` and the other pages in `docs/`.
+
+| Page | What it records |
+|---|---|
+| [spec-lean-retire-s1-explicit-machine.md](spec-lean-retire-s1-explicit-machine.md) | The machine a probe measures is named at its call site |
+| [spec-lean-retire-s2-switch.md](spec-lean-retire-s2-switch.md) | The lean build stopped being built, shipped and measured |
+| [spec-lean-retire-s3-gates.md](spec-lean-retire-s3-gates.md) | The lean build's conditional code and cartridge corpus deleted; the unit tests' `rom_base` made explicit |

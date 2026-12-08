@@ -54,7 +54,7 @@
 ; This file used to also define `ROM_BASE equ $2812` here, because sysvars.inc and
 ; the 20 other shared basic/*.inc files it pulls in carried `IF ROM_BASE` gates that
 ; had to be evaluated on THIS side too. Those gates are gone (RETIRE THE LEAN 16 KB
-; CART S3, docs/spec-lean-retire-s3-gates.md §2.1) and nothing here reads the symbol
+; CART S3, docs/archive/spec-lean-retire-s3-gates.md §2.1) and nothing here reads the symbol
 ; any more. SUB_BUILD stays — it gates body .inc files that genuinely differ by side.
 SUB_BUILD       equ     1   ; shared body .inc files that differ by side test this
 DISK_BUILD      equ     0   ; D-FATENG: 1 only in disk.rom, where DSKIO is LOCAL

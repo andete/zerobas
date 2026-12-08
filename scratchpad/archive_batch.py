@@ -38,7 +38,7 @@ def main():
                 # QUESTION. `probes/disk/` almost all refuse in 0.1 s with "no
                 # zerobas machine: pass --machine ... there is no default, one
                 # would silently pick the BUILD under test" -- the S1 rule
-                # WORKING (docs/spec-lean-retire-s1-explicit-machine.md), not
+                # WORKING (docs/archive/spec-lean-retire-s1-explicit-machine.md), not
                 # rot. A bare run measures "does it have a default", which is
                 # deliberately no; with the env set it measures what we want:
                 # is the archived fact still re-provable?

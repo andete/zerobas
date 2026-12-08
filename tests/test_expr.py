@@ -42,7 +42,7 @@ from msxtest import Machine  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_eval.rom")
@@ -215,7 +215,7 @@ def run():
     # divisor sets FPERR=2 (basic/float-arith.asm@19e8bfd:1814, "Division by zero"), which
     # the statement driver turns into ERR 11 via check_expr_errors. ERRMARK is left
     # at 0. This test ran on the lean build until S3, because msxtest.Machine's
-    # rom_base defaulted to $4000 (docs/spec-lean-retire-s3-gates.md §5, F-U).
+    # rom_base defaulted to $4000 (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
     #
     # ⚠️ AND A PENDING FPERR POISONS THE NEXT eval. Leaving it set made Group 7's
     # VPEEK run off into FAT code and die on an invalid opcode -- which is how this

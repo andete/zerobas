@@ -149,7 +149,7 @@ def main() -> int:
     # "C-BIOS_MSX1_EU_BASIC_DISK" below — so CALL FORMAT ran on the LEAN build under
     # `make diskbasic-acceptance-repack` too, and the runner's wiring guard passed it
     # anyway because the env-var NAME appears in this source. Found 2026-07-29 by S1's
-    # fallback sweep (docs/spec-lean-retire-s1-explicit-machine.md §1.4).
+    # fallback sweep (docs/archive/spec-lean-retire-s1-explicit-machine.md §1.4).
     ap.add_argument("--machine", default=os.environ.get("ZEROBAS_BASIC_MACHINE"))
     args = ap.parse_args()
     rc = 0

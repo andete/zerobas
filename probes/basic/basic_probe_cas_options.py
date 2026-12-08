@@ -64,7 +64,7 @@ MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
 # stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/spec-lean-retire-s3-gates.md).
+# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
 # MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
 # stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
 # which a `-cart` is passed at all.

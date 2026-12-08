@@ -13,7 +13,7 @@ Two patch sets, selected by mode:
 
   page1 (default)  RETIRED 2026-07-29. Spliced the LEAN 16 KB BASIC into a stock
                    C-BIOS main ROM's page 1 -> zerobas-msx1.ips / .bps. That build and
-                   both files are gone (docs/spec-lean-retire-s2-switch.md); the mode
+                   both files are gone (docs/archive/spec-lean-retire-s2-switch.md); the mode
                    now exits with a message rather than recreating them.
 
   tape (--tape)    the cassette-BIOS patch assembled from tape/tape.asm alone (no
@@ -122,7 +122,7 @@ def resolve_stock(explicit, names) -> str | None:
 
 def build_page1(explicit_stock):
     # RETIRED 2026-07-29 (RETIRE THE LEAN 16 KB CART, S2 --
-    # docs/spec-lean-retire-s2-switch.md). This mode splices the LEAN 16 KB basic.rom
+    # docs/archive/spec-lean-retire-s2-switch.md). This mode splices the LEAN 16 KB basic.rom
     # into a stock C-BIOS page 1 and writes zerobas-msx1.ips/.bps, which are DELETED
     # from the tree. Running it would silently resurrect a retired deliverable at its
     # old tracked path, where `git status` makes it look like a legitimate rebuild --
@@ -130,7 +130,7 @@ def build_page1(explicit_stock):
     sys.exit(
         "error: the page-1 (lean) patch mode is RETIRED.\n"
         "       It writes zerobas-msx1.ips/.bps from the lean 16 KB build, which zerobas\n"
-        "       no longer builds or ships (docs/spec-lean-retire-s2-switch.md).\n"
+        "       no longer builds or ships (docs/archive/spec-lean-retire-s2-switch.md).\n"
         "       The shipped BASIC patch is zerobas-main-eu.ips/.bps:\n"
         "           make release            # or: build_patches.py --main --cbios <checkout>\n"
         "       The cassette patch is unaffected:  build_patches.py --tape")
@@ -149,7 +149,7 @@ def build_page1(explicit_stock):
 # BASIC_ORG = $2765, spanning to $8000, since the same retirement: 22683 bytes, which
 # pad_rom now answers with `exceeds target 16384`. Dead code does not rot quietly; it
 # rots into a call that takes the build down the first time anything reaches it.
-# The retired mode itself is documented in docs/spec-lean-retire-s2-switch.md.
+# The retired mode itself is documented in docs/archive/spec-lean-retire-s2-switch.md.
 
 
 def build_tape(explicit_stock, out_dir=None):

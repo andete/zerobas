@@ -223,7 +223,7 @@ def main() -> int:
     if not args.ours_machine:
         sys.exit("no zerobas machine: pass --ours-machine or set $ZEROBAS_BASIC_MACHINE; there is no\n"
                  "default, one would silently pick the BUILD under test "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
 
     print("BSAVE/BLOAD option-parse hygiene: a malformed flag must be rejected "
           "(our `load error`), never silently perform the op. OURS-ONLY behavioural.")

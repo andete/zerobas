@@ -2663,7 +2663,7 @@ both are gone. `docs/spec-basic-filechan-alloc.md`:
   $4000`, because the lean 16 KB cart kept the old static `[state][buffer]`
   table at `FCH_CTX = $EA00` with `FCH_CEIL = 2` and its byte-identity was a
   build gate. **That cart is retired** and there is now one build
-  ([`docs/spec-lean-retire-s3-gates.md`](../docs/spec-lean-retire-s3-gates.md));
+  ([`docs/archive/spec-lean-retire-s3-gates.md`](../docs/archive/spec-lean-retire-s3-gates.md));
   the dynamic table above is simply what ships. Nothing here constrains new
   channel-table work.
 
@@ -4259,7 +4259,7 @@ symbol: `$2812` for the relocated slot-0 image that ships, and `$4000` for a
 `IF ROM_BASE` directives across `basic/` and `sub/` chose between them.
 
 Step 3 of RETIRE THE LEAN 16 KB CART
-([`docs/spec-lean-retire-s3-gates.md`](../docs/spec-lean-retire-s3-gates.md))
+([`docs/archive/spec-lean-retire-s3-gates.md`](../docs/archive/spec-lean-retire-s3-gates.md))
 constant-folded every one of those gates at `ROM_BASE = $2812`, deleted the
 symbol and the `basic/main-reloc.asm` wrapper, and renamed the surviving org
 constant to `BASIC_ORG`. `basic/main.asm` is now the sole entry point.

@@ -241,7 +241,7 @@ def main():
     if not OUR_MACHINE:
         sys.exit("no zerobas machine: set $ZEROBAS_BASIC_MACHINE; there is no default,\n"
                  "one would silently pick the BUILD under test "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
     ap = argparse.ArgumentParser()
     ap.add_argument("--dos-disk", default=DEFAULT_DOS)
     ap.add_argument("--case", choices=list(CASES) + ["all"], default="all")

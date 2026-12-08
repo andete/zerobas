@@ -28,7 +28,7 @@ VACUITY GUARDS (the BDOS-gate lesson — a gate that can't go red is not a gate)
      ran (the reference machine name appears in the probe's report); if it doesn't,
      the cell FAILS as VACUOUS even on exit 0.
   Guards 1+2 protect the ORACLE side. Guards 3-5 are the ZEROBAS-side analogue
-  (docs/spec-lean-retire-s1-explicit-machine.md): the machine must RESOLVE, must be
+  (docs/archive/spec-lean-retire-s1-explicit-machine.md): the machine must RESOLVE, must be
   a zerobas machine at all, and must be the BUILD THE CALLER INTENDED (--expect-build).
   Guard 5 is what keeps `diskbasic-acceptance` and `-repack` from silently becoming
   the same test: point both at one machine and one of them dies instead of both
@@ -175,7 +175,7 @@ def _check_machine_wiring() -> None:
 # references, so the config alone says which BUILD the machine runs.
 #
 # ⚠️ LEAN_MARK IS DELIBERATELY KEPT after the lean build's retirement (S2,
-# docs/spec-lean-retire-s2-switch.md). Nothing passes --expect-build lean any more, and
+# docs/archive/spec-lean-retire-s2-switch.md). Nothing passes --expect-build lean any more, and
 # zerobas-msx1.ips is deleted from the tree -- but any dev box that ran `make machines`
 # before 2026-07-29 still has *_BASIC_DISK configs naming it. Dropping the lean branch
 # would reclassify those as "unknown" and lose the one thing worth saying about them:
@@ -246,7 +246,7 @@ def _check_machine_provenance(machine: str, expect: str) -> None:
                  + "\nRebuild them (`make all` / `make repack-machine`) (guard §3.1.4).")
 
     if kind != expect:
-        extra = ("\nThe LEAN build is RETIRED (docs/spec-lean-retire-s2-switch.md) — this "
+        extra = ("\nThe LEAN build is RETIRED (docs/archive/spec-lean-retire-s2-switch.md) — this "
                  "is a stale machine from a `make machines` run before 2026-07-29. "
                  "Re-run `make machines`." if kind == "lean" else
                  "\nThe lean and repack gates must not collapse into the same test — one "
@@ -320,7 +320,7 @@ def main() -> int:
         sys.exit("no zerobas machine selected: pass --machine or set "
                  "$ZEROBAS_BASIC_MACHINE. There is deliberately no default — a "
                  "hardcoded one silently decides which BUILD this gate measures "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
     if not args.expect_build:
         sys.exit(f"--expect-build is required: state whether {args.machine!r} is the "
                  f"'lean' or the 'repack' build, so the two gates cannot silently "

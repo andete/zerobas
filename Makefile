@@ -18,12 +18,12 @@
 # (CBIOS=<path>); `make release` does that, and is the maintainer's step before
 # committing the pair. APPLYING it needs no checkout at all -- the pristine ROM the
 # patch is diffed against is byte-identical to openMSX's own bundled
-# cbios_main_msx1_eu.rom (measured, docs/spec-lean-retire-s2-switch.md §2), so a user
+# cbios_main_msx1_eu.rom (measured, docs/archive/spec-lean-retire-s2-switch.md §2), so a user
 # with openMSX can install straight from the tracked patch.
 #
 # Until 2026-07-29 the shipped BASIC was zerobas-msx1.ips/.bps, a page-1 splice
 # carrying the LEAN 16 KB build. That build is retired (RETIRE THE LEAN 16 KB CART,
-# docs/spec-lean-retire-s2-switch.md): it was not a smaller build of the same BASIC but
+# docs/archive/spec-lean-retire-s2-switch.md): it was not a smaller build of the same BASIC but
 # one missing seven source files -- no strings, no INPUT, no floats, no arrays, no error
 # codes, no KEY traps. Cost of the switch: the repack rewrites C-BIOS's page-0 layout and
 # is EU-ONLY, where the lean splice was region-universal (see TODO: regionalise).
@@ -274,7 +274,7 @@ $(BUILD):
 
 # NOTE: there is no `build/basic.rom` rule any more. It built the lean 16 KB
 # page-1-only cartridge, retired in full on 2026-07-29 (RETIRE THE LEAN 16 KB
-# CART, docs/spec-lean-retire-s3-gates.md) together with the 284 `IF ROM_BASE`
+# CART, docs/archive/spec-lean-retire-s3-gates.md) together with the 284 `IF ROM_BASE`
 # gates that selected it. $(SRC) now assembles the one $2781-based image.
 
 $(DISK_ROM): $(DISK_SRC) $(DISK_PARTS) disk/basic-resident-abi.inc | $(BUILD)
@@ -779,7 +779,7 @@ repack-boot: repack-main $(SUB_ROM)
 # --- RETIRED: the slot-0 page-1 BASIC patch (lean build/basic.rom into stock C-BIOS) ---
 # zerobas-msx1.ips/.bps were the shipped BASIC deliverable until 2026-07-29. They carried
 # the LEAN 16 KB build, which is retired (RETIRE THE LEAN 16 KB CART, S2 --
-# docs/spec-lean-retire-s2-switch.md); the shipped pair is now $(MAIN_PATCHES), the merged
+# docs/archive/spec-lean-retire-s2-switch.md); the shipped pair is now $(MAIN_PATCHES), the merged
 # repack main ROM. Both files are deleted from the tree. If a lean build is ever wanted
 # again it gets CHERRY-PICKED from the finished zerobas build rather than co-maintained
 # here (user direction, 2026-07-29), so there is nothing to keep alive.
@@ -795,7 +795,7 @@ zerobas-main-eu.bps: $(MAIN_ROM)
 
 # Regenerate the tracked shipped pair from source. The maintainer's step before
 # committing a basic/ change -- NOT a prerequisite of `machines`, which must stay
-# usable without a C-BIOS checkout (docs/spec-lean-retire-s2-switch.md §4.4).
+# usable without a C-BIOS checkout (docs/archive/spec-lean-retire-s2-switch.md §4.4).
 release: all $(MAIN_PATCHES)
 
 patches: $(MAIN_PATCHES)
@@ -833,7 +833,7 @@ tape-patches: $(TAPE_PATCHES)
 # ⚠️ DELIBERATELY NOT a prerequisite on $(MAIN_PATCHES): that would drag in $(MAIN_ROM),
 # and with it CBIOS=<checkout> -- destroying the property that makes the repack pair
 # shippable at all, that APPLYING it needs no C-BIOS checkout
-# (docs/spec-lean-retire-s2-switch.md §2, §4.4 refinement 2). The installer instead dies
+# (docs/archive/spec-lean-retire-s2-switch.md §2, §4.4 refinement 2). The installer instead dies
 # loudly if the tracked patch is absent. Regenerating it is `make release`.
 # The gates' freshness is covered separately, by $(MAIN_ROM)'s real file rule via
 # `repack-machine` ([[ips-rebuild-after-basic-change]]) -- `machines` is the
@@ -903,12 +903,12 @@ coverage:
 # machines (`make machines-oracle`) plus YOUR own reference ROMs (VG-8020,
 # CF-3300) — those are never shipped. `probe` smoke-runs one probe per component.
 # Both zerobas-side probes name their machine here rather than defaulting to one: no probe
-# picks the build under test any more (docs/spec-lean-retire-s1-explicit-machine.md).
+# picks the build under test any more (docs/archive/spec-lean-retire-s1-explicit-machine.md).
 #
 # ⚠️ basic_probe_print.py used to run zerobas as `--cart build/basic.rom` on the SAME
 # Philips VG-8020 as the reference, so the two sides differed only in the inserted
 # cartridge. The repack build is a slot-0 32 KB main ROM, not a cartridge, so retiring
-# lean (S2, docs/spec-lean-retire-s2-switch.md) makes this a machine-to-machine
+# lean (S2, docs/archive/spec-lean-retire-s2-switch.md) makes this a machine-to-machine
 # comparison -- C-BIOS + TMS9929A vs the VG-8020 -- which is the same footing the other
 # 61 probes in probes/basic/ already stand on, but IS a real reduction in control. This
 # is a smoke target; the verb's locked coverage lives in tests/ and the acceptance gates.
@@ -987,13 +987,13 @@ fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
 # `make diskbasic-acceptance ONLY=FIELD`. See disk/docs/diskbasic-acceptance-spec.md.
 #
 # ⚠️ THE MACHINE IS NAMED HERE, NOT IN THE PROBES (S1 of RETIRE THE LEAN 16 KB CART,
-# docs/spec-lean-retire-s1-explicit-machine.md). This target used to set NO env var and
+# docs/archive/spec-lean-retire-s1-explicit-machine.md). This target used to set NO env var and
 # ride 33 probes' hardcoded lean literals — so what it measured was decided by 33 files
 # rather than by the caller. Now the gate states its subject, and --expect-build makes
 # the runner REFUSE to run if the named machine is not that build.
 #
 # ⚠️ THIS GATE MEASURES THE REPACK BUILD since 2026-07-29 (S2 of RETIRE THE LEAN 16 KB
-# CART, docs/spec-lean-retire-s2-switch.md). It used to run the SAME 34-probe corpus on
+# CART, docs/archive/spec-lean-retire-s2-switch.md). It used to run the SAME 34-probe corpus on
 # the lean 16 KB basic.rom, with `diskbasic-acceptance-repack` as its repack twin; zerobas
 # no longer builds or ships lean, so the twin IS the gate now and the lean column is gone.
 # No coverage was lost -- all 34 already passed on repack (S1 §5). The alias below keeps

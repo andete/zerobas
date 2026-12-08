@@ -34,7 +34,7 @@ from msxtest import Machine, carry  # noqa: E402
 # The image under test is loaded at its ORG. Named here rather than
 # defaulted: msxtest.Machine's old default was $4000, the retired lean
 # cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_vars.rom")
@@ -68,7 +68,7 @@ def run():
     # manages (arrays slice-4c), and a value is a 3-byte [len][ptr] descriptor
     # pointing at a heap body -- NOT [len][bytes] inline. The test ran on the
     # lean build until S3 because msxtest.Machine's rom_base defaulted to $4000
-    # (docs/spec-lean-retire-s3-gates.md §5, F-U).
+    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
     STRMAX   = s["STRMAX"]     # 255 on the shipped build (was 32 in the pool)
     STRSCR   = s["STRSCR"]     # scratch BODY buffer for literals
     RVDESC   = s["RVDESC"]     # the [len][ptr] descriptor that wraps STRSCR

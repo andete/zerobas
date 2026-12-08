@@ -51,7 +51,7 @@ OMSX_RUN = os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__fil
 # ⚠️ zerobas now runs on the REPACK machine, which carries the merged main ROM in
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
-# (RETIRE THE LEAN 16 KB CART S3, docs/spec-lean-retire-s3-gates.md).
+# (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
 MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
 T = 0xD000  # POKE target, free RAM
 

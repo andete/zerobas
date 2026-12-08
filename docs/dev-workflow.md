@@ -450,7 +450,7 @@ Other regression probes (same shape, all on the repack machine — run
 `basic_probe_strvar.py`, `basic_probe_cas_verbs.py`. The stored-program control-flow
 and DATA/READ rows moved to `tests/test_control_flow.py`, which runs against the
 shipped image with no emulator (RETIRE THE LEAN 16 KB CART S3,
-[`spec-lean-retire-s3-gates.md`](spec-lean-retire-s3-gates.md)).
+[`archive/spec-lean-retire-s3-gates.md`](archive/spec-lean-retire-s3-gates.md)).
 
 ### omsx_run.py — the headless driver
 

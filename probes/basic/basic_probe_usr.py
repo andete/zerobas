@@ -111,7 +111,7 @@ REF_MACHINE = "Philips_VG_8020"   # real built-in MSX-BASIC
 # ⚠️ zerobas now runs on the REPACK machine, which carries the merged main ROM in
 # slot 0 -- there is no cartridge to insert. It used to be C-BIOS_MSX1 (or the
 # VG-8020) with the retired lean 16 KB cart in a slot; that build is gone
-# (RETIRE THE LEAN 16 KB CART S3, docs/spec-lean-retire-s3-gates.md).
+# (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
 ZB_MACHINE   = "C-BIOS_MSX1_EU_REPACK_DISK"
 
 # Stub and snapshot addresses (free page-3 RAM; same $D000 region as cont.py)

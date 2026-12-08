@@ -50,7 +50,7 @@ from test_wrblk_body_e2e import Disk, build, n83  # noqa: E402
 from msxtest import Machine  # noqa: E402
 
 # The disk ROM is a slot-3-1 page-1 image. Named at the call site, never
-# defaulted (docs/spec-lean-retire-s3-gates.md §5, F-U).
+# defaulted (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 DISK_BASE = 0x4000
 
 ROM = tp("zb_wrblk_e2e_ut.rom")     # same build as test_wrblk_body_e2e.py (shared)

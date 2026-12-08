@@ -29,7 +29,7 @@ cal_getbyte/cal_refill, cas_wbyte/cas_flush_block — so the tests prove the *wi
 Typed harness on the repack machine (C-BIOS_MSX1_EU_REPACK_DISK), which carries
 the merged main ROM in slot 0 and its own <CassettePort/>, so no cartridge is
 inserted. Until 2026-07-29 this ran the retired lean 16 KB cart as a `-cart` on
-C-BIOS_MSX1_EU_TAPE (docs/spec-lean-retire-s3-gates.md); that rig is still
+C-BIOS_MSX1_EU_TAPE (docs/archive/spec-lean-retire-s3-gates.md); that rig is still
 selectable with --machine C-BIOS_MSX1_EU_TAPE + --cart, and is the only mode
 in which --cart means anything.
 """
@@ -68,7 +68,7 @@ MACHINE_TAPE = "C-BIOS_MSX1_EU_TAPE"
 # The zerobas side runs on the REPACK machine, which carries the merged main ROM
 # in slot 0 and ships its own <CassettePort/>. It used to be MACHINE_TAPE below --
 # stock C-BIOS plus the tape patch -- with the retired lean 16 KB cart inserted as
-# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/spec-lean-retire-s3-gates.md).
+# a cartridge (RETIRE THE LEAN 16 KB CART S3, docs/archive/spec-lean-retire-s3-gates.md).
 # MACHINE_TAPE is kept because it is still a real rig: stock BIOS + open cassette
 # stack, selectable via --machine / ZEROBAS_BASIC_MACHINE, and the only mode in
 # which a `-cart` is passed at all.

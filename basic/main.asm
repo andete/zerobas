@@ -35,7 +35,7 @@
 ; IFNDEF-overridable symbol with a second setting ($4000) that selected a 16 KB
 ; page-1-only "lean" cartridge — a BASIC missing seven source files. That build is
 ; retired and its 284 `IF ROM_BASE` gates are gone (RETIRE THE LEAN 16 KB CART S3,
-; docs/spec-lean-retire-s3-gates.md). Renamed so no reader takes it for a variant
+; docs/archive/spec-lean-retire-s3-gates.md). Renamed so no reader takes it for a variant
 ; selector: there is one image, and this is where it starts.
 ;
 ; Defined BEFORE sysvars.inc, which sites the string-engine RAM layout (STRMAX /

@@ -75,7 +75,7 @@ def run_line(zb, line, base=6.0, tail=8.0):
     comparison -- both sides are then the identical VG-8020 and differ only in the
     cartridge -- but it only exists for the LEAN 16 KB build, which is a cartridge. The
     repack build is a slot-0 32 KB main ROM, so it can only be compared machine-to-machine
-    (S2 of RETIRE THE LEAN 16 KB CART, docs/spec-lean-retire-s2-switch.md)."""
+    (S2 of RETIRE THE LEAN 16 KB CART, docs/archive/spec-lean-retire-s2-switch.md)."""
     out_fd, out_path = tempfile.mkstemp(suffix=".txt", prefix="print_cap_")
     os.close(out_fd)
     machine = zb[1] if zb and zb[0] == "machine" else MACHINE
@@ -222,7 +222,7 @@ def main() -> int:
     # build, zerobas wraps the third zone exactly as the reference does, and the stale
     # note printed "divergence present as documented: NO (re-check)" -- a readout still
     # describing a build the project had stopped shipping. Promoted to a real assertion
-    # here (S2, docs/spec-lean-retire-s2-switch.md): a converged row should be GATED,
+    # here (S2, docs/archive/spec-lean-retire-s2-switch.md): a converged row should be GATED,
     # not narrated. Running the retired lean cart via --cart will now go red on this
     # row, correctly -- that build really does diverge.
     wrap_line = "print 1,2,3"

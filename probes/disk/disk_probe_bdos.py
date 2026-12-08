@@ -450,7 +450,7 @@ def main() -> int:
     if not args.our_machine:
         sys.exit("no zerobas machine: pass --our-machine or set $ZEROBAS_BASIC_MACHINE; there is no default,\n"
                  "one would silently pick the BUILD under test "
-                 "(docs/spec-lean-retire-s1-explicit-machine.md).")
+                 "(docs/archive/spec-lean-retire-s1-explicit-machine.md).")
 
     work = "/tmp/zerobas_bdos_dos.dsk"
     build_dos_disk(args.dos_disk, work)

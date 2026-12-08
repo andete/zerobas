@@ -49,7 +49,7 @@ that is not any `ex_*` label is reported rather than silently accepted.
 This used to run TWICE, once per build, because D-KW-2 changed SHARED code and
 so moved the frozen lean 16 KB cart too. That build is retired along with the
 `IF ROM_BASE` gates that selected it (RETIRE THE LEAN 16 KB CART S3,
-docs/spec-lean-retire-s3-gates.md), so there is one image and one column, and
+docs/archive/spec-lean-retire-s3-gates.md), so there is one image and one column, and
 EXPECTED no longer carries a per-entry guard field.
 
 Oracle: the dispatch contract itself — a handler's `in:` is HL = the statement
@@ -315,7 +315,7 @@ def check_build(src_name, tag, rom_base):
     # Until 2026-07-29 each entry carried a third field naming the `IF ROM_BASE
     # < $4000` guard it sat under, and this loop ran TWICE — once per build —
     # dropping the guarded entries from the lean column. The lean build and its
-    # gates are retired (docs/spec-lean-retire-s3-gates.md), so every entry is
+    # gates are retired (docs/archive/spec-lean-retire-s3-gates.md), so every entry is
     # unconditionally resident and the whole table is expected in the one build.
     want = {tokval(tname): (tname, hname) for tname, hname in EXPECTED}
     got = {t: a for t, a in table}
