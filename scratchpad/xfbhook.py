@@ -18,7 +18,7 @@ HOOKS = [("DSKF", 0xFE12), ("MKI", 0xFE30), ("MKS", 0xFE35), ("MKD", 0xFE3A), ("
          ("FIELD", 0xFE2B), ("DSKO", 0xFDEF), ("DSKI", 0xFE17), ("COPY", 0xFE08), ("ERRP", 0xFEFD), ("FORM", 0xFFAC),
          ("SYST", 0xFDF4), ("CHOUT", 0xFE85), ("CHCLOSE", 0xFE62), ("DGET", 0xFE80), ("CHIN", 0xFE8A),
          ("PHYD", 0xFFA7), ("RUNC", 0xFECB), ("FOPEN", 0xFE5D),
-         # the CF-3300's other claims (docs/spec-basic-nodisk.md 5.2.2, names from the MSX2 TH table)
+         # the CF-3300's other claims (docs/archive/spec-basic-nodisk.md 5.2.2, names from the MSX2 TH table)
          ("GETP", 0xFE4E), ("NOFO", 0xFE58), ("BINS", 0xFE71), ("BINL", 0xFE76), ("LOC", 0xFE99), ("LOF", 0xFE9E),
          ("EOF", 0xFEA3), ("BAKU", 0xFEAD), ("PARD", 0xFEB2), ("NODE", 0xFEB7)]
 LOG, CNT, REC = 0xA000, 0x9FFF, 0x9FE0   # 64 records x 32 B; the count; the scratch record (15 B) -- below both hosts' strings and stack, above a typed-lines-only program (2026-12-03: $D000 was zerobas RAM)

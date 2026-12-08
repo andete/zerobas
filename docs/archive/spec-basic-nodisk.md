@@ -1,5 +1,7 @@
 # D-NODISK — the diskless build target, and what it measures
 
+> Archived: the history of the diskless target and of moving the disk verbs behind hooks. The current design is [disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md).
+
 **Status:** target and gate shipped 2026-09-03; **8 divergences pinned, not
 fixed.** **Gate:** `make nodisk-acceptance`
 (`probes/basic/basic_probe_nodisk.py`). **Probe that found it:**

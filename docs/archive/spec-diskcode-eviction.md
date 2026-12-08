@@ -50,7 +50,7 @@ whole of it. §9's obligation becomes a CONSEQUENCE of the architecture rather
 than a thing each slice must remember.
 ⚠️ **WHAT STAYS IN MAIN ON A DISKLESS MACHINE IS THE HOOK STUB ITSELF.** The
 reference's diskless main ROM still crunches `MKS$` and answers ERR 5
-(docs/spec-basic-nodisk.md §1), so ~10 B per verb of `ld hl,H_x` +
+(docs/archive/spec-basic-nodisk.md §1), so ~10 B per verb of `ld hl,H_x` +
 `call chan_gate` is FAITHFUL main-ROM BASIC. "No disk code" means no disk
 IMPLEMENTATION; it has never meant no disk SURFACE.
 
@@ -1216,14 +1216,14 @@ program (§6.6i) — it fails in the directory search. Step 9 moves the tokenise
 DATA loop, which runs only after a successful open. Every candidate whose public
 name belongs to the data phase therefore reads "unchanged" for a reason that has
 nothing to do with whether it is LOAD's: `$FE80`, `$FE85`, `$FE8A`, `$FE99`,
-`$FE9E`, `$FEA3`, `$FEAD` (`docs/spec-basic-nodisk.md`). **Seven of the eighteen
+`$FE9E`, `$FEA3`, `$FEAD` (`docs/archive/spec-basic-nodisk.md`). **Seven of the eighteen
 rows are uninformative, and they are the seven nearest the subject.**
 ⚠️ Smaller, same family: `$FEBC` never entered the candidate list because the
 census requires the `F7 … C9` idiom (`scratchpad/hookid_load.py`), and
-`docs/spec-basic-nodisk.md` flags that cell as an unexplained loose end.
+`docs/archive/spec-basic-nodisk.md` flags that cell as an unexplained loose end.
 
 🟢 **(3) AND LOAD IS NOT AN ANOMALY, WHICH CHANGES THE QUESTION.** The CF-3300
-leaves `H.MERG`, `H.SAVE` and `H.LOPD` UNCLAIMED (`docs/spec-basic-nodisk.md`).
+leaves `H.MERG`, `H.SAVE` and `H.LOPD` UNCLAIMED (`docs/archive/spec-basic-nodisk.md`).
 No per-verb cell for the program-file verbs is the reference's PATTERN, not a
 quirk of `LOAD` — so steps 10, 11 and 12 meet the same wall, and §6.6k's "step 10
 is blocked the same way" is the second instance of a rule rather than a
@@ -1377,7 +1377,7 @@ below does not depend on it.
 
 🔴 **(3) AND THE NAME SAYS WHY THE IDENTIFICATION WAS NEVER SAFE.** `$FE5D` is
 **`H.NULO`**, which C-BIOS's public hook table documents as *"called for an
-operation for file-buffer 0, in DISKBASIC"* — and `docs/spec-basic-nodisk.md`
+operation for file-buffer 0, in DISKBASIC"* — and `docs/archive/spec-basic-nodisk.md`
 ALREADY carried that name. It is a shared SUBSYSTEM cell, not a verb entry.
 `LOAD`, `OPEN` and `MERGE` all operate on file buffer 0, so un-claiming it
 disturbs all three — which is exactly the reading D-CHANHOOK and §6.6j took as

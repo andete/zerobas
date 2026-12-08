@@ -283,7 +283,7 @@ disk_banner:
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
 ; --- hk_mkfloat: MKS$/MKD$'s conversion, run in the disk ROM -----------------
-; (docs/spec-basic-nodisk.md §13)
+; (disk/docs/disk-code-home.md §2: how disk code reaches main)
 ;
 ; This is a page-1 ROM: while it is mapped at $4000-$7FFF, page 0 still holds slot 0, so main's low region is callable
 ; by absolute address. The addresses come from disk/basic-resident-abi.inc, generated per build from
@@ -323,7 +323,7 @@ hkm_copy:
                 jp      hkcv_ldir           ; ldir / scf / ret (hkcv_float's tail)
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
-; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/disk-code-home.md §3 for the slice.
+; disk/docs/disk-code-home.md §2 for the hook, §3 for the slice.
 ;
 ; The thinnest handler in the ROM: FIELD is a parse, a channel classify and a write into each variable's own descriptor,
 ; none of it disk work, so what moves here is the decision to run, not a body. It is here because main gating on
@@ -341,7 +341,7 @@ hkm_copy:
 ; hand-mirrored in this ROM.
 
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
-; docs/spec-basic-nodisk.md §9 for the hook; the drive bound below is measured on the CF-3300.
+; disk/docs/disk-code-home.md §2 for the hook; the drive bound below is measured on the CF-3300.
 ;
 ;   in   DAC+2        = the drive, VALTYP 2 -- MS-BASIC's convention on any BASIC
 ;   out  DAC+2        = the free cluster count, DAC+0..1 = 0, VALTYP 2, back into BASIC's evaluator (hk_fn_exit);
@@ -380,7 +380,7 @@ hk_dskf:
                 jp      hk_fn_exit
 
 ; --- hk_cv: CVI/CVS/CVD's conversion, run in the disk ROM ------------------
-; docs/spec-basic-nodisk.md §9 establishes these three as the disk ROM's verbs; §13 is the ABI hk_mkfloat above follows.
+; disk/docs/disk-code-home.md §3 places these three in the disk ROM; §2 is the route to main hk_mkfloat above follows.
 ; MKS$/MKD$ emit exactly what the variable store holds (docs/spec-basic-faczero.md §0, byte-identical on all three
 ; machines), so the packed bytes are the value and the inverse is a copy, not an algorithm. This inverts hk_mkfloat; it
 ; lives here so that a foreign disk ROM that claims H_CVI and computes the answer does not have it overwritten by
@@ -417,7 +417,7 @@ hk_cv:
                 ret
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
-; Table-driven (hook_tab below). docs/spec-basic-nodisk.md §9. Clobbers A, BC, DE, HL.
+; Table-driven (hook_tab below). disk/docs/disk-code-home.md §2. Clobbers A, BC, DE, HL.
 ; --- hk_errp: print the disk error codes this ROM hosts ---------------------
 ; Layout source: MSX2 Technical Handbook §2 (the hook table: H.ERRP $FEFD is the error-print hook a disk ROM claims; CALLF
 ; stub layout as install_hook) and the BIOS entry list (CHPUT $00A2). Texts: black-box CF-3300 (`ERROR 66/68/69/70` in a

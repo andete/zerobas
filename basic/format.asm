@@ -95,7 +95,7 @@ fmt_menu:
                 ; hk_format), behind H_FORM $FFAC: H.FORM in the MSX2 TH hook table,
                 ; the cell the published BIOS FORMAT entry ($0147) goes through, and
                 ; one of the 35 cells the CF-3300's disk ROM claims
-                ; (docs/spec-basic-nodisk.md §5.2). A diskless machine never reaches
+                ; (docs/archive/spec-basic-nodisk.md §5.2). A diskless machine never reaches
                 ; the cell (DISKSLOT_OK is 0 there).
                 ; chan_gate_bare, not chan_gate: FORMAT stages no channel sector
                 ; and the format rewrites the whole medium anyway. No live

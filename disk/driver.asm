@@ -211,7 +211,7 @@ k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
-; slots of the CF-3300 (scratchpad/hookdiff_probe.py, docs/spec-basic-nodisk.md §5.2).
+; slots of the CF-3300 (scratchpad/hookdiff_probe.py, docs/archive/spec-basic-nodisk.md §5.2).
 ; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM
 ; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
 install_hook:

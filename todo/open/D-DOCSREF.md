@@ -11,8 +11,8 @@
       repointed, the relative links inside them fixed, the broken-link count of every touched page unchanged,
       the ROMs byte-identical. The current fact they carried for the unit tests -- `rom_base` has no default --
       is now in tests/README.md, whose first example had omitted it (it would raise a TypeError). Next, by
-      citation count: docs/spec-basic-mathpack-slice2.md, docs/archive/spec-diskcode-eviction.md (disk/docs),
-      docs/spec-basic-nodisk.md. Found on the way: about 3,300 relative links in docs/TODO-done.md are written
+      citation count: docs/spec-basic-mathpack-slice2.md, docs/spec-diskcode-eviction.md (disk/docs),
+      docs/archive/spec-basic-nodisk.md. Found on the way: about 3,300 relative links in docs/TODO-done.md are written
       from the repository root and resolve from nowhere.
       ⏸️ 2026-12-08: the next three are not history pages. Code cites them by section (mathpack-slice2 §11-§15,
       diskcode-eviction §6.2-§6.6, nodisk §5 / §9 / §13), and those sections hold the current contracts. So each
@@ -38,3 +38,7 @@
         memory; tests/msxtest.py's buffer-pointer seeding was dead (DBUF_PTR is gone) and is removed. Broken-link
         counts unchanged, ROMs byte-identical.
         Next by citation count: docs/spec-basic-nodisk.md.
+      📝 Slice 4 (2026-12-08): docs/spec-basic-nodisk.md archived whole. Its current facts (the hooks, the verbs in
+        disk.rom, the routes to main) are disk/docs/disk-code-home.md's now, and the code citing them points there;
+        the CF-3300's 35-cell hook census stays in the archive as evidence (§5.2). No new page.
+        Next by code citations: docs/spec-basic-trapsvc.md (30), docs/spec-traps-t3-key.md (24), docs/spec-basic-float-core.md (22).

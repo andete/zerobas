@@ -261,7 +261,7 @@ str_mkf:
                 ; from FAC over STRSCR+1..) before it returns. It must sit before the
                 ; width compare below, since the compare's flags feed the `jr`s.
                 ld      (STRSCR+1),de       ; MKI$'s packed form IS the raw integer
-                ; The three verbs belong to the disk ROM (docs/spec-basic-nodisk.md §9).
+                ; The three verbs belong to the disk ROM (disk/docs/disk-code-home.md §3).
                 ; Their keyword-table entries are faithfully ours (a diskless VG-8020
                 ; crunches MKI$ to `FF AE`), but the implementation is reached through
                 ; a hook each. Claimed -> CF=1; unclaimed -> C-BIOS's `ret` leaves CF as

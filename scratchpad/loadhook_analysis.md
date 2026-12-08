@@ -15,7 +15,7 @@ of the reference ROM; hook cells are read for slot and idiom only
    ([spec-diskcode-eviction.md:1046-1051](../docs/archive/spec-diskcode-eviction.md#L1046)).
 2. "LOAD is the first verb measured not to have a cell" is not an anomaly: the
    reference's disk ROM leaves `H.MERG`, `H.SAVE` and `H.LOPD` **unclaimed**
-   ([docs/spec-basic-nodisk.md:211-217](../docs/spec-basic-nodisk.md#L211)) and
+   ([docs/archive/spec-basic-nodisk.md:211-217](../docs/archive/spec-basic-nodisk.md#L211)) and
    `MERGE` was measured to flip at the same `$FE5D`
    ([spec-diskbasic-hook-rearchitecture.md:410-417](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410)).
    *No per-verb cell for the program-file verbs* is the reference's pattern.
@@ -24,7 +24,7 @@ of the reference ROM; hook cells are read for slot and idiom only
    is **false**: it was identified four days earlier
    ([hook-rearchitecture:403](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L403)),
    named `H.NULO` from the public table
-   ([spec-basic-nodisk.md:188](../docs/spec-basic-nodisk.md#L188)), and cited in
+   ([spec-basic-nodisk.md:188](../docs/archive/spec-basic-nodisk.md#L188)), and cited in
    §11 itself ([:1487-1489](../docs/archive/spec-diskcode-eviction.md#L1487)).
 4. The "shared cell dispatches several verbs" hypothesis is **separable from
    "these cells are primitives, not entries"** by a hit-count experiment on
@@ -44,14 +44,14 @@ of the reference ROM; hook cells are read for slot and idiom only
 
 | fact | where |
 |---|---|
-| 35 cells carry `F7 87 lo hi C9` on the CF-3300 and `C9×5` on the VG-8020 | [spec-basic-nodisk.md:135-152](../docs/spec-basic-nodisk.md#L135) |
-| all 35 have public names (TH appendix, grade B) | [spec-basic-nodisk.md:167-192](../docs/spec-basic-nodisk.md#L167) |
+| 35 cells carry `F7 87 lo hi C9` on the CF-3300 and `C9×5` on the VG-8020 | [spec-basic-nodisk.md:135-152](../docs/archive/spec-basic-nodisk.md#L135) |
+| all 35 have public names (TH appendix, grade B) | [spec-basic-nodisk.md:167-192](../docs/archive/spec-basic-nodisk.md#L167) |
 | 17 are named in `disk/equates.inc` and claimed by our ROM | [disk/equates.inc:69-109](../disk/equates.inc#L69), [disk/kernel.asm:2218-2240](../disk/kernel.asm#L2218) |
 | candidate set = claimed − named = 18, parsed not transcribed | [scratchpad/hookid_load.py:76-119](hookid_load.py#L76) |
 | case: `LOAD"NOSUCH.BAS"`, witness = `ERR` trap, baseline 53 with a disk mounted | [hookid_load.py:65-69](hookid_load.py#L65) |
 | three controls (base / named cell flips FILES / same poke leaves LOAD) | [hookid_load.py:206-231](hookid_load.py#L206) |
 | result: `$FE5D`→51, `$FEB7`→OK, 16 others→53; round 2: both move `OPEN"NOSUCH"` identically | [spec-diskcode-eviction.md:1106-1112](../docs/archive/spec-diskcode-eviction.md#L1106) |
-| `$FE5D` = `H.NULO`, `$FEB7` = `H.NODE` (public names, labels not contracts) | [spec-basic-nodisk.md:188-191](../docs/spec-basic-nodisk.md#L188) |
+| `$FE5D` = `H.NULO`, `$FEB7` = `H.NODE` (public names, labels not contracts) | [spec-basic-nodisk.md:188-191](../docs/archive/spec-basic-nodisk.md#L188) |
 | 09-15: `OPEN` and `MERGE` both flip at `$FE5D` (70→51); `$FEB7` **gave no reading** | [hook-rearchitecture:410-437](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410) |
 
 Note the last row against §6.6j: on 09-15 `$FEB7` read *nothing* for `OPEN`
@@ -80,7 +80,7 @@ invisible: for those rows "53 = unchanged" is what the row would read whether
 the cell is LOAD's or not. By their public names at least seven candidates are
 data-phase-shaped — `$FE80 H.DGET`, `$FE85 H.FILO`, `$FE8A H.INDS`, `$FE99
 H.LOC`, `$FE9E H.LOF`, `$FEA3 H.EOF`, `$FEAD H.BAKU`
-([spec-basic-nodisk.md:189-191](../docs/spec-basic-nodisk.md#L189)) — and
+([spec-basic-nodisk.md:189-191](../docs/archive/spec-basic-nodisk.md#L189)) — and
 `$FE4E`, `$FE58`, `$FE62` are not obviously open-phase either. So of the 16
 "unchanged" rows, **at least seven are uninformative by construction**. This is
 [[a-coverage-row-whose-geometry-cannot-reach-the-case]] exactly. The honest
@@ -99,7 +99,7 @@ The census keeps a cell only if byte 0 is `F7` and byte 4 is `C9`
 ([hookid_load.py:109-110](hookid_load.py#L109)). `$FEBC` (`H.POSD`) holds
 `33 33 C3 1D 6F` on the CF-3300 — flagged as a loose end, "claimed by a
 different mechanism (a bare `JP`...) or misaligned"
-([spec-basic-nodisk.md:204-210](../docs/spec-basic-nodisk.md#L204)) — and is
+([spec-basic-nodisk.md:204-210](../docs/archive/spec-basic-nodisk.md#L204)) — and is
 therefore excluded from the 35 and from the 18. `POKE &HFEBC,201` costs one
 boot and closes it either way.
 
@@ -117,7 +117,7 @@ it is 16 boots to close and the table should say "tested", not "assumed".
 ### 2.4 🟠 A `RET`-unclaim is not "the handler is absent" for every cell
 
 The method models an unclaimed hook as a bare `RET` with flags untouched
-([spec-basic-nodisk.md:248-253](../docs/spec-basic-nodisk.md#L248)). That is
+([spec-basic-nodisk.md:248-253](../docs/archive/spec-basic-nodisk.md#L248)). That is
 the correct model of a **diskless machine** — but the reference's main BASIC may
 expect a *result* from some hooks, and then a bare `RET` is "handled with
 garbage", not "not handled". `ERR 51` (Internal error) at `$FE5D` is what that
@@ -134,7 +134,7 @@ either way. Only hit counts and order can (§3).
 
 The 24 public-table cells the CF-3300 does **not** claim include `H.MERG`,
 `H.SAVE` and `H.LOPD`
-([spec-basic-nodisk.md:211-217](../docs/spec-basic-nodisk.md#L211)). `MERGE`
+([spec-basic-nodisk.md:211-217](../docs/archive/spec-basic-nodisk.md#L211)). `MERGE`
 has a public cell and the reference does not use it; `MERGE` was measured to
 flip at `$FE5D` only
 ([hook-rearchitecture:413](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L413)).
@@ -163,7 +163,7 @@ consistent with §6.3 without confirming H1 or H2 in §3.
 * Census range `$FD9A..$FFCF` ([hookid_load.py:108](hookid_load.py#L108),
   [cf3300_arch_probe.py:31](cf3300_arch_probe.py#L31)) vs hookdiff's
   `$FD9A..$FFE7`: the six cells above `$FFCA` are non-stubs on both machines
-  ([spec-basic-nodisk.md:162-166](../docs/spec-basic-nodisk.md#L162)). No miss.
+  ([spec-basic-nodisk.md:162-166](../docs/archive/spec-basic-nodisk.md#L162)). No miss.
 * Ordering: the `POKE` runs in the same stored program before the verb
   ([hookid_load.py:144-148](hookid_load.py#L144)); hooks consulted at program
   start are not LOAD's. No miss.
@@ -280,7 +280,7 @@ Fixed facts the options are priced against:
 | crossing main→disk / disk→main | 0.156 ms / 0.170 ms | [:1237-1241](../docs/archive/spec-diskcode-eviction.md#L1237) |
 | our LOAD / reference LOAD | 0.2178 / 0.0376 ms per byte | [:586-591](../docs/archive/spec-diskcode-eviction.md#L586) |
 | per-byte crossing on LOAD | ×1.72 (3.57 s → 6.12 s on 16 KB) | [:592-599](../docs/archive/spec-diskcode-eviction.md#L592) |
-| hook install in disk.rom | 9 B per hook + one `hook_tab` row | [spec-basic-nodisk.md:390-393](../docs/spec-basic-nodisk.md#L390), [disk/kernel.asm:2218](../disk/kernel.asm#L2218) |
+| hook install in disk.rom | 9 B per hook + one `hook_tab` row | [spec-basic-nodisk.md:390-393](../docs/archive/spec-basic-nodisk.md#L390), [disk/kernel.asm:2218](../disk/kernel.asm#L2218) |
 | main stub per verb | `ld hl,H_x` + `call chan_gate` = 6 B; "~10 B" with dispatch | [basic/files.asm:81-82](../basic/files.asm#L81), [:49-53](../docs/archive/spec-diskcode-eviction.md#L49) |
 | stream layer already in disk.rom | 109/111 B, unreferenced, allowlisted | [:973-999](../docs/archive/spec-diskcode-eviction.md#L973), [tools/deadcode-allow.txt:19-23](../tools/deadcode-allow.txt#L19) |
 | out-edges of the moved bodies | 5 (`df_or_loaderr`, `load_commit_prog`, `load_error`, `new_prog`, `print_msg`), all once-per-load/failure; `fat_io_getbyte` local | `dpldep_census.py --move`, run 2026-09-19, matches [:988-990](../docs/archive/spec-diskcode-eviction.md#L988) |
@@ -316,7 +316,7 @@ file verb passes through. Two selector mechanisms already exist in-tree:
 | risk 1 | **which cell** — free for our own ABI, but §3 should be run first so the cell we claim is the one that counts once per verb, not a per-item primitive |
 | risk 2 | **diskless LOAD must not raise ERR 5.** `chan_gate` raises on an unclaimed cell ([basic/files.asm:84-92](../basic/files.asm#L84)); the reference's diskless LOAD goes to cassette (unreadable rows, [probes/basic/basic_probe_nodisk.py:154-155](../probes/basic/basic_probe_nodisk.py#L154)). LOAD's stub needs a *test-then-fall-through* gate, not `chan_gate`'s *raise*. Today main does `diskslot_test` → `dpl_err` ([basic/cload.asm:986-989](../basic/cload.asm#L986)); the hook-claimed test replaces `diskslot_test` there |
 | risk 3 | once OPEN/MERGE/SAVE also route through the same cell (steps 10+), the selector must be verb-aware from day 1 — see D |
-| clean-room | a claimed cell with our own signalling is what every hook here already is ("own-design signalling over a published layout", [spec-basic-nodisk.md:270-275](../docs/spec-basic-nodisk.md#L270)) |
+| clean-room | a claimed cell with our own signalling is what every hook here already is ("own-design signalling over a published layout", [spec-basic-nodisk.md:270-275](../docs/archive/spec-basic-nodisk.md#L270)) |
 
 ### Option B — leave LOAD's loop in main; delete the port
 

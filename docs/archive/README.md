@@ -12,3 +12,4 @@ code as it is now. For current behaviour read the reference pages: the code, `do
 | [spec-lean-retire-s3-gates.md](spec-lean-retire-s3-gates.md) | The lean build's conditional code and cartridge corpus deleted; the unit tests' `rom_base` made explicit |
 | [spec-basic-mathpack-slice2.md](spec-basic-mathpack-slice2.md) | How ATN, EXP, LOG, `^`, SIN/COS/TAN and RND were specified, measured and signed off; the current design is [../mathpack.md](../mathpack.md) |
 | [spec-diskcode-eviction.md](spec-diskcode-eviction.md) | How the disk code moved out of the main ROM into the disk ROM, step by step; the current split is [../../disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md) |
+| [spec-basic-nodisk.md](spec-basic-nodisk.md) | The diskless build made an official target; the disk verbs moved behind hooks; the CF-3300's 35-cell hook census (§5.2) |

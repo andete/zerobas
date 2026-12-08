@@ -63,7 +63,7 @@
 ; §FILES.
 
 ; --- chan_gate: the channel verbs' disk-ROM presence gate --------------------
-; Evidence: docs/spec-basic-nodisk.md §11/§12.
+; Evidence: disk/docs/disk-code-home.md §1-§2.
 ; A diskless MSX answers `Illegal function call` for FILES/KILL/NAME because the
 ; handler is not there; the gate gives the same answer.
 ;

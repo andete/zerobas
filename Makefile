@@ -346,7 +346,7 @@ sub/basic-resident-abi.inc: $(RELOC_SYM) tools/gen_resident_abi.py
 # disk.rom is a PAGE-1 ROM, so main's LOW REGION is callable from it by absolute
 # address while main page 1 is not -- the same rule the sub-ROM page-1 tenants
 # live under. Until 2026-09-03 it had NO bridge, which is exactly why the disk
-# verbs' bodies could not follow their hooks into it (docs/spec-basic-nodisk.md
+# verbs' bodies could not follow their hooks into it (docs/archive/spec-basic-nodisk.md
 # §12.1). Generated from the same sym file by the same tool, so a low-region
 # shift cannot leave disk.rom calling stale addresses.
 disk/basic-resident-abi.inc: $(RELOC_SYM) tools/gen_resident_abi.py

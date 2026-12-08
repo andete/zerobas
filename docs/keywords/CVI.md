@@ -203,7 +203,7 @@ cells while doing it.
 - **A diskless zerobas answered `CVI`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK): it now goes through its documented hook, and with no
   disk ROM nobody answers
-  ([spec-basic-nodisk.md](../spec-basic-nodisk.md) §10).
+  ([disk-code-home.md](../../disk/docs/disk-code-home.md) §3).
 - **The conversion moved into the disk ROM** (2026-09-17, D-CVMOVE), and that
   was a compatibility fix: main had redone the conversion after the hook
   returned, so a different disk ROM's answer would have been overwritten. The

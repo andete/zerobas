@@ -76,7 +76,7 @@ HPHYD           equ     $FFA7   ; PHYDIO hook (5 RAM bytes, default C9)
 ; disk ROM interface). The HPHYD CALLF targets it cross-slot.
 DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 
-; --- BASIC-extension hooks (D-MKHOOK, docs/spec-basic-nodisk.md) ------------
+; --- BASIC-extension hooks (disk/docs/disk-code-home.md §2) ------------
 ; On real MSX the main ROM owns the disk keywords' table and the disk ROM supplies
 ; their implementation through these hooks, which is why a diskless machine
 ; tokenises `MKI$` and then answers `Illegal function call`. Every disk verb here is
@@ -124,13 +124,13 @@ H_RSET          equ     $FE26   ; RSET
 H_FIELD         equ     $FE2B   ; FIELD
 H_FILE          equ     $FE7B
 H_FORM          equ     $FFAC   ; CALL FORMAT: H.FORM, MSX2 TH hook table;
-                                ; in the 35-cell census (docs/spec-basic-nodisk.md §5.2)
+                                ; in the 35-cell census (docs/archive/spec-basic-nodisk.md §5.2)
 ; --- H_SYST: CALL SYSTEM (D-CALLSYSTEM, 2026-10-09) ---------------------------
 ; main's ex_call calls it for every CALL name that is not FORMAT, the name's address
 ; in STRSCR+1; unclaimed (diskless) its RET keeps main's Syntax error. The reference
 ; finds CALL handlers through the ROM header, not a hook, so the cell is our own
 ; choice: H.SETS (MSX2 TH hook table, Disk BASIC 2's SET), which an MSX1 BASIC never
-; calls and the CF-3300's disk ROM leaves unclaimed (docs/spec-basic-nodisk.md
+; calls and the CF-3300's disk ROM leaves unclaimed (docs/archive/spec-basic-nodisk.md
 ; §5.2.2). Not $FEB7: the reference claims that one and fires it at every OPEN.
 H_SYST          equ     $FDF4
 H_RUNC          equ     $FECB   ; BASIC clears its program state (NEW / a typed line / RUN / the cold start):

@@ -120,7 +120,7 @@ hbl_answer:                                 ;    else a printed `load error`
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
 ; --- hk_lrset: LSET/RSET's body, running in the disk ROM --------------------
-; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/disk-code-home.md §3.
+; disk/docs/disk-code-home.md §2 for the hook, §3 for the body.
 ; hk_lrset: LSET / RSET v$ = s$, parsed here: the parse runs in the disk ROM and calls back one
 ; helper at a time, as a disk ROM reaches BASIC through CALBAS; main keeps the gate (a diskless
 ; machine's ERR 5 comes before any of this) and lrset_finish, whose store dispatches a sub-ROM tenant.

@@ -16045,7 +16045,7 @@ the section headings they were written beneath.
       re-fire 1× instead of 3× against a threshold of 2, and proved it is the
       CLAIM and not our handler (an immediate `ret` in the body still fails). And
       `$FE5D` is `H.NULO` — *"an operation for file-buffer 0"* in C-BIOS's public
-      hook table, a name `docs/spec-basic-nodisk.md` already carried. It is a
+      hook table, a name `docs/archive/spec-basic-nodisk.md` already carried. It is a
       shared SUBSYSTEM cell, so `LOAD`/`OPEN`/`MERGE` all moving together under a
       POKE is what it PREDICTS, not evidence that they share a verb entry.
       🔴 **I MIS-IDENTIFIED IT TWICE FROM A FILE I HAD READ.** §6.6j called it a
@@ -17033,7 +17033,7 @@ the section headings they were written beneath.
       the comment raises: does it EXIST and is it in range. Corrected in place.
 
 - [x] ✅ **D-MKHOOK — THE HOOK MECHANISM WORKS, PROVED ON `MKI$`.** 2026-09-03,
-      [`docs/spec-basic-nodisk.md`](docs/spec-basic-nodisk.md) §9.
+      [`docs/archive/spec-basic-nodisk.md`](docs/archive/spec-basic-nodisk.md) §9.
       **The first BASIC-extension hook zerobas has ever claimed, and the first it
       has ever CALLED** — `HPHYD` was installed for foreign hosts and never
       invoked here, so the whole round trip (main page 1 -> a RAM `CALLF` stub ->
@@ -17067,7 +17067,7 @@ the section headings they were written beneath.
 
 - [x] ✅ **DISK-BASIC VERBS NOW GO THROUGH THE DOCUMENTED HOOKS — the diskless
       build is faithful. (Joost's question AND his decision, 2026-09-03.)**
-      Completed by D-MKHOOK the same day, [`docs/spec-basic-nodisk.md`](docs/spec-basic-nodisk.md) §10.
+      Completed by D-MKHOOK the same day, [`docs/archive/spec-basic-nodisk.md`](docs/archive/spec-basic-nodisk.md) §10.
       **`nodisk-acceptance` pins 8 -> 0**: every verb that needs no medium
       (`MKI$` `MKS$` `MKD$` `CVI` `CVS` `CVD` `DSKF`) is routed through its own
       documented hook, so a diskless zerobas REFUSES because the handler is not
@@ -17088,7 +17088,7 @@ the section headings they were written beneath.
       have moved both arms alike — that asymmetry is what proves the selection is
       per-verb.
       🔴 **AND THE CHANNEL VERBS WERE NEVER "UNREADABLE" — that exclusion is
-      WITHDRAWN the same day** ([`docs/spec-basic-nodisk.md`](docs/spec-basic-nodisk.md) §11).
+      WITHDRAWN the same day** ([`docs/archive/spec-basic-nodisk.md`](docs/archive/spec-basic-nodisk.md) §11).
       I wrote twice that `OPEN`/`FILES`/`KILL`/`NAME` return *"the FIXTURE's `load
       error` … an UNREADABLE cell, not a divergence"*, once arguing that counting
       them "would have inflated this finding by a third". **`load error` is
@@ -17117,7 +17117,7 @@ the section headings they were written beneath.
       characterisation). 🔴 **COST: page 1 75 -> 39 B free (2026-09-03) — the
       tightest it has been**, and the next slice cannot ignore it.
       ✅ **AND THE BLOCKER IS GONE (D-DISKABI, same day)** —
-      [`docs/spec-basic-nodisk.md`](docs/spec-basic-nodisk.md) §13.
+      [`docs/archive/spec-basic-nodisk.md`](docs/archive/spec-basic-nodisk.md) §13.
       `disk/basic-resident-abi.inc` is generated per build by the SAME
       `tools/gen_resident_abi.py` the sub-ROM uses (a PROFILE, not a fork, so the
       two cannot drift); `make diskrom-abi-check` is the standing assert and

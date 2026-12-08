@@ -2224,7 +2224,7 @@ H_RUNC          equ     $FECB   ; BASIC clears its program state: NEW / a typed 
 H_MAIN          equ     $FF0C   ; about to read a line at command level
 H_TIMI          equ     $FD9F   ; timer-interrupt hook, 5-byte inter-slot call area
 ; --- BASIC-extension hooks the DISK ROM claims (D-MKHOOK) -------------------
-; docs/spec-basic-nodisk.md. On real MSX the main ROM owns the disk keywords' table
+; docs/archive/spec-basic-nodisk.md. On real MSX the main ROM owns the disk keywords' table
 ; and the disk ROM supplies their implementation through these, which is why a
 ; diskless machine tokenises `MKI$` and then answers Illegal function call.
 ; Unclaimed, the slot is C-BIOS's `ret` (its hook-area init $C9-fills
@@ -2253,7 +2253,7 @@ H_FILE          equ     $FE7B
 ; Evidence: scratchpad/getputhook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT handler
 ; CALL FORMAT's cell (H.FORM in the MSX2 TH hook table; one of the 35 cells the
-; CF-3300's disk ROM claims, docs/spec-basic-nodisk.md §5.2). Main's do_format
+; CF-3300's disk ROM claims, docs/archive/spec-basic-nodisk.md §5.2). Main's do_format
 ; gates on DISKSLOT_OK, then crosses here through chan_gate_bare; disk/kernel-
 ; basent.asm's hk_format runs the geometry menu and the sub-ROM dispatch.
 H_FORM          equ     $FFAC   ; CALL FORMAT handler

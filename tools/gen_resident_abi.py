@@ -83,7 +83,7 @@ REQUIRED_SUB = [
     "crt_cp",
 ]
 
-# --- the DISK ROM's profile (docs/spec-basic-nodisk.md §13) ------------------
+# --- the DISK ROM's profile (disk/docs/disk-code-home.md §2, §4) ------------------
 # disk.rom is a page-1 ROM like a sub-ROM page-1 tenant, so it faces the same
 # rule and gets the same bridge: while it is mapped at $4000-$7FFF, page 0
 # still holds slot 0, so main's low region is callable by absolute address and

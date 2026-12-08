@@ -121,7 +121,7 @@
       📏 **FILES: IT STARTS AT H.PARD (2026-12-03)** -- `OPEN "A" FOR OUTPUT AS 1` with no device went to the cassette
         (it answered Ok, and the line typed during it was lost -- not a hang); its H.NULO ($FE5D, our H_FOPEN) entry is
         a file-buffer one ([`AE_fbopen1.out`](../../scratchpad/AE_fbopen1.out)). zerobas's disk ROM claims 26 hooks, the CF-3300 35: the other ten are
-        H.TIMI, H.GETP, H.NOFO, H.BINS, H.BINL, H.LOC, H.LOF, H.EOF, H.BAKU, H.PARD, H.NODE (docs/spec-basic-nodisk.md
+        H.TIMI, H.GETP, H.NOFO, H.BINS, H.BINL, H.LOC, H.LOF, H.EOF, H.BAKU, H.PARD, H.NODE (docs/archive/spec-basic-nodisk.md
         5.2.2). With those claimed too ([`AE_fbopen2.out`](../../scratchpad/AE_fbopen2.out)): `OPEN "A:X" ...` and `BLOAD "A:X"` both enter **H.PARD**
         first -- HL = the name's text (`A:X"`), A = 3, its length -- and a plain return is "Bad file name" (56);
         LOF(1) / EOF(1) answer "File not OPEN" before any hook (predicted "PARD first, HL on the name": hit).

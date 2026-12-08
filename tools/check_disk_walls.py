@@ -9,7 +9,7 @@ remembered figure. `build/disk.rom` had no such readout at all, and the cost of
 that showed immediately: asked whether the disk verbs could move into it, the
 first answer was "no room -- a 2-byte trailing free run", from an ad-hoc
 TRAILING scan that cannot see interior holes. The real figure is ~9 KB.
-docs/spec-basic-nodisk.md §5.1.
+docs/archive/spec-basic-nodisk.md §5.1.
 
 WHY A RAW BYTE COUNT IS NOT THE ANSWER EITHER. This is a provider ROM with 68
 PINNED entry addresses, each reached by `ds $XXXX - $, $00` padding, so most of

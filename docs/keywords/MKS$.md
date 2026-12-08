@@ -196,7 +196,7 @@ cells while doing it.
 - **A diskless zerobas answered `MKS$`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK). It now goes through its documented hook, and the
   rounding itself runs in the disk ROM (D-DISKABI, the same day)
-  ([spec-basic-nodisk.md](../spec-basic-nodisk.md) §10, §13).
+  ([disk-code-home.md](../../disk/docs/disk-code-home.md) §3).
 - **`MKS$(1,1)` was `Type mismatch`** (fixed 2026-09-29, D-MKEXTRA); the
   CF-3300 says `Syntax error`. Found by the 2026-09-27 run that enumerates
   every error the reference raises

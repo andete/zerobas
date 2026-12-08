@@ -280,9 +280,9 @@ hk_agetb:
                                             ; on return: main's cg_back; fopen_cross re-tests A)
                 jr      hka_st              ; hka_st's tail is this one, byte for byte
 
-; --- hk_format: CALL FORMAT's geometry menu, running in the disk ROM (docs/spec-basic-nodisk.md §9) ---
+; --- hk_format: CALL FORMAT's geometry menu, running in the disk ROM (disk/docs/disk-code-home.md §2) ---
 ; Behind H_FORM ($FFAC): H.FORM in the MSX2 TH hook table, and one of the 35 cells the CF-3300's disk ROM
-; claims (docs/spec-basic-nodisk.md §5.2). Main's do_format keeps only its DISKSLOT_OK gate and the
+; claims (docs/archive/spec-basic-nodisk.md §5.2). Main's do_format keeps only its DISKSLOT_OK gate and the
 ; chan_gate_bare crossing; the "1=360k 2=720k? " prompt and the re-prompt loop are here.
 ;   * The PROMPT goes through CHPUT (hke_pr's loop, BIOS page 0) because its
 ;     text is in THIS ROM: a call-back to main's print_string would run with

@@ -1339,7 +1339,7 @@ ev_ff_cv:
                 call    evsp_close
                 inc     ix
                 ; --- CVI/CVS/CVD belong to the DISK ROM ---------------------
-                ; Evidence: docs/spec-basic-nodisk.md §9.
+                ; Evidence: disk/docs/disk-code-home.md §3.
                 ; Sited after the operand and the `)` so a malformed call reports
                 ; its own syntax error first.
                 ; IX is the token cursor and the call crosses slots: CALSLT is

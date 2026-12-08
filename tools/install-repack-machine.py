@@ -50,7 +50,7 @@ MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
 # The diskless sibling is an official build target: same merged main ROM and sub-ROM,
 # slot 3-1 empty. That is the hardware shape of the Philips VG-8020 oracle, so a
 # diskless zerobas can be scored against the machine it is meant to match
-# (docs/spec-basic-nodisk.md).
+# (docs/archive/spec-basic-nodisk.md).
 MACHINE_NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
 
 

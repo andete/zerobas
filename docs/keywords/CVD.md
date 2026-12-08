@@ -186,7 +186,7 @@ cells while doing it.
 - **A diskless zerobas answered `CVD`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK), and the conversion moved into the disk ROM on
   2026-09-17 (D-CVMOVE)
-  ([spec-basic-nodisk.md](../spec-basic-nodisk.md) §10).
+  ([disk-code-home.md](../../disk/docs/disk-code-home.md) §3).
 
 ## Where it lives
 
