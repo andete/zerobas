@@ -1,0 +1,16 @@
+- [ ] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial**
+      🎚️ OTHER — the documentation deliverable (MISSION.md's second goal).
+      🤖 **AUTONOMOUS** — the audit and the guide page; the contract pages grow as D-FOREIGNBASIC / D-FOREIGNCHAN
+        measure, one interface per slice.
+      🧭 JOOST 2026-12-08: "In the end, in the ideal world we should have enough information that writing a new disk
+        rom from scratch almost becomes trivial." On the measured hook contract: "extremely valuable information."
+      The test: could someone write a working MSX1 disk ROM from docs/ alone, without reading our source? Today the
+        pieces are spread: the boot and hand-over (docs/concepts/disk-rom-host.md), the disk BIOS entries and work
+        area (docs/disk/), the BDOS calls (docs/bdos/), FAT12 and the errors (docs/concepts/disk.md), the BASIC hook
+        contract (docs/concepts/disk-basic-hooks.md, being written).
+      ➡️ 1. A guide page (docs/disk/writing-a-disk-rom.md): the order a disk ROM's life runs in (header and INIT,
+           claiming RAM and hooks, the BIOS entries, BASIC's hooks and the entries it calls back, the file channels,
+           MSX-DOS and the way back), each step one paragraph and a link to the page that states its contract.
+         2. Audit it as a checklist: for each step, is the contract stated on a product page with evidence, or only
+           in an item, the history or scratchpad? Each hole is a line here, filled when its interface is measured.
+         3. Pull measured contracts out of todo/history/D-FOREIGNBASIC.md and the D-FOREIGNCHAN item first.
