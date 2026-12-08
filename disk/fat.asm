@@ -1355,20 +1355,10 @@ lc_one:
 ;
 ; fat_mount already parses the BPB into scratch (FAT_FATSTART / FAT_FIRSTROOT /
 ; FAT_FIRSTDATA / FAT_SECPERCLUS / FAT_NUMFATS / FAT_SECPERFAT) and leaves the
-; boot sector in SECTOR_BUF, so GETDPB reuses those and reads the remaining raw BPB
-; fields (media, sector size, root-entry count) from SECTOR_BUF.
-;
-; The four `SECTOR_BUF + n` reads below are the only literal buffer references left in
-; this file, and deliberate: everything else loads its base from (DBUF_PTR)/(MBUF_PTR)
-; so one engine serves two callers. GETDPB is the disk driver's $4016 entry
-; (disk/init.asm), reached by MSX-DOS and by our own init, never by BASIC (whose loader
-; drives DSKIO $4010), so its buffer is always the BDOS one. Converting them would cost a
-; register getdpb does not have spare: HL walks the DPB destination across all four, and
-; IX is not free in this file (BDOS callers hold the FCB there).
-; Latent coupling: fat_mount reads the boot sector through (DBUF_PTR). If GETDPB were
-; reached while that pointer addressed BASIC's buffer, fat_mount would fill THAT buffer
-; and the reads below would return stale bytes from SECTOR_BUF. A change that makes
-; BASIC reach GETDPB must convert these four first.
+; boot sector in FAT_MBUF, so dpb_fill reuses those and reads the remaining raw BPB
+; fields (media, sector size, root-entry count) from FAT_MBUF.
+; GETDPB is the disk driver's $4016 entry (disk/init.asm), reached by MSX-DOS and by
+; our own init, never by BASIC (whose loader drives DSKIO $4010).
 getdpb:
                 ; HL = DPB base - 1 (Nextor §4.5.3). GETDPB fills from base+1 (media)
                 ; onward; base+0 (drive number) is the caller's, not ours. So the

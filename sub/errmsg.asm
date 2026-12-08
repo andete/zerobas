@@ -1,48 +1,35 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; zerobas-sub — errmsg.asm  (sub-hosted error-message tenant, D-MSGSUB)
+; zerobas-sub — errmsg.asm  (sub-hosted error-message tenant)
 ; ===========================================================================
 ; The message bodies for the MSX ERR codes that main does not keep itself
-; (em_table, EM_ROWS rows): the codes zerobas never RAISES but must still be able
-; to PRINT -- reachable only through `ERROR n` -- plus several that were moved
-; here from main's low region (9, 10, 14 and 16 among them). docs/spec-basic-msgsub.md.
+; (em_table, EM_ROWS rows): codes zerobas never raises but must still print
+; (reachable through `ERROR n`), plus the ordinary error texts migrated off main
+; page 1. docs/spec-basic-msgsub.md ("spec" below).
 ;
-; PAGE 1, not page 0, and the reason is the same one title_tenant records: the
-; only outward edge is CHPUT, which is page-0 BIOS. A page-1 tenant keeps page 0
-; mapped and can call it; a page-0 tenant would have the BIOS switched out from
-; under it. The alternative -- calling main's own printer -- is IMPOSSIBLE from
-; either page: print_string ($4673) and print_msg ($7717) are main PAGE 1, which
-; is exactly what a page-1 CALSLT switches out, and check_tenant_closure --page1
-; enforces that. So duplicating the emitter here is contract-forced, not a
-; convenience (the same class as the standing 473 B duplication).
+; Page 1: the only outward edge is CHPUT, which is page-0 BIOS. A page-1 tenant
+; keeps page 0 mapped and can call it; a page-0 tenant would have the BIOS
+; switched out from under it. Main's own printers (print_string, print_msg) are
+; main page 1, which a page-1 CALSLT switches out, so the emitter is duplicated
+; here (tools/check_tenant_closure.py --page1 enforces that).
 ;
-; NO MARSHALLING. The one input is ERRFLG ($F414), which raise_error has already
-; written before any message resolves, and which is page-3 RAM and therefore
-; visible from either island. Nothing rides in a register: `A` is NOT preserved
-; across CALSLT (basic/float-arith.asm, the SQR/ATN/EXP/LOG lesson) and
-; subrom_call's own CF means "sub-ROM absent", never a tenant result. That is
-; also WHY this tenant must print something for EVERY input -- it has no way to
-; say "not my code" -- so an unlisted code gets em_unprintable here rather than
-; a status byte and a main-side fallback.
+; No marshalling. The one input is ERRFLG ($F414), already written by
+; raise_error before any message resolves; it is page-3 RAM, visible from either
+; island. `A` is not preserved across CALSLT and subrom_call's CF means
+; "sub-ROM absent", so nothing rides in a register. The tenant has no way to say
+; "not my code", so it prints something for every input: an unlisted code gets
+; em_unprintable.
 ;
-; 🎯 PLAIN STRINGS, NOT PHRASE-ENCODED, AND THAT IS A DECISION (spec §3.3).
-; (DT-6 (space plan B-9, 2026-10-05) retired MAIN's phrase table too, so both ROMs now store every
-; message as plain text and the drift risk below no longer exists anywhere.)
-; D-MSGENC measured the decoder at 44 B and msg_phrase_tab at 40 B. Duplicating
-; both here would buy back roughly 20 B of literal text out of a 3 KB budget AND
-; create a SECOND phrase table that a future edit to main's could silently
-; desynchronise -- a drift that would corrupt message text with nothing pointing
-; at the cause. Plain text costs ~14 B of emitter and cannot drift at all. The
-; "duplicated print code" the sign-off approved is the nine-instruction loop at
-; em_lp.
+; Plain strings, not phrase-encoded (spec §3.3). A second phrase table here could
+; silently drift from main's and corrupt message text; plain text costs a few
+; bytes of emitter and cannot drift.
 ;
-; ⚠️ THE TEXT IS MEASURED, NOT TRANSCRIBED. Every string below is the verbatim
-; reading from docs/msgexact-msx1-characterization.md §1/§2, taken off the two
-; reference machines with `ERROR n` on 2026-08-02 -- never copied from a
-; published MSX-BASIC language reference, which that slice PROVED unreliable
-; about exactly this (the reference table says ERR 17 is `Can't continue`; the
-; machines say `Can't CONTINUE`).
+; The text is measured, not transcribed: every string is the verbatim reading in
+; docs/msgexact-msx1-characterization.md §1/§2 ("characterization"), taken off the two reference
+; machines with `ERROR n`, not copied from a published MSX-BASIC reference (which
+; is wrong here: it gives ERR 17 as `Can't continue`; the machines print
+; `Can't CONTINUE`).
 ;
 ; CLEAN-ROOM: original code. The strings are black-box readings of a running
 ; machine's screen, the same instrument every characterization in this tree
@@ -52,43 +39,33 @@
 
 ; --- errmsg_tenant: the SUBROM_IDX_ERRMSG entry ----------------------------
 ; in:  ERRFLG = the MSX ERR code (1..255). No register arguments.
-; out: the message body emitted through CHPUT. No CRLF and no " in <line>" --
-;      main keeps both (fre_abort_low picks print_msg vs print_msg_stopcr, and
-;      print_in_lineno appends the suffix), so this tenant is the BODY only,
-;      exactly like print_msg_stopcr is main-side.
-; Clobbers everything; CALSLT does anyway.
+; out: the message body emitted through CHPUT. No CRLF and no " in <line>":
+;      main keeps both (print_in_lineno appends the suffix).
+; Clobbers everything.
 errmsg_tenant:
                 ld      a,(ERRFLG)
-                ; 🔁 D-FOREIGNBASIC (2026-12-03): 60..71 are the DISK ROM's (measured: scratchpad/AE_errtexts_vg.out)
-                ; and its hk_errp prints all twelve now; they left this table, and with them D-NODISKERRTXT's diskless
-                ; gate -- a 60..71 code misses the table, and em_offer's H_ERRP is a bare `ret` without a disk ROM:
-                ; `Unprintable error`, as the diskless VG-8020.
+                ; 60..71 are the disk ROM's (measured): they miss the table and reach H_ERRP below.
 em_scan0:
                 ld      hl,em_table
                 ld      b,EM_ROWS
 em_scan:
                 cp      (hl)                ; row code -- sets Z on a hit
-                inc     hl                  ; ⚠️ INC rr and LD r,(HL) do NOT touch
-                ld      e,(hl)              ;    the Z flag (documented Z80), so the
-                inc     hl                  ;    `jr z` below still reads the CP.
-                ld      d,(hl)              ;    Advancing FIRST is what lets one
-                inc     hl                  ;    walk both find and step.
+                inc     hl                  ; INC rr and LD r,(HL) leave Z alone, so the
+                ld      e,(hl)              ;    `jr z` below still reads the CP; advancing
+                inc     hl                  ;    first lets one walk both find and step.
+                ld      d,(hl)
+                inc     hl
                 jr      z,em_print
                 djnz    em_scan
-                ; D-DISKERR: not one of ours -- offer it to H_ERRP first. The disk ROM
-                ; claims that hook and prints the codes IT hosts (60..71); a diskless
-                ; machine leaves the cell a bare `ret`, and the code prints as
-                ; `Unprintable error` -- the VG-8020's own answer to `ERROR 70`. Joost's
-                ; "ERR extension mechanism in the Disk ROM": every future disk code
-                ; lives there, and main page 1 pays nothing.
-                ; A is still ERRFLG: the walk's `cp (hl)`, `ld r,(hl)`, `inc` and
-                ; `djnz` never write it; it goes to E, which hk_errp reads.
+                ; Not one of ours: offer it to H_ERRP first. The disk ROM claims that hook and
+                ; prints the codes it hosts (60..71); a diskless machine leaves the cell a bare
+                ; `ret` and the code prints as `Unprintable error`, as the diskless VG-8020
+                ; does for `ERROR 70`.
+                ; A is still ERRFLG (the walk never writes it); it goes to E, which hk_errp reads.
 em_offer:
-                ; D-FOREIGNBASIC (2026-12-04): MS-BASIC's convention, the one the disk ROM serves -- the code in E, the
-                ; text to print in HL; a disk ROM that printed the text itself hands back HL -> a 0 byte. A bare `ret`
-                ; (no disk ROM) leaves HL our default: not one of ours -- 26..49, 60..255, and anything else main
-                ; routes here. It CANNOT decline (see the header), so it answers with the out-of-table text. (Was
-                ; "E := 0 = printed", 2026-12-03: MS-BASIC hangs on that after the hand-over -- disk/kernel-errtext.asm hk_errp.)
+                ; MS-BASIC convention: code in E, text in HL; a disk ROM that printed the text
+                ; itself hands back HL -> a 0 byte. A bare `ret` leaves HL at our default. This
+                ; tenant cannot decline, so the default is the out-of-table text.
                 ld      e,a
                 ld      hl,em_unprintable
                 call    H_ERRP
@@ -106,12 +83,9 @@ em_lp:
                 jr      em_lp
 
 ; --- em_table: ERR code -> message. Walked linearly, EM_ROWS rows of 3 B -----
-; Order is the numeric one purely for readability -- the scan is linear, so it
-; carries no meaning and nothing may depend on it.
-; ⚠️ EM_ROWS and this table are ONE FACT IN TWO PLACES. err_msgtab's own bound
-; drifted from its table exactly this way and left ERR 25 dead for a whole arc
-; (basic/interp.asm). tests/test_msgsub.py re-derives the count from the ROM and
-; fails if the two disagree.
+; Row order carries no meaning (the scan is linear).
+; EM_ROWS and this table are one fact in two places: tests/test_msgsub.py
+; re-derives the count from the ROM and fails if the two disagree.
 em_table:
                 db      1
                 dw      em_nofor
@@ -123,8 +97,8 @@ em_table:
                 dw      em_overflow
                 db      8
                 dw      em_line
-                db      9                   ; C5-LOW (2026-10-12): 9, 10, 14, 16
-                dw      em_subscript        ; moved here from main's low region
+                db      9                   ; 9, 10, 14, 16 moved here from main's low region
+                dw      em_subscript
                 db      10
                 dw      em_redim
                 db      11
@@ -171,7 +145,7 @@ em_table:
                 dw      em_seq_only
                 db      59
                 dw      em_file_notopen
-                ; (60..65 -- Bad FAT .. File already exists -- are the disk ROM's hk_errp's since 2026-12-03.)
+                ; (60..65 -- Bad FAT .. File already exists -- are the disk ROM's hk_errp's.)
 EM_ROWS         equ     29
 
 ; The dense-range four (main's err_msgtab entries 12/15/18/19 point at
@@ -181,10 +155,9 @@ em_str_too_long:    db  "String too long",0             ; ERR 15
 em_undef_fn:        db  "Undefined user function",0     ; ERR 18
 em_device_io:       db  "Device I/O error",0            ; ERR 19
 
-; The sparse disk range. 50..59 are MAIN-BASIC messages on a real MSX1 -- the
-; diskless VG-8020 answers them too, which is the measured correction to the
-; "everything above 50 is the disk ROM" assumption (characterization §2). So
-; 50/51/53/54/56/57 are two-reference values.
+; The sparse range. 50..59 are main-BASIC messages on a real MSX1: the diskless
+; VG-8020 answers them too, measured (characterization §2), so 50/51/53/54/56/57 are
+; two-reference values.
 em_field_ovf:       db  "FIELD overflow",0              ; ERR 50
 em_internal:        db  "Internal error",0              ; ERR 51
 em_file_notfound:   db  "File not found",0              ; ERR 53
@@ -192,87 +165,48 @@ em_file_open:       db  "File already open",0           ; ERR 54
 em_bad_filename:    db  "Bad file name",0               ; ERR 56
 em_direct_stmt:     db  "Direct statement in file",0    ; ERR 57
 
-; 60..64 are the DISK ROM's own, so the CF-3300 is the sole oracle: the VG-8020
-; prints `Unprintable error` for all five. zerobas ships Disk BASIC in the main
-; ROM and is a disk machine, so it answers as the disk reference does -- signed
-; off 2026-08-02 (spec §9 Q3) as the one place this slice makes zerobas differ
-; from a reference on purpose. (⚠️ 61 `Bad file mode` IS here now -- D-MSGMIGRATE
-; moved it, with the rest of the sparse five, and deleted the rerr_sparse2 arm
-; this note used to point at. "zerobas RAISES it" was never the disqualifier; the
-; only question is whether ERRFLG is right at every print site, and it is.)
+; 60..64 are the disk ROM's own, so the CF-3300 is the sole oracle (the VG-8020
+; prints `Unprintable error` for all five, measured). zerobas is a disk machine, so it
+; answers as the disk reference does (spec §9 Q3): the one deliberate difference
+; from a reference. 61 `Bad file mode` is stored below with the sparse five.
 
-; --- D-MSGMIGRATE: the fifteen messages that MOVED HERE from main page 1 ------
-; docs/spec-basic-msgmigrate.md §2.1. Unlike everything above, zerobas RAISES
-; every one of these -- they are the machine's ordinary, everyday error text, and
-; they used to be main-resident. Migrating them carved 216 B of string plus 50 B
-; of dispatch plus 15 B of dead phrase table off page 1 for ZERO main-side bytes:
-; each one's err_msgtab entry (or its site's own `ld hl`) simply became
+; --- the messages migrated here from main page 1 ----------------------------
+; docs/spec-basic-msgmigrate.md §2.1. These are ordinary, raised error texts.
+; The key is ERRFLG, not err_msgtab: every print site stores ERRFLG before
+; resolving its message, so each err_msgtab entry (or site `ld hl`) points at
 ; err_subhosted.
 ;
-; 🎯 THE KEY IS ERRFLG, NOT err_msgtab, AND THAT IS THE WHOLE SLICE. The spec's
-; §8 predecessor listed five of these (52/55/58/59/61) as unmigratable "because
-; rerr_sparse reaches them by its own `ld hl` -- a different key". It is not a
-; different key: rerr_sparse OPENS with `ld a,(ERRFLG)` (basic/main.asm, now
-; deleted), and raise_error_forced / ex_cont_no / dl_overflow's 25-arm each store
-; ERRFLG before loading their message. Enumerating the print sites is what said
-; so; assuming would have been wrong in both directions.
-;
-; ⚠️ THE TEXT IS UNCHANGED BY THE MOVE -- it was decoded out of the built main
-; ROM through the phrase decoder, not retyped from the `db` lines and not from
-; any published reference. What changes is that it is stored PLAIN here: the
-; four phrase escapes do not exist sub-side (spec §3.3 -- a second phrase table
-; is a drift hazard for ~20 B), so `RETURN`+MSGESC_WITHOUT+` GOSUB` becomes the
-; literal below. That expansion is the 216 B -> 255 B difference and it is spent
-; out of a 2740 B budget.
+; Text is stored plain here (no phrase escapes sub-side, spec §3.3), so
+; `RETURN`+MSGESC_WITHOUT+` GOSUB` is the literal below.
 em_nofor:           db  "NEXT without FOR",0            ; ERR 1
 em_noret:           db  "RETURN without GOSUB",0        ; ERR 3
 em_data:            db  "Out of DATA",0                 ; ERR 4
-em_overflow:        db  "Overflow",0                    ; ERR 6 -- ⚠️ CAPITAL O, and
-                                                        ; em_linebuf_overflow's tail is
-                                                        ; lowercase. They CANNOT share
-                                                        ; storage: one blob cannot spell
-                                                        ; a letter two ways. D-LINEMAX
-                                                        ; relied on that overlap and
-                                                        ; D-MSGEXACT's exact wording made
-                                                        ; it arithmetically impossible.
-                                                        ; Do not re-attempt it here.
+em_overflow:        db  "Overflow",0                    ; ERR 6 -- capital O; em_linebuf_overflow's
+                                                        ; tail is lowercase, so they cannot share storage
 em_line:            db  "Undefined line number",0       ; ERR 8
-em_subscript:       db  "Subscript out of range",0      ; ERR 9  (C5-LOW)
-em_redim:           db  "Redimensioned array",0         ; ERR 10 (C5-LOW)
-em_out_of_str:      db  "Out of string space",0         ; ERR 14 (C5-LOW)
-em_too_complex:     db  "String formula too complex",0  ; ERR 16 (C5-LOW)
+em_subscript:       db  "Subscript out of range",0      ; ERR 9 
+em_redim:           db  "Redimensioned array",0         ; ERR 10
+em_out_of_str:      db  "Out of string space",0         ; ERR 14
+em_too_complex:     db  "String formula too complex",0  ; ERR 16
 em_fp_divzero:      db  "Division by zero",0            ; ERR 11
 em_type_mismatch:   db  "Type mismatch",0               ; ERR 13
-em_cont:            db  "Can't CONTINUE",0              ; ERR 17 -- ⚠️ capital
-                                                        ; CONTINUE is MEASURED; the
-                                                        ; published table says
-                                                        ; `Can't continue` and is
-                                                        ; wrong (D-MSGEXACT).
+em_cont:            db  "Can't CONTINUE",0              ; ERR 17 -- capital CONTINUE
+                                                        ; as measured (published table differs)
 em_resume_noerr:    db  "RESUME without error",0        ; ERR 22
 em_missing_operand: db  "Missing operand",0             ; ERR 24
 em_linebuf_overflow: db "Line buffer overflow",0        ; ERR 25 -- see em_overflow
-; The five S-FCH-2 / D-NOTOPEN2 sparse codes. Their two selector routines
-; (rerr_sparse, rerr_sparse2) existed ONLY to choose between these strings, so
-; migrating them deleted both outright -- every arm converged on
-; `ld hl,err_subhosted / jp raise_error_hl`, which is what rerr_unprintable
-; already was. The trap decision is unchanged: 52/55/58/59/61 still trap into an
-; armed ON ERROR handler, exactly as D-NOTOPEN2 measured.
+; The five sparse codes; 52/55/58/59/61 still trap into an armed ON ERROR handler.
 em_bad_filenum:     db  "Bad file number",0             ; ERR 52
 em_input_pastend:   db  "Input past end",0              ; ERR 55
 em_seq_only:        db  "Sequential I/O only",0         ; ERR 58
 em_file_notopen:    db  "File not OPEN",0               ; ERR 59
 
-; The fallback, for every code main routes here that is not in the table above:
-; 5..7, 9, 10, 14, 16, 20, 21, 23, 26..49 and 65..255. Main has its OWN copy of
-; this text (err_unprintable, which ERR 23's dense entry still points at
-; directly) -- the duplication is what buys the whole out-of-dense range a single
-; main-side mechanism at ZERO page-1 bytes (rerr_unprintable just loads a
-; different pointer). ERR 26 is the standing gate control that rides it.
-; ⚠️ THE SUB-25 CODES IN THAT LIST NEVER REACH HERE, and listing them anyway is
-; deliberate: they have dense err_msgtab entries pointing at MAIN-resident
-; strings (spec §6 -- err_unprintable itself, err_illegal_fn_arr which
-; err_subrom_absent aliases, err_overflow, err_verify, and the low-region
-; arrays/string-engine strings). If one of those entries is ever repointed here
-; without a row being added above, THIS is the string it would silently get --
-; which is exactly the failure `basic_probe_msgexact.py --gate` exists to catch.
+; The fallback for every code main routes here that is not in the table:
+; 5, 7, 20, 21, 23, 26..49 and 65..255. Main has its own copy (err_unprintable, which ERR 23's dense
+; entry points at directly), so the whole out-of-dense range needs one main-side
+; mechanism (rerr_unprintable just loads a different pointer). ERR 26 is the
+; standing gate control that rides it.
+; Codes below 25 that have dense err_msgtab entries pointing at main-resident
+; strings never reach here; if one is repointed here without a row above, it gets
+; this string (basic_probe_msgexact.py --gate catches that).
 em_unprintable:     db  "Unprintable error",0

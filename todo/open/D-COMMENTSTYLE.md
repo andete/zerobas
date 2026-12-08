@@ -155,6 +155,13 @@
         ROM: without "on ours" it read as a reference PC, which the clean-room rule forbids recording.
         tools/entry_table.py reads a `BDOS $NN` mention beside each pinned entry; the pass had shortened
         three to "GTIME ($2C) entry" and docs/tier-status.md lost GTIME's row; the mentions are back.
+      📝 basic/float.asm 345 -> 276, sub/fp_atan.asm 289 -> 228, basic/biosfnk.asm 325 -> 308, sub/errmsg.asm
+        278 -> 212, disk/kernel-wrblk.asm 698 -> 683 (2026-12-08); every ROM byte-identical, guards green, no
+        generated doc moved. Put back: the measured 8.8x WRBLK ratio, the 2.2x-vs-1.8x PRINT timing, the BEEP
+        acceptance pointer, errmsg's header (the drafter dropped it whole) and three of its evidence words.
+        Corrected: errmsg's fallback list named 6, 9, 10, 14 and 16, which have table rows; biosfnk pointed at
+        an item that is closed. The disk/fat.asm DBUF_PTR residual is fixed: getdpb's paragraph now says the
+        boot sector is in FAT_MBUF, which dpb_fill reads; disk/disk.asm's buffer asserts lost their history.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
