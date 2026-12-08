@@ -1,4 +1,4 @@
-- [ ] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it**
+- [x] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it**
       🎚️ TIER 4 — the rung's own definition; it is the bar every other item at
       this tier is measured against.
       🏗️ **SWAPPED WITH SPEED BY JOOST, 2026-09-24 (D-TIERSWAP): RAM USAGE IS
@@ -67,3 +67,5 @@
       ADJUSTMENT it proposes comes back to Joost: moving a cell to match the
       reference changes an address this tree has already made decisions about
       (`docs/sysvar-rehoming-decisions.md`).
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

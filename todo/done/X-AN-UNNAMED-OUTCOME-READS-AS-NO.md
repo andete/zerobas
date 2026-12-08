@@ -1,4 +1,4 @@
-- [ ] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** Filed 2026-08-23, D-CLRTRAP §5 — a probe-design
+- [x] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** Filed 2026-08-23, D-CLRTRAP §5 — a probe-design
       residual, not a BASIC one. `face()` knew only about a numeric fence, so an
       untrapped `Missing operand in 30` scored `<NO OUTPUT>`; naming
       `UNTRAPPED <msg> in <line>` fixed it, and **within the hour `t.after`
@@ -106,3 +106,5 @@
       names that file as the remedy — that exposed it, not the tally.
       🎚️ APPARATUS — readout
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (measured 2026-08-26; conversion is opportunistic, the sweep is the standing measure).
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

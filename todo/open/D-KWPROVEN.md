@@ -341,3 +341,5 @@
       TIER 1 by defects that say nothing about the happy path. Joost's ruling — *tier n
       blocks tier n only* — is what lets them through, and the tier table still shows
       their items beside them.
+      🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
+        [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.

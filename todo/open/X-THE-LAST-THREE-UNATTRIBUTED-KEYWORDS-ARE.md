@@ -20,3 +20,5 @@
       🎚️ STANDING — ruling
       ⛔ **BLOCKED** — Joost 2026-12-08: "later". (Was NEEDS-JOOST: the question is "is the apparatus worth it", and three
       different pieces of it, so it is his call rather than a loop tick's.
+      📌 Owns the pinned `CLOAD` row of [`bareform_probe`](../../scratchpad/bareform_probe.py): both references read
+      `<none>` because `CLOAD` waits for tape, so it stays apparatus-bounded until this item's apparatus exists.

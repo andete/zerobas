@@ -867,3 +867,5 @@
       🤖 AUTONOMOUS — kwsweep's keyword list is the denominator; work through
       it verb by verb, cheapest-context verbs first, and file what each review
       measures.
+      🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
+        [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.

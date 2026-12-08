@@ -1,4 +1,4 @@
-- [ ] **122 hardcoded /tmp literals are outside the probe_tmp temp root** — pinned,
+- [x] **122 hardcoded /tmp literals are outside the probe_tmp temp root** — pinned,
       not fixed. `probes/lib/probe_tmp.py` owns `/tmp/zerobas` and sets
       `tempfile.tempdir`, which relocated **140** bare `tempfile.*` call sites at
       a stroke; string literals cannot be relocated that way. **67 files, 10 of
@@ -36,3 +36,5 @@
       opportunistically, when touching a probe for another reason.
       🎚️ APPARATUS — temp-root literals
       🤖 AUTONOMOUS — the reference or a gate settles it; finishable unattended (re-measured 2026-08-26: 0 stray writes on a battery path; DE-ESCALATED).
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

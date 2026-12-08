@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (211)
+## Open (203)
 
 ### TIER 1 (20)
 
@@ -41,9 +41,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
 
-### TIER 4 (7)
+### TIER 4 (6)
 
-- [ ] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it** -> [D-TIER5RAM](todo/open/D-TIER5RAM.md) <!-- item:open/D-TIER5RAM -->
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
 - [ ] **D-OWNCELLS — zerobas keeps 29 bytes of its state in bytes MSX1 leaves undefined; references read 0** -> [D-OWNCELLS](todo/open/D-OWNCELLS.md) <!-- item:open/D-OWNCELLS -->
@@ -62,7 +61,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (103)
+### TIER 6 (102)
 
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
@@ -74,7 +73,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BIOSSCRATCH — Undocumented registers after SNSMAT / GTTRIG / GTSTCK / CLRSPR** -> [D-BIOSSCRATCH](todo/open/D-BIOSSCRATCH.md) <!-- item:open/D-BIOSSCRATCH -->
 - [ ] **D-RECHOLE — A never-written random record reads the CF-3300's stale sector buffer; here it blanks** -> [D-RECHOLE](todo/open/D-RECHOLE.md) <!-- item:open/D-RECHOLE -->
 - [ ] **D-FCBSHAPE — Adopt the MSX FCB layout for file channels (unlocks VARPTR(#n))** -> [D-FCBSHAPE](todo/open/D-FCBSHAPE.md) <!-- item:open/D-FCBSHAPE -->
-- [ ] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:open/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->
 - [ ] **D-REFUSALREGS — Registers and FCB after a refused disk operation: FCB +24, WRRND L / CR, DSKFMT B** -> [D-REFUSALREGS](todo/open/D-REFUSALREGS.md) <!-- item:open/D-REFUSALREGS -->
 - [ ] **D-F37DTERMLINE — BDOS $00 through $F37D: the rest of the calling line still runs** -> [D-F37DTERMLINE](todo/open/D-F37DTERMLINE.md) <!-- item:open/D-F37DTERMLINE -->
 - [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first** -> [D-FOREIGNCHAN](todo/open/D-FOREIGNCHAN.md) <!-- item:open/D-FOREIGNCHAN -->
@@ -168,26 +166,22 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 
-### APPARATUS (38)
+### APPARATUS (34)
 
 - [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
 - [ ] **refcache-check goes red on the calendar, and the retry arm calls it real** -> [X-REFCACHE-CHECK-GOES-RED-ON-THE](todo/open/X-REFCACHE-CHECK-GOES-RED-ON-THE.md) <!-- item:open/X-REFCACHE-CHECK-GOES-RED-ON-THE -->
 - [ ] **Battery and knife scores taken while the host was in Maintenance Sleep are suspect** -> [X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN](todo/open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN.md) <!-- item:open/X-ANY-BATTERY-OR-KNIFE-SCORE-TAKEN -->
-- [ ] **Seven filed probes print divergences and exit 0** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:open/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
 - [ ] **A hand-written error-message alphabet is a blind spot, and 19 probes carry one** -> [X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET](todo/open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET.md) <!-- item:open/X-A-HAND-WRITTEN-ERROR-MESSAGE-ALPHABET -->
-- [ ] **122 hardcoded /tmp literals are outside the probe_tmp temp root** -> [X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](todo/open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md) <!-- item:open/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE -->
 - [ ] **Harness wall time has a ~5.7 s periodic stall costing ~50 % of an emulator gate; re-measure idle** -> [X-THE-HARNESS-S-WALL-TIME-HAS](todo/open/X-THE-HARNESS-S-WALL-TIME-HAS.md) <!-- item:open/X-THE-HARNESS-S-WALL-TIME-HAS -->
 - [ ] **Capture on a done sentinel: the program announces completion instead of fixed-time budgets** -> [X-CAPTURE-ON-A-DONE-SENTINEL](todo/open/X-CAPTURE-ON-A-DONE-SENTINEL.md) <!-- item:open/X-CAPTURE-ON-A-DONE-SENTINEL -->
 - [ ] **D-TRAPSVC — KEY / STRIG / SPRITE / STOP traps not yet run against the trap-service rows** -> [D-TRAPSVC](todo/open/D-TRAPSVC.md) <!-- item:open/D-TRAPSVC -->
-- [ ] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** -> [X-AN-UNNAMED-OUTCOME-READS-AS-NO](todo/open/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md) <!-- item:open/X-AN-UNNAMED-OUTCOME-READS-AS-NO -->
 - [ ] **A rule witnessed only by a deferred error is witnessed by nothing; one shipped guard was** -> [X-A-RULE-WITNESSED-ONLY-BY-A](todo/open/X-A-RULE-WITNESSED-ONLY-BY-A.md) <!-- item:open/X-A-RULE-WITNESSED-ONLY-BY-A -->
 - [ ] **D-DUPSPAN2 — The 28 aliases it shipped have no per-site row set** -> [D-DUPSPAN2](todo/open/D-DUPSPAN2.md) <!-- item:open/D-DUPSPAN2 -->
 - [ ] **A probe with an honest rc that no battery collects is not an oracle** -> [X-A-PROBE-WITH-AN-HONEST-RC](todo/open/X-A-PROBE-WITH-AN-HONEST-RC.md) <!-- item:open/X-A-PROBE-WITH-AN-HONEST-RC -->
 - [ ] **A linear predecessor walk stops at ENDIF and calls it an instruction** -> [X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT](todo/open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT.md) <!-- item:open/X-A-LINEAR-PREDECESSOR-WALK-STOPS-AT -->
 - [ ] **Two fat-error gaps left by the 8-of-8 closure** -> [X-TWO-FAT-ERROR-GAPS-LEFT-BY](todo/open/X-TWO-FAT-ERROR-GAPS-LEFT-BY.md) <!-- item:open/X-TWO-FAT-ERROR-GAPS-LEFT-BY -->
 - [ ] **basic_probe_kwsweep.py prints rows no runner can parse; its exit-2 path prints another table** -> [X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS](todo/open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS.md) <!-- item:open/X-BASIC-PROBE-KWSWEEP-PY-PRINTS-ROWS -->
-- [ ] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/open/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:open/X-S-FLDARYMIX-IS-A-GATE-ROW -->
 - [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
 - [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
 - [ ] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
@@ -222,14 +216,13 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (12)
+### OTHER (11)
 
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
 - [ ] **D-KERNELTOPIC — Regroup the disk kernel files by topic, not by address** -> [D-KERNELTOPIC](todo/open/D-KERNELTOPIC.md) <!-- item:open/D-KERNELTOPIC -->
 - [ ] **D-TIGHTEN — The tightening items, in order of how many tokens each saves** -> [D-TIGHTEN](todo/open/D-TIGHTEN.md) <!-- item:open/D-TIGHTEN -->
 - [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
-- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
 - [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
@@ -237,20 +230,27 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
 - [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 
-### STANDING (9)
+### STANDING (8)
 
 - [ ] **Every hook-implementable keyword uses its hook; every disk command's implementation is in disk.rom** -> [X-JOOST-RULED-2026-09-17-EVERY](todo/open/X-JOOST-RULED-2026-09-17-EVERY.md) <!-- item:open/X-JOOST-RULED-2026-09-17-EVERY -->
 - [ ] **Per-keyword table (implementation, error handling, performance): parked, feasibility measured** -> [X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR](todo/open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR.md) <!-- item:open/X-A-PER-KEYWORD-TABLE-IMPLEMENTATION-ERROR -->
 - [ ] **The correctness scoreboard: what full correctness actually requires** -> [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md) <!-- item:open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS -->
 - [ ] **Standing ruling: a purely stylistic oracle split goes to the VG-8020, on both targets** -> [X-STANDING-JOOST-2026-09-04-A](todo/open/X-STANDING-JOOST-2026-09-04-A.md) <!-- item:open/X-STANDING-JOOST-2026-09-04-A -->
-- [ ] **Standing sequencing: speed matters and we should try, but correctness comes first** -> [X-STANDING-SEQUENCING-JOOST-2026-09-02](todo/open/X-STANDING-SEQUENCING-JOOST-2026-09-02.md) <!-- item:open/X-STANDING-SEQUENCING-JOOST-2026-09-02 -->
 - [ ] **Standing tier: when the autonomous queue drains, review each statement's implementation in full** -> [X-STANDING-TIER-JOOST-2026-08-31](todo/open/X-STANDING-TIER-JOOST-2026-08-31.md) <!-- item:open/X-STANDING-TIER-JOOST-2026-08-31 -->
 - [ ] **The last three unattributed keywords (CLOAD, CSAVE, INKEY$) are an apparatus price, not a method** -> [X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE](todo/open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE.md) <!-- item:open/X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE -->
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (129)
+## Done (137)
 
+- [x] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/done/D-ITEMTRIAGE.md) <!-- item:done/D-ITEMTRIAGE -->
+- [x] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->
+- [x] **Standing sequencing: speed matters and we should try, but correctness comes first** -> [X-STANDING-SEQUENCING-JOOST-2026-09-02](todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md) <!-- item:done/X-STANDING-SEQUENCING-JOOST-2026-09-02 -->
+- [x] **Seven filed probes print divergences and exit 0** -> [X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md) <!-- item:done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND -->
+- [x] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/done/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:done/X-S-FLDARYMIX-IS-A-GATE-ROW -->
+- [x] **An unnamed outcome reads as no outcome, and the fix moves the hole one message along** -> [X-AN-UNNAMED-OUTCOME-READS-AS-NO](todo/done/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md) <!-- item:done/X-AN-UNNAMED-OUTCOME-READS-AS-NO -->
+- [x] **122 hardcoded /tmp literals are outside the probe_tmp temp root** -> [X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](todo/done/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md) <!-- item:done/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE -->
+- [x] **D-TIER5RAM — TIER 4 matches the reference's RAM usage: the rung, and what can and cannot be in it** -> [D-TIER5RAM](todo/done/D-TIER5RAM.md) <!-- item:done/D-TIER5RAM -->
 - [x] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back** -> [D-P0CB](todo/done/D-P0CB.md) <!-- item:done/D-P0CB -->
 - [x] **Slim the file-channel context toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/done/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:done/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
 - [x] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** -> [X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE](todo/done/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE.md) <!-- item:done/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE -->

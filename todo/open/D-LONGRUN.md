@@ -53,3 +53,5 @@
       structural refusal) and C (the sub page-1 eval-bounce co-routine, open
       and unpriced) were NOT re-measured today and are the only routes left
       that could pay in one piece.
+      🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
+        [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.

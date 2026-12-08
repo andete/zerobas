@@ -1,4 +1,4 @@
-- [ ] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** Filed 2026-08-28 by D-PLAYFN,
+- [x] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** Filed 2026-08-28 by D-PLAYFN,
       [`docs/spec-basic-playfn.md`](../../docs/spec-basic-playfn.md).
       `10 PLAY"L1CDEFGAB" : 20 PRINT PLAY(0);PLAY(1);PLAY(2);PLAY(3)` with NO delay
       between the two lines gives **vg8020 `-1 -1 -1 0`** — voice 2 reading active
@@ -84,3 +84,5 @@
       🔁 **STANDING** — kept OPEN only so its two pins (`playfn_fixture_probe`,
       `playmusicf_probe`) stay cited and swept: a declined divergence with live
       pins is standing, not closed (closing it orphaned them — `filed-pin-check`).
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

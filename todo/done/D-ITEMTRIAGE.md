@@ -1,4 +1,4 @@
-- [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims**
+- [x] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 4 (before D-TODOTITLES, so dead items are not retitled).
       🙋 **NEEDS-JOOST** — 2026-12-08: the per-item passes are done; what is left is his answers to the ❓ lists
       below. (Was AUTONOMOUS: closing is mechanical where the item's own ruling says so; scope goes to Joost.)
@@ -42,4 +42,10 @@
         D-INIREGS, D-TEXTAF, D-OWNCELLS, D-RECHOLE are fixed toward the reference (all AUTONOMOUS). "Already done
         work: close or keep? => close": D-P0CB and X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD closed. D-INITEDGES keeps
         its 2026-11-18 PARKED ruling (a ruling exists, so the new rule does not reach it).
-      ➡️ What is left of this item is where the 12 standing items live; the per-item work is done.
+      🧭 **JOOST 2026-12-08:** "standing items: move them to the roadmap". Their rules are in docs/roadmap.md §6;
+        seven with no work left closed (D-TIER5RAM, X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE,
+        X-AN-UNNAMED-OUTCOME-READS-AS-NO, X-S-FLDARYMIX-IS-A-GATE-ROW, X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND,
+        X-STANDING-SEQUENCING-JOOST-2026-09-02, X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY); five keep their live work
+        (D-KWPROVEN, D-LONGRUN, X-JOOST-RULED-2026-09-17-EVERY, X-STANDING-TIER-JOOST-2026-08-31,
+        X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS).
+      ✅ **CLOSED 2026-12-08:** every question in this item has Joost's answer.

@@ -187,3 +187,5 @@
       `ex_call` matches only `"FORMAT"` and otherwise `jp nc,stmt_error`, with
       **no offer to any other extension**, which is the same gap as `ATTR$`.
       📜 History (the D-CFARCH record: how the CF-3300 wires Disk BASIC, observed): [todo/history/D-CFARCH.md](../history/D-CFARCH.md)
+      🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
+        [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.

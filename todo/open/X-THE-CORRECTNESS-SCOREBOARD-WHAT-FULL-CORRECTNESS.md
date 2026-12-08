@@ -131,3 +131,5 @@
       [[a-mechanism-inferred-from-one-observation]].
       🎚️ STANDING — correctness scoreboard (meta)
       🤖 AUTONOMOUS — the named rows are the queue; re-run before working one.
+      🧭 **JOOST 2026-12-08** ("standing items: move them to the roadmap"): the standing rule is now in
+        [docs/roadmap.md](../../docs/roadmap.md) §6; this item stays open only for the work it still lists.

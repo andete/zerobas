@@ -1,4 +1,4 @@
-- [ ] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** (D-FLDARY, spec §10.6). A scalar field and an
+- [x] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** (D-FLDARY, spec §10.6). A scalar field and an
       array-element field coexisting in one `FIELD` is the row that makes §4.2's
       disjoint-key-space argument a measurement — but **no reachable program can
       collide the two spaces** (a scalar `k0` is an upcased letter `$41..$5A`; an
@@ -34,3 +34,5 @@
       *do not "fix" `s.fldarymix` or K-FA1*, which only helps while it is
       visible. It sat in the 🤖 queue with nothing in it to do.
       🎚️ APPARATUS — unknifeable row
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

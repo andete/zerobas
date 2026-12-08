@@ -1,4 +1,4 @@
-- [ ] **Seven filed probes print divergences and exit 0** Measured
+- [x] **Seven filed probes print divergences and exit 0** Measured
       2026-08-31 by D-FILEDROT,
       [`docs/spec-filed-row-rot.md`](../../docs/spec-filed-row-rot.md), instrument
       `scratchpad/filed_row_sweep.py` — every open TODO item's cited row set,
@@ -382,3 +382,5 @@
       same fix (re-run: 35 claimed cells, as filed). The sweep now also
       refuses any probe that launches openMSX without `renderer none`.
       📜 History (LSET/RSET and STICK/STRIG hold-rig narrative): [todo/history/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md](../history/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md)
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.

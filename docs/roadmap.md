@@ -203,3 +203,89 @@ avoid editing external sample disks, isn't that a more general underlying princi
 - **External material is never written**: Joost's disk collection, the tape corpus, sample disks, the user's
   openMSX settings.
 - **A test that writes works on its own copy**, under the project's temp root.
+
+## 6. Standing rulings moved from the queue (Joost 2026-12-08)
+
+These were open items that could never be "done". The ruling lives here; where work was left, the item stays open
+for that work only, and the full history is in the item file named.
+
+### What "proven" means per keyword ([D-KWPROVEN](../todo/open/D-KWPROVEN.md))
+
+- **Tier 0 until proven** (2026-09-13: *"let's call no tier established tier 0"*). An open item at tier n says
+  nothing about tier n-1. Tier 1 is CONNECTED (knife-proven) + its distinct FORMS + no open item at that tier.
+- **The ladder is contiguous**: a keyword's level is its highest unbroken run of rungs from T1 (2026-09-24). T6
+  implies T3 (2026-09-29, *"go with (a)"*); T3 is not applicable to REM, END, STOP, CLS and LLIST, rendered `T3∅`,
+  and a keyword joins that list only by ruling (*"go with (A)"*).
+- **The rungs** (2026-09-24 / 09-30): T2 is *"use 10x, it will be slow, but it finishes"* -- within 10x of the
+  VG-8020's time for the same program. T4 is *"The whole RAM map"*: STRICT, the same set of documented work-area
+  cells written, each ending on the same value; economy is SHOWN, undocumented cells are REPORTED, neither ticks.
+  T5 is *"Track the ratio, set no bar yet"*. Disk-only verbs are timed against the CF-3300. A reference measurement
+  is cached (*"reference is not going to change behavior all of a sudden"*) unless the test changes.
+- **Composites tier on their own** (2026-09-14): ON + a second keyword, PRINT # and PRINT USING are separate
+  keywords. THEN, ELSE, TO, STEP, OFF, SET, IPL and CMD leave the statement denominator and stay in the token one;
+  the operators stay in.
+- **Input devices** (2026-12-05: *"just keep in mind the test device is not plugged in most of the time"*): STICK,
+  STRIG and PDL breadth comes from `input-devices-acceptance`; kwsweep's zero rows there are expected.
+- Tools: `tools/tier_table.py`, `make kwtime`, `make kwram`, `make tiers ARGS=--keywords`.
+
+### RAM usage is tier 4 ([D-TIER5RAM](../todo/done/D-TIER5RAM.md))
+
+Joost 2026-09-24: three goals -- the same free memory (`FRE`, what `CLEAR` leaves), the same addresses (documented
+and undocumented work-area cells; *"I do think we can also see what undocumented region gets used and should also
+try to match that"*), the same economy. *"if the references diverge, prefer the vg8020"*; a cell that exists only
+with a disk ROM follows the CF-3300. A conflict between free memory and addresses goes back to Joost. An observable
+RAM divergence that breaks an ordinary program (`PEEK(VARPTR(A$))`) takes the tier its impact earns. A cell inside
+reference RAM-resident code is reported as belonging to it, never read. Moves follow
+[sysvar-rehoming-decisions.md](sysvar-rehoming-decisions.md).
+
+### Disk keywords go through the hook to the disk ROM ([X-JOOST-RULED-2026-09-17-EVERY](../todo/open/X-JOOST-RULED-2026-09-17-EVERY.md))
+
+Joost 2026-09-17: *"every one of the hook implementable keywords must use its hook obviously"*; *"any keyword
+implemented by the disk rom should go via the hook to the disk rom"*. 2026-09-18: *"Lets consider main + sub our
+replacement of reference main; the end result should be similar to the reference both for with disk and without
+disk."* So sub's disk tenants are in scope, one main+sub serves both configurations (no separate diskless ROM
+build), and "no disk-implementation symbol reachable in main+sub" is a gate-able invariant. *"we'd obviously don't
+want two FAT12 engines; if needed we need to parametrize where it has its buf"*. Spec:
+`disk/docs/spec-diskcode-eviction.md`.
+
+### Filed divergent rows are pinned ([X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](../todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md), [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](../todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md))
+
+`tools/filed-row-known.txt` pins, per probe, the divergent rows a filed item owns; `scratchpad/filed_row_sweep.py`
+calls each row known, UNFILED or NO-LONGER-DIVERGING, and `make filed-pin-check` holds it in the battery. A pin is
+not filed until the sweep agrees; re-run the sweep after a session that adds probes, and `--check-orphans` whenever
+an item closes. Never speed the triage up with a classifier (two were tried; both failed). A probe that only
+measures is declared NO-VERDICT with its reason. The correctness queue counts what a filed item owns: re-derive it,
+never decrement it. A row parked NO-ORACLE is unmeasured, not clean; a pin whose reason is a cost is re-priced when
+the budget moves.
+
+### When the queue drains: the statement review ([X-STANDING-TIER-JOOST-2026-08-31](../todo/open/X-STANDING-TIER-JOOST-2026-08-31.md))
+
+Review each statement's implementation in full: read every layer, review the mechanism, then write differential
+rows and fix against them (worklist [review-tier-worklist.md](review-tier-worklist.md)). Before that, Joost
+2026-09-11: *"we still need to get rid of the 'no known gap' items in the table, so we have more known tier-ed
+work."* kwsweep rows: prove each readback moves before keeping the row; audit with the consumer's own parser
+(`tier_table.kwtable_keywords()`); every fixed defect leaves a row behind; re-verify a filed blocker before
+believing it.
+
+### Smaller standing records
+
+- **Speed is part of the charter, correctness first** (Joost 2026-09-02,
+  [X-STANDING-SEQUENCING-JOOST-2026-09-02](../todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md)); its order is now
+  the tier table above.
+- **`PLAY(n)` right after `PLAY` is declined** (Joost 2026-09-27,
+  [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](../todo/done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md)): the reference marks
+  all three voices at every PLAY and clears idle ones in later ticks; zerobas does not copy that start-up transient,
+  and the gate rows keep their `SETTLE`. Its rows stay pinned through
+  [`playfn_fixture_probe`](../scratchpad/playfn_fixture_probe.py) and
+  [`playmusicf_probe`](../scratchpad/playmusicf_probe.py).
+- **`s.fldarymix` is structural** ([X-S-FLDARYMIX-IS-A-GATE-ROW](../todo/done/X-S-FLDARYMIX-IS-A-GATE-ROW.md)): no
+  knife can redden it; its falsifier is the assembly-time assert K-FA7 in `basic/field.asm`. Do not "fix" the row.
+- **Temp paths** ([X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE](../todo/done/X-122-HARDCODED-TMP-LITERALS-ARE-OUTSIDE.md)):
+  `probes/lib/probe_tmp.py` owns the temp root; `make temp-root-check` is shrink-only. Literals convert when a probe
+  is touched for another reason, never in a sweep.
+- **Name every outcome** ([X-AN-UNNAMED-OUTCOME-READS-AS-NO](../todo/done/X-AN-UNNAMED-OUTCOME-READS-AS-NO.md)): a
+  readout gives an unmodelled result a self-describing sentinel (`<UNREADABLE: …>` with the screen text), never a
+  bucket that reads as "nothing"; `make error-alphabet-check` enforces it for error-alphabet classifiers. Existing
+  sentinels convert when touched, never in a sweep.
+- **The carve routes measured shut** ([D-LONGRUN](../todo/open/D-LONGRUN.md)): the mechanical carve family is about
+  20-40 B and none of it in one piece; the `push de` + `push_lhs_frame` + `set_factyp_int_ret` run stays refused.

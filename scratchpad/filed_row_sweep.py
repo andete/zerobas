@@ -85,6 +85,9 @@ def open_items():
             cur += CITE.findall(line)
     if start is not None:
         items.append((start, cur))
+    # a standing ruling in docs/roadmap.md owns the pins of a divergence it declined for good (line 0 marks it)
+    with open(os.path.join(ROOT, "docs", "roadmap.md"), encoding="utf-8") as fh:
+        items.append((0, CITE.findall(fh.read())))
     return [(n, c) for n, c in items if c]
 
 

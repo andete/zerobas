@@ -1,4 +1,4 @@
-- [ ] **Standing sequencing: speed matters and we should try, but correctness comes first** Answers the charter question
+- [x] **Standing sequencing: speed matters and we should try, but correctness comes first** Answers the charter question
       (Standing sequencing ruling by Joost, 2026-09-02.)
       D-INTERPSPEED raised (*does "faithful MSX1 BASIC" include speed?*): **yes**,
       and the 2.5–3.8× measured against the CF-3300 (the band was 2.5–3.1× until
@@ -36,3 +36,5 @@
       1.0. "Done" is no longer "the divergence set is empty" — it is "every
       keyword is at TIER 4 or better".
       🎚️ STANDING — ruling, SUPERSEDED IN PART 2026-09-10 (see the tail of this block)
+      ✅ **CLOSED 2026-12-08 (Joost: "standing items: move them to the roadmap"):** the standing rule is in
+      [docs/roadmap.md](../../docs/roadmap.md) §6; this file is its history.
