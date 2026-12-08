@@ -44,11 +44,11 @@ fat_io_find:
 ; State: FREAD_OFF = next byte index within FAT_DBUF (0..512); FREAD_LEFT =
 ; bytes of the file still undelivered (bounds the true EOF). Refills FAT_DBUF
 ; from the cluster chain when the in-RAM sector is exhausted.
-; The buffer must be named `FAT_DBUF`, never `FSECTOR_BUF`: FAT_DBUF is the per-ROM
-; alias of the buffer this build's `fat_read_file_sector` fills ($E5C0 in main/sub,
-; $E2A0 in disk.rom). `disk/basic-resident-abi.inc` also binds
-; `FSECTOR_BUF equ 0E5C0H`, so the wrong name assembles without error and reads a
-; buffer nobody filled (spec-diskcode-eviction.md §6.6c).
+; The buffer must be named `FAT_DBUF`, never `FSECTOR_BUF`: FAT_DBUF is the
+; per-ROM binding of the buffer `fat_read_file_sector` fills, while FSECTOR_BUF
+; is main's name, imported through `disk/basic-resident-abi.inc`. The two are one
+; address today, but a body spelling main's name would read a buffer nobody filled
+; the moment they differ (disk/docs/disk-code-home.md §4).
 ;
 ; CALSLT (inside fat_read_file_sector's DSKIO) clobbers every register, so all
 ; loop state lives in RAM and is reloaded here each call.

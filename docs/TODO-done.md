@@ -15609,7 +15609,7 @@ the section headings they were written beneath.
 
 - [x] ✅ **WITHDRAWN 2026-09-20 (D-REARMSENS): OUR DISK ROM CANNOT INSTALL AN
       18th HOOK — the ROW could not carry that claim, and doubting it found a
-      real BASIC divergence instead.** `disk/docs/spec-diskcode-eviction.md`
+      real BASIC divergence instead.** `docs/archive/spec-diskcode-eviction.md`
       §6.6af. **Nothing was rebuilt**: every arm ran the SHIPPED ROM, with
       `hook_tab` untouched. Shift the key-down instant, or the emulator's boot
       delay, by 5 ms and `E_rearm_under_held_key_refires` collapses from 3 to 1
@@ -15628,7 +15628,7 @@ the section headings they were written beneath.
       🎯 **AND THE ROW'S OWN ADVICE PAID OFF TWICE** — see the divergence item
       below, which is what it was hiding.
       ⬇️ The original analysis is kept below, inverted rather than deleted.
-      MEASURED 2026-09-19 (D-FE67CLEAR, `disk/docs/spec-diskcode-eviction.md`
+      MEASURED 2026-09-19 (D-FE67CLEAR, `docs/archive/spec-diskcode-eviction.md`
       §6.6t), running the clearance test Joost asked for before choosing a shape.
       🔴 **§6.6p's EXPLANATION IS RETRACTED.** It said `$FE5D` could not be
       claimed *because it is `H.NULO`, a file-buffer-0 cell*. Wrong. THREE cells
@@ -15918,7 +15918,7 @@ the section headings they were written beneath.
 
 - [x] ✅ **DONE 2026-09-20 (D-STOPRELATCH): A HELD Ctrl-STOP NOW RE-FIRES, AND
       THE MECHANISM THE SPEC GAVE FOR THE REFERENCE'S 122 WAS WRONG.**
-      `docs/spec-traps-t1-stop-reslice.md` + `disk/docs/spec-diskcode-eviction.md`
+      `docs/spec-traps-t1-stop-reslice.md` + `docs/archive/spec-diskcode-eviction.md`
       §6.6ah. The re-arm turned out to be IRRELEVANT: a handler that only
       increments a byte and `RETURN`s re-fires **121** times on the VG-8020. The
       rule is per-frame while the entry is `ON` (the INTFLG model), proved
@@ -16005,7 +16005,7 @@ the section headings they were written beneath.
       answers at every phase; no ruling needed to measure or to fix.
       MEASURED 2026-09-20 (D-REARMSENS,
       [`scratchpad/rearmsens_probe.py`](scratchpad/rearmsens_probe.py),
-      `disk/docs/spec-diskcode-eviction.md` §6.6af), while doubting the row that
+      `docs/archive/spec-diskcode-eviction.md` §6.6af), while doubting the row that
       §6.6t said to doubt.
       🎯 **THE PROPERTY IS NOT IMPLEMENTED.** `stop-trap-acceptance`'s
       `E_rearm_under_held_key_refires` asserts *flag ≥ 2* — "a handler that
@@ -16160,7 +16160,7 @@ the section headings they were written beneath.
       🎚️ APPARATUS — RAM has no gate, so this sweep IS the map.
       🤖 **AUTONOMOUS** — shipped.
       Filed 2026-09-19 while hunting 6 bytes for step 9
-      (`disk/docs/spec-diskcode-eviction.md` §6.6f) as two defects. Fixing the
+      (`docs/archive/spec-diskcode-eviction.md` §6.6f) as two defects. Fixing the
       first uncovered two more of the same shape, and the FOURTH was uncovered
       by the fix to the first — reading a cell was necessary and not sufficient.
       **(1) `.inc`-ONLY GLOB.** `disk/init.asm` declares ~20 page-3 cells with
@@ -16255,7 +16255,7 @@ the section headings they were written beneath.
       the `$FE5D` decision rather than ahead of it.
       Found 2026-09-19 (D-RAMABI) while carrying widths into the generated ABI;
       INDEPENDENT of which cell step 9 ends up claiming
-      (`disk/docs/spec-diskcode-eviction.md` §6.6q).
+      (`docs/archive/spec-diskcode-eviction.md` §6.6q).
       🔴 `disk/equates.inc` and `tools/ram_map.py` both justify
       aliasing `disk.rom`'s buffers over main's workspace with *"the disk ROM
       only ever runs while booting/driving MSX-DOS, NEVER while the BASIC

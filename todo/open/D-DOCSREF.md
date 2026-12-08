@@ -11,7 +11,7 @@
       repointed, the relative links inside them fixed, the broken-link count of every touched page unchanged,
       the ROMs byte-identical. The current fact they carried for the unit tests -- `rom_base` has no default --
       is now in tests/README.md, whose first example had omitted it (it would raise a TypeError). Next, by
-      citation count: docs/spec-basic-mathpack-slice2.md, docs/spec-diskcode-eviction.md (disk/docs),
+      citation count: docs/spec-basic-mathpack-slice2.md, docs/archive/spec-diskcode-eviction.md (disk/docs),
       docs/spec-basic-nodisk.md. Found on the way: about 3,300 relative links in docs/TODO-done.md are written
       from the repository root and resolve from nowhere.
       ⏸️ 2026-12-08: the next three are not history pages. Code cites them by section (mathpack-slice2 §11-§15,
@@ -27,4 +27,4 @@
         numbers are the old page's, point at the archive. Thirteen places where the old page and the code had parted
         were settled by the code (the reduction, the table-driven stubs, the `^` climber, RND_SEED at RNDX+1, the
         MW_HOST save ...); fp_rnd.asm's RND_SEED note now matches. Broken-link counts unchanged, ROMs byte-identical.
-        Next by citation count: docs/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.
+        Next by citation count: docs/archive/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.

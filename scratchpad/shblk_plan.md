@@ -21,7 +21,7 @@ segment of every main routine below is read from that sym). Raw instruments, bes
   [tools/ram-width-allow.txt](tools/ram-width-allow.txt):26 (`basic SH_BASE/SH_OP disputed` — a
   ratchet line that FAILS ram-map-check once nothing matches it: delete it in the same commit),
   [tools/ram_map.py](tools/ram_map.py):287/1184 and
-  [disk/docs/spec-diskcode-eviction.md](disk/docs/spec-diskcode-eviction.md):2852 (literal sample
+  [docs/archive/spec-diskcode-eviction.md](docs/archive/spec-diskcode-eviction.md):2852 (literal sample
   text, not live), [tests/test_str_engine.py](tests/test_str_engine.py):186 (comment).
 * **The design (Variant B, recommended): `sh_go`** — one 21 B main helper. The caller loads the op
   in A and up to three argument words in HL / DE / BC (a 4th, MID$'s `m`, is pushed by the caller

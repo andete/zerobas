@@ -7,8 +7,8 @@ tenant (basic/bload-body.inc's do_disk_bload, over that ROM's second FAT engine 
 its last user) into disk.rom. Main parses the tail (`,R` / `,S` / `,offset`,
 pcr_bload); the sub-ROM tenant decides the device and builds DISK_FCB_NAME, then
 answers BL_STAT = FOPEN_SEL_BLOAD; main crosses H_FOPEN with that selector, as the
-CF-3300's BLOAD enters $FE5D once (disk/docs/spec-diskcode-eviction.md §6.6ab /
-§8.2); hk_dpload dispatches to hk_dpbload.
+CF-3300's BLOAD enters $FE5D once (disk/docs/disk-code-home.md §3;
+disk/docs/expansion-protocol.md §8.2); hk_dpload dispatches to hk_dpbload.
 
 PART 1 -- disk.rom's hk_dpbload, on a FAT12 model served by trapping read_sector
 (fat_mount, fat_io_find, the chain walk and fat_io_getbyte run for real):

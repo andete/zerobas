@@ -61,7 +61,7 @@
       ratio's direction holds, its numbers do not. `loadrun_probe.py`'s own
       control now refuses on zerobas before the fix ("the large load did not
       exceed the small one"), which is how it was found.
-      (`disk/docs/spec-diskcode-eviction.md` §6.2c). A 16 KB program is **3.57 s
+      (`docs/archive/spec-diskcode-eviction.md` §6.2c). A 16 KB program is **3.57 s
       here against 0.62 s there**.
       🔴 **THE USUAL EXCUSE DOES NOT COVER IT.** The same probe's own delay
       control prices this machine at **3.0×** the reference on a bare `FOR..NEXT`

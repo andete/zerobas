@@ -180,8 +180,7 @@ disk_error:
 
 ; --- ex_files / ex_lfiles --------------------------------------------------------
 ; Both verbs share ONE hook cell (H_FILE) and one body (hk_files in disk.rom), which
-; tells them apart by reading the verb's own token back out of the program text at
-; FN_RESUME-1. They call H.FILE the way MS-BASIC does: HL = the text past the token;
+; tells them apart by A (1 = LFILES). They call H.FILE the way MS-BASIC does: HL = the text past the token;
 ; FILES with A = CHRGTR's byte, LFILES with A = 1 and CHRGTR's flags. The disk ROM
 ; decodes, raises its own errors and leaves through NEWSTT. There is one entry, so
 ; the presence gate cannot be skipped by a second head.

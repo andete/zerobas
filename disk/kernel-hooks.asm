@@ -172,24 +172,23 @@ st_de:
                 ld      (hl), d
                 ret
 
-; The FAT12 engine: the same source files sub.rom assembles. disk/fat.asm keeps only the BDOS-specific
+; The FAT12 engine, assembled here and nowhere else. disk/fat.asm keeps only the BDOS-specific
 ; half and the trampolines, which resolve to these labels by name.
                 ; Include paths are repo-root relative, not "../basic/...": tools/check_tenant_closure.py
                 ; resolves any path containing "/" from the repo root, so a "../" path would silently drop
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"
                 ; --- fat_delete, for the KILL loop below ----------------
-                ; (disk/docs/spec-diskcode-eviction.md §6.6ay) The same shared body sub/fatprim.asm
-                ; includes. Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
+                ; (disk/docs/disk-code-home.md §3) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
                 ; read_sector, fatprim_write_sector) are all in the block above.
                 include "basic/fat-delete-body.inc"
 
                 ; --- the FAT STREAM layer, the primitives' caller ----
-                ; (spec-diskcode-eviction.md §6.2c) The tokenised LOAD loop calls fat_io_getbyte once per
+                ; (disk/docs/disk-code-home.md §1) The tokenised LOAD loop calls fat_io_getbyte once per
                 ; byte, and an inter-slot crossing per byte costs 1.72x the whole load, so the stream layer
                 ; is assembled here too. It names FAT_DBUF, the buffer this ROM fills, never FSECTOR_BUF
-                ; (§6.6c). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
-                ; scratch in init.asm (§6.6f).
+                ; (disk/docs/disk-code-home.md §4). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
+                ; scratch in init.asm (§5 there).
                 include "basic/fatio-body.inc"
                 ; --- the WRITE side, for hk_dpsave ----------------
                 ; The same four bodies the SUB-ROM save tenant includes, in the same order: the sequential
@@ -202,7 +201,7 @@ st_de:
                 include "basic/sv-savdisk.inc"       ; sav_disk_write .. sav_data
 
 ; --- hk_dpsave: the tokenised SAVE write engine, in the disk ROM ------------
-; (spec-diskcode-eviction.md §6.2) Reached through the same claimed cell as LOAD with
+; (disk/docs/disk-code-home.md §3) Reached through the same claimed cell as LOAD with
 ; FOPEN_SEL = FOPEN_SEL_SAVE ($53), so a cartridge that claims $FE5D gets the verb. The body is the
 ; same source main, sub and disk include; the names it spells resolve in all three because PRGEND,
 ; DSV_PTR, DSV_END and DISKSLOT_OK come from the generated basic-resident-abi.inc.
@@ -232,7 +231,7 @@ sv_load_error:
 
 
 ; --- hk_dpload: the tokenised LOAD loop, in the disk ROM ---------------------
-; (disk/docs/spec-diskcode-eviction.md §6.2, §6.6m) The hook is the cell the reference uses ($FE5D,
+; (disk/docs/disk-code-home.md §2) The hook is the cell the reference uses ($FE5D,
 ; H_FOPEN); the verb comes from a selector.
 ;
 ;   in   FOPEN_SEL = FOPEN_SEL_LOAD; DISK_FCB_NAME = the 8.3 name main parsed
@@ -244,7 +243,7 @@ sv_load_error:
 ; hk_copy). CF rides the CALLF return, which chan_gate relies on.
 ;
 ; The loop lives here, not just the open: with the byte loop in main every byte crosses the slot, 1.72x the
-; whole load (§6.2c). fat_io_getbyte resolves locally (the stream layer is included above).
+; whole load (disk/docs/disk-code-home.md §1). fat_io_getbyte resolves locally (the stream layer is included above).
 ;
 ; No call-backs: the body reaches main only through RAM (CLPTR/CLINK/TXTBASE/TXTMAX from the generated
 ; basic-resident-abi.inc, so a repack that moves the text ceiling cannot leave the bounds check stale).
@@ -311,15 +310,13 @@ hk_dpload:
 ; CF-3300's LOAD misses 4 of 26.
 ; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1,
 ; FREAD_LEFT = the bytes after the marker, CLPTR = TXTTAB, CLINK = 0.
-; The same answer as the stream, not a new reader. When the file ends at or
-; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
-; hdl_len's CLPTR < TXTMAX-4 with two link bytes already read), so the stream's
-; outcome is a function of the bytes alone -- and the walk (main's, after the
+; The same answer as the stream, not a new reader: the outcome is a function of
+; the bytes alone -- and the walk (main's, after the
 ; answer: sub/loadwalk.asm) applies the
 ; stream's own rules to the same bytes in place: link deltas, the first line (and
 ; a $FFFF delta) scanned to its $00 over tok_payload, every EOF a loaded program
-; with CLPTR where the stream's last store left it. A file that does not fit takes
-; hdl_line, unchanged. A read that fails is an EOF at that sector, as
+; with CLPTR where the stream's last store left it. A file that does not fit below
+; TXTMAX answers out of memory (hdl_oom) and reads nothing. A read that fails is an EOF at that sector, as
 ; fat_io_getbyte's is. The only new write is the file's tail past its $0000
 ; link, into the free space below TXTMAX.
 hdl_direct:

@@ -12,7 +12,7 @@ of the reference ROM; hook cells are read for slot and idiom only
    what it concluded**. It proves *no candidate cell on LOAD's OPEN path is
    LOAD-specific*. It cannot see any cell reached after the directory search,
    because the only readable case fails there — by design
-   ([spec-diskcode-eviction.md:1046-1051](../disk/docs/spec-diskcode-eviction.md#L1046)).
+   ([spec-diskcode-eviction.md:1046-1051](../docs/archive/spec-diskcode-eviction.md#L1046)).
 2. "LOAD is the first verb measured not to have a cell" is not an anomaly: the
    reference's disk ROM leaves `H.MERG`, `H.SAVE` and `H.LOPD` **unclaimed**
    ([docs/spec-basic-nodisk.md:211-217](../docs/spec-basic-nodisk.md#L211)) and
@@ -20,12 +20,12 @@ of the reference ROM; hook cells are read for slot and idiom only
    ([spec-diskbasic-hook-rearchitecture.md:410-417](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410)).
    *No per-verb cell for the program-file verbs* is the reference's pattern.
 3. §6.6k's *"`$FE5D` is referenced nowhere in the tree"*
-   ([spec-diskcode-eviction.md:1154](../disk/docs/spec-diskcode-eviction.md#L1154))
+   ([spec-diskcode-eviction.md:1154](../docs/archive/spec-diskcode-eviction.md#L1154))
    is **false**: it was identified four days earlier
    ([hook-rearchitecture:403](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L403)),
    named `H.NULO` from the public table
    ([spec-basic-nodisk.md:188](../docs/spec-basic-nodisk.md#L188)), and cited in
-   §11 itself ([:1487-1489](../disk/docs/spec-diskcode-eviction.md#L1487)).
+   §11 itself ([:1487-1489](../docs/archive/spec-diskcode-eviction.md#L1487)).
 4. The "shared cell dispatches several verbs" hypothesis is **separable from
    "these cells are primitives, not entries"** by a hit-count experiment on
    hook cells that uses only published RAM addresses (§3 below) — the method
@@ -50,7 +50,7 @@ of the reference ROM; hook cells are read for slot and idiom only
 | candidate set = claimed − named = 18, parsed not transcribed | [scratchpad/hookid_load.py:76-119](hookid_load.py#L76) |
 | case: `LOAD"NOSUCH.BAS"`, witness = `ERR` trap, baseline 53 with a disk mounted | [hookid_load.py:65-69](hookid_load.py#L65) |
 | three controls (base / named cell flips FILES / same poke leaves LOAD) | [hookid_load.py:206-231](hookid_load.py#L206) |
-| result: `$FE5D`→51, `$FEB7`→OK, 16 others→53; round 2: both move `OPEN"NOSUCH"` identically | [spec-diskcode-eviction.md:1106-1112](../disk/docs/spec-diskcode-eviction.md#L1106) |
+| result: `$FE5D`→51, `$FEB7`→OK, 16 others→53; round 2: both move `OPEN"NOSUCH"` identically | [spec-diskcode-eviction.md:1106-1112](../docs/archive/spec-diskcode-eviction.md#L1106) |
 | `$FE5D` = `H.NULO`, `$FEB7` = `H.NODE` (public names, labels not contracts) | [spec-basic-nodisk.md:188-191](../docs/spec-basic-nodisk.md#L188) |
 | 09-15: `OPEN` and `MERGE` both flip at `$FE5D` (70→51); `$FEB7` **gave no reading** | [hook-rearchitecture:410-437](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410) |
 
@@ -74,7 +74,7 @@ reach** and **what a null row means**, ranked by how much they matter:
 ### 2.1 🔴 The case geometry cannot reach any cell past the directory search
 
 `LOAD"NOSUCH.BAS"` was chosen *because* it fails before touching the program
-([spec-diskcode-eviction.md:1046-1051](../disk/docs/spec-diskcode-eviction.md#L1046)).
+([spec-diskcode-eviction.md:1046-1051](../docs/archive/spec-diskcode-eviction.md#L1046)).
 That makes every cell the reference reaches **after** a successful open
 invisible: for those rows "53 = unchanged" is what the row would read whether
 the cell is LOAD's or not. By their public names at least seven candidates are
@@ -126,7 +126,7 @@ happened` at `$FEB7` is consistent with "not entered" **and** with "entered,
 returned, and the caller took the result as 'nothing to do'". Consequence: the
 reading in §6.6j that `$FEB7` "looks like an entry point" and `$FE5D` "like a
 routine they both call"
-([spec-diskcode-eviction.md:1132-1136](../disk/docs/spec-diskcode-eviction.md#L1132))
+([spec-diskcode-eviction.md:1132-1136](../docs/archive/spec-diskcode-eviction.md#L1132))
 is correctly labelled a hypothesis; the POKE readings **cannot** support it
 either way. Only hit counts and order can (§3).
 
@@ -141,7 +141,7 @@ flip at `$FE5D` only
 So the reference's program-file verbs (LOAD, MERGE, and — by its unclaimed cell —
 SAVE) are **all** routed through shared cells. The standing ruling "behind ITS
 hook" held for `KILL`/`NAME`/`COPY`/`FILES`/`LSET`/`RSET`/`FIELD`
-([spec-diskcode-eviction.md:1125-1128](../disk/docs/spec-diskcode-eviction.md#L1125))
+([spec-diskcode-eviction.md:1125-1128](../docs/archive/spec-diskcode-eviction.md#L1125))
 because those verbs have per-verb cells in the reference; it was never going to
 hold for the file-stream verbs, and steps 10–12 will meet the same wall for the
 same reason (§6.6k already did for step 10).
@@ -149,9 +149,9 @@ same reason (§6.6k already did for step 10).
 ### 2.6 🟢 A black-box arithmetic bound on the reference's data loop
 
 The reference LOADs at **0.0376 ms/byte**
-([spec-diskcode-eviction.md:586-591](../disk/docs/spec-diskcode-eviction.md#L586));
+([spec-diskcode-eviction.md:586-591](../docs/archive/spec-diskcode-eviction.md#L586));
 one inter-slot crossing costs **0.156 ms** main→disk / **0.170 ms** disk→main
-on our machine ([:1237-1241](../disk/docs/spec-diskcode-eviction.md#L1237)).
+on our machine ([:1237-1241](../docs/archive/spec-diskcode-eviction.md#L1237)).
 Unless the CF-3300's BIOS crosses slots four-plus times cheaper than ours
 (**unmeasured**), the reference **cannot be crossing per byte** during LOAD.
 Whatever its data loop is, it is either inside one slot for the whole file or
@@ -169,7 +169,7 @@ consistent with §6.3 without confirming H1 or H2 in §3.
   start are not LOAD's. No miss.
 * Alignment: stride 1, all five phases. No miss.
 * 109 B vs 111 B: §6.6g says the port cost 111 B (8435→8324,
-  [:982](../disk/docs/spec-diskcode-eviction.md#L982)); the dead sweep and
+  [:982](../docs/archive/spec-diskcode-eviction.md#L982)); the dead sweep and
   allowlist say 109 B ([tools/deadcode-allow.txt:19-23](../tools/deadcode-allow.txt#L19)).
   Two instruments, two numbers, 2 B apart, unreconciled. Not this item's
   subject, but it should not be quoted as one figure.
@@ -214,7 +214,7 @@ Cells to arm: all 35 claimed (so the control cells are in the same run), plus
 (`disk/test720.dsk`, [hookid_load.py:65](hookid_load.py#L65)), using
 `loadrun_probe.py`'s technique of a marker as the loaded program's first line so
 the witness survives the load
-([spec-diskcode-eviction.md:571-576](../disk/docs/spec-diskcode-eviction.md#L571)):
+([spec-diskcode-eviction.md:571-576](../docs/archive/spec-diskcode-eviction.md#L571)):
 
 | # | statement | what it asks |
 |---|---|---|
@@ -240,7 +240,7 @@ the witness survives the load
   the noise floor and that breakpoints armed after INIT wrote the table
   (the `after time 40` lesson, [hookid_load.py:97-101](hookid_load.py#L97)).
 * **C4 identity:** the loaded program prints its own marker (loadrun's
-  identity witness, [:624-626](../disk/docs/spec-diskcode-eviction.md#L624)), so
+  identity witness, [:624-626](../docs/archive/spec-diskcode-eviction.md#L624)), so
   a failed load cannot pass as a fast one.
 
 ### 3.3 What each outcome proves
@@ -277,17 +277,17 @@ Fixed facts the options are priced against:
 
 | figure | value | where |
 |---|---|---|
-| crossing main→disk / disk→main | 0.156 ms / 0.170 ms | [:1237-1241](../disk/docs/spec-diskcode-eviction.md#L1237) |
-| our LOAD / reference LOAD | 0.2178 / 0.0376 ms per byte | [:586-591](../disk/docs/spec-diskcode-eviction.md#L586) |
-| per-byte crossing on LOAD | ×1.72 (3.57 s → 6.12 s on 16 KB) | [:592-599](../disk/docs/spec-diskcode-eviction.md#L592) |
+| crossing main→disk / disk→main | 0.156 ms / 0.170 ms | [:1237-1241](../docs/archive/spec-diskcode-eviction.md#L1237) |
+| our LOAD / reference LOAD | 0.2178 / 0.0376 ms per byte | [:586-591](../docs/archive/spec-diskcode-eviction.md#L586) |
+| per-byte crossing on LOAD | ×1.72 (3.57 s → 6.12 s on 16 KB) | [:592-599](../docs/archive/spec-diskcode-eviction.md#L592) |
 | hook install in disk.rom | 9 B per hook + one `hook_tab` row | [spec-basic-nodisk.md:390-393](../docs/spec-basic-nodisk.md#L390), [disk/kernel.asm:2218](../disk/kernel.asm#L2218) |
-| main stub per verb | `ld hl,H_x` + `call chan_gate` = 6 B; "~10 B" with dispatch | [basic/files.asm:81-82](../basic/files.asm#L81), [:49-53](../disk/docs/spec-diskcode-eviction.md#L49) |
-| stream layer already in disk.rom | 109/111 B, unreferenced, allowlisted | [:973-999](../disk/docs/spec-diskcode-eviction.md#L973), [tools/deadcode-allow.txt:19-23](../tools/deadcode-allow.txt#L19) |
-| out-edges of the moved bodies | 5 (`df_or_loaderr`, `load_commit_prog`, `load_error`, `new_prog`, `print_msg`), all once-per-load/failure; `fat_io_getbyte` local | `dpldep_census.py --move`, run 2026-09-19, matches [:988-990](../disk/docs/spec-diskcode-eviction.md#L988) |
-| §6.6h design | hook returns CF=1 + code in A; **0 call-backs** | [:1026-1031](../disk/docs/spec-diskcode-eviction.md#L1026) |
-| Joost's placement rules | R1: 1–2 call-backs natural; R2: duplicate hot path, call back for errors | [:1297-1368](../disk/docs/spec-diskcode-eviction.md#L1297) |
-| what stays in main regardless | parse, raise, channel-table readers, `init_filechan` | [:1422-1435](../disk/docs/spec-diskcode-eviction.md#L1422) |
-| disk.rom free | 8324 B / 29 runs on 09-19 — **rots; run `make basic-reloc`** | [:982](../disk/docs/spec-diskcode-eviction.md#L982) |
+| main stub per verb | `ld hl,H_x` + `call chan_gate` = 6 B; "~10 B" with dispatch | [basic/files.asm:81-82](../basic/files.asm#L81), [:49-53](../docs/archive/spec-diskcode-eviction.md#L49) |
+| stream layer already in disk.rom | 109/111 B, unreferenced, allowlisted | [:973-999](../docs/archive/spec-diskcode-eviction.md#L973), [tools/deadcode-allow.txt:19-23](../tools/deadcode-allow.txt#L19) |
+| out-edges of the moved bodies | 5 (`df_or_loaderr`, `load_commit_prog`, `load_error`, `new_prog`, `print_msg`), all once-per-load/failure; `fat_io_getbyte` local | `dpldep_census.py --move`, run 2026-09-19, matches [:988-990](../docs/archive/spec-diskcode-eviction.md#L988) |
+| §6.6h design | hook returns CF=1 + code in A; **0 call-backs** | [:1026-1031](../docs/archive/spec-diskcode-eviction.md#L1026) |
+| Joost's placement rules | R1: 1–2 call-backs natural; R2: duplicate hot path, call back for errors | [:1297-1368](../docs/archive/spec-diskcode-eviction.md#L1297) |
+| what stays in main regardless | parse, raise, channel-table readers, `init_filechan` | [:1422-1435](../docs/archive/spec-diskcode-eviction.md#L1422) |
+| disk.rom free | 8324 B / 29 runs on 09-19 — **rots; run `make basic-reloc`** | [:982](../docs/archive/spec-diskcode-eviction.md#L982) |
 | size of the six `dpl_*` bodies | **unmeasured** as a number (spans [basic/cload.asm:984-1239](../basic/cload.asm#L984)) | — |
 
 ### Option A — a shared cell with a selector (the `hk_files` pattern, not `hk_lrset`)
@@ -324,16 +324,16 @@ file verb passes through. Two selector mechanisms already exist in-tree:
 |---|---|
 | bytes | −109/111 B in disk.rom (delete [tools/deadcode-allow.txt:19-23](../tools/deadcode-allow.txt#L19) and the canary reports it); main unchanged |
 | crossings / speed | unchanged |
-| what it gives up | §0.0's end-state gate (step 14, "no disk-implementation symbol reachable in main+sub", [:484](../disk/docs/spec-diskcode-eviction.md#L484)) stays open for LOAD's six bodies **and** for main's private copy of the FAT stream (`fat_io_open`/`fat_io_getbyte` with its own state block, [:872-886](../disk/docs/spec-diskcode-eviction.md#L872)); the one-engine goal of §0.1 is not met for LOAD |
+| what it gives up | §0.0's end-state gate (step 14, "no disk-implementation symbol reachable in main+sub", [:484](../docs/archive/spec-diskcode-eviction.md#L484)) stays open for LOAD's six bodies **and** for main's private copy of the FAT stream (`fat_io_open`/`fat_io_getbyte` with its own state block, [:872-886](../docs/archive/spec-diskcode-eviction.md#L872)); the one-engine goal of §0.1 is not met for LOAD |
 | when it is right | if §3 comes out H2-block and Option C is chosen instead, or if Joost rules that a verb without its own reference cell stays in main. It is not a compromise; it is a different answer to §0.0 |
 
 ### Option C — the STREAM is the service: loop in main, refill per sector across the seam
 
 Not in the spec by name, but every piece is hinted: "INPUT#/INPUT$ may keep
-their cursor across the seam" ([:522-525](../disk/docs/spec-diskcode-eviction.md#L522)),
-§6.3 bans **per-byte** crossing only ([:644-662](../disk/docs/spec-diskcode-eviction.md#L644)),
+their cursor across the seam" ([:522-525](../docs/archive/spec-diskcode-eviction.md#L522)),
+§6.3 bans **per-byte** crossing only ([:644-662](../docs/archive/spec-diskcode-eviction.md#L644)),
 and §6.6e already moved the cursor's 6 B state to the disk side
-([:981-983](../disk/docs/spec-diskcode-eviction.md#L981)). The disk ROM exposes
+([:981-983](../docs/archive/spec-diskcode-eviction.md#L981)). The disk ROM exposes
 *open / refill-sector / close* behind hook cells; the sector buffer is RAM,
 mapped in both ROMs; main's `dpl_*` loop reads bytes from the buffer and calls
 the refill hook once per 512 B.
@@ -342,7 +342,7 @@ the refill hook once per 512 B.
 |---|---|
 | crossings on the 14369 B load | ≈29 × 0.156 ms ≈ **4.5 ms** against 3.57 s measured — ~0.1 %, **arithmetic, not a measurement** |
 | bytes | **unmeasured**: main keeps the six bodies but loses `fat_io_open`/`fat_io_getbyte` and its FAT state; disk.rom gains a refill entry (small) and the install; net direction is favourable for main page 1 but nobody has priced it |
-| what it buys beyond LOAD | **one stream ABI for steps 9, 10, 11 and 12** — OPEN/INPUT#/INPUT$/PRINT#/MERGE all consume the same refill/flush service — which is what the reference's public cell names for this region suggest (**HYPOTHESIS**, names are labels not contracts, [:1489-1490](../disk/docs/spec-diskcode-eviction.md#L1489)) |
+| what it buys beyond LOAD | **one stream ABI for steps 9, 10, 11 and 12** — OPEN/INPUT#/INPUT$/PRINT#/MERGE all consume the same refill/flush service — which is what the reference's public cell names for this region suggest (**HYPOTHESIS**, names are labels not contracts, [:1489-1490](../docs/archive/spec-diskcode-eviction.md#L1489)) |
 | against | the LOAD *verb* stays in main (its loop is BASIC-text knowledge — link words, line numbers — arguably not disk implementation at all; the DISK part is the stream); still needs a cell to install the refill at, so it does not escape the cell question, it changes which verb's cell we are looking for |
 | when it is right | if §3 reads H2-block, this is the reference's shape and A is not |
 
@@ -361,7 +361,7 @@ H1 before H1 is measured — hence §3 first.
 ### Not an option: guessing the cell's meaning
 
 Picking `$FEB7` over `$FE5D` on the grounds that one "looks like an entry"
-([:1132-1136](../disk/docs/spec-diskcode-eviction.md#L1132)) is choosing, not
+([:1132-1136](../docs/archive/spec-diskcode-eviction.md#L1132)) is choosing, not
 measuring (§2.4). For our own ABI either cell works identically today — nothing
 in main calls either (tree grep, 2026-09-19: only docs and the probes mention
 them). The choice only starts to matter when a **foreign** disk ROM sits in the
@@ -375,7 +375,7 @@ is already true of all 17 hooks we claim.
 * **What the reference's handlers at `$FE5D`/`$FEB7` do**, what registers or
   work-area cells its main BASIC passes them, and what it expects back. §11 of
   the spec already says this ("the published names are not contracts we can
-  read without a disassembly", [:1489-1490](../disk/docs/spec-diskcode-eviction.md#L1489)).
+  read without a disassembly", [:1489-1490](../docs/archive/spec-diskcode-eviction.md#L1489)).
   Everything above uses names as labels only.
 * **Why un-claiming `$FE5D` yields ERR 51** rather than 53 or a hang. It is a
   reading; its cause is internal.

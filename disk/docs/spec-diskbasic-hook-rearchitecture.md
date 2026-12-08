@@ -18,7 +18,7 @@ than contradicted. Rungs 3/3b/4 as *byte-carving* exercises stay closed; this
 spec is about ARCHITECTURE, and the bytes are a consequence rather than the goal.
 
 > 🧭 **2026-09-17 — THIS DOCUMENT IS THE MECHANISM; THE DENOMINATOR IS
-> [spec-diskcode-eviction.md](spec-diskcode-eviction.md).** Joost ruled *"there
+> [spec-diskcode-eviction.md](../../docs/archive/spec-diskcode-eviction.md).** Joost ruled *"there
 > should probably be hardly any disk code left in the main Rom"*, and that spec
 > measures what "hardly any" is against: **2394 B** in six disk-only files, 250 B
 > of it interface. It also carries a CORRECTION that matters here: §4's phase-0b

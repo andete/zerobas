@@ -133,7 +133,6 @@ class Machine:
         self.cpu = Z80(self.mem)
         self.traps = {}                # addr -> callback(machine)
         self._call_sp0 = []            # each live call()'s own frame (abort_call)
-        self._seed_fat_buffers()
         self._seed_hooks()
         # The cold boot seeds the text ceiling cell (TXTCEIL, basic/interp.asm) with
         # TXTMAX; a host test that never boots would read a ceiling of 0.
@@ -196,22 +195,6 @@ class Machine:
         if "chrgtr" not in self.sym:
             return
         self.mem[0xFD9A:0xFFCA] = b"\xC9" * (0xFFCA - 0xFD9A)
-
-    def _seed_fat_buffers(self):
-        """Point the FAT engine at its buffer pair, as `init` does on the machine.
-
-        The FAT engine loads its buffer bases from RAM (`ld hl,(DBUF_PTR)`) so one
-        engine serves BDOS and Disk BASIC (spec-diskcode-eviction.md §6.4a); on the
-        machine `disk/init.asm` calls `fat_bufinit` first. These tests never run
-        `init`, so without this the engine dereferences a zero pointer. Seeded here
-        because the precondition belongs to the engine, not to one caller.
-
-        Silent on a ROM without these symbols, so main-ROM tests are unaffected."""
-        need = ("DBUF_PTR", "MBUF_PTR", "SECTOR_BUF", "WBUF")
-        if not all(n in self.sym for n in need):
-            return
-        self.poke_w(self.sym["DBUF_PTR"], self.sym["SECTOR_BUF"])
-        self.poke_w(self.sym["MBUF_PTR"], self.sym["WBUF"])
 
     def _install_subrom_bridge(self):
         """Bridge the sub-ROM dispatch the flat harness can't page.

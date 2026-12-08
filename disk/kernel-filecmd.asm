@@ -341,7 +341,7 @@ hkf_run:
                 ld      a,(DISKOP_STATUS)
                 jp      hkn_done            ; 0 none -> 53 / 1 -> the next statement / 2 -> the pending code
 
-; --- hkf_body: the root-directory walk and the 8.3 emit (spec-diskcode-eviction.md §6.6ba) ---
+; --- hkf_body: the root-directory walk and the 8.3 emit (disk/docs/disk-code-home.md §3) ---
 ;
 ;   in   DISKOP_OP = DISKOP_SEL_FILES | DISKOP_SEL_LFILES (op AND sink AND
 ;        layout); FILES_HASPAT = 1 if DISK_FCB_NAME holds an 8.3 wildcard

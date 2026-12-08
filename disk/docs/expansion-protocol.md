@@ -9,7 +9,7 @@ Status: **research spike output, not yet implemented.** §§1–6 are the Phase-
 spike (the TRANSPORT: header, hooks, DSKIO). **§8 is a later and separate body of
 work (2026-09-19): the CONTROL FLOW** — who calls whom, with what, and what comes
 back — consolidated from eleven measured sections of
-`disk/docs/spec-diskcode-eviction.md`. Read §8 for how `LOAD` actually works.
+`docs/archive/spec-diskcode-eviction.md`. Read §8 for how `LOAD` actually works.
 
 This document pins the
 exact standard MSX BASIC↔disk-ROM protocol the zerobas loader verbs
@@ -290,7 +290,7 @@ the eviction actually achieved §0.0's point (3).
 header, which hooks exist, the install idiom, DSKIO's register convention. They
 do not say **who drives whom**, and that is the half a faithful re-implementation
 has to match. This section is the answer, consolidated from eleven working
-sections of `disk/docs/spec-diskcode-eviction.md` (§6.6r–§6.6aa) written as the
+sections of `docs/archive/spec-diskcode-eviction.md` (§6.6r–§6.6aa) written as the
 measurements were made, several of them correcting earlier ones.
 
 > 🟢 **CROSS-CHECKED ON A SECOND VENDOR (2026-09-20, §6.6ae).** This was written

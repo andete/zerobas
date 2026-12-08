@@ -20,7 +20,7 @@ Four blindnesses the tool has to avoid, each pinned by a selftest arm:
 `P1_DEST`/`P1_BLIT`, `WA_SEG`, `CONOUT_CHAR`, `PG_SV_A8`, the interrupt stack,
 `INT_SP_SAVE`, `CONIN_BUF`, `DRV_TRAMP`). Without them `$E7FD..$E813` read as a
 25-byte gap where `RDBLK_RRSTART` and `DRV_TRAMP` sat back to back
-(`disk/docs/spec-diskcode-eviction.md` §6.6f). Arm A4 pins it, with the
+(`docs/archive/spec-diskcode-eviction.md` §6.6f). Arm A4 pins it, with the
 `.inc`-only glob as the negative control.
 
 (2) Ranking by the delta between names. An address says where a cell starts and
@@ -602,7 +602,7 @@ def report(m: Map) -> None:
 # mutually exclusive: `disk.rom`'s `SECTOR_BUF` sits on top of basic-core's
 # string pool, and `WBUF` on top of main's own `FSECTOR_BUF`. A per-component map cannot
 # say what the disk side destroys while main is running, which is what steps 10
-# and 11 of the disk-code eviction turn on (disk/docs/spec-diskcode-eviction.md
+# and 11 of the disk-code eviction turn on (docs/archive/spec-diskcode-eviction.md
 # §6.6aq/§6.6ar).
 def overlays(maps: dict, min_width: int = 64) -> list:
     """[(owner_comp, owner_names, lo, hi, [(comp, addr, names)])] -- for every

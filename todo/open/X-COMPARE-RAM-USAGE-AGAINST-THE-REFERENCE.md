@@ -1049,7 +1049,7 @@
       trace test only asks nonzero), both rows SAME after
       ([`officialcell_probe.out`](../../scratchpad/officialcell_probe.out)). The
       CF-3300's own disk ROM READS MAXFIL during LOAD / SAVE
-      (disk/docs/spec-diskcode-eviction.md) -- the official cell is where a
+      (docs/archive/spec-diskcode-eviction.md) -- the official cell is where a
       disk ROM looks. 🔒 New gate `make officialcell-acceptance`
       ([`basic_probe_officialcell.py`](../../probes/basic/basic_probe_officialcell.py)):
       the four rows gated, DATPTR reported; knives K-O1 (TRACEFLAG back) ->

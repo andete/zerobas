@@ -136,7 +136,7 @@ H_SYST          equ     $FDF4
 H_RUNC          equ     $FECB   ; BASIC clears its program state (NEW / a typed line / RUN / the cold start):
                                 ; this ROM's phase 2 and DOS boot run from it (MSX2 TH hook table)
 ; --- H_FOPEN: the cell every file-OPENING verb arrives at (D-DPLMOVE) --------
-; Per the owner's ruling (spec-diskcode-eviction.md §6.6m) every disk command sits
+; (disk/docs/disk-code-home.md §2) Every disk command sits
 ; behind the cell the reference actually uses, so where it routes several verbs
 ; through one cell, so do we.
 ;
@@ -153,7 +153,7 @@ H_FOPEN         equ     $FE5D
 ; onto DISKOP_STATUS for mutually-exclusive consumers.
 ; Mutual exclusion: DISKOP_OP is main -> sub-ROM-tenant. Between main
 ; writing FOPEN_SEL and disk.rom reading it there is one inter-slot call and no
-; tenant dispatch: the hook body needs no call-backs (§6.6h) and disk.rom's
+; tenant dispatch: the hook body needs no call-backs (disk/docs/disk-code-home.md §3) and disk.rom's
 ; FAT engine reaches the drive through DSKIO directly, never through a tenant.
 ; A future arm that does call back into main must re-assert the selector
 ; after it returns, or move to its own cell.
@@ -161,7 +161,7 @@ H_FOPEN         equ     $FE5D
 ; The selector is not read from the program text, as hk_files does with its
 ; token: LOAD evaluates its filename in main, before the hook is reached, so by
 ; then FN_RESUME points past the expression and the byte in front of it is the
-; closing quote, not the verb. The selector crosses in RAM instead (§6.6n).
+; closing quote, not the verb. The selector crosses in RAM instead (disk/docs/disk-code-home.md §2).
 FOPEN_SEL       equ     DISKOP_OP
 HIMEM           equ     $FC4A   ; the published BASIC ceiling (MSX2 Technical Handbook work area); lowered at init
 PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler)
@@ -208,7 +208,8 @@ FOPEN_SEL_GETB  equ     $47     ; hand back ONE byte of the open ASCII
                                 ; is entered once per byte and claimed on both
                                 ; measured vendors). Costs
                                 ; 0.156 ms/byte against the
-                                ; reference's own 4.3 ms/byte (§6.2a).
+                                ; reference's own 4.3 ms/byte
+                                ; (docs/archive/spec-diskcode-eviction.md §6.2a).
                                 ; Main re-asserts the selector before every
                                 ; crossing, and must: it aliases DISKOP_OP and
                                 ; main runs the tokeniser between byte reads.
@@ -237,9 +238,10 @@ FOPEN_SEL_BLOAD equ     $5A     ; BLOAD from disk
                                 ; BLOAD enters $FE5D once with DE = 1, HL = the
                                 ; program-verb buffer, like LOAD / MERGE, never
                                 ; $FE76, no claimed cell per byte
-                                ; (spec-diskcode-eviction.md §6.6ab / §6.6v / §8.2)
+                                ; (disk/docs/disk-code-home.md §3; expansion-protocol.md §8.1-§8.2)
 H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; LOF / LOC
-                                ; (hk_chin) -- A = 0 / 2 / 4; out A = the byte,
+                                ; (hk_chin) -- A = 0 byte, 1 raw byte, 2 peek, 6 LOF,
+                                ; 8 LOC; out A = the byte,
                                 ; CF = the end. The CF-3300 enters $FE8A once per
                                 ; byte read. A = 6 LOF / 8 LOC of any disk
                                 ; channel, out DE:HL (din_lofloc)
@@ -262,7 +264,7 @@ FOPEN_SEL_LOAD  equ     $4C     ; Not 0: this
                                 ; are not ours: claiming it with a 0 selector
                                 ; starved the STOP-trap re-arm, because every
                                 ; such call fell through into a full FAT mount
-                                ; (spec-diskcode-eviction.md §6.6p). $4C is
+                                ; (disk/docs/disk-code-home.md §2). $4C is
                                 ; outside DISKOP_SEL_*'s whole 0..7 range.
 ; The on-disk tokenised-BASIC marker, same value basic/sysvars.inc declares.
 ; A public format constant (basic/docs/spec-ascii-saveload.md), not an address,
@@ -302,8 +304,9 @@ FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 ; Sector buffer (512 bytes) — DSKIO reads land here for FAT12 parsing.
 ; This is main's FSECTOR_BUF, and WBUF below is main's FWBUF: one data buffer and
 ; one metadata buffer shared by both ROMs, as the reference does. It is safe because
-; every BASIC verb that crosses into this ROM goes through main's `chan_gate`,
-; which saves the live channel and re-stages its sector after the crossing.
+; no channel's data is held in either buffer between crossings: each handler fills
+; what it needs from the channel's FCB row (a random PUT's held sector is tagged by
+; RND_HSEC and checked before every engine read).
 ; BDOS ($F37D) and PHYDIO called from a user's machine code while a BASIC file is
 ; open are not bracketed and are declared outside the contract. disk.asm asserts
 ; both equalities at build time.
@@ -456,7 +459,7 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; One FAT12 engine serves BDOS and Disk BASIC with different buffers (the owner's
-; ruling (b), spec-diskcode-eviction.md §6.4a); the bases are bound per ROM by
+; ruling (b), disk/docs/disk-code-home.md §4); the bases are bound per ROM by
 ; equate (FAT_DBUF / FAT_MBUF below), not held in a RAM pointer.
 
 ; --- BDOS / FAT12 WRITE-back scratch (disk/PROVENANCE.md §Scratch RAM) -------
@@ -485,7 +488,7 @@ BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir ent
 BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its sector (word)
 
 ; --- the shared FAT body's names, bound to THIS ROM's cells -
-; disk/docs/spec-diskcode-eviction.md §6.4a. basic/fat-prim-body.inc is assembled
+; disk/docs/disk-code-home.md §4. basic/fat-prim-body.inc is assembled
 ; into BOTH sub.rom and disk.rom, one source, and it spells its buffers and
 ; write-state in neutral names. Each ROM binds them to its OWN cells with an
 ; EQU. Zero bytes: an EQU emits nothing, and each ROM assembles its own instance

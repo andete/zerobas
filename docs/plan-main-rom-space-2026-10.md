@@ -180,7 +180,7 @@ After phase B: about **740 B**, before overlaps.
   text below is as it stood.
 - C-3 **C5-LOW** (80 B; run `msgexact-gate`, which `make gates` does not
   collect).
-These belong with S10/step 13 of `disk/docs/spec-diskcode-eviction.md`, not
+These belong with S10/step 13 of `docs/archive/spec-diskcode-eviction.md`, not
 before it.
 
 ### Dropped

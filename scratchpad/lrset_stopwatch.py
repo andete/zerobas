@@ -5,7 +5,7 @@ r"""D-LRSETCLOCK — what a FIELD/LSET/RSET statement costs, BEFORE the move.
 
 Joost ruled the full move of the channel trio into disk.rom on 2026-09-17 (*"A,
 lets worry about speed when we reach the next tiers"*), and
-disk/docs/spec-diskcode-eviction.md §7.1 attaches an obligation to that ruling:
+docs/archive/spec-diskcode-eviction.md §7.1 attaches an obligation to that ruling:
 the per-statement price must be MEASURED, not carried as an estimate. The
 estimate it would otherwise be carried as is 5-6 call-backs x 0.156 ms, and
 🔴 THAT 0.156 ms IS D-XSLOTPRICE'S **main->disk** FIGURE. The direction this move

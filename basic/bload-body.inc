@@ -172,8 +172,8 @@ isd_tape:
                 jr      is_tape_named       ; (past is_tape's drop of a pushed start)
 isd_disk:
                 ; The load itself is disk.rom's: the CF-3300's BLOAD enters $FE5D
-                ; once, as LOAD does (disk/docs/spec-diskcode-eviction.md §6.6ab /
-                ; §8.2). The tenant builds the name and answers BL_STAT =
+                ; once, as LOAD does (disk/docs/disk-code-home.md §3;
+                ; disk/docs/expansion-protocol.md §8.2). The tenant builds the name and answers BL_STAT =
                 ; FOPEN_SEL_BLOAD; main crosses H_FOPEN with it (basic/bload.asm)
                 ; and disk.rom's hk_dpbload runs the load over its own FAT. The
                 ; tail was parsed by main's pcr_bload.

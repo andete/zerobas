@@ -14,7 +14,7 @@
       🏗️ **JOOST, 2026-10-14:** *"I think we eventually want to address 1, 2, 3 and
       4"*, then *"go ahead with that order"*. ORDER:
       (1) **disk BASIC + FAT engine into the disk ROM**, where a real MSX keeps
-          them (the existing eviction plan, disk/docs/spec-diskcode-eviction.md
+          them (the existing eviction plan, docs/archive/spec-diskcode-eviction.md
           -- 🔧 CORRECTED 2026-10-14: not "step 13", which finished 2026-09-21;
           what is left is step 10's S10.C / S10.D / S10.E, BSAVE-to-disk,
           DSKI$ / DSKO$ and the step-14 gate); it also removes most of the

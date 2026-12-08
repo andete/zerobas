@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-DPLDEP: what does step 9 ACTUALLY have to move, and what may not go?
 
-Step 9 of `disk/docs/spec-diskcode-eviction.md` §6.2 moves the tokenised `LOAD`
+Step 9 of `docs/archive/spec-diskcode-eviction.md` §6.2 moves the tokenised `LOAD`
 loop (`dpl_*`) into `disk.rom`, beside the FAT cursor it calls per byte. §6.2c
 measured WHY (a per-byte inter-slot crossing costs 1.72x our LOAD). This tool
 answers WHAT -- and the first answer is that the name lies.

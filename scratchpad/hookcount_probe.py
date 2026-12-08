@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-HOOKCOUNT: which hook cells does the reference's `LOAD` actually ENTER?
 
-Step 9 of `disk/docs/spec-diskcode-eviction.md` is blocked on the CELL question
+Step 9 of `docs/archive/spec-diskcode-eviction.md` is blocked on the CELL question
 (§6.6p) and the POKE method cannot answer it. This does, by asking the opposite
 kind of question.
 

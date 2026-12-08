@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-LOADHOOK: WHICH hook cell is `LOAD`'s?  Un-claim one and see who notices.
 
-Step 9 of `disk/docs/spec-diskcode-eviction.md` is blocked on this and on nothing
+Step 9 of `docs/archive/spec-diskcode-eviction.md` is blocked on this and on nothing
 else (§6.6h). The tokenised-LOAD stream layer is already in `disk.rom` and
 `fat_io_getbyte` resolves locally there; the hook body is designed and needs no
 call-backs. What is missing is the ADDRESS to install it at. `disk/equates.inc`

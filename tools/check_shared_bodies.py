@@ -80,8 +80,9 @@ def allowlist():
 # --- second rule: a shared body may not spell a per-ROM buffer name ----------
 # In main and sub FSECTOR_BUF/FWBUF alias the neutral FAT_DBUF/FAT_MBUF, so a
 # body using the per-ROM name assembles clean there. In `disk.rom`
-# `FSECTOR_BUF` resolves through the generated ABI to main's $E5C0 while
-# `FAT_DBUF` is $E2A0, so the body reads or writes the wrong buffer. Converting
+# `FSECTOR_BUF` resolves through the generated ABI to main's cell; the two are
+# one address today (disk/disk.asm asserts it), but a body spelling main's name
+# would read or write the wrong buffer the moment they differ. Converting
 # the name is a no-op where the names alias (both ROMs came out byte-identical).
 # Comments are exempt: `fatio-body.inc` and `fatiow-body.inc` state the rule in
 # prose and must name the wrong name to do it.

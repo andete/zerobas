@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-REARMSENS -- what actually MOVES `E_rearm_under_held_key_refires`?
 
-`disk/docs/spec-diskcode-eviction.md` 6.6t parked a correlation with no mechanism:
+`docs/archive/spec-diskcode-eviction.md` 6.6t parked a correlation with no mechanism:
 installing an EIGHTEENTH hook in `hook_tab` reproducibly turns
 `stop-trap-acceptance`'s `E_rearm_under_held_key_refires` red, at three different
 cell addresses, including one no verb ever enters -- while an entry census shows

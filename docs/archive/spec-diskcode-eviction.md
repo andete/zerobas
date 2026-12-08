@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Spec — evicting the disk code from the main ROM
 
+> Archived: the history of the move. The current design is [disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md).
+
 **Status: written 2026-09-17; five verbs moved under it (D-MKINT, D-CVMOVE,
 D-DSKFMOVE, D-LRSETMOVE, D-FIELDMOVE). RE-FRAMED 2026-09-18 by the ruling in
 §0.0, which replaces the denominator this spec was originally organised around.**
@@ -128,7 +130,7 @@ then run a BDOS call and read the same window — if both disturb the same bytes
 they share. RAM is data; reading it is the same line D-CFARCH and the hook
 census already work on. ⚠️ Needs a negative control (a window neither touches)
 and a positive one (a window Disk BASIC demonstrably writes), or an agreement
-proves nothing [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+proves nothing *a case that agrees can agree for the wrong reason*.
 ### 0.1a 🟢 MEASURED 2026-09-18 (D-FATBUF): THE REFERENCE KEEPS THEM SEPARATE
 
 `scratchpad/fatbuf_probe.py`, on the National CF-3300. The probe builds its own
@@ -184,7 +186,7 @@ hand-rolling injection and drive `probes/lib/omsx_repl.py`, which had already
 solved all five typing defects years of this tree ago.
 
 This is the continuation of
-[spec-diskbasic-hook-rearchitecture.md](spec-diskbasic-hook-rearchitecture.md),
+[spec-diskbasic-hook-rearchitecture.md](../../disk/docs/spec-diskbasic-hook-rearchitecture.md),
 which settled the MECHANISM (a verb's hook points at a disk-ROM body) and took it
 through phases 0–3. **That document is the mechanism; this one is the
 DENOMINATOR.** It does not restate the slot model, the ABI measurement or the
@@ -738,7 +740,7 @@ thing it establishes is that **`dpl_` is not a device prefix**. `basic/cload.asm
 says so in its own header — *"🔴 dpl_err IS SHARED WITH THE WHOLE CASSETTE PATH
 (do_tape_prog above, nine `jp c,dpl_err` sites)"* — so a move of "everything
 spelled `dpl_*`" would put a CASSETTE tail in `disk.rom`, where a diskless build
-cannot reach it at all. [[a-shared-tail-is-not-a-decision]]: the unit of decision
+cannot reach it at all. *a shared tail is not a decision*: the unit of decision
 is the CALL SITE, never the symbol.
 
 | symbol | in-edges | from | step 9 |
@@ -774,7 +776,7 @@ than the total:**
   1. **Fallthrough is an in-edge.** The first cut scanned `call`/`jp`/`jr` only
      and reported `dpl_line` with ONE in-edge — its own back-edge — which reads
      as a nearly-dead routine. It is the ENTRY POINT of the tokenised load,
-     reached by fallthrough from `disk_prog_load`. [[dupspan-slice]].
+     reached by fallthrough from `disk_prog_load`. *dupspan slice*.
   2. **A directive is not an instruction.** Adding fallthrough then produced
      FIVE edges, of which **three were false**: `dpl_done equ load_commit_prog`
      has no colon, so it read as a non-terminating code line and every label
@@ -789,7 +791,7 @@ six bodies above cannot travel without `fat_io_getbyte`, which is not in
 with `jr c,dpl_eof` and left the `equ`s behind. Worse, D-NGRAM13's 12-line
 justification above `dpl_get_store` still argues about where *"the `jp
 c,dpl_err_pop`"* should sit, and that instruction no longer exists anywhere.
-[[a-fix-falsifies-the-justification-beside-it]] — no gate reads prose, and
+*a fix falsifies the justification beside it* — no gate reads prose, and
 `check_dead_code` does not follow `equ` aliases.
 
 ## 6.6 🛑 STEP 9 IS BLOCKED AS SCOPED — THE CURSOR IS NOT WHERE §6.5 ASSUMED (D-DPLFIT, 2026-09-18)
@@ -899,7 +901,7 @@ So the hook returns one of three answers — *not found*, *not tokenised (ASCII)
 ⚠️ **IT NEEDS 6 BYTES OF NEW DISK-SIDE RAM**: `FREAD_OFF` (2 B) and `FREAD_LEFT`
 (4 B), which `disk/equates.inc` does not define. 🔴 **RAM HAS NO GATE** — walk
 `tools/ram_map.py` and then ASK THE MACHINE with `ramfree_probe.py`;
-**a delta between two names is not free space** [[deffn-ramhunt-slice]].
+**a delta between two names is not free space** *deffn ramhunt slice*.
 ⚠️ **AND DO NOT REUSE `BDOS_BYTESLEFT` ($E542)** merely because it holds the same
 quantity: it is BDOS's cell, and D-FATBUF (§0.1a) measured the reference keeping
 the BDOS and Disk-BASIC buffer sets SEPARATE. Sharing it would undo the one thing
@@ -1081,7 +1083,7 @@ is read through the DEBUGGER, never the screen (D-CFARCH's 27-vs-35 lesson).
 🔴 **ITS FIRST RUN REFUSED, AND THE REFUSAL WAS RIGHT.** The census returned
 **zero** claimed cells and the probe stopped rather than concluding *"LOAD is not
 hooked"* — an empty match set is not a finding
-[[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]. Three separate
+*an instrument can fail the way the thing it replaced failed*. Three separate
 mistakes in my own scan, all in the four lines of Tcl:
   * **no boot wait.** The Tcl runs at machine CREATION; the disk ROM's INIT
     writes the hook table during boot, so the scan read a table of zeros.
@@ -1381,7 +1383,7 @@ ALREADY carried that name. It is a shared SUBSYSTEM cell, not a verb entry.
 disturbs all three — which is exactly the reading D-CHANHOOK and §6.6j took as
 evidence that they *share an entry*. A cell every one of the subjects uses cannot
 separate them; the POKE sweeps were measuring the subsystem
-([[readout-blind-to-its-own-subject]] again, in a new dress).
+(*readout blind to its own subject* again, in a new dress).
 ⚠️ **§6.6l's "no per-verb cell for the program-file verbs" ALSO needs narrowing.**
 The same table names `H.MERG $FE67`, `H.SAVE $FE6C`, `H.BINS $FE71` and
 `H.BINL $FE76` — MERGE, SAVE, BSAVE and BLOAD each have a cell **of their own**.
@@ -2838,7 +2840,7 @@ cross-component overlap check, because the biggest buffers are demoted precisely
 because they are deliberately shared. A gate reading `Map.width` alone would have
 been **blind to the `WBUF`-over-`FSECTOR_BUF` overlap §6.6q named** — the one case
 it exists to catch. It must read `Map.overrun` too. Found while writing it, not
-after [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+after *a coverage row whose geometry cannot reach the case*.
 
 ### 6.6al 🔴 THE 17 WIDTHS WERE NEVER MISSING — AND THE WINDOW IS 9.5× MORE OCCUPIED THAN §6.6ak SAID (D-RAMWIDTH, 2026-09-20)
 
@@ -2924,7 +2926,7 @@ edge, and retires the very aliasing argument §6.6q invalidates. Filed in
 about being a floor and still understated the answer by an order of magnitude.
 **A width-declared map measures what its parser can read, not what the source
 says** — check the parser against the source before pricing anything on its
-output [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+output *an instrument can fail the way the thing it replaced failed*.
 
 ### 6.6am 🟢 STEP 9 IS DONE — `LOAD` RUNS IN `disk.rom` (D-DPLWIRE, 2026-09-20)
 
@@ -3473,7 +3475,7 @@ now crosses the slot, so a `disk.rom` edit could break it with no gate saying so
 > the battery, so it is genuinely new coverage — of the *frequency*, not of the
 > *verbs*. And the reach allowlist was right all along: `check_probe_reach`
 > scans the Makefile, and a probe SPAWNED BY ANOTHER PROBE is invisible to it
-> [[a-static-gate-cannot-see-a-computed-path]]. It runs **all three even when one is red** — `make` would stop at the
+> *a static gate cannot see a computed path*. It runs **all three even when one is red** — `make` would stop at the
 > first, and one failure hiding the other two is how a denominator goes missing.
 > A negative control (`DISK_DSK=/nonexistent`) confirms all three are attempted
 > and the target still exits non-zero.
@@ -3664,7 +3666,7 @@ bodies.
 its planted body needs a temp directory, so `tools/check_temp_root.py` refused
 the build until `probe_tmp` was imported at MODULE level. A function-local import
 reads as *"reaches no chokepoint"* — a static scanner cannot see a runtime one
-[[a-static-gate-cannot-see-a-computed-path]], the same class as yesterday's
+*a static gate cannot see a computed path*, the same class as yesterday's
 Makefile loop.
 
 ➡️ **`KILL` IS NOW UNBLOCKED** and is the next slice: `basic/fat-delete-body.inc`

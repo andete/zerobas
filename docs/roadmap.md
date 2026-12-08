@@ -247,7 +247,7 @@ replacement of reference main; the end result should be similar to the reference
 disk."* So sub's disk tenants are in scope, one main+sub serves both configurations (no separate diskless ROM
 build), and "no disk-implementation symbol reachable in main+sub" is a gate-able invariant. *"we'd obviously don't
 want two FAT12 engines; if needed we need to parametrize where it has its buf"*. Spec:
-`disk/docs/spec-diskcode-eviction.md`.
+`docs/archive/spec-diskcode-eviction.md`.
 
 ### Filed divergent rows are pinned ([X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND](../todo/done/X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND.md), [X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS](../todo/open/X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.md))
 

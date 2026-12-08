@@ -4,7 +4,7 @@
 """S10.A's proof -- TWO FCBs written ALTERNATELY with BDOS $26 WRBLK persist as if
 each had been written alone, on ours and on the stock CF-3300.
 
-disk/docs/spec-diskcode-eviction.md §6.6bc: step 10 makes each BASIC disk
+docs/archive/spec-diskcode-eviction.md §6.6bc: step 10 makes each BASIC disk
 channel a record-size-1 MSX-DOS FCB moved by 256 B block transfers (S10.0,
 measured). That needs the kernel's canonical WRBLK to hold NO state between
 calls on different FCBs. Its header says it re-mounts, re-finds and re-positions

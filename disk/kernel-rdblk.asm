@@ -323,7 +323,7 @@ hkm_copy:
                 jp      hkcv_ldir           ; ldir / scf / ret (hkcv_float's tail)
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
-; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/spec-diskcode-eviction.md §7.3-§7.5 for the slice.
+; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/disk-code-home.md §3 for the slice.
 ;
 ; The thinnest handler in the ROM: FIELD is a parse, a channel classify and a write into each variable's own descriptor,
 ; none of it disk work, so what moves here is the decision to run, not a body. It is here because main gating on
@@ -619,9 +619,8 @@ hook_tab:
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
                 ; --- H_FOPEN: LOAD's cell ---------------------------------------
-                ; LOAD arrives at the cell the reference uses (§6.6m, §6.7), and which verb is asking comes from a selector in RAM
-                ; (§6.6n). The row is inert until main's side calls the cell (write FOPEN_SEL, call, decode DISKOP_STATUS): nothing enters
-                ; $FE5D (C-BIOS defines the name and never references it). FOPEN_SEL_LOAD is $4C, outside DISKOP_SEL_*'s 0..7, so a call
+                ; Every file-opening operation arrives at the cell the reference uses, and which one is asking comes from a selector in
+                ; RAM (disk/docs/disk-code-home.md §2): main writes FOPEN_SEL, calls the cell and decodes DISKOP_STATUS. FOPEN_SEL_LOAD is $4C, outside DISKOP_SEL_*'s 0..7, so a call
                 ; arriving with the cell idle takes hk_dpload's `ret nz` and answers CF=0, "not mine", without touching the drive.
                 hookrow H_FOPEN, hk_dpload
                 db      $FF                 ; the end

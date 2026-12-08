@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-STOPRELATCH -- WHAT re-arms the reference's STOP trap under a held key?
 
-D-REARMSENS (`disk/docs/spec-diskcode-eviction.md` 6.6af/6.6ag) established that
+D-REARMSENS (`docs/archive/spec-diskcode-eviction.md` 6.6af/6.6ag) established that
 zerobas does NOT re-fire a re-arming handler under a held Ctrl-STOP: it answers
 1, where the VG-8020 answers 122 at every phase.  That divergence is now the one
 thing blocking step 9, so it has to be FIXED -- and the first step is to find out

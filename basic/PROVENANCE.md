@@ -1962,7 +1962,7 @@ fit verdict, not that arm, answers 66). Own code throughout; unit test
 
 **BLOAD from disk is disk.rom's (D-ROMSIZE step 1, 2026-10-19).** Measured on the
 CF-3300 by the same black-box method (entry counts per hook cell and guarded
-register logs, `disk/docs/spec-diskcode-eviction.md` §6.6ab / §6.6v / §8.2; no ROM
+register logs, `docs/archive/spec-diskcode-eviction.md` §6.6ab / §6.6v / §8.2; no ROM
 byte read): BLOAD enters `$FE5D` once with DE = `$0001` (INPUT) and HL = the
 program-verb buffer, as LOAD and MERGE do; it never enters `$FE76` and no claimed
 cell per byte. So main keeps the tail parse (`pcr_bload`, before the lookup as

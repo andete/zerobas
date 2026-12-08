@@ -274,7 +274,7 @@ sub body); the file-channel slimming (RAM to free, ROM cost unknown).
 * **Priced sub-to-main conversions still unbuilt (space plan Phase C):**
   C5-LOW **+80 main / −102 sub p1**; SBH-1 **+77 / −79**; C6 (eviction step 13
   sample) **+26 main / +47 sub p1**. Net: **+183 B main for −134 B sub p1**,
-  gated on "eviction step 13" of `disk/docs/spec-diskcode-eviction.md`, whose
+  gated on "eviction step 13" of `docs/archive/spec-diskcode-eviction.md`, whose
   §6.6ba says *"what is left of step 13 is nothing"* except `DSKO$`/`DSKI$`.
 * **The hunt's 50 unbuilt candidates** (space plan §5) are unpriced
   lower-ranked estimates; the plan says to re-run the hunt after Phase B.

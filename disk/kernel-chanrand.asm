@@ -6,7 +6,7 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
 ; ===== a RANDOM channel is the same FCB row, and its record I/O runs here ========
-; (spec-diskcode-eviction.md) A RANDOM channel's row is the FCB row of the output channels: name
+; (disk/docs/disk-code-home.md §3) A RANDOM channel's row is the FCB row of the output channels: name
 ; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp),
 ; DOUT_BLK. hk_frnd fills it and hk_dget's engine keeps it through IX.
 ; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points

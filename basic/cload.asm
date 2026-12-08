@@ -350,7 +350,7 @@ disk_prog_load:
                 call    diskslot_test
                 jr      z,dpl_err           ; no disk ROM
                 ; (2) Hand the whole load to disk.rom: mount, directory search, FAT walk and byte
-                ; loop, reached through one claimed cell (spec-diskcode-eviction.md §6.6m, §6.7).
+                ; loop, reached through one claimed cell (disk/docs/disk-code-home.md §2).
                 ; Main evaluates the filespec, says which verb is asking, and commits the program
                 ; that comes back.
                 ; The selector goes in first: FOPEN_SEL aliases DISKOP_OP and $FE5D is reached on

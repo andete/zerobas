@@ -7,7 +7,7 @@
       `FCH_STATE0` / `FCH_STATESZ` / `DSK_ENGTAB` (the 50-byte channel rows and main's dead FAT block),
       `DBUF_PTR` / `MBUF_PTR`, `F37D_STUB` (the 28 B door), `BR_BDOS` (br3), soon `DRV_TRAMP` (2.5):
       basic/PROVENANCE.md, basic/fat-prim-body.inc, basic/fatiocreate-body.inc, basic/files.asm, sub/fatprim.asm,
-      disk/{disk,equates,fat,init,kernel,pageenv,runtime}.asm/.inc, disk/docs/spec-diskcode-eviction.md,
+      disk/{disk,equates,fat,init,kernel,pageenv,runtime}.asm/.inc, docs/archive/spec-diskcode-eviction.md,
       tools/{gen_resident_abi,ram_map,ws_shift}.py. Re-derive the list with
       `grep -rlwE "FCH_STATE0|FCH_STATESZ|DSK_ENGTAB|DBUF_PTR|MBUF_PTR|F37D_STUB|BR_BDOS|DRV_TRAMP" basic disk sub tools docs`.
       RULE for the sweep: a DATED history sentence ("until 2026-11-28 ...", "removed by D-COPYSLOW 2.x") STAYS --

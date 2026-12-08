@@ -5,7 +5,7 @@
 verbs enter on the reference, and does each count scale per BYTE, per SECTOR or
 per OPERATION?
 
-disk/docs/spec-diskcode-eviction.md's own open list says the hook cells for
+docs/archive/spec-diskcode-eviction.md's own open list says the hook cells for
 PRINT# / INPUT# / CLOSE were never measured -- only $FE5D (OPEN's H.NULO). Step
 10 moves OPEN and the channel I/O into disk.rom, and WHAT moves depends on where
 the reference puts its crossings. Same instrument as D-HOOKCOUNT

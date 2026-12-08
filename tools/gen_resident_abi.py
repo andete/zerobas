@@ -140,7 +140,7 @@ REQUIRED_DISK_RAM = [
                                 # hk_cv derefs (see pu_deref_body above);
                                 # read-only from the disk side
     # The tokenised LOAD loop runs in disk.rom and writes main's program area
-    # directly (docs/spec-diskcode-eviction.md §6.6m); these are what it
+    # directly (disk/docs/disk-code-home.md §2); these are what it
     # touches. TXTBASE/TXTMAX are repack-dependent constants, not sysvars:
     # publishing them here rather than re-declaring them in disk/equates.inc
     # means a repack that moves the text ceiling cannot leave the loader's bounds
@@ -160,9 +160,9 @@ REQUIRED_DISK_RAM = [
     "TXTMAX",                   # text ceiling: the loop's out-of-memory bound
     "TXTMAX_NODISK",            # the diskless ceiling: disk.asm asserts its cell block under it
     # The tokenised SAVE write engine runs in disk.rom
-    # (docs/spec-diskcode-eviction.md §6.6ao). basic/sv-savdisk.inc is shared
-    # byte-identically by main, sub and disk, so every name it spells must
-    # resolve in all three; publishing them here keeps that body verbatim.
+    # (disk/docs/disk-code-home.md §3). basic/sv-savdisk.inc is assembled
+    # into disk.rom; every main cell it spells is published here, so the body
+    # needs no disk-side re-declaration.
     "PRGEND",                   # addr of the $0000 end-of-program marker: the
                                 # image walk's inclusive end is PRGEND+1
     "DSV_PTR",                  # SAVE: the image walk's current source byte
@@ -185,7 +185,7 @@ REQUIRED_DISK_RAM = [
     # hk_name finds the old entry with disk.rom's own fat_find, so the directory
     # position is in disk.rom's own cells and the stamp reads them by their bare
     # names.
-    # COPY's body runs in disk.rom (docs/spec-diskcode-eviction.md §6.6az).
+    # COPY's body runs in disk.rom (disk/docs/disk-code-home.md §3).
     # COPY_SRC/COPY_CLUS/COPY_LEFT are not aliased: they have exactly one
     # consumer in the tree, the body being moved, and no disk-side twin, so the
     # same address serves both sides. The declaration stays in basic/sysvars.inc
@@ -201,7 +201,7 @@ REQUIRED_DISK_RAM = [
                                 # FAT_FIRSTCLUS through fat_find)
     "COPY_LEFT",                # bytes still to copy (4-byte LE)
     # FILES/LFILES' walk and emit run in disk.rom
-    # (docs/spec-diskcode-eviction.md §6.6ba). FILES_HASPAT is published above.
+    # (disk/docs/disk-code-home.md §3). FILES_HASPAT is published above.
     # FILES_ENTIDX is an aliased cell on purpose. basic/sysvars.inc puts
     # IN_RDLEN on the same address ($E0FC) because a directory listing and a file
     # read are mutually exclusive. Publishing the address unchanged keeps that

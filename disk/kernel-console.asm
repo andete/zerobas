@@ -23,7 +23,7 @@ hk_dpbsave:
 
 ; --- hk_dpbload: BLOAD from disk, in the disk ROM ---
 ; Reached through H_FOPEN's dispatcher (hk_dpload) with FOPEN_SEL = FOPEN_SEL_BLOAD.
-; Measured on the CF-3300 (disk/docs/spec-diskcode-eviction.md §6.6ab / §6.6v / §8.2): BLOAD enters
+; Measured on the CF-3300 (disk/docs/disk-code-home.md §3; disk/docs/expansion-protocol.md §8.1-§8.2): BLOAD enters
 ; $FE5D once with DE = $0001 (INPUT) and HL = the program-verb buffer, as LOAD and MERGE do, and no
 ; claimed cell per byte, so the whole load is one crossing. Main parses the `,R` / `,S` / `,offset`
 ; tail and builds DISK_FCB_NAME (62 / 56 for a bad drive / name) before crossing, and reads EXECPTR
@@ -120,7 +120,7 @@ hbl_answer:                                 ;    else a printed `load error`
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
 ; --- hk_lrset: LSET/RSET's body, running in the disk ROM --------------------
-; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/spec-diskcode-eviction.md §7.3-§7.5.
+; docs/spec-basic-nodisk.md §9 for the hook; disk/docs/disk-code-home.md §3.
 ; hk_lrset: LSET / RSET v$ = s$, parsed here: the parse runs in the disk ROM and calls back one
 ; helper at a time, as a disk ROM reaches BASIC through CALBAS; main keeps the gate (a diskless
 ; machine's ERR 5 comes before any of this) and lrset_finish, whose store dispatches a sub-ROM tenant.
