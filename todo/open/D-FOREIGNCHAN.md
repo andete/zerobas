@@ -77,8 +77,8 @@
           SAVE ,A: no BINS, FILO per byte of the listing.
         - LOAD (tokenised): MERG, NULO E=1, BINL. BINL never returns to its hook; the handler loads, GETP + NTFL,
           and leaves through NEWSTT (IX = $4601 at its GETP).
-        ➡️ This chain goes on disk/docs/disk-basic-hooks.md (D-DISKROMGUIDE), then the LOAD handler set is designed
-          on it.
+        The chain is on [disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md). ➡️ Re-price the LOAD handler set on
+          it: a tokenised LOAD (and AUTOEXEC.BAS) goes through BINL, not INDS, so BINL joins the set.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK

@@ -18,6 +18,7 @@ investigation **notebooks** distil settled contracts into **product specs**.
 
 ## Product specs — the deliverables (clean-provenance MSX internals)
 - [spec-diskrom-kernel.md](spec-diskrom-kernel.md) — the MSX-DOS-1 disk-ROM kernel ABI ($4030/$50A9/$5454 entries + the $F100–$F3FF resident work area). The distilled product of the Tier-2 notebooks.
+- [disk-basic-hooks.md](disk-basic-hooks.md) — how a disk ROM plugs into MS-BASIC through the RAM hooks: entry, exits, the file-channel order, measured on the reference.
 - [file-channel-protocol.md](file-channel-protocol.md) — Disk BASIC file-channel protocol (Phase 2).
 - [expansion-protocol.md](expansion-protocol.md) — disk expansion / slot protocol (Phase 1.5).
 

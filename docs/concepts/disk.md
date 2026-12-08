@@ -493,7 +493,8 @@ ROM's `hk_errp`, reached through `H.ERRP`.
 The keyword pages in the table above; [MSX-DOS](msx-dos.md),
 [files and devices](files-and-devices.md), [errors](errors.md),
 [memory map](memory-map.md), [ROM layout](rom-layout.md),
-[cassette](cassette.md); design notes
+[cassette](cassette.md); for writing a disk ROM, the measured hook contract
+[disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md); design notes
 [spec-basic-diskerr.md](../spec-basic-diskerr.md) and
 [spec-basic-dskio.md](../spec-basic-dskio.md).
 - More keywords: [`DSKI$`](../keywords/DSKI$.md), [`DSKO$`](../keywords/DSKO$.md), [`KILL`](../keywords/KILL.md), [`NAME`](../keywords/NAME.md), [`LFILES`](../keywords/LFILES.md).

@@ -7,7 +7,8 @@
       The test: could someone write a working MSX1 disk ROM from docs/ alone, without reading our source? Today the
         pieces are spread: the boot and hand-over (docs/concepts/disk-rom-host.md), the disk BIOS entries and work
         area (docs/disk/), the BDOS calls (docs/bdos/), FAT12 and the errors (docs/concepts/disk.md), the BASIC hook
-        contract (disk/docs/disk-basic-hooks.md, being written).
+        contract ([disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md); its "What is not yet
+        measured" list is this item's hole list for that step).
       ➡️ 1. A guide page (disk/docs/writing-a-disk-rom.md): the order a disk ROM's life runs in (header and INIT,
            claiming RAM and hooks, the BIOS entries, BASIC's hooks and the entries it calls back, the file channels,
            MSX-DOS and the way back), each step one paragraph and a link to the page that states its contract.
