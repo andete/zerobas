@@ -1074,8 +1074,8 @@ DOUT_DEAD       equ     1       ; bit: a CLOSE failed; the next CLOSE frees it
 LPT_MODE        equ     5       ; FCH_MODES value: channel open to the LPT: printer device
 CRT_MODE        equ     6       ; FCH_MODES value: channel open to the CRT: screen device
 ; Cassette sequential channels (OPEN"CAS:name" FOR OUTPUT|INPUT) own no fat.asm context (never fch_select'd):
-; PRINT#/INPUT#/CLOSE classify them straight from FCH_MODES. Their byte layer is the cassette-ASCII block buffer at
-; $E600 (CAL_BUF/CAS_WBUF), so a cassette channel and a disk file channel must not be interleaved (they share it).
+; PRINT#/INPUT#/CLOSE classify them straight from FCH_MODES. Their byte layer is the channel's own 256-byte block
+; buffer, CAS_BUFP (in the channel block after FCH_HDRSZ; basic/cload.asm cas_bufp_set).
 ; The values are > CRT_MODE so the ">= LPT_MODE = device channel" tests still hold.
 CAS_OUT_MODE    equ     7       ; FCH_MODES value: OPEN"CAS:" FOR OUTPUT (PRINT# -> tape sink)
 CAS_IN_MODE     equ     8       ; FCH_MODES value: OPEN"CAS:" FOR INPUT (INPUT# <- tape source)
@@ -1734,35 +1734,28 @@ DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's 
 ; start/end/exec are VRAM addresses. Cleared at the top of every BSAVE/BLOAD parse.
 ; The cassette ASCII load cells below overlay it (never live at the same time).
 VRAM_FLAG       equ     $F664   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
-; Cassette ASCII load is double-buffered (CAL_BUF / CAL_BUF2, 256 bytes each):
-; block N+1's TAPION must fire early enough that the tape has not moved past its
-; leader while block N is still being tokenised. cas_ascii_setup primes blocks 1
-; and 2 back to back; draining the served buffer swaps to the other (already
-; fetched) and refills the just-freed one. cal_refill (cal-refill-body.inc) fills
-; whichever buffer is not being served; csd_ascii (sub/casmatch.asm) wants a single
-; fixed buffer and gets it by pointing the served-buffer high byte at CAL_BUF2
-; once before its loop. The served-buffer pointer (CAL_CURHI) has no cell of its
-; own; CAS_BUFP is the one buffer's base. (docs/spec-cas-ascii-saveload.md)
+; Cassette ASCII load serves from one 256-byte buffer, the channel's (CAS_BUFP), as
+; the VG-8020: cas_ascii_setup primes block 1, and the byte that drains the buffer
+; refills it with the next block (cal_refill, cal-refill-body.inc), the motor off
+; between blocks. (docs/spec-cas-ascii-saveload.md)
 ; Read position within the current 256-byte tape block, 0..255. Wrapping 255->0
-; means the buffer is empty -> swap to the pre-fetched one. Dead outside a cassette
+; means the buffer is empty -> refill it. Dead outside a cassette
 ; ASCII LOAD/CLOAD, so it shares the gap with the BSAVE/BLOAD ",S" flag.
 CAL_CNT         equ     $F737   ; cassette ASCII load: read position in the
                                 ; current 256-byte tape block, 0..255 (1)
-CAL_NEEDFILL    equ     $F738   ; cassette ASCII load: whether the buffer not being served (1 B)
-                                ; holds a live pre-fetched block.
-                                ; 0 = it does (steady state: swap to it freely on drain).
-                                ; 1 = a read-ahead found no further block (checked only
-                                ; at a drain, before swapping).
+CAL_NEEDFILL    equ     $F738   ; cassette ASCII load: the reader's end state (1 B)
+                                ; 0 = more blocks may follow (a drain refills).
                                 ; 2 = TERMINAL: the drain just done was the last byte on
                                 ; the tape; the byte itself is still returned, the NEXT
                                 ; cal_getbyte call reports CF with no further buffer
-                                ; access (1)
+                                ; access; 3+ = asked past it (cas_ascii_drive's mark).
+                                ; Bit 7 = a put-back byte waits in CAL_SAVE (1)
 ; cal_getbyte parks the block's last byte here while cal_refill's 256-TAPIN slurp
-; overwrites the other buffer; it cannot ride the stack across TAPIN. Overlays
+; refills the buffer; it cannot ride the stack across TAPIN. Overlays
 ; CAS_WCNT (the cassette SAVE block counter, dead during a LOAD).
-CAL_SAVE        equ     $F739   ; cassette ASCII load: parked byte across a prefetch (1)
+CAL_SAVE        equ     $F739   ; cassette ASCII load: parked byte across a refill (1)
 ; Cassette ASCII SAVE (save.asm cas_wbyte) block-fill counter, 0..255. Bytes are
-; buffered in CAS_WBUF and a full 256-byte block is flushed (cas_flush_block) in one tight
+; buffered in the channel's buffer (CAS_BUFP) and a full 256-byte block is flushed (cas_flush_block) in one tight
 ; TAPOUT*256 loop, because per-byte TAPOUT interleaved with list_walk's detokenise
 ; work would insert non-uniform gaps that desync TAPIN on reload. Wrapping to 0
 ; triggers the flush, and the same counter then drives the flush loop. Dead outside
@@ -3321,7 +3314,7 @@ SUBROM_IDX_DEFTYPE   equ 10     ; deftype_tenant (sub/deftype.asm): DEFINT/DEFSN
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_DEFTYPE.
 SUBROM_IDX_CASMATCH  equ 16     ; casmatch_tenant (sub/casmatch.asm): the cassette name-match/data-skip
                                 ; engine (cas_open_match + cas_skip_data, basic/cload.asm). A pure RAM+BIOS leaf
-                                ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID/CAL_BUF/CAL_CNT): no register
+                                ; (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/CAS_HDRID/CAS_BUFP/CAL_CNT): no register
                                 ; marshalling, only the CM_STATUS byte (CF cannot ride back through
                                 ; subrom_call). Only basic/cload.asm `cas_open_match` computes IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CASMATCH.

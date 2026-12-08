@@ -105,7 +105,7 @@ SUBROM_IDX_PING         equ     0
 ; index 16 = casmatch_tenant (sub/casmatch.asm): the cassette name-match / data-skip
 ; engine (docs/spec-eviction-g5-space.md), i.e. cas_open_match + cas_skip_data
 ; (basic/cload.asm). A pure RAM+BIOS leaf (TAPION/TAPIN + CAS_WANT*/CAS_HDRNAME/
-; CAS_HDRID/CAL_BUF/CAL_CNT, all visible sub-side); the only marshalling is a CM_STATUS
+; CAS_HDRID/CAS_BUFP/CAL_CNT, all visible sub-side); the only marshalling is a CM_STATUS
 ; byte, since CF cannot ride back through subrom_call. Main-ROM stub: basic/cload.asm
 ; `cas_open_match`.
 ; (SUBROM_IDX_CASMATCH: defined in basic/sysvars.inc)

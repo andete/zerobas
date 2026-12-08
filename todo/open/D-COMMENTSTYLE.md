@@ -236,9 +236,8 @@
       📝 fat-delete-body said fdl_marked "ends in a `jp`"; it ends in `jr fdu_flush`, and a drafter's rewrite had
         the fall-through backwards. Now: it ends in an unconditional `jr`, so nothing falls into fat_free_chain.
         sub/basic-resident-abi.inc and disk/basic-resident-abi.inc are generated: out of the pass.
-      🐛 Stale design text, cassette ASCII load: comments describe a double buffer (CAL_BUF / CAL_BUF2, CAL_CURHI,
-        CAL_XORHI) that no code defines or reads; cal_refill fills the one buffer at (CAS_BUFP) + CAL_CNT.
-        cal-refill-body.inc now says so. Still describing the old design: basic/cload.asm's block-buffer header
-        (cal_getbyte, requirements 1-2), basic/sysvars.inc's CAL_* block, basic/casmatch-body.inc above
-        csd_ascii, and docs/spec-cas-ascii-saveload.md §4. Read cal_getbyte / CAL_NEEDFILL first: what the
-        read-ahead now is decides the wording.
+      ✅ Stale design text, cassette ASCII load: the comments described a double buffer (CAL_BUF / CAL_BUF2,
+        CAL_CURHI, CAL_XORHI) that no code defines; the loader serves the channel's one buffer (CAS_BUFP), as the
+        VG-8020 (scratchpad/casbuf_probe.out), refilled on the draining byte. basic/cload.asm, basic/sysvars.inc,
+        basic/casmatch-body.inc, sub/bload.asm, sub/casmatch.asm and sub/equates.inc now say so, and
+        CAL_NEEDFILL's comment lists its real states (0, 2, 3+, bit 7). docs/ keeps the design history.

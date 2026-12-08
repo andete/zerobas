@@ -449,8 +449,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$F735` | 1 B | `basic` | `GFX_DFN` | $F735: 1 = N (no-update) prefix pending (1) |  |
 | `$F736` | 1 B | `basic` | `CONTVALID` | 1 = a CONT resume point is valid (1) |  |
 | `$F737` |  | `basic` | `CAL_CNT` | cassette ASCII load: read position in the |  |
-| `$F738` | 1 B | `basic` | `CAL_NEEDFILL` | cassette ASCII load: whether the buffer not being served (1 B) |  |
-| `$F739` |  | `basic` | `CAL_SAVE/CAS_WCNT` | cassette ASCII load: parked byte across a prefetch (1) |  |
+| `$F738` | 1 B | `basic` | `CAL_NEEDFILL` | cassette ASCII load: the reader's end state (1 B) |  |
+| `$F739` |  | `basic` | `CAL_SAVE/CAS_WCNT` | cassette ASCII load: parked byte across a refill (1) |  |
 | `$F73A` | 1 B | `basic` | `FCH_NUM` | open channel's file number, 0 = none open (1) |  |
 | `$F73B` | 1 B | `basic` | `FCH_MODE` | open mode: 0=none, 1=INPUT, 2=OUTPUT (1) |  |
 | `$F73C` | 1 B | `basic` | `DIRECTF` | 1 = executing a direct-mode line, 0 = running a (1 B) |  |

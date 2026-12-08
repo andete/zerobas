@@ -199,23 +199,21 @@ err_verify:     db      "Verify error",0
 ; Entry: cas_open_match has consumed the 16-byte header and matched the name.
 ;
 ; Block-buffered (docs/spec-cas-ascii-saveload.md §4): TAPIN is real-time, so
-; tokenising between two TAPINs desyncs the next byte. cal_getbyte serves from a
-; 256-byte buffer, refilled by a tight TAPIN*256 loop only at a block boundary.
-; Double-buffered (CAL_BUF / CAL_BUF2, CAL_CURHI in sysvars.inc): with one buffer the
-; TAPION for block N+1 would come after every line of N was tokenised, and the tape
-; would run past N+1's leader. So cas_ascii_setup primes blocks 1 and 2 before any
-; tokenising; cal_getbyte drains the buffer CAL_CURHI names, swaps to the other on the
-; draining byte, and refills the freed one with the block after next.
+; tokenising between two TAPINs desyncs the next byte. cal_getbyte serves from the
+; channel's one 256-byte buffer (CAS_BUFP), as the VG-8020; the byte that drains it
+; refills it with the next block by a tight TAPIN*256 loop. cal_refill stops the motor
+; after each block, so the tape waits while the block is tokenised and the next
+; TAPION relocks on that block's own leader.
 ;
 ; Requirements on cal_refill:
 ;  (1) State lives in RAM, not on the stack, across TAPIN: it clobbers every register.
-;      The fill position is CAL_CNT and the target buffer CAL_CURHI.
+;      The fill position is CAL_CNT and the buffer CAS_BUFP.
 ;  (2) Every data-block TAPION must be prompt, or it misses the block leader and fails
-;      to relock. Blocks 1 and 2 are primed in cas_ascii_setup right after the header,
-;      later blocks by cal_getbyte's read-ahead.
+;      to relock. Block 1 is primed in cas_ascii_setup right after the header, later
+;      blocks by the drain in cal_getbyte.
 ; cal_refill ends with TAPIOF, so the tape waits while a block is tokenised.
 ; ascii_read_lines stops at the first Ctrl-Z ($1A), which every producer puts in the
-; last real block (§0.1), so the read-ahead never asks for a block that does not exist.
+; last real block (§0.1), so a refill never asks for a block that does not exist.
 cas_ascii_load:
                 ; The program goes at `Found:`, before the data blocks are read. On the VG-8020 a
                 ; Ctrl-STOP after it is an untrapped `Device I/O error`; before it (the search), a
@@ -235,13 +233,10 @@ cas_ascii_load:
                 ds      $67D0 - $, $00
 frestr_ent:     jp      zb_frestr           ; $67D0
 
-; --- cas_ascii_setup: prime data blocks 1 and 2 of an $EA cassette file -------
-; The header (id + name) is already consumed by cas_open_match. Primes block 1, then
-; block 2 at once for the double buffer (see cas_ascii_load). Shared by cas_ascii_load,
-; merge_cas and oo_dev_cas.
-; Leaves CAL_CURHI = CAL_BUF, CAL_CNT = 0, and CAL_NEEDFILL = 0 if CAL_BUF2 holds a real
-; block 2, 1 if the file is one block long (ascii_read_lines's Ctrl-Z stops it inside
-; block 1).
+; --- cas_ascii_setup: prime data block 1 of an $EA cassette file --------------
+; The header (id + name) is already consumed by cas_open_match. Primes block 1 into
+; the channel's buffer (CAS_BUFP). Shared by cas_ascii_load, merge_cas and oo_dev_cas.
+; Leaves CAL_CNT = 0 and CAL_NEEDFILL = 0 (more blocks may follow; a drain finds out).
 ;   out: CF set = data block 1 read failed.
 cas_ascii_setup:
                 ; The body is the casget tenant's op 1 (sub/casmatch.asm). It answers
@@ -281,10 +276,10 @@ cal_gb_past:
                 ret
 
 ; --- cal_getbyte: cassette ASCII-load byte source (ARL_GETBYTE target) ------------
-; Serves the byte at CAL_CNT (0..255) of the buffer CAL_CURHI names, with no tape I/O.
-; The byte that drains a buffer (position wraps) swaps CAL_CURHI to the pre-fetched
-; other buffer and refills the freed one with the block after next (requirement 2 in
-; cas_ascii_load). That byte is parked in CAL_SAVE across the refill (requirement 1).
+; Serves the byte at CAL_CNT (0..255) of the buffer at CAS_BUFP, with no tape I/O.
+; The byte that drains the buffer (position wraps) refills it with the next block
+; (requirement 2 in cas_ascii_load). That byte is parked in CAL_SAVE across the refill
+; (requirement 1).
 ;   out: A = byte, CF clear; or CF set = no more data at all.
 cal_getbyte:
                 ; A put-back byte comes first: read_into_strscr returns the byte after a closing

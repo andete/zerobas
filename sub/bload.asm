@@ -147,7 +147,7 @@ dev_cas:
 seqio_tenant:
 ; --- sq_deveof: EOF() on a NON-DISK channel, H = its mode --------
 ; Measured on the CF-3300: a tape opened FOR INPUT answers 0 while data remains
-; and -1 once the last line is read. The tape reader keeps (CAL_CURHI:CAL_CNT)
+; and -1 once the last line is read. The tape reader keeps (CAS_BUFP)+CAL_CNT
 ; on the NEXT byte after every serve and latches CAL_NEEDFILL = 2 when there is
 ; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
 ; stops INPUT# on). A peek, nothing consumed. Any other device channel keeps
@@ -170,7 +170,7 @@ sq_deveof:
                 ; but our line reader (read_into_strscr) ignores an LF only when it
                 ; reaches it, so after the last line the LF is still next (a bare peek
                 ; read 0 where the CF-3300 reads -1). The byte
-                ; after it may be the read-ahead buffer's first, or nothing (CAL_NEEDFILL != 0).
+                ; after it may be the next block's first (not read yet), or nothing (CAL_NEEDFILL 2).
                 cp      $0A
                 jr      nz,sq_dev1a
                 inc     hl

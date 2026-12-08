@@ -20,7 +20,7 @@
 ;
 ; cal_refill lives here only; its callers are all in this file: cas_skip_data's
 ; csd_ascii arm, cal_serve and cas_ascii_setup. It touches only TAPION/TAPIN
-; (page-0 BIOS) and CAL_BUF/CAL_CNT (RAM).
+; (page-0 BIOS) and CAS_BUFP/CAL_CNT (RAM).
 ;
 ; CLEAN-ROOM: original code, extracted verbatim from our own basic/cload.asm
 ; (see that file's header for the cassette file-format provenance: MSX2

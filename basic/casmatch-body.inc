@@ -101,7 +101,7 @@ com_skip:
 ; next TAPION locks onto the next file's header. Format-aware on CAS_HDRID:
 ;   $D3 tokenised -> one data block: TAPION, then walk the line-link chain
 ;        discarding until the $0000 end-link (length-driven; CLINK is scratch).
-;   $EA ASCII    -> N 256-byte blocks: cal_refill each, scan CAL_BUF for Ctrl-Z
+;   $EA ASCII    -> N 256-byte blocks: cal_refill each, scan CAS_BUFP for Ctrl-Z
 ;        ($1A); stop after the block that contains it (the soft-EOF in the last
 ;        block, spec-cas-ascii-saveload §0.1). See csd_ascii for the buffer.
 ;   $D0 binary   -> csd_bin.
@@ -154,9 +154,8 @@ csdb_lp:
                 or      l
                 jr      nz,csdb_lp
                 ret                         ; CF clear (`or l`)
-; cal_refill (cal-refill-body.inc) fills whichever buffer CAL_CURHI is not
-; pointing at. This loop scans a single fixed buffer (CAL_BUF) every call, so
-; it points CAL_CURHI at CAL_BUF2 once, here, and never touches it again.
+; cal_refill (cal-refill-body.inc) fills the buffer at CAS_BUFP; this loop
+; scans it after each block.
 csd_ascii:
                 call    cal_refill          ; TAPION + slurp 256 into CAS_BUFP; CF = EOF/err
                 ret     c                   ; (channel #0's buffer, set by
