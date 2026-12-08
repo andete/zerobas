@@ -79,6 +79,13 @@
           and leaves through NEWSTT (IX = $4601 at its GETP).
         The chain is on [disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md). ➡️ Re-price the LOAD handler set on
           it: a tokenised LOAD (and AUTOEXEC.BAS) goes through BINL, not INDS, so BINL joins the set.
+      💰 **RE-PRICED with BINL (2026-12-08; estimates, ±30 %):** adds: PARD ~15, NODE ~4, NULO mode 1 ~40 (mount,
+        find, fill the block, read ahead +3; shared by both LOADs), GETP ~6, INDS adapter ~15, NTFL mode 1 ~10, BINL
+        ~25 (the block -> hk_dpload's loop from after its open, the text pointers, close, NEWSTT through RDPRIM; a
+        failure through ERROR) = ~115 B. Leaves: hk_aopen + hk_agetb 34, their selector tests ~8, hk_dpload's open
+        front once NULO does it ~15 = ~57 B. **Net ~+60 B.** Room after the 16 B carve: 262 B in pads, the three
+        largest 24 + 23 + 20 = 67 B (before $436C, $7F7C, $4C29), so it fits only split over three regions and leaves
+        nothing for MKx$/CVx. Held for Joost's call on the price (this item's rule above).
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK
