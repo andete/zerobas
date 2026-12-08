@@ -201,6 +201,12 @@
         disk/kernel-hooks.asm). bdosx8 wrote 12 records and fills 14 regs slots, not 10 and 12. Put back:
         the CF-3300's "no claimed cell per byte" BSAVE observation. Residual: basic/sysvars.inc still
         defines DISKOP_SEL_FAT_IO_CLOSE (24) and calls the bodies fatprim rows; nothing uses either.
+      📝 probes/bios/spec/xdsk3.asm 447 -> 444, probes/bios/spec/xpcmply.asm 656 -> 653, sub/beep.asm 120 -> 89,
+        basic/playsvc.asm 79 -> 77, probes/disk/bdosx6.asm 193 -> 181 (2026-12-08); every ROM byte-identical,
+        guards green, the probes' `@` directives unchanged. Put back: playsvc's trace tool and its
+        zerobas-against-the-VG-8020 comparison, xpcmply's pointers to its tracked siblings xpcmcmp.asm and
+        xpcmstop.asm, bdosx6's BDOSX3 records 18-20 cross-check. Corrected: xdsk3 claimed cases 20-37;
+        case 37 is gone, the list ends at 36.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

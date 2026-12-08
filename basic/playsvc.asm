@@ -3,26 +3,26 @@
 
 ; playsvc.asm -- the background music player's model, and its two remaining routines
 ; here: play_install (points H.TIMI at htimi_guard) and psv_flush (resets the PLAY
-; state after BEEP, a break or an abort). The per-frame player itself is no longer
-; ours: since the rebase on C-BIOS 0.33 the repacked C-BIOS's own player drains the
-; queues from its timer interrupt. The text below is the model our former player,
-; play_service, implemented, kept as the record of the black-box measurements.
+; state after BEEP, a break or an abort). The per-frame player is the repacked
+; C-BIOS's own, draining the queues from its timer interrupt. The text below is the
+; model of the former player, play_service, kept as the record of the black-box
+; measurements.
 ; ===========================================================================
 ; play_service played one frame of the queued music. PLAY's parser tenant
 ; (sub/playparse.asm) -- or any program, through PUTQ ($00F9) -- fills the three
 ; queues (QUETAB $F959, VOICAQ / VOICBQ / VOICCQ) in the VG-8020's packet format and
-; STRTMS ($0099) starts them; from then on this routine plays them from the BIOS's
-; OWN timer interrupt: C-BIOS's $0038 handler calls isr_music (basic/subromcall.asm,
-; page 0) in place of its `ld (JIFFY),hl` ($170F, basic/islands.asm), and isr_music
-; maps main page 1 in and calls here when MUSICF is not 0. No BASIC set-up is needed,
-; and a program that takes H.TIMI over still hears its music (H.TIMI is called first,
-; as before; it now carries only the traps poll).
+; STRTMS ($0099) starts them; from then on the music plays from the BIOS's own timer
+; interrupt: C-BIOS's $0038 handler calls isr_music (basic/subromcall.asm, page 0),
+; which maps main page 1 in and calls here when MUSICF is not 0. No BASIC set-up is
+; needed, and a program that takes H.TIMI over still hears its music (H.TIMI is
+; called first and carries only the traps poll).
 ;
 ; THE MODEL, black-box (probes/bios/play_trace.py: PUTQ'd packets + STRTMS, every PSG
-; write per frame, scratchpad/playtrace_run1.out; the VG-8020 and the NMS 8250 the
-; same in all 12 scenarios; zerobas against the VG-8020: scratchpad/playtrace_run2.out). Per frame, for voices A, B, C in that order whose MUSICF
-; bit is set: the voice block's FIRST WORD ($FB41 / $FB66 / $FB8B -- STRTMS sets it to
-; 1) counts down by one; when it reaches 0 the next packet is read:
+; write per frame; the VG-8020 and the NMS 8250 the same in all 12 scenarios, and
+; zerobas measured against the VG-8020). Per frame, for voices A, B,
+; C in that order whose MUSICF bit is set: the voice block's first word ($FB41 /
+; $FB66 / $FB8B -- STRTMS sets it to 1) counts down by one; when it reaches 0 the next
+; packet is read:
 ;   - the queue empty: nothing -- the word stays 0, so the next frame takes it to
 ;     $FFFF (a voice whose queue runs dry is silent for 65536 frames: measured);
 ;   - $FF (the end): R(8+v) := 0 and the voice's MUSICF bit is cleared;
@@ -43,8 +43,7 @@
 ; work-area RAM, never a ROM byte). The work-area addresses are the published layout.
 
 ; play_install: point H.TIMI at htimi_guard (BASIC's traps poll). Called once at boot
-; from init_ext_roms (basic/initext.asm), after the extension-ROM scan. The music is no
-; longer on this hook: the BIOS's own interrupt plays it. Clobbers A, HL.
+; from init_ext_roms (basic/initext.asm), after the extension-ROM scan. Clobbers A, HL.
 play_install:
                 ld      a,$C3               ; JP opcode
                 ld      (H_TIMI),a
@@ -62,17 +61,16 @@ play_install:
 ; then R(A+1) := high.
 ; psg_out: PSG register A := E; A and E kept.
 ; psv_end: the voice's end marker -- R(8+v) := 0, its MUSICF bit cleared.
-; psv_get: A = the queue's next byte. The get index is stepped FIRST (the VG-8020's
+; psv_get: A = the queue's next byte. The get index is stepped first (the VG-8020's
 ; rings: GET = the last byte read) and masked with the descriptor's size byte.
 ; psv_flush: BEEP, a break, an abort (psg_silence, basic/sound.asm, under its DI)
-; reset PLAY as the VG-8020 does: the queues EMPTY -- they are rings kept across
-; PLAYs now (D-PLAYQUEUE), so stopped music must not resume -- and the PLAY
-; settings go back to their defaults: after `PLAY"T255L16"` and BEEP, a `C`
-; lasts 27 jiffies on the VG-8020 (T120 L4) and lasted 3 here; a TRAPPED error
-; keeps them on both (scratchpad/playbeepstate_measure.out; a break and an
-; untrapped abort reach here too and were not measured separately). A zero
-; tempo is the parser's cold-boot sign: the next PLAY re-runs pt_init
-; (sub/playparse.asm), which seeds the defaults and the rings. Clobbers A.
+; reset PLAY as the VG-8020 does: the queues are emptied (they are rings kept across
+; PLAYs, so stopped music must not resume) and the PLAY settings go back to their
+; defaults: after `PLAY"T255L16"` and BEEP, a `C` lasts 27 jiffies on the VG-8020
+; (T120 L4). A trapped error keeps them on both (measured; a break and an untrapped
+; abort reach here too and were not measured separately). A zero tempo is the
+; parser's cold-boot sign: the next PLAY re-runs pt_init (sub/playparse.asm), which
+; seeds the defaults and the rings. Clobbers A.
 psv_flush:
                 xor     a
                 ld      (VCBA+VCX_TEMPO),a

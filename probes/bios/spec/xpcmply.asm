@@ -1,34 +1,31 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMPLY -- D-TRSPEC, docs/turbor/main/PCMPLY.md: the turbo R main ROM's PCMPLY ($0186) on the two turbo R
-; references (--row turbor: FS-A1GT vs FS-A1ST).
-; Set-up at INIT (Z80, as the boot leaves it): P1 = $10+i (128 bytes) at RAM $8000, P2 (a 64-byte table with runs of
-; $00 / $80 / $FF, `p2src`) at RAM $8100, P3 = $90+i (64) at $8200 and $50+i (32) at $8240, P1[0-63] again at $E200
-; (page 3); this cartridge holds $A0+i (32) at $7FE0. VRAM: all 128 KB := $55 (no $00 byte anywhere: PCMPLY treats $00 as a
+; XPCMPLY -- docs/turbor/main/PCMPLY.md: the turbo R main ROM's PCMPLY ($0186) on the two turbo R references
+; (--row turbor: FS-A1GT vs FS-A1ST).
+; Set-up at INIT (Z80, as the boot leaves it): P1 = $10+i (128 bytes) at RAM $8000, P2 (64-byte table with runs of
+; $00 / $80 / $FF, `p2src`) at $8100, P3 = $90+i (64) at $8200 and $50+i (32) at $8240, P1[0-63] again at $E200
+; (page 3); this cartridge holds $A0+i (32) at $7FE0. VRAM: all 128 KB := $55 (no $00 byte: PCMPLY treats $00 as a
 ; compression code, xpcmcmp.asm), then $04000 := P1[0-63], $14000 := P3, $0FFE0 := $A0+i (32), $10000 := $E0+i (32),
-; $00000 := $50+i (32) (OUT $99 with R#14, in the Z80, before any case). The long cases (length 0, length bit 16)
-; play VRAM, so they never run through page 0.
-; Per case (table `cases`: start, A, F, iff, HL, BC, D, E, log): CHGCPU(start) (the published way to a CPU mode),
-; DI; S1990 R#6, IN $A5; copy the work area $F380-$FFFE to $D500; arm the port logs ($A4, $A5, and $E4 / $E5 -- the
-; S1990 -- and $A7; only when log = 1);
-; the VDP interrupt off (R#1 bit 5, from RG1SAV; back after the dump); cpusnap B; every register from the entry table (A, F, HL, BC, D, E per case, the rest distinct garbage); DI or EI;
-; CALL $0186; cpusnap A; dump every register; DI; disarm; then R#6, GETCPU, IN $A4 / $A5 / $A7, $FCB1, the
-; work-area cells that changed.
-; Length 0 and D = $FF (VRAM) are in xpcmstop.asm, under CTRL+STOP: neither returned within 140 s of emulated time.
+; $00000 := $50+i (32), written in the Z80 with OUT $99 / R#14 before any case. The long cases (length 0, length
+; bit 16) play VRAM, so they never run through page 0.
+; Per case (table `cases`: start, A, F, iff, HL, BC, D, E, log): CHGCPU(start), DI, S1990 R#6, IN $A5; copy the work
+; area $F380-$FFFE to $D500; arm the port logs ($A4, $A5, $E4, $E5 and $A7; only when log = 1); VDP interrupt off
+; (R#1 bit 5, from RG1SAV; restored after the dump); cpusnap B; load every register from the entry table (A, F, HL,
+; BC, D, E per case, the rest distinct garbage); DI or EI; CALL $0186; cpusnap A; dump every register; DI; disarm;
+; then R#6, GETCPU, IN $A4 / $A5 / $A7, $FCB1 and the work-area cells that changed.
+; Length 0 and D = $FF (VRAM) never returned within 140 s of emulated time; they are in xpcmstop.asm, under
+; CTRL+STOP. So are A = $08 and A = $7C (A bits 6-3): one $80 sample, then nothing, so a hung case ends the run.
 ; Record (RECLEN = $200 from CAP+16 = $8411): +0 case, +1 start, +2 A, +3 F, +4 iff, +5 R#6 before, +6 log, +7 $5A,
-; +8..+33 the dump (as xchgcpu.asm: [($FFFF) cpl, $A8], IFF 2nd, IFF 1st, HL', DE', BC', AF', IY, IX, HL, DE, BC,
-; AF), +34..+43 two cpusnaps (before / after the call: cpu, time us x4), +44 R#6 after, +45 GETCPU's A, +46 IN $A4,
-; +47 IN $A5, +48 $FCB1, +49 IN $A7, +50..+55 HL, BC, D, E in, +56 / +58 the $A4 / $A5 log byte counts (LE), +60 the
-; work-area change count, +61..+104 up to 11 changes (lo, hi, before, after), +105 / +106 / +107 the $E4 / $E5 / $A7
-; log counts, +109 IN $A5 before, +110..+141 the $A5 log (32), +142 / +158 / +174 the $E4 / $E5 / $A7 logs (16 each),
-; +190..+511 the $A4 log (322). CAP+0 = cases done.
-; NO SOURCE IN PAGE 1 (or 0): a first run (not kept) played this cartridge's $6000 and a span crossing $7FFF / $8000,
-; and the $A4 log did NOT hold the cartridge's bytes -- page 1 is switched away from the caller's slot during the
-; call, so a page-1 source plays another slot's content (a ROM, which the clean room does not read). Those cases and
-; their log were removed and the log discarded. The $A0+i table at $7FE0 only feeds VRAM.
-; A bits 6-3: a first run with A = $08 (and one with A = $7C) never returned: one $80, the first sample, then nothing
-; for 140 s of emulated time, so a hung case ends the run -- those values are in xpcmstop.asm, under CTRL+STOP.
+; +8..+33 the dump ([($FFFF) cpl, $A8], IFF 2nd, IFF 1st, HL', DE', BC', AF', IY, IX, HL, DE, BC, AF), +34..+43 two
+; cpusnaps (before / after the call: cpu, time us x4), +44 R#6 after, +45 GETCPU's A, +46 IN $A4, +47 IN $A5, +48
+; $FCB1, +49 IN $A7, +50..+55 HL, BC, D, E in, +56 / +58 the $A4 / $A5 log byte counts (LE), +60 the work-area change
+; count, +61..+104 up to 11 changes (lo, hi, before, after), +105 / +106 / +107 the $E4 / $E5 / $A7 log counts, +109
+; IN $A5 before, +110..+141 the $A5 log (32), +142 / +158 / +174 the $E4 / $E5 / $A7 logs (16 each), +190..+511 the
+; $A4 log (322). CAP+0 = cases done.
+; No source in page 1 (or 0): page 1 is switched away from the caller's slot during the call, so a page-1 source
+; plays another slot's content (a ROM, which the clean room does not read) and the $A4 log did not hold this
+; cartridge's bytes. The $A0+i table at $7FE0 only feeds VRAM.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xpcmply.asm --row turbor
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries, work-area RAM, VRAM and I/O ports. No ROM byte read: every
@@ -551,7 +548,7 @@ cases:
                 db      0, 0, 1, 0              ; 3
                 db      $82, $00, $00, 0
                 dw      P1, 128
-                db      0, 0, 1, 0              ; 4: 128 samples (timing against 0-3)
+                db      0, 0, 1, 0              ; 4: 128 samples
                 db      $82, $01, $00, 0
                 dw      P1, 128
                 db      0, 0, 1, 0              ; 5
@@ -563,13 +560,13 @@ cases:
                 db      0, 0, 1, 0              ; 7
                 db      $82, $00, $00, 0
                 dw      P2, 64
-                db      0, 0, 0, 0              ; 8: P2 (runs of $00 / $80 / $FF; no log -- xpcmcmp.asm has the detail)
+                db      0, 0, 0, 0              ; 8: P2 (runs of $00 / $80 / $FF; no log -- xpcmcmp.asm)
                 db      $82, $80, $00, 0
                 dw      $4000, 64
                 db      0, 0, 1, 0              ; 9: VRAM $04000 (P1)
                 db      $82, $80, $00, 0
                 dw      $4000, 64
-                db      0, 1, 1, 0              ; 10: VRAM, E = 1: $14000 (P2)
+                db      0, 1, 1, 0              ; 10: VRAM, E = 1: $14000
                 db      $82, $04, $00, 0
                 dw      P1, 64
                 db      0, 0, 1, 0              ; 11: A bit 2 (PCMREC's compression bit)
@@ -590,7 +587,7 @@ cases:
                 db      0, 0, 1, 0              ; 16: length 1
                 db      $82, $80, $00, 0
                 dw      $4000, 64
-                db      1, 0, 0, 0              ; 17: VRAM $04000, D = 1 (length bit 16): $10040 (no log; timing)
+                db      1, 0, 0, 0              ; 17: VRAM $04000, D = 1 (length bit 16): $10040 (no log)
                 db      $82, $80, $00, 0
                 dw      $FFE0, 64
                 db      0, 0, 1, 0              ; 18: VRAM $0FFE0, crosses $0FFFF / $10000
@@ -632,7 +629,7 @@ cases:
                 db      $FE, $FE, 1, 0          ; 30: RAM, D = E = $FE (bit 0 clear, the rest set)
                 db      $82, $80, $00, 0
                 dw      $4000, 64
-                db      2, 0, 0, 0              ; 31: VRAM, D = 2 (bit 0 clear; no log; timing)
+                db      2, 0, 0, 0              ; 31: VRAM, D = 2 (bit 0 clear; no log)
                 db      $82, $80, $00, 0
                 dw      $3FE0, 64
                 db      0, 0, 1, 0              ; 32: VRAM $03FE0, crosses $03FFF / $04000

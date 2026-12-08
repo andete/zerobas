@@ -1,22 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSK3 -- the disk region's BIOS call PHYDIO ($0144) round 3 (2026-11-22): XDSK1's frame and record, new cases
-; (20-37) answering the first review (scratchpad/PHYDIO_review1.md): media $F8 / $FF away from sector 0; a write
-; straddling the last sector (and a read of 1439 after it); errors entered with interrupts on and with F $5A / $A4 /
-; $FF (E = the entry F on the error paths); sectors $FFFE and $F000 (a 16-bit wrap in the bound check); media bytes
-; $80 / $F0 / $F7 / $FA; a bad media byte AND a sector past the end (which error first); a write with B 0 from 1184
-; (1184 + 256 = 1440) was case 37 in run 1: the VG-8020 + NMS 1200 never returned from it (as round 1's B 0 read
-; from sector 0), so it is out -- B 0's count stays case 04's. Drive B is not tried: the VG-8020 + NMS
-; 1200 has one drive and would ask for a disk. XDSK1's header follows.
+; XDSK3 -- the disk region's BIOS call PHYDIO ($0144), cases 20-36 on XDSK1's frame and record: media $F8 / $FF
+; away from sector 0; a write straddling the last sector (and a read of 1439 after it); errors entered with
+; interrupts on and with F $5A / $A4 / $FF (E = the entry F on the error paths); sectors $FFFE and $F000 (a 16-bit
+; wrap in the bound check); media bytes $80 / $F0 / $F7 / $FA; a bad media byte and a sector past the end together
+; (which error comes first). A write with B 0 from 1184 is left out: the VG-8020 + NMS 1200 never returned from it.
+; Drive B is not tried: the VG-8020 + NMS 1200 has one drive and would ask for a disk.
 ;
-; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1 (2026-11-19). A 16 KB "AB" cartridge whose INIT only
-; hooks H.STKE (an RST 30h inter-slot call into this cartridge): a disk interface may sit in a later slot and be
-; initialised after us, and H.STKE runs once every ROM has been. Then, on both rows (the NODISK row's H.PHYD is a
-; bare RET), each case: the buffer's 1 KB filled with $E5 (or, for a write, a pattern), A (drive), F (bit 0 = the
-; carry: write), B (sectors), C (media byte), DE (first sector), HL (address) and the interrupt state as the case
-; table lists them, CALL PHYDIO, then a 14-byte record: A, F, B, C, D, E, H, L, the interrupt state after (1 on, read
-; twice), the 16-bit sum of the buffer's 1 KB (low, high), the buffer's bytes +0 and +512, and a $00 pad.
+; XDSK1 -- the frame: a 16 KB "AB" cartridge whose INIT only hooks H.STKE (an RST 30h inter-slot call into this
+; cartridge): a disk interface may sit in a later slot and be initialised after us, and H.STKE runs once every ROM
+; has been. Then, on both rows (the NODISK row's H.PHYD is a bare RET), each case: the buffer's 1 KB filled with $E5
+; (or, for a write, a pattern), A (drive), F (bit 0 = the carry: write), B (sectors), C (media byte), DE (first
+; sector), HL (address) and the interrupt state as the case table lists them, CALL PHYDIO, then a 14-byte record: A,
+; F, B, C, D, E, H, L, the interrupt state after (1 on, read twice), the 16-bit sum of the buffer's 1 KB (low, high),
+; the buffer's bytes +0 and +512, and a $00 pad.
 ; Cases:
 ;   20: read sector 9, C $F8: A 0, F $00, B 1, C $F8, DE 9, HL $A400, di, fill E5
 ;   21: read sector 720, C $F8: A 0, F $00, B 1, C $F8, DE 720, HL $A400, di, fill E5
@@ -43,8 +41,7 @@
 ; @disk empty
 ; @type-at 20 \r
 ; @cap A000
-; (D-MSX1ON2: 60 emulated seconds ran out on the NMS 8250 / HB-F900, whose drives take longer over the error
-; cases; the run ends at DONE, so a longer bound changes no capture)
+; The run ends at DONE; the long bound is for the slower drives on the error cases.
 ; @timeout 300
 
 PHYDIO  equ     $0144
