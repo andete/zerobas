@@ -157,6 +157,9 @@ dxe_bad:
                 ld      a, 12
                 scf
                 ret
+; the CALL names stmt_hdl and hk_system compare against (disk/kernel-basent.asm)
+fmt_word:       db      "FORMAT",0
+hsy_name:       db      "SYSTEM"
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---

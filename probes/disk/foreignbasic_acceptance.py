@@ -39,6 +39,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
+from disk_probe_callsystem import DEFAULT_DOS_DISK, TO_BASIC  # noqa: E402  (the MSX-DOS 1 disk, A> -> BASIC)
 
 ZB = "ZB_FOREIGN_VG_8020"
 REF = "REF_VG_8020_NMS_1200"
@@ -58,6 +59,11 @@ ROWS = [
     ("errs_hi", [f"ERROR {n}" for n in range(66, 72)], "Disk"),
     ("prog", ['10 PRINT "HI"', 'RUN', 'LIST'], "HI"),
     ("syntax", ['FOO'], "Syntax error"),
+    # MSX-DOS booted, then A>BASIC: the disk verbs must still be there (before 2026-12-08 the restart went
+    # through the main ROM's $4002, which is no cartridge INIT on another BASIC, and every one was
+    # Illegal function call: scratchpad/AE_fbdosverbs.out).
+    ("dosbasic", TO_BASIC + ['FILES "*.SYS"', 'PRINT "[";DSKF(0);"]"', 'KILL "COMMAND.COM"', 'FILES "*.COM"'],
+     "MSXDOS"),
     # --- OPEN: D-FOREIGNBASIC's remaining work (Joost 2026-12-04: boot finish, DSKI$ / DSKO$, FORMAT with
     #     D-BIOSFORMAT, MKx$ / CVx last)
     ("dski", ['PRINT "[";LEN(DSKI$(0,0));"]"'], "["),
@@ -72,7 +78,10 @@ OPEN = {"mki", "system"}   # dski / dsko: slice B; format: slice C (2026-12-04)
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
 # dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.
-REF_FOR = {"format": "National_CF-3300"}
+REF_FOR = {"format": "National_CF-3300", "dosbasic": "National_CF-3300"}
+# Rows booted from the MSX-DOS 1 system disk instead of disk/test720.dsk. The VG-8020 + NMS 1200 shows a blank
+# screen at A> on it (scratchpad/AE_fbbasent.out), so these compare against the CF-3300 too.
+DOS_ROWS = {"dosbasic"}
 
 NORM = [(re.compile(r"ZB Disk BASIC 1\.0|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
         (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]
@@ -94,14 +103,16 @@ def norm(screen: str) -> str:
 
 def run(machine: str, name: str, lines) -> str:
     dsk = probe_tmp.tmp(f"foreignbasic_{machine}_{name}.dsk")
-    shutil.copyfile(DSK, dsk)
-    if lines is None:                                   # the boot screen: answer the date prompt, nothing else
+    shutil.copyfile(DEFAULT_DOS_DISK if name in DOS_ROWS else DSK, dsk)
+    if name in DOS_ROWS:                                # DOS answers its own date prompt; TO_BASIC does the rest
+        cases, reset = [("direct", list(lines))], ("",)
+    elif lines is None:                                   # the boot screen: answer the date prompt, nothing else
         cases, reset = [("direct", ['PRINT "[E]"'])], ("",)
     else:
         cases, reset = [("direct", list(lines))], ("", "CLS")
         if name in REF_FOR:                             # the CF-3300 boots SCREEN 1: the scrape reads SCREEN 0
             reset = ("", "SCREEN 0:WIDTH 40", "CLS")    # (both sides alike; scratchpad/AE_sliceC_fmtrow.out)
-    r = omsx_repl.run_cases(machine, cases, batch=False, reset=reset, boot=14.0, step=1.5,
+    r = omsx_repl.run_cases(machine, cases, batch=False, reset=reset, boot=14.0, step=5.0 if name in DOS_ROWS else 1.5,
                             run_gap=20.0, diska=dsk)[0]
     return r or ""
 
@@ -116,6 +127,9 @@ def main() -> int:
         for n, ln, _ in ROWS:
             print(f"{n:10} {'OPEN ' if n in OPEN else '     '} {ln}")
         return 0
+    if any(r[0] in DOS_ROWS for r in rows) and not os.path.isfile(DEFAULT_DOS_DISK):
+        print(f"INSTRUMENT FAULT: no MSX-DOS 1 system disk at {DEFAULT_DOS_DISK}")
+        return 2
     if not os.path.isfile(DSK):
         print(f"INSTRUMENT FAULT: {DSK} missing (make test-dsk)")
         return 2

@@ -1,0 +1,10 @@
+== REF_VG_8020_NMS_1200
+== ZB_FOREIGN_VG_8020
+  Ok
+  PRINT "[";PEEK(&HFE12);PEEK(&HFDFE);PEEK
+  (&HFFA7);PEEK(&HFC4A)+256*PEEK(&HFC4B);"
+  ]"
+  [ 201  201  201  62336 ]
+  Ok
+refcache: 0 hit, 2 miss, 1 stored, 1 refused (non-reading)
+rc=0

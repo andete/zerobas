@@ -170,6 +170,14 @@ bb_mark:
                 ld      de, SECTOR_BUF
                 ld      bc, basent_tramp_end - basent_tramp
                 ldir
+                ; Under another BASIC the main ROM's $4002 is not a cartridge INIT, so the restart is the host's
+                ; own reset: its BIOS reruns every cartridge INIT, ours too, which finds the mark (kept across the
+                ; reset, scratchpad/AE_fbreset.out) and comes back with the date kept and no DOS boot.
+                call    zb_host_cmp         ; (A kept)
+                jr      z, bb_zb
+                ld      hl, SECTOR_BUF + (bt_boot - basent_tramp)
+                ld      (hl), $C7           ; rst 0 over the copy's `ld hl,($4002)`
+bb_zb:
                 cp      'B'                 ; from a running program the hooks stay
                 jp      z, SECTOR_BUF + (bt_keep - basent_tramp) ; (the CF-3300 keeps four planted
                 jp      SECTOR_BUF          ; ones across $4022, scratchpad/basent_hooks.out)
@@ -202,6 +210,7 @@ bt_keep:
                 in      a, ($A8)
                 and     $F0                 ; pages 0/1 -> primary slot 0, the BIOS
                 out     ($A8), a            ; slot; pages 2/3 stay the RAM they are
+bt_boot:
                 ld      hl, ($4002)         ; the main ROM's cartridge INIT
                 jp      (hl)
 basent_tramp_end:
@@ -322,7 +331,6 @@ sh_no:
                 pop     hl
                 scf
                 ret
-fmt_word:       db      "FORMAT",0
 ; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is the
 ; free RAM from the arrays' end (STREND) to the STACK, less 256 B for the dialogue's
 ; own calls. Not FRETOP: the stack lies between the arrays and the strings, so
@@ -445,7 +453,6 @@ hsy_syn:
                 ld      a,2                 ; Syntax error
 hsy_err:
                 jp      dwr_seterr
-hsy_name:       db      "SYSTEM"
 
 ; --- init_gate: SHIFT held at power-on keeps the disk ROM out (oracle: CF-3300) ---
 ; On the CF-3300 SHIFT held from power-on leaves Disk BASIC out entirely: HIMEM

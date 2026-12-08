@@ -1,0 +1,8 @@
+ROW dosfiles CF=[FILES "*.SYS" | MSXDOS  .SYS | color   auto    goto    list    run] ZB=[FILES "*.SYS" | MSXDOS  .SYS | color   auto    goto    list    run] SAME
+ROW dosdskf CF=[PRINT "[";DSKF(0);"]" | [ 367 ] | color   auto    goto    list    run] ZB=[PRINT "[";DSKF(0);"]" | [ 367 ] | color   auto    goto    list    run] SAME
+ROW doskill CF=[KILL "COMMAND.COM" | FILES "*.COM" | IDEFDISK.COM SDR     .COM SPLIT1  .COM | SPLIT2  .COM SPLIT3  .COM SPLIT4  .COM | color   auto    goto    list    run] ZB=[KILL "COMMAND.COM" | FILES "*.COM" | IDEFDISK.COM SDR     .COM SPLIT1  .COM | SPLIT2  .COM SPLIT3  .COM SPLIT4  .COM | color   auto    goto    list    run] SAME
+ROW dosname CF=[NAME "COMMAND.COM" AS "C.COM" | FILES "*.COM" | IDEFDISK.COM C       .COM SDR     .COM | SPLIT1  .COM SPLIT2  .COM SPLIT3  .COM | SPLIT4  .COM | color   auto    goto    list    run] ZB=[NAME "COMMAND.COM" AS "C.COM" | FILES "*.COM" | IDEFDISK.COM C       .COM SDR     .COM | SPLIT1  .COM SPLIT2  .COM SPLIT3  .COM | SPLIT4  .COM | color   auto    goto    list    run] SAME
+
+PASS: CALL SYSTEM (4/4)
+refcache: 4 hit, 4 miss, 4 stored
+rc=0

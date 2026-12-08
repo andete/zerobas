@@ -120,8 +120,15 @@
         file the host's way, then hk_system's hand-off, which is the disk ROM's own. (3)'s close-all is MS-BASIC's
         channel layer, so it waits on D-FOREIGNCHAN; (1) + (2) close the OPEN row. Room: the disk ROM is at 0 B free,
         so (1) + (2) need a carve first.
-        Two more differences seen on the way, both after a DOS boot then `BASIC` on the foreign host: `KILL
-        "COMMAND.COM"` is Illegal function call (the CF-3300 kills it; KILL on a data-disk boot is SAME in the
-        suite), and `OPEN "X.TXT" FOR OUTPUT AS 1` is File already open (channels: D-FOREIGNCHAN). The KILL one is a
-        delivered verb going wrong, so it is measured next, before (1) + (2).
+        Seen on the way: `OPEN "X.TXT" FOR OUTPUT AS 1` after A>BASIC is File already open (channels: D-FOREIGNCHAN).
+      ✅ **A>BASIC UNDER A FOREIGN BASIC (2026-12-08)**: after a DOS boot then `BASIC`, every disk verb (FILES, DSKF,
+        KILL, NAME) was Illegal function call, with H.DSKF / H.KILL / H.PHYD all RET
+        ([`AE_fbdosverbs.out`](../../scratchpad/AE_fbdosverbs.out), [`AE_fbbasent.out`](../../scratchpad/AE_fbbasent.out)). basent_tramp restarted through the main
+        ROM's `($4002)`, a cartridge INIT only on zerobas, so our INIT never ran again. Measured first: the VG-8020's
+        reset keeps BASENT_REQ ($F33D) ([`AE_fbreset.out`](../../scratchpad/AE_fbreset.out)). Fixed: on a host that is not zerobas BASIC
+        (zb_host_cmp), basent_body writes `rst 0` over the copy's `ld hl,($4002)`; the host BIOS reruns the INITs, ours
+        sees the mark (date kept, no DOS boot). 4 / 4 like the CF-3300 ([`AE_fbdosverbs2.out`](../../scratchpad/AE_fbdosverbs2.out); hooks 247, HIMEM
+        56951: [`AE_fbbasent2.out`](../../scratchpad/AE_fbbasent2.out)); the banner, our line, no date question. Room: fmt_word / hsy_name (13 B)
+        moved to the $4E4B pad, 10 B used. Guard: the suite's `dosbasic` row (against the CF-3300 on the MSX-DOS disk;
+        the VG-8020 + NMS 1200 shows a blank screen at A> there) ([`AE_fbdosbasic_acc.out`](../../scratchpad/AE_fbdosbasic_acc.out)).
       📜 History (every measurement, prediction and miss, verbatim): [todo/history/D-FOREIGNBASIC.md](../history/D-FOREIGNBASIC.md)

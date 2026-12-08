@@ -164,7 +164,10 @@ area on both machines.
   (D-DOSBASIC): Disk BASIC starts as at power-on, but without booting DOS
   again and keeping the DOS date, so a program `SAVE`d there carries the date
   typed in DOS — `&H279F` = 1999-12-31 in the test, as on the CF-3300.
-  Whether `AUTOEXEC.BAS` runs after `A>BASIC` has not been measured.
+  Whether `AUTOEXEC.BAS` runs after `A>BASIC` has not been measured. Under
+  another BASIC (the disk ROM in a VG-8020) the restart is that machine's own
+  reset: its BIOS runs every cartridge's start-up again, and the disk ROM, which
+  finds its mark kept, skips the DOS boot and the date question.
 - **`&HF368` and `&HF36B` are inert in BASIC.** Under DOS they switch the disk
   ROM or RAM into page 1 for a program. A machine-code routine that `CALL`s
   either one from BASIC gets the slots back exactly as they were, on the
@@ -318,6 +321,11 @@ area on both machines.
   was booted, and returns warm. The cell DOS reads for warm or cold
   (`&HF340`) turned out to hold the same value after both kinds of boot, so it
   cannot be the mark; zerobas keeps its own.
+- **`A>BASIC` under another BASIC lost the disk** (fixed 2026-12-08,
+  D-FOREIGNBASIC): with the disk ROM in a VG-8020, every disk command after
+  `A>BASIC` was `Illegal function call`. The restart went through the main
+  ROM's cartridge start-up address, which only zerobas's main ROM has, so the
+  disk ROM never set itself up again.
 - **`A>BASIC` returned to `A>`** (fixed 2026-10-02, D-DOSBASIC): zerobas had
   put its own banner routine at `&H4022`, the standard "start BASIC" entry.
 - **Set-date did nothing** (fixed 2026-10-01, D-DOSDATE): `&H2B` ran into the

@@ -1,0 +1,12 @@
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    23430 Bytes free
+    ZB Disk BASIC 1.0
+    Ok
+    PRINT "[";PEEK(&HF33D);PEEK(&HF33E);P
+    EEK(&HF33F);PEEK(&HFE12);"]"
+    [ 88  89  0  247 ]
+    Ok
+    color  auto   goto   list   run
+refcache: 0 hit, 1 miss, 1 stored
+rc=0

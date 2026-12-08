@@ -1,0 +1,8 @@
+ROW dosfiles CF=[FILES "*.SYS" | MSXDOS  .SYS | color   auto    goto    list    run] ZB=[FILES "*.SYS" | Illegal function call] DIVERGES
+ROW dosdskf CF=[PRINT "[";DSKF(0);"]" | [ 367 ] | color   auto    goto    list    run] ZB=[PRINT "[";DSKF(0);"]" | [ | Illegal function call] DIVERGES
+ROW doskill CF=[KILL "COMMAND.COM" | FILES "*.COM" | IDEFDISK.COM SDR     .COM SPLIT1  .COM | SPLIT2  .COM SPLIT3  .COM SPLIT4  .COM | color   auto    goto    list    run] ZB=[KILL "COMMAND.COM" | Illegal function call | FILES "*.COM" | Illegal function call] DIVERGES
+ROW dosname CF=[NAME "COMMAND.COM" AS "C.COM" | FILES "*.COM" | IDEFDISK.COM C       .COM SDR     .COM | SPLIT1  .COM SPLIT2  .COM SPLIT3  .COM | SPLIT4  .COM | color   auto    goto    list    run] ZB=[NAME "COMMAND.COM" AS "C.COM" | Illegal function call | FILES "*.COM" | Illegal function call] DIVERGES
+
+FAIL: CALL SYSTEM (0/4)
+refcache: 0 hit, 8 miss, 8 stored
+rc=1
