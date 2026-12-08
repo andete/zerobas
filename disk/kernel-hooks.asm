@@ -83,10 +83,9 @@ init:
                 ; (RST 30h ; slot ; addr-lo ; addr-hi ; RET -- MSX2 TH §2), written
                 ; by the shared `install_hook` helper through the table-driven loop
                 ; `install_basic_hooks` (disk/kernel.asm), which also makes the HIMEM
-                ; claim. 🔴 The pad before the $41EF pin has shaped this code three
-                ; times (D-MKHOOK: inline installs overran it and pasmo emitted an
-                ; EMPTY image, which tools/pad_rom.py refuses): every hook is a
-                ; 3-byte table row there, none is inline here. The table holds HPHYD
+                ; claim. Every hook is a 3-byte table row there, none is inline
+                ; here: inline installs overran the pad before the $41EF pin, and
+                ; pasmo then emits an empty image (tools/pad_rom.py refuses it). The table holds HPHYD
                 ; (so a foreign MSX-BASIC / MSX-DOS host reaches our DSKIO), the
                 ; BASIC-extension hooks, and H.RUNC (init_p2).
                 ;
@@ -312,7 +311,7 @@ hk_dpload:
 ; CF-3300's LOAD misses 4 of 26.
 ; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1,
 ; FREAD_LEFT = the bytes after the marker, CLPTR = TXTTAB, CLINK = 0.
-; 🎯 THE SAME ANSWER AS THE STREAM, NOT A NEW READER. When the file ends at or
+; The same answer as the stream, not a new reader. When the file ends at or
 ; below TXTMAX-3, none of hdl_line's TXTMAX tests can fire (the tightest is
 ; hdl_len's CLPTR < TXTMAX-4 with two link bytes already read), so the stream's
 ; outcome is a function of the bytes alone -- and the walk (main's, after the
@@ -352,14 +351,13 @@ hd_rest:        ld      (FREAD_LEFT),hl
                 or      c
                 jp      z,hd_end            ; the marker alone: an empty program
                 ldir
-; ⚠️ ONE DSKIO A SECTOR, ON PURPOSE. D-LOADRUNS (2026-11-07) read each run of
-; consecutive clusters with ONE multi-sector DSKIO -- built on a misreading: the
-; "B counts down from $1B" it copied was the CF-3300's SAVE, and its LOAD's DSKIO
-; count is not visible (BC holds $7FBC there). Measured on its own it was SLOWER
-; here (14 KB 3.45 s against 3.07 one call a sector, with the key-scan fix in both, scratchpad/loadclock_keyskip.out / loadclock_ab_persec.out):
-; our driver's own per-sector path between two sectors is no shorter than this
-; call's, so the run only moved the FAT walk, it did not remove a miss. What made
-; the misses was the ~3 ms keyboard-scan interrupt, fixed in C-BIOS (D-KEYSKIP).
+; One DSKIO a sector, on purpose. One multi-sector DSKIO per run of consecutive
+; clusters measured slower (14 KB: 3.45 s against 3.07 s one call a sector,
+; scratchpad/loadclock_keyskip.out / loadclock_ab_persec.out): the driver's own
+; per-sector path is no shorter than this call's, so a run only moves the FAT walk.
+; The CF-3300's LOAD DSKIO count is not visible (BC holds $7FBC there); its "B
+; counts down from $1B" is its SAVE.
+; The misses came from the ~3 ms keyboard-scan interrupt, fixed in C-BIOS.
 hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
                 ld      a,h
                 sub     2

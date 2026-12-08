@@ -74,19 +74,15 @@ build_name:
                 ; --- convert to the 11-byte 8.3 field at DISK_FCB_NAME ------
                 call    build_83_name       ; HL advanced to the closing quote
                 ret     nc
-                ; 🔴 D-FSPEC: A MALFORMED NAME IS `Bad file name` (ERR 56),
-                ; RAISED. It was `jp bl_load_error`, and load_error PRINTS AND
-                ; RETURNS -- from inside here, so the `ret` landed in the CALLER
-                ; and do_files walked the directory anyway with a half-built
-                ; pattern, printing TWO messages (load_error returns; it does not abort).
+                ; A malformed name is `Bad file name` (ERR 56), raised, not
+                ; load_error's print-and-return: a return from here would land in
+                ; the caller, which would go on with a half-built pattern.
                 ; Measured uniform across KILL/LOAD/SAVE/OPEN/FILES on the
-                ; reference, which is why one site serves all eleven callers.
-                ; ✅ The DRIVE-LETTER reject above is measured now (D-DRVNAME,
-                ; scratchpad/drvname_run.out) and raises 62 through pdf_baddrive.
-                ; ⚠️ `pdf_badname` BINDS PER BUILD: the RESIDENT copy raises
-                ; ERR 56, the TENANT copy (reached only by do_bload inside
-                ; sub/bload.asm) files 56 in BL_STAT and returns, and main raises
-                ; it (2026-10-19; it kept bl_load_error's file-and-return before,
-                ; which fell on into the disk load -- sub/bload.asm's note).
-                ; BLOAD's own answer on the reference is still unmeasured.
+                ; reference, so one site serves all eleven callers. The drive-letter
+                ; reject above raises 62 through pdf_baddrive, as the reference
+                ; (scratchpad/drvname_run.out).
+                ; `pdf_badname` binds per build: the resident copy raises ERR 56;
+                ; the tenant copy (reached only by do_bload in sub/bload.asm) files
+                ; 56 in BL_STAT and returns, and main raises it. BLOAD's own
+                ; answer on the reference is unmeasured.
                 jp      pdf_badname

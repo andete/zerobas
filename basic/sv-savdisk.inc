@@ -16,9 +16,8 @@
 ; `sv_load_error` is the one rebound name: resident it is a zero-byte EQU onto
 ; `load_error`; in the tenant it is the
 ; sub-local reporter that sets SV_STAT and lets the resident stub report ONCE.
-; ~~Its `ret`-not-abort shape is preserved exactly~~ -- 🔴 NOT ANY MORE: in
-; disk.rom (the only home of this engine now) sv_load_error ABORTS to
-; hk_dpsave (`hkds_run`).
+; In disk.rom, this engine's only home, sv_load_error aborts to hk_dpsave
+; (`hkds_run`); it does not return.
 ;
 ; Included by disk/kernel.asm (disk.rom) only.
 ;

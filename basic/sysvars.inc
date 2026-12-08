@@ -808,7 +808,7 @@ SAVSTK          equ     $F6B1   ; 2 B: SP anchor for the trap unwind (the refere
                                 ; Written by run_prog / dispatch_line's direct-exec path before any statement runs; raise_error's trap
                                 ; branch does `ld sp,(SAVSTK)` to drop to a clean run-loop depth before jumping to the handler line, since the
                                 ; trap fires from arbitrary call depth. No cold init: written before read.
-; --- ✅ RE-HOMING DECISION (D-REHOME, docs/sysvar-rehoming-decisions.md) -----
+; --- Re-homing decision (docs/sysvar-rehoming-decisions.md) ---------------------
 ; ERRFLG / ERRLIN are the published ERR / ERL variables, at their published addresses. `ERR` reads $F414, so
 ; POKE &HF414 is visible to it: the cell must be the published one, not a mirror.
 ; Evidence: docs/spec-basic-error-handling.md §5.5.
@@ -816,7 +816,7 @@ ERRFLG          equ     $F414   ; 1 B: last error's MSX ERR code (0 = none yet).
                                 ; Set by raise_error; read by the ERR function.
 ERRLIN          equ     $F6B3   ; 2 B: last error's line number, or 65535 if it
                                 ; happened in direct mode. Set by record_errline; read by the ERL function.
-; --- ✅ D-DOTLINE: `.`, the current-line pseudo-line-number ------------------
+; --- `.`, the current-line pseudo-line-number --------------------------------
 ; The line `.` names in LIST / DELETE (and AUTO / RENUM / EDIT). `.` is not crunched: it reaches every statement as
 ; the literal $2E, so it is resolved sub-side in ldr_num, where le_delrange and le_lstrange both read a line number.
 ; PEEK shows its cold value and NEW's non-reset; `LIST .` cannot (the program is empty).
