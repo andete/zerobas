@@ -1,13 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBMV -- D-MSX2SPEC, docs/msx2/sub/{RIGHTC,LEFTC,UPC,DOWNC,TRIGHT,TLEFTC,TUPC,TDOWNC}.md: the sub-ROM's graphics
-; cursor moves through EXTROM, on the MSX2 / MSX2+ references. Per case (the table `cases`: SCRMOD, X, Y, the entry):
-; CHGMOD (main $005F) when the mode changes, interrupts off, MAPXYC ($0091) to (X, Y), then CLOC ($F92A) / CMASK
-; ($F92C) recorded, the move, CLOC / CMASK / A / F recorded. The points: an interior one, (0, 0), the right edge, the
-; bottom edge, per mode (SCREEN 2, 5, 6, 8).
-; The capture (CAP = C001): +0 $A5 when finished, +1 the case count (low), +2 (high); per case a 12-byte record from
-;   +3: +0 SCRMOD, +1 the entry's low byte, +2/+3 CLOC before, +4 CMASK before, +5/+6 CLOC after, +7 CMASK after,
+; XSUBMV -- docs/msx2/sub/{RIGHTC,LEFTC,UPC,DOWNC,TRIGHT,TLEFTC,TUPC,TDOWNC}.md: the sub-ROM's graphics
+; cursor moves through EXTROM, on the MSX2 / MSX2+ references. Per case (table `cases`: SCRMOD, X, Y, entry):
+; CHGMOD (main $005F) when the mode changes, interrupts off, MAPXYC ($0091) to (X, Y), CLOC ($F92A) / CMASK ($F92C) recorded, the move,
+; then CLOC / CMASK / A / F recorded. Points per mode (SCREEN 2, 5, 6, 8): interior, (0, 0), right edge, bottom edge.
+; Capture (CAP = C001): +0 $A5 when finished, +1/+2 case count (low, high); per case a 12-byte record from +3:
+;   +0 SCRMOD, +1 entry low byte, +2/+3 CLOC before, +4 CMASK before, +5/+6 CLOC after, +7 CMASK after,
 ;   +8 A, +9 F after the move, +10 X low, +11 Y low.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubmv.asm --row msx2all
 ;

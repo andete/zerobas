@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX3 -- docs/bios/READC.md, SETC.md, NSETCX.md round 6 (2026-11-19; round 1 had cases 0-28 and cell sets 0 / 1 only, round 2 cases 29-46, round 3 47-59, round 4 60-68, round 5 69-77): the calls that read or set pixels at the current
-; graphics position. Per case (the table `cases` at the end, xinig.asm's layout with its fields read anew: op, F,
+; XGFX3 -- docs/bios/READC.md, SETC.md, NSETCX.md round 6 (round 1 had cases 0-28 and cell sets 0 / 1 only, round 2 cases 29-46, round 3 47-59, round 4 60-68, round 5 69-77): the calls that read or set pixels at the current
+; graphics position. Per case (the table `cases` at the end, xinig.asm's layout: op, F,
 ; interrupts, SCRMOD, CMASK, ATRBYT, BAKCLR, BDRCLR, CLOC, HL, cell set, three window addresses, A) the probe first sets,
 ; BY HAND:
 ;   - the 20 screen-table cells TXTNAM ($F3B3) .. MLTPAT ($F3D9) := one of `tsets` (0 the published defaults: GRPCGP
@@ -98,8 +98,8 @@ next:
                 ldir
                 ld      (tptr), hl
                 ld      a, (cidx)
-                rrca                            ; the marker set from bit 2 of the case number: apart from
-                rrca                            ; entry F (bit 0) and the interrupt state (bit 1)
+                rrca                            ; marker from bit 2 of the case number (bit 0 is entry F,
+                rrca                            ; bit 1 the interrupt state)
                 rrca
                 sbc     a, a
                 ld      (mask), a
@@ -149,8 +149,8 @@ next:
                 push    af
                 pop     hl
                 ld      (raf), hl
-                ld      a, i                    ; P/V := IFF2 -- read twice: an interrupt accepted during
-                jp      pe, i_on                ; LD A,I makes that read show 0
+                ld      a, i                    ; P/V := IFF2; read twice, an interrupt accepted in
+                jp      pe, i_on                ; LD A,I makes the first read show 0
                 ld      a, i
 i_on:
                 di
@@ -318,7 +318,7 @@ p_lp:
                 out     ($99), a
                 ld      de, 0
 f_lp:
-                ld      a, d                    ; OR (address / $400) x 4: every block sums apart, none to 0
+                ld      a, d                    ; OR (address / $400) x 4: every block sums differently, none to 0
                 and     $3C
                 ld      c, a
                 ld      a, d
@@ -353,7 +353,7 @@ p4:
                 inc     hl
                 ld      d, (hl)
                 ld      (STUB+2), de
-                in      a, ($99)                ; the VDP status read: no VDP interrupt pending at the call
+                in      a, ($99)                ; VDP status read: no VDP interrupt pending at the call
                 ret
 
 targets:

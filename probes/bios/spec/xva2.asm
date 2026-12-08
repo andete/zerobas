@@ -1,24 +1,24 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVA2 -- D-MSX2SPEC, docs/msx2/sub/NRDVRM.md / NWRVRM.md: the SUB-ROM's NRDVRM ($010D) and NWRVRM ($0109), through
-; EXTROM, over xva.asm's cases (the shared VRAM address matrix), with main NSETRD / NSETWR as the in-run baseline:
-; does the sub-ROM's "64 KB address" pair follow the main ROM's 17-bit rule? Record and decoding as xva.asm
-; (call 0 main NSETRD, 1 main NSETWR, 2 sub NRDVRM, 3 sub NWRVRM).
+; XVA2 -- docs/msx2/sub/NRDVRM.md / NWRVRM.md: the SUB-ROM's NRDVRM ($010D) and NWRVRM ($0109), through EXTROM,
+; over xva.asm's cases (the shared VRAM address matrix), with main NSETRD / NSETWR as the in-run baseline: does the
+; sub-ROM's "64 KB address" pair follow the main ROM's 17-bit rule? Record and decoding as xva.asm (call 0 main
+; NSETRD, 1 main NSETWR, 2 sub NRDVRM, 3 sub NWRVRM).
 ; Per case (the table `cases`: HL, SCRMOD, LINL40, ACPAGE, DPPAGE, R#14, $FFED, MODE's bits 2-1 or $FF) and per call,
-; the probe sets, BY HAND after CHGMOD (main $005F, interrupts then off): ACPAGE ($FAF6), DPPAGE ($FAF5), $FFED, MODE
+; the probe sets by hand after CHGMOD (main $005F, interrupts then off): ACPAGE ($FAF6), DPPAGE ($FAF5), $FFED, MODE
 ; ($FAFC) bits 2-1 where given, the VDP's R#14 through port $99; then A $C7 (NWRVRM's byte), BC $5AA5, DE $A55A, the
 ; call, and right after it the VDP's whole state through the debugger (@vdpfull).
-; Instead of marking VRAM (the README's S-MARK), the address is READ from the VDP: R#14 (A16-A14) and the VRAM
-; pointer (A13-A0) as the debugger holds them after the call -- a read setting pre-fetches, so NSETRD / NRDVRM leave
-; it at the address + 1; NSETWR / NWRVRM at the address / + 1.
+; The address is READ from the VDP instead of marking VRAM (the README's S-MARK): R#14 (A16-A14) and the VRAM
+; pointer (A13-A0) as the debugger holds them after the call. A read setting pre-fetches, so NSETRD / NRDVRM leave
+; the pointer at address + 1; NSETWR / NWRVRM at address or address + 1.
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case x call a 16-byte record from +2:
 ;   +0 A after, +1 F after, +2 R#14 after, +3 / +4 the VRAM pointer after (low, high), +5 the number of port $99
 ;   writes during the call, +6..+12 the first seven of them, +13 $FFED after, +14 the case, +15 the call
 ;   (0 NSETRD .. 3 NWRVRM).
-; Goldfish pass 1 (2026-11-23), appended at the END (cases 0-24 and their records unchanged): cases 25-35 extend the
-; page rule's matrix (SCREEN 3 / 6, SCREEN 0 at 80 and with ACPAGE 2 / 3, SCREEN 7 / 8 with ACPAGE >= 2, SCREEN 5
-; ACPAGE 1, SCREEN 0 HL $D123 / $F123 -- HL + ACPAGE x $1000 vs HL OR $1000 --, SCREEN 5 HL $FFFE), same record.
+; Goldfish pass 1: cases 25-35 extend the page rule's matrix (SCREEN 3 / 6, SCREEN 0 at 80 and with ACPAGE 2 / 3,
+; SCREEN 7 / 8 with ACPAGE >= 2, SCREEN 5 ACPAGE 1, SCREEN 0 HL $D123 / $F123 -- HL + ACPAGE x $1000 vs HL OR $1000 --, SCREEN 5
+; HL $FFFE), same record.
 ; Then the DATA section (table `dcases`: HL, SCRMOD, LINL40, ACPAGE): per case CHGMOD, ACPAGE / DPPAGE 0 / R#14 0 by
 ; hand, ALL 128 KB of VRAM := the pattern ((o low) XOR (o high) XOR key[bank]) AND $7F at bank x $4000 + o; then
 ; four calls -- 0 main NRDVRM $0174, 1 main NWRVRM $0177, 2 sub NRDVRM $010D, 3 sub NWRVRM $0109 (EXTROM) -- each
@@ -77,7 +77,7 @@ init:
                 ld      (ARMFN), a
                 ld      hl, 0
                 ld      (LOGP), hl
-                call    ARMFN                   ; the port watch starts here (LOGP is 0: nothing logged yet)
+                call    ARMFN                   ; arms the port watch (LOGP is 0: nothing logged yet)
                 ld      hl, CAP+2
                 ld      (ptr), hl
                 ld      hl, cases
@@ -259,7 +259,7 @@ cases:
                 db      $23, $C1, 0, 40, 1, 0, $00, $00, $FF  ; 22 VA-11f SCREEN 0 ACPAGE 1
                 db      $23, $C1, 2, 40, 1, 0, $00, $00, $FF  ; 23 VA-11g SCREEN 2 ACPAGE 1
                 db      $23, $C1, 4, 40, 1, 0, $00, $00, $FF  ; 24 VA-11h SCREEN 4 ACPAGE 1
-                ; goldfish pass 1 (2026-11-23)
+                ; goldfish pass 1: cases 25-35
                 db      $23, $C1, 3, 40, 1, 0, $00, $00, $FF  ; 25 S3 ACPAGE 1
                 db      $23, $C1, 0, 80, 1, 0, $00, $00, $FF  ; 26 S0 width 80 ACPAGE 1
                 db      $23, $C1, 0, 40, 2, 0, $00, $00, $FF  ; 27 S0 ACPAGE 2

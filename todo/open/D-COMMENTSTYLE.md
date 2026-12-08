@@ -221,3 +221,5 @@
       📝 Probe headers: a round number is a citation key when a doc page names it (CHPUT.md's [X5 ...] is
         "round 5, XCHPUT5"; SCANR.md and SCANL.md say "from round 7"), so the round and its case ranges stay
         and only the date goes. Rounds no page cites (xgfx2, xvdpreg, xsnd1) go.
+      📝 A pass label a doc cites is a citation key too: xva2 keeps "goldfish pass 1" (NWRVRM.md names cases 25-35
+        by it) and "(NR-03)" (NRDVRM.md). sub/tapeprog said "below TXTMAX" where the code checks TXTCEIL; fixed.

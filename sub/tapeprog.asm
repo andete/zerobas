@@ -6,12 +6,12 @@
 ; (sub-ROM page 1; docs/spec-sub2-p0cb.md §5). Called by ls_cload / ls_load / ls_run
 ; (sub/loadsave.asm) once the statement is parsed.
 ;
-; do_tape_prog finds the file, dispatches on its id ($D3 tokenised here, $EA ASCII to
-; main's cas_ascii_load) and copies or compares the program image line by line.
+; do_tape_prog finds the file, dispatches on its id ($D3 tokenised, $EA ASCII to
+; cas_ascii_load) and copies or compares the program image line by line.
 ;
-; The loop is real-time: TAPIN reads a moving tape, with about 1270 T of slack per
-; byte on the worst tape measured. The BIOS is mapped in this page, so TAPION / TAPIN /
-; TAPIOF are plain calls and the per-byte path makes no other crossing.
+; The loop is real-time: about 1270 T of slack per byte on the worst tape measured.
+; The BIOS is mapped in this page, so TAPION / TAPIN / TAPIOF are plain calls and the
+; per-byte path makes no other crossing.
 ;
 ; Stack, from the statement's SP (S): this routine runs at S-14 (ex_ls's call,
 ; sr_slot's push iy, the CALSLT frame), the loop at S-16 and TAPIN at S-20.
@@ -27,18 +27,18 @@
 do_tape_prog:
                 ld      ix,p0_cas_open_match
                 call    p1cb                ; find the (named) file; header consumed
-                jp      c,ls_dio            ; tape error / Ctrl-STOP abort: 19
+                jp      c,ls_dio            ; tape error / Ctrl-STOP: 19
                 ld      a,(CAS_HDRID)
-                cp      BASIC_ID            ; tokenised BASIC -> the store/compare loop
+                cp      BASIC_ID            ; tokenised BASIC
                 jr      z,ctp_data_tokenised
-                cp      ASCII_ID            ; ASCII program -> cas_ascii_load
-                jr      nz,ctp_bad_file     ; neither id -> unrecognised file
+                cp      ASCII_ID            ; ASCII program
+                jr      nz,ctp_bad_file     ; neither id
                 ; $EA ASCII: CLOAD? verifies tokenised files only (spec §B)
                 ld      a,(CAS_VERIFY)
                 or      a
                 jr      nz,ctp_bad_file
                 ld      ix,p0_cas_ascii_load
-                jp      p1cb                ; its CF is this routine's (a tail)
+                jp      p1cb                ; tail: its CF is this routine's
 ctp_bad_file:                               ; `load error`, printed, CF set
                 ld      ix,p0_dpl_err
                 jp      p1cb
@@ -50,7 +50,7 @@ ctp_data_tokenised:
                 ; --- start a fresh program: store cursor at the text base ---
 ctp_begin:                                  ; (tests/test_loadbase.py enters here,
                                             ;  through tests/msxtest.py's sub bridge)
-                ld      hl,(TXTTAB)         ; at the text base as it stands
+                ld      hl,(TXTTAB)         ; the text base as it stands
                 ld      (CLPTR),hl
                 ld      hl,0                ; the saving machine's text base is not
                 ld      (CLINK),hl          ; known (a program saved with TXTTAB at
@@ -68,9 +68,9 @@ ctp_begin:                                  ; (tests/test_loadbase.py enters her
 ctp_line:
                 call    TAPIN               ; link low
                 jp      c,ls_dio            ; -> 19
-                push    af                  ; preserve link-low: TAPIN clobbers C
+                push    af                  ; TAPIN clobbers C
                 call    TAPIN               ; link high
-                jr      c,ctp_err_pop       ; drops link-low's word (ls_dio reads
+                jr      c,ctp_err_pop       ; drop link-low's word (ls_dio reads
                                             ; no register; the raise resets SP)
                 ld      b,a                 ; B = link high
                 pop     af
@@ -98,7 +98,7 @@ ctp_line:
                 dec     de
                 dec     de                  ; DE = body length (incl. its $00 term)
 
-                ; bounds: this line's header (>=4 bytes) must fit below TXTMAX
+                ; bounds: this line's header (>=4 bytes) must fit below TXTCEIL
 ctp_len:
                 push    de                  ; guard body length across TAPIN/stores
                 ld      hl,(CLPTR)
@@ -189,7 +189,7 @@ ctp_done:
                 call    TAPIOF              ; motor off (program fully read)
                 ld      a,(CAS_VERIFY)
                 or      a
-                jr      nz,ctp_verify_done  ; CLOAD? -> report, do NOT mutate memory
+                jr      nz,ctp_verify_done  ; CLOAD? -> report, memory not mutated
                 ; the commit (end marker, PRGEND, relink, H.STKE). CF clear.
                 ld      ix,p0_load_commit_prog
                 jp      p1cb
@@ -202,7 +202,7 @@ ctp_verify_done:
                 ld      a,(CAS_VMIS)
                 or      a
                 ret     z                   ; no difference -> Ok (memory intact)
-                ; FALL THROUGH: a byte differed -> "Verify error"
+                ; falls through: a byte differed -> Verify error
 ; ctp_verify_error -- a CLOAD? mismatch raises error 20, `Verify error`, setting ERR
 ; and ERL, as the VG-8020 (scratchpad/cloadverr_run.out). The motor is already off;
 ; the raise's SP reset discards this frame.
@@ -215,7 +215,7 @@ ctp_oom:
                 call    TAPIOF              ; stop the motor before reporting
                 ld      a,(CAS_VERIFY)
                 or      a
-                jr      nz,ctp_verify_error ; CLOAD? overrun = mismatch, do NOT wipe
+                jr      nz,ctp_verify_error ; CLOAD? overrun = mismatch, memory not wiped
                 ; CF set, an empty program, "Out of memory" (shared with disk LOAD)
                 ld      ix,p0_dpl_oom
                 jp      p1cb
