@@ -48,6 +48,11 @@
         `make unit-test` and the citation audit green. ascii_read_lines no longer claims a cold-start default for
         ARL_GETBYTE (each caller sets it); a three-line orphan fragment in inp_str is gone. Next by size:
         basic/str-engine.asm, basic/float-arith.asm.
+      📝 basic/str-engine.asm (2026-12-08): 2,534 -> 1,902 lines, comment-only 1,453 -> 827; every ROM
+        byte-identical, `make unit-test` and the citation audit green. Five contracts now match the code
+        (str_slice_done takes D = start; str_arg_open returns CF clear on a malformed call; evv_refuse defers the
+        syntax case and raises overflow at once; str_temp_slice's clobbers; the cut-off gb_illegal comment).
+        Next by size: basic/float-arith.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
