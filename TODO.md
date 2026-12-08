@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (216)
+## Open (215)
 
 ### TIER 1 (20)
 
@@ -226,7 +226,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Slim the file-channel context toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (13)
+### OTHER (12)
 
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -235,7 +235,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse** -> [D-DOCSREF](todo/open/D-DOCSREF.md) <!-- item:open/D-DOCSREF -->
 - [ ] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/open/D-ITEMTRIAGE.md) <!-- item:open/D-ITEMTRIAGE -->
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches** -> [D-MAKESLIM](todo/open/D-MAKESLIM.md) <!-- item:open/D-MAKESLIM -->
-- [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/open/D-TOOLSET.md) <!-- item:open/D-TOOLSET -->
 - [ ] **D-PUBLICTREE — Prune scratchpad/, rename what stays, tidy the top level: the product first** -> [D-PUBLICTREE](todo/open/D-PUBLICTREE.md) <!-- item:open/D-PUBLICTREE -->
 - [ ] **D-VG8020-20 — Also run the differentials against the VG 8020/20** -> [D-VG8020-20](todo/open/D-VG8020-20.md) <!-- item:open/D-VG8020-20 -->
 - [ ] **DOS Tier-2 organic GETDPB: trap $4016 during a real DOS command to show DOS uses our GETDPB** -> [X-2-TIER2-B-ORGANIC-GETDPB](todo/open/X-2-TIER2-B-ORGANIC-GETDPB.md) <!-- item:open/X-2-TIER2-B-ORGANIC-GETDPB -->
@@ -254,8 +253,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (124)
+## Done (125)
 
+- [x] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/done/D-TOOLSET.md) <!-- item:done/D-TOOLSET -->
 - [x] **D-ASMWARN — A clean build prints about 1,060 assembler warnings; a real one drowns** -> [D-ASMWARN](todo/done/D-ASMWARN.md) <!-- item:done/D-ASMWARN -->
 - [x] **D-SCRIPTCULL — Most tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/done/D-SCRIPTCULL.md) <!-- item:done/D-SCRIPTCULL -->
 - [x] **D-TOOLINDEX — A generated index of tools/: one line each, who runs it, when to use it** -> [D-TOOLINDEX](todo/done/D-TOOLINDEX.md) <!-- item:done/D-TOOLINDEX -->

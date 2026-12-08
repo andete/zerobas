@@ -1,4 +1,4 @@
-- [ ] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question**
+- [x] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question**
       🎚️ OTHER — the apparatus (Joost 2026-12-05: "we should really try to get to a small set of usable tools or
       utility libraries that can get used again and again").
       ⏫ D-TIGHTEN rank 5.
@@ -35,8 +35,9 @@
           cut) -- the line above first said "no library entry", which was wrong: 139 files import it. It lived in
           scratchpad/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
           for the knives that import it from their own directory;
-        - frame / T-state timing of a code path: NO library entry (irqlat_probe above; the kwtime sweep has
-          its own); after the knife module;
+        - timing a program: omsx_repl's sentinel= stopwatch, the program-written mark in emulated time
+          (docs/spec-probe-mark.md), with probe_signal -- kwtime is built on it. "No library entry" was wrong
+          here too; only frame-interrupt latency (irqlat_probe above) has no home;
         - is this RAM free / which cell holds X: tools/ram_atlas.py, tools/ram_map.py (exists; the watchpoint
           and snapshot-diff methods pinned above would extend them).
       probes/lib/probe_cart.py is imported and run by nothing, on purpose: it mints the harness's sentinel
@@ -46,3 +47,7 @@
       (knife_key's files) never triggers them. Run by hand afterwards: kwknife --all and --allfn rc 0, the
       pin's content identical (only its timestamp moved). Fixed the same day: gate_wt now runs the
       knives when a knife_key harness file changes too (knife_harness_changed, three selftest arms).
+      ✅ **DONE 2026-12-08:** every recurring job in the map has a library entry; the index lists them
+      (docs/tools.md) and docs/dev-workflow.md maps job -> library, with the rule that a new script uses it.
+      knife_guard moved into probes/lib. Step 4 (existing callers move as they are touched) is a practice,
+      not a slice. The 13 pinned methods above stay as the record for when one of those jobs comes back.
