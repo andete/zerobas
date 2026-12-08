@@ -60,6 +60,11 @@
       📝 basic/interp.asm (2026-12-08): 2,279 -> 1,519 lines, comment-only 1,584 -> 827; every ROM
         byte-identical, the z80flow directive verbatim, `make unit-test` and the citation audit green. Next by size:
         disk/fat.asm (1,958), sub/playparse.asm (1,719).
+      📝 disk/fat.asm (2026-12-08): 1,958 -> 1,665 lines, comment-only 763 -> 475; every ROM byte-identical,
+        `make unit-test`, ram-map-check and the citation audit green. bdos_create_body's contract moved from an
+        orphan block here to the routine in disk/driver.asm. A drafter that turns a plain comment into a
+        `; --- name ---` header brings it under audit check 3: keep the original form unless a citation goes with it.
+        Next by size: sub/playparse.asm (1,719).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

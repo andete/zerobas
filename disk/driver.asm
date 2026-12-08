@@ -995,18 +995,17 @@ dpb_ptr:
 ; file. rdb_recloop..rdb_eof (unchanged, M21b) are relocated below to make
 ; room -- position-free, reached only by label from bdos_rdblk's own
 ; `jp rdb_recloop_body` fall-through above.
-; (seq_flush -- the buffered SEQWRITE records out before a random positioning -- is gone:
-; D-SEQMIX, 2026-11-14, SEQWRITE writes through and nothing stays buffered.)
-; (seq_load -- D-SEQMIX2's reload of WRFIRST / WRBYTES from +26 / +16..19 -- became swr_pos: D-COPYSLOW S3.)
-; (bb_dskrst -- $F37D's DSKRST -- moved to img_flush's side in disk/kernel.asm by D-COPYSLOW step 3 S3: its
-; write-back call did not fit this pad.)
-; (moved here from the $607B..$75A5 region by D-DISKCARVE, 2026-12-02 -- D-WPFILE (a) S4's room; this pad is entered by nothing: scratchpad/AE_dc_padwatch.out)
-; (dta_put_cnt moved in front of the $43A4 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
-; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $55FF pad's region), for the room in front of $75A5.
-; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $75A5 pad's region), for the room in front of $75A5.
                 include "kernel-sysstmt.asm"  ; sys_stmt: CALL SYSTEM under another BASIC
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
+; bdos_create_body ($16) -- create, or truncate if it exists, the file named in the
+; FCB, ready for sequential writing from offset 0.
+;   in:  DE = FCB pointer (FCB+1 = 11-byte 8.3 name)
+;   out: A = $00 created / $FF error (disk full / write protect / I/O)
+; Mounts the volume, finds or makes a root-directory slot and writes a fresh entry
+; (attribute $00, first cluster 0, size 0, date 0821h, time 0, as the CF-3300). No
+; data cluster is allocated until the first sequential write, so a zero-byte file
+; occupies none (as MSX-DOS).
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
                 call    fcb_drv         ; the FCB's drive
                 push    de              ; FCB across fat_mount
