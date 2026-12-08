@@ -43,8 +43,8 @@ def main():
             MSYM[m.group(1)] = int(m.group(2), 16)
     hk0 = hk.replace("proc hk {n}", "proc hk0 {n}").replace("[pc_in_slot 3 1]", "[pc_in_slot 0 0]")
     main_w = ["disk_error", "load_error", "raise_error", "fopen_cross", "cg_back", "chan_restore_st"]
-    conds0 = "".join(f"debug set_condition {{[reg PC] == 0x{MSYM[w]:04X}}} {{ hk0 M:{w} }}; " for w in main_w)
-    conds = "".join(f"debug set_condition {{[reg PC] == 0x{SYM[w]:04X}}} {{ hk {w} }}; " for w in WATCH)
+    conds0 = "".join(f"debug set_bp 0x{MSYM[w]:04X} {{}} {{ hk0 M:{w} }}; " for w in main_w)
+    conds = "".join(f"debug set_bp 0x{SYM[w]:04X} {{}} {{ hk {w} }}; " for w in WATCH)
     pro = f"set tf [open {{{out}}} w]; " + rw + hk + hk0 + conds + conds0
     raw = omsx_repl.run_cases("C-BIOS_MSX1_EU_REPACK_DISK", [("direct", PROG)], batch=False,
                               reset=("CLS",), boot=8.0, step=8.0, cap_gap=20.0,

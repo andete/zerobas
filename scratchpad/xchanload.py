@@ -8,8 +8,13 @@ the VG-8020 + ours (which stops at "Internal error" past H.GETP).
 A breakpoint on each hook CELL of the MSX2 TH table from H.GETP ($FE4E) to H.GEND ($FEC6), plus H.ERRP ($FEFD) --
 cells are RAM, executed, never read as code -- logs AF / BC / DE / HL / IX / IY / SP, PTRFIL ($F864) and, when they
 point at RAM >= $8000, 8 bytes at HL and at PTRFIL (a file block). With --exits, also the cell's own RET (cell + 4,
-RAM too): a handler that returns normally comes back through it, so that line ("<NAME") is its exit state. NO stack word is read (one may be a reference PC);
+RAM too): a handler that returns normally comes back through it, so that line ("<NAME") is its exit state. No stack word is printed (one may be a reference PC);
 no address below $8000 is read. Capped at 160 entries per run.
+Each cell is a breakpoint (`debug set_bp`), checked natively; a `set_condition` on the PC is Tcl at every
+instruction and ran the same twelve lines in hours instead of seconds.
+--slots: at a hook's entry the 8 stack words are kept in the Tcl process, never printed; at its exit the line
+says only WHICH slot index equals HL / DE / BC ("HL<s2"), and which one equals the word its `ret` pops ("RET<s4"), or "-". A RAM register (>= $8000) that a RAM slot (>= $8000) plus 1..8 reaches prints as "HL<s1+3". A slot index is a position, not an address.
+--ram F866:11,F6C2:2 also logs those work-area cells at each hook (RAM >= $8000 only).
 A --line may hold several typed lines separated by " || " (a program line, then the statement under test).
 Usage: python3 -u scratchpad/xchanload.py [--machine M ...] [--line 'LOAD"AUTO.BAS"'] ..."""
 import argparse
@@ -34,7 +39,12 @@ ap.add_argument("--machine", action="append", default=[])
 ap.add_argument("--line", action="append", default=[])
 ap.add_argument("--step", type=float, default=6.0)
 ap.add_argument("--exits", action="store_true")
+ap.add_argument("--slots", action="store_true", help="at each exit, which entry stack slot (0..7) equals HL / DE / BC; slot VALUES are never printed")
+ap.add_argument("--ram", default="", help="extra work-area cells at each hook: ADDR:LEN,... (hex, >= $8000)")
 a = ap.parse_args()
+EXTRA = [(int(x.split(":")[0], 16), int(x.split(":")[1])) for x in a.ram.split(",") if x]
+assert all(ad >= 0x8000 and ad + ln <= 0x10000 for ad, ln in EXTRA), "--ram: work-area RAM only"
+EXTRA_TCL = "".join(f" {ad:04X}=[ramn 0x{ad:04X} {ln}]" for ad, ln in EXTRA)
 machines = a.machine or ["REF_VG_8020_NMS_1200", "ZB_FOREIGN_VG_8020"]
 lines = a.line or ['LOAD"AUTO.BAS"']
 
@@ -48,20 +58,31 @@ for m in machines:
         out = probe_tmp.tmp(f"xchanload_{tag}.log")
         if os.path.exists(out):
             os.remove(out)
-        conds = "".join(f"debug set_condition {{[reg PC] == 0x{c:04X} && $::armed}} {{ hk {n} }}; "
+        conds = "".join(f"debug set_bp 0x{c:04X} {{$::armed}} {{ hk {n} }}; "
                         for c, n in CELLS.items())
         if a.exits:
-            conds += "".join(f"debug set_condition {{[reg PC] == 0x{c + 4:04X} && $::armed}} {{ hk <{n} }}; "
+            conds += "".join(f"debug set_bp 0x{c + 4:04X} {{$::armed}} {{ hk <{n} }}; "
                              for c, n in CELLS.items())
-        pro = (f"set ::armed 0; set ::n 0; set ::hf [open {{{out}}} w]; "
+        pro = (f"set ::armed 0; set ::n 0; set ::sl {1 if a.slots else 0}; set ::sx {{}}; set ::hf [open {{{out}}} w]; "
                "proc rw {a} { return [expr {[debug read memory $a] + 256 * [debug read memory [expr {$a + 1}]]}] }; "
                "proc ram8 {a} { if {$a < 0x8000 || $a > 0xFFF7} { return - }; set s {}; "
                "for {set i 0} {$i < 8} {incr i} { append s [format %02X [debug read memory [expr {$a + $i}]]] }; "
                "return $s }; "
-               "proc hk {n} { if {$::n >= 160} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "
+               "proc ramn {a n} { set s {}; for {set i 0} {$i < $n} {incr i} { "
+               "append s [format %02X [debug read memory [expr {$a + $i}]]] }; return $s }; "
+               "proc hk {n} { if {$::sl} { if {[string index $n 0] eq {<}} { set k [string range $n 1 end]; "
+               "set m {}; foreach r {HL DE BC} { set v [reg $r]; set f -; if {[info exists ::st($k)]} { "
+               "set i 0; foreach w $::st($k) { if {$w == $v} { set f s$i; break }; incr i }; "
+               "if {$f eq {-} && $v >= 0x8000} { set i 0; foreach w $::st($k) { set d [expr {$v - $w}]; "
+               "if {$w >= 0x8000 && $d > 0 && $d <= 8} { set f s$i+$d; break }; incr i } } }; append m \" $r<$f\" }; "
+               "set v [rw [reg SP]]; set f -; if {[info exists ::st($k)]} { set i 0; foreach w $::st($k) { "
+               "if {$w == $v} { set f s$i; break }; incr i } }; append m \" RET<$f\"; "
+               "set ::sx $m } else { set w {}; for {set i 0} {$i < 8} {incr i} { lappend w [rw [expr {[reg SP] + 2 * $i}]] }; "
+               "set ::st($n) $w; set ::sx {} } } else { set ::sx {} }; "
+               "if {$::n >= 160} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "
                "puts $::hf \"$n AF=[format %04X [reg AF]] BC=[format %04X [reg BC]] DE=[format %04X [reg DE]] "
                "HL=[format %04X $hl] IX=[format %04X [reg IX]] IY=[format %04X [reg IY]] SP=[format %04X [reg SP]] "
-               "PTRFIL=[format %04X $pf] (HL)=[ram8 $hl] (PTRFIL)=[ram8 $pf]\"; flush $::hf }; "
+               "PTRFIL=[format %04X $pf] (HL)=[ram8 $hl] (PTRFIL)=[ram8 $pf]$::sx" + EXTRA_TCL.replace('"','\\"') + "\"; flush $::hf }; "
                + conds + "after time 16 { set ::armed 1 }")
         scr = omsx_repl.run_cases(m, [("direct", ln.split(" || ") + ["LIST"])], batch=False, reset=("", "SCREEN 0:WIDTH 40", "CLS"),
                                   boot=14.0, step=a.step, diska=dsk, prologue=(pro,))[0] or ""

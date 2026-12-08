@@ -187,11 +187,13 @@ back, or the trace does not show them to be set.
 | SETF | A = the mode, HL = the block, PTRFIL already equal to the block | BASIC's own code (no handler claimed it) |
 | FILO | HL = the block, PTRFIL = the block | A = the byte written, +6 incremented; where the byte reaches the handler is not yet measured (the trace shows the same AF for every byte) |
 | INDS | HL = the block, PTRFIL = the block | A = the next byte, CF = 0, +3 holds the byte after it, +6 incremented; the closing Ctrl-Z returns with CF = 1 |
-| DGET | A = the mode (4), HL = the block, PTRFIL = the block | PTRFIL = 0; record transfer details not yet measured |
-| EOF, LOC, LOF | HL = the block, PTRFIL = 0; A differs per function ($0E, $0A, $0C in one run each) | the result goes back to BASIC; how not yet measured |
+| DGET | A = the mode (4), HL = the block, PTRFIL = the block; the text is at the record number's `,` or the statement's end | PTRFIL = 0, A = 0; HL = the text past the record number: the handler parses `,n` itself |
+| EOF, LOC, LOF | HL = the block, PTRFIL = 0; A differs per function ($0E, $0A, $0C in one run each) | the result in DAC, typed by VALTYP: EOF an integer (VALTYP 2; 0 here, not at the end), LOC and LOF a double (VALTYP 8; 41 as `42 41 00 ..`); no stack dropped |
 | NTFL | A = the block's mode, HL = the block, PTRFIL = the block | PTRFIL = 0, A = 0 |
 | BINS | HL = the text after the name, DE = $0080, PTRFIL = the block | returns after its own GETP and NTFL; PTRFIL = 0 |
 | BINL | PTRFIL = the block; never returns | see below |
+
+Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out).
 
 Notes:
 
@@ -204,11 +206,60 @@ Notes:
 - A hook that BASIC does not need to answer (SETF here) still fires; a claimed hook that returns plainly leaves
   BASIC to do what it would have done without a disk ROM.
 
+### How a channel handler returns
+
+Most channel handlers do not return to the instruction after BASIC's `call` to the hook: they drop part of BASIC's
+stack and return further out, past BASIC's own code for a device it does not know. Measured as the SP at the hook
+cell's `ret` minus the SP at the hook's entry, the same in every trace
+([AE_chanall_ref.out](../../scratchpad/AE_chanall_ref.out),
+[AE_chanload_exits.out](../../scratchpad/AE_chanload_exits.out)):
+
+| hook | bytes dropped |
+|---|---|
+| GETP | 2 |
+| NULO, NTFL, DGET | 4 |
+| INDS | 6 |
+| FILO | 8 |
+| PARD, NODE, NOFO, EOF, LOC, LOF, BINS | 0 |
+
+The probe also records, by slot index only, which word BASIC had on its stack at the hook's entry each exit
+register equals (s0 is the word at the entry SP, BASIC's own return address; s1 the word above it), and which
+entry slot the cell's `ret` pops:
+
+| hook | drop | exit registers | the word the cell's `ret` pops |
+|---|---|---|---|
+| GETP | 2 | HL = s1 | none of s0..s7 |
+| NULO, NTFL | 4 | HL = s2 | none of s0..s7 |
+| DGET | 4 | HL = s1 moved past the record number (s1 is the text at its `,`) | none of s0..s7 |
+| INDS | 6 | BC = s1, DE = s2, HL = s3 | none of s0..s7 |
+| FILO | 8 | BC = s2, DE = s3, HL = s4 | none of s0..s7 |
+| PARD, NODE, NOFO | 0 | (HL, DE as at entry or set) | s0, a plain return |
+
+So BASIC pushed the registers it wants back before calling the hook, and a handler that takes the call returns
+them and leaves past BASIC's own code for the device: the dropped words are replaced by a return word that is
+not one BASIC pushed. This ROM does the same with its own means: it drops two bytes more than the table (the
+return word included), so the hook cell's `ret` takes the word above the registers, BASIC's next return,
+directly. The drop is under the inter-slot call's own frame, so the handler still leaves through that frame;
+the exit through RDPRIM that a function hook uses does not serve, because RDPRIM leaves A holding the slot
+byte, and GETP and INDS answer in A.
+
+Evidence: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out) (scratchpad/xchanload.py `--slots`: slot
+indexes only, never the stack values).
+
 ### Hooks that never return
 
-BINL does not return to its hook. The tokenised LOAD handler reads the file, calls GETP and NTFL to close it
-itself, and leaves through NEWSTT ($4601), as a statement handler does. At its GETP the trace shows the return
-address of NEWSTT held in IX. Every other hook in the table returns through its inter-slot call.
+BINL loads a tokenised program, and how it leaves depends on `,R`
+([AE_binl_ref.out](../../scratchpad/AE_binl_ref.out)):
+
+- The name: at NULO, FILNAM ($F866, 11 bytes) holds the 8.3 name BASIC parsed (`T       BAS`). By BINL, BASIC has
+  reused FILNAM+0 as the run flag: $00 for `LOAD`, $FF for `LOAD ,R`.
+- NULO's exit for a LOAD also has B = the byte read ahead ($FF for a tokenised file) and DE = the file's length.
+- `LOAD ,R`: the handler loads the program at TXTTAB, sets VARTAB to its end, and returns with 2 bytes of BASIC's
+  stack dropped (A = $FF, HL = VARTAB - 1). BASIC then closes the file (GETP, NTFL) and runs it.
+- `LOAD`: the handler does not return. It closes the file itself (its own GETP and NTFL) and ends in direct mode
+  with "Ok"; VARTAB is the program's end there too.
+
+Every other hook in the table returns through its inter-slot call.
 
 BINS is the opposite: it returns, after calling GETP and NTFL itself, so BASIC does not close the file again.
 
@@ -278,11 +329,11 @@ Evidence: [AE_step2_basic.out](../../scratchpad/AE_step2_basic.out),
 
 - H.BAKU (the "back up one character" hook of INPUT #): claimed by the NMS 1200 but its entry and exit are not
   traced.
-- H.DGET beyond its order: the record number, the buffer, the result registers.
+- H.DGET's record transfer: where the record lands for GET and how the record number reaches the handler.
 - H.BINS and H.BINL beyond the order and PTRFIL: what the handler must read to write or load the program text.
 - NOFO's exit registers, the meaning of +5 in the block, the rule for +3 and +6 at an append open, and the
   position field's width.
-- How FILO receives the byte, and how EOF, LOC and LOF return their numeric result.
+- How FILO receives the byte.
 - How a device number from PARD reaches NULO (a `B:` name).
 - Which statement causes which GETP in the random file trace.
 - MERGE of an ASCII file.
