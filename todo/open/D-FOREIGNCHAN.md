@@ -63,6 +63,22 @@
       ➡️ Measure H.GETP's answer, then each channel hook's (H.FILO, H.INDS, H.NTFL, H.EOF, H.LOC, H.LOF, H.BAKU, H.BINS,
         H.BINL, H.DGET), the file block's layout (MS-BASIC's FILTAB / PTRFIL, published cells), and price the handler
         set against the disk ROM's room.
+      ✅ 2026-12-08 MEASURED, the whole chain on the reference (the VG-8020 + NMS 1200;
+        [`AE_chanall_ref.out`](../../scratchpad/AE_chanall_ref.out), scratchpad/xchanload.py --exits):
+        - Every file statement: PARD, NODE, then the verb's own hook (NOFO for OPEN, SAVE, MERG for LOAD), then NULO
+          with E = the mode: 1 input (OPEN and LOAD), 2 output (OPEN and SAVE ,A), 4 random, 8 append, $80 a
+          tokenised SAVE. Close is GETP then NTFL.
+        - OPEN for output / append: GETP, SETF, then FILO once per byte. Input: INDS once per byte (24 entries for the one
+          LINE INPUT).
+        - EOF, LOC and LOF are each preceded by SAVD then GETP; LOC and LOF call GETP again inside and return.
+          Prediction MISS: I expected each function to reach its own hook directly. Printed: EOF 0, LOC 41, LOF 41.
+        - Random: GETP twice after NULO, then SETF + DGET per PUT / GET.
+        - Tokenised SAVE: SAVE, NULO E=$80, BINS; the BINS handler itself calls GETP and NTFL, then returns.
+          SAVE ,A: no BINS, FILO per byte of the listing.
+        - LOAD (tokenised): MERG, NULO E=1, BINL. BINL never returns to its hook; the handler loads, GETP + NTFL,
+          and leaves through NEWSTT (IX = $4601 at its GETP).
+        ➡️ This chain goes on disk/docs/disk-basic-hooks.md (D-DISKROMGUIDE), then the LOAD handler set is designed
+          on it.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK

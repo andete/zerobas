@@ -10,6 +10,7 @@ cells are RAM, executed, never read as code -- logs AF / BC / DE / HL / IX / IY 
 point at RAM >= $8000, 8 bytes at HL and at PTRFIL (a file block). With --exits, also the cell's own RET (cell + 4,
 RAM too): a handler that returns normally comes back through it, so that line ("<NAME") is its exit state. NO stack word is read (one may be a reference PC);
 no address below $8000 is read. Capped at 160 entries per run.
+A --line may hold several typed lines separated by " || " (a program line, then the statement under test).
 Usage: python3 -u scratchpad/xchanload.py [--machine M ...] [--line 'LOAD"AUTO.BAS"'] ..."""
 import argparse
 import os
@@ -62,7 +63,7 @@ for m in machines:
                "HL=[format %04X $hl] IX=[format %04X [reg IX]] IY=[format %04X [reg IY]] SP=[format %04X [reg SP]] "
                "PTRFIL=[format %04X $pf] (HL)=[ram8 $hl] (PTRFIL)=[ram8 $pf]\"; flush $::hf }; "
                + conds + "after time 16 { set ::armed 1 }")
-        scr = omsx_repl.run_cases(m, [("direct", [ln, "LIST"])], batch=False, reset=("", "SCREEN 0:WIDTH 40", "CLS"),
+        scr = omsx_repl.run_cases(m, [("direct", ln.split(" || ") + ["LIST"])], batch=False, reset=("", "SCREEN 0:WIDTH 40", "CLS"),
                                   boot=14.0, step=a.step, diska=dsk, prologue=(pro,))[0] or ""
         rows = [r.rstrip() for r in open(out)] if os.path.exists(out) else []
         print(f"== {m}  {ln}: {len(rows)} hook entries")
