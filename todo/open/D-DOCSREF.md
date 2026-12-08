@@ -1,6 +1,7 @@
 - [ ] **D-DOCSREF — Split docs into reference (current behaviour) and history; reference pages stay terse**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 3.
-      🤖 **AUTONOMOUS** — gradual, like D-COMMENTSTYLE; filed on Joost's go-ahead, 2026-12-05.
+      🔁 **STANDING** — 🧭 JOOST 2026-12-08: "do the remainder gradually as we touch them"; D-FOREIGNBASIC is the focus, to land by 2026-12-13.
+        Not picked by the loop: a spec is split or archived when its feature is worked on. Filed on Joost's go-ahead, 2026-12-05.
       On 2026-12-05 (recount, don't quote): 861 committed docs/*.md, about 235,000 lines; 351 spec pages. Many
       specs describe finished work and carry the same slice-by-slice history the comments had.
       Plan: mark each page reference or history; a reference page says what the code does now, terse, each fact

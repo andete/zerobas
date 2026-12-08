@@ -2,7 +2,9 @@
       🎚️ OTHER — efficiency of the working process (Joost 2026-12-05: the project ran "loose" too long; tighten it
       "so it runs more efficient"; the items "should be prioritized on impact on the token efficiency of our
       work").
-      🤖 **AUTONOMOUS** — the order below is the ruling; pick the lowest open rank. Rank = what gets read, times
+      🔁 **STANDING** — 🧭 JOOST 2026-12-08: "do the remainder gradually as we touch them"; D-FOREIGNBASIC is the focus, to land by 2026-12-13.
+        Ranks 1 and 4-7 are done; 2, 3 and 8 are standing rules applied to what a task touches. The order
+        below stays as the priority when a task has a choice. Rank = what gets read, times
       how often.
       1. D-STARTUPREAD -- read at the start of every session.
       2. D-COMMENTSTYLE -- every source file opened, every task; biggest files first (disk/kernel.asm);

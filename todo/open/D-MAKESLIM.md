@@ -1,6 +1,7 @@
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 8.
-      🤖 **AUTONOMOUS** — unblocked 2026-12-08: Joost accepted the D-COMMENTSTYLE test ("go"). The comment pass is
+      🔁 **STANDING** — 🧭 JOOST 2026-12-08: "do the remainder gradually as we touch them"; D-FOREIGNBASIC is the focus, to land by 2026-12-13.
+        Not picked by the loop: the Makefile prose is cleaned as gates are wired. Unblocked 2026-12-08: Joost accepted the D-COMMENTSTYLE test ("go"). The comment pass is
       this item's whole lever (measured below); it runs as D-COMMENTSTYLE reaches the Makefile. Filed on his
       go-ahead, 2026-12-05.
       On 2026-12-05 (recount, don't quote): 4,985 lines, 431 targets. Plan: list which targets the gates, tools,
