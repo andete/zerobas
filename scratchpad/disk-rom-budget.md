@@ -118,6 +118,18 @@ Main page 1 has ~400 B in pads (make basic-reloc), the sub ROM 23 B: moves 1, 2,
 room first. Every move reverses part of D-ROMSIZE step (1) ("disk BASIC + FAT engine into the disk ROM", Joost
 2026-10-14) -- Joost's call.
 
+## 3b. Carve scout, 2026-12-08 (for D-FOREIGNCHAN's LOAD piece, ~+50 B net)
+
+A read-only scout of the current build ([disk-carve-scout-2026-12-08.md](disk-carve-scout-2026-12-08.md): every
+candidate with its callers, registers and region, plus the rejected ones and why). The cheap classes are used up:
+no byte-identical span with a net gain (dupspan_disk), 2 of 206 `jp` convert to `jr` (both pinned stubs), no
+`call X / ret` left, every `ld a,0` keeps its flags on purpose. What is left is ~28 B of helper extraction; the two
+clean ones are 16 B (the FDC drain loops -> `call fdc_wr_loop`, 8 B; a `dir_index_fwr` fall-in, 8 B). Not yet
+applied or gated.
+The rest of the room is 177 B of zero runs, but only 59 B sit in runs of 16 B or more; the other ~110 B are 3-10 B
+holes in front of pins, usable only by moving small call-entered routines into them (the earlier defragment step).
+A freed byte helps only code placed in the same region, before the same pin.
+
 ## 4. The question for Joost
 
 Which Disk BASIC features must work on a foreign BASIC (a VG-8020 with this ROM as a cartridge)? Options:
