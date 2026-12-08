@@ -26,3 +26,15 @@
         - `scratchpad/kwdrain_wavsplice.py@5ef2571bc` -- record a tape WAV, splice silence in, replay it on the reference (also kwdrain_wavlead2.py).
         - `scratchpad/repoint_deadlinks.py@5ef2571bc` -- repoint markdown links whose target file no longer exists.
         - `scratchpad/prose_pending_scan.py@5ef2571bc` -- find comments that still call something pending after it landed.
+      Step 1 (2026-12-08), the recurring jobs and where each lives now. docs/tools.md lists probes/lib with
+      its importers, so the library is in the index new scripts start from:
+        - run BASIC on the references and zerobas, compare: omsx_repl + probe_sides + probe_report (exists);
+        - boot headless, capture state, read work-area RAM: omsx_run, omsx_repl (exists);
+        - tape images and WAVs: cas_encode, cas_decode (exists; the WAV splice method is pinned above);
+        - knife a ROM site and prove the build changed: NO library entry -- every knife repeats the runner
+          (fullclash_knife above is the skeleton; tools/check_knife_rom_guard.py polices the copies). Next slice;
+        - frame / T-state timing of a code path: NO library entry (irqlat_probe above; the kwtime sweep has
+          its own); after the knife module;
+        - is this RAM free / which cell holds X: tools/ram_atlas.py, tools/ram_map.py (exists; the watchpoint
+          and snapshot-diff methods pinned above would extend them).
+      probes/lib/probe_cart.py is imported and run by nothing: fold or delete it in the knife slice.

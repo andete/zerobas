@@ -4,6 +4,7 @@
 # a PLAY statement's music drains. The reference's $0038 ISR drains the PLAY queue
 # once per VBLANK, so the frame-by-frame PSG state IS the drain behavior we must
 # reproduce in play_service.
+"""Per-frame PSG register trace: the 14 PSG registers sampled at every VBLANK while a PLAY drains."""
 import argparse, os, subprocess, sys, tempfile, signal, time
 # --- zerobas: the openMSX preflight guard (probes/lib) ---
 import os as _zbo, sys as _zbs  # noqa: E402
