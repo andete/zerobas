@@ -24,3 +24,9 @@
            DSKIO table, the kernel entries MSX-DOS and the stock BASIC jump to, the pads that put them there), each
            with who calls it, what it must do, and how it was found. Start from docs/disk-rom-layout.md (the
            68 pads) and the pinned labels `make basic-reloc` parses.
+      🧭 JOOST 2026-12-08: "quite a lot of info that currently lives in code comments that could just be a ref to a
+        doc there". So each page this item writes also slims the source: a comment that restates the contract the
+        page now holds becomes a one-line pointer to the page's section; what stays local is why THIS instruction is
+        as it is (a timed loop, a flag a caller reads, a pin). Today disk/*.asm and *.inc are 4,476 comment lines of
+        13,899 (32 %; equates.inc 65 %, init.asm 60 %, driver.asm 33 %). The clean-room attestation in each header
+        stays (tools/audit_citations.py). Comment-only moves build byte-identical.
