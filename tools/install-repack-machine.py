@@ -2,36 +2,34 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Install the REPACK disk machine — the acceptance target for the reloc BASIC build.
+"""Install the REPACK disk machine, the acceptance target for the reloc BASIC build.
 
 The standing acceptance gates (diskbasic_acceptance.py / disk_bdos_acceptance.py) run on
 "C-BIOS_MSX1_EU_BASIC_DISK": stock C-BIOS with zerobas BASIC applied as a page-1 IPS patch,
-plus zerobas-disk in slot 3-1. That machine proves the LEAN 16 KB basic.rom against the
-CF-3300 oracle. But the string-engine arc (S3+) introduced a second, BEHAVIOURALLY DISTINCT
-build — the relocated BASIC ($2781-$7FFF, STRMAX=64, concat-aware str_eval, relocated
-kwtable) merged into C-BIOS as build/zerobas-main-eu.rom. "lean matches the oracle" no
-longer implies "repack matches the oracle" for the string-touching verbs.
+plus zerobas-disk in slot 3-1. That machine proves the lean 16 KB basic.rom against the
+CF-3300 oracle. The relocated BASIC ($2781-$7FFF, STRMAX=64, concat-aware str_eval,
+relocated kwtable), merged into C-BIOS as build/zerobas-main-eu.rom, behaves differently
+for the string-touching verbs, so the lean result does not carry over to it.
 
-This writes a sibling machine "C-BIOS_MSX1_EU_REPACK_DISK" that is the same disk hardware
-(zerobas-disk behind a National-style WD2793 in slot 3-1, 64 KB RAM in slot 3-0) but whose
-slot-0 main ROM is the MERGED repack ROM directly — no IPS patch, BASIC is baked in. With
---sub-rom it also places zerobas-sub (the built-in MSX2-style sub-ROM) in the previously-empty
-slot 3-2, per the 2026-07-11 slot-map amendment (RAM stays 3-0, disk stays 3-1, sub takes 3-2).
-Point the acceptance runner at it by NAMING it — the runner then puts it in each probe's
-environment, and no probe has a default of its own to fall back to:
+This writes a sibling machine "C-BIOS_MSX1_EU_REPACK_DISK": the same disk hardware
+(zerobas-disk behind a National-style WD2793 in slot 3-1, 64 KB RAM in slot 3-0), but
+slot 0 holds the merged repack ROM directly, with BASIC baked in and no IPS patch. With
+--sub-rom it also places zerobas-sub (the built-in MSX2-style sub-ROM) in slot 3-2
+(RAM stays 3-0, disk stays 3-1, sub takes 3-2). Point the acceptance runner at it by
+naming it; the runner puts it in each probe's environment, and no probe has a default of
+its own to fall back to:
 
     python3 probes/disk/diskbasic_acceptance.py \
         --machine C-BIOS_MSX1_EU_REPACK_DISK --expect-build repack
 
-so every probe's zerobas side boots the repack build while its CF-3300 oracle side is
-unchanged, and the runner refuses to start if that machine is not in fact the repack
-build. See the Makefile `diskbasic-acceptance-repack` target.
-(This used to document a `ZEROBAS_MACHINE_MAP=old=new` remap. That name existed nowhere
-in the tree but this docstring — the real variable has always been ZEROBAS_BASIC_MACHINE.)
+Every probe's zerobas side then boots the repack build while its CF-3300 oracle side is
+unchanged, and the runner refuses to start if that machine is not the repack build. See
+the Makefile `diskbasic-acceptance-repack` target. (The real override variable is
+ZEROBAS_BASIC_MACHINE.)
 
 The config is self-contained (like probes/basic/basic_probe_repack_boot.py's machine): it
-does NOT patch a stock C-BIOS config, it points slot 0 straight at the merged ROM. Slot 3 is
-expanded exactly like tools/install-openmsx-machine.py's `_BASIC_DISK` variant.
+does not patch a stock C-BIOS config, it points slot 0 straight at the merged ROM. Slot 3
+is expanded exactly like tools/install-openmsx-machine.py's `_BASIC_DISK` variant.
 
     python3 tools/install-repack-machine.py --merged build/zerobas-main-eu.rom \
                                             --disk-rom build/disk.rom
@@ -49,19 +47,16 @@ import openmsx_paths  # noqa: E402
 
 MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
 
-# 🧭 THE DISKLESS SIBLING IS AN OFFICIAL BUILD TARGET (Joost, 2026-09-03: "it
-# should also be possible to ship zerobas without a disk ROM ... any disk related
-# thing should be validated on both"). Same merged main ROM and same sub-ROM;
-# slot 3-1 is simply EMPTY. That makes it the exact hardware shape of the
-# Philips VG-8020 oracle, so a diskless zerobas can be scored against the machine
-# it is meant to be faithful to -- which is what turned an architectural
-# discussion into 8 measured divergent rows (docs/spec-basic-nodisk.md).
+# The diskless sibling is an official build target: same merged main ROM and sub-ROM,
+# slot 3-1 empty. That is the hardware shape of the Philips VG-8020 oracle, so a
+# diskless zerobas can be scored against the machine it is meant to match
+# (docs/spec-basic-nodisk.md).
 MACHINE_NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
 
 
 def find_logo() -> str:
-    """Locate cbios_logo_msx1.rom in any openMSX share dir (same search the repack-boot
-    probe uses)."""
+    """Locate cbios_logo_msx1.rom in any openMSX share dir (same search as the repack-boot
+    probe)."""
     cands = []
     share = openmsx_paths.find_share()
     cands.append(os.path.join(os.path.dirname(share), "**", "cbios_logo_msx1.rom"))
@@ -75,11 +70,9 @@ def find_logo() -> str:
 
 
 def sub_secondary(sub_rom_abs: str) -> str:
-    """The slot-3-2 secondary block holding zerobas-sub — the built-in MSX2-style
-    sub-ROM, a plain 32 KB ROM mapped linearly across BOTH pages ($0000-$7FFF).
-    RAM stays in 3-0 and disk in 3-1 (the 2026-07-11 slot-map amendment: the
-    sub-ROM takes the previously-empty 3-2 so RAM does not move). Empty string
-    when no sub ROM is supplied, so the machine falls back to an empty 3-2."""
+    """The slot-3-2 secondary block holding zerobas-sub, the built-in MSX2-style sub-ROM:
+    a plain 32 KB ROM mapped linearly across both pages ($0000-$7FFF). Returns an empty
+    3-2 block when no sub ROM is supplied."""
     if not sub_rom_abs:
         return '      <secondary slot="2"/>'
     return (
@@ -94,17 +87,14 @@ def sub_secondary(sub_rom_abs: str) -> str:
     )
 
 
-# (sub2_secondary -- the slot-3-3 block holding zerobas-sub2, D-SUB2 2026-10-11, and
-# this tool's --sub2-rom -- is RETIRED by D-SUB2RETIRE step 2f, 2026-11-04: that ROM
-# is gone. Slot 3-3 is written EMPTY again, the shape before D-SUB2.)
+# Slot 3-3 is always written empty (the zerobas-sub2 ROM is retired).
 EMPTY_3_3 = '      <secondary slot="3"/>'
 
 
 def disk_secondary(disk_rom_abs: str) -> str:
-    """The slot-3-1 secondary block holding zerobas-disk behind a National-style
-    WD2793. Empty string when no disk ROM is supplied, which is the DISKLESS
-    target: 3-1 is left empty and nothing else about the machine changes, so the
-    only difference from the disk build is the absence of the disk ROM."""
+    """The slot-3-1 secondary block holding zerobas-disk behind a National-style WD2793.
+    With no disk ROM this is the diskless target: 3-1 stays empty and nothing else about
+    the machine changes."""
     if not disk_rom_abs:
         return '      <secondary slot="1"/>'
     return (
@@ -122,21 +112,17 @@ def disk_secondary(disk_rom_abs: str) -> str:
 
 
 def config(merged_abs: str, logo_abs: str, disk_rom_abs: str, sub_rom_abs: str = "") -> str:
-    # ⚠️ NO `--` ANYWHERE INSIDE AN XML COMMENT BELOW. A double hyphen is illegal
-    # there, and every machine this tool has ever written carried one (in the PSG
-    # note), which makes the WHOLE file unparseable by a conforming reader --
-    # `xml.etree.ElementTree` refuses it outright. openMSX's own parser tolerates
-    # it, so it went unnoticed until the probe preflight tried to read a config
-    # back (docs/spec-probe-preflight.md §5.2). Fixed 2026-08-03; the preflight
-    # strips comments textually anyway, because a guard that cannot read the
-    # artifact it vouches for fails open.
+    # No `--` inside an XML comment below: a double hyphen is illegal there, and a
+    # conforming reader (`xml.etree.ElementTree`) refuses the whole file, though
+    # openMSX's own parser tolerates it. The probe preflight reads configs back
+    # (docs/spec-probe-preflight.md §5.2) and strips comments textually, because a
+    # guard that cannot read the artifact it vouches for fails open.
     """Slot 0 = merged repack main ROM (0x0000-0x7FFF) + C-BIOS logo (0x8000-0xBFFF);
     slot 3 expanded: 3-0 = 64 KB RAM, 3-1 = zerobas-disk behind a National WD2793,
-    3-2 = zerobas-sub (the built-in sub-ROM, when --sub-rom is given), 3-3 =
-    empty (zerobas-sub2 sat there from D-SUB2 until D-SUB2RETIRE 2f). Hardware
-    (PPI/VDP/PSG/Printer/Cassette) mirrors the stock C-BIOS MSX1 EU machine and
-    the repack-boot probe machine so the only difference from the lean disk machine is the
-    baked-in relocated BASIC (plus the sub-ROM in the previously-empty 3-2)."""
+    3-2 = zerobas-sub (when --sub-rom is given), 3-3 = empty. Hardware
+    (PPI/VDP/PSG/Printer/Cassette) mirrors the stock C-BIOS MSX1 EU machine and the
+    repack-boot probe machine, so the only difference from the lean disk machine is the
+    baked-in relocated BASIC (plus the sub-ROM in 3-2)."""
     sub_block = sub_secondary(sub_rom_abs)
     sub2_block = EMPTY_3_3
     disk_block = disk_secondary(disk_rom_abs)
@@ -242,10 +228,9 @@ def main() -> int:
         print(cfg)
         return 0
 
-    # A LINKED WORKTREE (a gate's ../zerobas-gate, an agent's ../zerobas-iso-NAME) must install into its OWN share
-    # ($OPENMSX_USER_DATA, set by tools/gate_wt.py and tools/agent_wt.py). Without it this would rewrite the user's
-    # ~/.openMSX machine to point at the worktree's build/ -- which happened 2026-11-23 (an agent ran
-    # `make repack-machine` in its instance outside agent_wt). Refuse instead.
+    # A linked worktree must install into its own share ($OPENMSX_USER_DATA, set by
+    # tools/gate_wt.py and tools/agent_wt.py). Without it this would rewrite the user's
+    # ~/.openMSX machine to point at the worktree's build/, so refuse.
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if not os.environ.get("OPENMSX_USER_DATA") and os.path.isfile(os.path.join(here, ".git")):
         sys.exit(f"install-repack-machine: {here} is a linked worktree and OPENMSX_USER_DATA is not set -- run it "
@@ -254,12 +239,9 @@ def main() -> int:
     os.makedirs(mdir, exist_ok=True)
     name = MACHINE_NODISK if args.no_disk else MACHINE
     out = os.path.join(mdir, name + ".xml")
-    # 🔴 ATOMIC, AND A MEASURED BATTERY FLAKE IS WHY. The mechanism, the
-    # 34.3 %-torn measurement and the cure now live at ONE site --
-    # `openmsx_paths.publish()` -- because this was never the only publisher
-    # into the shared tree: `install-openmsx-machine.py` had five more of the
-    # same shape, and a sixth would have been written the same way again.
-    # See openmsx_paths.publish and docs/spec-probe-machxml.md.
+    # Atomic publish: a torn write was measured to flake the battery (34.3 % torn).
+    # The mechanism and cure live in `openmsx_paths.publish()`, shared by every
+    # publisher into the tree; see docs/spec-probe-machxml.md.
     openmsx_paths.publish(out, cfg)
     subtail = ", zerobas-sub in slot 3-2" if sub else ""
     disktail = "slot 3-1 EMPTY (diskless target)" if args.no_disk \

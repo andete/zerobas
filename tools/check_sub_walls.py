@@ -6,50 +6,37 @@
 
     python3 tools/check_sub_walls.py build/sub.rom build/sub.sym
 
-check_reloc.py prints the two MAIN walls on every build from __MEAS_LOW_END /
-__MEAS_PAGE1_END, and its docstring says why its .sym argument is REQUIRED: an
-optional sym is exactly the shape in which a wall readout silently stops printing
-while the gate still exits 0. The sub ROM had neither label and no readout, so
-every sub-ROM wall figure this project ever recorded was hand-measured, per slice,
-with whatever instrument that slice reached for -- and nothing cross-checked one
-against the next. Two of them were wrong before anybody noticed:
+check_reloc.py prints the two main walls from __MEAS_LOW_END / __MEAS_PAGE1_END
+and requires its .sym argument: an optional sym is how a wall readout silently
+stops printing while the gate still exits 0. The sub ROM has its own
+page-end labels (__MEAS_SUB_P0_END, __MEAS_SUB_P1_END), so its wall figures come
+from the build, not from a hand scan.
 
-  * sub page 0 3869 -> 3852 at b5f4135. The 17 B are D-LPTVERB's own LPRINT/LPOS
-    keyword entries, which live in basic/kwtable.inc, which sub/sub.asm is the
-    sole include site of -- so they land on THIS page. The slice measured the 17
-    (its as-built table says "+17 is exactly the 9 B LPRINT + 8 B LPOS entries")
-    and two rows above wrote "sub sides unchanged".
-  * sub page 1 1821 recorded as 1824 at fa0b952. That value occurs at 0 of the 424
-    buildable commits in this ROM's entire history.
-
-THE MODEL. The zero-byte labels are the measurement; the trailing-$FF scan is a
-ONE-SIDED cross-check. The sub ROM pads with $FF, not $00, so a scan cannot
-separate pad from content that happens to end in $FF -- it can only OVER-report.
-Everything after a label IS pad, therefore
+The model: the zero-byte labels are the measurement; the trailing-$FF scan is a
+one-sided cross-check. The sub ROM pads with $FF, so a scan cannot separate pad
+from content that happens to end in $FF; it can only over-report. Everything
+after a label is pad, therefore
 
     scan >= label,  always, for a matched .rom/.sym pair
 
-and `scan - label` is the exact size of the lie a hand scan would tell today. It
-is printed rather than hidden. `scan < label` is impossible for a matched pair, so
-check 5 firing means the .sym and the .rom came from different builds -- which is
-the staleness class this repo keeps paying for.
+and `scan - label` is the size of the error a hand scan would make. It is
+printed, not hidden. `scan < label` is impossible for a matched pair, so check 5
+firing means the .sym and the .rom came from different builds.
 
-⚠️ CHECK 2 IS THE POSITIVE CONTROL, AND IT IS NOT DECORATION. Point checks 1/3/4/5
-at 32768 bytes of $FF with the real sub.sym and every one of them PASSES: right
-size, labels present and in range, and every byte after each label is $FF --
-because every byte is. The readout then prints the CORRECT free figures for a ROM
-with no ROM in it. A gate whose answer is "nothing is there" cannot tell a correct
-answer from a dead subject, so the run needs one thing that must be PRESENT: the
-"ZB" sub-ROM marker at $0000 (D-SUBSIG; was "CD") and the deliberately-not-"AB" "S1" marker at
-$4000, both of which sub/sub.asm states in prose and both of which die on an
-all-$FF, an all-$00 and a truncated image alike. It is check_reloc.py's own
-"AB"-at-$4000 pin, one ROM over.
+Check 2 is the positive control. Checks 1/3/4/5 all pass on 32768 bytes of $FF
+with the real sub.sym: right size, labels in range, every byte after each label
+is $FF. The readout would then print correct free figures for a ROM with no ROM
+in it. A gate whose answer is "nothing is there" cannot tell a correct answer
+from a dead subject, so the run needs something that must be present: the "ZB"
+sub-ROM marker at $0000 and the deliberately-not-"AB" "S1" marker at $4000, both
+stated in prose in sub/sub.asm. Both fail on an all-$FF, an all-$00 and a
+truncated image. It is check_reloc.py's "AB"-at-$4000 pin, one ROM over.
 
-EXIT CODES. 1 = the subject regressed (check 4: a wall overran its page). 2 = the
-instrument was not functioning and nothing below it was measured (checks 1/2/3/5).
-⚠️ The distinction is only visible when this tool is invoked DIRECTLY: `make`
-exits 2 for any failed recipe, so a runner shelling out to `make basic-reloc`
-cannot tell rc 1 from rc 2.
+Exit codes: 1 = the subject regressed (check 4: a wall overran its page). 2 = the
+instrument was not functioning and nothing below it was measured (checks
+1/2/3/5). The distinction is only visible when this tool is invoked directly:
+`make` exits 2 for any failed recipe, so a runner shelling out to
+`make basic-reloc` cannot tell rc 1 from rc 2.
 """
 from __future__ import annotations
 
@@ -61,13 +48,10 @@ P1_BASE, P1_TOP = 0x4000, 0x8000
 ROM_SIZE = 0x8000
 PAD = 0xFF
 
-# The two structural anchors. Not free space, not derived: sub/sub.asm pins both
-# by address and says why in its header ("ZB" = zerobas's own sub-ROM marker,
-# NOT the MSX2 SUB-ROM's "CD" -- D-SUBSIG; "S1" =
-# page-1 marker chosen NOT to be "AB" so the cartridge scan skips it).
-ANCHORS = ((P0_BASE, b"ZB"), (P1_BASE, b"S1"))   # D-SUBSIG: was b"CD" (the MSX2 SUB-ROM's)
-# (D-SUB2's `--sub2` arm, 2026-10-12 -- zerobas-sub2's "Z2" / "S2" anchors and
-# __MEAS_SUB2_* walls -- is RETIRED with that ROM by D-SUB2RETIRE step 2f, 2026-11-04.)
+# The two structural anchors, pinned by address in the header of sub/sub.asm:
+# "ZB" is zerobas's own sub-ROM marker (not the MSX2 SUB-ROM's "CD"); "S1" is a
+# page-1 marker chosen not to be "AB" so the cartridge scan skips it.
+ANCHORS = ((P0_BASE, b"ZB"), (P1_BASE, b"S1"))
 
 PAGES = (
     ("sub page 0", "__MEAS_SUB_P0_END", P0_BASE, P0_TOP,
@@ -89,8 +73,8 @@ def load_syms(path):
 
 
 def tail_run(image, base, top):
-    """Trailing-$FF run length in [base, top) -- the hand instrument, kept only
-    so its over-report can be reported."""
+    """Trailing-$FF run length in [base, top): the hand scan, kept only to report
+    its over-report."""
     i = top
     while i > base and image[i - 1] == PAD:
         i -= 1
@@ -112,7 +96,7 @@ def main(argv) -> int:
             print("FAIL:", e, file=sys.stderr)
         return 2
 
-    # 2 -- the positive control (see the header)
+    # 2 -- the positive control (see the module docstring)
     for addr, want in ANCHORS:
         got = image[addr:addr + len(want)]
         if got != want:
@@ -120,7 +104,7 @@ def main(argv) -> int:
                        f"-- this image is not a live sub ROM, and the free-space "
                        f"figures below would be CORRECT for a dead one")
 
-    # 3 -- both labels present (check_reloc.py's REQUIRED-sym argument, same reason)
+    # 3 -- both labels present (check_reloc.py requires its sym argument, same reason)
     syms = load_syms(argv[2])
     missing = [n for _, n, _, _, _ in PAGES if n not in syms]
     if missing:
@@ -136,16 +120,16 @@ def main(argv) -> int:
     rows = []
     for title, label, base, top, where in PAGES:
         end = syms[label]
-        # 4 -- the label is inside its own page. A body that overran would put it
-        # past `top`; a swapped pair would put it below `base`.
+        # 4 -- the label is inside its own page: an overrun puts it past `top`, a
+        # swapped pair below `base`.
         if not base <= end <= top:
             regressed.append(
                 f"{label} @ {end:#06x} is outside {title} "
                 f"({base:#06x}-{top:#06x}) -- the page overran, or the labels are "
                 f"swapped. Free space is not a number here")
             continue
-        # 5 -- everything from the label to the page end must BE pad. This is the
-        # cross-check, and the only thing that can catch a .sym from another build.
+        # 5 -- everything from the label to the page end must be pad. This is the
+        # only check that can catch a .sym from another build.
         first_bad = next((i for i in range(end, top) if image[i] != PAD), None)
         if first_bad is not None:
             bad.append(
@@ -170,15 +154,12 @@ def main(argv) -> int:
     for title, label, end, free, scan, where in rows:
         print(f"    measure: {title} free       = {free} B "
               f"({where}, {label} @ {end:#06x})")
-        if free < 256:      # Joost 2026-11-25: a filling ROM must announce itself (tools/check_disk_walls.py)
+        if free < 256:      # a filling ROM must announce itself (as tools/check_disk_walls.py)
             print(f"⚠️  LOW ROOM: {title} has {free} B free (< 256) -- carve before adding (re-run `make basic-reloc`)")
-        # ⚠️ GUARDED ON `>`, NOT `!=`, AND THAT IS NOT PEDANTRY. Knife K6 neutered
-        # check 5 and this line printed `-279 B too many: the content ends in -279
-        # $FF byte(s)` -- a negative over-report, which is not a smaller finding
-        # than the mismatch, it is the SAME finding rendered as a confident
-        # sentence that reads like a measurement. `scan < free` is impossible for
-        # a matched pair, so if it is ever reached the instrument is broken and
-        # must SAY SO rather than narrate a negative.
+        # Guarded on `>`, not `!=`: with check 5 neutered, `!=` printed a negative
+        # over-report ("-279 B too many") as a confident sentence that reads like
+        # a measurement. `scan < free` is impossible for a matched pair, so if it
+        # is reached the instrument is broken and must say so.
         if scan > free:
             print(f"             ⚠️ a trailing-$FF scan reads {scan} B here, "
                   f"{scan - free} B too many: the content ends in {scan - free} "

@@ -17,7 +17,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_build_asserts.py](../tools/check_build_asserts.py) -- Build-assert-check — an ALIGNMENT assert over a moving symbol is a landmine. *make `build-assert-check`*
 - [check_chokepoints.py](../tools/check_chokepoints.py) -- Where a shared helper exists, a hand-rolled copy is a bug. *make `chokepoint-check`*
 - [check_citation_paths.py](../tools/check_citation_paths.py) -- A committed doc or source comment may not cite a `scratchpad/` path the repo does not contain. *make `basic-reloc`, `citation-check`; called by `tools/precommit_bookkeeping.py`*
-- [check_dead_aliases.py](../tools/check_dead_aliases.py) -- An unreferenced `equ` alias of a CODE LABEL is dead code. *make `dead-alias-check`; called by `tools/check_selftests.py`*
+- [check_dead_aliases.py](../tools/check_dead_aliases.py) -- An unreferenced `equ` alias of a code label is dead code. *make `dead-alias-check`; called by `tools/check_selftests.py`*
 - [check_dead_code.py](../tools/check_dead_code.py) -- Standing gate: transitive dead-code sweep, both builds. *make `basic-reloc`, `deadcode`; called by `tools/who_reaches.py`*
 - [check_deferral_pins.py](../tools/check_deferral_pins.py) -- Every DEFERRED row's value is a face PIN, never free prose. *make `deferral-pin-check`*
 - [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`; called by `tools/check_selftests.py`*
@@ -33,14 +33,14 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Gate: every knife runner must act on its ROM hash, not just print it. *make `knife-rom-guard-check`*
 - [check_kwtable_identity.py](../tools/check_kwtable_identity.py) -- Assert the `kwtable` single-copy invariant (subrom wave 3, spec §2/§7 gate 1). *make `basic-reloc`*
 - [check_line_citations.py](../tools/check_line_citations.py) -- Gate: no tracked file cites another file BY LINE NUMBER. *make `line-citation-check`*
-- [check_needle_case.py](../tools/check_needle_case.py) -- Needle-case-check — a capitalised needle in a CASE-FOLDED table can never match. *make `needle-case-check`*
+- [check_needle_case.py](../tools/check_needle_case.py) -- Needle-case-check -- a capitalised needle in a case-folded table can never match. *make `needle-case-check`*
 - [check_no_hostkill.py](../tools/check_no_hostkill.py) -- No unit the gate pool runs may kill what it did not start. *make `hostkill-check`*
 - [check_patch_freshness.py](../tools/check_patch_freshness.py) -- The shipped BASIC deliverable must match the sources that are committed beside it. *make `patch-freshness-check`*
 - [check_perf_pins.py](../tools/check_perf_pins.py) -- Standing asymmetric performance check. *make `perf-pin-check`*
 - [check_probe_injectors.py](../tools/check_probe_injectors.py) -- There is ONE type-ahead injector in this tree. *make `injector-check`*
 - [check_probe_preflight.py](../tools/check_probe_preflight.py) -- Every openMSX launch in this tree goes through the preflight. *make `preflight-check`*
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
-- [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check — a RAM "this window is FREE" claim may not contain a NAME. *make `ram-claim-check`; called by `probes/basic/basic_probe_ramfree.py`*
+- [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check: a RAM "this window is FREE" claim may not contain a name. *make `ram-claim-check`; called by `probes/basic/basic_probe_ramfree.py`*
 - [check_reloc.py](../tools/check_reloc.py) -- Verify the relocated BASIC image (cbios-repack arc -> string-engine arc S3). *make `basic-reloc`*
 - [check_report_shape.py](../tools/check_report_shape.py) -- One report-row grammar on every exit path of a probe. *make `rowshape-check`*
 - [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the sub-ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `subrom-abi-check`*
@@ -89,7 +89,7 @@ Run by a make target that is not a gate unit.
 - [gen_math_coeffs.py](../tools/gen_math_coeffs.py) -- Generate own-derived decimal minimax coefficients + constants for the math pack slice-2 transcendentals (docs/spec-basic-mathpack-slice2.md §11.3). *make `sub/math-coeffs.inc`; called by `tools/check_patch_freshness.py`*
 - [gen_resident_abi.py](../tools/gen_resident_abi.py) -- Generate the sub-ROM's resident-ABI import (docs/spec-basic-subrom-mathpack.md §4). *make `disk/basic-resident-abi.inc`, `sub/basic-resident-abi.inc`; called by `tools/check_dead_code.py`, `tools/check_patch_freshness.py`, `tools/check_resident_abi.py`, `tools/check_tenant_closure.py`*
 - [install-openmsx-machine.py](../tools/install-openmsx-machine.py) -- Install zerobas-equipped C-BIOS machines into your openMSX user folder. *make `machines`, `machines-oracle`; called by `tools/install_cbios_msx2.py`*
-- [install-repack-machine.py](../tools/install-repack-machine.py) -- Install the REPACK disk machine — the acceptance target for the reloc BASIC build. *make `$(BUILD)/repack-machine.stamp`, `graphics-floor-teeth`; called by `tools/make_dist.py`*
+- [install-repack-machine.py](../tools/install-repack-machine.py) -- Install the REPACK disk machine, the acceptance target for the reloc BASIC build. *make `$(BUILD)/repack-machine.stamp`, `graphics-floor-teeth`; called by `tools/make_dist.py`*
 - [install_cbios_msx2.py](../tools/install_cbios_msx2.py) -- OpenMSX machines running a C-BIOS checkout's OWN MSX2 / MSX2+ builds (D-MSX2SPEC). *make `bdos-nobasic-acceptance`, `nobasic-dossession-acceptance`; called by `probes/bios/biosl_run.py`, `probes/disk/disk_probe_nobasichosts.py`*
 - [kwcover.py](../tools/kwcover.py) -- Which of the 159 keywords does the COLLECTED battery actually type? *make `kwcover`, `kwcover-report`*
 - [make_dist.py](../tools/make_dist.py) -- Zerobas for openMSX: the download (`make dist`) and the install (`make install-openmsx`). *make `dist`, `install-openmsx`*

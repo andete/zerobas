@@ -5,30 +5,25 @@
 """check_disk_deps -- every make target that runs a probe needing the FAT12 test
 image declares `$(DISK_TEST_DSK)` as a prerequisite.
 
-`disk/test720.dsk` is GENERATED (`make test-dsk`), not tracked -- `git ls-files`
-does not list it. A target that runs a probe needing it and does NOT depend on it
-works only because some earlier target happened to build it. Four slices found one
-each, one at a time (D-ARYSITE `inputary`, D-FILESIDE `namspc`, D-COLDROW
-`stmtpend`, and this one), which is what a class looks like when nobody has
-written its enumerator. 48 targets were missing it when this check was written.
+`disk/test720.dsk` is generated (`make test-dsk`), not tracked: `git ls-files`
+does not list it. A target that runs a probe needing it without depending on it
+works only because some earlier target happened to build it.
 
-⚠️ THE DENOMINATOR IS THE HARD PART, AND A TEXT MATCH GETS IT WRONG IN BOTH
-DIRECTIONS. `diskbasic_probe_badfnum.py` names the image ONLY in its module
-docstring -- a text match calls it a user for the wrong reason -- while its actual
-need comes from `from diskbasic_probe_lof import run_case`, which a text match
-cannot see at all. Two errors that happened to cancel. So the walk is:
+The denominator is the hard part, and a text match gets it wrong in both
+directions. `diskbasic_probe_badfnum.py` names the image only in its module
+docstring (a user for the wrong reason), while its real need comes from
+`from diskbasic_probe_lof import run_case`, which a text match cannot see. So:
 
-  * a probe NEEDS the image if any string literal in its AST contains the image
-    basename (docstrings included -- a probe that talks about the image in prose
+  * a probe needs the image if any string literal in its AST contains the image
+    basename (docstrings included: a probe that talks about the image in prose
     and reaches it through a helper is still a user), or
   * it imports, transitively, a module under probes/ that does.
 
-⚠️ WHAT THIS CHECK IS NOT. It does not claim a missing image is caught at RUNTIME.
-It is not: D-DISKDEP measured all sixteen candidates with the image moved aside and
-every one refused (`omsx_preflight` rc 2, an own guard rc 2, or a `shutil.copy`
-traceback), so today the runtime consequence is a refusal, not a silent agreement.
-That is a property of today's probes, and the dependency is what makes the refusal
-never happen in the first place. docs/spec-probe-diskdep.md.
+This check does not claim a missing image is caught at runtime. With the image
+moved aside, all sixteen candidates were measured to refuse (`omsx_preflight`
+rc 2, an own guard rc 2, or a `shutil.copy` traceback). That is a property of the
+current probes; the dependency is what keeps the refusal from ever happening.
+docs/spec-probe-diskdep.md.
 
     python3 tools/check_disk_deps.py            # gate: non-zero if any target lacks it
     python3 tools/check_disk_deps.py --list     # print every target + verdict
@@ -52,12 +47,11 @@ TARGET_RE = re.compile(r'(?m)^([A-Za-z0-9_.-]+):([^\n]*)\n((?:\t[^\n]*\n)*)')
 PROBE_RE = re.compile(r'probes/\S+\.py')
 
 
-# ⏱ D-STATICSLOW (2026-11-22): the parse and the probes/ index are CACHED per process.
-# `_local_imports` walked the whole probes/ tree once per import name of every file it
-# visited, and every file was parsed twice: one walk() took ~27 s, and --selftest runs
-# six of them (191 s, two thirds of the static tier's selftest-check). Only PROBE files
-# are cached -- the selftest mutates the Makefile, which walk() still re-reads every
-# time -- and _literals_name_image stays a module-level name the blind vectors replace.
+# The parse and the probes/ index are cached per process: walk() otherwise re-parses
+# every file and rescans probes/ for each import name, and --selftest runs it many
+# times. Only probe files are cached (the selftest mutates the Makefile, which walk()
+# re-reads every time), and _literals_name_image stays a module-level name so the
+# blind vectors can replace it.
 @functools.lru_cache(maxsize=None)
 def _parse(path: str):
     try:
@@ -68,8 +62,7 @@ def _parse(path: str):
 
 @functools.lru_cache(maxsize=None)
 def _probe_index() -> dict:
-    """stem -> [paths under probes/], in os.walk's order (the order the old per-name
-    walk appended them in)."""
+    """stem -> [paths under probes/], in os.walk's order."""
     idx: dict = {}
     for root, _dirs, files in os.walk(os.path.join(REPO, "probes")):
         for f in files:
@@ -81,8 +74,8 @@ def _probe_index() -> dict:
 def _literals_name_image(path: str) -> bool:
     """True iff any string literal in this file's AST contains the basename.
 
-    AST, not `in open(path).read()`: a `#` comment mentioning the image is prose
-    ABOUT the tree, not a use of it, and must not enlarge the denominator.
+    AST, not `in open(path).read()`: a `#` comment mentioning the image is not a
+    use of it and must not enlarge the denominator.
     """
     tree = _parse(path)
     if tree is None:
@@ -112,7 +105,7 @@ def _local_imports(path: str) -> list[str]:
 
 
 def probe_needs_image(path: str, _seen: set | None = None) -> str:
-    """'' if not a user, else the REASON it is one."""
+    """'' if not a user, else the reason it is one."""
     _seen = _seen if _seen is not None else set()
     real = os.path.realpath(path)
     if real in _seen:
@@ -145,24 +138,21 @@ def walk() -> list[tuple[str, str, str, str]]:
 
 
 # --- denominator floor -------------------------------------------------------
-# 🔴 A FLOOR OF ZERO IS NOT A FLOOR. An empty walk exiting 2 stops the 0/0-prints-
-# ALL-CONVERGED shape and NOTHING ELSE: narrow the walk to a single target and the
-# gate still reports "1 of 1 declare it -- clean". The count is the claim, so the
-# count is pinned, and so is a membership sample spanning every way a target
-# reaches the image (, "ask whether a LOOP'S COUNT is
-# pinned by anything at all").
+# A floor of zero is not a floor. An empty walk exiting 2 only stops the
+# 0/0-prints-all-converged shape: narrow the walk to one target and the gate would
+# still report "1 of 1 declare it". The count is the claim, so it is pinned, with a
+# membership sample spanning every way a target reaches the image.
 #
-# ⚠️ THE FLOOR IS A FLOOR, NOT AN EQUALITY. Adding a probe or a target must not
-# redden this gate; only LOSING coverage may. Raise it when the real count grows
-# well past it, and never lower it without saying which targets went away.
-MIN_TARGETS = 60          # 65 at D-DISKDEP, 2026-08-21
+# It is a floor, not an equality: adding a probe or target must not redden the gate,
+# only losing coverage may. Raise it when the real count grows well past it, and
+# never lower it without saying which targets went away.
+MIN_TARGETS = 60
 WITNESSES = {
-    # one target per ROUTE into the class, so a walk that goes blind in one route
-    # cannot pass by still finding the others
+    # one target per route into the class, so a walk blind in one route cannot
+    # pass by still finding the others
     "readvar-acceptance",      # diska handed straight to openMSX (preflight's half)
     "lnblank-acceptance",      # copies through a local -- invisible to a name regex
-    "badfnum-acceptance",      # a LATENT import route -- see B2, which is the
-                               # only thing that exercises it
+    "badfnum-acceptance",      # a latent import route; only B2 exercises it
     "lptverb-acceptance",      # the <NO DISK FIXTURE> sentinel half
     "diskbasic-acceptance",    # the disk-side runner, dep already present
 }
@@ -186,10 +176,9 @@ def denominator_fault(rows) -> str:
 
 
 # --- calibration -------------------------------------------------------------
-# 🔴 A GREEN RUN IS NOT BELIEVED UNTIL THE CHECK HAS CAUGHT KNOWN POSITIVES.
-# D-WALLDATE's first draft caught 0 of the 4 defects it was built for and reported
-# CLEAN (2026-08-19). Each vector below is a defect this check exists to catch,
-# applied to a COPY of the Makefile/probe text in memory, never to the tree.
+# A green run is not believed until the check has caught known positives. Each
+# vector below is a defect this check exists to catch, applied to an in-memory copy
+# of the Makefile text, never to the tree.
 SELFTEST = [
     ("dep stripped from a target",
      lambda mk: mk.replace("stmtpend-acceptance: repack-machine $(DISK_TEST_DSK)",
@@ -210,22 +199,19 @@ SELFTEST = [
      "namspc-acceptance"),
 ]
 
-# 🔴 AND VECTORS OF THE OTHER SENSE. The four above all move a target from OK to
-# MISSING-DEP; none can catch a walk that stops SEEING targets, which is how this
+# Vectors of the other sense. The four above all move a target from OK to
+# MISSING-DEP; none can catch a walk that stops seeing targets, which is how this
 # gate would go quiet rather than loud. B1 blinds the walk and expects exit 2.
 #
-# 🔴 B2 IS NOT A BLINDNESS VECTOR, AND THE DIFFERENCE IS THE FINDING. The import
-# route has **zero live members**: every one of the 65 targets is reached by the
-# literal test, `diskbasic_probe_badfnum.py` included, because that probe happens
-# to name the image in its module DOCSTRING as well as reaching it through
-# `from diskbasic_probe_lof import run_case`. So blinding the import walk changes
-# nothing and a "vector" for it would pass vacuously -- the shape a knife wears
-# when its subject is unreachable. The route
-# is LATENT, not dead: delete that one docstring sentence -- a plausible tidy-up
-# -- and the import walk becomes the only thing keeping badfnum in the
-# denominator. B2 therefore CONSTRUCTS that subject (blind the literal test for
-# badfnum alone) and asserts the import route still finds it, i.e. it is a
-# POSITIVE CONTROL for a route nothing else exercises.
+# B2 is not a blindness vector. The import route has no live members: every target
+# is reached by the literal test, `diskbasic_probe_badfnum.py` included, because it
+# names the image in its module docstring as well as importing
+# `diskbasic_probe_lof`. Blinding the import walk would change nothing, so a vector
+# for it would pass vacuously. The route is latent, not dead: delete that docstring
+# sentence and the import walk alone keeps badfnum in the denominator. B2 therefore
+# constructs that subject (blind the literal test for badfnum alone) and asserts
+# the import route still finds it: a positive control for a route nothing else
+# exercises.
 BLIND_VECTORS = [
     ("B1  the AST literal test goes blind (denominator collapses)",
      lambda: setattr(sys.modules[__name__], "_literals_name_image",

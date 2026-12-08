@@ -1,37 +1,25 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-ALIASGATE — an unreferenced `equ` alias of a CODE LABEL is dead code.
+"""An unreferenced `equ` alias of a code label is dead code.
 
-🔴 THE HOLE THIS FILLS, AND WHY THE EXISTING SWEEP CANNOT. `check_dead_code`
-models the ROM as SPANS between labels and asks which spans nothing reaches. An
-`equ` emits NO BYTES, so an alias has no span and is invisible to it -- it is not
-that the sweep gets the answer wrong, it is that the alias is not in its
-universe. `dpl_link_err equ ctp_link_err` and `dpl_err_pop equ ctp_err_pop` sat
-in `basic/cload.asm` with ZERO references after D-TRUNCLOAD replaced their call
-sites, each under a header still claiming *"The NAME and every call site
-survive"*, and every gate in the battery was green (TODO, D-DPLDEP).
+`check_dead_code` models the ROM as spans between labels and asks which spans
+nothing reaches. An `equ` emits no bytes, so an alias has no span and is not in
+that sweep's universe. This gate covers it: `dpl_link_err equ ctp_link_err` and
+`dpl_err_pop equ ctp_err_pop` sat in `basic/cload.asm` with zero references
+while every other gate was green.
 
-WHAT COUNTS AS DEAD HERE, stated narrowly on purpose:
-  * the definition is `NAME equ TARGET` where TARGET is a BARE IDENTIFIER;
-  * TARGET is a CODE LABEL (it appears as `target:` somewhere in the sources),
-    NOT a data/constant equate -- `FOPEN_SEL equ DISKOP_OP` aliases a RAM cell
-    and is a different thing with different lifetime rules;
-  * and NAME appears nowhere else in the sources outside comments.
-An alias meeting all three is dead by exactly the argument `check_dead_code`
-makes about an unreferenced routine.
+An alias is dead when all three hold:
+  * the definition is `NAME equ TARGET` where TARGET is a bare identifier;
+  * TARGET is a code label (it appears as `target:` in the sources), not a
+    data/constant equate -- `FOPEN_SEL equ DISKOP_OP` aliases a RAM cell and
+    has different lifetime rules;
+  * NAME appears nowhere else in the sources outside comments.
 
-🔴 COMMENTS ARE STRIPPED BEFORE COUNTING REFERENCES, AND THAT IS LOAD-BEARING,
-NOT TIDINESS. The whole reason this defect survived is that `dpl_err_pop` is
-*discussed at length* in a 12-line justification above `dpl_get_store` -- prose
-arguing about where "the `jp c,dpl_err_pop`" should sit, for an instruction that
-no longer exists. A reference counter that reads comments would find those
-mentions, call the alias live, and certify exactly the state this gate exists to
-catch. No gate reads prose; this one must not pretend to.
-
-⚠️ REFERENCES ARE COUNTED TREE-WIDE, NOT PER BUILD. A name used only inside an
-`IF DISK_BUILD` arm is alive in that ROM and dead in the other, and a per-build
-count would report it as dead for one of them. Alive anywhere is alive.
+Comments are stripped before counting references: prose that mentions a dead
+name would make the alias look live. References are counted tree-wide, not per
+build: a name used only inside an `IF DISK_BUILD` arm is alive in that ROM, and
+alive anywhere is alive.
 
 USAGE: check_dead_aliases.py [--selftest]
 """
@@ -41,12 +29,9 @@ import os
 import re
 import sys
 
-# ⚠️ IMPORTED FOR ITS SIDE EFFECT, and `temp-root-check` is what asked for it:
-# this gate's selftest plants a fixture with `tempfile.mkdtemp()`, and a bare
-# `tempfile` call escapes the `/tmp/zerobas` root. `probe_tmp` sets
-# `tempfile.tempdir` once, at import, so every bare call below lands under the
-# root and is cleaned up at exit -- the one-line fix the gate's own message
-# names, rather than a hardcoded path that would have to be pinned forever.
+# Imported for its side effect (`temp-root-check` requires it): `probe_tmp` sets
+# `tempfile.tempdir` at import, so the selftest's bare `tempfile.mkdtemp()` lands
+# under the `/tmp/zerobas` root and is cleaned up at exit.
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "probes", "lib"))
@@ -55,7 +40,7 @@ import probe_tmp                                                  # noqa: E402,F
 TREES = ("basic/*.inc", "basic/*.asm", "sub/*.inc", "sub/*.asm",
          "disk/*.inc", "disk/*.asm")
 
-# `NAME equ EXPR` -- EXPR captured up to a comment.
+# `NAME equ EXPR`, EXPR captured up to a comment
 EQU = re.compile(r"^([A-Za-z_]\w*)\s+equ\s+([^;]+?)\s*(?:;.*)?$", re.IGNORECASE)
 # a code label at line start
 LABEL = re.compile(r"^([A-Za-z_]\w*):")
@@ -64,8 +49,7 @@ BARE = re.compile(r"^[A-Za-z_]\w*$")
 
 
 def strip_comment(line: str) -> str:
-    """Everything before the first `;`. See the header: counting a name that
-    only appears in PROSE is how this defect stayed invisible."""
+    """Everything before the first `;` (names in comments are not references)."""
     return line.split(";", 1)[0]
 
 
@@ -122,8 +106,8 @@ def selftest() -> int:
     ok = {}
     d = tempfile.mkdtemp(prefix="aliasgate-")
     try:
-        # 🔴 THE FIXTURE CARRIES ITS OWN NEGATIVE CONTROLS. An arm that only
-        # ever sees a dead alias cannot show it distinguishes one.
+        # The fixture carries its own negative controls: an arm that only sees
+        # a dead alias cannot show it distinguishes one.
         open(os.path.join(d, "f.asm"), "w").write(
             "real_label:\n"
             "                ret\n"
@@ -155,9 +139,8 @@ def selftest() -> int:
         import shutil
         shutil.rmtree(d, ignore_errors=True)
 
-    # A6: the real tree must be scannable and the universe non-empty -- a gate
-    # that finds nothing because it LOOKED at nothing is the failure mode this
-    # project keeps re-learning.
+    # A6: the real tree must be scannable and the universe non-empty; a gate
+    # that scans nothing reports clean.
     files = [f for pat in TREES for f in sorted(glob.glob(pat))]
     _got, n_alias, n_code = dead(files)
     ok["A6 the real tree yields a non-degenerate universe (a gate that scans "

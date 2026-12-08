@@ -1,23 +1,18 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""needle-case-check — a capitalised needle in a CASE-FOLDED table can never match.
+r"""needle-case-check -- a capitalised needle in a case-folded table can never match.
 
-🔴 WHY THIS EXISTS (filed 2026-08-02 by D-MSGEXACT §6b). That slice silently
-broke **30 comparisons across 9 files**, and every one failed BY AGREEING: a
-needle matched against an already-`.lower()`-ed screen string cannot match if it
-is capitalised, so the row reclassifies from `error:<phrase>` to `value` instead
-of going red. `diskbasic_probe_badfnum.py` was invisible to TWO rounds of
-auditing -- it has no `.lower()` of its own at all; it `setdefault`s its needles
-into `ERR_CLASSES`, a dict **imported from `diskbasic_probe_lof`**. The gate
-caught it (12 oracle drifts), not the audit.
+A needle matched against an already-`.lower()`-ed screen string cannot match if
+it is capitalised, so a row reclassifies from `error:<phrase>` to `value`
+instead of going red: the failure agrees silently (docs/spec-basic-msgexact.md §6b). It can cross modules: a
+probe may `setdefault` its needles into a dict imported from another probe
+(`diskbasic_probe_badfnum.py` into `ERR_CLASSES` of `diskbasic_probe_lof`).
 
-🎯 SO THE TABLE IS DISCOVERED, NOT LISTED. A hand-kept list of "tables that must
-stay lowercase" is the thing that already failed: nobody adds the entry for the
-module they are about to break. Pass 1 finds every table CONSUMED case-folded --
-a `for … in TABLE` whose loop variable is then tested `in <something>.lower()`
--- and pass 2 flags any capitalised string written into one of those names
-ANYWHERE in the tree, which is what crosses the module boundary.
+The table is discovered, not listed. Pass 1 finds every table consumed
+case-folded (a `for ... in TABLE` whose loop variable is then tested
+`in <something>.lower()`); pass 2 flags any capitalised string written into one
+of those names anywhere in the tree.
 
 Exit: 0 clean, 1 a capitalised needle, 2 the instrument could not measure.
 
@@ -92,14 +87,8 @@ def folded_tables(tree):
 def _strings(node):
     """Every string literal in `node` -- but for a dict, only the VALUES.
 
-    🔴 THE FIRST CUT WALKED THE WHOLE DICT AND REPORTED 19 FINDINGS, ALL FALSE:
-    they were the KEYS (`'SYNTAX'`, `'IFC'`, `'FNF'` ...), which are class labels
-    and are never matched against anything. Worse, this function carried a
-    comment claiming keys were already excluded "by only walking the VALUE side"
-    -- an asserted property the code did not have.
-   A needle
-    table's keys are UPPERCASE BY CONVENTION, so the bug produced a full, tidy,
-    entirely wrong report."""
+    The keys are class labels ('SYNTAX', 'IFC', ...), uppercase by convention,
+    and are never matched against anything."""
     if isinstance(node, ast.Dict):
         for v in node.values:
             yield from _strings(v)
@@ -138,20 +127,16 @@ def writes_to(tree, tables):
     return out
 
 
-# --- PASS 3: the ONE-OFF shape, which pass 1/2 cannot see (D-ONEOFFCASE) -----
-# 🔴 THE FILED SCOPE NOTE SAID "0 of those today, measured separately" AND
-# NOTHING KEPT IT AT 0. A comparison between a literal and a `.lower()`-ed
-# expression, with no table between them, is the same defect in one line:
+# --- pass 3: the one-off shape, which passes 1 and 2 cannot see ---
+# A comparison between a literal and a `.lower()`-ed expression, with no table
+# between them, is the same defect in one line:
 #
-#     if "Type mismatch" in txt.lower():        # can NEVER be true
+#     if "Type mismatch" in txt.lower():        # can never be true
 #
-# It fails by AGREEING, exactly like the 30 comparisons D-MSGEXACT broke -- the
-# branch simply never runs, so the row reclassifies rather than going red. The
-# mirror (`"abc" == x.upper()`) is checked too, because a table-free comparison
-# has no convention to lean on in either direction.
-# ⚠️ AN EMPTY RESULT IS THE EXPECTED ONE HERE, which is why the selftest carries
-# a planted instance: "0 findings" from a pass that cannot find anything looks
-# identical to "0 findings" from a clean tree.
+# The branch never runs, so the row reclassifies rather than going red. The
+# mirror (`"abc" == x.upper()`) is checked too. An empty result is the expected
+# one, so the selftest plants an instance: a pass that cannot find anything
+# looks the same as a clean tree.
 def _folded_call(n, meth):
     return (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
             and n.func.attr == meth and not n.args)
@@ -209,32 +194,29 @@ def selftest() -> int:
     if folded_tables(tree) != {"TAB"}:
         print(f"  selftest: discovery found {folded_tables(tree)}, want {{'TAB'}}")
         fails += 1
-    # a capitalised needle must be caught...
+    # a capitalised needle must be caught,
     t2 = ast.parse(good + "TAB = {'A': ('Syntax error',)}\n")
     w = writes_to(t2, {"TAB"})
     if not any(any(c.isupper() for c in lit) for _t, _l, lit in w):
         print("  selftest: a capitalised needle in a dict literal was not seen")
         fails += 1
-    # ...including one inserted across a module boundary by setdefault
+    # including one inserted across a module boundary by setdefault
     t3 = ast.parse("TAB.setdefault('OVF', ('Overflow',))\n")
     w3 = writes_to(t3, {"TAB"})
     if not any(lit == "Overflow" for _t, _l, lit in w3):
         print("  selftest: a setdefault'ed needle -- the badfnum shape -- was "
               "not seen")
         fails += 1
-    # 🔴 THE ARM THAT WOULD HAVE CAUGHT THE KEY BUG, and did not exist when the
-    # bug shipped: a table whose KEYS are uppercase (which is the convention --
-    # 'SYNTAX', 'IFC', 'FNF') and whose NEEDLES are lowercase must produce ZERO
-    # findings. The original selftest only asserted "some uppercase literal was
-    # seen", which the buggy walker satisfied by finding the KEY -- it agreed for
-    # the wrong reason.
+    # a table with uppercase KEYS (the convention) and lowercase needles must
+    # give zero findings; "some uppercase literal was seen" alone is satisfied
+    # by a walker that wrongly reports the keys.
     tk = ast.parse(good + "TAB = {'SYNTAX': ('syntax error',), 'IFC': ('x',)}\n")
     keyhits = [lit for _t, _l, lit in writes_to(tk, {"TAB"})
                if any(c.isupper() for c in lit)]
     if keyhits:
         print(f"  selftest: uppercase dict KEYS reported as needles: {keyhits}")
         fails += 1
-    # ...and a lowercase one must NOT be flagged
+    # a lowercase needle must not be flagged
     t4 = ast.parse("TAB.setdefault('OVF', ('overflow',))\n")
     if any(any(c.isupper() for c in lit) for _t, _l, lit in writes_to(t4, {"TAB"})):
         print("  selftest: a lowercase needle was flagged")
@@ -244,9 +226,8 @@ def selftest() -> int:
         print("  selftest: a table with no case-folded comparison was discovered")
         fails += 1
 
-    # --- PASS 3 ARMS. \U0001f534 THE LIVE RUN OF PASS 3 FINDS NOTHING, WHICH IS THE
-    # EXPECTED ANSWER -- so nothing about a clean tree distinguishes a working
-    # pass from a pass that cannot see. Every arm below plants the shape.
+    # pass 3 arms: the live run finds nothing, which a blind pass would also
+    # show, so every arm plants the shape.
     P3 = [
         ('if "Type mismatch" in t.lower(): pass\n', 1, "the plain shape"),
         ('if "Type mismatch" not in t.lower(): pass\n', 1, "negated"),
