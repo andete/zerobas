@@ -100,6 +100,13 @@
         at a time (LOAD + AUTOEXEC first): its private arms go, the MS handlers come in, and the foreign BASIC gains
         the family at once; zerobas BASIC's same family is broken until main drives the MS chain. Each break is
         listed here with the gate rows it turns red, and those rows are the done test for main's side.
+      🧭 **JOOST 2026-12-08:** "lets spend the extra effort to make sure we really fit this correct and optimally as this
+        is the end-game for the disk rom". So the conversion is planned whole, not fitted piece by piece:
+        (1) every channel contract measured (the hooks page's "not yet measured" list); (2) every span the private
+        convention leaves classified ENGINE (kept, reused) or GLUE (deleted): with the private rows dropped, 154
+        spans / ~2.2 KB go dead, 15 regions, the largest before $53A7 (625 B), $5C11 (606 B), $75A5 (501 B), $4C29
+        (218 B); (3) the complete MS handler set designed on the kept engine, sized per routine; (4) a placement plan
+        that packs every routine into the regions between pins (fall-throughs and jr reach kept), built once.
       📏 **STEP 1 MEASURED (2026-12-08, build only, reverted):** hk_aopen, hk_agetb, a0_getb and their two selector
         tests out: `make diskmap` 262 -> 319 B in pads (+57, the estimate), two new runs: 35 B before $5FE5
         (kernel-basent.asm) and 30 B before $75A5 (kernel-errtext.asm). Runs >= 16 B now 35 + 30 + 24 + 23 + 20 =
