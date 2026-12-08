@@ -27,4 +27,14 @@
         numbers are the old page's, point at the archive. Thirteen places where the old page and the code had parted
         were settled by the code (the reduction, the table-driven stubs, the `^` climber, RND_SEED at RNDX+1, the
         MW_HOST save ...); fp_rnd.asm's RND_SEED note now matches. Broken-link counts unchanged, ROMs byte-identical.
-        Next by citation count: docs/archive/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.
+        Next by citation count: docs/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.
+      📝 Slice 3 (2026-12-08): disk/docs/spec-diskcode-eviction.md (4,937 lines) is split. disk/docs/disk-code-home.md
+        (154 lines) states which ROM runs which disk work and how main hands over, checked against the code, and
+        links to expansion-protocol.md §8 for the reference's side; the log is in docs/archive/. Current-contract
+        citations in disk/, basic/, tools/ and tests/ point at the new page, the rest at the archive. Stale comments
+        found on the way now match the code: chan_gate no longer saves and re-stages a channel (the buffers hold no
+        channel data between crossings; RND_HSEC tags a held PUT sector), there is one FAT engine and it is
+        disk.rom's, H_CHIN's ops are 0/1/2/6/8, hk_files tells FILES from LFILES by A, a LOAD too big answers out of
+        memory; tests/msxtest.py's buffer-pointer seeding was dead (DBUF_PTR is gone) and is removed. Broken-link
+        counts unchanged, ROMs byte-identical.
+        Next by citation count: docs/spec-basic-nodisk.md.
