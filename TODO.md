@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (206)
+## Open (205)
 
 ### TIER 1 (20)
 
@@ -166,7 +166,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 
-### APPARATUS (35)
+### APPARATUS (34)
 
 - [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
@@ -202,7 +202,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **A trailing blank at end of line is not measurable through the keyboard** -> [X-A-TRAILING-BLANK-AT-END-OF](todo/open/X-A-TRAILING-BLANK-AT-END-OF.md) <!-- item:open/X-A-TRAILING-BLANK-AT-END-OF -->
 - [ ] **DOS Tier-2 regression: host unit test of the sector-0 read and handoff, plus a pinned A> screen** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
-- [ ] **D-DEADSWEEPBLIND — tools/check_dead_code.py misses dead code and would call live DOS entries dead** -> [D-DEADSWEEPBLIND](todo/open/D-DEADSWEEPBLIND.md) <!-- item:open/D-DEADSWEEPBLIND -->
 
 ### BUDGET (10)
 
@@ -244,8 +243,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (137)
+## Done (138)
 
+- [x] **D-DEADSWEEPBLIND — tools/check_dead_code.py misses dead code and would call live DOS entries dead** -> [D-DEADSWEEPBLIND](todo/done/D-DEADSWEEPBLIND.md) <!-- item:done/D-DEADSWEEPBLIND -->
 - [x] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/done/D-ITEMTRIAGE.md) <!-- item:done/D-ITEMTRIAGE -->
 - [x] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->
 - [x] **Standing sequencing: speed matters and we should try, but correctness comes first** -> [X-STANDING-SEQUENCING-JOOST-2026-09-02](todo/done/X-STANDING-SEQUENCING-JOOST-2026-09-02.md) <!-- item:done/X-STANDING-SEQUENCING-JOOST-2026-09-02 -->

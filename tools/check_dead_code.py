@@ -209,11 +209,24 @@ class Spans:
     # stays open in TODO.md.
     _INC = re.compile(r'^include\s+"([^"]+)"', re.I)
 
+    # (17) A label and its instruction on one line (`k_5C11: ret`) is read as the
+    # instruction: with the label left on, `_is_terminator` saw `k_5C11:` and the
+    # span fell through into the next label, which stayed live.
+    # (18) A pin pad (`ds $XXXX - $`) emits only filler: the span ends on the
+    # instruction before it. Read as the last line, it made every routine that
+    # ends in `ret` before a pad fall through into the pinned entry after it.
+    _PIN = re.compile(r'^ds\s+\$[0-9A-Fa-f]{4}\s*-\s*\$', re.I)
+
     @staticmethod
     def _last_code(lines, _depth=0):
+        pad = ""
         for c in reversed(lines):
             t = c.strip()
             if not t or re.match(r'^\w+:$', t):
+                continue
+            t = re.sub(r'^[A-Za-z_]\w*:\s*', '', t)
+            if Spans._PIN.match(t):
+                pad = pad or t
                 continue
             m = Spans._INC.match(t)
             if m and _depth < 6:
@@ -226,7 +239,7 @@ class Spans:
                             return got
                 return t                  # unresolvable -> unchanged, edge kept
             return t
-        return ""
+        return pad
 
     # (9) A padding span emits no instructions, so it cannot be unreachable code.
     # Region markers (`__MEAS_SUB_P1_END:` then `ds $8000 - $, $FF`) are read from
@@ -269,6 +282,15 @@ class Spans:
 
     def _edges(self):
         edges = collections.defaultdict(set)
+        # (20) An empty label that ends a measured run (`ld bc, x_end - x`) marks an end,
+        # not an entry: nothing runs into the code after it through it. It kept
+        # hk_format live behind basent_tramp_end, after `jp (hl)`.
+        ends = set()
+        for lines in self.nodes.values():
+            for line in lines:
+                for m in re.finditer(r'\b([A-Za-z_]\w*)\s*-\s*([A-Za-z_]\w*)\b', line):
+                    if m.group(1) in self.nodes and m.group(2) in self.nodes:
+                        ends.add(m.group(1))
         # fallthrough, within a file, gated on (1) the condition-aware terminator
         for order in self.seq.values():
             for a, b in zip(order, order[1:]):
@@ -282,6 +304,8 @@ class Spans:
                 # point and its "fallthrough" is the routine (cutting those too
                 # reported 1227 spans / 27727 B dead in a 22510 B ROM, measured).
                 if a.startswith(PROLOGUE) and not last:
+                    continue
+                if a in ends and not last:
                     continue
                 # (11) A span that emits only data cannot fall through: nothing
                 # runs off the end of a string table (`err_io: db "load",...` was
@@ -520,6 +544,21 @@ def disk_seeds(spans):
             sys.exit(f"FAIL: disk pin root {_pin!r} is not a disk label -- a "
                      f"rename would silently drop a pinned entry (fix 16)")
     out |= set(DISK_PIN_ROOTS)
+    out |= pad_pinned(spans)
+    return out
+
+
+def pad_pinned(spans):
+    """(19) Every label right after a pin pad is a pinned entry: the pad exists to put it at that
+    address, for a caller outside this ROM (the disk ROM's setdta_cache $5058 and getalloc $505D,
+    main's published CHRGTR $4666 and FRMEVL $4C64, none named k_XXXX). With fix 18 nothing falls
+    into it."""
+    out = set()
+    for order in spans.seq.values():
+        for a, b in zip(order, order[1:]):
+            code = [c.strip() for c in spans.nodes.get(a, []) if c.strip()]
+            if code and Spans._PIN.match(re.sub(r'^[A-Za-z_]\w*:\s*', '', code[-1])):
+                out.add(b)
     return out
 
 
@@ -668,6 +707,17 @@ def _assert_sub_resolves_locally(m, s, abi):
                  f"assumption that lets sub/ stop seeding the main build")
 
 
+def _selftest_last_code():
+    """Fixes 17 and 18: what a span's last instruction is read as."""
+    for lines, want in ((["k_5C11: ret"], "ret"),
+                        (["        ret", "        ds      $5FE5 - $, $00"], "ret"),
+                        (["        ld a,1", "        ds $5FE5-$,0"], "ld a,1"),
+                        (["        ds      $5FE5 - $, $00"], "ds      $5FE5 - $, $00")):
+        got = Spans._last_code(lines)
+        if got != want:
+            sys.exit(f"FAIL: selftest: _last_code({lines!r}) = {got!r}, want {want!r}")
+
+
 def external_names(roots):
     """Every identifier appearing in the code column of the files under `roots`.
 
@@ -676,6 +726,7 @@ def external_names(roots):
     See fix (5) in this file's header.
     """
     _selftest_code_column()
+    _selftest_last_code()
     out = set()
     for root in roots:
         for dirpath, _, filenames in os.walk(root):
@@ -780,7 +831,8 @@ def main(argv):
     abi = abi | set(PATCH_ROOTS) | set(PIN_ROOTS)
     m_seeds = {'init'} | abi | dabi | tools_arm
     m_seeds |= {n for n in m.nodes if n.startswith(PROLOGUE)}
-    _without = ({'init'} | abi | dabi
+    m_seeds |= pad_pinned(m)
+    _without = ({'init'} | abi | dabi | pad_pinned(m)
                 | {n for n in m.nodes if n.startswith(PROLOGUE)})
     _d_with, _ = m.dead(m_seeds)
     _d_without, _ = m.dead(_without)
@@ -815,7 +867,7 @@ def main(argv):
     # which no name-following model can see. Fix (11) makes `sub_p1_table` (72 B)
     # reportable, and it is live. Seeded rather than allowlisted: an allowlist
     # entry claims "dead and kept on purpose", which would be false.
-    s_seeds = (set(tenants) | {n for n in s.nodes if n.startswith(PROLOGUE)}
+    s_seeds = (set(tenants) | pad_pinned(s) | {n for n in s.nodes if n.startswith(PROLOGUE)}
                | {n for n in ('sub_p0_table', 'sub_p1_table') if n in s.nodes})
     builds['sub'] = (s, s_seeds, sub_sym)
 
