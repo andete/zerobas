@@ -14,6 +14,7 @@
 ;
 ; No `ei`: measured on a real disk, KILL advances TIME the same with and without one; the verb
 ; takes ~33 ms and subrom_call re-enables interrupts itself.
+; Evidence: scratchpad/xslot_kill_ei.py.
 hk_kill:
                 ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
                 ; name (may raise 13 / 56 / 62); hkn_done ends the statement.
@@ -109,6 +110,7 @@ hkn_a:
                 ; A new name that already exists is 65 `File already exists` (CF-3300). new_taken's fat_find
 ; records its hit in FWR_DIRSEC/DIROFF, where hkn_stamp writes, so the old file's location is kept
 ; across it.
+; Evidence: scratchpad/t6enum_b8_zb.out.
                 call    new_taken           ; CF clear = the new name is taken
                 jr      nc,hkn_exists
                 call    hkn_stamp
@@ -131,6 +133,7 @@ hkn_nf:
 hkn_noas:
                 ; With no `AS` the CF-3300 looks the old name up first: missing is 53, present is 2.
 ; hk_srcfind is that lookup, shared with COPY's no-TO path.
+; Evidence: scratchpad/noasto_run.out.
                 ld      hl,DISK_FCB_NAME
                 call    hk_srcfind
                 jr      c,hkn_done          ; A = 2 (I/O) or 0 (missing -> 53)
@@ -309,6 +312,7 @@ hka_name:       db      "AUTOEXECBAS"
 ; a FAT-primitive selector. An abort inside the evaluator cannot leak the pushed word:
 ; raise_error resets SP from SAVSTK.
 hk_files:
+                ; Evidence: scratchpad/AE_fbfiles_entry.out.
                 ei                          ; the hook arrives DI (CALSLT)
                 dec     a                   ; Z: LFILES
                 ld      a,DISKOP_SEL_FILES
@@ -352,6 +356,7 @@ hkf_run:
 ; a plain local `call dskio`.
 ; Clean-room: own code; the FILES/LFILES provenance and CF-3300 oracle citations are in basic/files.asm's header
 ; (docs/spec-basic-lfiles.md, docs/lptverb-msx1-characterization.md §4.2).
+; Evidence: scratchpad/filesei_probe.py.
 hkf_body:
                 ; Seed the matched-any flag at "nothing matched": df_do_emit sets it to 1 at the first emit, so a
 ; listing that emits nothing raises ERR 53 with or without a filespec (the CF-3300 answers
@@ -445,6 +450,7 @@ de_name:
                 ld      a,(hl)              ; space when the extension is blank: the CF-3300 lists
                 inc     hl                  ; `Q` with no dot, the 12-column field kept
                 or      (hl)                ; Directory
+                ; Evidence: scratchpad/filesnoext_run.out.
                 inc     hl                  ; bytes are printable, so the OR of the three is
                 or      (hl)                ; exactly ' ' only when all three are spaces
                 cp      ' '
@@ -468,6 +474,7 @@ de_ext:
                 ; The screen form ends a full row at once: after a row with no room for another field (3 at WIDTH
 ; 40, 2 at WIDTH 37) the CF-3300 starts a new line, so a PRINT after FILES begins on its own row; a
 ; partly filled row leaves the cursor on it. Same `cp 13` as the pre-check.
+; Evidence: scratchpad/filesnl_run.out.
                 ld      a,(CSRX)
                 dec     a                   ; 0-based column
 df_room:                                    ; df_emit's pre-check calls here
@@ -529,6 +536,7 @@ hd_end:         ld      (CLPTR),de          ; END, for main's walk
 ; BR_ENASLT leaves them off, as the CF-3300's CALSLT returns. LDIR'd to BR6_RAM by install_dos_env;
 ; runs from page-3 RAM, so `jr` within and the BR_* / BC_* equates for every absolute reference to itself.
 ;   in: IYH = the slot, IX = the address, AF / BC / DE / HL for the target
+; Evidence: scratchpad/getdpb_entry.out.
 br6_tmpl:
 br_cals_tmpl:
                 push    af
@@ -604,3 +612,5 @@ bc_jpix_tmpl:
                 jp      (ix)
 bc_tmp_tmpl:    dw      0
 br6_end:
+; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, scratchpad/bisect_A_inpquote.out,
+;   scratchpad/diskngram.py, scratchpad/dskchg_stock2.out, scratchpad/rndfcb_stock.out.

@@ -1,22 +1,22 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSK4 -- the disk region's BIOS call PHYDIO ($0144) round 4 (2026-11-22): XDSK1's frame and record, new cases
-; (38-53) answering review pass 2: which IMAGE sector a read with $F8 / $FF / $FA reaches (sector 9 written from $A400,
-; sector 8 from $A500 -- two different 512-byte contents -- sector 18 left zero); the order of a 2-sector read (sector
-; 1, the FAT, second: +512 $F9); a WRITE with a refused media byte (and a read back); a refusal with B 2 / B 0; the
-; $F8 bound (719); the rule pair "the media byte sets the size" against "the end is track 80, the track number 8 bits"
-; ($FF sector 700; $F9 sector $1200 = 4608 = track 256); the error paths with HL $8000. A case's buffer may differ
-; from its HL (case 39: the buffer at $A400 holds the pattern, HL $A500 writes its second half). The record's sum is
-; the BUFFER's. XDSK1's header follows.
+; XDSK4 -- the disk region's BIOS call PHYDIO ($0144), round 4: XDSK1's frame and record, cases 38-53.
+; They probe which IMAGE sector a read with $F8 / $FF / $FA reaches (sector 9 is written from $A400, sector 8 from
+; $A500: two different 512-byte contents; sector 18 is left zero), the order of a 2-sector read (sector 1, the FAT,
+; second: +512 $F9), a WRITE with a refused media byte (and a read back), a refusal with B 2 / B 0, the $F8 bound
+; (719), the rule pair "the media byte sets the size" against "the end is track 80, the track number 8 bits"
+; ($FF sector 700; $F9 sector $1200 = 4608 = track 256), and the error paths with HL $8000. A case's buffer may
+; differ from its HL (case 39: the buffer at $A400 holds the pattern, HL $A500 writes its second half). The
+; record's sum is the BUFFER's.
 ;
-; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1 (2026-11-19). A 16 KB "AB" cartridge whose INIT only
-; hooks H.STKE (an RST 30h inter-slot call into this cartridge): a disk interface may sit in a later slot and be
-; initialised after us, and H.STKE runs once every ROM has been. Then, on both rows (the NODISK row's H.PHYD is a
-; bare RET), each case: the buffer's 1 KB filled with $E5 (or, for a write, a pattern), A (drive), F (bit 0 = the
-; carry: write), B (sectors), C (media byte), DE (first sector), HL (address) and the interrupt state as the case
-; table lists them, CALL PHYDIO, then a 14-byte record: A, F, B, C, D, E, H, L, the interrupt state after (1 on, read
-; twice), the 16-bit sum of the buffer's 1 KB (low, high), the buffer's bytes +0 and +512, and a $00 pad.
+; XDSK1 frame: a 16 KB "AB" cartridge whose INIT only hooks H.STKE (an RST 30h inter-slot call into this
+; cartridge): a disk interface may sit in a later slot and be initialised after us, and H.STKE runs once every ROM
+; has been. Then, on both rows (the NODISK row's H.PHYD is a bare RET), each case loads the buffer's 1 KB with $E5
+; (or, for a write, a pattern), A (drive), F (bit 0 = the carry: write), B (sectors), C (media byte), DE (first
+; sector), HL (address) and the interrupt state as the case table lists them, CALLs PHYDIO, then stores a 14-byte
+; record: A, F, B, C, D, E, H, L, the interrupt state after (1 on, read twice), the 16-bit sum of the buffer's 1 KB
+; (low, high), the buffer's bytes +0 and +512, and a $00 pad.
 ; Cases:
 ;   38: write sector 9 from $A400 (PAT): A 0, F $01, B 1, C $F9, DE 9, HL $A400, di, fill PAT
 ;   39: write sector 8 from $A500 (PAT's second half): A 0, F $01, B 1, C $F9, DE 8, HL $A500, di, fill PAT

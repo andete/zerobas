@@ -17,6 +17,7 @@
 ; out: DE = FCB #1. FCB #0's mode byte is 0: MS-BASIC's start-up closes a non-0 one
 ;      (scratchpad/AE_bootgap_vg.out). Clobbers F, BC, DE, HL; A is kept.
 ; CLEAN-ROOM: HIMEM and the MS-BASIC layout cells (MSX2 TH work area), measured as a black box.
+; Evidence: scratchpad/hookdiff_probe.py.
 layout_rebuild:
                 ld      de, (CLAIM_D)
                 add     hl, de              ; the HIMEM of this claim step, N below the constant

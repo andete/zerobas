@@ -69,6 +69,7 @@ is_tape_named:                              ; (isd_tape: nothing pushed)
                 ; name goes into CAS_WANT (cascap-body.inc, shared with main), bit
                 ; 6 = binary, and the sub-local matcher leaves the tape at the
                 ; DATA block.
+                ; Evidence: probes/basic/basic_probe_casbin.py.
                 call    cas_capture_cut     ; a . ends the name; HL past "CAS:" (or the bare diskless name)
                 ld      hl,CAS_WANT_ON
                 set     6,(hl)              ; BLOAD wants $D0
@@ -119,6 +120,7 @@ load_loop:
 
 ; bl_apply_ofs -- add BL_OFS (set by main's pcr_bload) to the header's start,
 ; end and exec, wrapping at 16 bits, as the CF-3300 does to all three.
+; Evidence: scratchpad/casofs_probe.py.
 bl_apply_ofs:
                 ld      de,(BL_OFS)
                 ld      hl,(CURPTR)
@@ -182,6 +184,7 @@ isd_disk:
                 or      a
                 ret     nz                  ; 62 / 56: main raises it; nothing is read
                 push    hl                  ; a wildcard name is 56 too, as for LOAD
+                ; Evidence: scratchpad/wildload_snap_cf.out.
                 ld      hl,DISK_FCB_NAME    ; (`BLOAD "GB.*"` with GB.BIN: CF-3300, measured)
                 ld      bc,11
                 ld      a,'?'

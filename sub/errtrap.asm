@@ -73,6 +73,7 @@ sse_lp:
                 ; (sub/lineedit.asm) skips constant prefixes with their value
                 ; bytes, $FF function tokens and string literals (to the closing
                 ; quote or the EOL $00, which the loop then reads).
+                ; Evidence: probes/basic/basic_probe_resnext.py.
                 call    le_tok_skip
                 jr      sse_lp
 sse_toeol:                                  ; REM/DATA/ELSE -- consume verbatim to EOL
@@ -91,5 +92,6 @@ sse_eol:                                    ; (or HL on the line's own $00)
                 ; does. Advancing past the
                 ; terminator would run the bytes after the last line as statements.
                 ; CURLINE is already the erroring line's.
+                ; Evidence: scratchpad/resnextlast_measure.out.
                 ld      (SSE_OUT),hl
                 ret

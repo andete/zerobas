@@ -85,6 +85,7 @@ DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 ; corroborated by a black-box diff of the hook region between the VG-8020 (no disk)
 ; and the CF-3300 (disk): 35 slots carry an `F7 87 <addr> C9` stub there.
 ; The seven this ROM claims below are all among those 35 slots.
+; Evidence: probes/basic/basic_probe_nodisk.py, scratchpad/hookdiff_probe.py.
 H_DSKF          equ     $FE12   ; DSKF
 H_MKI           equ     $FE30   ; MKI$
 H_MKS           equ     $FE35   ; MKS$
@@ -117,6 +118,7 @@ DSKBUF_PTR      equ     $F351   ; word -> the DSKI$/DSKO$ sector buffer; the dis
 ; field.asm's three verbs. Addresses measured on the CF-3300 by un-claiming
 ; each cell and seeing which verb starts answering ERR 5; consecutive, 5 apart,
 ; the shape a hook table has.
+; Evidence: scratchpad/hookid_probe.py.
 H_LSET          equ     $FE21   ; LSET
 H_RSET          equ     $FE26   ; RSET
 H_FIELD         equ     $FE2B   ; FIELD
@@ -185,11 +187,13 @@ SLTWRK          equ     $FD09   ; PUBLISHED: 2 B per slot x page, a ROM's work-a
 ; Our slot's page-1 entry holds the work-area base the references publish
 ; there: the CF-3300 $F1BF (3-1), the HBD-F1 $F1C0 (1-0), each = its INIT
 ; HIMEM + $2A, and N lower under a foreign claim of N (measured on both references).
+; Evidence: scratchpad/AE_wasize_ref.out.
 SLTWRK_BASE     equ     INIT_HIMEM + $2A   ; NOT-A-CELL: $F1BF, the CF-3300's value at N = 0
 RDSLT           equ     $000C   ; MSX BIOS: A = the byte at HL in slot A (MSX2 TH)
 STARTUP_WORD    equ     $7D2F   ; main ROM: the word naming the machine's start-up-screen routine
 INIT_HIMEM      equ     $F195   ; INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry,
                                 ; = DRVA_DPB, our lowest cell above it
+                                ; Evidence: scratchpad/AE_diskhost2_ref.out.
 SUB_BUILD      equ     0       ; this is the DISK build, not the sub-ROM
 
 FOPEN_SEL_AOPEN equ     $41     ; open an ASCII program
@@ -226,6 +230,7 @@ FOPEN_SEL_AUTO  equ     $58     ; AUTOEXEC.BAS's boot
 FOPEN_SEL_BSAVE equ     $42     ; BSAVE to disk
                                 ; (hk_dpbsave) -- the 7-byte header + data. The
                                 ; CF-3300's BSAVE enters $FE5D exactly once
+                                ; Evidence: scratchpad/bsave_hook_run.out.
 FOPEN_SEL_BLOAD equ     $5A     ; BLOAD from disk
                                 ; (hk_dpbload) -- the $FE header, the offset, the
                                 ; data into RAM or (`,S`) VRAM. The CF-3300's
@@ -238,6 +243,7 @@ H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; 
                                 ; CF = the end. The CF-3300 enters $FE8A once per
                                 ; byte read. A = 6 LOF / 8 LOC of any disk
                                 ; channel, out DE:HL (din_lofloc)
+                                ; Evidence: scratchpad/s10c_hook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT (hk_dget) -- A = 0 GET / 1 PUT,
                                 ; C = the channel, FN_RESUME = the cursor past `#n`
 H_CHOUT         equ     $FE85   ; one byte out of an OUTPUT channel (A)
@@ -247,6 +253,7 @@ FOPEN_SEL_OCHK  equ     $4F     ; OPEN's same-file check
                                 ; CF-3300 answers `File already open` (54) to a
                                 ; second OPEN of one file in every mode.
                                 ; Outside every DISKOP_SEL_* range, like the rest.
+                                ; Evidence: scratchpad/opensame_before.out.
 FOPEN_SEL_LOAD  equ     $4C     ; Not 0: this
                                 ; aliases DISKOP_OP, whose 0 is a live value --
                                 ; `DISKOP_SEL_KILL equ 0` -- so a selector of 0
@@ -282,6 +289,7 @@ DSK_CURDRV      equ     $F33F   ; the logical drive the one physical drive holds
                                 ; with its A: / B: prompts
 ; The FDC block sits in $F313-$F31A -- 16 B the CF-3300 clears at INIT and never writes in any measured scenario,
 ; zero at every step (the CF's RET-stub table is $F24E-$F2B7, not here)
+; Evidence: scratchpad/drvswap_probe.py.
 DBUF_TAG        equ     $F23F   ; the logical sector SECTOR_BUF holds, set only by SEQREAD's
                                 ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
 DSK_MEDIA       equ     $F313   ; the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B)
@@ -300,6 +308,7 @@ FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 ; open are not bracketed and are declared outside the contract. disk.asm asserts
 ; both equalities at build time.
 ; Placed at the CF-3300's file-data buffer (its DRVTBL +7).
+; Evidence: scratchpad/bufaudit.py.
 SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main FSECTOR_BUF
 
 ; --- FAT12 geometry + iterator state (disk/PROVENANCE.md §Scratch RAM) ------
@@ -338,6 +347,7 @@ FAT_SECPERFAT   equ     $F2C2   ; sectors per FAT copy (word; from BPB +22)
 ; HOOK_SLOT, CLAIM_D and VERIFY_F stay clear of $F1C5-$F1C8, which a foreign
 ; claim of 440..473 B covers (the CF-3300 installs up to 473 and keeps nothing fixed
 ; below $F1C9). Two of them are copies of published DRVTBL cells.
+; Evidence: scratchpad/AE_claim473_1.out, scratchpad/claimuse_probe.py.
 HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies it there) (1)
 ; CLAIM_D: a cartridge scanned before ours that claimed N bytes (HIMEM = $F380 - N
 ; at our INIT) moves every number the references publish by -N and leaves every
@@ -346,6 +356,7 @@ HOOK_SLOT       equ     $F348   ; our slot byte = DRVTBL+0 itself (INIT copies i
 ; layout_rebuild's callers pass their HIMEM as an offset from GETWRK_AREA and it
 ; adds this cell. It is the published DRVTBL+3 ($F34B, the same value INIT puts
 ; there), inside the fixed area, which no claim takes from us.
+; Evidence: scratchpad/AE_schemeD.md, scratchpad/AE_wasize.md.
 CLAIM_D         equ     $F34B   ; $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B)
 VERIFY_F        equ     $F23C   ; (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it,
                                 ; DSKIO's write reads each sector back while set; own cell
@@ -363,6 +374,7 @@ DPBLIST         equ     $F355   ; (2 B) the published DPB-pointer list's drive-A
 ; DOS-phase-only (dead during BASIC/loader); SFIRST always seeds it before any
 ; SNEXT reads it, so no init-time build is needed. See disk/PROVENANCE.md §BDOS.
 ; Placed where the CF-3300 keeps its working entry's root index ($F2FE-$F2FF).
+; Evidence: scratchpad/AE_drvswap.out.
 BDOS_SRCHIDX    equ     $F2FE   ; runtime dir-search cursor (word)
 ; The runtime DTA base (where SFIRST/SNEXT write the found 32-byte dir image) is
 ; the disk work-area's current-DTA cache at the fixed address $F23D. The stock
@@ -463,6 +475,7 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 ; per-call RDBLK block $F2CD-$F2DB (disk/init.asm, reordered for it), the 11 B run kept
 ; contiguous for wr_reset. No call holds both live; DIRSEC / DIROFF
 ; lie over RDBLK_DONE / DST only (disk/disk.asm asserts).
+; Evidence: scratchpad/copyslow_s6e_overlay.md.
 BDOS_WRCLUS     equ     $F2CD   ; chain-tail cluster currently being filled (word)
 BDOS_WRFIRST    equ     $F2CF   ; file's first cluster, 0 until first allocated (word)
 BDOS_WRSECIDX   equ     $F2D1   ; sector index within the current cluster (byte)
@@ -522,6 +535,7 @@ RND_HSEC        equ     $EFEC   ; (2) word
 ; (BDOS WRSEQ) left in FAT_DBUF ($ED95) UNWRITTEN, 0 = none (a data sector is never sector 0). The CF-3300 keeps
 ; it there until a WRSEQ moves to another sector, any FCLOSE, DSKRST or WRBLK writes it; directory work and RDABS
 ; leave it. Zeroed by INIT (rh_init).
+; Evidence: scratchpad/AE_wpfile_flushpts.out.
 DBUF_DIRTY      equ     $EFEE   ; (2) word
 ; JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. It must not share
@@ -544,6 +558,7 @@ DSK_STAMP       equ     $F31B   ; (2)
 ; engine's transients, P1_DEST, BOOT_SV_*, BDOS_DTA) sit in
 ; the CF-3300's kernel working cells $F2C4-$F2FC; the COPY_STAMP / DPSAVE_SP aliases are kept.
 ; $F2C4-$F2EB is below INIT's SP ($F2EC): none of these is live during INIT.
+; Evidence: scratchpad/copyslow_overlay_plan.md.
 WRBLK_REC       equ     $F2C4   ; the 24-bit BYTE offset of the next write (3 bytes)
 WRBLK_RECSEC    equ     $F2C7   ; wrblk_seek's sector-in-cluster (1 B)
 COPY_STAMP      equ     WRBLK_REC ; $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the
@@ -638,9 +653,11 @@ CMD_WRITE       equ     $A0     ; write sector, single record (Type II, $A0 base
 
 ; The disk machine's boot HIMEM -- the CF-3300's, measured.
 ; disk/kernel-rdblk.asm install_basic_hooks.
+; Evidence: scratchpad/clearmax_run.out.
 DISK_HIMEM      equ     $DE77
 ; The CF-3300's boot HIMEM with CTRL held -- one drive, a smaller disk work
 ; area (measured). disk/init.asm set_ramad.
+; Evidence: scratchpad/bootkeys_run.out.
 CTRL_HIMEM      equ     $E48D   ; NOT-A-CELL: a HIMEM value, stored at boot
 
 ; Disk file #6's FCB on a CTRL boot.

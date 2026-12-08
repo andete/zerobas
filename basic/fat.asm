@@ -52,6 +52,7 @@
 ; ex_for, cont_record and ctl_put sit here, at the hole before the $6CF3 pin, so
 ; the `jr`s that span the hole keep their reach. program.asm holds the copies
 ; assembled when the pins are off.
+; Evidence: tools/pin_plan.py.
 ex_for:
                 inc     hl                  ; past the FOR token
                 call    req_letter          ; FOR needs a loop variable
@@ -119,6 +120,7 @@ ef_nocache:
                 ; hl,FOR_FRAME / call ctl_alloc` at the same 6 B: a longer sequence shifts the
                 ; code below the $6CF3 pin and breaks machine-code programs that call into it.
                 ; for_alloc lives in front of the $72D4 pin (basic/field.asm).
+                ; Evidence: probes/basic/spec/kfor.py.
                 call    check_expr_errors_popbc
                 call    for_alloc           ; HL := FOR_FRAME, ctl_alloc (its carry out)
                 jp      c,ef_over           ; collided with the variable area

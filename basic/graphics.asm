@@ -149,6 +149,7 @@ pt_return:
                 ret
 ; iv_seq is INTERVAL's keyword spelling, read only through `ld de,iv_seq`
 ; (basic/program.asm, ex_interval's matcher), so it works at any address.
+; Evidence: tools/pin_plan.py.
 iv_seq:
                 db      INT_TOKEN,"ER",PEEK_PREFIX,VAL_TOKEN
 
@@ -333,6 +334,7 @@ gir_off:
 ; (gfx_err5 = gb_illegal, gfx_absent = gfx_err5: their equs are in
 ; basic/aliases-early.inc)
 ; gfx_typeerr is an alias of pl_typeerr.
+; Evidence: tools/dupspan_indep.py.
 gfx_typeerr     equ     pl_typeerr
 
 ; --- gfx_point_gate / gfx_mode_gate / gfx_work_area -------------------------
@@ -590,6 +592,7 @@ ep_parse_b:
                 ; would pass a byte-only test. The domain is checked before the fill and
                 ; before any trailing 4th argument is looked at (`PAINT(10,10),9,16,` is
                 ; ERR 5 in SCREEN 3 but ERR 2 in SCREEN 2, where 16 is in the domain).
+                ; Evidence: scratchpad/paintmc_probe.py.
                 call    gfx_eval_int16      ; DE = value (silent int16); ERR 6 if > int16
                 ld      a,(SCRMOD)
                 cp      3                   ; MULTICOLOUR?
@@ -699,6 +702,7 @@ gdw_finish:
 ; --- gdw_hand_string: the just-evaluated string (STRPTR) -> GFX_DVAL/GFX_DVLEN.
 ; The tenant reads the body in place: a later eval here only looks a variable
 ; up and allocates nothing, so the body cannot move.
+; Evidence: scratchpad/drawalloc_probe.out.
 gdw_hand_string:
                 ld      hl,(STRPTR)         ; the [len][ptr] descriptor
                 ld      a,(hl)
@@ -1024,6 +1028,7 @@ g8_assign:
                                             ; GFX_OP while they evaluate (`VDP(7)=POINT(0,0)` would run
                                             ; POINT again). An error below exits through raise_error, which
                                             ; unwinds SP, so the push is never stranded.
+                                            ; Evidence: scratchpad/g8opclob_probe.out.
                 inc     hl                  ; past the VDP / BASE token
                 call    g8_open_paren       ; DE = n, HL past ')'
                 ld      (GFX_G8N),de

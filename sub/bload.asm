@@ -119,6 +119,7 @@ bl_tape_dio:
 ; ERR 90 ($5A) through this cell. A missing file (53) and a file with no $FE
 ; marker (61), measured on the CF-3300, are answered by hk_dpbload in
 ; DISKOP_STATUS.
+; Evidence: scratchpad/drvname_run.out.
 pdf_baddrive:
                 ld      a,62                ; Bad drive name
                 jr      bl_stat_raise
@@ -142,6 +143,7 @@ dev_cas:
 ;   in : H = the channel's FCH_MODES value (not a disk file)
 ;   out: SEQ_EOF = 1 at the end, else 0 (subrom_call returns only A, so the flag
 ;        rides in RAM).
+; Evidence: scratchpad/ipe_probe.py.
 seqio_tenant:
 ; --- sq_deveof: EOF() on a NON-DISK channel, H = its mode --------
 ; Measured on the CF-3300: a tape opened FOR INPUT answers 0 while data remains
@@ -150,6 +152,7 @@ seqio_tenant:
 ; none, so the end is that latch, or a Ctrl-Z next (the soft end cas_in_getbyte
 ; stops INPUT# on). A peek, nothing consumed. Any other device channel keeps
 ; ev_f_ifc's answer: main's deferred FPERR=3 (first error wins), EOF reading 0.
+; Evidence: scratchpad/eofcas_run.out.
 sq_deveof:
                 ld      a,h
                 cp      CAS_IN_MODE

@@ -143,6 +143,7 @@ fs_fat:
                 ld      b, FMT_SYS / 512    ; 14 sectors on every choice, as the CF-3300 zeroes logical 0..13
                                             ; (the largest system area) even where data starts at 9 or 12
                                             ; (measured, all four choices)
+                                            ; Evidence: scratchpad/fmtfill_ref.out.
                 ld      c, (ix+5)           ; the media ID: DSKIO seats the sectors by it
                 xor     a
                 ld      d, a
@@ -301,6 +302,7 @@ fmt_t_done:     db      "Format complete",13,10,0
 ; the FCB's fields go there. Writing entry +25 whatever its name would zero another file's
 ; cluster and size. in DE = the FCB; out CF = no such entry (or an I/O error), close_read's
 ; $FF; else cr_dir's.
+; Evidence: scratchpad/bdosunop_run3.out.
 cr_chkdir:
                 push    de
                 ld      hl, 25
@@ -344,6 +346,7 @@ ccd_out:
 ; cinl_ctl -- in: A = a key below $20, not CR / BS (conin_line_body jumps here). Out: back into
 ; conin_line_body -- cinl_store (A = the key) or cinl_getchar -- or to the Ctrl-C handler.
 ; DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC).
+; Evidence: scratchpad/AE_bufinctl_keys.out.
 cinl_ctl:
                 ld      c, a
                 ld      a, (DISKVE + 1)
@@ -353,6 +356,7 @@ cinl_ctl:
                 ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
                 ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
                 ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
+                ; Evidence: scratchpad/f37dbufin_probe.py.
                 cp      $03
                 jp      z, cc_basic
 cc_dos:
@@ -414,6 +418,7 @@ fdc_seek:
                 ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
                 ; register costs one failed attempt, which restores and seeks again (fdc_again).
                 ; CLEAN-ROOM: WD2793 datasheet; own code.
+                ; Evidence: scratchpad/AE_copyslow_fdc32.out.
                 ld      a, (FDC_TRACK)
                 cp      d
                 ret     z               ; on track: nothing to do
@@ -429,6 +434,7 @@ fdc_seek:
 ; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register ($FFFF, read inverted) and slot byte F000SSPP.
 
 ; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
+; Evidence: scratchpad/AE_msx2host_boottrace.out.
 zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
@@ -724,6 +730,7 @@ wrseq_flush:
 ; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
 ; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
 ; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
+; Evidence: scratchpad/AE_edr_scen2.out.
 bdd_nr:
                 ld      a, c
                 cp      2

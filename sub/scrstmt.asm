@@ -56,6 +56,7 @@
 ; runs here.
 
 ; --- the dispatch -------------------------------------------------------------
+; Evidence: tests/test_stmt_dispatch.py.
 scr_tenant:                                 ; index 33: C = the token (main's ex_scr)
                 ld      a,c                 ; A = C
                 cp      SCREEN_TOKEN
@@ -128,6 +129,7 @@ sck_drain:                                  ; A = the op, HL = the cursor
 ; KEY OFF / KEY ON: the BIOS call does the whole job. ERAFNK / DSPFNK
 ; (basic/biosfnk.asm) set CNSDFG and CRTCNT and have the keystr tenant erase /
 ; paint row 23, as the VG-8020's do; setting them here too would paint twice.
+; Evidence: scratchpad/biossweep_fnk.out.
 sck_off:
                 ld      ix,ERAFNK
                 jr      sck_fnk
@@ -410,6 +412,7 @@ scw_bound:
                 xor     a                   ; and BASIC's print column with it
                 ld      (TTYPOS),a          ; (POS(0) is 0 after WIDTH on the VG-8020,
                                             ; where CLS and SCREEN leave it alone)
+                                            ; Evidence: scratchpad/screencsr_measure.out.
                 ld      ix,p0_key_repaint
                 call    p1cb                ; the re-init cleared row 23
                 jp      ls_pop_exec         ; main's `jp pop_exec`

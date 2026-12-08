@@ -1,18 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLIN6 -- docs/bios/PINLIN.md round 6 (2026-11-22, D-EDITKEYS): the line editor's CTRL+U / E / N / F / B. Where each
-; leaves the cursor shows in the 'X' typed after it (overwriting the cell). XLIN5's frame and record (probes/bios/spec/
-; xlin5.asm: XLIN3's, plus the FILL row). Per case:
-;   - CHPUT $0C (the screen cleared, the cursor home), then the case's text through CHPUT (so LINTTB is the editor's own);
-;   - BUF ($F55E) := $FF x 40; INSFLG ($FCA8) := the case's; INTFLG ($FC9B) := the case's;
+; XLIN6 -- docs/bios/PINLIN.md round 6: the line editor's CTRL+U / E / N / F / B. Where each leaves the cursor shows
+; in the 'X' typed after it (overwriting the cell). Frame and record as probes/bios/spec/xlin5.asm (XLIN3's, plus the
+; FILL row). Per case:
+;   - CHPUT $0C (screen cleared, cursor home), then the case's text through CHPUT (so LINTTB is the editor's own);
+;   - BUF ($F55E) := $FF x 40; INSFLG ($FCA8) and INTFLG ($FC9B) := the case's;
 ;   - the key buffer: KEYBUF ($FBF0) := the case's keys, GETPNT := KEYBUF, PUTPNT := KEYBUF + their length;
 ;   - the key matrix through the debugger at KSET (@keyset: hardware input, as a person presses the keys): no key,
-;     except MASK1 in ROW1 and MASK2 in ROW2 ($FF: none) -- CTRL+STOP is row 6 $02 + row 7 $10. PRESSED DURING THE WAIT:
-;     H.TIMI ($FD9F) jumps to a RAM counter (TICK) that calls KSET on the 10th timer interrupt after the call began (run 1
-;     pressed them before the call: zerobas's editor waits for a key held at its start to be released -- D-STOPINPUT
-;     round 4 -- and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
-;     zerobas's editor returns only once CTRL+STOP is up again, and never did);
+;     except MASK1 in ROW1 and MASK2 in ROW2 ($FF: none); CTRL+STOP is row 6 $02 + row 7 $10. The keys are pressed
+;     during the wait: H.TIMI ($FD9F) jumps to a RAM counter (TICK) that calls KSET on the 10th timer interrupt after
+;     the call began, and releases them 25 interrupts later. Pressed before the call, the editor waits for a key held
+;     at its start to be released (the VG-8020 took it as a new press); and it returns only once CTRL+STOP is up again;
 ;   - interrupts on (the timer interrupt scans the keys), then the call: op 0 PINLIN ($00AE), 1 INLIN ($00B1),
 ;     2 QINLIN ($00B4).
 ; After it returns: DI, the record; then the keys released (KSET), 8 frames (EI / HALT), KILBUF, INTFLG := 0.

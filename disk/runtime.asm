@@ -224,6 +224,7 @@ cinl_bsp:
                 jr      z, cinl_getchar     ; nothing to erase -> ignore
                 dec     (hl)
                 ; and un-echo it (BS, space, BS), as the CF-3300's BUFIN does.
+                ; Evidence: scratchpad/XK_stock.out.
                 ld      hl, cinl_bs
                 call    fmt_pr
                 jr      cinl_getchar
@@ -363,6 +364,7 @@ brb_iff:        push    af
                 ; RAM; a disk's boot code reads it). The bridged entry is BR_TGT; RDSLT's and CALSLT's
                 ; A are left alone. RDSLT and WRSLT likewise: their D is the $A8 at entry (and WRSLT's A
                 ; too) -- the CF-3300 hands back the caller's, the bridge's BIOS call saw $FC.
+                ; Evidence: scratchpad/sdsboot_ena_zb3.out.
                 ld      l, a                ; L = the $A8 just written
                 ld      a, (BR_TGT)
                 cp      $24                 ; ENASLT: A
@@ -416,6 +418,7 @@ int_h_hiram_end:
 ; cannot open MSXDOS.SYS jumps to $4022 from INSIDE this call, and $4022 must tell that apart
 ; from MSX-DOS's own `BASIC`. DOS_SIG is set when MSX-DOS really starts: MSXDOS.SYS calls
 ; $50A9 (w50a9_stub, kernel.asm), which no failing boot code does.
+; Evidence: scratchpad/bootdate_run.out, scratchpad/callsystem_warm.out.
 dos_handoff:
                 call    dos_clear_screen    ; blank BASIC banner + home cursor (below)
 dos_handoff_keep:
@@ -467,6 +470,7 @@ dos_handoff_keep:
 ; GP_CLIDX = the steps left (a hit: the record at or past the cached index); NZ = walk from
 ; the first cluster. +28..29 is zeroed either way and only frl_done sets it again, so a walk
 ; that fails leaves no stale cache.
+; Evidence: scratchpad/fdcput128_zb.out.
 frl_cache:
                 ld      c, (ix+30)
                 ld      b, (ix+31)          ; BC = the cached index
@@ -583,6 +587,7 @@ install_dos_env:
                 ; every other byte 0; read black-box). The CF-3300's `jp 0` NOP-slides through the zeros,
                 ; and CALCULUS reads $0006 as its TPA top (0 there; "Not enough TPA-memory" otherwise).
                 ; CLEAN-ROOM: page-0 RAM read as RAM on the CF-3300; own code.
+                ; Evidence: scratchpad/AE_bootp0_page0.out.
                 ld      hl, WA_SEG_ROM
                 ld      (WA_JMPTAB + 1), hl
                 ld      hl, WA_SEG_RAM
@@ -632,6 +637,7 @@ boot_rd:
 ; Entered by conout_emit_e's JP, with its BC / DE / HL on the stack: it pops them and returns
 ; for it. Out: A = the column.
 ; Out: A = the column.
+; Evidence: scratchpad/XL2_stock.out.
 ce_col:
                 ld      hl, $F237
                 ld      a, (CONOUT_CHAR)
@@ -677,6 +683,7 @@ copy4:
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
 ; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
 ; media cell; the references' HL is a working value of their own.)
+; Evidence: scratchpad/XDENT3_run1.out.
 dc_unk:
                 push    bc
                 call    getdpb
@@ -716,6 +723,7 @@ gdp_ext:
 ; MSX-DOS the TPA's). CLEAN-ROOM: port $A8 is the i8255 PPI primary-slot register (MSX2 TH
 ; ch.2); own code.
 ;   out: Z, HL = p1_blit_tmpl -- or NZ, HL = p1n_tmpl, A = page 1's primary bits XOR page 3's   clobbers B
+; Evidence: scratchpad/AE_p1ne_ext.out.
 p1_sel:
                 in      a, ($A8)
                 ld      b, a
@@ -816,6 +824,7 @@ fbi_pos:
 ; bytes after CLOSE and a re-OPEN, a FRESH block reads whatever RAM held), so a PUT before
 ; any LSET writes those bytes, as the reference does.
 ; hk_fmake's tail: status 0 open; 1 with the code pending.
+; Evidence: scratchpad/flddesc_run.out, scratchpad/fldfresh_run.out.
 hk_frnd:
                 call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / ... / the entry
                 jp      c, hfm_create       ; hk_fmake's create, byte for byte (a new, empty
@@ -891,6 +900,7 @@ conout_emit_e:
 ; BSAVE, BLOAD; black-box): dop_fill's drive / name / zeros / RS = 1, and +25 the root index
 ; of the entry fat_find / fat_dir_create left in FWR_DIRSEC / DIROFF (dout_dirpos). Every
 ; register kept but AF.
+; Evidence: scratchpad/AE_bfiles_kind2.out, scratchpad/AE_concol_diskcorpus.out.
 f0_fill:
                 push    ix
                 push    hl

@@ -68,6 +68,7 @@
 ; the hook work while page 1 is not main. Returns under DI like every tenant
 ; (the CALSLT restore after it must stay atomic); nothing here touches SP.
 lineedit_tenant:
+                ; Evidence: scratchpad/irqlat_probe.out.
                 ei
                 call    le_dispatch
                 di
@@ -116,6 +117,7 @@ le_store:
                 ; head, basic/program.asm dl_store, before marshalling).
                 ; The bound below is SL_CEIL (not a constant), so `CLEAR n,himem`
                 ; reaches the OOM check; `make txtceil-acceptance` exercises it.
+                ; Evidence: tests/test_program.py.
                 ld      hl,(SL_NUM)
                 ld      (DOT),hl
                 ld      hl,(SL_TOK)
@@ -189,6 +191,7 @@ le_ok:
                 ; every earlier link is valid. A whole-program relink per stored
                 ; line made loading a program quadratic. prog_find_del sets
                 ; SL_SLOT on every path here.
+                ; Evidence: scratchpad/asctape_pc.out.
                 ld      hl,(SL_SLOT)
                 jp      rlb_lp                  ; tail: vars_reset; ret
 le_oom:

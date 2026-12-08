@@ -49,6 +49,7 @@ KILBUF          equ     $0156   ; empty the keyboard buffer
 ; Assembly Page BIOS call list / MSX Technical Data Book), real in C-BIOS (keyboard
 ; row-8 scan + PSG joystick-port read) and matching the VG-8020, so STICK/STRIG are
 ; thin wrappers over them. Called from resident context (page 0 = BIOS).
+; Evidence: scratchpad/i1_input_notes.md.
 GTSTCK          equ     $00D5   ; A = device (0 cursors, 1/2 joystick port) -> A = 0..8
 GTTRIG          equ     $00D8   ; A = trigger (0 space, 1..4 buttons) -> A = $00 or $FF
 GTPAD           equ     $00DB   ; A = 4*device+sub -> A = touch-panel read (zerobas-tape)
@@ -158,6 +159,7 @@ ACT_LOW         equ     $F406   ; active low-signal length word (the live baud)
 ; seeds CS120/CS240 on C-BIOS + zerobas-tape (they stay 0), so CSAVE"n",speed seeds
 ; the tables itself before selecting. cas_baud only compares the active word to these
 ; for equality, so they need only be distinct.
+; Evidence: probes/tape/cas_baud_oracle.py.
 CAS_LOW_1200    equ     $5C53   ; CS120 active-LOW word (bytes 53 5C)
 CAS_LOW_2400    equ     $2D25   ; CS240 active-LOW word (bytes 25 2D)
 
@@ -246,6 +248,7 @@ NAME_TOKEN      equ     $D3     ; NAME "old" AS "new" — rename a file (stateme
 ; `IPL ZZZ QQQ`, so the tail is never parsed and there is no verb. The cost is three
 ; stmt_table rows. They are reserved in plain MSX BASIC too (the diskless VG-8020
 ; answers ERR 5 to all three and to `SET=1`).
+; Evidence: scratchpad/donothing_probe.py.
 SET_TOKEN       equ     $D2     ; SET — tokenised, then ERR 5 (no verb)
 IPL_TOKEN       equ     $D5     ; IPL — tokenised, then ERR 5 (no verb)
 CMD_TOKEN       equ     $D7     ; CMD — tokenised, then ERR 5 (no verb)
@@ -254,6 +257,7 @@ CMD_TOKEN       equ     $D7     ; CMD — tokenised, then ERR 5 (no verb)
 ; `ev_f` (basic/expr.asm). `PRINT ATTR$`, `A$=ATTR$` and `A$=ATTR$(0)` raise ERR 5;
 ; `ATTR$="Z"` raises ERR 2 (a token is not an l-value), because the assignment
 ; reaches exec_stmt with a leading token that is in no stmt_table row. (measured on both references)
+; Evidence: scratchpad/attr_probe.py.
 ATTR_TOKEN      equ     $E9     ; ATTR$ — tokenised, then ERR 5 (no function)
 DSKI_TOKEN      equ     $EA     ; DSKI$(d,s): read sector s into the buffer at (DSKBUF_PTR);
                                 ; the VALUE is the empty string
@@ -301,6 +305,7 @@ DBL_TOKEN       equ     $1F     ; double-precision float literal: token + 8 valu
 ; Math functions (docs/spec-basic-math-pack.md): ABS/SGN/INT/FIX/CINT/CSNG/CDBL are
 ; $FF-prefixed function tokens from the same table as LEN/VAL/HEX$ above.
 ; Evidence: docs/spec-basic-math-pack.md §9.3; VG-8020 crunch; MSX2 TH Table 2.20.
+; Evidence: probes/basic/basic_probe_math_conv.py.
 ABS_TOKEN       equ     $86     ; ABS(x)  -> $FF $86
 SGN_TOKEN       equ     $84     ; SGN(x)  -> $FF $84
 INT_TOKEN       equ     $85     ; INT(x)  -> $FF $85
@@ -360,6 +365,7 @@ POINT_TOKEN     equ     $ED     ; POINT(x,y)          (function -> pixel colour 
 ; Evidence: docs/spec-basic-graphics-g4.md §7/§11.1.
 CIRCLE_TOKEN    equ     $BC     ; CIRCLE (x,y),r[,c[,start[,end[,aspect]]]] (statement)
 ; PAINT is a single-byte STATEMENT token. (docs/spec-basic-graphics-g5.md §7; black-box crunch)
+; Evidence: scratchpad/g5_paint_notes.md.
 PAINT_TOKEN     equ     $BF     ; PAINT [STEP](x,y)[,[c][,[b]]] (statement)
 ; G6_RESIDENT gates DRAW's resident half (ex_draw + the pre-pass, with the kwtable row
 ; and the interp dispatch arm). The tenant half (sub/graphics.asm GFX_OP=6) is
@@ -369,13 +375,16 @@ G6_RESIDENT     equ     1
 ; `SPRITE$(n)` (the `$` is plain ASCII after the token), `PUT SPRITE` (PUT $B3 +
 ; SPRITE) and the trap-arming `SPRITE ON|OFF|STOP`. G7_RESIDENT gates the resident
 ; half the way G6_RESIDENT gates DRAW's (docs/spec-basic-graphics-g7.md). (black-box crunch-pinned)
+; Evidence: scratchpad/g7_sprite_notes.md.
 G7_RESIDENT     equ     1
 ; The keyboard-click switch, SCREEN's third argument (published work-area cell, measured on both references). It
 ; is stored RAW: `SCREEN ,,0` leaves 0, `,,1` leaves 1 and `,,2` leaves 2, so the
 ; handler writes it through without normalising. (MSX2 TH work-area table)
+; Evidence: scratchpad/clicksw_probe.py.
 CLIKSW          equ     $F3DB   ; keyboard click: 0 = off, nonzero = on (1)
 ; The cursor-display switch, LOCATE's third argument (published work-area cell, measured on both references). It is
 ; NORMALISED, unlike CLIKSW: `LOCATE ,,0` -> 0, `,,1` -> 1, `,,2` -> 1.
+; Evidence: scratchpad/csrsw_probe.py.
 CSRSW           equ     $FCA9   ; cursor display: 0 = off, 1 = on
 ; --- D-CLP: the CLEAR string-pool partition (docs/spec-basic-clearpool.md) ---
 ; What the flag gates, main-ROM side:
@@ -389,6 +398,7 @@ CLEARPOOL       equ     1
 ; the in-place extension (sub/strheap.asm, op 22). The references allocate every later
 ; step's whole body while the previous one is live (`T$=T$+L$+" "` needs 199 free).
 ; Op 22 sits in the CLEARPOOL rows, so a CLEARPOOL=0 build keeps op 2.
+; Evidence: scratchpad/concat3_measure.out.
     IF CLEARPOOL
 SH_OP_APPEND2   equ     22
     ELSE
@@ -430,6 +440,7 @@ FPERR_OOM       equ     6       ; -> ERR 7 "Out of memory" -- the SAME code on b
 ; first token is $C8/$C9 IS the assignment. G8_RESIDENT gates the resident half; the
 ; reads are resident either way (plain work-area fetches). `IF !G8_RESIDENT` selects
 ; the descoped ev_f_base stub instead.
+; Evidence: scratchpad/g8_vdp_notes.md.
 G8_RESIDENT     equ     1
 ; --- TRAPS_T3: the KEY-trap build gate (docs/spec-traps-t3-key.md §7.2) ------
 ; A gate rather than a bare `equ`: the parse surface (ex_on_key/ex_key_stmt, in
@@ -467,6 +478,7 @@ SPRITE_TOKEN    equ     $C7     ; SPRITE (statement + string function + PUT SPRI
 DRAW_TOKEN      equ     $BE     ; DRAW <string> (statement; graphics G6) -- crunch of
                                 ; `DRAW"u10"` on the reference is BE 22 75 31 30 22
 ; ASCII bytes the tokeniser / evaluator treat specially (all public ASCII).
+; Evidence: scratchpad/g6_draw_notes.md.
 COLON           equ     $3A     ; ':' statement separator
 QUOTE_REM       equ     $27     ; "'" — apostrophe comment, treated as REM
 APOS_MARK       equ     $E6     ; "remark-quote" marker emitted after `'`'s REM token
@@ -486,6 +498,7 @@ BASICINT_PINS   equ     G6_RESIDENT & G7_RESIDENT & G8_RESIDENT & I1_RESIDENT & 
 ; Japanese ones (CF-2700 / CF-3000 / CF-3300) (docs/concepts/disk-rom-host.md item 4).
 ; zerobas's own start-up screen is INITXT with LINL40 = 37 (boot_wa, then show_title's
 ; INITXT), so this EU build pins INITXT; a JP variant would pin INIT32 ($006F).
+; Evidence: scratchpad/AE_dosref_msx1.out.
 STARTUP_SCREEN  equ     INITXT
 
 ; --- Step A: byte-identical constant + operator tokens --------------------
@@ -661,6 +674,7 @@ ERRMARK         equ     $FCAD   ; error landmark marker byte (1 B)
 ; manager + PROVENANCE.md §MAXFILES.
 ; MAXF is MAXFIL, the published work-area cell: the VG-8020 keeps MAXFILES there
 ; (1 at boot, 3 after MAXFILES=3).
+; Evidence: scratchpad/officialcell_probe.out.
 MAXF            equ     $F85F   ; = MAXFIL: current MAXFILES ceiling (0..FCH_CEIL); default 1 (1)
 FCH_ACTIVE      equ     $F733   ; channel live in the engine globals, 0 = none (1)
                                 ; The cross-ROM name of the live channel: disk.rom's
@@ -732,6 +746,7 @@ INP_CURSOR      equ     $F956    ; console INPUT LINEBUF read pointer (2 B)
 ; staging ends at $F65D and the render window (DB_WINSZ 94) ends there too; fname_expr's `"` terminator can land
 ; on $F65E, but only inside a file statement. Statements never run inside one another, so they share the slot.
 ; NOT-A-CELL: the slot's base; its tenants are the aliases.
+; Evidence: scratchpad/refwork_probe.out.
 LINEMAX         equ     255     ; 254 chars + the 0 terminator (the reference's ceiling)
 ; The largest storable line number; a larger one is refused at line entry with `Syntax error` (ERR 2) on both the
 ; VG-8020 and the CF-3300 (65529 stores; 65530 and 99999 store nothing). A ceiling, not a mask.
@@ -753,6 +768,7 @@ LINENO_ACC_STOP equ     (LINENO_CEIL/10)+1
 ;     the read cursor is LINEBUF+s. Write minus read stays below 319, so an overshoot only overwrites source
 ;     already read, of a line that is refused anyway (ERR 25, nothing stored, nothing executed).
 ; The two IF checks below assert that gap and the end of BUF.
+; Evidence: scratchpad/tokovf_probe.out.
 TOKBUF          equ     $F41F   ; crunch buffer = the reference's KBUF (318 B)
 TOKBUFSZ        equ     576     ; the reach of one over-long pass (into BUFMIN/BUF, above)
     IF LINEBUF - TOKBUF != 319
@@ -776,6 +792,7 @@ TOKMAX_BODY     equ     314     ; logical ceiling: a longer body is refused (ERR
 ; array region; STREND == ARYEND, the $0000 terminator's own address (matches the VG-8020 in every swept state).
 ; ARYTAB is an equate; VARTAB is stored by vars_reset (at every path that moves PRGEND: RUN, NEW, CLEAR, MAXFILES,
 ; a program edit) and STREND by strheap_ctllim.
+; Evidence: probes/basic/basic_probe_sysvarsweep.py, scratchpad/ptrchain_probe.py.
 VARTAB          equ     $F6C2   ; published: variable-table base = (PRGEND)+2 (2 B)
 ARYTAB          equ     $F6C4   ; published: scalar-region end == array base (2 B)
 STREND          equ     $F6C6   ; published: array-region end = ARYEND (2 B)
@@ -833,6 +850,7 @@ ONEFLG          equ     $F6BB   ; 1 B: $FF = currently inside a handler (no RESU
                                 ;   * any run termination: END (ex_end) and running off the end of the program.
                                 ; It is kept across a STOP/Ctrl-STOP suspension, so CONT can resume inside the handler and its RESUME still works;
                                 ; clearing it anywhere that also catches a STOP breaks that.
+                                ; Evidence: probes/basic/basic_probe_error_trap.py.
 ERRRESUME       equ     $F73E   ; 2 B: the erroring statement's CURLINE (link address), captured at trap time
                                 ; Read by the RESUME family. No cold init: the trap writes it before RESUME can read it (ONEFLG=0 guards a
                                 ; premature read via "RESUME without error", ERR 22).
@@ -848,6 +866,7 @@ SAVTXT          equ     $F6AF   ; 2 B: the current statement's text pointer (the
 ; traps); RUN re-arms via the same reset. Behaviour-faithful, layout own-design (PROVENANCE.md). Repack build only.
 ; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/spec-traps-t3-key.md §1.3
 ;           docs/spec-traps-t2-strig.md §3.
+; Evidence: scratchpad/trapcells_probe.out.
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
                                 ; [state:1][handler_line_link:2]. State bits 1-0 = 00 OFF / 01 ON / 10 STOP (user) / 11 SERVICING (auto-suspend
                                 ; in handler); bit 2 = PENDING (event latched, awaiting dispatch). handler_line_link = the find_line_bc/GOTOTGT-shaped
@@ -938,6 +957,7 @@ CON_LASTROW     equ     23      ; 0-based; CSRY is 1-based, so CSRY max = 24
 ; display flag, which the reference sets $FF under `KEY ON` and 0 under `KEY OFF`. C-BIOS does not maintain it (0 in
 ; both states), so KEY ON / KEY OFF write it (sck_on / sck_off, sub/scrstmt.asm) rather than read it; a program
 ; PEEKing $F3DE sees the MSX-correct value. It is a reserved work-area cell, not a new RAM byte.
+; Evidence: scratchpad/cnsdfg_probe.py.
 CNSDFG          equ     $F3DE   ; function-key display flag: $FF = shown, 0 = hidden
 TTYPOS          equ     $F661   ; BASIC's 0-based print column (1)
 FNKSWI          equ     $FBCD   ; function-key set shown: 1 = F1..F5 (1)
@@ -991,6 +1011,7 @@ SVT_SP          equ     $F7C2 ; 2 B: the sub-ROM SAVE tenant's SP at dispatch, s
 ; gives FRE(0)=28815, CLEAR 4000 gives 25015, exactly 3800 apart), so the pool is carved from the same RAM: a moving
 ; boundary, not a second allocator. The pool floor is min(HIMEM, TXTCEIL) - POOLSIZE; POOLSIZE and TXTCEIL occupy
 ; the MSX2-only RS2IQ bytes $FAF9-$FAFC (CHRCNT / ROMA / MODE on an MSX2; constant 0 on the VG-8020).
+; Evidence: scratchpad/AE_bootcells3_hosts.out, scratchpad/pubfree_map.py, scratchpad/wszero_s5_q2_bisect.out.
 POOLSIZE        equ     $FAF9   ; 2 B: the size CLEAR recorded. Written only by
                                 ; `CLEAR <n>`; initialised to 200 at cold boot and not reset by NEW / RUN / bare CLEAR / `CLEAR ,himem`: all
                                 ; four keep the current size.
@@ -1025,6 +1046,7 @@ STRPTR          equ     $FD0E   ; pointer to the [len][bytes] descriptor (2 byte
 ; PRINT output destination: 0 = screen (CHPUT), 1 = the open file channel (fat_io_putbyte). The print primitives emit
 ; through `pchar`, which consults it. Zeroed at cold start (init_filechan) and re-cleared at every statement
 ; boundary / the REPL prompt / stmt_error, so only PRINT#'s own item loop ever sees 1.
+; Evidence: scratchpad/REFWRITES_union.out, scratchpad/STRPTR_run1.out.
 PRDEST          equ     $F864   ; PRINT destination: 0=screen, 1=file channel (1)
                                 ; PTRFIL's low byte, the reference's own "output goes to a file" cell (C-BIOS's ISFLIO tests it); the high
                                 ; byte is never written.
@@ -1063,6 +1085,7 @@ GRP_MODE        equ     9       ; FCH_MODES value: OPEN"GRP:" (PRINT# -> the gra
 ; published FRETOP: an allocation pointer, which falls by the string's length on both references and zerobas (their
 ; absolute values differ because their string spaces begin in different places). The equ chain below is the
 ; authority for addresses. (docs/sysvar-rehoming-decisions.md §3)
+; Evidence: tools/ws_shift.py.
 FRETOP          equ     $F69B               ; heap low boundary; heap occupies (2 B)
                                             ; [FRETOP,C), grows DOWN as strings alloc. Reset to the ceiling C at cold start / NEW / RUN / CLEAR (heap_reset,
                                             ; str-engine.asm), called from clear_vars and from vars_reset (basic/arrays.asm), so it also runs on a bare relink
@@ -1078,6 +1101,7 @@ RVDESC          equ     $F698               ; [len:1][ptr:2] scratch descriptor 
 ; engine itself builds in the heap). Console INPUT's source is the typed line in BUF, so it reads its answer one byte
 ; up (inp_readline, basic/input.asm): the splitter's [len] byte has BUF[0] and every kept byte lands at or behind
 ; the one just read.
+; Evidence: scratchpad/strscr_census.out, scratchpad/strscr_probe.out.
 STRSCR          equ     LINEBUF             ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
 ; BUFTX, BUF $F567-$F59F (57 B): cells a statement holds across its own evaluation (FOR / NEXT's working frame, PRINT
 ; USING's format copy and field state, DRAW's command copy and X-frame stack). No expression writes BUF past
@@ -1094,6 +1118,7 @@ TEMPPT          equ     $F678               ; published cursor: next free slot (
 ; VG-8020 takes 10 pending temporaries and raises `String formula too complex` at the 11th (nested
 ; `MID$(A$,1)+(...)`), with no limit on flat chains, LEN sums, PRINT items or comparisons; zerobas releases consumed
 ; temporaries at every consumer to match.
+; Evidence: scratchpad/tempst_probe.py.
 TEMPD           equ     10                  ; temp-descriptor stack depth (TEMPST's)
 TEMPPOOL        equ     $F67A               ; TEMPST: low (deepest-push) address
 TEMPBASE        equ     TEMPPOOL + TEMPD*3  ; $F698: high boundary (the pool's exclusive top)
@@ -1140,6 +1165,7 @@ GFX_PFLOOR      equ     GFX_PSTK + 12   ; the lowest byte it may use = ARYEND + 
 ; SP, the deepest interrupt entry 18 B below; the IM1 handler then saves every
 ; register (20 B, the alternate set included) and calls the timer hook. 128 B
 ; covers that twice over.
+; Evidence: scratchpad/paintsp_run.out.
 GFX_PAINT_MARGIN equ    128
 
 ; --- G6 DRAW (docs/spec-basic-graphics-g6.md §7, D-G6-1b) -----------------
@@ -1246,6 +1272,7 @@ GFX_SFLAGS      equ     $F958           ; $F958: which arguments were GIVEN -- (
 ; SUBROM_IDX_DEFTYPE because that block sits inside `IFNDEF
 ; SUBROM_ENTRY_BASE_P0`, which the sub-ROM build skips, and the tenant needs these
 ; addresses.
+; Evidence: scratchpad/diskalias_probe.out.
 DEFT_PTR        equ     $F776           ; $F776: token cursor in AND out (2)
 DISKOP_STATUS   equ     $FCAE   ; tenant -> main: the disposition (1 B)
                                 ; 0 = ok (Cy=0 / Z set); nonzero = error (Cy=1)
@@ -1318,6 +1345,7 @@ GFX_G8V         equ     $F665           ; $F665: written value (int16 LE) (2)
 ; It is a cache of the pitch: calling a helper that asked SCRMOD at each of the
 ; seven sites cost 35% more Z80 steps on every SCREEN-2 PAINT, and one byte turns
 ; those calls into `ld hl,nn`.
+; Evidence: tests/test_graphics.py.
 GFX_PPITCH      equ     $F5B7           ; $F5B7: 1 or 4, live only inside a PAINT (1)
 ; (The host-fit guards are at the end of this file.)
 
@@ -1351,11 +1379,13 @@ TXTMAX          equ     $E595   ; NOT-A-CELL: the text ceiling (= the workspace 
 ; The diskless ceiling is the reference's, $F380 (C-BIOS's HIMEM, which boot
 ; keeps). What still sits between TXTMAX and it is disk-only or boot-only and is
 ; never written on a diskless machine after boot.
+; Evidence: probes/basic/basic_probe_floorcensus.py, probes/basic/basic_probe_wszero.py.
 TXTMAX_NODISK   equ     $F380  ; NOT-A-CELL: the diskless build's text ceiling
 TXTCEIL         equ     $FAFB   ; the text ceiling boot chose: TXTMAX or TXTMAX_NODISK (2 B)
 ; The cassette buffer is the CHANNEL's own record buffer (block + FCH_HDRSZ), as
 ; on the VG-8020: #0's for SAVE / LOAD / MERGE / the file search, #n's for OPEN
 ; "CAS:" AS #n. Set by cas_bufp_set (basic/cload.asm) when a tape transfer starts.
+; Evidence: scratchpad/casbuf_probe.out.
 CAS_BUFP        equ     $F730   ; base of the tape buffer in use (2 B)
 ; The renderers write a one-page window instead of a full buffer. The sub-side
 ; pchar (sub/detok.asm) discards the first DB_SKIP rendered bytes, stores what
@@ -1446,6 +1476,7 @@ ARY_IDXP        equ     $F6EF   ; POINTER to the parsed subscripts
 ; `=...;` / `X...;`; VDP(n)= / BASE(n)= park it before parsing n and v), and an
 ; array element there parks the text cursor in ARY_CUR, so an overlap makes the
 ; tenant loop forever (`DRAW "R=B(1);"`).
+; Evidence: scratchpad/drawarr_mark.out.
 ARY_CUR         equ     $F708   ; the text cursor, parked across the engine call:
                                 ; subrom_call/CALSLT clobbers HL,
                                 ; and the fused ary_parse_call has no caller left
@@ -1486,6 +1517,7 @@ HIMEM           equ     $FC4A   ; highest RAM address BASIC may use (2 bytes)
 ; (62336 vs 56951): CLEAR reads a fixed top, NOT live HIMEM, so the ceiling can be
 ; raised back up to $F380 after lowering it. $F380 is the documented top of
 ; BASIC-usable RAM (below the BIOS work area).
+; Evidence: scratchpad/himdom_probe.py.
 CLR_HIMEM_TOP    equ    $F380   ; 62336: highest address CLEAR accepts
 ; The reserve (interpreter stack + overhead) that must remain between the top of
 ; the program text and the string space below the new ceiling. Derived: the
@@ -1677,6 +1709,7 @@ CONTVALID       equ     $F736   ; 1 = a CONT resume point is valid (1)
 ; Extension-ROM INIT scan scratch (initext.asm). Used once at INIT, under `di`,
 ; dead afterwards. RDSLT clobbers AF/BC/DE, so the slot id and INIT address are
 ; held here across reads rather than in registers.
+; Evidence: scratchpad/copyslow_buffers_plan.md.
 SCAN_PRIM       equ     $EF95   ; BOOT-ONLY: primary slot currently being scanned (1)
 SCAN_SLOT       equ     $EF96   ; BOOT-ONLY: candidate slot id for RDSLT/CALSLT (1)
 SCAN_INIT       equ     $EF97   ; BOOT-ONLY: candidate ROM's INIT entry address (2)
@@ -1765,6 +1798,7 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
 ; Aliased over the tape CSAVE/BSAVE write scratch: CALL FORMAT and a tape
 ; CSAVE/BSAVE are distinct top-level statements that never run at the same instant.
 ; RAM, so visible from main (page-1 resident stub) and the sub-ROM page-1 tenant.
+; Evidence: probes/basic/basic_probe_cassave.py.
 FMT_RESULT      equ     $EFEA ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
 ; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result, for RESUME NEXT
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the same tape
@@ -1859,6 +1893,7 @@ EOC             equ     $0FFF   ; end-of-chain marker we write (Microsoft FAT §
 ; FAT/dir metadata helpers (alloc / link / dir create/update) so a cluster scan or
 ; dir stamp never disturbs FSECTOR_BUF's in-flight data (as disk.asm's
 ; SECTOR_BUF/WBUF split).
+; Evidence: scratchpad/bufaudit.py.
 FSECTOR_BUF     equ     $ED95   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
 ; The word a program reads to find DSKI$'s sector: the MSX idiom
 ; PEEK(&HF351)+256*PEEK(&HF352). It names FWBUF and is written once by the disk
@@ -1898,6 +1933,7 @@ DISKOP_OP       equ     $FCAC   ; main -> tenant: DISKOP_SEL_* primitive selecto
 ; OPEN"CRT:" / "GRP:" / "CAS:"), and the BLOAD / SAVE tenants clear DISKOP_ERR on
 ; the tape path. The 4 bytes are program RAM on a diskless machine, so they take
 ; idle published cells (idle on zerobas and on C-BIOS, zeroed at boot).
+; Evidence: scratchpad/floorcensus_s15_fail.out, scratchpad/wszero_s14g_pubidle.py.
 DISKOP_A        equ     $FC17   ; tenant -> main: the primitive's real A output (LIMPNT, idle),
                                 ; if it has one (read_sector/write_sector's DSKIO
                                 ; error code); reloaded uniformly even where no
@@ -2172,6 +2208,7 @@ VCX_ENVSH       equ     19      ; ENVLPX: envelope shape 0..15 ($10 bit = env mo
 ; restored from VCX_SNAP, skipping the VCX_DONE bytes already queued (X substrings
 ; nest on the stack, so a parse cannot be suspended in the middle; re-parsing is
 ; deterministic).
+; Evidence: probes/bios/play_trace.py.
 VCX_ENVDIRTY    equ     22      ; bit 0: an S or M since the last note; bit 1: an M
 VCX_DONE        equ     23      ; bytes of this PLAY's string already queued, 2 B
 VCX_SNAP        equ     25      ; +13..+19 and +22 at the PLAY's start, 8 B
@@ -2185,6 +2222,7 @@ VCX_ROOM        equ     36      ; free ring bytes left in this window
 ; The two prompt hooks, as the VG-8020 calls them: H.READ once the prompt is
 ; printed, H.MAIN before every line is read. openMSX's tape autorun waits on both.
 ; Unclaimed (a bare RET) on all four machines.
+; Evidence: scratchpad/autorun_cell_probe.out, scratchpad/autorun_order_probe.out.
 H_READ          equ     $FF07   ; prompt printed ("Ok" / ZB)
 H_STKE          equ     $FEDA   ; BASIC reset its stack (MSX2 TH hook list)
 MEMSIZ          equ     $F672   ; MS-BASIC: top of string space = HIMEM - ((MAXF+1)*267 + 2), kept live (heap_cells) (2)
@@ -2211,6 +2249,7 @@ H_NAME          equ     $FDF9   ; NAME handler
 H_KILL          equ     $FDFE   ; KILL handler
 ; field.asm's three verbs; addresses measured on the CF-3300 by un-claiming each
 ; cell and seeing which verb starts answering ERR 5 (consecutive, 5 apart).
+; Evidence: scratchpad/hookid_probe.py.
 H_LSET          equ     $FE21   ; LSET handler
 H_RSET          equ     $FE26   ; RSET handler
 H_FIELD         equ     $FE2B   ; FIELD handler
@@ -2219,6 +2258,7 @@ H_FILE          equ     $FE7B
 ; main ROM enters once per GET / PUT, after its own "File not OPEN" check. Our
 ; contract: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`;
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
+; Evidence: scratchpad/getputhook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT handler
 ; CALL FORMAT's cell (H.FORM in the MSX2 TH hook table; one of the 35 cells the
 ; CF-3300's disk ROM claims, docs/spec-basic-nodisk.md §5.2). Main's do_format
@@ -2277,6 +2317,7 @@ FOPEN_SEL_BLOAD equ     $5A         ; BLOAD from disk (disk.rom hk_dpbload) --
 ; (out DE:HL = the FCB's value; the CF-3300's $FE9E / $FE99). Out: A = the byte,
 ; CF = the end. Claimed only by disk.rom; a diskless machine cannot open a disk
 ; file, so it never enters it.
+; Evidence: scratchpad/s10c_hook_run.out.
 H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin)
 ; The per-byte and per-CLOSE channel cells (the CF-3300 enters $FE85 once a byte
 ; for PRINT#, $FE62 once for CLOSE). Our contract: A = the byte, the live channel
@@ -2316,10 +2357,12 @@ H_ERRO          equ     $FFB1   ; PUBLISHED error hook: called on EVERY
 ; NEWKEY ($FBE5): the published MSX key-matrix work area, 11 rows, ACTIVE LOW
 ; (0 = pressed; C-BIOS seeds it $FF at boot). zkey_hook reads row 6 bit 0 = SHIFT
 ; to fold F1-F5 into F6-F10; C-BIOS does not fold it itself.
+; Evidence: scratchpad/herro2_run.out.
 NEWKEY          equ     $FBE5   ; key matrix snapshot, 11 B (row 6 bit 0 = SHIFT)
 ; INTFLG / BASROM -- published work-area cells ISCNTC reads.
 ; INTFLG is a latch the keyboard interrupt sets, on both machines: 4 = STOP, 3 =
 ; CTRL-STOP, still set ten frames after the release.
+; Evidence: scratchpad/intflg_isr_run6.out.
 INTFLG          equ     $FC9B   ; STOP / CTRL-STOP latch (1)
 OLDKEY          equ     $FBDA   ; the key matrix as of the last scan, 11 B, active low (1)
 PUTPNT          equ     $F3F8   ; the key buffer's put pointer (2)
@@ -2364,6 +2407,7 @@ PLY_PKMODE      equ     $F973           ; QUEBAK+2 (1): pt_put writes (1) or ski
 ;   END   [$FF]  -- one per PLAY per voice, where the voices sync
 ; The servicer writes R13 = the whole vol byte on every envelope note (the envelope
 ; restarts), before R11 / R12.
+; Evidence: scratchpad/psgenv_run.out.
 PK_REST         equ     $20             ; byte 0 of a rest (n = 1)
 PK_NOTE3        equ     $60             ; byte 0 of a note without M (n = 3)
 PK_END          equ     $FF
@@ -2418,6 +2462,7 @@ FCH_CTXSZ       equ     FCH_BLKSZ + 2               ; 267: what MAXFILES charges
 ; buffer (block+9+offset): FIELD writes the descriptor, a read is an ordinary variable
 ; read, and LSET / RSET write through it in place. No side table or read scratch is
 ; needed; only FLD_END remains. (PROVENANCE.md §random-access records)
+; Evidence: scratchpad/clearmax_run.out, scratchpad/fieldram_run.out.
 FLD_END         equ     $F019   ; DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2)
 ; --- Phase 2c slice 2: GET/PUT random-record I/O scratch -------------------
 ; Transient scratch for one GET/PUT statement (one runs at a time, so it is not
@@ -2440,6 +2485,7 @@ GP_FLAGS        equ     $F088   ; DISK-ONLY: bit0 = extend (PUT allocates; GET d
 ; values are evaluated: it is either PU_FDESC (a copy, when the body lies below the
 ; heap -- a program literal -- and cannot move) or an owned temp-stack entry that the GC
 ; keeps current and only the next statement pops. Set by basic/printusing.asm pu_hold_fmt.
+; Evidence: scratchpad/pulong_probe.out.
 PU_FMTD         equ     $F66A   ; -> the format's [len][ptr] descriptor (2)
 PU_FDESC        equ     BUFTX   ; [len][ptr] copy for a format that cannot move (3)
 ; FREE-RAM $F023..$F03C  PU_FMT's tail, given up by D-PULONG (2026-10-14)
@@ -2491,6 +2537,7 @@ FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in
 ; dispatch. The compare is byte-exact and case-sensitive, as on the National_CF-3300
 ; (CLOAD"ABC" does not match a tape file "abc"). The names live in the published
 ; FILNAM / FILNM2 ($F866 / $F871, 11 B each), as on the VG-8020.
+; Evidence: scratchpad/refwork_bload_probe.out.
 CAS_WANT_ON     equ     $F86C   ; FILNAM+6; bit 0: 1 = match CAS_WANT, 0 = next file (bare form); bit 7: CLOAD = want $D3; bit 6: BLOAD = $D0; neither = $EA (1)
 CAS_HDRNAME     equ     $F871   ; 6-char name read from the current tape header (6) -- FILNM2+0
 CAS_HDRID       equ     $F877   ; file-type id byte read from the current header (1) -- FILNM2+6
@@ -2558,6 +2605,8 @@ CSP             equ     $FC8A   ; the pool's allocation frontier, descending (2)
 ; `A%(X)=12345` and `PRINT"[";"OK";"]"` fit exactly where the VG-8020 fits them (never
 ; refuse what the VG-8020 completes), and a PRINT of numeric items is the residual slope.
 ; Gated to the byte by dimedge-acceptance rows eval-p4-* / eval-p5-*. (docs/spec-basic-deepexpr-guard.md §4)
+; Evidence: scratchpad/deepctl_edge_probe.py, scratchpad/flatedge_probe.py, scratchpad/guardattr_probe.py,
+;   scratchpad/stackcorrupt_run.out.
 STK_EVAL_RESERVE equ   113    ; see stk_guard; checked by stackcorrupt's leaf rows
 ; CTL_FRAME_MARGIN: what a FRAME push (ctl_alloc, DEF FN's fn_frame) keeps free, a whole
 ; page so ctl_alloc's one-byte `cp high` is the whole test (sub/deffn.asm has a copy). It
@@ -2565,6 +2614,7 @@ STK_EVAL_RESERVE equ   113    ; see stk_guard; checked by stackcorrupt's leaf ro
 ; guard covers expressions. On a trapped GOSUB / FOR overflow the pool is emptied, as on
 ; the VG-8020 (a RETURN in the handler is `RETURN without GOSUB`), so no frames stand
 ; while the handler evaluates.
+; Evidence: scratchpad/leafdepth_run.out, scratchpad/poolexh_run.out.
 CTL_FRAME_MARGIN equ   256
     IF low CTL_FRAME_MARGIN
                 db      CTL_FRAME_MARGIN_MUST_BE_WHOLE_PAGES
@@ -2583,6 +2633,7 @@ CTL_STACK_MARGIN equ    256    ; ctllim-acceptance is green at this size; a larg
 ; mode, 92 B below the pool top (KEY LIST 84, LIST and FILES 82, CLS 62, NEXT 61, a trap
 ; dispatch 60). The value puts a DIM's edge on the VG-8020's at both parities of FRE(0),
 ; which the reference reads against the live SP; it keeps a margin over the editor's 92.
+; Evidence: scratchpad/dimedge_scan.py, scratchpad/freabs_run.out, scratchpad/lowpoint_probe.py.
 STK_EDGE_RESERVE equ    129
 ; --- STK_ALLOC_RESERVE: an allocation's own stack, under the LIVE SP (D-DEEPEXPR)
 ; STK_EDGE_RESERVE is right at statement level, where SP is within it of the pool top;
@@ -2597,12 +2648,14 @@ STK_EDGE_RESERVE equ    129
 ; depth: K = 1106 + 6 B per nested paren (P = 0 / 5 / 15 / 30: 1106 / 1136 / 1196 /
 ; 1286). Tuned to that absolute edge, so it moves with the machine stack's depth under
 ; the arrays tenant (STKTOP, CALSLT's frame in an expanded slot). (docs/spec-basic-deepexpr-guard.md §4.5)
+; Evidence: scratchpad/AE_dim_bisect.out, scratchpad/autodim_edge_probe.py, scratchpad/deepexpr_run.out.
 STK_ALLOC_RESERVE equ   82
 ; --- STK_STORE_RESERVE: what the LINE STORE leaves (D-DIMRESERVE S3) ----------
 ; Measured to the reference's own edge, which is safe because it is above
 ; STK_EDGE_RESERVE: after lnblank's crf shrink (`CLEAR 300,TXTTAB+1000`, then
 ; `99 REM Z`) the VG-8020 stores `20 REM` + 13 B and refuses + 14. SL_CEIL is STKTOP
 ; (= CTLTOP) less this reserve.
+; Evidence: scratchpad/storeedge_after.out, scratchpad/storeedge_probe.py.
 STK_STORE_RESERVE equ   135
 CTLTOP          equ     $FC8C   ; the pool's TOP = strheap_varceil(), cached (2)
 TSP             equ     $FC8E   ; newest trap SERVICE record; valid iff TRAPSVC != 0 (2)
@@ -2638,6 +2691,7 @@ SL_CEIL         equ     $F71A   ; store_line: the ceiling a store stays below (2
 ; The line editor's block cursor (sub/cursor.asm). The record is live at the prompt
 ; (CSR_ON 1), so it sits in MSX2-only bytes of the MSX1 RS2IQ block (DPPAGE / ACPAGE /
 ; AVCSAV / NORUSE on an MSX2; constant 0 on the VG-8020); EXBRSA stays 0.
+; Evidence: scratchpad/ramfree_e058.py.
 CSR_ADDR        equ     $FAF5   ; VRAM address of the cell the cursor covers (2 B)
 CSR_CHAR        equ     $FAF7   ; the character it covers, put back on removal (1 B)
 CSR_ON          equ     $FAFD   ; 1 while the cursor is shown, else 0 (1 B)
@@ -2672,6 +2726,7 @@ DISKOP_ERR      equ     $FC9A   ; tenant -> main: ERR code of the last DSKIO fai
 ; FNSP is read by the error trap (to unwind FN frames) and by the string GC (which walks
 ; the chain it heads), so it must survive a program load: it sits in the reference's own
 ; PRMSTK cell (the previous definition block of a nested FN call), and FN_FST in PRMLEN.
+; Evidence: scratchpad/wszero_s7_abort_bisect.out.
 FNSP            equ     $F6E4   ; newest FN frame's address, 0 = no FN call live (2)
 FN_FST          equ     $F6E6   ; tenant -> main: 0 = frame saved, 1 = pool full -> ERR 7 (1)
 ; --- D-STRADDLE: the random-record PASS cursor (2026-09-06) -----------------
@@ -2718,6 +2773,7 @@ FOR_STK_END     equ     $F74C   ; retired as a stack; kept only as FN_BASE's anc
 ; `DEF FNB(X)=FNA(X+1)+X` evaluates FNA's actual in the middle of FNB's own parse. They
 ; sit at the BOTTOM, inside FN_CELLS, so the one `ldir` carries them. The price is 8 more
 ; bytes of Z80 stack per nested call.
+; Evidence: scratchpad/ramfree_probe.py.
 FN_BASE         equ     FOR_STK_END     ; $F74C: base of the whole DEF FN frame
 FN_PTR          equ     FN_BASE         ; 2 B: the call cursor, main <-> tenant
 FN_DPTR         equ     FN_BASE + 2     ; 2 B: the definition cursor, tenant-only
@@ -2756,6 +2812,7 @@ FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
 ; above 30); this floor stops zerobas at depth 10 (depth 11 is `Out of memory in 30`).
 ; Moving $F200 cannot close the gap: the save is the whole live parameter prefix, so the
 ; stack cost is O(n^2) in depth. What is pinned from below is b.nest10.
+; Evidence: scratchpad/fnnest4_probe.py.
 FN_STK_FLOOR    equ     $F200   ; NOT-A-CELL
 ; The asserts ship with the allocation: the parameter area must not overrun its ceiling,
 ; and must not cross a page (the 8-bit slot walk would carry).
@@ -2782,6 +2839,7 @@ FN_STK_FLOOR    equ     $F200   ; NOT-A-CELL
 ; DATPTR, the same job; DATALINE sits in DATLIN (the reference keeps the line NUMBER
 ; there, this the line's link field); RESTORE_LINE and DATASTATE sit in ENDFOR / SUBFLG,
 ; the reference's transient FOR and subscript scratch.
+; Evidence: scratchpad/wszero_s7_rich_bisect.out.
 DATASTATE       equ     $FC98   ; 0 = unpositioned (RESTORE), 1 = ready, 2 = exhausted (1 B)
 DATAPTR         equ     $F6C8   ; next unread DATA item (ASCII) in the program (2)
 DATALINE        equ     $F6A3   ; link-field of the line holding DATAPTR (2)
@@ -2806,6 +2864,7 @@ FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokeni
 ; float as the whole DAC with VALTYP 4/8, HL = DAC and A = VALTYP on entry; the RESULT is
 ; read back from DAC per VALTYP. zerobas's own private `VALTYP` ($E0C8) is a different
 ; variable (numeric vs string), hence the _PUB name.
+; Evidence: scratchpad/usrdac_probe.py.
 DAC             equ     FAC     ; published decimal accumulator (FAC lives there)
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
 ; The formatter's output lives in the published FBUFFR, one byte in: the VG-8020 keeps a
@@ -2816,6 +2875,7 @@ VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 dou
 ; (NUMBUF = FOUTBUF); FBUFFR+0 is not written.
 ; The math aliases on FOUTBUF (SQRT_R, HORNER_CNT, HORNER_PTR) move with it -- the
 ; reference also uses FBUFFR as scratch during SIN. (docs/spec-basic-addr29.md)
+; Evidence: scratchpad/fbuffr_probe.py, scratchpad/fbuffr_run.out.
 FBUFFR          equ     $F7C5   ; published: number-conversion buffer (43 B)
 ; PLAY X (docs/spec-basic-audio-play.md §7.12): the MML tenant's SP at the voice-parse
 ; call, so an error exit from any X nesting depth drops the saved source cursors in one
@@ -2834,6 +2894,7 @@ PLY_XSP         equ     $F82A   ; PLAY X: saved SP at pt_voice's call (2)
 ;   * an error, by whatever path it unwinds, touches nothing.
 ; Neither the Z flag (a runtime error's unwind returns with incidental flags) nor a plain
 ; CLEAR in the silent exit works: AUTO's and cassette LOAD/MERGE's nested stores cleared it.
+; Evidence: scratchpad/okstore_probe.py.
 H_CHRG          equ     $FF48   ; published hook CHRGTR calls first (MSX2 TH hook table)
 H_OUTD          equ     $FEE4   ; published hook OUTDO calls first (MSX2 TH hook table)
 PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
@@ -2988,6 +3049,7 @@ DB_CUR          equ     $F5F4   ; detok: the DETOKBUF write cursor, held across 
                                 ; idle outside a LIST/ASCII-SAVE. (2)
 ; --- interrupt trampoline (subrom trampoline slice, docs/spec-basic-subrom-trampoline.md) ----
 ; The sub ROM's $0038 interrupt vector goes through CLPRIM (sub/sub.asm sub_isr); no RAM stub is involved.
+; Evidence: scratchpad/wszero_s7_rich_bisect3.out.
 ZB_HOST         equ     $FD09   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
                                 ; page-0 entry (MSX2 TH ch.5 sec.7: a ROM's own work cell), written by boot_wa before the cartridge scan
 ZB_HOST_SIG     equ     $425A   ; NOT-A-CELL: "ZB", little-endian
@@ -2997,6 +3059,7 @@ GRP_HDR         equ     GRPHED  ; 1 = a CHR$(1) header is pending on the GRP: ch
                                 ; glyph byte-64), or held back by OUTDLP for a non-MSX printer. Cleared by OPEN
                                 ; "GRP:"; sub/grpprt.asm and bios_outdlp keep it. One flag, shared with CHPUT's
                                 ; CNVCHR, as on the VG-8020 and CF-3300 (1 B)
+                                ; Evidence: scratchpad/GRPHDR_run1.out.
 CGPNT           equ     $F91F   ; published: the font's slot (1 B) then address (2 B)
 CLPRIM          equ     $F38C   ; MSX work area: the BIOS's RAM inter-slot call primitive, copied there at boot;
                                 ; page-0 call-backs from the sub ROM into main go through it (14)
@@ -3008,6 +3071,7 @@ SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed 
 ; MSD-first, the nibble convention of arga_pack_fac's FAC-mantissa packing), 7 bytes. It must survive
 ; arbitrary statements between calls, so it cannot reuse transient math scratch. It is the published RNDX+1
 ; (below). Reset to packed(S0) by clear_vars (basic/vars.asm): NEW / CLEAR / RUN and cold boot.
+; Evidence: scratchpad/rndx_probe.py.
 RNDX            equ     $F857   ; published 8 B seed; byte 0 reads 00 (1)
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; --- Math float pack, slice F3 S3a RAM (repack build only) ------------------
@@ -3331,6 +3395,7 @@ SUBROM_IDX_LOADWALK  equ 36     ; lw_tenant (sub/loadwalk.asm): LOAD's line walk
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch reads
 ; SUBSLOT. Kept as a documented address (MSX2 TH work-area map).
+; Evidence: scratchpad/subsig_probe.out.
 EXBRSA          equ     $FAF8
 
 ; --- D-MSGENC: error-message phrase escapes -- RETIRED BY DT-6 ----------------
@@ -3348,6 +3413,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; --- D-WSZERO S11 (2026-10-15): the host-fit guards ---------------------------
 ; Transient cells moved into idle published bytes. Each guest's last byte must stay below its host's next
 ; neighbour; a widening that runs into the reference's next cell fails the build here.
+; Evidence: scratchpad/s11_plan.md.
     IF GFX_DVAL + 2 > $FC9B
                 db      S11_DRAW_CELLS_OVERRAN_TRPTBLS_TAIL
     ENDIF
@@ -3409,6 +3475,7 @@ MSGESC_SUB      equ     6       ; body = this byte alone -> the sub-ROM tenant
 ; draw-phase cells DRAW never touches, + RENUM), the DEF FN shadow slots (statement-only cells with no
 ; expression evaluation in their live range), MULPROD+DIVPAD (the scratch of leaf routines that never nest),
 ; and FBUFFR's idle bytes. Each guard pins a layout fact one of those proofs relies on.
+; Evidence: scratchpad/s12_plan.md.
     IF GFX_POVF < LINEBUF
                 db      S12_BUF_GUESTS_BELOW_BUF
     ENDIF

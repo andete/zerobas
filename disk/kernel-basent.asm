@@ -17,6 +17,7 @@
 ; MSX-DOS, or 'B','D' from a boot loader's fallback). Both keep the date and skip the
 ; DOS boot; skipping stops a boot loader that falls back to $4022 from looping.
 ; Out: HL = the mark (H tells the two apart). Trashes A.
+; Evidence: scratchpad/d06e_trace.out, scratchpad/initstate.out.
 basent_pending:
                 ld      hl, (BASENT_REQ)
                 ld      a, l
@@ -101,6 +102,7 @@ dos_clear_screen:
 ; (black-box probes on the CF-3300), so 60 is inside its 57 .. 64. (The VG-8020's NMS 1200 reads at 56
 ; already: 49 .. 56; one count cannot be both, and the disk ROM follows the CF-3300.) A 16-bit
 ; difference: it wraps after 65536 interrupts, where the window recurs. Keeps HL, DE; trashes F.
+; Evidence: probes/bios/spec/xdent9.asm, scratchpad/XDENT9_cf3300.out.
 dsk_aged:
                 push    hl
                 push    de
@@ -141,6 +143,7 @@ mb_5e10:
 ; BASIC and nothing else: no date question, and AUTOEXEC.BAS does not run again, as on the CF-3300
 ; (MemMan's installer does this on a machine with no mapper).
 ; 'B','B' asks for that plain restart; hk_auto clears it.
+; Evidence: scratchpad/basent_autoexec.out, scratchpad/bootdate_run.out.
 basent_body:
                 di
                 ld      hl, (BASENT_REQ)
@@ -177,6 +180,7 @@ bb_zb:
                 jp      z, SECTOR_BUF + (bt_keep - basent_tramp) ; (the CF-3300 keeps four planted
                 jp      SECTOR_BUF          ; ones across $4022)
 ; basent_tramp -- position-independent: no absolute jumps or calls inside it.
+; Evidence: scratchpad/basent_hooks.out.
 basent_tramp:
                 ld      hl, $FD9A           ; every hook back to RET, as at power-on:
                 ld      de, $FD9B           ; DOS's must not survive into BASIC; the
@@ -186,6 +190,7 @@ basent_tramp:
                 ; and the two $F368 entries DOS pointed at its page-1 bodies (install_dos_env) are BASIC's
                 ; RAM again. A USR routine calling $F368 or $F368+3 after A>BASIC: on the CF-3300 the slots
                 ; come back as they went in, before a DOS session and after one.
+                ; Evidence: scratchpad/f368use_run.out.
                 ld      a, (hl)             ; $C9: the ldir ended with HL = $FFC9, a cell it just filled with $C9
                 ld      (WA_JMPTAB), a
                 ld      (WA_JMPTAB + 3), a
@@ -197,6 +202,7 @@ bt_keep:
                 ; foreign one too, which claims again from what it is handed, so $F380 hands it the power-on
                 ; state and init_gate measures the same N (the CF-3300 reruns no INIT and keeps $DE77 - N: the
                 ; same HIMEM). $F380 - N would make a claimer that subtracts from HIMEM take 2N.
+                ; Evidence: scratchpad/AE_room_dosbasic.out, scratchpad/AE_schemeD.md.
                 ld      hl, $F380
                 ld      (HIMEM), hl
                 ld      sp, $F2EC           ; the SP the BIOS enters INIT with
@@ -212,6 +218,7 @@ basent_tramp_end:
 ; machine wrote; no ROM byte read); own code over our own FAT engine.
 ; A program that cannot fit is refused whole on the CF-3300 -- the $FF marker alone, size 1,
 ; one cluster, no Ctrl-Z (BSAVE's refusal has one) -- then 66.
+; Evidence: scratchpad/savefull_probe.py.
 sav_fits:
                 ld      hl,(PRGEND)
                 ld      de,(TXTTAB)         ; the image starts at TXTTAB
@@ -235,6 +242,7 @@ sav_fits:
 hk_aopen:
                 ei                          ; the hook arrives DI, so the open's directory / FAT reads would run
                                             ; fully masked
+                                            ; Evidence: scratchpad/asavedi_pc_chain2.out.
                 call    fat_mount           ; each status is loaded before its test (`ld` keeps the carry; neither call takes A)
                 ld      a,3                 ; 3: mount / I-O
                 jr      c,hka_st
@@ -265,6 +273,7 @@ hk_agetb:
                 ; the byte comes from channel #0's record -- FCB #0 + block #0, din_peek / din_take, the
                 ; INPUT channel's own reader -- as the CF-3300 reads an ASCII LOAD / MERGE. A Ctrl-Z is
                 ; the end, as din_peek's soft end.
+                ; Evidence: scratchpad/AE_bfiles_kind3.out.
                 call    a0_getb             ; C = the byte, CF = the end
                 sbc     a,a                 ; the status from the carry, not a branch
                 and     1                   ; 1 = EOF, 0 = C holds a byte (only CF is read
@@ -356,6 +365,7 @@ fbs_room:
 ; clears it, MSXDOS.SYS's $50A9 call sets it to 255, and a program may POKE it.
 ;   in   STRSCR+1 = main's cursor at the CALL name (basic/format.asm exc_name)
 ;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR, disk_error)
+; Evidence: scratchpad/callsystem_gate_noseed.out, scratchpad/callsystem_run.out.
 hk_system:
                 ld      hl,(STRSCR+1)
                 ld      de,hsy_name
@@ -381,6 +391,7 @@ hsy_ok:
                 ; The CF-3300 goes by the work-area cell $F346 -- 0 after a data-disk boot, 255
                 ; once MSX-DOS ran; POKE 1 then CALL SYSTEM boots DOS, POKE 0 after a
                 ; DOS boot is Illegal function call.
+                ; Evidence: scratchpad/f346_run.out.
                 ld      a,(DOS_F346)
                 or      a
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call
@@ -395,6 +406,7 @@ hsy_closed:
                 ; CF-3300 has CRTCNT 24 / CNSDFG 0, and after a refused disk BASIC is back without it.
                 ; The 5 above keeps it, as there. Documented work-area cells; the
                 ; row is blanked here because C-BIOS's ERAFNK is not ours to rely on.
+                ; Evidence: scratchpad/callsystem_cells.out.
                 xor     a
                 ld      ($F3DE),a           ; CNSDFG: the key row is hidden
                 ld      a,24
@@ -467,6 +479,7 @@ ig_init:
                 ; and adding NMAX+1 carries iff 0 <= N <= NMAX.
                 ; CLEAN-ROOM: HIMEM ($FC4A, MSX2 TH work area) and the references' published cells,
                 ; read as a black box; own code. HL / DE are free: init reads A only.
+                ; Evidence: scratchpad/AE_claim473_1.out, scratchpad/AE_wasize.md.
                 ld      hl, (HIMEM)
                 ld      de, $F380
                 sbc     hl, de              ; HL = -N-1
@@ -492,6 +505,7 @@ frp_full:                                   ; fat_rand_put's record past any dis
 ; clusters, or answers 1 for extent 255 (docs/bdos/FILES.md R-BF-SEQ3 / R-BF-EXTENT), and
 ; this body extends a chain by one cluster only. The size's byte
 ; 3 is ignored (a 720 KB disk). In: IX = the FCB, FAT_FILESIZE its size. Clobbers A, DE.
+; Evidence: scratchpad/AE_s4wrmode.out.
 swr_r:
                 ld      hl, (FAT_FILESIZE + 1)
                 ld      a, (FAT_FILESIZE)
@@ -509,6 +523,7 @@ swr_r:
 ; raises). Returning into sav_disk_write's loop would write on; after a failed create the write state
 ; is uninitialised (BDOS_WRBUFLEN reads $FFFF), so putbyte would store one byte at SECTOR_BUF+$FFFF and
 ; wrap, and the flush-first putbyte would retry a doomed flush on every byte.
+; Evidence: scratchpad/dfwp_trace.py.
 hkds_run:
                 ld      (DPSAVE_SP),sp      ; the return address into hk_dpsave
                 ; hk_dpsave loads HL = sav_disk_write, the BSAVE entry HL = bsv_open
@@ -526,6 +541,7 @@ hkds_run:
 ; A record that crosses a sector boundary is written in two passes.
 ;   in:  GP_RECNO, GP_FLAGS = 1 (hk_dget), IX = the row
 ;   out: CF = 0 written; CF = 1 disk full / I/O (the code pending in DISKOP_ERR)
+; Evidence: tests/test_rand_straddle.py.
 fat_rand_put:
                 call    frnd_calc           ; GP_SEC, GP_WITHIN, GP_RECLEN, the cursor
                 jr      c, frp_full         ; past any disk: Disk full, nothing touched
@@ -561,6 +577,7 @@ frp_overlay:
                 ; sector once per 512 B the records fill and at CLOSE (docs/spec-diskwcache.md).
                 ; read_sector writes it before any other read, and serves a re-read
                 ; of it (the next PUT / GET in the same sector) from the buffer.
+                ; Evidence: scratchpad/fdcput_cf.out.
                 ld      hl, (GP_PHYS)
                 ld      (RND_HSEC), hl
                 call    rnd_step

@@ -141,6 +141,7 @@ bn_reject:
 ; Four bytes are disposed of before this is reached and so are absent from the table:
 ; `"` and NUL are terminators, `.` is the 8.3 separator, and a leading space is caught by
 ; bn_done's empty-name test. Listing any of them here would turn a terminator into a reject.
+; Evidence: scratchpad/fspecchar_probe.py.
 bn_chk:
                 cp      ' '
                 ret     c                   ; $01..$1F -> CF set by the compare

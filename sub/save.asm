@@ -53,6 +53,7 @@
 ; Each engine is `call`ed rather than jumped to, so sv_fail's `ret` from any
 ; depth inside it lands back here and the DI/return discipline below still runs.
 ; The engines' own `ret` tails reach the same place on success.
+; Evidence: scratchpad/bsave_hook_run.out, scratchpad/bsvfull_probe.py.
 save_tenant:
                 xor     a
                 ld      (DISKOP_ERR),a      ; no DSKIO failure pending

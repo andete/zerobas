@@ -58,6 +58,7 @@ init:
                 ; Evidence: docs/valtyp-coldram-notes.md §2, §3, §6.
                 ; ERRFLG and DOT are inside the cleared area, so no emulator row
                 ; can see those two stores.
+                ; Evidence: probes/basic/basic_probe_stmtpend.py.
                 ld      (FPERR),a
                 ld      hl,0
                 ld      (ERRLIN),hl
@@ -107,12 +108,15 @@ init:
                 ; value ships on both targets. show_title's INITXT takes LINLEN from
                 ; LINL40. Set before the cartridge scan, so a cartridge's own
                 ; INITXT also sees 37 columns.
+                ; Evidence: probes/bios/biosl/b1text.asm, scratchpad/autorun_tokdiag_h2.out,
+                ;   scratchpad/bootkey_run.out.
                 call    boot_wa             ; LINL40 := 37, CLIKSW := 1, CLMLST := 14
                 ; The sub-ROM first: it can sit after a cartridge in slot 1 or 2, so
                 ; a cartridge's INIT (which a game never returns from) would
                 ; otherwise find SUBSLOT_OK 0, and BEEP and the key line of ERAFNK /
                 ; DSPFNK would do nothing. The scan still records a sub-ROM found
                 ; in any other slot.
+                ; Evidence: probes/bios/biosl/b5sound.asm.
                 call    sub_first           ; SCNCNT := 1, then the sub-ROM (subrom-boot.asm)
                 ; The ten function-key defaults, cold boot only (the references keep
                 ; a KEY n,"str" across NEW/RUN/CLEAR). This runs after SUBSLOT_OK is
@@ -120,6 +124,7 @@ init:
                 ; power-on garbage for "present" and CALSLT a garbage slot id. It
                 ; runs before the cartridge scan, as the VG-8020 holds the defaults
                 ; in FNKSTR by then.
+                ; Evidence: probes/bios/spec/xfnk.asm.
                 xor     a
                 ld      (KEYARG),a
                 call    sr_inl0             ; absent sub-ROM: the slots stay clear
@@ -136,6 +141,7 @@ init:
                 ; BASIC. A Disk BASIC handler raises its errors through it.
                 ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
+                ; Evidence: scratchpad/AE_fbkill_err.out.
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
 ie_go:
@@ -168,11 +174,13 @@ ie_go:
                 ; bytes decide ($DC.. vs $E0..). The same test picks the text
                 ; ceiling TXTCEIL: the disk build's TXTMAX if a disk ROM lowered
                 ; HIMEM, otherwise the diskless one.
+                ; Evidence: scratchpad/himem_probe.py.
                 jp      init_ceil           ; (basic/files.asm) -- back at bh_himem
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).
                 ; Evidence: MSX2 Technical Handbook ch. 2; a disk ROM's ^C, measured on the CF-3300.
+                ; Evidence: scratchpad/AE_f37dbufin_fix1.out.
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 bh_himem:
@@ -414,6 +422,7 @@ str_target_parse:
 ;   out: A = the token, HL on it, so every caller's following `cp ','` reads the
 ;        same byte and re-sets its own flags. Does not return when the slot is
 ;        empty: loc_missing owns that exit (ERR 24).
+; Evidence: scratchpad/ngram_sweep.py.
 req_operand:
                 call    skipsp_test
                 jp      z,loc_missing       ; the slot ENDS here -> ERR 24
@@ -479,6 +488,7 @@ exec_stmt:
                 ; es_trap gets the stack exec_stmt called it with), and a latch
                 ; skips the trap test at that boundary (es_bl). A press es_latch
                 ; hands to a STOP trap fires at the next boundary.
+                ; Evidence: scratchpad/trapstmt_run.out.
                 ld      a,(INTFLG)
                 or      a
                 jr      nz,es_bl
@@ -635,6 +645,7 @@ exd_step:
 ; ARYTAB and keeps its own offset correction.)
 ; Nothing undoes the early create: an error raised by the right side leaves the
 ; target standing with its zero value, as on the reference.
+; Evidence: scratchpad/letnew_probe.py, scratchpad/letnew_run.out.
 ex_let:
                 call    var_str_type        ; A=1 if the name carries a `$` suffix
                 or      a
@@ -743,6 +754,7 @@ skip_eq:
 ; --- upcase: fold A to uppercase if it is 'a'..'z' -------------------------
 ; Preserves BC/DE/HL. Entered only by `call`, leaves only by `ret`, emits no data
 ; and no `jr` or `djnz` crosses its boundary, so it is position-independent.
+; Evidence: scratchpad/promote_scout.py.
 upcase:
                 cp      'a'
                 ret     c                   ; below 'a'
@@ -752,6 +764,7 @@ upcase:
                 ret
 
 ; --- skip_spaces: advance HL past 0x20 bytes -------------------------------
+; Evidence: scratchpad/rst_scout.py.
 skip_spaces:
                 ld      a,(hl)
                 cp      ' '
@@ -878,6 +891,7 @@ raise_error:
                 ; An error ends a partial printer line, trapped or not:
                 ; `LPRINT "A[";1/0` puts CR/LF on the printer before the handler's
                 ; own output. A is reloaded below.
+                ; Evidence: scratchpad/lpterrnl_run.out.
                 call    lpt_flush
                 ; A fault inside an FN body must not leave the shadow frame
                 ; standing. Nothing unwinds fn_leave here (the trap path resets SP
@@ -887,6 +901,7 @@ raise_error:
                 ; `X/0` returns normally and fn_leave restores the frame the
                 ; ordinary way. Free of register cost: record_errline clobbers A
                 ; anyway and rerr_msg below reloads it from (ERRFLG).
+                ; Evidence: scratchpad/deffn_knives.py.
                 ld      a,low FN_PAREA
                 ld      (FN_FEND),a
                 ld      (USRC_KEY+1),a      ; drop the USR cache: a probe whose
@@ -1097,6 +1112,7 @@ err_unprintable:
 ; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
 ; then value 0 -> 5. eval_byte_checked + mxf_require_end are the first three stages.
 ; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
+; Evidence: scratchpad/errorarg_run.out.
 ex_error:
                 inc     hl                  ; past the ERROR token
                 call    eval_byte_checked   ; E = 0..255: 13 / 24 / 6 / 5 raised here
@@ -1244,6 +1260,7 @@ cepb_fp:
 ; `call check_expr_errors` (first error wins) and also stores ERRMARK $DD, which
 ; basic/missing.asm's els_tc_common reads.
 ; Evidence: docs/spec-popraise.md.
+; Evidence: scratchpad/popmerge_knives.py, scratchpad/popmerge_probe.py.
 cepb_abort_fp:
                 pop     de                  ; discard the caller's saved key
 cee_abort_fp:
@@ -1275,6 +1292,7 @@ ex_letkw:
                 ; raise directly: routing TIME to ex_time_assign would perform the
                 ; assignment, since HL sits on the TIME token as in the legal bare
                 ; form. stmt_error is a trappable ERR 2.
+                ; Evidence: scratchpad/t6enum_b5.out.
                 ld      a,(hl)
                 ; Evidence: docs/spec-basic-time.md §1.4.
                 call    is_letter           ; CF set = letter, A preserved
@@ -1356,6 +1374,7 @@ exif_truth_ok:
                                             ; PRINT"X"` prints X; `IF 1 GOTO` alone is
                                             ; fine); a bare GOTO statement is still ERR 2
                                             ; Evidence: `IF <expr> GOTO` measured on the VG-8020.
+                                            ; Evidence: scratchpad/ifgoto_run.out.
                 jp      stmt_error
 if_then:
                 rst    $10                ; past THEN
@@ -1508,6 +1527,7 @@ get_vram_arg:
 ; type_mismatch_error and fp_runtime_error both funnel through raise_error.
 ;
 ; Clobbers A. HL (cursor) and DE (the value) survive.
+; Evidence: tests/test_str_fn.py.
 eval_int16_checked:
                 call    eval
                 call    check_expr_errors   ; TMISMATCH -> ERR 13; a deferred

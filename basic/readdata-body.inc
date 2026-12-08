@@ -27,6 +27,7 @@ rov_none:
                 ; after RESUME NEXT the next READ starts over, from RESTORE n's line
                 ; or the top. State 0 is "unpositioned, from RESTORE_LINE"; the error
                 ; itself is raised by the caller. (`ld` keeps A = 0.)
+                ; Evidence: scratchpad/datareset_probe.out.
                 ld      (DATASTATE),a
                 ret
 
@@ -84,6 +85,7 @@ rov_at:
 ; spaces and any opening quote) is what the shared tail pops into DE (RDV_VAL), and
 ; ex_read points the variable there instead of copying the string, as both
 ; references do.
+; Evidence: scratchpad/readflt_run.out.
 rov_str:
                 call    skip_spaces         ; leading spaces are not part of the item
                 ld      de,STRSCR+1         ; DE -> the byte buffer

@@ -44,6 +44,7 @@
 
 ; play_install: point H.TIMI at htimi_guard (BASIC's traps poll). Called once at boot
 ; from init_ext_roms (basic/initext.asm), after the extension-ROM scan. Clobbers A, HL.
+; Evidence: scratchpad/playtrace_run1.out, scratchpad/playtrace_run2.out.
 play_install:
                 ld      a,$C3               ; JP opcode
                 ld      (H_TIMI),a
@@ -71,6 +72,7 @@ play_install:
 ; abort reach here too and were not measured separately). A zero tempo is the
 ; parser's cold-boot sign: the next PLAY re-runs pt_init (sub/playparse.asm), which
 ; seeds the defaults and the rings. Clobbers A.
+; Evidence: scratchpad/playbeepstate_measure.out.
 psv_flush:
                 xor     a
                 ld      (VCBA+VCX_TEMPO),a

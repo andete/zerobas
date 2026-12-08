@@ -93,6 +93,7 @@ c16_gt:
 ; A dividend under 256 takes 8 steps, not 16: its quotient fits in L, so
 ; HL = L<<8 and eight shifts leave HL = quotient, A = remainder exactly as
 ; sixteen would.
+; Evidence: tests/test_div10.py.
 div10:
                 xor     a
                 ld      b,16
@@ -268,11 +269,13 @@ dig15_shr:
                 inc     hl
                 jr      zero_fill           ; tail call: HL = base, B = shift
 ; basic/biosfnk.asm: ERAFNK / DSPFNK.
+; Evidence: scratchpad/basicint_pop.out, tools/pin_plan.py.
                 include "basic/biosfnk.asm"
 ; --- crt_rows / crt_cp: the console's bottom row is CRTCNT + CNSDFG, where
 ; CNSDFG is 0, or $FF (-1) while the key line is shown (as the VG-8020 bounds
 ; it). Computed from the two existing cells so no extra RAM is needed. BASIC
 ; and the sub ROM reach them through the generated resident ABI.
+; Evidence: scratchpad/crtbound_probe.py.
 crt_rows:                                   ; A := CRTCNT + CNSDFG; flags; HL kept
                 push    hl
                 ld      hl,CNSDFG
@@ -427,6 +430,7 @@ arga_dexp_inc:                              ; ARGA's decimal exponent + 1
 ; bytes). This is a resident-ABI entry whose callers include sub-ROM math-pack
 ; tenants quoting the "Clobbers A, B, HL, DE" contract, so BC is saved and
 ; restored rather than widening that contract.
+; Evidence: tools/clone_scout.py, tools/gen_resident_abi.py.
 arga_pack_fac:
                 push    bc                  ; the contract says B is clobbered; this
                 ld      c,7                 ; keeps the promise anyway, and C with it
@@ -623,6 +627,7 @@ fzt_a0:
 ; aligning to the larger dexp would shift a small operand's digits right (losing
 ; low digits) and, on the same-sign path, pack it unnormalised; the VG-8020 returns the other
 ; operand exactly.
+; Evidence: scratchpad/dblnorm3_measure.out.
 fp_add:
                 call    argb_dig_iszero
                 jp      z,round_and_finalize    ; x + 0 = x
@@ -888,6 +893,7 @@ fpk_z:
 ; is still handled.
 ; Scratch: DIVREM+0..7, DIVPAD+0..7, FPD_PB/FPD_SH/FPD_SLOT. The sign goes straight to ARGA
 ; (xor_sign has read it; nothing reads ARGA's sign again before round_and_finalize).
+; Evidence: tests/test_fpdiv_fast.py.
 fp_div:
                 call    argb_dig_iszero
                 jr      nz,fpd_go
@@ -1092,6 +1098,7 @@ domain_convert_core:
                 ; is <= 9999, in every domain and never a wrap, so the answer is the first dexp digits
                 ; (truncated, as dig_to_word) with the sign. Zero, |x| < 1 and dexp >= 5 fall through to
                 ; the full unpack. CVT and WSRC are left alone.
+                ; Evidence: scratchpad/trapcost_trace.out.
                 ld      a,(FAC)
                 and     $7F
                 sub     65                  ; dexp - 1 (zero / |x|<1 wrap high)
@@ -1344,6 +1351,7 @@ wsrc_unpack:
                 ; C holds the nibble mask and the byte is re-read for the low nibble: `and c` is smaller
                 ; and faster than `and $0F`, which more than pays for the second read. Hot loop:
                 ; FOR/NEXT unpacks the loop variable on every iteration. Nothing after the loop reads C.
+                ; Evidence: scratchpad/nextcost_counts.out.
                 ld      a,(de)
                 rrca
                 rrca
@@ -1410,6 +1418,7 @@ widen_int_to:
 ; the capture.
 ; returns ON TOP of a frame sized by FACTYP (int 4 B, single 6 B, double 10 B)
 ; z80flow: stack-effect var
+; Evidence: scratchpad/arithnest_run.out.
 push_lhs_frame:
                 pop     hl                  ; HL = our own return address
                 ld      a,(FACTYP)
@@ -1558,6 +1567,7 @@ arga_dig_iszero:
 ; each combine_* starts with pop_lhs_and_probe, which takes push_lhs_frame's typed
 ; frame off its caller's stack: a data-dependent effect for the caller
 ; z80flow: stack-effect var
+; Evidence: scratchpad/loopprof_host.out, scratchpad/loopprof_host.py, tests/test_intfast.py.
 combine_add:
                 xor     a
                 jr      caddsub_go
@@ -1725,6 +1735,7 @@ combine_div_float:
                 call    argb_dig_iszero     ; a zero divisor is raised here, at once,
                 ld      a,2                 ; with VALTYP 8, as the VG-8020 does;
                                             ; fp_div's own test stays
+                                            ; Evidence: scratchpad/deferr_side_run.out.
                 jp      z,raise_now8
                 jp      fp_div_raise        ; overflow at once (expr.asm)
 

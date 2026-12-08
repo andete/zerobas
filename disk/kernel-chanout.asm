@@ -21,6 +21,7 @@
 ; The clusters live in the FCB, as the CF-3300 keeps them while writing (measured): +26 the first
 ; cluster, +28 the last (the one being filled), +30 its index in the chain; the sector in it is
 ; derived from the random record (dwr_secidx).
+; Evidence: scratchpad/AE_bfiles_fcb.out, scratchpad/s10b_wip_measure.out.
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
 DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
 ; Interrupts are on at entry (`ei`). The driver restores the caller's state around each sector op,
@@ -143,6 +144,7 @@ hfm_zero:                                   ; (hk_asav ends here)
 ; builder (pdfcb) answers Bad file name; `FILES ""` is 56 there and `"Q:"` is 62. The builder's own
 ; rejection stays right for KILL / LOAD / SAVE.
 ; out: FILES_HASPAT 0 (list all) or 1 with DISK_FCB_NAME built.
+; Evidence: probes/disk/disk_probe_filesbare.py.
 hkf_pat:
                 ld      a,(hl)              ; HL = the name in SECTOR_BUF, `"`-closed (fb_fstr)
                 cp      '"'
@@ -180,6 +182,7 @@ hkp_sp          equ     skip_sp
 ; first name under AB, not beside it. Only before the first entry (DISKOP_STATUS still 0); after
 ; each later one df_emit's end-of-row test has left the cursor at column 0 or with room. Sets
 ; DISKOP_STATUS = 1 (at least one entry matched). HL (the entry) survives: df_out preserves it.
+; Evidence: probes/disk/disk_probe_filesnl.py.
 df_first:
                 ld      a,(DISKOP_STATUS)
                 or      a
@@ -244,6 +247,7 @@ hco_byte:
                 ; dout_write at FCB #0's random record, the OUTPUT channel's own writer, as the
                 ; CF-3300 writes SAVE ,A (measured). A failed record write raises from dout_write
                 ; (never returns); its disk-full stamp is dwr_fail's.
+                ; Evidence: scratchpad/AE_bfiles_kind3.out.
                 push    af
                 call    a0_ix
                 pop     af
@@ -277,6 +281,7 @@ hk_chclose_e:
 ; "first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a" (CF-3300). The size field keeps the
 ; file's size (LOF); the random record is LOC: 6 and 0 after OPEN FOR APPEND on a 6 B file, as on
 ; the CF-3300.
+; Evidence: scratchpad/AE_bfiles_u2.out.
 hk_fapp:
                 call    hk_openfind         ; FAT_FIRSTCLUS / FAT_FILESIZE / the entry
                 jr      nc, hfa_found
@@ -497,6 +502,7 @@ dwr_fail:
                 ; stamps the file with the records that fit (measured). The entry comes from FCB #0,
                 ; whose size is the records written. Only for 66; an I/O fault leaves the entry.
                 ; hcc_entry's own failure changes the code: no loop.
+                ; Evidence: scratchpad/savefull_run.out.
                 ld      a, (FCH_ACTIVE)
                 or      a
                 jr      nz, dwf_ch
@@ -560,6 +566,7 @@ hk_chclose:
                 call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
 hcc_stamp:
                 call    hcc_entry           ; the directory entry, once
+                ; Evidence: scratchpad/jr_mapper_disk.py.
                 jr      c, dwr_fail
 hcc_done:
                 call    dout_blk
@@ -648,6 +655,7 @@ root_pos:
 ; The copy goes through P1_BLIT (page 1 = RAM): a plain LDIR would read a DTA in $4000-$7FFF from
 ; this ROM in page 1, not the caller's bytes.
 ; CLEAN-ROOM: our own code and the typed COPY's disk image against the CF-3300's.
+; Evidence: scratchpad/AE_bigcopy32_new.out.
 dta_rec:
                 ld      bc, RECSIZE
 dta_chunk:

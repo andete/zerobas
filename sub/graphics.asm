@@ -216,6 +216,7 @@ gfx_vram_rd:
 ;   The colour-plane byte is HL + GFX_COLOR_OFST. Pure leaf (no ports, no RAM).
 ;   clobbers A/B; preserves DE.
 ; ===========================================================================
+; Evidence: tests/test_graphics.py.
 gfx_calc_addr:
                 ; --- mask = $80 >> (x & 7), by table lookup ---
                 ; The table must not cross a 256-byte page (H is its high byte);
@@ -455,6 +456,7 @@ gpt_g2:
 ;   * otherwise set the bit and write fg = c, preserving bg: the 8-pixel colour
 ;     clash (a later pixel in the group rewrites the shared fg nibble).
 ; ===========================================================================
+; Evidence: scratchpad/drawclash_vram.out.
 gfx_color_rmw:
                 ld      c,a                 ; C = c (plot colour)
                 ld      a,b
@@ -1153,6 +1155,7 @@ gfx_box_stash:
 ; (gfx_mul16r), so the product has no precondition; the reference computes the
 ; same full-width, round-half-up product (docs/circovf-msx1-oracle.md).
 ; ===========================================================================
+; Evidence: scratchpad/g4_circle_fit.py.
 gfx_circle_op:
                 ei                          ; interrupts LIVE for the (possibly long) draw
                 ld      a,(GFX_ARCF)
@@ -1250,6 +1253,7 @@ gco_spoke:
 ; gwp_pos -- IN: HL = u14 (0..16383). OUT: HL = (u14*M)>>14, 0..M-1.
 ; Uses GFX_M. Clobbers A, BC, DE.
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/arcmask_asmsim2.py.
 gwp_pos:
                 ld      de,(GFX_M)
                 call    gfx_mul16u32        ; DE:HL = u14*M (<= 16383*23169 < 2^29)
@@ -1619,6 +1623,7 @@ gcep_plot:
 ; (the reference computes it at full width: docs/circovf-msx1-oracle.md §3;
 ; $8000 verdicts: docs/fixpoint8000-msx1-sweep.md §4.2).
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/circovf_knives.py.
 gfx_circ_scale:
                 call    gfx_abs16           ; HL=|v|, A=sign ($01 pos / $FF neg)
                 push    af
@@ -1876,6 +1881,7 @@ gfx_neg16_de:
 
 ; gfx_pstk_reset -- base = SP - GFX_PAINT_MARGIN, floor = ARYEND + 2, empty,
 ; overflow flag clear. Clobbers A/BC/DE/HL.
+; Evidence: scratchpad/paintmc_probe.py.
 gfx_pstk_reset:
                 ld      hl,0
                 add     hl,sp
@@ -1955,6 +1961,7 @@ gfx_pstk_pop:
 ; The byte is cached rather than derived from SCRMOD at each step site, which
 ; made every SCREEN-2 PAINT about 35% slower.
 ; ---------------------------------------------------------------------------
+; Evidence: tools/check_dead_code.py.
 gfx_paint_pitch:
                 call    gfx_is_mc
                 ld      a,4                 ; MULTICOLOUR: one cell is 4 pixels
@@ -2045,6 +2052,7 @@ gprd_g2:
 ; MULTICOLOUR's per-column scan. A change to the SCREEN-2 meaning of "inside"
 ; must change both.
 ; ---------------------------------------------------------------------------
+; Evidence: tests/test_paintcell.py.
 gfx_paint_inside:
                 call    gfx_paint_passable  ; CF=0 iff a DRAWN==B border; B = colour
                 ret     nc
@@ -2081,6 +2089,7 @@ gfx_paint_passable:
                 ; references do bound, because a cell is its colour and the
                 ; drawn/undrawn distinction does not exist (as in gfx_paint_read).
                 ; A = B is loaded once for both modes (`ld` leaves Zf alone).
+                ; Evidence: scratchpad/ntwall_sep.py.
                 call    gfx_is_mc           ; Zf=1 iff multicolour (clobbers A only)
                 ld      a,(GFX_B)
                 jr      z,gpsb_cmp          ; MC -> the plain DRAWN==B border test
@@ -2310,6 +2319,7 @@ gpp_up_done:
 ; Uses GFX_TX1/GFX_TX2 as gbf_split's inputs: the BOX corner stashes, dead for
 ; the whole of a PAINT. Clobbers everything + GFX_PSCX.
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/vram_fidelity.py.
 gfx_paint_row:
                 call    gfx_is_mc
                 jr      z,gpr_pixels        ; MC: no colour table -> per-pixel
@@ -2674,6 +2684,7 @@ gfx_paint_cell:
 ; numeric rules (scale arithmetic, relative-only angle rotation, persistent
 ; state, GXPOS residue) come from black-box measurement. See sub/PROVENANCE.md.
 ; ===========================================================================
+; Evidence: scratchpad/g6_draw_notes.md.
 gfx_draw_op:
                 ld      (GFX_DSP),sp        ; the error tail restores this
                 ei                          ; interrupts live for the whole draw
@@ -2899,6 +2910,7 @@ gdo_x_have:
 ; read in place, as the VG-8020 reads it: no allocation happens during a DRAW (a substitution only
 ; resolves a variable reference), so no body moves.
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/drawalloc_probe.out, scratchpad/drawbuf_probe.out, scratchpad/drawinplace_before.out.
 gdrw_pushframe:
                 ld      a,(GFX_DFTOP)
                 or      a
@@ -2961,6 +2973,7 @@ gss_end:
 ; A substitution is a variable reference only: a number, `(`, a string literal,
 ; a sign or an empty text is ERR 5 (the resident's eval would accept some).
 ; All of those start below 'A'; a name, upper or lower case, does not.
+; Evidence: scratchpad/drawsub_probe.py.
                 ld      a,(GFX_DEXP)
                 cp      'A'
                 jr      c,gdrw_err5
@@ -3161,6 +3174,7 @@ gdrw_move_rel:
 ; gdrw_move_rel's target arithmetic and the cursor write in gdrw_mv_cursor reads
 ; the raw GFX_DTX/GFX_DTY.
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/drawclamp_char.py.
 gdrw_move_abs:
                 ld      a,(GFX_DFB)
                 or      a
@@ -3198,6 +3212,7 @@ gdrw_mv_cursor:
 ; so clamp-then-compare agrees with compare-then-clamp, ties included.
 ; gfx_bres_init only reads these four cells, so rasterisation leaves them intact.
 ; ---------------------------------------------------------------------------
+; Evidence: scratchpad/drawclamp_wa2.py.
 gdrw_gxpos:
                 ld      hl,(GFX_Y2)         ; the CLAMPED target y
                 ld      de,(GFX_Y1)         ; the CLAMPED start y
@@ -3417,6 +3432,7 @@ gdrw_at_none:
 ; from black-box measurement. No disassembly.
 
 ; --- gvw_body / gvr_body: move B bytes between VRAM (HL) and RAM (DE) -------
+; Evidence: scratchpad/g7_sprite_notes.md.
 gvw_body:
                 ld      a,(de)
                 ld      c,a
@@ -3610,6 +3626,7 @@ gsat_err5:
 ; C-BIOS CHGMOD does the same except that it also zeroes x. The resident
 ; brackets its CHGMOD with these two: snapshot the 32 x bytes into GFX_VBUF,
 ; then put them back.
+; Evidence: scratchpad/g7_chgmod_init.py.
 gfx_spr_xsave:
                 ld      hl,GFX_SATR_BASE+1  ; the x byte of plane 0
                 ld      de,GFX_VBUF

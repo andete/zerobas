@@ -109,6 +109,7 @@ kwtable:
                 ; stores $89 then the space, also after THEN); two spaces, `GO SUB` and a bare `GO` are
                 ; Syntax errors there. Must stay after "GOTO" so LIST's linear scan (detok_kw) finds
                 ; GOTO's own name first.
+                ; Evidence: probes/basic/spec/kgosub.py.
                 db      5,"GO TO",1,GOTO_TOKEN
                 db      5,"GOSUB",1,GOSUB_TOKEN
                 db      6,"RETURN",1,RETURN_TOKEN
@@ -332,6 +333,7 @@ kwtable:
                 ; free. The greedy match is what the VG-8020 does: `A=TIMES` crunches to TIME + verbatim
                 ; "S", `A=TIME$` to TIME + "$", `A=ATIME` to "A" + TIME; only a plain `TI` stays a
                 ; variable.
+                ; Evidence: probes/basic/basic_probe_time.py.
                 db      4,"TIME",1,TIME_TOKEN                   ; $CB (factor AND lvalue)
                 ; --- RESUME ---------------------------------------------------
                 ; docs/spec-basic-error-handling-s2b-packet.md §2. Single-byte statement token ($A7),
@@ -366,10 +368,12 @@ kwtable:
                 ; --- PAINT ----------------------------------------------------
                 ; docs/spec-basic-graphics-g5.md §7. PAINT is a new single-byte statement token
                 ; (sysvars.inc PAINT_TOKEN=$BF), black-box crunch-pinned. No prefix collision.
+                ; Evidence: scratchpad/g5_paint_notes.md.
                 db      5,"PAINT",1,PAINT_TOKEN                  ; $BF
                 ; --- DRAW -----------------------------------------------------
                 ; docs/spec-basic-graphics-g6.md §3. DRAW is a new single-byte statement token
                 ; (sysvars.inc DRAW_TOKEN=$BE), black-box crunch-pinned. No prefix collision.
+                ; Evidence: scratchpad/g6_draw_notes.md.
     IF G6_RESIDENT
                 db      4,"DRAW",1,DRAW_TOKEN                    ; $BE
     ENDIF

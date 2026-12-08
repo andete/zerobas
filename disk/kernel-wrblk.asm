@@ -101,6 +101,7 @@ wrblk_rs_ok:
                 ; Byte transfer: start = RR * RS, budget = (HL * RS) & $FFFF, one sector a step. WRBLK_REC holds the
                 ; 24-bit byte offset, WRBLK_CNT the bytes still to write. RS = 1 (MSX-DOS1's ordinary block-I/O idiom) takes
                 ; one cluster for 256 bytes, as the CF-3300. Nothing here touches WBUF before the loop.
+                ; Evidence: probes/disk/disk_probe_wrblk_alt.py.
                 ld      de, (WRBLK_RS)
 ; HL := (HL * DE) & $FFFF, MSB-first shift-and-add: the byte budget. Trashes A, BC, DE.
                 ld      b, h
@@ -159,6 +160,7 @@ wrblk_room:
                 pop     bc
                 bit     1, b
                 call    nz, dbuf_flush      ; a whole sector is written in the call, as the CF-3300
+                ; Evidence: scratchpad/AE_fdcseq_xgs1.out.
                 jr      c, wrblk_ioerr
                 ld      hl, (WRBLK_REC)
                 add     hl, bc
@@ -212,6 +214,7 @@ wzp_keep:
 wzp_dirupdate:
                 ; Update the FCB, not the directory entry: FCLOSE writes the entry from the FCB (cr_dir). The CF-3300 sets
                 ; the FCB's size here and leaves the entry to FCLOSE, as the record path does.
+                ; Evidence: scratchpad/dosl_d7_trunc_ours.out, scratchpad/dosl_d7_trunc_stock.out.
                 call    wrblk_fcb_keep
                 xor     a
                 jr      wrblk_fin_req       ; A = 0; HL reloaded at wrblk_fin_req
@@ -227,6 +230,7 @@ wrblk_finish:                              ; shared tail: dispatcher-flag rule, 
 ; by sector would leave claimed clusters in the FAT with no entry pointing at them.
 ; in: WRBLK_REC (the 24-bit offset), WRBLK_CNT (bytes, > 0), FAT_FIRSTCLUS, the image mounted (wrblk_fcbstate).
 ; out: CF = it does not fit. Clobbers AF, BC, DE, HL.
+; Evidence: scratchpad/AE_g8_twice.out, scratchpad/AE_g8_wrblk_img.out.
 wrblk_fits:
                 ld      hl, (WRBLK_REC)
                 ld      de, (WRBLK_CNT)
@@ -373,7 +377,8 @@ wroe_have_new:
                 call    fat_open_at         ; FAT_CURCLUS := HL, FAT_CLUSSEC := 0
 wroe_have_valid:
                 ; The sector is computed and read by the shared body (basic/fat-prim-body.inc frs_sector: firstData + (cluster-2) *
-                ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build), entered at its top: the cluster is
+                ; secPerClus + clussec; SECTOR_BUF and FAT_DBUF are one address in the disk build,
+                ; scratchpad/diskcarve_dupspan.out), entered at its top: the cluster is
                 ; valid and FAT_CLUSSEC < FAT_SECPERCLUS here. wroe_read reads only when the pass leaves some of the
                 ; sector's bytes unwritten.
 ; wroe_read: the last step of wrblk_read_or_extend_sector. A whole-sector write skips its pre-read: when the pass
@@ -404,6 +409,7 @@ frs_inc:
 
 ; wmr_core: DE:HL := RR (ix+33..35) x RS (WRBLK_RS), mod 2^32, in registers (DE:HL the accumulator, BC = RS):
 ; shift-and-add over RR's 24 bits, most significant first. Trashes A, BC.
+; Evidence: tests/test_wrblk_fsize.py.
 wmr_core:
                 ld      bc, (WRBLK_RS)
                 ld      hl, 0
@@ -442,6 +448,7 @@ wmr_next:
 ; record RR back into the DTA, RR is put back and WRRND's success tail runs. R0 >= RR: plain wrrnd_body.
 ; A failure keeps WRBLK's A (1 full, 2 I/O); the DTA is restored either way.
 ;   in  DE = the kernel's FCB copy
+; Evidence: probes/disk/wrzer.asm, scratchpad/wrzer_stock3.out.
 wrzer_body:
                 call    fcb_ix              ; IX = the FCB, its drive selected
                 ld      l, (ix+16)
@@ -514,6 +521,7 @@ wz_done:                                    ; A = 0, or WRBLK's failure
 ; matched: A = $FF; an I/O error: 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
 ; visited again. The built name lives in a 12-byte stack frame (fat_find overwrites FAT_DBUF; FAT_MBUF holds the FAT
 ; cache): at SP+4 inside the loop. Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
+; Evidence: probes/disk/dosl/d5rendel.asm, scratchpad/dosl_d5_1.out.
 fren_wild:
                 call    fcb_ix              ; IX = the FCB, its drive selected
                 call    fat_mount

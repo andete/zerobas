@@ -64,6 +64,7 @@ tpd_set:
 ; `INTERVAL ON`: `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1;
 ; `INTERVAL ON:GOTO 50` / `:REM` -> 0, that statement being the one. es_trap
 ; counts it down.
+; Evidence: scratchpad/traplatchwhen_run.out.
 trap_pend_late:
                 ld      a,2
                 jr      tpd_set
@@ -78,6 +79,7 @@ trap_pend_late:
 ; outside [FRETOP,C) alone; MID$ copies such a body out before writing
 ; (sub/strheap.asm sh_mid_store); an edit, NEW or LOAD clears the variables, so
 ; none can dangle.
+; Evidence: probes/basic/basic_probe_readref.py.
 tgt_store_ref:
                 ld      hl,RVDESC
                 ld      a,(STRSCR)
@@ -211,6 +213,7 @@ ep_live:
                 ; (the reference answers `< 1 >`). `cp ZTS_ON` excludes
                 ; SERVICING (3) and both unsampled states. The counter keeps
                 ; the rhythm regardless.
+                ; Evidence: scratchpad/stoprelatch_probe.py, scratchpad/stoptap_probe.py.
                 ld      a,(NEWKEY+7)
                 and     $10                 ; STOP
                 ld      d,a
@@ -415,6 +418,7 @@ ss_off:
                 ; -- the VG-8020 answers `< 1 >`, because rp_break must re-read the
                 ; level against a shadow that is still set. PENDING is still
                 ; dropped, which is what OFF is for.
+                ; Evidence: scratchpad/ctrlstop_probe.py.
                 ld      a,b
                 and     ZTS_SHADOW          ; OFF: state 0, PENDING cleared,
                 ld      (hl),a              ; the device edge shadow KEPT
@@ -569,4 +573,4 @@ trap_return_check:
                 jp      trap_pend           ; yes -> fire again at the next boundary
                 ; No grace after RETURN, as on the VG-8020: a handler that outlasts
                 ; a frame under ON INTERVAL=1 livelocks both.
-
+                ; Evidence: scratchpad/trapstmt_slow.out.

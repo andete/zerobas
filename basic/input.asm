@@ -46,6 +46,7 @@ input_console:
                 ; The separator is checked BEFORE the prompt is shown: a `,` after the
                 ; literal is a Syntax error (INPUT and LINE INPUT alike), with nothing
                 ; printed first.
+                ; Evidence: scratchpad/inputcomma_measure.out.
                 push    hl                  ; the literal's first char
 inpc_pscan:
                 ld      a,(hl)
@@ -151,6 +152,7 @@ inpc_redo3:
 ; (inpc_synpop = ex_let_err: its equ is in basic/aliases-early.inc)
 
 ; --- LINE INPUT: the whole typed line into one string variable -------------
+; Evidence: scratchpad/crossreg_probe.py.
 inpc_line:
                 call    req_letter          ; an INPUT target must be a name
                 call    str_target_parse    ; string-var target: type-check, parse, raise;
@@ -215,6 +217,7 @@ inp_readline:
 ; waited on: STOP again -> return A = 4 with INTFLG 0, CTRL-STOP -> the break. Any
 ; other value is returned as read. Interrupts are left ENABLED: the wait needs the
 ; keyboard interrupt.
+; Evidence: scratchpad/stopinput_a.out.
 isc_slow:
                 cp      3
                 jr      z,isc_brk
@@ -231,6 +234,7 @@ isc_slow:
 ; the first repeat 36 frames after the press and then every 3).
 ; Out: A = 4 -> resumed by STOP, INTFLG 0; A = 3 -> CTRL-STOP, INTFLG left 3 for the
 ; caller's break. Interrupts left ENABLED (the wait needs the keyboard interrupt).
+; Evidence: scratchpad/framelog_key.out.
 stop_pause:
                 ei
                 xor     a
@@ -322,6 +326,7 @@ din_call:
     IF BASICINT_PINS
 ; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
 ; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.
+; Evidence: tools/pin_plan.py.
 eval_addr:
                 call    eval
                 push    hl
@@ -359,6 +364,7 @@ lgb_eof:
 ; and `&H1G` are ?Redo, while an empty field, `+`, `-` and `.` are 0 and `1 2` is 12.
 ; out: CF clear = a number: SH_LEN = 0 and DE = the int16, or SH_LEN = FACTYP
 ;      (4/8) with the value in FAC. CF set = ?Redo. Clobbers A,BC,DE,HL,IX.
+; Evidence: scratchpad/inpnum_run.out, scratchpad/inpnum_run2.out.
 inp_num:
                 call    inp_val             ; A = ERR, HL = the end, DE = the int,
                 scf                         ; C = the type (0 = the int; 4/8 = FAC)
@@ -421,6 +427,7 @@ inu_got:
 ; the VG-8020.
 ; inp_strread: one STRING INPUT # field -> STRSCR; CF = the end of the file. A field
 ; is ni_stritem (basic/files.asm) for every device.
+; Evidence: scratchpad/AE_casnum.out.
 inp_strread:
                 ld      a,(FCH_RDMODE)
                 or      a

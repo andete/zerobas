@@ -185,6 +185,7 @@ wrblk_off24:
                 ret
 ; ram_p1bits -- A = the RAM's subslot in page-1 position (bits 3-2): page 3's, where the stack lives
 ; (set_ramad's rule), from the expander of page 3's primary.
+; Evidence: scratchpad/AE_dc_padwatch.out.
 ram_p1bits:
                 ld      a, ($FFFF)
                 cpl
@@ -211,6 +212,7 @@ ram_p1bits:
 ; Where each piece of the page-3 slot bridges lands in RAM. All here, above every
 ; use: pasmo 0.5.3 assembles a use of a label-derived equ above its own line as 0
 ; (tools/check_alias_order.py).
+; Evidence: probes/disk/p1vec.asm.
 BR_MAININ       equ     INT_H_HIRAM + (br_mainin_tmpl - int_h_hiram_tmpl)
 BR_P0IN         equ     INT_H_HIRAM + (br_p0in_tmpl - int_h_hiram_tmpl)
 BR_BACK         equ     INT_H_HIRAM + (br_back_tmpl - int_h_hiram_tmpl)

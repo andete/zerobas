@@ -83,6 +83,7 @@ load_handoff:
                 ; and end the line silently. The cursor rides the STACK across the
                 ; call, not FN_RESUME: the loaded code may use RAM that is our
                 ; workspace but free on the reference.
+                ; Evidence: scratchpad/colon_probe.py.
                 ld      hl,(FN_RESUME)
                 push    hl                  ; the statement cursor, kept on the stack
                 ld      hl,(EXECPTR)

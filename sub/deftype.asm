@@ -21,6 +21,7 @@
 ;
 ; Clean-room: this is our own code, relocated. No disassembly.
 
+; Evidence: scratchpad/g6_carve_scout.py.
 deftype_tenant:
                 ld      hl,(DEFT_PTR)       ; the resident's token cursor
                 xor     a

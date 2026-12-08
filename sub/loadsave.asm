@@ -546,6 +546,7 @@ ls_skipsp:
 ; cas_sel -- A = 0 (1200) / 1 (2400) -> the 5-byte cassette set (LOW, HIGH, HEADER) into
 ; the active slots at $F406, as both references do for SCREEN ,,,n and CSAVE ,n. The tables
 ; are seeded at boot. HL kept; A, F, BC, DE clobbered.
+; Evidence: scratchpad/cstables.out.
 cas_sel:
                 push    hl
                 ld      hl,CS240_LOW
@@ -652,6 +653,7 @@ ls_pcr_bload:
                 ; as BSAVE's is on tape; the `,S` VRAM flag is disk-only. So the device is asked
                 ; first: the tape (CAS:, or a bare name with no disk) parses `S` as the offset,
                 ; anything else keeps the flag.
+                ; Evidence: scratchpad/blds_diag.out.
                 push    hl
                 ld      hl,(BL_PTR)         ; the staged name
                 call    ls_fname_cas        ; Z = the tape (DE, A, IX clobbered)
@@ -737,6 +739,7 @@ ls_disk_error:                              ; main's `jp disk_error`: a continua
 ; name is `Bad file name` (56) on the CF-3300 for RUN, LOAD, SAVE (and ,A) and BSAVE, before
 ; any disk work and even when a file matches. KILL, NAME, FILES and COPY take wildcards and
 ; call pdfcb_resume directly.
+; Evidence: scratchpad/wildload_snap_cf.out, scratchpad/wildsave_snap_cf.out.
 ls_fcb:
                 ld      ix,p0_pdfcb_resume
                 call    p1cb

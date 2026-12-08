@@ -92,6 +92,7 @@
 ; The cursor crosses in FN_RESUME, not in HL, and every call-back reads it and
 ; writes it back, so any `push hl`/`pop hl` guarding it stays LOCAL to a call-back:
 ; a push that straddles a calbak would straddle a CALSLT.
+; Evidence: scratchpad/fieldram_run.out, scratchpad/flddesc_run.out.
 ex_field:
                 inc     hl                  ; past the FIELD token
                 ld      (FN_RESUME),hl      ; the handler's cursor
@@ -352,6 +353,7 @@ for_alloc:
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
 ; boundaries; HL and B come back intact; a read failure raises ERR 19 (Device I/O
 ; error). BC/DE/HL are kept here because TAPIN clobbers C.
+; Evidence: scratchpad/basicint_tape_probe.py.
                 ds      $72D4 - $, $00
 basicint_taprd:
                 push    bc
@@ -377,6 +379,7 @@ se_pending:
 ; Pin $72E9: the reference's tape start -- motor on, lock onto the next block's
 ; leader, as TAPION. Demonia calls it with HL=$A000 and DE=$A600 and then steps HL
 ; itself, so they are kept. Ctrl-STOP while it waits raises ERR 19 on the VG-8020.
+; Evidence: scratchpad/basicint_tape_probe.out.
                 ds      $72E9 - $, $00
 basicint_tapst:
                 push    bc
@@ -495,6 +498,7 @@ lrset_common:
 ; resets SP, dropping BLOAD,R's frames). The program is RELINKED first, like every
 ; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
 ; link was garbled. The `jr` above bridges the pin.
+; Evidence: scratchpad/basicint_pins.out, scratchpad/basicint_probe.out.
                 ds      $73AC - $, $00
 basicint_run:
                 ld      hl,(VARTAB)
@@ -517,6 +521,7 @@ run_kw:         db      "RUN",0
     IF BASICINT_PINS
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
+; Evidence: scratchpad/basicint_73e5_probe.py.
                 ds      $73E5 - $, $00
 basicint_73e5:
                 jp      basicint_play       ; basic/missing.asm: call PLAY's body, return

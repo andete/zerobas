@@ -98,6 +98,7 @@
 ; cas_ascii_save (SAVE"CAS:") and oo_dev_cas (OPEN"CAS:" FOR OUTPUT). The loops are
 ; tight so the inter-byte gaps are uniform.
 ;   out: CF set = a TAPOON/TAPOUT error (caller aborts).
+; Evidence: scratchpad/errkeep2_probe.py.
 cas_write_ea_header:
                 ld      a,$FF               ; non-zero -> long leader (new file)
                 call    TAPOON
@@ -209,6 +210,7 @@ sv_tenant:
 ; Entered only by label (`jp` / `jp cc` from files.asm and the channel checks),
 ; with no `jr` across its edges; sited after sv_tenant's `jp` so nothing falls
 ; into it.
+; Evidence: tools/pin_plan.py.
 oo_fail_bfn:                                ; OPEN's bad-file-number reject (ERR 52)
 err_badfnum_raise:                          ; PRINT#/INPUT# the wrong way (52)
                 ld      a,52

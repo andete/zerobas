@@ -198,6 +198,7 @@ dt_laddr:
 ; pointer+3, past the line's link word. A program saved after it ran carries this
 ; form; LIST prints the line number, as the VG-8020 does, not the pointer.
 ; DE = the pointer, HL past the operand (read above, shared with dt_word).
+; Evidence: scratchpad/listlptr_probe.py.
                 ex      de,hl
                 inc     hl
                 inc     hl
@@ -251,6 +252,7 @@ dt_ho_end:
 ; single in fixed form with no '.', none in E form (`1.5D20` lists `1.5E+20`).
 ; Pure over the token (re-runnable for DETOKBUF's windows); digits are unpacked into
 ; TKDIG (idle during LIST).
+; Evidence: scratchpad/listflt_probe.out.
 dt_float:
                 inc     hl
                 ld      c,(hl)              ; C = exponent byte
@@ -574,6 +576,7 @@ detok_kw:
                 ; none) and kw_bkt = where entry 16*k starts. Jump to the bucket and skip
                 ; ord MOD 16 entries. Finds the same entry a walk would: the first
                 ; tlen==1 entry with this token.
+                ; Evidence: scratchpad/asave_pc3.out.
                 sub     $80
                 jr      c,dk_nokw           ; below $80: no keyword token
                 ld      e,a

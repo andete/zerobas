@@ -178,6 +178,7 @@ flo_fx_b_zloop:
 ; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
 ; loop and the exit are here, the entry is at the low region's end (main.asm).
 ; Keeps heap_cells' contract: clobbers A, B, C, H, L.
+; Evidence: scratchpad/AE_bfiles_tab.out.
 ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
                 ld      b,a                 ; B = MAXF + 1 entries (#0 included)
                 add     a,a
@@ -257,6 +258,7 @@ neg_de:
 ; (oracle capture, spec §10.3). A thin wrapper over float-arith.asm's domain_convert_core
 ; in its ADDRESS-domain mode: the checked callers (fac_to_int_addr for POKE/VPOKE/HEX$)
 ; turn its CF out-of-domain signal into an error; this one ignores it.
+; Evidence: tests/test_float.py.
 flt_to_int16:
                 ld      a,1
                 ld      (CVT_MODE),a
@@ -274,3 +276,4 @@ flt_to_int16:
 ; basic/aliases-early.inc): byte-identical and position-independent
 ; (tools/dupspan_indep.py); check_tenant_closure.py gates reaching it from a tenant whose
 ; mapping switches the target page out.
+; Evidence: scratchpad/crossreg_probe.py.

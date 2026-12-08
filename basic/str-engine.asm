@@ -59,6 +59,7 @@ ixsp_unwind:                                ; expr.asm's evsp_close jumps here a
 ; first and on a refusal publishes only STR_EMPTY / DE = 0. This raw entry serves the
 ; statement-time users: MID$()= and mid_own, INPUT's inp_val, ctl_reset,
 ; fch_ctx_addr's statement callers.
+; Evidence: tools/pin_plan.py.
 sh_go:
                 push    bc                  ; blk+6
                 push    de                  ; blk+4
@@ -154,6 +155,7 @@ dit_no:
 ; A RHS whose bytes lie in the program text is stored by reference (costs no string
 ; space, as on the VG-8020; same mechanism as tgt_store_ref). Anything else is
 ; copied by str_set_at below.
+; Evidence: probes/basic/basic_probe_litref.py.
 let_ref:
                 inc     hl
                 inc     hl
@@ -209,6 +211,7 @@ alr_no:
 ;   out: NZ -- a disk is present: the caller's disk arm (HL unchanged);
 ;        Z  -- no disk, a device-less name: the caller's CASSETTE arm;
 ;        a name with a `:` anywhere (no disk) RAISES 56 and does not return.
+; Evidence: probes/basic/basic_probe_nodiskverbs.py.
 nodisk_dev:
                 call    diskslot_test
                 ret     nz
@@ -276,6 +279,7 @@ str_heap_oom_error:
 ; whatever the reference last evaluated (8 after `/`, SQR / LOG and (-x)^frac; 3 after
 ; ASC(""); 2 after `\` and 0^-1). The entries above set it first: raise_now8
 ; (E = 8) and raise_now_t (E = the type).
+; Evidence: scratchpad/herro_run2.out.
 raise_now8:
                 ld      e,8                 ; the double the reference leaves
 raise_now_t:
@@ -368,6 +372,7 @@ strscr_desc:
 ; Entered with HL on the opening quote; advances HL past the closing quote.
 ; str_eval_one (strvar.asm) reaches it by jp; joins str_eval_ok on success.
 ; Clobbers A,B,DE,HL.
+; Evidence: scratchpad/deepexpr_run.out.
 str_eval_lit:
                 inc     hl                  ; past the opening quote; HL = literal[0]
                 push    hl                  ; save the literal start
@@ -514,6 +519,7 @@ str_snapshot_keep:
                 ; sub-ROM crossing: a range test against [TEMPPOOL, TEMPBASE) (as
                 ; sub/strheap.asm sh_hl_is_temp). Out as op 16's as-is arm: HL = the
                 ; source (= STRPTR, republished), A = 0, Z set.
+                ; Evidence: scratchpad/concatlit_trace.out.
                 ld      hl,(STRPTR)
                 ld      de,TEMPPOOL
                 or      a
@@ -619,6 +625,7 @@ sct_go:
                                             ; be a temp modified in place, never a var
                                             ; slot; an op1 that is already a temp is
                                             ; owned by this expression alone and is R.
+                                            ; Evidence: scratchpad/tempst_probe.py.
                 ex      (sp),hl             ; [R]; HL = cursor (@ '+')
 sct_loop:
                 rst    $10                ; past the '+'
@@ -667,6 +674,7 @@ sct_err2:
                 ;     `PRINT "AB"+5` raises without leaking `AB`;
                 ;   * return CF=1 with R (the partial result) as the value, so the
                 ;     driver never re-drives.
+                ; Evidence: scratchpad/cattrail_probe.py.
                 ld      a,(hl)              ; decline left HL at the operand start
                 or      a
                 jr      z,se2_miss          ; `A$+` at end of line
@@ -835,6 +843,7 @@ asc_empty:
 ; that is not 0/1 (`PRINT &B12` prints 1 and 2), a bare `&B` is 0, and a
 ; seventeenth significant digit is Overflow. `&` + anything else takes the
 ; existing path.
+; Evidence: scratchpad/ampb_run2.out.
 evnl_amp:
                 ld      a,(ix+1)
                 cp      'B'                 ; (the crunch uppercases `&b`)
@@ -920,6 +929,7 @@ sas_decline:
                 ; Correct only while str_arg_snap has exactly one caller
                 ; (str_arg_open). A decline is observable: the caller retries the
                 ; operand numerically (`LEFT$(5,2)` -> ERR 13).
+                ; Evidence: scratchpad/argopen_knives.py.
                 pop     af                  ; discard str_arg_snap's return address
                 pop     af                  ; ...and str_arg_open's
                 or      a                   ; = str_eval_no inlined: declines out of
@@ -989,6 +999,7 @@ str_fn_str:
                 push    hl                  ; guard cursor                       [CURSOR]
                 ; An integer argument is formatted with pu_fmt_int; a float takes
                 ; the flt_fmt arm below.
+                ; Evidence: scratchpad/strflt_probe.py.
                 call    factyp_is2         ; dispatch after eval, as print.asm's exp_num
                 jr      nz,sfs_float
                 ld      a,d                 ; C = leading-space count: CF = n's sign,
@@ -1082,6 +1093,7 @@ str_arg_open:
                 jr      nz,sao_empty
                 rst     $10                 ; past '(' and any spaces (both references); A = the byte.
                                             ; Empty first arg -> deferred syntax error
+                                            ; Evidence: scratchpad/argspace_run.out.
                 cp      ')'
                 ret     z                   ; Z from an equal cp => CF clear: malformed
                 cp      ','
@@ -1145,6 +1157,7 @@ str_fn_right:
 ; to the evaluator, so a helper's return address (or a selector flag parked on the
 ; stack) would be left under it. This span starts after both sites' own `push hl`
 ; and has no exit, so a call is exact.
+; Evidence: scratchpad/ngram_sweep.py.
 str_lr_count:
                 ld      (STRPTR),bc         ; STRPTR = temp (eval may have moved it)
                 ld      a,(bc)              ; A = templen (returned on both paths)
@@ -1229,6 +1242,7 @@ sfm_reject2:
 ; A$ and B$ are [len:1][ptr:2] descriptors. The write target is A$'s current body
 ; (dereferenced from MIDS_DEST, +n-1 for the 1-based position); the overwrite is in
 ; place inside A$'s own heap body, so no realloc is needed.
+; Evidence: scratchpad/midextra_run.out.
 ex_mid_stmt:                                ; HL on the selector byte, from ex_ff_stmt
                 ld      a,(hl)
                 cp      MIDD_TOKEN          ; must be MID$ ($83); any other $FF here is
@@ -1566,6 +1580,7 @@ sfg_str2_empty:
                 ; error, but a missing `)` still wins: `STRING$(2,""` is 2 there,
                 ; `STRING$(2,"")` and `STRING$(2,"")X` are 5. So the `)` is tested
                 ; first, as sfg_close does, and FPERR 3 deferred.
+                ; Evidence: scratchpad/stringempty_run.out.
                 pop     hl                  ; HL = cursor (restored)
                 call    skip_spaces         ; as sfg_close
                 cp      ')'
@@ -1890,6 +1905,7 @@ ers_mismatch:
 ; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
 ; ROM): Illegal function call, before any argument is read.
 ex_dsko:
+                ; Evidence: scratchpad/AE_sliceB_hooks.out.
                 call    zb_chrgtr
                 call    H_DSKO
                 jp      gb_illegal
@@ -1903,6 +1919,7 @@ ex_dsko:
 ; The extra return address costs nothing on the failing path: stmt_error never
 ; returns and both its arms reset SP. On success the `inc hl` is inside the
 ; helper, so the comma is consumed exactly once.
+; Evidence: scratchpad/reqcomma_probe.py.
 req_comma:
                 call    skip_comma
                 jp      nz,stmt_error       ; no comma: the statement aborts

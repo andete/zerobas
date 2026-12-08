@@ -64,6 +64,7 @@ k47b2_xfer_byteloop:
                 call    k47b2_nextbyte      ; A = next byte / Cy=1 EOF or chain end
                 jr      c, k47b2_xfer_eofcheck
                 call    dta_put_cnt
+                                            ; Evidence: scratchpad/p1dta_run.out.
                 jr      k47b2_xfer_byteloop
 k47b2_xfer_eofcheck:
                 ; EOF or chain end, treated alike. A partial record (CNT < RECSIZE: a byte already copied) is zero-padded and counted
@@ -204,11 +205,13 @@ kr_copy:
 ; CP/M rule).
 ; Entry DE = the FCB (the kernel's copy). Exit A = L = $25, H = 0 (the CF-3300's, through MSX-DOS: the dispatcher's
 ; value passed through), $F306 cleared.
+; Evidence: scratchpad/setrnd_probe.py.
 setrnd_body:
                 push    de
                 pop     ix
                 ; r2 = RS's low byte / 2 and r3 = 0, not the 16-bit RS / 2: on the CF-3300 RS = $0181 / $0200 / $0400 / $1234 / $FFFF give
                 ; r2 = $40 / 0 / 0 / $1A / $7F and r3 = 0 every time.
+                ; Evidence: scratchpad/setrnd_rs_probe.py.
                 ld      a, (ix+14)
                 srl     a                   ; A = RS's low byte / 2
                 ld      (ix+35), a          ; r2
@@ -227,6 +230,7 @@ bb_setrnd:
                 rrca
                 and     $80
                 ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
+                ; Evidence: scratchpad/setrnd_run2.out.
                 ld      a, $12              ; A = L = $12
                 ld      l, a
                 ret
@@ -265,6 +269,7 @@ wrrnd_extend:
 ; number: the main banner already carries one, and a second would have to be kept in step with it.
 ; CHPUT direct: during the boot scan page 0 is still the main ROM, so conout_emit_e's page-0 swap is not needed.
 ; Every register is preserved because `init` falls through into boot_disk.
+; Evidence: probes/disk/dosl/d6rand.asm, scratchpad/dosl_d6_3.out.
 disk_show_banner:
                 push    af
                 push    bc
@@ -349,12 +354,15 @@ hkm_copy:
 ;
 ; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
 ; ROM's fatprim tenant, so the walk is neither here nor in main.
+; Evidence: scratchpad/kwt3_dskfchk.py.
 hk_dskf:
                 ; MS-BASIC's convention on any BASIC: the drive comes evaluated in DAC+2 (VALTYP 2; measured on the VG-8020), the
                 ; count goes back there, errors through ERROR.
+                ; Evidence: scratchpad/AE_fbhook1.out.
                 ei                          ; the hook arrives DI (CALSLT); the FAT walk below reads sectors
                 ld      de, (FAC + 2)       ; DAC+2: the drive
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
+                ; Evidence: scratchpad/t6enum_b3.out.
                 ld      a, d
                 or      a
                 ld      a, 5                ; (flags kept) not a byte -> 5
@@ -471,6 +479,8 @@ bdd_retry:
 ; warm boot: the CF-3300 lands at COMMAND.COM's prompt), 0 Ignore: Cy = 0 with A = $FF (dskio's own success leaves
 ; A = 0), so FMAKE carries on and RDABS / WRABS tell the two apart. With no handler: dskio's result, every register
 ; as it left it (BASIC's route).
+; Evidence: scratchpad/AE_fbdrvtbl.out, scratchpad/AE_fberrp.out, scratchpad/XE2_ign_stock.out,
+;   scratchpad/XE3_stock.out, scratchpad/XE4_scr_stock.out.
 bdos_dskio:
                 push    hl
                 push    de
@@ -504,6 +514,7 @@ bdd_drop:                                   ; drop the saved inputs, nothing els
 ; seldsk_set: BDOS $0E SELDSK: E = the drive (0 A:, 1 B:) -> A = the logical-drive count (DRVCNT, $F347). The drive is stored in
 ; $F247 (CURDRV_CELL) as on the CF-3300 (measured), so CURDRV answers it. An E past the count leaves $F247
 ; alone (not measured on the reference). Every register but A / F kept.
+; Evidence: scratchpad/XB_stock.out.
 seldsk_set:
                 ld      a, (DRVCNT)
                 cp      e
@@ -523,6 +534,7 @@ seldsk_set:
 ; through the BDOS console here, since CHPUT and drv_select's calbak into main's page 1 are
 ; not there. Drives past B: under MSX-DOS are left alone. Under MSX-DOS DK_FCB_DRV is the FCB's own drive (fcb_drv, at every
 ; BDOS FCB body's head).
+; Evidence: scratchpad/XB2_stock.out.
 dsel_bdos:
                 or      a
                 jr      nz, dsb_named
@@ -568,6 +580,7 @@ dsb_nl:                                     ; fmt_key_nl's CR LF too
 ; The conversion and verb hooks, each one of the 35 slots the CF-3300's disk ROM claims (black box)
 ; and each named in the MSX2 TH table. A row is the cell's index in the hook area (one byte; every cell here is an MSX hook,
 ; 5 B apart, $FDEF..$FFAC) and the handler. tools/check_dead_code.py reads the `hookrow` lines.
+; Evidence: scratchpad/hookdiff_probe.py.
 HOOK_LO         equ     H_DSKO              ; the lowest cell in the table
 hookrow         MACRO   cell, handler
     IF (cell - HOOK_LO) - ((cell - HOOK_LO) / 5) * 5

@@ -239,6 +239,7 @@ pnt_term:
 ; not fit: the emitter's own test, with a floating `$` counted as a column and the
 ; sign tenant's coming `+` (or trailing character) counted as one more for a value
 ; that has no `-` yet. The `0` is the one pnt_int_col put there for the column.
+; Evidence: scratchpad/puneglead_measure.out.
                 ld      c,a                 ; C = the length
                 ld      b,a
                 ld      a,(PU_TYPE)
@@ -299,6 +300,7 @@ pnt_lz_ok:
 ;                 PRINT's own text, unpadded; `+`, a trailing `-`, `**` and `$$`
 ;                 do nothing. sub/printusing.asm passes a PU_NUM that starts with
 ;                 `%` through unchanged.
+; Evidence: scratchpad/putiny_measure.out.
 pnt_norm:
                 push    hl
                 inc     hl                  ; past the sign column (a SPACE when +)

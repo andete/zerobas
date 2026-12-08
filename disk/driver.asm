@@ -248,6 +248,7 @@ fcf_zero:
                 ld      de, 0
                 ret
 ; dta_put_cnt -- dta_put, then RDBLK_CNT := RDBLK_CNT - 1.
+; Evidence: scratchpad/AE_dc_padwatch.out.
 dta_put_cnt:
                 call    dta_put             ; a page-1 DTA under MSX-DOS too
                 ld      hl, (RDBLK_CNT)
@@ -284,6 +285,7 @@ fdc_wp_attempt:
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).
+                ; Evidence: scratchpad/errkeep2_run3.out, scratchpad/wptrace_probe.py.
                 inc     a
                 dec     a               ; Z iff A = 0 (write protected); Cy KEPT
                 jp      z, fdc_io_done
@@ -332,6 +334,7 @@ hoc_dout:
 ; mark and the link from the previous cluster. Both only dirty the RAM image; the FAT goes
 ; out once, at the end of the WRBLK call (rrnd_finish -> img_flush), as the CF-3300.
 ;   out: HL = the new cluster; Cy = 1 disk full / I/O (A = the code)
+; Evidence: scratchpad/fdclog7_1108.out.
 wroe_ext:
                 ld      hl, (WRBLK_PREVCLUS) ; from the chain's last cluster
                 call    fat_alloc_cluster   ; HL = the new cluster, its EOC in the image
@@ -390,6 +393,7 @@ f83_chk:
 ; byte goes through P1_BLIT with page 1 = RAM. P1_DEST is dskio's bounce word, idle while
 ; a block read copies out of the buffer.
 ;   in: A = the byte   out: RDBLK_DST advanced   clobbers A, BC, DE, HL
+; Evidence: scratchpad/p1dta_run.out, scratchpad/starsh2_p1.out.
 dta_put:
                 ld      hl, (RDBLK_DST)
                 ld      c, a
@@ -428,6 +432,7 @@ install_p1blit:
 ; test is srd_pos's "R x 128 >= size". On a delivered record the write-back is CR / EX :=
 ; R + 1 (fcb_setrec) and A = $00; B = 0 (bsr_borrow's djnz), as the kernel mirrors H := B,
 ; L := A. On end of file A = $01 and the FCB is untouched. $F306 is left untouched.
+; Evidence: probes/disk/dosl/d3copy.asm, scratchpad/bdosfcb_run3.out.
 wrseq_rd:                                   ; $4775: BDOS $14 SEQREAD
                 call    fcb_ix              ; IX = the FCB, its drive
                 push    de
@@ -511,6 +516,7 @@ hkd_calbas:
 ; $00-terminated. The CF-3300's four choices as a program is handed the text, measured on
 ; the CF-3300 as a black box: 82 bytes, CR LF first, ",double track" with no space, CR LF
 ; CR LF last. The text is choice_txt (kernel.asm).
+; Evidence: scratchpad/dskfmt_stock2.out.
 choice:
                 ld      hl, choice_txt
                 ret
@@ -540,6 +546,7 @@ bdos_entry:
 ; SETDTA: BDOS_DTA (read by this ROM's sequential bodies) and DOS_DTAPTR (read by the
 ; kernel's random and block bodies, which reseed BDOS_DTA from it). DSKRST sets $0080
 ; (dta_80), as the CF-3300.
+; Evidence: scratchpad/AE_dskrst_dta.out, scratchpad/bdosfcb_run1.out.
 dta_init:
                 ld      hl, 0
 dta_set:
@@ -573,6 +580,7 @@ dta_set:
 ; The bare FWR_DIRSEC / FWR_DIROFF are this ROM's own cells (BDOS_DIRSEC / BDOS_DIROFF, not
 ; main's aliased imports), and the buffer is FAT_DBUF, never FSECTOR_BUF: the wrong spelling
 ; assembles cleanly and reads or writes the wrong place.
+; Evidence: probes/disk/disk_probe_bdos.py, tools/gen_resident_abi.py.
 hkn_stamp:
                 ld      de,(FWR_DIRSEC)
                 call    rs_dbuf
@@ -620,9 +628,11 @@ op_lfiles:
 ; non-zero back means "open elsewhere". The walk is hkk_open_check, shared with KILL / NAME
 ; / COPY. A mount failure answers 0 -- say nothing -- so OPEN's own path reports the same
 ; drive.
+; Evidence: scratchpad/opensame_before.out.
 hk_ochk:
                 ei                          ; a hook arrives through an inter-slot call, interrupts OFF:
                                             ; give the mount's reads their windows
+                                            ; Evidence: scratchpad/FW5_stack.out.
                 call    fat_mount           ; LOCAL, for hkk_open_check's reads
                 ld      a,0                 ; (flags kept)
                 jp      c,hdl_answer        ; no mount: nothing to say
@@ -652,6 +662,7 @@ bdos_close:
 ; `add hl, de` of 24 to an FCB address leaves the carry clear for "not written", and
 ; cr_chkdir's failure and fdir_wrback's I/O error both come with it set.
 ;   in: DE = the FCB; out: A = $00 ok / $FF I/O error
+; Evidence: probes/bios/spec/xbfile5.asm, probes/disk/disk_probe_dosdate.py, scratchpad/XB5_cf.out.
 close_read:
                 ld      hl, 24
                 add     hl, de              ; Cy = 0

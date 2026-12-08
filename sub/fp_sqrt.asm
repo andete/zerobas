@@ -509,6 +509,7 @@ fsqn_ulp_a:
 ; Folds `ld hl,ARGA / call widen_fac_to / ld hl,ARGA`. Flags and HL leave
 ; exactly as the inline sequence left them (the `ld` sets no flags;
 ; widen_fac_to's are the last word either way).
+; Evidence: scratchpad/ngram_sweep.py.
 widen_to_arga:
                 ld      hl,ARGA
                 call    widen_fac_to

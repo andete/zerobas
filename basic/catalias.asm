@@ -41,6 +41,7 @@
 ; ERRFLG directly. The editor rejects that print a fixed message (line too large,
 ; line-buffer overflow, CONT at the prompt) keep that message even if a hook rewrites E.
 ; Out: A = the (possibly rewritten) code. Clobbers DE.
+; Evidence: scratchpad/catalias_design.md, scratchpad/herro_probe.py, scratchpad/strspace_run5.out.
 set_errflg:
                 ld      e,a
                 call    H_ERRO              ; RET unless something hooked it
@@ -51,6 +52,7 @@ set_errflg:
                 ; statement, where the VG-8020 runs it. Done here, not in raise_error: deferred
                 ; raises (a sub-ROM tenant's 19 at the statement boundary) record through this
                 ; routine without passing raise_error's entry. F is preserved.
+                ; Evidence: probes/tape/bios_probe_tapdiff.py, scratchpad/caswbrk_hold_tap.out.
                 push    af
                 cp      19
                 call    z,brk_release
@@ -65,6 +67,7 @@ brk_release:
                 jr      c,brk_release
                 ; BREAKX goes false as soon as CTRL is up, so also wait until STOP itself is up:
                 ; a STOP still held would latch a repeat after the INTFLG drop below.
+                ; Evidence: scratchpad/tapleadn_phold1.out.
                 ld      a,7
                 call    SNSMAT              ; row 7: bit 4 = STOP, 0 = down
                 and     $10
@@ -82,10 +85,12 @@ brk_release:
 ; For MSX1 widths (1..40) that is 14 from 28 up, else 0.
 ; boot_wa: called from interp.asm's cold start, before the cartridge scan (a cartridge's
 ; INIT already sees these values there, as LINL40 37). Clobbers AF, BC, DE, HL.
+; Evidence: scratchpad/clmlst_probe1.out.
 boot_wa:
                 ; The cassette tables as both references hold them from power-on: CS120 ($F3FC)
                 ; 53 5C 26 2D 0F, CS240 25 2D 0E 16 1F, and the active LOW / HIGH / HEADER
                 ; ($F406) a copy of CS120.
+                ; Evidence: scratchpad/cstables.out.
                 ld      hl,bw_cas
                 ld      de,$F3FC
                 ld      bc,15

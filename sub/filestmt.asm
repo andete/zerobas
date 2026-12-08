@@ -43,6 +43,7 @@
 ; Each arm keeps main's order of checks, so errors come out in the same order.
 
 ; --- the dispatch -------------------------------------------------------------
+; Evidence: tests/test_open_len.py, tests/test_stmt_dispatch.py.
 file_tenant:                                ; index 19: C = the token (main's ex_file)
                 ld      a,c                 ; A = C
                 cp      OPEN_TOKEN
@@ -576,6 +577,7 @@ fs_merge:
                 push    hl                  ; guard the cursor across the merge
                 ld      hl,DISK_FCB_NAME    ; a wildcard name is 56 on the CF-3300,
                 ld      bc,11               ; as for OPEN and LOAD
+                ; Evidence: scratchpad/wildload_snap_cf.out.
                 ld      a,'?'
                 cpir
                 jp      z,fs_badname

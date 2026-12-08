@@ -77,6 +77,7 @@ iic_no:
 ; `call exec` (direct and run mode) and exec_stmt ends a line by `ret z`, so call it
 ; and go on at rp_ran as rp_run does. The address and contract are the MSX2 Technical
 ; Handbook's (ch.2); the code is our own.
+; Evidence: scratchpad/AE_fbsavstk_vg.out.
                 ds      $4601 - $, $00
 newstt:
                 call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
@@ -305,6 +306,7 @@ tsn_ary:
 ; read (put back).
 ; out: CF set only when the end came before any byte (STRSCR empty).
 ;      Byte source: ni_take / ni_peek (basic/files.asm).
+; Evidence: scratchpad/AE_casnum.out.
 ni_numitem:
                 xor     a
                 ld      (STRSCR),a
@@ -527,6 +529,7 @@ vft_notfound:
 ; Out: as var_alloc_or_find on success (CF set, HL = the entry). On failure
 ; FPERR is already set, so it raises through fp_runtime_error (raise_error
 ; resets SP, so raising one call deeper is the same raise).
+; Evidence: scratchpad/edges_rank.py.
 vaof_oom:
                 call    var_alloc_or_find
                 ret     c
@@ -618,6 +621,7 @@ vsf_wb_copy:
                 ret
 ; The int write-back is an alias of asw_wb_int (byte-identical,
 ; position-independent), checked by check_tenant_closure.py.
+; Evidence: scratchpad/crossreg_probe.py, tools/dupspan_indep.py.
 vsf_wb_int      equ     asw_wb_int
 
 ; --- deftbl_lookup: resolve a name's DEFtbl default type ---------------------
@@ -721,6 +725,7 @@ ary_apply_offset_hl_sub:
 ; stmt_error opens with `xor a`, so the register difference does not matter.
 ; ex_let_arr's RHS fault jumps to ela_rterr, since raise_error re-bases SP.
 ; Cross-region (page 1 -> low), gated by check_tenant_closure.py.
+; Evidence: scratchpad/elaerr_knife.py.
 ela_err         equ     ems_err_pop2
 ; elas_err discards the one-word [OFFSET] frame; it is an alias of ems_err_pop1
 ; (byte-identical, position-independent), checked by check_tenant_closure.py.
@@ -855,6 +860,7 @@ ssk_target_oom:
 ; in:  HL -> the first digit. out: BC = the number, HL = LINEBUF pointer at the
 ; body; A clobbered. HL rides in through subrom_call/CALSLT; the two results
 ; ride back in PLN_NUM/PLN_PTR, because CALSLT owns the registers on the way out.
+; Evidence: tools/pin_plan.py.
 parse_lineno:
                 call    sc_inl1             ; reduced build w/o sub-ROM (never on
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_PARSELN)
@@ -902,6 +908,7 @@ clear_vars:
                 ; gsp and re-enable a killed trap (docs/spec-basic-trapsvc.md §7).
                 ; trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
+                ; Evidence: scratchpad/clrarm_probe.py.
                 call    trap_init
                 ; CLEAR in direct mode, then CONT, is `Can't CONTINUE` on the
                 ; VG-8020 and the CF-3300. Every caller ends the CONT resume

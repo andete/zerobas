@@ -13,6 +13,7 @@
 ; zeroed: after the hand-over (hrunc_tail) MS-BASIC hangs on it.
 ; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
 ; every register.
+; Evidence: scratchpad/AE_fberr2_bisect.out, scratchpad/AE_fberr2_variants.out.
 hk_errp:
                 ld      a, e
                 sub     60
@@ -45,6 +46,7 @@ hke_last:
                 call    hke_pr              ; the suffix; A = 0
                 ld      hl, DISK_FCB_NAME - 1   ; DISK_FCB_DRV := 0, the default drive (every file statement sets it again)
                 ld      (hl), a             ; BASIC prints nothing more
+                ; Evidence: scratchpad/AE_errphl.out.
                 ret                         ; not $FB23 (MS-BASIC hangs on it); E: the code, unchanged
 dke_bad:        db      "Bad ", 0
 dke_file:       db      "File ", 0
@@ -74,6 +76,7 @@ hrunc_h:
                 ; at $7D2F (docs/concepts/disk-rom-host.md): read the word with RDSLT from the main ROM's slot
                 ; (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do. It sets up the machine's start-up screen
                 ; (TEXT1 on the VG-8020, SCREEN 1 on the Japanese machines) before MSX-DOS starts. RDSLT keeps HL and IX.
+                ; Evidence: scratchpad/AE_dosref_zbcalls.out.
                 ld      hl, STARTUP_WORD + 1
                 call    hr_rdmain           ; A = the high byte
                 ld      ixh, a
@@ -113,6 +116,7 @@ hrh_him:
 ; ROMs do (measured on the VG-8020 + NMS 1200, the CF-2000 + NMS 1200 and the NMS 8250's own): never returns;
 ; BASIC's stack from its top, the screen cleared, BASIC's version line through CALBAS, ours under it, then
 ; BASIC runs BUF+10 (`RUN`).
+; Evidence: scratchpad/AE_bootgap_vg.out.
 hrunc_tail:
                 call    layout_rebuild      ; the last claim; DE = FCB #1
                 xor     a
@@ -191,10 +195,12 @@ fbi_raise:
 ; dskio_ext: the $4010 DSKIO entry (disk/init.asm). A WRITE through it (Cy = 1) comes from outside the engine
 ; (a disk tool's PHYDIO) and may hit the FAT span, so it invalidates the image first, without looking at which
 ; sectors the caller writes. A read leaves it. Registers as dskio takes them.
+; Evidence: scratchpad/AE_dc_padwatch.out.
 dskio_ext:
                 push    af                  ; Cy = the direction
                 ld      a, c                ; a media byte below $F8 is refused: A 12, Cy 1, B as asked
                 cp      $F8                 ; as the CF-3300, with a disk or without
+                                            ; (scratchpad/AE_media_sweep.out)
                 jp      c, dxe_bad          ; zerobas's own C 0 calls go to dskio
                 pop     af
                 push    af
@@ -203,6 +209,7 @@ dskio_ext:
                                             ; the last sector must fit 16 bits, then dskio
 ; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
 ; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (docs/bios/PHYDIO.md R-PD-PAST).
+; Evidence: scratchpad/XDSK6_run1.out.
 dxe_wrap:
                 push    af
                 push    hl
@@ -562,6 +569,7 @@ fill_rec:
 ; changed (Cy = 1); otherwise k47b2_at positions (BYTESLEFT, FAT_CURCLUS / CLUSSEC, +28 / +30 -- a walk from
 ; the FCB's own running cluster, FAT sectors only), RECIDX := R & 3, and srd_load fetches the sector unless
 ; DBUF_TAG names it. Out: Cy = 1 nothing to deliver; Cy = 0 ready for bsr_have.
+; Evidence: scratchpad/bdosfcb_run4.out.
 srd_pos:
                 call    dta_from_dos
                 call    fcb_rec             ; HL = R
@@ -673,6 +681,7 @@ frl_have:
                 ; image only and the FAT goes out at the channel's CLOSE (img_flush), as the CF-3300 issues no
                 ; FDC command before CLOSE. No chain read after the first new cluster: a fresh cluster's
                 ; successor is the end of the chain.
+                ; Evidence: scratchpad/recslow_fdc.out.
                 ld      a, (GP_FLAGS)
                 or      a
                 scf
@@ -840,6 +849,7 @@ f365_iord_end:
 
 ; install_resident -- copy the wa_seg_* templates to WA_SEG, in page-3 RAM outside main's FSECTOR_BUF
 ; ($E5C0..$E7BF): main re-reads that buffer after a disk-ROM crossing.
+; Evidence: tools/pad_rom.py.
 install_resident:
                 ; (P1_BLIT is installed by install_p1blit)
                 ld      hl, wa_seg_rom_tmpl
@@ -875,6 +885,7 @@ install_res_print:
                 ; on (black-box probe); with C-BIOS's 0 / 0 a program that finds the disk ROM through them would
                 ; call DSKIO / DSKCHG / GETDPB direct, CALSLT slot 0. DRVCNT ($F347) and DRVTBL+0 ($F348) lie in
                 ; that order already: one word (init's callers set both first).
+                ; Evidence: scratchpad/dskent_drvtbl.out.
                 ld      hl, (DRVCNT)        ; L = the drive count, H = DRVTBL+0 = our slot
                 ld      ($FB21), hl
                 ld      hl, res_print_tmpl

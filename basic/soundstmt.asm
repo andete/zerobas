@@ -12,6 +12,7 @@
 ; sound.asm's header and docs/spec-basic-audio-beep.md (see basic/PROVENANCE.md). No
 ; disassembly.
 
+; Evidence: tools/promote_scout.py.
 ex_sound:
                 rst    $10                ; past the SOUND token
                 call    eval_byte_arg       ; A = register 0..255 (ERR6 >int16, ERR5 >255/neg)

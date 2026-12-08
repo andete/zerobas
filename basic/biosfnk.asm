@@ -32,6 +32,8 @@
 ; CALBAS ($0159): call the BASIC interpreter at IX from any slot. As the VG-8020,
 ; measured with IX = WRTVRM: HL / DE / BC / A come back, IY 0 -- an inter-slot call
 ; into the main ROM's slot (EXPTBL's byte, slot 0 here). IYH := that byte, then CALSLT.
+; Evidence: scratchpad/biossweep_b5.out, scratchpad/biossweep_fnk.out, scratchpad/calbas_run.out,
+;   scratchpad/fnksb_probe.py.
 bios_calbas:
                 ld      iy,(EXPTBL - 1)     ; IYH = EXPTBL[0]: the main ROM's slot
                 jp      CALSLT
@@ -49,6 +51,7 @@ bios_calbas:
 ; GRPHED ($FCA6) := 1, where the VG-8020 and the CF-3300 keep it; it is the same flag
 ; as the GRP: channel's pending header and CNVCHR's, so a PRINT # to GRP in between
 ; consumes it.
+; Evidence: scratchpad/OUTDLPHOLD_run1.out, scratchpad/outdlp_probe.py.
 NTMSXP          equ     $F417
 bios_outdlp:
                 push    hl
@@ -144,6 +147,7 @@ odl_tlp:
 ; does not end it), then return A = 4, INTFLG 0 -- or a CTRL-STOP there breaks.
 ; BC / DE / HL kept. The rare two (a break, a wait) need BASIC and live in page 1
 ; beside inp_break (basic/input.asm); this front is page 0.
+; Evidence: scratchpad/BL_lptintflg.out, scratchpad/iscntc_probe.py.
 bios_iscntc:
                 ld      a,(BASROM)
                 or      a
@@ -212,6 +216,7 @@ st_start:
 ; own (repl), not here.
 ; INLIN / QINLIN hand read_line to the shared tail; PINLIN's entry (bios_pinlin,
 ; basic/main.asm) hands read_line_col1 (docs/bios/PINLIN.md R-L-PIN).
+; Evidence: scratchpad/biossweep_b6.out, scratchpad/strtms_run4.out.
 BIOS_SETC       equ     $0120
 BIOS_UPC        equ     $0102
 BIOS_DOWNC      equ     $0108

@@ -55,6 +55,7 @@ ex_wait:
                                             ; matches the VG-8020, which raises 5 for
                                             ; `WAIT 1,256`; its sticky-FPERR check
                                             ; keeps `WAIT 256*256,1` at 6
+                                            ; Evidence: scratchpad/t6enum_b9.out.
                 ld      d,e                 ; D = mask
                 ld      e,0                 ; E = xor, defaulted
                 call    skip_comma

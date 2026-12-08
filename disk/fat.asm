@@ -20,6 +20,7 @@
 
 ; dsl_bcheck -- drv_select's B: arm (disk/kernel.asm): A := 1 when there are two logical
 ; drives, else `Bad drive name`; one drive after a CTRL boot, as on the CF-3300.
+; Evidence: scratchpad/bootctrl_run.out.
 dsl_bcheck:
                 ld      a, (DRVCNT)
                 cp      2
@@ -56,6 +57,7 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ret
 ; bb_dskrst -- $F37D's DSKRST ($0D): drive A, nothing else. Writes a dirty FAT image back
 ; first (a failure is not answered: the image stays dirty). Clean: A / F only.
+; Evidence: scratchpad/AE_dc_padwatch.out.
 bb_dskrst:
                 call    img_flush
                 call    dta_80              ; the DTA cells := $0080, as the CF-3300's DSKRST
@@ -66,6 +68,7 @@ bb_dskrst:
 ; Clobbers A, DE. With CTRL held at boot (one drive, DRVCNT 1) slot 6 lives at SLOT6_CTRL
 ; (docs/ram-atlas.md) instead of the CF-3300's slot, which would overlap the FAT image;
 ; slots 1-5 stay the CF's.
+; Evidence: scratchpad/AE_s4_ctrllayout.out.
 dout_row:
                 cp      6
                 jr      nz, drb_n
@@ -98,6 +101,7 @@ k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical en
 rdabs_body:
                 ; RDABS and WRABS share abs_go, which goes through bdos_dskio (DISKVE's
                 ; handler on an error).
+                ; Evidence: scratchpad/bdosregs_probe.py.
                 xor     a                   ; drive ignored (single-drive); Cy=0 = read
                 jp      abs_go
 ; dsm_bump -- BDOS_SRCHIDX += 1 (advance the persistent scan cursor). Preserves all
@@ -205,6 +209,7 @@ rnp_flt:
 ; dsm_rc -- the found entry's +15 = its record count, ceil(size / 128) (the CF-3300: 512 bytes
 ; -> 4, 300 -> 3), capped at 128, one extent's worth (own reading of the CP/M field, unmeasured).
 ;   in: HL = the 33-byte FCB form (size at +29..+32)   keeps HL, DE
+; Evidence: scratchpad/srchfcb_ref.out.
 dsm_rc:
                 push    de
                 push    hl
@@ -242,6 +247,7 @@ drc_set:
                 ret
 ; pg0_mainrom_out - restore page 0 from PG_SV_A8 (the RAM slot's own secondary is never
 ; touched, so its page-0 subslot is intact). Clobbers A.
+; Evidence: scratchpad/hole477_probe.py.
 pg0_mainrom_out:
                 ld      a, (PG_SV_A8)
                 out     ($A8), a
@@ -324,6 +330,7 @@ k_47BE:         jp      wrblk_body          ; $47BE: BDOS $26 WRBLK canonical en
 ; does to the run -- ONEFLG 0, ENDFLAG 1 -- and back with A = 0. Under MSX-DOS (DISKVE's
 ; high byte set) nothing: A = 0.
 ; CLEAN-ROOM: the published BDOS function list and black-box readings of the screen.
+; Evidence: scratchpad/wrzer_callwatch.out.
 bb_term:
                 ld      a, (DISKVE + 1)
                 or      a
@@ -340,6 +347,7 @@ k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical e
 ; (+14 ends 0), as the CF-3300 (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4). wrzer_body's zero fill writes through
 ; wrblk_body, whose record size is +14 / +15, so +15 := 0 for the call (wrrnd_body clears
 ; +14; size 0 is 128), restored after; A, F, HL kept.
+; Evidence: scratchpad/AE_wzhl_v1.out.
 wrz_ent:
                 call    fcb_ix
                 ld      a, (ix+15)
@@ -380,6 +388,7 @@ fat_rootsecs:
 
 ; fdc_fdrq -- after a Type II command: wait for its first DRQ (or its end), with
 ; windows when allowed. Returns masked; A = status. Keeps BC, DE, HL.
+; Evidence: scratchpad/fdcdi_full.out, scratchpad/fdcdi_iff.out.
 fdc_fdrq:
                 ld      a, (FDC_IFF)
                 or      a
@@ -812,6 +821,7 @@ brs_mark:
 boot_date:
                 ; Not when the disk has an AUTOEXEC.BAS, of any size (a 0-byte one too):
                 ; both references then start BASIC without asking (and run it).
+                ; Evidence: scratchpad/disklook.py.
                 call    auto_find           ; CF = 0: found
                 ret     nc
 bd_ask_date:                                ; an empty drive enters here (no AUTOEXEC.BAS to look for)
@@ -1069,6 +1079,7 @@ br_cf_bios_tmpl:
                 ds      2, 0                ; (the template keeps its length: WA_SEG.. stay put)
 br2_end:
 
+                ; Evidence: tools/check_disk_walls.py.
 dir_nextsec:
                 ld      hl, (FAT_DIRSEC)
                 inc     hl
@@ -1119,6 +1130,7 @@ wzg_pos:
 ; out  DISK_FCB_DRV / DISK_FCB_NAME as parse_disk_fcb leaves them; HL = the text past the expression.
 ;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`, so the parser below follows
 ;      basic/pdfcb-body.inc + fcbname-body.inc (a `"` inside the string ends the name there).
+; Evidence: scratchpad/AE_frestr_both.out.
 fb_fname:
                 call    fb_fstr             ; HL = the name, DE = the text past the expression
                 push    de
@@ -1278,6 +1290,7 @@ f83_sfill:
 ; for every later sector. A wrong read is only ever a false 0, and by the second
 ; read the handler has returned with EI, so a 1 from either is the truth. The
 ; last read's flags survive the `di` and the `ld a,0`.
+; Evidence: scratchpad/fdcgap_trace4.out.
 fdc_di_save:
                 ld      a, i            ; P/V = IFF2 (interrupts enabled?)
                 jp      pe, fdc_dis_x   ; PE -> IFF2 was set
@@ -1359,6 +1372,7 @@ lc_one:
 ; fields (media, sector size, root-entry count) from FAT_MBUF.
 ; GETDPB is the disk driver's $4016 entry (disk/init.asm), reached by MSX-DOS and by
 ; our own init, never by BASIC (whose loader drives DSKIO $4010).
+; Evidence: probes/disk/dskchg.asm, scratchpad/dskchg_stock.out.
 getdpb:
                 ; HL = DPB base - 1 (Nextor §4.5.3). GETDPB fills from base+1 (media)
                 ; onward; base+0 (drive number) is the caller's, not ours. So the
@@ -1641,6 +1655,7 @@ abs_go:
 abs_ign:
                 ; After Ignore the CF-3300 returns A = $FF, B = 1, C = the code the handler
                 ; was given (bdos_dskio's B / C), DE = the sector, H = 1, L = $FF.
+                ; Evidence: scratchpad/XE2_ign_stock.out.
                 pop     hl                  ; (the count)
                 pop     de                  ; the sector
                 ld      hl, $01FF

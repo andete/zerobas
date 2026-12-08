@@ -93,6 +93,8 @@ eval_tail:
 ; Stack cost per pending construct: `(` 6 B; AND OR XOR EQV IMP MOD \ 4 (entry + lhs);
 ; NOT 2; + - * / ^ and a relational the entry plus the typed frame push_lhs_frame sizes
 ; by the lhs type (6 B int16, 8 single, 12 double).
+; Evidence: probes/basic/basic_probe_logicops.py, scratchpad/evalslope_after.out,
+;   scratchpad/evalslope_typed.out, scratchpad/stackcorrupt_r84.out.
 CL_IMP          equ     2                   ; the codes, 2 x the level (loosest 1)
 CL_EQV          equ     4
 CL_XOR          equ     6
@@ -113,6 +115,7 @@ CL_ID_NOT       equ     15                  ; NOT's entry id
 ; and nothing calls this. The floor is stk_guard's (+2: it tests 2 B under its call
 ; site). On a refusal it leaves as a failed factor would: FPERR_OOM deferred, DE = 0,
 ; the $DD landmark, IX still on the NOT.
+; Evidence: tests/test_evalslope.py.
 cl_not:
                 ld      hl,(CTLLIM)
                 ld      bc,STK_EVAL_RESERVE+2
@@ -450,6 +453,7 @@ rb_gt:
 ; reload (ix+0). `make redundant-load-check` proves the shape mechanically and fails on
 ; any `call ev_sp` that still reloads; it cannot see an exit that returns another value
 ; in A, so keep the single `ret nz` exit.
+; Evidence: tools/redundant_load_sweep.py.
 ev_sp:
                 ld      a,(ix+0)
                 cp      ' '
@@ -597,6 +601,7 @@ ev_f_ifc:
 ; run is a decimal integer factor: digits only, wrapping at 16 bits; an ASCII `1.5` or
 ; `1E3` reads its leading digits and stops. Only an untokenised word leaves a factor
 ; starting there (OPEN's `AS`).
+; Evidence: scratchpad/asnum_crunch.py.
 ev_f_nonlet:
                 jp      ev_f_nonlet_far     ; handles `&` and NOT (basic/files.asm)
 evnl_digits:
@@ -653,6 +658,7 @@ ev_f_missop:
 ; (the VG-8020 stops at a syntax fault inside an expression, so a later USR does not
 ; run). DE = 0.
 ev_f_empty:
+                ; Evidence: scratchpad/deferr3_run.out.
                 ld      a,4
                 jp      raise_now
 ; --- stk_guard: the evaluator's stack floor -----------------------------------
@@ -679,6 +685,7 @@ ev_f_empty:
 ; The reserve (STK_EVAL_RESERVE, basic/sysvars.inc) is not ctl_alloc's 256: it need hold
 ; only what runs below a factor that passed, the deepest leaf (a transcendental, a
 ; sub-ROM tenant's CALSLT frames) plus an interrupt.
+; Evidence: scratchpad/stackcorrupt_run.out, scratchpad/stackhw_run.out.
 stk_guard:
                 ld      hl,(CTLLIM)
                 push    bc
@@ -800,6 +807,7 @@ eff_cp:
 ; falls to the numeric path and reports Type mismatch (ERR 13).
 ; Evidence: unary plus measured on both references, all ten rows agree.
 
+; Evidence: scratchpad/uplus_probe.py.
 ev_f_neg:
                 inc     ix
                 call    ev_pw               ; DE = operand (`^` binds tighter
@@ -1035,6 +1043,7 @@ ev_ff_pos:                                 ; POS(n): the cursor COLUMN, 0-based.
                 ; The source is BASIC's print column TTYPOS, not the screen
                 ; cursor: CLS and SCREEN home the cursor and leave TTYPOS alone;
                 ; WIDTH resets it (measured on the VG-8020).
+                ; Evidence: scratchpad/screencsr_measure.out.
                 ld      a,(TTYPOS)          ; 0-based already
                 jr      ev_ret_e            ; DE = A (0..255)
 ev_ff_lpos:                                 ; LPOS(n): the PRINTER column, 0-based.
@@ -1100,6 +1109,7 @@ ev_ret_e:                                   ; the shared `DE = A` return
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL
 ; swapped, A = NOT(A - C) with SUB-then-CPL flags, BC / IX / IY kept, no work-area
 ; cell written (measured black-box on the VG-8020).
+; Evidence: scratchpad/biosint2_probe.py.
                 ds      $4EF8 - $, $00
 basicint_4ef8:
                 ex      de,hl
@@ -1129,11 +1139,13 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; deferred FPERR=3, first error wins, and EOF reads 0). Never
                 ; fch_select one: a cassette channel owns no FCB row for disk.rom
                 ; to read.
+                ; Evidence: scratchpad/eofcas_run.out.
                 jr      nc,eof_dev
                 ; A disk channel answers EOF only when it is open FOR INPUT:
                 ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = FCH_MODES[E] (fch_mode_class), INPUT = 1. INPUT$'s own 61
                 ; raise is the tail.
+                ; Evidence: scratchpad/eofmode_run.out.
                 dec     a
                 jp      nz,sid_badmode
                 call    fch_select_e
@@ -1157,6 +1169,7 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
                 ; flt_int_result already set FACTYP=2 and this tail overrides it:
                 ; publish a float, refresh DE via flt_to_int16, as every ev_f_*
                 ; factor does.
+                ; Evidence: scratchpad/loftype_probe.py.
                 call    fch_check           ; 5 / 59 / 52 -- see ev_ff_eof above,
                                             ; including why channel 0 never
                                             ; reaches the class test
@@ -1204,6 +1217,7 @@ ev_ff_loc:                                  ; LOC(n)
                 ; LOF's value. So mode 4 (RANDOM) reads the row's random record
                 ; (op 8); any other open mode falls into ev_ff_lof below. Same
                 ; channel checks as LOF; the closed/device faces are LOF's.
+                ; Evidence: scratchpad/loc_probe.py.
                 call    fch_check           ; 5 / 59 / 52, as LOF
                 call    fch_modes_ptr       ; HL = &FCH_MODES[E]
                 ld      a,(hl)
@@ -1213,6 +1227,7 @@ ev_ff_loc:                                  ; LOC(n)
                 ; is its random record (bytes in whole records written), which is
                 ; not LOF on an APPEND channel (6 B file: LOF 6, LOC 0). disk.rom
                 ; reads it from the FCB (H_CHIN op 8, +33..35).
+                ; Evidence: scratchpad/applof_run.out.
                 cp      DOUT_MODE
                 jr      nz,ev_ff_lof_checked ; sequential/device: LOC == LOF
                 ; RANDOM joins here. Its LOC is the row's random record too
@@ -1254,6 +1269,7 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 ; The tenant defers ERR 5 for a non-tape device (FPERR 3), but the
                 ; VG-8020 raises it at once (`A=EOF(1)+USR(0)` on CRT: / LPT:
                 ; never runs the USR), so it is raised here after the tenant.
+                ; Evidence: scratchpad/deferr5_run.out.
                 ld      a,(FPERR)
                 cp      3
                 jp      z,raise_now
@@ -1458,6 +1474,7 @@ ev_fre_close:
                 ret                         ;  DE = the free bytes
 
 ; Entered only by label.
+; Evidence: tools/pin_plan.py.
 ctl_get:
                 ld      a,(de)
                 ld      l,a
@@ -1551,6 +1568,7 @@ ev_ff_mathconv:
 ; SUBROM_ENTRY_BASE_P1 >> 8, checked by the guard below.
 ;
 ; in: A = the $FF-selector byte.
+; Evidence: tools/clone_scout.py.
 EVMC_TOTAL_N    equ     5                   ; rows in evmc_total_tab
 evmc_total_scan:
                 ld      hl,evmc_total_tab
@@ -1868,6 +1886,7 @@ evmc_log:
                 ld      hl,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOG
                 jr      evmc_dispatch
 ; Alias of evmc_sqr_err (byte-identical).
+; Evidence: tools/dupspan_indep.py.
 evmc_log_err    equ     evmc_sqr_err
 
 ; --- evmc_exp: EXP(x) -> e^x, double ---
@@ -1893,6 +1912,7 @@ evmc_exp:
                 ; docs/spec-basic-mathpack-slice2.md §12.9; math-acceptance asserts
                 ; exp(-1000) is 0.
                 ; (docs/spec-basic-ngram14.md §7 confirms §12.9 at five more arguments.)
+                ; Evidence: scratchpad/ngram14_probe.py.
 evmc_exp_huge:
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a
@@ -1913,6 +1933,7 @@ evmc_exp_huge:
 ; Same for `10^1000`, `.5^-2000` and `10^500.5`: the overflow is found inside the
 ; tenant (fp_pow / fp_exp) with page 1 switched out, so it stays deferred there and
 ; is raised here once the tenant has returned. Code 1 only, as fp_mul_raise.
+; Evidence: scratchpad/deferr2_run.out, scratchpad/deferr4_run.out.
 mt_back:
                 push    af
                 ld      a,(FPERR)
@@ -2137,6 +2158,7 @@ udiv_next:
 ; NZ (penderr_set preserves them on purpose) and DE=0 is the only value ev_f_err
 ; sets, so `pop af` would give callers garbage flags and `pop hl` would clobber HL.
 ; Two `inc sp` touch no register and no flag.
+; Evidence: scratchpad/pair_carve_scout.py.
 evsp_close:
                 call    ev_sp
                 cp      ')'

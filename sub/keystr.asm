@@ -21,6 +21,7 @@
 ;            resident side drains the buffer with print_string.
 ; Page-0 clean: RAM in, RAM out; its only call is the sub-local pchar (the
 ; DETOKBUF appender). Clobbers everything (tenant convention).
+; Evidence: scratchpad/keydef_probe.py.
 FNKSTR          equ     $F87F               ; measured base
 ; --- the function-key line ---------------------------------------------------
 ; Layout as measured, read back as text (a count cannot give column positions):
@@ -34,6 +35,7 @@ FNKSTR          equ     $F87F               ; measured base
 ; A byte below 32 renders as a space: the slot is NUL-filled past the string
 ; and F5's default carries a trailing CR, and the reference shows neither as a
 ; glyph (no measured cell read below 32).
+; Evidence: scratchpad/fnkline_probe.py.
 FNK_ROW         equ     920                 ; row 23 within the name table
 ; SCREEN 1's row is 32 cells, measured on the VG-8020 (VPEEK of row 23 at
 ; $1800+23*32): `..color.auto..goto..list..run...`.
@@ -45,6 +47,7 @@ FNK_ROW32       equ     736                 ; row 23 of a 32-column name table
 ; pitch is (LINLEN + 1) / 5 with pitch-1 characters shown: 8 at 40 and 39, 7 at
 ; 38..36, 6 at 30/29, 5 at 25/24, 4 at 20 (`col aut got lis run`), 3 at 15,
 ; 2 at 10; at WIDTH 5 and 1 the row is blank.
+; Evidence: scratchpad/keywidth_probe.py.
 FNK_FIELDS      equ     5                   ; F1..F5 are displayed; F6..F10 are not
 KEYSLOTS        equ     10
 KEYSTRIDE       equ     16
@@ -86,6 +89,7 @@ ks_paint:
                 ; as on the VG-8020, whose line goes through CHPUT (CNVCHR). DSPFNK
                 ; clears it; INITXT / INIT32 / CHGMOD 0-1 / a text CLS clear it only
                 ; with the line on (KEY OFF: all keep 1); ERAFNK never does.
+                ; Evidence: scratchpad/CV_grphed_keyoff.out.
                 xor     a
                 ld      (GRPHED),a
                 call    ks_blank            ; start from a clean row, so a macro
@@ -116,6 +120,7 @@ ksp_div:
                 ; (docs/bios/DSPFNK.md R-K-FNKSWI). So FNKSWI := SHIFT's NEWKEY bit
                 ; (row 6 bit 0, active low: 1 = up), as zb_chsns does; a page-0
                 ; tenant may not call SNSMAT.
+                ; Evidence: scratchpad/XFSW_run1.out.
                 ld      a,(NEWKEY+6)
                 and     1
                 ld      (FNKSWI),a

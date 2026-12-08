@@ -27,6 +27,7 @@
 ; the high byte.
 ;   in:  HL = address of a 2-byte LE word in page-3 RAM.
 ;   out: both bytes appended to the write stream. Clobbers all (via disk_putbyte).
+; Evidence: scratchpad/bsave_hook_run.out, tools/gen_resident_abi.py.
 disk_putword:
                 ld      (DSV_PTR),hl        ; remember the word's address
                 ld      a,(hl)              ; low byte
@@ -46,6 +47,7 @@ bsv_open:
                 ; size 8, one cluster, then 66. Streaming on until the disk filled left a
                 ; lost cluster (an allocated chain no entry points at), so count first
                 ; (fat_fits, shared with tokenised SAVE).
+                ; Evidence: scratchpad/bsvfull_stamp.out.
                 ld      hl,(DSV_END)
                 ld      de,(CURPTR)
                 or      a

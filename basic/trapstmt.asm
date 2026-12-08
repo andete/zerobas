@@ -1,37 +1,21 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
-; trapstmt.asm -- main's LOW REGION: the event-trap STATEMENTS. ON STOP / SPRITE /
+; trapstmt.asm -- main's low region: the event-trap statements. ON STOP / SPRITE /
 ; STRIG / KEY / INTERVAL GOSUB, INTERVAL ON|OFF|STOP, STRIG(n) ON|OFF|STOP,
-; KEY(n) ON|OFF|STOP. The trap MACHINERY -- the per-statement poll (check_traps),
-; the ISR side, ZTRAP's helpers -- was always main's; only the statements that ARM
-; it travelled.
+; KEY(n) ON|OFF|STOP. The trap machinery (the per-statement poll check_traps, the
+; ISR side, ZTRAP's helpers) lives elsewhere; only the statements that arm it are here.
 ;
-; 🏗️ HISTORY. Main page 1 (basic/program.asm) until D-P0CB slice B (2026-10-21)
-; moved them to zerobas-sub2 page 0 (sub2/trapstmt.asm, reached through ONE CALSLT
-; per statement and calling main back through p0cb). D-SUB2RETIRE step 2c
-; (2026-11-04, Joost: trapstmt goes "Into main (543 B low free)") brought them
-; back -- into the LOW region, not page 1, which had the room: this file is
-; included LAST in the low region (basic/main.asm), so no existing label moves.
-; The code is sub2's after D-SUB2RETIRE step 2b's reread, with every crossing
-; undone: `ld ix,p0_X / call p0cb` is `call X`, the sub2-local s2_skip_* leaves
-; are main's skip_spaces / skip_comma, and the `ld de,p0_X / ret` continuation
-; exits are `jp X`. A p0cb call passed A / F / BC / DE / HL both ways and spent IX
-; and AF'; a direct call passes the same registers and keeps IX and AF', so every
-; site's contract is the same or narrower. Each arm keeps the original's order of
-; checks, so the errors and their order are the ones the trap gates already pin.
-;
-; ENTRY. Each statement label is its old main name: ex_on (basic/program.asm)
-; reaches ex_on_stop / ex_on_sprite / ex_on_key / ex_on_strig / ex_on_interval,
-; ex_ff_stmt reaches ex_strig_stmt / ex_interval, with HL where those stubs got it
-; and the stack as the statement entered (exec_stmt's contract). ex_key_stmt is a
-; CONTINUATION: sub2's scr_key (sub/scrstmt.asm) returns it in DE with HL on the
-; `(`, and main's exs_tail does `push de / ret` off the tenant's CALSLT frame.
+; ENTRY. ex_on (basic/program.asm) reaches ex_on_stop / ex_on_sprite / ex_on_key /
+; ex_on_strig / ex_on_interval, ex_ff_stmt reaches ex_strig_stmt / ex_interval, with
+; HL as those stubs pass it and the stack as the statement entered (exec_stmt's
+; contract). ex_key_stmt is a continuation: sub2's scr_key (sub/scrstmt.asm) returns
+; it in DE with HL on the `(`, and main's exs_tail does `push de / ret`.
 ;
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md); the statement forms and their
 ; errors are the black-box measurements the trap specs cite (docs/spec-traps-*.md).
 
-; tt_entry_paren / tt_eostr_store compute &ZTRAP[i] in 8 bits (main's ztrap_entry
-; is ZTRAP + 3*i): the 18-entry table must not cross a 256-byte page.
+; tt_entry_paren / tt_eostr_store compute &ZTRAP[i] in 8 bits (ZTRAP + 3*i):
+; the 18-entry table must not cross a 256-byte page.
     IF (ZTRAP & $FF) + 3*17 + 2 > $FF
                 db      TT_ZTRAP_CROSSES_A_PAGE
     ENDIF
@@ -49,7 +33,7 @@ ex_on_sprite:
     ENDIF
 tt_eos_common:                              ; DE = &entry.handler; HL on the event token
                 inc     hl                  ; past STOP_TOKEN / SPRITE_TOKEN
-tt_eos_gosub:                               ; ON INTERVAL enters HERE (DE = its field)
+tt_eos_gosub:                               ; ON INTERVAL enters here (DE = its field)
                 push    de                  ; (req_gosub reads no DE)
                 call    req_gosub
                 call    skip_spaces
@@ -62,9 +46,9 @@ tt_eos_store:
                 inc     hl
                 ld      (hl),d
                 pop     hl                  ; HL = the cursor
-                jp      exec_stmt           ; continue the same line (as ON ERROR GOTO)
+                jp      exec_stmt           ; continue the same line
 
-; --- tt_line_link: main's trap_line_link -- an OPTIONAL `$0E,lo,hi` line ref ------
+; --- tt_line_link: an optional `$0E,lo,hi` line ref ------
 ; CF=1 + DE = the handler's LINK; CF=0 when no line ref follows; ERR 8 (undefined
 ; line) raised by ers_undef, which pops the pushed cursor itself.
 tt_line_link:
@@ -93,12 +77,13 @@ ex_interval:
                 push    de                  ; the exec-continue cursor
                 ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
                 call    set_state           ; (preserves HL; C = the new state)
-                ; 🔴 D-TRAPNEVERON (2026-11-07): bit 6 of the INTERVAL entry (a device
-                ; edge shadow on the other traps, unused here) = THE PERIOD IS RUNNING.
-                ; ON sets it, OFF clears it, STOP leaves it: on the VG-8020 an `INTERVAL
-                ; STOP` holds an event back only when the timer was ON -- never ON, or
-                ; ON then OFF then STOP, holds nothing (scratchpad/trapneveron_run.out).
+                ; Bit 6 of the INTERVAL entry (a device edge shadow on the other traps, unused here)
+                ; = the period is running. ON sets it, OFF clears it, STOP leaves it: on the VG-8020
+                ; an `INTERVAL STOP` holds an event back only when the timer was ON (never ON, or ON then OFF then STOP, holds
+                ; nothing). The frame tick
+                ; (basic/traps.asm) latches only while it is set.
                 ; The frame tick (basic/traps.asm) latches only while it is set.
+                ; Evidence: scratchpad/trapneveron_run.out.
                 ld      a,c
                 cp      ZTS_ON
                 jr      nz,ei_noton
@@ -108,8 +93,8 @@ ei_noton:       or      a                   ; OFF?
                 res     6,(hl)
 ei_keep:
                 bit     2,(hl)              ; PENDING (ZTS_PENDING)
-                call    nz,trap_pend_late   ; make check_traps look once more -- AFTER
-                                            ; the next statement (D-TRAPLATCHWHEN)
+                call    nz,trap_pend_late   ; make check_traps look once more, after
+                                            ; the next statement
                 jp      pop_exec
 
     ENDIF
@@ -136,7 +121,7 @@ tt_eostr_store:
                 push    hl
                 ld      a,c
                 bit     3,b                 ; B = 10: ON KEY -- KEY n at entry n-1 = C
-                jr      nz,tt_eostr_idx     ;   (the reference's TRPTBL order, D-KEYTRAPREF)
+                jr      nz,tt_eostr_idx     ;   (the reference's TRPTBL order)
                 add     a,ZTI_STRIG0        ; STRIG n at ZTI_STRIG0 + n
 tt_eostr_idx:                               ; A = the ZTRAP index
     IF ZTI_KEY1 != 0
@@ -163,12 +148,11 @@ tt_eostr_idx:                               ; A = the ZTRAP index
 
 
 ; --- KEY(n) ON | OFF | STOP -------------------------------------------------------
-; A CONTINUATION: sub2's scr_key (sub/scrstmt.asm) peeks the `(` after KEY and
+; A continuation: sub2's scr_key (sub/scrstmt.asm) peeks the `(` after KEY and
 ; returns here in DE with HL on it, off its CALSLT frame (main's exs_tail does the
 ; `push de / ret`), so the stack is the statement's own.
-; NOT under TRAPS_T3, although its only way in is: tools/gen_resident_abi.py
-; exports it to sub2 as p0_ex_key_stmt and REFUSES a missing name, so a T3-off
-; build would stop there (sub2's tt_key was unconditional too).
+; Not under TRAPS_T3 although its only way in is: tools/gen_resident_abi.py
+; exports it to sub2 as p0_ex_key_stmt and refuses a missing name.
 ex_key_stmt:
                 call    inc_eval            ; DE = n; HL past the expression
                 call    get_byte_arg        ; A = E = n
@@ -181,10 +165,9 @@ ex_key_stmt:
                 push    de                  ; the exec-continue cursor
                 ld      e,b                 ; E = the slot: set_state clobbers B, keeps DE
                 call    set_state           ; C = the new state; HL, DE kept
-                ; D-KEYTRAPREF (2026-11-22): FNKFLG(n) := 1 for ON, 0 for OFF and STOP, as the
-                ; VG-8020 (scratchpad/keytrapref_vg2.out `static`). The BIOS scan diverts the
-                ; key on this cell alone (C-BIOS fff98e8's keyboard scan), so a key pressed
-                ; under STOP is typed as an ordinary key, as on the reference.
+                ; FNKFLG(n) := 1 for ON, 0 for OFF and STOP, as the VG-8020. The BIOS scan diverts the
+                ; key on this cell alone, so a key pressed under STOP is typed as an ordinary key, as on the reference.
+                ; Evidence: scratchpad/keytrapref_vg2.out.
                 ld      hl,FNKFLG
                 ld      a,l
                 add     a,e
@@ -195,7 +178,7 @@ ex_key_stmt:
                 jr      nz,eks_flag
                 inc     (hl)
 eks_flag:
-                jp      pop_exec            ; (tt_px went up with ex_strig_stmt)
+                jp      pop_exec            
     IF (high FNKFLG) != (high (FNKFLG+9))
                 db      EX_KEY_STMT_ASSUMES_FNKFLG_ON_ONE_PAGE
     ENDIF

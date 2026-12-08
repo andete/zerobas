@@ -64,6 +64,7 @@ DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
 ; subslot would capture EXBRSA and break EXTROM. Not `AB` either (the BIOS would
 ; run it as a cartridge). init_ext_roms RDSLT-checks $0000/$0001 for 'Z'/'B' to
 ; discover and record our slot.
+; Evidence: scratchpad/subrom_arch_report.md.
                 db      "ZB"                    ; $0000: zerobas sub-ROM marker
                 dw      0                        ; $0002: INIT entry — none (passive
                                                  ;        callee, no boot CALSLT)
@@ -280,6 +281,7 @@ sis_spin:
 ; every tenant does: the CALSLT slot restore that follows must stay atomic. (As the VG-8020,
 ; which tokenises with interrupts on, loses no keys.) `di` sets
 ; no flags, so the tokeniser's results reach the caller unchanged.
+; Evidence: scratchpad/typeblind_probe.py.
 tokenise_ei:
                 ei
                 call    tokenise
@@ -499,6 +501,7 @@ sub_p1_ping:
 ; fp_atan (docs/spec-basic-mathpack-slice2.md §11): reuses the resident-ABI
 ; import above (its callees are a subset of fp_sqrt's) and math-coeffs.inc's
 ; generated FPNUM constant records.
+; Evidence: tools/gen_math_coeffs.py.
                 include "math-coeffs.inc"
                 include "fp_atan.asm"
 

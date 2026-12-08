@@ -32,6 +32,7 @@
 ; fws_mbuf / rs_mbuf: the metadata buffer (FAT_MBUF); rs_dbuf: the data buffer
 ; (FAT_DBUF). fatprim_write_sector: write HL's sector to DE (named so, because
 ; disk/kernel.asm has a write_sector of its own).
+; Evidence: scratchpad/verbclock_run.out.
 fws_mbuf:
                 ld      hl, FAT_MBUF
 fatprim_write_sector:
@@ -161,6 +162,7 @@ fm_fatacc:
                 ; FAT_MBUF now, and only this routine writes the geometry, so the
                 ; count is as trustworthy across calls as FAT_FIRSTDATA (a fat_total_clusters
                 ; that re-read the boot sector cost one read per allocated cluster).
+                ; Evidence: scratchpad/fdcseq_run.out.
                 ex      de, hl              ; DE = first data sector
                 ld      hl, (FAT_MBUF + 19) ; total sectors 16-bit (BPB +19)
                 or      a
@@ -344,6 +346,7 @@ nc_wild:
 
 ; toupper — fold a..z to A..Z; all other bytes unchanged.   in: A, out: A
 ; An alias of disk/pageenv.asm's hkn_up (the same body).
+; Evidence: scratchpad/diskngram.py.
 toupper         equ     hkn_up
 
 ; cpy_up11 -- copy the 11-byte 8.3 name (HL) to DE, upper-cased: what reaches the
@@ -366,6 +369,7 @@ cu11_lp:
 ; `ts.dat`, and KILL / NAME / COPY of it, all go through while `TS.DAT` is open; only
 ; the same spelling is refused (measured as a black box). Names keep the typed case.
 ; Clobbers A, B, DE, HL.
+; Evidence: scratchpad/fcbcase2_run.out.
 hoc_cmp:
                 ld      b, 11
 hcm_lp:
@@ -445,6 +449,7 @@ fat_entaddr:
 ; once the cluster chain reaches an end-of-chain marker.
 ; frs_to -- the same, into the 512 bytes at HL (LOAD reads its full sectors
 ; straight into the program area, as the CF-3300 does).
+; Evidence: scratchpad/fdccmd_cf1107.out.
 fat_read_file_sector:
                 ld      hl, FAT_DBUF
 frs_to:
@@ -460,6 +465,7 @@ frs_to:
                 ; FAT_MBUF is reused. The one read it skips -- the held sector itself
                 ; into another buffer -- needs one file open twice, which BASIC
                 ; refuses ("File already open").
+                ; Evidence: scratchpad/loadhold_bisect.out.
                 call    read_sector_nh
                 ret     c
     IF DISK_BUILD
@@ -514,6 +520,7 @@ frs_head:
 ; a black box, it extends C past its own last cluster and leaves B's freed one behind.
 ; The scan reads the image (fat_free_from); the claim is fat_write_fat_entry's, which only
 ; dirties the image (img_flush writes it at the operation's end).
+; Evidence: scratchpad/m5alloc_probe.py.
 fat_alloc_cluster:
                 ld      a, h                ; 0 -> 1, 1 stays: fac_next's `inc` makes both 2
                 or      l
@@ -823,6 +830,7 @@ fdcr_useslot:
                 ; write the 11-byte name, UPPER-CASED here: the caller's name keeps
                 ; the typed case, and the CF-3300 writes an upper-case entry from
                 ; any of them (measured as a black box: SAVE, OPEN, BDOS _FMAKE).
+                ; Evidence: scratchpad/fcbcase_run.out.
                 push    hl
                 ex      de, hl              ; DE = dest slot
                 ld      hl, (FAT_NAMEPTR)
@@ -850,6 +858,7 @@ fdir_wrback:                                ; (fat_dir_update's tail too)
 ; as a black box: BDOSX/BDOSX3/BDOSX6 read 0821h after WRBLK/WRRND on a file dated 0).
 ; In disk.rom the date is the DOS date SDATE keeps (DATE_DAYS).
 ;   in: HL = the entry; out: HL kept; trashes A, BC, DE
+; Evidence: probes/disk/disk_probe_savedate.py.
 dir_stamp_date:
                 push    hl
                 call    date_fat_word       ; DE = the DOS date (trashes AF, BC, HL)
@@ -888,6 +897,7 @@ fat_dir_update:
                 ; Split into the PATCH (fat_dir_patch, no write) and the WRITE (fdu_write:
                 ; the sector, then the FAT), so BDOS FCLOSE (close_read, via cr_copy2) can
                 ; patch, add the FCB's own time / date, and write once, as the CF-3300 does.
+                ; Evidence: scratchpad/AE_wpfile_steps.out.
                 call    fat_dir_patch
                 ret     c
 fdu_write:

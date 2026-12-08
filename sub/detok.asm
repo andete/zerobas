@@ -40,6 +40,7 @@
 ; (dk_entry / detok_kw) held off the frame interrupt for 161..357 ms against the
 ; CF-3300's 223 at most. An abort (DB_SP) unwinds to dtk_body's own frame and
 ; returns here, so it still leaves under DI.
+; Evidence: scratchpad/asavedi_pc.out.
 dtk_tenant:
                 ei
                 call    dtk_body

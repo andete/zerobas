@@ -18,6 +18,7 @@
 ; through subrom_call/CALSLT). OUT: PLN_NUM = the line number, PLN_PTR = HL at the
 ; body. Nothing rides in registers: CALSLT owns them on the way out. Cannot fail;
 ; dl_store's ceiling check judges the value, not this routine.
+; Evidence: tools/carve_scout.py.
 parseln_tenant:
                 call    pln_scan
                 ld      (PLN_NUM),bc

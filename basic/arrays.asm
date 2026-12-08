@@ -178,6 +178,7 @@ fre_abort_low:
                                             ; hardware but does in the host test
                                             ; harness (zeroed RAM, no screen) and
                                             ; must not add a leading CRLF there
+                                            ; Evidence: tests/msxtest.py.
                 call    nc,print_crlf       ; mid-line (CSRX>=2) -> fresh line first
                 ; A run-mode error appends " in <line>"; a direct-mode error
                 ; prints unchanged (docs/spec-basic-error-handling.md §5.4; DIRECTF
@@ -192,6 +193,7 @@ fre_abort_low:
                 ; printed first (print_msg_stopcr is the body alone, without the
                 ; CRLF print_msg would add), so ERRLIN is read afterwards.
                 ; (docs/spec-basic-msgenc-carve.md §4.2/§4.3)
+                ; Evidence: scratchpad/readerl_run.out.
                 call    print_msg_stopcr
                 ld      hl,(ERRLIN)
                 ld      a,h
@@ -251,6 +253,7 @@ vars_reset:
                 ; it on CLEAR and on a program edit). State 3 means "unpositioned,
                 ; from the program top"; `read_one_value` (sub ROM) resolves it,
                 ; so RESTORE's own 0 + RESTORE_LINE contract is untouched.
+                ; Evidence: scratchpad/kwt3_datareset.py.
                 ld      a,3
                 ld      (DATASTATE),a
                 call    heap_reset

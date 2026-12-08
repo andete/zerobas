@@ -63,6 +63,7 @@
 ; count <= STRMAX). Keeps those bytes within the same body (no realloc) and
 ; sets the descriptor's length to count. No result value; SH_ERR always 0.
 ; Clobbers everything (tenant convention).
+; Evidence: tools/check_tenant_closure.py.
 strheap_engine:
                 ; Interrupts stay live for every op. sr_slot enters tenants under DI,
                 ; and a GC or long copy under DI would miss VBLANKs (TIME drifts,
@@ -74,6 +75,7 @@ strheap_engine:
                 ; (docs/spec-basic-subrom-trampoline.md §2.2): EI after entry, DI
                 ; before ret, so CALSLT's slot transitions stay interrupts-off;
                 ; hence the call.
+                ; Evidence: scratchpad/gcdi_before.out.
                 ei
                 call    she_dispatch
                 di
@@ -366,6 +368,7 @@ she_slice:
                 ; The kept bytes go to the body's high end, so the trimmed prefix is
                 ; what sits at the heap's edge, and a body at the edge (FRETOP) gives
                 ; it back at once: `A$=MID$("ABCDEF",2,3)` holds 3 B, not 6.
+                ; Evidence: scratchpad/strtemp_probe.py.
                 call    she_src
                 ld      c,(iy+SHB_START)       ; C = start, B = count
                 ld      b,(iy+SHB_START+1)
@@ -616,6 +619,7 @@ strheap_memsiz:
                 ld      a,(MAXF)
                 inc     a                   ; MAXFILES + 1 blocks: #0 is reserved
                                             ; at every MAXFILES, 0 included
+                                            ; Evidence: scratchpad/fcb0_run.out.
                 ld      b,a
                 ld      de,-FCH_CTXSZ       ; one channel's block
 smz_lp:
@@ -1534,6 +1538,7 @@ sap_ok:
                                             ; as the reference allocates the whole new
                                             ; body while the old one is live; only the
                                             ; first `+` (op 2) grows its snapshot in place
+                                            ; Evidence: scratchpad/concat3_measure.out.
                 call    sap_try_extend      ; grow R in place if it is the top body;
                 jr      c,sap_release       ; A/C restored if not
 sap_realloc:
@@ -1576,6 +1581,7 @@ sap_err0:
 ; so function operands of a flat chain do not hold their descriptors to the end
 ; of the statement. A variable, literal or older temp is left alone. SH_ERR is
 ; already 0 on every path here.
+; Evidence: scratchpad/tempst_probe.py.
 sap_release:
                 call    she_src
                 ; fall through
@@ -2294,6 +2300,7 @@ sis_nonempty:
                 ; max_start is an unsigned byte (up to 255), so "b$ longer than a$"
                 ; is the carry of the subtraction, not a sign test. With len_b >= 1,
                 ; len_a - len_b + 1 is 1..255 and cannot wrap to 0.
+                ; Evidence: scratchpad/instr128_before.out.
                 ld      a,(ix+0)            ; len_a
                 sub     (iy+0)              ; A = len_a - len_b
                 jr      c,sis_zero          ; b$ longer than a$ -> no room
@@ -2334,6 +2341,7 @@ sis_next:
                                             ; failed. Without this the start wraps
                                             ; to 0 and compares the byte before a$'s
                                             ; body
+                                            ; Evidence: scratchpad/instr128_knife.py.
                 push    af
                 ld      a,(ix+0)
                 sub     (iy+0)
@@ -2423,6 +2431,7 @@ svs_ser:
 ; descriptor, so this entry decodes [len][bytes] itself and joins the body below.
 ; SH_SRC then says where the number ended, for the console's strictness test
 ; (`1-2` and `&H1G` are ?Redo on the VG-8020).
+; Evidence: scratchpad/inpnum_run2.out.
 sh_val_scr:
                 ld      hl,STRSCR
                 ld      b,(hl)              ; B = the field's length
@@ -2513,6 +2522,7 @@ svp_plus:
 ; §4a.
 ; It must be decoded before it is released: once SP moves back up the bytes are
 ; above SP, where the next interrupt overwrites them.
+; Evidence: scratchpad/val_probe.py.
 svp_flt:
                 ld      a,b
                 or      a

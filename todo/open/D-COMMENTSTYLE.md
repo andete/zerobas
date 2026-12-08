@@ -211,3 +211,10 @@
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
         check 3). Agents must also write their scratch files outside the repo and one directory per agent.
+      📝 The drafting brief told agents that a probe or run-output name could go if the fact stayed. That was
+        wrong: a tracked file name is the evidence (`as the VG-8020 (probe.out)`). 772 tracked names dropped by
+        earlier batches are back as `; Evidence:` lines above the code they backed, in 94 files, code-identical.
+        19 of them now sit in the file the code moved to in the kernel split. This commit also carries the
+        xdsk4, screen, xlin6, trapstmt and casmatch pass with their names kept.
+        The 15 long files whose ratchet this item had lowered over the wrongly shortened text get their max
+        set to the restored length; each is still far under its max before the pass.

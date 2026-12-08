@@ -73,6 +73,7 @@
 ; --- fp_pow: ARGA=x (widened, x!=0, x>0 if MATH_J bit7 set), ARGB=y (widened, ---
 ; y!=0), MATH_N/MATH_J as combine_pow set them -> FAC (double). Both guarantees
 ; come from combine_pow's classification. Every exit is a plain `ret`.
+; Evidence: tools/sim_math_chain.py.
 fp_pow:
                 ld      (MATH_N),de         ; n and j arrive in DE / L
                 ld      a,l                 ; combine_pow cannot store them:

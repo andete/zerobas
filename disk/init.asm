@@ -44,6 +44,7 @@
                 ds      $4025 - $, $00
                 ; $4025 is the published FORMAT entry: MSX-DOS's `format` hands the whole dialogue to
                 ; it (observed trace).
+                ; Evidence: scratchpad/fmttrace.out.
 k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
                 ds      $402D - $, $00  ; pad $4028-$402C (unmeasured)
                 jp      k_402D          ; $402D: COMMAND.COM-load kernel entry (Tier-2)
@@ -107,6 +108,7 @@ init_p2:
                 ; basent_resume (fat.asm) sets the mark (DOS_SIG after MSX-DOS's `BASIC`, and after a
                 ; boot loader's fallback first asks the date), clears the request and falls through to
                 ; BASIC as for a non-system disk.
+                ; Evidence: scratchpad/sdatebasic.out, scratchpad/sdatemem.out.
                 call    basent_pending
                 jp      z, basent_resume    ; HL = the mark; returns to H.RUNC's caller
                                             ; (a BASENT restart keeps the DOS date)
@@ -141,6 +143,7 @@ BOOT_SV_SEC     equ     $F2FA   ; saved slot secondary ($FFFF) live value (1 B)
 ; DIROFF, disk/equates.inc) overlays it: no call holds a writer cell and a reader cell live at once.
 ; DIRSEC / DIROFF lie over DONE / DST, never RECSIZE / CNT / BUFPOS: OPEN FOR INPUT keeps the entry
 ; across din_fill, which writes those three (disk/disk.asm asserts).
+; Evidence: scratchpad/copyslow_s6e_overlay.md.
 RDBLK_RECSIZE   equ     $F2CD   ; record size from FCB+14 (word)
 RDBLK_CNT       equ     $F2CF   ; bytes left in the current record (word)
 RDBLK_BUFPOS    equ     $F2D4   ; byte offset into SECTOR_BUF (word, 0..512)
@@ -245,6 +248,7 @@ W50A9_RET_HL    equ     $F359   ; HL on return: disk work-area pointer (DRVTBL+$
 ; DRVTBL+1 advertises the stock reserved top of RAM ($DF93) for fidelity (MSXDOS reads it). It is not
 ; the kernel-placement lever: HIMEM (§8.20) and DRVTBL+1 (§8.23) were ruled out, and DRVTBL+3 (the
 ; $4030 work-area pointer, GETWRK_AREA above) governs placement (§8.24).
+; Evidence: scratchpad/AE_drvtbl.out.
 DOS_RESV_TOP    equ     $DF93   ; top-of-reserved-RAM advertised in DRVTBL+1 (not the lever)
 boot_disk:                              ; (BASENT is tested in init_p2)
 boot_disk_go:
@@ -325,6 +329,7 @@ page0_ram_in:
 ; so it goes unseen.
 ; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register + SLTTBL ($FCC5) mirror; the C-BIOS MSX2 restart measured black box.
 ;   in: A = the value; page 3 on the slot to write.   clobbers C, HL
+; Evidence: scratchpad/AE_msx2host_boottrace.out.
 sltt_set:
                 ld      ($FFFF), a
                 ld      c, a
@@ -379,6 +384,7 @@ set_ramad:
                 ; Clean-room: published single-drive convention + boot state, not stock.
                                             ; CTRL held at power-on gives one logical drive -- no B: --
                 ld      a, 6                ; as on the CF-3300 ($F347 reads 1, DSKF(2) and
+                ; Evidence: scratchpad/bootctrl_run.out.
                 call    $0141               ; FILES"B:" are 62, observed).
                                             ; SNSMAT row 6, bit 1 low = CTRL held.
                 and     $02                 ; 0 = CTRL held, 2 = not
@@ -395,6 +401,7 @@ set_ramad:
                 ; BASIC prompt on, with EXTBIO ($FFCA) still five RETs. Software that extends the BIOS
                 ; (MemMan's installer) asks through EXTBIO only when the bit says it may. The hook
                 ; stays C-BIOS's RET fill.
+                ; Evidence: scratchpad/strout_run.out.
                 ld      hl, HOKVLD
                 set     0, (hl)
                 call    install_f37d        ; $F37D's stub (and P1_BLIT, every host)
@@ -402,6 +409,7 @@ set_ramad:
                 ; DRVTBL+0; INIT's first store put the slot there). The CF-3300 holds its disk ROM's
                 ; slot there ($87, 3-1) from the Disk BASIC prompt on, and MemMan's installer CALLSLTs
                 ; that slot's $4022.
+                ; Evidence: scratchpad/masters_cells.out, scratchpad/slotcalls_nowaste.out.
                 call    install_res_print   ; RES_PRINT (above) -- and the DRVINT copy,
                                             ; which needs DRVCNT and DRVTBL+0 set first
                 ld      a, $F9              ; DSKIO's media seating until a disk is
@@ -466,6 +474,7 @@ sr_store:
                 ld      (DRVTBL + 15), a
                 ; +3 and +1 follow a foreign claim of N bytes, as the CF-3300's $F34B does ($DD0E -
                 ; N).
+                ; Evidence: scratchpad/AE_wasize.md.
                 pop     hl                  ; GETWRK_AREA - N
                 ld      (DRVTBL + 3), hl
                 ld      de, DOS_RESV_TOP - GETWRK_AREA

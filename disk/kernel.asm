@@ -197,6 +197,7 @@ install_f37d:
 ; the BDOS at $F37D (FOPEN, SETDTA, RDBLK of up to $3F01 bytes at a record size of 1) and jumps there,
 ; IX (the DPB pointer the disk ROM hands MSXDOS.SYS) kept; without MSXDOS.SYS it returns and the disk
 ; ROM goes on to BASIC. Written for this format; nothing of the CF-3300's boot code.
+; Evidence: scratchpad/padwatch_4ede.out.
 fmt_boot:
                 db      $EB, $FE, $90, "MSX_01  "
                 dw      512
@@ -476,6 +477,7 @@ bd_step7:
                 ei
                 ret                     ; -> the BIOS boot scan -> BASIC
 ; wrblk_mul_rr_rs: its contract is at wmr_core.
+; Evidence: scratchpad/seqmix_run3.out.
 wrblk_mul_rr_rs:
                 call    rh_flush            ; WRBLK_MUL* are WBUF+500..511: the put cache is flushed first
                 call    wmr_core

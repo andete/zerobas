@@ -50,6 +50,7 @@ play_parse_tenant:
                 ; layout (VCX_*: 18 = volume 0..15, 19 = $80 | shape). $FF at VCX_ENVSH never
                 ; occurs in that layout, so it marks "GICINI ran since": re-seed, as the VG-8020
                 ; resets PLAY's state there. Tempo 0 stays the cold-boot / abort mark.
+                ; Evidence: scratchpad/AE_d23_vcb.out.
                 ld      a,(VCBA + VCX_ENVSH)
                 inc     a
                 jr      z,ppt_seed
@@ -63,6 +64,7 @@ ppt_seed:
                 ; waits a frame and calls again, because a page-1 tenant must not wait. A call
                 ; with AUDIO_STATUS = PLAY_MORE is such a continuation; any other value starts
                 ; a new PLAY.
+                ; Evidence: scratchpad/playqueue_measure.out.
                 ei
                 ld      a,(AUDIO_STATUS)
                 cp      PLAY_MORE
@@ -75,6 +77,7 @@ ppt_seed:
 ; Otherwise all three voices take part: one not named, or named with "", parses nothing
 ; and queues only its end marker, where the voices sync (as the VG-8020). Each voice's
 ; parse state (+13..+19, +22) is snapshotted into VCX_SNAP and VCX_DONE zeroed.
+; Evidence: scratchpad/plycnt_run2.out.
 pt_fresh:
                 ld      bc,$0001            ; B = voice index 0, C = voice-0 mask bit
 pf_lp:
@@ -133,6 +136,7 @@ pf_none:
 ; stays in AUDIO_VMASK and the others still get theirs, so behind a ring-filling A an
 ; empty B and C queue their end markers in the first window and the servicer ends them
 ; while PLAY waits. Returns PLAY_MORE when a voice is still to do at the end.
+; Evidence: probes/basic/basic_probe_strtms.py, scratchpad/PLAYLONG_run1.out.
 pt_parse:
                 ld      bc,$0001            ; B = voice index 0, C = voice-0 mask bit
 pt_vloop:
@@ -187,6 +191,7 @@ pt_err:
 ; between voices find B and C still empty and stall them. The statement's own +1 comes
 ; at its end, so a PLAY that started nets 0 and one queued behind playing music leaves 1
 ; for the sync.
+; Evidence: probes/bios/play_trace.py, scratchpad/plycnt_run.out.
 pt_publish:
                 call    pt_vcb_ix
                 call    pt_qd
@@ -207,6 +212,7 @@ pi_lp:
                 ld      (ix+VCX_VOLUME),PLAY_DEF_VOLUME
                 ld      (ix+VCX_ENVSH),0
                 ld      (ix+VCX_ENVPER),255 ; M255, the default
+                ; Evidence: scratchpad/playq_run2.out.
                 ld      (ix+VCX_ENVPER+1),0
                 ld      (ix+VCX_ENVDIRTY),0 ; no M pending
                 ld      de,VCB_STRIDE
@@ -282,6 +288,7 @@ pt_nn:
                 ; '&' (tie), '>' and '<' are not MSX1 PLAY commands: both references raise
                 ; Illegal function call for them, so they fall through to pt_illegal like any
                 ; unknown command.
+                ; Evidence: scratchpad/playpsg_probe.py.
 pt_illegal:
                 ld      a,5                 ; Illegal function call
                 jp      px_err              ; AUDIO_STATUS := 5, CF=1: abort the voice
@@ -312,6 +319,7 @@ pt_voice_end:
 ; The accidental is applied to the semitone mod 12 inside the octave and never moves
 ; the octave: `O4 C-` is B4 and `O4 B#` is C4, at the edges and mid-range alike (as the
 ; reference's PSG). The result is always (octave-1)*12 + 0..11 = 0..95, so no clamp.
+; Evidence: scratchpad/clamppitch_probe.py.
 pt_note_letter:
                 sub     'A'
                 ld      hl,pt_semitab
@@ -424,6 +432,7 @@ pt_note_amp:
 ; A bare `R` is a quarter whatever `L` says, and `R.` is ERR 5, as in both references;
 ; an explicit R4. / R64. takes its dots. N0 is a rest of 5 ticks whatever T / L say
 ; (pt_rest_n0).
+; Evidence: scratchpad/playq_run4.out, scratchpad/playrate_dots2.out.
 pt_cmd_rest:
                 call    pt_numeq            ; HL = an explicit length, CF=1
                 jr      c,pcr_len
@@ -522,6 +531,7 @@ pt_cmd_env_per:
                 cp      h
                 jp      z,pt_ch_loop    ; the same period: nothing sent
                                             ; (M goes out when its value changes, M255 at the default too)
+                                            ; Evidence: scratchpad/playq_run5.out.
 pcm_new:
                 ld      (ix+VCX_ENVPER),l
                 ld      (ix+VCX_ENVPER+1),h
@@ -605,6 +615,7 @@ pgf_dot:
 pgf_min:
                 ; minimum 5 frames, after the dots: every note and rest, on the VG-8020 (50 Hz)
                 ; and the CF-3300 (60 Hz) alike
+                ; Evidence: scratchpad/playrate_grid_3way.out.
                 ld      a,h
                 or      a
                 ret     nz
@@ -710,6 +721,7 @@ pn_ret:
 ; `;` 5; spaces are skipped; a literal or `(` is 5. The name is looked up as `X` looks up its
 ; string (the tenant walks the scalar chain itself), matching name and type (A% and A! are
 ; separate variables). An array element `=A(i,j);` goes through pqe_elem.
+; Evidence: scratchpad/playeq_measure.out.
 pt_numeq:
                 call    pqs_peek
                 jp      c,pt_number
@@ -971,6 +983,7 @@ pa_ok:
 ; never-dimensioned array reads 0 within the automatic bound of 10. Column-major
 ; (sub/arrays.asm header): off += i_k * M; M *= b_k + 1. Locals live in an IX frame on the
 ; stack (no RAM cell); IX, DE and B (PLAY's bytes left, which only px_getc moves) come back.
+; Evidence: scratchpad/playarr_measure.out.
 pqe_elem:
                 push    de
                 push    ix
@@ -1285,6 +1298,7 @@ pqe_abort:
 ; the pending levels.
 ; Skips fn_shadow_find (DEF FN formals): PLAY is a statement and cannot run while an FN
 ; expression is being evaluated.
+; Evidence: scratchpad/playx_probe.py, scratchpad/playxrec_selfrec_probe.py.
 pt_cmd_x:
                 call    px_nosp             ; A = first non-space char (upcased)
                 jp      c,pt_illegal        ; string ended: no name -> ERR 5
@@ -1592,6 +1606,7 @@ pt_put:
                 ld      a,(ix+VCX_WPUT)
                 inc     a                   ; pre-increment, as the VG-8020's rings
                 and     127                 ; (first packet at index 1,
+                ; Evidence: scratchpad/playq_run7.out.
                 ld      (ix+VCX_WPUT),a     ; PUT = last byte written)
                 add     a,l
                 ld      l,a
