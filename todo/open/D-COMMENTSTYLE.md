@@ -69,6 +69,9 @@
         trailing comments); every ROM byte-identical, the z80flow directives verbatim, `make unit-test` and the
         citation audit green. pt_numeq no longer calls an array element an error (pqe_elem takes it). Next by
         size: sub/arrays.asm (1,545), basic/graphics.asm (1,456).
+      📝 sub/arrays.asm (2026-12-08): 1,545 -> 1,258 lines, comment-only 732 -> 448; every ROM byte-identical,
+        `make unit-test` and the citation audit green. The descriptor header now gives a string element's size as
+        the code has it (3 B, [len][ptr]), not the old inline 1+STRMAX.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
