@@ -452,6 +452,48 @@ swr_r:
                 ret     c
                 ex      de, hl              ; past it (or at it): the end
                 ret
+; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
+; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (FRMQNT; 1..256, 256 without it): DE = the length,
+; BC = 1, HL past it; ms_nulo keeps it for the file. Out of 1..256: Illegal function call.
+; Evidence: scratchpad/AE_rand_ref.out (NOFO's exits).
+ms_nofo:
+                push    af                  ; [A = the file number, kept]
+                ld      a,c
+                cp      4
+                ld      bc,$0100
+                jr      nz,mnf_ret
+                ld      de,256
+                call    skip_sp
+                cp      $FF                 ; LEN's two-byte token
+                jr      nz,mnf_set
+                inc     hl
+                ld      a,(hl)
+                cp      $92
+                ld      a,2                 ; Syntax error
+                jp      nz,hk_err_exit
+                inc     hl
+                call    skip_sp
+                cp      $EF                 ; `=`
+                ld      a,2
+                jp      nz,hk_err_exit
+                inc     hl
+                ld      ix,$542F            ; FRMQNT: DE = the value
+                call    CALBAS
+                dec     de                  ; 1..256 -> 0..255
+                ld      a,d
+                inc     de
+                or      a
+                ld      a,5                 ; Illegal function call
+                jp      nz,hk_err_exit
+mnf_set:
+                ld      (GP_RECLEN),de
+                ld      bc,1
+mnf_ret:
+                pop     af
+                ret
+
+
+
                 ds      $5FE5 - $, $00
                 jp      k_5FE5
 ; --- the RANDOM record writer (own code) ---
@@ -462,7 +504,7 @@ swr_r:
 ; size grown to recno * reclen. No directory write: the CF-3300
 ; leaves the entry alone until CLOSE (hk_chclose stamps it, once).
 ; A record that crosses a sector boundary is written in two passes.
-;   in:  GP_RECNO, GP_FLAGS = 1 (hk_dget), IX = the row
+;   in:  GP_RECNO, GP_FLAGS = 1 (ms_dget), IX = the row
 ;   out: CF = 0 written; CF = 1 disk full / I/O (the code pending in DISKOP_ERR)
 ; Evidence: tests/test_rand_straddle.py.
 fat_rand_put:
@@ -516,7 +558,7 @@ frnd_update_size:
                 add     hl, de
                 adc     a, 0                ; A:HL = (k + 1) * reclen
                 call    rnd_cmp
-                ccf                         ; (CF must come back 0: hk_dget reads
+                ccf                         ; (CF must come back 0: ms_dget reads
                 ret     nc                  ;  CF = 1 as a failed write) -- the file
                                             ;  already reaches past it
                 ld      (ix+16), l

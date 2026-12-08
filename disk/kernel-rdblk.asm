@@ -720,7 +720,8 @@ hook_tab:
                 hookrow H_ERRP, hk_errp      ; the texts of the disk error codes
                 hookrow H_FORM, hk_format_gate ; CALL FORMAT's menu and dispatch
                 hookrow H_SYST, hk_system    ; CALL SYSTEM
-                hookrow H_DGET, hk_dget      ; GET / PUT's record I/O
+                hookrow H_DGET, ms_dget      ; GET / PUT's record I/O
+                hookrow H_NOFO, ms_nofo
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
                 hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (disk/docs/disk-basic-hooks.md)

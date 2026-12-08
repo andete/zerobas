@@ -231,8 +231,7 @@ hkf_bfm:
                 ld      a,61                ; bad file mode
 hkf_raise:
 hdg_raise:
-                ld      ix, raise_error     ; A = the code; never returns
-                jp      calbak
+                jp      hk_err_exit         ; A = the code; never returns
 
 ; dsm_p1_pre / dsm_p1_post: SFIRST / SNEXT's 33-byte entry may land in a DTA in page 1, where a
 ; byte-by-byte or overlapping-LDIR fill (dsm_found) would write into this ROM. So the fill goes to a

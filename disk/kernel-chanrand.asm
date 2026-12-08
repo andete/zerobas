@@ -1,21 +1,18 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
-; RANDOM file channels (hk_dget) and the DOS date (gdate_core).
+; RANDOM file channels (ms_dget's engine) and the DOS date (gdate_core).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
 ; ===== a RANDOM channel is the same FCB row, and its record I/O runs here ========
 ; (disk/docs/disk-code-home.md §3) A RANDOM channel's row is the FCB row of the output channels: name
 ; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp),
-; DOUT_BLK. hk_frnd fills it and hk_dget's engine keeps it through IX.
+; DOUT_BLK. ms_nulo fills it and ms_dget's engine keeps it through IX.
 ; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points
 ; each variable's descriptor at block+9+offset, and nothing copies it on a channel switch. The engine
 ; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it
 ; overlays, and FAT_DBUF is no channel's record.
-; The reference's contract at $FE80 (measured on the CF-3300): main has done the "File not OPEN"
-; check and nothing else; the record number is parsed here (record 0 -> 5; past EOF / -1 -> 55 are
-; raised by the disk side). Ours crosses with A / C / FN_RESUME: own-design ABI.
 
 ; hfr_copy -- the FCB's +16..19 := FAT_FILESIZE, the whole 32-bit size. hk_finp calls it, then reads
 ; one ahead before hfm_ok.
@@ -52,30 +49,6 @@ dirrem_z:
                 ld      a,h
                 or      l
                 ret
-; hk_dget -- GET / PUT (H_DGET, $FE80). Main (basic/field.asm gp_common) has
-; parsed `#n` and raised 5 / 59 / 52 / 58 / 61 itself, so the channel is OPEN
-; and RANDOM.
-;   in   A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`
-;   out  FN_RESUME = the cursor past `, recno`; CF = 1 (claimed)
-;   raises (never returns): the evaluator's own (13, 6, ...), 5 record 0, 55 a
-;        GET at or past EOF, a pending DSKIO / disk-full code (disk_error)
-; The channel is made live after the evaluator, not before: the record is an expression, and
-; `GET #1,LOF(2)` makes channel 2 live (LOF sets FCH_ACTIVE for H_CHIN's op 6).
-hk_dget:
-                ei                          ; the hook arrives DI
-                ld      b, a
-                push    bc                  ; [B = GET / PUT, C = the channel]
-                ld      hl, (FN_RESUME)
-                call    hkp_sp              ; A = the first non-blank
-hdg_cmp:
-                cp      ','
-                jp      nz, hdg_next
-                inc     hl
-                ld      ix, eval
-                call    calbak              ; FAC = the record (DE = it, an int)
-                ld      (FN_RESUME), hl
-                call    rnd_parse           ; GP_RECNO = the record, the CF-3300's rule
-                jp      hdg_have
 ; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
 ; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
 ; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
@@ -215,78 +188,81 @@ swr_pos:
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
 ; Evidence: scratchpad/k5c11_run2.out, scratchpad/roboirq_run9.out.
 k_5C11:         ret
-hdg_next:
-                ; No record number means the next one, LOC + 1: the CF-3300's disk FCB already holds it
-                ; (+33 = 2 after `GET#1,2`), and so does ours (rnd_loc): the row's +33..34.
-                ld      a, c
-                call    dout_row            ; HL = channel C's row
-                ld      de, 33
-                add     hl, de
-                ld      de, GP_RECNO
-                call    copy4                ; GP_RECNO = LOC (32 bits) ...
-                ld      hl, GP_RECNO
-                ld      b, 4
-hdg_inc:
-                inc     (hl)                ; ... + 1
-                jr      nz, hdg_have
+
+; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from SAVTXT, the record moved, the exit.
+mdg_xfer:
+                ld      hl,(SAVTXT)
+                ld      a,(hl)
+                or      a
+                jr      nz,mdg_tok
+                inc     hl                  ; a line's start: past its link and number
                 inc     hl
-                djnz    hdg_inc
-hdg_have:
-                ld      hl, GP_RECNO
-                ld      a, (hl)
                 inc     hl
-                or      (hl)
                 inc     hl
-                or      (hl)
+mdg_tok:
                 inc     hl
-                or      (hl)
-                ld      a, 5
-                jp      z, hdg_raise        ; record 0 is Illegal function call, raised (trappable), GET and PUT
-                pop     bc
-                push    bc
-                ld      a, c
-                ld      (FCH_ACTIVE), a     ; the channel live: a store, not a call-back to main's fch_select
-                ei                          ; the record's I/O runs unmasked; the evaluator call-back's CALSLT returned DI
-                call    dout_live           ; IX = its row
-                call    rnd_loc             ; LOC := n - 1 now: a GET / PUT that
-                scf                         ; fails leaves it there (CF-3300: PUT
-                ld      b, 4                ; 1E9 is Disk full with LOC 999999999,
-hdg_dec:                                    ; `PUT 5:GET 9` past EOF LOC 8)
-                ld      a, (de)
-                sbc     a, 0
-                ld      (de), a
-                inc     de
-                djnz    hdg_dec
-                pop     bc
-                ld      a, b
-                ld      (GP_FLAGS), a       ; 1 = PUT extends the chain, 0 = GET stops
-                djnz    hdg_get             ; B was 0: GET
+                call    skip_sp             ; A = the verb's token
+                sub     $B2                 ; 0 GET, 1 PUT
+                ld      (GP_FLAGS),a        ; 1 = PUT extends the chain
+                jr      z,mdg_get
                 call    fat_rand_put
-                jr      hdg_fin
-hdg_get:
+                jr      mdg_fin
+mdg_get:
                 call    fat_rand_get
-hdg_fin:
-                call    nc, rnd_loc         ; done: LOC := n
-                ld      ix, disk_error
-                call    c, calbak           ; the pending code raised (70 with the disk out); none -> `load error`, which returns
-                scf                         ; claimed
+mdg_fin:
+                jp      c,dwr_raise         ; the pending code (70 with the disk out)
+                call    rnd_loc             ; done: LOC := n
+                xor     a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl         ; PTRFIL := 0, A = 0, as the reference leaves them
+                pop     hl                  ; the text past the record
+                pop     de                  ; slot 4
+                ld      iy,6
+                jp      ch_drop
+; ms_rlen -- GP_RECLEN := the record length of the block at HL (FCH_RECLENS, by file number). HL kept.
+ms_rlen:
+                push    hl
+                call    ms_chn
+                ld      de,FCH_RECLENS
+                call    rnd_tab
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ld      (GP_RECLEN),de
+                pop     hl
+                ret
+; ms_chn -- A = the file number of the block at HL, Z for file 0. Clobbers BC, DE, HL.
+ms_chn:
+                ex      de,hl
+                ld      hl,(FILTAB)
+                ld      b,0
+msr_lp:
+                ld      a,(hl)
+                inc     hl
+                cp      e
+                ld      a,(hl)
+                inc     hl
+                jr      nz,msr_nx
+                cp      d
+                jr      z,msr_have
+msr_nx:
+                inc     b
+                jr      msr_lp
+msr_have:
+                ld      a,b
+                or      a
                 ret
 
 
 ; frnd_calc -- split the record's offset into GP_SEC (the file sector) and GP_WITHIN
 ; (the offset in it): offset = k * reclen (frnd_off; CF = 1 past 2^24, which no
-; disk holds -- PUT's Disk full, GET's Input past end), reclen =
-; FCH_RECLENS[FCH_ACTIVE] (OPEN's LEN=, 1..256) into GP_RECLEN -- and arm the
-; pass cursor: GP_SRC := the record (block+9, rnd_rec), GP_LEFT := its length. IX = the row.
+; disk holds -- PUT's Disk full, GET's Input past end), reclen = GP_RECLEN (OPEN's LEN=, 1..256,
+; set by ms_dget) -- and arm the pass cursor: GP_SRC := the record (block+9, rnd_rec), GP_LEFT := its
+; length. IX = the row.
 ;   out: A:HL = the offset (GET's EOF bound reads it). Clobbers BC, DE.
 frnd_calc:
-                ld      a, (FCH_ACTIVE)
-                ld      de, FCH_RECLENS
-                call    rnd_tab
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                ld      (GP_RECLEN), de
+                ld      de, (GP_RECLEN)
                 ld      (GP_LEFT), de       ; the pass cursor: all of the record...
                 call    rnd_rec
                 ld      (GP_SRC), hl        ; ...from its first byte (block+9)

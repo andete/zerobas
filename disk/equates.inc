@@ -136,6 +136,8 @@ H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
 H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file
 H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
 H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
+H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
+SAVTXT          equ     $F6AF   ; PUBLISHED: the text pointer at the current statement's start
 H_PARD          equ     $FEB2   ; MS-BASIC: a file name's device prefix
 H_BINS          equ     $FE71   ; MS-BASIC: SAVE of the program, tokenised
 H_LOC           equ     $FE99   ; MS-BASIC: LOC(n), the block at HL
@@ -183,8 +185,7 @@ DISKOP_SEL_DSKO equ     4       ; mirror of basic/sysvars.inc's -- main
                                 ; passes it in A on DSKO$'s second crossing of
                                 ; H_DSKO / H_DSKI (DSKI$ passes DISKOP_SEL_DSKI, 5;
                                 ; the gate crossing passes 0)
-H_DGET          equ     $FE80   ; GET / PUT (hk_dget) -- A = 0 GET / 1 PUT,
-                                ; C = the channel, FN_RESUME = the cursor past `#n`
+H_DGET          equ     $FE80   ; MS-BASIC: GET / PUT's record I/O, the block at HL
 
 ; --- Disk scratch RAM (disk/PROVENANCE.md §Scratch RAM) --------------------
 ; (GETDPB writes the 18-byte DPB into the CALLER's buffer per MSX2 TH, so the disk

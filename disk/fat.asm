@@ -131,15 +131,16 @@ hl_shr1:
 ; rnd_parse -- the record number's domain, as the CF-3300 for PUT and GET alike: the value is
 ; TRUNCATED toward zero (1.99 -> 1, 65536.5 -> 65536); 1 .. 2^32-1 is that record (4294967296
 ; is Overflow; 1E9 is a record, and Disk full); -32767..-1 WRAP to n + 65536 (-1 -> 65535);
-; -32768 and below are Overflow; 0 is hk_dget's 5.
-;   in   the evaluator's result: FAC / FACTYP, DE = an int's value
+; -32768 and below are Overflow; 0 is ms_dget's 5.
+;   in   FRMEVL's result: DAC / VALTYP
 ;   out  GP_RECNO (4 B) = the record 0 .. 2^32-1
-;   raises 13 (a string) and a pending evaluator error through check_expr_errors,
-;        6 out of the domain. Clobbers A, BC, DE, HL, IX and the alternate set.
-; DE crosses calbak intact.
+;   raises 13 (a string), 6 out of the domain. Clobbers A, BC, DE, HL, IX and the alternate set.
 rnd_parse:
-                ld      ix, check_expr_errors
-                call    calbak              ; a string's 13, a deferred 1/0 ...
+                ld      a, (FACTYP)
+                cp      3
+                ld      a, 13               ; a string: Type mismatch
+                jp      z, hdg_raise
+                ld      de, (FAC+2)         ; an int's value
                 ld      a, (FACTYP)
                 cp      2
                 jr      nz, rnp_flt
@@ -494,16 +495,16 @@ fxc_n:
                 ret     nc                  ; records >= EX * 128: it opens
                 pop     af                  ; fopen_fill_body's return: dropped
                 jp      ds_none
-; the RANDOM record reader (disk/kernel-chanrand.asm hk_dget)
+; the RANDOM record reader (disk/kernel-chanrand.asm ms_dget)
 ; IX = the channel's FCB row.
 
 ; fat_rand_get -- read record GP_RECNO into the record (block+9 [0..reclen)).
 ; A record that starts at or past EOF is `Input past end` (55); one that starts
 ; inside and ends past is accepted. The bound compares the whole 24-bit offset
 ; with the 32-bit size. Two passes, as fat_rand_put.
-;   in:  GP_RECNO, GP_FLAGS = 0 (hk_dget), IX = the row
+;   in:  GP_RECNO, GP_FLAGS = 0 (ms_dget), IX = the row
 ;   out: CF = 0 read (a second sector past the chain: the record is spaces);
-;        CF = 1 a read failed (the code is pending, hk_dget raises it)
+;        CF = 1 a read failed (the code is pending, ms_dget raises it)
 fat_rand_get:
                 call    frnd_calc           ; A:HL = the offset; the pass cursor
                 jr      c, frg_past         ; past any disk
@@ -1159,6 +1160,76 @@ f83_sfill:
                 inc     de
                 djnz    f83_sfill
                 ret
+; ms_dget -- H.DGET, GET / PUT: HL = the block = PTRFIL; the text after the file number is the word BASIC
+; pushed at slot 1. The verb is the statement's token: SAVTXT points at the `:` before it, or at the line
+; before's end byte, which the line's link and number follow; then blanks. `,n` is the record (FRMEVL, then
+; rnd_parse's domain), none the next one, LOC + 1; record 0 is Illegal function call. Out: HL = the text
+; past the record, DE = slot 4, A = 0, PTRFIL = 0, BASIC's return word and two pushed words dropped, as the
+; reference.
+; Evidence: scratchpad/AE_dget_ref.out (the exit), scratchpad/AE_rand_ref.out.
+ms_dget:
+                ei
+                ld      iy,6
+                call    chd_top             ; IX = past slot 2
+                ld      e,(ix+2)
+                ld      d,(ix+3)
+                push    de                  ; [slot 4]
+                push    hl                  ; [the block]
+                ld      l,(ix-4)
+                ld      h,(ix-3)            ; slot 1: the text
+                call    skip_sp
+                cp      ','
+                ld      a,0
+                jr      nz,mdg_nonum        ; A = 0: no record number
+                inc     hl
+                ld      ix,$4C64            ; FRMEVL
+                call    CALBAS
+                push    hl
+                call    rnd_parse           ; GP_RECNO
+                pop     hl
+                ld      a,1
+mdg_nonum:
+                ex      (sp),hl             ; [the text]; HL = the block
+                push    af                  ; [A = a record number given]
+                call    ms_rlen             ; GP_RECLEN := the file's LEN
+                call    ms_row              ; IX = the row
+                pop     af
+                or      a
+                jr      nz,mdg_have
+                push    ix                  ; the next record: LOC + 1, the row's +33..36
+                pop     hl
+                ld      de,33
+                add     hl,de
+                ld      de,GP_RECNO
+                call    copy4
+                ld      hl,GP_RECNO
+                ld      b,4
+mdg_inc:
+                inc     (hl)
+                jr      nz,mdg_have
+                inc     hl
+                djnz    mdg_inc
+mdg_have:
+                ld      hl,GP_RECNO
+                ld      a,(hl)
+                inc     hl
+                or      (hl)
+                inc     hl
+                or      (hl)
+                inc     hl
+                or      (hl)
+                ld      a,5
+                jp      z,hdg_raise         ; record 0: Illegal function call
+                call    rnd_loc             ; LOC := n - 1 now: a GET / PUT that fails leaves it there
+                scf
+                ld      b,4
+mdg_dec:
+                ld      a,(de)
+                sbc     a,0
+                ld      (de),a
+                inc     de
+                djnz    mdg_dec
+                jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
                 ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

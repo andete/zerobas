@@ -1,0 +1,37 @@
+⚠️ refcache: ZB_FOREIGN_VG_8020: name says reference, its ROM bytes say zerobas -- treated as ZEROBAS (measured, never replayed)
+SAME   banner
+SAME   files
+SAME   files_pat
+SAME   files_nf
+SAME   dskf
+SAME   kill
+SAME   name
+SAME   copy
+SAME   errs_lo
+SAME   errs_hi
+SAME   prog
+SAME   syntax
+SAME   dosbasic
+SAME   dski
+SAME   dsko
+SAME   format
+SAME   mki
+SAME   mks
+SAME   load
+SAME   loadr
+SAME   openin
+SAME   opennf
+SAME   openout
+SAME   append
+SAME   savea
+SAME   savetok
+SAME   bigout
+SAME   prefix
+SAME   eofloc
+SAME   eofbig
+SAME   randio
+SAME   randerr
+SAME   system
+foreignbasic: 33 rows, 0 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 35 hit, 31 miss, 2 of the hits were ZEROBAS readings, 31 stored

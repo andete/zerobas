@@ -171,7 +171,17 @@
         (NOFO, BAKU, POSD) first.
       ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,
         BASIC's return word dropped (NODE skipped); other names return plainly. Row prefix agrees.
-        ➡️ Next families on the same pattern: PARD / NOFO / BAKU, BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
+      ✅ **RANDOM GET / PUT CONVERTED (2026-12-08):** NOFO parses `LEN=` (FRMQNT; 1..256, A kept: it is the
+        file number BASIC uses after), NULO mode 4 keeps or makes the file, DGET takes the verb from SAVTXT
+        ($F6AF points at the `:` or the line end before the statement; [`AE_dget_ref.out`](../../scratchpad/AE_dget_ref.out))
+        and the record from slot 1's text through FRMEVL, and leaves PTRFIL = 0, A = 0 as the reference (with
+        PTRFIL left set, the next PRINT went to the file). CLOSE of a random file writes its entry. No main cell is
+        touched: the record length goes through GP_RECLEN and FCH_RECLENS (disk work area). Rows randio and
+        randerr agree; 33 of 33 ([`AE_randio_acc.out`](../../scratchpad/AE_randio_acc.out)).
+        - Measured on the way: FIELD, LSET and RSET are whole statements on the reference (H.FIEL / H.LSET /
+          H.RSET fire at the statement, the handler parses it and returns past it, the return word replaced;
+          [`AE_rand_ref.out`](../../scratchpad/AE_rand_ref.out)). Ours still parse through calbak: next.
+        ➡️ Next families on the same pattern: FIELD / LSET / RSET (published entries only), BAKU, BSAVE / BLOAD, RANDOM's rest (NULO 4, DGET, FIELD /
           LSET / RSET without calbak), MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,

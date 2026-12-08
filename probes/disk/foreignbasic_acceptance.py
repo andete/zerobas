@@ -100,6 +100,11 @@ ROWS = [
                 '20 OPEN"BIG.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT LOC(1);LOF(1);EOF(1)',
                 '30 IF EOF(1) THEN PRINT N;LOC(1);EOF(1):CLOSE 1:END',
                 '40 LINE INPUT#1,A$:N=N+1:GOTO 30', 'RUN'], "199"),
+    # RANDOM: OPEN LEN=, GET / PUT with and without a record number, LOC / LOF, the errors.
+    ("randio", ['OPEN"R.DAT"AS 1 LEN=4:PUT 1,3:PRINT LOC(1);LOF(1):GET 1,1:PRINT LOC(1):GET 1:PRINT LOC(1)',
+                'PUT #1:PRINT LOC(1);LOF(1):CLOSE:OPEN"R.DAT"AS 1:PRINT LOF(1):CLOSE'], "12"),
+    ("randerr", ['OPEN"R.DAT"AS 1 LEN=4:PUT 1,2:GET 1,9', 'PUT 1,0', 'CLOSE:OPEN"R.DAT"AS 1 LEN=0',
+                 'OPEN"R.DAT"AS 1 LEN=257', 'OPEN"R.DAT"AS 1 LEN 4'], "Input past end"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]

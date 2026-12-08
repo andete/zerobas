@@ -371,7 +371,8 @@ dta_chunk:
 ; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device, +6 the position) and
 ; PTRFIL := the block; back to BASIC with HL = the word BASIC pushed (its text). Mode 1 (OPEN FOR INPUT, LOAD,
 ; MERGE): the file read one byte ahead, B = that byte, DE = the length. Mode 2 (OPEN FOR OUTPUT, SAVE ,A) and
-; $80 (SAVE): the file made or truncated. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
+; $80 (SAVE): the file made or truncated. Mode 4 (random): the file kept, or made when missing; its record
+; length is H.NOFO's LEN=. The record (+9) is not touched: the CF-3300 leaves it as RAM held. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
 ; block's mode is 2 after it, as on the reference. Other modes are not taken yet: a plain return leaves them to
 ; BASIC.
 ; Evidence: scratchpad/AE_filo_ref.out, scratchpad/AE_append_ref.out.
@@ -383,6 +384,8 @@ ms_nulo:
                 cp      2
                 jr      z,msn_go
                 cp      $80                 ; SAVE (tokenised), written by ms_bins
+                jr      z,msn_go
+                cp      4                   ; random
                 jr      z,msn_go
                 cp      8
                 ret     nz
@@ -412,7 +415,23 @@ msn_go:
                 dec     a
                 jr      z,msn_in
                 cp      8-1
+                jr      z,msn_ap
+                cp      4-1
                 jr      nz,msn_out          ; 2 or $80
+                ld      hl,(PTRFIL)         ; random: the file's LEN (NOFO's) kept by file number
+                call    ms_chn
+                ld      de,FCH_RECLENS
+                call    rnd_tab
+                ld      de,(GP_RECLEN)
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                call    ff_name
+                jr      c,msn_out           ; a new file: made as an output one; an old one is kept
+                call    set_first
+                call    hfr_copy            ; LOF
+                jr      msn_made
+msn_ap:
                 call    ff_name             ; APPEND: the file must exist
                 ld      a,53                ; File not found
                 jp      c,hk_err_exit
@@ -488,12 +507,16 @@ msi_out:
                 jr      ch_dropall
 
 ; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. An output file first gets its Ctrl-Z, its partial
-; last record and its directory entry (size, first cluster, date), as the CF-3300's CLOSE; a failure raises
-; with the file still open. Out: the block free (+0 := 0), PTRFIL := 0, A = 0, HL = the word BASIC pushed.
+; last record and its directory entry (size, first cluster, date), a random one its entry, as the CF-3300's
+; CLOSE; a failure raises with the file still open. Out: the block free (+0 := 0), PTRFIL := 0, A = 0, HL = the word BASIC pushed.
 ms_ntfl:
                 ld      a,(hl)
                 cp      2
                 call    z,msc_out
+                ld      hl,(PTRFIL)
+                ld      a,(hl)
+                cp      4
+                call    z,msc_rnd
                 call    ms_close
                 ld      iy,6
                 jr      ch_drophl
@@ -504,6 +527,11 @@ msc_out:
                 call    dout_put
 msc_fin:
                 call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
+                jr      msc_ent
+msc_rnd:
+                ei
+                call    ms_row              ; random: the entry only
+msc_ent:
                 call    hcc_entry           ; the directory entry, then the FAT
                 ret     nc
 dwr_raise:
@@ -523,27 +551,9 @@ ms_close:
 ; ms_row -- IX = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
 ; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE, HL.
 ms_row:
-                ex      de,hl
-                ld      hl,(FILTAB)
-                ld      b,0
-msr_lp:
-                ld      a,(hl)
-                inc     hl
-                cp      e
-                ld      a,(hl)
-                inc     hl
-                jr      nz,msr_nx
-                cp      d
-                jr      z,msr_have
-msr_nx:
-                inc     b
-                jr      msr_lp
-msr_have:
-                ld      a,b
-                or      a
+                call    ms_chn
                 jp      z,a0_ix
                 jp      dout_ix
-
 ; ch_dropall / ch_drophl -- ch_drop, with BC, DE and HL (ch_dropall) or HL alone (ch_drophl) := the
 ; words BASIC pushed under the ones IY drops past: the registers its own code for the device would have
 ; popped. AF goes back as it is.

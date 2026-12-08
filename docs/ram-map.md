@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 35 declared addresses in this project's own workspace `$E000..$F37F` (34 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **95** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **97** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -380,6 +380,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW/USRC_KEY` | AUTO: the line number being prompted (2) |  |
 | `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC/USRC_AFTER` | USR cache: cursor after `USR(...)` (2) |  |
 | `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement's text pointer (the reference's SAVTXT), |  |
+| `$F6AF` |  | `disk` | `SAVTXT` | PUBLISHED: the text pointer at the current statement's start |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
 | `$F6B1` |  | `disk` | `SAVSTK` | PUBLISHED: BASIC's saved stack pointer |  |
 | `$F6B3` | 2 B | `basic` | `ERRLIN` | 2 B: last error's line number, or 65535 if it |  |
@@ -727,6 +728,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE49` |  | `basic` | `H_CVD` | CVD handler |  |
 | `$FE49` |  | `disk` | `H_CVD` | CVD |  |
 | `$FE4E` |  | `disk` | `H_GETP` | MS-BASIC: the file block's address and mode |  |
+| `$FE58` |  | `disk` | `H_NOFO` | MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL |  |
 | `$FE5D` |  | `basic` | `H_FOPEN` |  |  |
 | `$FE5D` |  | `disk` | `H_NULO` | MS-BASIC: open the file at the block (E = the mode) |  |
 | `$FE62` |  | `basic` | `H_CHCLOSE` | CLOSE of an OUTPUT channel / SAVE ,A's end (disk.rom hk_chclose) |  |
@@ -736,7 +738,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE7B` |  | `basic` | `H_FILE` |  |  |
 | `$FE7B` |  | `disk` | `H_FILE` |  |  |
 | `$FE80` |  | `basic` | `H_DGET` | GET / PUT handler |  |
-| `$FE80` |  | `disk` | `H_DGET` | GET / PUT (hk_dget) -- A = 0 GET / 1 PUT, |  |
+| `$FE80` |  | `disk` | `H_DGET` | MS-BASIC: GET / PUT's record I/O, the block at HL |  |
 | `$FE85` |  | `basic` | `H_CHOUT` |  |  |
 | `$FE85` |  | `disk` | `H_FILO` | MS-BASIC: one byte to an output file (the byte in the AF it pushed) |  |
 | `$FE8A` |  | `basic` | `H_CHIN` | an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin) |  |

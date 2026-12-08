@@ -715,7 +715,7 @@ fbi_ovf:
                 jp      fbi_raise           ; (hkd_raise's error exit)
 ; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
 ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
-; unsigned by main's LOC and by the bare GET / PUT form. hk_dget sets it to n - 1 before the
+; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
 ; I/O and to n after it succeeds, as the CF-3300 (PUT #1,1E9: Disk full, LOC 999999999;
 ; PUT 5 then GET 9: Input past end, LOC 8). The record's own k = n - 1 is therefore what
 ; frnd_off reads during the I/O.
