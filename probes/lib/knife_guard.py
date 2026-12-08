@@ -1,25 +1,21 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KNIFEROM — a knife that did not reach the ROM must say so, not say "0 rows".
+r"""Guard for knife runners: a knife that did not reach the ROM must say so, not report "0 rows".
 
-🔴 THE FAILURE THIS EXISTS TO MAKE LOUD. A knife writes a source file and invokes
-`make`; if the rebuild does not actually happen, the probe measures the PREVIOUS
-machine and the runner reports **"moved 0 row(s)"** -- which is exactly what an
-arm that legitimately found nothing looks like. That verdict is the one that gets
-written into a spec as evidence. Measured on 2026-08-28: running one runner twice
-on an unchanged tree gave TWO DIFFERENT ANSWERS, and the wrong run's output was
-byte-identical to the PREVIOUS knife's (docs/spec-basic-ngram2.md §3). Build
-non-determinism was excluded first -- three consecutive builds are byte-identical
-and converge in one pass.
+A knife writes a source file and invokes `make`. If the rebuild does not happen,
+the probe measures the previous machine and the runner reports "moved 0 row(s)",
+which looks exactly like an arm that legitimately found nothing, and that verdict
+gets written into specs as evidence. Measured: two runs of one runner on an
+unchanged tree gave two different answers, and the wrong run was byte-identical
+to the previous knife's (docs/spec-basic-ngram2.md §3). Build non-determinism was
+excluded first: three consecutive builds are byte-identical and converge in one pass.
 
-🎯 THE CONVENTION ALREADY EXISTED AND I DID NOT INHERIT IT. This module is not a
-new idea: 36 of 41 knife runners in `scratchpad/` already hash the built images,
-and the established shape (`circmiss_knives.py`) also does `rm -rf build` first so
-the rebuild cannot be skipped. Several specs already distinguish *"the cut reached
-the artifact and reddened nothing"* -- a finding -- from *"the cut never
-happened"*. What this module adds is ONE implementation for the five runners that
-had none, and a gate so the next runner cannot quietly omit it.
+Most knife runners in `scratchpad/` already hash the built images, and the
+established shape (`circmiss_knives.py`) also does `rm -rf build` first so the
+rebuild cannot be skipped. This module is the one shared implementation, with a
+gate so a runner cannot quietly omit it. Specs distinguish "the cut reached the
+artifact and reddened nothing" (a finding) from "the cut never happened".
 
 Usage in a runner:
 
@@ -41,10 +37,9 @@ if os.path.dirname(os.path.abspath(__file__)) not in sys.path:   # appended: nev
 import probe_tmp  # noqa: E402,F401 -- one temp root for the selftest's scratch files
 
 # The images a `repack-machine` produces. build/disk.rom is included on purpose:
-# the machine config names FOUR ROMs and the battery's own list omitted it until
-# 2026-08-28 (docs/spec-gateskip.md §4).
+# the machine config names four ROMs (docs/spec-gateskip.md §4).
 IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
-          "build/basic-reloc.rom")   # build/sub2.rom (D-SUB2, 3-3) went with D-SUB2RETIRE 2f
+          "build/basic-reloc.rom")
 
 
 def hashes(images=IMAGES) -> str:
@@ -54,12 +49,11 @@ def hashes(images=IMAGES) -> str:
 
 
 def build(log: str, before: str | None = None, *, clean: bool = False):
-    """Rebuild; report whether the ROM actually MOVED. -> (moved, after, rc)
+    """Rebuild; report whether the ROM actually moved. -> (moved, after, rc)
 
-    `clean=True` does `rm -rf build` first, the belt-and-braces the established
-    runners use. It is off by default because it costs a full rebuild per knife
-    and the hash comparison already CATCHES the failure it prevents -- but a
-    runner that would rather not think about it can just pass clean=True.
+    `clean=True` does `rm -rf build` first. It is off by default because it costs
+    a full rebuild per knife and the hash comparison already catches the failure
+    it prevents.
     """
     os.makedirs(os.path.dirname(log) or ".", exist_ok=True)
     if clean:
@@ -67,11 +61,9 @@ def build(log: str, before: str | None = None, *, clean: bool = False):
     with open(log, "w") as fh:
         rc = subprocess.call(["make", "repack-machine"], stdout=fh, stderr=subprocess.STDOUT)
     after = hashes()
-    # 🔴 D-DRAWSUBVAR (2026-10-13): probe_refcache memoises each machine's
-    # identity PER PROCESS (_MACHINE_ID), so a knife that measures in-process
-    # before AND after a rebuild kept the CUT ROM's identity and was served the
-    # cut's own readings at restore -- K-DS1's restore read "RESTORE BROKEN"
-    # twice while a fresh process read it green. A rebuild invalidates it.
+    # probe_refcache memoises each machine's identity per process (_MACHINE_ID); a
+    # knife measuring in-process before and after a rebuild would keep the cut
+    # ROM's identity and be served its own readings. A rebuild invalidates it.
     rc_mod = sys.modules.get("probe_refcache")
     if rc_mod is not None and hasattr(rc_mod, "_MACHINE_ID"):
         rc_mod._MACHINE_ID.clear()
@@ -79,12 +71,9 @@ def build(log: str, before: str | None = None, *, clean: bool = False):
 
 
 def moved(before: str | None, after: str) -> bool:
-    """🔴 `before is None` MUST NOT COUNT AS "moved". A caller that forgets to
-    take a baseline gets False, not a free pass: the absence of evidence is not
-    evidence. Split out from `build` so the selftest can EXERCISE the decision
-    instead of asserting that the function exists -- the first cut of K4 checked
-    `build.__defaults__ is not None`, which is a vacuous pass of exactly the kind
-    this whole module is about."""
+    """`before is None` does not count as moved: a caller without a baseline gets
+    False, not a free pass. Split out from `build` so the selftest exercises the
+    decision rather than asserting the function exists."""
     return before is not None and after != before
 
 
@@ -92,17 +81,12 @@ def report(tag: str, moved: bool, before: str, after: str,
            rc: int | None = None, log: str | None = None) -> str:
     """`rc`/`log` are the build's own return code and log path, from build().
 
-    🔴 PASS THEM. An unchanged ROM has TWO causes and they need different
-    words. 2026-09-07 (D-CTRLC/D-FILESGUARD): K-FG1 reported `KNIFE INERT`, which
-    is true and reads as "the cut is stale" — the actual cause was that the cut
-    ADDS 6 bytes and D-CTRLC had just left **2 B free in page 1**, so pasmo died
-    on `BASIC_IMAGE_OVERRAN_8000_CEILING` and the old ROM stayed on disk. Nothing
-    in the runner's output said so; the cause was only in the build log, because
-    the caller had discarded rc as `_rc`.
-    🎯 A BYTE-ADDING CUT IS WALL-DEPENDENT, AND NOTHING DECLARES THAT.
-    An unrelated commit five bytes wide can silently disarm a knife that has
-    worked for weeks, and the knife will still print a sentence about its own
-    arm. Without `rc` this function cannot tell you which happened.
+    Pass them: an unchanged ROM has two causes needing different words. A failed
+    build (e.g. a byte-adding cut pushing the image over a size ceiling) leaves
+    the old ROM on disk, which reads as "the cut is stale" but is not; that cause
+    is only in the build log. A byte-adding cut is wall-dependent, so an unrelated
+    commit can silently disarm a knife. Without `rc` this function cannot tell
+    which happened.
     """
     if moved:
         return f"  ROM {before}  ->  {after}"
@@ -125,31 +109,13 @@ def report(tag: str, moved: bool, before: str, after: str,
             f"`rc=` to keep those two apart")
 
 
-# --------------------------------------------------------------------------
-# --- pattern_alive: the control an "expect 0" S1 arm cannot do without ------
-# 🔴 FOUND 2026-08-29 (D-N8ARM): 2 of 7 ngram S1 arms carried a STALE pattern
-# element -- a form that no longer occurs anywhere in the tree. What that costs
-# depends entirely on which way the arm's expected count points, and the two
-# cases here landed on opposite sides:
-#   ngram8  expects **0** open-coded runs -> VACUOUS. `jp nc,str_eval_no` was
-#           replaced by `jp nc,sas_decline` when the `pop af` fix landed after
-#           the arm was written; the pattern then matched nothing, reported 0,
-#           and read exactly like a clean tree.
-#   ngram7  expects **1** (the body itself is the surviving copy) -> RED, and
-#           loudly so -- but nobody had run the file since. Its element
-#           `ld ix,... + 3*...` was written to match the OUTPUT OF A BUGGY
-#           NORMALISER: `ngram_sweep.py`'s key normalisation had a doubled
-#           backslash (`r'\\s+'`) and never stripped whitespace, so fixing that
-#           regex on 2026-08-28 invalidated the pattern. A REPAIR TO THE
-#           INSTRUMENT BROKE A GATE THAT READ IT.
-# 🎯 So the hazard is not "stale patterns pass" -- it is that a stale pattern's
-# verdict is decided by an unrelated design choice (which way the count points)
-# instead of by the tree. This control removes that coupling.
-# ⚠️ D-NGRAM7 already added a control for this class -- but it checked only
-# PAT[0], so a stale element ANYWHERE ELSE still passed. Check every element.
-# 🟢 Element-presence is NECESSARY, not sufficient: the elements can each exist
-# while the SEQUENCE does not. It is the cheap half, and it is the half that was
-# missing.
+# --- pattern_alive: the control an "expect 0" arm cannot do without ---
+# A stale pattern element (a form that no longer occurs in the tree) is judged by
+# which way the arm's expected count points, not by the tree: an "expect 0" arm
+# reads as a clean tree, an "expect 1" arm goes red. A repair to an instrument can
+# likewise invalidate a pattern written against its old output. Checking every
+# element, not just the first, removes that coupling. Element presence is
+# necessary, not sufficient: the elements can each exist while the sequence does not.
 class CutError(RuntimeError):
     """The cut is not uniquely placed -- refuse, never patch the wrong copy."""
 
@@ -175,29 +141,21 @@ def _region(text, routine):
 
 
 def cut(text, anchor, repl, *, routine=None):
-    r"""Replace `anchor` with `repl`, refusing unless it occurs EXACTLY ONCE.
+    r"""Replace `anchor` with `repl`, refusing unless it occurs exactly once.
 
-    🔴 WHY THIS EXISTS (filed 2026-08-11 by D-PAINTSEED, spec-basic-lineerr.md
-    §9.6). K-PS1's first runner did
-    `src.replace("call gfx_point_gate  ; BC/DE/HL preserved", ..., 1)` -- a line
-    that occurs THREE times in `basic/graphics.asm` -- and so cut
-    `gfx_plot_stmt`'s copy: **the probe's own `PSET(7,4)` seed**. `.replace(...,
-    1)` takes the FIRST occurrence, which is a position, not a decision. It was
-    caught only because the runner happened to read the report TAG.
+    `.replace(x, y, 1)` takes the first occurrence, which is a position, not a
+    decision: a repeated line gets cut in the wrong copy, the knife still builds,
+    runs and prints rows, and nothing downstream can tell. Hence the refusal
+    (docs/spec-basic-lineerr.md §9.6: a cut that hit the probe's own seed).
 
-    🎯 `routine=` SCOPES THE SEARCH TO ONE LABEL'S REGION, which is what makes a
-    repeated line cuttable at the copy you mean. Without it the anchor must be
-    unique in the whole file -- the stricter rule, and the right default, because
-    a runner that has not thought about which copy it wants should not get one.
+    `routine=` scopes the search to one label's region, which makes a repeated
+    line cuttable at the copy you mean. Without it the anchor must be unique in
+    the whole file: the stricter rule is the default so a runner that has not
+    thought about which copy it wants does not get one.
 
-    ⚠️ THE REFUSAL IS THE POINT, not the convenience: a knife that cuts the wrong
-    copy still builds, still runs, and still prints rows, so nothing downstream
-    can tell you it happened.
-
-    `dev-workflow.md` §Knives has eight rules about how a runner reads a report
-    and none about how it makes a cut; this is that rule, and it lives here for
-    the same reason the ROM hash does -- runners are throwaway, so the machinery
-    they share cannot be.
+    `dev-workflow.md` §Knives covers how a runner reads a report; this covers how
+    it makes a cut. It lives here, like the ROM hash, because runners are
+    throwaway and the machinery they share cannot be.
     """
     if routine is None:
         n = text.count(anchor)
@@ -239,9 +197,8 @@ def _selftest() -> int:
         if not cond:
             fails.append(name)
 
-    # --- cut(): the D-PAINTSEED shape, which is a POSITION mistaken for a
-    # --- DECISION. The fixture repeats one anchor in three routines, exactly as
-    # --- basic/graphics.asm does with `call gfx_point_gate`.
+    # --- cut(): a position mistaken for a decision. The fixture repeats one
+    # --- anchor in three routines, as basic/graphics.asm does with `call gfx_point_gate`.
     FIX = ("one:\n                call    gate\n                ret\n"
            "two:\n                call    gate\n                ret\n"
            "three:\n                call    gate\n                ret\n")
@@ -252,7 +209,7 @@ def _selftest() -> int:
     except CutError as e:
         arm("cut refuses a repeated anchor when unscoped", "3 time(s)" in str(e))
     got = cut(FIX, ANCH, "                CUT\n", routine="two")
-    # the cut must land in `two` and NOWHERE else -- the whole point
+    # the cut must land in `two` and nowhere else
     arm("cut scoped to a routine hits THAT copy",
         got.split("two:")[1].split("three:")[0].count("CUT") == 1
         and got.split("two:")[0].count("CUT") == 0
@@ -267,8 +224,7 @@ def _selftest() -> int:
         arm("cut refuses an anchor absent from the routine", False)
     except CutError as e:
         arm("cut refuses an anchor absent from the routine", "0 time(s)" in str(e))
-    # ...and a UNIQUE unscoped anchor must still work, or every existing runner
-    # would have to be rewritten to use routine=
+    # a unique unscoped anchor must still work, or existing runners would need routine=
     arm("cut still takes a unique unscoped anchor",
         cut("a:\n  x\nb:\n  y\n", "  x\n", "  Z\n") == "a:\n  Z\nb:\n  y\n")
 
@@ -279,14 +235,14 @@ def _selftest() -> int:
     imgs = (a, b)
     h0 = hashes(imgs)
     arm("K1 identical bytes hash identically (green control)", hashes(imgs) == h0, h0)
-    open(b, "wb").write(b"\x11" * 63 + b"\x12")          # ONE byte
+    open(b, "wb").write(b"\x11" * 63 + b"\x12")          # one byte
     arm("K2 one byte of one image -> a different reading", hashes(imgs) != h0)
     open(b, "wb").write(b"\x11" * 64)
     arm("K2b restoring it restores the reading (control)", hashes(imgs) == h0)
     os.unlink(b)
     arm("K3 a MISSING image reads ABSENT, never a silent match",
         "ABSENT" in hashes(imgs) and hashes(imgs) != h0)
-    # the decision function itself
+    # the decision function
     arm("K4 no baseline -> NOT moved (absence of evidence is not evidence)",
         moved(None, "aa") is False)
     arm("K4b a changed reading -> moved", moved("aa", "bb") is True)

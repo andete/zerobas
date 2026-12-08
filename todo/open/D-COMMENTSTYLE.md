@@ -264,4 +264,10 @@
         Residual (code, not comment): tools/ram_map.py prints "the cassette buffers sit inside both of main's disk
         buffers" into docs/ram-map.md; the cassette load uses the channel's own buffer (CAS_BUFP). Check whether
         any cassette cell still overlaps a disk buffer before rewording the generated sentence.
-        Next: the remaining tools by emoji/ID lines, then probes/lib and tests/ (read with every probe run).
+      📝 tools/, 30 more (five batches of six, by emoji/ID count) and probes/lib omsx_repl, probe_refcache,
+        latch_check, knife_guard, probe_signal plus tests/msxtest.py: same method and checks. Stale claims now
+        match the code: check_perf_pins (PAINT's 2x is the figure when the pin was set), build_mainrom (the tape
+        cap is ISLAND4_LO; island 4 itself is gone), check_sub_walls (the sub ROM's own __MEAS_SUB_P0/P1_END),
+        latch_check (rows A-C deliver at CHSNS; row D is the positive control), omsx_repl (batching is safe;
+        _isolation_ok no longer says otherwise). The tools left carry under 11 emoji/ID lines each.
+        Next: the remaining tests/ harness files, then the larger probes, file by file where the prose is long.

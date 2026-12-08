@@ -25,37 +25,31 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SUB_CACHE = {}             # process-wide cache of the assembled sub-ROM bytes
 
 # Floor of the stack band call() owns. RAM starts at $8000 and call() puts its
-# own stack at $F380, so anything below this means SP was loaded from memory
-# that is NOT a stack. Measured headroom: the whole 54-file suite (5606 calls)
-# lives in $F326..$F380 -- a 90-byte excursion, 29 KB clear of this floor.
-# docs/spec-tests-runaway-sweep.md §2.3.
+# own stack at $F380, so SP below this was loaded from memory that is not a stack.
+# Measured: the whole 54-file suite (5606 calls) stays within $F326..$F380, 29 KB
+# clear of this floor. docs/spec-tests-runaway-sweep.md §2.3.
 _SP_FLOOR = 0x8000
 
 
 class StackLost(RuntimeError):
-    """SP left the band call() owns -- the row is measuring a RUNAWAY.
+    """SP left the band call() owns -- the row is measuring a runaway.
 
-    🔴 THIS EXISTS BECAUSE A GREEN ROW MEASURED A RUNAWAY FOR ITS WHOLE LIFE.
     The abort funnel does `ld sp,(SAVSTK)`, and SAVSTK is 0 in this harness's
     zeroed RAM, so the funnel's tail `ret` pops from $0000 and the CPU runs away
-    through memory. test_poke.py's ERRMARK row did `try: m.call(...) except:
-    pass` and then read RAM, i.e. it asserted on whatever a byte held after
-    2,000,000 steps of executing the ROM from an arbitrary entry point. It
-    agreed until an unrelated 19-byte page-1 shift moved where the runaway
-    landed (D-CONTR, docs/spec-basic-cont-record.md §5.5).
+    through memory. A row that swallows that and reads RAM afterwards asserts on
+    whatever a byte held after 2,000,000 steps from an arbitrary entry point, and
+    stays green until an unrelated shift moves where the runaway lands
+    (docs/spec-basic-cont-record.md §5.5).
 
-    The 2,000,000-step guard DID fire on every one of those runs. It was
-    swallowed because its message -- `runaway: 2000001 steps, PC=$e1c6` -- names
-    the arbitrary landing address, i.e. the SYMPTOM. This fires at the `ld sp`
-    itself, names the CAUSE, and tells the reader what to do instead.
+    The step-limit guard also fires on a runaway, but its message names the
+    arbitrary landing address (the symptom). This fires at the `ld sp` itself,
+    names the cause, and says what to do instead.
 
-    A subclass of RuntimeError on purpose: test_stmt_dispatch.py catches
-    RuntimeError around its dispatch calls and reports it as a test failure, so
-    a stack loss stays LOUD there rather than becoming an unhandled traceback.
-    Deliberately unconditional -- there is no opt-out keyword. A test that
-    legitimately models a real SAVSTK unwind sets SAVSTK to a plausible stack
-    (>= $8000, <= the call's own SP), which passes this band as it stands.
-    docs/spec-tests-runaway-sweep.md §3.1.
+    A RuntimeError subclass on purpose: test_stmt_dispatch.py catches RuntimeError
+    around its dispatch calls and reports it as a failure, so a stack loss stays
+    loud there. Unconditional, with no opt-out keyword. A test that models a real
+    SAVSTK unwind sets SAVSTK to a plausible stack (>= $8000, <= the call's own
+    SP), which passes this band. docs/spec-tests-runaway-sweep.md §3.1.
     """
 
     def __init__(self, msg, sp, pc, steps, where):
@@ -65,23 +59,17 @@ class StackLost(RuntimeError):
 
 def _build_subrom():
     """Assemble sub/sub.asm once per process -> (full 32 KB bytes, symbols). The
-    sub-ROM's own file layout already matches its two-page CALSLT contract: page-0
-    tenants (the dispatch table + the WHOLE evicted tokeniser and its duplicated
-    keyword table, wave 2, ...) sit at file/address $0000-$3FFF, page-1 tenants
-    (fp_sqrt, fatprim_tenant, lineedit_tenant, ...) sit at $4000-$7FFF -- exactly
-    where a real page-0 or page-1 CALSLT would map them into CPU space. Callers
-    slice the piece they need (see _install_subrom_bridge)."""
+    sub-ROM's file layout already matches its two-page CALSLT contract: page-0
+    tenants (dispatch table, evicted tokeniser and its keyword table, ...) sit at
+    $0000-$3FFF, page-1 tenants (fp_sqrt, fatprim_tenant, lineedit_tenant, ...) at
+    $4000-$7FFF, where a real CALSLT maps them. Callers slice the piece they need
+    (see _install_subrom_bridge)."""
     if "bytes" not in _SUB_CACHE:
-        # 🔴 PER-PROCESS NAMES (2026-09-26). These were the fixed
-        # `msxtest_sub.rom/.sym` under the shared temp root, and every process
-        # that imports this module and needs the sub-ROM -- the unit tests, but
-        # ALSO probes such as kwsweep (via probes/disk/bas_tokenise.py) that do
-        # not set ZB_TEST_TMP -- assembled INTO the same two files. In the
-        # parallel battery one reader got another's half-written .sym:
-        # `KeyError: 'tokenise'`, kwsweep rc 2, "FLAKE (green on retry)" -- and
-        # the retry runs AFTER the post-checks, so tiers-md-check read no pin.
-        # The result is cached in-process (_SUB_CACHE) and read by nobody else,
-        # so a per-pid name loses nothing; the files are removed once read.
+        # Per-process file names: processes that import this module (unit tests,
+        # and probes such as kwsweep that do not set ZB_TEST_TMP) must not
+        # assemble into the same files, or one reads another's half-written .sym.
+        # The result is cached in-process, so a per-pid name loses nothing; the
+        # files are removed once read.
         rom = tp(f"msxtest_sub.{os.getpid()}.rom")
         sym = tp(f"msxtest_sub.{os.getpid()}.sym")
         try:
@@ -99,8 +87,7 @@ def _build_subrom():
     return _SUB_CACHE["bytes"], _SUB_CACHE["sym"]
 
 
-# (_build_sub2rom -- sub2/sub2.asm assembled once per process for the zerobas-sub2
-# bridge below -- is RETIRED with that ROM by D-SUB2RETIRE step 2f, 2026-11-04.)
+# (The sub2 ROM and its bridge are retired.)
 
 
 def load_symbols(path):
@@ -119,29 +106,21 @@ BASIC_IMAGE_BASE = 0x2781   # basic/main.asm BASIC_ORG (islands may sit lower)
 
 
 class Machine:
-    # ⚠️ rom_base IS MANDATORY, AND IT USED TO DEFAULT TO $4000.
-    # $4000 was the lean 16 KB page-1-only cartridge's org. Every test that built
-    # basic/main.asm without passing rom_base — 18 of the 54 files — was therefore
-    # assembling and asserting against the LEAN build, right through S2, which had
-    # declared lean "no longer measured". The files that passed RELOC_BASE=$2812
-    # explicitly were the ones testing the shipped image.
-    #
-    # A default is how that happened, so there is no default any more: the base is
-    # named at the CALL SITE, the same fix S1 applied to probe machines.
-    # Three legitimate values — $2812 the
-    # BASIC image, $4000 the disk ROM, $0000 the sub ROM — and nothing to silently
-    # pick the wrong one. docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
+    # rom_base is mandatory and has no default: a default of $4000 (the lean 16 KB
+    # cartridge's org) made tests that omitted it assemble and assert against the
+    # lean build instead of the shipped image. Name the base at the call site:
+    # $2812 the BASIC image, $4000 the disk ROM, $0000 the sub ROM.
+    # docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
     def __init__(self, rom_path, sym_path, rom_base):
         self.mem = bytearray(0x10000)
         with open(rom_path, "rb") as fh:
             rom = fh.read()
-        # 🏝️ MAKING ROOM lever B (2026-09-25): basic/main.asm may place code in
-        # C-BIOS's padding BELOW $2812 (basic/islands.asm), and pasmo --bin then
-        # emits ONE image from the lowest org -- so a self-assembled BASIC image
-        # can be longer than $8000 - $2812. It always ENDS at $7FFF, so its base
-        # is read from its own length. NOT a silent default: it applies only when
-        # the caller NAMED the BASIC base and the image cannot fit above it, and
-        # it says so once.
+        # basic/main.asm may place code in C-BIOS's padding below $2812
+        # (basic/islands.asm), and pasmo --bin emits one image from the lowest org,
+        # so a self-assembled BASIC image can be longer than $8000 - $2812. It
+        # always ends at $7FFF, so its base is read from its own length. This
+        # applies only when the caller named the BASIC base and the image cannot
+        # fit above it, and it says so once.
         if rom_base == BASIC_IMAGE_BASE and rom_base + len(rom) > 0x8000:
             base = 0x8000 - len(rom)
             if not getattr(Machine, "_island_said", False):
@@ -156,40 +135,34 @@ class Machine:
         self._call_sp0 = []            # each live call()'s own frame (abort_call)
         self._seed_fat_buffers()
         self._seed_hooks()
-        # D-RAMCEIL (2026-10-13): the text ceiling is a RAM cell the cold boot
-        # sets (TXTCEIL, basic/interp.asm) -- seeded there with TXTMAX before
-        # anything reads it. A host test that calls the heap without booting
-        # would read 0 (a ceiling of 0); seed it the way the boot does.
+        # The cold boot seeds the text ceiling cell (TXTCEIL, basic/interp.asm) with
+        # TXTMAX; a host test that never boots would read a ceiling of 0.
         if "TXTCEIL" in self.sym and "TXTMAX" in self.sym:
             self.poke_w(self.sym["TXTCEIL"], self.sym["TXTMAX"])
-        # D-TXTTAB (2026-10-22): new_prog keeps the program base it finds in
-        # TXTTAB (a program may move it, as on the CF-3300); the cold start is
-        # what seeds $8001. Seed it the way the boot does.
+        # new_prog keeps the program base it finds in TXTTAB; the cold start seeds
+        # it ($8001), so seed it here the same way.
         if "TXTTAB" in self.sym and "TXTBASE" in self.sym:
             self.poke_w(self.sym["TXTTAB"], self.sym["TXTBASE"])
-        # D-P1DOS (2026-10-22): the disk ROM's block reads copy through P1_BLIT, the
-        # page-3 routine its INIT installs on every host (install_p1blit). A test that
-        # never runs INIT would call zeroed RAM; install it the way the boot does.
+        # The disk ROM's block reads copy through P1_BLIT, the page-3 routine its
+        # INIT installs (install_p1blit); a test that never runs INIT would call
+        # zeroed RAM, so install it here.
         need = ("P1_BLIT", "p1_blit_tmpl", "p1_blit_end")
         if all(n in self.sym for n in need):
             t0, t1 = self.sym["p1_blit_tmpl"], self.sym["p1_blit_end"]
             self.mem[self.sym["P1_BLIT"]:self.sym["P1_BLIT"] + (t1 - t0)] = self.mem[t0:t1]
         if "subrom_call" in self.sym:
             self._install_subrom_bridge()
-        # (the zerobas-sub2 bridge, `_install_sub2_bridge` for main's subrom2_call,
-        # went with D-SUB2RETIRE: subrom2_call left main in step 2e, sub2 in 2f.)
 
     def trap_raise_now(self):
-        """D-DEFERRSTUDY family 1 (2026-10-27): a domain fault is RAISED at the point
-        of detection (raise_now, basic/str-engine.asm) instead of deferred in FPERR,
-        so a routine CALLED as a subroutine never returns -- it jumps into the error
-        funnel. This models what the raise means to that caller: the code is kept
-        (first error wins, as penderr_set) and the whole call is abandoned, so a row
-        that reads FPERR after the call sees the code as under the deferred contract.
-        🔴 OPT-IN, NOT AUTOMATIC: in a test that runs a whole PROGRAM the raise must
-        reach the real error path (ON ERROR, the message) -- installed for every
-        Machine it stopped test_forint's handlers, test_deepexpr_guard's pending 7 and
-        test_statements' RHS row (scratchpad/deferr1_unit.out)."""
+        """Model raise_now (basic/str-engine.asm) for a routine CALLED as a subroutine.
+        A domain fault is raised at the point of detection and jumps into the error
+        funnel, so the callee never returns. This keeps the code in FPERR (first
+        error wins, as penderr_set) and abandons the whole call, so a row that
+        reads FPERR afterwards sees the code as under the deferred contract.
+        Opt-in: a test that runs a whole program needs the raise to reach the real
+        error path (ON ERROR, the message); installing it everywhere broke
+        test_forint, test_deepexpr_guard and test_statements
+        (scratchpad/deferr1_unit.out)."""
         if "raise_now" in self.sym and "FPERR" in self.sym:
             self.trap("raise_now", Machine._raise_now_trap)
 
@@ -216,11 +189,10 @@ class Machine:
     def _seed_hooks(self):
         """Fill the hook table $FD9A..$FFC9 with RET, as the BIOS does at boot.
 
-        🔁 MAKING ROOM lever A (2026-09-25): `rst $10` is CHRGTR, and CHRGTR's
-        published contract calls H.CHRG ($FF48) first (basic/islands.asm). These
-        tests never boot, so the hook was $00 and every `rst $10` slid through
-        NOPs off the top of memory. Set what the real path would have set.
-        Only for an image that HAS the entry, so other ROMs see what they saw."""
+        `rst $10` is CHRGTR, which calls H.CHRG ($FF48) first
+        (basic/islands.asm). These tests never boot, so the hook would be $00 and
+        every `rst $10` would slide through NOPs off the top of memory. Only for
+        an image that has the entry, so other ROMs are unaffected."""
         if "chrgtr" not in self.sym:
             return
         self.mem[0xFD9A:0xFFCA] = b"\xC9" * (0xFFCA - 0xFD9A)
@@ -228,20 +200,13 @@ class Machine:
     def _seed_fat_buffers(self):
         """Point the FAT engine at its buffer pair, as `init` does on the machine.
 
-        🔴 D-FATENG (Joost's ruling (b), spec-diskcode-eviction.md §6.4a): the FAT
-        engine loads its buffer bases from RAM -- `ld hl,(DBUF_PTR)` where it used
-        to say `ld hl,SECTOR_BUF` -- so ONE engine can serve BDOS and Disk BASIC.
-        On the real machine `disk/init.asm` calls `fat_bufinit` before anything
-        touches the FAT. **These tests never run `init`**, so without this the
-        engine dereferences a zero pointer and reads sector data from $0000.
+        The FAT engine loads its buffer bases from RAM (`ld hl,(DBUF_PTR)`) so one
+        engine serves BDOS and Disk BASIC (spec-diskcode-eviction.md §6.4a); on the
+        machine `disk/init.asm` calls `fat_bufinit` first. These tests never run
+        `init`, so without this the engine dereferences a zero pointer. Seeded here
+        because the precondition belongs to the engine, not to one caller.
 
-        It is seeded HERE rather than in seventeen test files for the reason the
-        next FAT test would otherwise rediscover: the precondition belongs to the
-        ENGINE, not to any one caller. Same idiom as those tests' own
-        `FAT_ALLOCHINT` seeding -- set what the real path would have set.
-
-        Self-configuring and silent on a ROM without these symbols, so the main-
-        ROM tests are unaffected."""
+        Silent on a ROM without these symbols, so main-ROM tests are unaffected."""
         need = ("DBUF_PTR", "MBUF_PTR", "SECTOR_BUF", "WBUF")
         if not all(n in self.sym for n in need):
             return
@@ -249,33 +214,27 @@ class Machine:
         self.poke_w(self.sym["MBUF_PTR"], self.sym["WBUF"])
 
     def _install_subrom_bridge(self):
-        """Bridge the sub-ROM dispatch the flat harness can't page (subrom S2b).
-        On the real machine `subrom_call` does a CALSLT into ONE sub-ROM page,
+        """Bridge the sub-ROM dispatch the flat harness can't page.
+        On the real machine `subrom_call` does a CALSLT into one sub-ROM page,
         chosen by whether IX is a page-0 ($0040+) or page-1 ($4010+) entry-table
-        address (sub/equates.inc SUBROM_ENTRY_BASE_P0/P1). The flat host harness
-        can't page, so each direction gets its own bridge machine, run separately
-        so the tenant's own low memory/stack never collides with the caller's:
+        address (sub/equates.inc SUBROM_ENTRY_BASE_P0/P1). Each direction gets its
+        own bridge machine, run separately so the tenant's low memory/stack never
+        collides with the caller's:
 
-          * PAGE 0 (IX < $4000): the sub-ROM's page-0 tenants sit at $0000-$3FFF,
-            the SAME low addresses the caller's own (real-machine page-0)
-            interpreter/stack occupy -- must run in a bare machine loaded with
-            ONLY the sub-ROM's page-0 half, never the caller's bytes.
-          * PAGE 1 (IX >= $4000): the sub-ROM's page-1 tenants sit at $4000-$7FFF
-            and (spec: docs/spec-eviction-g4-space.md §4, tools/check_tenant_
-            closure.py --page1) may call back into the CALLER's own low region /
-            BIOS (< $4000, which STAYS mapped while only page 1 switches -- e.g.
-            sub/lineedit.asm's `call vars_reset`). So the page-1 bridge starts
-            from a COPY of the caller's ENTIRE image (giving it that low region
-            for free) and overlays ONLY $4000-$7FFF with the sub-ROM's page-1
-            bytes -- mirroring a real page-1 CALSLT exactly (page 0 unchanged,
-            page 1 swapped to the sub-ROM).
+          * PAGE 0 (IX < $4000): the page-0 tenants sit at $0000-$3FFF, the same
+            addresses the caller's own interpreter/stack occupy, so it runs in a
+            bare machine loaded with only the sub-ROM's page-0 half.
+          * PAGE 1 (IX >= $4000): the tenants sit at $4000-$7FFF and may call back
+            into the caller's low region / BIOS (< $4000, which stays mapped while
+            only page 1 switches; docs/spec-eviction-g4-space.md §4,
+            tools/check_tenant_closure.py --page1; e.g. sub/lineedit.asm's
+            `call vars_reset`). So it starts from a copy of the caller's entire
+            image and overlays only $4000-$7FFF with the sub-ROM's page-1 bytes.
 
-        Both directions shuttle only RAM ($8000+): the tenant reads its args and
-        writes its results in page-2/3 RAM, the same in both slots on the real
-        machine. Copy that RAM in, run ON THE CALLER'S OWN SP, copy ALL of it back
-        (D-WSZERO S16.0). Transparent to every test that tokenises a
-        numeric literal (page 0) or reaches a page-1 tenant like fatprim/
-        lineedit through a resident shim."""
+        Both shuttle only RAM ($8000+): the tenant reads its args and writes its
+        results there, the same in both slots on the real machine. RAM is copied
+        in, run on the caller's own SP, and all of it copied back. BC goes in and
+        comes back too, as CALSLT hands it over."""
         sub_bytes, sub_sym = _build_subrom()
         sub0 = object.__new__(Machine)         # bare Machine, page-0 half only
         sub0.mem = bytearray(0x10000)
@@ -284,44 +243,22 @@ class Machine:
         sub0.cpu = Z80(sub0.mem)
         sub0.traps = {}
         RAM_LO = 0x8000                        # shuttle $8000..$FFFF, the shared RAM
-        # 🔴 AND THE WORK AREA ABOVE THE STACK MUST COME BACK TOO -- IT DID NOT, AND
-        # THAT MADE EVERY SUB-SIDE SYSVAR WRITE INVISIBLE TO THIS HARNESS.
-        # The copy-back window used to be [$8000,$F300) alone, chosen to keep the
-        # island's stack (SP starts at $F380 and grows DOWN) out of the caller's.
-        # But the MSX work area sits ABOVE that stack: `DOT` $F6B5, and the cells
-        # D-REHOME moved to their published addresses -- ERRFLG $F6B2, ERRLIN
-        # $F6B3, ONELIN $F6B9, ONEFLG $F6BB, DEFTBL $F6C2 -- are all past $F380.
-        # A page-1 tenant writing any of them wrote it in the ISLAND and the
-        # caller read the value from BEFORE the call, with no error anywhere:
-        # tests/test_program.py's `.` control (an ACCEPTED store must set DOT to
-        # the stored line) read 0 with a correct implementation under it. The
-        # window is now [$8000,$F300) + [$F380,$10000), i.e. everything except the
-        # 128-byte stack the two machines genuinely may not share -- which is what
-        # a real CALSLT does, since both slots see the same RAM.
-        # ⚠️ A test that asserts a sub-tenant left a work-area cell ALONE is now
-        # measuring that for real; before this it could not have failed.
-        # 🔴 D-WSZERO S16.0 (2026-10-16): AND THE 128-BYTE BAND WAS NOT "THE STACK THE
-        # TWO MACHINES MAY NOT SHARE" -- ON THE MACHINE THEY DO SHARE IT. CALSLT
-        # runs the tenant on the caller's own SP, so a tenant writing through a
-        # pointer into the caller's frame (the string-heap parameter block S16
-        # moves onto the Z80 stack) writes the caller's RAM. The island ran on a
-        # private stack at $F380 and [$F300,$F380) was never copied back: such a
-        # write vanished with no error (tests/test_subrom_bridge_stack.py, FAIL
-        # before this). Now the island runs on the CALLER'S SP -- its own frames
-        # land below it, dead stack, exactly as on the machine -- and the whole of
-        # [$8000,$10000) comes back. BC goes in and comes back too: CALSLT hands
-        # the tenant the caller's BC and the caller the tenant's (C-BIOS's
-        # CALSLT; the tenants already take DE / L as arguments the same way).
+        # The whole of [$8000,$10000) comes back, including the work area above
+        # the stack ($F6B5 DOT, ERRFLG $F6B2, ERRLIN $F6B3, ONELIN $F6B9, ONEFLG
+        # $F6BB, DEFTBL $F6C2): a page-1 tenant writing one of them must be visible
+        # to the caller. The island runs on the caller's SP, not a private stack,
+        # because CALSLT does, and a tenant may write through a pointer into the
+        # caller's frame (tests/test_subrom_bridge_stack.py). A test asserting a
+        # sub-tenant left a work-area cell alone is therefore measuring it for real.
 
         def copy_back(dst, src):
             dst[RAM_LO:0x10000] = src[RAM_LO:0x10000]
 
         def p1cb_for(mach):
-            """D-SUB2RETIRE's p1cb (sub/sub.asm): a PAGE-1 tenant calls main back
-            with main's page 1 mapped (CLPRIM, as sub2's p0cb maps page 0). Run IX
-            in the CALLER's own machine -- its whole image is main's -- on the
-            tenant's SP, A / F / BC / DE / HL / IY over and back, RAM copied
-            across both ways; a raise propagates as the test trap's exception."""
+            """p1cb (sub/sub.asm): a page-1 tenant calls main back with main's
+            page 1 mapped (CLPRIM). Run IX in the caller's own machine on the
+            tenant's SP, registers over and back, RAM copied both ways; a raise
+            propagates as the test trap's exception."""
             def p1cb(s1m):
                 c, r = s1m.cpu, mach.cpu
                 sp_keep = r.sp
@@ -335,10 +272,8 @@ class Machine:
             return p1cb
 
         def p0cb_for(mach):
-            """D-SUB2RETIRE step 2e: the sub ROM's PAGE-0 call back into main
-            (sub/sub.asm p0cb, sub2's p0cb's bytes): main's page 0 mapped back for
-            one call through CLPRIM. Run IX in the CALLER's own machine on the
-            tenant's SP, registers over and back and RAM both ways, as p1cb_for."""
+            """p0cb (sub/sub.asm): the sub ROM's page-0 call back into main, with
+            main's page 0 mapped back for one call through CLPRIM. Run as p1cb_for."""
             def p0cb(s0m):
                 c, r = s0m.cpu, mach.cpu
                 sp_keep = r.sp
@@ -355,10 +290,10 @@ class Machine:
             cpu = mach.cpu
             if cpu.ix < 0x4000:
                 sub0.mem[RAM_LO:0x10000] = mach.mem[RAM_LO:0x10000]  # args/scratch in
-                # D-SUB2RETIRE step 2e: main's PAGE 1 stays mapped under a page-0
-                # tenant on the machine, and filestmt (index 19) calls two of its
-                # leaves directly -- so the island borrows the caller's page 1, with
-                # its traps, and traps the page's own p0cb (the call back to main).
+                # Main's page 1 stays mapped under a page-0 tenant on the machine
+                # (filestmt, index 19, calls two of its leaves directly), so the
+                # island borrows the caller's page 1 with its traps, and traps the
+                # page's own p0cb (the call back to main).
                 if "p0cb" in sub_sym:
                     sub0.mem[0x4000:0x8000] = mach.mem[0x4000:0x8000]
                     sub0.traps = {a: fn for a, fn in mach.traps.items()
@@ -368,13 +303,11 @@ class Machine:
                 sub0.cpu.sp = cpu.sp                                  # the CALLER's stack
                 sub0.call(cpu.ix, keep_sp=True, hl=cpu.hl, de=cpu.de, bc=cpu.bc)
                 copy_back(mach.mem, sub0.mem)                         # results back
-                # D-FNALIAS (2026-11-07): OPT-IN, the tenant's own SP comes back.
-                # The DEF FN tenant's FNF_SAVE slides the caller's whole stack down
-                # under a pool frame (D-SPMERGE) and returns on the slid stack, so
-                # on the machine SP is lower after the CALSLT; restoring sub_sp
-                # here ran every FN call away (HEAD too). Not the default: a test
-                # that stubs a tenant at IX=0 (test_ramad) returns 4 B low and
-                # relies on the restore.
+                # Opt-in: the tenant's own SP comes back. The DEF FN tenant's
+                # FNF_SAVE slides the caller's stack down under a pool frame and
+                # returns on the slid stack, so restoring sub_sp would run the FN
+                # call away. Not the default: a test that stubs a tenant at IX=0
+                # (test_ramad) returns 4 B low and relies on the restore.
                 cpu.sp = sub0.cpu.sp if getattr(mach, "bridge_keeps_tenant_sp", False) \
                     else sub_sp
                 res = sub0.cpu
@@ -384,20 +317,14 @@ class Machine:
                 sub1.mem[0x4000:0x8000] = sub_bytes[0x4000:0x8000]    # page 1 -> sub-ROM
                 sub1.sym = {}
                 sub1.cpu = Z80(sub1.mem)
-                # 🔴 THE BORROWED IMAGE MUST BORROW THE BORROWED REGION'S TRAPS TOO.
-                # This was `sub1.traps = {}`, and it ran off the end of memory the
-                # first time a page-1 tenant called BIOS: the island borrows main's
-                # low region and BIOS ($0000..$3FFF) as MEMORY but had none of the
-                # caller's trap callbacks, so `call CHPUT` executed whatever bytes
-                # happened to sit at $00A2 instead of the test's capture hook.
-                # Nothing exercised it until D-MSGMIGRATE made ORDINARY error
-                # messages sub-hosted -- errmsg_tenant is the first page-1 tenant
-                # whose whole job is a BIOS call. (Found by test_str_compare.py, as
-                # a 2-million-step runaway at PC=$1FE4, not by the tenant's own test.)
-                # ⚠️ ONLY the borrowed range: a trap on a $4000..$7FFF address belongs
-                # to MAIN's page 1, which is exactly what this island switches OUT.
+                # The island borrows main's low region and BIOS ($0000..$3FFF) as
+                # memory, so it must borrow their trap callbacks too, or
+                # `call CHPUT` would run whatever bytes sit at $00A2 instead of the
+                # test's capture hook. Only the borrowed range: a trap on a
+                # $4000..$7FFF address belongs to main's page 1, which this island
+                # switches out.
                 sub1.traps = {a: fn for a, fn in mach.traps.items() if a < 0x4000}
-                if "p1cb" in sub_sym:              # D-SUB2RETIRE: the call back to main
+                if "p1cb" in sub_sym:              # the call back to main
                     sub1.traps[sub_sym["p1cb"]] = p1cb_for(mach)
                 sub_sp = cpu.sp                    # p1cb's nested run moves mach's SP
                 sub1.cpu.sp = cpu.sp                                  # the CALLER's stack
@@ -431,17 +358,16 @@ class Machine:
         """Replace a routine: when execution reaches it, run fn(self) then RET."""
         a = name_or_addr if isinstance(name_or_addr, int) else self.sym[name_or_addr]
         self.traps[a] = fn
-        # D-LOADHOLD (2026-11-11): read_sector has a second entry past its PUT-cache
-        # check (frs_to's); a test that replaces the routine replaces both doors.
+        # read_sector has a second entry past its PUT-cache check (frs_to's); a
+        # test that replaces the routine replaces both doors.
         for alias in self.TRAP_ALIASES.get(name_or_addr, ()):
             if alias in self.sym:
                 self.traps[self.sym[alias]] = fn
-        # D-COPYSLOW step 3 S1 (2026-12-01): fat_mount's img_load reads the whole FAT
-        # into the RAM image with ONE multi-sector DSKIO call (dskio_calslt, B sectors),
-        # not through read_sector. A test that serves the disk through a read_sector
-        # trap serves those reads too: one call of its fn per sector, DE / HL stepped
-        # as the driver steps them. `setdefault`: a test that traps dskio_calslt itself
-        # (test_rand_extend's whole-disk model) keeps its own, whichever came first.
+        # fat_mount's img_load reads the whole FAT with one multi-sector DSKIO call
+        # (dskio_calslt, B sectors), not through read_sector. A test that serves the
+        # disk through a read_sector trap serves those reads too: one call of its fn
+        # per sector, DE / HL stepped as the driver steps them. `setdefault`: a test
+        # that traps dskio_calslt itself (test_rand_extend) keeps its own.
         if name_or_addr == "read_sector" and "img_load" in self.sym:
             self.traps.setdefault(self.sym["dskio_calslt"], self._multi_read)
 
@@ -465,17 +391,17 @@ class Machine:
         cpu.f &= ~0x01
 
     def new_disk(self):
-        """D-COPYSLOW step 3 S2: a different disk from here on -- IMG_ST := 0, as a swap prompt / DSKCHG's
-        2-second rule would make it. Without it fat_mount's skip (mnt_keep) keeps the LAST disk's image and
-        geometry: the harness's JIFFY and DSK_STAMP do not move (no fdc_prep runs), so every mount after a
-        successful one falls inside the window. A test that mounts several disks on one Machine calls this."""
+        """A different disk from here on: IMG_ST := 0, as a swap prompt / DSKCHG's
+        2-second rule would make it. Otherwise fat_mount's skip (mnt_keep) keeps the
+        last disk's image and geometry, since the harness's JIFFY and DSK_STAMP do
+        not move. A test that mounts several disks on one Machine calls this."""
         if "IMG_ST" in self.sym:
             self.poke(self.sym["IMG_ST"], 0)
 
     def load_fat_image(self):
-        """D-COPYSLOW step 3 S1: run the real img_load (fat_mount's tail) against the
-        test's read_sector trap, for a test that seeds FAT_FATSTART / FAT_SECPERFAT
-        and calls the FAT engine without mounting -- every FAT read is the image's."""
+        """Run the real img_load (fat_mount's tail) against the test's read_sector
+        trap, for a test that seeds FAT_FATSTART / FAT_SECPERFAT and calls the FAT
+        engine without mounting."""
         cpu = self.call("img_load")
         assert not cpu.f & 0x01, "img_load refused the seeded geometry / the read failed"
         return cpu
@@ -488,12 +414,10 @@ class Machine:
         the byte under test is register A on each entry."""
         out = []
         self.trap(name, lambda m: out.append(m.cpu.a))
-        # D-PRNUMWRAP (2026-10-06): PRINT now reads the cursor column and the
-        # line length (pnum_fit) before a number. On a machine they are never
-        # 0 -- CSRX is 1-based, LINLEN the width -- so a test that left zeroed
-        # RAM would see "column 0 of a 0-wide line" and a CR LF before every
-        # number. Start from the cold prompt's state wherever a test has not
-        # set its own (test_repl.py models a full screen and sets both).
+        # PRINT reads the cursor column and line length (pnum_fit) before a number.
+        # On a machine they are never 0 (CSRX is 1-based, LINLEN the width), so
+        # zeroed RAM would emit a CR LF before every number. Start from the cold
+        # prompt's state unless the test set its own (test_repl.py).
         for cell, cold in (("CSRX", 1), ("LINLEN", 40)):
             if cell in self.sym and self.mem[self.sym[cell]] == 0:
                 self.mem[self.sym[cell]] = cold
@@ -544,7 +468,7 @@ class Machine:
                 continue
             cpu.step()
             steps += 1
-            # THE STACK-BAND INVARIANT. One range compare per step; see StackLost.
+                # Stack-band invariant: one range compare per step (see StackLost).
             if not _SP_FLOOR <= cpu.sp <= sp0:
                 self._stack_lost(sp0, steps, entry, f"step {steps}")
             if steps > max_steps:
@@ -568,7 +492,7 @@ class Machine:
             cpu.sp, cpu.pc, steps, where)
 
 
-# convenience flag accessors for assertions
+# flag accessors for assertions
 def carry(cpu):
     return bool(cpu.f & 0x01)
 

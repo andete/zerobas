@@ -1,101 +1,83 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-REFCACHE — do not re-measure a constant.
+r"""Cache of the raw capture of a `run_cases` call, so a repeat is served from disk.
 
 A differential probe reads three sides. Two of them, the Philips VG-8020 and the
-National CF-3300, are FIXED ROMs: given the same typed lines they return the same
-screen today, tomorrow and in a year. zerobas's side changes on every build; the
-references do not change at all. On 2026-08-28 D-STRLONG ran its 3-side matrix
-FOUR times over rows whose reference answers could not have moved, and roughly
-two thirds of every run was re-measuring constants.
+National CF-3300, are fixed ROMs: the same typed lines always give the same
+screen. zerobas's side changes on every build. Re-measuring the references on
+every run is wasted work (a 3-side matrix run four times spent about two thirds
+of each run on constants).
 
-This module caches the raw capture of a `run_cases` call so a repeat is served
-from disk. It is deliberately paranoid, because the failure it could cause is
-the worst one this project has:
+The failure a cache can cause is the worst one this project has: an old answer
+served for a new question and reported as a reading. So the key is built to make
+a wrong hit impossible rather than unlikely, and a hit is always visible, so a
+run that measured nothing cannot read like a run that measured everything.
 
-  🔴 A CACHE IS ONE SLIP AWAY FROM "A PREDICTION COPIED INTO THE RESULT COLUMN".
-  A key that is too loose serves an OLD answer for a NEW question and the run
-  reports it as a reading. Every design decision below is about making a wrong
-  hit impossible rather than unlikely, and about making a hit VISIBLE so a run
-  that measured nothing cannot read like a run that measured everything.
+What is in the key:
 
-═══ WHAT IS IN THE KEY ═══════════════════════════════════════════════════════
-
-1. THE MACHINE'S ACTUAL BYTES, not its name. `machine_identity()` hashes the
-   machine XML *and every ROM it references* (by content when the file is on
+1. The machine's actual bytes, not its name. `machine_identity()` hashes the
+   machine XML and every ROM it references (by content when the file is on
    disk, by the `<sha1>` the XML declares when openMSX resolves it from its own
-   ROM database). 🎯 THIS IS WHAT MAKES THE CACHE SAFE FOR zerobas TOO, with no
-   "is this a reference?" list for anyone to keep up to date: zerobas's ROM hash
-   changes on every build, so its entries simply always miss -- and if a rebuild
-   happens to be byte-identical, a hit is CORRECT, not lucky.
-2. EVERY LINE TYPED, verbatim, including the reset/prologue sequence.
-3. EVERY PARAMETER THAT CHANGES DELIVERY OR CAPTURE -- batch, reset, capture,
+   ROM database). zerobas's ROM hash changes on every build, so its entries
+   always miss, with no "is this a reference?" list to maintain; a rebuild that
+   is byte-identical hits, correctly.
+2. Every line typed, verbatim, including the reset/prologue sequence.
+3. Every parameter that changes delivery or capture -- batch, reset, capture,
    holds, hold_secs, prologue, boot, step, cap_gap, timeout, cart, diska,
    verify_delivery, run_gap, sentinel, sentinel_capture.
-4. A HARNESS FINGERPRINT: the bytes of omsx_repl.py, omsx_run.py and
-   omsx_preflight.py (whose guarded() edits every spawned argv). If HOW a
-   line is delivered or a screen is read changes, every stored reading was taken
-   by a different instrument and must be discarded.
+4. A harness fingerprint: the bytes of omsx_repl.py, omsx_run.py and
+   omsx_preflight.py (whose guarded() edits every spawned argv). If how a line
+   is delivered or a screen is read changes, every stored reading was taken by
+   a different instrument and is discarded.
 
-═══ THREE RULES THAT ARE NOT OBVIOUS ═════════════════════════════════════════
+Three rules that are not obvious:
 
-🔴 ALL-OR-NOTHING PER CALL, NEVER PER CASE. Under `batch=True` a whole matrix
-   shares ONE boot, and serving half of it from cache would change the batch
-   COMPOSITION of the half that still runs. The harness has a `--boot-per-case`
-   escape hatch precisely because inter-case leakage is possible, so a
-   composition change could move an answer for a reason that has nothing to do
-   with staleness -- and the disagreement would look like a stale cache. So a
-   call is served entirely from cache or not at all. Probes that already run
-   boot-per-case (one case per `run_cases` call, e.g. basic_probe_deffn) get
-   full per-row caching from this rule for free; batched matrices get
-   whole-matrix caching, which is what a re-run needs anyway.
+All-or-nothing per call, never per case. Under `batch=True` a whole matrix
+shares one boot, and serving half of it from cache would change the batch
+composition of the half that still runs. The harness has a `--boot-per-case`
+escape hatch because inter-case leakage is possible, so a composition change
+could move an answer for a reason unrelated to staleness, and the disagreement
+would look like a stale cache. A call is served entirely from cache or not at
+all. Probes that already run boot-per-case (one case per `run_cases` call, e.g.
+basic_probe_deffn) get per-row caching from this rule; batched matrices get
+whole-matrix caching, which is what a re-run needs.
 
-🔴 THE OUT-PARAMETER IS STORED AND REPLAYED, NOT BYPASSED -- AND THE FIRST CUT
-   OF THIS MODULE GOT THAT WRONG IN A WAY THAT LOOKED FINE. `settle_out` is a
-   dict the CALLER reads afterwards (probe_signal.kwargs wires capture-on-signal
-   through it), so leaving it empty on a hit would make the caller's tally
-   silently under-count. The safe-looking answer was to bypass the cache for any
-   call that passes one. 🎯 THEN I COUNTED: **23 of 23 rows** of a typical
-   differential probe are marked, so that rule made the cache exactly 0% useful
-   on the entire class of probe it was built for -- installed, green, and inert.
-  
+The out-parameter is stored and replayed, not bypassed. `settle_out` is a dict
+the caller reads afterwards (probe_signal.kwargs wires capture-on-signal through
+it), so leaving it empty on a hit would make the caller's tally silently
+under-count. Bypassing the cache for any call that passes one is not an answer:
+all 23 rows of a typical differential probe are marked, so that would make the
+cache inert on the class of probe it exists for. So the dict round-trips (int
+keys and tuples preserved exactly, see `_enc`). A replayed provenance is not a
+measurement of this run: those values are emulated-time instants (when the
+sentinel fired, or that it did not) and they are how the capture-on-signal
+apparatus is watched for health. A replayed dict therefore carries
+`replayed=True`, and probe_signal's tally reports those separately.
 
-   So the dict round-trips (int keys and tuples preserved exactly, see `_enc`).
-   ⚠️ BUT A REPLAYED PROVENANCE IS NOT A MEASUREMENT OF THIS RUN. Those values
-   are emulated-time instants -- when the sentinel fired, or that it did not --
-   and they are how the capture-on-signal apparatus is watched for health. A
-   replayed dict therefore carries `replayed=True`, and probe_signal's tally
-   reports those separately, so "1344 on signal, 1 fell back" can never be a
-   recording of an older run wearing a live run's clothes.
-  
+A non-reading is never stored. `None`, an empty capture, `<NO OUTPUT>` and
+`<NO CAPTURE>` are apparatus faults. Storing one would freeze a flake into a
+permanent answer that no rerun can dislodge, the opposite of what the serial
+flake-retry is for. A miss is cheap; a cached ghost is not.
 
-🔴 A NON-READING IS NEVER STORED. `None`, an empty capture, `<NO OUTPUT>` and
-   `<NO CAPTURE>` are apparatus FAULTS. Storing one would freeze a flake into a
-   permanent answer that no rerun can dislodge -- the exact opposite of what the
-   serial flake-retry exists to do. Misses are cheap; a cached ghost is not.
-
-═══ MODES ════════════════════════════════════════════════════════════════════
+Modes:
 
   ZEROBAS_REFCACHE=1        (default) read + write
   ZEROBAS_REFCACHE=0        disabled entirely
-  ZEROBAS_REFCACHE=verify   🎯 THE FALSIFICATION MODE. Run EVERYTHING for real,
-                            then compare against whatever was stored and FAIL
-                            LOUDLY on any mismatch. This is what says the cache
-                            is telling the truth, rather than the cache being
-                            trusted because it is convenient. Run it before
-                            trusting a long-lived store.
-  ZEROBAS_REFCACHE=refs     D-REFSONLY (Joost 2026-11-03, "References only"),
-                            what tools/run_gates.py forces for every unit:
-                            REFERENCE machines as in `1`, zerobas machines
+  ZEROBAS_REFCACHE=verify   The falsification mode. Run everything for real,
+                            then compare against whatever was stored and fail
+                            loudly on any mismatch. Run it before trusting a
+                            long-lived store.
+  ZEROBAS_REFCACHE=refs     What tools/run_gates.py forces for every unit:
+                            reference machines as in `1`; zerobas machines
                             (is_subject: by ROM bytes, then by name) always
                             measured, never served, never stored.
 
-Store: $ZEROBAS_REFCACHE_DIR, else ~/.cache/zerobas/refcache. NOT under
-/tmp/zerobas -- that root is wiped on purpose and the whole point is to persist
-across sessions. Entries are one JSON file per key, sharded by the first two hex
-characters, written to a temp file in the SAME directory and `os.replace`d into
-place: the battery runs 8-wide and a shared path written non-atomically is how
-the machine-XML race produced 412 torn reads of 1200.
+Store: $ZEROBAS_REFCACHE_DIR, else ~/.cache/zerobas/refcache. Not under
+/tmp/zerobas, which is wiped on purpose; the store must persist across
+sessions. Entries are one JSON file per key, sharded by the first two hex
+characters, written to a temp file in the same directory and `os.replace`d into
+place: the battery runs 8-wide, and a shared path written non-atomically gave
+412 torn reads of 1200 in the machine-XML case.
 """
 from __future__ import annotations
 
@@ -112,20 +94,19 @@ import tempfile
 import time
 
 import probe_tmp                        # noqa: F401 -- sets tempfile.tempdir
-# 🎯 NOT DECORATION. `store()` writes its temp file with an explicit `dir=` (it
-# MUST land beside the entry it replaces, or the rename is not atomic), but the
-# selftest's scratch dirs have no such constraint and would otherwise escape to
-# the system temp. `temp-root-check` caught exactly that.
+# `store()` writes its temp file with an explicit `dir=` (it must land beside the
+# entry it replaces, or the rename is not atomic), but the selftest's scratch
+# dirs have no such constraint and would otherwise escape to the system temp;
+# `temp-root-check` catches that.
 
 _MODE = (os.environ.get("ZEROBAS_REFCACHE") or "1").strip().lower()
 ENABLED = _MODE not in ("0", "no", "off", "false")
 VERIFY = _MODE in ("verify", "check")
-# D-REFSONLY (Joost 2026-11-03, asked whether batteries should use the cache:
-# "References only"). In `refs` mode a REFERENCE machine is served and stored
-# exactly as in mode 1, and a zerobas machine is NEITHER served NOR stored: it
-# is booted and measured every time. tools/run_gates.py forces this mode for
-# every unit, so the subject is measured on every battery run and only the
-# constants are replayed (docs/spec-refcache.md §6).
+# In `refs` mode a reference machine is served and stored exactly as in mode 1,
+# and a zerobas machine is neither served nor stored: it is booted and measured
+# every time. tools/run_gates.py forces this mode for every unit, so the subject
+# is measured on every battery run and only the constants are replayed
+# (docs/spec-refcache.md §6).
 REFS = _MODE in ("refs", "references")
 
 ROOT = (os.environ.get("ZEROBAS_REFCACHE_DIR")
@@ -136,9 +117,9 @@ NON_READINGS = ("<NO OUTPUT>", "<NO CAPTURE>")
 
 STATS = {"hit": 0, "miss": 0, "store": 0, "bypass": 0, "verify_ok": 0,
          "verify_bad": 0, "refused": 0, "replayed": 0, "expired": 0,
-         # D-REFSONLY: zerobas readings taken live under `refs`, and zerobas
-         # readings SERVED from the store (any mode). Under `refs` the second
-         # one is 0 by construction -- and `refuse_subject_hit` dies if not.
+         # zerobas readings taken live under `refs`, and zerobas readings served
+         # from the store (any mode). Under `refs` the second is 0 by
+         # construction, and `refuse_subject_hit` dies if not.
          "subject_measured": 0, "subject_served": 0}
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -146,23 +127,23 @@ _SUBJECT: dict[str, bool] = {}
 
 
 def _repo_rom(path: str) -> bool:
-    """A ROM file built in THIS repo (build/*.rom and anything else under it)."""
+    """A ROM file built in this repo (build/*.rom and anything else under it)."""
     p = os.path.realpath(path)
     return (p.startswith(os.path.realpath(REPO) + os.sep)
             and p.lower().endswith((".rom", ".bin")))
 
 
 def is_subject(machine: str, files=()) -> bool:
-    """True iff this launch measures ZEROBAS, i.e. must never be replayed in
+    """True iff this launch measures zerobas, i.e. must never be replayed in
     `refs` mode.
 
-    🎯 BY BYTES FIRST: the machine XML names a ROM built in this repo (the KD-R
-    logic -- the REPACK installer writes build/*.rom by absolute path), or an
-    inserted file (`files`: a -cart, a cart= argument) is one. BY NAME SECOND:
-    the C-BIOS_MSX1_EU_REPACK* prefix. The two must agree; when they do not,
-    the answer is SUBJECT (measure) -- a wrong "reference" verdict replays the
-    thing under test, a wrong "subject" verdict only costs a boot. An XML that
-    cannot be resolved is a subject for the same reason."""
+    By bytes first: the machine XML names a ROM built in this repo (the repack
+    installer writes build/*.rom by absolute path), or an inserted file
+    (`files`: a -cart, a cart= argument) is one. By name second: the
+    C-BIOS_MSX1_EU_REPACK* prefix. The two must agree; when they do not, the
+    answer is subject (measure) -- a wrong "reference" verdict replays the thing
+    under test, a wrong "subject" verdict only costs a boot. An XML that cannot
+    be resolved is a subject for the same reason."""
     by_name = machine.startswith("C-BIOS_MSX1_EU_REPACK")
     if any(f and _repo_rom(str(f)) for f in files):
         return True
@@ -194,10 +175,10 @@ def subject_bypass(machine: str, files=()) -> bool:
 
 
 def refuse_subject_hit(machine: str, files=()) -> None:
-    """THE GUARD, called on every hit path just before a stored reading is
+    """The guard, called on every hit path just before a stored reading is
     served. In `refs` mode serving zerobas is the one thing that must not
-    happen -- a battery would print ALL PASS for a build it never booted
-    (§6) -- so it is not a counter, it is a hard stop."""
+    happen (a battery would print ALL PASS for a build it never booted, §6), so
+    it is a hard stop, not a counter."""
     if is_subject(machine, files):
         if REFS:
             raise SystemExit(
@@ -245,12 +226,11 @@ def _machine_xml(machine: str) -> str | None:
 
 
 def machine_identity(machine: str) -> str:
-    """sha256 over the machine XML AND every ROM it names.
+    """sha256 over the machine XML and every ROM it names.
 
-    🎯 CONTENT, NOT NAME. A machine is only "the same machine" if the bytes it
-    boots are the same bytes. zerobas's merged ROM moves on every build, so its
-    entries expire by construction -- there is no list of "cacheable machines"
-    to get wrong, and no judgement call about which side is a reference.
+    Content, not name: a machine is the same machine only if the bytes it boots
+    are the same bytes. zerobas's merged ROM moves on every build, so its
+    entries expire by construction, with no list of "cacheable machines".
     """
     if machine in _MACHINE_ID:
         return _MACHINE_ID[machine]
@@ -270,10 +250,9 @@ def identity_of_xml(xml: str) -> str:
     """The identity computation itself, on an explicit path.
 
     Split out so `--selftest` can plant a machine and mutate a ROM it names
-    WITHOUT writing into openMSX's shared machines tree -- the tree whose
-    non-atomic publication produced 412 torn reads of 1200.
-    A falsification arm that has to corrupt the real environment to fire is not
-    one anybody will run twice.
+    without writing into openMSX's shared machines tree (whose non-atomic
+    publication produced 412 torn reads of 1200). A falsification arm that has
+    to corrupt the real environment to fire is not one anybody will run twice.
     """
     with open(xml, "rb") as fh:
         text = fh.read()
@@ -305,28 +284,26 @@ _HARNESS: str | None = None
 def harness_fingerprint() -> str:
     """The bytes of the delivery/capture code itself.
 
-    A reading is taken BY something. Change how lines are typed or how the
+    A reading is taken by something. Change how lines are typed or how the
     screen is scraped and every stored reading was taken by a different
     instrument, whatever the machine and the typed text say.
     """
     global _HARNESS
     if _HARNESS is None:
         here = os.path.dirname(os.path.abspath(__file__))
-        # 🔴 AND THE HARNESS SWITCHES THAT CHANGE THE SCHEDULE, NOT ONLY THE
-        # FILES. `$ZEROBAS_RUN_GAP` (D-CAPGAP) raises every case's RUN->capture
-        # budget from inside `_tcl`, BELOW the point where this key is built --
-        # so without this line an A/B "with and without the wider budget"
-        # returned the FIRST run's cached capture and reported IDENTICAL ROWS BY
-        # CONSTRUCTION. Measured: the second run logged `1 hit`, which is the
-        # only reason it was caught. A reading is taken BY something, and a
-        # switch that moves the capture instant is part of that something.
+        # The harness switches that change the schedule are part of the key too,
+        # not only the files: `$ZEROBAS_RUN_GAP` raises every case's RUN->capture
+        # budget inside `_tcl`, below the point where this key is built, so
+        # without it a run with and without the wider budget would be served the
+        # first run's capture. A switch that moves the capture instant is part of
+        # how a reading is taken.
         switches = "|".join(f"{k}={os.environ.get(k, '')}"
                             for k in ("ZEROBAS_RUN_GAP",))
         _HARNESS = _sha(b"".join(
             open(os.path.join(here, n), "rb").read()
-            # omsx_preflight.py since D-AUTORUN (2026-10-11): its guarded() now
-            # ADDS to every spawned argv (no settings save; autorun un-armed on a
-            # tape mount), so it is part of HOW a reading is taken
+            # omsx_preflight.py: its guarded() adds to every spawned argv (no
+            # settings save; autorun un-armed on a tape mount), so it is part of
+            # how a reading is taken
             for n in sorted(("omsx_repl.py", "omsx_run.py", "omsx_preflight.py"))
             if os.path.exists(os.path.join(here, n))) + switches.encode()
             + emulator_identity().encode())
@@ -341,11 +318,9 @@ def emulator_identity() -> str:
     `openMSX 22.0-12-g989fb0b76`). Unreadable -> a random token, so nothing is
     served from a cache whose instrument cannot be named.
 
-    🔴 THE EMULATOR IS PART OF THE INSTRUMENT (2026-10-28). Joost swapped openMSX
-    for a 22.0 development build, and the key held nothing of the binary: a
-    reading the OLD emulator took would have been replayed as the new one's,
-    hiding exactly the change the swap was meant to show. Folded into
-    harness_fingerprint(), so a new build expires every entry once.
+    The emulator is part of the instrument: without it, a reading an old build
+    took would be replayed as a new build's. Folded into harness_fingerprint(),
+    so a new build expires every entry once.
     """
     global _EMU
     if _EMU is None:
@@ -365,18 +340,16 @@ MEDIA_PARAMS = ("diska", "diskb", "cassette", "cart")
 
 def _param_key(k, v):
     if k == "capture" and isinstance(v, tuple) and v and v[0] == "screen_printer":
-        return [v[0], "<OUT>"]            # ⏱ A2: the printer log is an output (see _tmp_paths_by_bytes)
-    # 🔴 A MEDIA PARAMETER IS KEYED BY ITS BYTES, NOT ITS PATH (2026-11-03). The
-    # disk / tape probes copy their image to a fresh temp file per run, so the
-    # path made every run a new key: the first FULL under `refs` stored 718
-    # reference readings and the next FULL missed every one of them again.
-    # The bytes are what the machine reads; a path is only where they sat.
+        return [v[0], "<OUT>"]            # the printer log is an output (see _tmp_paths_by_bytes)
+    # A media parameter is keyed by its bytes, not its path. The disk / tape
+    # probes copy their image to a fresh temp file per run, so a path would make
+    # every run a new key. The bytes are what the machine reads; a path is only
+    # where they sat.
     if k in MEDIA_PARAMS and isinstance(v, str) and os.path.isfile(v):
-        # D-DISKCONTRACT (2026-11-17): and by its WRITABILITY when it is read-only --
-        # openMSX mounts a read-only image write-protected, so the machine reads a different
-        # disk. phydioerr's write_ok / write_wp rows run the same program on byte-identical
-        # images; without this, `refs` served write_ok's CF-3300 reading for write_wp.
-        # (A writable image's key is unchanged, so no stored entry is lost.)
+        # A read-only image also keys its writability: openMSX mounts it
+        # write-protected, so the machine reads a different disk (phydioerr's
+        # write_ok / write_wp rows run the same program on byte-identical
+        # images). A writable image's key is unchanged.
         if not os.access(v, os.W_OK):
             return {"sha256": _file_sha(v), "readonly": True}
         return {"sha256": _file_sha(v)}
@@ -387,13 +360,16 @@ _TMP_PATH = None
 
 
 def _tmp_paths_by_bytes(text: str) -> str:
-    """⏱ A2 (2026-11-25, gate_time_review): THE 2026-11-03 MEDIA-PATH BUG THROUGH A SECOND CHANNEL. A probe that
-    names a fresh temp file inside `prologue=` or `capture=("screen_printer", log)` -- a printer log, a tape -- put
-    its PATH in the key, so the same reference call missed and was stored again on every run (lptverb 20 of 20,
-    cassave 16 of 16, editverb 6 of 6, kwsweep 5 ...). Every path under the probe temp roots is replaced by what
-    the machine can see of it: the file's sha256 when it exists (an input, or an output that already holds bytes),
-    `<TMP>` when it does not (an output yet to be written). Two calls that differ only in WHERE a temp file sits
-    now share a key; two that differ in its BYTES still do not."""
+    """Replace every path under the probe temp roots by what the machine can see
+    of it, so calls that differ only in where a temp file sits share a key.
+
+    A probe that names a fresh temp file inside `prologue=` or
+    `capture=("screen_printer", log)` -- a printer log, a tape -- would otherwise
+    put its PATH in the key and miss on every run (lptverb, cassave, editverb,
+    kwsweep ...; the same problem as the media paths in `_param_key`). A path
+    becomes the file's sha256 when it exists (an input, or an output that already
+    holds bytes), `<TMP>` when it does not (an output yet to be written). Two
+    calls that differ in the file's bytes still do not share a key."""
     global _TMP_PATH
     import re
     if _TMP_PATH is None:
@@ -405,9 +381,10 @@ def _tmp_paths_by_bytes(text: str) -> str:
     def sub(m):
         p = m.group(0)
         return f"<TMP:{_file_sha(p)}>" if os.path.isfile(p) else "<TMP>"
-    # a PRINTER LOG is an OUTPUT whatever it holds: openMSX truncates it when the printer is plugged (once per boot,
-    # basic_probe_lptverb.py's prn_battery), so its bytes before the run never reach the machine -- and keying them
-    # made the key depend on which call ran before (lptverb: 7 of 20 still missed)
+    # a printer log is an output whatever it holds: openMSX truncates it when the
+    # printer is plugged (once per boot, basic_probe_lptverb.py's prn_battery), so
+    # its bytes before the run never reach the machine, and keying them made the
+    # key depend on which call ran before
     text = _PRN_LOG.sub(r"\1{<OUT>}", text)
     return _TMP_PATH.sub(sub, text)
 
@@ -416,14 +393,15 @@ _PRN_LOG = __import__("re").compile(r"(printerlogfilename )\{[^}]*\}")
 
 
 def side_output(params: dict) -> str | None:
-    """⏱ A2 (2026-11-25): why a run_cases call must NOT be served from the store, or None.
+    """Why a run_cases call must not be served from the store, or None.
 
-    A stored reading is the CAPTURE. A call whose Tcl makes the machine write a FILE the caller reads afterwards --
-    a tape recorded with `cassetteplayer new`, a printer log read straight from disk -- needs that file too, and a
-    hit cannot recreate it. Until 2026-11-25 such calls missed by accident (their fresh temp path was in the key);
-    normalising temp paths (_tmp_paths_by_bytes) made them hit, and cassave / tapebios replayed screens with no
-    tape behind them (scratchpad/AE_speed_cassave2.out, AE_speed_tapebios2.out). So they run live. A printer log
-    returned INSIDE the capture (`screen_printer`) is part of the reading and stays cacheable."""
+    A stored reading is the capture. A call whose Tcl makes the machine write a
+    file the caller reads afterwards -- a tape recorded with `cassetteplayer
+    new`, a printer log read straight from disk -- needs that file too, and a hit
+    cannot recreate it (cassave / tapebios replayed screens with no tape behind
+    them: scratchpad/AE_speed_cassave2.out, AE_speed_tapebios2.out). So they run
+    live. A printer log returned inside the capture (`screen_printer`) is part
+    of the reading and stays cacheable."""
     text = json.dumps(params.get("prologue") or (), default=str)
     cap = params.get("capture")
     if "cassetteplayer new" in text:
@@ -436,9 +414,9 @@ def side_output(params: dict) -> str | None:
 
 
 def key_for(machine: str, cases, params: dict) -> str:
-    # "v" 2 for a call that carries a media file: entries stored before
-    # 2026-11-04 hold no post-run media bytes (see media_snapshot), so they
-    # must never be served to a caller that reads its disk back.
+    # "v" 2 for a call that carries a media file: entries stored without the
+    # post-run media bytes (see media_snapshot) must never be served to a caller
+    # that reads its disk back.
     has_media = any(params.get(k) for k in MEDIA_PARAMS)
     payload = {
         "v": 2 if has_media else 1,
@@ -479,30 +457,25 @@ def _path(key: str) -> str:
     return os.path.join(ROOT, key[:2], key + ".json")
 
 
-# --- D-REFAGE (2026-08-29): entries EXPIRE ----------------------------------
-# 🔴 THE HAZARD WAS NEVER DISK, IT WAS STALENESS. A well-formed but WRONG
-# reference reading -- taken while the reference machine misbehaved in a way
-# `storable()` does not catch -- was frozen FOREVER, because nothing ever
-# re-measured it and nothing scheduled `ZEROBAS_REFCACHE=verify`.
-# 🎯 AN AGE CAP DOES NOT DETECT A BAD READING; it BOUNDS HOW LONG ONE CAN SURVIVE,
-# which is the honest thing to claim for it. After MAX_AGE_DAYS an entry reads as
-# a MISS and is re-measured against the live machine -- self-healing, needing no
-# scheduling and no operator step. `rm -rf` stops being the recovery procedure.
-# ⚠️ Deliberately NOT a random re-verify sample: a probe that re-measures a
-# different subset on every run makes its own wall-clock unpredictable, and this
-# cache exists to make repeats cheap.
+# --- entry expiry ------------------------------------------------------------
+# The hazard is staleness, not disk: a well-formed but wrong reference reading
+# (taken while the machine misbehaved in a way `storable()` does not catch)
+# would be frozen forever. An age cap does not detect a bad reading; it bounds
+# how long one can survive. After MAX_AGE_DAYS an entry reads as a miss and is
+# re-measured against the live machine, with no scheduling or operator step.
+# Deliberately not a random re-verify sample: that would make a probe's
+# wall-clock unpredictable, and this cache exists to make repeats cheap.
 MAX_AGE_DAYS = float(os.environ.get("ZEROBAS_REFCACHE_MAX_AGE_DAYS", "14"))
 _MAX_AGE = MAX_AGE_DAYS * 86400.0
 
 
 def _age(path: str, now: float | None = None) -> float:
-    """Seconds since the entry was written. -1 when it cannot be told.
+    """Seconds since the entry was written, -1 when it cannot be told.
 
-    🔴 `now` IS NOT A TEST HOOK, IT IS THE FIX. Reading the clock afresh per
-    call makes every age relative to a DIFFERENT instant, and `maintain` walks
-    the store twice -- once to prune, once to report. An entry at cap minus a
-    hair survives the prune and is over the cap when the report measures it, so
-    the gate fails ITSELF (D-REFRACE, TODO).""" 
+    `now` pins the clock: reading it afresh per call makes every age relative to
+    a different instant, and `maintain` walks the store twice (prune, then
+    report), so an entry at cap minus a hair could survive the prune and be over
+    the cap when reported, and the gate would fail itself."""
     try:
         t = time.time() if now is None else now
         return max(0.0, t - os.path.getmtime(path))
@@ -522,7 +495,7 @@ def load(key: str):
     """-> (result, settle) or (None, None)."""
     path = _path(key)
     if expired(path):
-        # Read as a MISS, so the caller re-measures against the live machine.
+        # read as a miss, so the caller re-measures against the live machine
         STATS["expired"] += 1
         return None, None
     try:
@@ -533,27 +506,21 @@ def load(key: str):
         return None, None
 
 
-# 🔴 WHAT THE LAST prune() COULD NOT DELETE, AND WHY THAT NEEDED A NAME.
-# `except OSError: kept += 1` counted a FAILED unlink as a kept entry, which is
-# indistinguishable from a legitimately young one -- so an over-cap entry that
-# cannot be removed makes `maintain()` go red while reporting only "an entry
-# survived the prune", with no path, no age and no hint that a delete FAILED.
-# D-REFDIAG reproduced exactly that on demand (a read-only parent directory) and
-# could not reproduce the failure actually filed, so the deliverable is to make
-# the NEXT occurrence explain itself rather than to guess at the last one.
-# A list of (path, age_seconds, errno-ish string); reset at the start of a prune.
+# Over-cap entries that prune() could not unlink: (path, age_seconds,
+# errno-ish string), reset at the start of a prune. A failed unlink counts in
+# `kept`, which looks like a young entry, so this list lets maintain() name the
+# entry that defeated the prune.
 PRUNE_FAILED: list = []
 
 
 def prune(max_age_days: float | None = None,
           now: float | None = None) -> tuple[int, int]:
-    """Delete every entry past the cap. -> (removed, kept). Disk is the SECOND
+    """Delete every entry past the cap. -> (removed, kept). Disk is the second
     reason this exists; the first is that an expired entry left on disk is a
     stale reading waiting for the cap to be raised.
 
-    Entries that were over the cap and could NOT be unlinked are counted in
-    `kept` (the return shape is unchanged) AND recorded in `PRUNE_FAILED`, so
-    the caller can say WHICH entry defeated it."""
+    Over-cap entries that could not be unlinked are counted in `kept` and
+    recorded in `PRUNE_FAILED`, so the caller can say which entry defeated it."""
     limit = _MAX_AGE if max_age_days is None else max_age_days * 86400.0
     removed = kept = 0
     PRUNE_FAILED.clear()
@@ -594,7 +561,7 @@ def store_stats(now: float | None = None) -> tuple[int, int, float]:
 
 
 def storable(result) -> bool:
-    """Only a COMPLETE set of real readings is worth keeping."""
+    """Only a complete set of real readings is worth keeping."""
     if not isinstance(result, list) or not result:
         return False
     for r in result:
@@ -605,13 +572,10 @@ def storable(result) -> bool:
     return True
 
 
-# 🔴 A DISK-WRITING CALL HAS TWO RESULTS, AND A HIT REPLAYED ONLY ONE (2026-11-04).
-# run_cases returns the screen; a probe that SAVEs to its diska then reads the
-# IMAGE back (savedate, diskfull, putdir, wcache, asave*). Once the media key
-# was made content-based those calls began to hit, and six suites reported
-# "INSTRUMENT FAULT: the CF-3300 wrote nothing" -- the reference disk was never
-# written because nothing ran. So the entry carries every media file the run
-# CHANGED, compressed, and a hit writes those bytes back. The key holds the
+# A disk-writing call has two results: run_cases returns the screen, but a
+# probe that SAVEs to its diska then reads the image back (savedate, diskfull,
+# putdir, wcache, asave*). So the entry carries every media file the run
+# changed, compressed, and a hit writes those bytes back. The key holds the
 # pre-run bytes, so replaying the post-run bytes is exact.
 def media_snapshot(params: dict) -> dict:
     """{param: (path, sha)} for every media file a call names."""
@@ -649,9 +613,9 @@ def replay_media(media: dict, params: dict) -> None:
     for k, blob in media.items():
         path = params.get(k)
         if isinstance(path, str):
-            # D-DISKCONTRACT (2026-11-17): a probe may mount a READ-ONLY image (openMSX then
-            # write-protects the disk -- phydioerr's write_wp row); the replayed bytes are what
-            # the reference left there, so write them and put the file's own mode back.
+            # a probe may mount a read-only image (openMSX then write-protects
+            # the disk; phydioerr's write_wp row); the replayed bytes are what
+            # the reference left there, so write them and restore the file's mode.
             import os
             import stat
             mode = os.stat(path).st_mode if os.path.exists(path) else None
@@ -691,12 +655,9 @@ def store(key: str, result, machine: str, settle=None, media=None) -> bool:
 
 def summary() -> str:
     s = _totals()
-    # 🔴 THIS GUARD USED TO OMIT verify_ok AND store, WHICH SILENCED THE TALLY IN
-    # EXACTLY THE RUN THAT NEEDED IT. A `verify` battery where every entry AGREES
-    # increments only verify_ok -- so the report said nothing, and "no output"
-    # was indistinguishable from "verify never ran". The first verify battery
-    # was read as evidence on that silence; it was not evidence of anything until
-    # this line listed every counter.
+    # list every counter: a verify battery where every entry agrees increments
+    # only verify_ok, and a guard that omitted it would print nothing, which
+    # reads as "verify never ran"
     if not any(s[k] for k in ("hit", "miss", "bypass", "verify_ok",
                               "verify_bad", "store", "refused", "expired",
                               "subject_measured", "subject_served")):
@@ -705,8 +666,8 @@ def summary() -> str:
     if VERIFY:
         bits = [f"VERIFY MODE (nothing served; every row re-measured)"] + bits
     if REFS:
-        # D-REFSONLY: every battery log says, in one line, how many REFERENCE
-        # readings were replayed and that NO zerobas reading was
+        # every battery log says in one line how many reference readings were
+        # replayed and that no zerobas reading was
         bits = ["REFS MODE (references replayed, zerobas measured)",
                 f"{s['hit']} REFERENCE reading(s) replayed",
                 f"{s['miss']} reference miss",
@@ -721,14 +682,13 @@ def summary() -> str:
     if s["replayed"]:
         bits.append(f"{s['replayed']} replayed provenance")
     if s["bypass"]:
-        # D-REFBYPASS: a direct launch is bypassed for a REASON (the Tcl reads
-        # the host clock, ...), and the reason is the finding
+        # a direct launch is bypassed for a reason (the Tcl reads the host
+        # clock, ...), and the reason is the finding
         why = "; ".join(f"{n}x {w}" for w, n in sorted(_BYPASS_WHY.items()))
         bits.append(f"{s['bypass']} bypassed" + (f" ({why})" if why else ""))
     if s["expired"]:
-        # Named, not folded into `miss`: an expired entry is a reading this run
-        # DELIBERATELY refused to reuse, and that is a different fact from never
-        # having had one.
+        # named, not folded into `miss`: an expired entry is a reading this run
+        # deliberately refused to reuse, a different fact from never having had one
         bits.append(f"{s['expired']} EXPIRED past {MAX_AGE_DAYS:g}d "
                     f"(re-measured)")
     if VERIFY:
@@ -738,87 +698,80 @@ def summary() -> str:
 
 
 def report() -> None:
-    """Print the tally. 🔴 A RUN THAT MEASURED NOTHING MUST NOT READ LIKE A RUN
-    THAT MEASURED EVERYTHING -- so this is printed even when every row hit."""
+    """Print the tally, even when every row hit, so a run that measured nothing
+    cannot read like one that measured everything."""
     line = summary()
     if line:
         sys.stderr.write(line + "\n")
     _tally_close()
 
 
-# 🔴 REGISTERED HERE, NOT ASKED OF 200 CALLERS. The first full battery under
-# this cache stored 3132 entries and NOT ONE unit log said so, because `report()`
-# existed and nothing called it. A cache whose hits are invisible is precisely
-# the thing this module's header says must not exist: a run that measured
-# nothing reading exactly like a run that measured everything. The chokepoint
-# owns its own visibility, the same way it owns its own key.
-#
+# Registered here, not asked of every caller: a cache whose hits are invisible is
+# what the module header says must not exist, so the chokepoint owns its own
+# visibility the same way it owns its own key.
 import atexit                                                    # noqa: E402
 atexit.register(report)
 
 
 # ===========================================================================
-# --- D-REFBYPASS (2026-11-03): the probes that launch openMSX THEMSELVES ----
+# --- direct launches: probes that start openMSX themselves -------------------
 # ===========================================================================
-# 🔴 THE CHOKEPOINT ABOVE WAS NEVER THE ONLY DOOR. `run_cases` is where most
-# probes reach the emulator, but 29+ probes in probes/basic/ build their own Tcl
-# and spawn openMSX directly (the trap probes, cloadverr, eofcas, keyshift,
-# autorun, bootkey, resetboot, ctrlkeys ...), and the omsx_run.py CLI is a
-# second shared door used as a subprocess by ten more. None of them cached, so
-# every repeat re-booted the VG-8020 and the CF-3300 for answers that cannot
-# change. Joost 2026-11-03: "do it before the sub2 rereads, it'll save time
-# every next test run".
+# `run_cases` is where most probes reach the emulator, but many probes in
+# probes/basic/ build their own Tcl and spawn openMSX directly (the trap probes,
+# cloadverr, eofcas, keyshift, autorun, bootkey, resetboot, ctrlkeys ...), and
+# the omsx_run.py CLI is a second shared entry used as a subprocess by others.
+# Uncached, every repeat re-boots the VG-8020 and the CF-3300 for answers that
+# cannot change.
 #
-# `cached_run()` is the same contract as `run_cases` with a different unit:
-# ONE openMSX LAUNCH. The caller keeps its own spawn (its guarded() Popen, its
-# watchdog, its kill signal) inside the `run` callable it hands over -- the
-# cache never spawns anything itself, so every launch still goes through
+# `cached_run()` has the same contract as `run_cases` with a different unit: one
+# openMSX launch. The caller keeps its own spawn (its guarded() Popen, its
+# watchdog, its kill signal) inside the `run` callable it hands over; the cache
+# never spawns anything itself, so every launch still goes through
 # omsx_preflight.guarded() at the line tools/check_probe_preflight.py checks.
 #
-# ═══ THE KEY ═══
+# The key:
 #   * machine_identity(the -machine argument): XML + every ROM it names, by
-#     content. 🎯 For the REPACK machines the XML names build/*.rom by ABSOLUTE
+#     content. For the REPACK machines the XML names build/*.rom by absolute
 #     path (tools/install-repack-machine.py), so a rebuild changes the key; the
 #     selftest arm KD-R checks that every repo-built filename is absolute and
 #     present, because a relative or missing one hashes as "ABSENT" and would
-#     make zerobas's key BUILD-INDEPENDENT -- the one wrong hit that matters.
+#     make zerobas's key build-independent -- the one wrong hit that matters.
 #   * the argv, and the text of every -script, with each per-run path replaced
 #     by a placeholder: the declared outputs (<OUTn>), the scripts themselves
 #     (<SCRIPTn>), and every input file (<MEDIAn>). Without that every key is
 #     unique (mkstemp names, the per-process probe_tmp directory).
 #   * sha256 of every input file: every argv token that is an existing file
-#     (-diska, -cassetteplayer, -cart, -setting ...) AND every absolute path in
+#     (-diska, -cassetteplayer, -cart, -setting ...) and every absolute path in
 #     the Tcl / -command text that exists before the run (a `cassetteplayer
-#     insert {...}`, a `diska {...}`, an `open {...} r`). 🎯 AUTO-DETECTED, not
+#     insert {...}`, a `diska {...}`, an `open {...} r`). Auto-detected, not
 #     declared: a probe that forgot to declare a tape would otherwise get the
-#     OLD tape's answer. A path that is not a file yet (an undeclared output)
-#     stays in the key VERBATIM -- so the failure mode of an incomplete
-#     normalisation is a key that never repeats, i.e. a MISS, never a wrong hit.
+#     old tape's answer. A path that is not a file yet (an undeclared output)
+#     stays in the key verbatim, so an incomplete normalisation gives a key that
+#     never repeats, i.e. a miss, never a wrong hit.
 #   * the user's ~/.openMSX/share/settings.xml and share/scripts/ (openMSX reads
-#     both at startup; READ for the key, never written), unless -setting names
+#     both at startup; read for the key, never written), unless -setting names
 #     another settings file (then that file is an input like any other).
 #   * every -ext NAME's extension XML, by identity_of_xml; an -ext that cannot
-#     be resolved makes the run UNCACHEABLE.
+#     be resolved makes the run uncacheable.
 #   * direct_fingerprint(): harness_fingerprint() (omsx_repl, omsx_run,
-#     omsx_preflight, the emulator build) + THIS file's bytes, because the key
-#     and the replay are now part of how a direct reading is taken -- and the
+#     omsx_preflight, the emulator build) + this file's bytes, because the key
+#     and the replay are part of how a direct reading is taken -- and the
 #     identity of the binary argv[0] names when it is not the default one.
 #
-# ═══ NEVER CACHED (counted as `bypassed`) ═══
-#   A Tcl / -command text that reads the HOST: `clock ...`, `rand()`/`srand`,
-#   `after realtime` (fires on the wall clock), `exec`, `glob`, `env(`. openMSX
-#   is deterministic in EMULATED time; those are the ways a script can make its
-#   output depend on something else. A directory passed as media (dir-as-disk)
-#   is not hashed and so not cached either.
+# Never cached (counted as `bypassed`): a Tcl / -command text that reads the
+# host: `clock ...`, `rand()`/`srand`, `after realtime` (fires on the wall
+# clock), `exec`, `glob`, `env(`. openMSX is deterministic in emulated time;
+# those are the ways a script can make its output depend on something else. A
+# directory passed as media (dir-as-disk) is not hashed and so not cached either.
 #
-# ═══ THE SAME THREE RULES ═══
-#   ALL-OR-NOTHING per launch: every declared output is stored and replayed.
-#   A NON-READING IS NEVER STORED: every output must exist and be non-empty,
-#   and must not contain <NO OUTPUT>/<NO CAPTURE>; an `ok(value)` predicate
-#   lets the caller veto (a watchdog TIMEOUT whose output may be partial).
+# The same three rules as run_cases:
+#   All-or-nothing per launch: every declared output is stored and replayed.
+#   A non-reading is never stored: every output must exist and be non-empty,
+#   and must not contain <NO OUTPUT>/<NO CAPTURE>; an `ok(value)` predicate lets
+#   the caller veto (a watchdog TIMEOUT whose output may be partial).
 #   VERIFY runs for real and compares byte-for-byte with the stored outputs.
-#   And the D-CACHEPRE staleness guard runs on the HIT path, exactly as in
-#   run_cases: a hit never launches, so it never reached guarded().
+#   The stale-ROM guard runs on the hit path, exactly as in run_cases: a hit
+#   never launches, so it never reached guarded().
 
 _NONDET = (
     ("clock", re.compile(r"\bclock\s+(seconds|milliseconds|microseconds|clicks|format|scan)\b")),
@@ -829,7 +782,7 @@ _NONDET = (
     ("env()", re.compile(r"\benv\(")),
 )
 _PATH_RE = re.compile(r"(/[^\s{}\"'\[\];]+)")
-# D-GATEWT: openMSX reads $OPENMSX_USER_DATA as its user share dir when set.
+# openMSX reads $OPENMSX_USER_DATA as its user share dir when set.
 OMSX_USER_SHARE = (os.environ.get("OPENMSX_USER_DATA")
                    or os.path.expanduser("~/.openMSX/share"))
 OMSX_USER_SETTINGS = os.path.join(OMSX_USER_SHARE, "settings.xml")
@@ -843,7 +796,7 @@ _DIRECT_FP: str | None = None
 
 def direct_fingerprint() -> str:
     """harness_fingerprint() plus this file: for a direct launch the key-builder
-    and the replay ARE part of the instrument (the D-REFBYPASS brief)."""
+    and the replay are part of the instrument."""
     global _DIRECT_FP
     if _DIRECT_FP is None:
         _DIRECT_FP = _sha((harness_fingerprint() + "\n").encode()
@@ -899,7 +852,7 @@ def _variants(p: str) -> list[str]:
 def direct_key(cmd, outs, inouts=(), media=()):
     """-> (key, None) or (None, reason-it-is-uncacheable).
 
-    Pure function of the launch's INPUTS (see the section header): it never
+    Pure function of the launch's inputs (see the section header): it never
     looks at what the run produced."""
     argv = [str(a) for a in cmd]
     if "-machine" not in argv or argv.index("-machine") + 1 >= len(argv):
@@ -1067,9 +1020,9 @@ def _direct_store(key: str, blobs, machine: str, may_be_empty=()) -> bool:
 
 
 def _hit_preflight(cmd) -> None:
-    """D-CACHEPRE on the direct hit path (see run_cases): a hit never launches,
-    so it would otherwise never reach guarded()'s stale-ROM refusal. A
-    function of its own so the selftest can drive a planted machine."""
+    """The stale-ROM check on the direct hit path (as in run_cases): a hit never
+    launches, so it would otherwise never reach guarded()'s refusal. A function
+    of its own so the selftest can drive a planted machine."""
     import omsx_preflight
     omsx_preflight.guard_cmd(list(cmd))
 
@@ -1092,7 +1045,7 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     ok      ok(value) -> False vetoes the store (e.g. a watchdog timeout)
     optional  outputs among `outs` that a genuine reading may leave EMPTY or ABSENT (a printer log of a session
             that prints nothing): stored as found (absent -> empty) and replayed as an empty file. Every other
-            output must still be a non-empty reading (⏱ A2, 2026-11-25: run_sessions.py's 18 of 20 refused)
+            output must still be a non-empty reading
 
     -> (served_from_cache: bool, value). value is None on a hit.
     """
@@ -1102,7 +1055,7 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     _m = _argv[_argv.index("-machine") + 1] if "-machine" in _argv[:-1] else "?"
     _files = [a for a in _argv[1:] if os.path.isfile(a)] + list(media)
     if subject_bypass(_m, _files):
-        # D-REFSONLY: zerobas is measured, never loaded and never stored
+        # zerobas is measured, never loaded and never stored
         return False, run()
     key, why = direct_key(cmd, outs, inouts, media)
     if key is None:
@@ -1110,15 +1063,13 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
         _BYPASS_WHY.setdefault(why, 0)
         _BYPASS_WHY[why] += 1
         return False, run()
-    # 🔴 A REPEAT INSIDE ONE PROCESS IS A DELIBERATE RE-MEASUREMENT, NOT A
-    # REPEAT TO SKIP. stop-trap runs every case `--trials 2` times and asserts
-    # the verdict is "robust across 2 trials"; the first cut of this function
-    # served trial 1 from trial 0's fresh entry (measured: run 1 of
-    # stop-trap-acceptance logged `16 hit, 16 miss` on an EMPTY store), so the
-    # second trial measured nothing while the log still claimed two. So the
-    # n-th identical launch of a process gets its own key: every stored reading
-    # was measured once, separately, and a later process replays trial 1 from
-    # trial 1's own measurement.
+    # A repeat inside one process is a deliberate re-measurement, not one to
+    # skip: stop-trap runs every case `--trials 2` times and asserts the verdict
+    # is "robust across 2 trials", so trial 1 must not be served from trial 0's
+    # fresh entry (measured: run 1 of stop-trap-acceptance logged `16 hit, 16
+    # miss` on an empty store). So the n-th identical launch of a process gets
+    # its own key: every stored reading was measured once, separately, and a
+    # later process replays trial 1 from trial 1's own measurement.
     n = _OCCURRENCE.get(key, 0)
     _OCCURRENCE[key] = n + 1
     if n:
@@ -1167,13 +1118,12 @@ _OCCURRENCE: dict[str, int] = {}
 
 
 # --- the tally of CHILD processes -------------------------------------------
-# 🔴 omsx_run.py RUNS AS A SUBPROCESS, so its hits were counted in a process
-# whose stderr most callers send to DEVNULL -- a cache whose hits are invisible
-# is what this module's header says must not exist. The first process to
-# import this module names a tally file in the environment; every descendant
-# that imports it appends its counters there at exit, and the owner folds them
-# into its own summary. The owner deletes the file; a descendant opens it
-# WITHOUT O_CREAT, so one outliving its parent leaks nothing.
+# omsx_run.py runs as a subprocess whose stderr most callers send to DEVNULL, so
+# its hits would be invisible. The first process to import this module names a
+# tally file in the environment; every descendant that imports it appends its
+# counters there at exit, and the owner folds them into its own summary. The
+# owner deletes the file; a descendant opens it without O_CREAT, so one
+# outliving its parent leaks nothing.
 _TALLY_ENV = "ZEROBAS_REFCACHE_TALLY"
 _TALLY_OWNER = False
 if not os.environ.get(_TALLY_ENV):
@@ -1230,12 +1180,12 @@ def _tally_close() -> None:
 # --- SELFTEST: every way a cache can lie, planted and shown to fail --------
 # ===========================================================================
 def _selftest() -> int:
-    r"""🔴 A CACHE IS TRUSTED ONLY AS FAR AS ITS WRONG-HIT ARMS ACTUALLY FIRE.
+    r"""A cache is trusted only as far as its wrong-hit arms fire.
 
-    Each arm below PLANTS the difference and asserts a MISS. An arm that passes
-    because the two inputs were never really different is not an arm -- so every
-    one prints the two keys it compared, and K0 is the green control that says
-    identical inputs really do produce a hit on this same apparatus.
+    Each arm plants the difference and asserts a miss. An arm that passes because
+    the two inputs were never really different is not an arm, so every one prints
+    the two keys it compared, and K0 is the green control that says identical
+    inputs do produce a hit on this same apparatus.
     """
     import shutil
     fails = []
@@ -1254,7 +1204,7 @@ def _selftest() -> int:
              sentinel_capture=False)
     k0 = key_for(M, CASES, P)
 
-    # --- K0 GREEN CONTROL: identical inputs -> the SAME key --------------
+    # --- K0 green control: identical inputs -> the same key --------------
     arm("K0 identical inputs give the same key (green control)",
         key_for(M, CASES, P) == k0, k0[:12])
 
@@ -1273,8 +1223,8 @@ def _selftest() -> int:
         k = key_for(M, CASES, p2)
         arm(f"K3 param {field!r} -> MISS", k != k0, f"{k0[:8]} vs {k[:8]}")
 
-    # --- K4 THE MACHINE'S BYTES, not its name ----------------------------
-    # plant a machine XML naming a ROM, then change ONE BYTE of that ROM.
+    # --- K4 the machine's bytes, not its name ----------------------------
+    # plant a machine XML naming a ROM, then change one byte of that ROM.
     tmp = tempfile.mkdtemp(prefix="refcache-selftest-")
     try:
         rom = os.path.join(tmp, "fake.rom")
@@ -1285,7 +1235,7 @@ def _selftest() -> int:
             f"<filename>{rom}</filename></rom></ROM></primary>"
             f"</devices></machine></msxconfig>")
         a = identity_of_xml(xml)
-        open(rom, "wb").write(b"\x00" * 63 + b"\x01")     # ONE byte
+        open(rom, "wb").write(b"\x00" * 63 + b"\x01")     # one byte
         b = identity_of_xml(xml)
         arm("K4 one byte of a ROM the machine names -> different identity",
             a != b, f"{a[:8]} vs {b[:8]}")
@@ -1302,8 +1252,8 @@ def _selftest() -> int:
     k = key_for(M, CASES, P)
     _HARNESS = saved
     arm("K5 a changed harness fingerprint -> MISS", k != k0, f"{k0[:8]} vs {k[:8]}")
-    # K5e the EMULATOR is part of the instrument (2026-10-28): a different openMSX
-    # build must change the fingerprint itself, not only a planted one
+    # K5e the emulator is part of the instrument: a different openMSX build must
+    # change the fingerprint itself, not only a planted one
     global _EMU
     saved_h, saved_e = _HARNESS, _EMU
     _HARNESS = None
@@ -1322,7 +1272,7 @@ def _selftest() -> int:
                      (["ok", None], "one good one None")):
         arm(f"K6 refuse to store {why}", not storable(bad))
     arm("K6b a real reading IS storable (control)", storable(["READY", "OK"]))
-    # ⏱ A2 (2026-11-25): an OPTIONAL output (a printer log nothing printed to) may be empty; nothing else may
+    # an optional output (a printer log nothing printed to) may be empty; nothing else may
     arm("K6c a direct launch whose OPTIONAL output is empty IS storable",
         direct_storable([b"SCREEN", b""], {1}))
     arm("K6c NEGATIVE: the same empty output, NOT declared optional, is refused",
@@ -1340,7 +1290,7 @@ def _selftest() -> int:
         store("deadbeef" * 8, val, M, settle=settle)
         got, gs = load("deadbeef" * 8)
         arm("K7 store -> load round-trips the result exactly", got == val)
-        # 🔴 INT KEYS AND TUPLES, NOT "3" AND [3]. The consumer indexes settle_out
+        # int keys and tuples, not "3" and [3]: the consumer indexes settle_out
         # by int and unpacks tuples; plain JSON would hand back strings and lists
         # and the tally would read empty while looking fine.
         arm("K7b settle_out round-trips int keys and tuples exactly", gs == settle,
@@ -1368,18 +1318,16 @@ def _selftest() -> int:
         shutil.rmtree(ROOT, ignore_errors=True)
         ROOT = saved_root
 
-    # --- K9 THE VERIFY MODE, END TO END ON A REAL MACHINE ----------------
-    # 🎯 EVERY ARM ABOVE IS PURE ARITHMETIC ON KEYS. This one plants a WRONG
-    # answer in the store and shows that `ZEROBAS_REFCACHE=verify` catches it
-    # against a real emulator reading -- which is the only thing that says the
-    # store can be trusted after it has been sitting on disk for a month.
-    # 🔴 RUN AS `__main__`, THIS FILE IS NOT THE MODULE omsx_repl IMPORTS.
+    # --- K9 verify mode, end to end on a real machine ----------------------
+    # Every arm above is arithmetic on keys. This one plants a wrong answer in
+    # the store and shows that `ZEROBAS_REFCACHE=verify` catches it against a
+    # real emulator reading, the only thing that says a store that has sat on
+    # disk for a month can be trusted.
+    # Run as `__main__`, this file is not the module omsx_repl imports:
     # `python3 probe_refcache.py --selftest` binds this code as `__main__`, and
-    # omsx_repl's `import probe_refcache` then creates a SECOND, independent
-    # module object. The first cut of K9 set VERIFY/ROOT on one instance while
-    # the wrapper read the other, and the arm reported "did not fire" -- which
-    # would have read as "the cache cannot be falsified" when it was really two
-    # copies of the instrument. Bind the IMPORTED one explicitly.
+    # omsx_repl's `import probe_refcache` creates a second, independent module
+    # object. Setting VERIFY/ROOT on one while the wrapper reads the other would
+    # make the arm report "did not fire". So bind the imported one explicitly.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import probe_refcache as RC          # the instance omsx_repl will use
     print(f"NOTE  K9 binds the IMPORTED module instance "
@@ -1387,13 +1335,10 @@ def _selftest() -> int:
           f" -- see the comment above; this is a statement of fact, not an arm.")
     saved_root, RC.ROOT = RC.ROOT, tempfile.mkdtemp(prefix="refcache-verify-")
     saved_verify, RC.VERIFY = RC.VERIFY, True
-    # 🔴 AND `ENABLED` TOO. The battery forced ZEROBAS_REFCACHE=0 for every
-    # unit (a gate measures, it never replays -- spec-refcache.md §6; `refs`
-    # since D-REFSONLY, which leaves ENABLED on), which
-    # made this gate's own K9 arms go dark: run_cases bypassed the module
-    # entirely, so the tamper could not be caught and the arm reported "did not
-    # fire". The suite must drive the module it is testing rather than inherit
-    # the environment's opinion of whether that module is switched on.
+    # `ENABLED` too, so the suite drives the module it is testing instead of
+    # inheriting the environment's setting: a gate run with ZEROBAS_REFCACHE=0
+    # (a gate measures, it never replays; spec-refcache.md §6) makes run_cases
+    # bypass the module entirely, and the tamper could not be caught.
     saved_enabled, RC.ENABLED = RC.ENABLED, True
     try:
         import omsx_repl
@@ -1407,10 +1352,9 @@ def _selftest() -> int:
         b.apply_defaults()
         a2 = dict(b.arguments); a2.pop("machine"); a2.pop("cases"); a2.pop("settle_out", None)
         k = RC.key_for(M, CASE, a2)
-        # 🟢 GREEN CONTROL WITH TEETH: re-run against the entry just stored and
-        # require an ACTUAL agreement (verify_ok incremented), not merely the
-        # absence of a mismatch -- "0 bad" is also what a VERIFY that never ran
-        # would report.
+        # green control with teeth: re-run against the entry just stored and
+        # require an actual agreement (verify_ok incremented), not merely the
+        # absence of a mismatch, which a verify that never ran would also show.
         omsx_repl.run_cases(M, CASE, **KW)
         arm("K9b VERIFY agreed with the untampered entry (green control)",
             RC.STATS["verify_ok"] >= 1, f"verify_ok={RC.STATS['verify_ok']}")
@@ -1427,7 +1371,7 @@ def _selftest() -> int:
         shutil.rmtree(RC.ROOT, ignore_errors=True)
         RC.ROOT = saved_root
 
-    # --- D-REFAGE: expiry, prune, and the store readout --------------------
+    # --- expiry, prune, and the store readout ------------------------------
     saved_root = RC.ROOT
     RC.ROOT = tempfile.mkdtemp(prefix="refage-")
     try:
@@ -1467,16 +1411,15 @@ def _selftest() -> int:
             not RC.expired(RC._path("b" * 40)))
         RC._MAX_AGE = saved_max
 
-        # --- D-REFRACE: maintain must not race its own post-condition -------
+        # --- maintain must not race its own post-condition -------------------
         for fn in os.listdir(RC.ROOT):
             fp = os.path.join(RC.ROOT, fn)
             if os.path.isfile(fp):
                 os.unlink(fp)
         RC.store("c" * 40, ["r3"], "M")
         edge = RC._path("c" * 40)
-        # plant it a HAIR under the cap: survives a prune taken now, and is
-        # over the cap a second later. This is the real store's situation on
-        # the day an entry ages out mid-battery.
+        # plant it a hair under the cap: it survives a prune taken now and is
+        # over the cap a second later, as when an entry ages out mid-battery.
         t_now = time.time()
         os.utime(edge, (t_now - RC._MAX_AGE + 0.5, t_now - RC._MAX_AGE + 0.5))
         arm("KA11 GREEN CONTROL (and only that): maintain() is green on an "
@@ -1496,17 +1439,16 @@ def _selftest() -> int:
             (os.utime(edge, (t_now - RC._MAX_AGE * 3, t_now - RC._MAX_AGE * 3)),
              RC.maintain(now=t_now, stats_now=t_now,
                          ) == 0)[1] and not os.path.exists(edge))
-        # --- D-REFDIAG: the one-clock fix finally has a COVERING arm ---------
-        # 🔴 KA11 AND KA12 DO NOT COVER IT, AND A MUTATION PROVED THAT. Reverting
-        # `prune(now=now)` to `prune()` -- undoing D-REFRACE's entire fix -- left
-        # EVERY arm passing: KA11 plants half a second of margin, and KA12 passes
-        # `stats_now` by hand so it exercises the SHAPE without ever checking
+        # --- the one-clock threading has a covering arm -----------------------
+        # KA11 and KA12 do not cover it: reverting `prune(now=now)` to `prune()`
+        # left every arm passing, since KA11 plants half a second of margin and
+        # KA12 passes `stats_now` by hand, exercising the shape without checking
         # that `maintain` threads its clock into `prune`.
-        # This one separates them. Plant an entry 20 days old, then run the whole
-        # of `maintain` against a clock 30 days in the PAST. Threading that clock
-        # through makes the entry's age NEGATIVE (clamped to 0), so it survives;
+        # This arm separates them. Plant an entry 20 days old, then run the whole
+        # of `maintain` against a clock 30 days in the past. Threading that clock
+        # through makes the entry's age negative (clamped to 0), so it survives;
         # reading the wall clock inside `prune` makes it 20 days old, so it is
-        # deleted. Survival IS the fix.
+        # deleted. Survival is the fix.
         for fn in os.listdir(RC.ROOT):
             fp = os.path.join(RC.ROOT, fn)
             if os.path.isfile(fp):
@@ -1526,11 +1468,10 @@ def _selftest() -> int:
             "so KA15 is about the clock and not about expiry being broken",
             not os.path.exists(ent))
 
-        # --- D-REFDIAG: a failed unlink must NAME itself ---------------------
-        # 🔴 THE ARM THAT MATTERS HERE. `except OSError: kept += 1` made an
-        # entry prune COULD NOT DELETE look exactly like a young one, so the
-        # gate went red saying only "an entry survived the prune". Reproduced on
-        # demand with a read-only parent directory.
+        # --- a failed unlink must name itself --------------------------------
+        # `except OSError: kept += 1` made an entry prune could not delete look
+        # exactly like a young one, so the gate went red saying only "an entry
+        # survived the prune". Reproduced with a read-only parent directory.
         for fn in os.listdir(RC.ROOT):
             fp = os.path.join(RC.ROOT, fn)
             if os.path.isfile(fp):
@@ -1561,10 +1502,9 @@ def _selftest() -> int:
         shutil.rmtree(RC.ROOT, ignore_errors=True)
         RC.ROOT = saved_root
 
-    # --- D-REFBYPASS: the DIRECT-launch key (cached_run) -------------------
-    # Pure key arithmetic plus a fake `run` -- no emulator -- except KD-R,
-    # which reads the REAL installed REPACK machine XML (never its ROM bytes
-    # beyond the hash the identity already takes).
+    # --- the direct-launch key (cached_run) ---------------------------------
+    # Pure key arithmetic plus a fake `run`, no emulator, except KD-R, which
+    # reads the real installed REPACK machine XML.
     global _machine_xml, _hit_preflight, VERIFY, ENABLED, REFS
     saved_mx, saved_hp = _machine_xml, _hit_preflight
     saved_root, saved_v, saved_en, saved_refs = ROOT, VERIFY, ENABLED, REFS
@@ -1647,9 +1587,9 @@ def _selftest() -> int:
             k6, r6 = direct_key(c6, [o6])
             arm(f"KD5 a Tcl that reads the host ({why}) is UNCACHEABLE",
                 k6 is None, r6 or "")
-        # KD-R: the REAL zerobas machines. A repo-built ROM named by a relative
-        # or missing path hashes as ABSENT -- then zerobas's key would NOT move
-        # with the build, and that is the wrong hit this cache must never make.
+        # KD-R: the real zerobas machines. A repo-built ROM named by a relative
+        # or missing path hashes as ABSENT, so zerobas's key would not move with
+        # the build: the wrong hit this cache must never make.
         repo = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
         for m in ("C-BIOS_MSX1_EU_REPACK_NODISK", "C-BIOS_MSX1_EU_REPACK_DISK"):
             x = saved_mx(m)
@@ -1686,8 +1626,8 @@ def _selftest() -> int:
             s1 == (False, "ran") and s2 == (True, None) and len(calls) == 1
             and open(ob, "rb").read() == b"READING 1\n" and STATS["hit"] == h0 + 1,
             f"{s1} {s2} calls={len(calls)}")
-        # KD12: the SAME launch AGAIN in the same process (a --trials repeat)
-        # is RE-MEASURED, not served the first trial's reading ...
+        # KD12: the same launch again in the same process (a --trials repeat)
+        # is re-measured, not served the first trial's reading ...
         s3 = cached_run(cb, [ob], fake_run(ob, b"TRIAL 2\n"))
         arm("KD12 a repeat of an identical launch INSIDE one process is re-measured "
             "(a `--trials` repeat must not be a copy of trial 1)",
@@ -1701,7 +1641,7 @@ def _selftest() -> int:
             and len(calls) == 2, f"{r1!r} {r2!r}")
         cx, ox = launch("g", tcl_body="after time 9 {type \"PRINT 3\\r\"}\n")
         cached_run(cx, [ox], fake_run(ox, b""))
-        _OCCURRENCE.clear()   # else the 2nd call misses as a TRIAL, proving nothing
+        _OCCURRENCE.clear()   # else the 2nd call misses as a trial, proving nothing
         cached_run(cx, [ox], fake_run(ox, b"later\n"))
         arm("KD7 an EMPTY output is never stored (the next call runs)",
             calls[-2:] == [ox, ox])
@@ -1728,7 +1668,7 @@ def _selftest() -> int:
         cached_run(ca, [oa], fake_run(oa, b"A DIFFERENT READING\n"))
         arm("KD11 VERIFY catches a reading that moved (the arm that matters)",
             STATS["verify_bad"] == vb + 1)
-        # --- D-REFSONLY: `refs` mode -- references replayed, zerobas measured --
+        # --- `refs` mode: references replayed, zerobas measured ----------------
         VERIFY = False
         arm("KS1 the real machines classify: REPACK_NODISK/_DISK are zerobas, "
             "the VG-8020 and CF-3300 are references",
@@ -1786,7 +1726,7 @@ def _selftest() -> int:
         _MACHINE_ID.pop("Fake_Direct", None)
         shutil.rmtree(tmp, ignore_errors=True)
 
-    # --- KM1 / KM2 a run_cases MEDIA parameter is keyed by its bytes ------
+    # --- KM1 / KM2 a run_cases media parameter is keyed by its bytes ------
     _md = tempfile.mkdtemp(prefix="refmedia-")
     try:
         pa, pb = os.path.join(_md, "a.dsk"), os.path.join(_md, "b.dsk")
@@ -1813,7 +1753,7 @@ def _selftest() -> int:
         arm("KM3 a disk the run WROTE is replayed byte for byte on a hit (the "
             "six disk-write suites that read their image back)",
             list(ch) == ["diska"] and open(pc, "rb").read() == b"\x00" * 60 + b"SAVE")
-        # ⏱ A2 (2026-11-25): a temp path in prologue / capture is keyed by its BYTES, not where it sits
+        # a temp path in prologue / capture is keyed by its bytes, not where it sits
         root = probe_tmp.ROOT
         os.makedirs(root, exist_ok=True)
         t1, t2 = os.path.join(root, f"km4_{os.getpid()}_1.cas"), os.path.join(root, f"km4_{os.getpid()}_2.cas")
@@ -1845,9 +1785,9 @@ def _selftest() -> int:
         shutil.rmtree(_md, ignore_errors=True)
         _MACHINE_ID.pop("Fake_Media", None)
 
-    # --- KS9 refs mode END TO END through run_cases, on the REAL zerobas ---
-    # Plant a LIE under the exact run_cases key of a zerobas reading, switch
-    # the imported instance to `refs`, and require a live boot's answer.
+    # --- KS9 refs mode end to end through run_cases, on the real zerobas ---
+    # Plant a lie under the exact run_cases key of a zerobas reading, switch the
+    # imported instance to `refs`, and require a live boot's answer.
     import probe_refcache as RC
     saved = (RC.ROOT, RC.ENABLED, RC.VERIFY, RC.REFS)
     RC.ROOT = tempfile.mkdtemp(prefix="refsonly-")
@@ -1870,10 +1810,9 @@ def _selftest() -> int:
     except SystemExit as e:
         # Two different exits. omsx_preflight refuses with code 2 when the
         # installed machine does not match the build (the static gate tier does
-        # not install it; it went RED there on 2026-11-03 for that reason) --
-        # nothing was measured, so it is a SKIP, said out loud. The guard's own
-        # exit carries its REFUSING message: that is the failure this arm exists
-        # to catch.
+        # not install it): nothing was measured, so it is a SKIP, said out loud.
+        # The guard's own exit carries its REFUSING message: that is the failure
+        # this arm exists to catch.
         if e.code == 2:
             print("SKIP  KS9 end-to-end refs: openMSX preflight refused the "
                   "zerobas machine (not installed for this build) -- NOT measured")
@@ -1895,35 +1834,27 @@ def maintain(now: float | None = None,
              stats_now: float | None = None) -> int:
     """Prune expired entries and print what the store looks like.
 
-    🟢 THE PRUNE HAS TO BE SOMEWHERE THAT ACTUALLY RUNS. An age cap that only
-    takes effect on `load` bounds STALENESS but never reclaims disk, and the
-    filed item's whole complaint was that `rm -rf` was the entire recovery
-    procedure. `make refcache-check` runs every battery, costs nothing, and is
-    already the file's gate."""
-    # 🔴 ONE CLOCK READING FOR BOTH WALKS. The prune and the post-condition
-    # must agree about what time it is, or the check is a race against the gate
-    # itself: an entry at cap-epsilon passes the prune and is at cap+delta when
-    # the report measures it. That is what made `refcache-check` go red on the
-    # CALENDAR and the battery's retry arm call it REAL -- a second run inside
-    # one battery is a second run at the same instant, so a retry cannot
-    # classify a clock-driven red (D-REFRACE).
-    # `stats_now` exists ONLY for the selftest's negative control, which
-    # reproduces the old two-readings behaviour and must go red.
+    The prune has to be somewhere that actually runs: an age cap that only acts
+    on `load` bounds staleness but never reclaims disk. `make refcache-check`
+    runs every battery, costs nothing, and is already the file's gate."""
+    # One clock reading for both walks: the prune and the post-condition must
+    # agree about what time it is, or an entry at cap-epsilon passes the prune
+    # and is at cap+delta when the report measures it, and the check races the
+    # gate itself (a second run inside one battery runs at the same instant, so
+    # a retry cannot classify a clock-driven red).
+    # `stats_now` exists only for the selftest's negative control, which
+    # reproduces the two-readings behaviour and must go red.
     now = time.time() if now is None else now
     removed, kept = prune(now=now)
     n, size, oldest = store_stats(now=now if stats_now is None else stats_now)
     print(f"refcache store: {n} entr(ies), {size / 1e6:.1f} MB, "
           f"oldest {oldest / 86400:.1f}d, cap {MAX_AGE_DAYS:g}d; "
           f"pruned {removed}, kept {kept}")
-    # 🔴 A READOUT THAT CANNOT GO RED IS A PRINT STATEMENT. After a prune no
-    # entry may be past the cap -- if one is, expiry is not doing what the two
-    # sentences above claim.
+    # a readout that cannot go red is a print statement: after a prune no entry
+    # may be past the cap
     if MAX_AGE_DAYS > 0 and oldest > _MAX_AGE:
-        # 🔴 SAY WHICH ENTRY AND WHY, NOT JUST THAT ONE EXISTS. The filed red
-        # (TODO, apparatus (d)) could not be diagnosed after the fact because
-        # this message named nothing: the run that investigated it also REPAIRED
-        # it, so the evidence was gone. Everything below is free to compute and
-        # is what a post-mortem needs.
+        # say which entry and why, not just that one exists: everything below is
+        # free to compute and is what a post-mortem needs
         print(f"🔴 an entry survived the prune at {oldest / 86400:.1f}d "
               f"> {MAX_AGE_DAYS:g}d cap")
         if PRUNE_FAILED:
@@ -1934,10 +1865,9 @@ def maintain(now: float | None = None,
             for fp, a, err in PRUNE_FAILED[:5]:
                 print(f"     {a / 86400:.2f}d  {err}  {fp}")
         else:
-            # No unlink failed, so the survivor was UNDER the cap when the prune
-            # looked and OVER it when the report did -- or it appeared between
-            # the two walks. Name the offender so the next reader has the datum
-            # this gate denied its own investigator.
+            # No unlink failed, so the survivor was under the cap when the prune
+            # looked and over it when the report did, or it appeared between the
+            # two walks. Name the offender.
             worst = None
             for dirpath, _dirs, files in os.walk(ROOT):
                 for fn in files:

@@ -4,10 +4,9 @@
 
 """latch_check -- force the delivery race onto its own trigger and score it.
 
-D-LATCH (docs/spec-probe-latch.md). The batched-injection race D-DELIVER and
-D-ECHO characterised has a trigger exactly one instruction wide: the openMSX
-`after time` callback that performs an injection must land on the boundary
-between C-BIOS `chget`'s
+(docs/spec-probe-latch.md.) The batched-injection race has a trigger exactly one
+instruction wide: the openMSX `after time` callback that performs an injection
+must land on the boundary between C-BIOS `chget`'s
 
     chget_wait:  ld hl,(GETPNT)      <-- HL latched here
                  ld de,(PUTPNT)      <-- the callback must land HERE
@@ -15,55 +14,55 @@ between C-BIOS `chget`'s
                  jr nz,chget_char
                  ei / halt / jr chget_wait
 
-An injector that moves GETPNT BACKWARDS (write at KEYBUF, GETPNT := KEYBUF) is
+An injector that moves GETPNT backwards (write at KEYBUF, GETPNT := KEYBUF) is
 then invisible to the CPU: HL still holds the pre-injection GETPNT, which the
 drained predecessor left at KEYBUF + len(that line incl. CR), so `ld a,(hl)`
-starts reading the fresh buffer from offset N. That is the swallow law, exactly.
+starts reading the fresh buffer from offset N. That is the swallow law.
 
-WHY THIS GATE EXISTS AT ALL. `omsx_repl.key_proc` now writes at the current
-GETPNT and never moves it, so the race no longer occurs -- which means the two
-delivery oracles lose the only live subject they ever had. D-ECHO §3.5 was
-explicit that cross-oracle disagreement was their only positive control, and it
-fires exactly when the race does. Removing the fault without replacing that
-control is how a guard goes green while measuring nothing.
+Why the gate exists: `omsx_repl.key_proc` now writes at the current GETPNT and
+never moves it, so the race no longer occurs, and the two delivery oracles lose
+their only live subject. Their cross-oracle disagreement was their only positive
+control (D-ECHO §3.5) and it fires exactly when the race does. Removing the
+fault without replacing that control lets a guard go green while measuring
+nothing.
 
-🔴 D-KEYSHIFT (2026-10-12) MOVED THE REPL'S WAIT. zerobas's own call sites now
-wait in `zb_chget` (basic/islands.asm): CHSNS in a loop, then CHGET only once a
-key is already waiting. So the REPL no longer sits in `chget_wait` while a line
-is injected; the same latch pair (ld hl,(GETPNT) / ld de,(PUTPNT)) is now the
-one inside C-BIOS `chsns` ($009C), and there it is HARMLESS for either
-injector: CHSNS only reports "a key", and the CHGET that follows re-reads both
-pointers. Rows A-C therefore force CHSNS's trigger and must DELIVER -- with the
-breakpoint proven to have fired (`hl=` recorded), so they cannot pass by
-missing it. The positive control is row D's (the chget_char window), which the
-new wait leaves exactly where it was. Before D-KEYSHIFT:
+zerobas's own call sites now wait in `zb_chget` (basic/islands.asm): CHSNS in a
+loop, then CHGET only once a key is already waiting. So the REPL no longer sits
+in `chget_wait` while a line is injected; the same latch pair (ld hl,(GETPNT) /
+ld de,(PUTPNT)) is now the one inside C-BIOS `chsns` ($009C), and there it is
+harmless for either injector: CHSNS only reports "a key", and the CHGET that
+follows re-reads both pointers. Rows A-C therefore force CHSNS's trigger and must
+DELIVER, with the breakpoint proven to have fired (`hl=` recorded) so they cannot
+pass by missing it. The positive control is row D's (the chget_char window).
 
-So this gate does not wait for the race: it FORCES it, with a CPU breakpoint at
+So this gate does not wait for the race: it forces it, with a CPU breakpoint at
 the trigger address, and scores both injectors on the same boundary:
 
-    row A  the OLD injector, forced -> must MANGLE     (the positive control)
-    row B  omsx_repl.key_proc, forced -> must DELIVER  (the fix)
-    row C  omsx_repl.key_proc on the three SAFE boundaries -> must DELIVER
+    rows A, B  the old injector and omsx_repl.key_proc, forced at CHSNS's
+               trigger -> must DELIVER (the CHGET after it re-reads both pointers)
+    row C      key_proc on the three safe CHSNS boundaries -> must DELIVER
+    row D      the previous-generation injector forced inside chget_char's
+               window -> must lose the head of the line (the positive control)
+    row E      key_proc in the same window -> must DELIVER, deferred (the fix)
+    row F      the row-D injector one instruction past the store -> DELIVER
 
-Row A is what stops this gate from passing vacuously: if the experiment ever
-stops reproducing -- a different C-BIOS, a different openMSX scheduling model --
-row A goes green and the gate FAILS, rather than quietly certifying nothing.
+Row D stops the gate passing vacuously: if the experiment stops reproducing (a
+different C-BIOS, a different openMSX scheduling model), row D goes green and the
+gate fails rather than certifying nothing.
 
 Row B imports the injector from `omsx_repl` rather than copying it, so the thing
-under test cannot drift from the thing shipped. Row A's body is frozen here on
-purpose: it is a historical artefact, not a maintained code path.
+under test cannot drift from the thing shipped. The old injectors' bodies are frozen here:
+they are historical artefacts, not maintained code paths.
 
-⚠️ SUBJECT-ONLY. The addresses are derived from the published `CHGET $009F`
-jump-table entry and checked against C-BIOS's own source byte signature (C-BIOS
-is BSD-2 source this repo already carries patches against). The reference
-machine is NOT driven here: locating the same boundary in it would need a
-disassembly this project does not do. Its role in
-D-LATCH is the zero-RED outcome control it has always been -- it mis-delivers
-nothing, with either injector.
+Subject only. The addresses are derived from the published `CHGET $009F`
+jump-table entry and checked against C-BIOS's own source byte signature. The
+reference machine is not driven here: locating the same boundary in it would need
+a disassembly this project does not do. Its role is the zero-RED outcome control:
+it mis-delivers nothing, with either injector.
 
-⚠️ IT CANNOT JUDGE WHAT IT CANNOT IDENTIFY. If `$009F` is not a `jp`, or the
-seven bytes at `chget_wait` are not `2A FA F3 ED 5B F8 F3`, this exits NON-ZERO
-saying so. A guard that cannot judge must say so, not pass.
+It cannot judge what it cannot identify. If `$009F` is not a `jp`, or the seven
+bytes at `chget_wait` are not `2A FA F3 ED 5B F8 F3`, this exits non-zero saying
+so. A guard that cannot judge must say so, not pass.
 """
 from __future__ import annotations
 
@@ -79,30 +78,29 @@ import omsx_repl as R                                # noqa: E402
 
 MACHINE = "C-BIOS_MSX1_EU_REPACK_DISK"
 CHGET_ENTRY = 0x009F                 # published MSX BIOS jump table
-CHSNS_ENTRY = 0x009C                 # D-KEYSHIFT: where the REPL now waits
-# chsns = ei (1) + push hl (1) -> its latch pair. D-CHSNSA (2026-11-16, cbios-repack #29):
-# CHSNS answers A = PUTPNT - GETPNT now, so its pair is `ld hl,GETPNT / ld a,(PUTPNT) /
-# sub (hl)` -- PUTPNT read first, GETPNT through HL second -- not chget's SIG.
+CHSNS_ENTRY = 0x009C                 # where the REPL now waits
+# chsns = ei (1) + push hl (1) -> its latch pair. CHSNS answers A = PUTPNT - GETPNT,
+# so its pair is `ld hl,GETPNT / ld a,(PUTPNT) / sub (hl)`: PUTPNT read first,
+# GETPNT through HL second. Not chget's SIG.
 SNS_OFF = 2
 SNS_SIG = "21faf33af8f396"
-# chget = call H_CHGE (3) + push hl (1) + push de (1) + the STOP-pause test (ld hl,INTFLG / ld a,(hl) / sub 4 /
-# jr nz / ld (hl),a: 9, C-BIOS 0.32's) -> chget_wait. D-CBIOS032 (2026-11-22, rebased on fff98e8): 5 -> 14.
+# chget = call H_CHGE (3) + push hl (1) + push de (1) + the STOP-pause test (ld hl,INTFLG /
+# ld a,(hl) / sub 4 / jr nz / ld (hl),a: 9, C-BIOS 0.32's) -> chget_wait.
 WAIT_OFF = 14
 # ld hl,(GETPNT) = 2A FA F3 ; ld de,(PUTPNT) = ED 5B F8 F3
 SIG = "2afaf3ed5bf8f3"
 TARGET = '10 PRINT"ABCDEFG"'         # stored line 10; a mangle rejects it outright
 
-# --- D-LATCH2: the SECOND window (docs/spec-probe-latch2.md) ----------------
-# chget_char, 14 bytes past chget_wait. Since D-CHGETEI (2026-11-18) the code waits in D
-# instead of on the stack (cbios-repack/chget-ei.patch, same size):
+# --- the second window (docs/spec-probe-latch2.md) --------------------------
+# chget_char, 14 bytes past chget_wait. The code waits in D instead of on the
+# stack (cbios-repack/chget-ei.patch):
 #   +0 ld d,(hl) / +1 inc hl / ld a,l / cp $18 / jr nz /
 #   +7 ld hl,KEYBUF / +10 ld (GETPNT),hl / +13 ld a,d / pop de / pop hl / ei / ret
-# The window is the same instructions one byte earlier: from just after the read
-# to the store. (Before D-CHGETEI: ld a,(hl) / push af / ... / pop af, offsets
-# 1 / 8 / 11 / 14; docs/spec-probe-latch2.md quotes that era's bytes.)
+# The window runs from just after the read to the store. docs/spec-probe-latch2.md
+# quotes the earlier form (ld a,(hl) / push af / ... / pop af, offsets 1/8/11/14).
 # The signature spans the whole window and embeds KEYBUF ($FBF0) and GETPNT
 # ($F3FA), so it vouches for the sysvar contract as well as the addresses.
-CHAR_OFF = 28                        # chget -> chget_char (19 before D-CBIOS032's 9-byte STOP-pause test)
+CHAR_OFF = 28                        # chget -> chget_char
 SIG2 = "56237dfe18200321f0fb22faf37ad1e1fbc9"
 # Offsets from chget_char to the boundaries this scores.
 B_READ = 1                           # inc hl, just after the read -- first FATAL boundary
@@ -110,26 +108,23 @@ B_WRAP = 7                           # ld hl,KEYBUF (wrap path only)
 B_STORE = 10                         # ld (GETPNT),hl, last FATAL one
 B_SAFE = 13                          # ld a,d -- past the store: SAFE again
 # Ten spaces: the tokeniser skips leading blanks, so the prefix the machine has
-# already consumed is invisible and the STORED LINE NUMBER is the swallow count
+# already consumed is invisible and the stored line number is the swallow count
 # (0 -> 54321, 1 -> 4321, 2 -> 321 ...). No screen decoding, no new oracle.
 TARGET2 = '54321 PRINT"X"'
 PRED2 = " " * 10
 # 31 spaces + CR walks GETPNT to $FC14, so the predecessor's 4th character sits
 # at $FC17 and `inc hl` there takes the wrap path. Only an injector that writes
 # at GETPNT can get there: OLD_KEY resets GETPNT := KEYBUF every time and a
-# payload is at most 39 B, so D-LATCH's own fix OPENED this sub-window.
+# payload is at most 39 B.
 FILLER2 = " " * 31
-# ⚠️ Every row below fires on the FIRST hit. For B_WRAP that is not a choice:
-# the wrap path is entered only when the consuming pointer crosses KEYBUF+40,
-# so the first time that breakpoint is reached IS the wrap. Asking for a later
-# hit there gets `NO HIT` -- which is what the row reports, rather than scoring.
+# Every row fires on the first hit. For B_WRAP that is required: the wrap path is
+# entered only when the consuming pointer crosses KEYBUF+40, so the first hit IS
+# the wrap. A later hit gets `NO HIT`, which the row reports rather than scoring.
 HIT = 1
 
-# The D-LATCH-era injector, FROZEN -- verified character-identical to the
-# `key_proc()` shipped at 53825bf. Same role as OLD_KEY one era later: it is the
-# fault, kept only so rows D have a subject that must still fail. Fixing this
-# fault would otherwise leave the new rows with nothing to measure, which is
-# exactly how D-LATCH lost the delivery oracles' only positive control.
+# The previous-generation injector, frozen and character-identical to the
+# `key_proc()` shipped at 53825bf. It is the fault, kept only so rows D have a
+# subject that must still fail.
 GETPNT_KEY = """proc __key {s} {
   set n [string length $s]
   set g [expr {[debug read memory %(GP)d] + 256*[debug read memory %(GP1)d]}]
@@ -146,8 +141,8 @@ GETPNT_KEY = """proc __key {s} {
 """ % dict(GP=R.GETPNT, GP1=R.GETPNT + 1, PP=R.PUTPNT, PP1=R.PUTPNT + 1,
            END=R.KEYBUF + R.KEYBUF_SZ, SZ=R.KEYBUF_SZ)
 
-# The pre-D-LATCH injector, FROZEN. Not imported, not maintained: it is the
-# fault, kept only so the gate has a subject that must still fail.
+# The original injector, frozen. Not imported, not maintained: the fault, kept
+# only so the gate has a subject that must still fail.
 OLD_KEY = """proc __key {s} {
   set n [string length $s]
   for {set i 0} {$i < $n} {incr i} {
@@ -229,12 +224,12 @@ def _run(key_body: str, addr: str | None, pred: str,
     return got
 
 
-# D-LATCH2's probe. It differs from _PROBE in ONE structural way: the
-# breakpoint is armed in the SAME atomic callback that injects the predecessor,
-# because the window it forces exists only WHILE a line is being consumed.
-# `chget_char` is reached only when GETPNT != PUTPNT, so a hit IS the
-# non-drained precondition -- and the probe reads both pointers back anyway, so
-# a run that measured a drained buffer says so instead of scoring.
+# The second-window probe. It differs from _PROBE in one way: the breakpoint is
+# armed in the same atomic callback that injects the predecessor, because the
+# window it forces exists only while a line is being consumed. `chget_char` is
+# reached only when GETPNT != PUTPNT, so a hit is the non-drained precondition;
+# the probe reads both pointers back anyway, so a run that measured a drained
+# buffer says so instead of scoring.
 _PROBE2 = """set throttle off
 set f [open {%(OUT)s} w]
 %(KEY)s
@@ -316,7 +311,7 @@ def _run2(key_body: str, addr: int, k: int, filler: str = "") -> dict:
 
 def _row2(label: str, key_body: str, addr: int, k: int, want: str,
           filler: str = "", need_defer: bool = False) -> tuple[str, bool]:
-    """Score one second-window row. The PRECONDITION is read, never assumed: a
+    """Score one second-window row. The precondition is read, never assumed: a
     run whose buffer was drained at the hit measured nothing and fails saying
     so, rather than reporting the absence of a fault it could not have seen."""
     got = _run2(key_body, addr, k, filler)
@@ -383,16 +378,15 @@ def main() -> int:
     print(f"latch-check: chsns ${int(base):04X}  latch pair ${wait:04X}  "
           f"trigger ${fatal:04X} (the REPL's wait since D-KEYSHIFT)")
     rows: list[tuple[str, bool]] = []
-
-    # Row A -- the frozen pre-D-LATCH injector, forced onto CHSNS's trigger
-    # while the REPL waits. Before D-KEYSHIFT this was chget_wait's trigger and
-    # the row had to MANGLE; at CHSNS a stale HL only decides "a key is
-    # waiting", and the CHGET that follows re-reads both pointers -- so the
-    # line must arrive. `hl` present = the breakpoint fired (not vacuous).
+    # Row A -- the frozen original injector, forced onto CHSNS's trigger while the
+    # REPL waits. At CHSNS a stale HL only decides "a key is waiting" and the
+    # CHGET that follows re-reads both pointers, so the line must arrive. `hl`
+    # present = the breakpoint fired (not vacuous).
     for pred, swallow in [("CLS", 4), ("CLS:CLS", 8), ("CLS:REM123456", 14)]:
         got = _run(OLD_KEY, hex(fatal), pred, CHSNS_ENTRY, SNS_OFF)
         rows.append((f"A  old injector, forced at CHSNS, predecessor {swallow:2d} B  "
                      f"-> DELIVERED (fired)", "hl" in got and got.get("chain") == "10"))
+
 
     # Row B -- the shipped injector, same boundary, same predecessors.
     for pred, swallow in [("CLS", 4), ("CLS:CLS", 8), ("CLS:REM123456", 14)]:
@@ -400,27 +394,30 @@ def main() -> int:
         rows.append((f"B  key_proc,     forced at CHSNS, predecessor {swallow:2d} B  "
                      f"-> DELIVERED (fired)", "hl" in got and got.get("chain") == "10"))
 
+
     # Row C -- the shipped injector on CHSNS's neighbouring boundaries.
     for addr, what in zip(safe, ["ld hl,GETPNT", "sub (hl)", "pop hl"]):
         got = _run(R.key_proc(), hex(addr), "CLS:REM123456", CHSNS_ENTRY, SNS_OFF)
         rows.append((f"C  key_proc,     forced at ${addr:04X} ({what})"
                      f"{'':<3}-> DELIVERED (fired)", "hl" in got and got.get("chain") == "10"))
 
-    # chget's own base, for rows D/E/F (unchanged by D-KEYSHIFT).
+
+    # chget's own base, for rows D/E/F.
     _, base = address()
 
-    # --- D-LATCH2: the SECOND window ---------------------------------------
-    # Rows D/E/F force a window that exists ONLY while the machine is consuming
-    # a line, which no `after time` schedule reaches: the buffer was measured
-    # drained before 2039/2039 injections in D-LATCH. A breakpoint inside
-    # `chget_char` manufactures the precondition and forces the boundary at the
-    # same time (docs/spec-probe-latch2.md §3).
+    # --- the second window ---
+    # Rows D/E/F force a window that exists only while the machine is consuming a
+    # line, which no `after time` schedule reaches (the buffer was measured drained
+    # before 2039/2039 injections). A breakpoint inside `chget_char` manufactures
+    # the precondition and forces the boundary at the same time
+    # (docs/spec-probe-latch2.md §3).
     char = address2(int(base))
     print(f"latch-check: chget_char ${char:04X}  window "
           f"${char + B_READ:04X}-${char + B_STORE:04X}")
 
-    # Row D -- the positive control, one era later. The D-LATCH injector, which
-    # is race-free at $1197, loses the head of the line here.
+
+    # Row D -- the positive control for this window: the previous-generation
+    # injector, race-free at $1197, loses the head of the line here.
     for off, what in [(B_READ, "inc hl"), (B_STORE, "ld (GETPNT),hl"),
                       (B_WRAP, "ld hl,KEYBUF (wrap)")]:
         rows.append(_row2(
@@ -428,9 +425,9 @@ def main() -> int:
             GETPNT_KEY, char + off, HIT, "4321",
             FILLER2 if off == B_WRAP else ""))
 
+
     # Row E -- the fix. `need_defer` is the anti-vacuity clause for the guard
-    # itself: green because the guard FIRED, not because the boundary was
-    # missed.
+    # itself: green because the guard fired, not because the boundary was missed.
     for off, what in [(B_READ, "inc hl"), (B_STORE, "ld (GETPNT),hl"),
                       (B_WRAP, "ld hl,KEYBUF (wrap)")]:
         rows.append(_row2(
@@ -438,9 +435,10 @@ def main() -> int:
             R.key_proc(), char + off, HIT, "54321",
             FILLER2 if off == B_WRAP else "", need_defer=True))
 
-    # Row F -- the far-side GREEN control. One instruction past the store the
-    # SAME frozen injector delivers, so rows D are the latch and not merely
-    # "we injected into a buffer that was being consumed".
+
+    # Row F -- the far-side green control. One instruction past the store the same
+    # frozen injector delivers, so rows D show the latch and not merely "we
+    # injected into a buffer that was being consumed".
     rows.append(_row2(
         f"F  D-LATCH injector, forced at ${char + B_SAFE:04X} (ld a,d)",
         GETPNT_KEY, char + B_SAFE, HIT, "54321"))
