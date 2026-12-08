@@ -2,8 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XSND1 -- docs/bios/WRTPSG.md, RDPSG.md, CHGSND.md, LFTQ.md, PUTQ.md, GETVCP.md, GETVC2.md, GICINI.md, STRTMS.md, BEEP.md
-; round 4 (2026-11-19; round 1 had cases 0-57, round 2 58-71, round 3 72-74): the sound region's calls. Per case (the table `cases` at the end: op, A, F, interrupts, SET, BC, DE,
-; HL, WIN) the probe sets, BY HAND:
+; The sound region's calls. Per case (the table `cases` at the end: op, A, F, interrupts, SET, BC, DE,
+; HL, WIN) the probe sets, by hand:
 ;   - PSG registers R0-R13 := $A1 $02 $B3 $04 $C5 $06 $17 $B8 $09 $0A $0B $5C $1D $0E (R7 $B8: port A in, port B out)
 ;     and R15 := $CF, through the PSG's ports $A0 / $A1 (R7 := $BF with bit 4 of SET); R14 (port A, an input) is not
 ;     written;
@@ -94,7 +94,7 @@ next:
                 rrca
                 rrca
                 rrca
-                sbc     a, a                    ; the marker set: bit 2 of the case number
+                sbc     a, a                    ; marker mask: bit 2 of the case number
                 ld      (mask), a
                 ; the PSG
                 ld      hl, psgpre
@@ -182,7 +182,7 @@ v_lp:
                 inc     hl
                 ld      a, (hl)
                 ld      (PLYCNT), a
-                ; the stub: ei / nop, call target, ret
+                ; the stub: ei or nop, call target, ret
                 ld      a, (cei)
                 or      a
                 ld      a, $00
@@ -242,7 +242,7 @@ s2:
                 push    af
                 pop     hl
                 ld      (raf), hl
-                ld      a, i                    ; P/V := IFF2, read twice (an interrupt during LD A,I reads 0)
+                ld      a, i                    ; P/V = IFF2, read twice (an interrupt during LD A,I reads 0)
                 jp      pe, i_on
                 ld      a, i
 i_on:
@@ -325,8 +325,8 @@ targets:
 psgpre:
                 db      $A1, $02, $B3, $04, $C5, $06, $17, $B8, $09, $0A, $0B, $5C, $1D, $0E
 
-; the queue sets: QUETAB (24: per queue put, get, back flag, size, address), QUEBAK (4), QUEUEN, VOICEN, MUSICF,
-; PLYCNT; 32 bytes each
+; the queue sets, 32 bytes each: QUETAB (24: per queue put, get, back flag, size, address), QUEBAK (4), QUEUEN, VOICEN,
+; MUSICF, PLYCNT
 qsets:
                 db      $00, $00, $00, $7F
                 dw      $F975

@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX6 -- docs/bios/PNTINI.md, SCANR.md, SCANL.md round 10 (2026-11-19; case numbers as the pages use them: round 1 had cases 0-30, round 3 31-47, round 4 48-62,
+; XGFX6 -- docs/bios/PNTINI.md, SCANR.md, SCANL.md round 10 (case numbers as the pages use them: round 1 had cases 0-30, round 3 31-47, round 4 48-62,
 ; round 5 63-78, round 6 a B sweep (one case kept, 79), rounds 7-9 80-81 (an alternate-register sweep, cut to two),
 ; round 10 82-88; round 2, a work-area poke sweep that changed nothing, dropped; from round 7 the
 ; alternate registers, the 64 bytes below the call's stack and the 16 from SP up are preset): the PAINT helpers. xgfx3.asm's frame, its case
 ; fields read anew: op, F, interrupts, SCRMOD, CMASK, ATRBYT, BDRATR, B, CLOC, DE, ALT, W1, W2, HL, A. ALT picks
 ; the alternate registers BC', DE', HL' from `altset` and seeds the stale-stack fill below (the table cells are always
 ; the published defaults).
-; Per case the probe first sets, BY HAND:
+; Per case the probe first sets:
 ;   - the 20 screen-table cells TXTNAM ($F3B3) .. MLTPAT ($F3D9) := one of `tsets` (0 the published defaults);
 ;   - SCRMOD ($FCAF), CLOC ($F92A), CMASK ($F92C), ATRBYT ($F3F2), BDRATR ($FCB2) := the case's; RG0SAV-RG7SAV := $A5;
 ;     the 41 bytes $F92D-$F955 (MINDEL .. RTPROG, the graphics work area) := (i x $1D) XOR $A5 for i = 0..40;
@@ -107,7 +107,7 @@ next:
                 ldir
                 ld      (tptr), hl
                 ld      a, (cidx)
-                rrca                            ; the marker set from bit 2 of the case number: apart from
+                rrca                            ; the marker: bit 2 of the case number, apart from
                 rrca                            ; entry F (bit 0) and the interrupt state (bit 1)
                 rrca
                 sbc     a, a
@@ -139,8 +139,8 @@ next:
                 ld      h, (hl)
                 ld      l, a
                 exx
-                ld      hl, 0                   ; the 64 bytes below the call's stack (SP - 68 .. SP - 5 here; the call
-                add     hl, sp                  ; and STUB push two return addresses) := (64 - j) XOR (ALT x 16), j from
+                ld      hl, 0                   ; the 64 bytes below the call's stack (SP-68 .. SP-5; the call
+                add     hl, sp                  ; and STUB push two return addresses) := (64-j) XOR (ALT x 16), j from
                 ld      de, -68                 ; the lowest: the calls read stale stack there
                 add     hl, de
                 ld      a, (cts)
@@ -156,7 +156,7 @@ st_lp:
                 ld      (hl), a
                 inc     hl
                 djnz    st_lp
-                ld      hl, 0                   ; and the 16 bytes from SP up (the caller's frame) := $C0 + j XOR (ALT x 16)
+                ld      hl, 0                   ; and the 16 bytes from SP up (the caller's frame) := $C0+j XOR (ALT x 16)
                 add     hl, sp
                 ld      b, 16
                 ld      e, $C0
@@ -206,8 +206,8 @@ sa_lp:
                 push    af
                 pop     hl
                 ld      (raf), hl
-                ld      a, i                    ; P/V := IFF2 -- read twice: an interrupt accepted during
-                jp      pe, i_on                ; LD A,I makes that read show 0
+                ld      a, i                    ; P/V := IFF2; read twice: an interrupt accepted during
+                jp      pe, i_on                ; LD A,I makes the first read show 0
                 ld      a, i
 i_on:
                 di
@@ -437,7 +437,7 @@ p4:
                 inc     hl
                 ld      d, (hl)
                 ld      (STUB+2), de
-                in      a, ($99)                ; the VDP status read: no VDP interrupt pending at the call
+                in      a, ($99)                ; VDP status read: no VDP interrupt pending at the call
                 ret
 
 targets:

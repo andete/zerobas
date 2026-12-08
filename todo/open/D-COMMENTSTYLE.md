@@ -218,3 +218,6 @@
         xdsk4, screen, xlin6, trapstmt and casmatch pass with their names kept.
         The 15 long files whose ratchet this item had lowered over the wrongly shortened text get their max
         set to the restored length; each is still far under its max before the pass.
+      📝 Probe headers: a round number is a citation key when a doc page names it (CHPUT.md's [X5 ...] is
+        "round 5, XCHPUT5"; SCANR.md and SCANL.md say "from round 7"), so the round and its case ranges stay
+        and only the date goes. Rounds no page cites (xgfx2, xvdpreg, xsnd1) go.

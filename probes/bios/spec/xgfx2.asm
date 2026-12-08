@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX2 -- docs/bios/RIGHTC.md, LEFTC.md, UPC.md, TUPC.md, DOWNC.md, TDOWNC.md round 7 (2026-11-19; round 1 had cases 0-125, round 2 0-251, round 3 0-276, round 4 0-302, round 5 0-319, round 6 0-323): the calls that move
-; the current graphics position (CLOC $F92A, CMASK $F92C) one pixel. Per case (the table `cases` at the end: op, A, F,
-; interrupts, SCRMOD, BC, DE, HL, CLOC, CMASK, GRPCGP, MLTCGP) the probe sets, BY HAND: CLOC, CMASK, GRPCGP ($F3CB),
-; MLTCGP ($F3D5), SCRMOD ($FCAF) := the case's -- CLOC / CMASK a pixel's position as MAPXYC gives it -- ATRBYT
+; XGFX2 -- docs/bios/RIGHTC.md, LEFTC.md, UPC.md, TUPC.md, DOWNC.md, TDOWNC.md: the calls that move the current
+; graphics position (CLOC $F92A, CMASK $F92C) one pixel. Per case (the table `cases` at the end: op, A, F,
+; interrupts, SCRMOD, BC, DE, HL, CLOC, CMASK, GRPCGP, MLTCGP) the probe sets by hand CLOC, CMASK, GRPCGP ($F3CB),
+; MLTCGP ($F3D5), SCRMOD ($FCAF) := the case's (CLOC / CMASK a pixel's position as MAPXYC gives it), ATRBYT
 ; ($F3F2) := $77, ASPCT1 / ASPCT2 ($F40B / $F40D) := $1234 / $5678; then IX $4321, IY $8765 (XOR $FF when bit 2 of the
 ; case number is set), A, F, BC, DE, HL and interrupts as listed, and calls: op 0 RIGHTC ($00FC), 1 LEFTC ($00FF),
 ; 2 UPC ($0102), 3 TUPC ($0105), 4 DOWNC ($0108), 5 TDOWNC ($010B).
@@ -22,7 +22,6 @@
 ; @timeout 60
 
 GTB     equ     $FF                     ; (case 255 gets ASPCT1 / ASPCT2 $0100 / $00C0)
-;                      ; GTASPC's second case: ASPCT1 / ASPCT2 $0100 / $00C0
 DONE    equ     $C000
 CAP     equ     $C001
 ptr     equ     $EF00

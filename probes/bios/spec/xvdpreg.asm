@@ -1,20 +1,19 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVDPREG -- docs/bios/WRTVDP.md, DISSCR.md, ENASCR.md, RDVDP.md round 3 (2026-11-18; round 1 had no boot copy and no sprite case; round 2 no C above 15, one B per C 8-15, no
-; second RDVDP, and sprite cases not synchronised to the frame): the VDP register calls.
-; Per case (the table `cases` at the end: op, C, B, entry F, interrupts, RG1SAV) the probe first sets, BY HAND:
-;   - VDP registers R#0-R#7 := $00 $C0 $06 $80 $00 $36 $07 $F4 (ports $99), R#1 with the interrupt bit clear;
-;   - RG0SAV-RG7SAV ($F3DF-$F3E6) := $30 + k, a pattern none of the calls' values share -- then RG1SAV := the
+; XVDPREG -- docs/bios/WRTVDP.md, DISSCR.md, ENASCR.md, RDVDP.md: the VDP register calls.
+; Per case (the table `cases` at the end: op, C, B, entry F, interrupts, RG1SAV) the probe first sets, by hand:
+;   - VDP registers R#0-R#7 := $00 $C0 $06 $80 $00 $36 $07 $F4 (port $99), R#1 with the interrupt bit clear;
+;   - RG0SAV-RG7SAV ($F3DF-$F3E6) := $30 + k, a pattern none of the calls' values share, then RG1SAV := the
 ;     case's value;
-;   - $F3E7-$F3EE := the copy taken at boot (they are recorded, to show a call writing past RG7SAV);
-;   - sprite 0's Y := $D0 in VRAM at $1B00 (R#5 = $36), so no sprite counts for the status;
-;   - the byte at RG0SAV + C ($F3DF + C, 16-bit) is saved, and put back after the record;
-;   - the VDP status read once (cleared); for an RDVDP case with B = 1 a wait of more than one frame follows;
-;     with B = 2, first sprites 0-4 on one line at the same place ($40, $40; pattern 0 = 8 x $FF at $3800,
-;     colour 15; sprite 5's Y $D0; written slowly), then the status polled until its frame flag is set (the
-;     start of a frame), then the wait: five on a line, and overlapping, scanned once since the poll;
-;     with B = 3, the wait, then one RDVDP call of the probe's own (not recorded) before the recorded one.
+;   - $F3E7-$F3EE := the copy taken at boot (recorded, to show a call writing past RG7SAV);
+;   - sprite 0's Y := $D0 at VRAM $1B00 (R#5 = $36), so no sprite counts for the status;
+;   - the byte at RG0SAV + C ($F3DF + C, 16-bit) is saved and put back after the record;
+;   - the VDP status is read once (cleared). For an RDVDP case: B = 1 waits more than one frame;
+;     B = 2 first writes sprites 0-4 on one line at the same place ($40, $40; pattern 0 = 8 x $FF at $3800,
+;     colour 15; sprite 5's Y $D0; written slowly), polls the status until the frame flag is set (the start
+;     of a frame), then waits, so five sprites on a line and overlapping have been scanned once since the poll;
+;     B = 3 waits, then makes one unrecorded RDVDP call before the recorded one.
 ; Then A = $A7, DE $9BDF, HL $2468, IX $4321, IY $8765 (all XOR $FF in odd cases), B and C as listed, F as listed,
 ; interrupts on or off, and the call: op 0 WRTVDP ($0047), 1 DISSCR ($0041), 2 ENASCR ($0044), 3 RDVDP ($013E).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xvdpreg.asm --row nodisk
@@ -49,7 +48,7 @@ riff    equ     $E91C
 rkept   equ     $E91D
 farp    equ     $E91E                   ; RG0SAV + C
 farv    equ     $E920                   ; its byte before
-V8SAVE  equ     $E940                   ; D-MSX1ON2: $FFE7-$FFF6 (the R#8-R#23 copies) at boot, MSX2 only
+V8SAVE  equ     $E940                   ; $FFE7-$FFF6 (the R#8-R#23 copies) at boot, MSX2 only
 
                 org     $4000
                 db      "AB"
@@ -78,7 +77,7 @@ h_lp:
                 call    emit
                 inc     hl
                 djnz    h_lp
-                ld      hl, $FFE7               ; D-MSX1ON2: keep the boot R#8-R#23 copies (used only where EXBRSA != 0)
+                ld      hl, $FFE7               ; boot R#8-R#23 copies, used only where EXBRSA != 0
                 ld      de, V8SAVE
                 ld      bc, 16
                 ldir
@@ -88,10 +87,9 @@ h_lp:
                 ld      (cidx), a
 next:
                 di
-                ; D-MSX1ON2: on an MSX2 (EXBRSA, $FAF8, RAM, non-zero) WRTVDP with C 8-46 reaches the V9938's own
-                ; registers: a case left R#14 (VRAM bank) / R#15 (status pointer) at $A5 and the status polls never
-                ; saw a frame. So each case first puts R#8-R#23 and their copies back as they were at boot. On an
-                ; MSX1 nothing is written (on a TMS9918 R#8-R#15 would alias R#0-R#7).
+                ; On an MSX2 (EXBRSA, $FAF8, non-zero) WRTVDP with C 8-46 reaches the V9938's own registers: a case
+                ; left R#14 (VRAM bank) / R#15 (status pointer) at $A5 and the status polls never saw a frame.
+                ; So each case first restores R#8-R#23 and their copies from boot. On an MSX1 nothing is written (R#8-R#15 would alias R#0-R#7).
                 ld      a, ($FAF8)
                 or      a
                 jr      z, v8_done
@@ -199,8 +197,8 @@ nowait:
                 call    STUB
                 push    af
                 ld      a, i                    ; P/V := IFF2
-                jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                jp      pe, $+5                 ; off? read again: an interrupt accepted during `ld a,i` reads
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 di
                 ld      (rbc), bc
                 push    af
@@ -300,7 +298,7 @@ r_lp:
                 inc     (hl)
                 jp      next
 
-; preset -- the VDP registers, RG0SAV.., $F3E7.., sprite 0's Y, and the call stub, by hand
+; preset -- the VDP registers, RG0SAV.., $F3E7.., sprite 0's Y, and the call stub
 preset:
                 ld      hl, vpre
                 ld      c, $80
@@ -422,8 +420,8 @@ emit:
 
 ; ---- cases: op, C, B, entry F, interrupts (1 on), RG1SAV; $FF ends ----
 ; op 0 WRTVDP: C 0-7 x B {00, FF, 5A, A5}, then C 8-15; op 1 DISSCR / 2 ENASCR: RG1SAV over 8 values;
-; op 3 RDVDP: B = 1 waits more than a frame first, B = 0 does not, B = 2 sets the sprites up, synchronises and
-; waits, B = 3 waits and reads the status once itself first
+; op 3 RDVDP: B = 0 no wait, 1 waits more than a frame, 2 sets up the sprites, synchronises and waits,
+; 3 waits and makes one unrecorded RDVDP call first
 cases:
                 db      $00, $00, $00, $00, $00, $31   ; 0
                 db      $00, $00, $FF, $FF, $00, $31   ; 1
@@ -501,7 +499,7 @@ cases:
                 db      $00, $28, $A5, $FF, $01, $31   ; 73
                 db      $00, $80, $5A, $FF, $00, $31   ; 74
                 db      $00, $FF, $A5, $00, $01, $31   ; 75
-                db      $03, $77, $01, $00, $01, $31   ; 76  RDVDP: the combinations rows 56-61 lack
+                db      $03, $77, $01, $00, $01, $31   ; 76  RDVDP: combinations rows 56-61 lack
                 db      $03, $77, $00, $FF, $00, $31   ; 77
                 db      $03, $77, $03, $00, $00, $31   ; 78  RDVDP twice after the wait
                 db      $03, $77, $03, $FF, $01, $31   ; 79
