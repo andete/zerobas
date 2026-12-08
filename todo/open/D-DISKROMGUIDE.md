@@ -14,3 +14,13 @@
          2. Audit it as a checklist: for each step, is the contract stated on a product page with evidence, or only
            in an item, the history or scratchpad? Each hole is a line here, filled when its interface is measured.
          3. Pull measured contracts out of todo/history/D-FOREIGNBASIC.md and the D-FOREIGNCHAN item first.
+      🧭 JOOST 2026-12-08, the same conversation: "besides that material, also how the lowlevel driver works?" and
+        "and the internal pins we discovered". So the guide also covers:
+         4. The low-level driver: the disk interface's hardware as our driver uses it (the FDC's registers and
+           commands, drive / side / motor select, the per-byte DRQ timing and why the transfer loops are timed, the
+           lost-data window, the interface variants in docs/disk/ and disk/docs/). Source: disk/driver.asm and the
+           tier-2 notes in disk/docs/; today it is spread over notebooks, not a product page.
+         5. The internal pins: every fixed address inside a disk ROM that outside code calls or reads (the $4010
+           DSKIO table, the kernel entries MSX-DOS and the stock BASIC jump to, the pads that put them there), each
+           with who calls it, what it must do, and how it was found. Start from docs/disk-rom-layout.md (the
+           68 pads) and the pinned labels `make basic-reloc` parses.
