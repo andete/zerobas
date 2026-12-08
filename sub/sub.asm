@@ -407,58 +407,58 @@ __MEAS_SUB_P0_END:
     ENDIF
 sub_p1_table:
                 jp      sub_p1_ping             ; 0: round-trip ping
-                jp      mw_sqrt                 ; 1 SQR: Heron/Newton body
-                jp      mw_atan                 ; 2 ATN: reduction + minimax polynomial
-                jp      mw_exp                  ; 3 EXP: table-assisted reduction + polynomial
-                jp      mw_log                  ; 4 LOG: split + breakpoint-table reduction + polynomial
-                jp      mw_pow                  ; 5 `^`: integer square-and-multiply / EXP(y*LOG(x))
-                jp      mw_sin                  ; 6 SIN: sn_kernel + quadrant select
-                jp      mw_cos                  ; 7 COS: same kernel
-                jp      mw_tan                  ; 8 TAN = SIN/COS
-                jp      mw_rnd                  ; 9 RND: 14-digit BCD LCG advance
-                jp      deftype_tenant          ; 10 DEFINT / DEFSNG / DEFDBL / DEFSTR (sub/deftype.asm)
-                jp      scan_stmt_end           ; 11 RESUME NEXT's quote-aware statement advance; a pure leaf
+                jp      mw_sqrt                 ; 1 (SUBROM_IDX_SQR) SQR: Heron/Newton body
+                jp      mw_atan                 ; 2 (SUBROM_IDX_ATN) ATN: reduction + minimax polynomial
+                jp      mw_exp                  ; 3 (SUBROM_IDX_EXP) EXP: table-assisted reduction + polynomial
+                jp      mw_log                  ; 4 (SUBROM_IDX_LOG) LOG: split + breakpoint-table reduction + polynomial
+                jp      mw_pow                  ; 5 (SUBROM_IDX_POW) `^`: integer square-and-multiply / EXP(y*LOG(x))
+                jp      mw_sin                  ; 6 (SUBROM_IDX_SIN) SIN: sn_kernel + quadrant select
+                jp      mw_cos                  ; 7 (SUBROM_IDX_COS) COS: same kernel
+                jp      mw_tan                  ; 8 (SUBROM_IDX_TAN) TAN = SIN/COS
+                jp      mw_rnd                  ; 9 (SUBROM_IDX_RND) RND: 14-digit BCD LCG advance
+                jp      deftype_tenant          ; 10 (SUBROM_IDX_DEFTYPE) DEFINT / DEFSNG / DEFDBL / DEFSTR (sub/deftype.asm)
+                jp      scan_stmt_end           ; 11 (SUBROM_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
                                                 ;   that walks only tokenised program RAM text
-                jp      fatprim_tenant          ; 12 only OPEN's FCB header stamp (row 23 of the op selector) is still live
-                jp      lofu32_tenant           ; 13 LOF's 32-bit size -> ARGA; RAM in, RAM out
-                jp      play_parse_tenant       ; 14 PLAY's MML parser (sub/playparse.asm): up to three voice
+                jp      fatprim_tenant          ; 12 (SUBROM_IDX_FATPRIM) only OPEN's FCB header stamp (row 23 of the op selector) is still live
+                jp      lofu32_tenant           ; 13 (SUBROM_IDX_LOFU32) LOF's 32-bit size -> ARGA; RAM in, RAM out
+                jp      play_parse_tenant       ; 14 (SUBROM_IDX_PLAY_PARSE) PLAY's MML parser (sub/playparse.asm): up to three voice
                                                 ;   strings -> PLAY_OP_* packet queues (VOICxQ) + MUSICF
-                jp      lineedit_tenant         ; 15 numbered-line editor's TXTTAB-memmove engine (sub/lineedit.asm);
+                jp      lineedit_tenant         ; 15 (SUBROM_IDX_LINEEDIT) numbered-line editor's TXTTAB-memmove engine (sub/lineedit.asm);
                                                 ;   LE_OP selects 0 = store/delete via SL_NUM/SL_TOK, 1 = relink only
-                jp      casmatch_tenant         ; 16 cassette name-match / data-skip engine (sub/casmatch.asm);
+                jp      casmatch_tenant         ; 16 (SUBROM_IDX_CASMATCH) cassette name-match / data-skip engine (sub/casmatch.asm);
                                                 ;   reports through CM_STATUS because subrom_call clears CF on return
-                jp      title_tenant            ; 17 startup header; page 1 because it calls INITXT/CHPUT;
+                jp      title_tenant            ; 17 (SUBROM_IDX_TITLE) startup header; page 1 because it calls INITXT/CHPUT;
                                                 ;   no arguments, no result, no RAM state
-                jp      fcbname_tenant          ; 18 disk 8.3 FCB-name builder (build_83_name); pure RAM leaf,
+                jp      fcbname_tenant          ; 18 (SUBROM_IDX_FCBNAME) disk 8.3 FCB-name builder (build_83_name); pure RAM leaf,
                                                 ;   marshals HL/CF through BN_PTR/BN_STAT
-                jp      circleparse_tenant      ; 19 CIRCLE's grammar walk + angle/aspect float math; reaches the
+                jp      circleparse_tenant      ; 19 (SUBROM_IDX_CIRCLEPARSE) CIRCLE's grammar walk + angle/aspect float math; reaches the
                                                 ;   low-region float pack and bounces eval/parse_coord to ex_circle
-                jp      bload_tenant            ; 20 BLOAD body (sub/bload.asm): device dispatch, cassette load loop,
+                jp      bload_tenant            ; 20 (SUBROM_IDX_BLOAD) BLOAD body (sub/bload.asm): device dispatch, cassette load loop,
                                                 ;   a disk file's 8.3 name; the disk load itself is disk.rom's
-                jp      save_tenant             ; 21 the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
+                jp      save_tenant             ; 21 (SUBROM_IDX_SAVE) the two tape write engines (BSAVE "CAS:", SAVE"CAS:" /
                                                 ;   CSAVE's tokenised writer); only SV_OP and SV_STAT ride
-                jp      errmsg_tenant           ; 22 prints the ERR codes that are never raised, plus the
+                jp      errmsg_tenant           ; 22 (SUBROM_IDX_ERRMSG) prints the ERR codes that are never raised, plus the
                                                 ;   `Unprintable error` fallback; sole input is ERRFLG
-                jp      parseln_tenant          ; 23 ASCII line-number scanner; calls nothing; BC/HL come back
+                jp      parseln_tenant          ; 23 (SUBROM_IDX_PARSELN) ASCII line-number scanner; calls nothing; BC/HL come back
                                                 ;   through PLN_NUM/PLN_PTR
-                jp      pu_num_tenant           ; 24 PRINT USING's numeric renderer (sub/punum.asm);
+                jp      pu_num_tenant           ; 24 (SUBROM_IDX_PUNUM) PRINT USING's numeric renderer (sub/punum.asm);
                                                 ;   page 1 because it calls flt_fmt in the main low region
 
-                jp      readline_tenant         ; 25 screen editor's line reader (sub/readline.asm); page 1
+                jp      readline_tenant         ; 25 (SUBROM_IDX_READLINE) screen editor's line reader (sub/readline.asm); page 1
                                                 ;   because it blocks in CHGET and reads VRAM via RDVRM under EI
-                jp      cursor_tenant           ; 26 line editor's block cursor (sub/cursor.asm)
-                jp      casget_tenant           ; 27 cassette ASCII byte source (sub/casmatch.asm)
-                jp      seqio_tenant            ; 28 EOF() on a TAPE channel (sub/bload.asm)
-                jp      grpprt_tenant           ; 29 one byte of PRINT # to OPEN "GRP:" (sub/grpprt.asm)
-                jp      edctrl_tenant           ; 30 editor's CTRL-B/E/F/N/U (sub/edctrl.asm)
-                jp      frelive_tenant          ; 31 FRE(n)'s live-stack depth (sub/frelive.asm)
-                jp      ls_tenant               ; 32 SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>
+                jp      cursor_tenant           ; 26 (SUBROM_IDX_CURSOR) line editor's block cursor (sub/cursor.asm)
+                jp      casget_tenant           ; 27 (SUBROM_IDX_CASGET) cassette ASCII byte source (sub/casmatch.asm)
+                jp      seqio_tenant            ; 28 (SUBROM_IDX_SEQIO) EOF() on a TAPE channel (sub/bload.asm)
+                jp      grpprt_tenant           ; 29 (SUBROM_IDX_GRPPRT) one byte of PRINT # to OPEN "GRP:" (sub/grpprt.asm)
+                jp      edctrl_tenant           ; 30 (SUBROM_IDX_EDCTRL) editor's CTRL-B/E/F/N/U (sub/edctrl.asm)
+                jp      frelive_tenant          ; 31 (SUBROM_IDX_FRELIVE) FRE(n)'s live-stack depth (sub/frelive.asm)
+                jp      ls_tenant               ; 32 (SUBROM_IDX_LOADSAVE) SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>
                                                 ;   (sub/loadsave.asm + tapeprog.asm); C = the token
-                jp      scr_tenant              ; 33 SCREEN / COLOR / WIDTH / KEY (sub/scrstmt.asm) and
+                jp      scr_tenant              ; 33 (SUBROM_IDX_SCRSTMT) SCREEN / COLOR / WIDTH / KEY (sub/scrstmt.asm) and
                                                 ;   DELETE / AUTO / RENUM (sub/pgmedit.asm); C = the token
-                jp      beep_tenant             ; 34 BEEP body (sub/beep.asm)
-                jp      paint_tenant            ; 35 PNTINI / SCANR / SCANL (sub/paintbios.asm); C = the op
-                jp      lw_tenant               ; 36 LOAD's line walk over a file disk.rom read in place
+                jp      beep_tenant             ; 34 (SUBROM_IDX_BEEP) BEEP body (sub/beep.asm)
+                jp      paint_tenant            ; 35 (SUBROM_IDX_PAINT) PNTINI / SCANR / SCANL (sub/paintbios.asm); C = the op
+                jp      lw_tenant               ; 36 (SUBROM_IDX_LOADWALK) LOAD's line walk over a file disk.rom read in place
                                                 ;   (sub/loadwalk.asm)
 
 

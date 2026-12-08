@@ -69,7 +69,7 @@ SUBROM_IDX_PING         equ     0
 ; (SUBROM_IDX_PU_TOFIELD: defined in basic/sysvars.inc)
 ; (SUBROM_IDX_PU_TAIL: defined in basic/sysvars.inc)
 
-; --- Page-1 tenant indices (kept in sync with basic/sysvars.inc) --
+; --- Page-1 tenant index kept in sync with basic/sysvars.inc (spec sync note) --
 ; index 10 = format_tenant (sub/format.asm), the CALL FORMAT body
 ; (docs/spec-evict-call-format.md). Page-1 tenants are reached sub-side by their label
 ; (sub_p1_table's `jp format_tenant`), not by index; only the main-ROM stub computes
