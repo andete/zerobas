@@ -60,7 +60,7 @@ Why not the alternatives:
   logic; no benefit.
 
 The tenant keeps the DI-guarded address-latch discipline unchanged
-([memory: vdp-direct-port-read-fetch-window] — `gfx_rd_raw`'s settle NOPs stay
+( — `gfx_rd_raw`'s settle NOPs stay
 load-bearing for the `SPRITE$` read path, which reads VRAM back).
 
 ## 3. `SPRITE$(n)` — measured semantics

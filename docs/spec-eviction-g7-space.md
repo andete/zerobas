@@ -101,7 +101,7 @@ resumed.
 ## 7. Two harness findings this eviction produced
 
 1. **`gfx_vram_rd` had no fetch-window settle.** The G2 lesson
-   ([memory: vdp-direct-port-read-fetch-window]) had been applied only to
+   had been applied only to
    `gfx_rd_raw`; the G1 di-guarded primitive never got it, and G7's block reads
    are the first code to use it in anger — a 4-byte attribute read came back
    ROTATED. The NOPs are now part of "the guard" (stripped by `GFX_UNGUARDED`),

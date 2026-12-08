@@ -7,7 +7,7 @@ slice lands as a signed-off addendum (the pattern
 asm is written until the crux decisions in §2–§4 and the sign-off table in §10 are
 approved. Every faithfulness fact marked **[PIN]** is characterised black-box
 against the Philips VG-8020 before it is asserted in code — the recurring arc
-lesson ([memory: error-handling-arc]) applies with force here, because a green
+lesson applies with force here, because a green
 build can hide a wrong pixel just as easily as a dead trap branch.
 
 **Crux decisions D1/D2/D4 SIGNED OFF (2026-07-21).** The §11 VG-8020 characterization
@@ -34,13 +34,13 @@ and the first arc whose runtime is **compute-heavy and long-running** (a full-sc
 interrupt-discipline decision (§2) is unlike any prior tenant and must be pinned
 before code.
 
-**Provenance (allowed sources only, [memory: no-reference-rom-disasm]):**
+**Provenance (allowed sources only):**
 - Statement *semantics* (what `LINE`/`CIRCLE`/`PAINT`/`DRAW` do) — public MSX-BASIC
   language reference.
 - VDP register/port contract, `SCREEN 2` VRAM table layout, direct port I/O
   ($98 data / $99 addr-reg) — **TMS9918A datasheet** + MSX2 Technical Handbook VDP
   chapter (published hardware contract; already the basis for `OUT`/`INP` and cited
-  clean for the V9990 idea [memory: v9990-basic-extension-idea]).
+  clean for the V9990 idea).
 - Graphics work-area addresses (last-referenced point, `ATRBAS`/`PATBAS`, `CLOC`/
   `CMASK`, …) — MSX2 TH work-area appendix / MSX Assembly Page, **cross-checked
   black-box** against VG-8020 work-area RAM (same discipline as `FORCLR` et al.,
@@ -164,8 +164,7 @@ In GRAPHIC-2, VRAM holds a **pattern** plane (1 bit/pixel: on=fg, off=bg) and a
 - else → **set** the bit, write the color byte's **high** nibble = `c`, **preserve**
   the low nibble. So a second pixel plotted in the same 8-group with a different
   color rewrites the high nibble → every set pixel in the group takes the new color:
-  the **8-pixel color clash**, bug-for-bug faithful
-  ([memory: bug-for-bug-compat-over-accuracy]).
+  the **8-pixel color clash**, bug-for-bug faithful.
 - `c` omitted → `FORCLR`. `PRESET` = `PSET` whose default color is `BAKCLR`;
   `PRESET (x,y),c` behaves exactly like `PSET (x,y),c`.
 
@@ -242,18 +241,18 @@ None collide with existing statement tokens ([basic/sysvars.inc](basic/sysvars.i
   (`probes/basic/basic_probe_graphics.py`): draw on both zerobas and the reference,
   read the pattern+color VRAM back (`VPEEK` / openMSX `read_mem`), assert
   byte-identical pixel/attribute results. This is the load-bearing pass (§0).
-- Host unit tests (`make unit-test`, [memory: host-unit-test-harness]) for the pure
+- Host unit tests (`make unit-test`) for the pure
   math: pixel-address+mask, Bresenham point sets, circle octant points, fill spans —
   locks the logic the probe proves.
 - G1's `subrom-inttest`-style interrupt-under-draw gate (§2 [PIN]).
 - Build wiring: add the new `sub/graphics.asm` to Makefile `SUB_PARTS` and
-  force-rebuild — the stale-tenant trap ([memory: makefile-subparts-stale-tenant]).
-  Rebuild+reinstall the IPS for machine probes ([memory: ips-rebuild-after-basic-change]).
+  force-rebuild — the stale-tenant trap.
+  Rebuild+reinstall the IPS for machine probes.
 
 ## 9. Clean-room
 
 Own code throughout; VDP/port/work-area/token contracts are called or captured,
-never disassembled ([memory: no-reference-rom-disasm]). Log the direct-port-I/O and
+never disassembled. Log the direct-port-I/O and
 own-design-rasteriser decisions in `sub/PROVENANCE.md`, mirroring the audio arc's
 own-design-packet note.
 

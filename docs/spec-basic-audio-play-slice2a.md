@@ -14,7 +14,7 @@ asserts they match the MML; `PLAY` returns without hanging; the program-visible
 work-area cells land at their reference addresses (§2.4 of the arc spec).
 
 > **Empirical corrections (VG-8020 differential, 2026-07-21) — the load-bearing
-> pass, [memory: error-handling-arc].** The green host test + green build hid TWO
+> pass.** The green host test + green build hid TWO
 > real integration bugs AND the differential overturned two spec assumptions:
 > 1. **`PLAY` was never added to the keyword table** — the tokeniser never emitted
 >    `$C1`, so `ex_play` never ran. Host test missed it (it pokes tokens directly).
@@ -36,7 +36,7 @@ work-area cells land at their reference addresses (§2.4 of the arc spec).
 Provenance boundary is inherited from the arc spec §0: MML syntax + work-area
 addresses + BIOS/PSG contracts are published clean-provenance; the **packet
 encoding and duration accounting are own-design, host-validated** — never lifted
-from stock ROM ([memory: no-reference-rom-disasm]).
+from stock ROM.
 
 ---
 
@@ -79,7 +79,7 @@ buffer what fits a fixed per-voice buffer. Two ways to stage this:
 - **D1-B: build the full ring machinery now** (head/tail wrap, "producer blocks
   when full"), but with the consumer stubbed. More code up front, and the blocking
   path can't actually be exercised without the consumer — so it would ship untested,
-  the exact trap the arc keeps hitting ([memory: error-handling-arc]). Not
+  the exact trap the arc keeps hitting. Not
   recommended.
 
 **Recommendation: D1-A.** It keeps 2a a pure synchronous leaf (matches
@@ -96,7 +96,7 @@ once per interrupt. Two encodings:
 - **D2-A (recommended): bake integer *frames* at parse time.** The parser converts
   `(tempo T, note length L, dots, ties)` → an integer frame count stored in the
   packet. The servicer just decrements it per interrupt — trivial, register-cheap.
-  Proposed own-design formula (documented deviation, [memory: bug-for-bug-compat-over-accuracy]):
+  Proposed own-design formula (documented deviation):
 
   ```
   frames_per_whole_note = round( FRAMES_PER_MIN * 4 / T )     ; T = tempo, def 120
@@ -200,7 +200,7 @@ otherwise unused** (zerobas touches only `EXBRSA $FAF8` in that span; C-BIOS's
 place **everything at its documented MSX2-TH reference address** — the placement
 *is* the faithfulness. This is a published-contract layout (MSX2 Technical Handbook
 work-area appendix), confirmed reserved by our open target C-BIOS; no stock-ROM
-disassembly, no C-BIOS bytes copied ([memory: no-reference-rom-disasm]).
+disassembly, no C-BIOS bytes copied.
 
 | Addr | Name | Struct | 2a use |
 |---|---|---|---|
@@ -302,8 +302,7 @@ stub raises. ERR numbers **VG-8020-confirmed** (`basic_probe_play.py`):
    (mirrors the Slice-1 SOUND $C4 case).
 6. **Lean ROM byte-identical** (`PLAY` is repack-only, whole body under
    `IF ROM_BASE < $4000`); report page-1 tenant bytes + resident stub/init bytes;
-   name the funder if page-1 pressure appears (disk/file eviction left ~1.1 KB —
-   [memory: basic-rom-space-and-growth]).
+   name the funder if page-1 pressure appears (disk/file eviction left ~1.1 KB).
 
 Slice 3 owns the **PSG-write frame-trace differential vs. VG-8020** (the
 load-bearing empirical pass): our own duration constant (D2), the exact error ERR
@@ -334,4 +333,4 @@ MSX Wiki PLAY/MML; map.grauw.nl BIOS list (`GICINI $0090`, `WRTPSG $0093`,
 `RDPSG $0096`, `STRTMS $0099`, `GETVCP $0150`, `GETVC2 $0153`; PSG ports `$A0/$A1/
 $A2`); MSX2 Technical Handbook work-area appendix (`MUSICF FB3FH`, `PLYCNT FB40H`,
 `VOICEN FB38H`, `QUETAB F959H`, `VCBA FB41H`, `H.TIMI FD9FH`). Packet encoding +
-duration accounting are own-design, host-validated ([memory: no-reference-rom-disasm]).
+duration accounting are own-design, host-validated.

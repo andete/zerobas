@@ -37,7 +37,7 @@ extended to also drive VRAM under interrupts and verify the writes survived.
 | `gfx_vram_wr` / `gfx_vram_rd` — one byte via ports | ✅ | built on the latch primitive |
 | `GFX_OP=0` **floor self-test** (EI, draw-under-interrupt, read-back-verify) | ✅ | the G1 gate |
 | Work-area equates `GXPOS/GYPOS/GRPACX/GRPACY/CLOC/CMASK` + `GFX_*` scratch | ✅ | §5; addresses pinned §11.5 |
-| Build wiring (`SUB_PARTS`, page-0 dispatch entry, IPS reinstall) | ✅ | the staleness traps ([memory: makefile-subparts-stale-tenant], [memory: ips-rebuild-after-basic-change]) |
+| Build wiring (`SUB_PARTS`, page-0 dispatch entry, IPS reinstall) | ✅ | the staleness traps |
 | `PSET`/`PRESET`/`POINT`, any resident `basic/graphics.asm`, any kwtable token | ❌ G2+ | G1 needs **no scarce resident bytes** — the gate CALSLTs the tenant directly, exactly like `subrom-inttest` |
 | `SCREEN 2` auto-init of the color table | ❌ | `CLS`/`CHGMOD` already bring the mode up; G1 writes the pattern plane the reference already cleared |
 
@@ -57,7 +57,7 @@ The trampoline is already installed at boot when a sub-ROM is found (`sub_int_in
 proven live by `subrom-inttest`), so G1 adds **no** new interrupt plumbing — it is a
 new *client* of the proven mechanism.
 
-**BIOS-agnostic note ([memory: cbios-target-cf3300-oracle]).** G1 touches only the
+**BIOS-agnostic note.** G1 touches only the
 VRAM **address/data** ports (`$98`/`$99`) — the fixed MSX VDP hardware contract,
 identical on every MSX1 — never a VDP **mode register**. So the BIOS register shadows
 (`RG*SAV`) stay coherent; no BIOS coupling. (A later slice that writes a VDP register
@@ -122,7 +122,7 @@ window that no live display structure needs during the test (e.g. high pattern-g
 addresses); N and the loop length are tuned so ≥ several frames elapse (≥ ~3–4 VBLANKs)
 — the same "spin past a frame" logic `subrom-inttest` already uses.
 
-**Why this has teeth (the anti-green-build check, [memory: error-handling-arc]).** The
+**Why this has teeth (the anti-green-build check).** The
 gate must be able to *fail*. A one-line build variant that omits the `di`/`ei` in
 `gfx_set_wrt` (a `GFX_UNGUARDED` assembly switch) is run once during G1 bring-up to
 confirm `GFX_BAD > 0` (corruption observed) — proving the guarded version's `GFX_BAD =
@@ -144,7 +144,7 @@ a bring-up assertion logged in the gate.
 
 `addr = (y>>3)*256 + (x>>3)*8 + (y&7)`; `mask = $80 >> (x&7)` (§11.2). Color-plane
 address is `addr + $2000` (G2 uses it; G1 defines the constant). Host unit test
-(`tests/`, `make unit-test`, emulator-free — [memory: host-unit-test-harness]) locks
+(`tests/`, `make unit-test`, emulator-free) locks
 it against the §11 pinned landings:
 
 | x | y | addr | mask |
@@ -169,8 +169,7 @@ it against the §11 pinned landings:
 - **`make unit-test`** — `gfx_calc_addr` table (§6).
 - **Build wiring:** `sub/graphics.asm` added to Makefile `SUB_PARTS`; page-0 dispatch
   entry added; **force-rebuild** the sub-ROM and **rebuild+reinstall the IPS** before
-  the machine probe (both are silent-staleness traps — [memory:
-  makefile-subparts-stale-tenant], [memory: ips-rebuild-after-basic-change]).
+  the machine probe (both are silent-staleness traps).
 - **Lean build byte-identical** — G1 is repack-only (page-0 tenants exist only on the
   merged machine); the lean 16 KB cart must assemble unchanged.
 
@@ -192,5 +191,4 @@ wiring → the floor gate (guarded pass + unguarded teeth check) → commit.
 Inherited from the arc spec §0/§Appendix: TMS9918A datasheet (VDP ports, the
 status-read-resets-latch contract), MSX2 TH (work-area addresses, VDP port map), the
 §11 VG-8020 black-box pins. Own-design: the tenant scaffold, the self-test, the
-`gfx_calc_addr` implementation. No reference-ROM disassembly ([memory:
-no-reference-rom-disasm]).
+`gfx_calc_addr` implementation. No reference-ROM disassembly.

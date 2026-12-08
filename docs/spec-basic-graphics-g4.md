@@ -10,7 +10,7 @@ and the landed G1/G2/G3 specs
 [g3](spec-basic-graphics-g3.md)). **No asm is written until the decisions in §9 are
 approved.** The **VG-8020 characterization pass is complete** (§11, three rounds) and
 the exact rasteriser variants are **host-fit against the captured pixels** (§4/§11) —
-the recurring arc lesson ([memory: error-handling-arc]) applied up front, because a
+the recurring arc lesson applied up front, because a
 green build hides a wrong pixel as easily as a dead trap branch.
 
 G3 delivered the first EI-during-draw op (`LINE`) with the DI-per-pixel VDP RMW. **G4
@@ -71,7 +71,7 @@ as a new selector op **`GFX_OP=4`**, beside G1 self-test (0), G2 plot/point (1/2
 G3 line/box (3). The interrupt discipline is **identical to G3** (arc §2, measured
 JIFFY advancing mid-`CIRCLE` at §11.6/arc §11.6): **`ei` between pixels, a brief `di`
 only around each pixel's read-modify-write**, whose reads carry the G2 **fetch-window**
-settle in `gfx_rd_raw` ([memory: vdp-direct-port-read-fetch-window]). A large circle
+settle in `gfx_rd_raw`. A large circle
 (`CIRCLE(128,96),80`) is many frames of work; music must keep playing.
 
 **Reuse, not re-derive.** The per-pixel primitive is G3's **`gfx_plot_cur`** verbatim
@@ -157,8 +157,7 @@ The tenant applies `S` as **8.8 fixed-point** (`S = round(minor_ratio·256)`,
 aspect 0.175, `20·0.175 = 3.5`) the reference tips on its BCD-float representation
 (measured y-radius 3, i.e. rounds *down* there), while a clean `round-half-up` (8.8 or
 real) gives 4. Common aspects (0.25/0.5/1/2/3) are exact both ways; the knife-edges are
-unobservable-in-practice edges — matched-where-clean-room-achievable
-([memory: bug-for-bug-compat-over-accuracy]), documented, gate uses common aspects.
+unobservable-in-practice edges — matched-where-clean-room-achievable, documented, gate uses common aspects.
 
 **4.4 Per-pixel colour.** Each plotted pixel takes the **same clash RMW as PSET/LINE**
 (§11.3: `CIRCLE(40,40),8,6` → colour bytes `$61` = fg 6 | bg 1). Reuses `gfx_plot_cur`
@@ -321,8 +320,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
   `unit-test`): the new `GFX_OP=4` arm must not regress `GFX_OP=0/1/2/3`.
 - **Build wiring:** `sub/graphics.asm` already in `SUB_PARTS` — force-rebuild the
   sub-ROM (selector grows an arm); add the resident `ex_circle` + kwtable row + dispatch
-  under the repack guard; **rebuild+reinstall the IPS** before the machine probe
-  ([memory: makefile-subparts-stale-tenant], [memory: ips-rebuild-after-basic-change]).
+  under the repack guard; **rebuild+reinstall the IPS** before the machine probe.
 - **Lean build byte-identical** — kwtable row + dispatch + `ex_circle` are repack-only.
 
 ---
@@ -340,7 +338,7 @@ is **no runtime disambiguation** — `CIRCLE` is unambiguous.
 | **G4-f** | Negative start/end ⇒ radius spoke (centre→endpoint) via the landed `GFX_OP=3` line op | **Yes** — measured (§5.3/§11.4); reuses G3, no new tenant code |
 | **G4-arcbnd** | Arc-endpoint inclusivity (±1 boundary pixel) pinned during impl with targeted captures + host test | **Yes** — the G3-clip-residual method (§5.4) |
 | **G4-spoke** | Spoke draw order vs arc (overlap-pixel clash) | Pin with a capture during impl; default spoke-after-arc |
-| **G4-rneg** | Negative radius: the reference **hangs** (unsigned-wrap → gigantic). | ✅ **SIGNED OFF → ERR 5** (Illegal function call), documented deviation ([memory: bug-for-bug-compat-over-accuracy]); a clean-room engine must not infinite-loop. Guard in `ex_circle` after radius eval: `r < 0` → ERR 5. ⚠️ **SUPERSEDED 2026-10-27 (D-CIRCNEGR):** the premise was false (the reference finishes, [`circneg_run.out`](../scratchpad/circneg_run.out)); Joost ruled *"match the vg-8020"* — the radius loses its sign bit (`res 7,h` in sub/circleparse.asm). |
+| **G4-rneg** | Negative radius: the reference **hangs** (unsigned-wrap → gigantic). | ✅ **SIGNED OFF → ERR 5** (Illegal function call), documented deviation; a clean-room engine must not infinite-loop. Guard in `ex_circle` after radius eval: `r < 0` → ERR 5. ⚠️ **SUPERSEDED 2026-10-27 (D-CIRCNEGR):** the premise was false (the reference finishes, [`circneg_run.out`](../scratchpad/circneg_run.out)); Joost ruled *"match the vg-8020"* — the radius loses its sign bit (`res 7,h` in sub/circleparse.asm). |
 | **G4-work** | `GXPOS/GYPOS` after CIRCLE: reference leaves `(r, cy)` residue | ✅ **SIGNED OFF → match the quirk** (`GXPOS=r, GYPOS=cy`); byte-faithful work area, the differential gate asserts it. `GRPAC=centre` (unchanged). |
 
 Implementation order (capture ✅ + fit ✅ done): kwtable row + dispatch + `ex_circle`
@@ -399,8 +397,7 @@ bit, `-32768` is the centre dot ([`circneg_run.out`](../scratchpad/circneg_run.o
 Inherited from the arc spec §0/§Appendix and G1–G3: TMS9918A datasheet (GRAPHIC-2
 planes, VDP ports), MSX2 TH (work-area `GRPAC*`/`GXPOS`/`CLOC`/`CMASK`/`SCRMOD`),
 public MSX-BASIC language reference (`CIRCLE` semantics: radius, colour, start/end
-radians, aspect, negative-angle spokes), the math pack `SIN`/`COS`
-([memory: mathpack-slice2-transcendentals]), and the G4 capture pass. **Own-design:**
+radians, aspect, negative-angle spokes), the math pack `SIN`/`COS`, and the G4 capture pass. **Own-design:**
 the grammar walk, the integer midpoint circle (host-fit, not lifted), the per-point 8.8
 ellipse scale, the integer cross-product arc mask, the spoke orchestration. No
-reference-ROM disassembly ([memory: no-reference-rom-disasm]).
+reference-ROM disassembly.

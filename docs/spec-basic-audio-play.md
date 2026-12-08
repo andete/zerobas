@@ -32,13 +32,13 @@ the interrupt path by a near `JP`, never an inter-slot call).
   in 2a, add nested `X` + its resume-stack in 2b (§5).
 
 **Charter fit:** `PLAY`/`SOUND` are core MSX1 BASIC statements, so they are in
-scope under the faithful-full-MSX1-BASIC charter ([memory: charter]). MSX1 audio
+scope under the faithful-full-MSX1-BASIC charter. MSX1 audio
 is **PSG (AY-3-8910) only** — no MSX-MUSIC/FM/PCM (those are MSX2+ / cartridge
 extensions, out of charter).
 
 **One-line goal:** parse MML once in a page-1 tenant, drain the music queue live
 in a page-1 tenant driven by a tiny resident H.TIMI hook, and write the PSG
-directly — so a byte-full main ROM ([memory: basic-rom-space-and-growth]) spends
+directly — so a byte-full main ROM spends
 only a small resident hook + a few RAM cells on a large feature.
 
 ---
@@ -48,7 +48,7 @@ only a small resident hook + a few RAM cells on a large feature.
 Everything in §2 is **contract-level, clean-provenance** fact: BIOS entry-point
 register contracts, documented work-area addresses, published MML/`SOUND` syntax
 (sources in Appendix A). We do **not** derive the internal queue-drain algorithm
-by decoding the stock ROM's music player ([memory: no-reference-rom-disasm]).
+by decoding the stock ROM's music player.
 
 The *behavior* of the live servicer (packet format, per-frame drain order,
 duration accounting, `MUSICF` transition timing) is therefore an **own-design**
@@ -56,7 +56,7 @@ built to the documented contract and **verified empirically** on the openMSX
 harness against a real machine (black-box), not lifted from ROM code. §3 marks
 each such item `[BLACK-BOX]`. This matters because the recurring arc lesson is
 that green builds hide interrupt/init-order bugs — the empirical boot-per-case
-differential is load-bearing here ([memory: error-handling-arc]).
+differential is load-bearing here.
 
 ---
 
@@ -214,7 +214,7 @@ seam is a bare jump. (If another `H.TIMI` client must chain, preserve the prior
 hook — check whether C-BIOS/disk already own it.)
 
 **D. `SOUND` (resident leaf). ✅ LANDED (Slice 1, 2026-07-21).** Coerce `reg` and
-`value` (0–255) per the D-F2-2 byte-arg idiom ([memory: df2-2-intarg-coercion-arc]),
+`value` (0–255) per the D-F2-2 byte-arg idiom,
 range-check `reg ≤ 13` (else ERR 5 per §2.1's empirical correction), preserve R7's
 top 2 bits on a register-7 write, `OUT` the PSG directly (`$A0` latch / `$A1`
 data). No tenant, no interrupt. Implementation: [`basic/sound.asm`](../basic/sound.asm)
@@ -329,13 +329,13 @@ MML text, and it **nests** (an `X`-invoked string may itself contain `X`).
 
 **Cost:** it's the parser's hardest feature. It forces the MML parser to (a) look
 up a BASIC string variable *by name* from inside the tenant (reach into the
-variable table / VARPTR machinery — [memory: varptr-factyp-bug] territory), and
+variable table / VARPTR machinery), and
 (b) maintain a **parse-resume stack** for nesting, with a depth cap and a
 "string too complex"/overflow error to match. Everything else in §2.2 is a linear
 single-pass scan; `X` is the one recursive, variable-coupled piece.
 
 **Faithfulness view:** `X` **is** standard MSX `PLAY` MML, so under the faithful-
-full-MSX1 charter ([memory: charter]) omitting it is a real gap, not a clean cut.
+full-MSX1 charter omitting it is a real gap, not a clean cut.
 
 **Recommendation:** keep it **in scope**, but isolate it as **Slice 2b** — land
 the linear grammar (notes/octave/length/tempo/volume/rest/tie/envelope) in Slice
@@ -346,7 +346,7 @@ risk is staged behind a working core, consistent with the risk-staging norm.
 ## 6. Gates (Definition of Done per slice)
 
 - New `make audio-acceptance` corpus (openMSX, boot-per-case differential vs
-  Philips VG-8020 [memory: probe-machine-philips]) — the load-bearing empirical
+  Philips VG-8020) — the load-bearing empirical
   pass, not just a green build. (Slice 1 ships this as `make sound-acceptance`;
   a `play-acceptance`/`audio-acceptance` umbrella follows with Slice 2/3.)
 - Slice 1: ✅ **DONE (2026-07-21).** `make sound-acceptance` — VG-8020 differential,
@@ -834,4 +834,4 @@ just tried to. They should be added as documented equates.
 > Provenance note: the above are **published contracts + documented addresses**.
 > The internal music-player *algorithm* (packet format, drain order, duration
 > accounting) is **own-design, verified black-box** on our harness — never lifted
-> from stock-ROM code ([memory: no-reference-rom-disasm], [memory: clean-room-audit-checks]).
+> from stock-ROM code.

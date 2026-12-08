@@ -7,7 +7,7 @@ and the landed [`spec-basic-graphics-g1.md`](spec-basic-graphics-g1.md) /
 decisions in §9 are approved. The **VG-8020 characterization pass is complete** (§11);
 every faithfulness fact below is a measured black-box pin, and the exact rasteriser
 variant is **host-fit against the captured pixels** (§4/§11.3) — the recurring arc
-lesson ([memory: error-handling-arc]) applied up front, because a green build hides a
+lesson applied up front, because a green build hides a
 wrong pixel as easily as a dead trap branch.
 
 G1 built the VDP floor; G2 delivered the atomic pixel RMW + the color clash. **G3 is
@@ -25,7 +25,7 @@ pixel's VDP access. G3 is where §2 of the arc spec is validated under load.
 >    (shallow/steep/diagonal/negative) match exactly.
 > 2. **EI-during-draw under the VDP races.** The loop runs `EI` between pixels and
 >    `DI` around each pixel's read-modify-write, whose reads carry the G2
->    **fetch-window** settle ([memory: vdp-direct-port-read-fetch-window]). Both the
+>    **fetch-window** settle. Both the
 >    latch-reset race (ISR reads `$99`) and the read-ahead race apply per pixel now,
 >    inside an interrupt-live loop.
 
@@ -74,7 +74,7 @@ mid-`CIRCLE`); **music must keep playing while a line draws.**
   VDP races apply *per pixel*: the ISR's `$99` status read resets the address latch
   (closed by the DI bracket), and the read-ahead fetch window means a bare
   `out $99/out $99/in $98` returns a stale byte (closed by the 8-NOP settle in
-  `gfx_rd_raw`, [memory: vdp-direct-port-read-fetch-window]). **G3-x:** the LINE
+  `gfx_rd_raw`). **G3-x:** the LINE
   per-pixel primitive reuses **`gfx_rd_raw`** (which has the settle) *inside* the DI
   bracket — NOT G1's `gfx_vram_rd` (which is DI-guarded but has **no** fetch window and
   is used only by the write-then-read-back self-test). See §9 G3-x.
@@ -249,13 +249,12 @@ coordinate parens is the ordinary minus token `$F2`, so the resident walk consum
 - **Teeth / anti-green-build:** confirm during bring-up that (a) perturbing the
   `2·err ≥ dx` threshold makes the shape cases fail, and (b) dropping the fetch-window
   settle in the LINE read path regresses the differential (the §2 G3-x race, the G2
-  Heisenbug's home) — the [memory: error-handling-arc] discipline.
+  Heisenbug's home) — the discipline.
 - **G1 floor + G2 gates still green** (`graphics-floor-acceptance`, the G2 phases,
   `unit-test`): `GFX_OP=0/1/2` unchanged; the new selector arm must not regress them.
 - **Build wiring:** `sub/graphics.asm` already in `SUB_PARTS` — force-rebuild the
   sub-ROM (selector grows an arm), add the resident `ex_line_gfx` under the repack
-  guard, **rebuild+reinstall the IPS** before the machine probe
-  ([memory: makefile-subparts-stale-tenant], [memory: ips-rebuild-after-basic-change]).
+  guard, **rebuild+reinstall the IPS** before the machine probe.
 - **Lean build byte-identical** — G3 is repack-only (runtime disambiguation keeps the
   lean `ex_line` fall-through = `stmt_error`).
 
@@ -266,7 +265,7 @@ coordinate parens is the ordinary minus token `$F2`, so the resident walk consum
 | # | Decision | Recommendation |
 |---|---|---|
 | **G3-a** | `LINE` runs in the page-0 tenant as `GFX_OP=3` (line+box), **EI between pixels, DI per-pixel RMW** — the D1 exercise (§2) | **Yes** — arc D1/D2/D5; first faithful EI-during-draw op |
-| **G3-x** | The LINE per-pixel read uses **`gfx_rd_raw` (fetch-window settle) inside the DI bracket**, not G1's `gfx_vram_rd` (no settle) | **Yes** — both VDP races apply per pixel under EI ([memory: vdp-direct-port-read-fetch-window]); flag G1 `gfx_vram_rd` as latent-untested (self-test only writes-then-reads) |
+| **G3-x** | The LINE per-pixel read uses **`gfx_rd_raw` (fetch-window settle) inside the DI bracket**, not G1's `gfx_vram_rd` (no settle) | **Yes** — both VDP races apply per pixel under EI; flag G1 `gfx_vram_rd` as latent-untested (self-test only writes-then-reads) |
 | **G3-b** | Rasteriser = own-design integer Bresenham, **err0 / `2·err≥dx` / sort-major-ascending**; host-fit reproduces all four captured shapes + direction-independence | **Yes** — measured (§4.1/§11.3); captured bitmaps are the host-test oracle |
 | **G3-c** | Off-screen ⇒ **clip by masking** (run true-endpoint Bresenham, plot in-range pixels), no error; fully-off = blank | **Yes** — measured (§3.4/§11.7); simplest model that matches |
 | **G3-clip** | Masking-vs-Cohen-Sutherland-reseed is **indistinguishable** on the tested lines (both give the measured pixels) | Implement **masking**; the gate adds a fractional-slope off-screen-start case to catch a mismatch (§8) |
@@ -342,4 +341,4 @@ public MSX-BASIC language reference (`LINE` semantics, `STEP`, `,B`/`,BF`), the 
 pins, and the G3 capture pass (tokens/grammar, direction-independence, exact pixel
 sets, box, clip, STEP chain, errors). **Own-design:** the coordinate/box grammar walk,
 the Bresenham variant (host-fit, not lifted), the box scanline fill, the DI-per-pixel
-EI-loop. No reference-ROM disassembly ([memory: no-reference-rom-disasm]).
+EI-loop. No reference-ROM disassembly.

@@ -241,3 +241,10 @@
         VG-8020 (scratchpad/casbuf_probe.out), refilled on the draining byte. basic/cload.asm, basic/sysvars.inc,
         basic/casmatch-body.inc, sub/bload.asm, sub/casmatch.asm and sub/equates.inc now say so, and
         CAL_NEEDFILL's comment lists its real states (0, 2, 3+, bit 7). docs/ keeps the design history.
+      ✅ ROM sources: every basic/, sub/, disk/ and tape/ .asm/.inc file has had its full pass (generated files
+        excepted). The last 27 files turned up comments that named code no longer there: fcb_upcase (gone, the
+        name keeps its typed case), initext's sub-ROM layout, sv-tsb's failure label (sv_tape_err),
+        fatfits' callee (fat_count_upto), tokpay-body's copies (one, in sub/casmatch.asm). Each now says
+        what the code does.
+      ✅ docs/: the 62 `[memory: ...]` pointers in 12 pages are gone; they named private notes a reader cannot open.
+        Left: the date/ID-swept probe files' history prose (see above), file by file where it is long.

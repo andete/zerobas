@@ -27,7 +27,7 @@ Method: per-VBLANK PSG-register trace of the **Philips VG-8020** (PAL) draining 
 `PLAY` music. Harness = [`probes/lib/psgtrace.py`](../probes/lib/psgtrace.py): hooks the
 `VDP.IRQvertical` probe (raised edge → one sample per frame), reads the openMSX
 `PSG regs:0:14` debuggable each VBLANK while the reference's `$0038` ISR drains the
-queue. Black-box only — no stock-ROM disassembly ([memory: no-reference-rom-disasm]).
+queue. Black-box only — no stock-ROM disassembly.
 Provenance clean: we observe register *effects*, never ROM bytes.
 
 ---

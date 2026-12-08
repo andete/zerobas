@@ -39,8 +39,8 @@ of G3–G6 (`LINE`/`CIRCLE`/`PAINT`/`DRAW`) call. The whole risk of G2 is
 falls out here for the first time. No asm is written until the decisions in §9 are
 approved.
 
-> **Recurring arc lesson applies with force** ([memory: error-handling-arc],
-> [memory: gate-during-implementation]): a green build hides a wrong pixel as easily
+> **Recurring arc lesson applies with force**:
+> a green build hides a wrong pixel as easily
 > as a dead trap branch. G2's Definition of Done (§8) is a **VG-8020 differential**
 > that reads the pattern *and* color planes back byte-for-byte — the color plane is
 > where the clash lives, and a PSET that plots the right bit but the wrong attribute
@@ -125,7 +125,7 @@ the color byte is `P + GFX_COLOR_OFST` (`$2000`).
 4. **else** → **set** the pattern bit (`pat |= M`, write pattern byte) **and** write
    the color byte's **high nibble = `c`, preserving the low nibble**:
    `cur = (c << 4) | (cur & $0F)`. This is the **8-pixel color clash**, bug-for-bug
-   faithful ([memory: bug-for-bug-compat-over-accuracy]): a second pixel plotted in
+   faithful: a second pixel plotted in
    the same 8-group with a different color rewrites the shared high nibble, so *every
    already-set pixel in that group changes color* — exactly the VG-8020 behavior
    (`PSET(0,0),15:PSET(1,0),6` → both become 6, §11.3).
@@ -363,11 +363,11 @@ wrong guess used, so **re-verify** rather than trust the arc-spec table.
   - STEP: `PSET(10,20):PSET STEP(5,5)` lights (15,25); negative STEP.
   - `POINT`: color of a set pixel; bg neighbor; off-screen → −1; SCREEN 0 → no error.
   - the **unobservable edge** (§1) logged as known-unmeasured, not asserted.
-- **Host unit tests** (`make unit-test`, [memory: host-unit-test-harness]) for the
+- **Host unit tests** (`make unit-test`) for the
   pure logic G2 adds: the color-clash nibble arithmetic (given `cur`,`c`,bit → new
   pattern+color bytes for both branches), and `parse_coord`'s STEP add + range test.
   Locks the math the differential proves, emulator-free.
-- **Teeth / anti-green-build** ([memory: error-handling-arc]): the differential MUST
+- **Teeth / anti-green-build**: the differential MUST
   read the **color** plane, not just the pattern plane — a PSET that sets the right
   bit but writes the wrong nibble passes a pattern-only check. Include at least one
   case (the clash case) where a pattern-only check would pass but a color-plane check
@@ -376,8 +376,7 @@ wrong guess used, so **re-verify** rather than trust the arc-spec table.
 - **Build wiring:** no new `SUB_PARTS` file (graphics.asm already listed), but the
   page-0 dispatch is now selector-based — force-rebuild the sub-ROM; the new resident
   `basic/graphics.asm` needs its `include` + repack-only guard; **rebuild+reinstall
-  the IPS** before the machine probe ([memory: makefile-subparts-stale-tenant],
-  [memory: ips-rebuild-after-basic-change]).
+  the IPS** before the machine probe.
 - **G1 floor gate still green** (`make graphics-floor-acceptance`): `GFX_OP=0` is
   unchanged; the selector dispatch must not regress it. **`make unit-test`** keeps
   the G1 `gfx_calc_addr` table.
@@ -412,5 +411,4 @@ pattern/color-plane layout, VDP ports), MSX2 TH (work-area addresses `FORCLR`/
 (`PSET`/`PRESET`/`POINT` semantics, `STEP`), the arc-spec §11 VG-8020 black-box pins
 (color-clash rule §11.3, clip/error §11.4, last-point/STEP §11.5, POINT §11.8), plus
 the G2 capture pass (tokens, GRPAC-on-no-op, POINT STEP). Own-design: the coordinate
-parser, the color-clash RMW, the selector dispatch. No reference-ROM disassembly
-([memory: no-reference-rom-disasm]).
+parser, the color-clash RMW, the selector dispatch. No reference-ROM disassembly.

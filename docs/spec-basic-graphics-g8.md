@@ -9,8 +9,7 @@ graphics item in [`../TODO.md`](../TODO.md).
 Every `[PIN]` below is a measured black-box fact from the Philips VG-8020, with
 the raw record and the probe scripts in
 [`../scratchpad/g8_vdp_notes.md`](../scratchpad/g8_vdp_notes.md)
-(`g8_vdp_char1.py` … `g8_vdp_char8.py`). No ROM disassembly
-([memory: no-reference-rom-disasm]).
+(`g8_vdp_char1.py` … `g8_vdp_char8.py`). No ROM disassembly.
 
 ---
 
@@ -316,5 +315,5 @@ lives in RAM.
 5. Phase Q differential, including the `TIME`-freeze teeth check.
 6. TODO/arc-spec/memory close-out.
 
-Per [memory: opus-vs-sonnet-model-split], steps 1–5 are Sonnet-5 work once this
+Per steps 1–5 are Sonnet-5 work once this
 spec is signed off.

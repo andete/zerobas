@@ -16,7 +16,7 @@ raw record in [`../scratchpad/i1_input_notes.md`](../scratchpad/i1_input_notes.m
 and the scripts in [`../scratchpad/i1_input_char1.py`](../scratchpad/i1_input_char1.py)
 (tokens / values / coercion / grammar) and
 [`../scratchpad/i1_input_char2.py`](../scratchpad/i1_input_char2.py) (live key
-matrix). No reference-ROM disassembly ([memory: no-reference-rom-disasm]). The one
+matrix). No reference-ROM disassembly. The one
 non-oracle source read is the **C-BIOS source** — our own runtime target, open
 source, not the artifact zerobas reimplements.
 
@@ -618,7 +618,7 @@ to page-**0** tenants. The other precondition held: `init_ext_roms`, which sets
   0 on an untouched panel, 255 on both `PAD(1)` and `PAD(2)` with `arkanoidpad`.
   `EOC` firing tells us a conversion happened, never which channel it converted.
   So the experiment cannot answer the question, and pursuing it would be exactly
-  the probe-loop grind [memory: harness-first-investigation-mo] warns against.
+  the probe-loop grind warns against.
   Second, the risk (3) carries is now much smaller than it was: Phase E gives the
   whole `GTPAD` surface a real differential (§9.4), so any divergence outside the
   channel address is caught. The residual is narrow and should be **recorded as a
