@@ -7,7 +7,8 @@ the VG-8020 + ours (which stops at "Internal error" past H.GETP).
 
 A breakpoint on each hook CELL of the MSX2 TH table from H.GETP ($FE4E) to H.GEND ($FEC6), plus H.ERRP ($FEFD) --
 cells are RAM, executed, never read as code -- logs AF / BC / DE / HL / IX / IY / SP, PTRFIL ($F864) and, when they
-point at RAM >= $8000, 8 bytes at HL and at PTRFIL (a file block). NO stack word is read (one may be a reference PC);
+point at RAM >= $8000, 8 bytes at HL and at PTRFIL (a file block). With --exits, also the cell's own RET (cell + 4,
+RAM too): a handler that returns normally comes back through it, so that line ("<NAME") is its exit state. NO stack word is read (one may be a reference PC);
 no address below $8000 is read. Capped at 160 entries per run.
 Usage: python3 -u scratchpad/xchanload.py [--machine M ...] [--line 'LOAD"AUTO.BAS"'] ..."""
 import argparse
@@ -31,6 +32,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--machine", action="append", default=[])
 ap.add_argument("--line", action="append", default=[])
 ap.add_argument("--step", type=float, default=6.0)
+ap.add_argument("--exits", action="store_true")
 a = ap.parse_args()
 machines = a.machine or ["REF_VG_8020_NMS_1200", "ZB_FOREIGN_VG_8020"]
 lines = a.line or ['LOAD"AUTO.BAS"']
@@ -47,6 +49,9 @@ for m in machines:
             os.remove(out)
         conds = "".join(f"debug set_condition {{[reg PC] == 0x{c:04X} && $::armed}} {{ hk {n} }}; "
                         for c, n in CELLS.items())
+        if a.exits:
+            conds += "".join(f"debug set_condition {{[reg PC] == 0x{c + 4:04X} && $::armed}} {{ hk <{n} }}; "
+                             for c, n in CELLS.items())
         pro = (f"set ::armed 0; set ::n 0; set ::hf [open {{{out}}} w]; "
                "proc rw {a} { return [expr {[debug read memory $a] + 256 * [debug read memory [expr {$a + 1}]]}] }; "
                "proc ram8 {a} { if {$a < 0x8000 || $a > 0xFFF7} { return - }; set s {}; "

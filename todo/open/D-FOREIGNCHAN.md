@@ -22,6 +22,16 @@
         GETP / SETF (their exits: measure next, from the state at the following hook), INDS (a byte), NTFL (close) --
         under 2026-12-04's ONE MECHANISM ruling these REPLACE zerobas's own LOAD hooks, not sit beside them: design
         and price before building (disk ROM 0 B free).
+      📏 **LOAD's EXITS (2026-12-08)**: xchanload.py `--exits` also breaks on each cell's own RET (cell + 4, RAM), so
+        a handler that returns normally shows its exit state there ([`AE_chanload_exits.out`](../../scratchpad/AE_chanload_exits.out); the VG-8020 + NMS 1200).
+        NULO's exit: PTRFIL := the block; the block +0 mode 1, +1/+2 $DE92 (the disk ROM's buffer), +3 the first byte
+        read ahead, +4 device 0, +5 $FF, +6 position 0. GETP (in: HL = block+4) exits HL = the block, A = its mode (1).
+        INDS exits A = the byte, CF = 0, HL = BASIC's line buffer; +3 then holds the next byte, +6 counts; the
+        closing Ctrl-Z comes back with CF = 1 (AF $1ABB). NTFL's exit: PTRFIL = 0, A = 0. (An unclaimed hook also
+        returns through its RET: the line is what BASIC goes on with, whoever produced it.) Predicted: the byte in A
+        with CF clear, CF at the end -- hit. ➡️ Next: design the LOAD handler set on these contracts and price it
+        against what leaves the disk ROM (zerobas's own LOAD hooks, by the ONE MECHANISM ruling); building waits for
+        Joost's call on the price.
       ➡️ Measure H.GETP's answer, then each channel hook's (H.FILO, H.INDS, H.NTFL, H.EOF, H.LOC, H.LOF, H.BAKU, H.BINS,
         H.BINL, H.DGET), the file block's layout (MS-BASIC's FILTAB / PTRFIL, published cells), and price the handler
         set against the disk ROM's room.
