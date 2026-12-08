@@ -18,5 +18,5 @@
       found. The hit rate on the cheap words was high; these three are the
       expensive tail.
       🎚️ STANDING — ruling
-      🙋 NEEDS-JOOST — the question is "is the apparatus worth it", and three
+      ⛔ **BLOCKED** — Joost 2026-12-08: "later". (Was NEEDS-JOOST: the question is "is the apparatus worth it", and three
       different pieces of it, so it is his call rather than a loop tick's.

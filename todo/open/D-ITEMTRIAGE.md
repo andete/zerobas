@@ -33,4 +33,13 @@
         X-JOOST-RULED-2026-09-17-EVERY, X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY, X-S-FLDARYMIX-IS-A-GATE-ROW,
         X-SEVEN-FILED-PROBES-PRINT-DIVERGENCES-AND, X-STANDING-SEQUENCING-JOOST-2026-09-02,
         X-STANDING-TIER-JOOST-2026-08-31, X-THE-CORRECTNESS-SCOREBOARD-WHAT-FULL-CORRECTNESS.
-      ➡️ What is left of this item is Joost's answers to the two ❓ lists; the per-item work is done.
+      🧭 **JOOST 2026-12-08:** D-TWOVARIANT closed; X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE "no" (closed);
+        X-THE-LAST-THREE-UNATTRIBUTED-KEYWORDS-ARE "later" (BLOCKED); D-VG8020-20's ROM is provided (AUTONOMOUS now).
+        Still open for him: D-INIREGS, D-TEXTAF, D-OWNCELLS, D-INITEDGES, D-RECHOLE, X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD,
+        D-P0CB, and where the 12 standing items live (my reading of his 2026-12-08 rule "closest to reference,
+        efficiently": fix the first four, accept D-RECHOLE, close the two built ones, move the standing ones to the roadmap).
+      🧭 **JOOST 2026-12-08 (later):** "Divergences from the reference that nobody has ruled on => follow the rule":
+        D-INIREGS, D-TEXTAF, D-OWNCELLS, D-RECHOLE are fixed toward the reference (all AUTONOMOUS). "Already done
+        work: close or keep? => close": D-P0CB and X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD closed. D-INITEDGES keeps
+        its 2026-11-18 PARKED ruling (a ruling exists, so the new rule does not reach it).
+      ➡️ What is left of this item is where the 12 standing items live; the per-item work is done.

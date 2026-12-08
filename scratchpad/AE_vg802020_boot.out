@@ -1,0 +1,21 @@
+== Philips_VG_8020-20
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    28815 Bytes free
+    Ok
+    PRINT FRE(0);PEEK(&HFC4A)+256*PEEK(&H
+    FC4B)
+     28815  62336
+    Ok
+    color  auto   goto   list   run
+== Philips_VG_8020
+    MSX BASIC version 1.0
+    Copyright 1983 by Microsoft
+    28815 Bytes free
+    Ok
+    PRINT FRE(0);PEEK(&HFC4A)+256*PEEK(&H
+    FC4B)
+     28815  62336
+    Ok
+    color  auto   goto   list   run
+refcache: 2 hit, 0 miss

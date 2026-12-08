@@ -1,4 +1,4 @@
-- [ ] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back**
+- [x] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back**
       🎚️ BUDGET — ROM size toward the reference; the space every later tier spends.
       🤖 **AUTONOMOUS** — spec [`spec-sub2-p0cb.md`](../../docs/spec-sub2-p0cb.md). A
       read-only study (2026-10-21) found no statement could move to sub2 page 0 under
@@ -188,3 +188,4 @@
       ⚠️ RISK CARRIED: these statements now run 18-22 B deeper (one CALSLT + p0cb frames), the
       D-BLOADSTK class for a no-CLEAR loader that then runs SCREEN / COLOR / WIDTH / KEY; and the
       tenant enters under sr_slot's DI (C-BIOS's VDP routines re-enable).
+      ✅ **CLOSED 2026-12-08 (Joost):** "close" (Joost: already-done work closes). Slices A-E and the tape loop are built; the remaining graphics idea goes with the graphics move if it ever comes.

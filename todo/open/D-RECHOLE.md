@@ -17,6 +17,6 @@
       in S14 (BSAVEd / BLOADed through the same buffer just before) -- and writes it out. That
       is the reference's buffer HISTORY, undefined from BASIC's side: reproducing it means
       mirroring every use the CF-3300 makes of that buffer, which no black-box row can pin.
-      🙋 **FOR JOOST (not blocking anything):** accept this as a documented divergence --
-      zerobas fills a new record sector with spaces, a defined answer where the reference
-      leaves stale bytes -- or chase the reference's buffer history? Recommendation: accept.
+      🧭 **JOOST 2026-12-08:** a divergence nobody has ruled on follows the rule (closest to the reference,
+      efficiently), so chase the reference's buffer: start with the cases a program can see (the last sector
+      the buffer held), price each, and file the rest with its price.

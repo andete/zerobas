@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (215)
+## Open (211)
 
 ### TIER 1 (20)
 
@@ -168,7 +168,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 
-### APPARATUS (39)
+### APPARATUS (38)
 
 - [ ] **D-SUITESWEEP — Which gate suites earn their time? A census, then a mutation sweep** -> [D-SUITESWEEP](todo/open/D-SUITESWEEP.md) <!-- item:open/D-SUITESWEEP -->
 - [ ] **D-DEADSEED — `check_dead_code` stayed green with `fat_io_append` uncalled (not traced)** -> [D-DEADSEED](todo/open/D-DEADSEED.md) <!-- item:open/D-DEADSEED -->
@@ -190,7 +190,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **s.fldarymix is a gate row no knife can redden, recorded rather than fixed** -> [X-S-FLDARYMIX-IS-A-GATE-ROW](todo/open/X-S-FLDARYMIX-IS-A-GATE-ROW.md) <!-- item:open/X-S-FLDARYMIX-IS-A-GATE-ROW -->
 - [ ] **Nine acceptance rows still need a refusal cut, one per path** -> [X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A](todo/open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A.md) <!-- item:open/X-NINE-ACCEPTANCE-ROWS-STILL-NEED-A -->
 - [ ] **Each emulator unit pays its own boot: collapse suites that share a machine into one run** -> [X-THE-BATTERY-IS-NOW-846-S](todo/open/X-THE-BATTERY-IS-NOW-846-S.md) <!-- item:open/X-THE-BATTERY-IS-NOW-846-S -->
-- [ ] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** -> [X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE](todo/open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE.md) <!-- item:open/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE -->
 - [ ] **build/disk.rom pad-only damage is invisible on purpose** -> [X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE](todo/open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE.md) <!-- item:open/X-BUILD-DISK-ROM-PAD-ONLY-DAMAGE -->
 - [ ] **The raw-byte class beyond the dump row has no mechanical floor, by measurement** -> [X-THE-RAW-BYTE-CLASS-BEYOND-THE](todo/open/X-THE-RAW-BYTE-CLASS-BEYOND-THE.md) <!-- item:open/X-THE-RAW-BYTE-CLASS-BEYOND-THE -->
 - [ ] **The inline decoded form is measured undecidable, a standing hole rather than a closed item** -> [X-THE-INLINE-DECODED-FORM-IS-MEASURED](todo/open/X-THE-INLINE-DECODED-FORM-IS-MEASURED.md) <!-- item:open/X-THE-INLINE-DECODED-FORM-IS-MEASURED -->
@@ -210,11 +209,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **DOS Tier-2 regression: host unit test of the sector-0 read and handoff, plus a pinned A> screen** -> [X-2-TIER2-C-REGRESSION](todo/open/X-2-TIER2-C-REGRESSION.md) <!-- item:open/X-2-TIER2-C-REGRESSION -->
 - [ ] **D-CASTAILROWS — The tokenised tape reader's failure exits have no row** -> [D-CASTAILROWS](todo/open/D-CASTAILROWS.md) <!-- item:open/D-CASTAILROWS -->
 
-### BUDGET (13)
+### BUDGET (10)
 
 - [ ] **D-ROMSIZE — Bring the ROM footprint toward the reference's** -> [D-ROMSIZE](todo/open/D-ROMSIZE.md) <!-- item:open/D-ROMSIZE -->
-- [ ] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back** -> [D-P0CB](todo/open/D-P0CB.md) <!-- item:open/D-P0CB -->
-- [ ] **D-TWOVARIANT — "Best with sub ROM" and "good without sub ROM": an idea, not a plan** -> [D-TWOVARIANT](todo/open/D-TWOVARIANT.md) <!-- item:open/D-TWOVARIANT -->
 - [ ] **D-PAGE2ISLAND — Tenants mapped into page 2 ($8000-$BFFF), for audited tenants only** -> [D-PAGE2ISLAND](todo/open/D-PAGE2ISLAND.md) <!-- item:open/D-PAGE2ISLAND -->
 - [ ] **D-LONGRUN — The carve inventory: the mechanical family is small, ~20-40 B, none in one piece** -> [D-LONGRUN](todo/open/D-LONGRUN.md) <!-- item:open/D-LONGRUN -->
 - [ ] **D-NGRAM — Exact repeated instruction sequences: req_letter shipped (-50 B), three candidates left** -> [D-NGRAM](todo/open/D-NGRAM.md) <!-- item:open/D-NGRAM -->
@@ -223,7 +220,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-DISKCARVE — Two fixes wait on disk-ROM bytes that are not there** -> [D-DISKCARVE](todo/open/D-DISKCARVE.md) <!-- item:open/D-DISKCARVE -->
 - [ ] **clone_scout prices label blocks, so a routine split by an interior label is priced too low** -> [X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO](todo/open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO.md) <!-- item:open/X-CLONE-SCOUT-PRICES-LABEL-BLOCKS-SO -->
 - [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
-- [ ] **Slim the file-channel context toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:open/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
 ### OTHER (12)
@@ -253,8 +249,12 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (125)
+## Done (129)
 
+- [x] **D-P0CB — Cold statements out of main into zerobas-sub2 page 0, through a page-0 call-back** -> [D-P0CB](todo/done/D-P0CB.md) <!-- item:done/D-P0CB -->
+- [x] **Slim the file-channel context toward the reference** -> [X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD](todo/done/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD.md) <!-- item:done/X-SLIM-THE-FILE-CHANNEL-CONTEXT-TOWARD -->
+- [x] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** -> [X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE](todo/done/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE.md) <!-- item:done/X-CHECK-PROBE-PREFLIGHT-PY-CARRIES-THE -->
+- [x] **D-TWOVARIANT — "Best with sub ROM" and "good without sub ROM": an idea, not a plan** -> [D-TWOVARIANT](todo/done/D-TWOVARIANT.md) <!-- item:done/D-TWOVARIANT -->
 - [x] **D-TOOLSET — A small set of reusable tools and libraries instead of a new script per question** -> [D-TOOLSET](todo/done/D-TOOLSET.md) <!-- item:done/D-TOOLSET -->
 - [x] **D-ASMWARN — A clean build prints about 1,060 assembler warnings; a real one drowns** -> [D-ASMWARN](todo/done/D-ASMWARN.md) <!-- item:done/D-ASMWARN -->
 - [x] **D-SCRIPTCULL — Most tracked scratchpad scripts were run once; keep what is cited or called** -> [D-SCRIPTCULL](todo/done/D-SCRIPTCULL.md) <!-- item:done/D-SCRIPTCULL -->

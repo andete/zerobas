@@ -1,4 +1,4 @@
-- [ ] **Slim the file-channel context toward the reference** — ✅ **MEASURED
+- [x] **Slim the file-channel context toward the reference** — ✅ **MEASURED
       2026-07-29; awaiting spec sign-off.**
       [`docs/chancost-cf3300-characterization.md`](../../docs/chancost-cf3300-characterization.md),
       probe [`probes/disk/diskbasic_probe_chancost.py`](../../probes/disk/diskbasic_probe_chancost.py)
@@ -212,3 +212,4 @@
       control now measure the CODE instead of its neighbours.
       🎚️ BUDGET — file-channel context
       🙋 NEEDS-JOOST — a call that is yours to make (retire / delete).
+      ✅ **CLOSED 2026-12-08 (Joost):** "close" (Joost: already-done work closes). The slimmer context was built (S-FCH-2, 2026-07-29).

@@ -1,4 +1,4 @@
-- [ ] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** — the
+- [x] **check_probe_preflight.py carries the identical SCAN_DIRS; its rule has not been walked** — the
       denominator D-INJJUDGE derived for `injector-check` was left hand-listed
       here, and **6** out-of-scope `.py` launch openMSX. Same shape, different
       rule, and **that rule has not been walked**: widening it on the strength of
@@ -34,3 +34,4 @@
       🔭 SCOUT-THEN-ASK — the walk this entry asked for is DONE and the number is
       123/109, not 6; whether a throwaway knife runner ought to preflight at all
       is a scope call, and it is his.
+      ✅ **CLOSED 2026-12-08 (Joost):** "no": throwaway scratchpad runners are not walked by the preflight rule; the gated probes are.
