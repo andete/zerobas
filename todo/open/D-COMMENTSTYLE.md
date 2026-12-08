@@ -77,6 +77,10 @@
         arms the trap in the TRAPS_T4 build and is a no-op only without it.
       📝 basic/arrays.asm (2026-12-08): 1,152 -> 798 lines, comment-only 856 -> 504; every ROM byte-identical,
         `make unit-test` and the citation audit green. vars_reset's caller list now includes new_prog_quiet.
+      📝 basic/vars.asm (2026-12-08): 1,346 -> 931 lines, comment-only 848 -> 437; every ROM byte-identical,
+        `make unit-test` and the citation audit green. Three comments now match the code: a DEFSTR letter yields 3
+        (DEFTBL_STR), var_store_fac's full pool raises out of memory, and clear_vars's header lists what it resets
+        and sits on clear_vars, not rnd_reset. Next by comment-only lines: sub/sub.asm, basic/main.asm, tape/tape.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

@@ -30,7 +30,6 @@ probes/disk/disk_probe_diff.py  max=1455
 tools/run_gates.py  max=1418
 tests/test_graphics.py  max=1401
 probes/basic/basic_probe_sysvarsweep.py  max=1366
-basic/vars.asm  max=1346
 tools/check_tenant_closure.py  max=1297
 sub/lineedit.asm  max=1244
 probes/basic/basic_probe_missing.py  max=1228
