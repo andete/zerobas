@@ -2,33 +2,30 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""BDOSX acceptance gate — the STANDING differential replay of the whole BDOS surface.
+"""BDOSX acceptance gate -- the standing differential replay of the whole BDOS surface.
 
 The BDOSX/BDOSX2/BDOSX3/BDOSX0 exercisers (disk/docs/tier2-bdos-coverage.md) each
-drive a block of MSX-DOS-1 BDOS functions from a real `.COM` and were proven
-0-byte-identical to stock ONCE, during the M19-M26 milestone chain. This turns
-those one-shot proofs into a re-runnable gate: for every exerciser it (re)builds
-the throwaway disk and replays the SAME differential the build script prints, then
-asserts convergence — so "proven once" becomes "proven every release".
+drive a block of MSX-DOS-1 BDOS functions from a real `.COM`. For every exerciser
+this rebuilds the throwaway disk, replays the same differential the build script
+prints, and asserts convergence, so a one-shot proof becomes a re-runnable gate.
 
-The build scripts are the single source of truth for the exact probe invocations
-(the anchors/regions are computed from freshly-assembled symbol addresses), so this
-runner does NOT duplicate them: it runs each `build_bdosx*_disk.py`, harvests the
-`disk_probe_diff.py ...` command lines it emits, and executes them. Two assertion
-styles, by probe mode:
+The build scripts are the single source of truth for the probe invocations (anchors
+and regions come from freshly-assembled symbol addresses), so this runner runs each
+`build_bdosx*_disk.py`, harvests the `disk_probe_diff.py ...` command lines it
+emits, and executes them. Assertion style by probe mode:
 
-  * `capture` — diffs a memory region on ours vs stock; the probe already exits 1
-    on any byte-diff, so its exit code IS the gate.
-  * `callseq` — compares the BDOS call sequence; the probe always exits 0, so we
+  * `capture` -- diffs a memory region on ours vs stock; the probe exits 1 on any
+    byte-diff, so its exit code is the gate.
+  * `callseq` -- compares the BDOS call sequence; the probe always exits 0, so we
     gate on its "ALIGNED, NO DIVERGENCE" verdict line.
-  * `screen`  — prints both machines' screens for human comparison only (no machine
-    verdict); run for the record but NOT gated (skipped unless --with-screen).
+  * `screen`  -- prints both machines' screens for human comparison only; not gated
+    (skipped unless --with-screen).
 
-HEAVY / oracle-dependent: boots openMSX for BOTH machines per probe, so it needs
+Heavy and oracle-dependent: boots openMSX for both machines per probe, so it needs
 the installed oracle machines (`make machines-oracle`) and your own CF-3300
-reference ROMs — exactly like the other probes under probes/README.md. Not part of
-the fast emulator-free `make unit-test`. Clean-room: stock is a black box; the
-exercisers + this runner are our own code, diffed against the stock oracle.
+reference ROMs, like the other probes under probes/README.md. Not part of the fast
+emulator-free `make unit-test`. Clean-room: stock is a black box; the exercisers and
+this runner are our own code, diffed against the stock oracle.
 
 Usage:
   python3 probes/disk/disk_bdos_acceptance.py [--dos-disk test.dsk] [--only BDOSX3]
@@ -44,7 +41,7 @@ import shlex
 import shutil
 import subprocess
 import sys
-# --- zerobas: the openMSX preflight guard (probes/lib) ---
+# openMSX preflight guard (probes/lib)
 import os as _zbo, sys as _zbs  # noqa: E402
 _zbs.path.insert(0, _zbo.path.join(_zbo.path.dirname(
     _zbo.path.dirname(_zbo.path.abspath(__file__))), "lib"))
@@ -58,131 +55,120 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 DEFAULT_DOS_DISK = os.path.expanduser("~/Documents/msx/msx/disks/test.dsk")
 
-# name -> build script; each emits the disk_probe_diff.py command(s) to replay.
+# name -> build script [, extra build args]; each emits the disk_probe_diff.py command(s) to replay.
 EXERCISERS = [
     ("BDOSX",  "build_bdosx_disk.py"),
     ("BDOSX2", "build_bdosx2_disk.py"),
     ("BDOSX3", "build_bdosx3_disk.py"),
     ("BDOSX0", "build_bdosx0_disk.py"),
-    # BDOSX4 (Tier-C case 2, disk-full onset). M34 (tier2-m34-wrseq-diskfull-spec.md)
-    # made ours byte-identical to stock: disk-full at WRSEQ #1, all-01, FCLOSE 00.
-    # Now a standing regression guard — no allowlist needed (0-byte-diff buffer).
+    # BDOSX4 (disk-full onset; tier2-m34-wrseq-diskfull-spec.md): disk-full at WRSEQ #1,
+    # all-01, FCLOSE 00. Byte-identical to stock, so no allowlist.
     ("BDOSX4", "build_bdosx4_disk.py"),
-    # BDOSXC (D-DISKCONTRACT gap 5, 2026-11-17): what CONOUT / STROUT put ON THE SCREEN --
-    # CLS, TAB, BS, BEL, ESC Y, two STROUTs -- the name table read back through the VDP's
-    # ports by the program itself, plus LINLEN / CSRY / CSRX.
+    # BDOSXC: what CONOUT / STROUT put on the screen -- CLS, TAB, BS, BEL, ESC Y, two
+    # STROUTs -- the name table read back through the VDP's ports by the program itself,
+    # plus LINLEN / CSRY / CSRX.
     ("BDOSXC", "build_bdosxc_disk.py"),
-    # BDOSXK (D-DISKCONTRACT gap 5, D-BUFINECHO, 2026-11-17): CONIN's and BUFIN's ECHO on the
-    # screen -- typed `xHelz` BS `lo` Return: BS erases (BS, space, BS), Return echoes CR.
+    # BDOSXK: CONIN's and BUFIN's echo on the screen -- typed `xHelz` BS `lo` Return:
+    # BS erases (BS, space, BS), Return echoes CR.
     ("BDOSXK", "build_bdosxk_disk.py"),
-    # BDOSXS (D-DISKCONTRACT gap 7, 2026-11-17): a DISK SWAP mid-run (disk_probe_diff.py
-    # --swap-image): DSKCHG before / after, and an SFIRST for a file only the new disk holds.
+    # BDOSXS: a disk swap mid-run (disk_probe_diff.py --swap-image): DSKCHG before / after,
+    # and an SFIRST for a file only the new disk holds.
     ("BDOSXS", "build_bdosxs_disk.py"),
-    # BDOSXE (D-DISKCONTRACT gap 2, D-DISKVE, 2026-11-17): a disk ERROR through the BDOS --
-    # FMAKE / WRABS on a write-protected disk, RDABS past the last cylinder -- with the
-    # program's own DISKVE handler answering Ignore: the handler's entry registers per call
-    # and each BDOS return. (Retry / Abort measured by hand: scratchpad/DVE_retry.out,
-    # DVE_abort_ours.out.)
+    # BDOSXE: a disk error through the BDOS -- FMAKE / WRABS on a write-protected disk,
+    # RDABS past the last cylinder -- with the program's own DISKVE handler answering
+    # Ignore: the handler's entry registers per call and each BDOS return. (Retry / Abort
+    # measured by hand: scratchpad/DVE_retry.out, DVE_abort_ours.out.)
     ("BDOSXE", "build_bdosxe_disk.py"),
-    # BDOSXE-R (D-DISKCONTRACT gap 2, 2026-12-02): the same program with the handler answering RETRY to its first
-    # call (FMAKE's directory write on the protected disk), then Ignore -- gated, where it was by hand
-    # (scratchpad/DVE_retry.out, 2026-11-17: only D-DSKIOCYL's RDABS code differed, since fixed).
+    # BDOSXE-R: the same program with the handler answering Retry to its first call
+    # (FMAKE's directory write on the protected disk), then Ignore (scratchpad/DVE_retry.out).
     ("BDOSXE-R", "build_bdosxe_disk.py", ("--answers", "1,0,0,0,0,0")),
-    # BDOSXW (D-DISKCONTRACT gap 2, 2026-12-02): write-protect on the FILE writes -- FOPEN a file the protected
-    # disk holds, WRSEQ, WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
+    # BDOSXW: write-protect on file writes -- FOPEN a file the protected disk holds, WRSEQ,
+    # WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
     ("BDOSXW", "build_bdosxw_disk.py"),
-    # BDOSXM (D-DISKCONTRACT gap 7, 2026-12-02): the console-output matrix -- every byte 0..255 through CONOUT /
-    # DIRIO / STROUT / after ESC / after the graphic prefix, plus 7 extras; ($F237), CSRX, CSRY and A per case. 0 of
-    # 5151 bytes differ since D-CONCOL (scratchpad/AE_g7_xm.out): a regression guard, nothing excused.
+    # BDOSXM: the console-output matrix -- every byte 0..255 through CONOUT / DIRIO / STROUT /
+    # after ESC / after the graphic prefix, plus 7 extras; ($F237), CSRX, CSRY and A per case.
+    # 0 of 5151 bytes differ (scratchpad/AE_g7_xm.out); nothing excused.
     ("BDOSXM", "build_bdosxm_disk.py"),
-    # BDOSXG-TWICE (D-FULLWRITE, 2026-12-02): a WRBLK that fits, then one that cannot (2 clusters free) from record 0
-    # with other bytes -- the CF-3300 refuses it whole (A 1, HL 0) and leaves the file as the first write made it.
-    # This row sees the registers and the FCB; the IMAGE is compared by hand (disk_probe_diff --keep-disks +
-    # probes/disk/img_cmp.py) until the gate runs that too.
+    # BDOSXG-TWICE: a WRBLK that fits, then one that cannot (2 clusters free) from record 0
+    # with other bytes -- the CF-3300 refuses it whole (A 1, HL 0) and leaves the file as the
+    # first write made it. Compared on the registers, the FCB and (IMAGE_ROWS) the image.
     ("BDOSXG-TWICE", "build_bdosxg_disk.py", ("--op", "twice", "--free", "2", "--count", "2", "--count2", "8")),
-    # D-REFUSALREGS (4) (2026-12-02): the full-disk refusals, gated ON THE IMAGE too (IMAGE_ROWS) -- the CF-3300 claims
-    # nothing; zerobas left lost clusters before D-FULLWRITE. Each row's two written images must be byte-identical.
+    # The full-disk refusals, gated on the image too (IMAGE_ROWS): the CF-3300 claims nothing,
+    # so ours must not leave lost clusters. Each row's two written images must be byte-identical.
     ("BDOSXG-WRBLK", "build_bdosxg_disk.py", ("--op", "wrblk", "--free", "2", "--count", "8")),
     ("BDOSXG-WRRND", "build_bdosxg_disk.py", ("--op", "wrrnd", "--free", "2", "--count", "8")),
     ("BDOSXG-GROW", "build_bdosxg_disk.py", ("--op", "wrblk", "--free", "2", "--count", "0", "--recsz", "128",
                                              "--wrr", "40")),
-    # BDOSXT (D-DISKCONTRACT gap 11, 2026-11-17): SDATE / STIME with valid and invalid input,
-    # each read back by GDATE / GTIME -- 13 ten-byte rows.
+    # BDOSXT: SDATE / STIME with valid and invalid input, each read back by GDATE / GTIME --
+    # 13 ten-byte rows.
     ("BDOSXT", "build_bdosxt_disk.py"),
-    # BDOSXL (D-CONCOL, 2026-11-17; gated 2026-11-26 with the fix): the BDOS console's logical column
-    # ($F237) and the cursor (CSRX) after every kind of output, case by case.
+    # BDOSXL: the BDOS console's logical column ($F237) and the cursor (CSRX) after every
+    # kind of output, case by case.
     ("BDOSXL", "build_bdosxl_disk.py"),
-    # BDOSXB (D-DISKCONTRACT gap 8, D-DOSDRVB, 2026-11-17): drive B on a one-drive machine under
-    # MSX-DOS -- SELDSK 1, CURDRV, SFIRST *.* on the default drive: the swap prompt on the
-    # screen (read back through the VDP's ports), the key typed by the harness, the DTA.
+    # BDOSXB: drive B on a one-drive machine under MSX-DOS -- SELDSK 1, CURDRV, SFIRST *.* on
+    # the default drive: the swap prompt on the screen (read back through the VDP's ports),
+    # the key typed by the harness, the DTA.
     ("BDOSXB", "build_bdosxb_disk.py"),
-    # BDOSX5 (Tier-C case 3, dir-full). FMAKE on a root-dir-full fixture returns
-    # byte-identical to stock; standing guard (one allowlisted FOPEN-miss L byte).
+    # BDOSX5 (dir-full): FMAKE on a root-dir-full fixture returns byte-identical to stock
+    # (one allowlisted FOPEN-miss L byte).
     ("BDOSX5", "build_bdosx5_disk.py"),
-    # BDOSX6 (Tier-C case 4, WRRND past-EOF, M36). Random write past EOF extends the
-    # file size in the FCB AND the on-disk dirent (re-FOPEN confirms), byte-identical.
+    # BDOSX6 (WRRND past EOF): a random write past EOF extends the file size in the FCB and
+    # the on-disk dirent (re-FOPEN confirms), byte-identical.
     ("BDOSX6", "build_bdosx6_disk.py"),
-    # BDOSX7 (Tier-C case 5, FREN rename-collision, M35). Rename onto an existing name
-    # is refused (A=FF), byte-identical to stock; source + dest left intact.
+    # BDOSX7 (FREN rename collision): rename onto an existing name is refused (A=FF),
+    # byte-identical to stock; source and dest left intact.
     ("BDOSX7", "build_bdosx7_disk.py"),
-    # BDOSX8 (Item 5, spec-diskbasic-option-closure.md: WRSEQ $15 FCB position
-    # write-back). FMAKE -> WRSEQ x12 (crosses a cluster boundary) -> FCLOSE; the
-    # post-WRSEQ FCB position/size/first-cluster is now byte-identical to stock
-    # (was stale -- the write branch had no advance, only the read branch did).
+    # BDOSX8 (spec-diskbasic-option-closure.md: WRSEQ $15 FCB position write-back).
+    # FMAKE -> WRSEQ x12 (crosses a cluster boundary) -> FCLOSE; the post-WRSEQ FCB
+    # position/size/first-cluster is byte-identical to stock.
     ("BDOSX8", "build_bdosx8_disk.py"),
-    # BDOSX9 (D-ENTRYTIERS step 2, 2026-11-08): the functions tools/entry_table.py found
-    # NOT MEASURED -- CURDRV, SELDSK, ALLOC, SFIRST/SNEXT (both DTAs), CONOUT,
-    # FMAKE/WRZER/FCLOSE (the written FCB), AUXOUT, and the seven numbers MSX-DOS 1
-    # does not use. Byte-identical once D-WRZER ($47D1), D-AUXOUT ($5474),
-    # D-SFIRSTVOL and D-WRRNDEXT landed (scratchpad/bdosx9_run6.out).
+    # BDOSX9: the functions tools/entry_table.py found not measured -- CURDRV, SELDSK, ALLOC,
+    # SFIRST/SNEXT (both DTAs), CONOUT, FMAKE/WRZER/FCLOSE (the written FCB), AUXOUT, and
+    # the seven numbers MSX-DOS 1 does not use (scratchpad/bdosx9_run6.out).
     ("BDOSX9", "build_bdosx9_disk.py"),
-    # BUFINX (D-ENTRYTIERS step 2, 2026-11-08): BDOS $0A BUFIN with "AB" + Return typed
-    # by the harness -- the buffer (max, count, characters) is byte-identical to the
-    # CF-3300's (scratchpad/bufinx_both1.out). The capture is the BUFFER only: the exit
-    # registers differ (the CF-3300 leaves A = the CR) and are outside the contract.
+    # BUFINX: BDOS $0A BUFIN with "AB" + Return typed by the harness -- the buffer (max,
+    # count, characters) is byte-identical to the CF-3300's (scratchpad/bufinx_both1.out).
+    # The capture is the buffer only: the exit registers differ (the CF-3300 leaves A = the
+    # CR) and are outside the contract.
     ("BUFINX", "build_bufinx_disk.py"),
-    # D-ENTRYTIERS step 3 (2026-11-09): the last entries tools/entry_table.py counted
-    # NOT MEASURED, each probe recording its CONTRACT only (the other registers differ
-    # outside it and are not captured): AUXINX -- BDOS $03 AUXIN's A ($1A on both;
-    # scratchpad/auxinx_both2.out); DSKENT -- the disk ROM's MTOFF / DSKCHG / GETDPB
-    # through CALSLT (Cy, DSKCHG's B, GETDPB's DPB); DSKCHG -- DSKCHG's B / Cy after
-    # 0 / 1 / 3 / 10 s idle and the DPB it refreshes (scratchpad/dskchg_ours3.out).
+    # The last entries tools/entry_table.py counted not measured, each probe recording its
+    # contract only (the other registers differ outside it and are not captured): AUXINX --
+    # BDOS $03 AUXIN's A ($1A on both; scratchpad/auxinx_both2.out); DSKENT -- the disk
+    # ROM's MTOFF / DSKCHG / GETDPB through CALSLT (Cy, DSKCHG's B, GETDPB's DPB); DSKCHG --
+    # DSKCHG's B / Cy after 0 / 1 / 3 / 10 s idle and the DPB it refreshes
+    # (scratchpad/dskchg_ours3.out).
     ("AUXINX", "build_auxinx_disk.py"),
     ("DSKENT", "build_dskent_disk.py"),
     ("DSKCHG", "build_dskchg_disk.py"),
-    # WRZER (D-WRZER, 2026-11-09): BDOS $28 against $22 WRRND at RR 20 of an empty
-    # file, over clusters WRABS filled with $CC first -- WRZER's records 0..19 read
-    # zero, WRRND's the disk's $CC; records past the end answer A = 1
-    # (scratchpad/wrzer_stock3.out / wrzer_stock4.out).
+    # WRZER: BDOS $28 against $22 WRRND at RR 20 of an empty file, over clusters WRABS
+    # filled with $CC first -- WRZER's records 0..19 read zero, WRRND's the disk's $CC;
+    # records past the end answer A = 1 (scratchpad/wrzer_stock3.out / wrzer_stock4.out).
     ("WRZER", "build_wrzer_disk.py"),
-    # D-DOSLADDER (2026-11-09): MSX-DOS programs of rising complexity, our own .COMs
-    # (probes/disk/dosl/), each comparing only its contract block. D2: TYPE --
-    # COMMAND.COM read sequentially to the end (records, byte sum, EX / size / CR).
-    # D3: COPY -- COMMAND.COM to C.COM by SEQREAD / SEQWRITE in turn, re-read, FSIZE,
-    # SFIRST; it found D-SEQTWO (ours never ended the copy). The CF-3300 takes 93 s.
-    # D1: the console -- STROUT, CONOUT, version, CURDRV, LOGIN, CONST / DIRIO with no key,
-    # GETDATE, then (keys typed at 40 s while it waits on CONST) BUFIN, CONIN of the key
-    # past the Enter, SELDSK's count. Byte-identical at its first run (dosl_d1_1.out).
+    # MSX-DOS programs of rising complexity, our own .COMs (probes/disk/dosl/), each
+    # comparing only its contract block. D2: TYPE -- COMMAND.COM read sequentially to the
+    # end (records, byte sum, EX / size / CR). D3: COPY -- COMMAND.COM to C.COM by SEQREAD /
+    # SEQWRITE in turn, re-read, FSIZE, SFIRST; the CF-3300 takes 93 s. D1: the console --
+    # STROUT, CONOUT, version, CURDRV, LOGIN, CONST / DIRIO with no key, GETDATE, then (keys
+    # typed at 40 s while it waits on CONST) BUFIN, CONIN of the key past the Enter,
+    # SELDSK's count (dosl_d1_1.out).
     ("DOSL-D1", "build_dosl_disk.py", ["--prog", "d1con", "--keys", "HELLO\\rX", "--settle", "80"]),
     ("DOSL-D2", "build_dosl_disk.py", ["--prog", "d2type"]),
-    # D-SEQMIX (2026-11-14): settle 150 -> 220. SEQWRITE writes through now (no record
-    # left in the shared buffer between calls): this COPY's side 153.2 s against the
-    # CF-3300's 93.0 (scratchpad/SMX_d3_400b.out), so 150 s ended it before its anchor.
+    # settle 220: ours writes through (no record left in the shared buffer between calls),
+    # so this COPY takes 153.2 s on our side against the CF-3300's 93.0
+    # (scratchpad/SMX_d3_400b.out); a shorter settle ends it before its anchor.
     ("DOSL-D3", "build_dosl_disk.py", ["--prog", "d3copy", "--settle", "220"]),
     # D4: DIR -- "*.COM" through SFIRST / SNEXT (names, sizes, the first raw DTA),
-    # counts of "*.SYS" / "*.*", ALLOC. It found the DTA's entry[15..21] zeroed.
+    # counts of "*.SYS" / "*.*", ALLOC.
     ("DOSL-D4", "build_dosl_disk.py", ["--prog", "d4dir", "--settle", "150"]),
     # D5: REN / DEL -- a wildcard FREN, FREN of a missing file and onto an existing
-    # name, wildcard FDEL; it found D-FRENWILD and D-FDELWILD (one match only).
+    # name, wildcard FDEL.
     ("DOSL-D5", "build_dosl_disk.py", ["--prog", "d5rendel", "--settle", "150"]),
     # D6: a random-access file -- WRRND / RDRND, WRZER, FSIZE, SETRND, RDBLK / WRBLK
-    # at RS 64, FCLOSE and re-open; it found D-RNDLIVE (RDRND of a just-written
-    # record answered "past the end").
+    # at RS 64, FCLOSE and re-open.
     ("DOSL-D6", "build_dosl_disk.py", ["--prog", "d6rand", "--settle", "200"]),
     # D7: an editor / sort -- SEQWRITE 20 records, SEQREAD them back, sort, one WRBLK
     # of 20, truncate by WRBLK of 0 at RR 10, append by WRRND past the end, FSIZE,
-    # RDRND. It found D-WRBLKTRUNC (the truncated size never reached the FCB, so
-    # FCLOSE wrote the old size back over the shortened chain).
+    # RDRND.
     ("DOSL-D7", "build_dosl_disk.py", ["--prog", "d7sort", "--settle", "250"]),
 ]
 
@@ -197,7 +183,7 @@ def acc_dsk(name: str) -> str:
 def build_and_plan(name: str, script: str, dos_disk: str,
                    extra: tuple = ()) -> tuple[list[list[str]], str]:
     """Run the build script; return (list of probe arg-lists, its raw output).
-    `extra`: more build-script arguments (D-DOSLADDER's --prog)."""
+    `extra`: more build-script arguments (e.g. --prog)."""
     out_dsk = acc_dsk(name)
     proc = subprocess.run(
         ["python3", os.path.join(HERE, script), "--dos-disk", dos_disk, "--out", out_dsk, *extra],
@@ -232,32 +218,25 @@ def _flag_val(argv: list[str], flag: str, default, cast):
     return default
 
 
-# Documented / contract-undefined divergences, excused by EXACT address per exerciser.
-# A diff at an allowlisted byte is cited-and-excused; a diff at ANY other byte still
-# FAILS, and a diff region too large to fully enumerate (probe caps the per-byte dump)
-# also FAILS — so the allowlist can never hide an un-inspected byte. Each entry carries
-# its provenance. Addresses are tied to the current bdosx*.asm buffer layout; if an
-# exerciser is re-assembled to a different layout, the moved bytes show up as UNEXCUSED
-# (the gate stays honest). Root-caused 2026-07-04 (Fable write-path investigation).
+# Documented / contract-undefined divergences, excused by exact address per exerciser.
+# A diff at an allowlisted byte is cited and excused; a diff at any other byte fails, and
+# so does a diff region too large to enumerate (the probe caps its per-byte dump), so the
+# allowlist cannot hide an un-inspected byte. Addresses are tied to the current bdosx*.asm
+# buffer layout; a re-assembled exerciser shows its moved bytes as unexcused.
 ALLOWLIST = {
-    # 🟢 D-WRBLKSEEK (b), 2026-10-01: the FCB date (+20/21), +24 and dirloc (+25)
-    # entries every exerciser carried are GONE -- not excused, MATCHED. Joost ruled
-    # "Stamp as 3300": FMAKE/FOPEN fill +20..25 and a write dates the FCB and clears
-    # +24's 40h, as the CF-3300 does. They fired nowhere once that landed
-    # (scratchpad/fcbfill_bdos_excused2.out), so keeping them would only have hidden
-    # a regression at those bytes.
+    # The FCB date (+20/21), +24 and dirloc (+25) entries are matched, not excused: FMAKE/FOPEN
+    # fill +20..25 and a write dates the FCB and clears +24's 40h, as the CF-3300 does. Keeping
+    # entries there would hide a regression at those bytes (scratchpad/fcbfill_bdos_excused2.out).
     "BDOSX": {},
-    # D-DOSLADDER D7: the CF-3300's own WRBLK-0 truncation leaves the file unclosable
-    # -- FCLOSE answers $FF, writes the entry and never the FAT chain, so SORTED.TXT's
-    # clusters read FREE on its disk (scratchpad/dosl_d7_trunc_stock.out; the signed-off
-    # divergence in disk/docs/diskbasic-option-surface.md, "`$26` WRBLK shrink"). The
-    # bytes downstream of that are stock's broken file; OURS is PINNED at each one
-    # (an (ours, reason) entry), so the excuse cannot hide a regression of ours.
-    # 🟢 2026-11-10, D-BDOSFCB residual (2): SETRND now answers as all three
-    # references do (RR = 1 + (RS >> 1) x 65536, Joost "Match the references"), so DOSL-D6's
-    # RR byte MATCHES and its excuse (ours pinned at 3) is gone: kept, it would have
-    # excused a regression back to the old CP/M rule.
+    # DOSL-D6 has no entry: SETRND answers as all three references do (RR = 1 + (RS >> 1) x
+    # 65536), and an excuse would hide a regression to the CP/M rule.
     "DOSL-D6": {},
+    # DOSL-D7: the CF-3300's own WRBLK-0 truncation leaves the file unclosable -- FCLOSE
+    # answers $FF, writes the entry and never the FAT chain, so SORTED.TXT's clusters read free
+    # on its disk (scratchpad/dosl_d7_trunc_stock.out; the signed-off divergence in
+    # disk/docs/diskbasic-option-surface.md, "`$26` WRBLK shrink"). The bytes downstream are
+    # stock's broken file; ours is pinned at each one (an (ours, reason) entry), so the excuse
+    # cannot hide a regression of ours.
     "DOSL-D7": {
         0x040B: (0x00, "FCLOSE after WRBLK-0 truncate: stock $FF (its truncate bug), ours 0"),
         0x0419: (0x0A, "SORTED.TXT record 9's byte: stock reads its freed cluster, ours 10"),
@@ -272,38 +251,29 @@ ALLOWLIST = {
         0x045C: "regs rec16 FOPEN-miss($0F) L — ditto (undefined on miss)",
     },
     "BDOSX5": {
-        # Tier-C case 3 (dir-full). The dir-full FMAKE returns (records 0/1) are
-        # byte-identical to stock; the only diff is record 2's FOPEN of the name the
-        # failed FMAKE couldn't create — A=FF (not-found) is pinned on both, L is the
-        # undefined ancillary register (same class as BDOSX3's FOPEN-miss L above).
+        # The dir-full FMAKE returns (records 0/1) are byte-identical to stock; the only diff
+        # is record 2's FOPEN of the name the failed FMAKE could not create: A=FF is pinned
+        # on both, L is an undefined ancillary register (as BDOSX3's FOPEN-miss L above).
         0x01D6: "regs rec2 FOPEN-miss($0F) L — register UNDEFINED on the miss path (A=FF is pinned)",
     },
     "BDOSX6": {
-        # Tier-C case 4 (WRRND past-EOF, M36). The size extension (in-memory FCB AND
-        # the on-disk dirent, proven by the re-FOPEN size) is byte-identical to stock;
-        # residuals are all documented/ancillary classes:
+        # The size extension (in-memory FCB and on-disk dirent, shown by the re-FOPEN size) is
+        # byte-identical to stock; the residuals are documented ancillary registers:
         0x023B: "regs rec1 RDRND($21) L — ancillary register (stock mirrors L:=A on EOF; contract pins A=01)",
     },
     "BDOSX7": {
-        # Tier-C case 5 (FREN rename-collision, M35). The collision is now refused
-        # byte-identically (record 0 A=FF; source survives; dest intact); residuals:
+        # The collision is refused byte-identically (record 0 A=FF; source survives; dest
+        # intact); the residuals are:
         0x01E3: "regs rec0 FREN($17) H — register UNDEFINED on return (contract pins A only)",
         0x01E4: "regs rec0 FREN($17) L — ditto (undefined; A=FF is pinned)",
     },
-    # BDOSXE: D-DSKIOCYL's two pins dropped 2026-11-26 -- DSKIO now answers 2 past the last cylinder, as the
-    # CF-3300 (the handler's C and RDABS's C, scratchpad/AE_dskiocyl2.out).
-    # BDOSXT: D-STIMERANGE's four pins dropped 2026-11-26 -- hour / minute / second were fixed by
-    # D-F37DSETDATE (2026-11-22), hundredths 100 the same day as the drop (scratchpad/AE_stime1.out).
-    # BDOSXW: D-WPFILE's pins are GONE (2026-12-02) -- (b) FCLOSE's single entry write and (a) WRSEQ's held sector
-    # (S1-S4) make every handler call the CF-3300's (scratchpad/AE_wps4v_steps.out): nothing excused.
+    # BDOSXE, BDOSXT and BDOSXW have no entries: their handler and register calls match the
+    # CF-3300 (scratchpad/AE_dskiocyl2.out, scratchpad/AE_stime1.out, scratchpad/AE_wps4v_steps.out).
     "BDOSX8": {
-        # Item 5 (WRSEQ FCB position write-back). The post-WRSEQ FCB position (+12
-        # EX / +32 CR), running size (+16..19), first cluster (+26/27), current
-        # cluster (+28/29) and rec-in-cluster (+30) are now byte-identical to stock
-        # in BOTH the live post-FCLOSE FCB (base $01AB) AND the frozen post-WRSEQ
-        # snapshot (fcbsnap $0250). Since D-WRBLKSEEK (b) the date/dirloc residuals
-        # match too, so nothing is excused here. (This exerciser is the one that
-        # caught WRSEQ not clearing +24's 40h.)
+        # The post-WRSEQ FCB position (+12 EX / +32 CR), running size (+16..19), first cluster
+        # (+26/27), current cluster (+28/29), rec-in-cluster (+30) and the date/dirloc bytes
+        # match stock in both the live post-FCLOSE FCB (base $01AB) and the frozen post-WRSEQ
+        # snapshot (fcbsnap $0250), so nothing is excused.
     },
 }
 
@@ -311,18 +281,17 @@ ALLOWLIST = {
 def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool, str]:
     """Pass/fail verdict for one probe run, by mode.
 
-    The capture gate is DEFENSIVE against two vacuity modes found 2026-07-04:
+    The capture gate guards against two vacuous passes:
       1. a `done`-loop anchor colliding with a boot-time address before the program
-         runs (the anchor fires at t≈0.3 s, comparing identical COMMAND.COM state);
-      2. `mode_capture` returning rc=0 even WITH byte diffs (it only exits non-zero
-         under --expect, which the builders don't pass), so rc alone never sees a diff.
-    So we parse the probe's own report: reject misalignment, reject an anchor that
-    fired before the program was launched (--keys-at), and fail on ANY byte/register
-    diff — never trust the exit code alone."""
+         runs (the anchor fires at t~0.3 s, comparing identical COMMAND.COM state);
+      2. `mode_capture` returning rc=0 even with byte diffs (it exits non-zero only
+         under --expect, which the builders do not pass).
+    So it parses the probe's own report: rejects misalignment, rejects an anchor that
+    fired before the program was launched (--keys-at), and fails on any byte diff;
+    the exit code is never trusted alone."""
     if mode == "capture":
-        # rc 2 = LOGICAL miss, rc 3 = APPARATUS miss (the emulator never finished) —
-        # both are MISALIGNED and neither may be read as a result. Keyed on the codes
-        # as well as the text so this does not rest on wording alone.
+        # rc 2 = logical miss, rc 3 = apparatus miss (the emulator never finished): both are
+        # misaligned and neither is a result. Keyed on the codes as well as the text.
         if "MISALIGNED" in out or rc in (2, 3):
             klass = next((l.strip() for l in out.splitlines() if "miss class:" in l), "")
             return False, ("MISALIGNED — a side never reached the anchor "
@@ -337,23 +306,21 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
         nbytes = int(mb.group(1)) if mb else 0
         mr = re.search(r"register diffs:\s*(.+)", out)
         regs = mr.group(1).strip() if mr else "NONE"
-        # The EVIDENCE is the recorded regs-BUFFER in memory (this is exactly how the
-        # M24-M26 differentials established "0-byte-diff"). The live CPU registers at the
-        # `done` self-loop are incidental epilogue state — AF especially is volatile and
-        # differs BENIGNLY on both convergent and divergent runs — so a register-only
-        # delta is NOTED, never failed. Byte diffs in the buffer are the real verdict.
+        # The evidence is the recorded regs buffer in memory. The live CPU registers at the
+        # `done` self-loop are incidental epilogue state (AF especially is volatile and differs
+        # on convergent and divergent runs alike), so a register-only delta is noted, never
+        # failed. Byte diffs in the buffer are the verdict.
         if nbytes:
-            # Enumerate the per-byte diffs the probe printed and excuse ONLY the
-            # exact addresses on this exerciser's allowlist. Fail-safe on truncation:
-            # if the probe capped its dump (printed < total), we cannot prove the
-            # unseen bytes are excusable, so the diff stands.
+            # Excuse only the exact addresses on this exerciser's allowlist. If the probe
+            # capped its dump (printed < total), the unseen bytes cannot be shown excusable,
+            # so the diff stands.
             printed = [int(a, 16) for a in re.findall(r"^\s*([0-9A-Fa-f]{4}): stock=", out, re.M)]
             allow = ALLOWLIST.get(name, {})
             if len(printed) < nbytes:
                 return False, (f"BYTE DIFF ({nbytes} byte(s); only {len(printed)} enumerated by the "
                                f"probe — too large to allowlist-verify, treated as real; regs: {regs})")
-            # An (ours, reason) entry excuses the REFERENCE's byte only: ours must still
-            # read the pinned value (DOSL-D7: stock's side is its own corrupted file).
+            # An (ours, reason) entry excuses the reference's byte only: ours must still
+            # read the pinned value.
             ours_at = {int(a, 16): int(v, 16) for a, v in
                        re.findall(r"^\s*([0-9A-Fa-f]{4}): stock=[0-9A-Fa-f]{2} ours=([0-9A-Fa-f]{2})", out, re.M)}
             unexcused = [a for a in printed if a not in allow
@@ -368,8 +335,7 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
                                         for a in printed}))
             return True, f"0-byte-diff (all {nbytes} allowlisted — {reasons})"
         note = f"; live-reg delta [{regs}] (benign epilogue)" if regs != "NONE" else ""
-        # D-SEQMIX (2026-11-14): BOTH sides' times -- the min alone hid how slow ours
-        # was (DOSL-D3: 153 s against 93) until it crossed --settle and read MISALIGNED.
+        # Both sides' times: the min alone hides how slow ours is (DOSL-D3: 153 s against 93).
         tstr = (f" (anchor t={anchor_t:.1f} ≥ keys-at; stock {float(m.group(1)):.1f} s, "
                 f"ours {float(m.group(2)):.1f} s)") if anchor_t is not None else ""
         return True, f"0-byte-diff{tstr}{note}"
@@ -381,7 +347,7 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
     return True, "screen (not gated)"
 
 
-# D-REFUSALREGS (4) (2026-12-02): rows whose WRITTEN IMAGES are compared too -- the capture keeps each machine's copy
+# Rows whose written images are compared too: the capture keeps each machine's copy
 # (disk_probe_diff --keep-disks) and probes/disk/img_cmp.py must find them byte-identical (rc 0).
 IMAGE_ROWS = {"BDOSXG-TWICE", "BDOSXG-WRBLK", "BDOSXG-WRRND", "BDOSXG-GROW"}
 
@@ -418,14 +384,14 @@ def main() -> int:
     ap.add_argument("--list", action="store_true",
                     help="build + print the replay plan without running any probe")
     args = ap.parse_args()
-    # D-DISKCONTRACT gap 1 (2026-12-02): name the OURS machine, so a run's log witnesses which host it measured
+    # Name the ours machine, so a run's log shows which host it measured
     # (bdos-nobasic-acceptance sets the BASIC-less C-BIOS host; omsx_session.OURS_MACHINE reads the same variable).
     print(f"ours: {os.environ.get('ZEROBAS_OURS_MACHINE', 'National_CF-3300_ZEROBASDISK (omsx_session default)')}")
 
     if not os.path.isfile(args.dos_disk):
         print(f"DOS source disk not found: {args.dos_disk}", file=sys.stderr)
         return 1
-    # work off a /tmp copy of the DOS source so the committed oracle can't mutate.
+    # work off a /tmp copy of the DOS source so the committed oracle cannot mutate.
     dos_copy = "/tmp/zerobas_acc_src.dsk"
     shutil.copyfile(args.dos_disk, dos_copy)
 

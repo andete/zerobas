@@ -166,16 +166,13 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NOECHO:Syntax PROVES-T6:2 SUBJECT:PAINT FORM:border-colour"),
     ('t7paintbordercolour13', 'screen 2:paint(1,1),1,"a"', 'SCREEN 2:PAINT(1,1),1,"A"', "stored",
      "NOECHO:Type PROVES-T6:13 SUBJECT:PAINT FORM:border-colour"),
-    # 🎚️ D-KWT6 BATCH 8 (2026-09-27): Disk BASIC statements, on the CF-3300 --
-    # each the first case per (form, code) in scratchpad/t6enum_b8.out. RUN is
-    # left out (its line form's errors are untrappable to the probe).
-    # 🔴 ONLY THE (form, code) PAIRS THAT AGREED PER CASE ARE ROWS HERE. Every
-    # case was re-run ALONE on both machines (scratchpad/t6enum_b8_zb.out);
-    # the first batch run put all 101 in and read 47 fake EXTRAs, a contiguous
-    # run POISONED by the rows zerobas gets wrong (a KILL of an open file, a
-    # NAME onto an existing one). The diverging pairs are D-DISKERRS; their
-    # keywords stay T6- because the denominator (tools/kwerrset.py) still
-    # holds them.
+    # Disk BASIC statements, on the CF-3300: the first case per (form, code) in
+    # scratchpad/t6enum_b8.out. RUN is left out (its line form's errors are untrappable
+    # to the probe). Only the (form, code) pairs that agreed per case are rows: every
+    # case was re-run alone on both machines (scratchpad/t6enum_b8_zb.out), because a
+    # contiguous run is poisoned by the rows zerobas gets wrong (a KILL of an open
+    # file, a NAME onto an existing one). The diverging pairs keep their T6- keywords
+    # because the denominator (tools/kwerrset.py) still holds them.
     ('t8openinput2', 'open "a" for input', 'OPEN "A" FOR INPUT', "stored",
      "NEEDS-DISK: PROVES-T6:2 SUBJECT:OPEN FORM:input"),
     ('t8openinput13', 'open 5 for input as #1', 'OPEN 5 FOR INPUT AS #1', "stored",
@@ -183,7 +180,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8openinput52', 'open "a" for input as #16', 'OPEN "A" FOR INPUT AS #16', "stored",
      "NEEDS-DISK: PROVES-T6:52 SUBJECT:OPEN FORM:input"),
     ('t8openinput56', 'open "a*.txt" for input as #1', 'OPEN "A*.TXT" FOR INPUT AS #1', "stored",
-     "NEEDS-DISK: PROVES-T6:56 SUBJECT:OPEN FORM:input"),     # D-OPENWILD (2026-10-07)
+     "NEEDS-DISK: PROVES-T6:56 SUBJECT:OPEN FORM:input"),
     ('t8openinput53', 'open "nosuch.txt" for input as #1', 'OPEN "NOSUCH.TXT" FOR INPUT AS #1', "stored",
      "NEEDS-DISK: PROVES-T6:53 SUBJECT:OPEN FORM:input"),
     ('t8openoutput13', 'open "x.txt" for output as #"a"', 'OPEN "X.TXT" FOR OUTPUT AS #"A"', "stored",
@@ -196,8 +193,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: PROVES-T6:53 SUBJECT:OPEN FORM:append"),
     ('t8openrandom5', 'open "r.dat" as #1 len=0', 'OPEN "R.DAT" AS #1 LEN=0', "stored",
      "NEEDS-DISK: PROVES-T6:5 SUBJECT:OPEN FORM:random"),
-    # D-RECLENERR (2026-10-07): these two diverged (both read 5 here) and were
-    # left out; they agree now (scratchpad/t6enum_b8_zb_1006.out re-measured).
+    # These two agree (scratchpad/t6enum_b8_zb_1006.out).
     ('t8openrandom13', 'open "r.dat" as #1 len="a"', 'OPEN "R.DAT" AS #1 LEN="A"', "stored",
      "NEEDS-DISK: PROVES-T6:13 SUBJECT:OPEN FORM:random"),
     ('t8openrandom2', 'open "r.dat" as #1 len', 'OPEN "R.DAT" AS #1 LEN', "stored",
@@ -252,9 +248,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: PROVES-T6:52 SUBJECT:EOF FORM:at-end"),
     ('t8eofatend59', 'a=eof(1)', 'A=EOF(1)', "stored",
      "NEEDS-DISK: PROVES-T6:59 SUBJECT:EOF FORM:at-end"),
-    # D-EOFMODE (2026-09-30): EOF on a disk channel not open FOR INPUT is 61 on
-    # the CF-3300 -- OUTPUT, APPEND and RANDOM alike (scratchpad/eofmode_run.out);
-    # it answered 0 here. The row the batch-8 denominator named.
+    # EOF on a disk channel not open FOR INPUT is 61 on the CF-3300: OUTPUT, APPEND
+    # and RANDOM alike (scratchpad/eofmode_run.out).
     ('t8eofatend61', 'open "e1.txt" for output as #1:a=eof(1)', 'OPEN "E1.TXT" FOR OUTPUT AS #1:A=EOF(1)', "stored",
      "NEEDS-DISK: PROVES-T6:61 SUBJECT:EOF FORM:at-end"),
     ('t8locposition13', 'a=loc("a")', 'A=LOC("A")', "stored",
@@ -284,7 +279,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8loadrun53', 'load "nosuch.bas",r', 'LOAD "NOSUCH.BAS",R', "stored",
      "NEEDS-DISK: PROVES-T6:53 SUBJECT:LOAD FORM:run"),
     ('t8loadrun2', 'load "x.bas",q', 'LOAD "X.BAS",Q', "stored",
-     "NEEDS-DISK: PROVES-T6:2 SUBJECT:LOAD FORM:run"),         # D-LOADTAIL (2026-10-07)
+     "NEEDS-DISK: PROVES-T6:2 SUBJECT:LOAD FORM:run"),
     ('t8savetokenised13', 'save 5', 'SAVE 5', "stored",
      "NEEDS-DISK: PROVES-T6:13 SUBJECT:SAVE FORM:tokenised"),
     ('t8savetokenised24', 'save', 'SAVE', "stored",
@@ -324,7 +319,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8getfieldedrecord59', 'get #1,1', 'GET #1,1', "stored",
      "NEEDS-DISK: PROVES-T6:59 SUBJECT:GET_# FORM:fielded-record"),
     ('t8getfieldedrecord13', 'open "r5.dat" as #1:get #1,"a"', 'OPEN "R5.DAT" AS #1:GET #1,"A"', "stored",
-     "NEEDS-DISK: PROVES-T6:13 SUBJECT:GET_# FORM:fielded-record"),     # D-RECLENERR
+     "NEEDS-DISK: PROVES-T6:13 SUBJECT:GET_# FORM:fielded-record"),
     ('t8putfieldedrecord5', 'open "r6.dat" as #1:put #1,0', 'OPEN "R6.DAT" AS #1:PUT #1,0', "stored",
      "NEEDS-DISK: PROVES-T6:5 SUBJECT:PUT_# FORM:fielded-record"),
     ('t8putfieldedrecord52', 'put #16', 'PUT #16', "stored",
@@ -332,7 +327,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8putfieldedrecord59', 'put #1,1', 'PUT #1,1', "stored",
      "NEEDS-DISK: PROVES-T6:59 SUBJECT:PUT_# FORM:fielded-record"),
     ('t8putfieldedrecord13', 'open "r7.dat" as #1:put #1,"a"', 'OPEN "R7.DAT" AS #1:PUT #1,"A"', "stored",
-     "NEEDS-DISK: PROVES-T6:13 SUBJECT:PUT_# FORM:fielded-record"),     # D-RECLENERR
+     "NEEDS-DISK: PROVES-T6:13 SUBJECT:PUT_# FORM:fielded-record"),
     ('t8inputstringread52', 'input #16,a$', 'INPUT #16,A$', "stored",
      "NEEDS-DISK: PROVES-T6:52 SUBJECT:INPUT_# FORM:string-read"),
     ('t8inputstringread59', 'input #1,a$', 'INPUT #1,A$', "stored",
@@ -350,29 +345,25 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('t8inputconsole13', 'a$=input$("a")', 'A$=INPUT$("A")', "stored",
      "NEEDS-DISK: PROVES-T6:13 SUBJECT:INPUT$ FORM:console"),
     ('t8inputconsole5', 'a$=input$(0)', 'A$=INPUT$(0)', "stored",
-     "NEEDS-DISK: PROVES-T6:5 SUBJECT:INPUT$ FORM:console"),   # D-INPUTDN (2026-10-07)
+     "NEEDS-DISK: PROVES-T6:5 SUBJECT:INPUT$ FORM:console"),
     ('t8inputchannel52', 'a$=input$(1,#16)', 'A$=INPUT$(1,#16)', "stored",
      "NEEDS-DISK: PROVES-T6:52 SUBJECT:INPUT$ FORM:channel"),
     ('t8inputchannel59', 'a$=input$(1,#1)', 'A$=INPUT$(1,#1)', "stored",
      "NEEDS-DISK: PROVES-T6:59 SUBJECT:INPUT$ FORM:channel"),
     ('t8callrefuse2', 'call foo', 'CALL FOO', "stored",
      "NEEDS-DISK: PROVES-T6:2 SUBJECT:CALL FORM:refuse"),
-    # ➕ D-DRVNAME / D-NAMEEXIST (2026-09-28): five batch-8 pairs that agree now
-    # -- a drive past B: raises 62, and NAME onto an existing file 65.
+    # Five batch-8 pairs: a drive past B: raises 62, and NAME onto an existing file 65.
     ('t8filespattern62', 'files "q:*.*"', 'FILES "Q:*.*"', "stored",
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:FILES FORM:pattern"),
     ('t8killdeletefile62', 'kill "q:a.txt"', 'KILL "Q:A.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:KILL FORM:delete-file"),
     ('t8namerename65', 'open "n1.txt" for output as #1:close:open "n2.txt" for output as #1:close:name "n1.txt" as "n2.txt"', 'OPEN "N1.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "N2.TXT" FOR OUTPUT AS #1:CLOSE:NAME "N1.TXT" AS "N2.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:65 SUBJECT:NAME FORM:rename"),
-    # D-KILLOPEN (2026-09-28): KILL of an OPEN file is 64 `File still open` on the
-    # CF-3300 and deleted the file under a live channel here
-    # (scratchpad/killopen_probe.py). Its own names: the refused file stays behind
-    # on the image, and nothing else may trip over it.
-    # D-SAVECOLON (2026-09-28): SAVE / BSAVE / BLOAD ended the LINE, and SAVE
-    # read the `:` of a following statement as junk -- `SAVE "X.BAS":PRINT 1`
-    # never saved and never printed (scratchpad/colon_probe.py). Real junk is
-    # Syntax error on the CF-3300 BEFORE the write, which batch 8 never asked.
+    # KILL of an OPEN file is 64 `File still open` on the CF-3300 (scratchpad/killopen_probe.py).
+    # Own names: the refused file stays behind on the image, and nothing else may trip over it.
+    # SAVE / BSAVE / BLOAD end the line, and a `:` after them is a following statement,
+    # not junk: `SAVE "X.BAS":PRINT 1` saves and prints (scratchpad/colon_probe.py). Real
+    # junk is Syntax error on the CF-3300 before the write, which batch 8 never asked.
     ('t8savetokenised2', 'save "sj.bas" 5', 'SAVE "SJ.BAS" 5', "stored",
      "NEEDS-DISK: PROVES-T6:2 SUBJECT:SAVE FORM:tokenised"),
     ('t8savecolon', 'save "sc.bas":print "sc"', 'SAVE "SC.BAS":PRINT "SC"', "stored",
@@ -381,16 +372,14 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: SUBJECT:BSAVE FORM:range"),
     ('t8bloadcolon', 'bsave "sl.bin",&hc000,&hc010:bload "sl.bin":print "bl"', 'BSAVE "SL.BIN",&HC000,&HC010:BLOAD "SL.BIN":PRINT "BL"', "stored",
      "NEEDS-DISK: SUBJECT:BLOAD FORM:plain"),
-    # D-COPYNAMEOPEN (2026-09-28): NAME of an OPEN file, and COPY of one, are 64 on
-    # the CF-3300 and went through here. One open file each (the capture window:
-    # see t8namerenameopen below).
+    # NAME of an OPEN file, and COPY of one, are 64 on the CF-3300. One open file each
+    # (the capture window: see t8namerenameopen below).
     ('t8namerename64', 'open "no3.txt" for output as #1:name "no3.txt" as "no4.txt"', 'OPEN "NO3.TXT" FOR OUTPUT AS #1:NAME "NO3.TXT" AS "NO4.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:64 SUBJECT:NAME FORM:rename"),
     ('t8copyfiletofile64', 'open "co.txt" for output as #1:copy "co.txt" to "cp.txt"', 'OPEN "CO.TXT" FOR OUTPUT AS #1:COPY "CO.TXT" TO "CP.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:64 SUBJECT:COPY FORM:file-to-file"),
-    # D-SEQEOF (2026-09-28): a text file's Ctrl-Z was DATA here and no read ever
-    # said Input past end; the textbook `IF EOF(1) ... LINE INPUT` loop read one
-    # line too many (scratchpad/ipe_probe.py, 16 cases, all agree after).
+    # A text file's Ctrl-Z ends it, and a read past it says Input past end; the
+    # textbook `IF EOF(1) ... LINE INPUT` loop reads no extra line (scratchpad/ipe_probe.py).
     ('t8inputstringread55', 'open "sa.txt" for output as #1:close:open "sa.txt" for input as #1:input #1,a$', 'OPEN "SA.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SA.TXT" FOR INPUT AS #1:INPUT #1,A$', "stored",
      "NEEDS-DISK: PROVES-T6:55 SUBJECT:INPUT # FORM:string-read"),
     ('t8inputdolchannel55', 'open "sb.txt" for output as #1:close:open "sb.txt" for input as #1:a$=input$(1,#1)', 'OPEN "SB.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SB.TXT" FOR INPUT AS #1:A$=INPUT$(1,#1)', "stored",
@@ -402,12 +391,11 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ('seqeof_ctrlz', 'open "sd.txt" for output as #1:print #1,"hi";:close:open "sd.txt" for input as #1:input #1,a$:print "[";len(a$);"]"', 'OPEN "SD.TXT" FOR OUTPUT AS #1:PRINT #1,"HI";:CLOSE:OPEN "SD.TXT" FOR INPUT AS #1:INPUT #1,A$:PRINT "[";LEN(A$);"]"', "stored",
      "NEEDS-DISK: SUBJECT:INPUT # FORM:string-read 2: the field ends BEFORE the "
      "Ctrl-Z CLOSE wrote. Read 3 here before D-SEQEOF -- the Ctrl-Z was data"),
-    # T6 batch 9 (2026-09-28): one agreeing row per (form, code), from
-    # scratchpad/t6enum_b9.out; the divergent pairs are filed, never rows.
-    # 🔴 NO `SCREEN 1:WIDTH` ROWS: the first cut had two, and a stored row that
-    # switches to SCREEN 1 leaves the batch there -- the reader lost the next 56
-    # rows (UNREADABLE 1 -> 58, scratchpad/b9_kwsweep.out). WIDTH is not in the
-    # denominator yet (its same-width form was not asked), so nothing is lost.
+    # T6 batch 9: one agreeing row per (form, code), from scratchpad/t6enum_b9.out;
+    # the divergent pairs are filed, never rows.
+    # No `SCREEN 1:WIDTH` rows: a stored row that switches to SCREEN 1 leaves the batch
+    # there and the reader loses the following rows (scratchpad/b9_kwsweep.out). WIDTH
+    # is not in the denominator yet (its same-width form was not asked).
     ('t9frefreeram2', 'a=fre()', 'A=FRE()', "stored",
      "PROVES-T6:2 SUBJECT:FRE FORM:free-ram"),
     ('t9frefreestringspace2', 'a=fre("","")', 'A=FRE("","")', "stored",
@@ -430,14 +418,13 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:2 SUBJECT:USR FORM:numbered"),
     ('t9varptrvariable2', 'a=varptr(5)', 'A=VARPTR(5)', "stored",
      "PROVES-T6:2 SUBJECT:VARPTR FORM:variable"),
-    # D-KWERRSETGAP (2026-10-14): an unset variable is 5, an element past the DIM
-    # 9 (scratchpad/errsetgap_probe.out).
+    # An unset variable is 5, an element past the DIM 9 (scratchpad/errsetgap_probe.out).
     ('t9varptrvariable5', 'a=varptr(z)', 'A=VARPTR(Z)', "stored",
      "PROVES-T6:5 SUBJECT:VARPTR FORM:variable"),
     ('t9varptrvariable9', 'DIM Q(2):a=varptr(q(9))', 'DIM Q(2):A=VARPTR(Q(9))', "stored",
      "PROVES-T6:9 SUBJECT:VARPTR FORM:variable"),
-    # D-VARPTRCH (2026-09-30): the file-channel form's four codes, all measured on
-    # both references (scratchpad/varptrch_run.out; 13 and 52 also t6enum_b9.out).
+    # The file-channel form's four codes, measured on both references
+    # (scratchpad/varptrch_run.out; 13 and 52 also t6enum_b9.out).
     ('t9varptrchan52', 'a=varptr(#16)', 'A=VARPTR(#16)', "stored",
      "PROVES-T6:52 SUBJECT:VARPTR FORM:file-channel"),
     ('t9varptrchan13', 'a=varptr(#"a")', 'A=VARPTR(#"A")', "stored",
@@ -446,8 +433,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:5 SUBJECT:VARPTR FORM:file-channel"),
     ('t9varptrchan2', 'a=varptr(#)', 'A=VARPTR(#)', "stored",
      "PROVES-T6:2 SUBJECT:VARPTR FORM:file-channel"),
-    # D-WAITMASK (2026-09-28): the code-5 pairs, agreeing once the mask and xor are
-    # byte-checked (scratchpad/waitmask_after.out); `WAIT 1,256` never returned before.
+    # The code-5 pairs, with the mask and xor byte-checked (scratchpad/waitmask_after.out).
     ('t9waitportmask5', 'wait 1,256', 'WAIT 1,256', "stored",
      "PROVES-T6:5 SUBJECT:WAIT FORM:port-mask"),
     ('t9waitportmaskxor5', 'wait 1,1,256', 'WAIT 1,1,256', "stored",
@@ -486,9 +472,9 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:2 SUBJECT:DATA FORM:quoted-string"),
     ('t9dataemptyitem4', 'read a,b,c:data ,', 'READ A,B,C:DATA ,', "stored",
      "PROVES-T6:4 SUBJECT:DATA FORM:empty-item"),
-    # T6 batch 10 (2026-09-28): editor / program / device commands, one agreeing
-    # row per (form, code) from scratchpad/t6enum_b10.out -- error cases only, so
-    # no row changes the program the next row runs in.
+    # T6 batch 10: editor / program / device commands, one agreeing row per
+    # (form, code) from scratchpad/t6enum_b10.out; error cases only, so no row changes
+    # the program the next row runs in.
     ('t10motortoggle2', 'motor 2', 'MOTOR 2', "stored",
      "PROVES-T6:2 SUBJECT:MOTOR FORM:toggle"),
     ('t10motoron2', 'motor on 1', 'MOTOR ON 1', "stored",
@@ -523,8 +509,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:2 SUBJECT:LIST FORM:single-line"),
     ('t10listrange2', 'list 65536-', 'LIST 65536-', "stored",
      "PROVES-T6:2 SUBJECT:LIST FORM:range"),
-    # D-NEWARG (2026-09-28): `NEW 1` erased the program here; Syntax error and the
-    # program intact on both machines now (scratchpad/newarg_after.out).
+    # `NEW 1` is a Syntax error and leaves the program intact (scratchpad/newarg_after.out).
     ('t10newerasepgm2', 'new 1', 'NEW 1', "stored",
      "PROVES-T6:2 SUBJECT:NEW FORM:erase-program"),
     ('t10csavesavetotape13', 'csave 5', 'CSAVE 5', "stored",
@@ -533,53 +518,45 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T6:24 SUBJECT:CSAVE FORM:save-to-tape"),
     ('t8killdeletefile64', 'open "ko.txt" for output as #1:kill "ko.txt"', 'OPEN "KO.TXT" FOR OUTPUT AS #1:KILL "KO.TXT"', "stored",
      "NEEDS-DISK: PROVES-T6:64 SUBJECT:KILL FORM:delete-file"),
-    # D-ERRKEEP (2026-09-28): the SAME 65 as t8namerename65, with a file OPEN. It
-    # read ERR 0 here -- chan_gate's restore re-staged the live channel and every
-    # successful sector read writes DISKOP_ERR = 0, so the code was gone before
-    # main decoded it. Not a PROVES row (65 has one); it guards the mechanism.
-    # 🔴 SHORTENED 2026-09-28 (D-SAVECOLON's sweep): the first cut created two files
-    # before the open one, and once four rows ahead of it were added the CF-3300's
-    # reading came back as the bare function-key bar -- its output was not yet on
-    # screen when the batch captured (zerobas read 65 correctly). The fixture's own
-    # HI.TXT renamed onto itself is 65 with ONE file opened, and changes nothing.
+    # The same 65 as t8namerename65, with a file OPEN. Not a PROVES row (65 has one); it
+    # guards the mechanism: chan_gate's restore re-stages the live channel and every
+    # successful sector read writes DISKOP_ERR = 0, so the code must be kept until main
+    # decodes it. Kept short: extra files created before the open one made the CF-3300's
+    # output arrive after the batch captured (bare function-key bar). The fixture's own
+    # HI.TXT renamed onto itself is 65 with one file opened, and changes nothing.
     ('t8namerenameopen', 'open "zo.txt" for output as #1:name "hi.txt" as "hi.txt"', 'OPEN "ZO.TXT" FOR OUTPUT AS #1:NAME "HI.TXT" AS "HI.TXT"', "stored",
      "NEEDS-DISK: SUBJECT:NAME FORM:rename"),
-    # D-NOASTO (2026-09-29): with no `AS` / `TO` the CF-3300 looks the SOURCE up
-    # first -- missing is 53, present is the verb's own refusal (NAME 2, COPY 5;
-    # scratchpad/noasto_run.out). Both read the refusal here for a missing file.
-    # Not PROVES rows (53 has one per form); they guard the ORDER.
+    # With no `AS` / `TO` the CF-3300 looks the source up first: missing is 53, present
+    # is the verb's own refusal (NAME 2, COPY 5; scratchpad/noasto_run.out). Not PROVES
+    # rows (53 has one per form); they guard the order.
     ('t8namenoasmiss', 'name "nope.txt"', 'NAME "NOPE.TXT"', "stored",
      "NEEDS-DISK: SUBJECT:NAME FORM:rename"),
     ('t8copynotomiss', 'copy "nope.txt"', 'COPY "NOPE.TXT"', "stored",
      "NEEDS-DISK: SUBJECT:COPY FORM:file-to-file"),
     ('t8openoutput62', 'open "q:x.txt" for output as #1', 'OPEN "Q:X.TXT" FOR OUTPUT AS #1', "stored",
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:OPEN FORM:output"),
-    # D-OPENBUSY (2026-09-29): an OPEN onto a channel that is already open is 54
-    # on the CF-3300 (scratchpad/t6enum_b8_zb.out) and took the channel over here.
-    # The reuse row is the control: after CLOSE the same channel opens again.
+    # An OPEN onto a channel that is already open is 54 on the CF-3300
+    # (scratchpad/t6enum_b8_zb.out). The reuse row is the control: after CLOSE the same
+    # channel opens again.
     ('t8openoutput54', 'open "x2.txt" for output as #1:open "x3.txt" for output as #1', 'OPEN "X2.TXT" FOR OUTPUT AS #1:OPEN "X3.TXT" FOR OUTPUT AS #1', "stored",
      "NEEDS-DISK: PROVES-T6:54 SUBJECT:OPEN FORM:output"),
     ('t8openreuse', 'open "x4.txt" for output as #1:close:open "x5.txt" for output as #1:print "[ok]"', 'OPEN "X4.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "X5.TXT" FOR OUTPUT AS #1:PRINT"[OK]"', "stored",
      "NEEDS-DISK: SUBJECT:OPEN FORM:output"),
-    # 🔴 D-OPENSAME (2026-09-29): the SAME FILE on a second channel is `File already
-    # open` (54) on the CF-3300 in every mode; it opened here. Trapped rather than
-    # a PROVES-T6 row, because the row must put MAXFILES back to 1 or every later
-    # disk row in the batch runs with two channels -- and the restore goes AFTER
-    # the PRINT (openkw_b's lesson: MAXFILES is an implicit CLEAR). `PRINT #1`
-    # in the handler proves the refused OPEN left the first channel usable.
-    # ⚠️ `GOTO 40` IS THE PACKING's line, not the statement count: as_stored packs
+    # The same file on a second channel is `File already open` (54) on the CF-3300 in
+    # every mode. Trapped rather than a PROVES-T6 row, because the row must put MAXFILES
+    # back to 1 or every later disk row in the batch runs with two channels; the restore
+    # goes after the PRINT (MAXFILES is an implicit CLEAR). `PRINT #1` in the handler
+    # proves the refused OPEN left the first channel usable.
+    # `GOTO 40` is the packing's line, not the statement count: as_stored packs
     # statements greedily into <=34-char lines (10 MAXFILES..GOTO / 20 OPEN #1 /
-    # 30 OPEN #2:END / 40 E=ERR:PRINT#1:CLOSE / 50 PRINT:MAXFILES:END). The first
-    # cut said 60 and BOTH machines read `Undefined line number` -- SUPPORTED for
-    # the wrong reason.
+    # 30 OPEN #2:END / 40 E=ERR:PRINT#1:CLOSE / 50 PRINT:MAXFILES:END).
     ('t8opensame54', 'open "x6.txt" for output as #2',
      'MAXFILES=2:ON ERROR GOTO 40:OPEN"X6.TXT"FOR OUTPUT AS#1:OPEN"X6.TXT"FOR OUTPUT AS#2:END:E=ERR:PRINT#1,"Q":CLOSE:PRINT"[S";E;"]":MAXFILES=1:END',
      "stored", "NEEDS-DISK: SUBJECT:OPEN FORM:output"),
     ('t8savetokenised62', 'save "q:x.bas"', 'SAVE "Q:X.BAS"', "stored",
      "NEEDS-DISK: PROVES-T6:62 SUBJECT:SAVE FORM:tokenised"),
-    # 🎚️ D-KWT3 BATCH 1 — the TIER 3 rung: each row is a SECOND row for a keyword
-    # that already has a happy-path one, scoring the error a 1985 magazine listing
-    # would plausibly hit. The legend's own test picked them, one per error class.
+    # Tier 3: each row is a second row for a keyword that already has a happy-path one,
+    # scoring the error a 1985 magazine listing would plausibly hit, one per error class.
     ("sqr_t3",  'a=sqr(-1)',   'PRINT SQR(-1)',        "direct",
      "PROVES-T3: " "Illegal function call on a bad ARGUMENT — the domain error, "
      "not a syntax one"),
@@ -592,9 +569,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T3: " "Subscript out of range, the commonest array fault of all"),
     ("read_t3", 'read zv',     'READ ZV',              "direct",
      "PROVES-T3: " "Out of DATA — a READ with no DATA statement anywhere"),
-    # 🎚️ D-KWT3 BATCH 2 — same filter: the error a 1985 listing would plausibly
-    # hit. Batch 1's READ row found a TIER 1 defect, so these are written to
-    # DISAGREE if they can, not to confirm.
+    # Same filter: the error a 1985 listing would plausibly hit. Written to disagree
+    # if they can, not to confirm.
     ("chr_t3",  'a$=chr$(256)', 'PRINT CHR$(256)',      "direct",
      "PROVES-T3: " "Illegal function call past the byte range — the classic "
      "off-by-one on a character loop"),
@@ -608,14 +584,11 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("goto_t3", 'goto 9999',   'GOTO 9999',             "direct",
      "PROVES-T3: " "Undefined line number — the commonest fault in a mistyped "
      "listing"),
-    # 🔴 D-KWGOTOROW: `GOTO` HAD NO HAPPY-PATH ROW AT ALL -- its only row was the
-    # PROVES-T3 error case above. GOTO is the APPARATUS of dozens of rows and the
-    # SUBJECT of none, the same hole bare PRINT had: being used is not being
-    # measured.
-    # ⚠️ THE PADDING IS TWO LONG ASSIGNMENTS, NOT `REM` (which would swallow the
-    # rest of its line), and it is there to force the PRINT onto line 40 so the
-    # `GOTO 40` has a target. Packing verified with omsx_repl.as_stored first:
-    # 10 `A=0:GOTO 40:A=7` / 20,30 padding / 40 the PRINT.
+    # `GOTO` needs a happy-path row: it is the apparatus of dozens of rows and the
+    # subject of none, and being used is not being measured.
+    # The padding is two long assignments, not `REM` (which would swallow the rest of
+    # its line); it forces the PRINT onto line 40 so the `GOTO 40` has a target. Packing
+    # by omsx_repl.as_stored: 10 `A=0:GOTO 40:A=7` / 20,30 padding / 40 the PRINT.
     ("gotokw",   'goto 40',
      'A=0:GOTO 40:A=7:Z$="XXXXXXXXXXXXXXXXXXXXXXXX":Y$="YYYYYYYYYYYYYYYYYYYYYYYY":PRINT"[1e";A;"]"',
      "stored",
@@ -626,11 +599,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T3: " "NEXT without FOR"),
     ("ret_t3",  'return',      'RETURN',                "direct",
      "PROVES-T3: " "RETURN without GOSUB"),
-    # 🎚️ D-KWT3 BATCH 3. The display verbs (SCREEN/COLOR/WIDTH/LOCATE) are held
-    # back deliberately: their happy rows already need NOFURN/NOECHO because they
-    # destroy the echo anchor, and an error row on top of that is two apparatus
-    # questions at once. CLEAR is held back for the other reason — a row that
-    # resets the variable world can eat the cases after it (mode 5).
+    # The display verbs (SCREEN/COLOR/WIDTH/LOCATE) are held back: their happy rows
+    # already need NOFURN/NOECHO because they destroy the echo anchor, and an error row
+    # on top of that is two apparatus questions at once. CLEAR is held back because a
+    # row that resets the variable world can eat the cases after it (mode 5).
     ("instr_t3", 'a=instr(0,"ab","a")', 'PRINT INSTR(0,"AB","A")', "direct",
      "PROVES-T3: " "Illegal function call on a ZERO start position"),
     ("poke_t3", 'poke 70000,0', 'POKE 70000,0',        "direct",
@@ -649,8 +621,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T3: " "Type mismatch — swapping a number with a string"),
     ("space_t3", 'a$=space$(300)', 'PRINT SPACE$(300)', "direct",
      "PROVES-T3: " "past the 255-character string limit"),
-    # 🎚️ D-KWT3 BATCH 4. Non-disk rows only, so the batch stays fast enough to
-    # read every value; the disk-rig error rows are a batch of their own.
+    # Non-disk rows only, so the batch stays fast enough to read every value; the
+    # disk-rig error rows are a batch of their own.
     ("len_t3",  'a=len(5)',    'PRINT LEN(5)',         "direct",
      "PROVES-T3: " "Type mismatch — a NUMBER where the string goes"),
     ("hex_t3",  'a$=hex$("a")', 'PRINT HEX$("A")',     "direct",
@@ -667,10 +639,9 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "PROVES-T3: " "past the PSG's 14 registers"),
     ("fn_t3",   'a=fnzz(1)',   'PRINT FNZZ(1)',        "direct",
      "PROVES-T3: " "calling a function no DEF FN ever defined"),
-    # 🎚️ D-KWT3 BATCH 5 — the DISK error rows, kept to four because the rig's
-    # timings make them the slowest in the sweep. The bad-file-number class is
-    # deliberately absent: badfnum-acceptance already owns it, and a row that
-    # duplicates a suite adds cost without adding evidence.
+    # The disk error rows, kept to four because the rig's timings make them the slowest
+    # in the sweep. The bad-file-number class is absent: badfnum-acceptance already
+    # owns it, and a row that duplicates a suite adds cost without adding evidence.
     ("kill_t3", 'kill"nosuch.bas"', 'KILL"NOSUCH.BAS"', "direct",
      "NEEDS-DISK: " "PROVES-T3: " "File not found — the error a listing hits when "
      "the data disk is not the one in the drive"),
@@ -680,10 +651,9 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: " "PROVES-T3: " "Type mismatch — MKI$ converts a NUMBER"),
     ("dskf_t3", 'a=dskf(9)',   'PRINT DSKF(9)',        "direct",
      "NEEDS-DISK: " "PROVES-T3: " "a drive letter that does not exist"),
-    # 🎚️ D-KWT3 BATCH 6 (2026-09-29, Joost: T6 implies T3, "then real T3 rows for
-    # the 24") -- the level-2 keywords whose T6 is not proven, so a T3 row of
-    # their own is what lifts them. Same filter as batches 1-5: the error a 1985
-    # listing would plausibly hit, written to DISAGREE if it can.
+    # The level-2 keywords whose T6 is not proven, so a T3 row of their own is what
+    # lifts them (T6 implies T3). Same filter as above: the error a 1985 listing would
+    # plausibly hit, written to disagree if it can.
     ("cont_t3", 'cont',        'CONT',                  "direct",
      "PROVES-T3: " "Can't continue -- CONT with nothing stopped"),
     ("data_t3", 'data abc',    'READ ZA:DATA ABC',      "stored",
@@ -712,7 +682,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("eof_t3",  'a=eof(1)',    'PRINT EOF(1)',          "direct",
      "NEEDS-DISK: " "PROVES-T3: " "File not open -- EOF on a channel never "
      "OPENed"),
-    # 🎚️ D-KWT3 BATCH 7 (2026-09-29) -- the rigged half of the 24.
+    # The rigged half of the level-2 keywords.
     ("input_t3", 'input za',   'INPUT ZA:PRINT"[I";ZA;"]"', "stored",
      "PROVES-T3: " "RESPOND:ABC|5 `?Redo from start` -- text typed where a number "
      "is asked, then a number"),
@@ -729,12 +699,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("lfiles_t3", 'lfiles"zz*.*"', 'LFILES"ZZ*.*"',     "direct",
      "NEEDS-DISK: " "NEEDS-PRINTER: " "PROVES-T3: " "File not found -- a "
      "pattern nothing matches"),
-    # 🎚️ D-KWBREADTH BATCH 1 — the OTHER half of establishing a tier. A keyword
-    # with one agreeing row has one agreement point; these cover a verb's FORMS.
-    # ⚠️ Every reading here is a VALUE, not an error (silent-failure mode 6, learned
-    # from PAD: a row reading an ERROR cannot tell a working feature from a
-    # differently-failing one), and no reading is 0 on both sides, which would
-    # merely trade mode 6 for mode 2.
+    # Breadth: a keyword with one agreeing row has one agreement point; these cover a
+    # verb's forms. Every reading here is a value, not an error (silent-failure mode 6:
+    # a row reading an error cannot tell a working feature from a differently-failing
+    # one), and no reading is 0 on both sides, which would merely trade mode 6 for mode 2.
     ("sgn_b",   'a=sgn(-5)',   'PRINT"[";SGN(-5);SGN(0);SGN(5);"]"',   "direct",
      "BREADTH: all THREE branches of the sign test in one reading — a row that "
      "took only SGN(5) would pass on an implementation that never returns -1"),
@@ -762,10 +730,10 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "the channel was closed. 🔴 THE BLIND SHAPE WAS MEASURED — the same row with "
      "the CLOSE removed reads 0, not an error, because zerobas allows #1 to be "
      "FORM:channel reopened; a `reopen succeeds` row would have passed without the close."),
-    # D-KWCLOSEBARE: bare `CLOSE` closes EVERY channel, which the `#n` form cannot
-    # exercise. The row opens TWO channels and closes them with one bare CLOSE,
-    # then reads a length back through a reopen -- so a CLOSE that shut only the
-    # first leaves #2 open and the second OPEN fails.
+    # Bare `CLOSE` closes every channel, which the `#n` form cannot exercise. The row
+    # opens two channels and closes them with one bare CLOSE, then reads a length back
+    # through a reopen, so a CLOSE that shut only the first leaves #2 open and the
+    # second OPEN fails.
     ("close_b",  'close',
      'OPEN"W4.TXT"FOR OUTPUT AS#1:PRINT#1,"AB":CLOSE:OPEN"W4.TXT"FOR INPUT AS#1:A=LOF(1):CLOSE#1:PRINT"[";A;"]"',
      "stored",
@@ -788,39 +756,26 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "NEEDS-DISK: " "FORM:tokenised the saved program's own length, read back through a channel: 68 "
      "on BOTH machines, which also says the tokenised on-disk form agrees byte for "
      "FORM:tokenised byte. A SAVE that wrote nothing leaves no file and the OPEN raises."),
-    # 🔭 D-KWSAVEA: `SAVE ...,A` (ASCII) ALSO NEEDS AN ISOLATED PROBE. The row
-    # read `[ 49 ]` on zerobas -- the first byte of the listing, exactly as
-    # designed -- and NOTHING on the reference, which is a divergence about the
-    # APPARATUS as easily as about SAVE: writing then reopening a file inside one
-    # sweep row is the shape `openkw_b` needed six sweeps to get right. SAVE stays
-    # at 1/2 until that is measured on its own.
-    # 🔴 D-KWSAVE: `SAVE"x",A` ENDS THE RUN ON THE REFERENCE AND CONTINUES HERE,
-    # AND THIS ROW IS PINNED DIVERGENT TO SAY SO. Both machines print `[2s]`; only
-    # zerobas goes on to print `[2u]`.
-    # 🔬 MEASURED WITH A CONTROL (scratchpad/saveascii_probe.py, four cases on the
-    # CF-3300): the TOKENISED save continues normally (`< 72 >`, the control), and
-    # after an ASCII one NEITHER a readback NOR a bare `PRINT` NOR a `FILES` is
-    # reached. The mechanism is not a mystery: `ascii_save` drives the LIST walk,
-    # and `LIST` inside a program ENDS THE RUN -- measured on BOTH machines, so
-    # zerobas already gets LIST right and only ascii_save fails to inherit it
-    # (`ex_list` finishes `jp end_line_end`; `ascii_save` finishes
-    # `jp disk_write_end`).
-    # 💰 NOT FIXED TONIGHT, AND THE NUMBER IS WHY: `basic/save.asm` is in the MAIN
-    # image and `make basic-reloc` from a clean tree on 2026-09-15 reads **8 B free
-    # in page 1** with the low region at 0. Turning that tail into
-    # `call disk_write_end / jp end_line_end` is +3 B -- affordable, and more than
-    # a third of what is left, which is exactly the kind of spend that gets
-    # REPORTED rather than taken quietly.
-    # ⛔ AND THERE IS NO ROW AT ALL, WHICH IS THE THIRD THING THIS COST TO LEARN.
-    # The first cut read the file back and scored `ref [value] ''` -- an EMPTY
-    # capture, one of the silent-failure modes and not a verdict. The second was a
-    # two-PRINT shape that read cleanly on both sides -- and POISONED THE REST OF
-    # ITS BATCH: `namekw` and `open_c`, both SUPPORTED minutes earlier, came back
-    # with BLANK REFERENCE SCREENS, echo and all, because a run that ends mid-line
-    # leaves the reference somewhere the next case cannot be typed into. A row that
-    # can only be right by making its neighbours wrong does not belong in a batched
-    # sweep; the measurement lives in the probe, which has a control and a machine
-    # to itself.
+    # `SAVE ...,A` (ASCII) needs an isolated probe. The row read `[ 49 ]` on zerobas (the
+    # first byte of the listing) and nothing on the reference, a divergence about the
+    # apparatus as easily as about SAVE: writing then reopening a file inside one sweep
+    # row is the shape `openkw_b` needed six sweeps to get right. SAVE stays at 1/2
+    # until that is measured on its own.
+    # `SAVE"x",A` ends the run on the reference and continues here; this row is pinned
+    # divergent to say so. Both machines print `[2s]`; only zerobas goes on to print `[2u]`.
+    # Measured with a control (scratchpad/saveascii_probe.py, four cases on the CF-3300):
+    # the tokenised save continues normally (`< 72 >`, the control), and after an ASCII
+    # one neither a readback, a bare `PRINT` nor a `FILES` is reached. `ascii_save` drives
+    # the LIST walk, and `LIST` inside a program ends the run (measured on both machines);
+    # `ex_list` finishes `jp end_line_end` but `ascii_save` finishes `jp disk_write_end`.
+    # Not fixed: the tail change costs 3 B in the main image (`basic/save.asm`), a spend
+    # to report rather than take quietly.
+    # There is no row: reading the file back scored `ref [value] ''`, an empty capture and
+    # not a verdict; a two-PRINT shape read cleanly but poisoned the rest of its batch
+    # (blank reference screens), because a run that ends mid-line leaves the reference
+    # where the next case cannot be typed. A row that can only be right by making its
+    # neighbours wrong does not belong in a batched sweep; the probe has a control and a
+    # machine to itself.
     ("kill",    'kill"x"',
      'A=DSKF(1):KILL"PROG2.BAS":B=DSKF(1):PRINT"[";B-A;"]"', "stored",
      "NEEDS-DISK: " "the FREED SPACE is the behaviour — 1 KB back after the file "

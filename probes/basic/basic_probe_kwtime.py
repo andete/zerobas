@@ -1,51 +1,50 @@
 #!/usr/bin/env python3
-r"""kwtime — the T2/T5 row type: each keyword's test program, TIMED on both sides.
+r"""kwtime — the T2/T5 row type: each keyword's test program, timed on both sides.
 
-D-KWPROVEN (TODO §"WHAT PROVES A RUNG?"). Joost, 2026-09-24:
-  T2  "reasonable time" = the keyword's test program completes within **10x the
-      VG-8020's time** ("use 10x, it will be slow, but it finishes").
-  T5  "on-par speed"    = *"Track the ratio, set no bar yet"* -- the ratio is
-      SHOWN and never ticked.
-So the two rungs are ONE measurement: zerobas / VG-8020 for the same program,
-with completion as the watchdog. This probe takes it; `tools/tier_table.py`
-reads the pin it writes (`build/kwtime.json`) and joins it with kwsweep's.
+Rulings (TODO §"WHAT PROVES A RUNG?"):
+  T2  "reasonable time" = the keyword's test program completes within 10x the
+      VG-8020's time.
+  T5  "on-par speed"    = track the ratio, set no bar yet: the ratio is shown
+      and never ticked.
+Both rungs are one measurement, zerobas / VG-8020 for the same program, with
+completion as the watchdog. `tools/tier_table.py` reads the pin this probe
+writes (`build/kwtime.json`) and joins it with kwsweep's.
 
-🕐 THE CLOCK IS THE PROGRAM-WRITTEN MARK (docs/spec-probe-mark.md), NOT `TIME`.
+The clock is the program-written mark (docs/spec-probe-mark.md), not `TIME`.
 `TIME` counts 1/50 s, so a short row would be a ratio of two small integers;
-the mark reads the EMULATED instant of a RAM write, which is deterministic --
-measured bit-identical across two runs of the prototype on 2026-09-24 -- and
-needs no ROM knowledge on either machine. So there is no "too short to time"
-rule to write: nothing here is quantised. What a short row IS dominated by is the
-marks' own cost (an empty program measured 1.3 ms ref / 3.3 ms zb), and the
-report says so per row rather than hiding it.
+the mark reads the emulated instant of a RAM write, which is deterministic
+(measured bit-identical across two runs) and needs no ROM knowledge on either
+machine. Nothing is quantised, so there is no "too short to time" rule. A short
+row is dominated by the marks' own cost (an empty program measured 1.3 ms ref /
+3.3 ms zb), and the report says so per row.
 
-🔴 A MARK MUST NOT MOVE THE ROW'S OWN LINE NUMBERS. 34 plain rows name a line
+A mark must not move the row's own line numbers: 34 plain rows name a line
 (`GOTO 40`, `ON ERROR GOTO 20`, `RESTORE 50`) in the 10/20/30 numbering the
-harness gives a stored program. So the case is typed with EXPLICIT numbers --
-kwsweep's own `RESPOND:` shape -- with the start mark on line 5 (before 10) and
-the end mark one line past the row's last. Nothing the row names moves.
-🔴 AND THE ROW'S TEXT IS NOT CHANGED, which is why this is a SEPARATE suite and
+harness gives a stored program. So the case is typed with explicit numbers
+(kwsweep's `RESPOND:` shape), the start mark on line 5 (before 10) and the end
+mark one line past the row's last.
+The row's text is not changed either, which is why this is a separate suite and
 not a mark added to kwsweep's rows: a mark is BASIC text, and a row whose
-reading is an ADDRESS (`VARPTR`, `FRE`) would move by the mark's length
-(spec-probe-mark.md rule 3). T1's rows stay exactly as they were.
+reading is an address (`VARPTR`, `FRE`) would move by the mark's length
+(spec-probe-mark.md rule 3).
 
-📋 STATUS OF A ROW:
+Status of a row:
   OK          both sides reach the end mark; zb/ref <= 10
-  SLOW        both reach it; zb/ref > 10                       -> T2 NOT proven
-  HANG        the reference reaches it and zerobas does not     -> T2 NOT proven
+  SLOW        both reach it; zb/ref > 10                       -> T2 not proven
+  HANG        the reference reaches it and zerobas does not     -> T2 not proven
   UNTIMEABLE  neither reaches it -- the row ENDs, errors or RUNs away before its
-              last line, so this SHAPE cannot time it; not a verdict on speed
+              last line, so this shape cannot time it; not a verdict on speed
   REF-ONLY-MISSING  zerobas reaches it and the reference does not -- no ratio
 A `CLS` precedes the start mark: without it a batched run's accumulated screen
-makes `PRINT` scroll, and zerobas's scroll is slower -- measured, batched deltas
-drifted +1.7..3.4 ms from boot-per-case until the `CLS` went in, after which they
-agree to within one interrupt's service time (~0.25 ms).
+makes `PRINT` scroll, and zerobas's scroll is slower. Measured: batched deltas
+drifted +1.7..3.4 ms from boot-per-case without the `CLS`, and with it they agree
+to within one interrupt's service time (~0.25 ms).
 
     python3 probes/basic/basic_probe_kwtime.py [--zb-machine M] [--only KEYS]
     python3 probes/basic/basic_probe_kwtime.py --negative   # live NEGATIVE control
     python3 probes/basic/basic_probe_kwtime.py --selftest   # pure arms, no emulator
 
-Exit: 0 measured (SLOW/HANG rows are FINDINGS, reported, not gate failures --
+Exit: 0 measured (SLOW/HANG rows are findings, reported, not gate failures --
 they feed the sheet); 2 the instrument could not measure (degenerate run, ROM
 changed mid-run, a row that writes the mark values).
 """
@@ -70,77 +69,69 @@ import re  # noqa: E402
 REF = "Philips_VG_8020"
 MARK_ADDR = 0xE000
 START, END = 201, 202        # values no kwsweep row writes (peek_b writes 66 here)
-BAR = 10.0                   # Joost 2026-09-24: "use 10x"
+BAR = 10.0                   # T2 bar: zb/ref within 10x
 PIN = os.path.join(_ROOT, "build", "kwtime.json")
-# 🔴 A DEGENERATE RUN IS REFUSED, NOT PINNED -- the kwcover SUITE_FLOOR lesson. A
-# boot that went wrong times nothing on EITHER side, and a pin of zero OK rows
-# would read as "no keyword completes in reasonable time" on the sheet.
+# A degenerate run is refused, not pinned: a boot that went wrong times nothing on
+# either side, and a pin of zero OK rows would read as "no keyword completes in
+# reasonable time" on the sheet.
 REF_FLOOR = 100
-# 💽 D-KWTDISK (2026-09-24): THE DISK ROWS ARE TIMED AGAINST THE CF-3300. The
-# VG-8020 has no drive, so a disk verb has no time there at all; the CF-3300 is
-# the reference kwsweep already scores those rows against, and it is the rule
-# Joost ruled for the RAM rung -- *"prefer the vg8020"*, disk-only cells take
-# the CF-3300. Its boot is ~6 s longer than the VG's (kwsweep's MACH_BOOT).
+# The disk rows are timed against the CF-3300: the VG-8020 has no drive, so a disk
+# verb has no time there. The CF-3300 is the reference kwsweep already scores
+# those rows against (disk-only cells take it; the RAM rung prefers the VG-8020).
+# Its boot is ~6 s longer than the VG's (kwsweep's MACH_BOOT).
 DISK_REF = "National_CF-3300"
 DISK_REF_BOOT = 14.0
-# 🖨 D-KWTRIG (2026-09-24): the rigs a row may carry ALONE and still be timed.
-# kwtime reads RAM marks, never the artefact, so a rig only has to be PRESENT:
-# the printer plugged, a blank tape in the deck. ⚠️ `tape` (CLOAD) is left out
-# ON PURPOSE: a CLOAD replaces the running program with the one it loads, so
-# the end mark can never fire -- it would read UNTIMEABLE by construction after
-# a 90 s leader per case, twice. `log`/hold/plug rows are not here yet.
+# The rigs a row may carry alone and still be timed. kwtime reads RAM marks,
+# never the artefact, so a rig only has to be present: the printer plugged, a
+# blank tape in the deck. `tape` (CLOAD) needs the type-ahead end mark: the load
+# replaces the program, and the mark waiting in KEYBUF runs when the prompt comes
+# back. `hold`/`plug` rows are not here yet.
 TIMEABLE_RIGS = {("disk",): "disk", ("printer",): "printer", ("tapew",): "tapew",
-                 # ⌨️ D-KWT2RIG (2026-09-28), with the type-ahead end mark in place:
-                 # `log` is a printer whose output is logged -- kwtime reads marks,
-                 # so a plugged printer is all it needs; `disk`+`printer` (LFILES)
-                 # gets its own group against the CF-3300; and `tape` (CLOAD) IS
-                 # timeable now -- the load replaces the program, but the mark
-                 # waiting in KEYBUF runs when the prompt comes back.
+                 # `log` is a printer whose output is logged; kwtime reads marks, so
+                 # a plugged printer is all it needs. `disk`+`printer` (LFILES) gets
+                 # its own group against the CF-3300.
                  ("log",): "printer", ("disk", "printer"): "diskprinter",
                  ("tape",): "tape",
-                 # ⌨️ D-KWT2AUTO: AUTO's rows boot per case (it leaves the machine
-                 # in line entry); their burst leaves AUTO with a Ctrl-C (ta_tail)
+                 # AUTO's rows boot per case (it leaves the machine in line entry);
+                 # their burst leaves AUTO with a Ctrl-C (ta_tail)
                  ("boot",): "boot"}
 GROUP_RIGS = {"diskprinter": ("disk", "printer")}
-# ⌨️ D-KWT2RIG: a row whose timed work IS a restart. `runkw_b` ends its first pass
-# in `RUN`, which re-runs the case's own START-mark line; delta() would take that
-# second START as the NEXT case's and refuse the END. It declares how many.
+# A row whose timed work is a restart: `runkw_b` ends its first pass in `RUN`,
+# which re-runs the case's own START-mark line; delta() would take that second
+# START as the next case's and refuse the END. The row declares how many.
 RESTARTS = {"runkw_b": 1}
 MARK_LITERALS = [f"{a},{v}" for a in ("&HE000", "-8192") for v in (START, END)]
 
 
-# ⏱ T5 = THE KEYWORD ALONE (Joost, 2026-09-24, option (c): "whole program for
-# T2, keyword alone for T5"). Each row gets a TWIN in which every top-level
-# statement that carries the row's keyword is replaced by a no-op assignment
-# PADDED WITH SPACES TO THE SAME LENGTH -- equal length is what keeps
-# `as_stored`'s packing, and therefore every line number the row names, intact.
+# T5 = the keyword alone. Each row gets a twin with every top-level statement
+# that carries the row's keyword deleted (see twin_bodies); a row's whole program
+# is T2, the keyword alone is T5:
 # T5 = (zb row - zb twin) / (ref row - ref twin).
-# ⚠️ For a FUNCTION (`ABS` inside `PRINT`) the carrying statement is the whole
-# PRINT, so the reading includes that statement's own cost: it is the keyword's
-# STATEMENT alone, and the sheet says so rather than claiming more.
-# 🎯 The control that motivated it: `SCREEN2:SCREEN0` is 552 ms on the VG-8020 and
-# 167 ms here, so the PAINT row reads 0.47 while PAINT alone measured 1.76.
+# For a function (`ABS` inside `PRINT`) the carrying statement is the whole PRINT,
+# so the reading includes that statement's own cost: it is the keyword's statement
+# alone, and the sheet says so.
+# Control: `SCREEN2:SCREEN0` is 552 ms on the VG-8020 and 167 ms here, so the PAINT
+# row reads 0.47 while PAINT alone measured 1.76.
 NOISE = 0.0005            # 2x one interrupt's service time (~0.25 ms, measured)
-# 🔴 AND A RELATIVE FLOOR, because the absolute one was calibrated on SHORT rows.
-# Measured 2026-09-24 with the interrupt-synced start: whole rows agree batch vs
-# alone within 0.2%, but a no-op `WIDTH` costs a few ms of an 800-2200 ms row, so
-# its keyword-alone ratio is a ratio of two noise-sized differences (widthkw_c
-# read 3.93 batched, 3.32 alone). A difference must clear 1% of ITS OWN ROW on
-# each side -- 5x the measured row jitter -- or the reading is `~`.
+# A relative floor too, because the absolute one was calibrated on short rows.
+# Measured with the interrupt-synced start: whole rows agree batch vs alone within
+# 0.2%, but a no-op `WIDTH` costs a few ms of an 800-2200 ms row, so its
+# keyword-alone ratio is a ratio of two noise-sized differences (widthkw_c read
+# 3.93 batched, 3.32 alone). A difference must clear 1% of its own row on each
+# side (5x the measured row jitter) or the reading is `~`.
 NOISE_REL = 0.01
-# ⏱ D-T5TWINREM (2026-11-06): AND A BOUND ON THE RATIO ITSELF. Each difference
-# clearing the floor is not enough: a ratio of two differences carries BOTH
-# sides' jitter, NOISE/dr + NOISE/dz relative. From the pin of 2026-11-06, 24
-# of 198 readings were wider than +-25 % (vpoke: dr 0.84 ms, dz 0.71 ms, +-130 %)
-# -- the "T5 is not stable run to run" the item measured (RESTORE 3.7x -> 1.6x
-# on a change that cannot reach it). Such a reading is `~`, as below the floor.
+# A bound on the ratio itself: each difference clearing the floor is not enough,
+# because a ratio of two differences carries both sides' jitter, NOISE/dr +
+# NOISE/dz relative. Measured on one pin, 24 of 198 readings were wider than
+# +-25 % (vpoke: dr 0.84 ms, dz 0.71 ms, +-130 %). Such a reading is `~`, as below
+# the floor.
 T5_UNC = 0.25
 _KWSET = None
 
 
 def row_keyword(crunch, note):
-    """The keyword a row is ABOUT, the way tier_table scores it -- a composite
-    (`ON ERROR GOTO`) contributes its FIRST word, which is the token to find."""
+    """The keyword a row is about, the way tier_table scores it; a composite
+    (`ON ERROR GOTO`) contributes its first word, which is the token to find."""
     global _KWSET
     if _KWSET is None:
         _KWSET = set(tier_table.keywords())
@@ -164,7 +155,7 @@ def split_stmts(line):
 
 
 def carries(stmt, word):
-    """Does `stmt` contain the keyword as a TOKEN, outside string literals?
+    """Does `stmt` contain the keyword as a token, outside string literals?
     `OR` must not match inside `COLOR`, nor `ON` inside `SCREEN0`'s neighbours."""
     bare = re.sub(r'"[^"]*("|$)', '""', stmt.upper())
     pat = r"(?<![A-Z])" + re.escape(word)
@@ -174,34 +165,29 @@ def carries(stmt, word):
 
 
 def twin_bodies(line, word, nth=None):
-    """The row's PACKED body lines with every statement carrying the keyword
-    DELETED -- or None when nothing carries it (a twin identical to the row
+    """The row's packed body lines with every statement carrying the keyword
+    deleted, or None when nothing carries it (a twin identical to the row
     measures nothing).
 
-    🔴 DELETE, DO NOT REPLACE. The first cut swapped the statement for a padded
-    `Z9=0` to keep `as_stored`'s packing, and that no-op was not one: CREATING a
+    Delete, do not replace: a padded no-op `Z9=0` was not one. Creating a
     variable measured 3.0 ms on the VG-8020 and 6.8 ms here, so the twin carried
     extra work heavier on zerobas's side and `abs` read 0.38 alone (its PRINT is
-    8.0 vs 8.6 ms). Working on the ALREADY-PACKED lines makes padding unnecessary:
-    no line is re-packed, so every number the row names holds. A line left empty
-    becomes `REM` -- an empty numbered line would DELETE the line.
-    ⏱ D-T5TWINREM (2026-11-06): that `REM` is ONE statement dispatch the twin runs
-    and the row does not, on both sides. Under the old linear dispatch it cost
-    zerobas ~2000 cycles (REM was entry 59) and the reading understated
-    zerobas's cost; since D-STMTIDX it is an indexed dispatch on both machines,
-    so it stays -- and the sheet's T5 legend says the reading includes it."""
+    8.0 vs 8.6 ms). Working on the already-packed lines needs no padding: no line
+    is re-packed, so every number the row names holds. A line left empty becomes
+    `REM`, because an empty numbered line would delete the line.
+    That `REM` is one statement dispatch the twin runs and the row does not, on
+    both sides; dispatch is indexed on both machines, so it stays, and the
+    sheet's T5 legend says the reading includes it."""
     if not word:
         return None
-    # ⏱ A ROW MAY DECLARE WHICH OCCURRENCE IS TIMED: `TIMED:<n>` in its note
-    # (Joost, 2026-09-24: WIDTH is *"a classic case of two very different effects
-    # of one keyword ... both need a time measurement"*). A row that SETS UP its
-    # state with the keyword and then EXERCISES it -- `WIDTH 36:WIDTH 37` --
-    # declares the exercise, and only that statement is deleted.
-    # 🔴 THE DEFAULT STAYS "EVERY CARRYING STATEMENT", AND "THE LAST" WAS TRIED
-    # AND MEASURED WRONG: in `vdp_d` the last `VDP` statement is the RESTORE of
-    # R1 after `VDP(1)=V AND 223` cleared the interrupt enable, so the twin left
-    # zerobas with VDP interrupts OFF and 107 later zerobas twins came back empty.
-    # Neither "first" nor "last" names the form in general; a row says so.
+    # A row may declare which occurrence is timed: `TIMED:<n>` in its note. A row
+    # that sets up its state with the keyword and then exercises it
+    # (`WIDTH 36:WIDTH 37`) declares the exercise, and only that statement is
+    # deleted. The default stays "every carrying statement": "the last" measured
+    # wrong, since in `vdp_d` the last `VDP` statement restores R1 after
+    # `VDP(1)=V AND 223` cleared the interrupt enable, so the twin left zerobas
+    # with VDP interrupts off and 107 later zerobas twins came back empty. Neither
+    # "first" nor "last" names the form in general; a row says so.
     bodies = omsx_repl.as_stored(line)
     split = [split_stmts(b) for b in bodies]
     hits = [(bi, pi) for bi, parts in enumerate(split)
@@ -221,7 +207,7 @@ def twin_bodies(line, word, nth=None):
 
 
 def twin_line(line, word, nth=None):
-    """The twin as ONE line, for display and the selftest (None = no twin)."""
+    """The twin as one line, for display and the selftest (None = no twin)."""
     b = twin_bodies(line, word, nth)
     return None if b is None else ":".join(b)
 
@@ -235,26 +221,26 @@ def alone(r, z, rt, zt):
     if dr <= max(NOISE, NOISE_REL * r) or dz <= max(NOISE, NOISE_REL * z):
         return None
     if NOISE / dr + NOISE / dz > T5_UNC:
-        return None                 # D-T5TWINREM: the ratio's own band is too wide
+        return None                 # the ratio's own band is too wide
     return dz / dr
 
 
-SYNCVAR = "X7"                 # the interrupt-sync variable -- K26 keeps it unused
+SYNCVAR = "X7"                 # the interrupt-sync variable; K26 keeps it unused
 RESET = "SCREEN0:WIDTH37"       # the per-case starting state (see case_lines)
 FORMS: dict = {}               # row key -> its kwsweep FORM (T5 is per form)
 TIMED: dict = {}               # row key -> the declared timed occurrence, or None
-GROUP: dict = {}               # row key -> "plain" or "disk" (D-KWTDISK)
+GROUP: dict = {}               # row key -> "plain" or a rig group (disk, printer, ...)
 
 
 def select_rows(only=None):
-    """kwsweep's PLAIN rows that declare a FORM -- the rows T1 counts.
+    """kwsweep's plain rows that declare a FORM -- the rows T1 counts.
 
-    Plain = no rig (printer/tape/hold/plug), not an editor (`PROGRAM:`) row,
-    not a `RESPOND:` row: those need machinery this shape does not drive, and a
-    keyword whose only rows are rigged simply has no T2 reading yet.
-    💽 A row whose ONLY rig is the disk IS selected (D-KWTDISK) -- mounting a
-    fresh image is all it needs -- and is timed in its own group against
-    DISK_REF. A disk row with a SECOND rig (`lfiles`: disk + printer) is not."""
+    Plain = no rig (printer/tape/hold/plug), not an editor (`PROGRAM:`) row, not a
+    `RESPOND:` row: those need machinery this shape does not drive, and a keyword
+    whose only rows are rigged simply has no T2 reading yet. A row whose only rig
+    is the disk is selected (mounting a fresh image is all it needs) and timed in
+    its own group against DISK_REF. A disk row with a second rig (`lfiles`: disk +
+    printer) is not."""
     out = []
     for key, _crunch, line, mode, note in kw.SWEEP:
         rigs = kw._row_rigs(note)
@@ -266,16 +252,16 @@ def select_rows(only=None):
         GROUP[key] = TIMEABLE_RIGS[rigs] if rigs else "plain"
         out.append((key, line, mode, row_keyword(_crunch, note)))
         FORMS[key] = kw.row_form(note)
-        RESP[key] = kw.row_respond(note)   # D-KWT2RESP: typed in the burst
+        RESP[key] = kw.row_respond(note)   # typed in the burst
         m = re.search(r"(?<!\S)TIMED:(\d+)(?!\S)", note)
         TIMED[key] = int(m.group(1)) if m else None
     return out
 
 
-# 🔴 A TYPED LINE OVER 38 CHARACTERS IS NOT DELIVERED WHOLE. kwsweep's stored mode
+# A typed line over 38 characters is not delivered whole. kwsweep's stored mode
 # gets past a long single statement through the harness's TXTTAB fallback; a
 # typed, explicitly numbered line has no such path, and one mangled delivery
-# poisons the whole batch. Such rows are left out and NAMED, never dropped quietly.
+# poisons the whole batch. Such rows are left out and named, never dropped quietly.
 MAX_TYPED = 38
 
 
@@ -284,29 +270,28 @@ def too_long(rows):
             if any(len(l) > MAX_TYPED for l in case_lines(r[1], resp=RESP.get(r[0])))]
 
 
-# ⌨️ D-KWT2TA (Joost 2026-09-28: lifting level-1 keywords is the priority). A row
-# that ENDS, STOPS, LISTS, RENUMs... the run never reaches its end-mark line, and
+# A row that ENDs, STOPs, LISTs, RENUMs... never reaches its end-mark line, and
 # CURLIN is a different event per machine for those paths (DIRECT_RETURNERS). So
-# its SECOND pass types `RUN` + CR + the END mark in ONE KEYBUF burst: the mark
+# its second pass types `RUN` + CR + the END mark in one KEYBUF burst: the mark
 # line waits in the type-ahead buffer and runs only when the prompt asks for input
-# again -- right after the command finished -- on BOTH machines, through the same
-# BIOS buffer. Symmetric by construction; RAM marks only; no ROM address observed.
+# again, right after the command finished, on both machines through the same BIOS
+# buffer. Symmetric by construction; RAM marks only; no ROM address observed.
 # Measured (scratchpad/kwt2_typeahead_run.out): LIST of 30 lines 1304/1329 ms vs of
-# 3 lines 188/337 ms, so the reading IS the command's work (LIST does not eat the
+# 3 lines 188/337 ms, so the reading is the command's work (LIST does not eat the
 # waiting line); the fixed prompt round-trip is ~30 ms VG-8020 / ~79 ms here,
 # included on both sides.
 TA_TAIL = f"RUN\rPOKE&H{MARK_ADDR:04X},{END}"
-# ⌨️ D-KWT2RESP: a `RESPOND:` row (INPUT at the console, CONT after a STOP) waits
-# for typed input, which kwtime could not give it. Its burst carries the response
-# lines BETWEEN `RUN` and the mark: INPUT takes its answer from the buffer, the
-# program reaches its own end-mark line, and the trailing mark is only a backstop.
+# A `RESPOND:` row (INPUT at the console, CONT after a STOP) waits for typed
+# input. Its burst carries the response lines between `RUN` and the mark: INPUT
+# takes its answer from the buffer, the program reaches its own end-mark line, and
+# the trailing mark is only a backstop.
 RESP: dict = {}
 
 
 def ta_tail(resp=None, esc=False):
     """The type-ahead burst: RUN, then any response lines, then the END mark.
-    `esc` (D-KWT2AUTO) puts a Ctrl-C before the mark: AUTO's line entry takes
-    every typed line as program TEXT, and only a break leaves it."""
+    `esc` puts a Ctrl-C before the mark: AUTO's line entry takes every typed line
+    as program text, and only a break leaves it."""
     if not resp and not esc:
         return TA_TAIL
     return "\r".join(["RUN", *(resp or [])]) + "\r" + ("\x03" if esc else "") + \
@@ -316,34 +301,33 @@ def ta_tail(resp=None, esc=False):
 def case_lines(line, pad=None, bodies=None, typeahead=False, resp=None, esc=False):
     """The row as explicitly numbered lines, bracketed by the two marks.
     `bodies` (already packed) overrides `line` -- the twin's shape.
-    `typeahead` ends it with TA_TAIL instead of a plain `RUN` (D-KWT2TA)."""
+    `typeahead` ends it with TA_TAIL instead of a plain `RUN`."""
     body = omsx_repl.as_stored(line) if bodies is None else bodies
-    # ⏱ SYNC THE START TO THE INTERRUPT (D-KWT5FORM, 2026-09-24). The start mark
-    # used to land at an arbitrary phase of the 50 Hz interrupt, so a timed
-    # stretch held one interrupt service more or less by chance: measured, the
-    # same rows read up to ~10% apart alone vs in a batch on their keyword-alone
-    # difference. Lines 5-6 wait for TIME to tick, so line 7's mark fires just
-    # after an interrupt on BOTH machines. `SYNCVAR` is a name no kwsweep row
-    # uses -- K26 re-checks that every run, because the first choice, `Q8`, was
-    # used by FIVE rows -- created BEFORE the mark so its cost is not timed.
+    # Sync the start to the interrupt: an unsynced start mark landed at an
+    # arbitrary phase of the 50 Hz interrupt, so a timed stretch held one
+    # interrupt service more or less by chance (measured, the same rows read up to
+    # ~10% apart alone vs in a batch on their keyword-alone difference). Lines 5-6
+    # wait for TIME to tick, so line 7's mark fires just after an interrupt on
+    # both machines. `SYNCVAR` is a name no kwsweep row uses (K26 re-checks that
+    # every run), created before the mark so its cost is not timed.
     first = f"7 POKE&H{MARK_ADDR:04X},{START}"
-    if pad:                                   # --negative: slow THIS side only
+    if pad:                                   # --negative: slow this side only
         first += ":" + pad
     lines = [f"5 CLS:{SYNCVAR}=TIME", f"6 IF TIME={SYNCVAR} THEN 6", first] + \
         [f"{10 * (i + 1)} {b}" for i, b in enumerate(body)]
     lines.append(f"{10 * (len(body) + 1)} POKE&H{MARK_ADDR:04X},{END}")
-    # 🔴 EVERY CASE OPENS WITH CTRL-STOP, THEN ITS OWN `NEW`. Measured: the twin
-    # of `sprite_on` deletes `ON SPRITE GOSUB`/`SPRITE ON` and then waits forever
-    # for a collision that can no longer fire -- and in a batched boot EVERY later
-    # case was typed into that running program, so 113 twins came back empty,
-    # PAINT's among them. A hang must cost its own reading and nothing else.
-    # The harness's own inter-case reset is OFF (`reset=()`): it types BEFORE a
-    # case's lines, i.e. into the buffer of whatever is still running.
-    # 🔴 AND EVERY CASE STARTS FROM ONE STATE (D-KWT5FORM, 2026-09-24): measured,
-    # the SAME twin program read 831.5 ms in one run and 787.1 ms in the next,
-    # the only difference a NEIGHBOUR's twin -- screen mode and width leak from
-    # case to case, and `NEW` resets neither. `SCREEN0:WIDTH37` puts both machines
-    # in the same mode and width before the start mark, whatever came before.
+    # Every case opens with Ctrl-Stop, then its own `NEW`: the twin of `sprite_on`
+    # deletes `ON SPRITE GOSUB`/`SPRITE ON` and then waits forever for a collision
+    # that can no longer fire, and in a batched boot every later case was typed
+    # into that running program (113 twins came back empty). A hang must cost its
+    # own reading and nothing else. The harness's own inter-case reset is off
+    # (`reset=()`): it types before a case's lines, into the buffer of whatever is
+    # still running.
+    # Every case starts from one state: the same twin program read 831.5 ms in one
+    # run and 787.1 ms in the next, the only difference a neighbour's twin, since
+    # screen mode and width leak from case to case and `NEW` resets neither.
+    # `SCREEN0:WIDTH37` puts both machines in the same mode and width before the
+    # start mark.
     tail = ta_tail(resp, esc) if (typeahead or resp or esc) else "RUN"
     return [omsx_repl.BREAK_PREFIX, "NEW", RESET] + lines + [tail]
 
@@ -352,15 +336,15 @@ def delta(marks, restarts=0):
     """Emulated seconds from this case's START mark to its END mark, or None.
 
     In a batched boot every case arms its own watchpoint and none is removed, so
-    case i's log also holds LATER cases' writes. Take the first START, then the
-    first END after it -- but only if it comes before the NEXT START, or a case
+    case i's log also holds later cases' writes. Take the first START, then the
+    first END after it, but only if it comes before the next START, or a case
     that never finished would borrow the next case's END."""
     starts = [t for t, v in marks if v == START]
     if not starts:
         return None
     t0 = starts[0]
-    # D-KWT2RIG: a row that declares `restarts` re-runs its own START line that
-    # many times; the END must come AFTER those and BEFORE the next case's START
+    # a row that declares `restarts` re-runs its own START line that many times;
+    # the END must come after those and before the next case's START
     k = 1 + restarts
     if restarts and len(starts) < k:
         return None
@@ -380,17 +364,17 @@ def status(ref, zb):
     return "OK" if zb / ref <= BAR else "SLOW"
 
 
-CURLIN_HI = 0xF41D             # CURLIN's high byte: $FF = direct mode (D-CURLIN)
+CURLIN_HI = 0xF41D             # CURLIN's high byte: $FF = direct mode
 
 
 def curlin_end(marks, watch):
     """Emulated seconds from this case's START mark to the first CURLIN := $FFFF
-    AFTER it (the program has ended and BASIC is back in direct mode), or None.
+    after it (the program has ended and BASIC is back in direct mode), or None.
 
-    ⏱ D-KWUNTIME (2026-09-24): the end signal for the rows that END before
-    their own end mark. Both machines publish CURLIN now (D-CURLIN). ⚠️ `RUN`
-    itself runs as a DIRECT line, so a $FFFF lands just BEFORE the start mark --
-    only a write after it counts, and before the next case's START."""
+    The end signal for rows that END before their own end mark; both machines
+    publish CURLIN. `RUN` itself runs as a direct line, so a $FFFF lands just
+    before the start mark: only a write after it counts, and before the next
+    case's START."""
     starts = [t for t, v in marks if v == START]
     if not starts:
         return None
@@ -401,7 +385,7 @@ def curlin_end(marks, watch):
 
 
 def resolve(pair, bias):
-    """One case's time: the END MARK when it fired, else CURLIN's end corrected
+    """One case's time: the END mark when it fired, else CURLIN's end corrected
     by this machine's measured bias. -> (seconds or None, "mark"|"curlin"|None)."""
     mark, curl = pair
     if mark is not None:
@@ -413,8 +397,8 @@ def resolve(pair, bias):
 
 def machine_bias(pairs):
     """-> (median, min, max) of CURLIN-end minus MARK-end over the cases that
-    have BOTH -- the time each machine takes from a program's end to publishing
-    $FFFF. MEASURED ASYMMETRIC: `abs` read +2.48 ms on the VG-8020 and +0.25 ms
+    have both: the time each machine takes from a program's end to publishing
+    $FFFF. Measured asymmetric: `abs` read +2.48 ms on the VG-8020 and +0.25 ms
     here, so an uncorrected CURLIN time would flatter zerobas."""
     d = sorted(c - m for m, c in pairs if m is not None and c is not None)
     if not d:
@@ -422,13 +406,13 @@ def machine_bias(pairs):
     return d[len(d) // 2], d[0], d[-1]
 
 
-# 🔴 CURLIN'S END IS ONLY THE SAME EVENT ON BOTH MACHINES FOR AN `END` PATH.
-# Measured 2026-09-24: rows that end in a Break or an error MESSAGE (stopkw 0.26,
-# attrkw 0.29, onkw_b 0.28) or in a statement that returns to direct mode ITSELF
-# (listkw 239x) read ratios no program can have -- the reference publishes $FFFF
-# at a different point in those paths than zerobas does. So CURLIN is accepted
-# only for a row that has an END statement, names none of these, and whose
-# screen shows no "... in <line>" message on either side.
+# CURLIN's end is the same event on both machines only for an `END` path.
+# Measured: rows that end in a Break or an error message (stopkw 0.26, attrkw 0.29,
+# onkw_b 0.28) or in a statement that returns to direct mode itself (listkw 239x)
+# read ratios no program can have, since the reference publishes $FFFF at a
+# different point in those paths than zerobas does. So CURLIN is accepted only for
+# a row that has an END statement, names none of these, and whose screen shows no
+# "... in <line>" message on either side.
 DIRECT_RETURNERS = ("LIST", "LLIST", "NEW", "STOP", "CONT", "RUN")
 ERR_LINE = re.compile(r"\bin \d+\b")
 
@@ -443,16 +427,16 @@ def curlin_ok(line, caps):
 
 
 def group_kwargs(group, machine):
-    """-> the extra run_cases kwargs a group needs on `machine`, built FRESH per
+    """-> the extra run_cases kwargs a group needs on `machine`, built fresh per
     call: the disk rig hands out a private copy of the test image each time, so
-    the plain run and its twin both start from the image as shipped -- a row
-    that KILLs or NAMEs a file cannot change what the next measurement sees."""
+    the plain run and its twin both start from the image as shipped; a row that
+    KILLs or NAMEs a file cannot change what the next measurement sees."""
     if group == "plain":
         return {}
     extra = kw._rig_kwargs(GROUP_RIGS.get(group, (group,)))
-    # the artefact is not read here -- only the marks -- so the rig's own
-    # capture override and tape path are dropped; its `batch` is KEPT: the
-    # tape-write rig needs a boot per case (a fresh tape each time).
+    # the artefact is not read here, only the marks, so the rig's own capture
+    # override and tape path are dropped; its `batch` is kept: the tape-write rig
+    # needs a boot per case (a fresh tape each time).
     extra.pop("capture", None)
     extra.pop("_tape_path", None)
     if machine == DISK_REF:
@@ -462,8 +446,8 @@ def group_kwargs(group, machine):
 
 def calibrate(machine, extra=None):
     """-> this machine's END-path bias: from the end mark to CURLIN := $FFFF when
-    the program then runs `END`. LIVE every run, never a constant -- measured
-    2026-09-24 at +0.40 ms (ref) / +0.30 ms (zb) over falling off the end."""
+    the program then runs `END`. Live every run, never a constant (measured
+    +0.40 ms ref / +0.30 ms zb over falling off the end)."""
     lines = ([omsx_repl.BREAK_PREFIX, "NEW", RESET,
               f"5 CLS:{SYNCVAR}=TIME", f"6 IF TIME={SYNCVAR} THEN 6",
               f"7 POKE&H{MARK_ADDR:04X},{START}", "10 A=1",
@@ -483,7 +467,7 @@ def calibrate(machine, extra=None):
 def measure(machine, rows, pad=None, twin=False, caps_out=None, extra=None,
             typeahead=False):
     """Time `rows` in one batched boot -> [(mark_seconds, curlin_seconds)].
-    `twin=True` times each row's TWIN; a row with no twin gets (None, None)
+    `twin=True` times each row's twin; a row with no twin gets (None, None)
     without being typed."""
     bods = [twin_bodies(r[1], r[3], TIMED.get(r[0])) if twin
             else omsx_repl.as_stored(r[1])
@@ -514,40 +498,35 @@ def measure(machine, rows, pad=None, twin=False, caps_out=None, extra=None,
 
 
 def rom_part(fp):
-    """The ROM hashes of a fingerprint, without the git revision -- two pins from
+    """The ROM hashes of a fingerprint, without the git revision: two pins from
     one battery share ROMs; a commit in between must not make them disagree."""
     return " ".join(p for p in (fp or "").split() if not p.startswith("git="))
 
 
 def negative(zb_machine):
-    """LIVE NEGATIVE CONTROL: the same rows, zerobas's side padded with a delay
-    loop inside the timed window. Every one MUST come back SLOW -- if any reads
-    OK, the ratio or the bar is not doing what the sheet will claim."""
+    """Live negative control: the same rows, zerobas's side padded with a delay
+    loop inside the timed window. Every one must come back SLOW; if any reads OK,
+    the ratio or the bar is not doing what the sheet will claim."""
     rows = select_rows({"abs", "mid", "sgn"})
     if len(rows) != 3:
         print(f"kwtime --negative: expected 3 control rows, found {len(rows)}")
         return 2
     ref = [p[0] for p in measure(REF, rows)]
     zb = [p[0] for p in measure(zb_machine, rows, pad="FOR Q9=1 TO 200:NEXT")]
-    # 💽 D-KWTDISK: THE DISK GROUP GETS ITS OWN ARM, because it is a different
-    # route -- another reference machine, a mounted image, its own kwargs -- and
-    # a route that silently timed the wrong machine or nothing would still print
-    # plausible ratios. `lof` is the shortest disk row (~1.2 s on the CF-3300),
-    # so its pad is proportionate: ~14 s of delay loop puts zerobas's side near
-    # 12x, where 200 iterations would not move a one-second row at all.
-    # ⚠️ NOT MORE: 6000 iterations (~29 s) ran past the disk rig's 20 s capture
-    # window and read HANG -- caught, but not the SLOW this arm asserts, and a
-    # HANG would pass for a different reason.
-    # 🔴 THE PAD IS PRICED IN ITERATIONS, SO IT MOVES WHEN NEXT DOES. It was
-    # 3000 at ~4.9 ms each; D-FORFLOAT (2026-09-27) made a default-type loop
-    # float arithmetic, ~7 ms a pass (`nextkw` 1.64x -> 2.37x the VG-8020), and
-    # 3000 then read HANG. 2000 is the same ~14 s.
-    # 🔴 AND IT MOVED AGAIN (D-FORFAST, 2026-10-20): an int-valued NEXT takes an int16
-    # fast path, ~2 ms a pass, and 2000 became ~4 s -- `lof` read 3.7x, OK, and this
-    # arm went RED. So the pad is priced in TIME now, not iterations: wait until TIME
-    # has advanced 700 ticks (14 s at the EU machines' 50 Hz) whatever NEXT costs.
-    # Q7 is -1 while waiting (NEXT steps it to 0, <= 0, continue) and 0 once the
-    # time is up (NEXT steps it to 1, past the limit, exit).
+    # The disk group gets its own arm, because it is a different route (another
+    # reference machine, a mounted image, its own kwargs), and a route that
+    # silently timed the wrong machine or nothing would still print plausible
+    # ratios. `lof` is the shortest disk row (~1.2 s on the CF-3300), so its pad is
+    # proportionate: ~14 s of delay puts zerobas's side near 12x, where 200
+    # iterations would not move a one-second row at all. Not more: ~29 s ran past
+    # the disk rig's 20 s capture window and read HANG, which would pass for a
+    # different reason than the SLOW this arm asserts.
+    # The pad is priced in time, not iterations, so it does not move with the cost
+    # of NEXT (an int-valued NEXT takes an int16 fast path, ~2 ms a pass; a
+    # default-type loop is float arithmetic, ~7 ms): wait until TIME has advanced
+    # 700 ticks (14 s at the EU machines' 50 Hz). Q7 is -1 while waiting (NEXT
+    # steps it to 0, <= 0, continue) and 0 once the time is up (NEXT steps it to 1,
+    # past the limit, exit).
     drow = select_rows({"lof"})
     if len(drow) != 1 or GROUP.get("lof") != "disk":
         print("kwtime --negative: expected the disk control row `lof`")
@@ -608,9 +587,9 @@ def selftest():
         ta_tail(["REM Z"], esc=True) == f"RUN\rREM Z\r\x03POKE&H{MARK_ADDR:04X},{END}")
     arm("K49 NEGATIVE: no Ctrl-C unless asked",
         "\x03" not in ta_tail(["REM Z"]) and "\x03" not in TA_TAIL)
-    # D-SETTLEKEY: a boot-per-case group's readings must land under each case's
-    # OWN index -- a fake run_batch stands in for the boot, so this runs with no
-    # emulator. The failure it guards was silent: every mark under key 0.
+    # A boot-per-case group's readings must land under each case's own index; a
+    # fake run_batch stands in for the boot, so this runs with no emulator. A
+    # reading filed under the wrong index fails silently, so the arm checks it.
     def fake_rb(machine, cases, **kw):
         so = kw.get("settle_out")
         if so is not None:
@@ -783,7 +762,7 @@ def main():
             zt, _ = resolve(ztp, zbb[0])
             if rv and zv and rv != zv:
                 # one side reached its end mark and the other only ended: the two
-                # machines took DIFFERENT PATHS through the same program -- a
+                # machines took different paths through the same program, a
                 # behaviour difference, never a timing
                 st, r, z, rt, zt = "PATH-DIFFERS", None, None, None, None
             else:
@@ -804,8 +783,8 @@ def main():
                   f"{(f'{al:.2f}' if al else '~'):>6}  {st}"
                   + ("" if group == "plain" else f"  [{group}: {refm}]"))
         timed += sum(1 for p in ref if p[0] is not None)
-        # --- D-KWT2TA pass 2: the rows NEITHER side could end, re-timed by a
-        # type-ahead end mark (see TA_TAIL). Marks only -- never CURLIN.
+        # Pass 2: the rows neither side could end, re-timed by a type-ahead end
+        # mark (see TA_TAIL). Marks only, never CURLIN.
         ta = [r for r in grows if res.get(r[0], {}).get("status") == "UNTIMEABLE"]
         if ta:
             tr = measure(refm, ta, extra=group_kwargs(group, refm), typeahead=True)
