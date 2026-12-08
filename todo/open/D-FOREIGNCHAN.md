@@ -32,6 +32,31 @@
         with CF clear, CF at the end -- hit. ➡️ Next: design the LOAD handler set on these contracts and price it
         against what leaves the disk ROM (zerobas's own LOAD hooks, by the ONE MECHANISM ruling); building waits for
         Joost's call on the price.
+      📏 **WHICH HOOKS A DISK ROM CLAIMS (2026-12-08)** -- each cell's first byte after boot, $F7 claimed / $C9 empty
+        ([`AE_hookclaim.out`](../../scratchpad/AE_hookclaim.out), scratchpad/xhookclaim.py): the NMS 1200 claims GETP NOFO NULO NTFL BINS BINL FILE DGET
+        FILO INDS LOC LOF EOF BAKU PARD NODE; SETF, MERG, SAVE, RSLF, SAVD, FPOS, DEVN, GEND stay BASIC's. Ours claims
+        NULO NTFL FILE DGET FILO INDS. (Predicted GETP unclaimed -- MISS: the device answers it.)
+      📏 **TODAY'S SIDE (2026-12-08, a Sonnet read of disk/ and basic/, spot-checked here):** zerobas uses four of these
+        cells with private conventions. $FE5D (NULO) is a SELECTOR multiplexer -- A = FOPEN_SEL (SAVE, BSAVE, BLOAD,
+        AOPEN, GETB, OCHK, MAKE, APND, RAND, INP, AUTO, LOAD; disk/kernel-hooks.asm hk_dpload), status back in
+        DISKOP_STATUS, CF = claimed; MS passes HL = the block, A = the device, E = the mode. $FE8A (INDS) takes A = an op
+        (0 byte, 1 raw, 2 EOF peek, 6 LOF, 8 LOC) and the channel in FCH_ACTIVE, and already answers MS's way: A = the
+        byte, CF = the end. $FE62 (NTFL) takes A = the mode, FCH_ACTIVE; $FE85 (FILO) A = the byte, FCH_ACTIVE. The block
+        layout is already MS's (FILTAB words, the 9-byte header: +0 mode, +3 read-ahead, +4 device, +6 position).
+        PTRFIL ($F864) is NOT a block pointer here: its low byte is zerobas's PRDEST (0 screen / 1 file), written in
+        four places. None of PARD, NODE, GETP, SETF, MERG is touched by zerobas.
+      💰 **THE LOAD-ONLY PIECE, PRICED (2026-12-08; estimates, ±30 %):** in MS's convention, on both BASICs (ONE
+        MECHANISM): PARD (the "A:" prefix -> A = the device, fb_parse's front, ~15 B), NODE (A := the default drive,
+        ~4 B), NULO for mode 1 (HL = the block: mount, find, fill +0 / +3 / +4 / +6, PTRFIL := the block; over din_open
+        and fat_io_find, ~40 B), GETP (block + 4 -> the block, A = its mode, ~6 B), INDS (the block -> the channel,
+        then op 0, ~15 B), NTFL for mode 1 (PTRFIL := 0, the row freed, ~10 B): **~90 B in the disk ROM.** What leaves
+        it: hk_aopen + hk_agetb (ASCII LOAD's two private arms, 34 B) and their two selector tests (~8 B): **net ~+50 B**.
+        The disk ROM's free space is pads only (the largest 24 B); ~50 B needs a carve. Main's side: ASCII LOAD
+        drives PARD .. NTFL itself, and PTRFIL becomes the block pointer MS-BASIC has -- PRDEST's four writers and
+        ISFLIO change with it (main has room to find, Joost 2026-12-04). The rest of the chain (OPEN's modes 2 / 3 /
+        4, FILO, NOFO, EOF, LOC, LOF, BAKU, BINS, BINL) is the same move done wide; measure each one's contract first.
+        ❓ FOR JOOST: build the LOAD-only piece (AUTOEXEC.BAS on a foreign BASIC; PTRFIL becomes a pointer in zerobas
+        too), or wait and do the whole channel chain in one move?
       ➡️ Measure H.GETP's answer, then each channel hook's (H.FILO, H.INDS, H.NTFL, H.EOF, H.LOC, H.LOF, H.BAKU, H.BINS,
         H.BINL, H.DGET), the file block's layout (MS-BASIC's FILTAB / PTRFIL, published cells), and price the handler
         set against the disk ROM's room.
