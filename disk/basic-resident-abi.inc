@@ -22,15 +22,15 @@ ZB_HOST_SIG equ 0425AH   ; NOT-A-CELL: "ZB", little-endian
 ENDFLAG equ 0F6FFH   ; 1 = END/STOP reached, stop the run (1 B)
 ONEFLG equ 0F6BBH   ; 1 B: $FF = currently inside a handler (no RESUME
 STRSCR equ 0F55EH   ; = BUF ($F55E): [len][bytes:STRMAX] staging (256 B)
-FN_RESUME equ 0F6BCH   ; D-FNEXPR: cursor past a filename expr (2 B) -- published TEMP2 (D-WSZERO)
+FN_RESUME equ 0F6BCH   ; cursor past a filename expr (2 B) -- the reference's TEMP2
 DISKOP_STATUS equ 0FCAEH   ; tenant -> main: the disposition (1 B)
 DISK_FCB_NAME equ 0EF9CH   ; DISK-ONLY: +1..+11: 8.3 name field (11 bytes)
 FILES_HASPAT equ 0F09DH   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
 FAC equ 0F7F6H   ; float accumulator = DAC: value bytes as tokenised (8)
 FPERR equ 0F7B9H   ; runtime numeric-error flag: 0 none / 1 overflow / (1 B)
 FACTYP equ 0F663H   ; 2=int / 4=single / 8=double (1)
-FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's, D-COPYSLOW step 2 B6)
-FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's, D-COPYSLOW step 2 B4)
+FSECTOR_BUF equ 0ED95H   ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
+FWBUF equ 0EB95H   ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
 STRPTR equ 0FD0EH   ; pointer to the [len][bytes] descriptor (2 bytes)
 DISKOP_OP equ 0FCACH   ; main -> tenant: DISKOP_SEL_* primitive selector (1)
 DISKOP_ERR equ 0FC9AH   ; tenant -> main: ERR code of the last DSKIO failure, 0 = none (1)
@@ -43,12 +43,12 @@ TXTMAX_NODISK equ 0F380H   ; NOT-A-CELL: the diskless build's text ceiling
 PRGEND equ 0FC96H   ; addr of the $0000 end-of-program marker (2 bytes)
 DSV_PTR equ 0EFE6H   ; DISK-ONLY: SAVE: current source byte pointer (2)
 DSV_END equ 0EFE8H   ; DISK-ONLY: SAVE/BSAVE: last source byte addr, inclusive (2)
-DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran -- D-DRVCOUNT)
+DISKSLOT_OK equ 0FB21H   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
 CURPTR equ 0F7BCH   ; current load pointer (2 bytes) -- SWPTMP+0
 EXECPTR equ 0F7C0H   ; execution address   (2 bytes) -- SWPTMP+4
-VRAM_FLAG equ 0F664H   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle (D-WSZERO s6)
+VRAM_FLAG equ 0F664H   ; 1 = ",S" VRAM save/load (1) -- published DORES, idle
 ENDPTR equ 0F7BEH   ; final load address  (2 bytes) -- SWPTMP+2
-BL_OFS equ 0F69FH   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- published TEMP8 (D-WSZERO; was SW_ADDR's)
+BL_OFS equ 0F69FH   ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
 COPY_SRC equ 0EFD5H   ; DISK-ONLY: the source's 11-byte 8.3 name field
 COPY_CLUS equ 0EFE0H   ; DISK-ONLY: the source's first cluster (word)
 COPY_LEFT equ 0EFE2H   ; DISK-ONLY: bytes still to copy (4-byte LE)
@@ -56,7 +56,7 @@ FILES_ENTIDX equ 0EFEBH   ; DISK-ONLY: FILES: dir entry index 0..15 within a sec
 LPTPOS equ 0F415H   ; printer head column, 0-based (1)
 FCH_ACTIVE equ 0F733H   ; channel live in the engine globals, 0 = none (1)
 FCH_MODES equ 0F71CH   ; 16 B ($F71C..$F72B)
-FCH_CEIL equ 0000FH   ; repack: the MEASURED reference ceiling (§3, exactly
+FCH_CEIL equ 0000FH   ; the reference's MEASURED ceiling (exactly 15)
 LPT_MODE equ 00005H   ; FCH_MODES value: channel open to the LPT: printer device
 DOUT_MODE equ 00003H   ; FCH_MODES value: disk OUTPUT through disk.rom's FCB
 DOUT_BLK equ 00025H   ; its row: +0..36 the FCB, +37..38 the channel's
@@ -64,7 +64,7 @@ FCH_RECMAX equ 00100H   ; the largest record (the OPEN LEN= domain is 1..256)
 DOUT_FLG equ 00027H   ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
 DOUT_RFULL equ 00000H   ; bit: the record is full and not yet written
 DOUT_DEAD equ 00001H   ; bit: a CLOSE failed; the next CLOSE frees it
-FCH_RECLENS equ 0EFA7H   ; DISK-ONLY: 32 B ($EFA7..$EFC6). ~~$EA92..$EAFF free (110 B)~~
+FCH_RECLENS equ 0EFA7H   ; DISK-ONLY: 32 B ($EFA7..$EFC6)
 GP_RECNO equ 0EFCBH   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's record number,
 GP_SEC equ 0F07BH   ; DISK-ONLY: file logical-sector index of the record (2)
 GP_WITHIN equ 0F07DH   ; DISK-ONLY: byte offset of the record within its sector (0/256, 2) (2 B)
@@ -75,9 +75,9 @@ GP_PHYS equ 0F084H   ; DISK-ONLY: resolved absolute physical sector (2)
 GP_FLAGS equ 0F088H   ; DISK-ONLY: bit0 = extend (PUT allocates; GET does not) (1)
 GP_RECLEN equ 0F09AH   ; DISK-ONLY: active channel's record length (word), loaded per calc
 GP_SRC equ 0EFC7H   ; DISK-ONLY: pass cursor into FSECTOR_BUF (2)
-GP_LEFT equ 0EFC9H   ; DISK-ONLY: record bytes still to move, ends $EA3E (2 B)
+GP_LEFT equ 0EFC9H   ; DISK-ONLY: record bytes still to move (2 B)
 FCH_RDMODE equ 0F6A6H   ; current read: 0=INPUT# (stop at ','/CR), 1=LINE (1)
-STRMAX equ 000FFH   ; repack build: string heap (slice-4a §8)
+STRMAX equ 000FFH   ; repack build: string heap
 LRSET_JUST equ 0EFD1H   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
 MIDS_DEST equ 0F65EH   ; MID$ statement: the target descriptor's address (2 B)
 EQ_TOKEN equ 000EFH   ; '='
@@ -86,8 +86,8 @@ FLD_END equ 0F019H   ; DISK-ONLY: FIELD: the end of the channel's record, block+
 RVDESC equ 0F698H   ; [len:1][ptr:2] scratch descriptor (3 B)
 FMT_RESULT equ 0EFEAH   ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
 LINEBUF equ 0F55EH   ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
-SUBROM_ENTRY_BASE_P1 equ 04010H   ; sub-ROM page-1 jp-table base
-SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (CALL FORMAT eviction, sub/
+SUBROM_ENTRY_BASE_P1 equ 04010H   ; sub-ROM page-1 jp-table base (the disk $4010 DSKIO convention)
+SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's sector-build/write bulk
 
 ; --- page-1 call-back targets: reached by an INTER-SLOT call (MSX2 TH), not an absolute one ---
 fname_expr equ 06D25H

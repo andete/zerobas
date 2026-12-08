@@ -401,8 +401,8 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$F2C7-$F2C7` | 1 |   | I:D | I:D | I:D | I:D |   |   |   | WRBLK_RECSEC |
 | `$F2C8-$F2CA` | 3 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | DPSAVE_SP/WRBLK_RS, WRBLK_CURVALID |
 | `$F2CB-$F2CC` | 2 |   | I:D | I:D | I:D | I:D |   | D:D |   | WRBLK_CURSEC |
-| `$F2CD-$F2CF` | 3 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE, BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT |
-| `$F2D0-$F2D5` | 6 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:M |   | BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART, BDOS_WRBUFLEN/FWR_BUFLEN, BDOS_WRBYTES/FWR_BYTE... |
+| `$F2CD-$F2CD` | 1 |   | I:D | I:D | I:D | I:D |   | H:D D:D |   | BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE |
+| `$F2CE-$F2D5` | 8 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:M |   | BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT, BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART, BDOS_WRBUFLEN... |
 | `$F2D6-$F2D9` | 4 |   | I:D | I:D | I:D | I:D |   | H:D D:D B:MS |   | RDBLK_REQ, BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE |
 | `$F2DA-$F2DB` | 2 |   | I:D | I:D | I:D | I:D | b:S | b:S H:D D:D B:MR | b:S | BDOS_DIROFF/FWR_DIROFF/RDBLK_DST |
 | `$F2DC-$F2DC` | 1 |   | I:D H:D D:D | I:D B:D | I:D H:D D:D B:D | I:D H:D | b:S | b:S D:D B:M | b:S | WRBLK_REQ |
@@ -653,7 +653,7 @@ SPDX-License-Identifier: BSD-2-Clause
 | `$FBF4-$FC15` | 34 |   | D:M |   | D:M |   |   | D:M |   |  |
 | `$FC16-$FC17` | 2 |   | B:M |   | B:M |   |   | B:M |   | DISKOP_A |
 | `$FC18-$FC1F` | 8 |   | D:M B:M | B:M | D:M B:M | B:M |   |   |   | GFX_SPATN |
-| `$FC20-$FC3F` | 32 |   | B:M |   |   | B:M |   |   |   | (in GFX_SPATN) |
+| `$FC20-$FC3F` | 32 |   | B:M |   |   | B:M |   |   |   |  |
 | `$FC40-$FC49` | 10 |   |   |   |   |   |   |   |   |  |
 | `$FC4A-$FC4B` | 2 |   | b:D I:D H:D B:D | b:D I:D H:D | b:D I:D H:D | b:D I:D H:D B:D |   | b:D H:D B:MDR | b:D H:D B:MD | HIMEM |
 | `$FC4C-$FC88` | 61 |   | B:M |   |   | B:M |   | I:M B:M | I:M | ZTRAP, ZINTVAL, ZINTCNT, TRAPENA, TRAPSVC, SUBSLOT_OK |

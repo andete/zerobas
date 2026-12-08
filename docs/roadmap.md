@@ -135,8 +135,9 @@ costs a question.
   [decision-assembler-linker.md](decision-assembler-linker.md)). No switch to another assembler; topic-ordered source
   comes from a placer that writes `org` addresses (D-SPACETOOL design A). Revisit only if D-SPACETOOL step 2 shows a
   placer over pasmo cannot work. pasmo's silent failures are errors: `make asm-strict-check`.
-- *(Joost 2026-12-05)* **No source file over 1,000 lines, comments included** (*"poor form"*). A new file stays
-  under; an existing one only shrinks until it is split (D-FILESIZE).
+- *(Joost 2026-12-05 / 12-08)* **About 1,000 lines per source file, comments included, as a guide** (*"poor
+  form"* above it; *"the 1000 line is not a hard rule"*). Splits follow the file's own topics (*"it should be
+  logical splits"*); a cohesive file somewhat over stays whole. A listed long file may not grow (D-FILESIZE).
 
 ## 5. Standing technical rulings
 

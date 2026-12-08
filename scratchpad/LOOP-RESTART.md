@@ -31,8 +31,11 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
   -- `docs` for item / doc text, `static` for comments and docs, `scoped` for a tool or a local ROM change, `full`
   only when Joost asks. Predict the result; push only on green. ROMs byte-identical to a gated build run no
   battery (gate_wt skips it; roadmap §4).
-- Never two emulator probes at once. Parallel agents work in isolated instances (`tools/agent_wt.py NAME --fresh`,
-  briefs in [ISO-AGENT-BRIEF.md](ISO-AGENT-BRIEF.md)), cherry-picked serially into main.
+- Emulator runs in separate instances may run at once (measured identical, 2026-11-23): the gate's worktree, each
+  `tools/agent_wt.py NAME --fresh` instance and the main checkout each have their own openMSX home. Never two in ONE
+  instance, one gate at a time, and the two tape probes that kill every openMSX (`basic_probe_cas_verify.py`,
+  `basic_probe_cas_match_cf3300.py`) run alone. Parallel agents' work is cherry-picked serially into main (briefs in
+  [ISO-AGENT-BRIEF.md](ISO-AGENT-BRIEF.md)).
 
 ## The loop command
 

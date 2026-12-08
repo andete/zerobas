@@ -25,4 +25,10 @@
          probes/basic/kwsweep_rows_1..6.py at its own section headers; the reassembled list equals the old one row for
          row. The probe is at 1,814 lines; its code is the second cut. tools/gate_wt.py keys the knife skip on the
          row files too.
-      Close when the ratchet's list is empty.
+      🧭 **JOOST 2026-12-08:** "I wonder if splitting should be postponed for now?" -- yes: basic/sysvars.inc
+        gets its comment pass (D-COMMENTSTYLE), not a split. About 120 tools and probes name the file, and
+        tools/check_switch_builds.py and tools/ram_map.py read it as one piece, so a split is its own slice, later.
+      🧭 **JOOST 2026-12-08:** "when we split for the 1000 lines rule, it should be logical splits and the 1000 line
+        is not a hard rule". A split follows the file's own topics; a cohesive file somewhat over 1,000 lines stays
+        whole. The ratchet stays (a listed file may not grow).
+      Close when every listed file is either split along its topics or judged cohesive as it is.

@@ -23,6 +23,13 @@
       ➡️ IF A SWEEP IS ORDERED: per directory, Sonnet drafts and this model reviews; every built ROM byte-identical
         before / after (the D-NOLINECITE method); a byte budget's reasoning stays (WHY a shared tail exists), its
         slice narrative goes.
+      📝 basic/sysvars.inc (2026-12-08): 6,199 -> 3,512 lines, comment-only 4,886 -> 2,198; every ROM byte-identical,
+        the RAM map identical. Six Sonnet drafters by range, reviewed here. This file has more comment text that tools
+        read: `NOT-A-CELL`, `DISK-ONLY` and `BOOT-ONLY` at the head of a cell's own comment (tools/ram_map.py, exact
+        case), widths on an equ line or its continuation lines (ram_map's selftest A10 needs HORNER_PTR's width on the
+        continuation line), and `FREE-RAM $A..$B` claims (tools/check_ram_claims.py). docs/ram-map.md quotes the
+        comments, so it is regenerated (`make ram-map-doc`). Still to do here: the `; --- ... ---` section headers
+        kept their IDs and dates (the drafters were told to keep them verbatim).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
