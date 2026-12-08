@@ -2,81 +2,63 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; CLEAN-ROOM: own code, moved out of basic/save.asm, basic/bload.asm and basic/cload.asm; the
 ; provenance stated there applies (cassette format: MSX2 Technical Handbook). No disassembly.
-; loadsave.asm -- zerobas-sub PAGE 1 (SUBROM_IDX_LOADSAVE, 32) since D-SUB2RETIRE's
-; p1cb slice (2026-11-03; zerobas-sub2 page 0 before): the program SAVE / LOAD
-; statements SAVE, CSAVE, BSAVE, LOAD, CLOAD, BLOAD and the name arm of RUN (D-P0CB
-; slice C2, docs/spec-sub2-p0cb.md §5). Moved out of main page 1 (basic/save.asm,
-; basic/cload.asm, basic/bload.asm) and main's low region (tape_parse_cut,
-; basic/main.asm) on 2026-10-21. Only what these verbs alone reach moved: the
-; PARSE -- the name and its device, the option tails (`,R` / `,S` / `,A`, BLOAD's
-; offset, BSAVE's addresses and fourth slot, CSAVE's speed) -- and the decision
-; each statement makes at its end.
+; loadsave.asm -- zerobas-sub PAGE 1 (SUBROM_IDX_LOADSAVE): the program SAVE / LOAD
+; statements SAVE, CSAVE, BSAVE, LOAD, CLOAD, BLOAD and the name arm of RUN
+; (docs/spec-sub2-p0cb.md section 5). It holds the parse -- the name and its device, the
+; option tails (`,R` / `,S` / `,A`, BLOAD's offset, BSAVE's addresses and fourth slot,
+; CSAVE's speed) -- and the decision each statement makes at its end.
 ;
-; THE TAPE PROGRAM READER IS THIS ROM'S: do_tape_prog (sub/tapeprog.asm; it moved
-; to the sub ROM's page 1 WITH this file -- a page-1 tenant cannot call sub2), moved
-; out of main after the TAPIN timing study (D-P0CB, 2026-10-24) -- its loop is
-; real-time; in sub2 it paid one p0cb (the TAPIN) per program byte, here TAPIN is
-; a plain BIOS `call` (page 0 is main's); ls_cload / ls_load / ls_run `call` it.
-; It was main's, run whole through ONE p0cb, until then.
-; THE OTHER LOADERS AND THE WRITERS STAY IN MAIN, and are reached through p1cb:
+; The tape program reader do_tape_prog (sub/tapeprog.asm) is in this ROM too: its loop is
+; real-time, and here TAPIN is a plain BIOS `call` (page 0 is main's). ls_cload / ls_load /
+; ls_run call it.
+; The other loaders and the writers stay in main and are reached through p1cb:
 ;   disk_prog_load   autoexec_run (main's init) calls it too.
-;   sv_tenant / bload_sub   the sub-ROM tape engines (sub/save.asm, sub/bload.asm)
-;                    are reached through an INLINE-byte call (sc_inl1), which a
-;                    p1cb'd caller cannot hand over: IX is p1cb's target. So each
-;                    keeps a main wrapper that carries its byte.
+;   sv_tenant / bload_sub   the sub-ROM tape engines (sub/save.asm, sub/bload.asm) are
+;                    reached through an INLINE-byte call (sc_inl1), which a p1cb'd caller
+;                    cannot hand over: IX is p1cb's target. So each keeps a main wrapper
+;                    that carries its byte.
 ;   load_commit_prog, cas_ascii_load, cas_write_ea_header, cas_ascii_finish,
 ;   list_all, fopen_cross ...   shared with OPEN / CLOSE / LIST / disk.rom.
 ;
-; Entered from main's ex_ls (basic/program.asm) through subrom_call: main's six
-; entry labels share ONE byte, `ld c,a` in front of ex_ls -- exec_stmt hands a
-; handler A = its token, and CALSLT hands this tenant A = the slot id, so the
-; token rides in C. RUN's name arm is the exception -- main keeps bare RUN and
-; RUN <line> (basic/cload.asm do_run) and sends only a NAME here, with C =
-; RUN_TOKEN. Main sends no other token (until D-SUB2RETIRE it came through sub2's
-; trap_tenant -> file_tenant chain, which forwarded what it did not own here).
-;   in   HL = the cursor ON the statement token (exec_stmt's contract) -- for
-;             RUN, on the first non-space byte AFTER it (do_run's skipsp_test)
+; Entered from main's ex_ls (basic/program.asm) through subrom_call: main's six entry
+; labels share ONE byte, `ld c,a` in front of ex_ls -- exec_stmt hands a handler A = its
+; token, and CALSLT hands this tenant A = the slot id, so the token rides in C. RUN's name
+; arm is the exception: main keeps bare RUN and RUN <line> and sends only a NAME here,
+; with C = RUN_TOKEN. Main sends no other token.
+;   in   HL = the cursor ON the statement token -- for RUN, on the first non-space byte
+;             AFTER it
 ;        A = C = the token
 ;   out  DE = the main address to continue at, HL = what it expects (below)
-; ex_ls then does `push de / ret` with the stack exactly as the statement was
-; entered, so a continuation behaves as main's `jp` to it did. The continuations:
+; ex_ls then does `push de / ret` with the stack exactly as the statement was entered, so
+; a continuation behaves as main's `jp` to it did. The continuations:
 ;   exec_stmt       HL = the cursor   (SAVE / BSAVE to disk: `ks_nz_diskerr`)
-;   disk_error      nothing; raises a pending DSKIO code, else PRINTS `load
-;                   error` and RETURNS to the statement's caller
-;   end_line_end    nothing; the line (and a run) ends -- LOAD without ,R,
-;                   CLOAD, SAVE "CAS:", SAVE ,A
+;   disk_error      nothing; raises a pending DSKIO code, else PRINTS `load error` and
+;                   RETURNS to the statement's caller
+;   end_line_end    nothing; the line (and a run) ends -- LOAD without ,R, CLOAD,
+;                   SAVE "CAS:", SAVE ,A
 ;   run_prog_top    nothing; LOAD ,R and RUN <name> run the loaded program
-;   load_handoff    nothing (it reads FN_RESUME); BLOAD, and ,R's call into the
-;                   loaded code -- the $6CF3 pin's lh_back is behind it
-;   bp_ret          a bare `ret`: what main's handler did with `ret` / `ret c` --
-;                   a load that FAILED and already reported (D-RUNTAIL / D-CASTAIL
-;                   defect B), and the tape writes' `jp sv_tenant`, whose `ret z`
-;                   returned from the handler
-; None of them is ever reached through p1cb: execution must not go on INSIDE
-; this CALSLT (a loaded program would run with page 1 on this ROM).
+;   load_handoff    nothing (it reads FN_RESUME); BLOAD, and ,R's call into the loaded code
+;   bp_ret          a bare `ret`: what main's handler did with `ret` / `ret c` -- a load
+;                   that FAILED and already reported, and the tape writes' `jp sv_tenant`,
+;                   whose `ret z` returned from the handler
+; None of them is ever reached through p1cb: execution must not go on INSIDE this CALSLT
+; (a loaded program would run with page 1 on this ROM).
 ;
-; Every other main routine is reached through p1cb (sub/sub.asm, page 1: p0cb's
-; twin, main's PAGE 1 mapped back through CLPRIM) with its `p0_` alias from
-; basic-resident-abi.inc -- the alias names the main address, whichever page it is
-; in. RST: page 0 is MAIN's here, so an `rst` would reach main's vectors -- but
-; tools/check_tenant_closure.py refuses any `rst` in the sub build (a page-0
-; tenant's would land in the sub ROM's own), so CHRGTR is `call p0_chrgtr`
-; (main-LOW, basic/islands.asm: H.CHRG then RAM reads only, no page-1 code) and
-; the one OUTDO goes through p1cb (main's outdo ends `jp pchar`, main PAGE 1).
-; A raise reached through p1cb never returns -- raise_error resets SP and runs
-; main's error path with main's page 1 mapped -- exactly as the `jp` it replaces
-; never returned. The one HOOK call (SAVE ,A's `call H_CHCLOSE`) goes through p1cb
-; as well, so disk.rom's handler is entered with main's page 1 mapped, as before.
-; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5),
-; ls_dio (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec and ls_disk_error are
-; this file's own copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot
-; reach sub2); ls_pop_exec, ls_trsyntax and ls_raise joined them for scrstmt.asm
-; and pgmedit.asm (D-SUB2RETIRE step 2d).
-; The code is otherwise main's, statement for statement, and each arm keeps the
-; original's order of checks, so the errors and their order are the ones the
-; save / load / tape gates already pin. The history behind each check is in git
-; (basic/save.asm, cload.asm and bload.asm before D-P0CB slice C2); what is kept
-; here is the measured rule each one encodes.
+; Every other main routine is reached through p1cb (sub/sub.asm, page 1: p0cb's twin, main's
+; PAGE 1 mapped back through CLPRIM) with its `p0_` alias from basic-resident-abi.inc.
+; RST: page 0 is MAIN's here, so an `rst` would reach main's vectors -- but
+; tools/check_tenant_closure.py refuses any `rst` in the sub build, so CHRGTR is
+; `call p0_chrgtr` (H.CHRG then RAM reads only, no page-1 code) and the one OUTDO goes
+; through p1cb (main's outdo ends `jp pchar`, main PAGE 1).
+; A raise reached through p1cb never returns: raise_error resets SP and runs main's error
+; path with main's page 1 mapped. The one HOOK call (SAVE ,A's `call H_CHCLOSE`) goes
+; through p1cb as well, so disk.rom's handler is entered with main's page 1 mapped.
+; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5), ls_dio
+; (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec and ls_disk_error are this file's own
+; copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot reach sub2); ls_pop_exec,
+; ls_trsyntax and ls_raise serve sub/scrstmt.asm and sub/pgmedit.asm too.
+; The code is main's, statement for statement, and each arm keeps the original's order of
+; checks, so the errors and their order are the ones the save / load / tape gates pin.
 
 ; --- the dispatch -------------------------------------------------------------
 ls_tenant:                                  ; C = the token (A = the slot id)
@@ -93,19 +75,16 @@ ls_tenant:                                  ; C = the token (A = the slot id)
                 jp      z,ls_cload
                 cp      BLOAD_TOKEN
                 jp      z,ls_bload
-                ; FALL THROUGH: RUN_TOKEN (do_run's name arm) -- main sends no other
-                ; (SCREEN / COLOR / WIDTH / KEY, which this used to forward to
-                ; sub2's scr_tenant, go to sub2 straight from file_tenant now)
+                ; falls through: RUN_TOKEN (do_run's name arm); main sends no other
 
 ; ===========================================================================
 ; RUN <name expression>   (main's do_run, from its fname_dev on)
 ; ===========================================================================
 ; A tokenised or ASCII program from disk or tape, then RUN at TOP LEVEL
-; (run_prog_top: D-RUNTAIL). A load that FAILED has already reported and runs
-; NOTHING -- not the resident program (D-RUNTAIL / D-CASTAIL defect B). The `,R`
-; tail is accepted and harmless (pcr_load); running is implicit. CAS_VERIFY is
-; cleared HERE rather than before do_run's dispatch: only the tape reader reads
-; it, and bare RUN / RUN <line> load nothing.
+; A tokenised or ASCII program from disk or tape, then RUN at top level. A load that
+; FAILED has already reported and runs NOTHING. The `,R` tail is accepted and harmless
+; (ls_pcr_load); running is implicit. CAS_VERIFY is cleared here: only the tape reader
+; reads it, and bare RUN / RUN <line> load nothing.
 ls_run:                                     ; HL on the first non-space byte
                 xor     a
                 ld      (CAS_VERIFY),a      ; RUN"CAS:" is a real load, never verify
@@ -118,11 +97,10 @@ ls_run:                                     ; HL on the first non-space byte
                 jr      lrn_loaded
 lrn_cas:
                 ld      ix,p0_cas_capture_cut
-                call    p1cb                ; -> CAS_WANT + CAS_WANT_ON (D-CASDOT)
-                ld      hl,(FN_RESUME)      ; D-FNRUN: resume past the EXPRESSION
+                call    p1cb                ; -> CAS_WANT + CAS_WANT_ON
+                ld      hl,(FN_RESUME)      ; resume past the expression
                 call    ls_pcr_load         ; (+ a harmless ,R: run is implicit)
                 call    do_tape_prog        ; tokenised OR $EA ASCII; CF = failed
-                                            ; (sub/tapeprog.asm, this ROM's own)
 lrn_loaded:
                 jr      c,ls_ret            ; failed and reported: run NOTHING
 ls_run_top:                                 ; main's `jp run_prog_top`: a CONTINUATION
@@ -132,9 +110,9 @@ ls_run_top:                                 ; main's `jp run_prog_top`: a CONTIN
 ; ===========================================================================
 ; LOAD <name>[,R]   (main's do_load)
 ; ===========================================================================
-; The name is a string EXPRESSION (D-FNEXPR2); "CAS:" (or no disk: D-NODISKVERBS)
-; is the tape, else the disk. LOAD RETURNS TO COMMAND LEVEL (D-MERGERET: the
-; statement stream is gone), or with ,R runs the program at top level.
+; The name is a string expression; "CAS:" (or no disk) is the tape, else the disk. LOAD
+; returns to command level (the statement stream is gone), or with ,R runs the program at
+; top level.
 ls_load:
                 inc     hl                  ; past the LOAD token (main's ex_load)
                 xor     a
@@ -167,11 +145,10 @@ ls_ret:                                     ; main's handler `ret` (bp_ret is on
 ; ===========================================================================
 ; CLOAD["name"]  /  CLOAD?["name"]   (main's do_cload)
 ; ===========================================================================
-; The device is the tape. `CLOAD?` tokenises to CLOAD + PRINT ('?') and is the
-; VERIFY form. The name is a string EXPRESSION (D-CSAVEEXPR: `CLOAD 5` is 13) and
-; HONOURED (Tier-3); no name = the next file. CLOAD SEARCHES FOR A TOKENISED FILE
-; (D-CASTYPE: bit 7 of CAS_WANT_ON). It ends the LINE, load or verify alike
-; (D-CLOADPROG); a failed load has already reported and only returns.
+; The device is the tape. `CLOAD?` tokenises to CLOAD + PRINT ('?') and is the verify
+; form. The name is a string expression (`CLOAD 5` is 13) and honoured; no name = the next
+; file. CLOAD searches for a tokenised file (bit 7 of CAS_WANT_ON). It ends the LINE, load
+; or verify alike; a failed load has already reported and only returns.
 ls_cload:
                 inc     hl                  ; past the CLOAD token (main's ex_cload)
                 xor     a
@@ -202,58 +179,53 @@ lcl_noname:
                 ld      (CAS_WANT_ON),a     ; no name -> load the next tape file
 lcl_load:
                 ld      hl,CAS_WANT_ON
-                set     7,(hl)              ; D-CASTYPE: a tokenised ($D3) file only
+                set     7,(hl)              ; a tokenised ($D3) file only
                 call    do_tape_prog        ; sub/tapeprog.asm
                 jr      c,ls_ret            ; failed: already reported
-                jr      ls_end_line         ; D-CLOADPROG: the line ends
+                jr      ls_end_line         ; the line ends
 
 ; ===========================================================================
 ; BLOAD <name>[,R|,S][,offset]   (main's do_bload)
 ; ===========================================================================
-; The name is evaluated here (D-FNEXPR2: str_eval is main's) and crosses STAGED
-; in STRSCR; the whole tail is parsed here too, BEFORE the device is touched
-; (D-BLOADOFS). The sub-ROM tenant (sub/bload.asm) decides the device, reads a
-; tape, and for a disk file answers BL_STAT = FOPEN_SEL_BLOAD, which disk.rom
-; loads through fopen_cross. BL_STAT / the status: 0 loaded -> load_handoff (the
-; ,R call into the loaded code, and the rest of the line); 1 -> disk_error (ERR
-; 70 on an empty drive, else `load error`, printed); n -> raise ERR n.
+; The name is evaluated here (str_eval is main's) and crosses STAGED in STRSCR; the whole
+; tail is parsed here too, before the device is touched. The sub-ROM tenant (sub/bload.asm)
+; decides the device, reads a tape, and for a disk file answers BL_STAT = FOPEN_SEL_BLOAD,
+; which disk.rom loads through fopen_cross. BL_STAT: 0 loaded -> load_handoff (the ,R call
+; into the loaded code, and the rest of the line); 1 -> disk_error (ERR 70 on an empty
+; drive, else `load error`, printed); n -> raise ERR n.
 ls_bload:
                 inc     hl                  ; past the BLOAD token (main's ex_bload)
                 ld      ix,p0_fname_expr
                 call    p1cb                ; HL -> the staged '"'-terminated copy
                 ld      (BL_PTR),hl         ; staged name ptr -> tenant
-                call    ls_pcr_bload        ; D-BLOADOFS: the whole tail, HERE
+                call    ls_pcr_bload        ; the whole tail, HERE
                 ld      ix,p0_fch_park
-                call    p1cb                ; D-ASAVECHAN2: park the live channel
-                xor     a                   ; D-CASFCB: a tape BLOAD's search skips
-                ld      ix,p0_cas_bufp_set  ;  other files through channel #0's
-                call    p1cb                ;  buffer
-                ; 📼 D-BLOADSTK (2026-10-23): the LOAD runs in main, not under this
-                ; tenant's CALSLT. Run from here (p0cb -> bload_sub -> its sub-ROM
-                ; call) a tape BLOAD sat ~26 B deeper than the VG-8020's, inside RAM a
-                ; no-CLEAR loader fills ($F072 against $F08C, scratchpad/bloadstk_*.out),
-                ; and the load wrote over live return addresses. main's bload_cont
-                ; makes the call and decides on BL_STAT, as this did.
+                call    p1cb                ; park the live channel
+                xor     a                   ; a tape BLOAD's search skips
+                ld      ix,p0_cas_bufp_set  ; other files through channel #0's
+                call    p1cb                ; buffer
+                ; The LOAD runs in main, not under this tenant's CALSLT: from here a tape BLOAD sat
+                ; ~26 B deeper than the VG-8020's, inside RAM a no-CLEAR loader fills, and the load
+                ; wrote over live return addresses. main's bload_cont makes the call and decides
+                ; on BL_STAT.
                 ld      de,p0_bload_cont    ; a CONTINUATION
                 ret
 
 ; ===========================================================================
 ; SAVE <name>[,A]   (main's do_save)
 ; ===========================================================================
-; The name is a string EXPRESSION (D-FNEXPR2). Disk: tokenised unless `,A`;
-; the end of the statement is required BEFORE any write (D-SAVECOLON: junk is
-; ERR 2 and nothing is created), then disk.rom writes it through fopen_cross and
-; the rest of the line runs. Tape: ALWAYS ASCII ($EA), `,A` or not (D-CASSAVE).
+; The name is a string expression. Disk: tokenised unless `,A`; the end of the statement
+; is required BEFORE any write (junk is ERR 2 and nothing is created), then disk.rom writes
+; it through fopen_cross and the rest of the line runs. Tape: ALWAYS ASCII ($EA), `,A` or
+; not.
 ls_save:
                 inc     hl                  ; past the SAVE token (main's ex_save)
                 ld      ix,p0_fname_expr
                 call    p1cb                ; HL -> the staged '"'-terminated copy
-                ; D-SAVEDEV (2026-10-29): SAVE to the printer, the screen and the
-                ; graphics screen. Measured on the VG-8020 (no disk) and the
-                ; CF-3300 alike: the run ENDS first, then `SAVE "LPT:"` lists the
-                ; program to the printer, `SAVE "CRT:"` to the screen (as LIST),
-                ; and `SAVE "GRP:"` is ERR 5 -- in 65535, the run already over.
-                ; Here all three were 56 (and tape names before D-NODEV).
+                ; SAVE to the printer, the screen and the graphics screen (measured on the VG-8020
+                ; and the CF-3300 alike): the run ENDS first, then `SAVE "LPT:"` lists the program
+                ; to the printer, `SAVE "CRT:"` to the screen (as LIST), and `SAVE "GRP:"` is ERR 5
+                ; in 65535, the run already over.
                 ld      de,p0_dev_lpt
                 ld      ix,p0_dev_cmp
                 call    p1cb                ; Z iff "LPT:" (HL past it; else unchanged)
@@ -277,7 +249,7 @@ ls_save:
                 call    p1cb                ; Z iff 0 or ':'
                 jp      nz,ls_syntax        ; junk: ERR 2, nothing written
                 push    hl                  ; the statement's end, for exec_stmt
-                ld      a,FOPEN_SEL_SAVE    ; D-SAVEPORT: disk.rom writes it
+                ld      a,FOPEN_SEL_SAVE    ; disk.rom writes it
 lsv_cross:                                  ; BSAVE's disk arm joins here (main's sv_cross)
                 ld      ix,p0_fopen_cross
                 call    p1cb                ; unclaimed -> ERR 5; A = DISKOP_STATUS, Z iff 0
@@ -286,22 +258,20 @@ lsv_cross:                                  ; BSAVE's disk arm joins here (main'
                 jp      ls_exec             ; write / I-O; 0 = written, the line runs on
 lsv_ascii_flag:
                 call    ls_flag_a
-                ; SAVE ,A to disk (main's ascii_save): the LIST walk into the
-                ; file, with NO channel live -- which is how disk.rom tells this
-                ; stream from an OPEN's (D-ASAVEDOUT)
+                ; SAVE ,A to disk (main's ascii_save): the LIST walk into the file, with NO channel
+                ; live -- which is how disk.rom tells this stream from an OPEN's
                 ld      ix,p0_fch_park
-                call    p1cb                ; D-ASAVECHAN
+                call    p1cb                ; park the live channel
                 ld      a,FOPEN_SEL_MAKE
                 ld      ix,p0_fopen_cross
                 call    p1cb                ; unclaimed -> ERR 5; Z iff created
                 jp      nz,ls_disk_error    ; the pending code (a continuation)
                 xor     a
-                ld      (PRDEV),a           ; 0 = the disk sink (D-ASAVEDEV)
+                ld      (PRDEV),a           ; 0 = the disk sink
                 inc     a
                 ld      (PRDEST),a          ; 1 = pchar -> the file
                 ld      ix,p0_list_all
-                call    p1cb                ; list_ALL: a preceding LIST range must not
-                                            ; cut the save short (D-LSTRNG)
+                call    p1cb                ; whole program: a LIST range must not cut it short
                 ld      a,$1A               ; Ctrl-Z soft-EOF (ASCII program terminator)
                 ld      ix,p0_outdo         ; main's RST 18h: OUTDO ends `jp pchar`,
                 call    p1cb                ; main PAGE 1 -- so not `rst $18` here
@@ -309,9 +279,9 @@ lsv_ascii_flag:
                 ld      (PRDEST),a          ; restore the screen sink before Close
                 ld      ix,H_CHCLOSE        ; disk.rom: the partial sector + the entry
                 call    p1cb                ; (a HOOK: its CALLF is main's RST 30h)
-                ei                          ; a CALLF returns DI (cg_back's note)
-                jp      ls_end_line         ; D-KWSAVEEND: the run stops, as LIST's does
-; --- D-SAVEDEV: the three device arms (see ls_save) ----------------------
+                ei                          ; a CALLF returns DI
+                jp      ls_end_line         ; the run stops, as LIST's does
+; --- the three device arms (see ls_save) ----------------------------------
 lsv_lpt:
                 ld      b,1                 ; PRDEST 1 + PRDEV 1: the printer (LLIST's)
                 jr      lsv_list
@@ -322,7 +292,7 @@ lsv_list:
                 call    lsv_dev_tail        ; `,A` or the end of the statement, else 2
                 pop     bc
                 ld      a,1
-                ld      (DIRECTF),a         ; the run ends FIRST (as a tape SAVE's)
+                ld      (DIRECTF),a         ; the run ends FIRST, as a tape SAVE's
                 ld      a,b
                 ld      (PRDEST),a
                 ld      (PRDEV),a
@@ -348,33 +318,32 @@ lsv_dev_tail:
                 jp      nz,ls_syntax        ; junk: ERR 2
                 ret
 lsv_cas:
-                call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name (D-CASDOT)
-                ld      hl,(FN_RESUME)      ; D-FNEXPR2: resume past the EXPRESSION
+                call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name
+                ld      hl,(FN_RESUME)      ; resume past the expression
                 ld      ix,p0_skip_comma
                 call    p1cb
                 jr      z,lsv_cas_flag      ; SAVE"CAS:name",<flag> -> check for ,A
                 or      a
                 jr      z,ls_cas_ascii_save
                 cp      ':'
-                jp      nz,ls_syntax        ; D-TAPETAIL: junk after the name is 2
-                jr      ls_cas_ascii_save   ; D-CASSAVE: no flag -> ASCII, as ,A does
+                jp      nz,ls_syntax        ; junk after the name is ERR 2
+                jr      ls_cas_ascii_save   ; no flag -> ASCII, as ,A does
 lsv_cas_flag:
                 call    ls_flag_a
-                ; FALL THROUGH
-; ls_cas_ascii_save -- main's cas_ascii_save: SAVE"CAS:" as an ASCII listing. The
-; $EA header block, then the LIST walk through the tape sink (PRDEV 3 ->
-; cas_wbyte, 256-byte blocks), then the Ctrl-Z and the pad. D-CASWBRK: a tape SAVE
-; in a program leaves the run BEFORE it writes (DIRECTF = 1: a break is `19 in
-; 65535`). D-NODISKVERBS: it ENDS the run (CSAVE does not).
+                ; falls through
+; ls_cas_ascii_save -- main's cas_ascii_save: SAVE"CAS:" as an ASCII listing. The $EA
+; header block, then the LIST walk through the tape sink (PRDEV 3 -> cas_wbyte, 256-byte
+; blocks), then the Ctrl-Z and the pad. A tape SAVE in a program leaves the run BEFORE it
+; writes (DIRECTF = 1: a break is `19 in 65535`), and ENDS the run (CSAVE does not).
 ls_cas_ascii_save:
                 ld      a,1
                 ld      (DIRECTF),a
-                xor     a                   ; D-CASFCB: through channel #0's buffer
+                xor     a                   ; through channel #0's buffer
                 ld      ix,p0_cas_bufp_set
                 call    p1cb
                 ld      ix,p0_cas_write_ea_header
                 call    p1cb                ; $EA header block (name in TSV_NAME)
-                jp      c,ls_dio            ; D-CASWBRK: Ctrl-STOP -> 19, raised
+                jp      c,ls_dio            ; Ctrl-STOP -> 19, raised
                 ld      a,1
                 ld      (PRDEST),a          ; route pchar (LIST's emit) to a sink
                 ld      a,3
@@ -389,9 +358,8 @@ ls_cas_ascii_save:
                 jp      ls_end_line
 
 ; ls_flag_a -- main's sav_flag_a: the `,A` of SAVE"...",A, disk and tape alike.
-; in: HL at the ','. out: HL past the 'A', the end of the statement checked;
-; else a TRAPPABLE ERR 2 (D-SAVETAIL), and `SAVE "X.BAS",A:PRINT 1` is legal
-; (D-SAVECOLON: end of STATEMENT, not of line).
+; in: HL at the ','. out: HL past the 'A', the end of the statement checked; else a
+; trappable ERR 2. `SAVE "X.BAS",A:PRINT 1` is legal (end of STATEMENT, not of line).
 ls_flag_a:
                 call    p0_chrgtr           ; past the ','
                 ld      ix,p0_upcase
@@ -407,11 +375,11 @@ ls_flag_a:
 ; BSAVE <name>,start,end[,exec|,S]   (main's do_bsave)
 ; ===========================================================================
 ; The name is a string EXPRESSION; the addresses are expressions, each behind a
-; REQUIRED comma (D-SAVETRAP: a missing one is a trappable 2). Disk: the fourth
-; slot is `,S` (VRAM) or the exec expression (D-BSAVEVAR), the statement must END
-; before the open (no file is written on junk), then disk.rom writes it
-; (FOPEN_SEL_BSAVE) through SAVE's tail. Tape: `,exec` only (D-TAPETAIL: S is
-; the exec VARIABLE there), then the sub-ROM's tape engine.
+; The name is a string expression; the addresses are expressions, each behind a REQUIRED
+; comma (a missing one is a trappable 2). Disk: the fourth slot is `,S` (VRAM) or the exec
+; expression, the statement must END before the open (no file is written on junk), then
+; disk.rom writes it (FOPEN_SEL_BSAVE) through SAVE's tail. Tape: `,exec` only (S is the
+; exec VARIABLE there), then the sub-ROM's tape engine.
 ls_bsave:
                 inc     hl                  ; past the BSAVE token (main's ex_bsave)
                 xor     a
@@ -439,11 +407,11 @@ lbs_open:
                 call    p1cb                ; HL on the 0 / ':'; else ERR 2, no file
                 push    hl                  ; the cursor, for lsv_cross's pop
                 ld      ix,p0_fch_park
-                call    p1cb                ; D-ASAVECHAN: park the live channel
+                call    p1cb                ; park the live channel
                 ld      a,FOPEN_SEL_BSAVE   ; disk.rom's hk_dpbsave
                 jp      lsv_cross           ; SAVE's tail: the crossing + decode
 lbs_cas:
-                call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name (D-CASDOT)
+                call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name
                 ld      hl,(FN_RESUME)      ; resume past the EXPRESSION
                 call    ls_comma_eval       ; ,start
                 ld      (CURPTR),de
@@ -456,14 +424,13 @@ lbs_cas:
                 ld      (EXECPTR),de
 lbs_cas_open:
                 ld      a,SV_OP_BSV_CAS     ; BSAVE -> tape
-; 🔴 D-CSAVEREST (2026-11-14): THE STATEMENT GOES ON AFTER THE SAVE. Its continuation was
-; ls_ret -- a handler `ret`, which ends the LINE: `20 CSAVE "X":PRINT "[C]"` (and BSAVE
-; "CAS:") skipped the PRINT, where the VG-8020 runs it (casbaud-acceptance's first cut).
-; Now the cursor is kept across the engine and the line continues at exec_stmt. Only CSAVE
-; and BSAVE "CAS:" come here; SAVE "CAS:" ENDS the run on both machines, by its own path.
+; The statement goes on after the save: the continuation is exec_stmt, not ls_ret (a
+; handler `ret` ends the LINE, but the VG-8020 runs the PRINT in `20 CSAVE "X":PRINT "[C]"`).
+; Only CSAVE and BSAVE "CAS:" come here; SAVE "CAS:" ENDS the run on both machines, by its
+; own path.
 ls_sv_tenant:                               ; main's `jp sv_tenant`: the tape engine,
                 push    hl                  ; the cursor: past the statement
-                ld      ix,p0_sv_tenant     ; which raises 19 on a break and otherwise
+                ld      ix,p0_sv_tenant     ; raises 19 on a break, else returns
                 call    p1cb                ; returns
                 pop     hl
                 ld      de,p0_exec_stmt     ; the line goes on (main's exec_stmt)
@@ -472,7 +439,7 @@ ls_sv_tenant:                               ; main's `jp sv_tenant`: the tape en
 ; ls_opt4 -- main's bsave_opt4: the disk BSAVE's 4th slot.
 ; out: A = 0 none (HL at the terminator) / 1 ",S" (HL past the S) / 2 the exec
 ; (DE = value, HL past it); or ERR 2 raised. An `S` is ALWAYS the flag: `,SX`
-; is 2 on the CF-3300 (D-BSAVEVAR); any other start is the exec expression.
+; is 2 on the CF-3300; any other start is the exec expression.
 ls_opt4:
                 ld      ix,p0_skip_comma
                 call    p1cb
@@ -500,7 +467,7 @@ ls_opt4_cas:
                 call    p0_chrgtr           ; past the comma
 lo4_expr:
                 ld      ix,p0_eval_addr
-                call    p1cb                ; DE = exec, an ADDRESS (D-TAPETAIL)
+                call    p1cb                ; DE = exec, an ADDRESS
                 ld      ix,p0_check_expr_errors
                 call    p1cb                ; a string 13, past 65535 6
                 ld      a,2                 ; A = 2: expression
@@ -508,7 +475,7 @@ lo4_expr:
                 ret
 
 ; ls_comma_eval -- main's expect_comma_eval: a REQUIRED ',' (ERR 2, raised and
-; trappable: D-SAVETRAP), then the expression. DE = value, HL advanced.
+; trappable), then the expression. DE = value, HL advanced.
 ls_comma_eval:
                 ld      ix,p0_req_comma
                 call    p1cb                ; past the comma, or ERR 2
@@ -518,10 +485,9 @@ ls_comma_eval:
 ; ===========================================================================
 ; CSAVE "name"[,speed]   (main's do_csave)
 ; ===========================================================================
-; Tokenised ($D3) to tape, through the sub-ROM's tape engine. The name is NOT
-; optional (D-CSAVENAME): bare `CSAVE` / `CSAVE:` are 24, `CSAVE,2` is 2. It is
-; a string EXPRESSION (D-CSAVEEXPR) and raw (no dot cut). CSAVE does NOT end the
-; run (tapetail's csaveok).
+; Tokenised ($D3) to tape, through the sub-ROM's tape engine. The name is NOT optional:
+; bare `CSAVE` / `CSAVE:` are 24, `CSAVE,2` is 2. It is a string expression and raw (no dot
+; cut). CSAVE does NOT end the run.
 ls_csave:
                 inc     hl                  ; past the CSAVE token (main's ex_csave)
                 call    ls_skipsp
@@ -535,16 +501,15 @@ ls_csave:
                 call    ls_tape_parse_name  ; fills TSV_NAME from the staged copy
                 ld      hl,(FN_RESUME)      ; resume just past the expression
                 call    ls_csav_speed       ; optional ,1/,2 speed; raises 5 / 2 itself
-                ld      a,SV_OP_SAV_CAS     ; CSAVE -> tape, tokenised (D-CASSAVE)
-                jp      ls_sv_tenant        ; (jp: the call-for-rst sites put it past jr)
+                ld      a,SV_OP_SAV_CAS     ; CSAVE -> tape, tokenised
+                jp      ls_sv_tenant
 lcs_noname:
                 ld      ix,p0_loc_missing   ; ERR 24
                 jp      p1cb
 
-; ls_csav_speed -- main's csav_speed: the optional ,speed of CSAVE. 1 = 1200,
-; 2 = 2400 baud: the active LOW word ACT_LOW ($F406) is set to the reference word
-; (TAPOON's cas_seed seeds the tables). > 255 or not 1/2 is 5, junk after it 2
-; (D-TAPETAIL, VG-8020). In: HL past the name. Out: HL advanced.
+; ls_csav_speed -- main's csav_speed: the optional ,speed of CSAVE. 1 = 1200, 2 = 2400
+; baud, set through cas_sel. > 255 or not 1/2 is 5, junk after it 2 (VG-8020). In: HL past
+; the name. Out: HL advanced.
 ls_csav_speed:
                 call    ls_skipsp
                 ret     z                   ; end of statement -> no speed
@@ -562,7 +527,7 @@ ls_csav_speed:
                 dec     a                   ; 1 / 2 -> 0 / 1
                 cp      2
                 jp      nc,ls_illegal       ; only ,1 / ,2: `CSAVE "X",3` is 5
-                call    cas_sel             ; D-CASBAUD: all 5 B of the set, as SCREEN ,,,n
+                call    cas_sel             ; all 5 bytes of the set, as SCREEN ,,,n
                 call    ls_skipsp                ; HL is past the speed
                 ret     z                   ; clean end
                 cp      COLON
@@ -572,18 +537,15 @@ ls_csav_speed:
 ; ===========================================================================
 ; the shared parse helpers
 ; ===========================================================================
-; ls_skipsp -- ✂️ D-CASBAUD (2026-11-14): `ld ix,p0_skipsp_test / call p1cb` stood six
-; times here (sub page 1, 2 B free); a `jp p1cb` tail returns to the CALLER's site, as the
-; inline `call` did (p1cb's CLPRIM returns to whatever is on the stack). Z = end of
-; statement, A = the first non-space, HL past the spaces.
+; ls_skipsp -- Z = end of statement, A = the first non-space, HL past the spaces. The
+; `jp p1cb` tail returns to the CALLER's site (p1cb's CLPRIM returns to whatever is on the
+; stack).
 ls_skipsp:
                 ld      ix,p0_skipsp_test
                 jp      p1cb
-; cas_sel -- 🔴 D-CASBAUD (2026-11-14): A = 0 (1200) / 1 (2400) -> the 5-byte cassette set
-; (LOW, HIGH, HEADER) into the active slots at $F406, as both references do for SCREEN
-; ,,,n and CSAVE ,n (scratchpad/cstables.out: ,,,2 copies CS240 whole). zerobas set the LOW
-; word alone (CSAVE) or nothing (SCREEN). The tables are seeded at boot (D-CASSEED).
-; HL kept; A, F, BC, DE clobbered.
+; cas_sel -- A = 0 (1200) / 1 (2400) -> the 5-byte cassette set (LOW, HIGH, HEADER) into
+; the active slots at $F406, as both references do for SCREEN ,,,n and CSAVE ,n. The tables
+; are seeded at boot. HL kept; A, F, BC, DE clobbered.
 cas_sel:
                 push    hl
                 ld      hl,CS240_LOW
@@ -596,16 +558,14 @@ css_cp:
                 ldir
                 pop     hl
                 ret
-; ls_fname_dev -- main's fname_dev (D-NGRAM16): the filename EXPRESSION, then
-; "is it the tape?". out: Z = "CAS:" (HL past it) -- or no disk ROM at all
-; (D-NODISKVERBS; a `d:` name raises 56 there); NZ = the disk (HL restored).
-; fname_expr JUMPS OUT on a non-string name, and both of its exits raise, so
-; the frame this call adds is discarded with the rest.
+; ls_fname_dev -- main's fname_dev: the filename EXPRESSION, then "is it the tape?".
+; out: Z = "CAS:" (HL past it) -- or no disk ROM at all (a `d:` name raises 56 there);
+; NZ = the disk (HL restored). fname_expr JUMPS OUT on a non-string name, and both of its
+; exits raise, so the frame this call adds is discarded with the rest.
 ls_fname_dev:
                 ld      ix,p0_fname_expr
                 call    p1cb                ; HL -> the staged '"'-terminated copy
-ls_fname_cas:                               ; SAVE joins here: its name is staged and
-                                            ; its device arms checked (D-SAVEDEV)
+ls_fname_cas:                               ; SAVE joins here: name staged, device arms checked
                 ld      de,p0_dev_cas       ; main's data: dev_cmp reads it
                 ld      ix,p0_dev_cmp
                 call    p1cb                ; Z + HL past the prefix iff it matched
@@ -613,9 +573,9 @@ ls_fname_cas:                               ; SAVE joins here: its name is stage
                 ld      ix,p0_nodisk_dev
                 jp      p1cb                ; no disk -> Z (tape), `d:` -> 56, else NZ
 
-; ls_pcr_load -- main's pcr_load: LOAD / RUN's option tail, `,R` or nothing.
-; An unknown flag, junk after it and `,S` (BLOAD's option, not LOAD's) are a
-; TRAPPABLE 2 (D-LOADTAIL). Out: RUNFLAG (and VRAM_FLAG = 0).
+; ls_pcr_load -- main's pcr_load: LOAD / RUN's option tail, `,R` or nothing. An unknown
+; flag, junk after it and `,S` (BLOAD's option, not LOAD's) are a TRAPPABLE 2.
+; Out: RUNFLAG (and VRAM_FLAG = 0).
 ls_pcr_load:
                 call    ls_pcr_noquote
                 jp      c,ls_syntax         ; unknown option or junk after it
@@ -662,9 +622,9 @@ lpn_ok:
                 or      a                   ; CF clear = success
                 ret
 
-; ls_pcr_bload -- main's pcr_bload: BLOAD's tail `[,R|,S][,offset]` (D-BLOADOFS),
-; parsed BEFORE the disk is touched. The offset is an ADDRESS (-32768..65535,
-; wrapping; a string 13, 70000 6), added to start, end and exec by the tenant.
+; ls_pcr_bload -- main's pcr_bload: BLOAD's tail `[,R|,S][,offset]`, parsed BEFORE the disk
+; is touched. The offset is an ADDRESS (-32768..65535, wrapping; a string 13, 70000 6),
+; added to start, end and exec by the tenant.
 ; Out: RUNFLAG, VRAM_FLAG, BL_OFS, FN_RESUME (past the tail, for load_handoff).
 ls_pcr_bload:
                 ld      hl,0
@@ -687,12 +647,11 @@ ls_pcr_bload:
                 jr      z,lpb_flag
                 cp      'S'
                 jr      nz,lpb_ofs          ; not a flag: the offset itself
-                ; 📼 D-BLDS (2026-11-07): ON TAPE `,S` IS NOT THE FLAG. The VG-8020 loads
-                ; `BLOAD "CAS:X",S` with S=16 sixteen bytes higher -- `S` is the offset
-                ; EXPRESSION there (a variable named S), as BSAVE's is on tape
-                ; (scratchpad/blds_diag.out); the `,S` VRAM flag is disk-only. So the
-                ; device is asked first: the tape (CAS:, or a bare name with no disk)
-                ; parses `S` as the offset, anything else keeps the flag.
+                ; On tape `,S` is NOT the flag: the VG-8020 loads `BLOAD "CAS:X",S` with S=16
+                ; sixteen bytes higher -- `S` is the offset EXPRESSION there (a variable named S),
+                ; as BSAVE's is on tape; the `,S` VRAM flag is disk-only. So the device is asked
+                ; first: the tape (CAS:, or a bare name with no disk) parses `S` as the offset,
+                ; anything else keeps the flag.
                 push    hl
                 ld      hl,(BL_PTR)         ; the staged name
                 call    ls_fname_cas        ; Z = the tape (DE, A, IX clobbered)
@@ -723,9 +682,9 @@ lpb_done:
                 ret
 
 ; ls_tape_parse_cut -- main's tape_parse_cut (SAVE"CAS:" / BSAVE"CAS:"):
-; ls_tape_parse_name, then main's cas_name_cut (TSV_NAME is CAS_WANT, D-TSVOVL:
-; a '.' and what follows become spaces; a '.' first is 56). CSAVE's name is raw
-; and calls ls_tape_parse_name alone.
+; ls_tape_parse_name, then main's cas_name_cut (TSV_NAME is CAS_WANT: a '.' and what
+; follows become spaces; a '.' first is 56). CSAVE's name is raw and calls
+; ls_tape_parse_name alone.
 ls_tape_parse_cut:
                 call    ls_tape_parse_name
                 ld      ix,p0_cas_name_cut
@@ -765,11 +724,8 @@ ltpn_fill:
                 djnz    ltpn_fill
                 ret
 
-; --- the shared tails (sub/filestmt.asm's fs_*, copied: a page-1 tenant cannot
-; reach sub2). Since D-SUB2RETIRE step 2d they serve this page's other statement
-; tenants too: sub/scrstmt.asm and sub/pgmedit.asm (ls_pop_exec, ls_trsyntax,
-; ls_raise and ls_end_line are theirs). -----------------------------------------
-ls_pop_exec:                                ; main's `jp pop_exec` (scrstmt.asm's)
+; --- the shared tails (copies of sub/filestmt.asm's fs_*; also used by sub/scrstmt.asm and sub/pgmedit.asm) ---
+ls_pop_exec:                                ; main's `jp pop_exec`
                 pop     hl
 ls_exec:                                    ; main's `jp exec_stmt`
                 ld      de,p0_exec_stmt
@@ -777,12 +733,10 @@ ls_exec:                                    ; main's `jp exec_stmt`
 ls_disk_error:                              ; main's `jp disk_error`: a continuation
                 ld      de,p0_disk_error
                 ret
-; ls_fcb -- main's pdfcb_resume (DISK_FCB built, HL resumes in the text), then
-; D-WILDSAVE (2026-11-07, typed session S14_diskbin): a WILDCARD name is `Bad file
-; name` (56) on the CF-3300 for RUN, LOAD, SAVE (and ,A) and BSAVE, before any disk
-; work and even when a file matches (scratchpad/wildsave_snap_cf.out,
-; scratchpad/wildload_snap_cf.out); zerobas made `P???????.BAS` and loaded the first
-; match. KILL, NAME, FILES and COPY take wildcards and call pdfcb_resume directly.
+; ls_fcb -- main's pdfcb_resume (DISK_FCB built, HL resumes in the text), then: a WILDCARD
+; name is `Bad file name` (56) on the CF-3300 for RUN, LOAD, SAVE (and ,A) and BSAVE, before
+; any disk work and even when a file matches. KILL, NAME, FILES and COPY take wildcards and
+; call pdfcb_resume directly.
 ls_fcb:
                 ld      ix,p0_pdfcb_resume
                 call    p1cb
@@ -804,12 +758,12 @@ ls_illegal:                                 ; gb_illegal: ERR 5
 ls_dio:                                     ; dpl_dio: motor off, ERR 19
                 ld      ix,p0_dpl_dio
                 jp      p1cb
-ls_trsyntax:                                ; pl_syntax (trap_syntax): a TRAPPABLE
-                ld      a,2                 ; ERR 2 -- scrstmt.asm's SCREEN arity
-                jr      ls_raise            ; (sub/filestmt.asm's fs_trsyntax until 2d)
-ls_fail_ifc:                                ; SAVE "GRP:": ERR 5 (fs's fo_fail_ifc)
+ls_trsyntax:                                ; trappable ERR 2 (trap_syntax)
+                ld      a,2
+                jr      ls_raise
+ls_fail_ifc:                                ; SAVE "GRP:": ERR 5
                 ld      e,5
                 ld      a,e
-ls_raise:                                   ; A = the ERR code (sub/pgmedit.asm's;
-                ld      ix,p0_raise_error   ; sub/filestmt.asm's fs_raise until 2d)
+ls_raise:                                   ; A = the ERR code
+                ld      ix,p0_raise_error
                 jp      p1cb

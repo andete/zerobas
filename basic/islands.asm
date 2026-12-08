@@ -3,48 +3,31 @@
 
 ; islands.asm -- BASIC code placed in C-BIOS's own alignment padding.
 ; ===========================================================================
-; MAKING ROOM IN MAIN, lever B (TODO.md; Joost 2026-09-25: *"We need to come up
-; with other ways to make room. Clearly reference fits everything in 32k"*, then
-; *"B first, then A"*). C-BIOS pads to pinned addresses with `ds`; those runs
-; are zero in OUR merged image, in the SAME slot as main, and always mapped with
-; it. Each island below is one such run, confirmed in the C-BIOS source:
-;   $1AF5..$1BBE  src/main.asm:3091 `ds $1bbf - $` -- pad up to the font
-;                 (was $1AF2 until cbios-repack patch #7, D-LINTTBWRAP, 2026-10-06)
-;                 (was $1ADB until cbios-repack patch #6, D-CTRLKEYS, 2026-10-05)
-;                 ($1ACF until cbios-repack patch #4, D-HOMEKEY, added 12 bytes
-;                 to C-BIOS's key_ascii before it: the pad now starts 12 later)
-;   $0160..$01FF  src/main.asm:620  `ds $0200 - $` -- pad up to jump_table
+; C-BIOS pads to pinned addresses with `ds`; those runs are zero in our merged
+; image, in the same slot as main, and always mapped with it. Each island below
+; is one such run, found in the C-BIOS source:
+;   $1AF5..$1BBE  src/main.asm `ds $1bbf - $` -- pad up to the font
+;   $0160..$01FF  src/main.asm `ds $0200 - $` -- pad up to jump_table
 ; tools/split_islands.py cuts these bytes out of pasmo's image and
-; tools/build_mainrom.py overlays them, REFUSING any byte outside those ranges or
+; tools/build_mainrom.py overlays them, refusing any byte outside those ranges or
 ; onto a non-zero C-BIOS byte.
-; CLEAN-ROOM: original code (moved unchanged from basic/initext.asm). The two
-; ranges come from the C-BIOS SOURCE -- a BSD-2 peer implementation this project
-; already patches (cbios-repack/, docs/allowed-sources.md grade B) -- never from
-; a reference ROM. No disassembly.
-; ⚠️ WHAT MAY LIVE HERE: main code/data entered only by call/jp (no fallthrough
-; in or out, no `jr` across the gap -- pasmo refuses those loudly), not imported
-; by the sub-ROM or disk.rom ABIs, and not needed while page 0 is switched away
-; from the main slot (a sub-ROM PAGE-0 tenant cannot reach it).
+; CLEAN-ROOM: original code. The two ranges come from the C-BIOS SOURCE -- a
+; BSD-2 peer implementation this project already patches (cbios-repack/,
+; docs/allowed-sources.md grade B) -- never from a reference ROM. No disassembly.
+; What may live here: main code/data entered only by call/jp (no fallthrough in
+; or out, no `jr` across the gap -- pasmo refuses those), not imported by the
+; sub-ROM or disk.rom ABIs, and not needed while page 0 is switched away from
+; the main slot (a sub-ROM PAGE-0 tenant cannot reach it).
 ; ===========================================================================
-
-; --- island 1: before the font ($199C..$1BBE, 547 B usable; $196E before D-TRGFLGISR, $1970 after its part 1) ---
-; D-CBIOSDEAD part 2 (2026-11-19): cbios-repack/dead-bodies-main.patch cut C-BIOS's dead
-; RST / INIFNK / STRTMS / LPTOUT / PINLIN / QINLIN / ISCNTC / CKCNTC / cassette / ISFLIO /
-; PUTQ / CALBAS bodies (381 B), so the island starts at $196E, not $1AF5; its tenants keep
-; their place at $1AF5 for now, with the 391 B in front of them free.
-; D-LINTTBWRAP (2026-10-06): cbios-repack/linttb-scroll.patch adds 3 bytes to
-; chput_esc_m, before the font pad: this island starts 3 B later than $1AF2.
-; D-CTRLKEYS (2026-10-05): cbios-repack/ctrl-keys.patch puts 23 bytes in
-; key_ascii, BEFORE the font pad, so the pad -- and this island -- start 23 B
-; later than D-HOMEKEY's $1ADB. rn_undefined moved to island 2 to make room.
+; --- island 1: before the font ($199C..$1BBE) ---
+; The tenants start at $1AF5; the space in front of them is free.
                 org     $1AF5
 
 ; try_init_slot -- boot-time: does the slot in A carry an "AB" ROM, and if so
-; CALSLT its INIT. From basic/initext.asm, unchanged. Better here than in page 1:
-; the CALSLT into the cartridge's page-1 INIT runs from page 0, which the switch
-; never touches.
+; CALSLT its INIT. In page 0 because the CALSLT into the cartridge's page-1 INIT
+; runs from page 0, which the page-1 switch never touches.
 try_init_slot:
-                call    try_text_slot       ; D-BASICROM: a page-2 TEXT cartridge? (keeps A)
+                call    try_text_slot       ; a page-2 TEXT cartridge? (keeps A)
                 ld      (SCAN_SLOT),a
                 ld      hl,$4000
                 call    rdslt_scan
@@ -64,34 +47,26 @@ try_init_slot:
                 ld      a,h
                 or      l
                 ret     z                   ; INIT vector $0000 -> nothing to call
-                ; inter-slot call to the extension ROM's INIT (it installs its
-                ; hooks / SYSTEM vector and returns).
+; inter-slot call to the extension ROM's INIT (it installs its hooks / SYSTEM
+; vector and returns).
                 ld      a,(SCAN_SLOT)
                 ld      (SCAN_IY+1),a       ; CALSLT reads the slot from IYh
                 ld      iy,(SCAN_IY)
                 ld      ix,(SCAN_INIT)
-                ; 🔴 D-DRVTBLNODISK (2026-11-22): nothing is recorded here any more. DRVTBL's
-                ; first entry ($FB21 the drive count, $FB22 the interface's slot -- DISKSLOT_OK /
-                ; DISKSLOT) is the DISK ROM's to write, as on the reference: ours does in its INIT
-                ; since D-DRVINT (install_res_print). This scan used to write the slot of EVERY
-                ; external "AB" ROM it started and bump the count, so a diskless machine with any
-                ; cartridge reported a disk interface in that cartridge's slot (1 / 1 where the
-                ; VG-8020 has 0 / 0: probes/bios/spec/xdrvtbl.asm) and a program finding the disk
-                ; through DRVTBL called into it. The cells stay as init_ext_roms cleared them.
+; DRVTBL's first entry ($FB21 drive count, $FB22 interface slot) is the disk
+; ROM's to write, so nothing is recorded here: a diskless machine with a
+; cartridge must report 0 / 0, as the VG-8020 does.
                 jp      CALSLT
 
 
-; init_ext_roms -- the boot-time extension-ROM scan (from basic/initext.asm,
-; unchanged): every primary/secondary slot after ours, CALSLT each "AB" ROM's
-; INIT via try_init_slot above. Runs once, with interrupts off, at power-on.
+; init_ext_roms -- the boot-time extension-ROM scan: every primary/secondary
+; slot after ours, CALSLT each "AB" ROM's INIT via try_init_slot above. Runs
+; once, with interrupts off, at power-on.
 init_ext_roms:
                 xor     a
                 ld      (DISKSLOT_OK),a     ; no disk-ROM slot recorded yet
-                ; (SUBSLOT_OK is NOT cleared here since D-BIOSLADDER B5, 2026-11-10: the
-                ; cold start clears it (interp.asm) and the caller records the sub-ROM
-                ; just before this scan.)
-                ; (SUBSLOT2 was cleared here for zerobas-sub2 until D-SUB2RETIRE
-                ; step 2f, 2026-11-04 retired that ROM; the cell is unused.)
+                ; (SUBSLOT_OK is not cleared here: the cold start clears it and the
+                ; caller records the sub-ROM just before this scan.)
                 di                          ; slot switching must be uninterrupted
                 in      a,(PSLTREG)         ; primary slot select register
                 rrca
@@ -122,7 +97,7 @@ ier_sloop:
                 or      $80                 ; expanded-slot flag
                 push    bc                  ; try_init_slot / CALSLT clobber BC
                 call    try_init_slot
-                call    try_sub_slot        ; also record a CD sub-ROM here (3-2; subrom S2b)
+                call    try_sub_slot        ; also record a CD sub-ROM here (3-2)
                 pop     bc
                 inc     b
                 ld      a,b
@@ -134,25 +109,15 @@ ier_single:
                 call    try_init_slot
 ier_pnext:
                 ld      hl,SCAN_PRIM
-                inc     (hl)                ; D-PEEPHOLE: -3 B (7 B -> 4 B)
+                inc     (hl)                ; next primary slot
                 jr      ier_ploop
 ier_done:
                 call    play_install        ; install the PLAY servicer H.TIMI seam
-                                            ; (audio Slice 3; H.TIMI is C9-free here)
-                call    trap_init           ; interrupt-traps T1: zero the ZTRAP table so
-                                            ; garbage boot RAM can't look like an armed
-                                            ; trap. Under the boot DI (below); the H.TIMI
-                                            ; poll installed just above fast-outs anyway
-                                            ; until TRAPENA is set. (traps.asm)
+                call    trap_init           ; zero the ZTRAP table: boot RAM garbage must not look like an armed trap
+                                            ; (the H.TIMI poll fast-outs until TRAPENA is set)
                 ei
                 ret
 
-; try_init_slot: if slot A carries an "AB" header, CALSLT its INIT entry.
-; in: A = slot id. The slot id and INIT address live in RAM (SCAN_SLOT /
-; SCAN_INIT) because RDSLT destroys AF/BC/DE between reads.
-; try_init_slot -- MOVED to basic/islands.asm (MAKING ROOM lever B, 2026-09-25):
-; it now lives in C-BIOS's own padding before the font, in page 0, and is still
-; reached by the two `call try_init_slot` sites above.
 
 ; rdslt_scan: A = RDSLT(slot=(SCAN_SLOT), addr=HL). RDSLT preserves HL, so the
 ; caller sets HL; the slot id is reloaded from RAM each call (RDSLT clobbers it).
@@ -160,16 +125,9 @@ rdslt_scan:
                 ld      a,(SCAN_SLOT)
                 jp      RDSLT               ; tail call: RDSLT's RET returns to caller
 
-; --- D-ISLDATA2 (2026-10-03): pure-DATA blocks into the font island ---------------
-; (five blocks, 58 B, when it landed; space plan B-7 took fmt_menu_text out to
-; disk.rom on 2026-10-04 -- four blocks, 41 B, now.)
-; Same rules as the $0160 block: absolute `ld` readers only. `rn_in` became an
-; equ alias of in_msg in basic/program.asm (both were " in ",0); since D-P0CB
-; (2026-10-24) it is sub/pgmedit.asm's import p0_rn_in = in_msg.
-; rn_undefined -- MOVED to island 2 (D-CTRLKEYS, 2026-10-05): island 1 lost
-; 23 B to the CTRL arm in C-BIOS's key_ascii. Same readers, same rules.
-; fmt_menu_text WAS here (D-ISLDATA2) until space plan B-7 (C6-FORMAT,
-; 2026-10-04) moved CALL FORMAT's menu into disk.rom's hk_format, text and all.
+; --- pure-data blocks in the font island ---------------
+; Read only by absolute `ld` sites. `rn_in` is an equ alias of in_msg in
+; basic/program.asm (sub/pgmedit.asm imports it as p0_rn_in).
 tkf_ref32767:
                 db      3,2,7,6,7           ; signed 16-bit ceiling
 tkf_ref65535:
@@ -177,31 +135,28 @@ tkf_ref65535:
 tkf_ref32768:
                 db      3,2,7,6,8           ; negative magnitude ceiling (-32768)
 in_msg:         db      " in ",0
-brk_msg:        db      "Break",0           ; repack: " in " moved into print_in_lineno
+brk_msg:        db      "Break",0
 
     IF $ > $1BBF
                 db      ISLAND_BEFORE_FONT_OVERRAN_1BBF__IT_WOULD_OVERWRITE_THE_FONT
     ENDIF
 
-; --- island 2: before C-BIOS's internal jump table ($0160..$01FF, 160 B) -----
+; --- island 2: before C-BIOS's internal jump table ($0160..$01FF) ---
                 org     $0160
 
-; chrgtr -- RST 10h, the PUBLISHED MSX BIOS CHRGTR (MAKING ROOM lever A, Joost
-; 2026-09-25 "B first, then A"; docs: the MSX2 Technical Handbook's BIOS table).
-; Contract: calls H.CHRG, then INC HL and skips spaces; A = the character at HL;
-; Z set at end of statement (00 or ':'); CF set on a digit '0'..'9'; else NZ/NC.
-; 🔴 C-BIOS's own routine behind $0010 is NOT this contract: it reads (HL) and
-; THEN increments, returning HL PAST the character. Ours is the published one,
-; and it is also exactly zerobas's `inc_skip` plus the flags -- so the 50 internal
-; `call inc_skip` sites (none reads Z/C before setting them; scratchpad/
-; rst_scout.py) become 1-byte `rst $10`, and USR machine code gets a real CHRGTR.
-; synchr -- RST 08h, the PUBLISHED MSX BIOS SYNCHR (D-SYNCHR, 2026-11-07): (HL) must
-; equal the byte AFTER the RST, else Syntax error; on a match the return address
-; steps past that byte and it continues AS CHRGTR (no space skip BEFORE the compare,
-; spaces skipped after). Measured on the VG-8020 and the CF-3300, both alike
-; (scratchpad/synchr_probe.py -> synchr_run.out): ",5" -> HL+1, A = '5', F = $23;
-; ";" expected -> ERR 2; " ," -> ERR 2; ", 5" -> HL+2. C-BIOS's $0008 was its debug
-; stub (it printed "SYNCHR" and returned). Falls into chrgtr.
+; chrgtr -- RST 10h, the published MSX BIOS CHRGTR (MSX2 Technical Handbook,
+; BIOS table). Calls H.CHRG, then INC HL and skips spaces; A = the character at
+; HL; Z set at end of statement (00 or ':'); CF set on a digit '0'..'9'; else
+; NZ/NC.
+; C-BIOS's own routine behind $0010 is not this contract: it reads (HL) and then
+; increments, returning HL past the character. This one is zerobas's `inc_skip`
+; plus the flags, so internal `call inc_skip` sites are 1-byte `rst $10` and USR
+; machine code gets a real CHRGTR.
+; synchr -- RST 08h, the published MSX BIOS SYNCHR: (HL) must equal the byte
+; after the RST, else Syntax error; on a match the return address steps past that
+; byte and it continues as CHRGTR (spaces skipped after the compare, not before).
+; Measured on the VG-8020 and the CF-3300, both alike: ",5" -> HL+1, A = '5',
+; F = $23; ";" expected -> ERR 2; " ," -> ERR 2; ", 5" -> HL+2. Falls into chrgtr.
 synchr:
                 ld      a,(hl)
                 ex      (sp),hl             ; HL = the RST's return address
@@ -211,11 +166,9 @@ synchr:
                 jp      nz,stmt_error       ; no: Syntax error
 chrgtr:
                 call    H_CHRG              ; the published hook (a RET by default)
-                ; D-SYNCHR: the CLASSIC order, so the flags are the reference's to the
-                ; bit (a digit '5' leaves F = $23 on both references -- `inc a / dec a`'s
-                ; S/Z/H/P/N over the carry `ccf` made); was cp ' ' / cp ':' / or a /
-                ; cp '0' / cp '9'+1, the same Z / C contract with other undocumented
-                ; bits, and 4 B longer.
+                ; Classic order, so the flags match the reference to the bit (a digit
+                ; '5' leaves F = $23: `inc a / dec a`'s S/Z/H/P/N over the carry
+                ; `ccf` made).
 cgt_lp:
                 inc     hl
                 ld      a,(hl)
@@ -229,45 +182,37 @@ cgt_lp:
                 dec     a                   ; Z on end of line (0), flags as the reference
                 ret
 
-; outdo -- RST 18h, the PUBLISHED MSX BIOS OUTDO (MAKING ROOM lever A, step 3).
-; Contract: calls H.OUTD, then outputs A to the CURRENT output channel; every
-; register preserved. zerobas's `pchar` already IS that (screen, file, LPT:,
-; CRT: or CAS: by PRDEST/PRDEV, all four pairs and the flags kept), so the 13
-; `call pchar` sites become 1-byte `rst $18`.
-; 🔴 C-BIOS's own $0018 only calls H.OUTD, and its boot points H.OUTD at
-; `chput` -- the hook IS its output. Calling the hook AND pchar would print every
-; character twice, so the merge also patches C-BIOS's boot to leave H.OUTD a
-; RET (`ld a,$c3` -> `ld a,$c9` at $1037, below), as on the published machine.
+; outdo -- RST 18h, the published MSX BIOS OUTDO. Calls H.OUTD, then outputs A
+; to the current output channel; every register preserved. zerobas's `pchar` is
+; that (screen, file, LPT:, CRT: or CAS: by PRDEST/PRDEV, all four pairs and the
+; flags kept), so `call pchar` sites are 1-byte `rst $18`.
+; C-BIOS's own $0018 only calls H.OUTD, and its boot points H.OUTD at `chput`.
+; Calling the hook and pchar would print every character twice, so the merge also
+; patches C-BIOS's boot to leave H.OUTD a RET (`ld a,$c3` -> `ld a,$c9` at $1037).
 ; A is saved around the hook as C-BIOS saves it: a hook may clobber it.
-; D-OUTDOPRT: the destination test is outdo_dest (basic/biosfnk.asm, the low
-; region): this island has no byte to spare.
+; The destination test is outdo_dest (basic/biosfnk.asm).
 outdo:
                 push    af
                 call    H_OUTD              ; the published hook (a RET by default)
                 pop     af
                 jp      outdo_dest
 
-; ttypos_col -- TTYPOS as the reference keeps it (D-ADDR29 N set, 2026-09-25).
-; C-BIOS's CHPUT ends `ld a,(CSRX) / ld (TTYPOS),a`, a 1-BASED cursor mirror;
-; the VG-8020's TTYPOS is BASIC's 0-BASED print column (scratchpad/
-; nset_probe.py: PRINT"ABC"; -> 3 there, 4 here). The merge replaces only the
-; `ld a,(CSRX)` at $1162 with a call to this, and C-BIOS's own store that
-; follows it writes the corrected A. chput_exit pops AF, so flags are free.
+; ttypos_col -- TTYPOS as the reference keeps it: BASIC's 0-based print column.
+; C-BIOS's CHPUT ends `ld a,(CSRX) / ld (TTYPOS),a`, a 1-based cursor mirror
+; (PRINT"ABC"; leaves 3 on the VG-8020, 4 on C-BIOS). The merge replaces only the
+; `ld a,(CSRX)` at $1162 with a call to this, and C-BIOS's own store that follows
+; it writes the corrected A. chput_exit pops AF, so flags are free.
 ttypos_col:
                 ld      a,(CSRX)
                 dec     a
                 ret
 
-; --- D-ISLDATA2 (2026-10-03): six more pure-DATA blocks, 61 B, to the brim --
-; Each is read by exactly the absolute `ld hl/de,<label>` sites its source file
-; still carries; none is a `jr` target, none is fallen into, nothing in sub/ or
-; disk/ names any of them, and no test decodes them by image offset. Order here
-; is free. The `IF $ > $0200` guard below is what refuses an overrun.
-; cl_lvtab: the evaluator's precedence CODE of each binary operator, indexed by
-; token - GT_TOKEN ($EE..$FC). D-EVALSLOPE (2026-10-20): the one climber in
-; basic/expr.asm reads it once per operand with an absolute `ld hl,cl_lvtab`; it
-; took the slot of logtab, the logical layer's own table, which that climber
-; replaced. The codes (CL_*) and what they mean are at expr.asm's climber.
+; --- pure-data blocks, to the brim --
+; Each is read by absolute `ld hl/de,<label>` sites only; none is a `jr` target
+; or fallen into. The `IF $ > $0200` guard below refuses an overrun.
+; cl_lvtab: the evaluator's precedence code of each binary operator, indexed by
+; token - GT_TOKEN ($EE..$FC), read once per operand with an absolute
+; `ld hl,cl_lvtab`. The CL_* codes are defined at the climber in basic/expr.asm.
 cl_lvtab:
                 db      CL_REL              ; $EE >
                 db      CL_REL              ; $EF =
@@ -284,62 +229,55 @@ cl_lvtab:
                 db      CL_IMP              ; $FA IMP
                 db      CL_MOD              ; $FB MOD
                 db      CL_IDIV             ; $FC integer division
-; The single-numeric-argument $FF selectors, for the cpir set test above. Order is
-; free. Repack-only, like the scan that reads it.
+; The single-numeric-argument $FF selectors, for the cpir set test above. Order
+; is free.
 ev_ff_argtab:
                 db      PEEK_TOKEN          ; $97
                 db      VPEEK_TOKEN         ; $98
                 db      INP_TOKEN           ; $90
                 db      EOF_TOKEN           ; $AB
                 db      LOF_TOKEN           ; $AD
-                db      LOC_TOKEN           ; $AC  (D-LOC)
+                db      LOC_TOKEN           ; $AC
                 db      DSKF_TOKEN          ; $A6
-                db      POS_TOKEN           ; $91  (cursor cluster; arg DISCARDED)
-                db      LPOS_TOKEN          ; $9C  (D-LPTVERB; arg DISCARDED too)
+                db      POS_TOKEN           ; $91  (arg discarded)
+                db      LPOS_TOKEN          ; $9C  (arg discarded)
     IF I1_RESIDENT
-                db      STICK_TOKEN         ; $A2  (input devices, slice I1)
+                db      STICK_TOKEN         ; $A2
                 db      STRIG_TOKEN         ; $A3
     ENDIF
     IF I2_RESIDENT
-                db      PDL_TOKEN           ; $A4  (input devices, slice I2)
+                db      PDL_TOKEN           ; $A4
                 db      PAD_TOKEN           ; $A5
     ENDIF
 ev_ff_argtab_len equ    $ - ev_ff_argtab
 ; --- evmc_total_tab: <selector token>, <low byte of the sub-ROM entry> ------
-; The five rows carry what used to be five stub headers. All are COMPUTE-ONLY
-; tenants (they leave FAC correct but touch neither FACTYP nor DE), so
-; evmc_dispatch does the shared FACTYP:=8 + flt_to_int16 refresh for all of them.
+; All five are compute-only tenants (they leave FAC correct but touch neither
+; FACTYP nor DE), so evmc_dispatch does the shared FACTYP:=8 + flt_to_int16
+; refresh for all of them.
 evmc_total_tab:
                 db      ATN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN) & $FF
                 db      SIN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SIN) & $FF
                 db      COS_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_COS) & $FF
                 db      TAN_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_TAN) & $FF
-                ; RND's argument VALUE is read by fp_rnd itself (ignored when
-                ; positive, consumed as mant14 when negative) -- nothing here
-                ; interprets it, so RND collapses with the other four.
+                ; RND's argument value is read by fp_rnd itself (ignored when positive,
+                ; consumed as mant14 when negative), so RND shares the row format.
                 db      RND_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) & $FF
-; (autoexec_name, the 11-byte "AUTOEXECBAS", left this island 2026-10-19: the
-; AUTOEXEC.BAS probe is disk.rom's hk_auto now, which stages its own copy.)
 fmt_name:       db      "FORMAT"
 prompt_text:
                 db      "ZB",13,10,0
-; rn_undefined -- from island 1 (D-CTRLKEYS, 2026-10-05): pure data, absolute
-; `ld` readers only, exactly as in its D-ISLDATA2 home. Its one reader is RENUM's
-; report in sub/pgmedit.asm since D-P0CB (2026-10-24): an `ld hl,p0_rn_undefined`
-; handed to main's print_string through p0cb, which maps this page back in.
+; rn_undefined -- RENUM's report text; read through p0cb from sub/pgmedit.asm.
 rn_undefined:   db      "Undefined line ",0
 
-; --- D-KEYSHIFT (Joost, 2026-10-11): the key line follows SHIFT ---------------
-; Measured on the VG-8020 (scratchpad/keyidle_probe.out, keyshift_wait.out):
-; while SHIFT is held the bottom row shows F6..F10 and FNKSWI reads 0, back on
-; release -- at the prompt and in INPUT, LINE INPUT, INPUT$ AND an INKEY$
-; loop, but NOT in a loop that never asks the keyboard; with KEY OFF nothing is
-; drawn and FNKSWI stays 1. So it rides the BIOS key calls: zerobas's own call
-; sites reach CHSNS / CHGET through these two wrappers (C-BIOS's own chget
-; waits on a HALT and is left untouched). The paint is the keystr tenant's,
-; which picks the set from FNKSWI; its register saves run in zks_paint (here)
-; and zks_p2 (the low region, basic/subromcall.asm) -- CALSLT clobbers all but
-; IY, which sr_slot keeps (D-PLAYIY).
+; --- the key line follows SHIFT ---------------
+; Measured on the VG-8020: while SHIFT is held the bottom row shows F6..F10 and
+; FNKSWI reads 0, back on release -- at the prompt and in INPUT, LINE INPUT,
+; INPUT$ and an INKEY$ loop, but not in a loop that never asks the keyboard; with
+; KEY OFF nothing is drawn and FNKSWI stays 1. So it rides the BIOS key calls:
+; zerobas's own call sites reach CHSNS / CHGET through these two wrappers
+; (C-BIOS's own chget waits on a HALT and is left untouched). The paint is the
+; keystr tenant's, which picks the set from FNKSWI; its register saves run in
+; zks_paint (here) and zks_p2 (basic/subromcall.asm) -- CALSLT clobbers all but
+; IY, which sr_slot keeps.
 zb_chget:
                 call    zb_chsns
                 jp      nz,CHGET            ; a key is waiting: CHGET takes it
@@ -354,8 +292,8 @@ zb_chsns:
                 jr      nc,zks_go           ; no key line in a graphics mode
                 ld      a,(NEWKEY+6)
                 and     1                   ; SHIFT, active low: 0 = held
-                ld      hl,FNKSWI           ; ... = the FNKSWI value for it. HL is
-                cp      (hl)                ; NOT preserved: all four call sites
+                ld      hl,FNKSWI           ; A = the FNKSWI value for it. HL is
+                cp      (hl)                ; not preserved: all four call sites
                 ld      (hl),a              ; guard it (read_line has none live)
                 call    nz,zks_paint        ; it changed: repaint
 zks_go:
@@ -367,10 +305,9 @@ zks_paint:
                 push    ix
                 jp      zks_p2
 
-; st_go -- PLAY's start (the parser tenant, through the resident ABI, which pins this
-; address): st_play (basic/biosfnk.asm) -- when the music is idle and a ring holds
-; something, STRTMS's start (PLYCNT - 1, MUSICF := 7, the voices' first words := 1).
-; Its body moved there 2026-11-21; the entry stays so the sub ROM's ABI does not move.
+; st_go -- PLAY's start, entered by the parser tenant through the resident ABI
+; (the address is pinned): st_play (basic/biosfnk.asm) starts the music when it
+; is idle and a ring holds something.
 st_go:
                 jp      st_play
 
@@ -378,39 +315,22 @@ st_go:
                 db      ISLAND_BEFORE_JUMPTABLE_OVERRAN_0200__IT_WOULD_OVERWRITE_CBIOS
     ENDIF
 
-; --- islands 3 and 4: C-BIOS gap 1 around the tape bodies (space plan A3) ------
-; C-BIOS src/main.asm:631 pads `ds $0D01 - $` from the end of debug.asm up to its
+; --- island 3: C-BIOS gap 1 around the tape bodies ------
+; C-BIOS src/main.asm pads `ds $0D01 - $` from the end of debug.asm up to its
 ; pinned compat ISR-exit tail at $0D01 ("Hacker" jumps to $0D02, Star Force calls
-; $0D0E). zerobas's tape bodies take $09EE..tape_end of that run; what is left is
-; $09E0..$09ED (14 B, island 3; $09D9 until D-BIOSRUNG's SCREEN 3 arms grew C-BIOS,
-; 2026-11-12). Island 4 ($0CC9.., the error-message table) is
-; RETIRED (2026-10-15): TAPION's cycle verify (D-TAPLEAD's residual) needed the tape
-; bodies to run to C-BIOS's compat tail at $0D01, the cap every other variant's
-; tape patch already has, and err_msgtab went back to main page 1 (interp.asm).
-; ⚠️ That pad is C-BIOS's deliberate "wrong jumper" slide (src/main.asm:631-633,
-; "put RET instruction there"): a stray jump into $0CC9..$0D00 used to slide to
-; the RET at $0D01. With island 4 filled, only the bytes after the table still
-; slide. No published contract names those addresses; recorded here, not hidden.
-; Both islands hold DATA only (read by an absolute `ld hl,<label>` in main page 1,
-; never by a page-0 tenant), and tools/build_mainrom.py now REFUSES a tape image
-; ending past island 4's start -- the non-zero-overlap check alone would let a
-; growing tape silently replace a table's $00 bytes.
-; (Space plan A3, docs/plan-main-rom-space-2026-10.md: C2-GAP1's islands, DT-2's
-; tables -- DT-2 no longer fit islands 1/2 once A2/DT-3 had filled them.)
-; 📦 D-SCALXYF (2026-11-13): island 3 is EMPTY now. SCALXY's flag answer (cbios-repack/
-; scalxy-flags.patch) grew C-BIOS's graphics span by 3 B, to $09E2, into the table that
-; sat here; fperr_to_err moved to main page 1 (basic/catalias.asm), its one reader an
-; absolute `ld hl,fperr_to_err`. $09E3..$09ED (11 B) stays a declared island
-; (tools/build_mainrom.py ISLAND_RANGES) for the next tenant.
-; 📦 D-SETCCUT (2026-11-19): cbios-repack/readc-setc-cut.patch cut C-BIOS's dead readc / gcell /
-; setc (121 B) -- zerobas answers READC / SETC since D-SETCCOL -- and the graphics span moved
-; down 121, so island 3 was $096A..$09ED (132 B); D-CBIOSDEAD's cut of C-BIOS's dead grpprt / mapxy /
-; scalxy / clrspr / debug-hex helpers (353 B) moved it to $0773..$09ED (635 B); D-MOVEMASK's RIGHTC / LEFTC
-; fix (+14 B of C-BIOS) to $0781..$09ED (621 B); repack #50 (+4 B) to $0785..$09ED (617 B); repack #51 (+15 B) to $0794..$09ED (602 B). Its tenants are CODE: bios_setc (SETC, $0120) and bios_grpprt,
-; reached only through its page-0 vector; it calls sc_cell / sc_wpat in the low region and
-; WRTVRM. Page 0 is C-BIOS's slot, as the low region is, so nothing pages between them.
+; $0D0E). zerobas's tape bodies take $09EE..tape_end of that run, and
+; tools/build_mainrom.py refuses a tape image ending past the island's start
+; (the non-zero-overlap check alone would let a growing tape replace data).
+; The tenants are CODE: bios_setc (SETC, $0120) and the entries below, reached
+; only through their page-0 vectors; they call sc_cell / sc_wpat in the low
+; region and WRTVRM. Page 0 is C-BIOS's slot, as the low region is, so nothing
+; pages between them.
+; The pad is C-BIOS's deliberate "wrong jumper" slide (src/main.asm, "put RET
+; instruction there"): with the island filled, only a stray jump into the bytes
+; after the table still slides to the RET at $0D01. No published contract names those addresses.
+; Declared in tools/build_mainrom.py ISLAND_RANGES.
 
-                org     $0B18               ; D-CBIOS032: d23d87b's gap before the $0D01 pin
+                org     $0B18               ; the gap before the $0D01 pin
 bios_setc:
                 push    hl
                 push    bc
@@ -421,8 +341,8 @@ bios_setc:
                 ld      a,(CMASK)
                 ld      d,a
                 ld      a,(SCRMOD)
-                cp      2                   ; D-GCSC01 (2026-12-03): blocks in every mode but SCREEN 2 -- SCREEN 0 / 1
-                jr      nz,bsc_s3           ; as SCREEN 3 on the VG-8020 (scratchpad/AE_gcsc01_b.out); C-BIOS a550e4b's rule
+                cp      2                   ; blocks in every mode but SCREEN 2 -- SCREEN 0 / 1
+                jr      nz,bsc_s3           ; as SCREEN 3 on the VG-8020
                 ld      a,c
                 and     $0F
                 cp      e
@@ -508,57 +428,37 @@ bsc_out:
                 pop     hl
                 ret
 
-; bios_grpprt -- GRPPRT ($008D) as the VG-8020 (D-GRPPRTPOS / D-GRPPRTCR / D-GRPPRTOFF /
-; D-GRPPRTCOL, 2026-11-19; docs/bios/GRPPRT.md), built on the BIOS's own graphics cursor
-; calls, which match the VG-8020 since today: MAPXYC to the position (GRPCGP- / MLTCGP-based),
-; each glyph line written from the line's first column, then the cursor put back and moved
-; down as TDOWNC moves it -- drawing ends where TDOWNC stops, and CLOC / CMASK stay where it
-; left them (R-GP-POS). SCREEN 2: each pattern byte gets the line's bits with SETC's colour
-; rule MINUS its last-clear-bit step ("a line $FF sets pattern $FF"); SCREEN 3: each glyph
-; pixel is one block, written by SETC itself, none past block column 63 (R-GP-VRAM).
-; ATRBYT := FORCLR for a printable code, drawn or not (R-GP-ATR); a position outside the
-; screen draws nothing and keeps GRPACX / GRPACY. CR is a line feed on the LOW bytes
-; (R-GP-ACC). A, F, BC, DE, HL, IX, IY kept; interrupts on after a printable code, as they
-; were after a control code (R-GP-KEEP / R-GP-EI). The font through CGPNT's slot (RDSLT).
-; BASIC's PRINT # to GRP: keeps its own tenant (sub/grpprt.asm), measured at BASIC level.
+; GRPPRT ($008D) as the VG-8020 (docs/bios/GRPPRT.md), built on the BIOS's own
+; graphics cursor calls (MAPXYC to the position, TDOWNC to move down).
 BGP_RIGHTC      equ     $00FC
 BGP_TDOWNC      equ     $010B
 BGP_MAPXYC      equ     $0111
-; bgp_line: one glyph line, D = its bits (bit 7 leftmost), C = the first column (SCREEN 2:
-; X; else the block column), the cursor on its first pixel / block.
-                ; falls into gp_wb
-; gp_wb: E's bits into the pattern byte at HL, as the VG-8020's GRPPRT writes it: FORCLR
-; (whole) the background -- cleared; FORCLR's low nibble the foreground -- set; else set
-; and (FORCLR x 16) AND $F0 into the foreground nibble. No step for a full byte. Keeps
-; BC, DE, HL.
-; SCREEN 3 (and every SCRMOD but 2, as MAPXYC): each lit pixel one block, by SETC.
 
-; sub_isr_main -- the sub ROM's page-0 interrupt target (sub/sub.asm sub_isr, D-SCANRSAVE
-; 2026-11-20), reached through CLPRIM with main's page 0 mapped: the real ISR, then DI, so
-; CLPRIM's switch back to the sub ROM runs with interrupts off (the ISR ends EI / RET).
+; sub_isr_main -- the sub ROM's page-0 interrupt target (sub_isr in sub/sub.asm),
+; reached through CLPRIM with main's page 0 mapped: the real ISR, then DI, so
+; CLPRIM's switch back to the sub ROM runs with interrupts off (the ISR ends
+; EI / RET).
 sub_isr_main:
                 call    $0038
                 di
                 ret
 
 
-; D-CBIOS032 (2026-11-22): the rebase on C-BIOS d23d87b started BASIC at $2BAF, 1070 B higher, and
-; GRPPRT's body left this island; two self-contained page-0 files moved here from the low region (each is
-; entered by `call` only and ends in a transfer, so nothing falls into or out of it).
+; Two self-contained page-0 files, each entered by `call` only and ending in a
+; transfer, so nothing falls into or out of them.
                 include "basic/edscreen.asm"
                 include "basic/varfind.asm"
     IF $ > $0D01
                 db      ISLAND3_OVERRAN_0D01__IT_WOULD_OVERWRITE_CBIOS
     ENDIF
 
-; --- the BIOS vectors zerobas still owns (D-CBIOS032, rebased on C-BIOS d23d87b) ---------
-; The RSTs are BASIC's own text contracts; ISCNTC / CKCNTC, ISFLIO and CALBAS need BASIC; SETC
-; keeps the VG-8020's F (C-BIOS declined R-SC-AF). C-BIOS's bodies for all but SETC are cut
-; (cbios-repack/dead-bodies-main.patch, the slot a `ret`); PATCH_RANGES refuses unless the
-; base still holds exactly that. Every other entry is C-BIOS's own since the rebase: d23d87b
-; passes its spec page (scratchpad/AE_cbiosd23_vs_zerobas.out).
+; --- the BIOS vectors zerobas still owns ---------
+; The RSTs are BASIC's own text contracts; ISCNTC / CKCNTC, ISFLIO and CALBAS need
+; BASIC; SETC keeps the VG-8020's F. C-BIOS's bodies for all but SETC are cut
+; (cbios-repack/dead-bodies-main.patch, the slot a `ret`); PATCH_RANGES refuses
+; unless the base still holds exactly that. Every other entry is C-BIOS's own.
                 org     $0008
-                jp      synchr              ; D-SYNCHR
+                jp      synchr
 
                 org     $0010
                 jp      chrgtr
@@ -567,22 +467,22 @@ sub_isr_main:
                 jp      outdo
 
                 org     $0028
-                jp      getypr              ; D-SYNCHR follow-up
+                jp      getypr
 
                 org     $00BA
-                jp      bios_iscntc         ; ISCNTC: BASROM / INTFLG, `Break in` (D-BIOSRUNG)
+                jp      bios_iscntc         ; ISCNTC: BASROM / INTFLG, `Break in`
                 jp      bios_iscntc         ; CKCNTC: the same entry on the VG-8020
                 org     $0120
-                jp      bios_setc           ; SETC: as the VG-8020 (D-SETCCOL / D-SETCATR / D-SETCF)
+                jp      bios_setc           ; SETC: as the VG-8020
                 org     $014A
-                jp      bios_isflio         ; ISFLIO: both bytes of PTRFIL (D-ISFLIO)
-                jp      bios_outdlp         ; OUTDLP ($014D): BASIC's own (a failed print is Device I/O error, D-LPTSTOP)
+                jp      bios_isflio         ; ISFLIO: both bytes of PTRFIL
+                jp      bios_outdlp         ; OUTDLP ($014D): BASIC's own (a failed print is Device I/O error)
                 org     $0159
-                jp      bios_calbas         ; CALBAS: into zerobas's BASIC (D-BIOSRUNG)
+                jp      bios_calbas         ; CALBAS: into zerobas's BASIC
 
 ; --- C-BIOS's CHPUT stores CSRX-1 into TTYPOS, not CSRX -----------------------
-; chput+27 is C-BIOS's `ld a,(CSRX)` just before `ld (TTYPOS),a` (src/chput.asm,
-; "CSRX -> TTYPOS"); the address comes from C-BIOS's own symbol table (basic/cbios-abi.inc).
+; chput+27 is C-BIOS's `ld a,(CSRX)` just before `ld (TTYPOS),a` (src/chput.asm);
+; the address comes from C-BIOS's own symbol table (basic/cbios-abi.inc).
 ; PATCH_RANGES refuses unless it reads 3A DD F3.
                 org     CBIOS_CHPUT+27
 cbios_chput_ttypos:                         ; a root: C-BIOS enters it (PATCH_ROOTS)

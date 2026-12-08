@@ -684,7 +684,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD09` | 2 B | `basic` | `ZB_HOST` | (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK |  |
 | `$FD09` | 2 B | `disk` | `SLTWRK/ZB_HOST` | PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area) |  |
 | `$FD0B` | 1 B | `basic` | `SUBSLOT2` | unused: formerly the retired second sub ROM's slot id; no code reads or writes it (1 B) |  |
-| `$FD0C` | 1 B | `basic` | `SUB_PING` | (SLTWRK, D-WSZERO) PING page tag: $C0 (page 0) / $C1 (page 1) (1 B) |  |
+| `$FD0C` | 1 B | `basic` | `SUB_PING` | PING page tag: $C0 (page 0) / $C1 (page 1) (1 B) |  |
 | `$FD0D` | 1 B | `basic` | `SUB_INT_DELTA` | self-test tenant result: JIFFY ticks observed under EI (1) |  |
 | `$FD0E` | 2 B | `basic` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |
 | `$FD0E` | 2 B | `disk` | `STRPTR` | pointer to the [len][bytes] descriptor (2 bytes) |  |

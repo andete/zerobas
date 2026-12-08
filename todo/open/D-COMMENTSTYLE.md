@@ -128,6 +128,12 @@
         green; disk-tree headers unchanged. basic/fat.asm lost its history of the deleted shim layer; its
         header now names disk/kernel-hooks.asm as the file that includes the FAT bodies. Evidence put back:
         fp_exp's EXP(145.062)/EXP(145.063) threshold, fat.asm's "as both references".
+      📝 sub/equates.inc 273 -> 207, disk/kernel-dirsearch.asm 707 -> 663, sub/loadsave.asm 815 -> 769,
+        basic/subromcall.asm 356 -> 266, basic/islands.asm 589 -> 489 (2026-12-08); every ROM byte-identical,
+        guards green, the RAM-map readout unchanged, docs/ram-map.md regenerated (one comment). Corrected: SUB_PING's
+        comment placed it at $F105, the equate is $FD0C in SLTWRK; DTA[15] is zeroed, not computed. A drafter
+        doubled a `z80flow:` directive, which codecmp3 cannot see (it compares code): every pass now also
+        diffs the directive lines.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

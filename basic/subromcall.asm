@@ -2,34 +2,31 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; subromcall.asm -- the zerobas-sub dispatch helpers, in the page-0 low region (included
-; by basic/main.asm). docs/spec-basic-subrom.md §3c/§3g, WAVE-1 AMENDMENT.
+; by basic/main.asm). docs/spec-basic-subrom.md §3c/§3g.
 ;
 ; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
 ; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
 ; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
-; is absent), deffn_subcall, st_play (the music start), htimi_guard (the H.TIMI hook, which includes
-; basic/sprtrap-body.inc), zks_p2 (tail of the function-key repaint) and fch_park.
-; The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
+; is absent), deffn_subcall, st_play (the music start), htimi_guard (the H.TIMI hook,
+; which includes basic/sprtrap-body.inc), zks_p2 (tail of the function-key repaint)
+; and fch_park. The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
 ;
-; WHY PAGE 0. These bodies must stay below $4000: they are reached from contexts where
-; main page 1 is switched out (a sub-ROM page-1 tenant) or from the interrupt. Their
-; callers elsewhere reach them under normal (fully slot-0-mapped) contexts, so a
-; page-1 to page-0 call is fine. subrom_call issuing a page-0 CALSLT from page-0 code is also fine:
-; CALSLT restores page 0 to slot 0 before returning, exactly as the 163 disk
-; call sites already switch their OWN page (page 1) out across a CALSLT.
+; Why page 0: these bodies must stay below $4000. They are reached from contexts where
+; main page 1 is switched out (a sub-ROM page-1 tenant) or from the interrupt. Callers
+; elsewhere reach them with normal slot-0 mapping, so a page-1 to page-0 call is fine.
+; subrom_call issuing a page-0 CALSLT from page-0 code is also fine: CALSLT restores
+; page 0 to slot 0 before returning.
 ;
-; SOURCES (allowed, new vs initext.asm's block): CD sub-ROM signature + EXBRSA
-; $FAF8 sub-ROM-slot work area — MSX2 Technical Handbook. The RDSLTs read only
-; our OWN sub-ROM bytes; no C-BIOS code is read or relocated (firewall §3g).
+; Sources: CD sub-ROM signature + EXBRSA $FAF8 sub-ROM-slot work area -- MSX2
+; Technical Handbook. The RDSLTs read only our own sub-ROM bytes; no C-BIOS code is
+; read or relocated (firewall §3g).
 ;
 ; Clean-room: nothing here is derived from a disassembly or byte-copy of any
-; reference BIOS/BASIC ROM. The RDSLTs read only our own sub-ROM's signature
-; bytes; the CALSLT contract is a public MSX2 Technical Handbook ABI, and the dispatch glue is own-design. See basic/PROVENANCE.md.
+; reference BIOS/BASIC ROM. The CALSLT contract is a public MSX2 Technical Handbook
+; ABI, and the dispatch glue is own-design. See basic/PROVENANCE.md.
 
-; try_sub_slot (and sub_int_install, gone since D-SCANRSAVE) were PROMOTED out of this file and into main
-; page 1 (basic/subrom-boot.asm) to fund the KEY trap's low-region hook — see that
-; file's header for the rule that permits it. Both are boot-time-only, so neither
-; a page-1 tenant nor the $0038 ISR can reach them. What is left here is what must
+; try_sub_slot lives in main page 1 (basic/subrom-boot.asm); it is boot-time-only, so
+; neither a page-1 tenant nor the $0038 ISR can reach it. What is here is what must
 ; stay below $4000: the runtime dispatcher, the ISR guard, and the trampoline body.
 
 ; subrom_call: dispatch to a sub-ROM page-0 tenant. IX = entry address
@@ -37,27 +34,19 @@
 ; the caller. Returns CF=1 WITHOUT calling if the sub-ROM is absent (reduced
 ; builds); CF=0 after a completed call. The tenant runs with slot-0 page 0 (BIOS
 ; + $0038 ISR) switched out, so the whole call is under DI (§3b/§3d); CALSLT
-; clobbers all registers EXCEPT IY, which sr_slot saves since D-PLAYIY (below) --
-; the caller guards anything else live (e.g. the text cursor).
-; --- deffn_subcall: `ld ix,<the DEF FN tenant's entry>` + `call subrom_call`
-; stood open-coded at all FOUR DEF FN dispatch sites (basic/deffn.asm x3 for
-; FNF_SAVE / the request read / FNF_RESTORE, basic/interp.asm x1 for
-; FNF_UNWIND) at 7 B each. Behind this 3 B call they cost 3, and the helper
-; costs only the `ld` because it FALLS THROUGH into subrom_call below: 12 B,
-; D-LONGRUN (scratchpad/longrun_scout.py, the run at 4 sites that the 8-site
-; floor in scratchpad/pair_carve_scout.py could not report).
-; 🟢 THE FALL-THROUGH IS LEGAL, AND THE ANSWER WAS NOT IN THIS FILE.
-; subrom_call is the FIRST code here, so what decides it is whether the include
-; BEFORE this one in basic/main.asm falls forward -- basic/float-arith.asm, and
-; it ends `ret`. No label shares subrom_call's address and nothing jumps to the
-; byte before it, so the only way in here is this label.
-; 🟢 IDENTICAL BEHAVIOUR, and why: `ld ix,nn` sets no flags and touches no other
-; register, so L (the FNF_* op code), A, DE and HL reach the tenant exactly as
-; they did open-coded; and `call deffn_subcall` pushes exactly the ONE return
-; address `call subrom_call` pushed, so subrom_call's own `ret` lands back at
-; the site with CF (absent vs completed) intact and SP unchanged.
-; ⚠️ EVERY OTHER subrom_call CALLER IS UNAFFECTED -- they load their own index
-; and call the label below directly; this is one more entry, not a funnel.
+; clobbers all registers EXCEPT IY, which sr_slot saves -- the caller guards
+; anything else live (e.g. the text cursor).
+; --- deffn_subcall: `ld ix,<the DEF FN tenant's entry>`, then falls through into
+; subrom_call. Shared by the DEF FN dispatch sites (basic/deffn.asm,
+; basic/interp.asm) so each needs only a 3-byte `call`.
+; The fall-through is legal: subrom_call is the first code here, the include before
+; it in basic/main.asm (basic/float-arith.asm) ends in `ret`, and no other label
+; shares subrom_call's address, so this label is the only way in.
+; `ld ix,nn` sets no flags and touches no other register, so L (the FNF_* op code),
+; A, DE and HL reach the tenant intact; `call deffn_subcall` pushes the one return
+; address `call subrom_call` would, so subrom_call's `ret` lands back at the site
+; with CF (absent vs completed) intact. Other subrom_call callers load their own
+; index and call the label below directly.
 deffn_subcall:
                 ld      ix,SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_DEFFN
 
@@ -69,18 +58,12 @@ subrom_call:
                 scf
                 ret     z                   ; absent -> CF=1, no call (caller errors)
                 ld      a,(SUBSLOT)
-; 🔴 D-PLAYIY (2026-10-22): THE CALLER'S IY SURVIVES THE CALL, AND IT DID NOT.
-; `pop iy` below leaves the slot id in IYh -- $8B00 for slot 3-2 -- and PLAY's
-; pl_voice holds its voice-block pointer in IY across `str_eval`, whose string
-; VARIABLE lookup is a tenant call (str_get_key -> ary_engine_call). So
-; `PLAY "C",A$,B$` stored B$'s descriptor at $8B02 instead of the voice block:
-; in free RAM for a short program, inside the program text for one past ~2.8 KB.
-; The tape run's Blocker lost line 140's link that way and died in `GOSUB 217`
-; (scratchpad/blocker_watch.out, scratchpad/iyclobber.out). Saved HERE rather
-; than at pl_voice because the class is "a caller holds IY across anything that
-; can reach a tenant", and this is the one door every tenant call goes through.
-sr_slot:                                    ; A = the slot id (D-SUB2 c's join)
-                push    iy                  ; D-PLAYIY: the caller's IY, back after
+; The caller's IY survives the call: `pop iy` below leaves the slot id in IYh, and
+; callers such as PLAY's pl_voice hold a pointer in IY across string-variable
+; lookups that are tenant calls. Saved here because this is the one door every
+; tenant call goes through.
+sr_slot:                                    ; A = the slot id
+                push    iy                  ; the caller's IY, back after
                 push    de                  ; a tenant may take DE as an arg (crunch: dest)
                 ld      d,a
                 ld      e,0
@@ -90,21 +73,15 @@ sr_slot:                                    ; A = the slot id (D-SUB2 c's join)
                 di
                 call    CALSLT              ; HL/DE pass through; tenant runs under DI
                 ei
-                pop     iy                  ; D-PLAYIY: the caller's IY again
+                pop     iy                  ; the caller's IY again
                 or      a                   ; CF=0: call completed (A = tenant's result)
                 ret
 
-; (subrom2_call -- subrom_call into the SECOND sub ROM, zerobas-sub2 in slot 3-3,
-; joining at sr_slot with SUBSLOT2's id (D-SUB2 c, 2026-10-12) -- is GONE with
-; D-SUB2RETIRE step 2e, 2026-11-04: its last caller, ex_sub2 (OPEN / CLOSE / MERGE
-; / MAXFILES), calls zerobas-sub's page 0 now (ex_file, SUBROM_IDX_FILESTMT). 8 B
-; of the low region back. sub2 itself -- its ROM, its slot 3-3 and its discovery
-; into SUBSLOT2 -- went with step 2f, the same day.)
-
 ; subrom_absent_error: defensive statement abort for a sub-ROM-backed statement in
 ; a build without the sub-ROM (never reached on the merged machine, which always
-; ships it — §3d). Mirrors fp_runtime_error's tail (zero PRDEST, print, ret to the
-; statement driver's caller); own lowercase wording, D-8/D-2 pattern.
+; ships it -- §3d). Mirrors fp_runtime_error's tail (zero PRDEST, print, ret to the
+; statement driver's caller). Direct print, no " in <line>" suffix.
+; err_subrom_absent aliases err_illegal_fn (basic/aliases-early.inc).
 subrom_absent_error:
                 xor     a
                 ld      (PRDEST),a
@@ -112,44 +89,29 @@ subrom_absent_error:
                 ; ends the statement: for detok_emit (6 bytes of its own frame pushed) and the
                 ; routines it is inlined into, it never returns to their caller
                 ; z80flow: abort in=detok_emit,detok,pu_emit_tail,key_drain
-                jp      print_msg           ; D-MSGENC: err_subrom_absent aliases
-                                            ; err_illegal_fn, which is now encoded
-; (err_subrom_absent = err_illegal_fn: its equ is in basic/aliases-early.inc -- pasmo 0.5.3, D-PASMO053)
-                                            ; function call" string (both repack-only) —
-                                            ; reclaims 24 B in this LOW region to fund
-                                            ; D-2's run-mode " in <line>" suffix in
-                                            ; fre_abort_low (arrays.asm). Direct print,
-                                            ; no suffix (unchanged behaviour).
+                jp      print_msg
 
 ; --- sc_inl0/sc_inl1/sr_inl0/sr_inl1: a tenant call with its entry INLINE -----
-; 💰 D-STUBINL (B1 of the 2026-10-03 space hunt; landed as space plan B-11,
-; 2026-10-05). A resident tenant call was `ld ix,BASE+3*idx` (4 B) + `call
-; sc_call` / `call subrom_call` (3 B). Behind these four entries it is `call
-; <stub>` (3 B) + `db low (BASE+3*idx)` (1 B): the stub reads the byte after the
-; call, builds IX from it (the high byte is the table's: $00 for the page-0
-; table, $40 for the page-1 one), steps the return address past the byte, and
-; either falls into sc_call below (sc_inl*: raise if the sub-ROM is absent) or
-; jumps to the raw subrom_call (sr_inl*: CF=1 iff absent, the site decides). A
-; `jp sc_call` / `jp subrom_call` tail becomes `call` + `db` + `ret` (5 B
-; against 7). Mode in A: bit 7 = raw, bits 6..0 = high byte / 2, so one
-; `add a,a` yields CF = raw and A = the high byte. Preserves BC/DE/HL (the
-; tenants' argument registers); clobbers A, F and IX -- subrom_call overwrites A
-; before the CALSLT anyway, so A was never a tenant input. Documented opcodes
-; only: the host core (tests/z80.py) runs a DD-prefixed reg/reg move on the
-; PLAIN register, so `ld ixh,a` / `ld ixl,a` would have broken every host test
-; that crosses the sub-ROM bridge.
-; ⚠️ A NEW CALL SHAPE: a site that forgets its `db` executes the next opcode as
-; the index, and NO emulator gate would see which. `make stubinl-check`
-; (tools/check_stub_inline.py) refuses a stub reached by anything but `call`, a
-; `call` not followed by its `db low (...)`, a db naming the OTHER table, a label
-; on the db, and a stub used in a body that sub/ or disk/ also assembles.
-; 🎯 SITED LOW, beside subrom_call, and sc_call moved here with it. disk.rom and
-; the sub-ROM's page-1 tenants call main's LOW routines while page 1 is THEIR
-; ROM, so a low routine that called a page-1 stub would jump into the wrong
-; ROM. Low is reachable from every context that can run main code.
-; ⏱ ~130 cycles per tenant call. The per-element / per-string-op paths keep
-; their open-coded `ld ix` for that reason: ary_engine_call (arrays.asm),
-; call_strheap (str-engine.asm) and str_set_key (vars.asm).
+; Instead of `ld ix,BASE+3*idx` + `call sc_call` / `call subrom_call`, a site is
+; `call <stub>` + `db low (BASE+3*idx)`. The stub reads the byte after the call,
+; builds IX from it (the high byte is the table's: $00 for the page-0 table, $40 for
+; the page-1 one), steps the return address past the byte, and either falls into
+; sc_call below (sc_inl*: raise if the sub-ROM is absent) or jumps to the raw
+; subrom_call (sr_inl*: CF=1 iff absent, the site decides). Mode in A: bit 7 = raw,
+; bits 6..0 = high byte / 2, so one `add a,a` yields CF = raw and A = the high byte.
+; Preserves BC/DE/HL (the tenants' argument registers); clobbers A, F and IX
+; (subrom_call overwrites A before the CALSLT anyway). Documented opcodes only: the
+; host core (tests/z80.py) runs a DD-prefixed reg/reg move on the plain register,
+; so `ld ixh,a` / `ld ixl,a` would break host tests that cross the sub-ROM bridge.
+; A site that forgets its `db` executes the next opcode as the index; `make
+; stubinl-check` (tools/check_stub_inline.py) refuses a stub reached by anything but
+; `call`, a `call` not followed by its `db low (...)`, a db naming the other table,
+; a label on the db, and a stub used in a body that sub/ or disk/ also assembles.
+; The stubs sit low, beside subrom_call: disk.rom and the sub-ROM's page-1 tenants
+; call main's LOW routines while page 1 is THEIR ROM, so a low routine that called a
+; page-1 stub would jump into the wrong ROM.
+; About 130 cycles per tenant call, so the per-element / per-string-op paths
+; (ary_engine_call, call_strheap, str_set_key) keep an open-coded `ld ix`.
 STUBINL_P0H     equ     high SUBROM_ENTRY_BASE_P0
 STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
                 IF STUBINL_P1H & $81
@@ -159,10 +121,8 @@ STUBINL_P1H     equ     high SUBROM_ENTRY_BASE_P1
                 db      STUBINL_P0_HIGH_BYTE_NOT_ZERO__sc_inl0_HARDCODES_IT
                 ENDIF
 
-; zks_p2 -- the low-region tail of the D-KEYSHIFT repaint (basic/islands.asm
-; zks_paint pushed BC DE HL IX): the keystr tenant's paint, then restore. Its
-; own `push iy` / `pop iy` went with D-PLAYIY: sr_slot keeps the caller's IY
-; now, for every tenant call (4 B back, which is what the fix there cost).
+; zks_p2 -- the low-region tail of the function-key repaint (basic/islands.asm
+; zks_paint pushed BC DE HL IX): the keystr tenant's paint, then restore.
 zks_p2:
                 ld      a,KEYOP_FNKPAINT
                 ld      (KEYARG),a
@@ -207,51 +167,22 @@ inl_go:
                 jr      c,subrom_call       ; raw: subrom_call's CF returns to the site
                 ; falls into sc_call
 ; --- sc_call: subrom_call, and raise if the sub-ROM is absent -------------
-; 🔁 RE-SITED LOW by space plan B-11 (2026-10-05): the stubs above fall into
-; it, and they must be low (see their header). The paragraph below that says
-; "SITED IN PAGE 1" is its history, from when low was the scarce wall.
-; 💰 D-SCCALL, the fifth instruction pair. `call subrom_call` /
-; `jp c,subrom_absent_error` — every marshalled call into a sub-ROM tenant —
-; stood at SIXTEEN sites, SIX bytes each, so a 3-byte `call sc_call` saves **3 B
-; per site**: the largest per-site saving of the five pairs.
-; 🎯 SITED IN PAGE 1 THOUGH BOTH CALLEES LIVE LOW. subrom_call and
-; subrom_absent_error are in basic/subromcall.asm, a low-region include, and the
-; helper could sit beside them — but 15 of the 16 sites are in page 1 and LOW is
-; the scarce wall (9 B against 104 B). Putting the 7 bytes in page 1 turns the one
-; low site into a +3 B gain instead of a −4 B loss. Which region a helper lives in
-; is a reading of today's split, not a property of the helper.
-; ⚠️ It adds ONE stack frame while subrom_call runs its CALSLT. The absent path
-; never returns (subrom_absent_error raises, and raise_error resets SP), and the
-; present path returns through this `ret` with subrom_call's registers and flags
-; untouched — which is the whole contract the 16 sites already relied on.
-; 🔴 THIS BODY ATE ITSELF ON THE FIRST RUN — FOR THE SECOND TIME IN ONE NIGHT.
-; The script writes the helper and THEN sweeps for the pair, and the helper's body
-; IS the pair, so it became `sc_call: call sc_call / ret`: infinite recursion, in
-; the routine 16 sites had just been pointed at. `skip_comma` did exactly this
-; hours earlier and the docstring of the sweep tool WARNS about it — a warning is
-; not a guard. Caught both times by the same arithmetic: 16 pairs removed against
-; 17 calls added [[a-mechanical-fix-can-break-a-different-invariant]].
-; ➕ C4 (space plan B-3, 2026-10-04): TWO MORE ENTRIES, BY `jp` — tokenise
-; (interp.asm) and call_strheap (str-engine.asm) open-coded the same contract as
-; `call subrom_call / ret nc / jp subrom_absent_error` and now tail-jump here, so
-; no frame is added for them. COUNTED 2026-10-04, not carried: 17 `call sc_call`
-; sites and 5 `jp sc_call` entries (cload, field, program, and these two) -- the
-; "16" above is the D-SCCALL-day figure and has grown since.
-; 🔁 RECOUNTED 2026-10-05 (space plan B-11): D-STUBINL moved every cold site to
-; the inline-index stubs above, which FALL INTO this body. Direct users left: two
-; `call sc_call` (ary_engine_call, str_set_key) and one `jp sc_call`
-; (call_strheap) -- the hot paths, kept open-coded for speed.
+; Used by the inline stubs above (which fall into it) and directly by
+; ary_engine_call, str_set_key and (by `jp`) call_strheap.
+; It adds one stack frame while subrom_call runs its CALSLT. The absent path never
+; returns (subrom_absent_error raises, and raise_error resets SP); the present path
+; returns through this `ret` with subrom_call's registers and flags untouched.
 ; the sub-ROM call wrappers: analysed inside each caller, the tenant (IX
 ; or the inline byte) and the slot cell are constants at the CALSLT
 ; z80flow: inline
 sc_call:
                 call    subrom_call
-                jr      c,subrom_absent_error   ; jr: both low, same file (B-11)
+                jr      c,subrom_absent_error   ; jr: both low, same file
                 ret
 
 ; st_play: PLAY's start, after a window has published every voice (sub/playparse.asm,
-; through st_go): music playing, or every ring empty -> nothing; else st_start (basic/biosfnk.asm). B, DE, HL
-; clobbered; C kept.
+; through st_go): music playing, or every ring empty -> nothing; else st_start
+; (basic/biosfnk.asm). B, DE, HL clobbered; C kept.
 st_play:
                 ld      a,(MUSICF)
                 or      a
@@ -268,39 +199,32 @@ stp_lp:
                 djnz    stp_lp
                 ret
 
-; htimi_guard: page-1-safety gate for the H.TIMI traps seam
-; (docs/spec-traps-t1-htimi-page1-safety.md). play_install points H.TIMI here
-; instead of straight at play_service. WHY: play_service is main-ROM PAGE-1
-; resident, but a VBLANK can land while page 1 is switched out to a sub-ROM
-; page-1 tenant — the FATPRIM tenant's dskio_calslt CALSLTs DSKIO, which EIs,
-; so the "page-1 tenants always run DI" invariant (playsvc.asm) does NOT hold.
-; Jumping into play_service's address then executes sub-ROM garbage (a wild
-; boot crash whose severity tracks play_service's shifted address — a bounded
-; failure band; see docs/traps-t1-wiring-blocker.md). This guard is PAGE-0
-; resident (always mapped when H.TIMI runs: page 0 is untouched during a page-1
-; tenant, and the $0038 sub-ROM trampoline has mapped main page 0 back before
-; its `call $0038` during a page-1... page-0 tenant). It reads the page-1
-; primary-slot field and only falls through to play_service when main-ROM is
-; mapped there; otherwise (D-GCDI2, 2026-10-29) it maps main ROM's page 1 in
-; for the call and the tenant's page 1 back after -- it used to SKIP that frame.
+; htimi_guard: page-1-safety gate for the H.TIMI hook. play_install points H.TIMI
+; here instead of straight at play_service (docs/spec-traps-t1-htimi-page1-safety.md).
+; play_service is main-ROM page-1 resident, but a VBLANK can land while page 1 is
+; switched out to a sub-ROM page-1 tenant: the FATPRIM tenant's dskio_calslt CALSLTs
+; DSKIO, which EIs, so tenants do not always run DI. Jumping to play_service then
+; would execute sub-ROM bytes (docs/traps-t1-wiring-blocker.md). This guard is page-0 resident (page 0 is untouched
+; during a page-1 tenant). It reads the page-1 primary-slot field and falls through
+; to htimi_service only when main ROM is mapped there; otherwise it maps main ROM's
+; page 1 in for the call and the tenant's page 1 back after, so the frame is served,
+; not skipped (a skip on every frame starved PLAY while math_wrap runs EI).
 ; Register-transparent (only AF), DI.
 ;
-; MAIN-ROM = PRIMARY SLOT 0 (page-1 field bits 3-2 == 00) is a standing merged-
-; machine invariant (C-BIOS boots our 32 KB ROM from slot 0; same assumption
-; init_ext_roms already relies on) — so a zero page-1 primary field means main
-; ROM is mapped, and any nonzero value means a sub-ROM (slot 3-x) tenant owns
-; page 1. Primary-only test (D-2 sign-off): sufficient for the slot-0-main /
-; slot-3-2-sub layout. SOURCES: port $A8 primary-slot field (MSX2 TH slot
+; Main ROM = primary slot 0 (page-1 field bits 3-2 == 00) is a standing merged-machine
+; invariant (C-BIOS boots our 32 KB ROM from slot 0; init_ext_roms relies on the same),
+; so a zero field means main ROM is mapped and any nonzero value means a sub-ROM
+; (slot 3-x) tenant owns page 1. Primary-only test suffices for the slot-0-main /
+; slot-3-2-sub layout. Sources: port $A8 primary-slot field (MSX2 TH slot
 ; architecture); own-design gate. No reference-ROM disassembly.
 htimi_guard:
                 push    af
     IF TRAPS_T4
-                ; SPRITE trap (T4): sampled HERE, ahead of the slot test, because it
-                ; must run on EVERY frame -- including the ones this guard is about to
-                ; skip. That is the whole point of D-T4-2 (spec-traps-t4-sprite.md
-                ; §3.1): the source is low-region so no page-1 tenant window can hide
-                ; a collision from it. INLINED (not called) because the low region is
-                ; T4's binding wall and a call+ret is 4 B of it; see the file header.
+                ; SPRITE trap: sampled HERE, ahead of the slot test, because it must
+                ; run on every frame, including the ones the guard would skip
+                ; (spec-traps-t4-sprite.md §3.1); being
+                ; low-region it cannot be hidden by a page-1 tenant window. Inlined
+                ; (not called) because a call+ret costs 4 B of the low region.
                 include "basic/sprtrap-body.inc"
     ENDIF
                 in      a,(PSLTREG)         ; current slot config (page-1 = bits 3-2)
@@ -308,17 +232,11 @@ htimi_guard:
                 jr      nz,htg_skip         ; nonzero -> a sub-ROM tenant owns page 1
                 pop     af
                 jp      htimi_service       ; main page 1 mapped -> safe: poll traps then
-                                            ; fall into play_service; its ret -> ISR.
-                                            ; (htimi_service is basic/traps.asm; before it
-                                            ; was wired this jumped straight to play_service.)
+                                            ; fall into play_service; its ret -> ISR
 htg_skip:
-                ; D-GCDI2 (2026-10-29): SERVE the frame instead of skipping it. This
-                ; code is page 0, so it can map main ROM's page 1 back (primary
+                ; This code is page 0, so it can map main ROM's page 1 back (primary
                 ; slot 0, the invariant above) without paging itself out, run the
-                ; traps poll + PLAY, and give page 1 back to the tenant. Skipping
-                ; was harmless only while page-1 tenants ran DI; math_wrap now runs
-                ; EI (a long `^` held DI for 165 ms, losing frames and keys), and a
-                ; skip on every frame inside it starved PLAY in a tight SIN loop.
+                ; traps poll + PLAY, and give page 1 back to the tenant.
                 in      a,(PSLTREG)
                 push    af                  ; the tenant's slot layout
                 and     %11110011           ; page 1 -> primary slot 0: main ROM
@@ -332,24 +250,16 @@ htg_skip:
 ; ===========================================================================
 ; The page-0 interrupt path (docs/spec-basic-subrom-trampoline.md): the sub ROM's own
 ; $0038 -> sub/sub.asm sub_isr -> the BIOS's CLPRIM ($F38C) -> basic/islands.asm
-; sub_isr_main (the real ISR, then DI). The RAM stub that lived here, copied to $F92D at
-; boot, is gone -- D-SCANRSAVE (2026-11-20; Joost: "measure how reference does it ram-wise
-; and match"): the reference keeps PAINT / CIRCLE / SCANR scratch at $F92D-$F958 (CSAVEA /
-; CSAVEM at $F942 / $F944).
+; sub_isr_main (the real ISR, then DI). The reference machine keeps PAINT / CIRCLE /
+; SCANR scratch at $F92D-$F958, so no RAM stub is copied here at boot.
 
-; --- fch_park (D-ASAVECHAN, 2026-10-03): park the live file channel --------
+; --- fch_park: park the live file channel ------------------------------------
 ; FCH_ACTIVE := 0, "no channel live", for the verbs that stream a file of their
-; own -- SAVE ,A (ascii_save), the BSAVE and BLOAD tenants. Born to save the
-; active channel's engine state first (an open OUTPUT file lost every byte beside
-; them, an INPUT one its place: scratchpad/asavechan_probe.py, chanside_probe.py).
-; 🏗️ S10.E (2026-10-19): there is no state to save any more -- every disk channel
-; is disk.rom's FCB in its own row -- and the 0 IS the contract now: disk.rom's
-; hk_fmake / hk_chout / hk_chclose read FCH_ACTIVE = 0 as SAVE ,A's stream, not an
-; OPEN's, and the sub-ROM's ffds_full stamps a disk-full BSAVE only when no
-; channel is live. The next statement that names a channel makes it live again
-; (fch_select). Was `xor a / jp fch_claim`; fch_claim went with the switch.
-; Sited in the LOW region on purpose: its three callers are page 1, which had no
-; room, and a `call` here is a byte cheaper than the inline pair at each site.
+; own -- SAVE ,A (ascii_save), the BSAVE and BLOAD tenants. disk.rom's hk_fmake /
+; hk_chout / hk_chclose read FCH_ACTIVE = 0 as SAVE ,A's stream, not an OPEN's, and
+; the sub-ROM's ffds_full stamps a disk-full BSAVE only when no channel is live. The
+; next statement that names a channel makes it live again (fch_select).
+; Low because its three callers are page 1, which had no room.
 fch_park:
                 xor     a
                 jp      fch_select          ; FCH_ACTIVE := 0 (A := FCH_MODES[0],
