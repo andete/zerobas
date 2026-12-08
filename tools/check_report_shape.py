@@ -2,44 +2,40 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""check_report_shape -- one report-row GRAMMAR on every exit path of a probe.
+"""check_report_shape -- one report-row grammar on every exit path of a probe.
 
 docs/spec-probe-rowshape.md. A knife runner parses a probe's report to decide
-whether a cut reddened anything. Twice in one session (D-CASOPEN, 2026-08-07) a
-runner was defeated by the report's SHAPE: an `^`-anchored row regex matched
-every green run and no knifed one (the exit-2 rows are indented two spaces), and
-a runner diffing report LINES scored every row as moved (the same reading prints
-as `ok  label  'value'` when the sides agree and `....  label  a='..'  b='..'`
-when nothing is scored).
+whether a cut reddened anything. A runner can be defeated by the report's shape:
+an `^`-anchored row regex matched every green run and no knifed one (the exit-2
+rows are indented two spaces), and a runner diffing report lines scored every
+row as moved (the same reading prints as `ok  label  'value'` when the sides
+agree and `....  label  a='..'  b='..'` when nothing is scored).
 
-⚠️ THIS GATE IS STATIC ON PURPOSE. The branch that carries the fault only ever
-executes under a knife -- no green run and no acceptance gate has ever printed
-the `....` shape -- so a behavioural gate would have to FAIL A CONTROL to see its
-own subject. Four probes carried the fault for months underneath a fully green
-corpus.
+This gate is static on purpose. The branch that carries the fault only executes
+under a knife, so a behavioural gate would have to fail a control to see its
+own subject.
 
-WHAT IS A REPORT ROW (spec §3). All three, or it is prose:
+What is a report row (spec §3). All three, or it is prose:
 
-  1. a WIDTH-PADDED LABEL field -- `{lab:<22}`, `{key:14}`. A *string* pad;
+  1. a width-padded label field -- `{lab:<22}`, `{key:14}`. A string pad;
      `{addr:04X}` pads a number and is prose.
-  2. at least one value in the tail rendered with `repr()`. This is the
-     load-bearing one: repr is what DELIMITS a value that may contain spaces or
-     `=` or nothing at all, and without it no runner can parse the line whatever
-     its layout. A probe whose rows fail this is out of contract and said so
-     out loud (`basic_probe_kwsweep.py`, spec §2.4) -- never silently skipped.
+  2. at least one value in the tail rendered with `repr()`. repr delimits a
+     value that may contain spaces, `=` or nothing at all; without it no runner
+     can parse the line. A probe whose rows fail this is out of contract and
+     said so out loud (`basic_probe_kwsweep.py`, spec §2.4), never skipped.
   3. printed by `print()` with the label field in the first argument.
 
-THE CONTRACT (spec §4). A probe is IN CONTRACT when it prints report rows on an
-exit-2 path AND on another path -- that is the only shape in which a runner
-meets two renderings of the SAME reading. Then:
+The contract (spec §4). A probe is in contract when it prints report rows on an
+exit-2 path and on another path, the only shape in which a runner meets two
+renderings of the same reading. Then:
 
-  I1  every row's label starts at the SAME COLUMN. A constant-width tag is fine
+  I1  every row's label starts at the same column. A constant-width tag is fine
       however it is written: `{'PASS' if ok else 'FAIL'}` is 4 either way.
       `{'ok ' if ok else 'DIFF'}` is 3-or-4 and is exactly the fault.
-  I2  ONE value encoding: `side=repr` pairs on every row, or a bare repr on
+  I2  one value encoding: `side=repr` pairs on every row, or a bare repr on
       every row. Never both.
   I3  every block that prints rows and exits prints a `footer()` terminator, so
-      a runner reads a COUNT instead of guessing a layout.
+      a runner reads a count instead of guessing a layout.
 
     python3 tools/check_report_shape.py           # gate
     python3 tools/check_report_shape.py --list    # every site + verdict
@@ -60,15 +56,14 @@ sys.path.insert(0, os.path.join(PROBES, "lib"))
 import probe_report                                              # noqa: E402
 
 # Module-level `NAME = <int>` of the file being walked, so a label pad written as
-# a named constant (`LABEL_W`) reads as a number in --list rather than as None.
+# a named constant (`LABEL_W`) reads as a number in --list, not None.
 _CONSTS: dict[str, int] = {}
 
-# A LABEL column is a STRING pad: ':<22', ':22', ':^12', ':.<22s'. NOT '04X'.
+# A label column is a string pad: ':<22', ':22', ':^12', ':.<22s'. Not '04X'.
 WIDTH_SPEC = re.compile(r"^(.?[<>^])?(\d+)s?$")
 
-# ⚠️ 0 probes in contract is not a clean tree, it is a broken classifier. The
-# floor is not a count of files but of SUBJECTS: this gate exists to watch a
-# five-probe class, and a walk that finds none has gone blind.
+# Zero probes in contract is a broken classifier, not a clean tree: the floors
+# guard against a walk that finds no subject and has gone blind.
 MIN_CONTRACT = 1
 MIN_FILES = 100
 
@@ -105,14 +100,12 @@ def parts_of(node: ast.AST) -> list:
 
 
 def const_width(fv: ast.FormattedValue) -> int | None:
-    """Rendered width of an unpadded field when it is provably CONSTANT.
+    """Rendered width of an unpadded field when it is provably constant.
 
-    🔴 THIS IS THE FUNCTION THE WHOLE GATE TURNS ON. A tag written as an
-    IfExp of two string literals is fine when both literals are the same
-    length -- `{'PASS' if ok else 'FAIL'}` never moves the column -- and is the
-    D-CASOPEN fault when they are not: `{'ok ' if ok else 'DIFF'}` is 3 on an
-    agreeing row and 4 on a diverging one, so the label column moves between two
-    rows of the SAME run, before any exit path is involved."""
+    A tag written as an IfExp of two string literals is fine when both have the
+    same length (`{'PASS' if ok else 'FAIL'}`), and is the fault when they do
+    not: `{'ok ' if ok else 'DIFF'}` is 3 on an agreeing row and 4 on a
+    diverging one, so the label column moves between rows of the same run."""
     if spec_text(fv) is not None:
         return None                     # padded: handled by the caller
     v = fv.value
@@ -169,8 +162,8 @@ class Site:
 
 
 # `probe_report.row(tag, label, width, vals, note)` renders `{tag:<TAG_W} ` then
-# the padded label, and always names every side -- so its column and encoding are
-# fixed by the module, not by this call site.
+# the padded label and always names every side, so its column and encoding are
+# fixed by the module, not by the call site.
 SHARED_COL = probe_report.TAG_W + 1
 
 
@@ -193,14 +186,9 @@ def site_of(call: ast.Call) -> Site | None:
             and call.args):
         return None
 
-    # 🔴 THE SHARED FORMATTER IS A ROW SITE, AND FORGETTING THAT MADE THIS GATE
-    # BLIND TO ITS OWN SUBJECT. Measured while writing this slice: the first cut
-    # of this checker only recognised inline f-strings, so the instant
-    # `basic_probe_castail.py` was migrated to probe_report.row() the probe
-    # DROPPED OUT OF THE CONTRACT -- contract 5 -> 4 -- and the gate would have
-    # gone green by ceasing to look. A
-    # fully-migrated tree would have scored `0 in contract` and tripped the
-    # APPARATUS floor; a half-migrated one scores a quiet, wrong PASS.
+    # The shared formatter is a row site too: a checker that only recognised
+    # inline f-strings would let a probe migrated to probe_report.row() drop out
+    # of the contract and the gate go green by ceasing to look.
     shared = _shared_row_call(call.args[0])
     if shared is not None:
         w = None
@@ -256,12 +244,8 @@ def rows_in(stmts: list) -> list[Site]:
 def exits(stmts: list):
     """The status this statement list terminates with, or None if it does not.
 
-    🔴 ANY `return` COUNTS, NOT ONLY A CONSTANT ONE. The first cut of this
-    checker matched `return 2` and `return 0` but not `return 0 if ok else 1` --
-    so `disk_probe_fat_error_disposition.py`, whose main() ends exactly that way,
-    was never asked for a terminator on its SUCCESS path. Restricting the rule to
-    constant returns would have scoped I3 by how someone happened to spell a
-    return statement, which is a distinction without a principle."""
+    Any `return` counts, not only a constant one (`return 0 if ok else 1` ends
+    a success path too); scoping I3 by how a return is spelled has no principle."""
     for s in stmts:
         if isinstance(s, ast.Return):
             if isinstance(s.value, ast.Constant) and isinstance(s.value.value, int):
@@ -289,7 +273,7 @@ def calls_footer(stmts: list) -> bool:
 
 
 def blocks(tree: ast.AST):
-    """Every statement LIST in the module."""
+    """Every statement list in the module."""
     for n in ast.walk(tree):
         for field in ("body", "orelse", "finalbody"):
             blk = getattr(n, field, None)
@@ -341,28 +325,23 @@ class Probe:
         return bad
 
 
-# 🔴 A SUMMARY THAT LOOKS LIKE A ROW MARKER (D-MARKERWORD, 2026-09-24).
-# `scratchpad/filed_row_sweep.py` counts divergent ROWS with a MARKER regex that
-# includes `^\s*DIFF\s`. A probe that prints its TOTAL in the same shape is
-# counted as one more diverging row -- or, with a colon, as none at all. It has
-# bitten THREE times and the D-FILEDROT entry says so in as many words:
-#   `DIFF: n/m`      -> does NOT match, so the sweep saw zero markers and read
+# A summary that looks like a row marker.
+# `scratchpad/filed_row_sweep.py` counts divergent rows with a marker regex that
+# includes `^\s*DIFF\s`. A probe that prints its total in the same shape is
+# counted as one more diverging row, or, with a colon, as none at all:
+#   `DIFF: n/m`      -> does not match, so the sweep saw zero markers and read
 #                       the probe's pinned rows as "NO LONGER DIVERGING" while
 #                       all of them were still failing (dskibytes_probe);
 #   `DIFF total ...` -> matches, inflating the count (reclendom_probe);
 #   `  DIFF 2/5 ...` -> matches, reported 2 and swept as 3 (asciidigit_probe).
-# Each was fixed by rewording the summary to `rows diverging`. **Three
-# instances says the wording is load-bearing and nothing enforced it** -- this
-# is that enforcement.
-# ⚠️ THE RULE IS ABOUT THE SUMMARY, NOT THE MARKER. A per-row `DIFF <label>` is
-# exactly right and must stay legal; what is forbidden is `DIFF` followed by a
-# COUNT or by a punctuation that breaks the marker.
-# ⚠️ EVERY BRANCH HERE IS ANCHORED TIGHT, AND TWO OF THEM WERE WRONG FIRST.
-# A leading `\s*` on the punctuation branch let a legitimate per-row
-# `DIFF {label}` match (the space was skipped and `{` read as punctuation), and
-# the caller's `DIFF` match had no word boundary so it fired inside `DIFFER` --
-# the OTHER marker word, which must stay legal. Both were caught by this file's
-# own NEGATIVE arms, which is what they are for.
+# The remedy is to word the summary `rows diverging`; this enforces it.
+# The rule is about the summary, not the marker: a per-row `DIFF <label>` stays
+# legal; forbidden is `DIFF` followed by a count or by punctuation that breaks
+# the marker.
+# Each branch is anchored tight: a leading `\s*` on the punctuation branch would
+# let a per-row `DIFF {label}` match (`{` read as punctuation), and the caller's
+# `DIFF` match needs a word boundary so `DIFFER`, the other marker word, stays
+# legal. The selftest's negative arms cover both.
 SUMMARY_TAIL = re.compile(r"""^(?:
       [^\sA-Za-z]                # DIFF immediately followed by punctuation
     | \s+(?:\{\}|\d+)\s*/      # DIFF <n>/<m> or DIFF {}/{}
@@ -373,8 +352,8 @@ SUMMARY_TAIL = re.compile(r"""^(?:
 def literal_prefix(node: ast.AST) -> str | None:
     """The printed text with every {placeholder} rendered as `{}`.
 
-    Only the LEADING run matters, so an expression tail is harmless; what must
-    be visible is whether the line starts `DIFF` and what follows it."""
+    Only the leading run matters: whether the line starts `DIFF` and what
+    follows it."""
     out = []
     for k, v in parts_of(node):
         if k == "t":
@@ -387,8 +366,8 @@ def literal_prefix(node: ast.AST) -> str | None:
 
 
 def marker_summary_lines(tree: ast.AST):
-    """[(lineno, text)] for every print whose line reads as a sweep MARKER but
-    is a SUMMARY. Both failure directions, because both have happened."""
+    """[(lineno, text)] for every print whose line reads as a sweep marker but
+    is a summary, in both failure directions."""
     bad = []
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
@@ -406,10 +385,9 @@ def marker_summary_lines(tree: ast.AST):
 
 
 def selftest() -> int:
-    """🔴 THIS GATE HAD NO ARMS UNTIL 2026-09-24, AND IT IS STATIC OVER A CLEAN
-    CORPUS -- the shape that can rot to `return None` and still print clean.
-   Every arm below
-    PLANTS its subject rather than trusting the tree to contain one."""
+    """Arms for the gate. It is static over a clean corpus, so it could rot to
+    `return None` and still print clean; every arm plants its subject rather
+    than trusting the tree to contain one."""
     fails = 0
 
     def arm(label, cond):
@@ -421,14 +399,14 @@ def selftest() -> int:
     def lines(src):
         return marker_summary_lines(ast.parse(src))
 
-    # --- the three shapes that actually bit, each planted ---
+    # --- the three marker-shaped summaries, each planted ---
     arm("`DIFF: n/m` is caught (the colon that matched NOTHING)",
         lines('print(f"DIFF: {n}/{m}")'))
     arm("`DIFF total` is caught", lines('print(f"DIFF total {n}")'))
     arm("`  DIFF 2/5` is caught (indented summary)",
         lines('print(f"  DIFF {n}/{m} rows")'))
     arm("a literal count is caught too", lines('print("DIFF 2/5 rows")'))
-    # --- NEGATIVE: the legitimate per-row marker must stay legal ---
+    # --- negative: the legitimate per-row marker must stay legal ---
     arm("NEGATIVE: a per-row `DIFF <label>` is NOT flagged",
         not lines('print(f"DIFF {label}  {a!r} vs {b!r}")'))
     arm("NEGATIVE: the agreed remedy wording is NOT flagged",
@@ -443,7 +421,7 @@ def selftest() -> int:
     both = ast.parse("f\"{'PASS' if ok else 'FAIL'}\"").body[0].value.values[0]
     arm("two same-length literals are a CONSTANT width",
         const_width(both) == 4)
-    # 🔴 THE D-CASOPEN FAULT ITSELF, PLANTED: 'ok ' is 3 and 'DIFF' is 4.
+    # The moving-column fault itself: 'ok ' is 3 and 'DIFF' is 4.
     moves = ast.parse("f\"{'ok ' if ok else 'DIFF'}\"").body[0].value.values[0]
     arm("NEGATIVE: two DIFFERENT-length literals are NOT constant",
         const_width(moves) is None)
@@ -482,7 +460,7 @@ def main() -> int:
             except SyntaxError as e:
                 unparseable.append((rel, e))
                 continue
-            # the wider "tabular prose" population, for the denominator only
+            # the wider tabular-prose population, for the denominator only
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                         and node.func.id == "print" and node.args:
@@ -535,9 +513,8 @@ def main() -> int:
               "reporting a broken classifier -- and a gate whose answer is an "
               "error must never pass a dead subject.", file=sys.stderr)
         return 3
-    # 🔴 REPORTED BEFORE the row-grammar violations and failing the same run:
-    # a probe whose SUMMARY reads as a row MARKER corrupts the filed-row sweep's
-    # count in one direction or blinds it in the other, and both have happened.
+    # Reported before the row-grammar violations, failing the same run: a
+    # marker-shaped summary corrupts the filed-row sweep's count or blinds it.
     if marker_bad:
         print("\nMARKER-SHAPED SUMMARY LINES -- `filed_row_sweep.py` counts "
               "these\nas one more DIVERGING ROW than the run has (or, after a "

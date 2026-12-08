@@ -4,56 +4,51 @@
 """check_patch_freshness.py — the shipped BASIC deliverable must match the
 sources that are committed beside it.
 
-`zerobas-main-eu.ips` / `.bps` ARE the shipped BASIC (Makefile header): the
+`zerobas-main-eu.ips` / `.bps` are the shipped BASIC (Makefile header): the
 merged repack main ROM diffed against the pristine stock C-BIOS from the pinned
-tag. `make release` regenerates them, and the Makefile calls that "the
-maintainer's step before committing a basic/ change". Nothing enforced it.
+tag. `make release` regenerates them; the Makefile calls that the maintainer's
+step before committing a basic/ change. Nothing enforced it, and two ROM-moving
+commits shipped without the pair while `make gates` stayed green. Staging with
+`git add <paths>` instead of `git add -A` is enough to cause that. The fix is
+to remove the blindness, not the omission.
 
-Filed 2026-08-26 by D-EVFERR, which shipped TWO ROM-moving commits without
-regenerating the pair — and `make gates` went 38/38 green BOTH times. Getting it
-wrong takes nothing more exotic than `git add <paths>` instead of `git add -A`.
-🎯 THE OMISSION IS NOT WHAT NEEDS FIXING — THE BLINDNESS IS.
+Why it regenerates instead of looking at the tree: `build_patches.py --main`
+writes the pair in place at the repo root, and `$(MAIN_ROM)` is a real file rule
+every gate depends on, so by the time a battery finishes the working copy of the
+pair is already refreshed. Comparing the working copy against the sources cannot
+see a defect that lives in what was committed. So this regenerates hermetically
+(through build_patches.py's own code path, into a temp dir, touching neither
+`build/` nor the tracked files) and compares against both the working copy and
+HEAD.
 
-WHY IT REGENERATES INSTEAD OF LOOKING AT THE TREE. `build_patches.py --main`
-writes the pair IN PLACE at the repo root, and `$(MAIN_ROM)` is a real file rule
-every gate depends on — so by the time a battery finishes, the WORKING COPY of
-the pair has already been refreshed. A check that compared the working copy
-against the sources would therefore be structurally blind to the filed defect:
-the defect lives in what was COMMITTED. So this regenerates hermetically (through
-build_patches.py's own code path, into a temp dir, touching neither `build/` nor
-the tracked files) and compares against BOTH the working copy and HEAD.
+The three states (R = regenerated, W = working copy, H = the blob at HEAD):
 
-THE THREE STATES (R = regenerated, W = working copy, H = the blob at HEAD):
-
-  R != W            STALE IN YOUR TREE. You changed a source and the pair was
-                    never rebuilt. Always a finding. -> `make patches`
+  R != W            Stale in your tree: a source changed and the pair was never
+                    rebuilt. Always a finding. -> `make patches`
   R == W, W != H,
-    sources CLEAN   STALE IN THE LAST COMMIT — the D-EVFERR shape exactly: the
-                    build refreshed your working copy, the commit did not carry
-                    it. -> stage the pair and amend/commit it
+    sources CLEAN   Stale in the last commit: the build refreshed the working
+                    copy, the commit did not carry it. -> stage the pair and
+                    amend/commit it
   R == W, W != H,
-    sources DIRTY   DEFERRED, and said out loud. You are mid-slice with
-                    uncommitted sources; HEAD is *expected* to disagree. The
-                    working-copy clause above still ran.
+    sources DIRTY   Deferred, and said out loud: mid-slice with uncommitted
+                    sources HEAD is expected to disagree. The working-copy
+                    clause still ran.
 
-"sources CLEAN" is asked of MAKE, not of a hand-written list: the prerequisites
+"Sources clean" is asked of make, not of a hand-written list: the prerequisites
 of `$(MAIN_ROM)` come out of `make -pn`'s database, so the condition follows the
-Makefile instead of rotting beside it.
-⚠️ IT IS THEREFORE ONLY AS COMPLETE AS THAT PREREQUISITE LIST, WHICH HAS BEEN
-WRONG BEFORE (basic/tokenise.inc and basic/detok.inc were missing from $(DEPS)
-until the math-pack slice; str-engine.asm/input.asm before that). A source that
-is missing from the list reads as "clean" — and the check then compares R
-against H and goes RED, which points at the real gap. The failure direction is
-loud, not silent.
+Makefile. The check is therefore only as complete as that prerequisite list. A
+source missing from it reads as clean, the check then compares R against H and
+goes red, which points at the real gap. The failure direction is loud, not
+silent.
 
-SKIP, NEVER PASS. Regenerating needs a C-BIOS checkout (CBIOS=<path>), and
-`patches` is deliberately NOT a prerequisite of `machines` so the build stays
-usable without one (docs/archive/spec-lean-retire-s2-switch.md §4.4). With no checkout
-this prints `GATE-SKIPPED:` and exits 0 — and `tools/run_gates.py` reads that
-sentinel and counts the unit as SKIPPED, not green. A check that silently passes
-when it cannot run is the 0/0-ALL-CONVERGED shape and is worse than nothing.
+Skip, never pass: regenerating needs a C-BIOS checkout (CBIOS=<path>), and
+`patches` is deliberately not a prerequisite of `machines` so the build stays
+usable without one (docs/archive/spec-lean-retire-s2-switch.md §4.4). With no
+checkout this prints `GATE-SKIPPED:` and exits 0, and `tools/run_gates.py` reads
+that sentinel and counts the unit as skipped, not green. A check that silently
+passes when it cannot run is worse than nothing.
 
-Exit status: 0 = fresh (or skipped), 1 = stale, 2 = the INSTRUMENT is broken
+Exit status: 0 = fresh (or skipped), 1 = stale, 2 = the instrument is broken
 (git unusable, the regeneration itself failed, the prerequisite query came back
 empty).
 
@@ -75,36 +70,23 @@ sys.path.insert(0, str(ROOT / "probes" / "lib"))
 import probe_tmp                       # noqa: E402,F401  (sets tempfile.tempdir)
 import omsx_preflight                  # noqa: E402
 
-# TWO shipped patch deliverables, not one. The tape pair was filed as "unguarded
-# by the same rule": same three-way comparison, a different target and a
-# different prerequisite list.
-# 🎯 AND A DIFFERENT SKIP CONDITION, which is the part worth noticing: the MAIN
-# pair needs a C-BIOS SOURCE CHECKOUT to regenerate, the TAPE pair only needs a
-# stock ROM, which `resolve_stock()` finds inside openMSX. So the tape half is
-# measurable on machines where the main half must skip -- folding them under one
-# skip would have silently un-measured it.
+# Each entry is a generated file that is also tracked, which can go stale in a
+# commit while the build silently refreshes it for every reader. The set is
+# enumerated from make's own database (a tracked path that is also a Makefile
+# target, outside build/); the class has these members:
 #
-# 🔴 AND THEN NOBODY ASKED HOW MANY THERE WERE (D-GENFRESH, 2026-09-01). The
-# subject of this file is not "patches" -- it is A GENERATED FILE THAT IS ALSO
-# TRACKED, which can go stale in a commit while the build silently refreshes it
-# for every reader. Enumerated from make's own database (a tracked path that is
-# also a Makefile target, outside build/), the class has SIX members and this
-# gate covered TWO:
+#   zerobas-main-eu.{ips,bps}        deliverable "main"
+#   tape/zerobas-tape-msx1.{ips,bps} deliverable "tape"
+#   sub/basic-resident-abi.inc       deliverable "abi"
+#   disk/basic-resident-abi.inc      deliverable "abi-disk"
+#   sub/math-coeffs.inc              deliverable "coeffs"
 #
-#   zerobas-main-eu.{ips,bps}      covered  (deliverable "main")
-#   tape/zerobas-tape-msx1.{ips,bps} covered  (deliverable "tape")
-#   sub/basic-resident-abi.inc     NOT covered -- and STALE IN HEAD ACROSS 11
-#                                  MAIN-ROM COMMITS when this was measured
-#   sub/math-coeffs.inc            NOT covered (it happened to be fresh)
-#
-# The stale one is the sub-ROM's table of MAIN-ROM ADDRESSES. It self-heals on
-# every build (its Makefile rule regenerates it from build/basic-reloc.sym), so
-# nothing ever broke -- which is exactly why it went eleven commits: the only
-# symptom is a working tree that is dirty the moment you build it, i.e. the
-# noise that makes `git status` unreadable and `git add -A` tempting. The
-# committed file meanwhile names wrong addresses to anyone who reads it.
-# 🎯 THE FIX IS THE DENOMINATOR, NOT THE FILE. All four uncovered members are
-# entered below; the class is now 6 of 6.
+# The skip conditions differ: the main pair needs a C-BIOS source checkout to
+# regenerate, the tape pair only needs a stock ROM, which `resolve_stock()` finds
+# inside openMSX. Folding them under one skip would silently un-measure the tape
+# half. The abi .inc files self-heal on every build (their rule regenerates them
+# from build/basic-reloc.sym), so staleness shows only as a dirty working tree
+# and as committed addresses that are wrong for anyone reading the file.
 DELIVERABLES = [
     dict(name="main", needs_cbios=True, floor=20,
          make_target="build/zerobas-main-eu.rom",
@@ -114,29 +96,25 @@ DELIVERABLES = [
          make_target="tape/zerobas-tape-msx1.ips",
          pair=["tape/zerobas-tape-msx1.ips", "tape/zerobas-tape-msx1.bps"],
          build=["--tape"]),
-    # ⚠️ `make_target` IS THE STALENESS QUESTION, NOT THE SHIPPED FILE, and for
-    # these two they are different files. `sub/basic-resident-abi.inc`'s own
-    # prerequisites are just (the sym file, the generator) -- neither of which
-    # is a tracked SOURCE, so a dirty check against them would be vacuous and
-    # every mid-slice HEAD mismatch would read as a hard failure. The question
-    # "may HEAD legitimately disagree right now?" is answered by the 61 tracked
-    # sources of `build/basic-reloc.sym`, so that is what is asked.
+    # `make_target` names the staleness question, not the shipped file, and for
+    # the abi entries they differ. The .inc's own prerequisites are the sym file
+    # and the generator, neither a tracked source, so a dirty check against them
+    # would be vacuous and every mid-slice HEAD mismatch would read as a hard
+    # failure. "May HEAD legitimately disagree right now?" is answered by the
+    # tracked sources of `build/basic-reloc.sym`.
     dict(name="abi", needs_cbios=False, floor=20,
          make_target="build/basic-reloc.sym",
          pair=["sub/basic-resident-abi.inc"],
          extra_sources=["tools/gen_resident_abi.py"],
          regen="abi", abi_profile="sub", needs=["build/basic-reloc.sym"]),
-    # The DISK ROM's bridge (D-DISKABI) is the same kind of generated file and
-    # goes stale the same way -- this gate's own header records that the sub one
-    # was STALE IN HEAD across 11 commits before it was covered.
+    # The disk ROM's bridge is the same kind of generated file as the sub one.
     dict(name="abi-disk", needs_cbios=False, floor=20,
          make_target="build/basic-reloc.sym",
          pair=["disk/basic-resident-abi.inc"],
          extra_sources=["tools/gen_resident_abi.py"],
          regen="abi", abi_profile="disk", needs=["build/basic-reloc.sym"]),
-    # The coefficients genuinely depend on nothing but their generator, so a
-    # floor of 1 is the honest floor here rather than a weakened one -- and the
-    # R != W clause catches an un-regenerated edit to it regardless.
+    # The coefficients depend on nothing but their generator, so a floor of 1 is
+    # the true floor; the R != W clause catches an un-regenerated edit anyway.
     dict(name="coeffs", needs_cbios=False, floor=1,
          make_target="sub/math-coeffs.inc",
          pair=["sub/math-coeffs.inc"],
@@ -158,7 +136,7 @@ def git(*args, check=True):
 
 
 def prereqs_of(target: str) -> list[str]:
-    """A target's prerequisites, straight out of make's own database."""
+    """A target's prerequisites, from make's own database."""
     p = subprocess.run(["make", "-pn", target],
                        cwd=ROOT, capture_output=True, text=True)
     for line in p.stdout.splitlines():
@@ -184,7 +162,7 @@ def head_blob(path: str) -> bytes | None:
 
 
 def check(d, cbios, keep) -> int:
-    """One deliverable: regenerate hermetically, compare against tree AND HEAD."""
+    """One deliverable: regenerate hermetically, compare against tree and HEAD."""
     label = d["name"]
     for need in d.get("needs", []):
         if not (ROOT / need).exists():
@@ -203,16 +181,12 @@ def check(d, cbios, keep) -> int:
                   f"deliverable; regenerate it with `make {f}`.")
             return 1
     prereqs = prereqs_of(d["make_target"])
-    # 🔴 THE GENERATOR IS A SOURCE, AND make's DATABASE FOR THIS TARGET DOES NOT
-    # SAY SO. `abi`/`abi-disk` take their prerequisites from `build/
-    # basic-reloc.sym`, whose recipe knows nothing about
-    # `tools/gen_resident_abi.py` -- the generator appears only in the .inc's own
-    # rule. So a change to the GENERATOR read as "sources CLEAN" and the group
-    # went RED with "STALE IN THE LAST COMMIT", which is the exact gap this
-    # file's own header predicts: *"A source that is missing from the list reads
-    # as clean ... the failure direction is loud, not silent."* Measured
-    # 2026-09-19 (D-RAMABI), when teaching the generator to carry source
-    # comments across made the .inc legitimately differ from HEAD.
+    # The generator is a source, but make's database for this target does not
+    # say so: `abi`/`abi-disk` take their prerequisites from
+    # `build/basic-reloc.sym`, whose recipe knows nothing about
+    # `tools/gen_resident_abi.py` (it appears only in the .inc's own rule). Left
+    # out, a generator change reads as "sources clean" and the group goes red
+    # with "stale in the last commit".
     prereqs = sorted(set(prereqs) | set(d.get("extra_sources", ())))
     if len(prereqs) < d["floor"]:
         print(f"INSTRUMENT: make reported {len(prereqs)} prerequisite(s) for "
@@ -231,13 +205,12 @@ def check(d, cbios, keep) -> int:
                     os.path.join(work, "basic-resident-abi.inc"),
                     f"--profile={d.get('abi_profile', 'sub')}"]
         elif d.get("regen") == "coeffs":
-            # 🎯 THE SHIPPED PATH, NOT THE DRY-RUN BRANCH. gen_math_coeffs.py
-            # writes to the RELATIVE path `sub/math-coeffs.inc`, so running it
+            # Run the shipped path, not the dry-run branch. gen_math_coeffs.py
+            # writes to the relative path `sub/math-coeffs.inc`, so running it
             # from `work` redirects `--emit` there and the gate scores the same
-            # branch the Makefile does. Its dry run prints the same text and
-            # would have been easier -- and would have left the only branch that
-            # ever writes the tracked file unmeasured, on top of differing by a
-            # trailing newline that a comparison would then have to forgive.
+            # branch the Makefile does. The dry run would leave the only branch
+            # that writes the tracked file unmeasured, and differs by a
+            # trailing newline.
             os.makedirs(os.path.join(work, "sub"), exist_ok=True)
             argv, cwd = [sys.executable,
                          str(ROOT / "tools" / "gen_math_coeffs.py"), "--emit"], work
@@ -246,12 +219,10 @@ def check(d, cbios, keep) -> int:
                     *d["build"], "--out-dir", work]
             if d["needs_cbios"]:
                 argv += ["--cbios", str(cbios)]
-        # 🔴 A LIST LITERAL IS EXEMPT BY CONSTRUCTION; A VARIABLE IS NOT.
-        # Generalising the single hardcoded pair into a DELIVERABLES loop turned
-        # this spawn from a literal into `argv`, and `make preflight-check` went
-        # red -- it can no longer read the argv and prove it is not an emulator
-        # launch. guarded() is a passthrough here, and it is what the rule
-        # requires of every spawn site (docs/spec-probe-preflight.md §3.5).
+        # A list literal is exempt from the preflight rule; a variable is not:
+        # `make preflight-check` cannot read `argv` to prove it is not an
+        # emulator launch. guarded() is a passthrough here and is required at
+        # every spawn site (docs/spec-probe-preflight.md §3.5).
         p = subprocess.run(omsx_preflight.guarded(argv), cwd=cwd,
                            capture_output=True, text=True)
         if p.returncode != 0:
@@ -265,9 +236,8 @@ def check(d, cbios, keep) -> int:
             wc = (ROOT / f).read_bytes()
             head = head_blob(f)
             if regen != wc:
-                # SIZES ARE NOT A DISCRIMINATOR HERE and the falsification is
-                # what said so: both plants printed the same byte count on each
-                # side. Ids are sha256[:8], the project's convention for a ROM.
+                # Sizes do not discriminate (both sides can have the same byte
+                # count), so ids are sha256[:8], the project's ROM convention.
                 print(f"FAIL {f}: STALE IN YOUR TREE — the tracked file is "
                       f"{sid(wc)}, regenerating from the current sources gives "
                       f"{sid(regen)}. Run `make {f}` and commit it WITH "

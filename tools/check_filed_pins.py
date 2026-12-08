@@ -1,46 +1,27 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-PINGATE — `tools/filed-row-known.txt` had NO GATE, and its own entry said so.
+"""Gate: every pin in `tools/filed-row-known.txt` must still be reachable by the sweep.
 
-The filed-row adjudication set pins, per probe, the divergent rows an open
-TODO.md item already OWNS. Its whole value is the COMPLEMENT: a divergence in
-the file is *measured-and-known*, a divergence not in it is
-*measured-and-unnoticed*. That only holds while the file tracks reality.
+The file pins, per probe, the divergent rows an open TODO.md item owns. A
+divergence in the file is measured-and-known; one not in it is
+measured-and-unnoticed. That only holds while the file tracks reality.
 
-🔴 AND IT DOES NOT TRACK REALITY BY ITSELF. `filed_row_sweep.py` builds its
-corpus from the probes cited by OPEN items, so **when an item closes, its probe
-leaves the corpus and its pin stays behind, unvalidatable** -- the sweep can
-neither confirm it nor call it stale. The owning entry (TODO.md, "SEVEN FILED
-PROBES PRINT DIVERGENCES AND EXIT 0") records this happening three times:
-`onerrarm_probe`, then `reqcomma_probe` -- which "sat stale for a day, `g.field`
-agreeing on both machines while the pin still claimed it as a known divergence,
-and the scoreboard built from these pins counted it as outstanding correctness
-debt" -- and then twice more in one day, from that session's own commits. Its
-verdict:
+`filed_row_sweep.py` builds its corpus from the probes cited by open items, so
+when an item closes its probe leaves the corpus and its pin stays behind,
+unvalidatable: the sweep can neither confirm it nor call it stale. Only
+`--check-orphans` notices, and only when someone runs it.
 
-    "the rule is not carried by anything that runs: closing an item does not
-     touch tools/filed-row-known.txt, and only --check-orphans notices, and only
-     when someone runs it."
+This gate is that caller. It imports the sweep and calls
+`filed_row_sweep.check_orphans()` rather than reimplementing it: "which probes
+are in the corpus" and "which probes are pinned" are questions the sweep already
+answers, and a second answer would be a second denominator free to drift from
+the first. The import direction (tools/ -> scratchpad/) is deliberate.
 
-This is that "anything that runs". The check itself is not new -- it is
-`filed_row_sweep.check_orphans()`, which has existed since 2026-09-06 and found
-all three. What was missing was a caller in the battery.
-
-🎯 IT IMPORTS THE SWEEP RATHER THAN REIMPLEMENTING IT. "Which probes are in the
-corpus" and "which probes are pinned" are exactly the questions the sweep already
-answers, and a gate that answered them its own way would be a SECOND denominator
-free to drift from the first -- the failure mode this tree has paid for more than
-once. The import
-direction (tools/ -> scratchpad/) is unusual and deliberate: the sweep is the
-authority, and duplicating it here to satisfy a layering convention would trade a
-real invariant for a tidy one.
-
-⚠️ WHAT THIS GATE DOES NOT DO: it never boots a machine, so it cannot tell a pin
-whose rows STOPPED diverging from one whose rows still diverge. That is the
-sweep's own `⚠️ NO LONGER DIVERGING` arm and it costs a full serial run with the
-refcache off. This gate covers only the failure that is invisible AND free to
-detect: a pin the sweep can no longer reach at all.
+Not covered: it never boots a machine, so it cannot tell a pin whose rows
+stopped diverging from one whose rows still diverge (the sweep's own "no longer
+diverging" arm, which costs a full serial run with the refcache off). It covers
+only the failure that is free to detect: a pin the sweep can no longer reach.
 
 <1 s, read-only, no emulator.
 """
@@ -57,20 +38,17 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SWEEP = os.path.join(ROOT, "scratchpad", "filed_row_sweep.py")
 
-# ⚠️ IMPORTED FOR ITS SIDE EFFECT, and `temp-root-check` is what asked for it:
-# this gate's selftest plants files with `tempfile.TemporaryDirectory()`, and a
-# bare `tempfile` call escapes the `/tmp/zerobas` root. `probe_tmp` sets
-# `tempfile.tempdir` once, at import, so every bare call below lands under the
-# root and is cleaned up at exit -- the one-line fix the gate's own message
-# names, rather than a hardcoded path that would have to be pinned forever.
+# Imported for its side effect: `probe_tmp` sets `tempfile.tempdir` at import, so
+# the selftest's bare `tempfile.TemporaryDirectory()` calls land under the
+# `/tmp/zerobas` root (checked by `temp-root-check`) and are cleaned up at exit.
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
 
 # `check_orphans()` finds pins with `([a-z0-9_]+_probe):`; `known_rows()` finds
-# them with `": " in line`. TWO REGEXES OVER ONE FILE, and they disagree by one.
+# them with `": " in line`. Two scans over one file can disagree.
 ORPHAN_SCAN = re.compile(r"([a-z0-9_]+_probe):")
-# A pin the orphan scan cannot NAME can never be reported as orphaned, whatever
-# the corpus says, so it must say out loud that something else validates it.
+# A pin the orphan scan cannot name can never be reported orphaned, so it must
+# declare that something else validates it.
 DECLARE = "NOT-IN-SWEEP"
 
 
@@ -87,7 +65,7 @@ def load_sweep():
 
 
 def run_orphans(sweep) -> tuple[int, str]:
-    """check_orphans(), with its output captured so the selftest can read it."""
+    """Run check_orphans() and return (rc, captured stdout)."""
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         rc = sweep.check_orphans()
@@ -95,23 +73,16 @@ def run_orphans(sweep) -> tuple[int, str]:
 
 
 def reconcile(sweep, pins) -> int:
-    """🔴 THE SCAN THAT FINDS ORPHANS AND THE SCAN THAT READS PINS MUST SEE THE
-    SAME SET.
+    """Return 1 if a pin exists that the orphan scan cannot name and that does not declare itself.
 
-    Found by this gate printing both counts and them differing by one:
-    `basic_probe_nodisk` does not end in `_probe`, so `check_orphans()` cannot
-    NAME it and could never report it however stale it got -- and `CITE` only
-    matches `scratchpad/<x>_probe.py`, so it is not in the corpus either. A pin
-    in a permanent blind spot, inside the instrument built to make blind spots
-    loud.
-
-    🎯 IT IS HARMLESS TODAY AND THAT IS NOT THE POINT. That entry's rows are
-    ALSO pinned to exact values inside `basic_probe_nodisk.PINNED`, so
-    `nodisk-acceptance` reddens if either column moves -- the file says so
-    itself. The hazard is that the exclusion is SILENT: the next pin whose name
-    does not fit the regex gets the blind spot without the belt and braces.
-    So the exception stays, and has to DECLARE itself.
-   """
+    The scan that finds orphans and the scan that reads pins must see the same
+    set. `basic_probe_nodisk` does not end in `_probe`, so `check_orphans()`
+    cannot name it, and `CITE` only matches `scratchpad/<x>_probe.py`, so it is
+    not in the corpus either: a permanent blind spot. It is harmless because its
+    rows are also pinned inside `basic_probe_nodisk.PINNED`, so `nodisk-acceptance`
+    reddens if either column moves. The exception stays, but must declare itself
+    with `NOT-IN-SWEEP`, so the next such pin does not get the blind spot silently.
+    """
     lines = {}
     for ln in open(sweep.KNOWN_FILE, errors="replace"):
         st = ln.strip()
@@ -139,24 +110,26 @@ def reconcile(sweep, pins) -> int:
 
 
 def selftest(sweep) -> bool:
-    """🔴 PLANT BOTH DIRECTIONS. A gate that only ever sees the green case cannot
-    distinguish "no orphans" from "the check no longer looks".
-   """
+    """Plant both failure directions and check each goes red.
+
+    A gate that only sees the green case cannot tell "no orphans" from "the
+    check no longer looks". Returns True if every plant behaves as expected.
+    """
     real = sweep.KNOWN_FILE
     try:
         body = open(real, errors="replace").read()
-        # (a) the CONTROL: the committed file, unmodified.
+        # (a) control: the committed file, unmodified.
         rc_ctl, out_ctl = run_orphans(sweep)
-        # (b) a pin naming a probe no OPEN item cites. `zzz_nosuch_probe` cannot
-        #     be in the corpus, because the corpus comes from TODO.md citations.
+        # (b) a pin naming a probe no open item cites; it cannot be in the
+        #     corpus, which comes from TODO.md citations.
         with tempfile.TemporaryDirectory() as d:
             planted = os.path.join(d, "planted.txt")
             with open(planted, "w") as fh:
                 fh.write(body + "\nzzz_nosuch_probe: r.one -- PLANTED BY SELFTEST\n")
             sweep.KNOWN_FILE = planted
             rc_bad, out_bad = run_orphans(sweep)
-            # (c) the same unowned probe declared NO-VERDICT: it pins no
-            #     divergence, so nothing can go stale and it must stay green.
+            # (c) the same probe declared NO-VERDICT: it pins no divergence,
+            #     so nothing can go stale and it must stay green.
             nover = os.path.join(d, "noverdict.txt")
             with open(nover, "w") as fh:
                 fh.write(body + "\nzzz_nosuch_probe: NO-VERDICT -- PLANTED BY SELFTEST\n")
@@ -178,9 +151,8 @@ def selftest(sweep) -> bool:
         print("🔴 SELFTEST: the control run failed for a reason that is not an "
               "orphan — the check is broken, not the pin file.")
         ok = False
-    # The second arm, planted the same way: an undeclared pin the orphan scan
-    # cannot name. Without this the reconcile() check could rot to `return 0`
-    # and every run would still print a confident green.
+    # Second arm: an undeclared pin the orphan scan cannot name. Without it
+    # reconcile() could rot to `return 0` and every run would still print green.
     with tempfile.TemporaryDirectory() as d:
         planted = os.path.join(d, "unnameable.txt")
         with open(planted, "w") as fh:
@@ -206,10 +178,8 @@ def selftest(sweep) -> bool:
 
 def main() -> int:
     sweep = load_sweep()
-    # `known_rows()` carries its own refuse-on-degenerate (it raises if fewer
-    # than five probes parse). Calling it here means a pin file that has been
-    # emptied or mangled fails THIS gate rather than silently scoring every
-    # divergence as new the next time the sweep runs.
+    # `known_rows()` raises if fewer than five probes parse, so an emptied or
+    # mangled pin file fails this gate instead of scoring every divergence as new.
     pins = sweep.known_rows()
     if not selftest(sweep):
         return 2

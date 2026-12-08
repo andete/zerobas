@@ -25,7 +25,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_disk_walls.py](../tools/check_disk_walls.py) -- Measure disk.rom's free space — the wall readout the disk ROM never had. *make `basic-reloc`*
 - [check_error_alphabet.py](../tools/check_error_alphabet.py) -- A probe that classifies error text must be able to say "I can't". *make `error-alphabet-check`*
 - [check_file_sizes.py](../tools/check_file_sizes.py) -- D-FILESIZE (Joost, 2026-10-23: "set up 1 and 2 with a 1 MB limit") -- no file over 1 MiB goes into the repository unless tools/large-files-allow.txt names it. *make `size-check`; called by `tools/git-hooks/pre-commit`*
-- [check_filed_pins.py](../tools/check_filed_pins.py) -- `tools/filed-row-known.txt` had NO GATE, and its own entry said so. *make `filed-pin-check`*
+- [check_filed_pins.py](../tools/check_filed_pins.py) -- Gate: every pin in `tools/filed-row-known.txt` must still be reachable by the sweep. *make `filed-pin-check`*
 - [check_fixture_integrity.py](../tools/check_fixture_integrity.py) -- Fixture-integrity-check — the generated disk images must still be what the generator produces. *make `fixture-integrity-check`*
 - [check_hook_equates.py](../tools/check_hook_equates.py) -- The MSX hook equates are defined TWICE and the two copies must agree. *make `hook-equate-check`*
 - [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`*
@@ -42,10 +42,10 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
 - [check_ram_claims.py](../tools/check_ram_claims.py) -- Ram-claim-check — a RAM "this window is FREE" claim may not contain a NAME. *make `ram-claim-check`; called by `probes/basic/basic_probe_ramfree.py`*
 - [check_reloc.py](../tools/check_reloc.py) -- Verify the relocated BASIC image (cbios-repack arc -> string-engine arc S3). *make `basic-reloc`*
-- [check_report_shape.py](../tools/check_report_shape.py) -- One report-row GRAMMAR on every exit path of a probe. *make `rowshape-check`*
+- [check_report_shape.py](../tools/check_report_shape.py) -- One report-row grammar on every exit path of a probe. *make `rowshape-check`*
 - [check_resident_abi.py](../tools/check_resident_abi.py) -- STRONG consistency gate for the sub-ROM resident-ABI import (subrom-mathpack arc, spec §4/§8 sign-off). *make `basic-reloc`, `diskrom-abi-check`, `subrom-abi-check`*
 - [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM. *make `rom-parts-check`*
-- [check_selftests.py](../tools/check_selftests.py) -- Every script that advertises a `--selftest` must PASS it. *make `selftest-check`*
+- [check_selftests.py](../tools/check_selftests.py) -- Selftest gate: every script that advertises a `--selftest` must pass it. *make `selftest-check`*
 - [check_session_paths.py](../tools/check_session_paths.py) -- No tracked file carries a path into an assistant session's private space. *make `session-path-check`*
 - [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check: every `.inc` under basic/, sub/ and disk/ must be assembled. *make `shared-body-check`*
 - [check_stub_inline.py](../tools/check_stub_inline.py) -- Stubinl-check -- every inline-index tenant call is well formed (D-STUBINL). *make `stubinl-check`*
@@ -75,7 +75,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [tier_table.py](../tools/tier_table.py) -- The priority-tier table, compactly. *make `tiers`, `tiers-md`, `tiers-md-check`; called by `probes/basic/basic_probe_kwtime.py`, `tools/gate_wt.py`, `tools/kwcover.py`, `tools/precommit_generated.py` +1 more*
 - [todo_items.py](../tools/todo_items.py) -- The roadmap as ONE FILE PER ITEM (Joost 2026-11-23: "do the one-file-per-item switch"). *make `todo-items-check`; called by `tools/check_todo_markers.py`, `tools/precommit_generated.py`, `tools/split_todo_archive.py`, `tools/tier_table.py` +3 more*
 - [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/gate_wt.py`, `tools/precommit_generated.py`*
-- [wall_assertion_check.py](../tools/wall_assertion_check.py) -- Free-space assertions in OPEN TODO items must be DATED. *make `wall-assertion-check`*
+- [wall_assertion_check.py](../tools/wall_assertion_check.py) -- Free-space assertions in open TODO items must be dated. *make `wall-assertion-check`*
 
 ## Build and other make targets (17)
 
@@ -123,7 +123,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 - [agent_wt.py](../tools/agent_wt.py) -- Run anything in an isolated zerobas: its own worktree, openMSX home and temp root.
 - [cbios_review.py](../tools/cbios_review.py) -- Run zerobas's machine-code BIOS suite on a C-BIOS build (a release candidate under review).
 - [clone_scout.py](../tools/clone_scout.py) -- Find carves of the fat.asm shape: groups of label-blocks that are IDENTICAL except for one or two operands, i.e. N copies of one body saying one thing N times.
-- [dupspan_indep.py](../tools/dupspan_indep.py) -- Decide POSITION-INDEPENDENCE for byte-identical spans.
+- [dupspan_indep.py](../tools/dupspan_indep.py) -- Decide position-independence for byte-identical spans.
 - [make_dos_boot_disk.py](../tools/make_dos_boot_disk.py) -- Build an MSX-DOS 1 boot disk for the disk ROM, from MSX-DOS files YOU supply (D-DISKFORCBIOS (e); Joost 2026-12-02: "Recipe, not the image").
 - [p1scout.py](../tools/p1scout.py) -- PAGE-1-tenancy scout: mirror of carve_scout's page-0 legality question.
 - [placer.py](../tools/placer.py) -- Improve the disk ROM's layout one paying move at a time, and write the moves into the source.

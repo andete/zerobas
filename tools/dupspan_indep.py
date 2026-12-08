@@ -1,53 +1,48 @@
 #!/usr/bin/env python3
-"""D-DEFFN FUNDING — decide POSITION-INDEPENDENCE for byte-identical spans.
+"""Decide position-independence for byte-identical spans.
 
 `scratchpad/dupspan_sweep.py` finds byte-identical label-to-label spans in the
-main image and says out loud that it CANNOT decide whether collapsing one onto
-another is safe.  D-DUPSPAN then read ~15 groups by hand and got two of the
-three blind spots right by eye.  This tool asks the ROM BYTES -- the real
-surface -- instead, which is the standing cure for a proxy.
+main image but cannot decide whether collapsing one onto another is safe.  This
+tool asks the ROM bytes instead of a proxy.
 
-THE THREE THINGS THE SWEEP CANNOT SEE, and how each is decided here:
+Three things the sweep cannot see, and how each is decided here:
 
-  1. DOES THE SPAN END IN A REAL TERMINATOR?  A span that runs off its own end
-     continues into whatever follows, and what follows differs per member, so
-     the two are not the same routine however equal their bytes.  Decided by
-     decoding the span's instructions and asking whether the LAST one is an
-     unconditional flow break (`ret`, `jp nn`, `jr d`, `jp (hl)`, `reti/retn`).
-     `ret nz` and `jp nc,X` are NOT terminators.
+  1. Does the span end in a real terminator?  A span that runs off its end
+     continues into whatever follows, which differs per member.  Decoded from
+     the span's instructions: the last one must be an unconditional flow break
+     (`ret`, `jp nn`, `jr d`, `jp (hl)`, `reti/retn`).  `ret nz` and `jp nc,X`
+     are not terminators.
 
-  2. DO ITS RELATIVE JUMPS LAND INSIDE IT?  `jr`/`djnz` encode a DISPLACEMENT,
+  2. Do its relative jumps land inside it?  `jr`/`djnz` encode a displacement,
      so two byte-identical spans with a `jr` leaving the span jump to two
-     DIFFERENT addresses.  Decided by decoding every `18 20 28 30 38 10` in the
-     span and checking the target lies in [0, len).
+     different addresses.  Every `18 20 28 30 38 10` in the span is decoded and
+     its target must lie in [0, len).
 
-  3. IS THE LABEL ENTERED BY FALLTHROUGH?  Then aliasing it away needs a `jp`
-     (3 B) left in its place, so the recovery is len-3, not len -- and if
-     len <= 3 the collapse is worth nothing.  Decided by decoding the
-     PREDECESSOR span the same way and asking whether IT terminates.
+  3. Is the label entered by fallthrough?  Then aliasing it away needs a `jp`
+     (3 B) left in its place, so the recovery is len-3, not len; if len <= 3
+     the collapse is worth nothing.  Decided by decoding the predecessor span
+     and asking whether it terminates.
 
-Everything above is decided from `build/basic-reloc.rom` + `.sym`.  A span whose
-instructions do not TILE EXACTLY to its end (data tables, inline operands after
+Everything is decided from `build/basic-reloc.rom` + `.sym`.  A span whose
+instructions do not tile exactly to its end (data tables, inline operands after
 a never-returning `call`) is reported UNKNOWN and never counted as safe: a
 mis-decode must not be able to produce a green answer.
 
-⚠️ WHAT IS STILL NOT DECIDED HERE, and must be read or built:
+Not decided here, and must be read or built:
   * a `call` to a routine that never returns makes the bytes after it
     unreachable, so an "ends without terminator" verdict can be pessimistic;
-  * a reference to an address strictly INSIDE a span (`$+n`, `label+n`) would
-    survive the collapse pointing at the canonical -- advisory scan only;
-  * `jr` REACH at the CALL SITES of an aliased name is priced here as an
-    ESTIMATE; the assembler is the authority and errors when it does not reach.
+  * a reference to an address strictly inside a span (`$+n`, `label+n`) would
+    survive the collapse pointing at the canonical; advisory scan only;
+  * `jr` reach at the call sites of an aliased name is an estimate; the
+    assembler is the authority and errors when it does not reach.
 
-🔴 CALIBRATION -- `--selftest` runs both halves and exits non-zero if either
-fails:
-  * SYNTHETIC: planted spans with known answers for all three questions, so a
+Calibration: `--selftest` runs both halves and exits non-zero if either fails.
+  * Synthetic: planted spans with known answers for all three questions, so a
     run that says "everything is safe" is known not to be a checker that says
     that by construction.
-  * REAL, KNOWN-ANSWER: the `3 B x6` bare `jp raise_error` group, which
-    D-DUPSPAN read by hand and documented as FIVE of six entered by fallthrough
-    from a different `ld a,N` (docs/spec-basic-dupspan.md §2.1).  The tool must
-    reproduce that 5, by name.
+  * Real, known answer: the `3 B x6` bare `jp raise_error` group, documented
+    by hand with five of six entered by fallthrough from a different `ld a,N`
+    (docs/spec-basic-dupspan.md §2.1).  The tool must reproduce that, by name.
 """
 from __future__ import annotations
 import collections
@@ -176,7 +171,7 @@ def build_spans(rom):
         s["relout"] = [r for r in rels if not (0 <= r < len(s["bytes"]))]
     prev = None
     for s in spans:
-        # fallthrough iff the PREVIOUS span is contiguous and does not terminate
+        # fallthrough iff the previous span is contiguous and does not terminate
         if prev is not None and prev["addr"] + len(prev["bytes"]) == s["addr"]:
             s["pred"] = prev["name"]
             s["fall"] = "yes" if (prev["tiles"] and not prev["term"]) else (
@@ -190,7 +185,7 @@ def build_spans(rom):
 
 def rel_callers(rom, target):
     """Byte positions whose `jr`/`djnz` lands on `target`.  Over-reports on data;
-    used only to PRICE widening, never to decide safety."""
+    used only to price widening, never to decide safety."""
     out = []
     for i in range(len(rom) - 1):
         if rom[i] in _REL:
@@ -254,20 +249,20 @@ def main():
         nominal = n * (len(g) - 1)
         total_nom += nominal
         vs = [(s, *verdict(s)) for s in g]
-        # 🔴 A FOURTH THING NEITHER SWEEP NOR DECODER CAN SEE: THE REGION
-        # CONTRACT.  Main low ($2781-$3FFF) is switched OUT under a sub page-0
-        # tenant and main page 1 ($4000-$7FFF) is switched OUT under a sub
-        # page-1 tenant.  Aliasing a LOW label onto a PAGE-1 address hands every
-        # page-1 tenant that reaches it an address that is not there — and vice
-        # versa.  `--samereg` prices the carve that cannot have that problem at
-        # all, rather than one that depends on check_tenant_closure agreeing.
-        # canonical = the member we KEEP.  Keep one that cannot be aliased away
-        # if there is one; otherwise keep the one with most `jr` callers.
+        # Region contract, which neither the sweep nor the decoder sees: main
+        # low ($2781-$3FFF) is switched out under a sub page-0 tenant and main
+        # page 1 ($4000-$7FFF) under a sub page-1 tenant.  Aliasing a low label
+        # onto a page-1 address hands every page-1 tenant that reaches it an
+        # address that is not there, and vice versa.  `--samereg` prices the
+        # carve that cannot have that problem, rather than one that depends on
+        # check_tenant_closure agreeing.
+        # canonical = the member we keep: one that cannot be aliased away if
+        # there is one, otherwise the one with most `jr` callers.
         keepers = [t for t in vs if t[1] not in ("SAFE", "SAFE-JP")]
         if keepers:
             canon = max(keepers, key=lambda t: len(rel_callers(rom, t[0]["addr"])))
         elif samereg:
-            # keep the member whose OWN region holds the most aliasable bytes
+            # keep the member whose own region holds the most aliasable bytes
             def reg_yield(t):
                 r = t[0]["addr"] < 0x4000
                 return sum(u[2] for u in vs if u is not t and (u[0]["addr"] < 0x4000) == r)
@@ -281,7 +276,7 @@ def main():
                    else "CROSSES the low/page-1 boundary — a tenant contract, not a byte fact")
                   for t in vs]
         gain = sum(t[2] for t in vs if t[0] is not canon[0])
-        # price `jr` widening: every jr caller of an ALIASED member must now
+        # price `jr` widening: every jr caller of an aliased member must now
         # reach the canonical instead
         widen = 0
         for s, code, rec, _ in vs:
@@ -292,9 +287,9 @@ def main():
                     widen += 1
         net = gain - widen
         total_safe += max(net, 0)
-        # 🔴 PRICING BY FILE IS NOT PRICING BY REGION (D-LOADSWEEP).  The bytes
-        # come back where the ALIASED member sat, and low ($2781-$3FFF) is a
-        # different wall from page 1 ($4000-$7FFF).
+        # Price by region, not by file: the bytes come back where the aliased
+        # member sat, and low ($2781-$3FFF) is a different wall from page 1
+        # ($4000-$7FFF).
         if net > 0:
             for s2, code2, rec2, _ in vs:
                 if s2 is canon[0] or rec2 == 0:
@@ -346,9 +341,8 @@ def run_selftest(spans):
     b = {"addr": 0x5100, "name": "p_noterm", "bytes": bytes.fromhex("3e0500"),
          "pred": None, "fall": "no"}
     # 3. `jr` leaving the span                  -> UNSAFE
-    #    ⚠️ the first draft of THIS vector was `18 fe` (a self-loop), whose
-    #    target is offset 0 — INSIDE the span.  The checker called it SAFE and
-    #    was right; the plant was mislabelled.  `18 05` is the real vector.
+    #    (`18 fe` would be a self-loop whose target, offset 0, is inside the
+    #    span, so it is SAFE; `18 05` is the leaving vector.)
     c = {"addr": 0x5200, "name": "p_relout", "bytes": bytes.fromhex("1805c9"),
          "pred": None, "fall": "no"}
     #    ...and one whose `jr` stays inside     -> SAFE
@@ -381,18 +375,12 @@ def run_selftest(spans):
 
     print("\nREAL, KNOWN ANSWER — docs/spec-basic-dupspan.md §2.1 read by hand:")
     print("  the bare `jp raise_error` spans, and how each is entered")
-    # 🔴 THIS ARM WAS RED FOR MONTHS AND NOTHING COLLECTED ITS rc=1, for TWO
-    # reasons, both of which are how a known-answer test keyed to a LIVE
-    # artifact rots:
-    #   1. it matched the literal bytes "c39a42" -- `jp $429A`, raise_error's
-    #      address WHEN THE ARM WAS WRITTEN. Every carve since has relaid the
-    #      ROM out and raise_error is now elsewhere, so the group matched
-    #      NOTHING and the arm reported "got 0, want 6".
-    #   2. `pl_parse_err`, one of the six, was legitimately carved away.
-    # The address is now DERIVED from the symbol, and the count is REPORTED
-    # rather than frozen -- a later carve is a legitimate change, not a failure.
-    # What still has teeth is that the pattern must match SOMETHING and every
-    # surviving member must carry it.
+    # A known-answer test keyed to a live artifact rots, so this arm derives
+    # the `jp raise_error` address from the symbol instead of matching literal
+    # bytes (every carve relays the ROM out), and reports the member count
+    # instead of freezing it (a later carve is a legitimate change).  What
+    # still has teeth: the pattern must match something and every surviving
+    # member must carry it.
     want = {"ee_raise", "sid_raise", "tm_raise", "pl_parse_err", "exf_raise",
             "gp_raise"}
     tgt = dict((n, a) for a, n in
@@ -401,10 +389,9 @@ def run_selftest(spans):
     chk("raise_error resolves from the sym (not a frozen literal)",
         pat is not None, True)
     alive = [s for s in spans if s["name"] in want]
-    # A span runs to the NEXT label. When the code after a member moves away (D-P0CB
-    # slice E took ex_delete from behind gp_raise, 2026-10-24), the member's span runs
-    # on into the pin pad's $00 fill: it still carries the pattern if it is the
-    # pattern followed by pad bytes only.
+    # A span runs to the next label, so when the code after a member moves away
+    # the span runs on into the pin pad's $00 fill: it still carries the
+    # pattern if only pad bytes follow it.
     def carries(b):
         return pat is not None and b[:3].hex() == pat and not any(b[3:])
     grp = [s for s in alive if carries(s["bytes"])]
