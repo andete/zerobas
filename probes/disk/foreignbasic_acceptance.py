@@ -71,10 +71,17 @@ ROWS = [
     ("format", ['CALL FORMAT', 'A'], "?"),     # past the drive prompt (both machines print the same one -- the
                                                  # first run's XPASS, 2026-12-04): the menu that follows
     ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
+    ("mks", ['PRINT "[";CVS(MKS$(1.5));CVD(MKD$(-2.25));LEN(MKS$(1));LEN(MKD$(1));"]"'], "["),
+    # The channel layer in MS-BASIC's hook convention (D-FOREIGNCHAN): LOAD (tokenised, then `,R`), OPEN FOR
+    # INPUT, a missing file. PROG3.BAS is `10 PRINT "[3h]"`, HI.TXT one line (disk/test720.dsk).
+    ("load", ['LOAD"PROG3.BAS"', 'LIST'], '"[3h]"'),
+    ("loadr", ['A=5:LOAD"PROG3.BAS",R', 'PRINT A'], "[3h]"),
+    ("openin", ['OPEN"HI.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT A$:CLOSE 1'], "Hello"),
+    ("opennf", ['OPEN"NONE.TXT"FOR INPUT AS 1'], "File not found"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]
-OPEN = {"mki"}   # dski / dsko: slice B; format: slice C (2026-12-04)
+OPEN = set()     # rows not yet expected to agree
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
 # dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.

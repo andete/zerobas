@@ -190,147 +190,40 @@ st_de:
                 ; (disk/docs/disk-code-home.md §4). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
                 ; scratch in init.asm (§5 there).
                 include "basic/fatio-body.inc"
-                ; --- the WRITE side, for hk_dpsave ----------------
-                ; The same four bodies the SUB-ROM save tenant includes, in the same order: the sequential
-                ; write cursor, the helpers over it, then SAVE's engine. fat_mount / fat_dir_create /
-                ; fat_flush_data_sector / fat_dir_update are in-page calls here, as in the tenant.
-                include "basic/fatiocreate-body.inc" ; fat_io_create
-                include "basic/fatiow-body.inc"      ; fat_io_putbyte / fat_io_close
-                include "basic/sv-diskwr.inc"        ; disk_write_begin/putbyte/
-                                                     ; putword/write_end
-                include "basic/sv-savdisk.inc"       ; sav_disk_write .. sav_data
 
-; --- hk_dpsave: the tokenised SAVE write engine, in the disk ROM ------------
-; (disk/docs/disk-code-home.md §3) Reached through the same claimed cell as LOAD with
-; FOPEN_SEL = FOPEN_SEL_SAVE ($53), so a cartridge that claims $FE5D gets the verb. The body is the
-; same source main, sub and disk include; the names it spells resolve in all three because PRGEND,
-; DSV_PTR, DSV_END and DISKSLOT_OK come from the generated basic-resident-abi.inc.
-;
-;   in   FOPEN_SEL = FOPEN_SEL_SAVE; DISK_FCB_NAME = the 8.3 name main parsed
-;   out  CF = 1 claimed; DISKOP_STATUS = 0 written / 3 mount, disk-full or I-O
-; BSAVE to disk shares this prologue and unwind: hk_dpbsave enters at hkds_go with HL = bsv_open.
-hk_dpsave:
-                ld      hl,sav_disk_write   ; the engine hkds_run jumps to
-hkds_go:                                    ; hk_dpbsave enters here, HL = bsv_open
-                ei                          ; the hook arrives DI (CALSLT); the save runs unmasked
-                call    dc_ok               ; no DSKIO failure pending
-                ld      (DISKOP_STATUS),a   ; assume written; sv_load_error flips it
-                call    hkds_run            ; sv_load_error's `ret` lands here, from any depth
-                ld      a,(DISKOP_STATUS)
-                jp      hk_claim_status     ; shared tail, so a 68 survives an open file
-sv_load_error:
-                ld      a,3                 ; mount / disk full / write / I-O
-                ld      (DISKOP_STATUS),a
-                ld      sp,(DPSAVE_SP)      ; unwind to hk_dpsave, from any depth
-                ret
-
-; sv_load_error -- the disk-local reporter, rebound as the sub-ROM tenant rebinds it. Resident it is a
-; zero-byte EQU onto `load_error`, which prints; here it must not print, because main's `disk_error`
-; reports once from the status this leaves. No TAPIOF: a disk SAVE never armed the tape.
-
-
-
-; --- hk_dpload: the tokenised LOAD loop, in the disk ROM ---------------------
-; (disk/docs/disk-code-home.md §2) The hook is the cell the reference uses ($FE5D,
-; H_FOPEN); the verb comes from a selector.
-;
-;   in   FOPEN_SEL = FOPEN_SEL_LOAD; DISK_FCB_NAME = the 8.3 name main parsed
-;   out  CF = 1 claimed; DISKOP_STATUS = 0 loaded / 1 not found / 2 not
-;        tokenised (main's ASCII path takes it) / 3 mount or I-O / 4 out of
-;        memory.  CF = 0 = "not my selector" -- main carries on as if unhooked.
-;
-; The code comes back in DISKOP_STATUS, not A, as for every other hook in hook_tab (hk_files, hk_kill,
-; hk_copy). CF rides the CALLF return, which chan_gate relies on.
-;
-; The loop lives here, not just the open: with the byte loop in main every byte crosses the slot, 1.72x the
-; whole load (disk/docs/disk-code-home.md §1). fat_io_getbyte resolves locally (the stream layer is included above).
-;
-; No call-backs: the body reaches main only through RAM (CLPTR/CLINK/TXTBASE/TXTMAX from the generated
-; basic-resident-abi.inc, so a repack that moves the text ceiling cannot leave the bounds check stale).
-; Every decision main has to make it makes from A, on its own side. If an arm here ever needs `calbak`,
-; re-read FOPEN_SEL's mutual-exclusion note in disk/equates.inc first.
-hk_dpload:
-                ld      a,(FOPEN_SEL)
-                cp      FOPEN_SEL_SAVE
-                jr      z,hk_dpsave         ; SAVE
-                cp      FOPEN_SEL_BSAVE
-                jp      z,hk_dpbsave        ; BSAVE to disk
-                cp      FOPEN_SEL_BLOAD
-                jp      z,hk_dpbload        ; BLOAD from disk
-                cp      FOPEN_SEL_AOPEN
-                jp      z,hk_aopen          ; ASCII program file: open
-                cp      FOPEN_SEL_GETB
-                jp      z,hk_agetb          ; ASCII program file: one byte
-                cp      FOPEN_SEL_OCHK
-                jp      z,hk_ochk           ; OPEN's same-file check
-                cp      FOPEN_SEL_MAKE
-                jp      z,hk_fmake          ; OPEN FOR OUTPUT
-                cp      FOPEN_SEL_APND
-                jp      z,hk_fapp           ; OPEN FOR APPEND
-                cp      FOPEN_SEL_RAND
-                jp      z,hk_frnd           ; OPEN RANDOM
-                cp      FOPEN_SEL_INP
-                jp      z,hk_finp           ; OPEN FOR INPUT
-                cp      FOPEN_SEL_AUTO
-                jp      z,hk_auto           ; AUTOEXEC.BAS's boot probe
-                cp      FOPEN_SEL_LOAD
-                ret     nz                  ; CF=0: not mine
-                ei                          ; the hook arrives DI (CALSLT) and the driver keeps the caller's state
-                                            ; per sector (fdc_di_save): without this the whole load runs masked and
-                                            ; TIME stands still, where the CF-3300 runs between sectors
-                                            ; (scratchpad/loadclock_run.out)
-                ; mount and find separately: their two carries tell `file not found` from a mount/I-O
-                ; fault (fatio-body.inc carries the zero-byte `fat_io_find` label for this). DISKOP_OP is
-                ; not read on this path: it carries the selector.
-                call    fat_mount
-                jr      c,hdl_io            ; 3: mount / I-O
-                call    fat_io_find
-                jr      c,hdl_nf            ; 1: not found
-                call    f0_fill             ; FCB #0, as the CF-3300
-                ; seed the store cursor before the marker read: an EOF on the very first byte (a zero-byte
-                ; file) must commit an empty program, which needs CLPTR set. Seeded after the open, so a
-                ; failed load leaves these cells untouched.
-                ld      hl,(TXTTAB)         ; at the base as it stands
-                ld      (CLPTR),hl
-                ld      hl,0                ; CLINK := 0: the saving machine's base is unknown, scan from line 1
-                ld      (CLINK),hl
-                ; first byte selects the format: $FF = tokenised.
-                call    fat_io_getbyte
-                jr      c,hdl_ok            ; EOF here is an empty program, not an error
-                cp      BASIC_DISK_ID
-                jr      nz,hdl_ascii        ; 2: main re-opens and tokenises
-                                            ; the whole file in place; main walks it
-; hdl_direct -- D-LOADDIRECT (2026-11-07): LOAD the way the CF-3300 does. Its read
-; commands land each FULL sector straight at its final address -- HL steps $200 a
-; command, one command per sector -- and only the first sector (the $FF marker's)
-; and the last partial one pass through a buffer (scratchpad/fdccmd_cf1107.out:
-; the `82` / `8A` reads; the `A2` / `AA` run before them is its SAVE). Ours read
-; every sector into FAT_DBUF and parsed it there. Read this way, ours misses a
-; revolution 11 times in 28 sector gaps (scratchpad/fdccmd_direct.out); the
-; CF-3300's LOAD misses 4 of 26.
-; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1,
-; FREAD_LEFT = the bytes after the marker, CLPTR = TXTTAB, CLINK = 0.
-; The same answer as the stream, not a new reader: the outcome is a function of
-; the bytes alone -- and the walk (main's, after the
-; answer: sub/loadwalk.asm) applies the
-; stream's own rules to the same bytes in place: link deltas, the first line (and
-; a $FFFF delta) scanned to its $00 over tok_payload, every EOF a loaded program
-; with CLPTR where the stream's last store left it. A file that does not fit below
-; TXTMAX answers out of memory (hdl_oom) and reads nothing. A read that fails is an EOF at that sector, as
-; fat_io_getbyte's is. The only new write is the file's tail past its $0000
-; link, into the free space below TXTMAX.
-hdl_direct:
+; ms_binl -- H.BINL: LOAD of a tokenised file, after ms_nulo opened it (DISK_FCB_NAME; +7 = $80 sent BASIC
+; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode
+; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). The reference
+; returns to BASIC for `,R`; the word it returns through is not one BASIC pushed
+; (disk/docs/disk-basic-hooks.md), so this ROM asks BASIC to run the program instead.
+; The bytes come through the FAT stream (fat_io_find from the start, then the marker), as the sectors
+; land in place in hdl_direct: the loop that keeps the load at the CF-3300's speed.
+ms_binl:
+                ei                          ; the hook arrives DI; the load runs unmasked between sectors
+                call    dc_ok               ; only this load's failure is pending
+                call    fat_io_find         ; the file ms_nulo found: only a read can fail here
+                jp      c, ms_bl_io
+                call    fat_io_getbyte      ; the $FF marker
+                ld      de, (TXTTAB)
+                jp      c, hd_end           ; nothing after it: an empty program
+; hdl_direct -- the program in place, as the CF-3300 loads it: its read commands land each FULL sector
+; straight at its final address, one command per sector, and only the first sector (the marker's) and
+; the last partial one pass through a buffer (scratchpad/fdccmd_cf1107.out). Reading every sector into
+; FAT_DBUF instead misses a revolution 11 times in 28 sector gaps (scratchpad/fdccmd_direct.out).
+; Entered with the marker read: FAT_DBUF holds the first sector, FREAD_OFF = 1, FREAD_LEFT = the bytes
+; after the marker. A file that does not end below STKTOP is Out of memory and nothing is read. A read
+; that fails ends the program at that sector.
                 ld      hl,(FREAD_LEFT+2)
                 ld      a,h
                 or      l
                 jp      nz,hdl_oom          ; 64 KB or more
                 ld      bc,(FREAD_LEFT)
-                ld      hl,(CLPTR)
+                ld      hl,(TXTTAB)
                 add     hl,bc               ; the file's end in memory
                 jp      c,hdl_oom
-                ld      de,TXTMAX+1
+                ld      de,(STKTOP)
                 sbc     hl,de
-                jp      nc,hdl_oom          ; past TXTMAX: out of memory, nothing read
+                jp      nc,hdl_oom          ; at or past STKTOP: out of memory, nothing read
                 ; the first sector's rest: min(511, LEFT) from the buffer
                 ld      hl,(FREAD_LEFT)
                 ld      bc,511
@@ -343,7 +236,7 @@ hdl_direct:
                 ld      hl,0
 hd_rest:        ld      (FREAD_LEFT),hl
                 ld      hl,FAT_DBUF+1
-                ld      de,(CLPTR)          ; DE = the destination, throughout
+                ld      de,(TXTTAB)         ; DE = the destination, throughout
                 ld      a,b
                 or      c
                 jp      z,hd_end            ; the marker alone: an empty program
@@ -359,7 +252,7 @@ hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
                 ld      a,h
                 sub     2
                 jp      c,hd_last
-                ld      h,a                 ; (2026-12-03: sub's result, 1 B)
+                ld      h,a
                 ld      (FREAD_LEFT),hl
                 push    de
                 ex      de,hl
@@ -369,28 +262,7 @@ hd_full:        ld      hl,(FREAD_LEFT)     ; every full sector: in place
                 inc     d
                 inc     d
                 jr      hd_full
-hdl_ok:                                     ; each answer skips the next `ld a,n` with `db $01` (ld bc,nn; BC is dead here)
-                xor     a                   ; 0: loaded
-                db      $01
-hdl_nf:
-                ld      a,1                 ; 1: file not found
-                db      $01
-hdl_ascii:
-                ld      a,2                 ; 2: not tokenised
-                db      $01
-hdl_io:
-                ld      a,3                 ; 3: mount / I-O
-; hdl_answer: the one exit. DISKOP_STATUS carries the code across the hook return (not A);
-; CF=1 says "claimed".
-hdl_answer:
-                ld      (DISKOP_STATUS),a
-                ; Disarm the selector on the way out: the cell is shared and $FE5D is reached by callers
-                ; that are not this verb (§6.6p), so leaving it armed sends the next such call into a FAT
-                ; mount. Cleared here, not in main, so no window opens between consume and retire.
-                xor     a
-                ld      (FOPEN_SEL),a
-                scf
-                ret
+
 
 
 

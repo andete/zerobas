@@ -213,73 +213,6 @@ bt_boot:
                 ld      hl, ($4002)         ; the main ROM's cartridge INIT
                 jp      (hl)
 basent_tramp_end:
-; --- sav_fits: tokenised SAVE's fit check ------------
-; Source: black-box measurement on the CF-3300 (entry, size and file bytes the
-; machine wrote; no ROM byte read); own code over our own FAT engine.
-; A program that cannot fit is refused whole on the CF-3300 -- the $FF marker alone, size 1,
-; one cluster, no Ctrl-Z (BSAVE's refusal has one) -- then 66.
-; Evidence: scratchpad/savefull_probe.py.
-sav_fits:
-                ld      hl,(PRGEND)
-                ld      de,(TXTTAB)         ; the image starts at TXTTAB
-                or      a
-                sbc     hl,de
-                ld      de,2
-                add     hl,de               ; HL = marker + image - 1 (the image is
-                                            ; TXTBASE..PRGEND+1), CF = bit 16
-                                            ; falls into fat_fits (the include below): A = 0 fits, $FF does not
-                include "basic/fatfits-body.inc"     ; fat_fits
-
-; --- hk_aopen: open an ASCII program file and prime the read ----------------
-; (expansion-protocol.md §8.6a) `MERGE` and ASCII `LOAD` arrive here. Main keeps the LINE loop and the
-; tokeniser, as the reference does, so the crossing is entered once per file, not once per line.
-;
-; Mount and find separately, for hk_dpload's reason: their two carries tell `File not found` from a
-; mount/I-O fault. `fat_io_find` is the open minus the mount, and leaves the stream primed.
-; DISKOP_STATUS is written once, last, on every arm: it is a shared channel (main's FAT primitives
-; marshal through the same cell), and pre-setting it made `NAME ... AS ...` answer Syntax error at an
-; empty drive (§6.6an).
-hk_aopen:
-                ei                          ; the hook arrives DI, so the open's directory / FAT reads would run
-                                            ; fully masked
-                                            ; Evidence: scratchpad/asavedi_pc_chain2.out.
-                call    fat_mount           ; each status is loaded before its test (`ld` keeps the carry; neither call takes A)
-                ld      a,3                 ; 3: mount / I-O
-                jr      c,hka_st
-                call    fat_io_find
-                ld      a,1
-                jr      c,hka_st            ; 1: not found
-                call    f0_fill             ; FCB #0, as the CF-3300
-                call    a0_ix               ; the file is channel #0's, as on the CF-3300:
-                call    din_open            ; FCB #0 + block #0 (+26, the size, one byte read ahead)
-                xor     a                   ; 0: open and primed
-hk_claim_status:                            ; the claimed-hook tail KILL and NAME share
-hka_st:
-                ld      (DISKOP_STATUS),a
-                scf                         ; CF=1: mine
-                ret
-
-; --- hk_agetb: one byte of the open ASCII file ---------------------
-; Sources: the per-byte shape is measured, not chosen -- disk/docs/
-; expansion-protocol.md §8.6a counts $FE8A (H.INDS) entered exactly once per byte of an ASCII LOAD or
-; MERGE on both reference vendors, and zero times on the tokenised path. The register contract (BC
-; crossing intact both ways) is spec-diskbasic-hook-rearchitecture.md's measured ABI.
-; Clean-room: entry counts and register file only; no reference ROM byte read.
-; The byte comes back in C, not in CF+A, because chan_gate uses CF as the claimed/unclaimed
-; answer, so a handler cannot also return a disposition in it. C carries the byte and DISKOP_STATUS
-; carries EOF; main's dsk_agetbyte turns the pair back into `A = byte, CF = EOF`.
-hk_agetb:
-                ei                          ; a refill is sector I/O (hk_chin's reason, disk/fat.asm)
-                ; the byte comes from channel #0's record -- FCB #0 + block #0, din_peek / din_take, the
-                ; INPUT channel's own reader -- as the CF-3300 reads an ASCII LOAD / MERGE. A Ctrl-Z is
-                ; the end, as din_peek's soft end.
-                ; Evidence: scratchpad/AE_bfiles_kind3.out.
-                call    a0_getb             ; C = the byte, CF = the end
-                sbc     a,a                 ; the status from the carry, not a branch
-                and     1                   ; 1 = EOF, 0 = C holds a byte (only CF is read
-                                            ; on return: main's cg_back; fopen_cross re-tests A)
-                jr      hka_st              ; hka_st's tail is this one, byte for byte
-
 ; --- hk_format: CALL FORMAT's geometry menu, running in the disk ROM (disk/docs/disk-code-home.md §2) ---
 ; Behind H_FORM ($FFAC): H.FORM in the MSX2 TH hook table, and one of the 35 cells the CF-3300's disk ROM
 ; claims (docs/archive/spec-basic-nodisk.md §5.2). Main's do_format keeps only its DISKSLOT_OK gate and the
@@ -519,16 +452,6 @@ swr_r:
                 ret     c
                 ex      de, hl              ; past it (or at it): the end
                 ret
-; The first failure ends the save: sv_load_error unwinds to hk_dpsave (resident, it is disk_error and
-; raises). Returning into sav_disk_write's loop would write on; after a failed create the write state
-; is uninitialised (BDOS_WRBUFLEN reads $FFFF), so putbyte would store one byte at SECTOR_BUF+$FFFF and
-; wrap, and the flush-first putbyte would retry a doomed flush on every byte.
-; Evidence: scratchpad/dfwp_trace.py.
-hkds_run:
-                ld      (DPSAVE_SP),sp      ; the return address into hk_dpsave
-                ; hk_dpsave loads HL = sav_disk_write, the BSAVE entry HL = bsv_open
-                ; z80flow: targets sav_disk_write bsv_open
-                jp      (hl)                ; sav_disk_write, or BSAVE's bsv_open
                 ds      $5FE5 - $, $00
                 jp      k_5FE5
 ; --- the RANDOM record writer (own code) ---
@@ -544,7 +467,7 @@ hkds_run:
 ; Evidence: tests/test_rand_straddle.py.
 fat_rand_put:
                 call    frnd_calc           ; GP_SEC, GP_WITHIN, GP_RECLEN, the cursor
-                jr      c, frp_full         ; past any disk: Disk full, nothing touched
+                jp      c, frp_full         ; past any disk: Disk full, nothing touched
 frp_pass:
                 call    frnd_locate         ; GP_PHYS, the chain extended
                 ret     c

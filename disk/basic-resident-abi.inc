@@ -109,7 +109,7 @@ type_mismatch_error equ 04278H
 stmt_error equ 0426AH
 lrset_finish equ 07195H
 fch_ctx_addr equ 06EB9H
-disk_error equ 06982H
+disk_error equ 06986H
 read_line equ 04536H
 chget_getbyte equ 07010H
 fch_close_all equ 06F79H

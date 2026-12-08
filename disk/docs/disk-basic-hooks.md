@@ -128,6 +128,7 @@ of the file being used, or 0 when the screen is current. NULO receives the block
 | +4 | device (0 on the traces here) |
 | +5 | not yet measured ($FF after SAVE / LOAD opens, 0 after OPEN) |
 | +6 | position: counts the bytes written or read, one per FILO / INDS |
+| +7 | $80 after NULO opened a tokenised file (the $FF marker read ahead), 0 otherwise: BASIC's LOAD then calls BINL instead of reading through INDS |
 
 Evidence: [AE_chanall_ref.out](../../scratchpad/AE_chanall_ref.out),
 [AE_chanload_exits.out](../../scratchpad/AE_chanload_exits.out).
@@ -183,7 +184,7 @@ back, or the trace does not show them to be set.
 | NODE | A = $FF (the name carried no device) | A = the device, 0 for the default drive |
 | NOFO | C = the mode (1, 2, 4, 8); HL = the text after the OPEN clauses | for a random OPEN, HL has moved past `LEN=n`; other registers not yet measured |
 | NULO | A = the device, E = the mode, HL = the address of a free block | PTRFIL = that block, the block filled as in the table above; BASIC restores HL to the statement text |
-| GETP | HL = block + 4, DE = 4; PTRFIL may be 0 | HL = the block, A = the block's mode (+0) |
+| GETP | HL = block + 4, DE = 4; PTRFIL may be 0 | HL = the block, A = the block's mode (+0); flags as after `and a` on it (NZ for an open file, CF clear): a CLOSE that finds CF set goes wrong |
 | SETF | A = the mode, HL = the block, PTRFIL already equal to the block | BASIC's own code (no handler claimed it) |
 | FILO | HL = the block, PTRFIL = the block | A = the byte written, +6 incremented; where the byte reaches the handler is not yet measured (the trace shows the same AF for every byte) |
 | INDS | HL = the block, PTRFIL = the block | A = the next byte, CF = 0, +3 holds the byte after it, +6 incremented; the closing Ctrl-Z returns with CF = 1 |
@@ -258,6 +259,20 @@ BINL loads a tokenised program, and how it leaves depends on `,R`
   stack dropped (A = $FF, HL = VARTAB - 1). BASIC then closes the file (GETP, NTFL) and runs it.
 - `LOAD`: the handler does not return. It closes the file itself (its own GETP and NTFL) and ends in direct mode
   with "Ok"; VARTAB is the program's end there too.
+- Which path BASIC takes after NULO: +7 of the block. $80 sends LOAD to BINL; with 0 it reads the file through
+  INDS as text, and a tokenised file then stops with "Direct statement in file". A tokenised file with BINL
+  unclaimed is "Bad file name".
+- Files and variables: a plain `LOAD` closes every open file and clears the variables, as CLEAR does. `LOAD ,R`
+  clears the variables and runs the program but keeps other open files open, where RUN closes them. After BINL
+  returns for `,R`, BASIC closes file 0 (GETP, NTFL), then fires H.RUNC, then runs; RUN itself fires H.RUNC
+  before it closes the files ([AE_loadr_files_ref.out](../../scratchpad/AE_loadr_files_ref.out),
+  [AE_loadplain_files_ref.out](../../scratchpad/AE_loadplain_files_ref.out),
+  [AE_runc_order_ref.out](../../scratchpad/AE_runc_order_ref.out)).
+
+This ROM leaves BINL the same way for both forms: it closes the file and has BASIC run a tokenised direct-mode line,
+`:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The word the reference returns through for `,R` is not one BASIC
+pushed, and neither BASIC's slot above nor below it runs the program, so `,R` goes through RUN, which closes other
+open files where the reference keeps them.
 
 Every other hook in the table returns through its inter-slot call.
 

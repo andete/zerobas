@@ -308,21 +308,15 @@ verify_body:
 ; the contract body behind it; a stub body only preserves the registers.
 ; Clean-room: exposing ABI entry points + own contract code, never shared-kernel bytes -- the same
 ; legitimacy class as the $4010 BIOS jump table. Veneer safety confirmed by a probe.
-; --- hk_mki: MKI$'s float coercion (own code, spec-basic-mksd.md) ---
-; Sources: the MK$ contract of docs/spec-basic-mksd.md; the DAC float layout as documented in the MSX2
-; Technical Handbook's Math-Pack section; the range and truncation rules are black-box CF-3300 oracle
-; readings. Our own code.
-; MKI$ packs main's DE, which `eval` leaves as the argument truncated to 16 bits: right for an INTEGER,
-; wrong at the edges for a float. The CF-3300 truncates toward zero (1.5 -> 1, -1.5 -> -1) and answers
-; Overflow outside -32768..32767 (MKI$(32768), MKI$(-32769); -32768.4 is -32768). So for a float this
-; recomputes the value from FAC's BCD digits (sign|exp-64, then two digits a byte, high nibble first)
-; and stores it over main's DE in STRSCR+1; out of range defers Overflow through FPERR (1 -> ERR 6),
-; first error wins. Everything crosses in RAM (hk_mkfloat's ABI).
-; Evidence: scratchpad/mkirange_run.out.
-hk_mki:
+; ms_mki -- H.MKI: MKI$'s argument as a 16-bit integer, then the string of its two bytes. BASIC hands the argument
+; unconverted (DAC / VALTYP, measured): an integer as it is; a float truncated toward zero from its BCD digits,
+; Overflow outside -32768..32767, as the CF-3300 answers.
+; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/mkirange_run.out.
+ms_mki:
                 ld      a,(FACTYP)
                 cp      2
-                jr      z,hkmi_done         ; an INTEGER: main's DE is already right
+                ld      hl,(FAC+2)
+                jr      z,hkmi_store        ; an integer: DAC+2
                 call    fac_mag             ; HL = |x| truncated, CF = past 65535
                 jr      c,hkmi_ovf
                 ld      a,(FAC)
@@ -338,27 +332,18 @@ hkmi_neg:
                 sbc     a,a
                 sub     h
                 ld      h,a                 ; (A = H)
-                ; negative: magnitude at most 32768. Negate first, then check: |x| 1..32768 is $FFFF..$8000
-                ; (bit 15 set), 0 stays 0, 32769..65535 is $7FFF..$0001: overflow
+                ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
                 bit     7,h
                 jr      nz,hkmi_store
                 or      l
                 jr      nz,hkmi_ovf
 hkmi_store:
-                ld      (STRSCR+1),hl       ; low byte then high: MKI$'s packed form
-hkmi_done:
-                scf                         ; claimed
-                ret
+                ld      (FAC),hl            ; low byte first: MKI$'s packed form, where ms_mkstr reads it
+                ld      c,2
+                jp      ms_mkstr
 hkmi_ovf:
-                ld      hl,FPERR
-                ld      a,(hl)
-                or      a
-                jr      nz,hkmi_zero        ; an earlier error wins
-                inc     a
-                ld      (hl),a              ; 1 = Overflow -> ERR 6, deferred
-hkmi_zero:
-                ld      hl,0
-                jr      hkmi_store
+                ld      a,6                 ; Overflow
+                jp      hk_err_exit
 
 ; fac_mag32 -- DE:HL = |FAC| truncated toward zero, for a float FAC: the integer digits of FAC's
 ; BCD (sign|exp-64, then two digits a byte, high nibble first). CF = 1 when the magnitude passes

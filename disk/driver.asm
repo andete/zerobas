@@ -614,6 +614,11 @@ op_lfiles:
                 ret
                 ds      $4558 - $, $00      ; anchor the canonical address
                 jp      k_4558              ; $4558: COMMAND.COM-load kernel veneer
+; fmt_key / fmt_echo -- FORMAT's key read / echo.
+fmt_key:
+                ld      hl,(FDC_DEST)
+jp_hl:                                      ; bdos_dskio's call into the handler
+                jp      (hl)
 ; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (M24 slice A;
 ; tier2-m24-fclose-multicluster-spec.md) --------------------------------------
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
@@ -621,29 +626,6 @@ op_lfiles:
 ; bdos_close (cheap no-op for a read-close, flush + fat_dir_update for a dirty
 ; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
-; --- hk_ochk: OPEN's same-file check (D-OPENSAME, FOPEN_SEL_OCHK) ----------
-; The CF-3300 refuses a second OPEN of one file with `File already open` (54) in every mode
-; -- OUTPUT, INPUT, RANDOM, APPEND-then-INPUT -- and the refused OPEN leaves the first
-; channel's data intact (oracle). Main asks before it claims the channel: DISKOP_STATUS
-; non-zero back means "open elsewhere". The walk is hkk_open_check, shared with KILL / NAME
-; / COPY. A mount failure answers 0 -- say nothing -- so OPEN's own path reports the same
-; drive.
-; Evidence: scratchpad/opensame_before.out.
-hk_ochk:
-                ei                          ; a hook arrives through an inter-slot call, interrupts OFF:
-                                            ; give the mount's reads their windows
-                                            ; Evidence: scratchpad/FW5_stack.out.
-                call    fat_mount           ; LOCAL, for hkk_open_check's reads
-                ld      a,0                 ; (flags kept)
-                jp      c,hdl_answer        ; no mount: nothing to say
-                call    hkk_open_check      ; CF=1: an open file matches
-                sbc     a,a                 ; $FF open / 0 not
-                jp      hdl_answer          ; stores it, disarms, claims
-; fmt_key / fmt_echo -- FORMAT's key read / echo.
-fmt_key:
-                ld      hl,(FDC_DEST)
-jp_hl:                                      ; bdos_dskio's call into the handler
-                jp      (hl)
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.

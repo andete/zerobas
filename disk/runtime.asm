@@ -816,23 +816,6 @@ fbi_pos:
                 ex      de, hl              ; DE = the value
                 pop     hl
                 ret
-; hk_frnd -- OPEN "f" AS #n (no FOR clause: RANDOM) -- H_FOPEN, FOPEN_SEL_RAND.
-; FCH_ACTIVE is the channel being opened (OPEN stores it), DISK_FCB_NAME the parsed 8.3 name.
-; LOC := 0 (the CF-3300 reads 0 before any GET / PUT: dout_open's zeroed +33..35), find the
-; file -- or create it (no truncation: RANDOM keeps an existing file). The record (block+9)
-; is NOT touched or space-filled: the CF-3300 never does (a fielded B$ still reads its old
-; bytes after CLOSE and a re-OPEN, a FRESH block reads whatever RAM held), so a PUT before
-; any LSET writes those bytes, as the reference does.
-; hk_fmake's tail: status 0 open; 1 with the code pending.
-; Evidence: scratchpad/flddesc_run.out, scratchpad/fldfresh_run.out.
-hk_frnd:
-                call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / ... / the entry
-                jp      c, hfm_create       ; hk_fmake's create, byte for byte (a new, empty
-                                            ; entry -- dout_open zeroed the first cluster and the size)
-                call    set_first           ; the row's first cluster
-hfr_size:
-                call    hfr_copy
-                jp      hfm_ok              ; the entry's place, LOF, status 0
 co_c:           cp      $03
                 jp      nz, co_out          ; any other key: left in the buffer
                 call    innoe_body          ; take the ^C
@@ -895,25 +878,4 @@ conout_emit_e:
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
-; f0_fill -- FCB #0 (dout_slot0) for the file a LOAD / SAVE-family statement just found or
-; made, as the CF-3300 fills it in every one of them (SAVE, SAVE ,A, LOAD, ASCII LOAD, MERGE,
-; BSAVE, BLOAD; black-box): dop_fill's drive / name / zeros / RS = 1, and +25 the root index
-; of the entry fat_find / fat_dir_create left in FWR_DIRSEC / DIROFF (dout_dirpos). Every
-; register kept but AF.
-; Evidence: scratchpad/AE_bfiles_kind2.out, scratchpad/AE_concol_diskcorpus.out.
-f0_fill:
-                push    ix
-                push    hl
-                push    de
-                push    bc
-                call    dout_slot0
-                push    hl
-                pop     ix                  ; IX = FCB #0
-                call    dop_fill
-                call    dout_dirpos         ; +25
-                pop     bc
-                pop     de
-                pop     hl
-                pop     ix
-                ret
                 ds      $8000 - $, $00

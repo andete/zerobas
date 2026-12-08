@@ -114,6 +114,7 @@ cg_unclaimed:
 ; (cg_back) and inspects no caller frame, so the extra call level changes nothing.
 ; Evidence: scratchpad/errkeep2_probe.py.
 fopen_cross:
+                jp      gb_illegal          ; the disk ROM answers $FE5D in MS-BASIC's convention, not driven here yet
                 ld      hl,H_FOPEN
                 call    chan_gate           ; A = the selector, stored by the gate;
                 or      a                   ; back with A = DISKOP_STATUS

@@ -28,18 +28,6 @@ dsl_bcheck:
                 ret     nc
                 ld      a, 62               ; Bad drive name
                 jp      hdg_raise           ; raises; never returns
-; hk_openfind -- the common start of the three file hooks (hk_finp, hk_fapp, hk_frnd):
-; interrupts on, dout_open (IX = the row, mounted), then fat_find of DISK_FCB_NAME.
-; Out: CF = not found; FAT_FIRSTCLUS / FAT_FILESIZE / the entry set. A failed dout_open
-; leaves by hfm_fail on the hook's stack (our return dropped).
-hk_openfind:
-                ei
-                ld      a, (FCH_ACTIVE)
-                cp      7
-                jp      nc, hof_bfn         ; a disk file opens only as #1-#6
-                call    dout_open
-                jp      c, hof_fail
-                jp      ff_name
 wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
                 call    dta_from_dos
@@ -551,17 +539,6 @@ frg_pass:
 ; k47b2_nextbyte): no re-mount, no re-find, the chain walked from the FCB's
 ; running cluster, 256 B a refill.
 
-; hk_finp -- OPEN FOR INPUT (H_FOPEN, FOPEN_SEL_INP). FCH_ACTIVE is the channel
-; being opened, DISK_FCB_NAME the parsed 8.3 name. The FCB is dout_open's (name,
-; RS = 1, everything else 0) plus the file's first cluster (+26, where k47b2_seek
-; walks from) and its 32-bit size (+16). A missing file is refused with 53 pending
-; (hk_fapp's tail), which main raises after the crossing. Status 0 open (hfm_ok);
-; 1 with the code pending, as on the CF-3300. LOF / LOC read the row (H_CHIN ops 6 / 8, din_lofloc).
-hk_finp:
-                call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / FAT_FILESIZE
-                jp      c, hfa_nf           ; 53, pending
-                call    din_open
-                jp      hfm_ok              ; status 0 (kernel.asm)
 ; din_open -- the found file's INPUT state into the FCB at IX (OPEN FOR INPUT, and
 ; ASCII LOAD / MERGE on FCB #0): +26 the first cluster, +16..19 the size, the block's
 ; read-ahead cleared and +6 at the last index, then one byte read ahead. Clobbers A, BC, DE, HL.
@@ -595,95 +572,7 @@ dpk_have:
                 or      a
                 ret
 
-; din_lofloc -- A = C = 6 LOF / 8 LOC: the live channel's value straight from its
-; FCB row, for a DISK channel in any mode (INPUT, OUTPUT / APPEND, RANDOM).
-;   out  DE:HL = the value, unsigned 32-bit (main's ev_ff_field turns it into
-;        LOF's double, or its int 0): op 6 the size, +16..19 -- the bytes committed
-;        in whole records, which dout_write / frnd_update_size move as they write
-;        (a RANDOM PUT moves LOF before the directory knows); op 8 the random
-;        record, +33..35, high byte 0.
-; Main sends op 8 for a DOUT_MODE or a RANDOM channel: an INPUT channel's LOC is
-; its LOF (its +33 is the read-ahead's offset, not a LOC). A RANDOM row's +33..34
-; is its last record (disk/kernel-date.asm rnd_loc).
-; Neither op reads, refills or clears DISKOP_ERR. Clobbers A, BC, IX. Sited before
-; hk_chin: din_num's `jr`s back to din_ok leave no room between them.
-din_lofloc:
-                call    dout_live           ; IX = HL = the row (C survives)
-                ld      de, 33              ; LOC: +33..36, the random record (32 bits)
-                bit     1, c                ; 6 = %0110 LOF, 8 = %1000 LOC
-                jr      z, dll_add
-                ld      e, 16               ; LOF: +16..19, the size
-dll_add:
-                add     hl, de
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                inc     hl
-                push    de
-                ld      e, (hl)
-                inc     hl
-                ld      d, (hl)
-                pop     hl                  ; DE:HL
-                ret
 
-; hk_chin -- H_CHIN ($FE8A): the live INPUT channel's text.
-;   in   A = 0 the next byte -- FCH_RDMODE 2 (INPUT$) raw, else INPUT# / LINE
-;            INPUT#'s line rule: a CR swallows the LF after it;
-;        A = 2 EOF()'s test, nothing consumed;
-;        A = 1 the next byte RAW, no CR-LF rule (main's ni_numitem takes through
-;            it and peeks through op 2);
-;        A = 6 LOF() / 8 LOC() of a DISK channel in ANY mode (din_lofloc: DE:HL =
-;            the value, nothing else read or moved);
-;        the live channel (FCH_ACTIVE) is the one main selected.
-;   out  A = the byte, CF clear; CF set = the end: nothing left, a Ctrl-Z next (the
-;        soft end, never consumed), or a failed read, whose code is pending
-;        in DISKOP_ERR (main's seq_end raises it, else 55).
-; Rules measured on the CF-3300 (scratchpad/ipe_run*.out, inpnum_run2.out, inpnum_run3.out).
-; A live channel that is not open for INPUT answers "the end": main selects the
-; channel once per statement, and an expression inside it can select another
-; (`INPUT #1,A$(LOF(2))`) before the read. Reading that row as an INPUT one would
-; fill FSECTOR_BUF -- a RANDOM channel's live record -- with file bytes, so the
-; guard refuses with 55. The reference's answer is unmeasured.
-hk_chin:
-                ei                          ; a refill is sector I/O
-                ld      c, a                ; C = the operation
-                cp      6
-                jr      nc, din_lofloc      ; 6 LOF / 8 LOC, any disk mode
-                call    dc_ok               ; only THIS read's failure is pending (basic/fat-prim-body.inc)
-                ld      a, (FCH_ACTIVE)
-                ld      e, a
-                ld      d, 0
-                ld      hl, FCH_MODES
-                add     hl, de
-                ld      a, (hl)
-                dec     a                   ; open FOR INPUT?
-                scf
-                ret     nz                  ; no: the end (see the header)
-                call    dout_live           ; IX = the row (BC kept: dout_row / dout_slot0 use A, DE, HL, IX)
-                ld      a, c
-                cp      2
-                jr      z, din_peek
-                dec     a
-                jr      z, din_raw          ; 1: the next byte raw (tested HERE: din_peek clobbers BC)
-                ; 0: the next byte
-                call    din_peek
-                ret     c                   ; the end: nothing consumed
-                call    din_take
-                cp      $0D
-                jr      nz, din_ok
-                ld      a, (FCH_RDMODE)
-                cp      2                   ; INPUT$ reads the CR-LF pair as data
-                jr      z, din_cr           ; (its LF is just the next byte: no state)
-din_inp:
-                call    din_peek            ; INPUT#: what follows the CR?
-                jr      c, din_cr
-                cp      $0A
-                call    z, din_take         ; an LF: swallow it
-din_cr:
-                ld      a, $0D
-din_ok:
-                or      a                   ; CF clear: a byte
-                ret
 
 
 ; The CF-3300's one-byte read-ahead lives in the channel block's header: +3 = a
@@ -693,10 +582,6 @@ din_ok:
 ; one ahead; a fetch at the record's last index loads the next one
 ; (scratchpad/AE_bfiles_in2.out, AE_bfiles_in7.out).
 
-; din_raw -- hk_chin's op 1: the next byte, consumed, no CR-LF rule.
-din_raw:
-                call    din_peek
-                ret     c
                 ; (falls into din_take)
 ; din_take -- consume the byte din_peek saw: +3 := 0. A and the flags are kept;
 ; HL clobbered. IX = the row.

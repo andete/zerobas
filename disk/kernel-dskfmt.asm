@@ -474,17 +474,6 @@ swr_have:
 sh_set:
                 ld      (BDOS_WRBUFLEN), hl
                 ret
-; a0_getb -- hk_agetb's byte: channel #0's next byte, from FCB #0 + block #0 through the INPUT
-; channel's reader (din_peek / din_take). C = the byte, B kept (BC crosses intact); CF = the end
-; (nothing left, a Ctrl-Z, a failed read -- its code pending). Clobbers A, DE, HL, IX.
-a0_getb:
-                push    bc
-                call    a0_ix               ; IX = FCB #0
-                call    din_peek            ; A = the byte, CF = the end
-                call    nc, din_take        ; consumed (A, F kept)
-                pop     bc
-                ld      c,a                 ; (ld keeps CF)
-                ret
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
 ; IMG_ST bit 0 says the image is loaded and valid (every change of DSK_CURDRV after INIT is a

@@ -222,6 +222,21 @@ dxe_wrap:
                 jp      c, dxw_bad
                 pop     af
                 jp      dskio
+; ms_node -- H.NODE: the name carried no device, so the default drive, 0.
+ms_node:
+                xor     a
+                ret
+; ms_getp -- H.GETP: in HL = the file block + 4; out HL = the block, A = its mode (+0) with Z set for
+; a closed one and CF clear, BASIC's return word and the word it pushed dropped (ch_drop).
+ms_getp:
+                dec     hl
+                dec     hl
+                dec     hl
+                dec     hl
+                ld      a,(hl)
+                and     a                   ; Z = not open, CF clear: the flags the reference leaves
+                ld      iy,4
+                jp      ch_drop
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

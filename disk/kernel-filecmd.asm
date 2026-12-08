@@ -239,38 +239,6 @@ hks_lp:
                 ret
 
 
-; --- hk_auto: AUTOEXEC.BAS's silent presence probe (H_FOPEN, FOPEN_SEL_AUTO) ---
-; Main's cold start (basic/cload.asm autoexec_run) asks here, after the banner, whether to RUN
-; AUTOEXEC.BAS, then loads it as RUN "file" does (disk_prog_load -> hk_dpload). Absent, empty (all four
-; size bytes 0), no disk and a bad boot sector are silent; only a present, non-empty file runs
-; (disk/docs/autoexec-bas-spec.md §2). DISK_FCB_NAME is left holding the name for disk_prog_load.
-; No `ei`: cg_back gives main its EI back.
-; out  DISKOP_STATUS = 0 run it / nonzero skip; CF = 1 (claimed)
-hk_auto:
-                ld      hl, (BASENT_REQ)    ; a restart a running program asked for (basent_body):
-                ld      de, 'B' * 256 + 'B' ; the CF-3300 does not run AUTOEXEC.BAS again, so
-                or      a                   ; the mark is cleared and the probe skipped
-                sbc     hl, de
-                ld      a, 1                ; (flags kept) 1 = skip, silently
-                jr      nz, hka_probe
-                ld      (BASENT_REQ), hl    ; HL = 0
-                jr      hka_done
-hka_probe:
-                call    auto_find           ; CF: no disk / bad BPB / not found
-                ld      a,1                 ; (flags kept) 1 = skip, silently
-                jr      c,hka_done
-                ld      hl,FAT_FILESIZE
-                ld      a,(hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)
-                inc     hl
-                or      (hl)                ; A = 0 iff the file is empty
-                sub     1                   ; CF iff empty
-                sbc     a,a                 ; $FF = empty: skip; 0 = run it
-hka_done:
-                jp      hk_claim_status
 ; auto_find -- is there an AUTOEXEC.BAS? CF = 1: no disk, a bad BPB, or not found;
 ; CF = 0: found (FAT_FILESIZE holds its size). Shared with boot_date (fat.asm), which asks
 ; no date when the file is there, whatever its size.
@@ -511,9 +479,8 @@ dfo_lpt:
 dfo_done:
                 jp      dbf_out             ; pop bc / de / hl, ret
 
-; --- hd_last / hd_end: hdl_direct's tail (own code) ---
-; The last partial sector through FAT_DBUF, then END into CLPTR for main's walk
-; (sub/loadwalk.asm lw_tenant).
+; hd_last / hd_end -- hdl_direct's tail: the last partial sector through FAT_DBUF, then VARTAB := the
+; program's end (DE) and ms_binl's exit.
 hd_last:        ld      hl,(FREAD_LEFT)
                 ld      a,h
                 or      l
@@ -525,8 +492,28 @@ hd_last:        ld      hl,(FREAD_LEFT)
                 ld      hl,FAT_DBUF
                 ld      bc,(FREAD_LEFT)
                 ldir
-hd_end:         ld      (CLPTR),de          ; END, for main's walk
-                jp      hdl_ok
+hd_end:         ld      (VARTAB),de         ; the program's end
+                ld      a,(FILNAM)          ; BASIC's run flag: $FF for LOAD ,R
+                inc     a
+                ld      b,$8A               ; LOAD ,R: RUN
+                jr      z,hd_line
+                ld      b,$92               ; LOAD: CLEAR
+; hd_line -- the file closed, then BASIC runs `:RUN` or `:CLEAR` (token B) as a direct-mode line. Both clear
+; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
+; reference's LOAD ,R keeps other open files open, which RUN does not.)
+hd_line:
+                call    ms_close            ; A = 0, HL = 0
+                dec     hl                  ; $FFFF: direct mode
+                ld      (CURLIN),hl
+                ld      h,b
+                ld      l,':'
+                ld      (BUF),hl
+                ld      l,a
+                ld      h,a
+                ld      (BUF+2),a           ; the statement's end
+                ld      (BUF+3),hl          ; and a zero link: no line follows
+                ld      hl,BUF
+                jp      fb_stmt_end
 ; br6_tmpl: CALSLT for a page-1 / page-2 target with page 0 left as the caller's RAM, so a DOS
 ; program's buffer below $4000 is not the BIOS while the callee writes it (GETDPB's DPB; the CF-3300
 ; runs the callee this way). Page 3 cannot switch itself, so the slot work goes through BR_ENASLT

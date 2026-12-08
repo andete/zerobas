@@ -23,7 +23,6 @@
 ; derived from the random record (dwr_secidx).
 ; Evidence: scratchpad/AE_bfiles_fcb.out, scratchpad/s10b_wip_measure.out.
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
-DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
 ; Interrupts are on at entry (`ei`). The driver restores the caller's state around each sector op,
 ; so the keyboard is scanned between sector ops. Safe: the ISR is page 0's, and htimi_guard skips
 ; the timer work while page 1 is not BASIC.
@@ -87,14 +86,6 @@ dbk_have:
                 pop     de
                 ret
 
-; dout_open -- the FCB both OPENs build in the live channel's row: drive 0, the name, +12.. zero, RS
-; = 1, the block linked to the FCB with position 0, then the disk mounted. IX = the row; CF = the
-; mount failed.
-dout_open:
-                call    dout_live           ; IX = the row
-                call    dop_fill            ; drive, name, +12.. zero, RS = 1
-                call    dop_link            ; the block linked to the FCB, position 0
-                jp      fat_mount
 ; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and the
 ; position (+6) := 0. IX = the FCB. Also SAVE ,A's channel #0 (hk_asav). Clobbers A, DE, HL.
 dop_link:
@@ -107,35 +98,7 @@ dop_link:
                 ld      (hl), 0             ; position 0
                 ret
 
-; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located
-; (FWR_DIRSEC/FWR_DIROFF) into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
-dout_dirpos:
-                call    dir_index_fwr
-                ld      (ix+25), a
-                ret
 
-; hk_fmake -- OPEN FOR OUTPUT (H_FOPEN, FOPEN_SEL_MAKE). FCH_ACTIVE = the channel being opened;
-; DISK_FCB_NAME = the parsed 8.3 name. Creates (or truncates) the file through fat_dir_create.
-; Status 0 = open; otherwise the code is pending in DISKOP_ERR.
-hk_fmake:
-                ei
-                call    dsk_chan_ok         ; #7+: Bad file number (SAVE ,A's channel 0 passes)
-                ld      a, (FCH_ACTIVE)
-                or      a
-                jr      z, hk_asav          ; no channel: SAVE"name",A (below)
-                call    dout_open
-                jp      c, hfm_fail
-hfm_create:                                 ; (hk_frnd's create joins here)
-                push    ix
-                pop     hl
-                inc     hl
-                call    fat_dir_create      ; HL = the 8.3 name; make or truncate
-                jp      c, hfm_fail
-hfm_ok:
-                call    dout_dirpos         ; LOF / LOC are read from the FCB (din_lofloc)
-hfm_zero:                                   ; (hk_asav ends here)
-                xor     a
-                jp      hdl_answer          ; status 0, selector disarmed, claimed
 
 ; hkf_pat -- FILES's pattern, or NONE. A pattern holding only blanks and an optional `A:` / `B:`
 ; lists the whole disk on the CF-3300 (`FILES " "`, `"A:"`, `"a:"`, `"A: "`), where the shared name
@@ -194,253 +157,10 @@ df_first:
                 ret     z                   ; already at the start of a row
                 jp      df_crlf             ; mid-row -> a new line first
 
-; hk_asav -- SAVE"name",A's create. It arrives as an OPEN FOR OUTPUT (FOPEN_SEL_MAKE) with no
-; channel live (OPEN always claims its channel first), so FCH_ACTIVE = 0 at hk_fmake is SAVE ,A and
-; nothing else. The listing streams through H_CHOUT and ends at H_CHCLOSE, whose no-channel arms
-; write it as channel #0. The hook table enters through hk_chout_e / hk_chclose_e; a live channel
-; goes on into the unchanged bodies.
-hk_asav:
-                call    fat_io_create       ; mount, make or truncate, reset the cursor
-                jr      c, hfm_fail         ; status 1, the code pending
-                call    f0_fill             ; FCB #0, as the CF-3300
-                call    a0_ix               ; the listing is channel #0's
-                call    dop_link            ; block #0 linked to FCB #0, position 0, as the CF-3300
-                                            ; the FAT is written once, at the end (hcc_entry)
-                jr      hfm_zero            ; status 0, selector disarmed, claimed
-hk_chout_e:
-                push    af
-                ld      a, (FCH_ACTIVE)
-                or      a
-                jr      z, hco_asav         ; no channel: SAVE ,A's listing
-                pop     af
-                                            ; a channel: its 256 B record writer
-; hk_chout -- PRINT# to an OUTPUT channel (H_CHOUT): A = the byte.
-hk_chout:
-                ei
-                push    af
-                call    dout_live
-                pop     af
-                call    dout_put
-                scf                         ; claimed
-                ret
-hco_asav:
-                pop     af
-                ei                          ; as hk_chout's own entry
-                or      a
-                jr      nz, hco_byte        ; one byte
-                ; A = 0 is print_dbwin handing over a whole 0-terminated window at HL (a listing
-                ; never carries a $00). Each byte takes the one-byte path below; a 66 or a DSKIO
-                ; fault raises from inside it and the unwind discards the frame.
-hco_blk:
-                ld      a, (hl)
-                or      a
-                jr      z, hco_tail         ; NC: the window drained, claimed
-                inc     hl
-                push    hl
-                call    hco_byte            ; returns only on success (CY, claimed)
-                pop     hl
-                jr      hco_blk
-hco_byte:
-                ; the byte goes into channel #0's record: block #0, written 256 B at a time by
-                ; dout_write at FCB #0's random record, the OUTPUT channel's own writer, as the
-                ; CF-3300 writes SAVE ,A (measured). A failed record write raises from dout_write
-                ; (never returns); its disk-full stamp is dwr_fail's.
-                ; Evidence: scratchpad/AE_bfiles_kind3.out.
-                push    af
-                call    a0_ix
-                pop     af
-                call    dout_put
-                or      a                   ; NC: stored (claimed below)
-hco_tail:
-                jp      c, dwr_raise        ; 66 (full) or a DSKIO code, pending
-                scf                         ; claimed
-                ret
-; SAVE ,A's end: the partial sector, then the directory entry (size, first cluster). The Ctrl-Z is
-; the listing's last byte, written by the caller.
-hk_chclose_e:
-                ld      b, a                ; the caller's mode (A = FCH_MODE: 1, 3 or 4)
-                ld      a, (FCH_ACTIVE)
-                or      a
-                jp      nz, hk_chclose      ; a channel: Ctrl-Z, record, entry
-                ei
-                ; channel #0's close: the partial last record (dout_write), then the entry from FCB
-                ; #0, then the FAT (hcc_entry -> fat_dir_update -> img_flush), the CF-3300's order
-                call    a0_ix
-                call    dout_part           ; the partial record; raises on a failure (dwr_fail)
-                call    hcc_entry           ; the entry (first cluster, size, the date), then the FAT;
-                jr      hco_tail            ; CF: a write failed, its code pending
-
-; hk_fapp -- OPEN FOR APPEND (H_FOPEN, FOPEN_SEL_APND). A missing file is refused (File not found).
-; The FCB resumes at the last whole record: random record = the size rounded down to 256, and that
-; record's bytes are re-loaded into the block. A size that is a whole number of records re-loads the
-; last record entire at position 0, its offset one record back, so the next bytes overwrite it from
-; its start: 256 B + APPEND "X" is 256 B, "X" CR LF ^Z over its first four, as on the CF-3300
-; (measured). A trailing Ctrl-Z is stepped back onto, so the next byte overwrites it:
-; "first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a" (CF-3300). The size field keeps the
-; file's size (LOF); the random record is LOC: 6 and 0 after OPEN FOR APPEND on a 6 B file, as on
-; the CF-3300.
-; Evidence: scratchpad/AE_bfiles_u2.out.
-hk_fapp:
-                call    hk_openfind         ; FAT_FIRSTCLUS / FAT_FILESIZE / the entry
-                jr      nc, hfa_found
-hfa_nf:                                     ; hk_finp's refusal too (disk/fat.asm)
-                ld      a, 53               ; not found: refused, `File not found`
-                ld      (DISKOP_ERR), a
-hfm_fail:
-                xor     a
-                ld      (FOPEN_SEL), a      ; disarm, as hdl_answer does
-                inc     a
-                jp      hk_claim_status     ; status 1, the code pending
-hfa_found:
-                call    set_first           ; the row's first cluster
-                ld      hl, (FAT_FILESIZE)
-                ld      (ix+16), l
-                ld      (ix+17), h          ; the size (a 64 KB file at most)
-                ld      a, h
-                or      l
-                jp      z, hfm_ok           ; empty: nothing to resume (jp: out of jr range)
-                ld      b, l                ; B = bytes into the last record
-                ld      l, 0
-                ld      a, b
-                or      a
-                jr      nz, hfa_rr
-                dec     h                   ; a whole last record: re-load it all
-hfa_rr:
-                call      set_rr          ; the random record: that record's start
-                push    bc                  ; [B = the count, 0 = 256]
-                ld      a, h
-                srl     a                   ; A = the record's sector in the file
-                ld      c, 0                ; C = its cluster's index in the chain
-                ld      hl, FAT_SECPERCLUS
-hfa_div:
-                cp      (hl)
-                jr      c, hfa_divd
-                sub     (hl)
-                inc     c
-                jr      hfa_div
-hfa_divd:
-                ld      (ix+30), c          ; the cluster's index in the chain (+30)
-                ld      (ix+31), 0
-                ld      (FWR_SECIDX), a
-                ld      hl, (FAT_FIRSTCLUS) ; = the row's DOUT_FIRST (set_first above)
-                ld      b, c                ; C clusters on (C <= 127: inc b cannot wrap)
-                inc     b
-                jr      hfa_wn
-hfa_walk:
-                call    fat_next_cluster    ; HL = the next cluster (BC kept)
-hfa_wn:
-                djnz    hfa_walk
-hfa_clus:
-                call    set_c28
-                ld      (FWR_CLUS), hl
-                call    dout_secread        ; FAT_DBUF = the record's sector
-                pop     bc
-                jr      c, hfm_fail
-                ld      hl, FAT_DBUF
-                bit     0, (ix+34)          ; the sector's second half?
-                jr      z, hfa_src
-                inc     h
-hfa_src:
-                push    hl
-                call    rnd_rec             ; dout_pos +3
-                ex      de, hl              ; DE = the record
-                pop     hl                  ; HL = its bytes on disk
-                ld      c, b
-                ld      b, 0
-                dec     c                   ; BC = B, or 256
-                inc     bc                  ; for B = 0 (C $FF + 1 carries into B)
-                push    bc
-                ldir
-                pop     bc
-                dec     de
-                ld      a, (de)             ; the last byte
-                cp      $1A
-                jr      nz, hfa_pos
-                dec     bc                  ; a Ctrl-Z: the next byte goes ON it
-hfa_pos:
-                call    dout_pos
-                ld      (hl), c             ; the position in the record (0 for a whole one)
-                jp      hfm_ok
 
 
-; dout_put -- store A in the record at the position; write the record when it is full. The
-; position has already wrapped to 0 when that write runs, so a full record whose write fails is
-; dropped and the next PRINT# starts a fresh one, as the CF-3300. IX = the row. Raises on a failed
-; write (never returns then).
-dout_put:
-                push    af
-                call    dout_pos
-                ld      e, (hl)             ; E = the position
-                inc     (hl)                ; Z iff the record is now full
-                pop     bc                  ; B = the byte
-                push    af                  ; [the full flag]
-                ld      d, 0
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL = the record
-                add     hl, de
-                ld      (hl), b
-                pop     af
-                ret     nz
-                ld      hl, 256             ; falls into dout_write
 
-; dout_write -- write the record, all 256 B of it, as the CF-3300 writes its record buffer; HL
-; (1..256) is its fill, what the random record advances by. The record sits at the random record
-; (FCB +33, a byte offset: RS = 1), a whole number of records, so it is one half of a 512 B sector:
-; the first half when its bit 8 is 0. The write cursor (DOUT_CLUS/FIRST/SECIDX) goes into FWR_* for
-; fat_flush_data_sector, which allocates and links a cluster when one is needed and writes FAT_DBUF;
-; a second half re-reads its sector first. On success: random record += HL, size := max(size, random
-; record) -- the CF-3300's LOF, which H_CHIN op 6 reads from here; out A = 0, CF = 0. On failure
-; raise what is pending -- 66 from fac_full, or a DSKIO code -- through disk_error, the row as it
-; was. IX = the row (kept).
-dout_write:
-                push    hl                  ; [the count]
-                ld      l, (ix+DOUT_CLUS)
-                ld      h, (ix+DOUT_CLUS+1)
-                ld      (FWR_CLUS), hl
-                call    ix_fwr_first
-                call    dwr_secidx          ; A = the sector in the cluster, from the random record
-                ld      (FWR_SECIDX), a
-                ld      de, FAT_DBUF
-                bit     0, (ix+34)          ; offset bit 8: the sector's second half?
-                jr      z, dwr_copy
-                call    dout_secread        ; its first half, as written
-                jr      c, dwr_fail
-                ld      de, FAT_DBUF+256
-dwr_copy:
-                call    rnd_rec             ; HL = the record (dout_pos +3)
-                ; the whole 256 B record goes to the sector, whatever its fill: the CF-3300 writes
-                ; its record buffer entire (APPEND to an exact 256 multiple keeps the reloaded bytes
-                ; past the new ones); the count (still on the stack) moves the random record and the
-                ; size only
-                ld      bc, 256
-                ldir
-                ld      hl, -FAT_DBUF
-                add     hl, de              ; 256, or 512 with the first half (DE = FAT_DBUF(+256) + 256)
-                ld      (FWR_BUFLEN), hl
-                call    fat_flush_data_sector
-                pop     bc                  ; BC = the count
-                jr      c, dwr_fail
-dwr_keep:
-                ld      hl, (FWR_CLUS)
-                ld      e, (ix+DOUT_CLUS)
-                ld      d, (ix+DOUT_CLUS+1)
-                ld      a, d
-                or      e
-                jr      z, dk_clus          ; the first cluster: its index stays 0 (CF = 0 from the or e)
-                sbc     hl, de
-                add     hl, de
-                jr      z, dk_clus          ; the same cluster
-                inc     (ix+30)             ; a new one: its index moves on (+30)
-                jr      nz, dk_clus
-                inc     (ix+31)
-dk_clus:
-                call    set_c28
-                ld      hl, (FWR_FIRST)
-                call    set_hl_first
-                call    get_rr
-                add     hl, bc
-                call      set_rr          ; the random record (64 KB max: the size's high word stays 0)
+
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: HL = the new size)
                 ld      e, (ix+16)
                 ld      d, (ix+17)
@@ -481,128 +201,7 @@ cs_mul:
                 add     hl, de
                 ex      de, hl
                 ret
-dwr_fail:
-                ; A failing CLOSE is recognised by the CF-3300's own mark, not by a flag of ours:
-                ; hk_chclose sets the block's +0 mode to 4 (random) before its writes, so +0 = 4
-                ; while FCH_MODES is not yet 4 is that close (a random channel's own failure has
-                ; both = 4 and only raises; a PRINT#'s has +0 = 2). FCH_MODES then becomes 4 too, so
-                ; the NEXT CLOSE is a random-mode close, the entry only: it succeeds on a full disk
-                ; and fails again on a write-protected one (the CF-3300's two measured faces).
-                ; A failing CLOSE commits nothing: the allocator only dirties the FAT image, so the
-                ; disk's FAT has none of this chain unless an operation in between wrote the image
-                ; back (the entry stays 0/0). The release below is in the image, and the next write-
-                ; back (this channel's random-mode CLOSE: hcc_entry) writes it. No write-back here:
-                ; this close writes no entry, so entry and disk FAT cannot disagree. A PRINT#
-                ; failure keeps the chain: the channel is still open, and a later CLOSE retries. The
-                ; pending code (66 / a DSKIO one) is held across the freeing, whose successful reads
-                ; clear DISKOP_ERR.
-                ; Channel #0 (SAVE ,A) on a full disk keeps what is already on it: the CF-3300
-                ; stamps the file with the records that fit (measured). The entry comes from FCB #0,
-                ; whose size is the records written. Only for 66; an I/O fault leaves the entry.
-                ; hcc_entry's own failure changes the code: no loop.
-                ; Evidence: scratchpad/savefull_run.out.
-                ld      a, (FCH_ACTIVE)
-                or      a
-                jr      nz, dwf_ch
-                ld      a, (DISKOP_ERR)
-                cp      66
-                jr      nz, dwr_raise
-                call    hcc_entry           ; its successful DSKIO cleared the code
-                ld      a, 66
-                jr      dwr_seterr
-dwf_ch:
-                call    dout_blk
-                ld      a, (hl)
-                cp      4
-                jr      nz, dwr_raise       ; not a closing channel (a PRINT#'s failure keeps the chain)
-                ld      a, (FCH_ACTIVE)
-                add     a, low FCH_MODES    ; FCH_MODES[0..15] share a page
-                ld      l, a
-                ld      h, high FCH_MODES
-                ld      a, (hl)
-                cp      4
-                jr      z, dwr_raise        ; a random channel's own close: raise only
-                ld      (hl), 4             ; the channel is random now, as the CF-3300's
-                ld      a, (DISKOP_ERR)
-                push    af
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                call    fat_free_chain      ; (its own I/O failure: nothing more to do)
-                xor     a
-                ld      (ix+DOUT_FIRST), a
-                ld      (ix+DOUT_FIRST+1), a
-                ld      (ix+DOUT_CLUS), a
-                ld      (ix+DOUT_CLUS+1), a
-                pop     af
-dwr_seterr:
-                ld      (DISKOP_ERR), a
-dwr_raise:
-                ld      ix, disk_error
-                ; the code is in DISKOP_ERR, so disk_error raises: an unwind (raise_error), never a
-                ; return
-                ; z80flow: abort unwind
-                jp      calbak              ; raises; does not return
 
-; hk_chclose -- CLOSE of a disk channel (H_CHCLOSE), B = its mode. OUTPUT / APPEND: Ctrl-Z, the last
-; record, the directory entry; random: the entry only; INPUT: nothing. A failing OUTPUT / APPEND
-; close leaves the channel OPEN in random mode, as the CF-3300 does (its block +0 goes 2 -> 4): a
-; re-OPEN is 54 and the NEXT CLOSE is a random close, the entry only -- it frees the channel on a
-; full disk and fails again on a write-protected one.
-hk_chclose:
-                ei
-                call    dout_live
-                ld      a, b
-                cp      4
-                jr      z, hcc_stamp        ; random: the entry only, once;
-                                            ; a failure raises through dwr_fail, the channel still open
-                dec     a
-                jr      z, hcc_done         ; INPUT (1): nothing to write, as on the CF-3300; the caller frees the row
-                call    dout_blk
-                ld      (hl), 4             ; the failing-close mark (as the CF-3300), set before the writes; dwr_fail reads it
-                ld      a, $1A              ; CP/M text EOF, as the CF-3300's CLOSE
-                call    dout_put
-                call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
-hcc_stamp:
-                call    hcc_entry           ; the directory entry, once
-                ; Evidence: scratchpad/jr_mapper_disk.py.
-                jr      c, dwr_fail
-hcc_done:
-                call    dout_blk
-                ld      (hl), 0             ; a CLOSE that succeeds leaves the block's +0 mode 00, as the CF-3300
-                scf                         ; claimed; main frees the channel
-                ret
-; dout_part -- the FCB at IX's partial last record, if any, to the disk (dout_write; a failure
-; raises through dwr_fail, an unwind -- the extra return address is dropped with the rest). Shared
-; by hk_chclose_e and hk_chclose.
-dout_part:
-                call    dout_pos
-                ld      a, (hl)
-                or      a
-                ret     z                   ; the record ended exactly: nothing partial
-                ld      l, a
-                ld      h, 0
-                jp      dout_write
-; hcc_entry -- the directory entry of the file the FCB at IX holds, once: +25 the root index
-; (dout_dirpos) -> FWR_DIRSEC / DIROFF, +26 the first cluster -> FWR_FIRST, then the size (+16..19)
-; and fat_dir_update (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF =
-; a failed write, A $FF. Also SAVE ,A's close and its disk-full stamp.
-hcc_entry:
-                call    root_pos_ix
-                ld      (FWR_DIRSEC), de
-                ld      (FWR_DIROFF), hl
-                call    ix_fwr_first
-                push    ix
-                pop     hl
-; close_size_upd -- HL = the channel (the size at +16..19 as in an FCB): out CF = fat_dir_update
-; failed (A = $FF), else A = $00. The size comes from the FCB: a WRRND / WRBLK past the end grows
-; +16..19, never BDOS_WRBYTES.
-close_size_upd:
-                ld      de, 16
-                add     hl, de
-                call    to_wrbytes
-                call    fat_dir_update      ; write true size + first cluster
-                sbc     a, a                ; A = $00 success / $FF failure
-                ret                         ; CF as fat_dir_update left it
 
 ; wrblk_fcbstate -- WRBLK's per-call state from the FCB instead of a mount and a find. The geometry
 ; is mounted only when mnt_if says so (never read, or drive A's image invalidated since: img_inval);
@@ -619,15 +218,6 @@ wrblk_fcbstate:
                 ld      (BDOS_DIRSEC), de
                 ld      (BDOS_DIROFF), hl
                 or      a                   ; CF clear
-                ret
-; root_pos -- A = a root entry's index -> DE = its sector (FAT_FIRSTROOT + index / 16), HL = its
-; offset in that sector ((index mod 16) x 32). Clobbers A.
-; root_pos_ix -- A := the FCB row's +25 (its root index), then root_pos. ix_fwr_first -- FWR_FIRST
-; := the row's DOUT_FIRST (HL = it).
-ix_fwr_first:
-                ld      l, (ix+DOUT_FIRST)
-                ld      h, (ix+DOUT_FIRST+1)
-                ld      (FWR_FIRST), hl
                 ret
 root_pos_ix:
                 ld      a, (ix+25)
@@ -662,5 +252,174 @@ dta_chunk:
                 ld      hl, (BDOS_DTA)      ; HL = the caller's bytes
                 jp      P1_BLIT             ; LDIR with page 1 = RAM; HL / DE past, BC = 0
 
+; ms_nulo -- H.NULO, an open: HL = the block, A = the device, E = the mode, FILNAM = the name. Mode 1
+; (OPEN FOR INPUT, LOAD, MERGE): the file found and read one byte ahead into the block's FCB row, the block
+; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device), PTRFIL := the
+; block. Back to BASIC: B = the byte read ahead, DE = the length, HL = the word BASIC pushed (its text).
+; The other modes are not taken yet: a plain return leaves them to BASIC.
+ms_nulo:
+                dec     e
+                jr      z,msn_in
+                inc     e
+                ret
+msn_in:
+                ei
+                ld      (PTRFIL),hl
+                ld      (hl),1              ; +0: the mode
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      (hl),a              ; +4: the device
+                call    dc_ok               ; only this open's failure is pending
+                ld      hl,FILNAM
+                ld      de,DISK_FCB_NAME
+                call    ldir_11
+                ld      hl,(PTRFIL)
+                call    ms_row              ; IX = the block's FCB row
+                call    dop_fill            ; drive, name, +12.. zero, RS = 1
+                call    dop_link            ; +1/+2 := the FCB, +6 := 0
+                call    fat_mount
+                ld      a,(DISKOP_ERR)
+                jp      c,hk_err_exit
+                call    ff_name
+                ld      a,53                ; File not found
+                jp      c,hk_err_exit
+                call    din_open            ; +3 := the first byte
+                call    din_held
+                ld      b,(hl)
+                ld      a,b
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl                  ; +7
+                inc     a                   ; a tokenised file's $FF marker:
+                jr      nz,msn_txt
+                ld      (hl),$80            ; +7 := $80, which sends BASIC's LOAD to H.BINL
+msn_txt:
+                ld      de,(FAT_FILESIZE)
+                ld      iy,6
+                jr      ch_drophl
 
+; ms_inds -- H.INDS: HL = the block. A = its next byte, CF clear; at the end (or a Ctrl-Z, which stays)
+; A = $1A with CF set. BC, DE, HL go back as BASIC pushed them.
+ms_inds:
+                ei                          ; a refill is sector I/O
+                call    ms_row
+                call    din_peek
+                call    nc,din_take
+                jr      nc,msi_out
+                ld      a,$1A
+                scf
+msi_out:
+                ld      iy,8
+                jr      ch_dropall
 
+; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. Out: the block free (+0 := 0), PTRFIL := 0, A = 0,
+; HL = the word BASIC pushed.
+ms_ntfl:
+                call    ms_close
+                ld      iy,6
+                jr      ch_drophl
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
+                ret
+
+; ms_row -- IX = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
+; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE, HL.
+ms_row:
+                ex      de,hl
+                ld      hl,(FILTAB)
+                ld      b,0
+msr_lp:
+                ld      a,(hl)
+                inc     hl
+                cp      e
+                ld      a,(hl)
+                inc     hl
+                jr      nz,msr_nx
+                cp      d
+                jr      z,msr_have
+msr_nx:
+                inc     b
+                jr      msr_lp
+msr_have:
+                ld      a,b
+                or      a
+                jp      z,a0_ix
+                jp      dout_ix
+
+; ch_dropall / ch_drophl -- ch_drop, with BC, DE and HL (ch_dropall) or HL alone (ch_drophl) := the
+; words BASIC pushed under the ones IY drops past: the registers its own code for the device would have
+; popped. AF goes back as it is.
+ch_dropall:
+                call    chd_top
+                ld      c,(ix-6)
+                ld      b,(ix-5)
+                ld      e,(ix-4)
+                ld      d,(ix-3)
+                jr      chd_hl
+ch_drophl:
+                call    chd_top
+chd_hl:
+                ld      l,(ix-2)
+                ld      h,(ix-1)
+                jr      ch_drop
+; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
+chd_top:
+                push    af
+                push    de
+                ld      ix,6                ; DE, AF, our return
+                add     ix,sp               ; the SP ch_drop is entered with
+                push    iy
+                pop     de
+                add     ix,de
+                ld      e,6                 ; the frame: 3 words (D = 0: IY < 256)
+                ld      a,(HOOK_SLOT)
+                rla                         ; CF = this ROM's slot is expanded
+                jr      nc,cht_n
+                ld      e,14                ; 7 words
+cht_n:
+                add     ix,de
+                pop     de
+                pop     af
+                ret
+
+; ch_drop -- a channel hook's return: IY = the bytes of BASIC's stack to drop under the inter-slot
+; call's frame (3 words, 7 when this ROM's slot is expanded): BASIC's return word and the registers it
+; pushed before the call, so the hook cell's `ret` lands on BASIC's next return. AF, BC, DE and HL reach
+; BASIC as they are (BC, DE, HL wait in the alternate set). The frame slides up over the dropped bytes, so
+; the call still returns through it.
+; The drops and which pushed word each register is: disk/docs/disk-basic-hooks.md, "How a channel handler
+; returns".
+; Evidence: scratchpad/AE_chanret_ref.out.
+ch_drop:
+                exx
+                push    af
+                ld      bc,2+6              ; AF + the frame
+                ld      a,(HOOK_SLOT)
+                rla                         ; CF = this ROM's slot is expanded
+                jr      nc,chd_n
+                ld      c,2+14
+chd_n:
+                ld      hl,-1
+                add     hl,sp
+                add     hl,bc               ; HL = the top byte to move
+                push    iy
+                pop     de
+                ex      de,hl
+                add     hl,de
+                ex      de,hl               ; DE = that byte's new place, IY bytes higher
+                lddr                        ; DE ends one below the new SP
+                ex      de,hl
+                inc     hl
+                ld      sp,hl
+                pop     af
+                exx
+                ret

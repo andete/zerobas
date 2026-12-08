@@ -282,45 +282,97 @@ disk_banner:
                 db      "ZB Disk BASIC 1.0"  ; both hosts print it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
-; --- hk_mkfloat: MKS$/MKD$'s conversion, run in the disk ROM -----------------
-; (disk/docs/disk-code-home.md §2: how disk code reaches main)
-;
-; This is a page-1 ROM: while it is mapped at $4000-$7FFF, page 0 still holds slot 0, so main's low region is callable
-; by absolute address. The addresses come from disk/basic-resident-abi.inc, generated per build from
-; build/basic-reloc.sym (`make diskrom-abi-check`).
-;
-; Everything crosses in RAM, not in registers: CALSLT is documented to affect most of them, so the width arrives in
-; STRSCR, the value in FAC/FACTYP, and the result goes back into STRSCR.
-;   in   STRSCR = the width (4 or 8); FAC/FACTYP = the evaluated argument
-;   out  STRSCR+1.. = the packed bytes; CF set (handled)
-hk_mkfloat:
-                ; The widen is here: main stores DE at STRSCR+1 unconditionally, so an integer argument crosses in RAM (CALSLT does not
-                ; preserve DE): reload it, dispatch on FACTYP as widen_rhs_operand does (not callable: its factyp_is2 is page 1) and widen
-                ; into ARGA with the low-region bodies. For a float argument DE is junk and widen_fac_to ignores it.
-                ld      de, (STRSCR+1)
-                ld      hl, ARGA
-                ld      a, (FACTYP)
-                cp      2
-                jr      nz, hkm_wfac
-                call    widen_int_to
-                jr      hkm_wide
-hkm_wfac:
-                call    widen_fac_to
-hkm_wide:
-                ld      a, (STRSCR)
-                cp      4
-                jr      nz, hkm_dbl
-                call    round_single_and_pack   ; 6-digit half-up round -> single
-                jr      hkm_copy
-hkm_dbl:
-                call    round_and_finalize      ; exact widen -> double
-hkm_copy:
-                ld      a, (STRSCR)
-                ld      c, a
-                ld      b, 0
-                ld      hl, FAC
-                ld      de, STRSCR + 1
-                jp      hkcv_ldir           ; ldir / scf / ret (hkcv_float's tail)
+; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
+; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
+; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
+; Evidence: scratchpad/AE_fbmkd_acc.out (row mks).
+ms_mks:
+                call    $2FB2               ; FRCSNG
+                ld      c,4
+                jr      ms_mkstr
+ms_mkd:
+                ld      a,(FACTYP)
+                cp      8
+                ld      c,a                 ; 8: already a double
+                jr      z,ms_mkstr
+                call    $2FB2               ; FRCSNG
+                ld      hl,0
+                ld      (FAC+4),hl
+                ld      (FAC+6),hl
+                ld      c,8
+; ms_mkstr -- a string function's result from the C bytes at DAC (C = 2, 4 or 8), with BASIC's published cells:
+; FRETOP -= C and the bytes there, a descriptor (length, address) at (TEMPPT), TEMPPT += 3, DAC+2 := it, VALTYP 3.
+; When FRETOP - C would pass STKTOP, BASIC collects first: FRMEVL on a tokenised FRE("") built on the stack (no
+; collector is published); still short, Out of string space. The bytes wait on the stack meanwhile, because
+; FRMEVL overwrites DAC. disk/docs/disk-basic-hooks.md, "A string result".
+; Evidence: scratchpad/AE_fbmki_str.out, scratchpad/AE_fbmki_gc.out.
+ms_mkstr:
+                ld      b,0
+                ld      hl,-8
+                add     hl,sp
+                ld      sp,hl
+                ex      de,hl               ; DE = 8 bytes on the stack
+                ld      hl,FAC
+                push    bc
+                ldir
+                pop     bc
+                call    mks_room
+                jr      nc,mks_fit
+                push    bc
+                ld      hl,$0000            ; FF 8F 28 22 22 29 00: FRE("")
+                push    hl
+                ld      hl,$2922
+                push    hl
+                ld      hl,$2228
+                push    hl
+                ld      hl,$8FFF
+                push    hl
+                ld      hl,0
+                add     hl,sp
+                ld      ix,$4C64            ; FRMEVL
+                call    CALBAS
+                ld      hl,8
+                add     hl,sp
+                ld      sp,hl
+                pop     bc
+                call    mks_room
+                ld      a,14                ; Out of string space
+                jp      c,hk_err_exit
+mks_fit:
+                ld      (FRETOP),hl
+                ex      de,hl               ; DE = the body's place
+                ld      hl,0
+                add     hl,sp               ; the bytes
+                push    bc
+                push    de
+                ldir
+                pop     de
+                pop     bc
+                ld      hl,(TEMPPT)
+                ld      (FAC+2),hl          ; DAC+2 := the descriptor
+                ld      (hl),c
+                inc     hl
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                ld      (TEMPPT),hl
+                ld      a,3
+                ld      (FACTYP),a
+                ld      hl,8
+                add     hl,sp
+                ld      sp,hl
+                jp      hk_fn_exit
+; mks_room -- HL = FRETOP - BC; CF = that is below STKTOP. Clobbers DE.
+mks_room:
+                ld      hl,(FRETOP)
+                or      a
+                sbc     hl,bc
+                push    hl
+                ld      de,(STKTOP)
+                sbc     hl,de
+                pop     hl
+                ret
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
 ; disk/docs/disk-code-home.md §2 for the hook, §3 for the slice.
@@ -379,42 +431,42 @@ hk_dskf:
                 ld      (FACTYP), a         ; VALTYP 2
                 jp      hk_fn_exit
 
-; --- hk_cv: CVI/CVS/CVD's conversion, run in the disk ROM ------------------
-; disk/docs/disk-code-home.md §3 places these three in the disk ROM; §2 is the route to main hk_mkfloat above follows.
-; MKS$/MKD$ emit exactly what the variable store holds (docs/spec-basic-faczero.md §0, byte-identical on all three
-; machines), so the packed bytes are the value and the inverse is a copy, not an algorithm. This inverts hk_mkfloat; it
-; lives here so that a foreign disk ROM that claims H_CVI and computes the answer does not have it overwritten by
-; main's conversion after the call returns.
-;
-; Everything crosses in RAM, not in registers, as in hk_mkfloat (CALSLT is documented to affect most of them).
-;   in   FACTYP = the width, 2 / 4 / 8 -- the width is the FACTYP code, so one cell carries the argument in and the
-;                 answer's type out
-;        STRPTR = the evaluator's descriptor pointer, length-checked main-side (that check stays there: it must fire
-;                 before the descriptor becomes a body pointer)
-;   out  width 2:   FAC = the two bytes, FACTYP = 2
-;        width 4/8: FAC = the packed value, FACTYP unchanged (= the width)
-;        CF set (handled) in both arms
-; Nothing crosses through STRSCR: MKI$/MKS$/MKD$ stage their result there, so `CVI(MKI$(258))` hands this routine a
-; string whose body is STRSCR+1, and marshalling a pointer there would overwrite the value being converted. So the deref
-; happens here: `pu_deref_body` is in main's low region, which stays mapped while this ROM is, so it is reached
-; by absolute address.
-hk_cv:
-                ld      a,(FACTYP)          ; the width
-                ld      c,a
-                ld      b,0                 ; BC = the byte count for the ldir
-                ld      hl,(STRPTR)         ; the descriptor...
-                call    pu_deref_body       ; ...and its body (low region)
-                ld      a,c                 ; reload: the call clobbers A
-                cp      2
-                jp      nz,hkcv_float       ; out of jr reach
-                ld      e,(hl)              ; low byte
+; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD: the string argument's first 2 / 4 / 8 bytes as an integer /
+; single / double. The argument comes as a descriptor at DAC+2 (VALTYP 3, measured); FRESTR ($67D0) frees the
+; temporary and gives the descriptor. Shorter than the width: Illegal function call.
+; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/AE_fbcvi_frestr.out.
+ms_cvi:
+                ld      c,2
+                jr      ms_cv
+ms_cvs:
+                ld      c,4
+                jr      ms_cv
+ms_cvd:
+                ld      c,8
+ms_cv:
+                push    bc
+                ld      ix,$67D0            ; FRESTR: HL = the descriptor
+                call    CALBAS
+                pop     bc
+                ld      a,(hl)              ; the length
+                cp      c
+                ld      a,5                 ; Illegal function call
+                jp      c,hk_err_exit
                 inc     hl
-                ld      d,(hl)              ; high byte -- DE = the int (LE)
-                ld      (FAC),de
-                ld      a,2                 ; CVI returns an int; a float nested in
-                ld      (FACTYP),a          ; the string arg must not stick
-                scf
-                ret
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; HL = the bytes
+                ld      de,FAC
+                ld      a,c
+                cp      2
+                jr      nz,mcv_copy
+                ld      e,low (FAC+2)       ; an integer goes to DAC+2
+mcv_copy:
+                ld      b,0
+                ldir
+                ld      (FACTYP),a
+                jp      hk_fn_exit
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
 ; Table-driven (hook_tab below). disk/docs/disk-code-home.md §2. Clobbers A, BC, DE, HL.
@@ -594,12 +646,12 @@ hookrow         MACRO   cell, handler
                 ENDM
 hook_tab:
                 hookrow H_DSKF, hk_dskf
-                hookrow H_MKI,  hk_mki       ; DE crosses in STRSCR+1
-                hookrow H_MKS,  hk_mkfloat
-                hookrow H_MKD,  hk_mkfloat
-                hookrow H_CVI,  hk_cv        ; the conversion is done here, so a claiming
-                hookrow H_CVS,  hk_cv        ; ROM's answer is not overwritten
-                hookrow H_CVD,  hk_cv
+                hookrow H_MKI,  ms_mki
+                hookrow H_MKS,  ms_mks
+                hookrow H_MKD,  ms_mkd
+                hookrow H_CVI,  ms_cvi
+                hookrow H_CVS,  ms_cvs
+                hookrow H_CVD,  ms_cvd
                 hookrow H_NAME, hk_name
                 hookrow H_KILL, hk_kill
                 hookrow H_FILE, hk_files     ; FILES and LFILES
@@ -612,16 +664,14 @@ hook_tab:
                 hookrow H_ERRP, hk_errp      ; the texts of the disk error codes
                 hookrow H_FORM, hk_format_gate ; CALL FORMAT's menu and dispatch
                 hookrow H_SYST, hk_system    ; CALL SYSTEM
-                hookrow H_CHOUT, hk_chout_e  ; a byte to an OUTPUT channel (PRINT#, SAVE ,A)
-                hookrow H_CHCLOSE, hk_chclose_e ; CLOSE of an OUTPUT or RANDOM channel (A = its mode)
                 hookrow H_DGET, hk_dget      ; GET / PUT's record I/O
-                hookrow H_CHIN, hk_chin      ; an INPUT channel's byte, EOF or numeric item
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
-                ; --- H_FOPEN: LOAD's cell ---------------------------------------
-                ; Every file-opening operation arrives at the cell the reference uses, and which one is asking comes from a selector in
-                ; RAM (disk/docs/disk-code-home.md §2): main writes FOPEN_SEL, calls the cell and decodes DISKOP_STATUS. FOPEN_SEL_LOAD is $4C, outside DISKOP_SEL_*'s 0..7, so a call
-                ; arriving with the cell idle takes hk_dpload's `ret nz` and answers CF=0, "not mine", without touching the drive.
-                hookrow H_FOPEN, hk_dpload
+                hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (disk/docs/disk-basic-hooks.md)
+                hookrow H_NODE, ms_node
+                hookrow H_NULO, ms_nulo
+                hookrow H_INDS, ms_inds
+                hookrow H_NTFL, ms_ntfl
+                hookrow H_BINL, ms_binl
                 db      $FF                 ; the end
 

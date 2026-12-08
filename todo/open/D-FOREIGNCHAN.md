@@ -112,6 +112,33 @@
         (kernel-basent.asm) and 30 B before $75A5 (kernel-errtext.asm). Runs >= 16 B now 35 + 30 + 24 + 23 + 20 =
         132 B against ~115 B of new code (part of it hk_aopen's mount / find / din_open calls again, inside NULO).
         So step 2 (more room) is likely not needed; MKx$/CVx would then have the small pads only.
+      ✅ **LOAD FAMILY CONVERTED (2026-12-08):** every channel contract re-measured in seconds once the probe
+        watched its cells with breakpoints ([`AE_chanret_ref.out`](../../scratchpad/AE_chanret_ref.out)): a dropping
+        hook's registers are the words BASIC pushed before the call, and the word its `ret` pops is none of them,
+        so a handler drops BASIC's return word too (ch_drop, ch_drophl, ch_dropall). The disk ROM now answers
+        NODE, NULO (mode 1), GETP, INDS, NTFL and BINL in MS-BASIC's convention, and every private channel arm is
+        gone: the dead sweep took 1,348 B (the selector dispatcher, hk_chin, the OUTPUT / APPEND / SAVE ,A / BSAVE /
+        BLOAD / AUTOEXEC arms and the engine only they reached; git has the engine back for each family). `make
+        diskmap`-class room after: 1,160 B in runs of 16 B or more. On the VG-8020 with this ROM, the same as the
+        reference ([`AE_loadfamily_zb.out`](../../scratchpad/AE_loadfamily_zb.out)): LOAD and LOAD ,R of a tokenised
+        file, ASCII LOAD ,R, OPEN FOR INPUT + LINE INPUT # + CLOSE, OPEN of a missing file (53). Found on the way:
+        +7 = $80 is what sends BASIC's LOAD to BINL; GETP must leave CF clear; LOAD ,R keeps other files open
+        (disk-basic-hooks.md, "Hooks that never return").
+        - MKD$ widens the single itself (four zero BCD bytes): a call to FRCDBL at $303A rebooted the VG-8020,
+          a call to FRCSNG at $2FB2 did not. All 23 foreignbasic rows agree after it
+          ([`AE_fbmkd_acc.out`](../../scratchpad/AE_fbmkd_acc.out)).
+        - Residual: our LOAD ,R ends through a `:RUN` direct line, which closes other open files; the reference
+          keeps them. The reference's own route back is the word not pushed by BASIC, which the clean-room line
+          keeps unread.
+        - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
+          against 23432), not from this change.
+        - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
+          disk OPEN, LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
+          AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run); MKS$ / MKD$ wait for main to serve FRCSNG
+          at $2FB2 (D-BASICPUB). The gate rows these turn red are main's done test.
+        ➡️ Next families on the same pattern: OUTPUT (NULO modes 2 / 8, FILO, NTFL's flush, SAVE ,A), EOF / LOC /
+          LOF, tokenised SAVE (BINS), BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD / LSET / RSET without calbak),
+          MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK

@@ -83,21 +83,6 @@ conin_body:
                                             ; returns the key, $09 too (CONIN.md R-BC-CTRL)
                 pop     de
                 ret
-; dsk_chan_ok: a DISK file opens only as #1-#6, the CF-3300's six FCB slots (measured: with MAXFILES=15,
-; OPEN of a disk file AS #7 or #15 is "Bad file number", 52; "CRT:" AS #7 opens). hk_fmake's check (the
-; other three are in hk_openfind, fat.asm): returns when FCH_ACTIVE < 7; otherwise drops its own return
-; and fails the OPEN with 52 pending (sub2's fo_fail releases the channel and raises it).
-dsk_chan_ok:
-                ld      a, (FCH_ACTIVE)
-                cp      7
-                ret     c
-                                            ; 52 pending, our return dropped, hfm_fail (disk/fat.asm)
-hof_bfn:
-                ld      a, 52               ; Bad file number, pending: the CF-3300's six FCB slots
-                ld      (DISKOP_ERR), a
-hof_fail:
-                pop     hl                  ; our return address
-                jp      hfm_fail
 ; dop_fill: the FCB at IX as both OPENs build it: +0 the default drive, +1..11 the name
 ; (DISK_FCB_NAME), +12..+36 zero, RS (+14) = 1 -- a record is a byte, so the random record +33 is a
 ; byte offset. f0_fill builds FCB #0 the same way. Clobbers A, B, DE, HL.
@@ -524,26 +509,11 @@ k_501E:
 ; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
 ; our own DRVCNT cell; no stock routine internals decoded.
 hdl_oom:                                    ; the file does not fit
-                ld      a,4                 ; 4: out of memory
-                jp      hdl_answer          ; (jp: out of jr reach)
-; dwr_secidx: A = the sector, within the cluster being filled (+28), that an OUTPUT channel's next
-; record goes to: (random record >> 9) - (+30) x secPerClus -- secPerClus when the record starts the
-; NEXT cluster, which makes fat_flush_data_sector allocate and link it. IX = the row.
-; Clobbers B, DE, HL.
-dwr_secidx:
-                ld      l, (ix+34)
-                ld      h, (ix+35)
-                call    hl_shr1             ; HL = the random record >> 9: the record's sector
-                ld      e, (ix+30)
-                ld      d, (ix+31)          ; DE = the cluster's index in the chain
-                ld      a, (FAT_SECPERCLUS)
-                ld      b, a
-dsx_lp:
-                or      a
-                sbc     hl, de
-                djnz    dsx_lp              ; HL -= index x secPerClus
-                ld      a, l
-                ret
+                ld      a,7                 ; Out of memory
+                jp      hk_err_exit
+ms_bl_io:                                   ; LOAD's file could not be read again
+                ld      a,(DISKOP_ERR)
+                jp      hk_err_exit
 ; fac_mag -- HL = |FAC| TRUNCATED toward zero, for a FLOAT FAC (FACTYP 4 / 8);
 ; CF = 1 when the magnitude passes 65535. hk_mki's range: fac_mag32's value with
 ; its high word required to be 0. Clobbers A, BC, DE, BC', DE', HL'.
@@ -565,11 +535,6 @@ k_504E:
 ; real runtime DTA (black-box callseq/capture/callwatch). Body =
 ; setdta_cache_body (free tail). CLEAN-ROOM: our own DE->$F23D store + the observed
 ; entry-register / write-target contract; no stock routine internals decoded.
-; disk_putbyte: A = the byte, appended; a write error -> sv_load_error.
-disk_putbyte:
-                call    fat_io_putbyte
-                jp      c,sv_load_error        ; disk full / write error
-                ret
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
                 jp      setdta_cache_body ; ($F23D) := DE (the runtime DTA)
@@ -643,13 +608,6 @@ dsl_prompt:
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry: a dirty FAT out first, then w50a9_stub
-; hkcv_float: hk_cv's float: the string's bytes into FAC.
-hkcv_float:
-                ld      de,FAC
-hkcv_ldir:                                  ; (hkm_copy's tail too)
-                ldir                        ; the string's bytes ARE the packed value
-                scf                         ; FACTYP is already the width
-                ret
                 ds      $50A9 - $, $00  ; pinned: the kernel's $50A9 target
 w50a9_stub:
                 ld      a, $FF          ; MSX-DOS has been booted: the CF-3300

@@ -31,12 +31,6 @@ JIFFY           equ     $FC9E   ; MSX software clock, bumped by the timer ISR (M
 ; Under MSX-DOS page 0 is RAM and lstout_body has to page the BIOS in (disk/kernel.asm).
 LPTOUT          equ     $00A5   ; MSX BIOS: send the character in A to the list
                                 ; device (MSX2 TH; same class as CHPUT $00A2)
-RDVRM           equ     $004A   ; MSX BIOS: read VRAM at HL -> A -- BSAVE ,S streams
-                                ; its data from VRAM through it (same address as
-                                ; basic/sysvars.inc)
-WRTVRM          equ     $004D   ; MSX BIOS: write A to VRAM at HL -- BLOAD ,S streams
-                                ; its data INTO VRAM through it (hk_dpbload; same
-                                ; address as basic/sysvars.inc)
 CSRX           equ     $F3DD   ; cursor column, 1-based (MSX standard work area;
                                 ; same address basic/sysvars.inc declares)
 LINLEN          equ     $F3B0   ; current line length = the active width (ditto)
@@ -135,34 +129,13 @@ H_FORM          equ     $FFAC   ; CALL FORMAT: H.FORM, MSX2 TH hook table;
 H_SYST          equ     $FDF4
 H_RUNC          equ     $FECB   ; BASIC clears its program state (NEW / a typed line / RUN / the cold start):
                                 ; this ROM's phase 2 and DOS boot run from it (MSX2 TH hook table)
-; --- H_FOPEN: the cell every file-OPENING verb arrives at (D-DPLMOVE) --------
-; (disk/docs/disk-code-home.md §2) Every disk command sits
-; behind the cell the reference actually uses, so where it routes several verbs
-; through one cell, so do we.
-;
-; Named for its class, not a verb: black-box probing found exactly one cell that
-; moves OPEN"NOSUCH" and MERGE"NOSUCH", and the same one moves LOAD.
-;
-; CLEAN-ROOM: the address is a hook cell's, read for slot and idiom only from
-; the 35-cell census (expansion-protocol.md §2). What the reference's own handler
-; does there was never read or called, and nothing below depends on it.
-H_FOPEN         equ     $FE5D
+H_GETP          equ     $FE4E   ; MS-BASIC: the file block's address and mode
+H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
+H_NULO          equ     $FE5D   ; MS-BASIC: open the file at the block (E = the mode)
+H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
+H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file
+H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
 
-; --- FOPEN_SEL: which verb is asking (main -> disk.rom) ----------------------
-; It aliases DISKOP_OP, as sysvars.inc already binds DEFT_STATUS and LE_STATUS
-; onto DISKOP_STATUS for mutually-exclusive consumers.
-; Mutual exclusion: DISKOP_OP is main -> sub-ROM-tenant. Between main
-; writing FOPEN_SEL and disk.rom reading it there is one inter-slot call and no
-; tenant dispatch: the hook body needs no call-backs (disk/docs/disk-code-home.md §3) and disk.rom's
-; FAT engine reaches the drive through DSKIO directly, never through a tenant.
-; A future arm that does call back into main must re-assert the selector
-; after it returns, or move to its own cell.
-;
-; The selector is not read from the program text, as hk_files does with its
-; token: LOAD evaluates its filename in main, before the hook is reached, so by
-; then FN_RESUME points past the expression and the byte in front of it is the
-; closing quote, not the verb. The selector crosses in RAM instead (disk/docs/disk-code-home.md §2).
-FOPEN_SEL       equ     DISKOP_OP
 HIMEM           equ     $FC4A   ; the published BASIC ceiling (MSX2 Technical Handbook work area); lowered at init
 PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler)
 STREND          equ     $F6C6   ; PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here
@@ -170,6 +143,7 @@ FRETOP          equ     $F69B   ; the string heap's low boundary -- the work are
 ; MS-BASIC's published layout cells, which a disk ROM rebuilds under each
 ; HIMEM it claims (docs/concepts/disk-rom-host.md item 2; MSX2 TH work-area map)
 MEMSIZ          equ     $F672   ; PUBLISHED: top of string space
+TEMPPT          equ     $F678   ; PUBLISHED: the next free temporary string descriptor
 STKTOP          equ     $F674   ; PUBLISHED: top of BASIC's stack
 CNSDFG          equ     $F3DE   ; PUBLISHED (MSX2 TH): the function-key row shown (non-zero)
 CURLIN          equ     $F41C   ; PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode
@@ -183,6 +157,10 @@ HO_RUNBUF       equ     $4173   ; MEASURED, NOT PUBLISHED: the host BASIC runs t
 SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
 FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
 NULBUF          equ     $F862   ; PUBLISHED: -> file #0's buffer
+PTRFIL          equ     $F864   ; PUBLISHED: -> the block of the file in use, 0 = none
+FILNAM          equ     $F866   ; PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded)
+VARTAB          equ     $F6C2   ; PUBLISHED: the program text's end, the simple variables' start
+BUF             equ     $F55E   ; PUBLISHED: BASIC's line buffer
 SLTWRK          equ     $FD09   ; PUBLISHED: 2 B per slot x page, a ROM's work-area pointer (MSX2 TH work area)
 ; Our slot's page-1 entry holds the work-area base the references publish
 ; there: the CF-3300 $F1BF (3-1), the HBD-F1 $F1C0 (1-0), each = its INIT
@@ -194,91 +172,13 @@ STARTUP_WORD    equ     $7D2F   ; main ROM: the word naming the machine's start-
 INIT_HIMEM      equ     $F195   ; INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry,
                                 ; = DRVA_DPB, our lowest cell above it
                                 ; Evidence: scratchpad/AE_diskhost2_ref.out.
-SUB_BUILD      equ     0       ; this is the DISK build, not the sub-ROM
 
-FOPEN_SEL_AOPEN equ     $41     ; open an ASCII program
-                                ; file and prime the sequential read -- `MERGE`
-                                ; and ASCII `LOAD` alike, because on the
-                                ; reference they are one mechanism (identical
-                                ; 47-cell set, expansion-protocol.md §8.6a). The
-                                ; selector names the operation, not the verb.
-FOPEN_SEL_GETB  equ     $47     ; hand back ONE byte of the open ASCII
-                                ; file. One crossing per byte is what the
-                                ; reference does on these paths ($FE8A (H.INDS)
-                                ; is entered once per byte and claimed on both
-                                ; measured vendors). Costs
-                                ; 0.156 ms/byte against the
-                                ; reference's own 4.3 ms/byte
-                                ; (docs/archive/spec-diskcode-eviction.md §6.2a).
-                                ; Main re-asserts the selector before every
-                                ; crossing, and must: it aliases DISKOP_OP and
-                                ; main runs the tokeniser between byte reads.
-FOPEN_SEL_SAVE  equ     $53     ; tokenised SAVE. Outside DISKOP_SEL_*'s
-                                ; 0..7 range, so an idle cell can never read as
-                                ; "SAVE is asking".
 DISKOP_SEL_DSKO equ     4       ; mirror of basic/sysvars.inc's -- main
                                 ; passes it in A on DSKO$'s second crossing of
                                 ; H_DSKO / H_DSKI (DSKI$ passes DISKOP_SEL_DSKI, 5;
                                 ; the gate crossing passes 0)
-FOPEN_SEL_MAKE  equ     $4D     ; OPEN FOR OUTPUT -- create
-                                ; DISK_FCB_NAME as the live channel's FCB (hk_fmake)
-FOPEN_SEL_APND  equ     $50     ; OPEN FOR APPEND (hk_fapp)
-FOPEN_SEL_RAND  equ     $52     ; OPEN ... AS #n, RANDOM (hk_frnd)
-FOPEN_SEL_INP   equ     $49     ; OPEN FOR INPUT (hk_finp)
-FOPEN_SEL_AUTO  equ     $58     ; AUTOEXEC.BAS's boot
-                                ; probe (hk_auto) -- stage the name, mount, find,
-                                ; test the size; main loads and RUNs on status 0
-FOPEN_SEL_BSAVE equ     $42     ; BSAVE to disk
-                                ; (hk_dpbsave) -- the 7-byte header + data. The
-                                ; CF-3300's BSAVE enters $FE5D exactly once
-                                ; Evidence: scratchpad/bsave_hook_run.out.
-FOPEN_SEL_BLOAD equ     $5A     ; BLOAD from disk
-                                ; (hk_dpbload) -- the $FE header, the offset, the
-                                ; data into RAM or (`,S`) VRAM. The CF-3300's
-                                ; BLOAD enters $FE5D once with DE = 1, HL = the
-                                ; program-verb buffer, like LOAD / MERGE, never
-                                ; $FE76, no claimed cell per byte
-                                ; (disk/docs/disk-code-home.md §3; expansion-protocol.md §8.1-§8.2)
-H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; LOF / LOC
-                                ; (hk_chin) -- A = 0 byte, 1 raw byte, 2 peek, 6 LOF,
-                                ; 8 LOC; out A = the byte,
-                                ; CF = the end. The CF-3300 enters $FE8A once per
-                                ; byte read. A = 6 LOF / 8 LOC of any disk
-                                ; channel, out DE:HL (din_lofloc)
-                                ; Evidence: scratchpad/s10c_hook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT (hk_dget) -- A = 0 GET / 1 PUT,
                                 ; C = the channel, FN_RESUME = the cursor past `#n`
-H_CHOUT         equ     $FE85   ; one byte out of an OUTPUT channel (A)
-H_CHCLOSE       equ     $FE62   ; CLOSE of an OUTPUT channel
-FOPEN_SEL_OCHK  equ     $4F     ; OPEN's same-file check
-                                ; -- is DISK_FCB_NAME open on a channel? The
-                                ; CF-3300 answers `File already open` (54) to a
-                                ; second OPEN of one file in every mode.
-                                ; Outside every DISKOP_SEL_* range, like the rest.
-                                ; Evidence: scratchpad/opensame_before.out.
-FOPEN_SEL_LOAD  equ     $4C     ; Not 0: this
-                                ; aliases DISKOP_OP, whose 0 is a live value --
-                                ; `DISKOP_SEL_KILL equ 0` -- so a selector of 0
-                                ; reads "LOAD is asking" whenever the cell is
-                                ; merely idle. And $FE5D is reached on paths that
-                                ; are not ours: claiming it with a 0 selector
-                                ; starved the STOP-trap re-arm, because every
-                                ; such call fell through into a full FAT mount
-                                ; (disk/docs/disk-code-home.md §2). $4C is
-                                ; outside DISKOP_SEL_*'s whole 0..7 range.
-; The on-disk tokenised-BASIC marker, same value basic/sysvars.inc declares.
-; A public format constant (basic/docs/spec-ascii-saveload.md), not an address,
-; duplicated the way BPB_*/DIRENT_*/EOC already are in this file: it
-; cannot drift with a repack the way TXTBASE/TXTMAX can (those go through the
-; generated basic-resident-abi.inc instead).
-BASIC_DISK_ID   equ     $FF
-; The on-disk BSAVE marker, under the same rule (basic/sysvars.inc declares the
-; same value): BSAVE's write engine (basic/sv-bsvdisk.inc) runs in this ROM.
-BSAVE_DISK_ID   equ     $FE
-; Selector values 1..3 are reserved for OPEN, MERGE and SAVE: they
-; route to this same cell and add selector values rather than claiming cells of
-; their own. An unrecognised selector returns CF=0 -- "not mine" -- and main
-; carries on, which makes adding an arm a local change.
 
 ; --- Disk scratch RAM (disk/PROVENANCE.md §Scratch RAM) --------------------
 ; (GETDPB writes the 18-byte DPB into the CALLER's buffer per MSX2 TH, so the disk
@@ -568,9 +468,6 @@ COPY_STAMP      equ     WRBLK_REC ; $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asser
                                   ; destination as the CF-3300 does. Borrowed: only DOS WRBLK uses
                                   ; these 4 bytes, and it never runs inside a BASIC COPY (4 B)
 WRBLK_RS        equ     $F2C8   ; resolved record size (FCB+14..15, 0 -> 128) (word)
-DPSAVE_SP       equ     WRBLK_RS ; hk_dpsave's SP, so sv_load_error ABORTS the SAVE.
-                                 ; Borrowed like COPY_STAMP: only DOS WRBLK uses it, never inside
-                                 ; a BASIC SAVE (word)
 WRBLK_CNT       equ     $F2DE   ; BYTES still to write this call (word, counts down to 0)
 WRBLK_REQ       equ     $F2DC   ; the ORIGINAL requested count (word; WRBLK returns HL = requested,
                                 ; not actual)

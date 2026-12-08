@@ -33,6 +33,7 @@ NAMES = ["GETP", "SETF", "NOFO", "NULO", "NTFL", "MERG", "SAVE", "BINS", "BINL",
          "RSLF", "SAVD", "LOC", "LOF", "EOF", "FPOS", "BAKU", "PARD", "NODE", "POSD", "DEVN", "GEND"]
 CELLS = {0xFE4E + 5 * i: n for i, n in enumerate(NAMES)}
 CELLS[0xFEFD] = "ERRP"
+CELLS[0xFECB] = "RUNC"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--machine", action="append", default=[])
@@ -53,6 +54,7 @@ for m in machines:
         tag = f"{m}_{abs(hash(ln)) % 10000}"
         img = bytearray(open(os.path.join(REPO, "disk", "test720.dsk"), "rb").read())
         fat12_add(img, "AUTO", "BAS", b'10 PRINT "AUTO";FRE(0)\r\n20 PRINT "TWO"\r\n\x1a')
+        fat12_add(img, "TOK", "BAS", bytes([0xFF, 0x09, 0x80, 0x0A, 0x00, 0x91, 0x20, 0x12, 0x00, 0x00, 0x00]))  # `10 PRINT 1`, tokenised
         dsk = probe_tmp.tmp(f"xchanload_{tag}.dsk")
         open(dsk, "wb").write(img)
         out = probe_tmp.tmp(f"xchanload_{tag}.log")

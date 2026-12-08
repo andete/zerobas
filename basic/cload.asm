@@ -455,6 +455,7 @@ ascii_load:
 ; probe is disk.rom's hk_auto (H_FOPEN with FOPEN_SEL_AUTO). diskslot_test runs first,
 ; so a diskless machine never meets chan_gate's ERR 5 for an unclaimed cell.
 autoexec_run:
+                ret                         ; no AUTOEXEC.BAS run until main drives the MS hook chain
                 call    diskslot_test       ; no disk ROM: silent skip
                 ret     z
                 ld      a,FOPEN_SEL_AUTO
