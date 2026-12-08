@@ -151,7 +151,27 @@
         through the record writer and closes it, then drops BASIC's return word as EOF does (the reference's
         exit: [`AE_bins_ref.out`](../../scratchpad/AE_bins_ref.out); a plain return is Bad file name). Row
         savetok agrees.
-        ➡️ Next families on the same pattern: BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
+      🧭 **JOOST 2026-12-08: "PARD seems like a hook a disk basic should provide?" / "should we look at the other
+        hooks to see what others make sense from their description?"** The reference's claim census
+        ([`AE_hookclaim.out`](../../scratchpad/AE_hookclaim.out), confirmed by a work-area diff at NODE's exit,
+        2026-12-08) is the target list. Still unclaimed here: PARD (the
+        drive prefix: `"A:X"` returns A = 1, HL past `A:`, and NODE is skipped,
+        [`AE_pard_ref.out`](../../scratchpad/AE_pard_ref.out)), NOFO (OPEN without FOR), BAKU (INPUT #'s one-byte
+        back-up), POSD (patched, not a call), and H.SETS outside the channel range. Each gets its contract measured,
+        then its handler; NODE's prefix parse moves to PARD.
+      🔎 **BSAVE / BLOAD (open, 2026-12-08):** no byte hook fires; the reference's NULO does the transfer (its data
+        appears after NULO returns, before BASIC's close; SAVENT $FCBF := exec + offset, SAVEND $F87D the end). NULO
+        tells the statement by SAVSTK - SP: 28 BSAVE, 26 BLOAD, 10-14 every other open, the same inside FOR / GOSUB
+        ([`AE_nulodepth_ref.out`](../../scratchpad/AE_nulodepth_ref.out)). BSAVE's start is in BC and slot 8,
+        BLOAD's offset in BC and slot 7 ([`AE_bsargs_ref.out`](../../scratchpad/AE_bsargs_ref.out),
+        [`AE_bload_ref.out`](../../scratchpad/AE_bload_ref.out)). On this ROM BASIC answers Bad file name right
+        after NODE and never calls NULO, with registers identical to the reference's; not PARD's flags, not a
+        hook cell's first byte (NOFO, BAKU, POSD, SETS each poked), not F6AC / F772 / F3F6 / H.TIMI; with PARD
+        claimed (below) a prefixed name fails the same way. Still unexplained; the rest of the reference's set
+        (NOFO, BAKU, POSD) first.
+      ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,
+        BASIC's return word dropped (NODE skipped); other names return plainly. Row prefix agrees.
+        ➡️ Next families on the same pattern: PARD / NOFO / BAKU, BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
           LSET / RSET without calbak), MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,

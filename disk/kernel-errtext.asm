@@ -4,6 +4,38 @@
 ; The disk error texts, H.RUNC, the RANDOM chain walk and the kernel stub entries.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; ms_pard -- H.PARD, a file name's device prefix: HL = the name, E = its length. A drive prefix (`A:`, `B:`) is
+; this ROM's: A = the drive (1, 2), HL past the prefix, E two less, and BASIC's return word dropped, so its own
+; device parse and H.NODE are skipped, as on the reference. Any other name returns plainly, A = its second
+; character with the flags of a compare with ':'.
+; Evidence: scratchpad/AE_pard_ref.out.
+ms_pard:
+                ld      a,e
+                cp      2
+                ret     c
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      ':'
+                ret     nz
+                ld      a,(hl)
+                and     $DF                 ; upper case
+                sub     'A'-1
+                jr      z,mpd_no
+                cp      3
+                jr      nc,mpd_no           ; not A: or B:
+                inc     hl
+                inc     hl
+                dec     e
+                dec     e
+                ld      iy,2
+                jp      ch_drop
+mpd_no:
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      ':'
+                ret
 
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: scratchpad/AE_errtexts_vg.out) ---
 ; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH). A diskless VG-8020

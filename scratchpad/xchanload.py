@@ -16,6 +16,7 @@ instruction and ran the same twelve lines in hours instead of seconds.
 says only WHICH slot index equals HL / DE / BC ("HL<s2"), and which one equals the word its `ret` pops ("RET<s4"), or "-". A RAM register (>= $8000) that a RAM slot (>= $8000) plus 1..8 reaches prints as "HL<s1+3". A slot index is a position, not an address.
 --byteof 41,0D: at each entry, which stack slot index holds one of these bytes, which the probe's own line wrote
 (a match against a known value, like --slots: no slot value is printed).
+--wordof C000,C00F: the same for whole words, over 16 slots (BSAVE / BLOAD's addresses, typed by the probe).
 --ram F866:11,F6C2:2 also logs those work-area cells at each hook (RAM >= $8000 only).
 A --line may hold several typed lines separated by " || " (a program line, then the statement under test).
 Usage: python3 -u scratchpad/xchanload.py [--machine M ...] [--line 'LOAD"AUTO.BAS"'] ..."""
@@ -44,8 +45,13 @@ ap.add_argument("--step", type=float, default=6.0)
 ap.add_argument("--exits", action="store_true")
 ap.add_argument("--slots", action="store_true", help="at each exit, which entry stack slot (0..7) equals HL / DE / BC; slot VALUES are never printed")
 ap.add_argument("--byteof", default="", help="at each entry, which stack slot index holds one of these known bytes (hex, ours) as its high or low byte: 'B41<s1h'")
+ap.add_argument("--wordof", default="", help="at each entry, which stack slot index (0..15) equals one of these known words (hex, the probe's own typed values): 'WC00F<s5'")
+ap.add_argument("--allhooks", action="store_true", help="also every hook cell from $FDE5 (H.INLI) up to $FE4E, unnamed ones as HKxxxx")
 ap.add_argument("--ram", default="", help="extra work-area cells at each hook: ADDR:LEN,... (hex, >= $8000)")
 a = ap.parse_args()
+if a.allhooks:
+    for c in range(0xFDE5, 0xFE4E, 5):
+        CELLS.setdefault(c, f"HK{c:04X}")
 EXTRA = [(int(x.split(":")[0], 16), int(x.split(":")[1])) for x in a.ram.split(",") if x]
 assert all(ad >= 0x8000 and ad + ln <= 0x10000 for ad, ln in EXTRA), "--ram: work-area RAM only"
 EXTRA_TCL = "".join(f" {ad:04X}=[ramn 0x{ad:04X} {ln}]" for ad, ln in EXTRA)
@@ -68,7 +74,7 @@ for m in machines:
         if a.exits:
             conds += "".join(f"debug set_bp 0x{c + 4:04X} {{$::armed}} {{ hk <{n} }}; "
                              for c, n in CELLS.items())
-        pro = (f"set ::armed 0; set ::n 0; set ::sl {1 if a.slots else 0}; set ::bo {{{" ".join(str(int(x,16)) for x in a.byteof.split(",") if x)}}}; set ::sx {{}}; set ::hf [open {{{out}}} w]; "
+        pro = (f"set ::armed 0; set ::n 0; set ::sl {1 if a.slots else 0}; set ::bo {{{" ".join(str(int(x,16)) for x in a.byteof.split(",") if x)}}}; set ::wo {{{" ".join(str(int(x,16)) for x in a.wordof.split(",") if x)}}}; set ::sx {{}}; set ::hf [open {{{out}}} w]; "
                "proc rw {a} { return [expr {[debug read memory $a] + 256 * [debug read memory [expr {$a + 1}]]}] }; "
                "proc ram8 {a} { if {$a < 0x8000 || $a > 0xFFF7} { return - }; set s {}; "
                "for {set i 0} {$i < 8} {incr i} { append s [format %02X [debug read memory [expr {$a + $i}]]] }; "
@@ -84,6 +90,7 @@ for m in machines:
                "if {$w == $v} { set f s$i; break }; incr i } }; append m \" RET<$f\"; "
                "set ::sx $m } else { set w {}; for {set i 0} {$i < 8} {incr i} { lappend w [rw [expr {[reg SP] + 2 * $i}]] }; "
                "set ::st($n) $w; set ::sx {} } } else { set ::sx {} }; "
+               "foreach b $::wo { for {set i 0} {$i < 16} {incr i} { if {[rw [expr {[reg SP] + 2 * $i}]] == $b} { append ::sx [format { W%04X<s%d} $b $i] } } }; "
                "foreach b $::bo { for {set i 0} {$i < 8} {incr i} { set w [rw [expr {[reg SP] + 2 * $i}]]; "
                "if {($w >> 8) == $b} { append ::sx [format { B%02X<s%dh} $b $i] }; if {($w & 255) == $b} { append ::sx [format { B%02X<s%dl} $b $i] } } }; "
                "if {$::n >= 160} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "

@@ -89,6 +89,9 @@ ROWS = [
     ("bigout", ['10 OPEN"BIG.TXT"FOR OUTPUT AS 1:FOR I=1 TO 200:PRINT#1,I:NEXT:CLOSE 1',
                 '20 OPEN"BIG.TXT"FOR INPUT AS 1:FOR I=1 TO 200:INPUT#1,A:S=S+A:NEXT:CLOSE 1:PRINT "[";S;"]"',
                 'RUN', 'FILES'], "[ 20100 ]"),   # 1,000 B: past a 512 B sector and a record
+    # A drive prefix, which H.PARD takes (and NODE is skipped).
+    ("prefix", ['OPEN"A:HI.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT A$:CLOSE 1', 'LOAD"a:PROG3.BAS"', 'LIST',
+                'OPEN"A:O2.TXT"FOR OUTPUT AS 1:PRINT#1,"P":CLOSE:FILES"O2.TXT"'], "O2"),
     # EOF / LOC / LOF on an input file, then inside expressions, then on a file being written (1,000 B).
     ("eofloc", ['OPEN"HI.TXT"FOR INPUT AS 1:PRINT EOF(1);LOC(1);LOF(1):LINE INPUT#1,A$:PRINT EOF(1);LOC(1);LOF(1)',
                 'A=LOF(1)*2+LOC(1):B%=EOF(1)+1:PRINT A;B%;-EOF(1);STR$(LOF(1)):IF EOF(1) THEN PRINT "E" ELSE PRINT "N"',
