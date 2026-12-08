@@ -540,7 +540,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 1 | 🤖 | the entry surface; the disk ROM's first user is C-BIOS WITHOUT BASIC (Joost 2026-11-14). | T-2873D1 |
 | — | TIER 1 | 🤖 | RE-TIERED (Joost 2026-12-03): the NEXT BIG TARGET, first of two (the second: D-MSX2STAGE) -- | T-60D623 |
 | — | TIER 1 | 🤖 | a common disk interface (the NMS 1200) on the diskless target boots to a broken screen; a happy-path boot. | T-5F2850 |
-| — | TIER 1 | 🤖 | Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC. | T-C1458F |
+| — | TIER 1 | 🙋 | Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC. | T-C1458F |
 | — | TIER 1 | 🤖 | Joost 2026-11-23, second of "3, 2, 1"; feeds C-BIOS's next step ("fix all msx2 and msx2+ bios | T-3C317F |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "we cannot assume that e.g. msx1 bios calls behave exactly the same on an msx2"; | T-C27984 |
 | — | TIER 1 | 🤖 | Joost 2026-11-23: "if we're finished with the msx2 and msx2+ specs we could also spec the turbor | T-02F673 |
