@@ -118,6 +118,11 @@
         print_comma_zone clobbers C too, and tkf_calc_and_round's header now matches its range check
         (dec_exp -64 gives lead 0; below -64 or above 63 overflows). Next by comment-only lines:
         basic/cload.asm, basic/deffn.asm, sub/fp_sqrt.asm, basic/input.asm, basic/traps.asm.
+      📝 basic/cload.asm 579 -> 537, basic/deffn.asm 548 -> 433, sub/fp_sqrt.asm 673 -> 516, basic/input.asm
+        668 -> 545, basic/traps.asm 682 -> 571 (2026-12-08); every ROM byte-identical, guards and deadcode green;
+        dropped evidence pointers put back (deffn 2, cload 1). cload got a light pass only; a second one
+        can wait. Next by comment-only lines: basic/fat.asm, sub/deffn.asm, disk/kernel-errtext.asm,
+        sub/fp_exp.asm, disk/kernel-basent.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
