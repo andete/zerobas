@@ -178,6 +178,11 @@
         Four comments linked to the assistant's private notes with `[[slug]]` (vdpio, pdfcb-body,
         sv-bsvcas, sv-savdisk); replaced with the fact or dropped. `git grep '\[\[[a-z0-9-]*\]\]'` over
         *.asm / *.inc is now empty.
+      📝 sub/frelive.asm 683 -> 677, sub/save.asm 161 -> 130, basic/bload.asm 161 -> 134, sub/deftype.asm
+        196 -> 141, sub/lineno.asm 160 -> 106 (2026-12-08); every ROM byte-identical, guards green, no
+        generated doc moved. Put back: frelive's note on why fl_sbtyp-fl_sbtok-1 is written as label
+        arithmetic (make deadcode sees the table's reader). The briefs' evidence count held this time: each
+        drafter named the one or two evidence words it dropped, and each was development history.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

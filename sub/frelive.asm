@@ -3,10 +3,9 @@
 
 ; ===========================================================================
 ; frelive_tenant -- the stack the reference's evaluator holds at one FRE(n)
-; (D-FREPLUS14, 2026-10-17; docs/spec-basic-frelive.md)
-; zerobas-sub page-1 index 31 (SUBROM_IDX_FRELIVE), reached from main's fre_go
-; (basic/main.asm) through subrom_call, for FRE(n) only. (zerobas-sub2's
-; page-1 index 3 until D-SUB2RETIRE, 2026-11-03.)
+; (docs/spec-basic-frelive.md)
+; Page-1 sub entry SUBROM_IDX_FRELIVE, reached from basic/main.asm (fre_go)
+; through subrom_call, for FRE(n) only.
 ;   in:  HL = the address of a result word (on the caller's stack),
 ;        DE = the MARK: one past this FRE's own `)` (the evaluator's cursor),
 ;        SAVTXT = the current statement's start (exec_stmt writes it at every
@@ -14,17 +13,15 @@
 ;   out: (HL) = the bytes to take off zerobas's fixed FRE(n): the statement's
 ;        base (18 LET / 14 PRINT, IF / 20 FOR) + the depth below. Clobbers all.
 ;
-; Joost ruled 2026-10-16 that FRE(0) reads what the VG-8020 reads in EVERY
-; expression shape. The reference counts FRE(0) down to its live Z80 stack, so
-; what its evaluator holds open when FRE runs costs free memory -- MEASURED
-; (scratchpad/freshape_probe.py -> freshape_run3.out, 44 shapes), additive over
-; what is still PENDING:
+; FRE(0) reads what the VG-8020 reads in every expression shape. The reference
+; counts FRE(0) down to its live Z80 stack, so what its evaluator holds open
+; when FRE runs costs free memory -- measured over 44 expression shapes,
+; additive over what is still PENDING:
 ;     an open `(` 6 . unary minus / NOT 6 . a function call 10 . a subscript 18
 ;     a pending `+ - * / ^` 8 + width(left) . a relational 10 + width(left)
 ;     MOD \ AND OR XOR EQV IMP 8 . a string concatenation 2
 ; with the left operand kept at its own width (integer 2, single 4, double 8,
-; string 3). This is the shunting-yard scratchpad/frelive_model.py validated
-; against all 44 measured depths, over TOKENS instead of text:
+; string 3). The scan is a shunting-yard over tokens instead of text:
 ;   * an operand's type: a name's suffix, else DEFTBL ($F6CA, whose codes ARE the
 ;     widths 2/3/4/8); a constant's token ($0B-$1C integer, $1D single, $1F
 ;     double); a function's result (fl_fftab); an operator's result.
@@ -33,19 +30,19 @@
 ;     still standing when the entry for THIS FRE (`)` at the mark) is popped.
 ;   * the statement: an assignment (a letter, LET) or FOR has its target skipped
 ;     to the first top-level `=`; `;`, a top-level `,`, TO, STEP, THEN, GOTO,
-;     GOSUB and USING start a fresh expression (PRINT's items; measured:
 ;     `PRINT"[";FRE(0)` reads PRINT's base alone).
-; NOT MEASURED -- best effort, never a hang, a crash or a read past the
+;     `PRINT"[";FRE(0)` reads PRINT's base alone).
+; Not measured -- best effort, never a hang, a crash or a read past the
 ; statement: the arguments after a multi-argument function's first (MID$,
 ; INSTR, STRING$ ...: the model's rule, a `,` keeps the function pending),
 ; string relationals (10 + 3), FN calls (as a function), TAB( / SPC( (as one),
 ; and the bases of every statement but LET / PRINT / IF / FOR (LET's).
-; 🔒 DEGRADES TO DEPTH 0 (the base alone) on anything it cannot classify: a
+; Degrades to depth 0 (the base alone) on anything it cannot classify: a
 ; token the grammar does not allow where it stands (`PRINT "A"B`'s juxtaposed
 ; operand; `PRINT #1,`'s `#` is merely skipped), a statement without its `=`, a
 ; scan that reaches the statement's end or the mark without meeting the mark's
-; `)` -- which is a FRE in a DEF FN BODY: its text is another line, so it reads
-; the calling statement's base only (spec's phase 2) -- and a scan whose stack
+; `)` -- which is a FRE in a DEF FN body: its text is another line, so it reads
+; the calling statement's base only -- and a scan whose stack
 ; would come within FL_STK_MARGIN of CTLLIM (the pool's floor: the machine stack
 ; descends from the pool, and a near-full machine must not be written into).
 ; Reads only RAM (the statement, SAVTXT, DEFTBL, CTLLIM) and calls nothing
@@ -54,8 +51,7 @@
 ; ===========================================================================
 
 FL_STK_MARGIN   equ     48          ; bytes kept clear above CTLLIM (DI here: no
-                                    ; interrupt frame; our own calls nest 3 deep:
-                                    ; fl_cost_sub -> fl_cost + its push)
+                                    ; interrupt frame; our own calls nest 3 deep)
 
 ; The frame, IX-relative (pushed in this order, so the first is highest):
 ;   (ix+8,9) the result word's address   (ix+6,7) the mark
@@ -86,9 +82,9 @@ frelive_tenant:
                 cp      'Z'+1
                 jr      c,fl_target         ; a letter: an implicit LET
 fl_kw:
-                or      a                   ; an empty statement (never one with a
-fl_bail_z:                                  ; (a `jr z` here from further on
-                jp      z,fl_bail           ;  still bails) FRE in it): never step past its end
+                or      a                   ; an empty statement: never step past its end
+fl_bail_z:
+                jp      z,fl_bail
                 cp      COLON
                 jr      z,fl_bail_z         ; (Z holds: the jp z there bails)
                 inc     hl                  ; past the statement token
@@ -97,7 +93,7 @@ fl_bail_z:                                  ; (a `jr z` here from further on
                 cp      FOR_TOKEN
                 jr      z,fl_for
                 cp      IF_TOKEN            ; an IF condition reads like a PRINT
-                jr      z,fl_print          ; (4 B above a LET, measured `ifcond`)
+                jr      z,fl_print          ; (4 B above a LET)
                 cp      PRINT_TOKEN
                 jr      z,fl_print
                 cp      PEEK_PREFIX
@@ -204,7 +200,6 @@ fl_op_2:
                 add     hl,bc               ;  the loads keep Z). = fl_sbtok_n-1, the
                                             ; rows being adjacent; named so the
                                             ; dead-code gate sees the table's reader
-                                            ; (D-SUB2RETIRE: sub2 was never swept)
                 ld      a,(hl)
                 pop     bc
                 pop     hl
@@ -239,8 +234,8 @@ fl_usr_1:
                 ld      b,8
                 jr      fl_needparen
 fl_fn:                                      ; FN <name>: a function, the name's type
-                ld      c,$B0               ; D-FNRAM: its own class (cost 2, and
-                                            ; each actual before the FRE parks 12)
+                ld      c,$B0               ; its own class (cost 2; each actual before
+                                            ; the FRE parks 12)
                 call    fl_sp
                 cp      'A'
 fl_bail_c:
@@ -310,7 +305,7 @@ fl_bail_nc2:
                 add     a,l
                 ld      l,a
                 adc     a,h                 ; carry into H: the table may straddle a
-                sub     l                   ; page (D-WILDSAVE moved it across one)
+                sub     l                   ; page
                 ld      h,a
                 ld      b,(hl)              ; its result type, 0 = the argument's
                 pop     hl
@@ -444,14 +439,14 @@ fl_comma:                                   ; inside a bracket: its next argumen
                 ld      a,c                 ; at the top: a new item
                 or      a
                 jr      z,fl_reset
-                cp      $B0                 ; D-FNRAM: inside an FN call (or over an
+                cp      $B0                 ; inside an FN call (or over an
                 jr      c,fl_expect         ; actual already parked there) the actual
-                ld      bc,$00C0            ; just read is PARKED: 12 bytes each on
+                ld      bc,$00C0            ; just read is parked: 12 bytes each on
                 jp      fl_push             ; both references, whatever its type
 fl_close:
                 pop     bc                  ; the bracket this `)` closes
                 ld      a,c
-                cp      $C0                 ; D-FNRAM: the FN call's parked actuals
+                cp      $C0                 ; the FN call's parked actuals
                 jr      z,fl_close_pk       ; go with it
                 or      a
                 jr      z,fl_bail           ; none: not an expression we follow
@@ -466,11 +461,10 @@ fl_close:
                 cp      (ix+7)
                 jr      z,fl_done           ; DE = what stands below it
 fl_close_fre:
-                ld      b,4                 ; another FRE: a SINGLE. MEASURED -- the
+                ld      b,4                 ; another FRE: a single. Measured: the
                                             ; VG-8020 reads `FRE(0)-FRE(0)` as 12 =
                                             ; 8 + 4 (docs/binfre-vg8020-
-                                            ; characterization.md §3.1); the model's
-                                            ; double was never measured
+                                            ; characterization.md §3.1)
                 jr      fl_close_set
 fl_close_1:
                 cp      $50
@@ -537,9 +531,9 @@ fl_cost:
                 ret
 ; by class: sentinel, + - *, relational, integer op, unary, `(`, function,
 ; subscript, FRE, / ^, concatenation, FN call, an FN actual parked. Bit 7: + the
-; left operand's width. The last two MEASURED (D-FNRAM, scratchpad/fnram_peak.out):
-; FRE(0) as an FN call's actual reads 27 + 12 per actual before it, below the
-; free memory before the call, on the VG-8020 and the CF-3300 alike, for single,
+; left operand's width. The last two measured: FRE(0) as an FN call's actual
+; reads 27 + 12 per actual before it, below the free memory before the call,
+; on the VG-8020 and the CF-3300 alike, for single,
 ; double and string actuals.
 fl_costtab:
                 db      0, $80+8, $80+10, 8, 6, 6, 10, 18, 10, $80+8, 2, 2, 12
@@ -564,7 +558,7 @@ fl_sp:
                 inc     hl
                 jr      fl_sp
 
-; fl_namech: CF iff A continues a name (A-Z, 0-9, `.` -- D-NAMDOT).
+; fl_namech: CF iff A continues a name (A-Z, 0-9, `.`).
 fl_namech:
                 cp      '.'
                 scf
