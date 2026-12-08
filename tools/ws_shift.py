@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-RAMSHIFT: move blocks of zerobas's private workspace, and PROVE that
-exactly those blocks moved.
+"""Move blocks of zerobas's private workspace and prove that exactly those
+blocks moved.
 
     python3 tools/ws_shift.py --move LO HI DELTA [--move ...] [--txtmax X]
                               [--nodisk Y] [--disk-only NAME,...] [--apply]
-    python3 tools/ws_shift.py LO HI DELTA NEWTXTMAX [--apply]   (the D-RAMSHIFT
+    python3 tools/ws_shift.py LO HI DELTA NEWTXTMAX [--apply]   (the positional
                               form: one move and a new TXTMAX)
 
-Every `NAME equ $XXXX` whose LITERAL value lies in a move's [LO, HI), in the
+Every `NAME equ $XXXX` whose literal value lies in a move's [LO, HI), in the
 basic component's sources (basic/, sub/) and the disk component's (disk/),
-gets that move's DELTA (DELTA may be negative: `-C96`); --txtmax sets TXTMAX
-(the disk build's text ceiling, NOT-A-CELL), --nodisk sets TXTMAX_NODISK (the
-diskless one, D-RAMCEIL). Generated files (*basic-resident-abi.inc) are
-skipped: the build regenerates them, and their names are verified through their
-basic originals. Several moves are applied AT ONCE, so blocks can SWAP places.
+gets that move's DELTA (negative allowed: `-C96`). --txtmax sets TXTMAX (the
+disk build's text ceiling, a not-a-cell constant); --nodisk sets TXTMAX_NODISK
+(the diskless ceiling). Generated files (*basic-resident-abi.inc) are skipped:
+the build regenerates them and their names are verified through their basic
+originals. Several moves apply at once, so blocks can swap places.
 
-🔴 THE REWRITE IS NOT THE CLAIM; THE RESOLVED MAP IS. tools/ram_map.py resolves
-every name of both components BEFORE and AFTER (source only, no .sym -- a stale
-build must not vouch for it), and the run REFUSES -- restoring every file --
+The rewrite is not the claim; the resolved map is. tools/ram_map.py resolves
+every name of both components before and after (source only, no .sym, so a
+stale build cannot vouch for it), and the run refuses, restoring every file,
 unless:
   * every name that resolved into a move's range moved by exactly its DELTA;
   * every name whose expression reaches TXTMAX (transitively) moved by exactly
     TXTMAX's change (DSK_ENGTAB sits just under the ceiling);
   * every other name is unchanged;
-  * NO NEW OVERLAP: every pair of cells (both components, declared widths) that
-    overlaps afterwards overlapped before -- an overlay moves as a unit, and no
-    block lands on a tenant (this replaced the one-move "destination is a hole"
-    check, which cannot see a swap);
-  * nothing but NOT-A-CELL constants lies under TXTMAX, and between TXTMAX and
-    TXTMAX_NODISK lie only the --disk-only names (and disk-map cells) -- that
-    span is PROGRAM RAM on the diskless build;
+  * no new overlap: every pair of cells (both components, declared widths) that
+    overlaps afterwards overlapped before. An overlay moves as a unit and no
+    block lands on a tenant; a swap is seen, which a one-move "destination is
+    a hole" check cannot;
+  * nothing but not-a-cell constants lies under TXTMAX, and between TXTMAX and
+    TXTMAX_NODISK lie only the --disk-only names (and disk-map cells): that
+    span is program RAM on the diskless build;
   * a DELTA that is not a multiple of $100 moves no name that code uses in a
-    page-relative idiom (`high X`, `low X`, `X & $FF`): such a delta changes low
-    bytes, so it is refused for exactly those names.
+    page-relative idiom (`high X`, `low X`, `X & $FF`) unless its block stays
+    inside one page before and after.
 
 Without --apply it rewrites, verifies, prints the verdict and RESTORES.
 """
@@ -73,8 +73,8 @@ def derives_from_mirror(m, n, seen=None):
     """True when disk name n is defined, through any chain, by a name the
     generated ABI imports from main (`FOPEN_SEL equ DISKOP_OP`). Such a name
     moves when the BUILD regenerates the ABI, which a dry run does not -- so it
-    is verified through its main original, like the mirror itself (2026-10-14:
-    the one-page shift was refused on FOPEN_SEL, unmoved in the dry run)."""
+    moves when the BUILD regenerates the ABI, which a dry run does not -- so it
+    is verified through its main original, like the mirror itself."""
     if m.comp != "disk":
         return False
     seen = seen or set()
@@ -137,7 +137,7 @@ def parse_args():
         if a == "--disk-only":
             donly |= set(argv[i + 1].split(",")); i += 2; continue
         i += 1
-    if not moves and len(pos) == 4:                 # the D-RAMSHIFT form
+    if not moves and len(pos) == 4:                 # the positional form
         lo, hi, delta, top = (int(x.replace("$", ""), 16) for x in pos)
         moves, txtmax = [(lo, hi, delta)], top
     if not moves:
@@ -147,10 +147,10 @@ def parse_args():
 
 def main():
     moves, newtop, newnod, donly = parse_args()
-    # D-FATFLOOR: a cell whose own comment opens with DISK-ONLY (the standing
-    # rule `make ram-map-check` enforces on [TXTMAX, TXTMAX_NODISK)) needs no
-    # --disk-only on the command line; the flag still adds names (a cell that
-    # is moving ONTO the floor in this very run, before it carries the tag).
+    # A cell whose own comment opens with DISK-ONLY (the rule `make
+    # ram-map-check` enforces on [TXTMAX, TXTMAX_NODISK)) needs no --disk-only
+    # on the command line; the flag still adds names for a cell moving onto the
+    # floor in this very run, before it carries the tag.
     _bm = ram_map.Map("basic", 0, 0x10000, use_sym=False)
     for _n, _rec in _bm.raw.items():
         if _rec[3] and "DISK-ONLY" in _rec[3].split(";")[0][:120]:
@@ -172,13 +172,12 @@ def main():
                 return d
         return None
 
-    # page-idiom names may only move by whole pages
-    # 🔧 D-WSZERO slice 5 (2026-10-14): every idiom in the tree is low-byte
-    # arithmetic INSIDE the name's own block (`add a,FCH_MODES & $FF`, `cp low
-    # TKDIG`) -- the assembler recomputes `high` / `low`, so what such code
-    # assumes is that the block does not CROSS a page. A non-page delta is
-    # therefore accepted when the name's DECLARED extent lies in one page both
-    # before and after the move; an unknown width is still refused.
+    # Page-idiom names may only move by whole pages. Every idiom in the tree is
+    # low-byte arithmetic inside the name's own block (`add a,FCH_MODES & $FF`,
+    # `cp low TKDIG`); the assembler recomputes `high` / `low`, so the code only
+    # assumes the block does not cross a page. A non-page delta is therefore
+    # accepted when the name's declared extent lies in one page both before and
+    # after the move; an unknown width is still refused.
     idioms = page_idiom_names()
     wmaps = {c: ram_map.Map(c, 0xE000, 0xF380, use_sym=False) for c in ("basic", "disk")}
 
@@ -202,18 +201,14 @@ def main():
         sys.exit(f"REFUSED: a non-page delta would move page-idiom name(s) whose block "
                  f"crosses a page or has no declared width: {sorted(set(bad_pg))}")
 
-    # 🔴 THE WIDTH MAP IS BUILT HERE, BEFORE ANY FILE IS REWRITTEN (2026-10-13).
-    # It was built inside the verify block, i.e. from the AFTER files, while the
-    # comment below said BEFORE -- and in the after state the disk map's ABI
-    # mirrors (generated by the LAST build) still sit at the old addresses, so a
-    # cell that moved onto a mirror's old address inherited its width: the reverse
-    # of D-FATFLOOR's rotation was REFUSED on CALSLT_HL carrying FWBUF's 512 B.
+    # The width map is built here, before any file is rewritten. Built from the
+    # after files, the disk map's ABI mirrors (generated by the last build) still
+    # sit at the old addresses, so a cell moved onto a mirror's old address would
+    # inherit its width and the run would be refused wrongly.
     win = (min(newtop, oldtop) - 0x400, 0xF380)
-    # ...and WITHOUT the generated ABI: its mirrors carry the LAST BUILD's
+    # ...and without the generated ABI: its mirrors carry the last build's
     # addresses, which match the sources only when the tree was built from them.
-    # Reverse-applying the rotation and running it forward again put a stale FWBUF
-    # mirror on CALSLT_HL's address in the BEFORE map. The mirrored cells are
-    # basic's own and are checked in the basic map.
+    # The mirrored cells are basic's own and are checked in the basic map.
     bm = {c: ram_map.Map(c, *win, use_sym=False,
                          files=[f for f in ram_map.files_for(c)
                                 if not f.endswith("basic-resident-abi.inc")])
@@ -224,9 +219,9 @@ def main():
     RANGE = re.compile(r"\$([0-9A-Fa-f]{4})(\s*(?:\.\.|-)\s*)\$([0-9A-Fa-f]{4})")
 
     def shift_ranges(line, old, new):
-        # 🔴 COMMENT RANGES MOVE WITH THEIR CELL (2026-10-13). A `$LO..$HI` that
-        # no longer starts at its cell is IGNORED by tools/ram_map.py, so a stale
-        # one silently demotes the width (ZTRAP read 3 B after D-RAMSHIFT).
+        # Comment ranges move with their cell. A `$LO..$HI` that no longer starts
+        # at its cell is ignored by tools/ram_map.py, which silently demotes the
+        # width.
         def sub(m):
             lo = int(m.group(1), 16)
             if lo != old:
@@ -264,8 +259,7 @@ def main():
                 if name == "TXTMAX":
                     new = newtop
                 elif name == "TXTMAX_NODISK":
-                    # a literal since D-RAMFLD; the first cut handled only its
-                    # derived form (`equ TXTMAX`) and the verifier refused the run
+                    # a literal; the derived form (`equ TXTMAX`) is not handled
                     new = newnod
                 elif "NOT-A-CELL" not in ln and move_of(val) is not None:
                     new = val + move_of(val)
@@ -311,11 +305,10 @@ def main():
                 if a.vals[n] != want:
                     bad.append(f"{c} {n}: ${v:04X} -> ${a.vals[n]:04X}, want ${want:04X}")
         # no new overlap (window: the workspace and a margin)
-        # 🔴 WIDTHS FROM THE *BEFORE* MAP, APPLIED AT THE *AFTER* ADDRESSES. The
-        # first cut read each map's own inferred widths, and ram_map DROPS the
-        # width of cells that overlap (disputed / overrun) -- so two cells moved
-        # onto each other vanished from the check at the moment they collided:
-        # the negative control (STRSCR moved onto FLD_DESC alone) VERIFIED.
+        # Widths come from the BEFORE map, applied at the AFTER addresses.
+        # ram_map drops the width of cells that overlap (disputed / overrun), so
+        # reading the after map would make two cells moved onto each other vanish
+        # from the check at the moment they collide.
         width = {}
         for c, m in bm.items():
             for ad in m.addrs:
@@ -347,7 +340,7 @@ def main():
                 if all(m.not_a_cell(n) or is_mirror(m, n) for n in ns):
                     continue
                 if ad < newtop:
-                    # only an ARRIVAL is a finding: MSX-DOS boot-path cells
+                    # only an arrival is a finding: MSX-DOS boot-path cells
                     # (DOS_RESV_TOP $DF93) have always lived below the ceiling
                     was = [before[c].vals.get(n) for n in ns]
                     if any(w is not None and w >= oldtop for w in was):
@@ -357,12 +350,10 @@ def main():
                 if c == "basic" and not any(n in donly for n in ns):
                     bad.append(f"basic {'/'.join(ns)} ${ad:04X}: in the diskless program RAM "
                                f"[${newtop:04X}, ${newnod:04X}) and not --disk-only")
-        # 🔴 COMMENT COPIES OF A DERIVED NAME'S ADDRESS (2026-10-13, D-FATFLOOR).
-        # `GFX_DPTR equ GFX_DBUF + 256 ; $E4F2` moves with its base, but the
-        # `$E4F2` is a hand copy no literal rewrite reaches: 48 of them went stale
-        # in the FAT-buffer rotation and only wall-literal-check (rule B, same
-        # shape as CMT below) saw it. Rewrite the copy on the declaring line when
-        # it equals the OLD resolved address; comments only, no value changes.
+        # Comment copies of a derived name's address. `GFX_DPTR equ GFX_DBUF + 256
+        # ; $E4F2` moves with its base, but the `$E4F2` is a hand copy no literal
+        # rewrite reaches. Rewrite the copy on the declaring line when it equals
+        # the old resolved address; comments only, no value changes.
         CMT = re.compile(r"^(\s*[A-Za-z_.][A-Za-z0-9_.]*\s*:?\s+equ\s+[^;]+?\s*;\s*)"
                          r"\$([0-9A-Fa-f]{4})(?!\.\.)(?![0-9A-Fa-f])", re.I)
         lines_of = {}
@@ -382,9 +373,9 @@ def main():
                     lines_of[f][i - 1] = f"{mc.group(1)}${nv:04X}{ln[mc.end():]}"
                     edits.append((f, i, f"{n} (comment copy)", v, nv))
                 elif not EQU_LIT.match(ln):
-                    # ...and a `$LO..$HI` range on a DERIVED line (`COPY_STAMP equ
+                    # ...and a `$LO..$HI` range on a derived line (`COPY_STAMP equ
                     # WRBLK_REC ; $E57A..$E57D`): left behind, ram_map ignores it
-                    # and the width goes "disputed" -- ram-map-check went RED.
+                    # and the width goes "disputed".
                     nl = shift_ranges(ln, v, nv)
                     if nl != ln:
                         lines_of[f][i - 1] = nl
@@ -394,9 +385,8 @@ def main():
             if body != open(f).read():
                 saved.setdefault(f, open(f).read())
                 open(f, "w").write(body)
-        # ⚠️ NOT-A-CELL constants never move (some are sizes), but an ADDRESS one
-        # inside a moved range must (2026-10-14: BASIC_WS_CEIL and FN_PAREA_CEIL
-        # stayed behind under the one-page shift and only the build said so).
+        # Not-a-cell constants never move (some are sizes), but an address one
+        # inside a moved range must.
         stay = sorted(f"{c} {n} ${v:04X}" for c, m in before.items() for n, v in m.vals.items()
                       if m.not_a_cell(n) and move_of(v) is not None
                       and n not in ("TXTMAX", "TXTMAX_NODISK") and not is_mirror(m, n))

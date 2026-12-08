@@ -2,30 +2,25 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Build the merged zerobas main ROM (cbios-repack arc, WS-3 / S4).
+"""Build the merged zerobas main ROM: one 32 KB slot-0 image with the MSX BIOS-low + BASIC-high layout.
 
-Per decision D4, the repacked stack ships as ONE 32 KB slot-0 "main ROM" -- the
-MSX-spec BIOS-low + BASIC-high layout -- rather than two disjoint IPS patches. This
-splices the three source components into that combined image:
+Splices three components into the combined image:
 
-  1. the repacked C-BIOS (page 0 BIOS; its dead ROM-BASIC placeholder dropped so
-     $2765-$3FFF is free, contiguous below page 1) -- the base,
-  2. the relocated BASIC ($2765-$7FFF, basic/main.asm; "AB" header pinned at
-     $4000, reclaimed low region $2765-$3FFF reserved $00 for now), and
-  3. the zerobas-tape page-0 completions (LPTOUT vector $00A5, GTPAD/GTPDL vectors
-     $00DB/$00DE, cassette vectors $00E2-$00F6, routine bodies $09EE-tape_end --
-     the $00DB/$00DE vectors repoint C-BIOS's GTPAD/GTPDL debug stubs; D5 rev 2026-07-11:
-     moved from $3A72 into the all-variant gap-1 fill when float F2 grew BASIC
-     over the old block; see tape/tape.asm FREE_ORG).
+  1. the repacked C-BIOS (page 0 BIOS, its dead ROM-BASIC placeholder dropped so the
+     space below page 1 is free and contiguous) -- the base,
+  2. the relocated BASIC (from BASIC_BASE to $7FFF, basic/main.asm; "AB" header pinned at
+     $4000, the reclaimed low region reserved $00),
+  3. optionally the zerobas-tape page-0 completions (LPTOUT vector $00A5, GTPAD/GTPDL
+     vectors $00DB/$00DE, cassette vectors $00E2-$00F6, routine bodies $09EE-tape_end;
+     the $00DB/$00DE vectors repoint C-BIOS's GTPAD/GTPDL debug stubs; tape/tape.asm
+     FREE_ORG gives the body address).
 
-Overlay order is BASIC then tape: BASIC's reserved low region is $00, and the tape
-bodies sit below it ($09EE-tape_end, C-BIOS gap-1 fill), so order no longer
-matters, but tape still lands last. The two never conflict
-in the vector regions ($00A5/$00E1 are below BASIC's $2765 base).
+Tape lands last. It never conflicts with BASIC: BASIC's reserved low region is $00, and
+the vector regions are below BASIC's base.
 
-Safety: reuses overlay_page1's ref check -- if BASIC would clobber any repacked
-byte that a direct CALL/JP targets, stop. Asserts the tape body region is free
-($00) in the repacked base before writing.
+Safety: reuses overlay_page1's ref check -- if BASIC would clobber any repacked byte that
+a direct CALL/JP targets, stop. Asserts the tape body region is free ($00) in the
+repacked base before writing.
 
     python3 tools/build_mainrom.py REPACKED.rom BASIC_RELOC.rom TAPE.bin TAPE.sym OUT.rom
 """
@@ -46,8 +41,8 @@ def sym_value(sym_path: str, label: str) -> int:
             return int(parts[-1].rstrip("Hh"), 16)
     raise SystemExit(f"label {label!r} not found in {sym_path}")
 
-# relocated BASIC low boundary: basic/main.asm's BASIC_ORG, read from the source (D-CBIOS032: $2781 -> $2BAF
-# with the rebase on C-BIOS d23d87b; tools/split_islands.py reads it the same way).
+# relocated BASIC low boundary: basic/main.asm's BASIC_ORG, read from the source
+# (tools/split_islands.py reads it the same way).
 BASIC_BASE = int(re.search(r"^BASIC_ORG:\s+equ\s+\$([0-9A-Fa-f]+)", open(os.path.join(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))), "basic", "main.asm")).read(), re.M).group(1), 16)
 TOP = 0x8000
@@ -56,33 +51,21 @@ LPTOUT_VEC = (0x00A5, 0x00A8)      # C3 JP vector, target repointed to LPTOUT bo
 PAD_PDL_VECS = (0x00DB, 0x00E1)    # GTPAD ($00DB) + GTPDL ($00DE) JP vectors,
                                    # repointed off the C-BIOS debug stubs to our bodies
 CASSETTE_VECS = (0x00E2, 0x00F6)   # seven cassette vector targets
-# MAKING ROOM lever B (TODO.md, Joost 2026-09-25 "B first, then A"): C-BIOS's own
-# alignment padding that BASIC islands may occupy -- each a `ds <pin> - $` in the
-# C-BIOS source, confirmed 2026-09-25: src/main.asm:620 pads to $0200, :3091 to the  NOT-A-CITATION
-# font at $1BBF. An island byte anywhere else, or onto a non-zero C-BIOS byte,
-# refuses the build.
-# D-HOMEKEY (2026-09-26): cbios-repack patch #4 adds 12 bytes to key_ascii, which
-# sits BEFORE that pad, so the pad -- and island 1 -- start at $1ADB, not $1ACF.
-# D-CTRLKEYS (2026-10-05): patch #6 adds 23 more there -- island 1 starts at $1AF2.
-# D-LINTTBWRAP (2026-10-06): patch #7 adds 3 more (chput.asm) -- island 1 at $1AF5.
-# Space plan A3 (2026-10-04): the two remainders of C-BIOS gap 1 around the tape
-# bodies -- $0773-$09ED (D-CBIOSDEAD 2026-11-19: grpprt / mapxy / scalxy / clrspr cut; $096A after D-SETCCUT, $09E0 before) before TAPE_BODY_LO and $0CCF-$0D00 after tape_end, up to
-# the pinned compat tail at $0D01 (basic/islands.asm, islands 3 and 4).
-# Island 4 is RETIRED (2026-10-15): $0CC9 until D-TAPLEAD grew the tape 9 B, then
-# $0CCF, and gone when its residual's cycle verify took the rest -- err_msgtab is
-# back in main page 1. ISLAND4_LO stays as the tape's CAP: C-BIOS's compat tail.
+# C-BIOS's own alignment padding that BASIC islands may occupy -- each a `ds <pin> - $` in
+# the C-BIOS source: one pads to $0200, one to the font at $1BBF. An island byte anywhere
+# else, or onto a non-zero C-BIOS byte, refuses the build. Island 1 starts after the last
+# C-BIOS key table patch, which sits before the pad; island 3 is the gap before the
+# pinned compat tail at $0D01 (basic/islands.asm).
+# ISLAND4_LO is the tape's cap: C-BIOS's compat tail.
 ISLAND4_LO = 0x0D01
-ISLAND_RANGES = ((0x0160, 0x0200), (0x19CB, 0x1BBF), (0x0B18, 0x0D01))   # D-CBIOS032 (d23d87b): island 2 the font pad, island 3 the gap before the $0D01 pin
-# ...and the PATCHES: non-padding bytes BASIC may overwrite, each only while the
-# base still holds the exact bytes named here (a C-BIOS change refuses, loudly).
-# $0010: the RST 10h vector -> zerobas's published-contract CHRGTR (lever A).
-# D-CBIOS030 (2026-11-11): the old bytes below are C-BIOS 0.30's (+ our repack); the
-# vectors' targets moved, and the two code patches moved with their code ($1038 ->
-# $0FCB, $11CF -> $1162).
-# D-CBIOSSYM (2026-11-22, for D-CBIOS032): the guards are stated by C-BIOS's own LABELS and resolved from the repacked
-# build's symbol table (build/cbios_main_msx1_eu-repacked.sym, next to the repacked ROM): a vector's old bytes are a
-# `jp <label>` or a 3-byte `ret` stub, an in-code patch is <label> + offset. A C-BIOS that moves its code moves the
-# guards with it; a renamed label refuses the build; the bytes found must still match (the guard is unchanged).
+ISLAND_RANGES = ((0x0160, 0x0200), (0x19CB, 0x1BBF), (0x0B18, 0x0D01))   # island 2 the font pad, island 3 the gap before the $0D01 pin
+# ...and the PATCHES: non-padding bytes BASIC may overwrite, each only while the base still
+# holds the exact bytes named here (a C-BIOS change refuses, loudly).
+# The guards are stated by C-BIOS's own labels and resolved from the repacked build's symbol
+# table (build/cbios_main_msx1_eu-repacked.sym, next to the repacked ROM): a vector's old
+# bytes are a `jp <label>` or a 3-byte `ret` stub, an in-code patch is <label> + offset.
+# A C-BIOS that moves its code moves the guards with it; a renamed label refuses the
+# build; the bytes found must still match.
 RET3 = ("ret3",)
 
 
@@ -94,21 +77,18 @@ def CODE(label, off, old):
     return ("code", label, off, bytes(old))
 
 
-PATCH_SPEC = {0x0008: [RET3],                   # RST 08h -> synchr (D-SYNCHR; C-BIOS's body cut)
-              0x0010: [RET3],                   # RST 10h -> chrgtr
+PATCH_SPEC = {0x0008: [RET3],                   # RST 08h -> synchr
+              0x0010: [RET3],                   # RST 10h -> chrgtr (the published-contract CHRGTR)
               0x0018: [RET3],                   # RST 18h -> outdo
               0x0028: [RET3],                   # RST 28h -> getypr
-              0x00BA: [RET3, RET3],             # ISCNTC / CKCNTC -> basic/biosfnk.asm (D-BIOSRUNG)
-              0x0120: [JP("setc")],             # SETC -> island 3 (C-BIOS declined R-SC-AF; its body stays:
-                                                #  its own NSETCX calls it)
-              0x014A: [RET3],                   # ISFLIO -> basic/biosfnk.asm (D-ISFLIO)
+              0x00BA: [RET3, RET3],             # ISCNTC / CKCNTC -> basic/biosfnk.asm
+              0x0120: [JP("setc")],             # SETC -> island 3 (C-BIOS's body stays: its own NSETCX calls it)
+              0x014A: [RET3],                   # ISFLIO -> basic/biosfnk.asm
               0x014D: [JP("outdlp")],           # OUTDLP -> basic/biosfnk.asm (BASIC-coupled: a failed print is
-                                                #  Device I/O error, D-LPTSTOP; the gate's outdlp_noprn row)
-              0x0159: [RET3],                   # CALBAS -> basic/biosfnk.asm (D-BIOSRUNG)
+                                                #  Device I/O error; the gate's outdlp_noprn row)
+              0x0159: [RET3],                   # CALBAS -> basic/biosfnk.asm
               # the in-code patch: <C-BIOS label> + offset, and the bytes that must be there
               "chput_ttypos": CODE("chput", 27, [0x3A, 0xDD, 0xF3])}   # CHPUT: TTYPOS = CSRX-1 (0-based)
-              # D-CBIOS032: boot_houtd (d23d87b's boot leaves H.OUTD alone), nsetcx_px (NSETCX is C-BIOS's)
-              # and isr_music (C-BIOS's own player plays the queues) are gone with the rebase.
 
 
 def load_cbios_sym(path):
@@ -146,18 +126,17 @@ def resolve_patch_ranges(sym):
 PATCH_RANGES = None   # resolved in main() from the repacked ROM's symbol table
 
 
-TAPE_BODY_LO = 0x09EE              # routine bodies; hi = tape_end (arg); must
-                                   # equal tape/tape.asm FREE_ORG (D5 rev 2026-07-11)
+TAPE_BODY_LO = 0x09EE              # routine bodies; hi = tape_end (arg); must equal tape/tape.asm FREE_ORG
 
 
 def overlay_islands(merged: bytearray, islands: bytes) -> int:
-    """Overlay the NON-ZERO island bytes; refuse any outside ISLAND_RANGES or onto
+    """Overlay the non-zero island bytes; refuse any outside ISLAND_RANGES or onto
     a non-zero byte of the base. Returns the byte count placed."""
     if len(islands) != BASIC_BASE:
         sys.exit(f"islands: expected {BASIC_BASE} B ($0000-${BASIC_BASE - 1:04X}), "
                  f"got {len(islands)}")
-    # every PATCH the islands touch must still find C-BIOS's exact old bytes --
-    # checked ONCE, against the untouched base, before anything is overlaid
+    # every PATCH the islands touch must still find C-BIOS's exact old bytes; checked once,
+    # against the untouched base, before anything is overlaid
     for p, old in PATCH_RANGES.items():
         if any(islands[p:p + len(old)]):
             have = bytes(merged[p:p + len(old)])
@@ -196,7 +175,7 @@ def build(repacked: bytes, basic: bytes, tape: bytes, tape_end: int,
 
     merged = bytearray(repacked)
 
-    # 1) splice BASIC over $2765-$7FFF, checking we clobber no referenced stub.
+    # 1) splice BASIC over its region, checking we clobber no referenced stub.
     overwritten = [BASIC_BASE + i for i in range(len(basic))
                    if repacked[BASIC_BASE + i] != 0
                    and repacked[BASIC_BASE + i] != basic[i]]
@@ -217,18 +196,17 @@ def build(repacked: bytes, basic: bytes, tape: bytes, tape_end: int,
                  "CALL/JP -- relocate it before BASIC can take this region.")
     merged[BASIC_BASE:TOP] = basic
 
-    # 2) overlay tape -- NONE since D-CBIOS032: C-BIOS d23d87b has its own cassette BIOS, which passes every
-    # tape page; `tape` is None then.
+    # 2) overlay tape -- none when `tape` is None: C-BIOS has its own cassette BIOS.
     if tape is None:
         if islands is not None:
             n = overlay_islands(merged, islands)
             print(f"islands: {n} B placed in C-BIOS padding")
         print(f"OK: merged main ROM -- repacked C-BIOS + BASIC(${BASIC_BASE:04X}-$7FFF)")
         return bytes(merged)
-    # (the v0.31 tape overlay, kept for a build that passes one) Assert the body region is free in the repacked base first.
-    # Space plan A3: and that it ends before island 4. The island overlay skips
-    # $00 bytes and refuses only a non-zero island byte on a non-zero base byte,
-    # so a tape grown into island 4 would silently replace a table's $00 entries.
+    # Tape overlay, for a build that passes one. The body region must be free in the repacked
+    # base and end before ISLAND4_LO, the compat tail: the island overlay skips $00 bytes and refuses only a
+    # non-zero island byte on a non-zero base byte, so a tape grown past that cap would
+    # silently replace a table's $00 entries.
     if tape_end > ISLAND4_LO:
         sys.exit(f"error: tape ends at ${tape_end:04X}, past island 4 (${ISLAND4_LO:04X}) "
                  f"-- move island 4's contents (basic/islands.asm) before growing the tape")

@@ -1,32 +1,29 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""battery-membership-check — every `*-acceptance` target is COLLECTED, or its
+r"""battery-membership-check: every `*-acceptance` target is collected, or its
 absence has a written reason.
 
-🔴 WHY THIS EXISTS (D-UNCOLLECTED, 2026-09-01). `make gates` collects **22 of
-the Makefile's 68 `*-acceptance` targets**. Nothing recorded that, nothing
-justified it, and the project's own memory called `make gates` "the whole
-acceptance-gate battery". Running the other 46 by hand found **three RED**:
+`make gates` collected 22 of the Makefile's 68 `*-acceptance` targets, with
+nothing recording or justifying the rest. Running the other 46 by hand found
+three red:
 
-  * `cursor-acceptance`  a real divergence (`X=TAB(5)` outside PRINT) AND a
+  * `cursor-acceptance`  a real divergence (`X=TAB(5)` outside PRINT) and a
                          stale KNOWN_RED exemption whose 8 rows now all agree
-  * `namspc-acceptance`  a POSITIVE CONTROL failing on the reference, so it
+  * `namspc-acceptance`  a positive control failing on the reference, so it
                          refuses and measures nothing
   * `time-acceptance`    `is_jiffy` off by one
 
-Same shape as `check_selftests.py` ("a script outside the battery can be RED FOR
-MONTHS and nobody learns") and `check_probe_reach.py` ("a probe no make target
-runs"). 🎯 THE GAP BETWEEN THEM IS WHAT BIT: probe-reach asks whether SOME target
-runs the probe, which is weaker than whether the BATTERY does. All 46 pass
-probe-reach and none was collected.
+Same shape as `check_selftests.py` and `check_probe_reach.py`. Probe-reach asks
+whether some target runs the probe, which is weaker than whether the battery
+does: all 46 passed probe-reach and none was collected.
 
-Excluding a suite is legitimate. Excluding it SILENTLY is not: an entry in
+Excluding a suite is legitimate, silently excluding it is not: an entry in
 `tools/battery-exclusions.txt` needs a reason, so the list can grow but never
-quietly -- the discipline `EXPECT_ARG` and `REGENERATED` already use.
+quietly (as `EXPECT_ARG` and `REGENERATED` already do).
 
 Exit: 0 clean, 1 an acceptance target is neither collected nor excused,
-2 the INSTRUMENT could not measure (a degenerate parse).
+2 the instrument could not measure (a degenerate parse).
 
     python3 tools/check_battery_membership.py [--selftest]
 """
@@ -51,12 +48,9 @@ def battery(src: str) -> set[str]:
         m = re.search(rf'^{name}\s*=\s*"""(.*?)"""', src, re.S | re.M)
         if m:
             out |= set(m.group(1).split())
-    # 🔴 POSTCHECKS IS A THIRD LIST AND IT IS COLLECTED TOO (D-TIERDOC 2026-09-14).
-    # It is a python list literal, not a triple-quoted blob, so the two patterns
-    # above cannot see it -- and a unit this gate cannot see reads as "a suite
-    # nobody runs", which is the exact failure this gate exists to catch, aimed at
-    # itself. MUTATORS is deliberately NOT added: every name in it is already in
-    # STATIC, so it is a scheduling hint, not a membership list.
+    # POSTCHECKS is a third collected list. It is a python list literal, not a
+    # triple-quoted blob, so the patterns above cannot see it. MUTATORS is not
+    # added: every name in it is already in STATIC (a scheduling hint only).
     m = re.search(r'^POSTCHECKS\s*=\s*\[(.*?)\]', src, re.S | re.M)
     if m:
         out |= {a or b for a, b in
@@ -64,15 +58,9 @@ def battery(src: str) -> set[str]:
     return out
 
 
-# 🔴 `-check` JOINED THE DENOMINATOR 2026-09-05, AFTER THIS GATE WATCHED A NEW
-# ONE GO UNCOLLECTED. `build-assert-check` was added to the Makefile and to the
-# `gates` variable, the full battery ran 108/108 GREEN, and the new gate had not
-# run at all -- the battery's real membership lives in `tools/run_gates.py`'s
-# STATIC/EMULATOR lists, which are a SECOND list nothing cross-checked. The only
-# signal was grepping the log for the target's own name.
-# 🎯 And this gate could not have caught it, by construction: its denominator was
-# `*-acceptance` only. The static `-check` tier is precisely the one D-GATESKIP
-# measured as catching the real reds, so leaving it out inverted the priority.
+# `-check` targets are policed too: the battery's real membership lives in the
+# STATIC/EMULATOR lists of `tools/run_gates.py`, a second list that nothing else
+# cross-checks, and the static `-check` tier is the one that catches real reds.
 SUFFIXES = ("-acceptance", "-check")
 
 
@@ -101,27 +89,21 @@ def exclusions(path: str) -> dict[str, str]:
     return out
 
 
-# An exclusion that claims a suite is GREEN carries the date it was measured.
-# Entries without this phrase (the `citation-check` alias) are not suites and are
-# not held to a rotation.
+# An exclusion that claims a suite is green carries the date it was measured.
+# Entries without this phrase (the `citation-check` alias) are not suites and
+# are not held to a rotation.
 MEASURED = "MEASURED GREEN"
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def rotation(exc: dict) -> int:
-    """🔴 A MANUAL ROTATION IS ONLY VISIBLE AS INCOMPLETE IF SOMEONE READS EVERY
-    ENTRY SIDE BY SIDE — so nothing saw the 2026-09-08 pass cover FOUR of the
-    five. `lnblank-say-acceptance` was skipped, and its green stood from
-    2026-09-02 for eight days across every ROM move in between, while the four
-    that WERE re-run each carried a confident fresh date.
+    """Check that the measured exclusions share one re-measure date.
 
-    🎯 THIS ARM CHECKS WHAT IS FREE TO KEEP RIGHT, NOT WHAT IS EXPENSIVE.
-    Whether the recorded green is STALE against today's ROM cannot be settled
-    here — that costs a real re-run of all five, and making every ROM-moving
-    commit pay it is a decision with a price. Whether the five AGREE on when
-    they were last measured costs nothing, and it is the failure that actually
-    happened: re-running them together is one command, and a straggler is a
-    typo away from invisible."""
+    A manual rotation that skips one entry is invisible unless every entry is
+    read side by side. This checks what is free: whether the entries agree on
+    when they were last measured. Whether the recorded green is stale against
+    the current ROM costs a real re-run of every suite, so it is not checked.
+    """
     dated = {t: max(DATE.findall(r), default=None)
              for t, r in exc.items() if MEASURED in r}
     if not dated:
@@ -152,10 +134,9 @@ def check(root=ROOT) -> int:
     src = open(os.path.join(root, "tools", "run_gates.py")).read()
     mk = open(os.path.join(root, "Makefile")).read()
     gates, targets = battery(src), acceptance_targets(mk)
-    # 🔴 REFUSE ON A DEGENERATE PARSE. The first cut of this measurement used a
-    # regex that matched nothing, reported an EMPTY battery, and would have
-    # called all 86 probes uncollected -- a plausible table from an input it
-    # misread.
+    # Refuse on a degenerate parse: a regex that matches nothing would report an
+    # empty battery and call every probe uncollected, a plausible table from a
+    # misread input.
     if len(gates) < MIN_GATES or len(targets) < MIN_TARGETS:
         print(f"INSTRUMENT: parsed {len(gates)} gate name(s) and {len(targets)} "
               f"acceptance target(s); floors are {MIN_GATES}/{MIN_TARGETS}. The "
@@ -215,7 +196,7 @@ def selftest() -> int:
     shutil.copy(os.path.join(ROOT, "tools", "run_gates.py"),
                 os.path.join(tmp, "tools", "run_gates.py"))
     src = open(EXCL).read().splitlines(keepends=True)
-    # drop the first non-comment entry -> that target is now unexcused
+    # drop the first non-comment entry so that target is unexcused
     kept = [l for l in src if l.lstrip().startswith("#") or not l.strip()]
     body = [l for l in src if l not in kept]
     open(os.path.join(tmp, "tools", "battery-exclusions.txt"), "w").writelines(
@@ -230,10 +211,9 @@ def selftest() -> int:
         'STATIC = """basic-reloc"""\nEMULATOR = """deadcode"""\n')
     arm("S4 a degenerate battery parse REFUSES (rc 2), never reports a finding",
         check(tmp) == 2)
-    # --- S5/S6: the rotation arm, planted BOTH ways (D-EXCLROT2) -------------
-    # 🔴 The live tree passing S1 does not prove this arm looks at anything: it
-    # would also pass if `rotation()` were `return 0`. So one entry is dragged
-    # back to an older date and must be NAMED.
+    # S5/S6: the rotation arm, planted both ways. A clean live tree does not
+    # prove the arm looks at anything (it would pass if rotation() returned 0),
+    # so one entry is dragged back to an older date and must be named.
     live = exclusions(EXCL)
     arm("S5 the live exclusions agree on one re-measure date", rotation(live) == 0)
     behind = dict(live)

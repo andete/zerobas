@@ -13,7 +13,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [bios_spec_index.py](../tools/bios_spec_index.py) -- Generate docs/bios/index.md: every MSX1 BIOS entry, its region, contract level and spec state. *make `bios-spec-index`, `bios-spec-index-check`; called by `tools/precommit_generated.py`*
 - [check_alias_order.py](../tools/check_alias_order.py) -- No `equ` whose value pasmo 0.5.3 cannot know yet is USED above its own line. *make `alias-order-check`*
 - [check_asm_strict.py](../tools/check_asm_strict.py) -- Turn pasmo's silent failures into errors. *make `asm-strict-check`; called by `tools/placer.py`*
-- [check_battery_membership.py](../tools/check_battery_membership.py) -- Battery-membership-check — every `*-acceptance` target is COLLECTED, or its absence has a written reason. *make `battery-membership-check`; called by `tools/check_no_hostkill.py`*
+- [check_battery_membership.py](../tools/check_battery_membership.py) -- Battery-membership-check: every `*-acceptance` target is collected, or its absence has a written reason. *make `battery-membership-check`; called by `tools/check_no_hostkill.py`*
 - [check_build_asserts.py](../tools/check_build_asserts.py) -- Build-assert-check — an ALIGNMENT assert over a moving symbol is a landmine. *make `build-assert-check`*
 - [check_chokepoints.py](../tools/check_chokepoints.py) -- Where a shared helper exists, a hand-rolled copy is a bug. *make `chokepoint-check`*
 - [check_citation_paths.py](../tools/check_citation_paths.py) -- A committed doc or source comment may not cite a `scratchpad/` path the repo does not contain. *make `basic-reloc`, `citation-check`; called by `tools/precommit_bookkeeping.py`*
@@ -31,12 +31,12 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`*
 - [check_knife_guard.py](../tools/check_knife_guard.py) -- A knife runner must be able to prove its cut reached the ROM. *make `knife-guard-check`*
 - [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Gate: every knife runner must act on its ROM hash, not just print it. *make `knife-rom-guard-check`*
-- [check_kwtable_identity.py](../tools/check_kwtable_identity.py) -- Assert the `kwtable` SINGLE-COPY invariant (subrom wave 3, spec §2/§7 gate 1). *make `basic-reloc`*
+- [check_kwtable_identity.py](../tools/check_kwtable_identity.py) -- Assert the `kwtable` single-copy invariant (subrom wave 3, spec §2/§7 gate 1). *make `basic-reloc`*
 - [check_line_citations.py](../tools/check_line_citations.py) -- Gate: no tracked file cites another file BY LINE NUMBER. *make `line-citation-check`*
 - [check_needle_case.py](../tools/check_needle_case.py) -- Needle-case-check — a capitalised needle in a CASE-FOLDED table can never match. *make `needle-case-check`*
 - [check_no_hostkill.py](../tools/check_no_hostkill.py) -- No unit the gate pool runs may kill what it did not start. *make `hostkill-check`*
 - [check_patch_freshness.py](../tools/check_patch_freshness.py) -- The shipped BASIC deliverable must match the sources that are committed beside it. *make `patch-freshness-check`*
-- [check_perf_pins.py](../tools/check_perf_pins.py) -- The standing ASYMMETRIC performance check. *make `perf-pin-check`*
+- [check_perf_pins.py](../tools/check_perf_pins.py) -- Standing asymmetric performance check. *make `perf-pin-check`*
 - [check_probe_injectors.py](../tools/check_probe_injectors.py) -- There is ONE type-ahead injector in this tree. *make `injector-check`*
 - [check_probe_preflight.py](../tools/check_probe_preflight.py) -- Every openMSX launch in this tree goes through the preflight. *make `preflight-check`*
 - [check_probe_reach.py](../tools/check_probe_reach.py) -- Probe-reach-check — which probes does no `make` target ever run? *make `probe-reach-check`*
@@ -47,7 +47,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_rom_parts.py](../tools/check_rom_parts.py) -- Every file a ROM INCLUDES must be a prerequisite of that ROM. *make `rom-parts-check`*
 - [check_selftests.py](../tools/check_selftests.py) -- Every script that advertises a `--selftest` must PASS it. *make `selftest-check`*
 - [check_session_paths.py](../tools/check_session_paths.py) -- No tracked file carries a path into an assistant session's private space. *make `session-path-check`*
-- [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check — every `.inc` under basic/ and sub/ must be ASSEMBLED. *make `shared-body-check`*
+- [check_shared_bodies.py](../tools/check_shared_bodies.py) -- Shared-body-check: every `.inc` under basic/, sub/ and disk/ must be assembled. *make `shared-body-check`*
 - [check_stub_inline.py](../tools/check_stub_inline.py) -- Stubinl-check -- every inline-index tenant call is well formed (D-STUBINL). *make `stubinl-check`*
 - [check_sub_walls.py](../tools/check_sub_walls.py) -- The sub-ROM wall readout, gated (docs/spec-subwall-readout.md). *make `basic-reloc`*
 - [check_switch_builds.py](../tools/check_switch_builds.py) -- Flip every conditional-compilation switch and ASSEMBLE. *make `switch-build-check`*
@@ -81,7 +81,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 
 Run by a make target that is not a gate unit.
 
-- [build_mainrom.py](../tools/build_mainrom.py) -- Build the merged zerobas main ROM (cbios-repack arc, WS-3 / S4). *make `$(MAIN_ROM)`; called by `tools/build_patches.py`*
+- [build_mainrom.py](../tools/build_mainrom.py) -- Build the merged zerobas main ROM: one 32 KB slot-0 image with the MSX BIOS-low + BASIC-high layout. *make `$(MAIN_ROM)`; called by `tools/build_patches.py`*
 - [build_patches.py](../tools/build_patches.py) -- Build the zerobas ROM patches (IPS + BPS) — portable, no shell required. *make `$(MAIN_ROM)`, `tape/zerobas-tape-msx1.ips`; called by `tools/check_patch_freshness.py`*
 - [build_repacked_cbios.py](../tools/build_repacked_cbios.py) -- Build the repacked C-BIOS main ROM reproducibly (cbios-repack arc, WS-3 / S4). *make `$(MAIN_ROM)`; called by `tools/build_patches.py`, `tools/check_tracked_inputs.py`*
 - [check_layout_invariant.py](../tools/check_layout_invariant.py) -- The invariant a LAYOUT PASS is allowed to preserve. *make `layout-invariant`, `layout-invariant-record`, `layout-invariant-selftest`*
@@ -133,7 +133,7 @@ Nothing in the tree runs these; the usage is in each tool's docstring.
 - [sym_to_openmsx.py](../tools/sym_to_openmsx.py) -- Convert a pasmo `--sym` symbol file to openMSX 'generic' symbol format.
 - [todo_subject_check.py](../tools/todo_subject_check.py) -- Does each TODO item's SUBJECT still exist?
 - [who_reaches.py](../tools/who_reaches.py) -- Who can reach routine X, resolving fall-through and shared tails.
-- [ws_shift.py](../tools/ws_shift.py) -- Move blocks of zerobas's private workspace, and PROVE that exactly those blocks moved.
+- [ws_shift.py](../tools/ws_shift.py) -- Move blocks of zerobas's private workspace and prove that exactly those blocks moved.
 
 ## Probe library (21)
 

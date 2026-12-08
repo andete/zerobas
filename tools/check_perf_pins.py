@@ -1,55 +1,48 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-PERFPIN — the standing ASYMMETRIC performance check.
+r"""Standing asymmetric performance check.
 
-`docs/spec-basic-paintvram.md`'s own item proposed it: *"a standing asymmetric
-perf check falls out of the same instrument: RED only when an operation is
-significantly slower than BOTH references, never when it is faster"*, against
-Joost's policy — **faster or comparable is not a worry; significantly SLOWER
-is.**
+Proposed in `docs/spec-basic-paintvram.md`: red only when an operation is
+significantly slower than both references, never when it is faster (policy:
+faster or comparable is fine, significantly slower is not).
 
-🔴 BUT "SLOWER THAN BOTH REFERENCES" CANNOT BE THE GATE ON ITS OWN, and saying so
-is the whole design. `PAINT` is 2× slower TODAY and that is a filed, open on-par-speed
-item — a gate that simply asserted the policy would be RED on arrival, and a gate
-that is red for a known reason teaches nobody anything. So the rule is:
+That rule cannot gate on its own: an operation can be slow for a known, filed
+reason (PAINT measured 2x slower than the references when this was written),
+and a gate red on arrival teaches nothing. Instead:
 
-    RED when an operation is slower THAN ITS OWN PINNED BASELINE by more than the
-    margin. The reference columns are REPORTED for context and never gate.
+    RED when an operation is slower than its own pinned baseline by more than
+    the margin. The reference columns are reported for context and never gate.
 
-That is the asymmetry the policy asks for, made actionable: it cannot fire for
-being slow, only for getting SLOWER.
+It fires only on getting slower, never on being slow.
 
-🎯 AND IT EXISTS BECAUSE THE DRIFT ALREADY HAPPENED, MEASURED, WITH NOTHING
-WATCHING. D-PAINTSCAN recorded the reverted tree at flood **29.742824** on
-2026-08-25. On 2026-09-16 the same deterministic stopwatch reads **30.922748** —
-**+4.0 %**, ratio 2.02x -> 2.10x. Nothing in the battery could see it. A pin is
-what turns that from an anecdote into a gate.
+The pin is needed because drift already happened unwatched: the paint flood
+read 29.742824 on 2026-08-25 and 30.922748 on 2026-09-16 (+4.0 %, ratio 2.02x
+-> 2.10x) and nothing in the battery saw it.
 
-⚠️ THE STOPWATCH IS EXACT AND DETERMINISTIC, which is what makes a pin legitimate
-here at all: the case's own BASIC POKEs a watched cell either side of the
-operation and openMSX logs the emulated instant of each write, so the difference
-IS the duration and it repeats bit-identically across runs
-(`docs/spec-probe-budget.md` §6). A wall-clock timer could not be pinned this
-tightly.
-⚠️ MARGIN 3 %: above the 0 % the instrument's determinism would allow, so a pin
-refresh is not needed for noise, and far below the 4 % drift that went unnoticed.
+A pin is legitimate because the stopwatch is exact and deterministic: the
+case's own BASIC POKEs a watched cell either side of the operation and openMSX
+logs the emulated instant of each write, so the difference is the duration and
+repeats bit-identically (`docs/spec-probe-budget.md` §6). A wall-clock timer
+could not be pinned this tightly.
+
+Margin 3 %: above the 0 % the determinism would allow, so a pin refresh is not
+needed for noise, and far below the 4 % drift that went unnoticed.
 """
 from __future__ import annotations
 import os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# ⚠️ THE MEASUREMENT IS NOT IN THIS FILE. It is `scratchpad/paint_stopwatch.py`,
-# which is OUTSIDE `run_gates.py`'s fingerprinted trees -- so it is named there
-# in FINGERPRINT_FILES, and the path is spelled out HERE so the one-hop premise
-# check can see the reach. Do not turn this back into a bare `sys.path` join:
-# `import paint_stopwatch` on its own is invisible to that check.
+# The measurement lives in `scratchpad/paint_stopwatch.py`, outside
+# `run_gates.py`'s fingerprinted trees, so it is named in FINGERPRINT_FILES
+# and the path is spelled out here for the one-hop premise check. Keep the
+# literal path: a bare `import paint_stopwatch` is invisible to that check.
 sys.path.insert(0, os.path.dirname(os.path.join(ROOT, "scratchpad/paint_stopwatch.py")))
 import paint_stopwatch as sw                                       # noqa: E402
 
 MARGIN = 0.03
 
-# label: (pinned zb seconds, when, why this number)
+# label: (pinned zb seconds, date, why this number)
 PINS = {
     "paint.flood":  (3.595617,  "2026-10-20", "D-PAINTCELL: the neighbour-row scan answers a "
                                 "whole cell from one pattern/colour read; was 30.922748 "

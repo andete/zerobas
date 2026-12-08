@@ -1,62 +1,47 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""shared-body-check — every `.inc` under basic/ and sub/ must be ASSEMBLED.
+r"""shared-body-check: every `.inc` under basic/, sub/ and disk/ must be assembled.
 
-WHY THIS EXISTS. D-TRUNCLOAD bounded `relink`'s walk in `sub/lineedit.asm`
-(`HL == PRGEND` -> `>=`, which is what stopped a truncated program hanging the
-machine). A sweep for the same shape then found a SECOND copy of that loop, in
-`basic/lineedit-body.inc` -- byte-identical before the fix, divergent after --
-and that file is included by NOTHING. It is the only `.inc` in the tree that is
-not, so nothing was watching.
+A shared body that nothing includes is worse than dead code: it reads as a
+live routine while free to drift from the real one. `deadcode-check` cannot
+see this class, since it reasons about labels in an assembled image and an
+unassembled file contributes none.
 
-🔴 A DEAD SHARED BODY IS WORSE THAN DEAD CODE. Ordinary dead code does nothing;
-a dead COPY of a live routine reads as the live one. `deadcode-check` cannot see
-this class: it reasons about labels in an assembled image, and an unassembled
-file contributes none.
+The match is by basename, because sources include each other across
+directories with relative paths (`include "../basic/title-body.inc"` from
+`sub/title.asm`). Comparing against repo-relative paths reports every
+cross-directory include as dead.
 
-⚠️ THE MATCH IS BY BASENAME, AND THAT IS FORCED. Sources include each other
-across the basic/sub boundary with relative paths -- `include
-"../basic/title-body.inc"` from `sub/title.asm`, `include "equates.inc"` from
-`sub/sub.asm`. A first cut compared the include text against repo-relative paths
-and reported FIVE dead files, four of them false: every cross-directory include
-missed. A checker whose failure mode is "everything looks dead" would have been
-believed exactly once.
+The tool refuses on a degenerate scan: if the include regex matches almost
+nothing (syntax change, moved tree, bad glob) every `.inc` would look dead.
+That is an instrument failure, exit 2, never a finding.
 
-🔴 AND IT REFUSES ON A DEGENERATE SCAN. If the include regex matches nothing at
-all -- a syntax change, a moved tree, a bad glob -- every `.inc` looks dead and
-the tool would print a catastrophic, entirely false report. Zero includes found
-is an INSTRUMENT failure, exit 2, never a finding.
+A second rule: a shared body may not spell a per-ROM buffer name in code
+(see PERROM below).
 """
 from __future__ import annotations
 
 import os
 import re
 import sys
-# 🔴 `probe_tmp` AT MODULE LEVEL, NOT INSIDE THE SELFTEST. It sets
-# `tempfile.tempdir` as an IMPORT SIDE EFFECT, so the selftest's planted-body
-# directory lands under /tmp/zerobas -- and `tools/check_temp_root.py` scans
-# STATICALLY, so a function-local import reads as "reaches no chokepoint" and it
-# refused the build. Both facts are the point: the root is real, and the gate
-# that polices it cannot see a runtime import.
+# Imported at module level: probe_tmp sets `tempfile.tempdir` as an import side
+# effect (the selftest's planted dir lands under /tmp/zerobas), and
+# `tools/check_temp_root.py` scans statically, so a function-local import would
+# read as reaching no chokepoint.
 sys.path.insert(0, os.path.join(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
 import probe_tmp                  # noqa: E402,F401 -- sets tempfile.tempdir
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 🔴 `disk` WAS MISSING UNTIL 2026-09-20 (D-SAVEPORT), AND THAT MADE THIS GATE
-# BLIND IN THE ONE DIRECTION IT EXISTS TO WATCH. A shared body included ONLY by
-# disk.rom read as "included by NOTHING" -- the exact false positive this file's
-# own header warns a bad glob produces. It stayed invisible because every shared
-# body disk.rom includes was ALSO included by sub, until sv-savdisk.inc moved
-# out of the sub-ROM and into disk.rom alone.
+# `disk` must be listed: a shared body included only by disk.rom would
+# otherwise read as included by nothing.
 DIRS = ("basic", "sub", "disk")
 INCLUDE = re.compile(r'^\s*include\s+"([^"]+)"', re.I | re.M)
 ALLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                      "shared-body-allow.txt")
-# A scan that finds fewer than this many includes is not a tree this tool
-# understands. The real count is ~100; the floor only has to be far above
-# "the regex broke".
+# A scan finding fewer includes than this is not a tree this tool understands.
+# The real count is ~100; the floor only has to sit well above "the regex broke".
 MIN_INCLUDES = 20
 
 
@@ -78,7 +63,7 @@ def included_basenames(files):
 
 
 def allowlist():
-    """basename -> reason. A dead body may be KEPT, but only with a reason."""
+    """basename -> reason. A dead body may be kept, but only with a reason."""
     out = {}
     if not os.path.exists(ALLOW):
         return out
@@ -92,41 +77,32 @@ def allowlist():
 
 
 
-# --- THE SECOND RULE: A SHARED BODY MAY NOT SPELL A PER-ROM BUFFER NAME -------
-# 🔴 THIS IS THE DEFECT THAT COST STEP 12 A DAY, AS A GATE (D-NEUTRALSWEEP,
-# 2026-09-21). `basic/fatiow-body.inc` buffered each byte with
-# `ld de, FSECTOR_BUF` where its read twin says `FAT_DBUF`. In main and sub those
-# are ONE address, so it assembled clean and was invisible; in `disk.rom`
-# `FSECTOR_BUF` resolves through the generated ABI to MAIN's $E5C0 while
-# `FAT_DBUF` is $E2A0 -- so every byte went to main's buffer and the flush wrote
-# the untouched one.
-# 🎯 IT IS A CLASS, NOT AN INCIDENT, AND THE SWEEP PROVED IT: FIVE MORE shared
-# bodies still spelled the per-ROM name in CODE (fat-delete, fiawalked, fld-fill,
-# format, randio -- 31 references). None of them bit, because no ROM that binds
-# the names differently includes them YET. Each was one `include` away.
-# 🔬 The conversion is provably a no-op where the names alias: both ROMs came out
-# BYTE-IDENTICAL.
-# ⚠️ COMMENTS ARE EXEMPT ON PURPOSE. `fatio-body.inc` and `fatiow-body.inc` carry
-# the rule itself in prose and must go on naming the wrong name to state it.
+# --- second rule: a shared body may not spell a per-ROM buffer name ----------
+# In main and sub FSECTOR_BUF/FWBUF alias the neutral FAT_DBUF/FAT_MBUF, so a
+# body using the per-ROM name assembles clean there. In `disk.rom`
+# `FSECTOR_BUF` resolves through the generated ABI to main's $E5C0 while
+# `FAT_DBUF` is $E2A0, so the body reads or writes the wrong buffer. Converting
+# the name is a no-op where the names alias (both ROMs came out byte-identical).
+# Comments are exempt: `fatio-body.inc` and `fatiow-body.inc` state the rule in
+# prose and must name the wrong name to do it.
 PERROM = re.compile(r"\b(FSECTOR_BUF|FWBUF)\b")
 NEUTRAL = {"FSECTOR_BUF": "FAT_DBUF", "FWBUF": "FAT_MBUF"}
 
 
-# A DECLARATION is not a reference. `basic/sysvars.inc` is where these names are
-# BOUND (`FWBUF equ $E7C0`, `FAT_MBUF equ FWBUF`) and the generated ABI is where
-# disk.rom IMPORTS main's -- both must go on spelling them. The rule is about a
-# body that READS OR WRITES through the name.
+# A declaration is not a reference. `basic/sysvars.inc` binds these names
+# (`FWBUF equ $E7C0`, `FAT_MBUF equ FWBUF`) and the generated ABI imports main's
+# into disk.rom; both must keep spelling them. The rule covers bodies that read
+# or write through the name.
 EQU_DEF = re.compile(r"^\s*\w+\s+equ\b", re.IGNORECASE)
 PERROM_EXEMPT_FILES = ("basic/sysvars.inc", "disk/equates.inc",
                        "disk/basic-resident-abi.inc", "sub/equates.inc")
 
 
 def perrom_hits(rel):
-    """[(line, text, name)] for CODE references only.
+    """[(line, text, name)] for code references only.
 
-    Comments are exempt (two bodies state the rule in prose and must name the
-    wrong name to do it), and so are `equ` DEFINITIONS and the files whose job
-    is to bind or import these names.
+    Comments, `equ` definitions and the files that bind or import these names
+    are exempt.
     """
     out = []
     if rel.replace(os.sep, "/") in PERROM_EXEMPT_FILES:
@@ -179,7 +155,7 @@ def check(verbose=True):
             print("  clean — every .inc is assembled (or allowlisted with a "
                   "reason)")
 
-    # --- rule 2: no per-ROM buffer name in a shared body's CODE --------------
+    # --- rule 2: no per-ROM buffer name in a shared body's code --------------
     named = []
     for rel in files:
         if not rel.endswith(".inc"):
@@ -212,16 +188,15 @@ def selftest():
 
     files = list(sources())
     inc = included_basenames(files)
-    # 🟢 THE CONTROL THAT MATTERS: a file included ONLY across the directory
-    # boundary, by a relative path. This is the case the first cut got wrong,
-    # and it is why the match is by basename.
+    # Control: a file included only across the directory boundary by a relative
+    # path, which is why the match is by basename.
     arm("S1 a cross-directory relative include is seen "
         "(title-body.inc, included as '../basic/title-body.inc')",
         "title-body.inc" in inc)
     arm(f"S2 the scan is not degenerate ({len(inc)} includes, "
         f"floor {MIN_INCLUDES})", len(inc) >= MIN_INCLUDES)
-    # 🔴 THE PLANTED DRIFT. Without this the checker could match nothing and
-    # still report "clean" for the whole tree.
+    # Negative control: without it the checker could match nothing and still
+    # report clean.
     arm("S3 a name that is NOT included is not reported as included",
         "no-such-body.inc" not in inc)
     # the degenerate-input refusal, driven rather than asserted
@@ -232,10 +207,9 @@ def selftest():
             "reporting every .inc dead", check(verbose=False) == 2)
     finally:
         globals()["INCLUDE"] = saved
-    # --- rule 2's arms, each with its negative control --------------------
-    # 🔴 THE PLANT IS A FILE, not a string, because perrom_hits READS THE TREE.
-    # An arm that only exercised the regex would pass while the file walk was
-    # blind -- the shape that let the ORIGINAL defect through six shared bodies.
+    # --- rule 2's arms, each with a negative control ----------------------
+    # The plant is a file, not a string, because perrom_hits reads the tree: an
+    # arm that only exercised the regex would pass while the file walk was blind.
     import tempfile
     d = tempfile.mkdtemp(prefix="sharedbody-")
     plant = os.path.join(d, "planted-body.inc")
