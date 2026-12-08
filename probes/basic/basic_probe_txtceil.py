@@ -24,8 +24,7 @@ wrong instrument for this defect. This one is zerobas-only ON PURPOSE and says s
 🔴 AND A ONE-SIDED INVARIANT IS TRIVIALLY SATISFIED BY A MACHINE THAT STORES
 NOTHING, which is exactly how a bound that over-refuses would look GREEN here.
 `c.fits` is the other half: a program that comfortably fits must be stored IN
-FULL. Without it, `p.n25`/`p.n40` would pass on a ROM that refused every line
-[[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+FULL. Without it, `p.n25`/`p.n40` would pass on a ROM that refused every line.
 
 ⚠️ AND EVERY ROW CHECKS ITS OWN FIXTURE BEFORE ITS SUBJECT. An earlier cut used
 `CLEAR 300,TXTTAB+400`, which is REFUSED — HIMEM stays at its default `$F380` —

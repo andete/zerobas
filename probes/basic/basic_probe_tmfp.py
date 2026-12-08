@@ -61,8 +61,7 @@ TWO READINGS, ONE GRAMMAR.
     so the only `[` on the screen is the one it printed.
   * `u.*` rows are UNTRAPPED and read the clipped `screen_tail` of `RUN` -- the
     message TEXT, its line number, whether it printed ONCE, and whether the
-    next line ran. A code-only reading is structurally blind to all four
-    ([[readout-blind-to-its-own-subject]]).
+    next line ran. A code-only reading is structurally blind to all four.
 
 ⚠️ Every row is a STORED program driven by `RUN`. In direct mode an abort on one
 line does not stop the next, so a tail anchored on a closing `PRINT` reads a
@@ -255,7 +254,7 @@ CASES = [
 CONTROLS = ("n.tm.loc", "n.fp.w", "u.tm.loc", "u.fp.w")
 
 # 🔴 PREDICTIONS, WRITTEN BEFORE THE FIRST RUN and not back-filled from the
-# result column ([[a-prediction-copied-into-the-result-column]]). Misses are
+# result column. Misses are
 # recorded in docs/tmfp-msx1-characterization.md §3, not absorbed.
 CONTROL_WANT = {
     "n.tm.loc": " 13 ",

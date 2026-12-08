@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """allocorder-acceptance (D-COPYSLOW step 3 S5 / Q4, 2026-12-01). WHERE does the CF-3300 put a file's NEXT cluster on a FRAGMENTED disk --
 the first free cluster from 2, or the one after the file's own last? On a fresh disk the two rules coincide, so every
-row compared so far agrees for either reason ([[two-rules-that-coincide-on-every-row-you-have]]).
+row compared so far agrees for either reason.
 A copy of disk/test720.dsk gets A.DAT, B.DAT, C.DAT (one cluster each, consecutive). Disk BASIC then runs:
     KILL "B.DAT"                                   -- a one-cluster hole before C
     OPEN "C.DAT" FOR APPEND AS #1, PRINT# ~1.5 KB  -- C needs new clusters

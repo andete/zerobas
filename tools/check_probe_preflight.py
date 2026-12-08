@@ -7,8 +7,7 @@
 `probes/lib/omsx_preflight.py` refuses to measure a machine whose ROMs are missing
 or stale. A guard is only worth what it COVERS, and 94 of this tree's 146 probes
 build their own openMSX command line, so a preflight wired into `omsx_repl` alone
-would have been filtered away from most of its subject by construction
-([[echo-guard-never-saw-say-rows]]).
+would have been filtered away from most of its subject by construction.
 
 This walks the AST of every `.py` under probes/, tools/ and tests/, finds every
 `subprocess.Popen/run/call/check_output/check_call` site, and classifies it:

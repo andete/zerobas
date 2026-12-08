@@ -49,8 +49,7 @@ for the CHANNEL as well, a `var_str_type` check on the TARGET, and the whole
 ACCEPTED and a width that is REFUSED-with-the-right-message are the only two
 outcomes an `[OK]` fixture can tell apart, and this slice's whole subject lives
 between "accepted as 10" and "accepted as 0". So every accepting row reads the
-width BACK out of the field table and every refusing row reads the error name
-([[a-case-that-agrees-can-agree-for-the-wrong-reason]]).
+width BACK out of the field table and every refusing row reads the error name.
 
 🔴 EVERY ROW HERE HAS **ONE** REFERENCE. `FIELD`/`LSET` are Disk BASIC and a
 diskless Philips VG-8020 answers `Syntax error` to the word — it cannot express
@@ -64,17 +63,16 @@ reference sides are requested.
 working `FIELD#1,10 AS A$` form (`c.lit`), the two-item form (`c.two`), the
 LSET read-back (`c.lset`), the in-domain running total (`d.sumok`), the
 expression channel (`ch.expr`), `LSET`'s shipped ERR 13 (`t.numctl`) and the
-join with FIELD taken out (`s.joinctl`). Without them a red row has two causes
-([[row-with-two-candidate-causes]]).
+join with FIELD taken out (`s.joinctl`). Without them a red row has two causes.
 
-🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]): a reference miss means
+🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS:
+a reference miss means
 the fixture is broken -> exit 2, score nothing; a zerobas miss is an ordinary
 divergence, scored, and it SCOPES its own group.
 
 ⚠️ EACH ROW GETS A FRESH COPY OF THE TEST IMAGE — these rows OPEN a
 random-access file and some of them write it, so a shared image would let one
-row's record buffer decide another's reading ([[test-disk-mutation-gotcha]]).
+row's record buffer decide another's reading.
 
 ⚠️ THE ERROR-NAME MATCH IS CASE-INSENSITIVE, AND THAT IS A SCOPE DECISION, NOT
 AN ACCIDENT. zerobas prints `File not OPEN` where the reference prints `File not
@@ -132,7 +130,7 @@ CASES = [
     # pays for half the fix, so it needs rows that would go RED if that reading
     # were wrong: one at the FIRST item (fallthrough into exf_item) and one at
     # the SECOND (the `jr` from exf_comma, past the comma). Green BEFORE and
-    # after ([[knife-that-reddens-nothing-is-the-finding]] -- a carve with no row
+    # after (a carve with no row
     # behind it is an unmeasured tidy-up).
     ("c.wsp",     "dsk", [OPEN, 'FIELD#1, 10 AS A$', 'PRINT"[";LEN(A$);"]"']),
     ("c.wsp2",    "dsk", [OPEN, 'FIELD#1,5 AS A$, 7 AS B$',
@@ -186,7 +184,7 @@ CASES = [
 
     # === 3. THE DOMAIN =====================================================
     # 🔴 EVERY VALUE HERE LEAVES THE BOUND IT IS SUPPOSED TO LEAVE, checked
-    # against that bound and not assumed ([[a-rule-can-claim-more-than-its-evidence]]):
+    # against that bound and not assumed:
     #   0/-1  leave 1..255      256/257 leave the BYTE `ex_field` keeps in E
     #   70000 leaves int16      200+100 leaves the 256-byte RANDOM record
     ("d.zero",    "dsk", [OPEN, 'FIELD#1,0 AS A$', 'PRINT"[";LEN(A$);"]"']),
@@ -377,8 +375,7 @@ DEFERRED: dict[str, str] = {
     # said so — the battery went RED with "🔴 FACE ROTTED: zb: pinned
     # '<Illegal function call>', now 'OK'" the moment the widening landed. That
     # is D-DEFERPIN working as designed: a deferred row that starts AGREEING is
-    # itself a finding, and a pinned face makes it one instead of a silent pass
-    # [[a-filed-face-rots-without-the-row-ceasing-to-diverge]].
+    # itself a finding, and a pinned face makes it one instead of a silent pass.
     #   r.len100  a non-tiling `LEN=` — `OK` on both sides now. The three fixes
     #             behind it were D-MULREC (mul_reclen was a shift), D-STRADDLE
     #             (fat_rand_put/get span two sectors) and dropping the validator.
@@ -424,7 +421,7 @@ _ERRORS = ("Type mismatch", "Syntax error", "Illegal function call",
 # is a SUBSTRING of `FIELD overflow` — the first draft listed it earlier and
 # scored a screen reading `FIELD overflow in 30` as `<Overflow>`, i.e. the one
 # error name this whole battery exists to look for was invisible to its own
-# reader ([[readout-blind-to-its-own-subject]]). Found by the FIRST full run,
+# reader. Found by the FIRST full run,
 # in the two rows (`d.sum`, `d.big`) that separate the DOMAIN faults from the
 # RECORD-LENGTH one — exactly the rows it would have silently merged.
 ERRORS = tuple(sorted(_ERRORS, key=len, reverse=True))
@@ -434,7 +431,7 @@ def bracket(raw: str | None) -> str:
     """The `[...]` span the RUN printed, or a canonical error name.
 
     🔴 THE TAIL AFTER `RUN`, NOT THE WHOLE SCREEN
-    ([[readout-blind-to-its-own-subject]]) — the program text is on the screen
+    — the program text is on the screen
     too, and every fixture here contains the word `FIELD`."""
     if raw is None:
         return "<NO CAPTURE>"
@@ -477,7 +474,7 @@ def run_side(side: str, only: list[str]) -> dict:
         kw = {}
         if cfg["diska"]:
             # ⚠️ A FRESH IMAGE PER ROW — these rows OPEN (and some write) a
-            # random-access file ([[test-disk-mutation-gotcha]]).
+            # random-access file.
             dsk = probe_tmp.tmp(f"zb_fldwidth_{side}_{label}.dsk")
             shutil.copy(TEST_DSK, dsk)
             kw["diska"] = dsk

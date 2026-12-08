@@ -47,7 +47,7 @@ two plausible strings neither of which the machine printed.
 🎯 `classify()` NEVER RETURNS `<NO OUTPUT>` FOR A SCREEN THAT HAD TEXT. An
 unclassifiable non-empty screen comes back as `<UNREADABLE: ...>` carrying the
 text — deliberately not a sentinel, so a gate scores it RED instead of routing it
-to "no reference" [[an-unnamed-outcome-reads-as-no-outcome]].
+to "no reference".
 """
 from __future__ import annotations
 

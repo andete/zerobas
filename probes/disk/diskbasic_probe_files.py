@@ -19,7 +19,7 @@ SCREEN-1 name table so the format can be transcribed verbatim into the spec.
 
 CLEAN-ROOM: black-box. We only read VRAM (the rendered screen) and never the disk
 ROM's code bytes. DISK SAFETY: /tmp copy only (FILES is read-only, but keep the
-discipline — see [[test-disk-mutation-gotcha]]).
+discipline).
 """
 from __future__ import annotations
 

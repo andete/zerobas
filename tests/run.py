@@ -96,8 +96,7 @@ def main():
     # `test_wrblk_body_e2e.py`'s ROM and says so on the line that names it. Every
     # child inherits this ONE base, so that sharing is preserved exactly while
     # concurrent invocations stop colliding. A per-process directory would have
-    # been the obvious reading and would have broken it
-    # [[a-mechanical-fix-can-break-a-different-invariant]].
+    # been the obvious reading and would have broken it.
     # An outer runner that has already chosen a base keeps it.
     if not os.environ.get("ZB_TEST_TMP"):
         sys.path.insert(0, os.path.join(os.path.dirname(HERE), "probes", "lib"))

@@ -7,7 +7,7 @@
 D-ARYLV closed `READ` / `INPUT` / `LINE INPUT` against an array-element target
 and, in doing so, recorded that its own "FOUR PARSE SITES" figure was a HAND-LIST:
 it counted the sites MEASURED to diverge, not the sites that parse an lvalue
-target ([[a-hand-listed-denominator-is-a-scope-claim]]). Walking every caller of
+target. Walking every caller of
 `var_name_key` outside `vars.asm` found four more, all of them named in
 docs/spec-basic-arylv.md §3 and none of them measured, because each needs a
 file/FIELD fixture rather than a bare boot:
@@ -39,7 +39,7 @@ which need no disk at all, get two.
 🟢 EVERY SITE CARRIES ITS OWN POSITIVE CONTROL -- the SCALAR form of the very
 same statement, in the same program, on the same fixture. Without it a red array
 row has two candidate causes: the target parse, or the whole statement being
-unsupported/mis-fixtured on that side ([[row-with-two-candidate-causes]]). This is
+unsupported/mis-fixtured on that side. This is
 not theoretical here: `INPUT #n` needs a file that a previous line WROTE, `FIELD`
 and `LSET` need an open RANDOM channel, and any of those can fail for reasons
 that have nothing to do with a subscript.
@@ -58,7 +58,7 @@ is itself proof the disk mounted and the channels opened. So:
     supposed to be right.
   * control fails on ZEROBAS      -> an ordinary divergence, scored like any
     other row, and it SCOPES its site: the array row beside it can no longer be
-    read as "the subscript was refused" ([[row-with-two-candidate-causes]] again,
+    read as "the subscript was refused" (two candidate causes again,
     one level up).
 
 ⚠️ The lesson generalises past this probe: **a positive control's failure mode
@@ -67,7 +67,7 @@ reported as a broken instrument and silences the rows around it.
 
 ⚠️ EACH ROW GETS A FRESH COPY OF THE TEST IMAGE. The `INPUT #n` rows CREATE a
 file, so a shared image would let one row's leftovers decide another row's
-reading ([[test-disk-mutation-gotcha]]).
+reading.
 
 ⚠️ MEASUREMENT ONLY. Nothing is implemented for these four sites and this is not
 an acceptance gate; rows that can only ever be red are doc debt, not a gate.
@@ -178,7 +178,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

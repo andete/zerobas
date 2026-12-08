@@ -60,7 +60,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import omsx_repl                                                  # noqa: E402
-import probe_tmp                                    # noqa: E402,F401 [[one-temp-root]]
+import probe_tmp                                    # noqa: E402,F401
 
 ZB_M = os.environ.get("ZEROBAS_BASIC_MACHINE", "C-BIOS_MSX1_EU_REPACK_DISK")
 TEST_DSK = os.path.join(ROOT, "disk", "test720.dsk")

@@ -22,8 +22,8 @@ reached THROUGH a target parse.
 WHY THE QUESTION IS NOT ALREADY ANSWERED BY READING THE CODE. It is tempting to
 say "both verbs call var_name_key, which never parses a subscript, so both
 refuse". That is a prediction from a shared callee, and D-READVAR has a row in its
-own record for predicting from the class instead of from the path
-([[a-count-is-predicted-by-reading-its-definition]]). It also cannot say what the
+own record for predicting from the class instead of from the path.
+It also cannot say what the
 REFERENCES do, which is the half that decides whether this is work at all.
 
 THE DENOMINATOR is the cross of (which INPUT arm) x (does the array already
@@ -48,7 +48,7 @@ THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
 after `RUN` -- never the whole screen. D-READVAR measured that trap: the echo of
 `PRINT"[";A;"]"` contains a `[`, so a whole-screen scan turns "the machine printed
 nothing" into `'";A;"'`, an artifact shaped exactly like a reading, on every
-divergent row at once ([[readout-blind-to-its-own-subject]]).
+divergent row at once.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -150,8 +150,8 @@ CASES = [
                        'A$(1)=B$', 'OPEN"HI.TXT"FOR INPUT AS #1',
                        'LINE INPUT#1,A$(2)', 'PRINT"[OK]"'], []),
     # 🟢 THE TWO FIT CONTROLS. Every row above expects an ERROR, and a machine
-    # that cannot read a line at all produces one for free
-    # ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]). These are the
+    # that cannot read a line at all produces one for free.
+    # These are the
     # same programs with a pool that FITS: they must come back with the stored
     # LENGTH, which is positive evidence that the verb reached the store.
     ("i.ooslinefit",  ['CLEAR 200', 'DIM A$(5)', 'LINE INPUT A$(2)',
@@ -217,7 +217,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

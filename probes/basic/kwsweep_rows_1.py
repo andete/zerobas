@@ -63,7 +63,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `[-3 ]` instead of `[ 8 ]`, agreed on both machines, and was scored SUPPORTED
     # with a note claiming a stride of 8 that its own reading contradicted. The
     # SPLIT was mine -- forced by the 34-char body limit -- so the apparatus changed
-    # the thing it measured [[apparatus-is-part-of-the-measurement]]. Declaring both
+    # the thing it measured. Declaring both
     # variables up front pins the array in place.
     ("varptr_b", 'a=varptr(z(1))',
      'A=0:B=0:DIM Z(4):A=VARPTR(Z(1)):B=VARPTR(Z(0)):PRINT"[";A-B;"]"',       "stored",
@@ -110,7 +110,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # These rows carry the CHEAPEST-CONTEXT verbs: pure functions and operators,
     # one differential each, no device and no file state. Each exec line prints a
     # value the reference must match, so the row SCORES rather than merely
-    # exercising [[exercised-is-not-verified]].
+    # exercising.
     # 🔴 NOT "control": a control that comes back unsupported means the APPARATUS
     # is lying and voids the run. These are the words under test, so an
     # unsupported one here has to read as a FINDING instead.
@@ -187,8 +187,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # `csrlin` row is scored WEAK, and `tools/tier_table.py` EXCLUDES weak rows
     # from evidence -- so CSRLIN's DIVERGENT verdict (ref `[ 4 ]` vs zb `[ 3 ]`)
     # counts as nothing and the keyword reads as "no known gap", i.e. a measured
-    # divergence that the attribution table cannot see
-    # [[an-unnamed-outcome-reads-as-no-outcome]]. That divergence is an ARTIFACT
+    # divergence that the attribution table cannot see.
+    # That divergence is an ARTIFACT
     # of absolute cursor geometry against the echoed prompt, not a defect: the
     # weak row's own note records CSRLIN measured CORRECT on 2026-09-07
     # (D-WAITGAP -- LOCATE 0,5 -> 5, 0,10 -> 10) and all three sides answering 2
@@ -713,7 +713,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # (scratchpad/kwdrain_keyblind.py): CRTCNT reads 24 with KEY OFF and 24
     # WITHOUT it, on zerobas AND on the VG-8020, so a KEY that parsed and did
     # nothing would have passed the row identically. A green verdict is not
-    # evidence that the readback MOVES [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # evidence that the readback MOVES.
     # The honest readback is the function-key buffer, but FNKSTR is not declared
     # in basic/sysvars.inc and the standard $F87F would be an unverified
     # constant. KEY stays unattributed until one of those is settled.

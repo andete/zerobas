@@ -52,8 +52,7 @@ TWO READINGS, ONE GRAMMAR.
     one it printed.
   * `u.*` rows are UNTRAPPED and read the clipped `screen_tail` of `RUN` -- the
     message text, its line number, whether it printed ONCE, and whether the
-    next line ran. A `[...]`-only reading is structurally blind to all four
-    ([[readout-blind-to-its-own-subject]]).
+    next line ran. A `[...]`-only reading is structurally blind to all four.
 
 ⚠️ Every row is a STORED program driven by `RUN`. In direct mode an abort on one
 line does not stop the next, so a tail anchored on a closing `PRINT` reads a
@@ -227,8 +226,8 @@ CASES = [
 CONTROLS = ("t.ok", "t.c.256", "u.ok", "u.bare")
 
 # 🔴 PREDICTIONS, WRITTEN BEFORE THE FIRST RUN. A control's expectation is not
-# allowed to be back-filled silently from the result column
-# ([[a-prediction-copied-into-the-result-column]]). Misses are recorded in
+# allowed to be back-filled silently from the result column.
+# Misses are recorded in
 # docs/locarg-msx1-characterization.md §3, not absorbed.
 CONTROL_WANT = {
     "t.ok":    " 0  3  5 ",

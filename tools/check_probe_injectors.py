@@ -50,13 +50,13 @@ would clear prose is defeated by one ordinary local call. An exemption is a
 reviewed line in a file; a hole is not.
 
 ⚠️ IT FAILS CLOSED. A file that cannot be parsed is an offender, not an
-exemption [[guard-that-cannot-judge-must-say-so]]. The preflight guard this gate
+exemption. The preflight guard this gate
 is shaped after shipped FAILING OPEN and it took a slice to notice.
 
 🔴 AND IT SCORES ITSELF ON EVERY RUN. With no offenders left in the tree a gutted
 classifier would report a clean walk over a tree that has one -- exactly the way
 fixing the D-LATCH race silenced the only live subject the two delivery oracles
-had ([[fixing-the-fault-silences-the-control]]). So FOUR frozen bodies are
+had. So FOUR frozen bodies are
 classified before the walk, two per rule, and each pair is two-sided on purpose
 so that "flag everything" fails as loudly as "flag nothing". A failure REFUSES TO
 JUDGE rather than reporting a tally.
@@ -164,8 +164,8 @@ def build_tcl():
 # `debug write memory` line it was clean for a TRIVIAL reason -- it emitted no
 # write at all -- so a classifier that dropped the cursor half and flagged every
 # file that writes memory PASSED the self-test anyway. The knife aimed at that
-# side did not cut, which is the finding, not the classifier's innocence
-# [[knife-found-defect-in-own-fix]]. A negative control has to be the thing that
+# side did not cut, which is the finding, not the classifier's innocence.
+# A negative control has to be the thing that
 # would actually be mis-flagged: a probe that writes emulated memory for an
 # ordinary reason and leaves the type-ahead cursors alone. Many in this tree do.
 FROZEN_CLEAN = '''
@@ -438,7 +438,7 @@ def _imported_modules(tree: ast.AST) -> set[str]:
 def frozen_registry() -> dict[str, dict[str, str]]:
     """Every module-level frozen injector body in the tree, by module basename.
     GENERATED, the way this gate replaced a hand-maintained list in the first
-    place [[lastinj-slice]]."""
+    place."""
     reg: dict[str, dict[str, str]] = {}
     for rel, src in _sources():
         try:

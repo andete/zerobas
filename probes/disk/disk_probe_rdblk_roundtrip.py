@@ -100,7 +100,7 @@ def patch_params(com: bytearray, recnum: int, rs: int, cnt: int) -> int:
 #   rc 2 LOGICAL   -> a real anchor/keys defect. NEVER retried; retrying it would be the
 #                     forbidden "loosen the misalignment check", one level up.
 # ⚠️ Every retry PRINTS, and the summary prints a total, because a silent retry turns a
-# flaky gate into an invisible one [[gate-can-be-green-while-measuring-nothing]].
+# flaky gate into an invisible one.
 APPARATUS_RC = 3
 MAX_ATTEMPTS = 3            # 1 try + 2 retries
 RETRY_BUDGET = 120.0        # probe-wide host seconds spent on retries
@@ -175,7 +175,7 @@ def run_case(key: str, dos_src: str, done: int, com_base: bytearray, tmp_dir: st
         if rc == APPARATUS_RC:
             print("  FAIL  APPARATUS — the emulator never completed its emulated "
                   "timeline, so this says NOTHING about $27. The host is the suspect, "
-                  "not the ROM (see [[openmsx-coreaudio-wedge]]).")
+                  "not the ROM.")
         else:
             print("  FAIL  MISALIGNED — a machine never reached RDBLK's `done` (diff "
                   "meaningless). Anchor/keys/timing problem, not a $27 result.")

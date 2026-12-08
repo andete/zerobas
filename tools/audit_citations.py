@@ -421,7 +421,7 @@ def dump_hits(lines):
 
 
 # The single synthetic vector. INVENTED bytes -- no provenance, no derivation, so
-# writing it down forbids nothing ([[a-selftest-vector-can-be-the-forbidden-artifact]]:
+# writing it down forbids nothing (:
 # a real positive here would BE the artifact, and this check would find its own
 # source). It is the only line in this repo that carries a dump run, which is
 # exactly what makes it a usable canary.
@@ -429,7 +429,7 @@ _DUMP_VEC = "a1b2c3d4 e5f60718 293a4b5c"
 
 # Positives cover every genre the check claims, built by PREFIXING the one vector
 # so the genre coverage is auditable and only one source line is a hit
-# ([[a-rule-for-two-corpora-must-be-knifed-in-both]] -- check 5 shipped with all
+# (check 5 shipped with all
 # five positives drawn from one genre and was blind to the other).
 # Negatives are REAL forms from our own prose: digests, uniform fills, decimal
 # case-index lists, a lone group.

@@ -406,8 +406,8 @@ def main():
         # "No files at all on the disk" and "no file matches the filespec" are
         # DIFFERENT dispositions (docs/spec-basic-lfiles.md §2.4 vs R-LF6), and
         # both differ again from "no disk / no mount", which is the reading a
-        # battery gets for free when its subject is dead
-        # ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]). This image
+        # battery gets for free when its subject is dead.
+        # This image
         # mounts, has a valid BPB and a writable FAT -- the `lfl-emptyctl` row
         # SAVEs to it and lists the result -- so a bare listing that prints
         # nothing here is a fact about the DIRECTORY.

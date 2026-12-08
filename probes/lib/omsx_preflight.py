@@ -12,8 +12,7 @@ the absence of the FEATURE. Both directions have bitten this tree:
 
   * 2026-07-26 (traps T5): a control run repointed the shared machine at a worktree
     ROM, the worktree was deleted, and 32 of 42 gate cases came back `ERR 2` -- the
-    exact signature of `INTERVAL` not existing, on a complete implementation
-    ([[stale-machine-reads-as-unimplemented]]).
+    exact signature of `INTERVAL` not existing, on a complete implementation.
   * 2026-08-03 (D-DOTGAPS): a corpus script ran `rm -rf build && make basic-reloc`
     and then a probe, before any target had rebuilt the MERGED repack ROM the
     machine XML points at. Every row read `<none>` and the gate reported 55 red
@@ -40,7 +39,7 @@ AND IT IS STRUCTURAL RATHER THAN A NAME LIST. `Philips_VG_8020.xml` and
 carry ZERO absolute paths, so a reference-only run checks nothing and can never be
 refused. An `if machine in REFERENCE_MACHINES: return` exemption would have been a
 filter of exactly the shape that blinded the lnblank echo guard
-([[echo-guard-never-saw-say-rows]]) -- one edit away from exempting the subject.
+ -- one edit away from exempting the subject.
 
 Each checked file must:
   1. EXIST                                                   -> else MISSING
@@ -49,7 +48,7 @@ Each checked file must:
      another checkout's build products)
 
 🔴 THERE IS NO THIRD CHECK FOR THE mtime RACE, AND THAT IS A MEASUREMENT, NOT AN
-OMISSION. [[make-mtime-race-skips-subrom]] records a rebuild `make` silently
+OMISSION. records a rebuild `make` silently
 skipped on an equal mtime, so this module shipped a check for it -- and the knife
 aimed at that check found the check cannot exist:
 
@@ -313,8 +312,8 @@ def guarded(cmd):
     guard cannot be aimed at anything other than the list actually being spawned.
     A separate `guard_cmd(cmd)` statement is one careless edit away from guarding
     a variable the spawn no longer uses -- a guard filtered away from its own
-    subject, which is the failure mode this whole module is built against
-    ([[echo-guard-never-saw-say-rows]]). Wrapping makes that unexpressible, and it
+    subject, which is the failure mode this whole module is built against.
+   Wrapping makes that unexpressible, and it
     is what tools/check_probe_preflight.py looks for.
 
     🔴 D-AUTORUN (2026-10-11): IT ALSO KEEPS openMSX FROM ACTING ON ITS OWN

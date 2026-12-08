@@ -127,8 +127,8 @@ class Machine:
     # explicitly were the ones testing the shipped image.
     #
     # A default is how that happened, so there is no default any more: the base is
-    # named at the CALL SITE, the same fix S1 applied to probe machines
-    # ([[lean-retire-s1-explicit-machine]]). Three legitimate values — $2812 the
+    # named at the CALL SITE, the same fix S1 applied to probe machines.
+    # Three legitimate values — $2812 the
     # BASIC image, $4000 the disk ROM, $0000 the sub ROM — and nothing to silently
     # pick the wrong one. docs/archive/spec-lean-retire-s3-gates.md §5, F-U.
     def __init__(self, rom_path, sym_path, rom_base):

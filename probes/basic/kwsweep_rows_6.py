@@ -194,8 +194,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # ⚠️ SO THE ROW CANNOT SEE WHETHER ANY EXTENSION WORKS. The two that exist on
     # this hardware are `CALL SYSTEM` and `CALL FORMAT` — one exits to DOS and one
     # formats the disk — so neither is invokable from a sweep, and saying that is
-    # better than a row that passes for the wrong reason
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # better than a row that passes for the wrong reason.
     # 🎯 NOT A DISK ROW: `CALL` is reserved on the diskless VG-8020 too, which is
     # what makes the VG-8020 its proper oracle.
     # 🔴 D-AKCM (2026-09-17): SO DOES THIS ONE, AND IT IS WHY `CALL` IS NOW A
@@ -256,7 +255,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # 🎯 ORDER IS PART OF THE ROW SET, not presentation: `dsko` rewrites the first
     # byte of the root directory and `kill` deletes a file, so every row that
     # READS the fixture is placed ahead of every row that changes it, and the two
-    # sides walk the identical sequence [[apparatus-is-part-of-the-measurement]].
+    # sides walk the identical sequence.
     # 🔴 STORED MODE THROUGHOUT, and not for width: a DIRECT-mode `BLOAD` eats the
     # rest of its line (measured — `BLOAD"PROG.BIN":A=PEEK(&HC000):PRINT…` printed
     # nothing at all), so the readback has to be on a LATER numbered line. The
@@ -297,8 +296,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the head PARKED mid-line this read 2 where the CF-3300 read 0 (and R-LP16
     # then put two extra bytes on the printer). Closing that item would hand the
     # keyword straight back to the unattributed pile -- attribution comes from OPEN
-    # items -- so the row carries the defect's own shape
-    # [[a-row-written-off-as-out-of-scope-leaves-the-bookkeeping]].
+    # items -- so the row carries the defect's own shape.
     # ⚠️ THE `LPRINT` IS NOT DECORATION: with the head already at 0, LPOS reads 0
     # whether or not LFILES touches it, which is the blind row this replaced.
     ("lfiles",  "lfiles",
@@ -321,8 +319,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # D-KWDISK rule is that every row which READS the fixture sits ahead of every
     # row that CHANGES it. `files` and `lfiles` LIST the directory and `dskf` reads
     # FREE SPACE, so a new file would move all three -- which is why this sits after
-    # `loc`, the LAST disk row, and not beside the other writers
-    # [[apparatus-is-part-of-the-measurement]].
+    # `loc`, the LAST disk row, and not beside the other writers.
     ("openkw",  'open"o.txt"for output as#1',
      'OPEN"O.TXT"FOR OUTPUT AS#1:PRINT#1,"AB":CLOSE#1:OPEN"O.TXT"FOR INPUT AS#1:A=LOF(1):CLOSE#1:PRINT"[";A;"]"',
      "stored",
@@ -460,7 +457,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # LISTING in a host file, so the program does not have to run to be read.
     # Joost had already ruled the principle -- "just validate the program in ram
     # or llist it" -- and `DELETE`/`RENUM` were built on it; nobody came back to
-    # `LOAD` [[a-justification-parenthesis-is-an-unrun-claim]].
+    # `LOAD`.
     # 🎯 THE READOUT IS TWO-SIDED ON PURPOSE. `PROGRAM:` plants `10 REM ZQ9`
     # and `PROG3.BAS` is `10 PRINT"[3h]"`, so the log reads ONE or the OTHER: the
     # loaded text proves the load happened AND that it REPLACED, while a `LOAD`
@@ -487,7 +484,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # swallows whatever is typed next: when it sat mid-list it scored ITSELF
     # correctly and took TWENTY-ONE unrelated rows down with it (D-KWDRAIN step
     # 4j, DIVERGENT=22 + UNREADABLE=1, all but one pure collateral). Anything
-    # appended after this line inherits that [[apparatus-is-part-of-the-measurement]].
+    # appended after this line inherits that: the apparatus is part of the measurement.
     # 🟢 AND THE FILED BLOCKER WAS THE POISONING, WHICH POSITION SOLVES. What
     # actually stood in the way is that line-entry mode prints NO CLOSING PROMPT,
     # so the ordinary tail runs to the bottom of the screen and collects the

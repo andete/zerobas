@@ -4,7 +4,7 @@
 """check_switch_builds — flip every conditional-compilation switch and ASSEMBLE.
 
 🔴 NO GATE IN THIS TREE EVER RUNS WITH A SWITCH FLIPPED, SO THE SWITCHES DECAY.
-2026-08-23 ([[a-build-switch-is-only-as-flippable-as-the-last-attempt]]):
+2026-08-23:
 D-DUPSPAN2 had shipped
 
     loc_missing     equ     g8_missing
@@ -233,7 +233,7 @@ def main() -> int:
         # stale ROM ("APPARATUS FAILURE -- NOTHING WAS MEASURED"), so running this
         # gate poisoned every emulator gate after it until someone rebuilt. Caught
         # 2026-08-23 by `latch-check` going rc=2 in the battery immediately after
-        # this target's first green run [[apparatus-is-part-of-the-measurement]].
+        # this target's first green run.
         os.utime(SYSVARS, (stat.st_atime, stat.st_mtime))
 
     bad = [n for n, rc, _ in results if rc]

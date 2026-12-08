@@ -135,8 +135,7 @@ def footer(printed: int, scored: int, why: str) -> str:
 #
 # ⚠️ EVERY MEASURED SIDE MUST BE PINNED, not just the interesting one. An
 # unpinned side is a face that can rot unseen, which is the whole defect; and a
-# pinned side that stops being measured is reported rather than passed over
-# [[an-unnamed-outcome-reads-as-no-outcome]].
+# pinned side that stops being measured is reported rather than passed over.
 class Deferral:
     """A row measured, printed, and NEVER scored -- with the faces that make the
     deferral true. Prints as its reason, so it drops into an existing

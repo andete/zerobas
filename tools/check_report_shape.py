@@ -198,7 +198,7 @@ def site_of(call: ast.Call) -> Site | None:
     # of this checker only recognised inline f-strings, so the instant
     # `basic_probe_castail.py` was migrated to probe_report.row() the probe
     # DROPPED OUT OF THE CONTRACT -- contract 5 -> 4 -- and the gate would have
-    # gone green by ceasing to look ([[readout-blind-to-its-own-subject]]). A
+    # gone green by ceasing to look. A
     # fully-migrated tree would have scored `0 in contract` and tripped the
     # APPARATUS floor; a half-migrated one scores a quiet, wrong PASS.
     shared = _shared_row_call(call.args[0])
@@ -407,8 +407,8 @@ def marker_summary_lines(tree: ast.AST):
 
 def selftest() -> int:
     """🔴 THIS GATE HAD NO ARMS UNTIL 2026-09-24, AND IT IS STATIC OVER A CLEAN
-    CORPUS -- the shape that can rot to `return None` and still print clean
-    [[a-knife-can-be-inert-because-the-build-did-not-happen]]. Every arm below
+    CORPUS -- the shape that can rot to `return None` and still print clean.
+   Every arm below
     PLANTS its subject rather than trusting the tree to contain one."""
     fails = 0
 

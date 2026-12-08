@@ -40,10 +40,9 @@ to scope, so it has three controls (docs/lvsites-msx1-characterization.md §3):
             rule below.
   e.ctl     the ERASE pair's own arm: the same FIELD-on-an-element program
             WITHOUT the ERASE. Without it a red `e.erase` has two candidate
-            causes ([[row-with-two-candidate-causes]]).
+            causes.
 
-🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]):
+🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS:
 
   * control fails on the CF-3300 -> the fixture is broken (a disk that did not
     mount, a channel that never opened RANDOM). Exit 2, score nothing. Only a
@@ -52,8 +51,8 @@ to scope, so it has three controls (docs/lvsites-msx1-characterization.md §3):
   * control fails on ZEROBAS     -> an ordinary divergence, scored like any other
     row, which additionally SCOPES ITS OWN ARM.
 
-🎯 `n.fld2`, `n.mix` AND `n.arysep` EXIST BECAUSE THE KNIVES WERE DRAFTED FIRST
-([[draft-the-knives-before-freezing-the-row-set]]). Asking "which row moves?" of
+🎯 `n.fld2`, `n.mix` AND `n.arysep` EXIST BECAUSE THE KNIVES WERE DRAFTED FIRST.
+Asking "which row moves?" of
 each planned cut answered NONE for three of them:
 
   * the store's destination stops being an implicit `FSECTOR_BUF + offset` and
@@ -74,7 +73,7 @@ new arm, not a second parse. Said here rather than implied by a row count.
 
 ⚠️ EACH ROW GETS A FRESH COPY OF THE TEST IMAGE -- several rows OPEN and FIELD a
 random-access file, so a shared image would let one row's record buffer decide
-another's reading ([[test-disk-mutation-gotcha]]).
+another's reading.
 
 Clean-room: observed screen output only; the reference ROM is a black box.
 """
@@ -221,7 +220,7 @@ SENTINELS = ("<NO CAPTURE>", "<NO OUTPUT>", "<NO DISK ON THIS SIDE>")
 # a hand-maintained alphabet drifting from sub/errmsg.asm + main's err_msgtab.
 # Re-derived from those tables 2026-09-02. The `bracket()` fallback below is
 # what stops the NEXT omission from being silent.
-# [[a-coverage-row-whose-geometry-cannot-reach-the-case]]
+#
 ERRORS = ("Syntax error", "Type mismatch", "Subscript out of range",
           "Illegal function call", "Out of memory", "Out of string space",
           "Overflow", "Bad file number", "File not found", "FIELD overflow",

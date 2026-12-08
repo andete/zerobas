@@ -37,7 +37,7 @@ frozen, answered NONE: with a single fielded element, a FIELD that stores the
 wrong key and an LSET that looks up the SAME wrong key still agree with each
 other, so `d.ary` and `s.fldary` are green under a completely broken
 discriminator. A cut with no row is a missing row, not a bad cut
-([[draft-the-knives-before-freezing-the-row-set]]) -- so two rows were added:
+ -- so two rows were added:
 one where two elements of one array must stay apart (`s.fldary2`, deliberately
 DIFFERENT WIDTHS so the wrong entry is visible in the padding), and one where an
 element and a scalar must stay apart in the same FIELD (`s.fldarymix`, which is
@@ -49,8 +49,7 @@ explain away an `s.*` reading. One control per SITE was the natural first draft
 at this very verb and it would have disqualified a good row
 (docs/lvsites-msx1-characterization.md §3).
 
-🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]):
+🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS:
 
   * control fails on the CF-3300 -> the fixture is broken (a disk that did not
     mount, a channel that never opened). Exit 2, score nothing. Only a reference
@@ -64,7 +63,7 @@ second parse. Said here rather than implied by a row count.
 
 ⚠️ EACH ROW GETS A FRESH COPY OF THE TEST IMAGE -- these rows CREATE and FIELD a
 random-access file, so a shared image would let one row's record buffer decide
-another's reading ([[test-disk-mutation-gotcha]]).
+another's reading.
 
 Clean-room: observed screen output only; the reference ROM is a black box.
 """
@@ -131,8 +130,7 @@ CASES = [
     # there. Meanwhile the reworded justification in `basic/field.asm` claims the
     # check still earns its place because it raises BEFORE `ex_field`'s side
     # effects -- and NO row read the field table after a FAILED resolve, because
-    # every `s.fld*` row uses a valid subscript
-    # [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+    # every `s.fld*` row uses a valid subscript.
     # 🎯 This row is that case: a VALID first target and an out-of-range second,
     # then an LSET through the valid one. If the abort runs before the side
     # effects, target 1 was never committed and the LSET has no field to write;
@@ -240,7 +238,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

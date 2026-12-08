@@ -45,7 +45,7 @@ n enumerates the WHOLE message table in one boot per machine -- no per-site
 trigger to invent, and no trigger-specific behaviour to disentangle from the
 wording. Codes are walked CONTIGUOUSLY (1..26), not sampled: the spec-level
 question is "which codes exist and what do they say", and a gap in the walk is
-exactly where a wrong answer hides ([[one-row-cannot-separate-two-rules]]).
+exactly where a wrong answer hides.
 
 26 is deliberate -- one PAST the documented last entry (25, `Line buffer
 overflow`). It is the CONTROL that proves the walk can see the table's END:
@@ -79,7 +79,7 @@ READOUT
 the next prompt. That is the same readout D-LSTRNG introduced, and it is the
 first in this tree to read an error MESSAGE rather than an error CODE.
 
-⚠️ TWO DISTINCT EMPTY SENTINELS, ALWAYS ([[readout-blind-to-its-own-subject]]).
+⚠️ TWO DISTINCT EMPTY SENTINELS, ALWAYS.
 `None` = the echo row was never found, i.e. the machine never ran the case (a
 wedge, a date prompt, a SCREEN-1 name table read through a SCREEN-0 scraper).
 `""` = the case ran and printed NOTHING. Collapsing those two would report a
@@ -192,8 +192,8 @@ DISK_CODES = list(range(50, 65))
 # Before the migration those sites did `ld hl,<the string>` and the ERRFLG store
 # only fed `PRINT ERR`. Now the string is GONE from main and the store is what
 # selects the TEXT -- so a wrong constant there prints `Unprintable error` while
-# the code walk stays 100% green. That is the [[readout-blind-to-its-own-subject]]
-# shape, and these three rows are the only witnesses. Knife K2 cuts ex_cont_no's
+# the code walk stays 100% green. That is the shape of a readout blind to its
+# own subject, and these three rows are the only witnesses. Knife K2 cuts ex_cont_no's
 # `ld a,17` to `ld a,99` and predicts `cont-bare` RED with code 17 GREEN; if that
 # does not happen, these rows are decoration.
 #
@@ -226,7 +226,7 @@ EXTRA = [
 # it exercises exactly one of the two arms of `fre_abort_low` and never the
 # suffix. These rows exercise the other arm, each paired with a MAIN-RESIDENT
 # control of the identical shape -- the control is what says the rig is sound
-# when the subject row moves ([[apparatus-is-part-of-the-measurement]]).
+# when the subject row moves.
 #
 #   hole-run / ifc-run    RUN mode: does the sub-emitted body get main's own
 #                         " in <line>" suffix appended, the same as a resident
@@ -245,8 +245,8 @@ EXTRA = [
 # fre_abort_low changed NEITHER row. The reason is that `PRINT#1,"[";` RESTORES
 # PRDEST when the statement ends, so by the time the NEXT statement raises,
 # PRDEST is already 0 and the row cannot tell the two builds apart. A green row
-# that cannot go red is not a measurement ([[gate-can-be-green-while-measuring-
-# nothing]]), and this pair was written into a spec and a characterization doc as
+# that cannot go red is not a measurement,
+# and this pair was written into a spec and a characterization doc as
 # "the reading that settles CHPUT" before the knife caught it.
 #
 # `mid-ifc` is the rig that DOES set PRDEST: the error is raised inside the
@@ -440,7 +440,7 @@ PREDICT_GREEN = frozenset({5, 9, 10, 16, 25})
 #
 # ⚠️ DERIVED FROM THE EDIT LIST, NOT THE SCOPE LIST. That distinction is exactly
 # what D-MSGEXACT got wrong (25 predicted, 40 measured), and the correction it
-# filed is [[predicted-red-set-must-not-inherit-scope]]. The D-MSGSUB edit list
+# filed: a predicted red set must not inherit scope. The D-MSGSUB edit list
 # is: one new escape byte in the decoder, a 1 B marker string, four err_msgtab
 # entries, one `ld hl` operand in rerr_unprintable, and a new sub-ROM tenant.
 # What that can move is the fourteen holes and the two SUBX hole rows -- and
@@ -481,7 +481,7 @@ MSGSUB_PREDICT_GREEN = frozenset(
 # sixteen tenant rows -- and NOT ONE of them changes a byte of any message. So a
 # green gate here does not say "the migration happened", it says "nothing broke":
 # this whole battery is a CONTROL, and the knives (spec §8) are the instrument
-# that generates red. [[knife-that-reddens-nothing-is-the-finding]]
+# that generates red.
 #
 # ⚠️ The three EXTRA rows added with this slice are predicted GREEN like the rest,
 # but they are not decoration: they are the ONLY rows that ride the direct print
@@ -499,7 +499,7 @@ MSGMIGRATE_PREDICT_GREEN = frozenset(
 # greenness is compatible with the migration being entirely broken -- they guard
 # the UNCHANGED half and nothing more. 26 is the only pre-existing row that rides
 # the tenant, and the three EXTRA rows are the only ones that ride the direct
-# sites. Saying which is which is the point [[one-row-cannot-separate-two-rules]].
+# sites. Saying which is which is the point.
 MSGMIGRATE_CONTROLS_RESIDENT = frozenset({5, 23, "brk", "brk-run"})
 MSGMIGRATE_CONTROLS_MECHANISM = frozenset({26, "cont-bare", "res-noerr",
                                            "ovf-line", "mid-ifc", "sparse-trap"})

@@ -9,8 +9,7 @@ rows across `READ` and `INPUT`, every one of them the literal form `A(1)`, all
 caused by `var_name_key` (basic/vars.asm) walking a name and a type suffix and
 never a subscript. That answers *does it diverge*. It does not answer *how much
 of the surface a fix has to cover*, and a fix scoped to the rows that happened to
-be measured is a fix scoped to a hand-picked denominator
-([[a-hand-listed-denominator-is-a-scope-claim]]).
+be measured is a fix scoped to a hand-picked denominator.
 
 THIS PROBE IS THE SCOUT'S DENOMINATOR, and it asks the four things the six rows
 do NOT ask, plus one the whole class never asked at all:
@@ -24,8 +23,7 @@ do NOT ask, plus one the whole class never asked at all:
   3. THE ERROR FACE. `A(9)` against `DIM A(3)` is the one row here whose
      reference answer is expected to be an ERROR — and a fix that answers
      `Syntax error` to it would score "agrees with the reference" for entirely
-     the wrong reason if the row were left out
-     ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+     the wrong reason if the row were left out.
   4. POSITION IN THE LIST. `READ A(1),B` and `READ B,A(1)` are different: the
      first tests the array target as the list's HEAD, the second as a
      CONTINUATION reached through the comma loop. One row cannot separate them.
@@ -45,7 +43,7 @@ do NOT ask, plus one the whole class never asked at all:
     the element-address machinery (`ary_op0_resolve` / `ary_store_write`) is
     PRESENT and working, so every red row below is a missing *parse*, not a
     missing store. Without it, "zerobas refuses `READ A(1)`" has two candidate
-    causes and no way to choose ([[row-with-two-candidate-causes]]).
+    causes and no way to choose.
   * `c.for`  — `FOR A=1 TO 3`, the single-letter shape `ex_for` does handle. It
     is what makes a red `f.two` / `f.pct` a statement about the NAME parse rather
     than about `FOR` being broken.
@@ -62,7 +60,7 @@ THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
 after `RUN` — never the whole screen. D-READVAR measured that trap: the echo of
 `PRINT"[";A;"]"` contains a `[`, so a whole-screen scan turns "the machine printed
 nothing" into an artifact shaped exactly like a reading, on every divergent row at
-once ([[readout-blind-to-its-own-subject]]).
+once.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -149,7 +147,7 @@ LABEL_W = 10
 # FORGOTTEN. `f.two` and `f.pct` sat here because `ex_for` still parsed its loop
 # variable with the single-letter shim `ex_read` stopped using at D-READVAR --
 # a NAME rule, not an array one, and folding it into D-ARYLV would have left no
-# row able to separate the two ([[one-row-cannot-separate-two-rules]]).
+# row able to separate the two.
 # D-FORVAR (docs/spec-basic-forvar.md) is that slice: it measured 33 rows on
 # three sides with BOTH references agreeing, found that NEXT matches on the
 # resolved TYPE as well as on both name characters, and closed the residual. The
@@ -192,7 +190,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

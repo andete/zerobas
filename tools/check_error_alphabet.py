@@ -95,8 +95,7 @@ def check(paths=None, quiet=False):
             # \U0001f534 AN ALL-LOWERCASE LITERAL IS THE CASE-FOLDING IDIOM, NOT DRIFT.
             # 55 of the first run's 58 hits were `"type mismatch" in txt.lower()`
             # and friends. An advisory that loud is one nobody reads, which is
-            # how an instrument fails by producing a plausible table
-            # [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+            # how an instrument fails by producing a plausible table.
             # `tools/check_needle_case.py` polices the mirror image -- a
             # CAPITALISED string written into a case-folded table -- so the two
             # gates share one model of what lowercase means here.

@@ -20,8 +20,7 @@ of measurement bought:
             AND sufficient precondition, so the guard reads both and defers.
 
 R4 is the knife aimed at this file: R1's detector must be able to SEE a GETPNT
-write, or R1 passes for every possible injector body and pins nothing
-([[coverage-gate-cannot-see-a-gutted-guard]]).
+write, or R1 passes for every possible injector body and pins nothing.
 """
 import os
 import re

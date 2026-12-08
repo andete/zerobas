@@ -625,8 +625,8 @@ def run_side(side, keys, repeat, mode):
     timeline sample every clock-derived byte at the identical emulated instant,
     so JIFFY, the scan counters and the repeat counters read back BIT-IDENTICAL
     and a time-derived byte is indistinguishable from a semantic one. That is the
-    same determinism that makes a harness race reproduce exactly
-    ([[deterministic-mangle-is-still-a-mangle]]), pointed at a different target.
+    same determinism that makes a harness race reproduce exactly,
+   pointed at a different target.
     `REPCNT` was the tell: it was reported as zerobas EXTRA-moving a byte the
     references leave alone (A6->7C), stable across both repeats, from a
     keyboard-repeat counter that is a pure function of elapsed time.
@@ -1262,7 +1262,7 @@ def main() -> int:
     # C-REPRO-2 were re-aimed and this one was missed, because it was being
     # thought of as "the DEFTBL cell" rather than as "a cell that must still be
     # PRIVATE". A control pinned to a moving target has to be re-checked whenever
-    # the target moves -- [[control-inverted-by-its-own-fix]], learned twice.
+    # the target moves: a control can be inverted by its own fix.
     #
     # ARYTAB $E1C0 WAS the anchor "precisely because it is a REJECT verdict" --
     # and D-ADDR29 S2 (2026-09-25) honoured it, so that premise failed exactly the

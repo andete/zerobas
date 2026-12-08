@@ -425,8 +425,8 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the `10*` line-entry prompt -- but AUTO LEAVES THE MACHINE IN LINE-ENTRY
     # MODE, so it swallowed the input of the cases that followed: the sweep went
     # from 0 divergent to DIVERGENT=22 + UNREADABLE=1, twenty-one of them
-    # collateral. A row is not free of the session it runs in
-    # [[the-apparatus-is-part-of-the-measurement]]. Attributing AUTO needs a form
+    # collateral. A row is not free of the session it runs in.
+    # Attributing AUTO needs a form
     # that exits line-entry mode, or a case of its own at the END of the sweep.
     # 🟢 D-KWEDIT (2026-09-16): `DELETE` AND `RENUM` WERE CLOSED AS UNRATEABLE AND
     # THE REASON WAS THE MODE, NOT THE VERB. Measured from INSIDE a running
@@ -488,7 +488,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "the `END` the statement is NEVER EXECUTED -- READ finds the text by SCANNING "
      "the program -- so cutting DATA's stmt_table entry moved nothing and the knife "
      "read BLIND. Here the DATA statement is stepped over on the way to the READ, "
-     "so its handler is on the path [[a-shared-tail-is-not-a-decision]]."),
+     "so its handler is on the path."),
     ("datakw_b", 'data "x,y"',
      'DATA "X,Y":READ A$:PRINT"[";A$;"]"',                    "stored",
      "FORM:quoted-string `[X,Y]`: the COMMA inside the quotes did not end the item. "

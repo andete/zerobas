@@ -463,7 +463,7 @@ CASES = [
 # docs/binfre-vg8020-characterization.md §1. Checked against the oracle column
 # alone: if the VG-8020 stops answering these, the oracle or the harness moved
 # and no other row in the run means anything -- regardless of whether zerobas
-# happens to agree with it. [[validate-oracle-artifacts]]
+# happens to agree with it.
 REPRO_EXPECT = {
     "repro-500":  "500",
     "repro-200":  "200",

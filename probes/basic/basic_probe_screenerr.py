@@ -25,8 +25,7 @@ and what has it already done to the machine by the time it rejects.
 ⚠️ THE SCREEN IS THE INSTRUMENT HERE, WHICH IS EXACTLY THE HAZARD. A row that
 changes the mode destroys the reading that would tell you it changed the mode --
 which is why `u.scr.dz` was deferred rather than scored, and why D-STMTPEND's
-own scouting got `<NO CAPTURE>` for `SCREEN 1` on BOTH sides
-([[readout-blind-to-its-own-subject]]).
+own scouting got `<NO CAPTURE>` for `SCREEN 1` on BOTH sides.
 
 THIS PROBE'S ANSWER: DO NOT SCRAPE THE MODE, ASK FOR IT. Every trapped row
 reads `[ E , M ]` where
@@ -234,8 +233,8 @@ CASES = [
     ("t.s6",      "t", "SCREEN 1,,,,,1"),
     # 🎯 D-SCRARITY: THE TWO ROWS THAT SAY WHERE THE BOUND LIVES. `t.s6`
     # alone cannot: a 6th SLOT and a 6th VALUE are the same thing in it, so
-    # "bound the comma count" and "bound a present argument's index" agree on it
-    # [[two-rules-that-coincide-on-every-row-you-have]]. `t.s6omit` has an EMPTY
+    # "bound the comma count" and "bound a present argument's index" agree on it.
+    # `t.s6omit` has an EMPTY
     # 6th slot -- ERR 2 on both references, where the rival rule would leave the
     # comma-promises-an-argument rule to answer ERR 24. `t.s5omit` is the control
     # that makes that reading mean something: INSIDE the bound, an empty trailing
@@ -330,8 +329,7 @@ LABEL_W = 10
 # ⚠️ DEFERRED ON A MEASURED PRICE, NOT ON TASTE. Both `scr_extra` and
 # `spr_extra_arg` live in main page 1, which `make basic-reloc` reports at 6
 # BYTES FREE; the slot-3 dispatch plus its domain test is ~12 B and the arity
-# bound another ~8. Re-price before inheriting this -- a wall reading rots
-# [[repricing-page1-slice]].
+# bound another ~8. Re-price before inheriting this -- a wall reading rots.
 # 🟢 t.b1/t.b2 (accepted) and t.b300/t.bneg (ERR 5) are what make the pair a
 # domain rather than a blanket reject, and they AGREE -- so the divergence is
 # exactly "0 and 3 are accepted here and refused there", not "this slot is
@@ -421,8 +419,7 @@ def run_side(side: str, only: list[str]) -> dict:
     silently.
     ⚠️ THE ROW STILL SAYS `ok` IN BOTH MODES, because all three sides agree on
     the polluted value too. Cross-side agreement cannot see this; only
-    `scratchpad/batchcheck.py`'s both-ways diff can
-    [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    `scratchpad/batchcheck.py`'s both-ways diff can.
     🟢 Its sibling `penderr` -- a byte-identical run_side -- IS convertible: the
     difference there is only the signal tally. Same shape, different verdict,
     which is why each one gets the control rather than an argument by analogy."""

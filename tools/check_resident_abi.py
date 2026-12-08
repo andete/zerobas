@@ -11,7 +11,7 @@ callees into sub.rom at assemble time. If the page-0 low region ever shifts
 (any basic/*.asm edit in the reclaimed low region) WITHOUT sub.rom being
 rebuilt from a freshly regenerated .inc, sub.rom would silently keep calling
 the OLD (now wrong) addresses — the same class of stale-artifact trap the
-$(MAIN_ROM) Makefile bug was (see [[ips-rebuild-after-basic-change]]).
+$(MAIN_ROM) Makefile bug was.
 
 The Makefile's build-order dependency (RELOC_SYM -> basic-resident-abi.inc ->
 SUB_ROM) should make this impossible in a clean build, but this gate is the

@@ -230,7 +230,7 @@ SPAN_ONLY = {
 # Near-unity 14-digit divisions: the reference's fp_div is LOW-BIASED (0..-5 ulp,
 # its exact per-digit rule lives in the hidden 15th digit and is NOT clean-room
 # black-box recoverable -- docs/spec-basic-float-core.md §10.2 addendum,
-# spec-basic-math-pack §10.3.1, [[bug-for-bug-compat-over-accuracy]]). zerobas's
+# spec-basic-math-pack §10.3.1). zerobas's
 # fp_div is correctly-rounded, so it DIVERGES here: zb == mathematical truth, the
 # reference is 1-2 ulp low. These close float-acceptance's original blind spot
 # (the 349-case matrix had no near-unity 14-digit division). Pinned as
@@ -246,13 +246,13 @@ SPAN_ONLY = {
 # expected-failure mechanism" warned against ("give it the *control* shape").
 # The reference value was already stored in element [1] of every tuple; nothing
 # read it. A known-deviation table only earns its name if a row that stops
-# diverging BREAKS THE GATE [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+# diverging BREAKS THE GATE.
 #
 # ⚠️ Pinning the reference here is no more fragile than the rest of this suite:
 # every other row asserts the reference's exact screen text already.
 # The full-run case count, asserted below. A matrix that silently shrinks prints
 # "ALL PASS" exactly like a whole one, so the denominator is pinned rather than
-# reported [[a-case-that-agrees-can-agree-for-the-wrong-reason]]. Bump it in the
+# reported. Bump it in the
 # same commit that changes the matrix, never to make a run go green.
 EXPECT_CASES = 203
 

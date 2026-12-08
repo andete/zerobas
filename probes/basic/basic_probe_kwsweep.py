@@ -114,8 +114,8 @@ MACHINE = "Philips_VG_8020"
 # readable SCREEN-0 capture ... reports NO-ORACLE rather than a verdict" — was
 # already falsified by D-KWORACLE's `MACH_BOOT` / `MACH_RESET_PRE` fix below (a
 # 14 s boot and a `SCREEN 0`), which is what `mki` `mks` `mkd` `cvs` `cvd` `cvi`
-# now return real verdicts through. The sentence survived the fix that killed it
-# [[a-fix-falsifies-the-justification-beside-it]]; NO-ORACLE is still the answer
+# now return real verdicts through. The sentence survived the fix that killed it;
+# NO-ORACLE is still the answer
 # when the capture really is unreadable, but that is now an exception, not the
 # expected state.
 DISK_MACHINE = "National_CF-3300"
@@ -127,7 +127,7 @@ DISK_MACHINE = "National_CF-3300"
 # It reads 707 with the image in. The fixture was never missing: `disk/test720.dsk`
 # (`make test-dsk`, tools/make_test_dsk.py) carries TEST.BIN, HI.TXT, PROG.BIN,
 # PROG.BAS and PROG2.BAS with known contents, and `ramfree-acceptance` has mounted
-# it for months [[a-justification-parenthesis-is-an-unrun-claim]].
+# it for months.
 # ⚠️ A PRIVATE COPY PER RUN, NEVER THE ORIGINAL: `kill` deletes a file, `copy`,
 # `save`, `bsave` and `close` add one, and `dsko` rewrites the first byte of the
 # root directory. The image is generated, so `make kwsweep` must declare
@@ -143,7 +143,7 @@ DISK_TEST_DSK = _os.path.join(
 # apparatus. The capture was simply firing before a real FAT write finished.
 # Measured: at `cap_gap` 8 the reference still blanks on all five; at 12/3.5 both
 # machines answer; 20/5 is the proven setting and the cost is EMULATED time, not
-# wall time. Applied to the NEEDS-DISK group only [[apparatus-is-part-of-the-measurement]].
+# wall time. Applied to the NEEDS-DISK group only.
 # 🔴 D-KWRUNFILE: `step` WENT 5.0 -> 8.0, AND `open_c` IS WHY -- TWICE. A case
 # SLOWER THAN `step` has its SUCCESSOR typed into a still-running program, and on
 # the CF-3300 a row with two open/write/close cycles sits right at the 5 s edge:
@@ -170,7 +170,7 @@ def _disk_image() -> str:
 
 
 # Tape rows are the slowest in the sweep; see _rig_kwargs for why these figures
-# and not the disk ones [[apparatus-is-part-of-the-measurement]].
+# and not the disk ones.
 # 🔴 `run_gap` IS THE RUN->CAPTURE BUDGET AND THE TAPE ROWS NEEDED ONE
 # (D-CAPGAP, fixed 2026-09-23). `cap_gap` is the gap AFTER the capture and buys
 # a slow case nothing; the budget was `step` (5 s), which does not cover a tape
@@ -182,7 +182,7 @@ def _disk_image() -> str:
 # With a real budget the reference finishes and finds the file while we fail:
 #     ref  'Skip :ZQ|Found:ZR'   zb  'Skip :ZQ|load error' -> MISSING
 # That is this tree's own do-not-award shape: two machines agreeing about
-# nothing [[a-case-that-agrees-can-agree-for-the-wrong-reason]], on one of its
+# nothing, on one of its
 # named DENOMINATORS -- exactly the hole the denominator exists to close.
 # 🔴 AND IT IS HERE, ON THE TAPE ROWS, RATHER THAN ON THE SUITE. A blanket
 # `run_gap` FIXES `cload` AND BREAKS FOUR OTHER ROWS: `stick_hold`,
@@ -365,7 +365,7 @@ _RIG_TAGS = {"NEEDS-DISK:": "disk", "NEEDS-PRINTER:": "printer",
 # delivery here writes DECODED characters into the ROM's type-ahead buffer, which
 # bypasses the matrix entirely -- so STICK/STRIG (GTSTCK/GTTRIG) and the ON KEY /
 # ON STRIG traps read IDLE no matter what the driver "types", and idle is 0, which
-# is exactly what a stub returns [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+# is exactly what a stub returns.
 # `omsx_repl.run_cases` has carried the `holds=` seam since the input-devices arc;
 # this only routes it per row.
 # ⚠️ THE ARGUMENT IS PART OF THE GROUP KEY, so two rows holding DIFFERENT keys are
@@ -383,7 +383,7 @@ _HOLD_TAG = "NEEDS-HOLD:"
 # reads **128** where an empty port idles at 255, and an arkanoidpad answers
 # PAD(0) = -1 where an empty port reads 0. Those are the only teeth PDL and PAD
 # have: their unplugged rows read the IDLE line, and 255 is as much a constant as
-# 0 is [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+# 0: a case that agrees can agree for the wrong reason.
 # The values are `basic_probe_input_devices.py`'s own measured table (its PHASE D
 # and PHASE E), not guesses.
 _PLUG_TAG = "NEEDS-PLUG:"
@@ -861,7 +861,7 @@ SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 # 0. Layer 1's states are SAME/DIFF; `MISSING` is a LAYER 2 state, and all eight
 # are crunch-only rows that Layer 2 never runs. **A word absent from
 # `kwtable.inc` that is also crunch-only was structurally incapable of being
-# scored** [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+# scored**.
 #
 # 🎯 AND THE "NO-ORACLE" REASONING DOES NOT REACH THIS LAYER. The rows are
 # tagged NEEDS-DISK because their SUPPORT oracle is a disk-equipped reference;
@@ -984,8 +984,7 @@ def screen_tail_nofurn(raw: str | None, cmdline: str) -> str | None:
     prints a closing prompt — so the ordinary tail runs to the bottom of the
     screen and collects the CF-3300's FUNCTION-KEY DISPLAY, which zerobas does not
     show. The row then reads DIVERGENT for a machine-configuration reason, exactly
-    like the `FILES`/`CSRLIN` row this sweep already threw away
-    [[readout-blind-to-its-own-subject]].
+    like the `FILES`/`CSRLIN` row this sweep already threw away.
     🎯 `basic_probe_lptverb.screen_rows` DOES THE SAME `[:-1]` FOR THE SAME
     REASON, in its own words: "Row 24 is the SCREEN-0 function-key display, which
     both references show and zerobas does not; left in, every row would diverge for
@@ -1052,7 +1051,7 @@ def classify(raw: str | None, cmdline: str,
     machine does not have answers `Syntax error` there and prints nothing at all,
     which is the differential -- while the TEXT compared becomes the printer log.
     Scoring the screen half of a log row would compare two blank screens and call
-    it agreement [[an-unnamed-outcome-reads-as-no-outcome]]."""
+    it agreement."""
     if log == "tape":
         # The screen says the program RAN (its class), the tape says what CSAVE
         # actually wrote (the text compared) -- the same division of labour as a
@@ -1069,7 +1068,7 @@ def classify(raw: str | None, cmdline: str,
         # screen_tail and every row read `?noecho` on BOTH sides, which is
         # UNREADABLE and therefore honest, but only because the guard existed:
         # with the echo anchor gone there is nothing to compare and two blank
-        # readings would otherwise have agreed [[an-unnamed-outcome-reads-as-no-outcome]].
+        # readings would otherwise have agreed.
         # (`basic_probe_lptverb.py` never hits this: its screen batteries take the
         # DEFAULT capture and only its printer battery takes this one.)
         half, _, _ = raw.partition("7c") if raw is not None else ("", "", "")

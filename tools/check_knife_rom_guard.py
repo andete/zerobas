@@ -9,7 +9,7 @@ because the build did not happen. Writing the cut source and immediately running
 UNCUT machine -- which reports as `moved 0 rows`, i.e. exactly what an arm that
 legitimately found nothing looks like. The defence is to hash the images around
 the plant and REFUSE the arm when they did not move.
-[[a-knife-can-be-inert-because-the-build-did-not-happen]]
+
 
 🔴 AND THIS FILE EXISTS BECAUSE A REGEX COULD NOT ANSWER IT. The question "how
 many runners act on their hash?" was classified three times by hand on
@@ -301,7 +301,7 @@ def selftest():
     # temp path -- `temp-root-check` caught exactly that on this gate's first
     # run, and then caught the same literal again inside the comment explaining
     # the fix (the scan is textual by design; pinning it would be worse than
-    # rewording). probe_tmp owns the root and clears it at exit. [[one-temp-root]]
+    # rewording). probe_tmp owns the root and clears it at exit.
     sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
     import probe_tmp
     d = probe_tmp.tmp("kromguard")

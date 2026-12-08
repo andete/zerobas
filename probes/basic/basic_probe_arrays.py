@@ -513,8 +513,7 @@ CASES = [
     # rows set themselves. Re-sized to N=1845 against the pinned reservation
     # (MEASURED with MAXFILES=0: N=1840 leaves 67 B, N=1846 leaves 19 B, so 1845
     # leaves ~27 -- the ~26 B the original geometry had). Neither row uses a file,
-    # so reserving no channels costs them nothing.
-    # [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+    # so reserving no channels costs them nothing..
     # 🔴 RE-SIZED 1845 -> 1813 BY D-SPMERGE (2026-09-12), and the shift is EXACTLY
     # the 256 B the merge reserves. Since the merge the machine stack lives BELOW the
     # pool frontier, so `strheap_varceil` had to stop handing the variable and array

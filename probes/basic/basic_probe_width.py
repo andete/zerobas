@@ -72,8 +72,8 @@ scored. (That is a real strengthening, not bookkeeping -- the `dfe` rows decide
 a fix, and one machine agreeing with a hypothesis is not the same evidence as
 two.)
 
-🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **zb** ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]): a reference miss means
+🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **zb** ARE DIFFERENT EVENTS:
+a reference miss means
 the fixture is broken -> exit 2, score nothing; a zb miss is an ordinary
 divergence, scored.
 

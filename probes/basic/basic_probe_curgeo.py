@@ -28,8 +28,8 @@ cycle runs between the POKE and the read). Each reads, as VRAM only:
 The `ctrl` rows read alt[] at the same address, so a stray write there is
 visible in the control too.
 
-🔴 A CONTROL FAILING ON A REFERENCE IS A BROKEN FIXTURE, NOT A RESULT
-([[classify-a-control-failure-by-which-side-failed-it]]). The CF-3300 boots
+🔴 A CONTROL FAILING ON A REFERENCE IS A BROKEN FIXTURE, NOT A RESULT.
+The CF-3300 boots
 into Disk BASIC and needs a blank FAT12 disk in drive A, or its first typed
 lines are lost and the case runs in the wrong mode (seen while measuring). If a
 reference's `ctrl` row lacks the QZ or the cursor, exit 2 and score nothing.
@@ -105,7 +105,7 @@ def run_side(side: str, only: list[str]) -> dict:
         kw = {}
         if cfg["diska"]:
             # A fresh copy per case: nothing is written, but no case may
-            # inherit another's image ([[test-disk-mutation-gotcha]]).
+            # inherit another's image.
             dsk = probe_tmp.tmp(f"zb_curgeo_{side}_{label}.dsk")
             shutil.copy(TEST_DSK, dsk)
             kw["diska"] = dsk

@@ -35,7 +35,7 @@ the worst one this project has:
 4. A HARNESS FINGERPRINT: the bytes of omsx_repl.py, omsx_run.py and
    omsx_preflight.py (whose guarded() edits every spawned argv). If HOW a
    line is delivered or a screen is read changes, every stored reading was taken
-   by a different instrument and must be discarded. [[apparatus-is-part-of-the-measurement]]
+   by a different instrument and must be discarded.
 
 ═══ THREE RULES THAT ARE NOT OBVIOUS ═════════════════════════════════════════
 
@@ -58,7 +58,7 @@ the worst one this project has:
    call that passes one. 🎯 THEN I COUNTED: **23 of 23 rows** of a typical
    differential probe are marked, so that rule made the cache exactly 0% useful
    on the entire class of probe it was built for -- installed, green, and inert.
-   [[an-unnamed-outcome-reads-as-no-outcome]] [[gateblind-slice]]
+  
 
    So the dict round-trips (int keys and tuples preserved exactly, see `_enc`).
    ⚠️ BUT A REPLAYED PROVENANCE IS NOT A MEASUREMENT OF THIS RUN. Those values
@@ -67,7 +67,7 @@ the worst one this project has:
    replayed dict therefore carries `replayed=True`, and probe_signal's tally
    reports those separately, so "1344 on signal, 1 fell back" can never be a
    recording of an older run wearing a live run's clothes.
-   [[apparatus-is-part-of-the-measurement]] [[readout-blind-to-its-own-subject]]
+  
 
 🔴 A NON-READING IS NEVER STORED. `None`, an empty capture, `<NO OUTPUT>` and
    `<NO CAPTURE>` are apparatus FAULTS. Storing one would freeze a flake into a
@@ -95,7 +95,7 @@ Store: $ZEROBAS_REFCACHE_DIR, else ~/.cache/zerobas/refcache. NOT under
 across sessions. Entries are one JSON file per key, sharded by the first two hex
 characters, written to a temp file in the SAME directory and `os.replace`d into
 place: the battery runs 8-wide and a shared path written non-atomically is how
-the machine-XML race produced 412 torn reads of 1200. [[machxml-race]]
+the machine-XML race produced 412 torn reads of 1200.
 """
 from __future__ import annotations
 
@@ -115,7 +115,7 @@ import probe_tmp                        # noqa: F401 -- sets tempfile.tempdir
 # 🎯 NOT DECORATION. `store()` writes its temp file with an explicit `dir=` (it
 # MUST land beside the entry it replaces, or the rename is not atomic), but the
 # selftest's scratch dirs have no such constraint and would otherwise escape to
-# the system temp. `temp-root-check` caught exactly that. [[one-temp-root]]
+# the system temp. `temp-root-check` caught exactly that.
 
 _MODE = (os.environ.get("ZEROBAS_REFCACHE") or "1").strip().lower()
 ENABLED = _MODE not in ("0", "no", "off", "false")
@@ -271,7 +271,7 @@ def identity_of_xml(xml: str) -> str:
 
     Split out so `--selftest` can plant a machine and mutate a ROM it names
     WITHOUT writing into openMSX's shared machines tree -- the tree whose
-    non-atomic publication produced 412 torn reads of 1200. [[machxml-race]]
+    non-atomic publication produced 412 torn reads of 1200.
     A falsification arm that has to corrupt the real environment to fire is not
     one anybody will run twice.
     """
@@ -319,8 +319,7 @@ def harness_fingerprint() -> str:
         # returned the FIRST run's cached capture and reported IDENTICAL ROWS BY
         # CONSTRUCTION. Measured: the second run logged `1 hit`, which is the
         # only reason it was caught. A reading is taken BY something, and a
-        # switch that moves the capture instant is part of that something
-        # [[a-rule-that-fits-every-row-may-be-fitting-the-instrument]].
+        # switch that moves the capture instant is part of that something.
         switches = "|".join(f"{k}={os.environ.get(k, '')}"
                             for k in ("ZEROBAS_RUN_GAP",))
         _HARNESS = _sha(b"".join(
@@ -729,7 +728,7 @@ def summary() -> str:
     if s["expired"]:
         # Named, not folded into `miss`: an expired entry is a reading this run
         # DELIBERATELY refused to reuse, and that is a different fact from never
-        # having had one. [[an-unnamed-outcome-reads-as-no-outcome]]
+        # having had one.
         bits.append(f"{s['expired']} EXPIRED past {MAX_AGE_DAYS:g}d "
                     f"(re-measured)")
     if VERIFY:
@@ -753,7 +752,7 @@ def report() -> None:
 # the thing this module's header says must not exist: a run that measured
 # nothing reading exactly like a run that measured everything. The chokepoint
 # owns its own visibility, the same way it owns its own key.
-# [[an-unnamed-outcome-reads-as-no-outcome]] [[one-temp-root]]
+#
 import atexit                                                    # noqa: E402
 atexit.register(report)
 
@@ -1119,7 +1118,7 @@ def cached_run(cmd, outs, run, *, inouts=(), media=(), ok=None, optional=()):
     # second trial measured nothing while the log still claimed two. So the
     # n-th identical launch of a process gets its own key: every stored reading
     # was measured once, separately, and a later process replays trial 1 from
-    # trial 1's own measurement. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+    # trial 1's own measurement.
     n = _OCCURRENCE.get(key, 0)
     _OCCURRENCE[key] = n + 1
     if n:
@@ -1411,7 +1410,7 @@ def _selftest() -> int:
         # 🟢 GREEN CONTROL WITH TEETH: re-run against the entry just stored and
         # require an ACTUAL agreement (verify_ok incremented), not merely the
         # absence of a mismatch -- "0 bad" is also what a VERIFY that never ran
-        # would report. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+        # would report.
         omsx_repl.run_cases(M, CASE, **KW)
         arm("K9b VERIFY agreed with the untampered entry (green control)",
             RC.STATS["verify_ok"] >= 1, f"verify_ok={RC.STATS['verify_ok']}")

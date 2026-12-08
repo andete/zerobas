@@ -22,7 +22,7 @@ diagnoses -- a hang, a silent abort, a dead screen -- on one probe that passed
 so the capture landed mid-program and read a half-drawn screen as a defect.
 An emulator-free row cannot go silent and does not need the fact restated in
 prose, which is why the pin is here rather than in another comment.
-[[apparatus-is-part-of-the-measurement]]
+
 """
 import os
 import re

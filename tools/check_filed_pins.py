@@ -31,7 +31,7 @@ all three. What was missing was a caller in the battery.
 corpus" and "which probes are pinned" are exactly the questions the sweep already
 answers, and a gate that answered them its own way would be a SECOND denominator
 free to drift from the first -- the failure mode this tree has paid for more than
-once [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]. The import
+once. The import
 direction (tools/ -> scratchpad/) is unusual and deliberate: the sweep is the
 authority, and duplicating it here to satisfy a layering convention would trade a
 real invariant for a tidy one.
@@ -110,8 +110,8 @@ def reconcile(sweep, pins) -> int:
     `nodisk-acceptance` reddens if either column moves -- the file says so
     itself. The hazard is that the exclusion is SILENT: the next pin whose name
     does not fit the regex gets the blind spot without the belt and braces.
-    So the exception stays, and has to DECLARE itself
-    [[a-coverage-row-whose-geometry-cannot-reach-the-case]]."""
+    So the exception stays, and has to DECLARE itself.
+   """
     lines = {}
     for ln in open(sweep.KNOWN_FILE, errors="replace"):
         st = ln.strip()
@@ -140,8 +140,8 @@ def reconcile(sweep, pins) -> int:
 
 def selftest(sweep) -> bool:
     """🔴 PLANT BOTH DIRECTIONS. A gate that only ever sees the green case cannot
-    distinguish "no orphans" from "the check no longer looks"
-    [[a-knife-can-be-inert-because-the-build-did-not-happen]]."""
+    distinguish "no orphans" from "the check no longer looks".
+   """
     real = sweep.KNOWN_FILE
     try:
         body = open(real, errors="replace").read()

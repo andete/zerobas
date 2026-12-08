@@ -7,8 +7,8 @@
 D-FORVAR measured `NEXT B,A` on both references (` 3  3 `) against `Syntax
 error` here and DEFERRED it, with `n.multi1` as the proof that it is a
 DIFFERENT rule: the identical comma with the SINGLE-LETTER names `ex_for` has
-always parsed is still `Syntax error`, so no NAME fix can reach it
-([[one-row-cannot-separate-two-rules]]). `nx_end` runs `jp exec_stmt` once its
+always parsed is still `Syntax error`, so no NAME fix can reach it.
+`nx_end` runs `jp exec_stmt` once its
 frame is closed and the `,` arrives in statement position.
 
 🔴 TWO READINGS ARE NOT A RULE. They say a comma diverges; they do not say what
@@ -38,7 +38,7 @@ measured row asks:
     machine is broken and nothing below it means anything.
   * `c.next`  — `NEXT I`, the NAMED match. Every subject row here is a named
     `NEXT` with something after it, so a red `m.two` without this row has two
-    candidate causes ([[row-with-two-candidate-causes]]).
+    candidate causes.
   * 🎯 `c.nest` — `NEXT B` / `NEXT A` as TWO STATEMENTS, the exact semantics the
     list is claimed to abbreviate. This is what makes a red `m.two` a statement
     about the COMMA rather than about nesting.
@@ -47,8 +47,7 @@ measured row asks:
 🔴 `n.num` IS A NEGATIVE CONTROL. `NEXT 1` is `Syntax error` on both references
 and must STAY so: a comma test bolted onto `nx_end` is one edit away from
 "anything after a closed frame re-enters NEXT", and a rule that accepts more
-than the reference is not a fix ([[gate-whose-answer-is-an-error-passes-a-dead-
-subject]]).
+than the reference is not a fix.
 
 🔴 `n.nofor` / `n.barenofor` ARE THE CARVE'S OWN ROWS. The bytes that pay for
 this slice come from merging `nx_find`'s empty-FOR-stack test with `nx_miss`'s
@@ -58,7 +57,7 @@ ran-out-of-frames test (spec §6.3). NO ROW IN THE FORVAR BATTERY ENTERS THROUGH
 that takes the other entry, and the carve is unguarded without it.
 
 THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
-after `RUN` — never the whole screen ([[readout-blind-to-its-own-subject]]).
+after `RUN` — never the whole screen.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -157,7 +156,7 @@ CASES = [
     # 🎯 the SAME nesting closed by a `:` instead of a `,`. Green before AND
     # after, and the only row that can tell "the comma re-enters NEXT" from
     # "any separator re-enters NEXT" -- a distinction two cuts would otherwise
-    # redden identically ([[draft-the-knives-before-freezing-the-row-set]]).
+    # redden identically.
     ("m.colon",  ['FOR A=1 TO 2', 'FOR B=1 TO 2', 'NEXT B:NEXT A',
                   'PRINT"[";A;B;"]"']),
     # --- 6. NEXT A(1) — unmeasured anywhere -------------------------------
@@ -189,8 +188,8 @@ LABEL_W = 12
 # follows -- 8 bytes, D-FORVAR's own `n.strnx` trick. `NEXT A(99)` reads
 # **Subscript out of range** on both references, so the reference parses a
 # COMPLETE variable reference and EVALUATES the subscript before matching
-# anything: the cheap fix would trade one red row for another
-# ([[a-priced-decline-is-a-claim-about-a-design]]). m.aryspc adds that the `(`
+# anything: the cheap fix would trade one red row for another.
+# m.aryspc adds that the `(`
 # is not even lexically contiguous.
 # The faithful fix is an array-element reference parse in `ex_next` -- the
 # D-ARYLV / lvalue family, not the LIST family. Filed in TODO.md with all three
@@ -248,7 +247,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"
@@ -306,8 +305,7 @@ def main() -> int:
     # ⚠️ A control failure is classified by WHICH SIDE failed it: red on a
     # REFERENCE means the fixture is broken (exit 2, nothing scored); red on
     # zerobas would be an ordinary divergence. All three shapes ship today, so
-    # either side going red is the instrument, not the rule
-    # ([[classify-a-control-failure-by-which-side-failed-it]]).
+    # either side going red is the instrument, not the rule.
     bad = []
     for ctl in CONTROLS:
         if ctl not in present:

@@ -206,7 +206,7 @@ def screen_rows(raw):
     verb under test.
 
     ⚠️ AND THE LEFT MARGIN IS NOT THE SAME ON THE TWO MACHINES -- C-BIOS renders
-    at column 1 and the VG-8020 at column 2 ([[lean-retire-s2-switch]], where
+    at column 1 and the VG-8020 at column 2 (, where
     porting a differential to a new machine MOVED the instrument). This probe's
     first run returned `<NO ECHO>` on every screen row for exactly that reason:
     ` ZBLIST` does not start with `ZB`. So rows are FULLY stripped, which
@@ -238,7 +238,7 @@ def anchor_for(lines, declared):
     including the `*` marker were ALL outside the window. A machine that
     renumbered correctly and printed no message at all would have passed
     `rnm-dang3`; a machine that never printed `*` would have passed `aut-star`.
-    That is [[readout-blind-to-its-own-subject]] exactly: it fails by AGREEING.
+    That is a readout blind to its own subject: it fails by AGREEING.
 
     Anchoring on the verb instead makes the reading span everything the verb
     emitted AND the listing that follows. Derived rather than hand-listed, so a

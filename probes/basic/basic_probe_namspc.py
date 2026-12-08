@@ -33,7 +33,7 @@ questions decide how big this slice is, and no measured row asks any of them:
      goes in the wrong file -- and ON SCREEN THE TWO HYPOTHESES ARE
      INDISTINGUISHABLE. The `t.*` rows read the STORED LINE BYTES back through
      TXTTAB (basic_probe_crunch.py's own instrument), which is the row that
-     decided D-TGTSPC's whole design ([[read-the-artifact-when-the-screen-cannot-witness]]).
+     decided D-TGTSPC's whole design.
   4. WHAT DOES THE TWO-CHARACTER KEY DO? `A B C` and `AB CD` say whether a
      space-separated name still collides with the contiguous one.
 
@@ -46,11 +46,11 @@ space-skipping NAME SCAN cannot be cleverer than the tokeniser that ran first.
 
 🟢 EVERY SPACED ROW CARRIES ITS OWN CONTIGUOUS POSITIVE CONTROL ON THE SAME
 FIXTURE. Without it a red spaced row has two candidate causes
-([[row-with-two-candidate-causes]]) -- `AB%` typed scalars, `DIM`, `SWAP`,
+ -- `AB%` typed scalars, `DIM`, `SWAP`,
 `READ` and `IF` are each machinery a spaced row would otherwise be accused of.
 
-🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]): a reference miss means
+🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS:
+a reference miss means
 the fixture is broken -> exit 2, score nothing; a zerobas miss is an ordinary
 divergence, scored, and it SCOPES its site.
 
@@ -62,7 +62,7 @@ the row separates is "the `#` was eaten after the space" from "it was not"
 IDENTITIES and are the stronger three.
 
 THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
-after `RUN` -- never the whole screen ([[readout-blind-to-its-own-subject]]) --
+after `RUN` -- never the whole screen --
 except for the `t.*` rows, whose reading is the stored line's token bytes.
 
 🔴 AND `<RUN SCROLLED OFF>` IS A READING, NOT A SILENCE. The first draft of
@@ -153,7 +153,7 @@ CASES = [
     # FIRST. Without it `A1` and `A` are never separated, so a cut that folds a
     # digit second character into the ignored 3rd+ tail corrupts the key
     # SYMMETRICALLY -- the store and the read-back both land in the same wrong
-    # cell and every digit row stays green ([[knife-that-reddens-nothing-is-the-finding]]).
+    # cell and every digit row stays green.
     ("r.digctl",  "run", ['A1=7', 'A=3', 'PRINT"[";A1;"]"']),
     ("r.dig",     "run", ['A1=7', 'A=3', 'PRINT"[";A 1;"]"']),
     ("r.strctl",  "run", ['AB$="HI"', 'PRINT"[";AB$;"]"']),
@@ -206,8 +206,7 @@ CASES = [
     # 🔴 A SPACE-SKIPPING NAME SCAN MUST NOT BE CLEVERER THAN THE TOKENISER
     # THAT ALREADY RAN. `SC ORE` carries the `OR` token in its middle (t.kw), so
     # no parser can read it back as the name `SCORE`, and this row is what stops
-    # "the fix works" from meaning "the fix rewrites the crunch"
-    # ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+    # "the fix works" from meaning "the fix rewrites the crunch".
     ("z.kw",      "run", ['SC ORE=7', 'PRINT"[OK]"']),
     # 🎯 THE CONVERSE OF `s.next`, AND IT IS THE ROW THAT SAYS THE SPACED NAME
     # IS A DIFFERENT VARIABLE RATHER THAN TOLERATED JUNK. There is no `FOR AB`
@@ -236,8 +235,7 @@ CASES = [
     # because its name scan stopped at the space; it now refuses it too, though
     # with the wrong error (see the DEFERRED note below). So this row is where
     # "the fix works" would otherwise hide a construct that stops working, and it
-    # is measured rather than argued
-    # ([[a-priced-decline-is-a-claim-about-a-design]]).
+    # is measured rather than argued.
     ("z.fldctl",  "dsk", ['DIM A$(3)', 'OPEN"TS.DAT"AS #1', 'N=10',
                           'FIELD#1,10 AS A$(1)', 'CLOSE#1', 'PRINT"[OK]"']),
     ("z.fldvar",  "dsk", ['DIM A$(3)', 'OPEN"TS.DAT"AS #1', 'N=10',
@@ -248,8 +246,7 @@ CASES = [
     # mismatch`; zerobas answers `OK`, because `ex_field`'s `call eval`
     # (basic/field.asm@f0b688d:270) never checks what the width evaluates TO. That is
     # what makes `z.fldvar`'s residual gap an ERROR-CLASS defect in FIELD rather
-    # than a name-scan one, and it is a MEASUREMENT rather than an argument
-    # ([[row-with-two-candidate-causes]]).
+    # than a name-scan one, and it is a MEASUREMENT rather than an argument.
     ("z.fldstr",  "dsk", ['DIM A$(3)', 'B$="X"', 'OPEN"TS.DAT"AS #1',
                           'FIELD#1,B$ AS A$(1)', 'CLOSE#1', 'PRINT"[OK]"']),
     # 🟢 ...and the join itself, with FIELD taken out of the picture entirely:
@@ -286,21 +283,19 @@ CASES = [
     # `parse_disk_fcb`'s reject reaches `bl_load_error`, which PRINTS and
     # RETURNS -- so the program runs on and prints its `[OK]` UNDERNEATH the
     # message, and `bracket()` looks for `[` BEFORE it looks for an error. All
-    # thirteen scored GREEN while the machine was refusing every filename
-    # ([[readout-blind-to-its-own-subject]]).
+    # thirteen scored GREEN while the machine was refusing every filename.
     # 🎯 D-FNARG2 ALREADY FOUND THIS CLASS AND FIXED IT FOR THE OTHER FOUR
     # VERBS -- `errface()` exists because of it. Fixing SAVE/LOAD/BLOAD/FILES
     # and leaving OPEN/KILL/NAME on `bracket` is guarding one instance of a
-    # class and calling the class guarded
-    # ([[a-fix-falsifies-the-justification-beside-it]]). The healthy readings are
+    # class and calling the class guarded.
+    # The healthy readings are
     # UNCHANGED by the switch -- `errface` returns the `[...]` span when there is
     # no error -- which is what makes this a coverage fix and not a rescoring.
     #
     # 🔴 THE THREE `FOR` FORMS ARE NOT DECORATION. `OPEN A$ AS #1` and
     # `OPEN A$ FOR INPUT AS #1` reach the name through DIFFERENT parse paths in
     # do_open (the mode clause sits between them), so a fix sited at one is not
-    # automatically a fix at the other -- and one row cannot say which
-    # ([[one-row-cannot-separate-two-rules]]).
+    # automatically a fix at the other -- and one row cannot say which.
     ("f.lit",     "dskerr", ['OPEN"FA1.DAT"AS #1', 'CLOSE#1', 'PRINT"[OK]"']),
     ("f.var",     "dskerr", ['A$="FA2.DAT"', 'OPEN A$ AS #1', 'CLOSE#1',
                           'PRINT"[OK]"']),
@@ -321,8 +316,7 @@ CASES = [
     # ANOMALY, and it has TWO candidate causes: the VARIABLE filename (this
     # battery's subject) or `FOR APPEND` on a file that does not exist (FA8.DAT
     # was never created, unlike f.invar's fixture). One row cannot separate them,
-    # so these two change ONE variable each
-    # ([[row-with-two-candidate-causes]]).
+    # so these two change ONE variable each.
     #   f.applit    APPEND + LITERAL  + missing file  -> isolates the MODE
     #   f.appvarx   APPEND + VARIABLE + existing file -> isolates the ARGUMENT
     # PREDICT: if the mode is the cause, f.applit also reads `<NO OUTPUT>` and
@@ -345,7 +339,7 @@ CASES = [
     # sites" and names five files -- but its rows only ever drove `OPEN`, `KILL`
     # and `NAME`. `SAVE` (x2), `LOAD`/`CLOAD` (x2), `BLOAD` (x1) and `FILES`
     # were PREDICTED BY MECHANISM AND NOT MEASURED, which is a rule claiming
-    # more than its evidence [[a-rule-can-claim-more-than-its-evidence]].
+    # more than its evidence.
     #
     # 🎯 LOAD AND BLOAD NEED NO FIXTURE, AND THAT IS THE DESIGN. Point them at a
     # file that does not exist: the reference reaches the OPEN and answers
@@ -399,7 +393,7 @@ CASES = [
     # is pinned by every FILES row; the CLOBBER protection was pinned by nothing,
     # because **no row in any battery executed `FILES INPUT$(n,#ch)`** — so a
     # knife unparking the selector would have reddened nothing, and that is a
-    # claim about the ROW SET, not about the code [[a-shadowed-guard-has-no-knife]].
+    # claim about the ROW SET, not about the code.
     # 🔴 AND THE SHAPE THE FILING PROPOSED DOES NOT REACH THE CASE. Written as
     # `OPEN"HI.TXT"FOR INPUT AS #1` / `FILES INPUT$(3,#1)`, the row is green
     # under a knife that restores the pre-fix head-write — measured, with every
@@ -408,8 +402,7 @@ CASES = [
     # the 3-byte read touches no FAT primitive and never writes DISKOP_OP.
     # 🎯 The read has to force a REFILL. TEST.BIN is 2048 bytes, so two 255-byte
     # reads leave the channel 2 bytes short of the 512-byte sector boundary and
-    # the filespec's OWN `INPUT$(3,#1)` is the one that crosses it
-    # [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+    # the filespec's OWN `INPUT$(3,#1)` is the one that crosses it.
     # 🔴 AND THE READ'S BYTES MUST NOT REACH THE NAME. `FILES INPUT$(3,#1)` on
     # TEST.BIN builds a filespec out of CONTROL BYTES, and that DIVERGES —
     # CF-3300 `Bad file name`, zerobas `File not found` (filed separately; it is
@@ -460,7 +453,7 @@ CASES = [
     # The two 🟢 controls are what make the third row evidence: without
     # `f.filesbare` a count of 0 could mean "the machine printed nothing" or "the
     # counter is blind", and those are the two readings this project keeps
-    # confusing ([[spokeline-slice]], [[gateblind-slice]]).
+    # confusing.
     ("f.filesbare", "dsklist", ['FILES', 'PRINT"[OK]"']),
     ("f.fileslitl", "dsklist", ['FILES"FC*.*"', 'PRINT"[OK]"']),
     ("f.filesvarl", "dsklist", ['A$="FC*.*"', 'FILES A$', 'PRINT"[OK]"']),
@@ -471,7 +464,7 @@ CASES = [
     # `jp bl_load_error`, and `load_error` PRINTS AND RETURNS -- from inside
     # parse_disk_fcb, so the `ret` lands in the CALLER and `do_files` walks the
     # directory anyway with a half-built pattern. That is the nested-reject
-    # hazard sub/bload.asm already names in prose [[load-error-is-not-abort]];
+    # hazard sub/bload.asm already names in prose;
     # what is new is that `listface` can SEE it, because it reports the entry
     # COUNT beside the face.
     # 🎯 `N entries + <face>` IS THE WHOLE POINT OF THE READOUT HERE. "printed an
@@ -532,8 +525,7 @@ CASES = [
     # `Bad file name` at FILES for a second dot, an empty string and a bare dot.
     # The check belongs in parse_disk_fcb -- shared by LOAD, SAVE, BLOAD, KILL,
     # NAME and OPEN -- so whether the rule is UNIFORM across those verbs decides
-    # whether the fix is one site or several, and that is not guessable
-    # [[a-shared-tail-is-not-a-decision]].
+    # whether the fix is one site or several, and that is not guessable.
     # ⚠️ Each verb gets the same two forms so the rows are comparable ACROSS the
     # table and not only against their own reference; `""` and `"A.B.C"` are the
     # two D-FSPEC showed the reference refusing outright.
@@ -550,7 +542,7 @@ CASES = [
     # 🎯 THE ROWS THAT SEPARATE TWO RULES THAT AGREE ON EVERY *ERROR* ROW.
     # "reject an over-long name" and "truncate it" both produce `File not found`
     # at FILES on a disk with no matching file, so no error-face row can tell
-    # them apart [[two-rules-that-coincide-on-every-row-you-have]]. SAVE writes,
+    # them apart. SAVE writes,
     # so the DIRECTORY says which: the entry count changes, and the created name
     # is visible in the listing.
     # 🔴 THE ANSWER IS NEITHER "REJECT" NOR "TRUNCATE AT THE DOT". The reference
@@ -589,7 +581,7 @@ CASES = [
     # advanced HL and "not restoring it" is a no-op. Every filename in both
     # batteries -- FA1.DAT, FB2.DAT, FC*.* , and cassave's CAS:PA -- mismatches
     # `LPT:` / `CRT:` / `CAS:` at character 0. A green knife on that set is a
-    # SHADOWED guard, not coverage ([[a-shadowed-guard-has-no-knife]]).
+    # SHADOWED guard, not coverage.
     #
     # 🎯 A FILENAME THAT SHARES ITS LEADING CHARACTERS WITH A DEVICE NAME IS
     # WHAT MAKES THE ARM REACHABLE, and it is a real BASIC claim in its own
@@ -606,12 +598,11 @@ CASES = [
     # filename whatever the dispatch did to the first verb's copy of it. A row
     # that both WROTE and READ through the dispatch would corrupt the name
     # identically on both sides and agree with itself; that is the shape
-    # [[fileside-slice]] was filed for. Written through the dispatch, read
+    # the fileside rows were filed for. Written through the dispatch, read
     # around it.
     # ⚠️ `dskerr`/`errface` DELIBERATELY, NOT `dsk`/`bracket`: this row's
     # subject is a FAILURE, and `load_error`'s printed faces would sit
-    # UNDERNEATH a `[OK]` that `bracket()` finds first
-    # ([[readout-blind-to-its-own-subject]]).
+    # UNDERNEATH a `[OK]` that `bracket()` finds first.
     # 🔴 AND THE FIRST DRAFT OF THESE TWO ROWS READ `<NO OUTPUT>` ON *BOTH*
     # SIDES -- THE CAPTURE WINDOW, NOT THE MACHINE. `OPEN..FOR OUTPUT` +
     # `CLOSE` + `KILL` (and `SAVE` + `KILL`) do more disk work than any row
@@ -625,7 +616,7 @@ CASES = [
     # 🎯 The scorer is what stopped this becoming a reading: both sides
     # AGREEING on a sentinel is excluded from agreement by construction, so the
     # rows reported "without a reference" instead of green
-    # ([[apparatus-is-part-of-the-measurement]], the too-short-window entry).
+    # (, the too-short-window entry).
     #
     # ⚠️ `d.savedev` HAS NO SECOND VERB, and that is a measured trade, not an
     # oversight: `SAVE` + `KILL` overruns the window. It discriminates because
@@ -654,7 +645,7 @@ CASES = [
     # df_nofilespec). Each row below asks its own verb.
     # ⚠️ `dskerr` NOT `dsk`: every subject here is a FAILURE, and `load error`
     # prints and returns, so a `[OK]` lands UNDERNEATH it and `bracket()` would
-    # find the `[` first ([[readout-blind-to-its-own-subject]]).
+    # find the `[` first.
     # ⚠️ n.filesnum is `dsklist` as well as `dskerr`-shaped for exactly
     # D-FILESIDE's reason: the face alone cannot tell "refused at the parse"
     # from "listed the disk, THEN refused".
@@ -671,8 +662,7 @@ CASES = [
     # (basic/missing.asm els_typecheck, and it is why that routine calls
     # check_expr_errors before type_mismatch_error). `stmt_error` carries the
     # same rule for D-STMTPEND. Whether a FILENAME operand obeys it too is a
-    # second claim and gets its own row rather than an analogy
-    # [[a-rule-can-claim-more-than-its-evidence]].
+    # second claim and gets its own row rather than an analogy.
     ("n.savediv",  "dskerr", ['SAVE 1/0', 'PRINT"[OK]"']),
     ("n.opendiv",  "dskerr", ['OPEN 1/0 AS #1', 'PRINT"[OK]"']),
     # ⚠️ AND THE BARE FORMS, BECAUSE THE FIX MOVES THEIR FACE TOO. `SAVE` with
@@ -690,11 +680,11 @@ CASES = [
     # RUN <lineno>" and price it as a probable DECLINE. That is a claim about
     # the TOKEN STREAM, and this project has an instrument for claims about the
     # token stream -- the `t.*` rows, which read the STORED LINE BYTES rather
-    # than the screen ([[read-the-artifact-when-the-screen-cannot-witness]]).
+    # than the screen.
     #
     # 🎯 IF `RUN 30` STORES A LINE-NUMBER TOKEN AND `RUN A$` STORES NAME BYTES,
     # THE TWO ARE NOT AMBIGUOUS AT ALL and the filed decline is priced against
-    # an obstacle that is not there ([[a-filed-blocker-can-name-the-wrong-obstacle]]).
+    # an obstacle that is not there.
     # basic/tokenise.inc arms line-number mode on RUN_TOKEN and emits
     # LINENO_TOKEN ($0E) + a 16-bit value; whether the REFERENCES do the same is
     # what these two rows ask.
@@ -846,15 +836,14 @@ SITE_CONTROL = {
 # 🎯 `z.join` / `z.joinnum` are the CONTROL for that claim -- the same joined
 # reference with FIELD taken out, agreeing on all three sides. Scoring the two
 # `fld` rows would charge the name scan for FIELD's error classification and
-# leave no row able to separate them ([[one-row-cannot-separate-two-rules]]).
+# leave no row able to separate them.
 # Filed in TODO.md as its own residual with these four readings as its
 # denominator; a deferred row that started AGREEING would itself be a finding.
 # ✅ EMPTY SINCE D-FLDWIDTH (2026-08-08). Both rows are now ORDINARY SCORED
 # ROWS: `ex_field` type-checks and domain-checks its width (a byte argument --
 # docs/spec-basic-fldwidth.md), so `z.fldstr` and `z.fldvar` both read
 # `Type mismatch`, which is what the CF-3300 has answered all along. The
-# deferral was honoured rather than merely filed
-# ([[a-deferral-honoured-is-worth-more-than-one-filed]]).
+# deferral was honoured rather than merely filed.
 # 🔴 D-FSPEC (2026-09-04): FILESPEC VALIDATION, measured and deferred on a
 # MEASURED BLAST RADIUS. The reference refuses a malformed 8.3 filespec with
 # `Bad file name`; zerobas builds a pattern that simply matches nothing and says
@@ -863,7 +852,7 @@ SITE_CONTROL = {
 # ⚠️ THE FIX BELONGS IN `parse_disk_fcb`, WHICH HAS ELEVEN CALL SITES
 # (basic/files.asm `dev_crt` names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
 # it is one routine serving every disk verb and a change there changes all of
-# them [[a-shared-tail-is-not-a-decision]]. The same forms have NOT been measured
+# them. The same forms have NOT been measured
 # on those verbs, and doing that is the next step -- not writing the check.
 # 🟢 The disk ROM has room (8910 B free, 2026-09-04), so this is deferred on the
 # MEASUREMENT that is missing, not on a wall.
@@ -903,15 +892,14 @@ SITE_CONTROL = {
 # 🎯 `z.join` / `z.joinnum` are the CONTROL for that claim -- the same joined
 # reference with FIELD taken out, agreeing on all three sides. Scoring the two
 # `fld` rows would charge the name scan for FIELD's error classification and
-# leave no row able to separate them ([[one-row-cannot-separate-two-rules]]).
+# leave no row able to separate them.
 # Filed in TODO.md as its own residual with these four readings as its
 # denominator; a deferred row that started AGREEING would itself be a finding.
 # ✅ EMPTY SINCE D-FLDWIDTH (2026-08-08). Both rows are now ORDINARY SCORED
 # ROWS: `ex_field` type-checks and domain-checks its width (a byte argument --
 # docs/spec-basic-fldwidth.md), so `z.fldstr` and `z.fldvar` both read
 # `Type mismatch`, which is what the CF-3300 has answered all along. The
-# deferral was honoured rather than merely filed
-# ([[a-deferral-honoured-is-worth-more-than-one-filed]]).
+# deferral was honoured rather than merely filed.
 # 🔴 D-FSPEC (2026-09-04): FILESPEC VALIDATION, measured and deferred on a
 # MEASURED BLAST RADIUS. The reference refuses a malformed 8.3 filespec with
 # `Bad file name`; zerobas builds a pattern that simply matches nothing and says
@@ -920,7 +908,7 @@ SITE_CONTROL = {
 # ⚠️ THE FIX BELONGS IN `parse_disk_fcb`, WHICH HAS ELEVEN CALL SITES
 # (basic/files.asm `dev_crt` names them: LOAD, SAVE, BLOAD, KILL, NAME, FILES...), so
 # it is one routine serving every disk verb and a change there changes all of
-# them [[a-shared-tail-is-not-a-decision]]. The same forms have NOT been measured
+# them. The same forms have NOT been measured
 # on those verbs, and doing that is the next step -- not writing the check.
 # 🟢 The disk ROM has room (8910 B free, 2026-09-04), so this is deferred on the
 # MEASUREMENT that is missing, not on a wall.
@@ -935,7 +923,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
     # and are ORDINARY SCORED ROWS above: build_83_name truncates positionally
     # instead of rejecting, and parse_disk_fcb RAISES `Bad file name` (ERR 56)
     # instead of load_error's print-and-return. A deferral honoured is worth more
-    # than one filed [[a-deferral-honoured-is-worth-more-than-one-filed]].
+    # than one filed.
     # ⚠️ THESE TWO STAY: a BLANK filespec -- and, from 2026-09-05, a DRIVE-PREFIX
     # -ONLY one -- is "no filespec at all" on the reference (it lists the whole
     # directory), which is a `do_files` question and not a parse_disk_fcb one.
@@ -954,7 +942,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # SCORED ROWS above: f.savelit, f.savevar, f.loadlit, f.loadvar, f.bloadlit,
 # f.bloadvar, f.fileslit, f.filesvar -- and `f.filesvarl` with them. Thirteen
 # more graduated one commit earlier under D-FNEXPR. The deferral was honoured by
-# FIXING the rows [[a-deferral-honoured-is-worth-more-than-one-filed]].
+# FIXING the rows.
 #
 # 🔴 AND TWO OF THE EIGHT HAD ALREADY BEEN GREEN FOR A DAY WHEN THIS SLICE
 # STARTED. Re-read at `cffb34d` before a line of ROM changed, `f.loadlit` and
@@ -1043,8 +1031,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # byte-identical on vg8020, cf3300 and zb. The tokeniser has ALREADY separated
 # them -- LINENO_TOKEN ($0E) is emitted for the line-number form and nothing
 # else -- so a parser that tests for $0E first is not guessing at anything.
-# The blocker named an obstacle that is not there
-# [[a-filed-blocker-can-name-the-wrong-obstacle]].
+# The blocker named an obstacle that is not there.
 # ⚠️ NOT FIXED HERE ANYWAY, and deliberately: this slice's subject is the four
 # verbs the `load error` residual named, RUN's conversion is a separate edit
 # with its own knife, and a decline that has been REFUTED is worth more filed
@@ -1087,8 +1074,7 @@ DEFERRED: dict[str, "probe_report.Deferral"] = {
 # with ten sibling contexts measured in basic_probe_strparen.py.
 # 🎯 THE DEFERRAL IS WHAT MADE THAT POSSIBLE. Charging the row to the filename
 # gate would have priced a string-evaluator hole against the wrong verb and
-# probably bought a `(` case that only `fname_expr` could reach
-# [[a-deferral-honoured-is-worth-more-than-one-filed]].
+# probably bought a `(` case that only `fname_expr` could reach.
 # ⚠️ Its own denominator lives in `basic_probe_strparen.py` (eleven contexts,
 # three controls, TWO references -- this row has one, being Disk BASIC). This
 # row is the FILENAME instance of that rule and stays here, where its siblings
@@ -1170,8 +1156,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`'s clothes -- that sentinel routes the row to "without a
     # reference", a sentence about the MACHINE that reads as "nothing to see".
     # `Missing operand` was absent from three separate alphabets and cost real
-    # readings each time. Carry the text so the next omission is loud
-    # [[an-unnamed-outcome-reads-as-no-outcome]].
+    # readings each time. Carry the text so the next omission is loud.
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"
@@ -1184,8 +1169,8 @@ def bracket(raw: str | None) -> str:
 # (`load_error`, basic/bload.asm: print_msg + ret, no raise) -- so the program
 # runs on and prints its `[OK]` UNDERNEATH the message. All four zerobas rows
 # read `OK` while the screen said `load error`, which is exactly the readout
-# blind to its own subject the module docstring warns about
-# [[readout-blind-to-its-own-subject]]. A separate function rather than a
+# blind to its own subject the module docstring warns about.
+# A separate function rather than a
 # reordering: 58 scored rows depend on `bracket()`'s order and none of them is
 # under test here.
 def errface(raw: str | None) -> str:
@@ -1207,8 +1192,7 @@ def errface(raw: str | None) -> str:
     # `<NO OUTPUT>`'s clothes -- that sentinel routes the row to "without a
     # reference", a sentence about the MACHINE that reads as "nothing to see".
     # `Missing operand` was absent from three separate alphabets and cost real
-    # readings each time. Carry the text so the next omission is loud
-    # [[an-unnamed-outcome-reads-as-no-outcome]].
+    # readings each time. Carry the text so the next omission is loud.
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"
@@ -1251,8 +1235,7 @@ def listface(raw: str | None) -> str:
     # in ERRORS the face read `<File not found>` alone -- from which D-FSPEC
     # concluded, twice and in a commit message, that the filed `load error`
     # symptom "is not reproduced". It is reproduced; the readout was hiding it.
-    # A readout blind to its own subject fails by AGREEING
-    # [[readout-blind-to-its-own-subject]].
+    # A readout blind to its own subject fails by AGREEING.
     hits = sorted(((txt.find(e), e) for e in ERRORS if e in txt))
     if hits:
         face = "<" + "+".join(e for _i, e in hits) + ">"

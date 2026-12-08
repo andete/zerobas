@@ -25,8 +25,7 @@ GETPNT and never moves it, so the race no longer occurs -- which means the two
 delivery oracles lose the only live subject they ever had. D-ECHO §3.5 was
 explicit that cross-oracle disagreement was their only positive control, and it
 fires exactly when the race does. Removing the fault without replacing that
-control is how a guard goes green while measuring nothing
-([[gate-can-be-green-while-measuring-nothing]]).
+control is how a guard goes green while measuring nothing.
 
 🔴 D-KEYSHIFT (2026-10-12) MOVED THE REPL'S WAIT. zerobas's own call sites now
 wait in `zb_chget` (basic/islands.asm): CHSNS in a loop, then CHGET only once a
@@ -48,8 +47,7 @@ the trigger address, and scores both injectors on the same boundary:
 
 Row A is what stops this gate from passing vacuously: if the experiment ever
 stops reproducing -- a different C-BIOS, a different openMSX scheduling model --
-row A goes green and the gate FAILS, rather than quietly certifying nothing
-([[coverage-gate-cannot-see-a-gutted-guard]]).
+row A goes green and the gate FAILS, rather than quietly certifying nothing.
 
 Row B imports the injector from `omsx_repl` rather than copying it, so the thing
 under test cannot drift from the thing shipped. Row A's body is frozen here on
@@ -59,14 +57,13 @@ purpose: it is a historical artefact, not a maintained code path.
 jump-table entry and checked against C-BIOS's own source byte signature (C-BIOS
 is BSD-2 source this repo already carries patches against). The reference
 machine is NOT driven here: locating the same boundary in it would need a
-disassembly this project does not do [[no-reference-rom-disasm]]. Its role in
+disassembly this project does not do. Its role in
 D-LATCH is the zero-RED outcome control it has always been -- it mis-delivers
 nothing, with either injector.
 
 ⚠️ IT CANNOT JUDGE WHAT IT CANNOT IDENTIFY. If `$009F` is not a `jp`, or the
 seven bytes at `chget_wait` are not `2A FA F3 ED 5B F8 F3`, this exits NON-ZERO
-saying so. A guard that cannot judge must say so, not pass
-([[guard-that-cannot-judge-must-say-so]]).
+saying so. A guard that cannot judge must say so, not pass.
 """
 from __future__ import annotations
 
@@ -132,8 +129,7 @@ HIT = 1
 # `key_proc()` shipped at 53825bf. Same role as OLD_KEY one era later: it is the
 # fault, kept only so rows D have a subject that must still fail. Fixing this
 # fault would otherwise leave the new rows with nothing to measure, which is
-# exactly how D-LATCH lost the delivery oracles' only positive control
-# ([[fixing-the-fault-silences-the-control]]).
+# exactly how D-LATCH lost the delivery oracles' only positive control.
 GETPNT_KEY = """proc __key {s} {
   set n [string length $s]
   set g [expr {[debug read memory %(GP)d] + 256*[debug read memory %(GP1)d]}]

@@ -15,7 +15,7 @@ repack build). This tool re-extracts EXACTLY the routines the sub-ROM needs
 from a fresh build/basic-reloc.sym and emits pasmo equates the sub-ROM build
 includes — so a page-0-low shift can never leave a stale sub.rom calling
 wrong addresses (the same class of stale-artifact trap as the old
-$(MAIN_ROM) Makefile bug, see [[ips-rebuild-after-basic-change]]).
+$(MAIN_ROM) Makefile bug).
 
 Fails loudly (nonzero exit) if:
   * any of the required symbols is missing from the reloc sym file, or
@@ -340,7 +340,7 @@ REQUIRED_DISK_RAM = [
 # Joost that this tree "has never made a disk->BASIC inter-slot call" and that
 # its price was the gate on the channel-verb cluster. `calbak` (disk/kernel.asm)
 # is `ld iy,(EXPTBL-1) / jp CALSLT` and stands at NINETEEN call sites.
-# [[a-fix-falsifies-the-justification-beside-it]]
+#
 # 🟢 AND THE ABI IS MEASURED, NOT ASSUMED -- D-XSLOTABI, two-sided: HL/DE/BC/A
 # cross both ways intact and CF crosses too (a callee that SETS it comes back
 # set, one that CLEARS it comes back clear; scratchpad/xslot_abi.py leg 4).

@@ -30,7 +30,7 @@ spec §7.1). ⚠️ THIS READOUT IS WHAT EVERY SLICE IS COSTED AGAINST — it is
 project's wall measurement, not a convenience print. The symbol file is a
 REQUIRED argument for exactly that reason: it used to be optional, and an
 optional sym is precisely the shape in which a wall readout silently stops
-printing while the gate still exits 0 ([[gate-can-be-green-while-measuring-nothing]]).
+printing while the gate still exits 0.
 
 ⚠️ THIS TOOL READS THE MAIN IMAGE ONLY -- it is TWO of the project's FOUR walls.
 The sub ROM's pair is tools/check_sub_walls.py (docs/spec-subwall-readout.md),

@@ -10,7 +10,7 @@ found `f.paren` -- `OPEN(A$)AS #1` -- was the ONE row of fourteen its filename
 fix did not close, correctly refused to charge it to the filename gate, and filed
 it as *"`(A$)` is refused in EVERY string context"* on the strength of `B$=(A$)`
 and `PRINT (A$)`, measured ad hoc and never committed as rows. That is a rule
-claiming more than its evidence [[a-rule-can-claim-more-than-its-evidence]].
+claiming more than its evidence.
 This file is the evidence: **eleven contexts, three controls, TWO references** --
 and since 2026-08-21 it is also the gate that holds the fix, **14/14 scored, the
 DEFERRED dict EMPTY**. What follows described the state it measured; the ✅ notes
@@ -50,8 +50,7 @@ refuse.
 unparenthesised twin (`B$=A$`), `p.numctl` and `p.numprint` are the NUMERIC
 parenthesised forms in the two dispatchers under test. Without them "parentheses
 are unsupported" and "strings are unsupported" read the eleven rows just as well,
-and those are the two readings this project keeps confusing
-([[spokeline-slice]], [[gateblind-slice]]).
+and those are the two readings this project keeps confusing.
 
 ⚠️ NO DISK ANYWHERE, so a diskless Philips VG-8020 is a full second reference
 here -- unlike the filename battery this grew out of, which rests on the CF-3300
@@ -59,8 +58,7 @@ alone. Every row below has TWO references and they agree on all fourteen.
 
 THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
 after `RUN` -- error first, because every divergent row's subject is a FAILURE
-and a `[` printed later would otherwise be found first
-([[readout-blind-to-its-own-subject]]).
+and a `[` printed later would otherwise be found first.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -112,8 +110,7 @@ CASES = [
     # through basic/print.asm, which guards its own cursor and would survive a
     # broken restore; this one goes through `ex_let_str` -> `els_tc_common`,
     # which RE-EVALUATES FROM HL and therefore cannot. Without it the `pop hl`
-    # in `sep_decline` is a guard no row can see
-    # [[a-shadowed-guard-has-no-knife]].
+    # in `sep_decline` is a guard no row can see.
     ("p.numlet",   ['B$=(A+1)', 'PRINT"[";B$;"]"']),
     # 🔴 ...AND `p.numlet` TURNED OUT NOT TO PIN IT EITHER -- K-SP2 (`pop hl` ->
     # `pop de`) reddened NOTHING with it in the set. It agrees for the WRONG
@@ -150,8 +147,7 @@ ERRORS = ("Syntax error", "Type mismatch", "Illegal function call",
 # All eleven divergent rows here were DEFERRED for exactly one gate run: a known
 # divergence that gates turns a battery red forever instead of measuring
 # anything, and the three CONTROLS were gated throughout, which is what made the
-# eleven a reading rather than an anecdote. They are ordinary scored rows now
-# [[a-deferral-honoured-is-worth-more-than-one-filed]].
+# eleven a reading rather than an anecdote. They are ordinary scored rows now.
 DEFERRED: dict[str, str] = {}
 
 
@@ -174,8 +170,7 @@ def face(raw: str | None) -> str:
     # `<NO OUTPUT>`'s clothes -- that sentinel routes the row to "without a
     # reference", a sentence about the MACHINE that reads as "nothing to see".
     # `Missing operand` was absent from three separate alphabets and cost real
-    # readings each time. Carry the text so the next omission is loud
-    # [[an-unnamed-outcome-reads-as-no-outcome]].
+    # readings each time. Carry the text so the next omission is loud.
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"
@@ -250,8 +245,7 @@ def main() -> int:
 
     # 🔴 ONLY A REFERENCE CAN SAY THE APPARATUS IS BROKEN. A control that fails
     # on `zb` is a FINDING and is scored below like any other row -- the rule
-    # basic_probe_namspc.py carries and castail-acceptance does not
-    # ([[classify-a-control-failure-by-which-side-failed-it]]).
+    # basic_probe_namspc.py carries and castail-acceptance does not.
     bad = []
     for ctl in CONTROLS:
         if ctl not in present:

@@ -149,7 +149,7 @@ def walk() -> list[tuple[str, str, str, str]]:
 # ALL-CONVERGED shape and NOTHING ELSE: narrow the walk to a single target and the
 # gate still reports "1 of 1 declare it -- clean". The count is the claim, so the
 # count is pinned, and so is a membership sample spanning every way a target
-# reaches the image ([[gateblind-round2-slice]], "ask whether a LOOP'S COUNT is
+# reaches the image (, "ask whether a LOOP'S COUNT is
 # pinned by anything at all").
 #
 # ⚠️ THE FLOOR IS A FLOOR, NOT AN EQUALITY. Adding a probe or a target must not
@@ -220,7 +220,7 @@ SELFTEST = [
 # to name the image in its module DOCSTRING as well as reaching it through
 # `from diskbasic_probe_lof import run_case`. So blinding the import walk changes
 # nothing and a "vector" for it would pass vacuously -- the shape a knife wears
-# when its subject is unreachable ([[a-shadowed-guard-has-no-knife]]). The route
+# when its subject is unreachable. The route
 # is LATENT, not dead: delete that one docstring sentence -- a plausible tidy-up
 # -- and the import walk becomes the only thing keeping badfnum in the
 # denominator. B2 therefore CONSTRUCTS that subject (blind the literal test for

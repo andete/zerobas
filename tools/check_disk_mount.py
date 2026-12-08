@@ -18,8 +18,7 @@ a machine with no image mounted.
 `OPEN"` needs a drive: `LPT:`, `CRT:`, `CAS:` and `GRP:` are DEVICE channels,
 `LOAD"CAS:"`/`SAVE"CAS:"` are tape, and a probe that only ever mentions those is
 correct with no disk at all. Counting them would inflate the finding and claim
-apparatus debt that does not exist
-[[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+apparatus debt that does not exist.
 
 So a file is REPORTED only when BOTH hold:
   * some string literal in it types a verb that reaches the DRIVE, after the
@@ -45,8 +44,7 @@ in the file -- and they mount correctly, through `basic_probe_fldwidth`, whose
 `"dsk"` row tag selects a config that hands `run_cases` a writable copy. The
 scan now FOLLOWS IMPORTS: a file counts as mounting if it, or any tracked module
 it imports, mentions `diska`. Reading one hit is what found this; the caveat was
-already written and I still had to go and look
-[[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+already written and I still had to go and look.
 
 ⚠️ STILL A SHORTLIST, NOT A VERDICT. Every hit prints the literal that triggered
 it, because the next false positive will be a shape this docstring has not
@@ -289,7 +287,7 @@ def scan(scratch=SCRATCH, floor=50) -> int:
 def selftest() -> int:
     """🔴 PLANT BOTH DIRECTIONS. A gate whose corpus has been clean since
     the day it was written would print the same confident zero if its matcher
-    had rotted to `return None` [[a-knife-can-be-inert-because-the-build-did-not-happen]]."""
+    had rotted to `return None`."""
     import tempfile
     ok = True
 

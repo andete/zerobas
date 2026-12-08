@@ -417,8 +417,8 @@ def key_proc() -> str:
     D-DELIVER -- this defers zero times and costs one extra `debug read
     memory`, which is zero emulated time, so no existing probe's alignment
     moves. `::__zbdefer` / `::__zbforced` count the two paths so a gate can
-    prove the guard FIRED rather than merely that it was present
-    ([[wired-in-and-silent-tcl-global]])."""
+    prove the guard FIRED rather than merely that it was present.
+   """
     end = KEYBUF + KEYBUF_SZ
     return (
         "set ::__zbdefer 0\n"
@@ -473,7 +473,7 @@ def tcl_writes(body: str, addr: int) -> bool:
     detector is knifed by its caller: `tests/test_key_drain_guard.py` row R4
     scores it against `latch_check.OLD_KEY`, the frozen pre-D-LATCH body that
     DOES move GETPNT, so a gutted predicate reddens rather than passing
-    everything [[coverage-gate-cannot-see-a-gutted-guard]]."""
+    everything."""
     return bool(re.search(rf"debug write memory\s+{addr}\b", body))
 
 
@@ -1574,7 +1574,7 @@ def mis_delivered(cases, delivered: dict[int, list[int]]) -> list[tuple[int, lis
 def _delivery_note(machine: str, cases, i: int, want, got) -> str:
     """Name the CAUSE and the remedy, not just the symptom: a message that only
     says "case 22 differs" is the kind that gets an `except: pass` wrapped round
-    it ([[test-reads-ram-after-runaway]])."""
+    it."""
     lines = cases[i][1]
     missing = sorted(set(want) - set(got))
     return (f"MIS-DELIVERED case {i} on {machine}: typed "
@@ -1662,7 +1662,7 @@ def echo_verdicts(slots: list[tuple[int, str]],
     MANGLED therefore needs all three: the typed text absent, the screen having
     lost nothing (so the echo was not erased or scrolled away), and a proper
     suffix of the typed text present (so an echo WAS written, just not this
-    line's). Anything less refuses [[guard-that-cannot-judge-must-say-so]].
+    line's). Anything less refuses.
 
     ⚠️ NAMED BLIND SPOTS, not hidden ones: a mangled `CLS`, a mangled
     `SCREEN n`, a mangled `RUN` whose program clears, a mangled line on a
@@ -1693,8 +1693,8 @@ def echo_verdicts(slots: list[tuple[int, str]],
             #
             # This was caught by the ZERO-RED control, not by inspection: it
             # fired on the REFERENCE, which mis-delivers nothing, so the guard
-            # was measuring something other than the race
-            # [[knife-that-reddens-nothing-is-the-finding]]. Refusing keeps the
+            # was measuring something other than the race.
+            # Refusing keeps the
             # baseline -- the screen is perfectly readable, it is this PAYLOAD
             # that cannot be checked -- so the next slot is judged normally.
             out.append((k, case_idx, typed, "BLIND/unprintable", []))
@@ -1789,8 +1789,8 @@ def echoed_suffix(typed: str, stream: str) -> str | None:
 # aimed wrong, and only it is used here.
 #
 # 🎯 IT REFUSES TO **CACHE**, NOT TO RUN. The readings are still returned and
-# printed: an early refusal is how 08-31 buried two real divergences
-# ([[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]), so the
+# printed: an early refusal is how 08-31 buried two real divergences,
+# so the
 # operator still sees whatever the probe made of the garbage -- it simply never
 # becomes permanent.
 _LAST_SCRAPE_INVALID: str | None = None
@@ -1890,7 +1890,7 @@ def _kwcover_log(machine, cases):
     suites", the UNEXERCISED set empty). The only honest source for what the
     battery runs is the battery running, and this is the one function it all goes
     through, so the capture is two lines here instead of a guess per string.
-    Costs nothing when the variable is unset [[apparatus-is-part-of-the-measurement]].
+    Costs nothing when the variable is unset.
     """
     path = os.environ.get("ZEROBAS_KWCOVER")
     if not path:
@@ -1912,7 +1912,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
     emulator through this function, so the cache is installed HERE rather than
     in a helper each caller must remember to use -- the same reasoning that put
     the temp root in one `tempfile.tempdir` assignment instead of a wrapper 140
-    sites had to call. [[one-temp-root]]
+    sites had to call.
 
     The parameters are normalised through the impl's own signature with defaults
     applied, so a caller that OMITS `boot=8.0` keys identically to one that
@@ -1993,7 +1993,7 @@ def run_cases(machine: str, cases: list[tuple[str, list[str]]], **kw):
         # `make repack-machine` failed on an assembler error (pasmo fails
         # cleanly, leaving the PREVIOUS ROM in place, so the cache's ROM-identity
         # key was unchanged and every row hit). Caught only by reading the
-        # build's exit code. [[apparatus-is-part-of-the-measurement]]
+        # build's exit code.
         #
         # ⚠️ THE HIT PATH, NOT run_cases ENTRY -- and the reason is cost, not
         # safety. A MISS goes on to Popen, which is already guarded, so an entry

@@ -12,8 +12,8 @@ cal_refill + the ARL_GETBYTE getbyte indirection in basic/files.asm).
 
 Three assertions:
 
-  1. REAL-TAPE LOAD ORACLE (a genuine third-party artifact, [[readonly-artifact-
-     oracle]]).  HARDBOIL.CAS -- a real 5-line ASCII loader tape found under
+  1. REAL-TAPE LOAD ORACLE (a genuine third-party artifact).
+     HARDBOIL.CAS -- a real 5-line ASCII loader tape found under
      ~/Documents/msx/msx -- is loaded with LOAD"CAS:" and the tokenised image at
      TXTBASE ($8001) is asserted byte-identical to tokenising its known source
      text (via bas_tokenise, our own ROM crunch).  This proves interop with a

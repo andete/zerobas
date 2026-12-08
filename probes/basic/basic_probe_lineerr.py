@@ -28,13 +28,13 @@ verb over.
 
 ⚠️ NOBODY HAS EVER MEASURED LINE'S ERROR SURFACE. `make graphics-acceptance`
 covers what LINE DRAWS (docs/spec-basic-graphics-g3.md); what it REFUSES has no
-denominator at all. One row is not a rule ([[lrvar-slice]]), so this probe
+denominator at all. One row is not a rule, so this probe
 sweeps the whole surface and the filed row is one of seventy.
 
 THE INSTRUMENT: `[ E , X , Y ]`, NOT A SCREEN SCRAPE.
 
 LINE only draws in SCREEN 2, so every row changes the mode and a screen scrape
-is blind to its own subject ([[readout-blind-to-its-own-subject]]) — the same
+is blind to its own subject — the same
 wall that made D-STMTPEND defer `u.scr.dz` and D-SCRERR stop scraping. So this
 probe does not scrape, it ASKS:
 
@@ -446,7 +446,7 @@ CASES = [
     # 🔴 D-PAINTSEED pinned the 0..255 x 0..191 domain at `ex_paint` — the ONE
     # caller that RAISES. The same leaf decides a SILENT outcome at the other
     # two, and a shared engine's other callers are exactly what a fix (or a
-    # pin) must measure [[a-shared-engine-fix-must-measure-its-other-callers]]:
+    # pin) must measure:
     #
     #   gfx_plot_go (PSET/PRESET)  off-screen -> no plot, work area ALREADY moved
     #   ev_f_point  (POINT)        off-screen -> -1
@@ -483,7 +483,7 @@ CASES = [
     # third time): it opens with `ld a,(SCRMOD) / cp 2 / jp nz,gfx_err5`,
     # byte for byte the form D-LINERR deleted from `ex_line_gfx`, ABOVE its
     # `call str_eval`. A filed row is a guess about which reading carries the
-    # evidence [[a-filed-row-is-a-guess]] — D-PAINTSEED §8.3's lesson, arriving
+    # evidence — D-PAINTSEED §8.3's lesson, arriving
     # one residual later at the verb that residual named.
     #
     # ⚠️ THE THREE EVENTS ARE NOT THE FIVE VERBS' THREE:
@@ -997,8 +997,7 @@ def run_side(side: str, only: list[str]) -> dict:
 
     ⚠️ EVERY ONE OF THOSE ROWS STILL SAYS `ok` IN BOTH MODES, because all three
     sides agree on the polluted value too. Cross-side agreement -- what every
-    row here is scored by -- cannot see it; only the both-ways diff can
-    [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    row here is scored by -- cannot see it; only the both-ways diff can.
 
     💰 It was the biggest prize in the battery (~210 boots, 3.2x on offer) and
     it is not available. Recorded so the next reader does not re-derive it: the

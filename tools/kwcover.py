@@ -85,7 +85,7 @@ def main() -> int:
     # plausible table naming CONT, LOAD, NAME, PAINT, PLAY and VAL as untyped by
     # anything, every one of which a full battery types. A reference capture is
     # ~46 000 lines from 82 suites, so a tenth of the suites is not a thin run, it
-    # is a different measurement [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+    # is a different measurement.
     SUITE_FLOOR = 40
     if len(suites) < SUITE_FLOOR:
         print(f"D-KWCOVER: REFUSING -- the capture holds {lines} typed line(s) from "

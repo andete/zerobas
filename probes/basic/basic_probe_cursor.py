@@ -195,8 +195,7 @@ ERRS = [
 # three machines and had been agreeing for an unknown time -- the exemption
 # suppressed nothing while the suite was RED for a completely different reason
 # (`X=TAB(5)` outside PRINT: ERR 24 here, ERR 2 on both references). Nothing
-# collected the suite, so nobody saw either fact
-# [[a-fix-falsifies-the-justification-beside-it]].
+# collected the suite, so nobody saw either fact.
 # 🔴 AN EXEMPTION THAT NO LONGER FIRES IS NOT INERT: it is a row set silently
 # ungated, and it makes the suite's banner describe a defect that is gone.
 # Emptying it puts the eight rows back under the verdict; they pass. The D-CUR-3

@@ -149,7 +149,7 @@ def report(tag: str, moved: bool, before: str, after: str,
 # PAT[0], so a stale element ANYWHERE ELSE still passed. Check every element.
 # 🟢 Element-presence is NECESSARY, not sufficient: the elements can each exist
 # while the SEQUENCE does not. It is the cheap half, and it is the half that was
-# missing. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+# missing.
 class CutError(RuntimeError):
     """The cut is not uniquely placed -- refuse, never patch the wrong copy."""
 

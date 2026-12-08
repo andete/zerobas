@@ -17,8 +17,7 @@ TWO ASSERTIONS, AND THE SECOND IS WHAT KEEPS THE FIRST HONEST:
   MARKER   a fenced `[...]` the program printed itself. Without it, a machine
            that never booted -- or a capture that never happened -- looks
            exactly like a banner that stopped printing, and the gate would
-           report the apparatus as the feature
-           [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+           report the apparatus as the feature.
 
 So: marker present + banner present -> PASS. Marker present + banner absent ->
 RED, the real finding. Marker ABSENT -> rc 2, instrument fault, never a verdict.

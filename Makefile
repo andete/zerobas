@@ -84,7 +84,7 @@ SRC   := basic/main.asm
 # which IS listed -- luck, not a rule. Checked after the fix: a forced rebuild of
 # the committed sources reproduces the committed patch bytes exactly, so nothing
 # shipped stale; `make deps-check` now proves the list instead of trusting it.
-# Same class as the sub-ROM's SUB_PARTS, third occurrence [[makefile-subparts-stale-tenant]].
+# Same class as the sub-ROM's SUB_PARTS, third occurrence.
 DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm basic/repl.asm \
          basic/grpdev.asm basic/basicrom.asm \
          basic/vars.asm basic/strvar.asm basic/str-engine.asm basic/expr.asm basic/poke.asm basic/catalias.asm basic/vdpio.asm \
@@ -151,7 +151,7 @@ SUB_SRC   := sub/sub.asm
 # home. The phrase survives because it is still the clearest way to say WHICH
 # body a file was carved out of. The staleness hazard each entry warns about is
 # unrelated to the cart and is entirely current: a sub include missing from
-# SUB_PARTS silently ships a STALE sub.rom ([[makefile-subparts-stale-tenant]]).
+# SUB_PARTS silently ships a STALE sub.rom.
 #
 # basic/kwtable.inc: sub/sub.asm includes it (the sole resident copy, wave 3 --
 # see check_kwtable_identity.py); missing this prerequisite let a kwtable-only
@@ -189,7 +189,7 @@ SUB_SRC   := sub/sub.asm
 # kwtable.inc above, same fix (real prerequisites).
 # sub/errtrap.asm (scan_stmt_end, error-handling S2b RESUME NEXT, docs/spec-
 # basic-error-handling-s2b-packet.md §5.5): same staleness hazard, same fix
-# ([[makefile-subparts-stale-tenant]] -- a sub include missing from SUB_PARTS
+# (a sub include missing from SUB_PARTS
 # silently ships a STALE sub.rom).
 # sub/fatprim.asm + basic/fat-prim-body.inc + basic/fat-delete-body.inc
 # (FAT12 primitive/sector-layer eviction, docs/spec-evict-diskfile-cluster.md
@@ -211,7 +211,7 @@ SUB_SRC   := sub/sub.asm
 # (cassette Tier-3 name-match/data-skip engine, docs/spec-eviction-g5-
 # space.md, the G5-space eviction slice): the tenant body + its two shared
 # .inc files (the lean cart's inline copies, basic/cload.asm) -- same
-# staleness hazard, same fix ([[makefile-subparts-stale-tenant]]).
+# staleness hazard, same fix.
 # sub/save.asm + basic/sv-*.inc (the SAVE/BSAVE/CSAVE WRITE engines,
 # docs/decision-fund-time-and-t5.md D-FUND-1, the TIME+T5 funding carve): the
 # tenant body and its TAPE engine bodies -- same staleness hazard, same fix.
@@ -375,8 +375,8 @@ sub/math-coeffs.inc: tools/gen_math_coeffs.py
 # --- every file a ROM INCLUDES must be a prerequisite of that ROM -----------
 # 🔴 WRITTEN BECAUSE IT HAPPENED (D-PUDOT): sub/punum.asm was added as a tenant
 # and never put in SUB_PARTS, so `make sub` said "nothing to be done" after a
-# full rewrite of it. The Makefile already carried [[makefile-subparts-stale-
-# tenant]] from a PREVIOUS occurrence and there was still no check -- a lesson
+# full rewrite of it. The Makefile already carried
+# the stale-SUB_PARTS lesson from a PREVIOUS occurrence and there was still no check -- a lesson
 # with no gate is a lesson that gets re-learned. Its first run found three more.
 rom-parts-check:
 	python3 tools/check_rom_parts.py
@@ -746,7 +746,7 @@ asm-strict-check: $(DISK_ROM) $(SUB_ROM) $(RELOC_FULL)
 # the split keyed on the VARIABLE NAME (`TEST_DSK`), so every probe that spells it
 # `SRC_DSK` or copies through a local read as silent. There is no silent half.
 # `make diskdep-selftest` is the calibration; a green run of this gate is not
-# believed without it ([[a-prediction-and-its-reason-are-two-claims]]).
+# believed without it.
 diskdep-check:
 	python3 tools/check_disk_deps.py $(if $(LIST),--list,)
 
@@ -764,7 +764,7 @@ MAIN_PATCHES := zerobas-main-eu.ips zerobas-main-eu.bps
 # Real file rule so `repack-machine` (and every *-acceptance gate that depends on
 # it) rebuilds the merged main ROM when any BASIC source changes — previously
 # $(MAIN_ROM) had no rule, so a stale zerobas-main-eu.rom was silently reinstalled
-# after a basic/*.asm edit and gates tested STALE BASIC ([[ips-rebuild-after-basic-change]]).
+# after a basic/*.asm edit and gates tested STALE BASIC.
 # $(DEPS) already lists float-arith.asm/expr.asm/sysvars.inc, so float/math slices
 # now retrigger correctly. `repack-main` stays a phony alias for existing callers.
 # C3 (2026-10-04): the C-BIOS repack patches are prerequisites too -- a patch
@@ -836,7 +836,7 @@ tape-patches: $(TAPE_PATCHES)
 # (docs/archive/spec-lean-retire-s2-switch.md §2, §4.4 refinement 2). The installer instead dies
 # loudly if the tracked patch is absent. Regenerating it is `make release`.
 # The gates' freshness is covered separately, by $(MAIN_ROM)'s real file rule via
-# `repack-machine` ([[ips-rebuild-after-basic-change]]) -- `machines` is the
+# `repack-machine` -- `machines` is the
 # RELEASE-INSTALL path, not a gate path.
 machines: $(TAPE_PATCHES) $(DISK_ROM) $(SUB_ROM)
 	python3 tools/install-openmsx-machine.py --disk-rom $(DISK_ROM) --sub-rom $(SUB_ROM)
@@ -877,7 +877,7 @@ $(DISK_TEST_DSK): tools/make_test_dsk.py
 # directory entry. It is a MOUNTABLE, WRITABLE volume -- which is the whole point,
 # because "the directory is empty", "no file matches the filespec" and "there is
 # no disk" are three dispositions that all print nothing or an error and are
-# otherwise indistinguishable ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+# otherwise indistinguishable.
 DISK_EMPTY_DSK := disk/empty720.dsk
 
 $(DISK_EMPTY_DSK): tools/make_test_dsk.py
@@ -1016,7 +1016,7 @@ fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
 # `make machines` before this change.
 #
 # `repack-machine` is a prerequisite so a basic/ edit rebuilds the merged ROM and
-# reinstalls the config first ([[ips-rebuild-after-basic-change]]).
+# reinstalls the config first.
 #
 # There is deliberately NO bdos-acceptance-repack: the BDOS gate exercises the disk ROM
 # (build/disk.rom) under the real CF-3300 BIOS — the string-engine arc does not touch the
@@ -2280,8 +2280,8 @@ lnblank-echo: repack-machine $(DISK_TEST_DSK)
 # 🔴 THE "~1.5-2 h ON TOP OF ~2 h" THAT USED TO BE WRITTEN HERE WAS WRONG BY ~25x.
 # MEASURED 2026-08-04 (D-LASTINJ): the whole 204-row three-side walk, `repack-machine`
 # included, takes **8 min 58 s** -- 612 boot-per-case runs at ~0.9 s each, which is
-# what an unthrottled `renderer none` openMSX costs ([[emulator-gates-are-fast-dont-
-# sleep-poll]]). The old figure predates the harness dropping sleep-polling, and it
+# what an unthrottled `renderer none` openMSX costs.
+# The old figure predates the harness dropping sleep-polling, and it
 # was never re-measured. That is not harmless documentation: it is a standing
 # argument for not running a gate, and it won that argument in D-LATCH, which
 # skipped this suite on cost and filed the gap. Scope with ONLY= when iterating,

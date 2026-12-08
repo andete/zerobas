@@ -59,8 +59,7 @@ empty-directory rows read `File not found` / `<nothing>` on a fixture `lfl-ctlf`
 never touches, so they carry their own control, `lfl-emptyctl`, which SAVEs to
 the empty volume and lists the result. Its `CTL     .BAS` is the positive text
 that separates "this directory is empty" from "this machine cannot mount or
-write" -- the class that scores 8/8 on a dead disk ROM
-([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+write" -- the class that scores 8/8 on a dead disk ROM.
 
 Clean-room: typed inputs and observed outputs only, no reference-ROM
 disassembly. See CONTRIBUTING.md.
@@ -152,7 +151,7 @@ LPR = [
 # whose leading value was also `0`, and any normalisation that dropped the second
 # number would have scored it AGREE on a machine with no LPOS at all. That is the
 # TAB( mistake this project already documents in `kwsweep-msx1-coverage.md`, and
-# [[kwsweep-msx1-denominator]]'s rule: a case that agrees can agree for the wrong
+# the rule that a case that agrees can agree for the wrong
 # reason.
 #
 # `L=7` makes the two parses disjoint by construction: the references still print
@@ -188,7 +187,7 @@ LPS = [
     # 🔴 THIS ROW TOOK THREE TRIES AND THE SECOND ONE SILENTLY CHANGED SUBJECT.
     #  1. `LPRINT"<40 chars>";:PRINT LPOS(0)` as ONE line is 43 characters: the
     #     prompt echo WRAPS at 40 columns, the anchor is never found, and both
-    #     references read `<NO ECHO>` -- the echo-wrap trap ([[clearpool-slice]]),
+    #     references read `<NO ECHO>` -- the echo-wrap trap,
     #     visible only because that sentinel is kept distinct from `<nothing>`.
     #  2. Splitting it into SEPARATE COMMANDS fixed the wrap and broke the
     #     measurement: both references then read **0**, because a separate command
@@ -270,7 +269,7 @@ LFL = [
     # FILES the clobber is INVISIBLE BY CONSTRUCTION: 2 and 7 are both "not 3"
     # and take the identical branch at all four. No `FILES` row can ever pin this
     # guard, however the refill is arranged -- the verb was wrong, not just the
-    # geometry [[a-coverage-row-whose-geometry-cannot-reach-the-case]].
+    # geometry.
     # 🟢 FOR `LFILES` THE SAME CLOBBER IS LOUD: 3 takes the LFILES branch and 7
     # does not, so an unparked selector flips the SINK from printer to screen and
     # the layout from one-per-line to packed. That is what these two rows read.
@@ -303,7 +302,7 @@ LFL = [
     # `File not found` here, the message belongs in the shared walk; if it answers
     # nothing, it belongs behind the LFILES op alone and `FILES` must keep its
     # silence. Written down as a fork BEFORE the reading, so the implementation
-    # cannot be what decides it ([[filed-justification-is-a-claim]]).
+    # cannot be what decides it.
     ("lfl-nonef",   ['FILES"NOSUCH.XXX"']),
 
     # --- the EMPTY-DIRECTORY arm (D-DSKMSG, docs/spec-basic-dskmsg.md §3) ----
@@ -317,7 +316,7 @@ LFL = [
     # 🔴 AND THE SUBJECT ROWS' EXPECTED ANSWER MAY BE *NOTHING*, WHICH IS ALSO
     # WHAT A DEAD DISK PRINTS. An unmounted drive, an all-$00 disk ROM and an
     # empty directory are indistinguishable by "the listing was empty"
-    # ([[gate-whose-answer-is-an-error-passes-a-dead-subject]] -- 8/8 on a dead
+    # (8/8 on a dead
     # disk ROM). `lfl-ctlf` does NOT close that: it mounts the OTHER image.
     # `lfl-emptyctl` is the positive control ON THIS IMAGE -- it SAVEs a program
     # to it and lists the result, so the row asserts POSITIVE TEXT (`CTL`) and a
@@ -365,7 +364,7 @@ def screen_rows(raw):
     Row 24 is the SCREEN-0 function-key display, which both references show and
     zerobas does not; left in, every row would diverge for a reason unrelated to
     the subject. And the margin differs by machine -- C-BIOS renders at column 1
-    and the VG-8020 at column 2 ([[lean-retire-s2-switch]]) -- so rows are fully
+    and the VG-8020 at column 2 -- so rows are fully
     stripped. That discards the SIGN SPACE in a number like ` 0`, which is a real
     loss and the right trade: the sign space is gated by the print battery, and
     keeping it would make every row here diverge on the margin instead.
@@ -393,7 +392,7 @@ def anchor_for(lines):
     line carrying the verb under test, not the last line typed. D-EDITVERB's
     first version anchored on a trailing `LIST` and thereby measured the listing
     only, so every message the verb emitted fell outside the window and a machine
-    that printed nothing would have passed ([[readout-blind-to-its-own-subject]],
+    that printed nothing would have passed (,
     which fails by AGREEING). Deriving it means a new row cannot quietly
     reintroduce a narrow window.
 
@@ -566,7 +565,7 @@ def run_side(side, only):
             # A three-line sharing optimisation therefore cost a real finding a
             # whole round of false negatives, and the cost of undoing it is one
             # ~720 KB copy per row in the per-process scratch directory
-            # `probe_tmp` removes at exit [[apparatus-is-part-of-the-measurement]].
+            # `probe_tmp` removes at exit.
             for row in rows:
                 dsk = probe_tmp.tmp(f"zb_lptverb_{side}_{tag}_{row[0]}.dsk")
                 shutil.copy(src, dsk)

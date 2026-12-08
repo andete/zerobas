@@ -78,8 +78,7 @@ MACHINE_REF  = "Philips_VG_8020"
 # ⚠️ A machine whose ROM is built in takes NO `-cart`; deriving that from the
 # machine name rather than from a flag is the fix basic_probe_bload.py needed
 # after `repl = args.repl or bool(args.cart)` typed with the wrong machine's
-# timing and produced a wrong "unverifiable" verdict ([[control-that-fails-must-
-# be-fixed]]).
+# timing and produced a wrong "unverifiable" verdict.
 ZB_MACHINE = os.environ.get("ZEROBAS_BASIC_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"
 
 

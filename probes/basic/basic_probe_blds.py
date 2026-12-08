@@ -50,7 +50,7 @@ def main():
             print(f"== {n:4s} {side:8s} {r}", flush=True)
             # the PRINTED reading, never the typed echo (`PRINT"[P";...` -- an echo
             # carries `";`): with the echo admitted, two machines printing NOTHING
-            # would agree [[trapsvc-echo-fence]]
+            # would agree
             got[side] = [x for x in re.findall(r"\[P [^\]]*\]", r) if '";' not in x]
         ref, ours = got["VG-8020"], got["OURS"]
         if not ref:

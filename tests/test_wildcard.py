@@ -25,7 +25,7 @@ shim died with its last caller.
 ⚠️ THIS FILE WAS THE CONSUMER THAT GREP DID NOT FIND. The carve's denominator was
 walked over `call name_cmp` in *.asm/*.inc and came back with one hit; a HOST unit
 test calling the label by NAME through msxtest's sub-ROM bridge is not a `call`
-site and matched nothing ([[a-hand-listed-denominator-is-a-scope-claim]]). `make
+site and matched nothing. `make
 unit-test` is what found it, which is the argument for running the whole corpus
 rather than the gates a slice thinks it touched. The test now drives the body
 where the body lives, so it exercises the code every real caller reaches instead

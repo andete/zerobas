@@ -124,7 +124,7 @@ class Tally:
 
     🔴 A CASE WHOSE SENTINEL NEVER FIRES FALLS BACK TO THE BUDGET AND PASSES
     IDENTICALLY. A green probe therefore says NOTHING about whether
-    capture-on-signal is happening at all -- [[savestate-slice]]: an optimisation
+    capture-on-signal is happening at all: an optimisation
     that does nothing is indistinguishable from one that works. This is the line
     that separates them.
 

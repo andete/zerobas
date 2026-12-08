@@ -676,7 +676,7 @@ def phase_g_rneg() -> int:
 
 # =====================================================================
 # G5 -- PAINT (SCREEN-2 flood fill). docs/spec-basic-graphics-g5.md §10.
-# CRITICAL (the harness-budget trap, [[paint-slow-emulated-budget-trap]]):
+# CRITICAL (the harness-budget trap):
 # PAINT is genuinely SLOW in EMULATED time -- a small `step` (the default
 # 2.5 s omsx_repl uses between the RUN line and the capture) fires the
 # capture MID-FILL and looks like a hang or a wrong (partial) result. Every
@@ -825,7 +825,7 @@ def paint_mark(lines: list[str]) -> list[str]:
 # 🔴 AND THE ADOPTION MUST BE VISIBLE, OR IT IS UNFALSIFIABLE. A case whose
 # sentinel never fires falls back to the budget and passes IDENTICALLY -- so a
 # green phase says nothing about whether capture-on-signal is actually happening
-# ([[savestate-slice]]: "an optimisation that does nothing is indistinguishable
+# ("an optimisation that does nothing is indistinguishable
 # from one that works"). Every converted call records which way it captured, and
 # the phase prints the tally; a fallback in a PAINT phase means that case never
 # signalled, which is a finding about the CASE, not a detail of the harness.
@@ -1028,7 +1028,7 @@ def phase_h() -> int:
 # on a blank SCREEN 2 both references leave pattern $00 / colour $0F and zerobas
 # leaves pattern $FF / colour $F4, `POINT` reads 15 and `ERR` reads 0 on all
 # three, and 372 green rows saw nothing (scratchpad/vram_fidelity.py, and
-# [[ntwall-scout-slice]] recorded the same blindness a fill differential earlier).
+# a fill differential showed the same blindness earlier).
 # Under the faithful-MSX1 charter the bytes ARE the contract: `VPEEK` is a BASIC
 # statement, so a program can read them, and SCREEN 2's colour clash makes the
 # NEXT write to a cell depend on which nibble currently holds what -- see
@@ -2003,8 +2003,8 @@ def phase_q_teeth() -> int:
     # test** — so a mutation breaking `VDP(n)=` broke the CONTROL too and the
     # pair could not tell "the emulator is dead" from "the subject is broken".
     # `M-G8PAREN` reddened `control` alongside `ie_off`, which the sweep had
-    # predicted would hold. A control is only honest about the cell it READS
-    # [[girdom-slice]], and this one was executing the subject.
+    # predicted would hold. A control is only honest about the cell it READS,
+    # and this one was executing the subject.
     # 🎯 The fix needs no new machinery: the control never disabled interrupts,
     # so it needs no restore at all. The line is now the case's own, and the
     # control's is empty — the two programs differ only where they must.

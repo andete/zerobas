@@ -58,7 +58,7 @@ SRC_DSK = os.environ.get("DISK_DSK", os.path.join(ZEROBAS, "disk", "test720.dsk"
 # fixture's directory against a hermetic regeneration.
 # ⚠️ RE-MEASURING IS NOT ENOUGH IF THE THING MEASURED IS CONTAMINATED. The rule
 # "re-measure, never edit the constant into agreement" is right and was followed;
-# it just cannot see a bad input [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+# it just cannot see a bad input.
 # ⚠️ FIXTURE-COUPLED: this IS the directory of disk/test720.dsk, in directory
 # order. `PROG3.BAS` joined it on 2026-09-15 (D-KWRUNFILE) because
 # `RUN"<file>"` and `LOAD",R"` REPLACE the running program, so the only witness

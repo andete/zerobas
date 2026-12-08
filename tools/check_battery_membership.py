@@ -39,7 +39,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
-# the selftest's fixture dir would otherwise escape /tmp/zerobas [[one-temp-root]]
+# the selftest's fixture dir would otherwise escape /tmp/zerobas
 EXCL = os.path.join(ROOT, "tools", "battery-exclusions.txt")
 MIN_GATES = 40          # a battery smaller than this means the parse broke
 MIN_TARGETS = 30        # ditto for the Makefile scan
@@ -155,7 +155,7 @@ def check(root=ROOT) -> int:
     # 🔴 REFUSE ON A DEGENERATE PARSE. The first cut of this measurement used a
     # regex that matched nothing, reported an EMPTY battery, and would have
     # called all 86 probes uncollected -- a plausible table from an input it
-    # misread [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+    # misread.
     if len(gates) < MIN_GATES or len(targets) < MIN_TARGETS:
         print(f"INSTRUMENT: parsed {len(gates)} gate name(s) and {len(targets)} "
               f"acceptance target(s); floors are {MIN_GATES}/{MIN_TARGETS}. The "

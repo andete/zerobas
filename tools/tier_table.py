@@ -25,8 +25,7 @@ keyword typed somewhere" is ~100 % and means nothing, and the column that
 would mean something — is the keyword's behaviour differentially SCORED — needs
 the `subject:` tag per gate row that step (c) will add. Until then this view
 says where the KNOWN gaps are, tier by tier, and says so in its own footer
-rather than letting a blank read as a pass
-[[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+rather than letting a blank read as a pass.
 
 Backticked tokens only, on purpose: `AND`, `OR`, `IF`, `ON`, `TO`, `KEY` are
 English words in prose, and the prose is the bulk of every block.
@@ -371,7 +370,7 @@ REACHED = {1: "TIER 0 — open TIER 1 item (happy path broken or keyword MISSING
            # halves of ONE generated sheet disagreed about the denominator the
            # headline count rests on, and the arithmetic only closes the way the
            # code computes it: 167 = 148 + 19 INCLUDES `ATTR$` and `CALL`.
-           # [[two-sections-of-one-doc-disagreed]]
+           #
            "kwrefuse": "NO HAPPY PATH HERE — the reference REFUSES it too (ERR 5 "
                        "on both), so the NORMAL FAILING path is the whole bar; "
                        "counted in BOTH denominators since Joost's 2026-09-17 "
@@ -393,7 +392,7 @@ GROUP_ORDER = ["t1", "kwgap", 1, 2, 3, 4, 5, "kw1", "kw1c", "kw3", "kw3c",
 #   * eleven of the fifteen GROUP_ORDER buckets were all labelled `TIER 0`,
 #     which is why that blanket sentence had to be bolted on at all;
 #   * `LOAD` moved from TIER 0 to TIER 1 on 2026-09-23 with NO item closing, and
-#     its row then read "no open item" while FOUR stood [[two-sections-of-one-doc-disagreed]].
+#     its row then read "no open item" while FOUR stood.
 # 🎯 SO: ONE WORD, ONE MEANING. `TIER n` now appears only as an ITEM's priority.
 # A keyword has a STATUS, and the distinctions the eleven labels were encoding
 # move into EVIDENCE COLUMNS, where they cannot contradict each other -- a count
@@ -435,7 +434,7 @@ STATUS_ORDER = ["COVERED", "PARTIAL", "GAP", "UNPROVEN", "NA"]
 # table put them under a flat UNPROVEN -- which printed `VARPTR` as UNPROVEN
 # beside its own evidence reading `knife ✓ · 1/2 forms`, i.e. knife-proven with
 # partial coverage, which is exactly PARTIAL. A bucket name is not a blocker;
-# ask `tier1_status` what the blocker IS [[a-bucket-label-is-not-a-cause]].
+# ask `tier1_status` what the blocker IS.
 GROUP_STATUS = {"t1": "COVERED", 1: "GAP", "kwgap": "GAP",
                 "kwpart": "NA", "kwcomp": "NA", "kwrefuse": "NA"}
 
@@ -466,7 +465,7 @@ def status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms):
 
     One place, so the summary table and the alphabetical table can never
     disagree about a keyword the way two halves of this sheet once disagreed
-    about the denominator [[two-sections-of-one-doc-disagreed]]."""
+    about the denominator."""
     g, lines, e = kt[kw]
     grp = reached_group(g, e, kw in t3, kw in conn, kw in t1, kw in nobare,
                         kw in parts, kw in refuses)
@@ -1196,7 +1195,7 @@ def reached_group(g, e, t3=False, conn=False, tier1=False, nobare=False,
     # (D-AKCM). So the one piece of evidence for a word with no bare form was two
     # machines AGREEING ON AN ERROR, which is on this tree's own do-not-award
     # list. The comment below always said "a row of its own cannot" -- the code
-    # just checked it too late to mean it. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+    # just checked it too late to mean it.
     if nobare:
         return "kwcomp"          # no bare form exists -- a row of its own cannot
     if e == "SUPPORTED":
@@ -1471,7 +1470,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     markdown from the LIVE build/kwsweep-verdicts.json, so the expected `LOF` row
     changed the moment a sweep re-ran and gave LOF a verdict (it gained a
     `; kwsweep SUPPORTED` suffix). The test had been passing on the pin's contents,
-    not on the formatter's behaviour [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]."""
+    not on the formatter's behaviour."""
     """The same table as a document -- the go-public status page in embryo.
 
     Joost, 2026-09-10: *"this table will also be very valuable if we eventually
@@ -1499,7 +1498,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     # read `build/kwsweep-verdicts.json` -- which `make gates` DELETES in its
     # build step -- so S14 passed at the prompt and FAILED in the battery, on
     # the same bytes. A selftest that depends on a build artefact is a flake
-    # with a schedule [[a-knife-can-be-inert-because-the-build-did-not-happen]].
+    # with a schedule.
     del PIN_NOTES[:]
     t2, t5 = kwtime_rungs(kws) if kwtime is None else kwtime
     t6 = t6_keywords(kws, kwsweep_t6_cover(kws)) if t6 is None else t6
@@ -1537,7 +1536,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
             # since 2026-09-14 (`MAX` joined and the sentence did not). A
             # document whose prose disagrees with the code that computes its own
             # number is the failure class this tree keeps meeting.
-            # [[two-sections-of-one-doc-disagreed]]
+            #
             "**STATEMENT \u2014 %d**: how much of the LANGUAGE works? The %d "
             "keywords that have a bare statement form (%s do not, and would "
             "double-count against their own "
@@ -1662,7 +1661,7 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     # keywords with four, while the arm two below it existed precisely to name
     # the item it claimed did not exist. A status plus EVIDENCE COLUMNS cannot
     # do that -- the open-item count is a column, so it is either there or it is
-    # not [[two-sections-of-one-doc-disagreed]].
+    # not.
     for kw in sorted(kws):
         st, ev = status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms)
         pr = proven_cell(kw, forms.get(kw, set()), kw in conn, t3, t2, t5,
@@ -1825,8 +1824,7 @@ def selftest():
         and _fk.split("\n")[-1].startswith("8 keywords"))
     # \U0001f534 AND THE TEXT EMITTER MUST NOT LABEL ANYTHING TIER 0 EITHER. S14
     # covers the markdown; without this the two halves could drift apart again,
-    # which is the exact failure this sheet has already had once
-    # [[two-sections-of-one-doc-disagreed]].
+    # which is the exact failure this sheet has already had once.
     arm("S8b NEGATIVE: the text summary carries no TIER 0 bucket",
         "TIER 0" not in _fk)
     # 🎚️ D-KWPROVEN (Joost, 2026-09-23: *"lack of items at a tier for a command

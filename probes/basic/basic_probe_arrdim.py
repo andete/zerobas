@@ -123,7 +123,7 @@ CASES = [
     # --- reproduction: the ORACLE must still answer what it answered before ----
     # Both recorded 2026-07-29 in docs/clearpool-vg8020-characterization.md §3 /
     # the D-CLP probe's `oos-vs-oom` + `oos-dim-huge` rows. If the VG-8020 stops
-    # answering these, nothing else in the run is readable. [[validate-oracle-artifacts]]
+    # answering these, nothing else in the run is readable.
     ("repro-soor",   "repro", ['CLEAR 100', 'DIM Q(20000)']),
     ("repro-oom",    "repro", ['CLEAR 100', 'DIM Q(5000)']),
 
@@ -255,7 +255,7 @@ CASES = [
     # the anchor is a short direct `PRINT` of the trapped code afterwards. `RUN`
     # clears variables, so E reads 0 when nothing was raised and 9 (`Subscript out
     # of range`) when the cap bites. ⚠️ These rows arm `ON ERROR` on purpose --
-    # they measure WHICH code, not the unwind ([[width-domain-slice]]).
+    # they measure WHICH code, not the unwind.
 
     # --- D-ARR-C: THE AUTO-DIM PATH AT MORE THAN FOUR SUBSCRIPTS --------------
     # The `auto-4d` row above proved the auto-dim path is a SECOND allocator

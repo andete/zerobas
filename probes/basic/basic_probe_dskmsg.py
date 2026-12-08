@@ -40,8 +40,8 @@ infer it from a silent absence.
 
 🔴 EVERY SUBJECT ROW'S EXPECTED ANSWER IS AN ERROR MESSAGE, WHICH IS EXACTLY
 WHAT A DEAD SUBJECT PRINTS. `make fat-error-acceptance` scored 8/8 on a
-16384-byte all-$00 `build/disk.rom`
-([[gate-whose-answer-is-an-error-passes-a-dead-subject]]): when the disk
+16384-byte all-$00 `build/disk.rom`:
+when the disk
 subsystem is dead every file is missing, so the expected observable arrives for a
 reason that has nothing to do with the disposition under test. THREE POSITIVE
 controls run in the same invocation, on the same mounted image, and all three
@@ -71,7 +71,7 @@ renames nothing; `dsk-namehit` reds and every other row holds, `dsk-namenone`
 included.
 
 ⚠️ THE READOUT IS BORROWED AND RE-JUSTIFIED, NOT BORROWED AND ASSUMED
-([[a-borrowed-window-inherits-its-corpus]] -- a guard proven in one check is an
+(a guard proven in one check is an
 unmeasured rule in the next). `screen_rows`/`strip_prompt`/`reading` come from
 `basic_probe_lptverb`, and they are right here for the same reasons they are
 right there: rows are stripped so the C-BIOS/VG-8020 margin difference cannot

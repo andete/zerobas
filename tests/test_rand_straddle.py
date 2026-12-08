@@ -12,7 +12,7 @@ rule exists to make that unreachable, and this file is what will let it open.
 
   * **a round-trip cannot see a wrong offset**, because `PUT` and `GET` share
     it — write to the wrong place, read from the same wrong place, get the bytes
-    back [[a-coverage-row-whose-geometry-cannot-reach-the-case]];
+    back;
   * `mul_reclen` was a SHIFT, so record 6 sat at within=320 and the row that was
     supposed to straddle never straddled (fixed 2026-09-06, D-MULREC).
 
@@ -189,7 +189,7 @@ def run():
         # `frnd_update_size` stored FWR_BYTES and FAT_FILESIZE, and BOTH sat above
         # FWBUF+512 (offsets 51 and 14) — the first cut of this guard reported "8
         # of 64 clobbered" on rows with no straddle at all, which is an instrument
-        # result read as a machine one [[an-unnamed-outcome-reads-as-no-outcome]].
+        # result read as a machine one.
         # Since S10.D it writes the FCB row (and, until S10.E, dout_mirror's two
         # MAIN cells, main_FAT_FILESIZE / main_FWR_BYTES -- gone with the mirror:
         # LOF / LOC read the row through H_CHIN ops 6 / 8, so those cells are no
@@ -295,7 +295,7 @@ def run():
         # the first cut laid down records 1..11 and then asked for record 74, so
         # `GET r=7 rec=74` read bytes the model had never written and reported
         # "7 byte(s) differ" — a fault in the FIXTURE presented as one in the
-        # engine [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+        # engine.
         for r in (recno - 1, recno, recno + 1):
             if r >= 1:
                 model_put(disk, r, reclen)

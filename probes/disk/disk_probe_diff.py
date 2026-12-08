@@ -42,8 +42,8 @@ Examples
   python3 probes/disk/disk_probe_diff.py capture --at 0x0100 --nth 2 \
       --mem 0xF100:0x300 --diska ~/Documents/msx/msx/disks/test.dsk
 
-The DOS disk is COPIED to a tmp file before use (openMSX can write back to a .dsk —
-[[test-disk-mutation-gotcha]]); the original is never touched. Pass --no-copy to override.
+The DOS disk is COPIED to a tmp file before use (openMSX can write back to a .dsk); the original
+is never touched. Pass --no-copy to override.
 """
 from __future__ import annotations
 
@@ -469,7 +469,7 @@ def mode_capture(args) -> int:
         if klass == "APPARATUS":
             print("  -> APPARATUS: the emulator did not complete its own emulated\n"
                   "     timeline, so this says NOTHING about the subject. Re-run; if it\n"
-                  "     recurs, suspect the host (see [[openmsx-coreaudio-wedge]]).")
+                  "     recurs, suspect the host.")
         else:
             print("  A side that never reached the anchor means the comparison is between\n"
                   "  different logical points. Fix the anchor (lower --nth, pick an event\n"

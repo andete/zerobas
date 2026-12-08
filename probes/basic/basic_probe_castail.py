@@ -59,7 +59,7 @@ broken with Ctrl-STOP (knife-checked, one exit each):
                        failure exit (`ctp_err_pop`)
 
 🔴 THE `-res` ROWS EXIST BECAUSE AN EMPTY PROGRAM HIDES A WRONG RUN. Measured in
-D-RUNTAIL under two separate knives ([[an-empty-program-hides-a-wrong-run]]):
+D-RUNTAIL under two separate knives:
 `run-miss` -- a failed load with NOTHING resident -- held GREEN over a machine
 that ran the store anyway, because running an EMPTY program is silent. "Refused
 to run" and "ran an empty store" print the identical string. Every failure row
@@ -68,8 +68,7 @@ here therefore has `10 PRINT"ZQ1"` resident and asks whether `ZQ1` is ABSENT.
 🔴 EVERY ROW IS SCORED BY CROSS-SIDE AGREEMENT, NOT AGAINST A HAND-WRITTEN WANT.
 The references define the answer. The exception is CONTROLS below, which
 additionally require POSITIVE TEXT in the agreed reading -- two DEAD machines
-agree perfectly, and `<nothing>` is a legitimate answer for one row here
-([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+agree perfectly, and `<nothing>` is a legitimate answer for one row here.
 
 ⚠️ ONE STRING IS NORMALISED PER SIDE, AND ONLY ONE -- exactly as in
 `basic_probe_runtail`. An aborted tape read answers `Device I/O error` on the
@@ -95,7 +94,7 @@ their whole subject.
 ⚠️ THE FILTER USED TO FIRE ONLY ON A REFERENCE, WHICH IS WHY IT NEEDED A PIN.
 Until D-CASSEARCH (docs/spec-basic-cassearch.md) zerobas printed NEITHER row, so
 the filter was a normalisation that was a NO-OP on the side under test -- one
-that blesses one machine's silence ([[readout-blind-to-its-own-subject]]) --
+that blesses one machine's silence --
 and `cas-load-plain:search` pinned all three sides verbatim so it could not.
 zerobas now prints both rows, the pin is RE-MEASURED to `Found:RT` rather than
 loosened, and the filter now fires on all three sides: it normalises an
@@ -459,7 +458,7 @@ REC_READINGS = ("tape", "data")
 
 # Labels whose SUBJECT line is read with the `SEARCH_ROWS` filter OFF -- for
 # these rows the progress line IS the subject, so filtering it would leave them
-# measuring nothing at all ([[gate-can-be-green-while-measuring-nothing]]).
+# measuring nothing at all.
 # `cas2-opencase` is deliberately NOT here -- see its comment above.
 UNFILTERED_SUBJECTS = {"cas2-load", "cas2-merge", "cas2-open", "cas2-cload",
                        "cas2-bare", "cas2-openbare",

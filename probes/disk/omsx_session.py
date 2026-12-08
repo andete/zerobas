@@ -93,8 +93,8 @@ _OWN_RAM_TCL = " || ".join(f"($pc >= {lo:#06x} && $pc < {hi:#06x})" for lo, hi i
 # `sdl` driver, so before this line EVERY headless probe boot opened a real CoreAudio
 # device and ACTIVELY STREAMED PSG/keyclick output it never reads a sample of — ~200
 # start/stop cycles per `make diskbasic-acceptance` run (6 boots x 34 probes), audible
-# on the dev machine. That churn is a candidate cause of the wedged-audio failure in
-# [[openmsx-coreaudio-wedge]] (openMSX blocked at 0% CPU after `AudioQueueStart` fails),
+# on the dev machine. That churn is a candidate cause of the wedged-audio failure
+# (openMSX blocked at 0% CPU after `AudioQueueStart` fails),
 # which presents as an intermittent probe timeout and is easy to misread as a probe bug.
 # MEASURED neutral before adoption: the RDBLK case-(a) anchor lands at the identical
 # emulated instant on BOTH machines (ours 24.137504, stock 24.450109) with a
@@ -115,7 +115,7 @@ _OWN_RAM_TCL = " || ".join(f"($pc >= {lo:#06x} && $pc < {hi:#06x})" for lo, hi i
 # CLEAN-ROOM GUARD (`DISOK`): `ctx` only decodes a mnemonic (`dis={...}`) when DISOK is
 # set AND the PC is inside our own authored code. Decoding a REFERENCE ROM's or the
 # loaded reference KERNEL's code bytes is disassembly (a ✗ source — see
-# docs/allowed-sources.md / [[no-reference-rom-disasm]]). Two independent breaches have
+# docs/allowed-sources.md /). Two independent breaches have
 # tripped variants of this:
 #   * 2026-06-30: a trace on the STOCK machine surfaced the stock disk-ROM console
 #     routine's decoded internals (fixed by gating DISOK off for the whole STOCK host).
@@ -358,7 +358,7 @@ after time {settle + safety:.4f} {{ emit "TIMEOUT-SAFETY"; exit }}
                 os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
             except Exception:
                 pass
-            # [[openmsx-coreaudio-wedge]] records that stuck instances can survive a
+            # Stuck instances (the openMSX CoreAudio wedge) can survive a
             # signal. VERIFY the kill instead of assuming it: a survivor would hold
             # the disk image and accumulate across a 34-probe run, poisoning LATER
             # rows — the same silent-apparatus bug one level down.

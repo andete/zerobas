@@ -23,15 +23,14 @@ COVERED, so no other battery would have caught it either.
 
 so a run from the top prints `ABC`, from line 20 `BC`, from line 30 `C`. An ERR
 column cannot tell "started at the top" from "started where it was asked", which
-is the entire defect [[an-unnamed-outcome-reads-as-no-outcome]]. Line 40's bare
+is the entire defect. Line 40's bare
 `PRINT` is what gives the letters a screen row of their own.
 
 ⚠️ `r.ctl` IS NOT DECORATION: if a bare `RUN` does not print `ABC` the
 fixture never ran, and every row below is an artefact rather than a statement
 about `RUN`. `r.nospace` separates two rules -- `RUN20` never matched `is_cmd`
 even before D-RUNARG, so if it agreed while `RUN 20` did not, the defect would
-be in the space-delimited fast path specifically and not in `do_run`
-[[two-rules-that-coincide-on-every-row-you-have]].
+be in the space-delimited fast path specifically and not in `do_run`.
 
 \U0001f534 THE CAPTURE HAS NO NEWLINES -- it is a flat 40-column screen dump,
 each row space-padded and concatenated. Two rounds of a line-anchored regex read

@@ -23,7 +23,7 @@ battery -- stayed exposed. This module is that fix: it is imported by
 `probes/lib/omsx_repl.py`, the one function every probe in the tree reaches the
 emulator through, and it asserts AS A SIDE EFFECT OF IMPORT. Same reasoning as
 `probe_tmp` establishing the temp root: one chokepoint beats 200 call sites that
-each have to remember. [[apparatus-is-part-of-the-measurement]]
+each have to remember.
 
 🔴 `-i` IS NOT ENOUGH, AND ONE NIGHT OF BAD BATTERIES PROVED IT (2026-08-31).
 `caffeinate -i` asserts `PreventUserIdleSystemSleep` -- it blocks IDLE sleep, the
@@ -145,7 +145,7 @@ def _selftest() -> int:
     # nothing else in the tree can see that wiring. Both halves are checked
     # because either alone is satisfiable without the other: an import with no
     # call holds nothing, and a call with no import cannot run.
-    # [[a-knife-can-be-inert-because-the-build-did-not-happen]]
+    #
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                             "omsx_repl.py"), errors="replace").read()
     imports = "import probe_awake" in src

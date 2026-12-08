@@ -81,7 +81,7 @@ still scored.
 seven -- `kill-missing`, the second reference-exact row, among them -- are still
 satisfied by a verb that always errors.  Closing one hole and saying ALL PASS
 louder is how a gate stops describing itself; the denominator is the deliverable
-next to the fix ([[a-hand-listed-denominator-is-a-scope-claim]]).
+next to the fix.
 
   python3 probes/disk/disk_probe_fat_error_disposition.py [--machine NAME]
 
@@ -113,7 +113,7 @@ WANT = "load error"
 # 🔴 AND THEY WERE A GREEN ORACLE FOR THE DEFECT UNTIL TODAY. Five rows in this
 # file asserted `load error` and PASSED for as long as the defect lived; the fix
 # is what turned them red. That is the shape this project keeps finding
-# [[a-green-oracle-can-assert-the-defect]] -- and it is not a criticism of the
+# -- and it is not a criticism of the
 # pin, which was honest: it said "not measured on the reference", and the
 # remedy was to measure, which is what happened.
 #
@@ -216,8 +216,7 @@ CASES = [(c[0], c[1],
 # the MOUNTED row typing the same verb: measured, `KILL"A:NOSUCH.BAS"` answers
 # `File not found` with a disk and `load error` without one. A verb that always
 # errors -- and a dead disk ROM -- produce ONE answer, so two different answers
-# from one verb is evidence no dead subject can fake
-# ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+# from one verb is evidence no dead subject can fake.
 #
 # 🎯 AND THE THIRD ROW IS THE ONE ITS OWN FIX CREATED (D-BLNF, 2026-08-21).
 # BLOAD's tenant now splits fat_io_open at the mount/find boundary and routes
@@ -273,7 +272,7 @@ assert {t for _, _, t in MOUNT_CASES} <= {k for k, *_ in CASES}, \
 # disk.  But mounting a disk only removes ONE reason `fat_mount` can fail; a dead
 # disk ROM, an unhooked HPHYD and a pageenv regression are others, and the answer
 # is `load error` for all of them.  Instances are endless; the PRECONDITION is one
-# thing ([[precondition-is-the-instrument]]).
+# thing.
 #
 # So: prove the FAT layer can reach a SUCCESS disposition on this machine before
 # believing eight failures.  `HI.TXT` is on disk/test720.dsk (26 B), and listing

@@ -33,7 +33,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
-# the selftest's scratch dir would otherwise escape /tmp/zerobas [[one-temp-root]]
+# the selftest's scratch dir would otherwise escape /tmp/zerobas
 BUILDS = re.compile(r"repack-machine")
 SHARED = re.compile(r"^\s*import\s+knife_guard\b", re.M)
 # 🔴 WHAT A KNIFE CUTS IS THE SIGNATURE -- a path under basic/ or sub/.

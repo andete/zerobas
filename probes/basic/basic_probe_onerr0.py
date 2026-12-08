@@ -8,7 +8,7 @@ D-NXARY (2026-08-08) filed the rule from ONE row that was measuring something
 else (`docs/nxary-msx1-characterization.md` §3): its first `a.autodim` disarmed
 with `ON ERROR GOTO 0` before a `DIM`, both references answered `NEXT without
 FOR` and zerobas ran on. A clean 3-side divergence, and an answer to a question
-nobody asked ([[readout-blind-to-its-own-subject]]).
+nobody asked.
 
 🔴 ONE ROW IS NOT A RULE, AND THAT ROW HAS SINCE ROTTED WITHOUT THE RULE
 MOVING. Re-measured 2026-08-09 (`docs/todo-staleness-sweep-2026-08.md` §4.6) it
@@ -51,8 +51,7 @@ row asks exactly none of them:
 
 🟢 THE POSITIVE CONTROLS ARE LOAD-BEARING, NOT DECORATION.
   * `c.untrap` — `ERROR 7` with no handler at all: the untrapped-abort FACE the
-    re-raise has to produce. Without it every `r.*` row has two causes
-    ([[row-with-two-candidate-causes]]).
+    re-raise has to produce. Without it every `r.*` row has two causes.
   * `c.trap`   — the trap itself, and the fall-off-the-end report. The brief's
     load-bearing control: it fires identically on all three sides, so any
     divergence below belongs to `ON ERROR GOTO 0` and to nothing else.
@@ -71,7 +70,7 @@ range in <handler line>`.
 THE READING is `screen_tail` — every row between the echoed command and the
 closing prompt, `|`-joined. NOT `result_span`: the subject of this slice IS the
 error message and its line number, so a reading that keeps only a `[...]` value
-is structurally blind to it ([[readout-blind-to-its-own-subject]]).
+is structurally blind to it.
 
 ⚠️ Every erroring row is a STORED program driven by `RUN`. In direct mode an
 abort on one line does not stop the next, so a tail anchored on a closing
@@ -134,8 +133,8 @@ CASES = [
     # lands on line 30, which then FALLS INTO the handler, where a second
     # RESUME with no error active is ERR 22. Identical on all three sides, so
     # it was the FIXTURE and not a divergence -- classify a control failure by
-    # WHICH SIDE failed it ([[classify-a-control-failure-by-which-side-failed-
-    # it]]). It is the same two-sufficient-causes trap D-DOTLINE's `clp-trap`
+    # WHICH SIDE failed it.
+    # It is the same two-sufficient-causes trap D-DOTLINE's `clp-trap`
     # fell into, in the same file, over the same idiom.
     ("c.resume",  ['ON ERROR GOTO 50',
                    'ERROR 7',
@@ -149,8 +148,7 @@ CASES = [
     # 🎯 BECAUSE `RESUME NEXT` DOES NOT USE `res_ctx`. `res_next` marshals to a
     # sub-ROM tenant that does the identical prep sub-side, so `c.resume` was
     # never a control for the routine this slice touched, and the shared engine
-    # was being refactored with NO row over its other caller
-    # ([[a-shared-engine-fix-must-measure-its-other-callers]]).
+    # was being refactored with NO row over its other caller.
     # Bare `RESUME` re-executes the FAILING statement, so the handler has to fix
     # the condition first or it loops forever: `A$` starts empty, `ASC(A$)` is
     # ERR 5, the handler sets `A$="Z"` and resumes, and line 20 then succeeds.
@@ -275,8 +273,7 @@ CASES = [
     # emitted BEFORE erroring is emitted TWICE. `PRINT"[X]";ASC("")` is one
     # statement that prints and then fails, so `[X][X]` says (b) and `[X]` says
     # (a). Nothing else in this battery can tell them apart -- both designs
-    # answer every other row identically ([[a-priced-decline-is-a-claim-about-
-    # a-design]]).
+    # answer every other row identically.
     ("r.reexec",  ['ON ERROR GOTO 40',
                    'PRINT"[X]";ASC("")',
                    'PRINT"[NO]"',
@@ -384,8 +381,7 @@ CONTROLS = ("c.untrap", "c.trap", "c.resume", "c.resume0", "c.disarm",
 # 🔴 THESE ARE PREDICTIONS THAT WERE WRITTEN DOWN BEFORE THE FIRST RUN and then
 # CORRECTED where they missed -- see docs/onerr0-msx1-characterization.md §2,
 # which records every miss. A control's expectation is not allowed to be
-# back-filled silently from the result column
-# ([[a-prediction-copied-into-the-result-column]]).
+# back-filled silently from the result column.
 CONTROL_WANT = {
     "c.untrap":  "Out of memory in 10",
     # 🔴 PREDICTED 'TRAPPED|No RESUME in 40' AND MISSED, on the READING and not

@@ -40,8 +40,7 @@ a substring, because the subject IS an extra row:
 The National CF-3300 defines the answer; this file does not get an opinion. The
 one exception is CONTROLS below, which additionally require POSITIVE TEXT in the
 agreed reading -- because two DEAD machines agree perfectly, and `<nothing>` is
-the expected answer of three rows here ([[gate-whose-answer-is-an-error-passes-a-
-dead-subject]]).
+the expected answer of three rows here.
 
 ⚠️ ONE STRING IS NORMALISED PER SIDE, AND ONLY ONE. It USED to differ per side:
 zerobas answered a missing file with its own lowercase `load error` where the
@@ -65,8 +64,8 @@ absence of hardware rather than a language rule. The battery is two-sided BY
 CONSTRUCTION (cf3300, zb) and refuses a vg8020 side rather than dropping it
 silently -- the `basic_probe_dskmsg` pattern.
 
-⚠️ THE READOUT IS NOT BORROWED, AND THIS IS THE HALF THAT WOULD HAVE BITTEN
-([[a-borrowed-window-inherits-its-corpus]]). `omsx_repl.screen_tail` ends the
+⚠️ THE READOUT IS NOT BORROWED, AND THIS IS THE HALF THAT WOULD HAVE BITTEN.
+`omsx_repl.screen_tail` ends the
 window at a row that EQUALS a prompt -- correct only when the subject is the
 LAST line typed, which here it never is for `load-plain` and is only accidentally
 so elsewhere. zerobas prints its prompt and the next echo on the SAME row

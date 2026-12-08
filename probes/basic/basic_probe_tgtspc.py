@@ -11,7 +11,7 @@ is one instruction in `tgt_parse` (`basic/vars.asm`), and `tgt_parse` is the
 lvalue family's SHARED target parse, so that instruction decides what
 `READ A (1)`, `INPUT A (1)`, `LINE INPUT A$ (1)`, `MID$(A$ (1),1,2)=`,
 `INPUT#1,A$ (1)`, `FIELD#1,10 AS A$ (1)` and `LSET A$ (1)=` MEAN. None of those
-was measured ([[a-shared-engine-fix-must-measure-its-other-callers]]).
+was measured.
 
 MS-BASIC's CHRGET/CHRGOT skips spaces, so the change is very likely right
 everywhere. VERY LIKELY IS WHAT THIS TREE DOES NOT SHIP -- hence this probe.
@@ -34,7 +34,7 @@ instructions, from **NINE** statement surfaces:
 
 The filed list ("READ, console INPUT, LINE INPUT, MID$(...)=, FIELD, LSET/RSET
 and files.asm") is seven OTHER surfaces and forgot to count `ex_next`, the site
-that filed it ([[a-hand-listed-denominator-is-a-scope-claim]]).
+that filed it.
 
 🔴 THE FIRST QUESTION IS NOT "DOES THE REFERENCE SKIP THE SPACE" BUT "IS THE
 SPACE STILL THERE". If the reference's CRUNCH strips a space before a `(`, the
@@ -47,10 +47,10 @@ by the artifact rather than by a screen that cannot tell the two apart.
 the very same statement, on the same fixture. Those are green today (D-ARYLV,
 D-LVFIX, D-FLDARY, D-LRVAR, D-NXARY), so a red spaced row beside a green
 contiguous one is evidence about the SPACE and nothing else. Without it the
-spaced row has two candidate causes ([[row-with-two-candidate-causes]]).
+spaced row has two candidate causes.
 
-🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]): a reference miss means
+🔴 A CONTROL FAILING ON A **REFERENCE** AND ON **ZEROBAS** ARE DIFFERENT EVENTS:
+a reference miss means
 the fixture never mounted/opened/wrote -> exit 2, score nothing; a zerobas miss
 is an ordinary divergence, scored, and it SCOPES its site.
 
@@ -70,13 +70,13 @@ quietly mean "some spaces work".
 🔴 `z.for` IS A NEGATIVE CONTROL. `FOR A (1)=1 TO 3` must STAY `Syntax error`:
 `ex_for` parses its loop variable with `for_name`, NOT `tgt_parse`
 (docs/spec-basic-nxary.md §5.2), and both references REFUSE an array element
-there ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+there.
 
 ⚠️ EACH DISK ROW GETS A FRESH COPY OF THE TEST IMAGE -- the `INPUT #n` rows
-CREATE a file ([[test-disk-mutation-gotcha]]).
+CREATE a file.
 
 THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
-after `RUN` -- never the whole screen ([[readout-blind-to-its-own-subject]]) --
+after `RUN` -- never the whole screen --
 except for the two `t.*` rows, whose reading is the stored line's token bytes.
 
 Clean-room: observed screen output and observed RAM only; both reference ROMs
@@ -258,7 +258,7 @@ LABEL_W = 10
 # references means the reference's whole name scan skips spaces -- which reaches
 # every variable reference in every EXPRESSION, not just the nine lvalue targets
 # this slice fixes. Folding it in would leave no row able to separate the two
-# rules ([[one-row-cannot-separate-two-rules]]).
+# rules.
 # Filed in TODO.md with these two readings as its denominator; a deferred row
 # that started AGREEING would itself be a finding.
 # ✅ CLOSED 2026-08-08 BY D-NAMSPC (docs/spec-basic-namspc.md), and the dict is
@@ -266,7 +266,7 @@ LABEL_W = 10
 # variable NAME is insignificant at EVERY reference, not just at these nine
 # lvalue targets -- and the fix is one `call skip_spaces` inside `is_ident_cont`
 # (basic/vars.asm), the routine all three name-scan read points share. Both rows
-# below now SCORE like any other ([[a-deferral-honoured-is-worth-more-than-one-filed]]).
+# below now SCORE like any other.
 DEFERRED = {}
 
 SENTINELS = ("<NO CAPTURE>", "<NO OUTPUT>", "<NO DISK ON THIS SIDE>",
@@ -302,7 +302,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

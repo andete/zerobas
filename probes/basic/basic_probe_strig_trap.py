@@ -103,7 +103,7 @@ CNT, WHO, ERRC, DONE = 0xD000, 0xD001, 0xD002, 0xD003
 # `r.get("aux", 255)`; this capture never emitted `aux`, so the DEFAULT became
 # the data and printed as a plausible "no live entry" on every row. No existing
 # reading changes -- one more cell is emitted, and callers that do not ask for it
-# are unaffected [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+# are unaffected.
 AUX = 0xD004
 SPACE_ROW, SPACE_BIT = 8, 0x01
 

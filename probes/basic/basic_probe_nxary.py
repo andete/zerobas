@@ -17,7 +17,7 @@ answer and none of the three measured rows asks:
 
   1. 🎯 WHICH ARRAY, AND IN WHICH NAMESPACE. `tgt_parse` takes a MODE (0 numeric
      / 1 string) and `for_name` returns a TYPE CODE (2/4/8, or DEFTBL_STR for a
-     `$` name) — two namespaces sharing a cell ([[two-namespaces-sharing-a-value]]).
+     `$` name) — two namespaces sharing a cell.
      `NEXT A$(1)` and `NEXT A%(1)` are what say whether the resolve must be
      told the mode, i.e. whether the fix is one call or a conversion first.
   2. 🎯 DOES THE RESOLVE AUTO-DIM? `ary_op0_resolve` op=0 auto-dims on first
@@ -39,17 +39,16 @@ answer and none of the three measured rows asks:
   * `c.aryrd` — `DIM A(3)` / `A(1)=7` / `PRINT A(1)`, the array machinery a fix
     REUSES. If this is red, a red `a.dim` is a broken resolve, not a broken NEXT.
   * `c.nofor` — `NEXT B` against a live `FOR A`, the error face the fix has to
-    produce. Without it every `NEXT without FOR` row below has two causes
-    ([[row-with-two-candidate-causes]]).
+    produce. Without it every `NEXT without FOR` row below has two causes.
   A control failure exits 2 (the instrument broke), never 1 (a regression).
 
 🔴 `f.ary` IS A NEGATIVE CONTROL. `FOR A(1)=1 TO 3` is `Syntax error` on BOTH
 references and must STAY so. This slice teaches `ex_next` to resolve a
 subscript; the danger is that the same reach lands in `ex_for`, where both
-references REFUSE it ([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+references REFUSE it.
 
 THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
-after `RUN` — never the whole screen ([[readout-blind-to-its-own-subject]]).
+after `RUN` — never the whole screen.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -111,7 +110,7 @@ CASES = [
     # 🔴 THE ROW A KNIFE DEMANDED. K-NA3 (force tgt_parse's MODE argument to 0,
     # so the resolve is told the TYPE CODE instead) reddened NOTHING: nothing in
     # the battery could tell `A$()` picked by mode 1 from `A$()` picked by type
-    # code 3 -- the two namespaces coincide ([[two-namespaces-sharing-a-value]]),
+    # code 3 -- the two namespaces coincide,
     # and a cut with no row of its own is a missing row, not a bad cut.
     # Here BOTH arrays exist and only ONE of them makes 9 out of range, so the
     # answer names which array the resolve actually reached.
@@ -130,7 +129,7 @@ CASES = [
     # statement, executed INSIDE a handler, RE-RAISES the error that entered it.
     # So both references read `NEXT without FOR` and zerobas read `OK`: a clean
     # 3-side reading, a plausible divergence, and an answer to a question nobody
-    # asked ([[readout-blind-to-its-own-subject]]). The re-raise divergence it
+    # asked. The re-raise divergence it
     # accidentally found is real and is filed separately -- it belongs to the
     # error-handling surface, not to this one.
     ("a.autodim", ['ON ERROR GOTO 40', 'FOR A=1 TO 2', 'NEXT A(1)',
@@ -162,7 +161,7 @@ LABEL_W = 10
 
 # --- DEFERRED: measured, printed, NEVER scored ------------------------------
 # ✅ EMPTY SINCE 2026-08-08, AND THAT IS THE DEFERRAL BEING HONOURED RATHER THAN
-# FORGOTTEN ([[a-deferral-honoured-is-worth-more-than-one-filed]]).
+# FORGOTTEN.
 # 🔴 `a.spc` — `NEXT A (1)`, A SPACE BEFORE THE `(` — sat here because
 # `tgt_parse` tested for the subscript with a bare `ld a,(hl)` right after
 # `var_name_key`, so its `(` was LEXICALLY CONTIGUOUS: `A (1)` read as the scalar
@@ -171,7 +170,7 @@ LABEL_W = 10
 # blocked on EVIDENCE: `tgt_parse` is the lvalue family's SHARED target parse, and
 # the change decides what `READ A (1)`, `INPUT A (1)`, `LINE INPUT A$ (1)`,
 # `MID$(A$ (1),1,2)=`, `INPUT#1,A$ (1)`, `FIELD..AS A$ (1)` and `LSET A$ (1)=`
-# MEAN ([[a-shared-engine-fix-must-measure-its-other-callers]]).
+# MEAN.
 # D-TGTSPC (docs/spec-basic-tgtspc.md) is that slice: 28 rows across all NINE
 # statement surfaces on three sides, BOTH references agreeing on every one -- plus
 # the row that reads the STORED LINE BYTES to prove the space survives the crunch
@@ -179,7 +178,7 @@ LABEL_W = 10
 # `a.spc` is now an ordinary SCORED row and this battery goes 21/21 -> 22/22.
 # 🔴 AND THE FILED CALL-SITE COUNT WAS WRONG. `tgt_parse` has EIGHT `call`
 # sites from NINE statement surfaces, not seven: the hand list forgot to count
-# `ex_next` itself ([[a-hand-listed-denominator-is-a-scope-claim]]).
+# `ex_next` itself.
 DEFERRED = {}
 
 SENTINELS = ("<NO CAPTURE>", "<NO OUTPUT>")
@@ -212,7 +211,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

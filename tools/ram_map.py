@@ -309,7 +309,7 @@ CONT = re.compile(r"^\s*;(.*)$")
 # neighbouring paragraph about a 48-byte interrupt stack.
 # 🎯 `purpose()` ALREADY SPLITS ON `---` FOR EXACTLY THIS REASON. That is the
 # THIRD time a lesson lived in that function and not in the width reader beside
-# it [[two-correct-rules-can-cancel-each-other]] -- so the stop belongs HERE, in
+# it -- so the stop belongs HERE, in
 # the shared walk, where both readers get it.
 SECTION = re.compile(r"^\s*-{3,}|-{3,}\s*$")
 

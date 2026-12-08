@@ -10,14 +10,14 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # The file-and-channel verbs, which had no row for one reason only: nothing
     # was in the drive. `DSKF(0)` reading 0 was filed as "exactly what a stub
     # reads"; with the image mounted it reads 707, and the coincidence that hid
-    # the verb is gone [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # the verb is gone.
     # 🎯 EVERY READBACK WAS MEASURED BEFORE THE ROW WAS WRITTEN, on BOTH machines
     # (scratchpad/kwdrain_diskfinal.py, scratchpad/kwdrain_diskslow.py), and two
     # candidate rows were thrown away for being blind: a `CLOSE` row that reopened
     # channel 1 passed WITHOUT the close (zerobas lets #1 be reopened), and a
     # `FILES` row reading CSRLIN read 1 on zerobas and 0 on the CF-3300 because
     # the CF-3300 shows the function-key line and its screen is a row shorter —
-    # the MACHINES, not the verb [[readout-blind-to-its-own-subject]].
+    # the MACHINES, not the verb.
     ("dskf",    "a=dskf(0)",
      'PRINT"[";DSKF(1);"]"',                         "stored",
      "NEEDS-DISK: " "FORM:free-space 707 free KB on the 720 KB fixture, against a stub's 0. This is "

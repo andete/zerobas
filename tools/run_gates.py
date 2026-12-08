@@ -300,7 +300,7 @@ def inert_against_last_green():
 # 🟢 As measured 2026-08-29 the premise HOLDS -- 0 of the 23 emulator recipes
 # reference a script outside the fingerprint -- and it is now RE-DERIVED at every
 # skip instead of being true on the day someone looked. ~0.03 s per target.
-# [[apparatus-is-part-of-the-measurement]]
+#
 SCRIPT_REF = re.compile(r"([\w./-]+\.(?:py|tcl|sh))")
 # 🔴 A PATH IN A COMMENT IS A CITATION, NOT A DEPENDENCY. Inside a recipe,
 # naming a script IS running it; inside a .py FILE it usually is not, and
@@ -322,7 +322,7 @@ WIRE_LINE = re.compile(r"sys\.path|subprocess|runpy|import_module"
 # therefore also a REPAIRING run.
 # 🎯 SO BOTH VERDICTS ARE WRONG FOR IT, NOT JUST ONE. Green on retry does not
 # mean "flake" -- it means the first run fixed it, and calling that a recovered
-# flake launders a real repair [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+# flake launders a real repair.
 # Still red does not mean "real" either: the filed incident was the store aging
 # past its 14-day cap, and a second run inside the same battery is a second run
 # at the same instant. **A retry that cannot move the clock cannot classify a
@@ -384,7 +384,7 @@ def unfingerprinted_scripts(read_recipe=_make_n, exists=None, read_file=None):
     SYNTHETIC recipe. 🔴 The alternative -- planting a stray reference in the real
     Makefile -- would make this the FOURTH gate that mutates a shared tracked file
     mid-battery, and that class already produces false 'real' verdicts under a
-    parallel battery [[exit-safe-is-not-concurrency-safe]]."""
+    parallel battery."""
     if exists is None:
         exists = lambda ref: os.path.exists(os.path.join(ROOT, ref))
     if read_file is None:
@@ -949,7 +949,7 @@ def main():
     # D-GATESKIP is what makes an unchanged tree cheap for the battery -- loudly,
     # with the skip named in the report. An explicit ZEROBAS_REFCACHE=verify (an
     # audit, which serves nothing and re-measures everything) is passed through.
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+    #
     # 🟢 D-REFSONLY (Joost 2026-11-03, asked whether batteries should use the
     # cache: "References only"). The finding above was about replaying the
     # SUBJECT; the VG-8020 and CF-3300 are fixed ROMs whose readings cannot
@@ -1175,7 +1175,7 @@ def main():
         # the serial retries run (they would write the tree themselves and
         # blur the windows); it has to be PRINTED after the verdict, or a
         # "N/N green" line lands underneath a red finding and reads as the
-        # answer [[an-unnamed-outcome-reads-as-no-outcome]].
+        # answer.
 
     # D-PINSTALE: the pins this pool just wrote belong to THIS ROM -- record it,
     # but only when all three sweeps ran and passed (a red one's pin is suspect).
@@ -1308,7 +1308,7 @@ def main():
     # VACUOUSLY true when no shard ran, so excluding the emulator tier minted a
     # phantom green that exactly covered the real red. A count that agrees for
     # the wrong reason is worse than no count.
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+    #
     total_gates = len([g for g in GATES + POSTCHECKS if g not in excl])
     print(f"\n=== wall {ttot:.0f}s ({twarm:.0f}s build + "
           f"{ttot-twarm:.0f}s gates) ===")

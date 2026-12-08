@@ -7,7 +7,7 @@
 as a new sub-ROM tenant and never put in `SUB_PARTS`, so `make sub` answered
 "nothing to be done" after a FULL REWRITE of that tenant and `build/sub.rom`
 silently kept the old body. The Makefile already carried a memory link for this
-exact shape -- `[[makefile-subparts-stale-tenant]]`, from a previous occurrence
+exact shape -- ``, from a previous occurrence
 -- and there was still no check. A lesson with no gate is a lesson that gets
 re-learned.
 

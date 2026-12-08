@@ -8,7 +8,7 @@ Proves the Phase-2 multi-channel table (which retires the single-channel limit):
 two sequential OUTPUT files are open AT THE SAME TIME and written INTERLEAVED, so
 the per-channel buffering must keep each channel's 512-byte data buffer + write
 state independent across repeated channel switches. On a /tmp COPY of test720.dsk
-(committed image NEVER mounted — see [[test-disk-mutation-gotcha]]):
+(committed image NEVER mounted):
 
   MAXFILES=2
   OPEN "A.TXT" FOR OUTPUT AS #1

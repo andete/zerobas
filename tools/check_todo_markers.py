@@ -27,7 +27,7 @@ it missed were counted as MARKED on a line that merely BEGINS with the emoji --
 
 -- prose that names a bucket in passing, and in one case (D-INTERPSPEED) a
 `🙋 ... / 🤖 ...` PAIR splitting the item's two halves, which the loose rule
-counted as BOTH buckets at once. 🎯 The class is [[readout-blind-to-its-own-subject]]
+counted as BOTH buckets at once. 🎯 The class is a readout blind to its own subject,
 sharpened: the instrument did not merely miss them, it **scored them into the
 tallies it prints**, so a loop reading "🤖 59" was reading a number with an
 unmarked item inside it. Misfiling toward 🤖 is the expensive direction --
@@ -36,7 +36,7 @@ TODO.md says so itself -- and that is the direction this failed in.
 ⚠️ THE ARITHMETIC HID IT. `--count` printed `open blocks 107, markers 105`, and
 2 is not 4: two blocks carried a marker emoji TWICE (a `🤖`/`🙋` table cell inside
 a scoreboard), so 4 missing and 2 double-counted netted to a plausible-looking
-gap of 2. [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
+gap of 2.
 
 ## The rule
 
@@ -118,8 +118,8 @@ def inventory_open_count(text):
 
     🔴 ONLY FOR THE REAL ROADMAP. On a fixture `todo_inventory.py` used to answer
     about the tree instead -- and the first run of this selftest had FOUR arms
-    passing on that mismatch rather than on their own subject
-    [[a-case-that-agrees-can-agree-for-the-wrong-reason]]. Called with
+    passing on that mismatch rather than on their own subject.
+   Called with
     `todo_items.full_text()` only; its `blocks(text=)` splitter is the second
     rule, run in-process on the SAME text so it cannot read the skeleton (whose
     stub lines are `- [ ]` lines too, and would agree for the wrong reason).

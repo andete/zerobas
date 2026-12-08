@@ -67,8 +67,8 @@ EQU = re.compile(r"^([A-Z_][A-Z_0-9]*)\s+equ\s+(.+?)\s*(?:;.*)?$", re.M)
 # `$EA92..$EAFF`; it flagged a layout table's `STRENG_SPARE $E3E5 .. $E3E6 1 B
 # FREE`, where FREE describes the named cell rather than an empty span; and it
 # flagged a comment QUOTING a historical claim it had itself corrected. A
-# plausible table from a misread input is the failure this project keeps meeting
-# [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]], so the shape
+# plausible table from a misread input is the failure this project keeps meeting,
+# so the shape
 # is now explicit and unambiguous:
 #
 #     ; FREE-RAM $E058..$E080  <why it is free>
@@ -152,7 +152,7 @@ def selftest():
     # ⚠️ NO TEMP FILE. The first cut made a `tempfile.TemporaryDirectory()`,
     # wrote the fixture into it and then never opened it -- every assertion below
     # works on the string. `make temp-root-check` caught the unused call escaping
-    # the project temp root [[one-temp-root]], which is the right answer to an
+    # the project temp root, which is the right answer to an
     # allocation nothing reads.
     fails = 0
     base = ("FOO             equ     $E100\n" * 1 +

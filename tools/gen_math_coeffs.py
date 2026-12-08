@@ -7,8 +7,8 @@ pack slice-2 transcendentals (docs/spec-basic-mathpack-slice2.md §11.3).
 PROVENANCE: OWN approximation, fitted here at high precision against
 mathematical truth (Python `Decimal` series). Cross-checked in METHOD against
 the published Cody & Waite / Hart approximation structure (admissible sources);
-NEVER derived from the MSX ROM (which is a binary-format black box anyway --
-[[no-reference-rom-disasm]]). The fit spec (function, domain, degree, target)
+NEVER derived from the MSX ROM (which is a binary-format black box anyway).
+The fit spec (function, domain, degree, target)
 below IS the provenance trail; the emitted sub/math-coeffs.inc is a generated
 artifact, regenerated deterministically by this tool.
 

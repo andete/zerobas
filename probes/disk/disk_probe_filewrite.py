@@ -5,8 +5,7 @@
 """Functional + differential oracle for zerobas-BASIC sequential file WRITE.
 
 Exercises the write path on a /tmp COPY of test720.dsk (the committed image is
-NEVER mounted — Disk BASIC writes would mutate it; see [[test-disk-mutation-
-gotcha]]):
+NEVER mounted — Disk BASIC writes would mutate it):
 
   OPEN "OUT.TXT" FOR OUTPUT AS #1 : PRINT #1,"hello world" : CLOSE #1
   OPEN "OUT.TXT" FOR INPUT  AS #1 : LINE INPUT #1,A$ : CLOSE #1 : PRINT A$

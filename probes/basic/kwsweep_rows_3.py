@@ -218,7 +218,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # ROWS, and a reader reads that as "keywords with no support evidence". Those
     # are different numbers -- only `tier_table --keywords` computes the second --
     # and the gap between them grew by one every time a batch added a twin without
-    # retiring its original [[readout-blind-to-its-own-subject]].
+    # retiring its original.
     # 🎯 WHAT IS LEFT HERE IS GENUINELY UNEXECUTED, each for a measured reason.
     # 🟢 D-KWINP (2026-09-13): `RENUM` EXECUTES. Its filed reason — "renumbers the
     # stored program; harmless but needs a program to be visible" — was true and
@@ -311,8 +311,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "0 reads 0, and one that returned the argument reads 5. "
      "\U0001f534 STORED THOUGH IT FITS DIRECT, AND THE FIRST CUT PROVES WHY: `DEF FN` "
      "is ILLEGAL DIRECT, so the direct form scored SUPPORTED on `Illegal direct` "
-     "from BOTH machines -- an agreement about nothing "
-     "[[a-case-that-agrees-can-agree-for-the-wrong-reason]]."),
+     "from BOTH machines -- an agreement about nothing."),
     ("fnkw_b", 'a$=fnt$("z")',
      'DEF FNT$(X$)=X$+"?":PRINT"[";FNT$("Z");"]"',            "stored",
      "SUBJECT:FN FORM:string-valued `Z?`: the string return path, which is a "
@@ -623,7 +622,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # the reference's assigned string lands at name-table offset 922 while a fixed
     # offset reads a space on the other side. The first cut of these rows scored
     # SUPPORTED on `32` from BOTH machines -- an agreement about a blank cell
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]] -- and the scan that
+    # -- and the scan that
     # found the real offset (scratchpad/keyline_probe.py) is what
     # said why. The display forms stay UNCOVERED rather than measured wrongly.
     # 🟢 D-AKCM (2026-09-17): THEY HAVE AN INSTRUMENT NOW, AND IT IS NOT A VRAM
@@ -635,8 +634,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # 🔴 SO `KEY ON` DOES NOT RESERVE THE LINE HERE. That is a TIER 1 defect, not
     # an evidence gap, and it is filed as one; only the form that AGREES is
     # authored below. ⚠️ THE `display-on` ROW IS OWED, not written off: it belongs
-    # with the fix, and the item says so
-    # [[a-row-written-off-as-out-of-scope-leaves-the-bookkeeping]].
+    # with the fix, and the item says so.
     # ⚠️ `CRTCNT` ($F3B1) IS NOT THE OBSERVABLE and was the obvious guess: it reads
     # **24 on both machines in BOTH states**, delta 0. A row on it would have
     # agreed on a constant -- the same mistake as the blank VRAM cell, in a new
@@ -683,7 +681,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     # immediately passes it. WAIT has no observable but blocking, so the row scores
     # ABSENCE (a missing WAIT makes `WAIT &HA8,&HFF` a Syntax error) and the
     # blocking itself is scored by that control, which can never be a sweep row
-    # because it does not come back [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # because it does not come back.
     ("waitkw",   "wait 0,1",
      'WAIT &HA8,&HFF:PRINT"[Y1]"',                              "stored",
      "FORM:port-mask D-KWRIG: mask &HFF against a port measured at 240 on both machines"),

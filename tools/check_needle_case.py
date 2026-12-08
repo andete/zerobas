@@ -96,8 +96,8 @@ def _strings(node):
     they were the KEYS (`'SYNTAX'`, `'IFC'`, `'FNF'` ...), which are class labels
     and are never matched against anything. Worse, this function carried a
     comment claiming keys were already excluded "by only walking the VALUE side"
-    -- an asserted property the code did not have
-    [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]. A needle
+    -- an asserted property the code did not have.
+   A needle
     table's keys are UPPERCASE BY CONVENTION, so the bug produced a full, tidy,
     entirely wrong report."""
     if isinstance(node, ast.Dict):
@@ -151,8 +151,7 @@ def writes_to(tree, tables):
 # has no convention to lean on in either direction.
 # ⚠️ AN EMPTY RESULT IS THE EXPECTED ONE HERE, which is why the selftest carries
 # a planted instance: "0 findings" from a pass that cannot find anything looks
-# identical to "0 findings" from a clean tree
-# [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+# identical to "0 findings" from a clean tree.
 def _folded_call(n, meth):
     return (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
             and n.func.attr == meth and not n.args)
@@ -228,7 +227,7 @@ def selftest() -> int:
     # 'SYNTAX', 'IFC', 'FNF') and whose NEEDLES are lowercase must produce ZERO
     # findings. The original selftest only asserted "some uppercase literal was
     # seen", which the buggy walker satisfied by finding the KEY -- it agreed for
-    # the wrong reason [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # the wrong reason.
     tk = ast.parse(good + "TAB = {'SYNTAX': ('syntax error',), 'IFC': ('x',)}\n")
     keyhits = [lit for _t, _l, lit in writes_to(tk, {"TAB"})
                if any(c.isupper() for c in lit)]

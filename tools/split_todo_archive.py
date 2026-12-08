@@ -286,7 +286,7 @@ CITE = re.compile(r"(?<![-\w])(\.\./)?TODO\.md:(\d+)(?!\d)(?!\s*\(T-)")
 # including S2's and S3's input vectors. One of them corrupts SILENTLY -- S1's
 # `already` fixture still asserts `== []` after a rewrite, so its MEANING would
 # go while the arm stayed green, which is the same failure this marker exists to
-# stop [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]].
+# stop.
 NOCITE = "NOT-A-CITATION"
 
 
@@ -461,7 +461,7 @@ def selftest() -> int:
     # explanation contradicted itself. The arm kept passing -- any already-id'd
     # citation is skipped -- so nothing would have caught the drift except
     # reading it. Concatenating keeps the input EXACT and invisible to the fixer.
-    # [[an-instrument-can-fail-the-way-the-thing-it-replaced-failed]]
+    #
     already = "TODO" + ".md:4618 (T-529ABE), a Phase-1 entry"
     arm("S1 an ALREADY-ID'D citation is not matched at all (the backtracking "
         "bug rewrote `TODO.md:461` and orphaned the `8`)",   # NOT-A-CITATION
@@ -477,8 +477,7 @@ def selftest() -> int:
     # 🔬 Both directions on the same apparatus. The control matters more than
     # the exemption here: an exemption scored against a line nothing would have
     # rewritten passes for free. Fixtures assembled by concatenation so no
-    # literal citation exists in this file to be repointed [[an-instrument-can-
-    # fail-the-way-the-thing-it-replaced-failed]].
+    # literal citation exists in this file to be repointed.
     bare = "see TODO" + ".md:2811 for the rest\n"
     marked = bare.rstrip("\n") + "   # " + NOCITE + "\n"
     bump = lambda line: (lambda m: "TODO" + ".md:%d" % (int(m.group(2)) + 400))

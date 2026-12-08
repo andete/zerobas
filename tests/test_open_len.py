@@ -13,7 +13,7 @@ checks frnd_calc against an INDEPENDENTLY derived offset, and `mul_reclen` is a
 SHIFT loop (HL * 2^floor(log2 r)), so r=100 computed *64. The emulator rows could
 not see that -- PUT and GET share the arithmetic and agree on the same wrong
 offset -- and they never straddled at all, because *64 put record 6 at within=320.
-The rule went back in. [[a-case-that-agrees-can-agree-for-the-wrong-reason]]
+The rule went back in.
 
 frnd_calc is the pure-arithmetic core: it maps a 1-based record number
 to (GP_SEC = file sector index, GP_WITHIN = byte offset within that sector) via

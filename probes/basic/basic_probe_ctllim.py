@@ -44,8 +44,7 @@ use. 🔴 AT 45 s BOTH BULK ROWS READ `<NO OUTPUT>` ON ZEROBAS ONLY -- which loo
 exactly like the corruption this gate hunts, and the refusal message blamed the
 verify tail. The separating runs were N=20-with-recursion (fine) and
 N=300-without (fine): only the COMBINATION was slow, which is a budget, not a
-defect. An unnamed outcome reads as no outcome, and a WRONGLY-named one is worse
-[[an-unnamed-outcome-reads-as-no-outcome]].
+defect. An unnamed outcome reads as no outcome, and a WRONGLY-named one is worse.
 
 🟢 THE REFERENCES PASS THESE ROWS TOO, which is what makes them a differential
 rather than a zerobas-only assertion: their control frames come out of the same
@@ -278,7 +277,7 @@ def main():
     # it prints nothing, because the machine is gone. The first cut of this gate
     # returned 2 there and knife K-CL1 (which does exactly that) scored as "the
     # gate could not see it". A `<NO OUTPUT>` on one side only is a CONSEQUENCE
-    # of the defect [[an-unnamed-outcome-reads-as-no-outcome]].
+    # of the defect.
     ref_blank = sorted({f"{s}/{l}" for s in ("vg8020", "cf3300")
                         for l, v in got[s].items() if parts(v) is None})
     if ref_blank:

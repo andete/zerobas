@@ -353,7 +353,7 @@ E21_CASES = [
         {"R< 7 >": 1, "R< 8 >": 1}, None),
     # ...and the point is not consumed: the second CONT is silent too. ⚠️ THIS ROW
     # ALONE CANNOT SEE A WRONG RECORD -- the resumed run stops again and re-records,
-    # which is exactly [[cont-record-every-stop]]'s F4 absorb. e21_cont above is the
+    # which is exactly the F4 absorb. e21_cont above is the
     # row that can.
     E21("e21_cont_twice", [E21_H, E21_E, "30 END", "100 A=1",
                            '110 PRINT"R<";7;">"', "RUN", "CONT", "CONT"],

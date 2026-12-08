@@ -37,7 +37,7 @@ faults that each read like the finding the slice was looking for:
      sides -- agreeing everywhere because the program ended before the
      measurement began.
 Both are the same shape: a row that agrees, or reads flat, because its subject
-never ran [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+never ran.
 
 ⚠️ `d.selfarm` IS A GUARD, NOT A MEASUREMENT. A handler that re-enables its OWN
 trap and then RETURNs is the case §6 warns a fix must not break; it reads `9 0`

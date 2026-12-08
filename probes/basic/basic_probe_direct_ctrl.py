@@ -32,8 +32,8 @@ The defect is a COLD-BOOT-STATE defect. In a batched run the first case that
 `RUN`s a stored program initialises FSP/GSP for the whole boot, and every later
 direct-mode case then passes -- a green gate over a live bug. `--batch` exists
 for a quick look only and prints a warning; the Makefile target never uses it.
-(Same family as the apparatus traps in [[traps-t2-strig-slice]] /
-[[traps-t3-key-slice]]: the delivery granularity is part of the measurement.)
+(Same family as the STRIG and KEY trap apparatus traps:
+the delivery granularity is part of the measurement.)
 
 GROUPS
   direct  -- FOR/NEXT and GOSUB/RETURN typed at the prompt (the defect).

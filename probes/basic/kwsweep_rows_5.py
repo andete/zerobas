@@ -833,7 +833,7 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
      "absent one after it is the behaviour. 🔴 THE `[M0]` IS WHY THIS IS NOT AN "
      "EMPTY-TAIL ROW. Until D-MERGERET it read DIVERGENT with `[M1]` on the zb side; "
      "green at `` on both would have been agreement with nothing named, and a "
-     "regression would print `[M0]|[M1]` here [[an-unnamed-outcome-reads-as-no-outcome]]. "
+     "regression would print `[M0]|[M1]` here. "
      "What the row still cannot see is that the merge LANDED — that is unobservable "
      "inside one case precisely because the statement after it never runs, and "
      "scratchpad/kwdrain_mergechk.out reads `LIST 100` on both machines instead."),

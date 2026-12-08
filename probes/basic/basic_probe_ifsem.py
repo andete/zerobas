@@ -78,7 +78,7 @@ add('n.after',   ['B=9', 'IF 0 THEN IF 1 THEN B=1 ELSE B=2:B=B+100'], 'B'),
 #       ELSE at the OUTER level still catches.
 # Both predict refs=9 for n.dangle. They differ when there IS an outer ELSE:
 # R1 -> B stays 9, R2 -> B=3. Getting this wrong picks the wrong fix.
-# [[two-rules-that-coincide-on-every-row-you-have]]
+#
 add('n.outerelse', ['B=9', 'IF 0 THEN IF 1 THEN B=1 ELSE B=2 ELSE B=3'], 'B'),
 # the same shape with the INNER if false, so the inner ELSE is the live one
 add('n.outerelse2',['B=9', 'IF 0 THEN IF 0 THEN B=1 ELSE B=2 ELSE B=3'], 'B'),

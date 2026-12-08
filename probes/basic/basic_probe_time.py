@@ -25,7 +25,7 @@ out, and two characterization rounds agreed on a WRONG answer ("TIME= rounds")
 before this was caught. Each write case is therefore run at N deliberately shifted
 phases (a variable-length FOR delay ahead of the assignment) and reduced by MIN:
 the stored value is a lower bound of every reading, so min over enough phases IS
-the stored value. See spec §1.3 and [[traps-t2-strig-slice]] (a capture window is
+the stored value. See spec §1.3 (a capture window is
 part of the measurement).
 
 Clean-room: observed outputs only. The reference ROM is a black box.
@@ -69,8 +69,7 @@ READ = [
     # the same cell, which is the thing this row exists to show.
     # ⚠️ The module docstring exempts "every row but `is_jiffy`" from the
     # tick race. It is subject to exactly the same race; its window is simply
-    # long enough to be deterministic per machine, which reads like immunity
-    # [[a-justification-parenthesis-is-an-unrun-claim]].
+    # long enough to be deterministic per machine, which reads like immunity.
     ("is_jiffy", f"POKE&HFC9F,&H30:POKE&HFC9E,0:PRINT{M};TIME;{M}", (12288, 12304)),
     ("unsigned", f"TIME=40000:PRINT{M};TIME;{M}",                   "40000"),
     ("max",      f"TIME=65535:PRINT{M};TIME;{M}",                   "65535"),
@@ -260,7 +259,7 @@ def run_clock(machine: str, **kw) -> dict[str, str]:
     `step` is 15 emulated seconds, NOT the 2.5 s default: a 3000-iteration FOR is
     ~4.8 s on the VG-8020 and zerobas is ~7x slower, so the default capture fires
     BEFORE the line prints. Caught live -- the first run returned `??` for two of
-    these three ([[paint-slow-emulated-budget-trap]]); it reported an unfinished
+    these three; it reported an unfinished
     program rather than a zero, which is exactly the contract."""
     kw.setdefault("step", 40.0)
     # ⚠️ STORED PROGRAMS, not direct lines: a DIRECT-MODE `FOR ... NEXT` raises

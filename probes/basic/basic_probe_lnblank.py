@@ -1177,7 +1177,7 @@ CNM = [
     # Without the guard that row would have been written up as a finding about
     # '}' in a name scan the machine never saw one in. They are recorded in
     # docs/cname-msx1-characterization.md §7 as NOT MEASURED rather than kept as
-    # rows that cannot be delivered ([[apparatus-is-part-of-the-measurement]]).
+    # rows that cannot be delivered.
     # --- round 2: the rules COMPOSED, not asked one at a time -----------------
     # Each round-1 row isolates one character. A rule that holds for each of them
     # separately can still be wrong about what happens when a drop, a kept blank
@@ -1669,7 +1669,7 @@ KWGZ = [
 # `A` says what was deleted; `ERR` says whether the verb refused. A row carrying
 # only the mask cannot separate "the range was empty" from "the statement
 # raised" -- both leave all four lines standing, and that is the
-# [[row-with-two-candidate-causes]] shape exactly. `dlt-errctl` is what makes the
+# shape of a row with two candidate causes. `dlt-errctl` is what makes the
 # pair legal: it PINS THE INSTRUMENT by asking whether `RUN` preserves ERRFLG at
 # all, because if it does not, every ERR in this battery reads 0 by construction
 # and the second number is decoration.
@@ -1968,7 +1968,7 @@ LSE = [
 # a bracketed value (SAY_ONLY) and use the `dlt` bitmask program, where A says
 # which lines SURVIVED. A listing cannot be read by the bracket reader (it
 # returns `<none>`, which also means "no reading" and compares EQUAL on every
-# side -- [[readout-blind-to-its-own-subject]]), so the split follows the
+# side -- a readout blind to its own subject), so the split follows the
 # QUESTION.
 _CLNP = _LSTP                          # 10 REM A / 20 REM B / 30 REM C / 40 REM D
 _CLNE = ["20 REM B"]                   # ...line 20 RE-ENTERED: "last touched" (20)
@@ -2054,7 +2054,7 @@ CLN = [
     # trapped error records where control WENT, or (H2) `ON ERROR GOTO 50` writes
     # `.` when it RESOLVES ITS TARGET LINE -- i.e. a line-number LOOKUP is a
     # writer, which would make this nothing to do with errors at all. A row with
-    # two candidate causes measures neither ([[row-with-two-candidate-causes]]),
+    # two candidate causes measures neither,
     # so these separate them: `cln-onerr` arms a handler and never errors (H2
     # says 50, H1 says 10 unchanged), and `cln-goto` takes an ordinary branch
     # with no handler and no error anywhere (H2 says 40, H1 says 10).
@@ -2225,7 +2225,7 @@ CLP = [
     # sends control to line 30 -- which then FALLS INTO line 50 AGAIN, where a
     # second `RESUME` with no error active raises ERR 22 *in line 50*. So the
     # ERROR writer produces 50 all by itself, and so would a RESUME writer: two
-    # causes, one reading ([[row-with-two-candidate-causes]]).
+    # causes, one reading.
     # `:END` on line 30 stops the program before line 50 can be re-entered, so
     # the only thing that could write 50 here is the RESUME itself.
     #   50 -> RESUME is a writer.   20 (the erroring line) -> it is NOT.
@@ -2331,7 +2331,7 @@ CLD = [
 # once the tape save finished early enough for every pad to land as its own
 # command. ⚠️ The values were right and stable at `--repeat 2` on both
 # references -- what failed was the ability to VERIFY the payload, which is
-# exactly what the guard is for ([[decblank-echo-guard-blind]]: a delivery that
+# exactly what the guard is for (a delivery that
 # cannot be verified MAY NOT GATE). The `cld` rows survive with more padding
 # because a cassette LOAD runs long enough that most pads collapse into one
 # KEYBUF write and never echo at all.
@@ -2555,7 +2555,7 @@ ERRB = [
 # IS THE WHOLE DESIGN. `lnrd-return` (D-LNREF) used `A=20` / `A=30`, which makes
 # "the branch never happened" and "the branch happened and then control came back
 # through the caller anyway" read the SAME ` 20  0 ` -- a row with two candidate
-# causes measures neither ([[row-with-two-candidate-causes]]). Accumulating gives
+# causes measures neither. Accumulating gives
 # each path its own arithmetic: 20 = never branched, 30 = branched and stopped,
 # 50 = branched AND the frame was still there to come back through. One reading,
 # one history.
@@ -2587,8 +2587,8 @@ LNRT = [
     # 🔴 THE FIRST VERSION OF THIS ROW WAS VACUOUS AND READ GREEN ON ALL THREE
     # SIDES. It opened `5 A=A+5:END`, so RUN entered at line 5 and the program
     # ENDED before it ever reached the GOSUB -- ` 5  0 ` everywhere, agreeing
-    # because nothing under test had run ([[vacuous-gate-row-steers-not-just-
-    # misses]]). `1 GOTO 10` is what makes line 5 reachable ONLY by the branch.
+    # because nothing under test had run.
+    # `1 GOTO 10` is what makes line 5 reachable ONLY by the branch.
     ("lnrt-back",     ["1 GOTO 10", "5 A=A+5:END", "10 GOSUB 40",
                        "20 A=A+20:END", "40 RETURN 5", "RUN",
                        'PRINT"[";A;ERR;"]"']),
@@ -2744,7 +2744,7 @@ LNRT = [
     # where there is NO GOSUB FRAME AT ALL. That single row cannot distinguish
     # the stated rule from a much narrower one ("a RETURN that finds no frame
     # clears the FOR stack"), and the two prescribe DIFFERENT code
-    # ([[one-row-cannot-separate-two-rules]], which is the lesson `lnrt-forret`
+    # (, which is the lesson `lnrt-forret`
     # itself was filed under). These three put a real GOSUB frame underneath.
     #
     # PREDICTIONS, WRITTEN BEFORE THE RUN (D-REPRICE §6):
@@ -2870,7 +2870,7 @@ CASES = (NUM + BODY + LIT + DEC + EXP + EXPK + EXPW + EXPB + NAM + DOT + REF + L
 # counts -- so for a whole slice those two rows AGREED and GATED NOTHING. Three
 # independent documents asserted a change that one set literal quietly
 # contradicted, which is the same stale-count class as `basic/sysvars.inc`'s
-# D-EDITVERB note pointing the other way ([[review-fix-that-never-reached-the-tool]]).
+# D-EDITVERB note pointing the other way.
 # Corrected in the slice that found it, and the lesson is that a graduation is a
 # DELETION FROM THIS LITERAL, never prose about one.
 #
@@ -3628,7 +3628,7 @@ def main():
     # `dir`, `dotd`, `lnld`, `cnmd` rows, and not D-LNREF's own seven `lnrd`
     # rows, whose spec §6 nonetheless claims "every gating payload typed
     # verbatim on every side". It claimed it of the 210 rows the filter LEFT.
-    # This is [[say-only-rows-are-ungated]] a second time, on the guard instead
+    # This is "say-only rows are ungated" a second time, on the guard instead
     # of on the gate: an echo guard that cannot see a payload is exactly the
     # "delivery that cannot be verified MAY NOT GATE" shape D-DECBLANK filed.
     # The echo pass reads its own typed lines back off the screen and needs no
@@ -3724,7 +3724,7 @@ def main():
     # gate and they MUST STILL DIVERGE -- which is what says the heal re-measures
     # a row rather than manufacturing agreement. A run in which they came back
     # agreeing would be the heal itself failing, not seven defects fixing
-    # themselves ([[apparatus-is-part-of-the-measurement]]).
+    # themselves.
     if not args.echo:
         suspect = [i for i, (label, _l) in enumerate(sel)
                    if any(is_bad(cols[s][i]) for s in sides)
@@ -3908,7 +3908,7 @@ def main():
     # ⚠️ 0/0 IS NOT A PASS. A `--gate` run in which every selected row turned out
     # to gate nothing -- every one capability-locked away, or filtered down to a
     # single side -- reported exit 0 with `0/0 gating rows agree`, which is
-    # [[gate-can-be-green-while-measuring-nothing]] with the count printed right
+    # a gate green while measuring nothing, with the count printed right
     # there. It is an apparatus failure, not a green run.
     if args.gate and ngate == 0:
         print("\nAPPARATUS FAILURE: this gate run measured NOTHING -- 0 gating "

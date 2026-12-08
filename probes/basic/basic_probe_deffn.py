@@ -16,7 +16,7 @@ WHERE THE `WANT` COLUMN COMES FROM. Every entry was READ OFF BOTH REFERENCES
 `scratchpad/deffn_round5.out` .. `deffn_round10.out` plus the scout's own
 round 3. 🔴 **THE TABLE WAS GENERATED FROM THOSE LOGS, NOT TRANSCRIBED** — 82
 rows retyped by hand is exactly how a PREDICTION ends up in the result column
-[[a-prediction-copied-into-the-result-column]] — and the generator refused any
+ — and the generator refused any
 row the two references did not agree on, so `WANT` contains no unscored reading.
 
 ⚠️ THREE CLASSES OF ROW, AND THEY ARE NOT INTERCHANGEABLE:
@@ -372,8 +372,8 @@ WANT = {
 # and on today's tree -- where every DEF FN row reads `ERR 2 AT 30` -- two of the
 # three came back **PASS**: `'ERR 2 AT 30' == 'ERR 2 AT 30'` satisfies "the
 # shadow does not move with nesting", and `!=` satisfies the other. A gate that
-# is GREEN WHILE MEASURING NOTHING is the exact shape this tree keeps finding
-# [[gate-can-be-green-while-measuring-nothing]], and here it would have signed
+# is GREEN WHILE MEASURING NOTHING is the exact shape this tree keeps finding,
+# and here it would have signed
 # off the two sharpest claims in the whole design against a machine that cannot
 # express either. Unreadable inputs now score `....`, never PASS.
 PREDICATE = {
@@ -408,8 +408,8 @@ BR = re.compile(r"\[([^\]]*)\]")
 # row 0 and was therefore INVISIBLE. Three rows across the design rounds read
 # `<NO OUTPUT>` on BOTH references while the raw screen plainly said `Undefined
 # user function in 60`, and two of them were within one step of being written up
-# as "DEF FN in direct mode produces nothing"
-# [[readout-blind-to-its-own-subject]]. The set below is what err_msgtab prints.
+# as "DEF FN in direct mode produces nothing".
+# The set below is what err_msgtab prints.
 ERRRE = re.compile(r"(Undefined user function|Illegal function call|"
                    r"Subscript out of range|Redimensioned array|Illegal direct|"
                    r"Out of memory|Type mismatch|Out of string space|"
@@ -510,7 +510,7 @@ def run_side(side, labels):
             # was captured BEFORE the recursion exhausted memory. The suite
             # then scored it `<NO OUTPUT>` and reported it as "NOT MEASURED --
             # blank reading", i.e. a row written off as unmeasurable that was
-            # simply looked at too early [[an-unnamed-outcome-reads-as-no-outcome]].
+            # simply looked at too early.
             # 📏 MEASURED, both runs ALONE so the numbers are comparable (a
             # figure from inside the parallel battery is not -- the first cut of
             # this note compared 43 s against the battery's 119 s and made the
@@ -648,8 +648,8 @@ def selftest() -> int:
     # AGREED ON ELEVEN ROWS WHILE READING THE PROGRAM'S OWN SOURCE TEXT (the
     # fixture's echo carried the `[...]` fence, so `b.param` returned
     # `'";Y;X;"'` on all three sides). "Both references agree" cannot tell a
-    # correct answer from a readout that was blind to its subject
-    # [[readout-blind-to-its-own-subject]]; the two are indistinguishable in the
+    # correct answer from a readout that was blind to its subject;
+    # the two are indistinguishable in the
     # log. What separates them is that a captured SOURCE fragment carries the
     # fixture's own punctuation, which no MSX BASIC *value* here does. The
     # banked table happens to be clean -- checked, not assumed -- and this keeps
@@ -728,8 +728,7 @@ def main() -> int:
         raise SystemExit("no known side selected")
 
     # 🔴 FLOOR THE DENOMINATOR. An emptied row set prints a clean 0/0 and exits 0
-    # -- the shape that has fooled this tree's own self-tests
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]].
+    # -- the shape that has fooled this tree's own self-tests.
     # ⚠️ THE REFUSAL PATH PRINTS ROWS, DELIBERATELY. `check_report_shape.py`
     # only calls a probe IN CONTRACT -- and therefore only CHECKS its grammar --
     # when it prints report rows on the exit-2 path AND on another one. A
@@ -764,8 +763,8 @@ def main() -> int:
     # -- and would keep agreeing through an implementation that got the rule
     # wrong. Two rows (`o.twofault`, `o.badname`, both wanting `ERR 2 AT 20`)
     # are in exactly that position. Rather than leave it to the reader to
-    # notice, the report says which greens are worthless
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]]. A face shared with
+    # notice, the report says which greens are worthless.
+    # A face shared with
     # 5+ rows that DIVERGE is a blanket, not an answer.
     blanket = set()
     if "zb" in faces:

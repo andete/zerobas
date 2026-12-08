@@ -44,7 +44,7 @@ measured rows asks:
     than about `FOR` being broken.
   * `c.next` — `NEXT I`, the NAMED single-letter match. `ex_next` has its own
     parse and its own compare; without this row a red `n.two` has two candidate
-    causes ([[row-with-two-candidate-causes]]).
+    causes.
   * `c.let`  — `AB=7` / `PRINT AB`. The 2-char name STORE, reached through
     `var_name_key`, which is the machinery a fix reuses. If this is red, a red
     `f.two` is a missing store, not a missing parse.
@@ -53,8 +53,7 @@ measured rows asks:
 🔴 `f.ary` IS A NEGATIVE CONTROL. `FOR A(1)=1 TO 3` is `Syntax error` on BOTH
 references. Whatever generalises the NAME here, the array form must KEEP
 failing — this is a name residual, not an array one, and a fix that folds it
-into D-ARYLV's shape would score green for the wrong reason
-([[gate-whose-answer-is-an-error-passes-a-dead-subject]]).
+into D-ARYLV's shape would score green for the wrong reason.
 
 🔴 TWO ROWS ARE DEFERRED, AND ONE OF THEM IS WHY. `NEXT B,A` reads ` 3  3 ` on
 both references and `Syntax error` here — but so does `n.multi1`, the identical
@@ -71,7 +70,7 @@ THE READING is the `[...]` span printed BY THE RUN, taken from the screen tail
 after `RUN` — never the whole screen. D-READVAR measured that trap: the echo of
 `PRINT"[";A;"]"` contains a `[`, so a whole-screen scan turns "the machine
 printed nothing" into an artifact shaped exactly like a reading, on every
-divergent row at once ([[readout-blind-to-its-own-subject]]).
+divergent row at once.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -145,8 +144,8 @@ CASES = [
     ("n.multi",  ['FOR AB=1 TO 2', 'FOR CD=1 TO 2', 'NEXT CD,AB',
                   'PRINT"[";AB;CD;"]"']),
     # 🔴 THE ROW THAT SEPARATES TWO RULES. n.multi is red here for either of two
-    # reasons -- the NAME or the COMMA -- and one row cannot say which
-    # ([[one-row-cannot-separate-two-rules]]). This one holds the name FIXED at
+    # reasons -- the NAME or the COMMA -- and one row cannot say which.
+    # This one holds the name FIXED at
     # the single letter ex_for already parses, so it reads the COMMA alone.
     ("n.multi1", ['FOR A=1 TO 2', 'FOR B=1 TO 2', 'NEXT B,A',
                   'PRINT"[";A;B;"]"']),
@@ -165,8 +164,8 @@ CASES = [
     ("n.close",  ['FOR AB=1 TO 2', 'FOR CD=1 TO 2', 'NEXT AB',
                   'PRINT"[";AB;CD;"]"']),
     # 🎯 A BARE `NEXT` THAT FOLLOWS A NAMED ONE. This row exists because a KNIFE
-    # was drafted before the row set was frozen ([[draft-the-knives-before-
-    # freezing-the-row-set]]): the bare-NEXT sentinel is 3 bytes of new code, and
+    # was drafted before the row set was frozen:
+    # the bare-NEXT sentinel is 3 bytes of new code, and
     # against every OTHER row cutting it changes nothing — a lone bare `NEXT`
     # re-reads the key `ex_for` itself just wrote, which matches its own frame by
     # accident. Only a bare NEXT whose scratch holds a DIFFERENT loop's key can
@@ -226,8 +225,7 @@ LABEL_W = 9
 # `NEXT` as its own subject: `nx_end` now reads the `,` on the path where a frame
 # CLOSES and re-enters the name parse with a sentinel that makes a variable-less
 # comma match nothing. The deferral did its job -- it kept two measured rows
-# printed and honest while the NAME rule shipped without them
-# ([[one-row-cannot-separate-two-rules]]).
+# printed and honest while the NAME rule shipped without them.
 DEFERRED: dict[str, str] = {}
 
 # A row that answers one of these is NEVER agreement, however many sides answer
@@ -262,7 +260,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"
@@ -318,8 +316,7 @@ def main() -> int:
     # ⚠️ A control failure is classified by WHICH SIDE failed it: red on a
     # REFERENCE means the fixture is broken (exit 2, nothing scored); red on
     # zerobas before the fix would be an ordinary divergence. All three shapes
-    # here ship today, so either side going red is the instrument, not the rule
-    # ([[classify-a-control-failure-by-which-side-failed-it]]).
+    # here ship today, so either side going red is the instrument, not the rule.
     bad = []
     for ctl in CONTROLS:
         if ctl not in present:

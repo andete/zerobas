@@ -62,7 +62,7 @@ ASSERTED = [
     # ACCEPTED on both references: the port wraps in the address domain where the
     # value raises. `out_neg` above says the same for -1. These two rows are what
     # stops the next reader "harmonising" OUT's two arguments onto one domain and
-    # shipping a regression [[two-rules-that-coincide-on-every-row-you-have]].
+    # shipping a regression.
     ("out_port_hi",   "OUT 256,0",       "cont"),
     ("out_port_40k",  "OUT 40000,0",     "cont"),   # port: address domain
     ("out_val_40k",   "OUT 0,40000",     "ERR6"),   # value: byte domain, beyond int16

@@ -984,8 +984,8 @@ EXP_BROAD_XS = [
     # 🎯 SO TWO OF THE THREE ROWS ABOVE NEVER WITNESSED THE DEVIATION THEY WERE
     # WRITTEN FOR: at -147.4 (9.5E-65) and -1000 the references return 0, same
     # as us. `-1000` is the anchor fp_exp.asm cites as proof we deviate, and it
-    # is a row that AGREES -- for a reason nobody had measured
-    # [[a-case-that-agrees-can-agree-for-the-wrong-reason]]. The DECISION (we
+    # is a row that AGREES -- for a reason nobody had measured.
+    # The DECISION (we
     # return 0 throughout) is untouched and in fact strengthened: 0 is the
     # references' own answer on BOTH sides of their band.
     "-147.4", "-200", "-1000",

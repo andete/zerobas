@@ -248,3 +248,11 @@
         what the code does.
       ✅ docs/: the 62 `[memory: ...]` pointers in 12 pages are gone; they named private notes a reader cannot open.
         Left: the date/ID-swept probe files' history prose (see above), file by file where it is long.
+      ✅ Tool-read comment text two passes had broken, found by `tools/check_selftests.py` (no gate runs it):
+        sub/sub.asm's jp-table rows lost their `(SUBROM_IDX_X)` tags, which tools/pick_gates.py reads to map a
+        tenant to its statement (36 rows back), and sub/equates.inc's page-1 header was reworded to the string
+        probes/lib/subrom_entry.py cuts the page-0 block at (original wording back). Every pass now runs the
+        selftests with its guards.
+      ✅ Source files (tools/, probes/, tests/, Makefile): 398 `[[slug]]` links to private notes are gone -- a link
+        tacked onto a finished statement dropped, one that was part of a sentence turned into words. No code
+        changed (an AST compare); five probe message strings lost a trailing pointer.

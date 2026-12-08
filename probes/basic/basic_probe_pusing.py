@@ -138,8 +138,7 @@ CASES = [
     # DECIMAL rows. Written as `d.*` first, and the collision was silent in
     # exactly the way that matters: `EXPECT` is a dict, so `d.neg` and `d.wide`
     # OVERWROTE the decimal pins of the same name and the survey still printed
-    # "0 disagree". Check a row-name prefix is free the way a file name is
-    # [[check-the-name-is-free-before-cat-heredoc]].
+    # "0 disagree". Check a row-name prefix is free the way a file name is.
     # 🔴 THE REFERENCES SPLIT ON EVERY ONE OF THESE, and they are scored anyway
     # -- see CHOSEN below. The CF-3300 does not implement the specifier; its own
     # `a.basic` row is what says so, because `**` and `$$` are the same
@@ -204,8 +203,7 @@ CASES = [
     # 🔴 D-PUDOLLAR's TWO OUT-OF-SCOPE ROWS. The fix implements `$$` BEFORE a
     # `#` run and nothing else, so these two stay divergent -- and they are
     # carried here rather than left unwritten, because out of scope for the FIX
-    # is not out of scope for the DENOMINATOR
-    # [[a-row-written-off-as-out-of-scope-leaves-the-bookkeeping]].
+    # is not out of scope for the DENOMINATOR.
     #   s.trail    `###$$`;42   vg ` 42`      cf/zb ` 42$$`
     #              -- the VG-8020 CONSUMES a trailing pair and emits nothing.
     #   s.stardol  `**$$###`;42 vg `$42$`     cf `42$$`   zb `****$42`

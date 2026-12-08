@@ -43,8 +43,7 @@ many words -- "targets a SCALAR string in the fixed STRTAB pool" -- and that
 exemption is a statement about the TARGET, which this slice changes. So the fix
 carries an ARYTAB-delta correction; and asking "which row moves if I cut it?"
 answered NONE on the row set that existed, because every other row allocates
-nothing mid-statement. The row was added because the knife was written first
-([[draft-the-knives-before-freezing-the-row-set]]).
+nothing mid-statement. The row was added because the knife was written first.
 
 ⚠️ `m.ctldrift` IS ITS SCALAR TWIN AND MAY BE A PRE-EXISTING RED. The scalar arm
 is deliberately left uncorrected (spec §5.2): a scalar-chain insert shifts only
@@ -57,8 +56,7 @@ pre-existing defect, scored as an ordinary divergence and filed -- and it does
 NOT disqualify `m.arydrift`, whose own arm IS corrected. That is the 2x2 the
 LSET site forced one document earlier, applied forward.
 
-🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS
-([[classify-a-control-failure-by-which-side-failed-it]]):
+🔴 A CONTROL FAILING ON A REFERENCE AND ON ZEROBAS ARE DIFFERENT EVENTS:
 
   * control fails on a REFERENCE -> the fixture is broken (a disk that did not
     mount, a file that was never written). Exit 2, score nothing. Only a
@@ -68,8 +66,7 @@ LSET site forced one document earlier, applied forward.
     other row, which additionally SCOPES ITS OWN ARM.
 
 ⚠️ EACH ROW GETS A FRESH COPY OF THE TEST IMAGE -- the `INPUT #n` rows CREATE a
-file, so a shared image would let one row's leftovers decide another's reading
-([[test-disk-mutation-gotcha]]).
+file, so a shared image would let one row's leftovers decide another's reading.
 
 Clean-room: observed screen output only; both reference ROMs are black boxes.
 """
@@ -144,8 +141,8 @@ CASES = [
     # 🎯 THE ROW THAT MAKES THE RESOLVE-ABORT OBSERVABLE. f.aryoor cannot see it:
     # `Subscript out of range` is produced on TWO paths -- the abort, and
     # check_expr_errors re-raising the still-set FPERR after the store has
-    # already run -- so cutting the abort leaves the MESSAGE identical
-    # ([[rule-gated-structurally-has-no-knife]]). What the abort actually
+    # already run -- so cutting the abort leaves the MESSAGE identical.
+    # What the abort actually
     # prevents is a STORE through an address the resolve never produced: with it
     # cut, tgt_store_str takes the SCALAR arm on a stale (TGT_ADDR) and writes
     # the field into the scalar A$. Trapping the error and printing that scalar
@@ -155,7 +152,7 @@ CASES = [
                                        'PRINT"[";A$;"]"']),
     # POSITION: the array element as a CONTINUATION item -- and its own SCALAR
     # control, because the row has two candidate causes and the first draft of
-    # this probe had only the array half ([[row-with-two-candidate-causes]]).
+    # this probe had only the array half.
     ("f.mixctl",   True,  wr("HI,LO") + ['INPUT#1,A$,B$', 'CLOSE#1',
                                          'PRINT"[";A$;B$;"]"']),
     ("f.arymix",   True,  wr("HI,LO") + ['DIM B$(3)', 'INPUT#1,A$,B$(1)',
@@ -228,8 +225,7 @@ SITE_CONTROL = {
 # loop -- it parsed ONE target and fell into `jp exec_stmt`, so the leftover `,`
 # was what errored. That was a defect about the LIST, not about the SUBSCRIPT.
 # Without `f.mixctl` this probe would have scored `f.arymix` as an array failure
-# and D-LVFIX would have been blamed for a gap it did not own
-# ([[row-with-two-candidate-causes]], [[one-row-cannot-separate-two-rules]]).
+# and D-LVFIX would have been blamed for a gap it did not own.
 # 🎯 AND THE CONTROL IS WHAT MAKES THE FIX READABLE TOO: `f.arymix` going green
 # says the ARRAY-element target works in a continuation position, which is the
 # POSITION axis D-LVFIX shipped and could not demonstrate here until now. The
@@ -257,7 +253,7 @@ SITE_CONTROL = {
 # of correctness -- exactly the trade the residual warned about before the fix
 # was priced ("anyone narrowing VARPTR's domain should price what that makes
 # dead"). K-LV5 has no live detector from this slice on, and that is recorded
-# here rather than discovered later ([[a-pinned-divergence-is-a-live-detector]]).
+# here rather than discovered later.
 # f.mixctl / f.arymix graduated 2026-08-19 (D-INPLIST); m.ctldrift / m.arydrift
 # the same day (D-VPTRDOM). A graduation is a DELETION FROM THIS LITERAL, never
 # prose about one -- so the literal is empty, and this gate now scores every row
@@ -295,7 +291,7 @@ def bracket(raw: str | None) -> str:
     # `<NO OUTPUT>`, which is a sentence about the MACHINE, and becomes one about
     # this probe. Note this is deliberately NOT a new alphabet entry -- it is the
     # thing that makes the alphabet's incompleteness visible instead of silent.
-    # [[an-unnamed-outcome-reads-as-no-outcome]]
+    #
     if txt.replace("Ok", "").strip():
         return f"<UNREADABLE: {txt.strip()[:48]}>"
     return "<NO OUTPUT>"

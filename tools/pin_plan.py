@@ -75,7 +75,7 @@ from dataclasses import dataclass, field
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
-import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir [[one-temp-root]]
+import probe_tmp                       # noqa: E402,F401 -- sets tempfile.tempdir
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 

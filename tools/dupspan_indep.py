@@ -392,7 +392,7 @@ def run_selftest(spans):
     # The address is now DERIVED from the symbol, and the count is REPORTED
     # rather than frozen -- a later carve is a legitimate change, not a failure.
     # What still has teeth is that the pattern must match SOMETHING and every
-    # surviving member must carry it. [[a-wall-figure-inside-a-gate-is-unpoliced]]
+    # surviving member must carry it.
     want = {"ee_raise", "sid_raise", "tm_raise", "pl_parse_err", "exf_raise",
             "gp_raise"}
     tgt = dict((n, a) for a, n in

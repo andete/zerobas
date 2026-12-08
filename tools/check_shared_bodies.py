@@ -38,8 +38,7 @@ import sys
 # directory lands under /tmp/zerobas -- and `tools/check_temp_root.py` scans
 # STATICALLY, so a function-local import reads as "reaches no chokepoint" and it
 # refused the build. Both facts are the point: the root is real, and the gate
-# that polices it cannot see a runtime import
-# [[a-static-gate-cannot-see-a-computed-path]].
+# that polices it cannot see a runtime import.
 sys.path.insert(0, os.path.join(os.path.dirname(
     os.path.dirname(os.path.abspath(__file__))), "probes", "lib"))
 import probe_tmp                  # noqa: E402,F401 -- sets tempfile.tempdir

@@ -16,7 +16,7 @@
 # loader dump remediated by e8558c2, 2026-07-07). A sweep-style gate with no
 # members cannot tell a clean tree from a broken pattern, so the check's own
 # synthetic self-test vector is deliberately left detectable and pinned here as a
-# permanent canary [[deadcode-gate]].
+# permanent canary.
 #
 # The bar for any FURTHER entry: the dumped bytes must come from an ADMISSIBLE
 # source per docs/allowed-sources.md. A dump of a proprietary binary (reference
