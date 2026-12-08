@@ -435,10 +435,7 @@ fwd_byte:
                 djnz    fwd_wait
                 dec     e
                 jr      nz, fwd_blk
-fwd_drain:
-                ld      a, (FDC_STATUS) ; all 512 written; wait for command end
-                bit     0, a
-                jr      nz, fwd_drain
+                call    fdc_wr_loop     ; all 512 written; wait for command end
 fwd_status:
                 ld      a, (FDC_STATUS)
                 ; write-protect / write-fault (bit 6, $40) -> DSKIO code 0 first,

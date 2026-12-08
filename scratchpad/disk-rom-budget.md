@@ -124,8 +124,9 @@ A read-only scout of the current build ([disk-carve-scout-2026-12-08.md](disk-ca
 candidate with its callers, registers and region, plus the rejected ones and why). The cheap classes are used up:
 no byte-identical span with a net gain (dupspan_disk), 2 of 206 `jp` convert to `jr` (both pinned stubs), no
 `call X / ret` left, every `ld a,0` keeps its flags on purpose. What is left is ~28 B of helper extraction; the two
-clean ones are 16 B (the FDC drain loops -> `call fdc_wr_loop`, 8 B; a `dir_index_fwr` fall-in, 8 B). Not yet
-applied or gated.
+clean ones are 16 B (the FDC drain loops -> `call fdc_wr_loop`, 8 B; a `dir_index_fwr` fall-in, 8 B). Both
+applied 2026-12-08: `make diskmap` 247 -> 262 B in pads (predicted +16, measured +15; the pads before $4C29 and
+$7F7C now 20 and 23 B).
 The rest of the room is 177 B of zero runs, but only 59 B sit in runs of 16 B or more; the other ~110 B are 3-10 B
 holes in front of pins, usable only by moving small call-entered routines into them (the earlier defragment step).
 A freed byte helps only code placed in the same region, before the same pin.

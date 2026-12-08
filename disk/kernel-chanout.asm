@@ -110,9 +110,7 @@ dop_link:
 ; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located
 ; (FWR_DIRSEC/FWR_DIROFF) into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
 dout_dirpos:
-                ld      de, (FWR_DIRSEC)
-                ld      hl, (FWR_DIROFF)
-                call    dir_index
+                call    dir_index_fwr
                 ld      (ix+25), a
                 ret
 

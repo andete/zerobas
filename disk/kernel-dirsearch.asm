@@ -257,10 +257,7 @@ fdc_rd_byte:
                 djnz    fdc_rd_wait
                 dec     e
                 jr      nz, fdc_rd_blk
-fdc_rd_drain:
-                ld      a, (FDC_STATUS) ; all 512 read; wait for command end
-                bit     0, a
-                jr      nz, fdc_rd_drain
+                call    fdc_wr_loop     ; all 512 read; wait for command end
 fdc_rd_status:
                 ld      a, (FDC_STATUS)
                 and     ST_NOTRDY + ST_RNF + ST_CRC + ST_LOST

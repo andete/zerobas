@@ -255,9 +255,7 @@ fmake_fcb_fill:
                 ld      (hl), $40           ; +24
                 inc     hl
                 push    hl
-                ld      de, (FWR_DIRSEC)
-                ld      hl, (FWR_DIROFF)
-                call    dir_index
+                call    dir_index_fwr
                 pop     hl
                 ld      (hl), a             ; +25
                 ret
@@ -277,6 +275,11 @@ fcb_dirloc:
                 pop     hl
                 ret
 
+; dir_index_fwr -- dir_index of the entry an open-for-write file located
+; (FWR_DIRSEC / FWR_DIROFF).
+dir_index_fwr:
+                ld      de, (FWR_DIRSEC)
+                ld      hl, (FWR_DIROFF)
 ; dir_index -- A := a root-directory entry's index: (sector - first root
 ; sector) x 16 + offset / 32. in: DE = its sector, HL = its byte offset (< 512).
 dir_index:
