@@ -97,6 +97,11 @@
         placement docs stay out); every cited path checked to exist, every ROM byte-identical. Thirteen long-file
         maxima rise by the restored lines (2-43 each). Rule for every later pass: count the doc pointers before
         and after (/tmp/claude-501/cpass/BRIEF_PP.md carries the provenance rule).
+      📝 basic/missing.asm 854 -> 580, sub/lineedit.asm 1,244 -> 1,079, basic/field.asm 842 -> 554, disk/init.asm
+        777 -> 579 (2026-12-08); every ROM byte-identical, unit tests, citation audit, ram-map-check green; doc
+        pointers counted before/after and the dropped evidence ones put back. loc_next's header had the carry
+        backwards (CF=1 is the omitted argument). Next by comment-only lines: disk/equates.inc, disk/driver.asm,
+        basic/kwtable.inc, basic/fat-prim-body.inc, disk/runtime.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
