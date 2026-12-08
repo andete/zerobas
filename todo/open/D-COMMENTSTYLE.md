@@ -53,6 +53,10 @@
         (str_slice_done takes D = start; str_arg_open returns CF clear on a malformed call; evv_refuse defers the
         syntax case and raises overflow at once; str_temp_slice's clobbers; the cut-off gb_illegal comment).
         Next by size: basic/float-arith.asm.
+      📝 basic/float-arith.asm (2026-12-08): 2,454 -> 2,127 lines, comment-only 950 -> 628; every ROM
+        byte-identical, the nine z80flow directives verbatim, `make unit-test` and the citation audit green. The
+        combine_pow header now says what the code does: the tenant gets n in DE and j in L, not MATH_N/MATH_J. Next by
+        size: basic/interp.asm (2,279).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
