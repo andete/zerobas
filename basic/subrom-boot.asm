@@ -1,52 +1,39 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; subrom-boot.asm -- the BOOT-TIME half of the zerobas-sub plumbing. It now holds one
-; routine, try_sub_slot, which records the slot of a sub-ROM found by the boot scan.
-; (sub_first, which records the sub-ROM before that scan, is at the end of
-; basic/missing.asm.)
+; subrom-boot.asm -- the boot-time half of the zerobas-sub plumbing: try_sub_slot,
+; which records the slot of a sub-ROM found by the boot scan. (sub_first, which
+; records the sub-ROM before that scan, is at the end of basic/missing.asm.)
 ;
-; WHY THIS FILE EXISTS -- A PROMOTION, NOT A NEW FEATURE. The routines here were
-; written in basic/subromcall.asm and lived in the page-0 low region. That
-; placement was never a correctness requirement: subromcall.asm's own header
-; records the reason as "init_ext_roms lives in page 1, whose tail is nearly
-; full; these ~90 B of bodies would overrun the $8000 ceiling there." The BLOAD
-; carve (docs/spec-traps-t3-key.md §7.5) freed 262 B of main page 1, so the
-; premise is gone — and the KEY trap needs the low region for the one thing that
-; genuinely cannot leave it, its $0038-path hook (basic/keytrap.asm). So the
-; boot-time half moves UP and pays for the ISR-path half. tools/promote_scout.py
-; is the gate that says which low-region routines may do this.
+; These routines come from basic/subromcall.asm. They live in main page 1 (the
+; BLOAD carve, docs/spec-traps-t3-key.md §7.5), not the page-0 low region, which is
+; kept for the KEY trap's $0038-path hook (basic/keytrap.asm). tools/promote_scout.py
+; says which low-region routines may be promoted this way.
 ;
-; WHAT MAY BE PROMOTED, AND WHY THIS ONE QUALIFIES. Two callers cannot see main
-; page 1, so anything they reach is pinned low: a sub-ROM PAGE-1 tenant (main
-; page 1 is switched out under it) and the $0038 ISR (which can land inside that
-; window). The routine below runs only from init_ext_roms, under the boot DI,
-; BEFORE any tenant has ever been dispatched — so neither caller can reach it,
-; by construction rather than by audit. Promotion is also
-; monotonically safe for page-0 tenants, which see main page 1 but not the low
-; region: moving a routine up can only remove a violation.
+; Why try_sub_slot may sit in main page 1: two callers cannot see main page 1, so
+; anything they reach must stay low: a sub-ROM page-1 tenant (main page 1 is
+; switched out under it) and the $0038 ISR (which can land inside that window).
+; try_sub_slot runs only from init_ext_roms, under the boot DI, before any tenant
+; has been dispatched, so neither can reach it. Page-0 tenants see main page 1
+; but not the low region, so moving a routine up only removes a violation.
 ;
-; WHAT STAYS IN basic/subromcall.asm, and why it is not an arbitrary line:
-;   * subrom_call / subrom_absent_error — the RUNTIME dispatcher. It is the one
-;     routine that issues the CALSLT into a sub-ROM tenant, so it stays on the
-;     side of the slot boundary that no tenant can page out. Not moved, and not
-;     to be moved on a promote_scout "promotable" verdict alone (see that tool's
-;     --switchers note: the pin is on the code that performs the switch, which a
-;     call-graph walk cannot see).
-;   * htimi_guard — literally the ISR path.
+; Staying put in subromcall.asm:
+;   * subrom_call / subrom_absent_error, the runtime dispatcher: it issues the
+;     CALSLT into a sub-ROM tenant, so it stays on the side of the slot boundary
+;     no tenant can page out (promote_scout's --switchers note: a call-graph walk
+;     cannot see that pin).
+;   * htimi_guard, the ISR path.
 ;
 ; Clean-room: nothing here is derived from a disassembly or byte-copy of any
-; reference BIOS/BASIC ROM; the routines are unchanged from their reviewed form
-; in subromcall.asm. Sources are recorded there and in basic/PROVENANCE.md.
+; reference BIOS/BASIC ROM. Sources are recorded in basic/PROVENANCE.md.
 
 
 ; try_sub_slot: if the slot just scanned by try_init_slot (SCAN_SLOT) carries
-; zerobas's own sub-ROM marker "ZB" at $0000 (page 0), record it. (It was the MSX2 SUB-ROM's "CD", and the slot also went to EXBRSA
-; $FAF8 -- which nothing read, and which both MSX1 references leave 0:
-; scratchpad/subsig_probe.out.) Called right after
-; try_init_slot in ier_sloop, so SCAN_SLOT already holds this subslot's id and
-; RDSLT can reuse it via rdslt_scan. Unlike the disk case there is NO INIT CALSLT
-; — the sub-ROM is a passive callee (D-7); recording the slot is the whole job.
+; zerobas's sub-ROM marker "ZB" at $0000 (page 0), record it. Both MSX1 references
+; leave EXBRSA $FAF8 at 0 (scratchpad/subsig_probe.out), so it is not written.
+; Called right after try_init_slot in ier_sloop, so SCAN_SLOT already holds this
+; subslot's id and RDSLT can reuse it via rdslt_scan. There is no INIT CALSLT: the
+; sub-ROM is a passive callee (docs/spec-basic-subrom.md D-7), so recording the slot is the whole job.
 try_sub_slot:
                 ld      hl,$0000
                 call    rdslt_scan
@@ -54,22 +41,16 @@ try_sub_slot:
                 ret     nz
                 ld      hl,$0001
                 call    rdslt_scan
-                ; (The "Z2" arm -- the SECOND sub ROM, zerobas-sub2 in 3-3,
-                ; recorded in SUBSLOT2 -- is gone:
-                ; that ROM is retired. A "Z2" ROM, should one ever sit
-                ; in a slot, now fails the 'B' test below and is not recorded.)
+                ; a "Z2" ROM fails the 'B' test below and is not recorded
                 cp      'B'
                 ret     nz
-                ; found: record the slot (the private path; EXBRSA stays the MSX1 0)
+                ; found: record the slot
                 ld      a,(SCAN_SLOT)
                 ld      (SUBSLOT),a
                 ld      a,1
                 ld      (SUBSLOT_OK),a
                 ret
 
-; (sub_first, which records the sub-ROM before the boot scan, is at the end of
-; basic/missing.asm: the stretch here, in front of the $475A pin, is full.)
-
-; (zkey_install went with the H_ZKEY hook: the BIOS scan diverts
-; a trapped function key itself -- C-BIOS fff98e8.)
+; sub_first, which records the sub-ROM before the boot scan, is at the end of
+; basic/missing.asm.
 
