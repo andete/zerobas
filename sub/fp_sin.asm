@@ -3,12 +3,12 @@
 
 ; =============================================================================
 ; Clean-room: own design. The range reduction and both polynomials are this
-; project's own (docs/spec-basic-mathpack-slice2.md §14); the coefficients come
+; project's own (docs/archive/spec-basic-mathpack-slice2.md §14); the coefficients come
 ; from our own decimal minimax fitter, tools/gen_math_coeffs.py -- never the
 ; reference ROM's own coefficients. Agreement with the reference is a black-box
 ; characterization result, not a copied one.
 ; ---------------------------------------------------------------------------
-; fp_sin -- SIN(x)/COS(x)/TAN(x). Both polynomials are this project's own
+; fp_sin -- SIN(x)/COS(x)/TAN(x). Current design: docs/mathpack.md §6. Both polynomials are this project's own
 ; (tools/gen_math_coeffs.py); the range reduction follows the reference as
 ; measured black-box:
 ;

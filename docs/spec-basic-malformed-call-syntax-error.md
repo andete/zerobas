@@ -5,7 +5,7 @@ Status: **CONTRACT** (2026-07-14). Sibling of
 (D-F2-3); this is **D-F2-4**. Repack build only (`ROM_BASE < $4000`); the lean
 16 KB cart is untouched by construction (all affected code is inside
 `IF ROM_BASE < $4000`). Origin: math-pack slice-2e (`RND`) adversarial review,
-Finding 1 (disk/docs/tier2-review-queue.md; spec-basic-mathpack-slice2.md §15.7)
+Finding 1 (disk/docs/tier2-review-queue.md; archive/spec-basic-mathpack-slice2.md §15.7)
 — deferred there to this dedicated family-wide fix.
 
 ## 1. The bug

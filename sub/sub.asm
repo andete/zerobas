@@ -498,32 +498,32 @@ sub_p1_ping:
                 include "mathwrap.asm"          ; the nine math entries save / restore their scratch
                 include "fp_sqrt.asm"
 
-; fp_atan (docs/spec-basic-mathpack-slice2.md §11): reuses the resident-ABI
+; fp_atan (docs/mathpack.md §3): reuses the resident-ABI
 ; import above (its callees are a subset of fp_sqrt's) and math-coeffs.inc's
 ; generated FPNUM constant records.
 ; Evidence: tools/gen_math_coeffs.py.
                 include "math-coeffs.inc"
                 include "fp_atan.asm"
 
-; fp_exp + fp_log (docs/spec-basic-mathpack-slice2.md §12): both reuse
+; fp_exp + fp_log (docs/mathpack.md §4): both reuse
 ; fp_atan.asm's fat_copy18/fp_poly_horner and fp_exp.asm's fexp_tbl18addr
 ; directly (same assembly unit). math-coeffs.inc supplies EXP_COEF/LOG_COEF/
 ; EXP_RC/EXP_C1/EXP_C2/LN10_C1/LN10_C2/POW8_TBL/EXP_TCOR/LNK_TBL/NEGLNK_TBL/LOG_BP.
                 include "fp_exp.asm"
                 include "fp_log.asm"
 
-; fp_pow (docs/spec-basic-mathpack-slice2.md §13): reuses fp_sqrt.asm's record
+; fp_pow (docs/mathpack.md §5): reuses fp_sqrt.asm's record
 ; copy and cpy_* entries and, for its fractional path, calls fp_exp/fp_log
 ; directly (same assembly unit), with no nested subrom_call. Needs no
 ; math-coeffs.inc constants of its own.
                 include "fp_pow.asm"
 
-; fp_sin / fp_cos / fp_tan (docs/spec-basic-mathpack-slice2.md §14): one body
+; fp_sin / fp_cos / fp_tan (docs/mathpack.md §6): one body
 ; file sharing sn_kernel. Reuses fp_atan.asm's fat_copy18/fp_poly_horner and
 ; math-coeffs.inc's SIN_COEF/COS_COEF/INV_TWO_PI/HALF_PI records.
                 include "fp_sin.asm"
 
-; fp_rnd (docs/spec-basic-mathpack-slice2.md §15): reuses fsc_pack_arga from
+; fp_rnd (docs/mathpack.md §7): reuses fsc_pack_arga from
 ; fp_sin.asm for its zero-safe FAC pack tail. Needs no fat_copy18/fp_poly_horner
 ; and no math-coeffs.inc record (its A/C constants are local data), and calls no
 ; resident fp op. Imports only dig15_iszero and arga_pack_fac from the ABI.

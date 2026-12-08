@@ -82,7 +82,7 @@ Its own source says why:
 > reference captured informationally, never asserted against (the two sides
 > deliberately differ here, **by design**).
 
-And `docs/spec-basic-mathpack-slice2.md` §12.9, 2026-07-13:
+And `docs/archive/spec-basic-mathpack-slice2.md` §12.9, 2026-07-13:
 
 > **Informational finds:** the reference's own `EXP(-200)` throws `Overflow` (a
 > full disposition **BUG in the reference** — the true answer underflows to 0,

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Generate own-derived decimal minimax coefficients + constants for the math
-pack slice-2 transcendentals (docs/spec-basic-mathpack-slice2.md §11.3).
+pack slice-2 transcendentals (docs/archive/spec-basic-mathpack-slice2.md §11.3).
 
 PROVENANCE: OWN approximation, fitted here at high precision against
 mathematical truth (Python `Decimal` series). Cross-checked in METHOD against
@@ -132,7 +132,7 @@ def fit_atan():
         print(f"  deg(g)={deg:2d}  terms={deg+1:2d}  max_err={m:.3e} @g={float(w):.4f}{flag}")
     return chosen, B
 
-# ---- slice 2b: EXP + LOG (docs/spec-basic-mathpack-slice2.md §12) ------------
+# ---- slice 2b: EXP + LOG (docs/archive/spec-basic-mathpack-slice2.md §12) ------------
 LN10 = D(10).ln()                      # correctly rounded at prec 60 (decimal spec)
 C_LN10_8 = LN10 / 8                    # the EXP reduction constant C
 
@@ -248,7 +248,7 @@ def fit_log():
         print(f"  deg(g)={deg:2d}  terms={deg+1:2d}  max_err={m:.3e} @g={float(w):.5f}{flag}")
     return chosen, G
 
-# ---- slice 2d: SIN + COS (docs/spec-basic-mathpack-slice2.md §14) -----------
+# ---- slice 2d: SIN + COS (docs/archive/spec-basic-mathpack-slice2.md §14) -----------
 # ⚠️ HISTORICAL (superseded by D-TANBIG, see below the split): the slice-2d
 # argument reduction as first built (DECIMAL-native, pre-proven by tools/sim_math_chain.py
 # BEFORE this generator was extended -- the §12/§13 process): n := round(x*2/pi)
@@ -398,7 +398,7 @@ HEADER = ("; Copyright (c) 2026 Joost Yervante Damad\n"
           "; SPDX-License-Identifier: BSD-2-Clause\n;\n"
           "; GENERATED FILE -- do not hand-edit. Produced by tools/gen_math_coeffs.py\n"
           "; (own decimal minimax + constants; cross-checked vs Cody & Waite METHOD,\n"
-          "; NEVER the MSX ROM). docs/spec-basic-mathpack-slice2.md §11.3.\n;\n"
+          "; NEVER the MSX ROM). docs/archive/spec-basic-mathpack-slice2.md §11.3.\n;\n"
           "; Clean-room: own design. Every constant is produced here, by our own\n"
           "; decimal minimax fit; none is derived from a disassembly or byte-copy of\n"
           "; any reference ROM's coefficient tables.\n;\n"
@@ -471,7 +471,7 @@ if __name__ == "__main__":
         out.append(rec)
 
     # ---- slice 2b: EXP + LOG (spec §12) --------------------------------------
-    out.append("\n; ---- math pack slice 2b: EXP + LOG (docs/spec-basic-mathpack-"
+    out.append("\n; ---- math pack slice 2b: EXP + LOG (docs/archive/spec-basic-mathpack-"
                "slice2.md §12) ----\n")
     emit_coef_table(out, "EXP_COEF", deg_e, coeffs_e,
                     " -- E(r)=(exp(r)-1)/r, |r|<=ln10/16+pad")
@@ -503,7 +503,7 @@ if __name__ == "__main__":
                    " breakpoints)", first_index=1)
 
     # ---- slice 2d: SIN + COS (spec §14) --------------------------------------
-    out.append("\n; ---- math pack slice 2d: SIN + COS (docs/spec-basic-mathpack-"
+    out.append("\n; ---- math pack slice 2d: SIN + COS (docs/archive/spec-basic-mathpack-"
                "slice2.md §14) ----\n")
     emit_coef_table(out, "SIN_COEF", deg_s, coeffs_s,
                     " -- S(u)=sin(sqrt u)/sqrt u, sin(r)=r*S(r^2)")

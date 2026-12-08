@@ -5,7 +5,7 @@
 
 Simulate the math-pack transcendental op chains at EXACT 14-digit BCD
 precision and measure end-to-end accuracy vs high-precision truth
-(docs/spec-basic-mathpack-slice2.md §12 -- the slice-2a lesson §11.10: the
+(docs/archive/spec-basic-mathpack-slice2.md §12 -- the slice-2a lesson §11.10: the
 FIT error is not the story, the CHAIN accumulation is; 2a only discovered
 that after the asm was written, so 2b proves it BEFORE).
 

@@ -317,7 +317,7 @@ CDBL_TOKEN      equ     $A0     ; CDBL(x) -> $FF $A0
 ; The selectors interleave: RND $88 . SIN $89 . LOG $8A . EXP $8B . COS $8C .
 ; TAN $8D . ATN $8E.
 ; Evidence: docs/spec-basic-math-pack.md §10.1
-;           docs/spec-basic-mathpack-slice2.md §11.1, §12.2, §14.1/§14.4, §15.4; VG-8020 crunch; MSX2 TH Table 2.20.
+;           docs/mathpack.md §2; VG-8020 crunch; MSX2 TH Table 2.20.
 SQR_TOKEN       equ     $87     ; SQR(x) -> $FF $87
 ATN_TOKEN       equ     $8E     ; ATN(x) -> $FF $8E
 EXP_TOKEN       equ     $8B     ; EXP(x) -> $FF $8B
@@ -1664,7 +1664,7 @@ LT_TOKEN        equ     $F0     ; '<'
 DIV_TOKEN       equ     $F4     ; '/'  (real division; zerobas approximates with int divide)
 IDIV_TOKEN      equ     $FC     ; '\'  integer division
 ; `^` (POW): single-byte operator token, same family as STAR_TOKEN/IDIV_TOKEN.
-; Evidence: docs/spec-basic-mathpack-slice2.md §13.1/§13.3; VG-8020 crunch; MSX2 TH Table 2.20.
+; Evidence: docs/mathpack.md §2; VG-8020 crunch; MSX2 TH Table 2.20.
 POW_TOKEN       equ     $F5     ; '^'  power (binds above * / and unary minus)
 MOD_TOKEN       equ     $FB     ; MOD  remainder
 AND_TOKEN       equ     $F6     ; AND  (bitwise)
@@ -3148,7 +3148,7 @@ SQRT_POW10      equ     MW_HOST + 38   ; final decision loop: 1 = SQRT_Y is exac
                                 ; "step down" needs the next decade's finer ulp, see fsqn_down_check), 0
                                 ; otherwise. The last byte of the math host block (1)
 ; --- Math pack slice 2a RAM (repack build only) ------------------------------
-; docs/spec-basic-mathpack-slice2.md §11.6. fp_atan (sub/fp_atan.asm) claims no RAM of its own: it reuses the SQR
+; docs/mathpack.md §2. fp_atan (sub/fp_atan.asm) claims no RAM of its own: it reuses the SQR
 ; scratch cells as generic math scratch (SQR and ATN never run concurrently). Pure aliases, renamed for
 ; the generic role.
 MATH_SIGN       equ     SQRT_K  ; fp_atan's saved input sign s (0/$80; atan is odd, applied to the final

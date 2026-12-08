@@ -71,7 +71,7 @@ SRC   := basic/main.asm
 # by sub/sub.asm/sub/detok.asm for the sub-ROM's own copies, SUB_PARTS below)
 # but were NOT tracked as prerequisites -- the same staleness class as the
 # str-engine.asm/input.asm gap the empty-expr slice fixed (ba652b7). Caught
-# here (math pack slice 2c, docs/spec-basic-mathpack-slice2.md §13.3) because
+# here (math pack slice 2c, docs/mathpack.md §2) because
 # `^` is the first math-pack change to touch the tokeniser/detokeniser at all
 # (SQR/ATN/EXP/LOG are $FF-prefixed function tokens, reached via kwtable, not
 # tk_notkw's single-char operator chain) -- without this, an edit to either
@@ -162,20 +162,20 @@ SUB_SRC   := sub/sub.asm
 # tenant body + its GENERATED resident-ABI import (tools/gen_resident_abi.py,
 # rule below) -- same staleness hazard as kwtable.inc above, same fix (a real
 # prerequisite so a stale sub.rom cannot silently ship).
-# sub/fp_atan.asm + sub/math-coeffs.inc (math pack slice 2a, docs/spec-basic-
-# mathpack-slice2.md §11): the ATN tenant body + its GENERATED FPNUM coefficient
+# sub/fp_atan.asm + sub/math-coeffs.inc (math pack slice 2a, docs/mathpack.md
+# §3): the ATN tenant body + its GENERATED FPNUM coefficient
 # table (tools/gen_math_coeffs.py, rule below) -- same staleness hazard, same fix.
 # sub/fp_exp.asm + sub/fp_log.asm (math pack slice 2b, docs/spec-basic-mathpack-
 # slice2.md §12): the EXP/LOG tenant bodies -- same staleness hazard, same fix
 # (math-coeffs.inc already listed above covers their shared coefficient tables).
-# sub/fp_pow.asm (math pack slice 2c, docs/spec-basic-mathpack-slice2.md §13):
+# sub/fp_pow.asm (math pack slice 2c, docs/mathpack.md §5):
 # the `^` tenant body -- same staleness hazard, same fix. Also adds
 # basic/tokenise.inc + basic/detok.inc (the sub-ROM's own tokeniser/detok
 # copies, sub/sub.asm/sub/detok.asm) -- see the DEPS comment above for why.
-# sub/fp_sin.asm (math pack slice 2d, docs/spec-basic-mathpack-slice2.md §14):
+# sub/fp_sin.asm (math pack slice 2d, docs/mathpack.md §6):
 # the SIN/COS/TAN tenant body (shared sincos_kernel) -- same staleness hazard,
 # same fix.
-# sub/fp_rnd.asm (math pack slice 2e, docs/spec-basic-mathpack-slice2.md §15):
+# sub/fp_rnd.asm (math pack slice 2e, docs/mathpack.md §7):
 # the LAST page-1 tenant, RND(x) -- same staleness hazard, same fix.
 # sub/arrays.asm (arrays slice-1 SPLIT design, docs/spec-basic-arrays.md §10):
 # the numeric-array engine tenant (page-0, SUBROM_IDX_ARY) -- same staleness

@@ -9,8 +9,9 @@
 ; reference's code. Coefficients: tools/gen_math_coeffs.py, our own fit. Nothing
 ; here is derived from a disassembly or byte-copy of any reference ROM.
 ; ---------------------------------------------------------------------------
-; fp_pow -- the `^` (power operator) primitive (docs/spec-basic-mathpack-slice2.md
-; §13.5). combine_pow (basic/float-arith.asm) picks one of two paths and hands
+; fp_pow -- the `^` (power operator) primitive. Current design: docs/mathpack.md
+; §5; the bare § numbers below are docs/archive/spec-basic-mathpack-slice2.md's
+; (§13.5). combine_pow (basic/float-arith.asm) picks one of two paths and hands
 ; it in through MATH_N/MATH_J:
 ;
 ;   Int path (MATH_J bit7 clear): y is integer-valued, -32768<=y<=32767.

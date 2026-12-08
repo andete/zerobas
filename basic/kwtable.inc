@@ -291,22 +291,22 @@ kwtable:
                 ; black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"SQR",2,PEEK_PREFIX,SQR_TOKEN         ; $FF $87
                 ; --- ATN ----------------------------------------------------
-                ; docs/spec-basic-mathpack-slice2.md §11.1. $FF-prefixed function token, MSX2 TH
+                ; docs/mathpack.md §2. $FF-prefixed function token, MSX2 TH
                 ; Table 2.20, black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"ATN",2,PEEK_PREFIX,ATN_TOKEN         ; $FF $8E
                 ; --- EXP / LOG ----------------------------------------------
-                ; docs/spec-basic-mathpack-slice2.md §12.2. $FF-prefixed function tokens, MSX2 TH
+                ; docs/mathpack.md §2. $FF-prefixed function tokens, MSX2 TH
                 ; Table 2.20, black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"EXP",2,PEEK_PREFIX,EXP_TOKEN         ; $FF $8B
                 db      3,"LOG",2,PEEK_PREFIX,LOG_TOKEN         ; $FF $8A
                 ; --- SIN / COS / TAN ----------------------------------------
-                ; docs/spec-basic-mathpack-slice2.md §14.4. $FF-prefixed function tokens, MSX2 TH
+                ; docs/mathpack.md §2. $FF-prefixed function tokens, MSX2 TH
                 ; Table 2.20, black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"SIN",2,PEEK_PREFIX,SIN_TOKEN         ; $FF $89
                 db      3,"COS",2,PEEK_PREFIX,COS_TOKEN         ; $FF $8C
                 db      3,"TAN",2,PEEK_PREFIX,TAN_TOKEN         ; $FF $8D
                 ; --- RND ----------------------------------------------------
-                ; docs/spec-basic-mathpack-slice2.md §15.4. $FF-prefixed function token, MSX2 TH
+                ; docs/mathpack.md §2. $FF-prefixed function token, MSX2 TH
                 ; Table 2.20, black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"RND",2,PEEK_PREFIX,RND_TOKEN         ; $FF $88
                 ; --- DIM ------------------------------------------------------

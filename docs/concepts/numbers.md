@@ -269,7 +269,7 @@ into the published `FBUFFR`. The maths functions and `^` run in the sub-ROM
 (`sub/fp_*.asm`) with the project's own constants, never the reference's.
 The design record is [spec-basic-float-core.md](../spec-basic-float-core.md),
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) and
-[spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md); where an
+[mathpack.md](../mathpack.md); where an
 early section there disagrees with this page, this page is current.
 
 ## Related pages

@@ -20,3 +20,11 @@
       judging in the kernel.asm comment-pass test (D-TIGHTEN rank 2), so these wait for his verdict. A page that is
       pure history (no section cited for a current fact) can still move as slice 1 did.
       🧭 JOOST 2026-12-08: "go" on the comment-pass test, so the splits go ahead in the same style.
+      📝 Slice 2 (2026-12-08): docs/spec-basic-mathpack-slice2.md (1,506 lines) is split. docs/mathpack.md (324
+        lines) states the current design of ATN, EXP, LOG, `^`, SIN/COS/TAN and RND, each fact checked against the
+        code; the old page is in docs/archive/. Code citing a current contract points at the new page; history
+        citations (sign-offs, outcomes, the RND constants' recovery) and the sub/fp_*.asm headers, whose bare §
+        numbers are the old page's, point at the archive. Thirteen places where the old page and the code had parted
+        were settled by the code (the reduction, the table-driven stubs, the `^` climber, RND_SEED at RNDX+1, the
+        MW_HOST save ...); fp_rnd.asm's RND_SEED note now matches. Broken-link counts unchanged, ROMs byte-identical.
+        Next by citation count: docs/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.

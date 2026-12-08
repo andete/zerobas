@@ -96,7 +96,7 @@ Fixed two ways, both needed: range reduction (`|x| > 1` via
 ## Disposition
 
 **Nothing to fix; the item is closed.** `EXP` is a deliberate divergence in
-zerobas's favour, the same class as `docs/spec-basic-mathpack-slice2.md` §12.9,
+zerobas's favour, the same class as `docs/archive/spec-basic-mathpack-slice2.md` §12.9,
 now backed by ten rows instead of two. `ATN` is a wash. Rows live in
 `scratchpad/mathacc_probe.py` — re-runnable, with the truth column, so the next
 reader gets the measurement rather than the impression.

@@ -232,7 +232,7 @@ The one rung not yet proven is **RAM usage**: `SIN` uses the same amount of free
   project's own polynomials, after `tn_turns` has reduced the angle the
   reference's way; `fp_sin` and `fp_cos` run it once, `fp_tan` twice.
 - The design notes are in
-  [spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §14.
+  [mathpack.md](../mathpack.md) §6.
 
 ## Related concepts
 

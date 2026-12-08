@@ -155,7 +155,7 @@ type and bytes on both machines, or the loader refuses the run.
   zerobas's 2.7 too (ATN(.693147!)) -- so the 2-unit target of Joost's 2026-07-13 sign-off (the reference's own worst
   case as it was then measured) is met by neither machine on the wider matrix; a control shows "within 2 units" is
   false on 3 of the reference's cases. `ATN(1)` prints .78539816339745 there and .78539816339746 here; the true
-  value rounds to the former ([spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §11.10,
+  value rounds to the former ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §11.10,
   [spec-basic-mathacc.md](../spec-basic-mathacc.md)).
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): ATN of a single whose exponent byte is
   &H80 (a zero with its sign bit set: 80 10 00 00, 80 12 34 56) is 00 10 00 00 00 00 00 00 there and
@@ -220,7 +220,7 @@ The one rung not yet proven is **RAM usage**: `ATN` uses the same amount of free
 - Sub-ROM: `fp_atan` in [sub/fp_atan.asm](../../sub/fp_atan.asm), with this
   project's own polynomial, never the reference's.
 - The design notes are in
-  [spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §11.
+  [mathpack.md](../mathpack.md) §3.
 
 ## Related concepts
 

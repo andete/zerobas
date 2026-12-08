@@ -3,12 +3,13 @@
 
 ; =============================================================================
 ; Clean-room: own design. The reduction and the polynomial shape are this
-; project's own (docs/spec-basic-mathpack-slice2.md); the coefficients come from
+; project's own (docs/archive/spec-basic-mathpack-slice2.md); the coefficients come from
 ; our own decimal minimax fitter, tools/gen_math_coeffs.py -- never the
 ; reference ROM's constants. Agreement with the reference is a black-box
 ; characterization result, not a copied one.
 ; ---------------------------------------------------------------------------
-; fp_exp -- EXP(x) primitive (docs/spec-basic-mathpack-slice2.md §12.4).
+; fp_exp -- EXP(x) primitive. Current design: docs/mathpack.md §4; the bare §
+; numbers below are docs/archive/spec-basic-mathpack-slice2.md's (§12.4).
 ; Table-assisted range reduction: n8 := nearest-int(x*8/ln10) splits x into a
 ; decade part n (n8>>3) and an eighth-of-a-decade part m (n8&7, 0..7); the
 ; remainder r = x - n8*(ln10/8) (split hi/lo for exactness) feeds a degree-9
@@ -312,7 +313,7 @@ fexp_scale:
 ; <0.02 in x on both references). Outside it they return 0 as we do (results
 ; >= 1E-64, [1E-65,1E-64), and < 1E-129). Returning 0 throughout is the
 ; consistent reading, so the references' band is a deliberate deviation
-; (docs/spec-basic-mathpack-slice2.md §12.9; docs/spec-basic-ngram14.md §7). The
+; (docs/archive/spec-basic-mathpack-slice2.md §12.9; docs/spec-basic-ngram14.md §7). The
 ; band edges are gate rows in probes/basic/basic_probe_math_conv.py. Folding
 ; underflow into `fexp_overflow` to match the references was tried and reverted.
 fexp_dexp_gt4:

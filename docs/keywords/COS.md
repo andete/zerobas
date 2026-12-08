@@ -208,7 +208,7 @@ The one rung not yet proven is **RAM usage**: `COS` uses the same amount of free
   Found by a table-printing program written for the program ladder.
 - **`COS` arrived with `SIN` and `TAN` on 2026-07-14**, built on one shared
   calculation; a review the same day added the rows that pin the huge-angle
-  answers ([spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md)
+  answers ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md)
   §14).
 - **Malformed calls returned a value** (fixed 2026-07-14, D-F2-4):
   `PRINT COS`, `COS(1,2)` and `COS(1` now give `Syntax error`, as on the

@@ -3,7 +3,7 @@
 ;
 ; GENERATED FILE -- do not hand-edit. Produced by tools/gen_math_coeffs.py
 ; (own decimal minimax + constants; cross-checked vs Cody & Waite METHOD,
-; NEVER the MSX ROM). docs/spec-basic-mathpack-slice2.md §11.3.
+; NEVER the MSX ROM). docs/archive/spec-basic-mathpack-slice2.md §11.3.
 ;
 ; Clean-room: own design. Every constant is produced here, by our own
 ; decimal minimax fit; none is derived from a disassembly or byte-copy of
@@ -66,7 +66,7 @@ BREAK:
                 dw 0              ; dexp  (value = d0.d1.. x 10^(dexp-1))
                 db 2, 6, 7, 9, 4, 9, 1, 9, 2, 4, 3, 1, 1, 2, 0   ; dig[0..13], guard=0
 
-; ---- math pack slice 2b: EXP + LOG (docs/spec-basic-mathpack-slice2.md §12) ----
+; ---- math pack slice 2b: EXP + LOG (docs/archive/spec-basic-mathpack-slice2.md §12) ----
 EXP_COEF_DEG    equ 9
 EXP_COEF:       db 10                ; term count (c[9]..c[0]) -- E(r)=(exp(r)-1)/r, |r|<=ln10/16+pad
                 ; c[9]
@@ -313,7 +313,7 @@ LOG_BP:         ; [j] = round14(10^((2j-1)/16)), j=1..8 (j-scan breakpoints)
                 dw 1              ; dexp  (value = d0.d1.. x 10^(dexp-1))
                 db 8, 6, 5, 9, 6, 4, 3, 2, 3, 3, 6, 0, 0, 7, 0   ; dig[0..13], guard=0
 
-; ---- math pack slice 2d: SIN + COS (docs/spec-basic-mathpack-slice2.md §14) ----
+; ---- math pack slice 2d: SIN + COS (docs/archive/spec-basic-mathpack-slice2.md §14) ----
 SIN_COEF_DEG    equ 6
 SIN_COEF:       db 7                ; term count (c[6]..c[0]) -- S(u)=sin(sqrt u)/sqrt u, sin(r)=r*S(r^2)
                 ; c[6]

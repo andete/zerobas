@@ -5225,7 +5225,7 @@ better guess.
 
 Behaviour UNCHANGED; this row is a characterization correction plus five gate
 rows. `sub/fp_exp.asm`'s `fexp_underflow` note and
-[`docs/spec-basic-mathpack-slice2.md`](../docs/spec-basic-mathpack-slice2.md)
+[`docs/archive/spec-basic-mathpack-slice2.md`](../docs/archive/spec-basic-mathpack-slice2.md)
 §12.9 both said *"both references throw `Overflow` instead"* of underflowing to
 0. Swept on the VG-8020 and the CF-3300, all edges bracketed to <0.02 in `x`:
 
@@ -5274,7 +5274,7 @@ only come from step 3's underflow tail, so `fp_exp` ran and negated an `n8` of
 *"`10^-500` would not diverge"*, reasoned from the band. `10^-100`/`-200`/`-500`
 raise `Overflow` on **all three** — an integer `y` takes §13.1's integer path and
 never reaches EXP. Only a fractional `y` can witness this band.
-[`docs/spec-basic-mathpack-slice2.md`](../docs/spec-basic-mathpack-slice2.md) §12.9.
+[`docs/archive/spec-basic-mathpack-slice2.md`](../docs/archive/spec-basic-mathpack-slice2.md) §12.9.
 
 ## D-FSPECCHAR (2026-09-05) — the 8.3 filespec character domain, swept and enforced
 

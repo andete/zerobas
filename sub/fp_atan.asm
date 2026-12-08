@@ -2,7 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; =============================================================================
-; fp_atan -- ATN(x) primitive (docs/spec-basic-mathpack-slice2.md §11).
+; fp_atan -- ATN(x) primitive. Current design: docs/mathpack.md §3; the bare §
+; numbers below are docs/archive/spec-basic-mathpack-slice2.md's (§11).
 ; Two-stage argument reduction (|x|>1 -> 1/x; a>2-sqrt(3) -> the tan-half-angle
 ; substitution) and one degree-8 minimax polynomial in g=a^2. The fit is an
 ; own decimal Remez fit (tools/gen_math_coeffs.py), cross-checked against
@@ -39,7 +40,7 @@
 ;      r:=a*P.
 ;   5. if MATH_BREAK, r:=r+PI_6; if MATH_RECIP, r:=PI_2-r; apply s; pack FAC.
 ;
-; RAM (docs/spec-basic-mathpack-slice2.md §11.6): reuses the SQR scratch cells
+; RAM (docs/archive/spec-basic-mathpack-slice2.md §11.6): reuses the SQR scratch cells
 ; through the MATH_*/HORNER_* aliases (basic/sysvars.inc); SQR and ATN never
 ; run concurrently. MATH_A (=SQRT_Y) holds the reduced argument "a" for the
 ; whole routine; fp_poly_horner never touches it. MATH_T (=SQRT_X) is the

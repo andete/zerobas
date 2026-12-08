@@ -1,19 +1,20 @@
-<!-- Provenance: own-design spec over our own decimal float core + the ratified sub-ROM page-1 tenant ABI ([[subrom-arc]], spec-basic-subrom-mathpack.md). Per-function behaviour is characterized black-box from the Philips VG-8020 oracle (PRINT output only) and coefficient sets are OWN decimal-minimax derivations or published approximation tables (Cody & Waite, Hart, Abramowitz & Stegun) — NEVER MSX ROM disassembly (see PROVENANCE.md, [[no-reference-rom-disasm]]). -->
+<!-- Provenance: own-design spec over our own decimal float core + the ratified sub-ROM page-1 tenant ABI (spec-basic-subrom-mathpack.md). Per-function behaviour is characterized black-box from the Philips VG-8020 oracle (PRINT output only) and coefficient sets are OWN decimal-minimax derivations or published approximation tables (Cody & Waite, Hart, Abramowitz & Stegun) — NEVER MSX ROM disassembly (see PROVENANCE.md). -->
 # Spec — BASIC math pack **slice 2: transcendentals** (DRAFT, awaiting sign-off)
+
+> Archived: the history of how the pack was built. The current design is [docs/mathpack.md](../mathpack.md).
 
 **Status: 🟢 SCOPE + APPROACH SIGNED OFF 2026-07-13** (§8 forks resolved by user: the
 **documented-deviation** accuracy framework and **ATN-first** slicing are ratified; the
-per-sub-slice *implementation* contract still gets written + reviewed before its own code,
-per [[spec-before-implementation]]). Slice 1 concluded (1a `ABS/SGN/INT/FIX/CINT/CSNG/CDBL`,
+per-sub-slice *implementation* contract still gets written + reviewed before its own code). Slice 1 concluded (1a `ABS/SGN/INT/FIX/CINT/CSNG/CDBL`,
 1b `SQR`, + the `SQR` sub-ROM page-1 tenant migration — all green, `make math-acceptance`
 199/0). This spec opens **slice 2**: the transcendental functions `SIN COS TAN ATN EXP
 LOG`, the `^` operator, and `RND`. It is grounded in a **black-box characterization
-campaign** (§1, run this session, the same method [spec-basic-math-pack.md](spec-basic-math-pack.md)
+campaign** (§1, run this session, the same method [spec-basic-math-pack.md](../spec-basic-math-pack.md)
 §5.1 used for `SQR`/`^`).
 
-Builds on the float core ([spec-basic-float-core.md](spec-basic-float-core.md), F1+F2+F3
+Builds on the float core ([spec-basic-float-core.md](../spec-basic-float-core.md), F1+F2+F3
 concluded) and the **proven** sub-ROM page-1 tenant mechanism
-([spec-basic-subrom-mathpack.md](spec-basic-subrom-mathpack.md) — `fp_sqrt` is the first
+([spec-basic-subrom-mathpack.md](../spec-basic-subrom-mathpack.md) — `fp_sqrt` is the first
 tenant; resident-ABI import + `check_tenant_closure.py` closure gate already exist).
 
 ---
@@ -94,7 +95,7 @@ characterization makes it **more clear-cut**, not less:
 
 - **Bit-exact reference-identity is not clean-room achievable.** Reproducing the oracle's
   exact last digits requires its **polynomial coefficients + evaluation order + reduction
-  constants**, which exist only in the ROM code → barred by [[no-reference-rom-disasm]].
+  constants**, which exist only in the ROM code → barred by the clean-room rule.
   (§1.1's up-to-20-ulp / near-zero-catastrophic errors are properties of *specific hidden
   coefficients*, not of any clean model we could fit from 14-digit PRINT output.)
 - **Matching the error envelope is both impossible and undesirable** — we cannot hit a
@@ -123,7 +124,7 @@ never LESS accurate than the reference on any input.**
 > catalogues the per-input deviations. The other five functions (references 4–20+ ulp off)
 > keep the strict invariant trivially at 14 digits.
 
-**Compatibility note (honest, per [[bug-for-bug-compat-over-accuracy]]):** the principle is
+**Compatibility note (honest):** the principle is
 "bug-for-bug where **clean-room-achievable**." For transcendentals it is provably *not*
 achievable, so accuracy wins by necessity. A program doing `IF SIN(x)=k` could branch
 differently — but (a) the pack is game-loader-scoped (loaders use these for
@@ -186,7 +187,7 @@ Dependency graph: `SIN`→`COS`(=shift)→`TAN`(=quotient); `EXP`,`LOG` independ
 
 | Sub-slice | Functions | Why here |
 |---|---|---|
-| **2a** | **`ATN`** | Lowest risk: self-contained, already ~correctly-rounded (§1.1), simplest reduction (`atan(1/x)` + halving). **First page-1 transcendental tenant** — proves the polynomial-eval + reduction + coeff-table + tenant machinery against the easiest function (the [[harness-first-investigation-mo]] "reproduce a known result first"). |
+| **2a** | **`ATN`** | Lowest risk: self-contained, already ~correctly-rounded (§1.1), simplest reduction (`atan(1/x)` + halving). **First page-1 transcendental tenant** — proves the polynomial-eval + reduction + coeff-table + tenant machinery against the easiest function (the "reproduce a known result first"). |
 | **2b** | **`EXP` + `LOG`** | Foundational independent pair; each = one reduction (`EXP` mod ln2 · `LOG` mantissa/exponent split) + one minimax poly. Unlocks `^`. |
 | **2c** | **`^`** | Integer exponent = exact repeated-multiply (**algebraic**, no approximation); fractional = `EXP(y·LOG(x))` (reuses 2b). Precedence `$F5` above unary minus (`-2^2`=−4). |
 | **2d** | **`SIN` + `COS` + `TAN`** | The trig cluster, highest reduction risk (quadrant reduction to [−π/4,π/4]): one `SIN` kernel, `COS`=`SIN(x+π/2)`, `TAN`=`SIN/COS` (§1.2). Landed together since they share the kernel. |
@@ -247,14 +248,14 @@ and function-of-`PEEK`.
 1. **§2 accuracy position** → ✅ **Documented deviation.** Own faithfully/correctly-rounded
    functions; gate vs mathematical truth (`Decimal`); pin near-tie floor cases; assert
    **"never less accurate than the reference"**; document the envelope. The `SQR` §10.3.1
-   framework. **NOT reference-identical** — bit-exact is barred ([[no-reference-rom-disasm]]).
+   framework. **NOT reference-identical** — bit-exact is barred (clean-room rule).
 2. **§5 slicing + order** → ✅ **ATN-first.** Sub-slices 2a `ATN` → 2b `EXP`+`LOG` → 2c `^`
    → 2d `SIN`+`COS`+`TAN` → 2e `RND`. One sub-slice per session (dev workflow).
 3. **§4 coefficient provenance** → ✅ (default accepted) own decimal-minimax via a committed
    `gen_math_coeffs.py`, cross-checked vs Cody & Waite / Hart / A&S, never the ROM.
 4. **`RND` (2e)** → ✅ distinct sub-slice, sequenced last (black-box LCG-fit campaign).
 5. **Model split** → ✅ characterization Fable-solo (done); implementation = Sonnet on the
-   signed sub-slice contract, Fable review after ([[opus-vs-sonnet-model-split]]).
+   signed sub-slice contract, Fable review after.
 6. **Deferred `unclosed-paren` residue** (math-pack §9.5 F3) → ✅ stays evaluator-wide-deferred,
    not fixed in slice 2.
 
@@ -277,11 +278,11 @@ on this contract, Fable review after.
   `fp_sqrt`); main-ROM stub `evmc_atn` (repack-only, `IF ROM_BASE < $4000`). Lean 16 KB
   `basic.rom` **byte-identical**.
 - **Token:** `ATN` = `$FF $8E` (§1.4, captured). Add `ATN_TOKEN equ $8E` to
-  [basic/sysvars.inc](../basic/sysvars.inc) (repack block, beside `SQR_TOKEN`) + a crunch
-  entry to [basic/kwtable.inc](../basic/kwtable.inc) (repack-only, the "math pack slice 2a"
+  [basic/sysvars.inc](../../basic/sysvars.inc) (repack block, beside `SQR_TOKEN`) + a crunch
+  entry to [basic/kwtable.inc](../../basic/kwtable.inc) (repack-only, the "math pack slice 2a"
   block). Gate confirms the byte vs the real crunch.
 - **Tenant index:** `SUBROM_IDX_ATN equ 2` (append after `SUBROM_IDX_SQR`=1; never renumber).
-  Append `jp fp_atan` at index 2 of `sub_p1_table` ([sub/sub.asm](../sub/sub.asm)).
+  Append `jp fp_atan` at index 2 of `sub_p1_table` ([sub/sub.asm](../../sub/sub.asm)).
 
 ### 11.2 Algorithm — Cody-Waite ATAN (decimal, OWN minimax), NOT halving+series
 
@@ -345,15 +346,15 @@ operand — never the raw post-op ARGA guard bytes.
 
 `fp_atan`'s direct resident callees: `fp_add · fp_sub · fp_mul · fp_div · fp_cmp ·
 dig15_iszero · widen_fac_to · widen_uint_to · arga_pack_fac` — **all already in**
-[sub/basic-resident-abi.inc](../sub/basic-resident-abi.inc) (the SQR import set). No new
+[sub/basic-resident-abi.inc](../../sub/basic-resident-abi.inc) (the SQR import set). No new
 page-0 relocation needed. `fp_poly_horner` + the constants are tenant-local (page-1).
 `check_tenant_closure.py` re-audits the full transitive closure automatically and must stay
 green (the `cmp16_bits`/`div10` escape class is already fenced).
 
 ### 11.5 `evmc_atn` (main-ROM stub) — mirror `evmc_sqr` minus the domain check
 
-Add the `ATN_TOKEN` selector to `ev_ff_mathconv` ([basic/expr.asm `ev_ff_mathconv`](../basic/expr.asm)).
-`evmc_atn` = `evmc_sqr` ([expr.asm `evmc_sqr`](../basic/expr.asm)) **without** the
+Add the `ATN_TOKEN` selector to `ev_ff_mathconv` ([basic/expr.asm `ev_ff_mathconv`](../../basic/expr.asm)).
+`evmc_atn` = `evmc_sqr` ([expr.asm `evmc_sqr`](../../basic/expr.asm)) **without** the
 `ARGA+FPNUM_SIGN` domain branch (atan is total): `ev_mc_arg` → `widen_rhs_operand` (ARGA) →
 `push ix` → `ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_ATN` → `call subrom_call` → `pop ix`
 → `jp c,subrom_absent_error` → `ld a,8 / ld (FACTYP),a` → `jp flt_to_int16` (DE := int16,
@@ -468,7 +469,7 @@ regenerated `.inc` is byte-identical.
 **Status: 🟢 CONTRACT 2026-07-13** — the ratified §5/§8 slicing's second cut. Written
 against the live code (fp_atan.asm as the tenant template, expr.asm `evmc_sqr`/`evmc_atn`,
 sub.asm `sub_p1_table`, basic-resident-abi.inc) and — the §11.10 lesson applied *forward* —
-against a **pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../tools/sim_math_chain.py),
+against a **pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../../tools/sim_math_chain.py),
 committed 4e1a2a6): the fits AND the full op-chain accuracy were measured BEFORE this
 contract was finalized. Implementation = Sonnet on this contract, Fable review after.
 
@@ -496,8 +497,8 @@ overwhelming (see table).*
 
 ### 12.2 Home + tokens + dispatch
 
-- **Homes:** bodies `fp_exp` ([sub/fp_exp.asm](../sub/fp_exp.asm)) + `fp_log`
-  ([sub/fp_log.asm](../sub/fp_log.asm)), page-1 tenants after `fp_atan`, both REUSING
+- **Homes:** bodies `fp_exp` ([sub/fp_exp.asm](../../sub/fp_exp.asm)) + `fp_log`
+  ([sub/fp_log.asm](../../sub/fp_log.asm)), page-1 tenants after `fp_atan`, both REUSING
   `fp_poly_horner` + `fat_copy18` (same assembly unit — direct call). Main-ROM stubs
   `evmc_exp`/`evmc_log` (repack-only, `IF ROM_BASE < $4000`). Lean 16 KB `basic.rom`
   **byte-identical**.
@@ -994,8 +995,8 @@ Same §12.8 list: `math-acceptance` extended + green; `sim_math_chain.py`
 green; `subrom-closure-check` (fp_pow's closure ⊆ existing); lean basic.rom
 **byte-identical**; sub.rom fits (fp_pow ≈ 250–350 B page-1 island, ~13 KB
 free); `unit-test`, float/string/input-acceptance, reloc, kwtable
-single-copy; IPS rebuild + reinstall before machine probes
-([[ips-rebuild-after-basic-change]]). Fable review after implementation
+single-copy; IPS rebuild + reinstall before machine probes.
+Fable review after implementation
 (§8.5 model split).
 
 ### 13.8 Implementation outcome (2026-07-14) — SHIPPED
@@ -1062,7 +1063,7 @@ COS=SIN(x+π/2), §1.2), then 2e RND (LCG capture campaign).
 > Joost ruled to adopt the VG-8020's own reduction once it was shown to be
 > black-box: turns t = round14(|x|·round14(1/2π)); SIN = sin(2π·frac t) with
 > x's sign; COS = sin(2π·frac round14(0.25 − t)); TAN = SIN/COS, a COS of exactly
-> 0 being Overflow. The model ([`tanbig_model.py`](../scratchpad/tanbig_model.py))
+> 0 being Overflow. The model ([`tanbig_model.py`](../../scratchpad/tanbig_model.py))
 > fits all 19 measured rows. The Cody-Waite split, the 1.57E14 floor and the
 > accuracy envelope below describe the first build, not the shipped one; the
 > polynomials (§14.3) are unchanged. `sub/fp_sin.asm`'s header has the shipped
@@ -1072,7 +1073,7 @@ COS=SIN(x+π/2), §1.2), then 2e RND (LCG capture campaign).
 trig cluster. Written against the live code (fp_exp.asm as the reduction template,
 fp_pow.asm for the tenant-to-tenant / stashing precedent, expr.asm `evmc_atn` for the
 no-domain-check stub, sub.asm `sub_p1_table`) and — the §12/§13 process — against a
-**pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../tools/sim_math_chain.py),
+**pre-proven 14-digit chain simulation** ([tools/sim_math_chain.py](../../tools/sim_math_chain.py),
 committed 24cb6f2): the fits AND the full reduce+poly chain accuracy were measured
 BEFORE this contract was finalized. Implementation = Sonnet on this contract, Fable
 review after (§8.5 split).
@@ -1141,7 +1142,7 @@ precondition at generation time):
 
 ### 14.4 Home + tokens + dispatch
 
-- **Home:** one body file [sub/fp_sin.asm](../sub/fp_sin.asm) holding the **shared
+- **Home:** one body file [sub/fp_sin.asm](../../sub/fp_sin.asm) holding the **shared
   `sincos_kernel`** plus three thin tenant entries `fp_sin`/`fp_cos`/`fp_tan`, page-1
   tenants after `fp_pow`. REUSES `fp_poly_horner` + `fat_copy18` directly (same assembly
   unit; sub.asm includes fp_atan.asm…fp_pow.asm before this file). Main-ROM stubs
@@ -1259,7 +1260,7 @@ resident surface ⊆ the existing set: fp_add/sub/mul/div/cmp, dig15_iszero, wid
 uint_to, arga_pack_fac, fp_poly_horner — **NO new page-0 relocation**); `subrom-acceptance`/
 `subrom-inttest` green (indices 6/7/8); **lean basic.rom byte-identical**; sub.rom fits +
 boots; `unit-test`, `float/string/input-acceptance`, reloc, kwtable single-copy green.
-IPS rebuild + reinstall before machine probes ([[ips-rebuild-after-basic-change]]).
+IPS rebuild + reinstall before machine probes.
 **Fable review of the whole slice** (standing float-pack lesson), including a per-input
 sim-vs-hardware differential over the gate batteries.
 
@@ -1472,7 +1473,7 @@ caught **immediately** by the differential gate (the sequence diverges on step 1
 
 ### 15.7 Implementation outcome — SHIPPED (commit d68426a)
 
-Implemented per §15 (Sonnet on the signed contract, [[opus-vs-sonnet-model-split]]).
+Implemented per §15 (Sonnet on the signed contract).
 `sub/fp_rnd.asm` (9th page-1 tenant) + `evmc_rnd` + `clear_vars` reset + `RND_SEED` in the
 trampoline tail slack (build-ASSERT-guarded) + the `check_rnd` reference-identity
 differential (15 stateful specs). All gates green: **math-acceptance ALL PASS** (RND 15/15

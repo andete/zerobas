@@ -276,5 +276,9 @@
         basic_probe_graphics (ARY_CUR and GFX_OP are separate cells), basic_probe_sysvarsweep (the honoured rows),
         kwsweep_rows_6 (the console form is str_inputd), basic_probe_arrays and basic/arrays.asm, missing.asm,
         cload.asm (every error string is now capitalised; FPERR 3 and 8 print the one "Illegal function call").
-        Comment lines shrink 10-30% per probe now; next probes by count: clearpool, disk_bdos_acceptance,
-        error_trap, kwsweep_rows_5, lptverb, kwtime.
+        Then clearpool, disk_bdos_acceptance, error_trap, kwsweep_rows_5, lptverb and kwtime (clearpool no longer
+        says the array-element store swallows a full pool; error_trap's message-case notes match the ROM).
+      ⏸️ 2026-12-08: the sweep's big files are done -- every .asm/.inc outside probes has had a pass, and the
+        biggest tools, tests and probes. The rest (about 350 Python files, 1,500 ID/date/emoji comment lines, ~4
+        each) shrinks 10-20% a file: that tail goes back to the gradual rule (a file touched for another reason is
+        brought in line). Count with a grep for `D-[A-Z0-9]{3,}`, dates and emoji in `#` lines.

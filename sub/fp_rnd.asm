@@ -2,7 +2,8 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; =============================================================================
-; fp_rnd -- RND(x) (docs/spec-basic-mathpack-slice2.md §15).
+; fp_rnd -- RND(x). Current design: docs/mathpack.md §7; the bare § numbers
+; below are docs/archive/spec-basic-mathpack-slice2.md's (§15).
 ; RND is a pseudo-random generator whose contract is sequence
 ; reproducibility, so the target is bit-for-bit identity with the reference
 ; (a program that reseeds with RND(-k) must read the same numbers), not a
@@ -38,9 +39,8 @@
 ; only (sub/basic-resident-abi.inc).
 ;
 ; RAM (§15.3/§15.4). RND_SEED (basic/sysvars.inc) is the only persistent
-; cell: the state must survive arbitrary statements between calls. It lives
-; in the unused tail of the SUB_INT_RAM trampoline reservation, guarded by a
-; build-time ASSERT in basic/subromcall.asm. RND_STATE/RND_LE/RND_ACCLE/
+; cell: the state must survive arbitrary statements between calls. It is
+; RNDX+1 ($F858..$F85E), inside the published RNDX cell. RND_STATE/RND_LE/RND_ACCLE/
 ; RND_I/RND_J/RND_IJ/RND_AJ/RND_CARRY/RND_K are transient aliases over dead
 ; scratch (MATH_A/MATH_T/MULPROD); nothing here calls a resident fp op that
 ; could recurse into it.

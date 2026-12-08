@@ -134,7 +134,7 @@ before). The rules predict in two ways, so no rule replays the reference's own o
 (R-RND-NEXT, -REPEAT, -SEED ...: from the state the PREVIOUS record read), and **whole sequences** (R-RND-CHAIN:
 from the start-up constant and the arguments alone, reading no measured state). The three constants -- A =
 21132486540519, C = 14389820420821, S0 = 40649651372358 -- were recovered black-box in July 2026 from 19 values
-([spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §15.1); here they predict 573 measured steps,
+([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §15.1); here they predict 573 measured steps,
 and changing the last digit of any one of them makes its rule false (controls, below).
 
 **Evidence.** One probe, [`probes/basic/spec/krnd.py`](../../probes/basic/spec/krnd.py) (on the shared RAM-record
@@ -289,7 +289,7 @@ of its own.
   consecutive values, restarts and edge cases on the VG-8020 was enough to
   pin down the formula and its three constants exactly; zerobas reproduces
   every captured value, and the tests compare whole sequences digit for digit
-  ([spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §15).
+  ([mathpack.md](../mathpack.md) §7).
 - **A malformed call changed the sequence** (fixed 2026-07-14, D-F2-4).
   `RND(1.5,2)` stepped the sequence and `RND(-1.5` (missing `)`) restarted it,
   so every later number was different — where the VG-8020 stops with

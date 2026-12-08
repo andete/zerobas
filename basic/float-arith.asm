@@ -1742,7 +1742,7 @@ combine_div_float:
 ; =============================================================================
 ; combine_pow -- ev_pw's `^` site
 ; =============================================================================
-; Always float (like combine_div_float; docs/spec-basic-mathpack-slice2.md §13.4). Every
+; Always float (like combine_div_float; docs/mathpack.md §5). Every
 ; disposition/classification
 ; decision is made here, never in the tenant: `A` is not preserved across
 ; CALSLT, so a domain/error status byte can't ride back from fp_pow in a

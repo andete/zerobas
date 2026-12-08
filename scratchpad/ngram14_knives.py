@@ -14,7 +14,7 @@ r"""D-NGRAM14 / D-EXPNEG — arms for the shared tail and for the underflow alia
 `penderr_set` out of `fexp_overflow` to witness D-EXPNEG's underflow fold, and
 it scored EXACTLY -- three rows, the right three. D-EXPNEG was then reverted in
 full: the deviation it "fixed" is deliberate and adjudicated
-(docs/spec-basic-mathpack-slice2.md §12.9), and `math-acceptance` encodes that
+(docs/archive/spec-basic-mathpack-slice2.md §12.9), and `math-acceptance` encodes that
 decision. An arm for a change that no longer ships is not an arm, so it was
 deleted rather than left to pass against nothing.
 """
@@ -86,7 +86,7 @@ def main():
     # 🔴 THIS ARM ONCE ASSERTED A FIX THAT WAS REVERTED. D-EXPNEG folded
     # `fexp_underflow` into `fexp_overflow` to match the references, and
     # `math-acceptance` refused it -- the divergence is DELIBERATE
-    # (docs/spec-basic-mathpack-slice2.md §12.9). What the arm guards now is
+    # (docs/archive/spec-basic-mathpack-slice2.md §12.9). What the arm guards now is
     # that the silent underflow tail is still THERE, which is the shipped
     # behaviour, and that its two callers still reach it.
     src = open(FEXP).read()

@@ -244,7 +244,7 @@ The one rung not yet proven is **RAM usage**: `TAN` uses the same amount of free
 - Sub-ROM: `fp_tan` in [sub/fp_sin.asm](../../sub/fp_sin.asm) divides the sine
   by the cosine, each from its own run of the shared `sn_kernel`.
 - The design notes are in
-  [spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §14.
+  [mathpack.md](../mathpack.md) §6.
 
 ## Related concepts
 

@@ -349,7 +349,7 @@ tk_op_emit:
                 inc     hl
                 jp      tk_loop
 ; The operator chars, then their tokens in the same order (tk_notkw's cpir).
-; docs/spec-basic-mathpack-slice2.md §13.3: '^' -> POW_TOKEN.
+; docs/mathpack.md §2: '^' -> POW_TOKEN.
 tk_optab:
                 db      '=','+','-','*','<','>','/','\','^'
                 db      EQ_TOKEN,PLUS_TOKEN,MINUS_TOKEN,STAR_TOKEN,LT_TOKEN

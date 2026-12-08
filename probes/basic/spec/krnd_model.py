@@ -4,7 +4,7 @@
 """The model and the rules of docs/keywords/RND.md, over probes/basic/spec/krnd.py's cases (D-KWSPEC).
 
 THE GENERATOR, stated on the bytes (every constant below is the reference's, recovered black-box in 2026-07 --
-docs/spec-basic-mathpack-slice2.md §15.1 -- and here re-checked against every step krnd measured):
+docs/archive/spec-basic-mathpack-slice2.md §15.1 -- and here re-checked against every step krnd measured):
   state   S, a 14-digit decimal number 0 <= S < 10^14, held in RNDX ($F857..$F85E) as 00 followed by S's 14 digits
           in packed BCD (two a byte, the most significant first; leading zeros kept)
   next    S' = (A * S + C) mod 10^14,   A = 21132486540519,  C = 14389820420821

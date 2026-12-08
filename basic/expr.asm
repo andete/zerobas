@@ -1869,7 +1869,7 @@ evmc_dispatch:
                                             ; FACTYP=8 and DE := flt_to_int16(FAC)
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
-; Evidence: docs/spec-basic-mathpack-slice2.md §12.6.
+; Evidence: docs/mathpack.md §2.
 ; Same shape as evmc_sqr, with the domain check widened to x>0: the sign test
 ; catches x<0 (sign first, so -0.0 errors too) and a separate arga_dig_iszero test
 ; catches +0.0, whose sign is 0. Both go to evmc_sqr_err. Dispatches to fp_log via
@@ -1890,7 +1890,7 @@ evmc_log:
 evmc_log_err    equ     evmc_sqr_err
 
 ; --- evmc_exp: EXP(x) -> e^x, double ---
-; Evidence: docs/spec-basic-mathpack-slice2.md §12.6.
+; Evidence: docs/mathpack.md §2.
 ; EXP is total, but the tenant's table reduction needs |x|<1000, so a coarse
 ; magnitude test stands in for a domain error. ARGA+FPNUM_DEXP is read as a signed
 ; byte (a canonical dexp fits -64..63, so the high byte is pure sign extension);
@@ -1909,7 +1909,7 @@ evmc_exp:
                 ; Deliberate divergence, do not "fix": EXP(-huge) answers 0 where the
                 ; references answer Overflow, because the references' EXP(-200)
                 ; Overflow is a bug (the true answer underflows to 0). See
-                ; docs/spec-basic-mathpack-slice2.md §12.9; math-acceptance asserts
+                ; docs/mathpack.md §4; math-acceptance asserts
                 ; exp(-1000) is 0.
                 ; (docs/spec-basic-ngram14.md §7 confirms §12.9 at five more arguments.)
                 ; Evidence: scratchpad/ngram14_probe.py.
@@ -1959,7 +1959,7 @@ evmc_exp_overflow:                          ; EXP(huge): raise at once
 fpr_raise:                                  ; A = 1 on every path here
                 jp      raise_now           ; Overflow, now (FPERR already 1: it stays)
 
-; Evidence: docs/spec-basic-mathpack-slice2.md §6/§11.5/§14.1/§14.7/§15.4 (total over all x).
+; Evidence: docs/mathpack.md §2 (total over all x).
 ; ATN / SIN / COS / TAN / RND have no stubs of their own: they are table-driven
 ; (evmc_total_scan). All five are total over all x and compute-only, so the one
 ; evmc_dispatch does the FACTYP:=8 and flt_to_int16 refresh for them.

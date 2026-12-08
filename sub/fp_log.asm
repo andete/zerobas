@@ -2,8 +2,9 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; =============================================================================
-; fp_log -- LOG(x) (natural logarithm) primitive
-; (docs/spec-basic-mathpack-slice2.md §12.5). Split plus breakpoint-table
+; fp_log -- LOG(x) (natural logarithm) primitive. Current design:
+; docs/mathpack.md §4; the bare § numbers below are
+; docs/archive/spec-basic-mathpack-slice2.md's (§12.5). Split plus breakpoint-table
 ; reduction: x = m*10^e' with m in [1,10) (e'=dexp-1, exact). An 8-way
 ; ascending breakpoint scan (LOG_BP[1..8]) picks the nearest tabulated
 ; K-hat[j]=round14(10^(j/8)) so that s=(m-K-hat)/(m+K-hat) is small

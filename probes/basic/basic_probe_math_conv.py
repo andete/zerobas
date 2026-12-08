@@ -92,7 +92,7 @@ def truth_sqrt14(x) -> "decimal.Decimal":
         return root.quantize(quantum)
 
 
-# --- ATN truth oracle (math pack slice 2a, docs/spec-basic-mathpack-slice2.md
+# --- ATN truth oracle (math pack slice 2a, docs/archive/spec-basic-mathpack-slice2.md
 # §11.7): the SAME "the oracle is mathematical truth, not the reference"
 # framework as SQR's truth_sqrt14 above. Python's `decimal` has no native
 # atan, so this is our OWN independent-precision (50+ working digits, far
@@ -139,7 +139,7 @@ def _atan_dec(x: "decimal.Decimal", prec: int = 50) -> "decimal.Decimal":
 
 def truth_atan14(x) -> "decimal.Decimal":
     """Host-computed, correctly-rounded 14-significant-digit atan(x)
-    (docs/spec-basic-mathpack-slice2.md §11.7: mathematical truth, not the
+    (docs/archive/spec-basic-mathpack-slice2.md §11.7: mathematical truth, not the
     reference ROM -- same framework as SQR's truth_sqrt14)."""
     x = D(x)
     if x == 0:
@@ -540,7 +540,7 @@ def check_pow_token(machine: str) -> bool:
 
 
 # =============================================================================
-# RND (math pack slice 2e, docs/spec-basic-mathpack-slice2.md §15) -----------
+# RND (math pack slice 2e, docs/archive/spec-basic-mathpack-slice2.md §15) -----------
 # =============================================================================
 # RND is categorically different from every other function in this probe: its
 # whole contract IS sequence reproducibility (§15/§15.5), so the assertion is
@@ -1103,7 +1103,7 @@ _MATH_FACTYP_LEAK_ULP = 6
 EXPRS = EXPRS + ["log(0)", "log(-1)", "exp(146)", "exp(200)", "exp(1000)"]
 
 # =============================================================================
-# POW (`^`) battery (math pack slice 2c, docs/spec-basic-mathpack-slice2.md
+# POW (`^`) battery (math pack slice 2c, docs/archive/spec-basic-mathpack-slice2.md
 # §13.6). Four row kinds, matching §13.2's OWN precisely-scoped claim:
 #   * grammar (differential, exact-match reference-identical) -- the §13.1
 #     precedence pins, EXCEPT "-2^.5" (see the CONTRACT FINDING below).

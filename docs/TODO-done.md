@@ -4851,7 +4851,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       page-1 sub-ROM tenant); `ABS`/`SGN`/`INT`/`SQR`/`FIX`/`CINT`/`CSNG`/`CDBL`
       shipped with the float pack. Standing gate `make math-acceptance`. Specs
       [`docs/spec-basic-math-pack.md`](docs/spec-basic-math-pack.md) +
-      [`docs/spec-basic-mathpack-slice2.md`](docs/spec-basic-mathpack-slice2.md).
+      [`docs/archive/spec-basic-mathpack-slice2.md`](docs/archive/spec-basic-mathpack-slice2.md).
 - [~] **I/O** — mostly shipped. ✅ console `INPUT` + `LINE INPUT` (DONE 2026-07-11,
       see the slice log above); ✅ `PRINT USING`; ✅ `GET`/`PUT`/`EOF`/`LOF` file I/O
       (Phase 2, random-access + sequential); ✅ `INPUT$(n,#f)` channel form; ✅ full
@@ -35079,7 +35079,7 @@ the phase narrative above still have somewhere to land.
       unread reference row. Knife (HEAD's fp_sin.asm + math-coeffs.inc): 14/15 RED, ctrl stays
       ([`tanbig_knife.out`](scratchpad/tanbig_knife.out)). tests/test_fpdiv_fast.py no longer
       compares SIN/COS/TAN against the pre-D-DIVPACK image (changed on purpose). Docs: SIN.md,
-      COS.md, TAN.md, concepts/numbers.md, spec-basic-mathpack-slice2.md §14 (superseded note).
+      COS.md, TAN.md, concepts/numbers.md, archive/spec-basic-mathpack-slice2.md §14 (superseded note).
       Residual, TIER 6, not filed as work: the last 1-2 digits are the polynomial's.
       🔴 **AND THE DAILY `math-acceptance` WENT RED A DAY LATER (2026-11-05)** -- it is a sweep
       suite, not in FULL, so this slice's FULL never ran it. 55 rows: every SIN / COS / TAN row

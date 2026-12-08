@@ -176,7 +176,7 @@ type and bytes on both machines, or the loader refuses the run.
   (error 6) and zerobas returns 0 -- the reference's own answer just either side of its band. (zerobas's 0 there
   carries digit bytes, the next bullet's.) An attempt to copy the
   reference's error (D-EXPNEG, 2026-08-31) went against the recorded decision, turned the tests red and was reverted
-  in full; reopening it is Joost's call ([spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §12.9,
+  in full; reopening it is Joost's call ([archive/spec-basic-mathpack-slice2.md](../archive/spec-basic-mathpack-slice2.md) §12.9,
   [the standing item](../../todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md)).
 - **The zeros' bytes** ([D-TRANSZERO](../../todo/open/D-TRANSZERO.md)): from 1E-65 to 1E-64 (rule R-EXP-TINY, 9 cases)
   the reference returns exponent 0 with e^x's digits, zerobas 8 zero bytes; below 1E-129 (rule R-EXP-FLUSH, 18 cases)
@@ -247,7 +247,7 @@ The one rung not yet proven is **RAM usage**: `EXP` uses the same amount of free
 - Sub-ROM: `fp_exp` in [sub/fp_exp.asm](../../sub/fp_exp.asm) does the
   calculation with this project's own polynomial, never the reference's.
 - The design notes are in
-  [spec-basic-mathpack-slice2.md](../spec-basic-mathpack-slice2.md) §12.
+  [mathpack.md](../mathpack.md) §4.
 
 ## Related concepts
 
