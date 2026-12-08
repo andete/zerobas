@@ -1,15 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX1 -- docs/bios/FETCHC.md, STOREC.md, SETATR.md, GTASPC.md, MAPXYC.md round 5 (2026-11-18; round 1 had cases 0-31, round 2 0-42 with one CLOC / CMASK / GRPCGP / MLTCGP preset,
-; round 3 0-58, round 4 0-65): the graphics calls
-; that move values between the registers and the work area. Per case (the table `cases` at the end: op, A, F,
-; interrupts, SCRMOD, BC, DE, HL, CLOC, CMASK, GRPCGP, MLTCGP) the probe sets, BY HAND: CLOC ($F92A), CMASK ($F92C)
-; := the case's ($5A5A / $A5 in cases 0-42), ATRBYT ($F3F2)
-; := $77, ASPCT1 / ASPCT2 ($F40B / $F40D) := $1234 / $5678 (or $0100 / $00C0 in GTASPC's second case), GRPCGP ($F3CB)
-; and MLTCGP ($F3D5) := the case's ($2000 / $1000 in cases 0-42), SCRMOD ($FCAF) := the case's; then IX $4321, IY $8765 (XOR $FF when bit 2 of the
-; case number is set), A, F, BC, DE, HL and interrupts as listed, and calls: op 0 FETCHC ($0114), 1 STOREC ($0117),
-; 2 SETATR ($011A), 3 GTASPC ($0126), 4 MAPXYC ($0111).
+; XGFX1 -- docs/bios/FETCHC.md, STOREC.md, SETATR.md, GTASPC.md, MAPXYC.md round 5 (round 1 had cases 0-31, round 2
+; 0-42 with one CLOC / CMASK / GRPCGP / MLTCGP preset, round 3 0-58, round 4 0-65): the graphics calls that move values
+; between the registers and the work area. Per case (the table `cases` at the end: op, A, F, interrupts, SCRMOD, BC, DE,
+; HL, CLOC, CMASK, GRPCGP, MLTCGP) the probe sets, BY HAND: CLOC ($F92A), CMASK ($F92C) := the case's ($5A5A / $A5 in
+; cases 0-42), ATRBYT ($F3F2) := $77, ASPCT1 / ASPCT2 ($F40B / $F40D) := $1234 / $5678 (or $0100 / $00C0 in GTASPC's
+; second case), GRPCGP ($F3CB) and MLTCGP ($F3D5) := the case's ($2000 / $1000 in cases 0-42), SCRMOD ($FCAF) := the
+; case's; then IX $4321, IY $8765 (XOR $FF when bit 2 of the case number is set), A, F, BC, DE, HL and interrupts as
+; listed, and calls: op 0 FETCHC ($0114), 1 STOREC ($0117), 2 SETATR ($011A), 3 GTASPC ($0126), 4 MAPXYC ($0111).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xgfx1.asm --row both
 ; The capture: CAP+0 = $A5 when finished; per case a 28-byte record from CAP+1:
 ;   +0 A  +1 F  +2 B  +3 C  +4 D  +5 E  +6 H  +7 L  +8,9 IX  +10,11 IY  after the call  +12 interrupts after (1 on;

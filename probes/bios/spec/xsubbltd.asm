@@ -1,19 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBBLTD -- D-MSX2SPEC, docs/msx2/sub/{BLTVD,BLTDV,BLTMD,BLTDM}.md: the sub-ROM's block transfers that involve a DISK
-; FILE -- $019D BLTVD (file -> VRAM), $01A1 BLTDV (VRAM -> file), $01A5 BLTMD (file -> RAM), $01A9 BLTDM (RAM -> file)
-; -- through EXTROM with IX = the entry and HL = the block (normally $F562), on the MSX2 / MSX2+ references.
-; The program runs from H.STKE (after every ROM, the disk ROM included, has initialised; xbblk1's frame), on its own
-; stack ($8FF0), with H.ERRO hooked (RST 30h into this cartridge): an error reaching BASIC's error handler is recorded
-; (E) and the case abandoned by restoring SP -- the handbook's way for a caller outside BASIC.
+; XSUBBLTD -- docs/msx2/sub/{BLTVD,BLTDV,BLTMD,BLTDM}.md: the sub-ROM's block transfers that involve a disk file:
+; $019D BLTVD (file -> VRAM), $01A1 BLTDV (VRAM -> file), $01A5 BLTMD (file -> RAM), $01A9 BLTDM (RAM -> file),
+; through EXTROM with IX = the entry and HL = the block (normally $F562), on the MSX2 / MSX2+ references.
+; Runs from H.STKE (after every ROM, the disk ROM included, has initialised; xbblk1's frame) on its own stack ($8FF0), with H.ERRO
+; hooked (RST 30h into this cartridge): an error reaching BASIC's error handler is recorded (E) and the case is
+; abandoned by restoring SP -- the handbook's way for a caller outside BASIC.
 ; Drive A = scratchpad/xsubbltd.py's image (host-made RAWDATA.BIN, BSAVED.BIN, ARR.PIC, LONG.BIN); the files the calls
 ; write are read back from the image after the run (BIOSL_KEEP_DSK; `xsubbltd.py decode`).
 ; Per case (the generated table `cases`: entry, HL, SCRMOD, the 15-byte block, the window's preset, wx, wy, ram
-; (0 a VRAM window, 1 RAM, 2 a VRAM window read only, 3 RAM read only), raddr): R#45 := 0; CHGMOD, interrupts off; the VRAM source rectangle (8, 8) 8 x 4 := distinct bytes ($10 + row x 16 + column;
-; SCREEN 5: $12 $34 $56 $78 per row); RAM $9000-$90FF := (i x 7 + $11) & $FF; the window (6 VRAM lines x 16 bytes
-; from (wx, wy), or 96 RAM bytes from raddr := $EE) preset; the block -> $F562 (and the second block -> $9F00);
-; BC $BC0C, DE $DE0E, A $5A, F $01 (carry set); EI; the call; the engine waited for; the record.
+; (0 a VRAM window, 1 RAM, 2 a VRAM window read only, 3 RAM read only), raddr): R#45 := 0; CHGMOD, interrupts off;
+; the VRAM source rectangle (8, 8) 8 x 4 := distinct bytes ($10 + row x 16 + column; SCREEN 5: $12 $34 $56 $78 per
+; row); RAM $9000-$90FF := (i x 7 + $11) & $FF; the window (6 VRAM lines x 16 bytes from (wx, wy), or 96 RAM bytes
+; from raddr := $EE) preset; the block -> $F562 (and the second block -> $9F00); BC $BC0C, DE $DE0E, A $5A, F $01
+; (carry set); EI; the call; the engine waited for; the record.
 ; The capture (CAP = A001): +0 $A5 when finished, +1 the case count; per case a 256-byte record from +2:
 ;   +0 the case, +1 1 = H.ERRO was reached, +2 E there, +3 IFF after (read twice), +4..+15 AF BC DE HL IX IY
 ;   (little-endian words; at H.ERRO when it was reached), +16..+30 the block $F562-$F570 after, +31 S#2 as first

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBSCR -- D-MSX2SPEC, docs/msx2/sub/SDFSCR.md / SETSCR.md: the sub-ROM's SDFSCR ($0185) and SETSCR ($0189) through
+; XSUBSCR -- docs/msx2/sub/SDFSCR.md / SETSCR.md: the sub-ROM's SDFSCR ($0185) and SETSCR ($0189) through
 ; EXTROM, on the MSX2 / MSX2+ references. Run with agent_wt.py --fresh (an empty clock chip at power-on).
 ; Per case (the table `cases`): the clock chip's block 2 (and for some SETSCR cases block 3) is first written through
 ; the published WRTCLK (sub-ROM $01F9; C = $20 + register / $30 + register, A = the nibble) from the table `sets`
@@ -23,9 +23,9 @@
 ;   none), +390 0, +392 the log's 32 bytes from that offset - 8 (or from 0), +424 up to 21 work-area diffs (addr lo,
 ;   addr hi, old, new), +511 $5E (sentinel).
 ; The case flags: b0 interrupts on at the call; b1 snapshot $F380-$FFFF after the call (to $A000); b2 diff it against
-; the previous snapshot; b3 H.TIMI queues a key ('K') in KEYBUF whenever it is empty (at most 4) -- so a key wait
-; cannot hang the run, and the record says whether one was taken; b4 log every OUT to port $98 during the call
-; (@portlog, to $8000) -- every byte written to VRAM, so text shown and then erased is still seen.
+; the previous snapshot; b3 H.TIMI queues a key ('K') in KEYBUF whenever it is empty (at most 4), so a key wait
+; cannot hang the run, and the record says whether one was taken; b4 log every OUT to port $98 during the call (@portlog, to $8000), so text shown and then
+; erased is still seen.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubscr.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and work-area cells, the VDP's and the clock chip's published
@@ -603,7 +603,7 @@ t_nodiff:
                 ldir
                 ret
 
-; H.TIMI: queue 'K' when KEYBUF is empty, at most 4 times (copied to INJ)
+; H.TIMI hook: queue 'K' when KEYBUF is empty, at most 4 times (copied to INJ)
 injsrc:
                 push    af
                 push    hl

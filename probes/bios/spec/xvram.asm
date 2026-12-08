@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XVRAM -- docs/bios/RDVRM.md, WRTVRM.md, SETRD.md, SETWRT.md, FILVRM.md, LDIRMV.md, LDIRVM.md round 4
-; (2026-11-18; round 3 had a source repeating every 256 bytes; round 1 had cases 0-33, two windows and no port read after the other calls; round 2 cases 0-54, no
+; (round 3 had a source repeating every 256 bytes; round 1 had cases 0-33, two windows and no port read after the other calls; round 2 cases 0-54, no
 ; status read before the call, and a read, not a write, after the writing calls): the VRAM access calls. Per case (the table `cases` at the end: op, A, F, interrupts, HL, DE, BC,
 ; three window addresses W1 / W2 / W3, and a kind byte: bit 0 set = W1 / W2 are RAM, bit 1 set = W3 is RAM) the probe first sets, BY HAND
 ; and slowly (a VRAM access at least 38 T-states from the next):
@@ -105,7 +105,7 @@ next:
                 pop     hl
                 ld      (raf), hl
                 ld      a, i                    ; P/V := IFF2, read twice and ORed: an interrupt accepted
-                push    af                      ; DURING a read makes it read 0 (the NMOS erratum)
+                push    af                      ; during a read makes it read 0 (the NMOS erratum)
                 ld      a, i
                 di
                 push    af

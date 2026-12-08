@@ -1,15 +1,15 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVA3 -- D-MSX2SPEC, docs/msx2/main/README.md "The shared VRAM address matrix", goldfish pass 1 (2026-11-23): the
+; XVA3 -- docs/msx2/main/README.md "The shared VRAM address matrix", goldfish pass 1: the
 ; cases xva.asm left out. NSETRD ($016E), NSETWR ($0171), NRDVRM ($0174), NWRVRM ($0177) and BIGFIL ($016B, BC 1) on
 ; the MSX2 / MSX2+ references, per case (the table `cases`):
 ;   SCREEN 6 (VA-1 / VA-3 / VA-5, ACPAGE 1); SCREEN 5 ACPAGE 1 with 128 KB; ACPAGE 4 / 5 / $40 / $FF in SCREEN 5 and
 ;   4 / $40 / $80 / $FF in SCREEN 1; SCREEN 8 / 7 with ACPAGE 2 / 3; VA-3 with MODE bits 2-1 := 00 and 11; SCREEN 1
 ;   ACPAGE 1 with DPPAGE 2; VC-1 (HL $FFFF, SCREEN 5) and VC-2 (HL $3FFF, SCREEN 1); entry A / F varied (S-REGS);
 ;   ACPAGE 2 / 4 with H $FF in SCREEN 8 / 5 (does H + the page's high bits carry into A16?).
-; Per case and call: LINL40, CHGMOD (main $005F, interrupts then off); MODE ($FAFC) put back to its BOOT value (xva.asm
-; let VA-12's MODE leak into its later cases), then its bits 2-1 := the case's where given; ACPAGE, DPPAGE, $FFED by
+; Per case and call: LINL40, CHGMOD (main $005F, interrupts then off); MODE ($FAFC) put back to its BOOT value (in xva.asm
+; VA-12's MODE leaks into its later cases), then its bits 2-1 := the case's where given; ACPAGE, DPPAGE, $FFED by
 ; hand; $FFE7-$FFF6 copied; on the cases marked `sum`, the whole 128 KB of VRAM summed (16-bit sum and XOR, through
 ; port $98, R#14 set per 16 KB) and the byte at the case's expected address read; the VDP's R#14 through port $99; the
 ; port logs armed ($99, $98, $9A, $9B: every OUT); then S-REGS -- BC $5AA5 (BIGFIL: 1), DE $A55A, IX $4321, IY $8765,
