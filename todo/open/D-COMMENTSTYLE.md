@@ -270,4 +270,11 @@
         cap is ISLAND4_LO; island 4 itself is gone), check_sub_walls (the sub ROM's own __MEAS_SUB_P0/P1_END),
         latch_check (rows A-C deliver at CHSNS; row D is the positive control), omsx_repl (batching is safe;
         _isolation_ok no longer says otherwise). The tools left carry under 11 emoji/ID lines each.
-        Next: the remaining tests/ harness files, then the larger probes, file by file where the prose is long.
+      📝 tests/ (ten files), probes/lib probe_awake and omsx_preflight, and 18 probes (the largest by
+        date/ID/emoji count): same method and checks. Stale claims now match the code: test_statements (FRE(0)'s
+        tenant does not run there; SUBSLOT2 is unused), test_fpdiv_fast (the two exits return the same values),
+        basic_probe_graphics (ARY_CUR and GFX_OP are separate cells), basic_probe_sysvarsweep (the honoured rows),
+        kwsweep_rows_6 (the console form is str_inputd), basic_probe_arrays and basic/arrays.asm, missing.asm,
+        cload.asm (every error string is now capitalised; FPERR 3 and 8 print the one "Illegal function call").
+        Comment lines shrink 10-30% per probe now; next probes by count: clearpool, disk_bdos_acceptance,
+        error_trap, kwsweep_rows_5, lptverb, kwtime.

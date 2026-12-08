@@ -183,7 +183,7 @@ load_commit_prog:
                 or      a                   ; CF clear: loaded
                 ret
 
-err_prog_mem    equ     err_mem             ; shares sl_oom's "out of memory"
+err_prog_mem    equ     err_mem             ; shares sl_oom's "Out of memory"
                                             ; (program.asm): identical bytes.
 
 ; --- err_verify: the CLOAD? mismatch text -------------------------------------
@@ -413,7 +413,7 @@ dpl_dio:
                 call    TAPIOF
                 ld      a,19                ; Device I/O error
                 jp      raise_error
-; dpl_oom -- store overflow: report "out of memory" with an empty program. Also the tape
+; dpl_oom -- store overflow: report "Out of memory" with an empty program. Also the tape
 ; reader's out-of-memory tail (through p1cb). No Close.
 dpl_oom:
                 call    new_prog            ; leave a clean (empty) program

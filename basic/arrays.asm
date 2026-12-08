@@ -36,12 +36,11 @@
 
 
 ; --- the arrays arc's message strings (fp_runtime_error / fre_msgtab) --------
-; Array errors use the reference's capitalised wording ("Subscript out of
-; range" / "Redimensioned array" / "Illegal function call"), not the lowercase
-; house style of the shared messages: spec §9.5 pins the array error surface
-; as exact text and the §9.7 differential compares the screen tail with the
-; VG-8020 byte for byte. A negative subscript therefore gets its own FPERR
-; code (8) and string here instead of the shared lowercase FPERR=3.
+; Array errors use the reference's wording ("Subscript out of range" /
+; "Redimensioned array" / "Illegal function call"): spec §9.5 pins the array
+; error surface as exact text and the §9.7 differential compares the screen
+; tail with the VG-8020 byte for byte. A negative subscript raises FPERR=8,
+; which maps to ERR 5 like FPERR=3; both print this one string.
 ; (docs/spec-basic-msgenc-carve.md §4.4)
 err_illegal_fn_arr:
                 db      "Illegal function call",0
@@ -49,8 +48,8 @@ err_illegal_fn_arr:
 ; allocation OOMs: DIM, auto-dim and the scalar insert (scv_oom). A string-body
 ; OOM raises its own code 5 -> ERR 14, so this text is reached only when
 ; variable space ran out. Capitalised like the rest of the §9.5 surface
-; (VG-8020: DIM X(5000) -> "Out of memory"). program.asm's lowercase err_mem
-; (store_line's crunch-time OOM) is printed directly, never via FPERR.
+; (VG-8020: DIM X(5000) -> "Out of memory"). program.asm's err_mem is an
+; alias of this string, so store_line's crunch-time OOM prints the same text.
 err_mem_arr:
                 db      "Out of memory",0
 ; Referenced by absolute address from interp.asm's stmt_error and fre_msgtab
@@ -202,8 +201,7 @@ fre_abort_low:
                 jp      nz,print_in_hl      ; " in <ERRLIN>" + CRLF (program.asm)
                 jp      print_crlf          ; no line: the CRLF print_msg would add
 
-; Lowercase house style, like err_resume_noerr's "resume without error"; the
-; reference prints "No RESUME". err_msgtab entry 21 (basic/interp.asm) points
+; The reference's ERR 21 text. err_msgtab entry 21 (basic/missing.asm) points
 ; here, which also makes `ERROR 21` print it.
 err_no_resume:  db      "No RESUME",0
 
@@ -398,8 +396,7 @@ apc_release:
 ary_errmap:
                 db      5                   ; 1 Subscript-oor  -> 5 Subscript out of range
                 db      8                   ; 2 Illegal-fn/neg -> 8 Illegal function call
-                                            ;   (arrays' own capitalised message, not the
-                                            ;   shared lowercase FPERR=3)
+                                            ;   (ERR 5, the same message as FPERR=3)
                 db      7                   ; 3 Redimensioned  -> 7 Redimensioned array
                 db      6                   ; 4 OOM            -> 6 Out of memory
                                             ;   (err_mem_arr; FPERR=6 has no other
@@ -505,8 +502,7 @@ ed_done:
 ; to type=1 so ary_find can never match a numeric array; (VARTYPE) alone would
 ; not do, since vnk_dollar hardcodes VARTYPE=8 for a `$` suffix, identical to a
 ; default double (`ERASE A$` would free the numeric `A`). Two error tiers:
-;   Tier A `stmt_error` (lowercase house-style "syntax error", not the
-;     reference's capitalised "Syntax error") -- a malformed token where a NAME
+;   Tier A `stmt_error` ("Syntax error") -- a malformed token where a NAME
 ;     is expected (bare ERASE, leading/trailing/double comma, a digit), or a
 ;     `(` right after a name (ERASE A() / ERASE A(1)).
 ;   Tier B `fp_runtime_error` (ARY_ERR=2 -> ary_errmap -> FPERR=8, "Illegal

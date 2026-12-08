@@ -459,12 +459,11 @@ tr_set:
 ; through here).
 
 ; err_msgtab: MSX ERR code (1..N) -> message string (docs/spec-basic-
-; error-handling-s2a-packet.md §2/(a)). Each message is stored once. Holes
-; (12/14/15/18/19/20/21/22 where not raised) point at the code-23 "unprintable
-; error" string, as does an out-of-table `ERROR n` argument (raise_error). The
-; capitalised arrays strings (err_subscript/err_redim/err_mem_arr/
-; err_illegal_fn_arr) stay separate from the lowercase shared strings (spec-basic-
-; arrays §9.5); their codes (9/10/7/5) index this table at their own entries.
+; error-handling-s2a-packet.md §2/(a)). Each message is stored once. Most
+; entries point at err_subhosted, whose text lives in the sub-ROM
+; (sub/errmsg.asm); a code past the table takes the same path. The
+; arrays strings err_mem_arr and err_illegal_fn_arr (spec-basic-arrays §9.5) are
+; reached at entries 7 and 5.
 ; Placed last in page 1 so code added ahead of the basic/interp.asm pins cannot
 ; drive their `ds` negative. Reached only by raise_error's absolute
 ; `ld hl,err_msgtab`; `cp ERR_MSGTAB_N` there is its bound.
