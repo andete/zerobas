@@ -1,38 +1,32 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KNIFEROM2 gate — every knife runner must ACT on its ROM hash, not print it.
+r"""Gate: every knife runner must act on its ROM hash, not just print it.
 
-🔴 THE HAZARD (recorded as a recurring class): a knife can be silently inert
-because the build did not happen. Writing the cut source and immediately running
-`make` can leave the previous ROM in place, and the probe then measures the
-UNCUT machine -- which reports as `moved 0 rows`, i.e. exactly what an arm that
-legitimately found nothing looks like. The defence is to hash the images around
-the plant and REFUSE the arm when they did not move.
+A knife can be silently inert because the build did not happen. Writing the cut
+source and immediately running `make` can leave the previous ROM in place, and
+the probe then measures the uncut machine, which reports `moved 0 rows` -- the
+same as an arm that legitimately found nothing. The defence is to hash the
+images around the plant and refuse the arm when they did not move.
 
+This tool reads the AST rather than pattern-matching, because a regex cannot
+count free-form Python reliably: hand classification kept finding an idiom the
+previous pass missed and overstating the gap.
 
-🔴 AND THIS FILE EXISTS BECAUSE A REGEX COULD NOT ANSWER IT. The question "how
-many runners act on their hash?" was classified three times by hand on
-2026-08-29 and answered 33, then 10, then 24 print-only -- each pass finding an
-idiom the previous one missed, and each OVERSTATING the gap. It is the second
-time this same claim was filed too pessimistically. Counting by pattern-match
-over free-form Python is the wrong instrument; this reads the AST.
-
-WHAT COUNTS AS ACTING. A runner ACTS when some `if` or `assert` test mentions a
-name bound from a ROM-hash source -- `knife_guard.hashes()`, `knife_guard.build()`
-(whose first return value is `moved`), `knife_guard.moved()`, or a module-local
-`hashes()` that reads the built images. All four idioms in the tree are covered
-by one rule because the rule is about DATA FLOW, not spelling:
+A runner acts when some `if` or `assert` test mentions a name bound from a
+ROM-hash source: `knife_guard.hashes()`, `knife_guard.build()` (whose first
+return value is `moved`), `knife_guard.moved()`, or a module-local `hashes()`
+that reads the built images. One rule covers all four idioms because it follows
+data flow, not spelling:
 
     if not moved: ...                      # knife_guard.build
     if after == before: ...                # explicit compare
     assert h[0] != base_h[0], "..."        # paint4 / himdom
     if not knife_guard.moved(b, a): ...
 
-⚠️ A SOURCE HASH IS NOT A ROM HASH, AND IT LOOKS EXACTLY LIKE ONE TO A GREP.
-`banner_knife.py` hashes its own SOURCE text to verify its restore -- a real
-check, of a different claim. Runners whose only hashing is over source text are
-reported as NO ROM HASH, not as acting.
+A source hash is not a ROM hash. `banner_knife.py` hashes its own source text to
+verify its restore, which is a real check of a different claim. Runners whose
+only hashing is over source text are reported as no ROM hash, not as acting.
 """
 from __future__ import annotations
 
@@ -50,7 +44,7 @@ GUARD_ATTRS = {"hashes", "build", "moved"}
 # A module-local def that reads the built images.
 LOCAL_HASH_DEF = "hashes"
 IMAGE_HINTS = ("basic-reloc.rom", "sub.rom", "zerobas-main-eu.rom", "disk.rom",
-               "sub2.rom")   # D-SUB2; kept after D-SUB2RETIRE 2f: old runners name it
+               "sub2.rom")   # old runners still name it
 
 
 def _call_is_romhash(node, local_hash_names):
@@ -72,31 +66,14 @@ def analyse(path):
     except SyntaxError as e:
         return "unparsable", str(e)
 
-    # 🔴 THE FIRST VERSION OF THIS FUNCTION WAS WRONG IN THE SAME DIRECTION AS
-    # THE REGEXES IT REPLACED, and for the same reason: it required a SPELLING
-    # (a build/*.rom path INSIDE the `def hashes()` body) instead of following
-    # the data. `screen3_knives.py` and `missop_knives.py` both define
-    # `def hashes()` over a MODULE-LEVEL `ROMS = [...]` list, so the path is
-    # nowhere near the function, and both were reported as having no ROM hash
-    # at all. An instrument built to settle a question a regex kept getting
-    # wrong has to be falsified against the cases that broke the regex -- S8/S9
-    # below are exactly those two files.
-    # 🟢 THE RULE NOW: a module that references a BUILT ROM IMAGE anywhere is
-    # ROM-aware, and in a ROM-aware module a local `hashes()` is a ROM-hash
-    # source wherever its paths are written.
-    # 🔴 AND THE SECOND VERSION WAS WRONG THE SAME WAY A THIRD TIME. It accepted
-    # only a function literally NAMED `hashes`, so `circdom_knives.py`,
-    # `forret_knives.py` and `y192_knife.py` -- which hash the ROM inside
-    # `rom_hash()`, `romh()` and friends -- all read as having no ROM hash.
-    # 🎯 STOP ENCODING A SPELLING. A function is a ROM-hash source when its BODY
-    # CALLS hashlib and the module references a built ROM image. The name is not
-    # part of the question and never was. S8..S10 pin the five real files that
-    # broke the three earlier versions.
-    # 🔴 FIFTH MISS, AND THE NARROWEST YET. `grpac_knife.py` builds its path as
-    # `f"{rom}.rom"`, so NO literal image name appears anywhere in the file and
-    # a hint list of four filenames could not see it. Ask the weaker, honest
-    # question -- does this module deal in ROM images at all -- and let the
-    # FUNCTION-level test (does its body call hashlib) carry the precision.
+    # A module that references a built ROM image anywhere is ROM-aware, and in
+    # a ROM-aware module a local hash function is a ROM-hash source wherever
+    # its paths are written. Do not key on spelling: the image path may sit in
+    # a module-level list (`ROMS = [...]`) or be built as `f"{rom}.rom"`, and
+    # the hash function may have any name. So ask the weak question (does the
+    # module deal in ROM images at all) and let the function-level test (its
+    # body calls hashlib) carry the precision. selftest S8 pins the real files
+    # that broke each narrower rule.
     rom_aware = (any(h in src for h in IMAGE_HINTS) or "knife_guard" in src
                  or ".rom" in src)
     local_hash_names = set()
@@ -114,12 +91,9 @@ def analyse(path):
                 rom_aware or any(h in body for h in IMAGE_HINTS)):
             local_hash_names.add(node.name)
 
-    # 🔴 AND A FOURTH TIME, ONE FRAME FURTHER OUT. `circdom_knives.py` hashes in
-    # `sub_sha()`, RETURNS it from `build()`, and tests `if sha != POST_SLICE_
-    # SUB_SHA` on `ok, sha = build()`. `build` calls no hashlib of its own, so it
-    # was not a source and the taint never started. A function that RETURNS a
-    # hash-derived value is a hash source too -- to a fixpoint, because the chain
-    # can be any depth.
+    # A function that returns a hash-derived value is a hash source too, even
+    # if it calls no hashlib itself (it hashes via a helper and returns the
+    # result). Iterate to a fixpoint: the chain can be any depth.
     funcs = [n for n in ast.walk(tree)
              if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))]
     changed = True
@@ -138,14 +112,11 @@ def analyse(path):
                     changed = True
                     break
 
-    # Names bound from a ROM-hash source (incl. tuple unpacking), and then
-    # everything derived from those.
-    # 🔴 ONE LEVEL OF TAINT IS NOT ENOUGH. `missop_knives.py` computes
-    # `base_h = hashes()` / `h = hashes()` and then passes BOTH through a local
-    # `moved(base, now)` helper, testing `if mv != MAIN_MOVES`. Stopping at the
-    # direct binding reported it as hashing-and-not-reading -- the same
-    # false-negative shape this tool exists to remove. Propagate to a fixpoint:
-    # any assignment whose value MENTIONS a tainted name is itself tainted.
+    # Names bound from a ROM-hash source (incl. tuple unpacking), then
+    # everything derived from them. One level is not enough: values may pass
+    # through a local helper such as `moved(base, now)` before the test, so
+    # propagate to a fixpoint: any assignment whose value mentions a tainted
+    # name is itself tainted.
     tainted = set()
     assigns = [n for n in ast.walk(tree) if isinstance(n, ast.Assign)]
 
@@ -179,7 +150,7 @@ def analyse(path):
     if not has_source:
         return "no-rom-hash", "no call yields a ROM-image hash"
 
-    # does any if/assert test depend on one of those names -- or call moved()?
+    # does any if/assert test depend on one of those names, or call moved()?
     for node in ast.walk(tree):
         test = None
         if isinstance(node, ast.If):
@@ -196,10 +167,9 @@ def analyse(path):
     return "prints-only", f"binds {sorted(tainted)} but no if/assert reads them"
 
 
-# 🟢 NOT EVERY RUNNER CAN HASH A ROM, AND SAYING SO BY NAME BEATS A HEURISTIC.
-# Each entry carries the reason, so the exemption can be argued with instead of
-# being an unexplained hole. A runner that builds no ROM is detected
-# automatically (below); this dict is only for ones that DO build.
+# Runners that build a ROM but cannot hash it are exempted by name, each with
+# its reason, so the exemption can be argued with. A runner that builds no ROM
+# is detected automatically (below); this dict is only for ones that do build.
 EXEMPT = {
     "scratchpad/xreg_knife.py":
         "the subject IS the build's verdict -- K-XR1 requires `make basic-reloc` "
@@ -207,12 +177,10 @@ EXEMPT = {
 }
 
 # A runner that never invokes a ROM-building target has no ROM to hash. The
-# source-sweep knives (prologue / seedhole2 / seedprose) knife a SOURCE READER;
-# seedprose_knives.py says so in its own header: "No ROM is built."
-# 🔴 MENTIONING A BUILD PATH IS NOT BUILDING. All three of those read
-# `build/*.sym` and never run make, so a hint list containing `build/` counted
-# them as ROM-building and demanded a hash they have nothing to hash. Require an
-# actual INVOCATION.
+# source-sweep knives (prologue / seedhole2 / seedprose) knife a source reader;
+# seedprose_knives.py says so in its own header: "No ROM is built." They read
+# `build/*.sym` but never run make, so mentioning a build path is not building:
+# require an actual invocation.
 _BUILD_TARGETS = ('repack-machine', 'basic-reloc')
 
 
@@ -275,8 +243,8 @@ def main(argv):
         + len(buckets["unparsable"])
     print(f"\n{len(buckets['acts'])}/{len(files)} act, "
           f"{len(buckets['n/a'])} n/a; {gap} unguarded")
-    # The threshold is a RATCHET: it may only ever go down. At 0 a new runner
-    # cannot ship without either a ROM-hash check or a stated reason.
+    # The threshold is a ratchet: it may only go down. At 0 a new runner
+    # cannot ship without a ROM-hash check or a stated reason.
     ratchet = 0
     if gap > ratchet:
         print(f"🔴 the gap GREW: {gap} > {ratchet} — a new runner shipped without "
@@ -288,7 +256,7 @@ def main(argv):
 
 
 def selftest():
-    """🔴 Each arm plants a runner of a known shape and requires the verdict."""
+    """Each arm plants a runner of a known shape and requires the verdict."""
     import tempfile
     ok = True
 
@@ -297,11 +265,9 @@ def selftest():
         print(f"{'PASS' if cond else 'FAIL'}  {name}" + (f"  (got {got})" if not cond else ""))
         ok = ok and bool(cond)
 
-    # 🔴 The fixtures go under THIS PROCESS's own scratch dir, never a hardcoded
-    # temp path -- `temp-root-check` caught exactly that on this gate's first
-    # run, and then caught the same literal again inside the comment explaining
-    # the fix (the scan is textual by design; pinning it would be worse than
-    # rewording). probe_tmp owns the root and clears it at exit.
+    # Fixtures go under this process's own scratch dir, never a hardcoded temp
+    # path (`temp-root-check` scans text, comments included). probe_tmp owns
+    # the root and clears it at exit.
     sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
     import probe_tmp
     d = probe_tmp.tmp("kromguard")
@@ -351,16 +317,16 @@ def selftest():
     arm("S6 a local hashes() that reads NO image does not count as one",
         analyse(a6)[0] == "no-rom-hash", analyse(a6)[0])
 
-    # 🔴 A POSITIVE CONTROL ON THE DISCOVERY GLOB: an arm set that only ever
-    # examines files it was handed cannot tell an empty tree from a broken glob.
+    # Positive control on the discovery glob: an arm set that only examines
+    # files it was handed cannot tell an empty tree from a broken glob.
     arm("S7 positive control: the runner glob finds the real tree",
         len(runners()) > 40, len(runners()))
 
-    # 🔴 S8/S9 ARE THE TWO REAL FILES THAT BROKE THE FIRST VERSION OF THIS TOOL.
-    # Both define `def hashes()` over a module-level `ROMS = [...]`, so the image
-    # path is nowhere inside the function -- and both were reported as having no
-    # ROM hash at all. An arm that only ever sees synthetic fixtures cannot catch
-    # that; these two are pinned by name on purpose.
+    # Real files pinned by name on purpose: synthetic fixtures alone cannot
+    # catch a rule too narrow for the tree. missop/screen3 define `def hashes()`
+    # over a module-level `ROMS = [...]`; the others hash inside differently
+    # named helpers, return the hash from build(), or build the path as an
+    # f-string.
     for real in ("missop_knives.py", "screen3_knives.py",
                  "circdom_knives.py", "forret_knives.py", "y192_knife.py",
                  "grpac_knife.py"):
@@ -369,10 +335,9 @@ def selftest():
         arm(f"S8 {real} (module-level ROMS + local hashes()) reads as acting",
             got == "acts", got)
 
-    # 🟢 banner_knife.py WAS the last unguarded runner: it hashed its own SOURCE
-    # (anchor + restore) and never asked whether the cut reached the ROM. D-
-    # KNIFEROM2 added the check; this arm pins it, so the fix cannot quietly go
-    # back out. The synthetic source-hash negative control is S5.
+    # banner_knife.py hashes its own source (anchor + restore) and also checks
+    # that the cut reached the ROM; this arm pins that check. The synthetic
+    # source-hash negative control is S5.
     bp = os.path.join(ROOT, "scratchpad", "banner_knife.py")
     got = analyse(bp)[0] if os.path.exists(bp) else "<absent>"
     arm("S9 banner_knife.py now acts on a ROM hash, not just its source",

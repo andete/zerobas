@@ -1,69 +1,43 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-MARKGATE gate — every OPEN roadmap item carries exactly one pick-up marker.
+r"""Gate: every open roadmap item carries exactly one pick-up marker.
 
-ONE FILE PER ITEM (2026-11-23): the items live in todo/open/<id>.md and todo/done/<id>.md, TODO.md is the
-skeleton with one stub line each (tools/todo_items.py). The gate reads `todo_items.full_text()` -- the old
-single-file text, rebuilt exactly -- so its block splitter is unchanged, and `todo_items.locate()` turns a line of
-that text back into the ITEM FILE a finding is reported against (`todo/open/D-FOO.md:1`). Fixture runs (--selftest)
-still read the fixture file and report `line N`.
+The items live in todo/open/<id>.md and todo/done/<id>.md; TODO.md is the skeleton with
+one stub line each (tools/todo_items.py). The gate reads `todo_items.full_text()`, the
+single-file text rebuilt exactly, and `todo_items.locate()` turns a line of that text
+back into the item file a finding is reported against (`todo/open/D-FOO.md:1`).
+Fixture runs (--selftest) read the fixture file and report `line N`.
 
-TODO.md's own header states the invariant ("EVERY OPEN ITEM CARRIES A PICK-UP
-MARKER, AND THE MARKER SAYS WHO HAS TO BE IN THE ROOM") and, until this gate, the
-only thing that could check it was `scratchpad/classify_open.py --count`, which
-**nothing ran**. It had therefore failed silently at least three times: on
-2026-08-27 (three items `- [ ]`, unmarked, and ending "✅ DONE" -- the loop would
-have re-picked finished work), on 2026-09-01 (three more), and again today.
-
-🔴 AND THE READOUT THAT CAUGHT THOSE SAW HALF OF TODAY'S. `--count`'s rule is
-"the block contains a line starting with a marker emoji". Measured 2026-09-05
-against the rule below: it reported **4** unmarked and there were **8**. The four
-it missed were counted as MARKED on a line that merely BEGINS with the emoji --
-
-    🔭 **ONLY THE IMPLEMENTATION DECISION IS LEFT** -- whether to spend the ~7 B
-    🙋 NEEDS A DECISION -- the mechanism (partition vs merge) is Joost's call
-    🙋 **(b) IS STILL YOURS** -- which of the 104 earn a battery slot is a
-
--- prose that names a bucket in passing, and in one case (D-INTERPSPEED) a
-`🙋 ... / 🤖 ...` PAIR splitting the item's two halves, which the loose rule
-counted as BOTH buckets at once. 🎯 The class is a readout blind to its own subject,
-sharpened: the instrument did not merely miss them, it **scored them into the
-tallies it prints**, so a loop reading "🤖 59" was reading a number with an
-unmarked item inside it. Misfiling toward 🤖 is the expensive direction --
-TODO.md says so itself -- and that is the direction this failed in.
-
-⚠️ THE ARITHMETIC HID IT. `--count` printed `open blocks 107, markers 105`, and
-2 is not 4: two blocks carried a marker emoji TWICE (a `🤖`/`🙋` table cell inside
-a scoreboard), so 4 missing and 2 double-counted netted to a plausible-looking
-gap of 2.
+TODO.md's header states the invariant that every open item carries a pick-up marker
+saying who has to be in the room. The earlier readout, `scratchpad/classify_open.py
+--count`, counted a block as marked when any line starts with a marker emoji. Measured
+against the rule below it reported 4 unmarked where there were 8: prose that merely
+begins with the emoji counted as marked, and a `... / ...` pair splitting an item's two
+halves counted as both buckets at once. Misfiling toward the autonomous bucket is the
+expensive direction, and the loose rule scored such items into the tallies it printed.
+Its totals also hid the error: two blocks carried a marker emoji twice, so 4 missing
+and 2 double-counted netted to a plausible gap of 2.
 
 ## The rule
 
-A pick-up marker is `<emoji> <NAME> —` at the start of a line, optionally
-`**`-bolded, where the emoji and the NAME are the SAME bucket. Requiring the name
-is what separates a marker from prose about a bucket; requiring the pairing is
-what rejects `🙋 BLOCKED ON JOOST` (a scoreboard row, not a `⛔ BLOCKED` marker).
-The separator may be `—` or `:`.
+A pick-up marker is `<emoji> <NAME> —` at the start of a line, optionally `**`-bolded,
+where the emoji and the NAME are the same bucket. Requiring the name separates a marker
+from prose about a bucket; requiring the pairing rejects a scoreboard row such as a
+`🙋 BLOCKED ON JOOST`. The separator may be `—` or `:`.
 
-Everything else beginning with a marker emoji is fine and stays fine -- prose is
-allowed to mention a bucket. This gate reports the gap between the two rules
-rather than policing it, because that gap is exactly what made the old readout
-wrong and is worth being able to see.
+Other lines beginning with a marker emoji are fine: prose may mention a bucket. The gate
+reports the gap between the two rules rather than policing it.
 
 ## What is a failure
 
-  * an open block with NO marker              -- unclassified, and the loop's
-                                                 rule is that unclassified is
-                                                 NOT autonomous
-  * an open block with MORE THAN ONE bucket   -- ties go to 🙋; the file has to
-                                                 say which, not both
+  * an open block with no marker              -- unclassified is not autonomous
+  * an open block with more than one bucket   -- ties go to the needs-Joost bucket; the
+                                                 file has to say which, not both
   * the two denominators disagreeing          -- this file's block splitter vs
-                                                 `tools/todo_inventory.py`. A
-                                                 second, uncross-checked
-                                                 membership list is how
-                                                 `run_gates.py` came to disagree
-                                                 with the Makefile.
+                                                 `tools/todo_inventory.py`; a second,
+                                                 uncross-checked membership list drifts
+  * one item ID heading more than one block
 """
 from __future__ import annotations
 
@@ -78,16 +52,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import todo_items                                                # noqa: E402
 
-# The vocabulary. 🔁 STANDING is not a work bucket: it marks a RULING of Joost's
-# kept open so it stays visible (the oracle-split rule, the speed sequencing).
-# Those are not pickable and must not be counted among the 🤖 -- before this gate
-# they were simply unmarked, which is the same hole by another route.
+# The vocabulary. STANDING is not a work bucket: it marks a ruling kept open so it
+# stays visible. Such items are not pickable and must not be counted as autonomous.
 BUCKETS = {
-    "\U0001f916": "AUTONOMOUS",       # 🤖
-    "\U0001f52d": "SCOUT-THEN-ASK",   # 🔭
-    "\U0001f64b": "NEEDS-JOOST",      # 🙋
-    "⛔": "BLOCKED",              # ⛔
-    "\U0001f501": "STANDING",         # 🔁
+    "\U0001f916": "AUTONOMOUS",
+    "\U0001f52d": "SCOUT-THEN-ASK",
+    "\U0001f64b": "NEEDS-JOOST",
+    "⛔": "BLOCKED",
+    "\U0001f501": "STANDING",
 }
 PICKABLE = ("\U0001f916",)
 
@@ -95,11 +67,11 @@ MARKER = {
     m: re.compile(r"^[ \t]*" + m + r" \*{0,2}" + re.escape(n) + r"\*{0,2}[ ,]*[—:]", re.M)
     for m, n in BUCKETS.items()
 }
-# The old rule, kept so the gate can PRINT the gap rather than assert it away.
+# The loose rule, kept so the gate can print the gap rather than assert it away.
 LOOSE = {m: re.compile(r"^[ \t]*" + m + r" ", re.M) for m in BUCKETS}
 
 BLOCK_SPLIT = re.compile(r"\n(?=- \[[ x]\] )")
-ITEM_ID = re.compile(r"\*\*~*(D-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b")   # D-KWPROVEN-2 is its own ID
+ITEM_ID = re.compile(r"\*\*~*(D-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b")   # a suffixed ID is its own ID
 
 
 def blocks(text):
@@ -114,15 +86,12 @@ def blocks(text):
 
 
 def inventory_open_count(text):
-    """The OTHER denominator, so the two cannot drift apart unnoticed.
+    """The other denominator, so the two cannot drift apart unnoticed.
 
-    🔴 ONLY FOR THE REAL ROADMAP. On a fixture `todo_inventory.py` used to answer
-    about the tree instead -- and the first run of this selftest had FOUR arms
-    passing on that mismatch rather than on their own subject.
-   Called with
-    `todo_items.full_text()` only; its `blocks(text=)` splitter is the second
-    rule, run in-process on the SAME text so it cannot read the skeleton (whose
-    stub lines are `- [ ]` lines too, and would agree for the wrong reason).
+    Real roadmap only: on a fixture todo_inventory.py would answer about the tree.
+    Called with `todo_items.full_text()`; its `blocks(text=)` splitter runs in-process
+    on the same text so it cannot read the skeleton (whose stub lines are `- [ ]`
+    lines too, and would agree for the wrong reason).
     """
     try:
         import todo_inventory
@@ -155,10 +124,8 @@ def check(path=None, quiet=False):
         else:
             tally[hit[0]] += 1
 
-    # 🔴 D-TODODUP (2026-10-07): ONE ITEM ID MUST HEAD ONE BLOCK. a542a339
-    # duplicated 87 lines -- two closed items twice and a stale OPEN header
-    # beside its closed one -- and this gate passed it: every block was well
-    # formed, so a duplicate was invisible. Open AND closed blocks count.
+    # One item ID must head one block, open or closed: a duplicated span of well-formed
+    # blocks is otherwise invisible to the per-block checks.
     seen = {}
     for m in re.finditer(r"(?m)^- \[[ x]\] .*$", text):
         idm = ITEM_ID.search(m.group(0))
@@ -174,8 +141,8 @@ def check(path=None, quiet=False):
         bad.append((0, f"DENOMINATORS DISAGREE: this splitter {len(bs)}, "
                        f"todo_inventory.py {inv}", ""))
     if real:
-        # the THIRD count: the item files themselves. A stub/file mismatch is
-        # todo-items-check's to report in full; here it must not pass silently.
+        # third count: the item files themselves. A stub/file mismatch is reported in full by
+        # todo-items-check; here it must not pass silently.
         n_files = sum(1 for it in todo_items.items() if it.is_open)
         if n_files != len(bs):
             bad.append((0, f"DENOMINATORS DISAGREE: this splitter {len(bs)}, "
@@ -201,8 +168,7 @@ def check(path=None, quiet=False):
 
 
 # --- selftest ---------------------------------------------------------------
-# Every arm is a fixture, never TODO.md: a gate whose selftest reads the live
-# file goes green the day the file is fixed and can never fail again.
+# Every arm is a fixture, never TODO.md: a selftest reading the live file goes green when the file is fixed and can never fail again.
 OK_ONE = "- [ ] **X**\n      \U0001f916 AUTONOMOUS — a gate settles it.\n"
 ARMS = [
     ("a marker in the disciplined shape passes", OK_ONE, 0),
@@ -211,9 +177,7 @@ ARMS = [
      "- [ ] **Y**\n      ⛔ BLOCKED: no fixture.\n", 0),
     ("an unmarked open block fails",
      "- [ ] **X**\n      it says nothing about who.\n", 1),
-    # 🔴 THE ARM THE OLD READOUT WOULD HAVE PASSED. Reverting MARKER to LOOSE
-    # makes this one go green, which is how the tightening was verified rather
-    # than assumed.
+    # Reverting MARKER to LOOSE makes this arm pass, so it proves the tightening.
     ("prose beginning with a marker emoji is NOT a marker",
      "- [ ] **X**\n      \U0001f52d **ONLY THE DECISION IS LEFT** — spend 7 B?\n", 1),
     ("a mismatched emoji/name pair is not a marker",

@@ -3,46 +3,35 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Archive closed roadmap items into docs/TODO-done.md; the pickup list stays.
 
-📂 ONE FILE PER ITEM (2026-11-23, tools/todo_items.py). Closing an item is now
-`todo/open/X.md` -> `todo/done/X.md` with its box ticked, and its stub in the
-TODO.md skeleton stays. The TODO.md size cap that made this tool necessary is
-gone, but its PURPOSE is not: todo/done/ and the skeleton's `[x]` stubs would
-otherwise grow forever, and docs/TODO-done.md stays the long-term record. So a
-pass now ARCHIVES DONE ITEM FILES: the item's text is appended VERBATIM to
-docs/TODO-done.md under its section heading, its stub line leaves TODO.md and
-its file leaves todo/done/. Everything is computed on `todo_items.full_text()`
--- the old single-file text, rebuilt exactly -- so the verdicts, the block ids,
-the lossless check and the citation map (`TODO.md:<n>` = line n of that text,
-as tools/check_todo_citations.py reads it) are the single-file tool's, unchanged.
-🔴 What moves is the ITEM FILE, not the inventory block: a block runs on to the
+Closing an item moves `todo/open/X.md` to `todo/done/X.md` with its box ticked;
+its stub stays in the TODO.md skeleton. To keep todo/done/ and the skeleton's
+`[x]` stubs from growing forever, a pass archives done item files: the item's
+text is appended verbatim to docs/TODO-done.md under its section heading, its
+stub line leaves TODO.md and its file leaves todo/done/. Everything is computed
+on `todo_items.full_text()` (the old single-file text, rebuilt exactly), so the
+verdicts, block ids, lossless check and citation map (`TODO.md:<n>` = line n of
+that text, as tools/check_todo_citations.py reads it) are the single-file
+tool's.
+What moves is the item file, not the inventory block: a block runs on to the
 next item or heading and can include skeleton prose below the item, which stays
 in the skeleton. A pass whose moved lines are not exactly whole done-item files
-(e.g. a WHOLE_SECTIONS heading not yet stubbed) is REFUSED, not approximated.
+(e.g. a WHOLE_SECTIONS heading not yet stubbed) is refused, not approximated.
 
-WHAT MOVES: a TOP-LEVEL `- [x]` item whose D-TODOSWEEP verdict is not LIVE.
-WHAT STAYS: every `- [ ]` item, every `- [x]` item whose verdict IS live, and
-all section headings and prose.
+Moves: a top-level `- [x]` item whose sweep verdict is not LIVE.
+Stays: every `- [ ]` item, every `- [x]` item whose verdict is live, and all
+section headings and prose. The split rule is the verdict, not the checkbox: a
+`- [x]` block can hold a live residual written up inside a closed block.
 
-🔴 THE SWEEP IS WHAT MAKES THIS SAFE. Before 2026-08-26 a `- [x]` block could
-not be trusted to be finished -- 30 of the sweep's subject blocks were live
-residuals written up INSIDE a closed block, which is why `## Open -- standing
-residuals` exists at all. The split rule is therefore the VERDICT, not the
-checkbox, and four `- [x]` blocks stay behind because of it.
-
-LOSSLESS BY CONSTRUCTION AND BY CHECK: every source line is emitted to exactly
+Lossless by construction and by check: every source line is emitted to exactly
 one of the two files, in order, and --verify recomputes the original by
 interleaving them back and compares byte for byte.
 
-Citations are repointed from an exact old-line -> (file, new-line) map, so a
-`TODO.md` line reference in another doc becomes the right line of the right
-file. (Line numbers are spelled out in prose here rather than as a
-`TODO.md:NNN`, which `check_todo_citations.py` would read as a live citation
-into a file that no longer has that line -- a tool's own example is the first
-thing its sibling gate finds.) Each
-repointed citation also gains the block's CONTENT-DERIVED id, which is what
-`tools/check_todo_citations.py` re-resolves when the line drifts again.
-
-`--apply` also REPOINTS every citation, in this same process -- see `repoint()`.
+Citations are repointed from an exact old-line -> (file, new-line) map, and each
+repointed citation also gains the block's content-derived id, which
+`tools/check_todo_citations.py` re-resolves when the line drifts again. (Line
+numbers are spelled out in prose here rather than as a `TODO.md:NNN`, which
+`check_todo_citations.py` would read as a live citation.) `--apply` repoints
+every citation in the same process; see `repoint()`.
 
 Usage:  python3 tools/split_todo_archive.py [--dry-run]     (the default)
         python3 tools/split_todo_archive.py --apply
@@ -99,11 +88,11 @@ point into it are checked by `make todo-citation-check`.
 """
 
 
-# Sections whose ITEMS all move and whose remaining prose is itself a
+# Sections whose items all move and whose remaining prose is itself a
 # done-record, so the heading would be left standing over nothing. Named
-# EXPLICITLY rather than detected: "has no surviving items" is also true of the
-# living prose sections (`Phases at a glance`, `Status today`, `Beyond`), and a
-# heuristic that moved those would be moving the charter out of the charter file.
+# explicitly rather than detected: "no surviving items" is also true of the
+# living prose sections (`Phases at a glance`, `Status today`, `Beyond`), and
+# moving those would move the charter out of the charter file.
 WHOLE_SECTIONS = {
     "## Phase 1 record — committed work (all ✅ done)":
         "its preamble says so: 'nothing here is outstanding'",
@@ -152,7 +141,7 @@ def expand(skel, texts):
 def plan_split(skel, texts, blocks, plan):
     """The split, in the item layout. -> (full lines, new skeleton, src_out, dst_out, mapping, moved keys).
 
-    build() runs on the single text with each block CLIPPED to its item file, so
+    build() runs on the single text with each block clipped to its item file, so
     only item lines can move; the new skeleton is the old one minus the moved
     stubs, and it must expand to exactly src_out or nothing is written."""
     full, spans = expand(skel, texts)
@@ -209,8 +198,8 @@ def build(lines, blocks, plan):
     section = None            # current `## ` heading text in the source
     emitted_sections = set()
     stubbed = set()
-    # D-SPLITSTUB: a WHOLE section already moved is left as its STUB; moving it
-    # again re-archived the stub and wrote a fresh one on every pass.
+    # A whole section already moved is left as its stub; moving it again would
+    # re-archive the stub and write a fresh one on every pass.
     already = set()
     sec = None
     for line in lines:
@@ -226,17 +215,16 @@ def build(lines, blocks, plan):
         move = whole or (b is not None and plan[b["id"]][0] == "move")
         if move:
             if whole:
-                # The section's REAL heading and prose travel with it, so the
-                # synthesized mirror below must not also fire for this section.
+                # The section heading and prose travel with it, so the mirror
+                # heading below must not also fire for this section.
                 emitted_sections.add(section)
                 if section not in stubbed:
                     stubbed.add(section)
                     src_out.extend(STUB.format(heading=section,
                                                why=WHOLE_SECTIONS[section]).splitlines())
             elif section is not None and section not in emitted_sections:
-                # 🔴 A BLOCK WITHOUT ITS HEADING IS A BLOCK WITHOUT ITS SUBJECT.
-                # The archive mirrors the source's section structure so a moved
-                # block is still read under the phase it belonged to.
+                # A moved block keeps its section heading: the archive mirrors the
+                # source structure so it is still read under its phase.
                 if dst_out and dst_out[-1].strip():
                     dst_out.append("")
                 dst_out.append(f"## From `TODO.md` § {section[3:]}")
@@ -259,46 +247,34 @@ def verify(lines, src_out, dst_out, mapping):
     return rebuilt == lines
 
 
-# --- citation repointing, IN THE SAME PROCESS AS THE SPLIT -------------------
-# 🔴 THIS WAS A SECOND TOOL AND THAT WAS THE DEFECT. The map is a handoff, and
-# a handoff through a temp file is both a lifetime problem (`probe_tmp` owns a
-# per-process directory and removes it at exit) and an ordering trap: the split
-# and the repoint are ONE operation, and running them as two is exactly how the
-# first pass shipped a repoint that rewrote link LABELS and left their TARGETS.
-# One process, one map, no file between them.
+# --- citation repointing, in the same process as the split --------------------
+# The split map is handed straight to repoint(), never through a temp file:
+# probe_tmp removes its per-process directory at exit, and running the split and
+# the repoint as two steps risks a repoint that rewrites link labels and leaves
+# their targets.
 
-# 🔴 `(?!\d)` IS LOAD-BEARING, AND ITS ABSENCE CORRUPTED 19 CITATIONS IN 12 FILES
-# ON 2026-08-30. The `(?!\s*\(T-)` lookahead is meant to skip a citation that
-# ALREADY carries its block id -- and BACKTRACKING defeats it: on
-# `TODO<dot>md:4618 (T-529ABE)` the greedy `\d+` takes `4618`, the lookahead correctly
-# rejects it, and the engine then RETRIES with `461`, where the next character is
-# `8` rather than ` (T-` -- so the lookahead passes, `TODO.md:461` is rewritten,  NOT-A-CITATION
-# and the orphaned `8 (T-529ABE)` is left behind. Every already-id'd citation in
-# the tree was mangled that way, each into a plausible-looking hybrid.
-# `(?!\d)` forces the match to be the WHOLE number, so there is no shorter
-# alternative to backtrack into. Arms S1/S2 in --selftest.
+# `(?!\d)` is load-bearing. The `(?!\s*\(T-)` lookahead skips a citation that
+# already carries its block id, but backtracking defeats it: on
+# `TODO<dot>md:4618 (T-529ABE)` the greedy `\d+` takes `4618`, the lookahead
+# rejects it, and the engine retries with `461`, where the next character is `8`
+# rather than ` (T-`, so the lookahead passes, `TODO.md:461` is rewritten,  NOT-A-CITATION
+# and the orphaned `8 (T-529ABE)` is left behind. `(?!\d)` forces the whole
+# number to match, leaving no shorter alternative. Arms S1/S2 in --selftest.
 CITE = re.compile(r"(?<![-\w])(\.\./)?TODO\.md:(\d+)(?!\d)(?!\s*\(T-)")
 
-# 🔴 THE REPOINTER REWRITES A CITATION QUOTED AS AN EXAMPLE, TOO. The opt-out
-# marker was introduced for `check_todo_citations.py --fix` (D-FILEDROT) and
-# honoured ONLY there, so this file's own arms sat exposed to the rewriter it
-# ships: measured 2026-09-01, FIVE lines here carry the marker and match CITE,
-# including S2's and S3's input vectors. One of them corrupts SILENTLY -- S1's
-# `already` fixture still asserts `== []` after a rewrite, so its MEANING would
-# go while the arm stayed green, which is the same failure this marker exists to
-# stop.
+# A line carrying this marker is a citation quoted as an example; the rewriter
+# leaves it alone, as check_todo_citations.py --fix does. Without it this file's
+# own selftest fixtures would be rewritten.
 NOCITE = "NOT-A-CITATION"
 
 
 def _repoint_text(txt, sub_for_line):
-    """Substitute citations LINE BY LINE, leaving any line marked `NOCITE`
+    """Substitute citations line by line, leaving any line marked `NOCITE`
     byte-identical.
 
-    🎯 FACTORED FOR THE ARM, NOT FOR TIDINESS -- inline in `repoint()` the only
-    way to check the exemption is to READ it, and reading is what missed the
-    defect the first time. `_append_or_write` exists for the same reason.
-    Per-line is also what makes the marker checkable at all: a whole-text
-    `CITE.sub` cannot see which line a match landed on."""
+    Factored out so a selftest arm can check the exemption directly. Per-line
+    is what makes the marker checkable: a whole-text `CITE.sub` cannot see
+    which line a match landed on."""
     out = []
     for src_line in txt.splitlines(keepends=True):
         out.append(src_line if NOCITE in src_line
@@ -339,9 +315,8 @@ def repoint(mapping, blocks):
                 else:
                     tgt = "TODO.md" if which == "src" else "docs/TODO-done.md"
                 bid = block_at(old)
-                # ⚠️ THE ID GOES ON THE LABEL, NEVER INSIDE A LINK TARGET -- a
-                # `](path (T-x))` is not a URL. The offset is into the LINE now,
-                # which is where a `](` could ever be anyway.
+                # The id goes on the label, never inside a link target: a
+                # `](path (T-x))` is not a URL. Checked against the line.
                 in_href = line[:m.start()].endswith("](")
                 done.append(old)
                 return f"{tgt}:{new}" + ("" if in_href or not bid else f" ({bid})")
@@ -354,8 +329,7 @@ def repoint(mapping, blocks):
         if new_txt != txt:
             open(path, "w").write(new_txt)
             n_files += 1
-            n_cites += len(done)      # rewrites, not matches: a marked line is
-            #                              a match this pass deliberately left alone
+            n_cites += len(done)      # rewrites, not matches: marked lines are skipped
     print(f"  repointed {n_cites} citation(s) in {n_files} file(s)")
 
 
@@ -364,8 +338,7 @@ def main():
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="the default")
     a = ap.parse_args()
-    # line-for-line what the single-file tool read (`.splitlines()` of a file
-    # ending in a newline): no trailing empty element, and one written back
+    # line-for-line what the single-file tool read: no trailing empty element
     skel = todo_items.skeleton().split("\n")
     if skel and skel[-1] == "":
         skel.pop()
@@ -408,13 +381,10 @@ def main():
     if not a.apply:
         print("\n(dry run; pass --apply to write)")
         return 0
-    # 🔴 APPEND, NEVER OVERWRITE. `dst_out` is built from what is in TODO.md
-    # RIGHT NOW, so writing it wholesale rebuilds the archive out of only what is
-    # still in the pickup list. On 2026-08-30 a second run DELETED 8857 of the
-    # 8903 lines already there, and `verify()` printed "lossless" while it did:
-    # that check reconstructs the SOURCE, and had nothing to say about the
-    # DESTINATION's prior content. This is a repeated-split tool that had only
-    # ever been run once.
+    # Append, never overwrite. `dst_out` is built from what is in TODO.md right
+    # now, so writing it wholesale would rebuild the archive from only what is
+    # still in the pickup list; verify() reconstructs the source and cannot see
+    # the destination's prior content.
     prior = open(DST).read() if os.path.exists(DST) else ""
     out = _append_or_write(DST, dst_out)
     how = (f"APPENDED to (prior {prior.count(chr(10))} lines kept)"
@@ -429,10 +399,8 @@ def main():
         os.remove(os.path.join(todo_items.DIR, st, ident + ".md"))
     print(f"\nwrote {SRC} ({len(moved)} stub(s) out), removed {len(moved)} todo/done/ "
           f"file(s), and {how} {DST}")
-    # 🔴 THE MAP COUNTS `dst_out`, NOT THE ARCHIVE AS WRITTEN (2026-10-23, the third
-    # split). Appending shifts every moved line down by the prior archive, so the
-    # repoint wrote `TODO-done.md:717` for a block at :11056 -- 30 citations, caught  NOT-A-CITATION
-    # by todo-citation-check and re-anchored by --fix because they carried ids.
+    # The map counts `dst_out`, not the archive as written: appending shifts every
+    # moved line down by the prior archive length, so the offset is added back.
     if prior.strip():
         off = _dst_offset(dst_out, out)
         mapping = {k: (w, n + off if w == "dst" else n) for k, (w, n) in mapping.items()}
@@ -445,7 +413,7 @@ def main():
 
 
 def selftest() -> int:
-    """Both 2026-08-30 defects, as arms. Collected by `make selftest-check`."""
+    """Arms for the backtracking-lookahead and archive-clobber defects. Collected by `make selftest-check`."""
     ok = True
 
     def arm(name, cond):
@@ -453,14 +421,10 @@ def selftest() -> int:
         print(f"{'PASS' if cond else '🔴 FAIL'}  {name}")
         ok = ok and bool(cond)
 
-    # --- defect 2: the backtracking lookahead, on the exact corrupting input --
-    # 🔴 ASSEMBLED, NOT WRITTEN LITERALLY -- AND THAT IS THE THIRD INSTANCE OF
-    # ONE CLASS IN A DAY. `check_todo_citations.py --fix` cannot tell a citation
-    # QUOTED AS AN EXAMPLE from a live one, so it repointed this fixture (4618 ->
-    # 3251 -> 3287 across two runs) and rewrote the comment above it until the
-    # explanation contradicted itself. The arm kept passing -- any already-id'd
-    # citation is skipped -- so nothing would have caught the drift except
-    # reading it. Concatenating keeps the input EXACT and invisible to the fixer.
+    # --- the backtracking lookahead, on the exact corrupting input ---------
+    # Assembled by concatenation, not written literally: check_todo_citations.py
+    # --fix cannot tell a quoted example from a live citation and would repoint
+    # the fixture.
     #
     already = "TODO" + ".md:4618 (T-529ABE), a Phase-1 entry"
     arm("S1 an ALREADY-ID'D citation is not matched at all (the backtracking "
@@ -473,11 +437,10 @@ def selftest() -> int:
         CITE.findall("../TODO.md:668 (T-6FE392)") == []   # NOT-A-CITATION
         and len(CITE.findall("../TODO.md:273")) == 1)   # NOT-A-CITATION
 
-    # --- D-REPOINTMARK: the opt-out marker, honoured by the REWRITER too ------
-    # 🔬 Both directions on the same apparatus. The control matters more than
-    # the exemption here: an exemption scored against a line nothing would have
-    # rewritten passes for free. Fixtures assembled by concatenation so no
-    # literal citation exists in this file to be repointed.
+    # --- the opt-out marker, honoured by the rewriter too -----------------
+    # Both directions on the same apparatus: an exemption scored against a line
+    # nothing would have rewritten passes for free. Fixtures are concatenated so
+    # no literal citation exists in this file.
     bare = "see TODO" + ".md:2811 for the rest\n"
     marked = bare.rstrip("\n") + "   # " + NOCITE + "\n"
     bump = lambda line: (lambda m: "TODO" + ".md:%d" % (int(m.group(2)) + 400))
@@ -490,9 +453,8 @@ def selftest() -> int:
         _repoint_text(marked + bare, bump)
         == marked + "see TODO" + ".md:3211 for the rest\n")
 
-    # --- defect 1: the archive clobber ---------------------------------------
-    # Exercised against a REAL file rather than by reading the branch, because
-    # the branch is what was already believed to be right.
+    # --- the archive clobber ------------------------------------------------
+    # Exercised against a real file, not by reading the branch.
     import tempfile
     d = tempfile.mkdtemp(prefix="splitself-")
     dst = os.path.join(d, "TODO-done.md")
@@ -515,7 +477,7 @@ def selftest() -> int:
     arm("S7 a FIRST pass (no archive yet) still writes the header",
         _append_or_write(empty, fresh).startswith("# generated header"))
 
-    # --- D-SPLITSTUB: a whole section already stubbed does not move again ----
+    # --- a whole section already stubbed does not move again ----------------
     h = next(iter(WHOLE_SECTIONS))
     stubbed_src = ["# TODO", ""] + STUB.format(heading=h, why="x").splitlines() + ["## Open", ""]
     so, do, mp = build(stubbed_src, [], {})
@@ -526,11 +488,11 @@ def selftest() -> int:
     arm("S13 ...and an un-stubbed one still moves, leaving the stub (the control)",
         "some done prose" in do and any(l.startswith(STUB_MARK) for l in so))
 
-    # --- the item layout: an archived item leaves as its WHOLE FILE + stub ----
-    # A real fixture through the same plan_split() main() runs: a closed item
-    # with no verdict (moves), a closed item with a LIVE verdict (stays), an open
-    # item (stays), and skeleton prose directly below the moved item -- which
-    # the inventory block includes and the item file does not, so it must STAY.
+    # --- the item layout: an archived item leaves as its whole file + stub ----
+    # A fixture through the same plan_split() main() runs: a closed item with no
+    # verdict (moves), a closed item with a LIVE verdict (stays), an open item
+    # (stays), and skeleton prose directly below the moved item, which the
+    # inventory block includes and the item file does not, so it stays.
     sk = ["# TODO", "", "## Open", "",
           "- [x] **gone** -> [A](todo/done/A.md) <!-- item:done/A -->",
           "prose under A, part of the skeleton", "",
@@ -580,11 +542,7 @@ def _dst_offset(dst_out, out):
 
 
 def _append_or_write(dst, dst_out):
-    """The write half of main(), factored so --selftest can exercise it.
-
-    🎯 FACTORED FOR THE ARM, NOT FOR TIDINESS. Inline in main() the only way to
-    check it was to read it, and reading it is what missed the defect.
-    """
+    """The write half of main(), factored so --selftest can exercise it."""
     prior = open(dst).read() if os.path.exists(dst) else ""
     body = "\n".join(dst_out) + "\n"
     if prior.strip():

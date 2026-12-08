@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KWT6 — the T6 DENOMINATOR: which errors the REFERENCE raises, per keyword form.
+r"""The T6 denominator: which errors the reference raises, per keyword form.
 
-🏗️ JOOST'S RULING (2026-09-27): a keyword proves T6 ("handles the exhaustive
-error set") when, FOR EACH DOCUMENTED SYNTAX FORM, it has one row per DISTINCT
-error the reference raises for that form -- wrong type, out of range, missing
-argument, illegal direct, ... -- each matching the reference's error CODE and
-LINE. Finite per keyword, enumerable by probing the reference.
+A keyword proves T6 ("handles the exhaustive error set") when, for each
+documented syntax form, it has one row per distinct error the reference raises
+for that form (wrong type, out of range, missing argument, illegal direct, ...),
+each matching the reference's error code and line. The set is finite per keyword
+and enumerable by probing the reference.
 
 This file is that denominator. `tools/tier_table.py` ticks T6 for a keyword only
 when:
-  * the keyword is knife-proven CONNECTED (the rule every rung above T1 keeps);
-  * EVERY form `tools/kwforms.py` authors for it has an entry here -- a form
-    whose error set was never measured leaves the keyword UNRATED, not satisfied;
+  * the keyword is knife-proven connected (the rule every rung above T1 keeps);
+  * every form `tools/kwforms.py` authors for it has an entry here (a form whose
+    error set was never measured leaves the keyword unrated, not satisfied);
   * the entries hold at least one code in total (a zero denominator proves
-    nothing -- the `kwcover` lesson);
-  * every (form, code) pair here has a SUPPORTED kwsweep row declaring
+    nothing);
+  * every (form, code) pair here has a supported kwsweep row declaring
     `PROVES-T6:<code>` with that `FORM:` tag. Those rows run in `stored` mode,
     so the reference's ` in <line>` is part of what is compared.
 
-🔴 AN ENTRY IS A MEASUREMENT, NOT AN OPINION. Each one is written from a probe run
-against the reference (never from our own handler -- the `kwforms` circularity
-rule: a keyword implemented too simply would get a smaller denominator) and
-carries its provenance: the probe, its output file and the date.
+An entry is a measurement, not an opinion. Each is written from a probe run
+against the reference, never from our own handler (a keyword implemented too
+simply would get a smaller denominator), and carries its provenance: the probe
+and its output file.
 
-⚠️ ABSENCE IS NOT AN EMPTY SET. A keyword missing here has no measured error set
+Absence is not an empty set: a keyword missing here has no measured error set
 yet and cannot reach T6.
 """
 from __future__ import annotations
 
 # keyword -> form -> the error codes the reference raised for that form, and
 # where that was measured (PROVENANCE); only a probe run writes an entry.
-# 📏 BATCH 1, MEASURED 2026-09-27 (D-KWT6 S2): ten one-form functions already at
-# level 3. The battery per argument: wrong type, missing, one extra, and the range
-# edges named in the probe. zerobas matched the reference on all 48 cases.
+# Batch 1: ten one-form functions. Per argument: wrong type, missing, one extra,
+# and the range edges named in the probe. Measured: zerobas matched the reference
+# on all 48 cases.
 ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "ABS": {"magnitude": frozenset({2, 13})},
     "SGN": {"sign": frozenset({2, 13})},
@@ -46,8 +46,8 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "CHR$": {"code-to-char": frozenset({2, 5, 6, 13})},
     "LEN": {"length": frozenset({2, 13})},
     "PEEK": {"address-read": frozenset({2, 6, 13})},
-    # 📏 BATCH 2, MEASURED 2026-09-27 (t6enum_probe.py --batch=2 -> t6enum_b2.out):
-    # multi-argument functions and statements, every argument faulted in turn.
+    # Batch 2 (t6enum_probe.py --batch=2 -> t6enum_b2.out): multi-argument
+    # functions and statements, every argument faulted in turn.
     "LEFT$": {"prefix": frozenset({2, 5, 6, 13})},
     "RIGHT$": {"suffix": frozenset({2, 5, 6, 13})},
     "STRING$": {"repeat": frozenset({2, 5, 6, 13})},
@@ -68,7 +68,7 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "POKE": {"address-value": frozenset({2, 5, 6, 13, 24})},
     "VPOKE": {"address-value": frozenset({2, 5, 6, 13, 24})},
     "SOUND": {"register-value": frozenset({2, 5, 13, 24})},
-    # 📏 BATCH 3, MEASURED 2026-09-27 on the CF-3300 (the Disk BASIC oracle;
+    # Batch 3, on the CF-3300 (the Disk BASIC oracle;
     # t6enum_probe.py --batch=3 -> t6enum_b3.out).
     "MKI$": {"int-to-string": frozenset({2, 6, 13})},
     "CVI": {"string-to-int": frozenset({2, 5, 13})},
@@ -77,8 +77,8 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "MKD$": {"double-to-string": frozenset({2, 13})},
     "CVD": {"string-to-double": frozenset({2, 5, 13})},
     "DSKF": {"free-space": frozenset({2, 5, 13, 62})},
-    # 📏 BATCH 4, MEASURED 2026-09-27 (t6enum_probe.py --batch=4 -> t6enum_b4.out):
-    # statements and multi-form keywords, one-line scenarios per form.
+    # Batch 4 (t6enum_probe.py --batch=4 -> t6enum_b4.out): statements and
+    # multi-form keywords, one-line scenarios per form.
     "INSTR": {"search": frozenset({2, 13}), "search-from": frozenset({2, 5, 6, 13})},
     "MID$": {"substring-3arg": frozenset({2, 5, 6, 13}), "substring-to-end": frozenset({2, 5, 6, 13}), "assign": frozenset({2, 5, 6, 13})},
     "NEXT": {"bare": frozenset({1}), "named": frozenset({1, 2}), "comma-list": frozenset({1})},
@@ -89,9 +89,9 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "SWAP": {"exchange": frozenset({2, 5, 9, 13})},
     "ERASE": {"free-array": frozenset({2, 5})},
     "DIM": {"one-dimensional": frozenset({2, 5, 6, 9, 10, 13}), "multi-dimensional": frozenset({5, 9, 10, 13})},
-    # 📏 BATCH 5, MEASURED 2026-09-27 (t6enum_probe.py --batch=5 -> t6enum_b5.out).
-    # ⚠️ INKEY$'s only code (13) is `A=INKEY$` -- the ASSIGNMENT's type mismatch,
-    # since `INKEY$(1)` reads OK on the reference: weak evidence for INKEY$ itself.
+    # Batch 5 (t6enum_probe.py --batch=5 -> t6enum_b5.out).
+    # INKEY$'s only code (13) is `A=INKEY$`, the assignment's type mismatch, since
+    # `INKEY$(1)` reads OK on the reference: weak evidence for INKEY$ itself.
     "AND": {"bitwise-and": frozenset({6, 13, 24})},
     "OR": {"bitwise-or": frozenset({6, 13, 24})},
     "XOR": {"bitwise-xor": frozenset({6, 13, 24})},
@@ -117,8 +117,8 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "POS": {"column-read": frozenset({2})},
     "LPOS": {"column-read": frozenset({2})},
     "RND": {"reseeded-draw": frozenset({2, 13})},
-    # 📏 BATCH 6, MEASURED 2026-09-27 (t6enum_probe.py --batch=6 -> t6enum_b6.out):
-    # multi-form statements; RESUME not measurable by this probe (untrappable).
+    # Batch 6 (t6enum_probe.py --batch=6 -> t6enum_b6.out): multi-form
+    # statements; RESUME is not measurable by this probe (untrappable).
     "FOR": {"ascending": frozenset({2, 13, 24}), "step": frozenset({2, 13, 24}), "negative-step": frozenset({13, 24})},
     "IF": {"then": frozenset({2, 8, 13}), "else": frozenset({8, 13}), "goto": frozenset({2, 8, 13})},
     "CLEAR": {"bare": frozenset({2}), "string-space": frozenset({5, 6, 7, 13}), "himem": frozenset({5, 13, 24})},
@@ -130,14 +130,13 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "DEFSNG": {"single-letter": frozenset({2}), "letter-range": frozenset({2})},
     "DEFDBL": {"single-letter": frozenset({2}), "letter-range": frozenset({2})},
     "DEFSTR": {"single-letter": frozenset({2}), "letter-range": frozenset({2})},
-    # --- batch 7: graphics statements, device functions, ON/KEY/FN, PLAY, SET.
-    # 🔬 CIRCLE AND PAINT WERE HELD BACK until their three unread cases were
-    # (scratchpad/t6enum_b7_rerun.out)
-    # read alone (2026-09-27): `PAINT(1,1),1,1,1` is 2 and `PAINT(1,1),1,16`
-    # completes (a slow fill, 60 s); `CIRCLE(99,99),-5` completes too, after
-    # MINUTES (a huge circle) -- so neither is an error, and PAINT's border form
-    # gains the 2 the batch window missed. zerobas raises 5 on the negative
-    # radius: D-CIRCNEGR, filed, and not part of the reference's set.
+    # Batch 7: graphics statements, device functions, ON/KEY/FN, PLAY, SET.
+    # CIRCLE and PAINT have three cases the batch window could not read; they were
+    # read alone (scratchpad/t6enum_b7_rerun.out): `PAINT(1,1),1,1,1` is 2 and
+    # `PAINT(1,1),1,16` completes (a slow fill, 60 s); `CIRCLE(99,99),-5` completes
+    # too, after minutes (a huge circle). Neither is an error, and PAINT's border
+    # form gains the 2. zerobas raises 5 on the negative radius, which is not part
+    # of the reference's set.
     "CIRCLE": {"centre-radius": frozenset({2, 5, 13}), "arc": frozenset({5, 13}), "step-relative": frozenset({2, 13}), "aspect": frozenset({2, 5, 13}), "colour-default": frozenset({24})},
     "PAINT": {"flood": frozenset({2, 5, 13}), "fill-colour": frozenset({5, 13}), "border-colour": frozenset({2, 13})},
     "PSET": {"colour-explicit": frozenset({2, 5, 13}), "colour-default": frozenset({2, 24}), "step-relative": frozenset({2, 5, 13}), "mode-screen3": frozenset({5, 6, 13})},
@@ -160,17 +159,17 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "STOP": {"break": frozenset({2})},
     "PLAY": {"notes": frozenset({5, 13}), "note-number": frozenset({5}), "rest": frozenset({5}), "octave": frozenset({5}), "default-length": frozenset({5}), "tempo": frozenset({5}), "volume": frozenset({5}), "envelope": frozenset({5}), "multi-voice": frozenset({2, 13}), "substring-exec": frozenset({5, 13})},
     "SET": {"refuse": frozenset({5})},
-    # --- batch 8: Disk BASIC statements, on the CF-3300 (NEEDS-DISK rows). RUN is
-    # NOT here: `RUN 99` / `RUN 1,2` gave no reading -- RUN disarms ON ERROR, so
-    # its line form's errors are untrappable to this probe and its set is not
-    # known complete.
+    # Batch 8: Disk BASIC statements, on the CF-3300 (NEEDS-DISK rows). RUN is not
+    # here: `RUN 99` / `RUN 1,2` gave no reading. RUN disarms ON ERROR, so its
+    # line form's errors are untrappable to this probe and its set is not known
+    # complete.
     "OPEN": {"input": frozenset({2, 13, 52, 53, 56}), "output": frozenset({13, 54, 56, 62}), "append": frozenset({2, 53}), "random": frozenset({2, 5, 13})},
     "CLOSE": {"all": frozenset({13, 24}), "channel": frozenset({5, 13, 52})},
     "KILL": {"delete-file": frozenset({13, 24, 53, 62, 64})},
-    # NAME and COPY gained 64 on 2026-09-28 (D-COPYNAMEOPEN): batch 8 never opened
-    # a file first. An OPEN old name (NAME) or an open source or destination
-    # (COPY) is `File still open` on the CF-3300 (scratchpad/killopen_probe.py ->
-    # scratchpad/copynameopen_run.out), and for NAME it outranks 65.
+    # NAME and COPY have 64 because batch 8 never opened a file first. An open old
+    # name (NAME) or an open source or destination (COPY) is `File still open` on
+    # the CF-3300 (scratchpad/killopen_probe.py -> scratchpad/copynameopen_run.out),
+    # and for NAME it outranks 65.
     "NAME": {"rename": frozenset({13, 53, 64, 65})},
     "FILES": {"bare": frozenset({2, 13}), "pattern": frozenset({53, 62})},
     "FIELD": {"bind-buffer": frozenset({2, 13, 50, 52, 59})},
@@ -181,18 +180,18 @@ ERRSETS: dict[str, dict[str, frozenset[int]]] = {
     "LOF": {"length": frozenset({13, 52, 59})},
     "MERGE": {"merge-file": frozenset({13, 24, 53})},
     "LOAD": {"plain": frozenset({13, 24, 53}), "run": frozenset({2, 53})},
-    # SAVE tokenised gained 2 on 2026-09-28: batch 8 never asked a junk TAIL, and
+    # SAVE tokenised has 2 because batch 8 never asked a junk tail, and
     # `SAVE "J.BAS" 5` is Syntax error on the CF-3300, raised before any write
     # (scratchpad/colon_probe.py junk5 -> scratchpad/colon_after_run.out).
-    # 📏 BATCH 9, MEASURED 2026-09-28 on the VG-8020 (scratchpad/t6enum_probe.py
-    # --batch=9 -> scratchpad/t6enum_b9.out): the never-enumerated keywords that fit
-    # the in-program shape. RESUME read nothing on EITHER machine (a shape problem,
-    # not a set) and WIDTH's same-width / PRINT's separator forms were not asked,
-    # so those three keywords are not entered.
-    # 📏 BATCH 10, MEASURED 2026-09-28 on the VG-8020 (--batch=10 ->
-    # scratchpad/t6enum_b10.out): editor / program / device commands, error cases
-    # only. AUTO, CLOAD, LLIST and LFILES were left out (they wait for input, tape
-    # or a printer); `RENUM 100,5` and `CSAVE "A",2` read nothing on either machine.
+    # Batch 9, on the VG-8020 (scratchpad/t6enum_probe.py --batch=9 ->
+    # scratchpad/t6enum_b9.out): the not-yet-enumerated keywords that fit the
+    # in-program shape. RESUME read nothing on either machine (a shape problem, not
+    # a set) and WIDTH's same-width / PRINT's separator forms were not asked, so
+    # those three keywords are not entered.
+    # Batch 10, on the VG-8020 (--batch=10 -> scratchpad/t6enum_b10.out): editor,
+    # program and device commands, error cases only. AUTO, CLOAD, LLIST and LFILES
+    # are left out (they wait for input, tape or a printer); `RENUM 100,5` and
+    # `CSAVE "A",2` read nothing on either machine.
     "MOTOR": {"toggle": frozenset({2}), "on": frozenset({2}), "off": frozenset({2})},
     "CMD": {"refuse": frozenset({5})},
     "IPL": {"refuse": frozenset({5})},
@@ -269,9 +268,8 @@ for _k in ("FRE", "VAL", "USR", "VARPTR", "WAIT", "DATA"):
 PROVENANCE["VARPTR"] += ("; file-channel codes 2 (`#` alone) and 5 (#-1, #256) from "
                          "scratchpad/varptrch_probe.py -> scratchpad/varptrch_run.out, "
                          "VG-8020 AND CF-3300, 2026-09-30 -- batch 9 never faulted them")
-# 📏 D-KWERRSETGAP, MEASURED 2026-10-14: codes the batches never faulted (an
-# argument past 32767, an unset or out-of-range operand), named by the keyword
-# pages and verified on the VG-8020 before being added.
+# Codes the batches never faulted (an argument past 32767, an unset or
+# out-of-range operand), named by the keyword pages and verified on the VG-8020.
 for _k in ("STRING$", "SPACE$", "MID$", "SWAP", "INP", "OUT", "VARPTR"):
     PROVENANCE[_k] += ("; D-KWERRSETGAP codes (6 past the int16 range; SWAP / VARPTR 5 "
                        "unset, 9 past the DIM) from scratchpad/errsetgap_probe.py -> "

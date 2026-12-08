@@ -3,60 +3,51 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""pin_plan -- plan and gate the code bytes pinned at fixed addresses in the main BASIC image.
 
-pin_plan -- plan (and later gate) code bytes PINNED at fixed addresses in the
-main BASIC image (D-BASICINT, Joost 2026-10-15: three undocumented BASIC-ROM
-entry points that tape games call must exist at the SAME addresses).
-
 A pin is placed by inserting, at some source point P whose address is b,
 
-        ds      PIN - $         ; the pad -- MUST stay ~0
+        ds      PIN - $         ; the pad, ideally ~0
         <pin bytes>             ; at PIN exactly
 
-so everything after P moves up by (PIN - b) + len. Joost's constraint: "We have
-to be careful that we do not create growing holes by pinning addresses." The pad
-absorbs EVERY size change of the code between the region start and P, in BOTH
-directions -- shrink that code and the hole grows silently; grow it past the pin
-and the `ds` goes negative. Hence the two modes:
+so everything after P moves up by (PIN - b) + len. The pad absorbs every size
+change of the code between the region start and P, in both directions: shrink
+that code and the hole grows silently; grow it past the pin and the `ds` goes
+negative. Hence the modes:
 
-  PLAN (default). For each pin: the split points b <= PIN where the instruction
-  ending at b is an UNCONDITIONAL transfer (nothing falls through into the pad),
+  plan (default). For each pin: the split points b <= PIN where the instruction
+  ending at b is an unconditional transfer (nothing falls through into the pad),
   ranked by gap = PIN - b, with the source file:line to insert after; a "jr
-  bridge" fallback (`jr` over the pin from any instruction boundary); and REFILL
-  candidates -- self-contained chunks that could be moved into the pad.
+  bridge" fallback (`jr` over the pin from any instruction boundary); and refill
+  candidates, self-contained chunks that could be moved into the pad.
 
-  --check. The gate: on a BUILT image, verify the expected bytes sit at each pin.
+  --check. The gate: on a built image, verify the expected bytes sit at each pin.
   Exit 1 when one does not; exit 2 when the built ROM is not what the current
   sources assemble to (stale build). The pad directly in front of each pin is
-  REPORTED, split into FREE bytes (`ds`/org gap) and `jr` BRIDGE bytes; it is no
-  longer a failure (Joost 2026-10-20: "I don't think we have to fill holes before
-  pins exactly every time, but we do need to consider them free space we probably
-  want to use again eventually"). --budget N restores the old limit on the total.
+  reported, split into free bytes (`ds`/org gap) and `jr` bridge bytes; a pad is
+  free space to reuse, not a failure. --budget N limits the total.
 
   --holes. The same measurement as two `measure:` lines for `make basic-reloc`'s
-  wall readout -- free bytes in front of the pins, per region and per hole -- so a
-  pad is counted as free space instead of disappearing behind a pin.
+  wall readout: free bytes in front of the pins, per region and per hole.
 
-WHERE THE INSTRUCTION BOUNDARIES COME FROM. `pasmo -d` prints, for every pass,
-a listing of every emitted item: `ADDR:HEX<TAB>MNEMONIC`, `ADDR:<TAB>label X`,
-`DEFB/DEFW/DEFS of N bytes`, INCLUDE / End of INCLUDE nesting, and the source
-text of lines skipped by a false IF (prefixed `-`). The LAST pass is the one
-whose bytes are emitted, so the boundaries are the assembler's own -- exact, and
-code vs data is known from the source directive, not guessed. The binary pasmo
-writes alongside is compared byte-for-byte with the listing's addresses. Nothing
-here disassembles anything but zerobas's own sources.
+Instruction boundaries. `pasmo -d` prints, for every pass, a listing of every
+emitted item: `ADDR:HEX<TAB>MNEMONIC`, `ADDR:<TAB>label X`, `DEFB/DEFW/DEFS of N
+bytes`, INCLUDE / End of INCLUDE nesting, and the source text of lines skipped
+by a false IF (prefixed `-`). The last pass is the one whose bytes are emitted,
+so the boundaries are the assembler's own, and code vs data is known from the
+source directive, not guessed. The binary pasmo writes alongside is compared
+byte-for-byte with the listing's addresses.
 
-The one thing the listing does NOT print is a source line number per item; this
-tool recovers it by aligning each included file's lines against that file's
-items in order (labels, mnemonics, skipped `-` lines). The coverage of that
-alignment is printed; an unmapped item falls back to its label's line.
+The listing does not print a source line number per item; this tool recovers it
+by aligning each included file's lines against that file's items in order
+(labels, mnemonics, skipped `-` lines). The coverage of that alignment is
+printed; an unmapped item falls back to its label's line.
 
-HAZARDS CHECKED per split point: a 1-byte `db <opcode>` skip trick just before
-the transfer that would SWALLOW it (then execution falls through after all);
+Hazards checked per split point: a 1-byte `db <opcode>` skip trick just before
+the transfer that would swallow it (then execution falls through after all);
 `jr`/`djnz` whose span crosses P and would overflow +/-128 once P grows by
-gap+len; labels inside [b, PIN+len) (they move -- harmless for `jp`/`call`, the
-jr check covers the rest); a file that sub/ or disk/ ALSO include (a pad
-there would be assembled into that ROM too). NOT checked: the tree's own
-`if ... db ERROR_NAME endif` layout assertions -- a re-assembly runs them.
+gap+len; labels inside [b, PIN+len) (they move: harmless for `jp`/`call`, the
+jr check covers the rest); a file that sub/ or disk/ also include (a pad there
+would be assembled into that ROM too). Not checked: the tree's own
+`if ... db ERROR_NAME endif` layout assertions; a re-assembly runs them.
 
     python3 tools/pin_plan.py                      # plan for the PINS table
     python3 tools/pin_plan.py --pin 0x3297:E1C9    # plan one ad-hoc pin
@@ -80,8 +71,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 # ---------------------------------------------------------------------------
-# THE PIN LIST. expect = exact bytes, or "jp" (C3 + a target inside the main
-# image; `target` names the symbol it must reach once the slice exists).
+# The pin list. expect = exact bytes, or "jp" (C3 + a target inside the main
+# image; `target` names the symbol it must reach).
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Pin:
@@ -93,33 +84,30 @@ class Pin:
 
 
 PINS = [
-    # D-ESIDXAL (2026-11-14): $3283 and $475A stood in the source as `ds` pins but not
-    # here, so neither was CHECKED and the wall readout never counted the pad in front
-    # of them (180 B appeared in front of $475A when stmt_table moved out -- unseen).
-    # ($3283 crt_rows is no longer pinned (D-CBIOS032, 2026-11-22): only the retired
-    # crtcnt-bound.patch called it by address; the sub ROM takes it from the resident ABI.)
+    # Every pin the source places as a `ds` pad is listed here, so each is checked
+    # and the wall readout counts the pad in front of it. $3283 crt_rows is not
+    # pinned: the sub ROM takes it from the resident ABI.
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
-    # $475A: the published Illegal function call entry (D-USRDEF, every USRTAB vector
-    # at power-on): ld a,5; the `jp raise_error` after it moves.
+    # $475A: the published Illegal function call entry (every USRTAB vector at
+    # power-on): ld a,5; the `jp raise_error` after it moves.
     Pin(0x475A, 2, bytes.fromhex("3E05"), None, "D-USRDEF FCERR: ld a,5 / jp raise_error"),
-    # $4EF8: Head over Heels returns into it (D-BAREEXTRA's tape regression, 2026-10-24)
+    # $4EF8: Head over Heels returns into it.
     Pin(0x4EF8, 4, bytes.fromhex("EB912FC9"), None, "D-BASICINT ex de,hl / sub c / cpl / ret"),
     Pin(0x6CF3, 3, "jp", "lh_back", "D-BASICINT BLOAD,R continuation: jp lh_back"),
-    # $73AC IS the RUN entry's body (basic/field.asm basicint_run), not a `jp` to
+    # $73AC is the RUN entry's body (basic/field.asm basicint_run), not a `jp` to
     # it: the 8 bytes checked are its address-free head -- ld hl,(VARTAB $F6C2) /
     # dec hl / dec hl / ld (PRGEND $FC96),hl; the `jp run_prog_top` after them moves.
-    # (PRGEND was $F6E8 until D-BOOTCELLS step 3 moved the cell out of PARM1: the
-    # operand is zerobas's own cell, not a published one, so only these 2 bytes moved.)
-    # $72D4 / $72E9 are the D-BASICINT2 tape bodies (basic/field.asm): the 6 bytes
-    # checked are their address-free head -- push bc / push de / push hl / call
-    # TAPIN ($00E4) or TAPION ($00E1); the `jp c,dpl_dio` after them moves.
+    # The PRGEND operand is zerobas's own cell, not a published one.
+    # $72D4 / $72E9 are the tape bodies (basic/field.asm): the 6 bytes checked are
+    # their address-free head -- push bc / push de / push hl / call TAPIN ($00E4)
+    # or TAPION ($00E1); the `jp c,dpl_dio` after them moves.
     Pin(0x72D4, 6, bytes.fromhex("C5D5E5CDE400"), None, "D-BASICINT2 tape byte read: TAPIN, ERR 19"),
     Pin(0x72E9, 6, bytes.fromhex("C5D5E5CDE100"), None, "D-BASICINT2 tape start: TAPION, ERR 19"),
     Pin(0x73AC, 8, bytes.fromhex("2AC2F62B2B2296FC"), None,
         "D-BASICINT RUN entry: PRGEND := VARTAB - 2, then run_prog_top"),
     Pin(0x73E5, 3, "jp", "basicint_play", "D-AVTAK PLAY body: jp basicint_play (call pl_args, return)"),
-    # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU: INITXT $006C (D-NMSHOST step 14,
-    # basic/program.asm, skipped as the operand of a `ld de,nn`)
+    # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
+    # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
     Pin(0x7D2F, 2, bytes.fromhex("6C00"), None, "D-NMSHOST start-up screen word: dw INITXT (EU locale)"),
 ]
 
@@ -130,7 +118,7 @@ REGIONS = (("low", BASIC_ORG, 0x4000, "__MEAS_LOW_END"),
 SHARING_TREES = ("sub", "disk")
 
 # ---------------------------------------------------------------------------
-# Z80 helpers (only for OUR bytes: transfer opcodes and the db-skip check)
+# Z80 helpers (only for our own bytes: transfer opcodes and the db-skip check)
 # ---------------------------------------------------------------------------
 JR_OPS = {0x18, 0x20, 0x28, 0x30, 0x38, 0x10}      # jr, jr cc, djnz
 
@@ -412,7 +400,7 @@ def load_image() -> Image:
             if it.addr < TOP:
                 im.labels.setdefault(it.addr, []).append(it)
     im.idx_of = {it.addr: i for i, it in enumerate(code)}
-    # swallow: a 1-byte-ish `db <opcode>` whose decoded length runs INTO this item
+    # swallowed: a short `db <opcode>` whose decoded length runs into this item
     for i, it in enumerate(code):
         sw = False
         for j in range(max(0, i - 3), i):
@@ -609,8 +597,8 @@ def chunks(im: Image) -> list[Chunk]:
 
 
 def refills(im: Image, pin: Pin, split: Split, all_chunks: list[Chunk]):
-    """Chunks that could be MOVED INTO the pad. Only chunks AFTER P (same region)
-    or in the OTHER region reduce it: moving a chunk from before P just grows
+    """Chunks that could be moved into the pad. Only chunks after P (same region)
+    or in the other region reduce it: moving a chunk from before P just grows
     `ds PIN-$` by the same amount."""
     r = region_of(pin.addr)
     p_cur = split.item.addr + split.item.size
@@ -642,7 +630,7 @@ def exact_fill(cands: list[Chunk], gap: int):
 
 
 # ---------------------------------------------------------------------------
-# PLAN
+# Plan
 # ---------------------------------------------------------------------------
 def fmt_chunk(c: Chunk, im: Image) -> str:
     extra = f" (+{len(c.names) - 1} inner labels)" if len(c.names) > 1 else ""
@@ -729,13 +717,13 @@ def plan(im: Image, pins: list[Pin], top: int) -> int:
             if combo:
                 print(f"    best fill from these: {got}/{s0.gap} B with {len(combo)} chunk(s): "
                       f"{', '.join(c.names[0] for c in combo)}")
-    # ---- combined: earlier pins shift later ones in the same region
+    # combined: earlier pins shift later ones in the same region
     print()
     print("=== COMBINED (pins applied in address order, pads unfilled)")
     inserted: list[tuple[int, int]] = []          # (current insertion addr, grow)
 
     def shift(a):
-        # a pad only moves code in ITS region: the low region ends in
+        # a pad only moves code in its own region: the low region ends in
         # `ds $4000-$`, which absorbs the growth before page 1
         return a + sum(g for p, g in inserted if a >= p and region_of(a) == region_of(p))
     for r in REGIONS:
@@ -765,7 +753,7 @@ def plan(im: Image, pins: list[Pin], top: int) -> int:
 
 
 # ---------------------------------------------------------------------------
-# CHECK
+# Check
 # ---------------------------------------------------------------------------
 def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
           holes: bool = False) -> int:
@@ -810,7 +798,7 @@ def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
                 j -= 1
                 continue
             # a jr bridge over the pin; `>=` because a body pin (checked by its head
-            # bytes only) is longer than pin.length -- any forward jr from right
+            # bytes only) is longer than pin.length: any forward jr from right
             # before the pin that lands past its start is skipping it.
             if it.kind == "instr" and it.hexb[:1] == b"\x18" and (jr_target(it) or 0) >= pin.addr + pin.length:
                 bridge = 2
@@ -825,15 +813,13 @@ def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
                   f"{f' + {bridge} B jr bridge' if bridge else ''}  -- {pin.note}")
     if holes:
         # the wall readout's view: free bytes per region, each hole named, so a pad
-        # is counted as free space and its fragmentation stays visible
-        # the split is PAGE 1's start, not BASE (the image base, $2781): the low
-        # region is BASE..$3FFF (fixed 2026-10-20, when the first low-region pad
-        # appeared and was reported under page 1)
+        # is counted as free space and its fragmentation stays visible. The split
+        # is page 1's start, not BASE (the image base): the low region is BASE..$3FFF.
         for name, lo, hi in (("low region", BASE, 0x4000), ("page-1", 0x4000, TOP)):
             hs = [(a, n) for a, n in rows if lo <= a < hi and n]
             print(f"    measure: {name + ' pin pads':23s}= {sum(n for _, n in hs)} B free "
                   f"in front of pins ({', '.join(f'{n} B at ${a:04X}' for a, n in hs) or 'none'})")
-            if sum(n for _, n in hs) < 256:     # Joost 2026-11-25: a filling ROM must announce itself
+            if sum(n for _, n in hs) < 256:     # a filling ROM must announce itself
                 print(f"⚠️  LOW ROOM: the main ROM's {name} has {sum(n for _, n in hs)} B free (< 256) -- carve before "
                       f"adding (re-run `make basic-reloc`)")
         if fails:
@@ -873,10 +859,9 @@ def main() -> int:
             sys.exit(f"pin_plan: ${p.addr:04X} len {p.length} is not inside one main region")
     if a.holes:
         # The wall readout runs in `make basic-reloc`, which CI's Linux job runs
-        # with the DISTRIBUTION pasmo 0.5.3 (D-PASMO053), whose `-d` listing has no
-        # pass boundaries this parser can find (CI red on 3f20c0b4, 2026-10-20). A
-        # readout must not break the build it reports on: say NOT MEASURED, loudly,
-        # and leave the strict answer to `make pin-check`.
+        # with the distribution pasmo 0.5.3, whose `-d` listing has no pass
+        # boundaries this parser can find. A readout must not break the build it
+        # reports on: say NOT MEASURED and leave the strict answer to `make pin-check`.
         try:
             im = load_image()
         except SystemExit as e:

@@ -1,54 +1,42 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-DISKMOUNT — a scratch probe that types a DRIVE verb must mount a disk.
+r"""Scratch probes that type a drive verb must mount a disk.
 
-TODO.md, filed 2026-08-22: booting `C-BIOS_MSX1_EU_REPACK_DISK` without `diska=`
-made `OPEN"TS.TXT"FOR OUTPUT AS #1` answer **ERR 59** -- which is exactly what a
-channel-ceiling violation looks like. **The apparatus fault reads as a language
-rule**, and a probe that hits it reports a BASIC finding that does not exist.
+Booting `C-BIOS_MSX1_EU_REPACK_DISK` without `diska=` makes
+`OPEN"TS.TXT"FOR OUTPUT AS #1` answer ERR 59, which is exactly what a
+channel-ceiling violation looks like. An apparatus fault reads as a language
+rule, so a probe that hits it reports a BASIC finding that does not exist.
 
-\U0001f3af THE LIBRARY HALF IS ALREADY BUILT: `probe_sides.diska()` hands the
-image only to machines that have a drive, and `require_disk()` refuses outright
-for a probe whose rows are meaningless without one. What was never done is the
-DENOMINATOR -- nobody counted how many scratch probes still type a disk verb at
+`probe_sides.diska()` hands the image only to machines that have a drive, and
+`require_disk()` refuses outright for a probe whose rows are meaningless
+without one. This tool counts the scratch probes that still type a disk verb at
 a machine with no image mounted.
 
-🔴 AND A NAIVE SCAN WOULD BE WRONG, WHICH IS THE DESIGN. Not every
-`OPEN"` needs a drive: `LPT:`, `CRT:`, `CAS:` and `GRP:` are DEVICE channels,
-`LOAD"CAS:"`/`SAVE"CAS:"` are tape, and a probe that only ever mentions those is
-correct with no disk at all. Counting them would inflate the finding and claim
+A naive scan is wrong: not every `OPEN"` needs a drive. `LPT:`, `CRT:`, `CAS:`
+and `GRP:` are device channels and `LOAD"CAS:"`/`SAVE"CAS:"` are tape, so a probe
+that only mentions those is correct with no disk. Counting them would claim
 apparatus debt that does not exist.
 
-So a file is REPORTED only when BOTH hold:
-  * some string literal in it types a verb that reaches the DRIVE, after the
+A file is reported only when both hold:
+  * some string literal in it types a verb that reaches the drive, after the
     device and cassette forms are excluded; and
-  * no `diska` appears anywhere in the file.
+  * no `diska` appears anywhere in the file or the tracked modules it imports.
 
-🔴 AND THE FIRST CUT WAS TEXTUAL, WHICH PUT PROSE IN THE FINDING. It read
-every non-comment line, so `fatverb_knives`, `filesguard_knife`, `ngram12_knives`
-and others matched on the word `FILES` or `LOAD"file"` **inside their own
-docstrings**, and `bareform_probe` matched a PYTHON LIST of keyword names. 29
-hits, most of them sentences. The scan now parses with `ast` and tests only
-string literals that are NOT docstrings -- the strings a probe could actually
-type at a machine.
+The scan parses with `ast` and tests only string literals that are not
+docstrings, the strings a probe could actually type at a machine. A textual scan
+matched `FILES` or `LOAD"file"` inside docstrings and a Python list of keyword
+names. It also follows imports: a probe can mount through a framework such as
+`basic_probe_fldwidth`, whose `"dsk"` row tag selects a config that hands
+`run_cases` a writable copy.
 
-\U0001f7e2 AND A NO-MOUNT IS SOMETIMES CORRECT. `nodisk_probe` types `DSKF(0)`
-at the DISKLESS target on purpose: the absence of a drive IS its subject. Files
-whose text names the diskless machine are reported separately rather than
-counted as debt.
+A no-mount is sometimes correct: `nodisk_probe` types `DSKF(0)` at the diskless
+target on purpose, because the absence of a drive is its subject. Files whose
+text names the diskless machine are reported separately rather than counted as
+debt.
 
-🔴 AND THE SECOND CUT WAS STILL WRONG, IN THE WAY IT HAD ALREADY WARNED
-ABOUT. Seven probes typed `OPEN"TS.DAT"AS #1 LEN=128` with no `diska` anywhere
-in the file -- and they mount correctly, through `basic_probe_fldwidth`, whose
-`"dsk"` row tag selects a config that hands `run_cases` a writable copy. The
-scan now FOLLOWS IMPORTS: a file counts as mounting if it, or any tracked module
-it imports, mentions `diska`. Reading one hit is what found this; the caveat was
-already written and I still had to go and look.
-
-⚠️ STILL A SHORTLIST, NOT A VERDICT. Every hit prints the literal that triggered
-it, because the next false positive will be a shape this docstring has not
-imagined either.
+The output is a shortlist, not a verdict. Every hit prints the literal that
+triggered it, so a false positive of a new shape can be recognised.
 """
 from __future__ import annotations
 
@@ -59,7 +47,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRATCH = os.path.join(ROOT, "scratchpad")
-# ⚠️ Imported for its side effect: it points `tempfile` at the /tmp/zerobas root,
+# Imported for its side effect: it points `tempfile` at the /tmp/zerobas root,
 # which `temp-root-check` requires of every bare tempfile call below.
 sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
 import probe_tmp                                                  # noqa: E402,F401
@@ -72,9 +60,9 @@ FILE_OPEN = re.compile(r"\b(OPEN|LOAD|SAVE|BLOAD|BSAVE|MERGE|RUN)\s*\"([^\"]*)\"
 DEVICE = re.compile(r"^(LPT|CRT|CAS|GRP|COM)\s*:", re.I)
 
 
-# 🔴 THE THREE KNOWN-BENIGN HITS, EACH WITH THE REASON READ OUT OF THE
-# FILE. The set may shrink freely; it grows only in a visible diff carrying a
-# sentence, which is the same discipline as the other pinned sets in tools/.
+# Known-benign hits, each with the reason read out of the file. The set may
+# shrink freely; it grows only in a visible diff carrying a sentence, like the
+# other pinned sets in tools/.
 ALLOW = {
     "diskmount_machine_edit.py":
         "the edit script of starts_machine() itself (2026-12-05): it writes the selftest's planted probe text, "
@@ -89,12 +77,11 @@ ALLOW = {
     "strtm_probe.py":
         "`KILL 5` is a Type-mismatch row (t.kill, expecting 'bail-missed') -- a "
         "NUMERIC argument raises before any drive access, so no image is needed",
-    # 🔴 D-CFEVAL (2026-09-15): FIVE PROBES WHOSE SUBJECT *IS* THE ABSENCE OF
-    # A DISK. They run `FILES` on the CF-3300 with no image precisely so the verb
-    # fails on the medium, because what is being measured is the CALL PATH -- which
-    # slot each hook points at, when the inter-slot stub fires, and who reads the
-    # argument -- not the directory listing. Mounting an image would add a real
-    # directory read and lengthen the very trace being examined.
+    # Five probes whose subject is the absence of a disk. They run `FILES` on the
+    # CF-3300 with no image so the verb fails on the medium: what is measured is
+    # the call path (which slot each hook points at, when the inter-slot stub
+    # fires, who reads the argument), not the directory listing. Mounting an image
+    # would add a real directory read and lengthen the trace being examined.
     "cf_stubfind.py":
         "`FILES 5` drives the inter-slot trace, not a drive. 🔴 AND THIS PROBE IS "
         "KEPT AS A RECORDED BLIND INSTRUMENT: at t=22 s the CF-3300 is still at "
@@ -122,7 +109,7 @@ def needs_drive(line: str) -> str | None:
         return m.group(1)
     for verb, arg in FILE_OPEN.findall(line):
         if DEVICE.match(arg.strip()):
-            continue          # a device or cassette channel -- no drive needed
+            continue          # device or cassette channel: no drive needed
         if not arg.strip():
             continue          # `RUN ""` and friends: not a filename
         return f'{verb}"{arg[:20]}"'
@@ -134,7 +121,7 @@ SEARCH_DIRS = ("scratchpad", os.path.join("probes", "basic"),
 
 
 def imported_modules(src: str):
-    """Module names this file imports, in any of the three probe directories."""
+    """Top-level module names this file imports."""
     try:
         tree = ast.parse(src)
     except SyntaxError:
@@ -148,11 +135,11 @@ def imported_modules(src: str):
 
 
 def mounts(src: str, seen=None) -> bool:
-    """True if this file -- or anything it imports -- hands over a `diska`.
+    """True if this file, or a module it imports, mentions `diska`.
 
-    ONE level of import is followed, and that is a stated limit rather than an
-    oversight: the frameworks in this tree mount directly, and chasing the whole
-    graph would make a shortlist into a static analyser.
+    Only one level of import is followed: the frameworks in this tree mount
+    directly, and chasing the whole graph would turn a shortlist into a static
+    analyser.
     """
     if "diska" in src:
         return True
@@ -168,9 +155,10 @@ def mounts(src: str, seen=None) -> bool:
     return False
 
 
-# 🧩 2026-12-05 (Joost approved): A SCRIPT THAT STARTS NO MACHINE TYPES NOTHING. Edit scripts carry drive verbs in the
-# asm / docs text they write (sliceB_edit.py, chanload_item_edit.py ...); five such false hits in two days, each an
-# ALLOW entry. A file counts as a PROBE only if it -- or one level of what it imports, as `mounts` -- names a launcher.
+# A script that starts no machine types nothing. Edit scripts carry drive verbs in
+# the asm / docs text they write (sliceB_edit.py, chanload_item_edit.py ...), which
+# would otherwise need an ALLOW entry each. A file counts as a probe only if it, or
+# one level of what it imports (as in `mounts`), names a launcher.
 LAUNCHERS = ("omsx_repl", "openmsx", "omsx_preflight", "probe_sides", "run_cases", "-machine")
 
 
@@ -190,11 +178,10 @@ def starts_machine(src: str) -> bool:
 
 
 def typed_strings(src: str):
-    """Every string literal in the file EXCEPT docstrings.
+    """Every string literal in the file except docstrings.
 
     A docstring is prose about the probe; a literal anywhere else is something
-    the probe may hand to the machine. Distinguishing them is the whole
-    difference between a denominator and a word count.
+    the probe may hand to the machine.
     """
     tree = ast.parse(src)
     docs = set()
@@ -247,11 +234,8 @@ def scan(scratch=SCRATCH, floor=50) -> int:
             continue
         hits.append((name, trig, "nodisk" in src.lower()))
 
-    # 🔴 ONLY THE REAL CORPUS CAN MAKE AN EXCUSE STALE. Scanning any
-    # other directory trivially fails to trip all three, so a blanket
-    # `set(ALLOW) - set(excused)` reported them all stale -- which is how the
-    # selftest's own S4/S5 arms went red against a temp corpus. The excuses name
-    # files in scratchpad/; nowhere else has an opinion about them.
+    # Only the real corpus can make an excuse stale: the excuses name files in
+    # scratchpad/, and any other directory trivially fails to trip them.
     stale = (sorted(set(ALLOW) - set(excused))
              if os.path.abspath(scratch) == os.path.abspath(SCRATCH) else [])
     print(f"disk-mount: {len(files)} scratch .py — no drive verb {clean}, "
@@ -285,9 +269,8 @@ def scan(scratch=SCRATCH, floor=50) -> int:
 
 
 def selftest() -> int:
-    """🔴 PLANT BOTH DIRECTIONS. A gate whose corpus has been clean since
-    the day it was written would print the same confident zero if its matcher
-    had rotted to `return None`."""
+    """Plant both directions: a gate over a clean corpus would print the same
+    zero if its matcher had rotted to `return None`."""
     import tempfile
     ok = True
 
@@ -305,18 +288,18 @@ def selftest() -> int:
             'OMSX = "openmsx"\nCASES = [("r.one", \'OPEN"TS.DAT"AS #1 LEN=128\')]\n')
         arm("S3 a probe that types OPEN\"TS.DAT\" with no mount goes RED",
             scan(d) == 1)
-        # ...and the same file WITH a mount is green again: this is what proves
-        # the arm keys on the mounting and not merely on the verb.
+        # The same file with a mount is green: the arm keys on the mounting,
+        # not merely on the verb.
         open(os.path.join(d, "offender_probe.py"), "a").write(
             'kw = {"diska": "copy.dsk"}\n')
         arm("S4 ...and adding a diska= makes it green (the control)", scan(d) == 0)
-        # A device channel must NOT trip it -- that is the false-positive class
-        # this scan exists to avoid.
+        # A device channel must not trip it: the false-positive class this scan avoids.
         open(os.path.join(d, "device_probe.py"), "w").write(
             'OMSX = "openmsx"\nCASES = [("r.lpt", \'OPEN"LPT:" FOR OUTPUT AS #1\')]\n')
         arm("S5 a DEVICE channel (LPT:) is not a drive verb", scan(d) == 0)
-        # 2026-12-05: an EDIT SCRIPT (no launcher) carries a drive verb in the text it writes -- not a hit; the
-        # same file once it starts a machine is (the control: starts_machine keys the arm, not the file name)
+        # An edit script (no launcher) carries a drive verb in the text it writes
+        # and is not a hit; the same file once it starts a machine is (the control:
+        # starts_machine keys the arm, not the file name).
         open(os.path.join(d, "x_edit.py"), "w").write("NEW = 'FILES then KILL\"A.TXT\"'\n")
         arm("S6 a script that starts no machine is not a hit (an edit script's text)", scan(d) == 0)
         open(os.path.join(d, "x_edit.py"), "a").write("OMSX = 'openmsx'\n")

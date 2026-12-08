@@ -21,7 +21,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_dead_code.py](../tools/check_dead_code.py) -- Standing gate: transitive dead-code sweep, both builds. *make `basic-reloc`, `deadcode`; called by `tools/who_reaches.py`*
 - [check_deferral_pins.py](../tools/check_deferral_pins.py) -- Every DEFERRED row's value is a face PIN, never free prose. *make `deferral-pin-check`*
 - [check_disk_deps.py](../tools/check_disk_deps.py) -- Every make target that runs a probe needing the FAT12 test image declares `$(DISK_TEST_DSK)` as a prerequisite. *make `diskdep-check`, `diskdep-selftest`; called by `tools/check_selftests.py`*
-- [check_disk_mount.py](../tools/check_disk_mount.py) -- A scratch probe that types a DRIVE verb must mount a disk. *make `disk-mount-check`*
+- [check_disk_mount.py](../tools/check_disk_mount.py) -- Scratch probes that type a drive verb must mount a disk. *make `disk-mount-check`*
 - [check_disk_walls.py](../tools/check_disk_walls.py) -- Measure disk.rom's free space — the wall readout the disk ROM never had. *make `basic-reloc`*
 - [check_error_alphabet.py](../tools/check_error_alphabet.py) -- A probe that classifies error text must be able to say "I can't". *make `error-alphabet-check`*
 - [check_file_sizes.py](../tools/check_file_sizes.py) -- D-FILESIZE (Joost, 2026-10-23: "set up 1 and 2 with a 1 MB limit") -- no file over 1 MiB goes into the repository unless tools/large-files-allow.txt names it. *make `size-check`; called by `tools/git-hooks/pre-commit`*
@@ -30,7 +30,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_hook_equates.py](../tools/check_hook_equates.py) -- The MSX hook equates are defined TWICE and the two copies must agree. *make `hook-equate-check`*
 - [check_inputs_unchanged.py](../tools/check_inputs_unchanged.py) -- Gate: the disk and tape images a run mounts are byte-identical after it. *make `inputs-unchanged-check`*
 - [check_knife_guard.py](../tools/check_knife_guard.py) -- A knife runner must be able to prove its cut reached the ROM. *make `knife-guard-check`*
-- [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Every knife runner must ACT on its ROM hash, not print it. *make `knife-rom-guard-check`*
+- [check_knife_rom_guard.py](../tools/check_knife_rom_guard.py) -- Gate: every knife runner must act on its ROM hash, not just print it. *make `knife-rom-guard-check`*
 - [check_kwtable_identity.py](../tools/check_kwtable_identity.py) -- Assert the `kwtable` SINGLE-COPY invariant (subrom wave 3, spec §2/§7 gate 1). *make `basic-reloc`*
 - [check_line_citations.py](../tools/check_line_citations.py) -- Gate: no tracked file cites another file BY LINE NUMBER. *make `line-citation-check`*
 - [check_needle_case.py](../tools/check_needle_case.py) -- Needle-case-check — a capitalised needle in a CASE-FOLDED table can never match. *make `needle-case-check`*
@@ -53,7 +53,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_switch_builds.py](../tools/check_switch_builds.py) -- Flip every conditional-compilation switch and ASSEMBLE. *make `switch-build-check`*
 - [check_temp_root.py](../tools/check_temp_root.py) -- Every temp file this project writes lands under ONE root. *make `temp-root-check`*
 - [check_tenant_closure.py](../tools/check_tenant_closure.py) -- Standing closure gates for sub-ROM tenants, both page directions. *make `basic-reloc`, `subrom-closure-check`; called by `tools/carve_scout.py`, `tools/check_dead_code.py`, `tools/clone_scout.py`, `tools/p1scout.py` +1 more*
-- [check_todo_markers.py](../tools/check_todo_markers.py) -- Every OPEN roadmap item carries exactly one pick-up marker. *make `todo-marker-check`; called by `tools/tier_table.py`*
+- [check_todo_markers.py](../tools/check_todo_markers.py) -- Gate: every open roadmap item carries exactly one pick-up marker. *make `todo-marker-check`; called by `tools/tier_table.py`*
 - [check_tracked_inputs.py](../tools/check_tracked_inputs.py) -- Every file the BUILD reads is tracked by git. *make `tracked-inputs-check`*
 - [check_wall_literals.py](../tools/check_wall_literals.py) -- A wall figure hardcoded OUTSIDE the roadmap is unpoliced by design. *make `wall-literal-check`; called by `tools/check_selftests.py`*
 - [disk_standalone_check.py](../tools/disk_standalone_check.py) -- C-BIOS integration step 2 (Joost 2026-11-27): disk.rom builds STANDALONE, from its own sources and the COMMITTED resident-ABI include, with no main-ROM build. *make `disk-standalone-check`*
@@ -109,7 +109,7 @@ Imported or run only by other tools, probes or tests.
 - [docs_tier.py](../tools/docs_tier.py) -- The DOCS gate tier (D-GATEKNIFESKIP part 2): which units it runs, and the proof a change may use it. *called by `tools/gate_wt.py`, `tools/pick_gates.py`, `tools/run_gates.py`; tested by `tests/test_docs_tier.py`*
 - [entry_table.py](../tools/entry_table.py) -- One row per entry point in the tier sheet, BDOS functions first. *called by `tools/bios_levels.py`, `tools/bios_spec_index.py`, `tools/stub_scan.py`, `tools/tier_table.py`; tested by `tests/test_entry_table.py`, `tests/test_stub_scan.py`*
 - [gate_wt.py](../tools/gate_wt.py) -- Gate a commit in a worktree of its own, so work goes on here meanwhile. *called by `tools/agent_wt.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
-- [kwerrset.py](../tools/kwerrset.py) -- The T6 DENOMINATOR: which errors the REFERENCE raises, per keyword form. *called by `tools/tier_table.py`*
+- [kwerrset.py](../tools/kwerrset.py) -- The T6 denominator: which errors the reference raises, per keyword form. *called by `tools/tier_table.py`*
 - [kwforms.py](../tools/kwforms.py) -- How many forms a keyword must be shown to handle, per keyword. *called by `tools/pick_gates.py`, `tools/tier_table.py`*
 - [overlay_page1.py](../tools/overlay_page1.py) -- Drop the zerobas page-1 image into a stock C-BIOS main ROM and vet the splice. *called by `tools/build_mainrom.py`*
 - [ram_atlas_render.py](../tools/ram_atlas_render.py) -- Render docs/ram-atlas.md from scratchpad/ramatlas.json (tools/ram_atlas.py --run) and zerobas's own RAM map (tools/ram_map.py). *called by `tools/ram_atlas.py`*
