@@ -191,6 +191,35 @@ st_de:
                 ; scratch in init.asm (§5 there).
                 include "basic/fatio-body.inc"
 
+; ms_bins -- H.BINS, SAVE of the program tokenised: PTRFIL = the block NULO opened with mode $80. The file is
+; $FF, then the text from TXTTAB up to VARTAB (its $0000 end link included), then it is closed, PTRFIL = 0, as
+; the reference leaves it. HL kept. The SP at the cell's `ret` is the entry SP there, the return word replaced
+; (as EOF's): this ROM drops BASIC's return word.
+; Evidence: scratchpad/AE_chanall_ref.out (the SAVE"T.BAS" trace), scratchpad/AE_bins_ref.out (its exit).
+ms_bins:
+                ei
+                push    hl
+                ld      hl,(PTRFIL)
+                call    ms_row
+                ld      a,$FF               ; the tokenised file's marker
+                ld      hl,(TXTTAB)
+msb_lp:
+                push    hl
+                call    dout_put
+                pop     hl
+                ld      de,(VARTAB)
+                or      a
+                sbc     hl,de
+                add     hl,de
+                ld      a,(hl)
+                inc     hl
+                jr      c,msb_lp
+                call    msc_fin
+                call    ms_close
+                pop     hl
+                ld      iy,2                ; BASIC's return word: past its own code for a device it lacks
+                jp      ch_drop
+
 ; ms_binl -- H.BINL: LOAD of a tokenised file, after ms_nulo opened it (DISK_FCB_NAME; +7 = $80 sent BASIC
 ; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode
 ; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). The reference

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 35 declared addresses in this project's own workspace `$E000..$F37F` (34 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **94** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -731,6 +731,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE5D` |  | `disk` | `H_NULO` | MS-BASIC: open the file at the block (E = the mode) |  |
 | `$FE62` |  | `basic` | `H_CHCLOSE` | CLOSE of an OUTPUT channel / SAVE ,A's end (disk.rom hk_chclose) |  |
 | `$FE62` |  | `disk` | `H_NTFL` | MS-BASIC: close the file at the block |  |
+| `$FE71` |  | `disk` | `H_BINS` | MS-BASIC: SAVE of the program, tokenised |  |
 | `$FE76` |  | `disk` | `H_BINL` | MS-BASIC: LOAD of a tokenised file |  |
 | `$FE7B` |  | `basic` | `H_FILE` |  |  |
 | `$FE7B` |  | `disk` | `H_FILE` |  |  |

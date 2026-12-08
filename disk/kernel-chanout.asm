@@ -370,8 +370,8 @@ dta_chunk:
 ; ms_nulo -- H.NULO, an open: HL = the block, A = the device, E = the mode, FILNAM = the name. The block is
 ; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device, +6 the position) and
 ; PTRFIL := the block; back to BASIC with HL = the word BASIC pushed (its text). Mode 1 (OPEN FOR INPUT, LOAD,
-; MERGE): the file read one byte ahead, B = that byte, DE = the length. Mode 2 (OPEN FOR OUTPUT, SAVE ,A): the
-; file made or truncated. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
+; MERGE): the file read one byte ahead, B = that byte, DE = the length. Mode 2 (OPEN FOR OUTPUT, SAVE ,A) and
+; $80 (SAVE): the file made or truncated. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
 ; block's mode is 2 after it, as on the reference. Other modes are not taken yet: a plain return leaves them to
 ; BASIC.
 ; Evidence: scratchpad/AE_filo_ref.out, scratchpad/AE_append_ref.out.
@@ -381,6 +381,8 @@ ms_nulo:
                 cp      1
                 jr      z,msn_go
                 cp      2
+                jr      z,msn_go
+                cp      $80                 ; SAVE (tokenised), written by ms_bins
                 jr      z,msn_go
                 cp      8
                 ret     nz
@@ -406,10 +408,11 @@ msn_go:
                 call    fat_mount
                 pop     de
                 jp      c,dwr_raise
-                dec     e
+                ld      a,e
+                dec     a
                 jr      z,msn_in
-                dec     e
-                jr      z,msn_out
+                cp      8-1
+                jr      nz,msn_out          ; 2 or $80
                 call    ff_name             ; APPEND: the file must exist
                 ld      a,53                ; File not found
                 jp      c,hk_err_exit
@@ -461,7 +464,7 @@ ms_filo:
                 call    dout_put
                 pop     af
                 ld      iy,10
-                jr      ch_dropall
+                jp      ch_dropall
 
 ; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
 ; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
@@ -499,6 +502,7 @@ msc_out:
                 call    ms_row
                 ld      a,$1A               ; CP/M text EOF
                 call    dout_put
+msc_fin:
                 call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
                 call    hcc_entry           ; the directory entry, then the FAT
                 ret     nc

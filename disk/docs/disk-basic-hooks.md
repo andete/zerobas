@@ -236,7 +236,7 @@ entry slot the cell's `ret` pops:
 | INDS | 6 | BC = s1, DE = s2, HL = s3 | none of s0..s7 |
 | FILO | 8 | BC = s2, DE = s3, HL = s4 | none of s0..s7 |
 | PARD, NODE, NOFO | 0 | (HL, DE as at entry or set) | s0, a plain return |
-| EOF, LOC, LOF | 0 | (the result in DAC) | none of s0..s7, at the entry SP: the return word is replaced |
+| EOF, LOC, LOF, BINS | 0 | (the result in DAC; BINS: the file written and closed) | none of s0..s7, at the entry SP: the return word is replaced |
 
 So BASIC pushed the registers it wants back before calling the hook, and a handler that takes the call returns
 them and leaves past BASIC's own code for the device: the dropped words are replaced by a return word that is
@@ -246,7 +246,9 @@ directly. The drop is under the inter-slot call's own frame, so the handler stil
 the exit through RDPRIM that a function hook uses does not serve, because RDPRIM leaves A holding the slot
 byte, and GETP and INDS answer in A.
 
-This ROM answers EOF, LOC and LOF by dropping BASIC's return word only, so the cell's `ret` takes s1. The
+This ROM answers EOF, LOC, LOF and BINS by dropping BASIC's return word only, so the cell's `ret` takes s1
+([AE_bins_ref.out](../../scratchpad/AE_bins_ref.out) for BINS); a plain return from BINS leaves BASIC to say
+Bad file name. The
 results agree with the reference's in PRINT lists, arithmetic, STR$ and IF
 ([AE_outfam_acc.out](../../scratchpad/AE_outfam_acc.out), row eofloc).
 

@@ -147,7 +147,11 @@
         - Residual: a CLOSE that fails (disk full, write-protected) raises with the file still open and its mode
           2; the CF-3300 turns the block to random (+0 = 4) and frees the chain, so the next CLOSE writes the entry
           only. That needs a per-file mark the FCB row has no byte for.
-        ➡️ Next families on the same pattern: tokenised SAVE (BINS), BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
+      ✅ **TOKENISED SAVE CONVERTED (2026-12-08):** NULO $80 makes the file, BINS writes $FF and TXTTAB..VARTAB
+        through the record writer and closes it, then drops BASIC's return word as EOF does (the reference's
+        exit: [`AE_bins_ref.out`](../../scratchpad/AE_bins_ref.out); a plain return is Bad file name). Row
+        savetok agrees.
+        ➡️ Next families on the same pattern: BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
           LSET / RSET without calbak), MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,

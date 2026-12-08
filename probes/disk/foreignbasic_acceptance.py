@@ -84,6 +84,8 @@ ROWS = [
     ("append", ['OPEN"HI.TXT"FOR APPEND AS 1:PRINT#1,"XY":CLOSE 1',
                 'OPEN"HI.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:LINE INPUT#1,B$:PRINT A$;"|";B$:CLOSE 1'], "|XY"),
     ("savea", ['10 PRINT "SV"', 'SAVE"SV.BAS",A', 'NEW', 'LOAD"SV.BAS"', 'LIST'], '"SV"'),
+    ("savetok", ['10 PRINT "TK"', '20 A=1:B$="X"', 'SAVE"TK.BAS"', 'NEW', 'LOAD"TK.BAS"', 'LIST', 'RUN',
+                 'LOAD"TK.BAS",R'], '"TK"'),
     ("bigout", ['10 OPEN"BIG.TXT"FOR OUTPUT AS 1:FOR I=1 TO 200:PRINT#1,I:NEXT:CLOSE 1',
                 '20 OPEN"BIG.TXT"FOR INPUT AS 1:FOR I=1 TO 200:INPUT#1,A:S=S+A:NEXT:CLOSE 1:PRINT "[";S;"]"',
                 'RUN', 'FILES'], "[ 20100 ]"),   # 1,000 B: past a 512 B sector and a record

@@ -728,6 +728,7 @@ hook_tab:
                 hookrow H_NULO, ms_nulo
                 hookrow H_INDS, ms_inds
                 hookrow H_FILO, ms_filo
+                hookrow H_BINS, ms_bins
                 hookrow H_EOF,  ms_eof
                 hookrow H_LOC,  ms_loc
                 hookrow H_LOF,  ms_lof

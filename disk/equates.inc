@@ -136,6 +136,7 @@ H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
 H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file
 H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
 H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
+H_BINS          equ     $FE71   ; MS-BASIC: SAVE of the program, tokenised
 H_LOC           equ     $FE99   ; MS-BASIC: LOC(n), the block at HL
 H_LOF           equ     $FE9E   ; MS-BASIC: LOF(n)
 H_EOF           equ     $FEA3   ; MS-BASIC: EOF(n)
