@@ -40,10 +40,9 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       `ld hl,zkey_hook`, which a call-graph-only walk never reaches.
 
   (4) "Dead" is per build. Each build is walked separately with its own include
-      closure and seeds. `disk_putword` was defined in the shared
-      basic/sv-diskwr.inc and called only from basic/sv-bsvdisk.inc, which only
-      sub/save.asm included, outside basic/main.asm's closure: dead in main,
-      live in sub, so deleting it broke the build. The fix for that shape is
+      closure and seeds. A routine defined in a shared body and
+      called only from a file that only sub/save.asm included was dead in main
+      and live in sub, so deleting it broke the build. The fix for that shape is
       `IF SUB_BUILD`, not deletion.
 
   (5) A comment is not a reference, so it may not be a seed. The main seed set

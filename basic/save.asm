@@ -188,8 +188,7 @@ cas_fb_lp:
 
 ; ===========================================================================
 ; (tape_putword has no resident caller; the tenant's copy is basic/sv-tputw.inc,
-; included by sub/save.asm. basic/sv-diskwr.inc is not included here either: the
-; sub-ROM save tenant and disk.rom include their own copies.)
+; included by sub/save.asm.)
 ; ===========================================================================
 ; sv_tenant -- the one marshalling stub the tape engines are reached through
 ; (repack). Reached through p0cb from sub/loadsave.asm's ls_sv_tenant (CSAVE and

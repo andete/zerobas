@@ -1968,9 +1968,8 @@ DISKOP_SEL_FCH_DETACH           equ 20  ; RETIRED (it never had a sender): flush
 ; Channel context save/load. HL = the context block (fch_ctx_addr).
 DISKOP_SEL_FCH_SAVE             equ 21  ; RETIRED: nothing to save, row is `jp fp_stash_ok`
 DISKOP_SEL_FCH_LOAD             equ 22  ; RETIRED: no sender, row is `jp fp_stash_ok`
-; DISKOP_SEL_FAT_IO_CREATE / _CLOSE: the sequential WRITE cursor's open and close
-; (basic/fatiocreate-body.inc, basic/fatiow-body.inc) as fatprim rows. The bodies
-; assemble only under SUB_BUILD / DISK_BUILD. Never renumber.
+; DISKOP_SEL_FAT_IO_CLOSE: a fatprim row number kept so the others do not move.
+; Never renumber.
 DISKOP_SEL_FCH_HDR              equ 23  ; stamp a channel's FCB header
 DISKOP_SEL_FAT_IO_CLOSE         equ 24  ; flush partial sector + dir update
 ; DISKOP_OP selector values for the dirverb tenant (SUBROM_IDX_DIRVERB): a separate

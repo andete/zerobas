@@ -215,8 +215,7 @@ MAIN_ROM_TREES = ("basic/", "sub/", "tape/", "cbios-repack/")
 # Files under basic/ that only the disk ROM assembles: a change to them is not a main-ROM change. Checked at each
 # run: a file listed here that something outside disk/ includes makes the gate refuse (disk_only_check). Every
 # basic/ file that only disk/ includes belongs here (scratchpad/AE_ch_gatewt.out).
-DISK_ONLY_BASIC = ("basic/fat-prim-body.inc", "basic/fat-delete-body.inc", "basic/fatfits-body.inc",
-                   "basic/fatio-body.inc", "basic/sv-bsvdisk.inc", "basic/sv-diskwr.inc", "basic/sv-savdisk.inc")
+DISK_ONLY_BASIC = ("basic/fat-prim-body.inc", "basic/fat-delete-body.inc", "basic/fatio-body.inc")
 
 
 def disk_only_check(root: str) -> list[str]:

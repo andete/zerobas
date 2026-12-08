@@ -84,7 +84,7 @@ def allowlist():
 # one address today (disk/disk.asm asserts it), but a body spelling main's name
 # would read or write the wrong buffer the moment they differ. Converting
 # the name is a no-op where the names alias (both ROMs came out byte-identical).
-# Comments are exempt: `fatio-body.inc` and `fatiow-body.inc` state the rule in
+# Comments are exempt: `fatio-body.inc` and another body state the rule in
 # prose and must name the wrong name to do it.
 PERROM = re.compile(r"\b(FSECTOR_BUF|FWBUF)\b")
 NEUTRAL = {"FSECTOR_BUF": "FAT_DBUF", "FWBUF": "FAT_MBUF"}

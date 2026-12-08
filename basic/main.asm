@@ -7,7 +7,7 @@
 ; BASIC_ORG in the reclaimed page-0 low region and runs through page 1 (to $7FFF).
 ; `pasmo basic/main.asm` is the whole interpreter build, and the merged main ROM
 ; (zerobas-main-eu.ips/.bps) is this image spliced into a repacked C-BIOS. This file
-; holds BASIC_ORG, the SUB_BUILD / DISK_BUILD switches, a few small routines in the
+; holds BASIC_ORG, the SUB_BUILD switch, a few small routines in the
 ; low region, and the include list that fixes the order of every other file in
 ; basic/. See README.md and PROVENANCE.md.
 ;
@@ -37,11 +37,6 @@ BASIC_ORG:      equ     $2BB1   ; end of C-BIOS's page 0 plus the 3 repack patch
 ; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
 ; several body .inc files with it (bload-body.inc's ,R handoff differs by side).
 SUB_BUILD       equ     0
-; DISK_BUILD gates body .inc files that differ by side (as SUB_BUILD above). In
-; disk.rom a sector primitive reaches DSKIO locally; everywhere else it is a CALSLT
-; into whatever disk ROM holds the slot. Only disk/kernel.asm includes
-; basic/fat-prim-body.inc.
-DISK_BUILD      equ     0
                 include "basic/sysvars.inc"
                 include "basic/aliases-early.inc"   ; before any use
 

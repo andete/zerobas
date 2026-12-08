@@ -7,8 +7,8 @@
 ; force (BASICINT_PINS); program.asm holds the other copies.
 ;
 ; The FAT12 engine is no longer assembled here: its bodies are the shared files
-; basic/fat-prim-body.inc, fat-delete-body.inc, fatio-body.inc,
-; fatiocreate-body.inc and fatiow-body.inc, which disk/kernel-hooks.asm includes. The
+; basic/fat-prim-body.inc, fat-delete-body.inc and fatio-body.inc, which
+; disk/kernel-hooks.asm includes. The
 ; text below is that engine's provenance.
 ; ===========================================================================
 ; The engine drives the standard $4010 DSKIO sector interface of whatever disk ROM
@@ -149,10 +149,6 @@ ctl_put:
                 ret
     ENDIF
 
-
-                include "basic/fatiocreate-body.inc"   ; fat_io_create: assembled only under SUB_BUILD/DISK_BUILD (disk.rom); nothing here
-
-                include "basic/fatiow-body.inc"        ; fat_io_putbyte/fwr_bytes_inc/fat_io_close: SUB_BUILD/DISK_BUILD only (disk.rom); nothing here
 
 ; --- fatprim_op: run fatprim-tenant op A ------------------------------------
 ; Returns what subrom_call returns: CF=1 iff the sub-ROM is absent. Clobbers IX,

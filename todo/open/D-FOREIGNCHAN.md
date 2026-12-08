@@ -136,6 +136,10 @@
           disk OPEN, LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run); MKS$ / MKD$ wait for main to serve FRCSNG
           at $2FB2 (D-BASICPUB). The gate rows these turn red are main's done test.
+          The rows (static gate on 79d936670): unit-test test_bootdate, test_hk_auto_name, test_hk_dpbload,
+          test_hk_dpbsave, test_loadbase, test_loadrun, test_save_fathold, test_seqin (their subjects, the private
+          crossings, are gone: each is rewritten on the MS chain or deleted with main's side); spec-live KMC (MKI$ /
+          MKS$ / MKD$); kwsweep's 28 disk-verb and MKx$ divergences, and tiers-md, which follows kwsweep.
       ✅ **OUTPUT FAMILY + EOF / LOC / LOF CONVERTED (2026-12-08):** NULO modes 2 and 8, FILO, NTFL's Ctrl-Z /
         last record / entry, and EOF / LOC / LOF, on the restored record writer (dout_put / dout_write, hcc_entry).
         FILO's byte is slot 1's high half, BASIC's `push af` (`xchanload.py --byteof`,

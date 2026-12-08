@@ -21,11 +21,9 @@ disk equates.inc unused DISKOP_SEL_DSKO
 disk equates.inc unused DISKOP_SEL_KILL
 disk equates.inc unused DISKOP_SEL_NAME_STAMP
 disk equates.inc unused FILES_TOKEN
-disk equates.inc unused FRETOP
 disk equates.inc unused LFILES_TOKEN
 disk fat.asm unused BD_LINL40
 disk fat.asm unused BIOS_INITXT
-disk fat.asm unused din_inp
 disk fat.asm unused dpb_copy
 disk fat.asm unused fdc_div_done
 disk fat.asm unused ff_notfound
@@ -51,17 +49,12 @@ disk kernel-basent.asm unused frnd_update_size
 disk kernel-basent.asm unused hsy_boot
 disk kernel-basent.asm unused mb_5e10
 disk kernel-chanout.asm unused close_size_upd
-disk kernel-chanout.asm unused dwr_keep
-disk kernel-chanout.asm unused hfa_clus
-disk kernel-chanout.asm unused hk_chout
 disk kernel-chanrand.asm unused dsel_keep
-disk kernel-chanrand.asm unused hdg_cmp
 disk kernel-chanrand.asm unused k_5C11
 disk kernel-console.asm unused auxin_body
 disk kernel-console.asm unused auxout_body
 disk kernel-console.asm unused bm_none
 disk kernel-console.asm unused conout
-disk kernel-console.asm unused hkf_item
 disk kernel-console.asm unused k_53A7
 disk kernel-console.asm unused k_543C
 disk kernel-console.asm unused k_5445
@@ -104,7 +97,6 @@ disk kernel-filecmd.asm unused hkc_to
 disk kernel-filecmd.asm unused hkf_chk
 disk kernel-filecmd.asm unused hkn_a
 disk kernel-filecmd.asm unused hkn_syn
-disk kernel-hooks.asm unused hdl_direct
 disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
 disk kernel-rdblk.asm unused dsb_key
@@ -133,7 +125,6 @@ disk pageenv.asm unused cpmver_body
 disk pageenv.asm unused k_41EF
 disk runtime.asm unused cinl_done
 disk runtime.asm unused fb_int
-disk runtime.asm unused hfr_size
 disk runtime.asm unused install_br6
 disk runtime.asm unused k_7F7C
 main basic/aliases-early.inc 3pass -
