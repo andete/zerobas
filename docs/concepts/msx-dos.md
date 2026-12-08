@@ -158,7 +158,10 @@ area on both machines.
   `COMMAND.COM` are read from the disk again, so the system disk must be in
   the drive; a disk that does not boot gives `Syntax error`, and without
   `COMMAND.COM` DOS asks for the DOS disk. It takes nothing after the name:
-  `CALL SYSTEM("DIR")` is a `Syntax error`.
+  `CALL SYSTEM("DIR")` is a `Syntax error`. Under another BASIC (the disk ROM
+  in a VG-8020) `CALL SYSTEM` reaches the disk ROM through the cartridge
+  header's statement entry and behaves the same; files opened there are not
+  closed first, because that BASIC cannot open a disk file yet.
 - **`A>BASIC`** (COMMAND.COM's `BASIC` command) calls the disk ROM's standard
   entry at `&H4022`, "start BASIC". zerobas has it since 2026-10-02
   (D-DOSBASIC): Disk BASIC starts as at power-on, but without booting DOS
@@ -321,6 +324,9 @@ area on both machines.
   was booted, and returns warm. The cell DOS reads for warm or cold
   (`&HF340`) turned out to hold the same value after both kinds of boot, so it
   cannot be the mark; zerobas keeps its own.
+- **`CALL SYSTEM` under another BASIC was a `Syntax error`** (fixed
+  2026-12-08, D-FOREIGNBASIC): the disk ROM's statement entry answered only
+  `CALL FORMAT`.
 - **`A>BASIC` under another BASIC lost the disk** (fixed 2026-12-08,
   D-FOREIGNBASIC): with the disk ROM in a VG-8020, every disk command after
   `A>BASIC` was `Illegal function call`. The restart went through the main

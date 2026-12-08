@@ -120,6 +120,14 @@
         file the host's way, then hk_system's hand-off, which is the disk ROM's own. (3)'s close-all is MS-BASIC's
         channel layer, so it waits on D-FOREIGNCHAN; (1) + (2) close the OPEN row. Room: the disk ROM is at 0 B free,
         so (1) + (2) need a carve first.
+      ✅ **CALL SYSTEM UNDER A FOREIGN BASIC (2026-12-08)**, all three parts: (3) needs no close there, because no disk
+        file can be open on another BASIC yet (OPEN is D-FOREIGNCHAN). stmt_hdl's other names go to sys_stmt
+        (disk/kernel-sysstmt.asm, the $461D pad, 23 B), which matches SYSTEM in PROCNM and enters hk_system's tail
+        check; hk_system skips the zerobas close-all on another BASIC (zb_host_cmp) and raises through hk_err_exit
+        (ERROR $406F, served by both BASICs). 11 / 12 like the CF-3300 ([`AE_fbsystem_vg2.out`](../../scratchpad/AE_fbsystem_vg2.out)); the one left,
+        dosfile, is OPEN (Internal error, D-FOREIGNCHAN). zerobas BASIC still 12 / 12 ([`AE_fbsystem_zb2.out`](../../scratchpad/AE_fbsystem_zb2.out)). The
+        suite's `system` row is SAME and out of OPEN; the suite passes with mki the only OPEN row
+        ([`AE_fbsystem_acc2.out`](../../scratchpad/AE_fbsystem_acc2.out)).
         Seen on the way: `OPEN "X.TXT" FOR OUTPUT AS 1` after A>BASIC is File already open (channels: D-FOREIGNCHAN).
       ✅ **A>BASIC UNDER A FOREIGN BASIC (2026-12-08)**: after a DOS boot then `BASIC`, every disk verb (FILES, DSKF,
         KILL, NAME) was Illegal function call, with H.DSKF / H.KILL / H.PHYD all RET

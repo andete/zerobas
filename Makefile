@@ -120,7 +120,7 @@ DISK_PARTS := disk/equates.inc disk/init.asm disk/pageenv.asm disk/driver.asm \
               disk/kernel.asm disk/kernel-console.asm disk/kernel-date.asm disk/kernel-chanout.asm \
               disk/kernel-chanrand.asm disk/kernel-basent.asm disk/kernel-wrblk.asm disk/kernel-rdblk.asm \
               disk/kernel-hooks.asm disk/kernel-filecmd.asm disk/kernel-dskfmt.asm disk/kernel-errtext.asm \
-              disk/kernel-dirsearch.asm \
+              disk/kernel-dirsearch.asm disk/kernel-sysstmt.asm \
               disk/runtime.asm \
               basic/fat-prim-body.inc basic/fat-delete-body.inc basic/fatfits-body.inc \
               basic/fatio-body.inc \

@@ -1,0 +1,22 @@
+SAME   banner
+SAME   files
+SAME   files_pat
+SAME   files_nf
+SAME   dskf
+SAME   kill
+SAME   name
+SAME   copy
+SAME   errs_lo
+SAME   errs_hi
+SAME   prog
+SAME   syntax
+SAME   dosbasic
+SAME   dski
+SAME   dsko
+SAME   format
+open   mki
+SAME   system
+foreignbasic: 18 rows, 1 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 18 hit, 18 miss, 18 stored
+rc=0

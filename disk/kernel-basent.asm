@@ -308,8 +308,7 @@ hk_format:
 ; stmt_hdl -- the ROM header's STATEMENT handler ($4004): another BASIC's CALL (the
 ; CF-3300's own; zerobas-BASIC reaches hk_format through H_FORM). PROCNM = the name,
 ; 0-terminated, HL = the text after it; out CF = 0 done (HL kept), CF = 1 not ours.
-; FORMAT only: CALL SYSTEM's body calls back into
-; zerobas-BASIC, so under another BASIC it is still "not ours" (Syntax error).
+; FORMAT here; any other name goes to sys_stmt (CALL SYSTEM, disk/kernel-sysstmt.asm).
 stmt_hdl:
                 push    hl
                 ld      hl,PROCNM
@@ -328,9 +327,7 @@ sh_lp:
                 or      a                   ; done, even if the format failed
                 ret
 sh_no:
-                pop     hl
-                scf
-                ret
+                jp      sys_stmt            ; (which answers CF = 1 for any other name)
 ; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is the
 ; free RAM from the arrays' end (STREND) to the STACK, less 256 B for the dialogue's
 ; own calls. Not FRETOP: the stack lies between the arrays and the strings, so
@@ -403,8 +400,11 @@ hsy_ok:
                 or      a
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call
                 jr      z,hsy_err
+                call    zb_host_cmp         ; another BASIC has no disk file open: OPEN is still
+                jr      nz,hsy_closed       ; zerobas-only (D-FOREIGNCHAN)
                 ld      ix,fch_close_all
                 call    calbak              ; close every file, as the CF-3300 does
+hsy_closed:
                 di                          ; calbak returns EI; the DOS boot below runs masked
                 ; The function-key row goes before the disk is tried: at A> the
                 ; CF-3300 has CRTCNT 24 / CNSDFG 0, and after a refused disk BASIC is back without it
@@ -452,7 +452,7 @@ hsy_boot:
 hsy_syn:
                 ld      a,2                 ; Syntax error
 hsy_err:
-                jp      dwr_seterr
+                jp      hk_err_exit         ; ERROR ($406F): MS-BASIC's entry, which zerobas serves too
 
 ; --- init_gate: SHIFT held at power-on keeps the disk ROM out (oracle: CF-3300) ---
 ; On the CF-3300 SHIFT held from power-on leaves Disk BASIC out entirely: HIMEM

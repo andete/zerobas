@@ -236,7 +236,6 @@ page0_ram_out:
 wa_stub:
                 ret
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $5C11 pad's region), for the room in front of $75A5.
-; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $5C11 pad's region), for the room in front of $75A5.
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/runtime.asm (the $7F7C pad's region), for the room in front of $75A5.
                 ds      $436C - $, $00      ; pad remainder up to the pinned canonical entry
 k_436C:
@@ -1005,6 +1004,7 @@ dpb_ptr:
 ; (dta_put_cnt moved in front of the $43A4 pin by D-DISKCARVE for D-WPFILE (a) S4, 2026-12-02: room before $75A5)
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $55FF pad's region), for the room in front of $75A5.
 ; 📍 FB-ROOM (2026-12-03): moved here from disk/kernel.asm (the $75A5 pad's region), for the room in front of $75A5.
+                include "kernel-sysstmt.asm"  ; sys_stmt: CALL SYSTEM under another BASIC
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
