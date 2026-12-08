@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Generate the sub-ROM's resident-ABI import (spec §4).
+"""Generate the sub-ROM's resident-ABI import (docs/spec-basic-subrom-mathpack.md §4).
 
 Sub-ROM page-1 tenants call back into a fixed set of main-ROM page-0-resident
 routines (docs/spec-basic-subrom-mathpack.md §4; sub/lineedit.asm's vars_reset
