@@ -112,6 +112,12 @@
         docs/ram-map.md regenerated (comment text only). The drafter renamed disk-tree headers, which the audit
         keys by exact text; restored. Residual: disk/fat.asm still says the engine loads its base from
         (DBUF_PTR)/(MBUF_PTR), names that no longer exist (FAT_DBUF / FAT_MBUF are equates now).
+      📝 basic/strvar.asm 670 -> 499, basic/tokenise.inc 840 -> 704, basic/print.asm 803 -> 665,
+        sub/tkfloat.asm 863 -> 746 (2026-12-08); every ROM byte-identical, guards green; the dropped evidence
+        pointers put back (print 4, tokenise 5). Corrected on the way: pchar's disk arm goes through H_CHOUT,
+        print_comma_zone clobbers C too, and tkf_calc_and_round's header now matches its range check
+        (dec_exp -64 gives lead 0; below -64 or above 63 overflows). Next by comment-only lines:
+        basic/cload.asm, basic/deffn.asm, sub/fp_sqrt.asm, basic/input.asm, basic/traps.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
