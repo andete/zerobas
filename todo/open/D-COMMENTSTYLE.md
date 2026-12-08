@@ -102,6 +102,11 @@
         pointers counted before/after and the dropped evidence ones put back. loc_next's header had the carry
         backwards (CF=1 is the omitted argument). Next by comment-only lines: disk/equates.inc, disk/driver.asm,
         basic/kwtable.inc, basic/fat-prim-body.inc, disk/runtime.asm.
+      📝 disk/driver.asm 1,078 -> 843, basic/fat-prim-body.inc 1,128 -> 924, disk/runtime.asm 1,070 -> 909
+        (2026-12-08); all three off the long-file list; every ROM byte-identical, guards green. Several comments
+        still named disk/kernel.asm for bodies that now live in kernel-date, kernel-console, kernel-dskfmt,
+        kernel-basent and pageenv; corrected. A dropped §5.2 clause left the cpmver header without its citation
+        and the audit refused it; put back. Next: disk/equates.inc and basic/kwtable.inc (tools read both).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
