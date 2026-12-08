@@ -139,4 +139,6 @@
         56951: [`AE_fbbasent2.out`](../../scratchpad/AE_fbbasent2.out)); the banner, our line, no date question. Room: fmt_word / hsy_name (13 B)
         moved to the $4E4B pad, 10 B used. Guard: the suite's `dosbasic` row (against the CF-3300 on the MSX-DOS disk;
         the VG-8020 + NMS 1200 shows a blank screen at A> there) ([`AE_fbdosbasic_acc.out`](../../scratchpad/AE_fbdosbasic_acc.out)).
+      🧭 JOOST 2026-12-08: AUTOEXEC.BAS comes through D-FOREIGNCHAN's conversion, LOAD as its first slice (that
+        item, the same day).
       📜 History (every measurement, prediction and miss, verbatim): [todo/history/D-FOREIGNBASIC.md](../history/D-FOREIGNBASIC.md)

@@ -1,7 +1,7 @@
 - [ ] **D-MAKESLIM — The Makefile is about 5,000 lines and 430 targets; keep the ones something reaches**
       🎚️ OTHER — efficiency: D-TIGHTEN rank 8.
-      ⛔ **BLOCKED** — on Joost's verdict on the D-COMMENTSTYLE test (D-TIGHTEN rank 2): the comment pass on
-      further files waits for it, and that pass is this item's whole lever (measured below). Filed on his
+      🤖 **AUTONOMOUS** — unblocked 2026-12-08: Joost accepted the D-COMMENTSTYLE test ("go"). The comment pass is
+      this item's whole lever (measured below); it runs as D-COMMENTSTYLE reaches the Makefile. Filed on his
       go-ahead, 2026-12-05.
       On 2026-12-05 (recount, don't quote): 4,985 lines, 431 targets. Plan: list which targets the gates, tools,
       hooks or docs reach (D-TOOLINDEX's map helps); delete the rest; long comment blocks follow D-COMMENTSTYLE.

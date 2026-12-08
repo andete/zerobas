@@ -19,3 +19,4 @@
       one is a split: a new terse reference page plus the archived history. That is the prose tightening Joost is
       judging in the kernel.asm comment-pass test (D-TIGHTEN rank 2), so these wait for his verdict. A page that is
       pure history (no section cited for a current fact) can still move as slice 1 did.
+      🧭 JOOST 2026-12-08: "go" on the comment-pass test, so the splits go ahead in the same style.

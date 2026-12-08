@@ -11,6 +11,7 @@
          pass on further files waits for his verdict on that test; what needs no comment pass goes on (the
          1,000-line ratchet; kwsweep's row table moved out, 2026-12-07). basic/sysvars.inc, next by size, is 79 %
          comment lines: its comment pass comes first, so it waits too.
+         🧭 **JOOST 2026-12-08: "go"** -- the kernel test is accepted; the comment pass runs on, biggest files first (basic/sysvars.inc next).
       3. D-DOCSREF -- spec pages are read whenever their feature is worked on.
       4. D-ITEMTRIAGE, then D-TODOTITLES -- the index and item bodies are read at every pick.
       5. D-TOOLINDEX, then D-TOOLSET -- stops re-deriving tools and writing new one-off scripts. (both done 2026-12-08: docs/tools.md, the job map in docs/dev-workflow.md.)

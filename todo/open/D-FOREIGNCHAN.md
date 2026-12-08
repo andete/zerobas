@@ -1,6 +1,6 @@
 - [ ] **D-FOREIGNCHAN — Disk file channels under a foreign BASIC (OPEN, PRINT #): measure and price first**
       🎚️ TIER 6 — every edge (filed 2026-12-03): split out of D-FOREIGNBASIC by Joost's scope ruling.
-      🤖 **AUTONOMOUS** — measure and price only; what to build is Joost's call once the price is known.
+      🤖 **AUTONOMOUS** — measure the whole chain, then build it one hook family per slice (Joost 2026-12-08, below).
       🧭 **JOOST 2026-12-03 ("Verbs now, channels later"):** on a foreign BASIC (the VG-8020 with this ROM as a cartridge)
         D-FOREIGNBASIC delivers the statement / function verbs (FILES, KILL, NAME, COPY, DSKF, DSKI$ / DSKO$, MKx$ / CVx,
         FORMAT), the error texts and MSX-DOS; disk FILE CHANNELS stay zerobas-only until this item has measured the
@@ -55,8 +55,11 @@
         drives PARD .. NTFL itself, and PTRFIL becomes the block pointer MS-BASIC has -- PRDEST's four writers and
         ISFLIO change with it (main has room to find, Joost 2026-12-04). The rest of the chain (OPEN's modes 2 / 3 /
         4, FILO, NOFO, EOF, LOC, LOF, BAKU, BINS, BINL) is the same move done wide; measure each one's contract first.
-        ❓ FOR JOOST: build the LOAD-only piece (AUTOEXEC.BAS on a foreign BASIC; PTRFIL becomes a pointer in zerobas
-        too), or wait and do the whole channel chain in one move?
+      🧭 **JOOST 2026-12-08** (asked: the LOAD piece now, the whole chain in one move, or park): "what is closest to
+        reference, and what gets us there in an efficient way?" -- so: MS-BASIC's convention on every channel hook,
+        one handler set (closest), reached by measuring the WHOLE chain once (tokenised LOAD / SAVE included), then
+        converting one hook family per slice on both BASICs -- LOAD first (AUTOEXEC.BAS), then OPEN for input,
+        output, the rest. No transitional second convention on a cell: each slice moves its operation fully.
       ➡️ Measure H.GETP's answer, then each channel hook's (H.FILO, H.INDS, H.NTFL, H.EOF, H.LOC, H.LOF, H.BAKU, H.BINS,
         H.BINL, H.DGET), the file block's layout (MS-BASIC's FILTAB / PTRFIL, published cells), and price the handler
         set against the disk ROM's room.

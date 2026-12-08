@@ -3,6 +3,7 @@
       notebook").
       ⏫ D-TIGHTEN rank 2 (Joost 2026-12-05: token efficiency first): besides the gradual rule, clean the biggest
         files first -- disk/kernel.asm (10,197 lines, 4,012 of them comment-only on 2026-12-05).
+      🧭 **JOOST 2026-12-08: "go"** -- the kernel test is accepted; the comment pass runs on, biggest files first (basic/sysvars.inc next).
       🤖 **AUTONOMOUS** — the RULE applies from now on to every comment written; the existing-code cleanup is GRADUAL
       (a file touched for another reason is brought in line); a whole-tree sweep only when Joost asks for one.
       🧭 **JOOST 2026-12-05:** "2 yes" to the rule: source comments state what the code does and why, in plain prose --
