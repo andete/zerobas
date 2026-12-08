@@ -302,7 +302,7 @@ frdw_poll:
 ; into bsw_ok/bsw_full/bsw_err/wrbytes_add_recsize's middle.
 bdos_seqwrite_body:
                 ; The writer's state comes from this FCB, per call, as WRBLK's (wrblk_fcbstate + wrblk_seek): a
-                ; mount if never mounted, the per-operation ALLOCHINT reset, the entry from +25; then swr_pos
+                ; mount if never mounted, the entry from +25; then swr_pos
                 ; (disk/driver.asm) walks to sector n. Nothing of a writer survives in BDOS_WR* between calls:
                 ; two FMAKE'd writers alternate, and a BASIC disk operation in between rewrites FWR_*
                 ; harmlessly.

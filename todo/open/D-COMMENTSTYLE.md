@@ -142,6 +142,12 @@
         sub/scrstmt.asm 446 -> 415, basic/save.asm 274 -> 215 (2026-12-08); every ROM byte-identical, guards green.
         The scrstmt drafter dropped 14 "on both references" / "measured" phrases and was sent back to restore
         them; save.asm's $D3 measurement and printusing's spec pointer put back by hand.
+      📝 sub/circleparse.asm 489 -> 438, sub/fp_rnd.asm 423 -> 335, sub/filestmt.asm 676 -> 637,
+        disk/kernel-chanout.asm 687 -> 657, disk/kernel-filecmd.asm 633 -> 606 (2026-12-08); every ROM
+        byte-identical, guards green. kernel-chanout and kernel-dirsearch still described a per-operation
+        allocation-hint reset; there is no hint cell (allocation starts from the caller's last cluster), so
+        the clause is gone from both. A drafter invented citation words under three kernel-filecmd headers
+        whose header lines already carried them; removed, and the lfiles / lptverb pointers put back.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

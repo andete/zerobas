@@ -2,61 +2,45 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ; CLEAN-ROOM: own code, moved out of basic/files.asm and basic/grpdev.asm; the provenance
 ; stated there applies. No disassembly.
-; filestmt.asm -- zerobas-sub PAGE 0 (since D-SUB2RETIRE step 2e, 2026-11-04;
-; zerobas-sub2's page 0 before that): the file-channel STATEMENTS OPEN, CLOSE,
-; MERGE and MAXFILES (D-P0CB slice C1, docs/spec-sub2-p0cb.md §5 and §7). Moved out
-; of main page 1 (basic/files.asm, basic/grpdev.asm) on 2026-10-21. The channel
-; MACHINERY stays in main -- fch_check_d / fch_check_nz, fch_modes_ptr,
-; fch_do_close_ch / fch_close_all, fopen_cross and the disk.rom crossing, every
-; cassette routine, fname_expr / pdfcb_resume / dev_cmp (shared with the other
-; file verbs, and disk.rom calls some of them back), oo_parse_reclen (driven on
-; the main image by tests/test_open_len.py) and the device-name strings, which
-; main's dev_cmp reads. Only what these four statements alone reach moved.
+; filestmt.asm -- zerobas-sub page 0: the file-channel statements OPEN, CLOSE, MERGE
+; and MAXFILES (docs/spec-sub2-p0cb.md §5 and §7). The channel machinery stays in
+; main: fch_check_d / fch_check_nz, fch_modes_ptr, fch_do_close_ch / fch_close_all,
+; fopen_cross and the disk.rom crossing, the cassette routines, fname_expr /
+; pdfcb_resume / dev_cmp (shared with the other file verbs), oo_parse_reclen and
+; the device-name strings.
 ;
-; Entered as zerobas-sub's page-0 index SUBROM_IDX_FILESTMT (19) from main's
-; ex_file (basic/program.asm) through subrom_call: main's four entry labels share
-; ONE byte, `ld c,a` in front of it, so C = the statement token (exec_stmt hands
-; every handler A = its token -- tests/test_stmt_dispatch.py asserts it). Main
-; sends no other token here. (It was zerobas-sub2's page-0 index 3,
-; SUB2_IDX_TRAPS, until step 2e; SCREEN / COLOR / WIDTH / KEY, DELETE / AUTO /
-; RENUM and the SAVE / LOAD family were forwarded on from it until steps 2d / 2a
-; moved them to the sub ROM's page 1 with their own copies of the tails below.)
+; Entered as page-0 index SUBROM_IDX_FILESTMT from main's ex_file (basic/program.asm)
+; through subrom_call. Main's four entry labels share one byte, `ld c,a`, in front
+; of it, so C = the statement token (exec_stmt hands every handler A = its token).
 ;   in   HL = the cursor ON the statement token (exec_stmt's contract)
 ;        C  = the statement token
 ;   out  DE = the main address to continue at, HL = what it expects (below)
 ; ex_file then does `push de / ret` (exs_tail) with the stack exactly as the
 ; statement was entered. The continuations, and what each takes:
 ;   exec_stmt      HL = the cursor          (main's `jp exec_stmt` / `jp pop_exec`
-;                                            / `jp dc_finish`, which was ed_done)
+;                                            / `jp dc_finish`)
 ;   clr_wipe       HL = the cursor          (MAXFILES' CLEAR, then exec_stmt)
 ;   end_line_end   nothing; its `ret` ends the line (MERGE returns to command level)
-;   disk_error     nothing; raises a pending DSKIO code, else PRINTS `load error`
-;                  and RETURNS -- so it is a continuation, never a p0cb call
+;   disk_error     nothing; raises a pending DSKIO code, else prints `load error`
+;                  and returns -- so it is a continuation, never a p0cb call
 ;   load_error     nothing; prints and returns, as above
-; No continuation is ever reached through p0cb: execution must not go on INSIDE
+; No continuation is ever reached through p0cb: execution must not go on inside
 ; this CALSLT.
 ;
-; WHAT IS MAPPED: this page is the SUB ROM's (slot 3-2), main's PAGE 1 stays
-; mapped, main's page 0 (the BIOS, the low region, $0038) does not. So:
-;   * a main routine that is a page-1 LEAF is called directly: dev_cmp (-> main's
-;     upcase) and fch_modes_ptr, each read for rst / low-region reach and pinned
-;     >= $4000 by asserts in sub/sub.asm;
+; Mapping: this page is the sub ROM's, main's page 1 stays mapped, main's page 0
+; (the BIOS, the low region, $0038) does not. So:
+;   * a main page-1 leaf is called directly: dev_cmp (-> main's upcase) and
+;     fch_modes_ptr, both asserted >= $4000 in sub/sub.asm;
 ;   * a leaf this page already has is called locally: skip_spaces
-;     (sub/readdata.asm) and upcase (sub/tkfloat.asm), the same bodies as main's;
-;   * every other main routine is reached through this page's p0cb (sub/sub.asm)
-;     with its `p0_` alias from basic-resident-abi.inc, and
-;     main's CHRGTR through fs_chrgtr below -- no `rst`, which the sub build's
-;     closure gate refuses (an rst here would land in THIS ROM's $0010).
-; A raise reached through p0cb never returns -- raise_error resets SP and runs
-; main's error path with main's page 0 mapped -- exactly as the `jp` it replaces
-; never returned; a frame this code pushed is discarded by the same unwind. No
-; hook (H_xxxx) is called from here: the hooked crossings are inside fopen_cross
-; / fch_do_close_ch, which run in main.
-; The code is otherwise main's, statement for statement, and each arm keeps the
-; original's order of checks, so the errors and their order are the ones the
-; OPEN / CLOSE / MERGE / MAXFILES rows already pin. The history behind each
-; check is in git (basic/files.asm before D-P0CB slice C1); what is kept here
-; is the measured rule each one encodes.
+;     (sub/readdata.asm) and upcase (sub/tkfloat.asm);
+;   * every other main routine goes through this page's p0cb (sub/sub.asm) with
+;     its `p0_` alias from basic-resident-abi.inc, and main's CHRGTR through
+;     fs_chrgtr below -- no `rst`, which would land in this ROM's $0010.
+; A raise reached through p0cb never returns: raise_error resets SP and runs main's
+; error path with main's page 0 mapped, discarding any frame pushed here. No hook
+; (H_xxxx) is called from here; the hooked crossings are inside fopen_cross /
+; fch_do_close_ch, which run in main.
+; Each arm keeps main's order of checks, so errors come out in the same order.
 
 ; --- the dispatch -------------------------------------------------------------
 file_tenant:                                ; index 19: C = the token (main's ex_file)
@@ -71,40 +55,38 @@ file_tenant:                                ; index 19: C = the token (main's ex
                                             ; sends here
 
 ; --- the shared tails -------------------------------------------------------------
-; The plain raises are `ld a,N` into fs_raise: main's gb_illegal (5), pdf_badname
-; (56) and oo_fail_bfn (52) are each exactly `ld a,N / jp raise_error`.
-fs_syntax:                                  ; oo_synerr / oo_fail_syn: stmt_error, ERR 2
+; The plain raises are `ld a,N` into fs_raise.
+fs_syntax:                                  ; ERR 2
                 ld      ix,p0_stmt_error
                 jr      p0cb                ; raises; never returns
-fs_dio:                                     ; dpl_dio: motor off, ERR 19
+fs_dio:                                     ; motor off, ERR 19
                 ld      ix,p0_dpl_dio
                 jr      p0cb
-fs_badname:                                 ; pdf_badname: ERR 56
+fs_badname:                                 ; ERR 56
                 ld      a,56
                 jr      fs_raise
-fs_bfn:                                     ; oo_fail_bfn: ERR 52
+fs_bfn:                                     ; ERR 52
                 ld      a,52
                 jr      fs_raise
-fs_illegal:                                 ; gb_illegal: ERR 5 (also LEN= out of
-                ld      a,5                 ; 1..256, D-RECLEN2)
+fs_illegal:                                 ; ERR 5 (also LEN= out of
+                ld      a,5                 ; 1..256)
 fs_raise:                                   ; A = the ERR code
                 ld      ix,p0_raise_error
                 jr      p0cb
-fs_pop_exec:                                ; main's `jp pop_exec`
+fs_pop_exec:                                ; continuation: exec_stmt, HL popped
                 pop     hl
-fs_exec:                                    ; main's `jp exec_stmt`
+fs_exec:                                    ; continuation: exec_stmt
                 ld      de,p0_exec_stmt
                 ret
-fs_disk_error:                              ; main's `jp disk_error`: a continuation
+fs_disk_error:                              ; continuation: disk_error
                 ld      de,p0_disk_error
                 ret
-fs_end_line:                                ; main's `jp end_line_end`: a continuation
-                ld      de,p0_end_line_end  ; (MERGE's; pgmedit.asm's until step 2d,
-                ret                         ; loadsave's ls_end_line until step 2a)
-; fs_chrgtr -- main's CHRGTR (`rst $10` in main) through p0cb: CHRGTR calls the
-; H.CHRG hook first, so it runs with main's page 0 mapped, as it always did (sub2's
-; RST 10h vector did the same). IX is NOT saved, unlike sub2's s2_chrgtr: none of
-; the five sites holds anything in it. A, F, HL out as CHRGTR's; AF' clobbered.
+fs_end_line:                                ; continuation: end_line_end
+                ld      de,p0_end_line_end
+                ret
+; fs_chrgtr -- main's CHRGTR through p0cb (it calls the H.CHRG hook, so it needs
+; main's page 0). IX is not saved: no caller holds anything in it. A, F, HL out as
+; CHRGTR's; AF' clobbered.
 fs_chrgtr:
                 ld      ix,p0_chrgtr
                 jr      p0cb
@@ -115,28 +97,24 @@ fs_chrgtr:
 fs_open:
                 inc     hl                  ; past the OPEN token
                 ld      ix,p0_fname_expr
-                call    p0cb                ; D-FNEXPR: HL -> the staged, '"'-
-                                            ; terminated copy in STRSCR
-                ; device dispatch, on the STAGED copy (so `OPEN A$` with A$="CAS:X"
-                ; reaches the tape arm as the literal does). The names are main's
-                ; data in main page 1, and dev_cmp (main page 1 too) is called
-                ; DIRECTLY from this sub page-0 tenant -- main's page 1 is mapped
-                ; here, and the build asserts dev_cmp / upcase stay above $4000.
+                call    p0cb                ; HL -> the staged, '"'-terminated copy
+                ; device dispatch on the staged copy, so `OPEN A$` with A$="CAS:X"
+                ; reaches the tape arm as the literal does
                 ld      de,p0_dev_lpt
                 call    p0_dev_cmp          ; Z + HL past the prefix iff it matched
                 jp      z,fo_dev_lpt
                 ld      de,p0_dev_crt
                 call    p0_dev_cmp
                 jp      z,fo_dev_crt
-                ld      de,p0_dev_grp       ; D-OPENGRP: the graphics screen
+                ld      de,p0_dev_grp
                 call    p0_dev_cmp
                 jp      z,fo_dev_grp
                 call    fs_iscas            ; CAS:, or no disk at all
                 jp      z,fo_dev_cas
                 ld      ix,p0_pdfcb_resume
                 call    p0cb                ; DISK_FCB_NAME built; HL resumes in the text
-                ; D-OPENWILD: a WILDCARD name is `Bad file name` (56) on the
-                ; CF-3300, before any disk work
+                ; a wildcard name is `Bad file name` (56) on the CF-3300, before
+                ; any disk work
                 push    hl
                 ld      hl,DISK_FCB_NAME
                 ld      bc,11
@@ -146,9 +124,9 @@ fs_open:
                 pop     hl
                 call    skip_spaces
                 cp      FOR_TOKEN
-                jr      nz,fo_random        ; no FOR clause -> RANDOM (OPEN..AS #n)
+                jr      nz,fo_random        ; no FOR clause -> RANDOM
                 inc     hl
-                ; INPUT ($85); OUTPUT = OUT + PUT; APPEND = "APP" + END (crunched)
+                ; INPUT; OUTPUT = OUT + PUT; APPEND = "APP" + END (crunched)
                 call    skip_spaces
                 cp      INPUT_TOKEN
                 jr      z,fo_input
@@ -162,8 +140,8 @@ fs_open:
 fo_is_app:
                 ld      de,fo_app_seq
 fo_app_lp:
-                ld      a,(de)              ; expected byte (this ROM's own data)
-                cp      (hl)                ; against the line (RAM)
+                ld      a,(de)              ; expected byte
+                cp      (hl)                ; against the line
                 ret     nz
                 inc     hl
                 inc     de
@@ -184,7 +162,7 @@ fo_input:
 fo_random:
                 ld      a,4                 ; mode = RANDOM (no FOR clause)
 fo_setmode:
-                ld      (FCH_MODE),a        ; provisional: read below only
+                ld      (FCH_MODE),a        ; provisional
                 call    fo_parse_as_chan    ; "AS [#]n" + ceiling + busy; DE = ch
                 ; the optional LEN=r clause; r in 1..256, default 256
                 ld      a,e
@@ -192,7 +170,7 @@ fo_setmode:
                 ld      ix,p0_oo_parse_reclen
                 call    p0cb                ; DE = reclen; CF = out of range
                 jp      c,fs_illegal        ; ERR 5 (CF-3300: LEN=0/257/512)
-                ; D-OPENEND: the statement must END here, before any disk work
+                ; the statement must end here, before any disk work
                 ; (`OPEN "X.TXT" FOR APPEND AS 1,2` is 2 even with X.TXT missing)
                 call    fo_term             ; junk after the clause: 2, nothing opened
                 push    hl                  ; guard the text cursor
@@ -208,8 +186,8 @@ fo_setmode:
                 ld      (hl),d              ; FCH_RECLENS[ch] = reclen
                 pop     de                  ; DE = the channel again
                 pop     hl
-                ; D-OPENSAME: a file already open on another channel is 54, asked
-                ; of disk.rom (hkk_open_check) before the claim
+                ; a file already open on another channel is 54, asked of disk.rom
+                ; (hkk_open_check) before the claim
                 push    de
                 push    hl
                 ld      a,FOPEN_SEL_OCHK
@@ -229,16 +207,16 @@ fo_setmode:
                 jr      z,fo_append
                 cp      4
                 jr      z,fo_random_setup
-                ld      a,FOPEN_SEL_INP     ; S10.C: INPUT is disk.rom's (hk_finp)
+                ld      a,FOPEN_SEL_INP     ; INPUT is disk.rom's (hk_finp)
                 jr      fo_cross
 fo_create:
-                ld      a,FOPEN_SEL_MAKE    ; S10.B: OUTPUT (hk_fmake)
+                ld      a,FOPEN_SEL_MAKE    ; OUTPUT (hk_fmake)
                 jr      fo_cross
 fo_append:
-                ld      a,FOPEN_SEL_APND    ; S10.B: APPEND (hk_fapp)
+                ld      a,FOPEN_SEL_APND    ; APPEND (hk_fapp)
                 jr      fo_cross
 fo_random_setup:
-                ld      a,FOPEN_SEL_RAND    ; S10.D: RANDOM (hk_frnd)
+                ld      a,FOPEN_SEL_RAND    ; RANDOM (hk_frnd)
 fo_cross:
                 ld      ix,p0_fopen_cross
                 call    p0cb                ; A = status, 0 = open
@@ -254,14 +232,13 @@ fo_cross:
                 jr      nc,fo_storemode     ; 4 RANDOM
                 ld      a,DOUT_MODE         ; 2 OUTPUT, 3 APPEND
                 ld      (FCH_MODE),a
-fo_storemode:                               ; A = the mode, now committed: the device
-                ld      (OO_DEVTYPE),a      ; arms' stamp writes FCH_MODES[ch] and the
-                jr      fo_stamp_devtype    ; header (D-FCBHDR) from OO_DEVTYPE
+fo_storemode:                               ; A = the mode, now committed; the stamp
+                ld      (OO_DEVTYPE),a      ; below writes FCH_MODES[ch] and the
+                jr      fo_stamp_devtype    ; header from OO_DEVTYPE
 fo_fail:
-                ; post-claim failure (DE = channel): release the slot, then the
-                ; error -- never before, or the slot stays claimed (D-LOADERR).
+                ; post-claim failure (DE = channel): release the slot, then raise.
                 ; disk_error: disk.rom parked 53 for a missing file, or its DSKIO
-                ; code; with none pending it prints `load error` and RETURNS.
+                ; code; with none pending it prints `load error` and returns.
                 call    fs_modes_e
                 xor     a
                 ld      (hl),a              ; FCH_MODES[ch] = 0
@@ -270,8 +247,8 @@ fo_fail:
 
 ; --- OPEN "LPT:" / "CRT:" / "GRP:" : a character-device channel -------------------
 ; No FCB row: FCH_MODES[ch] = LPT_MODE / CRT_MODE / GRP_MODE. The FOR clause is
-; OPTIONAL and means OUTPUT (D-DEVBARE, measured on the CF-3300); `FOR INPUT` is
-; refused (Syntax error; 56 on GRP:); LEN= is refused by the terminator check.
+; optional and means OUTPUT (measured on the CF-3300); `FOR INPUT` is refused
+; (Syntax error; 56 on GRP:); LEN= is refused by the terminator check.
 ; Entry: HL -> the char after the device prefix, inside the staged copy.
 fo_dev_lpt:
                 ld      a,LPT_MODE
@@ -279,9 +256,8 @@ fo_dev_lpt:
 fo_dev_crt:
                 ld      a,CRT_MODE
                 jr      fo_dev_open
-; fo_dev_grp -- OPEN "GRP:" (D-OPENGRP, main's oo_dev_grp in basic/grpdev.asm).
-; ONE AT A TIME: a second OPEN "GRP:" while one is open is 52 at that OPEN
-; (VG-8020, round 5). The SCREEN mode is checked at PRINT #, not here. Clears
+; fo_dev_grp -- OPEN "GRP:". Only one at a time: a second OPEN "GRP:" while one is
+; open is 52 (VG-8020). The SCREEN mode is checked at PRINT #, not here. Clears
 ; GRP_HDR (power-on RAM is garbage; an armed header would bend the first glyph).
 fo_dev_grp:
                 push    hl
@@ -307,25 +283,23 @@ fodv_fn:                                    ; skip the rest of the name to its q
                 call    skip_spaces
                 cp      FOR_TOKEN
                 jr      nz,fodv_as          ; no FOR clause -> OUTPUT (measured)
-                call    fs_chrgtr           ; main's CHRGTR, through p0cb
+                call    fs_chrgtr
                 cp      OUT_TOKEN           ; OUTPUT = OUT + PUT
                 jr      nz,fodv_notout      ; INPUT: Syntax error; 56 on GRP:
                 call    fs_put
 fodv_as:
                 call    fo_as_term          ; DE = ch; only a terminator may follow
-; fo_stamp_devtype -- D-CARVE2's shared tail of the device, cassette and disk arms:
+; fo_stamp_devtype -- shared tail of the device, cassette and disk arms:
 ; HL = the cursor, E = the channel; FCH_MODES[ch] := OO_DEVTYPE.
 fo_stamp_devtype:
                 push    hl                  ; the cursor, for fs_pop_exec
                 call    fs_modes_e
                 ld      a,(OO_DEVTYPE)
                 ld      (hl),a
-                ; FALL THROUGH
-; fo_hdr_tail -- D-FCBHDR: stamp the channel's FCB header (VARPTR(#n)'s +0 mode,
-; +4 device, +6 position) -- the FAT tenant's row 23 (sub/fatprim.asm t_fch_hdr).
+                ; fall through
+; fo_hdr_tail -- stamp the channel's FCB header (VARPTR(#n)'s +0 mode, +4 device,
+; +6 position) through the FAT tenant's row 23 (sub/fatprim.asm t_fch_hdr).
 ;   in: E = the channel, OO_DEVTYPE = its FCH_MODES value; the cursor stacked.
-; Main called fatprim_bounce, whose only addition to fatprim_op was reloading
-; HL / A and a flag: pop_exec discarded all three, so fatprim_op is called direct.
 fo_hdr_tail:
                 ld      a,e
                 ld      ix,p0_fch_ctx_addr
@@ -337,14 +311,14 @@ fo_hdr_tail:
 fodv_notout:                                ; FOR not followed by OUTPUT
                 ld      a,(OO_DEVTYPE)
                 cp      GRP_MODE
-                jp      z,fs_badname        ; GRP: is 56 (D-OPENGRP round 1)
+                jp      z,fs_badname        ; GRP: is 56
                 jp      fs_syntax           ; LPT: / CRT: stay Syntax error
 
 ; --- OPEN "CAS:name" FOR INPUT|OUTPUT AS #n ---------------------------------------
 ; A cassette sequential channel (FCH_MODES = CAS_IN_MODE / CAS_OUT_MODE). The name
-; is captured into CAS_WANT and honoured (D-CASOPEN); APPEND and RANDOM are 56 on
-; both references (D-NODISKOPEN), other junk after FOR is 2. The arguments are
-; validated in full before any tape I/O. Entry: HL past "CAS:" in the staged copy.
+; is captured into CAS_WANT and honoured; APPEND and RANDOM are 56 on both
+; references, other junk after FOR is 2. The arguments are validated in full before
+; any tape I/O. Entry: HL past "CAS:" in the staged copy.
 fo_dev_cas:
                 call    fs_cascut           ; HL back in the program text
                 call    skip_spaces
@@ -359,8 +333,8 @@ fo_dev_cas:
                 jp      nz,fs_syntax
                 jr      fo_fail_bfname
 focas_nofor:
-                ; RANDOM (`AS #n`, no FOR) is 56; the AS clause is parsed first,
-                ; so a bad channel there answers before the 56 (order unmeasured)
+                ; RANDOM (`AS #n`, no FOR) is 56; the AS clause is parsed first, so
+                ; a bad channel there answers before the 56 (order unmeasured)
                 call    fo_parse_as_chan    ; 2 unless `AS [#]n`
 fo_fail_bfname:
                 jp      fs_badname          ; Bad file name
@@ -382,20 +356,19 @@ focas_setmode:
                 ; FOR INPUT: find the (named) file, require $EA, prime block 1
                 call    fs_casopen          ; Z iff a cassette data ($EA) file
                 jr      nz,focas_ioerr
-                ld      ix,p0_cas_ascii_setup ; prime data block 1 (D-CASPRIME: 19)
+                ld      ix,p0_cas_ascii_setup ; prime data block 1
                 jr      focas_buf
 focas_do_out:
                 ; FOR OUTPUT: the $EA header block now, through channel #n's buffer.
-                ; TSV_NAME IS CAS_WANT (D-TSVOVL), so this copies onto itself -- kept
-                ; as main had it, byte for byte (it leaves BC = 0).
+                ; TSV_NAME is CAS_WANT, so this copies onto itself; it leaves BC = 0.
                 ld      hl,CAS_WANT
                 ld      de,TSV_NAME
                 ld      bc,6
                 ldir
                 ld      ix,p0_cas_write_ea_header ; TAPOON + $EA*10 + TSV_NAME + TAPOOF
-                                            ; (D-CASWBRK: Ctrl-STOP -> 19)
+                                            ; (Ctrl-STOP -> 19)
 focas_buf:                                  ; IX = the arm's tape step
-                pop     hl                  ; D-CASFCB: channel #n's own buffer
+                pop     hl                  ; channel #n's own buffer
                 pop     de
                 push    de
                 push    hl
@@ -410,24 +383,17 @@ focas_buf:                                  ; IX = the arm's tape step
                 pop     de                  ; the channel
                 jp      fo_stamp_devtype
 focas_ioerr:                                ; not an $EA file: `load error`, which
-                pop     hl                  ; PRINTS AND RETURNS -- a continuation
+                pop     hl                  ; prints and returns -- a continuation
                 pop     de
                 ld      de,p0_load_error
                 ret
 
-; main's dev_cmp (HL = the string, DE = a device name in main): Z + HL past the
-; prefix iff it matched; clobbers A, C, DE. CALLED DIRECTLY (`call p0_dev_cmp`), not
-; through p0cb (D-SUB2RETIRE step 2e): main's PAGE 1 is mapped under this page-0
-; tenant, and dev_cmp is a page-1 leaf whose one callee, main's upcase, is a
-; page-1 leaf too -- no rst, no low-region or BIOS call (read 2026-11-04). The
-; asserts beside basic-resident-abi.inc's include in sub/sub.asm refuse a build
-; that moves either of them below $4000, where this page's own bytes would run
-; instead (there, not here: the p0_ names are forward references in page 0, and
-; pasmo 0.5.3 reads a forward alias as 0 -- D-PASMO053).
 ; fs_iscas -- OPEN's and MERGE's shared "is it the tape?": Z (HL past "CAS:" when
 ; named) -> the cassette arm; NZ -> the disk arm. On a diskless machine the
-; cassette is the default device and a `d:` name raises 56 inside nodisk_dev
-; (D-NODISKOPEN / D-NODISKVERBS).
+; cassette is the default device and a `d:` name raises 56 inside nodisk_dev.
+; dev_cmp (HL = the string, DE = a device name in main: Z + HL past the prefix iff
+; it matched; clobbers A, C, DE) is called directly, not through p0cb: it and its
+; callee upcase are main page-1 leaves.
 fs_iscas:
                 ld      de,p0_dev_cas
                 call    p0_dev_cmp
@@ -435,11 +401,10 @@ fs_iscas:
                 ld      ix,p0_nodisk_dev
                 jp      p0cb
 ; fs_modes_e -- main's fch_modes_ptr on channel E: HL = &FCH_MODES[E] (A, HL only).
-; A DIRECT jump, as dev_cmp above: fch_modes_ptr is a main page-1 leaf (an add on
-; FCH_MODES, no call at all), mapped under this page-0 tenant.
+; Called directly: a main page-1 leaf with no calls.
 fs_modes_e:
                 ld      a,e
-                jp      p0_fch_modes_ptr    ; (asserted page 1 in sub/sub.asm)
+                jp      p0_fch_modes_ptr
 ; fs_put -- HL on OUT: require PUT after it (OUTPUT = OUT + PUT), HL past both
 fs_put:
                 inc     hl
@@ -451,11 +416,11 @@ fs_put:
 ; fs_cascut -- the cassette name into CAS_WANT, then HL back in the program text
 fs_cascut:
                 ld      ix,p0_cas_capture_cut
-                call    p0cb                ; -> CAS_WANT + CAS_WANT_ON (D-CASDOT)
-                ld      hl,(FN_RESUME)      ; resume past the EXPRESSION
+                call    p0cb                ; -> CAS_WANT + CAS_WANT_ON
+                ld      hl,(FN_RESUME)
                 ret
 ; fs_casopen -- find the (named) tape file, header consumed; Z iff it is an $EA
-; (ASCII) file. Tape end / I-O / Ctrl-STOP is 19, raised (D-CASBRK).
+; (ASCII) file. Tape end / I-O / Ctrl-STOP is 19, raised.
 fs_casopen:
                 ld      ix,p0_cas_open_match
                 call    p0cb
@@ -476,8 +441,8 @@ fsc_ev:
                 jp      p0cb
 
 ; fo_as_term / fo_term -- the end of every OPEN form: fo_as_term parses "AS [#]n"
-; first (fo_parse_as_chan's out: DE = the channel); then only end of line or `:`
-; may follow (Z, A = it), else ERR 2. A, F, HL only -- DE survives.
+; first (DE = the channel); then only end of line or `:` may follow (Z, A = it),
+; else ERR 2. A, F, HL only -- DE survives.
 fo_as_term:
                 call    fo_parse_as_chan
 fo_term:
@@ -488,16 +453,16 @@ fo_term:
                 ret     z
                 jp      fs_syntax
 
-; fo_parse_as_chan -- main's oo_parse_as_chan: the "AS [#]n" clause of every OPEN.
+; fo_parse_as_chan -- the "AS [#]n" clause of every OPEN.
 ; in : HL = the cursor past the mode clause.
 ; out: HL past the channel expression, DE = the channel (D = 0, E in 1..MAXF),
 ;      A = E. Never returns on a malformed clause.
-; "AS" is verbatim ASCII (not a token). OPEN is the ONE verb that answers 52 to
-; channel 0, and 5 to `AS #256` / `AS #-1` (D-BADFNUM); a channel already open
-; is 54 (D-OPENBUSY), checked here before any file work, for every OPEN form.
+; "AS" is verbatim ASCII (not a token). OPEN is the one verb that answers 52 to
+; channel 0, and 5 to `AS #256` / `AS #-1`; a channel already open is 54, checked
+; here before any file work, for every OPEN form.
 fo_parse_as_chan:
                 call    skip_spaces
-                call    upcase              ; this page's own (sub/tkfloat.asm)
+                call    upcase
                 cp      'A'
                 jp      nz,fs_syntax
                 inc     hl
@@ -517,18 +482,18 @@ fo_parse_as_chan:
                 or      a
                 ld      a,e
                 ret     z                   ; free: A = E = the channel
-fo_fail_54:                                 ; D-OPENSAME joins here too
+fo_fail_54:
                 ld      a,54                ; File already open
                 jp      fs_raise
 
 ; ===========================================================================
 ; CLOSE [[#]n [, [#]m ...]]   (main's ex_close)
 ; ===========================================================================
-; Bare CLOSE closes every channel. Channel 0 is the reference's ONE lenient no-op;
-; #2 / #16 / #256 / #-1 raise (D-BADFNUM); a channel that is not open is a no-op.
+; Bare CLOSE closes every channel. Channel 0 is the one lenient no-op; #2 / #16 /
+; #256 / #-1 raise; a channel that is not open is a no-op.
 fs_close:
                 ld      ix,p0_stmt_bare_end
-                call    p0cb                ; D-BAREEND: Z iff the statement ends here
+                call    p0cb                ; Z iff the statement ends here
                 jr      z,fc_all
 fc_listloop:
                 call    skip_spaces
@@ -548,7 +513,7 @@ fc_done:
                 pop     hl
                 call    skip_spaces
                 cp      ','                 ; Z iff `,`
-                jp      nz,fs_exec          ; the list ends: main's dc_finish (exec_stmt)
+                jp      nz,fs_exec          ; the list ends
                 inc     hl                  ; consume ',' and parse the next channel
                 jr      fc_listloop
 fc_all:
@@ -560,11 +525,10 @@ fc_all:
 ; ===========================================================================
 ; MAXFILES = n   (main's ex_maxfiles)
 ; ===========================================================================
-; MAX ($CD) + FILES ($B7), two reserved words. The domain is the reference's
-; (D-MFDOM): outside int16 -> 6, else outside 0..FCH_CEIL -> 5, fractions
-; truncate. The statement must END before the commit (D-MAXFTAIL: `MAXFILES=1 ZZ`
-; is a trappable 2 with the variables intact). Then every channel is closed and
-; the variables are CLEARed -- unconditionally, even for the same value.
+; MAX ($CD) + FILES ($B7), two reserved words. Outside int16 -> 6, else outside
+; 0..FCH_CEIL -> 5, fractions truncate. The statement must end before the commit
+; (`MAXFILES=1 ZZ` is a trappable 2 with the variables intact). Then every channel
+; is closed and the variables are CLEARed, even for the same value.
 fs_maxfiles:
                 inc     hl                  ; past MAX
                 ld      a,(hl)
@@ -588,16 +552,16 @@ fs_maxfiles:
                 pop     de
                 ld      a,e
                 ld      (MAXF),a            ; commit the new ceiling (0..FCH_CEIL)
-                ld      de,p0_clr_wipe      ; a CONTINUATION: CLEAR's wipe, past its
-                ret                         ; own close-all, then exec_stmt (HL)
+                ld      de,p0_clr_wipe      ; a continuation: CLEAR's wipe, then
+                ret                         ; exec_stmt (HL)
 
 ; ===========================================================================
 ; MERGE "name"   (main's ex_merge)
 ; ===========================================================================
-; An ASCII program from disk or tape into the CURRENT program. The name is a
-; string EXPRESSION (D-MERGEXPR): bare MERGE is 24, `MERGE 5` is 13 (fname_expr).
-; A non-numbered line is 57, untrapped (D-CASDIRECT). MERGE RETURNS TO COMMAND
-; LEVEL (D-MERGERET): its continuation is end_line_end, in both arms.
+; An ASCII program from disk or tape into the current program. The name is a
+; string expression: bare MERGE is 24, `MERGE 5` is 13 (fname_expr). A
+; non-numbered line is 57, untrapped. MERGE returns to command level: its
+; continuation is end_line_end, in both arms.
 fs_merge:
                 call    fs_chrgtr           ; past the MERGE token
                 or      a
@@ -610,20 +574,18 @@ fs_merge:
                 ld      ix,p0_pdfcb_resume
                 call    p0cb                ; DISK_FCB_NAME; HL resumes in the text
                 push    hl                  ; guard the cursor across the merge
-                ld      hl,DISK_FCB_NAME    ; D-WILDSAVE: a wildcard name is 56 on the
-                ld      bc,11               ; CF-3300, as for OPEN (above) and LOAD
-                ld      a,'?'               ; (scratchpad/wildload_snap_cf.out)
+                ld      hl,DISK_FCB_NAME    ; a wildcard name is 56 on the CF-3300,
+                ld      bc,11               ; as for OPEN and LOAD
+                ld      a,'?'
                 cpir
-                jp      z,fs_badname        ; (the raise resets SP)
+                jp      z,fs_badname
                 ld      ix,p0_dsk_aopen
                 call    p0cb                ; disk.rom mounts, finds, primes; CF = no
                 jr      c,fm_ioerr
-                ; 🔴 D-MERGETOK (2026-11-06, found by typed session S5_disk): MERGE of
-                ; a TOKENISED file is `Bad file mode` (61) on the CF-3300; zerobas fed
-                ; the binary to the ASCII driver, which failed on its first "line"
-                ; with 57. The first byte decides, as LOAD's does ($FF = tokenised,
-                ; disk.rom hk_dpload); an ASCII file is then re-opened -- the rewind
-                ; ascii_load uses -- because the probe consumed byte 0.
+                ; MERGE of a tokenised file is `Bad file mode` (61) on the CF-3300.
+                ; The first byte decides, as LOAD's does ($FF = tokenised, disk.rom
+                ; hk_dpload); an ASCII file is then re-opened, because the probe
+                ; consumed byte 0.
                 ld      ix,p0_dsk_agetbyte
                 call    p0cb                ; A = byte 0, CF = EOF (an empty file)
                 jr      c,fm_reopen
@@ -638,7 +600,7 @@ fm_reopen:
 fm_fin:                                     ; the tape arm joins here
                 pop     hl
                 jp      nc,fs_end_line      ; back to command level (a continuation)
-                ld      a,57                ; dpl_direct: 57 Direct statement in file
+                ld      a,57                ; Direct statement in file
                 jp      fs_raise
 fm_badmode:
                 pop     hl
@@ -646,14 +608,13 @@ fm_badmode:
                 jp      fs_raise
 fm_ioerr:
                 pop     hl
-                ; DISKOP_STATUS 1 = not found, 3 = mount / I-O (not df_or_loaderr:
-                ; FOPEN_SEL aliases DISKOP_OP)
+                ; DISKOP_STATUS 1 = not found, 3 = mount / I-O
                 ld      a,(DISKOP_STATUS)
                 dec     a
                 jp      nz,fs_disk_error    ; 3 -> the mapped DSKIO code
-                ld      a,53                ; df_notfound: 1 -> ERR 53 File not found
+                ld      a,53                ; 1 -> ERR 53 File not found
                 jp      fs_raise
-; --- MERGE "CAS:name": an $EA ASCII cassette file, the name honoured; NO new_prog
+; --- MERGE "CAS:name": an $EA ASCII cassette file, the name honoured ---------------
 fm_cas:
                 call    fs_cascut           ; HL past the EXPRESSION
                 push    hl
@@ -667,10 +628,10 @@ fm_cas:
                 jr      fm_fin
 fmc_ioerr:
                 pop     hl
-                jp      fs_disk_error       ; D-DISKERR
+                jp      fs_disk_error
 fmc_found_dio:
-                ; D-CASPRIME: the first data block failed after `Found:` -- the
-                ; VG-8020 raises 19 TRAPPED with ERL 65535 (DIRECTF 0 -> 1)
+                ; the first data block failed after `Found:`: the VG-8020 raises 19,
+                ; trapped, with ERL 65535 (DIRECTF 0 -> 1)
                 ld      hl,DIRECTF
                 inc     (hl)
                 jp      fs_dio
