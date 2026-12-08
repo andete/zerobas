@@ -2,25 +2,20 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; fatfits-body.inc -- fat_fits, the free-space verdict of the writers the CF-3300
-; refuses whole. Its own file, not a part of fat-prim-body.inc:
-; that body sits in a pinned disk.rom region with no room for it, so disk/kernel.asm
-; includes this one in the free region before $5FE5. It calls fat_count_free, which
-; fat-prim-body.inc assembles.
+; refuses whole. Its own file because fat-prim-body.inc sits in a pinned disk.rom
+; region with no room for it; disk/kernel.asm includes this one in the free region
+; before $5FE5. It calls fat_count_upto (fat-prim-body.inc).
 ;
 ; CLEAN-ROOM: our own code; the behaviour it serves is measured black-box
 ; (scratchpad/bsvfull_stamp.out, scratchpad/savefull_probe.py).
 
 ; fat_fits -- will a file of HL+1 bytes fit in the free clusters?
 ;   in:  HL = bytes - 1, CF = its bit 16 (from the caller's `add hl,de`)
-;   out: A = 0 fits, $FF does not. Mounts (through fat_count_free).
+;   out: A = 0 fits, $FF does not. Mounts (through fat_count_upto).
 ; For the writers the CF-3300 REFUSES WHOLE -- BSAVE and tokenised SAVE: when the
 ; image cannot fit it writes only the head and closes (scratchpad/bsvfull_stamp.out,
 ; savefull_probe.py), so the writer must know BEFORE the data. Call it right
-; after the create: the count borrowed FAT_DBUF (still empty there) and
-; FWR_CLUS/FWR_FIRST, which are re-zeroed here so the stream starts as created.
-; (the count walks the RAM FAT image in
-; registers now and borrows neither; the re-zeroing stays, harmless, as the
-; created stream's state.)
+; after the create. FWR_CLUS/FWR_FIRST are re-zeroed so the stream starts as created.
 fat_fits:
                 ld      a,h
                 rra                         ; A = (bytes - 1) >> 9
@@ -35,7 +30,7 @@ fat_fits:
                 ld      (FWR_FIRST),hl
                 pop     af
                 ld      c,a
-                ld      hl,(FAT_SECPERCLUS) ; L = spc (H unread, 1 B)
+                ld      hl,(FAT_SECPERCLUS) ; L = spc (H unread)
                 ld      b,0
 ffit_cl:
                 inc     b                   ; B = clusters needed = ceil(C / spc)
@@ -47,7 +42,7 @@ ffit_cl:
 ffit_cld:
                 xor     a                   ; A = 0 and CF iff
                 cp      d                   ; D > 0 -- 256+ free: anything fits (both
-                ret     c                   ; callers test A alone, `or a`); 2 B
+                ret     c                   ; callers test A alone, `or a`)
                 ld      a,e
                 cp      b
                 sbc     a,a                 ; $FF: free < needed

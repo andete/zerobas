@@ -10,12 +10,11 @@
 ; reference ROM. Basis: basic/PROVENANCE.md.
 ; ===========================================================================
 
-; tape_save_basic — shared cassette tokenised-BASIC save path.
-; Writes a two-block cassette file: header block ($D3 ×10 + 6-char name in
-; TSV_NAME) then data block (program image TXTBASE..PRGEND+1 inclusive).
-; Reaches here with TSV_NAME already filled and HL past the opening quote.
-; Clobbers everything (TAPOUT does); no return value (jumps to sv_load_error on
-; TAPOON/TAPOUT failure, else returns to the REPL).
+; tape_save_basic -- shared cassette tokenised-BASIC save path.
+; Writes a two-block file: header block ($D3 x10 + 6-char name in TSV_NAME), then
+; data block (program image TXTBASE..PRGEND+1 inclusive).
+; In: TSV_NAME filled, HL past the opening quote. Clobbers everything (TAPOUT does).
+; Jumps to sv_tape_err (sub/save.asm) on TAPOON/TAPOUT failure, else returns.
 ; Format source: MSX2 TH cassette chapter; cas_encode.py build_cas_basic().
 tape_save_basic:
                 ; --- header block: TAPOON(long) + 10x$D3 + 6-char name + TAPOOF,
@@ -23,8 +22,8 @@ tape_save_basic:
                 ld      a,BASIC_ID          ; $D3
                 call    sv_hdr
                 ; --- data block: program image + TAPOOF ------
-                ; Set up the image walk: TSV_PTR = TXTBASE, TSV_END = PRGEND+1
-                ld      hl,(TXTTAB)  ; the program START is TXTTAB (a cartridge program sits at TEXT+1)
+                ; TSV_PTR = TXTBASE, TSV_END = PRGEND+1
+                ld      hl,(TXTTAB)  ; program start (a cartridge program sits at TEXT+1)
                 ld      (TSV_PTR),hl
                 ld      hl,(PRGEND)
                 inc     hl
@@ -44,15 +43,11 @@ tsb_data:
                 ld      (TSV_PTR),hl
                 jr      tsb_data
 tsb_fin:
-                ; A BASIC DATA BLOCK ENDS WITH SEVEN $00 BYTES, and
-                ; we wrote NONE -- which is why a real MSX could read our header and
-                ; then never finish the load. Measured, not assumed: decoding the
-                ; reference machine's OWN recorded CSAVE of the same program gives 7
-                ; trailing zeros past the program image, and our tape stopped dead at
-                ; it (scratchpad/kwdrain_casbytes.out). The reference's CLOAD keeps
-                ; reading past the image for that terminator; with no carrier left to
-                ; read it hangs, which looks identical to a timing failure and is
-                ; what sent four slices after the waveform.
+                ; A BASIC data block ends with seven $00 bytes. Measured: the reference
+                ; machine's own CSAVE of the same program has 7 trailing zeros past the
+                ; image (scratchpad/kwdrain_casbytes.out). The reference's CLOAD reads past
+                ; the image for that terminator; without it the load hangs, which looks
+                ; like a timing failure.
                 ld      a,7
                 ld      (TSV_CNT),a
 tsb_tail:

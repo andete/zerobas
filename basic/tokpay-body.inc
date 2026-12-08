@@ -1,19 +1,16 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; --- tok_payload: how many constant bytes follow a program-text byte ----------
-; Shared by the three tokenised loaders -- CLOAD / LOAD
-; (sub/tapeprog.asm ctp_scan, zerobas-sub2 page 0; main's basic/cload.asm until
-; the tape-loop slice moved out), the tape file skip
-; (basic/casmatch-body.inc, zerobas-sub) and the disk LOAD (disk/kernel.asm
-; hdl_line) -- each ROM includes its own copy (none can call another's page 1,
-; and the tape reader's is on its per-byte path, where a crossing costs time).
+; tok_payload, for the three tokenised loaders: CLOAD / LOAD (sub/tapeprog.asm
+; ctp_scan), the tape file skip (basic/casmatch-body.inc) and the disk LOAD's walk
+; (sub/loadwalk.asm). Included once, by sub/casmatch.asm; the other two call that
+; copy.
 ; A loader scans the FIRST line of a file for its $00 terminator, because the
 ; first line's length cannot come from the link words without the SAVING
-; machine's text base: the CF-3300 LOADs a program SAVEd with TXTTAB at $C001
-; and lists it; zerobas assumed $8001 and loaded garbage
-; (scratchpad/txttab_saveload.out). A constant may hold $00 bytes (`256` is
-; $1C $00 $01, `&H100` $0C $00 $01; scratchpad/txttab_saveload2.out: the CF-3300
-; loads both), so its bytes are passed over by count:
+; machine's text base (the CF-3300 LOADs a program SAVEd with TXTTAB at $C001
+; and lists it; scratchpad/txttab_saveload.out). A constant may hold $00 bytes
+; (`256` is $1C $00 $01, `&H100` $0C $00 $01; scratchpad/txttab_saveload2.out:
+; the CF-3300 loads both), so its bytes are passed over by count:
 ;   $0B octal, $0C hex, $0D line pointer, $0E line number, $1C integer: 2
 ;   $0F a byte constant: 1      $1D single: 4      $1F double: 8
 ; (MSX2 TH, the tokenised program format.) A byte after $FF (a function token)
@@ -36,8 +33,8 @@ tok_payload:
                 jr      c,tpl_0             ; below the constant prefixes
                 cp      $0F
                 jr      c,tpl_c             ; $0B..$0E: two bytes
-                ld      c,1                 ; $0F: one byte (
-                jr      z,tpl_c             ; `ld` keeps the Z of `cp $0F`; 1 B)
+                ld      c,1                 ; $0F: one byte
+                jr      z,tpl_c             ; ld keeps the Z of `cp $0F`
 tpl_0:
                 ld      c,0                 ; $10..$1B (inline digits) and the rest
 tpl_c:

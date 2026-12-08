@@ -1,27 +1,27 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; basicrom.asm -- a BASIC-PROGRAM CARTRIDGE runs at boot.
-; The MSX cartridge header is published: `AB` at the ROM's start, then the INIT,
+; basicrom.asm -- a BASIC program cartridge runs at boot.
+; The published MSX cartridge header is `AB` at the ROM's start, then the INIT,
 ; STATEMENT, DEVICE and TEXT words; a non-zero TEXT is a tokenised BASIC program
-; in the cartridge, which BASIC runs at boot. MEASURED on the VG-8020 with our own
+; that BASIC runs at boot. Measured on the VG-8020 with our own
 ; synthetic cartridge (scratchpad/basicrom_synth.out) and with Vampier's report,
 ; 3D Golf Simulation (scratchpad/basicrom_golf.out, run, never decoded):
 ;   * the cartridge stays mapped in PAGE 2 for good;
 ;   * TXTTAB = TEXT + 1 (the program's first line; TEXT holds its 0 byte);
 ;   * the variables start at $C000 (VARTAB), the first byte past the ROM;
-;   * it runs in SCREEN 1 at WIDTH 29 -- no SCREEN 0 header first -- and at END
+;   * it runs in SCREEN 1 at WIDTH 29, no SCREEN 0 header first, and at END
 ;     the prompt follows, the program still LIST-able from the ROM.
 ; zerobas booted to its own prompt and never looked at TEXT.
 ; Clean-room: the header layout is the published cartridge format; the rest is
 ; black-box measurement. No reference ROM byte read. See basic/PROVENANCE.md.
 
 ; --- try_text_slot: is the slot just scanned a page-2 TEXT cartridge? --------
-; Called first thing by try_init_slot (basic/islands.asm), so EVERY scanned slot
-; is asked, expanded or not (the cartridge slots 1 and 2 are not). in: A = the
-; slot id. Records the FIRST slot whose $8000 holds `AB` with a non-zero TEXT
-; (BROM_SLOT / BROM_TEXT; init_ext_roms clears BROM_TEXT+1 before the scan --
-; a TEXT is always $8000.., so a high byte of 0 means "none"). Preserves A.
+; Called first by try_init_slot (basic/islands.asm) for every scanned slot,
+; expanded or not. in: A = the slot id. Records the first slot whose $8000
+; holds `AB` with a non-zero TEXT (BROM_SLOT / BROM_TEXT). init_ext_roms clears
+; BROM_TEXT+1 before the scan; a TEXT is always $8000.., so a high byte of 0 means
+; none. Preserves A.
 try_text_slot:
                 push    af
                 ld      (SCAN_SLOT),a
@@ -33,7 +33,7 @@ try_text_slot:
                 cp      'A'
                 jr      nz,tts_done
                 inc     hl
-                call    rdslt_scan          ; (RDSLT preserves HL: rdslt_scan's note)
+                call    rdslt_scan          ; (RDSLT preserves HL)
                 cp      'B'
                 jr      nz,tts_done
                 ld      l,8                 ; $8008: TEXT
@@ -51,7 +51,7 @@ tts_done:
                 ret
 
 ; --- brom_screen: the boot screen when a TEXT cartridge is present -----------
-; out: Z = none (the caller shows its SCREEN 0 header as usual); NZ = one is
+; out: Z = none (the caller shows its SCREEN 0 header); NZ = one is
 ; present and the screen is already SCREEN 1 at width 29, as on the VG-8020.
 brom_screen:
                 ld      a,(BROM_TEXT+1)
@@ -64,8 +64,8 @@ brom_screen:
                 ret
 
 ; --- brom_run: map the cartridge into page 2 and RUN its program -------------
-; Returns at once without one; otherwise RUNs it (run_prog's own return is the
-; END, after which the boot goes on to the prompt as after AUTOEXEC.BAS).
+; Returns at once without one; otherwise RUNs it. run_prog returns at END, and the
+; boot goes on to the prompt as after AUTOEXEC.BAS.
 brom_run:
                 ld      a,(BROM_TEXT+1)
                 or      a

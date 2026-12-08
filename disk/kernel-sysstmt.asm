@@ -3,10 +3,9 @@
 ; Part of zerobas-disk, included by driver.asm in front of the $461D pin (build with `pasmo -I disk`).
 ; CLEAN-ROOM: own code; the behaviour is the CF-3300's, measured (disk/kernel-basent.asm hk_system).
 
-; sys_stmt -- stmt_hdl's second name: CALL SYSTEM under another BASIC, which reaches the header's
-; STATEMENT handler instead of a hook. In: stmt_hdl's frame (the text pointer pushed), PROCNM = the
-; name. A match enters hk_system's tail check with HL = the text after the name; otherwise CF = 1,
-; not ours.
+; sys_stmt -- CALL SYSTEM under another BASIC, reached from the header's STATEMENT handler.
+; In: stmt_hdl's frame (text pointer pushed), PROCNM = the name. On a match jumps to hk_system's
+; tail check with HL = text after the name; otherwise CF = 1 (not ours).
 sys_stmt:
                 ld      hl,PROCNM
                 ld      de,hsy_name         ; "SYSTEM",0

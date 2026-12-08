@@ -1,19 +1,17 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; basic/edscreen.asm -- the screen editor's cell helpers, in MAIN's LOW region
-; Moved verbatim from sub/readline.asm; the
-; readline tenant (sub page 1) still calls them through the resident ABI
-; (tools/gen_resident_abi.py REQUIRED_SUB): page 0 stays mapped while a page-1
+; The readline tenant (sub/readline.asm, sub page 1) calls them through the
+; resident ABI (tools/gen_resident_abi.py REQUIRED_SUB): page 0 stays mapped while a page-1
 ; tenant runs, so a low-region routine is callable from both sides. Main's own
-; editing keys use them too -- one copy of the screen arithmetic, not two.
+; editing keys use them too.
 ; CLEAN-ROOM: original code; NAMBAS/LINLEN/SCRMOD/CRTCNT/CSRY/LINTTB are
 ; documented MSX work-area cells and RDVRM/WRTVRM BIOS entries (MSX2 Technical
 ; Handbook). No reference-ROM disassembly.
 
 ; --- rl_vpeek: A = the screen character at row B, column C (both 1-based) ----
-; The name table is NAMBAS + (row-1)*stride + margin + (col-1); the stride is
-; the mode's (40 in SCREEN 0, 32 in SCREEN 1), not LINLEN, and the margin centres
-; the LINLEN-wide window in it (see rl_vcol). Preserves BC, DE.
+; Address = NAMBAS + (row-1)*stride + margin + (col-1); the stride is the
+; mode's (40 in SCREEN 0, 32 in SCREEN 1), not LINLEN (see rl_vcol). Preserves BC, DE.
 rl_vpeek:
                 push    bc
                 push    de
@@ -51,7 +49,7 @@ rl_vrow:
                 add     hl,de
                 djnz    rl_vrow
 rl_vcol:
-                ; The text window is CENTRED in the name table: column 1 sits at
+                ; The LINLEN-wide window is centred in the name table: column 1 sits at
                 ; index (stride + 1 - LINLEN) / 2 -- measured: 1 at WIDTH 39 on
                 ; C-BIOS (the prompt row reads `| ZB` with CSRX = 3), and the
                 ; VG-8020's captures show two blanks at its default 37. 0 at 40.
