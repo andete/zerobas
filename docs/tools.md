@@ -52,7 +52,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_sub_walls.py](../tools/check_sub_walls.py) -- The sub-ROM wall readout, gated (docs/spec-subwall-readout.md). *make `basic-reloc`*
 - [check_switch_builds.py](../tools/check_switch_builds.py) -- Flip every conditional-compilation switch and ASSEMBLE. *make `switch-build-check`*
 - [check_temp_root.py](../tools/check_temp_root.py) -- Every temp file this project writes lands under ONE root. *make `temp-root-check`*
-- [check_tenant_closure.py](../tools/check_tenant_closure.py) -- Standing closure gates for sub-ROM tenants — BOTH page directions. *make `basic-reloc`, `subrom-closure-check`; called by `tools/carve_scout.py`, `tools/check_dead_code.py`, `tools/clone_scout.py`, `tools/p1scout.py` +1 more*
+- [check_tenant_closure.py](../tools/check_tenant_closure.py) -- Standing closure gates for sub-ROM tenants, both page directions. *make `basic-reloc`, `subrom-closure-check`; called by `tools/carve_scout.py`, `tools/check_dead_code.py`, `tools/clone_scout.py`, `tools/p1scout.py` +1 more*
 - [check_todo_markers.py](../tools/check_todo_markers.py) -- Every OPEN roadmap item carries exactly one pick-up marker. *make `todo-marker-check`; called by `tools/tier_table.py`*
 - [check_tracked_inputs.py](../tools/check_tracked_inputs.py) -- Every file the BUILD reads is tracked by git. *make `tracked-inputs-check`*
 - [check_wall_literals.py](../tools/check_wall_literals.py) -- A wall figure hardcoded OUTSIDE the roadmap is unpoliced by design. *make `wall-literal-check`; called by `tools/check_selftests.py`*
@@ -107,8 +107,8 @@ Imported or run only by other tools, probes or tests.
 - [bios_levels.py](../tools/bios_levels.py) -- The main BIOS calls' CONTRACT LEVEL (Joost 2026-11-14: "yes add the level column"). *called by `tools/bios_spec_index.py`, `tools/entry_table.py`; tested by `tests/test_entry_table.py`*
 - [carve_scout.py](../tools/carve_scout.py) -- Carve scout — size a candidate page-1 cluster AND test whether it can legally become a page-0 sub-ROM tenant. *called by `tools/promote_scout.py`*
 - [docs_tier.py](../tools/docs_tier.py) -- The DOCS gate tier (D-GATEKNIFESKIP part 2): which units it runs, and the proof a change may use it. *called by `tools/gate_wt.py`, `tools/pick_gates.py`, `tools/run_gates.py`; tested by `tests/test_docs_tier.py`*
-- [entry_table.py](../tools/entry_table.py) -- One row per ENTRY POINT in the tier sheet, BDOS functions first. *called by `tools/bios_levels.py`, `tools/bios_spec_index.py`, `tools/stub_scan.py`, `tools/tier_table.py`; tested by `tests/test_entry_table.py`, `tests/test_stub_scan.py`*
-- [gate_wt.py](../tools/gate_wt.py) -- Gate a COMMIT in a worktree of its own, so work goes on here meanwhile. *called by `tools/agent_wt.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
+- [entry_table.py](../tools/entry_table.py) -- One row per entry point in the tier sheet, BDOS functions first. *called by `tools/bios_levels.py`, `tools/bios_spec_index.py`, `tools/stub_scan.py`, `tools/tier_table.py`; tested by `tests/test_entry_table.py`, `tests/test_stub_scan.py`*
+- [gate_wt.py](../tools/gate_wt.py) -- Gate a commit in a worktree of its own, so work goes on here meanwhile. *called by `tools/agent_wt.py`; tested by `tests/test_docs_tier.py`, `tests/test_gate_wt_knife_key.py`*
 - [kwerrset.py](../tools/kwerrset.py) -- The T6 DENOMINATOR: which errors the REFERENCE raises, per keyword form. *called by `tools/tier_table.py`*
 - [kwforms.py](../tools/kwforms.py) -- How many forms a keyword must be shown to handle, per keyword. *called by `tools/pick_gates.py`, `tools/tier_table.py`*
 - [overlay_page1.py](../tools/overlay_page1.py) -- Drop the zerobas page-1 image into a stock C-BIOS main ROM and vet the splice. *called by `tools/build_mainrom.py`*

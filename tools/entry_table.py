@@ -1,26 +1,24 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""D-ENTRYTIERS: one row per ENTRY POINT in the tier sheet, BDOS functions first.
+"""One row per entry point in the tier sheet, BDOS functions first.
 
-Joost, 2026-11-08: *"having the bios and such stable and on par is of higher
-priority then having basic stable"* (scratchpad/LOOP-RESTART.md@3e58af1f3, RULINGS
-2026-11-08). The keyword rows count BASIC; nothing counted the surface a machine-
-code program calls. This counts the MSX-DOS 1 BDOS ($00-$30) first; the disk-ROM
-entries and the main BIOS calls are the next two tables (D-ENTRYTIERS, the roadmap items in todo/).
+The keyword rows count BASIC; these rows count the surface a machine-code program
+calls (ruling in scratchpad/LOOP-RESTART.md: the bios and such outrank BASIC).
+This module counts the MSX-DOS 1 BDOS ($00-$30), the disk-ROM entries and the
+main BIOS calls.
 
-HOW A ROW IS FILLED -- MECHANICALLY, AND WHAT THAT DOES NOT PROVE:
+How a BDOS row is filled, mechanically (which does not prove the result is right):
   * every probe source under probes/ that calls the BDOS (`call BDOS` / `$0005` /
     `$F37D`) is scanned; the last `ld c, N` before each call names the function
     (a number, the file's own `equ`, or the published function name);
-  * a *-acceptance target REACHES that source when its recipe names the source,
-    or names a script that -- in CODE, not a docstring or comment -- names it,
+  * a *-acceptance target reaches that source when its recipe names the source,
+    or names a script that -- in code, not a docstring or comment -- names it,
     followed to a fixed point (bdos-acceptance -> disk_bdos_acceptance.py ->
     build_bdosx_disk.py -> bdosx.asm is two hops);
-  * the row says EXERCISED BY those gates. That is NOT "same as the reference":
+  * the row says exercised by those gates. That is not "same as the reference":
     a call is counted whether or not its result is compared. A row nothing
-    reaches says NOT MEASURED out loud (kwsweep's MISSING lesson: an absent row
-    must read as absent, never as fine);
+    reaches says NOT MEASURED out loud: an absent row must read as absent;
   * the open TODO item naming the function (its published name in the item's
     headline) gives the row its tier.
 
@@ -40,8 +38,8 @@ CALL = re.compile(r"^\s*call\s+(BDOS|\$0005|\$F37D|0005h|5)\b", re.I)
 LDC = re.compile(r"^\s*ld\s+c\s*,\s*([$A-Za-z0-9_]+)\s*$", re.I)
 EQU = re.compile(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*:?\s+equ\s+([$0-9A-Fa-fh]+)\s*$", re.I)
 
-# MSX-DOS 1 function names, $00-$30 (the published function list); None = a number
-# MSX-DOS 1 does not use.
+# MSX-DOS 1 function names, $00-$30 (the published list); None = a number MSX-DOS 1
+# does not use.
 DOS1 = ["TERM0", "CONIN", "CONOUT", "AUXIN", "AUXOUT", "LSTOUT", "DIRIO", "DIRIN",
         "INNOE", "STROUT", "BUFIN", "CONST", "CPMVER", "DSKRST", "SELDSK", "FOPEN",
         "FCLOSE", "SFIRST", "SNEXT", "FDEL", "RDSEQ", "WRSEQ", "FMAKE", "FREN", "LOGIN",
@@ -104,8 +102,8 @@ def _targets():
 
 
 def _scripts():
-    """probe script name -> its CODE (docstrings and comments stripped: a script
-    that only MENTIONS another in prose does not run it)."""
+    """probe script name -> its code (docstrings and comments stripped: a script
+    that only mentions another in prose does not run it)."""
     out = {}
     for root, _, files in os.walk(os.path.join(REPO, "probes")):
         for f in files:
@@ -145,7 +143,7 @@ def bdos_map():
 
 
 def open_items_by_name(its):
-    """function number -> [(tier, item id)] for open items whose HEADLINE names it."""
+    """function number -> [(tier, item id)] for open items whose headline names it."""
     out = collections.defaultdict(list)
     for it in its:
         head = it.get("head", "")
@@ -176,8 +174,8 @@ def rows(its=()):
 
 
 def _bdos_vsref_line(real):
-    """D-ENTRYTIERS step 3 for the BDOS table: a function counts when a probe source that
-    calls it is run by a script that (transitively) boots a reference machine."""
+    """A function counts when a probe source that calls it is run by a script that
+    (transitively) boots a reference machine."""
     _, pys = _gate_reach()
     diff = _differential_scripts(pys)
     yes, no = [], []
@@ -226,9 +224,9 @@ def fmt_markdown(its=()):
 
 
 # ---------------------------------------------------------------------------
-# D-ENTRYTIERS step 4: the DISK-ROM entries.
+# The disk-ROM entries:
 #   * the six published ones ($4010 DSKIO .. $401F MTOFF, disk/init.asm's table);
-#   * every PINNED address in disk/*.asm (a `ds $XXXX - $` pin and the label or
+#   * every pinned address in disk/*.asm (a `ds $XXXX - $` pin and the label or
 #     instruction after it): the reference's canonical entries the MSX-DOS kernel
 #     calls. Their BDOS function is read from a `BDOS $NN` mention around the pin;
 #     their status is that function's row. A pin naming no function says so.
@@ -261,9 +259,8 @@ def _gate_reach():
 
 
 def _probe_asms():
-    """probe .asm basename -> its CODE (comments stripped): a probe a gate script
-    builds witnesses an entry it calls (bios_rows' rule, shared since D-ENTRYTIERS
-    step 3 -- dskent.asm's `ld ix, $4016` was invisible to the disk table)."""
+    """probe .asm basename -> its code (comments stripped): a probe a gate script
+    builds witnesses an entry it calls (so `ld ix, $4016` in dskent.asm counts)."""
     asms = {}
     for root, _, files in os.walk(os.path.join(REPO, "probes")):
         for f in files:
@@ -273,18 +270,17 @@ def _probe_asms():
     return asms
 
 
-# D-ENTRYFAULTS (2026-11-16): runners that build EVERY .asm in a directory by listing it, so
-# no rung's name appears in their code -- biosl_run.py (`os.listdir(HERE)`, HERE =
-# probes/bios/biosl). Each is asserted below: a runner that stops listing refuses.
+# Runners that build every .asm in a directory by listing it, so no rung's name appears
+# in their code -- biosl_run.py (`os.listdir(HERE)`, HERE = probes/bios/biosl). Each is
+# asserted below: a runner that stops listing refuses.
 DIR_RUNNERS = {"biosl_run.py": (os.path.join("probes", "bios"),          # the runner's home
                                  os.path.join("probes", "bios", "biosl"))}  # the dir it lists
 
 
 @functools.lru_cache(maxsize=None)
 def _dir_asms():
-    """runner script -> the CODE of every .asm in the directory it lists (comments off).
-    ⏱ D-STATICSLOW (2026-11-22): cached -- the per-entry witness scans called it 228 times
-    in one tier sheet, re-reading the directory each time. Callers only read it."""
+    """runner script -> the code of every .asm in the directory it lists (comments off).
+    Cached because every per-entry witness scan calls it; callers only read it."""
     out = {}
     for runner, (home, d) in DIR_RUNNERS.items():
         src = open(os.path.join(REPO, home, runner)).read()
@@ -297,19 +293,18 @@ def _dir_asms():
 
 
 def _witnesses(pat, reach, pys, asms):
-    # ⏱ D-STATICSLOW (2026-11-22): the gates reaching the scripts _witness_scripts finds --
-    # its three branches (a listing runner, a script naming the entry, a script naming an
-    # .asm that does) are exactly the three this scanned again for every entry.
+    # The gates reaching the scripts _witness_scripts finds (a listing runner, a script
+    # naming the entry, or a script naming an .asm that does).
     gates = set()
     for w in _witness_scripts(pat, pys, asms):
         gates |= reach.get(w, set())
     return gates
 
 
-# D-ENTRYTIERS step (3): is a witness a DIFFERENTIAL? A script counts when its code -- or
-# that of a probe script it names, transitively -- boots a reference machine (the
-# VG-8020, the CF-3300, or the shared side tables). Mechanical and generous: it says the
-# gate CAN compare with a reference, not that the row's own result is compared.
+# Is a witness a differential? A script counts when its code -- or that of a probe
+# script it names, transitively -- boots a reference machine (the VG-8020, the CF-3300,
+# or the shared side tables). Generous: the gate can compare with a reference, not
+# necessarily the row's own result.
 REFNAME = re.compile(r"Philips_VG_8020|National_CF-3300|probe_sides|REF_MACHINE|\bREF\s*=\s*\"")
 
 
@@ -318,10 +313,10 @@ _IDENT = re.compile(r"\w+\Z")
 
 
 def _differential_scripts(pys):
-    # ⏱ D-STATICSLOW (2026-11-22): each script's words are taken ONCE. `\bstem\b` on a
-    # stem of word characters only matches exactly when the stem is one of the text's
-    # \w+ runs, so set membership gives the same answer; any other stem keeps the regex.
-    # It was a fresh regex per (script, stem) per round: 28 s of the tier sheet's 68.
+    # Each script's words are taken once. `\bstem\b` on a stem of word characters only
+    # matches when the stem is one of the text's \w+ runs, so set membership gives the
+    # same answer; any other stem keeps the regex. A regex per (script, stem) cost
+    # 28 s of the tier sheet's 68.
     words = {p: set(_WORD.findall(txt)) for p, txt in pys.items()}
     direct = {p for p, txt in pys.items() if REFNAME.search(txt)}
     out = set(direct)
@@ -346,8 +341,8 @@ _WS_MEMO = {}
 
 def _witness_scripts(pat, pys, asms):
     """The probe scripts (not gates) that name the entry -- or run a probe .asm that does.
-    Memoised per pattern for the SAME pys / asms objects (identity, not id(): a freed
-    dict's id can come back)."""
+    Memoised per pattern for the same pys / asms objects (compared by identity, not id():
+    a freed dict's id can come back)."""
     key = (pat.pattern, pat.flags)
     m = _WS_MEMO.get(key)
     if m and m[0] is pys and m[1] is asms:
@@ -402,11 +397,10 @@ def pinned_rows(bdos=None):
                     name = "(" + c.split()[0] + " " + " ".join(c.split()[1:])[:24] + ")"
                     break
                 j += 1
-            # the comment that names this pin's function lies between the PREVIOUS
-            # pin's entry and this entry's own line -- never across a pin (a wider
-            # window credited fdc_write_phys with the FREN veneer in front of it)
-            # (a label alone on its line: its instruction -- and the comment naming
-            # the function -- is the next line, so the window takes it too)
+            # The comment naming this pin's function lies between the previous pin's
+            # entry and this entry's own line, never across a pin (a wider window
+            # credits a pin with the veneer in front of it). A label alone on its
+            # line: the instruction and comment are on the next line, so take it too.
             j = min(j, len(lines) - 1)
             end = j + 2 if LABEL.match(lines[j]) and not lines[j].split(":", 1)[1].split(";")[0].strip() else j + 1
             ctx = "\n".join(lines[max(prev_entry + 1, i - 12):end])
@@ -415,17 +409,16 @@ def pinned_rows(bdos=None):
             fn = int(fn.group(1), 16) if fn else None
             how = ""
             if fn is None:
-                # a comment may name the function instead of numbering it (SFIRST,
+                # A comment may name the function instead of numbering it (SFIRST,
                 # _GDATE, GETALLOC -- the kernel's own words for ALLOC); weaker
-                # evidence, so the row says how it was tied
+                # evidence, so the row says how it was tied.
                 alias = dict(NAMES, GETALLOC=0x1B, GETDAT=0x2A, SETDAT=0x2B, GDATE=0x2A, SDATE=0x2B)
-                # the entry's OWN label (getalloc -> GETALLOC, setdta_cache -> SETDTA)
+                # the entry's own label (getalloc -> GETALLOC, setdta_cache -> SETDTA)
                 first = (name or "").strip("(`").split()[0].split("_")[0].upper() if name else ""
                 if first in alias:
                     fn, how = alias[first], " (by its label)"
-                # (a name merely MENTIONED in the comment window was tried and dropped:
-                # it tied fdc_di_save to WRZER and a pad to WRBLK -- comments name the
-                # routines that moved past a pin as readily as the pin's own function)
+                # A name merely mentioned in the comment window is not used: comments
+                # name routines that moved past a pin as readily as the pin's function.
             if fn is not None and fn in bdos:
                 st = f"BDOS ${fn:02X} {bdos[fn]['name']}{how}: {bdos[fn]['status']}"
             else:
@@ -471,10 +464,10 @@ def fmt_disk_markdown():
 
 
 # ---------------------------------------------------------------------------
-# D-ENTRYTIERS step 5: the MAIN BIOS calls -- the published MSX1 BIOS jump table
+# The main BIOS calls -- the published MSX1 BIOS jump table
 # (MSX2 Technical Handbook ch. 2; names as published). C-BIOS's, patched by
 # cbios-repack where a row differs. Exercised = a gate-reached script names the
-# entry or its address in CODE; the same "exercised is not same" rule.
+# entry or its address in code; the same "exercised is not same" rule.
 # ---------------------------------------------------------------------------
 BIOS = [(0x0000, "CHKRAM"), (0x0008, "SYNCHR"), (0x000C, "RDSLT"), (0x0010, "CHRGTR"),
         (0x0014, "WRSLT"), (0x0018, "OUTDO"), (0x001C, "CALSLT"), (0x0020, "DCOMPR"),
@@ -505,8 +498,8 @@ BIOS = [(0x0000, "CHKRAM"), (0x0008, "SYNCHR"), (0x000C, "RDSLT"), (0x0010, "CHR
         (0x0150, "GETVCP"), (0x0153, "GETVC2"), (0x0156, "KILBUF"), (0x0159, "CALBAS")]
 
 
-# Joost's per-entry rulings (2026-11-13) for rows no gate calls DIRECTLY, and why that is
-# not a gap. A ruled row with a direct witness still reads "exercised"; a STUB outranks both.
+# Per-entry rulings for rows no gate calls directly, and why that is not a gap.
+# A ruled row with a direct witness still reads "exercised"; a stub outranks both.
 BIOS_RULED = {
     0x0038: "covered INDIRECTLY (Joost 2026-11-13: every interrupt-driven row -- keys, "
             "ON INTERVAL, PLAY, TIME -- runs through it)",
@@ -522,14 +515,13 @@ BIOS_MATCH = {0x0000: "name", 0x00FF: "name", 0x0147: "addr"}
 
 
 def bios_rows(stubs=None):
-    # D-BIOSRUNG (2026-11-12): a STUB outranks "exercised" -- C-BIOS's stub body still in
-    # our built main ROM (tools/stub_scan.py) is a TIER 1 failure whatever row names it;
-    # three such rows had read "exercised" (a stub that does nothing agrees in the idle
-    # state). The scan REFUSES on a degenerate ROM, and that refusal is not caught here:
-    # tiers-md then leaves the page unchanged rather than printing "0 stubs".
-    # `stubs`: a caller that needs only the table's SHAPE passes {} (tests/test_entry_table.py
-    # -- CI runs it before the merged main ROM exists, and the scan's refusal kept CI red
-    # on all three OSes for eleven pushes, 2026-11-12); None scans the built ROM.
+    # A stub outranks "exercised": C-BIOS's stub body still in our built main ROM
+    # (tools/stub_scan.py) is a tier 1 failure whatever row names it (a stub that does
+    # nothing agrees in the idle state). The scan refuses on a degenerate ROM, and that
+    # refusal is not caught here: tiers-md then leaves the page unchanged rather than
+    # printing "0 stubs".
+    # `stubs`: a caller that needs only the table's shape passes {} (tests/test_entry_table.py;
+    # CI runs it before the merged main ROM exists); None scans the built ROM.
     if stubs is None:
         import stub_scan
         stubs = stub_scan.stubs()
@@ -539,10 +531,10 @@ def bios_rows(stubs=None):
     out = []
     diff = _differential_scripts(pys)
     for addr, name in BIOS:
-        # D-ENTRYFAULTS (2026-11-16): the NAME is matched case-SENSITIVELY (BIOS names are
-        # written in capitals; re.I made FORMAT match every `str.format`); $0000 / $00FF by
-        # NAME only (VRAM-address constants, byte masks); FORMAT by ADDRESS only (BASIC's
-        # `CALL FORMAT` is not the BIOS entry)
+        # The name is matched case-sensitively (BIOS names are written in capitals;
+        # re.I would make FORMAT match every `str.format`); $0000 / $00FF by name only
+        # (VRAM-address constants, byte masks); FORMAT by address only (BASIC's
+        # `CALL FORMAT` is not the BIOS entry).
         a_re = r"(?i:\$%04X|0x%04x|%04Xh)\b" % (addr, addr, addr)
         n_re = r"\b%s\b" % name
         rule = BIOS_MATCH.get(addr)

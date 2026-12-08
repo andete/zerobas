@@ -2,73 +2,70 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Standing closure gates for sub-ROM tenants — BOTH page directions.
+"""Standing closure gates for sub-ROM tenants, both page directions.
 
-CALSLT switches only the CALLED page, so the two tenant flavours have OPPOSITE
+CALSLT switches only the called page, so the two tenant flavours have opposite
 visibility (docs/decision-phase3-space-strategy.md §8d, subrom-tenant-playbook §2):
 
-  * PAGE-1 tenant (e.g. fp_sqrt) runs with main-ROM PAGE 1 switched OUT, so every
-    MAIN routine it (transitively) calls MUST live in the page-0 low region
+  * Page-1 tenant (e.g. fp_sqrt) runs with main-ROM page 1 switched out, so every
+    main routine it (transitively) calls must live in the page-0 low region
     (< $4000). A callee at >= $4000 (main page 1) is switched out -> rst $38 /
-    wild jump / hang. (This bit us twice: cmp16_bits @ $4A02, div10 @ $5233.)
+    wild jump / hang (cmp16_bits @ $4A02 and div10 @ $5233 did this).
 
-  * PAGE-0 tenant (e.g. dtk_tenant, ary_engine, pu_tofield_tenant) runs with
-    slot-0 PAGE 0 (BIOS + the low region $2781-$3FFF + the $0038 ISR) switched
-    OUT, while main PAGE 1 stays mapped. So every callee must be SUB-LOCAL (the
-    sub-ROM's own page-0 code / RAM) or a MAIN PAGE-1 routine ($4000-$7FFF); a
+  * Page-0 tenant (e.g. dtk_tenant, ary_engine, pu_tofield_tenant) runs with
+    slot-0 page 0 (BIOS + the low region $2781-$3FFF + the $0038 ISR) switched
+    out, while main page 1 stays mapped. Every callee must be sub-local (the
+    sub-ROM's own page-0 code / RAM) or a main page-1 routine ($4000-$7FFF); a
     call into the main low region ($2781-$3FFF) or the BIOS (< $2781) hits code
-    that is paged out -> crash. It must ALSO not reach the sub-ROM's OWN page 1
+    that is paged out -> crash. It must also not reach the sub-ROM's own page 1
     (>= $4000 sub-local), which is unmapped during a page-0 call.
-    🔁 SINCE MAKING ROOM lever A (2026-09-25) a MAIN PAGE-1 callee is refused as
-    well: main code uses `rst $10` (CHRGTR), and under a page-0 tenant page 0 is
-    the SUB ROM, so its $0010 is not CHRGTR. Measured empty when it was added.
-    And any `rst` in the sub build's own sources is refused (rst_sites).
+    A main page-1 callee is refused as well (lever A): main code uses `rst $10`
+    (CHRGTR), and under a page-0 tenant page 0 is the sub ROM, so its $0010 is
+    not CHRGTR. Any `rst` in the sub build's own sources is refused (rst_sites).
 
 Three modes:
 
   page-1 ABI-import (default) — seed = the symbols imported in
-  sub/basic-resident-abi.inc; walk the MAIN call graph (basic/*.asm); fail on
-  any callee >= $4000. This audits the resident routines a page-1 tenant CALLS
-  BACK INTO (fp_sqrt/fp_atan/.../fp_rnd's shared FAC ops) — it does NOT walk a
-  tenant's own sub-side call graph, so a tenant that imports NOTHING from
+  sub/basic-resident-abi.inc; walk the main call graph (basic/*.asm); fail on
+  any callee >= $4000. This audits the resident routines a page-1 tenant calls
+  back into (fp_sqrt/fp_atan/.../fp_rnd's shared FAC ops). It does not walk a
+  tenant's own sub-side call graph, so a tenant that imports nothing from
   sub/basic-resident-abi.inc (a pure RAM+BIOS leaf, e.g. format_tenant) passes
-  this trivially without being walked at all. Use --page1 below for that.
+  without being walked. Use --page1 for that.
 
     python3 tools/check_tenant_closure.py build/basic-reloc.sym sub/basic-resident-abi.inc
 
   page-0 (--page0) — seed = the page-0 entry-table tenants (sub/sub.asm
-  sub_p0_table); walk the SUB call graph (sub/*.asm + its includes); fail on any
-  callee that is a MAIN routine < $4000 (low region / BIOS) or a SUB-LOCAL label
+  sub_p0_table); walk the sub call graph (sub/*.asm + its includes); fail on any
+  callee that is a main routine < $4000 (low region / BIOS) or a sub-local label
   >= $4000 (the sub's own page 1). Sub-local page-0 code + RAM are fine, and main
-  page-1 as a DATA target; a main page-1 CALLEE is refused since lever A (see
-  above). Distinguishing a sub-local $2900 (ok) from a main low-region $2900
-  (escape) is by NAME (sub-defined label vs external equ import), not address.
+  page 1 as a data target; a main page-1 callee is refused (lever A, above).
+  A sub-local $2900 (ok) is told from a main low-region $2900 (escape) by name
+  (sub-defined label vs external equ import), not address.
 
     python3 tools/check_tenant_closure.py --page0 build/sub.sym sub/sub.asm
 
-  page-1 tenant walk (--page1) — the MIRROR of --page0, added for the CALL
-  FORMAT eviction (docs/spec-evict-call-format.md §6): seed = the page-1
-  entry-table tenants (sub/sub.asm sub_p1_table); walk the SUB call graph; fail
-  on any callee that is a MAIN routine >= $4000 (main-BASIC page 1, switched
-  OUT while a page-1 tenant runs) or a SUB-LOCAL label < $4000 (the sub's own
-  page-0 island, also unmapped). Sub-local page-1 code + ANY main routine
-  < $4000 (BIOS + the reclaimed low region, both stay visible — the same fact
-  sub/basic-resident-abi.inc's ceiling check already relies on) + RAM are fine.
+  page-1 tenant walk (--page1) — the mirror of --page0 (docs/spec-evict-call-format.md
+  §6): seed = the page-1 entry-table tenants (sub/sub.asm sub_p1_table); walk
+  the sub call graph; fail on any callee that is a main routine >= $4000
+  (main-BASIC page 1, switched out while a page-1 tenant runs) or a sub-local
+  label < $4000 (the sub's own page-0 island, also unmapped). Sub-local page-1
+  code, any main routine < $4000 (BIOS + the reclaimed low region, both stay
+  visible; sub/basic-resident-abi.inc's ceiling check relies on the same fact)
+  and RAM are fine.
 
     python3 tools/check_tenant_closure.py --page1 build/sub.sym sub/sub.asm
 
-  🔴 D-P1CLOSURE (2026-11-04): both tenant walks used to seed from the table
-  rows up to the FIRST retired `ret / nop / nop` -- page 1 stopped at index 13,
-  page 0 at index 11, and every tenant after was never walked. The scrape now
-  reads each table to its end (table_rows; a malformed row is a failure, and
-  the row count is checked against the assembled symbols), and the rule set
-  carries the NAMED allowances those tenants need, each with a negative
-  selftest arm: (a) BIOS_RAM_ROUTINES (CLPRIM) and, page 1 only, PAGE1_HOOKS
-  (H_ERRP); (b) p0cb / p1cb IX targets, `ld de,p0_X / ret` continuations and
-  call-back arguments, judged per SITE (classify_abi_site); (c) page 0: a
-  direct main page-1 call the build ASSERTS (`IF p0_X < $4000` + `db`) and
-  whose main body is walked for rst / low-region callees; (d) page 1: a direct
-  call to a p0cb-section main routine whose main body closes below $4000.
+  Both tenant walks read each entry table to its end, retired `ret / nop / nop`
+  rows included (table_rows; a malformed row is a failure, and the row count
+  is checked against the assembled symbols). The rule set carries the named
+  allowances those tenants need, each with a negative selftest arm: (a)
+  BIOS_RAM_ROUTINES (CLPRIM) and, page 1 only, PAGE1_HOOKS (H_ERRP); (b) p0cb /
+  p1cb IX targets, `ld de,p0_X / ret` continuations and call-back arguments,
+  judged per site (classify_abi_site); (c) page 0: a direct main page-1 call
+  the build asserts (`IF p0_X < $4000` + `db`) and whose main body is walked
+  for rst / low-region callees; (d) page 1: a direct call to a p0cb-section
+  main routine whose main body closes below $4000.
 """
 from __future__ import annotations
 import os
@@ -83,8 +80,8 @@ LOWREGION = BASIC_ORG  # main page-0 low region starts here; below it is BIOS
 
 _SYM = re.compile(r'^(\S+)\s+EQU\s+([0-9A-Fa-f]+)H', re.IGNORECASE)
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
-# `name equ other` with a BARE identifier on the right -- an ALIAS, not a
-# constant. See sub_local_aliases() for why the distinction is load-bearing.
+# `name equ other` with a bare identifier on the right: an alias, not a
+# constant (see sub_local_aliases).
 _ALIAS = re.compile(r'^([A-Za-z_]\w*)\s+equ\s+([A-Za-z_]\w*)\s*$', re.I)
 # call/jp/jr/djnz <optional cc,> <label>   (label = symbolic target, not a number)
 _XFER = re.compile(
@@ -102,9 +99,9 @@ def load_syms(path):
     return syms
 
 
-# An unconditional control-flow terminator ends a routine's linear span (code
-# past it is NOT reached by fallthrough). ret/reti/retn WITHOUT a condition,
-# jp/jr with an unconditional target, and jp (hl/ix/iy).
+# An unconditional terminator ends a routine's linear span (no fallthrough
+# past it): ret/reti/retn without a condition, jp/jr with an unconditional
+# target, and jp (hl/ix/iy).
 _COND = ('nz', 'z', 'nc', 'c', 'p', 'm', 'pe', 'po')
 
 
@@ -128,26 +125,20 @@ def _is_terminator(code: str) -> bool:
 
 
 def sub_local_aliases(files, sub_local):
-    """`name equ other` where `other` is a sub-local LABEL -> {name}.
+    """`name equ other` where `other` is a sub-local label -> {name}.
 
-    🔴 WHY THIS EXISTS. `sub_local` is built from `label:` definitions only, for
-    a documented reason (build_datagraph: "an `equ` is a VALUE, only a `label:`
-    is a LOCATION" -- without it, token numbers and PSG ports read as addresses
-    and 63 spurious escapes appear). But D-DUPSPAN2's whole method is ALIASING a
-    routine with `name equ other`, and such an alias is not a label -- so a
-    SUB-LOCAL alias of a SUB-LOCAL routine fell through to the external branch
-    and was reported as a main-ROM escape at its own correct address.
+    `sub_local` is built from `label:` definitions only (build_datagraph: an
+    `equ` is a value, only a `label:` is a location; otherwise token numbers
+    and PSG ports read as addresses and 63 spurious escapes appear). An alias
+    of a sub-local routine is not a label, so without this it falls through to
+    the external branch and is reported as a main-ROM escape at its own correct
+    address (`fexp_underflow equ fexp_overflow` in sub/fp_exp.asm, both $4F5C).
 
-    Measured 2026-08-30 (D-NGRAM14): `fexp_underflow equ fexp_overflow` in
-    sub/fp_exp.asm, both names resolving to $4F5C in build/sub.sym, reported as
-    `fexp_underflow = 4F5C <- main-BASIC page-1`. The alias was ABANDONED rather
-    than the checker fixed, which is the wrong way round.
-
-    ⚠️ DELIBERATELY NARROW. Only an `equ` whose right-hand side is a BARE
-    IDENTIFIER that is already known sub-local counts. `X equ 12`, `X equ Y+3`
-    and `X equ SOME_MAIN_LABEL` are all untouched, so the rule this repairs can
-    only ever ADD a symbol the tree already proves is sub-local. Resolved to a
-    fixed point, so an alias of an alias is also sub-local."""
+    Deliberately narrow: only an `equ` whose right-hand side is a bare
+    identifier already known sub-local counts. `X equ 12`, `X equ Y+3` and
+    `X equ SOME_MAIN_LABEL` are untouched, so this can only add a symbol the
+    tree already proves sub-local. Resolved to a fixed point, so an alias of an
+    alias is also sub-local."""
     out = set()
     pairs = []
     for f in files:
@@ -159,7 +150,7 @@ def sub_local_aliases(files, sub_local):
                 pairs.append((m.group(1), m.group(2)))
     known = set(sub_local)
     changed = True
-    while changed:                               # an alias OF an alias
+    while changed:                               # an alias of an alias
         changed = False
         for name, target in pairs:
             if name not in known and target in known:
@@ -170,15 +161,13 @@ def sub_local_aliases(files, sub_local):
 
 
 def build_callgraph(files):
-    """label -> set(transfer targets) using each routine's LINEAR SPAN: from its
+    """label -> set(transfer targets) using each routine's linear span: from its
     label through any fallthrough into later labels, up to and including the first
     unconditional terminator. This captures call/jp targets that sit past a
-    fallthrough into an internal label (how div10 was missed by naive
-    nearest-label attribution). Over-attribution across fallthrough is safe (a
-    closure gate must never MISS an edge). Fallthrough is tracked WITHIN a file
-    only (each `include` is scanned separately), matching how the original
-    basic/*.asm glob worked; edges between routines are still connected by name
-    across the whole file set."""
+    fallthrough into an internal label. Over-attribution across fallthrough is
+    safe (a closure gate must never miss an edge). Fallthrough is tracked within
+    a file only (each `include` is scanned separately); edges between routines
+    connect by name across the whole file set."""
     graph = {}
     for f in files:
         if not os.path.exists(f):
@@ -206,33 +195,29 @@ def build_callgraph(files):
 
 
 def build_datagraph(files):
-    """label -> set(identifiers its LINEAR SPAN mentions that are NOT transfer
+    """label -> set(identifiers its linear span mentions that are not transfer
     targets). Same spans as build_callgraph; the complement of its edge set.
 
-    These are DATA references -- `ld de,tkf_ref32768`, `dw handler`, `ld hl,tbl`.
-    A tenant that reaches such a span READS THE BYTES at that address with a page
-    switched out, so a data target is subject to exactly the same region contract
-    as a callee. Walking only call/jp/jr/djnz cannot see them, which is the error
-    the ROM REGION STRUCTURE REVIEW hit with `ld hl,zkey_hook` (§0.1 error 3) and
-    fixed only in check_dead_code.py -- so this gate, the review's own named
-    feasibility oracle, stayed blind to the whole class. D-PINDATA,
-    docs/spec-rom-region-promote-input.md §2.3.
+    These are data references -- `ld de,tkf_ref32768`, `dw handler`, `ld hl,tbl`.
+    A tenant that reaches such a span reads the bytes at that address with a page
+    switched out, so a data target is subject to the same region contract as a
+    callee. Walking only call/jp/jr/djnz cannot see them (docs/spec-rom-region-promote-input.md
+    §2.3; the same blindness as `ld hl,zkey_hook`, §0.1 error 3).
 
-    TWO rules, and both are load-bearing (spec §2.5 measured what breaks without
-    each):
+    Two rules, both load-bearing (spec §2.5 measured what breaks without each):
 
-      * AN `equ` IS A VALUE, ONLY A `label:` IS A LOCATION. Callers filter this
+      * An `equ` is a value, only a `label:` is a location. Callers filter this
         set against a label universe. Treating every symbol as an address reports
-        63 spurious page-0 escapes on a clean tree -- token numbers, PSG ports,
-        buffer capacities.
-      * A DATA EDGE DOES NOT PROPAGATE CONTROL FLOW. Callers must not walk
-        THROUGH a data target. Reading the 5 bytes of `tkf_ref32768` does not
-        enter the routine that happens to follow it; propagating falls out of that
-        `db` table into `flt_out` and pins 482 B of formatter nothing executes.
+        63 spurious page-0 escapes on a clean tree (token numbers, PSG ports,
+        buffer capacities).
+      * A data edge does not propagate control flow. Callers must not walk
+        through a data target. Reading the 5 bytes of `tkf_ref32768` does not
+        enter the routine that follows it; propagating would fall out of that
+        `db` table into `flt_out` and pin 482 B of formatter nothing executes.
 
-    ⚠️ A data reference to CODE (a hook whose address is installed, then called by
-    the BIOS) IS executed, and this pass under-pins it: it marks the hook span and
-    stops. Hooks stay explicitly seeded -- see DEFAULT_ISR_SEEDS in
+    A data reference to code (a hook whose address is installed, then called by
+    the BIOS) is executed, and this pass under-pins it: it marks the hook span and
+    stops. Hooks stay explicitly seeded; see DEFAULT_ISR_SEEDS in
     promote_scout.py, and `zkey_hook`."""
     data = {}
     for f in files:
@@ -259,9 +244,9 @@ def build_datagraph(files):
 
 
 def data_targets(seen, data, universe):
-    """The labels reached by a DATA reference from the control closure `seen` and
+    """The labels reached by a data reference from the control closure `seen` and
     not already in it. `universe` is the set of `label:` definitions that count as
-    locations (see build_datagraph's first rule)."""
+    locations (build_datagraph's first rule)."""
     out = set()
     for n in seen:
         out |= {g for g in data.get(n, ()) if g in universe}
@@ -271,47 +256,47 @@ def data_targets(seen, data, universe):
 _ABI_INC = os.path.join("sub", "basic-resident-abi.inc")
 
 # ---------------------------------------------------------------------------
-# D-P1CLOSURE (2026-11-04): the NAMED allowances the whole-table walk needs.
-# Each is narrow and each has a negative selftest arm. None is a blanket: an
-# ABI / RAM / main-page-1 name that matches none of them stays an escape.
+# The named allowances the whole-table walk needs. Each is narrow and has a
+# negative selftest arm. None is a blanket: an ABI / RAM / main-page-1 name
+# that matches none of them stays an escape.
 # ---------------------------------------------------------------------------
 
 RAMBASE = 0xC000
 
 # (a) BIOS RAM routines a tenant may transfer to. The MSX work area is page 3,
-# mapped under every tenant of either page. Keyed by NAME with its documented
+# mapped under every tenant of either page. Keyed by name with its documented
 # address, so an `equ` that drifts (or a different name at $F38C) is not
 # covered. CLPRIM: the BIOS's RAM inter-slot call primitive, the tail of p0cb /
-# p1cb (sub/sub.asm) -- `jp CLPRIM` with A = the new primary slot register.
+# p1cb (sub/sub.asm): `jp CLPRIM` with A = the new primary slot register.
 BIOS_RAM_ROUTINES = {"CLPRIM": 0xF38C}
 
-# (a') MSX hooks a PAGE-1 tenant may call, by name and documented address. A
+# (a') MSX hooks a page-1 tenant may call, by name and documented address. A
 # hook is 5 bytes of page-3 RAM, a bare `ret` or a CALLF (`rst $30`) into the
-# slot that claimed it -- which needs BIOS page 0, mapped under a page-1
-# tenant and NOT under a page-0 one (there `rst $30` lands in the sub ROM), so
-# this list is page 1 only. H_ERRP: sub/errmsg.asm (errmsg_tenant, index 22)
-# offers a code it does not host to the disk ROM (D-DISKERR).
+# slot that claimed it, which needs BIOS page 0: mapped under a page-1 tenant
+# and not under a page-0 one (there `rst $30` lands in the sub ROM), so this
+# list is page 1 only. H_ERRP: sub/errmsg.asm (errmsg_tenant, index 22)
+# offers a code it does not host to the disk ROM.
 PAGE1_HOOKS = {"H_ERRP": 0xFEFD}
 
-# (b) the call-back routines. `ld ix,p0_X` hands one of these a MAIN address,
-# which it reaches with main mapped (CLPRIM), so p0_X is an IX TARGET, not a
+# (b) the call-back routines. `ld ix,p0_X` hands one of these a main address,
+# which it reaches with main mapped (CLPRIM), so p0_X is an IX target, not a
 # callee and not a byte this tenant reads.
 CALLBACKS = ("p0cb", "p1cb")
 _CB_XFER = re.compile(r'^(?:(?:call|jp)\s+(?:(?:nz|z|nc|c|p|m|pe|po)\s*,\s*)?'
                       r'|jr\s+(?:(?:nz|z|nc|c)\s*,\s*)?)(p0cb|p1cb)$', re.I)
-# (D-VALWS, 2026-11-25: a `jr p0cb` is the same transfer as `jp p0cb` -- sub page 0's carve turned four into jr.)
+# a `jr p0cb` is the same transfer as `jp p0cb`
 _LD_IX = re.compile(r'^ld\s+ix\s*,\s*([A-Za-z_]\w*)$', re.I)
 _LD_DH = re.compile(r'^ld\s+(de|hl)\s*,\s*([A-Za-z_]\w*)$', re.I)
 _DIRECT = re.compile(r'^(?:call|jp)\s+(?:(?:nz|z|nc|c|p|m|pe|po)\s*,\s*)?'
                      r'([A-Za-z_]\w*)$', re.I)
 # (c) `IF <name> < $4000` + `db <error>`: the build refuses to assemble if a
-# main routine a page-0 tenant calls DIRECTLY leaves main page 1.
+# main routine a page-0 tenant calls directly leaves main page 1.
 _ASSERT_P1 = re.compile(r'^\s*IF\s+([A-Za-z_]\w*)\s*<\s*(?:\$4000|4000[hH]|0x4000)\s*$',
                         re.I)
 
 
 def abi_names(path=_ABI_INC):
-    """{name: is_callback_target} for every `equ` in a resident-ABI include --
+    """{name: is_callback_target} for every `equ` in a resident-ABI include:
     True for the p0cb section (the `p0_*` names), False for the code seeds."""
     out, cb = {}, False
     if not os.path.exists(path):
@@ -325,9 +310,9 @@ def abi_names(path=_ABI_INC):
 
 
 def asserted_page1(files):
-    """Names the build ASSERTS stay at or above $4000: an `IF name < $4000`
+    """Names the build asserts stay at or above $4000: an `IF name < $4000`
     whose next code line is a `db` (the deliberate assemble error). An IF with
-    any other body is not an assert and does not count."""
+    any other body is not an assert."""
     out = {}
     for f in files:
         if not os.path.exists(f):
@@ -351,7 +336,7 @@ def _forward(lines, i, labels, hops=4, limit=40):
     """Instructions on the forward path from line i+1: label-only lines are
     stepped over (fallthrough), an unconditional `jr/jp L` to a label in the
     same file is followed (at most `hops` times). Ends at any other terminator
-    (it is yielded first). Yields (line_index, code)."""
+    (yielded first). Yields (line_index, code)."""
     j, n = i + 1, 0
     while j < len(lines) and n < limit:
         code = lines[j]
@@ -404,16 +389,16 @@ def _ix_reaches_callback(lines, i, labels):
 
 
 def classify_abi_site(lines, i, name, labels, abi, asserted):
-    """Why the ABI name `name`, mentioned NOT as a transfer target on line i,
-    is allowed -- or None (an escape the gate reports). Three shapes:
+    """Why the ABI name `name`, mentioned not as a transfer target on line i,
+    is allowed, or None (an escape the gate reports). Three shapes:
 
       IX   `ld ix,p0_X` whose IX a p0cb / p1cb transfer consumes (b).
-      CONT `ld de,p0_X` + an unconditional `ret`: a CONTINUATION -- the
-           tenant returns it to main's stub, which jumps there with main mapped.
+      CONT `ld de,p0_X` + an unconditional `ret`: a continuation; the tenant
+           returns it to main's stub, which jumps there with main mapped.
       ARG  `ld de|hl,p0_X` + the main callee that reads it, next: either an IX
            shape above (the call-back runs main with main mapped) or a direct
            `call` the build asserts is main page 1 (c). The bytes are read by
-           MAIN code, never by this tenant.
+           main code, never by this tenant.
     Only p0cb-section names qualify; a code-seed ABI name never does."""
     if not abi.get(name):
         return None
@@ -439,8 +424,8 @@ def classify_abi_site(lines, i, name, labels, abi, asserted):
 
 def abi_data_escapes(seen, files, abi, asserted):
     """Every non-transfer mention of a resident-ABI name in a walked span that
-    classify_abi_site does not allow, as (name, file, line). Line-level, so an
-    allowed `ld ix,p0_X` elsewhere cannot excuse a bare `ld hl,p0_X` here."""
+    classify_abi_site does not allow, as (name, file, line). Judged per line, so
+    an allowed `ld ix,p0_X` elsewhere cannot excuse a bare `ld hl,p0_X` here."""
     out, allowed = [], 0
     for f in files:
         if not os.path.exists(f):
@@ -481,13 +466,13 @@ def main_closure(name, graph):
 
 
 def direct_main_call_ok(n, page, main_syms, main_graph, abi, asserted):
-    """(c) / (d): may a tenant of `page` CALL the main routine `n` (a p0cb-
-    section ABI name, main's routine without the p0_ prefix) DIRECTLY?
+    """(c) / (d): may a tenant of `page` call the main routine `n` (a p0cb-
+    section ABI name, main's routine without the p0_ prefix) directly?
 
       page 0: only if the build asserts `n` stays >= $4000, and main's closure
               of it (basic/*.asm, rst edges included) stays in main page 1 on
-              this build with every exported member asserted too -- the lever-A
-              question ("walk its body for rst before allowing it"), asked.
+              this build with every exported member asserted too (lever A:
+              walk its body for rst before allowing it).
       page 1: main's closure of it stays < $4000 (or RAM): page 1 is switched
               out under a page-1 tenant.
     Returns (ok, why)."""
@@ -523,10 +508,10 @@ def direct_main_call_ok(n, page, main_syms, main_graph, abi, asserted):
 
 
 def seeds_from_inc(inc_path):
-    """The CODE seeds of a generated import. 🔴 It stops at the p0cb section
-    (D-P0CB, 2026-10-21): those targets are reached through CLPRIM with main's
-    page 0 mapped, so their closures may legitimately leave the low region --
-    walking them as page-1-tenant imports would report every one as an escape."""
+    """The code seeds of a generated import. It stops at the p0cb section: those
+    targets are reached through CLPRIM with main's page 0 mapped, so their
+    closures may legitimately leave the low region; walking them as page-1-tenant
+    imports would report every one as an escape."""
     out = []
     for line in open(inc_path):
         if line.startswith("; --- page-0 call-back (p0cb) targets"):
@@ -543,15 +528,9 @@ def _resolve_include(arg, incdir):
     """Mirror the assembler's `-I <incdir>` search: a bare name resolves under
     `incdir`; an explicit path (basic/...) is repo-root relative.
 
-    🔴 `incdir` USED TO BE HARDCODED TO `sub`, and that was invisible because it
-    is the RIGHT answer for the only caller there was. The disk ROM is built
-    with `-I disk` (Makefile) and has its OWN equates.inc, so walking
-    disk/disk.asm under the old rule quietly returned SUB's equates.inc and
-    dropped every disk part whose name sub/ does not also carry -- a closure of
-    3 files for an 8-file ROM, with no error anywhere. An instrument that
-    misreads its input and hands back a plausible table is the shape this
-    project keeps meeting; the fix is to take the search path from the caller
-    rather than from the one build that existed first.
+    `incdir` comes from the caller: the disk ROM is built with `-I disk`
+    (Makefile) and has its own equates.inc, so a fixed `sub` would return sub's
+    equates.inc and silently drop every disk part sub/ does not also carry.
     """
     return arg if '/' in arg else os.path.join(incdir, arg)
 
@@ -561,10 +540,10 @@ def collect_sources(top, seen=None, incdir=None):
     pulls in via `include` (recursively). Used to build the whole sub call graph
     (its own .asm + basic/pu-render.inc, basic/detok.inc, ...).
 
-    `incdir` is the assembler's `-I` directory; it defaults to the TOP file's
-    own directory, which is what every build in this tree actually passes
-    (`-I sub` for sub/sub.asm, `-I disk` for disk/disk.asm) and is a no-op for
-    basic/main.asm, whose includes are all repo-root paths.
+    `incdir` is the assembler's `-I` directory; it defaults to the top file's
+    own directory, which is what every build passes (`-I sub` for sub/sub.asm,
+    `-I disk` for disk/disk.asm) and is a no-op for basic/main.asm, whose
+    includes are all repo-root paths.
     """
     if seen is None:
         seen = []
@@ -582,28 +561,26 @@ def collect_sources(top, seen=None, incdir=None):
 
 class TableError(Exception):
     """An entry-table row that is neither a live `jp <tenant>` nor the retired
-    `ret / nop / nop` shape. A malformed row is a FAILURE, never a skip."""
+    `ret / nop / nop` shape. A malformed row is a failure, never a skip."""
 
 
 _RETIRED = ("ret", "nop", "nop")
 
 
 def table_rows(sub_asm, table_label):
-    """Every row of the entry table at `table_label`, to its DECLARED END.
+    """Every row of the entry table at `table_label`, to its declared end.
 
-    🔴 D-P1CLOSURE (2026-11-04): this used to stop at the first code line that
-    was not a `jp`, and both tables carry RETIRED rows (`ret / nop / nop`, kept
-    so later indexes stay put). Page 1 stopped at index 13 and page 0 at index
-    11, so every tenant appended after a retirement -- 21 page-1 rows and 7
-    page-0 rows -- was never closure-checked, and both gates printed OK.
+    Both tables carry retired rows (`ret / nop / nop`, kept so later indexes
+    stay put); stopping at the first non-`jp` line would leave every tenant
+    appended after a retirement unchecked while the gate printed OK.
 
-    The table's end is the NEXT `label:` in the file (sub_p0_ping /
+    The table's end is the next `label:` in the file (sub_p0_ping /
     sub_p1_ping today): the table is a run of 3-byte rows with no label of its
     own inside it, and check_page0 / check_page1_tenant cross-check the row
     count against the assembled symbols (end label - table label == 3 * rows),
     so a row this scrape mis-counts is a failure too.
 
-    Returns [(index, tenant_or_None, line_no)] -- None for a retired row.
+    Returns [(index, tenant_or_None, line_no)]; None for a retired row.
     Raises TableError on any other shape, on a row whose comment names a
     different `index N` than its position, and on a table with no end label."""
     pat = re.compile(r'^\s*' + re.escape(table_label) + r':')
@@ -669,8 +646,8 @@ def check_table_extent(syms, table_label, end_label, rows):
 
 
 def _table_seeds(sub_asm, table_label):
-    """The LIVE tenants of an entry table, every row to its end (retired rows
-    skipped -- see table_rows)."""
+    """The live tenants of an entry table, every row to its end (retired rows
+    skipped; see table_rows)."""
     rows, _ = table_rows(sub_asm, table_label)
     return [t for _, t, _ in rows if t]
 
@@ -684,16 +661,13 @@ def page1_seeds(sub_asm):
 
 
 def disk_code_seeds():
-    """--disk (D-DISKREST slice 0, 2026-10-20): disk.rom is a PAGE-1 ROM, so while
-    it runs main page 1 is switched OUT exactly as under a sub-ROM page-1 tenant.
-    The main routines it calls by ABSOLUTE address -- `tools/gen_resident_abi.py`'s
-    REQUIRED_DISK_CODE -- must therefore close entirely below $4000. The default
-    mode cannot be pointed at disk/basic-resident-abi.inc: that file also carries
-    the RAM cells and the `calbak` targets, which are page 1 ON PURPOSE (reached
-    by an inter-slot call, not a `call`). Seeding from the code list alone is the
-    question. 🔴 Nothing asked it before: `widen_rhs_operand` sat in the list,
-    unused, while its callee `factyp_is2` was page 1 -- a crash waiting for a
-    caller (found by reading, 2026-10-20)."""
+    """--disk: disk.rom is a page-1 ROM, so while it runs main page 1 is switched
+    out exactly as under a sub-ROM page-1 tenant. The main routines it calls by
+    absolute address (`tools/gen_resident_abi.py`'s REQUIRED_DISK_CODE) must
+    therefore close entirely below $4000. The default mode cannot be pointed at
+    disk/basic-resident-abi.inc: that file also carries the RAM cells and the
+    `calbak` targets, which are page 1 on purpose (reached by an inter-slot
+    call, not a `call`). So the seeds come from the code list alone."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import gen_resident_abi                        # noqa: E402
     return list(gen_resident_abi.REQUIRED_DISK_CODE)
@@ -719,10 +693,9 @@ def check_page1(argv, seeds=None) -> int:
         seen.add(n)
         stack.extend(c for c in graph.get(n, ()) if c not in seen)
 
-    # DATA references out of that closure: bytes the tenant READS with main
-    # page 1 switched out, so the same >= $4000 test applies (spec §2.4 —
-    # basic/float.asm's tkf_ref* bound tables are reached this way and no gate
-    # could see them before).
+    # Data references out of that closure: bytes the tenant reads with main
+    # page 1 switched out, so the same >= $4000 test applies (spec §2.4;
+    # basic/float.asm's tkf_ref* bound tables are reached this way).
     dref = data_targets(seen, build_datagraph(files), set(graph))
 
     escapes = sorted((n, syms[n], "called") for n in seen
@@ -747,12 +720,12 @@ def check_page1(argv, seeds=None) -> int:
 _RST = re.compile(r'^\s*(?:[A-Za-z_]\w*:)?\s*rst\b\s*([^;]*)', re.I)
 
 
-# 🔁 MAKING ROOM lever A (2026-09-25): main's RST vectors are ITS OWN routines
-# (basic/islands.asm, repointed by tools/build_mainrom.py PATCH_RANGES), so an
-# `rst` in main is a CALL and the walk must follow it. `rst $18` is the one that
-# matters: outdo jumps to `pchar` in MAIN PAGE 1, so a low-region routine a
-# page-1 tenant calls back into must not use it -- and without this edge the
-# default walk would never see it.
+# Lever A: main's RST vectors are its own routines (basic/islands.asm,
+# repointed by tools/build_mainrom.py PATCH_RANGES), so an `rst` in main is a
+# call and the walk must follow it. `rst $18` is the one that matters: outdo
+# jumps to `pchar` in main page 1, so a low-region routine a page-1 tenant
+# calls back into must not use it; without this edge the default walk would
+# never see it.
 RST_TARGETS = {0x10: "chrgtr", 0x18: "outdo"}
 
 
@@ -777,13 +750,12 @@ def rst_target(arg: str) -> str:
 def rst_sites(files):
     """Every `rst` instruction in the sub build's sources, as (file, line, arg).
 
-    🔁 MAKING ROOM lever A (2026-09-25): main's `rst $10` is CHRGTR, and it
-    lands in basic/islands.asm through the $0010 vector of SLOT-0 PAGE 0. The
-    call-graph walk above never sees an `rst` (its target is a number, not a
-    label), so a tenant that used one would pass it silently -- and a PAGE-0
-    tenant's `rst $10` reaches the SUB-ROM's own $0010, not CHRGTR. A shared
-    `*-body.inc` converted by the next carve sweep is exactly how one would
-    arrive. Measured EMPTY on the day the vector was taken; this keeps it so."""
+    Lever A: main's `rst $10` is CHRGTR, and it lands in basic/islands.asm
+    through the $0010 vector of slot-0 page 0. The call-graph walk never sees
+    an `rst` (its target is a number, not a label), so a tenant that used one
+    would pass silently, and a page-0 tenant's `rst $10` reaches the sub-ROM's
+    own $0010, not CHRGTR. A shared `*-body.inc` converted by a carve sweep is
+    how one could arrive. The list is measured empty; this keeps it so."""
     out = []
     for f in files:
         with open(f, encoding="utf-8", errors="replace") as fh:
@@ -802,21 +774,21 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
 
     page 0 -- a page-0 tenant runs with slot-0 page 0 (BIOS + low region +
     ISR) switched out and main page 1 mapped. Fine: sub-local page-0 code,
-    RAM, main page 1 as DATA. Escapes: a main routine < $4000, a sub-local
-    label >= $4000, and -- since MAKING ROOM lever A (2026-09-25), because main
-    code may `rst $10` and an rst under a page-0 tenant lands in the SUB ROM's
-    $0010 -- any main page-1 CALLEE, except (c) below.
+    RAM, main page 1 as data. Escapes: a main routine < $4000, a sub-local
+    label >= $4000, and (lever A: main code may `rst $10`, which under a
+    page-0 tenant lands in the sub ROM's $0010) any main page-1 callee, except
+    (c) below.
 
     page 1 -- the mirror: main page 1 is switched out, main page 0 (BIOS + low
     region) and RAM stay mapped. Escapes: a sub-local label < $4000, a main
     routine >= $4000.
 
-    D-P1CLOSURE's named allowances (see their definitions above): (a)
-    BIOS_RAM_ROUTINES as callees; (b) p0cb / p1cb IX targets, continuations and
-    call-back arguments, per SITE (classify_abi_site); (c) page 0: a direct
-    main page-1 call the build asserts and whose main body is walked; (d) page
-    1: a direct call to a p0cb-section main routine whose main body closes
-    below $4000 -- a BIOS / low-region callee was always fine here."""
+    Named allowances (defined above): (a) BIOS_RAM_ROUTINES as callees; (b)
+    p0cb / p1cb IX targets, continuations and call-back arguments, per site
+    (classify_abi_site); (c) page 0: a direct main page-1 call the build
+    asserts and whose main body is walked; (d) page 1: a direct call to a
+    p0cb-section main routine whose main body closes below $4000. A BIOS /
+    low-region callee is always fine on page 1."""
     syms = load_syms(sub_sym)
     if main_sym is None:
         cand = os.path.join(os.path.dirname(sub_sym), "basic-reloc.sym")
@@ -826,8 +798,8 @@ def tenant_closure(page, sub_sym, sub_asm, abi_path=_ABI_INC,
                                  else sorted(glob.glob("basic/*.asm")))
     sources = collect_sources(sub_asm)
     graph = build_callgraph(sources)
-    sub_local = set(graph)                        # every label DEFINED in the sub image
-    sub_local |= sub_local_aliases(sources, sub_local)   # ...and aliases OF those
+    sub_local = set(graph)                        # every label defined in the sub image
+    sub_local |= sub_local_aliases(sources, sub_local)   # ...and aliases of those
     table = 'sub_p0_table' if page == 0 else 'sub_p1_table'
     rows, end = table_rows(sub_asm, table)
     escapes = []
@@ -974,21 +946,19 @@ def check_page0(argv) -> int:
 
 
 def check_page1_tenant(argv) -> int:
-    """The MIRROR of check_page0 (docs/spec-evict-call-format.md §6 -- added
-    because the default check_page1 only audits the resident-ABI IMPORT LIST,
-    so a tenant that imports nothing there, like format_tenant, was never
-    walked)."""
+    """The mirror of check_page0 (docs/spec-evict-call-format.md §6). The
+    default check_page1 only audits the resident-ABI import list, so a tenant
+    that imports nothing there, like format_tenant, is never walked by it."""
     return _run_page(argv, 1)
 
 
 def selftest() -> int:
-    """Arms for sub_local_aliases -- the rule D-NGRAM14 needed and did not have.
+    """Arms for sub_local_aliases, rst_sites and the rst call-graph edge.
 
-    🔴 THE CONTROL IS THE POINT. The label-only rule exists because treating
-    every `equ` as an address reports 63 spurious escapes; a fix that widened it
-    to ALL equs would trade one blind spot for a much louder one. So C1/C2 assert
-    that a constant and an expression are still NOT sub-local, and they would
-    both pass trivially if the alias rule had simply been made permissive."""
+    The controls are the point. The label-only rule exists because treating
+    every `equ` as an address reports 63 spurious escapes; widening it to all
+    equs would trade one blind spot for a much louder one. So C1/C2 assert that
+    a constant and an expression are still not sub-local."""
     ok = True
 
     def arm(name, cond):
@@ -996,8 +966,8 @@ def selftest() -> int:
         print(f"{'PASS' if cond else 'FAIL'}  {name}")
         ok = ok and bool(cond)
 
-    # probe_tmp owns the scratch root and clears it at exit -- `temp-root-check`
-    # refuses a hardcoded one, and it caught this line.
+    # probe_tmp owns the scratch root and clears it at exit; `temp-root-check`
+    # refuses a hardcoded one.
     sys.path.insert(0, os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
         "probes", "lib"))
@@ -1022,7 +992,7 @@ def selftest() -> int:
         "alias_of_alias" in got)
     arm("A3 a trailing comment does not hide the alias",
         "with_comment" in got)
-    # 🔴 the three that must NOT be reclassified
+    # these must not be reclassified
     arm("C1 CONTROL: `a_constant equ 12` is NOT sub-local",
         "a_constant" not in got)
     arm("C2 CONTROL: `an_expression equ real_body+3` is NOT sub-local "
@@ -1049,7 +1019,7 @@ def selftest() -> int:
     arm("R4 `rst 18h` / `rst $18` / `rst 24` all name outdo; `rst $38` names none",
         rst_target("18h") == rst_target("$18") == rst_target("24") == "outdo"
         and rst_target("$38") == "__rst_38")
-    # the live tree: the rule must not be vacuous OR sweeping
+    # the live tree: the rule must be neither vacuous nor sweeping
     live = collect_sources("sub/sub.asm") if os.path.exists("sub/sub.asm") else []
     if live:
         base = set(build_callgraph(live))
@@ -1065,9 +1035,9 @@ def selftest() -> int:
 
 
 def _selftest_tables(arm, probe_tmp):
-    """D-P1CLOSURE arms: the whole-table walk and each named allowance, every
-    one with its NEGATIVE. A planted mini sub ROM (table + tenants + ABI include
-    + symbols) and a planted mini main (basic/*.asm stand-in + its symbols)."""
+    """Arms for the whole-table walk and each named allowance, every one with
+    its negative. A planted mini sub ROM (table + tenants + ABI include +
+    symbols) and a planted mini main (basic/*.asm stand-in + its symbols)."""
     d = probe_tmp.tmp("closure_tables")
     os.makedirs(d, exist_ok=True)
     abi = os.path.join(d, "abi.inc")
@@ -1095,8 +1065,8 @@ def _selftest_tables(arm, probe_tmp):
             fh.write(f"{n}\tEQU 0{a:04X}H\n")
 
     def scenario(page, rows, body, syms, asserts=""):
-        """rows: table lines; body: tenant code. Returns the escapes, or the
-        TableError text."""
+        """rows: table lines; body: tenant code. Returns the closure result, or
+        the TableError text."""
         tab = "sub_p0_table" if page == 0 else "sub_p1_table"
         asm = os.path.join(d, "sub.asm")
         with open(asm, "w") as fh:
@@ -1267,9 +1237,8 @@ def _selftest_tables(arm, probe_tmp):
             arm(f"L2 live {tab}: {len(rows)} rows ({ret} retired) to {end}, "
                 f"and the assembled size agrees",
                 check_table_extent(ls, tab, end, rows) is None)
-        # the scrape's RETIRED-row path must still run on live data somewhere (it
-        # was per table until D-KWIDX2CARVE, 2026-11-12, reused page 1's last
-        # retired row -- page 0 still has four)
+        # the scrape's retired-row path must still run on live data somewhere
+        # (page 0 has retired rows even where page 1 has none)
         arm(f"L3 live: {retired} retired row(s) across both tables -- the retired "
             f"path is exercised", retired >= 1)
 

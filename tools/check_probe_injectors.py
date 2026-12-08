@@ -4,76 +4,64 @@
 
 """check_probe_injectors -- there is ONE type-ahead injector in this tree.
 
-D-LASTINJ (docs/spec-probe-lastinj.md §3.4). D-LATCH proved that the obvious way
-to inject a REPL line -- write the payload at KEYBUF, set GETPNT := KEYBUF,
-PUTPNT := KEYBUF + n -- moves GETPNT BACKWARDS, and that a callback landing on
-the one instruction boundary inside C-BIOS `chget` between `ld hl,(GETPNT)` and
-`ld de,(PUTPNT)` then reads the fresh buffer from offset len(previous line).
-`omsx_repl.key_proc()` writes at the CURRENT GETPNT and never moves it, which is
-immune by construction rather than by alignment.
+Spec: docs/spec-probe-lastinj.md §3.4. The obvious way to inject a REPL line
+(write the payload at KEYBUF, set GETPNT := KEYBUF, PUTPNT := KEYBUF + n) moves
+GETPNT backwards. A callback landing on the instruction boundary inside C-BIOS
+`chget` between `ld hl,(GETPNT)` and `ld de,(PUTPNT)` then reads the fresh
+buffer from offset len(previous line). `omsx_repl.key_proc()` writes at the
+current GETPNT and never moves it, so it is immune by construction rather than
+by alignment.
 
-SIX FILES HAD COMPOSED THEIR OWN COPY of that body. Fixing the shared injector
-did nothing for any of them, and nothing in the tree would have said so: D-ECHO
-filed the class as a coverage limit, D-LATCH promoted it to a correctness limit,
-and both times it was closed by hand, file by file, from a list nobody generated.
-This is the generator.
+Fixing the shared injector does nothing for a file that composed its own copy of
+the body, so this gate finds every such copy instead of relying on a hand-kept
+list.
 
     python3 tools/check_probe_injectors.py          # gate: non-zero if any copy
     python3 tools/check_probe_injectors.py --list   # print every file + verdict
 
-THE TWO RULES. A `.py` file under probes/, tools/ or tests/ offends when
+The two rules. A `.py` file under the repository offends when
 
-  (a) it COMPOSES -- its STRING LITERALS emit `debug write memory` and the file
-      also NAMES one of the type-ahead cursors (GETPNT/PUTPNT, by identifier or
-      by address). Both halves are needed and neither is sufficient: plenty of
-      probes poke RAM through Tcl, and plenty describe the cursors. Only writing
-      them is composing an injector.
+  (a) it COMPOSES -- its string literals emit `debug write memory` and the file
+      also names one of the type-ahead cursors (GETPNT/PUTPNT, by identifier or
+      by address). Both halves are needed: plenty of probes poke RAM through
+      Tcl, and plenty describe the cursors. Only writing them is composing an
+      injector.
 
-  (b) it HANDLES -- it names a FROZEN-BODY SYMBOL defined in another module.
-      D-INJSINK (docs/spec-probe-injsink.md §2.2): `latch_check.OLD_KEY` IS the
-      pre-D-LATCH injector, and `import latch_check; return latch_check.OLD_KEY`
-      shipped the whole delivery race past rule (a) without a single literal of
-      its own. Rule (b) is deliberately blunt -- the offence is REACHING for the
-      body, not what you do with it afterwards -- because a use analysis fine
-      enough to excuse a legitimate reader cannot see through `"".join(parts)`,
-      which is how half the probes here build Tcl (spec §2.3).
+  (b) it HANDLES -- it names a frozen-body symbol defined in another module
+      (docs/spec-probe-injsink.md §2.2). `import latch_check; return
+      latch_check.OLD_KEY` ships the whole delivery race past rule (a) without a
+      literal of its own. Rule (b) is deliberately blunt: the offence is
+      reaching for the body, not what is done with it afterwards, because a use
+      analysis fine enough to excuse a legitimate reader cannot see through
+      `"".join(parts)`, which is how half the probes build Tcl (spec §2.3).
 
-⚠️ COMMENTS DO NOT COUNT, AND THAT IS THE POINT OF WALKING THE AST. A raw-text
-grep flags every probe that merely explains the mechanism in prose -- and this
-tree explains it often, at length. The subject is what the file EMITS.
+Comments do not count, which is why the walk is over the AST. A raw-text grep
+flags every probe that merely explains the mechanism in prose. The subject is
+what the file emits.
 
-⚠️ AND DOCSTRINGS DO COUNT, WHICH IS WHY THERE IS NO "EMITTED VS MATCHED AGAINST"
-RULE HERE. D-LATCH2 filed that question. It was measured (spec §2.3): a
-per-literal sink whitelist clears a regex needle but NOT the prose sentence next
-to it, so it does not clear the file it was built for; and the all-uses rule that
-would clear prose is defeated by one ordinary local call. An exemption is a
-reviewed line in a file; a hole is not.
+Docstrings do count, so there is no "emitted vs matched against" rule. Measured
+(spec §2.3): a per-literal sink whitelist clears a regex needle but not the
+prose sentence next to it, and the all-uses rule that would clear prose is
+defeated by one ordinary local call. An exemption is a reviewed line in a file;
+a hole is not.
 
-⚠️ IT FAILS CLOSED. A file that cannot be parsed is an offender, not an
-exemption. The preflight guard this gate
-is shaped after shipped FAILING OPEN and it took a slice to notice.
+It fails closed: a file that cannot be parsed is an offender, not an exemption.
 
-🔴 AND IT SCORES ITSELF ON EVERY RUN. With no offenders left in the tree a gutted
-classifier would report a clean walk over a tree that has one -- exactly the way
-fixing the D-LATCH race silenced the only live subject the two delivery oracles
-had. So FOUR frozen bodies are
-classified before the walk, two per rule, and each pair is two-sided on purpose
-so that "flag everything" fails as loudly as "flag nothing". A failure REFUSES TO
-JUDGE rather than reporting a tally.
+It scores itself on every run. With no offenders left in the tree, a gutted
+classifier would report a clean walk over a tree that has one. So four frozen
+bodies are classified before the walk, two per rule, each pair two-sided so that
+"flag everything" fails as loudly as "flag nothing". A failure refuses to judge
+rather than reporting a tally.
 
-🔴 RULE (b)'s REGISTRY IS GENERATED, SO IT CAN GO EMPTY AND TAKE THE RULE WITH
-IT. Three symbols that exist by construction are PINNED; their absence is
-`CANNOT JUDGE`, not a clean walk -- the same reasoning as "0 files scanned is not
-a clean tree, it is a broken walk".
+Rule (b)'s registry is generated, so it can go empty and take the rule with it.
+Three symbols that exist by construction are pinned; their absence is `CANNOT
+JUDGE`, not a clean walk -- 0 files scanned is not a clean tree either.
 
-🔴 AND THE DENOMINATOR IS DERIVED, NOT LISTED (D-INJJUDGE,
-docs/spec-probe-injjudge.md §2.4). Until 2026-08-06 this walked three named
-directories and said "ALL PASS -- one injector in the tree". That sentence was
-FALSE: 67 of the tree's 325 `.py` files were outside those three names, and
-THREE of them compose the pre-D-LATCH body -- one of them character-for-character
-the frozen `latch_check.OLD_KEY`. The rule classified all three correctly the
-moment it was shown them; it had simply never been shown them. A gate whose
-subject is "this tree" derives its file list from the tree.
+The denominator is derived, not listed (docs/spec-probe-injjudge.md §2.4). A
+walk over three named directories missed files outside them, three of which
+compose the pre-latch body, one character-for-character the frozen
+`latch_check.OLD_KEY`. A gate whose subject is "this tree" derives its file list
+from the tree.
 
 Those three are frozen characterization records cited from PROVENANCE documents,
 so they may not be rewritten -- see the RECORD class below.
@@ -89,40 +77,38 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 
-# Everything in the repository EXCEPT generated output and tool state. Shaped
-# after audit_citations.SWEEP_SKIP -- minus `scratchpad`, which is exactly where
-# the three unseen bodies were.
+# Everything in the repository except generated output and tool state. Shaped
+# after audit_citations.SWEEP_SKIP, minus `scratchpad`: three unseen injector
+# bodies were found there.
 SKIP_DIRS = {"build", ".git", ".claude", ".vscode", "__pycache__", "node_modules"}
 
-# ⚠️ 0 files scanned is not a clean tree, and neither is 200. The walk is 325
-# files today; PINNED catches the loss of probes/lib/, but deleting probes/disk/
-# (25 files) or tests/ (63) would otherwise leave a green ALL PASS over a
-# denominator quietly a quarter smaller (spec §2.7).
+# The walk floor: a shrunken walk must not read as a clean tree. PINNED catches
+# the loss of probes/lib/, but deleting probes/disk/ or tests/ would otherwise
+# leave a green ALL PASS over a quietly smaller denominator (spec §2.7).
 MIN_FILES = 300
 
 # The Tcl primitive that actually moves a byte into the emulated machine.
 WRITE = "debug write memory"
-# The type-ahead read/write cursors, by identifier and by address. KEYBUF itself
-# is NOT here: writing the buffer is harmless, moving the cursors is the fault.
+# The type-ahead cursors, by identifier and by address. KEYBUF itself is not
+# here: writing the buffer is harmless, moving the cursors is the fault.
 CURSORS = ("GETPNT", "PUTPNT", "0xF3FA", "0xF3F8", "0xf3fa", "0xf3f8",
            "62458", "62456")
 
-# Structural exemptions. Each states its CLASS, and the class is what the next
-# reader has to agree with -- not the file's name (D-INJSINK §3.4):
+# Structural exemptions. Each states its class, and the class is what a reader
+# has to agree with, not the file's name (docs/spec-probe-injsink.md §3.4):
 #
-#   SHIPS    this file IS the one injector.
-#   HOLDS    this file DEFINES a frozen fault body, kept as a control.
-#   HANDLES  this file NAMES a frozen body defined elsewhere, to assert about
-#            it. 🎯 A NARROW CLAIM, AND IT IS CHECKED: a HANDLES file must carry
-#            no `debug write memory` literal of its own. Restate the injector's
-#            vocabulary here and the exemption stops covering you.
+#   SHIPS    this file is the one injector.
+#   HOLDS    this file defines a frozen fault body, kept as a control.
+#   HANDLES  this file names a frozen body defined elsewhere, to assert about
+#            it. A narrow claim, and it is checked: a HANDLES file must carry
+#            no `debug write memory` literal of its own.
 #
-# A fourth class, RECORD, is NOT here: it lives in tools/injector-record-allow.txt
-# because its members are data, not structure -- see RECORD_ALLOW below.
+# A fourth class, RECORD, lives in tools/injector-record-allow.txt because its
+# members are data, not structure -- see RECORD_ALLOW below.
 #
-# ⚠️ Adding an entry: state the class, the symbols it names, and why they cannot
-# reach the machine. The gate checks the first half; the reviewer of the slice
-# that adds it owns the second (spec §5).
+# Adding an entry: state the class, the symbols it names, and why they cannot
+# reach the machine. The gate checks the first half; the reviewer owns the
+# second (spec §5).
 EXEMPT = {
     "probes/lib/omsx_repl.py": (
         "SHIPS",
@@ -143,9 +129,8 @@ EXEMPT = {
 }
 
 # --- the self-test bodies, frozen ------------------------------------------
-# Rule (a), row A. FROZEN_FAULT is `disk_probe_getput.build_tcl`'s __inj as it
-# stood at 76ea851, character-identical (after constant folding) to
-# latch_check.OLD_KEY.
+# Rule (a), row A. FROZEN_FAULT is `disk_probe_getput.build_tcl`'s __inj at
+# 76ea851, character-identical (after constant folding) to latch_check.OLD_KEY.
 FROZEN_FAULT = '''
 _GETPNT = 0xF3FA
 _PUTPNT = 0xF3F8
@@ -157,17 +142,12 @@ def build_tcl():
             f"  debug write memory {_PUTPNT} 0\\n"
             "}\\n")
 '''
-# Rule (a), row B. FROZEN_CLEAN is the shape a re-pointed probe has: it CALLS the
-# injector and names no cursor.
-#
-# 🔴 IT POKES RAM ON PURPOSE, AND THE FIRST VERSION DID NOT. Written without the
-# `debug write memory` line it was clean for a TRIVIAL reason -- it emitted no
-# write at all -- so a classifier that dropped the cursor half and flagged every
-# file that writes memory PASSED the self-test anyway. The knife aimed at that
-# side did not cut, which is the finding, not the classifier's innocence.
-# A negative control has to be the thing that
-# would actually be mis-flagged: a probe that writes emulated memory for an
-# ordinary reason and leaves the type-ahead cursors alone. Many in this tree do.
+# Rule (a), row B. FROZEN_CLEAN is the shape a re-pointed probe has: it calls the
+# injector and names no cursor. It pokes RAM on purpose: without the `debug write
+# memory` line it would be clean trivially, and a classifier that dropped the
+# cursor half and flagged every memory writer would still pass. A negative
+# control has to be the thing that would actually be mis-flagged: a probe that
+# writes emulated memory for an ordinary reason and leaves the cursors alone.
 FROZEN_CLEAN = '''
 import omsx_repl
 SCRMOD = 0xFCAF
@@ -177,71 +157,65 @@ def build_tcl():
             + omsx_repl.key_proc()
             + "proc __inj {s} { append s \\"\\\\r\\"; __key $s }\\n")
 '''
-# Rule (b), row C. THE FROZEN FAULT, SHIPPED WITHOUT A LITERAL OF ITS OWN. This
-# body passed rule (a) clean on the tree as it stood at 07e9c0a while emitting
-# the pre-D-LATCH injector verbatim (D-INJSINK §2.2, H2). It is the POSITIVE that
-# stops rule (b) from being decoration.
+# Rule (b), row C. The frozen fault shipped without a literal of its own. This
+# body passes rule (a) clean while emitting the pre-latch injector verbatim
+# (docs/spec-probe-injsink.md §2.2, H2). It is the positive that stops rule (b)
+# from being decoration.
 FROZEN_LAUNDER = '''
 import latch_check
 def build_tcl():
     return "set throttle off\\n" + latch_check.OLD_KEY
 '''
-# Rule (b), row D. The two-sided half: importing from the SAME module is not the
-# offence, naming a FROZEN BODY is. Without this row "flag every importer" would
-# pass -- and `probes/lib` is on sys.path for every probe in the tree.
+# Rule (b), row D. The two-sided half: importing from the same module is not the
+# offence, naming a frozen body is. Without this row "flag every importer" would
+# pass, and `probes/lib` is on sys.path for every probe.
 FROZEN_IMPORT_OK = '''
 import latch_check
 def run():
     return latch_check.HIT
 '''
-# The registry the self-test judges against: fixed, so the four rows above mean
-# the same thing whatever the tree looks like.
+# The registry the self-test judges against: fixed, so the four rows mean the
+# same whatever the tree looks like.
 FROZEN_REGISTRY = {"latch_check": {"OLD_KEY": "probes/lib/latch_check.py",
                                    "GETPNT_KEY": "probes/lib/latch_check.py"}}
 
-# 🔴 Registry symbols that exist BY CONSTRUCTION. A generated registry that comes
-# back without these did not find the tree, and rule (b) would then pass every
-# file silently.
+# Registry symbols that exist by construction. A generated registry that comes
+# back without these did not find the tree, and rule (b) would pass every file
+# silently.
 PINNED = (("latch_check", "OLD_KEY"),
           ("latch_check", "GETPNT_KEY"),
           ("check_probe_injectors", "FROZEN_FAULT"))
 
 # --- the RECORD class ------------------------------------------------------
-# 🔴 A FILE CAN COMPOSE THE BODY AND STILL NOT BE FIXABLE. The three offenders
-# the derived denominator exposed are one-shot characterization scripts, each
-# landed in a single commit and untouched since, and each CITED from a
-# provenance document as the apparatus behind a landed spec (spec §2.6). A
-# provenance record is a statement about WHAT WAS RUN: rewriting the injector
-# inside one makes the file no longer that, and deleting them breaks six
-# citations. So they are acknowledged rather than repaired.
+# A file can compose the body and still not be fixable. The three RECORD files
+# are one-shot characterization scripts, each cited from a provenance document as
+# the apparatus behind a landed spec (spec §2.6). A provenance record is a
+# statement about what was run: rewriting the injector inside one makes the file
+# no longer that, and deleting them breaks six citations. So they are
+# acknowledged rather than repaired.
 #
-# 🔴 TWO-DIRECTIONAL, LIKE tools/citations-advisory-allow.txt. An entry that
-# stops being reported is STALE and exits 2; a composer that is not listed exits
-# 1. A list that only suppresses is rot; one that must keep matching is a
-# control.
+# Two-directional, like tools/citations-advisory-allow.txt. An entry that stops
+# being reported is stale and exits 2; a composer that is not listed exits 1. A
+# list that only suppresses is rot; one that must keep matching is a control.
 #
-# 🎯 AND THE CLASS IS MACHINE-CHECKED ON BOTH ITS CLAIMS:
-#   FROZEN      the entry carries sha256(contents)[:12]. Edit the file at all --
-#               including to "fix" the injector -- and the entry goes stale.
-#   UNREACHABLE no scanned file may IMPORT a record's module. An import makes
-#               the body reachable from live code, which is the promotion
-#               hazard this tree has already run once (a scratchpad sweep became
-#               tools/check_dead_code.py, a hard gate).
+# The class is machine-checked on both its claims:
+#   FROZEN      the entry carries sha256(contents)[:12]. Any edit to the file,
+#               including to "fix" the injector, makes the entry stale.
+#   UNREACHABLE no scanned file may import a record's module. An import makes
+#               the body reachable from live code (a scratchpad sweep that
+#               became tools/check_dead_code.py, a hard gate, is the precedent).
 RECORD_ALLOW = os.path.join(HERE, "injector-record-allow.txt")
 
-# 🔴 THE SELF-TEST TABLE COULD BE EMPTIED SILENTLY. Set `rows` to () before
-# 2026-08-06 and this gate printed "self-test PASS (rows A-D: ...)" and exited 0
-# -- a sentence naming four rows it had not run. It did not even print a count,
-# so there was no 0/0 to notice. The floor bars that, and the polarity bar below
-# it bars trimming the table down to one sense (D-NEGJUDGE, same shape, one tool
-# over).
+# The self-test table must not be emptiable silently: a PASS line naming rows
+# that never ran is false. The floor bars an emptied table, and the sense check
+# in selftest_table_failures bars trimming it down to one polarity.
 MIN_SELFTEST_ROWS = 4
 
 
 def _emitted_strings(tree: ast.AST) -> str:
-    """Every string this module can EMIT, concatenated. Docstrings included --
-    they are string literals too, and a docstring cannot emit Tcl, so including
-    them only makes the classifier more eager, never less."""
+    """Every string literal in the module, concatenated. Docstrings are included:
+    they cannot emit Tcl, so including them only makes the classifier more eager,
+    never less."""
     out = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
@@ -250,9 +224,9 @@ def _emitted_strings(tree: ast.AST) -> str:
 
 
 def _named(tree: ast.AST) -> set[str]:
-    """Every identifier and attribute the module NAMES. This is what sees
-    through an f-string (`{_GETPNT}`) and through a %-placeholder whose value
-    comes from `R.GETPNT` -- neither of which appears as text in a literal."""
+    """Every identifier and attribute the module names. This sees through an
+    f-string (`{_GETPNT}`) and a %-placeholder whose value comes from
+    `R.GETPNT`, neither of which appears as text in a literal."""
     names = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Name):
@@ -265,11 +239,11 @@ def _named(tree: ast.AST) -> set[str]:
 
 
 def _frozen_bodies(tree: ast.AST) -> set[str]:
-    """The module-level names this file binds to an expression whose STRING
-    LITERALS carry a `debug write memory`. That is a frozen injector body by any
-    other name -- and `latch_check.OLD_KEY` is bound by a triple-quoted template
-    followed by `% dict(...)`, not by a bare constant, so this looks at the whole
-    expression rather than at its type."""
+    """The module-level names this file binds to an expression whose string
+    literals carry a `debug write memory`: a frozen injector body by any other
+    name. `latch_check.OLD_KEY` is a triple-quoted template followed by
+    `% dict(...)`, not a bare constant, so this looks at the whole expression
+    rather than its type."""
     out = set()
     for node in tree.body:
         if isinstance(node, ast.Assign):
@@ -288,10 +262,10 @@ def _frozen_bodies(tree: ast.AST) -> set[str]:
 
 def _foreign_frozen(tree: ast.AST, own_module: str,
                     registry: dict[str, dict[str, str]]) -> list[str]:
-    """Frozen-body symbols this module names from ANOTHER module, resolved
+    """Frozen-body symbols this module names from another module, resolved
     through its imports. Module identity is the basename: `probes/lib` is on
     sys.path for every probe, so `import latch_check` is how the tree spells it,
-    and the walk measures the basenames collision-free (spec §2.4)."""
+    and the basenames are measured collision-free (spec §2.4)."""
     alias: dict[str, str] = {}      # local module alias -> module basename
     frm: dict[str, tuple[str, str]] = {}   # local name -> (module, original)
     star: set[str] = set()
@@ -330,7 +304,7 @@ def classify(src: str, registry: dict[str, dict[str, str]] | None = None,
     """-> (verdict, why). COMPOSES / HANDLES / CLEAN / UNPARSEABLE.
 
     Rule (a) is checked first: a file that composes its own body is reported as
-    composing it even if it also reaches for a frozen one."""
+    composing even if it also reaches for a frozen one."""
     try:
         tree = ast.parse(src)
     except SyntaxError as e:
@@ -370,8 +344,8 @@ SELFTEST_ROWS = (
 
 
 def selftest_table_failures() -> list[str]:
-    """The table too small, or missing a whole sense. Either way the control is
-    not controlling anything, which is an INSTRUMENT verdict, not a tree one."""
+    """The table too small, or missing a whole sense. Either way the control
+    controls nothing, which is an instrument verdict, not a tree one."""
     bad = []
     if len(SELFTEST_ROWS) < MIN_SELFTEST_ROWS:
         bad.append(f"SELFTEST_ROWS has {len(SELFTEST_ROWS)} rows, floor is "
@@ -387,7 +361,7 @@ def selftest_table_failures() -> list[str]:
 
 def self_test() -> list[str]:
     """Rows A-D: two per rule, each pair two-sided. Returns the failures; empty
-    means the classifier still recognises both faults AND still clears both
+    means the classifier still recognises both faults and still clears both
     fixes."""
     bad = []
     for tag, body, want, what, hurt in SELFTEST_ROWS:
@@ -401,8 +375,8 @@ def self_test() -> list[str]:
 # --- the RECORD list -------------------------------------------------------
 def parse_record_allow() -> dict[str, tuple[str, str]] | str:
     """`<path> <sha256(contents)[:12]> <reason>` per line. Returns a message
-    instead of a dict when the file itself is unusable -- the list is a control,
-    so it may not fail open."""
+    instead of a dict when the file itself is unusable: the list is a control, so
+    it may not fail open."""
     if not os.path.exists(RECORD_ALLOW):
         return f"{os.path.basename(RECORD_ALLOW)} is missing"
     out: dict[str, tuple[str, str]] = {}
@@ -424,7 +398,7 @@ def digest(src: str) -> str:
 
 
 def _imported_modules(tree: ast.AST) -> set[str]:
-    """Every module basename this file imports, however it spells it."""
+    """Every module basename this file imports, however spelled."""
     mods = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -437,8 +411,7 @@ def _imported_modules(tree: ast.AST) -> set[str]:
 
 def frozen_registry() -> dict[str, dict[str, str]]:
     """Every module-level frozen injector body in the tree, by module basename.
-    GENERATED, the way this gate replaced a hand-maintained list in the first
-    place."""
+    Generated, not hand-maintained."""
     reg: dict[str, dict[str, str]] = {}
     for rel, src in _sources():
         try:
@@ -452,9 +425,8 @@ def frozen_registry() -> dict[str, dict[str, str]]:
 
 
 def _sources():
-    """Every `.py` in the repository. DERIVED, not a list of directory names --
-    the three bodies this gate had never seen were outside the three names it
-    used to carry (spec §2.4)."""
+    """Every `.py` in the repository. Derived, not a list of directory names:
+    bodies outside a fixed list would never be seen (spec §2.4)."""
     for root, dirs, files in os.walk(REPO):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for fn in sorted(files):
@@ -474,9 +446,8 @@ def walk(registry) -> tuple[list[tuple[str, str, str]], dict[str, str]]:
                                 own_module=os.path.basename(rel)[:-3])
         if rel in EXEMPT:
             cls, why_x = EXEMPT[rel]
-            # 🎯 A HANDLES claim is NARROW, and here is where it is checked. The
-            # exemption covers naming someone else's frozen body; it does not
-            # cover composing one.
+            # A HANDLES claim is narrow, and it is checked here: it covers
+            # naming someone else's frozen body, not composing one.
             if cls == "HANDLES" and verdict in ("COMPOSES", "UNPARSEABLE"):
                 verdict = "BAD EXEMPTION"
                 why = (f"claims HANDLES but {why} -- a HANDLES exemption covers "
@@ -596,7 +567,7 @@ def main() -> int:
     print(f"  exemption claimed too wide       : "
           f"{sum(1 for f in offenders if f[1] == 'BAD EXEMPTION')}")
 
-    # ⚠️ 0 files scanned is not a clean tree, and neither is 200.
+    # A shrunken walk is not a clean tree.
     if len(files) < MIN_FILES:
         sys.stdout.flush()
         print(f"\nAPPARATUS FAILURE: this gate scanned {len(files)} files, "
@@ -639,8 +610,8 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
-    # 🔴 THE HEADLINE COUNTS WHAT IS THERE. Until 2026-08-06 this said "one
-    # injector in the tree" while three more sat outside the walk (spec §2.4).
+    # The headline counts what is there, not a claimed "one injector in the
+    # tree" (spec §2.4).
     print(f"\nALL PASS -- one LIVE injector across {len(files)} files, and it "
           f"is the one `make latch-check` scores; {len(acked)} frozen "
           f"characterization record(s) acknowledged and unreachable.")

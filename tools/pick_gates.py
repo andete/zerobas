@@ -1,15 +1,11 @@
 #!/usr/bin/env python3
-r"""pick_gates — which battery does THIS change need? (D-GATESCOPE)
+r"""pick_gates -- which battery does THIS change need?
 
-🏗️ RULED BY JOOST, 2026-09-24: *"running the full battery takes a really long
-time ... only running the full after genuinely large or risky fixes"* -> scoped
-batteries, the full one on risk, and at least every 5th commit.
-⏱ RE-RULED BY JOOST, 2026-10-13 (*"yes, do 1 and 2, it is a tradeoff allowing to
-move faster"*): the FULL battery runs **once a day** and at every hand-off, and
-per commit only when RAM ADDRESSES MOVE; kwtime / kwram left the per-ROM canary
-(and, 2026-10-31, FULL itself: `make gates-sweeps`, alone, daily -- this plan
-says when they are due)
-(they run in FULL). A day can now carry a commit that only FULL would catch.
+Running the full battery takes a long time, so a change runs a scoped battery.
+The FULL battery runs once a day and at every hand-off, and per commit only when
+RAM addresses move. kwtime / kwram are not in the per-ROM canary or in FULL; they
+run with `make gates-sweeps`, alone, daily, and this plan says when they are due.
+A day can therefore carry a commit that only FULL would catch.
 
   change                              runs
   docs / TODO / scratchpad only       STATIC  -- the static tier (TODO = the TODO.md
@@ -24,27 +20,23 @@ says when they are due)
     code, unknown blast radius)                  keyword + a fixed CANARY (kwsweep)
   a RAM address added or moved        FULL    -- (+ the five excluded suites)
   a C-BIOS patch on the interrupt     FULL    -- every suite runs under that
-    path (D-ISRPLAN, 2026-11-20)                 handler (INTERRUPT_PATH)
+    path                                         handler (INTERRUPT_PATH)
   the gate harness itself             FULL    -- an instrument change cannot be
                                                  vouched for by a scoped run of it
 
-The plan is ADVICE. `--run` runs it only when it is STATIC or SCOPED; a FULL plan is
-refused with its reasons, because whether FULL runs is Joost's call (2026-12-04: no FULL
-unless he asks) -- `tools/gate_wt.py --tier full` when he does. No time- or
-commit-count rule ever plans FULL; only what the change touches does.
+The plan is advice. `--run` runs it only when it is STATIC or SCOPED; a FULL plan is
+refused with its reasons, because whether FULL runs is Joost's call (no FULL unless
+he asks) -- `tools/gate_wt.py --tier full` when he does. No time- or commit-count
+rule ever plans FULL; only what the change touches does.
 
-🔴 WHY A BACKSTOP AT ALL: on 2026-08-26 a fix that was right by its own gate broke
-a DIFFERENT suite three times, and a later one turned 32 other suites red. Each
-was caught by a gate the change did not obviously touch. Scoping trades that
-coverage for time; the every-5th rule and the shared-code list bound the trade.
-⏱ Since 2026-10-13 the bound is a DAY, not five commits, and an unknown blast
-radius runs the canary (kwsweep included) instead of everything -- Joost chose
-the speed knowing a breakage can sit on public main until the daily FULL. What
-still runs FULL at once is the class that breaks ANYTHING ANYWHERE: a RAM
-address added or moved (layout_moves) -- D-ARYCUR's hang was one cell landing
-on another. And, since 2026-11-20 (D-ISRPLAN, Joost: *"yes, make interrupt-path
-patches plan FULL"*), a cbios-repack/ patch on the interrupt path: D-TRGFLGISR part 2
-changed the key scan, planned SCOPED, and a PLAY race it tipped reached main.
+Why a backstop at all: a fix that was right by its own gate has broken a different
+suite, caught only by a gate the change did not obviously touch. Scoping trades that
+coverage for time; the shared-code list bounds the trade. An unknown blast radius
+runs the canary (kwsweep included) instead of everything, so a breakage can sit on
+main until the daily FULL. What runs FULL at once is the class that breaks anything
+anywhere: a RAM address added or moved (layout_moves), where one cell landing on
+another hangs a different feature, and a cbios-repack/ patch on the interrupt path
+(a key-scan change planned SCOPED let a PLAY race reach main).
 
     python3 tools/pick_gates.py              # print the plan
     python3 tools/pick_gates.py --run        # run a STATIC / SCOPED plan (`make gates-scoped`)
@@ -64,70 +56,63 @@ import run_gates  # noqa: E402  -- EMULATOR, SCRIPT_REF, _make_n, LAST_GREEN
 import probe_tmp  # noqa: E402  -- the temp root run_gates keeps flake logs under
 import docs_tier  # noqa: E402  -- D-GATEKNIFESKIP (2): the DOCS tier's allowlist
 
-DAILY_HOURS = 24               # Joost 2026-10-13: the full battery once a day
+DAILY_HOURS = 24               # the full battery runs once a day
 # The gate HARNESS: a change here changes the instrument, so it runs FULL.
-# Prefix entries end in "/". (Until 2026-10-13 this list also held the
-# interpreter's shared files -- interp/expr/str-engine/main/sub/kernel and
-# sysvars.inc; those are planned like any ROM file now, and a RAM-address move
-# in sysvars.inc is caught by layout_moves() instead.)
+# Prefix entries end in "/". The interpreter's shared files are planned like any
+# ROM file; a RAM-address move in sysvars.inc is caught by layout_moves().
 SHARED = ("Makefile", "tools/run_gates.py", "tools/pick_gates.py", "probes/lib/")
-# 🔴 D-TAPEPLAN (2026-11-19): tape/ (the cassette / LPTOUT / GTPAD module, overlaid into the merged
-# main ROM at $09EE) and cbios-repack/ (the C-BIOS patches the merged ROM is built from) ARE ROM
-# sources. Without them the six-item cassette fix (4aabd3cd) planned "probe/tool change" and ZERO
-# emulator suites, and gate_wt skipped its knives and tape corpus for it.
+# tape/ (the cassette / LPTOUT / GTPAD module, overlaid into the merged main ROM at $09EE) and
+# cbios-repack/ (the C-BIOS patches the merged ROM is built from) are ROM sources: left out,
+# a change there plans "probe/tool change" and zero emulator suites.
 ROM_TREES = ("basic/", "sub/", "disk/", "tape/", "cbios-repack/")
 TAPE_SUITES = ("tape", "cas", "lstout")      # name prefixes a tape/ change schedules
-# Broad, FAST suites that exercise the interpreter core -- the canary for a
+# Broad, fast suites that exercise the interpreter core -- the canary for a
 # handler-local ROM change (each measured well under a minute in the battery).
 CANARY = ("error-acceptance", "string-acceptance", "runline-acceptance",
           "keystr-acceptance", "cursor-acceptance",
-          # D-STATICEMU (2026-10-08): the keyword sweeps left the STATIC tier, so
-          # a ROM change gets them HERE -- they are the keyword-level net.
-          # ⏱ kwtime / kwram left 2026-10-13 (daily, in FULL): only kwsweep stays.
+          # The keyword sweeps are not in the STATIC tier, so a ROM change gets
+          # them here as the keyword-level net. kwtime / kwram run daily: only
+          # kwsweep is in the canary.
           "kwsweep")
 EXCLUDED5 = ("input-devices-acceptance",
              "diskbasic-acceptance", "bdos-acceptance", "fat-error-acceptance")
-# 🔴 GENERATED FILES ARE NOT INPUTS. `disk/basic-resident-abi.inc` is regenerated
-# whenever a main-ROM address moves -- i.e. on almost EVERY handler change -- so
-# counting it as a ROM input made every commit FULL (found replaying D-WIDTHKEEP's
-# own diff through this tool). It does mean disk.rom was rebuilt against new
-# addresses, which `diskrom-abi-check` (static) verifies agree; the three disk
-# suites ride along as a DISK CANARY rather than forcing the whole battery.
+# Generated files are not inputs. `disk/basic-resident-abi.inc` is regenerated
+# whenever a main-ROM address moves -- on almost every handler change -- so
+# counting it as a ROM input would make every commit FULL. It does mean disk.rom
+# was rebuilt against new addresses, which `diskrom-abi-check` (static) verifies;
+# the three disk suites ride along as a disk canary rather than forcing the whole
+# battery.
 GENERATED = tuple(run_gates.REGENERATED) + ("disk/basic-resident-abi.inc",)
 DISK_CANARY = ("diskbasic-acceptance", "bdos-acceptance", "fat-error-acceptance")
 MODULE_DIRS = ("probes/lib", "probes/basic", "probes/disk", "probes/programs", "tools",
                "scratchpad")
-# 🔴 D-PLANDATA (2026-10-29): a BASIC program a suite RUNS is an input too, and no
-# `import` names it. Two shapes, both found the day the program ladder gained two
-# programs and the plan ran ZERO emulator suites:
-#   * the ladder: run_programs.py GLOBS probes/programs/L*.bas -- a changed program
-#     there plans every suite whose OWN script is run_programs.py;
+# A BASIC program a suite runs is an input too, and no `import` names it. Two shapes:
+#   * the ladder: run_programs.py globs probes/programs/L*.bas -- a changed program
+#     there plans every suite whose own script is run_programs.py;
 #   * a literal path: basic_probe_catcopy.py names "scratchpad/catcopy_temp.bas" --
 #     a changed .bas named that way in a suite's closure plans that suite.
 # `.bas` only: a broader "a probe reads this file" rule would catch
 # kwsweep-rig-carry.json, which changes in nearly every commit, and drag the
-# 10-minute sweep into every plan. (`probes/programs` above: gcdi-acceptance
-# imports run_programs, and the closure could not resolve it.)
+# 10-minute sweep into every plan. (`probes/programs` is in MODULE_DIRS because
+# gcdi-acceptance imports run_programs.)
 LADDER_DIR, LADDER_RUNNER = "probes/programs/", "probes/programs/run_programs.py"
-# D-SESSIONS (2026-11-06): the typed sessions are the same shape -- run_sessions.py
-# GLOBS probes/sessions/S*.ses, so a changed session plans its runner's suite.
+# The typed sessions are the same shape: run_sessions.py globs probes/sessions/S*.ses,
+# so a changed session plans its runner's suite.
 LADDERS = ((LADDER_DIR, LADDER_RUNNER),
            ("probes/sessions/", "probes/programs/run_sessions.py"))
 DATA_EXT = (".bas", ".ses")
 IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
-# 🔴 D-PLANCHILD (2026-09-27): an acceptance WRAPPER can run its child probes
-# as SUBPROCESSES, by path -- `STRING = os.path.join(HERE, "basic_probe_string.py")`
-# in string_acceptance.py -- which no `import` names. The closure missed every
-# such child, so an edit to basic_probe_string.py planned ZERO emulator suites
-# while string-acceptance runs it. A quoted `<name>.py` literal that resolves to
-# a local module is followed too; over-inclusion only widens scope.
+# An acceptance wrapper can run its child probes as subprocesses, by path --
+# `STRING = os.path.join(HERE, "basic_probe_string.py")` in string_acceptance.py --
+# which no `import` names. A quoted `<name>.py` literal that resolves to a local
+# module is followed too; over-inclusion only widens scope.
 PYLIT = re.compile(r"""["']([A-Za-z_]\w*)\.py["']""")
 HANDLER = re.compile(r"^ex_(\w+):", re.M)
 
 
-# D-GATEWT: tools/gate_wt.py plans a COMMIT in its worktree, where nothing is staged:
-# it sets ZEROBAS_GATE_BASE to the commit's parent, and every diff below is taken
-# against that instead of HEAD.
+# tools/gate_wt.py plans a commit in its worktree, where nothing is staged: it sets
+# ZEROBAS_GATE_BASE to the commit's parent, and every diff below is taken against
+# that instead of HEAD.
 BASE = os.environ.get("ZEROBAS_GATE_BASE") or "HEAD"
 
 
@@ -136,12 +121,12 @@ def git(*args):
                           text=True).stdout
 
 
-# ⏱ D-STATICSLOW (3) (2026-11-22): spec-live boots zerobas once per run file (~40 s and growing with every page),
-# and a STATIC plan ran it for every TODO / docs commit. It reads the spec pages (their Differences tables), the
-# rules modules and probes, the committed run files and its own tools -- a STATIC change to none of them cannot
-# move it (a ROM change is never STATIC). So a STATIC plan leaves it out unless one of these changed.
+# spec-live boots zerobas once per run file (~40 s and growing with every page). It reads the spec pages (their
+# Differences tables), the rules modules and probes, the committed run files and its own tools -- a STATIC change
+# to none of them cannot move it (a ROM change is never STATIC). So a STATIC plan leaves it out unless one of
+# these changed.
 SPEC_LIVE_DIRS = ("docs/bios/", "docs/bdos/", "docs/disk/", "probes/bios/", "tools/spec_", "docs/keywords/",
-                  "probes/basic/spec/")   # the keyword pages too since D-KWSPEC (2026-11-24)
+                  "probes/basic/spec/")   # includes the keyword pages
 
 
 def spec_live_inputs(changed):
@@ -180,14 +165,14 @@ def spec_footprints():
 
 
 def spec_live_scope(changed):
-    """⏱ A1 (2026-11-25, gate_time_review): the rules modules spec-live must re-run for `changed`, or None = all.
+    """The rules modules spec-live must re-run for `changed`, or None = all.
 
     A page's live result depends on the ROMs, the spec tools, its rules module and what that imports, the run files
     it READS (spec_live.evaluate records every scratchpad/*.out it opens -- exact, not a guess from a regex) and the
     page itself. So: a module is selected when its footprint meets the changed spec-live inputs. Every changed input
     must be claimed by SOME footprint, else None: an input nobody claims could be read by anybody (tools/spec_*.py
     are never claimed, so a spec tool change runs every page). A ROM change is None too -- every zerobas reading moves.
-    Errs toward MORE pages, never fewer: the only way to drop a page is for its footprint to miss the change."""
+    Errs toward more pages, never fewer: a page is dropped only when its footprint misses the change."""
     if any(f.startswith(ROM_TREES) or f in GENERATED for f in changed):
         return None
     inputs = set(spec_live_inputs(changed))
@@ -207,12 +192,11 @@ def changed_files():
     return sorted({l for l in git("diff", "--name-only", BASE).splitlines() if l})
 
 
-# 🧩 2026-12-05 (Joost approved): a Makefile diff that only changes WHICH FILES a ROM part list names (DISK_PARTS /
-# SUB_PARTS) is a ROM change -- the build reads other sources -- not a change of the gate harness. The carve e4f566bf
-# (sub/loadwalk.asm in, basic/tokpay-body.inc out) went FULL on it. Both Makefile versions are compared with every
+# A Makefile diff that only changes which files a ROM part list names (DISK_PARTS / SUB_PARTS) is a ROM change --
+# the build reads other sources -- not a change of the gate harness. Both Makefile versions are compared with every
 # `<X>_PARTS :=` assignment (continuations joined) cut out: equal rest -> list-only, and the files whose membership
 # changed stand in for "Makefile" in the plan, as ROM files. Any other difference (a rule, a recipe, a variable)
-# keeps "Makefile" -- FULL, as before.
+# keeps "Makefile", so the plan is FULL.
 PARTS_VAR = re.compile(r"^([A-Z0-9_]+_PARTS)\s*:?=(.*)$")
 
 
@@ -293,11 +277,10 @@ def suite_files(targets):
     """-> (target -> every file its recipe runs, imports included,
            target -> ONLY the scripts its recipe names).
 
-    🔴 TWO SETS, BECAUSE THEY ANSWER TWO QUESTIONS. A changed FILE is matched
-    against the whole import closure; a changed KEYWORD only against the suite's
-    OWN scripts. The first cut matched keywords over the closure, and 81 of 90
-    suites "mentioned WIDTH" -- through omsx_repl.py's comments, which every
-    suite imports -- so a WIDTH fix scoped to nearly the whole battery."""
+    Two sets, because they answer two questions. A changed file is matched against
+    the whole import closure; a changed keyword only against the suite's own scripts,
+    since a keyword named in a shared library's comments (omsx_repl.py, which every
+    suite imports) would select nearly the whole battery."""
     out, own = {}, {}
     for t in targets:
         recipe = run_gates._make_n(t) or ""
@@ -345,10 +328,9 @@ def changed_handlers(path, text=None, hunks=None):
     return kws
 
 
-# 🔧 D-PICKPLAY (2026-11-06): a SUB-ROM TENANT has no `ex_<name>:` of its own, so a
-# change inside one (sub/playparse.asm, sub/fp_sin.asm) planned the canary only --
-# twice, and math-acceptance went red the next day unseen. The keyword is reached
-# through the tenant's INDEX: the file defines a label that an index table jumps to
+# A sub-ROM tenant has no `ex_<name>:` of its own, so a change inside one
+# (sub/playparse.asm, sub/fp_sin.asm) would plan the canary only. The keyword is
+# reached through the tenant's index: the file defines a label that an index table jumps to
 # (`jp play_parse_tenant ; index 14 (SUBROM_IDX_PLAY_PARSE)`), and main uses that
 # index either inside a handler (walk up to its `ex_<name>:`) or in a token
 # dispatch row (`db SIN_TOKEN, (... SUBROM_IDX_SIN) & $FF`).
@@ -447,11 +429,10 @@ def base_values(name):
 
 def layout_moves(diff=None, value_of=None, base_of=None):
     """Names whose `equ` line was ADDED or CHANGED in this diff and whose value is
-    a RAM address ($8000+) -- a RAM layout move, which runs FULL (Joost
-    2026-10-13). A comment-only edit, a constant (`GFX_DFCAP equ 8`) and a removed
-    cell are not moves; nor is an ADDED name the base already defines, in a ROM tree,
-    with the same number -- an alias in another tree (D-GATEALIAS, 2026-12-04: the
-    disk ROM's CNSDFG / CURLIN, basic/sysvars.inc's for months). `diff` / `value_of` /
+    a RAM address ($8000+) -- a RAM layout move, which runs FULL. A comment-only
+    edit, a constant (`GFX_DFCAP equ 8`) and a removed cell are not moves; nor is an
+    ADDED name the base already defines, in a ROM tree, with the same number -- an
+    alias in another tree (the disk ROM's CNSDFG / CURLIN). `diff` / `value_of` /
     `base_of` are injectable for the selftest."""
     if diff is None:
         diff = git("diff", "-U0", BASE, "--", *ROM_TREES)
@@ -475,10 +456,9 @@ def layout_moves(diff=None, value_of=None, base_of=None):
     return [n for n in cand if (value_of(n) or 0) >= 0x8000]
 
 
-# D-ISRPLAN (Joost, 2026-11-20: "yes, make interrupt-path patches plan FULL"): a C-BIOS
-# patch that touches the interrupt path -- the handler (keyint / int_end), its hooks
-# (H.KEYI / H.TIMI) or the key scan's counter -- runs under EVERY suite. D-TRGFLGISR
-# part 2 planned SCOPED ("canary only") and a PLAY race it tipped reached main.
+# A C-BIOS patch that touches the interrupt path -- the handler (keyint / int_end), its
+# hooks (H.KEYI / H.TIMI) or the key scan's counter -- runs under every suite, so it
+# plans FULL.
 INTERRUPT_PATH = re.compile(r"keyint|int_end|H_TIMI|H_KEYI|KEY_SCAN|SCNCNT")
 
 
@@ -487,9 +467,8 @@ def plan(changed, suites, handlers_of, read=None, own=None,
     """-> (mode, reasons, emulator suites, excluded-five suites).
 
     Pure: `suites` is target->files, `handlers_of(path)` the keyword set or None,
-    `own` the
-    suites' own scripts for the keyword match (default: `suites`), `layout` the
-    RAM-address moves (layout_moves())."""
+    `own` the suites' own scripts for the keyword match (default: `suites`),
+    `layout` the RAM-address moves (layout_moves())."""
     own = suites if own is None else own
     reasons, pick = [], set()
     disk_moved = any(f.startswith("disk/") for f in changed if f in GENERATED)
@@ -513,9 +492,9 @@ def plan(changed, suites, handlers_of, read=None, own=None,
         if f.endswith(".asm"):
             h = handlers_of(f)
             if h is None and f.startswith("sub/"):
-                h = tenant_keywords(f, read)     # D-PICKPLAY: through the tenant index
+                h = tenant_keywords(f, read)     # through the tenant index
             if h is None:
-                unknown.append(f)        # ⏱ SCOPED with the canary since 2026-10-13
+                unknown.append(f)        # SCOPED with the canary
             else:
                 kws |= h
         else:
@@ -534,7 +513,7 @@ def plan(changed, suites, handlers_of, read=None, own=None,
             pick.add(t)
         if kws and any(mentions(own.get(t, ()), k, read) for k in kws):
             pick.add(t)
-        for f in data:   # D-PLANDATA
+        for f in data:
             if any(f.startswith(d) and r in own.get(t, ()) for d, r in LADDERS):
                 pick.add(t)
             elif any(f in (read(g) if read else _text(g)) for g in files):
@@ -590,7 +569,7 @@ def selftest():
                                              "probes/bios/spec/xbcon_rules.py", "scratchpad/XBCON1_run1.out",
                                              "tools/spec_rules.py", "tools/spec_live.py",
                                              "docs/keywords/RND.md", "probes/basic/spec/krnd.py")))
-    # ⏱ A1: spec-live's scope. The NEGATIVES are the safety: an input nobody claims, and a ROM change, run ALL.
+    # spec-live's scope. The negatives are the safety: an input nobody claims, and a ROM change, run all.
     sc = spec_live_scope(["docs/bios/CHPUT.md"])
     arm("P-SLSCOPE a page change re-runs that page's module only",
         sc == ["probes/bios/spec/chput_rules.py"])
@@ -666,7 +645,7 @@ def selftest():
     m, r, e, x = plan(["probes/basic/basic_probe_math.py"], files, h_width, read=rd)
     arm("P6 a probe change selects ITS suite and not an unrelated one",
         m == "SCOPED" and e == ["math-acceptance"])
-    # D-PLANDATA: a program a suite runs is an input
+    # a program a suite runs is an input
     fl = dict(files, **{"programs-acceptance": {"probes/programs/run_programs.py"},
                         "catcopy-acceptance": {"probes/basic/basic_probe_catcopy.py",
                                                "probes/programs/run_programs.py"}})
@@ -678,7 +657,7 @@ def selftest():
     arm("P16 a new ladder program -> SCOPED with programs-acceptance only (the "
         "catcopy probe IMPORTS the runner but does not run the ladder)",
         m == "SCOPED" and e == ["programs-acceptance"])
-    # D-PICKPLAY: a sub-ROM tenant file reaches its keyword through the index
+    # a sub-ROM tenant file reaches its keyword through the index
     arm("P18 sub/playparse.asm -> PLAY (index row + ex_play's use of the index)",
         tenant_keywords("sub/playparse.asm") == {"PLAY"})
     arm("P18b sub/fp_sin.asm -> SIN among the math words (one hop through "
@@ -766,7 +745,7 @@ def main(argv):
     for r in reasons:
         print(f"  why: {r}")
     if mode == "STATIC":
-        # D-GATEKNIFESKIP (2): the raw change list, NOT the citation-dropped one -- gate_wt's proof drops nothing
+        # the raw change list, not the filtered one -- gate_wt's proof drops nothing
         raw = changed_files()
 
         def _read(p):
@@ -779,7 +758,7 @@ def main(argv):
         else:
             print(f"  DOCS tier not available: {bad[0][0]} ({bad[0][1]})"
                   + (f" and {len(bad) - 1} more" if len(bad) > 1 else ""))
-    # ⏱ (Joost 2026-10-31) kwtime / kwram left every battery: say when they are due.
+    # kwtime / kwram are in no battery: say when they are due.
     import time
     ages = []
     for p in ("kwtime.json", "kwram.json"):
@@ -811,9 +790,9 @@ def main(argv):
         print("  REFUSED to run: the plan is FULL, and FULL runs only when Joost asks "
               "(tools/gate_wt.py --tier full). Otherwise gate with a tier you name.")
         return 3
-    # ⚠️ LIST LITERALS, NOT A `cmd` VARIABLE: `preflight-check` cannot prove a
-    # variable argv is not an openMSX launch, and caught this file's first cut.
-    # ⏱ A1 (2026-11-25): below FULL, spec-live runs only the pages a change can move (spec_live_scope); FULL runs all
+    # Argv is a list literal, not a `cmd` variable: `preflight-check` cannot prove a
+    # variable argv is not an openMSX launch.
+    # Below FULL, spec-live runs only the pages a change can move (spec_live_scope); FULL runs all.
     scope = None if mode == "FULL" else spec_live_scope(changed)
     env = dict(os.environ)
     noslive = []
@@ -839,17 +818,14 @@ def main(argv):
         rc = subprocess.run(["python3", "tools/run_gates.py", "--full", "--skip-proven",
                              "--exclude", skip, "--keep", keep], cwd=ROOT, env=env).returncode
     for t in x5:
-        _t0 = time.time()       # ⏱ W11 (2026-11-26): the excluded-five run serially after FULL -- now timed
-        # 🔴 (2026-11-26) REFS MODE HERE TOO. run_gates sets ZEROBAS_REFCACHE=refs in ITS process; these run from
-        # this one, where the default mode SERVES ZEROBAS READINGS from the store -- input-devices "passed" 50 cases
-        # in 0 s on replayed zerobas screens. A suite here must measure the ROM it gates.
+        _t0 = time.time()       # the excluded-five run serially after FULL, timed
+        # Refs mode here too: run_gates sets ZEROBAS_REFCACHE=refs in its own process, but these run
+        # from this one, where the default mode serves zerobas readings from the store (replayed screens,
+        # not a measurement). A suite here must measure the ROM it gates.
         r = subprocess.run(["make", t], cwd=ROOT, capture_output=True, text=True,
                            env=dict(os.environ, ZEROBAS_REFCACHE=os.environ.get("ZEROBAS_REFCACHE") or "refs"))
         print(f"{t} exit={r.returncode} {time.time() - _t0:.0f}s")
-        # 🔴 D-X5LOG (2026-09-30): a failing suite's output used to be DROPPED.
-        # bdos-acceptance exited 2 in a FULL run and was 12/12 green alone, and
-        # the failing run had left nothing to read -- "read the log before
-        # believing any red" had no log. Keep it whenever the exit is non-zero.
+        # Keep a failing suite's output: a red that passes alone needs a log to read.
         if r.returncode:
             log = os.path.join(probe_tmp.ROOT, "gate_flakes", f"x5-{t}.log")
             os.makedirs(os.path.dirname(log), exist_ok=True)
