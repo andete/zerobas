@@ -825,6 +825,30 @@ cc_break:       ld      hl, cc_ctlc
                 jp      $0000               ; the warm boot: COMMAND.COM's A> again, as bdos_dskio's
                                             ; Abort. (Entering the handler BREAKV names, $D76D, from
                                             ; inside the call hung after the ^C.)
+; ms_blk -- HL = the block of file A (FILTAB's list): past MAXFIL is Bad file number (52), a closed one File
+; not open (59). Clobbers DE.
+ms_blk:
+                ld      d,a
+                ld      a,(MAXFIL)
+                cp      d
+                ld      a,52
+                jp      c,hk_err_exit
+                ld      a,d
+                ld      hl,(FILTAB)
+                add     a,a
+                ld      e,a
+                ld      d,0
+                add     hl,de
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ld      a,(hl)
+                or      a
+                ret     nz
+                ld      a,59                ; File not open
+                jp      hk_err_exit
+
                 ds      $7F7C - $, $00
 ; zerobas's banner entry, outside the standard $4010-$4033 disk-ROM table (that slot, $4022,
 ; is BASENT). Main CALSLTs it (basic/interp.asm, `ld ix,$7F7C`).

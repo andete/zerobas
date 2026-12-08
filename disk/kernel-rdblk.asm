@@ -711,9 +711,9 @@ hook_tab:
                 hookrow H_NAME, hk_name
                 hookrow H_KILL, hk_kill
                 hookrow H_FILE, hk_files     ; FILES and LFILES
-                hookrow H_LSET, hk_lrset     ; one body for both; LRSET_JUST says which
-                hookrow H_RSET, hk_lrset
-                hookrow H_FIELD, hk_field
+                hookrow H_LSET, ms_lset
+                hookrow H_RSET, ms_rset
+                hookrow H_FIELD, ms_fiel
                 hookrow H_DSKO, hk_dsko
                 hookrow H_DSKI, hk_dski
                 hookrow H_COPY, hk_copy

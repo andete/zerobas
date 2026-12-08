@@ -29,10 +29,8 @@ DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its in
 ; the timer work while page 1 is not BASIC.
 
 
-; dout_live -- IX = the live channel's row. Clobbers A, DE, HL.
-dout_live:
-                ld      a, (FCH_ACTIVE)
-dout_ix:                                    ; (A = the channel: HL = IX = its row)
+; dout_ix -- A = the channel: HL = IX = its row. Clobbers A, DE.
+dout_ix:
                 call    dout_row
                 push    hl
                 pop     ix

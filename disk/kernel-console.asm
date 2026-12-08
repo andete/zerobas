@@ -12,56 +12,6 @@
 ; it emits E via CHPUT with A := E, body = conout_body.
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
 ; call-target and register observation only; the body is conout_body (tier2-m8-spec.md).
-; --- hk_lrset: LSET/RSET's body, running in the disk ROM --------------------
-; disk/docs/disk-code-home.md §2 for the hook, §3 for the body.
-; hk_lrset: LSET / RSET v$ = s$, parsed here: the parse runs in the disk ROM and calls back one
-; helper at a time, as a disk ROM reaches BASIC through CALBAS; main keeps the gate (a diskless
-; machine's ERR 5 comes before any of this) and lrset_finish, whose store dispatches a sub-ROM tenant.
-; A / HL / DE / BC and CF cross both ways; Z does not, so every test here re-derives its flag from
-; A or CF after the call-back. Each helper may raise, which is safe from a call-back (main page 1 is
-; mapped; the unwind resets SP and discards this frame), as in hk_dget's record call-backs.
-;   in   FN_RESUME = the cursor just past the LSET / RSET token
-;   out  FN_RESUME = the resume cursor; CF = 1 (claimed)
-hk_lrset:
-                ld      hl,(FN_RESUME)
-                dec     hl
-                ld      a,(hl)              ; the verb's own token: bit 0 = RSET
-                inc     hl                  ; (main asserts LSET even, RSET = LSET+1)
-                ld      (LRSET_JUST),a
-                ld      ix,req_letter
-                call    calbak              ; a target must be a name, else ERR 2
-                ld      ix,var_str_type
-                call    calbak              ; A = 1 if `$` (or DEFSTR)
-                or      a
-                jr      z,hklr_tm           ; a numeric target -> ERR 13
-                ld      ix,tgt_parse_req
-                call    calbak              ; BC = key, (TGT_ADDR); HL past it all
-                push    hl
-                ld      ix,tgt_desc
-                call    calbak              ; HL = the descriptor / element offset
-                ld      (MIDS_DEST),hl
-                pop     hl
-                ld      ix,skip_eq
-                call    calbak              ; A = the next non-space byte
-                cp      EQ_TOKEN
-                jr      nz,hklr_syn         ; no `=` -> ERR 2
-                inc     hl
-                ld      ix,req_operand
-                call    calbak              ; `LSET A$=` / `= :` -> ERR 24
-                ld      ix,str_eval
-                call    calbak              ; STRPTR -> [len][ptr]; HL advanced
-                jr      nc,hklr_tm          ; a non-string RHS -> ERR 13
-                ld      (FN_RESUME),hl
-                ld      ix,lrset_finish
-                call    calbak              ; destination, then the store
-                scf
-                ret
-hklr_tm:
-                ld      ix,type_mismatch_error
-                jr      hklr_raise          ; one `jp calbak`
-hklr_syn:
-                ld      ix,stmt_error
-hklr_raise:
 ; --- calbak: ONE inter-slot call back into main page 1 (MSX2 TH) ------------
 ; IX = the main page-1 target (an address from the generated basic-resident-abi.inc). A / HL / DE / BC
 ; pass through in both directions (measured on the references); IY is ours and IX is consumed.
@@ -146,90 +96,182 @@ fb_stmt_end:
                 ei
                 jr      hfx_page
 
-; hk_field: FIELD #f, w AS v$ [, ...]. `#` and the comma are read locally (hkp_sp is main's
-; skip_spaces); the channel expression, fch_check (5 / 59 / 52) and fch_mode_class (59 if not open;
-; CF = disk) are call-backs; the record's address comes from this ROM's own RANDOM row (dout_row +
-; rnd_rec: block+9, where FIELD has pointed descriptors). Then the item loop.
-;   in   FN_RESUME = the statement cursor, just past the FIELD token
-;   out  the statement is DONE; FN_RESUME = the resume cursor; CF = 1
-hk_field:
-                ei                          ; entered through CALLF, masked
-                ld      hl,(FN_RESUME)
-                call    hkp_sp
+; ms_fiel -- H.FIEL, the FIELD statement: FIELD [#]n, w AS v$ [, w AS v$] ... The statement's text is found
+; from SAVTXT (the hook's registers do not hold it), as in ms_dget. Each v$ becomes a string of w bytes in the
+; file's record (block+9 on); past the record length is Field overflow. The file must be open (59) in random
+; mode (61); a number past MAXFIL is Bad file number (52). Then on to the next statement (fb_stmt_end).
+; BASIC's own GETBYT, PTRGET and SYNCHR-free parsing: the published entries of the MSX2 TH.
+; Evidence: scratchpad/AE_rand_ref.out; probes/disk/foreignbasic_acceptance.py rows field, fielderr.
+ms_fiel:
+                ei
+                ld      hl,(SAVTXT)
+                call    ms_stmt             ; HL = past the statement's token
+                call    skip_sp
                 cp      '#'
-                jr      nz,hkf_ch
+                jr      nz,mfl_n
                 inc     hl
-hkf_ch:
-                ld      ix,eval
-                call    calbak              ; DE = the channel; HL advanced
-                ld      ix,fch_check
-                call    calbak              ; D!=0 -> 5, 0 -> 59, > MAXFILES -> 52
+mfl_n:
+                ld      ix,$521C            ; GETBYT: A = E = the file number
+                call    CALBAS
                 push    hl
-                ld      ix,fch_mode_class
-                call    calbak              ; A = FCH_MODES[E]; 59 if NOT OPEN;
-                pop     hl                  ; CF = a disk channel (E survives)
-                jr      nc,hkf_dev          ; LPT: / CRT: -> 5
+                call    ms_blk              ; HL = the block; raises 52 / 59
+                ld      a,(hl)
                 cp      4
-                jr      nz,hkf_bfm          ; disk, not RANDOM -> 61
-                push    hl                  ; the cursor
-                ld      a,e
-                push    af                  ; the channel
-                ld      de,FCH_RECLENS
-                call    rnd_tab             ; HL = &FCH_RECLENS[ch]
-                ld      c,(hl)
-                inc     hl
-                ld      b,(hl)              ; BC = the record length, 1..256
-                pop     af
-                push    bc
-                call    dout_ix             ; HL = IX = the channel's row
-                call    rnd_rec             ; HL = its record, block+9
-                ld      (FLD_CUROFF),hl     ; where the first field starts
-                pop     bc
-                add     hl,bc
-                ld      (FLD_END),hl        ; field_item's ERR 50 bound
-                pop     hl
-                call    hkp_sp
-                cp      ','                 ; FIELD #f , w AS v$
-                jp      nz,hklr_syn         ; ERR 2, as req_comma raised it
-                inc     hl
-hkf_next:                                   ; the item loop
-                ld      (FN_RESUME),hl      ; re-enters here: one store, not two
-hkf_item:
-                ; field_item only parses (`w AS v$`: DE = w, BC = the variable's key, TGT_ADDR, HL past
-                ; it); the descriptor, the bound and the comma are here.
-                ld      ix,field_item
-                call    calbak              ; DE = width, BC = key, HL = cursor
+                ld      a,61                ; Bad file mode
+                jp      nz,hk_err_exit
                 push    hl
-                ld      hl,(FLD_CUROFF)     ; this field's first byte
-                ld      a,e
-                ld      (RVDESC),a          ; [w]
-                ld      (RVDESC+1),hl       ; [ptr]
-                add     hl,de               ; the byte past this field
+                call    ms_rlen             ; GP_RECLEN := the record length
+                pop     hl
+                ld      de,9
+                add     hl,de
+                ld      (FLD_CUROFF),hl     ; the record: where the first field starts
+                ld      de,(GP_RECLEN)
+                add     hl,de
+                ld      (FLD_END),hl        ; the overflow bound
+                pop     hl
+mfl_item:
+                call    skip_sp
+                cp      ','
+                jp      nz,fb_stmt_end      ; the end of the list
+                inc     hl
+                ld      ix,$521C            ; GETBYT: E = the width
+                call    CALBAS
+                push    de
+                call    skip_sp
+                and     $DF
+                cp      'A'
+                jr      nz,mfl_syn
+                inc     hl
+                ld      a,(hl)
+                and     $DF
+                cp      'S'
+                jr      nz,mfl_syn
+                inc     hl
+                call    skip_sp             ; PTRGET wants the name's first letter
+                ld      ix,$5EA4            ; PTRGET: DE = the variable
+                call    CALBAS
+                ld      a,(FACTYP)
+                cp      3
+                ld      a,13                ; Type mismatch: not a string
+                jp      nz,hk_err_exit
+                pop     bc                  ; C = the width
+                push    hl
+                ld      hl,(FLD_CUROFF)
+                ld      a,c
+                ld      (de),a              ; the descriptor: the width ...
+                inc     de
+                ld      a,l
+                ld      (de),a
+                inc     de
+                ld      a,h
+                ld      (de),a              ; ... and its place in the record
+                ld      b,0
+                add     hl,bc
                 ld      (FLD_CUROFF),hl
                 ex      de,hl
                 ld      hl,(FLD_END)
                 or      a
                 sbc     hl,de               ; CF iff it runs past the record
-                ld      a,50                ; FIELD overflow, before the store
-                jr      c,hkf_raise
-                ld      ix,tgt_store_desc
-                call    calbak              ; the variable := [w][ptr] (BC = key)
+                ld      a,50                ; Field overflow
+                jp      c,hk_err_exit
                 pop     hl
-                call    hkp_sp
-                cp      ','
-                jr      nz,hkf_done
+                jr      mfl_item
+mfl_syn:
+                ld      a,2                 ; Syntax error
+                jp      hk_err_exit
+
+; ms_lset / ms_rset -- H.LSET / H.RSET: HL = the text past the token, `v$ = s$`. s$'s bytes go into v$'s
+; own bytes: from the left (LSET) or the right (RSET), the rest blanks; a longer s$ loses its right end.
+; Then on to the next statement.
+ms_rset:
+                ld      a,1
+                db      $01                 ; ld bc,nn: skips the next two bytes
+ms_lset:
+                xor     a
+                ei
+                ld      (LRSET_JUST),a
+                call    skip_sp
+                ld      ix,$5EA4            ; PTRGET: DE = the target
+                call    CALBAS
+                ld      a,(FACTYP)
+                cp      3
+                jr      nz,mls_tm
+                push    de                  ; [the target's descriptor]
+                call    skip_sp
+                cp      $EF                 ; `=`
+                jr      nz,mfl_syn
                 inc     hl
-                jr      hkf_next
-hkf_done:
-                ld      (FN_RESUME),hl      ; the end of the field list
-                scf
-                ret
-hkf_dev:
-                ld      a,5                 ; illegal function call (LPT: / CRT:)
-                jr      hkf_raise
-hkf_bfm:
-                ld      a,61                ; bad file mode
-hkf_raise:
+                ld      ix,$4C64            ; FRMEVL
+                call    CALBAS
+                ld      a,(FACTYP)
+                cp      3
+                jr      nz,mls_tm
+                ex      (sp),hl             ; [the text]; HL = the target's descriptor
+                push    hl
+                ld      ix,$67D0            ; FRESTR: HL = the source's descriptor, its temporary freed
+                call    CALBAS
+                pop     de                  ; DE = the target's descriptor
+                ld      c,(hl)              ; C = the source's length
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a                 ; HL = the source's bytes
+                ex      de,hl
+                ld      b,(hl)              ; B = the target's length
+                inc     hl
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl               ; DE = the target's bytes
+                ld      a,b
+                or      a
+                jr      z,mls_done          ; an empty target: nothing
+                ld      a,c
+                cp      b
+                jr      c,mls_short
+                ld      c,b                 ; a longer source: its first B bytes
+mls_short:
+                ld      a,(LRSET_JUST)
+                or      a
+                jr      z,mls_copy          ; LSET: the bytes first
+mls_pad:
+                ld      a,b
+                cp      c
+                jr      z,mls_copy          ; RSET: the blanks first
+                ld      a,' '
+                ld      (de),a
+                inc     de
+                dec     b
+                jr      mls_pad
+mls_copy:
+                ld      a,c
+                or      a
+                jr      z,mls_tail
+                ld      a,(hl)
+                ld      (de),a
+                inc     hl
+                inc     de
+                dec     b
+                dec     c
+                jr      mls_copy
+mls_tail:
+                ld      a,b
+                or      a
+                jr      z,mls_done
+                ld      a,' '
+                ld      (de),a
+                inc     de
+                dec     b
+                jr      mls_tail
+mls_done:
+                pop     hl                  ; the text past the statement
+                jp      fb_stmt_end
+mls_tm:
+                ld      a,13                ; Type mismatch
+                jp      hk_err_exit
+
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
 

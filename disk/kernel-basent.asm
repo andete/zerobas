@@ -494,6 +494,22 @@ mnf_ret:
 
 
 
+; ms_stmt -- HL := past the token of the statement SAVTXT points before (the `:` before it, or the end of
+; the line before, which the line's link and number follow), blanks skipped. A = the token.
+ms_stmt:
+                ld      a,(hl)
+                or      a
+                jr      nz,mst_tok
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+mst_tok:
+                inc     hl
+                call    skip_sp
+                inc     hl
+                ret
+
                 ds      $5FE5 - $, $00
                 jp      k_5FE5
 ; --- the RANDOM record writer (own code) ---

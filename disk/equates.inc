@@ -164,6 +164,7 @@ HO_RUNBUF       equ     $4173   ; MEASURED, NOT PUBLISHED: the host BASIC runs t
                                 ; (= BUF+9), reached by a JP with the stack empty
 SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
 FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
+MAXFIL          equ     $F85F   ; PUBLISHED: the highest file number (MAXFILES)
 NULBUF          equ     $F862   ; PUBLISHED: -> file #0's buffer
 PTRFIL          equ     $F864   ; PUBLISHED: -> the block of the file in use, 0 = none
 FILNAM          equ     $F866   ; PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded)

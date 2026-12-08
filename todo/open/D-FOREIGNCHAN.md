@@ -181,8 +181,10 @@
         - Measured on the way: FIELD, LSET and RSET are whole statements on the reference (H.FIEL / H.LSET /
           H.RSET fire at the statement, the handler parses it and returns past it, the return word replaced;
           [`AE_rand_ref.out`](../../scratchpad/AE_rand_ref.out)). Ours still parse through calbak: next.
-        ➡️ Next families on the same pattern: FIELD / LSET / RSET (published entries only), BAKU, BSAVE / BLOAD, RANDOM's rest (NULO 4, DGET, FIELD /
-          LSET / RSET without calbak), MERGE; then main's side.
+      ✅ **FIELD / LSET / RSET CONVERTED (2026-12-08):** whole statements on published entries only (GETBYT,
+        PTRGET, FRMEVL, FRESTR), FIELD's text from SAVTXT, the exit through the statement end; calbak no longer
+        reached from them. Rows field and fielderr agree; 35 of 35.
+        ➡️ Next: BAKU, BSAVE / BLOAD, MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK

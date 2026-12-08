@@ -105,6 +105,11 @@ ROWS = [
                 'PUT #1:PRINT LOC(1);LOF(1):CLOSE:OPEN"R.DAT"AS 1:PRINT LOF(1):CLOSE'], "12"),
     ("randerr", ['OPEN"R.DAT"AS 1 LEN=4:PUT 1,2:GET 1,9', 'PUT 1,0', 'CLOSE:OPEN"R.DAT"AS 1 LEN=0',
                  'OPEN"R.DAT"AS 1 LEN=257', 'OPEN"R.DAT"AS 1 LEN 4'], "Input past end"),
+    ("field", ['OPEN"F.DAT"AS 1 LEN=6:FIELD 1,2 AS A$,4 AS B$:LSET A$="X":RSET B$="YZ":PUT 1,2:LSET A$="LONG"',
+               'RSET B$="":PUT 1,1:GET 1,2:PRINT "[";A$;"|";B$;"]":GET #1,1:PRINT "[";A$;"|";B$;"]";LEN(B$):CLOSE'],
+     "[X |  YZ]"),
+    ("fielderr", ['OPEN"F.DAT"AS 1 LEN=4:FIELD 1,3 AS A$,2 AS B$', 'FIELD #1,2 AS C', 'CLOSE:FIELD 1,2 AS A$',
+                  'OPEN"HI.TXT"FOR INPUT AS 1:FIELD 1,2 AS A$', 'CLOSE:A$="AB":LSET A$="Q":PRINT A$'], "FIELD overflow"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]
