@@ -107,6 +107,11 @@
         still named disk/kernel.asm for bodies that now live in kernel-date, kernel-console, kernel-dskfmt,
         kernel-basent and pageenv; corrected. A dropped §5.2 clause left the cpmver header without its citation
         and the audit refused it; put back. Next: disk/equates.inc and basic/kwtable.inc (tools read both).
+      📝 disk/equates.inc 753 -> 649, basic/kwtable.inc 677 -> 418 (2026-12-08); every ROM byte-identical, the
+        tools/ram_map.py readout identical but for line numbers, kwidx-check, hook-equate check and audit green;
+        docs/ram-map.md regenerated (comment text only). The drafter renamed disk-tree headers, which the audit
+        keys by exact text; restored. Residual: disk/fat.asm still says the engine loads its base from
+        (DBUF_PTR)/(MBUF_PTR), names that no longer exist (FAT_DBUF / FAT_MBUF are equates now).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

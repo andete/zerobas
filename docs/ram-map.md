@@ -112,35 +112,35 @@ second one is the question a per-component map cannot answer.
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
-| `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 (D-BUFINCTL, AE_prnflag.out; M27) |  |
-| `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) (was $F1C5; a fixed-area byte nothing else writes -- MSX-DOS session watched) BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears… |  |
-| `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE; M19) |  |
-| `$F23F` | 2 B | `disk` | `DBUF_TAG` | D-COPYSLOW 2.4b-2 S1: the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
+| `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
+| `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
+| `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |
+| `$F23F` | 2 B | `disk` | `DBUF_TAG` | the logical sector SECTOR_BUF holds, set only by SEQREAD's |  |
 | `$F242` | 1 B | `disk` | `W50A9_WRKB` | the one work-area cell $50A9 clears (semantic: black-box) (1 B) |  |
 | `$F247` | 1 B | `disk` | `CURDRV_CELL` | current-drive index ($00=A:); read by $50C4 (M18) (1 B) |  |
 | `$F24E` |  | `disk` | `RES_STUBS` | no-op segment-hook stub table base (§8.29) |  |
 | `$F2B8` | 1 B | `disk` | `FAT_SECPERCLUS/RES_STUBS_END` | one past the last stub ($F2B7); $F2B8+ = kernel data (§8.61) |  |
 | `$F2B9` | 2 B | `disk` | `FAT_FATSTART` | first FAT sector (= reserved sectors) (word) |  |
 | `$F2BB` | 2 B | `disk` | `FAT_FIRSTROOT` | first root-directory sector (word) |  |
-| `$F2BD` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word; D-WCACHE W1 -- |  |
+| `$F2BD` | 2 B | `disk` | `FAT_TOTCLUS` | total clusters + 2, from fat_mount (word) |  |
 | `$F2BF` | 2 B | `disk` | `FAT_FIRSTDATA` | first data sector (word) |  |
 | `$F2C1` | 1 B | `disk` | `FAT_NUMFATS` | number of FAT copies (byte; from BPB +16) (1 B) |  |
 | `$F2C2` | 2 B | `disk` | `FAT_SECPERFAT` | sectors per FAT copy (word; from BPB +22) |  |
 | `$F2C4` | 4 B | `disk` | `COPY_STAMP/WRBLK_REC` | $F2C4..$F2C7 (WRBLK_REC..WRBLK_RECSEC, asserted in disk.asm): Disk BASIC COPY's SOURCE time/date (+22..25), carried to the |  |
-| `$F2C7` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (D-WRBLKSEEK; its old record-in-sector use died with D-WRBLKRS) (1 B) |  |
-| `$F2C8` | 2 B | `disk` | `DPSAVE_SP/WRBLK_RS` | hk_dpsave's SP, so sv_load_error ABORTS the SAVE (D-DISKFULL). |  |
+| `$F2C7` | 1 B | `disk` | `WRBLK_RECSEC` | wrblk_seek's sector-in-cluster (1 B) |  |
+| `$F2C8` | 2 B | `disk` | `DPSAVE_SP/WRBLK_RS` | resolved record size (FCB+14..15, 0 -> 128) (word) |  |
 | `$F2CA` | 1 B | `disk` | `WRBLK_CURVALID` | byte: 0 = iterator not yet positioned this call (1 B) |  |
 | `$F2CB` | 2 B | `disk` | `WRBLK_CURSEC` | word: sector-in-file the iterator currently sits |  |
 | `$F2CD` | 2 B | `disk` | `BDOS_WRCLUS/FWR_CLUS/RDBLK_RECSIZE` | chain-tail cluster currently being filled (word) |  |
 | `$F2CF` | 2 B | `disk` | `BDOS_WRFIRST/FWR_FIRST/RDBLK_CNT` | file's first cluster, 0 until first allocated (word) |  |
 | `$F2D1` | 3 B | `disk` | `BDOS_WRSECIDX/FWR_SECIDX/RDBLK_RRSTART` | k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered) |  |
-| `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already (D-SEQMIX) |  |
+| `$F2D2` | 2 B | `disk` | `BDOS_WRBUFLEN/FWR_BUFLEN` | bytes of the current sector in SECTOR_BUF (word, 0..512); a SEQWRITE file's are on disk already |  |
 | `$F2D4` | 4 B | `disk` | `BDOS_WRBYTES/FWR_BYTES/RDBLK_BUFPOS` | total bytes written so far = final file size, $F2D4..$F2D7 |  |
 | `$F2D6` | 2 B | `disk` | `RDBLK_REQ` | records requested (HL on entry) (word) |  |
 | `$F2D8` | 2 B | `disk` | `BDOS_DIRSEC/FWR_DIRSEC/RDBLK_DONE` | logical sector holding the open file's dir entry (word) |  |
 | `$F2DA` | 2 B | `disk` | `BDOS_DIROFF/FWR_DIROFF/RDBLK_DST` | byte offset of that dir entry within its sector (word) |  |
-| `$F2DC` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; HL is pinned-preserved |  |
-| `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | D-WRBLKRS: BYTES still to write this call (word, counts down to 0) |  |
+| `$F2DC` | 2 B | `disk` | `WRBLK_REQ` | the ORIGINAL requested count (word; WRBLK returns HL = requested, |  |
+| `$F2DE` | 2 B | `disk` | `WRBLK_CNT` | BYTES still to write this call (word, counts down to 0) |  |
 | `$F2E0` | 2 B | `disk` | `WRBLK_PREVCLUS` | cluster before the current step's advance/allocate (word); |  |
 | `$F2E2` | 2 B | `disk` | `WRBLK_KEEPCNT` | shrink path: clusters-to-keep walk countdown (word) |  |
 | `$F2E4` | 2 B | `disk` | `WRBLK_NEXTCLUS` | shrink path: next cluster to free, saved across the |  |
@@ -155,11 +155,11 @@ second one is the question a per-component map cannot answer.
 | `$F2FA` | 1 B | `disk` | `BOOT_SV_SEC` | saved slot secondary ($FFFF) live value (1 B) |  |
 | `$F2FB` | 2 B | `disk` | `BDOS_DTA` | current DTA pointer (word; default DTA_DEFAULT) |  |
 | `$F2FD` | 1 B | `disk` | `BDOS_RECIDX` | the next record within SECTOR_BUF, 0..4 (1 B) |  |
-| `$F2FE` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word; M19) |  |
+| `$F2FE` | 2 B | `disk` | `BDOS_SRCHIDX` | runtime dir-search cursor (word) |  |
 | `$F300` | 2 B | `disk` | `FAT_CURCLUS` | current cluster in the open file's chain (word) |  |
 | `$F302` | 1 B | `disk` | `FAT_CLUSSEC` | sector index within current cluster (byte) |  |
 | `$F309` | 4 B | `disk` | `BDOS_BYTESLEFT` | bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's |  |
-| `$F313` | 1 B | `disk` | `DSK_MEDIA` | D-SIDES: the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
+| `$F313` | 1 B | `disk` | `DSK_MEDIA` | the media ID DSKIO seats sectors by (bit 0 two sides, bit 1 8 a track) (1 B) |  |
 | `$F314` | 1 B | `disk` | `FDC_IFF` | saved caller IFF2 across a sector op (1 = was EI) (1 B) |  |
 | `$F315` | 1 B | `disk` | `FDC_CNT` | remaining sector count (1 B) |  |
 | `$F316` | 2 B | `disk` | `FDC_LSEC` | current logical sector (word) |  |
@@ -169,20 +169,20 @@ second one is the question a per-component map cannot answer.
 | `$F31B` | 2 B | `disk` | `DSK_STAMP` | (2) |  |
 | `$F31D` | 2 B | `disk` | `FAT_FIRSTCLUS` | first cluster of the found file (word) |  |
 | `$F31F` | 4 B | `disk` | `FAT_FILESIZE` | file size in bytes (4-byte LE) |  |
-| `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address (D-DISKVE) |  |
-| `$F331` | 5 B | `disk` | `F37D_DOOR` | D-COPYSLOW 2.1: the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
-| `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot; D-DOSDATE) (2 B) |  |
-| `$F33D` | 2 B | `disk` | `BASENT_REQ` | D-DOSBASIC: 'B','A' while BASENT restarts BASIC from MSX-DOS, 'B','D' (D-BOOTDATE) from a boot loader's fallback -- disk INIT then keeps the DOS date… |  |
-| `$F33F` | 1 B | `disk` | `DSK_CURDRV` | D-DSKIB: the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B) |  |
+| `$F323` | 2 B | `disk` | `DISKVE` | word -> a cell holding the disk-error handler's address |  |
+| `$F331` | 5 B | `disk` | `F37D_DOOR` | the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B) |  |
+| `$F33B` | 2 B | `disk` | `DATE_DAYS` | the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot) (2 B) |  |
+| `$F33D` | 2 B | `disk` | `BASENT_REQ` | 'B','A' while BASENT restarts BASIC from MSX-DOS, 'B','D' from a boot loader's fallback: disk INIT then keeps the DOS date and skips the DOS boot; 'B… |  |
+| `$F33F` | 1 B | `disk` | `DSK_CURDRV` | the logical drive the one physical drive holds now -- 0 A:, 1 B: (1 B) |  |
 | `$F340` | 1 B | `disk` | `DOS_F340` | disk work-area flag the kernel reads at init (§8.33); $00 = ok (1 B) |  |
 | `$F341` | 4 B | `disk` | `RAMAD0` | RAM-slot id per page ($F341-$F344), MSX2 TH work area |  |
-| `$F346` | 1 B | `disk` | `DOS_F346` | disk work area: MSX-DOS has been booted -- CALL SYSTEM's gate (D-F346) (1 B) |  |
+| `$F346` | 1 B | `disk` | `DOS_F346` | disk work area: MSX-DOS has been booted -- CALL SYSTEM's gate (1 B) |  |
 | `$F347` | 1 B | `disk` | `DRVCNT` | DRVTBL-1: logical-drive count ($02); read by $50D5 (M17) (1 B) |  |
-| `$F348` | 16 B | `disk` | `DRVTBL/HOOK_SLOT` | our slot byte = DRVTBL+0 itself (was $F1C8; INIT copied it there) (1) |  |
-| `$F34B` | 2 B | `disk` | `CLAIM_D` | $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (was $F1C6) (2 B) |  |
+| `$F348` | 16 B | `disk` | `DRVTBL/HOOK_SLOT` | our slot byte = DRVTBL+0 itself (INIT copies it there) (1) |  |
+| `$F34B` | 2 B | `disk` | `CLAIM_D` | $4030's work-area value, GETWRK_AREA - N = DRVTBL+3 itself (2 B) |  |
 | `$F351` | 2 B | `basic` | `DSKBUF_PTR` | DISK-ONLY: word -> the DSKI$/DSKO$ sector buffer (2) |  |
 | `$F351` | 2 B | `disk` | `DSKBUF_PTR` | word -> the DSKI$/DSKO$ sector buffer; the disk ROM writes it |  |
-| `$F355` | 2 B | `disk` | `DPBLIST` | (2 B) the published DPB-pointer list's drive-A word (D-CLAIM473: the CF-3300 has |  |
+| `$F355` | 2 B | `disk` | `DPBLIST` | (2 B) the published DPB-pointer list's drive-A word (the CF-3300 has |  |
 | `$F359` |  | `disk` | `W50A9_RET_HL` | HL on return: disk work-area pointer (DRVTBL+$11 region) |  |
 | `$F365` |  | `disk` | `F365_STUB` | fixed disk-work-area slot-read stub (IN A,($A8);RET; M15 §7.1) |  |
 | `$F368` | 21 B | `disk` | `WA_JMPTAB` | disk-work-area resident jump table ($F368-$F37C, 7 slots) |  |
@@ -243,7 +243,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F3F6` | 1 B | `disk` | `BD_SCNCNT` | MSX work area: SCNCNT, the key-scan countdown (1 B) |  |
 | `$F3F8` | 2 B | `basic` | `PUTPNT` | the key buffer's put pointer (2) |  |
 | `$F3FA` | 2 B | `basic` | `GETPNT` | the key buffer's get pointer (2) |  |
-| `$F3FA` | 2 B | `disk` | `KEY_GETPNT` | MSX work area GETPNT: the key buffer's get pointer (word) -- D-CTLOUTPUT reads the |  |
+| `$F3FA` | 2 B | `disk` | `KEY_GETPNT` | MSX work area GETPNT: the key buffer's get pointer (word); co_ctl reads the |  |
 | `$F3FC` | 2 B | `basic` | `CS120_LOW` | 1200-baud reference low-signal length word |  |
 | `$F401` | 2 B | `basic` | `CS240_LOW` | 2400-baud reference low-signal length word |  |
 | `$F406` | 2 B | `basic` | `ACT_LOW` | active low-signal length word (the live baud) |  |
@@ -364,7 +364,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F698` | 3 B | `basic` | `RVDESC/TEMPBASE` | $F698: high boundary (the pool's exclusive top) |  |
 | `$F698` | 3 B | `disk` | `RVDESC` | [len:1][ptr:2] scratch descriptor (3 B) |  |
 | `$F69B` | 2 B | `basic` | `FRETOP` | heap low boundary; heap occupies (2 B) |  |
-| `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it (D-DSKFMT) |  |
+| `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it |  |
 | `$F69D` | 1 B | `basic` | `BL_STAT` | 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load |  |
 | `$F69F` | 2 B | `basic` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
 | `$F69F` | 2 B | `disk` | `BL_OFS` | 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8 |  |
@@ -394,7 +394,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6C2` | 2 B | `basic` | `VARTAB` | published: variable-table base = (PRGEND)+2 (2 B) |  |
 | `$F6C4` | 2 B | `basic` | `ARYTAB` | published: scalar-region end == array base (2 B) |  |
 | `$F6C6` | 2 B | `basic` | `STREND` | published: array-region end = ARYEND (2 B) |  |
-| `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here (D-DSKFMT) |  |
+| `$F6C6` |  | `disk` | `STREND` | PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here |  |
 | `$F6C8` | 2 B | `basic` | `DATAPTR` | next unread DATA item (ASCII) in the program (2) |  |
 | `$F6CA` | 26 B | `basic` | `DEFTBL` | per-letter default-type map, A..Z (26) -- |  |
 | `$F6E4` | 2 B | `basic` | `FNSP` | newest FN frame's address, 0 = no FN call live (2) |  |
@@ -636,7 +636,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC17` | 1 B | `basic` | `DISKOP_A` | tenant -> main: the primitive's real A output (LIMPNT, idle), |  |
 | `$FC18` | 2 B | `basic` | `GFX_SPATN` | PUT SPRITE's pattern number (2) |  |
 | `$FC4A` | 2 B | `basic` | `HIMEM` | highest RAM address BASIC may use (2 bytes) |  |
-| `$FC4A` |  | `disk` | `HIMEM` | the published BASIC ceiling (MSX2 Technical Handbook, |  |
+| `$FC4A` |  | `disk` | `HIMEM` | the published BASIC ceiling (MSX2 Technical Handbook work area); lowered at init |  |
 | `$FC4C` | 54 B | `basic` | `ZTRAP` | 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry = |  |
 | `$FC82` | 2 B | `basic` | `ZINTVAL` | 2 B: INTERVAL reload period in frames (0 = disarmed) |  |
 | `$FC84` | 2 B | `basic` | `ZINTCNT` | 2 B: INTERVAL live down-counter (frames to next fire) |  |
@@ -658,7 +658,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FC9A` | 1 B | `disk` | `DISKOP_ERR` | tenant -> main: ERR code of the last DSKIO failure, 0 = none (1) |  |
 | `$FC9B` | 1 B | `basic` | `INTFLG` | STOP / CTRL-STOP latch (1) |  |
 | `$FC9E` |  | `basic` | `JIFFY` | MSX software clock, bumped by the timer ISR (MSX2 TH work area) |  |
-| `$FC9E` |  | `disk` | `JIFFY` | MSX software clock, bumped by the timer ISR (MSX2 TH work area; D-DSKCHG) |  |
+| `$FC9E` |  | `disk` | `JIFFY` | MSX software clock, bumped by the timer ISR (MSX2 TH work area) |  |
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
@@ -691,19 +691,19 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
 | `$FD9F` | 5 B | `basic` | `H_TIMI` | timer-interrupt hook, 5-byte inter-slot call area |  |
 | `$FDEF` |  | `basic` | `H_DSKO` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
-| `$FDEF` |  | `disk` | `HOOK_LO/H_DSKO` | DSKO$ (D-DSKIO) -- 🔴 WAS $FDF4 (D-DSKOHOOK |  |
+| `$FDEF` |  | `disk` | `HOOK_LO/H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
 | `$FDF4` |  | `basic` | `H_SYST` | CALL SYSTEM handler: see disk/equates.inc |  |
 | `$FDF4` |  | `disk` | `H_SYST` |  |  |
 | `$FDF9` |  | `basic` | `H_NAME` | NAME handler |  |
-| `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs, D-CHANHOOK) |  |
+| `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs) |  |
 | `$FDFE` |  | `basic` | `H_KILL` | KILL handler |  |
 | `$FDFE` |  | `disk` | `H_KILL` | KILL |  |
 | `$FE08` |  | `basic` | `H_COPY` | COPY handler (the standard slot) |  |
-| `$FE08` |  | `disk` | `H_COPY` | COPY (D-COPY) |  |
+| `$FE08` |  | `disk` | `H_COPY` | COPY |  |
 | `$FE12` |  | `basic` | `H_DSKF` | DSKF handler |  |
 | `$FE12` |  | `disk` | `H_DSKF` | DSKF |  |
 | `$FE17` |  | `basic` | `H_DSKI` | DSKI$ handler |  |
-| `$FE17` |  | `disk` | `H_DSKI` | DSKI$ (D-DSKIO) |  |
+| `$FE17` |  | `disk` | `H_DSKI` | DSKI$ |  |
 | `$FE21` |  | `basic` | `H_LSET` | LSET handler |  |
 | `$FE21` |  | `disk` | `H_LSET` | LSET |  |
 | `$FE26` |  | `basic` | `H_RSET` | RSET handler |  |
@@ -711,7 +711,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE2B` |  | `basic` | `H_FIELD` | FIELD handler |  |
 | `$FE2B` |  | `disk` | `H_FIELD` | FIELD |  |
 | `$FE30` |  | `basic` | `H_MKI` | MKI$ handler (disk/kernel-date.asm hk_mki) |  |
-| `$FE30` |  | `disk` | `H_MKI` | MKI$ -- the first verb routed this way (D-MKHOOK) |  |
+| `$FE30` |  | `disk` | `H_MKI` | MKI$ |  |
 | `$FE35` |  | `basic` | `H_MKS` | MKS$ handler |  |
 | `$FE35` |  | `disk` | `H_MKS` | MKS$ |  |
 | `$FE3A` |  | `basic` | `H_MKD` | MKD$ handler |  |
@@ -725,27 +725,27 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE5D` |  | `basic` | `H_FOPEN` |  |  |
 | `$FE5D` |  | `disk` | `H_FOPEN` |  |  |
 | `$FE62` |  | `basic` | `H_CHCLOSE` | CLOSE of an OUTPUT channel / SAVE ,A's end (disk.rom hk_chclose) |  |
-| `$FE62` |  | `disk` | `H_CHCLOSE` | S10.B: CLOSE of an OUTPUT channel |  |
+| `$FE62` |  | `disk` | `H_CHCLOSE` | CLOSE of an OUTPUT channel |  |
 | `$FE7B` |  | `basic` | `H_FILE` |  |  |
 | `$FE7B` |  | `disk` | `H_FILE` |  |  |
 | `$FE80` |  | `basic` | `H_DGET` | GET / PUT handler |  |
-| `$FE80` |  | `disk` | `H_DGET` | S10.D: GET / PUT (hk_dget) -- A = 0 GET / 1 PUT, |  |
+| `$FE80` |  | `disk` | `H_DGET` | GET / PUT (hk_dget) -- A = 0 GET / 1 PUT, |  |
 | `$FE85` |  | `basic` | `H_CHOUT` |  |  |
-| `$FE85` |  | `disk` | `H_CHOUT` | S10.B: one byte out of an OUTPUT channel (A) |  |
+| `$FE85` |  | `disk` | `H_CHOUT` | one byte out of an OUTPUT channel (A) |  |
 | `$FE8A` |  | `basic` | `H_CHIN` | an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin) |  |
-| `$FE8A` |  | `disk` | `H_CHIN` | S10.C: an INPUT channel's byte / EOF / numeric item; S10.E: LOF / LOC |  |
+| `$FE8A` |  | `disk` | `H_CHIN` | an INPUT channel's byte / EOF / numeric item; LOF / LOC |  |
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |
 | `$FECB` |  | `disk` | `H_RUNC` | BASIC clears its program state (NEW / a typed line / RUN / the cold start): |  |
 | `$FEDA` |  | `basic` | `H_STKE` | BASIC reset its stack (MSX2 TH hook list) |  |
 | `$FEE4` |  | `basic` | `H_OUTD` | published hook OUTDO calls first (MSX2 TH hook table) |  |
 | `$FEFD` |  | `basic` | `H_ERRP` | error-print hook |  |
-| `$FEFD` |  | `disk` | `H_ERRP` | error-print hook (D-DISKERR): this ROM prints ERR 60..71 |  |
+| `$FEFD` |  | `disk` | `H_ERRP` | error-print hook: this ROM prints ERR 60..71 |  |
 | `$FF07` |  | `basic` | `H_READ` | prompt printed ("Ok" / ZB) |  |
 | `$FF0C` |  | `basic` | `H_MAIN` | about to read a line at command level |  |
 | `$FF48` |  | `basic` | `H_CHRG` | published hook CHRGTR calls first (MSX2 TH hook table) |  |
 | `$FFA7` |  | `disk` | `HPHYD` | PHYDIO hook (5 RAM bytes, default C9) |  |
 | `$FFAC` |  | `basic` | `H_FORM` | CALL FORMAT handler |  |
-| `$FFAC` |  | `disk` | `H_FORM` | CALL FORMAT (D-FMTHOOK): H.FORM, MSX2 TH hook table; |  |
+| `$FFAC` |  | `disk` | `H_FORM` | CALL FORMAT: H.FORM, MSX2 TH hook table; |  |
 | `$FFB1` |  | `basic` | `H_ERRO` | PUBLISHED error hook: called on EVERY |  |
 | `$FFF9` |  | `basic` | `LINENO_CEIL` |  |  |
 
