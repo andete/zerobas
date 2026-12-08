@@ -13,64 +13,48 @@
 ; and the shared arithmetic and clamp helpers. The resident halves in basic/
 ; evaluate the arguments and call in through subrom_call.
 ;
-; WHY PAGE 0. This island is reached via subrom_call to SUBROM_IDX_GRAPHICS=8
-; (jp row at $0058), which runs under the RAM interrupt trampoline (basic/subromcall.asm),
-; so a tenant may EI and keep interrupts serviced through the paged-out BIOS. A
-; long draw therefore does NOT starve H.TIMI/JIFFY — music keeps playing, exactly
-; as it does on a real MSX (arc D1, docs/spec-basic-graphics.md §2). A page-0
-; island has the BIOS switched out, so it CANNOT CALSLT WRTVRM — hence direct VDP
-; port I/O (D2), which a pixel engine wants anyway (no CALSLT-per-byte).
+; The tenant runs under the RAM interrupt trampoline (basic/subromcall.asm), so
+; it may EI and keep H.TIMI/JIFFY serviced during a long draw; music keeps
+; playing. The BIOS is paged out here, so there is no CALSLT WRTVRM: VDP access
+; is direct port I/O.
 ;
-; THE RACE IT CLOSES (D2/§3). Reading the VDP status port ($99), which the frame
-; ISR does every VBLANK to ack the interrupt, RESETS the VDP address read/write
-; latch flip-flop (published TMS9918A behaviour). If a VBLANK lands between the two
-; $99 address-latch writes, the second write is taken as a fresh first byte → the
-; address is wrong and the data byte lands in the wrong VRAM cell. gfx_vram_wr/rd
-; therefore perform the whole address-setup + data transfer as ONE di-guarded unit
-; (the same atomicity WRTVRM has), so no ISR can interleave the latch. The guard is
-; a handful of T-states; the compute BETWEEN byte accesses stays fully interruptible.
+; Reading the VDP status port ($99), which the frame ISR does every VBLANK,
+; resets the address latch flip-flop. A VBLANK between the two $99 address
+; writes would turn the second byte into a fresh first byte and send the data
+; to the wrong cell. gfx_vram_wr/rd therefore do address setup and data
+; transfer as one di-guarded unit; the compute between byte accesses stays
+; interruptible.
 ;
-; Clean-room: own-design. VDP ports + the status-read-resets-latch contract are the
-; public TMS9918A hardware contract (called/observed, never a ROM disassembly —
-; basic/PROVENANCE.md, [[no-reference-rom-disasm]]); the self-test, the guard
-; discipline, and gfx_calc_addr are zerobas's own.
+; Clean-room: own design from the public TMS9918A hardware contract (see
+; basic/PROVENANCE.md); no reference-ROM disassembly.
 
-; --- G1 floor self-test VRAM window ----------------------------------------
-; A block that is UNUSED by the display (and so never written by the cursor/ISR)
-; in BOTH SCREEN 0 and SCREEN 1 — whichever the machine booted into — so a
-; mismatch can only come from the latch race, never from a legitimate ISR VRAM
-; write. SCREEN 0 uses $0000-$03BF (name) + $0800-$0FFF (font); SCREEN 1 uses
-; $0000-$07FF (pattern) + $1800-$1AFF (name) + $2000-$27FF (colour). $2000-$3FFF
-; is touched by neither's cursor/sprite path — safe headless scratch here.
+; --- self-test VRAM window ---
+; Unused by the display in both SCREEN 0 and SCREEN 1 (name, pattern, font,
+; colour tables and cursor/sprite paths all sit below $2000), so a mismatch can
+; only come from the latch race, never from a legitimate ISR VRAM write.
 GFX_ST_BASE     equ     $2000
 GFX_ST_END      equ     $4000       ; one past the last cell (8 KB pass)
 
 ; ===========================================================================
-; graphics_tenant — index-8 entry (SUBROM_IDX_GRAPHICS), selector-dispatched on
-; GFX_OP (arc D5, the fatprim/dirverb pattern). Entered under DI by CALSLT.
-;   GFX_OP = 0  -> graphics_selftest  (G1 floor gate; the floor probe sets it)
-;          = 1  -> gfx_plot           (PSET/PRESET: one colour-clash RMW pixel)
-;          = 2  -> gfx_point          (POINT: read one pixel's colour)
-; The short pixel ops (1/2) never spin long enough for the EI-during-draw question
-; to bite (arc §2), so they use the lean gfx_rd_raw/gfx_wr_raw (no per-access di/ei;
-; the VDP fetch-window NOPs in gfx_rd_raw are the real correctness detail). Only the
-; long self-test EI's and uses the di-guarded gfx_vram_wr/rd.
+; graphics_tenant — selector-dispatched on GFX_OP; entered under DI by CALSLT.
+; The short pixel ops (1/2) use the lean gfx_rd_raw/gfx_wr_raw with no
+; per-access di/ei. Only the long self-test EIs, and it uses the di-guarded
+; gfx_vram_wr/rd.
 ; ===========================================================================
 graphics_tenant:
                 ld      a,(GFX_OP)
-                ; --- G6/D-G6-3: stamp the SHARED graphics attribute. Every graphics
-                ; statement that resolves a colour leaves it in GFX_C, so stamping
-                ; here covers PSET/PRESET/LINE/CIRCLE/PAINT in ONE place and costs the
-                ; space-blocked resident nothing. Excluded: POINT (op 2) never sets a
-                ; colour, so GFX_C is stale there; DRAW (op 6) owns ATRBYT itself (it
-                ; READS it and writes only on `C n`, spec §6); op 0 is the floor probe.
+                ; --- stamp the shared graphics attribute: every statement that
+                ; resolves a colour leaves it in GFX_C, so one copy here covers
+                ; PSET/PRESET/LINE/CIRCLE/PAINT. Not stamped: op 0 (floor probe),
+                ; POINT (op 2, GFX_C is stale), DRAW (op 6, reads ATRBYT and writes
+                ; it only on `C n`), and ops 7 and up (sprites carry a per-sprite
+                ; colour that is not ATRBYT).
                 cp      2
                 jr      z,gt_nostamp
                 cp      6
                 jr      z,gt_nostamp
-                cp      7                   ; G7: sprites carry a PER-SPRITE colour that
-                jr      nc,gt_nostamp       ; is measurably NOT ATRBYT (notes G1) -- ops
-                                            ; 7/8 must not stamp it
+                cp      7                   ; ops 7 and up: no stamp
+                jr      nc,gt_nostamp
                 or      a
                 jr      z,gt_nostamp
                 push    af
@@ -83,19 +67,19 @@ gt_nostamp:
                 dec     a
                 jp      z,gfx_point         ; GFX_OP == 2
                 dec     a
-                jp      z,gfx_line_op       ; GFX_OP == 3 (LINE / box -- G3)
+                jp      z,gfx_line_op       ; GFX_OP == 3 (LINE / box)
                 dec     a
-                jp      z,gfx_circle_op     ; GFX_OP == 4 (CIRCLE -- G4)
+                jp      z,gfx_circle_op     ; GFX_OP == 4 (CIRCLE)
                 dec     a
-                jp      z,gfx_paint_op      ; GFX_OP == 5 (PAINT -- G5)
+                jp      z,gfx_paint_op      ; GFX_OP == 5 (PAINT)
                 dec     a
-                jp      z,gfx_draw_op       ; GFX_OP == 6 (DRAW -- G6)
+                jp      z,gfx_draw_op       ; GFX_OP == 6 (DRAW)
                 dec     a
-                jp      z,gfx_spr_wpat      ; GFX_OP == 7 (SPRITE$(n)= pattern write -- G7)
+                jp      z,gfx_spr_wpat      ; GFX_OP == 7 (SPRITE$(n)= pattern write)
                 dec     a
-                jp      z,gfx_spr_rpat      ; GFX_OP == 8 (SPRITE$(n) pattern read -- G7)
+                jp      z,gfx_spr_rpat      ; GFX_OP == 8 (SPRITE$(n) pattern read)
                 dec     a
-                jp      z,gfx_spr_attr      ; GFX_OP == 9 (PUT SPRITE attribute merge -- G7)
+                jp      z,gfx_spr_attr      ; GFX_OP == 9 (PUT SPRITE attribute merge)
                 dec     a
                 jp      z,gfx_spr_xsave     ; GFX_OP == 10 (snapshot the attribute x bytes)
                 dec     a
@@ -103,30 +87,29 @@ gt_nostamp:
                 dec     a
                 jp      z,gfx_spr_size_apply ; GFX_OP == 12 (apply SCREEN's sprite size)
                 dec     a
-                jp      z,gfx_vdp_wr        ; GFX_OP == 13 (VDP(n) = v -- G8)
+                jp      z,gfx_vdp_wr        ; GFX_OP == 13 (VDP(n) = v)
                 dec     a
-                jp      z,gfx_base_wr       ; GFX_OP == 14 (BASE(n) = v -- G8)
-                ; GFX_OP == 0 (or any other value) -> the G1 floor self-test
-                ; (falls through to graphics_selftest below).
+                jp      z,gfx_base_wr       ; GFX_OP == 14 (BASE(n) = v)
+                ; GFX_OP == 0 (or any other value) falls through to
+                ; graphics_selftest.
 
 ; ===========================================================================
-; graphics_selftest — GFX_OP=0, the interrupt-under-draw gate body (index 8).
-; Entered under DI by CALSLT. Proves BOTH architectural properties in one run:
-;   * interrupts are SERVICED while drawing under EI  -> JIFFY delta >= 1
-;   * the di-guarded latch keeps every VRAM access correct under those interrupts
-;     -> a full write-then-read-back of an 8 KB block has ZERO mismatches.
-; Writes f(addr)=low(addr) XOR high(addr) to every cell, then reads every cell
-; back and counts cells != f(addr). Both passes run with interrupts LIVE, so ~8
-; VBLANKs fire during them; with the guard, all land correctly (BAD=0); with the
-; guard stripped (pasmo --equ GFX_UNGUARDED=1, the §4 teeth check) the racing ISR
-; corrupts the latch and BAD>0 — proving this gate can actually fail.
-; Results: GFX_DJ = JIFFY delta, GFX_BAD = mismatch count (basic/sysvars.inc).
+; graphics_selftest — GFX_OP=0, the interrupt-under-draw gate body. Entered
+; under DI by CALSLT. Checks two things in one run:
+;   * interrupts are serviced while drawing under EI -> JIFFY delta >= 1
+;   * the di-guarded latch keeps every VRAM access correct under them -> a full
+;     write-then-read-back of the 8 KB block has zero mismatches.
+; Writes f(addr) = low(addr) XOR high(addr) to every cell, then reads every cell
+; back and counts cells != f(addr). Both passes run with interrupts live (~8
+; VBLANKs). Built with GFX_UNGUARDED=1 the guard is stripped and BAD > 0, which
+; shows the test can fail.
+; Results: GFX_DJ = JIFFY delta, GFX_BAD = mismatch count.
 ; ===========================================================================
 graphics_selftest:
                 ld      a,(JIFFY)           ; snapshot the frame counter (low byte)
                 ld      (GFX_DJ),a          ; GFX_DJ temporarily holds J0
                 ei                          ; interrupts ON: the ISR now reads $99 each VBLANK
-                ; --- write pass: f(addr) to every cell in [BASE,END) ---
+                ; --- write pass: f(addr) to every cell in the window ---
                 ld      hl,GFX_ST_BASE
                 ld      de,GFX_ST_END
 gst_wr:
@@ -173,12 +156,11 @@ gst_rd_next:
                 ret
 
 ; ===========================================================================
-; gfx_vram_wr — write one byte to VRAM, di-guarded (the atomic latch unit).
-;   in:  HL = VRAM address, C = data byte.   out: (VRAM[HL] = C).
-;   clobbers A only; preserves HL / BC / DE.
-; The whole address-setup + data write is one DI unit, so no ISR $99 status read
-; can reset the latch mid-setup, and no ISR VRAM access can clobber the loaded
-; address before the data byte lands.
+; gfx_vram_wr — write one byte to VRAM, di-guarded.
+;   in:  HL = VRAM address, C = data byte.
+;   clobbers A only; preserves HL / BC / DE. Returns with interrupts enabled.
+; Address setup and data write are one DI unit, so no ISR status read can reset
+; the latch mid-setup and no ISR VRAM access can clobber the address.
 ; ===========================================================================
 gfx_vram_wr:
     IF GFX_UNGUARDED = 0
@@ -199,7 +181,7 @@ gfx_vram_wr:
 ; ===========================================================================
 ; gfx_vram_rd — read one byte from VRAM, di-guarded.
 ;   in:  HL = VRAM address.   out: A = data byte.
-;   preserves HL / BC / DE.
+;   preserves HL / BC / DE. Returns with interrupts enabled.
 ; ===========================================================================
 gfx_vram_rd:
     IF GFX_UNGUARDED = 0
@@ -210,20 +192,16 @@ gfx_vram_rd:
                 ld      a,h
                 out     (VDP_ADDR),a        ; address high (NO $40 -> read mode)
     IF GFX_UNGUARDED = 0
-                nop                         ; THE VDP FETCH WINDOW (see gfx_rd_raw's
-                nop                         ; header): $98 is only valid once the VDP has
-                nop                         ; fetched VRAM[addr] into its read-ahead latch,
-                nop                         ; ~30 T after the address write. Without these
-                nop                         ; the read returns the STALE previous byte --
-                nop                         ; which G7's sprite block reads hit at once (a
-                nop                         ; 4-byte attribute read came back ROTATED).
-                nop                         ; Part of "the guard", so the teeth check
-                nop                         ; (GFX_UNGUARDED=1) strips it too -- measured:
-    ENDIF                                   ; with the settle present and only the DI
-                                            ; stripped, the floor gate no longer fails, i.e.
-                                            ; what it was really detecting all along was the
-                                            ; MISSING FETCH WINDOW, not the latch race.
-                                            ; [[vdp-direct-port-read-fetch-window]]
+                nop                         ; fetch window: $98 is valid only ~30 T after the
+                nop                         ; address write; sooner returns the stale previous
+                nop                         ; byte. Stripped with the guard (GFX_UNGUARDED=1).
+                nop
+                nop
+                nop
+                nop
+                nop
+                nop
+    ENDIF
                 in      a,(VDP_DATA)        ; fetch (auto-increments)
     IF GFX_UNGUARDED = 0
                 ei
@@ -231,21 +209,17 @@ gfx_vram_rd:
                 ret
 
 ; ===========================================================================
-; gfx_calc_addr — SCREEN-2 pixel (x,y) -> pattern-plane VRAM byte address + mask.
+; gfx_calc_addr — SCREEN 2 pixel (x,y) -> pattern-plane VRAM byte address + mask.
 ;   in:  D = y (0..191), E = x (0..255).
 ;   out: HL = pattern byte address = (y>>3)*256 + (x>>3)*8 + (y&7)
 ;        C  = MSB-first bit mask = $80 >> (x&7).
-;   Colour-plane byte is HL + GFX_COLOR_OFST (G2). Pure leaf (no ports, no RAM) —
-;   host-unit-tested against the §11.2 pinned landings (tests/test_graphics.py).
+;   The colour-plane byte is HL + GFX_COLOR_OFST. Pure leaf (no ports, no RAM).
 ;   clobbers A/B; preserves DE.
 ; ===========================================================================
 gfx_calc_addr:
-                ; --- mask = $80 >> (x & 7) ---
-                ; 🏎️ T5 (2026-09-26): this was `$80` shifted right x&7 times in a
-                ; djnz loop -- ~105 T a pixel on average, and with the address math
-                ; ~15% of a PAINT flood's time (PC samples, paintprof). An 8-entry
-                ; table is a flat ~36 T. It must not cross a 256-byte page (H is
-                ; its high byte) -- asserted at the table.
+                ; --- mask = $80 >> (x & 7), by table lookup ---
+                ; The table must not cross a 256-byte page (H is its high byte);
+                ; asserted at the table.
                 ld      a,e
                 and     $07
                 add     a,low gca_masks
@@ -275,29 +249,21 @@ gca_masks:
     ENDIF
 
 ; ===========================================================================
-; gfx_calc_addr_mc -- the SCREEN 3 (MULTICOLOUR) address model. D-SCREEN3.
-;   in:  D = y (0..191), E = x (0..255)   -- the SAME logical surface as SCREEN 2
-;   out: HL = pattern-generator address, C = NIBBLE mask ($F0 high / $0F low)
-;   Clobbers A. B is NOT clobbered (unlike gfx_calc_addr's mask loop).
+; gfx_calc_addr_mc — the SCREEN 3 (MULTICOLOUR) address model.
+;   in:  D = y (0..191), E = x (0..255), the same logical surface as SCREEN 2
+;   out: HL = pattern-generator address, C = nibble mask ($F0 high / $0F low)
+;   Clobbers A; B is preserved.
 ;
-; MEASURED, not derived from any reference ROM: docs/screen3-scout-2026-08-22.md
-; §6. `BASE()` says the SCREEN-3 tables are name $0800, generator $0000, colour
-; UNUSED; the generator fills with $44 (both nibbles = the background colour).
-; Plotting one cell in colour 7 and finding the byte that stopped being $44, at
-; nine points including both corners, gives
-;
-;     cx = x>>2   cy = y>>2                (the 4x4 HARDWARE cell)
+; Measured, docs/screen3-scout-2026-08-22.md §6 (BASE() puts the SCREEN 3 name
+; table at $0800, generator at $0000, no colour table):
+;     cx = x>>2   cy = y>>2                (the 4x4 hardware cell)
 ;     addr = (cy>>3)*256 + (cx>>1)*8 + (cy&7)
-;     high nibble when cx is EVEN, low nibble when cx is ODD
+;     high nibble when cx is even, low nibble when cx is odd
+; (cx>>1)*8 is x & $F8, as in gfx_calc_addr; only the row term and the mask
+; differ.
 ;
-; and (cx>>1)*8 is just (x & $F8), the SAME expression gfx_calc_addr already uses
-; -- a SCREEN-2 byte spans 8 pixels across, an MC byte spans 8 pixels across as
-; two 4-wide cells. Only the row term and the mask differ.
-;
-; 🎯 THERE IS NO COLOUR TABLE AND THEREFORE NO CLASH. Each cell carries its own
-; colour in its nibble, so every caller's second VRAM access (the +$2000 colour
-; byte) and gfx_color_rmw have NO counterpart here. That is why the MC twin is
-; SMALLER than the SCREEN-2 original rather than larger.
+; There is no colour table, hence no colour clash: each cell carries its colour
+; in its nibble.
 ; ===========================================================================
 gfx_calc_addr_mc:
                 ld      a,e
@@ -324,9 +290,9 @@ gfx_calc_addr_mc:
                 ret
 
 ; ===========================================================================
-; gfx_rmw_at_mc -- plot one MC cell. in: D=y, E=x (caller-checked in range),
-; GFX_C = colour 0..15. Caller HOLDS DI. Updates CLOC/CMASK exactly as the G2
-; path does (the work area is faithful in both modes). Clobbers A/BC/DE/HL.
+; gfx_rmw_at_mc — plot one MC cell. in: D=y, E=x (caller-checked in range),
+; GFX_C = colour 0..15. Caller holds DI. Updates CLOC/CMASK as the SCREEN 2 path
+; does. Clobbers A/BC/DE/HL.
 ; ===========================================================================
 gfx_rmw_at_mc:
                 call    gfx_calc_addr_mc    ; HL = addr, C = nibble mask
@@ -352,7 +318,7 @@ gfx_rmw_at_mc:
                 jr      gfx_wr_raw          ; tail: HL = addr, C = the new byte
 
 ; ===========================================================================
-; gfx_point_mc -- read one MC cell's colour. in: D=y, E=x. out: A = 0..15.
+; gfx_point_mc — read one MC cell's colour. in: D=y, E=x. out: A = 0..15.
 ; Caller holds DI. Clobbers A/BC/HL.
 ; ===========================================================================
 gfx_point_mc:
@@ -372,9 +338,7 @@ gpm_low:
                 ret
 
 ; ===========================================================================
-; gfx_is_mc -- Zf=1 iff the current screen mode is 3 (MULTICOLOUR). One place,
-; because D-SCREEN3 dispatches at four sites and a mode test spelled out four
-; times is four chances to spell it differently. Clobbers A.
+; gfx_is_mc — Zf=1 iff the current screen mode is 3 (MULTICOLOUR). Clobbers A.
 ; ===========================================================================
 gfx_is_mc:
                 ld      a,(SCRMOD)
@@ -382,26 +346,17 @@ gfx_is_mc:
                 ret
 
 ; ===========================================================================
-; gfx_wr_raw / gfx_rd_raw — one VRAM byte via direct ports for the SHORT G2 pixel
-; ops. in gfx_wr_raw: HL=addr, C=data. gfx_rd_raw: HL=addr -> A=data. Clobbers A.
+; gfx_wr_raw / gfx_rd_raw — one VRAM byte via direct ports, for the short pixel
+; ops. gfx_wr_raw: HL = addr, C = data. gfx_rd_raw: HL = addr -> A = data.
+; Clobbers A.
 ;
-; NO per-access di/ei. The G1 self-test's gfx_vram_wr/rd guard EACH access because
-; they run EI (to prove interrupts stay live); a SHORT PSET/POINT never needs that.
-; PROVEN empirically (basic_probe_graphics.py differential): the ISR is NOT the
-; hazard here -- a whole-op di made no difference. The real one is the VDP FETCH
-; WINDOW below.
+; No per-access di/ei: the caller provides any di bracket.
 ;
-; THE VDP FETCH WINDOW (gfx_rd_raw). On the TMS9918 (and openMSX's cycle-accurate
-; model) a VRAM read is: set the address (two $99 writes, high byte without $40),
-; then read $98 -- but the byte is valid only AFTER the VDP has fetched VRAM[addr]
-; into its read-ahead latch. Read $98 too soon and you get the STALE previous latch.
-; The BIOS RDVRM gets the gap for free (SETRD's ei/ret + the call/ret framing, ~30
-; T-states); our tight in-line read has ZERO gap, so the $98 read races the fetch.
-; The symptom was maddening whack-a-mole: a plot's colour read (the 2nd of two
-; back-to-back reads) intermittently returned the pattern byte, and which cases
-; failed shifted with unrelated timing (a STEP-token parse upstream flipped it).
-; The eight NOPs are that settle window (~32 T-states, matching RDVRM); the G2
-; differential is byte-identical to the VG-8020 with them, and regressed without.
+; VDP fetch window (gfx_rd_raw): a VRAM read is two $99 address writes (high
+; byte without $40) then a read of $98, but $98 is valid only once the VDP has
+; fetched VRAM[addr] into its read-ahead latch (~30 T-states). Reading sooner
+; returns the stale previous byte. The eight NOPs are that gap, as the BIOS
+; RDVRM gets from its call framing.
 gfx_wr_raw:
                 ld      a,l
                 out     (VDP_ADDR),a        ; address low
@@ -416,9 +371,9 @@ gfx_rd_raw:
                 out     (VDP_ADDR),a        ; address low
                 ld      a,h
                 out     (VDP_ADDR),a        ; address high (NO $40 -> read mode)
-                nop                         ; VDP fetch window (~32 T; see above) --
-                nop                         ; without it the read races the VDP's
-                nop                         ; read-ahead fetch and returns a stale byte
+                nop                         ; fetch window (~32 T)
+                nop
+                nop
                 nop
                 nop
                 nop
@@ -428,18 +383,15 @@ gfx_rd_raw:
                 ret
 
 ; ===========================================================================
-; gfx_plot — GFX_OP=1: plot ONE SCREEN-2 pixel with the colour-clash RMW (§3).
-; The resident stub has already range-checked (0..255 x 0..191) and marshalled
-; the target into GXPOS/GYPOS (low byte = coord) and the resolved colour into
-; GFX_C. Reads the pattern AND colour bytes FIRST (back-to-back, no interleaved
-; write), applies the pinned clash rule (gfx_color_rmw), then writes. Publishes
-; CLOC/CMASK (the drawn pixel's address + mask -- work-area faithful, §6). Runs
-; fully DI (gfx_rd_raw/gfx_wr_raw); returns nothing.
+; gfx_plot — GFX_OP=1: plot one SCREEN 2 pixel with the colour-clash RMW.
+; The resident stub has range-checked the target (0..255 x 0..191) into
+; GXPOS/GYPOS (low byte = coord) and the resolved colour into GFX_C. Reads the
+; pattern and colour bytes first, applies gfx_color_rmw, then writes. Publishes
+; CLOC/CMASK. Runs fully DI; returns nothing.
 ; ===========================================================================
 gfx_plot:
-                ; D-SCREEN3: in MULTICOLOUR the whole clash dance below has no
-                ; counterpart -- one nibble IS the pixel and its colour. The tenant
-                ; is entered under DI by CALSLT, which is gfx_rmw_at_mc's contract.
+                ; SCREEN 3: one nibble is both pixel and colour, so there is no
+                ; clash. The tenant is entered under DI, which gfx_rmw_at_mc needs.
                 call    gfx_is_mc
                 jr      nz,gp_g2
                 ld      a,(GXPOS)
@@ -448,10 +400,7 @@ gfx_plot:
                 ld      d,a
                 jr      gfx_rmw_at_mc       ; tail: publishes CLOC/CMASK itself
 gp_g2:
-                ; D-FULLCLASH (2026-10-30): the SAME read-modify-write as LINE's
-                ; gfx_rmw_at, which this body duplicated with per-write DI. One
-                ; DI around the whole RMW (as gfx_plot_cur does) instead; the
-                ; ~38 B paid for the full-byte clash rule in gfx_color_rmw.
+                ; one DI around the whole RMW, as gfx_plot_cur
                 ld      a,(GXPOS)           ; x (low byte; 0..255 guaranteed in-range)
                 ld      e,a
                 ld      a,(GYPOS)           ; y (low byte; 0..191)
@@ -466,12 +415,9 @@ gp_g2:
                 ret
 
 gfx_point:                                  ; E = x, D = y (gfx_is_mc keeps them)
-                ; D-SCREEN3. ⚠️ POINT HAS NO MODE GATE -- the plotting ops are gated
-                ; by gfx_point_gate, POINT is not -- so before this branch existed a
-                ; SCREEN-3 POINT read the G2 address model against MC VRAM and
-                ; returned a WRONG COLOUR WITH NO ERROR (measured: 1 here, 4 on both
-                ; references; docs/screen3-scout-2026-08-22.md §5). That silent wrong
-                ; answer is fixed by the same branch that implements the feature.
+                ; POINT has no mode gate (the plotting ops do), so SCREEN 3 needs
+                ; its own address model here: the SCREEN 2 model against MC VRAM
+                ; would return a wrong colour with no error.
                 call    gfx_is_mc
                 jr      nz,gpt_g2
                 call    gfx_point_mc
@@ -494,23 +440,18 @@ gpt_g2:
                 ret
 
 ; ===========================================================================
-; gfx_color_rmw — the SCREEN-2 colour-clash decision (pure leaf; §3/§11.3).
+; gfx_color_rmw — the SCREEN 2 colour-clash decision (pure leaf).
 ;   in:  A = plot colour c (0..15), B = current colour byte `cur`,
 ;        D = the pixel's mask, E = the current pattern byte.
 ;   out: A = the colour byte to write, E = the pattern byte to write.
 ;        Clobbers C.
-; Rules, all measured on the VG-8020:
-;   * c == cur's bg nibble -> CLEAR the bit; colour unchanged.
+; Rules, as the VG-8020:
+;   * c == cur's bg nibble -> clear the bit; colour unchanged.
 ;   * setting the bit would make the pattern $FF while c != cur's fg nibble ->
-;     D-FULLCLASH (2026-10-30, found by the program ladder): the VG-8020 keeps
-;     the old pixels in fg and gives the NEW one the BACKGROUND -- the bit is
-;     CLEARED and bg := c. A full colour-2 byte plus `PSET(40,40),3` is pattern
-;     $7F, colour $23 there; seven pixels plus the eighth is $FE / $23
-;     (scratchpad/drawclash_vram.out). Then the byte shows two colours, where
-;     rewriting the fg (the rule below) recoloured all eight.
-;   * otherwise SET the bit AND write fg = c, PRESERVING bg -- the 8-pixel
-;     colour clash (a later pixel in the group rewrites the shared fg nibble).
-; Host-unit-tested (tests/test_graphics.py).
+;     clear the bit and set bg := c: the old pixels keep fg and the new one
+;     gets the background, so the byte shows two colours.
+;   * otherwise set the bit and write fg = c, preserving bg: the 8-pixel colour
+;     clash (a later pixel in the group rewrites the shared fg nibble).
 ; ===========================================================================
 gfx_color_rmw:
                 ld      c,a                 ; C = c (plot colour)
@@ -562,10 +503,10 @@ gcr_clear:
                 ret
 
 ; ===========================================================================
-; gfx_point_extract — read a pixel's colour from its pattern+colour bytes (pure
-; leaf; POINT). in: A = pattern byte, B = mask, C = colour byte. out: A = the
-; pixel's colour nibble -- the hi (fg) nibble if the pattern bit is set, else the
-; lo (bg) nibble. Host-unit-tested. Clobbers A/flags; preserves BC/DE/HL.
+; gfx_point_extract — a pixel's colour from its pattern and colour bytes (pure
+; leaf). in: A = pattern byte, B = mask, C = colour byte. out: A = the hi (fg)
+; nibble if the pattern bit is set, else the lo (bg) nibble. Clobbers A/flags;
+; preserves BC/DE/HL.
 ; ===========================================================================
 gfx_point_extract:
                 and     b                   ; pattern & mask -> Z iff the bit is clear
@@ -580,50 +521,41 @@ gpe_bg:
                 ret
 
 ; ===========================================================================
-; G3 -- LINE (+ ,B / ,BF box). GFX_OP=3, GFX_MODE selects segment/outline/fill.
-; docs/spec-basic-graphics-g3.md. The FIRST long, EI-during-draw op (arc D1): the
-; tenant EIs at the top so a long draw keeps H.TIMI/JIFFY alive (music plays), and
-; drops to a BRIEF di ONLY around each pixel's read-modify-write (gfx_plot_cur).
+; LINE (+ ,B / ,BF box) — GFX_OP=3; GFX_MODE selects segment/outline/fill.
+; docs/spec-basic-graphics-g3.md. The tenant EIs at the top so a long draw keeps
+; H.TIMI/JIFFY alive, and drops to a brief di only around each pixel's
+; read-modify-write (gfx_plot_cur).
 ;
-; Rasteriser (own-design, host-fit to the VG-8020 -- spec §4.1): integer Bresenham,
-; endpoints sorted so the MAJOR axis ascends (=> drawing is direction-independent,
-; measured), err = dmaj>>1, minor step when err >= dmaj (then err -= dmaj). Runs over
-; the TRUE int16 endpoints and plots only in-range pixels -- that per-pixel mask IS
-; the clip (spec §3.4/§4.4): off-screen portions silently produce no pixel, on-screen
-; portions draw. The pure stepping (gfx_bres_init/gfx_bres_next, RAM state only, no
-; ports) is host-unit-tested against the captured reference bitmaps (tests/test_
-; graphics.py) -- the crux-1 de-risker, emulator-free. gfx_calc_addr / gfx_color_rmw
-; are reused verbatim from G1/G2; the per-pixel reads reuse gfx_rd_raw for its VDP
-; fetch-window settle ([[vdp-direct-port-read-fetch-window]]) -- now INSIDE the di
-; bracket, since with interrupts live both the latch-reset race and the read-ahead
-; race apply per pixel.
+; Rasteriser: integer Bresenham, endpoints sorted so the major axis ascends
+; (drawing is direction-independent), err = dmaj>>1, minor step when
+; err >= dmaj (then err -= dmaj). It runs over the true int16 endpoints and
+; plots only in-range pixels; that per-pixel test is the clip, so off-screen
+; portions silently produce no pixel. gfx_bres_init/gfx_bres_next use RAM state
+; only, no ports. gfx_calc_addr and gfx_color_rmw are shared with PSET; the
+; per-pixel reads go through gfx_rd_raw for its fetch window, now inside the
+; di bracket.
 ; ===========================================================================
 gfx_line_op:
                 ; --- work area: GXPOS/GYPOS + GRPACX/GRPACY = p2, the segment's
-                ; endpoint (spec G3 §11.5). Moved here from the resident elg_draw
-                ; by G8's space carve. Order matters for the CIRCLE spokes, which
-                ; call this op internally: gco_done draws the spokes FIRST and
-                ; writes the circle's own work-area values AFTER, so a spoke's
-                ; endpoint never survives as the last-referenced point.
+                ; endpoint. Order matters for the CIRCLE spokes, which call this
+                ; op internally: gco_done draws the spokes first and writes the
+                ; circle's own work-area values after, so a spoke's endpoint never
+                ; survives as the last-referenced point.
                 ld      hl,(GFX_X2)
                 ld      (GXPOS),hl
                 ld      (GRPACX),hl
                 ld      hl,(GFX_Y2)
                 ld      (GYPOS),hl
                 ld      (GRPACY),hl
-                call    gfx_clamp_coords    ; D-SPOKELINE: clamp all four endpoint
-                                            ; coords to the screen BEFORE drawing
-                                            ; (after the work-area writes above,
-                                            ; which keep the RAW p2 -- the
-                                            ; on-screen-measured behaviour)
-                ei                          ; interrupts LIVE for the (possibly long) draw
+                call    gfx_clamp_coords    ; clamp all four endpoint coords to the screen
+                ei                          ; interrupts live for the (possibly long) draw
                 ld      a,(GFX_MODE)
                 or      a
                 jr      z,glo_seg           ; mode 0 -> one segment
                 dec     a
                 jr      z,glo_box           ; mode 1 -> box outline
                 call    gfx_box_fill        ; mode 2 -> box fill
-                call    gfx_bf_gxpos        ; D-DRAWCLAMP: BF's own work-area residue
+                call    gfx_bf_gxpos        ; BF's own work-area residue
                 jr      glo_done
 glo_seg:
                 call    gfx_draw_seg
@@ -635,9 +567,9 @@ glo_done:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_draw_seg -- rasterise+plot the segment currently in GFX_X1/Y1/GFX_X2/Y2.
-; Plots dmaj+1 pixels (start + one per major step). Assumes interrupts are already
-; EI (caller = gfx_line_op / the box helpers); each pixel's VDP RMW is di-guarded
+; gfx_draw_seg — rasterise and plot the segment in GFX_X1/Y1/GFX_X2/Y2: dmaj+1
+; pixels (the start plus one per major step). Interrupts must already be EI
+; (caller = gfx_line_op / the box helpers); each pixel's VDP RMW is di-guarded
 ; inside gfx_plot_cur. Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_draw_seg:
@@ -654,9 +586,9 @@ gds_loop:
                 jr      gds_loop
 
 ; ---------------------------------------------------------------------------
-; gfx_plot_cur -- plot the pixel at (GFX_CX,GFX_CY) IF it is on-screen (the clip,
-; spec §4.2), read-modify-write with the colour clash. GFX_C = colour. Interrupts
-; are EI on entry; we di ONLY around the VDP access (arc §2). Off-screen -> no-op.
+; gfx_plot_cur — plot the pixel at (GFX_CX,GFX_CY) if it is on-screen, as a
+; read-modify-write with the colour clash. GFX_C = colour. Interrupts are EI on
+; entry; di only around the VDP access. Off-screen is a no-op.
 ; ---------------------------------------------------------------------------
 gfx_plot_cur:
                 ld      hl,(GFX_CX)
@@ -681,15 +613,14 @@ gfx_plot_cur:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_rmw_at -- plot one pixel with the colour-clash RMW. in: D=y, E=x (both in
-; range, caller-checked), GFX_C = colour 0..15. Caller HOLDS DI. Uses gfx_rd_raw
-; (VDP fetch-window settle) for reads and gfx_wr_raw for writes -- so the di bracket
-; is the caller's alone (no premature ei). Updates CLOC/CMASK. Clobbers A/BC/HL.
-; G2's gfx_plot (PSET) calls it too since D-FULLCLASH, under one DI.
+; gfx_rmw_at — plot one pixel with the colour-clash RMW. in: D=y, E=x (in range,
+; caller-checked), GFX_C = colour 0..15. Caller HOLDS DI: reads go through
+; gfx_rd_raw (fetch-window settle), writes through gfx_wr_raw, so no ei here.
+; Updates CLOC/CMASK. Clobbers A/BC/HL. Also used by gfx_plot.
 ; ---------------------------------------------------------------------------
 gfx_rmw_at:
-                ; D-SCREEN3: one branch here covers LINE, CIRCLE, DRAW and PAINT's
-                ; write side -- every one of them reaches VRAM through this routine.
+                ; SCREEN 3: LINE, CIRCLE, DRAW and PAINT all reach VRAM through
+                ; this routine, so one branch covers their write side.
                 call    gfx_is_mc
                 jp      z,gfx_rmw_at_mc
                 call    gfx_calc_addr       ; HL = pattern addr, C = mask (B clobbered)
@@ -716,11 +647,10 @@ gfx_rmw_at:
                 jp      gfx_wr_raw          ; pattern[HL] = E ; ret
 
 ; ---------------------------------------------------------------------------
-; gfx_bres_init -- set up Bresenham state from GFX_X1/Y1/GFX_X2/Y2 (spec §4.1).
-; Sorts so the MAJOR axis ascends (direction independence). Sets GFX_CX/CY = the
-; start (min-major) point, GFX_DMAJ/DMIN, GFX_ERR = DMAJ>>1, GFX_CNT = DMAJ,
-; GFX_STEEP (0 = x-major, 1 = y-major), GFX_SMIN (minor step $0001/$FFFF).
-; Pure (RAM only, no ports) -> host-unit-testable. Clobbers A/BC/DE/HL.
+; gfx_bres_init — set up Bresenham state from GFX_X1/Y1/GFX_X2/Y2. Sorts so the
+; major axis ascends. Sets GFX_CX/CY = the start (min-major) point, GFX_DMAJ/DMIN,
+; GFX_ERR = DMAJ>>1, GFX_CNT = DMAJ, GFX_STEEP (0 = x-major, 1 = y-major) and
+; GFX_SMIN (minor step $0001/$FFFF). RAM only, no ports. Clobbers A/BC/DE/HL.
 ; ---------------------------------------------------------------------------
 gfx_bres_init:
                 ld      hl,(GFX_X2)
@@ -745,7 +675,7 @@ gfx_bres_init:
                 jr      c,gbi_shallow       ; ady < adx -> x-major
                 ld      a,h
                 or      l
-                jr      z,gbi_shallow       ; ady == adx -> x-major (45 deg, measured)
+                jr      z,gbi_shallow       ; ady == adx -> x-major
                 ; --- steep (y-major): DMAJ=ady, DMIN=adx (swap) ---
                 ld      a,1
                 ld      (GFX_STEEP),a
@@ -815,11 +745,11 @@ gbi_smin_pos:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_bres_next -- advance the Bresenham state one MAJOR step (spec §4.1). Major
-; coordinate += 1 (sorted ascending); err += dmin; if err >= dmaj: minor += SMIN,
-; err -= dmaj. err stays in [0,dmaj) via a carry-aware compare/subtract, so it is
-; correct for full 16-bit deltas (the transient err+dmin can be 17-bit). Pure (RAM
-; only) -> host-testable. Clobbers A/BC/DE/HL.
+; gfx_bres_next — advance the Bresenham state one major step: major coordinate
+; += 1 (sorted ascending); err += dmin; if err >= dmaj then minor += SMIN and
+; err -= dmaj. err stays in [0,dmaj) via a carry-aware compare/subtract, so it
+; is correct for full 16-bit deltas (err+dmin can be 17-bit). RAM only.
+; Clobbers A/BC/DE/HL.
 ; ---------------------------------------------------------------------------
 gfx_bres_next:
                 ; --- major step: STEEP ? CY++ : CX++ ---
@@ -868,8 +798,8 @@ gbn_minor_x:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_abs16 -- HL = |HL| (signed 16-bit). Returns A = $01 if original HL >= 0,
-; else $FF. Clobbers A/flags; DE preserved. Pure leaf (host-testable).
+; gfx_abs16 — HL = |HL| (signed 16-bit). A = $01 if the original HL >= 0, else
+; $FF. Clobbers A/flags; preserves DE.
 ; ---------------------------------------------------------------------------
 gfx_abs16:
                 bit     7,h
@@ -887,10 +817,10 @@ gab_pos:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_box_outline -- ,B: the four inclusive edges of the rectangle whose corners
-; are GFX_X1/Y1 and GFX_X2/Y2 (spec §5). Each edge is a segment through gfx_draw_seg
-; (axis-aligned => dmin=0). Corners are stashed first because gfx_draw_seg consumes
-; GFX_X1..Y2 for each edge. Interrupts already EI (caller). Clobbers everything.
+; gfx_box_outline — ,B: the four inclusive edges of the rectangle with corners
+; GFX_X1/Y1 and GFX_X2/Y2, each an axis-aligned segment through gfx_draw_seg.
+; The corners are stashed first because gfx_draw_seg consumes GFX_X1..Y2 per
+; edge. Interrupts already EI (caller). Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_box_outline:
                 call    gfx_box_stash       ; TX1/TY1/TX2/TY2 = the two corners
@@ -934,19 +864,17 @@ gfx_box_outline:
                 jp      gfx_draw_seg
 
 ; ---------------------------------------------------------------------------
-; gfx_box_fill -- ,BF: solid rectangle GFX_X1/Y1..GFX_X2/Y2 as horizontal scanline
-; segments (spec §5). Iterates y from TY1 toward TY2 by +-1 (draw order is
-; irrelevant for a solid fill), one gfx_draw_seg per row. Clobbers everything.
+; gfx_box_fill — ,BF: solid rectangle GFX_X1/Y1..GFX_X2/Y2 as one horizontal run
+; per row, y stepping from TY1 toward TY2 by +-1 (order is irrelevant for a
+; solid fill). Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_box_fill:
                 call    gfx_box_stash
-                ; --- D-BFBYTE: the run splitter needs xl <= xr, and
-                ; gfx_box_stash does not sort -- the old code did not care
-                ; because gfx_draw_seg sorts internally. Both corners are
-                ; post-clamp 0..255 with a zero high byte, so one byte compare
-                ; and one byte swap does it. `LINE(20,0)-(3,0),,BF` is measured
-                ; byte-identical to the forward box on both machines, and
-                ; gfx_bf_gxpos takes the per-axis MAX, which a swap cannot move.
+                ; the run splitter needs xl <= xr and gfx_box_stash does not
+                ; sort. Both corners are post-clamp 0..255 with a zero high byte,
+                ; so one byte compare and one byte swap do it. A reversed box is
+                ; byte-identical to the forward one, and gfx_bf_gxpos takes the
+                ; per-axis MAX, which a swap cannot move.
                 ld      a,(GFX_TX1)
                 ld      hl,GFX_TX2
                 cp      (hl)
@@ -957,8 +885,8 @@ gfx_box_fill:
                 ld      a,b
                 ld      (GFX_TX1),a
 gbf_xsorted:
-                ; X1/X2 are NOT preloaded any more: gbf_row rewrites them per
-                ; scanline, once per partial end.
+                ; X1/X2 are not preloaded: gbf_row rewrites them per scanline,
+                ; once per partial end.
                 ; row step = sign(TY2-TY1) ; count = |TY2-TY1| + 1
                 ld      hl,(GFX_TY2)
                 ld      de,(GFX_TY1)
@@ -994,55 +922,45 @@ gbf_loop:
                 jr      gbf_loop
 
 ; ---------------------------------------------------------------------------
-; gbf_row -- ONE SCANLINE of a box fill, split into
+; gbf_row — one scanline of a box fill, split into
 ;
 ;       [ left partial ] [ whole bytes ] [ right partial ]
 ;
-; D-BFBYTE (docs/bffill-msx1-characterization.md). A fill that covers all eight
-; pixels of a cell row does NOT set the pattern bits on a VG-8020: it writes
-; pattern $00 and puts the colour in the BACKGROUND nibble, forcing fg to 0.
-; Measured for two colours (15 -> $0f, 6 -> $06, so the encoding is pinned by
-; more than one point), over a pre-stained cell (fg 6 still ends $0f, so the
-; foreground nibble is FORCED, not inherited), and for colour 0 ($00/$00, so no
-; special case). Partial runs keep the per-pixel path and both machines already
-; agreed there.
+; A fill covering all eight pixels of a cell row does not set the pattern bits
+; (as the VG-8020, docs/bffill-msx1-characterization.md): it writes pattern $00
+; and puts the colour in the background nibble, forcing fg to 0. Colour 0 needs
+; no special case. Partial runs keep the per-pixel path.
 ;
-; 🔴 THIS IS A FIDELITY FIX THAT HAPPENS TO BE FAST, not an optimisation. The
-; two storages render identically, and then diverge on the NEXT draw into the
-; cell: `LINE(0,0)-(7,7),15,BF : PSET(0,0),6` leaves one pixel in 6 on the
-; reference (the cell was all background, so the PSET claims the free foreground
-; nibble) and repaints ALL EIGHT here (the cell was all foreground, so the PSET
-; collides with it). The speed -- two blind writes per byte instead of eight
-; read-modify-writes, each of which costs two VDP reads and two VDP writes -- is
-; a consequence, and it is the whole 23x.
+; This is a fidelity rule, not just speed: the two storages render identically
+; but diverge on the next draw into the cell. `LINE(0,0)-(7,7),15,BF :
+; PSET(0,0),6` leaves one pixel in 6 (the cell was all background, so the PSET
+; claims the free fg nibble); storing the cell as all foreground would repaint
+; all eight. The speed (two blind writes per byte instead of eight RMWs) follows
+; from it.
 ;
-; in:  GFX_TX1 = xl, GFX_TX2 = xr (SORTED, 0..255), GFX_Y1 = GFX_Y2 = y
+; in:  GFX_TX1 = xl, GFX_TX2 = xr (sorted, 0..255), GFX_Y1 = GFX_Y2 = y
 ; The partials go through gfx_draw_seg, which reads GFX_X1/GFX_X2, so this
-; rewrites those two cells -- which is why gfx_box_fill no longer preloads them.
+; rewrites those two cells.
 ;
-; The WHOLE bytes are done FIRST, while the split is still in registers.
-; Everything the split needs is a pure function of TX1/TX2, but gfx_draw_seg
-; clobbers every register, so running the fast pass last would mean computing
-; it twice.
+; The whole bytes are done first, while the split is still in registers:
+; gfx_draw_seg clobbers every register, so running the fast pass last would mean
+; computing the split twice.
 ; ---------------------------------------------------------------------------
 gbf_row:
-                ; D-SCREEN3: the whole-byte fast path below writes a pattern byte
-                ; AND a colour byte at +$2000 -- an MC byte is two CELLS and there is
-                ; no colour table, so neither store means anything here. Fall back to
-                ; the per-pixel rasteriser, which gbf_rw_all already is (it is the
-                ; pre-D-BFBYTE behaviour, kept for runs with no whole byte in them).
-                ; Slower in SCREEN 3, correct in both.
+                ; SCREEN 3: the whole-byte path writes a pattern byte and a
+                ; colour byte at +$2000, but an MC byte is two cells and there is
+                ; no colour table, so fall back to the per-pixel rasteriser
+                ; (gbf_rw_all). Slower in SCREEN 3, correct in both.
                 call    gfx_is_mc
                 jr      z,gbf_rw_all
                 call    gbf_split           ; B = whole-byte count (0 = none)
-                                            ; D = x of the first whole cell
                 ld      a,b
                 or      a
                 jr      z,gbf_rw_all
                 ld      e,d                 ; E = x of the first whole cell
                 ld      a,(GFX_Y1)
                 ld      d,a                 ; D = y
-                call    gfx_span_bytes      ; D-PAINTVRAM: shared with PAINT now
+                call    gfx_span_bytes      ; shared with PAINT
                 ; --- left partial: xl..(xl|7), iff xl is not cell-aligned ---
                 ld      a,(GFX_TX1)
                 and     $07
@@ -1064,14 +982,13 @@ gbf_rw_right:
                 ld      a,h
                 jr      gbf_seg
 gbf_rw_all:
-                ; not one whole byte in this run -- the pre-D-BFBYTE behaviour,
-                ; and the two machines already agreed on it
+                ; no whole byte in this run: per-pixel for the whole run
                 ld      a,(GFX_TX1)
                 ld      l,a
                 ld      a,(GFX_TX2)
                 ; fall through
 
-; gbf_seg -- draw the horizontal run L..A on the current row through the landed
+; gbf_seg — draw the horizontal run L..A on the current row through the
 ; per-pixel rasteriser. GFX_Y1/GFX_Y2 are already this row's y.
 gbf_seg:
                 ld      h,0
@@ -1081,22 +998,13 @@ gbf_seg:
                 jp      gfx_draw_seg
 
 ; ---------------------------------------------------------------------------
-; gfx_span_bytes -- THE WHOLE-BYTE BLIND FILL, D-BFBYTE's storage rule as a
-; callable leaf. in: B = cell count (>=1), D = y, E = x of the FIRST whole cell
-; (cell-aligned). Writes each cell row as `pattern := $00, colour := GFX_C` --
-; the colour in the BACKGROUND nibble with the foreground FORCED to 0, which is
-; what a VG-8020 stores for a run covering all eight pixels of a cell
-; (docs/bffill-msx1-characterization.md: measured for two colours and over a
-; pre-stained cell, so the fg really is forced and not inherited).
-;
-; Extracted from gbf_row by D-PAINTVRAM, which found the SECOND caller: PAINT
-; wrote its spans PIXEL BY PIXEL through the colour-clash RMW and left pattern
-; $FF / colour $F4 where both references leave $00 / $0F for the same visible
-; screen. Callers are EI on entry (LINE ,BF and PAINT both draw with interrupts
-; live); the di bracket is per BYTE, not per bit -- the same latch-reset race
-; the per-pixel path guards, guarded eight times less often.
-; SCREEN 2 ONLY: an MC byte is two CELLS and there is no colour table, so
-; neither store would mean anything -- both callers test gfx_is_mc first.
+; gfx_span_bytes — the whole-byte blind fill, as a callable leaf. in: B = cell
+; count (>=1), D = y, E = x of the first whole cell (cell-aligned). Writes each
+; cell row as `pattern := $00, colour := GFX_C`: the colour in the background
+; nibble with the foreground forced to 0, as the VG-8020 stores a run covering
+; all eight pixels of a cell (docs/bffill-msx1-characterization.md). Shared by
+; LINE ,BF and PAINT. Callers are EI on entry; the di bracket is per byte, not
+; per bit. SCREEN 2 only: both callers test gfx_is_mc first.
 ; Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_span_bytes:
@@ -1105,9 +1013,7 @@ gfx_span_bytes:
                 pop     bc
                 ld      de,8                ; +1 cell column, same pixel row
 gsb_lp:
-                di                          ; the latch-reset race, exactly as
-                                            ; the per-pixel path guards it --
-                                            ; but once per BYTE, not once per bit
+                di                          ; the latch-reset race, once per byte
                 ld      c,0
                 call    gfx_wr_raw          ; pattern := $00 (blind: no read)
                 ld      a,h
@@ -1120,14 +1026,11 @@ gsb_lp:
                 sub     $20
                 ld      h,a
                 ei
-                add     hl,de               ; 16-bit: cell 31 at y&7 = 7 sits at
-                                            ; low byte 255, so `inc l` would wrap
+                add     hl,de               ; 16-bit: cell 31 at y&7 = 7 is at low byte 255; inc l would wrap
                 djnz    gsb_lp
                 ret
-
 ; ---------------------------------------------------------------------------
-; gbf_split -- the run split for one scanline. PURE: no VDP, no RAM writes, so
-; tests/test_graphics.py drives it on the host.
+; gbf_split -- the run split for one scanline. Pure: no VDP, no RAM writes.
 ;
 ;     fl = (xl + 7) >> 3         the first cell wholly inside
 ;     fr = ((xr + 1) >> 3) - 1   the last cell wholly inside
@@ -1135,10 +1038,9 @@ gsb_lp:
 ; out: B = fr-fl+1, the whole-byte count (0 = none, and then D is junk)
 ;      D = x of the first whole cell (fl*8)
 ;
-; ⚠️ BOTH ARE COMPUTED IN 16 BITS ON PURPOSE. `xl+7` overflows a byte for
-; xl > 248 (255+7 = 262) and `fr` reaches -1 for xr < 7. In 8 bits,
-; `LINE(255,0)-(255,0),,BF` would compute fl=0, fr=31 and blind-fill the entire
-; scanline -- one pixel asked for, 256 destroyed.
+; Both are computed in 16 bits on purpose: xl+7 overflows a byte for xl > 248
+; and fr reaches -1 for xr < 7. In 8 bits LINE(255,0)-(255,0),,BF would
+; blind-fill the whole scanline.
 ; ---------------------------------------------------------------------------
 gbf_split:
                 ld      hl,(GFX_TX1)
@@ -1177,22 +1079,13 @@ gbf_shr3:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_bf_gxpos -- the GXPOS/GYPOS residue after a box FILL, and it is not p2.
+; gfx_bf_gxpos -- GXPOS/GYPOS after a box FILL: the clamped box's bottom-right,
+; max on each axis (not p2, and not the last pixel painted: the fill can run
+; bottom-to-top). GRPACX/GRPACY keep the raw p2 as for every LINE; the B outline
+; arm leaves the raw p2 in GXPOS/GYPOS and is untouched.
 ;
-; 🔴 D-DRAWCLAMP, unpredicted: `LINE(0,0)-(300,250),,BF` leaves GRPACX/GRPACY on
-; the raw 300/250 (like every other LINE) but GXPOS/GYPOS on 255/191. The FILL
-; arm alone does this -- the `B` OUTLINE arm leaves the raw p2 there, measured on
-; the same row set, and both machines already agreed on that, so the outline path
-; is deliberately untouched.
-;
-; The rule is the CLAMPED BOX'S BOTTOM-RIGHT, max on each axis -- NOT "the last
-; pixel the fill painted". `bf_p2_topleft` (`LINE(200,150)-(-30,-20),,BF`)
-; separates them and matches it uniquely: the fill runs bottom-to-top there, so
-; the last row painted is y=0, while the reference reports 200/150.
-;
-; The corners are read from the STASH, which gfx_box_fill leaves untouched --
-; GFX_X1/Y1/X2/Y2 have been overwritten by the row loop by now (Y1 = the last
-; row drawn, which is exactly the value this rule is NOT).
+; The corners come from the stash (GFX_TX1..), which gfx_box_fill leaves alone;
+; GFX_X1/Y1/X2/Y2 are overwritten by the row loop by then.
 ; ---------------------------------------------------------------------------
 gfx_bf_gxpos:
                 ld      hl,(GFX_TX1)
@@ -1227,112 +1120,48 @@ gfx_box_stash:
                 ret
 
 ; ===========================================================================
-; G4 -- CIRCLE (+ ellipse aspect + start/end-angle arcs + negative-angle
-; spokes). GFX_OP=4. docs/spec-basic-graphics-g4.md. Reuses G3's EI-between-
-; pixels / DI-per-pixel gfx_plot_cur VERBATIM (spec §2) -- the only new tenant
-; code is the midpoint-circle octant generator (spec §4.1), the per-point 8.8
-; minor scale (§4.2), and the integer cross-product arc mask (§5.2). Spokes
-; are NOT tenant code at all: the resident marshals a separate GFX_OP=3 line
-; call (spec §5.3), reusing the landed G3 op.
+; CIRCLE (+ ellipse aspect, start/end-angle arcs, negative-angle spokes).
+; GFX_OP=4. docs/spec-basic-graphics-g4.md.
 ;
-; Own-design integer midpoint circle (host-fit against 6 captured VG-8020
-; circles, scratchpad/g4_circle_fit.py -- spec §4.1):
+; Midpoint circle (spec §4.1):
 ;   x=0, y=r, d=1-r
 ;   while x<=y: emit the 8 mirrored octant points; if d<0: d+=2x+3
 ;               else: d+=2(x-y)+5, y--; x++
-; State lives in GFX_QX/QY/QD (own cells, distinct from G3's GFX_CX/CY --
-; those are reserved for the FINAL absolute screen point fed to gfx_plot_cur,
-; per spec §6 "plot scratch ... reuse G3 GFX_CX/CY for the plotted pixel").
+; State is GFX_QX/QY/QD; GFX_CX/CY hold the final absolute screen point fed to
+; gfx_plot_cur.
 ;
-; Per-point minor scale (§4.2): the resident resolves aspect into GFX_ASPMAJ
-; (which raw offset is the SCALED one -- y if x-major, x if y-major) and an
-; 8.8 fixed-point GFX_ASPS (256 = no scale). The tenant applies
-; off' = sign(off)*((|off|*ASPS+128)>>8) to whichever offset GFX_ASPMAJ
-; selects, for EVERY mirrored point (gfx_circ_scale).
+; Aspect (§4.2): the resident resolves it into GFX_ASPMAJ (which raw offset is
+; scaled: y if x-major, x if y-major) and an 8.8 factor GFX_ASPS (256 = none).
+; Every mirrored point gets off' = sign(off)*((|off|*ASPS+128)>>8) on the
+; selected offset (gfx_circ_scale).
 ;
-; Arc mask (D-ARCMASK, 2026-08-17, docs/arcmask-msx1-characterization.md):
-; when GFX_ARCF=1, a point is kept iff its (octant, in-octant step index)
-; pair lies in the CLOSED cyclic interval between the two marshalled
-; boundaries -- the STEP-INDEX WEDGE (gfx_circ_keep). The octant is STATIC
-; per mirror position (a gco_e8tab constant in gco_emit8), the step index is
-; the loop's own qx, and the test runs on the RAW point BEFORE the minor
-; scale -- measured: the reference masks pre-scale (the r=700 ASPS=35 arc row
-; is byte-exact only that way). Boundaries, wrap flag and pending-spoke
-; endpoint vectors are computed once per CIRCLE by gfx_circ_wedge_prep from
-; the (oct_raw, u14) records sub/circleparse.asm marshals. This RETIRES the
-; 2026-07-21 cross-product wedge (gfx_cross_ge0, the QTAB boundary vectors,
-; GFX_ARCBIG) -- see the section header above gwp_pos for the measurement
-; that refuted it and the rule that replaced it.
+; Arc mask (docs/arcmask-msx1-characterization.md): with GFX_ARCF=1 a point is
+; kept iff its (octant, in-octant step index) pair lies in the closed cyclic
+; interval between the two marshalled boundaries (gfx_circ_keep). The octant is
+; static per mirror position (gco_e8tab), the step index is the loop's qx, and
+; the test runs on the raw point before the minor scale, as the reference does.
+; Boundaries, wrap flag and spoke endpoint vectors are computed once per circle
+; by gfx_circ_wedge_prep from the (oct_raw, u14) records sub/circleparse.asm
+; marshals. Spokes (negative angles) are drawn as line ops after the arc.
 ;
-; 🔴 BOUNDED-DOMAIN NOTE -- REWRITTEN BY D-CIRCDOM, WHICH MEASURED IT FALSE.
-; It used to read "guaranteed for the blessed r<=255 domain", and there is no
-; r<=255 anywhere in the tree. The radius domain is enforced at exactly two
-; sites and it is 0..32767:
-;
-;   UPPER  basic/graphics.asm cp_req_int -> gfx_eval_int16   ERR 6 for |r|>=32768
-;   LOWER  sub/circleparse.asm cpt_after_r `jp m,cpt_err5`   ERR 5 for r<0
-;
-; D-CIRCDOM also measured a PRODUCT precondition -- |v|*ASPS <= 65535 -- and
-; found it FALSE and reachable, because the multiply kept only the low 16 bits.
-;
-; 🔴 THAT HALF IS FIXED (D-CIRCOVF, docs/circovf-msx1-oracle.md). There is now
-; no precondition on the product at all: gfx_circ_scale carries it at full
-; width through gfx_mul16r. (D-CIRCOVF also widened gfx_cross_ge0 to 32 bits
-; for the same reason; D-ARCMASK then retired that routine outright -- the
-; arc mask no longer multiplies at all.) The whole 0..32767 radius domain is
-; honest.
-;
-; THE ORACLE THAT WAS MISSING, AND WHY IT WAS MISSING. D-CIRCDOM's six DIFF rows
-; all have the REFERENCE drawing 0 px on screen -- they say "zerobas paints where
-; the reference paints nothing" and cannot say what right looks like. That is a
-; theorem, not a gap in the corpus: an overflowing point has a scaled minor
-; offset >= 256 and the screen is 192 tall, so no overflowing point can be on
-; screen WHILE THE CENTRE IS -- and every CIRCLE row in the tree's history is
-; centred at (128,96). Moving the centre off screen along the MINOR axis puts
-; the overflowing part of the figure on the visible band, and the reference then
-; draws it. Measured, whole pattern plane, VG-8020 vs zerobas-before:
-;
-;   CIRCLE(128,445),284         ref 256 px 05f66505   zerobas-before   9 px
-;   CIRCLE(128,445),300         ref 256 px 328ae002   zerobas-before   0 px
-;   CIRCLE(128,448),528,,,,.5   ref 253 px 2f2dda11   zerobas-before   0 px
-;   CIRCLE(262,96),528,,,,2     ref  71 px 345fa7bd   zerobas-before 121 px
-;   CIRCLE(128,445),255         ref  55 px 72c98b29   CONTROL, identical
-;   CIRCLE(128,346),500,,,,.5   ref 256 px 722d4c19   CONTROL, identical
-;
-; All four DIFF rows match a FULL-WIDTH, ROUND-HALF-UP product byte for byte; a
-; saturating model and the wrapping model are both refuted at sha1 level. Note
-; the fourth row: zerobas painted MORE than the reference there, the opposite
-; direction to all six of D-CIRCDOM's. Never crashes, before or after.
-;
-; ⚠️ D-CIRCDOM already corrected the old note's blast radius (it said a large
-; radius "may mis-rasterise the ARC MASK"; gfx_circ_scale runs on EVERY point of
-; EVERY circle). That correction stands.
-;
-; 🔴 AND THE `$8000` COUPLING THIS HEADER USED TO WARN ABOUT DOES NOT BIND. It
-; said fixing the overflow would make `$8000` reachable at gfx_circ_scale's
-; re-negate. The arithmetic is right and the conclusion is design-dependent:
-; ASPS=256 is the only value that reaches 32768 and the only value for which the
-; scale is the IDENTITY, so four bytes of branch cap the result at 32767 there
-; and 32639 on the multiply arm. What DID become reachable was gfx_cross_ge0's
-; products -- widened by D-CIRCOVF, then retired with the whole routine by
-; D-ARCMASK (the step-index mask has no products).
+; Radius domain 0..32767: the upper bound is enforced by basic/graphics.asm
+; cp_req_int (ERR 6 for |r|>=32768), the lower by sub/circleparse.asm
+; cpt_after_r (ERR 5 for r<0). gfx_circ_scale carries |v|*ASPS at full width
+; (gfx_mul16r), so the product has no precondition; the reference computes the
+; same full-width, round-half-up product (docs/circovf-msx1-oracle.md).
 ; ===========================================================================
 gfx_circle_op:
                 ei                          ; interrupts LIVE for the (possibly long) draw
                 ld      a,(GFX_ARCF)
                 or      a
                 jr      z,gco_noarc         ; full circle/ellipse -- wedge unused
-                call    gfx_circ_wedge_prep ; M + S/E wedge + spoke vectors
-                                            ; from GFX_SOCT/EOCT (D-ARCMASK)
+                call    gfx_circ_wedge_prep ; wedge + spoke vectors from GFX_SOCT/EOCT
 gco_noarc:
                 call    gfx_circ_init
 gco_loop:
-                ; while QX <= QY -- SIGNED compare. r=0 (and the last step of any
-                ; radius) can drive QY to -1, which an UNSIGNED cf-based test reads
-                ; as 65535 (>= QX), never terminating -- found live via r_zero
-                ; drawing extra garbage octant points (see the G4 slice report).
-                ; sbc hl,de sets S = bit15 of the 16-bit result (unlike add hl,de,
-                ; sbc DOES affect S/Z), so "QY-QX < 0" (QX>QY) is a plain `jp m`.
+                ; while QX <= QY, signed compare: r=0 (and the last step of any
+                ; radius) can drive QY to -1, which an unsigned test reads as 65535 and
+                ; never terminates. sbc sets S, so QX>QY is a plain `jp m`.
                 ld      hl,(GFX_QY)
                 ld      de,(GFX_QX)
                 or      a
@@ -1342,15 +1171,9 @@ gco_loop:
                 call    gfx_circ_next
                 jr      gco_loop
 gco_done:
-                ; --- deferred spokes + work area (G8 space carve, 2026-07-22) ---
-                ; These used to be the resident circ_draw's tail: ~120 B of pure
-                ; marshalling whose only real work was two more subrom_calls back
-                ; into THIS island. Folding them in makes each of those a plain
-                ; internal `call gfx_line_op` and funds G8's resident half without
-                ; evicting anything outside the graphics arc
-                ; (docs/spec-basic-graphics-g8.md §6). Order is load-bearing: the
-                ; spokes are drawn AFTER the arc (§9 G4-spoke), and the work-area
-                ; writes keep G4's signed-off GXPOS=r / GYPOS=cy residue quirk.
+                ; --- deferred spokes + work area ---
+                ; The spokes are drawn after the arc. GXPOS = r / GYPOS = cy is the
+                ; residue the reference leaves.
                 ld      a,(GFX_SNEG)
                 or      a
                 call    nz,gco_spoke_s
@@ -1369,9 +1192,9 @@ gco_done:
                 ret
 
 ; --- gco_spoke_s / gco_spoke_e / gco_spoke: a radius spoke ------------------
-; A negative start/end angle asks for a radius line from the centre out along
-; that boundary vector (spec G4 §5.3). IN (gco_spoke): HL = the vector's base
-; cell (X at +0, Y at +2). Runs the island's own line op directly -- no CALSLT.
+; Draws a line from the centre along the boundary vector (a negative start/end
+; angle). IN (gco_spoke): HL = the vector's base cell (X at +0, Y at +2). Calls
+; gfx_line_op directly.
 gco_spoke_s:
                 ld      hl,GFX_SVX
                 jr      gco_spoke
@@ -1404,29 +1227,19 @@ gco_spoke:
                 jp      gfx_line_op         ; tail call: its ret serves ours
 
 ; ===========================================================================
-; G4 arc boundary -- D-ARCMASK STEP-INDEX WEDGE (2026-08-17). Replaces the
-; 2026-07-21 trig-free QTAB boundary-VECTOR design and its cross-product mask
-; (docs/arcmask-msx1-characterization.md).
+; Arc boundary: step-index wedge (docs/arcmask-msx1-characterization.md).
 ;
-; The retired design computed S/E as rounded exact rays (round(r*|cos|),
-; -round(r*|sin|)) and kept a point iff it lay in the cross-product wedge.
-; Its "host-fit ALL MATCH" evidence was real and its corpus could not see the
-; question: radii 4..20, every arc row r=15, where the divergence is 0.5 px.
-; Measured on 54 whole reference planes at radii to 700, the exact-ray rule
-; reproduces 2-4; the rule below reproduces 53 (the 54th is the spoke-line
-; row, filed separately). With o = floor(theta/(pi/4)) and u the fraction
-; into that octant, the reference's boundary is the octant loop's STEP INDEX
-; distributed LINEARLY over the angle:
+; With o = floor(theta/(pi/4)) and u the fraction into that octant, the
+; reference's boundary is the octant loop's step index distributed linearly over
+; the angle:
 ;
 ;     M   = floor(r/sqrt(2))     the octant's top step index
 ;     pos = floor(u*M)           position along the octant, always
 ;     k   = pos                  in an EVEN octant (step rises with theta)
 ;     k   = M - pos              in an ODD octant  (step falls with theta)
 ;
-; both boundaries INCLUSIVE, and the angle marshalled at SINGLE precision
-; (sub/circleparse.asm cpt_boundary_prep). Every arithmetic choice below was
-; simulated at width against the banked planes before this asm existed
-; (scratchpad/arcmask_asmsim2.py) -- the circovf_asmsim discipline.
+; both boundaries inclusive, the angle marshalled at single precision
+; (sub/circleparse.asm cpt_boundary_prep).
 ; ===========================================================================
 
 ; ---------------------------------------------------------------------------
@@ -1454,21 +1267,17 @@ gwp_pos:
 ;   GFX_WS_O/P = start boundary (octant, pos); GFX_WE_O/P = end boundary
 ;   GFX_WRAPF  = pair S > pair E lexicographically (the wedge crosses 0)
 ;   GFX_FULLW  = pairs equal but the RAW (oct,u14) records differ -- a
-;                near-2*pi sweep, keep everything (the old ARCBIG wrap case)
-;   GFX_SVX/EVX = pending spokes' endpoint vectors: the OCTANT POINT at the
-;                boundary, minor-scaled. Measured (G4-arcbnd round 3, banked
-;                since July, read by D-ARCMASK): the reference's spoke at
-;                -0.01 lands on the octant point (15,0), NOT on the retired
-;                QTAB vector's nudged (15,-1).
+;                near-2*pi sweep, keep everything
+;   GFX_SVX/EVX = pending spokes' endpoint vectors: the minor-scaled octant point
+;                at the boundary (the reference's spoke at -0.01 lands on the
+;                octant point (15,0))
 ; Clobbers everything incl. GFX_QX/QY/QD (gfx_circle_op re-inits after) and
-; GFX_PX/PY/GFX_CS_AX as walk scratch (dead until the draw starts).
+; GFX_PX/PY/GFX_CS_AX as walk scratch.
 ; ---------------------------------------------------------------------------
 gfx_circ_wedge_prep:
-                ; M = floor(r/sqrt2): candidate (r*46341)>>16, then ONE floor
-                ; correction -- 46341/65536 > 1/sqrt2, so the candidate only
-                ; ever OVERSHOOTS, by at most 1; it is wrong on 410 of the
-                ; 32768 radii (arcmask_asmsim2.py, exhaustive), and M is right
-                ; iff 2*M*M <= r*r (both fit 32 bits).
+                ; M = floor(r/sqrt2): candidate (r*46341)>>16, then one floor
+                ; correction. 46341/65536 > 1/sqrt2, so the candidate only overshoots,
+                ; by at most 1; M is right iff 2*M*M <= r*r (both fit 32 bits).
                 ld      hl,(GFX_R)
                 ld      de,46341
                 call    gfx_mul16u32        ; DE:HL = r*46341
@@ -1527,7 +1336,7 @@ gwp_mok:
                 ld      a,h
                 or      l
                 jr      nz,gwp_spokes       ; PE > PS -> plain wedge
-                ; pairs EQUAL: FULLW iff the RAW records differ (near-2*pi)
+                ; pairs equal: FULLW iff the raw records differ (near-2*pi sweep)
                 ld      hl,GFX_SOCT
                 ld      de,GFX_EOCT
                 ld      b,4
@@ -1599,10 +1408,10 @@ gsv_walk:
                 or      a
                 sbc     hl,de               ; still qx <= qy ?
                 jp      p,gsv_walk
-                ld      hl,(GFX_PY)         ; walked off the end (k beyond the
-                ld      (GFX_QX),hl         ; octant, e.g. M-0 at r=24 where the
-                ld      hl,(GFX_CS_AX)      ; loop tops out at M+1) -> use the
-                ld      (GFX_QY),hl         ; LAST emitted step
+                ld      hl,(GFX_PY) ; k beyond the octant (the loop tops out
+                ld      (GFX_QX),hl ; at M+1): use the last emitted step
+                ld      hl,(GFX_CS_AX)
+                ld      (GFX_QY),hl
 gsv_have:
                 pop     af                  ; octant
                 ; mirror (qx,qy) into the octant. From the static map:
@@ -1638,7 +1447,7 @@ gsv_xpos:
 gsv_ypos:
                 ld      (GFX_PX),hl         ; vx
                 ld      (GFX_PY),de         ; vy
-                call    gfx_asp_scale       ; the minor axis scaled (D-KWIDXCARVE)
+                call    gfx_asp_scale ; minor axis scaled
 gsv_store:
                 pop     de                  ; dest base
                 ld      hl,(GFX_PX)
@@ -1657,10 +1466,8 @@ gsv_store:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_circ_init -- IN: GFX_R (radius). OUT: GFX_QX=0, GFX_QY=r, GFX_QD=1-r
-; (spec §4.1). Pure (RAM only, no ports) -> host-unit-testable, mirroring
-; G3's gfx_bres_init. Clobbers A, DE, HL.
-; ---------------------------------------------------------------------------
+; gfx_circ_init -- IN: GFX_R (radius). OUT: GFX_QX=0, GFX_QY=r, GFX_QD=1-r.
+; Pure (RAM only, no ports). Clobbers A, DE, HL.
 gfx_circ_init:
                 ld      hl,(GFX_R)
                 ld      (GFX_QY),hl
@@ -1674,9 +1481,8 @@ gfx_circ_init:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_circ_next -- advance the midpoint-circle state one step (spec §4.1):
-; d<0 ? d+=2x+3 : (d+=2(x-y)+5, y--); x++. Pure (RAM only) -> host-unit-
-; testable, mirroring G3's gfx_bres_next. Clobbers A, DE, HL.
+; gfx_circ_next -- advance the midpoint-circle state one step:
+; d<0 ? d+=2x+3 : (d+=2(x-y)+5, y--); x++. Pure (RAM only). Clobbers A, DE, HL.
 ; ---------------------------------------------------------------------------
 gfx_circ_next:
                 ld      hl,(GFX_QD)
@@ -1711,15 +1517,12 @@ gco_incx:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gco_emit8 -- emit the 8 mirrored points of the current (GFX_QX,GFX_QY):
-; (+-x,+-y) and (+-y,+-x), each through gfx_circ_emit_point. Clobbers
-; everything.
+; gco_emit8 -- emit the 8 mirrored points of the current (GFX_QX,GFX_QY),
+; (+-x,+-y) and (+-y,+-x), each through gfx_circ_emit_point. Clobbers everything.
+; Each mirror carries its static octant (it never depends on the point), so the
+; arc mask needs no per-point atan. (BASIC angle = atan2(-dy, dx); octant o
+; covers [o*pi/4, (o+1)*pi/4).) Table driven.
 ; ---------------------------------------------------------------------------
-; Each mirror carries its STATIC octant (D-ARCMASK): the octant of a mirror
-; position never depends on the point, so the mask needs no per-point atan --
-; the octant field of each gco_e8tab entry IS the direction decomposition.
-; (BASIC angle = atan2(-dy, dx); octant o covers [o*pi/4, (o+1)*pi/4).)
-; One table-driven loop instead of eight unrolled emits (D-REREAD sub batch 2).
 gco_emit8:
                 ld      hl,gco_e8tab
 gce8_lp:
@@ -1746,9 +1549,8 @@ gce8_nosw:
                 or      a
                 jr      nz,gce8_lp
                 ret
-; [bit 7 swap BC/DE][bit 6 negate BC][bit 5 negate DE][bits 0-2 octant], in the
-; old emit order; 0 ends. ~1000 T more per circle step, ROM over speed, Joost
-; 2026-10-20 / D-REREAD sub batch 2.
+; Table: [bit 7 swap BC/DE][bit 6 negate BC][bit 5 negate DE][bits 0-2 octant];
+; 0 ends.
 gco_e8tab:      db      $06                 ; (+x,+y)  octant 6
                 db      $21                 ; (+x,-y)  octant 1
                 db      $45                 ; (-x,+y)  octant 5
@@ -1759,20 +1561,9 @@ gco_e8tab:      db      $06                 ; (+x,+y)  octant 6
                 db      $E3                 ; (-y,-x)  octant 3
                 db      0
 
-; ---------------------------------------------------------------------------
-; gfx_circ_emit_point -- IN: A = the mirror's static octant (0..7), BC=dx
-; (raw octant offset, signed), DE=dy (raw). The arc mask (gfx_circ_keep) runs
-; FIRST, on the RAW point -- the octant plus the loop's own qx -- because the
-; reference masks BEFORE the minor scale: the r=700 ASPS=35 arc row is
-; byte-exact only pre-scale (D-ARCMASK, arcmask_refmodel2.py). Then the
-; minor-axis 8.8 scale (GFX_ASPMAJ selects which of dx/dy), then the plot at
-; (GFX_CXC+dx',GFX_CYC+dy') via gfx_plot_cur (its own clip + DI-guarded RMW).
-; Clobbers everything.
-; ---------------------------------------------------------------------------
-; gfx_asp_scale -- D-KWIDXCARVE (2026-11-11): the aspect's MINOR axis scaled in place,
-; GFX_PX when y-major (GFX_ASPMAJ <> 0, aspect > 1), else GFX_PY (x-major, the no-scale
-; default). It stood twice, in gsv_ypos and gfx_circ_emit_point (scratchpad n-gram scan,
-; 26 B each). Clobbers A, HL (and what gfx_circ_scale clobbers).
+; gfx_asp_scale -- the aspect's minor axis scaled in place: GFX_PX when y-major
+; (GFX_ASPMAJ <> 0, aspect > 1), else GFX_PY (x-major, the no-scale default).
+; Clobbers A, HL (and what gfx_circ_scale clobbers).
 gfx_asp_scale:
                 ld      a,(GFX_ASPMAJ)
                 or      a
@@ -1787,12 +1578,18 @@ gas_y:
                 ld      (GFX_PY),hl
                 ret
 
+; gfx_circ_emit_point -- IN: A = the mirror's static octant (0..7), BC=dx (raw octant
+; offset, signed), DE=dy (raw). The arc mask (gfx_circ_keep) runs first, on the raw
+; point, because the reference masks before the minor scale. Then the minor-axis
+; 8.8 scale (GFX_ASPMAJ selects which of dx/dy), then the plot at
+; (GFX_CXC+dx',GFX_CYC+dy') via gfx_plot_cur (its own clip + DI-guarded RMW).
+; Clobbers everything.
 gfx_circ_emit_point:
                 ld      (GFX_PX),bc
                 ld      (GFX_PY),de
                 call    gfx_circ_keep       ; CF=1 iff this point survives (A=octant)
                 ret     nc
-                call    gfx_asp_scale       ; the minor axis scaled (D-KWIDXCARVE)
+                call    gfx_asp_scale ; minor axis scaled
 gcep_plot:
                 ld      hl,(GFX_CXC)
                 ld      de,(GFX_PX)
@@ -1806,45 +1603,15 @@ gcep_plot:
 
 ; ---------------------------------------------------------------------------
 ; gfx_circ_scale -- IN: HL=v (signed raw offset). OUT: HL = sign(v) *
-; ((|v|*GFX_ASPS+128)>>8), the 8.8 minor scale (spec §4.2). Clobbers A, BC, DE.
+; ((|v|*GFX_ASPS+128)>>8), the 8.8 minor scale. Clobbers A, BC, DE.
 ;
-; 🔴 THE "BOUNDED-DOMAIN" LINE THAT USED TO BE HERE IS RETIRED (D-CIRCDOM). It
-; read "|v|*ASPS assumed <=65535 (true for |v|<=255, ASPS<=256 -- the blessed
-; r<=255 domain)", and docs/fixpoint8000-msx1-sweep.md §4.2 rested FOUR $8000
-; verdicts on it. One comment, four rows, and it stated an OVERFLOW bound while
-; being cited for a $8000 bound. Both halves are now separated and sited:
-;
-;  * DOMAIN. There is no r<=255 rule anywhere. The radius is 0..32767, enforced
-;    at basic/graphics.asm cp_req_int (gfx_eval_int16, ERR 6 at |r|>=32768) and
-;    sub/circleparse.asm cpt_after_r (`jp m,cpt_err5`, ERR 5 at r<0). ASPS is
-;    0..256 by construction (minor_ratio = aspect if aspect<1 else 1/aspect).
-;
-;  * $8000 AT gfx_abs16 (the call below). Input is GFX_PX/GFX_PY = +-GFX_QX /
-;    +-GFX_QY from gco_emit8, and gfx_circ_init seeds QY=r with QY only ever
-;    decrementing and QX climbing while QX<=QY -- so |v| <= r <= 32767.
-;    $8000 UNREACHABLE, by the int16 coercion above, NOT by 255.
-;
-;  * $8000 AT THE RE-NEGATE (the `xor a / sub l / ...` tail below). 🔴 THE
-;    REASON CHANGED IN D-CIRCOVF AND THE VERDICT DID NOT. It used to be 0..255
-;    BY CONSTRUCTION, via a `ld l,h / ld h,0` that also caused the overflow
-;    below; removing that truncation is exactly what D-CIRCDOM predicted would
-;    make $8000 reachable here for the first time. It did not, because of the
-;    branch above: ASPS is 0..256, and ASPS=256 -- the ONLY value whose exact
-;    (32767*256+128)>>8 is 32768 -- is also the only value for which this whole
-;    routine is the IDENTITY, so it never reaches the multiply. The two arms
-;    cap at |v| <= 32767 and at (32767*255+128)>>8 = 32639 respectively.
-;    $8000 UNREACHABLE, now by a 32767 bound rather than a 255 one.
-;    ⚠️ THAT MAKES THE IDENTITY ARM LOAD-BEARING FOR CORRECTNESS, not just for
-;    speed. Deleting it reinstates the fixed point. Knifed: K-CO2 in
-;    scratchpad/circovf_knives.py reddens 19 rows, EXACT against a prediction
-;    derived from the gate's own case list.
-;
-;  * OVERFLOW. FIXED (D-CIRCOVF, docs/circovf-msx1-oracle.md). gfx_mul16r
-;    carries |v|*ASPS in a 24-bit accumulator, so there is no product bound left
-;    to state. The reference was MEASURED to compute this product at full width
-;    and round half-up: four rows on three code paths, byte-identical across the
-;    whole 6144-byte plane, with a saturating model and the old wrapping model
-;    both refuted at sha1 level. See gfx_circle_op's header for the row table.
+; |v| <= r <= 32767 (GFX_PX/GFX_PY are +-QX/QY from gco_emit8; QY starts at r and
+; only decrements, QX climbs while QX<=QY), so gfx_abs16 never meets $8000.
+; ASPS is 0..256. ASPS=256 (the default, and every aspect of exactly 1) is the
+; identity and skips the multiply. That arm is load-bearing: 256 is the only
+; ASPS whose exact result could reach 32768, which would hit $8000 at the
+; re-negate. The multiply arm caps at (32767*255+128)>>8 = 32639, and
+; gfx_mul16r carries the product at full width, so it cannot overflow.
 ; ---------------------------------------------------------------------------
 gfx_circ_scale:
                 call    gfx_abs16           ; HL=|v|, A=sign ($01 pos / $FF neg)
@@ -1852,12 +1619,7 @@ gfx_circ_scale:
                 ld      de,(GFX_ASPS)
                 ld      a,d
                 or      a
-                jr      nz,gcs_signed       ; ASPS=256 (D=1) -> scale is the
-                                            ; IDENTITY: (|v|*256+128)>>8 = |v|,
-                                            ; and HL is already |v|. This is the
-                                            ; default and every aspect of exactly
-                                            ; 1; it also keeps the result at
-                                            ; <= 32767 -- see the header.
+                jr      nz,gcs_signed ; ASPS=256 (D=1): scale is the identity
                 ld      a,e                 ; A = ASPS, 0..255
                 ex      de,hl               ; DE = |v|
                 call    gfx_mul16r          ; HL = (|v|*ASPS+128)>>8, full width
@@ -1865,9 +1627,7 @@ gcs_signed:
                 pop     af
                 cp      $01
                 ret     z                   ; was non-negative -> done
-                ; negate HL (own-design two's-complement negate, gfx_abs16's idiom).
-                ; HL is 0..255 here BY CONSTRUCTION (the `ld l,h / ld h,0` two lines
-                ; up), so this negate cannot meet $8000 -- D-CIRCDOM, see header.
+                ; negate HL (gfx_abs16's idiom); cannot meet $8000, see the header
                 xor     a
                 sub     l
                 ld      l,a
@@ -1877,17 +1637,13 @@ gcs_signed:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_circ_keep -- the D-ARCMASK step-index wedge test. IN: A = the current
-; mirror's STATIC octant (0..7); reads GFX_QX (the loop's step index -- always
-; min(|dx|,|dy|)), GFX_M and the wedge cells. OUT: CF=1 iff the point is
-; plotted: always when GFX_ARCF=0 or GFX_FULLW=1; else iff the point's
-; normalized (octant,pos) pair lies in the CLOSED cyclic interval from
-; (GFX_WS_O,GFX_WS_P) to (GFX_WE_O,GFX_WE_P) -- lexicographic pair compares,
-; wrap decided once per CIRCLE (GFX_WRAPF). Pure 16-bit RAM arithmetic: this
-; replaces two gfx_cross_ge0 calls per point -- four 16x16->32 multiplies and
-; two 32-bit compares -- with at most three 16-bit compares, which is the
-; whole of the 5-6x arc slowdown D-ARCMASK measured against the reference.
-; Clobbers A, BC, DE, HL.
+; gfx_circ_keep -- the step-index wedge test. IN: A = the current mirror's
+; static octant (0..7); reads GFX_QX (the step index, always min(|dx|,|dy|)),
+; GFX_M and the wedge cells. OUT: CF=1 iff the point is plotted: always when
+; GFX_ARCF=0 or GFX_FULLW=1; else iff the point's normalized (octant,pos) pair
+; lies in the closed cyclic interval from (GFX_WS_O,GFX_WS_P) to
+; (GFX_WE_O,GFX_WE_P), by lexicographic pair compares; wrap is decided once per
+; circle (GFX_WRAPF). Pure 16-bit arithmetic. Clobbers A, BC, DE, HL.
 ; ---------------------------------------------------------------------------
 gfx_circ_keep:
                 ld      c,a                 ; C = octant
@@ -1906,9 +1662,8 @@ gfx_circ_keep:
                 or      a
                 sbc     hl,de               ; M - qx (may be -1: qx tops at M+1)
 gck_norm:
-                ; normalize (C,HL) to 0 <= pos <= M-1. One step each way
-                ; suffices (qx <= M+1); M=0 (r<=1) skips -- pos is 0 either
-                ; way, matching arcmask_asmsim2's draw_pair exactly.
+                ; normalize (C,HL) to 0 <= pos <= M-1. One step each way suffices
+                ; (qx <= M+1); M=0 (r<=1) skips, pos is 0 either way.
                 ld      de,(GFX_M)
                 ld      a,d
                 or      e
@@ -1979,18 +1734,11 @@ gck_keep:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_mul16u32 -- HL:DE := HL * DE, the FULL 32-bit unsigned product (own copy
-; of the classic shift-out-the-multiplier form -- a page-0 tenant cannot reach
-; the main-ROM low region, which is swapped OUT for the duration of this
-; CALSLT). Clobbers A, BC.
-;
-; D-CIRCOVF replaced gfx_mul16u (low-16-only) with this full-width form for
-; gfx_cross_ge0's 2^30 products. D-ARCMASK then RETIRED gfx_cross_ge0 -- the
-; arc mask is a step-index wedge now -- and the callers of this multiply are
-; gfx_circ_wedge_prep's three init-time products (M candidate, M*M, r*r) and
-; gwp_pos's u14*M, all once per CIRCLE, none per point.
+; gfx_mul16u32 -- DE:HL := HL * DE, the full 32-bit unsigned product
+; (shift-out-the-multiplier form; an own copy because a page-0 tenant cannot
+; reach the main-ROM low region, which is swapped out during this CALSLT).
+; OUT: DE = product high word, HL = product low word. Clobbers A, BC.
 ; ---------------------------------------------------------------------------
-; OUT: DE = product HIGH word, HL = product LOW word.
 gfx_mul16u32:
                 ld      b,h
                 ld      c,l                 ; BC = multiplicand
@@ -2030,28 +1778,14 @@ gcm_lp:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_mul16r -- HL := (DE * A + 128) >> 8, the 8.8 round-half-up scale, with
-; the product carried at FULL WIDTH. IN: DE = 0..32767, A = 0..255.
+; gfx_mul16r -- HL := (DE * A + 128) >> 8, the 8.8 round-half-up scale, the
+; product carried at full width. IN: DE = 0..32767, A = 0..255.
 ; OUT: HL = 0..32639. Clobbers A, BC, DE.
 ;
-; D-CIRCOVF. This exists because `(|v|*ASPS+128)>>8` computed through
-; gfx_mul16u WRAPS: that routine keeps the low 16 bits, and |v|*ASPS reaches
-; 8355585. The 24-bit accumulator below is C:HL, shifted left once per
-; multiplier bit (MSB first, `add a,a` supplying the bit), so it never
-; discards one. 32767*255 = 8355585 < 2^24, so C cannot carry out.
-;
-; MEASURED, not assumed: the reference computes this product exactly and
-; rounds half-up. Four rows on three code paths (default aspect, aspect<1,
-; aspect>1) matched a full-width prediction BYTE FOR BYTE across the whole
-; 6144-byte pattern plane, while a saturating model and the wrapping model
-; were both refuted -- docs/circovf-msx1-oracle.md §3.
-;
-; ⚠️ THE OUTPUT IS DELIBERATELY NOT NARROWED TO A BYTE. The `ld l,h / ld h,0`
-; pair this replaces at both callers was the reason three of D-CIRCDOM's five
-; `$8000` verdicts held "by construction" (§6). They still hold -- see
-; gfx_circ_scale's header for the arithmetic -- but they now hold on a bound
-; of 32767, not 255. (gfx_cross_ge0, whose products were sized off that
-; bound, is retired -- D-ARCMASK.)
+; The 24-bit accumulator C:HL is shifted left once per multiplier bit (MSB
+; first, `add a,a` supplying the bit), so no bit is discarded; 32767*255 < 2^24,
+; so C cannot carry out. The result is deliberately not narrowed to a byte (see
+; gfx_circ_scale).
 ; ---------------------------------------------------------------------------
 gfx_mul16r:
                 ld      hl,0
@@ -2078,18 +1812,10 @@ gmr_rnd:
 
 ; ---------------------------------------------------------------------------
 ; gfx_neg16_bc / gfx_neg16_de -- two's-complement negate BC / DE in place
-; (gfx_abs16's own idiom). Clobbers A.
-; 🔴 $8000 REACHABILITY (D-CIRCDOM). docs/fixpoint8000-msx1-sweep.md §4.2 marked
-; these "out of domain, callers are the circle/arc vectors, same bound" -- citing
-; gfx_circ_scale's "blessed r<=255" comment, which never existed as a rule. The
-; verdict stands; the reason is different and is worth stating because it is the
-; ONLY one of the five sites bounded by the radius rather than by a truncation:
-; the ONLY callers are gco_emit8's mirror loop (gco_e8tab), which passes GFX_QX / GFX_QY
-; and nothing else. gfx_circ_init seeds QY=r, gfx_circ_next only ever decrements
-; QY and increments QX, and gco_loop stops once QX>QY -- so both are in -1..r,
-; and r is 0..32767 (sub/circleparse.asm cpt_after_r). The largest magnitude that
-; can arrive here is $7FFF, one short of the fixed point. If the radius domain
-; ever widens, THIS is the site that needs a $8000 arm first.
+; (gfx_abs16's idiom). Clobbers A.
+; The only callers are gco_emit8's mirror loop (gco_e8tab), which passes GFX_QX /
+; GFX_QY, both in -1..r with r <= 32767, so $8000 never arrives. If the radius
+; domain ever widens, this is the site that needs a $8000 arm first.
 ; ---------------------------------------------------------------------------
 gfx_neg16_bc:
                 xor     a
@@ -2109,78 +1835,36 @@ gfx_neg16_de:
                 ret
 
 ; ===========================================================================
-; G5 -- PAINT (SCREEN-2 flood fill). GFX_OP=5. docs/spec-basic-graphics-g5.md.
-; Reuses G3's EI-between-pixels / DI-per-pixel gfx_rmw_at RMW and G2's
-; gfx_point_extract read verbatim -- the only new tenant code is the scanline
-; span-fill engine itself (spec §4, own-design Smith-style) and its
-; fixed-capacity span stack (GFX_PSTK, sysvars.inc; D3).
+; PAINT (SCREEN-2 flood fill). GFX_OP=5. docs/spec-basic-graphics-g5.md.
+; Scanline span-fill engine with a span stack (GFX_PSTK, sysvars.inc).
 ;
-; INSIDE TEST (own-design; spec §4 permits "any correct flood algorithm" since
-; the final bitmap is traversal-order-independent, §4 crux). A pixel "needs
-; fill" (gfx_paint_inside) iff its LIVE effective colour is neither B NOR
-; ALREADY C. The spec's own step-1/2 wording says "not-yet-B"; this tenant
-; also stops at "already C" -- a pixel we (or a coincidentally pre-existing
-; C-coloured pixel) already painted -- for two reasons: (1) it is the ONLY
-; termination argument available without Smith's parent-direction/overhang
-; bookkeeping (spec's own ~5 B/entry stack-entry estimate), since re-scanning
-; an already-filled span with a bare "!=B" test bounces forever between two
-; open rows (traced by hand: neither row ever stops testing "fillable", so
-; neighbour pushes recur without end); testing "!=C" too makes every re-scan
-; of an already-painted span an immediate, cheap no-op, giving the standard
-; amortized-O(area) termination with a plain 3 B/entry (y,xL,xR) stack -- see
-; sysvars.inc's GFX_PSTK header for the capacity this buys back. (2) it
-; matches a well-known PUBLIC MSX/GW-BASIC PAINT-dialect quirk (paint also
-; stops at a point already the same colour as the paint colour) -- so this is
-; not merely a safe internal shortcut, it is plausibly the MORE faithful
-; choice. When C==B this collapses to plain "!=B" (spec's own BOUNDED case).
+; Inside test: a pixel needs fill (gfx_paint_inside) iff its live effective
+; colour is neither B nor already C. Stopping at already-C is the only
+; termination argument available without parent-direction/overhang bookkeeping:
+; re-scanning a filled span with a bare "!=B" test bounces forever between two
+; open rows, while with "!=C" too a re-scan is an immediate no-op (amortized
+; O(area), plain 3 B/entry (y,xL,xR) stack). It is also the reference's
+; behaviour in SCREEN 2 and 3: with a barrier already coloured C inside an open
+; area and a border colour B that appears nowhere, the fill stops at the barrier
+; (`LINE(0,40)-(255,40),9 : PAINT(10,10),9,15` leaves POINT(10,0)=9 and
+; POINT(10,60)=4). When C==B this is plain "!=B". In multicolour, with C != B a
+; painted cell is still "!= B", so only the already-C rule ends the walk.
 ;
-; ✅ AND IT IS NO LONGER A GUESS -- D-PAINTMC MEASURED IT, 2026-08-22. The
-; paragraph that stood here said the pinned battery measured this "neither way
-; (no captured case has a coincidental pre-existing-C pixel inside an otherwise-
-; open region)", and flagged it as the one place this slice's own algorithm
-; choice could diverge from the reference. That gap was the whole point of
-; building the fixture: a barrier ALREADY COLOURED C, inside an open area, with
-; a border colour B that appears NOWHERE on the screen, so the ONLY thing that
-; can stop the fill is the "already C" rule.
+; EI/DI: gfx_paint_op EIs once for the whole fill; gfx_paint_read (the border
+; test) and gfx_paint_plot each bracket their own di/ei around the VDP access.
 ;
-;   SCREEN 2  `LINE(0,40)-(255,40),9 : PAINT(10,10),9,15`
-;             -> POINT(10,0)=9  (it spread)   POINT(10,60)=4  (it STOPPED)
-;   SCREEN 3  the same program
-;             -> POINT(10,0)=9                POINT(10,60)=4
-;
-; on BOTH references (rows ac2.* / ac3.*, scratchpad/paintmc_probe.py). The
-; own-design stop is FAITHFUL, in both modes, and the .spread half of each pair
-; is what excludes the second cause of a 4: a fill that never left the seed.
-; 🎯 It also settles the ONLY remaining termination argument for multicolour:
-; with C != B a painted cell is still "!= B", so nothing but the "already C"
-; rule can ever end the walk -- which is why the D-PAINTMC arm below needed a
-; new PITCH and nothing else.
-;
-; EI/DI discipline (spec §2/§4): gfx_paint_op EIs once for the whole
-; (possibly long) fill; gfx_paint_read (the border test) and gfx_paint_plot
-; (the paint) each bracket their OWN di/ei around their VDP access -- finer
-; grain than "between spans" (spec's own words), matching G3/G4's per-pixel
-; RMW discipline exactly, just applied to reads too (PAINT is the first op
-; whose EI'd loop also does VDP READS, not just writes).
-;
-; Overflow (D3, measured): gfx_pstk_push sets GFX_POVF=1 and simply declines
-; to store past capacity; the flood loop notices GFX_POVF after every
-; gfx_paint_process and aborts immediately (di, ret) with an INCOMPLETE
-; bitmap -- irrelevant, since the resident raises ERR 7 (Out of memory) on
-; return, which aborts the whole statement (raise_error resets SP).
+; Overflow: gfx_pstk_push sets GFX_POVF=1 and declines to store past capacity;
+; the flood loop checks GFX_POVF after every gfx_paint_process and aborts (di,
+; ret) with an incomplete bitmap; the resident raises ERR 7, which resets SP.
 ; ===========================================================================
 
 ; ---------------------------------------------------------------------------
-; 🏗️ D-PAINTSP (2026-09-27, Joost: "grow below SP"): the span stack lives in the
-; FREE GAP between the arrays and the machine stack -- [ARYEND+2, SP -
-; GFX_PAINT_MARGIN), the bounds sub/strheap.asm's GC sort buffer uses but with
-; PAINT's own MEASURED margin (basic/sysvars.inc) --
-; and grows DOWN. It was a fixed 120-span array, so a fill needing 121+ spans
-; raised ERR 7 at NORMAL memory where the reference completes, and a fill under
-; `CLEAR ,&H8500` succeeded where the reference runs out. Now it runs out when
-; memory does. The margin keeps the tenant's own frames AND interrupt frames
-; (the fill runs EI'd) clear of the entries; nothing allocates during a fill,
-; so nothing else claims the gap. Entries stay [y][xL][xR], 3 B.
+; Span stack: it lives in the free gap between the arrays and the machine stack,
+; [ARYEND+2, SP - GFX_PAINT_MARGIN) (the bounds sub/strheap.asm's GC sort buffer
+; uses, with PAINT's own margin from basic/sysvars.inc), and grows down, so the
+; fill runs out when memory does. The margin keeps the tenant's frames and
+; interrupt frames (the fill runs EI'd) clear of the entries; nothing allocates
+; during a fill. Entries are [y][xL][xR], 3 B.
 ; ---------------------------------------------------------------------------
 
 ; gfx_pstk_reset -- base = SP - GFX_PAINT_MARGIN, floor = ARYEND + 2, empty,
@@ -2246,46 +1930,23 @@ gfx_pstk_pop:
                 ld      (GFX_PSP),hl
                 scf
                 ret
-
-; --- (removed) gfx_border_read ----------------------------------------------
-; The original PAINT border test: read a pixel's effective colour 0..15,
-; di-guarded, for use inside gfx_paint_op's EI'd fill. It was SUPERSEDED by
-; gfx_paint_read below, which returns the same colour AND reports whether the
-; pixel's pattern bit is set -- the empirical VG-8020 PAINT bug fix
-; (docs/spec-basic-graphics-g5.md). Every caller moved to gfx_paint_read and
-; this one was left behind, unreferenced, for the whole G5..R1 span; pasmo had
-; been reporting it on every build inside the warning noise.
-; Deleted 2026-07-30 by docs/spec-deadcode-gate.md §3 (24 B of sub page 0), the
-; first finding of the standing gate this slice lands
-; (tools/check_dead_code.py).
-
 ; ---------------------------------------------------------------------------
-; gfx_paint_pitch -- writes GFX_PPITCH: the flood's COORDINATE PITCH, 1 in
-; SCREEN 2 and 4 in MULTICOLOUR. Called ONCE per statement by gfx_paint_op; the
-; seven step sites below then read the byte with `ld hl,GFX_PPITCH`.
+; gfx_paint_pitch -- writes GFX_PPITCH, the flood's coordinate pitch: 1 in
+; SCREEN 2, 4 in MULTICOLOUR. Called once per statement by gfx_paint_op; the
+; step sites read the cached byte with `ld hl,GFX_PPITCH`.
 ;
-; 🎯 THIS ONE VALUE IS THE WHOLE SCREEN-3 FIX (D-PAINTMC). In multicolour four
-; adjacent LOGICAL pixels ARE one 4x4 cell, so a walk advancing by 1 immediately
-; re-tests the cell it just painted: with the default border B == C that cell now
-; reads as a BORDER to its own neighbour and the walk stops dead after the seed.
-; That is the measured symptom D-SCREEN3 §5 excluded PAINT for -- `PAINT(10,10),9`
-; then `POINT(10,0)` read 4 here where both references read 9. Advancing by 4
-; always lands on the NEXT cell, so every test is on a cell the fill has not
-; touched, and the whole span engine above is otherwise unchanged.
+; In multicolour four adjacent logical pixels are one 4x4 cell, so a walk
+; advancing by 1 would re-test the cell it just painted; with the default
+; border B == C that cell reads as a border to its own neighbour and the walk
+; stops after the seed. Stepping by 4 always lands on an untouched cell.
 ;
-; ⚠️ THE PITCH IS NOT THE ONLY HALF: gfx_paint_flood snaps the seed onto the same
-; lattice with `or 3`, so every coordinate the flood ever holds is the
-; BOTTOM-RIGHT pixel of its cell. That choice is deliberate and it is what keeps
-; the two UPPER bounds exactly as they were -- x=255 and y=191 are lattice points
-; in BOTH modes, so `cp 255` and `cp 191` are still the right tests, and only the
-; two LOWER edge tests had to become "< pitch" (which is what `or a` already was,
-; at pitch 1). A `x|0`/`y|0` lattice would have needed 252/188 instead.
+; gfx_paint_flood snaps the seed onto the same lattice with `or 3`, so every
+; coordinate the flood holds is the bottom-right pixel of its cell. x=255 and
+; y=191 are lattice points in both modes, so `cp 255` / `cp 191` stay the
+; upper-bound tests and only the lower-edge tests are "< pitch".
 ;
-; ⚠️ AND IT IS CACHED, NOT ASKED. The first draft called a helper that read
-; SCRMOD at each of the seven sites; tests/test_graphics.py's full-screen case C
-; went from 3,205,330 Z80 steps to 4,339,041 -- +35% on every SCREEN-2 PAINT, and
-; over that test's 4,000,000-step runaway guard. The byte is 0 B of RAM because
-; it aliases G8's dead index cell; see basic/sysvars.inc GFX_PPITCH.
+; The byte is cached rather than derived from SCRMOD at each step site, which
+; made every SCREEN-2 PAINT about 35% slower.
 ; ---------------------------------------------------------------------------
 gfx_paint_pitch:
                 call    gfx_is_mc
@@ -2298,9 +1959,8 @@ gpp_pitch_set:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_plot -- paints the pixel at (GFX_PTESTY,GFX_PTESTX) with GFX_C.
-; di-guarded RMW (mirrors gfx_plot_cur's discipline; skips its 16-bit clip
-; test -- unnecessary here, the fill never generates an out-of-range pixel).
-; Clobbers everything.
+; di-guarded RMW as gfx_plot_cur, without its 16-bit clip test: the fill never
+; generates an out-of-range pixel. Clobbers everything.
 ; ---------------------------------------------------------------------------
 gfx_paint_plot:
                 ld      a,(GFX_PTESTY)
@@ -2313,38 +1973,25 @@ gfx_paint_plot:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_read -- IN: D=y,E=x (di-guarded; clobbers BC/DE/HL). Reports the
-; pixel's effective colour AND whether its PATTERN BIT is set (drawn) vs clear
-; (never-drawn background). OUT: A = effective colour nibble 0..15;
-; Zf=1 iff the bit is CLEAR (background).
+; gfx_paint_read -- IN: D=y, E=x. OUT: A = effective colour nibble 0..15;
+; Zf=1 iff the pixel's pattern bit is clear (never-drawn background).
+; di-guarded; clobbers BC/DE/HL.
 ;
-; WHY THIS EXISTS (BUG FIX, empirically found via the VG-8020 PAINT
-; differential, docs/spec-basic-graphics-g5.md): a group's shared colour
-; byte only ever changes a SET-bit pixel's apparent colour (its own bit
-; picks fg vs bg; painting a DIFFERENT pixel in the same group only changes
-; fg, never bg) -- so a never-drawn (bit-clear) pixel ALWAYS reads back as
-; the group's background nibble, by construction, REGARDLESS of what
-; happens to paint elsewhere in its group. If "border" is tested purely as
-; "effective colour == GFX_B" (gfx_paint_inside's original form), a caller
-; that passes a border colour equal to the CURRENT background (e.g.
-; `PAINT(100,100),7,1` with BAKCLR=1) would see every untouched neighbour
-; pixel read as B and refuse to extend AT ALL, even though nothing was ever
-; actually drawn there -- measured on the reference to still flood (a
-; background match on B is NOT a real border). "Border" therefore means a
-; DRAWN pixel (bit set) whose colour is B; an undrawn pixel is never a
-; border, independent of colour.
+; A group's shared colour byte only changes the apparent colour of set-bit
+; pixels, so an undrawn pixel always reads as the group's background nibble.
+; Testing "border" as plain "colour == GFX_B" would make a border colour equal
+; to the current background (`PAINT(100,100),7,1` with BAKCLR=1) refuse to
+; extend at all although nothing is drawn there; the reference still floods.
+; So a border is a drawn pixel (bit set) whose colour is B; an undrawn pixel
+; is never a border.
 ; ---------------------------------------------------------------------------
 gfx_paint_read:
-                ; D-PAINTMC: the MULTICOLOUR arm. There is NO pattern bit in MC --
-                ; a cell IS its colour -- so the drawn/undrawn distinction the SCREEN-2
-                ; body below is built on has no counterpart, and this arm returns
-                ; Zf=0 UNCONDITIONALLY: no MC cell is ever "never-drawn background".
-                ; That is not a shortcut, it is the MEASURED rule. `PAINT(10,10),9,4`
-                ; with the background at 4 does NOT spread on either reference (rows
-                ; mb.b4.*) -- a background-coloured cell IS a border here, which is the
-                ; exact OPPOSITE of the SCREEN-2 finding recorded below. `cp $FF` is
-                ; the 2-byte way to force NZ while preserving A (a colour is 0..15, so
-                ; it can never equal $FF); `or a` would report colour 0 as background.
+                ; MULTICOLOUR arm: there is no pattern bit, a cell is its colour, so
+                ; return Zf=0 always -- no MC cell is "never-drawn background" (a
+                ; background-coloured cell is a border here, the opposite of
+                ; SCREEN 2; `PAINT(10,10),9,4` with background 4 does not spread).
+                ; `cp $FF` forces NZ and preserves A (a colour is 0..15, never $FF);
+                ; `or a` would report colour 0 as background.
                 di
                 call    gfx_is_mc
                 jr      nz,gprd_g2
@@ -2376,39 +2023,20 @@ gprd_g2:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_inside -- IN: (GFX_PTESTY)=y, (GFX_PTESTX)=x. OUT: CF=1 iff the
-; pixel "needs fill": a DRAWN pixel counts as border/already-done if its
-; colour is GFX_B/GFX_C; an UNDRAWN (background) pixel can never be "border"
-; (gfx_paint_read's own header) but is still short-circuited by the
-; "already C" rule if its background nibble happens to coincide with GFX_C
-; (a PAINT whose C equals the current background is a no-op everywhere,
-; matching the PSET clash rule "c==bg -> clear bit"). Used ONLY to decide
-; whether to PUSH a pixel as the start of a NEW span (gfx_paint_flood's seed
-; test -- see ITS header for why the seed itself no longer even calls this --
-; and gfx_paint_scan_row's neighbour-row scan): the "already C" stop is what
-; keeps an already-fully-painted region from being re-pushed onto the span
-; stack over and over (the D3 stack-budget property). NOT used for
-; extend_lr's own L/R walk -- see gfx_paint_passable below (a SEPARATE bug
-; fix: the "already C" stop here would otherwise also block extend_lr from
-; walking PAST a border pixel that colour-clash "ate" from an adjacent
-; painted pixel, since that eaten pixel now incidentally reads as C too;
-; extend_lr needs the looser passable test to keep walking into newly-opened
-; territory beyond it). Clobbers everything.
+; pixel needs fill: passable (gfx_paint_passable) and its colour is not GFX_C.
+; An undrawn pixel is never a border but is stopped by "already C" if its
+; background nibble equals GFX_C (a PAINT whose C equals the background is a
+; no-op everywhere, as the PSET clash rule c==bg -> clear bit).
+; Used to decide whether to push a pixel as the start of a new span: the
+; "already C" stop keeps a painted region from being re-pushed over and over,
+; which bounds span-stack use. Not used by extend_lr's walk, which needs the
+; looser gfx_paint_passable (a border pixel eaten to C by a painted neighbour's
+; group clash must not stop it). Clobbers everything.
+; gfx_paint_passable leaves B = the pixel's colour, so the C test here needs no
+; re-read. SCREEN 2 scans with gfx_paint_cell instead; this routine serves
+; MULTICOLOUR's per-column scan. A change to the SCREEN-2 meaning of "inside"
+; must change both.
 ; ---------------------------------------------------------------------------
-; 🎯 D-NTFLOOD STEP 1 (2026-09-05): `inside` IS `passable` PLUS THE "ALREADY C"
-; STOP, and it now says so instead of open-coding the same border test a second
-; time. `passable` = (background OR colour != B); `inside` = passable AND
-; colour != C -- read off the two bodies that stood here, which were identical
-; up to that one extra pair. 26 B -> 11 B, and the DRAWN==B test now exists in
-; exactly ONE place, which is what makes the R-FLOOD change below a one-site
-; edit rather than two edits that must agree.
-; ⚠️ `gfx_paint_passable` leaves B = the pixel's colour and never touches it
-; again, which is what lets the `already C` test here run without re-reading
-; VRAM -- the VDP traffic is unchanged, one gfx_paint_read per call as before.
-; 🏎️ D-PAINTCELL: in SCREEN 2 the scan no longer calls this -- gfx_paint_cell
-; answers the same question for a whole cell, and its header shows why there
-; the rule reduces to "colour != C". Its only caller is now MULTICOLOUR's
-; per-column scan, plus the OLD side tests/test_paintcell.py forces through it.
-; A change to the SCREEN-2 meaning of "inside" must change BOTH.
 gfx_paint_inside:
                 call    gfx_paint_passable  ; CF=0 iff a DRAWN==B border; B = colour
                 ret     nc
@@ -2419,23 +2047,15 @@ gfx_paint_inside:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_passable -- IN/OUT/clobbers same as gfx_paint_inside, but CF=1
-; iff the pixel is not a DRAWN==B border (an undrawn/background pixel is
-; always passable regardless of colour -- gfx_paint_read's own header; an
-; already-C pixel is ALSO passable here, unlike gfx_paint_inside). Used ONLY
-; by gfx_paint_extend_lr's L/R walk (own header): a span's visual extent is
-; bounded purely by actual DRAWN border pixels, not by "have I already
-; painted this" -- that distinction belongs to the push decision
-; (gfx_paint_inside above), not the walk. Re-painting an already-C pixel
-; while walking through it is a safe no-op (the clash RMW is idempotent when
-; the group's fg is already C). BUG FIX: without this split, a border pixel
-; incidentally recoloured to C by an adjacent painted pixel's group-clash
-; (the "border eaten" mechanism, spec §3) would falsely look like an
-; impassable stop to extend_lr too, trapping the fill inside the (now
-; partially C-coloured) wall instead of continuing outward -- confirmed
-; empirically (VG-8020 differential: a thin 1-px LINE...,B wall correctly
-; gets "eaten" up to the wall pixel itself on the pre-fix build, but the
-; fill never continued past it into the newly-open region beyond).
+; gfx_paint_passable -- IN/OUT/clobbers as gfx_paint_inside, but CF=1 iff the
+; pixel is not a drawn==B border. An undrawn pixel is always passable; so is an
+; already-C pixel, unlike gfx_paint_inside. Used only by gfx_paint_extend_lr's
+; walk: a span's extent is bounded by drawn border pixels alone, "already
+; painted" belongs to the push decision. Re-painting an already-C pixel while
+; walking through it is a no-op (the clash RMW is idempotent when the group's
+; fg is already C). With the stricter test, a border pixel recoloured to C by
+; an adjacent painted pixel's group clash ("border eaten") would look like a
+; stop and trap the fill inside the wall.
 ; ---------------------------------------------------------------------------
 gfx_paint_passable:
                 ld      a,(GFX_PTESTY)
@@ -2445,32 +2065,13 @@ gfx_paint_passable:
                 call    gfx_paint_read      ; A = colour; Zf=1 iff bit clear (background)
                 ld      b,a                 ; B = colour (LD doesn't touch flags)
                 jr      z,gpsb_ok           ; background -> always passable
-                ; 🎯 D-NTFLOOD STEP 2: A DRAWN PIXEL IS A BORDER ONLY WHEN C == B.
-                ; R-FLOOD, measured by D-NTSEP (scratchpad/ntwall_sep.py): with
-                ; C != B BOTH references fill past EVERY wall, in both
-                ; arrangements, including a wall whose colour is neither B nor C
-                ; -- so it is not a rule about which colour counts as a border,
-                ; it is no bounding at all. The rival R-BONLY ("only B-coloured
-                ; pixels stop bounding") is refuted by the same two rows.
-                ; ⚠️ Every fixture in ntwall_probe.py draws its wall in B's own
-                ; colour, so those 19 rows cannot separate the two rules -- the
-                ; separator had to be a SECOND wall in a THIRD colour
-                ; [[two-rules-that-coincide-on-every-row-you-have]].
-                ; With C != B the only remaining stop is gfx_paint_inside's
-                ; "already C", which is exactly the termination argument this
-                ; file's own gfx_paint_inside header already relies on.
-                ; 🔴 AND IT IS SCREEN-2 ONLY. R-FLOOD was measured in SCREEN 2 and
-                ; the first cut applied it to MULTICOLOUR too, where the
-                ; references DO bound: `graphics-acceptance` went red on FOUR
-                ; MC rows at once -- `mc_border_stops` ref=[9,4] against
-                ; zb=[9,9], plus mc_notch_one_cell / mc_box_bounded /
-                ; mc_bg_border_walk. The two SCREEN-2 pins stayed green
-                ; throughout, so the battery separated the modes for me. This is
-                ; the same mode split `gfx_paint_read` already carries, and for
-                ; the same reason: in MC a cell IS its colour, so the whole
-                ; drawn/undrawn distinction R-FLOOD lives inside does not exist.
-                ; D-PAINTCELL: 24 B -> 18 B, the same three outcomes -- A = B is
-                ; loaded once for both modes (`ld` leaves gfx_is_mc's Zf alone).
+                ; SCREEN 2: a drawn pixel is a border only when C == B. With C != B
+                ; both references fill past every wall, even one in a third colour,
+                ; so nothing bounds the walk; the one remaining stop is
+                ; gfx_paint_inside's "already C". MULTICOLOUR is different: there the
+                ; references do bound, because a cell is its colour and the
+                ; drawn/undrawn distinction does not exist (as in gfx_paint_read).
+                ; A = B is loaded once for both modes (`ld` leaves Zf alone).
                 call    gfx_is_mc           ; Zf=1 iff multicolour (clobbers A only)
                 ld      a,(GFX_B)
                 jr      z,gpsb_cmp          ; MC -> the plain DRAWN==B border test
@@ -2486,14 +2087,15 @@ gpsb_ok:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_op -- GFX_OP=5 entry. EI for the (possibly long) fill; DI only
-; around each pixel's VDP access (gfx_paint_read/gfx_paint_plot each
-; bracket their own). Seed = (GXPOS,GYPOS) low bytes, already range-checked
-; on-screen by the resident (off-screen seed is ERR 5 there -- the tenant
-; never sees one). GFX_C/GFX_B = the resident-marshalled paint/border colours.
+; gfx_paint_op -- GFX_OP=5 entry. EI for the (possibly long) fill; DI only
+; around each pixel's VDP access (gfx_paint_read/gfx_paint_plot bracket their
+; own). Seed = (GXPOS,GYPOS) low bytes, already range-checked on-screen by the
+; resident (an off-screen seed is ERR 5 there). GFX_C/GFX_B = the paint/border
+; colours the resident marshalled.
 ; ---------------------------------------------------------------------------
 gfx_paint_op:
                 ei
-                call    gfx_paint_pitch     ; D-PAINTMC: GFX_PPITCH := 1 / 4
+                call    gfx_paint_pitch     ; GFX_PPITCH := 1 / 4
                 call    gfx_pstk_reset
                 call    gfx_paint_flood
                 di
@@ -2501,42 +2103,29 @@ gfx_paint_op:
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_extend_lr -- given a starting span (GFX_PFY,GFX_PXL,GFX_PXR)
-; already known to lie inside the fillable region, extend PXL leftward and
-; PXR rightward while Inside (stop at a B/already-C pixel or the x=0/255
-; screen edge) -- spec §4 step 1's "walk left/right" shape. Shared by
-; gfx_paint_flood (the seed, where PXL=PXR=seedx to start) AND
-; gfx_paint_process (every span POPped off the stack, not just the seed):
-; gfx_paint_scan_row only tests columns WITHIN its caller's [xL,xR] (its own
-; header), so a pushed sub-span's [xL,xR] is maximal *within that scanned
-; range*, NOT necessarily the row's true geometric extent -- if a bounding
-; wall on the row ABOVE/BELOW ends partway (a concave notch reopening into a
-; wider area), the true width is only found by re-walking every popped span
-; exactly like the seed. Safe to call unconditionally (no separate "is xL
-; still inside" gate needed). Uses gfx_paint_PASSABLE (not gfx_paint_inside)
-; for its own walk -- BUG FIX (empirically found via the VG-8020 differential,
-; docs/spec-basic-graphics-g5.md): a wall pixel "eaten" by an adjacent
-; painted pixel's group-clash now incidentally reads as C, and the stricter
-; gfx_paint_inside would treat that as a stop too, trapping the fill instead
-; of letting it continue into the newly-open territory beyond. Repainting an
-; already-C pixel while walking through it is a safe no-op.
+; gfx_paint_extend_lr -- IN: span (GFX_PFY,GFX_PXL,GFX_PXR) known to lie in
+; the fillable region. Extends PXL leftward and PXR rightward while passable
+; (stops at a drawn==B border or the x=0/255 edge). Updates GFX_PXL/GFX_PXR in
+; place. Clobbers everything + GFX_PSCX.
 ;
-; PAINTS EACH NEWLY-DISCOVERED PIXEL IMMEDIATELY (2nd half of the same bug
-; fix): a group-clash only takes effect the instant a pixel in that group is
-; actually painted, not merely tested-passable -- so if we only RECORDED the
-; new bound here and left the actual painting to gfx_paint_process's later
-; "paint xL..xR" loop, a wall pixel one step further out (a DIFFERENT VRAM
-; group) would still see the old (un-eaten) colour when ITS OWN passability
-; is tested moments later in this same walk, and extend_lr would stop one
-; group too early. Painting inline as we cross each new pixel means the very
-; next pixel's border_read sees the clash's effect immediately, letting the
-; walk cross a whole chain of single-pixel-wide "eaten" walls in one pass
-; (this call site's caller re-paints the same range again afterwards via its
-; own idempotent loop -- harmless).
-; Updates GFX_PXL/GFX_PXR in place. Clobbers everything + GFX_PSCX scratch.
+; Called for the seed and for every popped span: gfx_paint_scan_row only tests
+; columns within its caller's [xL,xR], so a pushed sub-span is maximal only
+; within that range and its true extent (e.g. a notch reopening into a wider
+; area) is found by re-walking it.
+;
+; Uses gfx_paint_passable, not gfx_paint_inside: a wall pixel eaten by a
+; painted neighbour's group clash reads as C, and the stricter test would stop
+; the walk there.
+;
+; Each newly crossed pixel is painted at once. A group clash takes effect only
+; when a pixel is painted, so recording the bound and painting later would let
+; the next wall pixel (another VRAM group) still read its old colour and stop
+; the walk a group early. Painting inline lets one pass cross a chain of
+; single-pixel "eaten" walls; the caller repaints the range, harmlessly.
 ; ---------------------------------------------------------------------------
 gfx_paint_extend_lr:
 gpel_left:
-                ld      hl,GFX_PPITCH       ; D-PAINTMC: 1 (SCREEN 2) / 4 (MC)
+                ld      hl,GFX_PPITCH       ; 1 (SCREEN 2) / 4 (MC)
                 ld      a,(GFX_PXL)
                 cp      (hl)
                 jr      c,gpel_left_done    ; x < pitch -> screen edge, stop
@@ -2553,9 +2142,9 @@ gpel_left:
                 jr      gpel_left
 gpel_left_done:
 gpel_right:
-                ld      hl,GFX_PPITCH       ; D-PAINTMC
+                ld      hl,GFX_PPITCH
                 ld      a,(GFX_PXR)
-                cp      255                 ; 255 is a lattice point in BOTH modes
+                cp      255                 ; 255 is a lattice point in both modes
                 jr      z,gpel_right_done   ; x=255 -> screen edge, stop
                 add     a,(hl)
                 ld      (GFX_PSCX),a
@@ -2572,30 +2161,21 @@ gpel_right_done:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_flood -- MAIN (spec §4 step 1): extend the seed to its maximal
-; span (gfx_paint_extend_lr), push it, then drain the stack via
-; gfx_paint_process until empty or GFX_POVF fires. Clobbers everything.
+; gfx_paint_flood -- extend the seed to its maximal span
+; (gfx_paint_extend_lr), push it, then drain the stack via gfx_paint_process
+; until empty or GFX_POVF fires. Clobbers everything.
 ;
-; BUG FIX (empirically found via the VG-8020 differential, docs/spec-basic-
-; graphics-g5.md): the seed pixel is painted and used as the flood origin even
-; when its own effective colour equals GFX_B. ⚠️ THIS PARAGRAPH USED TO SAY
-; "UNCONDITIONALLY ... (or GFX_C)" AND THE `or GFX_C` HALF WAS NEVER MEASURED:
-; both cases it cites put the seed on B, not on C. It is false -- see the seed
-; admission test in the body below, and docs/spec-basic-paints2seed.md. Measured on the
-; reference: `PAINT(100,100),7,1` on a plain background already == the
-; given border (1) still floods (does NOT no-op); `PAINT(16,16),7,15` with
-; the seed placed EXACTLY on a drawn border pixel (colour 15 == the given
-; border) also floods past it. "== B stops the walk" only applies to
-; pixels the flood extends INTO (gfx_paint_extend_lr/scan_row), never to the
-; seed's own starting point. Painting an already-B/already-C seed pixel is a
-; safe, idempotent RMW either way.
+; The seed is painted and used as the flood origin even when its own colour
+; equals GFX_B: `PAINT(100,100),7,1` on a plain background already equal to the
+; border still floods, and so does a seed placed on a drawn border pixel.
+; "== B stops the walk" applies only to pixels the flood extends into. A seed
+; that already reads the paint colour is refused: see the admission test below.
 ; ---------------------------------------------------------------------------
 gfx_paint_flood:
-                ; D-PAINTMC: snap the seed onto the pitch lattice. C-1 is 0 in
-                ; SCREEN 2 (a no-op `or 0`) and 3 in MULTICOLOUR, which moves the
-                ; seed to the BOTTOM-RIGHT pixel of its own cell -- the same cell
-                ; (cx = x>>2 is unchanged by `or 3`), and the lattice every later
-                ; step keeps it on. See gfx_paint_pitch's header for the corner.
+                ; Snap the seed onto the pitch lattice. C = pitch-1 = 0 (SCREEN 2, a
+                ; no-op `or 0`) or 3 (MULTICOLOUR), which moves the seed to the
+                ; bottom-right pixel of its own cell (cx = x>>2 is unchanged), the
+                ; lattice every later step keeps it on. See gfx_paint_pitch.
                 ld      a,(GFX_PPITCH)
                 dec     a                   ; C = the lattice mask: 0 / 3
                 ld      c,a
@@ -2606,52 +2186,29 @@ gfx_paint_flood:
                 or      c
                 ld      (GFX_PXL),a
                 ld      (GFX_PXR),a
-                ; 🔴 THE SEED IS NOT UNCONDITIONAL IN EITHER MODE, AND THE TEST IS
-                ; A DIFFERENT ONE IN EACH. The paragraph above is what the G5
-                ; differential measured -- a seed placed exactly on a drawn BORDER
-                ; pixel floods -- and it stays true; what it does NOT cover is a seed
-                ; that already reads the PAINT colour, because neither of the two
-                ; cases it cites has one (both put the seed on B). D-PAINTMC and
-                ; D-PAINTS2SEED measured the rest, on both references
-                ; (scratchpad/paintmc_probe.py):
+                ; Seed admission. The test differs per mode:
                 ;
                 ;   MULTICOLOUR -- refuse iff the cell already reads B:
                 ;     `LINE(20,20)-(60,60),15,B : PAINT(20,20),9,15`
-                ;        -> POINT(20,20)=15 (the seed cell is STILL THE WALL),
-                ;           POINT(40,40)=4  (the interior was never entered)  [sd3]
+                ;        -> POINT(20,20)=15 (the seed cell is still the wall),
+                ;           POINT(40,40)=4 (the interior was never entered)
                 ;     `PAINT(10,10),9,4` with the background at 4
-                ;        -> POINT(10,10)=4 -- the seed itself unpainted        [mb.b4]
-                ;     ...and a seed already coloured C floods normally           [sc3]
+                ;        -> POINT(10,10)=4, the seed itself unpainted
+                ;     a seed already coloured C floods normally
                 ;
-                ;   SCREEN 2 -- the MIRROR: refuse iff it already reads C:
-                ;     `PSET(10,10),9 : PAINT(10,10),9,7` -> POINT(10,0)=4        [sc2]
+                ;   SCREEN 2 -- the mirror: refuse iff it already reads C:
+                ;     `PSET(10,10),9 : PAINT(10,10),9,7` -> POINT(10,0)=4
                 ;     `LINE(20,20)-(60,60),15,B : PSET(30,30),9 : PAINT(30,30),9,15`
-                ;        -> POINT(50,50)=4, the interior never entered        [su2.drawn]
-                ;     ...and it covers an UNDRAWN seed too, which only arises when
+                ;        -> POINT(50,50)=4, the interior never entered
+                ;     This also covers an undrawn seed, which only arises when
                 ;     C == the background:
                 ;     `LINE(20,20)-(60,60),15,B : PSET(35,30),9 : PAINT(30,30),4,15`
-                ;        -> POINT(35,30)=9, that drawn pixel SURVIVED           [su2.row]
+                ;        -> POINT(35,30)=9, that drawn pixel survives (a flood would
+                ;           repaint it with C == bg and the clash rule would clear it;
+                ;           it must be on the seed's row to reach the looser walk)
                 ;
-                ; ⚠️ THE LAST ONE TOOK TWO FIXTURES. Draft 1 put the drawn pixel at
-                ; (40,40), a DIFFERENT row from the seed -- reaching it needs a PUSH,
-                ; and a push goes through gfx_paint_inside, which stops at `== C` on
-                ; both sides. With C == the background EVERY undrawn pixel reads
-                ; `== C`, so no span is ever pushed and (40,40) survives either way:
-                ; all three sides read 9 and the row separated nothing. Moving the
-                ; pixel onto the SEED'S OWN ROW puts it inside gfx_paint_extend_lr's
-                ; looser `passable` walk, where no push is involved -- and then a
-                ; flood repaints it with C == bg, the clash rule clears its bit, and
-                ; the two answers are 9 and 4.
-                ; 🔴 D=y, E=x IN REGISTERS -- gfx_paint_read does NOT read
-                ; GFX_PTESTX/Y. Draft 1 of this test stored the seed into those two
-                ; cells (copying the shape of gfx_paint_inside/_passable, which are
-                ; the routines that LOAD D/E from them) and then called
-                ; gfx_paint_read directly, so the comparison ran against a colour
-                ; read from whatever D/E the tenant dispatcher happened to leave.
-                ; ⚠️ IT WAS DETERMINISTIC, SO MOST ROWS STILL AGREED: two of the ten
-                ; PAINT rows failed and the other eight passed on leftovers,
-                ; including `mc_border_is_bg`, whose whole job is this very gate.
-                ; The gate caught it the first time it ran.
+                ; gfx_paint_read takes D=y, E=x in registers; it does not read
+                ; GFX_PTESTX/GFX_PTESTY.
                 ld      a,(GFX_PFY)
                 ld      d,a
                 ld      a,(GFX_PXL)
@@ -2688,20 +2245,18 @@ gpf_drain:
                 jr      gpf_drain
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_process -- PROCESS(y,xL,xR) (spec §4 steps 1b/2), reading
-; (GFX_PFY)/(GFX_PXL)/(GFX_PXR): FIRST re-extend [xL,xR] to its true maximal
-; extent (gfx_paint_extend_lr -- see its header for why this is needed on
-; every popped span, not just the seed), THEN paint the (possibly wider)
-; span (idempotent where some pixels are already C), THEN for row y-1 and
-; y+1 (clipped to 0..191) scan columns [xL,xR] for maximal Inside sub-spans
-; and push each via gfx_paint_scan_row. Clobbers everything + GFX_PSCX
-; scratch.
+; gfx_paint_process -- PROCESS(y,xL,xR) on (GFX_PFY)/(GFX_PXL)/(GFX_PXR):
+; first re-extend [xL,xR] to its true extent (gfx_paint_extend_lr; needed on
+; every popped span, not just the seed), then paint the span (idempotent where
+; pixels are already C), then for rows y-pitch and y+pitch (clipped to 0..191)
+; scan [xL,xR] for maximal inside sub-spans and push them via
+; gfx_paint_scan_row. Clobbers everything + GFX_PSCX.
 ; ---------------------------------------------------------------------------
 gfx_paint_process:
                 call    gfx_paint_extend_lr
-                call    gfx_paint_row       ; D-PAINTVRAM: paint xL..xR at row y
+                call    gfx_paint_row       ; paint xL..xR at row y
                 ; --- neighbour row y-pitch (skip if already at the top) ---
-                ld      hl,GFX_PPITCH       ; D-PAINTMC
+                ld      hl,GFX_PPITCH
                 ld      a,(GFX_PFY)
                 cp      (hl)
                 jr      c,gpp_up_done
@@ -2709,63 +2264,47 @@ gfx_paint_process:
                 call    gfx_paint_scan_row
 gpp_up_done:
                 ; --- neighbour row y+pitch (skip if y==191) ---
-                ld      hl,GFX_PPITCH       ; D-PAINTMC
+                ld      hl,GFX_PPITCH
                 ld      a,(GFX_PFY)
-                cp      191                 ; 191 is a lattice point in BOTH modes
+                cp      191                 ; 191 is a lattice point in both modes
                 ret     z
                 add     a,(hl)
                 jp      gfx_paint_scan_row  ; tail call: ret serves both
 
 ; ---------------------------------------------------------------------------
-; gfx_paint_row -- D-PAINTVRAM: paint row (GFX_PFY), columns (GFX_PXL)..(GFX_PXR).
+; gfx_paint_row -- paint row (GFX_PFY), columns (GFX_PXL)..(GFX_PXR).
 ;
-; 🔴 A FILL DOES NOT WRITE THE SAME BYTES AS EIGHT PSETs, AND `POINT` CANNOT SEE
-; THE DIFFERENCE. This was a plain per-pixel walk through gfx_paint_plot -> the
-; colour-clash RMW, which on a blank SCREEN 2 leaves pattern $FF / colour $F4
-; where BOTH references leave $00 / $0F for the same visible screen. `POINT`
-; reads 15 and `ERR` reads 0 on all three, so all 372 graphics rows were
-; structurally blind to it -- every one of them samples through `POINT`.
-; Measured 2026-08-24 (scratchpad/vram_fidelity.py, both tables captured live,
-; eight primitives x three machines): blank / PSET / PSET c=1 / LINE / LINE ,BF
-; / CIRCLE are byte-identical and only PAINT diverges, so the shared pixel-write
-; path was never the subject -- PAINT's own span write was.
+; A fill must leave the same VRAM bytes as the references, not those of eight
+; PSETs: a per-pixel clash RMW on a blank SCREEN 2 leaves pattern $FF / colour
+; $F4 where the references leave $00 / $0F for the same visible screen. POINT
+; cannot see that, but the next write into the cell can:
+; `PAINT(128,96),15 : PSET(128,96),6` leaves one pixel in 6 (the cell was all
+; background, so the PSET claims the free foreground nibble).
 ;
-; THE RULE IS ONE THIS ROM ALREADY HAD, for `LINE ,BF`. Split the span exactly
-; as gbf_row splits a box scanline --
+; So split the span as gbf_row splits a box scanline:
 ;
 ;       [ left partial ] [ whole bytes ] [ right partial ]
 ;
-; -- run the two partials through the per-pixel clash RMW (what both machines do
-; there, pinned by PHASE H-V's partial-cell controls) and write each WHOLE cell
-; blind as pattern $00 + the colour in the BACKGROUND nibble (gfx_span_bytes,
-; D-BFBYTE). It is NOT an optimisation that happens to be faithful: the two
-; storages RENDER identically and then diverge on the NEXT write into the cell,
-; because the clash rule's decision depends on which nibble holds what.
-; `PAINT(128,96),15 : PSET(128,96),6` leaves ONE pixel in 6 on the references
-; (the cell was all background, so the PSET claims the free foreground nibble)
-; and recoloured ALL EIGHT here -- PHASE H's `paint_then_pset`, which is the
-; whole reason this is filed as a BUG and not as cosmetics.
+; The partials go through the per-pixel clash RMW; each whole cell is written
+; blind as pattern $00 with the colour in the background nibble
+; (gfx_span_bytes).
 ;
-; ⚠️ THE PARTIALS MUST STAY PER-PIXEL. A span end that is not cell-aligned
-; shares its cell with pixels OUTSIDE the fill -- on a bounded fill, with the
-; bounding wall itself, whose pattern bit must survive (PHASE H-V's
-; `box_span_cells` reads the wall's own cell at BOTH ends of one span).
+; The partials must stay per-pixel: a span end that is not cell-aligned shares
+; its cell with pixels outside the fill, on a bounded fill the wall itself,
+; whose pattern bit must survive.
 ;
-; ⚠️ SCREEN 2 ONLY. In MULTICOLOUR a byte is two CELLS and there is no colour
-; table, so gfx_span_bytes has nothing to store -- fall through to the per-pixel
-; walk, which is also the only one that honours GFX_PPITCH's 4. Same arm, same
-; reason, as gbf_row's own MC test.
+; SCREEN 2 only. In MULTICOLOUR a byte is two cells and there is no colour
+; table, so gfx_span_bytes has nothing to store; fall through to the per-pixel
+; walk, which also honours GFX_PPITCH's 4 (the same test as gbf_row).
 ;
-; Uses GFX_TX1/GFX_TX2 as gbf_split's inputs: they are the BOX corner stashes,
-; dead for the whole of a PAINT (a PAINT is marshalled through GXPOS/GYPOS and
-; GFX_C/GFX_B, which gfx_paint_flood reads once, before any of this runs).
-; Clobbers everything + the GFX_PSCX scratch.
+; Uses GFX_TX1/GFX_TX2 as gbf_split's inputs: the BOX corner stashes, dead for
+; the whole of a PAINT. Clobbers everything + GFX_PSCX.
 ; ---------------------------------------------------------------------------
 gfx_paint_row:
                 call    gfx_is_mc
                 jr      z,gpr_pixels        ; MC: no colour table -> per-pixel
-                ; gbf_split's inputs are 16-bit; GFX_PXL/GFX_PXR are the two
-                ; ADJACENT bytes at $E3ED/$E3EE, so one load gets both.
+                ; gbf_split's inputs are 16-bit; GFX_PXL and GFX_PXR are adjacent
+                ; bytes (PXL first), so one load gets both.
                 ld      hl,(GFX_PXL)        ; L = PXL, H = PXR
                 ld      a,h
                 ld      h,0
@@ -2791,12 +2330,10 @@ gpr_no_left:
                 pop     de
                 pop     bc
                 ; --- right partial: (D + 8*count) .. PXR ---
-                ; 🔴 THE CARRY OUT OF THIS MULTIPLY IS LOAD-BEARING. 32 cells
-                ; starting at x=0 end at 256, which wraps to 0 in 8 bits and
-                ; would "start" a right partial at column 0 -- i.e. repaint the
-                ; entire row pixel by pixel, on every span of every flood. Same
-                ; 8-vs-16-bit trap gbf_split's own header records for
-                ; `LINE(255,0)-(255,0),,BF`.
+                ; The carry out of this multiply is load-bearing: 32 cells from x=0
+                ; end at 256, which wraps to 0 in 8 bits and would start a right
+                ; partial at column 0, repainting the whole row pixel by pixel (the
+                ; 8-vs-16-bit trap of gbf_split's `LINE(255,0)-(255,0),,BF`).
                 push    bc
                 push    de
                 ld      a,d
@@ -2822,11 +2359,9 @@ gpr_no_right:
                 ld      d,a                 ; D = y
                 jp      gfx_span_bytes      ; tail call: ret serves both
 
-; gpr_part -- paint B pixels of row (GFX_PFY) starting at column C, through the
-; per-pixel clash RMW. SCREEN 2 only, so the step is 1 (GFX_PPITCH is 4 only in
-; MULTICOLOUR, which never reaches here). The counters ride the Z80 stack across
-; the call -- gfx_paint_plot clobbers every register, and PAINT's own span stack
-; is a RAM window (GFX_PTOP), not this one.
+; gpr_part -- paint B pixels of row (GFX_PFY) from column C through the
+; per-pixel clash RMW. SCREEN 2 only, so the step is 1. The counters ride the
+; Z80 stack across the call because gfx_paint_plot clobbers every register.
 gpr_part:
                 push    bc
                 ld      a,(GFX_PFY)
@@ -2839,9 +2374,9 @@ gpr_part:
                 djnz    gpr_part
                 ret
 
-; gpr_pixels -- the whole span one pixel at a time: MULTICOLOUR (where the blind
-; store means nothing and the pitch is 4), and any SCREEN-2 span too narrow to
-; contain a whole cell. This IS the pre-D-PAINTVRAM loop, moved, not changed.
+; gpr_pixels -- the whole span one pixel at a time: MULTICOLOUR (the blind
+; store means nothing and the pitch is 4) and any SCREEN-2 span too narrow to
+; contain a whole cell.
 gpr_pixels:
                 ld      a,(GFX_PXL)
                 ld      (GFX_PSCX),a
@@ -2855,25 +2390,21 @@ gpp_paint_lp:
                 ld      a,(GFX_PSCX)
                 cp      (hl)
                 ret     z
-                ld      hl,GFX_PPITCH       ; D-PAINTMC (A still = GFX_PSCX)
+                ld      hl,GFX_PPITCH       ; A still = GFX_PSCX
                 add     a,(hl)
                 ld      (GFX_PSCX),a
                 jr      gpp_paint_lp
 
 ; ---------------------------------------------------------------------------
 ; gfx_paint_scan_row -- IN: A = row ny (0..191, caller-clipped). Scans
-; columns (GFX_PXL)..(GFX_PXR) of row ny for maximal Inside sub-spans and
-; pushes each (spec §4 step 2). Own scratch: GFX_PSCY (the row, stashed since
-; gfx_paint_inside clobbers everything) + GFX_PSCX (scan cursor, reused from
-; gfx_paint_process's paint pass above -- dead by this point) + GFX_PSPA
-; (pending sub-span's start column). Clobbers everything.
+; columns (GFX_PXL)..(GFX_PXR) of row ny for maximal inside sub-spans and
+; pushes each. Scratch: GFX_PSCY (the row, stashed since gfx_paint_inside
+; clobbers everything), GFX_PSCX (scan cursor), GFX_PSPA (pending sub-span's
+; start column). Clobbers everything.
 ;
-; 🏎️ D-PAINTCELL: SCREEN 2 NO LONGER COMES THROUGH HERE -- it takes gpsr_cells
-; below, which tests a CELL (eight columns, one pattern/colour pair) per VDP
-; visit instead of a column per gfx_paint_inside call. What stays on this
-; per-column loop is MULTICOLOUR (pitch 4, no colour table, and a different
-; border rule). tests/test_paintcell.py forces SCREEN 2 back through it, so the
-; loop below is also the cell path's standing OLD side.
+; SCREEN 2 takes gpsr_cells, which tests a cell (eight columns) per VDP visit
+; instead of a column per gfx_paint_inside call. This per-column loop serves
+; MULTICOLOUR (pitch 4, no colour table, a different border rule).
 ; ---------------------------------------------------------------------------
 gfx_paint_scan_row:
                 ld      (GFX_PSCY),a
@@ -2905,7 +2436,7 @@ gpsr_extend:
                 ld      a,(GFX_PSCX)
                 cp      (hl)
                 jr      nc,gpsr_span_end    ; PSCX>=PXR -> can't extend further
-                ld      hl,GFX_PPITCH       ; D-PAINTMC
+                ld      hl,GFX_PPITCH
                 add     a,(hl)
                 ld      (GFX_PTESTX),a
                 ld      a,(GFX_PSCY)
@@ -2930,7 +2461,7 @@ gpsr_advance:
                 ld      a,(GFX_PSCX)
                 cp      (hl)
                 ret     z                   ; was the last column -> row scan done
-                ld      hl,GFX_PPITCH       ; D-PAINTMC
+                ld      hl,GFX_PPITCH
                 add     a,(hl)
                 ld      (GFX_PSCX),a
                 jr      gpsr_loop
@@ -2938,36 +2469,28 @@ gpsr_ret:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gpsr_cells -- D-PAINTCELL: gfx_paint_scan_row's SCREEN-2 body. The unit of
-; work is a CELL, not a column: eight horizontally adjacent pixels share one
-; pattern byte and one colour byte, so gfx_paint_cell fetches the pair ONCE and
-; answers all eight "inside?" questions as one byte, and the walk below reads
-; the answers out of a register with `sla c` -- no gfx_paint_inside call, no
-; GFX_PTESTX/GFX_PTESTY round trip and no gfx_calc_addr per column.
+; gpsr_cells -- gfx_paint_scan_row's SCREEN-2 body. The unit of work is a
+; cell: eight horizontally adjacent pixels share one pattern byte and one
+; colour byte, so gfx_paint_cell fetches the pair once and answers all eight
+; "inside?" questions as one byte, which the walk reads out of a register with
+; `sla c`.
 ;
-; 🎯 WHY THIS AND NOT THE READ CACHE. D-PAINTSCAN (docs/spec-basic-paintscan.md)
-; built a one-entry cache under gfx_paint_read, removed ~85 % of the scan's VDP
-; reads, and bought 12 %: PAINT is Z80-LOOP-BOUND, and the cache kept every
-; per-column call, RAM load and address computation. This removes those; the
-; read saving comes with it.
-;
-; THE PUSHES ARE THE PER-COLUMN LOOP'S, ONE FOR ONE. That loop pushes every
-; maximal run of inside columns in [xL,xR], left to right, and returns at the
-; first push that overflows; so does this. Two states, each its own copy of the
-; bit walk, so the state is the program counter and not a flag:
+; It pushes exactly what the per-column loop pushes: every maximal run of
+; inside columns in [xL,xR], left to right, returning at the first push that
+; overflows. Two states, each its own copy of the bit walk, so the state is the
+; program counter and not a flag:
 ;   SEEK  (no run open)  -- `sla c` until a 1 (inside): the run opens at E.
 ;   RUN   (open at PSPA) -- `sla c` until a 0: push (PSPA, E-1), back to SEEK.
-; Running off xR in RUN pushes (PSPA, xR) and ends the row -- the per-column
-; loop's own last push. Its re-test of the column that closed a run (it reads
-; that column again on the way round) is not repeated here; the answer was the
-; same byte both times, since nothing in a scan writes VRAM.
-; B counts the columns still to walk in this cell, clipped at xR by gpsr_fetch,
-; so the bits `sla` shifts in from the right are never read. A cell with no
-; transition in it (C == $00 in SEEK, $FF in RUN) is stepped over whole.
+; Running off xR in RUN pushes (PSPA, xR) and ends the row. The column that
+; closed a run is not re-tested (nothing in a scan writes VRAM, so the answer
+; would be the same).
+; B counts the columns still to walk in this cell, clipped at xR by
+; gpsr_fetch, so the bits `sla` shifts in from the right are never read. A cell
+; with no transition in it (C == $00 in SEEK, $FF in RUN) is stepped over whole.
 ;
 ; Registers for the whole row: D = y, E = the column under test, C = the
 ; cell's inside mask with E's bit at bit 7, B = columns left. 256 wraps E to 0,
-; which is exactly xR+1 when xR = 255, so `xR+1 == E` is the one end test.
+; which is xR+1 when xR = 255, so `xR+1 == E` is the one end test.
 ; ---------------------------------------------------------------------------
 gpsr_cells:
                 ld      a,(GFX_PXL)
@@ -3020,10 +2543,9 @@ gpsr_close:
                 jr      gpsr_seek_step      ; E (not inside) is consumed: step past it
 
 ; gpsr_push -- push the sub-span (GFX_PSPA, E-1) on row D. OUT: CF=1 iff the
-; span stack overflowed -- gfx_pstk_push's own CF, which is GFX_POVF's value:
-; a refused push leaves GFX_PSP where it was, so once one is refused every
-; later one is too, and the per-column loop's `ld a,(GFX_POVF) : or a` and this
-; carry can never disagree. Preserves BC/DE; clobbers A/HL.
+; span stack overflowed (gfx_pstk_push's CF, which is GFX_POVF's value: a
+; refused push leaves GFX_PSP where it was, so once one is refused every later
+; one is too). Preserves BC/DE; clobbers A/HL.
 gpsr_push:
                 push    bc
                 push    de
@@ -3041,12 +2563,12 @@ gpsr_push:
 ; columns still to step over (0 after a walk ran out, the whole count when a
 ; cell was stepped over without one). OUT: E += B; then CF=1 iff E == xR+1 (the
 ; row is scanned; 256 wraps to 0 on both sides, so xR = 255 needs no case of
-; its own); else CF=0 and gpsr_fetch's C/B for E's cell. ⚠️ That CF=0 is
-; gfx_paint_cell's closing `xor` -- an XOR always clears carry -- so the flag
-; is part of that leaf's contract, not an accident of it.
+; its own); else CF=0 and gpsr_fetch's C/B for E's cell. The CF=0 is
+; gfx_paint_cell's closing `xor` (XOR always clears carry), so the flag is
+; part of that leaf's contract.
 ; gpsr_fetch -- the same without the end test (the row's first cell: xL = 0
 ; with xR = 255 would read as "already past"). OUT: C = gfx_paint_cell's inside
-; mask; B = the columns to walk from E -- to the cell's end, or to xR if it
+; mask; B = the columns to walk from E, to the cell's end or to xR if that
 ; falls first (1..8). Both preserve DE; clobber A/HL.
 gpsr_next:
                 ld      a,e
@@ -3070,26 +2592,21 @@ gpsr_fetch:
 gpf_count:
                 inc     b                   ; ...and E itself (gfx_paint_cell keeps B)
 ; ---------------------------------------------------------------------------
-; gfx_paint_cell -- IN: D = y, E = x (SCREEN 2). OUT: C = the INSIDE MASK of
-; x's cell: bit 7-k set iff column (x & $F8)+k "needs fill" -- gfx_paint_inside's
-; answer, column for column. Reads the pattern/colour pair once (di-guarded, as
-; gfx_paint_read). OUT also CF=0 (gpsr_next's "more"). Preserves B/DE;
-; clobbers A/HL.
+; gfx_paint_cell -- IN: D = y, E = x (SCREEN 2). OUT: C = the inside mask of
+; x's cell: bit 7-k set iff column (x & $F8)+k needs fill, gfx_paint_inside's
+; answer column for column; CF=0 (gpsr_next's "more"). Reads the pattern/colour
+; pair once (di-guarded, as gfx_paint_read). Preserves B/DE; clobbers A/HL.
+; Relies on gfx_calc_addr leaving B alone.
 ;
-; 🎯 IN SCREEN 2 gfx_paint_inside IS JUST "EFFECTIVE COLOUR != C". Read off its
-; two bodies: inside = passable AND colour != C, and passable fails only for a
-; DRAWN pixel when C == B and colour == B -- i.e. when colour == C, which the
-; second clause already refuses. So the border colour drops out entirely, and
-; each nibble of the colour byte answers for every column whose pattern bit
-; picks it. With F/G = $FF iff the fg/bg nibble != C (else $00):
+; In SCREEN 2 gfx_paint_inside is just "effective colour != C": inside =
+; passable AND colour != C, and passable fails only for a drawn pixel when
+; C == B and colour == B, i.e. colour == C, which the second clause already
+; refuses. So the border colour drops out, and each nibble of the colour byte
+; answers for every column whose pattern bit picks it. With F/G = $FF iff the
+; fg/bg nibble != C (else $00):
 ;     mask = (P AND F) OR (~P AND G)  =  G XOR (P AND (F XOR G))
-; i.e. $FF, P, ~P or $00. (MULTICOLOUR is different -- a cell IS its colour and
-; B does bound there -- which is why it keeps the per-column loop.)
-; tests/test_graphics.py traps this leaf with that same rule;
-; tests/test_paintcell.py runs it against real VRAM bytes.
-; ⚠️ It relies on gfx_calc_addr leaving B alone (it does since T5's mask table;
-; its header's "clobbers A/B" is the older djnz loop's) -- test_paintcell's
-; corpus would go wrong at once if that changed.
+; i.e. $FF, P, ~P or $00. (MULTICOLOUR differs -- a cell is its colour and B
+; does bound there -- so it keeps the per-column loop.)
 ; ---------------------------------------------------------------------------
 gfx_paint_cell:
                 call    gfx_calc_addr       ; HL = pattern addr (C = pixel mask, unused)
@@ -3128,31 +2645,26 @@ gfx_paint_cell:
 
 ; ===========================================================================
 ; G6 -- DRAW (the MML-style macro language). GFX_OP=6.
-; docs/spec-basic-graphics-g6.md. The LAST drawing statement before sprites.
 ;
-; The tenant interprets a command string that the resident has already
-; PRE-PASSED (spec §7) [⚠️ HISTORY: GFX_DBUF is gone since D-DRAWINPLACE -- the
-; frames are the strings' own bodies, see gdrw_pushframe]: the buffer at GFX_DBUF held the source bytes verbatim
-; except that `=var;` has become a 3-byte binary literal escape (GFX_DESC + int16
-; LE) and `X strvar;` has been spliced inline. So the tenant never touches a BASIC
-; variable -- which it could not do safely anyway: a page-0 tenant has the float
-; pack (page-0 low) switched out from under it, so the int coercion behind `=var;`
-; is unreachable here. Everything below is pure buffer walking + integer maths.
+; The tenant interprets a command string the resident has already pre-passed:
+; `=var;` has become a 3-byte binary literal escape (GFX_DESC + int16 LE) and
+; `X strvar;` has been spliced inline. The frames are the strings' own bodies
+; (see gdrw_pushframe). The tenant never touches a BASIC variable: a page-0
+; tenant has the float pack switched out, so the int coercion behind `=var;` is
+; unreachable here. Everything below is buffer walking plus integer maths.
 ;
-; Movement renders through the LANDED G3 segment primitive (gfx_draw_seg over
-; GFX_X1/Y1/X2/Y2), so DRAW inherits G3's rasteriser, its per-pixel clip-by-
-; masking, and its EI-between-pixels/DI-per-pixel-RMW discipline for free. That
-; identity is MEASURED, not assumed: `PSET(20,20):DRAW"M53,37"` and the same LINE
-; produce byte-identical bitmaps (spec §2, scratchpad/g6_draw_notes.md §9).
+; Movement renders through the segment primitive (gfx_draw_seg over
+; GFX_X1/Y1/X2/Y2), so DRAW inherits the line rasteriser, its per-pixel
+; clip-by-masking and its EI-between-pixels/DI-per-pixel-RMW discipline:
+; `PSET(20,20):DRAW"M53,37"` and the same LINE give identical bitmaps.
 ;
-; Own-design; the DRAW *language* is the public MSX-BASIC language reference and
-; every numeric rule below (the scale arithmetic, the angle's relative-only
-; rotation, the persistent state, the GXPOS residue) is this project's own
-; black-box measurement -- no disassembly. See sub/PROVENANCE.md.
+; Own-design: the DRAW language is the public MSX-BASIC reference and the
+; numeric rules (scale arithmetic, relative-only angle rotation, persistent
+; state, GXPOS residue) come from black-box measurement. See sub/PROVENANCE.md.
 ; ===========================================================================
 gfx_draw_op:
-                ld      (GFX_DSP),sp        ; error tail restores this (§ helpers below)
-                ei                          ; interrupts LIVE for the whole draw (arc D1)
+                ld      (GFX_DSP),sp        ; the error tail restores this
+                ei                          ; interrupts live for the whole draw
                 ld      a,(GFX_DRESUME)
                 or      a
                 jr      nz,gdo_resume
@@ -3167,8 +2679,8 @@ gfx_draw_op:
 
                 ; --- re-entry after the resident resolved one substitution ---
                 ; The cursor was rewound to this command's start, so banking the
-                ; value and falling into the loop simply re-parses the command --
-                ; which now finds the value ready in a GFX_DSUB slot.
+                ; value and falling into the loop re-parses the command, which now
+                ; finds the value ready in a GFX_DSUB slot.
 gdo_resume:
                 xor     a
                 ld      (GFX_DREQ),a
@@ -3242,9 +2754,9 @@ gdo_dscan:
                 jp      z,gdo_x
                 jp      gdrw_err5           ; unknown letter -> ERR 5
 
-; --- C n: colour. It is the SHARED graphics attribute (spec §6): DRAW READS
-; ATRBYT and writes it only here, which is what makes `LINE ..,4 : DRAW"BM..R8"`
-; draw in 4 and `DRAW"C6.." : SCREEN2 : DRAW".."` still draw in 6 (both measured).
+; --- C n: colour. The shared graphics attribute: DRAW reads ATRBYT and
+; writes it only here, so `LINE ..,4 : DRAW"BM..R8"` draws in 4 and
+; `DRAW"C6.." : SCREEN2 : DRAW".."` still draws in 6.
 gdo_c:
                 call    gdrw_arg_byte       ; >255 or negative -> ERR 5
                 cp      16
@@ -3253,11 +2765,9 @@ gdo_c:
                 ld      (ATRBYT),a          ; ...and the shared attribute, so it sticks
                 jr      gdo_next
 
-; --- S n: scale, quarter units; S0 means 4 (measured against a pre-set S8 AND
-; S2, so it is a real reset to 4, not "leave unchanged"). ⚠️ THAT MAPPING IS
-; WHAT MAKES 0 A USABLE SENTINEL for the never-set state `gdrw_scale` reads: no
-; explicit `S` can ever store it, so "never set" and "S0" stay distinct even
-; though S0 is otherwise indistinguishable from S4.
+; --- S n: scale, quarter units; S0 means 4 (a real reset, not "leave
+; unchanged"). That mapping makes 0 a usable sentinel for the never-set state
+; gdrw_scale reads: no explicit S can store it.
 gdo_s:
                 call    gdrw_arg_byte       ; S > 255 -> ERR 5 (measured: S255 ok, S256 not)
                 or      a
@@ -3297,7 +2807,7 @@ gdo_dir:
                 call    gdrw_axis           ; HL = sy * distance
                 ld      (GFX_DDY),hl
 gdo_rel_go:                                 ; (M's relative arm joins here too)
-                call    gdrw_rotate         ; the angle applies to RELATIVE motion (§4)
+                call    gdrw_rotate         ; the angle applies to RELATIVE motion
                 call    gdrw_move_rel
                 jr      gdo_next
 
@@ -3341,10 +2851,10 @@ gdo_done:
                 di                          ; leave the EI region before returning via CALSLT
                 ret
 
-; --- exit to the resident to have ONE substitution resolved -----------------
+; --- exit to the resident to have ONE substitution resolved --------------
 ; in: A = the request kind (1 = int, 2 = string). The name text is already in
-; GFX_DEXP. The cursor rewinds to the command start, so the re-entry simply
-; re-parses this command with the value banked (spec §7 / D-G6-1b).
+; GFX_DEXP. The cursor rewinds to the command start, so the re-entry re-parses
+; this command with the value banked.
 gdo_want:
                 ld      (GFX_DREQ),a
                 ld      hl,(GFX_DCMD)
@@ -3354,9 +2864,9 @@ gdo_want:
                 ret
 
 ; --- X expr$; -- execute a substring -----------------------------------------
-; Measured: it executes, continues after the ';', nests, state set inside it
-; PERSISTS on return, and an empty string is a no-op. Pushing a frame gives all
-; five for free -- the persistent S/A/colour cells are simply never saved.
+; It executes, continues after the ';', nests, state set inside it persists on
+; return, and an empty string is a no-op. Pushing a frame gives all of these:
+; the persistent S/A/colour cells are never saved.
 gdo_x:
                 call    gdrw_sub_scan       ; text -> GFX_DEXP; cursor past the ';';
                                             ; CF=1 iff a resolved value is waiting
@@ -3371,26 +2881,18 @@ gdo_x_have:
                 jr      z,gdo_next          ; empty string -> nothing to execute
                 call    gdrw_pushframe
                 jp      gdo_loop
-
 ; ---------------------------------------------------------------------------
 ; gdrw_pushframe -- make the string at (GFX_DVAL, GFX_DVLEN bytes) the current
-; frame, saving the outer frame's cursor. 🏗️ D-DRAWINPLACE (2026-10-13, RAM
-; order step 2): the frame IS the string's own body, read in place, as the
-; VG-8020 reads it (scratchpad/drawbuf_probe.out: no buffer there). It used to be
-; COPIED onto the end of a 256 B GFX_DBUF, because "the resident's eval between
-; round trips can reuse the temp-string pool". Measured, that cannot happen: a
-; substitution is a variable REFERENCE (D-DRAWSUBVAR) and resolving one writes
-; nothing in the string space (scratchpad/drawalloc_probe.out) -- no allocation,
-; so no body moves during a DRAW. The buffer's own limit went with it: two
-; 132-character splices raised ERR 5 here and draw on the VG-8020
-; (scratchpad/drawinplace_before.out).
+; frame, saving the outer frame's cursor. The frame is the string's own body,
+; read in place: no allocation happens during a DRAW (a substitution only
+; resolves a variable reference), so no body moves.
 ; ---------------------------------------------------------------------------
 gdrw_pushframe:
                 ld      a,(GFX_DFTOP)
                 or      a
                 jr      z,gpf_no_save       ; frame 0 has no outer frame to save
                 cp      GFX_DFCAP
-                jp      nc,gdrw_err5        ; X nested too deep (own-design cap, D-G6-4)
+                jp      nc,gdrw_err5        ; X nested too deep
                 dec     a
                 add     a,a
                 add     a,a
@@ -3423,7 +2925,7 @@ gpf_no_save:
 ; ---------------------------------------------------------------------------
 ; gdrw_sub_scan -- at a `=`/`X` argument: copy the text up to the next ';' into
 ; GFX_DEXP (NUL-terminated) and advance the cursor past that ';'. No ';' before
-; the frame ends -> ERR 5, exactly the measured `DRAW"U=V"` / `DRAW"XA$"`.
+; the frame ends -> ERR 5.
 ; out: CF=1 and HL = the value the resident already resolved for this position;
 ;      CF=0 if it has not been resolved yet (the caller must request it).
 ; ---------------------------------------------------------------------------
@@ -3444,12 +2946,9 @@ gss_end:
                 call    gdrw_bump           ; consume the ';'
                 xor     a
                 ld      (de),a              ; NUL-terminate for the resident's eval
-                ; D-DRAWSUBVAR: the reference takes a VARIABLE REFERENCE here and
-                ; nothing else -- a number, `(`, a string literal, a sign or an
-                ; empty substitution is ERR 5 there (scratchpad/drawsub_probe.py).
-                ; The resident's eval would accept the first three and answer the
-                ; rest with 24 / 2 / 13. Every one of them starts below 'A'; a
-                ; name, upper or lower case, does not.
+; A substitution is a variable reference only: a number, `(`, a string literal,
+; a sign or an empty text is ERR 5 (the resident's eval would accept some).
+; All of those start below 'A'; a name, upper or lower case, does not.
                 ld      a,(GFX_DEXP)
                 cp      'A'
                 jr      c,gdrw_err5
@@ -3458,7 +2957,7 @@ gss_end:
                 ld      c,a
                 ld      a,(GFX_DSUBN)
                 cp      c
-                ret     z                   ; CF=0: not yet -- the caller requests it
+                ret     z                   ; CF=0: not yet; the caller requests it
                 ld      a,c
                 add     a,a
                 ld      e,a
@@ -3475,16 +2974,16 @@ gss_end:
                 scf
                 ret
 
-; --- M: absolute when the FIRST operand has no sign prefix, relative when it is
-; '+'/'-' prefixed -- and then the SECOND operand's prefix is optional (measured:
-; `M+20,10` is relative in both axes, `M20,+10` is absolute in both).
+; --- M: absolute when the first operand has no sign prefix, relative when it is
+; '+'/'-' prefixed, and then the second operand's prefix is optional (`M+20,10`
+; is relative in both axes, `M20,+10` absolute in both).
 gdo_m:
                 call    gdrw_arg_signed     ; HL = GFX_DARG, A = 1 iff a sign was present
                 ld      (GFX_DTX),hl        ; provisional: absolute target X
                 push    af
                 call    gdrw_getc           ; (ran off the end -> ERR 5, inside getc)
                 cp      ','
-                jr      nz,gdrw_err5        ; `M100` (no 2nd operand) -> ERR 5 (measured)
+                jr      nz,gdrw_err5        ; no 2nd operand -> ERR 5
                 call    gdrw_arg_signed
                 ld      (GFX_DTY),hl
                 pop     af
@@ -3499,18 +2998,17 @@ gdo_m:
                 ld      (GFX_DDY),hl
                 jp      gdo_rel_go          ; rotate + move, shared with U..H
 gdo_m_abs:
-                ; absolute: neither the scale nor the angle applies (both measured)
+
                 call    gdrw_move_abs
                 jp      gdo_next
 
 ; ---------------------------------------------------------------------------
 ; gdrw_err5 -- every parse/range rejection lands here. The tenant's entry SP is
 ; restored so a helper nested any number of calls deep can just jump here.
-; ---------------------------------------------------------------------------
 gdrw_err5:
                 ld      sp,(GFX_DSP)
-                ld      a,5                 ; Illegal function call (the whole §5 table
-                ld      (GFX_RES),a         ; is ERR 5 bar the resident's Type mismatch)
+                ld      a,5                 ; Illegal function call
+                ld      (GFX_RES),a
                 jp      gdo_done
 
 ; --- direction letters, and their unit vectors (E F G H move in BOTH axes) ---
@@ -3539,8 +3037,7 @@ gdrw_axis:
 
 ; ---------------------------------------------------------------------------
 ; gdrw_rotate -- apply the persistent angle to (GFX_DDX,GFX_DDY). One 90-degree
-; step is (dx,dy) -> (dy,-dx): measured, A1 turns U into L and E into H.
-; ---------------------------------------------------------------------------
+; step is (dx,dy) -> (dy,-dx): A1 turns U into L and E into H.
 gdrw_rotate:
                 ld      a,(GFX_DANGLE)
                 or      a
@@ -3570,47 +3067,34 @@ gdrw_negate_hl:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gdrw_scale -- the measured scale arithmetic (spec §3, the pin that reproduces
-; every large-count wrap AND the negative rounding):
+; gdrw_scale -- scale GFX_DARG by the S setting:
 ;
-;     distance = signed16( (n * S) mod 65536 ) / 4, truncating TOWARD ZERO
+;     distance = signed16( (n * S) mod 65536 ) / 4, truncating toward zero
 ;
-; in/out: GFX_DARG. The product is taken mod 65536 deliberately -- that wrap is
-; exactly what makes `U32767` move DOWN one pixel on the reference.
+; in/out: GFX_DARG. The product is taken mod 65536 on purpose: that wrap makes
+; `U32767` move down one pixel. Two departures from the one-line model:
 ;
-; TWO measured departures from that one-line model, both D-DSCALE
-; (docs/spec-basic-lineerr.md §12), neither one visible without a LARGE count:
+;   * S = 0 means never set, not `S4`: the multiply does not run until an `S`
+;     has executed (`DRAW"BU40000"` moves 40000, `DRAW"S4BU40000"` moves 7232).
+;     The cell starts at 0 and `gdo_s` maps `S0` to 4, so no explicit `S`
+;     collides with the sentinel.
+;   * The sign boundary is $8001, not $8000: $FFFC reads as -4 but $8000 reads
+;     as +32768 ($8000 is the one 16-bit value equal to its own negation).
 ;
-;   * S = 0 is the NEVER-SET state, not `S4`. From boot both references move the
-;     full count -- `DRAW"BU40000"` moves 40000, `DRAW"S4BU40000"` moves 7232 --
-;     so the multiply does not run at all until an `S` has been executed. The
-;     cell starts at 0 (basic/interp.asm cold-boot hook) and `gdo_s` maps `S0`
-;     to 4, so 0 is a sentinel no explicit `S` can collide with.
-;   * The sign boundary is $8001, NOT $8000. `$FFFC` reads as -4 (S4U32767
-;     moves DOWN 1) but `$8000` reads as +32768 (S4U8192 moves UP 8192, and so
-;     do S2U16384 / S8U4096 / S1U32768 / S4U24576 / S4U-8192 -- five (n,S) pairs
-;     at the same product). $8000 is the ONE 16-bit value that is its own two's
-;     -complement negation, which is why the twelve points §3's model was fitted
-;     and falsified on never saw it.
+; The state is global, not per substring: an `S` inside an `X` substring persists
+; after it returns, an outer `S` applies inside, and the `=V;` substitution path
+; behaves as a literal count. Nothing here may be re-scoped per substring or
+; re-armed per substitution (docs/spec-basic-lineerr.md §12.9).
 ;
-; 🟢 THE STATE IS GLOBAL, NOT PER-SUBSTRING (D-DSCALE round 4, 2026-09-05,
-; docs/spec-basic-lineerr.md §12.9). An `S` executed INSIDE an `X` substring
-; persists after the substring returns (`d.xspost`: A$="S4":DRAW"XA$;BU40000"
-; reads the S4 value, not the never-set one), an `S` set outside applies inside,
-; and the `=V;` substitution path enters both states exactly as a literal count
-; does (`d.eq8193` == `d.def8193`). All nine rows agree on both references, so
-; nothing here may be re-scoped per substring or re-armed per substitution.
-;
-; gdrw_scale_hl -- the same with HL in: stores HL to GFX_DARG first. BOTH entries
-; return HL = GFX_DARG (the never-set exit leaves the stored value in HL; the
-; arithmetic exit stores HL).
+; gdrw_scale_hl -- the same with HL in: stores HL to GFX_DARG first. Both entries
+; return HL = GFX_DARG.
 ; ---------------------------------------------------------------------------
 gdrw_scale_hl:
                 ld      (GFX_DARG),hl
 gdrw_scale:
                 ld      a,(GFX_DSCALE)
                 or      a
-                ret     z                   ; NEVER SET: no multiply, no divide --
+                ret     z                   ; never set: GFX_DARG passes straight through
                                             ; GFX_DARG passes straight through
                 ld      de,(GFX_DARG)
                 ld      hl,0
@@ -3627,13 +3111,11 @@ gdrw_sc_pos:
                 rr      l
                 jr      gdrw_sc_store
 gdrw_sc_neg:
-                call    gdrw_negate_hl      ; negative: divide the MAGNITUDE, then negate
-                bit     7,h                 ; ...unless the magnitude is STILL
-                jr      nz,gdrw_sc_pos      ; negative, which happens for $8000
-                                            ; alone: both references read that
-                                            ; product as +32768 (measured)
-                srl     h                   ; -> truncation toward zero (measured:
-                rr      l                   ;    S3U-10 gives 7, not floor's 8)
+                call    gdrw_negate_hl      ; negative: divide the magnitude, then negate
+                bit     7,h                 ; ...unless it is still
+                jr      nz,gdrw_sc_pos      ; negative ($8000 alone), which reads as +32768
+                srl     h                   ; truncation toward zero (S3U-10 gives 7, not 8)
+                rr      l
                 srl     h
                 rr      l
                 call    gdrw_negate_hl
@@ -3659,27 +3141,16 @@ gdrw_move_rel:
 ; gdrw_move_abs -- draw (unless B) from the cursor to (GFX_DTX,GFX_DTY), then
 ; advance the cursor (unless N).
 ;
-; D-DRAWCLAMP: DRAW OBEYS LINE'S RULE. Both endpoints are CLAMPED to the screen
-; before rasterising -- the ideal line is never clipped. Measured on 12
-; discriminating whole-plane rows (scratchpad/drawclamp_char.py) covering the
-; absolute, relative, scaled, rotated and direction-letter routes to an
-; off-screen target, plus both off-screen starts: the reference matched
-; `clamp_both` on every one and UNIQUELY on `dm_both_off` and `dm_two_seg`.
-; ⚠️ G6's "off-screen motion clips by masking" was never measured against a
-; SLOPED segment -- the gate's only off-screen DRAW row, `clip_left`, is
-; HORIZONTAL, and for an axis-aligned segment clamping and clipping produce the
-; same pixels. It scored DISCRIMINATING POWER 1 when re-run under this probe.
-;
-; GRPAC still follows the UNCLIPPED coordinate (measured, both machines agree:
-; `DRAW"BM300,250"` leaves GRPACX/GRPACY on 300/250) -- so the clamp goes here,
-; below gdrw_move_rel's target arithmetic and above the rasteriser, and the
-; cursor write in gdrw_mv_cursor keeps reading the raw GFX_DTX/GFX_DTY.
+; Both endpoints are clamped to the screen before rasterising, as LINE does; the
+; ideal line is never clipped. GRPAC still follows the unclipped coordinate
+; (`DRAW"BM300,250"` leaves GRPACX/GRPACY on 300/250), so the clamp sits below
+; gdrw_move_rel's target arithmetic and the cursor write in gdrw_mv_cursor reads
+; the raw GFX_DTX/GFX_DTY.
 ; ---------------------------------------------------------------------------
 gdrw_move_abs:
                 ld      a,(GFX_DFB)
                 or      a
-                jr      nz,gdrw_mv_cursor   ; B prefix: move only, and GXPOS is NOT
-                                            ; touched by a blank move (measured)
+                jr      nz,gdrw_mv_cursor   ; B prefix: move only, GXPOS untouched
                 ld      hl,(GRPACX)
                 ld      (GFX_X1),hl
                 ld      hl,(GRPACY)
@@ -3688,8 +3159,8 @@ gdrw_move_abs:
                 ld      (GFX_X2),hl
                 ld      hl,(GFX_DTY)
                 ld      (GFX_Y2),hl
-                call    gfx_clamp_coords    ; D-DRAWCLAMP: both endpoints, as LINE
-                call    gfx_draw_seg        ; the landed G3 rasteriser (EI already on)
+                call    gfx_clamp_coords    ; both endpoints, as LINE
+                call    gfx_draw_seg        ; the rasteriser
                 call    gdrw_gxpos
 gdrw_mv_cursor:
                 ld      a,(GFX_DFN)
@@ -3702,25 +3173,16 @@ gdrw_mv_cursor:
                 ret
 
 ; ---------------------------------------------------------------------------
-; gdrw_gxpos -- the GXPOS/GYPOS residue after a drawn segment. MEASURED rule
-; (notes §5): the pending-target cells end at whichever endpoint has the GREATER
-; y, ties going to the target -- so a downward or horizontal move leaves the
-; target there, while an upward move leaves the START there. Same class of
-; observable-but-odd residue as G4's `GXPOS=r` quirk; matched because GXPOS is
-; PEEKable and it costs a comparison.
+; gdrw_gxpos -- the GXPOS/GYPOS residue after a drawn segment: the pending-target
+; cells end at whichever endpoint has the greater y, ties going to the target. A
+; downward or horizontal move leaves the target there, an upward move leaves the
+; start.
 ;
-; 🔴 D-DRAWCLAMP: THE ENDPOINT RULE SURVIVED, THE COORDINATE DID NOT. The cells
-; take the CLAMPED endpoint, not the raw one -- `DRAW"A0S4M300,250"` from (10,10)
-; leaves GXPOS/GYPOS on 255/191 while GRPACX/GRPACY keep 300/250. Three rows pin
-; it uniquely (scratchpad/drawclamp_wa2.py): `draw_up_off` kills "always the
-; target" (an upward move leaves the START there, as this rule already said) and
-; `draw_left_down` kills "the last pixel plotted" (x-major leftward: the last
-; pixel is the greater-X end, the reference reports the greater-Y one).
-; So this reads GFX_X2/GFX_Y2 -- the endpoint cells AFTER gfx_clamp_coords --
-; instead of the raw GFX_DTX/GFX_DTY. Clamping is monotonic, so "clamp then pick
-; the greater y" and "pick the greater y then clamp" agree, ties included.
-; gfx_bres_init only READS these four cells, so the segment's own rasterisation
-; leaves them intact for us here.
+; The cells take the clamped endpoint (GFX_X2/Y2 and GFX_X1/Y1 after
+; gfx_clamp_coords), not the raw one: `DRAW"A0S4M300,250"` from (10,10) leaves
+; GXPOS/GYPOS on 255/191 while GRPACX/GRPACY keep 300/250. Clamping is monotonic,
+; so clamp-then-compare agrees with compare-then-clamp, ties included.
+; gfx_bres_init only reads these four cells, so rasterisation leaves them intact.
 ; ---------------------------------------------------------------------------
 gdrw_gxpos:
                 ld      hl,(GFX_Y2)         ; the CLAMPED target y
@@ -3742,40 +3204,17 @@ gdrw_gx_start:
 
 ; ---------------------------------------------------------------------------
 ; Buffer walking. GFX_DPTR is the cursor, GFX_DEND one past the last byte.
-;   gdrw_peek  -- A = the next char (upcased), cursor unmoved; CF=1 at the end
-;   gdrw_getc  -- the same, and consumes it (a fetch past the end is ERR 5, not
-;                 a silent stop: the only way to reach it is a command whose
-;                 required argument ran off the end)
-;   (gdrw_skipws-- RETIRED by D-DRAWERR: `gdrw_peek` skips whitespace itself
-;                 now, so "skip then peek" and "peek" are the same call.)
-; Both preserve BC/DE/HL -- the decimal accumulator in gdrw_arg_try runs in DE
-; ACROSS these calls, so a helper that clobbered it would corrupt every
-; multi-digit count.
-;
-; 🔴 D-DRAWERR: "IGNORABLE ANYWHERE" WAS WRITTEN HERE AND IMPLEMENTED NOWHERE
-; NEAR ANYWHERE. `gdrw_skipws` had exactly FOUR call sites, all of them BETWEEN
-; commands, and `gdrw_arg_try` peeked with no skip in front of it -- so a space
-; before, inside or after an argument ended the number. Measured on both
-; references, three rows that each fail differently under the old code:
-;
-;     DRAW"R 10"    -> 17,4   (a space before the argument)      row d.sp.sgn's twin d.spc2
-;     DRAW"R1 0"    -> 17,4   (a space INSIDE the number: R10)   row d.sp.num
-;     DRAW"M 53,37" -> 53,37  (a space before an M operand)      row d.sp.m1
-;
-; `DRAW"R1 0"` is the decisive one -- it says the rule is not "skip before an
-; argument" but **skip before every character fetch**, which is why the skip
-; belongs in `gdrw_peek` itself rather than at the call sites. Its four callers
-; now call `gdrw_peek` directly and the separate 16-byte body is gone.
-; ⚠️ THE ALIAS `gdrw_skipws equ gdrw_peek` WAS TRIED FIRST AND `make
-; subrom-closure-check` REFUSED IT -- correctly. That checker classifies a
-; callee by whether it is a LABEL defined in the sub sources, and an `equ`
-; carries no section, so the alias resolved to a bare address that read as
-; "main BIOS < $2812". Its own docstring already records this hole for
-; resident-ABI `equ`s; the remedy is not to widen the checker but not to
-; introduce an unclassifiable symbol.
-; ⚠️ `gdrw_peek_raw` deliberately does NOT skip: `gdrw_sub_scan` walks a `=var;`
-; expression with it, and that text is DATA whose spaces the resident's own
-; evaluator must see.
+;   gdrw_peek  -- A = the next char (upcased), whitespace skipped, cursor unmoved;
+;                 CF=1 at the end
+;   gdrw_getc  -- the same, and consumes it (a fetch past the end is ERR 5: it
+;                 means a command's required argument ran off the end)
+;   gdrw_peek_raw -- no skipping or upcasing: gdrw_sub_scan walks a `=var;`
+;                 expression with it, and that text is data whose spaces the
+;                 resident's evaluator must see.
+; Whitespace is skipped before every character fetch, not just between commands:
+; `DRAW"R 10"`, `DRAW"R1 0"` (= R10) and `DRAW"M 53,37"` all parse.
+; All preserve BC/DE/HL: the decimal accumulator in gdrw_arg_try runs in DE
+; across these calls.
 ; ---------------------------------------------------------------------------
 gdrw_peek_raw:
                 push    hl
@@ -3796,15 +3235,15 @@ gdrw_pk_out:
 gdrw_peek:
                 call    gdrw_peek_raw
                 ret     c
-                cp      ' '                 ; D-DRAWERR: whitespace is ignorable
-                jr      z,gdrw_pk_ws        ; before EVERY fetch, not just between
-                cp      9                   ; commands -- `DRAW"R1 0"` is R10 on
-                jr      z,gdrw_pk_ws        ; both references (row d.sp.num)
+                cp      ' '                 ; whitespace is skipped before every fetch
+                jr      z,gdrw_pk_ws
+                cp      9
+                jr      z,gdrw_pk_ws
                 cp      'a'
                 jr      c,gdrw_pk_ok
                 cp      'z'+1
                 jr      nc,gdrw_pk_ok
-                sub     32                  ; lowercase command letters are accepted
+                sub     32                  ; lowercase letters are accepted
 gdrw_pk_ok:
                 or      a                   ; CF=0
                 ret
@@ -3831,12 +3270,11 @@ gdrw_getc:
 ;   gdrw_arg_opt    -- optional: a missing argument means 1 (bare `U` = 1)
 ;   gdrw_arg_req    -- required: a missing argument is ERR 5 (bare `S`/`A`/`C`)
 ;   gdrw_arg_signed -- required, and returns A=1 iff a '+'/'-' sign was present
-;                      (that presence is what makes `M` relative, spec §3)
+;                      (that makes `M` relative)
 ;   gdrw_arg_byte   -- gdrw_arg_req, then 0..255 or ERR 5; A = the value, CF=0
-; All of them leave the value in GFX_DARG AND in HL (gdrw_arg_try's exit
-; contract -- the callers no longer reload it). A value is either decimal digits or the
+; All leave the value in GFX_DARG and in HL. A value is decimal digits or the
 ; resident pre-pass's GFX_DESC escape (a resolved `=var;`), optionally signed.
-; A decimal value above 65535 is ERR 5 (measured: `U99999`).
+; A decimal value above 65535 is ERR 5.
 ; ---------------------------------------------------------------------------
 gdrw_arg_opt:
                 call    gdrw_arg_try
@@ -3905,7 +3343,7 @@ gdrw_at_digit:
                 ld      h,d
                 ld      l,e
                 add     hl,hl               ; *2
-                jp      c,gdrw_err5         ; > 65535 -> ERR 5 (measured: U99999)
+                jp      c,gdrw_err5         ; > 65535 -> ERR 5
                 ld      b,h
                 ld      c,l
                 add     hl,hl               ; *4
@@ -3924,8 +3362,8 @@ gdrw_at_sub:
                 call    gdrw_getc           ; consume the '='
                 call    gdrw_sub_scan       ; text -> GFX_DEXP; cursor past the ';'
                 jr      c,gdrw_at_sub_have
-                ld      a,1                 ; not resolved yet: ask the resident for an
-                jp      gdo_want            ; int16 and re-parse this command on re-entry
+                ld      a,1                 ; not resolved: request an int16 from
+                jp      gdo_want            ; the resident; re-parse on re-entry
 gdrw_at_end:
                 ex      de,hl               ; HL = the decimal value (DE is clobbered)
 gdrw_at_sub_have:
@@ -3952,22 +3390,17 @@ gdrw_at_none:
 ;          = 9  -> gfx_spr_attr: merge the given PUT SPRITE arguments into the
 ;                                attribute entry for plane GFX_SN
 ;
-; THE SPLIT (spec §8): the resident half evaluates -- `eval`, the string heap and
-; the token cursor are page-1 resident -- and everything downstream of the values
-; is decided HERE, where there is sub-ROM room: the 8/32-byte entry size from
-; RG1SAV, the entry address and its `& $3FFF` wrap, the zero-pad, the domain
-; checks (which come back as GFX_RES = 5 for the resident to raise), the
+; The split: the resident half evaluates; everything downstream of the values is
+; decided here: the 8/32-byte entry size from RG1SAV, the entry address and its
+; `& $3FFF` wrap, the zero-pad, the domain checks (returned as GFX_RES = 5), the
 ; early-clock rule for a negative x, the x4 pattern scaling in 16x16 mode, and
 ; the merge that makes an omitted argument keep the byte already in the entry.
-; That is what keeps the space-blocked resident half small.
 ;
-; VRAM access uses the di-guarded gfx_vram_wr / gfx_vram_rd (the G1 floor
-; primitives), so each byte's address latch is atomic against the ISR. At most 32
-; bytes move, so these never spin long enough for the EI-during-work question to
-; arise (spec §2); they run under the DI CALSLT entered with, like the G2 pixel
-; ops. Clean-room: own-design; table addresses + the VDP port contract are
-; published hardware documentation, every behavioural rule is our own black-box
-; measurement (scratchpad/g7_sprite_notes.md). No disassembly.
+; VRAM access uses the di-guarded gfx_vram_wr / gfx_vram_rd, so each byte's
+; address latch is atomic against the ISR. At most 32 bytes move; these run under
+; the DI CALSLT entered with. Clean-room: own design; table addresses and the VDP
+; port contract are published hardware documentation, the behavioural rules come
+; from black-box measurement. No disassembly.
 
 ; --- gvw_body / gvr_body: move B bytes between VRAM (HL) and RAM (DE) -------
 gvw_body:
@@ -3987,8 +3420,8 @@ gvr_body:
                 ret
 
 ; --- gfx_spr_addr: pattern entry GFX_SN -> HL = address, B = entry size -----
-; The address is deliberately NOT clamped: `SPRITE$(255)` in 16x16 mode wraps
-; inside the 16 KB of VRAM, which is what the reference measurably does (D-G7-5).
+; The address is deliberately not clamped: `SPRITE$(255)` in 16x16 mode wraps
+; inside the 16 KB of VRAM, as the reference does.
 ; n outside 0..255 -> CF set, GFX_RES = 5.
 gfx_spr_addr:
                 ld      a,(RG1SAV)
@@ -4021,17 +3454,15 @@ gfx_spr_err5:
                 ret
 
 ; --- gfx_spr_wpat: GFX_OP = 7, SPRITE$(n) = <string> -----------------------
-; The resident supplies the first min(len,32) body bytes in GFX_VBUF and their
-; count in GFX_VLEN; the rest of the entry is zero-padded here (a short string
-; pads, a long one was already truncated by the copy).
+; The resident hands over the string descriptor in GFX_SDESC; up to 32 body bytes
+; are copied to GFX_VBUF and the rest of the entry is zero-padded.
 gfx_spr_wpat:
                 call    gfx_spr_addr
                 ret     c
                 push    hl                  ; [entry address]
                 push    bc                  ; [entry size]
-                ; stage the entry: the resident hands over the string DESCRIPTOR
-                ; ([len][ptr] in page-3 RAM, which this page can read), so the copy,
-                ; the truncate and the zero-pad all happen here.
+; stage the entry from the descriptor ([len][ptr] in page-3 RAM): the copy,
+; the truncate and the zero-pad all happen here.
                 ld      hl,(GFX_SDESC)
                 ld      a,(hl)
                 inc     hl
@@ -4073,10 +3504,9 @@ gfx_spr_rpat:
                 jr      gvr_body
 
 ; --- gfx_spr_attr: GFX_OP = 9, PUT SPRITE ----------------------------------
-; A read-modify-write of the 4-byte entry [y][x][pattern][colour], because every
-; argument but the plane is optional and an omitted one keeps the byte that is
-; already there. Coordinates are stored MOD 256, with no clip and no error --
-; unlike every other graphics statement in the arc.
+; A read-modify-write of the 4-byte entry [y][x][pattern][colour]: every argument
+; but the plane is optional and an omitted one keeps the byte already there.
+; Coordinates are stored mod 256, with no clip and no error.
 gfx_spr_attr:
                 ld      hl,(GFX_SN)
                 ld      a,h
@@ -4162,12 +3592,10 @@ gsat_err5:
 
 ; --- gfx_spr_xsave / gfx_spr_xrest: GFX_OP = 10 / 11 -----------------------
 ; A mode set initialises the 32 attribute entries to y=209, pattern=plane and
-; colour=FORCLR -- and measurably LEAVES THE X BYTE ALONE, so a stale x survives
-; `SCREEN 2`. Our runtime's mode set is C-BIOS CHGMOD, which was measured doing
-; the same init EXCEPT that it also zeroes x (scratchpad/g7_chgmod_init.py). The
-; resident therefore brackets its CHGMOD with these two: snapshot the 32 x bytes
-; into GFX_VBUF, then put them back. Everything else about the init already
-; matches, so nothing is re-implemented here that the BIOS already gets right.
+; colour=FORCLR and leaves the x byte alone, so a stale x survives `SCREEN 2`.
+; C-BIOS CHGMOD does the same except that it also zeroes x. The resident
+; brackets its CHGMOD with these two: snapshot the 32 x bytes into GFX_VBUF,
+; then put them back.
 gfx_spr_xsave:
                 ld      hl,GFX_SATR_BASE+1  ; the x byte of plane 0
                 ld      de,GFX_VBUF
@@ -4204,10 +3632,8 @@ gsxs_step:
 
 ; --- gfx_spr_size_apply: GFX_OP = 12 -- SCREEN's sprite size -> VDP register 1
 ; The size bits live in RG1SAV 1..0 and must survive CHGMOD, which rewrites the
-; register from its own table (spec G7 §5). The write is a direct port pair here
-; rather than BIOS WRTVDP: a page-0 tenant has no BIOS, and this island exists
-; precisely to own the VDP ports. RG1SAV is updated to match, so anything that
-; reads the mirror (the entry-size and pattern-scaling paths above) agrees.
+; register. The write is a direct port pair (a page-0 tenant has no BIOS);
+; RG1SAV is updated to match, so the entry-size and pattern-scaling paths agree.
 gfx_spr_size_apply:
                 ld      a,(RG1SAV)
                 and     $FC
@@ -4225,18 +3651,15 @@ gfx_spr_size_apply:
 
 ; ===========================================================================
 ; G8 -- VDP(n)= and BASE(n)= (docs/spec-basic-graphics-g8.md).
-; The READ halves are resident (plain work-area fetches, expr.asm); only the
-; WRITES land here, because only this island owns the VDP ports. Both ops take
-; the index in GFX_G8N and the value in GFX_G8V, and report a domain miss the
-; way every other graphics tenant op does: GFX_RES = the ERR code, 0 = ok.
+; The read halves are resident; only the writes land here, because only this
+; island owns the VDP ports. Both ops take the index in GFX_G8N and the value in
+; GFX_G8V and report a domain miss as GFX_RES = the ERR code, 0 = ok.
 ; ===========================================================================
 
 ; --- gfx_vdp_wr: GFX_OP = 13 -- VDP(n) = v ---------------------------------
 ; n in 0..7 (VDP(8) is the read-only status copy -> ERR 5), v in 0..255 after
-; the resident's truncating coercion (spec §4.3). The write updates the RAM
-; mirror AND the chip -- a mirror-only write would pass every read-back
-; assertion while doing nothing, which is what the gate's TIME-freeze teeth
-; check exists to catch.
+; the resident's truncating coercion. The write updates the RAM mirror and the
+; chip: a mirror-only write would pass every read-back while doing nothing.
 gfx_vdp_wr:
                 ld      hl,(GFX_G8N)
                 ld      de,(GFX_G8V)
@@ -4259,9 +3682,9 @@ g8_err5:
                 ret
 
 ; --- g8_wrvdp: A -> VDP register C, RAM mirror included --------------------
-; The published WRTVDP contract, reimplemented for a page-0 island (there is no
-; BIOS to call here). The two port writes are ONE latch unit, so an ISR status
-; read cannot land between them -- the arc-wide D2 race. Clobbers HL, B.
+; The WRTVDP contract, reimplemented for a page-0 island (no BIOS to call). The
+; two port writes are one latch unit, so an ISR status read cannot land between
+; them. Clobbers HL, B.
 g8_wrvdp:
                 ld      hl,RG0SAV
                 ld      b,0
@@ -4276,8 +3699,8 @@ g8_wrvdp:
                 ret
 
 ; --- gfx_base_wr: GFX_OP = 14 -- BASE(n) = v -------------------------------
-; Validate (spec §4.4 step 1), store the word, and -- only when the slot's group
-; is the current screen mode -- reprogram R0..R6 (step 4).
+; Validate, store the word, and reprogram R0..R6 only when the slot's group is
+; the current screen mode.
 gfx_base_wr:
                 ld      hl,(GFX_G8N)
                 ld      a,h
@@ -4299,7 +3722,7 @@ gfx_base_wr:
                 ld      a,d
                 and     h
                 jr      nz,g8_err5          ; not a multiple of the grain -> ERR 5
-                ; --- store the word at BASETAB + 2n
+
                 ld      hl,(GFX_G8N)
                 add     hl,hl
                 ld      bc,BASETAB
@@ -4307,7 +3730,7 @@ gfx_base_wr:
                 ld      (hl),e
                 inc     hl
                 ld      (hl),d
-                ; --- reprogram only when the slot's group IS the current mode
+
                 ld      a,(GFX_G8N)
                 call    g8_group            ; B = the slot's group
                 ld      a,(SCRMOD)
@@ -4316,21 +3739,20 @@ gfx_base_wr:
                 ; fall through with A = SCRMOD
 
 ; --- g8_reprogram: program R0..R6 from a group's five table words ----------
-; IN: A = the current screen mode. THE SOURCE GROUP IS g8_gmap[mode], not the
-; mode itself: SCREEN 1 programs from group 2 and SCREEN 2 from group 3,
-; ignoring the register the written slot owns. That is the reference's own
-; behaviour -- measured and poison-tested (spec §4.4) -- and reproducing it is
-; signed-off decision D8-1. R7 is untouched, and R0/R1 keep every non-mode bit,
-; so a `SCREEN 2,1` sprite size survives a BASE write (measured).
+; IN: A = the current screen mode. The source group is g8_gmap[mode], not the
+; mode itself: SCREEN 1 programs from group 2 and SCREEN 2 from group 3, ignoring
+; the register the written slot owns (as the reference does). R7 is untouched
+; and R0/R1 keep every non-mode bit, so a `SCREEN 2,1` sprite size survives a
+; BASE write.
 g8_reprogram:
                 ld      hl,g8_gmap
                 ld      e,a
                 ld      d,0
                 add     hl,de
                 ld      a,(hl)              ; A = source group g
-                ld      (GFX_G8N),a         ; stash it: the mask + mode-bit decisions
-                                            ; below need it, and the marshalled index
-                                            ; has done its job by now
+                ld      (GFX_G8N),a         ; stash the group: the mask and mode-bit choices below need it
+
+
                 ; IX = BASETAB + 10g (the group's five words)
                 ld      l,a
                 ld      h,0
@@ -4344,9 +3766,7 @@ g8_reprogram:
                 add     hl,de
                 push    hl
                 pop     ix
-                ; --- R2..R6, each the group's word divided by its granularity.
-                ; Unrolled: five rows of a table-driven loop cost more here than
-                ; they save, and this reads as the spec's own table.
+; --- R2..R6, each the group's word divided by its granularity (unrolled)
                 ld      l,(ix+0)
                 ld      h,(ix+1)
                 ld      b,10
@@ -4404,9 +3824,9 @@ g8_rp_r1:
 
 ; --- g8_wrshifted: HL >> B -> VDP register C (with GRAPHIC 2's low bits) ---
 ; In GRAPHIC 2 the colour register's low 7 bits and the pattern-generator
-; register's low 2 bits must all be 1 (published TMS9918A contract, and
-; measured: colour $2000 -> $FF, pattern $0000 -> $03). Only a group-2
-; reprogram sees that; every other group divides plainly. Clobbers A, B, HL.
+; register's low 2 bits must all be 1 (TMS9918A contract: colour $2000 -> $FF,
+; pattern $0000 -> $03). Only a group-2 reprogram sees that; every other group
+; divides plainly. Clobbers A, B, HL.
 g8_wrshifted:
                 srl     h
                 rr      l
@@ -4433,7 +3853,7 @@ g8_ws_plain:
                 jp      g8_wrvdp
 
 ; --- g8_group: A = n (0..19) -> A = n mod 5, B = n / 5 ---------------------
-; A compare ladder over a bounded index: smaller and faster than a divide.
+; A compare ladder over a bounded index: no divide.
 g8_group:
                 ld      b,0
 g8_grp_lp:
@@ -4445,8 +3865,8 @@ g8_grp_lp:
 
 ; --- g8_grain: B = group, C = slot kind -> HL = grain-1 (alignment mask) ---
 ; name $400, colour $80, pattern $800, sprite attribute $80, sprite pattern
-; $800 -- except that in GROUP 2 the colour and pattern bases are $2000-granular,
-; the one place the table is not uniform (measured, spec §4.4). Preserves BC/DE.
+; $800 -- except that in group 2 the colour and pattern bases are $2000-granular.
+; Preserves BC/DE.
 g8_grain:
                 push    de
                 ld      hl,g8_graintab
@@ -4472,23 +3892,16 @@ g8_gr_done:
                 pop     de
                 ret
 
-; The screen mode -> the group the reprogram actually READS. Modes 0 and 3 read
-; their own; SCREEN 1 reads group 2 and SCREEN 2 reads group 3. The reference's
-; whole off-by-one is this one table (spec §4.4, poison-tested).
+; The screen mode -> the group the reprogram reads. Modes 0 and 3 read their own;
+; SCREEN 1 reads group 2 and SCREEN 2 reads group 3.
 g8_gmap:        db      0, 2, 3, 3
 g8_graintab:    dw      $03FF, $007F, $07FF, $007F, $07FF; ---------------------------------------------------------------------------
 ; gfx_clamp_coords -- clamp GFX_X1/Y1/X2/Y2 in place: X to 0..255, Y to
-; 0..191. D-SPOKELINE (2026-08-17, docs/spokeline-msx1-characterization.md):
-; the reference CLAMPS BOTH endpoints of every line to the screen before
-; rasterising, it does not clip the ideal line per pixel -- measured on 14
-; discriminating whole-plane rows across all four screen edges, for LINE
-; segments, CIRCLE spokes (the centre clamps too) and BOX outlines alike
-; (box FILL is clamp-invariant by construction). The loudest consequence,
-; measured twice: a fully off-screen LINE or BOX lights exactly one pixel at
-; (255,191) on the reference. G4-arcbnd round 3's spoke and D-CIRCOVF §6.1's
-; arc_big_r400 were both this defect. ⚠️ DRAW is NOT this path: gdrw calls
-; gfx_draw_seg directly, bypassing gfx_line_op -- its off-screen behaviour is
-; unmeasured and deliberately unchanged. Clobbers A, B, C, DE, HL.
+; 0..191. Both endpoints of every line are clamped to the screen before
+; rasterising; the ideal line is not clipped. Covers LINE segments, CIRCLE spokes
+; (the centre clamps too) and BOX outlines (box fill is clamp-invariant). A fully
+; off-screen LINE or BOX lights exactly one pixel at (255,191). DRAW reaches it
+; through gdrw_move_abs. Clobbers A, B, C, DE, HL.
 ; ---------------------------------------------------------------------------
 gfx_clamp_coords:
                 ld      hl,GFX_X1           ; X1,Y1,X2,Y2 -- contiguous int16s
@@ -4528,5 +3941,3 @@ gcc_next:
                 inc     hl                  ; -> the next cell's low byte
                 djnz    gcc_lp
                 ret
-
-

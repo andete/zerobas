@@ -30,6 +30,10 @@
         continuation line), and `FREE-RAM $A..$B` claims (tools/check_ram_claims.py). docs/ram-map.md quotes the
         comments, so it is regenerated (`make ram-map-doc`). Still to do here: the `; --- ... ---` section headers
         kept their IDs and dates (the drafters were told to keep them verbatim).
+      📝 sub/graphics.asm (2026-12-08): 4,532 -> 3,942 lines, comment-only 1,647 -> 1,059; every ROM byte-identical.
+        Four Sonnet drafters by range, reviewed here; three stale claims rewritten to match the code (DRAW now
+        reaches gfx_clamp_coords, the sprite bytes come through GFX_SDESC, a CIRCLE register range). Next by size:
+        basic/program.asm, sub/strheap.asm, basic/expr.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

@@ -3,7 +3,7 @@
 # `path  max=LINES`. A file may not grow past its max=; when it shrinks, lower the max=, and when it is
 # at 1,000 lines or fewer, drop the line (the check refuses a stale entry). Never add a line.
 basic/sysvars.inc  max=3512
-sub/graphics.asm  max=4532
+sub/graphics.asm  max=3943
 probes/basic/basic_probe_lnblank.py  max=3921
 basic/program.asm  max=3661
 sub/strheap.asm  max=3055
