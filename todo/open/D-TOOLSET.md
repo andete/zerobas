@@ -31,10 +31,13 @@
         - run BASIC on the references and zerobas, compare: omsx_repl + probe_sides + probe_report (exists);
         - boot headless, capture state, read work-area RAM: omsx_run, omsx_repl (exists);
         - tape images and WAVs: cas_encode, cas_decode (exists; the WAV splice method is pinned above);
-        - knife a ROM site and prove the build changed: NO library entry -- every knife repeats the runner
-          (fullclash_knife above is the skeleton; tools/check_knife_rom_guard.py polices the copies). Next slice;
+        - knife a ROM site and prove the build changed: knife_guard (hashes, build, moved, report, an anchored
+          cut) -- the line above first said "no library entry", which was wrong: 139 files import it. It lived in
+          scratchpad/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
+          for the knives that import it from their own directory;
         - frame / T-state timing of a code path: NO library entry (irqlat_probe above; the kwtime sweep has
           its own); after the knife module;
         - is this RAM free / which cell holds X: tools/ram_atlas.py, tools/ram_map.py (exists; the watchpoint
           and snapshot-diff methods pinned above would extend them).
-      probes/lib/probe_cart.py is imported and run by nothing: fold or delete it in the knife slice.
+      probes/lib/probe_cart.py is imported and run by nothing, on purpose: it mints the harness's sentinel
+      cartridge and is run by hand (tools/probe-reach-allow.txt says so). Keep it.

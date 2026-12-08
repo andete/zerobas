@@ -142,7 +142,7 @@ def _selftest() -> int:
     arms = rr
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
-KNIFE_HARNESS = ("scratchpad/kwknife.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
+KNIFE_HARNESS = ("scratchpad/kwknife.py", "probes/lib/knife_guard.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
                  "probes/basic/basic_probe_kwsweep.py", "scratchpad/tapecorpus_run.py")
 
 
