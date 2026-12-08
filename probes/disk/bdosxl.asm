@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXL.COM -- D-CONCOL (2026-11-17): the BDOS console's LOGICAL COLUMN ($F237, the cell TAB
-; expansion counts from) after every kind of output, the data for disk/docs/spec-bdos-concol.md.
+; BDOSXL.COM -- the BDOS console's logical column ($F237, the cell TAB expansion counts from)
+; after every kind of output; data for disk/docs/spec-bdos-concol.md.
 ; BDOSXC compares the screen; this measures the counter itself, case by case.
 ;
-; Each case starts at column 0: a CONOUT CR first (CR is the one code both machines agree resets
-; it). Then its bytes go out through CONOUT ($02), DIRIO-out ($06) or as one STROUT ($09) string,
-; and two bytes are recorded: ($F237) and the screen cursor's CSRX. Case table: the function
-; (0 = the end), the byte count, the bytes; a STROUT case's bytes end with its own '$'.
+; Each case starts at column 0 (a CONOUT CR first; CR resets it on both machines). Its bytes then
+; go out through CONOUT ($02), DIRIO-out ($06) or as one STROUT ($09) string, and two bytes are
+; recorded: ($F237) and the screen cursor's CSRX. Case table: the function (0 = the end), the
+; byte count, the bytes; a STROUT case's bytes end with its own '$'.
 ; The first two cells hold LINLEN and the column at entry.
 ;
 ; CLEAN-ROOM: 100% own code; the published BDOS interface and work-area cells. Nothing of the
@@ -43,7 +43,7 @@ next:
                 inc     hl
                 ld      b, (hl)                 ; the byte count
                 inc     hl
-                bit     7, c                    ; round 2: bit 7 = a CONTINUATION -- no CR,
+                bit     7, c                    ; bit 7 = a continuation: no CR,
                 jr      nz, nocr                ; the count carries over from the case before
                 push    hl
                 push    bc
@@ -102,8 +102,8 @@ func:           db      0
 ; --- the cases ---------------------------------------------------------------
 ; macro-free: `db func, n, bytes...`
 cases:
-                ; A. "XYZ" then one control code (CONOUT), 0..31 and 127; 1 (the graphic-
-                ;    character prefix) is followed by 'Q', 27 (ESC) is its own group below
+                ; A. "XYZ" then one control code (CONOUT), 0..31 and 127; 1 (the graphic
+                ;    prefix) is followed by 'Q'; 27 (ESC) has its own group below
                 db      2, 4, "XYZ", 0
                 db      2, 5, "XYZ", 1, "Q"
                 db      2, 4, "XYZ", 2
@@ -196,8 +196,8 @@ cases:
                 db      9, 5, "XYZ", 7, "$"
                 db      9, 5, "XYZ", 10, "$"
                 db      9, 7, "XYZ", 27, "Y", 32+3, "$"
-                ; ===== ROUND 2 (2026-11-17): the goldfish reviewers' separating cases. Rows 84 on;
-                ; $8x = a continuation (no CR first); each count n is len(bytes), generated =====
+                ; ===== ROUND 2: separating cases, rows 84 on. $8x = a continuation (no CR first); each
+                ; count n is len(bytes) =====
                 db      $02, 2, $41, $42   ; R2a base: count 2
                 db      $86, 3, $58, $59, $5A   ; R2a DIRIO from count 2: untouched 2 / zeroed 0
                 db      $02, 7, $58, $59, $5A, $1B, $59, $23, $2A   ; R2b desync: count 6, CSRX 11

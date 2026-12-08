@@ -1,9 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSET -- docs/bios/SETTXT.md, SETT32.md, SETGRP.md, SETMLT.md round 4 (2026-11-18; round 1 had cases 0-47, a $5A fill and no read-back of the
-; cells; round 2 a fill whose blocks all summed alike, and no cell set 4; round 3 no status read before the call,
-; no set 5 and one RG2SAV-RG6SAV preset, and its interrupt read-out once, not twice): the calls that set the VDP up for a screen mode from the screen-table cells. Per case (the table `cases` at the end: op, F, interrupts, RG0SAV, RG1SAV,
+; XSET -- docs/bios/SETTXT.md, SETT32.md, SETGRP.md, SETMLT.md round 4 (round 1 had cases 0-47, a $5A fill and no read-back of
+; the cells; round 2 a fill whose blocks all summed alike, and no cell set 4; round 3 no status read before the call, no
+; set 5 and one RG2SAV-RG6SAV preset, and its interrupt read-out once, not twice): the calls that set the VDP up for a
+; screen mode from the screen-table cells. Per case (the table `cases` at the end: op, F, interrupts, RG0SAV, RG1SAV,
 ; table set, SCRMOD, RG7SAV, RG2SAV-RG6SAV preset) the probe first sets, BY HAND:
 ;   - the 20 screen-table cells TXTNAM ($F3B3) .. MLTPAT ($F3D9) := the case's set (`tsets`: 0 the published
 ;     defaults, 1 moved, 2 others with low bits set, 3 every cell $FFFF, 4 $4000 / $8000 / $C000, 5 set 4 with
@@ -12,7 +13,7 @@
 ;   - RG0SAV / RG1SAV := the case's values, RG2SAV-RG6SAV := the case's preset, RG7SAV and SCRMOD ($FCAF) := the
 ;     case's;
 ;   - the VDP registers R#0-R#7 := $00 $80 $06 $80 $00 $36 $07 $F4 (display off, so VRAM may be written fast);
-;   - every VRAM byte := ((address low) XOR (address high) XOR $5A) OR address / $400 (each 1 KB block sums apart) (display off, so it may be written fast).
+;   - every VRAM byte := ((address low) XOR (address high) XOR $5A) OR address / $400 (each 1 KB block sums apart).
 ; Then BC $1357, DE $9BDF, HL $2468, IX $4321, IY $8765 (all XOR $FF in odd cases), A $A7, F and interrupts as listed,
 ; and the call: op 0 SETTXT ($0078), 1 SETT32 ($007B), 2 SETGRP ($007E), 3 SETMLT ($0081).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xset.asm --row both

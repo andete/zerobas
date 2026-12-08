@@ -1,33 +1,33 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XRDSLT -- docs/bios/RDSLT.md / WRSLT.md round 5 (2026-11-18): RDSLT ($000C) and WRSLT ($0014) on the machine's RAM
-; slot and on the probe's own cartridge slot. The probe runs from RAM ($EA00, page 3). It first works out, from the
-; slot register ($A8), EXPTBL ($FCC1..) and the secondary register ($FFFF, read complemented, only when the slot is
-; expanded), the slot ID of page 3's RAM (the RAM slot) and of page 1 at boot (the cartridge), in the published form
-; E000SSPP. Each case then calls the entry with A = that slot ID, HL = the address, E = the value (WRSLT), entry A's
-; other bits as the slot ID, entry F from the case, interrupts on or off per case. A WITNESS then reads the same
-; address through the probe's own switching (out ($A8), and $FFFF when expanded; interrupts off), independent of the
-; BIOS: after WRSLT it shows the byte landed, after RDSLT the byte RDSLT should have read.
+; XRDSLT -- docs/bios/RDSLT.md / WRSLT.md round 5: RDSLT ($000C) and WRSLT ($0014) on the machine's RAM slot and on the
+; probe's own cartridge slot. The probe runs from RAM ($EA00, page 3). It works out the slot ID (E000SSPP) of page 3's
+; RAM (the RAM slot) and of page 1 at boot (the cartridge) from the slot register ($A8), EXPTBL ($FCC1..) and, when
+; the slot is expanded, the secondary register ($FFFF, read complemented). Each case calls the entry with A = that slot
+; ID, HL = the address, E = the value (WRSLT), A's other bits as the case's extra slot-ID bits, entry F from the case,
+; interrupts on or off per case. A witness then reads the same address through the probe's own switching (out ($A8),
+; and $FFFF when expanded; interrupts off), independent of the BIOS: after WRSLT it shows the byte landed, after RDSLT
+; the byte RDSLT should have read.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xrdslt.asm --row nodisk
 ; The capture: CAP+0 = $A5 when finished; CAP+1..16 the header: $A8 at boot, EXPTBL (4), SLTTBL (4), the secondary
-; register complemented (or 0 if slot 3 is not expanded), the RAM slot ID, the cartridge slot ID, 4 x 0; then per case
-; 12 bytes: A after, F after, IFF after (1 = interrupts on, from LD A,I), $A8 after, the secondary register after
-; (complemented; 0 if not expanded), moved (a bit per register that changed: bit 0 B, 1 C, 2 D, 3 E, 4 HL, 5 IX, 6 IY),
-; the witness byte, B, C, D, E after, the PRE-witness (the byte the same hand read found BEFORE the call); then $C3.
-; Round 4 adds, after the third review: (1) cases that first set slot 3's SECONDARY selection for page 0 or 1 to 3-1
-; by hand (only where slot 3 is expanded; pages 0 / 1 are not slot 3 then, so the probe keeps running), so a call
-; naming 3-0 must switch the secondary and put 3-1 back -- the record's secondary byte shows it; (2) an RDSLT with the
-; cartridge's ID at a page-2 address, where page 2 is RAM (slot 3): ORing the slot into the page's field would read
-; slot 3 again, replacing it reads the cartridge's slot. The rules read this table (`cases:`) from this file.
-; Round 5, after the fourth reviews: (3) a second write / read pair under each secondary preset, with new values, so
-; RDSLT's reads of 3-0 cannot be a fixed 3-1 byte; (4) cases that first set page 1's PRIMARY slot to 0 by hand ($A8
-; $F4 -> $F0, $F8 -> $F0 ... on every machine), a second slot-register value everywhere, put back after each case;
-; (5) a CONTROL record (op 2): interrupts on and no call, so the IFF readout is seen to report 1. The variables live at
-; $E900.. (below $EF00).
+; register complemented (0 if slot 3 is not expanded), the RAM slot ID, the cartridge slot ID, 4 x 0; then per case
+; 12 bytes: A after, F after, IFF after (1 = interrupts on, from LD A,I), $A8 after, the secondary register after (complemented; 0
+; if not expanded), moved (a bit per register that changed: bit 0 B, 1 C, 2 D, 3 E, 4 HL, 5 IX, 6 IY), the witness
+; byte, B, C, D, E after, the pre-witness (the byte the same hand read found BEFORE the call); then $C3.
+; Round 4 adds: (1) cases that first set slot 3's secondary selection for page 0 or 1 to 3-1 by hand (only where
+; slot 3 is expanded; pages 0 / 1 are not slot 3 then, so the probe keeps running), so a call naming 3-0 must switch
+; the secondary and put 3-1 back (the record's secondary byte shows it); (2) an RDSLT with the cartridge's ID at a page-2 address, where page 2 is RAM
+; (slot 3): ORing the slot into the page's field would read slot 3 again, replacing it reads the cartridge's slot. The
+; rules read this table (`cases:`) from this file.
+; Round 5 adds: (3) a second write / read pair under each secondary preset, with new values, so RDSLT's reads of 3-0
+; cannot be a fixed 3-1 byte; (4) cases that first set page 1's primary slot to 0 by hand ($A8 $F4 -> $F0, $F8 -> $F0
+; ... on every machine), a second slot-register value everywhere, put back after each case; (5) a control record (op 2): interrupts on and no call, so the
+; IFF readout is seen to report 1. The variables live at $E900.. (below $EF00).
 ; IFF is read twice (LD A,I can read 0 when an interrupt is accepted during it) and the two ORed. The witness treats ID
-; bit 7 as "slot 3, expanded": correct here (the only expanded slot ever named is zerobas's RAM, 3-0), not general. Entry markers: B $13, C $57, D $9B, IX $4321, IY $8765; E is the
-; value; HL the address. The slot ID passed is the RAM / cartridge ID OR the case's extra bits.
+; bit 7 as "slot 3, expanded": correct here (the only expanded slot ever named is zerobas's RAM, 3-0), not general.
+; Entry markers: B $13, C $57, D $9B, IX $4321, IY $8765; E is the value, HL the address.
+; The slot ID passed is the RAM / cartridge ID OR the case's extra bits.
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries, the published slot register and work-area cells. RDSLT reads only
 ; RAM and the probe's own cartridge bytes.
@@ -160,7 +160,7 @@ c_id:
 c_no8p:
                 call    RAMB + witness - blk    ; the byte before the call
                 ld      (rpre), a
-                ld      hl, $0014               ; the entry: WRSLT, RDSLT or (the control) none, into the `jp` at c_jp
+                ld      hl, $0014               ; entry: WRSLT, RDSLT or (control) none, patched into the `jp` at c_jp
                 ld      a, (cop)
                 or      a
                 jr      z, c_tgt
@@ -300,7 +300,7 @@ m7:
                 ld      ($FFFF), a
                 jp      RAMB + next - blk
 
-; preset -- slot 3 expanded and (cps) = 1 / 2: set its secondary selection for page 0 / 1 to 1 (3-1), others kept
+; preset -- slot 3 expanded and (cps) = 1 / 2: set its secondary selection for page 0 / 1 to 3-1, others kept
 preset:
                 ld      a, ($FCC4)
                 or      a
@@ -322,7 +322,7 @@ ps_go:
                 ld      ($FFFF), a
                 ret
 
-; rdsec -- A := the secondary register of slot 3 complemented when EXPTBL+3 says expanded (page 3 is slot 3), else 0
+; rdsec -- A := slot 3's secondary register, complemented, when EXPTBL+3 says expanded, else 0
 rdsec:
                 ld      a, ($FCC4)
                 or      a
@@ -331,11 +331,11 @@ rdsec:
                 cpl
                 ret
 
-; slotid -- A = a primary slot, page 3: the ID (E000SSPP), the secondary from SLTTBL when expanded (as slotid_pg)
+; slotid -- A = a primary slot, page 3: the ID (E000SSPP), as slotid_pg
 slotid:
                 ld      c, 3
-; slotid_pg -- A = a primary slot, C = the page: the ID. The secondary comes from SLTTBL (the BIOS's copy), for every
-; page (the header records $FFFF too).
+; slotid_pg -- A = a primary slot, C = the page: the ID. When expanded the secondary comes from SLTTBL (the BIOS's
+; copy), for every page (the header records $FFFF too).
 slotid_pg:
                 push    hl
                 push    de

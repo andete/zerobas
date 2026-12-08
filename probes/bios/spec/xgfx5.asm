@@ -1,16 +1,16 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX5 -- docs/bios/GRPPRT.md round 3 (2026-11-19; round 1 had cases 0-23, round 2 24-41): the call that draws a character on a graphics screen. xgfx3.asm's
-; frame, its case fields read anew: op, F, interrupts, SCRMOD, FORCLR, LOGOPR, ATRBYT, (unused), GRPACX, GRPACY, cell
-; set, three window addresses, A (the character). Per case the probe first sets, BY HAND:
+; XGFX5 -- docs/bios/GRPPRT.md round 3 (round 1 cases 0-23, round 2 24-41): the call that draws a character on a
+; graphics screen. xgfx3.asm's frame, its case fields read anew: op, F, interrupts, SCRMOD, FORCLR, LOGOPR, ATRBYT,
+; (unused), GRPACX, GRPACY, cell set, three window addresses, A (the character). Per case the probe first sets, by hand:
 ;   - the 20 screen-table cells TXTNAM ($F3B3) .. MLTPAT ($F3D9) := one of `tsets` (0 the published defaults; 1 moved:
 ;     GRPCGP $2000, GRPCOL $0000, MLTCGP $1000; 6 GRPCGP $0800, GRPCOL $2000, MLTCGP $0000);
 ;   - SCRMOD ($FCAF), FORCLR ($F3E9), LOGOPR ($FB02), ATRBYT ($F3F2), GRPACX ($FCB7), GRPACY ($FCB9) := the case's;
 ;     CLOC ($F92A) := $5A5A, CMASK ($F92C) := $A5; RG0SAV-RG7SAV := $A5;
 ;   - CGPNT ($F91F slot, $F920 address) := the RAM slot, FONT: the probe's own 2 KB font in RAM (character c's line j is
 ;     (c x 7) XOR (j x $33) XOR $96), so no ROM font byte reaches VRAM;
-;   - the VDP registers R#0-R#7 := $00 $80 $06 $80 $00 $36 $07 $F4 (display off, so VRAM may be written fast);
+;   - VDP R#0-R#7 := $00 $80 $06 $80 $00 $36 $07 $F4 (display off, so VRAM may be written fast);
 ;   - every VRAM byte := ((address low) XOR (address high) XOR $5A) OR (address high AND $3C);
 ;   - the VDP status read last.
 ; Then BC $1357, DE $9BDF, IX $4321, IY $8765 (all XOR $FF when bit 2 of the case number is set), HL $2468, A, F and
@@ -94,7 +94,7 @@ init:
                 ld      (tptr), hl
                 xor     a
                 ld      (cidx), a
-                ld      hl, FONT                ; the font: character c's line j := (c x 7) XOR (j x $33) XOR $96
+                ld      hl, FONT                ; font: line j of character c := (c x 7) XOR (j x $33) XOR $96
                 ld      c, 0
 fo_c:
                 ld      a, c
@@ -155,8 +155,8 @@ next:
                 ldir
                 ld      (tptr), hl
                 ld      a, (cidx)
-                rrca                            ; the marker set from bit 2 of the case number: apart from
-                rrca                            ; entry F (bit 0) and the interrupt state (bit 1)
+                rrca                            ; mask := $FF when bit 2 of the case number is set (apart from
+                rrca                            ; entry F (bit 0) and the interrupt state (bit 1))
                 rrca
                 sbc     a, a
                 ld      (mask), a

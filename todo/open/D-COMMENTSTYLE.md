@@ -223,3 +223,6 @@
         and only the date goes. Rounds no page cites (xgfx2, xvdpreg, xsnd1) go.
       📝 A pass label a doc cites is a citation key too: xva2 keeps "goldfish pass 1" (NWRVRM.md names cases 25-35
         by it) and "(NR-03)" (NRDVRM.md). sub/tapeprog said "below TXTMAX" where the code checks TXTCEIL; fixed.
+      📝 Drafters on probe headers drop small facts inside long sentences (xrdslt lost "a second slot-register
+        value everywhere", "the record's secondary byte shows it", the slot-ID OR rule) and turn statements into
+        questions (bdosxl): diff every header, not just the counts.
