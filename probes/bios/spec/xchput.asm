@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHPUT -- docs/bios/CHPUT.md, the text-region pilot of docs/spec-method.md (2026-11-17): the
+; XCHPUT -- docs/bios/CHPUT.md, the text-region pilot of docs/spec-method.md: the
 ; CHPUT MATRIX on the main-BIOS reference, the VG-8020, against zerobas. CHPUT is CALLED
 ; DIRECTLY by this cartridge (the page's DRAFT 1 was read through the CF-3300's BDOS).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput.asm --row nodisk

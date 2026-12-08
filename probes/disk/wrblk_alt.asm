@@ -21,7 +21,7 @@ PHASE   equ     $C000                   ; page-3 TPA byte: 1 writing, 2 RDBLK re
 ERRS    equ     $C001                   ; the seek phase's count of WRONG blocks
 FCBDUMP equ     $C010                   ; BIG.BIN's FCB (37 B) after FOPEN, after block 0
                                         ; and after block 5, at +0/+30h/+60h: which fields
-                                        ; each machine keeps (D-RDBLKSEEK's design input)
+                                        ; each machine keeps (the seek design input)
                                         ; (a timing hook: a poller reads it, nothing else)
         org     $0100
 start:

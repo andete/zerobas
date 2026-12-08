@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBGC2 -- D-MSX2SPEC goldfish pass 1 (test writer), the separating cases for docs/msx2/sub/{MAPXYC,SETC,READC,
+; XSUBGC2 -- goldfish pass 1 (test writer), the separating cases for docs/msx2/sub/{MAPXYC,SETC,READC,
 ; SETATR,SCALXY}.md that xsubgc.asm could not tell apart. Sub-ROM entries through EXTROM: $0091 MAPXYC (BC = X,
 ; DE = Y), $0099 SETATR (A), $009D SETC, $0095 READC (-> A), $008D SCALXY (BC, DE -> BC, DE, carry).
 ; Four sections, each case after its own CHGMOD (main $005F) and DI:

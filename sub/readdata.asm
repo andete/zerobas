@@ -17,7 +17,7 @@
 ;
 ; The body is basic/readdata-body.inc. Only the (A, DE) return contract changes
 ; shape: registers cannot ride back through subrom_call, so the tenant lands it in
-; RDV_ST/RDV_VAL and the resident stub rebuilds it. D-READVAR added RDV_MODE, an
+; RDV_ST/RDV_VAL and the resident stub rebuilds it. The READ variable path added RDV_MODE, an
 ; INPUT cell, and turned the CF into a three-valued status -- the string arm fills
 ; STRSCR (page-3 RAM, reachable from page 0) and ex_read wraps it main-side,
 ; because strscr_desc is in the main LOW region and is switched OUT while this
@@ -30,7 +30,7 @@
 ; Clean-room: this is our own code, relocated. No disassembly.
 
 readdata_tenant:
-                ei                          ; D-GCDI3: READ's DATA scan held DI ~90 ms
+                ei                          ; READ's DATA scan held DI ~90 ms
                                             ; (the program ladder's L2_adven line 40),
                                             ; losing frames and keys. Page-0 tenant: an
                                             ; IRQ takes the $0038 trampoline; the scan

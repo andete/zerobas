@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBF -- D-MSX2SPEC, docs/msx2/main/BIGFIL.md: BIGFIL ($016B, A = the byte, HL = the address, BC = the length) on the
+; XBF -- docs/msx2/main/BIGFIL.md: BIGFIL ($016B, A = the byte, HL = the address, BC = the length) on the
 ; MSX2 / MSX2+ references. Per case (the table `cases`: HL, BC, SCRMOD, ACPAGE, R#14, interrupts at entry, then four
 ; VRAM windows -- a 17-bit address and a length): CHGMOD (main $005F), ACPAGE ($FAF6) and the VDP's R#14 by hand;
 ; every window preset to $5A through the VDP's own ports (R#14 set explicitly); then A $C7, DE $A55A, IX $4321,

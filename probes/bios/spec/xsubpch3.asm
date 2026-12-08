@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPCH3 -- D-MSX2SPEC, docs/msx2/sub/PUTCHR.md, round 3 (goldfish pass 1): xsubpch2.asm's code with BC / DE from the
+; XSUBPCH3 -- docs/msx2/sub/PUTCHR.md, round 3 (goldfish pass 1): xsubpch2.asm's code with BC / DE from the
 ; case table (round 2 always entered with BC $B1C2, DE $4E5F) and pointers outside KEYBUF, to separate
 ; (a) "full = the new PUTPNT equals GETPNT" compared as 16 bits or as the low byte only: PUTPNT $FC18, GETPNT $FB19
 ;     (the new PUTPNT $FC19 has GETPNT's low byte, not its high byte);

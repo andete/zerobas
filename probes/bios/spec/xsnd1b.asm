@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSND1B -- the sound calls' round 5 (2026-11-19): xsnd1.asm's frame (its cases 0-106) with cases of its own, numbered
+; XSND1B -- the sound calls' round 5: xsnd1.asm's frame (its cases 0-106) with cases of its own, numbered
 ; from 107 on the pages. Per case (the table `cases` at the end: op, A, F, interrupts, SET, BC, DE,
 ; HL, WIN) the probe sets, BY HAND:
 ;   - PSG registers R0-R13 := $A1 $02 $B3 $04 $C5 $06 $17 $B8 $09 $0A $0B $5C $1D $0E (R7 $B8: port A in, port B out)

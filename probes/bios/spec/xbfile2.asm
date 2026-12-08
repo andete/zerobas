@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBFILE2 -- the BDOS's FCB directory functions through $F37D, round 2 (2026-11-22), answering review pass 1
+; XBFILE2 -- the BDOS's FCB directory functions through $F37D, round 2, answering review pass 1
 ; (scratchpad/BFILE_review1.md): an FCB PRE-FILLED with $FF at +12 .. +36 (which fields does FMAKE / FOPEN write); FOPEN
 ; of a file with a 128-byte record (its size, date and cluster in the FCB); the date stamped (SDATE 2025-06-15 before
 ; FMAKE, 2026-11-22 before FOPEN); two files for SFIRST / SNEXT; A $FF answers that are not "not found" (FREN onto an

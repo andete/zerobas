@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDENT6 -- DSKCHG ($4013) round 6 (2026-11-22, review pass 3, scratchpad/DENT_review3.md): drive A EMPTY, two calls
+; XDENT6 -- DSKCHG ($4013) round 6 (review pass 3, scratchpad/DENT_review3.md): drive A EMPTY, two calls
 ; back to back -- does a FAILED read restart the count (the second answers B 1) or not (it fails again). XDENT1's frame and 30-byte record
 ; (probes/bios/spec/xdent1.asm).
 ; Steps (the entry, B, C):

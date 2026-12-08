@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XRRND1 -- random records past 255 through $F37D (2026-11-22, D-RRND256): does a record past 255 (32 KB at 128-byte
+; XRRND1 -- random records past 255 through $F37D: does a record past 255 (32 KB at 128-byte
 ; records) reach ITS bytes, or record RR mod 256? P.TXT is grown to 301 records with WRZER, then WRRND writes record
 ; 44 and record 300 with different DTA fills, and RDRND / RDBLK read both back. XBBLK7's frame and 66-byte record
 ; (probes/bios/spec/xbblk7.asm; the DTA fill is ($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF).

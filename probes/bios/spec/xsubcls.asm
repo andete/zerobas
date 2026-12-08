@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBCLS -- D-MSX2SPEC, docs/msx2/sub/CHGCLR.md / CLS.md: the sub-ROM's CHGCLR ($0111) and CLS ($0115) through EXTROM,
+; XSUBCLS -- docs/msx2/sub/CHGCLR.md / CLS.md: the sub-ROM's CHGCLR ($0111) and CLS ($0115) through EXTROM,
 ; on the MSX2 / MSX2+ references. Per case (the table `cases`: the entry, SCRMOD, FORCLR, BAKCLR, BDRCLR, three VRAM
 ; windows): CHGMOD (main $005F), the colour cells ($F3E9-$F3EB), the three 16-byte windows := $5A by hand, interrupts
 ; off, A $00 with Z set (CLS's MSX1 input), the call; then R#7 (debugger), A / F / IFF, the colour cells, the windows.
 ; The windows: the cleared area's start, its last 16 bytes, the 16 just past it (or the colour table).
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case a 64-byte record from +2:
 ;   +0 the case, +1 A, +2 F, +3 IFF, +4 R#7, +5..+7 FORCLR BAKCLR BDRCLR after, +8..+15 0, +16..+63 the windows.
-; Added 2026-11-23 (goldfish pass 1), cases 21-36 after the old ones (unchanged): SCRMOD's byte in `cases` carries
+; Added (goldfish pass 1), cases 21-36 after the old ones (unchanged): SCRMOD's byte in `cases` carries
 ; flags above the mode -- bit 7: EI just before the call (else DI); bit 6: SCRMOD ($FCAF) := 0 after CHGMOD; bit 5:
 ; SCRMOD := 5 after CHGMOD (the VDP and the register copies stay in CHGMOD's mode). Record +8 = SCRMOD after.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubcls.asm --row msx2all

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XFSW -- docs/bios/DSPFNK.md / D-KEYLINESHIFT (2026-11-18): does the VG-8020's DSPFNK ($00CF) pick the label set
+; XFSW -- docs/bios/DSPFNK.md: does the VG-8020's DSPFNK ($00CF) pick the label set
 ; (keys 1-5 or 6-10) from FNKSWI ($FBCD), or from the SHIFT key at call time? zerobas's key-line tenant reads
 ; FNKSWI (1: keys 1-5, 0: keys 6-10) -- and leaves it 0 at cartridge INIT. Four cases, no key pressed: FNKSWI := 0, 1,
 ; $5A, $FF, then DSPFNK (40 columns, CRTCNT 24, FNKSTR "key0".."key9").

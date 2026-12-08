@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBKNJ -- D-MSX2SPEC, docs/msx2/sub/KNJPRT.md: the sub-ROM's KNJPRT ($01BD, BC = the JIS code, A = the mode)
+; XSUBKNJ -- docs/msx2/sub/KNJPRT.md: the sub-ROM's KNJPRT ($01BD, BC = the JIS code, A = the mode)
 ; through EXTROM in SCREEN 5, on the MSX2 / MSX2+ references (the HB-F900 and FS-A1WSX have a kanji ROM -- openMSX's
 ; device list names one -- the NMS 8250 has none). Per case (the table `cases`: A, BC, LOGOPR, GRPACX, GRPACY, GXPOS,
-; GYPOS, the colour at $F3F2, BAKCLR -- the last six added 2026-11-23 by the goldfish pass, with cases 8-16): CHGMOD 5 (main
+; GYPOS, the colour at $F3F2, BAKCLR -- the last six added by the goldfish pass, with cases 8-16): CHGMOD 5 (main
 ; $005F), interrupts off; the window -- lines 12-35 x bytes 6-17 (X 12-35), the 16 x 16 cell at (16, 16) and a
 ; 4-dot margin -- := $33 by hand; FORCLR ($F3E9) $0F, BAKCLR ($F3EA) (the table's; $04 in cases 0-13), $F3F2 (the
 ; table's; $05), $F3F3 $0A (each a different colour, so the colour drawn names its cell); GRPACX / GRPACY ($FCB7 /

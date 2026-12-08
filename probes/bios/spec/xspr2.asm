@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSPR2 -- D-MSX2SPEC, docs/msx2/sub/{CLRSPR,CALPAT,CALATR,GSPSIZ,GETPAT}.md: the sub-ROM sprite calls through EXTROM
+; XSPR2 -- docs/msx2/sub/{CLRSPR,CALPAT,CALATR,GSPSIZ,GETPAT}.md: the sub-ROM sprite calls through EXTROM
 ; ($00F5 CLRSPR, $00F9 CALPAT, $00FD CALATR, $0101 GSPSIZ, $0105 GETPAT) on the MSX2 / MSX2+ references.
 ; Per case (the table `cases`: op 0 CLRSPR 1 CALPAT 2 CALATR 3 GSPSIZ 4 GETPAT, A, SCRMOD, the sprite size): CHGMOD
 ; (main $005F), then RG1SAV's bit 1 (the size) set or cleared in RAM only; the sprite attribute table's first 16

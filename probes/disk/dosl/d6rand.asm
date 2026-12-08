@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D6RAND.COM -- D-DOSLADDER rung D6 (TODO.md): a random-access file the way a small
+; D6RAND.COM -- DOS ladder rung D6 (TODO.md): a random-access file the way a small
 ; database uses one. On R.DAT (FMAKE): WRRND records 0..4 (each 128 x its number);
 ; RDRND record 2; RDRND past the end (record 7: A = 1); WRZER record 9 (a gap of 5..8
 ; zero-filled); RDRND record 6 (inside that gap); FSIZE; one SEQREAD from record 2
@@ -85,7 +85,7 @@ wr_lp:
                 ld      (fcb+12), a             ; EX = 0
                 ld      a, 2
                 ld      (fcb+32), a             ; CR = 2: SEQREAD reads the record the
-                                                ; FCB names (D-BDOSFCB B2), not the one
+                                                ; FCB names not the one
                                                 ; after the last RDRND
                 ld      de, fcb
                 ld      c, $14

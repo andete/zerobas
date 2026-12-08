@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; keytrap.asm -- the KEY interrupt trap's EVENT SOURCE now lives in the BIOS (D-KEYTRAPREF).
+; keytrap.asm -- the KEY interrupt trap's EVENT SOURCE now lives in the BIOS.
 ; ===========================================================================
-; 2026-11-22 (Joost: "do the key trap properly"): the reference's keyboard scan itself
+; Per Joost ("do the key trap properly"): the reference's keyboard scan itself
 ; diverts a trapped function key, on the published cells -- FNKFLG(n) non-zero and a
 ; program running -> not typed; its TRPTBL entry ON -> the event bit (bit 2), and not
 ; STOPped -> ONGSBF := 1 (measured on the VG-8020: scratchpad/keytrapref_vg2.out ..
 ; keytrapref_vg5.out). The repack's C-BIOS does exactly that (cbios-repack/
-; fff98e8, C-BIOS's own since 2026-11-22), so BASIC keeps only its own half: KEY(n) writes FNKFLG
+; fff98e8, C-BIOS's own), so BASIC keeps only its own half: KEY(n) writes FNKFLG
 ; (basic/trapstmt.asm), the table is the reference's TRPTBL layout (ZTRAP, basic/
 ; sysvars.inc), TRAPPEND is ONGSBF, and check_traps scans it descending. The old
 ; zkey_hook (a RAM vector at $FFCF, H_ZKEY, installed at boot) is gone with
@@ -22,7 +22,7 @@
 ; latch (INTFLG) that runs before each statement.
 
 
-; es_latch -- D-BRKLATCH step 2 (2026-11-12), page 0 AFTER the pins (page 1's last
+; es_latch -- page 0 AFTER the pins (page 1's last
 ; region had 10 B; basic/input.asm, before the crt_rows pin, has its pad's 3 B): THE latch consumer, called with A = INTFLG
 ; (non-zero) and HL = the statement about to run, from rp_exec AND from exec_stmt (every
 ; statement: the VG-8020 broke at the USR's statement, `Break in 20`, where the

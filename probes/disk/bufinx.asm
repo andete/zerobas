@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BUFINX.COM -- D-ENTRYTIERS (TODO.md): BDOS $0A BUFIN, the last console function
+; BUFINX.COM -- entry tiers (TODO.md): BDOS $0A BUFIN, the last console function
 ; the entry table (tools/entry_table.py) counted NOT MEASURED. One call with a
 ; 10-character buffer; the harness types "AB" + Return after this program has
 ; loaded (disk_probe_diff.py --keys2 / --keys2-at, bdosx2.asm's way). Captured:

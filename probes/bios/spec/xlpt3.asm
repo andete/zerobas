@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLPT3 -- docs/bios/LPTOUT.md round 3 (2026-11-18): LPTOUT ($00A5) ABORTED. Nothing is plugged into the printer port
+; XLPT3 -- docs/bios/LPTOUT.md round 3: LPTOUT ($00A5) ABORTED. Nothing is plugged into the printer port
 ; (no @printer), so LPTOUT waits; the probe sets KEYREADY (CAP+$FF) to 1 right before the call and the harness then
 ; holds CTRL + STOP (key matrix row 6 bit 1, row 7 bit 4) for 0.3 s. Entry A $41, F $00; interrupts off; BC $1357,
 ; DE $9BDF, HL $2468, IX $4321, IY $8765 compared after.

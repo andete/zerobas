@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBCTX -- D-MSX2SPEC, docs/msx2/sub/CLRTXT.md: the sub-ROM entry $0119 (CLRTXT in other open implementations;
+; XSUBCTX -- docs/msx2/sub/CLRTXT.md: the sub-ROM entry $0119 (CLRTXT in other open implementations;
 ; not in the handbook's listing) through EXTROM, on the MSX2 / MSX2+ references.
 ; Per case (the table `cases`): LINL40 / LINL32 := the case's width, CHGMOD (main $005F) into the case's mode; then by
 ; hand: 27 rows of the name table (base and row length from SCRMOD / RG0SAV) and three 16-byte windows := the

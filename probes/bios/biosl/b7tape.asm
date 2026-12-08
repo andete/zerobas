@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B7TAPE -- D-BIOSLADDER rung B7 (TODO.md): a ROM saving a block to tape and loading
+; B7TAPE -- rung B7 (TODO.md): a ROM saving a block to tape and loading
 ; it back through the published cassette entries. A 16 KB "AB" cartridge; INIT runs it.
 ;   1. TAPOON (long header), TAPOUT x 16 bytes, TAPOOF: CF of TAPOON (CAP+0) and
 ;      the OR of TAPOUT's CF (CAP+1);

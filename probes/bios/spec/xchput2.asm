@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHPUT2 -- docs/bios/CHPUT.md ROUND 2 (2026-11-17): the separating cases its first fresh review
+; XCHPUT2 -- docs/bios/CHPUT.md ROUND 2: the separating cases its first fresh review
 ; asked for (docs/spec-method.md §5). CHPUT is called directly; SCREEN 0, width 40 (LINL40 := 40,
 ; INITXT at INIT). Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput2.asm --row nodisk
 ; This directory is spec EVIDENCE: biosl-acceptance's --all does not run it.

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCNV -- docs/bios/CNVCHR.md round 1 (2026-11-17): CNVCHR ($00AB) on the VG-8020 against zerobas, exhaustively:
+; XCNV -- docs/bios/CNVCHR.md round 1: CNVCHR ($00AB) on the VG-8020 against zerobas, exhaustively:
 ; every A (0..255) x GRPHED ($FCA6) in {0, 1, $5A} x the flags on entry in {$00, $FF} (A / F loaded by POP AF).
 ; Order: for ef in ($00, $FF): for g in (0, 1, $5A): for a in 0..255 -- 1536 cases, 3 bytes each: A, F, GRPHED after
 ; the call. probes/bios/spec/xcnv_rules.py decodes the same order.

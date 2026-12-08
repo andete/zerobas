@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XMODE -- D-MSX2SPEC, docs/msx2/sub/{CHGMOD,INITXT,INIT32,INIGRP,INIMLT,SETTXT,SETT32,SETGRP,SETMLT,SETPAG,CHGMDP}.md
+; XMODE -- docs/msx2/sub/{CHGMOD,INITXT,INIT32,INIGRP,INIMLT,SETTXT,SETT32,SETGRP,SETMLT,SETPAG,CHGMDP}.md
 ; and concepts/screen-modes.md: the sub-ROM screen-mode calls through EXTROM, on the MSX2 / MSX2+ references.
 ; Per case (the table `cases`: the entry, A, DPPAGE, ACPAGE, 1 = run in SCREEN 5 first): interrupts off; CHGMOD
 ; (main $005F) to SCREEN 0 (or 5); RG0SAV-RG7SAV ($F3DF-$F3E6) := $A5 (bits 4 / 6 of RG0SAV clear: no line

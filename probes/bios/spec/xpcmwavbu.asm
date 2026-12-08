@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMWAVBU -- D-TRSPEC (2026-11-23, tr6): PCMREC with a known input, R800 DRAM mode -- 5 ms bursts of a 1 kHz square
+; XPCMWAVBU -- tr6: PCMREC with a known input, R800 DRAM mode -- 5 ms bursts of a 1 kHz square
 ; (+-16384) every 500 ms in silence: case 0 plain rate 3, 2048 bytes (the raw stream); 1 compression (A $07), 256
 ; bytes; 2 compression + threshold 1 (A $0F); 3 threshold 1 (A $0B).
 ; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's burst.

@@ -1,20 +1,20 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO5 -- docs/bios/INITIO.md round 5 (2026-11-18), after the fourth / fifth reviews: XINITIO4's clean window for
+; XINITIO5 -- docs/bios/INITIO.md round 5, after the fourth / fifth reviews: XINITIO4's clean window for
 ; every case (interrupts off on entry, the VDP status read just before the call, `di` after it), with WITNESSES: JIFFY
 ; ($FC9E) read just before the call and again after the reads (+225 / +227: no interrupt ran if equal); QUEUES
 ; ($F3F3-$F3F4) seeded too; the PSG all $00 / all $FF and MUSICF non-zero under the clean window. Record 229 B +
 ; sentinel at +229. Run 2: +228..255 QUETAB / QUEBAK after ONE interrupt. Run 3: +256..273 the 18 bytes at $9EB7 (where the
 ; seeded QUEUES points), sentinel at +274.
 ; XINITIO4's notes follow.
-; XINITIO4 -- docs/bios/INITIO.md round 4 (2026-11-18), after the third review: XINITIO3, plus
+; XINITIO4 -- docs/bios/INITIO.md round 4, after the third review: XINITIO3, plus
 ;   - PLAY's parse cells $FB35-$FB3E (VOICEN, MCLPTR, QUEUEN ...) seeded with garbage when the case says so;
 ;   - the I register set per case before the call and read back after it (+223 below; the sentinel moves to +224);
 ;   - a clean read window: the VDP status is read just before the call (no interrupt pending), and the first
 ;     instruction after the return is `di`, so no interrupt runs between INITIO and the reads (R15, port $AA).
 ; XINITIO3's notes follow.
-; XINITIO3 -- docs/bios/INITIO.md round 3 (2026-11-18), after the confirming review: XINITIO2's record, with each
+; XINITIO3 -- docs/bios/INITIO.md round 3, after the confirming review: XINITIO2's record, with each
 ; seed set independently -- the queue descriptors / QUEBAK, the voice control blocks, and MUSICF / PLYCNT written with
 ; chosen values (MUSICF 0 with garbage elsewhere, so the blocks' rewrite is seen with interrupts ON too) -- and port
 ; $AA's whole byte written (its keyboard-row nibble too, with interrupts off). Case 1 is the first call after boot,

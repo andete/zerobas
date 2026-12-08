@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPVR2 -- D-MSX2SPEC, docs/msx2/sub/PUTVRM.md, round 2 (round 1: xsubpvr.asm): the sub-ROM's PUTVRM ($0129)
+; XSUBPVR2 -- docs/msx2/sub/PUTVRM.md, round 2 (round 1: xsubpvr.asm): the sub-ROM's PUTVRM ($0129)
 ; through EXTROM on the MSX2 / MSX2+ references -- which width and which table base the address uses, and the edges of
 ; H / L. The code is round 1's; only the case table differs (and the seed, 8 x case + $29).
 ; Per case (the table `cases`): CHGMOD (main $005F) with LINL40 = LINL32 = the width first; interrupts off, SCNCNT

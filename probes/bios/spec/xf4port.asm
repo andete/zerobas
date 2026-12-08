@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XF4PORT -- D-MSX2SPEC, docs/msx2/main/RDRES.md / WRRES.md, the port rows (RR-1 / RR-2): I/O port $F4 read and written
+; XF4PORT -- docs/msx2/main/RDRES.md / WRRES.md, the port rows (RR-1 / RR-2): I/O port $F4 read and written
 ; BY HAND (no BIOS call), so it runs on every machine. First thing at INIT: IN $F4 (what the boot left), then for each
 ; value v of the table: OUT ($F4), v; IN $F4 -- and once more after a second OUT of the same value.
 ; The capture (CAP = C001): +0 IN $F4 at INIT, +1.. per value: v, IN after; +1+2n $5A.

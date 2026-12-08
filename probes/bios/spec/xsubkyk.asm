@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBKYK -- D-MSX2SPEC, docs/msx2/sub/KYKLOK.md: the sub-ROM's KYKLOK ($0135) through EXTROM, on the MSX2 / MSX2+
+; XSUBKYK -- docs/msx2/sub/KYKLOK.md: the sub-ROM's KYKLOK ($0135) through EXTROM, on the MSX2 / MSX2+
 ; references. Its inputs are unknown (MAP lists it, the handbook does not): the candidates are A, the kana / caps cells
 ; KANAST ($FCAC) and CAPST ($FCAB), row 6 of NEWKEY ($FBEB) / OLDKEY ($FBDA) and row 6 of the key matrix itself
 ; (bit 3 CAPS, bit 4 KANA / CODE), each given values the others do not share. The probe records what changed.

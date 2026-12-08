@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK2C -- D-TRSPEC (2026-11-23, tr6): DSKRST's interrupt state on the turbo R, one variation.
+; XTRDSK2C -- tr6: DSKRST's interrupt state on the turbo R, one variation.
 ; xbsys2.asm's 17 cases verbatim but IX = IY = 0 at entry: do the entry IX / IY matter?
 ;
 ; Frame, step and record format: probes/bios/spec/xtrdsk_body.inc.

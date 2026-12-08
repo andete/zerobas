@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; DSKCHG.COM -- D-DSKCHG (TODO.md): does the CF-3300's DSKCHG ($4013) answer
+; DSKCHG.COM -- (TODO.md): does the CF-3300's DSKCHG ($4013) answer
 ; depend on how long ago the disk was last read? A drive without a disk-change
 ; line can only say "unchanged" (B = 1) safely shortly after an access, and
 ; must say "unknown" (B = 0) otherwise; a wrong "unchanged" after a swap makes
@@ -11,8 +11,8 @@
 ;   record 2  DSKCHG after ~3 s idle   (JIFFY, 150 ticks)
 ;   record 3  DSKCHG after ~10 s idle  (JIFFY, 500 ticks)
 ; Each record: the contract only (+1 Cy, +2 B; the rest $EE), gated in
-; bdos-acceptance since D-ENTRYTIERS step 3. Called through CALSLT
-; ($001C) with the slot from $FB22 (dskent.asm's way; D-DRVINT). Self-loop at
+; bdos-acceptance. Called through CALSLT
+; ($001C) with the slot from $FB22 (dskent.asm's way). Self-loop at
 ; `done` -- the disk_probe_diff.py capture anchor.
 ;
 ; CLEAN-ROOM: 100% own code; the published disk-ROM interface and BIOS work
@@ -77,7 +77,7 @@ chg:
                 ld      c, $F9
                 ld      hl, dpb
                 call    CALSLT
-                ; D-ENTRYTIERS step 3 (2026-11-09): the CONTRACT only -- +1 = Cy, +2 =
+                ; the CONTRACT only -- +1 = Cy, +2 =
                 ; B (1 unchanged / 0 unknown / $FF changed); A and HL differ in the
                 ; "unknown" rows (scratchpad/dskchg_ours3.out), outside it. The DPB
                 ; refreshed on "unknown" is captured after the records.

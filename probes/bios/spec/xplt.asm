@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPLT -- D-MSX2SPEC, docs/msx2/sub/{INIPLT,RSTPLT,GETPLT,SETPLT}.md and concepts/vdp-and-palette.md "The VRAM save
+; XPLT -- docs/msx2/sub/{INIPLT,RSTPLT,GETPLT,SETPLT}.md and concepts/vdp-and-palette.md "The VRAM save
 ; area": the palette calls (sub-ROM $0141 INIPLT, $0145 RSTPLT, $0149 GETPLT, $014D SETPLT, through EXTROM $015F)
 ; on the MSX2 / MSX2+ references. A fixed run of steps (the table `steps`: op, A, D, E, SCRMOD, LINL40, the mode's
 ; VRAM table address): op 0 CHGMOD (main $005F), 1 INIPLT, 2 RSTPLT, 3 GETPLT, 4 SETPLT, 5 the table := a pattern
@@ -12,7 +12,7 @@
 ; the table's place in SCREEN 1, 0 (40 / 80) and 8.
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the step count; per step a 96-byte record from +2:
 ;   +0 A, +1 F, +2 B, +3 C, +4 D, +5 E after; +6..+37 the palette; +38..+85 the table; +86..+95 0.
-; Added 2026-11-23 (goldfish pass 1), steps 17-59 after the old ones (unchanged): +86 R#16 and +87 / +88 the VDP's
+; Added (goldfish pass 1), steps 17-59 after the old ones (unchanged): +86 R#16 and +87 / +88 the VDP's
 ; VRAM pointer (openMSX's 14-bit counter, low byte first) as the debugger held them right after the step -- so
 ; after RSTPLT / GETPLT the pointer says how far the call read; op 6 fills the 48-byte table with A's value; op 7
 ; does nothing (it records the table at its address: the other places, after INIPLT / SETPLT). D / E enter as

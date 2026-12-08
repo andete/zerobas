@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK2E -- D-TRSPEC (2026-11-23, tr6): xbsys2.asm with its CODE UNCHANGED (byte for byte: three labels and these
+; XTRDSK2E -- tr6: xbsys2.asm with its CODE UNCHANGED (byte for byte: three labels and these
 ; comment / directive lines added; checked: both assemble to the same 16 KB) and three
 ; debugger breakpoints (the iffsnap directive), which take no emulated time -- so the run is xbsys2's run, with the CPU's interrupt
 ; flip-flops read by the debugger (no LD A,I) at: the instruction after CALL BDOS (aftbd = $40AC, -> $A300 + 5n), xbsys2's
@@ -15,7 +15,7 @@
 ; @iffsnap 40D3 A3C0
 ;
 ; (xbsys2's header follows.)
-; XBSYS2 -- the BDOS system functions through $F37D, round 2 (2026-11-22), answering review pass 1 (scratchpad/
+; XBSYS2 -- the BDOS system functions through $F37D, round 2, answering review pass 1 (scratchpad/
 ; BSYS_review1.md): SDATE / GDATE of a non-Sunday (is GDATE's A the day of the week; is SDATE's A 0 "accepted"); what a
 ; refused SDATE leaves; SDATE / STIME edges; what ALLOC's IX / IY point AT; ALLOC with E 1; what DSKRST resets (the
 ; current drive, after SELDSK 1). XBSYS1's frame (probes/bios/spec/xbsys1.asm); the record grows to 23 bytes: XBSYS1's

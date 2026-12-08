@@ -1,12 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; dosdate.asm -- D-CLOSESTAMP and D-DOSDATE (TODO), measured on both machines.
-; Joost 2026-10-01 "Stamp as 3300": files are dated as the CF-3300 dates them.
+; dosdate.asm -- the close stamp and the DOS date, measured on both machines.
+; Joost "Stamp as 3300": files are dated as the CF-3300 dates them.
 ; Two questions that ruling left open:
-;   (1) D-CLOSESTAMP: FOPEN FIXD.TXT (dated 0 on the disk), WRRND record 0 --
+;   (1) the close stamp: FOPEN FIXD.TXT (dated 0 on the disk), WRRND record 0 --
 ;       INSIDE its size, so nothing grows -- FCLOSE. Is the entry re-dated?
-;   (2) D-DOSDATE: GDATE, SDATE 1999-12-31, GDATE again (registers kept), then
+;   (2) the DOS date: GDATE, SDATE 1999-12-31, GDATE again (registers kept), then
 ;       FMAKE NEWD.TXT, WRBLK 16 B, FCLOSE. Which date does NEWD.TXT carry?
 ; Results: PHASE ($C000) 1 running, 2 done; RESULT ($C010..) the register record
 ; below; the disk image for the two entries. Clean-room: published BDOS FCB

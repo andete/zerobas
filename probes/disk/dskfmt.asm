@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; DSKFMT.COM -- D-DSKFMT (TODO.md): what the disk ROM's CHOICE ($4019) offers and
+; DSKFMT.COM -- what the disk ROM's CHOICE ($4019) offers and
 ; what DSKFMT ($401C) writes, called directly under MSX-DOS through CALSLT with the
 ; disk interface's slot from $FB22 (dskent.asm's way). It FORMATS drive A -- the
 ; harness runs it on a throwaway copy of the boot image; this program is already in
@@ -60,7 +60,7 @@ cs_lp:                                          ; the string, through RDSLT
                 djnz    cs_lp
 fmt:
                 ld      a, (fwait)              ; --waitkey: CONIN first, so the probe can empty the drive
-                or      a                       ; before DSKFMT runs (D-DISKCONTRACT gap 8, 2026-12-02)
+                or      a                       ; before DSKFMT runs (gap 8)
                 jr      z, fmt_go
                 ld      c, $01
                 call    BDOS

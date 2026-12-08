@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPVR -- D-MSX2SPEC, docs/msx2/sub/PUTVRM.md: the sub-ROM's PUTVRM ($0129) through EXTROM, on the MSX2 / MSX2+
+; XSUBPVR -- docs/msx2/sub/PUTVRM.md: the sub-ROM's PUTVRM ($0129) through EXTROM, on the MSX2 / MSX2+
 ; references. Its inputs are unknown (MAP lists it, the handbook does not), so every register carries a distinct value
 ; and the probe records what changed.
 ; Per case (the table `cases`: SCRMOD, LINL40 / LINL32, F A C B E D L H, CSRX, CSRY): CHGMOD (main $005F) with the width

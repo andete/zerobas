@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHGCPU -- D-TRSPEC, docs/turbor/main/CHGCPU.md (and GETCPU.md): the turbo R main ROM's CHGCPU ($0180) on the
+; XCHGCPU -- docs/turbor/main/CHGCPU.md (and GETCPU.md): the turbo R main ROM's CHGCPU ($0180) on the
 ; two turbo R references (--row turbor: FS-A1GT vs FS-A1ST).
 ; Per case (table `cases`: start, A, F, iff, $FCB1 override): CHGCPU(start) -- the only published way to reach a start mode, so the
 ; setup uses the call under test --, DI; read the S1990's register 6 (OUT $E4 / IN $E5) and port $A7; copy the

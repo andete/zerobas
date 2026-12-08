@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XENASLT2 -- docs/bios/ENASLT.md round 5 (2026-11-18): ENASLT ($0024) and the SECONDARY slot. Run on the cf3300 row
-; only (the one reference with an expanded slot 3: RAM in 3-0, a ROM in 3-1). Under Joost's ruling of 2026-11-18 the
+; XENASLT2 -- docs/bios/ENASLT.md round 5: ENASLT ($0024) and the SECONDARY slot. Run on the cf3300 row
+; only (the one reference with an expanded slot 3: RAM in 3-0, a ROM in 3-1). Under Joost's ruling the
 ; probe reads 3-1 only at $4000 / $4001 (its "AB" header). The probe runs from RAM ($EA00, page 3 = 3-0), writes $5A /
 ; $A5 into 3-0 at $4000 / $4001 by hand, then per case: the boot state by hand (slot register, slot 3's secondary
 ; register, SLTTBL), the case's preset (slot 3's secondary selection AND SLTTBL+3's pages 0-2 fields := the case's
@@ -135,7 +135,7 @@ c_di:
                 push    af
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 di
                 push    af
                 pop     hl

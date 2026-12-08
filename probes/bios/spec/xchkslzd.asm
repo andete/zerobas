@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHKSLZD -- D-MSX2SPEC, docs/msx2/main/CHKSLZ.md, a diagnostic: does CHKSLZ ($0162) return, and in which slot state?
+; XCHKSLZD -- docs/msx2/main/CHKSLZ.md, a diagnostic: does CHKSLZ ($0162) return, and in which slot state?
 ; Progress goes to VRAM (which no slot switch hides): $3F00 'B' before the call; after it 'R', port $A8, ($FFFF) cpl,
 ; A, F, C, B, E, D, L, H, I/IFF F, SP low, SP high; then 'P' once page 3 is put back (port $A8, then ($FFFF)) by hand.
 ; then EXBRSA, JIFFY before (2) and after (2). Our INIT called again (a magic in page 2 says so) logs 'I', its SP and

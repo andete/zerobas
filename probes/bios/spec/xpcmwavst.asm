@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMWAVST -- D-TRSPEC (2026-11-23, tr6): PCMREC with a known input, R800 DRAM mode -- the staircase (32 levels, 8
+; XPCMWAVST -- tr6: PCMREC with a known input, R800 DRAM mode -- the staircase (32 levels, 8
 ; units apart, 10 ms each): one plain rate-code-3 recording of 3584 bytes (the transfer function).
 ; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's stairs.
 ; Run: python3 tools/agent_wt.py tr6 -- python3 scratchpad/xpcmwav_mk.py, then

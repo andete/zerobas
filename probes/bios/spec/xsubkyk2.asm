@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBKYK2 -- D-MSX2SPEC, docs/msx2/sub/KYKLOK.md: the sub-ROM's KYKLOK ($0135) through EXTROM, on the MSX2 / MSX2+
+; XSUBKYK2 -- docs/msx2/sub/KYKLOK.md: the sub-ROM's KYKLOK ($0135) through EXTROM, on the MSX2 / MSX2+
 ; references, round 2 (round 1: xsubkyk.asm, the same code): KANAST values other than 0 / $FF, PSG R15 preset to
 ; values whose low bits differ, and MODE ($FAFC) bits flipped for the call (restored after; +26 MODE before, +27 after).
 ; Its inputs are unknown (MAP lists it, the handbook does not): the candidates are A, the kana / caps cells

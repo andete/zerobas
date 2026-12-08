@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHPUT3 -- docs/bios/CHPUT.md ROUND 3 (2026-11-17): the five items its second fresh review found
+; XCHPUT3 -- docs/bios/CHPUT.md ROUND 3: the five items its second fresh review found
 ; NOT measured, plus the A after an ESC / prefix call. CHPUT called directly; SCREEN 0 width 40.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xchput3.asm --row nodisk
 ; Positions 0-based (row, column); CSRX / CSRY in the records are the BIOS's 1-based cells.

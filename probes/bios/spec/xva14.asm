@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVA14 -- D-MSX2SPEC, docs/msx2/main/README.md "The shared VRAM address matrix", case VA-14: where NSETRD ($016E),
+; XVA14 -- docs/msx2/main/README.md "The shared VRAM address matrix", case VA-14: where NSETRD ($016E),
 ; NSETWR ($0171), NRDVRM ($0174), NWRVRM ($0177) and BIGFIL ($016B, with BC 1) put the 17-bit VRAM address in the
 ; MSX2+ modes SCREEN 10 / 11 / 12, on the FS-A1WSX (run on the msx2p row only: an MSX2 has no SCREEN 10-12).
 ; xva.asm's method and code; the record grows to 32 bytes to show which mode the VDP and SCRMOD were in.
@@ -16,7 +16,7 @@
 ;   +0 A after, +1 F after, +2 R#14 after, +3 / +4 the VRAM pointer after (low, high), +5 the number of port $99
 ;   writes during the call, +6..+12 the first seven of them, +13 $FFED after, +14 the case, +15 the call
 ;   (0 NSETRD, 1 NSETWR, 2 NRDVRM, 3 BIGFIL with BC 1, 4 NWRVRM -- the dispatch's order; this line said "3 NWRVRM,
-;   4 BIGFIL" until goldfish pass 1, 2026-11-23), +16 SCRMOD ($FCAF) right after CHGMOD, +17 R#25, +18 R#0, +19 R#1, +20 MODE after,
+;   4 BIGFIL" until goldfish pass 1), +16 SCRMOD ($FCAF) right after CHGMOD, +17 R#25, +18 R#0, +19 R#1, +20 MODE after,
 ;   +21 ACPAGE after, +22 SCRMOD after the call, +23..+31 0.
 ; SCREEN 10-12 are SCREEN 8 with the V9958's R#25 YJK (bit 3) / YAE (bit 4) set [A]. Case 1 shows what main CHGMOD
 ; does with A = 12 (SCRMOD 8, R#25 0 on the FS-A1WSX: it does not enter YJK), so the cases set R#25 (and its save cell

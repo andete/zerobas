@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPCH -- D-MSX2SPEC, docs/msx2/sub/PUTCHR.md: the sub-ROM entry $0139 (PUTCHR, a name from MAP only) through EXTROM
+; XSUBPCH -- docs/msx2/sub/PUTCHR.md: the sub-ROM entry $0139 (PUTCHR, a name from MAP only) through EXTROM
 ; on the MSX2 / MSX2+ references. xeol.asm's frame (the span diff as runs), the call made through EXTROM.
 ; Per case (table `cases`): FORCLR 15, BAKCLR 4, LINL40 / LINL32 := the width, CHGMOD ($005F), DI; the VRAM span
 ; [base, base + len) := p(a) = ((a AND $FF) XOR (a >> 8) XOR $5A) OR $80 -- address-dependent, never a space;

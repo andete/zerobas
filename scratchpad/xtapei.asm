@@ -1,8 +1,8 @@
-; XTAPEI -- xtap1.asm cut to STMOTR, STMOTR, TAPOON, TAPOUT (DI in), TAPOUT (EI in), TAPOOF (D-TAPOUTEI, 2026-12-03).
+; XTAPEI -- xtap1.asm cut to STMOTR, STMOTR, TAPOON, TAPOUT (DI in), TAPOUT (EI in), TAPOOF.
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTAP1 -- the tape region's BIOS calls (2026-11-19; run 2): STMOTR, TAPIOF, TAPOOF without a tape, then a round trip
+; XTAP1 -- the tape region's BIOS calls (run 2): STMOTR, TAPIOF, TAPOOF without a tape, then a round trip
 ; TAPOON, TAPOUT x 8, TAPOOF -- the harness rewinds and plays the recording (@tape) -- TAPION, TAPIN x 8, TAPIOF; the
 ; TAPOUT and TAPIN calls in tight loops recording A and F only (2 bytes each), then port C once (1 byte): the
 ; reference's reader needs the bytes back to back (with a 10-byte record between them it read each byte shifted one
@@ -209,7 +209,7 @@ init:
                 ei
                 call    $00EA
                 call    rec
-                ; XTAPEI (D-TAPOUTEI): one TAPOUT entered with DI, one with EI, each with the full record (+8: interrupts)
+                ; XTAPEI: one TAPOUT entered with DI, one with EI, each with the full record (+8: interrupts)
                 di
                 ld      a, $55
                 call    $00ED

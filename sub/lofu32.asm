@@ -37,7 +37,7 @@
 ; small for ten digits) and no reversal loop, unlike basic/float-arith.asm's
 ; widen_uint_to. Then one LDIR slides them to dig[0..n-1] (dest below source,
 ; so the overlap is safe) and the tail is cleared.
-; 🏗️ S10.E (2026-10-19): THE VALUE ARRIVES IN DE:HL, NOT IN FAT_FILESIZE. That
+; THE VALUE ARRIVES IN DE:HL, NOT IN FAT_FILESIZE. That
 ; cell was main's MIRROR of the live channel's FCB size, kept current by disk.rom
 ; (dout_mirror) and by the FAT tenant on every channel switch (t_fch_load); both
 ; are gone, and LOF / LOC get the FCB's value from disk.rom in DE:HL (H_CHIN ops

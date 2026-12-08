@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXW.COM -- D-DISKCONTRACT gap 2 (2026-12-02): WRITE-PROTECT on the FILE writes, as an MSX-DOS
+; BDOSXW.COM -- disk-contract gap 2: WRITE-PROTECT on the FILE writes, as an MSX-DOS
 ; program sees it through the BDOS. BDOSXE covers FMAKE / WRABS / RDABS; this one opens a file the
 ; protected disk ALREADY holds (WPFILE.DAT, 1024 B, put there by build_bdosxw_disk.py) and writes to it:
 ;   record 0: $0F FOPEN  "WPFILE  DAT"     -- a read: no error expected
@@ -21,7 +21,7 @@ BDOS            equ     $0005
 DISKVE          equ     $F323
 
 start:
-                ; D-DISKVE (2026-11-17): what MSX-DOS left in DISKVE before we install ours --
+                ; what MSX-DOS left in DISKVE before we install ours --
                 ; the pointer, and the handler address it points to
                 ld      hl, (DISKVE)
                 ld      (dv0), hl
@@ -58,7 +58,7 @@ skip0:
                 ld      de, wrpat
                 ld      c, $1A                  ; SETDTA
                 call    BDOS
-wsq_again:                                      ; D-WPFILE (a): WRSEQ `wrseq_n` times (--wrseq-n; default 1)
+wsq_again:                                      ; WRSEQ `wrseq_n` times (--wrseq-n; default 1)
                 ld      c, $15
                 ld      de, fcb
                 ld      ix, regs+1*8
@@ -76,9 +76,9 @@ skip1:
                 ld      a, (steps+2)        ; the builder can drop a record (--steps)
                 or      a
                 jr      z, skip2
-                ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 -- or, D-WPFILE (a)'s flush
+                ; --- record 2: $26 WRBLK 512 B, record size 1, random record 0 -- or, at the flush
                 ; points, ANY BDOS call: `op2` (the function), `op2de` / `op2hl` (DE / HL), builder-patched (--op2) ---
-                ld      a, (waitkey)        ; D-DISKCONTRACT gap 2 (2026-12-02): --waitkey -- CONIN first, so the
+                ld      a, (waitkey)        ; gap 2: --waitkey -- CONIN first, so the
                 or      a                   ; harness can EMPTY the drive (disk_probe_diff --swap-image eject) before
                 jr      z, op2_nowait       ; record 2's call
                 ld      c, $01
@@ -97,7 +97,7 @@ op2_nowait:
                 ld      de, fcb
                 jr      op2_go
 op2_gen:
-                ld      hl, op2pre              ; D-WPFILE (a): FOPEN fcb2 first (--op2pre: two files in turn)
+                ld      hl, op2pre              ; FOPEN fcb2 first (--op2pre: two files in turn)
                 dec     (hl)
                 jr      nz, op2_nopre
                 push    af
@@ -106,7 +106,7 @@ op2_gen:
                 call    BDOS
                 pop     af
 op2_nopre:
-                push    af                      ; D-F37DDTA (2026-12-02): --op2dta -- a SETDTA first when nonzero
+                push    af                      ; --op2dta -- a SETDTA first when nonzero
                 ld      de, (op2dta)
                 ld      a, d
                 or      e
@@ -122,7 +122,7 @@ op2_go:
                 ld      (curfn), a
                 push    ix
                 call    BDOS
-op2_ret:                                        ; D-DISKCONTRACT gap 6: a capture anchor right after the call (F)
+op2_ret:                                        ; gap 6: a capture anchor right after the call (F)
                 pop     ix
                 push    af
                 ld      a, (curfn)
@@ -157,7 +157,7 @@ done:
 ; ---------------------------------------------------------------------------
 handler:
                 ld      (hsave), hl
-                push    af                      ; D-EMPTYDRV (2026-12-02): past 6 calls, COUNT without recording
+                push    af                      ; past 6 calls, COUNT without recording
                 ld      a, (hcount)             ; (hrec has 6 slots) -- the guard is `hguard` now
                 cp      6
                 jr      nc, h_norec
@@ -210,7 +210,7 @@ h_tab:
                 ld      a, c
                 cp      2
                 jr      nz, h_ret
-                ; D-DISKVE (2026-11-17): an Abort answer -- where does the BDOS go? $F325's
+                ; an Abort answer -- where does the BDOS go? $F325's
                 ; value before, then $F325 -> our landing cell (abcell holds abland; abcell's
                 ; own bytes, run as code, are `nop / dec b` into abland -- direct or indirect).
                 ; MEASURED: the CF-3300 never lands there -- Abort is a warm boot to
@@ -298,7 +298,7 @@ abland:
                 ld      a, $AB
                 ld      (abmark), a
                 jp      done
-; D-WPFILE (a)'s record-2 parameters -- after abland, past the $0500 pin, outside the capture block
+; The record-2 parameters -- after abland, past the $0500 pin, outside the capture block
 hguard:         db      6                       ; Abort from this call on (builder-patched, --hguard; max 255)
 waitkey:        db      0                       ; 1 = CONIN before record 2 (builder-patched, --waitkey)
 op2pre:         db      0                       ; 1 = FOPEN fcb2 before op2 (builder-patched, --op2pre)
@@ -308,4 +308,4 @@ op2de:          dw      fcb2                    ; its DE
 op2hl:          dw      0                       ; its HL
 fcb2:           db      0, "COMMAND COM"        ; another file the disk holds (FOPEN / SFIRST as op2)
                 ds      25
-wrpat:          ds      512           ; (past the $0500 pin since D-WPFILE (a)'s op2: position free, not captured)
+wrpat:          ds      512           ; (past the $0500 pin since op2: position free, not captured)

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; DSKENT.COM -- D-ENTRYTIERS (TODO.md): the published disk-ROM entries the entry
+; DSKENT.COM (TODO.md): the published disk-ROM entries the entry
 ; table (tools/entry_table.py --disk) found NOT MEASURED, called directly from
 ; a program under MSX-DOS through CALSLT ($001C, which MSX-DOS keeps in page 0)
 ; with the disk interface's slot from $FB22:
@@ -10,7 +10,7 @@
 ;   record 2  DSKCHG again (the disk was just read: "unchanged" expected)
 ;   record 3  GETDPB ($4016)  A = 0, B = $F9 (media), C = $F9, HL = dpb
 ; Each record holds the function's CONTRACT only (Cy at +1, DSKCHG's B at +2;
-; the rest $EE), since D-ENTRYTIERS step 3 gates it in bdos-acceptance. The DPB
+; the rest $EE), since the bdos-acceptance gate runs it. The DPB
 ; buffer GETDPB fills is captured too. DSKFMT ($401C) is NOT called: it formats the
 ; disk; it needs its own probe on a scratch image.
 ; Self-loop at `done` -- the disk_probe_diff.py capture anchor.
@@ -71,7 +71,7 @@ xc_go:
                 ld      iyh, a
                 pop     af
                 call    CALSLT
-                ; D-ENTRYTIERS step 3 (2026-11-09): only each entry's CONTRACT is
+                ; only each entry's CONTRACT is
                 ; recorded, so the record can be gated byte for byte: +1 = Cy (bit 0
                 ; of F), +2 = B where B is the answer (DSKCHG; `bmask` $FF), 0 for
                 ; MTOFF / GETDPB. A, the rest of F, C, D, E, H, L are outside the

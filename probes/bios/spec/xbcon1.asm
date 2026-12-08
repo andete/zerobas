@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBCON1 -- the BDOS's console INPUT functions through $F37D, round 1 (2026-11-22): CONST ($0B), CONIN ($01),
+; XBCON1 -- the BDOS's console INPUT functions through $F37D, round 1: CONST ($0B), CONIN ($01),
 ; DIRIO ($06) with E $FF, $07, $08 and BUFIN ($0A). Run from H.STKE (the disk ROM up, BASIC not started), as the
 ; XBBLK probes. Before the first case the screen is cleared (CLS). Before EACH case the probe empties the BIOS key
 ; buffer (GETPNT := PUTPNT := KEYBUF, work-area RAM) and puts that case's keys in it (KEYBUF, PUTPNT advanced), so no

@@ -2,8 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; cascap-body.inc -- cas_capture_name, shared by main (basic/cload.asm, at its
-; original position) and the sub-ROM BLOAD tenant (sub/bload.asm). D-CASBIN
-; (2026-10-08): BLOAD's tape arm searches by NAME now, and main page 1 -- where
+; original position) and the sub-ROM BLOAD tenant (sub/bload.asm). BLOAD's tape arm searches by NAME now, and main page 1 -- where
 ; this lives -- is switched out while that tenant runs, so the tenant needs its
 ; own copy; this file keeps it one source text, not two.
 ;
@@ -20,7 +19,7 @@
 ; stored, so HL still lands on the quote). Clobbers A, BC, DE, HL.
 cas_capture_name:
                 ld      de,CAS_WANT
-                ld      bc,$0600            ; D-PEEPHOLE: b=6 slots left in
+                ld      bc,$0600            ; b=6 slots left in
                                             ; CAS_WANT, c=0 chars copied so far
 ccn_lp:
                 ld      a,(hl)
@@ -47,7 +46,7 @@ ccn_pad_lp:
                 ld      a,' '               ; space-pad the remaining slots
                 ld      (de),a
                 inc     de
-                djnz    ccn_pad_lp          ; D-PEEPHOLE: -1 B. djnz sets NO
+                djnz    ccn_pad_lp          ; -1 B. djnz sets NO
                                             ; flags, and none are read after --
                                             ; ccn_flag opens `ld a,c / or a`,
                                             ; which redefines them. The `or a`

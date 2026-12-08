@@ -24,7 +24,7 @@ tape_save_basic:
                 call    sv_hdr
                 ; --- data block: program image + TAPOOF ------
                 ; Set up the image walk: TSV_PTR = TXTBASE, TSV_END = PRGEND+1
-                ld      hl,(TXTTAB)  ; D-BASICROM: the program START is TXTTAB (a cartridge program sits at TEXT+1)
+                ld      hl,(TXTTAB)  ; the program START is TXTTAB (a cartridge program sits at TEXT+1)
                 ld      (TSV_PTR),hl
                 ld      hl,(PRGEND)
                 inc     hl
@@ -44,7 +44,7 @@ tsb_data:
                 ld      (TSV_PTR),hl
                 jr      tsb_data
 tsb_fin:
-                ; 🔴 D-CASTAIL2: A BASIC DATA BLOCK ENDS WITH SEVEN $00 BYTES, and
+                ; A BASIC DATA BLOCK ENDS WITH SEVEN $00 BYTES, and
                 ; we wrote NONE -- which is why a real MSX could read our header and
                 ; then never finish the load. Measured, not assumed: decoding the
                 ; reference machine's OWN recorded CSAVE of the same program gives 7

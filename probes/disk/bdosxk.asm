@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXK.COM -- D-DISKCONTRACT gap 5 (2026-11-17): what CONIN's and BUFIN's ECHO put on the
+; BDOSXK.COM -- disk-contract gap 5: what CONIN's and BUFIN's ECHO put on the
 ; screen. BX2 / D1 / bufinx compare their returned registers and buffer, never the screen.
 ;
 ; Typed by the harness (--keys2 `xHelz\blo\r`): CONIN ($01) takes the 'x' and echoes it;

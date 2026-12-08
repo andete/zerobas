@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK7 -- the BDOS's block functions through $F37D, round 7 (2026-11-22), answering review pass 5 (scratchpad/
+; XBBLK7 -- the BDOS's block functions through $F37D, round 7, answering review pass 5 (scratchpad/
 ; BBLK_review5.md): FOPEN's +15 for files past one 16 KB extent (the records of 128, or the CP/M record count in the
 ; extent, at most $80?) and FSIZE's +14 for them; and whether the CF-3300's FCLOSE answers A $FF after a WRZER with
 ; HL 0 (below the end) but A 0 after one with HL 1. The files are grown with WRZER (zeros), never written from RAM

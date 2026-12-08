@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSETW -- D-SETWRTEI (2026-11-18): do the VG-8020's SETWRT ($0053) / SETRD ($0050) return with interrupts enabled?
+; XSETW -- do the VG-8020's SETWRT ($0053) / SETRD ($0050) return with interrupts enabled?
 ; C-BIOS's end `EI / RET`; a caller's first OUT / IN after them can then meet an interrupt. Each entered with
 ; interrupts OFF; LD A,I's flags read right after the return (bit 2 = IFF2), then two bytes written ($C3 $3C after
 ; SETWRT $1006) / read (after SETRD $1006). Also entered with interrupts ON (does the call disable them?).
@@ -9,13 +9,13 @@
 ; +5 SETRD-from-EI's, +6 / +7 the two bytes SETRD read, +8..+23 VRAM $1000..$100F after the writes, +24 the sentinel $C3.
 ; Run 1 (OUTs back to back): IFF2 1 after all four calls on BOTH machines; the VG-8020 lost the first byte ($3C at
 ; $1006). Run 2 (two EX (SP),HL between the OUTs): both machines c33c. The loss is the emulated TMS9918's access timing in
-; active display, not the interrupt: D-SETWRTEI is not a BIOS difference.
+; active display, not the interrupt: this is not a BIOS difference.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsetw.asm --row nodisk
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries and the VDP's published data port.
 ;
 ; @cap C000
-; (D-MSX1ON2: the capture is 25 bytes; the default caplen FF compared power-on RAM past the sentinel)
+; (the capture is 25 bytes; the default caplen FF compared power-on RAM past the sentinel)
 ; @caplen 19
 
 RDVRM   equ     $004A

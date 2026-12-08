@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B1TEXT -- D-BIOSLADDER rung B1 (TODO.md): the text console a ROM program drives
+; B1TEXT -- BIOS ladder rung B1 (TODO.md): the text console a ROM program drives
 ; through the main BIOS. A 16 KB "AB" cartridge; INIT runs it.
 ;   1. the console cells as the cartridge finds them at INIT (CSRX, CSRY, LINLEN,
 ;      LINL40, CRTCNT, CNSDFG) and IFF2 (CAP+30: 4 = interrupts enabled); RG1SAV at INIT (CAP+31), LINL32 at INIT (CAP+33)

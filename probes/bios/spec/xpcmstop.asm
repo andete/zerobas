@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMSTOP -- D-TRSPEC, docs/turbor/main/PCMPLY.md: PCMPLY ($0186) with the STOP / CTRL keys held, and the inputs that
+; XPCMSTOP -- docs/turbor/main/PCMPLY.md: PCMPLY ($0186) with the STOP / CTRL keys held, and the inputs that
 ; did not return in xpcmply.asm's first runs, on the two turbo R references (--row turbor: FS-A1GT vs FS-A1ST).
 ; The engine is xpcmrec.asm's (same record, same decoder: scratchpad/xpcmrec_decode.py); here the call is PCMPLY and
 ; the data it plays is the buffer's $5A bytes (RAM) or VRAM $04000-$0403F's $5A.

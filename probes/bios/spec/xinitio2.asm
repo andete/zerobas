@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO2 -- docs/bios/INITIO.md round 2 (2026-11-18), after the first review: as XINITIO, plus
+; XINITIO2 -- docs/bios/INITIO.md round 2, after the first review: as XINITIO, plus
 ;   - a second set of entry registers (A $00, other BC / DE / HL / IX / IY) and the SHADOW registers, set before and
 ;     read after;
 ;   - PLAY's seed in three modes: 0 none; 1 all of it -- QUETAB / QUEBAK, MUSICF / PLYCNT and the three voice control
@@ -171,7 +171,7 @@ set1:
 set_go:
                 ld      a, 30                   ; SCNCNT: no key scan inside the window, on any machine -- the
                 ld      ($F3F6), a              ; scan writes TRGFLG and PSG R15, and where it lands is timing
-                ld      a, (cei)                ; (D-TRGFLGISR: zerobas's landed INSIDE INITIO, the references'
+                ld      a, (cei)                ; (zerobas's landed INSIDE INITIO, the references'
                 or      a                       ; after it). SCNCNT is an interrupt cell the compare skips.
                 jr      z, c_di
                 ei
@@ -194,7 +194,7 @@ c_di:
                 ex      af, af'
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 push    af
                 di
                 pop     bc                      ; C = LD A,I's flags

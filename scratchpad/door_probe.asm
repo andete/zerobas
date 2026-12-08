@@ -1,4 +1,4 @@
-; D-COPYSLOW door experiment: call $F37D with PAGE 0 = RAM (the SDSNAT1C situation), our own trap at $0030 and an
+; Door experiment: call $F37D with PAGE 0 = RAM (the SDSNAT1C situation), our own trap at $0030 and an
 ; interrupt acknowledger at $0038. Our own bytes only; results at $D3D0.. (see door_probe.py).
 SAVESP  equ $D3D0
 SAVA8   equ $D3D2

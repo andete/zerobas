@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRRESET -- D-TRSPEC (2026-11-23, tr6): the frame of xtrreset0 / xtrreset1 (included; the including file sets
+; XTRRESET -- tr6: the frame of xtrreset0 / xtrreset1 (included; the including file sets
 ; F4OUT, the byte written to port $F4 before the soft reset). xf4reset.asm gave no reading on the turbo R (its chain
 ; lives in page 3 RAM, which read $FF at the dump). This one keeps its evidence in VRAM, which a reset may or may not
 ; clear -- that is measured too:

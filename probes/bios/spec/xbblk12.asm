@@ -1,10 +1,10 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK12 -- D-WRBLK0STALE (2026-12-02): does a WRBLK with HL 0 on file B leave B's FCB +28..+31 (the cluster cache:
+; XBBLK12 -- does a WRBLK with HL 0 on file B leave B's FCB +28..+31 (the cluster cache:
 ; the last cluster accessed and its index in the chain) as B's, or stamp the previous WRBLK's (file A's) into it?
 ; zerobas's wrblk_body takes the zero-count branch before it clears WRBLK_CURVALID, and wrblk_fcb_keep then writes
-; FAT_CURCLUS / WRBLK_CURSEC when that flag is still set (disk/kernel.asm -- found by reading 2026-11-28). XBBLK6's frame
+; FAT_CURCLUS / WRBLK_CURSEC when that flag is still set (disk/kernel.asm -- found by reading). XBBLK6's frame
 ; and 66-byte record (probes/bios/spec/xbblk6.asm), its cases replaced; one FCB, cleared and renamed for B.
 ; Cases (ALLOC answers the free clusters in HL: a chain grown or freed shows there):
 ;   0: SETDTA $A800 (C $1A)

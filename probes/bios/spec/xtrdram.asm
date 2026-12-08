@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDRAM -- D-TRSPEC, docs/turbor/main/CHGCPU.md ("the memory side of DRAM mode"): the memory mapper and the slot
+; XTRDRAM -- docs/turbor/main/CHGCPU.md ("the memory side of DRAM mode"): the memory mapper and the slot
 ; state in each CPU mode, on the two turbo R references (--row turbor: FS-A1GT vs FS-A1ST).
 ; Per mode, in the order R800 DRAM ($82: the boot's mode -- tested first, before anything was written), R800 ROM
 ; ($81), Z80 ($80) -- CHGCPU(mode), DI, then:

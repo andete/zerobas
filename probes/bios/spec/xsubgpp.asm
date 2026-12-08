@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBGPP -- D-MSX2SPEC, docs/msx2/sub/GRPPRT.md: the sub-ROM's GRPPRT ($0089, A = the character) through EXTROM, on the
+; XSUBGPP -- docs/msx2/sub/GRPPRT.md: the sub-ROM's GRPPRT ($0089, A = the character) through EXTROM, on the
 ; MSX2 / MSX2+ references. Per case (the table `cases`: SCRMOD, A, GRPACX, GRPACY, LOGOPR): CHGMOD (main $005F),
 ; interrupts off; FORCLR ($F3E9) := $05, ATRBYT ($F3F2) := $0A, BAKCLR ($F3EA) := $03 -- all different, so the drawn
 ; pixels say which colour cell is used and what the glyph's 0 pixels become; the window (Y 9-18 x 16 bytes from X 8:

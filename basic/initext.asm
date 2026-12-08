@@ -34,8 +34,8 @@
 
 ; init_ext_roms: run the remaining boot-scan INITs. Called from `init` just
 ; before `repl`. Clobbers AF/BC/DE/HL/IX/IY (we are pre-REPL, nothing live).
-; init_ext_roms + rdslt_scan -- MOVED to basic/islands.asm (MAKING ROOM lever B,
-; 2026-09-25) beside try_init_slot: the whole boot-time extension-ROM scan now
+; init_ext_roms + rdslt_scan -- MOVED to basic/islands.asm (MAKING ROOM lever B)
+; beside try_init_slot: the whole boot-time extension-ROM scan now
 ; lives in C-BIOS's padding before the font. Still `call init_ext_roms` from
 ; basic/interp.asm and `call rdslt_scan` from basic/subrom-boot.asm.
 

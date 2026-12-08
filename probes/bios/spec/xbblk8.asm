@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK8 -- the BDOS's block functions through $F37D, round 8 (2026-11-22), answering review pass 6 (scratchpad/
+; XBBLK8 -- the BDOS's block functions through $F37D, round 8, answering review pass 6 (scratchpad/
 ; BBLK_review6.md): what H holds after WRZER / FSIZE (the file's directory entry? L.TXT is entry 2); the block
 ; functions with +12 / +32 NONZERO going in (straight after a WRZER past 16 KB, no FOPEN between); WRZER below the end
 ; after that (does it rewrite +12?); RDBLK past 16 KB (+12 / +32 after it); FOPEN with +12 1 going in. XBBLK7's frame

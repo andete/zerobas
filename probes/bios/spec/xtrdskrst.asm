@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSKRST -- D-TRSPEC (2026-11-23, tr6): DSKRST's interrupt state on the turbo R, one variation.
+; XTRDSKRST -- tr6: DSKRST's interrupt state on the turbo R, one variation.
 ; The black-box variations of xbsys2's case 14 (ALLOC E 0, ALLOC E 1, SELDSK 1, CURDRV, DSKRST entered DI: DI on the
 ; FS-A1GT, EI on the FS-A1ST). IX = IY = 0 at every entry. Groups:
 ;   1: DSKRST, the first BDOS call of the run, drive A current      2: SELDSK 1, DSKRST (no disk access yet)

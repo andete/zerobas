@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCALSLT -- docs/bios/CALSLT.md / CALLF.md / CALBAS.md round 4 (2026-11-18): the inter-slot calls CALSLT ($001C: IY's
+; XCALSLT -- docs/bios/CALSLT.md / CALLF.md / CALBAS.md round 4: the inter-slot calls CALSLT ($001C: IY's
 ; high byte = the slot ID, IX = the address), CALLF ($0030, RST 30h followed by the slot ID and the address) and
 ; CALBAS ($0159: IX = an address in the main ROM). The probe runs from RAM ($EA00, page 3). Its target is its OWN
 ; routine `tgt`, run in the cartridge's slot (page 1, and page 2 where the 16 KB image is mirrored) or, copied there by
@@ -52,7 +52,7 @@ ciy     equ     $E90F                   ; CALSLT's IY low byte
 ra      equ     $E910                   ; after: AF, BC, DE, HL, IX, IY
 TREC    equ     $E920                   ; the target's 17 bytes + the ran flag
 secb    equ     $E91C                   ; slot 3's secondary selection at boot (where expanded)
-secb2   equ     $E91E                   ; D-MSX1ON2: the selection around the copy into RAM page 1
+secb2   equ     $E91E                   ; the selection around the copy into RAM page 1
 TBUF    equ     $E980                   ; tgt's bytes on their way into the RAM slot                   ; the target's 17 bytes + the ran flag (written by tgt)
 RAMB    equ     $EA00
 
@@ -161,7 +161,7 @@ h_rid:
                 ld      (cartid), a
                 call    RAMB + emit - blk
                 ; a copy of tgt into the RAM slot's page 1, by hand: first into a page-3 buffer (page 1 is the
-                ; cartridge now), then page 1 := page 3's slot and into place. D-MSX1ON2: where slot 3 is expanded,
+                ; cartridge now), then page 1 := page 3's slot and into place. where slot 3 is expanded,
                 ; page 1's secondary field := page 3's (RAM's) for the copy, and back after -- round 4 left it as
                 ; found, which is RAM only where RAM is 3-0 (CF-3300, FS-A1WSX), not on the HB-F900 / NMS 8250
                 ld      hl, tgt
@@ -255,7 +255,7 @@ pre_set:
                 ld      a, ($FCC4)
                 rla
                 jr      nc, pre_done
-                ; D-MSX1ON2: the preset sub-slot is RAM's + 1 (mod 4), not a fixed 3-1 -- 3-1 IS the RAM on the
+                ; the preset sub-slot is RAM's + 1 (mod 4), not a fixed 3-1 -- 3-1 IS the RAM on the
                 ; HB-F900, so a call there had nothing to switch; on the CF-3300 (RAM 3-0) it is 3-1 as before
                 ld      a, (ramid)
                 rrca

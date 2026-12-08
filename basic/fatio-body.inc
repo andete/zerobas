@@ -3,34 +3,34 @@
 
 ; fatio-body.inc — the sequential FAT12 READ layer (fat_io_open + fat_io_getbyte).
 ; ===========================================================================
-; ONE home since 2026-10-19: disk.rom (disk/kernel.asm -- LOAD, MERGE and, since
-; that date, BLOAD's hk_dpbload), where fat_mount/fat_find/fat_open/
+; ONE home now: disk.rom (disk/kernel.asm -- LOAD, MERGE and
+; BLOAD's hk_dpbload), where fat_mount/fat_find/fat_open/
 ; fat_read_file_sector bind to its own FAT engine. It was shared, byte-identically,
 ; with the sub-ROM PAGE-1 BLOAD tenant (sub/bload.asm, docs/spec-traps-t3-key.md
 ; §7.6), whose copy bound them to sub/fatprim.asm's; that disk path moved to
-; disk.rom (D-ROMSIZE step 1) and the sub-ROM include went with it.
-; 🗑️ S10.C (2026-10-15): THE RESIDENT MAIN COPY IS GONE. This header said "The
+; disk.rom and the sub-ROM include went with it.
+; THE RESIDENT MAIN COPY IS GONE. This header said "The
 ; resident copy must stay — do_load, ex_merge and the file verbs all use it";
-; do_load and ex_merge moved to disk.rom with steps 9 / 11, and OPEN FOR INPUT,
-; the last file verb on it, with S10.C (hk_finp / hk_chin read the channel's FCB
+; do_load and ex_merge moved to disk.rom, and so did OPEN FOR INPUT,
+; the last file verb on it (hk_finp / hk_chin read the channel's FCB
 ; row, not this cursor). basic/fat.asm no longer includes it.
 ;
 ; CLEAN-ROOM: extracted verbatim from our own basic/fat.asm. FAT12 provenance is
 ; unchanged (basic/PROVENANCE.md §disk DSKIO host engine).
 ; ===========================================================================
 
-; 🗑️ fat_io_open -- `call fat_mount / ret c` falling into fat_io_find, the
-; combined open -- IS GONE (S10.C, 2026-10-15). Main was its only caller (OPEN FOR
+; fat_io_open -- `call fat_mount / ret c` falling into fat_io_find, the
+; combined open -- IS GONE. Main was its only caller (OPEN FOR
 ; INPUT); both ROMs that then included this body mount SEPARATELY and enter
-; below, which is D-BLNF's whole point, so its 4 B were dead in each and
+; below, which is the whole point, so its 4 B were dead in each and
 ; allowlisted as "load-bearing in main" (tools/deadcode-allow.txt). That reason
 ; left with main's copy, and so did the two allowlist lines.
 ; fat_io_find — open the file named in DISK_FCB_NAME for sequential READ, for a
 ; caller that has already mounted and wants the find's carry BY ITSELF. Cy out
 ; of here means precisely "the volume mounted and the 8.3 name is NOT in the
-; directory" — the tail below cannot set it (it ends `or a`). D-BLNF: that is how
+; directory" — the tail below cannot set it (it ends `or a`). That is how
 ; disk.rom's hk_dpload / hk_aopen / hk_dpbload tell NOT FOUND from a mount/I-O
-; fault (disk/kernel.asm) -- hk_dpbload since 2026-10-19, when it took the BLOAD
+; fault (disk/kernel.asm) -- hk_dpbload too, since it took the BLOAD
 ; tenant's disk path, which told them apart the same way. Primes the read iterator, seeds the
 ; bytes-remaining counter from the true file size, and marks the sector buffer
 ; empty so the first fat_io_getbyte refills it.
@@ -42,7 +42,7 @@ fat_io_find:
                 ld      hl, FAT_FILESIZE
                 ld      de, FREAD_LEFT
     IF DISK_BUILD
-                call    copy4               ; (disk/runtime.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 2 B)
+                call    copy4               ; (disk/runtime.asm: 2 B)
     ELSE
                 ld      bc, 4
                 ldir
@@ -93,7 +93,7 @@ fig_have:
                 ; A = FAT_DBUF[OFF]; advance OFF and decrement LEFT.
                 ld      hl, (FREAD_OFF)
     IF DISK_BUILD
-                call    hl_plus_dbuf        ; (disk/pageenv.asm; D-FOREIGNBASIC step 1a, 2026-12-04: 1 B)
+                call    hl_plus_dbuf        ; (disk/pageenv.asm: 1 B)
     ELSE
                 ld      de, FAT_DBUF        ; per-ROM; see the header
                 add     hl, de
@@ -105,7 +105,7 @@ fig_have:
                 ld      (FREAD_OFF), hl
                 ; FREAD_LEFT -= 1 (4-byte LE decrement).
     IF DISK_BUILD
-                ; 💰 (D-FOREIGNBASIC step 1a, disk.rom only, 2026-12-04: 4 B) as two words: the high
+                ; (disk.rom only, 4 B) as two words: the high
                 ; word borrows only when the low one was 0.
                 ld      hl, (FREAD_LEFT)
                 ld      a, h

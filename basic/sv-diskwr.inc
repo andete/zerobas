@@ -35,10 +35,10 @@ disk_write_begin:
                 jr      z,sv_load_error
                 call    fat_io_create       ; mount + dir-create + reset write state
                 jr      c,sv_load_error        ; disk full / dir full / write protect / I-O
-                jp      f0_fill             ; FCB #0, as the CF-3300 (D-COPYSLOW S6b; disk/fat.asm)
+                jp      f0_fill             ; FCB #0, as the CF-3300 (disk/fat.asm)
 
 ; (disk_putword -- the BSAVE header's word writer -- lives in basic/sv-bsvdisk.inc
-; since 2026-10-19, beside its only caller. It sat here under `IF SUB_BUILD`
+; beside its only caller. It sat here under `IF SUB_BUILD`
 ; because this file was shared by main, sub and disk while its one caller was the
 ; sub-ROM's alone (the R1 carve, docs/spec-rom-region-rebalance-r1.md A3: 16 B of
 ; main page 1, and "dead is per-BUILD" -- docs/rom-region-structure-review.md
@@ -51,13 +51,13 @@ disk_write_begin:
 ;   in:  A = byte to write.
 ;   out: byte appended. Clobbers all (CALSLT clobbers everything across a sector
 ;        flush's DSKIO; the engine keeps its state in RAM).
-; (disk_putbyte -- MOVED by D-DISKCARVE6 step 4 to the pad in front of $5058, disk/kernel.asm.)
+; (disk_putbyte -- moved to the pad in front of $5058, disk/kernel.asm.)
 
 ; disk_write_end — flush the buffered partial final sector and stamp the directory
 ; entry with the true byte count + first cluster (fat_io_close). On a write error
 ; jumps to sv_load_error. Returns to the caller's caller (the REPL) on success.
 disk_write_end:
-                call    fat_io_close        ; the last sector, the entry, then the FAT (D-COPYSLOW
-                                            ; step 3 S3: sdw_end's held-FAT order is gone)
+                call    fat_io_close        ; the last sector, the entry, then the FAT (sdw_end's
+                                            ; held-FAT order is gone)
                 jr      c,sv_load_error
                 ret                         ; back to the prompt

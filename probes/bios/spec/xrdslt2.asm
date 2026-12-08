@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XRDSLT2 -- docs/bios/RDSLT.md / WRSLT.md round 6 (2026-11-18): the ID's SECONDARY slot. Run on the cf3300 row only
-; (the one reference with an expanded slot 3: RAM in 3-0, a ROM in 3-1). Under Joost's ruling of 2026-11-18 a probe may
+; XRDSLT2 -- docs/bios/RDSLT.md / WRSLT.md round 6: the ID's SECONDARY slot. Run on the cf3300 row only
+; (the one reference with an expanded slot 3: RAM in 3-0, a ROM in 3-1). Under Joost's ruling a probe may
 ; read the two cartridge-header bytes at $4000 / $4001 of a ROM sub-slot ("AB", the ID the BIOS's own slot scan reads)
 ; -- this probe reads 3-1 there and nowhere else. RDSLT naming 3-1 ($87) at $4000 must return 'A' where 3-0 holds $18:
 ; that tells "the ID's bits 2-3 go into the page's field" from "the field is cleared", and 3-1 from an alias of 3-0.

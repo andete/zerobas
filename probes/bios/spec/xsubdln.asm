@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBDLN -- D-MSX2SPEC, docs/msx2/sub/DELLNO.md and INSLNO.md: the sub-ROM entries $0121 (DELLNO) and $0125
+; XSUBDLN -- docs/msx2/sub/DELLNO.md and INSLNO.md: the sub-ROM entries $0121 (DELLNO) and $0125
 ; (INSLNO), names from MAP only, through EXTROM, on the MSX2 / MSX2+ references.
 ; Per case (the table `cases`): LINL40 / LINL32 := the case's width, CHGMOD (main $005F) into the case's mode; then by
 ; hand: 27 rows of the name table (base and row length from SCRMOD / RG0SAV) := the row-tagged garbage

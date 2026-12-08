@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBREC1 -- the BDOS's record functions through $F37D, round 1 (2026-11-22): WRSEQ ($15), RDSEQ ($14), SETRND ($24),
+; XBREC1 -- the BDOS's record functions through $F37D, round 1: WRSEQ ($15), RDSEQ ($14), SETRND ($24),
 ; RDRND ($21), WRRND ($22), with FMAKE / FCLOSE / FOPEN / FSIZE around them, on the empty 720 KB disk. XBFILE4's frame,
 ; 52-byte record and modes (probes/bios/spec/xbfile4.asm), with ONE change: before each case the DTA's 128 bytes are
 ; filled with $40 + the case number, so a record written carries its case's mark and a record read shows whose it is.

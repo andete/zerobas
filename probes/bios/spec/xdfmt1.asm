@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDFMT1 -- the disk ROM's DSKFMT ($401C), round 1 (2026-11-22). XDENT1's frame (probes/bios/spec/xdent1.asm: an
+; XDFMT1 -- the disk ROM's DSKFMT ($401C), round 1. XDENT1's frame (probes/bios/spec/xdent1.asm: an
 ; H.STKE cartridge, CALSLT into DRVTBL's slot $FB22); drive A a fresh copy of the generated empty 720 KB disk, so the
 ; formats are safe. Each case calls DSKFMT with A = the choice, D 0 (drive A), HL $8000 and BC $2000 (the work area),
 ; E 0, interrupts off; then reads sectors 0 and 1 back through PHYDIO ($0144: B 2, C $F9 -- track 0 side 0, the same

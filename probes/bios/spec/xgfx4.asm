@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGFX4 -- docs/bios/SCALXY.md round 2 (2026-11-19; round 1 had cases 0-31): the call that clips a graphics coordinate to the screen. xgfx1.asm's
+; XGFX4 -- docs/bios/SCALXY.md round 2 (round 1 had cases 0-31): the call that clips a graphics coordinate to the screen. xgfx1.asm's
 ; frame with its own table. Per case (the table `cases` at the end: op, A, F, interrupts, SCRMOD, BC, DE, HL, CLOC,
 ; CMASK, GRPCGP, MLTCGP) the probe sets, BY HAND: CLOC ($F92A), CMASK ($F92C), GRPCGP ($F3CB), MLTCGP ($F3D5), SCRMOD
 ; ($FCAF) := the case's; ATRBYT ($F3F2) := $77, ASPCT1 / ASPCT2 ($F40B / $F40D) := $1234 / $5678; then IX $4321, IY

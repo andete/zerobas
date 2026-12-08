@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D4DIR.COM -- D-DOSLADDER rung D4 (TODO.md): what DIR does, on what the boot disk
+; D4DIR.COM -- DOS ladder rung D4 (TODO.md): what DIR does, on what the boot disk
 ; holds: "*.COM" through SFIRST / SNEXT -- each match's name (11 B) and size (its
 ; DTA's +29..32) in order, at most 3 recorded (a guard) --, the first match's DTA raw
 ; (33 B at cap+72), a count of "*.SYS" and of "*.*", and ALLOC ($1B: A = sectors per

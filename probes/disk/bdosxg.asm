@@ -1,13 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXG.COM -- D-DISKCONTRACT gap 8: what a write that RUNS THE DISK FULL leaves, in the registers, the FCB
+; BDOSXG.COM -- disk-contract gap 8: what a write that RUNS THE DISK FULL leaves, in the registers, the FCB
 ; and (compared afterwards with probes/disk/img_cmp.py) ON THE IMAGE. build_bdosxg_disk.py leaves `--free` N
 ; clusters free and patches one write:
 ;   op 1  WRBLK ($26): FCB record size `recsz`, random record 0, HL = `count` records from the DTA
 ;   op 2  WRRND ($22): random record `rrec`, one 128-byte record
 ;   op 3  WRSEQ ($15) `count` times, stopping at the first A <> 0
-;   op 5  `count2` WRBLK calls of `count` records each, RR carrying on (D-BLKIOPERCALL: when the FAT goes back);
+;   op 5  `count2` WRBLK calls of `count` records each, RR carrying on (when the FAT goes back);
 ;         ($C000) := 1 during the calls, 2 after -- the FDC log's phase marker
 ;   op 4  WRBLK `count` records (to fit), then -- from DTA+128, other bytes -- WRBLK `count2` records from record 0
 ;         (into record 3): does a WRBLK that cannot fit overwrite the clusters the file already has?

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMCMP -- D-TRSPEC, docs/turbor/main/PCMPLY.md: what PCMPLY ($0186) does with a $00 byte in the data (xpcmply.asm's
+; XPCMCMP -- docs/turbor/main/PCMPLY.md: what PCMPLY ($0186) does with a $00 byte in the data (xpcmply.asm's
 ; P2 table, 64 bytes with $00 runs, played 2938 samples): short patterns, each played once from RAM, with every OUT
 ; to $A4 / $A5 logged. Two references (--row turbor: FS-A1GT vs FS-A1ST).
 ; Per case (table `pats`: length, bytes): $8000-$80FF := $07 (what lies past the pattern), the pattern at $8000;

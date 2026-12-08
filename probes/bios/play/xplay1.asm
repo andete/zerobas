@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPLAY1 -- the background music player, black-box (2026-11-21, for the C-BIOS 0.32 player): queue packets put
+; XPLAY1 -- the background music player, black-box (for the C-BIOS 0.32 player): queue packets put
 ; with PUTQ ($00F9), started with STRTMS ($0099), no BASIC statement involved. A 16 KB "AB" cartridge whose INIT
 ; hooks H.STKE (an RST 30h inter-slot call into this cartridge) and returns, so the scenarios run once every ROM
 ; (and, on a BASIC machine, the interpreter's set-up) has been initialised. Per scenario:
@@ -12,7 +12,7 @@
 ; The harness (probes/bios/play_trace.py) logs every PSG register select / data write with the machine time, every
 ; frame (VDP.IRQvertical raised) with MUSICF, PLYCNT, each voice block's first word and QUETAB's put / get bytes,
 ; and the SCEN writes. Then DONE ($E000) := $A5.
-; Packet bytes used (the VG-8020's format as measured for PLAY, 2026-11-12, TODO D-STRTMS): a note
+; Packet bytes used (the VG-8020's format as measured for PLAY): a note
 ; [n << 5 | dur 12..8] [dur 7..0] [vol] ([M hi] [M lo]) [tone hi] [tone lo], a rest [$20 | dur hi] [dur lo] [vol],
 ; the end $FF; here they are only INPUTS -- what the player does with them is what is measured.
 ;

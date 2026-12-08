@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XEOL -- D-MSX2SPEC, docs/msx2/main/EOL.md: the main ROM's EOL ($0168) on the MSX2 / MSX2+ references.
+; XEOL -- docs/msx2/main/EOL.md: the main ROM's EOL ($0168) on the MSX2 / MSX2+ references.
 ; Per case (table `cases`): FORCLR 15, BAKCLR 4, LINL40 / LINL32 := the width, CHGMOD ($005F), DI; the VRAM span
 ; [base, base + len) := p(a) = ((a AND $FF) XOR (a >> 8) XOR $5A) OR $80 -- address-dependent, never a space, never a
 ; colour pair; CSRX := 20, CSRY := 10, CRTCNT := 24, CNSDFG := per case, LINTTB[i] := $C0 + i with one entry := 0 in
@@ -14,7 +14,7 @@
 ; +157 ($FCB1) and +158 ($FBCA) after the call (both preset $3C: LINTTB + 255 / + 24, what L 0 / L 25 would index),
 ; +159 $5A, +160 ($FBB1) after the call (preset $3C: LINTTB - 1, what (LINTTB - 1) + L gives for L 0); records are
 ; 168 bytes apart.
-; Cases 21-30 (goldfish pass 1, 2026-11-23): the graphic-mode count with LINLEN 30 (each graphic case preceded by a
+; Cases 21-30 (goldfish pass 1): the graphic-mode count with LINLEN 30 (each graphic case preceded by a
 ; SCREEN 0 width-30 case, which sets LINLEN), the centring margin at an odd difference (width 39, 29, 75, SCREEN 1 29),
 ; H 42 / 255 at width 40.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xeol.asm --row msx2all

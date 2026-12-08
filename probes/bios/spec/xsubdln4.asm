@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBDLN4 -- D-MSX2SPEC, docs/msx2/sub/DELLNO.md and INSLNO.md, round 4 (goldfish pass 1): xsubdln3.asm's code with
+; XSUBDLN4 -- docs/msx2/sub/DELLNO.md and INSLNO.md, round 4 (goldfish pass 1): xsubdln3.asm's code with
 ; BC / DE, the value of the one LINTTB entry the case sets, and an override from the case table:
 ; - BC / DE other than $B1C1 / $D1E1 on the move, the clear-only and the early-return path;
 ; - L 128 and L 255 (is the early-return test "L > last + 1", unsigned);

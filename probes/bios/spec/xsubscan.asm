@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBSCAN -- D-MSX2SPEC, docs/msx2/sub/SCANR.md / SCANL.md: the sub-ROM's PAINT scans at $00C1 (SCANR) and $00C5
+; XSUBSCAN -- docs/msx2/sub/SCANR.md / SCANL.md: the sub-ROM's PAINT scans at $00C1 (SCANR) and $00C5
 ; (SCANL), through EXTROM, on the MSX2 / MSX2+ references -- entries the handbook does not publish.
 ; SCREEN 8, line 50: all $00 but the border colour $0F (BRDATR, $FCB2) at X 30 and X 100; MAPXYC ($0091) to (60, 50);
 ; ATRBYT ($F3F2) $05; interrupts off. Per case (the table `optab`: SCANR B 1 / B 0 with DE 0, SCANL, SCANR B 1 with DE

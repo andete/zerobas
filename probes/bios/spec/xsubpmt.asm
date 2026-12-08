@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPMT -- D-MSX2SPEC, docs/msx2/sub/PROMPT.md: the sub-ROM's PROMPT ($0181) through EXTROM, on the MSX2 / MSX2+
+; XSUBPMT -- docs/msx2/sub/PROMPT.md: the sub-ROM's PROMPT ($0181) through EXTROM, on the MSX2 / MSX2+
 ; references. Run with agent_wt.py --fresh.
 ; Per case (the table `cases`): clock-chip block 3 written through WRTCLK (sub-ROM $01F9, C = $30 + register) from
 ; `sets3` ($FF = leave); LINL40 := the case's width, CHGMOD (main $005F) into the case's mode; the name table's 24 rows

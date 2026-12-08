@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D3COPY.COM -- D-DOSLADDER rung D3 (TODO.md): what COPY does. COMMAND.COM is
+; D3COPY.COM -- rung D3 (TODO.md): what COPY does. COMMAND.COM is
 ; copied record by record (SEQREAD / SEQWRITE) to C.COM, both FCLOSEd; C.COM is
 ; then re-opened and read to the end (records, byte sum), FSIZE'd, and found with
 ; SFIRST. Captured -- the CONTRACT only: every call's A, both record counts and

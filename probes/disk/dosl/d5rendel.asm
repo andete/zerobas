@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D5RENDEL.COM -- D-DOSLADDER rung D5 (TODO.md): what REN and DEL do, wildcards and
+; D5RENDEL.COM -- rung D5: what REN and DEL do, wildcards and
 ; the error paths. X1.TMP, X2.TMP and Y.TMP are made (FMAKE / FCLOSE); then
 ;   FREN "X?.TMP" -> "Z?.TMP" (a wildcard rename), FREN of a missing file, FREN onto
 ;   a name that exists (Y.TMP -> Z1.TMP), the count of "Z?.TMP" and of "?.TMP",

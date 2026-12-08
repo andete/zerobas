@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSYNCHR2 -- docs/bios/SYNCHR.md round 2 (2026-11-18): SYNCHR ($0008, RST 08h) on its MISMATCH path. The probe points
+; XSYNCHR2 -- docs/bios/SYNCHR.md round 2: SYNCHR ($0008, RST 08h) on its MISMATCH path. The probe points
 ; the published error hook H.ERRO ($FFB1) at its own RAM code, which records E (the error code the hook receives),
 ; restores the stack pointer saved before the call and goes on with the next case: BASIC's error handler is never
 ; let past the hook. Cases, each with HL = BUF:

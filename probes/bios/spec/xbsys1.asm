@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; XBSYS1 -- the BDOS's system functions through $F37D (the disk ROM's BDOS entry, the one Disk BASIC and a ROM use),
-; round 1 (2026-11-22): VERSION ($0C), CURDRV ($19), SELDSK ($0E), LOGIN ($18), SETDTA ($1A), ALLOC ($1B), GDATE /
+; round 1: VERSION ($0C), CURDRV ($19), SELDSK ($0E), LOGIN ($18), SETDTA ($1A), ALLOC ($1B), GDATE /
 ; SDATE ($2A / $2B), GTIME / STIME ($2C / $2D), DSKRST ($0D). XDENT1's frame (probes/bios/spec/xdent1.asm: an H.STKE
 ; cartridge, so the cases run once the disk interface is initialised; drive A the generated empty 720 KB disk). Each
 ; case sets C = the function, DE and HL as listed, IX $1111, IY $2222, interrupts off, and calls $F37D. The 15-byte

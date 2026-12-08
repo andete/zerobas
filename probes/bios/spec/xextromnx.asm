@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XEXTROMNX -- D-MSX2SPEC, docs/msx2/main/EXTROM.md (goldfish pass 1, 2026-11-23): EXTROM ($015F) with EXBRSA ($FAF8)
+; XEXTROMNX -- docs/msx2/main/EXTROM.md (goldfish pass 1): EXTROM ($015F) with EXBRSA ($FAF8)
 ; := a NON-EXPANDED slot (bit 7 clear). xextrom.asm's RAM slots are all expanded; this one is our own cartridge's
 ; slot. openMSX mirrors a 16 KB cartridge into page 0 when its mapper is guessed as mirrored -- the probe first reads
 ; its own slot's $0000 / $0001 with RDSLT (our own bytes) and calls only if they are "AB".

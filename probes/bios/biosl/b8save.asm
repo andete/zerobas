@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B8SAVE -- D-BIOSLADDER rung B8 (Joost 2026-11-10: "a rom that e.g. uses the disk for
+; B8SAVE -- BIOS ladder rung B8 (Joost: "a rom that e.g. uses the disk for
 ; save game"). A 16 KB "AB" cartridge. Its INIT only hooks H.STKE (an RST 30h inter-
 ; slot call into this cartridge) and returns: a disk interface may sit in a later
 ; slot and be initialised after us, and H.STKE runs once every ROM has been. Then:

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO3 -- docs/bios/INITIO.md round 3 (2026-11-18), after the confirming review: XINITIO2's record, with each
+; XINITIO3 -- docs/bios/INITIO.md round 3, after the confirming review: XINITIO2's record, with each
 ; seed set independently -- the queue descriptors / QUEBAK, the voice control blocks, and MUSICF / PLYCNT written with
 ; chosen values (MUSICF 0 with garbage elsewhere, so the blocks' rewrite is seen with interrupts ON too) -- and port
 ; $AA's whole byte written (its keyboard-row nibble too, with interrupts off). Case 1 is the first call after boot,
@@ -180,7 +180,7 @@ set1:
 set_go:
                 ld      a, 30                   ; SCNCNT: no key scan inside the window, on any machine -- the
                 ld      ($F3F6), a              ; scan writes TRGFLG and PSG R15, and where it lands is timing
-                ld      a, (cei)                ; (D-TRGFLGISR: zerobas's landed INSIDE INITIO, the references'
+                ld      a, (cei)                ; (zerobas's landed INSIDE INITIO, the references'
                 or      a                       ; after it). SCNCNT is an interrupt cell the compare skips.
                 jr      z, c_di
                 ei
@@ -203,7 +203,7 @@ c_di:
                 ex      af, af'
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 push    af
                 di
                 pop     bc                      ; C = LD A,I's flags

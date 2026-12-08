@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVA16 -- D-MSX2SPEC, docs/msx2/main/README.md "The shared VRAM address matrix", case VA-16: VA-1 (SCREEN 5, HL $1234,
+; XVA16 -- docs/msx2/main/README.md "The shared VRAM address matrix", case VA-16: VA-1 (SCREEN 5, HL $1234,
 ; ACPAGE 0, DPPAGE 0, R#14 $06, $FFED $A1) with interrupts ON and the VDP's frame interrupt made to arrive while
 ; NSETRD ($016E), NSETWR ($0171), NRDVRM ($0174), NWRVRM ($0177) or BIGFIL ($016B, BC 1) runs: is the address still
 ; right, and does the call keep interrupts off across its port $99 writes?
@@ -23,7 +23,7 @@
 ;   the snapshot: the call's and an interrupt routine's), +5 R#14 after, +6 / +7 the VRAM pointer after (low, high),
 ;   +8 / +9 F from `ld a, i` twice right after the return (bit 2 = IFF2), +10..+13 the first four logged writes,
 ;   +14 / +15 this call's calibration (loop iterations per frame).
-; Added in goldfish pass 1 (2026-11-23), AFTER the records (the records are unchanged): from +$2404 one byte per call x
+; Added in goldfish pass 1, AFTER the records (the records are unchanged): from +$2404 one byte per call x
 ; step, SP0 - SP at the H.TIMI entry of the step's first interrupt (0 = none). SP0 is the stack level of the sled, of
 ; the probe's own instructions round the call and of the code after its return; an interrupt taken at that level
 ; gives the BASE depth (the interrupt routine's own pushes), one taken inside the call (its return address on the

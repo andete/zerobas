@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHOICE1 -- the disk ROM's CHOICE ($4019) and MTOFF ($401F), round 1 (2026-11-22). XDENT1's frame
+; XCHOICE1 -- the disk ROM's CHOICE ($4019) and MTOFF ($401F), round 1. XDENT1's frame
 ; (probes/bios/spec/xdent1.asm): CALSLT into the disk interface's slot ($FB22), A 0, F 0, B and C as listed, DE 0,
 ; HL $A400 (a 32-byte buffer of $E5); the 30-byte record: A, F, B, C, D, E, H, L, the interrupt state after, the
 ; buffer's first 21 bytes. CHOICE's answer is HL, a pointer into the disk ROM: only the REGISTER is recorded -- the
@@ -115,7 +115,7 @@ fl:
                 inc     hl
                 djnz    fl
                 ld      a, ($FFA7)          ; H.PHYD a bare RET: no disk interface (checked FIRST, as a ROM
-                cp      $C9                 ; does -- the diskless zerobas's DRVTBL names slot 1: D-DRVTBLNODISK)
+                cp      $C9                 ; does -- the diskless zerobas's DRVTBL names slot 1)
                 jr      z, skip
                 ld      a, (DRVSLT)
                 or      a

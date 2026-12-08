@@ -229,3 +229,7 @@
       📝 Yield has fallen: the last 20 files (probe headers and case tables) lost 1-3 comment lines each, nearly all
         a date, an item ID or "BY HAND". The remaining ~330 are mostly the same kind. Next: list the dates and item
         IDs left in comments with one grep and fix them by hand per file, keeping drafters for files with real prose.
+      📝 Date / item-ID sweep: 559 comment lines in the 309 files no pass had reached lose their dates and item IDs
+        (five drafters on copies, every diff read here). Left on purpose: SDATE inputs and outputs (data), `; --- `
+        header lines a tool reads, and round or pass labels docs cite ("tr6", "goldfish pass 1"). These files still
+        carry history prose; a full pass over them is still owed, file by file, where the prose is long.

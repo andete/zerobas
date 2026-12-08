@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLIN3 -- docs/bios/PINLIN.md round 3 (2026-11-21, D-EDITSTOP): CTRL+STOP and CTRL+C ending PINLIN / INLIN / QINLIN,
+; XLIN3 -- docs/bios/PINLIN.md round 3: CTRL+STOP and CTRL+C ending PINLIN / INLIN / QINLIN,
 ; and a STOP pause (INTFLG 4) pending when the line is read. Per case (the table `cases` at the end):
 ;   - CHPUT $0C (the screen cleared, the cursor home), then the case's text through CHPUT (so LINTTB is the editor's own);
 ;   - BUF ($F55E) := $FF x 40; INSFLG ($FCA8) := the case's; INTFLG ($FC9B) := the case's;
@@ -9,8 +9,8 @@
 ;   - the key matrix through the debugger at KSET (@keyset: hardware input, as a person presses the keys): no key,
 ;     except MASK1 in ROW1 and MASK2 in ROW2 ($FF: none) -- CTRL+STOP is row 6 $02 + row 7 $10. PRESSED DURING THE WAIT:
 ;     H.TIMI ($FD9F) jumps to a RAM counter (TICK) that calls KSET on the 10th timer interrupt after the call began (run 1
-;     pressed them before the call: zerobas's editor waits for a key held at its start to be released -- D-STOPINPUT
-;     round 4 -- and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
+;     pressed them before the call: zerobas's editor waits for a key held at its start to be released
+;     (review round 4) -- and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
 ;     zerobas's editor returns only once CTRL+STOP is up again, and never did);
 ;   - interrupts on (the timer interrupt scans the keys), then the call: op 0 PINLIN ($00AE), 1 INLIN ($00B1),
 ;     2 QINLIN ($00B4).

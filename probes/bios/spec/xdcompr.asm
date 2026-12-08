@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDCOMPR -- docs/bios/DCOMPR.md round 1 (2026-11-18): DCOMPR ($0020, RST 20h) over a matrix. H, D, L and E each take
+; XDCOMPR -- docs/bios/DCOMPR.md round 1: DCOMPR ($0020, RST 20h) over a matrix. H, D, L and E each take
 ; one of seven values {00, 01, 5A, 7F, 80, FE, FF} -- 7^4 = 2401 cases, every combination -- so "A = H - D when the high
 ; bytes differ, L - E otherwise" separates from other forms, and unsigned from signed carry. Entry A = $A7 and F = $00;
 ; BC = $1357, IX = $4321, IY = $8765 on entry, and BC / IX / IY / HL / DE compared after (the record's third byte is 1

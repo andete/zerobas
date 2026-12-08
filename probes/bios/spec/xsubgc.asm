@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBGC -- D-MSX2SPEC, docs/msx2/sub/{MAPXYC,SETC,READC,SETATR,SCALXY}.md and concepts/graphics-cursor.md: the
+; XSUBGC -- docs/msx2/sub/{MAPXYC,SETC,READC,SETATR,SCALXY}.md and concepts/graphics-cursor.md: the
 ; sub-ROM's graphics-cursor core through EXTROM ($0091 MAPXYC BC = X, DE = Y; $0099 SETATR A; $009D SETC; $0095
 ; READC -> A; $008D SCALXY BC, DE -> BC, DE, carry) on the MSX2 / MSX2+ references.
 ; Points (the table `pts`: SCRMOD, X, Y, the byte's address as the mode's layout gives it): CHGMOD (main $005F),

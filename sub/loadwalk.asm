@@ -1,14 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; --- lw_tenant: LOAD's line walk over a program read in place (sub page 1, index 36) ----
-; D-FOREIGNBASIC step 3 (2026-12-04, move 4 of the D-FOREIGNCHAN classification): MOVED
-; from disk/kernel.asm hdl_walk, unchanged but for its exit. disk.rom (hk_dpload ->
+; The walk disk/kernel.asm's hdl_walk did, unchanged but for its exit. disk.rom (hk_dpload ->
 ; hdl_direct, disk/runtime.asm) reads the file into place and answers 0 with END in
 ; CLPTR; main's dpl_walk (basic/cload.asm) calls this before the commit. The walk is
 ; zerobas BASIC's own bookkeeping -- a foreign BASIC never takes this LOAD -- so it lives
 ; with the BASIC, and the disk ROM, the hard 16 KB budget, keeps only the disk work.
 ; tok_payload is this ROM's copy (sub/casmatch.asm).
-; The walk applies the old byte stream's line rules to the file IN PLACE (D-LOADDIRECT):
+; The walk applies the old byte stream's line rules to the file IN PLACE:
 ; link deltas, the first line (and a $FFFF delta) scanned to its $00 over tok_payload.
 ;   in:  CLPTR = END (disk.rom's hd_end), TXTTAB = the start, CLINK = 0 (hk_dpload's seed);
 ;        END rides the stack through the walk (no RAM cell of disk.rom's is read)
@@ -47,7 +46,7 @@ lw_link:        ld      a,d
                 ex      de,hl               ; HL = the link, DE = the last one
                 ld      a,d
                 or      e
-                jr      z,lw_scan           ; the first line: scanned (D-LOADBASE)
+                jr      z,lw_scan           ; the first line: scanned
                 sbc     hl,de               ; (CF = 0) HL = header + body
                 ld      a,h
                 or      a

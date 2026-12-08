@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B4INPUT -- D-BIOSLADDER rung B4 (TODO.md): the input entries a game polls.
+; B4INPUT -- rung B4 (TODO.md): the input entries a game polls.
 ; A 16 KB "AB" cartridge; INIT runs it.
 ;   1. idle: GTSTCK 0 / 1 / 2, GTTRIG 0..4, SNSMAT rows 0..10, CHSNS (CAP+0..);
 ;   2. KILBUF, KEYREADY := 1 -- the harness then holds the cursor-RIGHT key and

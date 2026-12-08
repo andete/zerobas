@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK2B -- D-TRSPEC (2026-11-23, tr6): DSKRST's interrupt state on the turbo R, one variation.
+; XTRDSK2B -- tr6: DSKRST's interrupt state on the turbo R, one variation.
 ; xbsys2.asm's cases 10-16 only (ALLOC E 0 / E 1, SELDSK 1, CURDRV, DSKRST, CURDRV, LOGIN), IX / IY as
 ; xbsys2: is the SDATE / GDATE / STIME prefix needed?
 ;

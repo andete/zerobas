@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B5SOUND -- D-BIOSLADDER rung B5 (TODO.md): the PSG as a ROM program drives it.
+; B5SOUND -- BIOS ladder rung B5 (TODO.md): the PSG as a ROM program drives it.
 ; A 16 KB "AB" cartridge; INIT runs it.
 ;   1. RDPSG 0..15 as the cartridge finds them (CAP+0);
 ;   2. GICINI; RDPSG 0..13 (CAP+$10) -- registers 14 / 15 are the joystick port,

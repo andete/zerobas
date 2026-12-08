@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMPLY2 -- D-TRSPEC goldfish pass 1, docs/turbor/main/PCMPLY.md: xpcmply.asm (same code, same record, same decoder:
+; XPCMPLY2 -- goldfish pass 1, docs/turbor/main/PCMPLY.md: xpcmply.asm (same code, same record, same decoder:
 ; scratchpad/xpcmply_decode.py) with a new case table, on the two turbo R references (--row turbor: FS-A1GT vs
 ; FS-A1ST). Added data: P4 = `10 00 05 20` (xpcmcmp.asm's case 0) at RAM $8300 (page 2) and at VRAM $08000.
 ; Added per-case field (the table's 12th byte, unused in xpcmply): non-zero = $FCB1 := it after the start CHGCPU.

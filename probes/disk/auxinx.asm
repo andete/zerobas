@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; AUXINX.COM -- D-ENTRYTIERS (TODO.md): BDOS $03 AUXIN, the last function the entry
+; AUXINX.COM -- BDOS $03 AUXIN, the last function the entry
 ; table (tools/entry_table.py) counted NOT MEASURED. Neither target has an AUX
 ; device, so the question is first WHETHER it returns -- a side that never reaches
 ; `done` is the answer -- then with what. Captured: the outward A only (+1),
@@ -19,7 +19,7 @@ BDOS            equ     $0005
 start:
                 ld      c, $03                  ; AUXIN
                 call    BDOS
-                ld      (regs+1), a             ; +1 A -- the contract only (D-ENTRYTIERS
+                ld      (regs+1), a             ; +1 A -- the contract only (
                                                 ; step 3: F differs, $42 / $44, outside it)
 done:
                 jr      done

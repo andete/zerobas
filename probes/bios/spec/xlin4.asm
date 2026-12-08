@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLIN4 -- docs/bios/PINLIN.md round 4 (2026-11-21, D-EDITDELBS): DEL and BS in the line editor, INLIN's start column
+; XLIN4 -- docs/bios/PINLIN.md round 4: DEL and BS in the line editor, INLIN's start column
 ; and QINLIN's prompt deleted, the start column against the row Enter is pressed on. The frame, the setup and the record
 ; are XLIN3's (probes/bios/spec/xlin3.asm); no key is held here, the keys wait in the key buffer. Per case:
 ;   - CHPUT $0C (the screen cleared, the cursor home), then the case's text through CHPUT (so LINTTB is the editor's own);
@@ -10,7 +10,7 @@
 ;   - the key matrix through the debugger at KSET (@keyset: hardware input, as a person presses the keys): no key,
 ;     except MASK1 in ROW1 and MASK2 in ROW2 ($FF: none) -- CTRL+STOP is row 6 $02 + row 7 $10. PRESSED DURING THE WAIT:
 ;     H.TIMI ($FD9F) jumps to a RAM counter (TICK) that calls KSET on the 10th timer interrupt after the call began (run 1
-;     pressed them before the call: zerobas's editor waits for a key held at its start to be released -- D-STOPINPUT
+;     pressed them before the call: zerobas's editor waits for a key held at its start to be released
 ;     round 4 -- and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
 ;     zerobas's editor returns only once CTRL+STOP is up again, and never did);
 ;   - interrupts on (the timer interrupt scans the keys), then the call: op 0 PINLIN ($00AE), 1 INLIN ($00B1),

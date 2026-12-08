@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK3 -- the BDOS's block functions through $F37D, round 3 (2026-11-22): which rule FOPEN follows for the
+; XBBLK3 -- the BDOS's block functions through $F37D, round 3: which rule FOPEN follows for the
 ; record-size word +14 / +15. Round 2 could not tell "+15 = the file's records of 128" from "the record size is
 ; $0200" (both give $0200 on a 200-byte file); here a 512-byte file (+15 4: $0400?) and a 300-byte file (+15 3:
 ; $0300?) are each read with RDBLK HL 1 straight after FOPEN. Also review pass 1's edges: FSIZE of a missing file,

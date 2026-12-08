@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMMID2 -- D-TRSPEC goldfish pass 1, docs/turbor/main/PCMPLY.md: xpcmmid.asm (same code, same capture) with STOP
+; XPCMMID2 -- goldfish pass 1, docs/turbor/main/PCMPLY.md: xpcmmid.asm (same code, same capture) with STOP
 ; ALONE pressed while PCMPLY ($0186) plays, and data that is one long `$00` run, on the two turbo R references
 ; (--row turbor: FS-A1GT vs FS-A1ST). It separates (a) "STOP alone ends it during the sound" from "only CTRL+STOP
 ; does" (xpcmmid pressed CTRL+STOP; xpcmstop held STOP from before the call), and (b) "after an abort D:BC = the

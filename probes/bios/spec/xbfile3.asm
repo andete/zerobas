@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBFILE3 -- the BDOS's FCB directory functions through $F37D, round 3 (2026-11-22), answering review pass 2
+; XBFILE3 -- the BDOS's FCB directory functions through $F37D, round 3, answering review pass 2
 ; (scratchpad/BFILE_review2.md): WHICH pre-filled byte made round 2's WRSEQ / FOPEN fail -- the extent (+12) or the
 ; current record (+32), each set alone; whether WRSEQ writes +24 / +32 or clears bits ($41 / $85 entered); FOPEN with
 ; +12 $FF and the rest 0, and with +12 1; FOPEN / FSIZE of a file holding a record (FSIZE over $FF at +33 .. +36); the

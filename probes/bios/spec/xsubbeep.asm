@@ -1,13 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBBEEP -- D-MSX2SPEC, docs/msx2/sub/BEEP.md: the sub-ROM's BEEP ($017D) through EXTROM, and the main ROM's BEEP
+; XSUBBEEP -- docs/msx2/sub/BEEP.md: the sub-ROM's BEEP ($017D) through EXTROM, and the main ROM's BEEP
 ; ($00C0) for comparison, on the MSX2 / MSX2+ references. Per case (the table `cases`: KIND 0 sub-ROM entered with
 ; DI, 1 main ROM ($00C0) with DI, 2 sub-ROM entered with EI, 3 sub-ROM with DI and the VDP's 50 / 60 Hz bit (R#9 bit 1)
 ; flipped in the VDP only, 4 the same with RG9SAV ($FFE8) flipped too -- both restored after the call; V = the value written to the clock IC's block 2
 ; register 10 through its ports before the call, $FF = none; M = MODE (clock register 13) written just before the
 ; call, $FF = left as the register write restored it; R7 = PSG R7's preset, $FF = psgset's $B8; PC = 1: PPI port C bit 7
-; := 1 before the call, 0: := 0; the last three fields and cases 18-26 and kinds 3 / 4 added 2026-11-23, goldfish pass 1):
+; := 1 before the call, 0: := 0; the last three fields and cases 18-26 and kinds 3 / 4 added by goldfish pass 1):
 ;   PSG R0-R13 := $A1 $02 $B3 $04 $C5 $06 $17 $B8 $09 $0A $0B $5C $1D $0E through the ports (garbage, so a reset
 ;   shows), the clock register written (MODE's bank bits := 2, TE / AE kept, MODE restored), the PSG trace armed
 ;   (@psglog), a marker OUT R14 := $5A, BC $1357 DE $2468 HL $369C IY $8765 A $C3, the call; the registers, the
@@ -22,7 +22,7 @@
 ; +52/53 the trace's end pointer, +54/55 SP after, +56 M, +57 MODE just before the call, +58 R7 preset (the table's),
 ; +59 port C just before the call, +60 PC, +61 port C at return (before the tail); the trace from +64: 5 bytes
 ; per OUT $A1 except R15's (register, byte, microseconds 24-bit LE). R15 is skipped: the timer interrupt writes it
-; ($8F / $CF) every frame; an unskipped run (the first, 2026-11-23) showed only those pairs.
+; ($8F / $CF) every frame; an unskipped run (the first) showed only those pairs.
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xsubbeep.asm --row msx2all
 ;
 ; CLEAN-ROOM: 100% own code; published BIOS entries, the PSG's, PPI's and clock IC's published ports.

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK4 -- the BDOS's block functions through $F37D, round 4 (2026-11-22), answering review pass 2 (scratchpad/
+; XBBLK4 -- the BDOS's block functions through $F37D, round 4, answering review pass 2 (scratchpad/
 ; BBLK_review2.md): which size WRBLK sets (overwrite inside the file), WRBLK HL 0 with RS 1 (shrink) and extending,
 ; WRZER with HL 2 / HL 0 and below the end, a partial record when MORE records were asked for, the bytes past the
 ; end of a file whose sector still holds older data, FSIZE before FCLOSE (grown, then shrunk) and of an exact

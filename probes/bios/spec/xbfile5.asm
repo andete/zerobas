@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBFILE5 -- the BDOS's FCB directory functions through $F37D, round 5 (2026-11-25, D-COPYDATE): WHICH DATE FCLOSE
-; WRITES. docs/bdos/FILES.md had "whether FCLOSE re-stamps the date" unmeasured; D-DOSSESSION found COMMAND.COM's
+; XBFILE5 -- the BDOS's FCB directory functions through $F37D, round 5: WHICH DATE FCLOSE
+; WRITES. docs/bdos/FILES.md had "whether FCLOSE re-stamps the date" unmeasured; a DOS session found COMMAND.COM's
 ; COPY keeps the source's date on the CF-3300 and gets the current one on zerobas. The FCB's date word is +20, its
 ; time +22 (R-BF-MAKE). The poked values: 1990-05-05 12:34:56 = date $14A5, time $645C; 1999-12-31 23:59:58 = date
 ; $279F, time $BF7D. XBFILE4's frame, record and modes (probes/bios/spec/xbfile4.asm).

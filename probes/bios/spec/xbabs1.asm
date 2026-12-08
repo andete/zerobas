@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBABS1 -- WRABS ($30) through $F37D, round 1 (2026-11-22): absolute sector writes on drive A, read back with RDABS
+; XBABS1 -- WRABS ($30) through $F37D, round 1: absolute sector writes on drive A, read back with RDABS
 ; ($2F). DE the first sector, H the count, L the drive (0 = A). XBBLK11's frame and 66-byte record
 ; (probes/bios/spec/xbblk11.asm: A, F, the FCB -- untouched here --, the DTA's first 13, HL, the DTA at +383 .. +1024);
 ; the 1040-byte DTA fill is ($40 + the case + (i AND $FF) + (i >> 8) x 16) AND $FF, so no two sectors are alike.

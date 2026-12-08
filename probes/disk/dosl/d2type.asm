@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D2TYPE.COM -- D-DOSLADDER rung D2 (TODO.md): what TYPE does. FOPEN COMMAND.COM,
+; D2TYPE.COM -- DOS ladder rung D2 (TODO.md): what TYPE does. FOPEN COMMAND.COM,
 ; SEQREAD it record by record to the end, counting the records and summing every
 ; byte, then FCLOSE. Captured -- the CONTRACT only, so it can be compared byte for
 ; byte with the National CF-3300: FOPEN's A, the record count, the 16-bit byte sum,

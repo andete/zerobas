@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXM.COM -- spec-bdos-conout.md round 3 (2026-11-17): the console-output MATRIX. Every byte
+; BDOSXM.COM -- spec-bdos-conout.md round 3: the console-output MATRIX. Every byte
 ; 0..255, from a state where the logical column ($F237) and the screen cursor DISAGREE, through
 ; five paths. It answers the second goldfish review's separating findings in one run, instead
 ; of case by case.

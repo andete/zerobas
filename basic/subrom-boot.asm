@@ -41,8 +41,7 @@
 
 
 ; try_sub_slot: if the slot just scanned by try_init_slot (SCAN_SLOT) carries
-; zerobas's own sub-ROM marker "ZB" at $0000 (page 0), record it. (D-SUBSIG,
-; 2026-10-11: it was the MSX2 SUB-ROM's "CD", and the slot also went to EXBRSA
+; zerobas's own sub-ROM marker "ZB" at $0000 (page 0), record it. (It was the MSX2 SUB-ROM's "CD", and the slot also went to EXBRSA
 ; $FAF8 -- which nothing read, and which both MSX1 references leave 0:
 ; scratchpad/subsig_probe.out.) Called right after
 ; try_init_slot in ier_sloop, so SCAN_SLOT already holds this subslot's id and
@@ -55,9 +54,9 @@ try_sub_slot:
                 ret     nz
                 ld      hl,$0001
                 call    rdslt_scan
-                ; (D-SUB2 (c)'s "Z2" arm -- the SECOND sub ROM, zerobas-sub2 in 3-3,
-                ; recorded in SUBSLOT2 -- is GONE with D-SUB2RETIRE step 2f,
-                ; 2026-11-04: that ROM is retired. A "Z2" ROM, should one ever sit
+                ; (The "Z2" arm -- the SECOND sub ROM, zerobas-sub2 in 3-3,
+                ; recorded in SUBSLOT2 -- is gone:
+                ; that ROM is retired. A "Z2" ROM, should one ever sit
                 ; in a slot, now fails the 'B' test below and is not recorded.)
                 cp      'B'
                 ret     nz
@@ -71,6 +70,6 @@ try_sub_slot:
 ; (sub_first, which records the sub-ROM before the boot scan, is at the end of
 ; basic/missing.asm: the stretch here, in front of the $475A pin, is full.)
 
-; (zkey_install went with the H_ZKEY hook: D-KEYTRAPREF, 2026-11-22 -- the BIOS scan diverts
-; a trapped function key itself -- C-BIOS fff98e8, the base since D-CBIOS032.)
+; (zkey_install went with the H_ZKEY hook: the BIOS scan diverts
+; a trapped function key itself -- C-BIOS fff98e8.)
 

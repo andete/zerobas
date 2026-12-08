@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINPODD (D-GTSTCKODDA, 2026-12-03): xinp1.asm with only GTSTCK, A 1-7 (the frame interrupt off: R15 race-free).
-; XINP1 -- the input region's BIOS calls round 3 (2026-11-19; round 1 had cases 0-62, run with the frame interrupt on, round 2 63-80): SNSMAT, KILBUF, CHGCAP, GTSTCK, GTTRIG, BREAKX, ISCNTC,
+; XINPODD: xinp1.asm with only GTSTCK, A 1-7 (the frame interrupt off: R15 race-free).
+; XINP1 -- the input region's BIOS calls round 3 (round 1 had cases 0-62, run with the frame interrupt on, round 2 63-80): SNSMAT, KILBUF, CHGCAP, GTSTCK, GTTRIG, BREAKX, ISCNTC,
 ; CKCNTC, GTPAD, GTPDL. At the start the probe turns the VDP's frame interrupt off (R#1 := RG1SAV AND $DF), so no timer
 ; interrupt runs (and scans the keys) whatever the calls do with IFF. Per case (the table `cases` at the end: op, A, F,
 ; interrupts, ROW1, MASK1, ROW2, MASK2, INTFLG, PORTC; BC, DE, HL) the probe sets, BY HAND:

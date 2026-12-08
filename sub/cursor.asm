@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; cursor_tenant -- the line editor's BLOCK CURSOR (D-CURSORBLOCK, 2026-09-26).
+; cursor_tenant -- the line editor's BLOCK CURSOR.
 ;
 ; Joost, watching zerobas beside the VG-8020: *"zerobas doesn't show the square
 ; rect prompt indication"*. Measured (scratchpad/cursorblock_probe.py), VRAM and
@@ -15,13 +15,13 @@
 ; the published cell alone -- so does this.
 ;
 ; E = 1: show the cursor at CSRY/CSRX; E = 0: remove it. In insert mode
-; (INSFLG set, D-INSMODE) the cursor is the bottom three rows only. Both are idempotent
+; (INSFLG set) the cursor is the bottom three rows only. Both are idempotent
 ; (CSR_ON), so a path that removes twice, or never showed it, writes nothing.
 ; SCREEN 0 and 1 only: the line reader switches a graphics mode to text first
 ; (txt_mode), so any other mode here draws nothing rather than guess a layout.
 ; PAGE 1 because it calls the BIOS VRAM entries, which live in page 0.
 ;
-; 🔴 THE CELL IS NAMBAS-BASED, NOT TXTNAM/T32NAM (D-CURGEO, measured 2026-11-04,
+; 🔴 THE CELL IS NAMBAS-BASED, NOT TXTNAM/T32NAM (measured,
 ; probes/basic/basic_probe_curgeo.py, `make curgeo-acceptance`). POKE TXTNAM to
 ; $1000 (SCREEN 0) or T32NAM to $1400 (SCREEN 1) without a SCREEN statement and
 ; BOTH references -- VG-8020 and CF-3300 -- go on drawing the cursor (and PRINT)
@@ -74,7 +74,7 @@ ct_geom:
                 add     hl,de
                 ex      de,hl               ; DE = character 255's pattern
                 pop     hl
-                ; D-INSMODE: in insert mode only pattern rows 5..7 are inverted --
+                ; In insert mode only pattern rows 5..7 are inverted --
                 ; rows 0..4 keep the glyph (the VG-8020, INSFLG 255: `rows=====iii`).
                 ; C = the rows still to copy AS-IS: 5 in insert mode ($FF and 5),
                 ; else 0.

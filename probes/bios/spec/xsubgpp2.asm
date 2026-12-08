@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBGPP2 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), docs/msx2/sub/GRPPRT.md: the cases xsubgpp.asm could not
+; XSUBGPP2 -- goldfish pass 1, docs/msx2/sub/GRPPRT.md: the cases xsubgpp.asm could not
 ; separate -- the line feed at the bottom edge, the glyph at the right-edge wrap, SCREEN 2's pattern / colour bytes,
 ; an odd X in SCREEN 5, XOR and TIMP-with-BAKCLR-0, ATRBYT / FORCLR / BAKCLR after, and the registers after.
 ; Per case (the table `cases`, 18 bytes: SCRMOD, A, GRPACX, GRPACY, LOGOPR, FORCLR, BAKCLR, the windows' preset, then

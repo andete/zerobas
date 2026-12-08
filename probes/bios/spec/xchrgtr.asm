@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHRGTR -- docs/bios/CHRGTR.md (2026-11-18): CHRGTR ($0010, RST 10h) for every byte value c after the text pointer.
+; XCHRGTR -- docs/bios/CHRGTR.md: CHRGTR ($0010, RST 10h) for every byte value c after the text pointer.
 ; Per case the probe builds, at BUF, the text "X c 31 32 33 34 35 36 37 38 39 00" ('X' = $58), points HL at the 'X' and
 ; calls CHRGTR. Before each call the constant-token cells are seeded per pass: CONTXT ($F666) := a RAM text, and
 ; $F668-$F671 := v, v+1, ... v+9. Run 1 is discarded (it left CONTXT at $5A5A, in the ROM); run 2 had all cells $5A;

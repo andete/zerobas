@@ -3,7 +3,7 @@
 
 ; fatiocreate-body.inc -- fat_io_create (the sequential FAT12 WRITE open).
 ; ===========================================================================
-; 🏗️ 2026-10-19 (D-ROMSIZE step 1): DISK.ROM IS THE ONLY BUILD THAT ASSEMBLES THIS
+; DISK.ROM IS THE ONLY BUILD THAT ASSEMBLES THIS
 ; BODY. The sub-ROM save tenant stopped including it when BSAVE's disk engine --
 ; its last writer -- moved to disk.rom (hk_dpbsave); main includes it at its
 ; original position and assembles nothing (the gate below). The history that
@@ -11,10 +11,9 @@
 ; Extracted VERBATIM from basic/fat.asm so the sub-ROM SAVE tenant
 ; (sub/save.asm, SUBROM_IDX_SAVE) gets a byte-identical SUB-LOCAL copy instead
 ; of a second hand-maintained one. This is the WRITE mirror of fatio-body.inc,
-; which did the same for the read cursor and sub/bload.asm (until 2026-10-19:
-; BLOAD's disk load is disk.rom's, and so is fatio-body.inc's one home).
+; which did the same for the read cursor and sub/bload.asm (BLOAD's disk load is disk.rom's, and so is fatio-body.inc's one home).
 ;
-; 🔴 SBH-3 (2026-10-03): THE RESIDENT COPY IS GONE. The body below assembles
+; SBH-3: THE RESIDENT COPY IS GONE. The body below assembles
 ; only under SUB_BUILD / DISK_BUILD; in main, fat_io_create is a stub in
 ; basic/fat.asm's shim block (DISKOP_SEL_FAT_IO_CREATE, fatprim row 23, served
 ; by sub/save.asm's t_fat_io_create). It used to stay resident, with
@@ -38,7 +37,7 @@
 ; allocated lazily on the first flush.
     IF SUB_BUILD + DISK_BUILD
 fat_io_create:
-                ; 🔴 D-DISKFULL (2026-10-02): THE WRITE STATE IS RESET FIRST, before
+                ; THE WRITE STATE IS RESET FIRST, before
                 ; the mount and the directory entry, not after them. A failed
                 ; create (an empty drive, a write-protected disk) used to return
                 ; with the cells still holding whatever the last stream left --
@@ -46,8 +45,8 @@ fat_io_create:
                 ; path resumes (the sub-ROM tenant's sv_load_error `ret`s into its
                 ; loop) then wrote on from that. Neither fat_mount nor
                 ; fat_dir_create reads or writes any of these cells.
-                call    wr_reset            ; D-WRRESET (disk/kernel.asm; the disk build's FWR_* = BDOS_WR*)
-                ; D-LOF (docs/spec-basic-lof-size-field.md §4a): the LOF field
+                call    wr_reset            ; (disk/kernel.asm; the disk build's FWR_* = BDOS_WR*)
+                ; (docs/spec-basic-lof-size-field.md §4a): the LOF field
                 ; too. FAT_FILESIZE is written ONLY by fat_find, i.e. only when a
                 ; file is FOUND, so before this a created channel reported
                 ; whatever the previous tenant of the FCH_STATE0 span left --

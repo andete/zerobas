@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B3INT -- D-BIOSLADDER rung B3 (TODO.md): the interrupt as a ROM program uses it.
+; B3INT -- BIOS ladder rung B3 (TODO.md): the interrupt as a ROM program uses it.
 ; A 16 KB "AB" cartridge; INIT runs it (page 1 stays this cartridge throughout, so
 ; the hooks may jump straight into it, as cartridge games do).
 ;   1. EI; 50 x HALT: JIFFY's advance (CAP+0, word);

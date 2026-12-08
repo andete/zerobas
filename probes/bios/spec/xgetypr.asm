@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGETYPR -- docs/bios/GETYPR.md round 1 (2026-11-18): GETYPR ($0028, RST 28h) for every VALTYP ($F663) value 0..255,
+; XGETYPR -- docs/bios/GETYPR.md round 1: GETYPR ($0028, RST 28h) for every VALTYP ($F663) value 0..255,
 ; with entry F $00 and then $FF (512 cases); run 3 adds two passes, entry A $00 / F $00 and entry A $FF / F $FF, with
 ; every register marker complemented (1024 cases in all). It runs from RAM ($D000) with page 1 switched to the main ROM's slot
 ; (ENASLT, EXPTBL): on the VG-8020 the interpreter entries continue into the BASIC ROM there, which a cartridge's own

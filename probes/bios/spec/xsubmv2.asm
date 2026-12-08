@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBMV2 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), docs/msx2/sub/{RIGHTC,LEFTC,UPC,DOWNC,TRIGHT,TLEFTC,TUPC,
+; XSUBMV2 -- goldfish pass 1, docs/msx2/sub/{RIGHTC,LEFTC,UPC,DOWNC,TRIGHT,TLEFTC,TUPC,
 ; TDOWNC}.md: the separating cases xsubmv.asm could not reach. Same method as xsubmv.asm (CHGMOD when the mode
 ; changes, interrupts off, the start set by MAPXYC ($0091) to (X, Y), then the move through EXTROM), plus per case
 ; FLAGS: bit 0 = no MAPXYC, CLOC := X and CMASK := Y's low byte planted by hand; bit 1 = R#9 LN cleared (192 lines)

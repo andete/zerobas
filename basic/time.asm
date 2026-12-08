@@ -29,8 +29,8 @@
 ; against the VG-8020 in spec §1.3 — including `65534.6` -> 65535 and
 ; `65535.4` -> 0, which only wrap-then-truncate explains.
 ;
-; ⚠️ Interrupt-traps T5 needs the SAME conversion for `ON INTERVAL=n` (measured
-; 2026-07-26, docs/spec-traps-t5-interval.md §1.2 — `-65531` raises ERR 6, which
+; ⚠️ Interrupt-traps T5 needs the SAME conversion for `ON INTERVAL=n` (measured,
+; docs/spec-traps-t5-interval.md §1.2 — `-65531` raises ERR 6, which
 ; a raw mod-65536 reading would have accepted as a legal 5-frame period). This
 ; slice is therefore the first of two consumers, not a one-off.
 ;
@@ -46,7 +46,7 @@
 ; index — including both error checks: the explicit end-of-statement test that
 ; yields ERR 24, and str_eval_one's ERR 13 on a string operand.
 ;
-; ⚠️ ERR 24 IS RAISED AT THIS SITE ON PURPOSE (D-TIME-3). zerobas silently
+; ⚠️ ERR 24 IS RAISED AT THIS SITE ON PURPOSE. zerobas silently
 ; accepts a bare `A=` and `POKE 100,` today where the reference says "Missing
 ; operand" — a PRE-EXISTING divergence wider than `TIME`, which `TIME=` would
 ; otherwise inherit. Six bytes make `TIME=` correct where it stands; the general
@@ -67,7 +67,7 @@ ex_time_assign:
                 ; --- the store, guarded --------------------------------------
                 ; `ld (JIFFY),de` is TWO byte writes and the timer ISR ticks
                 ; between them, so an unguarded store can be torn by an interrupt
-                ; landing mid-word (D-TIME-2). The same idiom sound.asm already
+                ; landing mid-word. The same idiom sound.asm already
                 ; uses against play_service. BASIC always runs with interrupts
                 ; enabled, so the unconditional `ei` is safe.
                 di

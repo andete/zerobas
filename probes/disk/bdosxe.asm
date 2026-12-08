@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXE.COM -- D-DISKCONTRACT gap 2 (2026-11-17): a disk ERROR as an MSX-DOS program sees
+; BDOSXE.COM -- gap 2: a disk ERROR as an MSX-DOS program sees
 ; it through the BDOS. Every other exerciser runs on a writable disk; DSKIO's own error
 ; codes are compared by phydioerr-acceptance, but not what the BDOS does with them.
 ;
@@ -30,7 +30,7 @@ BDOS            equ     $0005
 DISKVE          equ     $F323
 
 start:
-                ; D-DISKVE (2026-11-17): what MSX-DOS left in DISKVE before we install ours --
+                ; what MSX-DOS left in DISKVE before we install ours --
                 ; the pointer, and the handler address it points to
                 ld      hl, (DISKVE)
                 ld      (dv0), hl
@@ -128,7 +128,7 @@ handler:
                 ld      a, c
                 cp      2
                 jr      nz, h_ret
-                ; D-DISKVE (2026-11-17): an Abort answer -- where does the BDOS go? $F325's
+                ; an Abort answer -- where does the BDOS go? $F325's
                 ; value before, then $F325 -> our landing cell (abcell holds abland; abcell's
                 ; own bytes, run as code, are `nop / dec b` into abland -- direct or indirect).
                 ; MEASURED: the CF-3300 never lands there -- Abort is a warm boot to

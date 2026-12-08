@@ -5,7 +5,7 @@
 ; 256-byte tape block into CAL_BUF).
 ;
 ; docs/spec-eviction-g5-space.md. Extracted verbatim from basic/cload.asm so
-; the SAME source once fed two homes. 🔴 SINCE D-CARVECAS (2026-09-27) IT FEEDS
+; the SAME source once fed two homes. SINCE THE CARVE IT FEEDS
 ; ONE: sub/casmatch.asm (sub-ROM page 1), whose casmatch_tenant and
 ; casget_tenant hold every caller -- cas_skip_data's csd_ascii arm, cal_getbyte's
 ; serve/read-ahead body (cal_serve) and cas_ascii_setup. basic/cload.asm no
@@ -44,13 +44,13 @@ cal_fill_lp:
                 ld      a,(CAL_CNT)
                 ld      e,a
                 ld      d,0
-                ld      hl,(CAS_BUFP)       ; D-CASFCB: the channel's buffer
+                ld      hl,(CAS_BUFP)       ; the channel's buffer
                 add     hl,de               ; HL = buffer + pos
                 ld      (hl),c
                 inc     a
                 ld      (CAL_CNT),a         ; pos++ (255 -> 0 ends the 256-byte block)
                 jr      nz,cal_fill_lp
-                ; 🔴 D-CAS4BLK: THE MOTOR STOPS AFTER EVERY BLOCK. It never did, so the
+                ; THE MOTOR STOPS AFTER EVERY BLOCK. It never did, so the
                 ; tape PLAYED ON while ascii_read_lines tokenised, and a block whose
                 ; lines took longer to tokenise than the next leader lasts let the
                 ; tape run past it -- the double buffer only moved that one block

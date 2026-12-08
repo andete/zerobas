@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMMID -- D-TRSPEC, docs/turbor/main/PCMPLY.md: CTRL+STOP pressed WHILE PCMPLY ($0186) plays (xpcmstop.asm holds the
+; XPCMMID -- docs/turbor/main/PCMPLY.md: CTRL+STOP pressed WHILE PCMPLY ($0186) plays (xpcmstop.asm holds the
 ; keys from before the call), on the two turbo R references (--row turbor: FS-A1GT vs FS-A1ST).
 ; R800 DRAM mode (CHGCPU $82), DI, the VDP interrupt off (R#1 bit 5); A = $83 (VRAM, rate code 3), HL = $4000, E = 0,
 ; BC = 64, D = 1: 65600 samples, about 16.7 s; cpusnap; KEYREADY := 1 -- the harness then presses CTRL+STOP (@matrix,

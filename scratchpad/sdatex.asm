@@ -1,4 +1,4 @@
-; sdatex.asm -- SDATE 1999-12-31, then back to the DOS prompt (D-DOSDATEBASIC).
+; sdatex.asm -- SDATE 1999-12-31, then back to the DOS prompt.
 BDOS    equ     $0005
         org     $0100
         ld      hl, 1999

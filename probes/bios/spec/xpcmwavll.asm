@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMWAVLL -- D-TRSPEC (2026-11-23, tr6): PCMREC with a known input, R800 DRAM mode -- small levels between marks
+; XPCMWAVLL -- tr6: PCMREC with a known input, R800 DRAM mode -- small levels between marks
 ; ($F0 1 ms, then $82 $86 $87 $88 $8F $90 $7A $79 $78 $71 $70, 2 ms each): does the threshold widen what compression
 ; counts as silence? Case 0 plain + threshold 1 (A $0B), 512 bytes; case 1 compression + threshold 1 (A $0F); 2
 ; compression + threshold 2 (A $17); 3 compression alone (A $07); 256 bytes each.

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSPR3 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), docs/msx2/sub/{CLRSPR,CALPAT,CALATR,GSPSIZ,GETPAT}.md: the cases
+; XSPR3 -- goldfish pass 1, docs/msx2/sub/{CLRSPR,CALPAT,CALATR,GSPSIZ,GETPAT}.md: the cases
 ; xspr2.asm left open -- the separating cases the review named. Per case (the table `cases`: op 0 CLRSPR 1 CALPAT
 ; 2 CALATR 3 GSPSIZ 4 GETPAT, A, SCRMOD, the sprite size, a variant): FORCLR := $0F, CHGMOD (main $005F); RG1SAV's
 ; bit 1 := the size, bit 0 cleared, in RAM; then R#1 := RG1SAV through port $99 (so the VDP AGREES with RG1SAV), and

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMWAVRD -- D-TRSPEC (2026-11-23, tr6): PCMREC with a known input, R800 DRAM mode -- silence, then once a second a
+; XPCMWAVRD -- tr6: PCMREC with a known input, R800 DRAM mode -- silence, then once a second a
 ; ramp DOWN from $80 by one unit per 2 ms: thresholds 1, 2, 3, 4, 8, 15, rate 3, 64 bytes each (is the threshold on
 ; the distance from $80 either way?).
 ; Frame and record: probes/bios/spec/xpcmwav.inc; the WAV: scratchpad/xpcmwav_mk.py's rampdn.

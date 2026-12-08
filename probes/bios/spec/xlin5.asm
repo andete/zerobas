@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLIN5 -- docs/bios/PINLIN.md round 5 (2026-11-21, D-EDITINS): insert mode in the line editor -- the push across row
+; XLIN5 -- docs/bios/PINLIN.md round 5: insert mode in the line editor -- the push across row
 ; ends, a full row getting a new row below, the bottom row, TAB, and which keys keep or end insert mode (seen in the
 ; character typed after them: pushed or overwritten). XLIN3's frame and record (probes/bios/spec/xlin3.asm), no key
 ; held; one addition: the case's FILL row (the table's byte 9, 0 none) gets 40 characters '0'-'9' x 4 through WRTVRM
@@ -12,8 +12,8 @@
 ;   - the key matrix through the debugger at KSET (@keyset: hardware input, as a person presses the keys): no key,
 ;     except MASK1 in ROW1 and MASK2 in ROW2 ($FF: none) -- CTRL+STOP is row 6 $02 + row 7 $10. PRESSED DURING THE WAIT:
 ;     H.TIMI ($FD9F) jumps to a RAM counter (TICK) that calls KSET on the 10th timer interrupt after the call began (run 1
-;     pressed them before the call: zerobas's editor waits for a key held at its start to be released -- D-STOPINPUT
-;     round 4 -- and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
+;     pressed them before the call: zerobas's editor waits for a key held at its start to be released (round 4)
+;     and never returned; the VG-8020 took it as a new press), and RELEASES them 25 interrupts later (run 2:
 ;     zerobas's editor returns only once CTRL+STOP is up again, and never did);
 ;   - interrupts on (the timer interrupt scans the keys), then the call: op 0 PINLIN ($00AE), 1 INLIN ($00B1),
 ;     2 QINLIN ($00B4).

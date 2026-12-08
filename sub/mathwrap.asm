@@ -1,13 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; =============================================================================
-; mathwrap.asm -- the math tenants' scratch, CALLEE-SAVED (D-WSZERO S14e)
+; mathwrap.asm -- the math tenants' scratch, CALLEE-SAVED
 ; =============================================================================
 ; The nine math tenants (SQR ATN EXP LOG ^ SIN COS TAN RND) keep 39 B of scratch
 ; -- SQRT_X / SQRT_Y / SQRT_K / SQRT_ITER / SQRT_POW10 and every alias of them
 ; (MATH_*, HORNER_G, RND_LE, RND_STATE) -- in MW_HOST, the head of the DEF FN
 ; shadow slots (basic/sysvars.inc). Those slots are live while an FN call runs
-; (its formals) and while PRINT USING renders (PU_NUM / PU_DIG, D-WSZERO S12), and
+; (its formals) and while PRINT USING renders (PU_NUM / PU_DIG), and
 ; a math function can be evaluated inside either. So every entry from the sub
 ; page-1 table goes through math_wrap: the host's 39 B are copied onto the Z80
 ; stack, the body runs, and they are copied back -- whatever was live there is
@@ -17,13 +17,13 @@
 ; WHY THE RESTORE ALWAYS RUNS: a page-1 tenant cannot raise (main page 1 is
 ; switched out); every math error is DEFERRED through FPERR (penderr_set), so each
 ; body returns -- none of sub/fp_*.asm raises or jumps to an error tail.
-; WHY THE SHADOW SET IS SAFE: the caller's DE / HL (^'s n and j, D-WSZERO S14e)
+; WHY THE SHADOW SET IS SAFE: the caller's DE / HL (^'s n and j)
 ; ride in it across the save copy, and C-BIOS's KEYINT pushes the shadow set
 ; (exx / ex af,af' / push x4) before anything else, so an IRQ cannot touch it.
-; INTERRUPTS ARE ON for the whole wrap (D-GCDI2, 2026-10-29): subrom_call enters
+; INTERRUPTS ARE ON for the whole wrap: subrom_call enters
 ; under DI, and a long `^` held it 165 ms -- frames, keys and TIME were lost (the
 ; program ladder's L1_loan; RND's loop did 583 shorter gaps in L1_dice). A first
-; `ei` (2026-10-28) was REVERTED: htimi_guard then SKIPPED PLAY on every frame
+; `ei` was REVERTED: htimi_guard then SKIPPED PLAY on every frame
 ; inside this page-1 tenant, and a tight SIN loop starved PLAY
 ; (play-trace-acceptance di_safety). htimi_guard now maps main's page 1 in and
 ; serves the frame. C-BIOS's KEYINT saves the shadow set this wrap borrows;
@@ -49,7 +49,7 @@ mw_tan:         ld      ix,fp_tan
                 jr      math_wrap
 mw_rnd:         ld      ix,fp_rnd
 math_wrap:
-                ei                          ; D-GCDI2: frames, keys and TIME keep
+                ei                          ; frames, keys and TIME keep
                                             ; going (htimi_guard serves PLAY + traps
                                             ; while this page-1 tenant owns page 1)
                 call    mw_body

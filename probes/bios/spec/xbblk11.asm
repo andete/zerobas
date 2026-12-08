@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK11 -- the BDOS's block functions through $F37D, round 11 (2026-11-22), answering review pass 9 (scratchpad/
+; XBBLK11 -- the BDOS's block functions through $F37D, round 11, answering review pass 9 (scratchpad/
 ; BBLK_review9.md): what WRZER leaves past its record in a NEWLY allocated cluster over a deleted file's bytes (the rest
 ; of the record's sector, and the cluster's other sector: zeros, the disk's, or the DOS's buffer?) -- shown by growing
 ; the size with WRBLK HL 0 (no write) and reading back; and FCLOSE after an RDBLK that answered A 1, with no write.

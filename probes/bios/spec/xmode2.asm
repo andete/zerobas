@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XMODE2 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), the separating cases for docs/msx2/sub/{CHGMOD,CHGMDP,SETPAG,
+; XMODE2 -- goldfish pass 1, the separating cases for docs/msx2/sub/{CHGMOD,CHGMDP,SETPAG,
 ; INITXT,INIT32,INIGRP,INIMLT,SETTXT,SETT32,SETGRP,SETMLT}.md and concepts/screen-modes.md. xmode.asm entered every
 ; case from SCREEN 0 (a main CHGMOD 0 first), with one garbage value ($A5) in every copy, interrupts off, the default
 ; colours and widths, and recorded neither the VDP before the call, nor VRAM, the palette, BC..IY, R#32-R#46 or the

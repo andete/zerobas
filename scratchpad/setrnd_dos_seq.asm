@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; SETRND.COM -- D-BDOSFCB residual (2): MSX-DOS's own SETRND ($24 through $0005) for
+; SETRND.COM -- MSX-DOS's own SETRND ($24 through $0005) for
 ; controlled FCB fields, the same ten rows as scratchpad/setrnd_probe.py's $F37D ones.
 ; Makes R.DAT (4 records of 128 B), closes, reopens, then per row: RS (+14..15), the
 ; previous RR (+33..36), EX (+12), CR (+32), +24, +13 as given, SETRND, and stores

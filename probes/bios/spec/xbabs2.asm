@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBABS2 -- WRABS ($30) through $F37D, round 2 (2026-11-22), answering review pass 1 (scratchpad/BABS_review1.md):
+; XBABS2 -- WRABS ($30) through $F37D, round 2, answering review pass 1 (scratchpad/BABS_review1.md):
 ; the written sectors read back through ANOTHER path -- PHYDIO ($0144, the BIOS's sector call, which goes to the
 ; medium: A 0 drive A, B the count, C $F9 the media, DE the sector, HL the DTA, carry clear = read) -- so a cache shared
 ; by WRABS and RDABS, or a sector mapping they share, cannot pass; the NEIGHBOURING sectors read too (untouched: the

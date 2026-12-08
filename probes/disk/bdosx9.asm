@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSX9.COM -- D-ENTRYTIERS step 2 (TODO.md): the BDOS functions the entry
+; BDOSX9.COM -- the entry tiers (TODO.md): the BDOS functions the entry
 ; table (tools/entry_table.py) found NOT MEASURED, non-interactive half:
 ; CURDRV $19, SELDSK $0E, ALLOC $1B, SNEXT $12 (after SFIRST $11), CONOUT $02,
 ; WRZER $28 (after FMAKE $16, then FCLOSE $10), AUXOUT $04, and the seven

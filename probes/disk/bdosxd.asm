@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXD.COM -- D-DOSDRVBX2 (2026-12-02): a SEQUENCE of BDOS calls through $0005, builder-patched, so the drive
+; BDOSXD.COM -- a SEQUENCE of BDOS calls through $0005, builder-patched, so the drive
 ; edges can be measured (SFIRST on B:, an FCB call on A:, then SNEXT; GETALLOC's own drive; a sequential read that
 ; does not mount). Up to 8 steps; each is (function, DE selector, DE value):
 ;   selector 0 = DE as given, 1 = fcbA, 2 = fcbB, 3 = the DTA buffer

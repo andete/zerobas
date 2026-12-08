@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCLK -- D-MSX2SPEC, docs/msx2/sub/REDCLK.md / WRTCLK.md: the sub-ROM's REDCLK ($01F5, C = 00MMAAAA -> A) and
+; XCLK -- docs/msx2/sub/REDCLK.md / WRTCLK.md: the sub-ROM's REDCLK ($01F5, C = 00MMAAAA -> A) and
 ; WRTCLK ($01F9, C, A) through EXTROM, on the MSX2 / MSX2+ references, against the clock IC read directly through
 ; its published ports ($B4 the register, $B5 the data).
 ; REDCLK: for every block 0-3 and register 0-15: MODE (register 13) := its bits 3-2 kept, the block bits := ANOTHER
@@ -13,7 +13,7 @@
 ; Interrupts off throughout. The capture (CAP = C001): +0 $A5 when finished; +1..: 64 REDCLK records of 6 bytes
 ; (C, A, F, MODE before the call, MODE after, the port's value) then 4 WRTCLK records of 8 bytes (C, the value
 ; before, the value written, read back, A after, F after, MODE after, read back after the restore).
-; Goldfish pass 1 (2026-11-23), appended after those (+417..): blocks 2 and 3 preset by port so every address
+; Goldfish pass 1, appended after those (+417..): blocks 2 and 3 preset by port so every address
 ; separates -- block 2 reg r := NOT block 0 reg r, block 3 reg r := NOT block 1 reg r (low nibble) -- then
 ; R2: 52 REDCLK records of 7 bytes, C = blocks 0-3 x registers 0-12, MODE preset to the block (C's block XOR 2) with
 ; TE / AE := register AND 3 (all four pairs on every block): C, A, F, MODE before, MODE after, the named block's

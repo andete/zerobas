@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXC.COM -- D-DISKCONTRACT gap 5 (2026-11-17): what the console functions put ON THE
+; BDOSXC.COM -- gap 5: what the console functions put ON THE
 ; SCREEN. strout-acceptance only checks that a text is present; BDOSX9 / BX2 compare
 ; CONOUT / DIRIO-out's registers, never their output.
 ;
@@ -90,7 +90,7 @@ text:
                 ; The GATED text: what each control code does to the SCREEN. A TAB is only
                 ; ever placed after CR LF or printable text: after FF / BS / BEL / an ESC
                 ; sequence on the same line our logical column ($F237) counts differently from
-                ; the CF-3300's -- filed TODO D-CONCOL (TIER 6) with the rows that measured it
+                ; the CF-3300's -- filed as a TODO (TIER 6) with the rows that measured it
                 ; (scratchpad/XC3_stock.out / XC3_ours.out).
                 db      12, 13, 10              ; clear the screen; CR LF resets the column
                 db      "AB", 9, "C", 13, 10    ; TAB

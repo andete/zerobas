@@ -1,9 +1,9 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLIN -- docs/bios/PINLIN.md round 1 (2026-11-17): the line-input calls PINLIN ($00AE), QINLIN ($00B4) and INLIN
+; XLIN -- docs/bios/PINLIN.md round 1: the line-input calls PINLIN ($00AE), QINLIN ($00B4) and INLIN
 ; ($00B1) on the VG-8020 against zerobas, fed by ONE typed burst (@type-ready: Tcl turns \r / \b into Enter / BS; typed once
-; INITXT has returned and the probe sets KEYREADY -- D-MSX1ON2: a fixed @type-at 4 fired before the NMS 8250 /
+; INITXT has returned and the probe sets KEYREADY -- a fixed @type-at 4 fired before the NMS 8250 /
 ; FS-A1WSX reached the program) that
 ; waits in the key buffer; six calls in a row consume it, each on its own screen row:
 ;   1 PINLIN at (1, 3), an empty row             "AB" Enter

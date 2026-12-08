@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBBOX2 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), docs/msx2/sub/{NVBXLN,NVBXFL,DOGRPH}.md: the cases xsubbox.asm
+; XSUBBOX2 -- goldfish pass 1, docs/msx2/sub/{NVBXLN,NVBXFL,DOGRPH}.md: the cases xsubbox.asm
 ; could not separate. The same per-case procedure and record as xsubbox.asm (the table `cases`: the entry, SCRMOD, BC,
 ; DE, GXPOS, GYPOS, GRPACX, GRPACY, LOGOPR, the window's preset; $F3F2 := $05, $F3F3 := $0A; the window Y 9-16 x 16
 ; bytes from X 8), plus: GRPACX / GRPACY preset to non-zero markers, and every OUT to $99 and to $9B during the call

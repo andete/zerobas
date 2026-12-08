@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLPT2 -- docs/bios/LPTSTT.md round 2 (2026-11-18): LPTSTT ($00A8) with NOTHING plugged into the printer port (no
+; XLPT2 -- docs/bios/LPTSTT.md round 2: LPTSTT ($00A8) with NOTHING plugged into the printer port (no
 ; @printer): the not-ready answer. LPTSTT twice: entry A / F $5A / $FF, then $A5 / $00; interrupts off; BC $1357,
 ; DE $9BDF, HL $2468, IX $4321, IY $8765 compared after. (No LPTOUT: it would wait for a printer that never comes.)
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xlpt2.asm --row nodisk (and disk)

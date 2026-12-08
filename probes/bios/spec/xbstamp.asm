@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBSTAMP -- D-MSX1ON2 (2026-12-02), the disk triage's file-stamp UNKNOWN (scratchpad/m1on2-triage-disk.md): after SDATE
+; XBSTAMP -- the disk triage's file-stamp UNKNOWN (scratchpad/m1on2-triage-disk.md): after SDATE
 ; 2025-06-15, xbfile2's FMAKE stamped its FCB 2025-04-15 on the three MSX2s (the VG-8020 06-15), while SDATE / GDATE keep
 ; June (xbsys4, R-BS-DATE4). Here, for every month 1..12: SDATE 2025-m-15, then FMAKE of a new file into a cleared FCB
 ; -- the record's FCB +20 / +21 is the date word FMAKE stamped. XBFILE2's frame and 52-byte record (probes/bios/spec/

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; WRZER.COM -- D-WRZER (TODO.md): what BDOS $28 WRZER does to the records an
+; WRZER.COM (TODO.md): what BDOS $28 WRZER does to the records an
 ; extension adds, against $22 WRRND doing the same write.
 ;
 ; For each of two fresh files -- Z.DAT written by WRZER, R.DAT by WRRND --

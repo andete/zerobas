@@ -1,4 +1,4 @@
-; sdatemem.asm -- D-DOSDATE design input. PHASE ($C000): 1 before SDATE, 3 in
+; sdatemem.asm -- design input for the BDOS date. PHASE ($C000): 1 before SDATE, 3 in
 ; the SDATE call, 4 after it, 5 done. The probe dumps $F330..$F345 at each phase
 ; change and logs the first page-1 PC while PHASE = 3.
 BDOS    equ     $0005

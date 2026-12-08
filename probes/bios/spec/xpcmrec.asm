@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMREC -- D-TRSPEC, docs/turbor/main/PCMREC.md: the turbo R main ROM's PCMREC ($0189) on the two turbo R references
+; XPCMREC -- docs/turbor/main/PCMREC.md: the turbo R main ROM's PCMREC ($0189) on the two turbo R references
 ; (--row turbor: FS-A1GT vs FS-A1ST), in openMSX with NOTHING plugged into the PCM's input (no microphone, no wave
 ; file): what a recording of that input writes, and what the call does around it.
 ; Set-up at INIT (Z80): VRAM $04000-$0403F := $5A (OUT $99 with R#14).

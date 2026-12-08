@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; cascut-body.inc -- cas_capture_cut / cas_name_cut (D-CASDOT, 2026-10-17), shared
+; cascut-body.inc -- cas_capture_cut / cas_name_cut shared
 ; by main (basic/main.asm, the end of the low region) and the sub-ROM BLOAD tenant
 ; (sub/bload.asm), like cascap-body.inc beside it: one source text, two copies.
 ;
@@ -16,7 +16,7 @@
 ;   CLOAD "AB.C" / CSAVE "PE.XY"  keep the dot: their name is raw, and they do
 ;   not come here.
 ; Harry Fox's loader asks for such a name: zerobas searched for the dotted one
-; and skipped every file to the tape's end (D-TAPELOAD class B2).
+; and skipped every file to the tape's end.
 ; Clean-room: our own code; the rule is the black-box readings above.
 
 ; --- cas_capture_cut: cas_capture_name, then the cut -------------------------
@@ -25,7 +25,7 @@ cas_capture_cut:
                 call    cas_capture_name
 
 ; --- cas_name_cut: blank CAS_WANT from its first '.' on ----------------------
-; CAS_WANT is FILNAM's six name bytes (TSV_NAME too, D-TSVOVL). A '.' first is
+; CAS_WANT is FILNAM's six name bytes (TSV_NAME too). A '.' first is
 ; ERR 56. Preserves HL; clobbers A, B.
 cas_name_cut:
                 ld      a,(CAS_WANT)

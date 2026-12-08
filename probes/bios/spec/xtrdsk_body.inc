@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK_BODY -- D-TRSPEC (2026-11-23, tr6): the frame of the xtrdsk* probes (the DSKRST interrupt state on the turbo
+; XTRDSK_BODY -- tr6: the frame of the xtrdsk* probes (the DSKRST interrupt state on the turbo
 ; R; xtrdskrst.asm's frame, widened). The program runs from H.STKE (the disk ROM's work area live), BDOS at $F37D.
 ; The including file defines `steps`, a list of 6-byte STEPS: OP, FLAGS, DE (word), HL (word).
 ;   OP < $80: a BDOS function (C = OP, DE, HL as given), entered DI unless FLAGS bit 0 (then EI); FLAGS bit 1:

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSK5 -- the disk region's BIOS call PHYDIO ($0144) round 5 (2026-11-22): XDSK1's frame and record, XDSK4's
+; XDSK5 -- the disk region's BIOS call PHYDIO ($0144) round 5: XDSK1's frame and record, XDSK4's
 ; buffer-apart-from-HL, new cases (54-67) answering review pass 3 (scratchpad/PHYDIO_review3.md): three DIFFERENT
 ; contents written first -- sector 9 from $A400 (P0, +0 $77), 8 from $A500 (P1, +0 $F7), 18 from $A480 (P2, +0 $B7) --
 ; so every later read names the image sector it reached: a write takes its data from HL (57); $F8 / $FA reach image 18
@@ -10,7 +10,7 @@
 ; track 210 (68, added in run 2: modulo 128 says past, a signed 8-bit compare says on the disk).
 ; XDSK1's header follows.
 ;
-; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1 (2026-11-19). A 16 KB "AB" cartridge whose INIT only
+; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1. A 16 KB "AB" cartridge whose INIT only
 ; hooks H.STKE (an RST 30h inter-slot call into this cartridge): a disk interface may sit in a later slot and be
 ; initialised after us, and H.STKE runs once every ROM has been. Then, on both rows (the NODISK row's H.PHYD is a
 ; bare RET), each case: the buffer's 1 KB filled with $E5 (or, for a write, a pattern), A (drive), F (bit 0 = the

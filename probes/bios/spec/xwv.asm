@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XWV -- D-MSX2SPEC, docs/msx2/sub/WRTVDP.md and VDPSTA.md: the sub-ROM's WRTVDP ($012D: C = the register, B = the
+; XWV -- docs/msx2/sub/WRTVDP.md and VDPSTA.md: the sub-ROM's WRTVDP ($012D: C = the register, B = the
 ; value) and VDPSTA ($0131: A = the status register, A out) through EXTROM, on the MSX2 / MSX2+ references.
 ; WRTVDP: per case (the table `wcases`: C -- registers 0-27 and 32-46; B := the register's own value XOR $0F, R#15
 ; its own value, R#46 $00 the STOP command -- see the code), with
@@ -14,7 +14,7 @@
 ;   +2: +0 C, +1 B, +2 the register after, +3 A, +4 F, +5 B, +6 C after, +7 the number of port $99 writes,
 ;   +8..+13 the first six, +14 the port $9B write count, +15 0, +16..+23 $F3DF-$F3E6, +24..+48 $FFE7-$FFFF (25);
 ; then from +2 + 48 x 43 the ten VDPSTA records of 4 bytes: A after, F after, S#n before (debugger), n.
-; Added 2026-11-23 (goldfish pass 1), after the above, which is unchanged:
+; Added in goldfish pass 1, after the above, which is unchanged:
 ; PHASE 3 (from CAP + $0840, table `w3cases`: C, flags, B, P; 38-byte records): WRTVDP once per C 0-46 (C 28-31
 ;   included) plus C 0 variants, each with a WHOLE-WORK-AREA diff: $F380-$FFFE is copied to RAM before the call and
 ;   compared after it. flags bit 0: B as given (else the old rule: own value XOR $0F, R#15 own, R#46 $00); bit 1:

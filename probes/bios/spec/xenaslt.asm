@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XENASLT -- docs/bios/ENASLT.md round 4 (2026-11-18): ENASLT ($0024) -- A = a slot ID, H = an address in the page --
+; XENASLT -- docs/bios/ENASLT.md round 4: ENASLT ($0024) -- A = a slot ID, H = an address in the page --
 ; switches pages 1 and 2 to the machine's RAM slot and to the probe's own cartridge. The probe runs from RAM ($EA00,
 ; page 3). It first writes marker bytes into the RAM slot by hand: $4000 / $4001 := $5A / $A5, $8002 / $8003 :=
 ; $C6 / $6C. Per case it restores the boot state by hand (the slot register, slot 3's secondary register when expanded,

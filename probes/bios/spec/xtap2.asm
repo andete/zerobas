@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTAP2 -- the tape region's BIOS calls round 2 without a tape (2026-11-19): STMOTR with port C $A0 / $E0 / $F0, A $7F /
+; XTAP2 -- the tape region's BIOS calls round 2 without a tape: STMOTR with port C $A0 / $E0 / $F0, A $7F /
 ; $FE / $81, and stop / toggle with F $FF and interrupts on; TAPIOF and TAPOOF with port C $E0 / $A0 (motor running,
 ; bits 5 / 7 set), $50 / $70 (motor already stopped) and A $3C.
 ; Each step: port C ($AA) preset as listed (bit 4 the motor relay, 0 = running), BC $1357, DE $9BDF, HL $2468, A and F

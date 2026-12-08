@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK2A -- D-TRSPEC (2026-11-23, tr6): DSKRST's interrupt state on the turbo R, one variation.
+; XTRDSK2A -- tr6: DSKRST's interrupt state on the turbo R, one variation.
 ; xbsys2.asm's 17 cases verbatim (SDATE / GDATE / STIME / ALLOC / SELDSK 1 / CURDRV / DSKRST / CURDRV /
 ; LOGIN, IX $1111 / IY $2222 at entry), in this frame (other code between the calls): does the A1GT's DI after
 ; DSKRST reproduce?

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XOUTDLP -- docs/bios/OUTDLP.md round 2 (2026-11-18): OUTDLP ($014D), the printer output with the BASIC conversions,
+; XOUTDLP -- docs/bios/OUTDLP.md round 2: OUTDLP ($014D), the printer output with the BASIC conversions,
 ; with openMSX's printer logger plugged in (@printer). One sequence of bytes, sent twice: pass 0 with NTMSXP ($F417)
 ; := 0 (an MSX printer), pass 1 with NTMSXP := $FF (not one); LPTPOS ($F415) := 0 before each pass. The sequence:
 ;   41 42 09 43 0D 0A 09 44 45 46 47 48 49 4A 09 78 01 41 85 FF 20 0D 0A

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; p1vec.asm -- D-TPAP1: what an MSX-DOS program sees in PAGE 1, and whether the
+; p1vec.asm -- what an MSX-DOS program sees in PAGE 1, and whether the
 ; page-0 inter-slot entries still work from the TPA. Our own program; each step
 ; writes its number to $C000 BEFORE it runs, so a crash names the step, and its
 ; answer to $C001+ (9 = all done). The probe reads $C000.. back from RAM.
@@ -66,7 +66,7 @@ RAMAD1  equ     $F342
         ld      ($C009), a
         ld      a, 8
         ld      ($C000), a
-        ld      c, $0C              ; CPMVER through $F37D, not $0005 (D-TPAPTAIL)
+        ld      c, $0C              ; CPMVER through $F37D, not $0005
         call    $F37D
         ld      ($C00A), a
         ld      a, l

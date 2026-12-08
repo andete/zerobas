@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XFNK3 -- docs/bios/INIFNK.md round 2 (2026-11-17), after its first review (run 2: the work area compared BEFORE the
+; XFNK3 -- docs/bios/INIFNK.md round 2, after its first review (run 2: the work area compared BEFORE the
 ; row-24 VRAM reads, whose RDVRM let an interrupt run on the reference -- the confirming pass's finding): INIFNK ($003E) with SEVERAL inputs and
 ; everything else read. Three cases:
 ;   1 FNKSTR all $00                                          CNSDFG 0    A / F $A5 / $00
@@ -128,7 +128,7 @@ c_fk:
                 push    af
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 push    af
                 di
                 ; the record: FNKSTR

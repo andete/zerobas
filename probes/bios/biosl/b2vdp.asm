@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B2VDP -- D-BIOSLADDER rung B2 (TODO.md): the VDP as a ROM program drives it
+; B2VDP -- rung B2 (TODO.md): the VDP as a ROM program drives it
 ; through the main BIOS. A 16 KB "AB" cartridge; INIT runs it.
 ;   1. CHGMOD 1 (SCREEN 1): RG0SAV..RG7SAV (CAP+0) and T32NAM..T32PAT (CAP+8);
 ;   2. FILVRM 32 x '.' at the name table, LDIRVM a word into it, RDVRM / WRTVRM /

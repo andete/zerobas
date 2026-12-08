@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBSET -- D-MSX2SPEC, docs/msx2/sub/SETSCR.md: the sub-ROM's SETSCR ($0189) through EXTROM, on the MSX2 / MSX2+
+; XSUBSET -- docs/msx2/sub/SETSCR.md: the sub-ROM's SETSCR ($0189) through EXTROM, on the MSX2 / MSX2+
 ; references; the apparatus of xsubscr.asm (SDFSCR), with a 640-byte record. Run with agent_wt.py --fresh.
 ; Per case (the table `cases`): the clock chip's block 2 / block 3 written through WRTCLK (sub-ROM $01F9) from `sets` /
 ; `sets3`; the screen garbled as in xsubscr.asm (previous mode, LINL40 37 / LINL32 29, colours $3A / $C5 / $F9, CNSDFG

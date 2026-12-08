@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDENT1 -- the disk ROM's published entries GETDPB ($4016), DSKCHG ($4013) and MTOFF ($401F), round 1 (2026-11-22).
+; XDENT1 -- the disk ROM's published entries GETDPB ($4016), DSKCHG ($4013) and MTOFF ($401F), round 1.
 ; XDSK1's frame (below): a 16 KB "AB" cartridge whose INIT hooks H.STKE, so the cases run once every ROM (the disk
 ; interface's too) is initialised. Each case calls the entry in the disk interface's slot -- DRVTBL's first slot byte
 ; ($FB22, the published work area) -- through CALSLT ($001C, IY high = the slot, IX = the entry), with A (drive 0), F 0,

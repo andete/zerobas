@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBBOX -- D-MSX2SPEC, docs/msx2/sub/{NVBXLN,NVBXFL,DOGRPH}.md: the sub-ROM's box ($00C9 NVBXLN), filled box ($00CD
+; XSUBBOX -- docs/msx2/sub/{NVBXLN,NVBXFL,DOGRPH}.md: the sub-ROM's box ($00C9 NVBXLN), filled box ($00CD
 ; NVBXFL) and line ($0085 DOGRPH) through EXTROM, on the MSX2 / MSX2+ references. Per case (the table `cases`: the
 ; entry, SCRMOD, BC, DE, GXPOS, GYPOS, GRPACX, GRPACY, LOGOPR, the window's preset byte): CHGMOD (main $005F),
 ; interrupts off; the window -- 8 lines (Y 9-16) x 16 bytes from X 8 (SCREEN 8: one byte a pixel; SCREEN 5: from X 8

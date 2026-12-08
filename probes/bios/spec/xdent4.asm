@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDENT4 -- DSKCHG ($4013) round 4 (2026-11-22), answering review pass 2 (scratchpad/DENT_review2.md): C unlike the
+; XDENT4 -- DSKCHG ($4013) round 4, answering review pass 2 (scratchpad/DENT_review2.md): C unlike the
 ; disk inside the B 1 window (step 1) and at a LATER read (step 2: is B $FF only a first-call answer); MTOFF at a count
 ; of 96 (does it restart the count: step 4); 304 interrupts (an 8-bit count would wrap to 48: step 5). XDENT1's frame
 ; and 30-byte record (probes/bios/spec/xdent1.asm), XDENT2's WAIT step (entry $0001: B x 8 timer interrupts).

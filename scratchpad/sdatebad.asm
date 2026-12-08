@@ -1,4 +1,4 @@
-; sdatebad.asm -- D-DOSDATE: what does SDATE return, and store, for each date?
+; sdatebad.asm -- what does SDATE return, and store, for each date?
 ; For every row of `cases` (year word, month, day): SDATE, then record A and
 ; the day count at $F33B..$F33C into RESULT + 3 x i. PHASE ($C000) = 2 when done.
 BDOS    equ     $0005

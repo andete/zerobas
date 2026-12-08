@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSPR -- docs/bios/CALPAT.md, CALATR.md, GSPSIZ.md round 3 (2026-11-18; round 1 was cases 0-33, round 2 34-49): the sprite table calls. Per case (the table
+; XSPR -- docs/bios/CALPAT.md, CALATR.md, GSPSIZ.md round 3 (round 1 was cases 0-33, round 2 34-49): the sprite table calls. Per case (the table
 ; `cases` at the end: op, A, F, interrupts, RG1SAV, PATBAS, ATRBAS) the probe sets RG1SAV ($F3E0), PATBAS ($F926) and
 ; ATRBAS ($F928) by hand, then BC $1357, DE $9BDF, HL $2468, IX $4321, IY $8765 (all XOR $FF in odd cases), the
 ; case's A, F and interrupt state, and calls (cases 34-49 pair entry F with the other register set, and take
@@ -159,7 +159,7 @@ s2:
                 ld      (raf), hl
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 di
                 push    af
                 pop     hl

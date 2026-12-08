@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XRDRES -- D-MSX2SPEC, docs/msx2/main/RDRES.md / WRRES.md: the MSX2+ entries RDRES ($017A) and WRRES ($017D) on the
+; XRDRES -- docs/msx2/main/RDRES.md / WRRES.md: the MSX2+ entries RDRES ($017A) and WRRES ($017D) on the
 ; FS-A1WSX. RUN ON THE MSX2+ ROW ONLY: on an MSX2 these addresses are not entries and what they run is unknown.
 ; Per case (table `cases`): OUT ($F4), preset by hand and IN $F4 back; every register from the entry table (A, F per
 ; case; IX / IY / alternates too); DI or EI; CALL the entry; the register dump; IN $F4 by hand after.
 ; The capture (CAP = C001): +0 case count, +1 $5A; records of 32 bytes from +16: +0 case, +1 kind (0 RDRES, 1 WRRES),
 ; +2 preset, +3 IN $F4 before the call, +4..+29 the dump (as xextrom.asm: [($FFFF) cpl, $A8], IFF 2nd, IFF 1st, HL',
 ; DE', BC', AF', IY, IX, HL, DE, BC, AF), +30 IN $F4 after, +31 $5A.
-; Cases 15-20 (goldfish pass 1, 2026-11-23): WRRES with the port preset to the OTHER bit-7 reading than the one the
+; Cases 15-20 (goldfish pass 1): WRRES with the port preset to the OTHER bit-7 reading than the one the
 ; call should leave (cases 5-11 and 13 all ended where they started), and kind 2 = WRRES then RDRES back to back (one
 ; trampoline, `call WRRES / jp RDRES`; A from the table goes to WRRES, the dump is RDRES's).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xrdres.asm --row msx2p

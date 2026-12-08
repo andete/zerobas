@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XEXTROM -- D-MSX2SPEC, docs/msx2/main/EXTROM.md and SUBROM.md: the main ROM's EXTROM ($015F) and SUBROM ($015C) on
+; XEXTROM -- docs/msx2/main/EXTROM.md and SUBROM.md: the main ROM's EXTROM ($015F) and SUBROM ($015C) on
 ; the MSX2 / MSX2+ references, with a RAM stub standing in for a sub-ROM routine.
 ; Setup: the RAM slot is the slot of page 3 (port $A8 bits 7-6, the secondary from ($FFFF) when EXPTBL says expanded);
 ; its page 0 gets (WRSLT, $0014) the stub at $2000 and at $3ABC, and at $0038 a guard handler that counts interrupts

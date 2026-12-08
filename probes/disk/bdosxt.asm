@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXT.COM -- D-DISKCONTRACT gap 11 (2026-11-17): SDATE ($2B) and STIME ($2D) with VALID
+; BDOSXT.COM -- gap 11: SDATE ($2B) and STIME ($2D) with VALID
 ; and INVALID input, each followed by GDATE ($2A) and GTIME ($2C). BX2 calls STIME / GTIME
 ; with one valid value; nothing compared an out-of-range one (A = $FF?) or whether the clock
 ; keeps what was set.

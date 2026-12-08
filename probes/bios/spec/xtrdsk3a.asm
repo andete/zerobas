@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK3A -- D-TRSPEC (2026-11-23, tr6): DSKRST's interrupt state on the turbo R, one variation.
+; XTRDSK3A -- tr6: DSKRST's interrupt state on the turbo R, one variation.
 ; A coarse sweep of DSKRST's timing: ALLOC E 0 / E 1 (as xbsys2), then 16 groups k = 0..15 of SELDSK 1, a DI
 ; delay of 1 + 150k x 26 T-states (~1/16 frame apart), DSKRST (entered DI, IX / IY as xbsys2), and a 4096-read
 ; LD A,I trace under the state DSKRST left (OP $F2).

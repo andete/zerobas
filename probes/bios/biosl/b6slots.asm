@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; B6SLOTS -- D-BIOSLADDER rung B6 (TODO.md): the inter-slot entries a ROM uses to
+; B6SLOTS -- BIOS ladder rung B6 (TODO.md): the inter-slot entries a ROM uses to
 ; find RAM for page 2 and to read its own slot. A 16 KB "AB" cartridge; INIT runs it.
 ; The machines' slot MAPS differ (hardware, not BIOS), so the rung records what a
 ; program can rely on -- outcomes and published register contracts -- never a raw

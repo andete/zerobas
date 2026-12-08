@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBSCAN2 -- D-MSX2SPEC goldfish pass 1 (2026-11-23), docs/msx2/sub/SCANR.md / SCANL.md: the cases xsubscan.asm
+; XSUBSCAN2 -- goldfish pass 1, docs/msx2/sub/SCANR.md / SCANL.md: the cases xsubscan.asm
 ; could not separate -- SCANR's B gate at a DE that does not return at once, the border skip (DE counted down), DE
 ; $7FFF / $8000 / 2, a non-border non-zero pixel inside the run, a run of a non-zero colour, SCANL's CSAVEA / CSAVEM
 ; against non-zero markers, and the commands each call issues (every OUT to $99 and $9B logged, @portlog).

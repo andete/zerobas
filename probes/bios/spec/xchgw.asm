@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHGW -- docs/bios/CHGET.md (2026-11-17): CHGET ($009F) WAITING on an empty key buffer, on the VG-8020 against
+; XCHGW -- docs/bios/CHGET.md: CHGET ($009F) WAITING on an empty key buffer, on the VG-8020 against
 ; zerobas. XCHG found zerobas's CHGET returning with interrupts disabled when entered so; does it then wait with them
 ; disabled -- so the key scan never runs and it never returns?
 ;   case 1: interrupts ON, KILBUF, CSRSW 1, cursor at (7, 5) on $5A garbage; 'Q' typed (@keys, at KEYREADY).
@@ -97,7 +97,7 @@ record:
                 push    af
                 ld      a, i                    ; P/V := IFF2
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 push    af
                 di
                 pop     bc                      ; c = LD A,I's flags

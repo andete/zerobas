@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTAP3 -- the tape region's BIOS calls round 3 without a tape (2026-11-19): STMOTR with A $80 / $FE / $81 from a running
+; XTAP3 -- the tape region's BIOS calls round 3 without a tape: STMOTR with A $80 / $FE / $81 from a running
 ; motor (toggle or start?), A $02 / $03 / $28 from a stopped one, port C's low nibble set ($5A, $4A, $45); TAPOON with
 ; interrupts off, the motor already running (port C $40, $45), A $00 (short leader) and $FF, each followed by TAPOOF.
 ; Each step: port C ($AA) preset as listed (bit 4 the motor relay, 0 = running), BC $1357, DE $9BDF (TAPOON $1234 /

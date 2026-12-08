@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBDLN3 -- D-MSX2SPEC, docs/msx2/sub/DELLNO.md and INSLNO.md, round 3: xsubdln2.asm's code, a case table of
+; XSUBDLN3 -- docs/msx2/sub/DELLNO.md and INSLNO.md, round 3: xsubdln2.asm's code, a case table of
 ; rows at and past the last one (a separate probe, so a case that never returns cannot lose rounds 1-2).
 ; Round 2's notes (round 1: xsubdln.asm, the same code):
 ; the sub-ROM entries $0121 (DELLNO) and $0125 (INSLNO) through EXTROM. Added: $FBCA := the case's value and $FBCB :=

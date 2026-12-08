@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBKYK4 -- D-MSX2SPEC, docs/msx2/sub/KYKLOK.md, round 4 (goldfish pass 1): xsubkyk3.asm's code with BC, DE and HL
+; XSUBKYK4 -- docs/msx2/sub/KYKLOK.md, round 4 (goldfish pass 1): xsubkyk3.asm's code with BC, DE and HL
 ; taken from the case table (rounds 1-3 always entered with BC $B1C1, DE $D1E1, HL $4171), and new cases:
 ; (a) the plain toggle with other BC / DE / HL, from KANAST 0 and from $FF -- are BC / DE / HL inputs, and are C / DE
 ; kept for any value; (b) KANAST $7F, $BF, $DF, $EF, $F7, $FB, $FD (MODE bit 0 clear) -- the toggle's test is

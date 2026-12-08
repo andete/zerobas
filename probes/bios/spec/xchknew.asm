@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHKNEW -- D-MSX2SPEC, docs/msx2/main/CHKNEW.md: the main ROM's CHKNEW ($0165), unpublished, on the MSX2 / MSX2+
+; XCHKNEW -- docs/msx2/main/CHKNEW.md: the main ROM's CHKNEW ($0165), unpublished, on the MSX2 / MSX2+
 ; references. Per case (table `cases`): LINL40 := the width, CHGMOD ($005F) to the mode (or none), DI; then the
 ; overrides: SCRMOD ($FCAF) := a value, and / or RG0SAV / RG1SAV ($F3DF / $F3E0) := the values CHGMOD left in SCREEN 5
 ; (or in SCREEN 1) -- saved at INIT -- only the save cells, the VDP itself keeps the mode CHGMOD set; every register
@@ -10,7 +10,7 @@
 ; records of 32 bytes from +16: +0 case, +1 SCRMOD at the call, +2 RG0SAV, +3 RG1SAV at the call, +4..+29 the dump (as
 ; xextrom.asm: [($FFFF) cpl, $A8], IFF 2nd, IFF 1st, HL', DE', BC', AF', IY, IX, HL, DE, BC, AF), +30 SCRMOD after,
 ; +31 $5A.
-; Cases 33-36 (goldfish pass 1, 2026-11-23): SCRMOD $FF (the table's "no override" value, so set by a flag) and the
+; Cases 33-36 (goldfish pass 1): SCRMOD $FF (the table's "no override" value, so set by a flag) and the
 ; entry A varied ($00, $05, $FF).
 ; Run: python3 -u probes/bios/biosl_run.py probes/bios/spec/xchknew.asm --row msx2all
 ;

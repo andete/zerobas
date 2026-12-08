@@ -1,12 +1,12 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSK2 -- the disk region's BIOS call PHYDIO ($0144) round 2 (2026-11-20): XDSK1's frame and record, new cases
-; (11-19) that separate round 1's candidate rules -- C out a constant or derived, DE out = the entry AF, the
+; XDSK2 -- the disk region's BIOS call PHYDIO ($0144) round 2: XDSK1's frame and record, new cases
+; that separate round 1's candidate rules -- C out a constant or derived, DE out = the entry AF, the
 ; interrupt state after a success and an error entered with EI, B out on a partial read and a far sector, a
 ; write beyond the disk. XDSK1's header follows.
 ;
-; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1 (2026-11-19). A 16 KB "AB" cartridge whose INIT only
+; XDSK1 -- the disk region's BIOS call PHYDIO ($0144) round 1. A 16 KB "AB" cartridge whose INIT only
 ; hooks H.STKE (an RST 30h inter-slot call into this cartridge): a disk interface may sit in a later slot and be
 ; initialised after us, and H.STKE runs once every ROM has been. Then, on both rows (the NODISK row's H.PHYD is a
 ; bare RET), each case: the buffer's 1 KB filled with $E5 (or, for a write, a pattern), A (drive), F (bit 0 = the

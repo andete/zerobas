@@ -1,4 +1,4 @@
-; D-TPAPTAIL (a): an MSX-DOS program calls $F37D (C = $0C CPMVER) instead of $0005.
+; (a): an MSX-DOS program calls $F37D (C = $0C CPMVER) instead of $0005.
 ; $C000 = the step started (2 = done); $C001/$C002 = L, H; $C003 = A.
         org     $0100
         ld      a, 1

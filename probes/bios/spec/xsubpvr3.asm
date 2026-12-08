@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPVR3 -- D-MSX2SPEC, docs/msx2/sub/PUTVRM.md, round 3 (goldfish pass 1): xsubpvr2.asm's code, new cases, and the
+; XSUBPVR3 -- docs/msx2/sub/PUTVRM.md, round 3 (goldfish pass 1): xsubpvr2.asm's code, new cases, and the
 ; state the address could come from recorded just before the call (round 2 recorded none of it; its edge cases 4-7
 ; ran with the NAMBAS CHGMOD copied from the TXTNAM case 3 left). New cases: (a) how W is chosen -- SCREEN 0 in the
 ; 80-column mode with LINLEN 40, SCREEN 0 in the 40-column mode with LINLEN 60; (b) the edges of H / L with NAMBAS set

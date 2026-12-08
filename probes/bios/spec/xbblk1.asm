@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK1 -- the BDOS's block functions through $F37D, round 1 (2026-11-22): WRBLK ($26), RDBLK ($27), WRZER ($28),
+; XBBLK1 -- the BDOS's block functions through $F37D, round 1: WRBLK ($26), RDBLK ($27), WRZER ($28),
 ; RDABS ($2F), with FMAKE / FCLOSE / FOPEN / FSIZE around them, on the empty 720 KB disk (the generated image -- its
 ; boot sector is our own tool's, not ROM). XBREC2's frame, modes and DTA fill (byte i = $40 + the case + i:
 ; probes/bios/spec/xbrec2.asm), with mode 7 (poke the listed FCB bytes, then HL from the table) and a 54-byte

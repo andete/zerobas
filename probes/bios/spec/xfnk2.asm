@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XFNK2 -- docs/bios/INIFNK.md round 1 (2026-11-17): INIFNK ($003E) from GARBAGE. XFNK (xfnk.asm) called INIFNK on
+; XFNK2 -- docs/bios/INIFNK.md round 1: INIFNK ($003E) from GARBAGE. XFNK (xfnk.asm) called INIFNK on
 ; the VG-8020's boot-time FNKSTR, which already held the defaults, so "INIFNK writes them" could not be told from
 ; "INIFNK does nothing". Here FNKSTR ($F87F, 160 B) is filled with $5A first, and the bytes either side of it with
 ; $A5 (does INIFNK write outside FNKSTR?); A / F := $5A / $FF on entry.

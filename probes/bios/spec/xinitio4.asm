@@ -1,13 +1,13 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO4 -- docs/bios/INITIO.md round 4 (2026-11-18), after the third review: XINITIO3, plus
+; XINITIO4 -- docs/bios/INITIO.md round 4, after the third review: XINITIO3, plus
 ;   - PLAY's parse cells $FB35-$FB3E (VOICEN, MCLPTR, QUEUEN ...) seeded with garbage when the case says so;
 ;   - the I register set per case before the call and read back after it (+223 below; the sentinel moves to +224);
 ;   - a clean read window: the VDP status is read just before the call (no interrupt pending), and the first
 ;     instruction after the return is `di`, so no interrupt runs between INITIO and the reads (R15, port $AA).
 ; XINITIO3's notes follow.
-; XINITIO3 -- docs/bios/INITIO.md round 3 (2026-11-18), after the confirming review: XINITIO2's record, with each
+; XINITIO3 -- docs/bios/INITIO.md round 3, after the confirming review: XINITIO2's record, with each
 ; seed set independently -- the queue descriptors / QUEBAK, the voice control blocks, and MUSICF / PLYCNT written with
 ; chosen values (MUSICF 0 with garbage elsewhere, so the blocks' rewrite is seen with interrupts ON too) -- and port
 ; $AA's whole byte written (its keyboard-row nibble too, with interrupts off). Case 1 is the first call after boot,

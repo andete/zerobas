@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO -- docs/bios/INITIO.md round 1 (2026-11-18): INITIO ($003B) from desynced states. Per case: the PSG's 16
+; XINITIO -- docs/bios/INITIO.md round 1: INITIO ($003B) from desynced states. Per case: the PSG's 16
 ; registers set to a pattern (R7's top two bits included), port $AA's high nibble set, entry F and the interrupt state
 ; chosen independently, every register garbage; then INITIO. Read back: the registers (AF BC DE HL IX IY), IFF2,
 ; all 16 PSG registers through the PSG's own ports ($A0 latch, $A2 read), port $AA, and the whole work area
@@ -115,7 +115,7 @@ g_done:
                 push    de
                 ld      a, 30                   ; SCNCNT: no key scan inside the window, on any machine -- the
                 ld      ($F3F6), a              ; scan writes TRGFLG and PSG R15, and where it lands is timing
-                ld      a, (cei)                ; (D-TRGFLGISR: zerobas's landed INSIDE INITIO, the references'
+                ld      a, (cei)                ; (zerobas's landed INSIDE INITIO, the references'
                 or      a                       ; after it). SCNCNT is an interrupt cell the compare skips.
                 jr      z, c_di
                 ei
@@ -135,7 +135,7 @@ c_di:
                 push    af
                 ld      a, i
                 jp      pe, $+5                 ; off? read again: an interrupt accepted DURING `ld a,i` reads
-                ld      a, i                    ; P/V 0 (the NMOS erratum, D-IFFREAD1)
+                ld      a, i                    ; P/V 0 (the NMOS erratum)
                 push    af
                 di
                 pop     bc                      ; C = LD A,I's flags

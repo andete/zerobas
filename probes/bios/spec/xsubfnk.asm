@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBFNK -- D-MSX2SPEC, docs/msx2/sub/DSPFNK.md: the sub-ROM's DSPFNK ($011D) through EXTROM, on the MSX2 / MSX2+
+; XSUBFNK -- docs/msx2/sub/DSPFNK.md: the sub-ROM's DSPFNK ($011D) through EXTROM, on the MSX2 / MSX2+
 ; references. FNKSTR ($F87F, 10 x 16) := key k's string = 15 x ('A' + k) -- so the screen says which keys and how many
 ; characters. Per case (the table `cases`: SCRMOD, LINL40 / LINL32, the VRAM address read back, its length): CHGMOD
 ; (main $005F) with the width set first, CNSDFG ($F3DE) := 0, CRTCNT 24, interrupts off, the call, then CNSDFG, A / F /
 ; IFF and the VRAM span (the key row of the text modes; SCREEN 5's line 204, in case it draws on the bitmap).
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case a 112-byte record from +2:
 ;   +0 the case, +1 A, +2 F, +3 IFF, +4 CNSDFG after, +5..+15 0, +16..+111 the span (up to 96 bytes).
-; Goldfish pass 1 (2026-11-23): cases 4-19 appended (0-3 unchanged). The case table now gives each case SCRMOD,
+; Goldfish pass 1: cases 4-19 appended (0-3 unchanged). The case table now gives each case SCRMOD,
 ; LINL40, LINL32, a LINLEN written after CHGMOD (0 = none), CRTCNT, CNSDFG on entry, the FNKSTR set (0: key k =
 ; 15 x ('A' + k); 1: 3 x ('A' + k); 2: 'A' + k then "123456789abcdef", 16 bytes, no 0), flags (bit 0: ALL 128 KB
 ; of VRAM := an address-dependent pattern before the call and compared after it; bit 1: entered with EI), the span.
@@ -372,7 +372,7 @@ cases:
                 db      5, 40, 40, 0, 24, 0, 0, 0
                 dw      $6600
                 db      96      ; 3 SCREEN 5, line 204
-                ; goldfish pass 1 (2026-11-23)
+                ; goldfish pass 1
                 db      0, 40, 32, 0, 24, 0, 1, 1
                 dw      $0398
                 db      40      ; 4 SCREEN 0 width 40, 3-character strings, VRAM diffed

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBBLT -- D-MSX2SPEC, docs/msx2/sub/{BLTVV,BLTVM,BLTMV}.md and concepts/block-transfer.md: the sub-ROM's block
+; XSUBBLT -- docs/msx2/sub/{BLTVV,BLTVM,BLTMV}.md and concepts/block-transfer.md: the sub-ROM's block
 ; transfers within VRAM ($0191 BLTVV), RAM to VRAM ($0195 BLTVM) and VRAM to RAM ($0199 BLTMV), through EXTROM with HL
 ; = $F562 and the parameter block there, on the MSX2 / MSX2+ references. Per case (the table `cases`: the entry,
 ; SCRMOD, the 15-byte block -- SX SY DX DY NX NY (words), CDUMMY ARG LOGOP --, the destination window's preset byte,
@@ -11,7 +11,7 @@
 ; waited for; then A / F / IFF, the block after, and the window (or $D200-$D22B).
 ; The capture (CAP = C001): +0 $A5 when finished, +1 the case count; per case a 128-byte record from +2:
 ;   +0 the case, +1 A, +2 F, +3 IFF, +4..+18 the block after, +19..+31 0, +32..+127 the window (6 x 16) or the RAM.
-; Goldfish pass 1 (2026-11-23): cases 6-13 appended (0-5 unchanged). Every case now also records +19 = S#2 as the
+; Goldfish pass 1: cases 6-13 appended (0-5 unchanged). Every case now also records +19 = S#2 as the
 ; debugger reads it right after the call returns (before the probe's own wait: bit 0 = CE; a port read there made the
 ; next BLTMV write garbage on the references, so the debugger reads it), and $D200-$D25F is preset $EE (was
 ; -$D22B). The case's last byte is now flags: bit 0 the destination is RAM, bit 1 the call goes through SUBROM
@@ -347,7 +347,7 @@ cases:
                 db      5, $09, $00, $08, $00, $28, $00, $08, $00, $04, $00, $04, $00, $00, $00, $00, $00
                 dw      36
                 db      7, 0   ; 5 BLTVV SCREEN 5 SX 9
-                ; goldfish pass 1 (2026-11-23)
+                ; goldfish pass 1
                 dw      $0191
                 db      5, $09, $00, $08, $00, $29, $00, $08, $00, $05, $00, $04, $00, $00, $00, $00, $BC
                 dw      32

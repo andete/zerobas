@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHRGTR2 -- docs/bios/CHRGTR.md round 5 (2026-11-18), after the first review: what a caller sees when it goes on
+; XCHRGTR2 -- docs/bios/CHRGTR.md round 5, after the first review: what a caller sees when it goes on
 ; calling CHRGTR after a numeric-constant token, as a caller walking a text does (the call after a token returns
 ; HL = $46E6, not a text pointer). Per case: the text at BUF is "X t 31 32 33 34 35 36 37 38 39 3A 00" (t = the token),
 ; HL = BUF, then CHRGTR three times, each from the HL the one before returned. Cells $F666-$F671 seeded as XCHRGTR's

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBSC2 -- D-MSX2SPEC, docs/msx2/sub/SDFSCR.md, goldfish pass 1 (2026-11-23): the apparatus of xsubscr.asm (read
+; XSUBSC2 -- docs/msx2/sub/SDFSCR.md, goldfish pass 1: the apparatus of xsubscr.asm (read
 ; its header for the per-case set-up and the record's first 384 bytes) with a 1024-byte record and three more flags,
 ; for the rules the first probe could not separate: clearing the printer / cassette bits; the screen cleared vs left
 ; (the name table filled with 'Z' first); the key line written and erased (the port-$98 log searched for "AAA", key 1's

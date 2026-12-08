@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDENT9 -- DSKCHG ($4013) round 9 (2026-12-03, D-DSKCHGTIME): WHERE between 48 and 96 timer interrupts after its last
+; XDENT9 -- DSKCHG ($4013) round 9: WHERE between 48 and 96 timer interrupts after its last
 ; read DSKCHG reads again. XDENT3 (both references: the VG-8020 + NMS 1200 and the CF-3300, scratchpad/
 ; XDENT3_cf3300.out) answers B 1 at 48 and reads at 96. Here: a first DSKCHG (it reads), then a DSKCHG at 64, 72, 80
 ; and 88 interrupts, each followed 96 later by one that reads whatever the test answered (the count restarts there:

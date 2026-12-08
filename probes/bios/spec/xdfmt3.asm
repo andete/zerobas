@@ -1,14 +1,14 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDFMT3 -- DSKFMT ($401C) round 3 (2026-11-22), answering review pass 2 (scratchpad/DFMT_review2.md): choice $81 (a
+; XDFMT3 -- DSKFMT ($401C) round 3, answering review pass 2 (scratchpad/DFMT_review2.md): choice $81 (a
 ; range test that masks the high bit would format $FC); a format with HL $8400 and BC $2000, and with HL $8010 (does
 ; HL -- and E -- follow HL or BC). XDFMT2's frame and record (probes/bios/spec/xdfmt2.asm).
 ; Cases (the choice, BC, HL):
 ;   0: choice $01, BC $2000, HL $8400
 ;   1: choice $01, BC $2000, HL $8010
 ;   2: choice $81, BC $2000, HL $8000
-; ⚠️ Run 2 (2026-12-03, D-DSKFMTHIGH): $81 moved LAST. Made as the very first call on the repack machine it read all
+; ⚠️ Run 2: $81 moved LAST. Made as the very first call on the repack machine it read all
 ; zeros -- no exit of dskfmt_body gives that, and made second it answers as the CF-3300 (AE_xdfmt3_first.out); run 1
 ; (XDFMT3_run1.out) had it first.
 ;

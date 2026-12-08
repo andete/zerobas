@@ -10,7 +10,7 @@
 ; CLEAN-ROOM: own-design (basic/PROVENANCE.md) -- a read-only copy of zerobas's own
 ; scalar-chain walk (sub/arrays.asm scv_find); no reference byte read.
 
-; 🐌 D-TRAPCOST (2026-11-05): THE WALK RUNS HERE WHEN NO FN CALL IS LIVE. A
+; THE WALK RUNS HERE WHEN NO FN CALL IS LIVE. A
 ; scalar read went through the sub ROM for a ~370 T walk and paid ~1500 T of
 ; crossing around it -- three of them in `GOSUB 100` / `H(M)=H(M)+1:RETURN`
 ; (scratchpad/trapcost_prof4.out). Read-only, so the copy cannot disagree with
@@ -64,7 +64,7 @@ vft_num:
                 inc     h
                 jr      vft_lp
 
-; 🐌 D-TRAPCOST round 3 (2026-11-05): var_alloc_or_find (contract in basic/vars.asm)
+; Round 3: var_alloc_or_find (contract in basic/vars.asm)
 ; asks the walk above FIRST. An entry that exists is what op 5 (aeng_scalar_alloc ->
 ; scv_alloc -> scv_find, sub/arrays.asm) returns too, shadow included -- the walk
 ; hands a live FN call to the same scv_find -- so only a MISS still pays the
@@ -80,8 +80,8 @@ vaof_miss:
                 pop     af
                 jp      vaof_engine
 
-; 📍 In the LOW region, not an island: islands 1, 2 and 3/4 were all full (2026-11-07).
-; getypr -- RST 28h, the PUBLISHED MSX BIOS GETYPR (D-SYNCHR's follow-up, 2026-11-07):
+; In the LOW region, not an island: islands 1, 2 and 3/4 were all full.
+; getypr -- RST 28h, the PUBLISHED MSX BIOS GETYPR:
 ; the type of the value in DAC, from VALTYP ($F663 = FACTYP), in the FLAGS: integer
 ; M, string Z, single PO, double NC. Measured on the VG-8020 and the CF-3300 alike
 ; through a USR routine (scratchpad/getypr_probe.py -> getypr_run.out): F = $AD / $01

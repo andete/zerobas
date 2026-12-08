@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSKIO2 -- the disk ROM's DSKIO ($4010) called DIRECTLY, round 2 (2026-11-22), answering review pass 1 (scratchpad/
+; XDSKIO2 -- the disk ROM's DSKIO ($4010) called DIRECTLY, round 2, answering review pass 1 (scratchpad/
 ; BDIO_review1.md): HL after a multi-sector call -- the buffer + $200, or + 512 x (the sectors attempted - 1)? -- with the
 ; first sector past the end, B 3, other buffers. Twin: xdskio2p.asm, the same cases through PHYDIO. XDSKIO1's frame
 ; (probes/bios/spec/xdskio1.asm): CALSLT ($001C) to $4010 in the disk

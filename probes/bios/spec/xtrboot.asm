@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRBOOT -- D-TRSPEC, docs/turbor/main/CHGCPU.md / GETCPU.md: which CPU a turbo R runs in at cartridge INIT and
+; XTRBOOT -- docs/turbor/main/CHGCPU.md / GETCPU.md: which CPU a turbo R runs in at cartridge INIT and
 ; after its boot has finished, with no CHGCPU call of ours. INIT records the S1990's register 6, $FCB1 and GETCPU's
 ; A, then RETURNS, so the boot goes on (no disk in the drive). It NEVER sets DONE: the run ends at @timeout, and the
 ; harness reports "NO READING" by design -- the reading is the SYS line (--row turbor adds the active CPU, $FCB1 and

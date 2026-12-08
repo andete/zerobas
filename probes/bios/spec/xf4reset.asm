@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XF4RESET -- D-MSX2SPEC, docs/msx2/main/RDRES.md RR-7 / WRRES.md WR-3: port $F4 across a soft reset (JP $0000), set
+; XF4RESET -- docs/msx2/main/RDRES.md RR-7 / WRRES.md WR-3: port $F4 across a soft reset (JP $0000), set
 ; BY HAND (no BIOS call; WRRES's effect on the port is xrdres.asm's). A chain of three boots, kept in page 3 RAM by a
 ; magic at $C800 ("F4RS") and a stage byte:
 ;   boot 1 (no magic): record IN $F4 and JIFFY at INIT; OUT ($F4), $00; JP $0000

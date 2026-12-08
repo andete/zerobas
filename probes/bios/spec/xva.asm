@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XVA -- D-MSX2SPEC, docs/msx2/main/README.md "The shared VRAM address matrix": where NSETRD ($016E), NSETWR ($0171),
+; XVA -- docs/msx2/main/README.md "The shared VRAM address matrix": where NSETRD ($016E), NSETWR ($0171),
 ; NRDVRM ($0174) and NWRVRM ($0177) put the 17-bit VRAM address, on the MSX2 / MSX2+ references.
 ; Per case (the table `cases`: HL, SCRMOD, LINL40, ACPAGE, DPPAGE, R#14, $FFED, MODE's bits 2-1 or $FF) and per call,
 ; the probe sets, BY HAND after CHGMOD (main $005F, interrupts then off): ACPAGE ($FAF6), DPPAGE ($FAF5), $FFED, MODE

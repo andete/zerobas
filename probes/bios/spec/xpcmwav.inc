@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMWAV -- D-TRSPEC (2026-11-23, tr6): the frame of the xpcmwav* probes (included; the including file carries the
+; XPCMWAV -- tr6: the frame of the xpcmwav* probes (included; the including file carries the
 ; harness directives -- @wavin names the WAV fed into the PCM input, built by scratchpad/xpcmwav_mk.py -- and the
 ; table `cases`: A, HL (word), BC (word) per case, $FF ends). PCMREC ($0189) with a KNOWN input.
 ; At INIT (DI, SP $E800): $8100-$8FFF := $5A; a RET at $E000 (the @cpusnap point, in page 3 RAM); CHGCPU $82 (R800

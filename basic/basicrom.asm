@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; basicrom.asm -- D-BASICROM: a BASIC-PROGRAM CARTRIDGE runs at boot.
+; basicrom.asm -- a BASIC-PROGRAM CARTRIDGE runs at boot.
 ; The MSX cartridge header is published: `AB` at the ROM's start, then the INIT,
 ; STATEMENT, DEVICE and TEXT words; a non-zero TEXT is a tokenised BASIC program
 ; in the cartridge, which BASIC runs at boot. MEASURED on the VG-8020 with our own
@@ -39,7 +39,7 @@ try_text_slot:
                 ld      l,8                 ; $8008: TEXT
                 call    rdslt_scan
                 ld      (BROM_TEXT),a       ; low byte (RDSLT leaves the byte in E too:
-                inc     hl                  ; D-SDSBOOT -- nothing survives it but HL)
+                inc     hl                  ; nothing survives it but HL)
                 call    rdslt_scan
                 or      a                   ; high byte 0: no TEXT (or a bogus one)
                 jr      z,tts_done

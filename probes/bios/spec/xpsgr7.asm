@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPSGR7 -- D-MSX1ON2 (d), docs/bios/WRTPSG.md: on the MSX2s, WRTPSG ($0093) R7 := $3E reads back $BE (RDPSG). Is
+; XPSGR7 -- docs/bios/WRTPSG.md: on the MSX2s, WRTPSG ($0093) R7 := $3E reads back $BE (RDPSG). Is
 ; bit 7 the BIOS's (WRTPSG sets it) or the PSG's (the chip / the machine's PSG port B direction reads it as 1)?
 ; Per value V in $3F, $7F, $BF, $FF: (1) R7 := V straight through the PSG's ports ($A0 the register, $A1 the data)
 ; and read back through port $A2; (2) R7 := V through WRTPSG and read back through RDPSG ($0096); (3) through

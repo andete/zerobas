@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSCANK -- docs/bios/SCANL.md, D-SCANLPAINT (2026-11-20): WHERE does the VG-8020 keep K, the run length of the most
+; XSCANK -- docs/bios/SCANL.md: WHERE does the VG-8020 keep K, the run length of the most
 ; recent SCREEN 2 SCANR that its SCANL paints on top of HL? XGFX6 re-presets the graphics work area $F92D-$F955
 ; before every case and K still carried across cases, so it lives somewhere else. Here: SCREEN 2 (CHGMOD), the
 ; pattern table as CHGMOD leaves it, the colour bytes of row 0's characters 0 and 1 := $F4 (run 1 left them as CHGMOD

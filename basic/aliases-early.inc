@@ -7,7 +7,7 @@
 ; comment names; nothing here is derived from a disassembly or byte-copy of any
 ; reference ROM. Basis: basic/PROVENANCE.md.
 ; ===========================================================================
-; 🔴 D-PASMO053 (2026-10-11). pasmo 0.5.3 -- the version Debian / Ubuntu ship --
+; pasmo 0.5.3 -- the version Debian / Ubuntu ship --
 ; assembles in two passes, and an alias `X equ lbl` is evaluated in pass 1 before
 ; `lbl` exists: it is 0 then. In pass 2 every use of X ABOVE its equ line still
 ; reads that 0. 0.5.5 resolves it; 0.5.3 built a main ROM with 13 jump and
@@ -31,21 +31,20 @@ inpc_synpop     equ     ex_let_err
                                 ; (was basic/input.asm)
 vlf_unset_int   equ     vptr_none
                                 ; (was basic/vars.asm)
-; (rn_in -- `equ in_msg`, D-ISLDATA2 -- left with RENUM's report loop for
-; sub/pgmedit.asm, D-P0CB 2026-10-24: it imports in_msg itself, as p0_rn_in)
-; (eoi_err5 -- ON INTERVAL=0's ERR 5 -- went with the trap statements to
-; sub2/trapstmt.asm, D-P0CB slice B 2026-10-21; they are main's again since
-; D-SUB2RETIRE step 2c, basic/trapstmt.asm, which jumps to gb_illegal itself)
+; (rn_in -- `equ in_msg` -- left with RENUM's report loop for
+; sub/pgmedit.asm: it imports in_msg itself, as p0_rn_in)
+; (eoi_err5 -- ON INTERVAL=0's ERR 5 -- once went with the trap statements to
+; sub2/trapstmt.asm; they are main's again, in basic/trapstmt.asm, which jumps
+; to gb_illegal itself)
 ; trap_syntax: a TRAPPABLE Syntax error (ERR 2) for the trap statements -- NOT
 ; `jp stmt_error`, which prints and aborts the RUN, so an `ON ERROR GOTO` program
 ; would never see it. The reference raises a trappable ERR 2 for every malformed
 ; trap statement (VG-8020-measured for `ON STRIG` and `ON STRIG GOTO`,
-; spec-traps-t2-strig.md §1.3, cases S6/S7). D-DUPSPAN: an ALIAS of play.asm's
+; spec-traps-t2-strig.md §1.3, cases S6/S7). An ALIAS of play.asm's
 ; byte-identical pl_syntax; un-alias it for a distinct face and nothing moves.
 trap_syntax     equ     pl_syntax   ; ERR 2 (malformed trap statement)
-                                ; (was basic/program.asm; moved here by D-SUB2RETIRE
-                                ; step 2c: basic/trapstmt.asm and interp.asm use it
-                                ; above program.asm)
+                                ; (was basic/program.asm; basic/trapstmt.asm and
+                                ; interp.asm use it above program.asm)
 fchk_ifc        equ     gb_illegal  ; ERR 5 (err_msgtab[5])
                                 ; (was basic/files.asm)
 ex_donothing    equ     gb_illegal
@@ -70,4 +69,4 @@ pu_ifc          equ     gb_illegal
                                 ; (was basic/printusing.asm)
 snd_illegal     equ     gb_illegal  ; ERR 5 (register out of 0..13)
                                 ; (was basic/sound.asm)
-; (strig_illegal -- STRIG(n) / KEY(n)'s ERR 5 -- gone the same way, D-P0CB slice B)
+; (strig_illegal -- STRIG(n) / KEY(n)'s ERR 5 -- gone the same way)

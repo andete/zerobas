@@ -16,7 +16,7 @@
 ; Entry: do_poke, HL -> the bytes after the POKE token. On success continues the
 ; statement loop (jp exec_stmt), so `poke ...:poke ...` chains on one line.
 
-ex_poke:                                    ; (D-REREAD batch 11: was a trampoline in
+ex_poke:                                    ; (was a trampoline in
                 inc     hl                  ; interp.asm) HL -> args (past the POKE token)
 do_poke:
                 call    eval_addr           ; spec §10.3: POKE's arguments are the
@@ -28,14 +28,14 @@ do_poke:
                                             ; the same Syntax error -- raise_error
                                             ; resets SP, so the pushed address is moot)
                 call    eval_byte_checked   ; DE = value 0..255, HL = cursor
-                                            ; 🔴 D-RAWVAL: the VALUE is a BYTE, not an
+                                            ; the VALUE is a BYTE, not an
                                             ; address. `eval_addr` applies the ADDRESS
                                             ; domain -- which WRAPS by design -- so
                                             ; `,256` wrote 0 and `,-1` wrote 255 with no
                                             ; error, where both references raise ERR 5
                                             ; and write nothing. `eval_byte_checked` is
                                             ; the same 3 bytes and already existed.
-                                            ; 🎯 ORDER PRESERVED, AND MEASURED:
+                                            ; ORDER PRESERVED, AND MEASURED:
                                             ; its int16 stage runs check_fperr_only on
                                             ; the STICKY FPERR first, so `POKE 99999,256`
                                             ; stays ERR 6 (overflow beats domain) --
@@ -44,9 +44,9 @@ do_poke:
                 pop     bc                  ; BC = address
                                             ; (no check_fperr_only: eval_byte_checked's own
                                             ; check_expr_errors already raised any fault the
-                                            ; address left pending -- D-REREAD batch 11)
+                                            ; address left pending)
                 ld      a,e                 ; low byte of value
                 ld      (bc),a              ; the POKE
                 jp      exec_stmt           ; HL = cursor; run the next statement
-; (poke_err -- D-DUPSPAN2's alias of ex_let_err -- is gone: space plan B-12 routed
+; (poke_err -- the alias of ex_let_err -- is gone: space plan B-12 routed
 ; its one user through req_comma, and make dead-alias-check caught the orphan.)

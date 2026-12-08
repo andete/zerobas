@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XDSKIO1 -- the disk ROM's DSKIO ($4010) called DIRECTLY, round 1 (2026-11-22): XDSK1's eleven PHYDIO cases
+; XDSKIO1 -- the disk ROM's DSKIO ($4010) called DIRECTLY, round 1: XDSK1's eleven PHYDIO cases
 ; (probes/bios/spec/xdsk1.asm, docs/bios/PHYDIO.md) with `CALL PHYDIO` replaced by CALSLT ($001C) to $4010 in the disk
 ; interface's slot -- DRVTBL's first slot byte ($FB22, IY high), IX $4010 -- with the same A, F, B, C, DE, HL. CALSLT
 ; leaves interrupts off on its way in (case 08's `ei` reaches DSKIO as di). The NODISK row has no disk interface ($FB22

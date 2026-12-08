@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XPCMTHR -- D-TRSPEC, docs/turbor/main/PCMREC.md: PCMREC ($0189) with a threshold (A bits 6-3 = 0001) and NO key, in
+; XPCMTHR -- docs/turbor/main/PCMREC.md: PCMREC ($0189) with a threshold (A bits 6-3 = 0001) and NO key, in
 ; openMSX with nothing plugged into the PCM's input -- a case that may never return, so it has a run of its own (one
 ; such case per run: the harness has no way out of a call that does not return). The engine, record and decoder are
 ; xpcmrec.asm's (scratchpad/xpcmrec_decode.py). Two references (--row turbor: FS-A1GT vs FS-A1ST).

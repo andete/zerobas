@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XINITIO6 -- docs/bios/INITIO.md round 6 (2026-11-18), after the sixth review: QUEUES ($F3F3) and the table it points to,
+; XINITIO6 -- docs/bios/INITIO.md round 6, after the sixth review: QUEUES ($F3F3) and the table it points to,
 ; read BEFORE any interrupt can run. Every case: interrupts off, the VDP status read just before the call, `di` the first
 ; instruction after it, JIFFY ($FC9E) read before and after (the witness), and the reads made before any `ei`.
 ;   case 1: the first call after boot -- QUEUES as the boot left it, before and after; QUETAB ($F959, 28 B) before / after.

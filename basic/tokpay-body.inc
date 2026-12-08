@@ -1,9 +1,9 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; --- tok_payload: how many constant bytes follow a program-text byte ----------
-; D-LOADBASE (2026-10-22). Shared by the three tokenised loaders -- CLOAD / LOAD
+; Shared by the three tokenised loaders -- CLOAD / LOAD
 ; (sub/tapeprog.asm ctp_scan, zerobas-sub2 page 0; main's basic/cload.asm until
-; D-P0CB's tape-loop slice, 2026-10-24), the tape file skip
+; the tape-loop slice moved out), the tape file skip
 ; (basic/casmatch-body.inc, zerobas-sub) and the disk LOAD (disk/kernel.asm
 ; hdl_line) -- each ROM includes its own copy (none can call another's page 1,
 ; and the tape reader's is on its per-byte path, where a crossing costs time).
@@ -36,7 +36,7 @@ tok_payload:
                 jr      c,tpl_0             ; below the constant prefixes
                 cp      $0F
                 jr      c,tpl_c             ; $0B..$0E: two bytes
-                ld      c,1                 ; $0F: one byte (D-DISKREREAD 2026-11-26:
+                ld      c,1                 ; $0F: one byte (
                 jr      z,tpl_c             ; `ld` keeps the Z of `cp $0F`; 1 B)
 tpl_0:
                 ld      c,0                 ; $10..$1B (inline digits) and the rest

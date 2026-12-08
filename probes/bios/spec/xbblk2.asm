@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBBLK2 -- the BDOS's block functions through $F37D, round 2 (2026-11-22), answering review pass 1 (scratchpad/
+; XBBLK2 -- the BDOS's block functions through $F37D, round 2, answering review pass 1 (scratchpad/
 ; BBLK_review1.md): RDBLK straight after FOPEN (the record size FOPEN leaves); RDBLK at the end (nothing to read); the
 ; DTA past a partial record; WRBLK with HL 0; WRZER with record size 1 on the OPENED file; a 4-record read-back; RDABS's
 ; whole sector. XBBLK1's frame and modes (probes/bios/spec/xbblk1.asm) with two changes: the DTA fill covers 512 bytes

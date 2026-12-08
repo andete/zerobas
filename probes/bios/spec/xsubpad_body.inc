@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; The body of XSUBPAD / XSUBPADM / XSUBPADX / XSUBPADB / XSUBPADS / XSUBPADG (D-MSX2SPEC, docs/msx2/sub/NEWPAD.md); the including file sets SEQ (which
+; The body of XSUBPAD / XSUBPADM / XSUBPADX / XSUBPADB / XSUBPADS / XSUBPADG (docs/msx2/sub/NEWPAD.md); the including file sets SEQ (which
 ; call list) and the @-directives. Per call (the list `seq_*`: the function number, the path 0 = the sub-ROM's NEWPAD
 ; $01AD through EXTROM, 1 = the main ROM's GTPAD $00DB): interrupts off, PSG R15 := $8F through the ports, BC $1357,
 ; DE $2468, HL $369C, A := the function, the call; then A, F, the interrupt state (read twice), R15 through the ports,
@@ -173,7 +173,7 @@ seqtab:
                 db      24, 0, 31, 0, $80, 0, $FF, 0
         ENDIF
         IF SEQ = 3
-                ; (goldfish pass 1, 2026-11-23) a fetch of the EMPTY port 1 ($01 / $01), then every number 0-255 through
+                ; (goldfish pass 1) a fetch of the EMPTY port 1 ($01 / $01), then every number 0-255 through
                 ; the sub-ROM (257 calls: the count byte at +1 wraps to 1; the table ends with a PATH byte of $EE, so $EE is
                 ; measured too): the reads now return $01, so the "0" class is told from X / Y by value, and any other
                 ; fetch ($FF) or light-pen-like number shows

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XRSLREG -- docs/bios/RSLREG.md / WSLREG.md round 2 (2026-11-18): WSLREG ($013B) writes the primary slot register,
+; XRSLREG -- docs/bios/RSLREG.md / WSLREG.md round 2: WSLREG ($013B) writes the primary slot register,
 ; RSLREG ($0138) reads it. The probe runs from RAM ($EA00, page 3). Per case it calls WSLREG with A = v, where v keeps
 ; page 0 at slot 0 (the BIOS) and page 3 at the boot RAM slot and takes every page-1 / page-2 slot (16 values), then
 ; reads the register by hand (IN A,($A8)), then WRITES v XOR $3C by hand (pages 1 and 2 flipped: round 2, so RSLREG's

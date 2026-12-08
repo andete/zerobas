@@ -2,15 +2,14 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; ===========================================================================
-; grpprt_tenant -- one byte of PRINT # to an OPEN "GRP:" channel (D-OPENGRP)
+; grpprt_tenant -- one byte of PRINT # to an OPEN "GRP:" channel
 ; zerobas-sub page-1 index 29 (SUBROM_IDX_GRPPRT), reached from main's pchar
 ; (basic/grpdev.asm pch_grp) through subrom_call. It was the FIRST tenant of the
-; second sub ROM (D-SUB2 stage d), sub2 page-1 index 1, until D-SUB2RETIRE
-; (2026-11-03) moved it here.
+; second sub ROM (sub2 page-1 index 1) until it was moved here.
 ;   in:  E = the byte. Main has already refused SCREEN 0/1 (ERR 5).
 ;   out: nothing; GRPACX/GRPACY moved. Clobbers everything (it is a CALSLT).
 ;
-; THE RULE, ALL OF IT MEASURED ON THE VG-8020 (TODO.md D-OPENGRP, rounds 1-5;
+; THE RULE, ALL OF IT MEASURED ON THE VG-8020 (TODO.md, OPEN "GRP:" rounds 1-5;
 ; scratchpad/opengrp*_probe.out):
 ;   * CHR$(32..255): the font glyph at the graphic cursor (GRPACX, GRPACY),
 ;     each 1 bit set exactly as PSET sets a pixel in FORCLR -- round 4 drew a
@@ -36,7 +35,7 @@
 ; crossing per lit pixel (TIER 5 business, not this item's).
 ; The clip is the plot's own precondition (gfx_in_range's: x 0..255, y 0..191,
 ; checked on the 16-bit value) -- the tenant must never be handed an
-; off-screen GXPOS (basic/graphics.asm, the D-GIRDOM2 note).
+; off-screen GXPOS (basic/graphics.asm, the note there).
 ; CLEAN-ROOM: own design; the behaviour is measured, the font is read through
 ; the published CGPNT pointer. No reference code read.
 ; ===========================================================================

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBSYS4 -- D-MSX1ON2 (2026-12-02), the disk triage's UNKNOWN "SDATE month 6 -> 4" (scratchpad/m1on2-triage-disk.md):
+; XBSYS4 -- the disk triage's UNKNOWN "SDATE month 6 -> 4" (scratchpad/m1on2-triage-disk.md):
 ; xbfile2's FCB carried 2025-04-15 after SDATE 2025-06-15 on all three MSX2s (the VG-8020 2025-06-15). Here SDATE
 ; y-m-15 then GDATE for every month 1..12, nothing between, so the kernel's SDATE / GDATE are separated from the
 ; file stamp. XBSYS2's frame and 23-byte record (probes/bios/spec/xbsys2.asm), its cases replaced.

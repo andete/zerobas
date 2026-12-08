@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; D7SORT.COM -- D-DOSLADDER rung D7 (TODO.md): what an editor / sort does to files.
+; D7SORT.COM -- DOS ladder rung D7 (TODO.md): what an editor / sort does to files.
 ; LINES.TXT: 20 records written by SEQWRITE in REVERSE order (record k holds 128 x
 ; (20 - k)), FCLOSEd, read back by SEQREAD into memory; the records sorted (by
 ; their byte, ascending) and written to SORTED.TXT by ONE WRBLK of 20 x 128; the

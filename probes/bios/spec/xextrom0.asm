@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XEXTROM0 -- D-MSX2SPEC, docs/msx2/main/EXTROM.md case EX-11: EXTROM ($015F) with EXBRSA ($FAF8) := $00, the
+; XEXTROM0 -- docs/msx2/main/EXTROM.md case EX-11: EXTROM ($015F) with EXBRSA ($FAF8) := $00, the
 ; "no sub-ROM" value, and IX = RSLREG ($0138), the main ROM's published "read port $A8" entry -- so if EXTROM makes an
 ; inter-slot call to slot 0 anyway, A comes back as port $A8 DURING the call (page 0's bits = 00), and the main ROM's
 ; own RSLREG cannot do harm. Entry A $A7, F $00, BC $B1C2, DE $4E5F, HL $9876, IY $1A2B, DI.

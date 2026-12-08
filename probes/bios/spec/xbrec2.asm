@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XBREC2 -- the BDOS's record functions through $F37D, round 2 (2026-11-22), answering review pass 1 (scratchpad/
+; XBREC2 -- the BDOS's record functions through $F37D, round 2, answering review pass 1 (scratchpad/
 ; BREC_review1.md): SETRND after a write, after FOPEN and after a good read (its rule); RDSEQ at a CR inside the size but
 ; past +15 (which one ends the file); RDRND past the end (RR 6, 20); WRRND overwriting record 1 inside the file, then a
 ; read-back and the size; FOPEN of the 6-record file (+15); FSIZE over $FF at +34 .. +36. XBREC1's frame, record and

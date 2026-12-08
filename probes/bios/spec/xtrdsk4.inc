@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XTRDSK4 -- D-TRSPEC (2026-11-23, tr6): the frame of xtrdsk4a / 4b / 4c (included; the including file sets SELB,
+; XTRDSK4 -- tr6: the frame of xtrdsk4a / 4b / 4c (included; the including file sets SELB,
 ; R800 and NK). A phase sweep of DSKRST's return interrupt state: after one ALLOC (E 0, the disk read once, as in
 ; xbsys2), NK trials k = 0 .. NK-1, each locked to the frame: EI, HALT (resumes right after the timer interrupt), DI,
 ; a delay of k x 26 T-states (DEC DE / LD A,D / OR E / JR NZ; ~59736 T-states = 2297 steps per frame on the Z80),

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XOUTDO -- docs/bios/OUTDO.md / ISFLIO.md round 2 (2026-11-18), with openMSX's printer logger plugged (@printer).
+; XOUTDO -- docs/bios/OUTDO.md / ISFLIO.md round 2, with openMSX's printer logger plugged (@printer).
 ;   Section A: ISFLIO ($014A) with PTRFIL ($F864) := $0000, $0001, $0100, $8000, $FFFF (put back to 0 after); entry
 ;              A $5A, F $00 for the even-numbered calls and $FF for the odd ones.
 ;   Section B: OUTDO ($0018, RST 18h) with PRTFLG ($F416) := 0, PTRFIL 0, the cursor set by hand to CSRY ($F3DC)

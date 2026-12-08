@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; p1dta.asm -- D-P1DOS: an MSX-DOS program reads one 128-byte record of its own
+; p1dta.asm -- an MSX-DOS program reads one 128-byte record of its own
 ; data file into a DTA in PAGE 1 ($4000) with BDOS $27 RDBLK, then leaves the
 ; status at $C000 and returns to DOS. The probe compares $4000.. and $C000 on the
 ; CF-3300 and on zerobas: the record must land in the RAM there.

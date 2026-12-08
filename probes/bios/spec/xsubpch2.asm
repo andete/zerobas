@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XSUBPCH2 -- D-MSX2SPEC, docs/msx2/sub/PUTCHR.md, round 2: the sub-ROM entry $0139 (PUTCHR) through EXTROM, on the
+; XSUBPCH2 -- docs/msx2/sub/PUTCHR.md, round 2: the sub-ROM entry $0139 (PUTCHR) through EXTROM, on the
 ; MSX2 / MSX2+ references. Round 1 (xsubpch.asm) saw no VRAM change and HL coming back $FBF1, $FBF2, ... on the
 ; HB-F900 / FS-A1WSX: the key buffer KEYBUF ($FBF0, 40 bytes) with PUTPNT ($F3F8) / GETPNT ($F3FA).
 ; Per case (table `cases`): SCREEN 0 (CHGMOD $005F, width 40); DI; KEYBUF[i] := $80 + i, $FC18..$FC1A := $E1 $E2 $E3;

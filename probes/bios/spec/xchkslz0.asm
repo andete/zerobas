@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XCHKSLZ0 -- D-MSX2SPEC, docs/msx2/main/CHKSLZ.md (goldfish pass 1, 2026-11-23): xchkslzd.asm with EXBRSA preset
+; XCHKSLZ0 -- docs/msx2/main/CHKSLZ.md (goldfish pass 1): xchkslzd.asm with EXBRSA preset
 ; $00 (the "no sub-ROM" value) instead of $A5 -- does CHKSLZ write EXBRSA when it holds 0? Otherwise identical.
 ; The original's description: does CHKSLZ ($0162) return, and in which slot state?
 ; Progress goes to VRAM (which no slot switch hides): $3F00 'B' before the call; after it 'R', port $A8, ($FFFF) cpl,

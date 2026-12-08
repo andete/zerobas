@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; BDOSXB.COM -- D-DISKCONTRACT gap 8 (2026-11-17): DRIVE B on a one-drive machine -- the
+; BDOSXB.COM -- disk-contract gap 8: DRIVE B on a one-drive machine -- the
 ; phantom drive. Every BDOS gate used drive A only (BX9 / D1: SELDSK E = 0, CURDRV 0).
 ;
 ; The program clears the screen, selects drive B (SELDSK E = 1 -> the drive count in A),

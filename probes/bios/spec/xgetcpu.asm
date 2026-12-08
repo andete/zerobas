@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XGETCPU -- D-TRSPEC, docs/turbor/main/GETCPU.md: the turbo R main ROM's GETCPU ($0183) on the two turbo R
+; XGETCPU -- docs/turbor/main/GETCPU.md: the turbo R main ROM's GETCPU ($0183) on the two turbo R
 ; references (--row turbor: FS-A1GT vs FS-A1ST).
 ; Per case (table `cases`: mode, A, F, flags, value): CHGCPU(mode) (the published way to set a mode), DI; then per
 ; flags: bit 1 -- $FCB1 := value (the RAM copy of port $A7 CHGCPU keeps); bit 2 -- the S1990's register 6 := value
@@ -13,7 +13,7 @@
 ; +7 $FCB1 just before the call, +8..+33 the dump (as xchknew.asm: [($FFFF) cpl, $A8], IFF 2nd, IFF 1st, HL', DE',
 ; BC', AF', IY, IX, HL, DE, BC, AF), +34 R#6 and +35 $FCB1 after, +36 / +38 the two timer counts (LE), +40 the
 ; work-area change count, +41..+56 up to 4 changes (lo, hi, before, after), +63 $5A. CAP+0 = cases done.
-; Cases 16-17 switch the CPU by a direct R#6 write. The 2026-11-23 run has a 19th record, a copy of case 17's inputs
+; Cases 16-17 switch the CPU by a direct R#6 write. The later run has a 19th record, a copy of case 17's inputs
 ; taken in R800 DRAM mode: `finish`'s CHGCPU($82) handed control to an R800 that resumed after case 17's OUT
 ; (where the direct write had stopped it), so case 17 ran again; the table end then came round and finished. The
 ; turbo R's two CPUs keep their own registers, and a direct R#6 write does not hand them over as CHGCPU does.

@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; CLAIMFILL -- D-CLAIM473's measuring cartridge: claimonce.asm's claim (HIMEM := $F380 - N, once) PLUS a pattern, so
+; CLAIMFILL -- the measuring cartridge: claimonce.asm's claim (HIMEM := $F380 - N, once) PLUS a pattern, so
 ; a RAM diff shows who writes where after this INIT. It fills $A5 over its OWN claim [$F380 - N, $F380) and over
 ; [$D000, $EF80) -- far below the INIT stack (~$F08C on the CF-3300 and zerobas) and above BASIC's start-up use.
 ; Any byte there that is no longer $A5 later was written by the disk ROM or the BIOS after this cartridge's INIT

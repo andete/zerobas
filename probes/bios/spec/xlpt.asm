@@ -1,7 +1,7 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; XLPT -- docs/bios/LPTOUT.md / LPTSTT.md round 2 (2026-11-18): LPTSTT ($00A8) and LPTOUT ($00A5) with openMSX's
+; XLPT -- docs/bios/LPTOUT.md / LPTSTT.md round 2: LPTSTT ($00A8) and LPTOUT ($00A5) with openMSX's
 ; printer logger plugged into the printer port (@printer): LPTSTT, then LPTOUT for every byte value 0..255 in order,
 ; then LPTSTT again. Interrupts off. Entry A = the byte (LPTOUT) or $5A / $A5 (the two LPTSTT); entry F $00 for an
 ; even byte, $FF for an odd one ($FF, then $00, for LPTSTT); BC $1357, DE $9BDF, HL $2468, IX $4321, IY $8765 compared after.
