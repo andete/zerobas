@@ -65,8 +65,10 @@ ROWS = [
     ("format", ['CALL FORMAT', 'A'], "?"),     # past the drive prompt (both machines print the same one -- the
                                                  # first run's XPASS, 2026-12-04): the menu that follows
     ("mki", ['PRINT "[";CVI(MKI$(258));"]"'], "["),
+    # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
+    ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]
-OPEN = {"mki"}   # dski / dsko: slice B; format: slice C (2026-12-04)
+OPEN = {"mki", "system"}   # dski / dsko: slice B; format: slice C (2026-12-04)
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
 # dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.

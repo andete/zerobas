@@ -1,0 +1,53 @@
+open   system
+  ref:   Ok
+         CALL SYSTEM
+         Illegal function call
+         Ok
+         PRINT "[OK]"
+         [OK]
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         CALL SYSTEM
+         Syntax error
+         Ok
+         PRINT "[OK]"
+         [OK]
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+foreignbasic: 1 rows, 1 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 0 hit, 2 miss, 2 stored
+rc=0

@@ -110,4 +110,18 @@
       main basic ABI" -- so `CALL SYSTEM` belongs to this item's ABI: measure it with the disk ROM on the VG-8020
       (foreign BASIC) against the CF-3300, as the other ABI rows. Its known divergences on zerobas BASIC: D-SYSLATE,
       D-SYSBOOTERR.
+      📏 **CALL SYSTEM MEASURED (2026-12-08)**: disk_probe_callsystem.py with `--zb-machine ZB_FOREIGN_VG_8020`
+        ([`AE_fbsystem_vg.out`](../../scratchpad/AE_fbsystem_vg.out)): 1 of 12 rows like the CF-3300 (f346data). Every CALL SYSTEM is
+        Syntax error on the VG-8020 + ours. That is by design so far: stmt_hdl (disk/kernel-basent.asm, the header's
+        STATEMENT entry) answers FORMAT only, because hk_system's body calls back into zerobas BASIC. The acceptance
+        suite now has an OPEN `system` row (a data disk: the reference says Illegal function call;
+        [`AE_fbsystem_acc.out`](../../scratchpad/AE_fbsystem_acc.out)). What it takes: (1) stmt_hdl matches SYSTEM and checks
+        the tail; (2) $F346 = 0 -> E := 5, ERROR $406F (the measured error exit); (3) $F346 <> 0 -> close every
+        file the host's way, then hk_system's hand-off, which is the disk ROM's own. (3)'s close-all is MS-BASIC's
+        channel layer, so it waits on D-FOREIGNCHAN; (1) + (2) close the OPEN row. Room: the disk ROM is at 0 B free,
+        so (1) + (2) need a carve first.
+        Two more differences seen on the way, both after a DOS boot then `BASIC` on the foreign host: `KILL
+        "COMMAND.COM"` is Illegal function call (the CF-3300 kills it; KILL on a data-disk boot is SAME in the
+        suite), and `OPEN "X.TXT" FOR OUTPUT AS 1` is File already open (channels: D-FOREIGNCHAN). The KILL one is a
+        delivered verb going wrong, so it is measured next, before (1) + (2).
       📜 History (every measurement, prediction and miss, verbatim): [todo/history/D-FOREIGNBASIC.md](../history/D-FOREIGNBASIC.md)

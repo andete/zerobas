@@ -14,3 +14,8 @@
       citation count: docs/spec-basic-mathpack-slice2.md, docs/spec-diskcode-eviction.md (disk/docs),
       docs/spec-basic-nodisk.md. Found on the way: about 3,300 relative links in docs/TODO-done.md are written
       from the repository root and resolve from nowhere.
+      ⏸️ 2026-12-08: the next three are not history pages. Code cites them by section (mathpack-slice2 §11-§15,
+      diskcode-eviction §6.2-§6.6, nodisk §5 / §9 / §13), and those sections hold the current contracts. So each
+      one is a split: a new terse reference page plus the archived history. That is the prose tightening Joost is
+      judging in the kernel.asm comment-pass test (D-TIGHTEN rank 2), so these wait for his verdict. A page that is
+      pure history (no section cited for a current fact) can still move as slice 1 did.
