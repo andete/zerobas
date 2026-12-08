@@ -7,8 +7,8 @@
       The test: could someone write a working MSX1 disk ROM from docs/ alone, without reading our source? Today the
         pieces are spread: the boot and hand-over (docs/concepts/disk-rom-host.md), the disk BIOS entries and work
         area (docs/disk/), the BDOS calls (docs/bdos/), FAT12 and the errors (docs/concepts/disk.md), the BASIC hook
-        contract (docs/concepts/disk-basic-hooks.md, being written).
-      ➡️ 1. A guide page (docs/disk/writing-a-disk-rom.md): the order a disk ROM's life runs in (header and INIT,
+        contract (disk/docs/disk-basic-hooks.md, being written).
+      ➡️ 1. A guide page (disk/docs/writing-a-disk-rom.md): the order a disk ROM's life runs in (header and INIT,
            claiming RAM and hooks, the BIOS entries, BASIC's hooks and the entries it calls back, the file channels,
            MSX-DOS and the way back), each step one paragraph and a link to the page that states its contract.
          2. Audit it as a checklist: for each step, is the contract stated on a product page with evidence, or only
@@ -30,3 +30,7 @@
         as it is (a timed loop, a flag a caller reads, a pin). Today disk/*.asm and *.inc are 4,476 comment lines of
         13,899 (32 %; equates.inc 65 %, init.asm 60 %, driver.asm 33 %). The clean-room attestation in each header
         stays (tools/audit_citations.py). Comment-only moves build byte-identical.
+      🧭 JOOST 2026-12-08, on how C-BIOS takes this: "I think 1 is the only sensible solution". The product pages
+        this item writes live in disk/docs/ and ship with the disk-ROM sources, so a port that takes only the
+        hand-off files still has every page a comment points at. A pointer names the file and its section (e.g.
+        `; see disk/docs/disk-basic-hooks.md, "Output"`), never a docs/ page outside disk/. docs/ pages may link in.

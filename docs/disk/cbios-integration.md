@@ -67,6 +67,9 @@ The 19 files are:
 
 The Makefile's `DISK_SRC` + `DISK_PARTS` lists them. The result must be exactly 16384 bytes.
 
+The hand-off also carries `disk/docs/`. The product pages there state the contracts the source comments point at
+(file and section), so a port that takes only these files can still follow every pointer.
+
 `make disk-standalone-check` proves this in every battery. It copies only those files into an empty directory,
 assembles there without make, `build/` or any main-ROM symbols, and requires an image byte-identical to the one the
 battery tested.
