@@ -226,3 +226,6 @@
       📝 Drafters on probe headers drop small facts inside long sentences (xrdslt lost "a second slot-register
         value everywhere", "the record's secondary byte shows it", the slot-ID OR rule) and turn statements into
         questions (bdosxl): diff every header, not just the counts.
+      📝 Yield has fallen: the last 20 files (probe headers and case tables) lost 1-3 comment lines each, nearly all
+        a date, an item ID or "BY HAND". The remaining ~330 are mostly the same kind. Next: list the dates and item
+        IDs left in comments with one grep and fix them by hand per file, keeping drafters for files with real prose.
