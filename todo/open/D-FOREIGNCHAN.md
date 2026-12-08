@@ -89,6 +89,13 @@
       🧭 **JOOST 2026-12-08:** "does it make sense to first remove the bits that have to go, then look for more space,
         and then move in the new code" -- yes: remove (build only), measure where the room opened, carve there if
         short, then add; one slice, one gate, since our ASCII LOAD needs the arms until main drives the MS chain.
+      🧭 **JOOST 2026-12-08:** asked where zerobas's private crossings (the $FE5D selector arms, $FE8A's op codes,
+        $FE62's close) should live once LOAD takes the MS convention -- a pinned entry, private RAM cells, or shared
+        cells for now: "we cannot have private crossings". So no zerobas-only crossing survives: main drives OPEN,
+        PRINT #, INPUT #, EOF / LOC / LOF, CLOSE, GET / PUT, SAVE, LOAD / MERGE, BSAVE / BLOAD and AUTOEXEC through
+        the MS hooks with MS-BASIC's registers, and the disk ROM keeps one handler set. The families still convert
+        one at a time inside the work, but nothing ships with a cell carrying two conventions or a crossing of our
+        own. First: measure every contract the hooks page lists as not yet measured.
       📏 **STEP 1 MEASURED (2026-12-08, build only, reverted):** hk_aopen, hk_agetb, a0_getb and their two selector
         tests out: `make diskmap` 262 -> 319 B in pads (+57, the estimate), two new runs: 35 B before $5FE5
         (kernel-basent.asm) and 30 B before $75A5 (kernel-errtext.asm). Runs >= 16 B now 35 + 30 + 24 + 23 + 20 =
