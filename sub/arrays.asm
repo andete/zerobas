@@ -2,14 +2,14 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 
 ; sub/arrays.asm — BASIC numeric + string array engine and the scalar-variable
-; region, a sub-ROM page-0 tenant. Design contract: docs/spec-basic-arrays.md
-; §10 and docs/spec-basic-arrays-slice3-strings.md §4/§5.1. The array
+; region, a sub-ROM page-0 tenant. The split and the
+; string slots were specified in docs/spec-basic-arrays-slice3-strings.md §4/§5.1. The array
 ; semantics (auto-dim to 10, base 0, subscript range/error dispositions) follow
 ; the public MSX-BASIC language reference and the VG-8020 black-box capture
-; (spec §4.1/§5). The descriptor byte layout is zerobas's own design
-; (spec §9.2/§10.3), as VARTAB/STRTAB are -- never ROM disassembly.
+; (docs/keywords/DIM.md). The descriptor byte layout is zerobas's own design
+; (below), as VARTAB/STRTAB are -- never ROM disassembly.
 ;
-; --- descriptor layout (spec §9.2) ------------------------------------------
+; --- descriptor layout ------------------------------------------------------
 ;   +0  name0  : 1    upcased first char (0 = the terminator sentinel)
 ;   +1  name1  : 1
 ;   +2  type   : 1    2/4/8 (int/single/double) or 1 (string), from
@@ -49,7 +49,7 @@
 ; low region, switched out while this page-0 tenant runs) nor main's page-1
 ; body, so it runs as page-0 tenant index SUBROM_IDX_ARY (sub/equates.inc),
 ; dispatched via the standard subrom_call ABI (IX=SUBROM_ENTRY_BASE_P0+3*index;
-; args/results marshalled in the ARY_* param block, basic/sysvars.inc §10.2;
+; args/results marshalled in the ARY_* param block, basic/sysvars.inc (ARY_OP..ARY_ERR);
 ; under DI; CALSLT clobbers all registers). basic/arrays.asm keeps the parts
 ; that must see main's eval/var machinery: parsing bound/subscript lists and
 ; the FAC<->element copy/coercion. This file calls nothing resident in the
@@ -57,9 +57,9 @@
 ; checks that no basic/*.asm symbol is referenced here).
 ;
 ; --- RAM: the param block is the only RAM this file touches ------------------
-; Besides it: PRGEND/HIMEM are read only, and ARYTAB is read and written (the
+; Besides it: PRGEND is read only, and ARYTAB is read and written (the
 ; one live pointer the scalar insert-and-shift maintains). The block is
-; basic/sysvars.inc's ARY_OP..ARY_ERR span ($E028-$E037), aliased onto
+; basic/sysvars.inc's ARY_OP..ARY_ERR span ($F6EA-$F6F9), aliased onto
 ; tokeniser/CLOAD/store_line scratch that is dead whenever an array reference
 ; can execute. It has no slack, and CURLINE sits immediately above it, so this
 ; file cannot claim another RAM byte. ary_alloc/ary_resolve's transient
@@ -72,7 +72,7 @@
 ; --- ary_engine: the tenant entry point (SUBROM_IDX_ARY) ---------------------
 ; Reads ARY_OP and dispatches:
 ;   0 RESOLVE   element address for read/write; auto-dimensions an undeclared
-;               array to bound 10 on first touch (§4.1 #1)
+;               array to bound 10 on first touch (docs/keywords/DIM.md)
 ;   1 DIM       explicit declaration, redim-checked
 ;   2 ERASE     free an existing array, reverting it to undeclared
 ;   3 COPY_STR  STRMAX-clamped copy from (STRPTR) into (ARY_ADDR), for the
@@ -108,9 +108,9 @@ aeng_resolve:
                 jr      aeng_dim_err        ; ARY_ERR := A (shared tail)
 
 ; --- aeng_dim: ARY_OP=1 (explicit DIM). BC/A come from ARY_KEY/ARY_TYPE;
-; (ARY_NIDX)/(ARY_IDXP) locate the caller-parsed bound list (§9.4). ary_find
+; (ARY_NIDX)/(ARY_IDXP) locate the caller-parsed bound list. ary_find
 ; first: if the array already exists (an earlier DIM or an auto-dim touched
-; it) -> ARY_ERR=3 (Redimensioned array, §4.1 #4); else ary_alloc with the
+; it) -> ARY_ERR=3 (Redimensioned array); else ary_alloc with the
 ; parsed bounds.
 aeng_dim:
                 ; Negative-bound check, as ary_resolve's aryr_neg does per
@@ -161,7 +161,7 @@ aeng_dim_err:
 ; ERASE of a sibling).
 ; BC/A come from ARY_KEY/ARY_TYPE (set by main-ROM ex_erase). ary_find first:
 ; not found (never dimmed, already erased, or a type mismatch -- type is part
-; of the key, §4.1 #7) -> ARY_ERR=2 (Illegal function call); found -> compact
+; of the key; docs/concepts/variables.md) -> ARY_ERR=2 (Illegal function call); found -> compact
 ; the descriptor list by sliding every following descriptor (plus the
 ; terminator) down over the erased one, freeing exactly its own stride.
 aeng_erase:
@@ -421,8 +421,8 @@ fsf_miss:
 ; CF clear+HL=(ARYTAB) if not found (the insertion point: the walk never
 ; overshoots the region end). Preserves BC, so the caller keeps the key for
 ; scv_alloc's insert. Type is part of the key (A/A%/A! are distinct scalars,
-; as for arrays, §4.1 #7). The scalar region has no terminator (it is bounded
-; by the stored ARYTAB, §Q3), so the loop test is "reached ARYTAB", not "name0
+; as for arrays). The scalar region has no terminator (it is bounded
+; by the stored ARYTAB), so the loop test is "reached ARYTAB", not "name0
 ; is 0" (a scalar's name0 is never 0; entries are never deleted). Clobbers
 ; A,D,E,H,L.
 scv_find:

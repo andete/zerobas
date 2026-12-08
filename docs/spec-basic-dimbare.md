@@ -114,4 +114,4 @@ refuted grammar and now carry the inverted conclusion plus the evidence:
 
 * [`basic/arrays.asm`](../basic/arrays.asm) `ex_dim`'s header — *"For each
   comma-separated `NAME(b0[,b1...])`"*;
-* [`spec-basic-arrays.md`](spec-basic-arrays.md) §`ex_dim` — the same grammar.
+* [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) §`ex_dim` — the same grammar.

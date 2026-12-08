@@ -14,7 +14,7 @@ matrix aimed at something else entirely, and it lives on in that probe as
 `oos-dim-huge` -- reported, never gated -- precisely so it would not be
 "discovered" later by a red gate.
 
-⚠️ THE ARRAYS ARC LISTED THIS AND NEVER ANSWERED IT. `docs/spec-basic-arrays.md`
+⚠️ THE ARRAYS ARC LISTED THIS AND NEVER ANSWERED IT. `docs/archive/spec-basic-arrays.md`
 §4 target **#9, "`Out of memory` onset -- the raise point when an array would
 overflow the ceiling"**, has no row in the §4.1 results table. Nine other targets
 were measured and pinned; this one was asked and dropped. The whole divergence

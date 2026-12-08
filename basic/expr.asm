@@ -576,7 +576,7 @@ ev_f_var:
                 call    check_vartype_num
                 ld      a,(hl)
                 cp      '('
-                ; Evidence: docs/spec-basic-arrays.md §9.4/§10.
+                ; Evidence: docs/archive/spec-basic-arrays.md §9.4/§10.
                 jp      z,ev_f_arr          ; array element: a '(' right after a plain name is a subscript,
                                             ; never a function call (ev_f reaches here only for a plain letter)
                 push    hl

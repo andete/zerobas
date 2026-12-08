@@ -177,7 +177,7 @@ SUB_SRC   := sub/sub.asm
 # same fix.
 # sub/fp_rnd.asm (math pack slice 2e, docs/mathpack.md §7):
 # the LAST page-1 tenant, RND(x) -- same staleness hazard, same fix.
-# sub/arrays.asm (arrays slice-1 SPLIT design, docs/spec-basic-arrays.md §10):
+# sub/arrays.asm (the array engine; its header says why it is a sub-ROM tenant):
 # the numeric-array engine tenant (page-0, SUBROM_IDX_ARY) -- same staleness
 # hazard, same fix.
 # sub/strheap.asm (arrays slice-4a string-heap tenant) + sub/detok.asm (the
@@ -2091,7 +2091,7 @@ clearpool-acceptance: repack-machine
 # `oos-dim-huge` (reported, never gated) so it could not be "discovered" later by
 # a red gate.
 #
-# ⚠️ THE ARRAYS ARC ASKED THIS AND NEVER ANSWERED IT: spec-basic-arrays.md §4
+# ⚠️ THE ARRAYS ARC ASKED THIS AND NEVER ANSWERED IT: docs/archive/spec-basic-arrays.md §4
 # target #9 ("`Out of memory` onset") has no row in the §4.1 results table, while
 # the other nine targets were all measured and pinned.
 #
@@ -4546,8 +4546,8 @@ math-acceptance: $(DISK_ROM) repack-machine subrom-abi-check
 	python3 probes/basic/basic_probe_math_conv.py --zb-machine C-BIOS_MSX1_EU_REPACK_DISK $(if $(ONLY),--only '$(ONLY)',)
 
 # --- Standing arrays acceptance gate (arrays arc, slice 1 -- numeric arrays) ---
-# DIM + subscript rvalue/lvalue for numeric arrays (docs/spec-basic-arrays.md
-# §9/§10). Differential vs the VG-8020 across the §4.1 semantics matrix PLUS the
+# DIM + subscript rvalue/lvalue for numeric arrays (docs/keywords/DIM.md).
+# Differential vs the VG-8020 across the semantics matrix PLUS the
 # adversarial regression the literal-only first cut missed (variable/nested/FOR-
 # loop subscripts -- the showstopper the review caught). The array *engine* is a
 # page-0 sub-ROM tenant (sub/arrays.asm), so these byte-identical outputs also

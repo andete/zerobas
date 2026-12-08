@@ -1,8 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; arrays.asm -- BASIC arrays, DIM and ERASE (main-ROM glue half).
-; docs/spec-basic-arrays.md §10. The array engine (ary_find/ary_alloc/
+; arrays.asm -- BASIC arrays, DIM and ERASE (main-ROM glue half; docs/keywords/DIM.md).
+; The array engine (ary_find/ary_alloc/
 ; ary_resolve, the descriptor walk, offset arithmetic, bound checks, DIM
 ; allocation) lives in the sub-ROM page-0 tenant sub/arrays.asm
 ; (SUBROM_IDX_ARY), a pure-RAM leaf that calls nothing resident in the main
@@ -30,15 +30,15 @@
 ;     err_no_resume, fre_abort_low and fperr_test.
 ;
 ; Clean-room: array semantics are oracle-locked to the public MSX-BASIC
-; language reference + the VG-8020 black-box capture (spec §4.1/§5); the
+; language reference + the VG-8020 black-box capture (docs/keywords/DIM.md); the
 ; descriptor layout (owned by sub/arrays.asm) is zerobas's own design. See
 ; sub/arrays.asm's own header and PROVENANCE.md.
 
 
 ; --- the arrays arc's message strings (fp_runtime_error / fre_msgtab) --------
 ; Array errors use the reference's wording ("Subscript out of range" /
-; "Redimensioned array" / "Illegal function call"): spec §9.5 pins the array
-; error surface as exact text and the §9.7 differential compares the screen
+; "Redimensioned array" / "Illegal function call"): the array error surface is exact text
+; (docs/concepts/errors.md), and basic_probe_arrays.py compares the screen
 ; tail with the VG-8020 byte for byte. A negative subscript raises FPERR=8,
 ; which maps to ERR 5 like FPERR=3; both print this one string.
 ; (docs/spec-basic-msgenc-carve.md §4.4)
@@ -47,7 +47,7 @@ err_illegal_fn_arr:
 ; FPERR=6 (fre_msgtab entry 6) is set only by ary_errmap entry 4, the
 ; allocation OOMs: DIM, auto-dim and the scalar insert (scv_oom). A string-body
 ; OOM raises its own code 5 -> ERR 14, so this text is reached only when
-; variable space ran out. Capitalised like the rest of the §9.5 surface
+; variable space ran out. Capitalised like the rest of the array error surface
 ; (VG-8020: DIM X(5000) -> "Out of memory"). program.asm's err_mem is an
 ; alias of this string, so store_line's crunch-time OOM prints the same text.
 err_mem_arr:
@@ -122,8 +122,8 @@ e21_last:
 ; fp_runtime_error/type_mismatch_error (interp.asm page 1 jumps here). The
 ; reference starts every runtime error message at column 0: if the aborted
 ; statement left the cursor mid-line (e.g. `PRINT"[";B(-1)` printed the `[`),
-; it emits a CRLF first; at column 0 it prints no blank line (§9.7
-; differential tails). CSRX is the 1-based cursor column.
+; it emits a CRLF first; at column 0 it prints no blank line (as the
+; VG-8020 does; basic_probe_arrays.py). CSRX is the 1-based cursor column.
 ; In: HL = message string.  pchar preserves all registers.
 fre_abort_low:
                 ; The abort is depth-independent, like the trap branch in
@@ -279,7 +279,7 @@ ary_reset:
 ; -> Z (engine ok) / NZ (FPERR set, already mapped); HL = cursor past ')'.
 ; Parses the comma-separated int-expr list (int16, strict domain via
 ; fac_to_int_strict, as for \, MOD, AND/OR/XOR/NOT operands and a variable
-; store, §9.3), publishes the ARY_OP..ARY_IDXP param block, and makes the
+; store; docs/concepts/numbers.md), publishes the ARY_OP..ARY_IDXP param block, and makes the
 ; engine call. On a malformed list (missing ','/')') it raises the deferred
 ; FPERR=4 "syntax error" via ev_f_empty (the ev_mc_arg family's malformed-call
 ; idiom) and skips the call. An operand error inside a subscript expression
@@ -392,7 +392,7 @@ apc_release:
 
 ; (ary_engine_call lives in basic/input.asm: it refills bytes the stack
 ; parameter block freed in front of a pinned address.)
-; ary_errmap: ARY_ERR 1..5 -> FPERR (§4.1 dispositions)
+; ary_errmap: ARY_ERR 1..5 -> FPERR (the codes are listed beside ARY_ERR in sysvars.inc)
 ary_errmap:
                 db      5                   ; 1 Subscript-oor  -> 5 Subscript out of range
                 db      8                   ; 2 Illegal-fn/neg -> 8 Illegal function call

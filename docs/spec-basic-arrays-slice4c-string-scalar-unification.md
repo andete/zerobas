@@ -21,7 +21,7 @@ was split out of 4b on purpose (4b §6, Q1-A) because it is the one change that
 the arc's hard-won "smaller slices" discipline (every slice hid ≥1 matrix-invisible
 bug; 4a needed 4 Fable passes).
 
-Builds on: [`spec-basic-arrays.md`](spec-basic-arrays.md) (arc + memory model A),
+Builds on: [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) (arc + memory model A),
 [`spec-basic-arrays-slice4a-string-heap.md`](spec-basic-arrays-slice4a-string-heap.md)
 (the compacting heap + `[len][ptr]` descriptors + GC),
 [`spec-basic-arrays-slice4b-scalar-reloc.md`](spec-basic-arrays-slice4b-scalar-reloc.md)

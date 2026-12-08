@@ -261,7 +261,7 @@ usage** rung, which is not yet proven.
   makes the size check before allocating.
 - The evaluator's stack check is `stk_guard` in
   [basic/expr.asm](../../basic/expr.asm).
-- The design notes are in [spec-basic-arrays.md](../spec-basic-arrays.md).
+- The design record is [docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md).
 
 ## Related concepts
 

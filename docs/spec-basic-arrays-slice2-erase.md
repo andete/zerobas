@@ -1,7 +1,7 @@
 # Arrays slice 2 — `ERASE` implementation contract
 
 Sign-off input for the `ERASE` statement (arrays arc slice 2). Companion to
-[spec-basic-arrays.md](spec-basic-arrays.md) (the arc spec) and
+[docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) (the arc spec) and
 [docs/subrom-tenant-playbook.md](subrom-tenant-playbook.md). Slice 1 (numeric
 arrays) shipped 2026-07-15; this slice adds array *freeing* + clean re-`DIM`.
 Repack build only; must stay lean byte-identical.

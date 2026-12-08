@@ -19,7 +19,7 @@ D-ARR-B commit were filed under the wrong cause.
 ## 1. There is no cap to match — and it holds to 120
 
 `MAXDIM = 4` ([`basic/sysvars.inc@66a7e48:1544`](../basic/sysvars.inc)) is a slice-1
-implementation cap, recorded in [`spec-basic-arrays.md`](spec-basic-arrays.md)
+implementation cap, recorded in [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md)
 §9.1 Q-9b as the disposition `>MAXDIM subscripts → Subscript out of range` —
 **chosen, written down, and never measured.**
 

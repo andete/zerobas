@@ -4,8 +4,13 @@ oracle-locked to the public MSX-BASIC language reference + black-box VG-8020
 capture; token values to published tables (MSX2 TH Table 2.20 / MSX Assembly
 Page) + the VG-8020 crunch. The array *descriptor byte layout* is zerobas's OWN
 design (as VARTAB/STRTAB already are) — never ROM disassembly (see PROVENANCE.md,
-[[no-reference-rom-disasm]]). -->
+*no reference rom disasm*). -->
 # Spec — BASIC arrays + `DIM` (dynamic-allocator arc)
+
+> Archived: how arrays and `DIM` were specified, measured and split between the ROMs. The current
+> behaviour is [../keywords/DIM.md](../keywords/DIM.md); the descriptor layout and the engine contract are in
+> the headers of `sub/arrays.asm` and `basic/arrays.asm`. The descriptor now carries a cached stride, there is
+> no dimension cap, and the element order is column-major.
 
 **Status: 🟢 SCOPE SIGNED OFF (2026-07-14).** Direction ratified by the
 user: **memory model = A, the real MSX dynamic allocator** (not a
@@ -24,9 +29,9 @@ arc; arrays are permanently base 0). Next = the slice-1 implementation contract;
 each sub-slice still gets its own concrete contract + Fable review before its own
 code, exactly as the float pack, string engine, and math pack slices did.
 
-Builds on: the typed-variable store ([spec-basic-float-core.md](archive/spec-basic-float-core.md)
-§11, F3), the string engine ([spec-basic-string-engine.md](spec-basic-string-engine.md)),
-and `CLEAR`/HIMEM ([basic/clear.asm](../basic/clear.asm)). Repack build only
+Builds on: the typed-variable store ([spec-basic-float-core.md](spec-basic-float-core.md)
+§11, F3), the string engine ([spec-basic-string-engine.md](../spec-basic-string-engine.md)),
+and `CLEAR`/HIMEM ([basic/clear.asm](../../basic/clear.asm)). Repack build only
 (`IF ROM_BASE < $4000`); the lean 16 KB `basic.rom` stays byte-identical.
 
 ---
@@ -92,7 +97,7 @@ $8001  TXTTAB ─▶ [ program text .......... ] 0000
 **The load-bearing consequence for game loaders.** A loader stub does
 `CLEAR 200,&HBFFF : BLOAD"GAME",R` — the `CLEAR` lowers HIMEM below the high
 BLOAD blob so the variable/array area cannot grow into it. zerobas already parses
-this and records HIMEM ([basic/clear.asm clr_himem](../basic/clear.asm)) **record-only**;
+this and records HIMEM ([basic/clear.asm clr_himem](../../basic/clear.asm)) **record-only**;
 the comment there already anticipates "a future … variable mover would read it."
 This arc makes HIMEM the **real allocator ceiling** — the mechanism that keeps
 arrays from colliding with a loaded game. This is why the model is correct for the
@@ -102,11 +107,11 @@ charter, not just for completeness.
 
 The **byte layout** of an array descriptor (how name/type/dimension-bounds/element
 data are packed) is **zerobas's own choice**, exactly as VARTAB and STRTAB layouts
-already are ([basic/vars.asm](../basic/vars.asm) header; PROVENANCE.md). Only the
+already are ([basic/vars.asm](../../basic/vars.asm) header; PROVENANCE.md). Only the
 **observable semantics** are oracle-locked to the CF-3300/VG-8020: element values,
 subscript ranges, error messages/points, DIM/ERASE/OPTION syntax, multi-dimensional
 element *ordering as observed through VARPTR* if in scope. The reference ROM's
-internal array format is **never** read or disassembled ([[no-reference-rom-disasm]]).
+internal array format is **never** read or disassembled (*no reference rom disasm*).
 
 Proposed own-design descriptor (slice 1, refined in the slice-1 contract):
 
@@ -308,7 +313,7 @@ A new **`array-acceptance`** gate (peer of `float-acceptance` / `string-acceptan
 
 §7 signed off + §4.1/§5 characterized. Next = the **slice-1 implementation
 contract** (§9 below), then implement + gate + Fable-review, per
-[[opus-vs-sonnet-model-split]] (Sonnet 5 on the signed-off contract).
+*opus vs sonnet model split* (Sonnet 5 on the signed-off contract).
 
 ---
 
@@ -342,7 +347,7 @@ range`, a documented divergence from the reference's larger internal cap).
 **Ceiling** (the OOM bound) = `min(HIMEM, TXTMAX)`. `TXTMAX = $BE00` (repack) already
 bounds program text and sits below every work-area pool (`VARTAB $E1C0`, strings,
 disk buffers) and below DETOKBUF — so arrays can never trample them. `HIMEM`
-(`$FC4A`, set by `CLEAR ,&Hxxxx`, [basic/clear.asm](../basic/clear.asm)) lowers the
+(`$FC4A`, set by `CLEAR ,&Hxxxx`, [basic/clear.asm](../../basic/clear.asm)) lowers the
 ceiling further when a loader reserves high RAM; `min` picks the binding one. This
 makes `CLEAR` load-bearing (the deferred item in clear.asm's comment).
 
@@ -396,25 +401,25 @@ convention should VARPTR arrive later.
 
 ### 9.4 `DIM` statement + parse integration
 
-- **Token/dispatch:** add `DIM` (`$86`) to [kwtable.inc](../basic/kwtable.inc)
+- **Token/dispatch:** add `DIM` (`$86`) to [kwtable.inc](../../basic/kwtable.inc)
   (repack-only) and a `cp DIM_TOKEN : jp z,ex_dim` arm in `exec_stmt`
-  ([interp.asm](../basic/interp.asm):~213, in the `IF ROM_BASE < $4000` block).
+  ([interp.asm](../../basic/interp.asm):~213, in the `IF ROM_BASE < $4000` block).
   `ERASE`/`$A5` token + handler are **slice 2** — not added now, so `ERASE` stays a
   `Syntax error` in slice 1 (out of scope).
 - **`ex_dim`:** for each comma-separated `NAME[(b0[,b1…])]` — 🔴 **the bound list
   is OPTIONAL; this line said `NAME(b0[,b1…])` until D-DIMBARE
-  ([spec-basic-dimbare.md](spec-basic-dimbare.md)) measured 11 rows against both
+  ([spec-basic-dimbare.md](../spec-basic-dimbare.md)) measured 11 rows against both
   references. An item with no `(` is accepted and IGNORED — it creates nothing,
   so `DIM A:DIM A(2)` raises no `Redimensioned array`** — : `var_str_type` (string →
   slice 3, so a `$` name in slice 1 → `Syntax error` or defer; **decide in review**,
   Q-9a) then `var_name_key` (BC=key, A/`VARTYPE`=type); parse the bound list (each
   bound `eval`'d to int16 ≥ 0); `ary_find` — if already present → **`Redimensioned
   array`** (§4.1 #4); else allocate + zero (OOM-checked). Loop on `,`.
-- **lvalue `A(i)=x`:** in `ex_let` ([interp.asm ex_let](../basic/interp.asm)), after
+- **lvalue `A(i)=x`:** in `ex_let` ([interp.asm ex_let](../../basic/interp.asm)), after
   `var_name_key` peek `(HL)`: if `'('` → `ary_parse_subs` + `ary_store` (RHS after
   `=` via `eval`), else the existing scalar path. The `$`-name string-array lvalue is
   slice 3.
-- **rvalue `A(i)`:** in `ev_f_var` ([expr.asm ev_f_var](../basic/expr.asm)), after
+- **rvalue `A(i)`:** in `ev_f_var` ([expr.asm ev_f_var](../../basic/expr.asm)), after
   `var_name_key` peek `(HL)`: if `'('` → `ary_parse_subs` + `ary_load` (auto-dim on
   read), else the existing `var_load_fac`. This is the array-vs-function
   disambiguation (§5): `ev_f` reaches `ev_f_var` only for a plain letter, never a
@@ -431,9 +436,9 @@ oracle-locked; capture each in the gate). OOM check before every allocation:
 ### 9.6 Allocator reset (edit/clear coupling)
 
 `ARYTAB`/`ARYEND` are reset to the **program end** at:
-- `clear_vars` ([vars.asm](../basic/vars.asm)) — already the NEW/CLEAR/RUN hook;
+- `clear_vars` ([vars.asm](../../basic/vars.asm)) — already the NEW/CLEAR/RUN hook;
   add `ARYTAB = ARYEND = program_end`.
-- **`store_line`** ([program.asm](../basic/program.asm)) — editing the program shifts
+- **`store_line`** ([program.asm](../../basic/program.asm)) — editing the program shifts
   its end, so any live array is invalidated; reset the allocator there too. This
   matches the reference "editing a line clears variables" semantics (for arrays;
   scalars/strings in fixed pools are a documented slice-1 divergence until slice 4).
@@ -510,7 +515,7 @@ column-major offset arithmetic, the bound / negative / wrong-`ndim` checks, and 
 only RAM reads/writes over the array area (`ARYTAB..ARYEND`, derived from
 `PRGEND`+ceiling) and the param block. One op-dispatched entry (op byte in the
 param block) added to the sub-ROM page-0 entry table, per the math-pack tenant
-pattern ([spec-basic-subrom-mathpack.md](spec-basic-subrom-mathpack.md)); subject to
+pattern ([spec-basic-subrom-mathpack.md](../spec-basic-subrom-mathpack.md)); subject to
 `check_tenant_closure.py` (its whole callee set must be co-resident/RAM).
 
 ### 10.2 Param / return block (new RAM, ~24 B, page-2/3)

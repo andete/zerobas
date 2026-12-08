@@ -330,7 +330,7 @@ RND_TOKEN       equ     $88     ; RND(x) -> $FF $88
 ; 16 29 00). Its value equals ABS_TOKEN ($86, a $FF-prefixed function token): a bare
 ; exec_stmt dispatch byte is never confused with a $FF-prefixed selector, as with
 ; SAVE_TOKEN/BINARY_ID and NAME_TOKEN/BASIC_ID above.
-; Evidence: docs/spec-basic-arrays.md §5; docs/spec-basic-arrays-slice2-erase.md §2 (ERASE)
+; Evidence: docs/archive/spec-basic-arrays.md §5; docs/spec-basic-arrays-slice2-erase.md §2 (ERASE)
 ;           VG-8020 crunch; MSX2 TH Table 2.20.
 DIM_TOKEN       equ     $86     ; DIM A(n)[,B(n1,n2)...] (statement)
 ERASE_TOKEN     equ     $A5     ; ERASE <name>[,<name>...] (statement)
@@ -1414,10 +1414,9 @@ DB_RESPTR       equ     $F5F2   ; resume: the token to restart at (2 B)
 ; control pool.
 PRGEND          equ     $FC96   ; addr of the $0000 end-of-program marker (2 bytes)
 
-; --- Arrays slice-1, SPLIT design (repack build only, docs/spec-basic- ------
-; arrays.md §10). The array area is the low free region: it begins right after the
-; program's $0000 terminator (PRGEND) and grows up toward the allocator ceiling
-; (min(HIMEM,TXTMAX)). Descriptor: [name0][name1][type][ndim][stride:2]
+; --- Arrays: glue in main (basic/arrays.asm), engine in the sub ROM (sub/arrays.asm)
+; The array area begins at ARYTAB, right after the scalar region, and grows up
+; toward the string pool's floor. Descriptor: [name0][name1][type][ndim][stride:2]
 ; [bound0:2]...[boundK:2][element data...], packed back-to-back and terminated by
 ; a 2-byte $0000 sentinel. There is no stored ARYEND: the sentinel is the end of
 ; the area (sub/arrays.asm ary_find/ary_alloc; ary_reset in basic/arrays.asm

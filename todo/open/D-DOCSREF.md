@@ -67,5 +67,12 @@
         GFX_OP/GFX_C/PAINT comments in sysvars.inc, ex_paint's "SCREEN-2 precheck" header, two doubled headers
         in sub/graphics.asm, test_graphics' dead routine name; the two open items that still called the span
         stack a fixed 360 B table carry a closing note.
-        Next by code citations: docs/spec-basic-arrays.md (19), docs/spec-basic-input-devices.md (18),
-        docs/spec-basic-graphics-g6.md (17). docs/spec-method.md is the live method page, not history.
+      📝 Slice 9 (2026-12-08): docs/spec-basic-arrays.md archived whole; no new page. Its 61 citing sites include
+        19 bare "spec §N" in basic/arrays.asm, sub/arrays.asm, sub/equates.inc and tests/test_arrays.py; current
+        facts now point at DIM.md, variables.md, errors.md and the engine headers, measurement records at the
+        archive. The spec had parted from the code in six places (descriptor stride, no dimension cap, the
+        ceiling, no stored ARYEND, arrays that move, string arrays); the code won. Fixed on the way: sub/arrays.asm's
+        param-block address and HIMEM claim, sysvars' array-area start and ceiling, interp's err_subscript
+        location, test_arrays' ARY_IDX and MAXDIM.
+        Next by code citations: docs/spec-basic-input-devices.md (18), docs/spec-basic-graphics-g6.md (17).
+        docs/spec-method.md is the live method page, not history.

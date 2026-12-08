@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Differential arrays probe (docs/spec-basic-arrays.md §9.7): checks that zerobas's
+"""Differential arrays probe (docs/keywords/DIM.md; the plan was docs/archive/spec-basic-arrays.md §9.7): checks that zerobas's
 array slice behaves byte-for-byte like the stock VG-8020 across the §4.1
 characterization matrix.
 

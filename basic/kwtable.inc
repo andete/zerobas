@@ -310,7 +310,7 @@ kwtable:
                 ; Table 2.20, black-box captured from the VG-8020 crunch. No prefix collision.
                 db      3,"RND",2,PEEK_PREFIX,RND_TOKEN         ; $FF $88
                 ; --- DIM ------------------------------------------------------
-                ; docs/spec-basic-arrays.md §5. Single-byte statement token ($86, not $FF-prefixed),
+                ; docs/archive/spec-basic-arrays.md §5. Single-byte statement token ($86, not $FF-prefixed),
                 ; black-box VG-8020 crunch capture + MSX2 TH Table 2.20. No prefix collision.
                 db      3,"DIM",1,DIM_TOKEN                     ; $86
                 ; --- ERASE ----------------------------------------------------

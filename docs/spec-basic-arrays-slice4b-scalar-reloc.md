@@ -42,7 +42,7 @@ A(1):A(0)=VARPTR(B):PRINT A(0)`) re-run standalone via
 `probes/lib/omsx_repl.py` `run_case`: prints the VARPTR value cleanly, no hang
 (was: hang, pre-fix).
 
-Builds on: [`spec-basic-arrays.md`](spec-basic-arrays.md) (arc + memory model A),
+Builds on: [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) (arc + memory model A),
 [`spec-basic-arrays-slice4a-string-heap.md`](spec-basic-arrays-slice4a-string-heap.md)
 (the heap 4b coexists with), [`decision-arrays-slice4-space.md`](decision-arrays-slice4-space.md)
 (shape-C space plan), and the sub-ROM tenant playbook

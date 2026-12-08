@@ -147,7 +147,7 @@ sub_p0_table:
                 jp      sub_int_selftest        ; index 3 (SUBROM_IDX_INTTEST): the interrupt
                                                 ;   self-test (runs EI, checks JIFFY++).
                 jp      ary_engine              ; index 4 (SUBROM_IDX_ARY): the numeric-array
-                                                ;   engine (docs/spec-basic-arrays.md §10),
+                                                ;   engine (sub/arrays.asm),
                                                 ;   a pure-RAM leaf. Main stub:
                                                 ;   basic/arrays.asm `ary_engine_call`.
                 jp      strheap_engine          ; index 5 (SUBROM_IDX_STRHEAP): the string
@@ -294,7 +294,7 @@ tokenise_ei:
 ; with the tokeniser above. Its resident stub is basic/list.asm `detok`.
                 include "detok.asm"
 
-; Index 4 (ary_engine): the numeric-array engine (docs/spec-basic-arrays.md §10).
+; Index 4 (ary_engine): the numeric-array engine (sub/arrays.asm).
 ; Pure-RAM leaf: no BIOS / low-region / main-ROM-resident touch, calls nothing
 ; outside this file.
                 include "arrays.asm"

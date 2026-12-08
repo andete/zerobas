@@ -654,7 +654,7 @@ ex_let:
                                             ; the resolved type (F3, repack only)
                 ld      a,(hl)
                 cp      '('
-                ; Evidence: docs/spec-basic-arrays.md §9.4, §10.
+                ; Evidence: docs/archive/spec-basic-arrays.md §9.4, §10.
                 jp      z,ex_let_arr        ; array-element lvalue (basic/arrays.asm)
                 ld      a,(VARTYPE)         ; the LHS's resolved type, read before eval
                 push    hl                  ; [cursor]
@@ -868,8 +868,8 @@ fp_runtime_error:
 ; keyed on 22 because raise_error_forced stores ERRFLG before it loads the message
 ; (docs/spec-basic-error-handling-s2b-packet.md §5.4: a bare RESUME with ONEFLG=0,
 ; i.e. no active trap).
-; err_subscript/err_redim live in basic/arrays.asm (the low region); only the
-; err_msgtab pointer is here.
+; em_subscript/em_redim live in sub/errmsg.asm; only the err_msgtab pointer
+; is here.
 
 ; --- raise_error: the dispatcher (docs/spec-basic-error-handling-s2b-packet.md §5.1) ---
 ; in: A = MSX ERR code (1..23). Never returns to its caller.

@@ -87,7 +87,7 @@
         `docs/spec-basic-addr29.md` §3/§5; `spec-basic-string-engine.md`
         (STRMAX=64); `spec-basic-clearpool.md` (TEMPTOP); `basic/vars.asm`
         header ("integer-only"); `sub/arrays.asm` header (element size, base,
-        column-major vs spec-basic-arrays §2.1 row-major); basic/PROVENANCE.md
+        column-major vs docs/archive/spec-basic-arrays.md §2.1 row-major); basic/PROVENANCE.md
         `a=&o177777` → 65535 vs the negative-above-&H8000 rule;
         `basic/main.asm` header (`$2812` vs BASIC_ORG `$2765`); `basic/screen.asm`
         header ("owns no VDP programming", a missing

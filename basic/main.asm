@@ -68,7 +68,7 @@ DISK_BUILD      equ     0
 ; (The SPRITE event source is inlined into htimi_guard by subromcall.asm via
 ; basic/sprtrap-body.inc; it must run ahead of that guard's page-1 slot test;
 ; docs/spec-traps-t4-sprite.md §3.1.)
-; Arrays, main-ROM glue half (docs/spec-basic-arrays.md §10): DIM/subscript parsing
+; Arrays, main-ROM glue half (basic/arrays.asm; docs/keywords/DIM.md): DIM/subscript parsing
 ; (needs `eval`) and the FAC<->element copy/coercion. The engine itself (descriptor
 ; walk, offsets, alloc, bound checks) is a sub-ROM page-0 tenant (sub/arrays.asm).
 ; Forward references to labels defined later are fine for pasmo; an `equ` alias of

@@ -267,7 +267,7 @@ The fixed `VARTAB`/`VAREND` numeric pool above (Phase 1, unchanged in the
 LEAN build) is **relocated in the repack build** out of the fixed $E1C0..$E240
 span into the real-MSX contiguous chain (`TXTTAB→VARTAB→ARYTAB→…→FRETOP→
 MEMSIZ`), joining arrays' own `[PRGEND+2, FRETOP)` region (arrays slice-1,
-docs/spec-basic-arrays.md; string heap arrays slice-4a, docs/spec-basic-
+docs/archive/spec-basic-arrays.md; string heap arrays slice-4a, docs/spec-basic-
 arrays-slice4a-string-heap.md). Numeric scalars now share the SAME
 insert-and-shift / `FRETOP` collision / GC-once-retry mechanism arrays
 already use — creating a scalar opens a `stride`-byte hole at the current

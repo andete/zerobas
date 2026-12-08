@@ -462,7 +462,7 @@ tr_set:
 ; error-handling-s2a-packet.md §2/(a)). Each message is stored once. Most
 ; entries point at err_subhosted, whose text lives in the sub-ROM
 ; (sub/errmsg.asm); a code past the table takes the same path. The
-; arrays strings err_mem_arr and err_illegal_fn_arr (spec-basic-arrays §9.5) are
+; arrays strings err_mem_arr and err_illegal_fn_arr (docs/concepts/errors.md) are
 ; reached at entries 7 and 5.
 ; Placed last in page 1 so code added ahead of the basic/interp.asm pins cannot
 ; drive their `ds` negative. Reached only by raise_error's absolute

@@ -14,7 +14,7 @@ It consolidates knowledge that is otherwise scattered:
 [spec-basic-subrom.md](spec-basic-subrom.md) §3b (paging), §3c (dispatch ABI), §3f
 (leaf-audit); [spec-basic-subrom-mathpack.md](spec-basic-subrom-mathpack.md) (leaf
 tenants); [spec-basic-subrom-trampoline.md](spec-basic-subrom-trampoline.md) (EI);
-[spec-basic-arrays.md](spec-basic-arrays.md) §10 (the split); and the well-commented
+[docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) §10 (the split); and the well-commented
 [basic/subromcall.asm](../basic/subromcall.asm).
 
 ---
@@ -95,7 +95,7 @@ shape is **out** — go to C.
 
 ### C. Non-leaf that needs `eval` / `float-arith` / the low region mid-computation
 → **SPLIT: glue in main, a pure-RAM leaf resolver in the sub-ROM.** This is arrays
-([spec-basic-arrays.md](spec-basic-arrays.md) §10). The trick: **do the
+([docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) §10). The trick: **do the
 page-touching work in main *before/after* the call, and hand the tenant only a
 pure-RAM job.**
 - **Main glue (page 1, small):** parse the statement, `eval` the sub-expressions,

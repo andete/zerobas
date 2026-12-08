@@ -11,7 +11,7 @@ disassembly (see PROVENANCE.md, [[no-reference-rom-disasm]]). -->
 DONE (§2, VG-8020); design + split proposed (§4/§5); one open sign-off question
 (§8, the element-format fork — recommended default given). No code until sign-off,
 per [[spec-before-implementation]]. Builds on the slice-1 allocator + descriptor
-([spec-basic-arrays.md](spec-basic-arrays.md) §9), slice-2 `ERASE`
+([docs/archive/spec-basic-arrays.md](archive/spec-basic-arrays.md) §9), slice-2 `ERASE`
 ([spec-basic-arrays-slice2-erase.md](spec-basic-arrays-slice2-erase.md)), and the
 scalar string store ([basic/vars.asm](../basic/vars.asm) `str_find`/`str_set_key`,
 [basic/strvar.asm](../basic/strvar.asm)). Repack build only; lean stays

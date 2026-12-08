@@ -3,7 +3,7 @@
 """Unit test: BASIC arrays, split design (repack build only): sub/arrays.asm
 (the sub-ROM page-0 tenant half) and basic/sysvars.inc's ARY_* param block.
 
-docs/spec-basic-arrays.md §10 (the split contract). Cases: ary_find stride
+sub/arrays.asm and basic/sysvars.inc ARY_OP..ARY_ERR (the split contract). Cases: ary_find stride
 walk, column-major offset arithmetic, bound/negative/wrong-ndim dispositions,
 auto-dim, DIM/store/load round-trip, ERASE, scalar relocation, string scalars.
 
@@ -14,18 +14,18 @@ auto-dim, DIM/store/load round-trip, ERASE, scalar relocation, string scalars.
     are the tenant's own internal routines, not a main-ROM call through the
     dispatch ABI, so no subrom_call/CALSLT bridging is needed.
   - ary_alloc/ary_resolve return A = the ARY_ERR code (0 ok; 1 Subscript-oor;
-    2 Illegal-fn; 4 Out of memory), §10.2's numbering. It is distinct from the
+    2 Illegal-fn; 4 Out of memory), basic/sysvars.inc's numbering beside ARY_ERR. It is distinct from the
     main-ROM FPERR numbers the glue (basic/arrays.asm ary_engine_call) maps it
     to.
   - Their transient bookkeeping is a per-call hardware stack frame (IY-
     addressed), invisible here.
   - ary_engine (the tenant's dispatch entry, SUBROM_IDX_ARY) is exercised end
-    to end through the ARY_OP/ARY_KEY/ARY_TYPE/ARY_NIDX/ARY_IDX/ARY_ADDR/
-    ARY_ERR param block (basic/sysvars.inc §10.2), the surface
+    to end through the ARY_OP/ARY_KEY/ARY_TYPE/ARY_NIDX/ARY_IDXP/ARY_ADDR/
+    ARY_ERR param block (basic/sysvars.inc), the surface
     basic/arrays.asm's `ary_engine_call` drives via subrom_call.
 
-Oracle basis: docs/spec-basic-arrays.md §4.1 (VG-8020 black-box capture) for
-every semantic; §9.2/§10.3 for the own-design descriptor layout (never ROM
+Oracle basis: docs/keywords/DIM.md (VG-8020 black-box capture) for every
+semantic; sub/arrays.asm's header for the own-design descriptor layout (never ROM
 disassembly -- the byte layout is zerobas's own choice, like VARTAB/STRTAB).
 """
 
@@ -83,7 +83,7 @@ def make_machine():
 
 
 def descriptor_bytes(name0, name1, dtype, bounds):
-    """Build one own-design array descriptor (§9.2/§10.3): [name0][name1]
+    """Build one own-design array descriptor (layout in sub/arrays.asm): [name0][name1]
     [type][ndim][stride:2][bounds...][zero data]. Returns (bytes, stride)."""
     ndim = len(bounds)
     count = 1
@@ -157,7 +157,7 @@ def run():
     # Case 1: ary_find stride walk over two back-to-back descriptors.
     # "CF set + HL=descriptor base if found; CF clear + HL=terminator/tail
     # slot if not found" (sub/arrays.asm ary_find header), walking by each
-    # descriptor's cached stride field (§9.2).
+    # descriptor's cached stride field.
     # ==================================================================
     m = make_machine()
     # Descriptor 1: "A" (single, type=4), 1-D, bound0=4 (5 elements).
@@ -182,7 +182,7 @@ def run():
     print(f"{'PASS' if ok_found2 else 'FAIL'} ary_find locates 'A' (single) "
           f"at ARYBASE (HL={cpu.hl:#06x}, want {ARYBASE:#06x})")
 
-    # 'A' as an INT (type=2) is a distinct array from 'A' single (§4.1 #7,
+    # 'A' as an INT (type=2) is a distinct array from 'A' single (docs/concepts/variables.md,
     # type is part of the key): must not be found.
     cpu = m.call("ary_find", b=ord("A"), c=0, a=2)
     ok_distinct = (not carry(cpu)) and (cpu.hl == term_addr)
@@ -199,7 +199,7 @@ def run():
 
     # ==================================================================
     # Case 2: column-major offset arithmetic, a 2-D DIM(2,3) array.
-    # §9.2: off(i0,i1) = i0 + (b0+1)*i1; data_start = desc_base + 6 + 2*ndim.
+    # off(i0,i1) = i0 + (b0+1)*i1; data_start = desc_base + 6 + 2*ndim.
     # ==================================================================
     m = make_machine()
     ix = alloc_bounds(m, s, 2, 3)   # bound0 = 2, bound1 = 3
@@ -238,7 +238,7 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} C(0,1) -> {cpu.hl:#06x} (want {want:#06x})")
 
     # (2,3) -> off = 2 + 3*3 = 11 (last valid element, both at their bound --
-    # inclusive upper, §4.1 #3)
+    # inclusive upper)
     cpu = resolve(2, 3)
     want = data_start + 11 * 2
     ok = (cpu.hl == want) and (cpu.a == 0)
@@ -261,7 +261,7 @@ def run():
     # from a rotated one.
     #
     # Bounds (1,2,3) -> multipliers 1, 2, 6 and 2*3*4 = 24 elements:
-    #   off(i,j,k) = i + 2*j + 6*k        (column-major, spec §9.2)
+    #   off(i,j,k) = i + 2*j + 6*k        (column-major)
     # A reversed subscript walk computes k + 2*j + 6*i; a reversed bounds walk
     # computes i + 4*j + 12*k. The probe points below tell all three apart:
     # (1,0,2) reads 13, 8 and 25 respectively.
@@ -362,8 +362,8 @@ def run():
     # out of range` (characterization §3), so the tenant answers ARY_ERR=1
     # without walking a bound table.
     #
-    # The probe rows (`auto-5d` and friends) pass through the MAXDIM cap as
-    # well as through the allocator, so this case pins the allocator route.
+    # The probe rows (`auto-5d` and friends) run the whole statement, so this
+    # case pins the allocator route on its own.
     # ==================================================================
     for n in (5, 6, 8):
         set_subs(m, s, *([1] * n))
@@ -390,8 +390,8 @@ def run():
           f"(got {cpu.a})")
 
     # ==================================================================
-    # Case 3: bound / negative / wrong-ndim dispositions (§4.1 #3/#8/#9).
-    # ARY_ERR codes (§10.2): 1 Subscript-oor, 2 Illegal-fn (negative).
+    # Case 3: bound / negative / wrong-ndim dispositions (docs/keywords/DIM.md).
+    # ARY_ERR codes (beside ARY_ERR in basic/sysvars.inc): 1 Subscript-oor, 2 Illegal-fn (negative).
     # ==================================================================
     cpu = resolve(3, 0)  # i=3 > bound0=2 -> Subscript out of range
     ok = cpu.a == 1
@@ -418,7 +418,7 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} C(0) wrong ndim -> A=1 (got {cpu.a})")
 
     # ==================================================================
-    # Case 4: auto-dim on first reference (§4.1 #1: undeclared array -> bound
+    # Case 4: auto-dim on first reference (docs/keywords/DIM.md: undeclared array -> bound
     # 10 per dimension) + DIM/store round-trip via ary_alloc/ary_find.
     # ==================================================================
     m = make_machine()
@@ -454,7 +454,7 @@ def run():
 
     # ==================================================================
     # Case 5: OOM disposition -- an allocation whose data would cross the
-    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4 (§10.2), not FPERR
+    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4, not FPERR
     # (the tenant has no such concept; basic/arrays.asm ary_engine_call maps
     # it).
     # ==================================================================
@@ -487,7 +487,7 @@ def run():
         m = make_machine()
         arybase = prgend + 2
         m.poke_w(s["PRGEND"], prgend)
-        m.poke_w(s["ARYTAB"], arybase)  # re-anchor ARYTAB with PRGEND (§Q3)
+        m.poke_w(s["ARYTAB"], arybase)  # re-anchor ARYTAB with PRGEND
         m.poke_w(s["HIMEM"], 0)        # ceiling = TXTMAX (the wrapped candidate slips it)
         m.poke_w(arybase, 0)           # empty array region: $0000 terminator at TAIL
         ix = alloc_bounds(m, s, 0)     # bound0=0 -> 1 element
@@ -539,14 +539,14 @@ def run():
 
     # ==================================================================
     # Case 6: ary_engine, the tenant's dispatch entry (SUBROM_IDX_ARY), driven
-    # through the ARY_OP..ARY_ERR param block directly (§10.2). op=1 DIM:
+    # through the ARY_OP..ARY_ERR param block directly. op=1 DIM:
     # allocate, then redim-check a repeat. op=0 RESOLVE: read the just-DIM'd
     # array's element address.
     # ==================================================================
     m = make_machine()
 
     def set_key(name0, name1=0):
-        # ARY_KEY is a 16-bit BC round-trip cell (§10.2): main writes it with
+        # ARY_KEY is a 16-bit BC round-trip cell: main writes it with
         # `ld (ARY_KEY),bc` (B=name0, C=name1, var_name_key's convention),
         # which stores [C][B], so word = name1 | (name0<<8). A manual poke must
         # write the same word.
@@ -563,7 +563,7 @@ def run():
     print(f"{'PASS' if ok_dim else 'FAIL'} ary_engine op=DIM: G(4) declares "
           f"cleanly (ARY_ERR={m.peek(s['ARY_ERR'])[0]})")
 
-    # Re-DIM of the same array -> ARY_ERR=3 (Redimensioned array, §4.1 #4).
+    # Re-DIM of the same array -> ARY_ERR=3 (Redimensioned array).
     m.poke(s["ARY_OP"], 1)
     m.call("ary_engine")
     ok_redim = m.peek(s["ARY_ERR"])[0] == 3

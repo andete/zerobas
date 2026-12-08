@@ -28,7 +28,7 @@ never gated, specifically so it could not be "discovered" later by a red gate
 ([`clearpool-vg8020-characterization.md`](clearpool-vg8020-characterization.md) §3).
 
 ⚠️ **The arrays arc asked this question and never answered it.**
-[`spec-basic-arrays.md`](spec-basic-arrays.md) §4 lists ten characterization
+[`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) §4 lists ten characterization
 targets. Nine of them have a row in the §4.1 results table. Target **#9 — "`Out of
 memory` onset — the raise point when an array would overflow the ceiling"** — does
 not. The divergence lived for a year in the hole that left. A target list is not
@@ -137,7 +137,7 @@ allocator, reachable without the word `DIM` appearing at all.
 
 A subscript past int16 cannot be represented, so the coercion fails first and the
 bound never runs. A negative one is `Illegal function call` — the same disposition
-the arc already pinned for a negative *subscript* ([`spec-basic-arrays.md`](spec-basic-arrays.md)
+the arc already pinned for a negative *subscript* ([`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md)
 §4.1 #9). A fractional bound is truncated/rounded into range and then bounded
 normally, so the coercion runs **before** the bound in both directions.
 
@@ -250,7 +250,7 @@ its error trapped — buys the whole 254-character input line. Compare
 [[width-domain-slice]] (one that MOVES THE INSTRUMENT); this is the third shape:
 a statement **too long for the instrument**.
 [`basic/sysvars.inc@d3ddf9a:1544`](../basic/sysvars.inc) caps subscripts at
-`MAXDIM = 4` and [`spec-basic-arrays.md`](spec-basic-arrays.md) §9.1 Q-9b records
+`MAXDIM = 4` and [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) §9.1 Q-9b records
 that as a "slice-1 subscript-count cap" with the disposition `>MAXDIM subscripts
 → Subscript out of range`. That disposition was **chosen, written down, and never
 measured against the reference**, in the same arc whose §4 target #9 was asked and

@@ -4740,7 +4740,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
       non-leaf feature to be split glue-in-main + pure-RAM-leaf-tenant — see
       [`docs/subrom-tenant-playbook.md`](docs/subrom-tenant-playbook.md)). Gate `make
       array-acceptance` (23 cases + adversarial regression); spec
-      [`docs/spec-basic-arrays.md`](docs/spec-basic-arrays.md). `OPTION BASE` dropped
+      [`docs/archive/spec-basic-arrays.md`](docs/archive/spec-basic-arrays.md). `OPTION BASE` dropped
       (unsupported on MSX1). **Slice 2 = `ERASE` DONE 2026-07-15** (`ERASE
       A[,B%...]`; frees arrays → revert-to-undeclared + clean re-`DIM`; two-tier
       error surface — `syntax error` for malformed/paren forms, `Illegal function

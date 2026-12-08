@@ -61,7 +61,7 @@ Every error site / FPERR code maps to one MSX ERR code + its (lowercase house-st
 
 Note the arrays arc deliberately kept **capitalised, reference-verbatim** array strings
 (`err_mem_arr`, `err_illegal_fn_arr`, `err_subscript`, `err_redim`) distinct from the
-lowercase shared strings (spec-basic-arrays §9.5). Those stay as-is — they are the *message*
+lowercase shared strings (archive/spec-basic-arrays.md §9.5). Those stay as-is — they are the *message*
 for FPERR 5/6/7/8; the code→ERR map still yields 9/7/10/5. Do NOT merge the capitalised
 array strings into the lowercase ones.
 

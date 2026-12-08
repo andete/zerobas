@@ -22,7 +22,7 @@ rows** (`dim-5dim`/`-8dim`/`-12dim`,
 `DIM A(0,0,0,0,0)` is accepted by the reference and answers `Subscript out of
 range` here, from the fifth subscript on.
 [`basic/sysvars.inc@a0f43cd:1544`](../basic/sysvars.inc) caps subscripts at
-`MAXDIM = 4`; [`spec-basic-arrays.md`](spec-basic-arrays.md) §9.1 Q-9b records the
+`MAXDIM = 4`; [`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) §9.1 Q-9b records the
 disposition `>MAXDIM subscripts → Subscript out of range` — **chosen, written
 down, and never measured against the reference.** Same arc, same shape as §4
 target #9, which was asked and never answered and hid D-ARR-B for a year.

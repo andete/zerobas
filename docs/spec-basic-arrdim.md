@@ -15,7 +15,7 @@ D-ARR-C IN** (against the recommendation).
 Measurement: [`arrdim-vg8020-characterization.md`](arrdim-vg8020-characterization.md),
 `make arrdim-characterize`, baseline **27/46 gated rows** (3 reported-never-gated).
 Reopens one divergence in the concluded arrays/`DIM` arc
-([`spec-basic-arrays.md`](spec-basic-arrays.md) §4 target **#9**, asked and never
+([`archive/spec-basic-arrays.md`](archive/spec-basic-arrays.md) §4 target **#9**, asked and never
 answered).
 
 ---

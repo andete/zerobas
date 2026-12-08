@@ -257,7 +257,7 @@ ic_yes:
 ; Empty program = a $0000 link word at the text base. Clobbers A, HL.
 ; (new_prog's body is in basic/files.asm.) NEW is the only thing that clears TRON;
 ; the tail `jp vars_reset` rebases both the scalar region (ARYTAB = PRGEND+2) and the
-; array area's "no arrays" sentinel (docs/spec-basic-arrays.md §9.6;
+; array area's "no arrays" sentinel (docs/concepts/variables.md;
 ; docs/spec-basic-arrays-slice4b-scalar-reloc.md §3b).
 
 ; --- run_prog: execute the stored program (RUN) ------------------------------
@@ -286,8 +286,8 @@ run_prog_at:                                ; RUN <lineno>: GOTOTGT = that line
                 call    vars_reset          ; a fresh RUN has no live scalars/arrays;
                                             ; PRGEND is already correct here. Not
                                             ; redundant: clear_vars does not call
-                                            ; vars_reset (docs/spec-basic-arrays.md
-                                            ; §9.6; docs/spec-basic-arrays-slice4b-
+                                            ; vars_reset (docs/concepts/variables.md;
+                                            ; docs/spec-basic-arrays-slice4b-
                                             ; scalar-reloc.md §3b, §13a-F1).
                 xor     a                   ; (CONTVALID was dropped by clear_vars above)
                 ld      h,a                 ; GOTOFLAG and ENDFLAG are adjacent:

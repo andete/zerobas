@@ -234,9 +234,9 @@ after `RUN`, `NEW`, `CLEAR`, `MAXFILES` and a program edit and writes `VARTAB`;
 `STREND` is written wherever the array block's end moves; `clear_vars` resets
 the type table, which `ex_deftype` ([basic/usr.asm](../../basic/usr.asm)) and
 [sub/deftype.asm](../../sub/deftype.asm) fill. The design is in
-[spec-basic-arrays.md](../spec-basic-arrays.md) and its slice specs; the header
-comments of `basic/vars.asm` and `sub/arrays.asm` still describe earlier
-states, and this page is current where they disagree.
+[docs/archive/spec-basic-arrays.md](../archive/spec-basic-arrays.md) and its slice specs; the
+header comment of `basic/vars.asm` still describes an earlier state, and this
+page is current where they disagree.
 
 ## Related pages
 

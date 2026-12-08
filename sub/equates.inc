@@ -45,10 +45,9 @@ SUBROM_IDX_PING         equ     0
 ; trampoline is absent or the tenant left interrupts off).
 ; docs/spec-basic-subrom-trampoline.md.
 ; (SUBROM_IDX_INTTEST: defined in basic/sysvars.inc)
-; index 4 = the array engine tenant (sub/arrays.asm ary_engine; docs/spec-basic-arrays.md
-; §10): a pure-RAM leaf doing ary_find/ary_alloc/ary_resolve (descriptor walk, offset
+; index 4 = the array engine tenant (sub/arrays.asm ary_engine): a pure-RAM leaf doing ary_find/ary_alloc/ary_resolve (descriptor walk, offset
 ; arithmetic, bound/negative/wrong-ndim checks, DIM allocation) over the ARY_OP..ARY_ERR
-; param block (basic/sysvars.inc §10.2). Main-ROM stub: basic/arrays.asm `ary_engine_call`.
+; param block (basic/sysvars.inc ARY_OP..ARY_ERR). Main-ROM stub: basic/arrays.asm `ary_engine_call`.
 ; (SUBROM_IDX_ARY: defined in basic/sysvars.inc)
 ; index 5 = the string heap tenant (sub/strheap.asm strheap_engine;
 ; docs/spec-basic-arrays-slice4a-string-heap.md §9): a pure-RAM leaf doing heap_alloc
