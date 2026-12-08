@@ -65,6 +65,10 @@
         orphan block here to the routine in disk/driver.asm. A drafter that turns a plain comment into a
         `; --- name ---` header brings it under audit check 3: keep the original form unless a citation goes with it.
         Next by size: sub/playparse.asm (1,719).
+      📝 sub/playparse.asm (2026-12-08): 1,719 -> 1,631 lines, comment-only 304 -> 217 (mostly code and short
+        trailing comments); every ROM byte-identical, the z80flow directives verbatim, `make unit-test` and the
+        citation audit green. pt_numeq no longer calls an array element an error (pqe_elem takes it). Next by
+        size: sub/arrays.asm (1,545), basic/graphics.asm (1,456).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
