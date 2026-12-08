@@ -1,47 +1,36 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: fat_rand_put's sector overlay, INCLUDING the straddle — no emulator.
+"""Unit test: fat_rand_put's sector overlay, including the straddle (no emulator).
 
-`fat_rand_put` overlays a record into `FWBUF + GP_WITHIN` with ONE `ldir`. When
-`within + reclen > 512` that runs PAST the 512-byte buffer: record 6 at r=100
+`fat_rand_put` overlays a record into `FWBUF + GP_WITHIN` with one `ldir`. When
+`within + reclen > 512` that runs past the 512-byte buffer: record 6 at r=100
 has within=500, so 88 bytes land beyond FWBUF. `oo_parse_reclen`'s power-of-two
-rule exists to make that unreachable, and this file is what will let it open.
+rule exists to make that unreachable, and this file is what lets it open.
 
-🔴 WHY A HOST TEST AND NOT EMULATOR ROWS. D-RECLEN2 tried this widening on
-2026-08-30 and its rows were blind TWICE:
+Why a host test and not emulator rows: a round-trip cannot see a wrong offset,
+because PUT and GET share it (write to the wrong place, read from the same
+place, get the bytes back). So the expected sector image is built independently
+in Python from the layout and compared byte for byte.
 
-  * **a round-trip cannot see a wrong offset**, because `PUT` and `GET` share
-    it — write to the wrong place, read from the same wrong place, get the bytes
-    back;
-  * `mul_reclen` was a SHIFT, so record 6 sat at within=320 and the row that was
-    supposed to straddle never straddled (fixed 2026-09-06, D-MULREC).
-
-The cure for the first is to build the expected sector image INDEPENDENTLY in
-Python and compare bytes. That needs no emulator and no disk, and no shared
-offset can fool it.
-
-🎯 AND THE ROW THAT MATTERS IS THE ONE NOBODY ASKS ABOUT. The overrun's damage
-lands in memory past FWBUF — not in the record being written, whose own
-round-trip stays perfectly green. `mem_above_fwbuf_clean` is therefore a claim
-about the ENGINE, not about the disk, and it is what the emulator cannot make.
+The row that matters most is the one nobody asks about. The overrun's damage
+lands in memory past FWBUF, not in the record being written, whose own
+round-trip stays green. `mem_above_fwbuf_clean` is therefore a claim about the
+engine, not the disk, and the emulator cannot make it.
 
 `frnd_locate` is trapped to make GP_PHYS a function of GP_SEC, isolating the
 overlay from the cluster walk exactly as test_fat_read_file_sector.py isolates
 the address math from `fat_advance`. read_sector / fatprim_write_sector serve and
 capture a virtual disk.
 
-🧭 S10.D (2026-10-15): THE ENGINE IS disk.rom's NOW (disk/kernel-chanrand.asm hk_dget, the
-record I/O behind H_DGET), so this drives the DISK image at $4000 -- it drove the
-sub image while the engine was the sub-ROM's randio tenant. Two contract changes
-come with it, and the rows are unchanged by both: the file's size is the
-channel's FCB row (+16..19, IX), not main's FWR_BYTES; and GP_FLAGS is set by
-hk_dget, not by the engine (frnd_locate is trapped here, so nothing reads it).
+The engine is disk.rom's (disk/kernel-chanrand.asm hk_dget, the record I/O
+behind H_DGET), so this drives the disk image at $4000. The file's size is the
+channel's FCB row (+16..19, IX), and GP_FLAGS is set by hk_dget, not by the
+engine (frnd_locate is trapped here, so nothing reads it).
 
-🏗️ D-FLDDESC (2026-10-17): THE RECORD IS THE CHANNEL BLOCK'S +9 NOW, not
-FSECTOR_BUF -- the engine reaches it through the row's cached block address
-(ROW + DOUT_BLK, rnd_rec), as the CF-3300 keeps it and as FIELD points a
-variable's descriptor into it. So the fixture plants a block (BLK) in the row and
-seeds / reads the record at BLK + FCH_HDRSZ; the sector images are unchanged.
+The record is the channel block's +9, not FSECTOR_BUF: the engine reaches it
+through the row's cached block address (ROW + DOUT_BLK, rnd_rec), as the CF-3300
+keeps it and as FIELD points a variable's descriptor into it. So the fixture
+plants a block (BLK) in the row and seeds / reads the record at BLK + FCH_HDRSZ.
 
 Clean-room: our own routines (disk/kernel.asm, disk/fat.asm), public FAT sector
 geometry.
@@ -63,11 +52,10 @@ DISK_BASE = 0x4000
 SECSIZE = 512
 DISK_ROM, DISK_SYM = tp("rand_straddle_disk.rom"), tp("rand_straddle_disk.sym")
 PHYS0 = 100                     # GP_PHYS = PHYS0 + GP_SEC, under the trap
-ROW = 0xD000                    # the channel's FCB row (IX): +16..19 = the size -- re-derived once the sym is
-                                # loaded (the real row for channel 1: the disk ROM takes the channel from IX)
-FTAB = 0xBF00                   # the rig's FILTAB table (D-COPYSLOW step 1a)
+ROW = 0xD000                    # the channel's FCB row (IX): +16..19 = the size; re-derived in make_machine
+FTAB = 0xBF00                   # the rig's FILTAB table
 BLK = 0xC000                    # the channel's 265 B block (ROW + DOUT_BLK caches it)
-REC = BLK + 9                   # its record, block + FCH_HDRSZ (D-FLDDESC)
+REC = BLK + 9                   # its record, block + FCH_HDRSZ
 
 
 def build():
@@ -86,11 +74,10 @@ def rec_bytes(recno, reclen):
 
 
 def model_put(disk, recno, reclen):
-    """The expected sector image, derived from the LAYOUT and never from the ROM.
+    """The expected sector image, derived from the layout and never from the ROM.
 
     Record N occupies file bytes [(N-1)*r, N*r); byte B lives in sector B >> 9 at
-    offset B & 511. A record whose span crosses a multiple of 512 therefore
-    touches TWO sectors, which is the whole subject.
+    offset B & 511. A record crossing a multiple of 512 touches two sectors.
     """
     data = rec_bytes(recno, reclen)
     base = (recno - 1) * reclen
@@ -102,8 +89,8 @@ def model_put(disk, recno, reclen):
 def make_machine(disk):
     m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
     global ROW                      # the real row for channel 1 (dout_row's arithmetic): the disk ROM derives the
-    s = m.sym                       # channel from IX to index FILTAB's table (D-COPYSLOW step 1a)
-    ROW = s["DISK_HIMEM"] + 62                     # step 1b: the CF-3300's FCB slot for channel 1
+    s = m.sym                       # channel from IX to index FILTAB's table
+    ROW = s["DISK_HIMEM"] + 62                     # the CF-3300's FCB slot for channel 1
     m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])        # the plain boot's claim cells (dout_slot0 reads them)
     m.poke(s["DRVCNT"], 2)
 
@@ -122,17 +109,16 @@ def make_machine(disk):
         mm.cpu.f &= ~0x01
 
     m.trap("frnd_locate", frnd_locate)
-    # D-PUTCACHE (2026-11-08): trapped BELOW read_sector / fatprim_write_sector, at
-    # the DSKIO both end in (the carry is the direction), so read_sector's held-
-    # sector check (rh_check) and PUT's deferred write run for real. (D-FATENG
-    # Option 2's note stands: the engine writes through fatprim_write_sector.)
+    # Trapped below read_sector / fatprim_write_sector, at the DSKIO both end in
+    # (the carry is the direction), so read_sector's held-sector check (rh_check)
+    # and PUT's deferred write run for real.
     def dskio(mm):
         (write_sector if mm.cpu.f & 0x01 else read_sector)(mm)
     m.trap("dskio_calslt", dskio)
     # the directory stamp is a separate concern with its own tests
     m.trap("fat_dir_update", lambda mm: mm.cpu.__setattr__("f", mm.cpu.f & ~0x01))
-    # D-FLDDESC: the row caches the channel's block; the record is its +9
-    m.poke_w(m.sym["FILTAB"], FTAB)               # D-COPYSLOW step 1a: the block comes from FILTAB's table
+    # the row caches the channel's block; the record is its +9
+    m.poke_w(m.sym["FILTAB"], FTAB)               # the block comes from FILTAB's table
     m.poke_w(FTAB + 2 * 1, BLK)                   # (the rig's channel is 1)
     assert m.sym["FCH_RECMAX"] == 256 and REC - BLK == 9
     return m
@@ -148,12 +134,12 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'}  {label:52}" + ("" if ok else f"   {detail}"))
 
     CHAN = 1
-    GUARD = 64                  # bytes ABOVE FWBUF+512 that must stay untouched
+    GUARD = 64                  # bytes above FWBUF+512 that must stay untouched
 
-    # D-PUTU32 (2026-09-10): records whose byte offset needs more than 16 bits.
-    # (256, 257) is offset 65536 -- sector 128, within 0 -- the exact boundary the
-    # CF-3300 serves and the 16-bit mul_reclen wrapped to 0; (1, 65535) is the
-    # largest record number the evaluator hands over, offset 65534.
+    # Records whose byte offset needs more than 16 bits. (256, 257) is offset
+    # 65536 -- sector 128, within 0 -- the boundary the CF-3300 serves and the
+    # 16-bit mul_reclen wrapped to 0; (1, 65535) is the largest record number the
+    # evaluator hands over, offset 65534.
     for reclen, recno, straddles in [(256, 1, False), (256, 2, False), (256, 3, False),
                                      (256, 257, False), (1, 65535, False), (256, 300, False),
                                      (100, 1, False), (100, 5, False),
@@ -167,7 +153,7 @@ def run():
         m.poke(fwbuf + SECSIZE, b"\xA5" * GUARD)          # the overrun witness
         m.poke(s["FCH_ACTIVE"], CHAN)
         m.poke_w(s["FCH_RECLENS"] + CHAN * 2, reclen)
-        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it (D-RECBIG)
+        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
         set_size(m, 0)
         m.poke(REC, rec_bytes(recno, reclen))
         model_put(want, recno, reclen)
@@ -175,34 +161,27 @@ def run():
         m.call("fat_rand_put", ix=ROW)
 
         tag = f"r={reclen} rec={recno}" + ("  [STRADDLE]" if straddles else "")
-        # D-PUTCACHE: the record's LAST sector is HELD in FAT_MBUF, not written,
-        # until something reads another sector or the channel closes -- here,
-        # rh_flush, which CLOSE's directory read reaches through read_sector.
+        # The record's last sector is held in FAT_MBUF, not written, until
+        # something reads another sector or the channel closes -- here, rh_flush,
+        # which CLOSE's directory read reaches through read_sector.
         last = max(want)
         held = m.mem[s["RND_HSEC"]] | m.mem[s["RND_HSEC"] + 1] << 8
         report(f"{tag}: the last sector is held, not yet written",
                held == last and last not in disk,
                f"RND_HSEC {held}, last {last}, on disk {last in disk}")
         m.call("rh_flush")
-        # 🔴 THE GUARD HAS TO EXCLUDE THE CELLS THE ROUTINE LEGITIMATELY
-        # WRITES, or it flags every row and says nothing. The sub-ROM engine's
-        # `frnd_update_size` stored FWR_BYTES and FAT_FILESIZE, and BOTH sat above
-        # FWBUF+512 (offsets 51 and 14) — the first cut of this guard reported "8
-        # of 64 clobbered" on rows with no straddle at all, which is an instrument
-        # result read as a machine one.
-        # Since S10.D it writes the FCB row (and, until S10.E, dout_mirror's two
-        # MAIN cells, main_FAT_FILESIZE / main_FWR_BYTES -- gone with the mirror:
-        # LOF / LOC read the row through H_CHIN ops 6 / 8, so those cells are no
-        # longer excluded and a write to them is now a clobber this guard reports).
-        # Every legitimate target is excluded by address, wherever it falls.
-        # (FCH_RECNOS was one until D-RECBIG, 2026-11-04: LOC is the row's
-        # +33..34 now, inside the row's 50 B below, so a write there is a clobber.)
+        # The guard must exclude the cells the routine legitimately writes, or it
+        # flags every row and says nothing. The engine writes the FCB row, which
+        # sits above FWBUF+512, so every legitimate target is excluded by address.
+        # LOC is the row's +33..34, inside the row's 50 B, so a write there is
+        # excluded; main_FAT_FILESIZE / main_FWR_BYTES are no longer written (LOF /
+        # LOC read the row through H_CHIN ops 6 / 8), so a write to them is a clobber.
         legit = set()
         for k in range(50):
             legit.add(ROW - (fwbuf + SECSIZE) + k)
-        # D-RECBIG: LOC is the row's random record, +33..36. hk_dget sets it to
-        # n - 1 before the I/O and to n after it succeeds (the CF-3300's rule); the
-        # engine itself must leave the k it was handed.
+        # LOC is the row's random record, +33..36. hk_dget sets it to n - 1 before
+        # the I/O and to n after it succeeds (the CF-3300's rule); the engine
+        # itself must leave the k it was handed.
         loc = int.from_bytes(bytes(m.peek(ROW + 33, 4)), "little")
         report(f"{tag}: the row's k = n - 1 left as handed (row +33..36)",
                loc == recno - 1, f"read {loc}")
@@ -220,10 +199,10 @@ def run():
             report(f"{tag}: sector {sec - PHYS0} matches the model", not bad,
                    f"{len(bad)} byte(s) differ, first at offset {bad[0]}" if bad else "")
 
-    # 🎯 THE ADJACENCY ROW: write the straddling record LAST and require both
-    # NEIGHBOURS to survive. This is the property docs/spec-basic-put3.md §2
-    # measured on the CF-3300, and the one a round-trip of record 6 alone cannot
-    # make -- damage from a wrong offset lands on a record nobody asked about.
+    # Adjacency: write the straddling record last and require both neighbours to
+    # survive. This is the property docs/spec-basic-put3.md §2 measured on the
+    # CF-3300; a round-trip of record 6 alone cannot make it, since damage from a
+    # wrong offset lands on a record nobody asked about.
     disk, want = {}, {}
     m = make_machine(disk)
     s = m.sym
@@ -231,11 +210,11 @@ def run():
     m.poke_w(s["FCH_RECLENS"] + CHAN * 2, 100)
     set_size(m, 0)
     for recno in (5, 7, 6):
-        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it (D-RECBIG)
+        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
         m.poke(REC, rec_bytes(recno, 100))
         m.call("fat_rand_put", ix=ROW)
         model_put(want, recno, 100)
-    m.call("rh_flush")          # D-PUTCACHE: record 6's tail is in the HELD sector 1
+    m.call("rh_flush")          # record 6's tail is in the held sector 1
     for sec, exp in sorted(want.items()):
         got = disk.get(sec)
         bad = [] if got is None else [i for i in range(SECSIZE) if got[i] != exp[i]]
@@ -244,11 +223,11 @@ def run():
                "sector absent" if got is None else
                (f"{len(bad)} byte(s) differ, first at offset {bad[0]}" if bad else ""))
 
-    # 🎯 D-PUTCACHE (2026-11-08): THE CACHE'S OWN WITNESS -- what it saves. 16 records
-    # of 32 B fill ONE sector: the first PUT starts it from spaces (no read), the next
-    # 15 find it HELD (no read, no write), a GET of record 9 is served from the buffer,
-    # and the one write comes at the flush -- the CF-3300's shape (fdcput_cf.out: one
-    # data write per 512 B). The old engine read + wrote the sector at every PUT.
+    # The cache's own witness: what it saves. 16 records of 32 B fill one sector:
+    # the first PUT starts it from spaces (no read), the next 15 find it held (no
+    # read, no write), a GET of record 9 is served from the buffer, and the one
+    # write comes at the flush -- the CF-3300's shape (fdcput_cf.out: one data
+    # write per 512 B).
     disk, want, io = {}, {}, []
     m = make_machine(disk)
     s = m.sym
@@ -283,19 +262,16 @@ def run():
            flush_io == [("W", PHYS0)] and disk.get(PHYS0) == want[PHYS0],
            f"{flush_io}")
 
-    # 🎯 THE READ SIDE, AND IT NEEDS ITS OWN ROWS FOR THE SAME REASON. A GET's
-    # failure is a wrong ANSWER rather than corruption -- the old single `ldir`
-    # copied a straddling record's tail out of the bytes ABOVE FWBUF -- and a
-    # PUT-then-GET round trip cannot see it, because both used the same offset.
-    # So the disk here is built by the MODEL, never by fat_rand_put, and the
-    # record read back is compared against the pattern the model laid down.
+    # The read side needs its own rows for the same reason. A GET's failure is a
+    # wrong answer rather than corruption, and a PUT-then-GET round trip cannot
+    # see it because both use the same offset. So the disk here is built by the
+    # model, never by fat_rand_put, and the record read back is compared against
+    # the pattern the model laid down.
     for reclen, recno in ((256, 1), (100, 5), (100, 6), (7, 74), (255, 3)):
         disk = {}
-        # ⚠️ MODEL THE RECORD BEING READ AND ITS NEIGHBOURS, not a fixed 1..11:
-        # the first cut laid down records 1..11 and then asked for record 74, so
-        # `GET r=7 rec=74` read bytes the model had never written and reported
-        # "7 byte(s) differ" — a fault in the FIXTURE presented as one in the
-        # engine.
+        # Model the record being read and its neighbours, not a fixed range: a
+        # record the model never wrote reads back as a fixture fault, not an
+        # engine one.
         for r in (recno - 1, recno, recno + 1):
             if r >= 1:
                 model_put(disk, r, reclen)
@@ -303,7 +279,7 @@ def run():
         s = m.sym
         m.poke(s["FCH_ACTIVE"], CHAN)
         m.poke_w(s["FCH_RECLENS"] + CHAN * 2, reclen)
-        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it (D-RECBIG)
+        m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
         set_size(m, 0xFFFF)                       # far past the record: never EOF
         m.poke(REC, b"\x00" * reclen)
         m.call("fat_rand_get", ix=ROW)
@@ -316,12 +292,11 @@ def run():
                not bad,
                f"{len(bad)} byte(s) differ, first at offset {bad[0]}" if bad else "")
 
-    # 🎯 THE CHAIN WALK'S DIVISION, PAST 128 KB (S10.D). The sub-ROM's
-    # frnd_locate divided GP_SEC by sectors-per-cluster on its LOW BYTE only, so
-    # file sector 300 walked to cluster index 22 instead of 150. Every row above
-    # traps frnd_locate, so none of them can see it; this one runs it for real
-    # over a contiguous chain (the chain step: cluster + 1 -- fat_next_cluster since
-    # D-COPYSLOW step 3 S1 retired frnd_next) and checks GP_PHYS against
+    # The chain walk's division, past 128 KB: frnd_locate must divide GP_SEC by
+    # sectors-per-cluster on all 16 bits, not the low byte (file sector 300 is
+    # cluster index 150). Every row above traps frnd_locate, so none can see it;
+    # this one runs it for real over a contiguous chain (the chain step is
+    # cluster + 1, standing in for fat_next_cluster) and checks GP_PHYS against
     # FIRSTDATA + (cluster - 2) * spc + sector-in-cluster, derived here.
     for spc, sec in ((2, 0), (2, 1), (2, 255), (2, 300), (2, 1439), (1, 300)):
         m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)

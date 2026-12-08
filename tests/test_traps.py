@@ -1,16 +1,15 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: the interrupt-trap dispatch state machine (basic/traps.asm), no
-emulator paging — a flat host Z80 image of the repack build (rom_base=$2812, so the
+emulator paging: a flat host Z80 image of the repack build (rom_base=$2812, so the
 repack-only trap code is present).
 
-Slice T1 = STOP (docs/spec-traps-t1-stop-reslice.md). These are the §9.1 host tests:
-the tri-state + auto-STOP + PENDING-latch + GSP-match service-stack logic, where the
-subtle bugs live. They poke ZTRAP/TRAPENA/TRAPPEND/TRAPSVC and the control pool
-directly and
-call set_state / ct_find / check_traps / trap_return_check by label, asserting the
-RAM result. End-to-end Ctrl-STOP -> handler -> RETURN -> resume is covered by the
-openMSX stop-trap-acceptance differential (§9.2), on real hardware.
+These are the §9.1 host tests of docs/spec-traps-t1-stop-reslice.md: the tri-state,
+auto-STOP, PENDING latch and GSP-match service-stack logic. They poke
+ZTRAP/TRAPENA/TRAPPEND/TRAPSVC and the control pool directly, call set_state /
+ct_find / check_traps / trap_return_check by label and assert the RAM result.
+End-to-end Ctrl-STOP -> handler -> RETURN -> resume is covered by the openMSX
+stop-trap-acceptance differential (§9.2).
 
 Oracle: the documented trap semantics (arc spec §3): only state==ON fires; firing
 auto-suspends to SERVICING and drops the ON count; OFF clears PENDING; a RETURN whose
@@ -34,9 +33,9 @@ RELOC_BASE = 0x2781
 
 # trap state-byte encoding (basic/sysvars.inc)
 ZTS_OFF, ZTS_ON, ZTS_STOP, ZTS_SERVICING = 0, 1, 2, 3
-ZTS_PENDING = 0x04        # bit 2, the reference's TRPTBL event bit (D-KEYTRAPREF; bit 7 before)
-ZTS_SHADOW = 0x40         # traps T2: the per-entry device edge shadow
-ZTI_STOP = 10             # the reference's TRPTBL order (D-KEYTRAPREF): KEY 0-9, STOP 10,
+ZTS_PENDING = 0x04        # bit 2, the reference's TRPTBL event bit
+ZTS_SHADOW = 0x40         # the per-entry device edge shadow
+ZTI_STOP = 10             # the reference's TRPTBL order: KEY 0-9, STOP 10,
 ZTI_STRIG0 = 12           # SPRITE 11, STRIG n -> entry 12 + n, INTERVAL 17
 ENTSZ = 3
 
@@ -58,9 +57,9 @@ def stop_entry(m):
 
 
 def reset_traps(m):
-    """Clear the whole ZTRAP window + bookkeeping (mirror trap_init)."""
+    """Clear the whole ZTRAP window and bookkeeping, as trap_init does."""
     z = m.addr("ZTRAP")
-    for a in range(z, m.addr("TRAPSVC") + 1):           # ZTRAP..TRAPSVC, as trap_init ($FC88 is SUBSLOT_OK)
+    for a in range(z, m.addr("TRAPSVC") + 1):           # ZTRAP..TRAPSVC, as trap_init
         m.poke(a, b"\x00")
     for a in range(m.addr("FNKFLG"), m.addr("TRAPPEND") + 1):   # FNKFLG..ONGSBF (= TRAPPEND)
         m.poke(a, b"\x00")
@@ -119,26 +118,25 @@ def t_set_state(fails):
     return fails
 
 
-# D-CTLPOOL: the control frames live in one descending pool whose top the
-# sub-ROM tenant derives; there is no sub ROM here, so the harness seeds it. The
-# addresses are arbitrary -- what matters is CTLLIM < CTLTOP with room between.
+# The control frames live in one descending pool whose top the sub-ROM tenant
+# derives; there is no sub ROM here, so the harness seeds it. The addresses are
+# arbitrary; what matters is CTLLIM < CTLTOP with room between.
 POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
 
 
 def seed_pool(m, top=POOL_TOP):
-    """An EMPTY pool: every pointer at the top, the collision floor well below."""
+    """An empty pool: every pointer at the top, the collision floor well below."""
     for cell in ("CTLTOP", "CSP", "GSP", "FSP", "TSP"):
         m.poke_w(m.addr(cell), top)
     m.poke_w(m.addr("CTLLIM"), POOL_FLOOR)
 
 
 def seed_record(m, idx, rec=0x7B00, prev=POOL_TOP):
-    """One live service record at `rec`, with the GOSUB frame it belongs to
-    directly above it -- which is the whole match key now: the record carries no
-    gsp, and `TSP + TRAP_FRAME == GSP` is what says "this RETURN is the trap's".
-    -> the GSP value that MATCHES it."""
+    """One live service record at `rec`, with its GOSUB frame directly above it.
+    The record carries no gsp: `TSP + TRAP_FRAME == GSP` is what says "this RETURN
+    is the trap's". Returns the GSP value that matches it."""
     m.poke_w(m.addr("TSP"), rec)
-    m.poke_w(rec, prev)                       # prevTSP -- the record chain
+    m.poke_w(rec, prev)                       # prevTSP, the record chain
     m.poke(rec + 2, bytes([idx]))
     gsp = rec + m.addr("TRAP_FRAME")
     m.poke_w(m.addr("GSP"), gsp)
@@ -155,13 +153,12 @@ def t_check_traps_fire(fails):
     m.poke(m.addr("TRAPENA"), b"\x01")
     m.poke(m.addr("TRAPPEND"), b"\x01")
     m.poke(m.addr("TRAPSVC"), b"\x00")
-    # D-CTLPOOL: the frames come out of one descending pool now, and the harness
-    # stands in for the sub-ROM tenant that would size it (see the module note).
-    # 🎯 GSP AND FSP ARE SEEDED APART ON PURPOSE. They mean different things --
-    # GSP is the innermost GOSUB frame, FSP is the FOR run's floor -- and seeding
-    # both to CTLTOP would let a fix that confused them pass. FSP is parked one
-    # FOR frame BELOW the top, so the value the frame records is one this test
-    # could not get by accident from a zeroed cell.
+    # The frames come out of one descending pool; the harness stands in for the
+    # sub-ROM tenant that would size it (see the pool note above).
+    # GSP and FSP are seeded apart on purpose: GSP is the innermost GOSUB frame,
+    # FSP is the FOR run's floor, and seeding both to CTLTOP would let a fix that
+    # confused them pass. FSP is parked one FOR frame below the top, so the value
+    # the frame records cannot come by accident from a zeroed cell.
     POOL_TOP, POOL_FLOOR = 0xD000, 0x9000
     for cell in ("CTLTOP", "CSP", "GSP", "TSP"):
         m.poke_w(m.addr(cell), POOL_TOP)
@@ -178,28 +175,24 @@ def t_check_traps_fire(fails):
     fails = check(fails, "TRAPSVC bumped to 1", m.peek(m.addr("TRAPSVC"))[0], 1)
     fails = check(fails, "CURLINE = handler", m.peek(m.addr("CURLINE"), 2), bytes([HANDLER & 0xFF, HANDLER >> 8]))
     # GSP advanced by one frame; the record's gsp == that new GSP.
-    # 🔴 THE WIDTH IS READ FROM THE SYMBOL, NOT SPELT AGAIN HERE. It was written
-    # as a literal 4 and D-FORRET widened the frame to 6 -- this assertion went
-    # red and was RIGHT to, but a test that restates a constant can only ever
-    # rot into agreement with whatever it was last edited to match.
-    # 🔴 THE WIDTHS ARE READ FROM THE SYMBOLS, NOT SPELT AGAIN HERE -- see above.
+    # Frame widths are read from the symbols, not restated: a test that restates a
+    # constant rots into agreement with whatever it was last edited to match.
     gframe = m.addr("GOSUB_FRAME")
     tframe = m.addr("TRAP_FRAME")
     new_gsp = m.peek(m.addr("GSP"), 2)
     new_gsp = new_gsp[0] | (new_gsp[1] << 8)
-    # The pool DESCENDS, so a push LOWERS the pointer by exactly one frame.
+    # The pool descends, so a push lowers the pointer by exactly one frame.
     fails = check(fails, "GSP descended by one GOSUB_FRAME", POOL_TOP - new_gsp, gframe)
-    # D-CTLPOOL: the service record sits immediately BELOW its own GOSUB frame,
-    # so no gsp key is stored -- the pointer identity IS the match. Assert the
-    # geometry that replaced the key.
+    # The service record sits immediately below its own GOSUB frame, so no gsp key
+    # is stored: the pointer identity is the match. Assert that geometry.
     tsp = m.peek(m.addr("TSP"), 2)
     tsp = tsp[0] | (tsp[1] << 8)
     fails = check(fails, "service record sits under its frame", tsp + tframe, new_gsp)
     rec = m.peek(tsp, tframe)
     fails = check(fails, "service record prevTSP", rec[0] | (rec[1] << 8), POOL_TOP)
     fails = check(fails, "service record idx", rec[2], ZTI_STOP)
-    # ⚠️ AND FSP MOVES TO THE RECORD, not to the frame: the FOR run is [CSP,FSP),
-    # so leaving FSP at the frame base would put the record inside the run and the
+    # FSP moves to the record, not to the frame: the FOR run is [CSP,FSP), so
+    # leaving FSP at the frame base would put the record inside the run and the
     # next NEXT would read it as a FOR frame.
     new_fsp = m.peek(m.addr("FSP"), 2)
     fails = check(fails, "FSP excludes the service record",
@@ -207,12 +200,11 @@ def t_check_traps_fire(fails):
     # the pushed GOSUB frame carries resume == STMT (bytes 2-3 of the frame)
     frame = m.peek(new_gsp, gframe)
     fails = check(fails, "frame resume ptr = STMT", frame[2] | (frame[3] << 8), STMT)
-    # D-FORRET under its new name: bytes 4-5 carry the FOR run's floor at push
-    # time, so the handler's RETURN discards whatever FOR frames it opened.
-    # 🎯 GOSUB 8 -> 7 B (2026-10-17): byte 6 is gdelta, and the previous GOSUB
-    # frame is prevFSP + gdelta. This test seeds GSP and FSP 25 B apart (a state a
-    # real run never reaches -- there the gap is 0 or one 3-B trap record), which
-    # still fits the byte, so the chain must come back exactly: POOL_TOP.
+    # Bytes 4-5 carry the FOR run's floor at push time, so the handler's RETURN
+    # discards whatever FOR frames it opened. Byte 6 is gdelta: the previous GOSUB
+    # frame is prevFSP + gdelta. This test seeds GSP and FSP 25 B apart (a real run
+    # never reaches that; there the gap is 0 or one 3-B trap record), which still
+    # fits the byte, so the chain must come back exactly: POOL_TOP.
     fails = check(fails, "frame records prevFSP", frame[4] | (frame[5] << 8), seeded_fsp)
     fails = check(fails, "frame records gdelta", frame[6], POOL_TOP - seeded_fsp)
     fails = check(fails, "prevFSP + gdelta = prevGSP",
@@ -264,13 +256,10 @@ def t_trap_return_check(fails):
     m.poke(m.addr("TRAPENA"), b"\x00")
     m.poke(m.addr("TRAPSVC"), b"\x01")
     seed_record(m, ZTI_STOP)
-    # A NESTED GOSUB inside the handler: the pool descends, so a further frame
-    # puts GSP one GOSUB_FRAME BELOW the record's own -- no match, nothing moves.
-    # 🔴 THE DIRECTION IS THE POINT AND IT INVERTED WITH THE POOL. Read from the
-    # symbol rather than spelt as a literal: this line kept passing when
-    # D-FORRET widened the frame, because ANY non-equal value satisfies it, so
-    # the number was never load-bearing -- but the comment claiming "a nested
-    # GOSUB" was, and only the sign makes it true.
+    # A nested GOSUB inside the handler: the pool descends, so a further frame puts
+    # GSP one GOSUB_FRAME below the record's own: no match, nothing moves. Any
+    # non-equal value would pass, so the width is not load-bearing; the sign is
+    # what makes it a nested GOSUB.
     m.poke_w(m.addr("GSP"), GSPV - m.addr("GOSUB_FRAME"))
     m.call("trap_return_check")
     fails = check(fails, "return mismatch: state untouched", m.peek(e)[0] & 3, ZTS_SERVICING)
@@ -291,18 +280,18 @@ def t_trap_return_check(fails):
 
 
 def t_strig_shadow(fails):
-    """Slice T2 (docs/spec-traps-t2-strig.md §3): the device EDGE SHADOW, bit 6 of
-    the entry byte. It must survive every state write that is not an explicit
-    re-seed, because it is what stops a trigger HELD across a fire/RETURN (or across
-    a redundant `STRIG(n) ON`) from faking a fresh 0->1 press. The VG-8020 says a
-    3 s hold fires exactly once (oracle Q2); each assertion below is one way that
-    could silently become "fires every frame"."""
+    """The device edge shadow (docs/spec-traps-t2-strig.md §3), bit 6 of the entry
+    byte. It must survive every state write that is not an explicit re-seed, because
+    it stops a trigger held across a fire/RETURN (or across a redundant
+    `STRIG(n) ON`) from faking a fresh 0->1 press. The VG-8020 fires exactly once
+    for a 3 s hold (oracle Q2); each assertion below is one way that could silently
+    become "fires every frame"."""
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
     e0 = m.addr("ZTRAP") + ZTI_STRIG0 * ENTSZ
     HANDLER = 0x5AA5
 
-    # 1. check_traps' ON -> SERVICING write must PRESERVE bit 6 (and still clear
-    #    PENDING). A plain `ld (hl),ZTS_SERVICING` -- the T1 code -- fails this.
+    # 1. check_traps' ON -> SERVICING write must preserve bit 6 (and still clear
+    #    PENDING). A plain `ld (hl),ZTS_SERVICING` fails this.
     reset_traps(m)
     m.poke(e0, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
     m.poke_w(e0 + 1, HANDLER)
@@ -318,8 +307,8 @@ def t_strig_shadow(fails):
     fails = check(fails, "STRIG fire: SHADOW PRESERVED", m.peek(e0)[0] & ZTS_SHADOW,
                   ZTS_SHADOW)
 
-    # 2. trap_return_check's SERVICING -> ON must also keep bit 6, so a trigger
-    #    still held when the handler RETURNs does not immediately re-fire.
+    # 2. trap_return_check's SERVICING -> ON must also keep bit 6, so a trigger still
+    #    held when the handler RETURNs does not immediately re-fire.
     reset_traps(m)
     m.poke(e0, bytes([ZTS_SERVICING | ZTS_SHADOW]))
     m.poke(m.addr("TRAPSVC"), b"\x01")
@@ -331,8 +320,8 @@ def t_strig_shadow(fails):
                   ZTS_SHADOW)
 
     # 3. set_state must carry bit 6 through a state change. The load-bearing case is
-    #    ON -> ON (a redundant `STRIG(n) ON`, which deliberately does NOT re-seed):
-    #    if that dropped the shadow, a held trigger would fire on the next frame.
+    #    ON -> ON (a redundant `STRIG(n) ON`, which deliberately does not re-seed):
+    #    dropping the shadow there would fire a held trigger on the next frame.
     for label, old, new in (("ON->ON", ZTS_ON, ZTS_ON),
                             ("ON->STOP", ZTS_ON, ZTS_STOP),
                             ("STOP->ON", ZTS_STOP, ZTS_ON)):
@@ -344,23 +333,14 @@ def t_strig_shadow(fails):
         fails = check(fails, f"set_state {label}: SHADOW kept",
                       m.peek(e0)[0] & ZTS_SHADOW, ZTS_SHADOW)
 
-    # 4. OFF forgets PENDING and KEEPS THE DEVICE EDGE SHADOW.
-    #    🔴 THIS USED TO ASSERT THE WHOLE BYTE CLEARED, on the reasoning that OFF
-    #    is "the single forget-it-all reset" and is "safe because the next enable
-    #    re-seeds (spec §3)". BOTH HALVES FAILED against a measurement
-    #    (D-STOPEDGE 2026-09-16, scratchpad/ctrlstop_probe.py, a 2 s Ctrl-STOP
-    #    against the VG-8020):
-    #      * the re-seed argument is about the transition BACK to ON, and the
-    #        divergence happens WHILE OFF -- rp_break consults the shadow on a
-    #        path that runs in the OFF state, and `STOP OFF` under a still-held
-    #        key answered `Break in 50` where the reference answers `< 1 >`;
-    #      * and STOP HAS NO SEED. strig_flag re-seeds on ON (program.asm), STOP
-    #        does not -- so for STOP the preserved shadow is also what stops a key
-    #        held across OFF->ON faking a fresh edge.
-    #    The shadow is a fact about the DEVICE, not about the trap's state, which
-    #    is exactly what the ss_write arm beside it already says in its own words.
-    #    Harmless where it is re-seeded (STRIG), necessary where it is not (STOP);
-    #    all eight trap suites re-run green.
+    # 4. OFF forgets PENDING but keeps the device edge shadow, which is a fact about
+    #    the device, not the trap's state. Measured against the VG-8020
+    #    (scratchpad/ctrlstop_probe.py, a 2 s Ctrl-STOP): rp_break consults the
+    #    shadow on a path that runs in the OFF state, and `STOP OFF` under a
+    #    still-held key answered `Break in 50` where the reference answers `< 1 >`.
+    #    STOP also has no seed (strig_flag re-seeds on ON, STOP does not), so the
+    #    preserved shadow is what stops a key held across OFF->ON faking a fresh
+    #    edge. Harmless where it is re-seeded (STRIG), necessary where it is not.
     reset_traps(m)
     m.poke(e0, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
     m.poke(m.addr("TRAPENA"), b"\x01")
@@ -373,27 +353,24 @@ def t_strig_shadow(fails):
 
 
 def t_stop_shadow(fails):
-    """Slice T1, RE-SLICED 2026-07-25 (spec §12.3): the STOP entry now rides the SAME
-    edge shadow as STRIG/KEY, and that is load-bearing in a way the STRIG cases do not
-    cover, because Ctrl-STOP is the ONE event source whose key is still held when its
-    own handler is entered.
+    """The STOP entry rides the same edge shadow as STRIG/KEY, and that is
+    load-bearing in a way the STRIG cases do not cover: Ctrl-STOP is the one event
+    source whose key is still held when its own handler is entered (spec §12.3).
 
-    This replaced STOPGRACE, a one-VBLANK timer that let rp_break abort a SERVICING
-    handler once it expired. The VG-8020 never aborts a handler: while the entry is ON
-    or SERVICING, Ctrl-STOP is edge-latched into PENDING and fires once after RETURN
-    (oracle 2026-07-25 -- a 100 ms tap and a 3 s hold each give exactly ONE extra
-    fire). The shadow is what makes the still-held triggering key not-an-edge, so if
-    any of these three writes drops bit 6 on the STOP entry, zerobas goes straight back
-    to spurious re-fires -- and this time with no grace timer to mask it.
+    The VG-8020 never aborts a handler: while the entry is ON or SERVICING, Ctrl-STOP
+    is edge-latched into PENDING and fires once after RETURN (a 100 ms tap and a 3 s
+    hold each give exactly one extra fire). The shadow is what makes the still-held
+    triggering key not an edge, so if any of these three writes drops bit 6 on the
+    STOP entry, spurious re-fires return with no grace timer to mask them.
 
-    The helpers are shared with STRIG, so this is a fence, not new logic: it pins that
-    ZTI_STOP is not special-cased out of the discipline by a later edit."""
+    The helpers are shared with STRIG, so this is a fence, not new logic: it pins
+    that ZTI_STOP is not special-cased out of the discipline by a later edit."""
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
     e = m.addr("ZTRAP") + ZTI_STOP * ENTSZ
     HANDLER = 0x4C2A
 
-    # 1. the fire itself: ON -> SERVICING must keep bit 6, so the Ctrl-STOP that is
-    #    STILL DOWN as the handler starts cannot look like a fresh press.
+    # 1. the fire itself: ON -> SERVICING must keep bit 6, so the Ctrl-STOP still
+    #    down as the handler starts cannot look like a fresh press.
     reset_traps(m)
     m.poke(e, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
     m.poke_w(e + 1, HANDLER)
@@ -420,9 +397,9 @@ def t_stop_shadow(fails):
     fails = check(fails, "STOP return: SHADOW PRESERVED",
                   m.peek(e)[0] & ZTS_SHADOW, ZTS_SHADOW)
 
-    # 3. `STOP ON` must not DROP the shadow through set_state. Note ex_stop deliberately
-    #    does not SEED it either (unlike ex_strig_set) -- the VG-8020 re-fires a
-    #    self-re-arming handler under a held key, so a seed there is a divergence.
+    # 3. `STOP ON` must not drop the shadow through set_state. ex_stop deliberately
+    #    does not seed it either (unlike ex_strig_set): the VG-8020 re-fires a
+    #    self-re-arming handler under a held key, so a seed there would diverge.
     reset_traps(m)
     m.poke(e, bytes([ZTS_ON | ZTS_SHADOW]))
     m.poke(m.addr("TRAPENA"), b"\x01")
@@ -430,12 +407,11 @@ def t_stop_shadow(fails):
     fails = check(fails, "STOP set_state ON->ON: SHADOW kept",
                   m.peek(e)[0] & ZTS_SHADOW, ZTS_SHADOW)
 
-    # 4. D-BRKLATCH (2026-11-12) REPLACES D-STOPTEAR's release test: rp_exec no longer
-    #    polls BREAKX's level (one read could tear) -- it consumes the interrupt's EDGE
-    #    latch INTFLG ($FC9B): 3 -> rp_break, 4 -> stop_pause, 0 -> on. One press is one
-    #    latch, so the shadow release and its confirming read are gone; the press's ^C is
-    #    emptied when the trap TAKES the latch. BREAKX / KILBUF / stop_pause are scripted;
-    #    execution is stopped at rp_trapchk by raising.
+    # 4. rp_exec does not poll BREAKX's level (one read could tear); it consumes the
+    #    interrupt's edge latch INTFLG ($FC9B): 3 -> rp_break, 4 -> stop_pause,
+    #    0 -> on. One press is one latch, and the press's ^C is emptied when the trap
+    #    takes the latch. BREAKX / KILBUF / stop_pause are scripted; execution is
+    #    stopped at rp_trapchk by raising.
     class _AtTrapchk(Exception):
         pass
 

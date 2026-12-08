@@ -2,19 +2,19 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: graphics pixel-math leaves, no emulator (msxtest Z80 sim).
 
-G1 (docs/spec-basic-graphics-g1.md §6): sub/graphics.asm `gfx_calc_addr` — the
+G1 (docs/spec-basic-graphics-g1.md §6): sub/graphics.asm `gfx_calc_addr`, the
 SCREEN-2 (x,y) -> pattern-byte address + mask primitive.
 
-G2 (docs/spec-basic-graphics-g2.md §8): the pure-math leaves G2 adds --
+G2 (docs/spec-basic-graphics-g2.md §8): the pure-math leaves G2 adds:
   * gfx_color_rmw     the colour-clash decision (sub/graphics.asm)  [rom_base=0]
   * gfx_point_extract the POINT pixel-colour read (sub/graphics.asm) [rom_base=0]
   * gfx_in_range      the resident on-screen range test (basic/graphics.asm)
                       -- repack-only, so built from main-reloc.asm [rom_base=$2812]
 
 Oracle: the VG-8020 black-box pins (spec-basic-graphics.md §11.2/§11.3/§11.8 and
-the G2 capture pass). Emulator-free -- assembles the real asm and drives it by
-label. Locks the logic the load-bearing VG-8020 differential (basic_probe_
-graphics.py) proves. Never ROM disassembly.
+the G2 capture pass). Assembles the real asm and drives it by label; locks the
+logic that the VG-8020 differential (basic_probe_graphics.py) proves. Never ROM
+disassembly.
 """
 import decimal
 import json
@@ -34,9 +34,9 @@ D = decimal.Decimal
 
 
 def poke_fpnum(m, base, value):
-    """Write an FPNUM record (sign:1, dexp:2, dig:15) at `base` representing the
-    exact decimal `value` (own copy of test_float.py's helper -- kept local so
-    this file stays self-contained). 0 -> canonical zero."""
+    """Write an FPNUM record (sign:1, dexp:2, dig:15) at `base` for the exact
+    decimal `value`; 0 -> canonical zero. Local copy of test_float.py's helper so
+    this file stands alone."""
     value = D(value)
     if value == 0:
         m.poke(base, bytes(18))
@@ -52,15 +52,14 @@ def poke_fpnum(m, base, value):
 
 
 # --- G4 CIRCLE (docs/spec-basic-graphics-g4.md) --------------------------------
-# The TENANT (sub/graphics.asm, rom_base=0) and, since the G4 REVISED trig-free
-# arc rewrite shrank the resident stub, the RESIDENT (ex_circle, basic/graphics.
-# asm, rom_base=$2812 via main-reloc.asm) are both testable here.
+# Both the tenant (sub/graphics.asm, rom_base=0) and the resident (ex_circle,
+# basic/graphics.asm, rom_base=$2812 via main-reloc.asm) are testable here.
 G4_DATA = json.load(open(os.path.join(ROOT, "scratchpad", "g4_pointsets.json")))
 G4_BND = json.load(open(os.path.join(ROOT, "scratchpad", "g4_arc_boundary_capture.json")))
 
 
 def midpoint_circle_octants(r):
-    """own-design integer midpoint circle (spec §4.1); the same function as
+    """Own-design integer midpoint circle (spec §4.1); the same function as
     scratchpad/g4_circle_fit.py's host-fit oracle."""
     pts = set()
     x, y = 0, r
@@ -109,24 +108,22 @@ def _w16(v):
     return v & 0xFFFF
 
 
-# --- D-ARCMASK (2026-08-17, docs/arcmask-msx1-characterization.md §5.5): -----
-# the arc mask is a STEP-INDEX WEDGE. The angle is marshalled at SINGLE
+# --- Arc mask (docs/arcmask-msx1-characterization.md §5.5) -------------------
+# The arc mask is a step-index wedge. The angle is marshalled at single
 # precision into (oct_raw, u14); the boundary is pos = (u14*M)>>14 into octant
 # oct&7 with M = floor(r/sqrt(2)); a point is kept iff its normalized
 # (octant, pos) pair lies in the closed cyclic interval [S, E]. The Python
-# oracle below is the one the asm was simulated against BEFORE it was written
+# oracle below is the one the asm was simulated against
 # (scratchpad/arcmask_asmsim2.py: 53/54 whole reference planes, 4/4 r=15
-# point sets, 7/7 near-cardinal sweep). It replaces the retired cross-product
-# oracle (rscale_vec_nudge / py_gfx_circ_bvec / py_arcbig_calc / PY_QTAB).
+# point sets, 7/7 near-cardinal sweep).
 import math  # noqa: E402
 from decimal import ROUND_DOWN, ROUND_HALF_UP  # noqa: E402
 
-D4PI = D("1.27323954473516")     # 4/pi: 14 significant digits + guard, the
-                                 # same record GFX_K_4PI carries
+D4PI = D("1.27323954473516")     # 4/pi: 14 digits + guard, as GFX_K_4PI
 
 
 def py_bcd6(x):
-    """P1 -- the SINGLE-precision model: 6 significant digits, half-up."""
+    """Single-precision model: 6 significant digits, half-up."""
     d = D(str(x))
     if d == 0:
         return D(0)
@@ -134,7 +131,7 @@ def py_bcd6(x):
 
 
 def py_fp14(d):
-    """a 14-significant-digit BCD result (the mathpack's width)."""
+    """A 14-significant-digit BCD result (the mathpack's width)."""
     if d == 0:
         return D(0)
     return d.quantize(D(1).scaleb(d.adjusted() - 13), rounding=ROUND_DOWN)
@@ -149,9 +146,9 @@ def py_marshal(theta):
 
 
 def py_mmax(r):
-    """gfx_circ_wedge_prep's M: candidate multiply + the one floor
-    correction. Equal to floor(r/sqrt(2)) on ALL 32768 radii (exhaustive,
-    arcmask_asmsim2.py); the bare multiply is wrong on 410 of them."""
+    """gfx_circ_wedge_prep's M: candidate multiply plus the one floor correction.
+    Equals floor(r/sqrt(2)) on all 32768 radii (exhaustive, arcmask_asmsim2.py);
+    the bare multiply is wrong on 410 of them."""
     m = (r * 46341) >> 16
     if 2 * m * m > r * r:
         m -= 1
@@ -186,7 +183,7 @@ def py_keep(M, S, E, wrapf, fullw, octant, qx):
 
 
 def pymirror8(x, y):
-    """gco_emit8's eight mirrors WITH their static octants, in call order."""
+    """gco_emit8's eight mirrors with their static octants, in call order."""
     return [((x, y), 6), ((x, -y), 1), ((-x, y), 5), ((-x, -y), 2),
             ((y, x), 7), ((y, -x), 0), ((-y, x), 4), ((-y, -x), 3)]
 
@@ -205,8 +202,8 @@ def py_spoke_vec(octant, pos, r):
             return vx, vy
 
 
-# (label, start_angle, end_angle) -- the 4 pinned arcs, re-used from G4_DATA
-# for their (cx,cy,r) + captured point-set.
+# (label, start_angle, end_angle) -- the 4 pinned arcs; (cx,cy,r) and the
+# captured point set come from G4_DATA.
 ARC_CASES = [
     ("arc_0_hpi", 0.0, 1.57), ("arc_hpi_pi", 1.57, 3.14),
     ("arc_wrap", 3.0, 1.0), ("arc_full628", 0.0, 6.28),
@@ -214,7 +211,7 @@ ARC_CASES = [
 
 
 def zcirc_keep(m, arcf, M, S, E, wrapf, fullw, octant, qx):
-    """Drive the REAL gfx_circ_keep: wedge cells + GFX_QX poked, octant in A."""
+    """Drive the real gfx_circ_keep: wedge cells + GFX_QX poked, octant in A."""
     m.poke(m.addr("GFX_ARCF"), arcf)
     m.poke_w(m.addr("GFX_M"), _w16(M))
     m.poke(m.addr("GFX_WS_O"), S[0])
@@ -235,7 +232,7 @@ def _rdw(m, name):
 
 def zwedge_prep(m, soct, su14, eoct, eu14, r, sneg=0, eneg=0,
                 aspmaj=0, asps=256):
-    """Drive the REAL gfx_circ_wedge_prep end to end: pokes the two
+    """Drive the real gfx_circ_wedge_prep end to end: pokes the two
     (oct_raw, u14) records + R/SNEG/ENEG/ASPMAJ/ASPS, calls it, returns
     (M, S, E, wrapf, fullw) read back from the wedge cells."""
     m.poke_w(m.addr("GFX_SOCT"), _w16(soct))
@@ -256,12 +253,12 @@ def zwedge_prep(m, soct, su14, eoct, eu14, r, sneg=0, eneg=0,
 
 
 def make_p1_tenant_machine():
-    """A machine in the PAGE-1-TENANT memory map: main low-region float pack +
-    main page-0 (from the reloc image at $2812) with the sub-ROM's page 1
-    ($4000-$7FFF, the CIRCLE-parse tenant + its moved float glue) overlaid on top
-    of main page 1. This is exactly what a page-1 CALSLT sees -- so the tenant's
-    cpt_boundary_prep can call fp_cmp/fp_mul/... (low region, present) and read its
-    own GFX_*_PI constants (sub page 1). Returns (machine, sub_symbols)."""
+    """A machine in the page-1-tenant memory map: main low-region float pack and
+    page 0 (reloc image at $2812) with the sub-ROM's page 1 ($4000-$7FFF, the
+    CIRCLE-parse tenant and its moved float glue) overlaid on main page 1, as a
+    page-1 CALSLT sees it. The tenant's cpt_boundary_prep can then call
+    fp_cmp/fp_mul/... and read its own GFX_*_PI constants. Returns
+    (machine, sub_symbols)."""
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
     sub_bytes = open(SUB_ROM, "rb").read()
     m.mem[0x4000:0x8000] = sub_bytes[0x4000:0x8000]   # overlay the sub tenant page 1
@@ -269,11 +266,11 @@ def make_p1_tenant_machine():
 
 
 def zboundary_prep_resident(mt, cpt_addr, theta_abs, dest="GFX_SOCT"):
-    """Drive cpt_boundary_prep (the CIRCLE-parse tenant's D-ARCMASK
-    single-precision marshal, sub/circleparse.asm) on the page-1 tenant
-    machine `mt`: poke a canonical FPNUM into ARGA, point GFX_CS_AY at
-    `dest`, call, return the (oct_raw, u14) record it wrote. Pass theta as a
-    STRING for an exact BCD image of the BASIC literal."""
+    """Drive cpt_boundary_prep (the CIRCLE-parse tenant's single-precision
+    marshal, sub/circleparse.asm) on the page-1 tenant machine `mt`: poke a
+    canonical FPNUM into ARGA, point GFX_CS_AY at `dest`, call, return the
+    (oct_raw, u14) record it wrote. Pass theta as a string for an exact BCD
+    image of the BASIC literal."""
     poke_fpnum(mt, mt.addr("ARGA"), theta_abs)
     mt.poke_w(mt.addr("GFX_CS_AY"), mt.addr(dest))
     mt.call(cpt_addr)
@@ -282,11 +279,10 @@ def zboundary_prep_resident(mt, cpt_addr, theta_abs, dest="GFX_SOCT"):
 
 
 def zcirc_full_draw(m, cx, cy, r):
-    """Drive the REAL gfx_circle_op loop end-to-end, including its OWN gco_loop
-    termination test -- unlike zcirc_octant_steps, which drives gfx_circ_init/
-    next via a PYTHON-decided "while x<=y" and never exercises the asm's own
-    termination check. This is the actual site of the r=0 bug (signed vs.
-    unsigned compare when QY goes negative -- see the G4 slice report)."""
+    """Drive the real gfx_circle_op loop end to end, including its own gco_loop
+    termination test, which zcirc_octant_steps does not exercise (it steps
+    gfx_circ_init/next under a Python "while x<=y"). That test must be signed:
+    QY goes negative at r=0."""
     m.poke_w(m.addr("GFX_CXC"), _w16(cx))
     m.poke_w(m.addr("GFX_CYC"), _w16(cy))
     m.poke_w(m.addr("GFX_R"), _w16(r))
@@ -299,8 +295,8 @@ def zcirc_full_draw(m, cx, cy, r):
 
 def zcirc_octant_steps(m, r):
     """Drive gfx_circ_init/gfx_circ_next (sub/graphics.asm); collect the raw
-    (x,y) stepper sequence (pre-mirroring) -- mirrors zbres's role for the
-    G3 Bresenham test below."""
+    (x,y) stepper sequence (pre-mirroring), as zbres does for the Bresenham
+    test."""
     m.poke_w(m.addr("GFX_R"), _w16(r))
     m.call("gfx_circ_init")
     x, y = _rd16s(m, "GFX_QX"), _rd16s(m, "GFX_QY")
@@ -345,8 +341,8 @@ ADDR_CASES = [
 ]
 
 # --- gfx_color_rmw (G2): in A=c, B=cur, D=mask, E=pattern -> A=colour, E=pattern --
-# Oracle: spec-basic-graphics.md §11.3, and D-FULLCLASH's VRAM readings
-# (scratchpad/drawclash_vram.out). cur = hi(fg)|lo(bg).
+# Oracle: spec-basic-graphics.md §11.3 and the VRAM readings in
+# scratchpad/drawclash_vram.out. cur = hi(fg)|lo(bg).
 #   c == bg               -> clear the bit, colour unchanged
 #   (pattern|mask) == $FF and c != fg -> clear the bit, bg := c (fg kept)
 #   otherwise             -> set the bit, colour (c<<4)|bg
@@ -359,7 +355,7 @@ RMW_CASES = [
     (13, 0x04, 0x80, 0x00, 0xD4, 0x80),  # omitted-c PSET uses FORCLR=13 -> $D4
     (6,  0x64, 0x80, 0x00, 0x64, 0x80),  # PRESET(0,0),6 == PSET,6 (§11.3)
     (0,  0x40, 0x80, 0x80, 0x40, 0x00),  # c=0 == bg 0 -> clear
-    (3,  0x21, 0x80, 0xFF, 0x23, 0x7F),  # D-FULLCLASH: full byte, new colour -> bg
+    (3,  0x21, 0x80, 0xFF, 0x23, 0x7F),  # full byte, new colour -> bg
     (3,  0x21, 0x01, 0xFE, 0x23, 0xFE),  # seven set + the eighth -> $FE / $23
     (2,  0x21, 0x80, 0xFF, 0x21, 0xFF),  # full byte, SAME colour -> unchanged
     (2,  0x21, 0x01, 0xFE, 0x21, 0xFF),  # the eighth in the same colour -> $FF
@@ -396,27 +392,23 @@ ABS_CASES = [
     (-1, 1, 0xFF), (-5, 5, 0xFF), (-0x8000, 0x8000, 0xFF), (-100, 100, 0xFF),
 ]
 
-# --- gfx_bres_init at the $8000 fixed point (D-NEG8K) -------------------------
-# docs/fixpoint8000-msx1-sweep.md §4.1. gfx_abs16($8000) returns $8000 -- the
-# value is its own two's-complement negation, and ABS_CASES above already
-# asserts that. This block asserts the half that makes it CORRECT rather than a
-# defect: every consumer in gfx_bres_init reads that result as an UNSIGNED
-# magnitude. GFX_CNT counts down with `dec hl` + an or-zero test, GFX_ERR is a
-# LOGICAL `srl h / rr l`, and the steep test compares with `sbc hl,de` + CF. So
-# a 32768-wide span is a real 32768 steps, not a wrapped -32768.
+# --- gfx_bres_init at the $8000 fixed point -----------------------------------
+# docs/fixpoint8000-msx1-sweep.md §4.1. gfx_abs16($8000) returns $8000 (the
+# value is its own two's-complement negation; ABS_CASES above asserts that).
+# This block asserts why that is correct: every consumer in gfx_bres_init reads
+# the result as an unsigned magnitude. GFX_CNT counts down with `dec hl` + an
+# or-zero test, GFX_ERR is a logical `srl h / rr l`, and the steep test compares
+# with `sbc hl,de` + CF. So a 32768-wide span is 32768 steps, not a wrapped
+# -32768.
 #
-# Reachable from `LINE(-32768,0)-(0,0)`, which the emulator probe deliberately
-# does NOT run (32768 masked plot steps -- see basic_probe_graphics.py's
-# ovf_ok_min note, which picks a one-pixel span for exactly that reason). Here
-# it costs one call and draws nothing.
+# Reachable from `LINE(-32768,0)-(0,0)`, which the emulator probe does not run
+# (32768 masked plot steps; see the ovf_ok_min note in basic_probe_graphics.py).
+# Here it costs one call and draws nothing.
 # (x1, y1, x2, y2, dmaj, dmin, cnt, err, steep)
 BRES_8000_CASES = [
     (-0x8000, 0, 0, 0, 0x8000, 0, 0x8000, 0x4000, 0),   # dx = +$8000, x-major
     (0, 0, -0x8000, 0, 0x8000, 0, 0x8000, 0x4000, 0),   # dx = -$8000, same magnitude
-    # y-major: the swap makes DMAJ the LARGER of the two (ady), DMIN adx --
-    # this row's expectation was written INVERTED first and the test corrected
-    # it; the source says so in as many words ("steep (y-major): DMAJ=ady,
-    # DMIN=adx (swap)") and the prediction was made without re-reading it.
+    # y-major: the swap makes DMAJ the larger of the two (ady), DMIN adx
     (0, -0x8000, 0, 0, 0x8000, 0, 0x8000, 0x4000, 1),   # dy = $8000 -> y-major
 ]
 
@@ -424,7 +416,7 @@ BRES_8000_CASES = [
 # Oracle: the VG-8020 captured bitmaps (scratchpad/g3_line_char.out). pybres()
 # replicates the fitted variant (err=dmaj>>1, step when err>=dmaj, major sorted
 # ascending) and is asserted == the captured ground truth below; the asm is then
-# asserted == pybres over a battery -> asm == reference, transitively.
+# asserted == pybres over a battery, so asm == reference.
 CAPTURED = {
     (0, 0, 20, 7): {(x, y) for y, xs in {
         0: [0, 1], 1: [2, 3, 4], 2: [5, 6, 7], 3: [8, 9], 4: [10, 11, 12],
@@ -483,40 +475,34 @@ def zbres(m, x0, y0, x1, y1):
 
 # --- G5 PAINT (docs/spec-basic-graphics-g5.md) -----------------------------
 # The tenant's span-fill engine (sub/graphics.asm gfx_paint_flood/_process/
-# _scan_row + the GFX_PSTK stack) is pure RAM-and-VDP-access logic; msxtest has
-# no VDP model (the real hardware colour-clash/latch behaviour is differential-
-# only, probes/basic_probe_graphics.py), so gfx_border_read (the border test's
-# VDP read) and gfx_paint_plot (the paint) are TRAPPED against a host-side
-# "virtual screen" dict {(x,y): colour} -- everything ELSE under test (the span
-# stack, the extend/scan/push/pop control flow) is the REAL assembled tenant.
+# _scan_row + the GFX_PSTK stack) is pure RAM-and-VDP-access logic. msxtest has
+# no VDP model (real colour-clash/latch behaviour is differential-only,
+# probes/basic_probe_graphics.py), so gfx_border_read (the border test's VDP
+# read) and gfx_paint_plot (the paint) are trapped against a host-side "virtual
+# screen" dict {(x,y): colour}. The span stack and the extend/scan/push/pop
+# control flow are the real assembled tenant.
 def py_paint_flood(screen, w, h, seed, C, B):
-    """Own-design oracle mirroring gfx_paint_inside's own rule EXACTLY: 4-
-    connected flood from seed, painting C, stopping a walk at a pixel whose
-    colour is already C -- and, ONLY WHEN C == B, also at one whose colour is B (see sub/graphics.asm gfx_paint_op's
-    header for why "already C" is needed, not just "!=B" -- the teeth test
-    below). BIT-AWARE (matches the gfx_paint_read/gfx_paint_inside VG-8020
-    bug fix, sub/graphics.asm): a pixel not present in `screen` is UNDRAWN
-    background -- it can never be a B-border (only an actual drawn pixel can
-    be), it is only short-circuited by the "already C" rule. `screen` (the
-    virtual VDP model this whole test file uses) already encodes "drawn" as
-    "has an entry" -- a fixture never stores a drawn pixel whose colour is 0,
-    so this is a faithful mapping, not a new fixture requirement. screen is
-    mutated in place; returns the painted-pixel set."""
+    """Oracle for gfx_paint_inside's rule: 4-connected flood from seed, painting
+    C, stopping a walk at a pixel whose colour is already C and, only when
+    C == B, also at one whose colour is B (see sub/graphics.asm gfx_paint_op's
+    header for why "already C" is needed). Bit-aware: a pixel absent from
+    `screen` is undrawn background; it can never be a B-border, only the
+    "already C" rule stops it. `screen` encodes "drawn" as "has an entry" (a
+    fixture never stores a drawn pixel of colour 0). `screen` is mutated in
+    place; returns the painted-pixel set."""
     def inside(x, y):
         if not (0 <= x < w and 0 <= y < h):
             return False
         if (x, y) in screen:
             colour = screen[(x, y)]
-            # 🔴 D-NTFLOOD: A DRAWN PIXEL BOUNDS ONLY WHEN C == B, in SCREEN 2.
-            # R-FLOOD, measured on BOTH references by D-NTSEP: with C != B the
-            # reference walk does not bound at all -- it fills past every wall,
-            # in both arrangements, including one whose colour is neither B nor
-            # C. The rival "only B-coloured pixels stop bounding" is refuted by
-            # the same rows. Written from the RULE, not from the Z80: the
+            # In SCREEN 2 a drawn pixel bounds only when C == B. Measured on both
+            # references: with C != B the walk does not bound at all and fills
+            # past every wall, including one whose colour is neither B nor C;
+            # the rival "only B-coloured pixels stop bounding" is refuted by the
+            # same rows. Written from the rule, not from the Z80: the
             # emulator-side rows (ntwall_sep / ntwall_probe / graphics-
-            # acceptance) are what validate against the references, and this
-            # oracle's job is to be an INDEPENDENT expression of the same
-            # sentence so the two can disagree.
+            # acceptance) validate against the references, and this oracle is an
+            # independent expression of the same rule so the two can disagree.
             if C != B:
                 return colour != C
             return colour != B and colour != C
@@ -538,24 +524,21 @@ def py_paint_flood(screen, w, h, seed, C, B):
 
 
 def run_asm_paint(m, screen, seed, C, B):
-    """Drive the REAL gfx_paint_op against `screen` (mutated in place) via
+    """Drive the real gfx_paint_op against `screen` (mutated in place) via
     trapped gfx_paint_read/gfx_paint_plot. Returns GFX_POVF (1 = the span
     stack overflowed and the fill aborted early).
 
-    gfx_paint_read (not gfx_border_read -- the VG-8020 bug fix,
-    sub/graphics.asm gfx_paint_read's own header) reports BOTH the effective
-    colour AND whether the pixel is DRAWN (present in `screen`) via Zf: a
-    pixel absent from `screen` is undrawn background, Zf=1. This host model
-    cannot represent real VDP colour-CLASH (one group's shared attribute
-    byte) -- that mechanism is VDP-differential-only, gated by
-    probes/basic/basic_probe_graphics.py's PAINT phases, not here; this
-    trapped model validates the pure flood-fill graph-walk (topology, stack
+    gfx_paint_read (header in sub/graphics.asm) reports both the effective
+    colour and, via Zf, whether the pixel is drawn (present in `screen`); a
+    pixel absent from `screen` is undrawn background, Zf=1. This model cannot
+    represent real VDP colour clash (one group's shared attribute byte); that
+    is gated by the PAINT phases of probes/basic/basic_probe_graphics.py. The
+    trapped model validates the flood-fill graph walk (topology, stack
     behaviour, termination) against the Python oracle below."""
-    # D-PAINTSP: gfx_paint_op's own gfx_pstk_reset sets the span stack up from SP
-    # and ARYEND, and ARYEND is found by WALKING the arrays from ARYTAB to their
-    # $00 terminator -- so the harness must supply an (empty) array region, as a
-    # booted machine always has. Without it ARYTAB=0 and the walk ran through
-    # the ROM forever (runaway at the first cut).
+    # gfx_paint_op's gfx_pstk_reset sets the span stack up from SP and ARYEND,
+    # and ARYEND is found by walking the arrays from ARYTAB to their $00
+    # terminator, so the harness supplies an empty array region as a booted
+    # machine has. Otherwise ARYTAB=0 and the walk runs through the ROM forever.
     m.poke_w(m.addr("ARYTAB"), 0x9000)
     m.poke(0x9000, b"\x00")
     m.poke(m.addr("GFX_POVF"), 0)
@@ -564,17 +547,16 @@ def run_asm_paint(m, screen, seed, C, B):
         pt = (mm.cpu.e, mm.cpu.d)
         drawn = pt in screen
         mm.cpu.a = screen.get(pt, 0)
-        mm.cpu.f = 0x00 if drawn else 0x40   # Zf=1 iff bit CLEAR (background)
+        mm.cpu.f = 0x00 if drawn else 0x40   # Zf=1 iff bit clear (background)
     m.trap("gfx_paint_read", do_read)
 
-    # 🔴 D-PAINTCELL: THE SCREEN-2 NEIGHBOUR-ROW SCAN NO LONGER CALLS
-    # gfx_paint_read. It asks gfx_paint_cell for a whole cell's eight answers at
-    # once (C = the inside mask, bit 7 = column x&$F8), so that leaf is trapped
-    # too, against the same virtual screen and the SAME rule gfx_paint_read's
-    # trap feeds gfx_paint_inside: in SCREEN 2 "inside" is just "effective colour
-    # != C" (gfx_paint_cell's header derives it), an undrawn pixel reading 0.
-    # Without this trap the cell path reads the harness's idle bus ($FF) and the
-    # first case runs away. The leaf's REAL byte logic is
+    # The SCREEN-2 neighbour-row scan asks gfx_paint_cell for a whole cell's
+    # eight answers at once (C = the inside mask, bit 7 = column x&$F8), so that
+    # leaf is trapped too, against the same virtual screen and the rule
+    # gfx_paint_read's trap feeds gfx_paint_inside: in SCREEN 2 "inside" is
+    # "effective colour != C", an undrawn pixel reading 0 (gfx_paint_cell's
+    # header derives it). Untrapped, the cell path reads the idle bus ($FF) and
+    # the first case runs away. The leaf's real byte logic is
     # tests/test_paintcell.py's subject (real VRAM bytes, old path vs new).
     def do_cell(mm):
         c = mm.peek(mm.addr("GFX_C"))[0]
@@ -594,18 +576,15 @@ def run_asm_paint(m, screen, seed, C, B):
         screen[(x, y)] = c
     m.trap("gfx_paint_plot", do_plot)
 
-    # 🔴 D-PAINTVRAM: THE SECOND WRITE PATH. A span's WHOLE CELLS no longer go
-    # through gfx_paint_plot at all -- gfx_paint_row splits the span the way
-    # gbf_row splits a `,BF` scanline and writes each fully-covered cell BLIND
-    # through gfx_span_bytes (pattern $00 + the colour in the background nibble,
-    # D-BFBYTE's storage rule, which is what both references leave and this ROM
-    # did not: docs/spec-basic-paintvram.md). Without this trap those pixels are
-    # simply absent from the model, gfx_paint_read then reports them UNDRAWN, and
-    # the graph-walk under test is being driven by a screen that never got
-    # painted -- the three whole-algorithm cases below failed exactly that way.
+    # Second write path: a span's whole cells go through gfx_paint_row, which
+    # splits the span the way gbf_row splits a `,BF` scanline and writes each
+    # fully covered cell blind through gfx_span_bytes (pattern $00 + the colour
+    # in the background nibble; docs/spec-basic-paintvram.md). Untrapped, those
+    # pixels are absent from the model, gfx_paint_read reports them undrawn, and
+    # the walk is driven by a screen that never got painted.
     # in: B = cell count, D = y, E = x of the first (cell-aligned) whole cell.
-    # This model is still a PIXEL model; the byte ENCODING it stands for is
-    # gated by basic_probe_graphics.py's PHASE H-V, not here.
+    # This is still a pixel model; the byte encoding it stands for is gated by
+    # basic_probe_graphics.py's PHASE H-V.
     def do_span_bytes(mm):
         n, y, x0 = mm.cpu.b, mm.cpu.d, mm.cpu.e
         c = mm.peek(mm.addr("GFX_C"))[0]
@@ -613,10 +592,8 @@ def run_asm_paint(m, screen, seed, C, B):
             screen[(x0 + k, y)] = c
     m.trap("gfx_span_bytes", do_span_bytes)
 
-    # ...and SCREEN 2 explicitly. gfx_paint_row and gbf_row both branch on
-    # gfx_is_mc (SCRMOD == 3), and until D-PAINTVRAM nothing in this file set
-    # SCRMOD at all -- the SCREEN-2 arm was being taken by whatever the simulated
-    # RAM happened to hold. An implicit mode is not a mode.
+    # SCREEN 2 explicitly: gfx_paint_row and gbf_row both branch on gfx_is_mc
+    # (SCRMOD == 3), and an unset mode takes whatever the simulated RAM holds.
     m.poke(m.addr("SCRMOD"), 2)
     m.poke_w(m.addr("GXPOS"), seed[0])
     m.poke_w(m.addr("GYPOS"), seed[1])
@@ -637,11 +614,11 @@ def rect_ring(x0, y0, x1, y1):
 
 
 def naive_flood_pushes(w, h, seed, B, budget):
-    """Teeth oracle: the SAME per-pixel stack shape as a scanline flood, but
-    WITHOUT gfx_paint_inside's "already == C" stop (only "!= B") -- a painted
+    """Teeth oracle: the same per-pixel stack shape as a scanline flood, but
+    without gfx_paint_inside's "already == C" stop (only "!= B"): a painted
     pixel (marked 1, deliberately != B) always re-qualifies as fillable, so
-    revisits never stop. Pure Python; returns the push count (capped at
-    `budget`) to show it explodes rather than converging."""
+    revisits never stop. Returns the push count (capped at `budget`) to show it
+    explodes rather than converging."""
     def inside_naive(x, y, scr):
         return 0 <= x < w and 0 <= y < h and scr.get((x, y), 0) != B
     scr, stack, pushes = {}, [seed], 0
@@ -671,13 +648,13 @@ def build_reloc():
 
 
 # --- G6 DRAW (docs/spec-basic-graphics-g6.md §3/§4) --------------------------
-# The two pure leaves of the DRAW tenant. Both are exactly-measured rules, so
-# the fixtures below ARE the measurements (scratchpad/g6_draw_notes.md §3/§4),
+# The two pure leaves of the DRAW tenant. Both are exactly measured rules, so
+# the fixtures below are the measurements (scratchpad/g6_draw_notes.md §3/§4),
 # not a re-derivation of the implementation.
 #
-#   gdrw_scale   distance = signed16((n * S) mod 65536) / 4, truncating TOWARD
-#                ZERO. The wrap is load-bearing: it is what makes `U32767` move
-#                DOWN one pixel on the reference.
+#   gdrw_scale   distance = signed16((n * S) mod 65536) / 4, truncating toward
+#                zero. The wrap is load-bearing: it makes `U32767` move down one
+#                pixel on the reference.
 #   gdrw_rotate  one angle step is (dx,dy) -> (dy,-dx); A1 turns U into L.
 def zscale(m, n, s):
     m.poke_w(m.addr("GFX_DARG"), n & 0xFFFF)
@@ -701,7 +678,7 @@ def zrotate(m, dx, dy, angle):
     return _rd16s(m, "GFX_DDX"), _rd16s(m, "GFX_DDY")
 
 
-# (n, S) pairs: the five large-count wraps MEASURED on the reference, the
+# (n, S) pairs: the five large-count wraps measured on the reference, the
 # quarter-unit cases, and the negative-rounding cases that discriminate
 # truncate-toward-zero from floor (S3U-10 gives 7 on the reference, not 8).
 DRAW_SCALE_CASES = [(n, s) for n, s in [
@@ -764,7 +741,7 @@ def run():
               f"gfx_abs16 {v:>7} -> |{cpu.hl}| (want {want_abs}) "
               f"sign=${cpu.a:02X} (want ${want_sign:02X})")
 
-    # --- gfx_bres_init at $8000 (D-NEG8K) ---
+    # --- gfx_bres_init at $8000 ---
     for x1, y1, x2, y2, dmaj, dmin, cnt, err, steep in BRES_8000_CASES:
         for nm, v in (("GFX_X1", x1), ("GFX_Y1", y1), ("GFX_X2", x2), ("GFX_Y2", y2)):
             m.poke_w(m.addr(nm), v & 0xFFFF)
@@ -799,8 +776,8 @@ def run():
         check(got == want, f"gfx_circ_init/next r={r:2d} octant set == pymidpoint oracle "
               f"({len(got)} pts)" + ("" if got == want else f"  DIFF {sorted(got ^ want)[:6]}"))
 
-    # asm octants + centre == the CAPTURED VG-8020 circles (the real oracle,
-    # scratchpad/g4_pointsets.json) -- the crux-1 de-risker, emulator-free.
+    # asm octants + centre == the captured VG-8020 circles (the real oracle,
+    # scratchpad/g4_pointsets.json), emulator-free.
     for label in ("circ_r4", "circ_r7", "circ_r8", "circ_r12", "circ_r15", "circ_r20"):
         d = G4_DATA[label]
         r = int("".join(c for c in label if c.isdigit()))
@@ -813,7 +790,7 @@ def run():
     def zcirc_bad_d0(m, r):
         m.poke_w(m.addr("GFX_R"), _w16(r))
         m.call("gfx_circ_init")
-        m.poke_w(m.addr("GFX_QD"), _w16(r - 1))    # corrupt d0 (was 1-r; flip its sign)
+        m.poke_w(m.addr("GFX_QD"), _w16(r - 1))    # corrupt d0 (sign flip of 1-r)
         x, y = _rd16s(m, "GFX_QX"), _rd16s(m, "GFX_QY")
         steps = [(x, y)]
         while x <= y:
@@ -826,22 +803,18 @@ def run():
     good = midpoint_circle_octants(15)
     check(bad != good, "teeth: corrupting d0 changes the r=15 point set (anti-green-build)")
 
-    # --- gco_loop termination (r=0 bug, G4 slice report): the REAL asm loop's --
-    # own "while QX<=QY" test must be SIGNED. r=0 drives QY to -1 after the one
-    # valid step; an unsigned cf-based test reads -1 as 65535 (never <= QX) and
-    # the loop never stops, drawing extra garbage octant points. Drives the
-    # actual gfx_circle_op loop (not just the pure init/next stepper, which is
-    # driven by a PYTHON while-loop and never exercises the asm's own check) and
-    # asserts it halts at the SAME (QX,QY) the pure stepper says is one-past-the-
-    # last-valid-point, for a battery including the r=0 edge and every captured
-    # radius.
+    # --- gco_loop termination: the real asm loop's own "while QX<=QY" test must --
+    # be signed. r=0 drives QY to -1 after the one valid step; an unsigned
+    # cf-based test reads -1 as 65535 (never <= QX) and the loop never stops,
+    # drawing extra garbage octant points. Drives the actual gfx_circle_op loop
+    # (not just the pure init/next stepper, which a Python while-loop drives and
+    # which never exercises the asm's own check) and asserts it halts at the
+    # same (QX,QY) the pure stepper says is one past the last valid point, for a
+    # battery including the r=0 edge and every captured radius.
     for r in (0, 1, 2, 3, 4, 7, 8, 12, 15, 20):
-        zcirc_octant_steps(m, r)               # leaves the machine one step PAST
-                                                # the last valid (x,y) (its own
-                                                # python while-loop always calls
-                                                # gfx_circ_next once more than it
-                                                # appends) -- this IS the reference
-                                                # termination point, read directly.
+        zcirc_octant_steps(m, r)               # leaves the machine one step past
+                                                # the last valid (x,y): the
+                                                # reference termination point
         want_x, want_y = _rd16s(m, "GFX_QX"), _rd16s(m, "GFX_QY")
         zcirc_full_draw(m, 50, 50, r)          # drives gco_loop's OWN check
         got_x, got_y = _rd16s(m, "GFX_QX"), _rd16s(m, "GFX_QY")
@@ -857,9 +830,9 @@ def run():
         want = gfx_scale_off(off, S)
         check(got == want, f"gfx_circ_scale v={off:4d} S={S:3d} -> {got} (want {want})")
 
-    # --- gfx_clamp_coords (D-SPOKELINE): every line endpoint clamps to the --
-    # screen, X to 0..255, Y to 0..191 -- measured against the VG-8020 on 14
-    # discriminating rows over all four edges (LINE, spokes, box outlines).
+    # --- gfx_clamp_coords: every line endpoint clamps to the screen, X to 0..255,
+    # Y to 0..191 -- measured against the VG-8020 on 14 discriminating rows over
+    # all four edges (LINE, spokes, box outlines).
     CLAMP_CASES = [
         # (x1, y1, x2, y2) -> clamped
         ((10, 20, 200, 150), (10, 20, 200, 150)),      # on-screen: unchanged
@@ -881,10 +854,10 @@ def run():
                                            "GFX_Y2"))
         check(got == want, f"gfx_clamp_coords {coords} -> {got} (want {want})")
 
-    # --- gbf_split (D-BFBYTE): the per-scanline run split ---------------------
+    # --- gbf_split: the per-scanline run split --------------------------------
     # fl = (xl+7)>>3, fr = ((xr+1)>>3)-1; B = fr-fl+1 whole bytes (0 = none),
     # D = x of the first whole cell. Both halves are computed in 16 bits, and
-    # the last three rows are why: xl+7 overflows a byte above 248 and fr
+    # the last three rows show why: xl+7 overflows a byte above 248 and fr
     # reaches -1 below xr=7. In 8 bits `LINE(255,0)-(255,0),,BF` would report
     # 32 whole bytes and blind-fill the whole scanline.
     SPLIT_CASES = [
@@ -892,7 +865,7 @@ def run():
         ((0, 7), (1, 0)),          # exactly one cell
         ((8, 15), (1, 8)),         # exactly one cell, not the first
         ((0, 15), (2, 0)),         # two cells
-        ((3, 20), (1, 8)),         # partial | WHOLE | partial
+        ((3, 20), (1, 8)),         # partial | whole | partial
         ((4, 11), (0, None)),      # 8 px, straddling: NO whole byte
         ((5, 5), (0, None)),       # one pixel
         ((0, 6), (0, None)),       # fr = -1
@@ -900,7 +873,7 @@ def run():
         ((1, 254), (30, 8)),       # the whole scanline bar both end pixels
         ((248, 255), (1, 248)),    # the LAST cell, whole
         ((249, 255), (0, None)),   # the last cell, partial -> fl = 32 > fr
-        ((255, 255), (0, None)),   # ⚠️ xl+7 = 262: the 8-bit overflow row
+        ((255, 255), (0, None)),   # xl+7 = 262: the 8-bit overflow row
     ]
     for (xl, xr), (want_n, want_x) in SPLIT_CASES:
         m.poke_w(m.addr("GFX_TX1"), _w16(xl))
@@ -911,19 +884,19 @@ def run():
                   f" (want {want_n}"
                   f"{'' if want_x is None else ' at x=%d' % want_x})")
 
-    # gbf_shr3 is the 16-bit >>3 both halves lean on -- including the values a
-    # byte cannot hold, which is the whole reason it is 16-bit.
+    # gbf_shr3 is the 16-bit >>3 both halves use, including values a byte cannot
+    # hold.
     for v, want in ((0, 0), (7, 0), (8, 1), (255, 31), (256, 32), (262, 32),
                     (0xFFFF, 0x1FFF)):
         cpu = m.call("gbf_shr3", h=(v >> 8) & 0xFF, l=v & 0xFF)
         check(cpu.hl == want, f"gbf_shr3 {v} -> {cpu.hl} (want {want})")
 
-    # --- gbf_max16 / gfx_bf_gxpos (D-DRAWCLAMP): a box FILL leaves the -------
-    # CLAMPED BOX'S BOTTOM-RIGHT in GXPOS/GYPOS, while GRPACX/GRPACY keep the
-    # raw p2 and the `B` OUTLINE arm leaves GXPOS raw too. Measured on the
-    # VG-8020: `LINE(200,150)-(-30,-20),,BF` reports 200/150 -- which is what
-    # separates max-on-each-axis from "the last pixel the fill painted" (the
-    # fill runs bottom-to-top there, ending at y=0).
+    # --- gbf_max16 / gfx_bf_gxpos: a box fill leaves the clamped box's -------
+    # bottom-right in GXPOS/GYPOS, while GRPACX/GRPACY keep the raw p2 and the
+    # `B` outline arm leaves GXPOS raw too. Measured on the VG-8020:
+    # `LINE(200,150)-(-30,-20),,BF` reports 200/150, which separates
+    # max-on-each-axis from "the last pixel the fill painted" (the fill runs
+    # bottom-to-top there, ending at y=0).
     MAX16_CASES = [
         ((0, 0), 0), ((5, 9), 9), ((9, 5), 9), ((7, 7), 7),
         ((0, 255), 255), ((255, 0), 255), ((191, 0), 191),
@@ -933,7 +906,7 @@ def run():
                      d=(b >> 8) & 0xFF, e=b & 0xFF)
         check(cpu.hl == want, f"gbf_max16 max({a},{b}) -> {cpu.hl} (want {want})")
 
-    # The stash holds the CLAMPED corners in either order; the residue is the
+    # The stash holds the clamped corners in either order; the residue is the
     # per-axis max of the two, never p2 and never the last row painted.
     BF_GXPOS_CASES = [
         # (TX1, TY1, TX2, TY2) -> (GXPOS, GYPOS)
@@ -951,15 +924,15 @@ def run():
         got = (_rd16s(m, "GXPOS"), _rd16s(m, "GYPOS"))
         check(got == want, f"gfx_bf_gxpos {coords} -> {got} (want {want})")
 
-    # --- gfx_circ_keep: the D-ARCMASK step-index wedge, driven point by ------
-    # point against the Python oracle (py_keep, the pre-asm simulation).
-    # Battery covers: both parities, both wrap states, FULLW, ARCF=0, the two
-    # boundary-equality rows (closed interval), and the normalization edges --
-    # pos = -1 (odd octant, qx = M+1) and pos = M (even octant, qx = M).
+    # --- gfx_circ_keep: the step-index wedge, driven point by point against the
+    # Python oracle (py_keep). Battery covers: both parities, both wrap states,
+    # FULLW, ARCF=0, the two boundary-equality rows (closed interval), and the
+    # normalization edges -- pos = -1 (odd octant, qx = M+1) and pos = M (even
+    # octant, qx = M).
     KEEP_CASES = [
         # M, S,        E,        wrapf, fullw, octant, qx
         (67, (0, 10), (2, 5), 0, 0, 0, 10),     # P == S -> keep (closed)
-        (67, (0, 10), (2, 5), 0, 0, 2, 62),     # odd o=2? no: o2 even par -- P == E via normalize? plain inside check below
+        (67, (0, 10), (2, 5), 0, 0, 2, 62),     # even octant: a plain inside check
         (67, (0, 10), (2, 5), 0, 0, 1, 30),     # inside, odd octant
         (67, (0, 10), (2, 5), 0, 0, 5, 30),     # clearly outside
         (67, (6, 60), (1, 20), 1, 0, 7, 30),    # wraps 0: inside the wrap
@@ -978,7 +951,7 @@ def run():
     got = zcirc_keep(m, 0, 67, (0, 10), (2, 5), 0, 0, 5, 30)
     check(got is True, "gfx_circ_keep ARCF=0 -> always keep")
 
-    # --- gfx_circ_wedge_prep: M = floor(r/sqrt(2)) EXACTLY ------------------
+    # --- gfx_circ_wedge_prep: M = floor(r/sqrt(2)) exactly ------------------
     # incl. three of the 410 radii where the bare (r*46341)>>16 overshoots --
     # the teeth for the 2*M*M<=r*r floor correction.
     for r in (0, 1, 2, 15, 24, 95, 190, 200, 1393, 2209, 3025, 23169, 32767):
@@ -1007,16 +980,14 @@ def run():
               f"-> {got} (want {want})")
 
     # --- spoke endpoint = the octant point at the boundary ------------------
-    # G4-arcbnd round 3 (banked July, read by D-ARCMASK): the reference's
-    # spoke at theta=-0.01 lands on (15,0) -- the octant point -- NOT on the
-    # retired QTAB vector's nudged (15,-1). That row is the teeth here.
+    # Reference capture, round 3: the spoke at theta=-0.01 lands on (15,0), the
+    # octant point, not (15,-1). That row is the teeth here.
     SPOKE_CASES = [
         # theta, r, want (pre-scale vector, screen convention)
-        (0.01, 15, (15, 0)),           # round 3: the defect the rewrite fixes
+        (0.01, 15, (15, 0)),           # round 3
         (1.57, 15, (1, -15)),          # the gate's own spoke_270 endpoint
         (0.1, 15, (15, -1)),           # spoke_wedge2's short spoke
-        (1.57, 400, (1, -400)),        # r=400: the QTAB 255-cap used to short
-                                       # this to (1,-398)
+        (1.57, 400, (1, -400)),        # r=400: a 255-capped vector gives (1,-398)
         (3.14, 20, (-20, -1)),         # octant 3, step 1 mirrored: the
                                        # boundary is 0.002 rad shy of pi
         (4.71, 20, (-1, 20)),          # three-quarters, y positive (screen)
@@ -1036,9 +1007,9 @@ def run():
     check(sx == fx and sy == (0 - ((abs(fy) * 128 + 128) >> 8)),
           f"spoke vec minor scale: ASPS=128 halves y ({fx},{fy})->({sx},{sy})")
 
-    # --- FULL integration: REAL wedge_prep + REAL octant loop + REAL keep ---
+    # --- Full integration: real wedge_prep + real octant loop + real keep ---
     # (static octant per mirror, the loop's own qx) == every captured VG-8020
-    # arc + both round1 boundary re-captures, EXACTLY. The records are
+    # arc + both round1 boundary re-captures, exactly. The records are
     # marshalled by the Python oracle (the circleparse half is proven
     # separately below); everything else is the shipping asm.
     def full_arcmask(m, cx, cy, r, a0, a1):
@@ -1070,10 +1041,9 @@ def run():
               f"(n={len(ref)})"
               + ("" if got == ref else f"  DIFF {sorted(got ^ ref)[:6]}"))
 
-    # --- the round2 near-cardinal sweep, through the REAL pipeline: the -----
+    # --- the round2 near-cardinal sweep, through the real pipeline: the -----
     # 1.50..1.60 presence flags of pixel (61,45) (offset (1,-15), octant 1,
-    # qx=1) -- the pin the retired +-1 nudge existed for, now carried by the
-    # single-precision marshal + the wedge alone.
+    # qx=1), carried by the single-precision marshal + the wedge alone.
     for lbl, c in G4_BND["round2"].items():
         a0 = float(c["a0"])
         os_, us = py_marshal(a0)
@@ -1083,7 +1053,7 @@ def run():
         check(got == c["present"], f"ARCMASK near-cardinal a0={a0}: (61,45) "
               f"{'kept' if got else 'dropped'} (ref: {c['present']})")
 
-    # teeth (anti-green-build): corrupting the START boundary's pos by ONE
+    # teeth (anti-green-build): corrupting the start boundary's pos by one
     # step must break a captured match -- the wedge is exact, not approximate.
     d = G4_DATA["arc_hpi_pi"]
     r = int(d["ops"].split(")")[1].split(",")[1])
@@ -1100,14 +1070,14 @@ def run():
     check(bad != ref, "teeth: nudging WS_P by one step breaks the "
           "arc_hpi_pi captured match (anti-green-build)")
 
-    # --- G5 PAINT -- the span stack (D-PAINTSP, 2026-09-27) --------------------
-    # It grows DOWN from GFX_PBASE and refuses below GFX_PFLOOR, so its capacity
-    # is whatever MEMORY the two cursors leave -- not a constant. The arms set the
+    # --- G5 PAINT -- the span stack -------------------------------------------
+    # It grows down from GFX_PBASE and refuses below GFX_PFLOOR, so its capacity
+    # is whatever memory the two cursors leave -- not a constant. The arms set the
     # cursors directly (gfx_pstk_reset derives them from SP and ARYEND).
     def pstk_setup(base, n):
         m.poke_w(m.addr("GFX_PBASE"), base)
         m.poke_w(m.addr("GFX_PSP"), base)
-        m.poke_w(m.addr("GFX_PFLOOR"), base - 3 * n)   # room for EXACTLY n entries
+        m.poke_w(m.addr("GFX_PFLOOR"), base - 3 * n)   # room for exactly n entries
         m.poke(m.addr("GFX_POVF"), 0)
 
     pstk_setup(0xD000, 10)
@@ -1126,8 +1096,7 @@ def run():
           "gfx_pstk: popping everything returns the cursor to the base")
 
     for n in (5, 200):
-        # 🎯 THE POINT OF D-PAINTSP: the capacity follows the room given -- 200
-        # entries fit where the old fixed array stopped at 120.
+        # the capacity follows the room given, not a fixed count
         pstk_setup(0xD000, n)
         for i in range(n):
             m.call("gfx_pstk_push", a=i & 0xFF, b=0, c=0)
@@ -1137,7 +1106,7 @@ def run():
         ovf2 = m.peek(m.addr("GFX_POVF"))[0]
         check(ovf2 == 1, f"gfx_pstk: entry {n + 1} crosses the floor and sets overflow")
 
-    # teeth: the LAST legal entry (the one ending exactly at the floor) stores its
+    # teeth: the last legal entry (the one ending exactly at the floor) stores its
     # payload, and the refused one did not overwrite it
     pstk_setup(0xD000, 4)
     for i in range(3):
@@ -1148,27 +1117,27 @@ def run():
     check(carry(cpu) and (cpu.a, cpu.b, cpu.c) == (77, 88, 99),
           "teeth: the boundary push stores its payload and the refused one does "
           "not overwrite it (anti-green-build)")
-    # NEGATIVE: an empty stack pops nothing and says so with CF clear
+    # an empty stack pops nothing and says so with CF clear
     pstk_setup(0xD000, 4)
     cpu = m.call("gfx_pstk_pop")
     check(not carry(cpu), "gfx_pstk: an EMPTY stack pops nothing (CF clear)")
 
     # --- G5 PAINT -- gfx_paint_inside/gfx_paint_passable decision logic -----
-    # (gfx_paint_read trapped -- BIT-AWARE, the VG-8020 bug fix's own header
-    # in sub/graphics.asm: a DRAWN pixel (bit_set=True) is tested against
-    # both GFX_B and GFX_C; an UNDRAWN/background pixel (bit_set=False) is
-    # NEVER a border -- only the "already C" rule can stop it there.)
+    # (gfx_paint_read trapped -- bit-aware, per its header in sub/graphics.asm:
+    # a drawn pixel (bit_set=True) is tested against both GFX_B and GFX_C; an
+    # undrawn/background pixel (bit_set=False) is never a border -- only the
+    # "already C" rule can stop it there.)
     def trap_paint_read(mm, c, s):
         mm.cpu.a = c
-        mm.cpu.f = 0x00 if s else 0x40     # Zf=1 iff bit CLEAR (background)
+        mm.cpu.f = 0x00 if s else 0x40     # Zf=1 iff bit clear (background)
 
     for b, c, colour, bit_set, want in [
         (5, 5, 5, True,  False),  # drawn, == B -> not inside
-        (5, 7, 7, True,  False),  # drawn, == C already -> not inside (own-design stop)
+        (5, 7, 7, True,  False),  # drawn, == C already -> not inside
         (5, 7, 3, True,  True),   # drawn, neither -> inside
         (0, 0, 0, True,  False),  # drawn, C==B==colour (the C==B bounded-case collapse)
-        (5, 7, 5, False, True),   # BUG FIX: background whose bg-nibble==B is
-                                  # NEVER a border (an undrawn pixel can't be)
+        (5, 7, 5, False, True),   # background whose bg-nibble==B is
+                                  # never a border (an undrawn pixel can't be)
         (5, 7, 7, False, False),  # background whose bg-nibble==C -> still the
                                   # "already done" stop (a no-op PAINT, C==bg)
     ]:
@@ -1183,29 +1152,24 @@ def run():
               f"-> {carry(cpu)} want {want}")
 
     # gfx_paint_passable: CF=1 iff NOT (drawn AND ==B) -- an already-C pixel
-    # (drawn or background) IS passable here, unlike gfx_paint_inside (own
-    # header: extend_lr's walk must cross an "eaten" pixel, not stop at it).
-    # 🔴 D-NTFLOOD: THIS TABLE NOW HAS A C COLUMN AND A SCREEN-MODE COLUMN,
-    # because `passable` depends on both. Its first cut poked only GFX_B and
-    # left C at whatever the previous loop had stored -- so the row it most
-    # needed to pin (`drawn, == B -> blocked`) was being answered under an
-    # ACCIDENTAL C, and the fix turned it red rather than the test catching the
-    # fix. Both regimes and both modes are spelled out here:
+    # (drawn or background) is passable here, unlike gfx_paint_inside (extend_lr's
+    # walk must cross an "eaten" pixel, not stop at it). `passable` depends on C
+    # and on the screen mode, so the table has a C column and a mode column;
+    # leaving C stale would answer the `drawn, == B -> blocked` row under an
+    # accidental C. The regimes:
     #   SCREEN 2, C == B  -> bounded, the classic rule
-    #   SCREEN 2, C != B  -> R-FLOOD: a drawn ==B pixel does NOT block
-    #   SCREEN 3 (MC)     -> the references DO bound whatever C is
+    #   SCREEN 2, C != B  -> a drawn ==B pixel does not block
+    #   SCREEN 3 (MC)     -> the references bound whatever C is
     for b, c, scrmod, colour, bit_set, want in [
         (5, 5, 2, 5, True,  False),  # SCREEN 2, C == B: drawn ==B -> blocked
         (5, 5, 2, 3, True,  True),   # SCREEN 2, C == B: drawn !=B -> passable
-        (5, 7, 2, 5, True,  True),   # 🎯 SCREEN 2, C != B: nothing bounds it
+        (5, 7, 2, 5, True,  True),   # SCREEN 2, C != B: nothing bounds it
         (5, 7, 2, 3, True,  True),   # SCREEN 2, C != B: passable anyway
         (5, 5, 2, 5, False, True),   # background whose bg-nibble==B: never a border
         (5, 7, 2, 5, False, True),   # background, C != B: passable
-        (5, 7, 3, 5, True,  False),  # 🔴 MULTICOLOUR: a drawn ==B cell BLOCKS
-                                     #    even with C != B -- four graphics-
-                                     #    acceptance rows say so (mc_border_stops
-                                     #    ref=[9,4]) and the first cut of the fix
-                                     #    reddened all four at once
+        (5, 7, 3, 5, True,  False),  # multicolour: a drawn ==B cell blocks even
+                                     #    with C != B (graphics-acceptance rows,
+                                     #    e.g. mc_border_stops ref=[9,4])
         (5, 7, 3, 3, True,  True),   # MC, != B -> passable
     ]:
         m.trap("gfx_paint_read", lambda mm, c=colour, s=bit_set: trap_paint_read(mm, c, s))
@@ -1221,7 +1185,7 @@ def run():
 
     # --- G5 PAINT -- whole-algorithm span-fill vs the Python oracle ---------
     # Case A: bounded box, C==B -- fill self-limits to the interior (spec's
-    # BOUNDED case).
+    # bounded case).
     W, H = 40, 30
     walls_a = rect_ring(5, 5, 20, 20)
     screen_asm = {p: 2 for p in walls_a}
@@ -1236,21 +1200,15 @@ def run():
     leak = {p for p in got_a if not (5 < p[0] < 20 and 5 < p[1] < 20)}
     check(not leak, f"G5 bounded box: no leak outside the ring {sorted(leak)[:5]}")
 
-    # Case B: concave L-shaped room, C!=B -- a notch wall juts partway into
-    # the room; the fill must wrap around its open end into the far chamber.
-    # (This case caught a REAL bug during implementation: gfx_paint_scan_row
-    # only tests columns within its CALLER's [xL,xR], so a span popped by
-    # gfx_paint_process must re-extend its own left/right bounds -- see
-    # gfx_paint_extend_lr's header, sub/graphics.asm -- else the fill stalls
-    # at the notch and never reaches the far chamber. Kept as a regression
-    # case, not just a shape exercise.)
-    # 🔴 RE-CAST TO C == B BY D-NTFLOOD, AND THE RE-CAST IS THE POINT. This
-    # case was written with C=9 B=2 and its value is the NOTCH-WRAPPING
-    # regression named above -- but with C != B the reference does not bound at
-    # all, so under R-FLOOD the fill covers the whole domain and the notch
-    # stops discriminating anything. Moving it to C == B keeps it BOUNDED and
-    # keeps exactly the property it was written to protect. The C != B regime
-    # gets its own case below rather than silently inheriting this one's name.
+    # Case B: concave L-shaped room, C==B -- a notch wall juts partway into the
+    # room; the fill must wrap around its open end into the far chamber.
+    # Regression pin: gfx_paint_scan_row only tests columns within its caller's
+    # [xL,xR], so a span popped by gfx_paint_process must re-extend its own
+    # left/right bounds (gfx_paint_extend_lr's header, sub/graphics.asm), else
+    # the fill stalls at the notch and never reaches the far chamber. C == B
+    # keeps it bounded: with C != B the reference does not bound at all, the
+    # fill covers the whole domain and the notch discriminates nothing. The
+    # C != B regime has its own case below.
     walls_b = rect_ring(2, 2, 25, 20)
     for y in range(2, 12):
         walls_b.add((14, y))
@@ -1268,18 +1226,16 @@ def run():
     check(not any(x < 2 or x > 25 or y < 2 or y > 20 for x, y in got_b),
           "G5 concave room C==B: the ring still bounds it (anti-overshoot pin)")
 
-    # Case B2: the SAME room with C != B -- R-FLOOD. The fill must LEAVE the
-    # ring entirely, which is the whole divergence D-NTFLOOD fixes, and the
-    # anti-overshoot pin above is what stops this pair being satisfied by
+    # Case B2: the same room with C != B: the fill must leave the ring
+    # entirely. The anti-overshoot pin above stops this pair being satisfied by
     # "paint everything always".
     screen_asm_b2 = {p: 2 for p in walls_b}
     screen_py_b2 = dict(screen_asm_b2)
     ovf_b2 = run_asm_paint(m, screen_asm_b2, seed_b, C=9, B=2)
-    # ⚠️ THE FULL DOMAIN, NOT W x H. `run_asm_paint` always drives the real
-    # gfx_paint_op over 256x192; case B could use the 40x30 window only because
-    # the ring bounded the fill well inside it. Under R-FLOOD it does not, and
-    # the first run of this case reported a 49152-point DIFF that was entirely
-    # the oracle stopping at y=30 -- an instrument bound read as a machine one.
+    # The full 256x192 domain, not W x H: run_asm_paint always drives the real
+    # gfx_paint_op over 256x192. Case B could use the 40x30 window because the
+    # ring bounded the fill well inside it; here it does not, and a 40x30 oracle
+    # reports a spurious 49152-point DIFF.
     want_b2 = py_paint_flood(screen_py_b2, 256, 192, seed_b, C=9, B=2)
     got_b2 = {p for p, c in screen_asm_b2.items() if c == 9}
     check(ovf_b2 == 0 and got_b2 == want_b2,
@@ -1307,10 +1263,10 @@ def run():
           f"G5 edge seed (0,0): matches oracle incl. the screen corner ({len(got_c)} pts)"
           + ("" if got_c == want_c else f"  DIFF {sorted(got_c ^ want_c)[:8]}"))
 
-    # teeth: WITHOUT gfx_paint_inside's "already == C" stop (only "!= B"), a
-    # naive flood on the SAME open room (case B, C!=B) never converges --
-    # proves the own-design "!=B AND !=C" rule is load-bearing for
-    # termination, not just an optimisation (see gfx_paint_op's own header).
+    # teeth: without gfx_paint_inside's "already == C" stop (only "!= B"), a
+    # naive flood on the same open room (case B, C!=B) never converges -- the
+    # own-design "!=B AND !=C" rule is load-bearing for termination, not just an
+    # optimisation (see gfx_paint_op's own header).
     BUDGET = 20000
     naive_pushes = naive_flood_pushes(W, H, seed_b, B=2, budget=BUDGET)
     check(naive_pushes >= BUDGET,
@@ -1332,13 +1288,13 @@ def run():
               f"gfx_in_range x={x:>5} y={y:>5} -> {'in' if got else 'off':>3} "
               f"(want {'in' if want else 'off'})")
 
-    # --- cpt_boundary_prep (D-ARCMASK): the single-precision (oct_raw, u14) --
-    # marshal, driven in the page-1-tenant memory map (main low-region float
-    # pack + sub page 1). Angles are STRINGS: an exact BCD image of the BASIC
-    # literal, which is what the resident's eval hands over. Battery incl. the
-    # 1.5707963-vs-pi/2 pair -- the SINGLE-PRECISION pin: both round to
-    # 1.57080 at 6 digits, so both must land in octant 2 exactly like the
-    # reference (ctl_card_r95, ref 135 px vs zerobas-before 134).
+    # --- cpt_boundary_prep: the single-precision (oct_raw, u14) marshal, ------
+    # driven in the page-1-tenant memory map (main low-region float pack + sub
+    # page 1). Angles are strings: an exact BCD image of the BASIC literal, which
+    # is what the resident's eval hands over. Battery incl. the
+    # 1.5707963-vs-pi/2 pair -- the single-precision pin: both round to 1.57080
+    # at 6 digits, so both must land in octant 2 like the reference
+    # (ctl_card_r95, ref 135 px).
     mt, subsym = make_p1_tenant_machine()
     cpt_bp = subsym["cpt_boundary_prep"]
     BOUNDARY_PREP_CASES = [
@@ -1353,25 +1309,24 @@ def run():
               f"cpt_boundary_prep theta={theta} -> ({oct_},{u14}) "
               f"(want ({want_o},{want_u}))")
 
-    # teeth 1: 1.57 and 1.58 MUST land in different octants (1 vs 2) -- the
-    # wedge pin that replaced the continuous quadrant sign.
+    # teeth 1: 1.57 and 1.58 must land in different octants (1 vs 2).
     o57, _ = zboundary_prep_resident(mt, cpt_bp, "1.57")
     o58, _ = zboundary_prep_resident(mt, cpt_bp, "1.58")
     check((o57, o58) == (1, 2), f"teeth: 1.57 -> octant {o57}, 1.58 -> "
           f"octant {o58} (want 1 vs 2)")
-    # teeth 2: 1.5707963 lands EXACTLY where pi/2 does -- the 6-digit round
-    # is load-bearing (delete P1 and this fails: trunc keeps it in octant 1).
+    # teeth 2: 1.5707963 lands exactly where pi/2 does -- the 6-digit round is
+    # load-bearing (with truncation it stays in octant 1).
     oa, ua = zboundary_prep_resident(mt, cpt_bp, "1.5707963")
     ob, ub = zboundary_prep_resident(mt, cpt_bp, "1.5707963267949")
     check((oa, ua) == (ob, ub) == (2, 0),
           f"teeth: single precision -- 1.5707963 ({oa},{ua}) == pi/2 "
           f"({ob},{ub}) == (2,0)")
-    # teeth 3: the carry CHAIN (trailing nines propagating into digit 4):
+    # teeth 3: the carry chain (trailing nines propagating into digit 4):
     # 1.5707999 rounds to 1.57080 at 6 digits -- across pi/2 -- so it must
-    # land in octant 2; a truncating P1 leaves it at 1.57079, octant 1.
-    # (A carry that does NOT cross an octant boundary is invisible at u14
-    # grain -- a 5e-7 relative change is under the 6e-5 u14 quantum -- which
-    # is exactly why the teeth must sit on a boundary to bite.)
+    # land in octant 2; a truncating round leaves it at 1.57079, octant 1.
+    # (A carry that does not cross an octant boundary is invisible at u14
+    # grain -- a 5e-7 relative change is under the 6e-5 u14 quantum -- so the
+    # teeth must sit on a boundary to bite.)
     oc, uc = zboundary_prep_resident(mt, cpt_bp, "1.5707999")
     check((oc, uc) == py_marshal(D("1.5707999")) and oc == 2,
           f"teeth: the 6-digit carry chain crosses pi/2 for 1.5707999 "

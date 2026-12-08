@@ -1,38 +1,28 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BASIC arrays slice-1, SPLIT design (repack build only),
-sub/arrays.asm (the sub-ROM page-0 tenant half) + basic/sysvars.inc's
-ARY_* param block.
+"""Unit test: BASIC arrays, split design (repack build only): sub/arrays.asm
+(the sub-ROM page-0 tenant half) and basic/sysvars.inc's ARY_* param block.
 
-docs/spec-basic-arrays.md §10 (the split contract). Ported from the
-monolithic WIP's tests/test_arrays.py (branch arrays-slice1-wip) -- same
-case shapes (ary_find stride walk, column-major offset arithmetic, bound/
-negative/wrong-ndim dispositions, auto-dim, DIM/store/load round-trip),
-adapted to the split ABI:
+docs/spec-basic-arrays.md §10 (the split contract). Cases: ary_find stride
+walk, column-major offset arithmetic, bound/negative/wrong-ndim dispositions,
+auto-dim, DIM/store/load round-trip, ERASE, scalar relocation, string scalars.
 
   - The engine (ary_find/ary_alloc/ary_resolve/ary_stride/ary_count_elems/
-    ary_mul16_checked) now lives in sub/arrays.asm, assembled as PART OF THE
-    SUB-ROM (sub/sub.asm, pasmo -I sub), not the main reloc build -- so this
-    file builds sub.rom directly (mirrors msxtest.py's own _build_subrom
-    helper) and drives the engine routines by label at rom_base=0 (the
-    sub-ROM's own page-0 org). No subrom_call/CALSLT bridging needed here:
-    these are the tenant's OWN internal routines (same register conventions
-    the WIP proved), not a main-ROM call through the dispatch ABI.
-  - ary_alloc/ary_resolve's error contract changed from "sets FPERR" (a
-    main-ROM-only concept the tenant has no access to) to "returns A = the
-    ARY_ERR code" (0 ok; 1 Subscript-oor; 2 Illegal-fn; 4 Out of memory) --
-    §10.2's own numbering, distinct from the main-ROM FPERR numbers the
-    glue (basic/arrays.asm ary_engine_call) maps them to.
-  - ary_alloc/ary_resolve's own transient bookkeeping (formerly the WIP's
-    RAM-resident ARY_SCR) is now a per-call HARDWARE STACK frame (IY-
-    addressed) -- invisible to these tests (an implementation detail; the
-    register/RAM contract at entry/exit is unchanged).
-  - A NEW case exercises ary_engine (the tenant's actual dispatch entry,
-    SUBROM_IDX_ARY) end-to-end through the ARY_OP/ARY_KEY/ARY_TYPE/
-    ARY_NIDX/ARY_IDX/ARY_ADDR/ARY_ERR param block (basic/sysvars.inc §10.2)
-    -- the ABI surface basic/arrays.asm's `ary_engine_call` actually drives
-    via subrom_call, not exercised by the WIP (which never had a param
-    block; ary_resolve/ary_alloc took register args directly).
+    ary_mul16_checked) is part of the sub-ROM (sub/sub.asm, pasmo -I sub), so
+    this file builds sub.rom directly (as msxtest.py's _build_subrom does) and
+    calls the routines by label at rom_base=0, the sub-ROM's page-0 org. These
+    are the tenant's own internal routines, not a main-ROM call through the
+    dispatch ABI, so no subrom_call/CALSLT bridging is needed.
+  - ary_alloc/ary_resolve return A = the ARY_ERR code (0 ok; 1 Subscript-oor;
+    2 Illegal-fn; 4 Out of memory), §10.2's numbering. It is distinct from the
+    main-ROM FPERR numbers the glue (basic/arrays.asm ary_engine_call) maps it
+    to.
+  - Their transient bookkeeping is a per-call hardware stack frame (IY-
+    addressed), invisible here.
+  - ary_engine (the tenant's dispatch entry, SUBROM_IDX_ARY) is exercised end
+    to end through the ARY_OP/ARY_KEY/ARY_TYPE/ARY_NIDX/ARY_IDX/ARY_ADDR/
+    ARY_ERR param block (basic/sysvars.inc §10.2), the surface
+    basic/arrays.asm's `ary_engine_call` drives via subrom_call.
 
 Oracle basis: docs/spec-basic-arrays.md §4.1 (VG-8020 black-box capture) for
 every semantic; §9.2/§10.3 for the own-design descriptor layout (never ROM
@@ -53,9 +43,8 @@ from msxtest import Machine, carry  # noqa: E402
 ROM = tp("zb_arrays_sub.rom")
 SYM = tp("zb_arrays_sub.sym")
 
-# Scratch program-text area for these tests: PRGEND is pointed at a fixed
-# scratch address (well inside RAM, clear of any other structure) so ARYBASE
-# (= PRGEND+2) is a fixed, known address -- same convention the WIP used.
+# Scratch program-text area: PRGEND points at a fixed address well inside RAM,
+# clear of any other structure, so ARYBASE (= PRGEND+2) is a known address.
 PROG_END_ADDR = 0x9000
 ARYBASE = PROG_END_ADDR + 2
 
@@ -69,35 +58,26 @@ def build():
 def make_machine():
     m = Machine(ROM, SYM, rom_base=0)
     s = m.sym
-    # PRGEND -> PROG_END_ADDR; the 2-byte $0000 terminator lives there (the
-    # program.asm line-link convention: PRGEND addresses the end-of-program
-    # marker word).
+    # PRGEND -> PROG_END_ADDR; the 2-byte $0000 terminator lives there (PRGEND
+    # addresses the end-of-program marker word).
     m.poke_w(s["PRGEND"], PROG_END_ADDR)
     m.poke(PROG_END_ADDR, b"\x00\x00")
-    # HIMEM=0 -> the ceiling defaults to TXTMAX (never CLEAR'd, the common
-    # case for these low-level tests).
+    # HIMEM=0: the ceiling defaults to TXTMAX (never CLEARed).
     m.poke_w(s["HIMEM"], 0)
-    # Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2/Q3):
-    # ARYTAB is now the STORED live cell every array-anchor site (ary_find/
-    # ary_alloc/strheap_aryend/sg_walk_arrays) reads instead of deriving
-    # (PRGEND)+2 -- these tests exercise the ARRAY engine only (an always-
-    # empty scalar region), so ARYTAB == ARYBASE throughout.
+    # ARYTAB is the stored cell every array-anchor site (ary_find/ary_alloc/
+    # strheap_aryend/sg_walk_arrays) reads (docs/spec-basic-arrays-slice4b-
+    # scalar-reloc.md §2/Q3). These tests use an always-empty scalar region, so
+    # ARYTAB == ARYBASE throughout.
     m.poke_w(s["ARYTAB"], ARYBASE)
     # "no arrays" sentinel at ARYBASE.
     m.poke(ARYBASE, b"\x00\x00")
-    # TEMPTOP = TEMPBASE (empty temp-descriptor stack): a fresh Machine
-    # zero-inits ALL RAM, so an unpoked TEMPTOP=0 makes strheap_gc's own
-    # root walk (sg_walk_temps) scan every 3-byte stride from $0000 up to
-    # TEMPBASE ($E3E1) as a bogus "live" entry -- ~19000 wasted visits,
-    # occasionally enough to blow the harness's step budget (a genuine
-    # pre-existing gap: ANY ary_alloc call here forces a strheap_gc, since
-    # FRETOP is deliberately left at 0 below so the OOM cases can pick up a
-    # later HIMEM override via the GC-triggered ceiling recompute, §Case 5).
-    # Seeding TEMPTOP to its real cold-boot value (heap_reset's own
-    # contract) makes that walk a same-address no-op, matching what a real
-    # CLEAR/NEW/RUN would have left behind before any of these entry points
-    # ever run. FRETOP is intentionally NOT seeded here (stays 0) -- see the
-    # Case 5 OOM comment below for why.
+    # TEMPTOP = TEMPBASE (empty temp-descriptor stack). A fresh Machine zeroes
+    # all RAM, and with TEMPTOP=0 strheap_gc's root walk (sg_walk_temps) scans
+    # every 3-byte stride from $0000 up to TEMPBASE ($E3E1) as a bogus live
+    # entry, enough visits to blow the harness's step budget; any ary_alloc
+    # forces a strheap_gc. Seeding the cold-boot value (heap_reset's contract)
+    # makes the walk a no-op. FRETOP stays 0 on purpose, so the OOM cases can
+    # pick up a later HIMEM override (Case 5).
     m.poke_w(s["TEMPPT"], s["TEMPPOOL"])
     return m
 
@@ -127,26 +107,22 @@ def descriptor_bytes(name0, name1, dtype, bounds):
 
 
 # --- how a subscript/bound list reaches the tenant --------------------------
-# ⚠️ THIS LAYOUT IS THE SUBJECT OF D-ARR-C, so every poke site in this file goes
-# through these two helpers rather than touching the param block directly.
-# Through slice-1 it was a fixed 8-byte `ARY_IDX` buffer walked FORWARD;
-# docs/spec-basic-arrdim-c.md §4 replaces it with `ARY_IDXP`, a POINTER at
-# subscript 0 -- the HIGH end of a caller-owned block the tenant walks
-# DOWNWARD. Funnelling it here means the change is one edit and cannot be
-# applied to seven sites and quietly missed at the eighth.
-SUBS_BUF = 0x9280   # scratch block for a caller-owned subscript/bound list
-                    # (clear of BOUNDS_BUF at 0x9200 and of ARYBASE at 0x9002)
+# Every poke site goes through these helpers, so the param-block layout lives
+# in one place. The tenant takes ARY_IDXP, a pointer at subscript 0: the high
+# end of a caller-owned block that it walks downward (docs/spec-basic-arrdim-c.md
+# §4).
+SUBS_BUF = 0x9280   # scratch subscript/bound block, clear of BOUNDS_BUF and ARYBASE
 
 
 def put_list(m, addr, vals):
-    """Lay `vals` out EXACTLY the way ary_parse_subs's on-stack block does, which
-    is the point of this helper: subscript 0 is pushed FIRST, so it lands at the
-    HIGHEST address and subscript n-1 at `addr`. Returns the pointer the tenant
-    is handed -- `&subscript 0`, the high end, which it walks DOWNWARD from.
+    """Lay `vals` out the way ary_parse_subs's on-stack block is laid out:
+    subscript 0 is pushed first, so it lands at the highest address and
+    subscript n-1 at `addr`. Returns the pointer the tenant is handed, &subscript
+    0 (the high end), which it walks downward from.
 
-    ⚠️ Writing these ascending and pointing at the high end would hand the tenant
-    a reversed list that still resolves successfully, on the wrong element. Case
-    2b's asymmetric bounds are what catch that."""
+    Writing these ascending and pointing at the high end would hand the tenant
+    a reversed list that still resolves, on the wrong element. Case 2b's
+    asymmetric bounds catch that."""
     n = len(vals)
     for k, v in enumerate(vals):
         m.poke_w(addr + 2 * (n - 1 - k), v & 0xFFFF)
@@ -155,15 +131,15 @@ def put_list(m, addr, vals):
 
 def set_subs(m, s, *vals):
     """Publish a subscript list (ary_resolve / ary_engine's input) the way the
-    main ROM's parse does: the count in ARY_NIDX, the pointer in ARY_IDXP, the
-    values in a block the CALLER owns."""
+    main ROM's parse does: count in ARY_NIDX, pointer in ARY_IDXP, values in a
+    block the caller owns."""
     m.poke(s["ARY_NIDX"], len(vals))
     m.poke_w(s["ARY_IDXP"], put_list(m, SUBS_BUF, vals))
 
 
 def alloc_bounds(m, s, *vals):
-    """Publish a BOUND list for a direct `ary_alloc` call and return the value to
-    pass in IX (ary_alloc's bounds-source register). ARY_IDXP is set too, so the
+    """Publish a bound list for a direct `ary_alloc` call and return the value
+    to pass in IX (its bounds-source register). ARY_IDXP is set too, so the
     same list also serves an `ary_engine` op=DIM."""
     m.poke(s["ARY_NIDX"], len(vals))
     ptr = put_list(m, SUBS_BUF, vals)
@@ -179,9 +155,9 @@ def run():
 
     # ==================================================================
     # Case 1: ary_find stride walk over two back-to-back descriptors.
-    # Oracle: sub/arrays.asm ary_find header -- "CF set + HL=descriptor
-    # base if found; CF clear + HL=terminator/tail slot if not found",
-    # walking by each descriptor's own cached stride field (§9.2).
+    # "CF set + HL=descriptor base if found; CF clear + HL=terminator/tail
+    # slot if not found" (sub/arrays.asm ary_find header), walking by each
+    # descriptor's cached stride field (§9.2).
     # ==================================================================
     m = make_machine()
     # Descriptor 1: "A" (single, type=4), 1-D, bound0=4 (5 elements).
@@ -206,8 +182,8 @@ def run():
     print(f"{'PASS' if ok_found2 else 'FAIL'} ary_find locates 'A' (single) "
           f"at ARYBASE (HL={cpu.hl:#06x}, want {ARYBASE:#06x})")
 
-    # 'A' as an INT (type=2) is a DISTINCT array from 'A' single (§4.1 #7,
-    # type is part of the key) -- must NOT be found.
+    # 'A' as an INT (type=2) is a distinct array from 'A' single (§4.1 #7,
+    # type is part of the key): must not be found.
     cpu = m.call("ary_find", b=ord("A"), c=0, a=2)
     ok_distinct = (not carry(cpu)) and (cpu.hl == term_addr)
     fails += not ok_distinct
@@ -223,8 +199,7 @@ def run():
 
     # ==================================================================
     # Case 2: column-major offset arithmetic, a 2-D DIM(2,3) array.
-    # Oracle: spec §9.2 off(i0,i1) = i0 + (b0+1)*i1; data_start =
-    # desc_base + 6 + 2*ndim (the cached-stride header, own design).
+    # §9.2: off(i0,i1) = i0 + (b0+1)*i1; data_start = desc_base + 6 + 2*ndim.
     # ==================================================================
     m = make_machine()
     ix = alloc_bounds(m, s, 2, 3)   # bound0 = 2, bound1 = 3
@@ -272,32 +247,27 @@ def run():
           f"(want {want:#06x})")
 
     # ==================================================================
-    # Case 2b: 🔴 THE WALK-DIRECTION WITNESS (D-ARR-C, docs/spec-basic-
-    # arrdim-c.md §8 witness 3). A 3-D array with THREE DIFFERENT BOUNDS.
+    # Case 2b: walk-direction witness (docs/spec-basic-arrdim-c.md §8 witness
+    # 3). A 3-D array with three different bounds.
     #
-    # ⚠️ EVERY OTHER MULTI-DIMENSIONAL CASE IN THIS FILE IS BLIND TO IT.
-    # D-ARR-C hands the tenant a pointer at subscript 0 -- the HIGH end of
-    # the block -- and turns four `inc ix` walks into `dec ix`. Get the end
-    # or the direction wrong and the tenant reads the subscripts (or the
-    # bounds) in reverse, which is SILENT MEMORY CORRUPTION, not an error
-    # message: the resolve still succeeds and still lands inside the array,
-    # just on the wrong element. On EQUAL bounds a reversed walk is
-    # arithmetically invisible -- and equal bounds are exactly what the
-    # MAXDIM-era 41^3 and auto-dim (10,10,...) cases use. Case 2's (2,3) is
-    # asymmetric but only 2-D, so it cannot separate a reversed walk from a
-    # rotated one.
+    # Every other multi-dimensional case here is blind to the walk direction.
+    # The tenant gets a pointer at subscript 0, the high end of the block, and
+    # walks it downward. A wrong end or direction reads the subscripts (or the
+    # bounds) in reverse: silent memory corruption, not an error, since the
+    # resolve still succeeds and lands inside the array on the wrong element.
+    # On equal bounds a reversed walk is arithmetically invisible, and equal
+    # bounds are what the 41^3 and auto-dim (10,10,...) cases use. Case 2's
+    # (2,3) is asymmetric but only 2-D, so it cannot separate a reversed walk
+    # from a rotated one.
     #
     # Bounds (1,2,3) -> multipliers 1, 2, 6 and 2*3*4 = 24 elements:
     #   off(i,j,k) = i + 2*j + 6*k        (column-major, spec §9.2)
-    # A reversed SUBSCRIPT walk computes k + 2*j + 6*i; a reversed BOUNDS
-    # walk computes i + 4*j + 12*k. The probe points below tell all three
-    # apart -- (1,0,2) reads 13, 8 and 25 respectively.
+    # A reversed subscript walk computes k + 2*j + 6*i; a reversed bounds walk
+    # computes i + 4*j + 12*k. The probe points below tell all three apart:
+    # (1,0,2) reads 13, 8 and 25 respectively.
     #
-    # Deliberately NOT on a fresh machine: `K` is allocated alongside case 2's
-    # `C`, which case 3 below still resolves against. (Resetting here made case
-    # 3 auto-dim `C` to bound 10, so its two over-bound rows read A=0 -- caught
-    # on the first run of this case, and a standing reminder that an array
-    # these tests share is state, not scenery.)
+    # Not on a fresh machine: `K` is allocated alongside case 2's `C`, which
+    # case 3 still resolves against. Arrays the tests share are state.
     # ==================================================================
     ix = alloc_bounds(m, s, 1, 2, 3)
     cpu = m.call("ary_alloc", b=ord("K"), c=0, a=2, ix=ix)
@@ -319,10 +289,10 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'} K({i},{j},{k}) -> {cpu.hl:#06x} "
               f"(want {want:#06x}, off={off})")
 
-    # ...and the LAST element must be the last one INSIDE the array: 24
-    # elements * 2 B = 48, so K(1,2,3) sits at data+46 and nothing may resolve
-    # past it. This is the bound a reversed BOUNDS walk breaks first (it would
-    # size the array 2*5*13 and read bounds 3,2,1 back).
+    # The last element must be the last one inside the array: 24 elements *
+    # 2 B = 48, so K(1,2,3) sits at data+46 and nothing may resolve past it. A
+    # reversed bounds walk breaks this first (it would size the array 2*5*13
+    # and read bounds 3,2,1 back).
     set_subs(m, s, 1, 2, 3)
     cpu = m.call("ary_resolve", b=ord("K"), c=0, a=2)
     ok_last = cpu.hl == k_data + 46
@@ -330,7 +300,7 @@ def run():
     print(f"{'PASS' if ok_last else 'FAIL'} K(1,2,3) is the LAST element "
           f"(data+46) -> {cpu.hl:#06x} (want {k_data + 46:#06x})")
 
-    # ...and one past each bound is still rejected at THREE dimensions.
+    # One past each bound is still rejected at three dimensions.
     for (i, j, k) in [(2, 0, 0), (0, 3, 0), (0, 0, 4)]:
         set_subs(m, s, i, j, k)
         cpu = m.call("ary_resolve", b=ord("K"), c=0, a=2)
@@ -340,15 +310,13 @@ def run():
               f"A=1 (got {cpu.a})")
 
     # ==================================================================
-    # Case 2c: SIX dimensions -- the cap is gone (D-ARR-C). Bounds
-    # (1,1,1,1,1,2) -> multipliers 1,2,4,8,16,32 and 96 elements. Five of
-    # the six are equal on purpose: the ASYMMETRY that matters here is the
-    # dimension COUNT being past the old MAXDIM=4, and the last bound
-    # differing keeps the top multiplier honest.
+    # Case 2c: six dimensions (no cap on the dimension count). Bounds
+    # (1,1,1,1,1,2) -> multipliers 1,2,4,8,16,32 and 96 elements. Five bounds
+    # are equal on purpose: what matters is the dimension count past four, and
+    # the differing last bound keeps the top multiplier honest.
     #
-    # This is the tenant-side counterpart of the probe's `cap-8`/`use-8`
-    # rows: it proves the engine allocates, addresses and bounds an array of
-    # more than four dimensions, emulator-free and in milliseconds.
+    # Tenant-side counterpart of the probe's `cap-8`/`use-8` rows: the engine
+    # allocates, addresses and bounds an array of more than four dimensions.
     # ==================================================================
     ix = alloc_bounds(m, s, 1, 1, 1, 1, 1, 2)
     cpu = m.call("ary_alloc", b=ord("M"), c=0, a=2, ix=ix)
@@ -370,7 +338,7 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'} M{subs} -> {cpu.hl:#06x} "
               f"(want {want:#06x}, off={off})")
 
-    # ...and the SIXTH dimension is still bounded (bound5 = 2).
+    # The sixth dimension is still bounded (bound5 = 2).
     set_subs(m, s, 0, 0, 0, 0, 0, 3)
     cpu = m.call("ary_resolve", b=ord("M"), c=0, a=2)
     ok = cpu.a == 1
@@ -378,8 +346,7 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} M(0,0,0,0,0,3) over bound5 -> A=1 "
           f"(got {cpu.a})")
 
-    # ...and the wrong-ndim check still fires at six (5 subscripts on a 6-D
-    # array), which the old MAXDIM cap made unreachable.
+    # The wrong-ndim check still fires at six (5 subscripts on a 6-D array).
     set_subs(m, s, 0, 0, 0, 0, 0)
     cpu = m.call("ary_resolve", b=ord("M"), c=0, a=2)
     ok = cpu.a == 1
@@ -388,16 +355,15 @@ def run():
           f"A=1 (got {cpu.a})")
 
     # ==================================================================
-    # Case 2d: AUTO-DIM past four subscripts is the SIZE rule (D-ARR-C,
-    # spec §4.3). An undeclared array touched with 5 subscripts auto-dims
-    # every bound to 10 -> 11^5 = 161051 elements = 322102 B even at the
-    # narrowest element width, which cannot fit a 16-bit byte count. The
-    # reference answers `Subscript out of range` (characterization §3), so
-    # the tenant answers ARY_ERR=1 without walking a bound table.
+    # Case 2d: auto-dim past four subscripts is the size rule (spec §4.3). An
+    # undeclared array touched with 5 subscripts auto-dims every bound to 10 ->
+    # 11^5 = 161051 elements = 322102 B even at the narrowest element width,
+    # which cannot fit a 16-bit byte count. The reference answers `Subscript
+    # out of range` (characterization §3), so the tenant answers ARY_ERR=1
+    # without walking a bound table.
     #
-    # ⚠️ The equivalent probe rows (`auto-5d` and friends) PASSED BEFORE
-    # THIS SLICE TOO -- through the MAXDIM cap, never through the
-    # allocator. This case is what pins the new route.
+    # The probe rows (`auto-5d` and friends) pass through the MAXDIM cap as
+    # well as through the allocator, so this case pins the allocator route.
     # ==================================================================
     for n in (5, 6, 8):
         set_subs(m, s, *([1] * n))
@@ -407,16 +373,14 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'} auto-dim N() at {n} subscripts -> "
               f"A=1 (subscript oor, not OOM) (got {cpu.a})")
 
-    # ...and its two-sided control: FOUR subscripts on an undeclared array is
-    # 11^4 * 2 = 29282 B, which is UNDER $FFFF -- so the size rule must NOT
-    # fire and the request must reach the allocator, where it dies of RAM
-    # instead (A=4). A shortcut written `>= 4` rather than `> 4` reads A=1 here.
+    # Two-sided control: FOUR subscripts on an undeclared array is 11^4 * 2 =
+    # 29282 B, under $FFFF, so the size rule must not fire and the request
+    # reaches the allocator, where it dies of RAM (A=4). A shortcut written
+    # `>= 4` rather than `> 4` reads A=1 here.
     #
-    # That A=4 is not a harness artefact to be tolerated: it is the answer the
-    # REFERENCE gives to exactly this program. `Q%(1,1,1,1)=1` is the probe's
-    # `auto-4d-int` row and measures `Out of memory` on the VG-8020, against
-    # `Subscript out of range` for the 5-subscript form. Same discriminator,
-    # same two answers, one emulator-free.
+    # A=4 is the reference's answer to exactly this program: `Q%(1,1,1,1)=1`
+    # (the probe's `auto-4d-int` row) measures `Out of memory` on the VG-8020,
+    # against `Subscript out of range` for the 5-subscript form.
     set_subs(m, s, 1, 1, 1, 1)
     cpu = m.call("ary_resolve", b=ord("P"), c=0, a=2)
     ok = cpu.a == 4
@@ -454,19 +418,19 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} C(0) wrong ndim -> A=1 (got {cpu.a})")
 
     # ==================================================================
-    # Case 4: auto-dim on first reference (§4.1 #1: undeclared array ->
-    # bound 10 per dimension) + DIM/store round-trip via ary_alloc/ary_find.
+    # Case 4: auto-dim on first reference (§4.1 #1: undeclared array -> bound
+    # 10 per dimension) + DIM/store round-trip via ary_alloc/ary_find.
     # ==================================================================
     m = make_machine()
-    # Auto-dim: reference D(5) with no prior DIM -- ary_resolve creates it
-    # with ndim=1, bound0=10.
+    # Auto-dim: D(5) with no prior DIM -- ary_resolve creates it with ndim=1,
+    # bound0=10.
     set_subs(m, s, 5)
     cpu = m.call("ary_resolve", b=ord("D"), c=0, a=2)
     ok_auto = cpu.a == 0
     fails += not ok_auto
     print(f"{'PASS' if ok_auto else 'FAIL'} D(5) auto-dims cleanly (A={cpu.a})")
 
-    # D(11) on the SAME (now-autodimmed-to-10) array -> Subscript o.o.r.
+    # D(11) on the same (now auto-dimmed to 10) array -> Subscript o.o.r.
     set_subs(m, s, 11)
     cpu = m.call("ary_resolve", b=ord("D"), c=0, a=2)
     ok_autobound = cpu.a == 1
@@ -474,7 +438,7 @@ def run():
     print(f"{'PASS' if ok_autobound else 'FAIL'} D(11) over auto-dim bound "
           f"10 -> A=1 (got {cpu.a})")
 
-    # DIM E(3) as type 4 (single); confirm ary_find now sees it as existing.
+    # DIM E(3) as type 4 (single); ary_find must now see it.
     ix = alloc_bounds(m, s, 3)
     cpu = m.call("ary_alloc", b=ord("E"), c=0, a=4, ix=ix)
     ok_alloc_e = carry(cpu)
@@ -490,14 +454,14 @@ def run():
 
     # ==================================================================
     # Case 5: OOM disposition -- an allocation whose data would cross the
-    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4 (§10.2), NOT FPERR
-    # (the tenant has no such concept -- that mapping is main-ROM glue's
-    # job, basic/arrays.asm ary_engine_call).
+    # ceiling (min(HIMEM,TXTMAX)) returns CF clear + A=4 (§10.2), not FPERR
+    # (the tenant has no such concept; basic/arrays.asm ary_engine_call maps
+    # it).
     # ==================================================================
     m = make_machine()
     # Lower HIMEM to just above ARYBASE so even a modest array overflows.
     m.poke_w(s["HIMEM"], ARYBASE + 8)
-    # bound0=1000 -> 1001 elements * 8B (double) way over
+    # bound0=1000 -> 1001 elements * 8B (double), far over
     ix = alloc_bounds(m, s, 1000)
     cpu = m.call("ary_alloc", b=ord("F"), c=0, a=8, ix=ix)
     ok_oom = (not carry(cpu)) and (cpu.a == 4)
@@ -506,27 +470,25 @@ def run():
           f"HIMEM ceiling -> CF clear, A=4 (CF={carry(cpu)}, A={cpu.a})")
 
     # ==================================================================
-    # Case 5b: terminator-wrap guard (regression, fixed 2026-07-16). If
-    # data_end lands EXACTLY on $FFFE/$FFFF, the 2-byte terminator reservation
-    # wraps candidate_end to $0000/$0001, which then SLIPS the ceiling sbc
-    # (it is compared against the WRAPPED value) -- the old two unchecked
-    # `inc hl` (16-bit INC sets no carry) accepted the alloc and let the
+    # Case 5b: terminator-wrap guard. If data_end lands exactly on $FFFE/$FFFF,
+    # the 2-byte terminator reservation wraps candidate_end to $0000/$0001,
+    # which slips the ceiling sbc (compared against the wrapped value); two
+    # unchecked 16-bit `inc hl` (no carry) would accept the alloc and let the
     # descriptor write + zero-fill corrupt top-of-RAM instead of raising OOM.
-    # Fix: reserve the terminator with a carry-checked `add hl,2 / jp c`. With
-    # HIMEM=0 the ceiling is TXTMAX, and the wrapped $0000/$0001 candidate is
-    # below ANY ceiling, so ONLY this guard -- not the ceiling -- can catch it
-    # (revert the fix and this case returns CF set / A=0, a wrapped alloc).
+    # The terminator is reserved with a carry-checked `add hl,2 / jp c`. With
+    # HIMEM=0 the ceiling is TXTMAX and the wrapped candidate is below any
+    # ceiling, so only this guard can catch it (without it this case returns
+    # CF set / A=0, a wrapped alloc).
     # data_end = TAIL + header(6+2*ndim=8) + data_bytes(1 elem * elsize 2) =
     # TAIL + 10, so TAIL=$FFF4 -> data_end=$FFFE (PRGEND=$FFF2); TAIL=$FFF5 ->
-    # $FFFF. Pre-existing slice-1 alloc bug; 65-B string elements widened the
-    # window (Fable slice-3 adversarial review).
+    # $FFFF. 65-B string elements widen the window.
     # ==================================================================
     for prgend, dend in ((0xFFF2, 0xFFFE), (0xFFF3, 0xFFFF)):
         m = make_machine()
         arybase = prgend + 2
         m.poke_w(s["PRGEND"], prgend)
         m.poke_w(s["ARYTAB"], arybase)  # re-anchor ARYTAB with PRGEND (§Q3)
-        m.poke_w(s["HIMEM"], 0)        # ceiling = TXTMAX (wrapped candidate slips it)
+        m.poke_w(s["HIMEM"], 0)        # ceiling = TXTMAX (the wrapped candidate slips it)
         m.poke_w(arybase, 0)           # empty array region: $0000 terminator at TAIL
         ix = alloc_bounds(m, s, 0)     # bound0=0 -> 1 element
         cpu = m.call("ary_alloc", b=ord("W"), c=0, a=2, ix=ix)
@@ -537,21 +499,21 @@ def run():
               f"(CF={carry(cpu)}, A={cpu.a})")
 
     # ==================================================================
-    # Case 5c: the SIZE RULE (D-ARR-B, docs/spec-basic-arrdim.md §3). An array
-    # whose ELEMENT DATA would not fit a 16-bit byte count is `Subscript out of
-    # range` (A=1), NOT `Out of memory` -- the reference bounds it before it
-    # allocates, and it does so on the BYTE product, excluding the header
+    # Case 5c: the size rule (docs/spec-basic-arrdim.md §3). An array whose
+    # element data would not fit a 16-bit byte count is `Subscript out of
+    # range` (A=1), not `Out of memory`: the reference bounds it before it
+    # allocates, on the byte product, excluding the header
     # (docs/arrdim-vg8020-characterization.md §1.1-§1.3).
     #
-    # ⚠️ THIS IS THE PAIR THAT MATTERS, NOT EITHER ROW ALONE. Both rows below
-    # have a ceiling far above them (HIMEM untouched), so neither can reach the
-    # OOM path by accident; they straddle $FFFF by ONE ELEMENT. If the rule were
-    # dropped, or applied one element too early/late, exactly one of them flips.
-    #   bound0=32766 -> 32767 elements * 2 = 65534 B  -- fits, so NOT the rule
+    # The pair matters, not either row alone. Both rows have a ceiling far
+    # above them (HIMEM untouched), so neither reaches the OOM path by
+    # accident; they straddle $FFFF by one element. If the rule were dropped,
+    # or applied one element early or late, exactly one of them flips.
+    #   bound0=32766 -> 32767 elements * 2 = 65534 B  -- fits, not the rule
     #   bound0=32767 -> 32768 elements * 2 = 65536 B  -- overflows -> A=1
-    # The `%`-width (2 B) form is used because it puts the boundary at the
-    # largest representable bound, so the accepted row cannot be confused with
-    # a small allocation that merely succeeded.
+    # The `%`-width (2 B) form puts the boundary at the largest representable
+    # bound, so the accepted row cannot be confused with a small allocation
+    # that merely succeeded.
     # ==================================================================
     for bound, want, why in ((32766, 4, "65534 B fits -> falls through to OOM"),
                              (32767, 1, "65536 B overflows -> the size rule")):
@@ -563,10 +525,10 @@ def run():
         print(f"{'PASS' if ok_sz else 'FAIL'} ary_alloc bound0={bound} -> A={want} "
               f"({why}; CF={carry(cpu)}, A={cpu.a})")
 
-    # ...and the same rule on the ELEMENT product rather than the byte product:
-    # ary_count_elems overflows on its own here (3 dims of 41 -> 68921 > $FFFF),
-    # which is the OTHER of the two sites and reddens independently of the one
-    # above. Two sites, two disjoint witnesses (spec §5).
+    # The same rule on the element product rather than the byte product:
+    # ary_count_elems overflows on its own here (3 dims of 41 -> 68921 >
+    # $FFFF). It is the other of the two sites and fails independently (spec
+    # §5).
     m = make_machine()
     ix = alloc_bounds(m, s, 40, 40, 40)   # 41^3 = 68921 elements
     cpu = m.call("ary_alloc", b=ord("T"), c=0, a=2, ix=ix)
@@ -576,22 +538,18 @@ def run():
           f"(the element-product site; CF={carry(cpu)}, A={cpu.a})")
 
     # ==================================================================
-    # Case 6: ary_engine, the tenant's ACTUAL dispatch entry (SUBROM_IDX_ARY)
-    # -- the ABI surface basic/arrays.asm's ary_engine_call drives via
-    # subrom_call, exercised here through the ARY_OP..ARY_ERR param block
-    # directly (§10.2). op=1 DIM: allocate, then redim-check a repeat.
-    # op=0 RESOLVE: read the just-DIM'd array's element address.
+    # Case 6: ary_engine, the tenant's dispatch entry (SUBROM_IDX_ARY), driven
+    # through the ARY_OP..ARY_ERR param block directly (§10.2). op=1 DIM:
+    # allocate, then redim-check a repeat. op=0 RESOLVE: read the just-DIM'd
+    # array's element address.
     # ==================================================================
     m = make_machine()
 
     def set_key(name0, name1=0):
-        # ARY_KEY is a plain 16-bit BC round-trip cell (§10.2): main writes it
-        # via `ld (ARY_KEY),bc` with B=name0/C=name1 (var_name_key's own
-        # convention), which Z80's `LD (nn),BC` stores as [C][B] (low=C,
-        # high=B) -- i.e. word = name1 | (name0<<8). The tenant reads it back
-        # via the matching `ld bc,(ARY_KEY)`, so the two are self-consistent
-        # regardless of byte order -- but a manual poke must reproduce the
-        # SAME word `ld (ARY_KEY),bc` would have written.
+        # ARY_KEY is a 16-bit BC round-trip cell (§10.2): main writes it with
+        # `ld (ARY_KEY),bc` (B=name0, C=name1, var_name_key's convention),
+        # which stores [C][B], so word = name1 | (name0<<8). A manual poke must
+        # write the same word.
         m.poke_w(s["ARY_KEY"], name1 | (name0 << 8))
 
     # DIM G(4) as type 2 (int).
@@ -613,8 +571,8 @@ def run():
     print(f"{'PASS' if ok_redim else 'FAIL'} ary_engine op=DIM: re-DIM G(4) "
           f"-> ARY_ERR=3 (got {m.peek(s['ARY_ERR'])[0]})")
 
-    # RESOLVE G(2): should hit the already-DIM'd descriptor (no auto-dim),
-    # returning a real ARY_ADDR and ARY_ERR=0.
+    # RESOLVE G(2) hits the already-DIM'd descriptor (no auto-dim), giving a
+    # real ARY_ADDR and ARY_ERR=0.
     set_subs(m, s, 2)
     m.poke(s["ARY_OP"], 0)         # op = RESOLVE
     m.call("ary_engine")
@@ -635,7 +593,7 @@ def run():
     print(f"{'PASS' if ok_oob else 'FAIL'} ary_engine op=RESOLVE: G(9) over "
           f"bound -> ARY_ERR=1 (got {err2})")
 
-    # A DIFFERENT undeclared array via op=RESOLVE auto-dims (bound 10).
+    # A different undeclared array via op=RESOLVE auto-dims (bound 10).
     set_key(ord("H"))
     m.poke(s["ARY_TYPE"], 2)
     set_subs(m, s, 7)
@@ -648,14 +606,14 @@ def run():
           f"(undeclared) auto-dims cleanly (err={err3})")
 
     # ==================================================================
-    # Case 7: ERASE (slice 2, docs/spec-basic-arrays-slice2-erase.md §4.2).
-    # aeng_erase (op=2): ary_find, then compact the descriptor list by
-    # sliding every following descriptor + the $0000 terminator down over
-    # the erased one (the moved terminator IS the fix-up -- no stored
-    # ARYEND). not-found -> ARY_ERR=2; type is part of the key. Descriptors
-    # are hand-built (descriptor_bytes) with a distinct 16-bit marker in
-    # element 0 so a surviving neighbour's DATA (not just its header) is
-    # asserted intact after the LDIR compaction.
+    # Case 7: ERASE (docs/spec-basic-arrays-slice2-erase.md §4.2). aeng_erase
+    # (op=2): ary_find, then compact the descriptor list by sliding every
+    # following descriptor + the $0000 terminator down over the erased one (the
+    # moved terminator is the fix-up; no stored ARYEND). Not-found ->
+    # ARY_ERR=2; type is part of the key. Descriptors are hand-built
+    # (descriptor_bytes) with a distinct 16-bit marker in element 0, so a
+    # surviving neighbour's data (not just its header) is asserted intact after
+    # the LDIR compaction.
     # ==================================================================
     def peek_w(mm, a):
         b = mm.peek(a, 2)
@@ -741,10 +699,10 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} ERASE type-scoped: A#(double) misses A%(int) "
           f"-> ARY_ERR=2, int A intact (err={err}, intact={a_intact})")
 
-    # -- F1 regression: a STRING-typed key (type 1) never matches a -----
-    # numeric descriptor. A default bare `A` is stored as type 8 (double);
-    # ex_erase forces a `$` name to type 1, so ary_find must NOT match --
-    # else `ERASE A$` would destructively free the numeric `A` (the F1 bug).
+    # -- A string-typed key (type 1) never matches a numeric descriptor. A
+    # default bare `A` is stored as type 8 (double); ex_erase forces a `$` name
+    # to type 1, so ary_find must not match, else `ERASE A$` would
+    # destructively free the numeric `A`.
     m = make_machine()
     dA, st = descriptor_bytes(ord("A"), 0, 8, [2])   # 'A' as DOUBLE (default bare)
     m.poke(ARYBASE, dA)
@@ -759,16 +717,15 @@ def run():
           f"A (type 8) -> ARY_ERR=2, A intact (err={err}, intact={a_intact})")
 
     # ==================================================================
-    # Case 8: Arrays slice-4b (docs/spec-basic-arrays-slice4b-scalar-
-    # reloc.md) -- numeric SCALAR relocation: the insert-and-shift
-    # mechanism (§3a) + the FRETOP collision/GC-once-retry math (§3a step
-    # 3/4), exercised through ary_engine's ACTUAL dispatch entry (ARY_OP=4
-    # SCALAR_FIND / 5 SCALAR_ALLOC, Q4) -- the SAME ABI surface vars.asm's
-    # var_find_typed/var_alloc_or_find glue drives via ary_engine_call.
-    # Non-vacuous: reverting the collision-BEFORE-move ordering (moving the
-    # array block unconditionally, THEN checking FRETOP) turns case 8e
-    # green-but-CORRUPTING instead of a clean OOM -- caught by the
-    # "ARYTAB unchanged" assertion there, not just CF/ARY_ERR=4.
+    # Case 8: numeric scalar relocation (docs/spec-basic-arrays-slice4b-
+    # scalar-reloc.md): the insert-and-shift mechanism (§3a) + the FRETOP
+    # collision math (§3a step 3/4), exercised through ary_engine's dispatch
+    # entry (ARY_OP=4 SCALAR_FIND / 5 SCALAR_ALLOC, Q4), the same ABI surface
+    # vars.asm's var_find_typed/var_alloc_or_find glue drives via
+    # ary_engine_call. Moving the array block unconditionally and then
+    # checking FRETOP would turn case 8e into a corrupting move instead of a
+    # clean OOM; the "ARYTAB unchanged" assertion there catches it, not just
+    # CF/ARY_ERR=4.
     # ==================================================================
     def scalar_find(name0, dtype, name1=0):
         set_key(name0, name1)
@@ -792,9 +749,9 @@ def run():
     print(f"{'PASS' if ok else 'FAIL'} SCALAR_FIND on empty region: not "
           f"found (ARY_ADDR={addr:#06x}, ARY_ERR={err})")
 
-    # -- 8b: alloc creates the entry at the scalar base, zero-filled; -----
-    # ARYTAB advances by stride (type+3=11 for a double); a second find
-    # sees the SAME entry unchanged (no re-insert on a hit).
+    # -- 8b: alloc creates the entry at the scalar base, zero-filled; ARYTAB
+    # advances by stride (type+3=11 for a double); a second find sees the same
+    # entry unchanged (no re-insert on a hit).
     m = make_machine()
     addr, err = scalar_alloc(ord("X"), 8)      # double, stride 11
     ok_new = (addr == ARYBASE) and (err == 0)
@@ -818,11 +775,10 @@ def run():
     print(f"{'PASS' if ok_refind else 'FAIL'} re-find 'X#' unchanged "
           f"(addr={addr2:#06x})")
 
-    # -- 8c: insert-and-shift -- an EXISTING array survives a scalar's -----
-    # insertion (CONTENT, not just its new address -- the standing 4a
-    # lesson applied to 4b). Array 'A' (int, 1-D bound0=2) sits at ARYBASE;
-    # a scalar 'Z%' (stride 5) must shift the WHOLE array block up by 5 and
-    # leave its element-0 marker intact.
+    # -- 8c: insert-and-shift -- an existing array survives a scalar's
+    # insertion (content, not just its new address). Array 'A' (int, 1-D
+    # bound0=2) sits at ARYBASE; a scalar 'Z%' (stride 5) must shift the whole
+    # array block up by 5 and leave its element-0 marker intact.
     m = make_machine()
     dA, stA = descriptor_bytes(ord("A"), 0, 2, [2])
     m.poke(ARYBASE, dA)
@@ -844,32 +800,27 @@ def run():
     fails += not ok_content
     print(f"{'PASS' if ok_content else 'FAIL'} array 'A' CONTENT survived "
           f"the shift (name0={chr(a_name0)}, elem0={a_elem0:#06x}, want beef)")
-    # ary_find must now see 'A' at its NEW (shifted) address.
+    # ary_find must now see 'A' at its new (shifted) address.
     cpu = m.call("ary_find", b=ord("A"), c=0, a=2)
     ok_find = carry(cpu) and (cpu.hl == new_base)
     fails += not ok_find
     print(f"{'PASS' if ok_find else 'FAIL'} ary_find locates shifted 'A' at "
           f"{cpu.hl:#06x} (want {new_base:#06x})")
 
-    # -- 8d: D-CLP -- FRETOP NO LONGER BOUNDS THE SCALAR REGION -------------
-    # This case used to read: "a tight FRETOP collides with the first attempt;
-    # strheap_gc recomputes it from the loose ceiling and the retry succeeds",
-    # and it asserted FRETOP == TXTMAX afterwards as proof the GC had run.
+    # -- 8d: FRETOP does not bound the scalar region -----------------------
+    # The string-pool partition (docs/spec-basic-clearpool.md §3) bounds scalar
+    # allocation by the pool floor, `min(HIMEM,TXTMAX)-POOLSIZE`, in
+    # scv_ceil_try. GC compacts string bodies upward and moves FRETOP; it
+    # cannot move that boundary, so a retry would re-run the same comparison
+    # and there is none. A tight FRETOP is therefore irrelevant to a scalar
+    # allocation, and no GC is provoked (FRETOP stays exactly where it was
+    # poked).
     #
-    # The CLEAR string-pool partition (docs/spec-basic-clearpool.md §3) replaced
-    # scv_ceil_try's ceiling with the POOL FLOOR, `min(HIMEM,TXTMAX)-POOLSIZE`,
-    # and deleted the GC retry as DEAD CODE -- GC compacts string bodies upward
-    # and moves FRETOP; it cannot move the boundary, so a retry would re-run the
-    # identical comparison. So this now asserts the OPPOSITE, which is the real
-    # new contract: a tight FRETOP is IRRELEVANT to a scalar allocation, and no
-    # GC is provoked (FRETOP is left exactly where it was poked).
-    #
-    # ⚠️ Restoring `ld hl,(FRETOP)` in scv_ceil_try turns this red -- the alloc
-    # would collide and the GC would move FRETOP to TXTMAX. That is what makes
-    # this a test of the change and not just a re-recording of it.
+    # Restoring `ld hl,(FRETOP)` in scv_ceil_try turns this red: the alloc
+    # would collide and the GC would move FRETOP to TXTMAX.
     m = make_machine()
     m.poke_w(s["HIMEM"], 0)                 # ceiling = TXTMAX
-    m.poke_w(s["FRETOP"], ARYBASE + 8)      # would have collided with 'Y#' (11 B)
+    m.poke_w(s["FRETOP"], ARYBASE + 8)      # would collide with 'Y#' (11 B)
     addr_y, err_y = scalar_alloc(ord("Y"), 8)
     ok_gc = (addr_y == ARYBASE) and (err_y == 0)
     fails += not ok_gc
@@ -881,14 +832,14 @@ def run():
           f"untouched at {peek_w(m, s['FRETOP']):#06x} "
           f"(want {ARYBASE + 8:#06x})")
 
-    # -- 8d2: D-CLP -- the POOL FLOOR is what bounds it now ----------------
-    # The converse of 8d, and the row that would stay green if the ceiling had
-    # simply been deleted rather than moved. FRETOP is left LOOSE (TXTMAX, no
-    # collision there at all) and POOLSIZE is set so the derived floor
-    # `min(HIMEM,TXTMAX)-POOLSIZE` lands just above ARYBASE: the allocation must
-    # now fail, and with ARY_ERR=4 (ERR 7 "Out of memory" main-side), NOT the
-    # string-space error -- a variable that will not fit ran out of variable
-    # space. HIMEM=0 -> ceiling = TXTMAX, so POOLSIZE = TXTMAX-(ARYBASE+4).
+    # -- 8d2: the pool floor bounds it -------------------------------------
+    # The converse of 8d, and the row that stays green if the ceiling were
+    # deleted rather than moved. FRETOP is loose (TXTMAX, no collision there)
+    # and POOLSIZE is set so the derived floor `min(HIMEM,TXTMAX)-POOLSIZE`
+    # lands just above ARYBASE: the allocation must fail with ARY_ERR=4 (ERR 7
+    # "Out of memory" main-side), not the string-space error, since a variable
+    # that will not fit ran out of variable space. HIMEM=0 -> ceiling =
+    # TXTMAX, so POOLSIZE = TXTMAX-(ARYBASE+4).
     m = make_machine()
     m.poke_w(s["HIMEM"], 0)
     m.poke_w(s["FRETOP"], s["TXTMAX"])      # loose: FRETOP cannot be the blocker
@@ -905,13 +856,12 @@ def run():
     print(f"{'PASS' if ok_pool_notouch else 'FAIL'} ...and left ARYTAB "
           f"UNTOUCHED ({peek_w(m, s['ARYTAB']):#06x})")
 
-    # -- 8e: genuine OOM -- even after the GC-retry, still no room. --------
-    # NON-VACUOUS proof: asserts CF clear + ARY_ERR=4 AND that ARYTAB did
-    # NOT move -- nothing was written or shifted (the collision-check-
-    # before-move ordering, §3a step 3).
+    # -- 8e: genuine OOM, no room at all. ----------------------------------
+    # Asserts CF clear + ARY_ERR=4 and that ARYTAB did not move: nothing was
+    # written or shifted (collision check before move, §3a step 3).
     m = make_machine()
-    m.poke_w(s["HIMEM"], ARYBASE + 4)      # tight even after the GC recompute
-    m.poke_w(s["FRETOP"], ARYBASE + 4)     # tight from the start too
+    m.poke_w(s["HIMEM"], ARYBASE + 4)      # tight ceiling
+    m.poke_w(s["FRETOP"], ARYBASE + 4)     # tight FRETOP too
     before = peek_w(m, s["ARYTAB"])
     addr_oom, err_oom = scalar_alloc(ord("Q"), 8)
     ok_oom = (addr_oom == 0) and (err_oom == 4)
@@ -925,19 +875,17 @@ def run():
           f"(before={before:#06x}, after={after:#06x})")
 
     # ==================================================================
-    # Case 9: Arrays slice-4c (docs/spec-basic-arrays-slice4c-string-
-    # scalar-unification.md §3a/§3b) -- the elsize_from_type-driven scalar
-    # stride (scv_alloc/scv_find, sub/arrays.asm) and the sg_walk_scalars
-    # GC-root descriptor offset (sub/strheap.asm). Non-vacuous: reverting
-    # either the STRIDE substitution (back to raw "type+3", giving a
-    # type=1 entry stride 4 instead of 6) or the sg_walk_scalars visit
-    # offset (entry+3 -> entry+2) turns the assertions below RED.
+    # Case 9: the elsize_from_type-driven scalar stride (scv_alloc/scv_find,
+    # sub/arrays.asm) and the sg_walk_scalars GC-root descriptor offset
+    # (sub/strheap.asm); see docs/spec-basic-arrays-slice4c-string-scalar-
+    # unification.md §3a/§3b. Reverting the stride to raw "type+3" (a type=1
+    # entry would stride 4 instead of 6) or the sg_walk_scalars visit offset
+    # (entry+3 -> entry+2) turns the assertions below red.
     # ==================================================================
-
-    # -- 9a: SCALAR_ALLOC of a STRING scalar (type=1) strides by ----------
-    # elsize_from_type(1)+3 = 6, NOT raw type+3 = 4; the fresh entry's
-    # 3-byte value field ([len][ptr]) is zero-filled in FULL (not just 1
-    # byte, which is what a reverted "B=type" zero-fill count would leave).
+    # -- 9a: SCALAR_ALLOC of a string scalar (type=1) strides by --------
+    # elsize_from_type(1)+3 = 6, not raw type+3 = 4; the fresh entry's 3-byte
+    # value field ([len][ptr]) is zero-filled in full (a reverted "B=type"
+    # zero-fill count would clear only 1 byte).
     m = make_machine()
     addr_s, err_s = scalar_alloc(ord("S"), 1)          # string, elsize 3
     ok_s = (addr_s == ARYBASE) and (err_s == 0)
@@ -958,10 +906,10 @@ def run():
           f"elsize_from_type(1)+3=6, NOT raw type+3=4 "
           f"({arytab_s:#06x}, want {ARYBASE + 6:#06x})")
 
-    # -- 9b: scv_find's skip walk (scvf_skip) over a STRING entry uses the -
-    # SAME elsize-driven stride -- a second (numeric) scalar allocated
-    # after a string one must land 6 bytes past it, and both must
-    # re-SCALAR_FIND at their correct (distinct) addresses afterward.
+    # -- 9b: scv_find's skip walk (scvf_skip) over a string entry uses the
+    # same elsize-driven stride: a numeric scalar allocated after a string one
+    # must land 6 bytes past it, and both must re-SCALAR_FIND at their correct
+    # (distinct) addresses.
     m = make_machine()
     scalar_alloc(ord("S"), 1)                          # 'S$' at ARYBASE, stride 6
     addr_n, err_n = scalar_alloc(ord("N"), 8)           # 'N#' double, stride 11
@@ -983,29 +931,24 @@ def run():
           f"want {ARYBASE + 6:#06x}) -- proves scvf_skip's own walk used "
           f"elsize_from_type, not raw type+3")
 
-    # -- 9c: sg_walk_scalars (sub/strheap.asm) visits a string scalar's ---
-    # descriptor at entry+3 (past [name0][name1][type]), NOT entry+2 (the
-    # old STRTAB-slot offset). Built directly against sg_walk_scalars
-    # (skipping strheap_gc's sort/compaction machinery, which is out of
-    # scope here): a hand-built chain of [numeric 'N#'][string 'S$'], with
-    # 'S$'.ptr deliberately placed INSIDE the [OLD_FRETOP,CEIL) window and
-    # its OWN [len][ptr] bytes chosen so that reading them ONE BYTE EARLY
-    # (the entry+2 regression, which would treat the type byte as "len"
-    # and the true [len][ptr_lo] pair as a bogus 2-byte "ptr") lands
-    # OUTSIDE that window -- so the MODE=0 (count) root tally is 1 with
-    # the correct +3 offset and 0 under a +2 regression: non-vacuous.
+    # -- 9c: sg_walk_scalars (sub/strheap.asm) visits a string scalar's
+    # descriptor at entry+3 (past [name0][name1][type]), not entry+2. Built
+    # directly against sg_walk_scalars (skipping strheap_gc's sort/compaction):
+    # a hand-built chain of [numeric 'N#'][string 'S$'], with 'S$'.ptr inside
+    # the [OLD_FRETOP,CEIL) window and its [len][ptr] bytes chosen so that
+    # reading one byte early (the entry+2 error: the type byte taken as "len",
+    # the true [len][ptr_lo] as a bogus 2-byte "ptr") lands outside that
+    # window. The MODE=0 (count) root tally is then 1 with the correct +3
+    # offset and 0 with +2.
     m = make_machine()
-    FRAME = 0x9500                      # scratch IX frame (mirrors strheap_gc's
-                                        # own 22-byte layout, §"Own scratch
-                                        # frame" strheap.asm `shc_have`); only the
-                                        # fields sg_walk_scalars/sg_visit's
-                                        # MODE=0 path touch are seeded
+    FRAME = 0x9500                      # scratch IX frame (strheap_gc's 22-byte
+                                        # layout, strheap.asm `shc_have`); only
+                                        # the fields the MODE=0 path touches
+                                        # are seeded
     OLD_FRETOP = 0xE000
     CEIL = 0xF000
-    STR_PTR = 0xE500                    # inside [OLD_FRETOP,CEIL) -- a real
-                                        # heap body is never dereferenced by
-                                        # MODE=0 (sg_inrange only range-checks
-                                        # the ptr value, per its own header)
+    STR_PTR = 0xE500                    # inside [OLD_FRETOP,CEIL); MODE=0 only
+                                        # range-checks the ptr (sg_inrange)
     m.poke_w(FRAME + 0, OLD_FRETOP)     # +0 OLD_FRETOP
     m.poke_w(FRAME + 2, CEIL)           # +2 CEIL
     m.poke_w(FRAME + 4, 0)              # +4 N (count) = 0
@@ -1026,11 +969,11 @@ def run():
           f"[len] and the true [len][ptr_lo] as a bogus out-of-range ptr, "
           f"which sg_inrange rejects -> N would read 0)")
 
-    # D-TRAPCOST (2026-11-05): ary_mul16_checked skips the multiplier's leading 0
-    # bits (a whole zero high byte, then single bits). Its contract is unchanged
-    # -- DE = low 16 bits of HL*DE, CF iff the product needs more -- so sweep the
-    # edges the skip creates: multiplier 0, 1, a lone top bit in either byte,
-    # 255/256, all ones, against multiplicands 0, 1, small, and big.
+    # ary_mul16_checked skips the multiplier's leading 0 bits (a whole zero
+    # high byte, then single bits). Contract: DE = low 16 bits of HL*DE, CF iff
+    # the product needs more. Sweep the edges the skip creates: multiplier 0,
+    # 1, a lone top bit in either byte, 255/256, all ones, against multiplicands
+    # 0, 1, small, and big.
     import random
     rng = random.Random(20261105)
     mults = [0, 1, 2, 3, 7, 8, 11, 127, 128, 255, 256, 257, 0x7FFF, 0x8000, 0xFFFF]

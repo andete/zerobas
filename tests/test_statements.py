@@ -2,20 +2,18 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: assorted statement front-ends run through the executor, no emulator.
 
-Covers the statement handlers reached via the dispatcher that the other tests
+Covers statement handlers reached via the dispatcher that the other tests
 bypass by calling internals directly:
-  - PRINT  (ex_print + exp_* + print_number) — captured CHPUT stream
+  - PRINT  (ex_print + exp_* + print_number): captured CHPUT stream
   - GOTO   (ex_goto, the bare statement form)
-  - CLEAR  (ex_clear / clr_himem — records HIMEM)
-  - WIDTH  (ex_width -> scr_width, sub/scrstmt.asm: zerobas-sub2 page 0 from
-             D-P0CB slice D, zerobas-sub page 1 since D-SUB2RETIRE step 2d —
+  - CLEAR  (ex_clear / clr_himem: records HIMEM)
+  - WIDTH  (ex_width -> scr_width, sub/scrstmt.asm, zerobas-sub page 1:
              sets LINLEN, re-inits via CHGMOD)
-  - DELETE / RENUM / AUTO  (their statement heads -> sub/pgmedit.asm since
-             D-P0CB, 2026-10-24 -- zerobas-sub page 1 since D-SUB2RETIRE step 2d
-             -- calling the sub ROM's lineedit tenant back through p1cb; AUTO's
-             loop stays main's exa_loop)
+  - DELETE / RENUM / AUTO  (statement heads in sub/pgmedit.asm, zerobas-sub
+             page 1, calling the sub ROM's lineedit tenant back through p1cb;
+             AUTO's loop stays main's exa_loop)
 
-Method: store a small program, run it through run_prog (so each statement goes
+Method: store a small program, run it through run_prog (each statement goes
 through exec -> exec_stmt -> the handler), trap BREAKX (never pressed) and the
 screen BIOS, capture CHPUT, then assert on the captured output / variables /
 sysvars.
@@ -23,7 +21,7 @@ sysvars.
 Oracle: documented MSX-BASIC PRINT formatting (leading space + digits + trailing
 space; ';' joins with no spacing; CR/LF ends the line unless a trailing
 separator suppresses it), GOTO control flow, and the CLEAR/WIDTH side effects
-documented in clear.asm / screen.asm — not the ROM's own output.
+documented in clear.asm / screen.asm, not the ROM's own output.
 """
 
 import os
@@ -37,10 +35,9 @@ sys.path.insert(0, HERE)
 
 from msxtest import Machine  # noqa: E402
 
-# The image under test is loaded at its ORG. Named here rather than
-# defaulted: msxtest.Machine's old default was $4000, the retired lean
-# cart's org, so a BASIC test that omitted it silently tested the lean
-# build (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
+# The image under test is loaded at its ORG. Named here, not defaulted, so a
+# test cannot silently run against another build
+# (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
 BASIC_BASE = 0x2781
 
 ROM = tp("zb_stmt.rom")
@@ -60,19 +57,12 @@ def run_prog_cap(m, lines):
     m.trap("BREAKX", lambda mm: setattr(mm.cpu, "f", mm.cpu.f & ~0x01))
     for b in ("CHGMOD", "CHGCLR", "CLS", "ERAFNK", "DSPFNK"):
         m.trap(b, lambda mm: None)
-    # 🔴 D-SPMERGE step 4: `rp_lp` re-bases the machine stack on the pool
-    # frontier (`ld sp,(CSP)`) on every pass -- that is what makes the pool's
-    # free sites symmetric. On a real machine `ctl_reset` publishes `CSP` at
-    # cold boot before anything runs (MEASURED 2026-09-12: ctl_reset at t=2.641
-    # and t=2.656, first `repl` at t=2.713 with CSP=D906 already), but it
-    # derives the value through a SUB-ROM call this harness does not have, so
-    # here it only gets as far as its own `CSP := 0` -- and `ld sp,(CSP)` then
-    # takes SP to 0 and the CPU runs away. Standing in for the boot is the same
-    # fix D-TXTCEIL made for `SL_CEIL`: supply what the machine publishes. The
-    # value only has to sit in the harness's stack band [0x8000,0xf380] AND
-    # below every private cell: $F000 sat in a 174-byte hole until D-WSZERO slice
-    # 5 packed the workspace (2026-10-14) and the pool then grew over live cells.
-    # TXTMAX_NODISK is the diskless program-RAM top, under every private cell.
+    # `rp_lp` re-bases the machine stack on the pool frontier (`ld sp,(CSP)`)
+    # on every pass. On a real machine `ctl_reset` publishes `CSP` at cold boot,
+    # but it derives the value through a sub-ROM call this harness does not
+    # have, so here CSP stays 0 and SP would go to 0. Supply what the machine
+    # publishes: a value inside the harness's stack band [0x8000,0xf380] and
+    # below every private cell. TXTMAX_NODISK is the diskless program-RAM top.
     m.trap("ctl_reset", lambda mm: (mm.poke_w(mm.sym["CSP"], mm.sym["TXTMAX_NODISK"]),
                                        mm.poke_w(mm.sym["CTLLIM"], 0x8000)))
     out = m.capture_chput()
@@ -81,14 +71,11 @@ def run_prog_cap(m, lines):
         m.poke(SRC, body.encode("ascii") + b"\x00")
         m.mem[TOKB:TOKB + 192] = b"\x00" * 192
         m.call("tokenise", hl=SRC, de=TOKB)
-    # 🔴 D-TXTCEIL: `store_line` now bounds the store against `SL_CEIL`, a RAM
-    # cell that `dl_store` publishes on the real machine (from fch_ctx_addr(1) =
-    # strheap_varceil). These tests call `store_line` DIRECTLY, so they must
-    # supply it too -- without it the cell is 0 in this harness's zeroed RAM,
-    # every store is refused as OOM, and the abort funnel does `ld sp,(SAVSTK)`
-    # with SAVSTK=0 and runs away (msxtest.StackLost). The value is TXTMAX, which
-    # is exactly the CONSTANT the code compared against before, so these rows go
-    # on testing what they tested.
+    # `store_line` bounds the store against `SL_CEIL`, which `dl_store`
+    # publishes on the real machine. These tests call `store_line` directly, so
+    # they supply it: left 0, every store is refused as OOM and the abort
+    # funnel runs `ld sp,(SAVSTK)` with SAVSTK=0 (msxtest.StackLost). TXTMAX is
+    # the value the code compares against.
         m.poke_w(m.sym["SL_CEIL"], m.sym["TXTMAX"])
         m.call("store_line", bc=lineno, hl=TOKB)
     m.call("run_prog")
@@ -96,16 +83,14 @@ def run_prog_cap(m, lines):
 
 
 def var(m, name):
-    # ⚠️ for_get, NOT var_get_key: var_get_key walks the fixed VARTAB pool, the
-    # LEAN build's int-only store. On the shipped image scalars live in the
-    # contiguous chain the ARY sub-ROM tenant manages, so var_get_key reads back 0
-    # for everything a program set. This test ran on the lean build until S3
-    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U) and so never noticed.
-    # ⚠️ AND IT TAKES A KEY, NOT A LETTER, SINCE D-FORVAR: the FOR frame carries
-    # the loop variable's whole identity as [name1][name0][type] (the order
-    # `LD (nn),BC` lays BC down in, so name0 is at +1). Type from DEFTBL, not
-    # hardcoded -- the retired shim looked it up, and a hardcoded 8 would lie
-    # under DEFINT. docs/spec-basic-forvar.md §4.5.
+    # Uses for_get, not var_get_key: var_get_key walks the fixed VARTAB pool
+    # (the retired lean build's int-only store), while on the shipped image
+    # scalars live in the contiguous chain the ARY sub-ROM tenant manages, so
+    # it reads 0 for everything a program set
+    # (docs/archive/spec-lean-retire-s3-gates.md §5, F-U).
+    # It takes a key, not a letter: the FOR frame carries the loop variable's
+    # identity as [name1][name0][type] (name0 at +1). Type comes from DEFTBL, as
+    # a hardcoded 8 would lie under DEFINT. docs/spec-basic-forvar.md §4.5.
     s = m.sym
     letter = ord(name.upper())
     m.poke(s["FOR_CUR"], 0)                     # name1: a single-char name
@@ -126,16 +111,13 @@ def run():
         print(f"{'PASS' if ok else 'FAIL'}  {label}: got {got!r}"
               + ("" if ok else f"  want {want!r}"))
 
-    # --- NEW as a STATEMENT (D-NEWSTMT, 2026-09-12) --------------------------
-    # 🔴 THE REGRESSION GATE FOR A DEFECT THE DRAIN FOUND. `stmt_table` had RUN and
-    # CLEAR but no NEW_TOKEN, so a PROGRAM reaching `NEW` fell through to a Syntax
-    # error while the reference ran it: MEASURED on the VG-8020, `10 PRINT"[A]":NEW`
-    # prints `[A]` then `Ok`, and a following `20 LIST` prints NOTHING -- so NEW
-    # erases the program AND stops. This row pins the printing half, which is the
-    # half that was silently wrong: before the fix the capture stopped at the error.
-    # ⚠️ It does NOT pin the erase -- this harness runs `run_prog` over a program it
-    # poked in itself, so "the text area is empty afterwards" is a different
-    # assertion and belongs with the machine-level rows, not here.
+    # --- NEW as a statement --------------------------------------------------
+    # `stmt_table` must carry NEW_TOKEN: a program reaching `NEW` must not fall
+    # through to a Syntax error. Measured on the VG-8020, `10 PRINT"[A]":NEW`
+    # prints `[A]` then `Ok`, and a following `20 LIST` prints nothing, so NEW
+    # erases the program and stops. This row pins the printing half only; the
+    # erase is a machine-level assertion, since run_prog runs a program poked
+    # in directly.
     check('PRINT then NEW', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE),
                                          [(10, 'PRINT "A":NEW')]),
           b"A\r\n")
@@ -148,8 +130,8 @@ def run():
     check('PRINT "HI"', run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, 'PRINT "HI"')]),
           b"HI\r\n")
     # ';' joins with no extra spacing (each number keeps its own framing).
-    # Regression for the print_number HL-clobber bug: items after the first
-    # numeric one must still print (exp_num now guards the token cursor).
+    # Items after the first numeric one must still print (exp_num guards the
+    # token cursor against print_number's HL clobber).
     check("PRINT 1;2", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT 1;2")]),
           b" 1  2 \r\n")
     check("PRINT 1;2;3", run_prog_cap(Machine(ROM, SYM, rom_base=BASIC_BASE), [(10, "PRINT 1;2;3")]),
@@ -170,22 +152,15 @@ def run():
     check("GOTO skips line 20 (A)", var(m, "A"), 2)
 
     # --- CLEAR <n>,<himem> (ex_clear / clr_himem records HIMEM) --------------
-    # 🔴 THIS CHECK USED TO TYPE `CLEAR ,&HABCD` AND IT ASSERTED A FORM THE
-    # LANGUAGE DOES NOT HAVE (D-CLRFIX 2026-08-23,
-    # docs/spec-basic-clrfix.md). `CLEAR ,himem` -- string space omitted -- is a
-    # **Syntax error on the VG-8020 AND the CF-3300**, so the assertion was
-    # pinning own-design behaviour against nothing. zerobas stopped accepting it
-    # when ex_clear's `cp ',' / jr z,clr_himem` was deleted (-4 B) and this test
-    # went red, which is the gate doing its job.
-    # The QUESTION it was written for -- does CLEAR's second argument reach
-    # HIMEM? -- is unchanged and is now asked with the legal two-argument form.
+    # `CLEAR ,himem` (string space omitted) is a Syntax error on the VG-8020
+    # and the CF-3300 (docs/spec-basic-clrfix.md), so it must not set HIMEM;
+    # the second argument is tested with the legal two-argument form.
     m = Machine(ROM, SYM, rom_base=BASIC_BASE)
     run_prog_cap(m, [(10, "CLEAR 200,&HABCD")])
     himem = m.mem[m.sym["HIMEM"]] | (m.mem[m.sym["HIMEM"] + 1] << 8)
     check("CLEAR 200,&HABCD sets HIMEM", himem, 0xABCD)
 
-    # ...and the refusal itself is now pinned, so deleting the guard cannot go
-    # unnoticed the way accepting the form did. HIMEM must be UNTOUCHED.
+    # The refusal is pinned too: HIMEM must be untouched.
     m = Machine(ROM, SYM, rom_base=BASIC_BASE)
     m.mem[m.sym["HIMEM"]] = 0x34
     m.mem[m.sym["HIMEM"] + 1] = 0x12
@@ -198,10 +173,10 @@ def run():
     run_prog_cap(m, [(10, "WIDTH 32")])
     check("WIDTH 32 sets LINLEN", m.mem[m.sym["LINLEN"]], 32)
 
-    # --- DELETE / RENUM / AUTO: their heads run in a sub-ROM tenant (D-P0CB) --
-    # sub/pgmedit.asm (zerobas-sub page 1 since D-SUB2RETIRE step 2d), reached
-    # through ex_scr, calling main's le_call_op back through p1cb -- which reaches
-    # the lineedit tenant through the ROM-1 bridge again (nested).
+    # --- DELETE / RENUM / AUTO: their heads run in a sub-ROM tenant ----------
+    # sub/pgmedit.asm (zerobas-sub page 1), reached through ex_scr, calling
+    # main's le_call_op back through p1cb, which reaches the lineedit tenant
+    # through the ROM-1 bridge again (nested).
     # The oracle is the measured rules the code encodes (docs/spec-basic-delete.md
     # R-D2 / R-D8, docs/spec-basic-editverb.md R-RN8 / R-RN9 / R-AU6 / R-AU8),
     # not the ROM's own output. A raise inside p1cb would leave the nested
@@ -249,24 +224,21 @@ def run():
         mm.cpu.f |= 0x01
     m.trap("rl_loop", ctrl_stop)
     out = run_prog_cap(m, [(10, "AUTO 100,5")])
-    # D-AUTOOK (2026-11-06, typed session S1_editor): the break opens a fresh line
-    # -- the VG-8020 types the next command BELOW the abandoned prompt, no `Ok`
+    # The break opens a fresh line: the VG-8020 types the next command below
+    # the abandoned prompt, no `Ok`.
     check("AUTO 100,5 prompts `100 ` with RL_AUTO = 1, Ctrl-STOP ends it on a new line (R-AU8)",
           (out, seen.get("rl_auto"), m.mem[m.sym["RL_AUTO"]],
            m.peek(m.sym["AU_NUM"], 2), m.peek(m.sym["AU_INC"], 2), m.mem[m.sym["PRMWANT"]]),
           (b"100 \r\n", 1, 0, bytes([100, 0]), bytes([5, 0]), 0))
 
-    # --- LET / FOR create their SCALAR target BEFORE the right side ----------
-    # 🧮 D-LETNEWFIRST (2026-10-19). Measured on the VG-8020
-    # (scratchpad/letnew_probe.py -> scratchpad/letnew_run.out): FRE(0) inside
-    # `X=...FRE(0)...` with X new reads the new entry already spent -- 11 B for a
-    # double, 5 int, 7 single, 6 for a string's entry, 11 for `FOR I=FRE(0)`, 0 on
-    # every `.pre` twin. These machines left SUBSLOT2 at 0, so msxtest's sub2
-    # bridge (retired with sub2, D-SUB2RETIRE 2f) reported sub2 ABSENT and FRE(0)'s
-    # live-stack tenant never ran, so
-    # the witness is VARPTR, which FINDS and never creates (D-VPTRDOM): VARPTR(X)
-    # inside X's own right side is Illegal function call unless X already exists.
-    # Before this slice every row below printed `Illegal function call in 10`.
+    # --- LET / FOR create their scalar target before the right side ----------
+    # Measured on the VG-8020 (scratchpad/letnew_probe.py ->
+    # scratchpad/letnew_run.out): FRE(0) inside `X=...FRE(0)...` with X new
+    # reads the new entry already spent -- 11 B for a double, 5 int, 7 single,
+    # 6 for a string's entry, 11 for `FOR I=FRE(0)`, 0 on every `.pre` twin.
+    # FRE(0)'s live-stack tenant does not run on these test machines, so the
+    # witness is VARPTR, which finds and never creates: VARPTR(X) inside X's own
+    # right side is Illegal function call unless X already exists.
     def run1(lines):
         m1 = Machine(ROM, SYM, rom_base=BASIC_BASE)
         m1.poke_w(m1.sym["POOLSIZE"], 200)    # the cold-boot string space (init)
@@ -284,7 +256,7 @@ def run():
           run1([(10, 'A$=STR$(VARPTR(A$))+MID$(A$,1):PRINT VAL(A$)=VARPTR(A$)')]),
           b"-1 \r\n")
     # Both arms of the string store, on a new and on an existing target: a
-    # program literal by REFERENCE (D-LITREF), a computed RHS by COPY.
+    # program literal by reference, a computed RHS by copy.
     check("string LET: by reference and by copy, new and existing",
           run1([(10, 'A$="AB":A$=A$+"C":B$="Q":B$=B$+B$:PRINT A$;B$;LEN(A$)')]),
           b"ABCQQ 3 \r\n")
@@ -293,16 +265,16 @@ def run():
     check("FOR I% exists before its start expression",
           run1([(10, "FOR I%=0*VARPTR(I%) TO 0:NEXT:PRINT I%")]), b" 1 \r\n")
 
-    # The consequence the reference's order implies (inferred, not a measured row):
-    # an error RAISED by the right side leaves the target created, at zero.
+    # Implied by the reference's order (inferred, not measured): an error
+    # raised by the right side leaves the target created, at zero.
     check("an erroring RHS leaves the new target standing at 0",
           run1([(10, "ON ERROR GOTO 30"), (20, "Z=1/0"),
                 (30, "PRINT Z;VARPTR(Z)<>0:END")]),
           b" 0 -1 \r\n")
 
-    # An EXISTING target is untouched by the move: same entry, same address, the
-    # store lands in it, and the chain holds exactly one entry per name in
-    # creation order (X then P, 11 B each), never a second X.
+    # An existing target is untouched: same entry, same address, the store
+    # lands in it, and the chain holds one entry per name in creation order
+    # (X then P, 11 B each), never a second X.
     m = Machine(ROM, SYM, rom_base=BASIC_BASE)
     out = run_prog_cap(m, [(10, "X=5:P=VARPTR(X):X=X+1:X%=2:X%=X%*3"),
                            (20, "PRINT X;VARPTR(X)=P;X%")])
