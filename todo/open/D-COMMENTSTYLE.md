@@ -138,6 +138,10 @@
         330 -> 245, basic/repl.asm 333 -> 287 (2026-12-08); every ROM byte-identical, guards green. Pointers
         put back: clear.asm's four spec-basic-* docs, list.asm's detok spec. kernel-rdblk named pu_deref_body
         at $28C1 (it is $2C7E now); the address is gone, since a build address in prose rots.
+      📝 basic/printusing.asm 456 -> 376, basic/usr.asm 402 -> 326, disk/kernel-console.asm 682 -> 648,
+        sub/scrstmt.asm 446 -> 415, basic/save.asm 274 -> 215 (2026-12-08); every ROM byte-identical, guards green.
+        The scrstmt drafter dropped 14 "on both references" / "measured" phrases and was sent back to restore
+        them; save.asm's $D3 measurement and printusing's spec pointer put back by hand.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
