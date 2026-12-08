@@ -43,7 +43,8 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 ; IX = this FCB: the body positions itself from it on every call.
                 call    dta_from_dos
                 call    fcb_ix              ; IX = the FCB, its drive
-                ; Advance the caller-visible FCB position (as the read branch does) only on a
+                ; Advance the caller-visible FCB position (as the read branch does; see
+                ; disk/docs/spec-diskbasic-option-closure.md item 5) only on a
                 ; written record (A = $00); on $01 (disk full) or $FF (not open) nothing was
                 ; stored. wrseq_wr_writeback preserves AF/BC/DE/HL, so bdos_seqwrite_body's
                 ; registers come back unchanged.
@@ -87,7 +88,8 @@ drb_lp:
                 ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
-; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body.
+; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
+; BDOS function contract: disk/docs/tier2-bdos-remaining-spec.md §2).
 ;   in:  DE = start logical sector, H = sector count, L = drive (ignored: single drive)
 ;   out: A = $00, C = the original sector count, B = D = E = H = L = $00 on success;
 ;        DE comes back unchanged and F = $42 (Z, N), as on the CF-3300
@@ -335,7 +337,7 @@ bb_term:
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
 ; wrz_ent: WRZER writes 128-byte records whatever the FCB's record size, and keeps +15
-; (+14 ends 0), as the CF-3300 (docs/bdos/BLOCKS.md). wrzer_body's zero fill writes through
+; (+14 ends 0), as the CF-3300 (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4). wrzer_body's zero fill writes through
 ; wrblk_body, whose record size is +14 / +15, so +15 := 0 for the call (wrrnd_body clears
 ; +14; size 0 is 128), restored after; A, F, HL kept.
 wrz_ent:
@@ -530,6 +532,7 @@ frg_pass:
                 ret                         ; CF = 0
 
 ; INPUT channels: the same FCB row as OUTPUT / RANDOM, read here
+; (docs/spec-diskcode-eviction.md S10.C; the cell use is the CF-3300's)
 ; An INPUT channel's state lives in its FCB row, so the reader needs no main-ROM
 ; engine globals (cf. scratchpad/s10c_hook_run.out for the reference's cell use).
 ;   row: +1..11 the name (hkk_open_check), +14 RS = 1, +16..19 the size (LOF,
@@ -547,7 +550,7 @@ frg_pass:
 ; RS = 1, everything else 0) plus the file's first cluster (+26, where k47b2_seek
 ; walks from) and its 32-bit size (+16). A missing file is refused with 53 pending
 ; (hk_fapp's tail), which main raises after the crossing. Status 0 open (hfm_ok);
-; 1 with the code pending. LOF / LOC read the row (H_CHIN ops 6 / 8, din_lofloc).
+; 1 with the code pending, as on the CF-3300. LOF / LOC read the row (H_CHIN ops 6 / 8, din_lofloc).
 hk_finp:
                 call    hk_openfind         ; IX = the row; FAT_FIRSTCLUS / FAT_FILESIZE
                 jp      c, hfa_nf           ; 53, pending
@@ -1055,7 +1058,7 @@ br_cf_bios_tmpl:
                 ; An expanded slot goes to BR_CALS, the page-0-RAM CALSLT, not the
                 ; BIOS's CALLF: that one maps the BIOS into page 0 for the call, and a
                 ; boot code reading MSXDOS.SYS into its DTA at $0100 through the $F37D
-                ; door (RST 30h) would then write it into the BIOS.
+                ; door (RST 30h, the CF-3300's) would then write it into the BIOS.
                 ; A page-0 / page-3 target still takes the BIOS's CALSLT (BR_CALS's bcs_old).
                 pop     hl
                 pop     af
@@ -1332,7 +1335,8 @@ lc_one:
 ;
 ; This is the provider-direction surface (disk/docs/expansion-protocol.md §4a): a real
 ; MSX-BASIC / MSX-DOS host calls $4016 to obtain the mounted volume's geometry as a DPB
-; (Disk BASIC on the CF-3300 does call GETDPB). zerobas's own loader path never calls
+; (a black-box trace of BLOAD/SAVE on the CF-3300 showed Disk BASIC does call GETDPB).
+; zerobas's own loader path never calls
 ; $4016 -- it derives geometry straight from the BPB (fat_mount) -- but a foreign host does.
 ;
 ; Calling convention (MSX disk-ROM interface; Nextor 2.1 Driver Development Guide
@@ -1537,7 +1541,7 @@ ffb_rcok:
                 ; +16..19 size mirror (4-byte LE)
                 call    hfr_copy
                 ; +24 devid: constant observed on the CF-3300 (§3 RC-1); +25 dirloc was
-                ; filled by fcb_dirloc above.
+                ; filled by fcb_dirloc above, as the CF-3300 does.
                 ld      (ix+24), $40
                 ; +26/27 top cluster, +28/29 last cluster (fresh open: both = first)
                 call    set_first           ; +26 / +27, HL = it

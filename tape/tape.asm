@@ -161,7 +161,7 @@ CASIN_R14:      equ     14              ; PSG register holding CAS-in on bit 7
 ; LPTOUT jump vector ($00A5), repointed into our code. C-BIOS ships it as a stub,
 ; so BDOS $05 LSTOUT / BASIC LPRINT produce nothing there; we supply a real LPTOUT
 ; below. $00A5 is a standard BIOS jump-table entry (C3 xx xx) in all 12 C-BIOS
-; main ROMs, so overwriting its target is byte-safe (build-time asserted).
+; main ROMs, so overwriting its target is byte-safe (build-time asserted). See DESIGN.md "Scope".
 ;================================================================================
                 org     $00A5
                 jp      lptout          ; $00A5 LPTOUT
@@ -200,7 +200,7 @@ CASIN_R14:      equ     14              ; PSG register holding CAS-in on bit 7
 ; The MSX motor relay is i8255 PPI Port C bit 4 (0 = on), driven through the PPI
 ; control register's Bit-Set/Reset mode, as CASW (Port C bit 5) is.
 ; In:      A = 0 stop; bit 7 set toggle; otherwise start (as the VG-8020: $80, $81,
-;          $FE toggle there too, not only $FF)
+;          $FE toggle there too, not only $FF; docs/bios/STMOTR.md R-SM-MOTOR)
 ; Out:     A = the PPI bit command left behind ($08 running, $09 stopped); F = $54 when it ends
 ;          stopped, $10 when a toggle starts it, else the flags AND A gives on the entry A.
 ;          BC, DE, HL kept.
@@ -592,7 +592,7 @@ tapin_bit:
 ;--------------------------------
 ; $00E7 TAPIOF
 ; Stops reading from the tape: motor off, interrupts back on. A, F, BC, DE and HL are kept, as
-; the VG-8020's.
+; the VG-8020's (docs/bios/TAPIOF.md R-TI-KEEP).
 tapiof:
                 push    af
                 call    stmotr_off      ; motor off -- touches A / F only
@@ -607,7 +607,7 @@ tapiof:
 ; Output:  CF = reset (success)
 ; Changes: all
 tapoon:
-                push    de              ; DE kept, as the VG-8020's
+                push    de              ; DE kept, as the VG-8020's (docs/bios/TAPOON.md R-TN-DE)
                 push    af              ; remember long/short selector
                 ; Resolve the baud before the motor is on: cas_baud's cost must not
                 ; lengthen the motor-on -> leader gap, or at 2400 the spin-up transient
@@ -616,7 +616,8 @@ tapoon:
                 call    cas_baud        ; resolve the system baud from the work area
                 ld      (CASBAUD),a     ; cache it for this session (0=1200, $FF=2400)
                 di                      ; waveform timing must not be jittered
-                ; One write to Port C, as the VG-8020 leaves it: bits 6-7 kept, bit 4 := 0
+                ; One write to Port C, as the VG-8020 leaves it (docs/bios/TAPOON.md R-TN-PORT):
+                ; bits 6-7 kept, bit 4 := 0
                 ; (motor on), bit 5 := 0 (CAS-out low), low nibble (keyboard row select)
                 ; := 7. Interrupts are off first so the timer's key scan cannot rewrite
                 ; the row select.
@@ -724,7 +725,7 @@ tapout_brk:
 ; $00F0 TAPOOF
 ; Stops writing on the tape: flush a trailing carrier, motor off.
 ; A, F, BC, DE and HL are kept and CAS-out (Port C bit 5) is left as it was on entry, as the
-; VG-8020's.
+; VG-8020's (docs/bios/TAPOOF.md R-TO-KEEP / R-TO-MOTOR).
 tapoof:
                 push    af
                 push    bc
@@ -755,9 +756,10 @@ tapoof_lo:
 ; port 90H bit 1 (READ) is 0 (READY), latch the byte to port 91H, then pulse the
 ; active-low STROBE* on port 90H bit 0: assert with a $00 write, release with a
 ; $FF write. The whole-byte $00/$FF writes reproduce the on-the-wire sequence
-; observed on real hardware.
+; observed on real hardware (disk/docs/tier2-lstout-characterisation.md §3.2).
 ;
-; The wait can be left with Ctrl-STOP (BREAKX is polled in it), as on the VG-8020;
+; The wait can be left with Ctrl-STOP (BREAKX is polled in it), as on the VG-8020
+; (docs/bios/LPTOUT.md R-LO-F);
 ; with no printer the port reads BUSY forever. Held -> CY set, nothing sent.
 ; In:      A = character to print
 ; Out:     CY reset = sent; CY set = CTRL-STOP while waiting (nothing sent)

@@ -76,7 +76,8 @@ DISK_BUILD      equ     0   ; 1 only in disk.rom, where DSKIO is LOCAL
 ; While a page-0 tenant runs EI, an IRQ lands on THIS ROM's $0038. sub_isr maps main's
 ; page 0 back through the BIOS's RAM inter-slot primitive CLPRIM ($F38C, via p0cb
 ; below), runs the real ISR there (sub_isr_main, basic/islands.asm: `call $0038 / di /
-; ret`; the DI makes CLPRIM switch this ROM back with interrupts OFF), puts slot 3's
+; ret`; the DI makes CLPRIM switch this ROM back with interrupts OFF;
+; docs/spec-basic-subrom-trampoline.md §1.4a), puts slot 3's
 ; secondary register back as the interrupt found it (CLPRIM restores only the primary;
 ; a hook that ENASLTs without undoing it would leave the tenant in the wrong subslot),
 ; and RETIs. AF' is saved: p0cb / CLPRIM carry values in it, and p0cb's own caller can
@@ -126,7 +127,8 @@ sub_isr:                                ; entered from $0038, interrupts off (th
 ;    basic/sysvars.inc).
 ; The DRIFT assert must stay `>`, not `-`: the `ds` pad in front forces `$` to the
 ; base, so an equality test would be true by construction and vacuous. `>` still
-; trips when the header grows past $0040, before the `ds` gets a negative count.
+; trips when the header grows past $0040, before the `ds` gets a negative count
+; (docs/spec-rom-region-p0base.md §5.2 K2).
     IF SUBROM_ENTRY_BASE_P0 <= $003A
                 db      SUB_P0_BASE_BELOW_0038_VECTOR__TABLE_WOULD_CLOBBER_IT
     ENDIF
@@ -148,14 +150,15 @@ sub_p0_table:
                                                 ;   a pure-RAM leaf. Main stub:
                                                 ;   basic/arrays.asm `ary_engine_call`.
                 jp      strheap_engine          ; index 5 (SUBROM_IDX_STRHEAP): the string
-                                                ;   heap engine (heap_alloc + GC compaction),
+                                                ;   heap engine (docs/spec-basic-arrays-slice4a-
+                                                ;   string-heap.md §9; heap_alloc + GC compaction),
                                                 ;   a pure-RAM leaf. Main stubs: basic/str-
                                                 ;   engine.asm `call_strheap` + one SH_*
                                                 ;   wrapper per op.
                 jp      pu_tofield_tenant       ; index 6 (SUBROM_IDX_PU_TOFIELD): PRINT USING
                                                 ;   format scanner: emit leading literals +
-                                                ;   identify the next field. Main stub
-                                                ;   basic/printusing.asm.
+                                                ;   identify the next field (docs/spec-evict-
+                                                ;   printusing.md). Main stub basic/printusing.asm.
                 jp      pu_tail_tenant          ; index 7 (SUBROM_IDX_PU_TAIL): PRINT USING
                                                 ;   trailing-literal emitter. Both are pure
                                                 ;   PU_*-RAM+pchar leaves; render into DETOKBUF.
@@ -163,7 +166,7 @@ sub_p0_table:
                                                 ;   geometry engine's page-0 island,
                                                 ;   GFX_OP-selector dispatched:
                                                 ;   0=floor self-test 1=PSET/PRESET plot
-                                                ;   2=POINT read.
+                                                ;   2=POINT read (docs/spec-basic-graphics-g2.md).
                 ret                             ; index 9: retired (was deftype_tenant, now
                 nop                             ;   page-1 index 10, SUBROM_IDX_DEFTYPE).
                 nop                             ;   The row keeps its 3 B so 10.. stay put.
@@ -172,7 +175,9 @@ sub_p0_table:
                                                 ;   rides back in RDV_ST/RDV_VAL (registers
                                                 ;   cannot); RDV_MODE is the INPUT cell
                                                 ;   (numeric int16 / raw span -> STRSCR);
-                                                ;   RDV_ST 2 = not a number.
+                                                ;   RDV_ST 2 = not a number
+                                                ;   (docs/spec-eviction-g7-space.md,
+                                                ;   docs/spec-basic-readvar.md).
                 ret                             ; index 11: retired (was BEEP's body, now in
                 nop                             ;   the sub-ROM's page 1). The row keeps
                 nop                             ;   its 3 B so 12.. stay put.
@@ -195,7 +200,8 @@ sub_p0_table:
                                                 ;   bounce and recovers its phase from L.
 
                 jp      pu_sign_tenant          ; index 15 (SUBROM_IDX_PUSIGN): PRINT
-                                                ;   USING's `+`/`-` sign placement. Pure
+                                                ;   USING's `+`/`-` sign placement
+                                                ;   (docs/spec-basic-pufloat.md). Pure
                                                 ;   RAM: NUMBUF in, NUMBUF out, the new
                                                 ;   length in A.
                 jp      pu_emit_tenant          ; index 16 (SUBROM_IDX_PUEMIT): PRINT
@@ -271,7 +277,8 @@ sis_spin:
 ; keyboard was not scanned. The sub-ROM owns its page-0 $0038 trampoline (sub_isr,
 ; through CLPRIM), so the tokeniser can run with `ei`: it uses no alternate registers
 ; and no SP tricks, and the real ISR saves what it touches. It RETURNS under DI, as
-; every tenant does: the CALSLT slot restore that follows must stay atomic. `di` sets
+; every tenant does: the CALSLT slot restore that follows must stay atomic. (As the VG-8020,
+; which tokenises with interrupts on, loses no keys.) `di` sets
 ; no flags, so the tokeniser's results reach the caller unchanged.
 tokenise_ei:
                 ei
@@ -291,24 +298,25 @@ tokenise_ei:
                 include "arrays.asm"
 
 ; Index 5 (strheap_engine): the string heap engine, a sibling pure-RAM leaf sharing
-; this page with the array engine above (co-resident, so aeng_copy_str/ary_alloc
+; this page with the array engine above (docs/spec-basic-arrays-slice4a-string-heap.md;
+; co-resident, so aeng_copy_str/ary_alloc
 ; call its heap_alloc/strheap_gc directly, no CALSLT).
                 include "strheap.asm"
 
 ; PRINT USING format scanners (index 6/7 = pu_tofield_tenant / pu_tail_tenant):
-; pure PU_*-RAM+pchar leaves. They reuse detok.asm's sub-local pchar (DETOKBUF
+; pure PU_*-RAM+pchar leaves (docs/spec-evict-printusing.md). They reuse detok.asm's sub-local pchar (DETOKBUF
 ; append), so this must follow it.
                 include "printusing.asm"
 
 ; Index 8 (graphics_tenant): the SCREEN-2 geometry engine's page-0 island, the VDP
 ; direct-port I/O floor + its interrupt-under-draw self-test. Self-contained: touches
-; only the VDP ports + page-3 RAM result cells.
+; only the VDP ports + page-3 RAM result cells (docs/spec-basic-graphics-g1.md).
                 include "graphics.asm"
-; --- READ/DATA value engine (index 10) ---
+; --- READ/DATA value engine (index 10; docs/spec-eviction-g7-space.md) ---
 ; Its body is the shared basic/readdata-body.inc, and it brings page 0 its own
 ; tok_skip copy (basic/tokskip-body.inc).
                 include "readdata.asm"
-; --- LSET/RSET record-field STORE (index 13) ---
+; --- LSET/RSET record-field STORE (index 13; docs/spec-basic-fldary.md §6.4) ---
 ; The resident side has already resolved the destination (always the target's own
 ; body; for a FIELDed variable that is its slice of the record), so this side only
 ; space-fills it and copies the value in. pu_deref_body is inlined here.
@@ -318,6 +326,7 @@ tokenise_ei:
                 include "keystr.asm"
 
 ; --- p0cb: the call back into MAIN from this page ---------------------------------
+; Evidence: docs/spec-sub2-p0cb.md §2.
 ; While a page-0 tenant runs, main's page 0 (the BIOS, the low region, $0038) is
 ; switched out and only main's page 1 stays mapped. p0cb maps main's page 0 back for
 ; one call, through the BIOS's RAM primitive CLPRIM ($F38C):
@@ -346,7 +355,7 @@ p0cb:
 ; The resident copy stays in the main ROM (basic/interp.asm); a page-0 tenant can't
 ; reach it, so the tokeniser's identifier path uses this co-located clone. It has a
 ; caller in basic/tokenise.inc (tk_notkw). A clone with no sub-side caller would be
-; dead code, which the reloc build's dead-code gate rejects.
+; dead code, which the reloc build's dead-code gate rejects (docs/spec-basic-cname.md §3.1).
 is_letter:
                 push    af
                 and     $DF                 ; upcase's verdict (main's is_letter)
@@ -369,7 +378,8 @@ sil_no:
 
 ; --- pad page 0 to the $4000 boundary --------------------------------------
 ; __MEAS_SUB_P0_END is a zero-byte measurement label: page-0 free space is
-; $4000 - __MEAS_SUB_P0_END, read out of build/sub.sym by tools/check_sub_walls.py.
+; $4000 - __MEAS_SUB_P0_END, read out of build/sub.sym by tools/check_sub_walls.py
+; (docs/spec-subwall-readout.md).
 ; The label, not a trailing-$FF scan, is the measurement: this page pads with $FF,
 ; so a byte scan cannot tell pad from content that ends in $FF and can only
 ; over-report.
@@ -523,12 +533,14 @@ sub_p1_ping:
 ; callees are its own.
                 include "lofu32.asm"
 
-; scan_stmt_end (index 11, sub/errtrap.asm): RESUME NEXT's statement advance. A
+; scan_stmt_end (index 11, sub/errtrap.asm; docs/spec-basic-error-handling-s2b-packet.md §5.5):
+; RESUME NEXT's statement advance. A
 ; pure leaf (no resident-ABI import); arguments and result go through RAM
 ; (SSE_IN/SSE_OUT/SSE_EOL).
                 include "errtrap.asm"
 
-; FAT12 primitive/sector layer (index 12, sub/fatprim.asm): a pure RAM+BIOS
+; FAT12 primitive/sector layer (index 12, sub/fatprim.asm; docs/spec-evict-diskfile-cluster.md
+; §11): a pure RAM+BIOS
 ; (CALSLT) leaf, no resident-ABI import.
                 include "fatprim.asm"
 

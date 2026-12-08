@@ -97,7 +97,7 @@ ary_engine:
                 cp      3
                 jr      z,aeng_copy_str
                 cp      4
-                jp      z,aeng_scalar_find
+                jp      z,aeng_scalar_find  ; slice4b-scalar-reloc.md §4, Q4
                 jp      aeng_scalar_alloc   ; op==5: the only other value the
                                             ; main-ROM glue writes
 aeng_resolve:
@@ -157,6 +157,8 @@ aeng_dim_err:
                 ret
 
 ; --- aeng_erase: ARY_OP=2 (ERASE, docs/spec-basic-arrays-slice2-erase.md §4.2).
+; Evidence: docs/spec-basic-lrvar.md §5.4 (CF-3300: the reference keeps a field alive across
+; ERASE of a sibling).
 ; BC/A come from ARY_KEY/ARY_TYPE (set by main-ROM ex_erase). ary_find first:
 ; not found (never dimmed, already erased, or a type mismatch -- type is part
 ; of the key, §4.1 #7) -> ARY_ERR=2 (Illegal function call); found -> compact
@@ -213,8 +215,9 @@ aer_top:
                                             ; aeng_dim_neg: 2 -> IFC, ary_errmap ->
                                             ; FPERR=8.)
 
-; --- aeng_copy_str: ARY_OP=3 (COPY_STR, docs/spec-basic-arrays-slice4a-string-
-; heap.md §10 "String array element load/store"). dest = (ARY_ADDR), an element
+; --- aeng_copy_str: ARY_OP=3 (COPY_STR, docs/spec-basic-arrays-slice3-strings.md §5.1/§5.2;
+; docs/spec-basic-arrays-slice4a-string-heap.md §10 "String array element load/store").
+; dest = (ARY_ADDR), an element
 ; address the caller already resolved with a prior op=0 call (a 3-byte
 ; [len][ptr] slot); source = (STRPTR), a plain RAM sysvar (RAM pages 2/3 are
 ; always mapped to a page-0 tenant). Store = heap_alloc(len) + copy + write the
@@ -789,6 +792,7 @@ ace_lp:
                 ret                         ; CF set: overflow (stack balanced)
 
 ; --- elsize_from_type: A=type (1/2/4/8) -> A=elsize (bytes per element) ----
+; (docs/spec-basic-arrays-slice3-strings.md §4/§5.1; docs/spec-basic-arrays-slice4a-string-heap.md §3)
 ; Numeric elements are `type` bytes. A string element (type 1) is a 3-byte
 ; [len:1][ptr:2] descriptor pointing at a body in the string heap (the shape of
 ; a `$` variable's STRTAB tail), independent of STRMAX; len=0/ptr=0 is the
@@ -865,7 +869,8 @@ af_notfound:
 ; Scratch frame on the stack, IY-addressed, 10 bytes: KEY(2)/TYPE(1)/TAIL(2)/
 ; DATA_BYTES(2)/CEND(2)/RETRIED(1). The ceiling is FRETOP (the string heap's
 ; low boundary); on a collision the heap is GC'd once and the check retried
-; (CLEARPOOL builds use the pool ceiling instead, with no retry).
+; (CLEARPOOL builds use the pool ceiling instead, with no retry). Evidence:
+; docs/spec-basic-arrays-slice4a-string-heap.md §2/§5.4.
 ; Clobbers A,B,C,D,E,H,L,IX,IY.
 ary_alloc:
                 ld      hl,-10              ; HL and flags are dead here
@@ -1042,10 +1047,10 @@ aal_zero_done:
                 pop     hl
                 scf
                 ret
-; --- aal_soor: the size-rule exit ---
+; --- aal_soor: the size-rule exit (docs/spec-basic-arrdim.md §3) ---
 ; An array whose element data would not fit a 16-bit byte count
 ; (elsize * PI(bound_k+1) > $FFFF) is rejected with `Subscript out of range`
-; before any allocation, as the VG-8020 does.
+; before any allocation, as the VG-8020 does (docs/arrdim-vg8020-characterization.md).
 ;
 ; This reuses the overflow carries of ary_count_elems (site A) and
 ; ary_mul16_checked (site B): the byte product exceeds $FFFF exactly when the
@@ -1056,7 +1061,8 @@ aal_zero_done:
 ; has a byte count <= $FFFF.
 ;
 ; The auto-dim path reaches this through the same ary_alloc and needs it:
-; `Q(1,1,1,1)=1` on an undeclared array asks for 11^4 * 8 = 117128 bytes.
+; `Q(1,1,1,1)=1` on an undeclared array asks for 11^4 * 8 = 117128 bytes
+; (characterization §1.5).
 ;
 ; Reached only from sites A and B, both before the `push hl` that aal_oom_pop1
 ; undoes, so the 10-byte frame is the whole unwind, as for aal_oom.
@@ -1078,6 +1084,7 @@ aal_unframe:
 
     IF CLEARPOOL
 ; --- sp_ceil: HL = min(HL, the call site's SP - STK_ALLOC_RESERVE) ----------
+; (docs/spec-basic-deepexpr-guard.md §4.5)
 ; Both variable ceilings (scv_ceil_try, aal_ceil_try) are `strheap_varceil -
 ; STK_EDGE_RESERVE`, which is the live stack's floor only at statement level.
 ; Inside an expression SP is lower by everything the evaluator holds open, and
@@ -1122,7 +1129,8 @@ ary_resolve:
                 ; 10: 11^5 = 161051 elements, 322102 B even at 2 B each), so it is
                 ; answered here rather than walking a longer bound table. The VG-8020
                 ; answers `Subscript out of range` for five or more subscripts. This
-                ; is what keeps ARY_AUTODIM_BOUNDS four words long.
+                ; is what keeps ARY_AUTODIM_BOUNDS four words long
+                ; (docs/arrdim-c-vg8020-characterization.md §3).
                 ld      a,(ARY_NIDX)
                 cp      5
                 ld      a,d                 ; TYPE (from ary_find); LD r,r' keeps the CP flags

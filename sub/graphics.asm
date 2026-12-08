@@ -15,8 +15,8 @@
 ;
 ; The tenant runs under the RAM interrupt trampoline (basic/subromcall.asm), so
 ; it may EI and keep H.TIMI/JIFFY serviced during a long draw; music keeps
-; playing. The BIOS is paged out here, so there is no CALSLT WRTVRM: VDP access
-; is direct port I/O.
+; playing (docs/spec-basic-graphics.md §2). The BIOS is paged out here, so there is no
+; CALSLT WRTVRM: VDP access is direct port I/O.
 ;
 ; Reading the VDP status port ($99), which the frame ISR does every VBLANK,
 ; resets the address latch flip-flop. A VBLANK between the two $99 address
@@ -356,7 +356,8 @@ gfx_is_mc:
 ; byte without $40) then a read of $98, but $98 is valid only once the VDP has
 ; fetched VRAM[addr] into its read-ahead latch (~30 T-states). Reading sooner
 ; returns the stale previous byte. The eight NOPs are that gap, as the BIOS
-; RDVRM gets from its call framing.
+; RDVRM gets from its call framing. The G2 differential is byte-identical to the
+; VG-8020 with them.
 gfx_wr_raw:
                 ld      a,l
                 out     (VDP_ADDR),a        ; address low
@@ -417,7 +418,8 @@ gp_g2:
 gfx_point:                                  ; E = x, D = y (gfx_is_mc keeps them)
                 ; POINT has no mode gate (the plotting ops do), so SCREEN 3 needs
                 ; its own address model here: the SCREEN 2 model against MC VRAM
-                ; would return a wrong colour with no error.
+                ; would return a wrong colour with no error (measured: 1 here, 4 on both
+                ; references; docs/screen3-scout-2026-08-22.md §5).
                 call    gfx_is_mc
                 jr      nz,gpt_g2
                 call    gfx_point_mc
@@ -526,7 +528,8 @@ gpe_bg:
 ; H.TIMI/JIFFY alive, and drops to a brief di only around each pixel's
 ; read-modify-write (gfx_plot_cur).
 ;
-; Rasteriser: integer Bresenham, endpoints sorted so the major axis ascends
+; Rasteriser (own design, host-fit to the VG-8020; spec §4.1): integer Bresenham,
+; endpoints sorted so the major axis ascends
 ; (drawing is direction-independent), err = dmaj>>1, minor step when
 ; err >= dmaj (then err -= dmaj). It runs over the true int16 endpoints and
 ; plots only in-range pixels; that per-pixel test is the clip, so off-screen
@@ -1123,7 +1126,7 @@ gfx_box_stash:
 ; CIRCLE (+ ellipse aspect, start/end-angle arcs, negative-angle spokes).
 ; GFX_OP=4. docs/spec-basic-graphics-g4.md.
 ;
-; Midpoint circle (spec §4.1):
+; Midpoint circle (own design, host-fit to captured VG-8020 circles; spec §4.1):
 ;   x=0, y=r, d=1-r
 ;   while x<=y: emit the 8 mirrored octant points; if d<0: d+=2x+3
 ;               else: d+=2(x-y)+5, y--; x++
@@ -1172,7 +1175,8 @@ gco_loop:
                 jr      gco_loop
 gco_done:
                 ; --- deferred spokes + work area ---
-                ; The spokes are drawn after the arc. GXPOS = r / GYPOS = cy is the
+                ; The spokes are drawn after the arc (docs/spec-basic-graphics-g8.md §6).
+                ; GXPOS = r / GYPOS = cy is the
                 ; residue the reference leaves.
                 ld      a,(GFX_SNEG)
                 or      a
@@ -1611,7 +1615,9 @@ gcep_plot:
 ; identity and skips the multiply. That arm is load-bearing: 256 is the only
 ; ASPS whose exact result could reach 32768, which would hit $8000 at the
 ; re-negate. The multiply arm caps at (32767*255+128)>>8 = 32639, and
-; gfx_mul16r carries the product at full width, so it cannot overflow.
+; gfx_mul16r carries the product at full width, so it cannot overflow
+; (the reference computes it at full width: docs/circovf-msx1-oracle.md §3;
+; $8000 verdicts: docs/fixpoint8000-msx1-sweep.md §4.2).
 ; ---------------------------------------------------------------------------
 gfx_circ_scale:
                 call    gfx_abs16           ; HL=|v|, A=sign ($01 pos / $FF neg)
@@ -1815,7 +1821,8 @@ gmr_rnd:
 ; (gfx_abs16's idiom). Clobbers A.
 ; The only callers are gco_emit8's mirror loop (gco_e8tab), which passes GFX_QX /
 ; GFX_QY, both in -1..r with r <= 32767, so $8000 never arrives. If the radius
-; domain ever widens, this is the site that needs a $8000 arm first.
+; domain ever widens, this is the site that needs a $8000 arm first
+; (docs/fixpoint8000-msx1-sweep.md §4.2).
 ; ---------------------------------------------------------------------------
 gfx_neg16_bc:
                 xor     a
@@ -1983,7 +1990,8 @@ gfx_paint_plot:
 ; to the current background (`PAINT(100,100),7,1` with BAKCLR=1) refuse to
 ; extend at all although nothing is drawn there; the reference still floods.
 ; So a border is a drawn pixel (bit set) whose colour is B; an undrawn pixel
-; is never a border.
+; is never a border. (Empirical VG-8020 PAINT differential,
+; docs/spec-basic-graphics-g5.md.)
 ; ---------------------------------------------------------------------------
 gfx_paint_read:
                 ; MULTICOLOUR arm: there is no pattern bit, a cell is its colour, so
@@ -2055,7 +2063,8 @@ gfx_paint_inside:
 ; walking through it is a no-op (the clash RMW is idempotent when the group's
 ; fg is already C). With the stricter test, a border pixel recoloured to C by
 ; an adjacent painted pixel's group clash ("border eaten") would look like a
-; stop and trap the fill inside the wall.
+; stop and trap the fill inside the wall (confirmed by the VG-8020 differential,
+; docs/spec-basic-graphics-g5.md).
 ; ---------------------------------------------------------------------------
 gfx_paint_passable:
                 ld      a,(GFX_PTESTY)
@@ -2115,7 +2124,7 @@ gfx_paint_op:
 ;
 ; Uses gfx_paint_passable, not gfx_paint_inside: a wall pixel eaten by a
 ; painted neighbour's group clash reads as C, and the stricter test would stop
-; the walk there.
+; the walk there (VG-8020 differential, docs/spec-basic-graphics-g5.md).
 ;
 ; Each newly crossed pixel is painted at once. A group clash takes effect only
 ; when a pixel is painted, so recording the bound and painting later would let
@@ -2169,7 +2178,8 @@ gpel_right_done:
 ; equals GFX_B: `PAINT(100,100),7,1` on a plain background already equal to the
 ; border still floods, and so does a seed placed on a drawn border pixel.
 ; "== B stops the walk" applies only to pixels the flood extends into. A seed
-; that already reads the paint colour is refused: see the admission test below.
+; that already reads the paint colour is refused: see the admission test below
+; (VG-8020 differential, docs/spec-basic-graphics-g5.md; docs/spec-basic-paints2seed.md).
 ; ---------------------------------------------------------------------------
 gfx_paint_flood:
                 ; Snap the seed onto the pitch lattice. C = pitch-1 = 0 (SCREEN 2, a
@@ -2473,7 +2483,8 @@ gpsr_ret:
 ; cell: eight horizontally adjacent pixels share one pattern byte and one
 ; colour byte, so gfx_paint_cell fetches the pair once and answers all eight
 ; "inside?" questions as one byte, which the walk reads out of a register with
-; `sla c`.
+; `sla c`. A one-entry read cache under gfx_paint_read was built and bought little:
+; PAINT is Z80-loop-bound (docs/spec-basic-paintscan.md).
 ;
 ; It pushes exactly what the per-column loop pushes: every maximal run of
 ; inside columns in [xL,xR], left to right, returning at the first push that
@@ -2645,6 +2656,7 @@ gfx_paint_cell:
 
 ; ===========================================================================
 ; G6 -- DRAW (the MML-style macro language). GFX_OP=6.
+; docs/spec-basic-graphics-g6.md.
 ;
 ; The tenant interprets a command string the resident has already pre-passed:
 ; `=var;` has become a 3-byte binary literal escape (GFX_DESC + int16 LE) and
@@ -2884,7 +2896,7 @@ gdo_x_have:
 ; ---------------------------------------------------------------------------
 ; gdrw_pushframe -- make the string at (GFX_DVAL, GFX_DVLEN bytes) the current
 ; frame, saving the outer frame's cursor. The frame is the string's own body,
-; read in place: no allocation happens during a DRAW (a substitution only
+; read in place, as the VG-8020 reads it: no allocation happens during a DRAW (a substitution only
 ; resolves a variable reference), so no body moves.
 ; ---------------------------------------------------------------------------
 gdrw_pushframe:
@@ -3072,7 +3084,8 @@ gdrw_negate_hl:
 ;     distance = signed16( (n * S) mod 65536 ) / 4, truncating toward zero
 ;
 ; in/out: GFX_DARG. The product is taken mod 65536 on purpose: that wrap makes
-; `U32767` move down one pixel. Two departures from the one-line model:
+; `U32767` move down one pixel. Two departures from the one-line model
+; (measured on both references; docs/spec-basic-lineerr.md §12):
 ;
 ;   * S = 0 means never set, not `S4`: the multiply does not run until an `S`
 ;     has executed (`DRAW"BU40000"` moves 40000, `DRAW"S4BU40000"` moves 7232).
@@ -3114,6 +3127,7 @@ gdrw_sc_neg:
                 call    gdrw_negate_hl      ; negative: divide the magnitude, then negate
                 bit     7,h                 ; ...unless it is still
                 jr      nz,gdrw_sc_pos      ; negative ($8000 alone), which reads as +32768
+                                            ; on both references
                 srl     h                   ; truncation toward zero (S3U-10 gives 7, not 8)
                 rr      l
                 srl     h
@@ -3237,7 +3251,7 @@ gdrw_peek:
                 ret     c
                 cp      ' '                 ; whitespace is skipped before every fetch
                 jr      z,gdrw_pk_ws
-                cp      9
+                cp      9                   ; `DRAW"R1 0"` is R10 on both references
                 jr      z,gdrw_pk_ws
                 cp      'a'
                 jr      c,gdrw_pk_ok
@@ -3897,8 +3911,8 @@ g8_gr_done:
 g8_gmap:        db      0, 2, 3, 3
 g8_graintab:    dw      $03FF, $007F, $07FF, $007F, $07FF; ---------------------------------------------------------------------------
 ; gfx_clamp_coords -- clamp GFX_X1/Y1/X2/Y2 in place: X to 0..255, Y to
-; 0..191. Both endpoints of every line are clamped to the screen before
-; rasterising; the ideal line is not clipped. Covers LINE segments, CIRCLE spokes
+; 0..191 (docs/spokeline-msx1-characterization.md). Both endpoints of every line are
+; clamped to the screen before rasterising; the ideal line is not clipped. Covers LINE segments, CIRCLE spokes
 ; (the centre clamps too) and BOX outlines (box fill is clamp-invariant). A fully
 ; off-screen LINE or BOX lights exactly one pixel at (255,191). DRAW reaches it
 ; through gdrw_move_abs. Clobbers A, B, C, DE, HL.

@@ -10,7 +10,8 @@
 ; C = min(HIMEM,TXTMAX) via the sysvar FRETOP. The collision test is the single
 ; invariant ARYEND <= FRETOP, where ARYEND is the array region's own $0000
 ; terminator address, derived by a stride-walk from ARYTAB (as sub/arrays.asm's
-; aal_walk does) and never stored.
+; aal_walk does) and never stored. ARYTAB is the stored cell; the numeric-scalar region lies below
+; it (docs/spec-basic-arrays-slice4b-scalar-reloc.md §2).
 ;
 ; Every string descriptor is a uniform 3-byte [len:1][ptr:2] triple: a `$`-var
 ; STRTAB slot's tail, a string array element, a temp-descriptor-stack entry.
@@ -266,7 +267,8 @@ sit_no:
 ; --- she_snap_keep: op=16, snapshot unless the source is already a temp ---
 ; basic/vars.asm str_set_key snapshots its source before allocating the target,
 ; because an array-element or RVDESC descriptor goes stale across the region
-; shift and the collision GC. A temp-stack source is uniquely owned and fixed,
+; shift and the collision GC (spec-basic-arrays-slice4c §6/Q1).
+; A temp-stack source is uniquely owned and fixed,
 ; so it needs no copy; copying it would only add a redundant body to the pool's
 ; peak use (with `CLEAR n` sizing the pool, `A$=STRING$(100,"A")` would peak at
 ; 300 bytes instead of 100). sh_var_store's adoption of a temp body completes
@@ -279,7 +281,8 @@ she_snap_asis:                              ; the source is the owned temp and t
                 jr      she_seterr_ret      ; ERR to write
 
 ; --- she_snap_slice: op=21, a slice's source -------------------------------
-; A scalar variable's descriptor is kept as is: it is stable for the statement
+; (The VG-8020 has room for this case.) A scalar variable's descriptor is kept as is: it is
+; stable for the statement
 ; (new scalars are appended; only the array region shifts) and the GC keeps its
 ; ptr current, so she_slice allocates just the result and copies from it. An
 ; array element's descriptor moves on that shift but its distance from ARYTAB
@@ -557,7 +560,8 @@ strheap_ctllim:
 ;   | 2 B | [MEMSIZ+2 = FILTAB .. C) FILTAB's table + FCB #0..#MAXF
 ;
 ; The channel table sits above the string pool, so `MAXFILES=n` costs
-; n*FCH_CTXSZ of FRE(0) and leaves FRE("") alone.
+; n*FCH_CTXSZ of FRE(0) and leaves FRE("") alone, as the CF-3300 does (characterization §2: the
+; 267 B/channel ladder; §5: the string pool reads 200 at MAXFILES 0 and 8 alike).
 ;
 ; Derived, never stored: MAXF, POOLSIZE and HIMEM all live in RAM, so every
 ; derivation is current and no hook is needed at CLEAR / MAXFILES / boot.
@@ -595,7 +599,7 @@ svc_ctl:
                 ret
 
 ; --- strheap_memsiz: -> HL = MEMSIZ, the string pool's top -------------------
-; Layout, top down: the ceiling C = min(HIMEM,TXTCEIL), then the file area
+; Layout, top down, as measured on the VG-8020: the ceiling C = min(HIMEM,TXTCEIL), then the file area
 ; [MEMSIZ+2, C) (FILTAB's pointer table, 2 B a channel #0 included, and FCB
 ; #0 .. #MAXFILES; FCH_CTXSZ = 267 B a channel in all), then the string pool
 ; [MEMSIZ - POOLSIZE, MEMSIZ), then the variables. So
@@ -952,6 +956,7 @@ smo_fixup:
                 ret
 
 ; --- sg_walk: visit every live root descriptor, calling sg_visit (HL = descaddr) ---
+; (root set: docs/spec-basic-arrays-slice4c-string-scalar-unification.md §5.2)
 ; Roots: the scalar chain, string-array elements, DEF FN slots and the temp
 ; descriptor stack. Preserves IX (the strheap_gc frame). Clobbers A,B,C,D,E,H,L
 ; (+ sg_visit's).
@@ -978,7 +983,7 @@ sgw_tm_lp:
 ; A string formal's body is otherwise reachable from nothing the GC walks:
 ; str_set_key stores a temp copy's descriptor into the destination and then
 ; releases the temp, and while an FN call is live the destination is a shadow
-; slot (scv_find consults fn_shadow_find first).
+; slot (scv_find consults fn_shadow_find first). Evidence: docs/spec-deffn-gcroot.md.
 ;
 ; Same shape as sg_walk_scalars: [name0][name1][type][value:8], a type==1
 ; entry's [len][ptr] descriptor at entry+3. Stride is the fixed FN_SLOTSZ. The
@@ -1060,7 +1065,7 @@ sgw_fnf_next:
 ; A is disturbed by the test.
 ;
 ; The descriptor offset is entry+3 (past name, name, type); +2 would visit the
-; type byte as a length.
+; type byte as a length (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §9).
 sg_walk_scalars:
                 ld      hl,(PRGEND)
                 inc     hl
@@ -1594,7 +1599,9 @@ sap_ser:
 sap_toolong:
                 ld      a,3                 ; combined length > STRMAX
                 jr      sap_ser             ; R unchanged; main maps 3 to FPERR_STRLONG
+                                            ; (docs/spec-basic-strlong.md: String too long on VG-8020, CF-3300)
 ; --- sap_try_extend: grow R's body in place when R is the top heap allocation ---
+; (docs/spec-concatpeak.md; both references cope at 3L+4)
 ;
 ; The heap grows downward from FRETOP, so the newest body sits exactly at
 ; FRETOP; in `A$ + B$` that is the operand-1 snapshot. Extending it costs only
@@ -1871,6 +1878,7 @@ sh_free_vars:
                 jr      sfg_zero            ; region already at/over the floor -> 0
 
 ; --- sh_ctl_reset: op=20 -- (re)derive the control pool's top and floor ------
+; (docs/spec-basic-trapsvc.md §11-§16)
 ; CTLTOP := strheap_varceil(); CSP := GSP := FSP := TSP := CTLTOP;
 ; CTLLIM := ARYEND+2. SH_ERR always 0. Clobbers everything (tenant convention).
 ;
@@ -1882,7 +1890,7 @@ sh_free_vars:
 ; one: it needs strheap_varceil (POOLSIZE/HIMEM/MAXF) and strheap_aryend (an
 ; array-chain walk), both sub-ROM knowledge, and it runs from clear_vars (cold
 ; boot, RUN, NEW, CLEAR). The push and pop paths are main-ROM, touch only RAM,
-; and sit on the GOSUB/FOR hot path, so they must not CALSLT.
+; and sit on the GOSUB/FOR hot path, so they must not CALSLT (docs/spec-basic-interpspeed.md).
 ;
 ; Do not wrap this in `IF CLEARPOOL`: it is already inside the block opened for
 ; sh_free_vars/sh_chan_addr, and pasmo accepts the unbalanced pair silently.
@@ -2265,7 +2273,8 @@ sh_instr_search:                            ; IY = the block on entry
                 or      a
                 jr      nz,sis_nonempty
                 ; --- empty b$: result = p when p <= len_a, else 0 ---
-                ; The VG-8020's rule: INSTR(7,"ABCABC","") is 0, INSTR("","") is 0.
+                ; The VG-8020's rule (R-INSTR-EMPTY, docs/keywords/INSTR.md):
+                ; INSTR(7,"ABCABC","") is 0, INSTR("","") is 0.
                 ; p >= 1 (eval_pos_arg).
                 ld      a,(ix+0)            ; len_a
                 inc     b
@@ -2465,6 +2474,7 @@ svp_sp:
                 jr      svp_sp              ; skip leading spaces
 svp_sign:
                 ; --- `&H` / `&O` / `&B` base literals ------------------------
+                ; Measured on both references:
                 ;   &HFF &hff &HFFZZ "  &HFF" -> 255   (stop at the first invalid
                 ;                                       digit; case-insensitive)
                 ;   &O17 -> 15    &B101 -> 5

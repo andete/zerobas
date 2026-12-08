@@ -42,6 +42,7 @@
 ; as exact text and the §9.7 differential compares the screen tail with the
 ; VG-8020 byte for byte. A negative subscript therefore gets its own FPERR
 ; code (8) and string here instead of the shared lowercase FPERR=3.
+; (docs/spec-basic-msgenc-carve.md §4.4)
 err_illegal_fn_arr:
                 db      "Illegal function call",0
 ; FPERR=6 (fre_msgtab entry 6) is set only by ary_errmap entry 4, the
@@ -148,18 +149,20 @@ fre_abort_low:
                 ; An untrapped abort stops the music (run and direct mode alike,
                 ; hence here in the funnel); a trapped error does not, and that
                 ; branch left at raise_error_hl already. HL (the message) is
-                ; preserved by the call.
+                ; preserved by the call. Both references
+                ; (docs/spec-basic-gicini.md).
                 call    psg_silence
                 ; ENDFLAG := 1 is the `inc a` after PRDEST below: an untrapped
                 ; runtime error aborts the RUN, so the run loop's post-`call exec`
                 ; ENDFLAG check (program.asm rp_exec) unwinds to the REPL. This is
                 ; the single abort funnel; the program.asm/interp.asm error sites
                 ; `jp fre_abort_low`. Harmless in direct mode (run_prog + ex_cont
-                ; re-clear ENDFLAG before any run).
+                ; re-clear ENDFLAG before any run). (docs/spec-basic-error-handling.md)
                 xor     a
                 ; An abort ends the handler context; otherwise ONEFLG would stay
                 ; 1 back to the prompt and the next error would force-abort
-                ; instead of trapping (docs/spec-basic-oneflg-reset-scope.md §4).
+                ; instead of trapping (measured against the VG-8020;
+                ; docs/spec-basic-oneflg-reset-scope.md §4).
                 ; Unconditional on purpose, no DIRECTF gate: a direct-mode error
                 ; also kills the handler context of a merely suspended run (the
                 ; reference then reports "RESUME without error in <line>" from
@@ -177,7 +180,8 @@ fre_abort_low:
                                             ; must not add a leading CRLF there
                 call    nc,print_crlf       ; mid-line (CSRX>=2) -> fresh line first
                 ; A run-mode error appends " in <line>"; a direct-mode error
-                ; prints unchanged. The line named is ERRLIN, not the current
+                ; prints unchanged (docs/spec-basic-error-handling.md §5.4; DIRECTF
+                ; derivation: docs/spec-basic-direct-ctrl.md §5). The line named is ERRLIN, not the current
                 ; one, and ERRLIN also decides whether one is named: the two
                 ; agree except for a bad DATA item, which the VG-8020 reports in
                 ; the DATA line (`Syntax error in 20` from line 30, also from a
@@ -187,6 +191,7 @@ fre_abort_low:
                 ; original ERRLIN and printed that line already. The body is
                 ; printed first (print_msg_stopcr is the body alone, without the
                 ; CRLF print_msg would add), so ERRLIN is read afterwards.
+                ; (docs/spec-basic-msgenc-carve.md §4.2/§4.3)
                 call    print_msg_stopcr
                 ld      hl,(ERRLIN)
                 ld      a,h
@@ -282,7 +287,8 @@ ary_reset:
 ;
 ; Parse and engine call are one routine because the subscripts stay on this
 ; routine's own stack frame (no fixed-size buffer, so no cap on the number of
-; dimensions), and a stack block cannot survive its own `ret`. The tenant is
+; dimensions; docs/spec-basic-arrdim-c.md), and a stack block cannot survive
+; its own `ret`. The tenant is
 ; handed ARY_IDXP = &subscript 0 and walks downward; see basic/sysvars.inc's
 ; ARY_IDXP note. The block survives the call: subrom_call/CALSLT pushes
 ; strictly below SP and the block sits above it, and ary_engine_call's pushes
@@ -424,12 +430,14 @@ vnk_paren:
                 cp      '('
                 ret
 ; --- ex_dim: DIM statement. HL enters on the DIM token. ---------------------
-; For each comma-separated NAME[(b0[,b1...])]: parse the name, then the bound
+; For each comma-separated NAME[(b0[,b1...])]: parse the name (a `$` string name
+; is live: docs/spec-basic-arrays-slice3-strings.md §5.2), then the bound
 ; list via ary_parse_call (a DIM bound list has the same shape as a subscript
 ; list), which also dispatches to the tenant (op=DIM) for the redim check and
 ; the allocation. Loops on ','.
 ; An item with no `(` is accepted and ignored: it creates nothing, so
-; `DIM A:DIM A(2)` reports no Redimensioned array (as the references). Only
+; `DIM A:DIM A(2)` reports no Redimensioned array (as both references;
+; docs/spec-basic-dimbare.md). Only
 ; the missing bound list is tolerated: `DIM A,`, a bare `DIM`, `DIM 1` and
 ; `DIM $` still raise a syntax error and `DIM A(` still raises ERR 24.
 ;
@@ -437,7 +445,8 @@ vnk_paren:
 ; everything incl. flags) and carried across it on the stack. (VARTYPE) cannot
 ; be trusted for a `$` name: vnk_dollar hardcodes VARTYPE=8, identical to a
 ; default-double `A`. So a string name forces type=1, giving `DIM S$(5)` a real
-; string descriptor instead of an 8-byte-element double one.
+; string descriptor instead of an 8-byte-element double one
+; (docs/spec-basic-arrays-slice2-erase.md §4.1).
 ex_dim:
                 inc     hl                  ; past the DIM token
 ed_lp:
@@ -485,6 +494,7 @@ ed_done:
                 jp      exec_stmt
 
 ; --- ex_erase: ERASE statement. HL enters on the ERASE token. --------------
+; docs/spec-basic-arrays-slice2-erase.md §4.1.
 ; For each comma-separated bare NAME (no bound/subscript list): parse the
 ; name+type via var_name_key (the shared identity derivation: any drift in
 ; (name0,name1,type) desyncs ary_find), then dispatch to the tenant (op=ERASE)
@@ -574,8 +584,9 @@ asw_wb_int:
 ; would go stale. Everything at or above ARYTAB shifts by exactly the amount
 ; ARYTAB moves, so the address is corrected by the before/after ARYTAB delta:
 ; ary_snapshot_offset / ary_apply_offset (basic/vars.asm, page 1) do the work.
-; No current expression allocates a scalar (VARPTR only finds; LET/FOR create
-; their target before the right side); the correction stays as a guard.
+; No current expression allocates a scalar (VARPTR only finds, as the VG-8020; LET/FOR
+; create their target before the right side); the correction stays as a guard
+; (docs/spec-basic-arrays-slice4b-scalar-reloc.md §13a).
 ex_let_arr:
                 call    ary_op0_vt     ; Z: HL=cursor,DE=elem_addr / NZ:
                                             ; HL=cursor, FPERR already set
@@ -634,7 +645,8 @@ ev_f_arr:
                                             ; FACTYP, then DE = int16 or FAC + flt_to_int16
 
 ; =============================================================================
-; String arrays. The tenant (sub/arrays.asm) sizes and zero-fills a type=1
+; String arrays (docs/spec-basic-arrays-slice3-strings.md).
+; The tenant (sub/arrays.asm) sizes and zero-fills a type=1
 ; element as an inline [len][bytes:STRMAX] value via elsize_from_type; the
 ; store copy is tenant-side too (op=3 COPY_STR, aeng_copy_str), a pure-RAM
 ; length-clamped LDIR. What is left here is the glue at the two dispatch sites,

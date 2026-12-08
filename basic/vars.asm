@@ -44,7 +44,8 @@
 ; A space inside a variable name is insignificant (as on the VG-8020 and CF-3300):
 ; `AB=7 : PRINT A B` reads the variable AB, `NEXT A B` closes a `FOR AB` loop, and
 ; `A B$` keys as `AB$`. The skip lives in this one routine so every variable
-; reference shares it. The space stays in the stored line; only the parser ignores it.
+; reference shares it. The space stays in the stored line; only the parser ignores it
+; (docs/spec-basic-namspc.md).
 ; The character set is unchanged: `.` is not accepted here (the tokeniser and
 ; executor charsets differ, see PROVENANCE.md), so `B .5` stays a Syntax error.
 ; Plain range compares rather than skip_spaces + is_letter + a digit test;
@@ -71,10 +72,11 @@ iic_no:
 
 ; --- newstt ($4601): the next statement, for code outside BASIC -------------------
 ; A Disk BASIC handler leaves a statement by SP := (SAVSTK), HL := past the statement
-; (its ':' or the line's end), `jp $4601`. SAVSTK is the SP at which rp_run made its
+; (its ':' or the line's end), `jp $4601`
+; (measured on the VG-8020). SAVSTK is the SP at which rp_run made its
 ; `call exec` (direct and run mode) and exec_stmt ends a line by `ret z`, so call it
 ; and go on at rp_ran as rp_run does. The address and contract are the MSX2 Technical
-; Handbook's; the code is our own.
+; Handbook's (ch.2); the code is our own.
                 ds      $4601 - $, $00
 newstt:
                 call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
@@ -143,7 +145,8 @@ vnk_dollar:
                 ; `$` stores DEFTBL_STR, the code a DEFSTR'd unsuffixed name already
                 ; carries, so every reader handles it the same way: `NEXT A$` matches no
                 ; FOR frame, `FOR A$=` shares the DEFSTR guard, and a `$` name in a
-                ; numeric factor gives Type mismatch.
+                ; numeric factor gives Type mismatch (both references;
+                ; docs/spec-basic-forvar.md §4.2).
                 ld      a,DEFTBL_STR
 vnk_type_eat:                               ; shared tail: A = the type
                 ld      (VARTYPE),a
@@ -180,7 +183,7 @@ vst_walk:
 vst_suffix:
                 cp      '$'
                 jr      vst_pct             ; jr leaves the flags; over CHRGTR's pinned entry
-                ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook),
+                ; CHRGTR ($4666), MS-BASIC's published text walker (MSX2 Technical Handbook, ch.2),
                 ; for code outside BASIC. Body: basic/files.asm.
                 ds      $4666 - $, $00
 chrgtr_ent:     jp      zb_chrgtr           ; $4666
@@ -211,7 +214,8 @@ vst_yes:
                 ret
 
 ; =============================================================================
-; The lvalue target layer for READ / INPUT / LINE INPUT.
+; The lvalue target layer for READ / INPUT / LINE INPUT (docs/spec-basic-arylv.md; measured
+; surface docs/arylv-msx1-scout.md, both references).
 ;
 ; A target is any variable reference, including an array element with a full
 ; subscript list (any rank, any expression per subscript). var_name_key walks a
@@ -240,12 +244,13 @@ tgt_parse:
                 push    af                  ; the mode must survive var_name_key
                 call    vnk_paren           ; BC=key, HL past name+suffix, (VARTYPE);
                                             ; and skip_spaces + cp '('
-                ; The `(` may be separated from the name by spaces (`NEXT A (1)`,
+                ; The `(` may be separated from the name by spaces, as on both references
+                ; (docs/spec-basic-tgtspc.md; `NEXT A (1)`,
                 ; `READ A (1)`, `LSET A$ (1)=` all target the element). The skip and its
                 ; `cp '('` run inside vnk_paren (basic/arrays.asm, shared with DIM and
                 ; ERASE), right after var_name_key: one copy serves every caller. It also
                 ; consumes a trailing space on the scalar path, which ex_mid_stmt needs
-                ; (`MID$(A$ ,1,2)="XY"`); the other callers skip spaces themselves.
+                ; (`MID$(A$ ,1,2)="XY"`, spec §4.3); the other callers skip spaces themselves.
                 ; It cannot move earlier: a space inside the name is is_ident_cont's job.
                 jr      z,tp_ary            ; Z = `(` follows the name: unambiguously
                                             ; a subscript (ev_f_var and str_eval_one
@@ -291,6 +296,8 @@ tsn_ary:
                 jp      ary_store_write     ; array: element := DE, coerced
 
 ; --- ni_numitem: one numeric INPUT # item into STRSCR = [len][bytes], any device ---
+; Same rules as disk/fat.asm din_num (measured on the CF-3300); the VG-8020
+; contradicts the tape's old field rule.
 ; Rules: leading blanks, CRs and LFs are skipped, but an LF turns blank-skipping off (a
 ; blank after it ends an empty item and stays, a comma ends one and is taken); the item
 ; ends at a blank, a comma or a CR; an LF inside it is skipped; then the blanks after it
@@ -373,7 +380,8 @@ nnm_ok:
                 ret
 
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------
-; Every USRTAB vector holds this address at power-on, so an un-DEF'd USR raises error 5;
+; Every USRTAB vector holds this address at power-on
+; (read with PEEK on the VG-8020), so an un-DEF'd USR raises error 5;
 ; machine code may also call it. Pinned at $475A.
                 ds      $475A - $, $00
 usr_fcerr:
@@ -416,6 +424,7 @@ tss_ary:
                                             ; pool nothing. INPUT's bytes come from a
                                             ; transient line buffer, so they must be copied.
 ; --- tgt_desc / tgt_desc_fix: a target held across an evaluation -------------
+; (docs/spec-basic-lvsites.md §4.1/§5.1.)
 ; ex_mid_stmt stashes its target's descriptor address in MIDS_DEST, then parses n, m and
 ; the whole RHS, and only then hands the address to the arrays tenant. Any of those
 ; evaluations can run VARPTR(<new var>), the only eval-time scalar allocator, which
@@ -467,7 +476,7 @@ tgt_desc_fix:
 
 ; --- typed scalar store: var_find_typed / var_alloc_or_find glue -------------
 ; Scalars live in the contiguous chain shared with arrays, [PRGEND+2, FRETOP)
-; (docs/spec-basic-arrays-slice4b-scalar-reloc.md). The find/allocate work is the
+; (docs/spec-basic-arrays-slice4b-scalar-reloc.md §3/§4/§5). The find/allocate work is the
 ; sub-ROM arrays tenant's (sub/arrays.asm scv_find / scv_alloc, ARY_OP 4/5). The
 ; code here fills the ARY_KEY/ARY_TYPE parameter block, dispatches, and reads
 ; back ARY_ADDR/ARY_ERR. Entries are [name0][name1][type][value: 2/4/8 bytes],
@@ -723,11 +732,12 @@ elas_abort_fp   equ     cee_abort_fp
 ; --- for_get / for_set_typed: the FOR frame's loop variable ------------------
 ; in: FOR_CUR[0..2] = the frame's key (name0, name1, resolved type), as for_name
 ; (basic/program.asm) parsed it or as nx_have's ldir copied it back down.
+; (docs/spec-basic-forvar.md §4.5; the loop math is the evaluator's, docs/spec-basic-forfloat.md.)
 ;   for_get       -- loads the variable through var_load_fac (FAC/FACTYP =
 ;       type, DE = int16 tail).
 ;   for_set_typed -- NEXT's store: the live FACTYP/FAC/DE as combine_add left
 ;       it, coerced by var_store_fac, whose FPERR on an int16 overflow is the
-;       reference's ERR 6 for a `%` loop.
+;       reference's ERR 6 for a `%` loop (both references).
 ; FOR's initial value is stored through the entry pointer by for_set_at
 ; (basic/program.asm), which also applies the `%` loop's int16-tail rule.
 for_get:
@@ -776,6 +786,7 @@ STR_EMPTY:      db      0                   ; a shared empty-string descriptor
 ; sub-side sh_var_store (op=12) heap-allocs a fresh body copy and writes
 ; [len][ptr].
 ;
+; (docs/spec-basic-arrays-slice4c-string-scalar-unification.md §6, Q1.)
 ; The target alloc can shift the array region (any insert) and, on a FRETOP
 ; collision, run strheap_gc (which compacts heap bodies). A source that is a
 ; string-array element (its descriptor address moves with the shift) or RVDESC
@@ -875,6 +886,7 @@ rnd_reset:
 ; Variables themselves are cleared by vars_reset (see the end of clear_vars).
 ; Clobbers A, BC, HL.
 clear_vars:
+                ; Evidence: docs/spec-basic-direct-ctrl.md §4.
                 ; Empty the FOR and GOSUB frame stacks. There are exactly four
                 ; call sites (cold boot in interp.asm init, RUN, NEW, CLEAR) and
                 ; the VG-8020 resets on all four: a live direct-mode FOR frame
@@ -914,7 +926,8 @@ cv_deftbl:                                  ; (RUN clears here first, then the p
                 call    heap_reset
                 ; ERRFLG/ERRLIN are not reset here: the reference preserves
                 ; ERR/ERL across NEW/CLEAR/RUN until the next error, zeroing them
-                ; only at cold boot, so the zero lives in `init` (interp.asm).
+                ; only at cold boot, so the zero lives in `init` (interp.asm)
+                ; (docs/spec-basic-error-handling-s2a-packet.md §4 correction).
                 ; vars_reset is not called here: it reads (PRGEND) and writes the
                 ; $0000 array sentinel through (ARYTAB)=(PRGEND)+2, and at cold INIT
                 ; clear_vars runs before new_prog sets PRGEND, so PRGEND is still
@@ -925,6 +938,7 @@ cv_deftbl:                                  ; (RUN clears here first, then the p
                 ret
 
 ; --- RND_S0_PACKED: the RND power-on/reset seed -------------------------------
+; (recovered black-box from the VG-8020, §15.1.)
 ; S0=40649651372358 as 7 bytes of packed BCD (2 digits/byte, MSD-first, the
 ; nibble convention of arga_pack_fac's FAC-mantissa packing). Pure data, used
 ; only by rnd_reset; clear_vars ends in `ret`, so nothing falls through to it.

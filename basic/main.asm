@@ -66,7 +66,8 @@ DISK_BUILD      equ     0
 ; page 1; a skipped frame would leak an undiverted keystroke. See basic/keytrap.asm.
                 include "basic/keytrap.asm"
 ; (The SPRITE event source is inlined into htimi_guard by subromcall.asm via
-; basic/sprtrap-body.inc; it must run ahead of that guard's page-1 slot test.)
+; basic/sprtrap-body.inc; it must run ahead of that guard's page-1 slot test;
+; docs/spec-traps-t4-sprite.md §3.1.)
 ; Arrays, main-ROM glue half (docs/spec-basic-arrays.md §10): DIM/subscript parsing
 ; (needs `eval`) and the FAC<->element copy/coercion. The engine itself (descriptor
 ; walk, offsets, alloc, bound checks) is a sub-ROM page-0 tenant (sub/arrays.asm).
@@ -90,7 +91,7 @@ DISK_BUILD      equ     0
 
 ; mxf_require_end: MAXFILES's operand must be the last thing in the statement.
 ; Callers: files.asm (MAXFILES) and basic/save.asm bsv_open (BSAVE's disk arm, which
-; must refuse trailing junk before disk.rom opens the file).
+; must refuse trailing junk before disk.rom opens the file, in the CF-3300's order).
 ; `stmt_bare_end` (interp.asm) does its own `inc hl`, so the `dec hl` cancels it and
 ; leaves HL where eval_byte_arg left it. On the Z path HL has been walked past any
 ; spaces onto the ':' or the $00, which is what exec_stmt wants.
@@ -119,7 +120,7 @@ flt_neg:
 
 ; ===========================================================================
 ; Stack room inside an expression, per site (docs/spec-basic-deepexpr-guard.md).
-; A deep expression near the memory edge must refuse with Out of memory instead of
+; A deep expression near the memory edge must refuse with Out of memory (as the VG-8020) instead of
 ; overwriting the arrays or crashing. These three routines are the low-region half
 ; (the page-1 half is beside fre_go, at the end of this file). They sit last in the
 ; region so no earlier label moves. Low region, not page 1: str_temp_alloc and
@@ -282,7 +283,8 @@ sc_flip:
                 ret
 
     IF CLEARPOOL
-; heap_cells: FRETOP := MEMSIZ, and the published layout cells. Order: the file
+; heap_cells: FRETOP := MEMSIZ, and the published layout cells. Order (measured on the
+; VG-8020): the file
 ; area [MEMSIZ+2, C) above the string pool [STKTOP, MEMSIZ), the variables below.
 ; STKTOP is what sh_ctl_reset published (ctl_reset runs first at every clear_vars),
 ; so MEMSIZ = STKTOP + POOLSIZE, FILTAB = MEMSIZ + 2, and its next word (NULBUF) =
@@ -483,7 +485,8 @@ __MEAS_LOW_END:
 ; em_linebuf_overflow), keyed on ERRFLG, and err_bad_filenum / err_file_notopen are
 ; em_bad_filenum / em_file_notopen there too. The out-of-table error codes
 ; (52/55/58/59/61) all go through `rerr_unprintable` (basic/interp.asm), which
-; raises `err_subhosted`, so they still trap into an armed ON ERROR handler.
+; raises `err_subhosted`, so they still trap into an armed ON ERROR handler (as measured
+; on the CF-3300).
 ; ERR 6 is `Overflow` and ERR 25 is `Line buffer overflow` (lowercase tail), so the
 ; two strings cannot share storage.
 ; oo_fail_bfn / err_badfnum_raise are in basic/save.asm, err_notopen_raise in

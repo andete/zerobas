@@ -16,7 +16,7 @@
 ; STR_EMPTY, a channel's record for a FIELDed variable). Temporaries live on a
 ; temp-descriptor stack (§6) whose entries own real heap bodies; the concat spine (§7)
 ; evaluates every operand into an owned temp before allocating the final result once,
-; so concatenation is re-entrant.
+; so concatenation is re-entrant (docs/spec-basic-string-concat-nesting-fix.md).
 ;
 ; Clean-room: original code. Concatenation SEMANTICS (left-to-right,
 ; truncate the combined length) are from the public MSX-BASIC language
@@ -79,7 +79,8 @@ sh_go:
 ; --- ctl_alloc / ctl_reset: the control pool's two main-ROM entry points ------
 ; Thin wrappers over the strheap tenant, which holds the collision floor (ARYEND+2 is
 ; found by walking the array chain). They sit beside `call_strheap` because the tenant
-; dispatch is one shared tail and main page 1 has no room to inline it.
+; dispatch is one shared tail and main page 1 has no room to inline it
+; (docs/spec-basic-trapsvc.md §11-§16).
 ;
 ;   ctl_alloc   in: HL = frame size.  out: CF=0 -> HL = the frame's base (CSP already
 ;               advanced). CF=1 -> pool full, nothing written; the caller raises
@@ -203,7 +204,7 @@ alr_no:
                 ret
 
 ; nodisk_dev -- on a diskless machine the cassette is the default device, and a
-; drive name is `Bad file name`.
+; drive name is `Bad file name` (measured on the VG-8020 with no disk).
 ;   in : HL = the staged name, past any device prefix the caller matched
 ;   out: NZ -- a disk is present: the caller's disk arm (HL unchanged);
 ;        Z  -- no disk, a device-less name: the caller's CASSETTE arm;
@@ -225,7 +226,8 @@ ctl_reset:
                 ; has run.
                 ; CSP := 0 first: a pool that is not live must say so. strheap_varceil's
                 ; min(varceil, CSP) stands down on a zero CSP and ctl_alloc's wrap test
-                ; refuses every push; power-on RAM reads $FF, which would do neither.
+                ; refuses every push; power-on RAM reads $FF, which would do neither
+                ; (docs/valtyp-coldram-notes.md §1).
                 ld      hl,0
                 ld      (CSP),hl
                 ; `cp 1`, not `or a`: SUBSLOT_OK is zeroed only inside init_ext_roms, so at
@@ -239,6 +241,7 @@ ctl_reset:
                 jp      sh_go               ; sh_go's absent-raise cannot fire
 
 ; --- penderr_set: first-error-wins, as a property of the write --------------
+; (docs/spec-basic-penderr.md §4; docs/spec-basic-tmfp.md §2, measured on both references.)
 ; FPERR is the interpreter's single pending-error cell: a deferred fault records its
 ; code here and the statement boundary reports it. The reference raises eagerly, so
 ; of two faults pending in one statement the first is the one to report; zerobas
@@ -296,6 +299,7 @@ raise_now:
 ; It does not derive the pool boundary: that is computed sub-side as
 ; min(HIMEM,TXTMAX) - POOLSIZE from two published sysvars plus the size CLEAR
 ; recorded, which costs the low region nothing.
+; Evidence: docs/spec-basic-clrfix.md (`CLEAR ,himem` is a Syntax error on the VG-8020 and the CF-3300).
 ; Clobbers A,B,C,H,L.
 heap_reset:
     IF CLEARPOOL
@@ -583,7 +587,8 @@ sst_overflow:
 ; is fully evaluated and appended before the next, so an operand whose own evaluation
 ; pushes temps (a function operand such as STR$(7), or the nested case
 ; "A"+MID$("XY"+"Z",1,2)+"B") breaks nothing. R is a per-expression temp, so there is
-; no shared accumulator and the spine is re-entrant.
+; no shared accumulator and the spine is re-entrant
+; (docs/spec-basic-string-concat-nesting-fix.md).
 ; ===========================================================================
 
 ; --- str_concat_tail: fold trailing `+ operand` terms into R ---
@@ -653,7 +658,7 @@ sct_err2:
                 ; A '+' committed this expression to concatenation and the operand
                 ; is not a string form. Never decline: the driver's numeric re-drive
                 ; would evaluate the operand zero times. Like the single-pass
-                ; reference:
+                ; reference (measured on both references):
                 ;   * operand slot ended (EOL/':') -> Missing operand, ERR 24;
                 ;   * otherwise evaluate the operand once (its own fault lands in
                 ;     FPERR first), then arm type mismatch through penderr_set,
@@ -751,7 +756,7 @@ ev_ff_strnum:
                 ; factor is required. The fault is deferred, and the argument is
                 ; evaluated first: the reference reports what the argument raises,
                 ; and only a clean expression is a type mismatch
-                ; (`PRINT LEFT$(0*(1/0)+1)` is Division by zero). ev_f_defer is
+                ; (`PRINT LEFT$(0*(1/0)+1)` is Division by zero; docs/spec-basic-lefttm.md). ev_f_defer is
                 ; first-error-wins, so the argument's own fault keeps the answer;
                 ; arming the mismatch before evaluating would block it.
                 call    ixsp_paren
@@ -772,7 +777,7 @@ ev_str_arg:
                 ; Empty argument (LEN()/ASC()/VAL(), or a trailing ','): the
                 ; missing-operand syntax error, via ev_f_empty so FPERR=4 is set on
                 ; THIS eval and the driver's check_expr_errors aborts before a stale
-                ; STRPTR is read.
+                ; STRPTR is read (docs/spec-basic-empty-expr-syntax-error.md).
                 cp      ')'
                 jr      z,esa_empty         ; Z still set: the jp below takes it
                 cp      ','
@@ -793,6 +798,7 @@ esa_empty:
                                             ; arg (clobbers A only, then ret to the
                                             ; caller)
 ; --- a non-string argument is a type mismatch, but the operand's own fault outranks it ---
+; (docs/spec-basic-strtm.md.)
 ; Evaluate the operand first, then defer: ev_f_defer is first-error-wins, so a
 ; fault the operand raises (`LEN(0*(1/0)+1)` is Division by zero) keeps the
 ; answer. There is no double evaluation: ev_str_arg is already on the numeric
@@ -825,7 +831,7 @@ asc_empty:
                 ld      e,a                 ; last thing evaluated)
                 jp      raise_now_t
 ; `&B` binary literal. Both references crunch `&B101` as typed characters (no
-; token) and read them when the line runs: the number stops at the first byte
+; token; basic/PROVENANCE.md "&O / &B") and read them when the line runs: the number stops at the first byte
 ; that is not 0/1 (`PRINT &B12` prints 1 and 2), a bare `&B` is 0, and a
 ; seventeenth significant digit is Overflow. `&` + anything else takes the
 ; existing path.
@@ -865,7 +871,7 @@ ev_ff_val:
                 pop     ix                  ; DE = the int, C = the type
                 ; The base-literal scan can refuse, which VAL's usual "never raises,
                 ; returns 0" does not cover: `VAL("&")` and `VAL("&17")` are Syntax
-                ; error, `VAL("&H1FFFF")` is Overflow. SH_ERR 4 -> FPERR 4 (syntax,
+                ; error, `VAL("&H1FFFF")` is Overflow, on both references. SH_ERR 4 -> FPERR 4 (syntax,
                 ; deferred through ev_f_empty), 5 -> FPERR 1 (overflow -> ERR 6,
                 ; raised at once).
                 jr      nz,evv_refuse       ; (`pop ix` kept sh_go's flags)
@@ -955,7 +961,7 @@ str_func_ff:                                ; A = (HL): the sole caller's cp cha
 ; Illegal function call outside that (Overflow for 32768). The reference
 ; truncates toward zero before checking, so CHR$(255.9) and CHR$(-0.5) are legal.
 str_fn_chr:
-                call    inc_skip_paren     ; past the name and any spaces before '('
+                call    inc_skip_paren     ; past the name and any spaces before '(' (both references)
                 jr      nz,str_arg_empty
                 inc     hl
                 call    eval_byte_arg       ; DE = n, 0..255 (or aborts); HL advanced
@@ -1044,7 +1050,7 @@ sfs_finish:
 ; statement. The write goes through penderr_set (first-error-wins), so a pending
 ; Division by zero is not overwritten. Known gap: after a string-compare mismatch
 ; the cursor does not land on the closing `)`, which is what sends `HEX$(...)`
-; down this exit (spec-basic-penderr.md section 8).
+; down this exit (docs/spec-basic-penderr.md section 8; docs/spec-basic-tmfp.md §8, defect 2).
 str_arg_empty:
                 ld      a,4
 str_arg_err:                                ; A = the code: STRING$'s empty x$ (3) joins
@@ -1064,7 +1070,7 @@ str_arg_err:                                ; A = the code: STRING$'s empty x$ (
 ; `jp/jr nc,str_arg_empty` at the verb's frame depth. (A `pop af` bail would be
 ; unobservable: its only outcome is a deferred error, whose report resets SP.)
 ; Each level first asks stk_room (basic/main.asm; stk_guard's threshold,
-; non-dropping): a source nest such as LEFT$(LEFT$(... recurses through here
+; non-dropping): a source nest such as LEFT$(LEFT$(... (Out of memory on the VG-8020) recurses through here
 ; (str_arg_snap -> str_eval -> str_eval_one -> str_func_ff), 8 B per level, and the
 ; count argument's guarded `eval` runs only after the inner level returns. A
 ; refusal is the malformed-call exit: CF clear -> FPERR 4, which loses to the
@@ -1074,7 +1080,7 @@ str_arg_open:
                 ret     nc                  ; no -> ERR 7 deferred, CF clear: malformed
                 call    inc_skip_paren     ; past the name and any spaces before '('
                 jr      nz,sao_empty
-                rst     $10                 ; past '(' and any spaces; A = the byte.
+                rst     $10                 ; past '(' and any spaces (both references); A = the byte.
                                             ; Empty first arg -> deferred syntax error
                 cp      ')'
                 ret     z                   ; Z from an equal cp => CF clear: malformed
@@ -1201,13 +1207,14 @@ sfm_reject2:
 ; str_fn_mid above. Dispatched from exec_stmt (basic/interp.asm) when a statement
 ; begins with the MID$ function token $FF $83.
 ;
-; Contract (spec §2): LEN(A$) never changes; the replaced count is
+; Contract (spec §2, black-box on the VG-8020): LEN(A$) never changes; the replaced count is
 ; k = min(m|Lb, Lb, La-n+1); bytes outside [n, n+k) are untouched.
 ; n<1 / n>255 / n>La / m<0 / m>255 raise Illegal function call, and anything past
 ; int16 raises Overflow (docs/spec-basic-str-domain.md §3).
 ;
 ; The target is any string variable reference: a plain $-suffixed name or an array
-; element with a full subscript list (docs/spec-basic-lvsites.md). FIELDed lvalues
+; element with a full subscript list (docs/spec-basic-lvsites.md;
+; both references, docs/lvsites-msx1-characterization.md m.ary). FIELDed lvalues
 ; are not supported (spec §7). Uses var_str_type/tgt_parse (LHS), tgt_desc (the
 ; in-place descriptor, or the element's ARYTAB-relative offset), eval (n/m) and
 ; str_eval (RHS). Clean-room: original code; semantics from the public MSX-BASIC
@@ -1262,7 +1269,7 @@ ems_close:
                 jr      nz,ems_err_pop2
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; B$; HL = post-B$ cursor, CF=ok
-                ; The declined RHS is not always a Syntax error: str_eval declines
+                ; (docs/spec-basic-midop.md.) The declined RHS is not always a Syntax error: str_eval declines
                 ; both "nothing here" and "something that is not a string", and the
                 ; references answer 24 / 13 / 24:
                 ;   MID$(A$,2)=        -> 24   MID$(A$,2)=:  -> 24
@@ -1354,7 +1361,7 @@ mo_oom:
 ; els_typecheck pops its dest key and elas_typecheck pops [OFFSET].
 ; The pops are deliberate: raise_error's `ld sp,(SAVSTK)` discards whatever is left
 ; (files.asm dev_crt), but an older note claims the abort chain returns into the
-; caller. Popping is correct under both readings.
+; caller (docs/spec-basic-abort-depth.md). Popping is correct under both readings.
 ems_typecheck:
                 pop     de                  ; discard m
                 pop     de                  ; discard n
@@ -1609,7 +1616,7 @@ ev_f_instr:
 ; non-string operand is 13 on both references, so these tails are separate from the
 ; missing-',' path. The raise comes after the operand is evaluated: ev_f_defer is
 ; first-error-wins, so a fault the operand itself raises keeps the answer
-; (`INSTR("ABCDE",0*(1/0)+1)` is Division by zero, not 13).
+; (`INSTR("ABCDE",0*(1/0)+1)` is Division by zero on both references, not 13).
 ; The discards use DE, not HL: HL is the cursor, still on the operand, and `eval`
 ; needs it.
 efi_tm_pa:
@@ -1878,6 +1885,7 @@ ers_mismatch:
                 jr      type_mismatch_set
 
 ; --- DSKO$ d,s: write the sector buffer to sector s --------------------------
+; (docs/spec-basic-dskio.md.)
 ; H.DSKO is called as MS-BASIC calls it (HL past DSKO$, A = its byte): the disk ROM
 ; parses, writes and leaves through NEWSTT, as KILL (ex_kill). Unclaimed (no disk
 ; ROM): Illegal function call, before any argument is read.

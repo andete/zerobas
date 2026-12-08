@@ -34,6 +34,8 @@
 ;     and CR/LF, with no wrap arithmetic: the wrap reads the SCREEN cursor and
 ;     width, and a printer moves neither.
 ;
+; Evidence: docs/lptverb-msx1-characterization.md §4, §4.2 (empty volume
+; `File not found`, both references).
 ; A filespec argument filters with 8.3 '*'/'?' wildcards; no match prints nothing
 ; and raises ERR 53 `File not found`, for FILES as well. An empty, mounted, writable
 ; volume takes the same arm.
@@ -61,6 +63,7 @@
 ; §FILES.
 
 ; --- chan_gate: the channel verbs' disk-ROM presence gate --------------------
+; Evidence: docs/spec-basic-nodisk.md §11/§12.
 ; A diskless MSX answers `Illegal function call` for FILES/KILL/NAME because the
 ; handler is not there; the gate gives the same answer.
 ;
@@ -159,6 +162,7 @@ seq_end:
                 ret
 
 ; --- disk_error: raise the last DSKIO failure's code, else the old face --------
+; Evidence: docs/spec-basic-diskerr.md.
 ; Every post-tenant DSKIO-failure exit of the disk verbs comes here instead of
 ; load_error: with a code pending (the disk tenant's dskio_calslt mapped it, e.g.
 ; 70 for an empty drive) it is raised, so ON ERROR traps it and ERR/ERL read it;
@@ -190,7 +194,8 @@ ef_call:
 ; SCREEN, for LFILES and for FILES alike. It uses raise_error, not load_error, so
 ; ERR reads 53 and ON ERROR traps it. The message is hosted in sub/errmsg.asm
 ; (em_file_notfound); err_msgtab[53] is the one-byte err_subhosted marker.
-; Also reached from KILL's no-match.
+; Also reached from KILL's no-match. Evidence: docs/spec-basic-dskmsg.md §4,
+; docs/dskmsg-msx1-characterization.md (the CF-3300 answers `File not found` for KILL too).
 df_notfound:
                 ld      a,53
                 jp      raise_error
@@ -352,13 +357,13 @@ sep_eval:
                 ret                         ; CF clear: decline, HL kept
 ; dev_cas -- the device name the "CAS:" tests compare against (dev_cmp's 0-terminated
 ; prefix: BLOAD, LOAD, RUN, SAVE, BSAVE, OPEN). Read by absolute address only
-; (`ld de,dev_cas`).
+; (`ld de,dev_cas`). Evidence: spec-bload-r.md §5.
 dev_cas:
                 db      "CAS:",0
 ; --- str_snapshot_ro: a READ-ONLY operand's snapshot ---------------------------
 ; For a function that only READS its string arguments (INSTR): a SCALAR variable is
 ; used in place, an owned temp is kept (op 16), anything else -- an array element, a
-; literal, RVDESC -- is copied. A scalar's slot cannot move while the next argument
+; literal, RVDESC -- is copied. Measured on the VG-8020. A scalar's slot cannot move while the next argument
 ; is evaluated: a new scalar is added AFTER the existing ones (only the arrays
 ; shift, which is why an element is still copied), and a GC rewrites the descriptor
 ; in place. Callers: low region.
@@ -620,7 +625,8 @@ ex_on_interval:
                 jp      tt_eos_gosub        ; GOSUB [<line>], as ON STOP's (low region)
     ENDIF
 
-; rl_inl_bios / rl_pin_bios -- the BIOS line reads' LINTTB marks, as the VG-8020's, around read_line /
+; rl_inl_bios / rl_pin_bios -- the BIOS line reads' LINTTB marks, as the VG-8020's (docs/bios/PINLIN.md
+; R-L-ABOVE / R-L-ENTERLT), around read_line /
 ; read_line_col1; bil_go (basic/biosfnk.asm) calls them with page 1 = main ROM. INLIN / QINLIN first
 ; leave the row ABOVE the cursor's LINTTB $AF (row 1 has none), so the line read starts on the call's
 ; own row even when the row above ran on into it; PINLIN does not. On Enter the line's last row (the
@@ -901,6 +907,7 @@ dev_crt:        db      "CRT:",0
 dev_grp:        db      "GRP:",0
 
 ; --- fname_expr: a filename ARGUMENT is a string EXPRESSION ------------------
+; Evidence: docs/spec-basic-fnexpr.md; the non-string face docs/spec-basic-fnexpr2.md §3.
 ; Wherever a filename is accepted, any string expression is (`OPEN A$ AS #1`, `OPEN A$+".DAT"`,
 ; `OPEN(A$)`), and a string literal is itself a string expression, so `str_eval` serves both.
 ; `parse_disk_fcb` walks (HL) to a '"' and is source-agnostic; it is shared byte-identically with
@@ -1022,6 +1029,7 @@ opr_bad:
                 ret
 
 ; --- LINE: disambiguate LINE INPUT (file/console) from graphics LINE ------
+; Evidence: docs/spec-basic-graphics-g3.md §7, measured §11.1.
 ; After the LINE token, an INPUT token ($85) means LINE INPUT; anything else (the graphics
 ; forms all begin with '(' ($28), '-' ($F2) or STEP ($DC)) is a graphics LINE.
 ex_line:
@@ -1055,7 +1063,8 @@ input_common:
                 ; via cas_in_getbyte; a disk channel keeps the fch_select + mode==1 path.
                 ; read_into_strscr sources bytes through the ARL_GETBYTE vector, set here per
                 ; channel type. This arm serves INPUT# and LINE INPUT#. fch_mode_class raises ERR 59
-                ; (trappable) for a channel that is not open. E is preserved (needed by the
+                ; (trappable; docs/spec-basic-chan-notopen-err59.md) for a channel that is not open.
+                ; E is preserved (needed by the
                 ; fch_select below); A/HL are clobbered under the push/pop; D is not read before
                 ; `ld de,fat_io_getbyte`.
                 push    hl                  ; guard text cursor
@@ -1084,7 +1093,8 @@ inp_readvar:
 inp_str:
                 call    str_target_parse    ; string-var target: type-check, parse,
                                             ; raise
-                ; The target is any string variable reference, array element included.
+                ; The target is any string variable reference, array element included
+                ; (docs/spec-basic-lvsites.md §4.2; docs/lvsites-msx1-characterization.md, f.ary).
                 ; read_into_strscr calls only arl_getbyte, which allocates no variable, so no
                 ; ARYTAB-delta correction is needed.
                 push    hl                  ; guard the BASIC text cursor
@@ -1104,7 +1114,8 @@ inp_tail:                                   ; the numeric item rejoins here
                 ; only catches a post-read scalar-chain OOM from str_set_key plus a TMISMATCH from
                 ; that same store (always 0 here in practice).
                 call    check_expr_errors
-                ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`). inp_readvar opens by
+                ; `INPUT #n` takes a LIST of targets (`INPUT#1,A$,B$`).
+                ; Evidence: docs/spec-basic-lvsites.md, row f.mixctl. inp_readvar opens by
                 ; requiring the separator, so the tail tests for a comma and re-enters at the top,
                 ; which consumes it and parses the next reference through the same path. No state
                 ; to carry: the channel was selected before this routine was entered and each pass
@@ -1454,6 +1465,7 @@ onoff_decode:
                 ret
 
 ; --- fch_check -- a rejected channel number, dispositioned as the reference does ---
+; (docs/spec-basic-badfnum-channel-class.md §2a.)
 ; DE = channel. Returns A = E (1..MAXF) or does not return at all. Clobbers A, B.
 ; DE and HL are untouched (three callers read E afterwards).
 ;
@@ -1599,7 +1611,7 @@ ex_kill:
 ; The body is `hk_name` in disk/kernel.asm, reached through H_NAME, with the same
 ; hook protocol as KILL. The disk ROM looks the OLD file up first, then evaluates
 ; the NEW name (`NAME"X.DAT"AS 5` is ERR 53 with the old file absent, ERR 13 with it
-; present). See basic/PROVENANCE.md §NAME.
+; present; docs/spec-basic-dkname.md). See basic/PROVENANCE.md §NAME.
 ex_name:
                 call    zb_chrgtr
                 call    H_NAME
@@ -1623,7 +1635,7 @@ ex_name:
 ; state, so the stream survives across it.
 ; Sources: MSX-BASIC language reference (ASCII program = line text + CR/LF, Ctrl-Z
 ; terminator); clean-room, no reference ROM read. See PROVENANCE §MERGE and
-; basic/docs/spec-ascii-saveload.md §4.
+; basic/docs/spec-ascii-saveload.md §4; the cassette re-point basic/docs/spec-cas-ascii-saveload.md §6 D2.
 ;   out: CF clear = whole file stored OK; CF set = a non-blank, non-numbered line.
 ;
 ; Bytes come through arl_getbyte, which jumps through the ARL_GETBYTE RAM vector
@@ -1739,10 +1751,11 @@ diskslot_test:
 ; `INPUT$(n)` with no `,#f` reads n characters from the KEYBOARD: the same loop the
 ; file form runs (sid_read's loop consumes n bytes through this vector), with the
 ; keyboard as the source.
-; Source: CHGET $009F, the BIOS "wait for a character" entry; page 0, mapped throughout.
+; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
+; mapped throughout.
 ; It never reports EOF: the keyboard has no end, so this always returns CF clear
 ; and the loop runs exactly n times (INPUT$(n) waits for n keys).
-; It does not echo (CHGET does not), as on the reference.
+; It does not echo (CHGET does not), measured on both references.
 ; out: A = the key, CF clear. HL preserved (the other sources promise it).
 chget_getbyte:
                 push    hl

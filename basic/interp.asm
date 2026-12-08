@@ -47,7 +47,7 @@ init:
                 ; NEW/CLEAR/RUN, which the reference does not clear. Power-on RAM
                 ; above $D000 reads $FF; ERRFLG ($F414) happens to sit inside the
                 ; standard system-variable area that C-BIOS clears, but the store
-                ; stays explicit.
+                ; stays explicit. (docs/valtyp-coldram-notes.md §1)
                 xor     a
                 ld      (ERRFLG),a
                 ; The pending-error cell needs the same cold-only zero: exec_stmt
@@ -55,6 +55,7 @@ init:
                 ; of the very first statement. FPERR ($F069) lies below the area
                 ; C-BIOS clears and reads $FF unless stored here; without this
                 ; store `10 PRINT"[OK]"` answers `Unprintable error in 10`.
+                ; Evidence: docs/valtyp-coldram-notes.md §2, §3, §6.
                 ; ERRFLG and DOT are inside the cleared area, so no emulator row
                 ; can see those two stores.
                 ld      (FPERR),a
@@ -65,6 +66,7 @@ init:
                 ; `.` reads 0 on a cold machine. NEW does not reset it, so this
                 ; must not move into new_prog. (DOT is inside the cleared area, so
                 ; the store is not observable.)
+                ; Evidence: docs/valtyp-coldram-notes.md §2.
                 ld      (DOT),hl            ; hl still 0
                 ld      (ONEFLG),a          ; A still 0 from the xor a above (the ld hl/
                                             ; ld (nn),hl between don't touch A)
@@ -73,8 +75,10 @@ init:
                 ; COLOR and SCREEN; only a power-on resets them, so this cold-only
                 ; hook is the one place to initialise them. ATRBYT is the shared
                 ; graphics attribute a colourless DRAW reads, so it starts at FORCLR.
+                ; Evidence: docs/spec-basic-graphics-g6.md §4.
                 ld      (GFX_DANGLE),a      ; A still 0: angle 0, the same state an
                                             ; explicit `A0` leaves behind
+                ; Evidence: docs/spec-basic-lineerr.md §12.
                 ld      (GFX_DSCALE),a      ; A still 0: the never-set scale state,
                                             ; which is not `S4`: from boot both
                                             ; references move the full count, `S4`
@@ -124,17 +128,19 @@ init:
                 ; runs, and the scan runs on a stack at STKTOP, below the RAM a disk
                 ; ROM claims. `init` never returns, so dropping the boot stack loses
                 ; nothing live.
+                ; Stack position as on the VG-8020 (measured there).
                 call    layout_from_himem
                 ld      sp,hl
                 jr      ie_go               ; (over ERROR's pinned entry)
                 ; ERROR, MS-BASIC's published error entry: E = the code, page 1 =
                 ; BASIC. A Disk BASIC handler raises its errors through it.
+                ; Evidence: MSX2 Technical Handbook ch. 2; measured on the VG-8020.
                 ; zerobas's raise_error takes A: zb_error (basic/files.asm) moves it.
                 ds      $406F - $, $00
 error_ent:      jp      zb_error            ; $406F
 ie_go:
                 call    init_ext_roms       ; run the boot-scan INITs C-BIOS skips
-                call    hrunc               ; the cold start's H.RUNC, after the scan
+                call    hrunc               ; the cold start's H.RUNC, after the scan (as the VG-8020)
                 ; A disk ROM that lowered HIMEM rebuilt the layout through H.RUNC,
                 ; or did not: STKTOP not below HIMEM any more -> rebuild it here.
                 ; Either way the rest of the start-up runs on a stack below what the
@@ -166,6 +172,7 @@ ie_go:
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).
+                ; Evidence: MSX2 Technical Handbook ch. 2; a disk ROM's ^C, measured on the CF-3300.
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
 bh_himem:
@@ -235,6 +242,7 @@ init_no_diskbanner:
 ;   in:  HL = source line, DE = destination (page-3 RAM); the body 0-terminates.
 ;   out: CF = 1 if the sub-ROM is absent -> subrom_absent_error (reduced build
 ;        only); otherwise back to program.asm.
+; Evidence: docs/spec-basic-subrom-wave2-tokeniser.md.
 tokenise:
                 call    sc_inl0
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_TOKENISE)
@@ -272,6 +280,7 @@ il_no:
 ; return address costs nothing on the failing path: stmt_error never returns, and
 ; both its arms reset SP (the trap arm in raise_error_hl, the abort arm through
 ; fre_abort_low).
+; Evidence: docs/spec-ngram.md.
 req_letter:
                 call    skip_spaces
                 call    is_letter
@@ -382,6 +391,7 @@ str_target_parse:
                                             ; pending for it to override.
                 call    tgt_parse_req       ; BC = key, HL past the reference,
                                             ; (TGT_ADDR) = element addr
+                ; Evidence: docs/spec-basic-ngram9.md §4.
                 ; The bail below is load-bearing: it is reached and taken (retarget
                 ; the jump and `s.mid.sub` moves ERR 11 -> ERR 13). MID$'s very next
                 ; act, eval_pos_arg -> get_int16_checked, would re-raise a pending
@@ -435,6 +445,7 @@ exec_stmt:
                                             ; ':' via ex_sep) -- the only clean source,
                                             ; since raise_error fires from arbitrary
                                             ; call depth, not the statement head.
+                ; Evidence: docs/spec-basic-stmtpend.md.
                 ; The statement boundary reads FPERR rather than clearing it. A
                 ; pending code here means the statement that just finished faulted
                 ; and nobody looked (`SCREEN 0*(1/0)`, `DEFUSR=0*(1/0)` and `FOR
@@ -462,6 +473,7 @@ exec_stmt:
                 ; long line, as on the VG-8020). The STOP / CTRL-STOP latch is
                 ; checked at every statement boundary, then the trap test: one RAM
                 ; load in the no-trap case, before skipsp_test so A needs no saving.
+                ; Evidence: docs/decision-missing-class-slicing.md §4.
                 ; Each handler is reached by a `call` from exec_stmt, so it sees
                 ; that stack depth (es_latch's break path drops that one frame;
                 ; es_trap gets the stack exec_stmt called it with), and a latch
@@ -483,6 +495,7 @@ es_disp:
                 ; place, so no register is spent and A is never clobbered with the
                 ; handler's address byte. tests/test_stmt_dispatch.py asserts all
                 ; three.
+                ; Evidence: docs/spec-basic-speedprof.md.
                 ; An assignment is the commonest statement and never sits in the
                 ; table. A = the statement byte here (skip_spaces / or a / ret z
                 ; above), and tokenised text carries its identifiers upper-cased,
@@ -559,6 +572,7 @@ ex_end:
                 ; §2.1, §3.2). HL is on the END token here, so the `inc hl` below
                 ; is that position; HL is dead afterwards and A is reloaded, so
                 ; cont_record's clobbers are free.
+                ; Evidence: `END 1` is ERR 2 on the VG-8020.
                 ; `END 1` is a syntax error, so the statement must end here; HL
                 ; then sits on the ':' / end, the same resume position.
                 call    stmt_bare_end       ; past the END token; Z iff 0 or ':'
@@ -629,6 +643,7 @@ ex_let:
                                             ; the resolved type (F3, repack only)
                 ld      a,(hl)
                 cp      '('
+                ; Evidence: docs/spec-basic-arrays.md §9.4, §10.
                 jp      z,ex_let_arr        ; array-element lvalue (basic/arrays.asm)
                 ld      a,(VARTYPE)         ; the LHS's resolved type, read before eval
                 push    hl                  ; [cursor]
@@ -670,6 +685,7 @@ ex_let_str:
                 call    var_name_key        ; BC = dest key, HL past name + `$`
                 ld      a,(hl)
                 cp      '('
+                ; Evidence: docs/spec-basic-arrays-slice3-strings.md §5.2.
                 jp      z,ex_let_arr_str    ; string array-element lvalue
                                             ; (basic/arrays.asm)
                 push    hl                  ; [cursor]
@@ -766,6 +782,7 @@ cur_lineno:
                 ex      de,hl               ; HL = the line number
                 ret
 
+; Evidence: docs/spec-basic-error-handling.md §S1.
 ; --- fre_abort_low -------------------------------------------------------------
 ; The abort funnel (basic/arrays.asm) sets ENDFLAG + emits the fresh-line and
 ; prints; the shared error sites in interp.asm/program.asm jump to it.
@@ -775,6 +792,7 @@ cur_lineno:
 ; ERR 2 into an armed `ON ERROR GOTO` handler rather than aborting the RUN.
 ; err_msgtab[2] is the syntax error string, so the untrapped output is the plain
 ; abort; ERRMARK/PRDEST keep their meaning.
+; Evidence: measured on the VG-8020; docs/spec-basic-graphics-g8.md §7.
 stmt_error:
                 xor     a                   ; an error mid-PRINT# must reach the
                 ld      (PRDEST),a          ; screen, not the half-written file
@@ -787,13 +805,14 @@ stmt_error:
                 call    check_expr_errors
                 ld      a,2                 ; -> trap if armed, else the identical
                 jr      raise_error         ; message + abort (fre_abort_low tail)
-    ; err_syntax lives in the low region (basic/arrays.asm).
+    ; err_syntax lives in the low region (basic/arrays.asm). (docs/spec-basic-arrays-slice3-strings.md §5.3)
 
 ; --- type_mismatch_error: the statement-level abort for a string/number compare --
 ; The comparator has already set TMISMATCH (+ ERRMARK) and yielded 0 when a string
 ; met a non-string; the driver that owns the condition (ex_if / ex_let / exp_num)
 ; jumps here right after its eval()/ev_rel call. ev_rel has no mid-expression
 ; unwind, so this is the line abort, realized at the statement boundary.
+; Evidence: docs/spec-basic-string-compare.md §3c.
 type_mismatch_error:
                 ld      a,13                ; ERR 13: type mismatch
                 jr      raise_error
@@ -813,6 +832,7 @@ type_mismatch_error:
 ; domain this sees.
 ; Trapping goes through raise_error's own check, so SQR(-1)/LOG and array
 ; out-of-memory errors trap under ON ERROR.
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §2/(c); docs/spec-basic-msgexact.md §3.1.
 fp_runtime_error:
                 ld      a,(FPERR)
                 dec     a                   ; 0-based index (1..10 -> 0..9)
@@ -829,6 +849,7 @@ fp_runtime_error:
 ; err_illegal_fn is an alias of the low-region err_illegal_fn_arr (its equ is in
 ; basic/aliases-early.inc). basic/subromcall.asm's err_subrom_absent aliases it
 ; too: the "sub-ROM is missing" message must stay main-resident.
+; Evidence: docs/spec-basic-msgenc-carve.md §4.4 Q4.
 ; The text of err_resume_noerr is sub-ROM-hosted (ERRFLG = 22). It has two
 ; readers, err_msgtab entry 22 and raise_error_forced's own `ld hl` below, both
 ; keyed on 22 because raise_error_forced stores ERRFLG before it loads the message
@@ -853,6 +874,7 @@ fp_runtime_error:
 ; Clobbers A, DE, HL (and SP, on the trap path only).
 raise_error:
                 call    set_errflg          ; the hook, then ERR
+                ; Evidence: `LPRINT "A[";1/0` measured on the VG-8020.
                 ; An error ends a partial printer line, trapped or not:
                 ; `LPRINT "A[";1/0` puts CR/LF on the printer before the handler's
                 ; own output. A is reloaded below.
@@ -976,6 +998,7 @@ ra_abort:                                    ; the abort body (HL = message)
                 ; (nothing in SCREEN 0/1); a trapped error never reaches this
                 ; label, so a handler keeps its graphics mode. TOTEXT clobbers
                 ; everything: the message rides the push above.
+                ; Evidence: the VG-8020 shows the message on the text screen.
                 call    txt_mode
                 ld      hl,(SAVTXT)
                 call    cont_record          ; (basic/program.asm; run mode only)
@@ -996,6 +1019,7 @@ rerr_unprintable:
 ; raise_error's ONEFLG==0 trap decision would re-trap here (ONELIN can be
 ; non-zero, a handler armed but not active, while ONEFLG is 0).
 ; in: A = MSX ERR code. Clobbers A, DE, HL.
+; Evidence: docs/spec-basic-error-handling-s2b-packet.md §5.4.
 ex_resume_noerr:                    ; ERR 22 entry, falls through into raise_error_forced
                 ld      a,22
 raise_error_forced:                          ; reached only via ex_resume_noerr, A=22
@@ -1014,6 +1038,8 @@ raise_error_forced:                          ; reached only via ex_resume_noerr,
 ; seterr_rec = set_errflg (A = the code), then falls in: the three abort arms that
 ; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last,
 ; program.asm's oe_badop).
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(e); docs/spec-basic-direct-ctrl.md §5;
+; docs/spec-basic-error-handling-s2.md §9 Q2 (the ERL sentinel, black-box pinned).
 seterr_rec:
                 call    set_errflg
 record_errline:
@@ -1031,6 +1057,7 @@ record_errline:
                 jr      nz,rel_direct
                 call    cur_lineno          ; HL = the erroring line number
                 ld      (ERRLIN),hl
+                ; Evidence: docs/spec-basic-dotline.md §2 R-DOT3c.
                 ; An error in a stored line also records `.`, so `LIST .` after a
                 ; failure shows the line that failed. A trapped error writes it
                 ; too, so this sits before the trap decision, not on the abort arm.
@@ -1069,6 +1096,7 @@ err_unprintable:
 ; first (`ERROR "A"` 13, bare `ERROR` 24, `ERROR 70000` 6), then the byte range
 ; (`ERROR 300,1` / `ERROR -1,1` 5), then the statement end (`ERROR 1,1` 2), and only
 ; then value 0 -> 5. eval_byte_checked + mxf_require_end are the first three stages.
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(g).
 ex_error:
                 inc     hl                  ; past the ERROR token
                 call    eval_byte_checked   ; E = 0..255: 13 / 24 / 6 / 5 raised here
@@ -1093,6 +1121,7 @@ ee_raise:
 ; (SUBROM_IDX_SCANSTMT, sub/errtrap.asm); see res_next. RESUME <line> shares
 ; GOTO's tail through goto_resolve (basic/program.asm).
 ; Clobbers A, BC, DE, HL.
+; Evidence: docs/subrom-tenant-playbook.md §3A.
 ex_resume:
                 ld      a,(ONEFLG)
                 or      a
@@ -1106,6 +1135,7 @@ ex_resume:
                                             ; own code)
                 ; RESUME does not write `.` (DOT): an ordinary RESUME leaves `.` on
                 ; the erroring line.
+                ; Evidence: `.` after RESUME measured on both references.
                 call    stmt_bare_end       ; Z iff the statement ends here
                 jr      z,res_same
                 cp      NEXT_TOKEN          ; RESUME NEXT
@@ -1134,6 +1164,7 @@ ex_resume:
 ; $00 and the run loop steps to the next line itself, so RESUME NEXT on a program's
 ; last line, or in a direct line, ends the run.
 ; subrom_call returns CF=1 only if the sub-ROM is absent (never on the merged machine).
+; Evidence: docs/subrom-tenant-playbook.md §2.
 res_next:
                 call    sc_inl1             ; reduced build w/o sub-ROM (never on
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SCANSTMT)
@@ -1148,6 +1179,7 @@ res_next:
 ; a later CONT resumes at the erroring statement.
 ; The RESUME <line> arm above does not use it: it needs only ONEFLG:=0 (rp_goto sets
 ; CURLINE from GOTOTGT).
+; Evidence: docs/spec-basic-onerr0.md §4.2; docs/onerr0-msx1-characterization.md (rows r.line, k.cont).
 res_ctx:
                 xor     a
                 ld      (ONEFLG),a
@@ -1177,6 +1209,7 @@ res_setptr:
 ; check_fperr_only asserts that a type fault cannot be pending there and that aborting
 ; on one would be a behaviour change (see the READ site in program.asm and the one in
 ; input.asm).
+; Evidence: docs/spec-basic-penderr.md §5.1.
 check_expr_errors:
 check_fperr_only:
                 ld      a,(FPERR)
@@ -1189,6 +1222,7 @@ check_fperr_only:
 ; before the RHS; ex_let_str enters at cepb_fp directly). Returns, BC untouched, if
 ; clear. On error both the caller's saved word and our own return address are
 ; discarded (ours first, it is on top) before the abort chain fires.
+; Evidence: docs/spec-basic-tmfp.md §3.
 check_expr_errors_popbc:
 cepb_fp:
                 ld      a,(FPERR)
@@ -1209,6 +1243,7 @@ cepb_fp:
 ; fp_runtime_error and stmt_error are not interchangeable here: stmt_error opens with
 ; `call check_expr_errors` (first error wins) and also stores ERRMARK $DD, which
 ; basic/missing.asm's els_tc_common reads.
+; Evidence: docs/spec-popraise.md.
 cepb_abort_fp:
                 pop     de                  ; discard the caller's saved key
 cee_abort_fp:
@@ -1225,6 +1260,7 @@ ex_letkw:
                 ; `LET VDP(0)=2` / `LET BASE(0)=...` are ERR 2 on the reference.
                 ; Without this they fall into ex_let, which takes the token for a
                 ; variable name and silently assigns to nothing.
+                ; Evidence: docs/spec-basic-graphics-g8.md §3.
                 ld      a,(hl)
                 cp      VDP_TOKEN
                 jp      z,gfx_syntax
@@ -1240,6 +1276,7 @@ ex_letkw:
                 ; assignment, since HL sits on the TIME token as in the legal bare
                 ; form. stmt_error is a trappable ERR 2.
                 ld      a,(hl)
+                ; Evidence: docs/spec-basic-time.md §1.4.
                 call    is_letter           ; CF set = letter, A preserved
                 jp      nc,stmt_error
                 jp      ex_let              ; reuse <letter> = <expr>
@@ -1318,6 +1355,7 @@ exif_truth_ok:
                                             ; else runs as THEN's statements (`IF 1 GOTO
                                             ; PRINT"X"` prints X; `IF 1 GOTO` alone is
                                             ; fine); a bare GOTO statement is still ERR 2
+                                            ; Evidence: `IF <expr> GOTO` measured on the VG-8020.
                 jp      stmt_error
 if_then:
                 rst    $10                ; past THEN
@@ -1349,6 +1387,7 @@ if_false:
 ; ("a false IF ends the line" fits the first row but not the second.)
 ; C is dead at both call sites and tok_skip preserves it. tok_skip_to, a flat scan
 ; with the terminator in C, is the other caller's entry (DEF FN, C=COLON).
+; Evidence: nested-IF rows measured on both references.
 if_skip_to_else:
                 ld      b,0                 ; nested-IF depth
 ifs_lp:
@@ -1381,6 +1420,7 @@ ifs_nested:
 ; the target line there), and tok_skip_to takes its terminator in C.
 ;   in:  HL -> the rest of the statement.   out: HL on ':' or the 0 terminator.
 ;   clobbers A (tok_skip's own; HL is the point).
+; Evidence: `GOSUB <line> ZZ` is accepted on both references.
 skip_stmt_tail:
                 push    bc
                 ld      c,COLON
@@ -1431,6 +1471,7 @@ get_vram_arg:
                 ret     z
                 jr      gb_illegal
 ; --- the string engine's argument-domain leaves -----------------------------
+; Evidence: docs/spec-basic-str-domain.md §4.
 ; CHR$/LEFT$/RIGHT$/MID$/INSTR call these instead of `eval`: out-of-range arguments
 ; raise instead of computing a wrong answer. They fold `eval` into the check, so each
 ; site's `call eval` becomes `call eval_byte_arg` at no cost and the check is paid
@@ -1440,12 +1481,14 @@ get_vram_arg:
 ; cursor) across the conversion, and get_byte_arg returns D=0/E=byte with only A
 ; clobbered.
 ;
+; Evidence: docs/spec-basic-abort-depth.md.
 ; Both leaves abort via raise_error from deep inside the expression evaluator, which
 ; is correct only because fre_abort_low resets SP from SAVSTK. Host unit tests cannot
 ; cover them (tests/msxtest.py calls `eval` directly, so SAVSTK is never set); the
 ; openMSX differential `make str-domain-acceptance` is the instrument.
 ;
 ; --- the checked leaves: eval + the deferred-error test + coerce --------------
+; Evidence: docs/spec-basic-evalchk.md §1, §3.2 (characterization §2); docs/spec-basic-abort-depth.md §4.
 ; These two differ from eval_byte_arg / eval_pos_arg by one call: a statement handler
 ; must surface an error the argument expression already raised before it coerces.
 ; fac_to_int_strict does not clear FPERR, but it writes FPERR=1 on an out-of-int16

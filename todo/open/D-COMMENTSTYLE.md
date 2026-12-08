@@ -91,6 +91,12 @@
         `make unit-test` and the citation audit green. The first drafts dropped the provenance sentences (TH
         figures, the uPD7001 datasheet, "no reference ROM was read", the black-box sources); they went back in, and
         the brief now says: keep every statement of where a fact came from, in short form.
+      📝 Evidence pointers restored (2026-12-08): the day's drafters had also dropped ~250 links to the specs and
+        black-box characterisations across 17 files. A restore pass compared each file with its pre-pass version and
+        put every evidence pointer back on the comment of the code it justifies (todo, review, rebalance and
+        placement docs stay out); every cited path checked to exist, every ROM byte-identical. Thirteen long-file
+        maxima rise by the restored lines (2-43 each). Rule for every later pass: count the doc pointers before
+        and after (/tmp/claude-501/cpass/BRIEF_PP.md carries the provenance rule).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

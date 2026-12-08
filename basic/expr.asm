@@ -62,7 +62,7 @@ eval_tail:
                 ret
 
 ; --- the precedence climber: one loop for every binary level ----------------
-; Precedence, tightest first (arithmetic from the language reference, the logical
+; Precedence, tightest first (arithmetic from the language reference §13.3, the logical
 ; half as measured on the VG-8020: every ordered pair, bare and both parenthesisations):
 ;
 ;     ^  >  unary -  >  * /  >  \  >  MOD  >  + -  >  relational  >  NOT
@@ -72,6 +72,7 @@ eval_tail:
 ; expression (mutually associative), so EQV is simply placed looser. Relationals chain
 ; left-associatively (`1 = 0 = 0` is `(1 = 0) = 0` = -1). AND OR XOR EQV IMP MOD \ are
 ; strict int16 on both sides; + - * / ^ and the relationals keep the typed-operand frame.
+; Evidence: docs/logicops-vg8020-characterization.md §6 (relational chaining, the logical levels).
 ;
 ; Operator-precedence parsing with the operator stack on the machine stack:
 ;   * the caller pushes a SENTINEL whose code says the loosest level it accepts, then
@@ -88,6 +89,7 @@ eval_tail:
 ; The entry's low byte (L): + - * / ^ AND OR XOR EQV IMP MOD \ their id (token - GT_TOKEN,
 ; 3..14, the index into cl_leaf); NOT 15; a relational $10 | its requested relation
 ; bits (1 <, 2 =, 4 >).
+; Evidence: stack cost as the VG-8020 holds it, docs/spec-basic-deepexpr-guard.md §5.3.
 ; Stack cost per pending construct: `(` 6 B; AND OR XOR EQV IMP MOD \ 4 (entry + lhs);
 ; NOT 2; + - * / ^ and a relational the entry plus the typed frame push_lhs_frame sizes
 ; by the lhs type (6 B int16, 8 single, 12 double).
@@ -507,6 +509,7 @@ ec_paren:
                 jp      z,ev_f_base
                 cp      INSTR_TOKEN         ; $E5 -> INSTR([p,]a$,b$); single-byte token, not $FF-prefixed
                 jp      z,ev_f_instr
+                ; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(f).
                 ; ERR / ERL: single-byte value tokens, same shape as VARPTR/BASE/INSTR above.
                 cp      ERR_TOKEN           ; $E2 -> ERR (last error's MSX ERR code)
                 jp      z,ev_f_errfn        ; `jp`, not `jr`: the target is out of relative range
@@ -535,6 +538,8 @@ ec_paren:
                 ; number reference inside an ordinary expression. $0D (the post-RUN address
                 ; form) is never emitted, so that arm is unreachable but rides along with the
                 ; range.
+                ; Evidence: docs/spec-basic-lnref.md §3.2;
+                ; docs/lnref-msx1-characterization.md §1.3.
                 cp      OCT_TOKEN           ; below $0B -> not a 2-byte literal
                 jr      c,ev_f_notword
                 cp      LINENO_TOKEN+1      ; $0B..$0E -> 2-byte LE value
@@ -559,6 +564,7 @@ ev_f_var:
                 push    ix
                 pop     hl                  ; HL = cursor
                 call    var_name_key        ; BC = key, HL past the (multi-char) name
+                ; Evidence: docs/spec-basic-deftbl-strcode.md §4 F3 (ERR 13 on both references).
                 ; A DEFSTR'd unsuffixed name is a string, and as a numeric factor it is ERR 13.
                 ; The probe in cl_opnd_lo catches only the top of an operand (`B=1+S` would read
                 ; 0), so check here, before the '(' dispatch so that ev_f_arr is covered too.
@@ -566,6 +572,7 @@ ev_f_var:
                 call    check_vartype_num
                 ld      a,(hl)
                 cp      '('
+                ; Evidence: docs/spec-basic-arrays.md §9.4/§10.
                 jp      z,ev_f_arr          ; array element: a '(' right after a plain name is a subscript,
                                             ; never a function call (ev_f reaches here only for a plain letter)
                 push    hl
@@ -586,7 +593,7 @@ ev_f_ifc:
 ; --- ev_f_nonlet: a factor that is not a letter -- an ASCII number, or missing ---
 ; A number that follows a letter run and a space stays ASCII in the stored line (the
 ; tokeniser takes digits after letters as part of a name: `OPEN"X"AS 1`), and the
-; reference reads it as a number: `AS 1` opens #1, `AS 1+1` opens #2. So an ASCII digit
+; CF-3300 reads it as a number: `AS 1` opens #1, `AS 1+1` opens #2. So an ASCII digit
 ; run is a decimal integer factor: digits only, wrapping at 16 bits; an ASCII `1.5` or
 ; `1E3` reads its leading digits and stops. Only an untokenised word leaves a factor
 ; starting there (OPEN's `AS`).
@@ -620,17 +627,20 @@ evnl_miss:
                 ; Reached only from ev_f_var's is_letter failure, with A = the offending byte
                 ; (is_letter restores it). A factor was required and what is here cannot start
                 ; one. Same `ld e,<code> / jr ev_f_defer` idiom as ev_f_tmm / ev_f_ifc.
+; Evidence: docs/spec-basic-missop.md §5/§13 (Missing operand at every such slot, both references).
 ev_f_missop:
                 ; A string literal here is a type mismatch (`5+"AB"`, `-"AB"`), not a missing
                 ; operand. A literal carries no pending fault, so there is nothing to evaluate
                 ; first; ev_f_defer keeps the first error, so `(0*(1/0)+1)+"AB"` stays Division
                 ; by zero. Sited here, not in the dispatch chain, whose `jr` arms it would
                 ; push out of range.
+                ; Evidence: docs/spec-basic-numstr.md (ERR 13 on both references).
                 cp      '"'
                 jr      z,ev_f_tmm          ; -> ERR 13
                 ; Missing operand (ERR 24) is for an empty slot: end of line or ':'. Anything
                 ; else sitting there is a syntax error (`X=*5`, `X=TO`, `X=PRINT`). `X=ELSE`
                 ; is the empty case: ELSE is tokenised as `:ELSE`, so the slot sees a colon.
+                ; Evidence: docs/spec-basic-missopbound.md (measured on both references).
                 ld      e,FPERR_MISSOP      ; default: the slot is empty
                 or      a
                 jr      z,ev_f_defer        ; end of line
@@ -640,7 +650,7 @@ ev_f_missop:
                 jr      ev_f_defer
 
 ; ev_f_empty: an empty parenthesised/argument expression is a syntax error, raised at once
-; (the reference stops at a syntax fault inside an expression, so a later USR does not
+; (the VG-8020 stops at a syntax fault inside an expression, so a later USR does not
 ; run). DE = 0.
 ev_f_empty:
                 ld      a,4
@@ -689,10 +699,12 @@ ev_f_defer:                                 ; shared tail: E = FPERR code to def
 ev_f_err:                                   ; the silent landmark, reached only by fall-through from ev_f_defer
                 ; Keep it fall-through only: a jump here would make a factor fail with no
                 ; error code.
+                ; Evidence: docs/spec-basic-evferr.md.
                 jp      errmark_ret0        ; expression error marker, DE = 0
 
 ; --- ev_f_errfn / ev_f_erlfn: ERR / ERL -> DE --------------------------------
 ; Single-byte value tokens with no operand bytes: read a RAM cell, widen to DE, step one
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(f).
 ; token; eval's FACTYP=2 on entry already gives these the right numeric domain.
 ev_f_errfn:                                 ; ERR -> ERRFLG (1 B) widened to DE
                 ld      a,(ERRFLG)
@@ -710,9 +722,11 @@ ev_f_erlfn:                                 ; ERL -> ERRLIN (word), widened to F
                 ; the float path).
                 ld      hl,(ERRLIN)
                 jr      ev_f_uword
+; Evidence: docs/spec-basic-time.md §3.2.
 ; ev_f_time: TIME, JIFFY as an unsigned word; shares ev_f_uword with ERL. `ld hl,(JIFFY)`
 ; is two byte reads and the timer ISR can tick between them ($00FF seen as $01FF), so
 ; interrupts are off around it.
+; Evidence: docs/cursor-vg8020-characterization.md §2 (measured on the VG-8020).
 ; ev_f_csrlin: CSRLIN, the 0-based cursor row (CSRY is 1-based). A bare pseudo-variable
 ; with no argument, so `CSRLIN(0)` is CSRLIN followed by a separate parenthesised item
 ; and prints both. flt_int_result marks the result an int: a factor that returns int16
@@ -784,6 +798,7 @@ eff_cp:
 ; A string operand (`B$=+"X"`, `PRINT +A$`) never reaches this arm: the string
 ; evaluator dispatches on the first byte and has no PLUS_TOKEN case, so the line
 ; falls to the numeric path and reports Type mismatch (ERR 13).
+; Evidence: unary plus measured on both references, all ten rows agree.
 
 ev_f_neg:
                 inc     ix
@@ -805,6 +820,7 @@ ev_f_neg:
                                             ; which escapes int16 -> promote to a
                                             ; double, as ABS(-32768%), -32768\-1 and
                                             ; -32768*-1 do
+                                            ; (measured: docs/fixpoint8000-msx1-sweep.md §4.6)
 evfn_flt:
                 pop     af
                 jp      flt_neg             ; float: the sign lives in FAC, and DE's
@@ -818,6 +834,7 @@ ev_f_paren:
                 ; A missing ')' takes the checked deferred syntax error (FPERR=4)
                 ; via ev_f_empty; the bare ERRMARK ev_f_err is read by nothing on
                 ; this path, so `A=(1+2` would complete silently.
+                ; (docs/spec-basic-evferr.md; both references say Syntax error.)
                 jp      nz,ev_f_empty
                 inc     ix
                 ret
@@ -855,6 +872,7 @@ ev_f_ff:
 ev_ff_arg:
                 ld      c,a                 ; C = selector (survives the parse)
                 call    ixsp_paren_req
+                ; Evidence: the Syntax error measured on the VG-8020 for PEEK / VPEEK / INP / EOF / LOF alike.
                 ; A missing argument list (`PRINT PEEK`, `PEEK 100`) must raise a
                 ; Syntax error: ev_f_empty defers it so the statement's
                 ; check_expr_errors aborts.
@@ -989,6 +1007,7 @@ ev_ff_posany:
                 ; POS(A$) and LPOS("A") answer like POS(0), while an error inside
                 ; the argument (POS(1/0), POS(CHR$(300))) still raises. FRE's
                 ; shape: try a string, else re-read the same text as numeric.
+                ; Evidence: measured on the VG-8020.
                 ld      c,a                 ; C = selector
                 push    bc
                 call    ixsp_open           ; '(' required (bare POS -> 2)
@@ -1015,10 +1034,11 @@ ev_ff_pos:                                 ; POS(n): the cursor COLUMN, 0-based.
                 ; The parentheses are still required (ev_ff_arg's missing-'(' path).
                 ; The source is BASIC's print column TTYPOS, not the screen
                 ; cursor: CLS and SCREEN home the cursor and leave TTYPOS alone;
-                ; WIDTH resets it.
+                ; WIDTH resets it (measured on the VG-8020).
                 ld      a,(TTYPOS)          ; 0-based already
                 jr      ev_ret_e            ; DE = A (0..255)
 ev_ff_lpos:                                 ; LPOS(n): the PRINTER column, 0-based.
+                ; Evidence: docs/lptverb-msx1-characterization.md §3 (each rule re-measured, not inherited).
                 ; As POS: the argument is parsed and discarded, LPOS is absent
                 ; from the ev_ff_ck* domain chain on purpose (`LPOS(-1)` must not
                 ; raise), and the parentheses are required.
@@ -1036,12 +1056,14 @@ ev_ff_vpeek:                                ; VPEEK: read one byte of VRAM (DE =
                 jr      ev_ret_e            ; DE = A (0..255)
     IF I1_RESIDENT
 ; --- STICK(n) / STRIG(n): input devices ------------------------------
+; Evidence: docs/spec-basic-input-devices.md §5/§6; the behaviour matches the VG-8020 measurement.
 ; Thin wrappers over the published BIOS entries GTSTCK / GTTRIG. Entered with
 ; E = the already-range-checked device index.
 ;
 ; Both entries are documented "Registers: All", so the token cursor IX is
 ; guarded across the call (keeps this BIOS-agnostic).
 ;
+; Evidence: docs/spec-traps-t2-strig.md §4.
 ; DI/EI: reading triggers 1..4 latches PSG register 15 and then reads 14, and the
 ; VBLANK ISR calls GTTRIG too (the STRIG event poll). A frame interrupt between
 ; this call's latch and its read would be answered by the ISR's own selection.
@@ -1077,7 +1099,7 @@ ev_ret_e:                                   ; the shared `DE = A` return
 ; Fixed entry $4EF8: some machine-code programs `ret` into this address of the
 ; reference's BIOS area and rely on its behaviour: one stack word taken, DE and HL
 ; swapped, A = NOT(A - C) with SUB-then-CPL flags, BC / IX / IY kept, no work-area
-; cell written.
+; cell written (measured black-box on the VG-8020).
                 ds      $4EF8 - $, $00
 basicint_4ef8:
                 ex      de,hl
@@ -1100,7 +1122,7 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; An open device channel is a function-domain error, not a syntax
                 ; one: `OPEN"CRT:"FOR OUTPUT AS#1:A=EOF(1)` is ERR 5. ev_f_ifc is
                 ; the deferred FPERR=3 -> ERR 5 idiom.
-                ; A tape opened FOR INPUT does answer EOF (0, 0, then -1 after the
+                ; A tape opened FOR INPUT answers EOF on the CF-3300 (0, 0, then -1 after the
                 ; last line). So every non-disk channel goes to the seqio tenant's
                 ; op 6 with its mode in H: a CAS: input channel peeks the tape,
                 ; any other keeps ev_f_ifc's answer (the tenant sets the same
@@ -1109,7 +1131,7 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 ; to read.
                 jr      nc,eof_dev
                 ; A disk channel answers EOF only when it is open FOR INPUT:
-                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable.
+                ; OUTPUT, APPEND and RANDOM are Bad file mode (61), trappable (CF-3300).
                 ; A = FCH_MODES[E] (fch_mode_class), INPUT = 1. INPUT$'s own 61
                 ; raise is the tail.
                 dec     a
@@ -1128,6 +1150,7 @@ ev_ff_lof:                                  ; LOF(n): length of open input file 
                 ; The size comes from disk.rom, which answers it from the channel's
                 ; FCB row (H_CHIN op 6: the size, +16..19) in DE:HL, every disk
                 ; mode alike.
+                ; Evidence: measured on the CF-3300 (LOF is a double: PUT#1,300 then LOF(1) prints 76800).
                 ; The result is a DOUBLE carrying the whole 32-bit size, not its low
                 ; 16 bits: a 65280-byte file must read 65280 rather than -256, and
                 ; LOF(1)/7 prints 14 significant digits. The dispatcher's
@@ -1175,6 +1198,7 @@ lof_nz:
                                             ; keeps
 
 ev_ff_loc:                                  ; LOC(n)
+                ; Evidence: measured on the CF-3300 (RANDOM: last GET/PUT record; sequential: the file size).
                 ; On a RANDOM channel LOC is the record number of the last GET/PUT;
                 ; on a SEQUENTIAL channel it is constant at the file size, i.e.
                 ; LOF's value. So mode 4 (RANDOM) reads the row's random record
@@ -1201,7 +1225,7 @@ loc_op:
 ; Answers the address of the channel's 265 B FCB (9 header + the 256 B record),
 ; strided 265 apart, which is fch_ctx_addr's answer (the base is
 ; machine-specific, as the variable form's is).
-; The channel takes the verbs' one rule (fch_check: 5 / 59 / 52). An unopened
+; The channel takes the verbs' one rule (fch_check: 5 / 59 / 52, as on both references). An unopened
 ; channel answers its address: no mode test.
 ; fch_ctx_addr is a CALSLT and IX is the evaluator's token cursor, so IX is saved
 ; across it (as in lof_nz).
@@ -1228,7 +1252,7 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_SEQIO)
                 pop     ix
                 ; The tenant defers ERR 5 for a non-tape device (FPERR 3), but the
-                ; reference raises it at once (`A=EOF(1)+USR(0)` on CRT: / LPT:
+                ; VG-8020 raises it at once (`A=EOF(1)+USR(0)` on CRT: / LPT:
                 ; never runs the USR), so it is raised here after the tenant.
                 ld      a,(FPERR)
                 cp      3
@@ -1252,6 +1276,8 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
 ;     (basic/files.asm, INPUT# and LINE INPUT#): they ignore CF and dispatch on
 ;     A themselves, but want the `or a` raise, so a not-open channel gives a
 ;     trappable ERR 59.
+; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
+; (a never-opened channel raises 59 and traps).
 ; It is sited here, beside EOF/LOF.
 fch_mode_class:
                 ld      a,e
@@ -1297,6 +1323,7 @@ ev_ff_cv:
                 call    evsp_close
                 inc     ix
                 ; --- CVI/CVS/CVD belong to the DISK ROM ---------------------
+                ; Evidence: docs/spec-basic-nodisk.md §9.
                 ; Sited after the operand and the `)` so a malformed call reports
                 ; its own syntax error first.
                 ; IX is the token cursor and the call crosses slots: CALSLT is
@@ -1369,6 +1396,7 @@ cvi_tmm:
                 jp      esa_tmm             ; `call eval` + `jp ev_f_tmm`, shared
 
 ; --- FRE(n) / FRE(s$): free memory -----------------------------------
+; Evidence: docs/spec-basic-binfre.md §4; measured on the VG-8020.
 ; The numeric argument is a dummy (FRE(0), FRE(1), FRE(-1) agree), and the string
 ; form is selected by the argument's TYPE, never its content (FRE(""),
 ; FRE("ABCDE") and FRE(A$) agree). Parentheses are required; bare FRE, FRE() and
@@ -1379,7 +1407,7 @@ cvi_tmm:
 ; (string-only): it is a str_eval attempt with a numeric retry.
 ;
 ; Computed sub-side (op 15) because the array-region walk lives there. FRE(n)
-; takes off what the evaluator holds open at this FRE (ev_fre_close -> fre_go,
+; takes off what the VG-8020's evaluator holds open at this FRE (ev_fre_close -> fre_go,
 ; basic/main.asm).
 ev_ff_fre:
                 call    ixsp_open
@@ -1441,6 +1469,7 @@ ctl_get:
 
     IF I2_RESIDENT
 ; --- PDL(n) / PAD(n): analog input devices ------------------------------
+; Evidence: docs/spec-basic-input-devices.md §9.
 ; Thin wrappers over GTPDL ($00DE) / GTPAD ($00DB), which the zerobas-tape page-0
 ; patch supplies. Placed here at the ev_f_ff tail because inserting them among
 ; the other bodies would split forward jr's. Entered with E = the range-checked
@@ -1482,6 +1511,7 @@ ev_ff_pad_coord:
     ENDIF
 
 ; =============================================================================
+; Evidence: docs/spec-basic-math-pack.md §9.
 ; ABS/SGN/INT/FIX/CINT/CSNG/CDBL: thin wrappers over the resident page-0
 ; fp_*/widen_*/round_* primitives plus the fp_trunc leaf (float-arith.asm).
 ; =============================================================================
@@ -1570,6 +1600,7 @@ ev_mc_arg:
                 ret
 
 ; --- ev_mc_arg_checked: ev_mc_arg, then test for a pending deferred error ---
+; Evidence: docs/spec-basic-malformed-call-syntax-error.md.
 ; Every evmc_* calls this and does `ret nz` at once. FPERR is nonzero iff the
 ; argument raised a deferred statement-abort: a missing '(' or ')', an empty
 ; argument (`SQR()` sets FPERR=4 in ev_f_empty yet ev_mc_arg returns normally), a
@@ -1742,6 +1773,7 @@ evmc_sub1:
 ; cint(32767.6)=32767, cint(-32768.6)=-32768). That is the strict int16
 ; conversion the operands of \, MOD, AND, OR, XOR and NOT already use, so
 ; fac_to_int_strict_reset is CINT unchanged.
+; Evidence: docs/spec-basic-float-core.md §10.3 (the strict int16 domain).
 evmc_cint:
                 call    ev_mc_arg_checked   ; deferred-error gate
                 ret     nz                  ; malformed/empty arg -> deferred syntax error
@@ -1769,6 +1801,7 @@ evmc_cdbl:
 ; is compute-only: it leaves FAC correct but sets neither FACTYP nor DE, so the
 ; evmc_dispatch tail sets FACTYP:=8 and refreshes DE via flt_to_int16. A domain
 ; error (x<0) raises "illegal function call" (A=3) at once through raise_now8.
+; Evidence: docs/spec-basic-math-pack.md §10.5; docs/spec-basic-subrom-mathpack.md §2/§3.
 evmc_sqr:
                 call    evmc_prologue
                 ret     nz
@@ -1818,6 +1851,7 @@ evmc_dispatch:
                                             ; FACTYP=8 and DE := flt_to_int16(FAC)
 
 ; --- evmc_log: LOG(x) -> natural logarithm, double ---
+; Evidence: docs/spec-basic-mathpack-slice2.md §12.6.
 ; Same shape as evmc_sqr, with the domain check widened to x>0: the sign test
 ; catches x<0 (sign first, so -0.0 errors too) and a separate arga_dig_iszero test
 ; catches +0.0, whose sign is 0. Both go to evmc_sqr_err. Dispatches to fp_log via
@@ -1837,6 +1871,7 @@ evmc_log:
 evmc_log_err    equ     evmc_sqr_err
 
 ; --- evmc_exp: EXP(x) -> e^x, double ---
+; Evidence: docs/spec-basic-mathpack-slice2.md §12.6.
 ; EXP is total, but the tenant's table reduction needs |x|<1000, so a coarse
 ; magnitude test stands in for a domain error. ARGA+FPNUM_DEXP is read as a signed
 ; byte (a canonical dexp fits -64..63, so the high byte is pure sign extension);
@@ -1857,6 +1892,7 @@ evmc_exp:
                 ; Overflow is a bug (the true answer underflows to 0). See
                 ; docs/spec-basic-mathpack-slice2.md §12.9; math-acceptance asserts
                 ; exp(-1000) is 0.
+                ; (docs/spec-basic-ngram14.md §7 confirms §12.9 at five more arguments.)
 evmc_exp_huge:
                 ld      a,(ARGA+FPNUM_SIGN)
                 or      a
@@ -1873,6 +1909,7 @@ evmc_exp_huge:
 ; after it returns. Only code 1: a pending type mismatch keeps its own timing, and
 ; first-error-wins means an earlier fault is what FPERR still holds.
 ; --- mt_back: every math tenant's way back (cpow_tail), overflow raised at once ---
+; As on the VG-8020 (which raises `10^1000`, `.5^-2000` and `10^500.5` at once).
 ; Same for `10^1000`, `.5^-2000` and `10^500.5`: the overflow is found inside the
 ; tenant (fp_pow / fp_exp) with page 1 switched out, so it stays deferred there and
 ; is raised here once the tenant has returned. Code 1 only, as fp_mul_raise.
@@ -1901,6 +1938,7 @@ evmc_exp_overflow:                          ; EXP(huge): raise at once
 fpr_raise:                                  ; A = 1 on every path here
                 jp      raise_now           ; Overflow, now (FPERR already 1: it stays)
 
+; Evidence: docs/spec-basic-mathpack-slice2.md §6/§11.5/§14.1/§14.7/§15.4 (total over all x).
 ; ATN / SIN / COS / TAN / RND have no stubs of their own: they are table-driven
 ; (evmc_total_scan). All five are total over all x and compute-only, so the one
 ; evmc_dispatch does the FACTYP:=8 and flt_to_int16 refresh for them.
@@ -1911,7 +1949,7 @@ fpr_raise:                                  ; A = 1 on every path here
 ; PROVENANCE.md): a loader stub that pokes through VARPTR sees a valid, writable
 ; 16-bit cell.
 ;
-; An unset scalar is `Illegal function call` (both references), so the scalar path
+; An unset scalar is `Illegal function call` (measured on the VG-8020 and the CF-3300), so the scalar path
 ; finds and never allocates. The array-element form is untouched: `VARPTR(A(1))`
 ; still auto-dims on read, as ev_f_arr and the references do.
 ev_f_varptr:
@@ -2008,6 +2046,7 @@ vptr_unset:
                 ; first-error-wins holds (a `VARPTR(Q)` inside an argument list that
                 ; already faulted keeps the first error).
                 ;
+                ; Evidence: docs/spec-basic-evferr.md §7.
                 ; The closing ')' is checked first: `A=VARPTR(B` with B unset is ERR 2
                 ; on both references, which resolve the scalar only once the form is
                 ; known to be well formed. The array arm differs on purpose: its
@@ -2022,6 +2061,7 @@ vptr_unset:
 
 ; --- ev_f_base: stub, assembled only when graphics is not resident ---
 ; The shipping BASE(n) is ev_f_base in basic/graphics.asm; `IF !G8_RESIDENT`
+; Evidence: docs/spec-basic-graphics-g8.md §4.1 (the table matches the reference's, measured on both).
 ; selects the stub below instead.
     IF !G8_RESIDENT
 ev_f_base:

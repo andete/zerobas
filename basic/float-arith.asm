@@ -52,7 +52,8 @@
 ; fp_sqrt page-1 sub-ROM tenant (sub/fp_sqrt.asm). While a page-1 tenant runs,
 ; main-ROM page 1 is switched out, so a `call` to a page-1 address would
 ; execute sub-ROM bytes. Page 0 is mapped for both the page-1 interpreter
-; callers (ev_rel etc.) and the tenant's page-0 float routines.
+; callers (ev_rel etc.) and the tenant's page-0 float routines. It is the transitive page-1
+; dependency the leaf audit missed (docs/spec-basic-subrom-mathpack.md §4).
 cmp16_bits:
                 ld      a,h
                 cp      d
@@ -584,7 +585,8 @@ rsp_noround:
 ; (docs/spec-basic-faczero.md). in: A = 0. Clears FAC+1..FAC+7. Clobbers HL and
 ; B; A stays 0, so every caller's following `ld a,<type>` is unaffected and DE
 ; is untouched. Lead byte 0 already means zero, but the mantissa bytes are
-; observable (MKS$/MKD$ emit them), so stale bytes must not survive.
+; observable (MKS$/MKD$ emit them), so stale bytes must not survive (both references give a
+; zero mantissa).
 fac_zero_mantissa:
                 ld      hl,FAC+1
                 ld      b,7                 ; always all 7 (single uses 4, double 8)
@@ -619,7 +621,8 @@ fzt_a0:
 ; it). Clobbers A, B, C, D, E, H, L.
 ; A zero operand returns the other one: a zero unpacks with dexp 0, and
 ; aligning to the larger dexp would shift a small operand's digits right (losing
-; low digits) and, on the same-sign path, pack it unnormalised.
+; low digits) and, on the same-sign path, pack it unnormalised; the VG-8020 returns the other
+; operand exactly.
 fp_add:
                 call    argb_dig_iszero
                 jp      z,round_and_finalize    ; x + 0 = x
@@ -1259,7 +1262,7 @@ eval_addr:
 ; value sets FPERR=1 (`INPUT#99999*99999`); check_expr_errors then surfaces that Overflow or
 ; a deferred mid-expression Division by zero (`PRINT#1+0*(1/0)`) as an abort. A string
 ; channel (`INPUT#A$`) skips the coercion and is raised as Type mismatch by
-; check_expr_errors' leading test.
+; check_expr_errors' leading test, as measured on the CF-3300.
 ; Shared by INPUT#/LINE INPUT# (files.asm) and PRINT# (print.asm). The tail jp keeps
 ; check_expr_errors' SP-clean abort: it pops the driver's resume address, which is
 ; eval_chan's caller.
@@ -1381,7 +1384,8 @@ widen_int_to:
 ;                     single (4, or 3: < 5): FAC+0, FAC+2          -> 6 B
 ;                     double (8: > 5): FAC+0, +2, +4, +6           -> 10 B
 ;
-; Each type keeps only what its readers read:
+; Each type keeps only what its readers read, so a pending `1+(` costs what the VG-8020 holds
+; per level: 8 + the operand's width (spec-basic-deepexpr-guard.md §5.3):
 ;   * an int16 lhs is its DE (FP_LHSVAL); LHS_FAC is never read when
 ;     LHS_FACTYP = 2;
 ;   * a float lhs is its FAC bytes; its DE is never read (FP_LHSVAL is read
@@ -1727,7 +1731,8 @@ combine_div_float:
 ; =============================================================================
 ; combine_pow -- ev_pw's `^` site
 ; =============================================================================
-; Always float (like combine_div_float). Every disposition/classification
+; Always float (like combine_div_float; docs/spec-basic-mathpack-slice2.md §13.4). Every
+; disposition/classification
 ; decision is made here, never in the tenant: `A` is not preserved across
 ; CALSLT, so a domain/error status byte can't ride back from fp_pow in a
 ; register; only FPERR (a RAM flag) and CF (subrom_call's "sub-ROM absent"
@@ -2062,6 +2067,7 @@ wu_rev_lp:
 ; ARGA; does not pack FAC or touch FACTYP (the expr.asm callers do that once
 ; they know which precision to preserve: INT/FIX may return single or
 ; double, unlike every other fp_* op here, which always promotes to double).
+; (docs/spec-basic-math-pack.md §9.2.)
 ; out: CF set iff at least one nonzero digit was dropped (INT's caller uses
 ; this to decide its -1 floor adjustment on a negative operand; FIX ignores
 ; it). Same dexp<=0 "-> |x|<1" classification domain_convert_core uses.

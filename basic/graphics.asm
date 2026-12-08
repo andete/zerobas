@@ -78,7 +78,8 @@ ex_preset:
                 call    parse_coord         ; BC = x, DE = y (int16, STEP resolved); HL past ')'
                 ; Work area := the point, THEN the SCREEN-2 gate: a bad coordinate
                 ; expression must raise its own error before ERR 5, and a later
-                ; colour fault must leave GRPAC on the point (spec-basic-lineerr.md §2).
+                ; colour fault must leave GRPAC on the point, as both references do
+                ; (spec-basic-lineerr.md §2).
                 call    gfx_point_gate      ; BC/DE/HL preserved
                 ; --- optional ",c" colour override ---
                 call    skip_comma
@@ -123,7 +124,7 @@ ev_f_point:
                 push    hl                  ; save the advanced cursor across the call
                 call    gfx_in_range        ; CF = 1 iff on-screen
                 jr      nc,pt_offscreen
-                ; POINT leaves GXPOS/GYPOS (BASIC-visible) and GRPAC untouched, so x / y
+                ; POINT leaves GXPOS/GYPOS (BASIC-visible) and GRPAC untouched on both references, so x / y
                 ; go to the tenant in E / D rather than through the work area. DE rides
                 ; through gfx_tenant / sr_inl0 / subrom_call / CALSLT and is reloaded
                 ; with the result below.
@@ -215,7 +216,7 @@ elg_second:
                 call    is_box_kw           ; single-comma box (",B"/",BF") ?
                 jr      z,elg_box_read
                 ; --- colour expression ---
-                call    gfx_eval_colour     ; ERR 6 if > int16, ERR 5 outside 0..15
+                call    gfx_eval_colour     ; ERR 6 if > int16, ERR 5 outside 0..15 (both references)
                 call    skip_comma
                 jr      nz,elg_draw         ; ",c" only
 elg_box_comma:
@@ -235,7 +236,7 @@ elg_box_set:
                 ld      (GFX_MODE),a
 elg_draw:
                 ; The work-area writes (GXPOS/GYPOS + GRPACX/GRPACY = p2) happen in
-                ; the tenant, which already has GFX_X2/GFX_Y2 in RAM.
+                ; the tenant, which already has GFX_X2/GFX_Y2 in RAM (docs/spec-basic-graphics-g8.md §6).
                 ld      a,3                 ; GFX_OP = 3 -> tenant LINE/box
                 jp      gfx_call_exec       ; `call gfx_call / jp exec_stmt`, PSET's tail
 ; (elg_syntax = pl_syntax: its equ is in basic/aliases-early.inc)
@@ -413,6 +414,7 @@ gfx_chk_dom:
 ; colour parses. CIRCLE does not check its colour in the resident: the tenant
 ; does, and reports through GFX_RES. Clobbers A.
 gfx_eval_colour:                            ; eval + strict int16 + 0..15 + GFX_C, the
+                ; Evidence: docs/spec-basic-graphics-g5.md §8.
                 call    eval                ; three colour sites' pair
                 call    get_int16_checked   ; DE = int16, ERR 6 -- two calls, not
                                             ; gfx_eval_int16, so the depth under eval
@@ -492,7 +494,7 @@ cp_req_coord:
                 ld      (GFX_CXC),bc
                 ld      (GFX_CYC),de
                 call    gfx_work_area       ; work area := the CENTRE, before the radius
-                                            ; is even requested
+                                            ; is even requested (both references)
                 jr      cp_store            ; gfx_work_area preserves HL
 cp_req_int:
                 call    gfx_eval_int16      ; DE=value, HL advanced (ERR 6 if > int16)
@@ -538,14 +540,15 @@ ex_paint:
                 ; --- work area := the seed, then the SCREEN-2 gate ---
                 ; Neither is first or last: `PAINT((Q$<5),21)` in SCREEN 0 is ERR 13 (the gate
                 ; does not open the routine), and `PAINT(20,21),0*(1/0)` leaves GRPAC/GXPOS on
-                ; (20,21) (the write does not wait for the last field).
+                ; (20,21) (the write does not wait for the last field), on both references;
+                ; This departs from docs/spec-basic-graphics-g5.md §6, which deferred the write.
                 ; PAINT shares the gate with its siblings, MULTICOLOUR included. The fill
                 ; stops at an already-C cell, as the references do, so the walk pitch is 4
                 ; in MC to land on the next cell (sub/graphics.asm gfx_pstep).
                 call    gfx_point_gate      ; work area + mode gate, BC/DE/HL preserved
                 ; The off-screen-seed test sits below the work-area write: `PAINT(300,100)`
                 ; leaves GRPACX/GRPACY and GXPOS/GYPOS on the raw unclipped (300,100)
-                ; before raising ERR 5, also in SCREEN 0 and through STEP (which writes the
+                ; before raising ERR 5 on both references, also in SCREEN 0 and through STEP (which writes the
                 ; resolved point). The seed test versus the mode gate is unordered: both
                 ; raise ERR 5 with the same work area.
                 call    gfx_in_range        ; CF = 1 iff 0<=x<=255 and 0<=y<=191
@@ -563,7 +566,7 @@ ex_paint:
                 jr      z,ep_parse_b        ; ",," -> C omitted; HL on the comma before B
                 ; The comma is already consumed, so end of statement here is a dangling
                 ; comma, not an omitted argument: `PAINT(50,50),` is ERR 24 (Missing
-                ; operand) and does not paint. The verb's own grammar swallows the comma,
+                ; operand) and does not paint, as the VG-8020 and the CF-3300 (docs/spec-basic-paintmiss.md). The verb's own grammar swallows the comma,
                 ; so the deferred ERR 24 of eval never sees it.
                 ; --- given C: a string operand (MSX2 tile$) -> ERR 13; else eval + range-check 0..15 ---
                 call    str_eval_one        ; CF=1 iff a string operand (HL past it)
@@ -581,7 +584,8 @@ ep_parse_b:
                 cp      ','
                 jp      z,ep_syntax         ; a 3rd comma => a 4th argument -> ERR 2
                 ; --- given B: eval, then range-check against the mode's domain ---
-                ; B is 0..255 in SCREEN 2 and 0..15 in MULTICOLOUR; outside that, ERR 5.
+                ; B is 0..255 in SCREEN 2 and 0..15 in MULTICOLOUR; outside that, ERR 5, as the
+                ; VG-8020 and the CF-3300 agree (docs/spec-basic-paintbord.md).
                 ; The check reads the full int16, not the stored byte: 256 is $0100 and
                 ; would pass a byte-only test. The domain is checked before the fill and
                 ; before any trailing 4th argument is looked at (`PAINT(10,10),9,16,` is
@@ -596,7 +600,8 @@ ep_b_dom:
                 call    gfx_chk_dom         ; A = E; ERR 5 outside the mode's domain
                 ; No trailing-token check here: a complete `PAINT(x,y),C,B` fills, then
                 ; exec_stmt's boundary guard rejects any leftover token (`,`, `,X`, `,:`) as
-                ; ERR 2, after the fill as the references do. ep_draw guards HL across the
+                ; ERR 2, after the fill as the VG-8020 and the CF-3300 do (docs/spec-basic-paint4.md).
+                ; ep_draw guards HL across the
                 ; tenant and `jp exec_stmt`s, so the cursor lands on the leftover token.
                 ; ep_parse_b's third-comma site raises ERR 2 before B is complete (no fill).
                 jr      ep_store_b          ; GFX_B := A, shared with the default arm
@@ -650,7 +655,8 @@ ex_draw:
                 ; SCREEN 0 is refused by the mode gate first). An EOL/':' peek would give 13
                 ; for a stray operator, so delegate to els_tc_common (basic/missing.asm):
                 ; it evaluates the operand numerically and check_expr_errors decides. Nothing
-                ; is pushed here, so entering the common label directly is safe.
+                ; is pushed here, so entering the common label directly is safe
+                ; (docs/spec-basic-drawop.md).
                 jp      nc,els_tc_common    ; 24 / 13, decided by eval
                 call    check_expr_errors   ; surface a deferred string error
                 push    hl                  ; guard the statement cursor
@@ -733,13 +739,14 @@ ex_sprite:
                 jr      z,spr_assign
                 call    skip_spaces
     IF TRAPS_T4
-                ; Shared decode (basic/program.asm onoff_decode), built only with TRAPS_T4;
+                ; Shared decode (basic/program.asm onoff_decode), built only with TRAPS_T4
+                ; (spec-basic-missing-class S-MC-5);
                 ; the ELSE arm decodes inline.
                 call    onoff_decode        ; A = ZTS_OFF / ZTS_ON / ZTS_STOP
                 jp      nc,gfx_syntax       ; bare SPRITE -> ERR 2
 spr_set:
                 ; No edge-shadow seed: SPRITE is a level sampled per frame (sprtrap.asm), so a
-                ; collision already present when `SPRITE ON` runs fires. `SPRITE STOP` is a
+                ; collision already present when `SPRITE ON` runs fires (docs/spec-traps-t4-sprite.md §1.3). `SPRITE STOP` is a
                 ; plain suspend: it does not latch, and a collision during the suspension
                 ; is forgotten.
                 inc     hl                  ; consume the ON/OFF/STOP sub-keyword
@@ -772,7 +779,7 @@ spr_assign:
                 call    spr_parse_index     ; GFX_SN = n; HL past ')'
                 call    skip_eq             ; skip_spaces + cp EQ_TOKEN
                 jp      nz,gfx_syntax       ; `SPRITE$(0)` with no `=` -> ERR 2
-                call    str_eval_next       ; past `=` and spaces; STRPTR -> [len][ptr]
+                call    str_eval_next       ; past `=` and spaces (both references); STRPTR -> [len][ptr]
                                             ; CF=1 iff a string
                 jp      nc,gfx_typeerr      ; SPRITE$(0)=5 -> ERR 13
                 call    check_expr_errors
@@ -902,7 +909,7 @@ pspr_pattern:
                 ; `,X`, `,:`) as ERR 2, after the placement as the references do. pspr_go
                 ; guards HL across the tenant and `jp exec_stmt`s, so the cursor lands on the
                 ; leftover token. The incomplete-argument sites in ex_put_sprite
-                ; (`PUT SPRITE 0`, `0,`) raise before the placement.
+                ; (`PUT SPRITE 0`, `0,`) raise before the placement (docs/spec-basic-sprite5.md).
 pspr_go:
                 push    hl
                 ld      a,9                 ; GFX_OP = 9 -> tenant attribute merge
