@@ -63,7 +63,7 @@ bload_tenant:
 ; --- sub-local clones of the resident helpers the body calls ----------------
 ; Copies, not evictions: each also stays resident for callers outside bload.asm.
 
-; bl_upcase: upcase A. A clone of fcb_upcase (sub/fcbname.asm), kept separate
+; bl_upcase: upcase A. A clone of basic/interp.asm's `upcase`, kept here
 ; because check_tenant_closure.py --page1 tells a sub-local routine from a
 ; switched-out main one by name (a defined label vs an imported equ), so an
 ; `equ` alias would read as a main-page-1 escape.

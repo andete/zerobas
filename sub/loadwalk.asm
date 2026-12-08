@@ -1,20 +1,16 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ; --- lw_tenant: LOAD's line walk over a program read in place (sub page 1, index 36) ----
-; The walk disk/kernel.asm's hdl_walk did, unchanged but for its exit. disk.rom (hk_dpload ->
-; hdl_direct, disk/runtime.asm) reads the file into place and answers 0 with END in
-; CLPTR; main's dpl_walk (basic/cload.asm) calls this before the commit. The walk is
-; zerobas BASIC's own bookkeeping -- a foreign BASIC never takes this LOAD -- so it lives
-; with the BASIC, and the disk ROM, the hard 16 KB budget, keeps only the disk work.
-; tok_payload is this ROM's copy (sub/casmatch.asm).
-; The walk applies the old byte stream's line rules to the file IN PLACE:
-; link deltas, the first line (and a $FFFF delta) scanned to its $00 over tok_payload.
-;   in:  CLPTR = END (disk.rom's hd_end), TXTTAB = the start, CLINK = 0 (hk_dpload's seed);
-;        END rides the stack through the walk (no RAM cell of disk.rom's is read)
+; The walk disk/kernel.asm's hdl_walk did. disk.rom (hk_dpload -> hdl_direct,
+; disk/runtime.asm) has already read the file into place and answered 0 with END in CLPTR. Reached from basic/cload.asm (dpl_walk) before the commit.
+; It is zerobas BASIC's own bookkeeping, so it lives with the BASIC and not in the disk ROM.
+; Applies the byte-stream line rules in place: link deltas, and the first line (and a $FFFF
+; delta) scanned to its $00 over tok_payload (sub/casmatch.asm).
+;   in:  CLPTR = END, TXTTAB = the start, CLINK = 0; END rides the stack through the walk
 ;   out: CLPTR where the stream's last store would have left it -- at a line's start for an
 ;        EOF inside its link or for the $0000 link, at END for any other EOF; CLINK the last
 ;        link. AF / BC / DE / HL clobbered.
-; CLEAN-ROOM: our own code, moved verbatim; the format is the published one (MSX2 TH) and the
+; CLEAN-ROOM: our own code; the format is the published one (MSX2 TH) and the
 ; loading behaviour measured black-box on the CF-3300 (basic/tokpay-body.inc's .out files). No
 ; reference ROM byte read, no disassembly.
 lw_tenant:
@@ -33,7 +29,7 @@ lw_walk:
                 ex      de,hl
                 ld      e,(hl)
                 inc     hl
-                ld      d,(hl)              ; DE = the link (read before the test:
+                ld      d,(hl)              ; DE = the link (read before the test;
                 ld      a,c                 ; past END it is never used)
                 and     $FE
                 or      b
@@ -53,9 +49,9 @@ lw_link:        ld      a,d
                 jr      nz,lw_cmp
                 ld      a,l
                 cp      3
-                jr      z,lw_scan           ; a body of $FFFF: scanned, as hdl_line's
-                jr      c,lw_eof            ; (L < 3: cp 3's carry) header + body >= 64 KB: past END
-lw_cmp:         ex      de,hl               ; (Cy = 0 on both ways in: `or a` / cp 3 with L > 3)
+                jr      z,lw_scan           ; a body of $FFFF: scanned
+                jr      c,lw_eof            ; L < 3 (cp 3 carry): header + body >= 64 KB, past END
+lw_cmp:         ex      de,hl               ; Cy = 0 on both ways in (`or a` / cp 3 with L > 3)
                 ld      h,b
                 ld      l,c
                 sbc     hl,de

@@ -16,37 +16,23 @@
 ; Entry: do_poke, HL -> the bytes after the POKE token. On success continues the
 ; statement loop (jp exec_stmt), so `poke ...:poke ...` chains on one line.
 
-ex_poke:                                    ; (was a trampoline in
-                inc     hl                  ; interp.asm) HL -> args (past the POKE token)
+ex_poke:
+                inc     hl                  ; HL -> args (past the POKE token)
 do_poke:
-                call    eval_addr           ; spec §10.3: POKE's arguments are the
+                call    eval_addr           ; address domain, wraps (spec §10.3)
                 push    de                  ; save address
-                call    req_comma           ; comma required, consumed; none -> ERR 2
-                                            ; (C5-lite, space plan B-12: this was the
-                                            ; open-coded `skip_comma / jp nz,poke_err
-                                            ; / inc hl`, and poke_err = ex_let_err is
-                                            ; the same Syntax error -- raise_error
+                call    req_comma           ; comma required, consumed; none -> ERR 2 (raise_error
                                             ; resets SP, so the pushed address is moot)
                 call    eval_byte_checked   ; DE = value 0..255, HL = cursor
-                                            ; the VALUE is a BYTE, not an
-                                            ; address. `eval_addr` applies the ADDRESS
-                                            ; domain -- which WRAPS by design -- so
-                                            ; `,256` wrote 0 and `,-1` wrote 255 with no
-                                            ; error, where both references raise ERR 5
-                                            ; and write nothing. `eval_byte_checked` is
-                                            ; the same 3 bytes and already existed.
-                                            ; ORDER PRESERVED, AND MEASURED:
-                                            ; its int16 stage runs check_fperr_only on
-                                            ; the STICKY FPERR first, so `POKE 99999,256`
-                                            ; stays ERR 6 (overflow beats domain) --
-                                            ; the row nobody had, because every existing
-                                            ; row pairs a bad address with a legal value.
+                                            ; The value is a byte, not an address: the wrapping
+                                            ; address domain would let `,256` write 0 and `,-1`
+                                            ; write 255, where both references raise ERR 5 and
+                                            ; write nothing. Its int16 stage checks the sticky
+                                            ; FPERR first, so `POKE 99999,256` stays ERR 6
+                                            ; (measured: overflow beats domain).
                 pop     bc                  ; BC = address
-                                            ; (no check_fperr_only: eval_byte_checked's own
-                                            ; check_expr_errors already raised any fault the
-                                            ; address left pending)
+                                            ; (no check_fperr_only: eval_byte_checked already
+                                            ; raised any fault the address left pending)
                 ld      a,e                 ; low byte of value
                 ld      (bc),a              ; the POKE
                 jp      exec_stmt           ; HL = cursor; run the next statement
-; (poke_err -- the alias of ex_let_err -- is gone: space plan B-12 routed
-; its one user through req_comma, and make dead-alias-check caught the orphan.)

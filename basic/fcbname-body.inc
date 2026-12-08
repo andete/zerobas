@@ -10,9 +10,8 @@
 ; stores the source pointer to BN_PTR, subrom_calls the tenant, and reloads BN_PTR /
 ; converts BN_STAT back to CF.
 ;
-; The one external callee is `fcb_upcase`. Resident it is a zero-byte EQU onto
-; basic/interp.asm's `upcase`; in the page-1 tenant (main page 1 switched out, the sub's
-; own `upcase` clone in the unmapped page-0 island) it is a co-located page-1 clone label.
+; The body calls nothing outside itself: the name keeps its typed case and disk.rom
+; upper-cases where it meets the disk.
 ;
 ; CLEAN-ROOM: original code, extracted verbatim from our own basic/bload.asm.
 ; Rules quarantined in basic/PROVENANCE.md §disk-BLOAD scratch FCB. No
