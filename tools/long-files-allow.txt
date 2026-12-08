@@ -5,7 +5,7 @@
 basic/sysvars.inc  max=3512
 sub/graphics.asm  max=3943
 probes/basic/basic_probe_lnblank.py  max=3921
-basic/program.asm  max=3661
+basic/program.asm  max=2835
 sub/strheap.asm  max=3055
 basic/expr.asm  max=2938
 basic/files.asm  max=2543

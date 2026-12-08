@@ -34,6 +34,9 @@
         Four Sonnet drafters by range, reviewed here; three stale claims rewritten to match the code (DRAW now
         reaches gfx_clamp_coords, the sprite bytes come through GFX_SDESC, a CIRCLE register range). Next by size:
         basic/program.asm, sub/strheap.asm, basic/expr.asm.
+      📝 basic/program.asm (2026-12-08): 3,661 -> 2,835 lines, comment-only 2,009 -> 1,189; every ROM byte-identical,
+        `make unit-test` green. The `; main's NAME` alias note is read only in the resident-ABI file
+        (tools/check_dead_code.py), so "main's" in prose elsewhere is ordinary text. Next: sub/strheap.asm, basic/expr.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
