@@ -256,3 +256,12 @@
       ✅ Source files (tools/, probes/, tests/, Makefile): 398 `[[slug]]` links to private notes are gone -- a link
         tacked onto a finished statement dropped, one that was part of a sentence turned into words. No code
         changed (an AST compare); five probe message strings lost a trailing pointer.
+      📝 tools/, largest six (tier_table, ram_map, run_gates, kwforms, gen_resident_abi, check_dead_code): comment and
+        docstring text cut by about a third; code and every non-docstring string unchanged (an AST compare,
+        /tmp checker pycmp.py), selftests and generated docs unchanged. Three stale comments now match the code
+        (tier_table's T2/T4/T6 sources; check_dead_code's bare § now name docs/spec-deadcode-gate.md; ram_map no
+        longer names the retired CAL_BUF cells).
+        Residual (code, not comment): tools/ram_map.py prints "the cassette buffers sit inside both of main's disk
+        buffers" into docs/ram-map.md; the cassette load uses the channel's own buffer (CAS_BUFP). Check whether
+        any cassette cell still overlaps a disk buffer before rewording the generated sentence.
+        Next: the remaining tools by emoji/ID lines, then probes/lib and tests/ (read with every probe run).

@@ -1,42 +1,37 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""D-KWTIER1 — how many FORMS a keyword must be shown to handle, per keyword.
+r"""How many forms a keyword must be shown to handle, per keyword.
 
-🎚️ JOOST'S RULE (2026-09-14): a keyword reaches TIER 1 when it is knife-proven
-CONNECTED, has rows covering N distinct FORMS, and carries no open TIER item --
-"N should depend on the complexity of each individual keyword".
+A keyword reaches tier 1 when it is knife-proven connected, has rows covering N
+distinct forms, and carries no open tier item. N depends on the complexity of
+each keyword.
 
-🔴 N IS AUTHORED HERE AND NOT DERIVED FROM OUR OWN HANDLER, AND THAT IS THE WHOLE
-POINT. The tempting mechanical route -- count the optional-argument branches in
-`basic/*.asm` -- is CIRCULAR: a keyword we implemented too simply would get a
-lower bar and pass more easily, so the test would be graded against the thing
-under test. The bar comes from the REFERENCE's syntax. Where the tree has no
-grammar table (247 spec docs, all organised by slice, none per keyword), the form
-list is written out by hand WITH ITS REASON and is reviewable as data.
+N is authored here, not derived from our own handler. Counting the
+optional-argument branches in `basic/*.asm` is circular: a keyword implemented
+too simply would get a lower bar and pass more easily, so the test would be
+graded against the thing under test. The bar comes from the reference's syntax.
+Where the tree has no grammar table, the form list is written out by hand with
+its reason and is reviewable as data.
 
-🎯 A FORM IS A DISTINCT BEHAVIOUR THE VERB MUST GET RIGHT, not a distinct input.
-`PSET(1,1),15` and `PSET(2,2),7` are ONE form sampled twice -- which is exactly
-what the sweep held before this file existed, and why the tier table counts
-DISTINCT `FORM:` tags rather than rows.
+A form is a distinct behaviour the verb must get right, not a distinct input.
+`PSET(1,1),15` and `PSET(2,2),7` are one form sampled twice, which is why the
+tier table counts distinct `FORM:` tags rather than rows.
 
-⚠️ ABSENCE FROM THIS TABLE IS NOT N=0. A keyword with no entry has no authored
-bar yet, and `tier_table` must treat it as UNRATED rather than as satisfied --
-the `kwcover` lesson: an instrument that reports a plausible answer from a missing
-input is worse than one that refuses.
+Absence from this table is not N=0. A keyword with no entry has no authored bar,
+and `tier_table` must treat it as unrated, not satisfied: an instrument that
+reports a plausible answer from a missing input is worse than one that refuses.
 """
 from __future__ import annotations
 
-# 🎚️ COMPOSITE STATEMENTS (Joost, 2026-09-14: "one could consider the ON + second
-# keyword one composite keyword requiring its own tests"). `ON KEY GOSUB` and
-# `ON n GOTO` share nothing but a token; `LINE INPUT` and `LINE (x,y)-(x,y)` are
-# entirely different statements. Tiering the FIRST keyword of a statement would let
-# a graphics row vouch for console input, and it is what let `ON` reach TIER 1 on
-# three rows that spoke for three of its EIGHT composites.
-# 🔴 MOST SPECIFIC FIRST, AND THE ORDER IS LOAD-BEARING: `ON ERROR GOTO` must win
-# over `ON GOTO`, and `ON GOTO` must never match an `ON ERROR GOTO` body. Each
-# pattern is the set of keywords that must ALL appear; longer sets are tried first.
-# ⚠️ GROUNDED IN WHAT THIS TREE SHIPS, not in the MSX manual: every one below has a
+# Composite statements. `ON KEY GOSUB` and `ON n GOTO` share nothing but a token;
+# `LINE INPUT` and `LINE (x,y)-(x,y)` are entirely different statements. Tiering
+# the first keyword of a statement would let a graphics row vouch for console
+# input.
+# Most specific first; the order is load-bearing: `ON ERROR GOTO` must win over
+# `ON GOTO`, and `ON GOTO` must never match an `ON ERROR GOTO` body. Each pattern
+# is the set of keywords that must all appear; longer sets are tried first.
+# Grounded in what this tree ships, not in the MSX manual: every one below has a
 # handler here (the ON-traps are ex_on_key / ex_on_interval / ex_on_strig /
 # eos_common, basic/str-engine.asm `req_comma`).
 COMPOSITES: tuple[tuple[frozenset[str], str], ...] = tuple(
@@ -71,93 +66,78 @@ def composite_name(words) -> str | None:
     return None
 
 
-# 🎚️ STATEMENTS NO DERIVATION CAN REACH (D-KWSUBJECT, 2026-09-14). Joost: "bare
-# print and print # and print using have a different function" -- so the channel
-# forms are separate subjects, and a row must be able to SAY so.
-# 🔴 `composite_name` ABOVE CANNOT PRODUCE THESE, BY CONSTRUCTION: it matches sets
-# of KEYWORDS, and what separates `PRINT #1,A` from `PRINT A` is the `#`, which is
-# punctuation -- the crunch bodies are keyword-identical. The same holds for
-# `INPUT #` vs `INPUT` and `GET #` vs a bare GET. They are listed here so that
+# Statements no derivation can reach. The channel forms are separate subjects from
+# bare PRINT, INPUT and GET, and a row must be able to say so.
+# `composite_name` cannot produce these: it matches sets of keywords, and what
+# separates `PRINT #1,A` from `PRINT A` is the `#`, which is punctuation, so the
+# crunch bodies are keyword-identical. They are listed here so that
 # `tier_table.known_subject` accepts them from a `SUBJECT:` tag, and so that a
-# TYPO in such a tag is refused rather than silently creating a bucket nothing
-# counts. A name here is a scoreable subject; it is NOT a claim that a bar has
-# been authored for it (that is `FORMS`, and absence there is UNRATED).
+# typo in such a tag is refused rather than creating a bucket nothing counts. A
+# name here is a scoreable subject, not a claim that a bar has been authored for
+# it (that is `FORMS`, and absence there is unrated).
 UNDERIVABLE: tuple[str, ...] = (
     "PRINT #",
     "INPUT #",
     "GET #",
     "PUT #",
-    # 🔴 `INPUT$` IS NOT A KEYWORD IN THE TOKEN TABLE AND MUST STILL BE A SUBJECT.
-    # basic/kwtable.inc says it outright: for MKI$ "the '$' is PART of the keyword,
-    # UNLIKE INPUT$" -- MSX tokenises `INPUT` and the `$` separately, so the table
-    # rightly holds only INPUT. But `INPUT$(n)` is a FUNCTION with its own
-    # evaluator (str_inputd, basic/strvar.asm) and nothing to do with the INPUT
-    # statement, so a reading of it scored for INPUT would be attributing a
-    # function's gap to a statement. Without this entry it scored for NOBODY.
+    # `INPUT$` is not a keyword in the token table and must still be a subject.
+    # basic/kwtable.inc says the '$' is part of the keyword for MKI$, unlike
+    # INPUT$: MSX tokenises `INPUT` and the `$` separately, so the table holds only
+    # INPUT. But `INPUT$(n)` is a function with its own evaluator (str_inputd,
+    # basic/strvar.asm), so scoring it for INPUT would attribute a function's gap to
+    # a statement. Without this entry it scored for nobody.
     "INPUT$",
 )
 
 
-# 🔴 KEYWORDS WITH NO BARE STATEMENT FORM AT ALL. Splitting composites out made
-# five keywords read "no known gap, no row" -- which for these five is not a gap
-# but the TRUTH ABOUT THE LANGUAGE: MSX1 has no bare `ON`, `DEF`, `GET`, `PUT` or
-# `USING` statement. Every one of them exists only inside a composite, so a row of
-# their own is not something that could ever be written.
-# 🎯 `INPUT` IS DELIBERATELY NOT HERE, and that is the whole value of the list:
-# `INPUT` lost its rows to `INPUT #` too, but bare console `INPUT "x";A$` is a real
-# statement this tree implements and has NEVER had a row. Without this distinction
-# both read identically and a genuine hole hides behind four false ones.
-# 🎚️ SYNTAX PARTICLES (Joost, 2026-09-14: *"Drop them and mark them"*). These
-# appear ONLY as syntax INSIDE another statement and have no behaviour of their
-# own: there is no `THEN` statement, only `IF ... THEN`. They belong in the TOKEN
-# denominator (the reference tokenises them, so we must too) and NOT in the
-# STATEMENT one, where they were inflating the count with things a user cannot
-# write.
-# ⚠️ THE OPERATORS ARE DELIBERATELY NOT HERE. `AND OR NOT XOR EQV IMP MOD` are
-# also never statements, but unlike a particle each has BEHAVIOUR OF ITS OWN worth
-# tiering -- `A AND B` has a truth table to get right, `THEN` has nothing to get
-# right. They stay in the statement set, marked as operators.
-# 🔴 `AS` IS NOT IN THE TABLE. It is part of `OPEN ... AS #n` and `FIELD ... AS`
-# but this tree's kwtable.inc does not tokenise it separately -- measured, not
-# assumed, and the reason this list is five and not six.
+# Keywords with no bare statement form at all. MSX1 has no bare `ON`, `DEF`,
+# `GET`, `PUT` or `USING` statement: each exists only inside a composite, so a row
+# of its own could never be written.
+# `INPUT` is deliberately not here: its rows went to `INPUT #`, but bare console
+# `INPUT "x";A$` is a real statement this tree implements and has no row. The
+# distinction keeps a genuine hole from hiding behind the false ones.
+# Syntax particles appear only inside another statement and have no behaviour of
+# their own: there is no `THEN` statement, only `IF ... THEN`. They belong in the
+# token denominator (the reference tokenises them, so we must too), not in the
+# statement one.
+# The operators are deliberately not here. `AND OR NOT XOR EQV IMP MOD` are also
+# never statements, but each has behaviour of its own worth tiering (`A AND B` has
+# a truth table to get right), so they stay in the statement set, marked as
+# operators.
+# `AS` is not in the table: it is part of `OPEN ... AS #n` and `FIELD ... AS`, but
+# this tree's kwtable.inc does not tokenise it separately (measured).
 PARTICLES: frozenset[str] = frozenset(("THEN", "ELSE", "TO", "STEP", "OFF"))
 
-# 🎚️ OPERATORS -- kept in the statement denominator, marked so the table does not
-# call them statements. See PARTICLES above for why the two classes are split.
+# Operators: kept in the statement denominator, marked so the table does not call
+# them statements.
 OPERATORS: frozenset[str] = frozenset(
     ("AND", "OR", "NOT", "XOR", "EQV", "IMP", "MOD"))
 
-# 🎚️ REFUSE-ON-SIGHT WORDS (Joost, 2026-09-14: *"Drop them and mark them"*, the
-# same ruling he gave the particles). `SET`, `IPL` and `CMD` answer **ERR 5 on BOTH
-# REFERENCES** -- they are tokenised, and then the handler refuses. They therefore
-# have NO HAPPY PATH ON THIS MACHINE AT ALL, and a TIER 1 bar reading "refuses
-# correctly" would be a TIER 5 reading wearing a TIER 1 label.
-# 🎯 So they are counted as TOKENS -- the reference tokenises them, so we must --
-# and marked in the table under their own class, rather than sitting in the
-# STATEMENT denominator as three things that can never be awarded.
-# ⚠️ MEASURED, NOT ASSUMED: each row's note records the reading. `set` is
-# "ERR 5 on every machine with a disk ROM and on the diskless VG-8020 too"
-# (D-DONOTHING3), `ipl` is "Illegal function call on the CF-3300 as well as on
-# zerobas", `cmd` is "the third refuse-on-sight word; ERR 5 on both references".
-# ⚠️ `ATTR$` JOINED 2026-09-14 (D-KWSIX). `sysvars.inc` says it outright:
-# `ATTR_TOKEN equ $E9 ; ATTR$ — tokenised, then ERR 5 (no function)`, and the
-# row's own note agrees: *"bare ATTR$ raises Illegal function call -- so the word
-# IS a token here"*. Tokenised and refused is the same shape as SET/IPL/CMD.
-# ⚠️ `CALL` JOINED 2026-09-17 (D-AKCM, scratchpad/akcm_probe.py). `CALL FOO`,
-# the `_FOO` shorthand and a bare `CALL` are **ERR 2 on BOTH references** and
-# here. `CALL <name>` is a real MSX statement -- it dispatches to an EXTENSION
-# ROM -- and on a bare MSX1 there is none to dispatch to, so the word has no
-# happy path on this machine. Same conclusion as SET/IPL/CMD, by a different
-# error: those are tokenised and refused with ERR 5, this one has nothing to
-# call. 🔴 ITS ONLY ROW (`callkw`) AGREES ON THAT ERROR, which is precisely what
-# this tree does not award on.
+# Refuse-on-sight words. `SET`, `IPL` and `CMD` answer ERR 5 on both references:
+# they are tokenised and then the handler refuses, so they have no happy path on
+# this machine. A tier 1 bar reading "refuses correctly" would be a tier 5 reading
+# wearing a tier 1 label, so they are counted as tokens and marked under their own
+# class rather than sitting in the statement denominator as things that can never
+# be awarded.
+# Measured: each row's note records the reading. `set` is "ERR 5 on every machine
+# with a disk ROM and on the diskless VG-8020 too", `ipl` is "Illegal function
+# call on the CF-3300 as well as on zerobas", `cmd` is "the third refuse-on-sight
+# word; ERR 5 on both references".
+# `ATTR$`: `sysvars.inc` has `ATTR_TOKEN equ $E9 ; ATTR$ — tokenised, then ERR 5
+# (no function)`, and the row's note agrees: "bare ATTR$ raises Illegal function
+# call -- so the word IS a token here". Same shape as SET/IPL/CMD.
+# `CALL` (scratchpad/akcm_probe.py): `CALL FOO`, the `_FOO` shorthand and a bare
+# `CALL` are ERR 2 on both references and here. `CALL <name>` dispatches to an
+# extension ROM and a bare MSX1 has none, so the word has no happy path. Same
+# conclusion as SET/IPL/CMD by a different error: those are refused with ERR 5,
+# this one has nothing to call. Its only row (`callkw`) agrees on that error,
+# which is precisely what this tree does not award on.
 REFUSE_ONLY: frozenset[str] = frozenset(("SET", "IPL", "CMD", "ATTR$", "CALL"))
 
-# ⚠️ `MAX` JOINED 2026-09-14 (D-KWSIX): `MAX_TOKEN equ $CD ; MAX — 1st half of
-# MAXFILES (statement: MAX FILES = n)`, and kwtable holds `MAX` and `FILES` as
-# SEPARATE one-byte words. There is no bare `MAX` statement -- the row's note says
-# *"bare MAX is a Syntax error on a real machine"* -- so it is `ON`'s shape exactly,
-# and `MAX FILES` is the composite.
+# `MAX`: `MAX_TOKEN equ $CD ; MAX — 1st half of MAXFILES (statement: MAX FILES =
+# n)`, and kwtable holds `MAX` and `FILES` as separate one-byte words. There is no
+# bare `MAX` statement (the row's note says "bare MAX is a Syntax error on a real
+# machine"), so it has `ON`'s shape, and `MAX FILES` is the composite.
 NO_BARE_FORM: frozenset[str] = frozenset(
     ("DEF", "GET", "ON", "PUT", "USING", "MAX"))
 
@@ -167,24 +147,19 @@ def subject_names() -> set[str]:
     return {name for _, name in COMPOSITES} | set(UNDERIVABLE)
 
 
-# 🎚️ COMPOSITE AND CHANNEL STATEMENTS ARE FIRST-CLASS (Joost, 2026-09-14: of the
-# tier doc's "deliberately not in the 159-keyword denominator" -- *"why not? They
-# should have the same TIER and tests"*). Their bars are authored here beside the
-# keywords', from the same source: the REFERENCE's syntax.
+# Composite and channel statements are first-class: their bars are authored here
+# beside the keywords', from the same source, the reference's syntax.
 
 # keyword -> (forms, why this is the set)
 FORMS: dict[str, tuple[tuple[str, ...], str]] = {
-    # 🎚️ THE REFUSE-ON-SIGHT WORDS, BARRED HERE BY JOOST'S 2026-09-17 REFINEMENT:
-    # *"works correctly in the happy path, unless there is no happy path in which
-    # case it works correctly in the normal failing path"*. Each of these HAS a
-    # normal path -- it is the refusal -- so each can reach TIER 1 by matching the
-    # reference's error, and each is back in the STATEMENT denominator.
-    # 🔴 N = 1 FOR ALL FIVE, AND THAT IS THE POINT, NOT LAZINESS. A form is a
-    # distinct BEHAVIOUR, not a distinct input, and these words have exactly one
-    # behaviour on this machine. More spellings would all read THE SAME ERROR --
-    # `SET PASSWORD` and `SET SCREEN` are one refusal sampled twice -- and awarding
-    # on a second row that agrees for the same reason is the thing this tree does
-    # not do.
+    # The refuse-on-sight words: where there is no happy path, correct means
+    # matching the reference's normal failing path. Each has a normal path, the
+    # refusal, so each can reach tier 1 by matching the reference's error.
+    # N = 1 for all five: a form is a distinct behaviour, not a distinct input, and
+    # these words have exactly one behaviour on this machine. More spellings would
+    # all read the same error (`SET PASSWORD` and `SET SCREEN` are one refusal
+    # sampled twice), and awarding on a second row that agrees for the same reason
+    # is what this tree does not do.
     "SET": (
         ("refuse",),
         "`SET <anything>` is Illegal function call on BOTH references and here "
@@ -203,19 +178,17 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "`CMD\"X\"` is Illegal function call on both references and here. One "
         "behaviour; see SET above.",
     ),
-    # 🔴 `ATTR$` AND `CALL` CANNOT REACH TIER 1, AND NOT FOR WANT OF A ROW.
-    # Measured 2026-09-17: neither is a knife target -- `ATTR$` is absent from the
-    # 49 FUNCTION targets and `CALL`'s statement target resolves to a BLIND row --
-    # because THERE IS NO HANDLER TO CUT. `SET`/`IPL`/`CMD` have handlers that
-    # actively refuse with ERR 5, which an absent word cannot imitate (it parses
-    # the word as a variable and gives ERR 2), so a cut moves their reading and
-    # the knife proves them CONNECTED. `ATTR$` and `CALL` refuse BY BEING ABSENT:
-    # `CALL FOO` is ERR 2 whether the word is dispatched or merely misparsed, so
-    # no row can tell a present handler from a missing one.
-    # 🎯 THE CRUNCH LAYER STILL PROVES THE TOKEN EXISTS -- that is a different
-    # claim, and the one worth having. What is unprovable is that anything is
-    # REACHED. This is the honest shape of "agreeing on an absence both sides
-    # produce", and the table says `not knife-proven CONNECTED` rather than
+    # `ATTR$` and `CALL` cannot reach tier 1, and not for want of a row (measured):
+    # neither is a knife target (`ATTR$` is absent from the 49 FUNCTION targets and
+    # `CALL`'s statement target resolves to a blind row), because there is no
+    # handler to cut. `SET`/`IPL`/`CMD` have handlers that actively refuse with
+    # ERR 5, which an absent word cannot imitate (it parses the word as a variable
+    # and gives ERR 2), so a cut moves their reading and the knife proves them
+    # connected. `ATTR$` and `CALL` refuse by being absent: `CALL FOO` is ERR 2
+    # whether the word is dispatched or merely misparsed, so no row can tell a
+    # present handler from a missing one.
+    # The crunch layer still proves the token exists; what is unprovable is that
+    # anything is reached. The table says `not knife-proven CONNECTED` rather than
     # pretending otherwise.
     "ATTR$": (
         ("refuse",),
@@ -233,11 +206,10 @@ FORMS: dict[str, tuple[tuple[str, ...], str]] = {
         "not a second form.",
     ),
 
-    # 🟢 D-KWEDIT (2026-09-16). These two were filed as UNRATEABLE, and the reason
-    # was the MODE they had been measured in, not the verbs: run from inside a
-    # program `DELETE` stops the run and `RENUM` breaks the execution pointer. They
-    # are DIRECT-MODE EDITOR COMMANDS, and the bar below is what the REFERENCE
-    # accepts at the prompt -- measured row by row, not read off our handler.
+    # `DELETE` and `RENUM` are direct-mode editor commands: run from inside a
+    # program `DELETE` stops the run and `RENUM` breaks the execution pointer. The
+    # bar below is what the reference accepts at the prompt, measured row by row,
+    # not read off our handler.
     "DELETE": (
         ("delete-line", "delete-range", "delete-to-line"),
         "`DELETE <line>` / `DELETE <from>-<to>` / `DELETE -<to>` -- three SELECTIONS, "

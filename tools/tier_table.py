@@ -1,31 +1,29 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-r"""tier_table — the priority-tier table, compactly, whenever Joost asks.
+r"""tier_table — the priority-tier table, compactly.
 
     make tiers                 summary + every keyword-tier item, one line each
     make tiers ARGS=--keywords per keyword: the worst OPEN tier that names it
     make tiers ARGS=--all      every open item incl. APPARATUS / BUDGET / OTHER
     python3 tools/tier_table.py --selftest
 
-WHAT IT READS. The roadmap's § "Open — standing residuals" -- one file per item
-since 2026-11-23 (todo/open/<id>.md, stubbed in TODO.md), read as the rebuilt
-single text `todo_items.full_text()`: every open item carries
-a `🎚️ TIER n — …` (or class) line (Joost's five tiers, 2026-09-10 — the legend
-at the top of that section is the rule; this prints it, it does not define it).
-The keyword denominator is `basic/kwtable.inc`, the SAME table the tokeniser
-walks, so a keyword cannot be missing from this report and present on the
-machine.
+What it reads: the roadmap's "Open — standing residuals" section, one file per
+item (todo/open/<id>.md, stubbed in TODO.md), read as the rebuilt single text
+`todo_items.full_text()`. Every open item carries a tier line (`TIER n — …` or a
+class); the legend at the top of that section is the rule, and this tool prints
+it without defining it. The keyword denominator is `basic/kwtable.inc`, the
+same table the tokeniser walks, so a keyword cannot be missing from this report
+and present on the machine.
 
-⚠️ WHAT THE `--keywords` VIEW IS AND IS NOT. It maps each keyword to the OPEN
-items whose text names it in a backticked token (`LOF(1)`, `PUT#1,255`,
-`DEF FN`). A keyword with no open item is reported as **"no open gap"**, which
-is NOT "verified": the parked per-keyword-table block measured that "is this
-keyword typed somewhere" is ~100 % and means nothing, and the column that
-would mean something — is the keyword's behaviour differentially SCORED — needs
-the `subject:` tag per gate row that step (c) will add. Until then this view
-says where the KNOWN gaps are, tier by tier, and says so in its own footer
-rather than letting a blank read as a pass.
+What the `--keywords` view is and is not: it maps each keyword to the open items
+whose text names it in a backticked token (`LOF(1)`, `PUT#1,255`, `DEF FN`). A
+keyword with no open item is reported as "no open gap", which is not
+"verified": "is this keyword typed somewhere" is ~100 % and means nothing, and
+the column that would mean something (is the keyword's behaviour differentially
+scored) needs the `subject:` tag per gate row. Until then this view says where
+the known gaps are, tier by tier, and says so in its footer rather than letting
+a blank read as a pass.
 
 Backticked tokens only, on purpose: `AND`, `OR`, `IF`, `ON`, `TO`, `KEY` are
 English words in prose, and the prose is the bulk of every block.
@@ -48,7 +46,7 @@ _LOCS = None
 
 def where(line):
     """a line of todo_items.full_text() -> "todo/open/<id>.md:<n>" (or "TODO.md:<n>" for
-    skeleton prose): the file a human opens, now that the line number is no file's."""
+    skeleton prose): the file a human opens."""
     global _LOCS
     if _LOCS is None:
         _LOCS, n = {}, 0
@@ -67,33 +65,26 @@ def where(line):
     return "%s:%d" % _LOCS.get(line, ("TODO.md", line))
 KWTABLE = os.path.join(ROOT, "basic", "kwtable.inc")
 
-# \U0001f3d7\ufe0f RULED BY JOOST 2026-09-22: a RAM-FIDELITY rung is inserted as TIER 5
-# and the old "every error situation" bar moves to TIER 6. The ladder is a
-# priority order as well as a quality one, and he placed RAM fidelity ABOVE
-# exhaustive error handling deliberately.
-# 🏗️ SWAPPED BY JOOST 2026-09-24 (D-TIERSWAP): RAM usage is TIER 4 and on-par
-# speed is TIER 5. The speed rung records a ratio with no bar, so it cannot
-# close -- and under "lowest tier first" an unclosable tier would starve RAM.
+# The ladder is a priority order as well as a quality one: RAM fidelity (tier 4)
+# sits above on-par speed (tier 5), which records a ratio with no bar and so
+# cannot close; under "lowest tier first" an unclosable tier would starve RAM.
+# Exhaustive error handling is tier 6.
 TIERS = ["TIER 1", "TIER 2", "TIER 3", "TIER 4", "TIER 5", "TIER 6"]
 CLASSES = ["APPARATUS", "BUDGET", "STANDING", "OTHER"]
-# \U0001f534 THE RANGE IS [1-6] SINCE 2026-09-22, AND THE BLANKET RENUMBER THAT
-# INTRODUCED TIER 6 TRIPPED OVER IT: moving 13 markers from 5 to 6 left ten
-# items parsing as UNTAGGED, because this regex still ended at 5. The tier
-# NAMES were updated and the tier GRAMMAR was not -- two places, one change.
+# The tier range is [1-6]. The names and this grammar are two places: a renumber
+# that updates only the names leaves items parsing as untagged.
 TAG = re.compile(r"^[ \t]*🎚️\s*(TIER [1-6](?: \(latent\))?|APPARATUS|BUDGET|STANDING|OTHER)\s*—\s*(.*)$")
-# 🔴 ONE DENOMINATOR: the marker is whatever `make todo-marker-check` says it is.
-# A loose `^\s*🙋 ` regex here read a prose line beginning with 🙋 as the
-# item's marker and disagreed with the gate on two items in its first run.
+# One denominator: the marker is whatever `make todo-marker-check` says it is; a
+# loose regex here disagreed with the gate.
 import importlib.util as _ilu
 _spec = _ilu.spec_from_file_location("check_todo_markers",
                                      os.path.join(ROOT, "tools", "check_todo_markers.py"))
 _ctm = _ilu.module_from_spec(_spec)
 _spec.loader.exec_module(_ctm)
 GATE_MARKER = _ctm.MARKER            # {emoji: compiled regex}, the gate's own
-# The Markdown table names each item by its CONTENT-DERIVED id (a digest of the
-# headline, tools/todo_inventory.py -- the id the citation gate trusts), not its
-# line: a line number moved with every TODO.md edit, so the generated sheet went
-# stale on nearly every commit (Joost, 2026-10-29: "maybe use todo ids instead?").
+# The Markdown table names each item by its content-derived id (a digest of the
+# headline, tools/todo_inventory.py, the id the citation gate trusts), not its
+# line: a line number moves with every TODO.md edit and made the sheet stale.
 _spec = _ilu.spec_from_file_location("todo_inventory",
                                      os.path.join(ROOT, "tools", "todo_inventory.py"))
 _inv = _ilu.module_from_spec(_spec)
@@ -103,18 +94,11 @@ _spec.loader.exec_module(_inv)
 _IDS = {}   # full_text() line -> T-id, filled by items() for the text it last parsed
 BOX = re.compile(r"^- \[ \] ")
 HEAD_END = re.compile(r"^(#{2,3} )|^- \[")
-# 🔴 A 🎚️ LINE THAT DOES NOT PARSE IS WORSE THAN A MISSING ONE, because the
-# item then inherits whatever tag its block swallows NEXT. Measured 2026-09-17:
-# `🎚️ TIER 1 funding —` (the word between the tier and the dash) parsed as
-# nothing, and since its item was the only top-level `- [ ]` in a ~1900-line
-# stretch, its block reached a 🎚️ line 1379 lines away and printed THAT text
-# against THIS line number. The TIER 1 count was 3 before and 3 after, so no
-# number moved. LOOKALIKE exists to make that loud.
-# ⚠️ NARROW ON PURPOSE, AND THE FIRST CUT WAS NOT. `🎚️` is also a decorative
-# prefix in this file's prose ("🎚️ **PRIORITY TIERS (Joost...**"), so
-# "any line starting with 🎚️" fired on 14 items that are perfectly fine.
-# What is actually suspicious is a line that BEGINS like a tag -- the emoji
-# then a tier or class WORD -- and then fails to finish like one.
+# A tier line that does not parse is worse than a missing one: the item inherits
+# the tag of whatever block it swallows next, and no count moves. LOOKALIKE makes
+# that loud. It is narrow on purpose: the emoji is also a decorative prefix in
+# prose, so it matches only a line that begins like a tag (the emoji, then a
+# tier or class word) and fails to finish like one.
 LOOKALIKE = re.compile(r"^[ \t]*🎚️\s*(TIER [1-6]|APPARATUS|BUDGET|STANDING"
                        r"|OTHER)\b")
 KWENT = re.compile(r'^\s*db\s+\d+,"([A-Z][A-Z$#]*)"')
@@ -122,16 +106,13 @@ TICK = re.compile(r"`([^`\n]{1,40})`")
 WORD = re.compile(r"[A-Z][A-Z]*\$?")   # a trailing $ is part of STR$/MID$; a # never is (`PUT#1` names PUT)
 
 
-# 🔴 THE DENOMINATOR MUST BE THE REFERENCE'S KEYWORD SET, NOT ZEROBAS'S OWN.
+# The denominator must be the reference's keyword set, not zerobas's own.
 # kwtable.inc is the table the tokeniser walks, so a keyword zerobas does not
-# tokenise is ABSENT from it by construction -- and those are exactly the TIER 1
-# "missing keyword" rows this table exists to show. The first cut used kwtable
-# alone and `COPY` / `LOC` / `DSKI$` / `DSKO$` could not appear at all. No
-# machine-readable reference word list exists in the tree (kwsweep's SWEEP is a
-# probe-row list keyed by lowercase row names, and the coverage doc is prose),
-# so the missing set is listed HERE and the selftest fails the day one of them
-# shows up in kwtable -- the list self-corrects instead of rotting.
-KNOWN_MISSING = []     # the eight all landed by 2026-09-11 (D-LOC, D-DSKIO, D-COPY); S12 said so     # TODO.md, "EIGHT KEYWORDS THE REFERENCE TOKENISES"
+# tokenise is absent from it by construction, and those are exactly the tier 1
+# "missing keyword" rows this table exists to show. No machine-readable
+# reference word list exists in the tree, so the missing set is listed here and
+# the selftest fails the day one of them shows up in kwtable.
+KNOWN_MISSING = []     # selftest S12; TODO.md, "EIGHT KEYWORDS THE REFERENCE TOKENISES"
 
 
 def kwtable_keywords(path=KWTABLE):
@@ -167,10 +148,8 @@ def items(text):
         for n, l in enumerate(blk):
             m = TAG.match(l)
             if m:
-                # 🎯 THE FIRST TAG WINS, NOT THE LAST. A 🎚️ line belongs to the
-                # item it FOLLOWS; last-wins let a distant line inside a
-                # swallowed block override the item's own. Only one block in the
-                # tree has ever held two (2026-09-17), and that one was the bug.
+                # The first tag wins: a tier line belongs to the item it follows, and a
+                # distant line inside a swallowed block must not override the item's own.
                 if tier == "UNTAGGED":
                     tier, tag_text = m.group(1), m.group(2)
             elif LOOKALIKE.match(l):
@@ -198,17 +177,12 @@ def items(text):
 
 
 def tag_faults(its):
-    """Every way an open item can be in NO tier list, as a list of complaints.
+    """Every way an open item can be in no tier list, as a list of complaints.
 
-    🔴 BOTH OF THESE WERE LIVE ON 2026-09-17 AND NEITHER MOVED A COUNT:
-      * a MALFORMED 🎚️ line -- the item inherits a tag from elsewhere in its
-        block (see LOOKALIKE above);
-      * an UNTAGGED open item -- it appears in no tier list AND bars no
-        attainment, so `KEY` was awarded TIER 1 while an open item named it.
-        Two items were in this state, one of them finished and left checked
-        open.
-    🎯 THE ASYMMETRY IS THE POINT: a missing tag is invisible in the direction
-    that FLATTERS the sheet, so it has to be a refusal rather than a note.
+    Two cases, neither of which moves a count: a malformed tier line (the item
+    inherits a tag from elsewhere in its block, see LOOKALIKE) and an untagged
+    open item (it is in no tier list and bars no attainment). A missing tag
+    flatters the sheet invisibly, so it is a refusal, not a note.
     """
     out = []
     for it in its:
@@ -231,11 +205,9 @@ NESTED = re.compile(r"^[ \t]+- \[ \] ")
 
 
 def nested_open(text):
-    """Indented `- [ ]` lines: open work INSIDE a block, which the marker gate,
-    the 🎚️ tags and this table all key on top-level items and therefore cannot
-    see. 2026-09-10: `LOC(#n)` (a missing keyword with its oracle measured) and
-    the second-disk-channel residual under `MAXFILES` both sat here while the
-    keyword view called LOC "no known gap". Reported, never silently counted."""
+    """Indented `- [ ]` lines: open work inside a block, which the marker gate, the
+    tier tags and this table all key on top-level items and cannot see.
+    Reported, never silently counted."""
     return [(k + 1, l.strip()[6:80]) for k, l in enumerate(text.split("\n")) if NESTED.match(l)]
 
 
@@ -250,16 +222,14 @@ def summary(its):
 
 
 def item_keywords(it, kwset):
-    """The keywords an item is ABOUT, sorted so two items about the same set
-    list it identically.
+    """The keywords an item is about, sorted so two items about the same set list
+    it identically.
 
-    🎯 A DECLARATION BEATS AN INFERENCE. If the 🎚️ line backticks any keyword,
-    or says "no single keyword", it is the item's declared subject and the
-    headline is NOT scanned -- the same rule step (c)'s `subject:` tag will
-    apply to rows. Only an item whose 🎚️ line declares nothing falls back to
-    its headline. (The stack item's headline names `DEF FN` as the SYMPTOM; the
-    finding is every expression, and the union rule kept filing it under the
-    symptom.)"""
+    A declaration beats an inference: if the tier line backticks any keyword, or
+    says "no single keyword", it is the item's declared subject and the headline
+    is not scanned. Only an item whose tier line declares nothing falls back to
+    its headline (a headline can name a keyword as the symptom while the finding
+    is broader)."""
     def scan(text):
         found = set()
         for tok in TICK.findall(text):
@@ -273,7 +243,7 @@ def item_keywords(it, kwset):
     return scan(it["head"])
 
 
-# the 🎚️ prose without its tier-kind prefix ("happy path: ", "common error: ")
+# the tier line's prose without its tier-kind prefix ("happy path: ", "common error: ")
 KIND = re.compile(r"^(happy path|common error|on-par speed|reasonable time|[a-z][^:`]{0,40}): ")
 
 
@@ -288,40 +258,23 @@ def kw_gaps(its, kws):
     for it in its:
         if base_tier(it["tier"]) not in TIERS:
             continue
-        # 🔴 HEADLINE + 🎚️ LINE ONLY, NOT THE BODY. The first cut scanned the
-        # whole block and put 76 keywords at TIER 1, because one block about
-        # missing keywords and one about a NAME corner mention dozens of others
-        # in passing -- the exact "mentioned ≈ scored" trap the parked table
-        # block measured. An item's SUBJECT is its headline, and the 🎚️ line is
-        # where an item declares the keywords it is about: that line IS the
-        # item-level `subject:` tag, and step (c) extends the same idea to rows.
+        # Headline and tier line only, not the body: a body mentions dozens of
+        # keywords in passing, and mentioned is not scored. The headline is the
+        # item's subject and the tier line is where it declares its keywords, the
+        # item-level `subject:` tag.
         for w in item_keywords(it, kwset):
             gaps[w].add((base_tier(it["tier"]), it["line"]))
-    return {k: v for k, v in gaps.items() if v}    # a plain dict: a lookup must not CREATE a key
+    return {k: v for k, v in gaps.items() if v}    # a plain dict: a lookup must not create a key
 
 
-# The tier a keyword has REACHED, from the open gaps alone: an open TIER n item
-# naming it means it has not reached n, so it stands at n-1 (0 = happy path
-# broken or keyword missing). No open gap means NO KNOWN GAP -- not a tier. The
-# "reached" column becomes a measurement only when gate rows declare their
-# keyword (step (c)); until then this is the honest ceiling on what is known.
-# 🔴 TIER 0 = NO TIER ESTABLISHED (Joost, 2026-09-13: "let's call no tier
-# established tier 0 to make it clear"). EVERY keyword in this tree is TIER 0
-# today, and the text after it says only what is KNOWN AGAINST it -- an open item,
-# a gap the sweep sees, or how many rows agree. None of that is attainment:
-# attainment needs BREADTH (enough agreement points to cover a verb's real forms)
-# and NON-VACUITY (a mutation check showing the rows would go red if it broke),
-# and no keyword has been shown to have either. The old labels read as a ladder
-# ("1 — happy path only") and implied a rung had been climbed.
-# 🔴 A BUCKET LABEL IS NOT A CAUSE, AND THESE FIVE READ LIKE ONE. Joost,
-# 2026-09-17, of the attainment bar: *"no open item at or below this tier => yes,
-# that is the correct way to interprete"* -- which `blocks_tier1` has implemented
-# since 2026-09-14, so an item at tier 2..5 does NOT hold a keyword out of TIER
-# 1. Only the labels still said it did, and they were read as the reason: they
-# put `PAINT`, `PUT`, `CONT` and `LOAD` under "open TIER n item" when the actual
-# TIER 1 blocker is FORM COVERAGE (`PAINT` 1 form, `LOAD` 1, `PUT` none) or
-# CONNECTEDNESS (`CONT` is not knife-proven). The alphabetical column now states
-# the real blocker first and keeps the item as an ALSO.
+# The tier a keyword has reached, from the open gaps alone. Every keyword is
+# "TIER 0": no tier is established, and the text after it says only what is known
+# against the keyword (an open item, a gap the sweep sees, how many rows agree),
+# none of which is attainment. Attainment needs breadth (enough agreement points
+# to cover a verb's real forms) and non-vacuity (a mutation check showing the
+# rows would go red if it broke). An item at tier 2..5 does not hold a keyword
+# out of tier 1 (`blocks_tier1`); the real tier 1 blocker is form coverage or
+# connectedness, so the label states that first and keeps the item as an "also".
 REACHED = {1: "TIER 0 — open TIER 1 item (happy path broken or keyword MISSING)",
            2: "TIER 0 — TIER 1 bar unmet; an open TIER 2 item also stands "
               "(works, but not in reasonable time)",
@@ -334,12 +287,10 @@ REACHED = {1: "TIER 0 — open TIER 1 item (happy path broken or keyword MISSING
            6: "TIER 0 — TIER 1 bar unmet; an open TIER 6 item also stands "
               "(an exhaustive error case is wrong)",
            "kwgap": "TIER 0 — a gap kwsweep SEES that no open item files (DIVERGENT/MISSING)",
-           # 🔴 NOT TIERS (Joost, 2026-09-13: "kwsweep SUPPORTED is not evidence
-           # for tier 1"). A SUPPORTED verdict says zerobas and the reference
-           # produced the same output FOR ONE INPUT. That is one agreement point,
-           # not a reached tier -- and agreement can be vacuous: `CSAVE` once
-           # scored SUPPORTED on an EMPTY capture, and four of the five
-           # silent-failure modes are ways two machines agree about nothing.
+           # Not tiers: a SUPPORTED verdict says zerobas and the reference produced
+           # the same output for one input. That is one agreement point, not a
+           # reached tier, and agreement can be vacuous (two machines agreeing
+           # about nothing).
            "kw1": "TIER 0 — no known gap; ONE happy-path row agrees",
            "kw1c": "TIER 0 — no known gap; ONE row agrees, and it is CONNECTED "
                    "(a knife cut makes it notice)",
@@ -348,29 +299,20 @@ REACHED = {1: "TIER 0 — open TIER 1 item (happy path broken or keyword MISSING
                    "CONNECTED (a knife cut makes it notice)",
            "t1": "TIER 1 — REACHED: knife-proven CONNECTED, every authored FORM "
                  "covered by an agreeing row, and no open item",
-           # 🔴 NOT A GAP. MSX1 has no bare `ON`, `DEF`, `GET`, `PUT` or `USING`
-           # statement -- each exists only inside a composite, so "no row of its
-           # own" is the truth about the language, not a hole. `INPUT` is NOT in
-           # this bucket although it lost its rows the same way: bare console
-           # `INPUT "x";A$` is real and has never had a row, and that IS a hole.
+           # Not a gap: MSX1 has no bare `ON`, `DEF`, `GET`, `PUT` or `USING`
+           # statement; each exists only inside a composite. `INPUT` is not in this
+           # bucket: bare console `INPUT "x";A$` is real and has no row, which is a
+           # hole.
            "kwcomp": "TIER 0 — no BARE statement form; exercised only as a "
                      "composite (see the composite section)",
-           # 🎚️ Joost, 2026-09-14: "Drop them and mark them". A particle is a
-           # TOKEN the reference tokenises, never a statement a user can write, so
-           # it is counted in the TOKEN denominator and marked here rather than
-           # silently vanishing from the sheet.
+           # A particle is a token the reference tokenises, never a statement a user
+           # can write, so it is counted in the token denominator and marked here.
            "kwpart": "NOT A STATEMENT — a syntax particle of another statement; "
                      "counted in the TOKEN denominator, not the STATEMENT one",
-           # 🎚️ Joost, 2026-09-14, the same ruling he gave the particles.
-           # 🔴 THIS LABEL SAID "counted in the TOKEN denominator, not the
-           # STATEMENT one" UNTIL 2026-09-17, AND `statements()` HAD ALREADY PUT
-           # THESE WORDS BACK. Joost's refinement that day ("...unless there is
-           # no happy path in which case it works correctly in the normal
-           # failing path") returns them to the STATEMENT denominator -- so two
-           # halves of ONE generated sheet disagreed about the denominator the
-           # headline count rests on, and the arithmetic only closes the way the
-           # code computes it: 167 = 148 + 19 INCLUDES `ATTR$` and `CALL`.
-           #
+           # Words the reference refuses too (ERR 5 on both) are counted in the
+           # statement denominator as well as the token one: with no happy path, the
+           # normal failing path is the whole bar. The arithmetic closes the way the
+           # code computes it: 167 = 148 + 19, including `ATTR$` and `CALL`.
            "kwrefuse": "NO HAPPY PATH HERE — the reference REFUSES it too (ERR 5 "
                        "on both), so the NORMAL FAILING path is the whole bar; "
                        "counted in BOTH denominators since Joost's 2026-09-17 "
@@ -378,37 +320,19 @@ REACHED = {1: "TIER 0 — open TIER 1 item (happy path broken or keyword MISSING
 GROUP_ORDER = ["t1", "kwgap", 1, 2, 3, 4, 5, "kw1", "kw1c", "kw3", "kw3c",
                "kwcomp", "kwpart", "kwrefuse", None]
 
-# 🔴 D-KWSTATUS (Joost, 2026-09-23: *"I have a feeling this TIER ranking is
-# confusing. Can we come up with a better mechanism?"*). It was, and the
-# confusion was STRUCTURAL rather than cosmetic: ONE ordinal scale was carrying
-# three unrelated jobs -- an ITEM's priority (fix happy paths before rare
-# errors), a KEYWORD's attainment, and two quality dimensions (speed, RAM) that
-# are orthogonal to correctness rather than harder versions of it. `TIER 2` on
-# an item meant *a defect is filed at the reasonable-time rung*; on a keyword it
-# read as *it has reached reasonable time*. Same token, near-opposite sense.
-# 🔬 THE EVIDENCE WAS IN THE GENERATED SHEET ITSELF, not in taste:
-#   * it asserted "Every keyword is TIER 0: no tier is established for any of
-#     them" and, twelve lines later, "TIER 1 — REACHED ... 139";
-#   * eleven of the fifteen GROUP_ORDER buckets were all labelled `TIER 0`,
-#     which is why that blanket sentence had to be bolted on at all;
-#   * `LOAD` moved from TIER 0 to TIER 1 on 2026-09-23 with NO item closing, and
-#     its row then read "no open item" while FOUR stood.
-# 🎯 SO: ONE WORD, ONE MEANING. `TIER n` now appears only as an ITEM's priority.
-# A keyword has a STATUS, and the distinctions the eleven labels were encoding
-# move into EVIDENCE COLUMNS, where they cannot contradict each other -- a count
-# in a column cannot print "no open item" while four stand.
-# ⚠️ PRESENTATION ONLY, AND DELIBERATELY SO. `reached_group` is untouched and
-# still pinned by S-series arms, so no keyword changes classification here; this
-# maps its buckets onto a status. A redesign that also re-derived the buckets
-# would have made "did anything move?" unanswerable in the same diff.
+# One word, one meaning: `TIER n` appears only as an item's priority. A keyword
+# has a status, and the distinctions the old tier labels encoded live in
+# evidence columns, where they cannot contradict each other (a count in a column
+# cannot print "no open item" while four stand). The old scale carried three
+# jobs at once (an item's priority, a keyword's attainment, and the speed and RAM
+# dimensions), so `TIER 2` meant "a defect is filed at the reasonable-time rung"
+# on an item and "has reached reasonable time" on a keyword.
+# Presentation only: `reached_group` is unchanged and still pinned by selftests,
+# so this maps its buckets onto a status without moving any classification.
 STATUS = {
-    # 🔴 IT SAID "🟢 COVERED" FOR ONE COMMIT AND THAT WAS A REGRESSION I
-    # INTRODUCED (Joost, 2026-09-23: *"lack of items at a tier for a command
-    # does not actually mean there are no defects"*). This measures the ABSENCE
-    # of filed items, and the old text emitter called it exactly that -- "no
-    # known gap" -- which I deleted in the same change. A green tick on an
-    # absence rewards SILENCE; the PROVEN column beside it is the half that
-    # requires evidence to be built.
+    # "No known gap" measures the absence of filed items, not attainment: a green
+    # tick on an absence rewards silence, so the PROVEN column beside it carries
+    # the evidence.
     "COVERED": ("🟢 NO KNOWN GAP",
                 "nothing is FILED against it and the sweep sees nothing: every "
                 "authored FORM has an agreeing row and it is knife-proven "
@@ -428,13 +352,10 @@ STATUS = {
            "word, or one both references refuse"),
 }
 STATUS_ORDER = ["COVERED", "PARTIAL", "GAP", "UNPROVEN", "NA"]
-# The buckets whose status does not depend on the keyword's own evidence.
-# 🔴 ONLY THE BUCKETS WHOSE STATUS CANNOT DEPEND ON THE KEYWORD'S OWN EVIDENCE.
-# The `kw1`/`kw1c`/`kw3`/`kw3c` buckets are NOT here, and the first cut of this
-# table put them under a flat UNPROVEN -- which printed `VARPTR` as UNPROVEN
-# beside its own evidence reading `knife ✓ · 1/2 forms`, i.e. knife-proven with
-# partial coverage, which is exactly PARTIAL. A bucket name is not a blocker;
-# ask `tier1_status` what the blocker IS.
+# The buckets whose status does not depend on the keyword's own evidence. The
+# `kw1`/`kw1c`/`kw3`/`kw3c` buckets are not here: a flat UNPROVEN printed `VARPTR`
+# as UNPROVEN beside evidence reading `knife ✓ · 1/2 forms`, which is PARTIAL. A
+# bucket name is not a blocker; ask `tier1_status` what the blocker is.
 GROUP_STATUS = {"t1": "COVERED", 1: "GAP", "kwgap": "GAP",
                 "kwpart": "NA", "kwcomp": "NA", "kwrefuse": "NA"}
 
@@ -442,11 +363,9 @@ GROUP_STATUS = {"t1": "COVERED", 1: "GAP", "kwgap": "GAP",
 def kw_status(grp, kw, forms_seen, connected, blocked_by_tier1_item):
     """(status, blocker) for a keyword, from the bucket `reached_group` gave it.
 
-    ⚠️ A bucket at tier 2..6 does NOT decide the status. Joost ruled
-    (2026-09-17) that an item above tier 1 never holds a keyword out, so the
-    real blocker is FORM COVERAGE or CONNECTEDNESS and the item is an ALSO --
-    which is what the old labels got backwards and what the evidence column
-    now says outright."""
+    A bucket at tier 2..6 does not decide the status: an item above tier 1 never
+    holds a keyword out, so the real blocker is form coverage or connectedness
+    and the item is an "also"."""
     if grp in GROUP_STATUS:
         return GROUP_STATUS[grp], ""
     # 1..6 minus 1 (which GROUP_STATUS owns): ask what the real blocker is.
@@ -463,9 +382,8 @@ def kw_status(grp, kw, forms_seen, connected, blocked_by_tier1_item):
 def status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms):
     """(status_key, evidence_cell) for one keyword -- the whole per-keyword row.
 
-    One place, so the summary table and the alphabetical table can never
-    disagree about a keyword the way two halves of this sheet once disagreed
-    about the denominator."""
+    One place, so the summary table and the alphabetical table cannot disagree
+    about a keyword."""
     g, lines, e = kt[kw]
     grp = reached_group(g, e, kw in t3, kw in conn, kw in t1, kw in nobare,
                         kw in parts, kw in refuses)
@@ -480,31 +398,23 @@ def status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms):
     return st, kw_evidence(kw, forms.get(kw, set()), kw in conn, g, lines)
 
 
-# 🎚️ THE RUNGS, AND WHAT IT TAKES TO TICK ONE. A rung is proven only by a
-# DECLARED, SCORED row -- never by the absence of an open item, which is the
-# distinction this column exists to restore (Joost, 2026-09-23: *"the old
-# scoring system, while complicated, at least required building up tests and
-# evidence to reach next tiers for a keyword"*). He was right and the status
-# column alone had lost it: 32 keywords carry a scored `PROVES-T3:` row and the
-# sheet rendered that fact ZERO times.
-#   T1  every authored FORM has an agreeing row AND the keyword is knife-proven
-#       CONNECTED (an agreeing row a knife cut cannot disturb proves nothing
-#       about our code, which is this tree's oldest rule about evidence).
-#   T3  a `PROVES-T3:` row -- a COMMON ERROR situation the sweep scored against
-#       the reference -- plus the same connectedness requirement.
-# 🔴 T2, T4, T5 AND T6 HAVE NO PROVING ROW TYPE AT ALL, SO THEY READ `—` FOR
-# EVERY KEYWORD, AND PRINTING THEM IS THE POINT. Nothing in this tree has yet
-# shown that ANY keyword runs in reasonable time, at on-par speed, within the
-# reference's RAM, or handles its exhaustive error set. That work was invisible
-# while the sheet had one column; a row of dashes 159 keywords wide is its
-# honest size. Designing those row types is filed and is Joost's (D-KWPROVEN).
+# The rungs, and what ticks one. A rung is proven only by a declared, scored
+# row, never by the absence of an open item.
+#   T1  every authored form has an agreeing row and the keyword is knife-proven
+#       connected (an agreeing row a knife cut cannot disturb proves nothing
+#       about our code).
+#   T3  a `PROVES-T3:` row (a common error situation scored against the
+#       reference) plus the same connectedness requirement.
+# T2, T4 and T6 come from the kwtime, kwram and `PROVES-T6:` pins (see
+# `proven_rungs`); T5 has no bar and never ticks. A rung with no proof prints
+# `—`, so unproven work stays visible.
 RUNGS = ("T1", "T2", "T3", "T4", "T5", "T6")
 
-# 🏗️ T3 NOT APPLICABLE, BY DECLARATION (Joost, 2026-09-29, "go with (A)"). These
-# keywords have no error a 1985 listing would plausibly hit, so no PROVES-T3 row
-# can be written for them; each carries its reason, and the table renders the
-# tick as `T3∅`, never `T3✓`, so a declaration is never mistaken for a
-# measurement. Adding a keyword here is a RULING, not a convenience.
+# T3 not applicable, by declaration: these keywords have no error a 1985 listing
+# would plausibly hit, so no PROVES-T3 row can be written for them. Each carries
+# its reason, and the table renders the tick as `T3∅`, never `T3✓`, so a
+# declaration is not mistaken for a measurement. Adding a keyword here is a
+# ruling, not a convenience.
 T3_NA = {
     "REM":   "cannot raise any error at all",
     "END":   "errors only with junk after the word -- a T6 case, not a common one",
@@ -516,38 +426,32 @@ T3_NA = {
 
 def proven_rungs(kw, forms_seen, connected, t3, t2=frozenset(), t1_blocked=False,
                  t6=frozenset(), t4=frozenset()):
-    """{rung: bool} -- what has been positively DEMONSTRATED about a keyword.
+    """{rung: bool} -- what has been positively demonstrated about a keyword.
 
-    ⏱ T2 comes from `kwtime_rungs` (D-KWPROVEN, 2026-09-24). 🔴 T5 NEVER TICKS,
-    by Joost's ruling (*"Track the ratio, set no bar yet"*): its ratio is shown by
-    `proven_cell`, and a tick would need a bar he has not set."""
+    T2 comes from `kwtime_rungs`. T5 never ticks: its ratio is shown by
+    `proven_cell`, and a tick would need a bar that is not set."""
     import kwforms
     need = kwforms.forms_for(kw)
-    # 🔴 D-T1BLOCK (2026-09-24): T1 ALSO NEEDS NO OPEN TIER 1 ITEM -- Joost's rule,
-    # which the STATUS column already applied (`blocks_tier1`) and this column did
-    # not: PAINT read `🔴 GAP` and `T1✓` side by side with a TIER 1 hang open.
+    # T1 also needs no open tier 1 item, as the status column already applies
+    # (`blocks_tier1`); otherwise PAINT read GAP and T1✓ side by side.
     t1 = (bool(need) and connected and all(f in forms_seen for f in need)
           and not t1_blocked)
-    # 🏗️ T3 ⊂ T6 (Joost, 2026-09-29, "go with (a)"): T6 proves EVERY error the
-    # reference raises for every form, so the common ones (T3's "a 1985 listing
-    # would plausibly hit this") are among them -- a T6✓ keyword ticks T3 without
-    # a separate PROVES-T3 row. 89 keywords sat at level 2 with T6✓ and T3— that
-    # day, held back only by the missing tag.
+    # T3 is a subset of T6: T6 proves every error the reference raises, so the
+    # common ones are among them and a T6✓ keyword ticks T3 without a separate
+    # PROVES-T3 row.
     return {"T1": t1, "T2": kw in t2,
             "T3": bool(connected and (kw in t3 or kw in t6 or kw in T3_NA)),
-            # 🧮 T4 from `kwram_rungs` (Joost, 2026-09-30: strict (b), (c) shown, the
-            # reference's undocumented cells reported and not ticked)
+            # T4 comes from `kwram_rungs`: strict (b), (c) shown, the reference's
+            # undocumented cells reported and not ticked
             "T4": bool(connected and kw in t4), "T5": False,
             "T6": bool(connected and kw in t6)}
 
 
-# 🪜 IT IS A LADDER (Joost, 2026-09-24, D-KWLADDER): a keyword's LEVEL is its
-# highest UNBROKEN run of proven rungs from T1. `T1✓ T2— T3✓` is level 1, not 3
-# -- a rung proven above a gap is evidence banked, not a level reached, which is
-# what the pre-09-23 scheme demanded ("building up tests and evidence to reach
-# next tiers"). ⚠️ T5 (speed) has NO BAR YET ("track the ratio, set no bar
-# yet"), so it cannot be ticked, and no keyword can reach past level 4 until
-# Joost sets one. A measured T5 ratio is shown AS A RATIO, never as a tick.
+# A keyword's level is its highest unbroken run of proven rungs from T1: `T1✓ T2—
+# T3✓` is level 1, not 3, since a rung proven above a gap is evidence banked, not
+# a level reached. T5 (speed) has no bar yet, so it cannot be ticked, and no
+# keyword can reach past level 4 until one is set. A measured T5 ratio is shown
+# as a ratio, never as a tick.
 def ladder_level(p):
     n = 0
     for r in RUNGS:
@@ -564,11 +468,11 @@ def proven_cell(kw, forms_seen, connected, t3, t2=frozenset(), t5=None,
     t4c = t4c or {}
 
     def one(r):
-        if r == "T4" and t4c.get(kw):         # (c) economy: SHOWN beside the tick
+        if r == "T4" and t4c.get(kw):         # (c) economy, shown beside the tick
             val, form = t4c[kw]
             return "T4%s %s×%s" % ("✓" if p[r] else "—", "%.2g" % val,
                                    " " + form if form else "")
-        if r == "T5" and kw in t5:          # a RATIO, never a tick (Joost 09-24)
+        if r == "T5" and kw in t5:          # a ratio, never a tick
             v = t5[kw]
             if v is None:
                 return "T5 ~"
@@ -588,9 +492,9 @@ def kw_evidence(kw, forms_seen, connected, gap_tier, lines):
     bits.append("%d/%d forms" % (len(([f for f in need if f in forms_seen])),
                                  len(need)) if need else "no form list")
     if gap_tier is not None:
-        # ⚠️ `gap_tier` is the WORST (lowest) tier among the open items, and the
-        # citations are ALL of them -- so say both. "open TIER 2" above four
-        # citations spanning tiers 2/2/4/6 read as four TIER 2 items.
+        # `gap_tier` is the worst (lowest) tier among the open items and the
+        # citations are all of them, so say both: "open TIER 2" above citations
+        # spanning tiers 2/2/4/6 would read as four tier 2 items.
         n = len(lines)
         bits.append("%s open, worst TIER %s (%s)"
                     % (n, gap_tier, " ".join(_IDS.get(l) or where(l)
@@ -603,34 +507,24 @@ KNIFE_PIN = os.path.join(ROOT, "scratchpad", "kwknife-connected.json")
 
 
 def knife_connected(path=KNIFE_PIN):
-    """The keywords a knife cut has shown a row NOTICES (D-KWKNIFE).
+    """The keywords a knife cut has shown a row notices.
 
-    🔴 CONNECTED IS NOT VERIFIED. The cut disables the keyword's dispatch
-    entirely, so a row that notices is CONNECTED to it — a total failure is seen.
-    It says nothing about whether a SUBTLE defect would be, and nothing about
-    BREADTH. Read as attainment it would repeat exactly the mistake TIER 0 exists
-    to correct.
+    Connected is not verified: the cut disables the keyword's dispatch entirely,
+    so a row that notices is connected to it (a total failure is seen). It says
+    nothing about whether a subtle defect would be, or about breadth.
 
-    🔴 AND THE READER NOW CHECKS THE FINGERPRINT THE WRITER RECORDS (D-KWPINLOSS
-    2026-09-13). `kwknife.record`'s own docstring promised that *"a pin whose
-    fingerprint no longer matches the built ROM describes a machine that no longer
-    exists, and the reader says so"* — and this reader did not read the field at
-    all. The writer's guarantee and the reader's behaviour were two sections of one
-    mechanism disagreeing on the load-bearing rule, with the docstring carrying the
-    half that was not implemented.
-    🔴 A DEGENERATE PIN IS REFUSED, NOT AVERAGED IN. Measured the same day: a
-    `make kwcover` run cleaned `build/`, where this pin then lived, and the 91-
-    keyword reading came back as ONE row — from which this function would have
-    returned a set of size 1 and the table would have printed a perfectly plausible
-    ladder. That is the `kwcover` SUITE_FLOOR failure exactly, so it gets the same
-    answer: refuse, say nothing was measured, and name the command that rebuilds it.
+    The reader checks the fingerprint the writer records: `kwknife.record`
+    promises that a pin whose fingerprint no longer matches the built ROM
+    describes a machine that no longer exists, and the reader says so.
+    A degenerate pin is refused, not averaged in: `make kwcover` cleans `build/`,
+    so a one-row reading would return a set of size 1 and print a plausible
+    ladder. Refuse, say nothing was measured, and name the command that rebuilds
+    it.
     """
     import hashlib, json
-    # ⚠️ MUST EQUAL probes/lib/knife_guard.py IMAGES, IN ORDER -- the pin's
-    # fingerprint is knife_guard.hashes(). D-SUB2 added build/sub2.rom there and
-    # not here, and this refused a fresh pin as "a machine that no longer
-    # exists" (2026-10-12, the stage-(c) FULL battery's one red). D-SUB2RETIRE
-    # step 2f (2026-11-04) took it out of BOTH lists, together.
+    # Must equal probes/lib/knife_guard.py IMAGES, in order: the pin's fingerprint
+    # is knife_guard.hashes(), and a mismatch refuses a fresh pin as "a machine
+    # that no longer exists".
     IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
               "build/basic-reloc.rom")
     try:
@@ -659,17 +553,17 @@ def knife_connected(path=KNIFE_PIN):
             f"debugging run, or a pin that was destroyed and partly rewritten). "
             f"NOTHING IS CLAIMED CONNECTED — re-run `python3 "
             f"scratchpad/kwknife.py --all` and `--allfn`.")
-    # 🎚️ D-KWSTMTDEN: a cut proves the STATEMENT its row is about load-bearing,
-    # not only the keyword that was cut. `ON GOTO` is connected because cutting
-    # `ON` made `ongoto` go red; `PRINT USING` can be connected NO OTHER WAY,
-    # since `USING`'s token is not in stmt_table to cut. Both names are returned,
-    # so a keyword does not lose connectedness by also speaking for a composite.
+    # A cut proves the statement its row is about load-bearing, not only the
+    # keyword that was cut. `ON GOTO` is connected because cutting `ON` made
+    # `ongoto` go red; `PRINT USING` can be connected no other way, since `USING`'s
+    # token is not in stmt_table to cut. Both names are returned, so a keyword does
+    # not lose connectedness by also speaking for a composite.
     out = {kw for kw, r in rows.items() if r.get("connected")}
     out |= {r["subject"] for r in rows.values()
             if r.get("connected") and r.get("subject")}
-    # ⚠️ `rows` IS KEYED BY KEYWORD AND THE LAST CUT WINS, so its `subject` field
-    # holds only the most recent one. The `subjects` map is where a keyword that
-    # speaks for SEVERAL statements keeps them all -- ON alone speaks for three.
+    # `rows` is keyed by keyword and the last cut wins, so its `subject` field holds
+    # only the most recent one. The `subjects` map keeps every statement a keyword
+    # speaks for (ON alone speaks for three).
     out |= {st for st, r in pin.get("subjects", {}).items() if r.get("connected")}
     return out
 
@@ -685,29 +579,27 @@ def composite_names():
 
 
 def known_subject(name, kwset):
-    """True when `name` is something this table can actually score: a keyword in
-    the 159-entry table, or an authored composite statement name."""
+    """True when `name` is something this table can score: a keyword in the table,
+    or an authored composite statement name."""
     return name in kwset or name in composite_names()
 
 
 def stmt_subject(stmt, kwset, declared=None):
-    """The STATEMENT a crunch body is about: a composite name, else the keyword.
+    """The statement a crunch body is about: a composite name, else the keyword.
 
-    🔴 A DECLARED SUBJECT WINS, BECAUSE DERIVATION IS WRONG ON REAL ROWS -- see
+    A declared subject wins, because derivation is wrong on real rows; see
     `basic_probe_kwsweep.row_subject`, which lists the three shapes it cannot see
     (`using`'s body never says PRINT; `#` is punctuation; the exec line is
-    apparatus). A declared name that this table cannot score is REFUSED OUT LOUD
-    and the derived subject is used instead: a typo must not silently move a row
-    off its keyword and into a bucket nothing ever counts.
+    apparatus). A declared name this table cannot score is refused out loud and
+    the derived subject is used instead: a typo must not silently move a row into
+    a bucket nothing counts.
 
-    🎚️ D-KWCOMPOSITE (Joost, 2026-09-14). `stmt_keyword` below returns the FIRST
-    keyword token, which is the wrong granularity for a composite: `ON KEY GOSUB`
-    and `ON n GOTO` share nothing but a token, and `LINE INPUT` and
-    `LINE (x,y)-(x,y)` are different statements entirely -- so tiering the first
-    token would let a graphics row vouch for console input. It is also what let
-    `ON` reach TIER 1 on three rows speaking for three of its EIGHT composites.
-    ⚠️ The composite is matched over EVERY keyword in the body, not the first two
-    adjacent ones: `ON 2 GOTO 20,30` has an expression between its two keywords."""
+    `stmt_keyword` returns the first keyword token, the wrong granularity for a
+    composite: `ON KEY GOSUB` and `ON n GOTO` share only a token, and `LINE INPUT`
+    and `LINE (x,y)-(x,y)` are different statements, so tiering the first token
+    would let a graphics row vouch for console input. The composite is matched
+    over every keyword in the body, not the first two adjacent ones: `ON 2 GOTO
+    20,30` has an expression between its two keywords."""
     if declared:
         if known_subject(declared, kwset):
             return declared
@@ -724,7 +616,7 @@ def stmt_subject(stmt, kwset, declared=None):
 
 
 def stmt_keyword(stmt, kwset):
-    """The keyword a kwsweep row is ABOUT: the first keyword token in its crunch
+    """The keyword a kwsweep row is about: the first keyword token in its crunch
     statement (`a=abs(-5)` -> ABS, `a$=mid$("hi",1,1)` -> MID$, `A=1` -> None)."""
     for w in WORD.findall(stmt.upper()):
         if w in kwset:
@@ -733,15 +625,12 @@ def stmt_keyword(stmt, kwset):
 
 
 def pin_rows(path=KWSWEEP_PIN):
-    """(n_rows, why) for the kwsweep pin -- the INPUT every evidence column reads.
+    """(n_rows, why) for the kwsweep pin -- the input every evidence column reads.
 
-    🔴 THE GENERATOR PRODUCED A PLAUSIBLE FULL DOCUMENT FROM AN EMPTY PIN, and
-    nothing said so (D-TIERDOC, measured 2026-09-14): every `kwsweep_*` reader
-    swallows OSError/ValueError and returns {}, so a missing or half-written pin
-    renders as "139 keywords have no row" and the four TIER 1 awards silently
-    disappear. That is the documented worst shape an instrument can have -- a
-    plausible table from an input it misread -- and the answer is the same one
-    `kwcover` uses: REFUSE on a degenerate input rather than answer from it."""
+    Refuse on a degenerate input rather than answer from it: every `kwsweep_*`
+    reader swallows OSError/ValueError and returns {}, so a missing or
+    half-written pin would render as "139 keywords have no row" and silently drop
+    the tier 1 awards, a plausible table from a misread input."""
     try:
         import json
         with open(path, encoding="utf-8") as fh:
@@ -756,13 +645,12 @@ def pin_rows(path=KWSWEEP_PIN):
 
 
 def kwsweep_pin(path=KWSWEEP_PIN):
-    """The kwsweep pin, or None when there is none -- and REFUSED when degenerate.
+    """The kwsweep pin, or None when there is none -- and refused when degenerate.
 
-    🔴 D-PINONLY (2026-09-24): a `make kwsweep ONLY=widthkw` run OVERWROTE this
-    pin with ONE row, and every reader here drew a perfectly plausible sheet from
-    it -- SQR, PAINT and MOTOR as `🔴 GAP · 0/n forms`. The knife pin already had
-    a floor for exactly this (`ROW_FLOOR`); this one had none. A full sweep holds
-    ~380 rows; a pin under the floor is a partial run, not a measurement."""
+    A `make kwsweep ONLY=...` run overwrites this pin with one row, and every
+    reader would draw a plausible sheet from it. A full sweep holds ~380 rows; a
+    pin under `KWSWEEP_FLOOR` is a partial run, not a measurement (the knife pin
+    has `ROW_FLOOR` for the same reason)."""
     import json
     try:
         with open(path, encoding="utf-8") as fh:
@@ -790,15 +678,11 @@ def kwsweep_evidence(kws, path=KWSWEEP_PIN):
     """STATEMENT -> kwsweep verdict from the last battery's pin, or {} if none.
     WEAK rows are excluded, as kwsweep's own tally excludes them.
 
-    🎚️ KEYED BY SUBJECT, NOT BY FIRST KEYWORD (D-KWSUBJECT, 2026-09-14). Joost:
-    "bare print and print # and print using have a different function". So the two
-    `PRINT USING` rows are evidence for `PRINT USING` and for NOTHING ELSE -- they
-    used to be credited to `USING`, a token that is not even in `stmt_table` and
-    can never be cut, which made the table read as if USING had been exercised.
-    ⚠️ THIS MAKES THE TABLE LOOK WORSE ON PURPOSE. `USING`, `INPUT` and `GET` lose
-    the only rows they had; the rows are not gone, they moved to the statement
-    they actually drive, which the composite section renders separately. A keyword
-    whose evidence was really a composite's had no evidence of its own."""
+    Keyed by subject, not by first keyword: the two `PRINT USING` rows are
+    evidence for `PRINT USING` and nothing else, not for `USING`, a token that is
+    not in `stmt_table` and can never be cut. A keyword whose evidence was really
+    a composite's has none of its own; the composite section renders those rows
+    separately."""
     pin = kwsweep_pin(path)
     if pin is None:
         return {}
@@ -814,16 +698,12 @@ def kwsweep_evidence(kws, path=KWSWEEP_PIN):
 
 
 def kwsweep_forms(kws, path=KWSWEEP_PIN):
-    """keyword -> the set of DISTINCT `FORM:` names its SUPPORTED rows declare.
+    """keyword -> the set of distinct `FORM:` names its SUPPORTED rows declare.
 
-    🔴 THIS EXISTS BECAUSE `kwsweep_evidence` ABOVE KEEPS ONE ROW PER KEYWORD AND
-    THROWS THE REST AWAY (`if kw not in out`). That is right for a verdict -- the
-    column says whether the keyword has an agreeing row -- but it means the table
-    could never count anything, and 33 breadth rows written on 2026-09-13/14 were
-    invisible to it beyond the first per keyword.
-    🎚️ Only SUPPORTED rows count. A DIVERGENT row exercises the form and FAILS it,
-    which is the opposite of evidence, and a WEAK row is excluded here for the same
-    reason kwsweep's own tally excludes it."""
+    `kwsweep_evidence` keeps one row per keyword, which is right for a verdict
+    but cannot count anything; this keeps every form. Only SUPPORTED rows count:
+    a DIVERGENT row exercises the form and fails it, and a WEAK row is excluded
+    as kwsweep's own tally excludes it."""
     pin = kwsweep_pin(path)
     if pin is None:
         return {}
@@ -839,11 +719,11 @@ def kwsweep_forms(kws, path=KWSWEEP_PIN):
 
 
 def tier1_status(kw, forms_seen, connected, blocked_by_tier1_item):
-    """Joost's TIER 1 rule (2026-09-14): CONNECTED + N distinct FORMS + no open item.
+    """The TIER 1 rule: CONNECTED + N distinct FORMS + no open item.
 
-    Returns (reached, why) where reached is True only when all three hold.
-    ⚠️ A keyword with NO authored form list is UNRATED, never satisfied -- absence
-    of a bar is not a bar of zero (the `kwcover` refusal, applied to this table)."""
+    Returns (reached, why); reached is True only when all three hold. A keyword
+    with no authored form list is unrated, never satisfied: absence of a bar is
+    not a bar of zero."""
     try:
         import kwforms
     except ImportError:
@@ -852,11 +732,9 @@ def tier1_status(kw, forms_seen, connected, blocked_by_tier1_item):
     if not need:
         return False, "UNRATED — no authored form list"
     missing = [f for f in need if f not in forms_seen]
-    # ⚠️ THE CALLER MUST PASS `blocks_tier1(entry)`, NOT `g is not None`. This
-    # parameter was named `has_open_item` and every caller handed it ANY open
-    # item, so the sentence below was printed for keywords whose only item is at
-    # tier 4 or 5 -- disagreeing with `blocks_tier1` in the same file. Joost's
-    # 2026-09-17 ruling settles which of the two is right: only a TIER 1 item.
+    # The caller must pass `blocks_tier1(entry)`, not `g is not None`: only a
+    # tier 1 item blocks tier 1, and any open item would print the sentence below
+    # for keywords whose only item is at tier 4 or 5.
     if blocked_by_tier1_item:
         return False, "an open TIER 1 item stands against it"
     if not connected:
@@ -870,10 +748,10 @@ def tier1_status(kw, forms_seen, connected, blocked_by_tier1_item):
 def kwsweep_t6_cover(kws, path=KWSWEEP_PIN, pin=None):
     """{keyword: {form: {codes}}} -- what SUPPORTED `PROVES-T6:<code>` rows cover.
 
-    🏗️ D-KWT6 (Joost, 2026-09-27): a T6 row is one reference error, for one FORM,
-    matched in code AND line (the row runs `stored`, so ` in <line>` is compared).
-    A row with no `FORM:` or no code covers nothing -- kwsweep refuses such a row
-    at startup, and this reader does not guess one."""
+    A T6 row is one reference error for one form, matched in code and line (the
+    row runs `stored`, so ` in <line>` is compared). A row with no `FORM:` or no
+    code covers nothing; kwsweep refuses such a row at startup and this reader
+    does not guess one."""
     pin = kwsweep_pin(path) if pin is None else pin
     if pin is None:
         return {}
@@ -883,10 +761,10 @@ def kwsweep_t6_cover(kws, path=KWSWEEP_PIN, pin=None):
         if (r.get("weak") or r.get("proves") != "T6" or r.get("verdict") != "SUPPORTED"
                 or not r.get("form") or not r.get("t6code")):
             continue
-        # 🔴 stmt_SUBJECT, not stmt_keyword (D-KWT6 batch 4): a scenario row's set-up
-        # leads with ANOTHER keyword (`FOR I=1 TO 2:NEXT J`, `IF ... ELSE RETURN 99`)
-        # and declares `SUBJECT:`; the first cut read those rows as FOR and IF, and
-        # NEXT/RETURN lost T6 with every row SUPPORTED. The forms reader always did this.
+        # Use stmt_subject, not stmt_keyword: a scenario row's set-up leads with
+        # another keyword (`FOR I=1 TO 2:NEXT J`, `IF ... ELSE RETURN 99`) and
+        # declares `SUBJECT:`, so the first keyword would credit FOR and IF instead
+        # of NEXT and RETURN.
         kw = stmt_subject(r.get("stmt", ""), kwset, r.get("subject"))
         if kw:
             out.setdefault(kw, {}).setdefault(r["form"], set()).add(r["t6code"])
@@ -919,12 +797,10 @@ def t6_keywords(kws, cover, errsets=None, forms_for=None):
 def kwsweep_t3(kws, path=KWSWEEP_PIN):
     """The keywords a SUPPORTED `PROVES-T3:` row speaks for.
 
-    🎚️ TIER 3 is "handles the most common error situations", and a row that
-    declares `PROVES-T3:` is claiming to exercise one — a claim the sweep then
-    SCORES against the reference like any other row. A row that merely exists
-    proves TIER 1; this is the rung above it, and it is separate evidence rather
-    than a stronger reading of the same row (D-KWT3, Joost 2026-09-13: "add more
-    tests for each keyword proving the tier")."""
+    Tier 3 is "handles the most common error situations", and a `PROVES-T3:` row
+    claims to exercise one, which the sweep scores against the reference like any
+    other row. It is separate evidence from the row that proves tier 1, not a
+    stronger reading of it."""
     pin = kwsweep_pin(path)
     if pin is None:
         return set()
@@ -940,14 +816,13 @@ def kwsweep_t3(kws, path=KWSWEEP_PIN):
 
 
 KWTIME_PIN = os.path.join(ROOT, "build", "kwtime.json")
-# ⏱ DAILY SWEEPS (Joost, 2026-10-13: "it is a tradeoff allowing to move faster"):
 # kwtime and kwram run once a day and at every hand-off, not on every ROM change,
-# so their pins usually describe an EARLIER build than kwsweep's. tools/run_gates.py
+# so their pins usually describe an earlier build than kwsweep's. tools/run_gates.py
 # keeps a copy here, outside build/, which a knife's `rm -rf build` would take.
 SLOW_PIN_KEEP = os.path.join(ROOT, "scratchpad", "gate_pins")
 # Filled by kwtime_rungs / kwram_rungs: one line per pin that describes another
-# build; fmt_markdown prints them, so the sheet SAYS its speed and RAM columns
-# are older than its keyword columns instead of mixing builds silently.
+# build. fmt_markdown prints them, so the sheet says its speed and RAM columns are
+# older than its keyword columns.
 PIN_NOTES = []
 
 
@@ -972,23 +847,22 @@ def _older_build(what, pin, sweep):
 def kwtime_rungs(kws, sweep=None, timing=None):
     """(T2 keywords, {keyword: T5 ratio}) from the kwtime pin, joined with kwsweep's.
 
-    ⏱ D-KWPROVEN (Joost, 2026-09-24): T2 = the keyword's test program completes
-    within 10x the VG-8020's time; T5 = the ratio, shown and never ticked. Both
-    come from ONE measurement, `probes/basic/basic_probe_kwtime.py`.
-    🎚️ A keyword is T2 when EVERY authored form has a SUPPORTED kwsweep row that
-    kwtime timed `OK` -- the same breadth T1 demands, so T2 can never be reached
-    on one easy form. A form whose only rows are rigged or UNTIMEABLE leaves T2
-    unproven: silence is not a tick.
-    📏 T5 is the KEYWORD ALONE (Joost, 2026-09-24, option (c): *"whole program
-    for T2, keyword alone for T5"*): the WORST `alone` reading over the keyword's
-    rows -- each row minus a same-length TWIN with the keyword's statements
-    replaced by no-ops. `None` means rows were timed but none could isolate the
-    keyword (no twin, or a difference inside interrupt noise): shown as `~`.
-    🎯 Why not the whole program: `SCREEN2:SCREEN0` is 552 ms on the VG-8020 and
-    167 ms here, so the PAINT row reads 0.47 while PAINT alone is 1.76.
-    🔴 REFUSED, NOT AVERAGED IN, when the two pins describe different ROMs (the git
-    revision is ignored -- one battery's pins share ROMs across a commit) or the
-    timing pin is degenerate. `sweep`/`timing` are INJECTABLE for the selftest."""
+    T2 = the keyword's test program completes within 10x the VG-8020's time; T5 =
+    the ratio, shown and never ticked. Both come from one measurement,
+    `probes/basic/basic_probe_kwtime.py`.
+    A keyword is T2 when every authored form has a SUPPORTED kwsweep row that
+    kwtime timed `OK`: the same breadth T1 demands, so T2 cannot be reached on one
+    easy form. A form whose only rows are rigged or UNTIMEABLE leaves T2 unproven.
+    T5 is the keyword alone: the worst `alone` reading over the keyword's rows,
+    each row minus a same-length twin with the keyword's statements replaced by
+    no-ops. `None` means rows were timed but none could isolate the keyword (no
+    twin, or a difference inside interrupt noise), shown as `~`. The whole program
+    would mislead: `SCREEN2:SCREEN0` is 552 ms on the VG-8020 and 167 ms here, so
+    the PAINT row reads 0.47 while PAINT alone is 1.76.
+    A pin from a different ROM is used and noted (see `_older_build`); the git
+    revision is ignored, since one battery's pins share ROMs across a commit. A
+    degenerate timing pin is refused. `sweep`/`timing` are injectable for the
+    selftest."""
     import json
     import kwforms
     from_disk = timing is None
@@ -1004,9 +878,8 @@ def kwtime_rungs(kws, sweep=None, timing=None):
     def rom(fp):
         return " ".join(p for p in (fp or "").split() if not p.startswith("git="))
     if rom(timing.get("rom_fingerprint")) != rom(sweep.get("rom_fingerprint")):
-        # ⏱ was a REFUSAL until the daily-sweep ruling; now an older pin is used
-        # and the sheet says so. A row the newer kwsweep added has no timing and
-        # stays unproven -- silence is still not a tick.
+        # A pin from a different ROM is used and the sheet says so; a row the
+        # newer kwsweep added has no timing and stays unproven.
         _older_build("Speed (T2, T5)", timing, sweep)
     trows = timing.get("rows", {})
     if from_disk and 0 < len(trows) < 100:
@@ -1027,7 +900,7 @@ def kwtime_rungs(kws, sweep=None, timing=None):
         if t.get("ratio") is not None:
             al = t.get("alone")
             if al is not None and (ratio.get(kw) is None or al > ratio[kw][0]):
-                # PER FORM (Joost 2026-09-24): the cell names the WORST form
+                # the cell names the worst form
                 ratio[kw] = (al, r.get("form"))
             else:
                 ratio.setdefault(kw, None)      # timed, but not isolatable: `~`
@@ -1044,16 +917,15 @@ KWRAM_PIN = os.path.join(ROOT, "build", "kwram.json")
 def kwram_rungs(kws, sweep=None, ram=None):
     """(T4 keywords, {keyword: (worst economy ratio, its form)}) from the kwram pin.
 
-    🧮 D-KWPROVEN's T4 (Joost: DERIVED from the whole-RAM-map comparison against
-    the VG-8020; the row type ruled 2026-09-30). A keyword is T4 when EVERY
-    authored form has a SUPPORTED kwsweep row that `probes/basic/basic_probe_kwram
-    .py` rated PASS on (a) -- FRE(0)/FRE("") move by the same amount -- AND on (b)
-    -- the same set of documented work-area cells written, each ending on the same
-    value. (c), cells written zerobas / reference, is SHOWN (the worst form's) and
-    never ticked. An UNRATED row (a window that did not close, variables the row
-    wiped) proves nothing: silence is not a tick.
-    🔴 REFUSED, as kwtime's is, when the two pins describe different ROMs or the
-    kwram pin is a degenerate run. `sweep`/`ram` are INJECTABLE for the selftest."""
+    T4 is derived from the whole-RAM-map comparison against the VG-8020. A keyword
+    is T4 when every authored form has a SUPPORTED kwsweep row that
+    `probes/basic/basic_probe_kwram.py` rated PASS on (a), FRE(0)/FRE("") move by
+    the same amount, and on (b), the same set of documented work-area cells
+    written, each ending on the same value. (c), cells written zerobas /
+    reference, is shown (the worst form's) and never ticked. An UNRATED row (a
+    window that did not close, variables the row wiped) proves nothing.
+    As with kwtime, a pin from another build is used and noted, and a degenerate
+    kwram pin is refused. `sweep`/`ram` are injectable for the selftest."""
     import json
     import kwforms
     from_disk = ram is None
@@ -1069,10 +941,10 @@ def kwram_rungs(kws, sweep=None, ram=None):
     def rom(fp):
         return " ".join(p for p in (fp or "").split() if not p.startswith("git="))
     if rom(ram.get("rom_fingerprint")) != rom(sweep.get("rom_fingerprint")):
-        _older_build("RAM usage (T4)", ram, sweep)     # ⏱ daily, see kwtime_rungs
+        _older_build("RAM usage (T4)", ram, sweep)     # daily sweep, see kwtime_rungs
     rrows = ram.get("rows", {})
-    # the degenerate-run guard is for the PIN ON DISK; an injected selftest pin
-    # is one row by design
+    # the degenerate-run guard is for the pin on disk; an injected selftest pin is
+    # one row by design
     if from_disk and 0 < len(rrows) < 100:
         raise SystemExit(f"tier_table: REFUSING the kwram pin -- {len(rrows)} "
                          "row(s) is a degenerate run, not a measurement.")
@@ -1101,10 +973,9 @@ def kwram_rungs(kws, sweep=None, ram=None):
 def keyword_tiers(its, kws, evidence=None):
     """keyword -> (worst open tier 1..5 or None, sorted item lines, evidence).
 
-    `evidence` is the kwsweep verdict for the keyword, if any. It only ever
-    speaks for a keyword with NO open item: a SUPPORTED verdict there is
-    "TIER 1 reached (kwsweep)"; a DIVERGENT/MISSING verdict there is a gap
-    nobody has filed, and is printed as exactly that."""
+    `evidence` is the kwsweep verdict for the keyword, if any. It speaks only for
+    a keyword with no open item: SUPPORTED there is a reached tier 1 (kwsweep),
+    and a DIVERGENT/MISSING verdict is a gap nobody has filed, printed as such."""
     gaps = kw_gaps(its, kws)
     ev = kwsweep_evidence(kws) if evidence is None else evidence
     out = {}
@@ -1118,8 +989,8 @@ def keyword_tiers(its, kws, evidence=None):
 
 
 def refuse_only():
-    """Words this machine REFUSES outright -- see kwforms.REFUSE_ONLY. Tokens with
-    no happy path, so they leave the statement denominator the way particles do."""
+    """Words this machine refuses outright -- see kwforms.REFUSE_ONLY. Tokens with
+    no happy path."""
     try:
         import kwforms
     except ImportError:
@@ -1138,7 +1009,7 @@ def particles():
 
 def operators():
     """Expression operators -- see kwforms.OPERATORS. Never statements either, but
-    each has behaviour of its own, so they STAY in the statement denominator."""
+    each has behaviour of its own, so they stay in the statement denominator."""
     try:
         import kwforms
     except ImportError:
@@ -1159,48 +1030,40 @@ def reached_group(g, e, t3=False, conn=False, tier1=False, nobare=False,
                   particle=False, refuses=False):
     """The bucket a keyword prints under, from its gap tier and its evidence.
 
-    🎚️ `tier1` is Joost's rule satisfied (2026-09-14): CONNECTED + N distinct
-    FORMS + no open item. It is the ONLY way this function returns anything but a
-    TIER 0 bucket, and it is passed in rather than recomputed here so the caller
-    owns the three clauses -- the table must never award a tier from evidence it
-    inferred on the spot."""
-    # 🔴 BEFORE EVERY OTHER ARM. A particle is not a statement, so no tier it
-    # might otherwise land in means anything -- and a particle that happened to
-    # have an agreeing row would otherwise print as "1 row agrees" beside real
-    # statements, which is the claim this class exists to stop making.
+    `tier1` is the TIER 1 rule satisfied (connected + N distinct forms + no open
+    item). It is the only way this function returns anything but a TIER 0 bucket,
+    and it is passed in so the caller owns the three clauses: the table must never
+    award a tier from evidence it inferred on the spot."""
+    # Before every other arm: a particle is not a statement, so no tier it might
+    # land in means anything, and an agreeing row would otherwise print as "1 row
+    # agrees" beside real statements.
     if particle:
         return "kwpart"
-    # 🎚️ REFINED (Joost, 2026-09-17): TIER 1 NOW BEATS THE REFUSE CLASS. A
-    # refuse-on-sight word HAS a normal path -- the refusal -- so if its authored
-    # form is covered by an agreeing row and nothing is filed against it, it has
-    # got its whole behaviour right and is TIER 1. What the class still does is
-    # catch a refuse word that has NOT met that bar: without it, an agreeing row
-    # alone would print as "1 row agrees" beside statements that actually DO
-    # something, which is the claim the class exists to stop making.
+    # Tier 1 beats the refuse class. A refuse-on-sight word has a normal path, the
+    # refusal, so if its authored form is covered by an agreeing row and nothing is
+    # filed against it, it is tier 1. The class still catches a refuse word that
+    # has not met that bar, so an agreeing row alone does not print as "1 row
+    # agrees" beside statements that do something.
     if tier1:
         return "t1"
     if refuses:
         return "kwrefuse"
-    # 🔴 `and g != 1`: a TIER 1 item is still the headline even here, because that
-    # is a HAPPY-PATH gap in the composite the keyword exists inside; anything
-    # above tier 1 is not what stops a bare form that does not exist.
+    # `and g != 1`: a tier 1 item is still the headline here, since it is a
+    # happy-path gap in the composite the keyword exists inside; anything above
+    # tier 1 is not what stops a bare form that does not exist.
     if nobare and g != 1:
         return "kwcomp"
     if g is not None:
         return g                                  # 1..5: stuck below that tier
-    # 🔴 THIS TEST USED TO SIT BELOW THE ROW EVIDENCE, AND THE ROW WON. `MAX` is
-    # in NO_BARE_FORM and was still reported as "no known gap; ONE happy-path row
-    # agrees", because a SUPPORTED verdict was checked first -- and that verdict
-    # came from `maxkw`, whose `PRINT"[";MAX;"]"` is **ERR 2 on both machines**
-    # (D-AKCM). So the one piece of evidence for a word with no bare form was two
-    # machines AGREEING ON AN ERROR, which is on this tree's own do-not-award
-    # list. The comment below always said "a row of its own cannot" -- the code
-    # just checked it too late to mean it.
+    # This test sits above the row evidence: `MAX` is in NO_BARE_FORM, and its only
+    # row, `maxkw`, is ERR 2 on both machines, so two machines agreeing on an error
+    # must not count as a reached "one happy-path row". With no bare form, a row of
+    # its own cannot exist.
     if nobare:
         return "kwcomp"          # no bare form exists -- a row of its own cannot
     if e == "SUPPORTED":
         # A PROVES-T3 row is the rung above a happy-path row: same keyword, a
-        # SECOND row that scored an ERROR situation against the reference.
+        # second row that scored an error situation against the reference.
         if t3:
             return "kw3c" if conn else "kw3"
         return "kw1c" if conn else "kw1"
@@ -1218,8 +1081,7 @@ def _nobare_prose() -> str:
 
 
 def fmt_items(its, kws, tiers_only=True, width=70):
-    """Keyword FIRST, prose last (Joost, 2026-09-10: "I would expect the keyword
-    to be prominent, now I have to find it in the item prose")."""
+    """Keyword first, prose last, so the keyword is prominent."""
     kwset = set(kws)
     keep = [it for it in its if (base_tier(it["tier"]) in TIERS) or not tiers_only]
     order = TIERS + CLASSES + ["UNTAGGED"]
@@ -1228,9 +1090,8 @@ def fmt_items(its, kws, tiers_only=True, width=70):
         k = item_keywords(it, kwset)
         rows.append((order.index(base_tier(it["tier"])), k[0] if k else "~", it["line"], it, k))
     rows.sort(key=lambda r: r[:3])
-    # the keyword column is the point of the view, so it is never truncated:
-    # sized to the longest list in THIS run (the first cut cut "ATTR$ CMD COPY
-    # DSKI$ D" at 22 characters, which defeats the reason the column exists)
+    # the keyword column is the point of the view, so it is never truncated: sized
+    # to the longest list in this run
     kwcol = max([len(" ".join(k)) for *_, k in rows] + [1])
     out, last = [], None
     for _, _, _, it, k in rows:
@@ -1247,39 +1108,28 @@ def fmt_items(its, kws, tiers_only=True, width=70):
 
 
 def statements(kws=None):
-    """The STATEMENT denominator: everything a user can actually WRITE.
+    """The STATEMENT denominator: everything a user can actually write.
 
-    🎚️ JOOST, 2026-09-14, of the composite section's "deliberately not in the
-    159-keyword denominator": *"why not? They should have the same TIER and
-    tests"*. He is right, and the exclusion was a PRESENTATION worry (splitting
-    `ON` into eight would "inflate the count by renaming") rather than a
-    correctness one.
-    🎯 THE 159 IS A **TOKEN** DENOMINATOR -- basic/kwtable.inc -- and `ON ERROR
-    GOTO` is ONE STATEMENT made of THREE tokens. Counting tokens is a proxy for
-    "how much of MSX BASIC works" and it breaks down exactly where composites
-    exist: it says `ON` is one thing to get right when it is eight.
-    So there are TWO denominators, each right for its own question, and neither
-    replaces the other:
-      * TOKEN (159, `keywords()`): is every token in the table implemented?
-        Guarded by selftest S20, which is NOT to be weakened to move a count.
-      * STATEMENT (this): how much of the LANGUAGE works? 159 minus the five
-        keywords with no bare statement form -- `DEF GET ON PUT USING`, which
-        would otherwise double-count against their own composites -- plus the
+    The keyword table is a token denominator, and `ON ERROR GOTO` is one
+    statement made of three tokens, so counting tokens says `ON` is one thing to
+    get right when it is eight. Two denominators, each right for its own question:
+      * TOKEN (`keywords()`): is every token in the table implemented? Guarded by
+        selftest S20, which is not to be weakened to move a count.
+      * STATEMENT (this): how much of the language works? The keywords minus those
+        with no bare statement form (`no_bare_form()`, e.g. `DEF GET ON PUT
+        USING`, which would double-count against their own composites), plus the
         composite and channel statement names.
-    ⚠️ A STATED IMPRECISION RATHER THAN A HIDDEN ONE: this set still counts SYNTAX
-    PARTICLES (`THEN`, `TO`, `STEP`, `ELSE`, `AS`, `OFF`) as statements. They are
-    not. Removing them is re-tiering the keyword umbrella, which is ruled out, so
-    the count carries the flaw openly instead of being quietly adjusted.
+    Stated imprecision: this set still counts syntax particles (`THEN`, `TO`,
+    `STEP`, `ELSE`, `AS`, `OFF`) as statements. They are not; removing them is
+    re-tiering the keyword umbrella, which is ruled out, so the count carries the
+    flaw openly.
 
-    🎚️ **REFINED BY JOOST 2026-09-17**: *"works correctly in the happy path,
-    unless there is no happy path in which case it works correctly in the normal
-    failing path"*. So the REFUSE-ON-SIGHT words are back IN this denominator.
-    They were removed on 2026-09-14 because "a TIER 1 bar reading 'refuses
-    correctly' would be a TIER 6 reading wearing a TIER 1 label" -- and the
-    refinement answers that directly: TIER 6 is *every* error situation, while
-    for these words the refusal is the ONLY path there is, so it is the normal
-    one. A word that refuses where the reference refuses, with the same code, has
-    got its whole behaviour right."""
+    Refuse-on-sight words are in this denominator: "works correctly in the happy
+    path, unless there is no happy path in which case it works correctly in the
+    normal failing path". Tier 6 is every error situation, while for these words
+    the refusal is the only path there is, so it is the normal one; a word that
+    refuses where the reference refuses, with the same code, has its whole
+    behaviour right."""
     kws = keywords() if kws is None else kws
     return sorted((set(kws) - set(no_bare_form())
                    - set(particles())) | composite_names())
@@ -1288,9 +1138,9 @@ def statements(kws=None):
 def tier1_statements(stmts=None, conn=None, forms=None, kws=None):
     """TIER 1 over the STATEMENT denominator -- composites included.
 
-    ⚠️ `forms` and the open-item lookup are still computed over the KEYWORD set,
-    because that is what the pin and TODO.md are keyed by; only the set being
-    AWARDED over changes."""
+    `forms` and the open-item lookup are still computed over the keyword set,
+    because the pin and TODO.md are keyed by it; only the set being awarded over
+    changes."""
     kws = keywords() if kws is None else kws
     stmts = statements(kws) if stmts is None else stmts
     conn = knife_connected() if conn is None else conn
@@ -1306,31 +1156,26 @@ def tier1_statements(stmts=None, conn=None, forms=None, kws=None):
 def blocks_tier1(entry):
     """Does this keyword_tiers entry hold an open item that blocks TIER 1?
 
-    🔴 ONLY A TIER **1** ITEM DOES, AND READING IT AS "ANY OPEN ITEM" WAS MY
-    MISTAKE (corrected 2026-09-14). Joost's rule says "no open item", and Joost's
-    TIER LADDER says what the tiers mean: HAPPY PATH -> REASONABLE TIME -> COMMON
-    ERRORS -> RAM USAGE -> ON-PAR SPEED -> EVERY ERROR (RAM inserted 09-22,
-    swapped above speed 09-24). **An item at tier n says tier n is not
-    reached. It says nothing about tier n-1.** A keyword that is SLOWER THAN THE
-    REFERENCE can have a perfect happy path -- the speed item on `FOR`/`GOTO`
-    says so in its own text: *"the interpreter is 2.5-3.8x slower (TIER 2,
-    reasonable time, is met)"*.
-    🎯 MEASURED COST OF THE MISTAKE: 15 statements were held out of TIER 1 by items
-    that are not about the happy path at all -- eleven at TIER 6 (an exhaustive
-    error case), three at the speed tier (then TIER 4) and one at TIER 3 (a common error).
-    ⚠️ The tuple is `(tier, lines, evidence)` and `(None, [], 'SUPPORTED')` is
-    TRUTHY, so this reads the FIRST element -- the trap selftest S28 pins."""
+    Only a tier 1 item does. The ladder is happy path, reasonable time, common
+    errors, RAM usage, on-par speed, every error, and an item at tier n says tier
+    n is not reached, not that tier n-1 is not. A keyword slower than the
+    reference can have a perfect happy path: the speed item on `FOR`/`GOTO` says
+    "the interpreter is 2.5-3.8x slower (TIER 2, reasonable time, is met)".
+    Measured: reading it as "any open item" held 15 statements out of tier 1 by
+    items that are not about the happy path (eleven at tier 6, three at the speed
+    tier, one at tier 3).
+    The tuple is `(tier, lines, evidence)` and `(None, [], 'SUPPORTED')` is
+    truthy, so this reads the first element; selftest S28 pins the trap."""
     return entry is not None and entry[0] == 1
 
 
 def tier1_keywords(kws, conn=None, forms=None):
-    """The keywords Joost's TIER 1 rule awards, computed ONCE for every caller.
+    """The keywords the TIER 1 rule awards, computed once for every caller.
 
-    ⚠️ The open-item clause reads `kt[kw][0] is not None`, NOT `bool(kt[kw])` --
-    the entry is a TUPLE `(tier, lines, evidence)` and `(None, [], 'SUPPORTED')` is
-    TRUTHY, so a truthiness test marks EVERY keyword as carrying an open item. That
-    bug reported PSET as blocked by an item it does not have, and only comparing it
-    against PAINT (which really does carry a speed item) exposed it."""
+    The open-item clause reads `kt[kw][0] is not None`, not `bool(kt[kw])`: the
+    entry is a tuple and `(None, [], 'SUPPORTED')` is truthy, so a truthiness test
+    marks every keyword as carrying an open item (it reported PSET blocked by an
+    item it does not have)."""
     conn = knife_connected() if conn is None else conn
     forms = kwsweep_forms(kws) if forms is None else forms
     out = set()
@@ -1342,8 +1187,8 @@ def tier1_keywords(kws, conn=None, forms=None):
 
 
 def fmt_keywords(its, kws, evidence=None, t3=None, connected=None, forms=None):
-    """🔴 INJECTABLE like fmt_markdown (D-PINONLY, 2026-09-24): S8 called this on
-    the LIVE pin, so when a partial pin was refused the selftest died with it."""
+    """Injectable like fmt_markdown, so a selftest does not read the live pin (a
+    refused partial pin would kill it)."""
     kt = keyword_tiers(its, kws, evidence)
     t3 = kwsweep_t3(kws) if t3 is None else t3
     conn = knife_connected() if connected is None else connected
@@ -1390,26 +1235,21 @@ FOOTER = ("**\"No open gap\" is not \"verified\", and a kwsweep verdict is NOT a
 
 
 def _composite_section(kws, evidence=None, conn=None, forms=None):
-    """The statements that are NOT single keywords, and why none is awarded yet.
+    """The statements that are not single keywords: composites and channel statements.
 
-    🎚️ D-KWCOMPOSITE/D-KWSUBJECT (Joost, 2026-09-14). `ON ERROR GOTO`, `PRINT #`
-    and their siblings are statements in their own right with their own N -- but
-    they are NOT in the 159-keyword denominator and must never be, or the count of
-    what this tree implements would inflate itself by renaming. So they get their
-    own section, and the rows that drive them are rendered HERE rather than being
-    credited to whichever keyword happens to come first.
-    🔴 THIS DOCSTRING ONCE SAID "NONE OF THEM CAN REACH TIER 1 TODAY", and that was
-    true for about a day. The instrument it asked for already exists and is not a
-    composite-aware CUT at all: `knife_connected()` is keyed by the stmt_table entry
-    a cut removes, and a composite has none of its own -- but `record()` also files
-    the cut under the SUBJECT of the row that responded to it, so cutting `ON` or
-    `DEF` or `MAX` connects the composite its row is about. `USING`'s token $E4 is
-    not in stmt_table at all and `PRINT USING` is connected anyway, which is the
-    proof the keying was the only thing in the way.
-    ⚠️ What a composite still needs, and what the four TIER 0 rows below are short
-    of, is the ordinary bar: an AUTHORED form list and a row per form. `ON KEY`,
-    `ON STOP` and `ON STRIG` need a key or a trigger PRESSED, and `INPUT$` needs its
-    console form implemented -- none of that is an instrument problem."""
+    `ON ERROR GOTO`, `PRINT #` and their siblings are statements in their own
+    right with their own N, but they are not in the keyword denominator, so they
+    get their own section and the rows that drive them are rendered here rather
+    than credited to whichever keyword comes first.
+    Connectedness needs no composite-aware cut: `knife_connected()` is keyed by
+    the stmt_table entry a cut removes, and a composite has none, but `record()`
+    also files the cut under the subject of the row that responded to it, so
+    cutting `ON`, `DEF` or `MAX` connects the composite its row is about.
+    `USING`'s token $E4 is not in stmt_table and `PRINT USING` is connected anyway.
+    What a composite still needs is the ordinary bar: an authored form list and a
+    row per form. `ON KEY`, `ON STOP` and `ON STRIG` need a key or a trigger
+    pressed, and `INPUT$` needs its console form implemented; none of that is an
+    instrument problem."""
     try:
         import kwforms
     except ImportError:
@@ -1451,9 +1291,7 @@ def _composite_section(kws, evidence=None, conn=None, forms=None):
                 miss.append("missing " + " ".join(gap))
         if n not in conn:
             miss.append("not knife-proven CONNECTED")
-        # \U0001f534 D-KWSTATUS: a composite gets the same STATUS vocabulary as a
-        # keyword. It said `TIER 0` until 2026-09-23 -- the eleventh meaning of
-        # that token, and the one the negative control below caught.
+        # a composite gets the same status vocabulary as a keyword
         reached = (STATUS["COVERED"][0] if n in awarded
                    else STATUS["GAP"][0] if need and not seen
                    else STATUS["PARTIAL"][0] if need and n in conn
@@ -1466,11 +1304,8 @@ def _composite_section(kws, evidence=None, conn=None, forms=None):
 
 def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
                  kwtime=None, t6=None, kwram=None):
-    """🔴 `evidence`/`t3` are INJECTABLE because S14 was not hermetic: it built its
-    markdown from the LIVE build/kwsweep-verdicts.json, so the expected `LOF` row
-    changed the moment a sweep re-ran and gave LOF a verdict (it gained a
-    `; kwsweep SUPPORTED` suffix). The test had been passing on the pin's contents,
-    not on the formatter's behaviour."""
+    """Injectable (`evidence`, `t3` and the pins) so the selftest does not read the
+    live build/kwsweep-verdicts.json."""
     """The same table as a document -- the go-public status page in embryo.
 
     Joost, 2026-09-10: *"this table will also be very valuable if we eventually
@@ -1478,27 +1313,23 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     _long_ time."* One source, two renderings; the honesty footer travels with
     both.
     """
-    # ⚠️ BOUND BEFORE THE DOCUMENT IS BUILT, because the denominator
-    # section prints counts derived from them. They used to be bound
-    # halfway down, which made that section an UnboundLocalError.
+    # Bound before the document is built, because the denominator section prints
+    # counts derived from them.
     kt = keyword_tiers(its, kws, evidence)
     t3 = kwsweep_t3(kws) if t3 is None else t3
     conn = knife_connected() if connected is None else connected
-    # ⚠️ `forms` BEFORE `t1` (D-PINONLY, 2026-09-24): tier1_keywords took no
-    # forms here and fetched them LIVE, so S14 still read the pin it had been
-    # made injectable to avoid -- invisible until a partial pin was refused.
+    # `forms` before `t1`: tier1_keywords would otherwise fetch them live and read
+    # the pin the selftest made injectable to avoid.
     forms = kwsweep_forms(kws) if forms is None else forms
     t1 = {kw for kw in tier1_keywords(kws, conn, forms)
           if not blocks_tier1(kt.get(kw))}
     nobare = no_bare_form()
     parts = particles()
     refuses = refuse_only()
-    # 🔴 INJECTABLE FOR THE SAME REASON `evidence`/`t3` ARE, AND S14 PROVED IT
-    # THE HARD WAY. Putting the FORM COUNT into a keyword row made this function
-    # read `build/kwsweep-verdicts.json` -- which `make gates` DELETES in its
-    # build step -- so S14 passed at the prompt and FAILED in the battery, on
-    # the same bytes. A selftest that depends on a build artefact is a flake
-    # with a schedule.
+    # Injectable for the same reason `evidence`/`t3` are: reading
+    # `build/kwsweep-verdicts.json`, which `make gates` deletes in its build step,
+    # made the selftest pass at the prompt and fail in the battery on the same
+    # bytes.
     del PIN_NOTES[:]
     t2, t5 = kwtime_rungs(kws) if kwtime is None else kwtime
     t6 = t6_keywords(kws, kwsweep_t6_cover(kws)) if t6 is None else t6
@@ -1511,11 +1342,9 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
     out += [f"> ⏱ {n}." for n in PIN_NOTES] + ([""] if PIN_NOTES else [])
     out += [
            "| tier | meaning | open items |", "|---|---|---|"]
-    # 🎚️ REFINED BY JOOST 2026-09-17. The original read "works correctly in the
-    # happy path", which left five words with nowhere to stand: `SET`, `IPL`,
-    # `CMD`, `ATTR$` and `CALL` have no happy path on an MSX1 at all, and were
-    # therefore held out of the STATEMENT denominator as things that could never be
-    # awarded. His refinement gives them a path: the normal FAILING one.
+    # The tier 1 bar is "works correctly in the happy path", or, for the words with
+    # no happy path on an MSX1 (`SET`, `IPL`, `CMD`, `ATTR$`, `CALL`), in the
+    # normal failing path.
     meaning = {"TIER 1": "works correctly in the happy path — or, where there is "
                          "no happy path, in the normal failing path",
                "TIER 2": "works in reasonable time",
@@ -1531,12 +1360,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
             "## Two denominators, and which question each answers", "",
             "**TOKEN \u2014 %d** (`basic/kwtable.inc`): is every token in the table "
             "implemented? That is what the per-keyword sections below count.\n"
-            # 🔴 THE EXCLUSION LIST IS GENERATED, and it was not always: it
-            # named five words by hand while kwforms.NO_BARE_FORM had held SIX
-            # since 2026-09-14 (`MAX` joined and the sentence did not). A
-            # document whose prose disagrees with the code that computes its own
-            # number is the failure class this tree keeps meeting.
-            #
+            # The exclusion list is generated from kwforms.NO_BARE_FORM, so the prose
+            # cannot disagree with the code that computes the number.
             "**STATEMENT \u2014 %d**: how much of the LANGUAGE works? The %d "
             "keywords that have a bare statement form (%s do not, and would "
             "double-count against their own "
@@ -1568,10 +1393,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
             "ITS OWN worth tiering \u2014 `A AND B` has a truth table to get right and "
             "`THEN` has nothing."
             % (len(kws), len(statements(kws)),
-               # 🔴 THIS MUST MATCH `statements()` OR THE SENTENCE STOPS ADDING
-               # UP. It subtracted refuse_only until 2026-09-17, and the moment
-               # Joost's refinement brought those five back into the denominator
-               # the prose read "143 + 19" beside a total of 167.
+               # Must match `statements()`, or the sentence stops adding up: the
+               # refuse-only words are in the denominator, so they are not subtracted.
                len(set(kws) - set(no_bare_form()) - set(particles())),
                _nobare_prose(),
                len(composite_names()),
@@ -1606,9 +1429,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
         out.append("| %s | %s | %d | %s |"
                    % (STATUS[st][0], STATUS[st][1], len(groups[st]),
                       " ".join(f"`{k}`" for k in sorted(groups[st]))))
-    # 🎚️ THE HEADLINE ANSWER TO "WHAT IS STILL MISSING". Counting the ticks per
-    # rung says, in one table, how much of the ladder has ever been climbed --
-    # and the four zeroes are the work nobody can see from the status column.
+    # What is still missing: the ticks per rung show how much of the ladder has
+    # been climbed, and the zeroes are work the status column does not show.
     out += ["", "### What has been PROVEN, per rung", "",
             "| rung | what a tick requires | keywords proving it |",
             "|---|---|---|"]
@@ -1632,8 +1454,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
                  " (economy measured for %d)" % len(t4c) if r == "T4" else "")
         out.append("| %s | %s | **%d** of %d%s |"
                    % (r, _req[r], _prov[r], len(kws), extra))
-    # 🪜 AND THE LADDER, WHICH THE PER-RUNG COUNT CANNOT SHOW: a T3 tick above a
-    # missing T2 is counted in the T3 row above but reaches nothing here.
+    # The ladder, which the per-rung count cannot show: a T3 tick above a missing
+    # T2 is counted in the T3 row but reaches nothing here.
     _lvl = {}
     for kw in kws:
         n = ladder_level(proven_rungs(kw, forms.get(kw, set()), kw in conn, t3, t2,
@@ -1656,12 +1478,9 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
             "the normal case here, and was invisible until 2026-09-23.", "",
             "| keyword | known against | proven | evidence |",
             "|---|---|---|---|"]
-    # 🎯 ONE CALL, NOT A FIFTEEN-ARM CHAIN. Every arm this replaced printed its
-    # own sentence, and they drifted: the `t1` arm said "no open item" for
-    # keywords with four, while the arm two below it existed precisely to name
-    # the item it claimed did not exist. A status plus EVIDENCE COLUMNS cannot
-    # do that -- the open-item count is a column, so it is either there or it is
-    # not.
+    # One call, not a long chain of arms that each printed their own sentence and
+    # drifted apart; a status plus evidence columns cannot, since the open-item
+    # count is a column.
     for kw in sorted(kws):
         st, ev = status_of(kt, kw, t3, conn, t1, nobare, parts, refuses, forms)
         pr = proven_cell(kw, forms.get(kw, set()), kw in conn, t3, t2, t5,
@@ -1691,8 +1510,8 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
 
 
 def _entry_section(its):
-    """D-ENTRYTIERS: the BDOS rows (tools/entry_table.py), ahead of the keyword
-    rows -- Joost 2026-11-08, the entry points outrank BASIC."""
+    """The BDOS rows (tools/entry_table.py), ahead of the keyword rows: the entry
+    points outrank BASIC."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import entry_table
     return (entry_table.fmt_markdown(its).splitlines() + [""]
@@ -1722,9 +1541,9 @@ def main(argv=None):
         return 2
     kws = keywords()
     if a.markdown:
-        # 🔴 REFUSE RATHER THAN RENDER FROM A PIN THAT ISN'T THERE -- see
-        # `pin_rows`. The document is mostly evidence columns; without the pin it
-        # is a confident table of nothing, and it would pass every gate.
+        # Refuse rather than render from a pin that isn't there (see `pin_rows`): the
+        # document is mostly evidence columns, and without the pin it is a confident
+        # table of nothing that would pass every gate.
         n, why = pin_rows()
         if not n and not a.allow_no_pin:
             print("\U0001f534 tier_table --markdown REFUSES: the kwsweep pin is "
@@ -1740,14 +1559,9 @@ def main(argv=None):
         print(f"  {t:10} {n:3}")
     nest = nested_open(todo_items.full_text())
     if nest:
-        # 🔴 THE MESSAGE SAYS WHAT `nested_open` ACTUALLY CHECKS. It used to read
-        # "carry no tier and no marker", and it never tested either: the function
-        # returns EVERY indented `- [ ]` line, which its own docstring says is the
-        # design ("Reported, never silently counted") because the top-level scans
-        # cannot see inside a block at all. Acting on the old wording -- adding
-        # markers to silence it -- changed nothing and could not, which is the
-        # readout-blind-to-its-own-subject class one level up: a message that
-        # describes a filter the code does not apply.
+        # The message says what `nested_open` checks: every indented `- [ ]` line,
+        # because the top-level scans cannot see inside a block, so they are
+        # reported, never filtered.
         print(f"  \u26a0\ufe0f {len(nest)} NESTED open checkbox(es) -- the top-level "
               "tier/marker scans cannot see inside a block, so these are reported "
               "in full, never filtered. Read them: a keyword one of them names is "
@@ -1802,8 +1616,8 @@ def selftest():
     kws = ["LOF", "PUT", "AND", "KEY", "DEF", "FN", "ZZZ", "CLEAR"]
     g = kw_gaps(its, kws)
     arm("S5 backticked keywords map to their item's tier", g.get("LOF") == {("TIER 1", 2)} and g.get("PUT") == {("TIER 1", 2)})
-    # 🔴 D-TIER5RAM: the grammar and the NAMES are two places, and the renumber
-    # that added TIER 6 updated only one -- ten items silently read as UNTAGGED.
+    # The grammar and the names are two places; a renumber that updated only the
+    # names left items parsing as untagged.
     arm("S5b TIER 6 parses as a tier (the grammar, not just the name table)",
         TAG.match("      🎚️ TIER 6 — every error situation") is not None)
     arm("S5c NEGATIVE: TIER 7 does NOT parse, so the range is a real bound",
@@ -1812,24 +1626,20 @@ def selftest():
         all(TAG.match(f"      🎚️ {t} — x") for t in TIERS))
     arm("S6 `DEF FN` yields both keywords", g.get("DEF") == {("TIER 5", 9)} and g.get("FN") == {("TIER 5", 9)})
     arm("S7 unbackticked English words (AND, KEY) do NOT match", "AND" not in g and "KEY" not in g)
-    # \U0001f534 D-KWSTATUS: the line this used to pin ("no known gap (NOT a tier
-    # -- ...)") was its own bucket in the text emitter. A keyword with nothing
-    # known about it is UNPROVEN now -- same fact, and it no longer needs a
-    # sentence explaining that the bucket is not a tier.
+    # A keyword with nothing known about it is UNPROVEN, and needs no sentence
+    # explaining that the bucket is not a tier.
     _fk = fmt_keywords(its, kws, evidence={}, t3=set(), connected=set(), forms={})
     arm("S8 a keyword with no item is absent from gaps, present in the footer",
         "ZZZ" not in g
         and any(l.startswith(STATUS["UNPROVEN"][0]) and "ZZZ" in l
                 for l in _fk.split("\n"))
         and _fk.split("\n")[-1].startswith("8 keywords"))
-    # \U0001f534 AND THE TEXT EMITTER MUST NOT LABEL ANYTHING TIER 0 EITHER. S14
-    # covers the markdown; without this the two halves could drift apart again,
-    # which is the exact failure this sheet has already had once.
+    # The text emitter must not label anything TIER 0 either; S14 covers the
+    # markdown, and without this the two halves could drift apart.
     arm("S8b NEGATIVE: the text summary carries no TIER 0 bucket",
         "TIER 0" not in _fk)
-    # 🎚️ D-KWPROVEN (Joost, 2026-09-23: *"lack of items at a tier for a command
-    # does not actually mean there are no defects"*). A rung is ticked by a
-    # DECLARED, SCORED row and by nothing else -- least of all by silence.
+    # A rung is ticked by a declared, scored row and by nothing else, least of all
+    # by silence.
     _pr = lambda **kw: proven_rungs(kw.pop("k", "LOCATE"), kw.pop("f", set()),
                                     kw.pop("c", False), kw.pop("t", set()))
     arm("S36 T1 needs its forms AND connectedness",
@@ -1842,23 +1652,22 @@ def selftest():
     arm("S36d T3 needs a PROVES-T3 row",
         proven_rungs("LOF", {"length"}, True, {"LOF"})["T3"]
         and not proven_rungs("LOF", {"length"}, True, set())["T3"])
-    # 🏗️ Joost 2026-09-29, (a): T6✓ implies T3✓ -- every reference error covers
-    # the common ones. The NEGATIVE keeps the connectedness rule for it too.
+    # T6✓ implies T3✓: every reference error covers the common ones. The negative
+    # keeps the connectedness rule for it too.
     arm("S36za T6 ticks T3 with no PROVES-T3 row",
         proven_rungs("LOF", {"length"}, True, set(), t6={"LOF"})["T3"])
     arm("S36zb NEGATIVE: a T6 cover that is NOT connected ticks no T3",
         not proven_rungs("LOF", {"length"}, False, set(), t6={"LOF"})["T3"])
-    # 🏗️ Joost 2026-09-29, (A): a declared not-applicable T3 counts for the ladder
-    # and RENDERS as T3∅ -- never as a measured tick.
+    # A declared not-applicable T3 counts for the ladder and renders as T3∅, never
+    # as a measured tick.
     arm("S36zc a T3_NA keyword ticks T3 and renders it as T3∅",
         proven_rungs("REM", set(), True, set())["T3"]
         and "T3∅" in proven_cell("REM", set(), True, set()))
     arm("S36zd NEGATIVE: a keyword NOT declared, with no row and no T6, ticks no T3",
         "REM" in T3_NA and "LOF" not in T3_NA
         and not proven_rungs("LOF", {"length"}, True, set())["T3"])
-    # 🔴 THE HONEST GAP, PINNED. If this ever fires, a proving row type was
-    # added for one of these rungs -- which must be a DELIBERATE act with its
-    # own definition of what the row proves, not a side effect.
+    # A proving row type added for a rung that has none must be a deliberate act
+    # with its own definition of what the row proves, not a side effect.
     arm("S36f the ladder stops at the first gap",
         ladder_level({"T1": True, "T2": False, "T3": True, "T4": False, "T5": False, "T6": False}) == 1)
     arm("S36g NEGATIVE: no T1 is level 0 whatever is above it",
@@ -1872,8 +1681,8 @@ def selftest():
                          t6={"LOF"}, t4={"LOF"})["T5"]
         and not proven_rungs("LOF", {"length"}, True, {"LOF"}, {"LOF"},
                              t6={"LOF"})["T4"])
-    # 🧮 T4 (Joost, 2026-09-30): every authored form needs a SUPPORTED row that
-    # kwram rated PASS on (a) AND (b); (c) is shown, never ticked.
+    # T4: every authored form needs a SUPPORTED row that kwram rated PASS on (a) and
+    # (b); (c) is shown, never ticked.
     _rsw = {"rom_fingerprint": "git=a main=1",
             "rows": {"absr": {"stmt": "PRINT ABS(-1)", "form": "magnitude",
                               "verdict": "SUPPORTED"}}}
@@ -1890,8 +1699,7 @@ def selftest():
                                                       ram=_rm("PASS", "FAIL", 2.1))[1]))
     arm("S36zh NEGATIVE: an UNRATED (a) is no T4 -- silence is not a tick",
         kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("UNRATED", "PASS"))[0] == set())
-    # ⏱ DAILY SWEEPS (Joost 2026-10-13): a kwram pin from another build is USED,
-    # and the sheet says so -- it was refused while kwram ran on every ROM change.
+    # A kwram pin from another build is used and the sheet says so.
     del PIN_NOTES[:]
     try:
         kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "PASS", fp="git=b main=2"))
@@ -1903,7 +1711,7 @@ def selftest():
     del PIN_NOTES[:]
     kwram_rungs(["ABS"], sweep=_rsw, ram=_rm("PASS", "PASS"))
     arm("S36zi NEGATIVE: a pin from the SAME build adds no note", PIN_NOTES == [])
-    # 🏗️ D-KWT6 (Joost 2026-09-27): T6 ticks only on a FULL cover of a MEASURED set.
+    # T6 ticks only on a full cover of a measured set.
     _es = {"LOF": {"length": frozenset({5, 13})}}
     _ff = lambda kw: ("length",) if kw == "LOF" else ()
     _t6 = lambda cov, es=_es: t6_keywords(["LOF"], cov, es, _ff)
@@ -2019,7 +1827,7 @@ def selftest():
         stmt_keyword("a=abs(-5)", {"ABS", "A"} - {"A"}) == "ABS" and stmt_keyword('a$=mid$("hi",1,1)', {"MID$"}) == "MID$"
         and stmt_keyword("A=1", {"ABS"}) is None)
     arm("S20 the full list names every keyword exactly once", sorted(kt) == sorted(kws))
-    # 🎚️ D-KWTIER1: Joost's rule, and the three ways it must REFUSE.
+    # The TIER 1 rule, and the three ways it must refuse.
     _need = set(__import__("kwforms").forms_for("PSET") or ())
     arm("S26 TIER 1 needs CONNECTED, every authored form, and no open item",
         tier1_status("PSET", _need, True, False)[0] is True
@@ -2029,33 +1837,30 @@ def selftest():
     arm("S27 a keyword with NO authored form list is UNRATED, never satisfied",
         tier1_status("ZZQNOSUCH", {"a", "b", "c"}, True, False) == (
             False, "UNRATED — no authored form list"))
-    # 🔴 THE TRUTHY-TUPLE TRAP: keyword_tiers' entry is (tier, lines, evidence), and
-    # `(None, [], 'SUPPORTED')` is TRUTHY -- testing `bool(entry)` marks EVERY
-    # keyword as carrying an open item. Measured: it reported PSET blocked by an
-    # item it does not have, and only a comparison against PAINT (which really does
-    # carry one) exposed it.
+    # The truthy-tuple trap: keyword_tiers' entry is `(tier, lines, evidence)` and
+    # `(None, [], 'SUPPORTED')` is truthy, so testing `bool(entry)` marks every
+    # keyword as carrying an open item.
     arm("S28 the open-item clause reads the tuple's FIRST element, not its truthiness",
         bool((None, [], "SUPPORTED")) is True
         and ((None, [], "SUPPORTED")[0] is not None) is False)
-    # 🎚️ D-KWSUBJECT: a row may DECLARE the statement it is about, because
-    # derivation cannot see `#` (punctuation) and `using "##"` never says PRINT.
-    # ⚠️ THE REAL TABLE, not this selftest's fixture `kws` -- `known_subject` asks
-    # whether a name is scoreable, and the fixture holds three invented keywords.
+    # A row may declare the statement it is about, because derivation cannot see
+    # `#` (punctuation) and `using "##"` never says PRINT. This uses the real
+    # table, not the fixture `kws`: `known_subject` asks whether a name is scoreable.
     _kwset = set(kwtable_keywords())
     arm("S29 a DECLARED subject wins over the one derived from the crunch body",
         stmt_subject("input#1,a$", _kwset) == "INPUT"
         and stmt_subject("input#1,a$", _kwset, "INPUT #") == "INPUT #"
         and stmt_subject('using "##"', _kwset, "PRINT USING") == "PRINT USING")
-    # 🔴 A TYPO MUST NOT CREATE A BUCKET NOTHING COUNTS. Adopting an unknown name
-    # would move the row off its keyword AND out of every tally, silently -- the
-    # `kwcover` lesson: refuse a degenerate input rather than answer from it.
+    # A typo must not create a bucket nothing counts: adopting an unknown name would
+    # move the row off its keyword and out of every tally. Refuse a degenerate input
+    # rather than answer from it.
     arm("S30 a declared subject that names nothing scoreable is REFUSED, not adopted",
         stmt_subject('using "##"', _kwset, "PRINT USNIG") == "USING"
         and known_subject("PRINT USING", _kwset) is True
         and known_subject("PRINT #", _kwset) is True
         and known_subject("PRINT USNIG", _kwset) is False)
-    # 🎚️ D-KWSTMTDEN: the STATEMENT denominator, and the two selftests that keep
-    # it from drifting into the TOKEN one.
+    # The statement denominator, and the selftests that keep it from drifting into
+    # the token one.
     _st = statements(kws)
     arm("S31 the statement set is the keywords MINUS the bare-formless PLUS the "
         "composites, each exactly once",
@@ -2063,28 +1868,24 @@ def selftest():
         and set(_st) == (set(kws) - set(no_bare_form())) | composite_names()
         and not (set(_st) & set(no_bare_form()))
         and composite_names() <= set(_st))
-    # 🔴 THE POINT OF THE WHOLE SLICE: before D-KWSTMTDEN a composite could not be
-    # awarded AT ALL, because the award iterated the keyword table and no composite
-    # is in it. A form list and a knife cut were not enough.
+    # A composite can be awarded: the award must iterate composites, which are not
+    # in the keyword table.
     arm("S32 a COMPOSITE can be awarded, and is refused for the same three reasons "
         "a keyword is",
         tier1_status("ON GOTO", {"index-goto"}, True, False)[0] is True
         and tier1_status("ON GOTO", {"index-goto"}, False, False)[0] is False
         and tier1_status("ON GOTO", {"index-goto"}, True, True)[0] is False
         and tier1_status("ON GOTO", set(), True, False)[0] is False)
-    # 🎚️ Joost, 2026-09-14: particles are TOKENS, never statements.
-    # ⚠️ THE REAL TABLE AGAIN, not the fixture `kws` -- the same trap S29/S30 fell
-    # into: the fixture holds three invented keywords and no particles at all, so
-    # every clause below would pass vacuously.
+    # Particles are tokens, never statements. This uses the real table: the fixture
+    # holds no particles, so every clause would pass vacuously.
     _real = set(kwtable_keywords())
     arm("S33 every particle is in the TOKEN set and in NO case in the STATEMENT set",
         particles() <= _real
         and not (particles() & set(statements(_real)))
         and operators() <= set(statements(_real)))
-    # 🔴 AN ITEM AT TIER n BLOCKS TIER n, NOT TIER n-1 (corrected 2026-09-14).
-    # Reading "no open item" as "no open item AT ANY TIER" held 15 statements out
-    # of TIER 1 on items that say nothing about the happy path -- the speed item
-    # on FOR/GOTO says so in its own text: "TIER 2, reasonable time, is met".
+    # An item at tier n blocks tier n, not tier n-1: reading "no open item" as "at
+    # any tier" held 15 statements out of tier 1 on items that say nothing about the
+    # happy path.
     arm("S34 only a TIER 1 item blocks TIER 1",
         blocks_tier1((1, [7], "SUPPORTED")) is True
         and blocks_tier1((3, [7], "SUPPORTED")) is False
@@ -2092,54 +1893,42 @@ def selftest():
         and blocks_tier1((5, [7], "SUPPORTED")) is False
         and blocks_tier1((None, [], "SUPPORTED")) is False
         and blocks_tier1(None) is False)
-    # 🎚️ INVERTED BY JOOST'S 2026-09-17 REFINEMENT. It read "and in NO case in
-    # the STATEMENT set" -- the right guard for the old rule, and the wrong one the
-    # moment a word with no happy path was given a path. It now asserts the
-    # POSITIVE: every refuse-only word IS a statement and its bar IS the refusal,
-    # so an edit that quietly drops one back out, or gives one a bar that is not
-    # `("refuse",)`, still fails here. A guard that contradicts a ruling is the
-    # guard working; re-aim it, never weaken it.
+    # Asserts the positive: every refuse-only word is a statement and its bar is the
+    # refusal, so an edit that quietly drops one out, or gives one another bar,
+    # fails here. A guard that contradicts a ruling is the guard working; re-aim it,
+    # never weaken it.
     arm("S35 every refuse-only word is in the TOKEN set AND in the "
         "STATEMENT set, barred on its refusal",
         refuse_only() <= _real
         and refuse_only() <= set(statements(_real))
         and not (refuse_only() & particles()))
-    # LOF's only authored form is `length`; handing it in makes the rows below
-    # depend on THIS fixture and not on whatever pin happens to be on disk.
+    # LOF's only authored form is `length`; handing it in makes the rows below depend
+    # on this fixture and not on whatever pin is on disk.
     md = fmt_markdown(its, kws, evidence={}, t3=set(), connected=set(),
                       forms={"LOF": {"length"}}, kwtime=(set(), {}), t6=set(), kwram=(set(), {}))
     _s14 = [("summary row",
              "| TIER 1 | works correctly in the happy path \u2014 or, where there "
              "is no happy path, in the normal failing path | 1 |" in md),
-            # \U0001f534 D-KWSTATUS: THE ROWS SAY STRICTLY MORE THAN THEY DID.
-            # `LOF`'s old cell was "open TIER 1 item, TODO.md 2" and mentioned
-            # neither that it HAS all its forms nor that it is NOT knife-proven
-            # -- both of which a reader needs to know what to do about it.
+            # the LOF row reports its forms and whether it is knife-proven, as well
+            # as its open item
             ("LOF row",
              "| `LOF` | \U0001f534 GAP | level 0 \u00b7 T1\u2014 T2\u2014 T3\u2014 T4\u2014 T5\u2014 T6\u2014 | "
              "knife \u2717 \u00b7 1/1 forms \u00b7 1 open, worst TIER 1 (%s) |" % _IDS[2] in md),
             ("ZZZ row",
              "| `ZZZ` | \u26aa UNPROVEN | level 0 \u00b7 T1\u2014 T2\u2014 T3\u2014 T4\u2014 T5\u2014 T6\u2014 | "
              "knife \u2717 \u00b7 no form list |" in md),
-            # \U0001f534 THE INVARIANT THE WHOLE REDESIGN EXISTS FOR, AS A NEGATIVE
-            # CONTROL. `TIER 0` meant eleven different things and read as a rank
-            # of zero; if it ever comes back, the sheet has started scoring
-            # keywords on the ITEM priority scale again.
-            # \u26a0\ufe0f ABOUT CELLS, NOT MENTIONS. The header and the honesty
-            # footer legitimately EXPLAIN the retired token -- forbidding the
-            # words would forbid recording why they went. What must never come
-            # back is a keyword or composite LABELLED with it.
+            # Negative control: `TIER 0` must not label a keyword or composite. This
+            # is about cells, not mentions: the header and the honesty footer
+            # legitimately explain the retired token.
             ("NEGATIVE: no row is labelled TIER 0", "| TIER 0 |" not in md),
-            # \U0001f534 AND A COVERED ROW STILL CARRIES ITS OPEN-ITEM COUNT. The old
-            # `t1` arm printed "no open item" for keywords with four; the count
-            # is a COLUMN now, so it cannot go missing.
+            # a covered row still carries its open-item count; the count is a column,
+            # so it cannot go missing
             ("NEGATIVE: no row claims 'no open item'", "no open item" not in md),
-            # 🎚️ D-KWPROVEN: the LADDER is back and it is its own column.
+            # the ladder is its own column
             ("proven column header", "| keyword | known against | proven | evidence |" in md),
             ("the rung summary is printed", "### What has been PROVEN, per rung" in md),
             ("honesty footer", "not \"verified\"" in md),
             # the last column is the item's content-derived id, not its line
-            # (a line moved with every TODO.md edit)
             ("open-items row", "| `LOF`, `PUT` | TIER 1 | 🤖 | `LOF` and `PUT#1,255` | %s |"
              % _IDS[2] in md),
             ("id, not line", str(_IDS.get(2)).startswith("T-"))]

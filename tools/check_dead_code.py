@@ -2,160 +2,125 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Standing gate: TRANSITIVE dead-code sweep, BOTH builds.
+"""Standing gate: transitive dead-code sweep, both builds.
 
-docs/spec-deadcode-gate.md. Built by the ROM REGION STRUCTURE REVIEW
-(docs/rom-region-structure-review.md), which used a throwaway version of this to
-find 122 B where pasmo's warnings showed 80.
+docs/spec-deadcode-gate.md; background in docs/rom-region-structure-review.md.
 
-WHY A TOOL. pasmo's `Var x is never used` is PER-SYMBOL, so it cannot see a
-routine that IS referenced but only from code that is itself dead -- which is how
-`var_find` (reached only from the callerless `var_get_key`/`var_set_key`) and
-`div_zero` (reached only from the callerless `div_de_bc`/`mod_de_bc`) hid. And the
-part pasmo COULD see had been printing on every build for months inside ~230 lines
-of warning noise nobody read. That is the failure this gate exists to prevent.
+Why a tool: pasmo's `Var x is never used` is per-symbol, so it cannot see a
+routine that is referenced only from code that is itself dead (`var_find`,
+reached only from the callerless `var_get_key`/`var_set_key`; `div_zero`,
+reached only from the callerless `div_de_bc`/`mod_de_bc`).
 
-THE MODEL. Every label owns a LINEAR SPAN: its line through the line before the
-next label in the same file. A span is LIVE if it is a seed, is mentioned by a live
-span, or is entered by FALLTHROUGH from a live span whose last code line is not an
-unconditional terminator. Iterate to a fixed point; whatever is still dead is
+The model: every label owns a linear span, from its line to the line before the
+next label in the same file. A span is live if it is a seed, is mentioned by a
+live span, or is entered by fallthrough from a live span whose last code line is
+not an unconditional terminator. Iterate to a fixed point; what is still dead is
 unreachable ROM.
 
     python3 tools/check_dead_code.py build/basic-reloc.sym build/sub.sym
     python3 tools/check_dead_code.py --report build/basic-reloc.sym build/sub.sym
 
-⚠️ THE SEVEN APPARATUS FIXES BELOW ARE THE TOOL'S ACTUAL CONTENT. The fixed-point
-loop is the easy part. Each fix corresponds to a confident WRONG row this sweep
-produced during the review, three of which were caught only by a control and one
-only by the assembler:
+The fixes below are the tool's actual content; the fixed-point loop is the easy
+part. Each corresponds to a confidently wrong row the sweep produced.
 
-  (1) TERMINATOR TEST. Uses check_tenant_closure.py's `_is_terminator`, which
+  (1) Terminator test. Uses check_tenant_closure.py's `_is_terminator`, which
       honours the condition field. A naive `^(ret|jp|jr)` matches `jp nc,x` and
-      `ret nz` and so falsely kills fallthrough-entered routines -- it reported
-      `ei_set` and `spr_set` as dead when both are live.
+      `ret nz` and so falsely kills fallthrough-entered routines (it reported
+      `ei_set` and `spr_set` dead; both are live).
 
-  (2) PROLOGUE SPANS. Lines BEFORE a file's first label belong to no span, so
-      references made there are invisible. `basic/sprtrap-body.inc` opens with a
-      `jr z,sp_done` above its first label, and `sp_done` read as dead. Each file
-      gets a synthetic always-live prologue span, and an `include` edge points at
-      the included file's prologue.
+  (2) Prologue spans. Lines before a file's first label belong to no span, so
+      references made there are invisible (`basic/sprtrap-body.inc` opens with a
+      `jr z,sp_done` above its first label). Each file gets a synthetic
+      always-live prologue span, and an `include` edge points at the included
+      file's prologue.
 
-  (3) DATA REFERENCES. The closure follows EVERY identifier a span mentions, not
-      just call/jp/jr/djnz targets. `zkey_hook` -- the C-BIOS function-key hook,
-      the one thing basic/keytrap.asm says cannot leave the low region -- is
-      installed by `ld hl,zkey_hook`. A call-graph-only walk never reached it, and
-      the review nearly nominated the $0038 keyboard hook for promotion into a page
-      a sub-ROM tenant swaps out.
+  (3) Data references. The closure follows every identifier a span mentions, not
+      just call/jp/jr/djnz targets: `zkey_hook`, the C-BIOS function-key hook
+      that basic/keytrap.asm says cannot leave the low region, is installed by
+      `ld hl,zkey_hook`, which a call-graph-only walk never reaches.
 
-  (4) "DEAD" IS PER-BUILD. Each build is walked separately with its own include
-      closure and its own seeds. `disk_putword` is defined in the SHARED
-      basic/sv-diskwr.inc and called only from basic/sv-bsvdisk.inc, which ONLY
-      sub/save.asm included -- outside basic/main.asm's closure entirely. (Since
-      2026-10-19 both the routine and its caller are disk.rom's alone, and the
-      routine lives in sv-bsvdisk.inc; the lesson stands.) It is dead
-      in main and live in sub; deleting it broke the build. The fix for that shape is
+  (4) "Dead" is per build. Each build is walked separately with its own include
+      closure and seeds. `disk_putword` was defined in the shared
+      basic/sv-diskwr.inc and called only from basic/sv-bsvdisk.inc, which only
+      sub/save.asm included, outside basic/main.asm's closure: dead in main,
+      live in sub, so deleting it broke the build. The fix for that shape is
       `IF SUB_BUILD`, not deletion.
 
-  (5) A COMMENT IS NOT A REFERENCE, SO IT MAY NOT BE A SEED. The main seed set is
-      scraped out of sub/ and tools/, and until D-SEEDPROSE (2026-08-21) that scrape
-      read whole FILES -- prose included. A main-build span was therefore invisible
-      to this gate for as long as its label's name appeared in a comment over there,
-      and the sweep reported a clean tree while structurally unable to see it.
-      🔴 The prose that hid the first one was the comment D-FNEXPR2 wrote to explain
-      that `parse_close_run`'s head had been removed from the SUB copy: documenting a
-      removal is what stopped this gate asking for the same removal in the main build.
-      The class measured 24 B the day it was found (`str_heap_alloc` 21 B + `sha_oom`
-      2 B + `ex_mid_stmt` 1 B, all page-0 LOW, carved by that slice).
-      `_code_column()` below is the fix: `;` tails go for .asm/.inc, `#` comments AND
-      docstrings go for .py, and STRING LITERALS STAY -- a tool naming a symbol it
-      looks up in the .sym file does so in a string, and that IS a reference.
-      _selftest_code_column() runs on every invocation because a stripper that
-      silently stops stripping restores the old blindness exactly.
+  (5) A comment is not a reference, so it may not be a seed. The main seed set
+      is scraped out of sub/ and tools/ by their code column only: a scrape that
+      reads prose makes a main span invisible to this gate whenever its label's
+      name appears in a comment over there (a comment documenting the removal of
+      `parse_close_run`'s head from the sub copy hid the same dead head in
+      main). The class measured 24 B (`str_heap_alloc`, `sha_oom`,
+      `ex_mid_stmt`, all page-0 LOW). `_code_column()` does the stripping: `;`
+      tails go for .asm/.inc, `#` comments and docstrings go for .py, and string
+      literals stay, because a tool naming a symbol it looks up in the .sym file
+      does so in a string and that is a reference. _selftest_code_column() runs
+      on every invocation because a stripper that silently stops stripping
+      restores the blindness.
 
-  (6) A NAME IS NOT A ROUTE: sub/ CODE MAY NOT SEED THE MAIN BUILD. Fix (5) made
-      the scrape read the code column; it did not make the scrape correct. Until
-      D-SEEDHOLE2 (2026-08-22) a name referenced in sub/ CODE seeded the MAIN
-      label of that name EVEN WHEN THE SUB REFERENCE RESOLVED SUB-LOCALLY -- and
-      that is the normal case, not an odd one: sub/fatprim.asm's
-      `call fat_read_fat_sector` reaches basic/fat-prim-body.inc's own copy, and
-      sub/format.asm DEFINES its own write_sector.
-      🔴 The shape that creates these is an EVICTION. Moving a caller into the
-      sub-ROM leaves its main-side shim standing, and the moved body's own `call`
-      is then read as the reason to keep it -- so the commit that orphans the
-      span is the commit that hides it. d3885b3 and 0cbf495 did exactly that to
-      five 4 B DISKOP_SEL_* bounces in basic/fat.asm, 20 B of main PAGE 1 (where
-      the wall read 11 B), invisible to this gate for weeks.
-      THE FIX IS NOT A NARROWER SCRAPE, IT IS THE REAL SURFACE:
-      sub/basic-resident-abi.inc, GENERATED from build/basic-reloc.sym, is the
-      ONLY file in the tree that imports a main address. Anything else a sub file
-      names resolves sub-locally or the sub build does not assemble -- so that
-      import list IS the sub->main surface, not a proxy for it.
-      _assert_sub_resolves_locally() is the standing control on precisely that
-      claim, because "the assembler enforces it" is the kind of reasoning that
-      rots when nothing re-runs it. Measured the day it shipped: 60 main labels
-      named in sub/ code, 60 resolvable, 0 escapes.
-      ⚠️ Fix (5) still matters -- for tools/, which still seeds.
+  (6) A name is not a route: sub/ code may not seed the main build. A name
+      referenced in sub/ code usually resolves sub-locally (sub/fatprim.asm's
+      `call fat_read_fat_sector` reaches basic/fat-prim-body.inc's own copy;
+      sub/format.asm defines its own write_sector), so seeding the main label of
+      that name keeps dead main spans alive. The shape that creates these is an
+      eviction: moving a caller into the sub-ROM leaves its main-side shim
+      standing, and the moved body's own `call` reads as the reason to keep it.
+      The fix is the real surface, not a narrower scrape:
+      sub/basic-resident-abi.inc, generated from build/basic-reloc.sym, is the
+      only file in the tree that imports a main address; anything else a sub
+      file names resolves sub-locally or the sub build does not assemble.
+      _assert_sub_resolves_locally() is the standing control on that claim.
+      Measured: 60 main labels named in sub/ code, 60 resolvable, 0 escapes.
+      Fix (5) still matters, for tools/, which still seeds.
 
-  (7) AN EMPTY PROLOGUE CANNOT FALL THROUGH, SO EVERY FILE'S FIRST LABEL WAS
-      UNCONDITIONALLY LIVE. Fix (2) gives each file an always-live prologue span
-      so references made above its first label stay visible. That span also
-      carried a FALLTHROUGH edge into the first label -- and 42 of 49 main
-      prologues (53 of 66 sub) are comments only, emitting no bytes. A comment
-      block cannot fall into anything, so 42 main first labels were live by
-      CONSTRUCTION: no seed set could ever report them. D-SEEDHOLE2's read_sector
-      hid there, through that very slice's seed rebuild.
-      🔴 THE OBVIOUS GENERALISATION IS CATASTROPHIC AND WAS MEASURED, NOT
-      ARGUED. "Empty span cannot fall through" is FALSE: a bare label directly
-      above another label is an ALTERNATE ENTRY POINT and its fallthrough IS the
-      routine. Cutting those too reports 1227 spans / 27727 B dead -- in a
-      22510 B ROM, which is what says the measurement is wrong rather than the
-      tree. Only PROLOGUE spans are skipped.
-      ⚠️ A prologue that genuinely emits still falls through, untouched:
-      basic/sprtrap-body.inc opens with `jr z,sp_done` above its first label.
+  (7) An empty prologue cannot fall through. Fix (2)'s always-live prologue span
+      also carried a fallthrough edge into the file's first label, and 42 of 49
+      main prologues (53 of 66 sub) are comments only, so those first labels were
+      live by construction. Only prologue spans are skipped: "an empty span
+      cannot fall through" is false in general, because a bare label directly
+      above another label is an alternate entry point whose fallthrough is the
+      routine (cutting those too reported 1227 spans / 27727 B dead in a 22510 B
+      ROM, measured). A prologue that emits code still falls through
+      (basic/sprtrap-body.inc opens with `jr z,sp_done` above its first label).
 
-  (12) A CALLEE WHOSE ONLY CALLER IS IN ANOTHER ROM. The disk ROM calls back
-      into main BASIC across slots, so a main routine can be live with zero
-      main-side callers. Until 2026-09-15 nothing modelled that: the first such
-      routine was held up only by the `tools/` intersection arm, which is what
-      the standing control below caught. The arm is NOT the model -- the model is
-      disk_abi_seeds(), which reads the GENERATED disk import and checks it
-      against tools/gen_resident_abi.py's declared profile, so the generator, the
-      file and the label set must all agree or the gate fails. ⚠️ The three
-      symbols already in that import were masked from this because they have
-      main-side callers too; a callee that exists PURELY for the disk ROM does
-      not, and that is the case this fix exists for
+  (12) A callee whose only caller is in another ROM. The disk ROM calls back into
+      main BASIC across slots, so a main routine can be live with zero main-side
+      callers. The model is disk_abi_seeds(), which reads the generated disk
+      import and checks it against tools/gen_resident_abi.py's declared profile,
+      so the generator, the file and the label set must all agree or the gate
+      fails. The tools/ intersection arm is not the model. A callee that exists
+      purely for the disk ROM has no main-side caller; the symbols already in the
+      import were masked because they have main-side callers too
       (disk/docs/spec-diskbasic-hook-rearchitecture.md §4 phase 0a).
 
-SEEDS -- the choice matters more than the algorithm.
+Seeds: the choice matters more than the algorithm.
 
   main: `init` (the cartridge header's entry point), the resident-ABI import
-  (fix 6), and every label named in the CODE COLUMN of tools/ -- a tool naming a
-  symbol it looks up in the .sym file IS an external reference to it, and prose
-  does not seed (fix 5). ⚠️ NOT sub/ (fix 6), and NOT tests/
-  or probes/: a test naming a routine is not a
-  reason to keep ROM bytes, and seeding on them hides the whole vars.asm block
-  because the ported tests still name it. That one choice is the difference between
-  16 dead spans and 4.
+  (fix 6), and every label named in the code column of tools/ (a tool naming a
+  symbol it looks up in the .sym file is an external reference; prose does not
+  seed, fix 5). Not sub/ (fix 6), and not tests/ or probes/: a test naming a
+  routine is not a reason to keep ROM bytes, and seeding on them hides the whole
+  vars.asm block because the ported tests still name it. That one choice is the
+  difference between 16 dead spans and 4.
+  Also the disk ROM's resident-ABI import (fix 12): `disk.rom` is a page-1 ROM in
+  another slot, and a main routine that exists only to be called back from there
+  has no main-side caller. It is seeded from the same generated import the
+  assembler consumes, with the name list taken from tools/gen_resident_abi.py's
+  own profile, so a rename fails loudly in three places.
 
-  ⚠️ AND the DISK ROM's resident-ABI import (fix 12). `disk.rom` is a
-  page-1 ROM in another slot; a main routine that exists ONLY to be called back
-  into from there has no main-side caller at all and reads as DEAD. Seeded from
-  the same GENERATED import the assembler consumes, with the name list taken
-  from tools/gen_resident_abi.py's own profile -- so a rename fails LOUDLY in
-  three places instead of dropping out of an intersection.
-
-  sub: the page-0 and page-1 ENTRY-TABLE tenants, plus all prologues. This seed set
-  is closed and provably complete -- the main ROM can reach sub code only through
-  SUBROM_ENTRY_BASE_P0/_P1 + 3*index, so the two tables ARE the whole external
+  sub: the page-0 and page-1 entry-table tenants, plus all prologues. This set
+  is closed and complete: the main ROM reaches sub code only through
+  SUBROM_ENTRY_BASE_P0/_P1 + 3*index, so the two tables are the whole external
   surface.
 
-`init`, the sub entry-table tenants and BOTH resident-ABI imports are each
-asserted to resolve to a real label, so a rename fails loudly instead of silently shrinking
-the seed set. ⚠️ The tools/ arm is NOT -- it is an INTERSECTION with the label set,
-so a main routine renamed out from under a tools/ lookup drops out of the seeds
-quietly. That arm is over-seeding by construction, so the failure direction is a
-missed finding rather than a false one; it is written down here rather than fixed
-because the fix is a per-tool lookup model, not a stricter regex.
+`init`, the sub entry-table tenants and both resident-ABI imports are each
+asserted to resolve to a real label, so a rename fails loudly instead of
+shrinking the seed set. The tools/ arm is not: it is an intersection with the
+label set, so a main routine renamed out from under a tools/ lookup drops out of
+the seeds quietly. The arm over-seeds by construction, so the failure direction
+is a missed finding, not a false one; it is not fixed because the fix is a
+per-tool lookup model, not a stricter regex.
 """
 from __future__ import annotations
 import ast
@@ -177,7 +142,7 @@ ctc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ctc)
 
 ALLOWFILE = os.path.join("tools", "deadcode-allow.txt")
-# fix (6): the GENERATED resident-ABI import is the main build's external surface.
+# the generated resident-ABI import is the main build's external surface (fix 6)
 RESIDENT_ABI = os.path.join("sub", "basic-resident-abi.inc")
 DISK_ABI = os.path.join("disk", "basic-resident-abi.inc")
 DISK_ABI_FLOOR = 2       # REQUIRED_DISK_CODE is 3; a floor an edit cannot cross
@@ -213,7 +178,7 @@ class Spans:
         for f in files:
             code = [ln.split(';', 1)[0] for ln in open(f)]
             idx = [i for i, c in enumerate(code) if ctc._LBL.match(c)]
-            # (2) prologue span -- lines before the first label belong to no
+            # (2) prologue span: lines before the first label belong to no
             # routine, but references made there are real.
             pro = PROLOGUE + f
             self.nodes[pro] = code[:idx[0]] if idx else code
@@ -230,21 +195,19 @@ class Spans:
             self.seq[f] = order
         self.edges = self._edges()
 
-    # (8) AN `include` IS NOT AN INSTRUCTION, AND NEITHER IS ANY DIRECTIVE.
-    # This walk returned the last SOURCE line, so a span ending on `include "f"`
-    # was handed that directive and asked whether it terminates. `_is_terminator`
-    # correctly says no -- it is not an instruction at all -- and the result was a
-    # FALLTHROUGH EDGE THAT DOES NOT EXIST, which makes the next label reachable
-    # and HIDES dead code. A gate going quiet, not one crying wolf.
-    # 🔴 IT WAS HIDING 16 B (D-ENDIFWALK, docs/spec-endifwalk.md): `skip_to_eol`/
-    # `ste_done` (11 B) behind `include "basic/tokskip-body.inc"`, whose real last
-    # instruction is the unconditional `jr tsk_data`, and `fat_delete` (5 B).
-    # ⚠️ ONLY `include` IS RESOLVED HERE, and that is a scope decision, not an
-    # oversight. Over both builds 68 span pairs end on a directive -- endif 32,
-    # if 22, include 13, else 1 -- but deciding an `IF/ELSE/ENDIF` needs every ARM
-    # to terminate, and 20 of those conditionals OPEN IN A PREVIOUS SPAN where a
-    # per-span walk cannot see them. Resolving includes is unambiguous; the rest
-    # needs file-level context and stays open in TODO.md.
+    # (8) An `include` is not an instruction, and neither is any directive.
+    # The walk returns the last source line, so a span ending on `include "f"`
+    # was handed that directive, `_is_terminator` said no, and the result was a
+    # fallthrough edge that does not exist: it makes the next label reachable and
+    # hides dead code (16 B, docs/spec-endifwalk.md: `skip_to_eol`/`ste_done`
+    # behind `include "basic/tokskip-body.inc"`, whose real last instruction is
+    # the unconditional `jr tsk_data`, and `fat_delete`).
+    # Only `include` is resolved here, by scope decision. Over both builds 68
+    # span pairs end on a directive (endif 32, if 22, include 13, else 1), but
+    # deciding an `IF/ELSE/ENDIF` needs every arm to terminate, and 20 of those
+    # conditionals open in a previous span where a per-span walk cannot see them.
+    # Resolving includes is unambiguous; the rest needs file-level context and
+    # stays open in TODO.md.
     _INC = re.compile(r'^include\s+"([^"]+)"', re.I)
 
     @staticmethod
@@ -266,14 +229,13 @@ class Spans:
             return t
         return ""
 
-    # (9) A PADDING SPAN EMITS NO INSTRUCTIONS, SO IT CANNOT BE UNREACHABLE CODE.
-    # The region markers (`__MEAS_SUB_P1_END:` then `ds $8000 - $, $FF`) exist to
-    # be READ FROM THE SYM FILE by check_sub_walls.py; nothing jumps to them, by
-    # design. They were only ever kept out of the dead set by an incoming
-    # fallthrough edge, so fix (8) above made them reportable -- as findings that
-    # are true and useless. Deliberately NARROW: the span's only code line must be
-    # a `ds`. A `db` table is data a reference can genuinely go missing from and
-    # stays reportable.
+    # (9) A padding span emits no instructions, so it cannot be unreachable code.
+    # Region markers (`__MEAS_SUB_P1_END:` then `ds $8000 - $, $FF`) are read from
+    # the sym file by check_sub_walls.py; nothing jumps to them, by design. They
+    # stayed out of the dead set only through an incoming fallthrough edge, which
+    # fix (8) removed. Deliberately narrow: the span's only code line must be a
+    # `ds`. A `db` table is data a reference can go missing from, and stays
+    # reportable.
     _DATA = re.compile(r'^(db|dw|ds|defb|defw|defs|equ|org|if|ifdef|ifndef|else|'
                        r'endif|macro|endm|end)\b', re.I)
     _LBLEQU = re.compile(r'^[A-Za-z_]\w*\s+equ\b', re.I)
@@ -312,36 +274,31 @@ class Spans:
         for order in self.seq.values():
             for a, b in zip(order, order[1:]):
                 last = self._last_code(self.nodes.get(a, []))
-                # (7) A PROLOGUE THAT EMITS NOTHING CANNOT FALL THROUGH. Fix (2)
-                # makes every prologue span always-live so references made above
-                # a file's first label stay visible -- but the SAME span also
-                # carried a fallthrough edge into that first label, and 42 of 49
-                # main prologues (53 of 66 sub) are comments only. A comment
-                # block emits no bytes and cannot fall into anything, so those
-                # first labels were live NO MATTER WHAT, unreportable by
-                # construction. ⚠️ Only a PROLOGUE is skipped, never any other
-                # empty span: a bare label with no body directly above another
-                # label is an ALTERNATE ENTRY POINT, and its "fallthrough" IS the
-                # routine -- cutting those too reported 1227 spans / 27727 B dead
-                # in a 22510 B ROM while measuring this.
+                # (7) A prologue that emits nothing cannot fall through. Fix (2)
+                # makes every prologue always-live, but the same span also carried
+                # a fallthrough edge into the file's first label, and most
+                # prologues are comments only, so those first labels were live no
+                # matter what. Only a PROLOGUE is skipped, never another empty
+                # span: a bare label above another label is an alternate entry
+                # point and its "fallthrough" is the routine (cutting those too
+                # reported 1227 spans / 27727 B dead in a 22510 B ROM, measured).
                 if a.startswith(PROLOGUE) and not last:
                     continue
-                # (11) A SPAN THAT EMITS ONLY DATA CANNOT FALL THROUGH. Nothing
-                # runs off the end of a string table; `err_io: db "load",…` was
-                # conferring liveness on `do_cload` purely by source adjacency
-                # (D-PROLOGUE §12.5). Measured: main 26 edges cut -> 0 findings,
-                # sub 37 -> 3, all three of them the address-arithmetic class
-                # (fix 10 seeds two; the third pair was genuinely dead and is gone).
-                # 🔴 AN EMPTY SPAN IS NOT DATA-ONLY, and that distinction is §12.1:
-                # cutting those too reported 1195 spans / 28820 B dead in a 22510 B
-                # ROM. An empty span is an ALTERNATE ENTRY POINT and its
-                # "fallthrough" IS the routine.
-                # 🔴 AND A TARGET THE SPAN NAMES KEEPS ITS EDGE. A fallthrough edge
-                # and a REFERENCE edge to the same label are one entry in this dict,
-                # so discarding one discards both: `stmt_table` holds `dw ex_sep`
-                # AND is followed by `ex_sep`, which is how main's only "finding"
-                # (4 B) was an artifact of the rule rather than dead code.
-                # `em_ill_direct`/`em_table` is the same shape.
+                # (11) A span that emits only data cannot fall through: nothing
+                # runs off the end of a string table (`err_io: db "load",...` was
+                # conferring liveness on `do_cload` by source adjacency;
+                # docs/spec-deadcode-gate.md §12.5). Measured: main 26 edges cut -> 0 findings,
+                # sub 37 -> 3, all three the address-arithmetic class (fix 10
+                # seeds two; the third pair was genuinely dead).
+                # An empty span is not data-only (§12.1): cutting those too
+                # reported 1195 spans / 28820 B dead in a 22510 B ROM, since an
+                # empty span is an alternate entry point whose "fallthrough" is
+                # the routine.
+                # A target the span names keeps its edge: a fallthrough edge and a
+                # reference edge to the same label are one entry in this dict, so
+                # discarding one discards both. `stmt_table` holds `dw ex_sep` and
+                # is followed by `ex_sep`; `em_ill_direct`/`em_table` is the same
+                # shape.
                 if (self._data_only(self.nodes.get(a, []))
                         and not self._names(self.nodes.get(a, []), b)):
                     continue
@@ -356,16 +313,15 @@ class Spans:
                         edges[name].add(PROLOGUE + tgt)
                     elif tgt in self.first_label:
                         edges[name].add(self.first_label[tgt])
-                # (3) EVERY identifier, not just transfer targets -- catches
+                # (3) every identifier, not just transfer targets: catches
                 # `ld hl,label`, `dw label`, `equ label`, table bodies.
                 for t in IDENT.finditer(line):
                     if t.group(0) in self.nodes:
                         edges[name].add(t.group(0))
-                # (13) AN `rst` IS A CALL (MAKING ROOM lever A, 2026-09-25): main's
-                # RST 10h/18h vectors are its own `chrgtr`/`outdo`
-                # (basic/islands.asm), which no identifier names at a call site.
-                # Without this edge `outdo` read as live ONLY through a tools/
-                # mention, and the standing control above refused it.
+                # (13) An `rst` is a call: main's RST 10h/18h vectors are its own
+                # `chrgtr`/`outdo` (basic/islands.asm), which no identifier names
+                # at a call site. Without this edge `outdo` read as live only
+                # through a tools/ mention, which the standing control refuses.
                 r = ctc._RST.match(line)
                 if r:
                     tgt = ctc.rst_target(r.group(1))
@@ -399,14 +355,14 @@ class Spans:
 
 
 def _py_code_column(txt, path):
-    """A .py file with `#` comments and DOCSTRINGS removed, everything else kept.
+    """A .py file with `#` comments and docstrings removed, everything else kept.
 
     Tokenised rather than regexed, because a `#` inside a string literal is not a
-    comment and a `'label'` argument to a symbol lookup IS a reference. Docstrings
-    go too: a triple-quoted module header is prose by any other name, and this
-    tool's own docstring names a dozen labels in both builds.
+    comment and a `'label'` argument to a symbol lookup is a reference.
+    Docstrings go too: a triple-quoted module header is prose, and this tool's
+    own docstring names a dozen labels in both builds.
 
-    A .py under tools/ that does not parse fails LOUDLY. Falling back to the raw
+    A .py under tools/ that does not parse fails loudly: falling back to the raw
     text would restore fix (5)'s blindness for that file and say nothing.
     """
     try:
@@ -438,17 +394,16 @@ def _py_code_column(txt, path):
 
 
 def _code_column(path, txt):
-    """The CODE COLUMN of one source file -- prose out, string literals in.
-    Fix (5). .asm/.inc use the same `;` split the span model itself uses."""
+    """The code column of one source file: prose out, string literals in (fix 5).
+    .asm/.inc use the same `;` split the span model itself uses."""
     if path.endswith('.py'):
         return _py_code_column(txt, path)
     return "\n".join(ln.split(';', 1)[0] for ln in txt.splitlines())
 
 
-# Vectors for _selftest_code_column(). Each is (path, source, must_contain,
-# must_not_contain). ⚠️ BOTH SENSES ARE MANDATORY and the table is FLOORED: a
-# self-test table emptied to [] prints 0/0 and exits 0, which is how four tables
-# in audit_citations.py were vacuous for the tool's whole life.
+# Vectors for _selftest_code_column(): (path, source, must_contain,
+# must_not_contain). Both senses are mandatory and the table is floored: a
+# self-test table emptied to [] prints 0/0 and exits 0, so it would be vacuous.
 _CC_VECTORS = [
     ("x.asm", "                call    live_one    ; dead_one is gone\n",
      ["live_one"], ["dead_one"]),
@@ -463,13 +418,13 @@ _CC_VECTORS = [
     ("x.py", 'def f():\n    """Doc naming dead_one."""\n    return "live_one"\n',
      ["live_one"], ["dead_one"]),
     ("x.py", 'z = "a # dead_one is not a comment here"\n',
-     ["dead_one"], []),          # a `#` INSIDE a string is not a comment
+     ["dead_one"], []),          # a `#` inside a string is not a comment
 ]
 
 
 def _selftest_code_column():
-    """Calibrate the stripper against known positives AND known negatives before
-    trusting a clean sweep. A stripper that stops stripping reads as `0 dead`."""
+    """Calibrate the stripper against known positives and negatives before
+    trusting a clean sweep: a stripper that stops stripping reads as `0 dead`."""
     if len(_CC_VECTORS) < 6:
         sys.exit(f"FAIL: _CC_VECTORS has {len(_CC_VECTORS)} rows -- the code-column "
                  f"self-test has been gutted; an empty table proves nothing")
@@ -492,20 +447,18 @@ def _selftest_code_column():
 
 
 def resident_abi_seeds(spans):
-    """The main labels the SUB build may legitimately reach -- fix (6).
+    """The main labels the SUB build may legitimately reach (fix 6).
 
-    sub/basic-resident-abi.inc is GENERATED (tools/gen_resident_abi.py) from
-    build/basic-reloc.sym and is the ONLY file in the tree that imports a main
-    address. Everything else a sub file names resolves SUB-LOCALLY or the sub
-    build does not assemble, which is what makes this list the whole surface
-    rather than a proxy for it -- see _assert_sub_resolves_locally() below, the
-    standing control on exactly that claim.
+    sub/basic-resident-abi.inc is generated (tools/gen_resident_abi.py) from
+    build/basic-reloc.sym and is the only file in the tree that imports a main
+    address. Everything else a sub file names resolves sub-locally or the sub
+    build does not assemble, so this list is the whole surface, not a proxy for
+    it; _assert_sub_resolves_locally() is the standing control on that claim.
 
-    FLOORED, because an import list silently emptied would shrink the seed set
-    to `init` and report live code as dead -- loud, but for the wrong reason --
-    and an import list silently IGNORED would restore the over-seeding this fix
-    removes. Every name is asserted to be a real main label: a renamed resident
-    routine fails here rather than quietly dropping out of the seed set.
+    Floored: an import list silently emptied would shrink the seed set to `init`
+    and report live code as dead, and one silently ignored would restore the
+    over-seeding this fix removes. Every name is asserted to be a real main
+    label, so a renamed resident routine fails here instead of dropping out.
     """
     if not os.path.exists(RESIDENT_ABI):
         sys.exit(f"FAIL: {RESIDENT_ABI} is missing -- it is GENERATED into the "
@@ -516,8 +469,8 @@ def resident_abi_seeds(spans):
     for ln in open(RESIDENT_ABI):
         m = ABI_EQU.match(ln.split(';', 1)[0])
         if m:
-            # an ALIASED import (`p0_chrgtr equ ...   ; main's chrgtr`, D-P0CB
-            # 2026-10-21) seeds the MAIN label it names, not its local spelling
+            # an aliased import (`p0_chrgtr equ ...   ; main's chrgtr`) seeds the
+            # main label it names, not its local spelling
             al = re.search(r";\s*main's\s+([A-Za-z_]\w*)", ln)
             names.append(al.group(1) if al else m.group(1))
     if len(names) < ABI_FLOOR:
@@ -534,7 +487,7 @@ def resident_abi_seeds(spans):
 
 
 def disk_seeds(spans):
-    """`disk.rom`'s reachable-from-outside surface, DERIVED not listed.
+    """`disk.rom`'s reachable-from-outside surface, derived not listed.
 
     Every element is parsed from the source that defines it, so the set cannot
     drift: the hook bodies come from `hook_tab`, not from a copy of it.
@@ -543,7 +496,7 @@ def disk_seeds(spans):
     # the kernel is split into disk/kernel*.asm; the hook table sits in one of them
     txt = ''.join(open(p, errors='replace').read()
                   for p in sorted(glob.glob(os.path.join('disk', 'kernel*.asm'))))
-    # the hook table's own rows: `hookrow H_xxx, hk_yyy` (D-DSKFMT carve 27)
+    # the hook table's own rows: `hookrow H_xxx, hk_yyy`
     hooks = set(re.findall(r'^\s*hookrow\s+H_[A-Z0-9_]+\s*,\s*([A-Za-z_][\w]*)',
                            txt, re.M))
     if not hooks:
@@ -551,19 +504,18 @@ def disk_seeds(spans):
                  "hook-table scrape broke, and a disk sweep without the hook "
                  "bodies would report the whole ROM dead")
     out |= {h for h in hooks if h in spans.nodes}
-    # pinned kernel contract entries (MSX-DOS calls them by ADDRESS) and the
-    # BDOS door; plus the templates LDIR'd into page-3 RAM.
+    # pinned kernel contract entries (MSX-DOS calls them by address), the BDOS
+    # door, and the templates LDIR'd into page-3 RAM
     out |= {n for n in spans.nodes
             if re.match(r'k_[0-9A-F]{4}$', n)
             or n in ('bdos_entry', 'init')
             or n.endswith('_tmpl')}
-    # (16) THE PINNED SFIRST / SNEXT ENTRIES ($4FB8 / $5006, M19), which the
-    # MSX-DOS kernel CALLs by address like the k_* entries, but which carry
-    # their own names. Until D-MEDIAID (2026-10-21) they read as live only
-    # because kernel.asm's PROLOGUE span -- everything above its first label --
-    # FELL THROUGH the `ds $4FB8` pad into `sfirst`; code placed in that pad
-    # gave the file an earlier first label, and 19 spans went "dead". The same
-    # accident fix (15) removed from main. Declared, asserted to resolve.
+    # (16) The pinned SFIRST / SNEXT entries ($4FB8 / $5006), which the MSX-DOS
+    # kernel CALLs by address like the k_* entries but which carry their own
+    # names. They must not be live merely because kernel.asm's prologue span
+    # falls through the `ds $4FB8` pad into `sfirst`: code placed in that pad
+    # gives the file an earlier first label and the spans go dead. Declared and
+    # asserted to resolve.
     for _pin in DISK_PIN_ROOTS:
         if _pin not in spans.nodes:
             sys.exit(f"FAIL: disk pin root {_pin!r} is not a disk label -- a "
@@ -572,28 +524,27 @@ def disk_seeds(spans):
     return out
 
 
-# 🔴 D-DISKCARVE6 step 4 (2026-11-17): `conin` ($50E0, the CONIN line-routine entry the MSX-DOS
-# kernel CALLs by address, M12d) had the same accident: live only because the span before it
-# fell through the `ds $50E0` pad. Moving fmt_off's data into that pad turned it and its six
-# runtime.asm callees "dead". Declared here like sfirst / snext.
+# `conin` ($50E0, the CONIN line-routine entry the MSX-DOS kernel CALLs by
+# address) has the same shape as sfirst / snext: it must not be live only because
+# the span before it falls through the `ds $50E0` pad. Declared here like them.
 DISK_PIN_ROOTS = ('sfirst', 'snext', 'conin')
 
 
 def disk_abi_seeds(spans):
-    """The main labels `disk.rom` may legitimately call back into -- fix (12).
+    """The main labels `disk.rom` may legitimately call back into (fix 12).
 
-    THIS IS THE PER-TOOL LOOKUP MODEL the tools/ arm could not substitute for.
+    This is the per-tool lookup model the tools/ arm could not substitute for.
     Three things must agree and any disagreement is fatal:
 
-      1. tools/gen_resident_abi.py's DECLARED profile for this file (the CODE
-         half -- the RAM half is work-area cells, not labels, and is checked to
+      1. tools/gen_resident_abi.py's declared profile for this file (the code
+         half; the RAM half is work-area cells, not labels, and is checked to
          be exactly that);
-      2. the GENERATED disk/basic-resident-abi.inc the assembler consumes;
+      2. the generated disk/basic-resident-abi.inc the assembler consumes;
       3. the main build's label set.
 
-    A rename that reaches only one of the three fails here. That is the whole
-    point: the tools/ arm seeded these names by INTERSECTION, so a rename made
-    them silently stop being seeds instead of making anything go red.
+    A rename that reaches only one of the three fails here. The tools/ arm
+    seeded these names by intersection, so a rename made them silently stop
+    being seeds instead of making anything go red.
     """
     sys.path.insert(0, "tools")
     try:
@@ -607,13 +558,11 @@ def disk_abi_seeds(spans):
         sys.exit(f"FAIL: tools/gen_resident_abi.py has no profile for "
                  f"{DISK_ABI} -- the disk ROM's call-back surface is undeclared, "
                  f"so a main routine callable only from disk.rom would read DEAD")
-    # 🔴 THE SAME ALIAS SPLIT THE GENERATOR DOES, AND FOR THE SAME REASON. An
-    # import written "local=symbol" is EMITTED under `local` (disk.rom had its
-    # own fat_mount/fat_find, so main's were imported as main_fat_* until
-    # 2026-10-19; no alias is declared today, the split stays for the next), but it is
-    # the SYMBOL half that must resolve to a main label. Comparing the two
-    # halves against the wrong side is what this arm caught on itself the first
-    # time an alias existed: drift on four names that were really two.
+    # The same alias split the generator does. An import written "local=symbol"
+    # is emitted under `local` (disk.rom has its own fat_mount/fat_find, so
+    # main's would be imported under another name; no alias is declared today),
+    # but it is the symbol half that must resolve to a main label. Comparing the
+    # two halves against the wrong side shows drift where there is none.
     def _sym(entry):
         return entry.rpartition("=")[2]
 
@@ -623,7 +572,7 @@ def disk_abi_seeds(spans):
 
     code, ram = {_sym(n) for n in prof.code}, {_sym(n) for n in prof.ram}
     callback = {_sym(n) for n in prof.callback}
-    # what the GENERATED file is expected to spell, which is the local half
+    # what the generated file is expected to spell, which is the local half
     spelled = {_local(n) for n in prof.code + prof.ram + prof.callback}
     if len(code) < DISK_ABI_FLOOR:
         sys.exit(f"FAIL: the disk ABI declares {len(code)} code import(s), floor "
@@ -654,30 +603,25 @@ def disk_abi_seeds(spans):
     return code | callback, len(callback)
 
 
-# fix (14): labels on the stubs basic/islands.asm patches INTO C-BIOS's code
+# fix (14): labels on the stubs basic/islands.asm patches into C-BIOS's code
 PATCH_ROOTS = ('cbios_chput_ttypos',)
-# (D-CBIOS032, 2026-11-22: cbios_nsx_px, cbios_isr_music and the pinned crt_cp went with the rebase on
-# d23d87b -- C-BIOS's own NSETCX and music player, and the sub ROM reaches crt_rows / crt_cp through the
-# resident ABI.)
-# (15) PINNED ENTRIES (D-DISKREST slice 1, 2026-10-20): the labels at
-# tools/pin_plan.py's fixed addresses are entered by OTHER PEOPLE'S code -- a
-# program that CALLs $73E5 or jumps to $3297 because the reference has an entry
-# there (D-BASICINT, D-AVTAK) -- so no main label reaches them, and none should.
-# Until slice 1 removed lrset_tgt, `basicint_73e5` read as live only because
-# lrset_tgt's span FELL THROUGH the `ds` pad into it, and `basicint_play` behind
-# it with it; the tools/ arm then caught the drop ("CARRYING WEIGHT"). Declared
-# roots, asserted to resolve, as C-BIOS's patch roots are.
+# (15) Pinned entries: the labels at tools/pin_plan.py's fixed addresses are
+# entered by other people's code (a program that CALLs $73E5 or jumps to $3297
+# because the reference has an entry there), so no main label reaches them, and
+# none should. They must not be live only because the span before them falls
+# through a `ds` pad. Declared roots, asserted to resolve, as C-BIOS's patch
+# roots are.
 PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'basicint_taprd',
              'basicint_tapst', 'basicint_run', 'basicint_73e5')
 
 
 def _assert_disk_resolves_locally(m, abi):
-    """THE STANDING CONTROL on fix (12), symmetric to the sub one below.
+    """The standing control on fix (12), symmetric to the sub one below.
 
-    A main label named in disk/ CODE that is not in the disk ABI must resolve
-    DISK-LOCALLY, or disk.rom reaches main by a route this sweep does not model.
-    The assembler enforces it -- and "the assembler owns it" is exactly the
-    reasoning that rots when nobody re-runs it.
+    A main label named in disk/ code that is not in the disk ABI must resolve
+    disk-locally, or disk.rom reaches main by a route this sweep does not model.
+    The assembler enforces it, and "the assembler owns it" rots when nobody
+    re-runs it.
     """
     d = Spans('disk/disk.asm', 'disk')
     local = set(d.nodes)
@@ -698,15 +642,14 @@ def _assert_disk_resolves_locally(m, abi):
 
 
 def _assert_sub_resolves_locally(m, s, abi):
-    """THE STANDING CONTROL on fix (6), and the reason dropping sub/ is safe.
+    """The standing control on fix (6), and the reason dropping sub/ is safe.
 
-    Fix (6) rests on one claim: a main label named in sub/ CODE that is not in
-    the resident ABI resolves to something SUB-LOCAL, so it is not a reason to
-    keep main bytes. The claim is enforced by the assembler (an unresolved
-    symbol does not build) -- but "the assembler owns it" is exactly the kind of
-    reasoning that rots when nobody re-runs it, and this sweep would go quiet
-    rather than loud if it stopped holding. Measured 2026-08-22: 60 main labels
-    named in sub/ code, 60 resolvable, 0 escapes.
+    Fix (6) rests on one claim: a main label named in sub/ code that is not in
+    the resident ABI resolves to something sub-local, so it is not a reason to
+    keep main bytes. The assembler enforces it (an unresolved symbol does not
+    build), but "the assembler owns it" rots when nobody re-runs it, and this
+    sweep would go quiet rather than loud if it stopped holding. Measured: 60
+    main labels named in sub/ code, 60 resolvable, 0 escapes.
     """
     named = set(m.nodes) & external_names(['sub'])
     local = set(s.nodes)
@@ -727,14 +670,11 @@ def _assert_sub_resolves_locally(m, s, abi):
 
 
 def external_names(roots):
-    """Every identifier appearing in the CODE COLUMN of the files under `roots`.
+    """Every identifier appearing in the code column of the files under `roots`.
 
-    ⚠️ THIS USED TO READ WHOLE FILES, and its own justification was "deliberately
-    coarse: over-seeding keeps a live routine alive, which is the safe direction."
-    That reasoning is sound for a genuine reference made in an odd place; it is
-    FALSE for prose, because a comment cannot execute. Over-seeding on prose is not
-    the safe direction, it is the SILENT one -- the gate reports a clean tree and
-    cannot see the span at all. See fix (5) in this file's header.
+    Over-seeding on prose is not the safe direction: a comment cannot execute,
+    and the gate would report a clean tree while unable to see the span at all.
+    See fix (5) in this file's header.
     """
     _selftest_code_column()
     out = set()
@@ -754,7 +694,7 @@ def external_names(roots):
 
 
 def load_allow():
-    """`<build> <label> <reason>` per line. A MISSING REASON IS A PARSE ERROR --
+    """`<build> <label> <reason>` per line. A missing reason is a parse error:
     an allowlist entry without a justification is how a gate rots."""
     allow = {}
     if not os.path.exists(ALLOWFILE):
@@ -778,10 +718,10 @@ def load_allow():
 def main(argv):
     report_only = '--report' in argv
     args = [a for a in argv if not a.startswith('--')]
-    # --blind is an internal FALSIFICATION switch (spec §6.1 row B): it seeds the
+    # --blind is an internal falsification switch (spec §6.1 row B): it seeds the
     # closure with every label, which makes the sweep find nothing. The allowlist
-    # canary below MUST then fail -- that is what proves this gate cannot go
-    # quietly blind and report a clean sweep forever.
+    # canary below must then fail, which proves this gate cannot go quietly blind
+    # and report a clean sweep forever.
     blind = '--blind' in argv
     if len(args) != 4:
         sys.exit(__doc__.strip().splitlines()[0] +
@@ -796,43 +736,40 @@ def main(argv):
     d = Spans('disk/disk.asm', 'disk')
     if 'init' not in m.nodes:
         sys.exit("FAIL: seed `init` is not a label in the main build -- renamed?")
-    # fix (6): the main build's external surface is the GENERATED resident-ABI
-    # import plus whatever tools/ looks up BY NAME -- not every identifier that
-    # happens to appear under sub/. The sub build is walked first because the
-    # standing control below needs it.
+    # fix (6): the main build's external surface is the generated resident-ABI
+    # import plus whatever tools/ looks up by name, not every identifier under
+    # sub/. The sub build is walked first because the standing control below
+    # needs it.
     abi = resident_abi_seeds(m)
     _assert_sub_resolves_locally(m, s, abi)
-    # fix (12): the disk ROM's call-back surface. UNLIKE the tools/ arm this is a
-    # declaration checked three ways, so it may carry weight -- that is what it is
-    # for. It goes into BOTH seed sets below, which is what lets the tools/ arm's
-    # standing control keep measuring only the tools/ arm.
+    # fix (12): the disk ROM's call-back surface. Unlike the tools/ arm this is a
+    # declaration checked three ways, so it may carry weight. It goes into both
+    # seed sets below, which lets the tools/ arm's standing control keep
+    # measuring only the tools/ arm.
     dabi, _n_callback = disk_abi_seeds(m)
     _n_disk = _assert_disk_resolves_locally(m, dabi)
-    # 🔴 THE `tools/` ARM IS AN INTERSECTION, NOT AN ASSERTION (D-SEEDHOLE2
-    # §11.5, filed 2026-08-22). `init`, the sub entry-table tenants and the
-    # resident-ABI import all fail LOUDLY if they stop resolving; this arm is
-    # `set(m.nodes) & external_names(['tools'])`, so a main routine renamed out
-    # from under a `tools/` by-name `.sym` lookup silently drops out of the seed
-    # set. Nothing could see that happen.
+    # The `tools/` arm is an intersection, not an assertion. `init`, the sub
+    # entry-table tenants and the resident-ABI import all fail loudly if they stop
+    # resolving; this arm is `set(m.nodes) & external_names(['tools'])`, so a main
+    # routine renamed out from under a tools/ by-name `.sym` lookup silently drops
+    # out of the seed set (docs/spec-deadcode-gate.md §11.5).
     #
-    # 🎯 THE STANDING CONTROL BELOW IS WHAT MAKES THE SILENCE OBSERVABLE, and it
-    # works because of a MEASURED fact: as of 2026-09-05 this arm contributes 37
-    # seeds, 23 of them seeded no other way, and **removing it entirely changes
-    # no finding** -- dead-with = dead-without = 0. Every name it seeds is
-    # already reachable from `init` + the resident ABI + the prologue seeds, so
-    # the arm is REDUNDANT and both of its failure directions (a missed finding
-    # from over-seeding, a dropped seed from a rename) are empty today.
+    # The standing control below makes that silence observable, and it works
+    # because of a measured fact: this arm contributed 37 seeds, 23 of them seeded
+    # no other way, and removing it entirely changes no finding (dead-with =
+    # dead-without = 0). Every name it seeds is already reachable from `init` +
+    # the resident ABI + the prologue seeds, so the arm is redundant and both
+    # failure directions (a missed finding from over-seeding, a dropped seed from
+    # a rename) are empty.
     #
-    # So the assertion is not "every tools/ name resolves" -- that is the
-    # per-tool lookup model this cannot substitute for -- it is "this arm still
-    # carries no weight". The moment it does, its silence starts to matter, and
-    # THAT is the moment to build the real model for the specific names named
-    # below. Until then the arm is belt-and-braces and its hole cannot bite.
+    # So the assertion is not "every tools/ name resolves" (that is the per-tool
+    # lookup model this cannot substitute for) but "this arm still carries no
+    # weight". When it does, build the real model for the specific names named
+    # below; until then the arm is belt-and-braces.
     tools_arm = set(m.nodes) & external_names(['tools'])
-    # (14) C-BIOS PATCH ROOTS (MAKING ROOM lever A / D-ADDR29, 2026-09-25):
-    # basic/islands.asm places `call`s INTO C-BIOS's own code through
-    # tools/build_mainrom.py PATCH_RANGES, so C-BIOS -- not any main label --
-    # enters them. Like `init`, a DECLARED root, asserted to resolve.
+    # (14) C-BIOS patch roots: basic/islands.asm places `calls` into C-BIOS's own
+    # code through tools/build_mainrom.py PATCH_RANGES, so C-BIOS, not any main
+    # label, enters them. Like `init`, a declared root, asserted to resolve.
     for _root in PATCH_ROOTS:
         if _root not in m.nodes:
             sys.exit(f"FAIL: patch root {_root!r} is not a main label -- a rename "
@@ -873,36 +810,31 @@ def main(argv):
     if len(tenants) < 20:
         sys.exit(f"FAIL: only {len(tenants)} sub tenants parsed from the entry "
                  f"tables -- the table scrape broke, seeds would be vacuous")
-    # (10) THE ENTRY TABLES THEMSELVES ARE REACHED BY ADDRESS ARITHMETIC.
-    # `page0_seeds`/`page1_seeds` parse these tables to seed their TENANTS, but the
-    # tables are dispatched into by the main ROM as
-    # `SUBROM_ENTRY_BASE_P1 + 3*index` -- arithmetic no name-following model can
-    # see. Fix (11) below made `sub_p1_table` (72 B) reportable, and it is
-    # unmistakably live. Seeded rather than allowlisted: an allowlist entry claims
-    # "dead and kept on purpose", which would be false.
+    # (10) The entry tables themselves are reached by address arithmetic.
+    # `page0_seeds`/`page1_seeds` parse these tables to seed their tenants, but
+    # the main ROM dispatches into the tables as `SUBROM_ENTRY_BASE_P1 + 3*index`,
+    # which no name-following model can see. Fix (11) makes `sub_p1_table` (72 B)
+    # reportable, and it is live. Seeded rather than allowlisted: an allowlist
+    # entry claims "dead and kept on purpose", which would be false.
     s_seeds = (set(tenants) | {n for n in s.nodes if n.startswith(PROLOGUE)}
                | {n for n in ('sub_p0_table', 'sub_p1_table') if n in s.nodes})
     builds['sub'] = (s, s_seeds, sub_sym)
 
-    # --- (13) THE THIRD BUILD. `disk.rom` was swept by NOTHING until 2026-09-19:
-    # this file's own banner said "BOTH builds", and BOTH meant main and sub. It
-    # was found by walking into it -- D-DPLPORT added two routines to `disk.rom`
-    # that nothing called, and every gate stayed green.
+    # --- (13) The third build. `disk.rom` is swept as well as main and sub.
     #
-    # 🔴 THE SEEDS ARE THE WHOLE JOB, AND THEY ARE NOT main's. Almost nothing
-    # in this ROM is reached by a `call` a name-following model can see:
-    #   * the ROM HEADER's `jp dskio` / `jp dskchg` / ... block is the file
-    #     PROLOGUE of init.asm, so the prologue spans carry those six entries;
+    # The seeds are the whole job and are not main's. Almost nothing in this ROM
+    # is reached by a `call` a name-following model can see:
+    #   * the ROM header's `jp dskio` / `jp dskchg` / ... block is the file
+    #     prologue of init.asm, so the prologue spans carry those six entries;
     #   * every `hk_*` body is reached through a 5-byte CALLF stub this ROM
-    #     WRITES INTO RAM, from a table of addresses -- seeded from `hook_tab`
+    #     writes into RAM, from a table of addresses, seeded from `hook_tab`
     #     itself so the set cannot drift from the table;
-    #   * the `k_*` kernel contract entries sit at PINNED addresses and are
+    #   * the `k_*` kernel contract entries sit at pinned addresses and are
     #     called by MSX-DOS, from another ROM entirely;
     #   * `bdos_entry` is reached through a RAM vector;
-    #   * the `*_tmpl` blocks are COPIED into page-3 RAM by LDIR and executed
+    #   * the `*_tmpl` blocks are copied into page-3 RAM by LDIR and executed
     #     there, which is address arithmetic no model can follow.
-    # A sweep seeded wrongly would report most of the ROM dead, which is why
-    # this was never as cheap as pointing the tool at a third `.sym`.
+    # A sweep seeded wrongly reports most of the ROM dead.
     d_seeds = disk_seeds(d)
     builds['disk'] = (d, d_seeds, disk_sym)
 
@@ -914,21 +846,20 @@ def main(argv):
         dead, live = spans.dead(seeds)
         pad = [d for d in dead if Spans._padding_only(spans.nodes.get(d, []))]
         if pad:
-            # never silent: a skipped finding that nobody can see is the shape
-            # this whole gate exists to remove.
+            # never silent: a skipped finding nobody can see is the shape this
+            # whole gate exists to remove.
             print(f"  {name:4s}: {len(pad)} padding-only span(s) not reportable "
                   f"(fix 9): {', '.join(sorted(pad))}")
             dead = [d for d in dead if d not in set(pad)]
-        # 🔴 (14) A LABEL THE BUILD NEVER ASSEMBLED CANNOT BE DEAD CODE IN IT.
-        # The span model does not parse `IF DISK_BUILD` / `IF SUB_BUILD`, so a
-        # routine excluded by a conditional still has a SPAN and looks
-        # unreachable. The symbol table is the evidence that settles it: if the
-        # assembler emitted the label, it is in the build's `.sym`; if it is not
-        # there, those bytes are not in this ROM. Found on the disk arm's first
-        # run, which reported `fat_detach_channel`/`fdet_maybe` -- present in
-        # sub.sym, absent from disk.sym, because the channel-restage block is
-        # gated out of the disk build.
-        # ⚠️ NEVER SILENT: a stale or truncated `.sym` would filter REAL findings
+        # (14) A label the build never assembled cannot be dead code in it. The
+        # span model does not parse `IF DISK_BUILD` / `IF SUB_BUILD`, so a routine
+        # excluded by a conditional still has a span and looks unreachable. The
+        # symbol table settles it: if the assembler emitted the label it is in
+        # the build's `.sym`, otherwise those bytes are not in this ROM
+        # (`fat_detach_channel`/`fdet_maybe` are in sub.sym and absent from
+        # disk.sym, because the channel-restage block is gated out of the disk
+        # build).
+        # Never silent: a stale or truncated `.sym` would filter real findings
         # away, so the count and the names are always printed.
         unbuilt = [lbl for lbl in dead if syms.get(lbl) is None]
         if unbuilt:
@@ -949,9 +880,9 @@ def main(argv):
                       f"{spans.owner.get(lbl,'?'):26s} "
                       f"{'' if addr is None else format(addr,'#06x')} "
                       f"{sz if sz else '?'} B  -- {reason}")
-        # the allowlist doubles as the VACUITY CANARY: an entry that is no longer
-        # detected means either it gained a caller (drop the entry) or the sweep
-        # went blind (fix the sweep). Either way this must not pass silently.
+        # the allowlist doubles as the vacuity canary: an entry that is no longer
+        # detected means it gained a caller (drop the entry) or the sweep went
+        # blind (fix the sweep). Either way it must not pass silently.
         for (b, lbl), reason in allow.items():
             if b == name and lbl not in deadset:
                 canary_alive.append((b, lbl, lbl in spans.nodes, reason))
@@ -960,9 +891,9 @@ def main(argv):
               f"{n_dead} dead (+{len(dead)-n_dead} allowlisted)")
 
     ok = True
-    # In --report mode nothing fails, so the findings must NOT be headed "FAIL":
-    # a red-looking readout on a zero exit is exactly the misleading signal this
-    # tool exists to remove. `make deadcode` says REPORT; the gate says FAIL.
+    # In --report mode nothing fails, so the findings must not be headed "FAIL":
+    # a red-looking readout on a zero exit is a misleading signal. `make deadcode`
+    # says REPORT; the gate says FAIL.
     tag = "REPORT" if report_only else "FAIL"
     if canary_alive:
         ok = False
