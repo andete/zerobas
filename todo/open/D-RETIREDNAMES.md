@@ -1,6 +1,6 @@
 - [ ] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook**
       (Found 2026-12-08 by D-DOCSREF slice 6.)
-      🧹 DRIFT — comments and tool models, no ROM byte.
+      🎚️ OTHER — comment and tool-model drift; no ROM byte.
       📏 The second sub ROM (`sub2`, slot 3-3) is retired, yet about 25 comments in basic/, sub/ and disk/
         still say "sub2's scr_key", "zerobas-sub2 page 0", "nested under sub2's CALSLT frame" for code that
         now lives in the one sub ROM (`git grep -n sub2 -- '*.asm' '*.inc'`). The `$FFCF` `H_ZKEY` hook and
