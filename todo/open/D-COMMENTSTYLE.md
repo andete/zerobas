@@ -83,6 +83,10 @@
         and sits on clear_vars, not rnd_reset. Next by comment-only lines: sub/sub.asm, basic/main.asm, tape/tape.asm.
       📝 sub/sub.asm (2026-12-08): 1,072 -> 653 lines, comment-only 785 -> 371; every ROM byte-identical,
         `make unit-test`, the citation audit and tools/check_sub_walls.py green.
+      📝 basic/main.asm (2026-12-08): 955 -> 613 lines, comment-only 631 -> 302; every ROM byte-identical,
+        `make unit-test` and the citation audit green. Seven orphan headers went (bios_cls, bios_gicini, scan_k and
+        others: no such label exists any more). Residual: tools/gen_cbios_abi.py still writes "basic/main.asm
+        bios_cls / bios_gicini" into basic/cbios-abi.inc; those routines are gone.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
