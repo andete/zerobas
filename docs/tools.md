@@ -74,7 +74,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [spec_rules.py](../tools/spec_rules.py) -- Executable page rules: each rule a spec page states is checked against the page's own measured cases. *make `spec-rules-check`; called by `probes/basic/spec/kconv_model.py`, `probes/basic/spec/kdeftype_model.py`, `probes/basic/spec/kfor_model.py`, `probes/basic/spec/kgosub_model.py` +122 more; tested by `tests/test_spec_rules.py`*
 - [tier_table.py](../tools/tier_table.py) -- The priority-tier table, compactly, whenever Joost asks. *make `tiers`, `tiers-md`, `tiers-md-check`; called by `probes/basic/basic_probe_kwtime.py`, `tools/gate_wt.py`, `tools/kwcover.py`, `tools/precommit_generated.py` +1 more*
 - [todo_items.py](../tools/todo_items.py) -- The roadmap as ONE FILE PER ITEM (Joost 2026-11-23: "do the one-file-per-item switch"). *make `todo-items-check`; called by `tools/check_todo_markers.py`, `tools/precommit_generated.py`, `tools/split_todo_archive.py`, `tools/tier_table.py` +3 more*
-- [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/precommit_generated.py`*
+- [tool_index.py](../tools/tool_index.py) -- Docs/tools.md: every top-level tools/*.py and probes/lib module, one line each, with who uses it. *make `tool-index`, `tool-index-check`; called by `tools/gate_wt.py`, `tools/precommit_generated.py`*
 - [wall_assertion_check.py](../tools/wall_assertion_check.py) -- Free-space assertions in OPEN TODO items must be DATED. *make `wall-assertion-check`*
 
 ## Build and other make targets (17)

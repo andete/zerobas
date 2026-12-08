@@ -139,11 +139,24 @@ def _selftest() -> int:
         got = rerun_targets(*args, excluded5=X5)[0]
         bad += got != want
         print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {got}")
-    arms = rr
+    kh = (("knives run when only the knife harness changed", ["probes/lib/knife_guard.py"], True),
+          ("knives run when a sweep row file changed", ["probes/basic/kwsweep_rows_3.py"], True),
+          ("NEGATIVE: an unrelated tool does not trigger them", ["tools/tool_index.py"], False))
+    for label, ch, want in kh:
+        got = knife_harness_changed(ch)
+        bad += got != want
+        print(f"  {'ok  ' if got == want else 'FAIL'}  {label}: {got}")
+    arms = rr + kh
     print(f"{len(arms) - bad}/{len(arms)} selftest arms pass")
     return 1 if bad else 0
 KNIFE_HARNESS = ("scratchpad/kwknife.py", "probes/lib/knife_guard.py", "scratchpad/knife_guard.py", "tools/tier_table.py",
                  "probes/basic/basic_probe_kwsweep.py", "scratchpad/tapecorpus_run.py")
+
+
+def knife_harness_changed(changed: list[str]) -> bool:
+    """True when the commit touches a file knife_key hashes as harness: such a change must run the knives
+    even when no ROM tree changed, or the harness is never exercised."""
+    return any(f in KNIFE_HARNESS or re.fullmatch(r"probes/basic/kwsweep_rows_\d+\.py", f) for f in changed)
 
 
 def knife_key(wt: str) -> str:
@@ -449,7 +462,7 @@ def run(a) -> int:
     if bad:
         fails.append("DISK_ONLY_BASIC is wrong: " + "; ".join(bad))
     main_rom = any(f.startswith(MAIN_ROM_TREES) and f not in DISK_ONLY_BASIC for f in changed)
-    key = knife_key(WT) if not fails and rom and not a.no_knives else None
+    key = knife_key(WT) if not fails and (rom or knife_harness_changed(changed)) and not a.no_knives else None
     try:
         last = json.load(open(KNIFE_STAMP)) if key else {}
     except (OSError, ValueError):
