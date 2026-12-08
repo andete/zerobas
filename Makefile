@@ -4511,7 +4511,7 @@ beep-acceptance: $(DISK_ROM) repack-machine
 
 # --- Standing float-pack acceptance gate (float arc, F1 S3 + F2 S2) -----------
 # Three differential halves against the VG-8020 reference (docs/
-# spec-basic-float-core.md §9-§10): LITERALS (basic_probe_floatlit.py -- the
+# docs/concepts/numbers.md): LITERALS (basic_probe_floatlit.py -- the
 # crunched $1D/$1F token bytes ARE the stored BCD representation, so this is
 # both the classification and the encoder proof), FORMAT
 # (basic_probe_float_fmt.py -- PRINT's fixed/E-notation output, spaces exact),

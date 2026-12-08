@@ -24,7 +24,7 @@ arc; arrays are permanently base 0). Next = the slice-1 implementation contract;
 each sub-slice still gets its own concrete contract + Fable review before its own
 code, exactly as the float pack, string engine, and math pack slices did.
 
-Builds on: the typed-variable store ([spec-basic-float-core.md](spec-basic-float-core.md)
+Builds on: the typed-variable store ([spec-basic-float-core.md](archive/spec-basic-float-core.md)
 §11, F3), the string engine ([spec-basic-string-engine.md](spec-basic-string-engine.md)),
 and `CLEAR`/HIMEM ([basic/clear.asm](../basic/clear.asm)). Repack build only
 (`IF ROM_BASE < $4000`); the lean 16 KB `basic.rom` stays byte-identical.

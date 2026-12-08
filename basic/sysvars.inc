@@ -299,7 +299,7 @@ INKEY_TOKEN     equ     $EC     ; INKEY$ -> $EC (single-byte reserved word; '$' 
                                 ; the keyword)
 ; Single/double float-literal tokens (MSX2 TH Table 2.20 lists $1D/$1F alongside the
 ; $11-$1C int forms; e.g. `a=1.5` -> 1D 41 15.., `a=1#` -> 1F 41 10..).
-; Evidence: docs/spec-basic-float-core.md; VG-8020 crunch.
+; Evidence: docs/concepts/numbers.md; VG-8020 crunch.
 SNG_TOKEN       equ     $1D     ; single-precision float literal: token + 4 value bytes
 DBL_TOKEN       equ     $1F     ; double-precision float literal: token + 8 value bytes
 ; Math functions (docs/spec-basic-math-pack.md): ABS/SGN/INT/FIX/CINT/CSNG/CDBL are
@@ -2920,7 +2920,7 @@ FOSIGCOUNT      equ     $F804   ; significant digit count = s, trailing zeros
 TKSRCSAVE       equ     $F84B   ; (2)
 
 ; --- Math float pack, slice F2 RAM (repack build only) ----------------------
-; docs/spec-basic-float-core.md §10. F2's BCD arithmetic core works over UNPACKED digit
+; docs/mathpack.md. F2's BCD arithmetic core works over UNPACKED digit
 ; arrays (one decimal digit value 0-9 per byte, not the packed-BCD FAC/TKDIG convention),
 ; deliberately separate scratch from TKDIG/FOUTBUF (tokeniser/formatter).
 ;
@@ -3044,7 +3044,7 @@ SUB_INT_DELTA   equ     $FD0D   ; self-test tenant result: JIFFY ticks observed 
 RNDX            equ     $F857   ; published 8 B seed; byte 0 reads 00 (1)
 RND_SEED        equ     RNDX+1  ; packed BCD, MSD-first, 7 bytes ($F858..$F85E)
 ; --- Math float pack, slice F3 S3a RAM (repack build only) ------------------
-; docs/spec-basic-float-core.md §11.
+; docs/concepts/variables.md.
 VARTYPE         equ     $F87C   ; var_name_key: the resolved type (2/4/8) of the just-parsed name's suffix
                                 ; (unsuffixed -> the per-letter default type, DEFTBL). Read by ev_f_var/
                                 ; ev_f_varptr/ex_let right after var_name_key. Over NLONLY (idle on zerobas and
@@ -3057,7 +3057,7 @@ VS_INT_VAL      equ     $F801   ; var_store_fac (vars.asm): the coerced int16 va
                                 ; write-back sees the value and not leftover VAREND. DAC tail, over
                                 ; TKFLAGS / TKPC (2)
 ; --- Math float pack, slice F3 S3b RAM (repack build only) ------------------
-; docs/spec-basic-float-core.md §11.1. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
+; docs/concepts/variables.md. The per-letter DEFTBL: a 26-byte map (index name0-'A', A..Z)
 ; holding the default type of an unsuffixed name starting with that letter: 2 int / 4 single / 8 double /
 ; 3 string (DEFTBL_STR). Written by DEFINT/DEFSNG/DEFDBL/DEFSTR ranges (ex_deftype, usr.asm); read by
 ; var_name_key (numeric default type) and var_str_type (string vs numeric). Reset to all-8 (double) by

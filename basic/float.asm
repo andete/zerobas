@@ -1,11 +1,11 @@
 ; float.asm — math float pack: resident half (repack build only, included inside
-; basic/main.asm). See docs/spec-basic-float-core.md.
+; basic/main.asm). See docs/concepts/numbers.md.
 ;
 ; The float literal crunch (tk_float) lives in the sub-ROM (sub/tkfloat.asm), reached by an
 ; in-slot `jp tk_float` from tk_loop; `tokenise` in basic/interp.asm is the sole sub-ROM
-; entry (spec §5). What stays here is runtime-hot float code that must not pay a per-call CALSLT:
+; entry. What stays here is runtime-hot float code that must not pay a per-call CALSLT:
 ;   * flt_fmt: the PRINT formatter (FAC/FACTYP -> FOUTBUF), resident because every float
-;     PRINT uses it (spec §WAVE-1 AMENDMENT);
+;     PRINT uses it;
 ;   * flt_to_int16 and neg_de: per-factor glue (flt_neg is at the end of the low region in
 ;     basic/main.asm; flt_int_result is an alias set in basic/aliases-early.inc);
 ;   * the tkf_ref* bound tables, read by float-arith.asm's domain_convert_core.

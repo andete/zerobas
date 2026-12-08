@@ -56,8 +56,8 @@ for i, (lbl, setup, sdraw, want) in enumerate(CASES):
 txt = " ".join((outs[-1] or "").split())
 m = re.search(r"Q99Q([ \d\-]+)", txt)
 got = m.group(1).strip() if m else f"<none> {txt[:60]!r}"
-ok = got.split() == ["3", "2"]   # A=3.7 -> 3: our float->int TRUNCATES (documented
-                                 # deviation, spec-basic-float-core §10); what matters
+ok = got.split() == ["3", "2"]   # A=3.7 -> 3: a store into % truncates, as on the
+                                 # reference (docs/concepts/numbers.md); what matters
                                  # here is that the carved DEFINT/DEFSTR took effect
 bad += not ok
 print(f"  {'ok ' if ok else 'FAIL'} DEFtype  DEFSTR/DEFINT -> {got}   (want '3 2')")

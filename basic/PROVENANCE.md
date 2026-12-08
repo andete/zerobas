@@ -3721,7 +3721,7 @@ the repack machine; `?redo`/`?extra` differential the final value, wording diffe
 
 ## Phase 3: math float pack, F1 — float literals + PRINT (basic/float.asm, basic/interp.asm, basic/expr.asm, basic/print.asm, basic/program.asm, basic/sysvars.inc)
 
-Slice F1 of the float-pack arc (docs/spec-basic-float-core.md, signed off
+Slice F1 of the float-pack arc ([spec-basic-float-core.md](../docs/archive/spec-basic-float-core.md), signed off
 2026-07-11): decimal float literals crunch to the real `$1D`/`$1F` tokens and
 PRINT renders them reference-identically. No float arithmetic yet (F2) and no
 float variables (F3). Repack build only; the lean 16 KB `basic.rom` is
@@ -3733,7 +3733,7 @@ byte-identical (pinned sha256 unchanged).
 |------|-------|------------------|--------|
 | Number format: lead byte = sign(bit7)+excess-64 exponent (byte 0 ⇒ value 0), then packed-BCD mantissa, 6 digits (single) / 14 (double), normalised 0.1 ≤ m < 1 | — | MSX2 Technical Handbook number-format chapter; **cross-checked byte-exact** black-box (`basic_probe_floatlit.py`, VG-8020 — the crunched value bytes ARE the stored form) | sourced |
 | `SNG_TOKEN` / `DBL_TOKEN` literal tokens | `$1D`+4 B / `$1F`+8 B | MSX2 TH Table 2.20 + oracle capture | sourced |
-| Classification (docs/spec-basic-float-core.md §9.2): `%`→int (consumed; >32767 = crunch error); `#`/`D`-exp→double; `!`→single; else D≤5 & ≤32767→int, D≤6→single, D≥7→double (D counts typed chars incl. trailing zeros) | — | oracle-locked black-box (`basic_probe_floatlit.py`, 60+ literal matrix incl. boundary/tie cases) | sourced |
+| Classification ([numbers.md](../docs/concepts/numbers.md)): `%`→int (consumed; >32767 = crunch error); `#`/`D`-exp→double; `!`→single; else D≤5 & ≤32767→int, D≤6→single, D≥7→double (D counts typed chars incl. trailing zeros) | — | oracle-locked black-box (`basic_probe_floatlit.py`, 60+ literal matrix incl. boundary/tie cases) | sourced |
 | Rounding half-up at both precisions; carry-out-of-all-digits does NOT renormalise the exponent on the single path (`9999995!` → `1D 47 10 00 00` = 1000000) but DOES on the double path (16 nines → `1F 51 10 …` = 1E16) | — | oracle-locked (tie-breaker + carry captures, §9.2 rule 5) | sourced |
 | Exponent walls: dec_exp ≤ 63 else crunch-time rejection; dec_exp < −63 → lead byte 0, mantissa retained (value 0) | — | oracle-locked (`1e62`/`1e63`/`1e-64`/`1e-65` captures; BLOAD-leads proves the rejection precedes execution) | sourced |
 | Suffix-after-exponent is left unconsumed (`1e10#` leaves a raw `#`) | — | oracle-locked (extra S2 capture; `sub/tkfloat.asm` `tkf_try_exponent` header — the routine moved there in the sub-ROM wave-1 eviction, and D-EXPBAD measured that a DIGITLESS marker skips the suffix scan the same way) | sourced |
@@ -3767,7 +3767,7 @@ clean.
 
 ## Phase 3: math float pack, F2 — arithmetic + relationals + signed-int migration (basic/float-arith.asm, basic/float.asm, basic/expr.asm, basic/interp.asm, basic/print.asm, basic/poke.asm, basic/vdpio.asm, basic/str-engine.asm, basic/sysvars.inc)
 
-Slice F2 of the float-pack arc (docs/spec-basic-float-core.md §10, oracle
+Slice F2 of the float-pack arc ([spec-basic-float-core.md](../docs/archive/spec-basic-float-core.md) §10, oracle
 round S2, 2026-07-11): `+ - * /` and the relationals now do real double BCD
 arithmetic (single is storage-only, widens on use — supersedes §3b's
 per-precision promotion sketch); `\`/`MOD` become signed and truncating;

@@ -306,7 +306,7 @@ ur_disp:
 ; interp.asm's dispatch table hands the token itself and all four rows point here.
 ; Stepping over the token lands on the range-list text (e.g. " A-Z"). Then: a
 ; comma-list of `letter` or `letter-letter` range items, writing the type code into
-; DEFTBL for every first-letter in each range (docs/spec-basic-float-core.md §11.1).
+; DEFTBL for every first-letter in each range (docs/keywords/DEFINT.md).
 ; On success continues the line; an empty or reversed range -> stmt_error. DEFTBL is
 ; consulted at every later variable reference (var_name_key / var_str_type), so
 ; redeclaring a letter orphans values held under its old type. Clobbers

@@ -1,15 +1,15 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 """Unit test: math float pack slice F1 -- literal crunch + PRINT formatter
-(repack build only), docs/spec-basic-float-core.md.
+(repack build only), docs/concepts/numbers.md.
 
 Mirrors tests/test_mid_stmt.py's pattern: assembles basic/main-reloc.asm
 (ROM_BASE=$2812; the lean 16 KB build has no float pack, gated out byte-
 identical) and drives individual routines directly via the emulator-free
 Z80 harness (tests/msxtest.py) -- no openMSX.
 
-Two matrices, both mirroring the oracle capture tables in
-docs/spec-basic-float-core.md §9 (basic_probe_floatlit.py /
+Two matrices, both mirroring the oracle captures of the float probes
+(docs/concepts/numbers.md; basic_probe_floatlit.py /
 basic_probe_float_fmt.py, VG-8020, 2026-07-11; the live probes are the
 oracle GATE, this is the fast regression layer under it):
 
@@ -161,11 +161,11 @@ def hx(s):
 
 # =============================================================================
 # F2 additions: arithmetic + relationals + signed-int migration
-# (docs/spec-basic-float-core.md §10). Drives float-arith.asm's routines
+# (docs/concepts/numbers.md). Drives float-arith.asm's routines
 # directly (fp_add/fp_sub/fp_mul/fp_div, fac_to_int_strict/fac_to_int_addr,
 # signed_div_de_bc/signed_mod_de_bc, fp_cmp) plus a handful of eval()
-# integration cases for int-overflow promotion. Mirrors every §10.2/§10.3/
-# §10.4 pin cited in the spec; this is the fast regression layer under the
+# integration cases for int-overflow promotion. Mirrors the arithmetic pins of
+# basic_probe_float_arith.py; this is the fast regression layer under the
 # oracle gate (make float-acceptance ARITH half), not a replacement for it.
 # =============================================================================
 

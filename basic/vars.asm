@@ -482,7 +482,7 @@ tgt_desc_fix:
 ; sub-ROM arrays tenant's (sub/arrays.asm scv_find / scv_alloc, ARY_OP 4/5). The
 ; code here fills the ARY_KEY/ARY_TYPE parameter block, dispatches, and reads
 ; back ARY_ADDR/ARY_ERR. Entries are [name0][name1][type][value: 2/4/8 bytes],
-; keyed on (name0, name1, type). See docs/spec-basic-float-core.md §11.
+; keyed on (name0, name1, type). See docs/concepts/variables.md.
 ; =============================================================================
 
 ; --- var_find_typed: locate the entry for (key BC, type A) ------------------
@@ -555,7 +555,7 @@ vaof_fail:
 
 ; --- var_store_fac: BC=key, A=target type (2/4/8) -> coerce the live RHS -----
 ; The RHS is DE if the current (FACTYP)==2, else FAC/FACTYP hold its float
-; value. It is coerced to type A (docs/spec-basic-float-core.md §11.2), then
+; value. It is coerced to type A (docs/concepts/variables.md), then
 ; stored (allocate if new). On a coercion overflow (int outside -32768..32767;
 ; a single/double whose dec_exp escapes -63..63 after rounding) it sets FPERR
 ; and returns without storing; the caller (ex_let) checks FPERR right after.

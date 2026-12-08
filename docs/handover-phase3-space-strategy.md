@@ -57,7 +57,7 @@ EU repack. `$09D9–$09ED` is free on MSX1 only (MSX2 content ends `$09ED`).
 The lean 16 KB `basic.rom` (stock C-BIOS + cart) is byte-full and must stay
 byte-identical — it is not part of this problem.
 
-## 3. Options on the table (D-G addendum, spec-basic-float-core.md §6 + the
+## 3. Options on the table (D-G addendum, [spec-basic-float-core.md](archive/spec-basic-float-core.md) §6 + the
 user's suggestion)
 
 **(a) Multi-region BASIC image.** Restructure `main-reloc.asm` into an
@@ -130,7 +130,7 @@ Phase-3 endgame; or (b) once, then (d)).
 
 ## 5. Required reading (in order)
 
-1. This file; then `docs/spec-basic-float-core.md` §5, §6 (D-G + addendum),
+1. This file; then [spec-basic-float-core.md](archive/spec-basic-float-core.md) §5, §6 (D-G + addendum),
    §10 (what F2 landed).
 2. `docs/cbios-repack-space-analysis.md` (Approach 0/1, Tier A/B/C, the
    WS-1 correction) + `docs/spec-cbios-repack-tooling.md` §6 (D1–D5 incl.

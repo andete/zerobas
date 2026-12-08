@@ -12,7 +12,7 @@ LOG`, the `^` operator, and `RND`. It is grounded in a **black-box characterizat
 campaign** (§1, run this session, the same method [spec-basic-math-pack.md](../spec-basic-math-pack.md)
 §5.1 used for `SQR`/`^`).
 
-Builds on the float core ([spec-basic-float-core.md](../spec-basic-float-core.md), F1+F2+F3
+Builds on the float core ([spec-basic-float-core.md](spec-basic-float-core.md), F1+F2+F3
 concluded) and the **proven** sub-ROM page-1 tenant mechanism
 ([spec-basic-subrom-mathpack.md](../spec-basic-subrom-mathpack.md) — `fp_sqrt` is the first
 tenant; resident-ABI import + `check_tenant_closure.py` closure gate already exist).

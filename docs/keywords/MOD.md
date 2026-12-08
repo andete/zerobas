@@ -176,7 +176,7 @@ zerobas does not.
   for a zero divisor; both were written down as known differences. Measuring the
   VG-8020 settled the sign rule, the truncation of fractional operands and the
   `Division by zero` error, and the float arithmetic brought all three in:
-  [spec-basic-float-core.md](../spec-basic-float-core.md) §10.3–§10.4.
+  [numbers.md](../concepts/numbers.md)
 - **`PRINT "A" MOD 2` printed `A` and then `0`** instead of `Type mismatch`
   (fixed 2026-07-27). `PRINT` printed the string and then read `MOD` as the
   start of a second item; eleven operators had the same fault:

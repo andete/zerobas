@@ -32,7 +32,7 @@ is empirically non-vacuous.
 
 Related specs: [`spec-basic-empty-expr-syntax-error.md`](spec-basic-empty-expr-syntax-error.md)
 (the `check_expr_errors` deferred-error discipline this arc generalises),
-[`spec-basic-float-core.md`](spec-basic-float-core.md) §10.2 (`fp_runtime_error`,
+[spec-basic-float-core.md](archive/spec-basic-float-core.md) §10.2 (`fp_runtime_error`,
 FPERR D-F2-1), [`spec-basic-arrays.md`](spec-basic-arrays.md) §4.1/§9.5 (the array
 error surface + FPERR internal-code table this arc must reconcile).
 

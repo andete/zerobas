@@ -194,7 +194,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   they shipped, the tests and a review found a `DEFINT` loop or `READ` variable
   stored as one type and read as another, and a range fill that overwrote
   about 177 bytes of work area
-  ([spec-basic-float-core.md](../spec-basic-float-core.md) §11).
+  ([spec-basic-float-core.md](../archive/spec-basic-float-core.md) §11).
 - **`DEFSTR` on a loop variable corrupted memory** (fixed 2026-08-01,
   D-DEFSTR); since then the type table holds the same bytes as the
   reference's ([spec-basic-deftbl-strcode.md](../spec-basic-deftbl-strcode.md)).

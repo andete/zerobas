@@ -53,4 +53,11 @@
         sites point there, 6 funding-history sites at the archive. Fixed on the way: the sysvars block for the
         removed $FFCF hook, subrom-boot's claim that the low region holds a KEY hook, a sub2/ path, and
         promote_scout's dead zkey_isr seed (output identical). Filed D-RETIREDNAMES for the rest.
-        Next by code citations: docs/spec-basic-float-core.md (21).
+      📝 Slice 7 (2026-12-08): docs/spec-basic-float-core.md archived whole; no new page. Code citing its
+        contracts points at docs/concepts/numbers.md, docs/concepts/variables.md, docs/mathpack.md and
+        docs/keywords/DEFINT.md; decisions and budgets at the archive. numbers.md gained the exact integer-
+        conversion bounds (from domain_convert_core's header; both edges pinned by basic_probe_float_arith.py),
+        the `-32768\-1` promotion, the exponent pre-check for `/`, and single-store carry renormalisation.
+        Stale comments fixed: float-arith's FPERR 0/1/2 header, float.asm's references to sections that do not
+        exist, g6_smoke's "documented deviation" for a truncation that matches the reference.
+        Next: rerun the citation count over docs/*.md.

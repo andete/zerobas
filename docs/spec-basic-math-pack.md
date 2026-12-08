@@ -16,7 +16,7 @@ repeated-multiply; fractional exponent = bit-exact `EXP(y·LOG(x))`) → **stays
 
 Slice spec for the sub-ROM arc ([spec-basic-subrom.md](spec-basic-subrom.md)); the
 first **page-1** tenant of `zerobas-sub`. Builds on the float core
-([spec-basic-float-core.md](spec-basic-float-core.md), F1+F2+F3 concluded) and the
+([spec-basic-float-core.md](archive/spec-basic-float-core.md), F1+F2+F3 concluded) and the
 sub-ROM ABI ([spec-basic-subrom-wave2-tokeniser.md](spec-basic-subrom-wave2-tokeniser.md)).
 
 ---

@@ -2,7 +2,7 @@
 
 """Float ARITHMETIC probe — characterise, then differentially prove, MSX-BASIC
 arithmetic over int/single/double operands (Phase-3 float pack F2;
-docs/spec-basic-float-core.md §1 F2 + D-C).
+docs/archive/spec-basic-float-core.md §1 F2 + D-C).
 
 Each case types  PRINT "[";<expr>;"]"  in direct mode and captures the SCREEN 0
 name table (same bracket technique as basic_probe_float_fmt.py). Two captures
@@ -229,7 +229,7 @@ SPAN_ONLY = {
 
 # Near-unity 14-digit divisions: the reference's fp_div is LOW-BIASED (0..-5 ulp,
 # its exact per-digit rule lives in the hidden 15th digit and is NOT clean-room
-# black-box recoverable -- docs/spec-basic-float-core.md §10.2 addendum,
+# black-box recoverable -- docs/concepts/numbers.md,
 # spec-basic-math-pack §10.3.1). zerobas's
 # fp_div is correctly-rounded, so it DIVERGES here: zb == mathematical truth, the
 # reference is 1-2 ulp low. These close float-acceptance's original blind spot
@@ -392,7 +392,7 @@ def main() -> int:
               f"except {len(KNOWN_DEV_DIV)} documented division known-deviations "
               f"(zerobas correctly-rounded, reference low-biased -- BOTH values "
               f"asserted, so a deviation that disappears goes RED; see "
-              f"KNOWN_DEV_DIV / spec-basic-float-core.md §10.2 addendum)" if ok
+              f"KNOWN_DEV_DIV / docs/concepts/numbers.md)" if ok
               else f"\nSOME FAILED ({len(cases)} cases, "
                    f"{len(KNOWN_DEV_DIV)} expected known-deviations)")
         return 0 if ok else 1

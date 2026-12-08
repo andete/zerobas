@@ -10,8 +10,8 @@
 ; (signed_div_de_bc, signed_mod_de_bc), fp_trunc, the cmp16_bits and div10
 ; leaves that must sit in the page-0 low region, and the console row-bound
 ; helpers crt_rows / crt_cp. It also includes basic/biosfnk.asm.
-; docs/spec-basic-float-core.md §10 is the behavioural contract this file
-; implements; §9.4 is the FAC/FACTYP runtime protocol it extends. No
+; docs/concepts/numbers.md is the behavioural contract this file
+; implements. No
 ; disassembly anywhere -- every algorithm below is own-design over the MSX2 TH
 ; BCD number format (basic/float.asm's header); the pinned values (rounding
 ; ties, overflow/underflow walls, conversion-domain boundaries, signed \/MOD
@@ -35,8 +35,8 @@
 ; DOUBLE, spec §10.1: "single precision is a storage format only"), sets
 ; FACTYP=8 and sets DE to a silent flt_to_int16 conversion of the result.
 ;
-; Runtime errors (spec §10.2): FPERR (sysvars.inc) is 0 / 1 (overflow) /
-; 2 (division by zero). Every op sets the flag and returns a defined value (DE
+; Runtime errors: FPERR (sysvars.inc) is a pending-error code (0 none); this file
+; sets 1 (overflow) and 2 (division by zero). Every op sets the flag and returns a defined value (DE
 ; = 0, FAC a packed zero) with no mid-expression unwind, matching the
 ; ev_f_err / type_mismatch_set convention. The statement-level abort
 ; (fp_runtime_error, basic/interp.asm) is wired in by the drivers that check
@@ -512,7 +512,7 @@ fac_typ_int16:                              ; FACTYP := A, then the int16 tail
 
 ; =============================================================================
 ; Store coercion -- single-precision (6 sig digit) round + pack
-; (docs/spec-basic-float-core.md §11.2). var_store_fac (vars.asm) calls these
+; (docs/concepts/variables.md). var_store_fac (vars.asm) calls these
 ; after widen_rhs_operand has filled ARGA with an exact widen of the RHS; they
 ; round that array to 6 significant digits, half-up with carry renormalise, and
 ; pack it as a single FAC. Same shape as arga_inc14 / arga_carry_renorm /

@@ -2,7 +2,7 @@
 
 """Float-literal crunch probe — characterise, then differentially prove, how
 MSX-BASIC crunches decimal floating-point literals (Phase-3 float pack F1;
-docs/spec-basic-float-core.md §3c).
+docs/concepts/numbers.md).
 
 Mechanism (harness rework, 2026-07-12): each literal L is injected as the STORED
 line  `1 A=L`  (a numbered line, so it is tokenised into the program area but

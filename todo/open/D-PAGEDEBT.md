@@ -24,7 +24,7 @@
         `ev_ff_loc`: "unmeasured for LOC" (t6enum_b8 measured it).
         `disk/kernel-rdblk.asm` `hk_dskf` header: the deleted `fat_count_free` stub.
       - `tools/kwforms.py` notes: DEFSNG "single is the default" (it is double,
-        spec-basic-float-core §11.1 — also kwsweep.py ~2833); DATA "trimmed at the
+        [variables.md](../../docs/concepts/variables.md) — also kwsweep.py ~2833); DATA "trimmed at the
         edges" (trailing spaces are kept, readvar b.trailsp); USR "only the
         default has a row"; VARPTR FCB header "unwritten" (D-FCBHDR); LOCATE
         cursor "IGNORED" (D-LOCCSR); KEY display "NO ROW"; SCREEN click "no cell".
@@ -40,7 +40,7 @@
         playop.md` §6 (X and PLAY(n) shipped); `spec-traps-t2-strig.md` and
         `spec-basic-width-domain.md` "awaiting sign-off"; `spec-basic-malformed-
         call-syntax-error.md` "Status: CONTRACT" and lowercase `syntax error`
-        (also `spec-basic-float-core.md` §10.2, `spec-basic-arrays-slice2-
+        (also [spec-basic-float-core.md](../../docs/archive/spec-basic-float-core.md) §10.2, `spec-basic-arrays-slice2-
         erase.md`); `spec-basic-math-pack.md` §9.4 "half-up" (CINT truncates, §9.1);
         `spec-basic-graphics-g3.md` §3.4/§4.4/§11.7 + g6 §5 "clip by masking"
         (D-SPOKELINE / D-DRAWCLAMP clamp); g4 §3.4/§11.5 negative radius "hangs"

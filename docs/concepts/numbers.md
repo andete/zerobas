@@ -92,16 +92,19 @@ excluded, trailing zeros included):
   both are widened and the result is a double. `2!/3!` prints
   `.66666666666667`, and `/` is always real division (`7/2` is 3.5).
 - **`\` and `MOD` are integer operations**: operands are truncated toward zero
-  and must lie between −32768 and 32767, else `Overflow`. `-7\2` is −3, and
-  `MOD` takes the dividend's sign (`-7 MOD 2` is −1). `AND`, `OR`, `XOR`,
-  `NOT`, `EQV` and `IMP` convert their operands the same way.
+  and must pass the integer test below (−32769 < x < 32768), else `Overflow`.
+  `-7\2` is −3, and `MOD` takes the dividend's sign (`-7 MOD 2` is −1).
+  `AND`, `OR`, `XOR`, `NOT`, `EQV` and `IMP` convert their operands the same
+  way. The one `\` result outside the integer range is `-32768\-1`: it is
+  promoted and prints 32768.
 - **`^`** gives a double and binds tighter than a leading minus (`-2^2` is −4).
   **Comparisons** give −1 or 0, floats compared as floats; `IF .5 THEN` is taken.
 - **Rounding** is half-up on the 15th digit, except that a subtraction exactly
   halfway rounds toward zero (`2-5E-14` is 1.9999999999999) — the reference's
   behaviour, reproduced on purpose.
 - **Overflow** (error 6) is decided from the operands' exponents before
-  normalising: `2E62*4` is `Overflow` although 8E62 would fit. A result too
+  normalising, their sum for `*` and their difference for `/`: `2E62*4` is
+  `Overflow` although 8E62 would fit. A result too
   small to hold becomes 0 without an error.
 - **Division by zero** (error 11) for `/`, `\` and `MOD` at every precision,
   and for `0^-1`. A numeric error stops the statement: `PRINT "[";1/0;"]"`
@@ -122,6 +125,14 @@ a string into a numeric variable, or the reverse, is `Type mismatch` (error 13).
 In the address range a value of 32768 or more is wrapped negative before it is
 truncated, so a fraction there rounds up: `HEX$(40000.1)` is `9C41` on both
 machines.
+
+Both integer conversions test the value before truncating, with the end points
+excluded: −32769 < x < 32768 for `%` stores, `CINT`, `\`, `MOD` and the logical
+operators, −32769 < x < 65536 for addresses. So `32767.5\1` is 32767 and
+`HEX$(65536.)` is `Overflow` (`basic_probe_float_arith.py` pins both edges on
+the VG-8020). A store or conversion to single renormalises a carry out of the
+sixth digit (`A!=1.9999999` holds 2); a single-precision literal does not (see
+How a literal is typed).
 
 ### How numbers print
 
@@ -237,7 +248,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   writing these pages.
 - **The default type is double, and single is only a storage format**
   (2026-07-11/12): `A=1/3` and even `2!/3!` print fourteen digits on the
-  VG-8020 ([spec-basic-float-core.md](../spec-basic-float-core.md) §10.1, §11.1).
+  VG-8020 ([spec-basic-float-core.md](../archive/spec-basic-float-core.md) §10.1, §11.1).
 - **`CINT` truncates; our own design said it rounds** (corrected 2026-07-12).
 - **A halfway subtraction rounds toward zero** (fixed 2026-07-13): the
   reference decides by the signs of the operands, not by the `+` or `-` typed
@@ -267,7 +278,7 @@ exponent-sum check `check_preexp_bounds`, and the two integer conversions
 formatter is `flt_fmt` in [basic/float.asm](../../basic/float.asm), writing
 into the published `FBUFFR`. The maths functions and `^` run in the sub-ROM
 (`sub/fp_*.asm`) with the project's own constants, never the reference's.
-The design record is [spec-basic-float-core.md](../spec-basic-float-core.md),
+The design record is [spec-basic-float-core.md](../archive/spec-basic-float-core.md),
 [spec-basic-math-pack.md](../spec-basic-math-pack.md) and
 [mathpack.md](../mathpack.md); where an
 early section there disagrees with this page, this page is current.

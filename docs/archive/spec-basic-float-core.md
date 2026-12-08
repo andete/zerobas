@@ -1,5 +1,8 @@
 # Spec — BASIC math float pack (Phase-3 numeric core arc)
 
+> Archived: how the float core was specified, measured and signed off. The current rules are
+> [../concepts/numbers.md](../concepts/numbers.md) and [../concepts/variables.md](../concepts/variables.md).
+
 Status: **SIGNED OFF 2026-07-11** (decisions D-A…D-G as recommended).
 Companion of the string-engine arc: the same S1 (spec + sign-off) → S2 (oracle +
 implement) → S3 (acceptance + close-out) cadence, but this is an **arc of three
@@ -9,7 +12,7 @@ slices** (F1/F2/F3 below), each with its own S2/S3 and its own commit-at-gate.
 
 Give zerobas real MSX-BASIC numbers: BCD floating point (single + double
 precision) alongside the existing 16-bit integers — the "math pack" TODO item
-([TODO.md](../TODO.md) "Floating point").
+([TODO.md](../../TODO.md) "Floating point").
 
 The arc covers, in three slices:
 
@@ -43,18 +46,18 @@ once the pack exists (they compose over the same conversion/arith routines).
 
 ## 2. Existing infrastructure this builds on (verified 2026-07-11)
 
-- **Evaluator** ([expr.asm](../basic/expr.asm)): recursive, cursor in IX,
+- **Evaluator** ([expr.asm](../../basic/expr.asm)): recursive, cursor in IX,
   value in DE, int16-only. Precedence ladder `ev_xor … ev_f` is complete and
   gate-locked; the string engine already grafted a typed (string) probe onto
   `ev_rel`, so a second type-dispatch point is precedented.
-- **Tokeniser** ([interp.asm](../basic/interp.asm) `tk_number`): int forms
+- **Tokeniser** ([interp.asm](../../basic/interp.asm) `tk_number`): int forms
   `$11+n / $0F / $1C` are byte-identical vs the VG-8020 (standing crunch
   probe). `.`-led and E/D-suffixed literals are currently NOT number-crunched
   at all; ≥ 32768 wraps (both changed by F1).
-- **Output** ([print.asm](../basic/print.asm) `print_number`): signed-16 →
+- **Output** ([print.asm](../../basic/print.asm) `print_number`): signed-16 →
   NUMBUF with the MSX sign-space + trailing-space shape already right; F1
   generalises this into the float formatter (int path stays as the fast case).
-- **Store** ([vars.asm](../basic/vars.asm)): 4-byte `[name0][name1][value:2]`
+- **Store** ([vars.asm](../../basic/vars.asm)): 4-byte `[name0][name1][value:2]`
   entries; suffix chars are parsed and *ignored* today (`vnk_suffix`). F3
   makes the suffix part of the key and widens the value cell.
 - **Gates**: crunch probe (byte-identical), string-acceptance (6),
@@ -119,7 +122,7 @@ lean ROM has 0 B (stays untouched). Estimate: F1 ≈ 1.3 KB (conversion +
 formatter), F2 ≈ 1.5 KB (BCD add/sub/mul/div + promotion + signed-int
 migration), F3 ≈ 0.6 KB → ≈ 3.4 KB total. **Inside the window but tight**;
 each slice's S3 re-measures, and the fallback lever is the next repack tranche
-(see [cbios-repack-space-analysis.md](cbios-repack-space-analysis.md)) —
+(see [cbios-repack-space-analysis.md](../cbios-repack-space-analysis.md)) —
 NOT squeezing correctness.
 
 RAM: FAC+ARG+NUMTYP ≈ 20 B in the `$E0xx` scratch page (free cells exist).
@@ -353,7 +356,7 @@ exponent as stored, i.e. dec_exp.
   combine, incl. every `-`): `2-5e-14` → `1.9999999999999` (not `2`). This is
   bug-for-bug reference behaviour (the reference keys the tie on the effective
   op, not the surface token); implemented 2026-07-13 (commit `fe0d99c`,
-  `fpa_sub_finalize`), see [spec-float-subtract-tie-compat.md](spec-float-subtract-tie-compat.md).
+  `fpa_sub_finalize`), see [spec-float-subtract-tie-compat.md](../spec-float-subtract-tie-compat.md).
 
 > **⚠️ Reference-divergence addendum (2026-07-13) — the F1–F3 "reference-identical"
 > claim has TWO known exceptions, both in DIVISION-driven rounding, both
@@ -365,7 +368,7 @@ exponent as stored, i.e. dec_exp.
 >    The reference's exact per-digit rule lives in the hidden 15th digit and is
 >    **not clean-room black-box recoverable** (RE campaign plateaued ~80%/±1 ulp;
 >    reading it needs disasm, barred) — so this is a **documented deviation, kept**,
->    not a bug to fix. See [[bug-for-bug-compat-over-accuracy]] + spec-basic-math-pack §10.3.1.
+>    not a bug to fix. See *bug for bug compat over accuracy* + spec-basic-math-pack §10.3.1.
 > 2. **`SQR`** (math pack) inherits this: correctly-rounded Heron over our div,
 >    diverges from the reference exactly where the reference's div-driven Heron is
 >    1 ulp off truth (~40% of near-boundary inputs); zerobas is always ≥ as accurate.
@@ -448,7 +451,7 @@ truncation can then land ON the bound.
 
 `$8000` is the only 16-bit value that is its own two's-complement negation, so
 every magnitude-by-negation site in the tree needed an answer. The sweep is
-[fixpoint8000-msx1-sweep.md](fixpoint8000-msx1-sweep.md); two of its sites are
+[fixpoint8000-msx1-sweep.md](../fixpoint8000-msx1-sweep.md); two of its sites are
 contract, and they point **opposite ways**:
 
 - **Binary `-` with an int16 RHS of `$8000` WRAPS mod 65536 and does NOT
@@ -508,7 +511,7 @@ window below DRVA_DPB $F195). Lean `basic.rom` byte-identical.
 **S3b SHIPPED 2026-07-12** (`DEFINT`/`DEFSNG`/`DEFDBL`/`DEFSTR` — the last F3
 half). **Each of the four is its own single-byte statement token** — `DEFSTR`
 `$AB`, `DEFINT` `$AC`, `DEFSNG` `$AD`, `DEFDBL` `$AE`, oracle-pinned against the
-Philips VG-8020 ([`lnref-msx1-characterization.md`](lnref-msx1-characterization.md)
+Philips VG-8020 ([`lnref-msx1-characterization.md`](../lnref-msx1-characterization.md)
 §4) — with a whole-word `kwtable.inc` row each, so no mnemonic TEXT reaches the
 handler. `ex_deftype` (basic/usr.asm) serves all four dispatch rows and steps
 over the token onto a comma-list of `letter`/`letter-letter` range items, which

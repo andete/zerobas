@@ -2,7 +2,7 @@
 
 """Float VARIABLES probe — characterise, then differentially prove, MSX-BASIC
 TYPED numeric variables (Phase-3 float pack F3 S3a + S3b;
-docs/spec-basic-float-core.md §11.1/§11.2/§11.4). S3b adds the DEF statements
+docs/concepts/variables.md). S3b adds the DEF statements
 (DEFINT/DEFSNG/DEFDBL/DEFSTR) at the end of the matrix: they set a letter's
 default type, consulted at every unsuffixed reference (an explicit suffix still
 wins), with an orphan-on-redeclare case and the DEFSTR-numeric Type mismatch.

@@ -4629,7 +4629,7 @@ stub this supports: `CLEAR …,&Hxxxx : SCREEN n : BLOAD"…",R` or
 - [x] **Floating point** — **ARC CONCLUDED** (F1+F2+F3 all landed on main;
       `%`/`!`/`#` typed vars + `DEFINT/DEFSNG/DEFDBL/DEFSTR` shipped, commits
       a1e77d3/2a7c1ce). Standing gate `make float-acceptance`.
-      ([`docs/spec-basic-float-core.md`](docs/spec-basic-float-core.md), signed off
+      ([spec-basic-float-core.md](archive/spec-basic-float-core.md), signed off
       2026-07-11): three slices, F1 literals+PRINT → F2 arithmetic+relationals+
       signed-int migration → F3 typed variables (`%`/`!`/`#`, unsuffixed=double).
       **F1 DONE 2026-07-11** (S1–S3, commits 223da0f/506381c/…): decimal float

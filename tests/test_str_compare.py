@@ -330,7 +330,7 @@ def run():
         return mm, bytes(out)
 
     def var(mm, name):
-        # F3 S3a (docs/spec-basic-float-core.md §11): numeric variables are now
+        # F3 S3a (docs/concepts/variables.md): numeric variables are now
         # TYPED, keyed on (name, resolved type) with variable-width entries: an
         # unsuffixed name like T/U/V/R defaults to DOUBLE. var_get_key still
         # exists (byte-identical, lean-build-only int accessor) but no longer

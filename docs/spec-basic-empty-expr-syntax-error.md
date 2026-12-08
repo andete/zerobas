@@ -179,7 +179,7 @@ EOL keeps its current 0-return. Noted as a deviation in §5.
 
 ## 5. Documentation
 
-New divergence entry in `docs/spec-basic-float-core.md` §10.2 error model:
+New divergence entry in [spec-basic-float-core.md](archive/spec-basic-float-core.md) §10.2 error model:
 **D-F2-3 — empty parenthesised/argument expression → `syntax error`** (own
 lowercase wording; the reference's end-of-statement `Missing operand` variant
 is a noted deviation). Update FPERR equate comment in `sysvars.inc`

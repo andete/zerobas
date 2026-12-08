@@ -2,7 +2,7 @@
 
 """Float PRINT-format probe — characterise, then differentially prove, the MSX
 number OUTPUT format for float values (Phase-3 float pack F1;
-docs/spec-basic-float-core.md §3d).
+docs/concepts/numbers.md).
 
 Each case types  PRINT "[";<lit>;"]"  in direct mode and captures the SCREEN 0
 name table (same bracket technique as basic_probe_str_fn.py; every result here

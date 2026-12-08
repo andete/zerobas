@@ -191,7 +191,7 @@ zerobas does not. Nothing a program can observe through `FRE` differs.
   arithmetic). Measuring the VG-8020 showed that the logical operators truncate
   toward zero and raise `Overflow` outside −32768 to 32767 — the same strict
   rule as `\` and `MOD`, and not the wider range `POKE` accepts:
-  [spec-basic-float-core.md](../spec-basic-float-core.md) §10.3.
+  [numbers.md](../concepts/numbers.md)
 - **The precedence order was measured, not copied from the manual**
   (2026-07-27). Each pair was tested with three lines — the bare expression and
   both explicit groupings — so that a test whose two groupings happen to agree

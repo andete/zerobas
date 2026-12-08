@@ -30,7 +30,7 @@ positive. Everything below is classified by which kind it is.
 A second, distinct question rides along at the arithmetic operators: when the
 true result of an integer operation **is** +32768, the int16 domain cannot hold
 it, and MSX BASIC's answer is to **promote the result to a double** rather than
-wrap. `docs/spec-basic-float-core.md` §10.4 pins that for `\`
+wrap. [numbers.md](concepts/numbers.md) "Arithmetic" pins that for `\`
 (`-32768\-1` → `32768`). Whether every operator that can produce +32768 does the
 same is the open half of this sweep.
 
@@ -397,7 +397,7 @@ overflow (`a` = 0, 1, 100, 32767) are the whole evidence base.
 > **`a - b` over two int16 operands, with `b == $8000` and the true result
 > outside int16, WRAPS mod 65536 and stays type INT — the reference never
 > promotes it.** For every other `b` it promotes on signed overflow as
-> `docs/spec-basic-float-core.md` §10.4 already documents. `$8000` on the
+> [numbers.md](concepts/numbers.md) "Arithmetic" already documents. `$8000` on the
 > **LHS** is not exempt (`cint(-32768)-1` → `-32769`, promoted), and `+` is not
 > exempt (`(-32768\1)+(-32768\1)` → `-65536`, promoted).
 >

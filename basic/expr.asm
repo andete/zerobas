@@ -1791,7 +1791,7 @@ evmc_sub1:
 ; cint(32767.6)=32767, cint(-32768.6)=-32768). That is the strict int16
 ; conversion the operands of \, MOD, AND, OR, XOR and NOT already use, so
 ; fac_to_int_strict_reset is CINT unchanged.
-; Evidence: docs/spec-basic-float-core.md §10.3 (the strict int16 domain).
+; Evidence: docs/concepts/numbers.md (the strict int16 domain).
 evmc_cint:
                 call    ev_mc_arg_checked   ; deferred-error gate
                 ret     nz                  ; malformed/empty arg -> deferred syntax error

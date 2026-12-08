@@ -167,7 +167,7 @@ zerobas does not.
 - **The spec probe** (D-KWSPEC, 2026-11-24): every operand made an integer by CINT's rule (toward zero, -32768..32767 strictly: 65535 is Overflow, not -1), the result an integer, and the precedence the pages give, NOT below the comparisons and arithmetic -- each against a rival the controls refute. One difference: `-NOT 0` (D-MINUSNOT).
 - **Fractional operands** follow the VG-8020's truncate-or-`Overflow` rule
   since 2026-07-11 (`NOT 2.5` is −3, not −4):
-  [spec-basic-float-core.md](../spec-basic-float-core.md) §10.3.
+  [numbers.md](../concepts/numbers.md)
 - **`NOT` against the other operators was measured with care** (2026-07-27).
   `NOT 1 EQV 2` gives 3 under both groupings, because `EQV` and `XOR` absorb a
   complement; so `NOT` against `EQV` and `XOR` cannot be ordered by any test,

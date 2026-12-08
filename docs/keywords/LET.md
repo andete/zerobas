@@ -228,7 +228,7 @@ observe through `FRE` is known to.
   arrived, July 2026). The VG-8020 showed that an integer store truncates while
   a single-precision store rounds, and settled that a plain name is double
   precision, not single:
-  [spec-basic-float-core.md](../spec-basic-float-core.md) §11.
+  [variables.md](../concepts/variables.md)
 
 ## Where it lives
 
