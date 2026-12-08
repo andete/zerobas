@@ -81,6 +81,8 @@
         `make unit-test` and the citation audit green. Three comments now match the code: a DEFSTR letter yields 3
         (DEFTBL_STR), var_store_fac's full pool raises out of memory, and clear_vars's header lists what it resets
         and sits on clear_vars, not rnd_reset. Next by comment-only lines: sub/sub.asm, basic/main.asm, tape/tape.asm.
+      📝 sub/sub.asm (2026-12-08): 1,072 -> 653 lines, comment-only 785 -> 371; every ROM byte-identical,
+        `make unit-test`, the citation audit and tools/check_sub_walls.py green.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
