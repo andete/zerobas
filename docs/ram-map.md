@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 35 declared addresses in this project's own workspace `$E000..$F37F` (34 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
-* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **89** in the MSX standard work area at or above `$F380`.
+* **disk** — 112 declared addresses in this project's own workspace `$E000..$F37F` (107 with a machine-readable width), plus **93** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -737,8 +737,12 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE80` |  | `basic` | `H_DGET` | GET / PUT handler |  |
 | `$FE80` |  | `disk` | `H_DGET` | GET / PUT (hk_dget) -- A = 0 GET / 1 PUT, |  |
 | `$FE85` |  | `basic` | `H_CHOUT` |  |  |
+| `$FE85` |  | `disk` | `H_FILO` | MS-BASIC: one byte to an output file (the byte in the AF it pushed) |  |
 | `$FE8A` |  | `basic` | `H_CHIN` | an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin) |  |
 | `$FE8A` |  | `disk` | `H_INDS` | MS-BASIC: the next byte of an input file |  |
+| `$FE99` |  | `disk` | `H_LOC` | MS-BASIC: LOC(n), the block at HL |  |
+| `$FE9E` |  | `disk` | `H_LOF` | MS-BASIC: LOF(n) |  |
+| `$FEA3` |  | `disk` | `H_EOF` | MS-BASIC: EOF(n) |  |
 | `$FEB7` |  | `disk` | `H_NODE` | MS-BASIC: the device of a name without one |  |
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |
 | `$FECB` |  | `disk` | `H_RUNC` | BASIC clears its program state (NEW / a typed line / RUN / the cold start): |  |

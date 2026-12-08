@@ -135,6 +135,10 @@ H_NULO          equ     $FE5D   ; MS-BASIC: open the file at the block (E = the 
 H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
 H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file
 H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
+H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
+H_LOC           equ     $FE99   ; MS-BASIC: LOC(n), the block at HL
+H_LOF           equ     $FE9E   ; MS-BASIC: LOF(n)
+H_EOF           equ     $FEA3   ; MS-BASIC: EOF(n)
 
 HIMEM           equ     $FC4A   ; the published BASIC ceiling (MSX2 Technical Handbook work area); lowered at init
 PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler)

@@ -78,6 +78,23 @@ ROWS = [
     ("loadr", ['A=5:LOAD"PROG3.BAS",R', 'PRINT A'], "[3h]"),
     ("openin", ['OPEN"HI.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT A$:CLOSE 1'], "Hello"),
     ("opennf", ['OPEN"NONE.TXT"FOR INPUT AS 1'], "File not found"),
+    # OUTPUT, APPEND and SAVE ,A, each read back through the INPUT side.
+    ("openout", ['OPEN"O.TXT"FOR OUTPUT AS 1:PRINT#1,"AB";12:CLOSE 1',
+                 'OPEN"O.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT "[";A$;"]":CLOSE 1'], "[AB 12 ]"),
+    ("append", ['OPEN"HI.TXT"FOR APPEND AS 1:PRINT#1,"XY":CLOSE 1',
+                'OPEN"HI.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:LINE INPUT#1,B$:PRINT A$;"|";B$:CLOSE 1'], "|XY"),
+    ("savea", ['10 PRINT "SV"', 'SAVE"SV.BAS",A', 'NEW', 'LOAD"SV.BAS"', 'LIST'], '"SV"'),
+    ("bigout", ['10 OPEN"BIG.TXT"FOR OUTPUT AS 1:FOR I=1 TO 200:PRINT#1,I:NEXT:CLOSE 1',
+                '20 OPEN"BIG.TXT"FOR INPUT AS 1:FOR I=1 TO 200:INPUT#1,A:S=S+A:NEXT:CLOSE 1:PRINT "[";S;"]"',
+                'RUN', 'FILES'], "[ 20100 ]"),   # 1,000 B: past a 512 B sector and a record
+    # EOF / LOC / LOF on an input file, then inside expressions, then on a file being written (1,000 B).
+    ("eofloc", ['OPEN"HI.TXT"FOR INPUT AS 1:PRINT EOF(1);LOC(1);LOF(1):LINE INPUT#1,A$:PRINT EOF(1);LOC(1);LOF(1)',
+                'A=LOF(1)*2+LOC(1):B%=EOF(1)+1:PRINT A;B%;-EOF(1);STR$(LOF(1)):IF EOF(1) THEN PRINT "E" ELSE PRINT "N"',
+                'CLOSE 1'], "N"),
+    ("eofbig", ['10 OPEN"BIG.TXT"FOR OUTPUT AS 1:FOR I=1 TO 200:PRINT#1,I:NEXT:PRINT LOC(1);LOF(1):CLOSE 1',
+                '20 OPEN"BIG.TXT"FOR INPUT AS 1:LINE INPUT#1,A$:PRINT LOC(1);LOF(1);EOF(1)',
+                '30 IF EOF(1) THEN PRINT N;LOC(1);EOF(1):CLOSE 1:END',
+                '40 LINE INPUT#1,A$:N=N+1:GOTO 30', 'RUN'], "199"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]

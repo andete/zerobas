@@ -186,7 +186,7 @@ back, or the trace does not show them to be set.
 | NULO | A = the device, E = the mode, HL = the address of a free block | PTRFIL = that block, the block filled as in the table above; BASIC restores HL to the statement text |
 | GETP | HL = block + 4, DE = 4; PTRFIL may be 0 | HL = the block, A = the block's mode (+0); flags as after `and a` on it (NZ for an open file, CF clear): a CLOSE that finds CF set goes wrong |
 | SETF | A = the mode, HL = the block, PTRFIL already equal to the block | BASIC's own code (no handler claimed it) |
-| FILO | HL = the block, PTRFIL = the block | A = the byte written, +6 incremented; where the byte reaches the handler is not yet measured (the trace shows the same AF for every byte) |
+| FILO | HL = the block, PTRFIL = the block; the byte is the high half of the word BASIC pushed with AF (slot 1) | A = the byte written, +6 incremented |
 | INDS | HL = the block, PTRFIL = the block | A = the next byte, CF = 0, +3 holds the byte after it, +6 incremented; the closing Ctrl-Z returns with CF = 1 |
 | DGET | A = the mode (4), HL = the block, PTRFIL = the block; the text is at the record number's `,` or the statement's end | PTRFIL = 0, A = 0; HL = the text past the record number: the handler parses `,n` itself |
 | EOF, LOC, LOF | HL = the block, PTRFIL = 0; A differs per function ($0E, $0A, $0C in one run each) | the result in DAC, typed by VALTYP: EOF an integer (VALTYP 2; 0 here, not at the end), LOC and LOF a double (VALTYP 8; 41 as `42 41 00 ..`); no stack dropped |
@@ -201,8 +201,9 @@ Notes:
 - NODE's A and the device: for a name without a prefix the reference answers 0, and NULO then sees A = 0. How a
   disk ROM passes a parsed `B:` device number on to NULO is not yet measured.
 - NULO's handler writes the block: +0, +1/+2, +3, +4, +5, +6 as in the file block table. For an input file the read-ahead byte is already in +3 when
-  NULO returns; for tokenised files it is $FF, the identifier byte. For append the reference sets +3 to $1A and +6
-  to the file's last position ($28 for a 41-byte file); the exact rule is not yet measured.
+  NULO returns; for tokenised files it is $FF, the identifier byte. For append the reference sets +0 to 2 (output), +3 to $1A and +6
+  to the file's last position ($28 for a 41-byte file, whose last byte, the Ctrl-Z, is at offset 40): the next byte
+  overwrites the Ctrl-Z ([AE_append_ref.out](../../scratchpad/AE_append_ref.out)).
 - INDS and FILO: BASIC calls them once per byte (24 entries for the one LINE INPUT in the trace).
 - A hook that BASIC does not need to answer (SETF here) still fires; a claimed hook that returns plainly leaves
   BASIC to do what it would have done without a disk ROM.
@@ -235,6 +236,7 @@ entry slot the cell's `ret` pops:
 | INDS | 6 | BC = s1, DE = s2, HL = s3 | none of s0..s7 |
 | FILO | 8 | BC = s2, DE = s3, HL = s4 | none of s0..s7 |
 | PARD, NODE, NOFO | 0 | (HL, DE as at entry or set) | s0, a plain return |
+| EOF, LOC, LOF | 0 | (the result in DAC) | none of s0..s7, at the entry SP: the return word is replaced |
 
 So BASIC pushed the registers it wants back before calling the hook, and a handler that takes the call returns
 them and leaves past BASIC's own code for the device: the dropped words are replaced by a return word that is
@@ -244,8 +246,18 @@ directly. The drop is under the inter-slot call's own frame, so the handler stil
 the exit through RDPRIM that a function hook uses does not serve, because RDPRIM leaves A holding the slot
 byte, and GETP and INDS answer in A.
 
+This ROM answers EOF, LOC and LOF by dropping BASIC's return word only, so the cell's `ret` takes s1. The
+results agree with the reference's in PRINT lists, arithmetic, STR$ and IF
+([AE_outfam_acc.out](../../scratchpad/AE_outfam_acc.out), row eofloc).
+
+LOC of an input file is the bytes read into its record so far: 256 after the first line of a 1,293-byte file,
+41 after one LINE INPUT of a 41-byte one. LOC and LOF of a file being written count whole records: 1,280 each
+after 1,293 bytes written, before CLOSE (row eofbig).
+
 Evidence: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out) (scratchpad/xchanload.py `--slots`: slot
 indexes only, never the stack values).
+The FILO byte's slot: `--byteof`, which reports which slot holds a byte the probe's own line wrote
+([AE_filo_ref.out](../../scratchpad/AE_filo_ref.out)).
 
 ### Hooks that never return
 

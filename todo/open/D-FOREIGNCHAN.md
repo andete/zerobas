@@ -136,9 +136,19 @@
           disk OPEN, LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run); MKS$ / MKD$ wait for main to serve FRCSNG
           at $2FB2 (D-BASICPUB). The gate rows these turn red are main's done test.
-        ➡️ Next families on the same pattern: OUTPUT (NULO modes 2 / 8, FILO, NTFL's flush, SAVE ,A), EOF / LOC /
-          LOF, tokenised SAVE (BINS), BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD / LSET / RSET without calbak),
-          MERGE; then main's side.
+      ✅ **OUTPUT FAMILY + EOF / LOC / LOF CONVERTED (2026-12-08):** NULO modes 2 and 8, FILO, NTFL's Ctrl-Z /
+        last record / entry, and EOF / LOC / LOF, on the restored record writer (dout_put / dout_write, hcc_entry).
+        FILO's byte is slot 1's high half, BASIC's `push af` (`xchanload.py --byteof`,
+        [`AE_filo_ref.out`](../../scratchpad/AE_filo_ref.out)); APPEND leaves +0 = 2 and +6 on the Ctrl-Z
+        ([`AE_append_ref.out`](../../scratchpad/AE_append_ref.out)). EOF / LOC / LOF leave by dropping BASIC's
+        return word. An input file's LOC is its random record (256 after one line of a 1,293 B file), not its LOF
+        as main had it. 29 of 29 foreignbasic rows agree ([`AE_outfam_acc.out`](../../scratchpad/AE_outfam_acc.out):
+        openout, append, savea, bigout, eofloc, eofbig new).
+        - Residual: a CLOSE that fails (disk full, write-protected) raises with the file still open and its mode
+          2; the CF-3300 turns the block to random (+0 = 4) and frees the chain, so the next CLOSE writes the entry
+          only. That needs a per-file mark the FCB row has no byte for.
+        ➡️ Next families on the same pattern: tokenised SAVE (BINS), BSAVE / BLOAD, RANDOM (NULO 4, DGET, FIELD /
+          LSET / RSET without calbak), MERGE; then main's side.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK

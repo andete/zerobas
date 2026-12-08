@@ -282,6 +282,62 @@ disk_banner:
                 db      "ZB Disk BASIC 1.0"  ; both hosts print it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
+; u24_dbl -- DAC := E:HL, unsigned, as a BCD double: (sign | 64 + the digit count), then two digits a byte,
+; high nibble first; 0 is all zero bytes.
+u24_dbl:
+                push    hl
+                ld      hl,FAC
+                ld      b,8
+udb_clr:
+                ld      (hl),0
+                inc     hl
+                djnz    udb_clr
+                pop     hl
+                ld      c,b                 ; C = the digits, pushed low one first
+udb_div:
+                ld      a,e
+                or      h
+                or      l
+                jr      z,udb_pack
+                xor     a                   ; E:HL /= 10, A = the remainder
+                ld      b,24
+udb_bit:
+                add     hl,hl
+                rl      e
+                rla
+                cp      10
+                jr      c,udb_nb
+                sub     10
+                inc     l
+udb_nb:
+                djnz    udb_bit
+                push    af
+                inc     c
+                jr      udb_div
+udb_pack:
+                ld      a,c
+                or      a
+                ret     z
+                add     a,$40
+                ld      hl,FAC
+                ld      (hl),a
+udb_pk:
+                inc     hl
+                pop     af
+                rlca
+                rlca
+                rlca
+                rlca
+                ld      (hl),a
+                dec     c
+                ret     z
+                pop     af
+                or      (hl)
+                ld      (hl),a
+                dec     c
+                jr      nz,udb_pk
+                ret
+
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
 ; form, so MKD$ widens here instead of calling FRCDBL, whose published address does not hold on every MSX1.
@@ -671,6 +727,10 @@ hook_tab:
                 hookrow H_NODE, ms_node
                 hookrow H_NULO, ms_nulo
                 hookrow H_INDS, ms_inds
+                hookrow H_FILO, ms_filo
+                hookrow H_EOF,  ms_eof
+                hookrow H_LOC,  ms_loc
+                hookrow H_LOF,  ms_lof
                 hookrow H_NTFL, ms_ntfl
                 hookrow H_BINL, ms_binl
                 db      $FF                 ; the end

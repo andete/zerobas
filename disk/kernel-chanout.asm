@@ -16,13 +16,14 @@
 ; disk fails PRINT# at the record that does not fit. The writer is the engine's
 ; fat_flush_data_sector (allocate, link, write), with the channel's write cursor kept in the row
 ; between records. The directory is written once, at CLOSE.
-; Reached from the BASIC side at H_CHOUT / H_CHCLOSE (a byte / a CLOSE) and the H_FOPEN selector
-; FOPEN_SEL_MAKE (OPEN); the live channel is a DOUT_MODE one for the first two.
+; Reached from MS-BASIC's H.NULO (OPEN, SAVE ,A), H.FILO (a byte) and H.NTFL (CLOSE), the block's FCB row
+; found by ms_row.
 ; The clusters live in the FCB, as the CF-3300 keeps them while writing (measured): +26 the first
 ; cluster, +28 the last (the one being filled), +30 its index in the chain; the sector in it is
 ; derived from the random record (dwr_secidx).
 ; Evidence: scratchpad/AE_bfiles_fcb.out, scratchpad/s10b_wip_measure.out.
 DOUT_FIRST      equ     26              ; the file's first cluster (0 = none yet)
+DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its index in the chain
 ; Interrupts are on at entry (`ei`). The driver restores the caller's state around each sector op,
 ; so the keyboard is scanned between sector ops. Safe: the ISR is page 0's, and htimi_guard skips
 ; the timer work while page 1 is not BASIC.
@@ -158,9 +159,79 @@ df_first:
                 jp      df_crlf             ; mid-row -> a new line first
 
 
+; dout_put -- store A in the record at the position; write the record when it is full. The position has
+; already wrapped to 0 when that write runs, so a full record whose write fails is dropped and the next
+; PRINT# starts a fresh one, as the CF-3300. IX = the row. Raises on a failed write (never returns then).
+dout_put:
+                push    af
+                call    dout_pos
+                ld      e,(hl)              ; E = the position
+                inc     (hl)                ; Z iff the record is now full
+                pop     bc                  ; B = the byte
+                push    af                  ; [the full flag]
+                ld      d,0
+                inc     hl
+                inc     hl
+                inc     hl                  ; HL = the record
+                add     hl,de
+                ld      (hl),b
+                pop     af
+                ret     nz
+                ld      hl,256              ; falls into dout_write
 
-
-
+; dout_write -- write the record, all 256 B of it, as the CF-3300 writes its record buffer; HL (1..256) is
+; its fill, what the random record advances by. The record sits at the random record (FCB +33, a byte
+; offset: RS = 1), a whole number of records, so it is one half of a 512 B sector: the first half when its
+; bit 8 is 0. The write cursor (+28 the cluster, +26 the first) goes into FWR_* for fat_flush_data_sector,
+; which allocates and links a cluster when one is needed and writes FAT_DBUF; a second half re-reads its
+; sector first. On success: random record += HL, size := max(size, random record), the CF-3300's LOF; out
+; A = 0, CF = 0. On failure raise what is pending (66 from fac_full, or a DSKIO code). IX = the row (kept).
+dout_write:
+                push    hl                  ; [the count]
+                ld      l,(ix+DOUT_CLUS)
+                ld      h,(ix+DOUT_CLUS+1)
+                ld      (FWR_CLUS),hl
+                call    ix_fwr_first
+                call    dwr_secidx          ; A = the sector in the cluster, from the random record
+                ld      (FWR_SECIDX),a
+                ld      de,FAT_DBUF
+                bit     0,(ix+34)           ; offset bit 8: the sector's second half?
+                jr      z,dwr_copy
+                call    dout_secread        ; its first half, as written
+                jp      c,dwr_fail
+                ld      de,FAT_DBUF+256
+dwr_copy:
+                call    rnd_rec             ; HL = the record (dout_pos +3)
+                ; the whole 256 B record goes to the sector, whatever its fill: the CF-3300 writes its
+                ; record buffer entire (APPEND to an exact 256 multiple keeps the reloaded bytes past the
+                ; new ones); the count moves the random record and the size only
+                ld      bc,256
+                ldir
+                ld      hl,-FAT_DBUF
+                add     hl,de               ; 256, or 512 with the first half
+                ld      (FWR_BUFLEN),hl
+                call    fat_flush_data_sector
+                pop     bc                  ; BC = the count
+                jp      c,dwr_fail
+                ld      hl,(FWR_CLUS)
+                ld      e,(ix+DOUT_CLUS)
+                ld      d,(ix+DOUT_CLUS+1)
+                ld      a,d
+                or      e
+                jr      z,dk_clus           ; the first cluster: its index stays 0 (CF = 0 from the or e)
+                sbc     hl,de
+                add     hl,de
+                jr      z,dk_clus           ; the same cluster
+                inc     (ix+30)             ; a new one: its index moves on (+30)
+                jr      nz,dk_clus
+                inc     (ix+31)
+dk_clus:
+                call    set_c28
+                ld      hl,(FWR_FIRST)
+                call    set_hl_first
+                call    get_rr
+                add     hl,bc
+                call    set_rr              ; the random record (64 KB max: the size's high word stays 0)
 dwr_szcmp:                                  ; (wrrnd_extend's compare too: HL = the new size)
                 ld      e, (ix+16)
                 ld      d, (ix+17)
@@ -219,6 +290,50 @@ wrblk_fcbstate:
                 ld      (BDOS_DIROFF), hl
                 or      a                   ; CF clear
                 ret
+; dwr_fail -- a record write failed. SAVE ,A's file (FCB #0) on a full disk keeps what is already on it:
+; the CF-3300 stamps the file with the records that fit (measured), from FCB #0, whose size is the records
+; written. Any other failure raises with the chain kept: the file is still open.
+; Evidence: scratchpad/savefull_run.out.
+dwr_fail:
+                ld      a,(DISKOP_ERR)
+                cp      66
+                jp      nz,dwr_raise
+                call    dout_slot0
+                push    ix
+                pop     de
+                or      a
+                sbc     hl,de
+                jp      nz,dwr_raise        ; a numbered file
+                call    hcc_entry           ; its successful DSKIO cleared the code
+                ld      a,66
+                jp      hk_err_exit
+
+; hcc_entry -- the directory entry of the file the FCB at IX holds: +25 the root index (dout_dirpos) ->
+; FWR_DIRSEC / DIROFF, +26 the first cluster -> FWR_FIRST, then the size (+16..19) and fat_dir_update
+; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
+hcc_entry:
+                call    root_pos_ix
+                ld      (FWR_DIRSEC),de
+                ld      (FWR_DIROFF),hl
+                call    ix_fwr_first
+                push    ix
+                pop     hl
+; close_size_upd -- HL = the channel (the size at +16..19 as in an FCB): out CF = fat_dir_update failed
+; (A = $FF), else A = $00.
+close_size_upd:
+                ld      de,16
+                add     hl,de
+                call    to_wrbytes
+                call    fat_dir_update      ; write true size + first cluster
+                sbc     a,a                 ; A = $00 success / $FF failure
+                ret
+
+; ix_fwr_first -- FWR_FIRST := the row's DOUT_FIRST (HL = it).
+ix_fwr_first:
+                ld      l,(ix+DOUT_FIRST)
+                ld      h,(ix+DOUT_FIRST+1)
+                ld      (FWR_FIRST),hl
+                ret
 root_pos_ix:
                 ld      a, (ix+25)
 root_pos:
@@ -252,25 +367,34 @@ dta_chunk:
                 ld      hl, (BDOS_DTA)      ; HL = the caller's bytes
                 jp      P1_BLIT             ; LDIR with page 1 = RAM; HL / DE past, BC = 0
 
-; ms_nulo -- H.NULO, an open: HL = the block, A = the device, E = the mode, FILNAM = the name. Mode 1
-; (OPEN FOR INPUT, LOAD, MERGE): the file found and read one byte ahead into the block's FCB row, the block
-; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device), PTRFIL := the
-; block. Back to BASIC: B = the byte read ahead, DE = the length, HL = the word BASIC pushed (its text).
-; The other modes are not taken yet: a plain return leaves them to BASIC.
+; ms_nulo -- H.NULO, an open: HL = the block, A = the device, E = the mode, FILNAM = the name. The block is
+; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device, +6 the position) and
+; PTRFIL := the block; back to BASIC with HL = the word BASIC pushed (its text). Mode 1 (OPEN FOR INPUT, LOAD,
+; MERGE): the file read one byte ahead, B = that byte, DE = the length. Mode 2 (OPEN FOR OUTPUT, SAVE ,A): the
+; file made or truncated. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
+; block's mode is 2 after it, as on the reference. Other modes are not taken yet: a plain return leaves them to
+; BASIC.
+; Evidence: scratchpad/AE_filo_ref.out, scratchpad/AE_append_ref.out.
 ms_nulo:
-                dec     e
-                jr      z,msn_in
-                inc     e
-                ret
-msn_in:
+                ld      b,a
+                ld      a,e
+                cp      1
+                jr      z,msn_go
+                cp      2
+                jr      z,msn_go
+                cp      8
+                ret     nz
+                ld      a,2
+msn_go:
                 ei
                 ld      (PTRFIL),hl
-                ld      (hl),1              ; +0: the mode
+                ld      (hl),a              ; +0: the mode
                 inc     hl
                 inc     hl
                 inc     hl
                 inc     hl
-                ld      (hl),a              ; +4: the device
+                ld      (hl),b              ; +4: the device
+                push    de                  ; [E = the mode asked]
                 call    dc_ok               ; only this open's failure is pending
                 ld      hl,FILNAM
                 ld      de,DISK_FCB_NAME
@@ -280,8 +404,28 @@ msn_in:
                 call    dop_fill            ; drive, name, +12.. zero, RS = 1
                 call    dop_link            ; +1/+2 := the FCB, +6 := 0
                 call    fat_mount
-                ld      a,(DISKOP_ERR)
+                pop     de
+                jp      c,dwr_raise
+                dec     e
+                jr      z,msn_in
+                dec     e
+                jr      z,msn_out
+                call    ff_name             ; APPEND: the file must exist
+                ld      a,53                ; File not found
                 jp      c,hk_err_exit
+                call    msn_app
+                jr      msn_made
+msn_out:
+                push    ix
+                pop     hl
+                inc     hl
+                call    fat_dir_create      ; HL = the 8.3 name; make or truncate
+                jp      c,dwr_raise
+msn_made:
+                call    dout_dirpos         ; +25: the entry, for CLOSE's stamp
+                ld      iy,6
+                jp      ch_drophl
+msn_in:
                 call    ff_name
                 ld      a,53                ; File not found
                 jp      c,hk_err_exit
@@ -299,7 +443,32 @@ msn_in:
 msn_txt:
                 ld      de,(FAT_FILESIZE)
                 ld      iy,6
-                jr      ch_drophl
+                jp      ch_drophl
+
+; ms_filo -- H.FILO, one byte to an output file: HL = the block = PTRFIL; the byte is the high half of the
+; word BASIC pushed with AF (slot 1). Out: A = the byte, BC / DE / HL as BASIC pushed them (slots 2..4).
+; Raises on a failed record write.
+; Evidence: scratchpad/AE_filo_ref.out.
+ms_filo:
+                ei                          ; a full record is sector I/O
+                ld      iy,10
+                call    chd_top             ; IX = past slot 4
+                ld      a,(ix-7)            ; slot 1's high byte: the byte
+                push    af
+                call    ms_row
+                pop     af
+                push    af
+                call    dout_put
+                pop     af
+                ld      iy,10
+                jr      ch_dropall
+
+; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
+; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
+dout_dirpos:
+                call    dir_index_fwr
+                ld      (ix+25),a
+                ret
 
 ; ms_inds -- H.INDS: HL = the block. A = its next byte, CF clear; at the end (or a Ctrl-Z, which stays)
 ; A = $1A with CF set. BC, DE, HL go back as BASIC pushed them.
@@ -315,12 +484,28 @@ msi_out:
                 ld      iy,8
                 jr      ch_dropall
 
-; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. Out: the block free (+0 := 0), PTRFIL := 0, A = 0,
-; HL = the word BASIC pushed.
+; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. An output file first gets its Ctrl-Z, its partial
+; last record and its directory entry (size, first cluster, date), as the CF-3300's CLOSE; a failure raises
+; with the file still open. Out: the block free (+0 := 0), PTRFIL := 0, A = 0, HL = the word BASIC pushed.
 ms_ntfl:
+                ld      a,(hl)
+                cp      2
+                call    z,msc_out
                 call    ms_close
                 ld      iy,6
                 jr      ch_drophl
+msc_out:
+                ei
+                call    ms_row
+                ld      a,$1A               ; CP/M text EOF
+                call    dout_put
+                call    dout_part           ; the partial last record (none: the Ctrl-Z filled it)
+                call    hcc_entry           ; the directory entry, then the FAT
+                ret     nc
+dwr_raise:
+                ld      a,(DISKOP_ERR)
+                jp      hk_err_exit
+
 ; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
 ms_close:
                 ld      hl,(PTRFIL)
