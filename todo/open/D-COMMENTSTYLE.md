@@ -233,3 +233,6 @@
         (five drafters on copies, every diff read here). Left on purpose: SDATE inputs and outputs (data), `; --- `
         header lines a tool reads, and round or pass labels docs cite ("tr6", "goldfish pass 1"). These files still
         carry history prose; a full pass over them is still owed, file by file, where the prose is long.
+      📝 fat-delete-body said fdl_marked "ends in a `jp`"; it ends in `jr fdu_flush`, and a drafter's rewrite had
+        the fall-through backwards. Now: it ends in an unconditional `jr`, so nothing falls into fat_free_chain.
+        sub/basic-resident-abi.inc and disk/basic-resident-abi.inc are generated: out of the pass.
