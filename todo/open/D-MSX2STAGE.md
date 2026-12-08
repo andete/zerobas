@@ -1,6 +1,7 @@
 - [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes**
       🎚️ TIER 1 — Joost 2026-12-03: the second of his two next big targets, after D-FOREIGNBASIC.
-      🙋 **NEEDS-JOOST** — the design is written (below); building waits for his reading of it.
+      ⛔ **BLOCKED** — Joost 2026-12-08: "this can wait for later". The design is written (below, docs/spec-msx2stage.md);
+      nothing is built and its five questions stay open until he picks it up again.
       🧭 **JOOST 2026-12-03:** "consider splitting zerobas's build so it can also do msx2, msx2+ and turbor" -- and, asked
       for the scope: **"the prime goal is be able to use zerobas as a staging area for fixes for the msx2 and higher bios
       calls, basic comes later."** So: no MSX2 BASIC in this item.
