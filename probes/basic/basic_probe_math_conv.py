@@ -1333,19 +1333,11 @@ EXPRS = EXPRS + [f"tan({_x})" for _x in TAN_BAND_XS]
 # --- TAN near-pi/2 + large-|x| rows (§14.8): pinned to captured-zerobas, NOT
 # truth (the documented near-pole/large-x deviation, SQR_KNOWN_FLOOR shape).
 TAN_NEARPI2_XS = ["1.5707", "1.57079", "1000", "1E5", "1E8", "1E13"]
-# --- SIN/COS/TAN reduction-FLOOR rows (§14.5 sck_floor, dexp'>=15, |x| >=
-# ~1.57E14): the kernel bails to the DESIGNED floor sv=0/cv=1 (SIN=0, COS=1,
-# TAN=0) -- x is meaningless there (its own 14-sig ULP >= ~10 rad), so these
-# are pinned to the DESIGNED floor values, NOT truth (which is garbage) and
-# NOT the reference (which returns its own 0). Added 2026-07-14 after the
-# slice-2d adversarial review flagged that NOTHING exercised this path (no
-# gate/sim/unit row) -- exactly the project's matrix-invisible hiding spot.
+# --- SIN/COS/TAN huge-angle rows: |x| from 2E14 up, where no fraction of a turn
+# is left. compare() scores them against the reference, as every trig row.
 TRIG_FLOOR_XS = ["1E15", "-1E15", "2E14"]
-TRIG_FLOOR_KNOWN = {}
 for _x in TRIG_FLOOR_XS:
-    for _fn, _v in (("sin", "0"), ("cos", "1"), ("tan", "0")):
-        TRIG_FLOOR_KNOWN[f"{_fn}({_x})"] = _v
-        EXPRS = EXPRS + [f"{_fn}({_x})"]
+    EXPRS = EXPRS + [f"{_fn}({_x})" for _fn in ("sin", "cos", "tan")]
 EXPRS = EXPRS + [f"tan({_x})" for _x in TAN_NEARPI2_XS]
 # Filled from this probe's own --zb-machine characterization run against the
 # repack build (2026-07-14) -- captured-zerobas values, asserted verbatim
@@ -1691,9 +1683,8 @@ def main() -> int:
                     and bool(ref_tail) and "error" in ref_tail.lower())
         trig = _trig_kind(expr)
         if trig and expr not in SPAN_ONLY:
-            # D-TANBIG: the reference is the oracle (see TRIG_REF_ABS) -- the
-            # huge-angle TRIG_FLOOR rows too: their designed 0 / 1 / 0 floor was
-            # replaced by the reference's own 0 / 0 / Overflow (both agree).
+            # The reference is the oracle for every trig row (see TRIG_REF_ABS),
+            # the huge-angle rows included (0 / 0 / Overflow on both machines).
             if ref_span is None or zb_span is None:
                 return ref_span is None and zb_span is None and ref_tail == zb_tail
             zb_val, ref_val = parse_basic_number(zb_span), parse_basic_number(ref_span)
@@ -1779,44 +1770,6 @@ def main() -> int:
                 truth = -truth
             d = ulp_dist(zb_val, truth)
             return d is not None and d <= cap
-        if expr in TRIG_FLOOR_KNOWN:
-            # §14.5 sck_floor: pinned to the DESIGNED floor value (0/1/0), not
-            # truth or reference (both meaningless at |x| >= ~1.57E14).
-            zb_val = parse_basic_number(zb_span)
-            return zb_val is not None \
-                and zb_val == parse_basic_number(TRIG_FLOOR_KNOWN[expr])
-        sin_x = _sin_arg(expr) if expr not in SPAN_ONLY else None
-        if sin_x is not None:
-            # §14.2/§14.8 (documented bounded deviation, ATN/EXP/LOG shape):
-            # SIN is bounded in [-1,1], so the assertion is an ABSOLUTE-error
-            # bound vs mathematical truth, not a ulp bound (relative ulp
-            # blows up near SIN's own zeros -- inherent, not a defect).
-            zb_val = parse_basic_number(zb_span)
-            if zb_val is None:
-                return False
-            return abs(zb_val - truth_sin14(sin_x)) <= SIN_ABS_TOL
-        cos_x = _cos_arg(expr) if expr not in SPAN_ONLY else None
-        if cos_x is not None:
-            zb_val = parse_basic_number(zb_span)
-            if zb_val is None:
-                return False
-            return abs(zb_val - truth_cos14(cos_x)) <= SIN_ABS_TOL
-        tan_x = _tan_arg(expr) if expr not in SPAN_ONLY else None
-        if tan_x is not None:
-            zb_val = parse_basic_number(zb_span)
-            if zb_val is None:
-                return False
-            if expr in TAN_KNOWN:
-                # §14.8: near-pi/2 pole + large-|x| reduction falloff --
-                # pinned to captured-zerobas, NOT truth (this battery's own
-                # header comment; the SQR_KNOWN_FLOOR precedent).
-                return zb_val == parse_basic_number(TAN_KNOWN[expr])
-            truth = truth_tan14(tan_x)
-            if not isinstance(truth, D):
-                return False    # defensive -- the band battery excludes the
-                                # exact-pole case
-            d = ulp_dist(zb_val, truth)
-            return d is not None and d <= TAN_MAX_ULP
         if kind == "raw":
             return ref_span is not None and ref_span == zb_span
         if expr in SPAN_ONLY:
