@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-CTLLIM -- does the control pool STAY OFF the variables as they grow?
 
-WHY THIS EXISTS. D-CTLPOOL (docs/spec-basic-trapsvc.md §17) put control frames in
+WHY THIS EXISTS. D-CTLPOOL (docs/control-stack.md §6) put control frames in
 one pool that descends from `strheap_varceil()` and must stop at `ARYEND+2`, the
 first byte the variable/array region does not own. That floor needs an
 array-chain walk, which is sub-ROM knowledge, and a `subrom_call` per PUSH is not

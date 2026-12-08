@@ -2,7 +2,7 @@
 r"""D-TRAPDEPTH — what does the REFERENCE actually reclaim when a trap handler
 is abandoned? Three questions the filed design assumed answers to.
 
-The filed fix (spec-basic-trapsvc.md §6 option 3) is "pop the stale TRAPSTK
+The filed fix (docs/archive/spec-basic-trapsvc.md §6 option 3) is "pop the stale TRAPSTK
 record when a SERVICING entry is explicitly re-armed". Reading the code first
 turned up two problems with that:
 

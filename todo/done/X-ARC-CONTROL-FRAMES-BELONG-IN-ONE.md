@@ -13,7 +13,7 @@
       ⚠️ **STILL NOT COVERED:** that no THIRD growth path exists. That would need
       the derivation back, not a cache. Opened 2026-09-04 (Joost) out of D-TRAPSVC, after D-TRAPDEPTH and
       D-STACKPOOL measured what the references actually do
-      ([`docs/spec-basic-trapsvc.md`](../../docs/spec-basic-trapsvc.md) §10–§11).
+      ([`docs/archive/spec-basic-trapsvc.md`](../../docs/archive/spec-basic-trapsvc.md) §10–§11).
 
       **THE MODEL, MEASURED — not inferred.** `CLEAR n` resizes the string space
       and `CLEAR n,addr` sets HIMEM:
@@ -144,7 +144,7 @@
       §11's tables reproduce exactly, and `d.selfarm` reads `9 0` on all three.
 
       🔴 **AND A NEW DIVERGENCE CAME OUT OF DESIGNING IT — D-CTLCROSS
-      ([`docs/spec-basic-trapsvc.md`](../../docs/spec-basic-trapsvc.md) §12).** Three
+      ([`docs/archive/spec-basic-trapsvc.md`](../../docs/archive/spec-basic-trapsvc.md) §12).** Three
       fixed arrays make a whole class of question INVISIBLE: a `NEXT` can always
       reach its `FOR` frame, because no GOSUB frame can ever be between them.
       Both references raise **`NEXT without FOR`** whenever it is:
@@ -170,7 +170,7 @@
 
       ⚠️ **GUARDS THAT MUST NOT MOVE:** `d.selfarm` (a handler that re-enables its
       own trap then RETURNs) reads `9 0` on all three TODAY — the case
-      `spec-basic-trapsvc.md` §6 warns a fix must not break. And `gosub_push`'s
+      `docs/archive/spec-basic-trapsvc.md` §6 warns a fix must not break. And `gosub_push`'s
       `FSP-at-push` field (`GOSUB_FRAME` = `[CURLINE][resume][FSP-at-push]`, from
       D-FORRET) is a cross-stack invariant: a pooled design still has to restore
       the FOR stack on RETURN.

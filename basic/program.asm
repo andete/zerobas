@@ -1058,7 +1058,7 @@ gosub_push:
                 ; GSP and FSP both become the frame's base. FSP is the FOR run's
                 ; floor, so every FOR frame opened before this GOSUB is now below
                 ; it and invisible to a NEXT inside the subroutine (`NEXT without
-                ; FOR`, as on both references; spec-basic-trapsvc.md §12).
+                ; FOR`, as on both references; docs/control-stack.md §3).
                 ld      hl,(CSP)
                 ld      (GSP),hl
                 ld      (FSP),hl
@@ -1163,7 +1163,7 @@ ex_return:
                 ; bare tail below, whose `ld (CURLINE),de` would file it against the
                 ; caller.
                 push    hl
-                call    ret_frame           ; GSP -= 6; the frame's contents are dead
+                call    ret_frame           ; GSP -= GOSUB_FRAME; the frame's contents are dead
                 pop     hl                  ; on this path (BC is the branch target)
                 jp      ex_goto_at          ; its own skip_spaces is a no-op here --
                                             ; HL is already past the blanks
@@ -1619,7 +1619,7 @@ nx_bound:
                 ; exhausted when HL reaches the floor, which is the base of the
                 ; innermost live GOSUB frame (not the base of an array). That makes
                 ; a NEXT stop at a GOSUB frame instead of matching past it:
-                ; `NEXT without FOR` on both references (spec-basic-trapsvc.md §12).
+                ; `NEXT without FOR` on both references (docs/control-stack.md §3).
                 ld      de,(FSP)
                 ld      a,h
                 cp      d

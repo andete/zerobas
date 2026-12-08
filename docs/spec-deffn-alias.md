@@ -103,7 +103,7 @@ level, at nesting depths 1 to 4:
 **Both references answer 9 at every depth probed.** A fixed 18-slot area would
 close `o.alias` and `o.aliasnest` and then introduce a NEW ceiling of its own at
 some depth — which is *"a bigger number is a different wrong answer, not a fix"*,
-the exact reasoning `docs/spec-basic-trapsvc.md` §6 used, and §10 then had to
+the exact reasoning `docs/archive/spec-basic-trapsvc.md` §6 used, and §10 then had to
 **invert** when the references turned out to have no fixed array either.
 Building one here would be making that mistake a second time in the same tree.
 

@@ -160,7 +160,7 @@ ngram14_probe: r.atn; r.exphuge; x.m100; x.m200; x.m1e30; x.m150; x.m170; x.m180
 # The pin read: int.six; gos.leak -- "a trap handler left without RETURN is
 # permanently dead; the six-event cap is not faithful" §4/§6.
 # 🟢 BOTH ROWS CLOSED, and the whole 7-row set now agrees on all three machines
-# (scratchpad/trapsvc_pincheck.out; docs/spec-basic-trapsvc.md §20).
+# (scratchpad/trapsvc_pincheck.out; docs/control-stack.md §7).
 # 🔴 CLOSED BY D-CTLPOOL ON 2026-09-04, WHICH WAS NOT AIMING AT THEM. The two
 # numbers these rows read -- TRAPSTK_MAX=6 and GOSUB_DEPTH=8 -- were two fixed
 # arrays; §17's control-frame pool retired TRAPSTK outright (ct_svc_full with it,

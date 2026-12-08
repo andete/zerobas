@@ -9906,7 +9906,7 @@ headings they were written beneath, byte-identical as before.
       ⚠️ 3 bytes to revert if he disagrees.
 - [x] 🔴 **`CLEAR` BREAKS THE CONSTRUCTION THAT MAKES `TRAPSTK`'s GSP MATCH SOUND
       — UNMEASURED.** Filed 2026-08-23,
-      [`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §7. After a
+      [`docs/archive/spec-basic-trapsvc.md`](docs/archive/spec-basic-trapsvc.md) §7. After a
       leaked trap dispatch the abandoned GOSUB frame is still on the stack, so
       the only `RETURN` that can reach `record.gsp` is the one popping the trap's
       own frame — the match is sound *by construction*. **`clear_vars`
@@ -19412,7 +19412,7 @@ the section headings they were written beneath.
       [`docs/spec-basic-spmerge.md`](docs/spec-basic-spmerge.md) §10.
       🏗️ **THE Z80 STACK IS IN THE WRONG PLACE, AND THE `DEF FN` CAP IS THE
       SYMPTOM.** Opened 2026-09-04 out of D-EVALDEPTH/D-CTLPOOL (D-FNSTK,
-      [`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §19).
+      [`docs/archive/spec-basic-trapsvc.md`](docs/archive/spec-basic-trapsvc.md) §19).
       `DEF FN` nesting caps at **3** here against the references' ≥4 at 25 B/level
       — and asking to raise it found the filed arithmetic wrong:
       • **`SP` is at `$F2EA`, not `$F380`** (measured via `SAVSTK`), so the
@@ -21309,7 +21309,7 @@ the section headings they were written beneath.
       THAT IS FAITHFUL** ~~; WHAT IS NOT IS THE SIX-EVENT CAP~~ — **the cap half
       is REFUTED: there is no six-event cap any more, see the closure at the
       bottom of this block.** Measured 2026-08-23,
-      D-TRAPSVC, [`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §4/§6
+      D-TRAPSVC, [`docs/archive/spec-basic-trapsvc.md`](docs/archive/spec-basic-trapsvc.md) §4/§6
       (`scratchpad/trapsvc_probe.py`, 7 rows x 3 machines, 2 knives EXACT).
       `RESUME <line>` **and** a plain `GOTO` out of an `ON INTERVAL` handler kill
       that trap on the VG-8020, the CF-3300 **and** zerobas alike (`1 0`), while
@@ -21326,7 +21326,7 @@ the section headings they were written beneath.
       of main page 1**, and it still misses a nested leak.
       🔴 **MEASURED 2026-09-04 (D-TRAPDEPTH,
       [`scratchpad/trapdepth_probe.py`](scratchpad/trapdepth_probe.py),
-      [`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §10): THE
+      [`docs/archive/spec-basic-trapsvc.md`](docs/archive/spec-basic-trapsvc.md) §10): THE
       REFERENCES LEAK TOO, AND §6's PRINCIPLE IS REFUTED.** Two rows, the same
       program byte-for-byte except one has its `INTERVAL ON` removed so the trap
       never fires: 20 abandoned dispatches cost **24 frames** of control stack on
@@ -21377,7 +21377,7 @@ the section headings they were written beneath.
       wall; re-read it before quoting a decline that rests on it. The two cheaper designs are rejected on principle in
       §6 — one of them makes the trap *silently* dead.
       ✅ **CLOSED 2026-09-09 (D-TRAPSVCGATE,
-      [`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §20,
+      [`docs/archive/spec-basic-trapsvc.md`](docs/archive/spec-basic-trapsvc.md) §20,
       [`scratchpad/trapsvc_pincheck.out`](scratchpad/trapsvc_pincheck.out)) —
       AND NOT BY ANYTHING THAT WAS AIMING AT IT.** All seven rows re-run from a
       clean tree: **7 of 7 agree on all three machines.** `int.six` `6 18` →

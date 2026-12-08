@@ -380,7 +380,6 @@ main basic/sysvars.inc unused FLD_CUROFF
 main basic/sysvars.inc unused FLD_END
 main basic/sysvars.inc unused FN_DPTR
 main basic/sysvars.inc unused FN_RTYPE
-main basic/sysvars.inc unused FN_STK_FLOOR
 main basic/sysvars.inc unused FOPEN_SEL_APND
 main basic/sysvars.inc unused FOPEN_SEL_BSAVE
 main basic/sysvars.inc unused FOPEN_SEL_INP
@@ -752,7 +751,6 @@ sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FMT_RESULT
 sub basic/sysvars.inc unused FNKFLG
-sub basic/sysvars.inc unused FN_STK_FLOOR
 sub basic/sysvars.inc unused FOPEN_SEL
 sub basic/sysvars.inc unused FOPEN_SEL_AOPEN
 sub basic/sysvars.inc unused FOPEN_SEL_AUTO

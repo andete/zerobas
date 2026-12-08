@@ -909,9 +909,9 @@ FNKFLG          equ     $FBCE   ; 10 B, published: FNKFLG(n) = 1 while KEY(n) is
                                 ; STOP). The BIOS scan diverts F-key n while it is non-zero and a program runs; cleared with ONGSBF at RUN.
 TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth of the
                                 ; service stack. Gates ex_return's re-enable hook (0 = no added cost on a normal RETURN).
-; The service record lives in the control pool (TSP), pushed before its GOSUB frame so it sits under it and stays out of
-; the [CSP,FSP) run a NEXT walks. TRAPSVC is only the count, because ex_return gates on it with one RAM load per
-; RETURN. A RETURN is the trap's own when TSP == GSP + GOSUB_FRAME; there is no stored key.
+; The service record lives in the control pool (TSP), pushed right after its GOSUB frame so it sits directly below
+; it, out of the [CSP,FSP) run a NEXT walks. TRAPSVC is only the count, because ex_return gates on it with one RAM
+; load per RETURN. A RETURN is the trap's own when TSP + TRAP_FRAME == GSP; there is no stored key.
 ; Do not add a timing grace for the STOP trap: the entry's edge shadow (ZTS_SHADOW) does that job.
 ; --- BLOAD tenant marshalling (docs/spec-traps-t3-key.md §7.6) ---------------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
@@ -2547,7 +2547,7 @@ CAS_VMIS        equ     $F879   ; sticky: 1 = a verify mismatch was seen (1) -- 
 ; The control stack is one descending pool; frames are GOSUB_FRAME and FOR_FRAME bytes.
 ; The pool runs DOWN from CTLTOP -- strheap_varceil(), the same address the reference
 ; publishes as STKTOP -- and collides with the variable/array region at ARYEND+2, so the
-; reachable depth responds to CLEAR and to HIMEM. (docs/spec-basic-trapsvc.md §11-§16)
+; reachable depth responds to CLEAR and to HIMEM. (docs/control-stack.md §1)
 ;
 ;   [PRGEND+2 .. ARYEND+2)  variables + arrays, growing UP
 ;        [ the free gap ]
@@ -2656,14 +2656,13 @@ CTLLIM          equ     $FC90   ; the pool's collision FLOOR = ARYEND+2 (2). Wri
                                 ; success paths and at reset; read by the main ROM's
                                 ; ctl_alloc on every push. A stored derivation (ARYEND
                                 ; needs an array-chain walk, which a push cannot afford),
-                                ; so a staleness hazard; docs/spec-basic-trapsvc.md §17
+                                ; so a staleness hazard; docs/control-stack.md §6
                                 ; is its gate.
 ; CTLTOP is the one other stored derivation, bounded on purpose. Its inputs (POOLSIZE,
-; HIMEM, MAXF) change only at `CLEAR` and `MAXFILES`, and `clear_vars` -- the hook at cold
-; boot, RUN, NEW and CLEAR -- rewrites it there. The collision floor, which moves on every
-; variable allocation, stays derived sub-side. The reference's stack top moves with
-; `MAXFILES` too, but a `MAXFILES` with frames already live is a staleness window this
-; cell does not close.
+; HIMEM, MAXF) change only at `CLEAR` and `MAXFILES`, and both end in `clr_wipe`, whose
+; `clear_vars` (also run at cold boot, RUN and NEW) rewrites it and drops every frame, so
+; no frame outlives a change. The collision floor, which moves on every variable
+; allocation, stays derived sub-side.
 ; Evidence: docs/spec-basic-forret.md §4.
 GOSUB_FRAME     equ     7       ; [CURLINE:2][resume:2][prevFSP:2][gdelta:1].
                                 ; prevFSP: restoring it discards every FOR opened since the
@@ -2793,19 +2792,6 @@ FN_AREA         equ     ((FN_PAREA_CEIL - FN_PAREA)/FN_SLOTSZ)*FN_SLOTSZ
 FN_MAXP         equ     FN_AREA/FN_SLOTSZ   ; the ceiling is this division (9)
 FN_PAREA_END    equ     FN_PAREA + FN_AREA
 FN_BLK          equ     FN_CELLS + FN_AREA  ; the whole frame, cells first
-; --- FN_STK_FLOOR: the Z80-stack floor a nested FN call refuses to cross -----
-; `DEF FNA(X)=FNA(X)` is ERR 7 Out of memory on both references (b.recurse), and a
-; recursion that saves an outer frame on the Z80 stack needs SOME floor or the answer is
-; a wrecked machine. Compared on the HIGH BYTE only: page granularity is all this needs.
-; $F200 is clear of every private sysvar (the highest is the SQRT block around $F194) and
-; leaves ~384 B below the $F380 stack base that tests/msxtest.py and the runaway sweep
-; both measure. (HIMEM $F380 = the no-disk baseline, disk/docs/provider-oracle-scope.md §8.20)
-; Both references answer a nesting chain of depth 11, 12 and 30 correctly (not measured
-; above 30); this floor stops zerobas at depth 10 (depth 11 is `Out of memory in 30`).
-; Moving $F200 cannot close the gap: the save is the whole live parameter prefix, so the
-; stack cost is O(n^2) in depth. What is pinned from below is b.nest10.
-; Evidence: scratchpad/fnnest4_probe.py.
-FN_STK_FLOOR    equ     $F200   ; NOT-A-CELL
 ; The asserts ship with the allocation: the parameter area must not overrun its ceiling,
 ; and must not cross a page (the 8-bit slot walk would carry).
     IF FN_BASE + FN_BLK > FN_PAREA_CEIL

@@ -900,12 +900,12 @@ clear_vars:
                 ; typed line. One call empties the whole pool and re-derives its
                 ; top from strheap_varceil(); ex_clear stores POOLSIZE and HIMEM
                 ; before falling into clr_done, so CLEAR n / CLEAR n,addr move the
-                ; reachable depth (docs/spec-basic-trapsvc.md §11).
+                ; reachable depth (docs/control-stack.md §1).
                 call    ctl_reset
                 ; Disarm the event traps too: an armed ON INTERVAL trap does not
                 ; fire after CLEAR on the VG-8020. Resetting GSP without TRAPSTK
                 ; would let a later GOSUB/RETURN land on a stale record's saved
-                ; gsp and re-enable a killed trap (docs/spec-basic-trapsvc.md §7).
+                ; gsp and re-enable a killed trap (docs/control-stack.md §4).
                 ; trap_init already runs on cold boot and RUN, so this adds NEW
                 ; and CLEAR and is idempotent on the others.
                 ; Evidence: scratchpad/clrarm_probe.py.

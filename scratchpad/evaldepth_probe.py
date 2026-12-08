@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""D-EVALDEPTH -- does the EVALUATOR's own nesting come out of the same pool?
 
-WHY THIS DECIDES SOMETHING. D-CTLFRE (spec-basic-trapsvc.md §15) showed the
+WHY THIS DECIDES SOMETHING. D-CTLFRE (docs/control-stack.md §5) showed the
 reference's GOSUB and FOR frames come out of the memory `FRE(0)` reports, 7 B and
 25 B a level. But the reference keeps its frames on the GENERIC Z80 stack, and
 that stack carries the interpreter's OWN recursion too -- nested function calls,

@@ -4,7 +4,7 @@
 r"""D-TRAPSVC -- does leaving a trap handler WITHOUT its `RETURN` kill that trap?
 
 Promoted from `scratchpad/trapsvc_probe.py` on 2026-09-09, when the last two
-divergent rows of the set CLOSED. `docs/spec-basic-trapsvc.md` is the detail;
+divergent rows of the set CLOSED. `docs/control-stack.md` §4 is the detail;
 this file is the gate that keeps the answer from rotting back.
 
 WHAT THE ROWS ASK. `TRAPSVC` counts live SERVICING entries. `check_traps`
@@ -332,7 +332,7 @@ def main():
         print("  ⚠️ A REFERENCE FACE MOVED. Nothing in this run is readable as a "
               "zerobas verdict until the oracle or the harness is explained.")
     elif bad:
-        print("  🔴 THESE ROWS CLOSED WITH D-CTLPOOL (spec-basic-trapsvc.md §17) "
+        print("  🔴 THESE ROWS CLOSED WITH D-CTLPOOL (docs/control-stack.md §4) "
               "AND HAVE COME BACK. The control-frame pool is the first place to "
               "look: TRAPSTK is retired, so a cap reappearing means a NEW one.")
     print("TRAPSVC: PASS" if not bad else f"TRAPSVC: RED ({len(bad)})")

@@ -278,7 +278,7 @@ def show_screen(res):
 # 🔴 THE `CLEAR ,&HCFFF` IS LOAD-BEARING AND WAS MISSING (added 2026-09-04).
 # The three sentinels live at $D000..$D003, which is INSIDE BASIC's own free
 # area on every one of these machines -- between STREND and STKTOP on the
-# references (D-CTLSTACK, spec-basic-trapsvc.md §14) and between the variable
+# references (D-CTLSTACK, docs/control-stack.md §1) and between the variable
 # region and the control pool here. Squatting there worked only by luck: the
 # reference's stack starts ~8 KB above $D000 and never descends that far, and
 # zerobas used to keep its control frames in a fixed page-3 array.

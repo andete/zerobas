@@ -16,8 +16,8 @@ walks. Moving the saved prefix into the pool makes it addressable: the walk
 follows a chain instead of stopping at the live frame.
 
 The pool is already the right place by every other measure: it descends from
-`CTLTOP` = `strheap_varceil()` (the reference's published `STKTOP`, §14.4 of
-spec-basic-trapsvc), it is sized by `CLEAR`, and it already refuses on collision
+`CTLTOP` = `strheap_varceil()` (the reference's published `STKTOP`,
+[control-stack.md](control-stack.md) §1), it is sized by `CLEAR`, and it already refuses on collision
 with the variable region at `CTLLIM`. 🎯 And `ctl_alloc` is **pure main-ROM
 arithmetic** — no tenant call, no slot crossing (measured: zero `call_strheap`
 in its body) — so an FN call pays no CALSLT it did not pay before.

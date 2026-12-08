@@ -1770,7 +1770,7 @@ interval-trap-acceptance: $(DISK_ROM) repack-machine
 # --- THE CONTROL-FRAME POOL: three gates for one arc --------------------------
 # TODO.md "ARC: CONTROL FRAMES BELONG IN ONE HIMEM-BOUNDED POOL, NOT THREE FIXED
 # ARRAYS", out of D-TRAPSVC / D-TRAPDEPTH / D-STACKPOOL
-# (docs/spec-basic-trapsvc.md §10-§12). All three were scratchpad probes with NO
+# (docs/control-stack.md §1). All three were scratchpad probes with NO
 # GATE until 2026-09-04 -- the D-CATGATE lesson: an honest rc no battery collects
 # is not an oracle. Promoted together, and PINNED BY FACE rather than by row name
 # (D-NAMEGATE: a row that still diverges, but to a DIFFERENT face, adjudicates as
@@ -1803,7 +1803,7 @@ ctlcross-acceptance: repack-machine
 
 # --- D-TRAPSVC: the trap-abandonment semantics, gated at last -----------------
 # "Does leaving a trap handler WITHOUT its RETURN kill that trap?" -- YES, on all
-# three machines, and that is FAITHFUL (docs/spec-basic-trapsvc.md §4).
+# three machines, and that is FAITHFUL (docs/control-stack.md §4).
 # `int.resnext` is what makes it a mechanism: the same program, same fault, same
 # trap, ONE KEYWORD apart, and it keeps the trap alive on all three.
 #
@@ -1827,7 +1827,7 @@ trapsvc-acceptance: repack-machine
 	        --zb-machine $(REPACK_MACHINE) $(if $(ONLY),--only '$(ONLY)',)
 
 # --- D-CTLLIM: the pool's collision floor is a STORED derivation ---------------
-# spec-basic-trapsvc.md §17 shipped `CTLLIM` (= ARYEND+2) as a CACHE, against
+# docs/control-stack.md §6 shipped `CTLLIM` (= ARYEND+2) as a CACHE, against
 # strheap_floor's own "DERIVED, NEVER STORED" rule, because deriving it needs an
 # array-chain walk and a subrom_call per PUSH is not affordable. Its failure mode
 # is SILENT: a path that grows the variable region without refreshing leaves the

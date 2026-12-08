@@ -4,12 +4,15 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # D-TRAPSVC — leaving a trap handler without its `RETURN`
 
+> Archived: the history of the trap-service and control-frame pool work. The current design is
+> [../control-stack.md](../control-stack.md).
+
 Status: **✅ MEASURED, and the headline hypothesis is CONFIRMED AS BEHAVIOUR and
 REFUTED AS A DEFECT.** 2026-08-23, on `b8a8137`. **No source file changed and no
 ROM byte moved** (`7942cc20` / `34bb8554` / `031184d9` before, under two knives,
 and after). One divergence found, priced, and DECLINED with numbers (§6).
 
-The candidate [`deferblind-scout-2026-08-23.md`](deferblind-scout-2026-08-23.md)
+The candidate [`deferblind-scout-2026-08-23.md`](../deferblind-scout-2026-08-23.md)
 §5 filed and refused to fold in, because its trigger is a different one.
 
 ---
@@ -241,7 +244,7 @@ Filed in `TODO.md` with this section as its detail.
 The first `int.six` draft printed its fence **only at the end**, and zerobas
 never reaches the end (§4). The readout then matched the **typed echo of that
 unreached line** — `PRINT"[";N;E;"]"` echoes as `[";N;E;"]` — and tabulated
-`";N;E;"` as a value beside `9 18`. It is [[apparatus-is-part-of-the-measurement]]'s
+`";N;E;"` as a value beside `9 18`. It is *apparatus is part of the measurement*'s
 echo-anchored readout again, in a probe whose fence is *by construction* also
 present in the program text.
 
@@ -443,7 +446,7 @@ The frame layout follows from the rows rather than from taste:
 
 ### The same thing in a program a person would write
 
-[`scratchpad/ctlpool_demo.py`](../scratchpad/ctlpool_demo.py) runs this on all
+[`scratchpad/ctlpool_demo.py`](../../scratchpad/ctlpool_demo.py) runs this on all
 three machines — a `NEXT` that belongs to a `FOR` opened before the `GOSUB` it
 now sits inside:
 
@@ -476,7 +479,7 @@ through to 120, `RETURN`s into line 40 and finishes with no error anywhere.
 screen row equal to `RUN` and to `Ok`; zerobas prompts `ZB`, so its echo row
 reads `ZBRUN` and its terminator is `ZB`, and the run that had measured the whole
 divergence printed *"nothing was measured"*
-[[an-unnamed-outcome-reads-as-no-outcome]].
+*an unnamed outcome reads as no outcome*.
 
 ### ⚠️ `x.ctl` is a precondition, not a row
 
@@ -525,7 +528,7 @@ against pinning. The controls are the half that carries the information.
 `ld a,7` occurs **twice** in `basic/program.asm`, so a one-line anchor would have
 cut the wrong overflow path. It also lands on the shared tail `gosub_stk_over`,
 of which `ef_over` is an alias (D-DUPSPAN2), so the one cut moves **both** the
-GOSUB and the FOR overflow error [[a-shared-tail-is-not-a-decision]].
+GOSUB and the FOR overflow error *a shared tail is not a decision*.
 
 Every plant hashes the four built images round itself (D-KNIFEROM2) and the tree
 is restored byte-identically; the ROM hash after the run is identical to the one
@@ -593,7 +596,7 @@ control-frame-pool arc (*"`MAXFILES=n` moves the pool top; measure what the
 references do before assuming it is benign"*): it is **not** benign, and the
 reference has the same dependency. The 267 B/channel figure independently
 matches the ladder already recorded in
-[`docs/clearpool-vg8020-characterization.md`](clearpool-vg8020-characterization.md) §2.
+[`docs/clearpool-vg8020-characterization.md`](../clearpool-vg8020-characterization.md) §2.
 
 ### 4. 🎯 What this settles for the design — the address is already right
 
@@ -651,7 +654,7 @@ of this probe reported them as `<NO OUTPUT>`. zerobas caps `GOSUB` at 8, so dept
 arms `ON ERROR` and reports the `ERR` beside the delta, and the summary refuses
 to read a delta whose `ERR` is non-zero — `A−B` there is `A` (B was never
 written), a large and entirely plausible number
-[[an-unnamed-outcome-reads-as-no-outcome]].
+*an unnamed outcome reads as no outcome*.
 
 🔴 **This claim had been asserted twice in this arc and run zero times.**
 `basic_probe_clearpool.py`'s docstring records the reference half in passing —
@@ -659,7 +662,7 @@ written), a large and entirely plausible number
 it out by reading every pair at equal depth, which is correct for what that probe
 measures and is exactly why the zerobas half was never looked at. (The figure
 there is ~6 for *evaluator* nesting; a `GOSUB` level is 7.)
-[[a-justification-parenthesis-is-an-unrun-claim]]
+*a justification parenthesis is an unrun claim*
 
 ### What §12–§15 together say about "the same way"
 
@@ -707,7 +710,7 @@ counts down to SP at ~6 bytes per nesting level"* that
 sufficient causes that coincide on every other row: a nesting-depth cap and a
 definition-*count* cap. `e.def5` defines the same five and calls only `FNA` —
 depth one — and reads `0 0`. **The cap is on DEPTH.**
-[[two-rules-that-coincide-on-every-row-you-have]]
+*two rules that coincide on every row you have*
 
 This is **not** the already-agreed `b.recurse` row (`DEF FNA(X)=FNA(X)`, infinite
 recursion → `Out of memory` on all three, deffn slice). That is unbounded
@@ -901,7 +904,7 @@ The first matrix reddened **nothing**:
    prints **nothing** — and `<NO OUTPUT>` returned rc 2, "not measured". That is
    how **every** knife scored green. A blank on a *reference* is an instrument
    fault; a blank on zerobas alone while both references answer is the finding in
-   its loudest form [[an-unnamed-outcome-reads-as-no-outcome]]. Every knifed row
+   its loudest form *an unnamed outcome reads as no outcome*. Every knifed row
    fails exactly this way, so without the fix the matrix stays 0/3.
 
 The second matrix is **3/3, and orthogonal**:
@@ -1002,7 +1005,7 @@ up — a cheaper win may be hiding in the evaluator's own frame.
 ## 20. ✅ D-TRAPSVCGATE — the set CLOSED, by a fix that was not aiming at it, and now has a gate
 
 **2026-09-09.** All seven rows re-run from a clean tree
-([`scratchpad/trapsvc_pincheck.out`](../scratchpad/trapsvc_pincheck.out)):
+([`scratchpad/trapsvc_pincheck.out`](../../scratchpad/trapsvc_pincheck.out)):
 
 | row | VG-8020 | CF-3300 | zerobas | was (2026-08-23) |
 |---|---|---|---|---|
@@ -1036,7 +1039,7 @@ least gets re-run when someone re-runs the probe.
 
 ### The gate: `make trapsvc-acceptance`
 
-[`probes/basic/basic_probe_trapsvc.py`](../probes/basic/basic_probe_trapsvc.py),
+[`probes/basic/basic_probe_trapsvc.py`](../../probes/basic/basic_probe_trapsvc.py),
 promoted out of `scratchpad/trapsvc_probe.py` and collected by `make gates`
 alongside the three control-frame-pool gates. Contract:
 
@@ -1055,7 +1058,7 @@ alongside the three control-frame-pool gates. Contract:
 ### 🔴 The second knife had been inert-by-anchor since the pool landed
 
 `scratchpad/trapsvc_calib.py` re-run on the post-pool build
-([`.out`](../scratchpad/trapsvc_calib_2026-09-09.out)):
+([`.out`](../../scratchpad/trapsvc_calib_2026-09-09.out)):
 
 * **K-TR1 EXACT** — `or ZTS_ON` → `or ZTS_SERVICING` moves exactly
   `{int.ctl, int.one, int.resnext}` and leaves the other four, with the ROM
@@ -1067,7 +1070,7 @@ alongside the three control-frame-pool gates. Contract:
   comment to the `ld (TSP),de` line above. The knife had been **inert by anchor
   since the day the pool landed**, and the only reason that is a finding rather
   than a silent hole is the `assert`
-  [[a-knife-can-be-inert-because-the-build-did-not-happen]].
+  *a knife can be inert because the build did not happen*.
 * **Re-anchored on the `ld hl,TRAPSVC` / `dec (hl)` PAIR, its prediction
   inverted, and the new prediction held**: it moves **nothing**
   (`scratchpad/trapsvc_predictions.md`, written before the run). Pre-pool it bit

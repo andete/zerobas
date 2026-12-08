@@ -12,7 +12,7 @@ from ONE row at depth 2. If the reference gives nine formals at depth 3, 4 or 5,
 then a fixed 18-slot array is "a bigger number is a different wrong answer, not a
 fix" — the exact reasoning the control-frame arc had to invert once already, when
 D-CTLPOOL found the references use one HIMEM-bounded pool where zerobas had fixed
-arrays (docs/spec-basic-trapsvc.md §17). Sizing a NEW fixed array without asking
+arrays (docs/archive/spec-basic-trapsvc.md §17). Sizing a NEW fixed array without asking
 that question is how that mistake gets made a second time in the same tree.
 
 WHAT THE ROWS ASK. Nine formals at nesting depth 1..4, plus a nine-formal call at
@@ -22,7 +22,7 @@ answers with evidence the call really bound nine.
 
 ⚠️ A ROW THAT ERRORS IS A READING. ERR 5 is the shadow area refusing; the value
 is the area holding. What is NOT distinguishable here is WHICH limit bit — slot
-count, evaluator depth, or the Z80 stack (docs/spec-basic-trapsvc.md §19 measured
+count, evaluator depth, or the Z80 stack (docs/archive/spec-basic-trapsvc.md §19 measured
 zerobas's DEF FN nesting cap at THREE, which is a stack address, not a constant)
 — so a zerobas failure at depth 3 may be that cap and not this area.
 """

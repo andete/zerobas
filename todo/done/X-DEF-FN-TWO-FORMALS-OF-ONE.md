@@ -96,7 +96,7 @@
       **Both references answer 9 at every depth probed.** A fixed 18-slot area
       closes these two rows and then invents a NEW ceiling of its own — *"a bigger
       number is a different wrong answer, not a fix"*, which is word for word the
-      reasoning `spec-basic-trapsvc.md` §6 used and §10 had to **invert** when the
+      reasoning `docs/archive/spec-basic-trapsvc.md` §6 used and §10 had to **invert** when the
       references turned out to have no fixed array either. Building one here
       repeats that mistake in the same tree, three days later.
       🟢 **AND `d.n4` IS A NEW DIVERGENCE WITH A ROW.** zerobas's ERR 7 at depth

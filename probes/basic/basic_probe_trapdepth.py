@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 r"""D-TRAPDEPTH -- what does the REFERENCE RECLAIM when a trap handler is abandoned?
 
-WHY THIS EXISTS. `docs/spec-basic-trapsvc.md` §6 declined a fix and ranked three
+WHY THIS EXISTS. `docs/archive/spec-basic-trapsvc.md` §6 declined a fix and ranked three
 options on a premise NOBODY HAD MEASURED: that the reference reclaims the
 abandoned dispatch, so zerobas's cap is a leak the references do not have. These
 rows measure it, and the premise is FALSE (§10, 2026-09-04):
@@ -118,7 +118,7 @@ CASES = [
     ("d.ctl20", [l.replace(":INTERVALON", "") for l in _DEPTH20],
      "the SAME program, trap unarmed -- the cost of 20 dispatches"),
     # A GUARD, not a measurement: the handler re-enables its own trap and RETURNs
-    # (spec-basic-trapsvc.md §6 warns a fix must not break it).
+    # (docs/control-stack.md §4 warns a fix must not break it).
     ("d.selfarm", ["10 ONERRORGOTO800",
                    "20 ONINTERVAL=10GOSUB700",
                    "30 N=0:E=0:INTERVALON",
@@ -241,8 +241,8 @@ def main():
                   f"{'reproduces §10' if ok else '🔴 NOT §10s ' + str(LEAK_EXPECT)}")
             if not ok:
                 print(f"⚠️ THE REFERENCE DID NOT REPRODUCE ITS OWN RESULT -- the "
-                      f"oracle or the harness moved since spec-basic-trapsvc.md "
-                      f"§10; no row in this run is readable.")
+                      f"oracle or the harness moved since docs/control-stack.md "
+                      f"§4; no row in this run is readable.")
                 return 1
         # ...and the dispatches must actually have HAPPENED (fault 1 above).
         for s in ("vg8020", "cf3300"):

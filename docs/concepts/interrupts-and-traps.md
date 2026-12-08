@@ -294,7 +294,7 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
   (fixed 2026-09-20, D-STOPRELATCH), and then fired it too often for a short
   tap until it followed the keyboard's repeat rhythm (2026-09-25, D-STOPTAP).
 - **Leaving a handler without `RETURN` kills its trap — on every machine**
-  (2026-08-23, D-TRAPSVC, [spec-basic-trapsvc.md](../spec-basic-trapsvc.md)):
+  (2026-08-23, D-TRAPSVC, [control-stack.md](../control-stack.md) §4):
   faithful, not a defect. zerobas alone stopped with `Out of memory` after six
   such handlers; that limit went when traps moved onto the shared control
   stack (D-CTLPOOL).

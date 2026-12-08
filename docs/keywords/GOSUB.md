@@ -219,7 +219,7 @@ refuses a frame (256 bytes, the reference about 130).
   kept subroutine calls in a fixed table of eight; the VG-8020 measured about
   4000 at power-on and the CF-3300 about 3300. Calls now live in one pool
   shared with `FOR` loops and bounded by memory, as on the reference
-  ([spec-basic-trapsvc.md](../spec-basic-trapsvc.md) §17). On 2026-09-12
+  ([control-stack.md](../control-stack.md) §1). On 2026-09-12
   (D-SPMERGE) that pool and the processor's own stack became one.
 - **A tail after the line number broke the return** (fixed 2026-09-08,
   D-FLOWTAIL). `GOSUB 100 ZZ` ran the subroutine, then `RETURN` came back onto

@@ -12,7 +12,7 @@
 | a trap the program **killed**, then `CLEAR`, then an unrelated `GOSUB`/`RETURN` | **1** | **17** |
 
 The second row is the defect filed in
-[`docs/spec-basic-trapsvc.md`](docs/spec-basic-trapsvc.md) §7 and confirmed live
+[control-stack.md](control-stack.md) §4 and confirmed live
 on 2026-08-26: `clear_vars` reset `GSP` to the base **without** resetting
 `TRAPSTK`, so the first unrelated `GOSUB` landed back on a stale record's saved
 gsp and `trap_return_check` re-enabled a trap the program believed dead.
@@ -80,7 +80,7 @@ the other. It now splits on the `zb` field itself.
 
 ## 5. What this does NOT close
 
-The **six-event `TRAPSVC` cap** (`docs/spec-basic-trapsvc.md` §4/§6, row
+The **six-event `TRAPSVC` cap** (`docs/archive/spec-basic-trapsvc.md` §4/§6, row
 `int.six`: `6 18` against both references' `9 18`) is untouched. That one is a
 real design question — its §6 rejects the two cheaper fixes on principle, and one
 of them makes a trap *silently* dead — so it stays 🙋. Only its **price** was

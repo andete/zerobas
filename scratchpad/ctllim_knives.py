@@ -4,7 +4,7 @@
 r"""K-CL1..3 — the CTLLIM gate, falsified by planting.
 
 `CTLLIM` is the control pool's collision floor, and it is a STORED derivation
-(docs/spec-basic-trapsvc.md §17) refreshed at exactly three places: the two
+(docs/archive/spec-basic-trapsvc.md §17) refreshed at exactly three places: the two
 allocator success paths in `sub/arrays.asm` and `sh_ctl_reset`. The whole risk is
 that one of those refreshes goes missing and the cache silently drifts
 **stale-LOW**, letting control frames land inside live variables. So the knives

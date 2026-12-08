@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""D-CTLFRE -- does FRE(0) COUNT DOWN as you nest? The claim, finally run.
 
-WHY. D-CTLSTACK (spec-basic-trapsvc.md §14) showed the references keep control
+WHY. D-CTLSTACK (docs/control-stack.md §1) showed the references keep control
 frames in the STKTOP..STREND gap -- the same gap FRE(0) reports the free space
 of. So on the reference, nesting a GOSUB should visibly SHRINK FRE(0), at the
 measured ~7 B per frame. zerobas keeps its frames in a fixed page-3 array and its

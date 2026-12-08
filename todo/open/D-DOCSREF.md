@@ -41,4 +41,10 @@
       📝 Slice 4 (2026-12-08): docs/spec-basic-nodisk.md archived whole. Its current facts (the hooks, the verbs in
         disk.rom, the routes to main) are disk/docs/disk-code-home.md's now, and the code citing them points there;
         the CF-3300's 35-cell hook census stays in the archive as evidence (§5.2). No new page.
-        Next by code citations: docs/spec-basic-trapsvc.md (30), docs/spec-traps-t3-key.md (24), docs/spec-basic-float-core.md (22).
+      📝 Slice 5 (2026-12-08): docs/spec-basic-trapsvc.md archived; docs/control-stack.md is the reference page
+        (the pool and its cells, frame layouts, NEXT/RETURN/RESUME, trap abandonment, limits, CTLLIM, gates). Current
+        citations point at its sections, history at the archive. Four comments it contradicted were fixed: the trap
+        record sits below its GOSUB frame (TSP + TRAP_FRAME == GSP), ret_frame pops GOSUB_FRAME not 6, MAXFILES ends
+        in clr_wipe so CTLTOP has no staleness window, and the unused FN_STK_FLOOR constant is gone. ROMs
+        byte-identical, no new broken links.
+        Next by code citations: docs/spec-traps-t3-key.md (24), docs/spec-basic-float-core.md (21).

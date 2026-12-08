@@ -12,8 +12,8 @@ out of ONE pool, the reachable GOSUB depth must MOVE when that pool is resized -
 and the size of the move gives the bytes per frame. If the depth does not move,
 the frames live in a fixed array.
 
-MEASURED 2026-09-04, and the answer is unambiguous (docs/spec-basic-trapsvc.md
-§11): +2000 B of string space costs **286** frames on BOTH references and the
+MEASURED 2026-09-04, and the answer is unambiguous (docs/control-stack.md
+§1): +2000 B of string space costs **286** frames on BOTH references and the
 next +2000 costs 285/286 -- 7.0 B/frame, linear, four times over -- and pinning
 HIMEM makes the two references agree **exactly** (2195 = 2195), which they
 otherwise do not, because Disk BASIC had taken RAM on the CF-3300. zerobas reads
@@ -219,7 +219,7 @@ def main():
         if verdicts[s] != REF_EXPECT:
             print(f"⚠️ THE REFERENCE DID NOT REPRODUCE ITS OWN MODEL: {s} reads "
                   f"{verdicts[s]!r}, not {REF_EXPECT!r}. The oracle or the harness "
-                  f"moved since docs/spec-basic-trapsvc.md §11 -- no row in this "
+                  f"moved since docs/control-stack.md §1 -- no row in this "
                   f"run is readable.")
             return 1
     errs = {(s, lab): err(reads[s][lab]) for s in sides for lab in reads[s]}

@@ -81,7 +81,7 @@ sh_go:
 ; Thin wrappers over the strheap tenant, which holds the collision floor (ARYEND+2 is
 ; found by walking the array chain). They sit beside `call_strheap` because the tenant
 ; dispatch is one shared tail and main page 1 has no room to inline it
-; (docs/spec-basic-trapsvc.md §11-§16).
+; (docs/control-stack.md §1).
 ;
 ;   ctl_alloc   in: HL = frame size.  out: CF=0 -> HL = the frame's base (CSP already
 ;               advanced). CF=1 -> pool full, nothing written; the caller raises

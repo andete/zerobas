@@ -485,7 +485,7 @@ dfn_deftbl:
 ; second cell and the abort unwind walks the chain to the outermost frame.
 ;
 ; Clean-room: original code; `CSP`/`CTLLIM`/`CTLTOP` are this project's own pool
-; (docs/spec-basic-trapsvc.md §11-§17), the FN frame is its own design. No
+; (docs/control-stack.md §1), the FN frame is its own design. No
 ; reference-ROM disassembly.
 
 ; --- fnf_save: allocate a frame and copy the live prefix into it ------------

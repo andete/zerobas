@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """Does `CLEAR` let a later GOSUB/RETURN re-enable a trap the program killed?
 
-The filed claim (docs/spec-basic-trapsvc.md §7): after a LEAKED trap dispatch
+The filed claim (docs/archive/spec-basic-trapsvc.md §7): after a LEAKED trap dispatch
 the abandoned GOSUB frame keeps the TRAPSTK record's gsp unreachable, so
 `trap_return_check`'s match is sound BY CONSTRUCTION -- and `clear_vars`
 (basic/vars.asm) resets `GSP` to the base WITHOUT calling `trap_init`, so after a

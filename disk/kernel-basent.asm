@@ -359,8 +359,8 @@ fbs_room:
 ; dos_handoff's screen clear. Without the seed DOS starts cold here -- banner and
 ; date prompt. On the CF-3300 $F340 reads 243 after both kinds of boot, so the
 ; cell is DOS's warm flag, not a "booted DOS" mark.
-; BASIC's stack ($F380 down, sysvars.inc FN_STK_FLOOR) is already in the area
-; INIT's boot stack uses, clear of everything the boot loads, so it stays.
+; BASIC's stack ($F380 down) is already in the area INIT's boot stack uses,
+; clear of everything the boot loads, so it stays.
 ; "Booted into MSX-DOS" is the work-area cell $F346, as on the CF-3300: set_ramad
 ; clears it, MSXDOS.SYS's $50A9 call sets it to 255, and a program may POKE it.
 ;   in   STRSCR+1 = main's cursor at the CALL name (basic/format.asm exc_name)

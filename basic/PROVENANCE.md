@@ -4961,7 +4961,7 @@ frame can ever be between a `NEXT` and its `FOR`, so the case cannot arise and
 was never decided.
 
 The rows and the numbers are in
-[`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §12; they are
+[control-stack.md](../docs/control-stack.md) §3; they are
 pinned as known-divergent in `make ctlcross-acceptance` and are the behavioural
 acceptance for the control-frame-pool arc, which closes all three with no extra
 mechanism.
@@ -4980,7 +4980,7 @@ already named in `basic/sysvars.inc TOKMAX_BODY` and `CAS_IN_MODE`) through `PEE
 No ROM code was decoded and no internal layout was lifted.
 
 Three facts, both references agreeing on every row
-([`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §14):
+([control-stack.md](../docs/control-stack.md) §1):
 
 * `CLEAR n` lowers `STKTOP` by exactly `n` and leaves `MEMSIZ` alone.
 * `(STKTOP − STREND) / depth` = **7.0 / 7.1 B per control frame**, which is the
@@ -5017,7 +5017,7 @@ the same memory `FRE(0)` reports. Ten nested `FOR` entries cost a further 250 B,
 i.e. **25 B per `FOR` frame**, both references identical.
 
 zerobas reads **0** at depth 1 and raises ERR 7 before depth 10
-([`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §15).
+([control-stack.md](../docs/control-stack.md) §5).
 
 ⚠️ The zerobas rows are an outcome, not a missing measurement: the first cut of
 the probe read `<NO OUTPUT>` there because the untrapped ERR 7 aborted the
@@ -5047,7 +5047,7 @@ The cause is in this project's own source and is stated rather than inferred:
 (`$F200`) and `SP` begins at C-BIOS's `$F380` — 384 bytes.
 
 Full rows and what they mean for the control-frame-pool arc:
-[`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §16.
+[`docs/archive/spec-basic-trapsvc.md`](../docs/archive/spec-basic-trapsvc.md) §16.
 
 ## 2026-09-04 — control frames move into one HIMEM-bounded pool (D-CTLPOOL)
 
@@ -5068,8 +5068,8 @@ collision check against `ARYEND+2`, and `clear_vars` — already the four-site h
 Depth 8 → 2866, linear in `CLEAR` at 8.0 B/frame (the references: 4080/3311 at
 7.0); the three D-CTLCROSS divergences close; `d.selfarm` unmoved at `9 0`.
 Design, results, the three implementation faults, and the one stored derivation
-that needs a gate: [`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md)
-§17.
+that needs a gate: [control-stack.md](../docs/control-stack.md)
+§6.
 
 ⚠️ The absolute depth and the byte-per-frame rate are NOT asserted anywhere: they
 are properties of this machine's memory map and frame layout, and the two
@@ -5094,7 +5094,7 @@ created after a `DIM` hides a missing array hook), and a blank reading on zeroba
 alone — which is what a stale floor actually produces, because the machine dies —
 was being reported as an instrument fault rather than as the finding. Both fixed;
 the matrix is now 3/3 and orthogonal.
-[`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §18.
+[control-stack.md](../docs/control-stack.md) §6.
 
 ## 2026-09-04 — where zerobas's Z80 stack actually is, and why the DEF FN cap is not a constant (D-FNSTK)
 
@@ -5110,7 +5110,7 @@ there during ordinary interpretation. ⚠️ Not a defect: those are tier-2 MSX-
 segment-hook stubs plain Disk BASIC never calls, and the full battery including
 the Disk BASIC suites is green. What it establishes is that there is no
 unclaimed room to give the evaluator, so the cap cannot be fixed by moving a
-constant — see [`docs/spec-basic-trapsvc.md`](../docs/spec-basic-trapsvc.md) §19
+constant — see [`docs/archive/spec-basic-trapsvc.md`](../docs/archive/spec-basic-trapsvc.md) §19
 for the three non-fixes and the SP-relocation this points at.
 
 ## 2026-09-04 — `SCREEN`'s slot 3 is 1..2, and the argument list stops at five (D-SCRSLOT)

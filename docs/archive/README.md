@@ -13,3 +13,4 @@ code as it is now. For current behaviour read the reference pages: the code, `do
 | [spec-basic-mathpack-slice2.md](spec-basic-mathpack-slice2.md) | How ATN, EXP, LOG, `^`, SIN/COS/TAN and RND were specified, measured and signed off; the current design is [../mathpack.md](../mathpack.md) |
 | [spec-diskcode-eviction.md](spec-diskcode-eviction.md) | How the disk code moved out of the main ROM into the disk ROM, step by step; the current split is [../../disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md) |
 | [spec-basic-nodisk.md](spec-basic-nodisk.md) | The diskless build made an official target; the disk verbs moved behind hooks; the CF-3300's 35-cell hook census (§5.2) |
+| [spec-basic-trapsvc.md](spec-basic-trapsvc.md) | How leaving a trap handler without `RETURN`, then the control-frame pool, `CTLLIM` and the stack limits were measured and fixed; the current design is [../control-stack.md](../control-stack.md) |

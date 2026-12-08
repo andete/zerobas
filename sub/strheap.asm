@@ -546,7 +546,7 @@ svc_under:                                  ; (strheap_memsiz's under-run lands 
 ; success paths (scv_ceil_fits, aal's descriptor tail) and sh_ctl_reset. A path
 ; that grows the region without refreshing it leaves CTLLIM stale-low, the
 ; dangerous direction: the pool could overwrite live variables. See
-; docs/spec-basic-trapsvc.md §17.
+; docs/control-stack.md §6.
 ; Clobbers A,B,C,D,E,H,L (strheap_aryend's).
 strheap_ctllim:
                 call    strheap_aryend      ; HL = ARYEND (the live $0000 terminator)
@@ -1884,7 +1884,7 @@ sh_free_vars:
                 jr      sfg_zero            ; region already at/over the floor -> 0
 
 ; --- sh_ctl_reset: op=20 -- (re)derive the control pool's top and floor ------
-; (docs/spec-basic-trapsvc.md §11-§16)
+; (docs/control-stack.md §1)
 ; CTLTOP := strheap_varceil(); CSP := GSP := FSP := TSP := CTLTOP;
 ; CTLLIM := ARYEND+2. SH_ERR always 0. Clobbers everything (tenant convention).
 ;

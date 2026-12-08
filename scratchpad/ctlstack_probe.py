@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""D-CTLSTACK -- WHERE is the reference's control stack, asked of the ORACLE.
 
-THE QUESTION, and it is Joost's: D-STACKPOOL (spec-basic-trapsvc.md §11)
+THE QUESTION, and it is Joost's: D-STACKPOOL (docs/archive/spec-basic-trapsvc.md §11)
 concluded "the references use the GENERIC stack" from DEPTH alone -- ~4080
 frames, 7.0 B/frame, linear in `CLEAR`, and the two machines agreeing exactly
 once HIMEM is pinned. That is an inference from a behaviour. It never asked the
