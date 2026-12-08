@@ -41,3 +41,8 @@
           and snapshot-diff methods pinned above would extend them).
       probes/lib/probe_cart.py is imported and run by nothing, on purpose: it mints the harness's sentinel
       cartridge and is run by hand (tools/probe-reach-allow.txt says so). Keep it.
+      Correction 2026-12-08: the knife_guard move's commit says its gate reran the knives; it did not --
+      tools/gate_wt.py runs them only when a ROM tree changed, and a change to the knife harness alone
+      (knife_key's files) never triggers them. Run by hand afterwards: kwknife --all and --allfn rc 0, the
+      pin's content identical (only its timestamp moved). Open: gate_wt should run the knives when
+      knife_key's harness files change, not only when a ROM tree does.
