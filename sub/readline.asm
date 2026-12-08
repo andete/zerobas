@@ -1,58 +1,51 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; sub/readline.asm — readline_tenant: the screen editor's line reader (D-SCREDIT)
+; sub/readline.asm — readline_tenant: the screen editor's line reader
 ; docs/spec-basic-screditor.md. The REPL, INPUT, LINE INPUT, FORMAT's prompt and
-; AUTO all read a typed line through main's `read_line` / `rl_loop`; since
-; D-SCREDIT that stub marshals the write cursor in RL_HL and calls this tenant,
-; which (1) echoes keys through CHPUT -- INCLUDING the cursor keys $1C..$1F,
-; HOME and CLS, which `read_line` used to drop -- and (2) on Enter reads the
-; LOGICAL LINE under the cursor back out of VRAM into the buffer, the way the
-; reference does (D-EDITSCOUT: the counter payload reads 1 -> 2 -> 3 as
-; re-entries accumulate; D-EDITLINE: the unit is the logical line and the
-; boundary is bookkeeping the screen does not carry).
+; AUTO read a typed line through main's `read_line` / `rl_loop`, which marshals
+; the write cursor in RL_HL and calls this tenant. It (1) echoes keys through
+; CHPUT, including the cursor keys $1C..$1F, HOME and CLS, and (2) on Enter reads
+; the logical line under the cursor back out of VRAM into the buffer, as the
+; reference does. The unit is the logical line; the boundary is bookkeeping the
+; screen does not carry.
 ;
-; The bookkeeping is LINTTB ($FBB2, one byte per row, MSX work area): zero =
-; the row continues onto the next. Measured 2026-09-11: C-BIOS's CHPUT keeps it
-; on the zerobas machine (zero on a wrapped PRINT row, non-zero on a VPOKEd
-; one, shifted with every scroll) EXCEPT for the wrap that itself scrolls the
-; screen, where the mark is dropped -- so the echo path below writes that one
-; mark when it sees a typed character wrap on the bottom row.
+; The bookkeeping is LINTTB ($FBB2, one byte per row, MSX work area): zero = the
+; row continues onto the next. Measured: C-BIOS's CHPUT keeps it (zero on a
+; wrapped PRINT row, non-zero on a VPOKEd one, shifted with every scroll) except
+; for the wrap that itself scrolls the screen, where the mark is dropped, so the
+; echo path writes that one mark when a typed character wraps on the bottom row.
 ;
-; Start column: zerobas prints a `ZB` prompt the harness keys on, INPUT prints
-; `? `, AUTO prints the line number; the reference's reader honours the column
-; where input began (FSTPOS). RL_ROW0/RL_COL0 record it at entry; a scroll
-; during typing moves RL_ROW0 up. On Enter, if the logical line's first row is
-; that row the read starts at that column, else at column 1 -- skipping a `ZB`
-; the row shows, which is what a re-entered REPL row carries.
+; Start column: zerobas prints a `ZB` prompt, INPUT prints `? `, AUTO prints the
+; line number; the reference's reader honours the column where input began
+; (FSTPOS). RL_ROW0/RL_COL0 record it at entry; a scroll during typing moves
+; RL_ROW0 up. On Enter, if the logical line's first row is that row the read
+; starts at that column, else at column 1, skipping a `ZB` the row shows (a
+; re-entered REPL row carries one).
 ;
 ; Interrupts: none needed. Main waits for a key with interrupts live and calls
-; this tenant once per key (see readline_tenant), so nothing here blocks and
-; the ISR keeps serving PLAY and the traps between keys.
+; this tenant once per key, so nothing here blocks and the ISR keeps serving PLAY
+; and the traps between keys.
 ;
-; MARSHALLING: RL_HL in (the write cursor: LINEBUF, or AUTO's preset after the
-; line number), RL_ROW0/RL_COL0 in (where input began, recorded by main at
-; read_line), RL_STAT out (0 = more keys, 1 = Enter, $FF = Ctrl-C -- a carry
-; cannot ride back through subrom_call).
+; Marshalling: RL_HL in (the write cursor: LINEBUF, or AUTO's preset after the
+; line number), RL_ROW0/RL_COL0 in (where input began), RL_STAT out (0 = more
+; keys, 1 = Enter, $FF = Ctrl-C; a carry cannot ride back through subrom_call).
 ;
-; CLEAN-ROOM: original code; the keyboard loop is our own basic/repl.asm
-; read_line moved here; CSRY/CSRX/LINLEN/CRTCNT/NAMBAS/LINTTB/SCRMOD and
+; Clean-room: original code; CSRY/CSRX/LINLEN/CRTCNT/NAMBAS/LINTTB/SCRMOD and
 ; CHGET/CHPUT/CHSNS/BREAKX/RDVRM are documented MSX work-area cells and BIOS
 ; entries (MSX2 Technical Handbook). No reference-ROM disassembly.
 ; ===========================================================================
 
 ; --- readline_tenant: the SUBROM_IDX_READLINE entry -------------------------
-; ONE KEY PER CALL. Main's read_line records where input began (RL_ROW0/RL_COL0),
-; waits in MAIN inside CHGET -- interrupts live, so PLAY and the traps keep being
-; served by the ISR, and the harness's injector latch sees the wait it models --
-; and hands the key here in RL_KEY, so nothing in this tenant waits or needs EI. (The
-; first cut blocked in CHGET here under EI: htimi_guard skips the PLAY/trap
-; seam for every frame a page-1 tenant is mapped, and play-trace-acceptance
-; went red -- music stopped at the prompt.) RL_STAT out: 0 = more keys,
+; One key per call. Main's read_line records where input began, waits inside
+; CHGET in main (interrupts live, so the ISR keeps serving PLAY and the traps)
+; and hands the key here in RL_KEY; nothing in this tenant waits or needs EI. A
+; CHGET wait here under EI would starve PLAY and the traps (htimi_guard skips
+; their seam while a page-1 tenant is mapped). RL_STAT out: 0 = more keys,
 ; 1 = Enter (the line is in the buffer), $FF = Ctrl-C.
 readline_tenant:
                 ld      a,(RL_KEY)          ; the key main's CHGET returned: no wait here
-                cp      3                   ; D-CTRLC: Ctrl-C aborts the line
+                cp      3                   ; Ctrl-C aborts the line
                 jr      nz,rl_key
                 xor     a
                 ld      (INSFLG),a          ; a line that ends ends insert mode
@@ -64,15 +57,12 @@ rl_stat:
                 ld      (RL_STAT),a
                 ret
 rl_key:
-                ; 🔤 D-INSMODE (2026-09-26): the reference's edit keys SHIFT the
-                ; logical line (scratchpad/insmode_probe.py): INS (18) toggles
-                ; insert mode (INSFLG $FF), in which a typed character pushes the
-                ; rest of the line right; DEL ($7F) deletes the character UNDER the
-                ; cursor and BS (8) the one to its left, both pulling the rest in.
-                ; Enter, the cursor keys, HOME and CLS end insert mode; BS does
-                ; not. 🏗️ $7F WAS erase-left since June (the Mac Backspace key
-                ; arrives as the MSX DEL key) -- Joost ruled "Faithful DEL": the
-                ; VG-8020 in openMSX treats that key as DEL too.
+                ; The edit keys shift the logical line (VG-8020): INS (18) toggles insert
+                ; mode (INSFLG $FF), in which a typed character pushes the rest of the
+                ; line right; DEL ($7F) deletes the character under the cursor and BS (8)
+                ; the one to its left, both pulling the rest in. Enter, the cursor keys,
+                ; HOME and CLS end insert mode; BS does not. $7F is DEL, not erase-left
+                ; (the Mac Backspace key arrives as the MSX DEL key).
                 cp      13                  ; Enter -> read the logical line back
                 jp      z,rl_enter
                 cp      8                   ; Backspace -> erase left, pull the line in
@@ -83,26 +73,23 @@ rl_key:
                 jr      z,rl_ins
                 cp      $20
                 jr      nc,rl_char          ; printable (>= $20; $7F went above)
-                cp      9                   ; TAB (D-EDCTRL)
+                cp      9                   ; TAB
                 jr      z,rl_tab
                 cp      27                  ; ESC: nothing, insert mode kept (measured)
                 jr      z,rl_more
                 dec     a                   ; $01, a graphic character's prefix: dropped
                 jr      z,rl_more
                 inc     a
-                ; 🔤 D-EDITINS (2026-11-21): EVERY other control key ends insert mode and
-                ; reaches CHPUT -- the cursor keys, HOME, CLS as before, and now SELECT,
-                ; CTRL+G, CTRL+J ... (docs/bios/PINLIN.md R-L-INSEND, XLIN5_run1.out:
-                ; ours dropped them and stayed in insert mode).
+                ; Every other control key ends insert mode and reaches CHPUT: the cursor
+                ; keys, HOME, CLS, SELECT, CTRL+G, CTRL+J ... (docs/bios/PINLIN.md
+                ; R-L-INSEND).
                 jr      rl_ctl
-; 🔤 TAB (D-EDCTRL, 2026-10-05): it TYPES SPACES to the next 8-column stop --
-; the VG-8020 read, scratchpad/edctrl_probe.py: `AB`+TAB puts the cursor on
-; column 9 (blanks 3..8), and over existing text it OVERWRITES (`ABCDEFGHIJ`,
-; cursor on B, TAB -> `A.......` + cursor on 9). From column 33 or later on a
-; 37-column row it fills to the edge and WRAPS to column 1 of a continuation row
-; (LINTTB marks the row continued), and in insert mode it INSERTS the spaces and
-; insert mode stays on. Every one of those is "a space through the ordinary
-; character path, until (CSRX-1) is a multiple of 8", so that is what this is.
+; TAB types spaces to the next 8-column stop (as the VG-8020): `AB`+TAB puts the
+; cursor on column 9, and over existing text it overwrites. From column 33 or
+; later on a 37-column row it fills to the edge and wraps to column 1 of a
+; continuation row (LINTTB marks the row continued); in insert mode it inserts
+; the spaces and insert mode stays on. So: a space through the ordinary character
+; path until (CSRX-1) is a multiple of 8.
 rl_tab:
                 ld      a,' '
                 call    rl_char1
@@ -119,13 +106,13 @@ rl_ins:
 rl_ctl:
                 ld      hl,INSFLG
                 ld      (hl),0              ; a cursor key / HOME / CLS ends insert mode
-                                            ; -- and falls into rl_char: with INSFLG 0,
+                                            ; and falls into rl_char: with INSFLG 0,
                                             ; rl_char1 goes straight to rl_echo (A kept)
 rl_char:
                 call    rl_char1
                 jr      rl_more
-; rl_char1: A = a printable byte, typed at the cursor -- insert-aware echo that
-; RETURNS (TAB loops over it). rl_echo is its overwrite half, also returning.
+; rl_char1: A = a printable byte, typed at the cursor. Insert-aware echo that
+; returns (TAB loops over it); rl_echo is its overwrite half.
 rl_char1:
                 ld      c,a
                 ld      a,(INSFLG)
@@ -139,7 +126,7 @@ rl_echo:
                 ld      c,a                 ; C = the byte to echo
                 ld      a,(CSRY)
                 call    CRT_CP              ; Z iff the cursor is on the console's bottom
-                nop                         ; row, CRTCNT + CNSDFG (main page 0, $328D)
+                nop                         ; row, CRTCNT + CNSDFG (main page 0)
                 jr      nz,rl_put
                 ld      a,c
                 cp      $20
@@ -151,20 +138,20 @@ rl_echo:
                 ld      a,(CSRX)
                 cp      b
                 ret     nc                  ; the column advanced: no wrap. A wrap
-                                            ; leaves it BELOW where it was, whether
-                                            ; C-BIOS wraps on the 40th character
-                                            ; (CSRX 1) or on the 41st (CSRX 2).
-                ; Wrapped on the bottom row: the screen scrolled. C-BIOS shifted
-                ; LINTTB but dropped the mark of the row that wrapped (measured)
-                ; -- write it -- and the row where input began moved up too.
+                                            ; leaves it below where it was, whether C-BIOS
+                                            ; wraps on the 40th character (CSRX 1) or the
+                                            ; 41st (CSRX 2).
+                ; Wrapped on the bottom row: the screen scrolled. C-BIOS shifted LINTTB
+                ; but dropped the mark of the row that wrapped (measured); write it. The
+                ; row where input began moved up too.
                 jp      rl_scrolled         ; tail: its ret is ours
 rl_put:
                 ld      a,c
                 jp      CHPUT               ; tail: CHPUT's ret is ours
-; 🔙 D-EDITDELBS (2026-11-21): BS at COLUMN 1 measured (docs/bios/PINLIN.md R-L-BS1,
-; scratchpad/XLIN4_run1.out): on the logical line's first row it STAYS and still deletes
-; ('XYZ' -> 'YZ'); on a row the one above runs on into, it goes to that row's last column and
-; deletes there. Ours did nothing at column 1. Elsewhere: one cell left, then DEL, as before.
+; BS at column 1 (measured, docs/bios/PINLIN.md R-L-BS1): on the logical line's
+; first row it stays and still deletes ('XYZ' -> 'YZ'); on a row the one above
+; runs on into, it goes to that row's last column and deletes there. Elsewhere:
+; one cell left, then DEL.
 rl_bs:
                 call    ek_getcsr           ; B = row, C = column, A = column
                 dec     a
@@ -187,7 +174,7 @@ rl_enter:
                 xor     a
                 ld      (INSFLG),a          ; Enter ends insert mode (measured)
                 call    ek_firstrow         ; B = the logical line's first row (1-based):
-                                            ; the CTRL-U/N walk, sub/edctrl.asm -- up
+                                            ; the CTRL-U/N walk in sub/edctrl.asm, up
                                             ; while LINTTB says the row above continues
 rl_first:
                 ld      a,(RL_ROW0)
@@ -268,31 +255,31 @@ rl_crlf:
                 call    CHPUT
                 ld      a,10
                 call    CHPUT
-                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0, $3283)
+                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0)
                 ld      hl,RL_LAST
                 cp      (hl)                ; NZ: the LF did not scroll, the table is intact
-                ld      a,$AF               ; (D-EDITINS: $AF, R-L-ENTERLT's value; it was 1)
+                ld      a,$AF               ; bottom-1 value, as the VG-8020 (R-L-ENTERLT)
                 call    z,rl_botfix         ; Z: it did: the line's last row moved up, and ENDS
                 ld      a,1                 ; 1: Enter -- the line is in the buffer
                 jp      rl_stat
 
 ; --- rl_botfix: the two LINTTB entries C-BIOS's scroll never rewrites ---------
-; Measured with a write-watchpoint (D-SCREDIT): after this reader marked
-; LINTTB[bottom-2] = 0 for a wrap that scrolled, every later scroll (C-BIOS,
-; PC $13CC) copied that 0 into [bottom-3] and NEVER rewrote [bottom-2] or
-; [bottom-1] -- the shift stops two short of the end -- so the mark outlived
-; its row and every Enter at the bottom spliced the row above the prompt into
-; the read. After each scroll THIS reader causes, set the two stale entries:
-; A = the mark for the row above the bottom, and the bottom row ends a line.
+; After this reader marked LINTTB[bottom-2] = 0 for a wrap that scrolled, every
+; later C-BIOS scroll copied that 0 into [bottom-3] and never rewrote [bottom-2]
+; or [bottom-1] (measured with a write-watchpoint): the shift stops two short of
+; the end, so the mark outlived its row and every Enter at the bottom spliced the
+; row above the prompt into the read. After each scroll this reader causes, set
+; the two stale entries: A = the mark for the row above the bottom; the bottom
+; row ends a line.
 rl_botfix:
                 ld      c,a
-                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0, $3283)
+                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0)
                 ld      hl,LINTTB-2
                 call    ek_hladd            ; (clobbers A, HL only)
                 ld      (hl),c              ; [bottom-2]
                 inc     hl
                 ld      (hl),$AF            ; [bottom-1]: a fresh bottom row, $AF as the
-                ret                         ; VG-8020's (D-EDITINS: it was 1; R-L-INSLT)
+                ret                         ; VG-8020's (R-L-INSLT)
 
 ; --- rl_scrolled: bookkeeping after a scroll this reader caused -------------
 ; The row above the bottom now continues onto it (rl_botfix), and the row where
@@ -300,7 +287,7 @@ rl_botfix:
 ; (rl_echo) and an insert that grows a line ending there (rsr_scroll).
 rl_scrolled:
                 xor     a
-                call    rl_botfix           ; [bottom-2] = 0: continues; [bottom-1] = 1
+                call    rl_botfix           ; [bottom-2] = 0: continues; [bottom-1] = $AF
                 ld      hl,RL_ROW0
                 ld      a,(hl)
                 or      a
@@ -308,20 +295,17 @@ rl_scrolled:
                 dec     (hl)
                 ret
 
-; --- rl_vpeek / rl_vpoke / rl_vaddr / rl_lastrow: MOVED TO MAIN'S LOW REGION ---
-; basic/edscreen.asm (D-EDCTRL, 2026-10-05). They are pure screen arithmetic over
-; documented work-area cells and the RDVRM/WRTVRM BIOS entries, so they run
-; unchanged from page 0, which stays mapped while this tenant owns page 1; the
-; resident ABI imports them (tools/gen_resident_abi.py REQUIRED_SUB). Main's own
-; screen-editor keys (CTRL-B/E/F/N/U) use the same four, and this tenant's page
-; 1 got the bytes back.
+; --- rl_vpeek / rl_vpoke / rl_vaddr / rl_lastrow: in main's low region ---------
+; basic/edscreen.asm. Pure screen arithmetic over documented work-area cells and
+; the RDVRM/WRTVRM BIOS entries, so they run from page 0, which stays mapped
+; while this tenant owns page 1. Main's own screen-editor keys (CTRL-B/E/F/N/U)
+; use the same four.
 
 ; --- rl_shift_right: open a blank cell at the cursor (insert mode) -------------
 ; Every cell from the cursor to the logical line's end moves one right. If the
-; line's LAST cell holds a character it would fall off, so the line first grows
-; a row -- measured: the VG-8020 pushes the line below DOWN (a new row), and
-; spills into a blank continuation row the line already has (that row's last
-; cell is a blank, so it grows nothing).
+; line's last cell holds a character it would fall off, so the line first grows a
+; row (measured: the VG-8020 pushes the line below down, a new row, and spills
+; into a blank continuation row the line already has, which grows nothing).
 rl_shift_right:
                 call    rl_lastrow          ; B = the last row
                 ld      a,(LINLEN)
@@ -332,7 +316,7 @@ rl_shift_right:
                 ; --- grow the line by one row, below row B ---
                 ld      hl,(CSRY)           ; [the cursor: CSRY low, CSRX high]
                 push    hl
-                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0, $3283)
+                call    CRT_ROWS            ; CRTCNT + CNSDFG (main page 0)
                 cp      b
                 jr      z,rsr_scroll        ; the line ends on the bottom row
                 ld      a,b
@@ -342,11 +326,9 @@ rl_shift_right:
                 call    CHPUT               ; below it down (its chput_esc_ll) ...
                 ld      a,'L'
                 call    CHPUT
-                ; ... and their LINTTB entries, the bottom row's $FB (the repack's
-                ; chput_esc_ll, D-LINTTBVAL). 🔴 D-EDITINS (2026-11-21): this file
-                ; shifted the table AGAIN here, from when C-BIOS's did not -- every
-                ; entry below landed two rows down and the bottom lost its $FB
-                ; (docs/bios/PINLIN.md R-L-INSROW, scratchpad/XLIN5_run1.out).
+                ; ... and their LINTTB entries, the bottom row's $FB (C-BIOS's
+                ; chput_esc_ll shifts the table itself, so it is not shifted again here;
+                ; docs/bios/PINLIN.md R-L-INSROW).
 rsr_marks:
                 ld      hl,LINTTB-1
                 ld      e,b
@@ -360,12 +342,9 @@ rsr_again:
                 ld      (CSRY),hl
                 jr      rl_shift_right      ; again: the new row's last cell is blank
 rsr_scroll:
-                ; 📏 D-INSBOTTOM (measured 2026-09-26, scratchpad/insbottom_probe.py):
-                ; the VG-8020 SCROLLS the screen up one row, and the line's spill
-                ; lands on the freed bottom row, which continues the line. A LF on
-                ; the bottom row scrolls; rl_scrolled then does exactly what a wrap
-                ; that scrolled does in rl_echo (LINTTB's two stale entries, and
-                ; the row where input began moves up).
+                ; The VG-8020 scrolls the screen up one row and the line's spill lands on
+                ; the freed bottom row, which continues the line. A LF on the bottom row
+                ; scrolls; rl_scrolled then does what a wrap that scrolled does in rl_echo.
                 ld      a,b
                 ld      (CSRY),a
                 ld      a,10

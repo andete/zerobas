@@ -162,6 +162,10 @@
         Corrected: errmsg's fallback list named 6, 9, 10, 14 and 16, which have table rows; biosfnk pointed at
         an item that is closed. The disk/fat.asm DBUF_PTR residual is fixed: getdpb's paragraph now says the
         boot sector is in FAT_MBUF, which dpb_fill reads; disk/disk.asm's buffer asserts lost their history.
+      📝 sub/pgmedit.asm 187 -> 155, basic/pu-render.inc 530 -> 486, sub/readline.asm 437 -> 416,
+        basic/play.asm 223 -> 172, sub/fp_sin.asm 345 -> 320 (2026-12-08); every ROM byte-identical, guards
+        green, no generated doc moved. Put back: PLAY's measured jiffy block points behind "not a bare halt".
+        Corrected: rl_scrolled's comment said rl_botfix writes 1 to [bottom-1]; it writes $AF.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
