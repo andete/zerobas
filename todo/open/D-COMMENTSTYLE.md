@@ -44,6 +44,10 @@
         `make unit-test` and the citation audit green. Three comments now match the code (the string/numeric
         target in the array path never allocates; arga_dig_iszero; ixsp advances before skipping). Next by size:
         basic/files.asm, basic/str-engine.asm, basic/float-arith.asm.
+      📝 basic/files.asm (2026-12-08): 2,543 -> 1,773 lines, comment-only 1,445 -> 682; every ROM byte-identical,
+        `make unit-test` and the citation audit green. ascii_read_lines no longer claims a cold-start default for
+        ARL_GETBYTE (each caller sets it); a three-line orphan fragment in inp_str is gone. Next by size:
+        basic/str-engine.asm, basic/float-arith.asm.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
