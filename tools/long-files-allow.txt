@@ -38,7 +38,6 @@ probes/basic/basic_probe_lineerr.py  max=1216
 probes/bios/spec/xchput5.asm  max=1210
 tape/tape.asm  max=1199
 tools/kwforms.py  max=1158
-basic/arrays.asm  max=1152
 probes/basic/basic_probe_arrays.py  max=1139
 basic/fat-prim-body.inc  max=1128
 disk/driver.asm  max=1078

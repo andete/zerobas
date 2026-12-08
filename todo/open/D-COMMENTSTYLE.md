@@ -75,6 +75,8 @@
       📝 basic/graphics.asm (2026-12-08): 1,456 -> 1,043 lines, comment-only 835 -> 424; every ROM
         byte-identical, `make unit-test` and the citation audit green. ex_sprite's header now says SPRITE ON/OFF/STOP
         arms the trap in the TRAPS_T4 build and is a no-op only without it.
+      📝 basic/arrays.asm (2026-12-08): 1,152 -> 798 lines, comment-only 856 -> 504; every ROM byte-identical,
+        `make unit-test` and the citation audit green. vars_reset's caller list now includes new_prog_quiet.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
