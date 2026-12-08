@@ -194,6 +194,13 @@
         needs no bound check; the buffer is a 94-byte window (DB_WINSZ) and DB_CUR is $F5F4. sound.asm
         dropped a `[memory: ...]` pointer to private notes. Residual for the docs pass: 12 files under docs/
         still carry 60 `[memory: ...]` pointers (`git grep -c "\[memory:" -- docs`).
+      📝 basic/soundstmt.asm 112 -> 86, probes/disk/bdosx8.asm 168 -> 154, basic/fatiow-body.inc 145 -> 108,
+        basic/sprtrap-body.inc 85 -> 67, basic/sv-bsvdisk.inc 131 -> 111 (2026-12-08); every ROM
+        byte-identical, guards green. Corrected: fatiow-body's header said main reaches fat_io_close through
+        a stub served by sub/save.asm's t_fat_io_close; neither exists (the body is disk.rom's, through
+        disk/kernel-hooks.asm). bdosx8 wrote 12 records and fills 14 regs slots, not 10 and 12. Put back:
+        the CF-3300's "no claimed cell per byte" BSAVE observation. Residual: basic/sysvars.inc still
+        defines DISKOP_SEL_FAT_IO_CLOSE (24) and calls the bodies fatprim rows; nothing uses either.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
