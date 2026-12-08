@@ -6,26 +6,22 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
 ; ===== Relocated Disk-BASIC routine bodies ($5456-$5FE4 gap) =====
-; Each colliding routine's body lives here; its low-region slot holds `entry: jp entry_body` plus
-; the ds-anchored veneer(s), padded to the original span. Each body ends with a `jp` back to the
-; label that followed it, so fall-through is preserved. Callers reach the routine through its
-; unchanged low-region entry label.
-; (fat_find_body is in runtime.asm: its old span here collided with the $5462 DIRIN canonical
-; entry, tier2-m22-cpmver-spec.md §4.6.)
+; Each colliding routine's body lives here; its low-region slot holds `entry: jp entry_body`, and each
+; body ends with a `jp` back to the label that followed it, so fall-through is preserved. Callers reach
+; the routine through its unchanged low-region entry label.
+; (fat_find_body is in runtime.asm; tier2-m22-cpmver-spec.md §4.6.)
 
 
-; boot_call0 -- step 5: the boot sector's code at $C01E with Cy = 0 ("custom boot"), under the
-; DOS_TRY mark. A boot loader may fall back to $4022 from this call too, not only from
-; dos_handoff's (facdemo5's does), and the references ask the date. Without the mark $4022 took
-; it for a running program and asked nothing (scratchpad/diskcorpus_rerun2.out). As in
-; dos_handoff, the mark as it was comes back if the code returns.
+; boot_call0 -- step 5: calls the boot sector's code at $C01E with Cy = 0 ("custom boot") under the DOS_TRY
+; mark, so a boot loader that falls back to $4022 from this call asks the date as the references do.
+; As in dos_handoff, the mark as it was comes back if the code returns.
 boot_call0:
                 ld      hl, (BASENT_REQ)
                 push    hl
                 ld      hl, DOS_TRY
                 ld      (BASENT_REQ), hl
                 ld      de, $F368       ; DE / HL as the CF-3300 hands them
-                ld      hl, $F323       ; to the boot code at both steps (fray_c01e.out)
+                ld      hl, $F323       ; to the boot code at both steps
                 or      a               ; Cy = 0 -> step-5 "custom boot" call
                 ; z80flow: targets external reads=DE,HL,F
                 call    BOOT_ENTRY      ; (data-disk default RET NC returns here)
@@ -36,10 +32,9 @@ bt_req:                                         ; (dos_boot's tail too, disk/run
 
 ; --- random record multiply for hk_dget (own code) ---
 
-; mul_reclen -- A:HL := HL * GP_RECLEN, a 24-bit product (k is 0..65535 and reclen 1..256, so the
-; product is < 2^24). Two cases, because 256 does not fit an 8-bit multiplier: reclen == 256 is
-; k << 8, moved by bytes; reclen < 256 is 8 MSB-first steps with k fixed in BC and the product
-; doubling in A:HL. Clobbers BC, DE.
+; mul_reclen -- A:HL := HL * GP_RECLEN, a 24-bit product (k = HL is 0..65535, reclen 1..256). reclen == 256
+; is k << 8, moved by bytes; reclen < 256 is 8 MSB-first steps with k in BC and the product doubling in
+; A:HL. Clobbers BC, DE.
 mul_reclen:
                 ld      b, h
                 ld      c, l                ; BC = k
@@ -67,7 +62,7 @@ mr_skip:
                 jr      nz, mr_loop
                 ret
 
-bdos_seqread_body:                      ; [bdos_seqread, bsr_have) -> falls into bsr_have
+bdos_seqread_body:                      ; falls into bsr_have
                 ; EOF once every file byte has been delivered (BYTESLEFT == 0).
                 ld      hl, (BDOS_BYTESLEFT)        ; low word
                 ld      de, (BDOS_BYTESLEFT + 2)    ; high word
@@ -81,9 +76,6 @@ bsr_have:
                 ; n = real bytes this record = min(RECSIZE, BYTESLEFT).
                 ; BYTESLEFT is nonzero here; if the high word is set or low word
                 ; >= RECSIZE then a full RECSIZE record; otherwise n = low byte.
-                ; D-DISKREREAD (2026-11-26): the three high bytes OR'd through HL
-                ; (3 B), and BC = n set before the source is computed -- hl_x128
-                ; touches only HL -- so n needs no pop / push there (3 B).
                 ld      hl, BDOS_BYTESLEFT + 3
                 ld      a, (hl)
                 dec     hl
@@ -108,9 +100,8 @@ bsr_partial:
                 call    hl_x128            ; HL = RECIDX * 128
                 call    hl_plus_dbuf    ; HL = source record in SECTOR_BUF
                 ld      de, (BDOS_DTA)  ; settable DTA (BDOS $1A); default $0080
-                call    P1_BLIT         ; copy n real bytes to the DTA -- D-P1DOS: with
-                                        ; page 1 = RAM, so a page-1 DTA gets them too
-                                        ; (an LDIR there wrote into this ROM)
+                call    P1_BLIT         ; copy n real bytes to the DTA via P1_BLIT (page 1 = RAM,
+                                        ; so a page-1 DTA gets them too)
                 ; zero-fill the remaining RECSIZE - n bytes of the record (DE now
                 ; points just past the real bytes in the DTA).
                 pop     af              ; A = n
@@ -120,16 +111,16 @@ bsr_partial:
                 jr      z, bsr_nopad
                 ld      b, a            ; B = pad byte count
 bsr_padloop:
-                push    bc              ; D-P1DOS: each pad byte through P1_BLIT too
+                push    bc              ; each pad byte through P1_BLIT too
                 xor     a               ; a $00 source byte (oracle: MSX-DOS pads with $00)
-                call    blit1           ; DE advances (D-DISKREREAD: shared, 9 B)
+                call    blit1           ; DE advances
                 pop     bc
                 djnz    bsr_padloop
 bsr_nopad:
                 ; BYTESLEFT -= n (n in A on stack); 4-byte LE subtract.
                 pop     af              ; A = n
-; bl_sub_a -- D-COMLOAD (2026-12-02): BDOS_BYTESLEFT -= A (1..255), the same subtract for
-; k47b2_run's run copy (disk/kernel.asm). Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
+; bl_sub_a -- BDOS_BYTESLEFT -= A (1..255); also used by k47b2_run's run copy (disk/kernel.asm).
+; Out: A = 0, Cy = 0, B = 0, C = the A given (BC = n).
 bl_sub_a:
                 ld      hl, BDOS_BYTESLEFT
                 ld      c, a
@@ -144,17 +135,16 @@ bsr_borrow:
                 ld      (hl), a
                 inc     hl
                 djnz    bsr_borrow
-                                        ; (no RECIDX ++: D-COPYSLOW S2 -- SEQREAD and
-                                        ; RDRND each set RECIDX before every record)
+                                        ; no RECIDX ++: SEQREAD and RDRND each set RECIDX before every record
                 xor     a               ; A = $00 success
                 ret
 
 
 
-; cr_copy1 / cr_copy2 -- copy the closed FCB's first cluster and size (wrblk_fcbstate loaded them
-; into FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_update, which
-; writes FWR_FIRST / FWR_BYTES: at a close those still hold the last-written file's values.
-; Entered only by `call` (cr_dir).
+; cr_copy1 / cr_copy2 -- copy the closed FCB's first cluster and size (wrblk_fcbstate loaded them into
+; FAT_FIRSTCLUS / FAT_FILESIZE) into BDOS_WRFIRST / BDOS_WRBYTES before fat_dir_update, which writes
+; FWR_FIRST / FWR_BYTES: at a close those still hold the last-written file's values. Entered only by
+; `call` (cr_dir).
 cr_copy1:
                 call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
 cr_copy2:                                   ; (cr_copy1's second half, disk/kernel.asm)
@@ -169,21 +159,18 @@ fdc_wp_chkrdy:
                 ld      a, 2
                 scf
                 ret
-                ds      $553C - $, $00      ; pad to the canonical _GDATE entry
+                ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---
-; The kernel BDOS dispatcher ($D831; table $D8BE + 3*C) routes _GDATE ($2A) here after paging in
-; the disk ROM via the $F368 hook; gdate_handler jumps to gdate_body, which returns the stored
-; date. Return contract (observed black-box at the GDATE return $CC04): HL=year, D=month, E=day,
-; A=day-of-week(0=Sun), BC=0, F=$44.
-; `xor a` yields A=$00 and F=$44 (Z|P/V) exactly; the preceding loads do not
-; disturb the flags. CLEAN-ROOM: documented default + black-box return contract;
-; no stock bytes. See docs/tier2-gdate-spec.md.
+; The kernel BDOS dispatcher routes _GDATE ($2A) here after paging in the disk ROM via the $F368 hook;
+; gdate_handler jumps to gdate_body, which returns the stored date. Return contract (black-box, at the
+; GDATE return $CC04): HL=year, D=month, E=day, A=day-of-week(0=Sun), BC=0, F=$44.
+; `xor a` yields A=$00 and F=$44 (Z|P/V) exactly; the preceding loads do not disturb the flags.
+; Documented default + black-box return contract; no stock bytes. See docs/tier2-gdate-spec.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
-; install_f365 -- copies f365_iord_tmpl to the fixed address $F365. build_resident's path before
-; $41FD (init.asm) reaches it by a single 3-byte `call`: an inline copy there overflows that
-; region's canonical-address budget and 3-pass assembly silently emits an empty object file
-; (tier2-m15-spec.md §7.1/§7.2).
+; install_f365 -- copies f365_iord_tmpl to $F365. build_resident (init.asm) reaches it by a single 3-byte
+; `call`: an inline copy there overflows that region's canonical-address budget and 3-pass assembly
+; silently emits an empty object file (tier2-m15-spec.md §7.1/§7.2).
 install_f365:
                 ld      hl, f365_iord_tmpl
                 ld      de, F365_STUB
@@ -198,19 +185,18 @@ fmt_bkey:
                 ld      ix,chget_getbyte
                 jp      calbak
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
-; Measured (oracle): the first page-1 PC during SDATE on ours is $5552 (scratchpad/sdatemem.out).
-; The entry must hold the jump: zero padding would NOP-slide into the pinned `jp gtime_body`
+; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
+; would NOP-slide into the pinned `jp gtime_body` at $55DB and return A = 0 for every date.
 ; at $55DB and return A = 0 for every date.
                 ds      $5552 - $, $00
 k_5552:         jp      sdate_body
 
 ; --- MSX-DOS-1 kernel GTIME/STIME/VERIFY entries: $55DB/$55E6/$55FF ----
-; While processing BDOS GTIME ($2C) / STIME ($2D) / VERIFY ($2E) the relocated kernel CALLs these
-; page-1 disk-ROM entries. Bodies (gtime_body/stime_body/verify_body) reproduce the pinned oracle
-; contracts (tier2-m22-cpmver-spec.md §5.1); none clear $F306: every exit HL is the kernel's own
-; H:=B,L:=A mirror (§5.2).
-; CLEAN-ROOM: published GTIME/STIME/VERIFY contracts (map.grauw.nl, MSX2 TH
-; §BDOS) + the black-box-pinned oracle register buffer; no stock CODE decoded.
+; BDOS GTIME ($2C) / STIME ($2D) / VERIFY ($2E) call these page-1 entries. The bodies (gtime_body/stime_body/
+; verify_body) reproduce the pinned oracle contracts (tier2-m22-cpmver-spec.md §5.1); none clear $F306: every
+; exit HL is the kernel's own H:=B,L:=A mirror (§5.2).
+; Sources: published GTIME/STIME/VERIFY contracts (map.grauw.nl, MSX2 TH §BDOS) + the black-box-pinned
+; oracle register buffer; no stock code decoded.
 ; frnd_off -- A:HL := k * GP_RECLEN, k the row's +33..36 (= n - 1 during the I/O, rnd_loc);
 ; CF = 1 when the product passes 2^24. k's low word goes through mul_reclen (exact: < 2^24); its
 ; third byte adds k2 * reclen into A, which must not carry. IX = the row. Clobbers BC, DE.
@@ -243,8 +229,8 @@ rnd_tab:
                 add     hl, de
                 ret
 
-; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00. The CR LF
-; in front is fmt_dlg's, after the drive echo (choice_txt - 2): the CF-3300 leaves a blank line
+; choice_txt -- CHOICE's menu (disk/driver.asm `choice`): the CF-3300's text, with the $00. The CR LF in
+; front is fmt_dlg's, after the drive echo (choice_txt - 2): the CF-3300 leaves a blank line there.
 ; there (scratchpad/AE_sliceC_fmtrow.out).
                 db      13, 10
 choice_txt:
@@ -264,9 +250,9 @@ dta_rec_w:
                 call    z, dbuf_flush
                 pop     hl
                 jp      dta_rec
-                ds      $55DB - $, $00  ; pad up to the pinned $55DB GTIME entry
+                ds      $55DB - $, $00  ; pad to the $55DB GTIME entry
 k_55DB:
-                jp      gtime_body      ; $55DB: BDOS $2C GTIME canonical entry
+                jp      gtime_body      ; GTIME ($2C) entry
 ; hl_x128 / hl_x32 -- HL := HL x 128 / x 32.
 hl_x128:
                 add     hl, hl
@@ -278,8 +264,8 @@ hl_x32:
                 add     hl, hl
                 add     hl, hl
                 ret
-                ds      $55E6 - $, $00  ; pad up to the pinned $55E6 STIME entry
-k_55E6:                                     ; $55E6: BDOS $2D STIME canonical entry
+                ds      $55E6 - $, $00  ; pad to the $55E6 STIME entry
+k_55E6:                                     ; STIME ($2D) entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
 ; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
@@ -296,14 +282,14 @@ stime_body:
                 cp      d                   ; second > 59 -> Cy
                 jr      c, st_res
                 ld      a, 99               ; hundredths > 99 -> Cy: the CF-3300 answers $FF to 100
-                cp      e                   ; under MSX-DOS too (BDOSXT row 11, scratchpad/XT_stock.out)
+                cp      e                   ; under MSX-DOS too (BDOSXT row 11)
 st_res:
                 sbc     a, a                ; A = $FF refused / 0 taken
                 ld      b, h
                 ld      c, l
                 ret
-                ds      $55FF - $, $00  ; pad up to the pinned $55FF VERIFY entry
-k_55FF:                                     ; $55FF: BDOS $2E VERIFY canonical entry
+                ds      $55FF - $, $00  ; pad to the $55FF VERIFY entry
+k_55FF:                                     ; VERIFY ($2E) entry
 ; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).
 verify_body:
                 ld      a, e                ; E kept for DSKIO's write
@@ -311,24 +297,21 @@ verify_body:
                 ret
 
 ; ===== COMMAND.COM-load kernel entries: veneer scaffold =====
-; The relocated MSX-DOS-1 kernel + COMMAND.COM call back into ~21 disk-ROM entry points at fixed
-; page-1 addresses (the de-facto-standard shared-kernel ABI; spec-diskrom-kernel.md §5). zerobas
-; exposes each as a 3-byte `jp k_XXXX` veneer at its canonical address, with the contract body
-; behind it; a stub body only preserves the registers.
-; CLEAN-ROOM: exposing ABI entry points + own
-; contract code, never shared-kernel bytes — same legitimacy class as the $4010
-; BIOS jump table. Veneer safety confirmed by disk_probe_dosboot_veneer.py.
+; The relocated MSX-DOS-1 kernel + COMMAND.COM call ~21 disk-ROM entry points at fixed page-1 addresses
+; (spec-diskrom-kernel.md §5). Each is exposed as a 3-byte `jp k_XXXX` veneer at its canonical address, with
+; the contract body behind it; a stub body only preserves the registers.
+; Clean-room: exposing ABI entry points + own contract code, never shared-kernel bytes -- the same
+; legitimacy class as the $4010 BIOS jump table. Veneer safety confirmed by a probe.
 ; --- hk_mki: MKI$'s float coercion (own code, spec-basic-mksd.md) ---
-; Sources: the MK$ contract of docs/spec-basic-mksd.md; the DAC float layout as documented in the
-; MSX2 Technical Handbook's Math-Pack section; the range and truncation rules are black-box
-; CF-3300 oracle readings. Our own code.
-; MKI$ packs main's DE, which `eval` leaves as the argument truncated to 16 bits: right for an
-; INTEGER, wrong at the edges for a float. The CF-3300 truncates toward zero (1.5 -> 1, -1.5 -> -1)
-; and answers Overflow outside -32768..32767 (MKI$(32768), MKI$(-32769); -32768.4 is -32768;
-; scratchpad/mkirange_run.out). So for a float this recomputes the value from FAC's BCD digits
-; (sign|exp-64, then two digits a byte, high nibble first) and stores it over main's DE in
-; STRSCR+1; out of range defers Overflow through FPERR (1 -> ERR 6), first error wins, as every
-; other factor refusal does. Everything crosses in RAM (hk_mkfloat's ABI).
+; Sources: the MK$ contract of docs/spec-basic-mksd.md; the DAC float layout as documented in the MSX2
+; Technical Handbook's Math-Pack section; the range and truncation rules are black-box CF-3300 oracle
+; readings. Our own code.
+; MKI$ packs main's DE, which `eval` leaves as the argument truncated to 16 bits: right for an INTEGER,
+; wrong at the edges for a float. The CF-3300 truncates toward zero (1.5 -> 1, -1.5 -> -1) and answers
+; Overflow outside -32768..32767 (MKI$(32768), MKI$(-32769); -32768.4 is -32768). So for a float this
+; recomputes the value from FAC's BCD digits (sign|exp-64, then two digits a byte, high nibble first)
+; and stores it over main's DE in STRSCR+1; out of range defers Overflow through FPERR (1 -> ERR 6),
+; first error wins. Everything crosses in RAM (hk_mkfloat's ABI).
 hk_mki:
                 ld      a,(FACTYP)
                 cp      2
@@ -450,31 +433,27 @@ fmg_ovf:
                 ret
 
 ; --- hkc_body: COPY's sector loop ---------
-; Entered by hk_copy's absolute `call`. The tnt_copy body (spec-diskcode-eviction.md §6.6az) less
-; its DISKOP_STATUS store.
-; Sources: our own FAT12 engine and our own COPY semantics (basic/PROVENANCE.md §COPY,
-; docs/spec-basic-copy.md §3); the refusals are black-box readings on the CF-3300, not decoded
-; code.
+; Entered by hk_copy's absolute `call` (spec-diskcode-eviction.md §6.6az).
+; Sources: our own FAT12 engine and our own COPY semantics (basic/PROVENANCE.md §COPY, docs/spec-basic-copy.md
+; §3); the refusals are black-box readings on the CF-3300, not decoded code.
 ;
 ;   in : COPY_SRC = the source 8.3 name, DISK_FCB_NAME = the destination
 ;   out: A = 0 source not found (ERR 53) / 1 copied / 2 mount, full or I-O
 ;        (load_error) / 3 refused (ERR 5)
 ;
-; The order is forced and each step says by what: mount; hand a wildcard source to hkc_resolve,
-; which runs this same path once per match; refuse a self-copy (measured, ERR 5); `fat_find` the
-; source first -- it records the entry location in FWR_DIRSEC/FWR_DIROFF, which the destination's
-; create must own afterwards -- and stash its first cluster and size, because the destination's
-; delete and create clobber FAT_FIRSTCLUS/FAT_FILESIZE through fat_find; delete an old
-; destination (the reference overwrites); create the new one and reset the write cursor exactly
-; as fat_io_create does; reopen the source; then per sector read, clamp to what is left, and
-; flush. The read iterator (FAT_CURCLUS/FAT_CLUSSEC) and the write cursor (FWR_*) are disjoint
-; cells; FAT_DBUF is the one shared buffer and that is the point (the neutral spelling: main's
-; buffer and ours are one address).
+; The order is forced: mount; hand a wildcard source to hkc_resolve, which runs this same path once per
+; match; refuse a self-copy (measured, ERR 5); `fat_find` the source first -- it records the entry location
+; in FWR_DIRSEC/FWR_DIROFF, which the destination's create must own afterwards -- and stash its first
+; cluster and size, because the destination's delete and create clobber FAT_FIRSTCLUS/FAT_FILESIZE through
+; fat_find; delete an old destination (the reference overwrites); create the new one and reset the write
+; cursor exactly as fat_io_create does; reopen the source; then per sector read, clamp to what is left, and
+; flush. The read iterator (FAT_CURCLUS/FAT_CLUSSEC) and the write cursor (FWR_*) are disjoint cells;
+; FAT_DBUF is the one shared buffer (main's buffer and ours are one address).
 hkc_body:
                 call    fat_mount
                 jp      c,hkc_io            ; A = 2
-                ; a '?' source is resolved by hkc_resolve: one match copies (`A1.*` / `A1.T?T`), no match is 53
-                ; (scratchpad/copywild_run6.out); two or more copy every match (scratchpad/copymulti_run1..4.out).
+                ; a '?' source goes to hkc_resolve: one match copies (`A1.*` / `A1.T?T`), no match is 53, two or more copy
+                ; every match
                 ld      hl,COPY_SRC
                 ld      b,11
 hkc_wild:       ld      a,(hl)
@@ -483,9 +462,8 @@ hkc_wild:       ld      a,(hl)
                 inc     hl
                 djnz    hkc_wild
 hkc_fill:
-                ; ...and every '?' in the destination takes the source's character at that position, for a plain
-                ; source too, as the CF-3300: `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT (copywild_run6.out
-                ; s_plainq).
+                ; ...and every '?' in the destination takes the source's character at that position, for a plain source too,
+                ; as the CF-3300: `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT.
                 ld      hl,COPY_SRC
                 ld      de,DISK_FCB_NAME
                 ld      b,11
@@ -516,8 +494,8 @@ hkc_differ:     ld      hl,COPY_SRC
                 ld      de,COPY_STAMP
                 call    copy4               ; (its ldir leaves B = 0)
                 ld      hl,FAT_FIRSTCLUS    ; first cluster + 32-bit size in one block copy
-                ld      de,COPY_CLUS        ; (both pairs are 2 + 4 contiguous --
-                ld      c,6                 ; guarded below), not three word copies
+                ld      de,COPY_CLUS        ; both pairs are 2 + 4 contiguous bytes
+                ld      c,6                 ; (guarded below)
                 ldir
     IF (FAT_FILESIZE - FAT_FIRSTCLUS - 2) or (COPY_LEFT - COPY_CLUS - 2)
                 db      HKC_BLOCK_COPY_NEEDS_CLUS_THEN_SIZE_CONTIGUOUS
@@ -567,9 +545,8 @@ hkc_fl:         call    fat_flush_data_sector   ; allocates/extends, writes FAT_
                 jr      hkc_loop
 hkc_fin:        call    fat_dir_update      ; true size + first cluster
                 jp      c,hkc_io
-                ; the CF-3300's COPY carries the source's time/date to the destination (disk_probe_savedate.py: a
-                ; source dated 0 copies as 0), where fat_dir_update just stamped 0821h. Patch the entry in the
-                ; buffer fat_dir_update wrote, and write it once more.
+                ; the CF-3300's COPY carries the source's time/date to the destination (a source dated 0 copies as 0), where
+                ; fat_dir_update just stamped 0821h. Patch the entry in the buffer fat_dir_update wrote, and write it once more.
                 ld      hl,(FWR_DIROFF)
                 ld      de,FAT_MBUF+22
                 add     hl,de
@@ -584,15 +561,14 @@ bsr_eof:                                    ; (also SEQREAD's end-of-file, bdos_
                 ld      a,1                 ; copied
                 ret
 
-; hkc_resolve -- copy every root entry the '?' source matches, as the CF-3300 does
-; (scratchpad/copymulti_run1..4.out). The reference walks the root directory in slot order and
-; copies each match through the ordinary one-file path; the walk is live, so a destination
-; appended after the cursor is visited again, and when its name also matches the source pattern
-; the per-position fill maps it onto itself: the self-copy refusal, `Illegal function call`, after
-; every real copy (`*.BAS` -> `Z.BAS`, `*.*` -> `N*.*`). A destination that lands in a freed slot
-; before the cursor is never revisited and the same statement ends without an error
-; (copymulti_run4.out sm_slot). Both fall out of this walk with no special case: it re-reads the
-; directory from the top after each copy and takes the first match at or after `next`.
+; hkc_resolve -- copy every root entry the '?' source matches, as the CF-3300 does. The reference walks the
+; root directory in slot order and copies each match through the ordinary one-file path; the walk is live,
+; so a destination appended after the cursor is visited again, and when its name also matches the source
+; pattern the per-position fill maps it onto itself: the self-copy refusal, `Illegal function call`, after
+; every real copy (`*.BAS` -> `Z.BAS`, `*.*` -> `N*.*`). A destination that lands in a freed slot before the
+; cursor is never revisited and the statement ends without an error. Both fall out of this walk with no
+; special case: it re-reads the directory from the top after each copy and takes the first match at or
+; after `next`.
 ; No new RAM: the two patterns, the cursor and the found flag live in a 24-byte frame on the
 ; stack for the length of the statement.
 ;   frame +0..10 the source pattern, +11..21 the destination pattern (as typed, restored before
@@ -672,7 +648,7 @@ hkm_hit:        ld      a,c                 ; SP = the frame again
                 add     hl,sp
                 ld      de,DISK_FCB_NAME
                 call    ldir_11             ; the destination pattern, afresh (HL = SP+11 taken before the call)
-                call    hkc_fill            ; ONE copy: A = 1 ok / 2 / 3 / 0
+                call    hkc_fill            ; one copy: A = 1 ok / 2 / 3 / 0
                 dec     a
                 jr      z,hkm_walk          ; copied: on from the next slot
                 inc     a

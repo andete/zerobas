@@ -148,6 +148,11 @@
         allocation-hint reset; there is no hint cell (allocation starts from the caller's last cluster), so
         the clause is gone from both. A drafter invented citation words under three kernel-filecmd headers
         whose header lines already carried them; removed, and the lfiles / lptverb pointers put back.
+      📝 sub/punum.asm 711 -> 670, disk/kernel-dskfmt.asm 763 -> 756, basic/catalias.asm 345 -> 287,
+        disk/kernel-date.asm 691 -> 664, sub/bload.asm 269 -> 208 (2026-12-08); every ROM byte-identical, guards
+        green. Evidence put back by hand in four files (the 380-vs-5 seek count, `d.lead`'s known divergence,
+        several "measured"). kernel-date's SDATE note says outright that the $5552 PC was measured on our own
+        ROM: without "on ours" it read as a reference PC, which the clean-room rule forbids recording.
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py

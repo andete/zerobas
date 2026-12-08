@@ -155,7 +155,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5474 | `k_5474` | BDOS $04 AUXOUT: exercised | disk/kernel-console.asm `k_5474` |
 | $553C | `gdate_handler` | BDOS $2A GDATE (by its label): exercised | disk/kernel-date.asm `gdate_handler` |
 | $5552 | `k_5552` | no BDOS function named | disk/kernel-date.asm `k_5552` |
-| $55DB | `k_55DB` | BDOS $2C GTIME: exercised | disk/kernel-date.asm `k_55DB` |
+| $55DB | `k_55DB` | no BDOS function named | disk/kernel-date.asm `k_55DB` |
 | $55E6 | `k_55E6` | BDOS $2D STIME: exercised | disk/kernel-date.asm `k_55E6` |
 | $55FF | `k_55FF` | BDOS $2E VERIFY: exercised | disk/kernel-date.asm `k_55FF` |
 | $5C11 | `k_5C11` | no BDOS function named | disk/kernel-chanrand.asm `k_5C11` |
@@ -169,7 +169,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm `fw_hl0` |
 
-64 pinned addresses; 36 name a BDOS function, 28 do not.
+64 pinned addresses; 35 name a BDOS function, 29 do not.
 
 ## Entry points — the main BIOS calls
 

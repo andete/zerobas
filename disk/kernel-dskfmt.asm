@@ -7,19 +7,17 @@
 
 ; ===== DSKFMT ($401C): the CF-3300's four formats =====
 ; dskfmt_body -- in A = the choice (1..4, CHOICE's menu), D = the drive (one drive here),
-; HL / BC = a work area and its size; out Cy = 0, A = B = 0 (the CF-3300's answer,
-; dskfmt_stock*.out); Cy = 1 with A = 12 (bad parameter), 14 (the work area is too small) or
-; a DSKIO code. Every track of every side gets a WD2793 Write Track (IBM System 34 double
-; density: 9 sectors of 512 B, data $40 -- the CF-3300's fill, measured, not the usual $E5),
-; built once in the work area with each ID field set per track; then the system area (boot
-; sector, both FATs, empty root) is zeroed in the work area and written by one DSKIO call.
-; Data in other holes (read by address): fmt_sec
-; ($4558), fmt_boot ($4EDE), fmt_tail ($5445). CLEAN-ROOM: the WD2793 data sheet's
-; Write Track bytes, the MSX2 TH DSKFMT contract, the measured BPBs; no reference
-; ROM byte, and the reference's own boot code is not copied.
+; HL / BC = a work area and its size; out Cy = 0, A = B = 0, or Cy = 1 with A = 12 (bad
+; parameter), 14 (work area too small) or a DSKIO code. Every track of every side gets a
+; WD2793 Write Track (IBM System 34 double density: 9 sectors of 512 B, data $40 as the
+; CF-3300 fills it, measured, not the usual $E5), built once in the work area with each ID
+; field set per track; then the system area (boot sector, both FATs, empty root) is zeroed
+; in the work area and written by one DSKIO call.
+; CLEAN-ROOM: the WD2793 data sheet's Write Track bytes, the MSX2 TH DSKFMT contract, the
+; measured BPBs; no reference ROM byte, and the reference's own boot code is not copied.
 FMT_BUF         equ     8                   ; work area: +0 the choice (0..3), +1..7 its row
 FMT_SYS         equ     14 * 512            ; the largest system area (1 + 2 x 3 + 7)
-FMT_NEED        equ     FMT_BUF + FMT_SYS   ; (more than the track image's 6782 B)
+FMT_NEED        equ     FMT_BUF + FMT_SYS   ; exceeds the track image's 6782 B
 dskfmt_body:
                 dec     a
                 cp      4
@@ -142,10 +140,9 @@ fs_fat:
                 ld      h, a                ; + the FAT's size: FAT 2
                 djnz    fs_fat
                 call    fmt_buf
-                ld      b, FMT_SYS / 512    ; 14 sectors on every choice, as the CF-3300: it zeroes
-                                            ; logical 0..13 (the largest system area) even where
-                                            ; data starts at 9 or 12 (scratchpad/fmtfill_ref.out,
-                                            ; all four choices, from MSX-DOS and from BASIC)
+                ld      b, FMT_SYS / 512    ; 14 sectors on every choice, as the CF-3300 zeroes logical 0..13
+                                            ; (the largest system area) even where data starts at 9 or 12
+                                            ; (measured, all four choices)
                 ld      c, (ix+5)           ; the media ID: DSKIO seats the sectors by it
                 xor     a
                 ld      d, a
@@ -220,8 +217,7 @@ fr_put:
                 jr      nz, fmt_rle
                 ret
 ; each choice's BPB fields, in fmt_off's order: sectors / cluster, root entries,
-; total sectors, the media ID, sectors / FAT, sides (the CF-3300's, measured:
-; dskfmt_stock1.out, dskfmt_stock_c2..c4.out)
+; total sectors, the media ID, sectors / FAT, sides (the CF-3300's, measured)
 fmt_geo:
                 db      1, 64, $68, $01, $FC, 2, 1
                 db      2, 112, $D0, $02, $FD, 2, 2
@@ -231,13 +227,12 @@ fmt_geo:
 ; $FC), gap 1 -- the WD2793 data sheet's Write Track bytes
 fmt_head:
                 db      80, $4E, 12, $00, 3, $F6, 1, $FC, 50, $4E
-; hk_format_gate -- H_FORM's row (hook_tab). H_FORM is CALL FORMAT under zerobas BASIC, and also
-; the BIOS's FORMAT ($0147: `call H_FORM` on C-BIOS and on a foreign MSX1 BIOS). Under zerobas
-; BASIC (its marker, ZB_HOST): hk_format, keys through main. Any other host -- a foreign BASIC,
-; or no BASIC at all -- gets the dialogue with keys through our own CHGET body and the work
-; area from $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same
-; dialogue and wrote its track buffer at $8000-$98FF, returning A = 0, Cy = 0. Page 2 is RAM on
-; every host that runs a program; the TPA from $0100 is the caller there.
+; hk_format_gate -- H_FORM's row (hook_tab). H_FORM is CALL FORMAT under zerobas BASIC and the
+; BIOS's FORMAT ($0147). Under zerobas BASIC (its marker, ZB_HOST): hk_format, keys through main.
+; Any other host gets the dialogue with keys through our own CHGET body and the work area from
+; $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same dialogue
+; and wrote its track buffer at $8000-$98FF, returning A = 0, Cy = 0. Page 2 is RAM on every
+; host that runs a program.
 ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
 hk_format_gate:
                 call    zb_host_cmp
@@ -252,10 +247,10 @@ fmt_wk:
                 ld      hl,innoe_body
                 ld      bc,$1E00
 ; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
-; The CF-3300's keys and their order: a drive key (echoed), a choice 1..4 (echoed;
-; other keys ignored -- unmeasured), any key to start (not echoed). Its wording
-; may differ: "and strike a key when ready" is the ROM's own swap
-; prompt, where the CF-3300 says "Strike a key when ready". Out: Cy / A as DSKFMT.
+; Keys as the CF-3300: a drive key (echoed), a choice 1..4 (echoed; other keys ignored --
+; unmeasured), any key to start (not echoed). The wording differs: "and strike a key when
+; ready" is the ROM's own swap prompt, the CF-3300 says "Strike a key when ready".
+; Out: Cy / A as DSKFMT.
 fmt_dlg:
                 ld      (FDC_DEST),hl       ; (free until DSKFMT runs)
                 push    de
@@ -301,12 +296,11 @@ fmt_t_drive:    db      "Drive name? (A,B) ",0
 fmt_t_q:        db      "? ",0
 fmt_t_done:     db      "Format complete",13,10,0
 ; cr_chkdir -- FCLOSE writes a file's entry only if the entry at the FCB's root index (+25)
-; still carries the FCB's name. On the CF-3300, FCLOSE of an FCB never opened answers $FF and
-; writes nothing unless the entry at index 0 -- a fresh FCB's +25 -- has that name; then 0, and
+; still carries the FCB's name. On the CF-3300, FCLOSE of a never-opened FCB answers $FF and
+; writes nothing unless the entry at index 0 (a fresh FCB's +25) has that name; then 0, and
 ; the FCB's fields go there. Writing entry +25 whatever its name would zero another file's
-; cluster and size when closing a never-opened SECOND.DAT, or NOSUCH.XYZ after a failed FOPEN
-; (scratchpad/bdosunop_run3.out). in DE = the FCB; out CF = no such entry (or an I/O
-; error) -- close_read's $FF -- else cr_dir's.
+; cluster and size. in DE = the FCB; out CF = no such entry (or an I/O error), close_read's
+; $FF; else cr_dir's.
 cr_chkdir:
                 push    de
                 ld      hl, 25
@@ -339,12 +333,11 @@ ccd_out:
                 db      WR_RESET_NEEDS_WRCLUS_TO_WRBYTES_CONTIGUOUS
     ENDIF
 ; --- BUFIN's control keys under MSX-DOS, as the CF-3300 ------------------
-; Measured, one key between `AB` and `CD` (scratchpad/AE_bufinctl_keys.out: the screen;
-; AE_bufinctl_buf.out / _buf2.out: the buffer and the printer): Ctrl-C echoes ^C and the program is
-; abandoned (a warm boot here: see cc_break); Ctrl-P / Ctrl-N set / clear the
-; printer echo ($F23B 1 / 0, AE_prnflag.out) and are not stored; Ctrl-U and ESC erase the line;
-; Ctrl-R is dropped; Ctrl-X is dropped with the key after it (`ABD`; ^X^X CD -> `ABCD`); Ctrl-E,
-; Ctrl-S (and the rest) are stored and echo as ^E.
+; Measured on the CF-3300, one key between `AB` and `CD`: Ctrl-C echoes ^C and the program is
+; abandoned (a warm boot here: see cc_break); Ctrl-P / Ctrl-N set / clear the printer echo
+; ($F23B 1 / 0) and are not stored; Ctrl-U and ESC erase the line; Ctrl-R is dropped; Ctrl-X
+; is dropped with the key after it (`ABD`; ^X^X CD -> `ABCD`); Ctrl-E, Ctrl-S (and the rest)
+; are stored and echo as ^E.
 ; CLEAN-ROOM: the published BUFIN contract (map.grauw.nl, MSX2 TH §BDOS: DE = the buffer, +0 max,
 ; +1 count) and black-box readings -- typed keys in; the buffer, the screen and the printer out,
 ; plus the work-area cell $F23B. No stock routine read or decoded.
@@ -357,10 +350,9 @@ cinl_ctl:
                 or      a
                 ld      a, c
                 jr      nz, cc_dos
-                ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys as under MSX-DOS
-                ; (scratchpad/f37dbufin_probe.py, AE_f37dbufin2.out); ^C leaves the program to
-                ; BASIC's prompt there (`Ok`, no `^C` echo) through READYR, the main ROM's published
-                ; warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
+                ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
+                ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
+                ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
                 cp      $03
                 jp      z, cc_basic
 cc_dos:
@@ -393,10 +385,10 @@ cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every s
                 ld      hl, cinl_bs
                 call    fmt_pr
                 jr      cc_erase
-; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its result to the
-; write, as the CF-3300 reads back every sector it writes under VERIFY ON (scratchpad/AE_verify1.out: 9 READs
-; to 9 WRITEs; the count is what the gate scores, not the order). The data lands in this ROM's own page, so
-; the stores are dropped. Not measured: the CF-3300's answer when the read-back fails (here: that read's error).
+; dskio_verify -- with VERIFY on (VERIFY_F), read the sector just written back and hand its
+; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
+; matters, not the order). The data lands in this ROM's own page, so the stores are dropped.
+; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
 ; CLEAN-ROOM: the published VERIFY function, the FDC's command register watched; no stock routine read.
 ; in: HL = the buffer + 512 (fdc_write_phys's). out: Cy / A = the read's result; HL kept.
 dskio_verify:
@@ -417,11 +409,11 @@ dskio_verify:
                 ret
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:
-                ; No seek when the head is already on track D: with verify, each seek's ID read lets
-                ; the wanted sector pass (about a rotation lost per sector).
-                ; a 32 KB COPY issued 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its
-                ; 21.8 (scratchpad/AE_copyslow_fdc32.out). A stale Track register costs one failed attempt,
-                ; which restores and seeks again (fdc_again). CLEAN-ROOM: WD2793 datasheet; own code.
+                ; No seek when the head is already on track D: with verify, each seek's ID read
+                ; lets the wanted sector pass (about a rotation lost per sector): a 32 KB COPY issued
+                ; 380 seeks for 380 sector commands, the CF-3300 5, and took 86.5 s to its 21.8. A stale Track
+                ; register costs one failed attempt, which restores and seeks again (fdc_again).
+                ; CLEAN-ROOM: WD2793 datasheet; own code.
                 ld      a, (FDC_TRACK)
                 cp      d
                 ret     z               ; on track: nothing to do
@@ -431,9 +423,9 @@ fdc_seek:
                 jp      fdc_cmd         ; fdc_restore's store
 
 ; --- the subslots are the host's, not "RAM 0, disk ROM 1" ---------------------
-; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3 (3-1 is the music
-; ROM). The page-1 switches hard-coded MSX1's layout; these patch the installed RAM copies with the host's bits
-; (scratchpad/AE_msx2host_boottrace.out, AE_msx2host_ptrace.out: MSX-DOS restarted / never reached our BDOS).
+; On C-BIOS MSX2 the RAM is subslot 2 (3-0 is the sub ROM); on MSX2+ the disk ROM sits in 3-3
+; (3-1 is the music ROM). These patch the installed RAM copies of the page-1 switches with the
+; host's bits.
 ; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register ($FFFF, read inverted) and slot byte F000SSPP.
 
 ; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
@@ -441,9 +433,10 @@ zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
                 jp      hl_cmp_de           ; or a / sbc hl,de / ret
-; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it neither
-; moves the logical column nor expands TAB (BDOSXL R2a / H / R2l: `XYZ` leaves it 0, from 2 it stays 2,
-; a TAB at 36 stays 36). (disk/runtime.asm's conout_body jumps here.) Entry as conout_not_dispatch: caller's HL then AF on the stack.
+; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it
+; neither moves the logical column nor expands TAB (`XYZ` leaves it 0, from 2 it stays 2, a TAB
+; at 36 stays 36). Reached from disk/runtime.asm's conout_body. Entry as conout_not_dispatch:
+; caller's HL then AF on the stack.
 conout_dirio_out:
                 pop     hl
                 ld      a, ($F237)
@@ -475,9 +468,9 @@ swr_have:
 sh_set:
                 ld      (BDOS_WRBUFLEN), hl
                 ret
-; a0_getb -- hk_agetb's byte: channel #0's next byte, from FCB #0 + block #0 through
-; the INPUT channel's reader (din_peek / din_take). C = the byte, B kept (the measured ABI: BC crosses
-; intact); CF = the end (nothing left, a Ctrl-Z, a failed read -- its code pending). Clobbers A, DE, HL, IX.
+; a0_getb -- hk_agetb's byte: channel #0's next byte, from FCB #0 + block #0 through the INPUT
+; channel's reader (din_peek / din_take). C = the byte, B kept (BC crosses intact); CF = the end
+; (nothing left, a Ctrl-Z, a failed read -- its code pending). Clobbers A, DE, HL, IX.
 a0_getb:
                 push    bc
                 call    a0_ix               ; IX = FCB #0
@@ -488,18 +481,18 @@ a0_getb:
                 ret
 ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
 ; first (DK_FCB_DRV -> dsel_bdos: the swap prompt, which invalidates the image). Then, when
-; IMG_ST bit 0 says the image is loaded and valid (the current drive's: every change of
-; DSK_CURDRV after INIT is a swap prompt that flushes and clears it first; drive B's too) and
-; the last sector command is under 2 s old (dsk_aged, DSKCHG's own rule), no read: the
-; geometry cells come from the current drive's DPB (dpb_geo) and Cy = 0. The CF-3300's mount
-; within the window reads nothing; past it, the media sector, then the whole image
-; (scratchpad/AE_m2_dirty.out). Otherwise the image is invalidated (IMG_ST bit 0 := 0) and
-; Cy = 1: fat_mount's full mount, which sets bit 0 again only when it succeeds. A skipped
-; mount issues no sector command, so DSK_STAMP -- and the window -- does not move.
+; IMG_ST bit 0 says the image is loaded and valid (every change of DSK_CURDRV after INIT is a
+; swap prompt that flushes and clears it first; drive B's too) and the last sector command is
+; under 2 s old (dsk_aged, DSKCHG's own rule), no read: the geometry cells come from the
+; current drive's DPB (dpb_geo) and Cy = 0. The CF-3300's mount within the window reads
+; nothing; past it, the media sector, then the whole image. Otherwise the image is invalidated
+; (IMG_ST bit 0 := 0) and Cy = 1: fat_mount's full mount, which sets bit 0 again only when it
+; succeeds. A skipped mount issues no sector command, so DSK_STAMP -- and the window -- does
+; not move.
 ; The invalidation clears bit 0 only: a dirty image (bit 7) survives into the full mount, which
 ; reads the media sector and the geometry and then keeps the image (img_load). The CF-3300's
 ; DSKF 10 s after PRINT# read the media sector only, and its CLOSE then wrote the image it had
-; kept (scratchpad/AE_m2_dirty.out); a reload over the dirty image would lose the allocations.
+; kept; a reload over the dirty image would lose the allocations.
 ;   out  Cy = 0 kept (cells refilled; A trashed), Cy = 1 mount in full. Trashes AF, BC, DE, HL.
 mnt_keep:
                 ld      a, (DK_FCB_DRV)     ; the drive this operation named
@@ -515,9 +508,10 @@ mk_full:
                 scf                         ; sector and keeps it); img_load skips its read then
                 ret
 ; dpb_geo -- the 7 geometry cells from the current drive's DPB (dpb_fill's encoding, which a full
-; mount wrote from the same cells): SPC = +6 + 1, FATSTART +8, NUMFATS +10, FIRSTDATA +12, TOTCLUS = +14 + 1,
-; SECPERFAT +16 (a byte: img_load refuses more than 3), FIRSTROOT +17. The cells are per-call and
-; INIT's stack runs above them, so they are refilled, not trusted. Out: Cy = 0. Trashes AF, BC, DE, HL.
+; mount wrote from the same cells): SPC = +6 + 1, FATSTART +8, NUMFATS +10, FIRSTDATA +12,
+; TOTCLUS = +14 + 1, SECPERFAT +16 (a byte: img_load refuses more than 3), FIRSTROOT +17. The
+; cells are per-call and INIT's stack runs above them, so they are refilled, not trusted.
+; Out: Cy = 0. Trashes AF, BC, DE, HL.
 dpb_geo:
                 call    dpb_ptr             ; HL = DPB +0 (DSK_CURDRV's: A's or B's)
                 ld      de, 6
@@ -560,8 +554,7 @@ ldi2:
 ; each FAT copy k < NUMFATS, its SECPERFAT sectors written from the image to FATSTART +
 ; k * SECPERFAT, then read back -- read only, nothing compared or kept: the FDC's CRC / RNF is
 ; the check -- then bit 7 cleared. The CF-3300 issues `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`
-; after the directory sector (scratchpad/AE_m1_fatwb.out, AE_m2_dirty.out). Clean: nothing at
-; all, A / F only.
+; after the directory sector. Clean: nothing at all, A / F only.
 ; The read-back lands in SECTOR_BUF (read_sector_nh: no PUT-cache check), not FAT_MBUF: at every
 ; call site FAT_MBUF may still be live -- the directory sector close_read / hkc_fin patch again
 ; after fat_dir_update, a PUT's held data sector (RND_HSEC, written at CLOSE or the next read),
@@ -727,10 +720,10 @@ wrseq_flush:
                 ld      (DBUF_DIRTY), hl
                 jp      dbt_clr
 ; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
-; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is FAT_MBUF ($EB95):
-; the directory and mount sectors, the CF-3300's own directory buffer. On an emptied drive the
-; CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past the last cylinder, code 2 too --
-; BDOSXE) and RDSEQ (into $ED95) take the Ignore (scratchpad/AE_edr_scen2.out). A = $FF ("ignored") either way.
+; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is
+; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an
+; emptied drive the CF-3300 re-asks SFIRST / FOPEN for ever, while RDABS (into the DTA; also past
+; the last cylinder, code 2 too) and RDSEQ (into $ED95) take the Ignore. A = $FF ("ignored") either way.
 bdd_nr:
                 ld      a, c
                 cp      2
