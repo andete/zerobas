@@ -9,14 +9,13 @@
 ; (spec-diskcode-eviction.md) A RANDOM channel's row is the FCB row of the output channels: name
 ; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp),
 ; DOUT_BLK. hk_frnd fills it and hk_dget's engine keeps it through IX.
-; The record lives at the channel's block +9 (FCH_HDRSZ), as on the CF-3300, where FIELD points each
-; variable's descriptor at block+9+offset (scratchpad/fieldram_run.out); nothing copies it on a channel
-; switch. The engine reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is
-; the sector it overlays, and FAT_DBUF is no channel's record.
-; The reference's contract at $FE80 (scratchpad/dget_run*.out, CF-3300): main has done the "File not OPEN"
-; check and nothing else; the record number is parsed here (record 0 -> 5, past EOF / -1 -> 55 are raised
-; by the disk side). Ours crosses with A / C / FN_RESUME rather than its HL = PTRFIL and a stacked text
-; pointer: own-design ABI, the reference's split.
+; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points
+; each variable's descriptor at block+9+offset, and nothing copies it on a channel switch. The engine
+; reads and writes it through the row's cached block address (rnd_rec); FAT_MBUF is the sector it
+; overlays, and FAT_DBUF is no channel's record.
+; The reference's contract at $FE80 (measured on the CF-3300): main has done the "File not OPEN"
+; check and nothing else; the record number is parsed here (record 0 -> 5; past EOF / -1 -> 55 are
+; raised by the disk side). Ours crosses with A / C / FN_RESUME: own-design ABI.
 
 ; hfr_copy -- the FCB's +16..19 := FAT_FILESIZE, the whole 32-bit size. hk_finp calls it, then reads
 ; one ahead before hfm_ok.
@@ -28,8 +27,7 @@ hfr_copy:
                 ex      de, hl              ; DE = the FCB's size, +16
                 ld      hl, FAT_FILESIZE
                 jp      copy4
-; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp's
-; hfa_found.
+; set_first -- the row's DOUT_FIRST := FAT_FIRSTCLUS (HL = it on return). Shared by hk_frnd and hk_fapp.
 set_first:
                 ld      hl, (FAT_FIRSTCLUS)
 set_hl_first:                               ; (dk_clus: HL = FWR_FIRST)
@@ -77,15 +75,15 @@ hdg_cmp:
                 ld      (FN_RESUME), hl
                 call    rnd_parse           ; GP_RECNO = the record, the CF-3300's rule
                 jp      hdg_have
-; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive. At A> the CF-3300 asks
-; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (scratchpad/drvb_probe.py). The DOS
+; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
+; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
 ; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
 ; $82 B:); DK_FCB_DRV (mnt_keep's input to dsel_bdos) is otherwise written only by BASIC's parser. Each
 ; BDOS FCB body calls one of these at its head, before anything can mount: FOPEN, FCLOSE, FMAKE, FDEL,
 ; FREN, FSIZE, SFIRST, RDSEQ / WRSEQ, RDRND / WRRND, RDBLK / WRBLK, WRZER and SNEXT (its DE is the search
 ; FCB the DOS kernel kept from SFIRST, so an FCB call on the other drive in between does not move the
-; search; the CF-3300 asks for the search's drive again, scratchpad/AE_xd_snext_scr.out). Not SETRND (no
-; disk access). A drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
+; search; the CF-3300 asks for the search's drive again, measured). Not SETRND (no disk access). A
+; drive past B: is stored as it is and dsel_bdos's DOS arm leaves the selection alone.
 ; With the BIOS in page 0 (BASIC; a $F37D call) nothing is written: DK_FCB_DRV stays BASIC's.
 ; GETALLOC (no FCB) takes its drive from E (getalloc_body).
 ;   in  DE = the FCB. out (fcb_ix) IX = DE. Clobbers AF only.
@@ -112,12 +110,12 @@ dsel_keep:
                 jp      dbf_out             ; pop bc / de / hl, ret
 ; --- ig_dpb: init_gate's DPBLIST tail -------------------------------------------
 ; ig_dpb -- DPBLIST ($F355) := the drive-A DPB: $F195 as the CF-3300 at N = 0; one byte lower only at N = 473,
-; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (scratchpad/AE_claim_dpb.out);
-; ours stays put and $F355 says where it is.
+; where $F1A7 (its last byte) is the claim's. The CF-3300 moves its DPB by N (measured); ours stays put
+; and $F355 says where it is.
 ;   in: HL = GETWRK_AREA - N.   out: HL kept; A, DE clobbered
 ; A claim past NMAX declines as SHIFT held does (init_gate's ig_out), as the CF-3300 ends up at 474: at its
-; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (scratchpad/AE_claim473_guard1.out).
-; Its HIMEM = SLTWRK = $F1BF - N at 25 s (AE_claim473_1.out) is a transient on the way there, not the end state.
+; BASIC prompt HIMEM is the cartridge's $F380 - N, SLTWRK empty, no drive (measured). Its
+; HIMEM = SLTWRK = $F1BF - N at 25 s is a transient on the way there, not the end state.
 ; CLEAN-ROOM: HIMEM, SLTWRK, $F355, DRVINF -- published cells read as RAM on the CF-3300; own code.
 ig_dpb:
                 push    hl
@@ -152,22 +150,18 @@ kr_clip:
                 ret     nc
                 ld      b, a
                 ret
-; rh_flush -- D-PUTCACHE: write the sector a PUT left in FAT_MBUF (RND_HSEC) and
-; forget it. CF / A as fatprim_write_sector's (the tag is cleared either way: a
-; failed write is reported once, not retried at every read after). Keeps BC, DE.
+; rh_flush -- write the sector a PUT left in FAT_MBUF (RND_HSEC) and forget it. CF / A as
+; fatprim_write_sector's (the tag is cleared either way: a failed write is reported once, not
+; retried at every read after). Keeps BC, DE.
 rh_flush:
                 ld      hl, (RND_HSEC)
                 ld      a, h
                 or      l
                 ret     z                   ; nothing held (CF = 0)
-                ei                          ; the write's rotational wait with the ISR
-                                            ; running, as the PUT that left it had: this
-                                            ; runs inside whatever hook reads next, and a
-                                            ; hook arrives through CALSLT masked -- a
-                                            ; 352 ms masked gap in L5_stock (D-GCDI's
-                                            ; rule; D-LOADDI / D-HOOKDI's reasoning).
-                                            ; Only with a sector held: BDOS / DOS paths
-                                            ; never hold one, and return above.
+                ei                          ; the write's rotational wait runs with the ISR, as the PUT
+                                            ; that left it did: this runs inside whatever hook reads
+                                            ; next, and a hook arrives masked. Only with a sector held:
+                                            ; BDOS / DOS paths never hold one, and return above.
                 push    bc
                 push    de
                 ex      de, hl              ; DE = the held sector
@@ -177,7 +171,7 @@ rh_flush:
                 pop     de
                 pop     bc
                 ret
-; dbuf_drop -- D-WPFILE (a) S4: forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
+; dbuf_drop -- forget the held sector unwritten (BASENT's trampoline overwrites FAT_DBUF; the
 ; unclosed file's last sector is lost there, as ruled). HL kept.
 dbuf_drop:
                 push    hl
@@ -185,26 +179,25 @@ dbuf_drop:
                 ld      (DBUF_DIRTY), hl
                 pop     hl
                 ret
-; swr_pos -- 🔨 D-COPYSLOW 2.4b-2 S3 (2026-11-30): SEQWRITE positions itself from ITS FCB on
-; every call, as WRBLK does (bdos_seqwrite_body, disk/kernel.asm, ran wrblk_fcbstate just
-; before: FAT_FIRSTCLUS / FAT_FILESIZE from +26 / +16..19). WRFIRST := +26, WRBYTES := the
-; size, WRBLK_CURSEC := n, the sector the record goes to (wrseq_wr_writeback's +30 is n's
-; cluster index, through wfk_cache), and wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC
-; = n's cluster and sector in it, or the chain's last cluster and SPC ("exhausted": the
-; flush extends) when n starts a cluster the chain does not have yet.
-; 🔨 D-COPYSLOW 2.4b-2 S4 (2026-11-30): n = R >> 2, R = the FCB's record EX * 128 + CR --
-; the CF-3300 writes AT THE RECORD, not at the size: FOPEN on a 4-record A.DAT, two
-; SEQWRITEs, FCLOSE left "abCD", 512 B (scratchpad/AE_s4wrmode.out, W1). It was
-; size >> 9; for a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128).
+; swr_pos -- SEQWRITE positions itself from ITS FCB on every call, as WRBLK does
+; (bdos_seqwrite_body ran wrblk_fcbstate just before: FAT_FIRSTCLUS / FAT_FILESIZE from
+; +26 / +16..19). WRFIRST := +26, WRBYTES := the size, WRBLK_CURSEC := n, the sector the
+; record goes to (wrseq_wr_writeback's +30 is n's cluster index, through wfk_cache), and
+; wrblk_seek walks to n: FAT_CURCLUS / FAT_CLUSSEC = n's cluster and sector in it, or the
+; chain's last cluster and SPC ("exhausted": the flush extends) when n starts a cluster the
+; chain does not have yet.
+; n = R >> 2, R = the FCB's record EX * 128 + CR: the CF-3300 writes AT THE RECORD, not at
+; the size (measured: FOPEN on a 4-record A.DAT, two SEQWRITEs, FCLOSE left "abCD", 512 B).
+; For a file written only by SEQWRITE from FMAKE the two agree (CR = size / 128).
 ; Size 0 after FMAKE: n = 0, +28 / +30 = 0 / 0 (fcb_clear_tail), so the walk takes 0 steps
 ; from +26 = 0, and the body's WRCLUS = 0 test allocates (bsw_first). A record past the
 ; chain's end + 1 cluster (CR set beyond the size by hand) is not handled -- not measured
-; on the CF-3300 (D-COPYSLOW). In: IX = the FCB. Clobbers all but IX.
+; on the CF-3300. In: IX = the FCB. Clobbers all but IX.
 swr_pos:
-                call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS (💰 FB-ROOM (2026-12-03), 3 B)
+                call    wrblk_set_wrfirst   ; BDOS_WRFIRST := FAT_FIRSTCLUS
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes          ; BDOS_WRBYTES := FCB +16..19
-                call    swr_r               ; HL = R (or the end: swr_r, disk/kernel.asm)
+                call    swr_r               ; HL = R (or the end)
                 call    hl_shr1
                 call    hl_shr1             ; HL = n = R >> 2
                 ld      b, h
@@ -213,10 +206,9 @@ swr_pos:
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
-; (IY $87) with A $F1, BC 0, DE $8780, HL $8680 (scratchpad/roboirq_run9.out). There it returns with no
-; effect our own calls could see: registers out the same for every input, no byte of the caller's buffers
-; changed (scratchpad/k5c11_run2.out, k5c11_run3.out). A bare `ret`, as the other bodiless canonical
-; entries (k_4919 ..). Must stay at $5C11.
+; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
+; could see: registers out the same for every input, no byte of the caller's buffers changed
+; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
 k_5C11:         ret
 hdg_next:
                 ; No record number means the next one, LOC + 1: the CF-3300's disk FCB already holds it
@@ -313,7 +305,7 @@ frnd_calc:
 
 ; ===== the DOS date, kept as the CF-3300 keeps it ====
 ; DATE_DAYS ($F33B) is a day count since 1980-01-01 (a Tuesday): 1461 from boot
-; (1984-01-01). Measured on the CF-3300 (oracle: scratchpad/sdatebad.out): SDATE stores
+; (1984-01-01). Measured on the CF-3300 (black-box oracle): SDATE stores
 ; 1980-01-01 .. 2099-12-31 with real month lengths and leap years (A = 0) and
 ; rejects anything else with A = $FF, leaving the count alone; GDATE returns it
 ; with the day of week; every file stamp is it. Over 1980..2099 every fourth year

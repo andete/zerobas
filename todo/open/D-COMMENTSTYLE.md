@@ -166,6 +166,11 @@
         basic/play.asm 223 -> 172, sub/fp_sin.asm 345 -> 320 (2026-12-08); every ROM byte-identical, guards
         green, no generated doc moved. Put back: PLAY's measured jiffy block points behind "not a bare halt".
         Corrected: rl_scrolled's comment said rl_botfix writes 1 to [bottom-1]; it writes $AF.
+      📝 sub/fp_log.asm 274 -> 242, disk/pageenv.asm 321 -> 292, disk/kernel-chanrand.asm 497 -> 488,
+        basic/bload-body.inc 232 -> 200, basic/casmatch-body.inc 334 -> 299 (2026-12-08); every ROM
+        byte-identical, guards green, no generated doc moved. Put back: casmatch's four "the reference"
+        words, bload's CF-3300 wildcard measurement, pageenv's "measured", fp_log's leaf-call note and its
+        own "clean-room" wording (the drafter had replaced it with an attestation sentence it made up).
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
