@@ -123,6 +123,11 @@
         dropped evidence pointers put back (deffn 2, cload 1). cload got a light pass only; a second one
         can wait. Next by comment-only lines: basic/fat.asm, sub/deffn.asm, disk/kernel-errtext.asm,
         sub/fp_exp.asm, disk/kernel-basent.asm.
+      📝 basic/fat.asm 411 -> 162, sub/deffn.asm 703 -> 649, disk/kernel-errtext.asm 938 -> 900, sub/fp_exp.asm
+        453 -> 329, disk/kernel-basent.asm 685 -> 662 (2026-12-08); every ROM byte-identical, guards and deadcode
+        green; disk-tree headers unchanged. basic/fat.asm lost its history of the deleted shim layer; its
+        header now names disk/kernel-hooks.asm as the file that includes the FAT bodies. Evidence put back:
+        fp_exp's EXP(145.062)/EXP(145.063) threshold, fat.asm's "as both references".
       📝 The kernel pass (2026-12-07, six Sonnet agents in parallel, one or two files each, reviewed here) found two
         kinds of comment text that tools read and a pass must keep: a cell's width on its `equ` line (`(1 B)`,
         read by `make ram-map-check`) and a citation word under each `; --- name ---` header (tools/audit_citations.py
