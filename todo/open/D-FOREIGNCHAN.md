@@ -86,6 +86,14 @@
         front once NULO does it ~15 = ~57 B. **Net ~+60 B.** Room after the 16 B carve: 262 B in pads, the three
         largest 24 + 23 + 20 = 67 B (before $436C, $7F7C, $4C29), so it fits only split over three regions and leaves
         nothing for MKx$/CVx. Held for Joost's call on the price (this item's rule above).
+      🧭 **JOOST 2026-12-08:** "does it make sense to first remove the bits that have to go, then look for more space,
+        and then move in the new code" -- yes: remove (build only), measure where the room opened, carve there if
+        short, then add; one slice, one gate, since our ASCII LOAD needs the arms until main drives the MS chain.
+      📏 **STEP 1 MEASURED (2026-12-08, build only, reverted):** hk_aopen, hk_agetb, a0_getb and their two selector
+        tests out: `make diskmap` 262 -> 319 B in pads (+57, the estimate), two new runs: 35 B before $5FE5
+        (kernel-basent.asm) and 30 B before $75A5 (kernel-errtext.asm). Runs >= 16 B now 35 + 30 + 24 + 23 + 20 =
+        132 B against ~115 B of new code (part of it hk_aopen's mount / find / din_open calls again, inside NULO).
+        So step 2 (more room) is likely not needed; MKx$/CVx would then have the small pads only.
       🧭 **JOOST 2026-12-03: "as some of the file channel code is also used for the likes of CRT and GRP, quite a bit of it
         belongs in basic rom?"** -- MS-BASIC's shape: the channel layer (file numbers and blocks, PRINT # formatting,
         INPUT # parsing, CLOSE) is the BASIC ROM's, generic over CRT: / GRP: / LPT: / CAS:; a disk ROM supplies the DISK
