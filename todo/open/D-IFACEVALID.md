@@ -58,6 +58,18 @@
            nothing opened, and H.RUNC fires again (a reset: the date prompt comes back). Likely the handler CALBASes a
            BASIC location zerobas does not have. Next: log OUR BIOS's CALSLT / CALBAS entries during the statement
            (IX = the target in zerobas's own main ROM; no disk-ROM byte or PC).
+           📏 **MEASURED (2026-12-09, [`AE_zbnms_nulo.out`](../../scratchpad/AE_zbnms_nulo.out)):** not a BASIC location.
+           The NMS 1200's NULO tests two things BASIC hands it. (1) The flags: the reference enters NULO with
+           AF = $009B every time, zerobas with $0048; with ours the handler returns at once and main's frame then
+           returns into RAM (the reset). With F = $9B it takes the call. (2) Stack slot 1, the word under the
+           hook's return address: with F fixed it raises Bad file number (CALBAS $406F, E = 52, no call into main
+           before it); with OUR slot 1 set to 0 it gets further (Syntax error). On the reference slot 2 is the
+           text and slot 1 equals none of 0000 / 0001 / 0002 / 0080 / 0100 / 0102 / 0280 / the text / the block:
+           likely a BASIC ROM return word. Registers, MAXFIL / FILTAB / PTRFIL / FILNAM, $F300-$F37F (but RAMAD0-3,
+           a machine difference, and $F30E, both tried) are the reference's.
+           ❓ **For Joost:** measuring slot 1 is outside the 2026-12-09 exception (BSAVE / BLOAD's PARD words
+           only). May it be recorded once, as those were (likely one word per verb: OPEN, SAVE, LOAD...), so main
+           can push it as MS-BASIC does?
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

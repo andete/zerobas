@@ -1,0 +1,29 @@
+# D-IFACEVALID check 4: why a file statement fails on zerobas + the NMS 1200 (ZB_NMS_1200), 10 PRINT 1 || SAVE"T.BAS".
+# scratchpad/xchanload.py --tcl sets registers / OUR RAM / OUR stack at the H.NULO cell ($FE5D) before the NMS 1200's
+# handler runs; scratchpad/zbnms_trace.py logs OUR BIOS's CALSLT / CALBAS / CALLF entries (IY = 8B, main's own sub-ROM calls, dropped).
+# The reference enters NULO with AF = 009B in every trace (scratchpad/AE_chanall_ref.out); zerobas with AF = 0048.
+baseline   (no change):              NULO returns at once, SP unchanged, nothing opened; main's frame then returns into RAM: reset (H.RUNC, the date prompt)
+E1: Bad file number
+E2: Bad file number
+E3: reset (the date prompt), as the baseline
+E4: Bad file number
+E5: Bad file number
+E6: Bad file number
+E7: Bad file number
+E8: Bad file number
+E9: Syntax error
+E10: Bad file number
+# E1 F = 9B, D = 0; E2 F = 9B; E3 D = 0 (reset, as the baseline); E4 F = 9B + block +3 / +4 := 0; E5 E4 + BC = F871;
+# E6 F = 9B + BC = F871; E7 F = 9B + (F30E) := 01 (the reference's); E8 F = 9B + RAMAD0..3 := 03 (the reference's);
+# E9 F = 9B + OUR stack slot 1 := 0000; E10 F = 9B + OUR slot 2 := 0000.
+# With F = 9B the handler goes straight to CALBAS $406F with E = 52, no call into main before it:
+0030                 t= 21.551 af=FFAB bc=6CD5 de=EF05 hl=F55F ix=7323 iy=01B4
+0030                 t= 21.552 af=009B bc=F427 de=0080 hl=DC67 ix=6D79 iy=0155
+0159                 t= 21.554 af=F492 bc=021E de=0034 hl=F345 ix=406F iy=0400
+001C                 t= 21.554 af=F492 bc=021E de=0034 hl=F345 ix=406F iy=0000
+# The reference's NULO frame by index only (xchanload --wordof 0000,0080,0001,0002,F427,F430,DC67,DD70,0100,0102,0280):
+
+== REF_VG_8020_NMS_1200  10 PRINT 1 || SAVE"T.BAS": 8 hook entries W0000<s6 WF427<s2 
+== REF_VG_8020_NMS_1200  OPEN"O.TXT"FOR OUTPUT AS 1:CLOSE: 6 hook entries W0000<s5 WF430<s2 
+# Slot 2 is the text (as disk/docs/disk-basic-hooks.md); slot 1 equals none of the candidates. Not measured further:
+# it is likely a BASIC ROM return word, outside the 2026-12-09 exception (BSAVE / BLOAD's PARD words only).
