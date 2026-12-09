@@ -29,4 +29,9 @@
            MSX-DOS boot, DSKIO and the BDOS. The release build boots MSX-DOS on a C-BIOS machine and passes the
            BDOS acceptance there: `make bdos-nobasic-acceptance` (the pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK) on the
            shipped cartridge, plus one run with the cartridge inserted as the extension a user would install.
+      📏 **PHASE A, CHECK 1 (2026-12-09):** over all 112 cells, ours claims 33, every one also claimed by the
+        reference; the reference's other three: $FEAD H.BAKU (D-FOREIGNCHAN, blocked on the continuation),
+        $FEBC H.POSD (patched code, first byte $33; no MSX1 statement seen to call it), $FD9F H.TIMI (the timer
+        interrupt; on a disk ROM usually the motor-off count -- measure what it changes before deciding)
+        ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)).
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.

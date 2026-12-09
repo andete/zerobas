@@ -1,0 +1,9 @@
+# D-IFACEVALID phase A check 1: every hook cell $FD9A..$FFC5 whose first byte is not $C9 (RET), after boot, typed line:
+# CLS:PRINT "<";:FOR A=&HFD9A TO &HFFC5 STEP 5:P=PEEK(A):PRINT LEFT$(HEX$(A)+"="+HEX$(P)+",",8*-(P<>201));:NEXT:PRINT ">"
+# Only the cell's first byte is read (F7 = RST 30h, a claim); no further byte of a cell.
+REF_VG_8020_NMS_1200 36
+ZB_FOREIGN_VG_8020 33
+ref only : {'FD9F': 'F7', 'FEAD': 'F7', 'FEBC': '33'}
+ours only: {}
+both, different first byte: {}
+both: FDEF FDF9 FDFE FE08 FE12 FE17 FE21 FE26 FE2B FE30 FE35 FE3A FE3F FE44 FE49 FE4E FE58 FE5D FE62 FE71 FE76 FE7B FE80 FE85 FE8A FE99 FE9E FEA3 FEB2 FEB7 FEFD FFA7 FFAC
