@@ -216,7 +216,8 @@ main basic/program.asm unused rp_brk_run
 main basic/program.asm unused rp_run
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused getbyt_ent
-main basic/pubent-getbyt.inc unused ms_bsv
+main basic/pubent-getbyt.inc unused ms_bload
+main basic/pubent-getbyt.inc unused ms_bsave
 main basic/pubent-ptrget.inc unused ms_save_tok
 main basic/pubent-ptrget.inc unused ptrget_ent
 main basic/repl.asm unused rl_entry
