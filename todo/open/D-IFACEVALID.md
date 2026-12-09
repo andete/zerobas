@@ -18,6 +18,14 @@
         2. **Hook-trace diff:** every foreignbasic row run under `xchanload.py --exits --slots` on both machines; the
            sequence of hooks fired, and per hook the exit registers a caller can use and the changed slot INDEXES,
            diffed. A difference is a DIFF row, as on the screen.
+           📏 **PHASE B, FIRST LOOK (2026-12-09, [`AE_getpseq.out`](../../scratchpad/AE_getpseq.out)):** OPEN / PRINT # /
+           INPUT # / EOF / LOC / LOF / CLOSE give the same screen on the VG-8020 and on zerobas, but zerobas main
+           enters no H.GETP, H.SETF or H.SAVD: the reference has GETP + SETF after OPEN's NULO, GETP before CLOSE's
+           NTFL, and SAVD + GETP before EOF / LOC / LOF (none per byte in PRINT # / INPUT #). Zerobas's INPUT # reads
+           6 INDS with 2 BAKU where the reference reads 4 and gives none back. Not built: GETP in main's ms_blk
+           fires it on every byte (tried and reverted); the calls belong at those statement sites, ~3 B each plus
+           a shared ~11 B frame (push the block, HL + 4, A = 0, call, pop), and main's segments are near full.
+           Our disk ROM's GETP has no side effect, so this is a sequence difference, not a function one.
         3. **No private crossings:** every call from main into the disk ROM is a hook cell or a header entry ($4004
            STATEMENT, $4006 device, ...), and every call from the disk ROM into BASIC is a published entry through
            CALBAS; a grep plus a breakpoint run (page 1 in the disk ROM's slot, entered from anywhere but those).

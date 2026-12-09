@@ -72,9 +72,9 @@ Each family is one slice: built, its rows on both machines, one gate.
 2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
    GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk
-   CLOSE. Not yet: PARD / NODE (main parses the drive itself and passes DISK_FCB_DRV, so the block's +4 is 1 for a
-   bare name where MS-BASIC's NODE gives 0), and GETP (main finds the block as (FILTAB) + 2*n itself). Both
-   change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
+   CLOSE. PARD and NODE are called before NOFO (item 4). Not yet: GETP (main finds the block as (FILTAB) + 2*n
+   itself), SETF after OPEN's GETP and SAVD before EOF / LOC / LOF, which the reference fires
+   ([AE_getpseq.out](../scratchpad/AE_getpseq.out)); they change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
    function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
 3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
