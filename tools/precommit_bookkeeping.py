@@ -13,9 +13,12 @@ Builds the ROMs first (`make -s all`, a no-op when fresh), runs the units that r
 (run_gates.MUTATORS), then the rest IN PARALLEL, and REFUSES the commit
 (exit 1) on a red, printing the tail of its log. They read the WORKING tree, so a partially staged commit can differ
 from what the gate sees -- the gate stays the check of record.
+When the commit stages a ROM source, the tracked files the build regenerates (BUILT_TRACKED) are staged after
+the build, as precommit_generated stages the generated docs pages.
 Bypass (e.g. a WIP commit that will be fixed before the gate): ZB_SKIP_BOOKKEEPING=1 git commit ...
 """
 import os
+import re
 import subprocess
 import sys
 import time
@@ -29,6 +32,16 @@ UNITS = ["todo-marker-check", "line-citation-check", "todo-items-check", "ram-ma
          "rom-parts-check", "battery-membership-check", "probe-reach-check", "preflight-check"]
 DIRECT = {"audit-citations": ["python3", "tools/audit_citations.py"],
           "citation-paths": ["python3", "tools/check_citation_paths.py"]}
+
+# tracked files `make all` regenerates from the sources (Makefile rules); never edited by hand
+BUILT_TRACKED = ["sub/basic-resident-abi.inc", "disk/basic-resident-abi.inc", "zerobas-main-eu.ips",
+                 "zerobas-main-eu.bps"]
+SOURCE = re.compile(r"^(basic|disk|sub|tape)/.+\.(asm|inc)$")
+
+
+def staged():
+    return subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=ROOT, capture_output=True,
+                          text=True).stdout.split()
 
 
 def run(name, cmd):
@@ -49,6 +62,14 @@ def main():
         print("precommit_bookkeeping: the build FAILED -- refusing (bypass: ZB_SKIP_BOOKKEEPING=1)")
         print("\n".join((b.stdout + b.stderr).splitlines()[-15:]))
         return 1
+    # files the build itself writes and git tracks: when the commit stages a source, the build's output for it is
+    # staged too, so no check refuses on an output nobody had to decide about
+    if any(SOURCE.match(p) for p in staged()):
+        regen = [f for f in BUILT_TRACKED
+                 if subprocess.run(["git", "diff", "--quiet", "--", f], cwd=ROOT).returncode]
+        if regen:
+            subprocess.run(["git", "add", "--", *regen], cwd=ROOT)
+            print("precommit_bookkeeping: rebuilt and staged " + ", ".join(regen))
     # a unit that temporarily rewrites a tracked source to test itself (run_gates.MUTATORS) runs alone, first:
     # switch-build-check swaps basic/sysvars.inc, and ram-map-check reading it mid-swap failed about one commit
     # in three (a missing HORNER_PTR, or one selftest arm). run_gates already serialises the same list.
