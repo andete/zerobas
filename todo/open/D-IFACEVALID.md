@@ -44,4 +44,9 @@
         drops frames and returns further up, so the BASIC code between never runs. Only a program chained on these
         hooks can see it. ❓ For Joost: accept them as the documented clean-room difference, or pursue each class
         (each exit tried black box, as H.BAKU was).
+      📏 **PHASE A, CHECK 3, THE DISK HALF (2026-12-09):** clean. The disk ROM reaches BASIC through CALBAS to
+        ERROR, CHRGTR, FRMEVL, FRMQNT, PTRGET, FRESTR and GETBYT, READYR by CALSLT, FRCSNG, the BIOS and the BDOS;
+        no instruction uses any of zerobas main's code entries in disk/basic-resident-abi.inc (comments still name
+        some) ([`AE_ifacecross.out`](../../scratchpad/AE_ifacecross.out)). $7F7C (main into the disk ROM) is
+        phase B's half.
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.

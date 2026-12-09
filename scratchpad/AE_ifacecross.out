@@ -1,0 +1,30 @@
+# D-IFACEVALID phase A check 3, the disk ROM's half: every absolute call / jump / CALBAS target in disk/*.asm (grep),
+# and every code entry of zerobas main named in disk/basic-resident-abi.inc against the instructions that use it.
+## ld ix,$xxxx (CALBAS / CALSLT targets)
+   1 ldix,$406F
+   1 ldix,$409B
+   1 ldix,$4666
+   2 ldix,$4C64
+   2 ldix,$521C
+   2 ldix,$542F
+   1 ldix,$5EA4
+   1 ldix,$67D0
+   1 ldix,$7F7C
+## call / jp $xxxx
+   2 $0000
+   2 $0038
+   1 $004A
+   1 $004D
+   2 $0056
+   2 $009C
+   1 $009F
+   1 $00A2
+   1 $00A5
+   1 $0100
+   3 $0141
+   2 $0159
+   2 $2FB2
+   3 $F37D
+   1 $F380
+## main's code entries used by an instruction in disk/*.asm
+(none)
