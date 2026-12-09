@@ -149,13 +149,16 @@
           Main's readers step past it (basic/field.asm stmt_start). The VG-8020 and zerobas print the same SAVTXT
           for a direct line, `A=1:`, `A=1:  :`, a THEN clause, an ELSE clause, a line's first statement and its
           second. So GET / PUT take the right verb, and FIELD no longer works by luck.
-          🔴 **GET / PUT IN A THEN / ELSE CLAUSE TAKE THE IF'S TOKEN AS THE VERB (found 2026-12-09):** `IF 1 THEN
-          GET #1,2` reads no record. ms_dget (disk/kernel-chanrand.asm mdg_xfer) finds the verb from SAVTXT, which
-          names the IF there -- on the VG-8020 too (measured: $801E, the IF's `:`), so a foreign BASIC has the same
-          bug. H.DGET's registers are the same for GET and PUT (scratchpad/AE_dget_ref.out: AF 0410, DE 0004,
-          HL the block, in both), so the reference's handler tells them apart from the stack: measure which
-          pushed slot differs between a GET and a PUT (its index only), then whether it equals the token or a
-          flag. mpd_div (BSAVE / BLOAD) has the same SAVTXT reading.
+          ✅ **GET / PUT IN A THEN / ELSE CLAUSE (found and fixed 2026-12-09):** ms_dget took the verb from SAVTXT,
+          which names the IF there (on the VG-8020 too: $801E, the IF's `:`), so `IF 1 THEN GET #1,2` read nothing,
+          on a foreign BASIC as well. The VG-8020 enters H.DGET with C = $91 for GET and $06 for PUT, plain, in a
+          clause, any file number, with or without `#` and a record ([`AE_dget_verb.out`](../../scratchpad/AE_dget_verb.out));
+          no stack slot holds the token. ms_dget keeps C (GP_FLAGS) and mdg_xfer tests its bit 7; main enters with
+          the same BC. foreignbasic_acceptance randio, randerr, field, fielderr, bsave, bloadr: SAME.
+          🔴 **FIELD AND BSAVE / BLOAD IN A THEN / ELSE CLAUSE (by reading, 2026-12-09; not run):** ms_fiel finds its
+          text, and mpd_div BSAVE / BLOAD's token, from SAVTXT the same way (disk/kernel-basent.asm ms_stmt), so in a
+          clause they read the IF. Measure first what the reference's hooks are entered with there (H.FIEL's
+          registers; for BSAVE / BLOAD, which register or slot tells them from other PARD callers).
           🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
           OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this

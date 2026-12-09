@@ -51,7 +51,7 @@ continuation address and then the words in the order BASIC pushes them:
 |---|---|---|
 | GETP | cont, HL = the block | HL = the block, A = its mode, flags as after `and a` |
 | NULO, NTFL | cont, the text, (any word) | HL = the text (the first word pushed after cont) |
-| DGET | cont, (any word), HL = the text at `,` or the statement end | HL past the record number (check against ms_dget before building) |
+| DGET | cont, the text, the text; HL = PTRFIL = the block; BC = $0091 GET / $0006 PUT | HL past the record number |
 | INDS | cont, HL, DE, BC | BC, DE, HL as pushed; A = the byte; CF = the end |
 | FILO | cont, HL, DE, BC, AF with the byte in A | BC, DE, HL as pushed |
 | PARD, NODE, NOFO | (plain call) | as in the per-hook table |
@@ -67,8 +67,8 @@ Each family is one slice: built, its rows on both machines, one gate.
 1. **Published entries** (above): FIELD, LSET / RSET, GET / PUT, MKS$ / MKD$ come back with them (their handlers
    are already on H.FIEL, H.LSET, H.RSET, H.DGET, H.MKS etc.; main's statements call those cells as KILL does).
    ✅ FIELD, LSET, RSET, GET, PUT built 2026-12-09 (basic/field.asm); main keeps SAVTXT as MS-BASIC does, which
-   the disk ROM reads to find the statement. GET / PUT inside a THEN / ELSE clause is the disk ROM's open bug
-   (todo/open/D-FOREIGNCHAN.md).
+   the disk ROM reads to find FIELD's text. GET / PUT enter H.DGET with BC = $0091 / $0006, as the VG-8020 does,
+   and the disk ROM takes the verb from C (a THEN / ELSE clause too).
 2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
    GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk

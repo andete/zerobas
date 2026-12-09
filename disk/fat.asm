@@ -1189,14 +1189,16 @@ f83_sfill:
                 djnz    f83_sfill
                 ret
 ; ms_dget -- H.DGET, GET / PUT: HL = the block = PTRFIL; the text after the file number is the word BASIC
-; pushed at slot 1. The verb is the statement's token: SAVTXT points at the `:` before it, or at the line
-; before's end byte, which the line's link and number follow; then blanks. `,n` is the record (FRMEVL, then
+; pushed at slot 1. The verb is C, as BASIC enters the hook: $91 GET, $06 PUT (in a THEN / ELSE clause
+; too, where SAVTXT names the IF); kept in GP_FLAGS until the transfer. `,n` is the record (FRMEVL, then
 ; rnd_parse's domain), none the next one, LOC + 1; record 0 is Illegal function call. Out: HL = the text
 ; past the record, DE = slot 4, A = 0, PTRFIL = 0, BASIC's return word and two pushed words dropped, as the
 ; reference.
-; Evidence: scratchpad/AE_dget_ref.out (the exit), scratchpad/AE_rand_ref.out.
+; Evidence: scratchpad/AE_dget_ref.out (the exit), scratchpad/AE_rand_ref.out, scratchpad/AE_dget_verb.out (C).
 ms_dget:
                 ei
+                ld      a,c
+                ld      (GP_FLAGS),a        ; the verb, for mdg_xfer
                 ld      iy,6
                 call    chd_top             ; IX = past slot 2
                 ld      e,(ix+2)
@@ -1257,14 +1259,6 @@ mdg_dec:
                 inc     de
                 djnz    mdg_dec
                 jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
-; bget -- A = the file's next byte, CF clear; CF set at its end. IX = the row.
-bget:
-                call    din_held
-                ld      a,(hl)
-                or      a
-                jp      z,din_fetch
-                ld      (hl),0
-                ret
                 ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

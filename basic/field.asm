@@ -106,7 +106,10 @@ ex_field:
 ; of mode 4, which a machine without disk.rom cannot create, so the VG-8020-shaped
 ; 59 comes from fch_mode_class, before the cell.
 ;   H.DGET, as BASIC calls it: HL = PTRFIL = the block, the text at `,r` pushed twice over the address it
-;   comes back to, with HL past the record number. It tells GET from PUT by the statement's token (SAVTXT).
+;   comes back to, with HL past the record number; BC = $0091 GET, $0006 PUT, the values the VG-8020 enters
+;   it with (scratchpad/AE_dget_verb.out).
+GP_VERB_GET     equ     $91
+GP_VERB_PUT     equ     $06
 ex_put:
     IF G7_RESIDENT
                 ; `PUT SPRITE ...` is a graphics statement, not a record write: PUT
@@ -118,6 +121,7 @@ ex_put:
                 jr      z,pus_is_sprite
                 pop     hl
     ENDIF
+                ld      a,GP_VERB_PUT
                 jr      gp_common
     IF G7_RESIDENT
 pus_is_sprite:
@@ -125,7 +129,9 @@ pus_is_sprite:
                 jp      ex_put_sprite       ; HL is ON the SPRITE token
     ENDIF
 ex_get:
+                ld      a,GP_VERB_GET
 gp_common:
+                push    af                  ; the verb, C at the hook
                 rst    $10                ; past the GET/PUT token
                 cp      '#'
                 jr      nz,gp_nochan
@@ -146,10 +152,13 @@ gp_nochan:
                 call    ms_blk              ; HL = the file's block
                 ld      (PTRFIL),hl
                 pop     de
+                pop     af
                 ld      bc,gp_back
                 push    bc                  ; H.DGET comes back here, HL past the record number
                 push    de                  ; the text, which it reads
                 push    de
+                ld      c,a
+                ld      b,0                 ; BC = the verb, as BASIC enters the hook
                 call    H_DGET
 gp_back:
                 ei                          ; a CALLF returns DI

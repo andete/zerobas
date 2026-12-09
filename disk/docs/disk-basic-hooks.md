@@ -188,14 +188,14 @@ back, or the trace does not show them to be set.
 | SETF | A = the mode, HL = the block, PTRFIL already equal to the block | BASIC's own code (no handler claimed it) |
 | FILO | HL = the block, PTRFIL = the block; the byte is the high half of the word BASIC pushed with AF (slot 1) | A = the byte written, +6 incremented |
 | INDS | HL = the block, PTRFIL = the block | A = the next byte, CF = 0, +3 holds the byte after it, +6 incremented; the closing Ctrl-Z returns with CF = 1 |
-| DGET | A = the mode (4), HL = the block, PTRFIL = the block; the text is at the record number's `,` or the statement's end | PTRFIL = 0, A = 0; HL = the text past the record number: the handler parses `,n` itself |
+| DGET | A = the mode (4), HL = the block, PTRFIL = the block, C = $91 for GET and $06 for PUT (B = 0; in a THEN / ELSE clause too, where SAVTXT names the IF); the text is at the record number's `,` or the statement's end | PTRFIL = 0, A = 0; HL = the text past the record number: the handler parses `,n` itself |
 | EOF, LOC, LOF | HL = the block, PTRFIL = 0; A differs per function ($0E, $0A, $0C in one run each) | the result in DAC, typed by VALTYP: EOF an integer (VALTYP 2; 0 here, not at the end), LOC and LOF a double (VALTYP 8; 41 as `42 41 00 ..`); no stack dropped |
 | NTFL | A = the block's mode, HL = the block, PTRFIL = the block | PTRFIL = 0, A = 0 |
 | BINS | HL = the text after the name, DE = $0080, PTRFIL = the block | returns after its own GETP and NTFL; PTRFIL = 0 |
 | BINL | PTRFIL = the block; never returns | see below |
 | BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed) ([AE_bakuexit_ref.out](../../scratchpad/AE_bakuexit_ref.out)) |
 
-Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out).
+Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out); DGET's C: [AE_dget_verb.out](../../scratchpad/AE_dget_verb.out).
 
 Notes:
 

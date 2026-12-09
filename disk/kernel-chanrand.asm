@@ -231,20 +231,21 @@ ms_close:
 ; Evidence: scratchpad/k5c11_run2.out, scratchpad/roboirq_run9.out.
 k_5C11:         ret
 
-; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from SAVTXT, the record moved, the exit.
-mdg_xfer:
-                ld      hl,(SAVTXT)
+; bget -- A = the file's next byte, CF clear; CF set at its end. IX = the row.
+bget:
+                call    din_held
                 ld      a,(hl)
                 or      a
-                jr      nz,mdg_tok
-                inc     hl                  ; a line's start: past its link and number
-                inc     hl
-                inc     hl
-                inc     hl
-mdg_tok:
-                inc     hl
-                call    skip_sp             ; A = the verb's token
-                sub     $B2                 ; 0 GET, 1 PUT
+                jp      z,din_fetch
+                ld      (hl),0
+                ret
+; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from the hook's C (in GP_FLAGS: bit 7 set for
+; GET's $91, clear for PUT's $06), the record moved, the exit.
+mdg_xfer:
+                ld      a,(GP_FLAGS)
+                rlca                        ; CF = GET
+                sbc     a,a
+                inc     a                   ; 0 GET, 1 PUT
                 ld      (GP_FLAGS),a        ; 1 = PUT extends the chain
                 jr      z,mdg_get
                 call    fat_rand_put
