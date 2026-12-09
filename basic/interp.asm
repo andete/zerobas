@@ -448,12 +448,9 @@ exec:
 exec_stmt:
                 xor     a                   ; each statement starts on the screen;
                 ld      (PRDEST),a          ; only PRINT#'s own item loop sets dest=file
-                ld      (SAVTXT),hl         ; capture THIS statement's start for RESUME.
-                                            ; HL is still the untouched in: pointer here
-                                            ; (reached at line start and after every
-                                            ; ':' via ex_sep) -- the only clean source,
-                                            ; since raise_error fires from arbitrary
-                                            ; call depth, not the statement head.
+                ; SAVTXT is not written here: a handler comes back with HL at the `:` (es_sep
+                ; records it) or at the line's end, and a THEN / ELSE clause keeps the IF's, as
+                ; MS-BASIC's NEWSTT does. rp_exec records a line's or a resumed statement's.
                 ; Evidence: docs/spec-basic-stmtpend.md.
                 ; The statement boundary reads FPERR rather than clearing it. A
                 ; pending code here means the statement that just finished faulted
@@ -541,8 +538,8 @@ es_noentry:                                 ; a letter never reaches here
 ; there, and the `:` then dispatches the same statement), so no boundary loses its
 ; trap test. ex_sep stays for the handlers that end on one.
 es_sep:
+                ld      (SAVTXT),hl         ; the `:` before the statement, where MS-BASIC keeps it
                 inc     hl
-                ld      (SAVTXT),hl         ; the statement after the `:` starts here
                 jr      es_disp
 es_bl:
                 call    es_latch            ; basic/keytrap.asm (A = INTFLG)
@@ -980,8 +977,9 @@ raise_error_hl:
                 ld      sp,(SAVSTK)          ; unwind to the run-loop-clean depth
                 ld      hl,(CURLINE)         ; capture the resume context via HL, so DE
                 ld      (ERRRESUME),hl       ; keeps ONELIN for the CURLINE store below
-                ld      hl,(SAVTXT)
+                call    stmt_start          ; HL = the erroring statement's start
                 ld      (ERRRESUME_TXT),hl
+                xor     a                   ; A = 0 again for the RESUMEFLAG store
                 ld      (CURLINE),de         ; CURLINE := ONELIN: point the run loop AT the
                                              ; handler line. rp_lp runs CURLINE's own body, so
                                              ; setting CURLINE IS the branch (GOTOFLAG is only
@@ -1015,7 +1013,7 @@ ra_abort:                                    ; the abort body (HL = message)
                 ; everything: the message rides the push above.
                 ; Evidence: the VG-8020 shows the message on the text screen.
                 call    txt_mode
-                ld      hl,(SAVTXT)
+                call    stmt_start
                 call    cont_record          ; (basic/program.asm; run mode only)
                 pop     hl
                 call    hstke                ; an untrapped error, once

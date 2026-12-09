@@ -8,8 +8,8 @@
 ; through subrom_call, for FRE(n) only.
 ;   in:  HL = the address of a result word (on the caller's stack),
 ;        DE = the MARK: one past this FRE's own `)` (the evaluator's cursor),
-;        SAVTXT = the current statement's start (exec_stmt writes it at every
-;        statement head: line start, after every `:`, after THEN / ELSE).
+;        SAVTXT = as MS-BASIC keeps it: the `:` before the current statement, or the
+;        end byte of the line before; a THEN / ELSE clause keeps its IF's.
 ;   out: (HL) = the bytes to take off zerobas's fixed FRE(n): the statement's
 ;        base (18 LET / 14 PRINT, IF / 20 FOR) + the depth below. Clobbers all.
 ;
@@ -76,7 +76,16 @@ frelive_tenant:
                 add     ix,sp
                 ld      de,0                ; DE = the depth so far
                 push    de                  ; the bottom sentinel
-                ld      hl,(SAVTXT)
+                ld      hl,(SAVTXT)         ; MS-BASIC's: the `:` before the statement, or
+                ld      a,(hl)              ; the line before's end byte, then the link and
+                inc     hl                  ; number
+                or      a
+                jr      nz,fl_stmt
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+fl_stmt:
                 call    fl_sp
                 cp      'A'
                 jr      c,fl_kw

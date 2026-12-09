@@ -379,6 +379,38 @@ ex_rset:
                 inc     hl
                 call    H_RSET
                 jp      gb_illegal
+
+; SAVTXT is kept as MS-BASIC keeps it, for a disk ROM that finds the statement from it: the `:` before
+; the statement, or the end byte of the line before (the line's link and number follow it); the byte
+; before the direct-mode buffer is a `:` (KBFMIN). A nonzero byte is a `:` step, a zero one the line's.
+; savtxt_of -- SAVTXT := the byte before the statement at HL: HL - 1 when that byte is not 0, else
+; HL - 5, the line before's end. HL kept, A clobbered.
+savtxt_of:
+                push    hl
+                dec     hl
+                ld      a,(hl)
+                or      a
+                jr      nz,sto_set
+                dec     hl
+                dec     hl
+                dec     hl
+                dec     hl
+sto_set:
+                ld      (SAVTXT),hl
+                pop     hl
+                ret
+; stmt_start -- HL = the statement SAVTXT names (past its `:`, or past the line header). A clobbered.
+stmt_start:
+                ld      hl,(SAVTXT)
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ret     nz
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
     IF BASICINT_PINS
 ; Pin $73AC: the reference's RUN-without-argument, which tape games (Loopy
 ; Laundry, Punch & Judy) jump to after loading a BASIC program and setting VARTAB

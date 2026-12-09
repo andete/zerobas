@@ -407,9 +407,9 @@ rp_resume:
                 ld      (RESUMEFLAG),a
                 ld      hl,(RESUMEPTR)      ; HL -> exact statement to resume at
 rp_exec:
-                ; Between statements/lines, before running the next one: derive
-                ; DIRECTF, then check the interrupt latch for a break. HL is the resume
-                ; point (the statement about to run), CURLINE already correct.
+                ; Before the next line / statement: derive DIRECTF, then check the interrupt
+                ; latch for a break. HL = the statement about to run, CURLINE already correct.
+                call    savtxt_of           ; SAVTXT := the byte before it, as MS-BASIC keeps it
                 push    hl                  ; guard the resume pointer across the derive
                 ; DIRECTF is derived, not carried, and this is the point every line
                 ; entry and every mid-line resume passes through
@@ -2734,13 +2734,13 @@ oe_disable:
 oe_reraise:
                 ; res_ctx (basic/interp.asm) is RESUME's leave-the-handler restore: ONEFLG:=0,
                 ; CURLINE:=the erroring statement's line, HL:=its text pointer. The re-raise wants
-                ; that context and then an abort instead of a resume, so SAVTXT gets the pointer
+                ; that context and then an abort instead of a resume, so SAVTXT names the statement
                 ; (ra_abort hands it to cont_record, so a CONT after the re-raise re-raises at the
                 ; erroring statement) and rerr_msg raises ERRFLG's code without re-recording ERRLIN.
                 ; Not "disarm, then RESUME": the reference does not re-execute the statement it
                 ; re-raises from (`PRINT"[X]";ASC("")` prints `[X]` once; docs/spec-basic-onerr0.md §4.1).
                 call    res_ctx
-                ld      (SAVTXT),hl
+                call    savtxt_of
                 ; The MODE too, derived from the CURLINE res_ctx just restored: rerr_msg does not
                 ; pass rp_exec, so without this the report would carry the re-raising statement's
                 ; mode and the " in <line>" suffix would be wrong (see derive_directf's header).

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **464** in the MSX standard work area at or above `$F380`.
+* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **465** in the MSX standard work area at or above `$F380`.
 * **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -259,6 +259,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F41B` | 1 B | `basic` | `GFX_VLEN` | $F41B: the entry size the tenant read back (1) |  |
 | `$F41C` |  | `basic` | `CURLIN` | the published current line NUMBER, $FFFF in direct mode; |  |
 | `$F41C` |  | `disk` | `CURLIN` | PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode |  |
+| `$F41E` | 1 B | `basic` | `KBFMIN` | a `:`, the byte before the direct-mode statement that SAVTXT names (1) |  |
 | `$F41F` |  | `basic` | `BROM_TEXT/TOKBUF` | 2 B: the cartridge's TEXT word (high 0 = none) |  |
 | `$F421` | 1 B | `basic` | `BROM_SLOT` | 1 B: its slot id |  |
 | `$F55E` |  | `basic` | `LINEBUF/STRSCR` | repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B) |  |
@@ -378,13 +379,13 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6AA` | 1 B | `basic` | `AUTFLG` | the standard AUTO-mode flag: with it set INLIN reads the line from column 1 (zerobas's BASIC never sets it) (1) |  |
 | `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW/USRC_KEY` | AUTO: the line number being prompted (2) |  |
 | `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC/USRC_AFTER` | USR cache: cursor after `USR(...)` (2) |  |
-| `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement's text pointer (the reference's SAVTXT), |  |
-| `$F6AF` |  | `disk` | `SAVTXT` | PUBLISHED: the text pointer at the current statement's start |  |
+| `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or |  |
+| `$F6AF` |  | `disk` | `SAVTXT` | PUBLISHED: the byte before the current statement: its `:`, or the line before's end |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
 | `$F6B1` |  | `disk` | `SAVSTK` | PUBLISHED: BASIC's saved stack pointer |  |
 | `$F6B3` | 2 B | `basic` | `ERRLIN` | 2 B: last error's line number, or 65535 if it |  |
 | `$F6B5` | 2 B | `basic` | `DOT` | 2 B: the line `.` names. Cold value 0 (init). |  |
-| `$F6B7` | 2 B | `basic` | `ERRRESUME_TXT` | 2 B: the erroring statement's text pointer (from SAVTXT); |  |
+| `$F6B7` | 2 B | `basic` | `ERRRESUME_TXT` | 2 B: the erroring statement's start (stmt_start of SAVTXT); |  |
 | `$F6B9` | 2 B | `basic` | `ONELIN` | 2 B: ON ERROR handler line's LINK address (the |  |
 | `$F6BB` | 1 B | `basic` | `ONEFLG` | 1 B: $FF = currently inside a handler (no RESUME |  |
 | `$F6BB` | 1 B | `disk` | `ONEFLG` | 1 B: $FF = currently inside a handler (no RESUME |  |

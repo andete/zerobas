@@ -130,7 +130,7 @@ H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
 H_BAKU          equ     $FEAD   ; MS-BASIC: give one byte back to an input file (C), HL = the block
 H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
 H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
-SAVTXT          equ     $F6AF   ; PUBLISHED: the text pointer at the current statement's start
+SAVTXT          equ     $F6AF   ; PUBLISHED: the byte before the current statement: its `:`, or the line before's end
 SAVEND          equ     $F87D   ; PUBLISHED: BSAVE / BLOAD's end address
 SAVENT          equ     $FCBF   ; PUBLISHED: BSAVE / BLOAD's execution address
 H_PARD          equ     $FEB2   ; MS-BASIC: a file name's device prefix

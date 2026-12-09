@@ -7,7 +7,7 @@ FRE(n) reads what the VG-8020 reads in every expression shape (Joost,
 2026-10-16): the reference counts FRE(0) down to its LIVE stack, so whatever its
 evaluator holds open at the FRE costs free memory. main's fre_go
 (basic/main.asm) asks sub/frelive.asm how much: it re-scans the current
-statement (SAVTXT) up to the FRE's own `)` (the mark) and returns the statement's
+statement (from SAVTXT, MS-BASIC's: the `:` before it, or the line before's end) up to the FRE's own `)` (the mark) and returns the statement's
 base (18 B in a LET, 14 in a PRINT or an IF condition, 20 in a FOR) plus the
 reference's depth there. This test runs the tenant itself over statements
 CRUNCHED BY zerobas's own tokeniser and checks the result against the depths
@@ -156,11 +156,12 @@ def run():
         t = crunch(text)
         m = sub2
         m.mem[STMT:STMT + 256] = t
+        m.mem[STMT - 1] = 0x3A                       # SAVTXT names the `:` before it, as MS-BASIC
         dt = bytearray([8] * 26)                     # boot: every letter double
         for letter, w in (deftbl or {}).items():
             dt[ord(letter) - ord("A")] = w
         m.poke(s["DEFTBL"], bytes(dt))
-        m.poke_w(s["SAVTXT"], STMT)
+        m.poke_w(s["SAVTXT"], STMT - 1)
         m.poke_w(s["CTLLIM"], 0x8000)                # far below the stack
         m.poke_w(RESULT, 0xA5A5)
         mk = STMT + mark_of(t, nth) if mark is None else mark
@@ -181,15 +182,24 @@ def run():
         dt = {"I": 2} if "DEFINT" in why else None
         report(f"{text}  [{why}]"[:60], tenant(text, nth, deftbl=dt), want)
 
-    # several statements on one line: SAVTXT is the CURRENT one's start
+    # several statements on one line: SAVTXT is the `:` before the CURRENT one
     t = crunch("A=1:PRINT 0+FRE(0)")
     colon = t.index(0x3A)
     sub2.mem[STMT:STMT + 256] = t
-    sub2.poke_w(s["SAVTXT"], STMT + colon + 1)
+    sub2.poke_w(s["SAVTXT"], STMT + colon)
     sub2.poke_w(RESULT, 0)
     sub2.call("frelive_tenant", hl=RESULT, de=STMT + mark_of(t, 0))
-    report("A=1:PRINT 0+FRE(0) (SAVTXT past the `:`)",
+    report("A=1:PRINT 0+FRE(0) (SAVTXT at the `:`)",
            sub2.mem[RESULT] | sub2.mem[RESULT + 1] << 8, 14 + 10)
+    # a line's first statement: SAVTXT is the line before's end byte, then the link and number
+    t = crunch("PRINT FRE(0)")
+    sub2.mem[STMT - 5:STMT] = bytes([0, 0x34, 0x12, 10, 0])
+    sub2.mem[STMT:STMT + 256] = t
+    sub2.poke_w(s["SAVTXT"], STMT - 5)
+    sub2.poke_w(RESULT, 0)
+    sub2.call("frelive_tenant", hl=RESULT, de=STMT + mark_of(t, 0))
+    report("PRINT FRE(0) (SAVTXT at the line before's end)",
+           sub2.mem[RESULT] | sub2.mem[RESULT + 1] << 8, 14)
 
     # a FRE in a DEF FN body: the mark is not in the calling statement -> base
     report("mark before the statement (DEF FN body)", tenant("B=FNF(0)", mark=STMT - 40), 18)
@@ -197,7 +207,8 @@ def run():
     # the pool's floor: a near-full machine bails before it stacks anything
     t = crunch("B=(((FRE(0))))")
     sub2.mem[STMT:STMT + 256] = t
-    sub2.poke_w(s["SAVTXT"], STMT)
+    sub2.mem[STMT - 1] = 0x3A
+    sub2.poke_w(s["SAVTXT"], STMT - 1)
     sub2.poke_w(s["CTLLIM"], 0xF380 - 40)
     sub2.poke_w(RESULT, 0)
     sub2.call("frelive_tenant", hl=RESULT, de=STMT + mark_of(t, 0))

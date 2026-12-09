@@ -35,6 +35,12 @@
 ; Called from init.
 ; Evidence: probes/basic/basic_probe_usr.py, scratchpad/usrdac_probe.py, scratchpad/usrdef_run.out.
 clear_usrtab:
+                ; The 0 before the first line and the `:` before the direct-mode buffer: the bytes
+                ; SAVTXT names at a line's start, as MS-BASIC keeps it (basic/field.asm savtxt_of).
+                xor     a
+                ld      (TXTBASE-1),a
+                ld      a,':'
+                ld      (KBFMIN),a
                 ; FN_FEND is the "an FN call is in progress" gate every scalar
                 ; reference consults (sub/arrays.asm scv_find); this is its cold-boot
                 ; reset (raise_error resets it on every fault).
@@ -97,26 +103,6 @@ usr_index:
                 ret
 usi_dflt:                                   ; shared: ev_usr_index's default arm jumps here too
                 xor     a                   ; default USR0
-                ret
-
-; --- usr_setslot: USRTAB[A] = DE -------------------------------------------
-; Clobbers A, HL. (Caller guards the token cursor.)
-;
-; The index add is 8-bit: the index is 0..9 (usr_index / ev_usr_index clamp it to the
-; digit tokens), so the offset is 0..18, and USRTAB's low byte $9A + 18 = $AC stays
-; inside the page. H is left as USRTAB's own (usr_call has the same sequence). The
-; assert below fails the build if USRTAB moves to a low byte above $ED.
-    IF (low USRTAB) + 18 > 255
-                db      USRTAB_TOO_CLOSE_TO_A_PAGE_END__8BIT_SLOT_INDEX_WOULD_CARRY
-    ENDIF
-usr_setslot:
-                add     a,a                 ; index * 2 (0..18)
-                ld      hl,USRTAB
-                add     a,l                 ; low byte only -- cannot carry (assert)
-                ld      l,a                 ; HL = slot address
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
                 ret
 
 ; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.

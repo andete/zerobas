@@ -343,7 +343,7 @@ inpc_redo_p1:
                 ld      hl,msg_redo
                 call    print_msg           ; "?Redo from start" (CRLF emitted)
                 pop     bc                  ; drop varstart
-                ld      hl,(SAVTXT)
+                call    stmt_start
                 jp      exec_stmt
 
 ;   in: STRPTR = the operand.  out: HL = STRPTR = the descriptor to use.

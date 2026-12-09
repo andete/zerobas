@@ -820,6 +820,7 @@ sub basic/sysvars.inc unused INIT32
 sub basic/sysvars.inc unused INP_CURSOR
 sub basic/sysvars.inc unused INTFLG
 sub basic/sysvars.inc unused IN_RDLEN
+sub basic/sysvars.inc unused KBFMIN
 sub basic/sysvars.inc unused KILBUF
 sub basic/sysvars.inc unused LE_OP_LLSTRANGE
 sub basic/sysvars.inc unused LE_OP_LSTRANGE

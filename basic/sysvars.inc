@@ -763,6 +763,7 @@ LINENO_ACC_STOP equ     (LINENO_CEIL/10)+1
 ; The two IF checks below assert that gap and the end of BUF.
 ; Evidence: scratchpad/tokovf_probe.out.
 TOKBUF          equ     $F41F   ; crunch buffer = the reference's KBUF (318 B)
+KBFMIN          equ     TOKBUF-1 ; a `:`, the byte before the direct-mode statement that SAVTXT names (1)
 TOKBUFSZ        equ     576     ; the reach of one over-long pass (into BUFMIN/BUF, above)
     IF LINEBUF - TOKBUF != 319
                 db      TOKBUF_LINEBUF_GAP_NOT_319__THE_NO_SECOND_BOUND_PROOF_IS_VOID
@@ -847,12 +848,13 @@ ONEFLG          equ     $F6BB   ; 1 B: $FF = currently inside a handler (no RESU
 ERRRESUME       equ     $F73E   ; 2 B: the erroring statement's CURLINE (link address), captured at trap time
                                 ; Read by the RESUME family. No cold init: the trap writes it before RESUME can read it (ONEFLG=0 guards a
                                 ; premature read via "RESUME without error", ERR 22).
-ERRRESUME_TXT   equ     $F6B7   ; 2 B: the erroring statement's text pointer (from SAVTXT);
+ERRRESUME_TXT   equ     $F6B7   ; 2 B: the erroring statement's start (stmt_start of SAVTXT);
                                 ; the reference's ERRTXT, the same job (RESUME's text pointer).
-SAVTXT          equ     $F6AF   ; 2 B: the current statement's text pointer (the reference's SAVTXT),
-                                ; refreshed at every exec_stmt entry (line start and after every ':' via ex_sep), as MSX's SAVTXT/NEWSTT. The
-                                ; only source for the erroring statement's start address (raise_error fires from arbitrary call depth). No cold
-                                ; init: written before any raise_error can read it via the ERRRESUME capture.
+SAVTXT          equ     $F6AF   ; 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or
+                                ; the line before's end byte at a line's start (rp_exec, savtxt_of); a THEN / ELSE clause
+                                ; keeps its IF's. A disk ROM finds the statement's token from it; main's readers step past
+                                ; it (stmt_start). The only source for the erroring statement's start (raise_error fires
+                                ; from arbitrary call depth). No cold init: written before any raise_error reads it.
 ; The event-trap table ZTRAP and its bookkeeping (the INTERVAL pair, the three gates, STOPHOLD) live in the published
 ; TRPTBL span ($FC4C-$FC99, 78 B; C-BIOS writes none of it), one contiguous block because trap_init zero-fills it.
 ; The interrupt service reads it every frame, so it must be zeroed at cold boot (garbage RAM would be phantom armed

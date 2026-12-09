@@ -255,7 +255,7 @@ isc_brk:
                 ld      (INTFLG),a          ; consumed, as the VG-8020's interpreter does
 inp_break:
                 ld      sp,(SAVSTK)
-                ld      hl,(SAVTXT)         ; CONT re-runs this INPUT
+                call    stmt_start          ; CONT re-runs this INPUT
                 call    do_break            ; record, `Break in <line>`, ENDFLAG
                 ret
 
