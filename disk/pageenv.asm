@@ -291,4 +291,6 @@ hl_plus_dbuf:
                 ld      de,FAT_DBUF
                 add     hl,de
                 ret
+cc_skip:        call    innoe_body          ; ^X: the next key goes too
+                jp      cc_get
                 ds      $4257 - $, $00      ; net-zero: keep dskio at its canonical offset

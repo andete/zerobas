@@ -124,10 +124,13 @@ ROWS = [
     ("openkill", ['OPEN "HI.TXT" FOR INPUT AS 1', 'KILL "HI.TXT"', 'NAME "HI.TXT" AS "HX.TXT"',
                   'COPY "HI.TXT" TO "H3.TXT"', 'CLOSE', 'OPEN "O.TXT" FOR OUTPUT AS 1', 'KILL "O.TXT"',
                   'CLOSE:FILES'], "File still open"),
+    # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (scratchpad/AE_baku_ref.out).
+    ("bakucr", ['OPEN "D" FOR OUTPUT AS 1:PRINT #1,"12,34 ";CHR$(13);"AB";CHR$(13);CHR$(10);CHR$(34);"Q";CHR$(34);",X":CLOSE',
+                'OPEN "D" FOR INPUT AS 1:INPUT #1,A,B:INPUT #1,C$:INPUT #1,D$,E$:PRINT A;B;C$;D$;E$:CLOSE'], "ABQX"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]
-OPEN = set()     # rows not yet expected to agree
+OPEN = {"bakucr"}     # rows not yet expected to agree (bakucr: H.BAKU's continuation is BASIC's, unread)
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
 # dialogue is the disk ROM's (NMS 1200 2 choices, CF-3300 4; scratchpad/AE_step2_format.out), and ours is the
 # CF-3300's -- so that row's reference is the CF-3300 (MSX BASIC 1.0 too). D-FOREIGNBASIC slice C, 2026-12-04.

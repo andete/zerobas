@@ -140,6 +140,11 @@ hl_shr1:
                 srl     h
                 rr      l
                 ret
+mpd_ret:
+                push    af
+                call    mpd_scan
+                pop     af
+                ret
                 ds      $46E6 - $, $00      ; pad up to the $46E6 position
 
 ; bdos_seqwrite ($15) -- write the next 128-byte record from the DTA into the file.

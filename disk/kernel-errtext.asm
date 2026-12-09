@@ -13,18 +13,18 @@
 ms_pard:
                 ld      a,e
                 cp      2
-                jr      c,mpd_ret
+                jp      c,mpd_ret
                 inc     hl
                 ld      a,(hl)
                 dec     hl
                 cp      ':'
-                jr      nz,mpd_ret
+                jp      nz,mpd_ret
                 ld      a,(hl)
                 and     $DF                 ; upper case
                 sub     'A'-1
-                jr      z,mpd_no
+                jp      z,mpd_no
                 cp      3
-                jr      nc,mpd_no           ; not A: or B:
+                jp      nc,mpd_no           ; not A: or B:
                 push    af
                 call    mpd_div
                 pop     af
@@ -33,17 +33,6 @@ ms_pard:
                 dec     e
                 dec     e
                 jp      ms_iy2
-mpd_no:
-                inc     hl
-                ld      a,(hl)
-                dec     hl
-                cp      ':'
-                ret
-mpd_ret:
-                push    af
-                call    mpd_scan
-                pop     af
-                ret
 
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: scratchpad/AE_errtexts_vg.out) ---
 ; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH). A diskless VG-8020
@@ -693,6 +682,12 @@ hl_cmp_eoc:
 hl_cmp_de:                                  ; also zb_host_cmp's tail
                 or      a
                 sbc     hl, de
+                ret
+mpd_no:
+                inc     hl
+                ld      a,(hl)
+                dec     hl
+                cp      ':'
                 ret
                 ds      $77B8 - $, $00
                 jp      k_77B8          ; $77B8

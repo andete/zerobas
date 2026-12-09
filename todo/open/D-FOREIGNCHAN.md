@@ -183,6 +183,14 @@
           otherwise; only a program chained on those hooks during BSAVE can see it.
         - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
           by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
+      🔎 **H.BAKU (2026-12-09, open):** INPUT # over a CR not followed by LF gives the byte after the CR back
+        through H.BAKU (C = the byte, HL = the block = PTRFIL). Unclaimed, BASIC runs its own device code: Internal
+        error on ours (row bakucr, OPEN). The reference keeps the byte at block +3 (our held byte too) and returns
+        through a word it writes over slot 0, at SP = entry + 2: a point in BASIC's code no stack word holds. Every
+        stack drop tried on ours hangs or runs wild ([`AE_baku_ref.out`](../../scratchpad/AE_baku_ref.out)).
+        ❓ For Joost: the continuation is an address inside MS-BASIC. A black-box search for it would be probing
+        BASIC's code addresses; a published MSX BASIC entry list (if PROVENANCE allows one) could name it.
+        Unclaimed until then.
       ✅ **KILL / NAME / COPY OF AN OPEN FILE (2026-12-09):** the reference refuses all three with File still open
         and keeps the file; ours deleted it (the open check read zerobas's channel table). hkk_open_check walks
         BASIC's blocks 1..MAXFIL now. On the way: H.ERRP returned E = the code, and BASIC skips E strings from HL

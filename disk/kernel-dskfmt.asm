@@ -365,7 +365,7 @@ cc_dos:
                 cp      $0E
                 jr      z, cc_prn
                 cp      $18
-                jr      z, cc_skip
+                jp      z, cc_skip
                 cp      $15
                 jr      z, cc_erase
                 cp      $1B
@@ -376,8 +376,6 @@ cc_get:         jp      cinl_getchar        ; ^R: nothing
 cc_prn:         sub     $0E                 ; ^N 0, ^P 2 (no borrow: CF = 0)
                 rra                         ; ^N 0, ^P 1 -- the CF-3300's values
                 ld      (PRN_ECHO), a
-                jr      cc_get
-cc_skip:        call    innoe_body          ; ^X: the next key goes too
                 jr      cc_get
 cc_erase:       ld      hl, CONIN_COUNT     ; ^U / ESC: un-echo and drop every stored key
                 ld      a, (hl)
