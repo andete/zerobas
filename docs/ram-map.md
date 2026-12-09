@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **459** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **99** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -702,7 +702,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD9F` | 5 B | `basic` | `H_TIMI` | timer-interrupt hook, 5-byte inter-slot call area |  |
 | `$FDEF` |  | `basic` | `H_DSKO` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
 | `$FDEF` |  | `disk` | `HOOK_LO/H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
-| `$FDF4` |  | `disk` | `H_SYST` |  |  |
 | `$FDF9` |  | `basic` | `H_NAME` | NAME handler |  |
 | `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs) |  |
 | `$FDFE` |  | `basic` | `H_KILL` | KILL handler |  |
@@ -762,7 +761,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FF0C` |  | `basic` | `H_MAIN` | about to read a line at command level |  |
 | `$FF48` |  | `basic` | `H_CHRG` | published hook CHRGTR calls first (MSX2 TH hook table) |  |
 | `$FFA7` |  | `disk` | `HPHYD` | PHYDIO hook (5 RAM bytes, default C9) |  |
-| `$FFAC` |  | `disk` | `H_FORM` | CALL FORMAT: H.FORM, MSX2 TH hook table; |  |
+| `$FFAC` |  | `disk` | `H_FORM` | the BIOS FORMAT hook: H.FORM, MSX2 TH hook table; |  |
 | `$FFB1` |  | `basic` | `H_ERRO` | PUBLISHED error hook: called on EVERY |  |
 | `$FFF9` |  | `basic` | `LINENO_CEIL` |  |  |
 

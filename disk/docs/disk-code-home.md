@@ -43,10 +43,10 @@ A hook cell is five bytes in RAM. Claimed, it holds `F7 <slot> <lo> <hi> C9` (a 
 | `H_LSET` `$FE21`, `H_RSET` `$FE26`, `H_FIELD` `$FE2B` | `hk_lrset` (both), `hk_field` |
 | `H_CHOUT` `$FE85`, `H_CHCLOSE` `$FE62`, `H_DGET` `$FE80`, `H_CHIN` `$FE8A` | `hk_chout_e`, `hk_chclose_e`, `hk_dget`, `hk_chin` |
 | `H_FOPEN` `$FE5D` | `hk_dpload` (the dispatcher, below) |
-| `H_ERRP` `$FEFD`, `H_FORM` `$FFAC`, `H_SYST` `$FDF4` | `hk_errp`, `hk_format_gate`, `hk_system` |
+| `H_ERRP` `$FEFD`, `H_FORM` `$FFAC` | `hk_errp`, `hk_format_gate` |
 | `HPHYD` `$FFA7`, `H_RUNC` `$FECB` | `DSKIO_ENTRY` (a foreign host reaches DSKIO here), `hrunc_h` |
 
-`H_SYST` is zerobas's own choice of cell (the reference finds `CALL` handlers through the ROM header). `H_FOPEN` is named for its class, not a verb: it is the cell every file-opening operation reaches, as on the reference. `hook-equate-check` holds `basic/sysvars.inc` and `disk/equates.inc` to the same value for each name, because the BASIC side consults a cell and the disk side claims it.
+`CALL` names reach this ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference; no hook. `H_FOPEN` is named for its class, not a verb: it is the cell every file-opening operation reaches, as on the reference. `hook-equate-check` holds `basic/sysvars.inc` and `disk/equates.inc` to the same value for each name, because the BASIC side consults a cell and the disk side claims it.
 
 `init` is phase 1 only: slot byte, the HIMEM claim, the hooks. Everything below `init_p2` runs from `H_RUNC`, as a stock disk ROM does it; see [disk-rom-host.md](../../docs/concepts/disk-rom-host.md).
 

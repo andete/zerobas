@@ -803,7 +803,6 @@ sub basic/sysvars.inc unused H_ERRO
 sub basic/sysvars.inc unused H_FIELD
 sub basic/sysvars.inc unused H_FILE
 sub basic/sysvars.inc unused H_FOPEN
-sub basic/sysvars.inc unused H_FORM
 sub basic/sysvars.inc unused H_KILL
 sub basic/sysvars.inc unused H_LSET
 sub basic/sysvars.inc unused H_MAIN
