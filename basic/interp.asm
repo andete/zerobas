@@ -176,6 +176,7 @@ ie_go:
                 ; HIMEM, otherwise the diskless one.
                 ; Evidence: scratchpad/himem_probe.py.
                 jp      init_ceil           ; (basic/files.asm) -- back at bh_himem
+                include "basic/pubent-readyr.inc"
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
                 ; leaves a program through it, and so does ours (disk/kernel.asm).

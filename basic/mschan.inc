@@ -75,10 +75,3 @@ ms_save_open:
                 ld      (PTRFIL),hl
                 ret
 
-; ms_filnam -- FILNAM := DISK_FCB_NAME, the 8.3 name where NULO and the disk ROM's BSAVE / BLOAD read it.
-ms_filnam:
-                ld      hl,DISK_FCB_NAME
-                ld      de,FILNAM
-                ld      bc,11
-                ldir
-                ret

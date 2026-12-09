@@ -1135,6 +1135,53 @@ ris_lf:
                 jp      nz,ris_lp           ; not the disk reader: ignored
                 jr      ris_keep            ; C = $0A, kept
 
+; --- le_call / le_call_op: the lineedit tenant's call sequence ----
+; Sequence: ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT / call subrom_call /
+; jp c,subrom_absent_error / ld a,(LE_STATUS) / or a. Used by LIST (list.asm) and the
+; line STORE here; DELETE / RENUM / AUTO call it from sub/pgmedit.asm as p0_le_call_op.
+; Four of the callers set the op immediately before, so `le_call_op` is a second ENTRY
+; that takes it in A.
+;   in:  A = the LE_OP_* code (passed on to the tenant in C).
+;   out: A = LE_STATUS, Z set when it is 0 (ok). Every caller branches on exactly
+;        that, and `ret` preserves both. Does NOT return when the sub-ROM is
+;        absent: subrom_absent_error owns that exit.
+; `relink` below has the same prefix but is deliberately not routed through here: it
+; returns WITHOUT reading LE_STATUS, so this would change the A and flags its callers
+; see (cload.asm has two plain `call relink` sites).
+le_call_op:
+                ld      c,a                 ; the op rides in C (sc_inl1, subrom_call
+                                            ; and CALSLT pass BC)
+                call    sc_inl1             ; tenant call + absent raise
+                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
+                ld      a,(LE_STATUS)
+                or      a
+                ret
+
+; --- chget_getbyte: ARL_GETBYTE source for the CONSOLE ---------
+; `INPUT$(n)` with no `,#f` reads n characters from the KEYBOARD: the same loop the
+; file form runs (sid_read's loop consumes n bytes through this vector), with the
+; keyboard as the source.
+; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
+; mapped throughout.
+; It never reports EOF: the keyboard has no end, so this always returns CF clear
+; and the loop runs exactly n times (INPUT$(n) waits for n keys).
+; It does not echo (CHGET does not), measured on both references.
+; out: A = the key, CF clear. HL preserved (the other sources promise it).
+chget_getbyte:
+                push    hl
+                call    zb_chget
+                pop     hl
+                or      a                   ; CF=0: never EOF
+                ret
+
+; ms_bsave_ret -- $6E95, where MS-BASIC's BSAVE has its file-name parse return (H.PARD's stack word 3). A disk
+; ROM takes BSAVE over by replacing that word; when none does, the parse returns here: Bad file name.
+; Measured on MSX BASIC 1.0 and 2.x (scratchpad/AE_pardret_ref.out).
+                ds      $6E95 - $, $00
+ms_bsave_ret:
+                ld      a,56
+                jp      raise_error
+
 ; ris_cr -- a CR from a disk file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at
 ; (din_call's H.INDS, then H.BAKU gives it back) and taken only when it is an LF.
 ris_cr:
@@ -1148,6 +1195,34 @@ ris_crd:
                 jp      ris_done
 ; An alias of sidr_done, not a second copy.
 ris_done        equ     sidr_done
+
+; init_filechan -- cold-start the file-channel state: no channel open, PRINT to
+; screen, the multi-channel table empty, and MAXFILES = 1 (OPEN #1 works with no
+; MAXFILES on the real CF-3300). Called from `init` before the banner is printed.
+init_filechan:
+                xor     a
+                ld      (PRDEST),a
+                ld      (PRDEV),a           ; default PRINT# sink = disk file
+                ; LPTPOS is plain RAM and holds garbage at power-on; `repl` flushes the
+                ; printer line whenever it is non-zero, so it must be cleared here or the
+                ; first prompt sends a spurious CR/LF to the printer.
+                ld      (LPTPOS),a          ; printer head at column 0
+                ld      (FCH_ACTIVE),a      ; no channel live in the engine globals
+                ; ARL_GETBYTE is not defaulted: every reader sets the vector before its first byte.
+                ; clear the per-channel mode array [0..FCH_CEIL].
+                ld      hl,FCH_MODES
+                ld      b,FCH_CEIL+1
+ifc_zero:
+                ld      (hl),a
+                inc     hl
+                djnz    ifc_zero
+                ld      a,1
+                ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
+                ret
+                ds      $6EC9 - $, $00
+; ms_bload_ret -- $6EC9, the same for BLOAD.
+ms_bload_ret:
+                jr      ms_bsave_ret
 ; --- ni_stritem: one string INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------
 ; Leading blanks and LFs are shed. An unquoted field ends at a comma (taken) or a CR (taken with its LF); an LF
 ; inside it is dropped. A `"` as the first byte opens a quoted field, inside which every byte is data, CR and LF
@@ -1194,30 +1269,6 @@ nst_body:
 ; ex_close is fs_close in sub/filestmt.asm. fch_check_d / fch_check_nz / fch_do_close_ch /
 ; fch_close_all stay here.
 
-; init_filechan -- cold-start the file-channel state: no channel open, PRINT to
-; screen, the multi-channel table empty, and MAXFILES = 1 (OPEN #1 works with no
-; MAXFILES on the real CF-3300). Called from `init` before the banner is printed.
-init_filechan:
-                xor     a
-                ld      (PRDEST),a
-                ld      (PRDEV),a           ; default PRINT# sink = disk file
-                ; LPTPOS is plain RAM and holds garbage at power-on; `repl` flushes the
-                ; printer line whenever it is non-zero, so it must be cleared here or the
-                ; first prompt sends a spurious CR/LF to the printer.
-                ld      (LPTPOS),a          ; printer head at column 0
-                ld      (FCH_ACTIVE),a      ; no channel live in the engine globals
-                ; ARL_GETBYTE is not defaulted: every reader sets the vector before its first byte.
-                ; clear the per-channel mode array [0..FCH_CEIL].
-                ld      hl,FCH_MODES
-                ld      b,FCH_CEIL+1
-ifc_zero:
-                ld      (hl),a
-                inc     hl
-                djnz    ifc_zero
-                ld      a,1
-                ld      (MAXF),a            ; default ceiling = 1 (#1 always usable)
-                ret
-
 ; ===========================================================================
 ; Channel manager (MAXFILES)
 ;
@@ -1247,27 +1298,6 @@ fch_ctx_addr:
                 ld      a,18
                 jp      sh_go               ; op 18: HL = the channel block address
 
-; --- le_call / le_call_op: the lineedit tenant's call sequence ----
-; Sequence: ld ix,SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT / call subrom_call /
-; jp c,subrom_absent_error / ld a,(LE_STATUS) / or a. Used by LIST (list.asm) and the
-; line STORE here; DELETE / RENUM / AUTO call it from sub/pgmedit.asm as p0_le_call_op.
-; Four of the callers set the op immediately before, so `le_call_op` is a second ENTRY
-; that takes it in A.
-;   in:  A = the LE_OP_* code (passed on to the tenant in C).
-;   out: A = LE_STATUS, Z set when it is 0 (ok). Every caller branches on exactly
-;        that, and `ret` preserves both. Does NOT return when the sub-ROM is
-;        absent: subrom_absent_error owns that exit.
-; `relink` below has the same prefix but is deliberately not routed through here: it
-; returns WITHOUT reading LE_STATUS, so this would change the A and flags its callers
-; see (cload.asm has two plain `call relink` sites).
-le_call_op:
-                ld      c,a                 ; the op rides in C (sc_inl1, subrom_call
-                                            ; and CALSLT pass BC)
-                call    sc_inl1             ; tenant call + absent raise
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LINEEDIT)
-                ld      a,(LE_STATUS)
-                or      a
-                ret
 
 ; fch_select -- make channel A the live one: FCH_ACTIVE := A (disk.rom's hooks
 ; find the channel's FCB row through it). A = channel (range-validated, or 0
@@ -1635,23 +1665,6 @@ diskslot_test:
                 or      a
                 ret
     ENDIF
-
-; --- chget_getbyte: ARL_GETBYTE source for the CONSOLE ---------
-; `INPUT$(n)` with no `,#f` reads n characters from the KEYBOARD: the same loop the
-; file form runs (sid_read's loop consumes n bytes through this vector), with the
-; keyboard as the source.
-; Source: CHGET $009F, the BIOS "wait for a character" entry (MSX2 Technical Handbook BIOS list); page 0,
-; mapped throughout.
-; It never reports EOF: the keyboard has no end, so this always returns CF clear
-; and the loop runs exactly n times (INPUT$(n) waits for n keys).
-; It does not echo (CHGET does not), measured on both references.
-; out: A = the key, CF clear. HL preserved (the other sources promise it).
-chget_getbyte:
-                push    hl
-                call    zb_chget
-                pop     hl
-                or      a                   ; CF=0: never EOF
-                ret
 
 ; mrg_storeline -- 0-terminate LINEBUF at MRG_PTR and, if it is a numbered (or blank)
 ; line, hand it to dispatch_line (same tokenise + store_line path as a typed line).

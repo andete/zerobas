@@ -43,7 +43,7 @@ p0_gb_illegal equ 044CCH   ; main's gb_illegal
 p0_eval_addr equ 06598H   ; main's eval_addr
 p0_ztrap_entry equ 05CB2H   ; main's ztrap_entry
 p0_skip_comma equ 0423BH   ; main's skip_comma
-p0_ex_key_stmt equ 07184H   ; main's ex_key_stmt
+p0_ex_key_stmt equ 07182H   ; main's ex_key_stmt
 p0_stmt_error equ 04267H   ; main's stmt_error
 p0_raise_error equ 04287H   ; main's raise_error
 p0_pdf_badname equ 02BE7H   ; main's pdf_badname
@@ -52,7 +52,7 @@ p0_dpl_dio equ 06840H   ; main's dpl_dio
 p0_dpl_direct equ 0683BH   ; main's dpl_direct
 p0_loc_missing equ 061D8H   ; main's loc_missing
 p0_clr_wipe equ 05394H   ; main's clr_wipe
-p0_end_line_end equ 07045H   ; main's end_line_end
+p0_end_line_end equ 0704AH   ; main's end_line_end
 p0_disk_error equ 0695DH   ; main's disk_error
 p0_load_error equ 066DCH   ; main's load_error
 p0_dev_lpt equ 06D0FH   ; main's dev_lpt
@@ -70,12 +70,12 @@ p0_eval_byte_arg equ 044BEH   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04257H   ; main's stmt_bare_end
 p0_mxf_require_end equ 03F02H   ; main's mxf_require_end
 p0_ms_open equ 06D4AH   ; main's ms_open
-p0_fch_check_d equ 06F6AH   ; main's fch_check_d
-p0_fch_check_nz equ 06F7BH   ; main's fch_check_nz
+p0_fch_check_d equ 06F6FH   ; main's fch_check_d
+p0_fch_check_nz equ 06F80H   ; main's fch_check_nz
 p0_fch_modes_ptr equ 06872H   ; main's fch_modes_ptr
-p0_fch_ctx_addr equ 06EF9H   ; main's fch_ctx_addr
-p0_fch_do_close_ch equ 06F85H   ; main's fch_do_close_ch
-p0_fch_close_all equ 06FC6H   ; main's fch_close_all
+p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
+p0_fch_do_close_ch equ 06F8AH   ; main's fch_do_close_ch
+p0_fch_close_all equ 06FCBH   ; main's fch_close_all
 p0_fopen_cross equ 06942H   ; main's fopen_cross
 p0_fatprim_op equ 0632AH   ; main's fatprim_op
 p0_cas_capture_cut equ 03F26H   ; main's cas_capture_cut
@@ -88,8 +88,9 @@ p0_ms_load_open equ 06D82H   ; main's ms_load_open
 p0_ms_close0 equ 051FCH   ; main's ms_close0
 p0_ms_save_open equ 06D90H   ; main's ms_save_open
 p0_ms_save_tok equ 05E8FH   ; main's ms_save_tok
-p0_ms_bsv equ 0520EH   ; main's ms_bsv
-p0_dsk_ascii_drive equ 0702AH   ; main's dsk_ascii_drive
+p0_ms_bsave equ 0520EH   ; main's ms_bsave
+p0_ms_bload equ 05213H   ; main's ms_bload
+p0_dsk_ascii_drive equ 0702FH   ; main's dsk_ascii_drive
 p0_run_prog_top equ 06718H   ; main's run_prog_top
 p0_disk_prog_load equ 0681CH   ; main's disk_prog_load
 p0_sv_tenant equ 0692EH   ; main's sv_tenant
@@ -114,7 +115,7 @@ p0_dpl_oom equ 06848H   ; main's dpl_oom
 p0_print_msg equ 07634H   ; main's print_msg
 p0_err_verify equ 06785H   ; main's err_verify
 p0_exa_loop equ 076B0H   ; main's exa_loop
-p0_le_call_op equ 06EFFH   ; main's le_call_op
+p0_le_call_op equ 06E82H   ; main's le_call_op
 p0_print_string equ 0452DH   ; main's print_string
 p0_list_num equ 0624AH   ; main's list_num
 p0_print_in_hl equ 0760AH   ; main's print_in_hl

@@ -93,7 +93,7 @@ fname_expr equ 06D25H
 pdfcb_resume equ 06D1EH
 parse_disk_fcb equ 0668BH
 eval equ 04A8BH
-fch_check equ 06F75H
+fch_check equ 06F7AH
 fch_mode_class equ 06C40H
 tgt_store_desc equ 05BC2H
 req_letter equ 04100H
@@ -105,11 +105,11 @@ req_operand equ 04143H
 str_eval equ 048EFH
 type_mismatch_error equ 04275H
 stmt_error equ 04267H
-fch_ctx_addr equ 06EF9H
+fch_ctx_addr equ 06F08H
 disk_error equ 0695DH
 read_line equ 04534H
-chget_getbyte equ 07050H
-fch_close_all equ 06FC6H
+chget_getbyte equ 06E8CH
+fch_close_all equ 06FCBH
 eval_int16_checked equ 044AAH
 check_expr_errors equ 04386H
 eval_byte_arg equ 044BEH

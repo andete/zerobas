@@ -2820,7 +2820,7 @@ exs_tail:
                 ; file_tenant (sub/filestmt.asm; sub.sym: p0_X = main's X), of ls_tenant
                 ; (sub/loadsave.asm) and of scr_tenant (sub/scrstmt.asm); ex_key_stmt is
                 ; scr_key's KEY(n) exit (basic/trapstmt.asm)
-                ; z80flow: targets exec_stmt run_prog_top end_line_end bp_ret bload_cont ms_bsv key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt
+                ; z80flow: targets exec_stmt run_prog_top end_line_end bp_ret bload_cont ms_bsave ms_bload key_drain disk_error load_error clr_wipe exa_loop ex_key_stmt
                 ret                         ; -> the continuation, HL = its cursor
 
 ; (trap_syntax, the trappable ERR 2 of the trap statements, is an alias of pl_syntax

@@ -223,9 +223,9 @@
           does the same (the THEN / ELSE and nested-call rows match the reference on the VG-8020).
           The two words are the same on the CF-2000 (Japanese MSX BASIC 1.0) and the NMS 8250 (MSX2 BASIC), and
           the NMS 8250's own disk ROM also keys on the exact word (Joost asked, 2026-12-09).
-          🔴 TEMPORARY BREAK: zerobas's own BSAVE / BLOAD to disk. Main's name parse must return through
-          $6E95 / $6EC9 as MS-BASIC's does (two pinned stubs raising 56 when no disk ROM takes over); until
-          then the disk ROM does not take over main's BSAVE / BLOAD.
+          ✅ Main's BSAVE / BLOAD now return through MS-BASIC's own words: ms_bsave / ms_bload push $6E95 /
+          $6EC9 for the parse, and two pinned stubs there raise Bad file name when no disk ROM takes over.
+          `IF 1 THEN BLOAD "P.BIN"` loads on zerobas as on the VG-8020 (bscmp part 1).
           🔎 **BLOAD swallows a mid-file read error (found by the test rewrite, 2026-12-09):** bld_lp ends
           through bin_end on an error as on the end, DISKOP_ERR left at 70, no error raised. Not yet measured
           on the reference; test_hk_dpbload's "eject mid-file" row asserts today's behaviour.

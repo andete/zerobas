@@ -201,7 +201,7 @@ ls_bload:
                 call    p1cb                ; HL -> the staged '"'-terminated copy
                 ld      (BL_PTR),hl         ; staged name ptr -> tenant
                 call    ls_fname_cas        ; NZ = a disk name (HL kept)
-                jp      nz,lbs_disk
+                jp      nz,lbl_disk
                 call    ls_pcr_bload        ; the whole tail, HERE
                 ld      ix,p0_fch_park
                 call    p1cb                ; park the live channel
@@ -380,11 +380,14 @@ ls_bsave:
                 ld      (VRAM_FLAG),a       ; default RAM source; ",S" sets it below
                 call    ls_fname_dev
                 jr      z,lbs_cas           ; matched "CAS:" -> tape (HL past the prefix)
-lbs_disk:                                   ; BLOAD's disk arm joins here
+                ; A disk name: main's ms_bsave / ms_bload parse it as MS-BASIC does, through H.PARD, and the
+                ; disk ROM takes the statement over there (the addresses, ,S / ,R, the file, the statement's end).
                 call    ls_fcb              ; DISK_FCB (56 on a wildcard)
-                ; A disk name: main's ms_bsv parses it as MS-BASIC does, through H.PARD, and the disk ROM
-                ; takes the statement over there (the addresses, ,S / ,R, the file, the statement's end).
-                ld      de,p0_ms_bsv        ; a CONTINUATION
+                ld      de,p0_ms_bsave      ; a CONTINUATION
+                ret
+lbl_disk:                                   ; BLOAD's disk arm
+                call    ls_fcb
+                ld      de,p0_ms_bload      ; a CONTINUATION
                 ret
 lbs_cas:
                 call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name
