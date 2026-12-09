@@ -170,9 +170,8 @@
           reached as the sub ROM's continuation ms_bsv); FILNAM holds the 8.3 name and HL the text past it when
           that word is taken. The VG-8020 and zerobas print the same screens for BSAVE / BLOAD plain, with an
           offset, `A:` and `,R`, `,S`, BSAVE with one address and none, BLOAD of a missing file and of a text
-          file, a wildcard BSAVE, and a trapped 53 in a program; the files are byte-identical. Still broken:
-          AUTOEXEC.BAS, and BSAVE / BLOAD in a THEN / ELSE clause (the 🔴 below, now seen on zerobas too:
-          `IF 1 THEN BLOAD "P.BIN"` is 56 there, the VG-8020 loads it).
+          file, a wildcard BSAVE, and a trapped 53 in a program; the files are byte-identical. AUTOEXEC.BAS and
+          BSAVE / BLOAD in a THEN / ELSE clause, broken then, are fixed below (2026-12-09).
           ✅ **SAVTXT as MS-BASIC keeps it (2026-12-09):** the `:` before the statement, the line before's end
           byte at a line's start, KBFMIN's `:` before the direct buffer; a THEN / ELSE clause keeps its IF's.
           Main's readers step past it (basic/field.asm stmt_start). The VG-8020 and zerobas print the same SAVTXT
@@ -359,7 +358,9 @@
         drives channels MS-BASIC's way (its file blocks through the published FILTAB / PTRFIL, the hooks called with
         MS-BASIC's registers) and today's zerobas-private channel handlers and their calbak glue GO, not stay beside.
         So the disk-ROM price is a DELTA (likely a saving: the generic layer leaves), not the budget's "500-1500?" added.
-      🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
+      ✅ **Fixed 2026-12-09 (Joost's (A), above; scratchpad/AE_autoexec_ref.out).** Residual: foreignbasic-acceptance
+        still has no boot row; the four cases are scratchpad/autoexec_ref.py's.
+        Was: 🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
         (disk/kernel-errtext.asm) copies `0,"RUN",0` to BUF+9 whatever the disk holds; the references write
         `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (disk/docs/disk-basic-hooks.md,
         "The hand-over at boot"). foreignbasic-acceptance has no boot row, so its 43 rows did not see it. Fix: find

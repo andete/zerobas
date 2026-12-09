@@ -84,19 +84,25 @@ Each family is one slice: built, its rows on both machines, one gate.
    removals come before family 4 adds.
 4. **SAVE, LOAD, MERGE, RUN "file"**: PARD, NODE, SAVE / MERG (cells no disk ROM claims; main calls them as BASIC
    does), NULO with E = $80 / 2 / 1; BINS, BINL, or INDS for an ASCII file; then AUTOEXEC.BAS. The reference's
-   hand-over writes `RUN"AUTOEXEC.BAS` into BASIC's line buffer; this disk ROM writes only `RUN` so far
-   (D-FOREIGNCHAN), and main's own boot path is the zerobas-host branch of the same hand-over.
+   hand-over writes `RUN"AUTOEXEC.BAS` into BASIC's line buffer, and main's own boot path is the zerobas-host
+   branch of the same hand-over.
    ✅ LOAD, LOAD ,R, RUN "file", MERGE built 2026-12-09 (basic/cload.asm disk_prog_load, basic/mschan.inc
    ms_load_open): NULO E = 1 on file 0, BINL for a tokenised file, INDS then NTFL for an ASCII one. BINL leaves
    through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go). Not yet: the
-   PARD, NODE and MERG calls before NULO; AUTOEXEC.BAS.
+   PARD, NODE and MERG calls before NULO.
+   ✅ AUTOEXEC.BAS built 2026-12-09 (disk/kernel-errtext.asm hrunc_tail, basic/cload.asm autoexec_run): the disk
+   ROM writes `RUN"AUTOEXEC.BAS` at BUF+10 on both hosts, `RUN` when there is no such file; main runs the line
+   through dispatch_line when the quote is there ([AE_autoexec_ref.out](../scratchpad/AE_autoexec_ref.out)).
    ✅ SAVE, SAVE ,A built 2026-12-09 (basic/files.asm ms_save_tok, sub/loadsave.asm): NULO E = $80 then BINS;
    NULO E = 2, the listing through FILO, NTFL. Not yet: the PARD, NODE and SAVE calls before NULO.
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
-   ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsv): H.PARD in MS-BASIC's frame
-   (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and HL past the
-   name when the disk ROM takes slot 3. In a THEN / ELSE clause the disk ROM still reads the IF (D-FOREIGNCHAN).
-6. **The private layer goes**: chan_gate, chan_gate_bare, fopen_cross, the FOPEN_SEL selectors, the H_CHIN /
+   ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsave / ms_bload): H.PARD in
+   MS-BASIC's frame (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and
+   HL past the name when the disk ROM takes slot 3. Slot 3 is MS-BASIC's own BSAVE / BLOAD return word ($6E95 /
+   $6EC9, main's ms_bsave_ret / ms_bload_ret are pinned there), which is how the disk ROM tells the two apart from
+   every other PARD, in a THEN / ELSE clause as anywhere (D-FOREIGNCHAN).
+6. **The private layer goes**: chan_gate, chan_gate_bare, the FOPEN_SEL selectors (fopen_cross and
+   FOPEN_SEL_AUTO already gone), the H_CHIN /
    H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The
    cassette, CRT:, LPT: and GRP: devices keep main's own paths. Two host-specific paths are also private and go
    with them: main's CALSLT to the disk ROM's banner entry at $7F7C (basic/interp.asm), and the disk ROM's
