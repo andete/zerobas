@@ -1,0 +1,16 @@
+D-DISKMSENT row 5: LOAD relinks through MS-BASIC's $4253 (DE = TXTTAB, through CALBAS), as the NMS 1200's LOAD does.
+Probe: scratchpad/xchanload.py --machine M --line "...": a program SAVEd with its first line's link corrupted
+(as a program saved with another TXTTAB carries other links), then LOADed and LISTed.
+  10 PRINT "ONE" / 20 PRINT "TWO" / POKE &H8001,&H70:SAVE"L.BAS" / NEW / LOAD"L.BAS" / LIST
+  PRINT HEX$(PEEK(&H8001)+256*PEEK(&H8002)) / LOAD"L.BAS",R
+
+BEFORE (4d4ae6719's disk ROM):
+  REF_VG_8020_NMS_1200        10 PRINT "ONE" / 20 PRINT "TWO" / 800D
+  ZB_FOREIGN_VG_8020          10 PRINT "ONE" / 0 / 55235 PAINT10POKEPOKE... (the reference BASIC does not relink
+                              after H.BINL; the disk ROM must)
+  C-BIOS_MSX1_EU_REPACK_DISK  10 PRINT "ONE" / 20 PRINT "TWO" / 800D (zerobas relinks on its own)
+AFTER, all three machines alike:
+  10 PRINT "ONE" / 20 PRINT "TWO" / 800D / LOAD"L.BAS",R prints ONE, TWO
+
+Not adopted, with the same output without them: $54F7 (the NMS 1200's SAVE walks the program to its end; ours writes
+TXTTAB..VARTAB), $6B24 / $6C1C (BASIC's close of file A; ours closes the file itself).

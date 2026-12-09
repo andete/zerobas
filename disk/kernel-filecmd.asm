@@ -460,6 +460,9 @@ hd_last:        ld      hl,(FREAD_LEFT)
                 ld      bc,(FREAD_LEFT)
                 ldir
 hd_end:         ld      (VARTAB),de         ; the program's end
+                ld      de,(TXTTAB)         ; MS-BASIC's relink ($4253, through CALBAS) from TXTTAB, as the NMS
+                ld      ix,$4253            ; 1200's LOAD: a file saved with other line links (another TXTTAB)
+                call    hkd_calbas          ; lists right (scratchpad/AE_diskmsent_r5.out)
                 ld      a,(FILNAM)          ; BASIC's run flag: $FF for LOAD ,R
                 inc     a
                 ld      b,$8A               ; LOAD ,R: RUN

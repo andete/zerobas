@@ -20,6 +20,9 @@
       ⬜ **4. The file-name parse:** `fb_fname` / `fb_parse` / `fb_83` (about 200 B) against the NMS 1200's $6A0E, which
          asks H.PARD for the drive. The largest gain and the largest risk: the errors (56, 62) and the name's case must
          stay the same under both BASICs.
-      ⬜ **5. SAVE / LOAD:** the program walk ($54F7), the relink ($4253), the closes ($6B24, $6C1C). Size ours first.
+      ✅ **5. SAVE / LOAD (2026-12-09):** LOAD now relinks through $4253, as the NMS 1200's: under the reference
+         BASIC a program saved with other line links (another TXTTAB) listed garbage. $54F7 (SAVE's walk to the end)
+         and $6B24 / $6C1C (BASIC's close of file A) are not needed: ours writes TXTTAB..VARTAB and closes the file
+         itself, with the same output. Evidence: scratchpad/AE_diskmsent_r5.out.
       ✅ **6. H.BAKU's return (2026-12-09):** the return word := $6E41, as the NMS 1200's, instead of "+ 8"; named in
          disk/docs/disk-basic-hooks.md. Evidence: scratchpad/AE_diskmsent_r6.out.
