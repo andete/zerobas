@@ -170,6 +170,8 @@ hrunc_tail:
                 jr      hrt_plain
 hrt_find:
                 call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
+                ld      hl, DSK_STAMP + 1   ; the look-up's reads set 256 interrupts back (CF kept): the first
+                dec     (hl)                ; DSKCHG after start-up reads the disk, as on the references
                 jr      nc, hrt_line
                 xor     a
 hrt_plain:
