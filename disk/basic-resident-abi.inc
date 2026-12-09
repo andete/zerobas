@@ -107,7 +107,7 @@ str_eval equ 048EFH
 type_mismatch_error equ 0428DH
 stmt_error equ 0427FH
 fch_ctx_addr equ 06F08H
-disk_error equ 07445H
+disk_error equ 07444H
 read_line equ 0452EH
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FCBH

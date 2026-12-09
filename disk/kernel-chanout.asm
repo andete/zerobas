@@ -445,8 +445,7 @@ msn_open:
                 jr      msn_made
 msn_ap:
                 call    ff_name             ; APPEND: the file must exist
-                ld      a,53                ; File not found
-                jp      c,hk_err_exit
+                jr      c,msn_nf
                 call    msn_app
                 jr      msn_made
 msn_out:
@@ -461,10 +460,16 @@ msn_made:
                 call    dir_index_fwr
                 ld      (ix+25),a
                 ret
+; msn_nf -- no such file: the block is closed again (+0 := 0) before the error, so the name is not "open"
+; afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54).
+msn_nf:
+                ld      a,53                ; File not found
+                ld      hl,(PTRFIL)
+                ld      (hl),0
+                jp      hk_err_exit
 msn_in:
                 call    ff_name
-                ld      a,53                ; File not found
-                jp      c,hk_err_exit
+                jr      c,msn_nf
                 call    din_open            ; +3 := the first byte
                 call    din_held
                 ld      b,(hl)

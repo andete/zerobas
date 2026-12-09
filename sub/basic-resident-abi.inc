@@ -53,7 +53,7 @@ p0_dpl_direct equ 0683BH   ; main's dpl_direct
 p0_loc_missing equ 061D8H   ; main's loc_missing
 p0_clr_wipe equ 05394H   ; main's clr_wipe
 p0_end_line_end equ 0704AH   ; main's end_line_end
-p0_disk_error equ 07445H   ; main's disk_error
+p0_disk_error equ 07444H   ; main's disk_error
 p0_load_error equ 066DCH   ; main's load_error
 p0_dev_lpt equ 06D0FH   ; main's dev_lpt
 p0_dev_crt equ 06D14H   ; main's dev_crt
@@ -114,11 +114,11 @@ p0_cas_ascii_load equ 06792H   ; main's cas_ascii_load
 p0_load_commit_prog equ 06772H   ; main's load_commit_prog
 p0_dpl_err equ 06836H   ; main's dpl_err
 p0_dpl_oom equ 06848H   ; main's dpl_oom
-p0_print_msg equ 0763EH   ; main's print_msg
+p0_print_msg equ 0763DH   ; main's print_msg
 p0_err_verify equ 06785H   ; main's err_verify
-p0_exa_loop equ 076BAH   ; main's exa_loop
+p0_exa_loop equ 076B9H   ; main's exa_loop
 p0_le_call_op equ 06E84H   ; main's le_call_op
 p0_print_string equ 04527H   ; main's print_string
 p0_list_num equ 0624AH   ; main's list_num
-p0_print_in_hl equ 07614H   ; main's print_in_hl
+p0_print_in_hl equ 07613H   ; main's print_in_hl
 p0_rn_undefined equ 001B2H   ; main's rn_undefined

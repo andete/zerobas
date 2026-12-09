@@ -16,10 +16,8 @@
 ; --- ex_call / _<name> -- extended-statement dispatch -----------------------
 ; HL -> the CALL token (ex_call) or the '_' char (ex_call_us).
 ex_call:
-                inc     hl                  ; past the CALL token
-                jr      exc_name
 ex_call_us:
-                inc     hl                  ; past '_'
+                inc     hl                  ; past the CALL token, or past '_'
 exc_name:
                 call    skip_spaces
                 ld      de,PROCNM
@@ -46,8 +44,10 @@ exn_end:
                 ld      e,a
                 pop     af
                 push    af
+                push    de                  ; RDSLT changes DE
                 inc     hl
                 call    RDSLT
+                pop     de
                 ld      d,a
                 push    de
                 pop     ix
