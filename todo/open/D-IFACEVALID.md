@@ -26,6 +26,13 @@
            fires it on every byte (tried and reverted); the calls belong at those statement sites, ~3 B each plus
            a shared ~11 B frame (push the block, HL + 4, A = 0, call, pop), and main's segments are near full.
            Our disk ROM's GETP has no side effect, so this is a sequence difference, not a function one.
+           📏 With --exits (same file): SETF is entered with HL = the block, A = its mode, PTRFIL = the block, right
+           after GETP's exit. SAVD is BASIC's function dispatch (A = twice the function's index, HL / DE BASIC's own
+           routine addresses), so main cannot fire it with the reference's registers. The reference's LOC and LOF
+           handlers enter GETP themselves (inside the hook, IX in BASIC): a phase A row for our disk ROM, not main's.
+           ❓ **For Joost:** GETP at OPEN (+ SETF), CLOSE and EOF / LOC / LOF costs ~30-40 B of main (OPEN's path
+           has dropped the file number when NULO returns), for hooks our disk ROM answers without side effects.
+           Build it, or leave the sequence difference listed?
         3. **No private crossings:** every call from main into the disk ROM is a hook cell or a header entry ($4004
            STATEMENT, $4006 device, ...), and every call from the disk ROM into BASIC is a published entry through
            CALBAS; a grep plus a breakpoint run (page 1 in the disk ROM's slot, entered from anywhere but those).
