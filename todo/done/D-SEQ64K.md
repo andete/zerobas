@@ -1,4 +1,4 @@
-- [ ] **D-SEQ64K — A sequential file past 65280 B loses its tail on our disk ROM**
+- [x] **D-SEQ64K — A sequential file past 65280 B loses its tail on our disk ROM**
       🎚️ TIER 6 — every edge, but data loss: first in line (filed 2026-12-09).
       🤖 **AUTONOMOUS** — a fix and the measured row.
 
@@ -10,3 +10,6 @@
       ZB_FOREIGN_VG_8020 and C-BIOS_MSX1_EU_REPACK_DISK. Check APPEND and LOC past 64 KB too.
       Also seen: writing those 68 KB takes our disk ROM over 60 s of emulated time where the NMS 1200 needs less.
       Measure both before calling it a difference.
+      ✅ **DONE (2026-12-09):** dout_write and msn_app (APPEND) are 24-bit. 270 lines read back as 270, LOF 68041,
+      APPEND past 64 KB and at record and cluster edges as the reference, on both BASICs
+      (scratchpad/AE_seq64k.out). The write speed is still to be measured.

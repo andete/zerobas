@@ -739,9 +739,12 @@ conin:
 msn_app:
                 call    set_first           ; the row's first cluster
                 ld      hl,(FAT_FILESIZE)
+                ld      a,(FAT_FILESIZE+2)
                 ld      (ix+16),l
-                ld      (ix+17),h           ; the size (a 64 KB file at most)
-                ld      a,h
+                ld      (ix+17),h
+                ld      (ix+18),a           ; the size, 24 bits (a file may pass 64 KB)
+                ld      e,a
+                or      h
                 or      l
                 ret     z                   ; empty: nothing to resume
                 ld      b,l                 ; B = bytes into the last record
@@ -749,32 +752,37 @@ msn_app:
                 ld      a,b
                 or      a
                 jr      nz,mna_rr
-                dec     h                   ; a whole last record: re-load it all
+                ld      a,h                 ; a whole last record: re-load it all
+                or      a
+                jr      nz,mna_dech
+                dec     e
+mna_dech:
+                dec     h
 mna_rr:
                 call    set_rr              ; the random record: that record's start
+                ld      (ix+35),e
                 push    bc                  ; [B = the count, 0 = 256]
-                ld      a,h
-                srl     a                   ; A = the record's sector in the file
-                ld      c,0                 ; C = its cluster's index in the chain
-                ld      hl,FAT_SECPERCLUS
-mna_div:
-                cp      (hl)
-                jr      c,mna_divd
-                sub     (hl)
-                inc     c
-                jr      mna_div
-mna_divd:
-                ld      (ix+30),c           ; the cluster's index in the chain (+30)
-                ld      (ix+31),0
-                ld      (FWR_SECIDX),a
+                ld      l,h
+                ld      h,e
+                call    hl_shr1             ; HL = the record's sector in the file
+                ld      a,(FAT_SECPERCLUS)
+                dec     a
+                and     l
+                ld      (FWR_SECIDX),a      ; its sector in the cluster (a power-of-two count)
+                call    spc_div             ; HL = its cluster's index in the chain
+                ld      (ix+30),l
+                ld      (ix+31),h
+                ld      b,h
+                ld      c,l
                 ld      hl,(FAT_FIRSTCLUS)  ; = the row's DOUT_FIRST (set_first above)
-                ld      b,c                 ; C clusters on (C <= 127: inc b cannot wrap)
-                inc     b
-                jr      mna_wn
 mna_walk:
+                ld      a,b
+                or      c
+                jr      z,mna_there
                 call    fat_next_cluster    ; HL = the next cluster (BC kept)
-mna_wn:
-                djnz    mna_walk
+                dec     bc
+                jr      mna_walk
+mna_there:
                 call    set_c28
                 ld      (FWR_CLUS),hl
                 call    dout_secread        ; FAT_DBUF = the record's sector

@@ -315,42 +315,6 @@ verify_body:
 ; the contract body behind it; a stub body only preserves the registers.
 ; Clean-room: exposing ABI entry points + own contract code, never shared-kernel bytes -- the same
 ; legitimacy class as the $4010 BIOS jump table. Veneer safety confirmed by a probe.
-; ms_mki -- H.MKI: MKI$'s argument as a 16-bit integer, then the string of its two bytes. BASIC hands the argument
-; unconverted (DAC / VALTYP, measured): an integer as it is; a float truncated toward zero from its BCD digits,
-; Overflow outside -32768..32767, as the CF-3300 answers.
-; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/mkirange_run.out.
-ms_mki:
-                ld      a,(FACTYP)
-                cp      2
-                ld      hl,(FAC+2)
-                jr      z,hkmi_store        ; an integer: DAC+2
-                call    fac_mag             ; HL = |x| truncated, CF = past 65535
-                jr      c,hkmi_ovf
-                ld      a,(FAC)
-                rla                         ; CF = the sign
-                jr      c,hkmi_neg
-                bit     7,h                 ; positive: at most 32767
-                jr      nz,hkmi_ovf
-                jr      hkmi_store
-hkmi_neg:
-                xor     a                   ; HL = -HL
-                sub     l
-                ld      l,a
-                sbc     a,a
-                sub     h
-                ld      h,a                 ; (A = H)
-                ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
-                bit     7,h
-                jr      nz,hkmi_store
-                or      l
-                jr      nz,hkmi_ovf
-hkmi_store:
-                ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
-                ld      c,2
-                jp      ms_mkstr
-hkmi_ovf:
-                ld      a,6                 ; Overflow
-                jp      hk_err_exit
 
 ; fac_mag32 -- DE:HL = |FAC| truncated toward zero, for a float FAC: the integer digits of FAC's
 ; BCD (sign|exp-64, then two digits a byte, high nibble first). CF = 1 when the magnitude passes

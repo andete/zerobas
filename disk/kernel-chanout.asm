@@ -228,16 +228,23 @@ dk_clus:
                 call    set_hl_first
                 call    get_rr
                 add     hl,bc
-                call    set_rr              ; the random record (64 KB max: the size's high word stays 0)
-dwr_szcmp:                                  ; (wrrnd_extend's compare too: HL = the new size)
+                call    set_rr              ; the random record, 24 bits: a file may pass 64 KB, as on
+                ld      a,(ix+35)           ; the reference (scratchpad/AE_seq64k.out)
+                adc     a,0
+                ld      (ix+35),a
+dwr_szcmp:                                  ; (wrrnd_extend's compare too: A:HL = the new size, A = 0)
+                ld      c, a                ; C:HL = the random record
                 ld      e, (ix+16)
                 ld      d, (ix+17)
                 ex      de, hl
                 or      a
-                sbc     hl, de              ; size - random record
+                sbc     hl, de
+                ld      a, (ix+18)
+                sbc     a, c                ; size - random record, 24 bits
                 jr      nc, dwr_lof         ; the size already reaches it
                 ld      (ix+16), e
-                ld      (ix+17), d          ; size := the random record
+                ld      (ix+17), d
+                ld      (ix+18), c          ; size := the random record
 dwr_lof:
                 xor     a                   ; A = 0, CF = 0
                 ret

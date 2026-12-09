@@ -286,6 +286,55 @@ ms_getp:
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
                 jp      ch_drop
+; ms_mki -- H.MKI: MKI$'s argument as a 16-bit integer, then the string of its two bytes. BASIC hands the argument
+; unconverted (DAC / VALTYP, measured): an integer as it is; a float truncated toward zero from its BCD digits,
+; Overflow outside -32768..32767, as the CF-3300 answers.
+; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/mkirange_run.out.
+ms_mki:
+                ld      a,(FACTYP)
+                cp      2
+                ld      hl,(FAC+2)
+                jr      z,hkmi_store        ; an integer: DAC+2
+                call    fac_mag             ; HL = |x| truncated, CF = past 65535
+                jr      c,hkmi_ovf
+                ld      a,(FAC)
+                rla                         ; CF = the sign
+                jr      c,hkmi_neg
+                bit     7,h                 ; positive: at most 32767
+                jr      nz,hkmi_ovf
+                jr      hkmi_store
+hkmi_neg:
+                xor     a                   ; HL = -HL
+                sub     l
+                ld      l,a
+                sbc     a,a
+                sub     h
+                ld      h,a                 ; (A = H)
+                ; |x| 1..32768 negates to $FFFF..$8000 (bit 15 set), 0 stays 0, 32769..65535 to $7FFF..$0001
+                bit     7,h
+                jr      nz,hkmi_store
+                or      l
+                jr      nz,hkmi_ovf
+hkmi_store:
+                ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
+                ld      c,2
+                jp      ms_mkstr
+hkmi_ovf:
+                ld      a,6                 ; Overflow
+                jp      hk_err_exit
+; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
+; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
+; Clobbers A.
+rr_at_size:
+                ld      a, (ix+33)
+                cp      (ix+16)
+                ret     nz
+                ld      a, (ix+34)
+                cp      (ix+17)
+                ret     nz
+                ld      a, (ix+35)
+                cp      (ix+18)
+                ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

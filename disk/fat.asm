@@ -627,7 +627,7 @@ din_held:
                 dec     hl
                 ret
 
-; (din_fetch: disk/pageenv.asm; rr_at_size: kernel.asm)
+; (din_fetch: disk/pageenv.asm; rr_at_size: kernel-errtext.asm)
 
 ; din_fill -- the record := the file's next (up to) 256 bytes, read at the FCB's
 ; random record (RS = 1, so it is the byte offset) through k47b2_seek, which
@@ -642,7 +642,7 @@ din_fill:
                 ; offset inside a sector reads that sector even when nothing is
                 ; left to deliver (wrong error 70 in an ejected drive, a wasted
                 ; sector read per EOF()). 24 bits: a floppy file's size never reaches +19.
-                call    rr_at_size          ; (kernel.asm)
+                call    rr_at_size          ; (kernel-errtext.asm)
                 scf
                 ret     z                   ; RR = the size: the end
                 ld      hl, 1

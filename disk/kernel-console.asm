@@ -353,19 +353,6 @@ innoe_body:
                 di
                 call    br_mainin_tmpl
                 jp      dirio_chget         ; CHGET + the shared exit (runtime.asm)
-; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
-; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
-; Clobbers A.
-rr_at_size:
-                ld      a, (ix+33)
-                cp      (ix+16)
-                ret     nz
-                ld      a, (ix+34)
-                cp      (ix+17)
-                ret     nz
-                ld      a, (ix+35)
-                cp      (ix+18)
-                ret
 login_body:
                 ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
                 ld      b, a                ; B := DRVCNT (loop counter, temporarily)

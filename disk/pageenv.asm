@@ -68,7 +68,7 @@ lpe_loop:
 ; loaded first (din_fill, disk/fat.asm). CF = none (the end, a failed read). IX = the row. Clobbers BC, DE, HL.
 ; +6 is the index of the last byte fetched, as on the CF-3300.
 din_fetch:
-                call    rr_at_size          ; Z = the file's last record (kernel.asm)
+                call    rr_at_size          ; Z = the file's last record (kernel-errtext.asm)
                 ld      c, 255
                 jr      nz, dft_cmp
                 ld      c, (ix+16)
