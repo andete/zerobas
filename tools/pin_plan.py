@@ -87,6 +87,7 @@ PINS = [
     # Every pin the source places as a `ds` pad is listed here, so each is checked
     # and the wall readout counts the pad in front of it. $3283 crt_rows is not
     # pinned: the sub ROM takes it from the resident ABI.
+    Pin(0x2F99, 4, bytes.fromhex("22F8F7C9"), None, "D-IFACEVALID MAKINT: ld (DAC+2),hl / ret (page 0: CALLF maps only it)"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.
@@ -111,7 +112,10 @@ PINS = [
     Pin(0x4253, 8, bytes.fromhex("2AC2F62B2B2296FC"), None, "D-IFACEVALID relink: PRGEND := VARTAB - 2, then relink"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
     Pin(0x6C1C, 8, bytes.fromhex("E521000022" "64F8E1"), None, "D-IFACEVALID PTRFIL := 0, HL kept"),
+    Pin(0x46FF, 3, "jp", "ms_uhl_sng", "D-IFACEVALID unsigned HL -> single: jp ms_uhl_sng"),
     Pin(0x4AFF, 2, bytes.fromhex("AFC9"), None, "D-IFACEVALID after FILES: xor a / ret"),
+    Pin(0x521F, 3, "jp", "conint_body", "D-IFACEVALID CONINT: jp conint_body (ld de,(DAC+2), into get_byte_arg)"),
+    Pin(0x6A6D, 3, "jp", "ms_blk", "D-IFACEVALID FILIDX: jp ms_blk (HL = file A's block, A = its mode)"),
     Pin(0x6A0E, 3, "call", "fname_expr", "D-IFACEVALID file-name parse: call fname_expr, jp ms_fname"),
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),

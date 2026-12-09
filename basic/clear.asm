@@ -130,7 +130,8 @@ clr_floor:
                 jr      c,clr_h_ok          ; value >= floor -> accepted
 clr_oom:
                 ld      a,6                 ; value < floor -> ERR 7 Out of memory
-                jr      clr_h_set           ; (fperr_to_err[6] = 7)
+                db      $21                 ; (fperr_to_err[6] = 7); ld hl,nn: steps over the
+                                            ; next 2-byte load (HL is popped below)
 clr_h_ill:
                 ld      a,3                 ; ERR 5 Illegal function call
 clr_h_set:                                  ; (fperr_to_err[3] = 5)

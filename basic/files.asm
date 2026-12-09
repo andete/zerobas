@@ -298,13 +298,100 @@ ms_namfil:                                  ; $6A0E
                 call    fname_expr
                 call    parse_disk_fcb      ; DISK_FCB_DRV / DISK_FCB_NAME, which ms_fname hands on
                 jp      ms_fname
-; cal_gb_past -- cal_getbyte (basic/cload.asm) asked at the latched terminal EOF: answer without crossing
-; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
-; stopped early.
-cal_gb_past:
-                inc     (hl)
-                scf
+; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
+; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
+ex_strig_stmt:
+                call    inc_skip_paren      ; past the STRIG selector byte; Z iff `(`
+                jp      nz,trap_syntax
+                call    inc_eval            ; DE = n; HL past the expression
+                call    get_byte_arg        ; A = E = n (ERR 6 > int16, ERR 5 > 255/neg)
+                cp      5                   ; triggers 0..4
+                jp      nc,gb_illegal       ; STRIG(5..255) -> ERR 5
+                add     a,ZTI_STRIG0
+                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
+                push    de                  ; the exec-continue cursor
+                ld      b,a
+                cp      ZTS_ON
+                jr      nz,tt_noseed        ; not enabling
+                ld      a,(hl)
+                and     ZTS_STATE_MASK
+                cp      ZTS_ON              ; ZF=1 iff already ON -> not a transition
+                jr      tt_flag
+tt_noseed:      xor     a                   ; ZF = 1 -> do not seed
+tt_flag:        push    af                  ; carry the decision across set_state
+                ld      a,b                 ; A = the new state
+                call    set_state           ; maintains the TRAPENA "# ON" count
+                pop     af
+                jr      z,tt_px
+                set     6,(hl)              ; seed the edge shadow (ZTS_SHADOW)
+tt_px:          jp      pop_exec
+vlf_found_int:
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
                 ret
+; --- ev_f_keyed: ev_f for a NUMERIC name cl_opnd_lo has already keyed ------------
+; In: BC = key, IX = past the name, VARTYPE numeric. ev_f's own guard first (it
+; leaves AS the factor on a refusal, so nothing may be pushed before it), then
+; ev_f_var's tail: `(` -> an array element, else the scalar (check_vartype_num is
+; moot: a string name never comes here).
+ev_f_keyed:
+                call    stk_guard           ; HL clobbered, BC kept
+                push    ix
+                pop     hl
+                ld      a,(hl)
+                cp      '('
+                jp      z,ev_f_arr
+                ld      a,(VARTYPE)     ; (falls into var_load_fac)
+
+; --- var_load_fac: BC=key, A=type -> FAC set, FACTYP=type, DE=int16 fast ----
+; path (same sticky-FACTYP + flt_int_result contract ev_f_float uses for
+; literals). An unset variable reads back as 0 (MSX auto-init).
+; Clobbers A, B, C, D, E, H, L.
+var_load_fac:
+                push    af                  ; stash the target type across the call
+                call    var_find_typed      ; BC,A -> CF/HL
+                jr      c,vlf_found
+                pop     af                  ; A = target type (unset -> zero value)
+                ld      (FACTYP),a
+                cp      2
+                jp     z,vlf_unset_int
+                ; lead byte 0 -> float zero, DE = 0: shares expr.asm's ecpst_zero
+                ; tail (`xor a / ld (FAC),a / jp ret_de0`).
+                ; fac_zero_mantissa is deliberately not called here: `A!=B!` on an
+                ; unset B! re-packs through widen_rhs_operand + round_single_and_pack,
+                ; whose own zero exit is already canonical. It is needed the day a
+                ; consumer reads FAC without re-packing (MKS$ / MKD$ do:
+                ; docs/spec-basic-faczero.md §5).
+                jp      ecpst_zero
+; (vlf_unset_int = vptr_none: its equ is in basic/aliases-early.inc)
+; Evidence: tools/dupspan_indep.py.
+; MS-BASIC's "the block of file A" location ($6A6D): in A = the file number; out HL = its block, A = the
+; mode byte at it, flags `and a`'s (Z: not open), BC kept. A disk ROM's LOF / LOC (the NMS 1200's) calls it
+; (CALBAS). Measured on the reference: scratchpad/AE_nmscalbas_ref.out (DE comes back 4 there, kept here).
+; Body: ms_blk (basic/nisrc.inc). The blocks around it are ordered to put a boundary here.
+    IF BASICINT_PINS
+                ds      $6A6D - $, $00
+ms_filidx:                                  ; $6A6D
+                jp      ms_blk
+    ENDIF
+vlf_found:
+                pop     af                  ; A = type (== the entry's own stored type)
+                inc     hl
+                inc     hl
+                inc     hl                  ; HL -> value field (entry+3)
+; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
+; (type 2) or FAC = the float + flt_to_int16's DE. ev_f_arr (arrays.asm) joins
+; here with an array element's address.
+vlf_value:
+                ld      (FACTYP),a
+                cp      2
+                jr      z,vlf_found_int
+                ld      c,a                 ; C = byte count (4 single / 8 double)
+                ld      b,0
+                ld      de,FAC
+                ldir                        ; HL = value field (source), DE = FAC
+                jp      flt_to_int16        ; DE = int16 fast path (tail call)
 
 ; --- inpc_cont / inpc_redo_p1: INPUT's two re-reads ------------------------------
 ; inpc_cont: the variable list wants more and the typed line ran out. As the
@@ -423,91 +510,6 @@ arf_addr:
                 xor     a
                 ld      (ARY_ERR),a         ; A 0, Z, CF clear: ary_engine_call's OK exit
                 ret
-; --- ev_f_keyed: ev_f for a NUMERIC name cl_opnd_lo has already keyed ------------
-; In: BC = key, IX = past the name, VARTYPE numeric. ev_f's own guard first (it
-; leaves AS the factor on a refusal, so nothing may be pushed before it), then
-; ev_f_var's tail: `(` -> an array element, else the scalar (check_vartype_num is
-; moot: a string name never comes here).
-ev_f_keyed:
-                call    stk_guard           ; HL clobbered, BC kept
-                push    ix
-                pop     hl
-                ld      a,(hl)
-                cp      '('
-                jp      z,ev_f_arr
-                ld      a,(VARTYPE)     ; (falls into var_load_fac)
-
-; --- var_load_fac: BC=key, A=type -> FAC set, FACTYP=type, DE=int16 fast ----
-; path (same sticky-FACTYP + flt_int_result contract ev_f_float uses for
-; literals). An unset variable reads back as 0 (MSX auto-init).
-; Clobbers A, B, C, D, E, H, L.
-var_load_fac:
-                push    af                  ; stash the target type across the call
-                call    var_find_typed      ; BC,A -> CF/HL
-                jr      c,vlf_found
-                pop     af                  ; A = target type (unset -> zero value)
-                ld      (FACTYP),a
-                cp      2
-                jp     z,vlf_unset_int
-                ; lead byte 0 -> float zero, DE = 0: shares expr.asm's ecpst_zero
-                ; tail (`xor a / ld (FAC),a / jp ret_de0`).
-                ; fac_zero_mantissa is deliberately not called here: `A!=B!` on an
-                ; unset B! re-packs through widen_rhs_operand + round_single_and_pack,
-                ; whose own zero exit is already canonical. It is needed the day a
-                ; consumer reads FAC without re-packing (MKS$ / MKD$ do:
-                ; docs/spec-basic-faczero.md §5).
-                jp      ecpst_zero
-; (vlf_unset_int = vptr_none: its equ is in basic/aliases-early.inc)
-; Evidence: tools/dupspan_indep.py.
-vlf_found:
-                pop     af                  ; A = type (== the entry's own stored type)
-                inc     hl
-                inc     hl
-                inc     hl                  ; HL -> value field (entry+3)
-; vlf_value: A = type (2/4/8), HL = a value field -> FACTYP = A, DE = the int16
-; (type 2) or FAC = the float + flt_to_int16's DE. ev_f_arr (arrays.asm) joins
-; here with an array element's address.
-vlf_value:
-                ld      (FACTYP),a
-                cp      2
-                jr      z,vlf_found_int
-                ld      c,a                 ; C = byte count (4 single / 8 double)
-                ld      b,0
-                ld      de,FAC
-                ldir                        ; HL = value field (source), DE = FAC
-                jp      flt_to_int16        ; DE = int16 fast path (tail call)
-vlf_found_int:
-                ld      e,(hl)
-                inc     hl
-                ld      d,(hl)
-                ret
-; A statement handler: page 1 is always BASIC's when it runs, and ex_on / ex_ff_stmt reach it by `jp`.
-; --- STRIG(n) ON | OFF | STOP -----------------------------------------------------
-ex_strig_stmt:
-                call    inc_skip_paren      ; past the STRIG selector byte; Z iff `(`
-                jp      nz,trap_syntax
-                call    inc_eval            ; DE = n; HL past the expression
-                call    get_byte_arg        ; A = E = n (ERR 6 > int16, ERR 5 > 255/neg)
-                cp      5                   ; triggers 0..4
-                jp      nc,gb_illegal       ; STRIG(5..255) -> ERR 5
-                add     a,ZTI_STRIG0
-                call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
-                push    de                  ; the exec-continue cursor
-                ld      b,a
-                cp      ZTS_ON
-                jr      nz,tt_noseed        ; not enabling
-                ld      a,(hl)
-                and     ZTS_STATE_MASK
-                cp      ZTS_ON              ; ZF=1 iff already ON -> not a transition
-                jr      tt_flag
-tt_noseed:      xor     a                   ; ZF = 1 -> do not seed
-tt_flag:        push    af                  ; carry the decision across set_state
-                ld      a,b                 ; A = the new state
-                call    set_state           ; maintains the TRAPENA "# ON" count
-                pop     af
-                jr      z,tt_px
-                set     6,(hl)              ; seed the edge shadow (ZTS_SHADOW)
-tt_px:          jp      pop_exec
 
 ; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
 ; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
@@ -675,7 +677,7 @@ ev_dskf_body:
                 ; CALLF clobber them, and the evaluator needs both back.
                 ld      a,(FPERR)
                 or      a
-                jr      nz,edf_zero
+                jp      nz,evsgn_zero       ; deferred: 0, FACTYP 2 (basic/expr.asm)
                 ld      (FAC+2),de          ; DAC+2 := the drive
                 ld      hl,0
                 ld      (FAC),hl
@@ -696,9 +698,6 @@ ms_ptrfil0:                                 ; $6C1C
                 ld      hl,0
                 ld      (PTRFIL),hl
                 pop     hl
-                ret
-edf_zero:
-                ld      de,0
                 ret
 dskf_hook:
                 call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:

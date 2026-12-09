@@ -69,10 +69,11 @@ ex_time_assign:
 
 tm_err2:
                 ld      a,2                 ; Syntax error   (trappable, not stmt_error:
-                jr      tm_raise            ; a program can ON ERROR its own bad TIME)
+                db      $01                 ; a program can ON ERROR its own bad TIME);
+                                            ; ld bc,nn: steps over the next 2-byte load
 tm_err13:
                 ld      a,13                ; Type mismatch
-                jr      tm_raise
+                db      $01                 ; ld bc,nn: steps over the next 2-byte load
 tm_err24:
                 ld      a,24                ; Missing operand
 tm_raise:

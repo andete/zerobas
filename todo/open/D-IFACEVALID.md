@@ -94,11 +94,19 @@
            drops its return word and jumps to MS-BASIC's own address past its BAKU call, $6E41 (not "the return
            + 8"; HL = the block + 3, C = the byte); main now pins `jp din_bk` there, and INPUT # / LINE INPUT # read
            the line.
-           🔴 **NEXT:** after an INPUT # that peeked (H.INDS + H.BAKU at the field's start and at its CR / LF), EOF /
-           LOC / LOF raise Syntax error, and a two-line file can still reset. The reference reads straight through
-           (no BAKU). Likely: MS-BASIC's $6E41 does the push-back itself (into the block), which din_bk does not.
-           To measure: provoke a BAKU on the reference and black-box $6E41 (block bytes in / out, where it returns);
-           or drop main's peeks so INPUT # reads as the reference does.
+           ✅ **EOF WORKS (2026-12-09):** the Syntax error was not the peeks: at the end the NMS 1200's EOF CALLFs
+           MAKINT ($2F99, slot 0) with HL = -1, which sat inside MID$. Main pins MAKINT (page 0: a CALLF maps only
+           page 0). EOF after INPUT #, after INPUT$ and in a two-line file now match.
+           🔴 **LOF / LOC: STOPPED FOR A RULING (2026-12-09).** The NMS 1200's LOF / LOC call five MS-BASIC
+           locations (black box, [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)). Main now has three:
+           $521F CONINT, $6A6D (A = file -> HL = its block, A = its mode), $46FF (unsigned HL -> single), and
+           publishes the file number in DAC at H.LOF / H.LOC as MS-BASIC does. The other two it CALLs directly in
+           page 0, the math pack, which stays mapped while the disk ROM runs: $325C (DAC single x BC:DE single,
+           the double product in DAC, ARG = BC:DE as a double) for high word x 65536, then $3042 (FRCDBL) and
+           $269A (DADD: DAC += ARG). $325C / $3042 are in main's low region (0 B free on 2026-12-09); $269A is inside our BIOS.
+           Until they exist, LOF / LOC on the NMS 1200 run whatever sits there (the screen goes wrong after it).
+           Needs Joost: room in page 0 for three math entries (one in the BIOS), or LOF / LOC left a known
+           difference on this disk ROM.
            📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
            real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
            is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference

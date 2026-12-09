@@ -79,4 +79,9 @@ msb_go:
     IF BASICINT_PINS
                 ds      $521C - $, $00
 getbyt_ent:     jp      eval_byte_checked   ; fixed address $521C
+; CONINT ($521F), GETBYT's second half: DAC -> A = E = a byte 0..255, D = 0, else Illegal function call
+; (Overflow past int16). A disk ROM's LOF / LOC (the NMS 1200's) takes the file number through it.
+; Measured on the reference: scratchpad/AE_nmscalbas_ref.out.
+                ds      $521F - $, $00
+conint_ent:     jp      conint_body         ; fixed address $521F (basic/interp.asm)
     ENDIF

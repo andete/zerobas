@@ -321,6 +321,12 @@ filtab_fill:
                 inc     a
                 jp      ftf_a
 
+; --- str_heap_oom_error: raise "Out of memory" (FPERR=6, the code arrays' own OOM uses) --
+; (basic/str-engine.asm's; it sits here for room.)
+str_heap_oom_error:
+                ld      a,FPERR_STROOM
+                jp      raise_now
+
 ; Low-region overflow guard: the tenants must not reach the $4000 header. An
 ; overrun would make the `ds` below negative (pasmo warns and emits nothing), so
 ; assert first: the undefined symbol gives a clean ERROR whose name is the diagnostic.

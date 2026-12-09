@@ -15,7 +15,7 @@ widen_int_to equ 03943H
 widen_fac_to equ 038F5H
 round_single_and_pack equ 03575H
 round_and_finalize equ 03525H
-pu_deref_body equ 02C7EH
+pu_deref_body equ 02C7AH
 subrom_call equ 03C23H
 ARGA equ 0F806H   ; operand A / working result, FPNUM record (18)
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK
@@ -95,24 +95,24 @@ pdfcb_resume equ 06D19H
 parse_disk_fcb equ 0668BH
 eval equ 04A89H
 fch_check equ 06F7AH
-fch_mode_class equ 06C2FH
+fch_mode_class equ 06C2BH
 tgt_store_desc equ 05BC2H
 req_letter equ 040F5H
 var_str_type equ 04651H
-tgt_parse_req equ 052A6H
+tgt_parse_req equ 052A9H
 tgt_desc equ 0477DH
-skip_eq equ 0426FH
+skip_eq equ 0426BH
 req_operand equ 04138H
 str_eval equ 048EFH
-type_mismatch_error equ 0429AH
-stmt_error equ 0428CH
+type_mismatch_error equ 04296H
+stmt_error equ 04288H
 fch_ctx_addr equ 06F08H
 disk_error equ 07444H
 read_line equ 0453BH
 chget_getbyte equ 06E8EH
 fch_close_all equ 06FCBH
-eval_int16_checked equ 044B1H
-check_expr_errors equ 0438DH
-eval_byte_arg equ 044C5H
+eval_int16_checked equ 044ADH
+check_expr_errors equ 04389H
+eval_byte_arg equ 044C1H
 skip_comma equ 04144H
-raise_error equ 042ACH
+raise_error equ 042A8H

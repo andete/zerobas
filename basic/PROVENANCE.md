@@ -2544,7 +2544,7 @@ when the cluster crosses a sector boundary (plus a one-byte straddle read at the
 `FAT_B0`/`FAT_B1`. Sources: Microsoft FAT spec (a 0 entry is free; the nibble
 packing).
 
-**IX guard.** `ev_ff_dskf` pushes IX/IY across `fat_count_free`: CALSLT clobbers
+**IX guard.** `ev_dskf_body` pushes IX/IY across `fat_count_free`: CALSLT clobbers
 IX, and IX is the evaluator's live token cursor. (The first cut omitted this and
 the evaluator ran off into garbage after DSKF returned — a runaway that filled the
 screen with `0`s; the fix is the same register-guard discipline as the statement

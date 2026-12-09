@@ -344,6 +344,14 @@ nnm_empty:
 nnm_skip:
                 call    ni_take    
                 jr      nnm_lead
+; MS-BASIC's "unsigned HL to single precision" location ($46FF): DAC := HL (0..65535) as a single,
+; VALTYP 4. A disk ROM's LOF / LOC (the NMS 1200's) builds a file's size through it (CALBAS).
+; Measured on the reference: scratchpad/AE_nmscalbas_ref.out. Body: ms_uhl_sng (basic/print.asm).
+    IF BASICINT_PINS
+                ds      $46FF - $, $00
+ms_uhl_ent:                                 ; $46FF
+                jp      ms_uhl_sng
+    ENDIF
 nnm_body:
                 call    ni_peek
                 jr      c,nnm_ok            ; the end closes the item
@@ -357,13 +365,13 @@ nnm_body:
                 cp      $0A                 ; an LF inside a number is skipped
                 call    nz,ni_put
                 jr      nnm_body
+nnm_tail_take:
+                call    ni_take             ; a blank after the number
 nnm_tail:
                 call    ni_peek
                 jr      c,nnm_ok
                 cp      ' '
-                jr      nz,nnm_delim
-                call    ni_take             ; a blank after the number
-                jr      nnm_tail
+                jr      z,nnm_tail_take
 nnm_delim:
                 cp      ','
                 jr      z,nnm_eat

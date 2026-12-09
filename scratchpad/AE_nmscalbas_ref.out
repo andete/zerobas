@@ -57,3 +57,29 @@ OUT 0x6A0E t=19.024 af=0044 bc=F871 de=0001 hl=F427 ix=737C iy=0144 sp=DB87
 # Read: H.BAKU drops its return word and continues at $6E41, whatever the caller; C (the byte) kept, HL = block + 3.
 # REF_VG_8020_NMS_1200, PRINT EOF(1) before and after INPUT #1,A$: H.EOF entered with stack 6D36 4E99, returns to
 # $4E99 (its return word dropped) both times; the reference's INPUT # makes no BAKU call (26 INDS, the LF read).
+
+# --- EOF / LOF / LOC (2026-12-09). CALBAS / CALLF entries black-boxed on REF_VG_8020_NMS_1200 (registers, work area,
+# DAC / ARG, stack at entry and at the SP-matched return; no ROM byte read).
+# $2F99 (CALLF, slot 0), PRINT EOF(1) at the end of a file:
+#   IN  hl=FFFF                     OUT DAC+2=FFFF VALTYP=2 af=02BB; BC / DE / HL kept
+# Read: MAKINT. DAC+2 := HL, VALTYP 2, A = 2.
+# $521F (CALBAS), PRINT LOF(1) / LOC(1), file #1 open:
+#   IN  af=0C10 bc=0010 de=2101 hl=DD70 DAC2=0001 VALTYP=2   OUT af=0102 bc=0010 de=0001 hl=DD70 DAC unchanged
+# Read: CONINT. A = E = the byte in DAC, D = 0; BC / HL kept. (At H.LOF the reference has DAC+2 = the file number,
+# VALTYP 2: MS-BASIC's argument, which the handler reads through CONINT.)
+# $6A6D (CALBAS), A = the file number, three files in three modes (MAXFILES=3):
+#   #2 OUTPUT  IN af=0202 hl=DC67  OUT af=0210 bc=0010 de=0004 hl=DC67
+#   #3 INPUT   IN af=0302 hl=DD70  OUT af=0110 bc=0021 de=0004 hl=DD70
+#   #1 random  IN af=0102 hl=DB5E  OUT af=0410 bc=0021 de=0004 hl=DB5E
+# Read: HL = file A's block (blocks 265 B apart from FILTAB), A = its mode byte, F = `and a`'s, BC kept, DE = 4.
+# An unopened file (LOF(1) with #1 closed, LOF(0)) answers File not OPEN without reaching $6A6D.
+# $46FF (CALBAS), twice per LOF with one IX: the file size's high word, then its low word:
+#   IN  hl=0000 VALTYP=2   OUT DAC=00000000 VALTYP=4 af=0044 de=0000 ix=46FF
+#   IN  hl=001A VALTYP=8   OUT DAC=42260000 VALTYP=4 af=0044 bc=0102 de=0000 hl=F7F8 ix=46FF
+# Read: DAC := the single of the unsigned HL, VALTYP 4; IX kept.
+# Entered directly (page 0 stays mapped while the disk ROM runs; no CALBAS), between and after the two $46FF calls:
+#   $325C IN  DAC=0 (single) bc=6545 de=6053 (the single 65536)  OUT DAC=0 VALTYP=8 ARG($F847)=4565536000000000 de=0000
+#   $3042 IN  DAC=42260000.. VALTYP=4                             OUT same digits VALTYP=8 a=08
+#   $269A IN  DAC=4226.. ARG=0 VALTYP=8                           OUT DAC=4226.. hl=F847 a=00
+# Read: $325C multiplies DAC by BC:DE into a double (ARG left as BC:DE widened); $3042 FRCDBL; $269A DADD (DAC +=
+# ARG). The handler moves the product into ARG itself between them. LOF = high x 65536 + low.

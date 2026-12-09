@@ -43,8 +43,8 @@
 ; htimi_service: the H.TIMI seam target (installed by play_install, playsvc.asm):
 ; the traps poll. The music is the BIOS interrupt's own (isr_music,
 ; basic/subromcall.asm), so it plays whether or not BASIC set this hook up.
-htimi_service:
-                jp      event_poll
+; An alias: the traps poll is all of it.
+htimi_service   equ     event_poll
 
 ; event_poll: one frame of trap event detection. Called from htimi_service every
 ; VBLANK, DI, register-transparent. Fast-out when no trap is ON (the common case).

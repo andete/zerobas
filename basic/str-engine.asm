@@ -269,10 +269,6 @@ pes_pending:
                 pop     af
                 ret
 
-; --- str_heap_oom_error: raise "Out of memory" (FPERR=6, the code arrays' own OOM uses) --
-str_heap_oom_error:
-                ld      a,FPERR_STROOM
-                jr      raise_now
 ; raise_now: A = an FPERR code -> raise it at once, but a code already pending wins
 ; (first-error-wins, as penderr_set); the immediate counterpart of `call penderr_set`.
 ; VALTYP ($F663) is what machine code in H.ERRO reads at the error: the type of
@@ -1158,13 +1154,7 @@ str_fn_right:
 ; stack) would be left under it. This span starts after both sites' own `push hl`
 ; and has no exit, so a call is exact.
 ; Evidence: scratchpad/ngram_sweep.py.
-str_lr_count:
-                ld      (STRPTR),bc         ; STRPTR = temp (eval may have moved it)
-                ld      a,(bc)              ; A = templen (returned on both paths)
-                cp      e                   ; templen - n
-                ret     nc                  ; templen >= n: E = n is the count
-                ld      e,a                 ; else E = templen
-                ret
+; (str_lr_count itself sits below MID$, past MAKINT at $2F99.)
 
 ; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).
 ; p is 1..255 (eval_pos_arg raises on 0); p>len yields "". Snapshot, then slice.
@@ -1208,12 +1198,30 @@ sfm_count:
                 ld      b,h
                 ld      c,l                 ; BC = temp addr      stack: [cursor]
                 jr      str_slice_done      ; slice and publish
+; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
+; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
+; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours sets DAC only.
+; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
+    IF BASICINT_PINS
+                ds      $2F99 - $, $00
+    ENDIF
+makint:                                     ; $2F99
+                ld      (DAC+2),hl
+                ret
 sfm_reject2:
                 pop     bc                  ; discard p
                 pop     bc                  ; discard temp
                 jp      str_arg_empty       ; Syntax error, deferred: `MID$("AB",1,1,1)` is 2
                                             ; on the VG-8020; a bare str_eval_no decline would
                                             ; read as Type mismatch
+; str_lr_count -- LEFT$ / RIGHT$ (above): the count. Shares their header comment.
+str_lr_count:
+                ld      (STRPTR),bc         ; STRPTR = temp (eval may have moved it)
+                ld      a,(bc)              ; A = templen (returned on both paths)
+                cp      e                   ; templen - n
+                ret     nc                  ; templen >= n: E = n is the count
+                ld      e,a                 ; else E = templen
+                ret
                 include "basic/pubent-frcsng.inc"
 ; ===========================================================================
 ; MID$ statement (repack build only): MID$(A$,n[,m])=B$ overwrites a substring

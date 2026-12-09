@@ -122,15 +122,15 @@ exp_hash_go:
                 ; fall through into the shared item loop
 exp_loop:
                 call    skipsp_test
-                jp      z,exp_nl_ret        ; end of line -> newline, done
+                jp      z,print_crlf        ; end of line -> newline, done
                 cp      COLON
-                jp      z,exp_nl_stmt       ; ':' -> newline, then next statement
+                jr      z,exp_nl_stmt       ; ':' -> newline, then next statement
                 cp      ';'
                 jr      z,exp_semi
                 cp      ','
                 jp      z,exp_comma
                 cp      '"'
-                jp      z,exp_str
+                jr      z,exp_str
                 ; TAB( and SPC( are PRINT-item dispatch, not $FF factors: they appear
                 ; here and nowhere in ev_f, so `X=TAB(5)` and `IF TAB(5)=0` are a
                 ; Syntax error with no extra code (the token falls off the end of
@@ -224,8 +224,15 @@ exp_stmt_end:
                 cp      COLON
                 jp      z,exec_stmt         ; trailing ';' before ':' -> no newline
                 jp      exp_loop
-exp_nl_ret:
-                jp      print_crlf
+    IF BASICINT_PINS
+; ms_uhl_sng -- $46FF's body (basic/vars.asm): ev_f_uword makes DAC the double of the unsigned HL, FRCSNG
+; rounds it to the single. IX is kept, as on the reference: ev_f_uword steps it, and the NMS 1200 calls
+; $46FF twice with one IX (CALBAS's address).
+ms_uhl_sng:
+                call    ev_f_uword
+                dec     ix
+                jp      zb_frcsng
+    ENDIF
 exp_nl_stmt:
                 call    print_crlf
                 jp      exec_stmt           ; HL on ':' -> exec_stmt steps over it
@@ -547,7 +554,7 @@ pch_disk:
                 ; the call. The handler writes the byte (66 itself on a full disk), drops
                 ; its return word and the four words, and returns to the word under them:
                 ; pch_filo's caller. IX is guarded: a hook call is a CALLF.
-                ld      e,c                 ; the byte (ms_blk clobbers BC)
+                ld      e,c                 ; the byte (ms_blk returns the mode in A)
                 ld      a,(FCH_ACTIVE)
                 call    ms_blk              ; HL = the file's block
                 ld      a,e

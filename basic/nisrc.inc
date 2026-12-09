@@ -47,8 +47,10 @@ ni_put:
                 add     hl,de
                 ld      (hl),c
                 ret
-; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it. Clobbers A, BC.
+; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it; A = the mode byte at it,
+; flags `and a`'s. BC kept. MS-BASIC's $6A6D contract (basic/files.asm ms_filidx).
 ms_blk:
+                push    bc
                 add     a,a
                 ld      c,a
                 ld      b,0
@@ -58,6 +60,9 @@ ms_blk:
                 inc     hl
                 ld      h,(hl)
                 ld      l,a
+                pop     bc
+                ld      a,(hl)
+                and     a
                 ret
 
 ; --- usr_setslot: USRTAB[A] = DE -------------------------------------------

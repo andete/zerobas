@@ -794,13 +794,7 @@ els_pin:
 
 ; --- sc_call: in basic/subromcall.asm -----------------------------------------
 
-; --- inc_skip_paren: inc_skip, then "is it `(`?" -- Z iff '(' is next ----------
-; Same flags contract as skip_comma: A = the byte, Z iff it is '(' -- every
-; caller branches on NZ.
-inc_skip_paren:
-                rst     $10                 ; CHRGTR: inc hl + skip spaces
-                cp      '('
-                ret
+; --- inc_skip_paren: in basic/field.asm (for room) -------------------------
 ; --- skip_eq: skip_spaces, then "is it `=`?" -- Z iff EQ_TOKEN is next -----------
 ; Same flags contract as skip_comma; every caller branches on NZ.
 skip_eq:
@@ -1558,6 +1552,10 @@ eval_pos_arg:
 eval_byte_arg:
                 call    eval
                 jr      get_byte_arg
+; conint_body -- CONINT ($521F) for code outside BASIC: the integer sits at DAC+2 (MS-BASIC's shape),
+; where get_byte_arg reads DE; a float is converted by get_byte_arg and DE is overwritten.
+conint_body:
+                ld      de,(DAC+2)
 ; get_byte_arg: FAC -> A = E = a byte 0..255, else abort (ERR 6 if >int16, ERR 5
 ; if in-int16 but >255 or negative -- high byte non-zero). Serves STRING$ (count
 ; and char code), SPACE$, ON n, WIDTH n, and the string engine via the leaves above.

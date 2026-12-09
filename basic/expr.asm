@@ -1006,11 +1006,9 @@ ev_ff_ckdone:
                                             ; moves the layout (`jr` was refused as
                                             ; out of range)
                 cp      LOC_TOKEN
-                jp      z,ev_ff_loc         ; `jp`: ev_ff_loc's body sits past jr range,
-                                            ; as ev_ff_dskf below
-                cp      DSKF_TOKEN
-                ; The dispatch rows below push ev_ff_dskf out of jr range.
-                jp      z,ev_ff_dskf
+                jp      z,ev_ff_loc         ; `jp`: ev_ff_loc's body sits past jr range
+                cp      DSKF_TOKEN          ; DSKF(d): free clusters on the drive
+                jp      z,ev_dskf_body      ; (basic/files.asm)
     IF I1_RESIDENT
                 cp      STICK_TOKEN
                 jr      z,ev_ff_stick
@@ -1199,6 +1197,9 @@ ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                 ld      (FCH_ACTIVE),a      ; the channel live: disk.rom reads it -- and
                                             ; it STAYS live, so
                                             ; `INPUT #1,A$(LOF(2))` still meets #2
+                ld      (FAC+2),de          ; DAC+2 = the file number (fch_check's), VALTYP 2:
+                call    set_factyp2         ; MS-BASIC's shape, where a disk ROM's handler reads
+                                            ; it (the NMS 1200's, through CONINT at $521F)
                 ld      a,c
                 call    din_call            ; H.LOF / H.LOC: DAC = the value, a double
                 jp      fac_dbl_int16       ; FACTYP 8, then refresh DE: the silent
@@ -1255,8 +1256,6 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 ld      a,(SEQ_EOF)
                 rra                         ; CF = at the end (tape); 0 otherwise
                 jr      eof_answer
-ev_ff_dskf:                                 ; DSKF(d): free clusters on the drive
-                jp      ev_dskf_body        ; (basic/files.asm)
 ev_ff_cvs:      ld      c,4
                 jr      ev_ff_cv
 ev_ff_cvd:      ld      c,8
@@ -1463,12 +1462,9 @@ ev_ff_pad:                                  ; PAD(n): touch panel read
                 ld      e,a
                 ld      d,a                 ; boolean widen: $FF -> -1, $00 -> 0
                 ld      a,c
-                cp      1
-                jr      z,ev_ff_pad_coord   ; sub 1 = X
+                dec     a                   ; sub 1 / 2 (X / Y) -> 0 / 1
                 cp      2
-                jr      z,ev_ff_pad_coord   ; sub 2 = Y
-                ret                         ; sub 0/3 boolean -> DE = $FFFF / $0000
-ev_ff_pad_coord:
+                ret     nc                  ; sub 0 / 3 boolean -> DE = $FFFF / $0000
                 ld      d,0                 ; zero-extend a coordinate (0..255)
                 ret
     ENDIF

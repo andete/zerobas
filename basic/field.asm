@@ -164,14 +164,16 @@ gp_nochan:
 gp_back:
                 ei                          ; a CALLF returns DI
                 jp      exec_stmt
+; Each code's load is followed by an `ld bc,nn` opcode that steps over the next code's 2-byte load
+; (BC is dead: raise_error resets the stack).
 gp_dev:
                 ld      a,58                ; sequential i/o only (LPT:/CRT:)
-                jr      gp_raise
+                db      $01
 ; gp_past_eof -- `Input past end` (55), RAISED. Used by INPUT$ (strvar.asm
 ; sid_read) and the sequential reader's end (files.asm).
 gp_past_eof:
                 ld      a,55
-                jr      gp_raise
+                db      $01
 gp_bfm:
                 ld      a,61                ; bad file mode (disk, not RANDOM)
 gp_raise:
@@ -316,6 +318,13 @@ stmt_table:
 for_alloc:
                 ld      hl,FOR_FRAME
                 jp      ctl_alloc
+; cal_gb_past -- cal_getbyte (basic/cload.asm) asked at the latched terminal EOF: answer without crossing
+; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
+; stopped early.
+cal_gb_past:
+                inc     (hl)
+                scf
+                ret
     IF BASICINT_PINS
 ; Pin $72D4: the reference's tape-byte read, CALLED by Demonia (HL is its own
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block
@@ -517,6 +526,15 @@ run_kw:         db      "RUN",0
 
     IF BASICINT_PINS
                 include "basic/mschan-len.inc"
+    ENDIF
+; --- inc_skip_paren: inc_skip, then "is it `(`?" -- Z iff '(' is next ----------
+; Same flags contract as skip_comma: A = the byte, Z iff it is '(' -- every
+; caller branches on NZ.
+inc_skip_paren:
+                rst     $10                 ; CHRGTR: inc hl + skip spaces
+                cp      '('
+                ret
+    IF BASICINT_PINS
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: scratchpad/basicint_73e5_probe.py.
