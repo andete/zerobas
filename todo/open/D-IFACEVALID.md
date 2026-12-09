@@ -1,11 +1,15 @@
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen**
       🎚️ TIER 6 — every edge (filed 2026-12-09 on Joost's "we need a short extra validation step").
-      🤖 **AUTONOMOUS** — after D-FOREIGNCHAN's last hook and main driving the MS chain; before D-FOREIGNBASIC is called done.
+      🤖 **AUTONOMOUS** — phase A after D-FOREIGNCHAN's last hook (BAKU, POSD, SETS, MERGE); phase B after main
+        drives the MS chain.
+      🧭 **JOOST 2026-12-09:** validate phase A against the foreign BASIC (not zerobas), then the disk ROM can be
+        released to C-BIOS ahead of main's side. The release itself is Joost's.
       ❓ WHY: the foreignbasic rows compare screens. BSAVE agreed on all 39 rows while the reference's BSAVE fired
         H.NULO / H.GETP / H.NTFL and ours fired none ([`AE_pardtarget_ref.out`](../../scratchpad/AE_pardtarget_ref.out)),
         and a sentence saying the reference returned through H.PARD's own cell was written without a run and was
         false. The screen cannot see either.
-      ➡️ Five checks, each one run, each one's output committed as evidence:
+      ➡️ Each check run, its output committed as evidence. Phase A (the disk ROM alone): 1, 2, 3's disk half, 5,
+        and 6. Phase B (zerobas BASIC): 3's main half and 4.
         1. **Claim census:** the hook cells this ROM claims after boot equal the reference's
            ([`AE_hookclaim.out`](../../scratchpad/AE_hookclaim.out)), no more and no fewer.
         2. **Hook-trace diff:** every foreignbasic row run under `xchanload.py --exits --slots` on both machines; the
@@ -18,4 +22,7 @@
            kept), the same rows. If the interface is the MS one, it runs.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
-      🏁 DONE WHEN: all five ran, the differences are fixed or filed by name, and the evidence is committed.
+        6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the
+           MSX-DOS boot, DSKIO and the BDOS. The release build boots MSX-DOS on a C-BIOS machine and passes the
+           BDOS acceptance there.
+      🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.
