@@ -466,7 +466,7 @@ print_strval_rel:
 ; --- print_dbwin: drain DB_WIN (LIST, SAVE ,A, PRINT USING) -------------------
 ; When the sink is SAVE ,A's listing -- PRDEST 1, PRDEV 0 (disk), no channel live
 ; (FCH_ACTIVE 0) -- the whole window crosses into disk.rom once: pchar with A = 0
-; and HL = DB_WIN, which pch_disk hands to H_CHOUT unchanged. disk.rom's hco_asav
+; and HL = DB_WIN, which pch_disk hands to H.FILO unchanged. disk.rom's hco_asav
 ; reads A = 0 as "a 0-terminated buffer at HL". Safe only there: a listing never
 ; carries a $00 and the window is 0-terminated, while a channel's $00 is a real
 ; PRINT# byte, which is why FCH_ACTIVE is in the test.
@@ -489,7 +489,7 @@ print_crlf:
                 ; ...and falls through into pchar
 
 ; pchar — emit the byte in A to the current PRINT destination: the screen via
-; CHPUT when PRDEST=0, or the open file channel via H_CHOUT when PRDEST=1.
+; CHPUT when PRDEST=0, or the open file channel via H.FILO when PRDEST=1.
 ; Preserves every register, making it a drop-in for `call CHPUT` at every PRINT emit
 ; site. A disk-full CY from the file path is best-effort-ignored here.
 pchar:
@@ -555,19 +555,33 @@ pch_lpt_home:
                 ld      (LPTPOS),a
                 jr      pch_done
 pch_disk:
-                ; An OUTPUT channel's byte goes to disk.rom (H_CHOUT), which raises
-                ; 66 itself on a full disk. IX is guarded: a hook call is a CALLF.
-                ; Every disk byte comes through here: PRINT# (only for a DOUT_MODE
-                ; channel) and SAVE ,A with no channel live, which disk.rom sends to
-                ; its sequential writer.
-                ld      a,c
+                ; An output file's byte goes through H.FILO as MS-BASIC sends it: HL =
+                ; the block, and BASIC's HL, DE, BC and AF (the byte in A) pushed before
+                ; the call. The handler writes the byte (66 itself on a full disk), drops
+                ; its return word and the four words, and returns to the word under them:
+                ; pch_filo's caller. IX is guarded: a hook call is a CALLF.
+                ld      e,c                 ; the byte (ms_blk clobbers BC)
+                ld      a,(FCH_ACTIVE)
+                call    ms_blk              ; HL = the file's block
+                ld      a,e
                 push    ix
-                call    H_CHOUT
+                call    pch_filo
                 ei                          ; a CALLF returns DI
                 pop     ix
 pch_done:
                 pop     af
                 pop     bc
+                pop     de
+                pop     hl
+                ret
+pch_filo:
+                push    hl
+                push    de
+                push    bc
+                push    af                  ; the byte, in the high half
+                call    H_FILO
+                pop     af                  ; unclaimed (no disk ROM, so no disk file is open):
+                pop     bc                  ; the four words are still stacked
                 pop     de
                 pop     hl
                 ret

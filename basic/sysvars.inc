@@ -1064,7 +1064,7 @@ OO_DEVTYPE      equ     WSTX + 1   ; OPEN device-channel type being parsed (tran
 ; at cal_getbyte (a TAPIN wrapper) for a cassette ASCII load and restores the default before returning.
 ARL_GETBYTE     equ     $F72E   ; ascii_read_lines byte-source vector (2)
 ; A disk file open FOR OUTPUT is mode 3: its channel is an MSX-DOS FCB in disk.rom (the row of DSK_ENGTAB, record =
-; the block's +9), and its bytes cross at H_CHOUT. APPEND is stored as 2 and stays on main's engine.
+; the block's +9), and its bytes go through H.FILO (basic/print.asm pch_disk); APPEND is kept as 3 too.
 DOUT_MODE       equ     3       ; FCH_MODES value: disk OUTPUT through disk.rom's FCB
 DOUT_BLK        equ     37      ; its row: +0..36 the FCB, +37..38 the channel's
 DOUT_FLG        equ     39      ; 265 B block, +39 flags (DOUT_RFULL / DOUT_DEAD)
@@ -2245,18 +2245,18 @@ H_DGET          equ     $FE80   ; GET / PUT handler
 H_NOFO          equ     $FE58   ; OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n`
 H_NULO          equ     $FE5D   ; open the file at the block HL: A = the drive, E = the mode, FILNAM = the name
 H_NTFL          equ     $FE62   ; close the file at the block HL (= PTRFIL)
+H_INDS          equ     $FE8A   ; the next byte of the input file at the block HL; BASIC pushed HL, DE, BC
+H_BAKU          equ     $FEAD   ; give one byte (C) back to the input file at the block HL
+H_EOF           equ     $FEA3   ; EOF of the file at the block HL, into DAC
+H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
+H_LOC           equ     $FE99   ; LOC of the file at the block HL, into DAC
+H_FILO          equ     $FE85   ; one byte to the output file at the block HL; BASIC pushed HL, DE, BC, AF (the byte)
 FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
 PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
-; --- H_FOPEN / FOPEN_SEL: see disk/equates.inc for the full rationale --------
-; The hook is the cell the reference uses, and $FE5D is the one every file-opening
-; verb arrives at (OPEN, MERGE, LOAD). Main's side of the contract: write
-; FOPEN_SEL, call the cell through chan_probe, dispatch on A. CF=0 back means no
-; disk ROM claimed it.
-H_FOPEN         equ     $FE5D
-FOPEN_SEL       equ     DISKOP_OP   ; aliased; mutual exclusion argued in
-                                    ; disk/equates.inc's block
-; The FOPEN_SEL values are outside every DISKOP_SEL_* range (fatprim 0..24), so an
+; --- FOPEN_SEL values: the private selectors main's LOAD / SAVE / BSAVE / BLOAD tenants still answer with
+; (main no longer crosses $FE5D with them: fopen_cross raises Illegal function call until those statements
+; drive H.NULO). The FOPEN_SEL values are outside every DISKOP_SEL_* range (fatprim 0..24), so an
 ; idle cell can never read as one of these requests. This block is duplicated in
 ; disk/equates.inc and the two must agree; they are values, not addresses, so
 ; nothing generated keeps them in step.
@@ -2281,21 +2281,6 @@ FOPEN_SEL_BLOAD equ     $5A         ; BLOAD from disk (disk.rom hk_dpbload) --
                                     ; DISK_FCB_NAME is built" (basic/bload.asm);
                                     ; 90 is no MSX error code, so the tenant
                                     ; never files it
-; The INPUT side's byte cell. The CF-3300's main ROM enters $FE8A once per byte an
-; INPUT# / LINE INPUT# / INPUT$ reads, and EOF / the numeric item / INPUT$ each add
-; a cell of their own there ($FEA3 / $FEAD / $FE8F). Ours is one cell with the
-; operation in A -- 0 a byte (FCH_RDMODE 2 = INPUT$, raw), 2 EOF()'s test, 4 one
-; numeric INPUT # item into STRSCR -- so that one crossing helper (input.asm
-; din_call) serves all three. Ops 6 LOF / 8 LOC serve a disk channel in any mode
-; (out DE:HL = the FCB's value; the CF-3300's $FE9E / $FE99). Out: A = the byte,
-; CF = the end. Claimed only by disk.rom; a diskless machine cannot open a disk
-; file, so it never enters it.
-; Evidence: scratchpad/s10c_hook_run.out.
-H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin)
-; The per-byte and per-CLOSE channel cells (the CF-3300 enters $FE85 once a byte
-; for PRINT#, $FE62 once for CLOSE: H_NTFL). Our contract: A = the byte, the live channel
-; is FCH_ACTIVE; claimed only by disk.rom, so a diskless machine never calls them.
-H_CHOUT         equ     $FE85
 H_DSKO          equ     $FDEF   ; DSKO$ handler -- the CF-3300 claims $FDEF and does
                                 ; NOT claim $FDF4 (un-claiming $FDEF on it flips
                                 ; `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
@@ -3235,9 +3220,6 @@ SUBROM_IDX_KEYSTR    equ 18     ; keystr_tenant (sub/keystr.asm): KEY n,"str", K
 SUBROM_IDX_FILESTMT  equ 19     ; file_tenant (sub/filestmt.asm): OPEN / CLOSE / MERGE / MAXFILES, C = the
                                 ; token, HL = the cursor; DE / HL out = the main continuation (main's ex_file).
                                 ; page 0, calling main back through the sub ROM's own p0cb.
-SUBROM_IDX_LOFU32    equ 13     ; lofu32_tenant (sub/lofu32.asm): LOF's / LOC's 32-bit DE:HL -> ARGA as
-                                ; an unpacked FPNUM, for ev_ff_lof to pack as a double. page 1 index 13:
-                                ; registers in, RAM out.
 SUBROM_IDX_PUEMIT    equ 16     ; pu_emit_tenant (sub/printusing.asm): PRINT USING's numeric PAD + EMIT,
                                 ; built into DETOKBUF for the resident stub to drain (it cannot call pchar
                                 ; itself, hence the buffer, as pu_to_field does). page-0 index space.

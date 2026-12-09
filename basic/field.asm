@@ -541,6 +541,7 @@ zpg_set:
                 ld      (FACTYP),a
                 pop     hl
                 ret
+                include "basic/mschan-in.inc"
                 ds      $73AC - $, $00
 basicint_run:
                 ld      hl,(VARTAB)
@@ -561,6 +562,7 @@ dir_line:       dw      dir_line + 2        ; [link] -> the word below
 run_kw:         db      "RUN",0
 
     IF BASICINT_PINS
+                include "basic/mschan-len.inc"
 ; Pin $73E5: the reference's PLAY body, which A View to a Kill CALLs with HL at
 ; its own "..." arguments.
 ; Evidence: scratchpad/basicint_73e5_probe.py.

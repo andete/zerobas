@@ -103,7 +103,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm ba
          basic/readdata-body.inc basic/tokskip-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/playsvc.asm basic/subrom-boot.asm \
          basic/pdfcb-body.inc basic/title-body.inc basic/sprtrap-body.inc \
-         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/mschan.inc \
+         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/cbios-abi.inc basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives
@@ -235,7 +235,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              basic/sv-tsb.inc basic/sv-tputw.inc basic/sv-tne.inc \
              sub/circleparse.asm sub/errmsg.asm sub/lineno.asm sub/readline.asm sub/cursor.asm \
              sub/readdata.asm basic/readdata-body.inc basic/tokskip-body.inc \
-             sub/lofu32.asm sub/keystr.asm sub/title.asm basic/title-body.inc \
+             sub/keystr.asm sub/title.asm basic/title-body.inc \
              sub/playparse.asm sub/graphics.asm \
              sub/math-coeffs.inc basic/sysvars.inc basic/cbios-abi.inc basic/kwtable.inc \
              basic/tokenise.inc basic/detok.inc \

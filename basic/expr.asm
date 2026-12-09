@@ -1149,8 +1149,10 @@ ev_ff_eof:                                  ; EOF(n): -1 at end of the input fil
                 dec     a
                 jp      nz,sid_badmode
                 call    fch_select_e
-                call    fat_io_eof         ; CF = at the end -- Ctrl-Z NEXT counts.
-                                            ; Only mode 1 gets here (the 61 above)
+                call    fat_io_eof          ; H.EOF: DAC+2 = -1 at the end (a Ctrl-Z next
+                                            ; counts), else 0. Only mode 1 gets here
+                ld      a,(FAC+3)
+                add     a,a                 ; CF = at the end
 eof_answer:
                 sbc     a,a
                 inc     a                   ; Z iff at the end
@@ -1159,23 +1161,19 @@ eof_answer:
                 dec     de                  ; all delivered -> EOF -> -1 ($FFFF)
                 ret
 ev_ff_lof:                                  ; LOF(n): length of open input file n
-                ; The size comes from disk.rom, which answers it from the channel's
-                ; FCB row (H_CHIN op 6: the size, +16..19) in DE:HL, every disk
-                ; mode alike.
+                ; The size comes from the disk ROM's H.LOF, which answers it from the
+                ; file's FCB (+16..19), every disk mode alike.
                 ; Evidence: measured on the CF-3300 (LOF is a double: PUT#1,300 then LOF(1) prints 76800).
                 ; The result is a DOUBLE carrying the whole 32-bit size, not its low
                 ; 16 bits: a 65280-byte file must read 65280 rather than -256, and
-                ; LOF(1)/7 prints 14 significant digits. The dispatcher's
-                ; flt_int_result already set FACTYP=2 and this tail overrides it:
-                ; publish a float, refresh DE via flt_to_int16, as every ev_f_*
-                ; factor does.
+                ; LOF(1)/7 prints 14 significant digits. The handler leaves it in DAC;
+                ; DE is refreshed from it, as every ev_f_* factor does.
                 ; Evidence: scratchpad/loftype_probe.py.
                 call    fch_check           ; 5 / 59 / 52 -- see ev_ff_eof above,
                                             ; including why channel 0 never
                                             ; reaches the class test
-ev_ff_lof_checked:                          ; LOC joins here for a sequential channel
-                ld      c,6                 ; H_CHIN op 6: LOF
-ev_ff_field:                                ; C = the H_CHIN op to answer
+                ld      c,6                 ; din_call op 6: LOF
+ev_ff_field:                                ; C = the din_call op (6 LOF, 8 LOC)
                 call    fch_mode_class      ; device/cassette channels have no length
                 jp      nc,ev_f_ifc         ; ERR 5, as ev_ff_eof above
                 ld      a,e                 ; (fch_mode_class keeps C)
@@ -1183,58 +1181,20 @@ ev_ff_field:                                ; C = the H_CHIN op to answer
                                             ; it STAYS live, so
                                             ; `INPUT #1,A$(LOF(2))` still meets #2
                 ld      a,c
-                call    din_call            ; DE:HL = the value, unsigned 32-bit;
-                                            ; IX kept
-                ld      a,h
-                or      l
-                or      d
-                or      e
-                jr      nz,lof_nz
-                jp      ecpst_fac0          ; 0: the int 0 flt_int_result already typed
-                                            ; (A is 0 here)
-lof_nz:
-                ; The digit work is the SUBROM_IDX_LOFU32 tenant (sub/lofu32.asm);
-                ; only the call, the pack and the tail stay here. DE:HL ride into
-                ; it untouched (sr_inl0 parks HL, subrom_call and CALSLT pass both).
-                ; IX is the evaluator's token pointer here, but subrom_call takes
-                ; the entry address in IX and CALSLT clobbers it, so it is saved
-                ; across the call or the evaluator would resume parsing inside the
-                ; sub-ROM table.
-                push    ix
-                call    sr_inl1             ; ARGA := the size, unpacked; CF=1 iff
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOFU32) ; page 1
-                pop     ix                  ;   the sub-ROM is absent (flags survive)
-                jp      c,subrom_absent_error ; reduced build w/o sub-ROM, as evmc_sqr
-                call    arga_pack_fac       ; ARGA -> FAC as a double (14 digits, exact)
-                jp      fac_dbl_int16       ; FACTYP := 8, then refresh DE: the silent
+                call    din_call            ; H.LOF / H.LOC: DAC = the value, a double
+                jp      fac_dbl_int16       ; FACTYP 8, then refresh DE: the silent
                                             ; address-domain contract every ev_f_* tail
                                             ; keeps
 
 ev_ff_loc:                                  ; LOC(n)
-                ; Evidence: measured on the CF-3300 (RANDOM: last GET/PUT record; sequential: the file size).
-                ; On a RANDOM channel LOC is the record number of the last GET/PUT;
-                ; on a SEQUENTIAL channel it is constant at the file size, i.e.
-                ; LOF's value. So mode 4 (RANDOM) reads the row's random record
-                ; (op 8); any other open mode falls into ev_ff_lof below. Same
-                ; channel checks as LOF; the closed/device faces are LOF's.
-                ; Evidence: scratchpad/loc_probe.py.
+                ; LOC is the disk ROM's H.LOC in every mode: the random record of the
+                ; file's FCB (+33..35), the last GET / PUT record of a random file, the
+                ; bytes read into the record for an input file (256 after the first line
+                ; of a 1,293 B one) and the bytes written in whole records for an output
+                ; one. A double at every value, as LOF.
+                ; Evidence: scratchpad/AE_outfam_acc.out (row eofloc).
                 call    fch_check           ; 5 / 59 / 52, as LOF
-                call    fch_modes_ptr       ; HL = &FCH_MODES[E]
-                ld      a,(hl)
-                cp      4                   ; RANDOM (basic/files.asm: mode = 4)
-                jr      z,loc_op            ; op 8 too, below
-                ; A disk OUTPUT/APPEND channel (DOUT_MODE) has its own FCB, and LOC
-                ; is its random record (bytes in whole records written), which is
-                ; not LOF on an APPEND channel (6 B file: LOF 6, LOC 0). disk.rom
-                ; reads it from the FCB (H_CHIN op 8, +33..35).
-                ; Evidence: scratchpad/applof_run.out.
-                cp      DOUT_MODE
-                jr      nz,ev_ff_lof_checked ; sequential/device: LOC == LOF
-                ; RANDOM joins here. Its LOC is the row's random record too
-                ; (+33..34), read UNSIGNED so record 65535 (`PUT #1,-1`) prints
-                ; 65535, not -1. LOC is a double at every value, as lof_nz makes it.
-loc_op:
-                ld      c,8                 ; H_CHIN op 8: LOC
+                ld      c,8                 ; din_call op 8: LOC
                 jr      ev_ff_field
 ; --- ev_ff_varptrch: VARPTR(#n) -- the address of channel n's FCB ------------
 ; Answers the address of the channel's 265 B FCB (9 header + the 256 B record),
@@ -1620,7 +1580,6 @@ ecpst_dbl:
                 jp      flt_to_int16
 ecpst_zero:                                 ; shared tail: FAC := float zero, DE = 0
                 xor     a                   ; entered from var_load_fac (unset float)
-ecpst_fac0:                                 ; entered from ev_f_lof's zero arm, A already 0
                 ld      (FAC),a
                 jp      ret_de0
 

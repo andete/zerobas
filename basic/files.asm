@@ -62,44 +62,8 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; --- chan_gate: the channel verbs' disk-ROM presence gate --------------------
-; Evidence: disk/docs/disk-code-home.md §1-§2.
-; A diskless MSX answers `Illegal function call` for FILES/KILL/NAME because the
-; handler is not there; the gate gives the same answer.
-;
-;   in   HL = the verb's hook cell
-;   out  returns to the CALLER with CF set when a disk ROM claimed it, A =
-;        DISKOP_STATUS; otherwise raises ERR 5 and never returns.
-; One helper rather than an inline gate per verb.
-;
-; The claimed path returns A = DISKOP_STATUS and that is load-bearing: fopen_cross
-; and kill_status decode A directly and do not reload the cell. A second
-; claimed-path exit must hand A back the same way.
-; No caller tests Cy after `chan_gate` (each loads `FN_RESUME` next or decodes A
-; with `or a`/`cp`), so the claimed path may return with Cy as the crossing left it.
-; Evidence: scratchpad/aliaswcell_probe.py, scratchpad/aliaswcell_run.out, scratchpad/disjoint_mainonly.out.
-chan_gate:
-                ld      (FOPEN_SEL),a       ; the caller's A is fopen_cross's
-                                            ; selector. Every other gate's hook
-                                            ; ignores it: FILES sets its own,
-                                            ; DSKI$/DSKO$ pass theirs in A again.
-cg_cross:
-                ld      de,cg_back          ; call THROUGH HL: the cell is
-                push    de                  ; `F7 <slot> <lo> <hi> C9`, so its own
-                or      a                   ; `ret` lands here; unclaimed it is a
-                                            ; bare `ret` and lands here at once
-                ; the hook cells chan_gate's callers load into HL: fopen_cross, DSKF, and the
-                ; COPY / FILES / KILL / NAME verbs
-                ; z80flow: targets H_FOPEN H_DSKF H_COPY H_FILE H_KILL H_NAME
-                jp      (hl)
-cg_back:
-                ; C-BIOS's CALSLT (which a hook's CALLF is) returns with interrupts off
-                ; (`di`, no `ei`), so re-enable here.
-                ei
-                ; DISKOP_STATUS is a shared channel: the verb writes it last (disk.rom
-                ; hk_claim_status) and nothing may run between that and this read.
-                ld      a,(DISKOP_STATUS)   ; `ld` keeps Cy: the crossing's answer
-                ret     c                   ; claimed -> A = the verb's status
+; cg_unclaimed -- a disk verb with no disk ROM to claim its hook: Illegal function call, as a diskless MSX
+; answers (chan_gate_bare's unclaimed exit).
 cg_unclaimed:
                 jp      gb_illegal          ; Illegal function call, trappable
                                             ; (ld a,5 / jp raise_error: interp.asm's
@@ -115,10 +79,6 @@ cg_unclaimed:
 ; Evidence: scratchpad/errkeep2_probe.py.
 fopen_cross:
                 jp      gb_illegal          ; the disk ROM answers $FE5D in MS-BASIC's convention, not driven here yet
-                ld      hl,H_FOPEN
-                call    chan_gate           ; A = the selector, stored by the gate;
-                or      a                   ; back with A = DISKOP_STATUS
-                ret
 
 ; chan_gate_bare -- the same crossing as chan_gate, without storing A as FOPEN_SEL
 ; and without decoding the status: A / BC pass to the hook untouched (GET / PUT's op
@@ -820,47 +780,7 @@ fch_mode_class:
                                             ; into an armed handler)
                 cp      LPT_MODE
                 ret                         ; CF set (A<LPT_MODE) = disk file channel
-; --- helpers for ni_numitem (basic/vars.asm) ---
-; ni_isdisk -- Z = the live INPUT channel is a DISK one (its byte source fat_io_seqbyte). Clobbers DE, HL.
-ni_isdisk:
-                ld      hl,(ARL_GETBYTE)
-                ld      de,fat_io_seqbyte
-                or      a
-                sbc     hl,de
-                ret
-; ni_take -- A = the device's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end. A disk is
-; H_CHIN op 1 (disk/fat.asm hk_chin), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
-ni_take:
-                call    ni_isdisk
-                jp      nz,arl_getbyte
-                ld      a,1
-                jp      din_call
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: H_CHIN op 2 (din_peek, EOF's test). The tape's:
-; take it, then hold it in cal_getbyte's own put-back (CAL_SAVE + CAL_NEEDFILL bit 7); the next
-; arl_getbyte returns it. Clobbers BC, DE, HL.
-ni_peek:
-                call    ni_isdisk
-                ld      a,2
-                jp      z,din_call
-                call    arl_getbyte
-                ret     c
-                ld      (CAL_SAVE),a
-                ld      hl,CAL_NEEDFILL
-                set     7,(hl)              ; (ld / set leave CF clear)
-                ret
-; ni_put -- A = a data byte -> STRSCR (a full one is dropped, reading goes on).
-ni_put:
-                ld      c,a
-                ld      hl,STRSCR
-                ld      a,(hl)
-                cp      STRMAX
-                ret     nc
-                inc     (hl)
-                ld      e,(hl)
-                ld      d,0
-                add     hl,de
-                ld      (hl),c
-                ret
+                include "basic/nisrc.inc"
 ; zb_chrgtr -- CHRGTR ($4666) for code outside BASIC: HL advanced past blanks to the next byte, A = it;
 ; Z = the statement's end (':' or 0), C = a digit '0'..'9' (the TH's contract). Clobbers nothing else.
 zb_chrgtr:
@@ -1144,7 +1064,7 @@ ris_lp:
                 jr      z,ris_lf            ; see ris_lf for LINE INPUT # from disk
 ris_notlf:
                 cp      $0D                 ; CR ends the line / field
-                jp     z,ris_done
+                jp     z,ris_cr
                 ld      c,a                 ; C = candidate data byte
                 ld      a,(STRSCR)
                 or      a
@@ -1231,6 +1151,17 @@ ris_lf:
                 jp      nz,ris_lp           ; not the disk reader: ignored
                 jr      ris_keep            ; C = $0A, kept
 
+; ris_cr -- a CR from a disk file takes the LF after it, as MS-BASIC's reader does: the next byte is looked at
+; (din_call's H.INDS, then H.BAKU gives it back) and taken only when it is an LF.
+ris_cr:
+                call    ni_isdisk           ; Z = the disk reader
+                jr      nz,ris_crd
+                call    ni_peek             ; A = the next byte, not taken; CF = the end
+                jr      c,ris_crd
+                cp      $0A
+                call    z,ni_take           ; the pair's LF
+ris_crd:
+                jp      ris_done
 ; An alias of sidr_done, not a second copy.
 ris_done        equ     sidr_done
 ; --- ni_stritem: one string INPUT # field into STRSCR = [len][bytes] -- every device's rules ----------------------

@@ -162,7 +162,6 @@ main basic/field.asm unused field_item
 main basic/field.asm unused lrset_finish
 main basic/field.asm unused lrset_store
 main basic/files.asm unused basicint_6cf3
-main basic/files.asm unused cg_cross
 main basic/files.asm unused dev_cas
 main basic/files.asm unused dev_cmp
 main basic/files.asm unused dev_crt
@@ -739,7 +738,6 @@ sub basic/sysvars.inc unused FILVRM
 sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
-sub basic/sysvars.inc unused FOPEN_SEL
 sub basic/sysvars.inc unused FOPEN_SEL_AOPEN
 sub basic/sysvars.inc unused FOPEN_SEL_AUTO
 sub basic/sysvars.inc unused FOPEN_SEL_GETB
@@ -786,8 +784,7 @@ sub basic/sysvars.inc unused GTSTCK
 sub basic/sysvars.inc unused GTTRIG
 sub basic/sysvars.inc unused HORNER_ACC
 sub basic/sysvars.inc unused HORNER_G
-sub basic/sysvars.inc unused H_CHIN
-sub basic/sysvars.inc unused H_CHOUT
+sub basic/sysvars.inc unused H_BAKU
 sub basic/sysvars.inc unused H_CHRG
 sub basic/sysvars.inc unused H_COPY
 sub basic/sysvars.inc unused H_CVD
@@ -797,11 +794,15 @@ sub basic/sysvars.inc unused H_DGET
 sub basic/sysvars.inc unused H_DSKF
 sub basic/sysvars.inc unused H_DSKI
 sub basic/sysvars.inc unused H_DSKO
+sub basic/sysvars.inc unused H_EOF
 sub basic/sysvars.inc unused H_ERRO
 sub basic/sysvars.inc unused H_FIELD
 sub basic/sysvars.inc unused H_FILE
-sub basic/sysvars.inc unused H_FOPEN
+sub basic/sysvars.inc unused H_FILO
+sub basic/sysvars.inc unused H_INDS
 sub basic/sysvars.inc unused H_KILL
+sub basic/sysvars.inc unused H_LOC
+sub basic/sysvars.inc unused H_LOF
 sub basic/sysvars.inc unused H_LSET
 sub basic/sysvars.inc unused H_MAIN
 sub basic/sysvars.inc unused H_MKD
@@ -900,7 +901,6 @@ sub basic/sysvars.inc unused SUBROM_IDX_KEYSTR
 sub basic/sysvars.inc unused SUBROM_IDX_LINEEDIT
 sub basic/sysvars.inc unused SUBROM_IDX_LOADSAVE
 sub basic/sysvars.inc unused SUBROM_IDX_LOADWALK
-sub basic/sysvars.inc unused SUBROM_IDX_LOFU32
 sub basic/sysvars.inc unused SUBROM_IDX_LOG
 sub basic/sysvars.inc unused SUBROM_IDX_LRSETST
 sub basic/sysvars.inc unused SUBROM_IDX_PAINT

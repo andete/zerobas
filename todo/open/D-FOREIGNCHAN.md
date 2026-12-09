@@ -133,13 +133,15 @@
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
-          disk LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross); PRINT #,
-          INPUT #, LINE INPUT # and INPUT$ on a disk file crash (main still calls FILO / INDS in its own frame);
+          disk LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
           BASIC's frame; MKI$ / MKS$ / MKD$ and CVI / CVS / CVD on the function exit (spec-live's six pages agree,
-          their disk groups DMK, DCV, DFX, DFY read again).
+          their disk groups DMK, DCV, DFX, DFY read again). Then PRINT # on H.FILO, INPUT # / LINE INPUT # / INPUT$
+          on H.INDS with H.BAKU for the look-ahead, EOF / LOF / LOC on their hooks (basic/mschan-in.inc); a CR from
+          a disk file takes the LF after it in main's reader, as MS-BASIC's does. LOC of an input file is now
+          H.LOC's random record, not LOF.
           🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
           OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this

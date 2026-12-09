@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
+* **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **464** in the MSX standard work area at or above `$F380`.
 * **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -670,7 +670,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FCA6` | 1 B | `basic` | `GRPHED/GRP_HDR` | 1 = a CHR$(1) header is pending on the GRP: channel (the next byte draws |  |
 | `$FCA8` | 1 B | `basic` | `INSFLG` | published insert-mode flag: $FF on, 0 off (1 B) |  |
 | `$FCA9` |  | `basic` | `CSRSW` | cursor display: 0 = off, 1 = on |  |
-| `$FCAC` | 1 B | `basic` | `DISKOP_OP/FOPEN_SEL` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
+| `$FCAC` | 1 B | `basic` | `DISKOP_OP` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
 | `$FCAC` | 1 B | `disk` | `DISKOP_OP` | main -> tenant: DISKOP_SEL_* primitive selector (1) |  |
 | `$FCAD` | 1 B | `basic` | `ERRMARK` | error landmark marker byte (1 B) |  |
 | `$FCAE` | 1 B | `basic` | `AUDIO_STATUS/BN_STAT/CM_STATUS/DEFT_STATUS/DISKOP_STATUS/LE_STATUS` | $FCAE tenant->main: 0 ok / nonzero ERR code |  |
@@ -733,7 +733,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE4E` |  | `disk` | `H_GETP` | MS-BASIC: the file block's address and mode |  |
 | `$FE58` |  | `basic` | `H_NOFO` | OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n` |  |
 | `$FE58` |  | `disk` | `H_NOFO` | MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL |  |
-| `$FE5D` |  | `basic` | `H_FOPEN/H_NULO` | open the file at the block HL: A = the drive, E = the mode, FILNAM = the name |  |
+| `$FE5D` |  | `basic` | `H_NULO` | open the file at the block HL: A = the drive, E = the mode, FILNAM = the name |  |
 | `$FE5D` |  | `disk` | `H_NULO` | MS-BASIC: open the file at the block (E = the mode) |  |
 | `$FE62` |  | `basic` | `H_NTFL` | close the file at the block HL (= PTRFIL) |  |
 | `$FE62` |  | `disk` | `H_NTFL` | MS-BASIC: close the file at the block |  |
@@ -743,13 +743,17 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE7B` |  | `disk` | `H_FILE` |  |  |
 | `$FE80` |  | `basic` | `H_DGET` | GET / PUT handler |  |
 | `$FE80` |  | `disk` | `H_DGET` | MS-BASIC: GET / PUT's record I/O, the block at HL |  |
-| `$FE85` |  | `basic` | `H_CHOUT` |  |  |
+| `$FE85` |  | `basic` | `H_FILO` | one byte to the output file at the block HL; BASIC pushed HL, DE, BC, AF (the byte) |  |
 | `$FE85` |  | `disk` | `H_FILO` | MS-BASIC: one byte to an output file (the byte in the AF it pushed) |  |
-| `$FE8A` |  | `basic` | `H_CHIN` | an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin) |  |
+| `$FE8A` |  | `basic` | `H_INDS` | the next byte of the input file at the block HL; BASIC pushed HL, DE, BC |  |
 | `$FE8A` |  | `disk` | `H_INDS` | MS-BASIC: the next byte of an input file |  |
+| `$FE99` |  | `basic` | `H_LOC` | LOC of the file at the block HL, into DAC |  |
 | `$FE99` |  | `disk` | `H_LOC` | MS-BASIC: LOC(n), the block at HL |  |
+| `$FE9E` |  | `basic` | `H_LOF` | LOF of the file at the block HL, into DAC |  |
 | `$FE9E` |  | `disk` | `H_LOF` | MS-BASIC: LOF(n) |  |
+| `$FEA3` |  | `basic` | `H_EOF` | EOF of the file at the block HL, into DAC |  |
 | `$FEA3` |  | `disk` | `H_EOF` | MS-BASIC: EOF(n) |  |
+| `$FEAD` |  | `basic` | `H_BAKU` | give one byte (C) back to the input file at the block HL |  |
 | `$FEAD` |  | `disk` | `H_BAKU` | MS-BASIC: give one byte back to an input file (C), HL = the block |  |
 | `$FEB2` |  | `disk` | `H_PARD` | MS-BASIC: a file name's device prefix |  |
 | `$FEB7` |  | `disk` | `H_NODE` | MS-BASIC: the device of a name without one |  |

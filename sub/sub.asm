@@ -420,7 +420,9 @@ sub_p1_table:
                 jp      scan_stmt_end           ; 11 (SUBROM_IDX_SCANSTMT) RESUME NEXT's quote-aware statement advance; a pure leaf
                                                 ;   that walks only tokenised program RAM text
                 jp      fatprim_tenant          ; 12 (SUBROM_IDX_FATPRIM) only OPEN's FCB header stamp (row 23 of the op selector) is still live
-                jp      lofu32_tenant           ; 13 (SUBROM_IDX_LOFU32) LOF's 32-bit size -> ARGA; RAM in, RAM out
+                ret                             ; 13: retired (was lofu32_tenant: the disk ROM's H.LOF / H.LOC
+                nop                             ;   answer in DAC now). The row keeps its 3 B so 14.. stay put.
+                nop
                 jp      play_parse_tenant       ; 14 (SUBROM_IDX_PLAY_PARSE) PLAY's MML parser (sub/playparse.asm): up to three voice
                                                 ;   strings -> PLAY_OP_* packet queues (VOICxQ) + MUSICF
                 jp      lineedit_tenant         ; 15 (SUBROM_IDX_LINEEDIT) numbered-line editor's TXTTAB-memmove engine (sub/lineedit.asm);
@@ -532,9 +534,6 @@ sub_p1_ping:
 ; DEFtype (index 10, sub/deftype.asm): a pure parse + DEFTBL fill, its letter
 ; test inline (the page-0 is_letter / upcase are unmapped here).
                 include "deftype.asm"
-; LOF's 32-bit size -> ARGA (index 13, sub/lofu32.asm). Self-contained: its only
-; callees are its own.
-                include "lofu32.asm"
 
 ; scan_stmt_end (index 11, sub/errtrap.asm; docs/spec-basic-error-handling-s2b-packet.md §5.5):
 ; RESUME NEXT's statement advance. A

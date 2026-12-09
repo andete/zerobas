@@ -298,31 +298,11 @@ ass_store:
                 ld      (ARL_GETBYTE),hl
                 ret
 
-; --- fat_io_seqbyte / fat_io_eof: the INPUT channel's crossing ---------------
-; fat_io_seqbyte is the ARL_GETBYTE source for a disk channel open FOR INPUT
-; (INPUT#, LINE INPUT#, INPUT$): the next byte by the reference's text rules,
-; CF set at the end. fat_io_eof is EOF()'s test: CF set = at the end. Both guard
-; IX -- EOF() and INPUT$ run inside the evaluator, whose token cursor it is, and
-; a hook is a CALLF.
-; They cross to disk.rom: the channel is an MSX-DOS FCB in its engine row since OPEN
-; (hk_finp), its record the block's +9, and disk.rom's hk_chin reads it. One cell,
-; H_CHIN = $FE8A, with the operation in A.
-; A CALLF returns DI (cg_back's note), hence the `ei`.
-; ASCII LOAD / MERGE keep their own source (files.asm dsk_agetbyte).
-; din_call is also LOF / LOC's crossing (basic/expr.asm ev_ff_field, A = 6 / 8, any
-; disk mode): disk.rom answers from the FCB in DE:HL, which the CALLF and this body
-; pass back untouched.
-fat_io_eof:
-                ld      a,2
-                jr      din_call
-fat_io_seqbyte:
-                xor     a                   ; op 0: the next byte
-din_call:
-                push    ix
-                call    H_CHIN              ; A = the byte, CF = the end
-                ei
-                pop     ix
-                ret
+    IF !BASICINT_PINS
+; Without the pins the input hooks' code sits here; with them, in field.asm's pads.
+                include "basic/mschan-in.inc"
+                include "basic/mschan-len.inc"
+    ENDIF
     IF BASICINT_PINS
 ; Placed here to fill the pad ahead of the $3297 pin: a self-contained wrapper
 ; entered only by `call`; basic/float-arith.asm has the other copy in its ELSE arm.

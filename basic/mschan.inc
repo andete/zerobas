@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; mschan.inc -- main's calls of MS-BASIC's channel hooks for a disk file (OPEN's H.NOFO and H.NULO), and the file
-; block lookup CLOSE shares. Included by basic/files.asm.
+; ms_blk, the file block lookup, is in basic/nisrc.inc. Included by basic/files.asm.
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
 ; (disk/docs/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
@@ -50,16 +50,4 @@ mso_back:
                 xor     a
                 ld      (PTRFIL),a
                 ld      (PTRFIL+1),a
-                ret
-; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it. Clobbers A, BC.
-ms_blk:
-                add     a,a
-                ld      c,a
-                ld      b,0
-                ld      hl,(FILTAB)
-                add     hl,bc
-                ld      a,(hl)
-                inc     hl
-                ld      h,(hl)
-                ld      l,a
                 ret

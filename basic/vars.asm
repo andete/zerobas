@@ -381,6 +381,30 @@ nnm_ok:
                 or      a
                 ret
 
+; trap_init: reset the whole ZTRAP table + all bookkeeping to zero -- every trap
+; OFF, no handler, no pending, counters/gates clear. Called at cold boot (before
+; any statement runs) and at RUN, so garbage RAM can never look like a phantom
+; armed trap. Zeroes ZTRAP..TRAPSVC ($FC4C..$FC87) in one fill. The edge shadow
+; is bit 6 of each entry, so the same fill clears it. A second fill clears
+; FNKFLG..ONGSBF (TRAPPEND is ONGSBF, $FBD8, just past FNKFLG, 10 B): every KEY(n)
+; is OFF after RUN, so FNKFLG must not divert a key. Clobbers A, BC, DE, HL.
+trap_init:
+                ld      hl,FNKFLG
+                ld      bc,TRAPPEND-FNKFLG  ; FNKFLG..ONGSBF (= TRAPPEND), 11 B
+                call    ti_fill
+                ld      hl,ZTRAP
+                ld      bc,TRAPSVC-ZTRAP    ; ZTRAP..TRAPSVC ($FC88 is SUBSLOT_OK)
+ti_fill:
+                ld      (hl),0
+                ld      d,h
+                ld      e,l
+                inc     de
+                ldir
+                ret
+    IF TRAPPEND != FNKFLG+10
+                db      TRAP_INIT_ASSUMES_ONGSBF_RIGHT_AFTER_FNKFLG
+    ENDIF
+
 ; --- usr_fcerr: $475A, the published "Illegal function call" entry ----------------
 ; Every USRTAB vector holds this address at power-on
 ; (read with PEEK on the VG-8020), so an un-DEF'd USR raises error 5;

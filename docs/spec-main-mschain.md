@@ -75,6 +75,10 @@ Each family is one slice: built, its rows on both machines, one gate.
    function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
 3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
+   ✅ Built 2026-12-09 (basic/print.asm pch_disk, basic/mschan-in.inc din_call, basic/files.asm ris_cr). Main's
+   look-ahead (ni_peek) is INDS then BAKU, whose exit skips 8 bytes past its return address (8 NOPs there). Page
+   1 has 14 B at its end and 38 B of pads after it; the unpinned (G8-off) build is the tighter one. Family 6's
+   removals come before family 4 adds.
 4. **SAVE, LOAD, MERGE, RUN "file"**: PARD, NODE, SAVE / MERG (cells no disk ROM claims; main calls them as BASIC
    does), NULO with E = $80 / 2 / 1; BINS, BINL, or INDS for an ASCII file; then AUTOEXEC.BAS. The reference's
    hand-over writes `RUN"AUTOEXEC.BAS` into BASIC's line buffer; this disk ROM writes only `RUN` so far
