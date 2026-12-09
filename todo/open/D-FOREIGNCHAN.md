@@ -229,9 +229,19 @@
           and hangs on the second (a wrapped length). A name with a wildcard and no addresses is Syntax error
           there (arguments first), Bad file name here. bsv_go's, so zerobas and a foreign BASIC alike
           ([`AE_bsvrange_ref.out`](../../scratchpad/AE_bsvrange_ref.out)).
-          🔎 **BLOAD swallows a mid-file read error (found by the test rewrite, 2026-12-09):** bld_lp ends
-          through bin_end on an error as on the end, DISKOP_ERR left at 70, no error raised. Not yet measured
-          on the reference; test_hk_dpbload's "eject mid-file" row asserts today's behaviour.
+          ❓ **BUDGET (2026-12-09): the address checks need ~20 B in bsv_go's segment ($782B..$7F7C, 1 B free).**
+          The check, after the argument count: skip with ,S; start's bit 7 clear -> 5; end - start borrows -> 5
+          (two `jp c` to an existing `ld a,5`-raise label, ,S kept in C from bsv_args' `rla`). The ROM has ~73 B
+          free in about 45 pads of 1..5 B. No move fits: a chained search (a block out of the segment, the
+          target segment first sending its own small blocks to other pads) finds nothing, no `jp` there can be
+          a `jr`, and the repeated tails gain 1 B each at best. Options for Joost: name something to drop or
+          shrink, or a larger reshuffle of the page-1 tail (runtime.asm / kernel-dirsearch.asm) as its own
+          slice. The wildcard ordering costs more again (the name check moves behind the arguments).
+          ✅ **BLOAD WITH THE DISK EJECTED MID-FILE IS DISK OFFLINE, AS THE REFERENCE (measured 2026-12-09):** an
+          eject partway through an 8 KB BLOAD prints Disk offline on the reference, on our disk ROM under the
+          VG-8020's BASIC and under zerobas ([`AE_bloadeject_ref.out`](../../scratchpad/AE_bloadeject_ref.out)).
+          The "swallowed" reading came from test_hk_dpbload's "eject mid-file" row, which fails the sector read
+          with CF and 70 pending; an eject on the machine does not end there.
           ✅ **OPEN OF A FILE ALREADY OPEN IS 54 (found and fixed 2026-12-09):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opened it twice: main's private check went with main's side of OPEN, and the
           disk ROM's NULO (msn_open) never checked, on a foreign BASIC too. On the VG-8020 + NMS 1200 a file open
