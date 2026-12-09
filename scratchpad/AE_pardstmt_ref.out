@@ -1,0 +1,16 @@
+# H.PARD's entry on the VG-8020 + NMS 1200: does any work-area cell name the statement (BSAVE / BLOAD
+# against LOAD), plain and in a THEN clause? scratchpad/xchanload.py --ram over $F3AE..$FD99 (the system
+# variables: no RAM-resident code, no hook stubs), one PARD entry per line, cells compared across the lines.
+# Registers at the entry (IX, IY as xchanload prints them):
+  BSAVE"B.BIN",&HC000,&HC00F             AF=0504 BC=F405 DE=F405 HL=F421   $F41F = D0 (BSAVE), $F420 = 22
+  IF 1 THEN BSAVE"B.BIN",&HC000,&HC00F   AF=0504 BC=F405 DE=F405 HL=F427   $F425 = D0 (BSAVE), $F426 = 22
+  LOAD"B.BIN"                            AF=0504 BC=F405 DE=F405 HL=F421   $F41F = B5 (LOAD)
+  IF 1 THEN LOAD"B.BIN"                  AF=0504 BC=F405 DE=F405 HL=F427   $F425 = B5
+  BLOAD"B.BIN"                           AF=0504 BC=F405 DE=F405 HL=F421   $F41F = CF (BLOAD)
+  IF 1 THEN BLOAD"B.BIN"                 AF=0504 BC=F405 DE=F405 HL=F427   $F425 = CF
+# 106 cells differ across the six; all are the typed line (BUF $F55E.., the screen line buffer $FBF0..,
+# $FC08..), the crunched line ($F41F..), the key buffer pointers ($F3F8 / $F3FA) and text pointers
+# ($F666.., $F67B, $F699, $F69D, $F6BC) that follow the text's length. None holds the statement's token
+# or differs between BSAVE / BLOAD and LOAD apart from the text. For a literal name HL is on its first
+# character in the crunched line, and the token is the byte before the opening quote, plain and in a THEN
+# clause alike.

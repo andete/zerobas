@@ -190,7 +190,7 @@
           clause, any file number, with or without `#` and a record ([`AE_dget_verb.out`](../../scratchpad/AE_dget_verb.out));
           no stack slot holds the token. ms_dget keeps C (GP_FLAGS) and mdg_xfer tests its bit 7; main enters with
           the same BC. foreignbasic_acceptance randio, randerr, field, fielderr, bsave, bloadr: SAME.
-          🔴 **FIELD AND BSAVE / BLOAD IN A THEN / ELSE CLAUSE (by reading, 2026-12-09; not run):** ms_fiel finds its
+          🔴 **FIELD AND BSAVE / BLOAD IN A THEN / ELSE CLAUSE (by reading, 2026-12-09; BLOAD now run):** ms_fiel finds its
           text, and mpd_div BSAVE / BLOAD's token, from SAVTXT the same way (disk/kernel-basent.asm ms_stmt), so in a
           clause they read the IF. Measure first what the reference's hooks are entered with there (H.FIEL's
           registers; for BSAVE / BLOAD, which register or slot tells them from other PARD callers).
@@ -200,6 +200,12 @@
           near it, while SAVTXT is the `:` before FIELD there and the IF's `:` in the clause. So the reference's
           handler finds the plain statement's text some other way: next, the alternate registers and the work
           area's text cells at the hook.
+          📏 **H.PARD in a THEN clause (2026-12-09):** zerobas now fails it too (`IF 1 THEN BLOAD "P.BIN"` is 56;
+          the VG-8020 loads it). No work-area cell names the statement at H.PARD: across BSAVE, BLOAD and LOAD,
+          plain and after THEN, only the text and pointers that follow its length differ; registers are the same
+          but HL ([`AE_pardstmt_ref.out`](../../scratchpad/AE_pardstmt_ref.out)). For a literal name HL is on its
+          first character in the crunched line and the token is the byte before the quote, in both forms; a name
+          given as an expression leaves HL in string space, so that alone does not decide it.
           ✅ **OPEN OF A FILE ALREADY OPEN IS 54 (found and fixed 2026-12-09):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opened it twice: main's private check went with main's side of OPEN, and the
           disk ROM's NULO (msn_open) never checked, on a foreign BASIC too. On the VG-8020 + NMS 1200 a file open
