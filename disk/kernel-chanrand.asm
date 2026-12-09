@@ -106,11 +106,6 @@ igd_put:
                 ld      (DPBLIST), hl
                 pop     hl
                 ret
-dxw_bad:
-                pop     af
-                ld      a, 2
-                scf
-                ret
 f83_bad:
                 db      '+', ',', '/', ':', ';', '=', '[', $5C, ']', $FF
 ; kr_clip_sub / kr_clip: k47b2_run's limits: B := min(B, HL - DE) / min(B, HL), HL unsigned (B <= 255). Trash A, H.

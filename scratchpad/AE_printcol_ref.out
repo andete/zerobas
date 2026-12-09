@@ -1,0 +1,40 @@
+# PRINT # comma zones / TAB on a disk file. Block bytes (+0..+11 / +15) at H.NULO's entry and exit, per mode, reference then ours before the fix; then the poke experiments on ours: +5 := 0 changes nothing, +8 := 0 gives the reference's file. MERGE of an ASCII file: identical hook sequences (counts per hook).
+== REF_VG_8020_NMS_1200 PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E" / "F", / "G"
+  | :LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT
+  |  "[";B$;"]":CLOSE
+  | [AB                            C
+  |             D   E]
+  | [F              G]
+== ZB_FOREIGN_VG_8020 PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E" / "F", / "G"
+  | :LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT
+  |  "[";B$;"]":CLOSE
+  | [AB                      CD   E]
+  | [F           G]
+== ours, POKE +5,0
+  | 256*PEEK(&HF861):P=PEEK(B+2)+256*PEEK(B+
+  |  255
+  | :LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT
+  |  "[";B$;"]":CLOSE
+  | [AB                      CD   E]
+  | [F           G]
+== ours, POKE +8,0
+  | :LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT
+  |  "[";B$;"]":CLOSE
+  | [AB                            C
+  |             D   E]
+  | [F              G]
+== H.NULO entry / exit, block +0..+11
+(xchanload.py --exits --ram <block>:12; the block is $DD70 on the reference, $DD6E on ours)
+OPEN "P" FOR OUTPUT AS 1:CLOSE         REF  in DD70=0000FFFF0000FF000000FFFF out DD70=02B7DE00000000000000FFFF
+OPEN "P" FOR OUTPUT AS 1:CLOSE         OURS in DD6E=00FF0000FFFF0000FFFF0000 out DD6E=02B5DE0000FF0000FFFF0000
+OPEN "AUTO.BAS" FOR INPUT AS 1:CLOSE   REF  out DD70=01B7DE310000000000313020
+OPEN "AUTO.BAS" FOR INPUT AS 1:CLOSE   OURS out DD6E=01B5DE3100FF0000FF313020
+OPEN "AUTO.BAS" FOR APPEND AS 1:CLOSE  REF  out DD70=02B7DE1A0000280000313020
+OPEN "AUTO.BAS" FOR APPEND AS 1:CLOSE  OURS out DD6E=02B5DE0000FF2800FF313020
+OPEN "R" AS 1 LEN=32:CLOSE             REF  out DD70=04B7DE00000000000000FFFF
+OPEN "R" AS 1 LEN=32:CLOSE             OURS out DD6E=04B5DE0000FF0000FFFF0000
+(the reference leaves +5, +7, +8 = 0 in every mode; APPEND also +3 = $1A)
+== MERGE hooks REF_VG_8020_NMS_1200
+  32 <FILO    3 <GETP   33 <INDS    2 <NODE    1 <NTFL    2 <NULO    2 <PARD   32 FILO    3 GETP   33 INDS    1 MERG    2 NODE    1 NTFL    2 NULO    2 PARD    7 RUNC    1 SAVE    1 SETF 
+== MERGE hooks ZB_FOREIGN_VG_8020
+  32 <FILO    3 <GETP   33 <INDS    2 <NODE    1 <NTFL    2 <NULO    2 <PARD   32 FILO    3 GETP   33 INDS    1 MERG    2 NODE    1 NTFL    2 NULO    2 PARD    7 RUNC    1 SAVE    1 SETF 

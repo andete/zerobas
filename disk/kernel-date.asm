@@ -295,6 +295,11 @@ st_res:
                 ld      b, h
                 ld      c, l
                 ret
+dxw_bad:
+                pop     af
+                ld      a, 2
+                scf
+                ret
                 ds      $55FF - $, $00  ; pad to the $55FF VERIFY entry
 k_55FF:                                     ; BDOS $2E VERIFY entry
 ; verify_body -- BDOS $2E VERIFY ($55FF's and bdos_tab's): VERIFY_F := E; A = E, E kept (published contract).

@@ -85,8 +85,8 @@ dbk_have:
                 pop     de
                 ret
 
-; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and the
-; position (+6) := 0. IX = the FCB. Also SAVE ,A's channel #0 (hk_asav). Clobbers A, DE, HL.
+; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and +5..+8 := 0
+; (the position is +6). IX = the FCB. Clobbers A, B, DE, HL.
 dop_link:
                 call    dout_blk            ; HL = the 265 B block
                 push    ix
@@ -94,7 +94,12 @@ dop_link:
                 inc     hl
                 call    st_de               ; block +1..+2 := the FCB
                 call    dout_pos
-                ld      (hl), 0             ; position 0
+                dec     hl                  ; +5 .. +8 := 0, the position (+6) among them: BASIC reads +8 for
+                ld      b, 4                ; the file's column (PRINT #'s commas and TAB), and the reference's
+dlk_z:                                      ; open clears all four in every mode
+                ld      (hl), 0
+                inc     hl
+                djnz    dlk_z
                 ret
 
 
@@ -412,7 +417,7 @@ msn_open:
                 ld      hl,(PTRFIL)
                 call    ms_row              ; IX = the block's FCB row
                 call    dop_fill            ; drive, name, +12.. zero, RS = 1
-                call    dop_link            ; +1/+2 := the FCB, +6 := 0
+                call    dop_link            ; +1/+2 := the FCB, +5..+8 := 0
                 call    fat_mount
                 pop     de
                 jp      c,ms_bl_io

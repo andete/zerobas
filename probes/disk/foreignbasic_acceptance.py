@@ -124,6 +124,13 @@ ROWS = [
     ("openkill", ['OPEN "HI.TXT" FOR INPUT AS 1', 'KILL "HI.TXT"', 'NAME "HI.TXT" AS "HX.TXT"',
                   'COPY "HI.TXT" TO "H3.TXT"', 'CLOSE', 'OPEN "O.TXT" FOR OUTPUT AS 1', 'KILL "O.TXT"',
                   'CLOSE:FILES'], "File still open"),
+    # PRINT #'s comma zones and TAB on a disk file: BASIC reads the block's +8 (scratchpad/AE_printcol_ref.out).
+    ("printcol", ['OPEN "P" FOR OUTPUT AS 1:PRINT #1,"AB",,"C";TAB(20);"D";SPC(3);"E":PRINT #1,"F",:PRINT #1,"G":CLOSE',
+                  'OPEN "P" FOR INPUT AS 1:LINE INPUT #1,A$:LINE INPUT #1,B$:PRINT "[";A$;"]":PRINT "[";B$;"]":CLOSE'],
+     "[F"),
+    # MERGE of an ASCII file: the same hooks and the same program on both (scratchpad/AE_printcol_ref.out).
+    ("mergea", ['10 PRINT "ONE"', '20 PRINT "TWO"', 'SAVE "M.BAS",A', 'NEW', '5 PRINT "FIVE"', '10 PRINT "TEN"',
+                'MERGE "M.BAS"', 'LIST'], "FIVE"),
     # INPUT # over a CR not followed by LF: BASIC gives the byte back through H.BAKU (scratchpad/AE_baku_ref.out).
     ("bakucr", ['OPEN "D" FOR OUTPUT AS 1:PRINT #1,"12,34 ";CHR$(13);"AB";CHR$(13);CHR$(10);CHR$(34);"Q";CHR$(34);",X":CLOSE',
                 'OPEN "D" FOR INPUT AS 1:INPUT #1,A,B:INPUT #1,C$:INPUT #1,D$,E$:PRINT A;B;C$;D$;E$:CLOSE'], "ABQX"),

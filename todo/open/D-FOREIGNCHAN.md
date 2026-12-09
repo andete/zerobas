@@ -183,6 +183,15 @@
           otherwise; only a program chained on those hooks during BSAVE can see it.
         - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
           by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
+      ✅ **PRINT # COLUMNS + MERGE (2026-12-09):** PRINT #'s comma zones and TAB went wrong on a disk file: BASIC
+        reads the block's +8 for the file's column, and our open left BASIC's $FF there. The reference's open sets
+        +5, +7 and +8 to 0 in every mode; dop_link does now. MERGE of an ASCII file already ran the reference's hooks
+        and program. Rows printcol, mergea; 43 rows, bakucr OPEN
+        ([`AE_printcol_ref.out`](../../scratchpad/AE_printcol_ref.out),
+        [`foreignbasic_printcol_run.out`](../../scratchpad/foreignbasic_printcol_run.out)).
+        - Residual: the reference's APPEND leaves +3 = $1A (the Ctrl-Z it stopped on), ours 0; nothing seen reads it.
+        - H.POSD never fired in these runs (its reference cell is patched code, first byte $33); which statement
+          calls it is still open.
       🔎 **H.BAKU (2026-12-09, open):** INPUT # over a CR not followed by LF gives the byte after the CR back
         through H.BAKU (C = the byte, HL = the block = PTRFIL). Unclaimed, BASIC runs its own device code: Internal
         error on ours (row bakucr, OPEN). The reference keeps the byte at block +3 (our held byte too) and returns
