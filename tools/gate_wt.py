@@ -503,6 +503,18 @@ def run(a) -> int:
                 shutil.copy2(os.path.join(WT, f), os.path.join(keep, f))
             say(f"TRACKED FILES MOVED by the knives / corpus (amend the commit with "
                 f"{keep}/* before the push): {' '.join(moved)}")
+            # the re-pin also lands in the main checkout, so the next commit carries it and the pin stays current;
+            # only over a copy nobody has edited (unmodified, and the same as the gated commit's)
+            for f in moved:
+                dst = os.path.join(ROOT, f)
+                clean = not git("status", "--porcelain", "--", f, check=False).strip()
+                same = (git("rev-parse", f"HEAD:{f}", check=False).strip()
+                        == git("rev-parse", f"{sha}:{f}", check=False).strip())
+                if clean and same:
+                    shutil.copy2(os.path.join(WT, f), dst)
+                    say(f"(re-pinned {f} copied into the main checkout: commit it with the next change)")
+                else:
+                    say(f"(re-pinned {f} NOT copied: the main checkout's copy was edited or moved since)")
     if ran_knives and not fails:            # a pass is remembered only when it passed
         os.makedirs(OUTDIR, exist_ok=True)
         with open(KNIFE_STAMP, "w") as fh:

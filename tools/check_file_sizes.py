@@ -26,8 +26,9 @@ carries what is staged, whatever the file on disk says now.
 LINES (Joost 2026-12-05: "a source file with more then 1000 lines (comments included) is
 poor form"): no .asm / .inc / .py file outside scratchpad/ over 1,000 lines unless
 tools/long-files-allow.txt names it, and a named file may not grow past its own `max=`.
-An entry whose file is back under the limit, or gone, is refused too, so the list only
-shrinks.
+An entry whose file is back under the limit, or gone, is reported too. ADVISORY since Joost
+2026-12-09: reported, never refused -- a line count is a proxy; ROM bytes and pinned
+addresses are the real constraint, and the assembler and the pad checks enforce those.
 """
 import os
 import subprocess
@@ -186,14 +187,12 @@ def main():
     long_allow = allowlist(LONG_ALLOW)
     tracked = None if staged else {p for p, _ in entries}
     long_bad = long_offenders(line_counts(entries), long_allow, tracked)
-    if long_bad:
-        print(f"REFUSED: {len(long_bad)} source file(s) against the {LINE_LIMIT}-line rule "
-              "(tools/long-files-allow.txt; a named file may only shrink):")
+    if long_bad:                    # advisory: the ROM's bytes and pins are the real limit, checked elsewhere
+        print(f"ADVISORY (not a refusal): {len(long_bad)} source file(s) against the {LINE_LIMIT}-line guide "
+              "(tools/long-files-allow.txt):")
         for m in long_bad:
             print("  " + m)
-        print("Split the file at its own section boundaries; lower or drop its entry when it shrinks.")
-        if not bad:
-            return 1
+        print("Split a file at its own section boundaries when that reads better; never trim lines to fit.")
     what = "staged file(s)" if staged else "tracked file(s)"
     if bad:
         print(f"REFUSED: {len(bad)} {what} over {LIMIT // 1024} KiB "
@@ -204,7 +203,7 @@ def main():
         return 1
     print(f"size-check: {len(ps)} {what}, none over {LIMIT // 1024} KiB "
           f"outside the allowlist ({len(allow)} entr{'y' if len(allow) == 1 else 'ies'}); "
-          f"{len(long_allow)} source files over {LINE_LIMIT} lines, none grown")
+          f"{len(long_allow)} source files listed over {LINE_LIMIT} lines")
     return 0
 
 

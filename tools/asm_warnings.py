@@ -15,7 +15,9 @@ and on an allow entry that no longer warns, so the list only shrinks.
 A warning's key is (image, file as pasmo prints it, kind, symbol): `unused` for "Var X is never used", `3pass` for
 "Switching to 3 pass mode" (symbol `-`); line numbers are left out so an edit above does not churn the list. Any
 other warning (e.g. "looks like a non existent instruction") has no key and can never be accepted. Unused symbols in
-the GENERATED import tables are accepted by file: an import table lists more than one image uses.
+the GENERATED import tables are accepted by file: an import table lists more than one image uses. So is an unused
+EQU defined in an .inc file (Joost 2026-12-09): a shared include defines names for every image that reads it, and one
+image not using a name is no finding. A label or a `ds` in an .inc still needs its entry.
 """
 import os
 import re
@@ -26,6 +28,28 @@ ALLOW = os.path.join(ROOT, "tools", "asm-warn-allow.txt")
 IMAGES = ("main", "disk", "sub")
 GENERATED = {"basic-resident-abi.inc", "basic/cbios-abi.inc", "math-coeffs.inc"}
 UNUSED = re.compile(r"^WARNING: Var (\S+) is never used on line \d+ of file (\S+)$")
+EQU = re.compile(r"^\s*([A-Za-z_.][\w.]*)\s*:?\s+equ\b", re.I)
+IMAGE_DIR = {"main": "basic", "disk": "disk", "sub": "sub"}
+_equs = {}
+
+
+def inc_equs(image, f):
+    """the names an .inc file defines with EQU; pasmo prints the file relative to the image's directory or ROOT"""
+    if not f.endswith(".inc"):
+        return set()
+    for path in (os.path.join(ROOT, IMAGE_DIR.get(image, ""), f), os.path.join(ROOT, f)):
+        if os.path.isfile(path):
+            if path not in _equs:
+                _equs[path] = {m.group(1) for m in map(EQU.match, open(path, errors="replace")) if m}
+            return _equs[path]
+    return set()
+
+
+def auto_ok(k):
+    """an unused-name warning nobody has to list: a generated import table's, or an .inc file's EQU"""
+    return k[2] == "unused" and (k[1] in GENERATED or k[3] in inc_equs(k[0], k[1]))
+
+
 PASS3 = re.compile(r"^WARNING: Switching to 3 pass mode on line \d+ of file (\S+)$")
 
 
@@ -61,7 +85,7 @@ def load_allow(path=ALLOW):
 
 
 def unaccepted(ws, allow):
-    return [ln for k, ln in ws if k is None or (k not in allow and not (k[2] == "unused" and k[1] in GENERATED))]
+    return [ln for k, ln in ws if k is None or (k not in allow and not auto_ok(k))]
 
 
 def check(logs, allow):
@@ -119,7 +143,7 @@ def main():
     if a[:1] == ["--list"]:
         for i in IMAGES:
             for k, _ in warnings(i, logs[i]):
-                if k and not (k[2] == "unused" and k[1] in GENERATED):
+                if k and not auto_ok(k):
                     print(" ".join(k))
         return 0
     if a[:1] == ["--check"]:
