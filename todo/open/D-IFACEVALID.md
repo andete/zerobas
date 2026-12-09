@@ -38,6 +38,17 @@
            CALBAS; a grep plus a breakpoint run (page 1 in the disk ROM's slot, entered from anywhere but those).
         4. **The other direction:** zerobas BASIC with the reference disk interface (VG-8020 BASIC replaced, NMS 1200
            kept), the same rows. If the interface is the MS one, it runs.
+           🔴 **FIRST RUN (2026-12-09, Joost asked "Zerobas should also work with another disk ROM?"):** the machine
+           is ZB_NMS_1200 (tools/install-foreign-machines.py: the diskless repack + the NMS 1200 in slot 1). zerobas
+           does not reach the prompt: the screen fills with an empty error line "in 2523"
+           ([`AE_zbnms_boot.out`](../../scratchpad/AE_zbnms_boot.out), breakpoints on main's own addresses only).
+           The NMS 1200's INIT never returns to main's init (show_title, the banner CALSLT and autoexec_run never
+           run); after its date prompt it enters main at $7D31 (MS-BASIC's version-line routine, here the middle of
+           eon_seek_nth's loop), then reaches raise_error with the hand-over's BC = $00F3 / DE = $000C (the JP
+           $4173, here inside es_disp). The fix is spec-main-mschain item 6's ❓: main implements MS-BASIC's three
+           boot locations (the $7D2F word = the start-up-screen routine, $7D31 = the version line, $4173 = run
+           BUF+10, then the prompt; contract in disk/docs/disk-basic-hooks.md "The hand-over at boot"), and the
+           banner CALSLT to $7F7C (our disk ROM only) goes.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""Install the two FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance, 2026-12-04).
+"""Install the FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance; the third for D-IFACEVALID's check 4).
 
 D-FOREIGNBASIC's target is zerobas's disk ROM as a cartridge in a real MSX with ITS OWN BASIC. Until now every check
 of it was a scratchpad probe launching openMSX with `-machine Philips_VG_8020 -ext ...`; omsx_repl.run_cases -- the one
@@ -11,6 +11,9 @@ change the harness fingerprint and discard every cached reference reading. So th
 
   ZB_FOREIGN_VG_8020     the Philips VG-8020 (its own MSX BASIC 1.0) + zerobas-disk (--disk-rom) in external slot 1
   REF_VG_8020_NMS_1200   the Philips VG-8020 + the Philips NMS 1200 (the reference disk interface) in external slot 1
+  ZB_NMS_1200            the other direction: zerobas's diskless repack machine (C-BIOS_MSX1_EU_REPACK_NODISK, from
+                         `make repack-machine`) + the NMS 1200 in its external slot 1; skipped when that machine is
+                         not installed. Re-run after repacking: it copies the machine's config, ROM paths included.
 
 Both are openMSX's own VG-8020 config with the extension's device element put in primary slot 1 -- the empty
 `<primary external="true" slot="1"/>` that `-ext` fills on that machine (the attribute dropped: openMSX refuses a
@@ -32,6 +35,8 @@ sys.path.insert(0, HERE)
 import openmsx_paths  # noqa: E402
 
 ZB = "ZB_FOREIGN_VG_8020"
+ZBNMS = "ZB_NMS_1200"
+NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
 REF = "REF_VG_8020_NMS_1200"
 SLOT = '<primary external="true" slot="1"/>'
 
@@ -55,7 +60,7 @@ def ext_device(ext_xml: str) -> str:
 
 def compose(machine_xml: str, device: str, name: str) -> str:
     if machine_xml.count(SLOT) != 1:
-        sys.exit(f"install-foreign-machines: the VG-8020 config has {machine_xml.count(SLOT)} copies of {SLOT}")
+        sys.exit(f"install-foreign-machines: the machine config has {machine_xml.count(SLOT)} copies of {SLOT}")
     # not `external="true"`: openMSX refuses a primary marked external that is not empty (measured 2026-12-04)
     out = machine_xml.replace(SLOT, f'<primary slot="1">\n        {device}\n    </primary>')
     return out.replace("<msxconfig>", f"<msxconfig>\n  <!-- {name}: written by tools/install-foreign-machines.py -->", 1)
@@ -73,6 +78,11 @@ def main() -> int:
     vg = open(os.path.join(share, "machines", "Philips_VG_8020.xml")).read()
     nms = open(os.path.join(share, "extensions", "Philips_NMS_1200.xml")).read()
     cfgs = {ZB: compose(vg, ZB_DEVICE.format(rom=rom), ZB), REF: compose(vg, ext_device(nms), REF)}
+    nodisk = os.path.join(openmsx_paths.find_user_share(), "machines", NODISK + ".xml")
+    if os.path.isfile(nodisk):
+        cfgs[ZBNMS] = compose(open(nodisk).read(), ext_device(nms), ZBNMS)
+    else:
+        print(f"skipped {ZBNMS}: {NODISK} is not installed (make repack-machine)")
     if a.dry_run:
         for n, c in cfgs.items():
             print(f"=== {n}\n{c}")

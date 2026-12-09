@@ -59,7 +59,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [disk_standalone_check.py](../tools/disk_standalone_check.py) -- C-BIOS integration step 2 (Joost 2026-11-27): disk.rom builds STANDALONE, from its own sources and the COMMITTED resident-ABI include, with no main-ROM build. *make `disk-standalone-check`*
 - [gen_cbios_abi.py](../tools/gen_cbios_abi.py) -- The C-BIOS addresses zerobas's BASIC calls, from the repacked C-BIOS's own symbol table. *make `cbios-abi-check`; called by `tools/build_patches.py`*
 - [gen_kwidx.py](../tools/gen_kwidx.py) -- The detokeniser's reverse index into kwtable, GENERATED from it. *make `kwidx-check`*
-- [install-foreign-machines.py](../tools/install-foreign-machines.py) -- Install the two FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance, 2026-12-04). *make `foreignbasic-acceptance`*
+- [install-foreign-machines.py](../tools/install-foreign-machines.py) -- Install the FOREIGN-BASIC machines (D-FOREIGNBASIC's acceptance; the third for D-IFACEVALID's check 4). *make `foreignbasic-acceptance`*
 - [kw_spec_index.py](../tools/kw_spec_index.py) -- Generate docs/keywords/spec-index.md: every keyword page, its region and its spec state. *make `kw-spec-index`, `kw-spec-index-check`; called by `tools/precommit_generated.py`*
 - [pick_gates.py](../tools/pick_gates.py) -- Which battery does THIS change need? *make `gates-plan`, `gates-scoped`*
 - [pin_plan.py](../tools/pin_plan.py) -- Plan and gate the code bytes pinned at fixed addresses in the main BASIC image. *make `basic-reloc`, `pin-check`*
