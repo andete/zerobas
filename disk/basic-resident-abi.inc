@@ -91,15 +91,15 @@ SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's s
 ; --- page-1 call-back targets: reached by an INTER-SLOT call (MSX2 TH), not an absolute one ---
 fname_expr equ 06D25H
 pdfcb_resume equ 06D1EH
-parse_disk_fcb equ 06689H
+parse_disk_fcb equ 066A0H
 eval equ 04A92H
 fch_check equ 06F35H
 fch_mode_class equ 04F7CH
 field_item equ 072F6H
-tgt_store_desc equ 05BACH
+tgt_store_desc equ 05BBDH
 req_letter equ 04100H
 var_str_type equ 04654H
-tgt_parse_req equ 0527DH
+tgt_parse_req equ 052A6H
 tgt_desc equ 0477DH
 skip_eq equ 04244H
 req_operand equ 04143H

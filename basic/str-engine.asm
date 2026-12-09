@@ -1214,6 +1214,7 @@ sfm_reject2:
                 jp      str_arg_empty       ; Syntax error, deferred: `MID$("AB",1,1,1)` is 2
                                             ; on the VG-8020; a bare str_eval_no decline would
                                             ; read as Type mismatch
+                include "basic/pubent-frcsng.inc"
 ; ===========================================================================
 ; MID$ statement (repack build only): MID$(A$,n[,m])=B$ overwrites a substring
 ; of A$ in place (docs/spec-basic-mid-statement.md). The function MID$(a$,p,n) is
@@ -1740,28 +1741,6 @@ rp_yes:
                 cp      a                   ; in range -> force ZF=1
                 ret
 
-; --- str_cmp_bits: unsigned byte-by-byte compare of two descriptors --------
-; in: HL = lhs descriptor, DE = rhs descriptor.
-; out: A = 1 (lhs<rhs) / 2 (equal) / 4 (lhs>rhs), the encoding cmp16_bits
-;      (expr.asm) produces for the numeric path, so the caller's `and c` (requested
-;      vs actual) is unchanged. Corresponding bytes compare by raw unsigned value;
-;      at the first differing byte the smaller byte's string is less (spec §2.1);
-;      if all shared bytes match, the shorter string is less (§2.2); same length
-;      and all bytes equal -> equal (§2.3). Case-sensitive (§2.4).
-; Preserves BC (the caller keeps its requested-bits register in C across the call).
-; Clobbers DE, HL, IX, flags.
-;
-; Thin glue for the string-heap tenant's CMP op (mirrors str_temp_alloc); the
-; compare (sub/strheap.asm sh_cmp_bits) dereferences each descriptor's
-; [len:1][ptr:2] to find the current body.
-str_cmp_bits:
-                ld      a,10                ; op = 10 (CMP): HL = lhs, DE = rhs. The
-                jp      sh_go_g             ; bits come back in A; BC (the caller's C,
-                                            ; the requested bits) comes back untouched:
-                                            ; op 10 writes no blk+6. Guarded: a skip's
-                                            ; A = 6 reads as -1/0 at the caller's `and c`
-                                            ; with ERR 7 pending; no consumer raises
-                                            ; on a relational value
 
 ; --- type_mismatch_set: the comparator-level type-fault signal ---------------
 ; A string on one side of a relational and a non-string on the other (or a bare

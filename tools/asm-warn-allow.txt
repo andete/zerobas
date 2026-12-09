@@ -218,6 +218,9 @@ main basic/program.asm unused nx_fslow
 main basic/program.asm unused nxi_take
 main basic/program.asm unused rp_brk_run
 main basic/program.asm unused rp_run
+main basic/pubent-frcsng.inc unused zb_frcsng
+main basic/pubent-getbyt.inc unused getbyt_ent
+main basic/pubent-ptrget.inc unused ptrget_ent
 main basic/repl.asm unused rl_entry
 main basic/repl.asm unused rl_get
 main basic/save.asm unused cas_flush_block
@@ -632,6 +635,7 @@ main basic/sysvars.inc unused XOR_TOKEN
 main basic/traps.asm unused ep_stop_held
 main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
+main basic/usr.asm unused zb_frmqnt
 main basic/vars.asm unused chrgtr_ent
 main basic/vars.asm unused newstt
 main basic/vars.asm unused vnk_eat

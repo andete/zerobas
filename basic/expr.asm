@@ -1958,7 +1958,7 @@ evmc_exp_overflow:                          ; EXP(huge): raise at once
                 ld      a,1
 fpr_raise:                                  ; A = 1 on every path here
                 jp      raise_now           ; Overflow, now (FPERR already 1: it stays)
-
+                include "basic/pubent-getbyt.inc"
 ; Evidence: docs/mathpack.md §2 (total over all x).
 ; ATN / SIN / COS / TAN / RND have no stubs of their own: they are table-driven
 ; (evmc_total_scan). All five are total over all x and compute-only, so the one

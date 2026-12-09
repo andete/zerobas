@@ -263,6 +263,7 @@ ibk_term:
                 ret     z                   ; 0 (end of line) -> box (ZF=1)
                 cp      ':'                 ; ':' (next statement) -> box; else NZ
                 ret
+                include "basic/pubent-ptrget.inc"
 
 ; --- parse_coord: parse "[STEP] (x,y)" at HL -------------------------------
 ; in:  HL = cursor at the coordinate (after the verb/function token).

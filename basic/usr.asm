@@ -119,6 +119,36 @@ usr_setslot:
                 ld      (hl),d
                 ret
 
+; usr_ret (the USR routine's return, ev_usr's continuation) sits here to fill the pad in front of the FRMQNT pin.
+usr_ret:
+                ; the result is DAC, typed by VALTYP
+                pop     ix                  ; restore the cursor
+ur_disp:
+                ld      a,(VALTYP_PUB)
+                cp      3                   ; a string result: FACTYP 3, DAC+2 the
+                ret     z                   ; descriptor -- the caller decides
+                                            ; (str_usr: the string; ev_usr_num: 13)
+                cp      4
+                jp      z,fac_typ_int16     ; a float result is already in FAC (= DAC):
+                cp      8                   ; FACTYP := A, DE = the rounded int
+                jp      z,fac_typ_int16
+                ld      de,(DAC+2)          ; an integer result
+                jp      flt_int_result      ; FACTYP := 2
+
+; FRMQNT ($542F), MS-BASIC's "evaluate an address" (MSX2 Technical Handbook, App. 2), for code outside BASIC:
+; HL = the text; out: DE = the value as an address, -32768..65535 (65535 and -1 alike), HL past the expression.
+; A string is Type mismatch, a value outside the range Overflow, both raised at once.
+    IF BASICINT_PINS
+                ds      $542F - $, $00
+zb_frmqnt:
+                call    eval
+                call    check_expr_errors   ; a string or a pending error: raised
+                push    hl
+                call    fac_to_int_addr     ; DE = the address; outside the range: Overflow
+                pop     hl
+                ret
+    ENDIF
+
 ; --- ev_usr: USR[n](arg) factor (called from expr.asm ev_f, IX = cursor) ----
 ; in:  IX -> the USR token. out: DE = result, IX advanced past ')'.
 ; --- str_usr: a USR met by a STRING probe ----------------------------------
@@ -287,20 +317,6 @@ uc_go:                                      ; VALTYP_PUB = FACTYP ($F663): A is 
                 ; USR: user machine code in RAM; gets HL = DAC, A = VALTYP
                 ; z80flow: targets external reads=HL,A
                 ret                         ; -> routine; its RET -> usr_ret
-usr_ret:
-                ; the result is DAC, typed by VALTYP
-                pop     ix                  ; restore the cursor
-ur_disp:
-                ld      a,(VALTYP_PUB)
-                cp      3                   ; a string result: FACTYP 3, DAC+2 the
-                ret     z                   ; descriptor -- the caller decides
-                                            ; (str_usr: the string; ev_usr_num: 13)
-                cp      4
-                jp      z,fac_typ_int16     ; a float result is already in FAC (= DAC):
-                cp      8                   ; FACTYP := A, DE = the rounded int
-                jp      z,fac_typ_int16
-                ld      de,(DAC+2)          ; an integer result
-                jp      flt_int_result      ; FACTYP := 2
 ; --- ex_deftype: DEFINT|DEFSNG|DEFDBL|DEFSTR <ranges> ----------------------
 ; HL -> the statement's own token, one of DEFSTR/DEFINT/DEFSNG/DEFDBL ($AB..$AE);
 ; interp.asm's dispatch table hands the token itself and all four rows point here.
