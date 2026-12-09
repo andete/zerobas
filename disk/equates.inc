@@ -146,6 +146,7 @@ FRETOP          equ     $F69B   ; the string heap's low boundary -- the work are
 ; HIMEM it claims (docs/concepts/disk-rom-host.md item 2; MSX2 TH work-area map)
 MEMSIZ          equ     $F672   ; PUBLISHED: top of string space
 TEMPPT          equ     $F678   ; PUBLISHED: the next free temporary string descriptor
+DSCTMP          equ     $F698   ; PUBLISHED: the descriptor STRINI ($6627) fills, [length, address]
 STKTOP          equ     $F674   ; PUBLISHED: top of BASIC's stack
 CNSDFG          equ     $F3DE   ; PUBLISHED (MSX2 TH): the function-key row shown (non-zero)
 CURLIN          equ     $F41C   ; PUBLISHED (MSX2 TH): the line being run, $FFFF in direct mode

@@ -363,7 +363,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F678` |  | `disk` | `TEMPPT` | PUBLISHED: the next free temporary string descriptor |  |
 | `$F67A` |  | `basic` | `TEMPPOOL` | TEMPST: low (deepest-push) address |  |
 | `$F698` | 3 B | `basic` | `RVDESC/TEMPBASE` | $F698: high boundary (the pool's exclusive top) |  |
-| `$F698` | 3 B | `disk` | `RVDESC` | [len:1][ptr:2] scratch descriptor (3 B) |  |
+| `$F698` | 3 B | `disk` | `DSCTMP/RVDESC` | PUBLISHED: the descriptor STRINI ($6627) fills, [length, address] |  |
 | `$F69B` | 2 B | `basic` | `FRETOP` | heap low boundary; heap occupies (2 B) |  |
 | `$F69B` |  | `disk` | `FRETOP` | the string heap's low boundary -- the work area ends below it |  |
 | `$F69D` | 1 B | `basic` | `BL_STAT` | 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load |  |

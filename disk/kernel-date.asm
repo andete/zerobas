@@ -345,7 +345,7 @@ hkmi_neg:
                 or      l
                 jr      nz,hkmi_ovf
 hkmi_store:
-                ld      (FAC),hl            ; low byte first: MKI$'s packed form, where ms_mkstr reads it
+                ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
                 jp      ms_mkstr
 hkmi_ovf:

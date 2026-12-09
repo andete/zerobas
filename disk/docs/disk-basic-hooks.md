@@ -75,18 +75,22 @@ Notes:
 
 ### A string result
 
-BASIC publishes no string allocator; a handler uses the published cells:
+A handler builds one through MS-BASIC's own entries, as the NMS 1200's MKI$ / MKS$ / MKD$ do:
 
-1. Check that FRETOP ($F69B) minus the length stays above STKTOP. If it does not, have BASIC collect: call FRMEVL
-   ($4C64) through CALBAS on a tokenised `FRE("")` held in RAM, then check again. If it is still short, raise
-   error 14, "Out of string space".
-2. FRETOP := FRETOP - length, and put the bytes there.
-3. Build a descriptor (length, address) at the address held in TEMPPT ($F678), then TEMPPT := TEMPPT + 3.
-4. DAC+2 := the descriptor's address, VALTYP := 3, leave by the function exit.
+1. Call STRINI ($6627) through CALBAS with A = the length. It takes that many bytes of string space, collecting
+   first or raising error 14 ("Out of string space") as that BASIC does, and returns DE = the body, with the
+   descriptor [length, body] in DSCTMP ($F698).
+2. With VALTYP set to the length (2, 4 or 8), CALL $2F10 with HL = the body: it copies VALTYP bytes of DAC there
+   (from DAC+2 for an integer).
+3. Set VALTYP := 3 and DAC+2 := TEMPPT ($F678), then CALL $2EF3 with DE = DSCTMP and HL = TEMPPT. It copies the
+   descriptor and returns HL past it; store that in TEMPPT.
+4. Leave by the function exit.
 
-Without step 1 a loop of `B$=MKI$(I)` runs off the bottom of the string space.
-Evidence: [AE_fbmki_str.out](../../scratchpad/AE_fbmki_str.out), [AE_fbmki_nogc.out](../../scratchpad/AE_fbmki_nogc.out),
-[AE_fbmki_gc.out](../../scratchpad/AE_fbmki_gc.out).
+Do not lower FRETOP by hand. Where FRETOP sits relative to the newest string differs between BASICs: the
+reference's sits one byte below the body, ours at the body. A body placed by one convention under the other
+gets its first byte overwritten by the next string BASIC allocates.
+Evidence: [AE_nmscalbas_ref.out](../../scratchpad/AE_nmscalbas_ref.out) (the NMS 1200's calls),
+[AE_fbmki_fretop.out](../../scratchpad/AE_fbmki_fretop.out) (the overwrite, and the fix on three machines).
 
 A string argument is the handler's to free. Call FRESTR ($67D0) through CALBAS: it pops the temporary if it is the
 top of the temporary stack and returns HL at the descriptor. Without it a loop of `CVI(A$+"")` ends in "String

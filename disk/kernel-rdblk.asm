@@ -356,78 +356,27 @@ ms_mkd:
                 ld      (FAC+4),hl
                 ld      (FAC+6),hl
                 ld      c,8
-; ms_mkstr -- a string function's result from the C bytes at DAC (C = 2, 4 or 8), with BASIC's published cells:
-; FRETOP -= C and the bytes there, a descriptor (length, address) at (TEMPPT), TEMPPT += 3, DAC+2 := it, VALTYP 3.
-; When FRETOP - C would pass STKTOP, BASIC collects first: FRMEVL on a tokenised FRE("") built on the stack (no
-; collector is published); still short, Out of string space. The bytes wait on the stack meanwhile, because
-; FRMEVL overwrites DAC. disk/docs/disk-basic-hooks.md, "A string result".
-; Evidence: scratchpad/AE_fbmki_str.out, scratchpad/AE_fbmki_gc.out.
+; ms_mkstr -- a string function's result from the C bytes at DAC (C = 2, 4 or 8; an integer at DAC+2), as the
+; NMS 1200's MKI$ builds it, through MS-BASIC's own entries: STRINI ($6627, through CALBAS) takes C bytes of
+; string space (collecting, or Out of string space, as that BASIC does) and leaves DSCTMP = [C, body] with
+; DE = the body; $2F10 copies VALTYP bytes of DAC there; $2EF3 copies DSCTMP onto the temporary at TEMPPT.
+; Each BASIC places the body by its own FRETOP convention, which a hand-made allocation here could not.
+; Evidence: scratchpad/AE_nmscalbas_ref.out (the NMS 1200's calls), scratchpad/AE_fbmki_fretop.out.
 ms_mkstr:
-                ld      b,0
-                ld      hl,-8
-                add     hl,sp
-                ld      sp,hl
-                ex      de,hl               ; DE = 8 bytes on the stack
-                ld      hl,FAC
-                push    bc
-                ldir
-                pop     bc
-                call    mks_room
-                jr      nc,mks_fit
-                push    bc
-                ld      hl,$0000            ; FF 8F 28 22 22 29 00: FRE("")
-                push    hl
-                ld      hl,$2922
-                push    hl
-                ld      hl,$2228
-                push    hl
-                ld      hl,$8FFF
-                push    hl
-                ld      hl,0
-                add     hl,sp
-                call    hkd_frm             ; FRMEVL
-                ld      hl,8
-                add     hl,sp
-                ld      sp,hl
-                pop     bc
-                call    mks_room
-                ld      a,14                ; Out of string space
-                jp      c,hk_err_exit
-mks_fit:
-                ld      (FRETOP),hl
-                ex      de,hl               ; DE = the body's place
-                ld      hl,0
-                add     hl,sp               ; the bytes
-                push    bc
-                push    de
-                ldir
-                pop     de
-                pop     bc
-                ld      hl,(TEMPPT)
-                ld      (FAC+2),hl          ; DAC+2 := the descriptor
-                ld      (hl),c
-                inc     hl
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                ld      (TEMPPT),hl
+                ld      a,c
+                ld      (FACTYP),a          ; VALTYP = C: MKD$ widened a single in place
+                ld      ix,$6627            ; STRINI
+                call    hkd_calbas          ; DE = the body
+                ex      de,hl
+                call    $2F10               ; DAC to the body, by VALTYP
                 ld      a,3
-                ld      (FACTYP),a
-                ld      hl,8
-                add     hl,sp
-                ld      sp,hl
+                ld      (FACTYP),a          ; VALTYP 3: $2EF3 moves a descriptor
+                ld      de,DSCTMP
+                ld      hl,(TEMPPT)
+                ld      (FAC+2),hl          ; DAC+2 := the temporary
+                call    $2EF3               ; DSCTMP to it; HL past it
+                ld      (TEMPPT),hl
                 jp      hk_fn_exit
-; mks_room -- HL = FRETOP - BC; CF = that is below STKTOP. Clobbers DE.
-mks_room:
-                ld      hl,(FRETOP)
-                or      a
-                sbc     hl,bc
-                push    hl
-                ld      de,(STKTOP)
-                sbc     hl,de
-                pop     hl
-                ret
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
 ; disk/docs/disk-code-home.md §2 for the hook, §3 for the slice.
