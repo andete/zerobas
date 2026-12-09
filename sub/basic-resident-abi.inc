@@ -36,7 +36,7 @@ crt_cp equ 0346AH
 ; --- page-0 call-back (p0cb) targets: zerobas-sub's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
 p0_chrgtr equ 00168H   ; main's chrgtr
 p0_outdo equ 0017AH   ; main's outdo
-p0_bp_ret equ 069FAH   ; main's bp_ret
+p0_bp_ret equ 069F0H   ; main's bp_ret
 p0_skip_spaces equ 04250H   ; main's skip_spaces
 p0_exec_stmt equ 04150H   ; main's exec_stmt
 p0_gb_illegal equ 044CCH   ; main's gb_illegal
@@ -53,12 +53,12 @@ p0_dpl_direct equ 0683BH   ; main's dpl_direct
 p0_loc_missing equ 061D8H   ; main's loc_missing
 p0_clr_wipe equ 05394H   ; main's clr_wipe
 p0_end_line_end equ 0704AH   ; main's end_line_end
-p0_disk_error equ 06958H   ; main's disk_error
+p0_disk_error equ 07445H   ; main's disk_error
 p0_load_error equ 066DCH   ; main's load_error
 p0_dev_lpt equ 06D0FH   ; main's dev_lpt
 p0_dev_crt equ 06D14H   ; main's dev_crt
 p0_dev_grp equ 06D19H   ; main's dev_grp
-p0_dev_cas equ 06A06H   ; main's dev_cas
+p0_dev_cas equ 069FCH   ; main's dev_cas
 p0_fname_expr equ 06D25H   ; main's fname_expr
 p0_dev_cmp equ 06CF6H   ; main's dev_cmp
 p0_nodisk_dev equ 02C3AH   ; main's nodisk_dev
@@ -88,6 +88,9 @@ p0_ms_close0 equ 051FCH   ; main's ms_close0
 p0_ms_save_open equ 06D90H   ; main's ms_save_open
 p0_ms_save_tok equ 05E8FH   ; main's ms_save_tok
 p0_ms_bsave equ 0520EH   ; main's ms_bsave
+p0_ms_fname equ 06CBBH   ; main's ms_fname
+p0_ms_fname_merg equ 06CB3H   ; main's ms_fname_merg
+p0_ms_fname_save equ 06CB6H   ; main's ms_fname_save
 p0_ms_bload equ 05213H   ; main's ms_bload
 p0_dsk_ascii_drive equ 0702FH   ; main's dsk_ascii_drive
 p0_run_prog_top equ 06718H   ; main's run_prog_top
@@ -111,11 +114,11 @@ p0_cas_ascii_load equ 06792H   ; main's cas_ascii_load
 p0_load_commit_prog equ 06772H   ; main's load_commit_prog
 p0_dpl_err equ 06836H   ; main's dpl_err
 p0_dpl_oom equ 06848H   ; main's dpl_oom
-p0_print_msg equ 07634H   ; main's print_msg
+p0_print_msg equ 0763EH   ; main's print_msg
 p0_err_verify equ 06785H   ; main's err_verify
-p0_exa_loop equ 076B0H   ; main's exa_loop
+p0_exa_loop equ 076BAH   ; main's exa_loop
 p0_le_call_op equ 06E82H   ; main's le_call_op
 p0_print_string equ 0452DH   ; main's print_string
 p0_list_num equ 0624AH   ; main's list_num
-p0_print_in_hl equ 0760AH   ; main's print_in_hl
+p0_print_in_hl equ 07614H   ; main's print_in_hl
 p0_rn_undefined equ 001B2H   ; main's rn_undefined

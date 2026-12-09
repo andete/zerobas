@@ -88,19 +88,6 @@ seq_end:
                 jp      z,gp_past_eof       ; the end, and not one byte read -> 55
                 ret
 
-; --- disk_error: raise the last DSKIO failure's code, else the old face --------
-; Evidence: docs/spec-basic-diskerr.md.
-; Every post-tenant DSKIO-failure exit of the disk verbs comes here instead of
-; load_error: with a code pending (the disk tenant's dskio_calslt mapped it, e.g.
-; 70 for an empty drive) it is raised, so ON ERROR traps it and ERR/ERL read it;
-; with none pending (a bad BPB after a successful read, an absent sub-ROM) the
-; `load error` face is unchanged. The cassette exits keep load_error itself.
-disk_error:
-                call    se_pending          ; 0 without a disk ROM
-                or      a
-                jp      nz,raise_error
-                jp      load_error
-
 ; --- ex_files / ex_lfiles --------------------------------------------------------
 ; Both verbs share ONE hook cell (H_FILE) and one body (hk_files in disk.rom), which
 ; tells them apart by A (1 = LFILES). They call H.FILE the way MS-BASIC does: HL = the text past the token;
@@ -315,18 +302,6 @@ inpc_cont:
                 call    inp_readline
                 pop     hl
                 jp      inpc_vloop
-; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt
-; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
-; untouched start (exec_stmt captures it on entry), so re-executing it prints the
-; prompt as the first time. A bad field on a `??` line comes here too, and starts
-; over from the first variable. Stack: [varstart] over the return-free jp.
-inpc_redo_p1:
-                ld      hl,msg_redo
-                call    print_msg           ; "?Redo from start" (CRLF emitted)
-                pop     bc                  ; drop varstart
-                call    stmt_start
-                jp      exec_stmt
-
 ;   in: STRPTR = the operand.  out: HL = STRPTR = the descriptor to use.
 str_snapshot_ro:
                 ld      hl,(STRPTR)
@@ -778,9 +753,20 @@ zb_error:
 
 ; ms_fname -- the parse of the name fname_expr staged at STRSCR+1 (`"`-terminated) as MS-BASIC's: H.PARD with
 ; HL = the name and A = E = its length, two words over this routine's return word, the lower one where a
-; drive prefix returns (its handler drops its own return word); then FILNAM := DISK_FCB_NAME and HL := the
-; text past the name. For BSAVE and BLOAD a disk ROM points this routine's return word at its own code.
-; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD).
+; drive prefix returns (its handler drops its own return word); with no device in the name, H.NODE with
+; A = $FF. Then FILNAM := DISK_FCB_NAME, HL := the text past the name, A = D = the drive, E = 1. For BSAVE and
+; BLOAD a disk ROM points this routine's return word at its own code.
+; ms_fname_merg / ms_fname_save (LOAD, RUN and MERGE; SAVE) push their hook cell under the frame, so the final
+; `ret` enters H.MERG / H.SAVE with those registers and the cell's own return comes back to the caller.
+; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD),
+; scratchpad/AE_chanall_ref.out (NODE, MERG and SAVE's registers).
+ms_fname_merg:
+                ld      c,low H_MERG
+                db      $11                 ; ld de,nn: steps over the next 2-byte load
+ms_fname_save:
+                ld      c,low H_SAVE
+                ld      b,H_SAVE >> 8       ; H_MERG's too
+                push    bc
 ms_fname:
                 push    hl                  ; slot 2
                 ld      hl,msf_back
@@ -794,11 +780,16 @@ ms_fname:
                 ld      e,a                 ; A = E = the length
                 ld      hl,STRSCR+1
                 call    H_PARD
-                pop     hl                  ; slot 1
+                pop     bc                  ; slot 1
+                ld      a,$FF               ; no device in the name
+                call    H_NODE
 msf_back:
                 pop     hl                  ; slot 2
                 call    ms_filnam
                 ld      hl,(FN_RESUME)
+                ld      a,(DISK_FCB_DRV)
+                ld      d,a
+                ld      e,1
                 ret
 
 ; (ms_fname belongs with basic/mschan.inc; it sits here for room.)

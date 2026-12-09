@@ -57,3 +57,16 @@ exn_end:
                 ei
                 jp      c,stmt_error        ; not its name
                 jp      exec_stmt
+
+; --- disk_error: raise the last DSKIO failure's code, else the old face --------
+; Evidence: docs/spec-basic-diskerr.md.
+; Every post-tenant DSKIO-failure exit of the disk verbs comes here instead of
+; load_error: with a code pending (the disk tenant's dskio_calslt mapped it, e.g.
+; 70 for an empty drive) it is raised, so ON ERROR traps it and ERR/ERL read it;
+; with none pending (a bad BPB after a successful read, an absent sub-ROM) the
+; `load error` face is unchanged. The cassette exits keep load_error itself.
+disk_error:
+                call    se_pending          ; 0 without a disk ROM
+                or      a
+                jp      nz,raise_error
+                jp      load_error

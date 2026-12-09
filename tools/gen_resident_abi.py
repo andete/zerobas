@@ -446,6 +446,9 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_ms_save_open=ms_save_open",   # SAVE ,A's file 0 on H.NULO
     "p0_ms_save_tok=ms_save_tok",     # SAVE's NULO $80 + H.BINS
     "p0_ms_bsave=ms_bsave",           # BSAVE of a disk name: H.PARD
+    "p0_ms_fname=ms_fname",           # OPEN: H.PARD, H.NODE
+    "p0_ms_fname_merg=ms_fname_merg", # LOAD / RUN / MERGE: H.PARD, H.NODE, H.MERG
+    "p0_ms_fname_save=ms_fname_save", # SAVE: H.PARD, H.NODE, H.SAVE
     "p0_ms_bload=ms_bload",           # BLOAD of a disk name: H.PARD
     "p0_dsk_ascii_drive=dsk_ascii_drive",
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.

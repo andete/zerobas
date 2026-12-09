@@ -168,6 +168,8 @@ main basic/files.asm unused dev_grp
 main basic/files.asm unused dev_lpt
 main basic/files.asm unused fname_expr
 main basic/files.asm unused inp_got
+main basic/files.asm unused ms_fname_merg
+main basic/files.asm unused ms_fname_save
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
@@ -807,10 +809,12 @@ sub basic/sysvars.inc unused H_LOC
 sub basic/sysvars.inc unused H_LOF
 sub basic/sysvars.inc unused H_LSET
 sub basic/sysvars.inc unused H_MAIN
+sub basic/sysvars.inc unused H_MERG
 sub basic/sysvars.inc unused H_MKD
 sub basic/sysvars.inc unused H_MKI
 sub basic/sysvars.inc unused H_MKS
 sub basic/sysvars.inc unused H_NAME
+sub basic/sysvars.inc unused H_NODE
 sub basic/sysvars.inc unused H_NOFO
 sub basic/sysvars.inc unused H_NTFL
 sub basic/sysvars.inc unused H_NULO
@@ -819,6 +823,7 @@ sub basic/sysvars.inc unused H_PARD
 sub basic/sysvars.inc unused H_READ
 sub basic/sysvars.inc unused H_RSET
 sub basic/sysvars.inc unused H_RUNC
+sub basic/sysvars.inc unused H_SAVE
 sub basic/sysvars.inc unused H_STKE
 sub basic/sysvars.inc unused H_TIMI
 sub basic/sysvars.inc unused INIT32

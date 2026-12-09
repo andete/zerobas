@@ -581,3 +581,15 @@ sub_first:
                 ld      a,$8B               ; slot 3-2
                 ld      (SCAN_SLOT),a
                 jp      try_sub_slot
+
+; inpc_redo_p1: ?Redo from start, then the WHOLE statement again, its prompt
+; included (the VG-8020 shows `P1? ` after the ?Redo). SAVTXT is this statement's
+; untouched start (exec_stmt captures it on entry), so re-executing it prints the
+; prompt as the first time. A bad field on a `??` line comes here too, and starts
+; over from the first variable. Stack: [varstart] over the return-free jp.
+inpc_redo_p1:
+                ld      hl,msg_redo
+                call    print_msg           ; "?Redo from start" (CRLF emitted)
+                pop     bc                  ; drop varstart
+                call    stmt_start
+                jp      exec_stmt

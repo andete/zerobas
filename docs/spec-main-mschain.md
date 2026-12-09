@@ -88,13 +88,15 @@ Each family is one slice: built, its rows on both machines, one gate.
    branch of the same hand-over.
    ✅ LOAD, LOAD ,R, RUN "file", MERGE built 2026-12-09 (basic/cload.asm disk_prog_load, basic/mschan.inc
    ms_load_open): NULO E = 1 on file 0, BINL for a tokenised file, INDS then NTFL for an ASCII one. BINL leaves
-   through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go). Not yet: the
-   PARD, NODE and MERG calls before NULO.
+   through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go).
    ✅ AUTOEXEC.BAS built 2026-12-09 (disk/kernel-errtext.asm hrunc_tail, basic/cload.asm autoexec_run): the disk
    ROM writes `RUN"AUTOEXEC.BAS` at BUF+10 on both hosts, `RUN` when there is no such file; main runs the line
    through dispatch_line when the quote is there ([AE_autoexec_ref.out](../scratchpad/AE_autoexec_ref.out)).
    ✅ SAVE, SAVE ,A built 2026-12-09 (basic/files.asm ms_save_tok, sub/loadsave.asm): NULO E = $80 then BINS;
-   NULO E = 2, the listing through FILO, NTFL. Not yet: the PARD, NODE and SAVE calls before NULO.
+   NULO E = 2, the listing through FILO, NTFL.
+   ✅ The name's hooks built 2026-12-09 (basic/files.asm ms_fname, ms_fname_merg, ms_fname_save): PARD, NODE
+   (with no device in the name), then MERG for LOAD / RUN / MERGE, SAVE for SAVE, nothing more for OPEN, before
+   NOFO / NULO, with the reference's registers ([AE_namehooks.out](../scratchpad/AE_namehooks.out)).
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
    ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsave / ms_bload): H.PARD in
    MS-BASIC's frame (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and
@@ -108,6 +110,15 @@ Each family is one slice: built, its rows on both machines, one gate.
    with them: main's CALSLT to the disk ROM's banner entry at $7F7C (basic/interp.asm), and the disk ROM's
    `zb_host_cmp` branches (the ZB_HOST signature main writes), which make the hand-over return to main where the
    reference jumps into BASIC's direct mode.
+   ❓ **For Joost (2026-12-09): main at $7D31 and $4173.** Without the host branches the disk ROM's hand-over
+   does on zerobas what it does on the reference: CALBAS $7D31 (the version line), its own banner, then JP $4173
+   with HL = BUF+9. Main would then put its post-H.RUNC start-up (layout check, heap, title, key row) behind a
+   $7D31 entry and its "run BUF+10, then the prompt" (H.STKE, a cartridge's BASIC program, dispatch_line, repl)
+   behind $4173; a diskless boot calls the two itself. That removes zb_host_cmp and its two sites (~15 B of disk
+   ROM), main's banner CALSLT and autoexec_run. The cost is in main's layout: $4173 falls inside the statement
+   dispatch (es_disp at $416F), $7D31 two bytes past the STARTUP_SCREEN word inside eon_seek_nth's loop (a `jr`
+   over a `jp` there, +4 B). The 2026-12-03 ruling recorded both values for the disk ROM to jump to; is main
+   implementing them as entries within it?
 
 ### 4. Done test
 

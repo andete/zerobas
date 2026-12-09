@@ -2246,6 +2246,9 @@ H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 H_LOC           equ     $FE99   ; LOC of the file at the block HL, into DAC
 H_FILO          equ     $FE85   ; one byte to the output file at the block HL; BASIC pushed HL, DE, BC, AF (the byte)
 H_PARD          equ     $FEB2   ; a file name's device prefix: HL = the name, A = E = its length
+H_NODE          equ     $FEB7   ; the device of a name without one: A = $FF in, the device out
+H_MERG          equ     $FE67   ; LOAD / RUN / MERGE's name parsed: A = D = the drive, E = 1, HL = the text past it
+H_SAVE          equ     $FE6C   ; SAVE's name parsed: as H_MERG
 H_BINS          equ     $FE71   ; SAVE of the program tokenised, to the file at PTRFIL that NULO opened ($80)
 H_BINL          equ     $FE76   ; a tokenised program from the file at PTRFIL, opened by NULO; never returns
 FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)

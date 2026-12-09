@@ -90,7 +90,7 @@ ls_run:                                     ; HL on the first non-space byte
                 ld      (CAS_VERIFY),a      ; RUN"CAS:" is a real load, never verify
                 call    ls_fname_dev        ; Z = "CAS:" (HL past it), else the disk
                 jr      z,lrn_cas
-                call    ls_fcb              ; DISK_FCB; HL resumes in the text
+                call    ls_fcb_merg         ; DISK_FCB, H.PARD / NODE / MERG; HL resumes in the text
                 call    ls_pcr_load         ; the only '"' is fname_expr's own
                 ld      a,1
                 ld      (RUNFLAG),a         ; RUN runs it: the disk ROM's BINL reads the flag
@@ -128,7 +128,7 @@ ls_load:
                 call    do_tape_prog        ; CF = failed, already reported
                 jr      lld_loaded
 lld_disk:
-                call    ls_fcb              ; DISK_FCB; HL resumes in the text
+                call    ls_fcb_merg         ; DISK_FCB, H.PARD / NODE / MERG; HL resumes in the text
                 call    ls_pcr_load         ; ,R tail only -- no quote in the text
                 ld      ix,p0_disk_prog_load
                 call    p1cb                ; CF = failed, already reported
@@ -243,7 +243,7 @@ ls_save:
                 jp      z,lsv_grp
                 call    ls_fname_cas
                 jp      z,lsv_cas           ; matched "CAS:" -> tape (HL past the prefix)
-                call    ls_fcb              ; DISK_FCB; HL -> the tail
+                call    ls_fcb_save         ; DISK_FCB, H.PARD / NODE / SAVE; HL -> the tail
                 ld      ix,p0_skip_comma
                 call    p1cb
                 jr      z,lsv_ascii_flag    ; SAVE"name",<flag> -> check for ,A
@@ -693,6 +693,17 @@ ls_exec:                                    ; main's `jp exec_stmt`
 ; any disk work and even when a file matches. KILL, NAME, FILES and COPY take wildcards and
 ; call pdfcb_resume directly.
 ; Evidence: scratchpad/wildload_snap_cf.out, scratchpad/wildsave_snap_cf.out.
+; ls_fcb_merg / ls_fcb_save -- ls_fcb, then the name's hooks as MS-BASIC calls them before the open: H.PARD,
+; H.NODE and the verb's H.MERG (LOAD, RUN) or H.SAVE (main's ms_fname_merg / ms_fname_save). HL as ls_fcb's.
+; Evidence: scratchpad/AE_chanall_ref.out.
+ls_fcb_merg:
+                call    ls_fcb
+                ld      ix,p0_ms_fname_merg
+                jp      p1cb
+ls_fcb_save:
+                call    ls_fcb
+                ld      ix,p0_ms_fname_save
+                jp      p1cb
 ls_fcb:
                 ld      ix,p0_pdfcb_resume
                 call    p1cb

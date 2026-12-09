@@ -122,7 +122,9 @@ fs_open:
                 ld      a,'?'
                 cpir                        ; Z iff a '?' is among the 11
                 jr      z,fs_badname        ; 56
-                pop     hl
+                ld      ix,p0_ms_fname      ; H.PARD, H.NODE, as MS-BASIC before H.NOFO; HL resumes in the text
+                call    p0cb
+                pop     af                  ; (the same text)
                 call    skip_spaces
                 cp      FOR_TOKEN
                 jr      nz,fo_random        ; no FOR clause -> RANDOM
@@ -516,6 +518,8 @@ fs_merge:
                 ld      a,'?'
                 cpir
                 jp      z,fs_badname
+                ld      ix,p0_ms_fname_merg ; H.PARD, H.NODE, H.MERG, as MS-BASIC before the open
+                call    p0cb
                 ld      ix,p0_ms_load_open
                 call    p0cb                ; file 0 on H.NULO; NZ = tokenised
                 ; MERGE of a tokenised file is `Bad file mode` (61) on the CF-3300.
