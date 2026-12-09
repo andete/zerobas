@@ -133,7 +133,7 @@
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
-          disk LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
+          disk SAVE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
@@ -144,6 +144,17 @@
           H.LOC's random record, not LOF. Then FIELD, LSET and RSET on their hooks as KILL calls its own (HL past
           the token, out through NEWSTT); GET / PUT in H.DGET's frame (HL = PTRFIL = the block, the text twice over
           the return address).
+          ✅ **LOAD, LOAD ,R, RUN "file" AND MERGE BACK (2026-12-09):** file 0 opened with H.NULO, mode 1 (main's
+          ms_load_open); a tokenised file (block +7 bit 7) goes to H.BINL with FILNAM+0 = $FF for ,R and RUN, an
+          ASCII one is read on H.INDS (dsk_ascii_drive) and closed on H.NTFL; MERGE of a tokenised file closes
+          file 0 and is 61. BINL ends in the disk ROM's `:RUN` / `:CLEAR` through NEWSTT, so main's NEWSTT
+          ($4601) now adopts a program code outside BASIC loaded (PRGEND := VARTAB - 2, relink) and CURLIN = $FFFF
+          as direct mode (basic/cload.asm newstt_go). The private LOAD walk (sub/loadwalk.asm, tenant 36) and
+          the AOPEN / GETB / LOAD selectors on main's side are gone. The VG-8020 and zerobas print the same
+          screens for `A=5:LOAD"T.BAS":PRINT"NOTHERE"`, LIST, `LOAD"A.BAS",R` (ASCII), a trapped 53 in a program
+          (ERL 20) then `LOAD"T.BAS",R` from the program, MERGE of a tokenised file (61) and of an ASCII one,
+          `RUN"T.BAS"` (files saved by the VG-8020). Still broken: SAVE (tokenised and ,A), BSAVE / BLOAD and
+          AUTOEXEC.BAS.
           ✅ **SAVTXT as MS-BASIC keeps it (2026-12-09):** the `:` before the statement, the line before's end
           byte at a line's start, KBFMIN's `:` before the direct buffer; a THEN / ELSE clause keeps its IF's.
           Main's readers step past it (basic/field.asm stmt_start). The VG-8020 and zerobas print the same SAVTXT

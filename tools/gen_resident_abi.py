@@ -403,7 +403,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_oo_fail_bfn=oo_fail_bfn",
     "p0_dpl_dio=dpl_dio",
     "p0_dpl_direct=dpl_direct",
-    "p0_df_notfound=df_notfound",
     "p0_loc_missing=loc_missing",
     # CONTINUATIONS, handed back in DE for main's ex_sub2 to `push de / ret` --
     # never called through p0cb (disk_error / load_error print and return):
@@ -442,9 +441,9 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_cas_ascii_setup=cas_ascii_setup",
     "p0_cas_write_ea_header=cas_write_ea_header",
     "p0_cas_ascii_drive=cas_ascii_drive",
-    "p0_dsk_aopen=dsk_aopen",
+    "p0_ms_load_open=ms_load_open",   # MERGE's file 0 on H.NULO
+    "p0_ms_close0=ms_close0",
     "p0_dsk_ascii_drive=dsk_ascii_drive",
-    "p0_dsk_agetbyte=dsk_agetbyte",   # MERGE reads the format byte first
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.
     # CONTINUATIONS (returned in DE, never p0cb'd):
     "p0_run_prog_top=run_prog_top",   # LOAD ,R / RUN <name>

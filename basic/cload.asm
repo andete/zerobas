@@ -156,15 +156,8 @@ cas_bufp_set:
                 ld      (CAS_BUFP),hl
                 ret
 
-; --- dpl_walk: the disk LOAD's line walk, then the commit ---------------------
-; disk.rom answered 0 with the file in place and END in CLPTR; the walk that sets
-; CLPTR / CLINK is the sub ROM's lw_tenant (sub/loadwalk.asm).
-dpl_walk:
-                call    sc_inl1             ; tenant call + absent raise
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_LOADWALK)
 ; --- load_commit_prog: commit a freshly loaded program -----------------------
-; Shared tail of both program loaders: the tape reader (via p1cb) and disk_prog_load
-; (falls in from dpl_walk).
+; The tape reader's (via p1cb); a disk ROM's LOAD is adopted at NEWSTT (newstt_adopt).
 ;   in:  CLPTR = the store cursor just past the last line.
 ;   out: CF clear = loaded, run it. `relink`'s carry is not a result, hence the `or a`.
 load_commit_prog:
@@ -227,6 +220,29 @@ cas_ascii_load:
                 call    cas_ascii_drive     ; read+tokenise+store via the tape source
                 jp      c,dpl_direct        ; non-numbered line -> 57
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
+
+; newstt_go -- NEWSTT ($4601) for code outside BASIC (basic/vars.asm). That code may have loaded a program first
+; (a disk ROM's H.BINL sets VARTAB past it): it becomes this BASIC's own, PRGEND := VARTAB - 2 and the lines
+; relinked; newstt_line (basic/field.asm) follows CURLIN. Then the statement runs.
+newstt_go:
+                push    hl
+                ld      hl,(PRGEND)
+                inc     hl
+                inc     hl
+                ld      de,(VARTAB)
+                or      a
+                sbc     hl,de
+                jr      z,nsg_line          ; VARTAB where it was
+                ex      de,hl
+                dec     hl
+                dec     hl
+                ld      (PRGEND),hl
+                call    relink
+nsg_line:
+                call    newstt_line
+                pop     hl
+                call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
+                jp      rp_ran              ; as after rp_run's own `call exec`
 
 ; A Disk BASIC handler frees its string argument's temporary through it (MSX2
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).
@@ -326,57 +342,29 @@ cig_eof:
                 scf
                 ret
 
-; --- disk_prog_load: load a tokenised BASIC program from disk ----------------
-; The disk analogue of the tape reader. DISK_FCB is fully built (drive code + 8.3 name)
-; by parse_disk_fcb. Loads the program into the stored-program area, relinks, and
-; returns with it current. The caller decides whether to RUN it (LOAD,R; RUN"filename").
-;
-; On-disk format (MSX-BASIC file formats, an allowed public language reference; see
-; PROVENANCE.md §disk LOAD): a marker byte $FF (BASIC_DISK_ID), then the in-memory
-; line-link image as on tape, ending in a $0000 link word. Distinct from the BSAVE
-; binary's $FE marker.
-;
-; CF-out contract (docs/spec-basic-runtail.md §3.2): CF clear = a program is loaded;
-; CF set = the load failed and has already reported. The callers that run the program
-; (do_run, do_load's ,R arm) refuse on CF, so RUN"missing" runs nothing, as on the
-; CF-3300 (docs/runtail-msx1-characterization.md §4).
-;
-; The contract is stated on this routine's own exits, not in load_error: load_error is
-; `jp`ed to from ~50 sites, several of which resume into their caller on purpose, so
-; an `scf` there would change their CF. The failure exits funnel through dpl_err, which
-; calls load_error and sets CF itself.
+; --- disk_prog_load: LOAD / RUN of a program from disk ------------------------
+; DISK_FCB holds the drive and the 8.3 name (parse_disk_fcb). File 0 is opened with H.NULO as MS-BASIC opens
+; it (ms_load_open); a tokenised file goes to the disk ROM's H.BINL, which loads it and never returns here
+; (disk/docs/disk-basic-hooks.md, "Hooks that never return"); an ASCII one is read here, line by line.
+; CF-out contract for the ASCII path (docs/spec-basic-runtail.md §3.2): CF clear = loaded, CF set = failed
+; and reported; the callers that run the program refuse on CF.
 disk_prog_load:
-                ; (1) the disk ROM slot must have been recorded by the INIT scan.
                 call    diskslot_test
                 jr      z,dpl_err           ; no disk ROM
-                ; (2) Hand the whole load to disk.rom: mount, directory search, FAT walk and byte
-                ; loop, reached through one claimed cell (disk/docs/disk-code-home.md §2).
-                ; Main evaluates the filespec, says which verb is asking, and commits the program
-                ; that comes back.
-                ; The selector goes in first: FOPEN_SEL aliases DISKOP_OP and $FE5D is reached on
-                ; paths that are not ours, so hk_dpload answers CF=0 to anything but
-                ; FOPEN_SEL_LOAD ($4C, outside DISKOP_SEL_*'s 0..7).
-                ; chan_gate, not a bare `call H_FOPEN`: the cell is `F7 <slot> <lo> <hi> C9`;
-                ; unclaimed it is a bare `ret` and CF is unchanged. chan_gate reads that answer:
-                ; CF=0 -> trappable ERR 5, as the reference gives a diskless machine.
-                ; diskslot_test above runs first, so the diskless path is unchanged.
-                ld      a,FOPEN_SEL_LOAD
-                call    fopen_cross           ; claimed -> disk.rom ran the whole
-                                            ; load, and CLPTR/CLINK are seeded
-                ; (3) decode DISKOP_STATUS (A, Z iff 0 -- fopen_cross), as every hook in hook_tab does.
-                jp      z,dpl_walk          ; 0 = read in place -> walk, relink, commit
-                dec     a
-                jp      z,df_notfound       ; 1 = not found -> ERR 53 (raises)
-                dec     a
-                jr      z,ascii_load        ; 2 = not tokenised -> main re-opens from offset 0
-                dec     a
-                jr      nz,dpl_oom          ; 4 = out of memory
-                ; 3 = mount / I-O. `call`, not `jp`: disk_error raises the mapped code when
-                ; disk.rom recorded one in DISKOP_ERR, else falls to the non-raising `load error`,
-                ; which must still return with CF set (the CF-out contract).
-                call    disk_error
-                scf
-                ret
+                call    ms_load_open        ; NULO; its errors (53, 56, ...) raise there
+                jr      z,ascii_load        ; not tokenised
+                ; A tokenised program: H.BINL loads it in place and ends the statement through a direct-mode
+                ; `:RUN` (FILNAM+0 = $FF) or `:CLEAR` (0), which newstt (basic/vars.asm) adopts. Unclaimed:
+                ; Bad file name, as the reference.
+                ld      a,(RUNFLAG)
+                neg                         ; 1 -> $FF
+                ld      (FILNAM),a
+                xor     a
+                call    ms_blk
+                ld      (PTRFIL),hl
+                call    H_BINL
+                ld      a,56
+                jp      raise_error
 
 ; dpl_err -- the normal error path: an unexpected EOF mid-program, a wrong marker, an
 ; Open after the file vanished, a missing disk slot, or any ascii_load failure. No Close
@@ -425,20 +413,14 @@ dpl_oom:
                 ret
 
 ; --- ascii_load -- LOAD of an ASCII (SAVE",A") program ------------------------
-; Reached from disk_prog_load when the first byte is not the $FF marker. LOAD replaces
-; the current program (MERGE does not): new_prog, re-open the stream from offset 0 (the
-; marker probe consumed byte 0), then tokenise + store each line via the shared MERGE
-; reader (ascii_read_lines, files.asm). A file with a non-numbered line (e.g. a BSAVE
+; Reached from disk_prog_load for a file NULO did not find tokenised. LOAD replaces the
+; current program (MERGE does not): new_prog, then tokenise + store each line through the
+; shared MERGE reader (dsk_ascii_drive, files.asm). A file with a non-numbered line (e.g. a BSAVE
 ; binary) trips the reader's guard -> dpl_direct. The caller honours ,R (RUNFLAG) or the
 ; implicit RUN"name". Clean-room: public ASCII format, no reference ROM read. See
 ; basic/docs/spec-ascii-saveload.md §4.
 ascii_load:
                 call    new_prog            ; LOAD replaces the current program
-                ; The re-open crosses to the disk side. disk.rom already has the file open
-                ; (hk_dpload read its first byte to pick the format), so opening it again is the
-                ; rewind. Same selector and byte source as MERGE.
-                call    dsk_aopen           ; mount + find + prime, on the disk side
-                jr      c,dpl_err           ; file vanished between opens -> error
                 call    dsk_ascii_drive     ; tokenise + store; CF set = bad line
                 jr      c,dpl_direct        ; non-numbered line / not ASCII -> 57, as on the CF-3300
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here

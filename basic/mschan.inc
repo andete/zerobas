@@ -29,6 +29,9 @@ mso_mode:
                 ei                          ; a CALLF returns DI
                 call    mxf_require_end     ; anything after it: Syntax error, nothing opened
                 pop     bc
+; ms_nulo -- H.NULO alone: B = the file number, C = NULO's mode, HL = the text (handed back), DISK_FCB the
+; drive and the name. Out: the file open at its block, PTRFIL = 0.
+ms_nulo:
                 push    hl                  ; [the text]
                 push    bc                  ; [B = the file number, C = the mode]
                 ld      hl,DISK_FCB_NAME
@@ -50,4 +53,18 @@ mso_back:
                 xor     a
                 ld      (PTRFIL),a
                 ld      (PTRFIL+1),a
+                ret
+
+; ms_load_open -- LOAD's, RUN's and MERGE's file: file 0 opened with NULO's mode 1, as BASIC opens it. NZ = a
+; tokenised program (block +7 bit 7: NULO read its $FF marker ahead). HL kept.
+ms_load_open:
+                push    hl
+                ld      bc,1                ; file 0, mode 1
+                call    ms_nulo
+                xor     a
+                call    ms_blk
+                ld      de,7
+                add     hl,de
+                bit     7,(hl)
+                pop     hl
                 ret

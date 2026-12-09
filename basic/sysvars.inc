@@ -2247,6 +2247,7 @@ H_EOF           equ     $FEA3   ; EOF of the file at the block HL, into DAC
 H_LOF           equ     $FE9E   ; LOF of the file at the block HL, into DAC
 H_LOC           equ     $FE99   ; LOC of the file at the block HL, into DAC
 H_FILO          equ     $FE85   ; one byte to the output file at the block HL; BASIC pushed HL, DE, BC, AF (the byte)
+H_BINL          equ     $FE76   ; a tokenised program from the file at PTRFIL, opened by NULO; never returns
 FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
 PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
@@ -2257,12 +2258,6 @@ PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 
 ; disk/equates.inc and the two must agree; they are values, not addresses, so
 ; nothing generated keeps them in step.
 FOPEN_SEL_SAVE  equ     $53         ; tokenised SAVE
-FOPEN_SEL_AOPEN equ     $41         ; open an ASCII program file -- MERGE and ASCII
-                                    ; LOAD alike
-FOPEN_SEL_GETB  equ     $47         ; hand back ONE byte of it
-FOPEN_SEL_LOAD  equ     $4C         ; NOT 0: 0 is a live DISKOP_OP value and
-                                    ; $FE5D is reached on paths that are not
-                                    ; ours -- see disk/equates.inc
 FOPEN_SEL_MAKE  equ     $4D         ; OPEN FOR OUTPUT -- create DISK_FCB_NAME
                                     ; as the live channel's FCB (disk.rom hk_fmake)
                                     ; -- or, with NO channel live, SAVE"name",A's
@@ -3310,8 +3305,6 @@ SUBROM_IDX_BEEP      equ 34     ; beep_tenant (sub/beep.asm): BEEP's body, direc
                                 ; delay; nothing in, nothing out (main's ex_beep, basic/sound.asm). page 1.
 SUBROM_IDX_PAINT     equ 35     ; paint_tenant (sub/paintbios.asm): the BIOS's PNTINI / SCANR / SCANL, C = the
                                 ; op (0 / 1 / 2), from the page-0 stub bios_scanr (basic/biosfnk.asm). page 1.
-SUBROM_IDX_LOADWALK  equ 36     ; lw_tenant (sub/loadwalk.asm): LOAD's line walk over a file disk.rom read in
-                                ; place, from main's dpl_walk (basic/cload.asm). page 1.
 ; EXBRSA ($FAF8): the published MSX2 work-area cell for the MSX2 SUB-ROM slot id. Not written: it belongs to the
 ; real MSX2 SUB-ROM, ours is its own (marker "ZB"), and both MSX1 references leave it 0. Our dispatch reads
 ; SUBSLOT. Kept as a documented address (MSX2 TH work-area map).

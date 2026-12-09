@@ -92,6 +92,8 @@ ls_run:                                     ; HL on the first non-space byte
                 jr      z,lrn_cas
                 call    ls_fcb              ; DISK_FCB; HL resumes in the text
                 call    ls_pcr_load         ; the only '"' is fname_expr's own
+                ld      a,1
+                ld      (RUNFLAG),a         ; RUN runs it: the disk ROM's BINL reads the flag
                 ld      ix,p0_disk_prog_load
                 call    p1cb                ; CF = failed, already reported
                 jr      lrn_loaded

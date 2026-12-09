@@ -140,6 +140,7 @@ main basic/clear.asm unused clr_floor
 main basic/cload.asm unused cas_ascii_load
 main basic/cload.asm unused cas_open_match
 main basic/cload.asm unused do_run
+main basic/cload.asm unused dpl_oom
 main basic/cload.asm unused frestr_ent
 main basic/cload.asm unused load_commit_prog
 main basic/deffn.asm unused fn_leave
@@ -647,6 +648,7 @@ sub basic/sysvars.inc unused ATRBAS
 sub basic/sysvars.inc unused AUTFLG
 sub basic/sysvars.inc unused BAKCLR
 sub basic/sysvars.inc unused BASICINT_PINS
+sub basic/sysvars.inc unused BASIC_DISK_ID
 sub basic/sysvars.inc unused BASIC_WS_CEIL
 sub basic/sysvars.inc unused BASROM
 sub basic/sysvars.inc unused BPB_BYTSPERSEC
@@ -737,10 +739,7 @@ sub basic/sysvars.inc unused FILVRM
 sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
-sub basic/sysvars.inc unused FOPEN_SEL_AOPEN
 sub basic/sysvars.inc unused FOPEN_SEL_AUTO
-sub basic/sysvars.inc unused FOPEN_SEL_GETB
-sub basic/sysvars.inc unused FOPEN_SEL_LOAD
 sub basic/sysvars.inc unused FOR_BODY
 sub basic/sysvars.inc unused FOR_FRAME
 sub basic/sysvars.inc unused FOR_LIM
@@ -784,6 +783,7 @@ sub basic/sysvars.inc unused GTTRIG
 sub basic/sysvars.inc unused HORNER_ACC
 sub basic/sysvars.inc unused HORNER_G
 sub basic/sysvars.inc unused H_BAKU
+sub basic/sysvars.inc unused H_BINL
 sub basic/sysvars.inc unused H_CHRG
 sub basic/sysvars.inc unused H_COPY
 sub basic/sysvars.inc unused H_CVD
@@ -901,7 +901,6 @@ sub basic/sysvars.inc unused SUBROM_IDX_INTTEST
 sub basic/sysvars.inc unused SUBROM_IDX_KEYSTR
 sub basic/sysvars.inc unused SUBROM_IDX_LINEEDIT
 sub basic/sysvars.inc unused SUBROM_IDX_LOADSAVE
-sub basic/sysvars.inc unused SUBROM_IDX_LOADWALK
 sub basic/sysvars.inc unused SUBROM_IDX_LOG
 sub basic/sysvars.inc unused SUBROM_IDX_PAINT
 sub basic/sysvars.inc unused SUBROM_IDX_PARSELN
@@ -1001,7 +1000,6 @@ sub lineedit.asm unused lrn_body0
 sub lineedit.asm unused lrn_p3line
 sub lineedit.asm unused lrn_valid
 sub lineedit.asm unused lrno_line
-sub loadwalk.asm unused lw_link
 sub paintbios.asm unused PB_READC
 sub paintbios.asm unused pb_scanr
 sub playparse.asm unused pep_done

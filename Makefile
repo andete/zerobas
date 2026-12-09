@@ -242,7 +242,7 @@ SUB_PARTS := sub/equates.inc sub/deftype.asm sub/tkfloat.asm sub/mathwrap.asm su
              sub/basic-resident-abi.inc \
              sub/grpprt.asm sub/edctrl.asm sub/frelive.asm \
              sub/loadsave.asm sub/tapeprog.asm \
-             sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm sub/loadwalk.asm \
+             sub/scrstmt.asm sub/pgmedit.asm sub/beep.asm sub/paintbios.asm \
              sub/filestmt.asm
 SUB_ROM   := $(BUILD)/sub.rom
 

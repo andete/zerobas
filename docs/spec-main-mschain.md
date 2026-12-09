@@ -86,6 +86,10 @@ Each family is one slice: built, its rows on both machines, one gate.
    does), NULO with E = $80 / 2 / 1; BINS, BINL, or INDS for an ASCII file; then AUTOEXEC.BAS. The reference's
    hand-over writes `RUN"AUTOEXEC.BAS` into BASIC's line buffer; this disk ROM writes only `RUN` so far
    (D-FOREIGNCHAN), and main's own boot path is the zerobas-host branch of the same hand-over.
+   ✅ LOAD, LOAD ,R, RUN "file", MERGE built 2026-12-09 (basic/cload.asm disk_prog_load, basic/mschan.inc
+   ms_load_open): NULO E = 1 on file 0, BINL for a tokenised file, INDS then NTFL for an ASCII one. BINL leaves
+   through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go). Not yet: the
+   PARD, NODE and MERG calls before NULO; SAVE; AUTOEXEC.BAS.
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
 6. **The private layer goes**: chan_gate, chan_gate_bare, fopen_cross, the FOPEN_SEL selectors, the H_CHIN /
    H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The

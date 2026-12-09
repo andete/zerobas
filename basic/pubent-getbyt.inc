@@ -44,6 +44,21 @@ wt_lp:
                 jp      exec_stmt           ; `in` preserves HL, so no guard is
                                             ; needed (as in do_out below)
 
+; ms_close0 -- CLOSE of file 0 (LOAD's, MERGE's): H.NTFL in BASIC's frame, as fdcc_disk calls it.
+ms_close0:
+                xor     a
+                call    ms_blk
+                ld      (PTRFIL),hl
+                ld      bc,msc0_back
+                push    bc
+                push    hl
+                push    hl
+                call    H_NTFL
+msc0_back:
+                ei
+                ret
+; (ms_close0 belongs with basic/mschan.inc; it sits here for room.)
+
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the text; out: A = E = the value 0..255, HL past the expression. Out of range: Illegal function call.
     IF BASICINT_PINS

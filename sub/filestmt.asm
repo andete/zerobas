@@ -516,22 +516,10 @@ fs_merge:
                 ld      a,'?'
                 cpir
                 jp      z,fs_badname
-                ld      ix,p0_dsk_aopen
-                call    p0cb                ; disk.rom mounts, finds, primes; CF = no
-                jr      c,fm_ioerr
+                ld      ix,p0_ms_load_open
+                call    p0cb                ; file 0 on H.NULO; NZ = tokenised
                 ; MERGE of a tokenised file is `Bad file mode` (61) on the CF-3300.
-                ; The first byte decides, as LOAD's does ($FF = tokenised, disk.rom
-                ; hk_dpload); an ASCII file is then re-opened, because the probe
-                ; consumed byte 0.
-                ld      ix,p0_dsk_agetbyte
-                call    p0cb                ; A = byte 0, CF = EOF (an empty file)
-                jr      c,fm_reopen
-                cp      BASIC_DISK_ID
-                jr      z,fm_badmode
-fm_reopen:
-                ld      ix,p0_dsk_aopen
-                call    p0cb                ; the rewind
-                jr      c,fm_ioerr
+                jr      nz,fm_badmode
                 ld      ix,p0_dsk_ascii_drive
                 call    p0cb                ; tokenise + store each line; CF = bad line
 fm_fin:                                     ; the tape arm joins here
@@ -540,16 +528,10 @@ fm_fin:                                     ; the tape arm joins here
                 ld      a,57                ; Direct statement in file
                 jp      fs_raise
 fm_badmode:
+                ld      ix,p0_ms_close0
+                call    p0cb
                 pop     hl
                 ld      a,61                ; Bad file mode
-                jp      fs_raise
-fm_ioerr:
-                pop     hl
-                ; DISKOP_STATUS 1 = not found, 3 = mount / I-O
-                ld      a,(DISKOP_STATUS)
-                dec     a
-                jp      nz,fs_disk_error    ; 3 -> the mapped DSKIO code
-                ld      a,53                ; 1 -> ERR 53 File not found
                 jp      fs_raise
 ; --- MERGE "CAS:name": an $EA ASCII cassette file, the name honoured ---------------
 fm_cas:

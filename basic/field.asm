@@ -420,6 +420,17 @@ stmt_start:
                 inc     hl
                 inc     hl
                 ret
+; newstt_line -- for newstt_go (basic/cload.asm): CURLIN = $FFFF, which code outside BASIC writes for direct
+; mode (a disk ROM's LOAD in a program ends in direct mode), makes it direct mode here too. HL, A clobbered.
+newstt_line:
+                ld      hl,(CURLIN)
+                ld      a,h
+                and     l
+                inc     a                   ; Z = $FFFF
+                ret     nz
+                ld      hl,dir_line
+                ld      (CURLINE),hl
+                ret
     IF BASICINT_PINS
 ; Pin $73AC: the reference's RUN-without-argument, which tape games (Loopy
 ; Laundry, Punch & Judy) jump to after loading a BASIC program and setting VARTAB

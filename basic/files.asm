@@ -123,19 +123,6 @@ ex_files:
 ef_call:
                 call    H_FILE              ; claimed: never back
                 jp      gb_illegal          ; no disk ROM: Illegal function call
-; df_notfound -- a filespec that matches nothing prints `File not found` on the
-; SCREEN, for LFILES and for FILES alike. It uses raise_error, not load_error, so
-; ERR reads 53 and ON ERROR traps it. The message is hosted in sub/errmsg.asm
-; (em_file_notfound); err_msgtab[53] is the one-byte err_subhosted marker.
-; Also reached from KILL's no-match. Evidence: docs/spec-basic-dskmsg.md §4,
-; docs/dskmsg-msx1-characterization.md (the CF-3300 answers `File not found` for KILL too).
-df_notfound:
-                ld      a,53
-                jp      raise_error
-
-; BLOAD never goes through df_notfound's disk error path: its tenant files
-; BL_STAT = 2 and the resident stub jumps to df_notfound above.
-
 ; ===========================================================================
 ; Sequential file channel. Verbs:
 ;   OPEN "name" FOR INPUT  AS #n       open the named file for sequential read
@@ -1585,49 +1572,19 @@ arl_ok:
                 or      a                   ; CF clear = success
                 ret
 
-; --- dsk_aopen: open an ASCII program file through the crossing ----
-; The disk side mounts, searches the directory and primes the stream; main keeps
-; the line loop and the tokeniser. MERGE and ASCII LOAD share it.
-;   in : DISK_FCB_NAME staged by the caller (pdfcb_resume / parse_disk_fcb)
-;   out: CF clear = open and primed; CF set = DISKOP_STATUS says why (1 not
-;        found, 3 mount / I-O). Clobbers A/HL, as every chan_gate caller does.
-; diskslot_test is the CALLER's job: a diskless machine must not reach
-; chan_gate's ERR 5 by this road.
-dsk_aopen:
-                ld      a,FOPEN_SEL_AOPEN
-                call    fopen_cross         ; A = DISKOP_STATUS, Z iff 0                   ; 0 -> Z, and CF is CLEAR here
-                ret     z
-                scf
-                ret
-
-; --- dsk_agetbyte: an ARL_GETBYTE source that crosses once per byte ----------
-; The selector is re-asserted on every call: FOPEN_SEL aliases DISKOP_OP, and
-; between two byte reads main runs `mrg_storeline`, whose sub-ROM tokeniser
-; marshals through that same cell. (The reference also enters its ASCII-input
-; hook once per byte.)
-;   out: A = byte, CF clear; or CF set = end of file. The contract ARL_GETBYTE's
-;        other sources (cal_getbyte, chget_getbyte) honour.
-; Preserves nothing, which that contract allows.
-dsk_agetbyte:
-                ld      a,FOPEN_SEL_GETB
-                call    fopen_cross         ; A = DISKOP_STATUS, Z iff 0
-                jr      nz,dag_eof          ; nonzero = EOF
-                ld      a,c                 ; the byte -- BC crosses intact
-                or      a                   ; CF clear = a byte follows
-                ret
-dag_eof:
-                scf
-                ret
-
-; --- dsk_ascii_drive: ascii_read_lines off the crossing byte source ----------
-; The disk twin of cas_ascii_drive (cload.asm): point ARL_GETBYTE at dsk_agetbyte
-; and run the reader. The vector is not restored afterwards (a tail call):
-; every reader sets it before its own first byte.
-;   out: CF from ascii_read_lines (set = a non-blank, non-numbered line).
+; dsk_ascii_drive -- an ASCII program from file 0, which ms_load_open opened, into the program (LOAD, MERGE):
+; each line through the shared reader with H.INDS as the byte source (fat_io_seqbyte on file 0), then file 0
+; closed. CF set = a line with no number (the reader's guard).
 dsk_ascii_drive:
-                ld      hl,dsk_agetbyte
+                xor     a
+                ld      (FCH_ACTIVE),a      ; file 0's block, for fat_io_seqbyte
+                ld      hl,fat_io_seqbyte
                 ld      (ARL_GETBYTE),hl
-                jr      ascii_read_lines
+                call    ascii_read_lines
+                push    af
+                call    ms_close0
+                pop     af
+                ret
 
     IF BASICINT_PINS
 ; ex_new with the end_line_end it falls into, and diskslot_test. The copies in

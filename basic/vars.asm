@@ -77,11 +77,11 @@ iic_no:
 ; `call exec` (direct and run mode) and exec_stmt ends a line by `ret z`, so call it
 ; and go on at rp_ran as rp_run does. The address and contract are the MSX2 Technical
 ; Handbook's (ch.2); the code is our own.
+; Code outside BASIC may have changed the program first: newstt_adopt takes it over.
 ; Evidence: scratchpad/AE_fbsavstk_vg.out.
                 ds      $4601 - $, $00
 newstt:
-                call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
-                jp      rp_ran              ; as after rp_run's own `call exec`
+                jp      newstt_go           ; basic/cload.asm
 
 ; --- var_name_key: parse a variable name at (HL) -> key in BC ---------------
 ; in:  HL = cursor at the first name char (guaranteed a letter).
