@@ -153,6 +153,9 @@ def install_nobasic(dest, tag, var="MSX1_EU"):
         xml = xml[:slot3.start()] + body + xml[slot3.end():]
     name = f"CBIOS2_{tag.upper()}_{var}_NOBASIC_DISK"
     open(os.path.join(USER, name + ".xml"), "w").write(xml)
+    # the same host with its disk subslot left empty: the disk ROM then comes in as `-ext zerobas-disk` (make disk-ext)
+    bare = re.sub(r'<secondary slot="%d">.*?</secondary>' % sub, '<secondary slot="%d"/>' % sub, xml, flags=re.DOTALL)
+    open(os.path.join(USER, name[:-len("_DISK")] + ".xml"), "w").write(bare)
     return name, sub
 
 

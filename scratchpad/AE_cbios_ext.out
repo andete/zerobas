@@ -1,7 +1,7 @@
 # D-IFACEVALID phase A check 6: the disk ROM as an extension cartridge (make disk-ext) on C-BIOS with no BASIC.
 # Machine: CBIOS2_CUR_MSX1_EU_NOBASIC_DISK with its slot 3-1 disk removed; openmsx -ext zerobas-disk (build/disk-ext
 # installed as share/extensions/zerobas-disk/), -diska a copy of the MSX-DOS 1 test disk; typed: RETURN RETURN dir RETURN.
-# Stock openMSX C-BIOS 0.29 answers 'Cannot execute a BASIC ROM' and never runs a disk ROM, so the checkout build is used.
+# Stock openMSX C-BIOS 0.29 answers 'Cannot execute a BASIC ROM' and never runs a disk ROM, so the checkout build is used. Its disk-less machine CBIOS2_CUR_MSX1_EU_NOBASIC is installed by tools/install_cbios_msx2.py --pinned.
   BUNSDUMP BAS     226 02-12-16  8:48p
   BUNSDUMP BIN     400 02-12-16  8:48p
   NAME     ASC    2554 02-12-16  9:54p

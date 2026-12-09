@@ -53,8 +53,8 @@
         ([`AE_cbios_bdos.out`](../../scratchpad/AE_cbios_bdos.out)); the new `make disk-ext` (part of `make release`:
         build/disk-ext/zerobas-disk.rom + .xml, an openMSX extension) boots MSX-DOS and lists the disk on the C-BIOS
         checkout build with no disk of its own ([`AE_cbios_ext.out`](../../scratchpad/AE_cbios_ext.out)). The stock
-        openMSX C-BIOS 0.29 refuses any non-cartridge ROM, so the release needs the current C-BIOS. ➡️ Residual:
-        tools/install_cbios_msx2.py should install that disk-less machine (made by hand for this run).
+        openMSX C-BIOS 0.29 refuses any non-cartridge ROM, so the release needs the current C-BIOS. Its disk-less
+        machine, CBIOS2_CUR_MSX1_EU_NOBASIC, is installed beside the _DISK one by tools/install_cbios_msx2.py.
       📏 **PHASE A, CHECK 5 (2026-12-09):** a keyword scan finds ~624 lines stating a reference behaviour with no
         evidence path beside them, most `as the CF-3300` / `measured` comments in disk/*.asm
         ([`AE_uncitedclaims.out`](../../scratchpad/AE_uncitedclaims.out), approximate). ➡️ Not a release blocker:
