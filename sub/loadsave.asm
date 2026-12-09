@@ -54,7 +54,7 @@
 ; path with main's page 1 mapped. The one HOOK call (SAVE ,A's `call H_NTFL`) goes
 ; through p1cb as well, so disk.rom's handler is entered with main's page 1 mapped.
 ; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5), ls_dio
-; (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec and ls_disk_error are this file's own
+; (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec are this file's own
 ; copies of sub/filestmt.asm's fs_* (a page-1 tenant cannot reach sub2); ls_pop_exec,
 ; ls_trsyntax and ls_raise serve sub/scrstmt.asm and sub/pgmedit.asm too.
 ; The code is main's, statement for statement, and each arm keeps the original's order of
@@ -200,6 +200,8 @@ ls_bload:
                 ld      ix,p0_fname_expr
                 call    p1cb                ; HL -> the staged '"'-terminated copy
                 ld      (BL_PTR),hl         ; staged name ptr -> tenant
+                call    ls_fname_cas        ; NZ = a disk name (HL kept)
+                jp      nz,lbs_disk
                 call    ls_pcr_bload        ; the whole tail, HERE
                 ld      ix,p0_fch_park
                 call    p1cb                ; park the live channel
@@ -253,12 +255,6 @@ ls_save:
                 ld      ix,p0_ms_save_tok
                 call    p1cb                ; NULO mode $80, then H.BINS; their errors raise
                 jp      ls_exec             ; the line runs on
-lsv_cross:                                  ; BSAVE's disk arm joins here (main's sv_cross)
-                ld      ix,p0_fopen_cross
-                call    p1cb                ; unclaimed -> ERR 5; A = DISKOP_STATUS, Z iff 0
-                pop     hl                  ; flags survive the pop
-                jp      nz,ls_disk_error    ; main's ks_nz_diskerr: 3 = mount / full /
-                jp      ls_exec             ; write / I-O; 0 = written, the line runs on
 lsv_ascii_flag:
                 call    ls_flag_a
                 ; SAVE ,A to disk: file 0 opened with NULO's mode 2, the listing through H.FILO a byte
@@ -384,30 +380,12 @@ ls_bsave:
                 ld      (VRAM_FLAG),a       ; default RAM source; ",S" sets it below
                 call    ls_fname_dev
                 jr      z,lbs_cas           ; matched "CAS:" -> tape (HL past the prefix)
-                call    ls_fcb              ; DISK_FCB; HL -> the tail
-                call    ls_comma_eval       ; ,start
-                ld      (CURPTR),de         ; the source walk cursor
-                ld      (EXECPTR),de        ; default exec = start
-                call    ls_comma_eval       ; ,end
-                ld      (DSV_END),de        ; the last data byte (inclusive)
-                call    ls_opt4             ; A = 0 none / 1 ",S" / 2 exec in DE
-                or      a
-                jr      z,lbs_open          ; no 4th arg -> exec defaulted to start
-                cp      2
-                jr      z,lbs_set_exec      ; expression -> exec address
-                ld      a,1                 ; ",S" -> stream data from VRAM
-                ld      (VRAM_FLAG),a
-                jr      lbs_open
-lbs_set_exec:
-                ld      (EXECPTR),de
-lbs_open:
-                ld      ix,p0_mxf_require_end
-                call    p1cb                ; HL on the 0 / ':'; else ERR 2, no file
-                push    hl                  ; the cursor, for lsv_cross's pop
-                ld      ix,p0_fch_park
-                call    p1cb                ; park the live channel
-                ld      a,FOPEN_SEL_BSAVE   ; disk.rom's hk_dpbsave
-                jp      lsv_cross           ; SAVE's tail: the crossing + decode
+lbs_disk:                                   ; BLOAD's disk arm joins here
+                call    ls_fcb              ; DISK_FCB (56 on a wildcard)
+                ; A disk name: main's ms_bsv parses it as MS-BASIC does, through H.PARD, and the disk ROM
+                ; takes the statement over there (the addresses, ,S / ,R, the file, the statement's end).
+                ld      de,p0_ms_bsv        ; a CONTINUATION
+                ret
 lbs_cas:
                 call    ls_tape_parse_cut   ; TSV_NAME; a . ends the name
                 ld      hl,(FN_RESUME)      ; resume past the EXPRESSION
@@ -434,36 +412,15 @@ ls_sv_tenant:                               ; main's `jp sv_tenant`: the tape en
                 ld      de,p0_exec_stmt     ; the line goes on (main's exec_stmt)
                 ret
 
-; ls_opt4 -- main's bsave_opt4: the disk BSAVE's 4th slot.
-; out: A = 0 none (HL at the terminator) / 1 ",S" (HL past the S) / 2 the exec
-; (DE = value, HL past it); or ERR 2 raised. An `S` is ALWAYS the flag: `,SX`
-; is 2 on the CF-3300; any other start is the exec expression.
-ls_opt4:
-                ld      ix,p0_skip_comma
-                call    p1cb
-                jr      z,lo4_have
-lo4_none:
-                xor     a                   ; no 4th argument (A=0, CF clear)
-                ret
-lo4_have:
-                call    p0_chrgtr           ; past the comma
-                ld      ix,p0_upcase
-                call    p1cb
-                cp      'S'
-                jr      nz,lo4_expr         ; anything else starts the exec expression
-                ld      ix,p0_stmt_bare_end
-                call    p1cb                ; Z iff the statement ends here
-                jp      nz,ls_syntax        ; `,SX` / `,S+1`: 2 on the CF-3300
-                ld      a,1                 ; A = 1: ",S" flag
-                or      a                   ; CF clear
-                ret
 ; ls_opt4_cas -- main's bsave_opt4_cas: the tape BSAVE's 4th slot, ,exec only
 ls_opt4_cas:
                 ld      ix,p0_skip_comma
                 call    p1cb
-                jr      nz,lo4_none         ; no 4th argument
+                jr      z,lo4_have
+                xor     a                   ; no 4th argument (A = 0, CF clear)
+                ret
+lo4_have:
                 call    p0_chrgtr           ; past the comma
-lo4_expr:
                 ld      ix,p0_eval_addr
                 call    p1cb                ; DE = exec, an ADDRESS
                 ld      ix,p0_check_expr_errors
@@ -729,9 +686,6 @@ ls_pop_exec:                                ; main's `jp pop_exec`
                 pop     hl
 ls_exec:                                    ; main's `jp exec_stmt`
                 ld      de,p0_exec_stmt
-                ret
-ls_disk_error:                              ; main's `jp disk_error`: a continuation
-                ld      de,p0_disk_error
                 ret
 ; ls_fcb -- main's pdfcb_resume (DISK_FCB built, HL resumes in the text), then: a WILDCARD
 ; name is `Bad file name` (56) on the CF-3300 for RUN, LOAD, SAVE (and ,A) and BSAVE, before

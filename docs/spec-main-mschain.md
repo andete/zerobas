@@ -93,6 +93,9 @@ Each family is one slice: built, its rows on both machines, one gate.
    ✅ SAVE, SAVE ,A built 2026-12-09 (basic/files.asm ms_save_tok, sub/loadsave.asm): NULO E = $80 then BINS;
    NULO E = 2, the listing through FILO, NTFL. Not yet: the PARD, NODE and SAVE calls before NULO.
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
+   ✅ Built 2026-12-09 (basic/files.asm ms_fname, basic/pubent-getbyt.inc ms_bsv): H.PARD in MS-BASIC's frame
+   (slot 1 a return address for a drive prefix, slot 3 the parse's own return word), FILNAM and HL past the
+   name when the disk ROM takes slot 3. In a THEN / ELSE clause the disk ROM still reads the IF (D-FOREIGNCHAN).
 6. **The private layer goes**: chan_gate, chan_gate_bare, fopen_cross, the FOPEN_SEL selectors, the H_CHIN /
    H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The
    cassette, CRT:, LPT: and GRP: devices keep main's own paths. Two host-specific paths are also private and go

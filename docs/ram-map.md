@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **467** in the MSX standard work area at or above `$F380`.
+* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **468** in the MSX standard work area at or above `$F380`.
 * **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -756,6 +756,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FEA3` |  | `disk` | `H_EOF` | MS-BASIC: EOF(n) |  |
 | `$FEAD` |  | `basic` | `H_BAKU` | give one byte (C) back to the input file at the block HL |  |
 | `$FEAD` |  | `disk` | `H_BAKU` | MS-BASIC: give one byte back to an input file (C), HL = the block |  |
+| `$FEB2` |  | `basic` | `H_PARD` | a file name's device prefix: HL = the name, A = E = its length |  |
 | `$FEB2` |  | `disk` | `H_PARD` | MS-BASIC: a file name's device prefix |  |
 | `$FEB7` |  | `disk` | `H_NODE` | MS-BASIC: the device of a name without one |  |
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |

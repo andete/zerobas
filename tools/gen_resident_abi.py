@@ -445,6 +445,7 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_ms_close0=ms_close0",
     "p0_ms_save_open=ms_save_open",   # SAVE ,A's file 0 on H.NULO
     "p0_ms_save_tok=ms_save_tok",     # SAVE's NULO $80 + H.BINS
+    "p0_ms_bsv=ms_bsv",               # BSAVE / BLOAD of a disk name: H.PARD
     "p0_dsk_ascii_drive=dsk_ascii_drive",
     # SAVE / CSAVE / BSAVE / LOAD / CLOAD / BLOAD / RUN <name>, sub/loadsave.asm.
     # CONTINUATIONS (returned in DE, never p0cb'd):

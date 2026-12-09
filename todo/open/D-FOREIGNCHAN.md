@@ -132,8 +132,7 @@
           keeps unread.
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
-        - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
-          disk BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
+        - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):**
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
@@ -158,8 +157,16 @@
           ms_save_tok); for `,A` mode 2, the listing through H.FILO a byte at a time and H.NTFL, whose close writes
           the Ctrl-Z (main no longer writes its own, nor hands the disk ROM a whole LIST window with A = 0). The
           VG-8020 and zerobas print the same screen for SAVE, SAVE ,A, both LOADed back, `SAVE"T.BAS"x` and the two
-          LOFs, and write byte-identical T.BAS and A.BAS, dates included. Still broken: BSAVE / BLOAD and
-          AUTOEXEC.BAS.
+          LOFs, and write byte-identical T.BAS and A.BAS, dates included.
+          ✅ **BSAVE AND BLOAD BACK (2026-12-09):** for a disk name main parses it as MS-BASIC does: H.PARD with HL =
+          the name, A = E = its length, a return address in slot 1 (a drive prefix returns there) and the parse's
+          own return word in slot 3, which the disk ROM points at its BSAVE / BLOAD (basic/files.asm ms_fname,
+          reached as the sub ROM's continuation ms_bsv); FILNAM holds the 8.3 name and HL the text past it when
+          that word is taken. The VG-8020 and zerobas print the same screens for BSAVE / BLOAD plain, with an
+          offset, `A:` and `,R`, `,S`, BSAVE with one address and none, BLOAD of a missing file and of a text
+          file, a wildcard BSAVE, and a trapped 53 in a program; the files are byte-identical. Still broken:
+          AUTOEXEC.BAS, and BSAVE / BLOAD in a THEN / ELSE clause (the 🔴 below, now seen on zerobas too:
+          `IF 1 THEN BLOAD "P.BIN"` is 56 there, the VG-8020 loads it).
           ✅ **SAVTXT as MS-BASIC keeps it (2026-12-09):** the `:` before the statement, the line before's end
           byte at a line's start, KBFMIN's `:` before the direct buffer; a THEN / ELSE clause keeps its IF's.
           Main's readers step past it (basic/field.asm stmt_start). The VG-8020 and zerobas print the same SAVTXT

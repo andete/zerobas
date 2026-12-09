@@ -38,11 +38,10 @@ bl_load_error   equ     load_error
 ; which calls back through p0cb. The wrapper stays here because the tenant is
 ; reached through an INLINE byte that a p0cb'd caller cannot hand over (IX is
 ; p0cb's target). bload_cont is the continuation ls_bload returns in DE: the
-; load, the disk crossing (FOPEN_SEL_BLOAD -> fopen_cross -> disk.rom hk_dpbload)
-; and the status decision run here, off the sub-ROM's CALSLT; load_handoff is
+; load and the status decision run here, off the sub-ROM's CALSLT; load_handoff is
 ; where bload_cont goes on, for the same reason, and the pinned $6CF3 lands on
 ; its lh_back.
-;   out: BL_STAT (0 loaded / 1 load error / FOPEN_SEL_BLOAD a disk file / n ERR n)
+;   out: BL_STAT (0 loaded / 1 load error / n ERR n)
 bload_sub:
                 call    sc_inl1             ; tenant call + absent raise
                 db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD)
@@ -52,14 +51,10 @@ bload_sub:
 ; run once the sub-ROM's frame is off the stack. Run from the tenant, a tape load
 ; went ~26 B deeper than the VG-8020's (SP $F072 against $F08C) into RAM a
 ; no-CLEAR loader may fill. BL_STAT: 0 loaded -> load_handoff; 1 -> disk_error
-; (printed); FOPEN_SEL_BLOAD -> disk.rom loads it first; n -> ERR n.
+; (printed); n -> ERR n. A disk BLOAD never comes here: the disk ROM takes it over at H.PARD (ms_bsv).
 bload_cont:
                 call    bload_sub           ; the sub-ROM BLOAD tenant (+ absent raise)
                 ld      a,(BL_STAT)
-                cp      FOPEN_SEL_BLOAD     ; a DISK file: its name is in DISK_FCB_NAME
-                jr      nz,blc_stat
-                call    fopen_cross         ; disk.rom loads it; A = its status
-blc_stat:
                 or      a
                 jp      z,load_handoff      ; plain BLOAD returns; ,R calls EXECPTR
                 cp      1

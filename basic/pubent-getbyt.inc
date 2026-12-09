@@ -57,7 +57,13 @@ ms_close0:
 msc0_back:
                 ei
                 ret
-; (ms_close0 belongs with basic/mschan.inc; it sits here for room.)
+; ms_bsv -- BSAVE's and BLOAD's continuation for a disk name (sub/loadsave.asm): its parse through H.PARD, where
+; the disk ROM takes the statement over. Not taken over (no disk ROM claims H.PARD): Bad file name.
+ms_bsv:
+                call    ms_fname
+                ld      a,56
+                jp      raise_error
+; (ms_close0 and ms_bsv belong with basic/mschan.inc; they sit here for room.)
 
 ; GETBYT ($521C), MS-BASIC's "evaluate a byte" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the text; out: A = E = the value 0..255, HL past the expression. Out of range: Illegal function call.

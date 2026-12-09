@@ -167,7 +167,6 @@ main basic/files.asm unused dev_grp
 main basic/files.asm unused dev_lpt
 main basic/files.asm unused fname_expr
 main basic/files.asm unused inp_got
-main basic/files.asm unused ms_save_tok
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
@@ -217,6 +216,8 @@ main basic/program.asm unused rp_brk_run
 main basic/program.asm unused rp_run
 main basic/pubent-frcsng.inc unused zb_frcsng
 main basic/pubent-getbyt.inc unused getbyt_ent
+main basic/pubent-getbyt.inc unused ms_bsv
+main basic/pubent-ptrget.inc unused ms_save_tok
 main basic/pubent-ptrget.inc unused ptrget_ent
 main basic/repl.asm unused rl_entry
 main basic/repl.asm unused rl_get
@@ -368,6 +369,7 @@ main basic/sysvars.inc unused FLD_CUROFF
 main basic/sysvars.inc unused FLD_END
 main basic/sysvars.inc unused FN_DPTR
 main basic/sysvars.inc unused FN_RTYPE
+main basic/sysvars.inc unused FOPEN_SEL_BLOAD
 main basic/sysvars.inc unused FOPEN_SEL_BSAVE
 main basic/sysvars.inc unused FOPEN_SEL_MAKE
 main basic/sysvars.inc unused FOPEN_SEL_SAVE
@@ -719,6 +721,7 @@ sub basic/sysvars.inc unused DOUT_RFULL
 sub basic/sysvars.inc unused DSKBUF_PTR
 sub basic/sysvars.inc unused DSKIO_ENTRY
 sub basic/sysvars.inc unused DSK_STAMP
+sub basic/sysvars.inc unused DSV_END
 sub basic/sysvars.inc unused DSV_PTR
 sub basic/sysvars.inc unused ENASLT
 sub basic/sysvars.inc unused ENDFLAG
@@ -741,6 +744,7 @@ sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
 sub basic/sysvars.inc unused FOPEN_SEL_AUTO
+sub basic/sysvars.inc unused FOPEN_SEL_BSAVE
 sub basic/sysvars.inc unused FOPEN_SEL_MAKE
 sub basic/sysvars.inc unused FOPEN_SEL_SAVE
 sub basic/sysvars.inc unused FOR_BODY
@@ -816,6 +820,7 @@ sub basic/sysvars.inc unused H_NOFO
 sub basic/sysvars.inc unused H_NTFL
 sub basic/sysvars.inc unused H_NULO
 sub basic/sysvars.inc unused H_OUTD
+sub basic/sysvars.inc unused H_PARD
 sub basic/sysvars.inc unused H_READ
 sub basic/sysvars.inc unused H_RSET
 sub basic/sysvars.inc unused H_RUNC

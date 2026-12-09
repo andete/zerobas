@@ -781,21 +781,33 @@ zb_error:
                 ld      a,e
                 jp      raise_error
 
-; ms_save_tok -- SAVE of the program tokenised: file 0 opened with mode $80, then H.BINS writes and closes it
-; (it drops its return word and returns to the one under it). HL kept.
-ms_save_tok:
-                push    hl
-                ld      c,$80
-                call    ms_save_open
-                ld      bc,mst_back
-                push    bc
-                call    H_BINS
-                pop     bc                  ; unclaimed: the continuation is still stacked
-mst_back:
-                ei
-                pop     hl
+
+; ms_fname -- the parse of the name fname_expr staged at STRSCR+1 (`"`-terminated) as MS-BASIC's: H.PARD with
+; HL = the name and A = E = its length, two words over this routine's return word, the lower one where a
+; drive prefix returns (its handler drops its own return word); then FILNAM := DISK_FCB_NAME and HL := the
+; text past the name. For BSAVE and BLOAD a disk ROM points this routine's return word at its own code.
+; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE's and BLOAD's slot 3 changes at H.PARD).
+ms_fname:
+                push    hl                  ; slot 2
+                ld      hl,msf_back
+                push    hl                  ; slot 1: a drive prefix returns here
+                ld      hl,STRSCR+1
+                ld      bc,0
+                ld      a,'"'
+                cpir                        ; C = -(the length + 1)
+                ld      a,c
+                cpl
+                ld      e,a                 ; A = E = the length
+                ld      hl,STRSCR+1
+                call    H_PARD
+                pop     hl                  ; slot 1
+msf_back:
+                pop     hl                  ; slot 2
+                call    ms_filnam
+                ld      hl,(FN_RESUME)
                 ret
-; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
+
+; (ms_fname belongs with basic/mschan.inc; it sits here for room.)
 
     IF BASICINT_PINS
                 ds      $6CF3 - $, $00

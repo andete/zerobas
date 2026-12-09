@@ -42,6 +42,22 @@ ex_beep:
                 jp      c,subrom_absent_error
                 jp      exec_stmt           ; chain the next statement (HL preserved)
 
+; ms_save_tok -- SAVE of the program tokenised: file 0 opened with mode $80, then H.BINS writes and closes it
+; (it drops its return word and returns to the one under it). HL kept.
+ms_save_tok:
+                push    hl
+                ld      c,$80
+                call    ms_save_open
+                ld      bc,mst_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+mst_back:
+                ei
+                pop     hl
+                ret
+; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
+
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS

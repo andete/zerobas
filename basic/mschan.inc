@@ -34,10 +34,7 @@ mso_mode:
 ms_nulo:
                 push    hl                  ; [the text]
                 push    bc                  ; [B = the file number, C = the mode]
-                ld      hl,DISK_FCB_NAME
-                ld      de,FILNAM
-                ld      bc,11
-                ldir                        ; the name, where NULO reads it
+                call    ms_filnam           ; the name, where NULO reads it
                 pop     de                  ; D = the file number, E = the mode
                 ld      a,d
                 call    ms_blk              ; HL = the file's block
@@ -76,4 +73,12 @@ ms_save_open:
                 ld      (FCH_ACTIVE),a
                 call    ms_blk
                 ld      (PTRFIL),hl
+                ret
+
+; ms_filnam -- FILNAM := DISK_FCB_NAME, the 8.3 name where NULO and the disk ROM's BSAVE / BLOAD read it.
+ms_filnam:
+                ld      hl,DISK_FCB_NAME
+                ld      de,FILNAM
+                ld      bc,11
+                ldir
                 ret
