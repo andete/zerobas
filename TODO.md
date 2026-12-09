@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (206)
+## Open (207)
 
 ### TIER 1 (20)
 
@@ -41,7 +41,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 
 - [ ] **D-DOSDEFACTO — Entries MSXDOS.SYS calls ($5604, $402D) and ALLOC's IX / IY differ from references** -> [D-DOSDEFACTO](todo/open/D-DOSDEFACTO.md) <!-- item:open/D-DOSDEFACTO -->
 
-### TIER 4 (6)
+### TIER 4 (7)
 
 - [ ] **Compare RAM usage against the reference, cell by cell, over the whole RAM map** -> [X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE](todo/open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE.md) <!-- item:open/X-COMPARE-RAM-USAGE-AGAINST-THE-REFERENCE -->
 - [ ] **D-BOOTCELLS — After power-on, FRETOP and about 20 more system cells differ from the VG-8020's** -> [D-BOOTCELLS](todo/open/D-BOOTCELLS.md) <!-- item:open/D-BOOTCELLS -->
@@ -49,6 +49,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-RAMATLAS — A generated, measured atlas of high RAM ($D000-$FFFF): who claims and writes each range** -> [D-RAMATLAS](todo/open/D-RAMATLAS.md) <!-- item:open/D-RAMATLAS -->
 - [ ] **D-CBIOS033PIN — Move the C-BIOS pin from c0c0b31 (prepare-0.33) to the 0.33 release (980fd2c)** -> [D-CBIOS033PIN](todo/open/D-CBIOS033PIN.md) <!-- item:open/D-CBIOS033PIN -->
 - [ ] **D-STRPTRDAC — The reference keeps the current string result at DAC+2; zerobas keeps STRPTR apart** -> [D-STRPTRDAC](todo/open/D-STRPTRDAC.md) <!-- item:open/D-STRPTRDAC -->
+- [ ] **D-MOTORTIMI — The drive motor goes off after every DSKIO; the reference turns it off later from H.TIMI** -> [D-MOTORTIMI](todo/open/D-MOTORTIMI.md) <!-- item:open/D-MOTORTIMI -->
 
 ### TIER 5 (8)
 

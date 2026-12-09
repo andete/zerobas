@@ -32,6 +32,16 @@
       📏 **PHASE A, CHECK 1 (2026-12-09):** over all 112 cells, ours claims 33, every one also claimed by the
         reference; the reference's other three: $FEAD H.BAKU (D-FOREIGNCHAN, blocked on the continuation),
         $FEBC H.POSD (patched code, first byte $33; no MSX1 statement seen to call it), $FD9F H.TIMI (the timer
-        interrupt; on a disk ROM usually the motor-off count -- measure what it changes before deciding)
+        interrupt, the motor-off count: filed as D-MOTORTIMI). H.SETS ($FDF9) is claimed by both
         ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)).
+      📏 **PHASE A, CHECK 2 (2026-12-09):** 20 rows run the same hook sequence, 20 differ, every screen agrees
+        ([`AE_ifacetrace.out`](../../scratchpad/AE_ifacetrace.out), scratchpad/xifacetrace.py). The classes: (1) KILL /
+        NAME / COPY / FILES with a name: the reference runs BASIC's name parse (PARD, NODE, POSD for `*`), ours
+        parses in its own handler; (2) LOAD, LOAD ,R, tokenised SAVE: the reference returns into BASIC, which closes
+        file 0 (GETP, NTFL), ours closes in the ROM; (3) EOF / LOC / LOF / FIELD / an error on an open file: one GETP
+        more on the reference; (4) BSAVE / BLOAD (D-FOREIGNCHAN, known); (5) bakucr (BAKU, blocked). One cause
+        under most: the reference continues inside BASIC at points no stack word holds (RET<- in the traces), ours
+        drops frames and returns further up, so the BASIC code between never runs. Only a program chained on these
+        hooks can see it. ❓ For Joost: accept them as the documented clean-room difference, or pursue each class
+        (each exit tried black box, as H.BAKU was).
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.

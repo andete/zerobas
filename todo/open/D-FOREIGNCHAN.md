@@ -190,8 +190,9 @@
         ([`AE_printcol_ref.out`](../../scratchpad/AE_printcol_ref.out),
         [`foreignbasic_printcol_run.out`](../../scratchpad/foreignbasic_printcol_run.out)).
         - Residual: the reference's APPEND leaves +3 = $1A (the Ctrl-Z it stopped on), ours 0; nothing seen reads it.
-        - H.POSD never fired in these runs (its reference cell is patched code, first byte $33); which statement
-          calls it is still open.
+        - H.POSD: BASIC's own name parse calls it when a name starts with `*` (FILES "*.BIN" on the reference:
+          FILE, PARD, POSD, NODE); `A*.TXT`, `Q?.TXT`, `A:*.BIN` do not. OPEN / LOAD / BLOAD of `*.X` and `*` are
+          Bad file name on both machines; ours never reaches BASIC's parse for FILES. No screen difference found.
       🔎 **H.BAKU (2026-12-09, open):** INPUT # over a CR not followed by LF gives the byte after the CR back
         through H.BAKU (C = the byte, HL = the block = PTRFIL). Unclaimed, BASIC runs its own device code: Internal
         error on ours (row bakucr, OPEN). The reference keeps the byte at block +3 (our held byte too) and returns
