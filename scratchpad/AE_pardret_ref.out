@@ -4,3 +4,10 @@ BSAVE"B.BIN",&HC000,&HC00F                    S3=6E95
 A$="B.BIN":IF 1 THEN BSAVE A$,&HC000,&HC00F   S3=6E95
 BLOAD"B.BIN"                                  S3=6EC9
 IF 1 THEN BLOAD"B.BIN"                        S3=6EC9
+# The same on two more BASICs, measured 2026-12-09 at Joost's request (only these two words):
+#   REF_CF_2000_NMS_1200 (National CF-2000, Japanese MSX BASIC 1.0, + NMS 1200; a scratch machine composed
+#   like tools/install-foreign-machines.py's)   BSAVE S3=6E95   BLOAD S3=6EC9
+#   Philips_NMS_8250 (MSX2 BASIC 2.x, its own built-in disk ROM)                  BSAVE S3=6E95   BLOAD S3=6EC9
+# And the NMS 8250's own disk ROM keys on the exact word too (probes/disk/pard_caller.py):
+#   default sentinel: KEPT in all four rows; --word 6E95: CHGD in all four (PRINT included); --word 6E96: KEPT.
+# (pard_caller.py's typed DATA lines do not survive the CF-2000's Japanese keyboard: "Syntax error in 10".)

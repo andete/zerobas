@@ -221,6 +221,8 @@
           `pard_caller.py --word`: the reference takes over on exactly those words in any context (PRINT
           included) and on no neighbour, so no work-area state takes part. ✅ The disk ROM's mpd_div now
           does the same (the THEN / ELSE and nested-call rows match the reference on the VG-8020).
+          The two words are the same on the CF-2000 (Japanese MSX BASIC 1.0) and the NMS 8250 (MSX2 BASIC), and
+          the NMS 8250's own disk ROM also keys on the exact word (Joost asked, 2026-12-09).
           🔴 TEMPORARY BREAK: zerobas's own BSAVE / BLOAD to disk. Main's name parse must return through
           $6E95 / $6EC9 as MS-BASIC's does (two pinned stubs raising 56 when no disk ROM takes over); until
           then the disk ROM does not take over main's BSAVE / BLOAD.
