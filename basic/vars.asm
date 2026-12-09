@@ -372,7 +372,6 @@ nnm_tail:
                 jr      c,nnm_ok
                 cp      ' '
                 jr      z,nnm_tail_take
-nnm_delim:
                 cp      ','
                 jr      z,nnm_eat
                 cp      $0D

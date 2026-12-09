@@ -415,10 +415,9 @@ __MEAS_LOW_END:
                 include "basic/playsvc.asm"
 
 ; Interrupt traps (docs/spec-basic-interrupt-traps.md): the resident half is
-; event_poll (per-frame trap detection at the H.TIMI seam), htimi_service (chains
-; event_poll -> play_service), and trap_init (ZTRAP zero-fill at cold boot + RUN).
-; play_install points H.TIMI at htimi_guard (subromcall.asm), which falls through to
-; htimi_service; `call trap_init` runs in ier_done + run_prog. Inert until an arming
+; event_poll (per-frame trap detection at the H.TIMI seam) and trap_init (ZTRAP
+; zero-fill at cold boot + RUN). play_install points H.TIMI at htimi_guard
+; (subromcall.asm), which enters event_poll; `call trap_init` runs in ier_done + run_prog. Inert until an arming
 ; statement runs: TRAPENA stays 0, so event_poll fast-outs every frame.
 ; (docs/traps-t1-wiring-blocker.md, spec-traps-t1-htimi-page1-safety.md.)
                 include "basic/traps.asm"

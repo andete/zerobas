@@ -208,7 +208,7 @@ stp_lp:
 ; DSKIO, which EIs, so tenants do not always run DI. Jumping to play_service then
 ; would execute sub-ROM bytes (docs/traps-t1-wiring-blocker.md). This guard is page-0 resident (page 0 is untouched
 ; during a page-1 tenant). It reads the page-1 primary-slot field and falls through
-; to htimi_service only when main ROM is mapped there; otherwise it maps main ROM's
+; to event_poll only when main ROM is mapped there; otherwise it maps main ROM's
 ; page 1 in for the call and the tenant's page 1 back after, so the frame is served,
 ; not skipped (a skip on every frame starved PLAY while math_wrap runs EI).
 ; Register-transparent (only AF), DI.
@@ -233,7 +233,7 @@ htimi_guard:
                 and     %00001100           ; isolate the page-1 primary field
                 jr      nz,htg_skip         ; nonzero -> a sub-ROM tenant owns page 1
                 pop     af
-                jp      htimi_service       ; main page 1 mapped -> safe: poll traps then
+                jp      event_poll          ; main page 1 mapped -> safe: poll traps then
                                             ; fall into play_service; its ret -> ISR
 htg_skip:
                 ; This code is page 0, so it can map main ROM's page 1 back (primary
@@ -243,7 +243,7 @@ htg_skip:
                 push    af                  ; the tenant's slot layout
                 and     %11110011           ; page 1 -> primary slot 0: main ROM
                 out     (PSLTREG),a
-                call    htimi_service       ; traps poll, then PLAY; runs DI (ISR)
+                call    event_poll          ; traps poll, then PLAY; runs DI (ISR)
                 pop     af
                 out     (PSLTREG),a         ; page 1 back to the tenant
                 pop     af

@@ -5,8 +5,7 @@
 ; ===========================================================================
 ; docs/spec-basic-interrupt-traps.md. Interrupt-path code: the per-frame event
 ; poll (event_poll), reached from C-BIOS's $0038 timer ISR through the H.TIMI
-; ($FD9F) hook, and htimi_service, which the hook's guard (htimi_guard,
-; basic/subromcall.asm) enters; and trap_init (cold-boot / RUN reset of the
+; ($FD9F) hook and its guard (htimi_guard, basic/subromcall.asm); and trap_init (cold-boot / RUN reset of the
 ; ZTRAP table). The rest is the table and dispatch side, which runs in the EI run
 ; loop and touches only RAM: ztrap_entry and set_state (the ZTRAP table and its
 ; ON / OFF / STOP states), es_trap, ct_find, check_traps (fire the
@@ -40,13 +39,11 @@
 ; TRAPPEND/service-stack mechanism are own-design. No ROM bytes lifted.
 
 
-; htimi_service: the H.TIMI seam target (installed by play_install, playsvc.asm):
-; the traps poll. The music is the BIOS interrupt's own (isr_music,
-; basic/subromcall.asm), so it plays whether or not BASIC set this hook up.
-; An alias: the traps poll is all of it.
-htimi_service   equ     event_poll
+; The H.TIMI seam target (installed by play_install, playsvc.asm) is event_poll
+; itself: the traps poll is all of it. The music is the BIOS interrupt's own
+; (isr_music, basic/subromcall.asm), so it plays whether or not BASIC set this hook up.
 
-; event_poll: one frame of trap event detection. Called from htimi_service every
+; event_poll: one frame of trap event detection. Called from htimi_guard every
 ; VBLANK, DI, register-transparent. Fast-out when no trap is ON (the common case).
 ; For each armed event source, set the entry's PENDING bit + raise TRAPPEND so the
 ; run-loop dispatcher wakes.

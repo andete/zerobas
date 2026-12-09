@@ -153,6 +153,7 @@ main basic/field.asm unused basicint_run
 main basic/field.asm unused basicint_taprd
 main basic/field.asm unused basicint_tapst
 main basic/field.asm unused dev_lpt
+main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
 main basic/field.asm unused ms_crdonz
 main basic/files.asm unused basicint_6cf3
@@ -162,6 +163,7 @@ main basic/files.asm unused dev_crt
 main basic/files.asm unused dev_grp
 main basic/files.asm unused inp_got
 main basic/files.asm unused ms_bakuback
+main basic/files.asm unused ms_filidx
 main basic/files.asm unused ms_fname_merg
 main basic/files.asm unused ms_fname_save
 main basic/files.asm unused ms_namfil
@@ -213,7 +215,7 @@ main basic/program.asm unused nx_fslow
 main basic/program.asm unused nxi_take
 main basic/program.asm unused rp_brk_run
 main basic/program.asm unused rp_run
-main basic/pubent-frcsng.inc unused zb_frcsng
+main basic/pubent-getbyt.inc unused conint_ent
 main basic/pubent-getbyt.inc unused getbyt_ent
 main basic/pubent-getbyt.inc unused ms_bload
 main basic/pubent-getbyt.inc unused ms_bsave
@@ -229,6 +231,7 @@ main basic/screen.asm unused key_drain
 main basic/screen.asm unused key_op
 main basic/str-engine.asm unused efi_p_ok
 main basic/str-engine.asm unused ems_range
+main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused nodisk_dev
 main basic/str-engine.asm unused sh_publish
 main basic/str-engine.asm unused str_snapshot_to_temp
@@ -239,6 +242,7 @@ main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
 main basic/usr.asm unused zb_frmqnt
 main basic/vars.asm unused chrgtr_ent
+main basic/vars.asm unused ms_uhl_ent
 main basic/vars.asm unused newstt
 main basic/vars.asm unused vnk_eat
 main basic/vars.asm unused vsf_wb_copy
