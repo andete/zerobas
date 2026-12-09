@@ -19,7 +19,7 @@ with any page-1 growth, the failure is a **bounded band** (survivable vs fatal s
 the T1 carve happened to shift it onto fatal bytes. This is a **pre-existing latent flaw in the
 audio seam**, independent of traps — traps just exposed it.
 
-First hit at boot: `autoexec_run` → `fat_mount`/`fat_find` → FATPRIM, before the REPL.
+First hit at boot: the disk ROM's AUTOEXEC.BAS lookup at the cold H.RUNC, before the REPL.
 
 ## 2. Goal
 

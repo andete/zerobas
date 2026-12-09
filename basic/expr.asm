@@ -493,6 +493,16 @@ eff_chain:
                 cp      PLUS_TOKEN          ; unary plus
                 jr      z,ev_f_pos          ; handled just above ev_f
                 jr      ec_paren            ; skip the FRMEVL entry
+; fch_modes_ptr (basic/cload.asm's; here for room) -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only; DE is kept
+; because callers read E afterwards. Relies on FCH_MODES not straddling a page boundary,
+; as fch_mode_class (basic/files.asm) does.
+fch_modes_ptr:
+                add     a,FCH_MODES & $FF
+                ld      l,a
+                ld      a,FCH_MODES >> 8
+                adc     a,0
+                ld      h,a
+                ret
                 ; FRMEVL, the MS-BASIC expression evaluator entry, for code outside BASIC (a
                 ; Disk BASIC handler evaluates its arguments through it). zb_frmevl
                 ; (basic/files.asm) returns the reference's DAC / VALTYP shapes.

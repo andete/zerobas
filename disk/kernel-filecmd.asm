@@ -218,11 +218,9 @@ hks_lp:
 ; CF = 0: found (FAT_FILESIZE holds its size). Shared with boot_date (fat.asm), which asks
 ; no date when the file is there, whatever its size.
 auto_find:
-                ld      hl,hka_name
-                ld      de,DISK_FCB_NAME
-                push    de
-                call    ldir_11
-                pop     hl
+                ld      hl,ho_tpl + 5       ; "AUTOEXEC.BAS", 0 in the hand-over's line (disk/kernel-errtext.asm)
+                call    fb_83               ; -> DISK_FCB_NAME
+                ld      hl,DISK_FCB_NAME
 ; hk_srcfind -- mount, then look the 8.3 name at HL up. NAME's no-AS and COPY's no-TO paths need it:
 ; the CF-3300 looks the source up before refusing the missing connective.
 ;   out: CF=0 found; CF=1 with A = 2 (mount failed -> I/O) or 0 (missing -> 53)
@@ -237,8 +235,6 @@ hk_srcfind:
                 call    fat_find
                 ld      a,0                 ; (flags kept) 0 = not found -> 53
                 ret
-; The upcased 11-byte 8.3 dirent name: "AUTOEXEC" (8) + "BAS" (3), disk/docs/autoexec-bas-spec.md §2.
-hka_name:       db      "AUTOEXECBAS"
 
 
 

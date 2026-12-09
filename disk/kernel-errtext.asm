@@ -154,8 +154,29 @@ hrunc_tail:
                 call    layout_rebuild      ; the last claim; DE = FCB #1
                 xor     a
                 ld      (de), a             ; FCB #1's mode := 0 (closed)
-                call    zb_host_cmp         ; (A kept: 0)
-                ret     z                   ; zerobas's main: back
+                ; BUF+9 := 0, RUN"AUTOEXEC.BAS, 0 and the trampoline behind it (BASIC reads to the 0), for either
+                ; host, as the references' hand-over; the quote zeroed (plain RUN) when there is no AUTOEXEC.BAS, and
+                ; once after a running program's restart ('B','B' -- the only mark INIT leaves standing -- cleared
+                ; here: the CF-3300 does not run it again then).
+                ; Evidence: scratchpad/AE_autoexec_ref.out, scratchpad/basent_autoexec.out.
+                ld      hl, ho_tpl
+                ld      de, LINEBUF + 9
+                ld      bc, ho_tpl_end - ho_tpl
+                ldir
+                call    basent_pending      ; Z: 'B','B'
+                jr      nz, hrt_find
+                xor     a
+                ld      (BASENT_REQ + 1), a ; the mark, cleared
+                jr      hrt_plain
+hrt_find:
+                call    auto_find           ; CF: no disk, a bad boot sector, or no AUTOEXEC.BAS; A = 0 when found
+                jr      nc, hrt_line
+                xor     a
+hrt_plain:
+                ld      (LINEBUF + 9 + 4), a ; the quote: plain RUN
+hrt_line:
+                call    zb_host_cmp         ; A = 0
+                ret     z                   ; zerobas's main: back, to run BUF+10 itself
                 ld      hl, (TXTTAB)        ; the program area: both disk ROMs read the boot sector to $C000 -- on a
                 dec     hl                  ; 16 KB machine (the CF-2000) TXTTAB-1 and the end link; the NMS 1200
                 ld      (hl), a             ; writes 0, 0, 0 back here, else RUN reads
@@ -176,12 +197,8 @@ hrunc_tail:
                 ld      hl, disk_crlf
                 call    hke_pr              ; CR LF first, as the references
                 call    disk_show_banner    ; ours, under it
-                ld      hl, ho_tpl
-                ld      de, LINEBUF + 9
-                ld      bc, ho_tpl_end - ho_tpl
-                ldir                        ; BUF+9: 0,"RUN",0, the trampoline behind it (BASIC reads to the 0)
                 jp      LINEBUF + 9 + (ho_tramp - ho_tpl)
-ho_tpl:         db      0, "RUN", 0
+ho_tpl:         db      0, "RUN", '"', "AUTOEXEC.BAS", 0
 ho_tramp:                                   ; runs in BUF (page 3): ENASLT takes page 1 from us
                 ld      a, (EXPTBL)         ; the main ROM's slot
                 ld      h, $40
@@ -260,10 +277,6 @@ dxe_wrap:
                 jp      c, dxw_bad
                 pop     af
                 jp      dskio
-; ms_node -- H.NODE: the name carried no device, so the default drive, 0.
-ms_node:
-                xor     a
-                ret
 ; ms_getp -- H.GETP: in HL = the file block + 4; out HL = the block, A = its mode (+0) with Z set for
 ; a closed one and CF clear, BASIC's return word and the word it pushed dropped (ch_drop).
 ms_getp:
@@ -275,11 +288,6 @@ ms_getp:
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
                 jp      ch_drop
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir
-                ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

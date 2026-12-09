@@ -1,0 +1,16 @@
+# AUTOEXEC.BAS at the cold start, screen only: scratchpad/autoexec_ref.py <dir> REF_VG_8020_NMS_1200
+# (VG-8020 MSX BASIC 1.0 + NMS 1200 disk ROM). Each case boots a fresh copy of disk/test720.dsk prepared
+# as named, resets, and prints the screen. A tokenised or ASCII AUTOEXEC.BAS runs; an empty one or none ends at Ok.
+== REF_VG_8020_NMS_1200 prog: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23432 Bytes free | Disk BASIC version 1.0 | AUTO RAN | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== REF_VG_8020_NMS_1200 ascii: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23432 Bytes free | Disk BASIC version 1.0 | ASCII RAN | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== REF_VG_8020_NMS_1200 empty: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23432 Bytes free | Disk BASIC version 1.0 | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== REF_VG_8020_NMS_1200 none: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23432 Bytes free | Disk BASIC version 1.0 | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+# The same four cases on zerobas's disk ROM, under the VG-8020's BASIC and under zerobas's main:
+== ZB_FOREIGN_VG_8020 prog: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | ZB Disk BASIC 1.0 | AUTO RAN | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 ascii: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | ZB Disk BASIC 1.0 | ASCII RAN | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 empty: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | ZB Disk BASIC 1.0 | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== ZB_FOREIGN_VG_8020 none: MSX BASIC version 1.0 | Copyright 1983 by Microsoft | 23430 Bytes free | ZB Disk BASIC 1.0 | Ok | PRINT "[UP]" | [UP] | Ok | color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK prog: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | AUTO RAN | ZB | PRINT "[UP]" | [UP] | ZB | color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK ascii: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ASCII RAN | ZB | PRINT "[UP]" | [UP] | ZB | color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK empty: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ZB | PRINT "[UP]" | [UP] | ZB | color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK none: zerobas version 0.1 | clean-room MSX1 BASIC | ZB Disk BASIC 1.0 | ZB | PRINT "[UP]" | [UP] | ZB | color  auto   goto   list   run

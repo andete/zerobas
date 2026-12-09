@@ -301,7 +301,7 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     "pdfcb_resume",             # parse_disk_fcb, then HL = (FN_RESUME)
     # NAME. CF crosses (scratchpad/xslot_abi.py leg 4), so a call-back may be
     # read for its carry. NAME mounts and finds with disk.rom's own FAT, as KILL
-    # and COPY do, and AUTOEXEC.BAS's probe is disk.rom's hk_auto.
+    # and COPY do.
     "parse_disk_fcb",           # HL = [len]name text -> DISK_FCB_NAME
     # fat_count_free is assembled into disk.rom; hk_dskf calls it locally.
     # LSET/RSET's bundles. Each is one logical act, not one helper: the target
@@ -433,7 +433,6 @@ REQUIRED_SUB2_P0CB: list[str] = [
     "p0_fch_ctx_addr=fch_ctx_addr",
     "p0_fch_do_close_ch=fch_do_close_ch",
     "p0_fch_close_all=fch_close_all",
-    "p0_fopen_cross=fopen_cross",
     "p0_fatprim_op=fatprim_op",
     "p0_cas_capture_cut=cas_capture_cut",
     "p0_cas_open_match=cas_open_match",

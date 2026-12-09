@@ -99,8 +99,8 @@ dr_lineno:
 ; basic/program.asm), so restoring it reproduces that shape. Any GOSUB/FOR context
 ; between here and the prompt is discarded, as RUN means.
 ;
-; autoexec_run keeps a plain `jp run_prog`: it runs from `init`, before the REPL, with
-; SAVSTK never written and no enclosing loop.
+; autoexec_run does not come here directly: it hands the disk ROM's RUN"AUTOEXEC.BAS line to
+; dispatch_line, as a typed line, so SAVSTK is written first.
 ;
 ; SAVSTK = 0 is a real entry state (a disk boot jumping to basicint_run before the
 ; prompt ran; the C-BIOS cold start leaves $0000). `ld sp,(SAVSTK)` would set
@@ -422,40 +422,24 @@ ascii_load:
                 jr      c,dpl_direct        ; non-numbered line / not ASCII -> 57, as on the CF-3300
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
 
-; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run (disk/docs/autoexec-bas-spec.md) ---
-; Called once from interp.asm's `init`, between show_title and `jp repl`. Public spec
-; (MSX2 Technical Handbook, Ch.3 MSX-DOS, boot procedure, an allowed source): "When
-; MSX-DOS is not invoked and DISK-BASIC starts, if a BASIC program named AUTOEXEC.BAS
-; exists, it will be carried out." Absent / empty -> silent, normal startup
-; (black-box characterised on National_CF-3300; disk/docs/autoexec-bas-spec.md §2).
-;
-; The do_run disk pattern minus the parser, plus a silent presence probe:
-; disk_prog_load's not-found path raises, which is wrong for a boot-time probe, so the
-; probe is disk.rom's hk_auto (H_FOPEN with FOPEN_SEL_AUTO). diskslot_test runs first,
-; so a diskless machine never meets chan_gate's ERR 5 for an unclaimed cell.
+; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run ---
+; Called once from interp.asm's `init`, between the banner and `jp repl`. The disk ROM's hand-over at the cold
+; H.RUNC has written BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote
+; zeroed when not (docs/concepts/disk-rom-host.md, step 1). A foreign BASIC runs that line itself; here main
+; runs it as a typed line, only when the quote is there, so a cartridge's BASIC program does not run twice.
+; Evidence: scratchpad/AE_autoexec_ref.out.
 autoexec_run:
-                ret                         ; no AUTOEXEC.BAS run until main drives the MS hook chain
-                call    diskslot_test       ; no disk ROM: silent skip
+                call    diskslot_test       ; no disk ROM: no line was written
                 ret     z
-                ld      a,FOPEN_SEL_AUTO
-                call    fopen_cross         ; A = disk.rom's verdict, Z iff "run it"
-                ret     nz                  ; absent / empty / no disk: silent
-                ; found and non-empty -> disk_prog_load, then RUN it and fall through to the
-                ; caller's `jp repl`. A load failure is reported inside; when it returns (CF set)
-                ; the trailing run_prog still runs (spec §3 point 5).
-                call    disk_prog_load
-                jp      run_prog
+                ld      a,(LINEBUF + 13)
+                cp      '"'
+                ret     nz                  ; no AUTOEXEC.BAS
+                ld      hl,LINEBUF + 10
+                ld      de,LINEBUF
+                ld      bc,17               ; RUN"AUTOEXEC.BAS and its 0
+                ldir
+                jp      dispatch_line
 
-; fch_modes_ptr -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only; DE is kept
-; because callers read E afterwards. Relies on FCH_MODES not straddling a page boundary,
-; as fch_mode_class (basic/files.asm) does.
-fch_modes_ptr:
-                add     a,FCH_MODES & $FF
-                ld      l,a
-                ld      a,FCH_MODES >> 8
-                adc     a,0
-                ld      h,a
-                ret
 
 ; --- ctl_reloc: move the live block out of the new frame's way --------------
 ; Tail-jumped from ctl_alloc (basic/str-engine.asm), which has set CSP to the frame's

@@ -382,6 +382,15 @@ login_bits_done:
                 ret
 hkm_io:         ld      a,2
                 jp      hkm_out
+; ms_node -- H.NODE: the name carried no device, so the default drive, 0.
+ms_node:
+                xor     a
+                ret
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
+                ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry

@@ -2254,8 +2254,7 @@ FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3,
 PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
 ; --- FOPEN_SEL values: the private selectors main's LOAD / SAVE / BSAVE / BLOAD tenants still answer with
-; (main no longer crosses $FE5D with them: fopen_cross raises Illegal function call until those statements
-; drive H.NULO). The FOPEN_SEL values are outside every DISKOP_SEL_* range (fatprim 0..24), so an
+; (main does not cross $FE5D with them; those statements open their file on H.NULO). The FOPEN_SEL values are outside every DISKOP_SEL_* range (fatprim 0..24), so an
 ; idle cell can never read as one of these requests. This block is duplicated in
 ; disk/equates.inc and the two must agree; they are values, not addresses, so
 ; nothing generated keeps them in step.
@@ -2264,8 +2263,6 @@ FOPEN_SEL_MAKE  equ     $4D         ; OPEN FOR OUTPUT -- create DISK_FCB_NAME
                                     ; as the live channel's FCB (disk.rom hk_fmake)
                                     ; -- or, with NO channel live, SAVE"name",A's
                                     ; file (hk_asav)
-FOPEN_SEL_AUTO  equ     $58         ; AUTOEXEC.BAS's cold-start probe
-                                    ; (disk.rom hk_auto); status 0 = load and RUN it
 FOPEN_SEL_BSAVE equ     $42         ; BSAVE to disk (disk.rom hk_dpbsave) -- the
                                     ; header + data
 FOPEN_SEL_BLOAD equ     $5A         ; BLOAD from disk (disk.rom hk_dpbload) --

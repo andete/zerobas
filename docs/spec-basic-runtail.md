@@ -78,10 +78,10 @@ enclosing `run_prog`'s anchor — which is the same value, because that
 `GOSUB`/`FOR` context sat between is not a side effect to be tolerated; it is
 what `RUN` means.
 
-⚠️ **`autoexec_run` keeps its plain `jp run_prog` and that is deliberate.** It
-is called from `init`, before the REPL, where `SAVSTK` has never been written —
-`ld sp,(SAVSTK)` there would set SP from uninitialised RAM. It also has no
-enclosing loop to corrupt, so it has no defect A to fix.
+`autoexec_run` (called from `init`, before the REPL, where `SAVSTK` has never been
+written) does not reach `run_prog` itself: it hands the disk ROM's `RUN"AUTOEXEC.BAS`
+line at BUF+10 to `dispatch_line` as a typed line, which writes `SAVSTK` first
+([../basic/cload.asm](../basic/cload.asm), `autoexec_run`).
 
 ### 3.2 B — `disk_prog_load` gets a CF-out contract
 
@@ -104,8 +104,7 @@ The contract is therefore stated on `disk_prog_load`'s own exits:
 | no disk slot; `fat_io_open` failed; the three `ascii_load` failures | `jp [z/c,]load_error` | `jp [z/c,]dpl_err` | 0 |
 | `ascii_load` success | `ret` (CF already clear) | unchanged | 0 |
 
-and consumed at the two call sites with `ret c` (+1 each). `autoexec_run`
-ignores the new CF, unchanged.
+and consumed at the two call sites with `ret c` (+1 each).
 
 ### 3.3 The whole diff, priced
 

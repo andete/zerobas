@@ -67,9 +67,7 @@ alike. The full chain is [runtail-msx1-characterization.md](runtail-msx1-charact
 sp,(SAVSTK)` + `jp run_prog`, the prompt-clean depth `dispatch_line` records
 before any statement runs. Both tape sites change `jp run_prog` → `jp
 run_prog_top` at **zero** delta. `SAVSTK` is valid at both for the same reason it
-is at the disk sites, and `autoexec_run` keeps its plain `jp run_prog` for the
-same reason it did there (called from `init`, before the REPL has written
-`SAVSTK`, with no enclosing loop to corrupt).
+is at the disk sites.
 
 ### 3.2 B — `do_tape_prog` gets a CF-out contract, and it REUSES `dpl_err`
 

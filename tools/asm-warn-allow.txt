@@ -139,6 +139,7 @@ main basic/cascut-body.inc unused cas_name_cut
 main basic/clear.asm unused clr_floor
 main basic/cload.asm unused cas_ascii_load
 main basic/cload.asm unused cas_open_match
+main basic/cload.asm unused disk_prog_load
 main basic/cload.asm unused do_run
 main basic/cload.asm unused dpl_oom
 main basic/cload.asm unused frestr_ent
@@ -744,7 +745,6 @@ sub basic/sysvars.inc unused FILVRM
 sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
-sub basic/sysvars.inc unused FOPEN_SEL_AUTO
 sub basic/sysvars.inc unused FOPEN_SEL_BSAVE
 sub basic/sysvars.inc unused FOPEN_SEL_MAKE
 sub basic/sysvars.inc unused FOPEN_SEL_SAVE

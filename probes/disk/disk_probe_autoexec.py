@@ -7,13 +7,10 @@
 Spec: disk/docs/autoexec-bas-spec.md. Public contract (MSX2 Technical Handbook,
 Ch.3 MSX-DOS, boot procedure, an allowed source): "When MSX-DOS is not invoked
 and DISK-BASIC starts, if a BASIC program named AUTOEXEC.BAS exists, it will be
-carried out." Exercises the new `autoexec_run` routine (basic/cload.asm, called
-from interp.asm's cold-start `init` between `show_title` and `jp repl`):
-
-  * a disk ROM slot recorded -> stage "AUTOEXECBAS" at DISK_FCB_NAME;
-  * fat_mount + fat_find a SILENT presence probe (no error if absent);
-  * empty file (size 0) -> silent skip;
-  * found & non-empty -> disk_prog_load (re-opens via fat_io_open) + run_prog.
+carried out." The disk ROM's hand-over at the cold H.RUNC writes BUF+10 as the
+reference's does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote zeroed
+when not; `autoexec_run` (basic/cload.asm, called from interp.asm's cold-start `init`
+after the banner) runs that line as a typed line when the quote is there.
 
 This probe boots with ZERO typed keyboard input -- the whole point is to observe
 the COLD-START behaviour, before any REPL interaction is possible. Three cases,

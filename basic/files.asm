@@ -62,12 +62,6 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; --- fopen_cross: the `$FE5D` open-hook crossing ------------------------------
-; LOAD / SAVE / MERGE / BSAVE / BLOAD of a disk file: Illegal function call until those statements open
-; their file on H.NULO.
-fopen_cross:
-                jp      gb_illegal          ; the disk ROM answers $FE5D in MS-BASIC's convention, not driven here yet
-
 ; --- ex_copy: COPY "src" TO "dst" ---------------------------------------------
 ; Calls the hook the way MS-BASIC does: HL = the text past the token, A = its first
 ; byte (CHRGTR's). The disk ROM does the rest (names, errors, exit through NEWSTT),
