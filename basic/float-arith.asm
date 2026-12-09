@@ -1317,6 +1317,7 @@ widen_lhsframe_to:
                 ld      de,LHS_FAC
 wsrc_go:
                 ld      (WSRC),de
+wsrc_go_nows:                               ; pubent-math.inc's: a source WSRC would overlap
                 ld      b,a                 ; B = the type until the mantissa count
                 ld      a,(de)              ; HL (dest base) is never touched here
                 or      a

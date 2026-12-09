@@ -180,6 +180,7 @@ main basic/float-arith.asm unused fpa_combine
 main basic/float-arith.asm unused fpm_after
 main basic/float-arith.asm unused sdiv_ret
 main basic/float.asm unused basicint_3297
+main basic/float.asm unused ms_smul_ent
 main basic/graphics.asm unused elg_second
 main basic/graphics.asm unused ep_draw
 main basic/graphics.asm unused ep_overflow
@@ -232,6 +233,7 @@ main basic/screen.asm unused key_op
 main basic/str-engine.asm unused efi_p_ok
 main basic/str-engine.asm unused ems_range
 main basic/str-engine.asm unused makint
+main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused nodisk_dev
 main basic/str-engine.asm unused sh_publish
 main basic/str-engine.asm unused str_snapshot_to_temp

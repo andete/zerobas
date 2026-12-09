@@ -37,7 +37,6 @@ is expanded exactly like tools/install-openmsx-machine.py's `_BASIC_DISK` varian
 from __future__ import annotations
 
 import argparse
-import glob
 import os
 import sys
 
@@ -55,18 +54,13 @@ MACHINE_NODISK = "C-BIOS_MSX1_EU_REPACK_NODISK"
 
 
 def find_logo() -> str:
-    """Locate cbios_logo_msx1.rom in any openMSX share dir (same search as the repack-boot
-    probe)."""
-    cands = []
-    share = openmsx_paths.find_share()
-    cands.append(os.path.join(os.path.dirname(share), "**", "cbios_logo_msx1.rom"))
-    for s in getattr(openmsx_paths, "SHARE_CANDIDATES", []):
-        cands.append(os.path.join(s, "**", "cbios_logo_msx1.rom"))
-    for pat in cands:
-        hits = glob.glob(pat, recursive=True)
-        if hits:
-            return hits[0]
-    sys.exit("cbios_logo_msx1.rom not found in any openMSX share dir")
+    """The repacked logo ROM (tools/build_repacked_cbios.py builds it with the main ROM). It carries the boot
+    banner the merged main ROM prints through it, so the stock logo ROM no longer pairs with this main ROM."""
+    p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "build",
+                     "cbios_logo_msx1-repacked.rom")
+    if not os.path.isfile(p):
+        sys.exit(f"missing the repacked logo ROM (build it: make repack-main): {p}")
+    return p
 
 
 def sub_secondary(sub_rom_abs: str) -> str:

@@ -1198,6 +1198,19 @@ sfm_count:
                 ld      b,h
                 ld      c,l                 ; BC = temp addr      stack: [cursor]
                 jr      str_slice_done      ; slice and publish
+; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
+; exps_print lands here. It prints the string str_eval just read (the operand start
+; is still pushed).
+ems_print:
+                pop     de                  ; drop the saved operand-start (balances the
+                                             ;  push above; str_eval already clobbers DE)
+                call    check_fperr_only    ; e.g. print hex$(65536.) -- the
+                                            ; overflow happens inside str_eval's HEX$
+                                            ; argument conversion (fac_to_int_addr)
+                push    hl                  ; print_strval clobbers HL (token cursor)
+                call    print_strval_rel    ; print, then pop the item's temp
+                pop     hl
+                jp      exp_loop
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
 ; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours sets DAC only.
@@ -1337,6 +1350,61 @@ ems_range:
                 ; Illegal function call for it (MID$(A$,4)="X" on a 3-char A$).
                 pop     hl                  ; discard the guarded cursor -> stack balanced
                 jp      gb_illegal          ; Illegal function call
+; --- req_comma: the argument separator this statement requires ---------------
+; Replaces `call skip_spaces / cp ',' / jp nz,stmt_error / inc hl` at the sites
+; whose decline target is stmt_error: FIELD (exf_havech), INPUT# (inp_readvar),
+; SWAP (ex_swap) and SOUND (ex_sound). Only a shared destination can share a body;
+; a caller's own decline target keeps the check at the call site.
+;
+; The extra return address costs nothing on the failing path: stmt_error never
+; returns and both its arms reset SP. On success the `inc hl` is inside the
+; helper, so the comma is consumed exactly once.
+; Evidence: scratchpad/reqcomma_probe.py.
+req_comma:
+                call    skip_comma
+                jp      nz,stmt_error       ; no comma: the statement aborts
+                inc     hl                  ; consume it
+                ret
+
+; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
+; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
+; from FCB #0 = (FILTAB) + 2*(MAXF+1), sh_chan_addr's own layout. The disk ROM finds a
+; channel's block here (disk/kernel-chanout.asm dout_blk).
+; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
+; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
+; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
+; loop and the exit are here, the entry is at the low region's end (main.asm).
+; Keeps heap_cells' contract: clobbers A, B, C, H, L.
+; Evidence: scratchpad/AE_bfiles_tab.out.
+ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
+                ld      b,a                 ; B = MAXF + 1 entries (#0 included)
+                add     a,a
+                ld      e,a
+                ld      d,0
+                push    hl
+                add     hl,de
+                ex      de,hl               ; DE = FCB #0
+                pop     hl
+ftf_lp:
+                ld      (hl),e
+                inc     hl
+                ld      (hl),d
+                inc     hl
+                push    hl
+                ld      hl,FCH_BLKSZ
+                add     hl,de
+                ex      de,hl               ; DE = the next block
+                pop     hl
+                djnz    ftf_lp
+                pop     de
+                ret
+    IF BASICINT_PINS
+; $3042, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC to a double.
+; The body is basic/pubent-math.inc's; req_comma and ftf_a above fill the pad.
+                ds      $3042 - $, $00
+ms_todbl_ent:                               ; $3042
+                jp      ms_todbl
+    ENDIF
 ; mid_own -- A$'s body must be the heap's before MID$ writes into it. A READ
 ; string points at the DATA text (basic/vars.asm tgt_store_ref), and on the VG-8020
 ; a MID$ into one does not reach the program: a re-READ gives the old bytes and LIST
@@ -1698,20 +1766,8 @@ efi_skipped:
                                             ; in via p or a nested STR$ arg (float.asm;
                                             ; clobbers A only, then ret to the caller)
 
-; --- ems_print / ems_fallback: PRINT's string-item tails (basic/print.asm) -----
-; exps_print and exps_fallback land here. ems_print prints the string str_eval
-; just read (the operand start is still pushed); ems_fallback hands a declined
-; item to exp_num with the cursor str_eval restored.
-ems_print:
-                pop     de                  ; drop the saved operand-start (balances the
-                                             ;  push above; str_eval already clobbers DE)
-                call    check_fperr_only    ; e.g. print hex$(65536.) -- the
-                                            ; overflow happens inside str_eval's HEX$
-                                            ; argument conversion (fac_to_int_addr)
-                push    hl                  ; print_strval clobbers HL (token cursor)
-                call    print_strval_rel    ; print, then pop the item's temp
-                pop     hl
-                jp      exp_loop
+; --- ems_fallback: PRINT's string-item tail for a declined item (basic/print.asm) --
+; exps_fallback lands here: it hands the item to exp_num with the cursor str_eval restored.
 ems_fallback:
                 pop     hl                  ; balance the operand-start push (str_func_ff
                                              ;  restores HL to the $FF on failure, so this
@@ -1897,18 +1953,3 @@ ex_dsko:
                 call    H_DSKO
                 jp      gb_illegal
 
-; --- req_comma: the argument separator this statement requires ---------------
-; Replaces `call skip_spaces / cp ',' / jp nz,stmt_error / inc hl` at the sites
-; whose decline target is stmt_error: FIELD (exf_havech), INPUT# (inp_readvar),
-; SWAP (ex_swap) and SOUND (ex_sound). Only a shared destination can share a body;
-; a caller's own decline target keeps the check at the call site.
-;
-; The extra return address costs nothing on the failing path: stmt_error never
-; returns and both its arms reset SP. On success the `inc hl` is inside the
-; helper, so the comma is consumed exactly once.
-; Evidence: scratchpad/reqcomma_probe.py.
-req_comma:
-                call    skip_comma
-                jp      nz,stmt_error       ; no comma: the statement aborts
-                inc     hl                  ; consume it
-                ret

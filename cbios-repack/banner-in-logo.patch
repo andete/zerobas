@@ -1,0 +1,152 @@
+diff --git a/src/logo.asm b/src/logo.asm
+index d40aa47..121997b 100644
+--- a/src/logo.asm
++++ b/src/logo.asm
+@@ -1328,4 +1328,24 @@ msx2logodata_1:
+ ;
+         ENDIF
+ ;
++        IF VDP = TMS99X8
++; The boot banner. The main ROM prints it through logo_info, at a fixed address,
++; because its own page 0 has no room for the text.
++                ds      $bf80 - $,$ff
++logo_info:
++                ld      hl,logo_proginfo
++logo_info_lp:
++                ld      a,(hl)
++                or      a
++                ret     z
++                call    $a2             ; CHPUT
++                inc     hl
++                jr      logo_info_lp
++logo_proginfo:
++                ;       [01234567890123456789012345678]
++                include "../derived/asm/version.asm"
++                db      $0D,$0A
++                include "locale.asm"
++                db      $0D,$0A,$0D,$0A,$00
++        ENDIF
+                 ds      $c000 - $,$ff
+diff --git a/src/logo_msx1.asm b/src/logo_msx1.asm
+index 9c3d426..2442b04 100644
+--- a/src/logo_msx1.asm
++++ b/src/logo_msx1.asm
+@@ -29,6 +29,12 @@
+ VDP:            equ     TMS99X8
+ MODEL_MSX:      equ     MODEL_MSX1
+ 
++; The banner's locale lines (logo_info, logo.asm) are those of main_msx1_eu.asm.
++LOCALE_CHSET:   equ     LOCAL_CHSET_US
++LOCALE_CHSET_VAR: equ   LOCAL_CHSET_VAR_NONE
++LOCALE_INT:     equ     LOCAL_INT_50HZ
++LOCALE_KBD:     equ     LOCAL_KBD_US
++
+                 org     $8000
+                 include "logo.asm"
+ 
+diff --git a/src/main.asm b/src/main.asm
+index e72c4b5..cf6e298 100644
+--- a/src/main.asm
++++ b/src/main.asm
+@@ -996,24 +996,8 @@ chkram_done:
+                 call    initio
+                 call    inifnk
+ 
+-                ld      b,15
+-                ld      de,logo_ident
+-                ld      hl,$8000
+-logo_check:
+-                push    bc
+-                push    hl
+-                push    de
+-                ld      a,(EXPTBL)
+-                call    rdslt
+-                pop     hl
+-                pop     de
+-                pop     bc
+-                cp      (hl)
++                call    logo_find
+                 jr      nz,logo_none
+-                ex      de,hl
+-                inc     de
+-                inc     hl
+-                djnz    logo_check
+ 
+                 ld      ix,$8010
+                 ld      iy,(EXPTBL -1)
+@@ -1025,8 +1009,10 @@ logo_none:
+                 ld      (BAKCLR),a
+                 ld      (BDRCLR),a
+                 call    init32
++        IF VDP != TMS99X8
+                 ld      hl,str_proginfo
+                 call    prn_text
++        ENDIF
+ 
+ logo_done:
+         IF VDP != TMS99X8
+@@ -1082,8 +1068,17 @@ vramsize_done:
+                 call    extrom
+         ENDIF
+ 
++        IF VDP = TMS99X8
++                ; The banner lives in the logo ROM (logo_info, logo.asm), which has
++                ; room for it; without a logo ROM there is no banner.
++                call    logo_find
++                ld      ix,LOGO_INFO
++                ld      iy,(EXPTBL -1)
++                call    z,calslt
++        ELSE
+                 ld      hl,str_proginfo
+                 call    prn_text
++        ENDIF
+ 
+                 call    search_roms
+                 call    H_STKE
+@@ -1109,6 +1104,28 @@ vramsize_done:
+ 
+                 jp      hang_up_mode
+ 
++; Z if the logo ROM is in slot 0, page 2 (its first 15 bytes are logo_ident).
++logo_find:
++                ld      b,15
++                ld      de,logo_ident
++                ld      hl,$8000
++logo_check:
++                push    bc
++                push    hl
++                push    de
++                ld      a,(EXPTBL)
++                call    rdslt
++                pop     hl
++                pop     de
++                pop     bc
++                cp      (hl)
++                ret     nz
++                ex      de,hl
++                inc     de
++                inc     hl
++                djnz    logo_check
++                ret
++
+ logo_ident:
+                 db      "C-BIOS Logo ROM"
+ 
+@@ -3409,6 +3426,9 @@ vram_clear_lp:  xor     a
+ ; system messages
+ ;---------------------------------
+ 
++        IF VDP = TMS99X8
++LOGO_INFO:      equ     $BF80           ; logo_info in the logo ROM (logo.asm)
++        ELSE
+ str_proginfo:
+                 ;       [01234567890123456789012345678]
+                 ;db     "C-BIOS 1.23   cbios.github.io"
+@@ -3417,6 +3437,7 @@ str_proginfo:
+                 include "locale.asm"
+                 db      $0D,$0A,$0D,$0A,$00
+ str_proginfo_length:    equ     $ - str_proginfo
++        ENDIF
+ 
+ str_slot:
+                 ;       [01234567890123456789012345678]

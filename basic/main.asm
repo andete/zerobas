@@ -32,7 +32,7 @@
 ;
 ; Defined before sysvars.inc, which sites the string-engine RAM layout (STRMAX /
 ; STRSCR / the temp ring; see docs/spec-basic-string-engine.md §5).
-BASIC_ORG:      equ     $2BB1   ; end of C-BIOS's page 0 plus the 3 repack patches
+BASIC_ORG:      equ     $2B4F   ; end of C-BIOS's page 0 plus the repack patches (vdp_bios + 1)
 
 ; SUB_BUILD distinguishes this main-ROM assembly from sub/sub.asm, which shares
 ; several body .inc files with it (bload-body.inc's ,R handoff differs by side).
@@ -47,6 +47,7 @@ SUB_BUILD       equ     0
 ; below the header is padded $00. The keyword table is not resident: its only
 ; readers (match_kw, detok_kw/detok_kw2) are sub-side, so the sole copy is in
 ; sub/sub.asm.
+                include "basic/pubent-math.inc"
                 include "basic/str-engine.asm"
 ; basic/input.asm is in main page 1, not here: the low region is needed for BIOS
 ; bodies, which must be page 0.

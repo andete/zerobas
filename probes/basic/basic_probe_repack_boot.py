@@ -21,7 +21,6 @@ in-repo, D1). Installs a throwaway machine into the openMSX user dir.
 """
 from __future__ import annotations
 
-import glob
 import os
 import re
 import subprocess
@@ -55,14 +54,10 @@ NLEN = COLS * ROWS
 
 
 def install_machine() -> None:
-    logos = glob.glob(os.path.join(os.path.dirname(openmsx_paths.find_share()),
-                                   "**", "cbios_logo_msx1.rom"), recursive=True)
-    if not logos:
-        for share in openmsx_paths.SHARE_CANDIDATES:
-            logos += glob.glob(os.path.join(share, "**", "cbios_logo_msx1.rom"),
-                               recursive=True)
-    if not logos:
-        sys.exit("cbios_logo_msx1.rom not found in any openMSX share dir")
+    # The repacked logo ROM pairs with the merged main ROM: it holds the boot banner.
+    logos = [os.path.join(REPO, "build", "cbios_logo_msx1-repacked.rom")]
+    if not os.path.isfile(logos[0]):
+        sys.exit(f"missing the repacked logo ROM (make repack-main): {logos[0]}")
     mdir = os.path.join(openmsx_paths.find_user_share(), "machines")
     os.makedirs(mdir, exist_ok=True)
     cfg = f"""<?xml version="1.0" ?>

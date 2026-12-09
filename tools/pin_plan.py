@@ -88,6 +88,8 @@ PINS = [
     # and the wall readout counts the pad in front of it. $3283 crt_rows is not
     # pinned: the sub ROM takes it from the resident ABI.
     Pin(0x2F99, 4, bytes.fromhex("22F8F7C9"), None, "D-IFACEVALID MAKINT: ld (DAC+2),hl / ret (page 0: CALLF maps only it)"),
+    Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
+    Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
     Pin(0x3297, 2, bytes([0xE1, 0xC9]), None, "D-BASICINT pop hl / ret"),
     # $475A: the published Illegal function call entry (every USRTAB vector at
     # power-on): ld a,5; the `jp raise_error` after it moves.

@@ -103,7 +103,7 @@ DEPS  := basic/interp.asm basic/initext.asm basic/islands.asm basic/title.asm ba
          basic/readdata-body.inc basic/tokskip-body.inc \
          basic/deffn.asm basic/keytrap.asm basic/playsvc.asm basic/subrom-boot.asm \
          basic/pdfcb-body.inc basic/title-body.inc basic/sprtrap-body.inc \
-         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
+         basic/kwtable.inc basic/pubent-frcsng.inc basic/pubent-math.inc basic/pubent-getbyt.inc basic/pubent-ptrget.inc basic/pubent-readyr.inc basic/mschan.inc basic/mschan-in.inc basic/mschan-len.inc basic/nisrc.inc \
          basic/sysvars.inc basic/cbios-abi.inc basic/aliases-early.inc
 
 # zerobas-disk: a standalone 16 KB disk-interface ROM (not an IPS patch). Lives

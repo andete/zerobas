@@ -124,6 +124,13 @@ flo_finish:
                 ld      (hl),a              ; 0-terminate
                 ld      hl,FOUTBUF
                 ret                         ; HL = the formatted text
+    IF BASICINT_PINS
+; $325C, a math-pack entry a disk ROM calls directly (the NMS 1200's LOF / LOC): DAC (a single) times
+; BC:DE (a single), a double. The body is basic/pubent-math.inc's.
+                ds      $325C - $, $00
+ms_smul_ent:                                ; $325C
+                jp      ms_smul
+    ENDIF
 flo_zero:
                 ld      hl,FOUTBUF
                 ld      (hl),' '
@@ -169,39 +176,6 @@ flo_fx_b_zloop:
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.
-; filtab_fill: fills MS-BASIC's FILE TABLE as the CF-3300's BASIC fills it (observed after
-; MAXFILES=2): the word at (FILTAB) + 2*i is FCB #i's block, i = 0..MAXF, FCH_BLKSZ apart
-; from FCB #0 = (FILTAB) + 2*(MAXF+1), sh_chan_addr's own layout. The disk ROM finds a
-; channel's block here (disk/kernel-chanout.asm dout_blk).
-; Tail of heap_cells (main.asm), so every clear_vars (boot, CLEAR, MAXFILES) runs it. It
-; must be in page 0: heap_cells is in the page-1 tenant's resident closure, and page 1 is
-; switched out while a tenant runs. Split across the low region's two holes: ftf_a, the
-; loop and the exit are here, the entry is at the low region's end (main.asm).
-; Keeps heap_cells' contract: clobbers A, B, C, H, L.
-; Evidence: scratchpad/AE_bfiles_tab.out.
-ftf_a:                                      ; (filtab_fill's entry is at the low region's tail, main.asm)
-                ld      b,a                 ; B = MAXF + 1 entries (#0 included)
-                add     a,a
-                ld      e,a
-                ld      d,0
-                push    hl
-                add     hl,de
-                ex      de,hl               ; DE = FCB #0
-                pop     hl
-ftf_lp:
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d
-                inc     hl
-                push    hl
-                ld      hl,FCH_BLKSZ
-                add     hl,de
-                ex      de,hl               ; DE = the next block
-                pop     hl
-                djnz    ftf_lp
-                pop     de
-                ret
-
     IF BASICINT_PINS
                 ds      $3297 - $, $00
 basicint_3297:

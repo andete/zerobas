@@ -484,6 +484,14 @@ sub_isr_main:
                 org     $0159
                 jp      bios_calbas         ; CALBAS: into zerobas's BASIC
 
+; --- MS-BASIC's DADD ($269A), which a disk ROM calls directly --------------
+; C-BIOS keeps a 3-byte `ret` stub there (cbios-repack/dadd-slot.patch); PATCH_RANGES
+; refuses unless it reads C9 00 00. The body is basic/pubent-math.inc's.
+    IF BASICINT_PINS
+                org     $269A
+                jp      ms_dadd
+    ENDIF
+
 ; --- C-BIOS's CHPUT stores CSRX-1 into TTYPOS, not CSRX -----------------------
 ; chput+27 is C-BIOS's `ld a,(CSRX)` just before `ld (TTYPOS),a` (src/chput.asm);
 ; the address comes from C-BIOS's own symbol table (basic/cbios-abi.inc).

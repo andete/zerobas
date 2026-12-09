@@ -559,7 +559,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F844` | 1 B | `basic` | `TKHAVESIG` | 1 once the first nonzero digit is seen (1) |  |
 | `$F845` |  | `basic` | `TKEXP` | signed explicit exponent, saturated +-9999 (2) |  |
 | `$F846` | 1 B | `basic` | `MUL_I` | fp_mul: outer-loop digit index i, 13 downto 0; |  |
-| `$F847` |  | `basic` | `MUL_PP/TKEXPD` | fp_mul: MULPROD write-cursor for the inner loop (2) |  |
+| `$F847` |  | `basic` | `MSARG/MUL_PP/TKEXPD` | fp_mul: MULPROD write-cursor for the inner loop (2) |  |
 | `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) |  |
 | `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) |  |
 | `$F84B` |  | `basic` | `TKSRCSAVE` | (2) |  |

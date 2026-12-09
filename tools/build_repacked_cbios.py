@@ -57,12 +57,26 @@ PATCHES = [
     # called routine -- 3 words for a target in a non-expanded slot, 7 in an expanded one (scratchpad/xcallf.py:
     # VG-8020 / CF-3300 6 and 14 bytes; C-BIOS 10 either way). A Disk BASIC hook handler leaves by counting them.
     os.path.join(REPO, "cbios-repack", "callf-frame.patch"),
+    # The boot banner (str_proginfo, 103 B) moves to the logo ROM, which has 14 KB free; the main ROM CALSLTs
+    # its logo_info at $BF80 when the logo ROM is there. BASIC starts that much lower. The logo ROM is built
+    # with the main ROM and shipped in its place.
+    os.path.join(REPO, "cbios-repack", "banner-in-logo.patch"),
+    # MS-BASIC's double-precision add is at $269A, inside INLIN; a disk ROM (the NMS 1200's LOF / LOC) calls it
+    # there. INLIN's "? " prompt moves after it so a 3-byte ret stub lands on $269A; BASIC overlays a jump.
+    os.path.join(REPO, "cbios-repack", "dadd-slot.patch"),
 ]
 
 PINNED_TAG = "c0c0b31"   # C-BIOS prepare-0.33 (not master; kept fast-forward only): fff98e8 + the four zerobas fixes
 PRISTINE_SHA1 = "e21fc321623187ee101feaa57b9dd5206b9e1f44"
-REPACKED_SHA1 = "0ee80ff93c87d2f0ec2dc91d14f7f07c0a37b939"   # c0c0b31 + 4 patches (D-CBIOSCALLF), 2026-12-03
+REPACKED_SHA1 = "bffa507effba9b5a8c0aac1d7c39a00e7571cbf9"   # c0c0b31 + 6 patches, 2026-12-09
+LOGO_SHA1 = "41bb59ac438ee04b84fbba1d4d374f0c9be85085"       # the logo ROM, the same 6 patches
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
+LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")
+
+
+def logo_path(main_out: str) -> str:
+    """The repacked logo ROM, built next to the repacked main ROM."""
+    return os.path.join(os.path.dirname(os.path.abspath(main_out)), "cbios_logo_msx1-repacked.rom")
 
 
 def run(cmd, **kw):
@@ -85,8 +99,12 @@ def build(cbios: str, out: str, pristine: str | None = None) -> None:
         try:
             for patch in PATCHES:
                 run(["git", "-C", work, "apply", patch])
-            run(["make", "-s", "-C", work, ROM_REL])
+            run(["make", "-s", "-C", work, ROM_REL, LOGO_REL])
             built = os.path.join(work, ROM_REL)
+            lgot = sha1(os.path.join(work, LOGO_REL))
+            if lgot != LOGO_SHA1:
+                sys.exit(f"error: repacked logo ROM sha1 {lgot}\n"
+                         f"       expected           {LOGO_SHA1}")
             got = sha1(built)
             if got != REPACKED_SHA1:
                 sys.exit(f"error: repacked ROM sha1 {got}\n"
@@ -94,12 +112,13 @@ def build(cbios: str, out: str, pristine: str | None = None) -> None:
                          f"       (is the checkout on the pinned tag {PINNED_TAG}?)")
             os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
             shutil.copyfile(built, out)
+            shutil.copyfile(os.path.join(work, LOGO_REL), logo_path(out))
             # D-CBIOSSYM (2026-11-22): the repacked build's symbol table (pasmo writes it as derived/lst/*.lst) goes
             # next to the ROM, so the merge (tools/build_mainrom.py) and BASIC's C-BIOS addresses read the labels
             # instead of pinning bytes -- what makes tracking C-BIOS's latest commits cheap (D-CBIOS032).
             sym_src = os.path.join(work, "derived", "lst", os.path.basename(ROM_REL)[:-4] + ".lst")
             shutil.copyfile(sym_src, os.path.splitext(out)[0] + ".sym")
-            print(f"OK: repacked C-BIOS -> {out}  (sha1 {got})")
+            print(f"OK: repacked C-BIOS -> {out}  (sha1 {got}); logo -> {logo_path(out)}  (sha1 {lgot})")
             if pristine is not None:
                 # Also emit the pristine stock from the same tag (the diff target /
                 # BPS CRC source), so the whole main-ROM build is source-reproducible.

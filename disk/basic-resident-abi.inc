@@ -15,7 +15,7 @@ widen_int_to equ 03943H
 widen_fac_to equ 038F5H
 round_single_and_pack equ 03575H
 round_and_finalize equ 03525H
-pu_deref_body equ 02C7AH
+pu_deref_body equ 02C55H
 subrom_call equ 03C23H
 ARGA equ 0F806H   ; operand A / working result, FPNUM record (18)
 ZB_HOST equ 0FD09H   ; (2 B) ZB_HOST_SIG while zerobas BASIC hosts the disk ROM: slot 0's own SLTWRK

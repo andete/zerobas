@@ -2772,6 +2772,10 @@ FAC             equ     $F7F6   ; float accumulator = DAC: value bytes as tokeni
 ; Evidence: scratchpad/usrdac_probe.py.
 DAC             equ     FAC     ; published decimal accumulator (FAC lives there)
 VALTYP_PUB      equ     $F663   ; published value type: 2 int / 4 single / 8 double (1)
+; MS-BASIC's second math-pack operand, where a disk ROM hands one to the math entries
+; (basic/mathpub.asm). Our float scratch (MUL_PP, FP_OPMODE, WSRC ...) shares these bytes:
+; they are read on entry, before any of it runs.
+MSARG           equ     $F847   ; published ARG (8)
 ; The formatter's output lives in the published FBUFFR, one byte in: the VG-8020 keeps a
 ; 00 at FBUFFR+0 and the text from FBUFFR+1, so FOUTBUF = FBUFFR+1 puts a formatted
 ; float's digits exactly where the reference's are.

@@ -97,16 +97,19 @@
            ✅ **EOF WORKS (2026-12-09):** the Syntax error was not the peeks: at the end the NMS 1200's EOF CALLFs
            MAKINT ($2F99, slot 0) with HL = -1, which sat inside MID$. Main pins MAKINT (page 0: a CALLF maps only
            page 0). EOF after INPUT #, after INPUT$ and in a two-line file now match.
-           🔴 **LOF / LOC: STOPPED FOR A RULING (2026-12-09).** The NMS 1200's LOF / LOC call five MS-BASIC
-           locations (black box, [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)). Main now has three:
-           $521F CONINT, $6A6D (A = file -> HL = its block, A = its mode), $46FF (unsigned HL -> single), and
-           publishes the file number in DAC at H.LOF / H.LOC as MS-BASIC does. The other two it CALLs directly in
-           page 0, the math pack, which stays mapped while the disk ROM runs: $325C (DAC single x BC:DE single,
-           the double product in DAC, ARG = BC:DE as a double) for high word x 65536, then $3042 (FRCDBL) and
-           $269A (DADD: DAC += ARG). $325C / $3042 are in main's low region (0 B free on 2026-12-09); $269A is inside our BIOS.
-           Until they exist, LOF / LOC on the NMS 1200 run whatever sits there (the screen goes wrong after it).
-           Needs Joost: room in page 0 for three math entries (one in the BIOS), or LOF / LOC left a known
-           difference on this disk ROM.
+           ✅ **LOF / LOC WORK (2026-12-09).** The NMS 1200's LOF / LOC call five MS-BASIC locations (black box,
+           [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)): $521F CONINT, $6A6D (A = file -> HL =
+           its block, A = its mode), $46FF (unsigned HL -> single), and three it CALLs directly in page 0, the math
+           pack: $325C (DAC single x BC:DE single -> the double product, ARG = BC:DE as a double), $3042 (DAC+4..7
+           zeroed, VALTYP 8) and $269A (DADD: DAC += ARG). Their contracts are measured with
+           `scratchpad/mathpack_bb.py`; the bodies are basic/pubent-math.inc. Room (Joost, 2026-12-09: "okay, go",
+           then "yes" to the logo ROM): C-BIOS's boot banner moved to the logo ROM (cbios-repack/banner-in-logo.patch),
+           so BASIC starts 98 B lower; $269A is a `ret` stub in C-BIOS's INLIN (cbios-repack/dadd-slot.patch) that
+           main overlays with `jp ms_dadd`. LOF and LOC at the start and after INPUT$ match the reference
+           (203 203 / 203 611), and later float output is right.
+           🔴 **CVI on the NMS 1200:** `PRINT CVI("AB")` prints -2408 where the reference prints 16961 (ours on our
+           own disk ROM: 16961). The NMS 1200's disk ROM handles CVI; it calls an MS-BASIC location not pinned yet.
+           Next to measure.
            📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
            real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
            is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference

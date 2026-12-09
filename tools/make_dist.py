@@ -32,7 +32,7 @@ patched into a plausible-looking wrong ROM.
     python3 tools/make_dist.py                 # -> build/dist/ + build/zerobas-openmsx.zip
     python3 tools/make_dist.py --install       # ...and copy into openMSX's user share
     python3 tools/make_dist.py --install --user <folder>
-    python3 tools/make_dist.py --logo <rom>    # the C-BIOS logo ROM, when no openMSX
+    python3 tools/make_dist.py --logo <rom>    # another logo ROM than the repacked one
     python3 tools/make_dist.py --selftest
 """
 import argparse
@@ -245,7 +245,7 @@ def main(argv) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--install", action="store_true", help="also copy into openMSX")
     ap.add_argument("--user", default=None, help="openMSX user folder")
-    ap.add_argument("--logo", default=None, help="the C-BIOS logo ROM (default: openMSX's)")
+    ap.add_argument("--logo", default=None, help="the C-BIOS logo ROM (default: the repacked one, which holds the boot banner)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args(argv)
     if a.selftest:
