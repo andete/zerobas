@@ -18,5 +18,15 @@
       💰 PRICE: H.TIMI ($FD9F) is below the hookrow table (from $FDEF), so its own install code, plus chaining the
         cell's previous contents (another cartridge may have claimed it first) and a 1 B count. Roughly 35-40 B of
         ROM and 6 B of RAM; the ROM has ~80 B left, in 1-12 B holes, so it needs moves like D-FOREIGNCHAN's.
+      📐 **DESIGN (2026-12-09):** (1) disk: HOOK_LO := H_TIMI ($FD9F, index 105 at the top still fits a byte) so
+        H.TIMI is a plain `hookrow`; install_basic_hooks first copies the cell's 5 B to a save area (INIT runs once);
+        ms_timi (AF and HL kept, as event_poll needs) counts a byte down and calls mtoff at 0, then jumps into the
+        saved copy; DSKIO's end sets the count (120: the CF-3300's 2.0 s at its 60 Hz) where it calls mtoff now.
+        RAM, both canary-tested free on ZB_FOREIGN and the repack: the count at $F086, the copy at $F089..$F08D.
+        (2) zerobas main: play_install (basic/playsvc.asm) overwrites H.TIMI after the extension-ROM scan without
+        saving it, so the disk's claim would be lost and the motor never turned off. Main must copy the old cell
+        (5 B of main RAM) and htimi_service (basic/traps.asm, page 1, not the low region) call it: +3 B there, +11 B (estimated 2026-12-09)
+        in play_install. ⛔ (2) needs 5 B of main RAM: the zerobas channel tables (FCH_*) that D-IFACEVALID phase B
+        retires are the natural source, so this follows phase B, or a RAM hunt of its own.
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.
