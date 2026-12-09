@@ -4,6 +4,9 @@
         drives the MS chain.
       🧭 **JOOST 2026-12-09:** validate phase A against the foreign BASIC (not zerobas), then the disk ROM can be
         released to C-BIOS ahead of main's side. The release itself is Joost's.
+      🧭 **JOOST 2026-12-09: "I'd add a disk rom extension cartridge as a new output of cbios."** `make release`
+        produces the disk ROM as an extension cartridge beside the main-ROM patch pair (zerobas-main-eu.ips / .bps),
+        with an openMSX extension config for it; only the main ROM is shipped today.
       ❓ WHY: the foreignbasic rows compare screens. BSAVE agreed on all 39 rows while the reference's BSAVE fired
         H.NULO / H.GETP / H.NTFL and ours fired none ([`AE_pardtarget_ref.out`](../../scratchpad/AE_pardtarget_ref.out)),
         and a sentence saying the reference returned through H.PARD's own cell was written without a run and was
@@ -24,5 +27,6 @@
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the
            MSX-DOS boot, DSKIO and the BDOS. The release build boots MSX-DOS on a C-BIOS machine and passes the
-           BDOS acceptance there.
+           BDOS acceptance there: `make bdos-nobasic-acceptance` (the pinned CBIOS2_CUR_MSX1_EU_NOBASIC_DISK) on the
+           shipped cartridge, plus one run with the cartridge inserted as the extension a user would install.
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.
