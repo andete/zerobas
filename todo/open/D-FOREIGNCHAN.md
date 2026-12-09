@@ -141,7 +141,16 @@
           their disk groups DMK, DCV, DFX, DFY read again). Then PRINT # on H.FILO, INPUT # / LINE INPUT # / INPUT$
           on H.INDS with H.BAKU for the look-ahead, EOF / LOF / LOC on their hooks (basic/mschan-in.inc); a CR from
           a disk file takes the LF after it in main's reader, as MS-BASIC's does. LOC of an input file is now
-          H.LOC's random record, not LOF.
+          H.LOC's random record, not LOF. Then FIELD, LSET and RSET on their hooks as KILL calls its own (HL past
+          the token, out through NEWSTT); GET / PUT in H.DGET's frame (HL = PTRFIL = the block, the text twice over
+          the return address).
+          🔴 **GET / PUT TAKE THE WRONG VERB (found 2026-12-09, on zerobas):** the disk ROM tells GET from PUT by the
+          statement's token, found from SAVTXT as MS-BASIC leaves it: at the `:` before the statement, or at the
+          previous line's end byte (disk/kernel-basent.asm ms_stmt; mdg_xfer; mpd_div for BSAVE / BLOAD). Main's
+          SAVTXT points at the statement itself (basic/interp.asm exec_stmt, es_sep), so `PUT #1,1` then `PUT #1,2`
+          leaves WORLD in both records. FIELD works only because the byte ms_stmt skips is the blank before `#`.
+          The fix is main keeping SAVTXT as MS-BASIC does; its readers (RESUME's ERRRESUME_TXT, cont_record, the
+          INPUT break and ?Redo) then step past the `:` or the line header themselves.
           🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
           OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this

@@ -158,9 +158,6 @@ main basic/field.asm unused basicint_73e5
 main basic/field.asm unused basicint_run
 main basic/field.asm unused basicint_taprd
 main basic/field.asm unused basicint_tapst
-main basic/field.asm unused field_item
-main basic/field.asm unused lrset_finish
-main basic/field.asm unused lrset_store
 main basic/files.asm unused basicint_6cf3
 main basic/files.asm unused dev_cas
 main basic/files.asm unused dev_cmp
@@ -487,6 +484,7 @@ main basic/sysvars.inc unused LLIST_TOKEN
 main basic/sysvars.inc unused LOAD_TOKEN
 main basic/sysvars.inc unused LPRINT_TOKEN
 main basic/sysvars.inc unused LRSET_JUST
+main basic/sysvars.inc unused LSET_TOKEN
 main basic/sysvars.inc unused MATH_BREAK
 main basic/sysvars.inc unused MATH_J
 main basic/sysvars.inc unused MATH_N
@@ -556,6 +554,7 @@ main basic/sysvars.inc unused RND_STATE
 main basic/sysvars.inc unused RN_LINE
 main basic/sysvars.inc unused RN_PTR
 main basic/sysvars.inc unused RN_TGT
+main basic/sysvars.inc unused RSET_TOKEN
 main basic/sysvars.inc unused SAVE_TOKEN
 main basic/sysvars.inc unused SCAN_K
 main basic/sysvars.inc unused SETWRT
@@ -831,6 +830,7 @@ sub basic/sysvars.inc unused LOC_COL
 sub basic/sysvars.inc unused LOC_ROW
 sub basic/sysvars.inc unused LPTOUT
 sub basic/sysvars.inc unused LPTPOS
+sub basic/sysvars.inc unused LRSET_JUST
 sub basic/sysvars.inc unused MEMSIZ
 sub basic/sysvars.inc unused MIDS_DEST
 sub basic/sysvars.inc unused MLTCGP
@@ -902,7 +902,6 @@ sub basic/sysvars.inc unused SUBROM_IDX_LINEEDIT
 sub basic/sysvars.inc unused SUBROM_IDX_LOADSAVE
 sub basic/sysvars.inc unused SUBROM_IDX_LOADWALK
 sub basic/sysvars.inc unused SUBROM_IDX_LOG
-sub basic/sysvars.inc unused SUBROM_IDX_LRSETST
 sub basic/sysvars.inc unused SUBROM_IDX_PAINT
 sub basic/sysvars.inc unused SUBROM_IDX_PARSELN
 sub basic/sysvars.inc unused SUBROM_IDX_PLAY_PARSE

@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **464** in the MSX standard work area at or above `$F380`.
+* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **464** in the MSX standard work area at or above `$F380`.
 * **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -69,8 +69,6 @@ second one is the question a per-component map cannot answer.
 | `$EFCF` | 2 B | `disk` | `FLD_CUROFF` | DISK-ONLY: FIELD: the next field's first byte, in the channel's record at block+9 (2) |  |
 | `$EFD1` | 1 B | `basic` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
 | `$EFD1` | 1 B | `disk` | `LRSET_JUST` | DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1) |  |
-| `$EFD2` | 1 B | `basic` | `LRSET_W` | DISK-ONLY: LSET/RSET: destination field width (1) |  |
-| `$EFD3` | 2 B | `basic` | `LRSET_DEST` | DISK-ONLY: LSET/RSET: destination ADDRESS of the store (2). (2 B) |  |
 | `$EFD5` | 11 B | `basic` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
 | `$EFD5` | 11 B | `disk` | `COPY_SRC` | DISK-ONLY: the source's 11-byte 8.3 name field |  |
 | `$EFE0` | 2 B | `basic` | `COPY_CLUS` | DISK-ONLY: the source's first cluster (word) |  |

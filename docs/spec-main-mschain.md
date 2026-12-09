@@ -66,6 +66,8 @@ Each family is one slice: built, its rows on both machines, one gate.
 
 1. **Published entries** (above): FIELD, LSET / RSET, GET / PUT, MKS$ / MKD$ come back with them (their handlers
    are already on H.FIEL, H.LSET, H.RSET, H.DGET, H.MKS etc.; main's statements call those cells as KILL does).
+   ✅ FIELD, LSET, RSET built 2026-12-09 (basic/field.asm). GET / PUT build H.DGET's frame, but the handler takes
+   the verb from SAVTXT, which main does not yet keep as MS-BASIC does (todo/open/D-FOREIGNCHAN.md).
 2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
    GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
    ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk

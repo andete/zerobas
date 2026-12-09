@@ -18,7 +18,7 @@ The rule went back in.
 frnd_calc is the pure-arithmetic core: it maps a 1-based record number
 to (GP_SEC = file sector index, GP_WITHIN = byte offset within that sector) via
 byteoffset = (recno-1)*r, GP_SEC = byteoffset>>9, GP_WITHIN = byteoffset&511.
-Like test_field.py, this drives frnd_calc directly (no disk I/O -- the sector
+This drives frnd_calc directly (no disk I/O -- the sector
 move stays in the emulator probes); the reclen is seeded per-channel exactly as
 the random open (H.NULO mode 4) leaves it (GP_RECLEN).
 

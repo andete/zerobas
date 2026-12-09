@@ -3,8 +3,8 @@
 
 ; field.asm -- the main-ROM heads of the random-access record statements (FIELD,
 ; LSET, RSET, GET, PUT), and some code that shares this stretch of main page 1:
-;   * ex_field, field_item, ex_lset / ex_rset (lrset_common), and the GET / PUT heads
-;     ex_get / ex_put (gp_common); the record I/O itself runs in disk.rom;
+;   * ex_field, ex_lset / ex_rset, and the GET / PUT heads ex_get / ex_put (gp_common); each
+;     calls its MS-BASIC hook, and the disk ROM's handler does the work;
 ;   * stmt_table, the statement dispatch table: one handler word per statement token,
 ;     in token order, indexed by exec_stmt;
 ;   * for_alloc, and the code at the pinned addresses $72D4, $72E9 and $73AC
@@ -36,11 +36,9 @@
 ; to the VG-8020 crunch (FIELD $B1, LSET $B8, RSET $B9). No disassembly. See
 ; basic/PROVENANCE.md §random-access records.
 ;
-; The record I/O runs in disk.rom (disk/kernel.asm, hk_dget and fat_rand_get /
-; fat_rand_put); what is here is GET / PUT's head. The record length is `reclen`,
-; per channel -- 256 by default (oracle: a CF-3300 PUT of one record makes a
-; 256-byte file), or the OPEN..AS #n LEN=r value (parsed in files.asm, held in
-; FCH_RECLENS[ch]). r is any length in 1..256; a record split across two sectors is
+; The record I/O runs in the disk ROM (H.DGET's handler); what is here is GET / PUT's head. The record length
+; is per file -- 256 by default (oracle: a CF-3300 PUT of one record makes a 256-byte file), or OPEN's
+; `AS #n LEN=r`, which the disk ROM's H.NOFO parses. r is any length in 1..256; a record split across two sectors is
 ; read / written in two passes. Record N (1-based) occupies file bytes
 ; [(N-1)*reclen, N*reclen).
 ;
@@ -52,8 +50,8 @@
 ;   * assigning a fielded name with plain LET repoints its descriptor into the heap,
 ;     as the CF-3300 does (`A$="Z"` moves it to string space).
 ;   * field widths are 0..255: the CF-3300 accepts `FIELD#1,0 AS A$` and reports
-;     LEN(A$) = 0 (docs/spec-basic-fldwidth.md §1). The domain is enforced by
-;     eval_byte_checked at field_item (ERR 6 past int16, ERR 5 outside 0..255).
+;     LEN(A$) = 0 (docs/spec-basic-fldwidth.md §1). The domain is the disk ROM's
+;     (GETBYT: ERR 5 outside 0..255).
 ;   * FIELD overflow past the RECORD LENGTH raises ERR 50. The bound is
 ;     FCH_RECLENS[ch] and not a constant 256: the CF-3300 refuses a width of 200
 ;     FIELDed into a LEN=64 record (docs/spec-basic-fldwidth.md §6.5).
@@ -79,31 +77,13 @@
 ; ===========================================================================
 ; FIELD #f, w1 AS v1$, w2 AS v2$, ...
 ; ===========================================================================
-; HL = cursor at the FIELD token. The body is disk.rom's `hk_field`, which walks
-; the comma list assigning each variable a slice [running offset, width]; what is
-; here is the hand-off, the gate and the resume, plus the bundles the handler calls
-; back into.
-; The disk-presence gate comes before the parse, as for every other disk verb: the
-; diskless VG-8020 answers ERR 5 to `FIELD` and to `FIELD#1,2 AS A$` (measured), so
-; a malformed FIELD must not reach its own syntax error first on a machine with no
-; disk ROM. A gate-only hook would be a presence test and main redoing the work
-; after it would discard the answer a claiming ROM just gave, so the decision to
-; run crosses, not the parse.
-; The cursor crosses in FN_RESUME, not in HL, and every call-back reads it and
-; writes it back, so any `push hl`/`pop hl` guarding it stays LOCAL to a call-back:
-; a push that straddles a calbak would straddle a CALSLT.
-; Evidence: scratchpad/fieldram_run.out, scratchpad/flddesc_run.out.
+; The body is the disk ROM's H.FIEL handler, which finds the statement from SAVTXT and leaves through NEWSTT,
+; as KILL's does. Unclaimed, the cell's `ret` comes back here: Illegal function call, which the diskless
+; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
+; Evidence: scratchpad/fieldram_run.out.
 ex_field:
-                inc     hl                  ; past the FIELD token
-                ld      (FN_RESUME),hl      ; the handler's cursor
-                ld      hl,H_FIELD
-fld_gate_resume:                            ; shared with LSET/RSET
-                call    chan_gate_bare      ; unclaimed -> ERR 5, trappable.
-                                            ; BARE: this verb WRITES the channel's
-                                            ; record, which the full gate's restore
-                                            ; would undo
-                ld      hl,(FN_RESUME)      ; where the handler left it
-                jp      exec_stmt
+                call    H_FIELD
+                jp      gb_illegal
 
     IF BASICINT_PINS
 ; The code from here to the $73AC pin is laid out by tools/pin_plan.py with no pad.
@@ -111,44 +91,22 @@ fld_gate_resume:                            ; shared with LSET/RSET
     ENDIF
 
 ; Code in front of a pin is placed to fill the gap to the pinned address exactly.
-; --- lrset_finish: call-back 3 -- the destination, then store ----------------
-; The descriptor is re-fixed for any ARYTAB move the RHS caused, then lrset_store
-; dispatches the sub-ROM tenant. That dispatch stays main-side: a disk->sub CALSLT
-; is a nesting this tree never makes. A FIELDed variable's body is its record
-; slice, so one path serves FIELDed and plain targets.
-lrset_finish:
-                call    tgt_desc_fix        ; HL = the descriptor, corrected for any
-                                            ; ARYTAB move since (auto-DIM, string GC)
-                ld      a,(hl)              ; the target's CURRENT length IS the width
-                ld      (LRSET_W),a         ; -- it never changes
-                call    pu_deref_body       ; HL = the body (main LOW region)
-                ld      (LRSET_DEST),hl
-                ; falls through into lrset_store
-
-lrset_store:
-                call    sc_inl0             ; no args, no result, cannot fail
-                db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_LRSETST)
-                ret
 
 ; ===========================================================================
 ; GET [#]f [, recno]   /   PUT [#]f [, recno]
 ; ===========================================================================
-; The record I/O, `, recno` parse included, runs in disk.rom (disk/kernel.asm
-; hk_dget), the reference's split as measured on the CF-3300: its main ROM raises
+; The record I/O, `, recno` parse included, runs in the disk ROM's H.DGET handler, the reference's split as measured on the CF-3300: its main ROM raises
 ; "File not OPEN" with no hook entered, then enters $FE80 (H.DGET) with the record
 ; number not yet evaluated -- record 0 (5), 300 and -1 (55) all enter the hook
 ; first, so the disk side raises them. So main keeps what comes before that cell
 ; (the PUT SPRITE split, `#n`, the channel number's 5 / 59 / 52 and the mode class's
 ; 59 / 58 / 61) and crosses. `GET #1,0` on a CLOSED channel is therefore 59, the
 ; reference's order (its check is main's and comes first).
-; chan_gate_bare, not the full gate (the FIELD / LSET rule, files.asm): hk_dget does
-; its own channel bookkeeping, and the full gate would save the record before the
-; crossing and restore the stale copy after it, undoing every GET.
 ; The diskless answer is structural: no hook is reached without an OPEN disk channel
 ; of mode 4, which a machine without disk.rom cannot create, so the VG-8020-shaped
 ; 59 comes from fch_mode_class, before the cell.
-;   crossing: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`
-;   crossing: A = 0 GET / 1 PUT, C = the channel, FN_RESUME = the cursor past `#n`
+;   H.DGET, as BASIC calls it: HL = PTRFIL = the block, the text at `,r` pushed twice over the address it
+;   comes back to, with HL past the record number. It tells GET from PUT by the statement's token (SAVTXT).
 ex_put:
     IF G7_RESIDENT
                 ; `PUT SPRITE ...` is a graphics statement, not a record write: PUT
@@ -160,7 +118,6 @@ ex_put:
                 jr      z,pus_is_sprite
                 pop     hl
     ENDIF
-                ld      a,1                 ; mode = PUT (write)
                 jr      gp_common
     IF G7_RESIDENT
 pus_is_sprite:
@@ -168,9 +125,7 @@ pus_is_sprite:
                 jp      ex_put_sprite       ; HL is ON the SPRITE token
     ENDIF
 ex_get:
-                xor     a                   ; mode = GET (read)
 gp_common:
-                push    af                  ; the mode, for the crossing
                 rst    $10                ; past the GET/PUT token
                 cp      '#'
                 jr      nz,gp_nochan
@@ -186,15 +141,18 @@ gp_nochan:
                 jr      nc,gp_dev           ; LPT:/CRT: -> ERR 58 sequential i/o only
                 cp      4
                 jr      nz,gp_bfm           ; a disk channel must be RANDOM -> ERR 61
-                ld      (FN_RESUME),hl      ; the cursor past `#n`, for the handler
-                ld      c,e                 ; C = the channel
-                pop     af                  ; A = 0 GET / 1 PUT
-                ld      hl,H_DGET
-                call    chan_gate_bare      ; disk.rom's hk_dget: `,r`, the record
-                                            ; (a mode-4 channel exists only
-                                            ; where disk.rom opened it)
-                ei                          ; a CALLF returns with interrupts OFF
-                ld      hl,(FN_RESUME)      ; where the handler left the cursor
+                push    hl                  ; the text at `,r` or the statement's end
+                ld      a,e
+                call    ms_blk              ; HL = the file's block
+                ld      (PTRFIL),hl
+                pop     de
+                ld      bc,gp_back
+                push    bc                  ; H.DGET comes back here, HL past the record number
+                push    de                  ; the text, which it reads
+                push    de
+                call    H_DGET
+gp_back:
+                ei                          ; a CALLF returns DI
                 jp      exec_stmt
 gp_dev:
                 ld      a,58                ; sequential i/o only (LPT:/CRT:)
@@ -392,61 +350,8 @@ basicint_tapst:
                 jp      c,dpl_dio           ; motor off, ERR 19
                 ret
     ENDIF
-; --- field_item: call-back 2 -- ONE `w AS v$`, parsed, bounds-checked, stored --
-; in:  FN_RESUME = the cursor at a field item.
-; out: DE = width, BC = the name key, (TGT_ADDR) = the element or 0, HL = the cursor
-;      past the variable. The rest of the item (the [w][ptr] descriptor, the ERR 50
-;      bound against the record length, the comma loop) is disk.rom's hk_field.
-; One bundle per item rather than one per helper: eval_byte_checked, the `AS`,
-; is_letter, var_str_type and tgt_parse_req are one logical act, and bundling keeps a
-; four-field FIELD at five crossings rather than thirty.
-; May RAISE (ERR 2 / 5 / 6 / 11 / 13).
-field_item:
-                ld      hl,(FN_RESUME)
-                ; The width is a byte argument with the ordinary two-stage rule
-                ; (eval_byte_checked, docs/spec-basic-evalchk.md; docs/spec-basic-fldwidth.md):
-                ; string -> ERR 13;
-                ; a deferred `1/0` -> ERR 11 via fp_runtime_error's fperr_to_err;
-                ; ERR 6 past int16 (70000), ERR 5 outside 0..255 -- and 0 is INSIDE
-                ; (measured on the CF-3300). The type check precedes the coercion
-                ; because on a TMISMATCH state type_mismatch_set has hard-zeroed DE
-                ; and left FAC untouched. Returns D=0, E=width and PRESERVES HL.
-                call    eval_byte_checked   ; DE = field width; HL past any trailing
-                                            ; spaces (ev_logic returns after an ev_sp)
-                push    de                  ; save width across the "AS" + name parse
-                ld      a,(hl)
-                and     $DF                 ; x & $DF = 'A' iff x is 'A' or 'a': exact
-                cp      'A'                 ; for an equality test, no upcase needed
-                jp      nz,exf_syn
-                inc     hl
-                ld      a,(hl)
-                and     $DF                 ; 'S' or 's'
-                cp      'S'
-                jp      nz,exf_syn
-                rst    $10     
-                call    is_letter           ; a string variable name?
-                jp      nc,exf_syn
-                call    var_str_type        ; A=1 + CF if a string, A=0 + NC if not
-                jp      nc,type_mismatch_error
-                                            ; a NUMERIC TARGET is ERR 13, not ERR 2
-                                            ; (measured: `FIELD#1,10 AS A` is `Type
-                                            ; mismatch` on the CF-3300; spec §4.3).
-                                            ; Only this one of ex_field's exf_syn arms
-                                            ; moves: `FIELD#1,10 A$` and `FIELD#1,10
-                                            ; AS 5` stay Syntax error (spec §3.2).
-                call    tgt_parse_req       ; BC = the name key, (TGT_ADDR) = the
-                                            ; element (D-FLDARY) or 0; HL past the
-                                            ; name + `$` + any `(subs)`. A failed
-                                            ; array resolve raises from in there
-                pop     de                  ; DE = width (E = width, D = 0 for w<=255)
-                ret                         ; DE = width, BC = key, HL = the cursor
-
-; An ALIAS, not a second copy: byte-identical to elas_err and position-independent
-; (tools/dupspan_indep.py). The name and every call site survive.
-exf_syn         equ     elas_err
-; FIELD's channel handling (`#`, the channel, its mode class) is disk.rom's
-; hk_field: a device channel is ERR 5 there (GET / PUT say 58 on the same LPT:), a
-; disk channel not RANDOM is 61.
+; FIELD's channel handling (`#`, the channel, its mode class) is the disk ROM's H.FIEL handler: a disk
+; channel not RANDOM is 61.
 ; derive_directf: its contract is the header in basic/program.asm.
 derive_directf:
                 ld      a,(CURLINE+1)
@@ -464,30 +369,17 @@ dd_mode:
 ; ===========================================================================
 ; LSET / RSET v$ = s$
 ; ===========================================================================
-; The same disk-presence gate as FIELD, one site for both verbs; each consults its
-; OWN hook cell (H_LSET / H_RSET), so un-claiming one breaks only that verb.
-; Measured diskless: the VG-8020 answers ERR 5 to `LSET A$="X"` and `RSET A$="X"`.
+; Each verb calls its own hook cell with HL past the token; the handler leaves through NEWSTT. Unclaimed:
+; Illegal function call. Measured diskless: the VG-8020 answers ERR 5 to `LSET A$="X"` and `RSET A$="X"`.
 ex_lset:
-                ld      de,H_LSET           ; (left / right is the TOKEN's bit 0,
-                jr      lrset_common        ; read by disk.rom's hk_lrset)
-    IF (LSET_TOKEN & 1) != 0 || RSET_TOKEN != LSET_TOKEN + 1
-                db      LRSET_JUST_BIT0_RULE_NEEDS_LSET_EVEN_AND_RSET_LSET_PLUS_1
-    ENDIF
+                inc     hl                  ; past the token: the handler's text
+                call    H_LSET
+                jp      gb_illegal
 ex_rset:
-                ld      de,H_RSET
-lrset_common:
-                ; The body is disk.rom's `hk_lrset`, which parses the target and the
-                ; RHS itself and calls back into lrset_finish; what is here is the
-                ; hand-off, the gate and the resume.
-                ; The cursor crosses in FN_RESUME, not in HL: the handler reads it
-                ; there and leaves the resume cursor there. No `push hl` guards it
-                ; across a call-back, since a push that straddles a calbak straddles
-                ; a CALSLT.
-                inc     hl                  ; past the LSET/RSET token
-                ld      (FN_RESUME),hl      ; the handler's cursor
-                ex      de,hl               ; HL = this verb's own hook cell
+                inc     hl
+                call    H_RSET
+                jp      gb_illegal
     IF BASICINT_PINS
-                jr      lrc_go              ; over the pin below
 ; Pin $73AC: the reference's RUN-without-argument, which tape games (Loopy
 ; Laundry, Punch & Judy) jump to after loading a BASIC program and setting VARTAB
 ; ($F6C2) to its end themselves. Black-box on the VG-8020: variables cleared, DATA
@@ -497,14 +389,14 @@ lrset_common:
 ; is taken FROM the game's VARTAB, then RUN starts at the top level (run_prog_top
 ; resets SP, dropping BLOAD,R's frames). The program is RELINKED first, like every
 ; load (cload.asm load_commit_prog): the VG-8020 runs a program whose first line
-; link was garbled. The `jr` above bridges the pin.
+; link was garbled.
 ; Evidence: scratchpad/basicint_pins.out, scratchpad/basicint_probe.out.
 
 ; zb_ptrget -- PTRGET ($5EA4) for code outside BASIC: HL = a variable's name (an array element with its
 ; subscripts); out: DE = the address of its value (a string's [len][address] descriptor), VALTYP ($F663) its
 ; type (2, 3, 4, 8), HL past the reference. A variable not yet set is made, as BASIC's own assignment makes it.
 ; Not a name: Syntax error. A disk ROM's FIELD and LSET / RSET write a descriptor through DE.
-; Placed in the pad in front of the $73AC pin, behind lrset_common's `jr` over it.
+; Placed in the pad in front of the $73AC pin, behind ex_rset's `jp`.
 zb_ptrget:
                 call    rl_vst              ; A = 1 a string, 0 a number; Syntax error unless a letter
                 push    af
@@ -550,10 +442,7 @@ basicint_run:
                 ld      (PRGEND),hl         ; the $0000 end marker the game's VARTAB implies
                 call    relink              ; the game's own loader set the links
                 jp      run_prog_top
-lrc_go:
     ENDIF
-                jp      fld_gate_resume     ; chan_gate_bare, then resume at
-                                            ; FN_RESUME -- FIELD's tail
 ; dir_line / run_kw: data, never executed (the `jp` above). dir_line's link is
 ; self-relative, so it holds anywhere, and derive_directf's `cp dir_line >> 8` asks
 ; only that it is in ROM (header: basic/program.asm).

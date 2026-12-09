@@ -62,42 +62,11 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; cg_unclaimed -- a disk verb with no disk ROM to claim its hook: Illegal function call, as a diskless MSX
-; answers (chan_gate_bare's unclaimed exit).
-cg_unclaimed:
-                jp      gb_illegal          ; Illegal function call, trappable
-                                            ; (ld a,5 / jp raise_error: interp.asm's
-                                            ; tail)
-
 ; --- fopen_cross: the `$FE5D` open-hook crossing ------------------------------
-; in   A = the FOPEN_SEL selector.
-; out  A = DISKOP_STATUS, Z iff it is 0 (CF clear).
-; Crosses H_FOPEN through chan_gate, which stores the selector as the last thing
-; before the crossing (FOPEN_SEL aliases DISKOP_OP, so nothing may marshal through
-; DISKOP_OP between the store and the cross). chan_gate keeps its own return point
-; (cg_back) and inspects no caller frame, so the extra call level changes nothing.
-; Evidence: scratchpad/errkeep2_probe.py.
+; LOAD / SAVE / MERGE / BSAVE / BLOAD of a disk file: Illegal function call until those statements open
+; their file on H.NULO.
 fopen_cross:
                 jp      gb_illegal          ; the disk ROM answers $FE5D in MS-BASIC's convention, not driven here yet
-
-; chan_gate_bare -- the same crossing as chan_gate, without storing A as FOPEN_SEL
-; and without decoding the status: A / BC pass to the hook untouched (GET / PUT's op
-; and channel) and it returns what the hook returned. Unclaimed, it raises ERR 5
-; like the full gate.
-; A verb added here must do no sector I/O unless its handler makes its own channel
-; live first: GET / PUT do sector I/O through this gate and disk.rom's hk_dget calls
-; back `fch_select` on the GET's own channel. When in doubt, take the full gate.
-chan_gate_bare:
-                ld      de,cgb_back
-                push    de
-                or      a                   ; CF = 0; unclaimed the cell is a
-                                            ; bare `ret` and lands below at once
-                ; the hook cells chan_gate_bare's callers load: FIELD (LSET / RSET), GET / PUT
-                ; z80flow: targets H_FIELD H_LSET H_RSET H_DGET
-                jp      (hl)
-cgb_back:
-                ret     c                   ; claimed -> back to the caller
-                jr      cg_unclaimed        ; ERR 5, same face as the full gate
 
 ; --- ex_copy: COPY "src" TO "dst" ---------------------------------------------
 ; Calls the hook the way MS-BASIC does: HL = the text past the token, A = its first

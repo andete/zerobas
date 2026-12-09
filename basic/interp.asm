@@ -1577,6 +1577,6 @@ gba_byte:
 ; It is a label, not a decision: anything sited on `ex_donothing` serves every one of
 ; `gb_illegal`'s callers too; a SET/IPL/CMD-specific behaviour needs its own body.
 ; ev_f_attr: the function face of the same alias, for `ATTR$` (reached from `ev_f`).
-gb_illegal:                                 ; shared tail: files.asm's
-                ld      a,5                 ; cg_unclaimed and str-engine's MID$ bound
+gb_illegal:                                 ; shared tail: the disk verbs'
+                ld      a,5                 ; unclaimed hooks and str-engine's MID$ bound
                 jp      raise_error         ; ERR 5 illegal function call  -- jump here

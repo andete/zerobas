@@ -700,12 +700,6 @@ FLD_CUROFF      equ     $EFCF   ; DISK-ONLY: FIELD: the next field's first byte,
                                 ; An ADDRESS, which FIELD writes into each variable's
                                 ; descriptor. FIELD bounds the list by FLD_END.
 LRSET_JUST      equ     $EFD1   ; DISK-ONLY: LSET/RSET: the verb's token, bit 0 = right-justify (1)
-LRSET_W         equ     $EFD2   ; DISK-ONLY: LSET/RSET: destination field width (1)
-LRSET_DEST      equ     $EFD3   ; DISK-ONLY: LSET/RSET: destination ADDRESS of the store (2). (2 B)
-                                ; An address, not a record offset: a non-FIELDed LSET
-                                ; writes into the target variable's own heap body,
-                                ; which no offset into a record buffer names. Both
-                                ; callers compute it; sub/lrsetst.asm just loads it.
 RUNFLAG         equ     $FCBE   ; 1 = ,R handoff requested (set while parsing) (1) -- the published RUNBNF
 CLPTR           equ     $F6ED   ; CLOAD/LOAD: store cursor into the program area (2)
 CLINK           equ     $F6EF   ; CLOAD/LOAD: saved link word of the current line
@@ -3235,13 +3229,8 @@ SUBROM_IDX_LINEEDIT  equ 15     ; lineedit_tenant (sub/lineedit.asm): the number
                                 ; `store_line`/`relink`.
 SUBROM_IDX_READVAL   equ 10     ; readdata_tenant (sub/readdata.asm): the READ/DATA value engine. page-0
                                 ; index 10 (the page-1 table's own index 10 is FORMAT; the two spaces are
-                                ; separate). Result rides back in RDV_ST/RDV_VAL. Page-0 indexes 11 and 12
-                                ; are retired and unused.
-SUBROM_IDX_LRSETST   equ 13     ; lrset_store_tenant (sub/lrsetst.asm): the LSET/RSET record-field STORE
-                                ; (space-fill the field, then copy min(srclen,width) bytes left- or
-                                ; right-aligned). page-0 index 13 -- IX = SUBROM_ENTRY_BASE_P0 +
-                                ; 3*SUBROM_IDX_LRSETST. Nothing marshals: every input is already a RAM
-                                ; cell (LRSET_DEST/W/JUST, STRPTR) and there is no return value.
+                                ; separate). Result rides back in RDV_ST/RDV_VAL. Page-0 indexes 11, 12 and
+                                ; 13 are retired and unused.
 SUBROM_IDX_DEFFN     equ 14     ; deffn_tenant (sub/deffn.asm): DEF FN's parse -- name resolve, the two
                                 ; lists walked together, the shadow slots and their ceiling. Page 0 because it
                                 ; calls no eval: every step is a token walk over page-3 RAM.

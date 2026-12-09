@@ -36,7 +36,7 @@ crt_cp equ 0346AH
 ; --- page-0 call-back (p0cb) targets: zerobas-sub's p0cb / p1cb reach these through CLPRIM, never by absolute address ---
 p0_chrgtr equ 00168H   ; main's chrgtr
 p0_outdo equ 0017AH   ; main's outdo
-p0_bp_ret equ 06A17H   ; main's bp_ret
+p0_bp_ret equ 06A0BH   ; main's bp_ret
 p0_skip_spaces equ 04253H   ; main's skip_spaces
 p0_exec_stmt equ 04150H   ; main's exec_stmt
 p0_gb_illegal equ 044CEH   ; main's gb_illegal
@@ -50,16 +50,16 @@ p0_pdf_badname equ 02BE7H   ; main's pdf_badname
 p0_oo_fail_bfn equ 06944H   ; main's oo_fail_bfn
 p0_dpl_dio equ 06842H   ; main's dpl_dio
 p0_dpl_direct equ 0683DH   ; main's dpl_direct
-p0_df_notfound equ 0698AH   ; main's df_notfound
+p0_df_notfound equ 0697EH   ; main's df_notfound
 p0_loc_missing equ 061D8H   ; main's loc_missing
 p0_clr_wipe equ 05394H   ; main's clr_wipe
 p0_end_line_end equ 07030H   ; main's end_line_end
-p0_disk_error equ 06970H   ; main's disk_error
+p0_disk_error equ 06964H   ; main's disk_error
 p0_load_error equ 066E3H   ; main's load_error
 p0_dev_lpt equ 06D0FH   ; main's dev_lpt
 p0_dev_crt equ 06D14H   ; main's dev_crt
 p0_dev_grp equ 06D19H   ; main's dev_grp
-p0_dev_cas equ 06A23H   ; main's dev_cas
+p0_dev_cas equ 06A17H   ; main's dev_cas
 p0_fname_expr equ 06D25H   ; main's fname_expr
 p0_dev_cmp equ 06CF6H   ; main's dev_cmp
 p0_nodisk_dev equ 02C3AH   ; main's nodisk_dev
@@ -77,7 +77,7 @@ p0_fch_modes_ptr equ 06879H   ; main's fch_modes_ptr
 p0_fch_ctx_addr equ 06ED7H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F63H   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FA4H   ; main's fch_close_all
-p0_fopen_cross equ 0694CH   ; main's fopen_cross
+p0_fopen_cross equ 06949H   ; main's fopen_cross
 p0_fatprim_op equ 0632AH   ; main's fatprim_op
 p0_cas_capture_cut equ 03F26H   ; main's cas_capture_cut
 p0_cas_open_match equ 0675FH   ; main's cas_open_match

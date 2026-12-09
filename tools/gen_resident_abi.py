@@ -313,8 +313,6 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     "eval",                     # FIELD's channel expression: DE
     "fch_check",                # 5 / 59 / 52
     "fch_mode_class",           # A = the mode, 59 if not open, CF = disk
-    "field_item",               # one `w AS v$`, PARSED: DE = w, BC = key, HL
-                                # (hk_field stores it)
     "tgt_store_desc",           # the variable := RVDESC (BC = key, TGT_ADDR)
     # hk_lrset parses LSET / RSET itself and calls back one helper at a time:
     "req_letter",               # the target must be a name (ERR 2)
@@ -326,7 +324,6 @@ REQUIRED_DISK_CALLBACK: list[str] = [
     "str_eval",                 # STRPTR = the RHS descriptor; CF = string
     "type_mismatch_error",      # ERR 13, raised from a call-back
     "stmt_error",               # ERR 2, likewise
-    "lrset_finish",             # destination, then the sub-ROM store
     # KILL refuses a file that is OPEN (64), which needs every open channel's
     # directory position: the live channel's in the engine globals, a saved one
     # in its context block, whose address only main can compute (the sub-ROM

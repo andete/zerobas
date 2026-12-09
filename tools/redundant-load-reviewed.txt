@@ -35,7 +35,6 @@ pu_fmtc          POINTER  returns HL = the PRINT USING format's body + C (sub/pr
 pu_fmte          POINTER  returns HL = the PRINT USING format's body + E (pu_fmtc's second entry); the load reads the format char (2026-11-03, sub D-REREAD)
 she_src          POINTER  returns HL = the source descriptor's address from the S16 stack block (sub/strheap.asm); the load reads its length (2026-10-16)
 she_dest         POINTER  returns HL = the destination descriptor's address from the S16 stack block; the load reads its length (2026-10-16)
-tgt_desc_fix     POINTER  returns HL = offset + ARYTAB (the D-ARYLV §13a fixup)
 df_entptr        POINTER  returns HL = FSECTOR_BUF + entry offset
 
 inc_eval         CLOBBER  returns the value in DE; A is scratch, HL the advanced

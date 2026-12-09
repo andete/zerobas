@@ -15,7 +15,7 @@
 ; at $4010 in page 1). Each tenant is its own source file, included in the page
 ; it runs in:
 ;   page 0: tkfloat, basic/tokenise.inc, detok, arrays, strheap, printusing,
-;           graphics, readdata, lrsetst, deffn, keystr, filestmt, plus the
+;           graphics, readdata, deffn, keystr, filestmt, plus the
 ;           sub-local keyword table the detokeniser reads;
 ;   page 1: the math functions (mathwrap and the fp_* files), deftype, lofu32,
 ;           errtrap, fatprim, playparse, lineedit, casmatch, title, fcbname,
@@ -187,11 +187,9 @@ sub_p0_table:
                 nop                             ;   descriptor points at its record, so a
                                                 ;   read is an ordinary variable read).
                                                 ;   The row keeps its 3 B so 13.. stay put.
-                jp      lrset_store_tenant      ; index 13 (SUBROM_IDX_LRSETST): the
-                                                ;   LSET/RSET record-field STORE
-                                                ;   (sub/lrsetst.asm). No args, no result:
-                                                ;   every input is already a RAM cell
-                                                ;   (LRSET_DEST/W/JUST, STRPTR).
+                ret                             ; index 13: retired (was the LSET/RSET
+                nop                             ;   record-field store; the disk ROM's
+                nop                             ;   H.LSET handler does it now).
                                                 ;   The table spans $0040..$0069 here, past
                                                 ;   the $0038 vector.
 
@@ -318,11 +316,6 @@ tokenise_ei:
 ; Its body is the shared basic/readdata-body.inc, and it brings page 0 its own
 ; tok_skip copy (basic/tokskip-body.inc).
                 include "readdata.asm"
-; --- LSET/RSET record-field STORE (index 13; docs/spec-basic-fldary.md §6.4) ---
-; The resident side has already resolved the destination (always the target's own
-; body; for a FIELDed variable that is its slice of the record), so this side only
-; space-fills it and copies the value in. pu_deref_body is inlined here.
-                include "lrsetst.asm"
                 include "deffn.asm"
 ; --- KEY n,"str" / KEY LIST / function-key defaults ----------------------------------
                 include "keystr.asm"

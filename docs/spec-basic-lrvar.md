@@ -6,6 +6,11 @@
 > (`scratchpad/fieldram_run.out`, `scratchpad/flddesc_run.out`), so LSET / RSET use one
 > in-place path for fielded and non-fielded targets. The behaviour rules measured here
 > still hold; the mechanism below is history.
+>
+> 🏗️ **2026-12-09:** LSET / RSET are now the disk ROM's H.LSET / H.RSET handlers (disk/kernel-console.asm
+> ms_lset), which a foreign BASIC uses too; main's store (`lrset_store`, `sub/lrsetst.asm`) and its host test
+> `tests/test_field.py` are gone. The rows of `probes/disk/foreignbasic_acceptance.py` (`field`) and this page's
+> probe cover the behaviour.
 
 *Slice D-LRVAR, 2026-08-08, on `main`, based on `76685e9` (D-FLDARY).*
 
