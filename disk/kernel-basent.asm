@@ -129,6 +129,16 @@ new_taken:
                 pop     hl
                 ld      (FWR_DIRSEC), hl
                 ret
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir                        ; +0: the source pattern
+                ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                ld      (BDOS_DTA), hl
+                ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
 ; AUTOEXEC.BAS runs without a date question. It falls into basent_body, the boot-loader restart,
@@ -213,51 +223,19 @@ bt_boot:
                 ld      hl, ($4002)         ; the main ROM's cartridge INIT
                 jp      (hl)
 basent_tramp_end:
-; --- hk_format: CALL FORMAT's geometry menu, running in the disk ROM (disk/docs/disk-code-home.md §2) ---
-; Behind H_FORM ($FFAC): H.FORM in the MSX2 TH hook table, and one of the 35 cells the CF-3300's disk ROM
-; claims (docs/archive/spec-basic-nodisk.md §5.2). Main's do_format keeps only its DISKSLOT_OK gate and the
-; chan_gate_bare crossing; the "1=360k 2=720k? " prompt and the re-prompt loop are here.
-;   * The PROMPT goes through CHPUT (hke_pr's loop, BIOS page 0) because its
-;     text is in THIS ROM: a call-back to main's print_string would run with
-;     this ROM switched out and read main page 1 at the text's address.
-;   * The LINE is read by main's read_line through `calbak` (an inter-slot
-;     call, MSX2 TH): the wait in CHGET happens with MAIN in page 1, so PLAY
-;     and the traps tick (a page-1 tenant must never wait).
-;   in   nothing (FOPEN_SEL is not consulted; the gate stored nothing)
-;   out  FMT_RESULT  = 0 ok / 1 failed (DSKFMT's)
-;        CF = 1 (claimed), which is what chan_gate_bare tests
-hk_format:
-                ; CALL FORMAT is the CF-3300's: the dialogue and DSKFMT, as MSX-DOS's `format` ($4025).
-                ld      hl,fmt_bkey         ; keys: one each, waited for in MAIN
-                call    fmt_basic
-                sbc     a,a
-                and     1                   ; 0 done / 1 failed: main's do_format reads it
-                ld      (FMT_RESULT),a      ; a failure is main's load error
-                scf
-                ret                         ; claimed
-; stmt_hdl -- the ROM header's STATEMENT handler ($4004): another BASIC's CALL (the
-; CF-3300's own; zerobas-BASIC reaches hk_format through H_FORM). PROCNM = the name,
+; stmt_hdl -- the ROM header's STATEMENT handler ($4004): a BASIC's CALL, the CF-3300's way. PROCNM = the name,
 ; 0-terminated, HL = the text after it; out CF = 0 done (HL kept), CF = 1 not ours.
 ; FORMAT here; any other name goes to sys_stmt (CALL SYSTEM).
 stmt_hdl:
                 push    hl
-                ld      hl,PROCNM
                 ld      de,fmt_word
-                ld      b,7
-sh_lp:
-                ld      a,(de)
-                cp      (hl)
-                jr      nz,sh_no
-                inc     hl
-                inc     de
-                djnz    sh_lp
+                call    nm_cmp
+                jp      nz,sys_stmt         ; (which answers CF = 1 for any other name)
                 ld      hl,innoe_body       ; keys through our own CHGET body
                 call    fmt_basic
                 pop     hl
                 or      a                   ; done, even if the format failed
                 ret
-sh_no:
-                jp      sys_stmt            ; (which answers CF = 1 for any other name)
 ; fmt_basic -- the dialogue from BASIC (HL = the key routine): the work area is the
 ; free RAM from the arrays' end (STREND) to the STACK, less 256 B for the dialogue's
 ; own calls. Not FRETOP: the stack lies between the arrays and the strings, so
@@ -277,7 +255,7 @@ fbs_room:
                 pop     hl
                 jp      fmt_dlg
 
-; --- hk_system: CALL SYSTEM / _SYSTEM -- back to MSX-DOS (oracle: CF-3300) ---
+; --- CALL SYSTEM / _SYSTEM (sys_stmt) -- back to MSX-DOS (oracle: CF-3300) ---
 ; Measured on the CF-3300 as a black box:
 ;   * booted from a data disk: Illegal function call (5);
 ;   * booted into MSX-DOS, then BASIC: back at A> -- a WARM return (no banner, no
@@ -285,6 +263,7 @@ fbs_room:
 ;     CLOSED first, MSXDOS.SYS and COMMAND.COM read from the disk again (with
 ;     MSXDOS.SYS deleted the disk's own boot code says Boot error; without
 ;     COMMAND.COM, MSXDOS.SYS asks for the DOS disk);
+;   (this ROM does not close them yet: the files are BASIC's blocks now, see FILTAB)
 ;   * a disk in the drive that does not boot: Syntax error; `SYSTEM("DIR")` or any
 ;     tail: Syntax error; a program line behaves as a typed one.
 ; So this runs INIT's own hand-off (init.asm boot_disk_go: steps 4-7) from BASIC,
@@ -296,21 +275,9 @@ fbs_room:
 ; clear of everything the boot loads, so it stays.
 ; "Booted into MSX-DOS" is the work-area cell $F346, as on the CF-3300: set_ramad
 ; clears it, MSXDOS.SYS's $50A9 call sets it to 255, and a program may POKE it.
-;   in   STRSCR+1 = main's cursor at the CALL name (basic/format.asm exc_name)
+;   in   HL = the text after the name (sys_stmt, from stmt_hdl)
 ;   out  never returns: MSX-DOS, or an error raised in main (DISKOP_ERR, disk_error)
 ; Evidence: scratchpad/callsystem_gate_noseed.out, scratchpad/callsystem_run.out.
-hk_system:
-                ld      hl,(STRSCR+1)
-                ld      de,hsy_name
-                ld      b,6
-hsy_lp:
-                ld      a,(de)
-                xor     (hl)
-                and     $DF                 ; the same letter, either case
-                jr      nz,hsy_syn          ; another name: Syntax error, as before
-                inc     hl
-                inc     de
-                djnz    hsy_lp
 hsy_end:
                 ld      a,(hl)              ; the name must END the statement
                 inc     hl
@@ -329,12 +296,7 @@ hsy_ok:
                 or      a
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call
                 jr      z,hsy_err
-                call    zb_host_cmp         ; another BASIC has no disk file open: OPEN is still
-                jr      nz,hsy_closed       ; zerobas-only
-                ld      ix,fch_close_all
-                call    calbak              ; close every file, as the CF-3300 does
-hsy_closed:
-                di                          ; calbak returns EI; the DOS boot below runs masked
+                di                          ; the DOS boot below runs masked
                 ; The function-key row goes before the disk is tried: at A> the
                 ; CF-3300 has CRTCNT 24 / CNSDFG 0, and after a refused disk BASIC is back without it.
                 ; The 5 above keeps it, as there. Documented work-area cells; the
@@ -469,13 +431,11 @@ ms_nofo:
                 inc     hl
                 ld      a,(hl)
                 cp      $92
-                ld      a,2                 ; Syntax error
-                jp      nz,hk_err_exit
+                jp      nz,hkd_syn          ; Syntax error
                 inc     hl
                 call    skip_sp
                 cp      $EF                 ; `=`
-                ld      a,2
-                jp      nz,hk_err_exit
+                jp      nz,hkd_syn
                 inc     hl
                 ld      ix,$542F            ; FRMQNT: DE = the value
                 call    CALBAS
@@ -510,6 +470,51 @@ mst_tok:
                 inc     hl
                 ret
 
+; bld_go -- BLOAD (disk/kernel-binio.asm): the header, then the bytes into RAM or VRAM; the text pushed.
+bld_go:
+                ld      a,1
+                call    bin_open            ; the first byte, the marker, read ahead
+                call    bld_mark
+                call    bget_w              ; the start
+                push    de
+                call    bget_w
+                ld      (SAVEND),de
+                call    bget_w
+                ld      (SAVENT),de
+                pop     hl
+bld_lp:
+                push    hl
+                call    bget
+                pop     hl
+                jp      c,bin_end           ; the file ends early
+                ld      b,a
+                ld      a,(BSV_FL)
+                and     2
+                ld      a,b
+                jr      z,bld_ram
+                call    $004D               ; WRTVRM: ,S loads VRAM
+                db      $FE                 ; cp n: skips the RAM store
+bld_ram:
+                ld      (hl),a
+                ld      de,(SAVEND)
+                or      a
+                sbc     hl,de
+                add     hl,de
+                inc     hl
+                jr      nz,bld_lp
+                jp      bin_end
+; nm_cmp -- Z iff PROCNM holds the 0-terminated 6-letter name at DE (7 bytes compared).
+nm_cmp:
+                ld      hl,PROCNM
+                ld      b,7
+nmc_lp:
+                ld      a,(de)
+                cp      (hl)
+                ret     nz
+                inc     hl
+                inc     de
+                djnz    nmc_lp
+                ret
                 ds      $5FE5 - $, $00
                 jp      k_5FE5
 ; --- the RANDOM record writer (own code) ---

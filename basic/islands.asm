@@ -264,7 +264,6 @@ evmc_total_tab:
                 ; RND's argument value is read by fp_rnd itself (ignored when positive,
                 ; consumed as mant14 when negative), so RND shares the row format.
                 db      RND_TOKEN, (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_RND) & $FF
-fmt_name:       db      "FORMAT"
 prompt_text:
                 db      "ZB",13,10,0
 ; rn_undefined -- RENUM's report text; read through p0cb from sub/pgmedit.asm.

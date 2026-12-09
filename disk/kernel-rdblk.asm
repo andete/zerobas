@@ -385,8 +385,7 @@ ms_mkstr:
                 push    hl
                 ld      hl,0
                 add     hl,sp
-                ld      ix,$4C64            ; FRMEVL
-                call    CALBAS
+                call    hkd_frm             ; FRMEVL
                 ld      hl,8
                 add     hl,sp
                 ld      sp,hl
@@ -471,20 +470,12 @@ hk_dskf:
                 ld      de, (FAC + 2)       ; DAC+2: the drive
                 ; A byte first, then a drive: on the CF-3300 `DSKF(-1)` / `DSKF(256)` are 5 and `DSKF(9)` is 62 (measured).
                 ; Evidence: scratchpad/t6enum_b3.out.
-                ld      a, d
-                or      a
-                ld      a, 5                ; (flags kept) not a byte -> 5
-                jp      nz, hk_err_exit
-                ld      a, e
-                cp      3                   ; 0..2 accepted, 3+ refused
-                ld      a, 62               ; (flags kept) no such drive -> 62
-                jp      nc, hk_err_exit
-                ld      a, e                ; the drive DSKF named: fat_mount's
-                ld      (DK_FCB_DRV), a     ; drv_select prompts for B: (2) or back to A:
+                call    hkd_drv             ; 5 not a byte, 62 no such drive; drv_select prompts for B: (2)
                 call    fat_count_free      ; DE = free clusters
                 ld      (FAC + 2), de       ; the answer: an integer in DAC+2
                 ld      a, 2
-                ld      (FACTYP), a         ; VALTYP 2
+dskf_fac:
+                ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
                 jp      hk_fn_exit
 
 ; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD: the string argument's first 2 / 4 / 8 bytes as an integer /
@@ -501,8 +492,7 @@ ms_cvd:
                 ld      c,8
 ms_cv:
                 push    bc
-                ld      ix,$67D0            ; FRESTR: HL = the descriptor
-                call    CALBAS
+                call    hkd_frestr          ; HL = the descriptor
                 pop     bc
                 ld      a,(hl)              ; the length
                 cp      c
@@ -521,8 +511,7 @@ ms_cv:
 mcv_copy:
                 ld      b,0
                 ldir
-                ld      (FACTYP),a
-                jp      hk_fn_exit
+                jr      dskf_fac
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
 ; Table-driven (hook_tab below). disk/docs/disk-code-home.md §2. Clobbers A, BC, DE, HL.
@@ -719,7 +708,6 @@ hook_tab:
                 hookrow H_COPY, hk_copy
                 hookrow H_ERRP, hk_errp      ; the texts of the disk error codes
                 hookrow H_FORM, hk_format_gate ; CALL FORMAT's menu and dispatch
-                hookrow H_SYST, hk_system    ; CALL SYSTEM
                 hookrow H_DGET, ms_dget      ; GET / PUT's record I/O
                 hookrow H_NOFO, ms_nofo
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here

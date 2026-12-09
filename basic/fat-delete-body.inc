@@ -66,9 +66,7 @@ fdl_free:
 fdl_isdata:
                 push    hl                  ; save the current cluster
                 call    fat_next_cluster    ; HL = next cluster (uses FSECTOR_BUF)
-                ex      de, hl              ; DE = next
-                pop     hl                  ; HL = current cluster
-                push    de                  ; save next across the FAT write
+                ex      (sp), hl            ; [next]; HL = current cluster
                 call    fwfe_zero ; FAT[current] = 0 in every FAT copy  ; free marker
                 pop     hl                  ; HL = next cluster
                 ret     c                   ; I/O error, CF = 1 (stack balanced)

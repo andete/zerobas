@@ -217,8 +217,7 @@ msb_lp:
                 call    msc_fin
                 call    ms_close
                 pop     hl
-                ld      iy,2                ; BASIC's return word: past its own code for a device it lacks
-                jp      ch_drop
+                jp      ms_iy2              ; BASIC's return word: past its own code for a device it lacks
 
 ; ms_binl -- H.BINL: LOAD of a tokenised file, after ms_nulo opened it (DISK_FCB_NAME; +7 = $80 sent BASIC
 ; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode

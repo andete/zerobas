@@ -143,20 +143,6 @@ const_body:
 ; A := $22 (the published CP/M-2.2-compatibility version constant, map.grauw.nl _CPMVER),
 ; B := 0. HL is overwritten by the kernel's own exit mirror regardless ($F306 stays set,
 ; §5.2). The body is in disk/pageenv.asm.
-login_body:
-                ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
-                ld      b, a                ; B := DRVCNT (loop counter, temporarily)
-                ld      hl, 1
-                or      a
-                jr      z, login_bits_done  ; DRVCNT=0 -> bitmap 0 (defensive)
-login_shift:
-                add     hl, hl
-                djnz    login_shift
-login_bits_done:
-                dec     hl
-                ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
-                ld      b, 0                ; B := 0 (LOGIN exit contract)
-                ret
 
 ; --- stime_body - the $55E6 STIME canonical entry (M22a) -------------------------
 ; A := 0 (success); B := H (hours); C := L (minutes) -- the published STIME contract's
@@ -599,16 +585,6 @@ install_dos_env:
                 ld      bc, br5_end - br5_tmpl
                 ldir
                 jp      wa_patch            ; the hook bodies' subslots, then br6
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir                        ; +0: the source pattern
-                ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                ld      (BDOS_DTA), hl
-                ret
 ; boot_rd -- read drive A's boot sector (sector 0) to BOOT_LOAD ($C000) and test its
 ; signature. Out: CF = the read failed; else Z = $EB or $E9 (A = that byte, NC), NZ / NC = not
 ; a boot sector. Clobbers BC, DE, HL as DSKIO does.
@@ -662,108 +638,6 @@ cec_done:       ld      a, (hl)
                 pop     de
                 pop     bc
                 ret
-; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
-; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
-wrblk_size_max:
-                call    mulacc_cmp
-                ld      hl, WRBLK_MULACC
-                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
-                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
-; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
-; Clobber BC; HL / DE end past the copy.
-to_wrbytes:
-                ld      de, BDOS_WRBYTES
-copy4:
-                ld      bc, 4
-                ldir
-                ret
-; dc_unk -- dskchg_body's reading answer (docs/disk/DSKCHG.md R-DC-READ): the DPB at HL
-; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, dpb_copy's ldir),
-; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
-; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
-; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
-; media cell; the references' HL is a working value of their own.)
-; Evidence: scratchpad/XDENT3_run1.out.
-dc_unk:
-                push    bc
-                call    getdpb
-                pop     bc                  ; C = the entry's
-                ld      b, 0
-                ret     c
-                ld      hl, -18
-                add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
-                ld      a, (hl)
-                cp      c
-                ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
-                dec     b                   ; B $FF, changed
-                or      a                   ; Cy = 0 (a media byte is never 0)
-                ret
-; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF.
-fmt_key_nl:
-                call    fmt_key
-                jp      dsb_nl              ; CR LF
-; gdp_ext -- the $4016 GETDPB entry: getdpb with DSK_STAMP kept (a GETDPB does not restart
-; DSKCHG's count on either reference; getdpb's boot-sector read stamps it via fdc_prep).
-; Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
-gdp_ext:
-                push    hl
-                ld      hl, (DSK_STAMP)
-                ex      (sp), hl            ; [the stamp], HL = the caller's
-                call    getdpb
-                ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
-                ld      (DSK_STAMP), hl
-                pop     hl
-                ret
-; p1_sel -- install_p1blit's choice of P1_BLIT body. p1_blit_tmpl maps page 1 to RAM through
-; the expander at $FFFF, which is page 3's: right only when this ROM's primary slot IS the
-; RAM's (3-1 / 3-0). As a cartridge in a non-expanded slot, page 1 would stay this ROM and
-; the LDIR would write into it. At install page 1 is this ROM and page 3 the RAM, so port $A8
-; says which: the same primary -> the expander body; another -> p1n_tmpl, which switches
-; page 1's PRIMARY slot to page 3's (the RAM's subslot there left as the host has it: under
-; MSX-DOS the TPA's). CLEAN-ROOM: port $A8 is the i8255 PPI primary-slot register (MSX2 TH
-; ch.2); own code.
-;   out: Z, HL = p1_blit_tmpl -- or NZ, HL = p1n_tmpl, A = page 1's primary bits XOR page 3's   clobbers B
-; Evidence: scratchpad/AE_p1ne_ext.out.
-p1_sel:
-                in      a, ($A8)
-                ld      b, a
-                rrca
-                rrca
-                rrca
-                rrca
-                xor     b
-                and     $0C                 ; page 3's primary XOR page 1's, in page 1's bits
-                ld      hl, p1_blit_tmpl
-                ret     z                   ; the same primary: the expander body
-                ld      hl, p1n_tmpl
-                ret
-; wa_patch -- install_dos_env's tail: the $F368 / $F36B bodies' page-1 bits := our subslot / the RAM's
-wa_patch:
-                ld      a, (HOOK_SLOT)
-                and     $0C
-                ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
-                call    ram_p1bits
-                ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
-                                            ; ... and br6
-; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
-; ended (DE runs on).
-install_br6:
-                ld      hl, br6_tmpl
-                ld      bc, br6_end - br6_tmpl
-                ldir
-                ret
-; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both
-; directions. Both read arms must store the destination: the page-1 arm's FDC_DEST is
-; SECTOR_BUF until this puts the real one back.
-dskio_bump:
-                ld      (FDC_DEST), hl
-                ld      hl, (FDC_LSEC)
-                inc     hl
-                ld      (FDC_LSEC), hl
-                ld      a, (FDC_CNT)
-                dec     a
-                ld      (FDC_CNT), a
-                ret
 ; hkd_num -- FRMEVL ($4C64, hkd_frm in disk/driver.asm) at HL, the value as an integer in DE; HL past the expression.
 hkd_num:
                 call    hkd_frm             ; (falls into fb_int)
@@ -786,7 +660,7 @@ fb_int:
                 sub     $41                 ; the integer digits - 1; CF: below 1
                 jr      c, fbi_sign
                 cp      4
-                jp      nc, fbi_ovf         ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
+                jp      nc, hkmi_ovf        ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
                                             ; or variable comes as VALTYP 2, unbounded by this)
                 inc     a
                 ld      c, a                ; C = the integer digits, 1..4
@@ -902,4 +776,19 @@ conout_emit_e:
                                             ; before -- a `call` here (2 B more) broke calculus.dsk's boot loader
 
 ; --- pad to a full 16 KB page ($4000-$7FFF) --------------------------------
+; wa_patch -- install_dos_env's tail: the $F368 / $F36B bodies' page-1 bits := our subslot / the RAM's
+wa_patch:
+                ld      a, (HOOK_SLOT)
+                and     $0C
+                ld      (WA_SEG_ROM + (wsr_ld - wa_seg_rom_tmpl) + 1), a
+                call    ram_p1bits
+                ld      (WA_SEG_RAM + (wsm_ld - wa_seg_ram_tmpl) + 1), a
+                                            ; ... and br6
+; install_br6: install_dos_env's last piece: br6, the page-1/2 CALSLT, LDIR'd on from where br5
+; ended (DE runs on).
+install_br6:
+                ld      hl, br6_tmpl
+                ld      bc, br6_end - br6_tmpl
+                ldir
+                ret
                 ds      $8000 - $, $00

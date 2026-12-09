@@ -47,11 +47,20 @@ ap.add_argument("--slots", action="store_true", help="at each exit, which entry 
 ap.add_argument("--byteof", default="", help="at each entry, which stack slot index holds one of these known bytes (hex, ours) as its high or low byte: 'B41<s1h'")
 ap.add_argument("--wordof", default="", help="at each entry, which stack slot index (0..15) equals one of these known words (hex, the probe's own typed values): 'WC00F<s5'")
 ap.add_argument("--allhooks", action="store_true", help="also every hook cell from $FDE5 (H.INLI) up to $FE4E, unnamed ones as HKxxxx")
+ap.add_argument("--uphooks", action="store_true", help="also the hook cells from $FECB up to $FF7A, the per-statement ones (GONE, CHRG, NEWS, PTRG, RETU, ISRE) left out")
+ap.add_argument("--tcl", default="", help="extra Tcl for the prologue (an experiment: e.g. a register set at a hook's exit)")
 ap.add_argument("--ram", default="", help="extra work-area cells at each hook: ADDR:LEN,... (hex, >= $8000)")
 a = ap.parse_args()
 if a.allhooks:
     for c in range(0xFDE5, 0xFE4E, 5):
         CELLS.setdefault(c, f"HK{c:04X}")
+if os.environ.get("XCH_LOW"):
+    for c in range(0xFDA4, 0xFDE5, 5):
+        CELLS.setdefault(c, f"HK{c:04X}")
+if a.uphooks:
+    for c in range(0xFECB, 0xFF7F, 5):
+        if c not in tuple(int(x, 16) for x in os.environ.get("XCH_SKIP", "FF43,FF48,FF3E,FF57,FF4D,FF2A,FEE4,FEDF,FF0C,FF20,FF25,FF2F,FF11,FF07,FEF8").split(",")):
+            CELLS.setdefault(c, f"HK{c:04X}")
 EXTRA = [(int(x.split(":")[0], 16), int(x.split(":")[1])) for x in a.ram.split(",") if x]
 assert all(ad >= 0x8000 and ad + ln <= 0x10000 for ad, ln in EXTRA), "--ram: work-area RAM only"
 EXTRA_TCL = "".join(f" {ad:04X}=[ramn 0x{ad:04X} {ln}]" for ad, ln in EXTRA)
@@ -88,16 +97,17 @@ for m in machines:
                "if {$w >= 0x8000 && $d > 0 && $d <= 8} { set f s$i+$d; break }; incr i } } }; append m \" $r<$f\" }; "
                "set v [rw [reg SP]]; set f -; if {[info exists ::st($k)]} { set i 0; foreach w $::st($k) { "
                "if {$w == $v} { set f s$i; break }; incr i } }; append m \" RET<$f\"; "
+               "if {[info exists ::st($k)]} { set i 0; set c {}; foreach w $::st($k) { if {[rw [expr {[reg SP] + 2 * $i}]] != $w} { append c s$i, }; incr i }; append m \" CHG<$c\" }; "
                "set ::sx $m } else { set w {}; for {set i 0} {$i < 8} {incr i} { lappend w [rw [expr {[reg SP] + 2 * $i}]] }; "
                "set ::st($n) $w; set ::sx {} } } else { set ::sx {} }; "
                "foreach b $::wo { for {set i 0} {$i < 16} {incr i} { if {[rw [expr {[reg SP] + 2 * $i}]] == $b} { append ::sx [format { W%04X<s%d} $b $i] } } }; "
                "foreach b $::bo { for {set i 0} {$i < 8} {incr i} { set w [rw [expr {[reg SP] + 2 * $i}]]; "
                "if {($w >> 8) == $b} { append ::sx [format { B%02X<s%dh} $b $i] }; if {($w & 255) == $b} { append ::sx [format { B%02X<s%dl} $b $i] } } }; "
-               "if {$::n >= 160} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "
+               "if {$::n >= " + os.environ.get("XCH_CAP", "160") + "} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "
                "puts $::hf \"$n AF=[format %04X [reg AF]] BC=[format %04X [reg BC]] DE=[format %04X [reg DE]] "
                "HL=[format %04X $hl] IX=[format %04X [reg IX]] IY=[format %04X [reg IY]] SP=[format %04X [reg SP]] "
                "PTRFIL=[format %04X $pf] (HL)=[ram8 $hl] (PTRFIL)=[ram8 $pf]$::sx" + EXTRA_TCL.replace('"','\\"') + "\"; flush $::hf }; "
-               + conds + "after time 16 { set ::armed 1 }")
+               + conds + a.tcl + "; after time 16 { set ::armed 1 }")
         scr = omsx_repl.run_cases(m, [("direct", ln.split(" || ") + ["LIST"])], batch=False, reset=("", "SCREEN 0:WIDTH 40", "CLS"),
                                   boot=14.0, step=a.step, diska=dsk, prologue=(pro,))[0] or ""
         rows = [r.rstrip() for r in open(out)] if os.path.exists(out) else []

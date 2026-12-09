@@ -184,14 +184,16 @@ ldir3:
                 ld      bc, f365_iord_end - f365_iord_tmpl
                 ldir
                 ret
-; fmt_bkey -- CALL FORMAT's key, through main's CHGET.
-fmt_bkey:
-                ld      ix,chget_getbyte
-                jp      calbak
 ; --- MSX-DOS-1 kernel _SDATE entry: $5552 ---
 ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
 ; would NOP-slide into the pinned `jp gtime_body` at $55DB and return A = 0 for every date.
 ; at $55DB and return A = 0 for every date.
+; ff_ix -- fat_find on the 8.3 name at IX+1 (an FCB, or its copy).
+ff_ix:
+                push    ix
+                pop     hl
+                inc     hl
+                jp      fat_find
                 ds      $5552 - $, $00
 k_5552:         jp      sdate_body
 

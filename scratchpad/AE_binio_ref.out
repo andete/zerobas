@@ -1,0 +1,104 @@
+refcache: 0 hit, 1 miss, 1 stored
+=== bsave
+  Ok
+  POKE &HC000,42:POKE &HC001,43:BSAVE "
+  B.BIN",&HC000,&HC001
+  Ok
+  POKE &HC000,0:POKE &HC001,0
+  Ok
+  BLOAD "B.BIN":PRINT PEEK(&HC000);PEEK
+  (&HC001)
+   42  43
+  Ok
+  BSAVE "D.BIN",49152,49153,49152
+  Ok
+  BLOAD "D.BIN",16:PRINT PEEK(49168);PE
+  EK(49169)
+   42  43
+  Ok
+  FILES "*.BIN"
+  TEST    .BIN PROG    .BIN
+  B       .BIN D       .BIN
+  Ok
+
+
+
+  color  auto   goto   list   run
+refcache: 0 hit, 1 miss, 1 stored
+=== bloadr
+  Ok
+  POKE &HC000,&HC9:BSAVE "A:R.BIN",&HC0
+  00,&HC000
+  Ok
+  BLOAD "R.BIN",R:PRINT "[BACK]"
+  [BACK]
+  Ok
+  BLOAD "a:R.BIN",R
+  Ok
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  color  auto   goto   list   run
+refcache: 0 hit, 1 miss, 1 stored
+=== bsvvram
+A Ok
+  VPOKE 0,65:BSAVE "V.BIN",0,1,S
+  Ok
+  VPOKE 0,0:BLOAD "V.BIN",S:PRINT VPEEK
+  (0)
+   65
+  Ok
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  color  auto   goto   list   run
+refcache: 0 hit, 1 miss, 1 stored
+=== bsverr
+  Ok
+  BSAVE "X.BIN",&HC000
+  Syntax error
+  Ok
+  BSAVE "X.BIN"
+  Syntax error
+  Ok
+  BLOAD "NONE.BIN"
+  File not found
+  Ok
+  BLOAD "HI.TXT":PRINT "[T]"
+  Bad file mode
+  Ok
+
+
+
+
+
+
+
+
+
+
+  color  auto   goto   list   run

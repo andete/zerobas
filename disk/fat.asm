@@ -77,6 +77,27 @@ drb_lp:
                 dec     a
                 jr      nz, drb_lp
                 ret
+; dc_unk -- dskchg_body's reading answer (docs/disk/DSKCHG.md R-DC-READ): the DPB at HL
+; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, dpb_copy's ldir),
+; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
+; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
+; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
+; media cell; the references' HL is a working value of their own.)
+; Evidence: scratchpad/XDENT3_run1.out.
+dc_unk:
+                push    bc
+                call    getdpb
+                pop     bc                  ; C = the entry's
+                ld      b, 0
+                ret     c
+                ld      hl, -18
+                add     hl, de              ; HL = the entry HL + 1: the DPB's media byte
+                ld      a, (hl)
+                cp      c
+                ret     z                   ; the same: B 0, unknown (Z: Cy = 0)
+                dec     b                   ; B $FF, changed
+                or      a                   ; Cy = 0 (a media byte is never 0)
+                ret
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
@@ -1023,15 +1044,17 @@ fb_fname:
 fbf_bad:
                 ld      a, 56               ; Bad file name
                 jp      hk_err_exit
+; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
+hkd_frestr:
+                ld      ix, $67D0
+                jp      hkd_calbas
 ; fb_fstr -- fb_fname's first half (FILES parses the name its own way): FRMEVL / FRESTR at HL, the string
 ; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
 fb_fstr:
                 call    hkd_frm             ; FRMEVL (disk/kernel.asm)
                 push    hl
-                ld      ix, $67D0           ; FRESTR
-                call    $0159               ; HL = the descriptor
-                ei                          ; the hook arrived DI and C-BIOS's CALSLT returns DI: the clock must run
-                                            ; during KILL / NAME / COPY / FILES, as on the CF-3300
+                call    hkd_frestr          ; HL = the descriptor; the clock runs during KILL / NAME / COPY /
+                                            ; FILES, as on the CF-3300
                 ld      c, (hl)
                 ld      b, 0
                 inc     hl
@@ -1182,8 +1205,7 @@ ms_dget:
                 ld      a,0
                 jr      nz,mdg_nonum        ; A = 0: no record number
                 inc     hl
-                ld      ix,$4C64            ; FRMEVL
-                call    CALBAS
+                call    hkd_frm             ; FRMEVL
                 push    hl
                 call    rnd_parse           ; GP_RECNO
                 pop     hl
@@ -1230,6 +1252,14 @@ mdg_dec:
                 inc     de
                 djnz    mdg_dec
                 jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
+; bget -- A = the file's next byte, CF clear; CF set at its end. IX = the row.
+bget:
+                call    din_held
+                ld      a,(hl)
+                or      a
+                jp      z,din_fetch
+                ld      (hl),0
+                ret
                 ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz
@@ -1544,13 +1574,13 @@ fre_shr:
                 ld      hl, (FAT_FIRSTDATA)
                 scf
                 sbc     hl, de              ; Cy: past the root (sector >= FAT_FIRSTDATA)
-                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel.asm; out of jr reach)
+                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
                 ld      hl, (FAT_DIRSEC)
                 sbc     hl, de              ; (Cy = 0: the `jr c` above)
                 jr      z, fre_have         ; already in FAT_MBUF
                 ld      (FAT_DIRSEC), de
                 call    rs_mbuf
-                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel.asm; out of jr reach)
+                jp      c, sh_no            ; pop hl / scf / ret (disk/kernel-sysstmt.asm; out of jr reach)
 fre_have:
                 pop     hl
                 ld      a, l
@@ -1562,7 +1592,7 @@ fre_mbuf:                                   ; (frnd_pass_len's tail too)
                 ld      de, FAT_MBUF
                 add     hl, de              ; Cy = 0
                 ret
-; (The error exit `pop hl / scf / ret` is sh_no, disk/kernel.asm, named directly rather than
+; (The error exit `pop hl / scf / ret` is sh_no, disk/kernel-sysstmt.asm, named directly rather than
 ; through an equ: an equ used above its own line assembles as 0 on pasmo 0.5.3.)
 ; fw_refuse -- fren_wild's refusal (disk/kernel.asm): a built name already exists.
 ; [idx][cnt] and the 12-byte frame dropped, A = $FF.

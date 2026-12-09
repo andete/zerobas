@@ -206,6 +206,19 @@ page0_ram_out:
 ; It is page0_ram_out's own RET: keep this label on a bare `ret`.
 wa_stub:
                 ret
+; bld_mark -- BLOAD's first byte: $FE, or the file is closed and the statement is Bad file mode (61), as on
+; the reference (scratchpad/AE_binio_ref.out). IX = the row.
+bld_mark:
+                call    bget
+                cp      $FE
+                ret     z
+                call    ms_close
+                ld      a,61
+                jp      hk_err_exit
+; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
+hkd_chr:
+                ld      ix, $4666
+                jp      hkd_calbas
                 ds      $436C - $, $00      ; pad up to the pinned canonical entry
 k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry
@@ -480,11 +493,6 @@ rhc_drop:
                 inc     sp
                 inc     sp                  ; a failed write: read_sector's caller
                 ret                         ; gets its CF and A
-; dta_80 -- DSKRST's DTA reset: both cells := $0080 (DTA_DEFAULT). Clobbers HL. Entered
-; only by `call`.
-dta_80:
-                ld      hl, DTA_DEFAULT
-                jr      dta_set
 ; CALBAS helpers for hk_dski / hk_dsko, and fb_int's digit step
 fbi_add:                                    ; HL = HL * 10 + (A & 15)
                 push    de
@@ -500,15 +508,23 @@ fbi_add:                                    ; HL = HL * 10 + (A & 15)
                 add     hl, de
                 pop     de
                 ret
-; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
-hkd_chr:
-                ld      ix, $4666
-                jr      hkd_calbas
 hkd_frm:                                    ; FRMEVL ($4C64) at HL (fb_fstr's too)
                 ld      ix, $4C64
 hkd_calbas:
                 call    $0159               ; CALBAS
                 ei                          ; C-BIOS's CALSLT returns DI: the clock runs during the I/O
+                ret
+; gdp_ext -- the $4016 GETDPB entry: getdpb with DSK_STAMP kept (a GETDPB does not restart
+; DSKCHG's count on either reference; getdpb's boot-sector read stamps it via fdc_prep).
+; Every register and flag getdpb returns is returned (ex (sp) / ld / pop keep F).
+gdp_ext:
+                push    hl
+                ld      hl, (DSK_STAMP)
+                ex      (sp), hl            ; [the stamp], HL = the caller's
+                call    getdpb
+                ex      (sp), hl            ; HL = the stamp, [getdpb's HL]
+                ld      (DSK_STAMP), hl
+                pop     hl
                 ret
                 ds      $44F4 - $, $00      ; pad (net-zero)
 
@@ -626,6 +642,18 @@ jp_hl:                                      ; bdos_dskio's call into the handler
 ; bdos_close (cheap no-op for a read-close, flush + fat_dir_update for a dirty
 ; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
+; bget_w -- DE := the next two bytes (low first) plus BLOAD's offset.
+bget_w:
+                call    bget
+                push    af
+                call    bget
+                pop     de
+                ld      e,d
+                ld      d,a
+                ld      hl,(BSV_ARG)
+                add     hl,de
+                ex      de,hl
+                ret
                 ds      $456F - $, $00      ; pad up to the pinned $456F FCLOSE-finaliser entry
 k_456F:                                     ; $456F: BDOS $10 FCLOSE canonical entry
 ; bdos_close: FCLOSE's body.
@@ -696,13 +724,6 @@ rdblk_rs:
 rrs_st:
                 ld      (RDBLK_RECSIZE), hl
                 ret
-; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
-; Clobbers A, DE, HL.
-a0_ix:
-                call    dout_slot0
-                push    hl
-                pop     ix
-                ret
 ; cc_basic -- ^C at a $F37D line input under Disk BASIC: to READYR ($409B), the BASIC ROM's
 ; published warm start (MSX2 TH ch. 2), in the main ROM's slot (EXPTBL's first byte -- an
 ; expanded slot 0 too). Never returns: READYR rebuilds the stack and prints the prompt.
@@ -710,9 +731,6 @@ cc_basic:
                 ld      iy, (EXPTBL - 1)    ; IYh = the main ROM's slot
                 ld      ix, $409B           ; READYR
                 jp      CALSLT
-fbi_ovf:
-                ld      a, 6                ; Overflow
-                jp      fbi_raise           ; (hkd_raise's error exit)
 ; rnd_loc -- the row's random record +33..36 := GP_RECNO (32 bits; out: DE = row+33). LOC is
 ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
 ; unsigned by main's LOC and by the bare GET / PUT form. ms_dget sets it to n - 1 before the
@@ -764,6 +782,29 @@ dpb_ptr:
 ; bdos_create already expects (DE = FCB pointer, FCB+1 = 11-byte 8.3 name; pinned black-box,
 ; ret = $D88A dispatcher class, DE = IY = $DA40), so the body is a direct tail call.
                 include "kernel-sysstmt.asm"  ; sys_stmt: CALL SYSTEM under another BASIC
+; p1_sel -- install_p1blit's choice of P1_BLIT body. p1_blit_tmpl maps page 1 to RAM through
+; the expander at $FFFF, which is page 3's: right only when this ROM's primary slot IS the
+; RAM's (3-1 / 3-0). As a cartridge in a non-expanded slot, page 1 would stay this ROM and
+; the LDIR would write into it. At install page 1 is this ROM and page 3 the RAM, so port $A8
+; says which: the same primary -> the expander body; another -> p1n_tmpl, which switches
+; page 1's PRIMARY slot to page 3's (the RAM's subslot there left as the host has it: under
+; MSX-DOS the TPA's). CLEAN-ROOM: port $A8 is the i8255 PPI primary-slot register (MSX2 TH
+; ch.2); own code.
+;   out: Z, HL = p1_blit_tmpl -- or NZ, HL = p1n_tmpl, A = page 1's primary bits XOR page 3's   clobbers B
+; Evidence: scratchpad/AE_p1ne_ext.out.
+p1_sel:
+                in      a, ($A8)
+                ld      b, a
+                rrca
+                rrca
+                rrca
+                rrca
+                xor     b
+                and     $0C                 ; page 3's primary XOR page 1's, in page 1's bits
+                ld      hl, p1_blit_tmpl
+                ret     z                   ; the same primary: the expander body
+                ld      hl, p1n_tmpl
+                ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
 ; bdos_create_body ($16) -- create, or truncate if it exists, the file named in the

@@ -27,7 +27,7 @@ rl_vpeek equ 00B9AH
 rl_vpoke equ 00BA5H
 rl_vaddr equ 00BB2H
 rl_lastrow equ 00BD9H
-st_go equ 001F6H
+st_go equ 001F0H
 sub_isr_main equ 00B95H
 scan_isbd equ 03F88H
 crt_rows equ 03460H
@@ -109,11 +109,11 @@ p0_cas_ascii_load equ 06794H   ; main's cas_ascii_load
 p0_load_commit_prog equ 06774H   ; main's load_commit_prog
 p0_dpl_err equ 06838H   ; main's dpl_err
 p0_dpl_oom equ 0684AH   ; main's dpl_oom
-p0_print_msg equ 07641H   ; main's print_msg
+p0_print_msg equ 07631H   ; main's print_msg
 p0_err_verify equ 06787H   ; main's err_verify
-p0_exa_loop equ 076BDH   ; main's exa_loop
+p0_exa_loop equ 076ADH   ; main's exa_loop
 p0_le_call_op equ 06EBFH   ; main's le_call_op
 p0_print_string equ 0452FH   ; main's print_string
 p0_list_num equ 06220H   ; main's list_num
-p0_print_in_hl equ 07617H   ; main's print_in_hl
-p0_rn_undefined equ 001B8H   ; main's rn_undefined
+p0_print_in_hl equ 07607H   ; main's print_in_hl
+p0_rn_undefined equ 001B2H   ; main's rn_undefined

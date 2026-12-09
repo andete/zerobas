@@ -110,6 +110,16 @@ ROWS = [
      "[X |  YZ]"),
     ("fielderr", ['OPEN"F.DAT"AS 1 LEN=4:FIELD 1,3 AS A$,2 AS B$', 'FIELD #1,2 AS C', 'CLOSE:FIELD 1,2 AS A$',
                   'OPEN"HI.TXT"FOR INPUT AS 1:FIELD 1,2 AS A$', 'CLOSE:A$="AB":LSET A$="Q":PRINT A$'], "FIELD overflow"),
+    # BSAVE / BLOAD on a disk name: H.PARD takes the statement (disk/kernel-binio.asm). Hex and decimal addresses,
+    # the execution address, BLOAD's offset and ,R, VRAM (,S), the errors, a drive prefix, a file BSAVE did not write.
+    ("bsave", ['POKE &HC000,42:POKE &HC001,43:BSAVE "B.BIN",&HC000,&HC001', 'POKE &HC000,0:POKE &HC001,0',
+               'BLOAD "B.BIN":PRINT PEEK(&HC000);PEEK(&HC001)', 'BSAVE "D.BIN",49152,49153,49152',
+               'BLOAD "D.BIN",16:PRINT PEEK(49168);PEEK(49169)', 'FILES "*.BIN"'], " 42  43"),
+    ("bloadr", ['POKE &HC000,&HC9:BSAVE "A:R.BIN",&HC000,&HC000', 'BLOAD "R.BIN",R:PRINT "[BACK]"',
+                'BLOAD "a:R.BIN",R'], "[BACK]"),
+    ("bsvvram", ['VPOKE 0,65:BSAVE "V.BIN",0,1,S', 'VPOKE 0,0:BLOAD "V.BIN",S:PRINT VPEEK(0)'], "65"),
+    ("bsverr", ['BSAVE "X.BIN",&HC000', 'BSAVE "X.BIN"', 'BLOAD "NONE.BIN"', 'BLOAD "HI.TXT":PRINT "[T]"'],
+     "File not found"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]

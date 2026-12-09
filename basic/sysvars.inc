@@ -1557,8 +1557,7 @@ USING_TOKEN     equ     $E4     ; USING (PRINT USING "fmt"; values)
 ; CALL: extended-statement dispatch (CALL <name> or the '_' abbreviation). CALL is
 ; a reserved word ($CA; `call format` -> CA 20 46 4F 52 4D 41 54, the name kept
 ; verbatim ASCII; `_format` -> 5F 46 ... i.e. '_' is a literal, not a token).
-; CALL FORMAT is handled in basic/format.asm; any other name goes to H_SYST (the disk ROM's
-; CALL SYSTEM) and errors if nothing claims it.
+; basic/format.asm hands the name to the disk ROM's STATEMENT entry through PROCNM.
 CALL_TOKEN      equ     $CA     ; CALL <name>  (extended statement)
 NEXT_TOKEN      equ     $83
 DATA_TOKEN      equ     $84
@@ -1723,6 +1722,7 @@ DISK_FCB_NAME   equ     DISK_FCB + 1    ; DISK-ONLY: +1..+11: 8.3 name field (11
 ; across slots (basic/fat.asm dskio_calslt). Unambiguous because the machine has
 ; exactly one external AB ROM. DISKSLOT_OK nonzero = a slot was recorded. (PROVENANCE.md §disk-ROM slot capture)
 DISKSLOT        equ     $FB22   ; disk ROM slot id for CALSLT (1)
+PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16)
                                 ; the reference's DRVINF+1 (the interface's slot)
 DISKSLOT_OK     equ     $FB21   ; nonzero = DISKSLOT valid (1 B; the disk ROM's drive count once INIT ran)
                                 ; the reference's DRVINF (drive count; every reader tests nonzero)
@@ -1784,16 +1784,9 @@ TSV_NAME        equ     CAS_WANT ; tape save: 6-char filename buffer (space-padd
                                 ; same 6 B), so OPEN FOR OUTPUT's CAS_WANT -> TSV_NAME copy
                                 ; is a copy onto itself.
                                 ; (declared (1 B) in the old map; tape_parse_name writes all 6)
-; CALL FORMAT sub-ROM tenant result (docs/spec-evict-call-format.md §3/§4).
-; Aliased over the tape CSAVE/BSAVE write scratch: CALL FORMAT and a tape
-; CSAVE/BSAVE are distinct top-level statements that never run at the same instant.
-; RAM, so visible from main (page-1 resident stub) and the sub-ROM page-1 tenant.
-; Evidence: probes/basic/basic_probe_cassave.py.
-FMT_RESULT      equ     $EFEA ; DISK-ONLY: tenant -> main: 0 = ok, 1 = DSKIO write error (1)
 ; scan_stmt_end (SUBROM_IDX_SCANSTMT, sub/errtrap.asm) result, for RESUME NEXT
-; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the same tape
-; CSAVE/BSAVE scratch as FMT_RESULT (RESUME NEXT, a tape CSAVE/BSAVE and CALL FORMAT
-; never run at the same instant). No input cell: the tenant reads ERRRESUME+2
+; (docs/spec-basic-error-handling-s2b-packet.md §5.5). Aliased over the tape
+; CSAVE/BSAVE write scratch (RESUME NEXT and a tape CSAVE/BSAVE never run at the same instant). No input cell: the tenant reads ERRRESUME+2
 ; directly. $0000 doubles as the failure sentinel (a real statement/line pointer
 ; is never $0000). RAM, so visible from main and the sub-ROM page-1 tenant.
 SSE_OUT         equ     TSV_PTR ; tenant -> main: next statement's start, or
@@ -2248,12 +2241,6 @@ H_FILE          equ     $FE7B
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 ; Evidence: scratchpad/getputhook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT handler
-; CALL FORMAT's cell (H.FORM in the MSX2 TH hook table; one of the 35 cells the
-; CF-3300's disk ROM claims, docs/archive/spec-basic-nodisk.md §5.2). Main's do_format
-; gates on DISKSLOT_OK, then crosses here through chan_gate_bare; disk/kernel-
-; basent.asm's hk_format runs the geometry menu and the sub-ROM dispatch.
-H_FORM          equ     $FFAC   ; CALL FORMAT handler
-H_SYST          equ     $FDF4   ; CALL SYSTEM handler: see disk/equates.inc
 
 ; --- H_FOPEN / FOPEN_SEL: see disk/equates.inc for the full rationale --------
 ; The hook is the cell the reference uses, and $FE5D is the one every file-opening

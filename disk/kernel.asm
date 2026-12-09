@@ -145,6 +145,20 @@ dxe_bad:
 ; the CALL names stmt_hdl and hk_system compare against (disk/kernel-basent.asm)
 fmt_word:       db      "FORMAT",0
 hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name compare)
+; mnt_find: IX = an FCB: fat_mount, then fat_find its name (+1). Found: returns, HL = the entry, Cy = 0.
+; Unreadable or not found: DROPS its return address and goes to fren_miss (A = $FF, Cy = 1), so the
+; caller's own caller gets that answer; nothing else may be on the stack. mf_find skips the mount.
+mnt_find:
+                push    ix
+                pop     de
+                call    fat_mount
+                jr      c, mf_miss
+mf_find:
+                call    ff_ix               ; the 8.3 name at IX+1
+                ret     nc
+mf_miss:
+                pop     af                  ; (A and the flags are fren_miss's)
+                jp      fren_miss
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
                 jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---
@@ -155,16 +169,8 @@ hsy_name:       db      "SYSTEM",0          ; (the 0 ends sys_stmt's whole-name 
 ; IX / IY come back as the host's CALLF leaves them (the CF-3300's door returned IX = $F195 too).
 install_f37d:
                 ld      hl, F37D_DOOR
-                ld      (hl), $F7           ; RST 30h (CALLF)
-                inc     hl
-                ld      a, (HOOK_SLOT)
-                ld      (hl), a             ; this ROM's slot
-                inc     hl
-                ld      (hl), low bdos_entry
-                inc     hl
-                ld      (hl), high bdos_entry
-                inc     hl
-                ld      (hl), $C9           ; RET
+                ld      de, bdos_entry
+                call    install_hook        ; RST 30h / this ROM's slot / bdos_entry / RET
                 jp      install_p1blit  ; dskio's page-1 bounce, every host
 
 ; --- login_body - the $504E LOGIN canonical entry -------------------------
@@ -245,6 +251,14 @@ dbt_clr:
 hr_rdmain:
                 ld      a, (EXPTBL)         ; the main ROM's slot (MSX2 TH: EXPTBL's first byte)
                 jp      RDSLT
+; bsv_put -- BSAVE's byte A to the file (dout_put), HL and BC kept (disk/kernel-binio.asm).
+bsv_put:
+                push    hl
+                push    bc
+                call    dout_put
+                pop     bc
+                pop     hl
+                ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
                 jp      k_4EDE          ; $4EDE: COMMAND.COM-load kernel veneer
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)
@@ -525,6 +539,29 @@ fac_mag:
                 ret     z                   ; CF = 0 (or's)
                 scf
                 ret
+; mpd_scan -- a name without a drive prefix: no `:` in it is a disk name on the default drive. HL = the
+; name, E = its length; HL, DE and BC kept.
+mpd_scan:
+                ld      a,e
+                or      a
+                ret     z
+                push    hl
+                push    bc
+                ld      b,e
+mps_lp:
+                ld      a,(hl)
+                inc     hl
+                cp      ':'
+                jr      z,mps_no
+                djnz    mps_lp
+                pop     bc
+                pop     hl
+                xor     a                   ; the default drive
+                jp      mpd_div
+mps_no:
+                pop     bc
+                pop     hl
+                ret
                 ds      $504E - $, $00  ; pinned: LOGIN entry
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry
@@ -535,6 +572,13 @@ k_504E:
 ; real runtime DTA (black-box callseq/capture/callwatch). Body =
 ; setdta_cache_body (free tail). CLEAN-ROOM: our own DE->$F23D store + the observed
 ; entry-register / write-target contract; no stock routine internals decoded.
+; a0_ix -- IX = FCB #0 (dout_slot0), channel #0's FCB (ASCII LOAD / MERGE / SAVE ,A).
+; Clobbers A, DE, HL.
+a0_ix:
+                call    dout_slot0
+                push    hl
+                pop     ix
+                ret
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
                 jp      setdta_cache_body ; ($F23D) := DE (the runtime DTA)
@@ -608,6 +652,11 @@ dsl_prompt:
                 ds      $509F - $, $00  ; pinned: DSKRST entry
 k_509F:
                 jp      dskrst_fl       ; $509F: BDOS $0D DSKRST canonical entry: a dirty FAT out first, then w50a9_stub
+; dta_80 -- DSKRST's DTA reset: both cells := $0080 (DTA_DEFAULT). Clobbers HL. Entered
+; only by `call`.
+dta_80:
+                ld      hl, DTA_DEFAULT
+                jp      dta_set
                 ds      $50A9 - $, $00  ; pinned: the kernel's $50A9 target
 w50a9_stub:
                 ld      a, $FF          ; MSX-DOS has been booted: the CF-3300
@@ -726,7 +775,7 @@ mna_wn:
                 ld      (FWR_CLUS),hl
                 call    dout_secread        ; FAT_DBUF = the record's sector
                 pop     bc
-                jp      c,dwr_raise
+                jp      c,ms_bl_io
                 ld      hl,FAT_DBUF
                 bit     0,(ix+34)           ; the sector's second half?
                 jr      z,mna_src
@@ -826,5 +875,6 @@ msl_go:
                 ld      a,8
 msf_ret:
                 ld      (FACTYP),a
+ms_iy2:
                 ld      iy,2                ; BASIC's return word
                 jp      ch_drop

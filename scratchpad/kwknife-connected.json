@@ -1,5 +1,5 @@
 {
- "rom_fingerprint": "b5bb4271 49289c4a 581b1fd0 3556ddb9",
+ "rom_fingerprint": "dfe21698 b077fd89 33bbdfb2 d94610d6",
  "rows": {
   "ABS": {
    "connected": true,
@@ -458,11 +458,11 @@
   "EOF": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "eof",
    "subject": "EOF",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "EQV": {
@@ -818,11 +818,11 @@
   "LOC": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "loc",
    "subject": "LOC",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "LOCATE": {
@@ -838,11 +838,11 @@
   "LOF": {
    "connected": true,
    "modes": {
-    "fn": "DIVERGENT"
+    "fn": "MISSING"
    },
    "row": "lof",
    "subject": "LOF",
-   "verdict": "DIVERGENT",
+   "verdict": "MISSING",
    "weak": false
   },
   "LOG": {
@@ -1839,7 +1839,7 @@
   "EOF": {
    "connected": true,
    "rows": {
-    "eof": "DIVERGENT"
+    "eof": "MISSING"
    }
   },
   "EQV": {
@@ -2076,7 +2076,7 @@
   "LOC": {
    "connected": true,
    "rows": {
-    "loc": "DIVERGENT"
+    "loc": "MISSING"
    }
   },
   "LOCATE": {
@@ -2088,7 +2088,7 @@
   "LOF": {
    "connected": true,
    "rows": {
-    "lof": "DIVERGENT"
+    "lof": "MISSING"
    }
   },
   "LOG": {
@@ -2591,5 +2591,5 @@
    }
   }
  },
- "written": "2026-12-08 03:35:45"
+ "written": "2026-12-08 21:53:43"
 }

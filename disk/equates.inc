@@ -138,6 +138,8 @@ H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
 H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
 H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
 SAVTXT          equ     $F6AF   ; PUBLISHED: the text pointer at the current statement's start
+SAVEND          equ     $F87D   ; PUBLISHED: BSAVE / BLOAD's end address
+SAVENT          equ     $FCBF   ; PUBLISHED: BSAVE / BLOAD's execution address
 H_PARD          equ     $FEB2   ; MS-BASIC: a file name's device prefix
 H_BINS          equ     $FE71   ; MS-BASIC: SAVE of the program, tokenised
 H_LOC           equ     $FE99   ; MS-BASIC: LOC(n), the block at HL
@@ -448,6 +450,13 @@ RND_HSEC        equ     $EFEC   ; (2) word
 ; leave it. Zeroed by INIT (rh_init).
 ; Evidence: scratchpad/AE_wpfile_flushpts.out.
 DBUF_DIRTY      equ     $EFEE   ; (2) word
+; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
+BSV_DRV         equ     $EFF2   ; the drive, 0 = the default (1 B)
+BSV_FL          equ     $EFF3   ; bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B)
+BSV_STUB        equ     $EFF4   ; the CALLF stub to bsv_go the name's parse returns through, later BLOAD
+                                ; ,R's `pop hl / ret` back to the statement's end; BSV_ARG's cells (6 B)
+BSV_ARG         equ     $EFF4   ; over the spent stub: the addresses as given -- BSAVE start, end, exec;
+                                ; BLOAD offset (6 B)
 ; JIFFY at the last sector command (fdc_prep sets it every
 ; time); DSKCHG's clock -- "unchanged" only within ~2 s of it. It must not share
 ; RND_HSEC's cell: every sector command would write JIFFY into the held-sector tag.

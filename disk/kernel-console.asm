@@ -147,13 +147,8 @@ mfl_item:
                 cp      'S'
                 jr      nz,mfl_syn
                 inc     hl
-                call    skip_sp             ; PTRGET wants the name's first letter
-                ld      ix,$5EA4            ; PTRGET: DE = the variable
-                call    CALBAS
-                ld      a,(FACTYP)
-                cp      3
-                ld      a,13                ; Type mismatch: not a string
-                jp      nz,hk_err_exit
+                call    ms_strvar           ; DE = the variable
+                jp      nz,mls_tm           ; not a string
                 pop     bc                  ; C = the width
                 push    hl
                 ld      hl,(FLD_CUROFF)
@@ -177,8 +172,20 @@ mfl_item:
                 pop     hl
                 jr      mfl_item
 mfl_syn:
-                ld      a,2                 ; Syntax error
-                jp      hk_err_exit
+                jp      hkd_syn             ; Syntax error
+; ms_strvar -- PTRGET from the name's first letter (blanks skipped): DE = the variable. ms_strfrm -- FRMEVL.
+; Both: A = FACTYP, Z = a string. HL past the text read.
+ms_strvar:
+                call    skip_sp
+                ld      ix,$5EA4            ; PTRGET
+                jr      ms_strchk
+ms_strfrm:
+                ld      ix,$4C64            ; FRMEVL
+ms_strchk:
+                call    CALBAS
+                ld      a,(FACTYP)
+                cp      3
+                ret
 
 ; ms_lset / ms_rset -- H.LSET / H.RSET: HL = the text past the token, `v$ = s$`. s$'s bytes go into v$'s
 ; own bytes: from the left (LSET) or the right (RSET), the rest blanks; a longer s$ loses its right end.
@@ -190,26 +197,18 @@ ms_lset:
                 xor     a
                 ei
                 ld      (LRSET_JUST),a
-                call    skip_sp
-                ld      ix,$5EA4            ; PTRGET: DE = the target
-                call    CALBAS
-                ld      a,(FACTYP)
-                cp      3
+                call    ms_strvar           ; DE = the target
                 jr      nz,mls_tm
                 push    de                  ; [the target's descriptor]
                 call    skip_sp
                 cp      $EF                 ; `=`
                 jr      nz,mfl_syn
                 inc     hl
-                ld      ix,$4C64            ; FRMEVL
-                call    CALBAS
-                ld      a,(FACTYP)
-                cp      3
+                call    ms_strfrm
                 jr      nz,mls_tm
                 ex      (sp),hl             ; [the text]; HL = the target's descriptor
                 push    hl
-                ld      ix,$67D0            ; FRESTR: HL = the source's descriptor, its temporary freed
-                call    CALBAS
+                call    hkd_frestr          ; HL = the source's descriptor, its temporary freed
                 pop     de                  ; DE = the target's descriptor
                 ld      c,(hl)              ; C = the source's length
                 inc     hl
@@ -270,8 +269,6 @@ mls_done:
                 jp      fb_stmt_end
 mls_tm:
                 ld      a,13                ; Type mismatch
-                jp      hk_err_exit
-
 hdg_raise:
                 jp      hk_err_exit         ; A = the code; never returns
 
@@ -369,6 +366,20 @@ rr_at_size:
                 ret     nz
                 ld      a, (ix+35)
                 cp      (ix+18)
+                ret
+login_body:
+                ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
+                ld      b, a                ; B := DRVCNT (loop counter, temporarily)
+                ld      hl, 1
+                or      a
+                jr      z, login_bits_done  ; DRVCNT=0 -> bitmap 0 (defensive)
+login_shift:
+                add     hl, hl
+                djnz    login_shift
+login_bits_done:
+                dec     hl
+                ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
+                ld      b, 0                ; B := 0 (LOGIN exit contract)
                 ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:

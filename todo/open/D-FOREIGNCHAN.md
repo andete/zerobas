@@ -163,16 +163,23 @@
         [`AE_pard_ref.out`](../../scratchpad/AE_pard_ref.out)), NOFO (OPEN without FOR), BAKU (INPUT #'s one-byte
         back-up), POSD (patched, not a call), and H.SETS outside the channel range. Each gets its contract measured,
         then its handler; NODE's prefix parse moves to PARD.
-      🔎 **BSAVE / BLOAD (open, 2026-12-08):** no byte hook fires; the reference's NULO does the transfer (its data
-        appears after NULO returns, before BASIC's close; SAVENT $FCBF := exec + offset, SAVEND $F87D the end). NULO
-        tells the statement by SAVSTK - SP: 28 BSAVE, 26 BLOAD, 10-14 every other open, the same inside FOR / GOSUB
-        ([`AE_nulodepth_ref.out`](../../scratchpad/AE_nulodepth_ref.out)). BSAVE's start is in BC and slot 8,
-        BLOAD's offset in BC and slot 7 ([`AE_bsargs_ref.out`](../../scratchpad/AE_bsargs_ref.out),
-        [`AE_bload_ref.out`](../../scratchpad/AE_bload_ref.out)). On this ROM BASIC answers Bad file name right
-        after NODE and never calls NULO, with registers identical to the reference's; not PARD's flags, not a
-        hook cell's first byte (NOFO, BAKU, POSD, SETS each poked), not F6AC / F772 / F3F6 / H.TIMI; with PARD
-        claimed (below) a prefixed name fails the same way. Still unexplained; the rest of the reference's set
-        (NOFO, BAKU, POSD) first.
+      ✅ **BSAVE / BLOAD CONVERTED (2026-12-09):** H.PARD takes the statement as the reference does: for a disk
+        name in a BSAVE or BLOAD statement, BASIC's stack slot 3 at H.PARD (the word the name's parse returns
+        through; the only one H.PARD changes, and only for these two statements,
+        [`AE_pardslot_ref.out`](../../scratchpad/AE_pardslot_ref.out)) is pointed at a CALLF stub in RAM, so the
+        parse returns into disk/kernel-binio.asm with HL on the `,` past the name. The arguments go through FRMQNT;
+        the file is file 0's block through ms_nulo's open (msn_open). BLOAD of a file without the $FE marker is Bad
+        file mode, as on the reference. Rows bsave, bloadr, bsvvram, bsverr agree, 39 of 39
+        ([`AE_binio_ref.out`](../../scratchpad/AE_binio_ref.out),
+        [`foreignbasic_binio_run.out`](../../scratchpad/foreignbasic_binio_run.out)).
+        - The reference points the word at H.PARD's own cell and tells the two entries apart there; ours is a stub
+          of its own, so H.PARD's handler has one entry. Not observable on the screen or in BASIC's registers.
+        - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
+          by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
+        - Residual: hkk_open_check (KILL / NAME / COPY of an open file) still reads zerobas's channel table
+          (FCH_MODES); under a foreign BASIC it must walk FILTAB's blocks.
+        - Residual: main prints the disk ROM's line by a CALSLT to $7F7C, a private crossing; H.RUNC's tail
+          prints it on a foreign BASIC already.
       ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,
         BASIC's return word dropped (NODE skipped); other names return plainly. Row prefix agrees.
       ✅ **RANDOM GET / PUT CONVERTED (2026-12-08):** NOFO parses `LEN=` (FRMQNT; 1..256, A kept: it is the

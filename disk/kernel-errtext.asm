@@ -7,34 +7,42 @@
 ; ms_pard -- H.PARD, a file name's device prefix: HL = the name, E = its length. A drive prefix (`A:`, `B:`) is
 ; this ROM's: A = the drive (1, 2), HL past the prefix, E two less, and BASIC's return word dropped, so its own
 ; device parse and H.NODE are skipped, as on the reference. Any other name returns plainly, A = its second
-; character with the flags of a compare with ':'.
-; Evidence: scratchpad/AE_pard_ref.out.
+; character with the flags of a compare with ':'. A disk name in BSAVE or BLOAD also sends the statement back
+; to bsv_go after the name (mpd_div).
+; Evidence: scratchpad/AE_pard_ref.out, scratchpad/AE_pardslot_ref.out.
 ms_pard:
                 ld      a,e
                 cp      2
-                ret     c
+                jr      c,mpd_ret
                 inc     hl
                 ld      a,(hl)
                 dec     hl
                 cp      ':'
-                ret     nz
+                jr      nz,mpd_ret
                 ld      a,(hl)
                 and     $DF                 ; upper case
                 sub     'A'-1
                 jr      z,mpd_no
                 cp      3
                 jr      nc,mpd_no           ; not A: or B:
+                push    af
+                call    mpd_div
+                pop     af
                 inc     hl
                 inc     hl
                 dec     e
                 dec     e
-                ld      iy,2
-                jp      ch_drop
+                jp      ms_iy2
 mpd_no:
                 inc     hl
                 ld      a,(hl)
                 dec     hl
                 cp      ':'
+                ret
+mpd_ret:
+                push    af
+                call    mpd_scan
+                pop     af
                 ret
 
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: scratchpad/AE_errtexts_vg.out) ---
@@ -195,6 +203,20 @@ ho_tpl_end:
 ; selected, then `,`, then the sector. out DE = the sector, HL past it, A = (HL).
 hkd_ds:
                 call    hkd_num             ; DE = the drive
+                call    hkd_drv
+                push    hl
+                call    drv_select          ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
+                pop     hl
+                ld      a, (hl)
+                cp      ','
+                jr      nz, hkd_syn
+                call    hkd_chr             ; past `,`
+                call    hkd_num             ; DE = the sector
+                ld      a, (hl)
+                ret
+; hkd_drv -- E = the drive (D = 0) into DK_FCB_DRV; else Illegal function call (not a byte) or Bad drive name
+; (3 and up), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
+hkd_drv:
                 ld      a, d
                 or      a
                 ld      a, 5                ; (flags kept) not a byte: Illegal function call
@@ -205,15 +227,6 @@ hkd_ds:
                 jr      nc, hkd_raise
                 ld      a, e
                 ld      (DK_FCB_DRV), a
-                push    hl
-                call    drv_select          ; DSKI$ / DSKO$ go straight through DSKIO, past fat_mount
-                pop     hl
-                ld      a, (hl)
-                cp      ','
-                jr      nz, hkd_syn
-                call    hkd_chr             ; past `,`
-                call    hkd_num             ; DE = the sector
-                ld      a, (hl)
                 ret
 hkd_chk:                                    ; after the sector I/O: CF = failed
                 ld      a, (DISKOP_ERR)     ; the mapped code (70 offline, 69 I/O, ...)

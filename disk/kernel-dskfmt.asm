@@ -236,8 +236,6 @@ fmt_head:
 ; host that runs a program.
 ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
 hk_format_gate:
-                call    zb_host_cmp
-                jp      z,hk_format
                 ld      de,$8000            ; page 2: the track buffer, as the CF-3300's
                 jr      fmt_wk
 ; fmt_dos -- $4025, MSX-DOS's FORMAT: keys through our own CHGET body (page 0 is RAM there);
@@ -750,3 +748,43 @@ p1n_flip:       xor     0                   ; page 1's primary bits: ours -> the
                 ei
                 ret
 p1n_end:
+; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
+; Out: HL = the size's high word; A, BC, DE untouched.
+fcb_fatst:
+                ld      l, (ix+26)
+                ld      h, (ix+27)
+                ld      (FAT_FIRSTCLUS), hl
+                ld      l, (ix+16)
+                ld      h, (ix+17)
+                ld      (FAT_FILESIZE), hl
+                ld      l, (ix+18)
+                ld      h, (ix+19)
+                ld      (FAT_FILESIZE+2), hl
+                ret
+; wrblk_size_max -- BDOS_WRBYTES(32) := max(FAT_FILESIZE, WRBLK_MULACC): a 32-bit unsigned
+; compare (MSB byte first); copies the winner into BDOS_WRBYTES.
+wrblk_size_max:
+                call    mulacc_cmp
+                ld      hl, WRBLK_MULACC
+                jr      nc, to_wrbytes      ; MULACC >= FILESIZE: the new size
+                ld      hl, FAT_FILESIZE    ; MULACC < FILESIZE: the old size wins
+; to_wrbytes -- BDOS_WRBYTES := the 4 bytes at HL; copy4 -- (DE) := the 4 bytes at HL.
+; Clobber BC; HL / DE end past the copy.
+to_wrbytes:
+                ld      de, BDOS_WRBYTES
+copy4:
+                ld      bc, 4
+                ldir
+                ret
+; dskio_bump: FDC_DEST := HL; FDC_LSEC += 1; FDC_CNT -= 1, the per-sector advance for both
+; directions. Both read arms must store the destination: the page-1 arm's FDC_DEST is
+; SECTOR_BUF until this puts the real one back.
+dskio_bump:
+                ld      (FDC_DEST), hl
+                ld      hl, (FDC_LSEC)
+                inc     hl
+                ld      (FDC_LSEC), hl
+                ld      a, (FDC_CNT)
+                dec     a
+                ld      (FDC_CNT), a
+                ret

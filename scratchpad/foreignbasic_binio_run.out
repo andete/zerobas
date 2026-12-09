@@ -1,0 +1,42 @@
+SAME   banner
+SAME   files
+SAME   files_pat
+SAME   files_nf
+SAME   dskf
+SAME   kill
+SAME   name
+SAME   copy
+SAME   errs_lo
+SAME   errs_hi
+SAME   prog
+SAME   syntax
+SAME   dosbasic
+SAME   dski
+SAME   dsko
+SAME   format
+SAME   mki
+SAME   mks
+SAME   load
+SAME   loadr
+SAME   openin
+SAME   opennf
+SAME   openout
+SAME   append
+SAME   savea
+SAME   savetok
+SAME   bigout
+SAME   prefix
+SAME   eofloc
+SAME   eofbig
+SAME   randio
+SAME   randerr
+SAME   field
+SAME   fielderr
+SAME   bsave
+SAME   bloadr
+SAME   bsvvram
+SAME   bsverr
+SAME   system
+foreignbasic: 39 rows, 0 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 39 hit, 39 miss, 39 stored

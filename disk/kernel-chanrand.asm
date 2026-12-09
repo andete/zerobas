@@ -181,6 +181,22 @@ swr_pos:
                 ld      c, l
                 ld      (WRBLK_CURSEC), hl  ; for the write-back's +30 (no WRBLK runs between)
                 jp      wrblk_seek          ; FAT_CURCLUS / FAT_CLUSSEC := n's place
+; bin_open -- file 0 (BASIC's own for LOAD / SAVE) opened in mode A on BSV_DRV: msn_open. IX = its row.
+bin_open:
+                ld      hl,(FILTAB)
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)
+                ex      de,hl
+                ld      e,a                 ; the mode asked: the mode it gets
+                ld      bc,(BSV_DRV-1)      ; B = the drive
+                call    msn_open
+                ld      hl,(PTRFIL)
+                jp      ms_row
+; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF.
+fmt_key_nl:
+                call    fmt_key
+                jp      dsb_nl              ; CR LF
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -210,7 +226,7 @@ mdg_tok:
 mdg_get:
                 call    fat_rand_get
 mdg_fin:
-                jp      c,dwr_raise         ; the pending code (70 with the disk out)
+                jp      c,ms_bl_io         ; the pending code (70 with the disk out)
                 call    rnd_loc             ; done: LOC := n
                 xor     a
                 ld      h,a

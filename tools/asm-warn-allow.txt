@@ -740,7 +740,6 @@ sub basic/sysvars.inc unused FILTAB
 sub basic/sysvars.inc unused FILVRM
 sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
-sub basic/sysvars.inc unused FMT_RESULT
 sub basic/sysvars.inc unused FNKFLG
 sub basic/sysvars.inc unused FOPEN_SEL
 sub basic/sysvars.inc unused FOPEN_SEL_AOPEN
@@ -817,7 +816,7 @@ sub basic/sysvars.inc unused H_READ
 sub basic/sysvars.inc unused H_RSET
 sub basic/sysvars.inc unused H_RUNC
 sub basic/sysvars.inc unused H_STKE
-sub basic/sysvars.inc unused H_SYST
+sub basic/sysvars.inc unused PROCNM
 sub basic/sysvars.inc unused H_TIMI
 sub basic/sysvars.inc unused INIT32
 sub basic/sysvars.inc unused INP_CURSOR

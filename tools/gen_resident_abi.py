@@ -274,7 +274,6 @@ REQUIRED_DISK_RAM = [
     # disk.rom's hk_format; main keeps the DISKSLOT_OK gate and the H_FORM
     # crossing. The two tenant cells and the entry constants come from main's sym
     # file so a sysvar move or an entry-table change cannot leave disk.rom stale.
-    "FMT_RESULT",               # tenant -> main: 0 ok / 1 write error (or absent)
     "LINEBUF",                  # read_line's line buffer: the typed choice
     "SUBROM_ENTRY_BASE_P1",     # a constant: the sub-ROM page-1 jp-table base
     "SUBROM_IDX_FORMAT",        # a constant: format_tenant's entry index

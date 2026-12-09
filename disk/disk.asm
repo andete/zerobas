@@ -139,6 +139,7 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "kernel-filecmd.asm"
                 include "kernel-dskfmt.asm"
                 include "kernel-errtext.asm"
+                include "kernel-binio.asm"
                 include "kernel-dirsearch.asm"
                 include "runtime.asm"
                 ; D-IFFREAD2 (2026-11-14): the two RAM templates that grew by a second

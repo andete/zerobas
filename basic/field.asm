@@ -550,10 +550,3 @@ cl_leaf:
 
 
 
-; gp_fin -- shared tail: pop the cursor; CF -> disk_error (the pending DSKIO code,
-; else `load error`); else the next statement. CALL FORMAT (basic/format.asm
-; exc_go, a `jr`) also ends here.
-gp_fin:
-                pop     hl
-                jp      c,disk_error
-                jp      exec_stmt

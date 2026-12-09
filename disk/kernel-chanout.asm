@@ -295,13 +295,13 @@ wrblk_fcbstate:
 dwr_fail:
                 ld      a,(DISKOP_ERR)
                 cp      66
-                jp      nz,dwr_raise
+                jp      nz,ms_bl_io
                 call    dout_slot0
                 push    ix
                 pop     de
                 or      a
                 sbc     hl,de
-                jp      nz,dwr_raise        ; a numbered file
+                jp      nz,ms_bl_io        ; a numbered file
                 call    hcc_entry           ; its successful DSKIO cleared the code
                 ld      a,66
                 jp      hk_err_exit
@@ -389,6 +389,13 @@ ms_nulo:
                 ret     nz
                 ld      a,2
 msn_go:
+                call    msn_open
+                ld      iy,6
+                jp      ch_drophl
+; msn_open -- ms_nulo's open, callable: HL = the block, B = the device, A = the mode it gets (1, 2, $80, 4),
+; E = the mode asked (8 for APPEND). Out: PTRFIL = the block, IX = its FCB row; mode 1: B = the first byte,
+; DE = the length. Raises on a failure.
+msn_open:
                 ei
                 ld      (PTRFIL),hl
                 ld      (hl),a              ; +0: the mode
@@ -408,7 +415,7 @@ msn_go:
                 call    dop_link            ; +1/+2 := the FCB, +6 := 0
                 call    fat_mount
                 pop     de
-                jp      c,dwr_raise
+                jp      c,ms_bl_io
                 ld      a,e
                 dec     a
                 jr      z,msn_in
@@ -440,11 +447,9 @@ msn_out:
                 pop     hl
                 inc     hl
                 call    fat_dir_create      ; HL = the 8.3 name; make or truncate
-                jp      c,dwr_raise
+                jp      c,ms_bl_io
 msn_made:
-                call    dout_dirpos         ; +25: the entry, for CLOSE's stamp
-                ld      iy,6
-                jp      ch_drophl
+                jr      dout_dirpos         ; +25: the entry, for CLOSE's stamp
 msn_in:
                 call    ff_name
                 ld      a,53                ; File not found
@@ -462,8 +467,7 @@ msn_in:
                 ld      (hl),$80            ; +7 := $80, which sends BASIC's LOAD to H.BINL
 msn_txt:
                 ld      de,(FAT_FILESIZE)
-                ld      iy,6
-                jp      ch_drophl
+                ret
 
 ; ms_filo -- H.FILO, one byte to an output file: HL = the block = PTRFIL; the byte is the high half of the
 ; word BASIC pushed with AF (slot 1). Out: A = the byte, BC / DE / HL as BASIC pushed them (slots 2..4).
@@ -481,7 +485,7 @@ ms_filo:
                 call    dout_put
                 pop     af
                 ld      iy,10
-                jp      ch_dropall
+                jr      ch_dropall
 
 ; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
 ; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
@@ -532,9 +536,7 @@ msc_rnd:
 msc_ent:
                 call    hcc_entry           ; the directory entry, then the FAT
                 ret     nc
-dwr_raise:
-                ld      a,(DISKOP_ERR)
-                jp      hk_err_exit
+                jp      ms_bl_io            ; raise the pending disk code
 
 ; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
 ms_close:

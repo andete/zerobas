@@ -140,17 +140,12 @@ dsm_shr:
                 jr      c, ds_none          ; (defensive) offset beyond root
                 ld      (FAT_DIRREM), hl
 dsm_secloop:
-                call    dirrem_z
-                jr      z, ds_none          ; scanned every remaining root sector
-                ld      de, (FAT_DIRSEC)
-                call    rs_mbuf             ; the directory is read into FAT_MBUF
-                jr      c, ds_none          ; FDC error -> exhausted (no entry)
-                ; start entry-in-sector = BDOS_SRCHIDX & 15
+                call    dir_ldm             ; HL = FAT_MBUF, the sector read; Cy: none left, or an FDC error
+                jr      c, ds_none          ; -> exhausted (no entry)
+                ; start entry-in-sector = BDOS_SRCHIDX & 15; HL = FAT_MBUF + entry*32
                 ld      a, (BDOS_SRCHIDX)
                 and     $0F
                 ld      c, a                ; C = entry index within this sector
-                ; HL = FAT_MBUF + entry*32
-                ld      hl, FAT_MBUF
                 ld      b, a                ; (Z from the `and $0F`: the loads keep it)
                 jr      z, dsm_athl
 dsm_addent:
@@ -429,23 +424,9 @@ fdel_more:
 fdel_one:
                 call    fcb_ix              ; IX = kernel FCB-copy pointer (held throughout), its drive
                 call    mnt_find            ; FAT_FIRSTCLUS/FAT_FILESIZE set (a miss -> fren_miss)
-                ld      hl, (FAT_FIRSTCLUS)
-                ld      a, h
-                or      l
-                jr      z, fdel_relocate    ; zero-length file: no chain to free
-fdel_free_loop:
-                push    hl                  ; stack: [cur cluster]
-                call    fat_next_cluster    ; HL := next link (cur was consumed as input)
-                ex      (sp), hl            ; stack: [next]; HL := cur
-                call    fwfe_zero ; zero cur's entry in every on-disk FAT copy: free = $000 (Microsoft FAT spec sec 3.2)
-                jr      c, fdel_chain_ioerr
-                pop     hl                  ; HL := next
-                call    hl_cmp_eoc
-                jr      nc, fdel_relocate   ; next >= $0FF8 -> chain fully freed
-                add     hl, de              ; HL := next again (undo the probe subtraction)
-                jr      fdel_free_loop
-fdel_chain_ioerr:
-                pop     hl                  ; discard the saved "next", keep the stack balanced
+                ld      hl, (FAT_FIRSTCLUS) ; (0 for a zero-length file: nothing to free)
+                call    fat_free_chain      ; zero every link in every FAT copy (Microsoft FAT spec sec 3.2)
+                jr      nc, fdel_relocate
 fdel_ioerr:
                 jp      fren_ioerr          ; clr_f306, CF, A = 2
 fdel_relocate:
@@ -461,37 +442,7 @@ fdel_relocate:
 fdel_ok:                                    ; (fdel_body's success exit too)
                 jp      fw_hl0              ; $F306 := 0, A = HL = 0
 
-; mnt_find: IX = an FCB: fat_mount, then fat_find its name (+1). Found: returns, HL = the entry, Cy = 0.
-; Unreadable or not found: DROPS its return address and goes to fren_miss (A = $FF, Cy = 1), so the
-; caller's own caller gets that answer; nothing else may be on the stack. mf_find skips the mount.
-mnt_find:
-                push    ix
-                pop     de
-                call    fat_mount
-                jr      c, mf_miss
-mf_find:
-                push    ix
-                pop     hl
-                inc     hl                  ; HL -> FCB+1, the 8.3 name (fat_find's contract)
-                call    fat_find
-                ret     nc
-mf_miss:
-                pop     af                  ; (A and the flags are fren_miss's)
-                jp      fren_miss
 
-; fcb_fatst: FAT_FIRSTCLUS := FCB +26..27, FAT_FILESIZE := FCB +16..19 (IX = the FCB).
-; Out: HL = the size's high word; A, BC, DE untouched.
-fcb_fatst:
-                ld      l, (ix+26)
-                ld      h, (ix+27)
-                ld      (FAT_FIRSTCLUS), hl
-                ld      l, (ix+16)
-                ld      h, (ix+17)
-                ld      (FAT_FILESIZE), hl
-                ld      l, (ix+18)
-                ld      h, (ix+19)
-                ld      (FAT_FILESIZE+2), hl
-                ret
 
 ; rrnd_position / rrnd_sector / rdrnd_body / wrrnd_body: MSX-DOS-1 kernel RDRND ($21) / WRRND ($22),
 ; the bodies of canonical entries $4788/$4793 (tier2-m26-spec.md §2.3). CLEAN-ROOM. Entry is the same
@@ -530,10 +481,7 @@ rrnd_pos_hl:                                ; srd_pos: HL = the record
                 ; the last-found file.
                 call    fat_mount
                 jr      c, rrnd_pos_drop    ; unreadable disk -> both callers' Cy path
-                push    ix
-                pop     hl
-                inc     hl                  ; HL -> copy+1, the 8.3 name (fat_find's contract)
-                call    fat_find            ; Cy=0 found -> FAT_FIRSTCLUS/FAT_FILESIZE set
+                call    ff_ix               ; the 8.3 name at IX+1; Cy=0 found -> FAT_FIRSTCLUS/FAT_FILESIZE set
                 jr      c, rrnd_pos_drop    ; no such file -> both callers' Cy path
                 ; The chain and the size come from the FCB, not the directory: the entry is only rewritten at
                 ; FCLOSE, so after WRRND / WRBLK / WRZER grew an open file the directory still holds its old

@@ -55,17 +55,15 @@ fat_io_find:
 fat_io_getbyte:
                 ; EOF once every file byte has been delivered (FREAD_LEFT == 0).
                 ld      hl, (FREAD_LEFT)
-                ld      de, (FREAD_LEFT + 2)
                 ld      a, h
                 or      l
-                or      d
-                or      e
+                ld      hl, (FREAD_LEFT + 2)
+                or      h
+                or      l
                 jr      z, fig_eof
-                ; refill the sector buffer if exhausted (OFF >= 512).
-                ld      hl, (FREAD_OFF)
-                ld      de, 512
-                or      a
-                sbc     hl, de
+                ; refill the sector buffer if exhausted (OFF >= 512: its high byte 2 or more).
+                ld      a, (FREAD_OFF + 1)
+                cp      2
                 jr      c, fig_have         ; OFF < 512 -> bytes left in FAT_DBUF
                 call    fat_read_file_sector
                 jr      c, fig_eof          ; chain ended early -> EOF (size bounded)
@@ -75,16 +73,20 @@ fig_have:
                 ; A = FAT_DBUF[OFF]; advance OFF and decrement LEFT.
                 ld      hl, (FREAD_OFF)
     IF DISK_BUILD
+                inc     hl
+                ld      (FREAD_OFF), hl
+                dec     hl
                 call    hl_plus_dbuf        ; (disk/pageenv.asm)
+                ld      b, (hl)             ; B = the byte (survives the bookkeeping)
     ELSE
                 ld      de, FAT_DBUF        ; per-ROM; see the header
                 add     hl, de
-    ENDIF
                 ld      a, (hl)
                 ld      b, a                ; B = the byte (survives the bookkeeping)
                 ld      hl, (FREAD_OFF)
                 inc     hl
                 ld      (FREAD_OFF), hl
+    ENDIF
                 ; FREAD_LEFT -= 1 (4-byte LE decrement).
     IF DISK_BUILD
                 ; as two words: the high word borrows only when the low one was 0.

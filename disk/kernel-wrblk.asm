@@ -17,10 +17,7 @@ fsize_body:
                 call    fcb_ix              ; IX = the kernel's FCB copy ($DA40), its drive selected; DE still holds it
                 call    fat_mount
                 jr      c, fsize_miss
-                push    ix
-                pop     hl
-                inc     hl                  ; HL -> copy+1, the 8.3 name (fat_find takes no DE)
-                call    fat_find            ; Cy=0 found -> FAT_FILESIZE set
+                call    ff_ix               ; the 8.3 name at IX+1            ; Cy=0 found -> FAT_FILESIZE set
                 jr      c, fsize_miss
                 ; r0..r2 := ceil(FAT_FILESIZE / 128) = (size + 127) >> 7, 24-bit.
                 ld      hl, (FAT_FILESIZE)
@@ -664,29 +661,15 @@ wshrink_atlast:
                 ; HL = the cluster to keep as the file's new (and only surviving) tail.
                 push    hl
                 call    fat_next_cluster    ; HL := its current link (the old tail start)
-                ld      (WRBLK_NEXTCLUS), hl
-                pop     hl                  ; HL = the keep-cluster
+                ex      (sp), hl            ; [the old tail]; HL = the keep-cluster
                 ld      de, EOC
                 call    fat_write_fat_entry ; keep-cluster := EOC in every FAT copy
-ws_next:                                    ; (the freeloop's tail too)
+                pop     hl                  ; the old tail (flags kept)
                 ret     c                   ; I/O error, CF = 1
-                ld      hl, (WRBLK_NEXTCLUS)
-                jr      wshrink_freeloop
+                jp      fat_free_chain      ; free it; CF = 1 on an I/O error
 wshrink_empty:
                 ld      hl, (FAT_FIRSTCLUS) ; HL = old first cluster (the whole chain to free)
                 ld      de, 0               ; the file becomes clusterless
                 ld      (FAT_FIRSTCLUS), de
-wshrink_freeloop:
-                ld      a, h
-                or      l
-                ret     z                   ; HL == 0 -> nothing to free, CF = 0 from `or l`
-                call    hl_cmp_eoc
-                add     hl, de              ; carries iff HL < $0FF8
-                ret     nc                  ; HL >= $0FF8 (EOC): nothing more to free, CF = 0
-                push    hl                  ; HL = cluster to free
-                call    fat_next_cluster    ; HL := its current link
-                ld      (WRBLK_NEXTCLUS), hl
-                pop     hl                  ; HL = the cluster to free (restored)
-                call    fwfe_zero ; mark it free ($000)
-                jr      ws_next             ; atlast's tail (`jr` keeps CF)
+                jp      fat_free_chain      ; (0: nothing to free, CF = 0)
 
