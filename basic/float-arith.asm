@@ -1467,10 +1467,10 @@ widen_lhs_operand:
 ; value (used iff FACTYP==2). Dispatches on the current (live) FACTYP.
 ; Clobbers as whichever it calls.
 widen_rhs_operand:
-                call    factyp_is2
+                ld      a,(FACTYP)          ; not factyp_is2: that is page 1, and a disk ROM's MKS$ / MKD$ reach
+                cp      2                   ; here through FRCSNG with the disk ROM in page 1
                 jr      z,widen_int_to
                 jp      widen_fac_to
-
 ; --- widen_both_operands: DE = the rhs's plain int value -> stash into ----
 ; FP_TMP_B, widen ARGA<-lhs and ARGB<-rhs. The shared prelude of the float
 ; paths of combine_add/sub/mul/cmp/div_float. Clobbers as widen_lhs_operand +

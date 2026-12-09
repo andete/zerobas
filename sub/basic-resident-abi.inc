@@ -18,9 +18,9 @@ fp_cmp equ 037BFH
 dig15_iszero equ 0330CH
 arga_pack_fac equ 034F7H
 widen_fac_to equ 038F5H
-widen_uint_to equ 03B90H
+widen_uint_to equ 03B92H
 flt_to_int16 equ 032B9H
-vars_reset equ 03D65H
+vars_reset equ 03D67H
 penderr_set equ 02C57H
 flt_fmt equ 031DDH
 rl_vpeek equ 00B9AH
@@ -29,7 +29,7 @@ rl_vaddr equ 00BB2H
 rl_lastrow equ 00BD9H
 st_go equ 001F0H
 sub_isr_main equ 00B95H
-scan_isbd equ 03F88H
+scan_isbd equ 03F8AH
 crt_rows equ 03460H
 crt_cp equ 0346AH
 
@@ -68,7 +68,7 @@ p0_upcase equ 04247H   ; main's upcase
 p0_eval equ 04A8BH   ; main's eval
 p0_eval_byte_arg equ 044BEH   ; main's eval_byte_arg
 p0_stmt_bare_end equ 04257H   ; main's stmt_bare_end
-p0_mxf_require_end equ 03F02H   ; main's mxf_require_end
+p0_mxf_require_end equ 03F04H   ; main's mxf_require_end
 p0_ms_open equ 06D4AH   ; main's ms_open
 p0_fch_check_d equ 06F6FH   ; main's fch_check_d
 p0_fch_check_nz equ 06F80H   ; main's fch_check_nz
@@ -77,7 +77,7 @@ p0_fch_ctx_addr equ 06F08H   ; main's fch_ctx_addr
 p0_fch_do_close_ch equ 06F8AH   ; main's fch_do_close_ch
 p0_fch_close_all equ 06FCBH   ; main's fch_close_all
 p0_fatprim_op equ 0632AH   ; main's fatprim_op
-p0_cas_capture_cut equ 03F26H   ; main's cas_capture_cut
+p0_cas_capture_cut equ 03F28H   ; main's cas_capture_cut
 p0_cas_open_match equ 06758H   ; main's cas_open_match
 p0_cas_bufp_set equ 06767H   ; main's cas_bufp_set
 p0_cas_ascii_setup equ 067D3H   ; main's cas_ascii_setup
@@ -94,11 +94,11 @@ p0_run_prog_top equ 06718H   ; main's run_prog_top
 p0_disk_prog_load equ 0681CH   ; main's disk_prog_load
 p0_sv_tenant equ 0692CH   ; main's sv_tenant
 p0_bload_cont equ 06679H   ; main's bload_cont
-p0_fch_park equ 03CBCH   ; main's fch_park
+p0_fch_park equ 03CBEH   ; main's fch_park
 p0_list_all equ 06210H   ; main's list_all
 p0_cas_ascii_finish equ 068C6H   ; main's cas_ascii_finish
 p0_cas_capture_name equ 0672AH   ; main's cas_capture_name
-p0_cas_name_cut equ 03F29H   ; main's cas_name_cut
+p0_cas_name_cut equ 03F2BH   ; main's cas_name_cut
 p0_req_comma equ 031D5H   ; main's req_comma
 p0_check_expr_errors equ 04386H   ; main's check_expr_errors
 p0_key_drain equ 05AF8H   ; main's key_drain

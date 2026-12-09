@@ -675,7 +675,7 @@ def disk_code_seeds():
 
 def check_page1(argv, seeds=None) -> int:
     syms = load_syms(argv[0])
-    files = sorted(glob.glob("basic/*.asm"))
+    files = sorted(glob.glob("basic/*.asm") + glob.glob("basic/*.inc"))
     graph = build_callgraph(files)
     if seeds is None:
         seeds = seeds_from_inc(argv[1])

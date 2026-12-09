@@ -91,6 +91,7 @@ REQUIRED_SUB = [
 #
 # CODE: ceiling-checked, as the sub list is.
 REQUIRED_DISK_CODE = [
+    "zb_frcsng",                # FRCSNG ($2FB2): MKS$ / MKD$ call it by its published address, disk ROM in page 1
     "widen_int_to",             # MKS$/MKD$: an int argument
     "widen_fac_to",             # ...or a float one, widened into ARGA here
     "round_single_and_pack",    # MKS$/MKD$: pack ARGA as single
