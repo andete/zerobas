@@ -1,4 +1,4 @@
-- [ ] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI**
+- [x] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI**
       🎚️ TIER 1 — RE-TIERED (Joost 2026-12-03): the NEXT BIG TARGET, first of two (the second: D-MSX2STAGE) --
       "bring the disk rom basic abi to a finish so the disk rom extension can also run disk basic with e.g. a vg8020".
       (Was: TIER 6, "a goal, at lower priority", 2026-11-26.)
@@ -32,6 +32,11 @@
       there) and the line text "ZB Disk BASIC 1.0"; DSKI$ / DSKO$; FORMAT, taking D-BIOSFORMAT along; MKx$ / CVx last.
       Gate: `make foreignbasic-acceptance` (probes/disk/foreignbasic_acceptance.py: the VG-8020 + our disk ROM against
       the VG-8020 + NMS 1200, whole screens) -- done = its OPEN set empty (today OPEN: mki).
+
+      ✅ **DONE (2026-12-09):** `make foreignbasic-acceptance`: 43 rows, OPEN empty, 0 wrong
+        ([`foreignbasic_baku_run.out`](../../scratchpad/foreignbasic_baku_run.out)). What remains of the interface is
+        filed elsewhere: zerobas main driving the MS-BASIC channel chain (D-FOREIGNCHAN, D-IFACEVALID phase B), the
+        motor-off timing (D-MOTORTIMI). Next target per Joost 2026-12-08: D-MSX2STAGE.
 
       **PLAN AND STATUS (agreed 2026-12-04):**
       1. The acceptance suite -- DONE.

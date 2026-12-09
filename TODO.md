@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (207)
+## Open (206)
 
-### TIER 1 (20)
+### TIER 1 (19)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -20,7 +20,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-KWPROVEN — What proves a rung? T2, T4, T5 and T6 have no proving row type** -> [D-KWPROVEN](todo/open/D-KWPROVEN.md) <!-- item:open/D-KWPROVEN -->
 - [ ] **D-KWPROVEN-2 — T6: what bounds "the exhaustive error set"? The one rung still without a definition** -> [D-KWPROVEN-2](todo/open/D-KWPROVEN-2.md) <!-- item:open/D-KWPROVEN-2 -->
 - [ ] **D-DISKCONTRACT — The disk ROM's BIOS-level entries and the BDOS: what is compared, not only called** -> [D-DISKCONTRACT](todo/open/D-DISKCONTRACT.md) <!-- item:open/D-DISKCONTRACT -->
-- [ ] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI** -> [D-FOREIGNBASIC](todo/open/D-FOREIGNBASIC.md) <!-- item:open/D-FOREIGNBASIC -->
 - [ ] **D-MAIN7D31 — A reference disk ROM on our main ROM calls BASIC at $7D31 and $4173, landing mid-code** -> [D-MAIN7D31](todo/open/D-MAIN7D31.md) <!-- item:open/D-MAIN7D31 -->
 - [ ] **D-MSX2STAGE — Split the build so zerobas can stage C-BIOS's MSX2 / MSX2+ / turbo R BIOS-call fixes** -> [D-MSX2STAGE](todo/open/D-MSX2STAGE.md) <!-- item:open/D-MSX2STAGE -->
 - [ ] **D-MSX2SPEC — Elephant / goldfish spec pages for the MSX2 and MSX2+ BIOS calls** -> [D-MSX2SPEC](todo/open/D-MSX2SPEC.md) <!-- item:open/D-MSX2SPEC -->
@@ -245,8 +244,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (138)
+## Done (139)
 
+- [x] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI** -> [D-FOREIGNBASIC](todo/done/D-FOREIGNBASIC.md) <!-- item:done/D-FOREIGNBASIC -->
 - [x] **D-DEADSWEEPBLIND — tools/check_dead_code.py misses dead code and would call live DOS entries dead** -> [D-DEADSWEEPBLIND](todo/done/D-DEADSWEEPBLIND.md) <!-- item:done/D-DEADSWEEPBLIND -->
 - [x] **D-ITEMTRIAGE — One pass over the open items: close or merge the dead ones, re-check waiting claims** -> [D-ITEMTRIAGE](todo/done/D-ITEMTRIAGE.md) <!-- item:done/D-ITEMTRIAGE -->
 - [x] **PLAY(n) read right after PLAY sees a reference transient that zerobas does not reproduce** -> [X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY](todo/done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY.md) <!-- item:done/X-PLAY-N-READ-IMMEDIATELY-AFTER-PLAY -->

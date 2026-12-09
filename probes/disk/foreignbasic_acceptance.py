@@ -19,7 +19,7 @@ starts to agree turns the suite RED ("XPASS") until it is moved out of OPEN -- s
 Normalised before comparing, each a KNOWN divergence with its own record:
   * the disk ROM's line: "zerobas Disk BASIC" vs "Disk BASIC version 1.0" (D-FOREIGNBASIC step 3: the text is
     Joost's "ZB Disk BASIC 1.0" -- a chosen difference, not a defect);
-  * "Bytes free": ours 2 B fewer (the FCB area sits 2 B lower: FILTAB $DC61 vs $DC63, todo/open/D-FOREIGNBASIC.md).
+  * "Bytes free": ours 2 B fewer (the FCB area sits 2 B lower: FILTAB $DC61 vs $DC63, todo/done/D-FOREIGNBASIC.md).
 
 Vacuity: a row whose REFERENCE screen is empty, or lacks the row's own anchor text, is an instrument fault (exit 2).
 Clean-room: both machines are black boxes; screens only.

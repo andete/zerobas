@@ -1,4 +1,4 @@
-# D-FOREIGNBASIC — history (moved verbatim from todo/open/D-FOREIGNBASIC.md on 2026-12-04, when the item was compacted)
+# D-FOREIGNBASIC — history (moved verbatim from todo/done/D-FOREIGNBASIC.md on 2026-12-04, when the item was compacted)
 
 - [ ] 🧭 **THE DISK ROM PAIRED WITH A FOREIGN BASIC -- a goal, at LOWER priority (Joost 2026-11-26: "this is a goal,
       but definitely lower priority now") (D-FOREIGNBASIC).**

@@ -13,10 +13,11 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
 - [docs/dev-workflow.md](../docs/dev-workflow.md) -- build, per-feature checklist, knives, the probe harness.
 - [PROVENANCE.md](../PROVENANCE.md) -- the clean-room rules and allowed sources.
 
-## What to pick (2026-12-08)
+## What to pick (2026-12-09)
 
-1. [D-FOREIGNBASIC](../todo/open/D-FOREIGNBASIC.md): Joost 2026-12-08, "land D-FOREIGNBASIC by this weekend"
-   (2026-12-13). Then [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md).
+1. [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md): Joost 2026-12-08, next after D-FOREIGNBASIC, which landed
+   2026-12-09 ([done](../todo/done/D-FOREIGNBASIC.md): foreignbasic 43 rows, none open). Still open beside it:
+   [D-MOTORTIMI](../todo/open/D-MOTORTIMI.md) (measured, priced) and D-IFACEVALID phase B (main drives the chain).
 2. The tightening items are standing rules now (Joost 2026-12-08, "do the remainder gradually as we touch
    them"): clean the comments, split or archive the spec, and tidy the Makefile prose of whatever a task opens.
    The loop does not pick them on their own.

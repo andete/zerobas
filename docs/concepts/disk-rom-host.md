@@ -216,7 +216,7 @@ never a ROM byte ([AE_banner_stkw_ref.out](../../scratchpad/AE_banner_stkw_ref.o
 
 So the disk ROM's line ("Disk BASIC version 1.0") sits under BASIC's banner, and AUTOEXEC.BAS runs. No hook lies
 between BASIC's banner and READY, and a line printed from H.STKE is wiped by its INITXT
-([todo/open/D-FOREIGNBASIC.md](../../todo/open/D-FOREIGNBASIC.md)): this is the only moment a disk ROM can show
+([todo/done/D-FOREIGNBASIC.md](../../todo/done/D-FOREIGNBASIC.md)): this is the only moment a disk ROM can show
 itself on a foreign BASIC. $7D31 and $4173 are not published; they were each recorded once, as a value only (Joost's
 ruling, 2026-12-03), and are the same on all three machines -- MSX-BASIC 1.0's and the MSX2 BASIC's alike.
 
