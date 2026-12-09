@@ -145,6 +145,7 @@ main basic/expr.asm unused ev_f_missop
 main basic/expr.asm unused ev_ff_pos
 main basic/expr.asm unused evmc_total_scan
 main basic/expr.asm unused frmevl_ent
+main basic/expr.asm unused ms_strchk
 main basic/expr.asm unused ms_xora
 main basic/expr.asm unused mul16
 main basic/fat.asm unused fatprim_op
@@ -188,6 +189,7 @@ main basic/graphics.asm unused gfx_store_colour_checked
 main basic/graphics.asm unused spr_set
 main basic/input.asm unused inpc_reread
 main basic/input.asm unused inu_got
+main basic/input.asm unused ms_strini_ent
 main basic/interp.asm unused error_ent
 main basic/interp.asm unused es_noentry
 main basic/interp.asm unused raise_error_forced
@@ -234,7 +236,9 @@ main basic/str-engine.asm unused efi_p_ok
 main basic/str-engine.asm unused ems_range
 main basic/str-engine.asm unused makint
 main basic/str-engine.asm unused ms_movfm
+main basic/str-engine.asm unused ms_movmf
 main basic/str-engine.asm unused ms_todbl_ent
+main basic/str-engine.asm unused ms_vmove
 main basic/str-engine.asm unused nodisk_dev
 main basic/str-engine.asm unused sh_publish
 main basic/str-engine.asm unused str_snapshot_to_temp

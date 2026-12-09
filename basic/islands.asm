@@ -19,8 +19,159 @@
 ; sub-ROM or disk.rom ABIs, and not needed while page 0 is switched away from
 ; the main slot (a sub-ROM PAGE-0 tenant cannot reach it).
 ; ===========================================================================
-; --- island 1: before the font ($199C..$1BBE) ---
-; The tenants start at $1AF5; the space in front of them is free.
+; --- island 1: before the font ($19D2..$1BBE) ---
+; Code BASIC reaches only with its own page 0 mapped, then the tenants from $1AF5.
+                org     $19D2
+; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
+; exps_print lands here. It prints the string str_eval just read (the operand start
+; is still pushed).
+ems_print:
+                pop     de                  ; drop the saved operand-start (balances
+                                            ; exps_print's push; str_eval already clobbers DE)
+                call    check_fperr_only    ; e.g. print hex$(65536.) -- the
+                                            ; overflow happens inside str_eval's HEX$
+                                            ; argument conversion (fac_to_int_addr)
+                push    hl                  ; print_strval clobbers HL (token cursor)
+                call    print_strval_rel    ; print, then pop the item's temp
+                pop     hl
+                jp      exp_loop
+; --- str_arg_open: the prologue LEFT$ / RIGHT$ / MID$ share ---
+; The `(` test, both empty-argument tests, str_arg_snap, the `,` test and the temp
+; address capture. What follows differs: LEFT$/RIGHT$ evaluate a 0-based count
+; (eval_byte_arg), MID$ a 1-based position (eval_pos_arg).
+;   in:  HL = cursor ON the function's selector byte.
+;   out: CF set: BC = the owned temp's descriptor address, STRPTR -> it, HL =
+;        cursor just past the ','. CF clear: malformed call.
+; A malformed call does not bail from here: str_arg_empty ends in a decline out of
+; the verb, which behind a `call` would run one frame deeper and land back inside
+; this helper. So this returns CF clear and each caller does its own
+; `jp/jp nc,str_arg_empty` at the verb's frame depth. (A `pop af` bail would be
+; unobservable: its only outcome is a deferred error, whose report resets SP.)
+; Each level first asks stk_room (basic/main.asm; stk_guard's threshold,
+; non-dropping): a source nest such as LEFT$(LEFT$(... (Out of memory on the VG-8020) recurses through here
+; (str_arg_snap -> str_eval -> str_eval_one -> str_func_ff), 8 B per level, and the
+; count argument's guarded `eval` runs only after the inner level returns. A
+; refusal is the malformed-call exit: CF clear -> FPERR 4, which loses to the
+; deferred 6 from stk_room (first-error-wins).
+str_arg_open:
+                call    stk_room            ; room for one more level?
+                ret     nc                  ; no -> ERR 7 deferred, CF clear: malformed
+                call    inc_skip_paren     ; past the name and any spaces before '('
+                jr      nz,sao_empty
+                rst     $10                 ; past '(' and any spaces (both references); A = the byte.
+                                            ; Empty first arg -> deferred syntax error
+                                            ; Evidence: scratchpad/argspace_run.out.
+                cp      ')'
+                ret     z                   ; Z from an equal cp => CF clear: malformed
+                cp      ','
+                ret     z                   ; (same: CF clear)
+                call    str_arg_snap        ; STRPTR -> an OWNED temp; HL = cursor
+                call    skip_comma          ; Z iff ','; skips spaces first
+                jr      nz,sao_empty
+                inc     hl
+                ld      bc,(STRPTR)         ; BC = temp addr (ld rr,(nn) leaves flags)
+                scf                         ; CF set = a well-formed call
+                ret
+sao_empty:
+                or      a                   ; CF clear -> the caller raises, in ITS frame
+                ret
+
+; LEFT$(a$,n): the first min(n,len) bytes. Snapshot the source into an owned
+; temp, then truncate in place.
+str_fn_left:
+                call    str_arg_open        ; BC = temp addr; HL past the ','
+                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                push    bc                  ; save it across the numeric eval
+                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
+                pop     bc                  ; BC = temp addr
+                ld      a,(hl)
+                cp      ')'
+                jp      nz,str_arg_empty
+                inc     hl                  ; HL = cursor past ')'
+                push    hl                  ; save cursor
+                call    str_lr_count        ; BC = temp (kept), E = count; D = 0 still
+                                            ; (eval_byte_arg's high byte) = the start
+                ; The slice-into-a-temp-and-publish tail shared by LEFT$, RIGHT$
+                ; and MID$. Contract: BC = the source temp, D = start, E = count,
+                ; one saved cursor on the stack.
+str_slice_done:
+                call    str_temp_slice
+                jp      sfi_done            ; pop hl (restore cursor), then str_eval_ok
+
+; RIGHT$(a$,n): the last min(n,len) bytes. Snapshot, then slice from (len-count).
+str_fn_right:
+                call    str_arg_open        ; BC = temp addr; HL past the ','
+                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                push    bc
+                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
+                pop     bc
+                ld      a,(hl)
+                cp      ')'
+                jp      nz,str_arg_empty
+                inc     hl
+                push    hl
+                call    str_lr_count        ; BC = temp (kept), E = count, A = templen
+                sub     e                   ; A = start = templen - count
+                ld      d,a                 ; D = start
+                jr      str_slice_done      ; slice and publish
+
+; str_lr_count: the clamp LEFT$ and RIGHT$ share.
+;   in : BC = the temp copy [len][bytes], E = n (the requested count; D = 0,
+;        eval_byte_arg's, is not read)
+;   out: (STRPTR) = temp, E = min(templen, n), A = templen. BC, D, HL kept.
+; Only this middle span is shared: the prefix before it is identical, but its
+; `jr nc/nz,str_arg_empty` exits reach str_eval_no, a deferred error that returns
+; to the evaluator, so a helper's return address (or a selector flag parked on the
+; stack) would be left under it. This span starts after both sites' own `push hl`
+; and has no exit, so a call is exact.
+; Evidence: scratchpad/ngram_sweep.py.
+; (str_lr_count itself is in basic/str-engine.asm, in the main low region.)
+
+; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).
+; p is 1..255 (eval_pos_arg raises on 0); p>len yields "". Snapshot, then slice.
+str_fn_mid:
+                call    str_arg_open        ; BC = temp addr; HL past the ','
+                jp      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
+                push    bc                  ; [temp]
+                call    eval_pos_arg        ; DE = p, 1..255 (or aborts). p is the
+                                            ; family's one 1-based argument:
+                                            ; MID$("abc",0) raises where 255 does not.
+                push    de                  ; [temp][p]
+                call    skip_comma          ; Z iff ','; skips spaces first
+                ld      e,$FF               ; n omitted -> 255 >= any avail (<= 255);
+                jr      nz,sfm_close        ; (ld keeps skip_comma's Z) -- only a REAL
+                                            ; n goes through eval_byte_arg's check
+                inc     hl
+                call    eval_byte_arg       ; E = n, 0..255 (or aborts)
+sfm_close:
+                ld      a,(hl)
+                cp      ')'
+                jp      nz,sfm_reject2      ; unbalance-safe: pop [temp][p] first
+                inc     hl                  ; HL = cursor past ')'
+                ld      c,e                 ; C = n (or 255)
+                pop     de                  ; E = p, 1..255 (eval_pos_arg)  stack: [temp]
+                ex      (sp),hl             ; HL = temp addr; stack top := cursor
+                ld      (STRPTR),hl         ; STRPTR = temp (eval may have moved it)
+                ld      a,(hl)              ; A = templen
+                dec     e                   ; E = p-1, the 0-based start
+                sub     e                   ; A = avail = templen - start
+                jr      nc,sfm_start        ; start <= templen
+                add     a,e                 ; start past the end: A = templen,
+                ld      e,a                 ; start := templen,
+                xor     a                   ; avail := 0 ("")
+sfm_start:
+                ld      d,e                 ; D = start
+                cp      c
+                jr      c,sfm_count         ; avail < n -> count = avail
+                ld      a,c                 ; else count = n
+sfm_count:
+                ld      e,a                 ; E = count
+                ld      b,h
+                ld      c,l                 ; BC = temp addr      stack: [cursor]
+                jr      str_slice_done      ; slice and publish
+    IF $ > $1AF5
+                db      ISLAND1_OVERRAN_1AF5
+    ENDIF
                 org     $1AF5
 
 ; try_init_slot -- boot-time: does the slot in A carry an "AB" ROM, and if so

@@ -62,17 +62,6 @@
 ; spec). No disassembly. See file-channel-protocol.md and basic/PROVENANCE.md
 ; §FILES.
 
-; --- ex_copy: COPY "src" TO "dst" ---------------------------------------------
-; Calls the hook the way MS-BASIC does: HL = the text past the token, A = its first
-; byte (CHRGTR's). The disk ROM does the rest (names, errors, exit through NEWSTT),
-; so the same handler serves a foreign BASIC. A claimed cell never returns here; an
-; unclaimed one is a bare `ret`.
-; Evidence: scratchpad/AE_fbhook1.out.
-ex_copy:
-                call    zb_chrgtr
-                call    H_COPY
-                jp      gb_illegal
-
 ; --- seq_end: INPUT # / LINE INPUT # reached "the end" (Cy from the read) ------
 ; The end may also be a failed read (disk ejected mid-file): a failed DSKIO leaves
 ; its code in DISKOP_ERR, so a pending code is raised; else nothing read is ERR 55;

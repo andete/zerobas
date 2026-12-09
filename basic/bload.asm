@@ -33,20 +33,7 @@
 bl_upcase       equ     upcase
 bl_load_error   equ     load_error
 
-; --- bload_sub: tenant wrapper ---------------------------------------------
-; The parse and the decision on the tenant's BL_STAT run in sub/loadsave.asm,
-; which calls back through p0cb. The wrapper stays here because the tenant is
-; reached through an INLINE byte that a p0cb'd caller cannot hand over (IX is
-; p0cb's target). bload_cont is the continuation ls_bload returns in DE: the
-; load and the status decision run here, off the sub-ROM's CALSLT; load_handoff is
-; where bload_cont goes on, for the same reason, and the pinned $6CF3 lands on
-; its lh_back.
-;   out: BL_STAT (0 loaded / 1 load error / n ERR n)
-bload_sub:
-                call    sc_inl1             ; tenant call + absent raise
-                db      low (SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD)
-                ret
-
+; bload_sub, the tenant wrapper bload_cont calls, sits at the end of basic/cload.asm.
 ; bload_cont -- ls_bload's continuation: the load and the decision on its status,
 ; run once the sub-ROM's frame is off the stack. Run from the tenant, a tape load
 ; went ~26 B deeper than the VG-8020's (SP $F072 against $F08C) into RAM a

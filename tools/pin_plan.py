@@ -87,7 +87,9 @@ PINS = [
     # Every pin the source places as a `ds` pad is listed here, so each is checked
     # and the wall readout counts the pad in front of it. $3283 crt_rows is not
     # pinned: the sub ROM takes it from the resident ABI.
-    Pin(0x2F08, 4, bytes.fromhex("EB21F6F7"), None, "D-IFACEVALID (HL) into DAC by VALTYP (CVI on the NMS 1200): ex de,hl / ld hl,DAC ..."),
+    Pin(0x2EF3, 3, bytes.fromhex("3A63F6"), None, "D-IFACEVALID (DE) to (HL) by VALTYP (MKI$ on the NMS 1200): ld a,(VALTYP) ..."),
+    Pin(0x2F08, 1, bytes.fromhex("EB"), None, "D-IFACEVALID (HL) into DAC by VALTYP (CVI on the NMS 1200): ex de,hl / call mvm_dac ..."),
+    Pin(0x2F10, 1, bytes.fromhex("EB"), None, "D-IFACEVALID DAC to (HL) by VALTYP (MKI$ on the NMS 1200): ex de,hl / call mvm_dac ..."),
     Pin(0x2F99, 4, bytes.fromhex("22F8F7C9"), None, "D-IFACEVALID MAKINT: ld (DAC+2),hl / ret (page 0: CALLF maps only it)"),
     Pin(0x3042, 3, "jp", "ms_todbl", "D-IFACEVALID DAC to double (zero DAC+4..7, VALTYP 8): jp ms_todbl"),
     Pin(0x325C, 3, "jp", "ms_smul", "D-IFACEVALID DAC single x BC:DE single -> double: jp ms_smul"),
@@ -117,7 +119,9 @@ PINS = [
     Pin(0x6C1C, 8, bytes.fromhex("E521000022" "64F8E1"), None, "D-IFACEVALID PTRFIL := 0, HL kept"),
     Pin(0x46FF, 3, "jp", "ms_uhl_sng", "D-IFACEVALID unsigned HL -> single: jp ms_uhl_sng"),
     Pin(0x4AFF, 2, bytes.fromhex("AFC9"), None, "D-IFACEVALID after FILES: xor a / ret"),
+    Pin(0x517A, 1, bytes([0xC9]), None, "D-IFACEVALID MKI$'s string-room check on the NMS 1200: ret"),
     Pin(0x521F, 3, "jp", "conint_body", "D-IFACEVALID CONINT: jp conint_body (ld de,(DAC+2), into get_byte_arg)"),
+    Pin(0x6627, 3, "jp", "ms_strini", "D-IFACEVALID STRINI (A bytes below FRETOP, RVDESC): jp ms_strini"),
     Pin(0x6A6D, 3, "jp", "ms_blk", "D-IFACEVALID FILIDX: jp ms_blk (HL = file A's block, A = its mode)"),
     Pin(0x6A0E, 3, "call", "fname_expr", "D-IFACEVALID file-name parse: call fname_expr, jp ms_fname"),
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),

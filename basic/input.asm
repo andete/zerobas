@@ -439,6 +439,13 @@ ary_engine_call:
                 ret     z
                 ld      hl,ary_errmap-1
                 ld      d,0
+    IF BASICINT_PINS
+                jr      aec_map             ; over $6627
+                ds      $6627 - $, $00
+ms_strini_ent:                              ; $6627: STRINI
+                jp      ms_strini
+aec_map:
+    ENDIF
                 ld      e,a
                 add     hl,de               ; ADD HL,rr leaves S/Z/P-V alone, so the NZ
                                             ; from the `or a` above (A was nonzero) survives

@@ -1794,6 +1794,13 @@ evmc_prologue:
                 call    arga_widen
                 cp      a                   ; force Z = "clean"; A untouched, and dead
                 ret
+    IF BASICINT_PINS
+; $517A: the check a disk ROM's MKI$ / MKS$ / MKD$ make through CALBAS before STRINI, with the length in
+; A. On the reference it changes no work-area cell; STRINI does our room check.
+                ds      $517A - $, $00
+ms_strchk:                                  ; $517A
+                ret
+    ENDIF
 
 ; evmc_dispatch -- the closing. in: HL = SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_x.
 ; IX is the parser's text cursor and subrom_call/CALSLT clobbers all registers, so

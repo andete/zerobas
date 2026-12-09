@@ -1,48 +1,9 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
-; pubent-getbyt.inc -- GETBYT ($521C) and ex_wait (the WAIT statement), which fills the pad in front of it
+; pubent-getbyt.inc -- GETBYT ($521C), and the CLOSE entries that fill the pad in front of it
 ; Included at the one source point where the fixed address falls; the code in front of the entry fills its pad.
 ; CLEAN-ROOM: own code; the entry's address and contract are the MSX2 Technical Handbook's (App. 2).
-
-; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
-; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
-; `mask = 0` never terminates, on the reference too: that is the documented
-; behaviour (WAIT blocks on a hardware line), not a bug to guard.
-; Registers in the loop: D = mask, E = xor, C = port.
-;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
-ex_wait:
-                inc     hl                  ; past the token
-                call    eval_addr           ; DE = port (checked, as OUT's is)
-                call    vdp_comma_byte      ; BC = the port, DE = the mask
-                push    bc                  ; wt_go pops it after the optional xor
-                                            ; (the mask is NOT optional)
-                                            ; DE = mask, 0..255: the byte check
-                                            ; matches the VG-8020, which raises 5 for
-                                            ; `WAIT 1,256`; its sticky-FPERR check
-                                            ; keeps `WAIT 256*256,1` at 6
-                                            ; Evidence: scratchpad/t6enum_b9.out.
-                ld      d,e                 ; D = mask
-                ld      e,0                 ; E = xor, defaulted
-                call    skip_comma
-                jr      nz,wt_go            ; two-argument form
-                inc     hl
-                push    de                  ; guard mask+default across the eval
-                call    eval_byte_checked   ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
-                ld      a,e
-                pop     de
-                ld      e,a                 ; E = the given xor
-wt_go:
-                pop     bc                  ; BC = port (C = the port number)
-                call    check_fperr_only    ; an out-of-domain port/mask/xor ->
-                                            ; Overflow, exactly as do_out treats it
-wt_lp:
-                in      a,(c)
-                xor     e
-                and     d
-                jr      z,wt_lp             ; still masked off -> keep waiting
-                jp      exec_stmt           ; `in` preserves HL, so no guard is
-                                            ; needed (as in do_out below)
 
 ; ms_close0 -- CLOSE of file 0 (LOAD's, MERGE's): H.NTFL in BASIC's frame, as fdcc_disk calls it.
 ; ms_close_a -- the same for file A ($6B24's routine). HL kept: NTFL hands back the word under the block.

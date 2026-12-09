@@ -121,3 +121,25 @@ After the pin, ZB_NMS_1200: PRINT CVI("AB") -> 16961, CVS("ABCD") -> 4.24344 (th
 CALBAS $517A (af=0228 bc=083E de=4E99), CALBAS $6627 (bc=008A), then $2F10 directly (af=0200 de=hl=DC60),
 $2EF3 directly (af=0393 bc=00FD de=F698 hl=F67A), RST $20, the function exit ($4E99).
 ZB_NMS_1200: CALBAS $517A, then a reset (ENTER 0000): $517A is not pinned. Contracts not measured yet.
+
+== 2026-12-09 MKI$ / MKS$'s four locations, black box on REF_VG_8020_NMS_1200
+$2F10 (mathpack_bb, HL = $D180 holding AA..): VALTYP bytes from DAC (+2 for VALTYP 2 / 3) to (HL)
+  VALTYP 2 DAC=1122334455667788 BC=1234 -> MEM=3344AAAA.. BC=0034 DE=F7FA HL=D182 AF=4493
+  VALTYP 4                              -> MEM=11223344AA.. BC=0034 DE=F7FA HL=D184 AF=4442
+  VALTYP 8                              -> MEM=1122334455667788 BC=0034 DE=F7FE HL=D188 AF=8802
+$2EF3 (DE = $D100 holding 1122334455667788, HL = $D180): VALTYP bytes from (DE) to (HL); A ignored
+  VALTYP 2, A=03 or 05 -> MEM=1122AA.. BC=0034 DE=D102 HL=D182 AF=2240
+  VALTYP 8, A=03       -> MEM=1122334455667788 BC=00FD DE=D108 HL=D188 AF=8840
+$517A and $6627 through CALBAS (call-site probe, cf.tcl with {0x517A 0x6627}), MKI$(-2) then MKS$(1.5):
+  $517A IN  af=0228 (A = the length)  OUT af=FFAD bc=008A, no work-area cell read changes (MKS$: A=04 -> af=0101 bc=00B2)
+  $6627 IN  af=0228 FRETOP=DC61       OUT af=0200 bc=FFFD de=DC60 hl=F698 FRETOP=DC5F
+        IN  af=0428 FRETOP=DC61       OUT af=0400 bc=FFFB de=DC5E hl=F698 FRETOP=DC5D
+  Reading: $6627 takes A bytes below FRETOP (DE = the body), HL = DSCTMP ($F698); $517A a check with no visible effect.
+  The handler then: $2F10 (DAC into the body), $2EF3 (DSCTMP onto TEMPST at TEMPPT, VALTYP 3), RST $20, the exit.
+
+MKI$ / MKS$ / MKD$ after pinning $517A, $6627, $2EF3, $2F10 (scratchpad/xchanload.py, both machines, same output):
+  A$=MKI$(-2):PRINT CVI(A$);LEN(A$);CVS(MKS$(1.5));CVD(MKD$(1/3))   -2  2  1.5  .33333333333333
+  B$=MKS$(-7.25)+MKI$(258):PRINT LEN(B$);ASC(B$);CVS(B$);CVI(MID$(B$,5))   6  193 -7.25  258
+  PRINT MKI$(16961);MKS$(4.24344);"|";LEN(MKD$(0))   ABABCD| 8
+  FOR I=1 TO 300:C$=MKD$(I):NEXT:PRINT CVD(C$);FRE("")   300  184
+  CLEAR 5:A$=MKD$(1)   Out of string space

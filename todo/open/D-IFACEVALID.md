@@ -110,11 +110,14 @@
            ✅ **CVI / CVS (2026-12-09):** the NMS 1200's H.CVI handler frees the string (FRESTR, $67D0) and CALLs
            $2F08 directly: VALTYP bytes from (HL) into DAC (+2 for VALTYP 2 / 3). Main pins it at $2F08 (a `jr`
            bridge in str_arg_open steps over it). CVI("AB") 16961 and CVS("ABCD") 4.24344, as the reference.
-           🔴 **MKI$ / MKS$ / MKD$ on the NMS 1200 reset the machine.** Its H.MKI handler CALBASes $517A and $6627,
-           then CALLs $2F10 and $2EF3 directly (page 0), then RST $20 and the function exit (trace in
-           [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)). None is pinned; $517A resets ours.
-           $2F10 lies inside the $2F08 body, so $2EF3..$2F12 becomes a block of jumps with the bodies elsewhere.
-           Room on 2026-12-09: low region 8 B in the pin pads, page 1 3 B; two page-0 bodies need more.
+           ✅ **MKI$ / MKS$ / MKD$ (2026-12-09, Joost: "lets go the last mile"):** the NMS 1200's H.MKI handler
+           CALBASes $517A (a check; a `ret` in ours) and $6627 (STRINI: A bytes of string space, DSCTMP = our RVDESC
+           holds [len, body]), then CALLs $2F10 (DAC into the body) and $2EF3 (DSCTMP onto the temp stack) directly.
+           Main pins all four; $2EF3 / $2F08 / $2F10 are one block of VALTYP moves in str-engine.asm. Room: str_arg_open
+           and LEFT$ / RIGHT$ / MID$ moved into island 1 (C-BIOS's page 0, before the font); WAIT and COPY moved from
+           page 1 to the low region; bload_sub moved to the end of cload.asm. `MKI$(-2)`, MKS$, MKD$, their CVx
+           round trips, a 300-pass MKD$ loop through collections, and `CLEAR 5:A$=MKD$(1)` (Out of string space)
+           match the reference. Our FRETOP is the body; the reference's sits one byte below it.
            📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
            real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
            is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference

@@ -1064,179 +1064,117 @@ str_arg_err:                                ; A = the code: STRING$'s empty x$ (
                 call    penderr_set
                 or      a                   ; = str_eval_no inlined: CF clear,
                 ret                         ; not a string operand
-; --- str_arg_open: the prologue LEFT$ / RIGHT$ / MID$ share ---
-; The `(` test, both empty-argument tests, str_arg_snap, the `,` test and the temp
-; address capture. What follows differs: LEFT$/RIGHT$ evaluate a 0-based count
-; (eval_byte_arg), MID$ a 1-based position (eval_pos_arg).
-;   in:  HL = cursor ON the function's selector byte.
-;   out: CF set: BC = the owned temp's descriptor address, STRPTR -> it, HL =
-;        cursor just past the ','. CF clear: malformed call.
-; A malformed call does not bail from here: str_arg_empty ends in a decline out of
-; the verb, which behind a `call` would run one frame deeper and land back inside
-; this helper. So this returns CF clear and each caller does its own
-; `jp/jr nc,str_arg_empty` at the verb's frame depth. (A `pop af` bail would be
-; unobservable: its only outcome is a deferred error, whose report resets SP.)
-; Each level first asks stk_room (basic/main.asm; stk_guard's threshold,
-; non-dropping): a source nest such as LEFT$(LEFT$(... (Out of memory on the VG-8020) recurses through here
-; (str_arg_snap -> str_eval -> str_eval_one -> str_func_ff), 8 B per level, and the
-; count argument's guarded `eval` runs only after the inner level returns. A
-; refusal is the malformed-call exit: CF clear -> FPERR 4, which loses to the
-; deferred 6 from stk_room (first-error-wins).
-str_arg_open:
-                call    stk_room            ; room for one more level?
-                ret     nc                  ; no -> ERR 7 deferred, CF clear: malformed
-                call    inc_skip_paren     ; past the name and any spaces before '('
-                jr      nz,sao_empty
-                rst     $10                 ; past '(' and any spaces (both references); A = the byte.
-                                            ; Empty first arg -> deferred syntax error
-                                            ; Evidence: scratchpad/argspace_run.out.
-                cp      ')'
-                ret     z                   ; Z from an equal cp => CF clear: malformed
-                cp      ','
-                ret     z                   ; (same: CF clear)
-                call    str_arg_snap        ; STRPTR -> an OWNED temp; HL = cursor
-                call    skip_comma          ; Z iff ','; skips spaces first
-                jr      nz,sao_empty
     IF BASICINT_PINS
-                jr      sao_comma           ; over $2F08
-; $2F08, MS-BASIC's move into DAC, which a disk ROM calls directly (the NMS 1200's CVI / CVS / CVD, after
-; FRESTR): VALTYP bytes from (HL) into DAC, at DAC+2 for VALTYP 2 or 3 and at DAC for 4 or 8. Measured on
-; the reference: out HL and DE past the bytes, B = 0, C kept, A the last byte
-; (scratchpad/mathpack_bb.py, scratchpad/AE_nmscalbas_ref.out).
-                ds      $2F08 - $, $00
-ms_movfm:                                   ; $2F08
-                ex      de,hl               ; DE = the source
+; MS-BASIC's three moves by VALTYP, which a disk ROM calls directly in page 0 (the NMS 1200's CVI / CVS /
+; CVD use $2F08, its MKI$ / MKS$ / MKD$ $2F10 and $2EF3). Each copies VALTYP bytes; "DAC" is DAC+2 for
+; VALTYP 2 or 3 and DAC for 4 or 8. Measured on the reference: out HL and DE past the bytes, B = 0,
+; C kept, A the last byte (scratchpad/mathpack_bb.py, scratchpad/AE_nmscalbas_ref.out).
+                ds      $2EF3 - $, $00
+ms_vmove:                                   ; $2EF3: (DE) to (HL)
+                ld      a,(VALTYP_PUB)
+                jr      mvm_count
+; HL := "DAC" for VALTYP; A = VALTYP
+mvm_dac:
                 ld      hl,DAC
                 ld      a,(VALTYP_PUB)
                 cp      4
-                jr      nc,mvf_copy         ; a single or a double: the whole DAC
+                ret     nc                  ; a single or a double: the whole DAC
                 inc     hl
                 inc     hl                  ; an integer or a descriptor: DAC+2
-mvf_copy:
+                ret
+                ds      $2F08 - $, $00
+ms_movfm:                                   ; $2F08: (HL) to "DAC"
+                ex      de,hl
+                call    mvm_dac
+                jr      mvm_count
+                ds      $2F10 - $, $00
+ms_movmf:                                   ; $2F10: "DAC" to (HL)
+                ex      de,hl
+                call    mvm_dac
+                ex      de,hl
+mvm_count:
                 ld      b,a
-mvf_lp:
+mvm_lp:
                 ld      a,(de)
                 ld      (hl),a
                 inc     de
                 inc     hl
-                djnz    mvf_lp
+                djnz    mvm_lp
                 ret
-sao_comma:
     ENDIF
+; --- ex_wait: WAIT port,mask[,xor] -------------------------------------------
+; Spin until `(INP(port) XOR xor) AND mask` is non-zero.
+; `mask = 0` never terminates, on the reference too: that is the documented
+; behaviour (WAIT blocks on a hardware line), not a bug to guard.
+; Registers in the loop: D = mask, E = xor, C = port.
+;   in:  HL -> the WAIT token (the stmt_table contract, as for ex_out)
+ex_wait:
+                inc     hl                  ; past the token
+                call    eval_addr           ; DE = port (checked, as OUT's is)
+                call    vdp_comma_byte      ; BC = the port, DE = the mask
+                push    bc                  ; wt_go pops it after the optional xor
+                                            ; (the mask is NOT optional)
+                                            ; DE = mask, 0..255: the byte check
+                                            ; matches the VG-8020, which raises 5 for
+                                            ; `WAIT 1,256`; its sticky-FPERR check
+                                            ; keeps `WAIT 256*256,1` at 6
+                                            ; Evidence: scratchpad/t6enum_b9.out.
+                ld      d,e                 ; D = mask
+                ld      e,0                 ; E = xor, defaulted
+                call    skip_comma
+                jr      nz,wt_go            ; two-argument form
                 inc     hl
-                ld      bc,(STRPTR)         ; BC = temp addr (ld rr,(nn) leaves flags)
-                scf                         ; CF set = a well-formed call
+                push    de                  ; guard mask+default across the eval
+                call    eval_byte_checked   ; DE = xor, 0..255 (`WAIT 1,1,256` is 5)
+                ld      a,e
+                pop     de
+                ld      e,a                 ; E = the given xor
+wt_go:
+                pop     bc                  ; BC = port (C = the port number)
+                call    check_fperr_only    ; an out-of-domain port/mask/xor ->
+                                            ; Overflow, exactly as do_out treats it
+wt_lp:
+                in      a,(c)
+                xor     e
+                and     d
+                jr      z,wt_lp             ; still masked off -> keep waiting
+                jp      exec_stmt           ; `in` preserves HL, so no guard is
+                                            ; needed (as in do_out below)
+
+; --- ex_copy: COPY "src" TO "dst" ---------------------------------------------
+; Calls the hook the way MS-BASIC does: HL = the text past the token, A = its first
+; byte (CHRGTR's). The disk ROM does the rest (names, errors, exit through NEWSTT),
+; so the same handler serves a foreign BASIC. A claimed cell never returns here; an
+; unclaimed one is a bare `ret`.
+; Evidence: scratchpad/AE_fbhook1.out.
+ex_copy:
+                call    zb_chrgtr
+                call    H_COPY
+                jp      gb_illegal
+
+    IF BASICINT_PINS
+; STRINI ($6627), MS-BASIC's string-result start (a disk ROM's MKI$ / MKS$ / MKD$ call it through CALBAS):
+; A bytes of string space, with a descriptor for them at DSCTMP (our RVDESC). Measured on the reference:
+; in A = the length; out DE = the body, HL = DSCTMP = [length, body], A = the length, FRETOP fallen by
+; the length (scratchpad/AE_nmscalbas_ref.out). Our FRETOP is the body itself, where the reference's
+; sits one byte below it, as for every zerobas string. No room after a collection: Out of string space.
+ms_strini:
+                ld      c,a                 ; C = the length (op 0 keeps it)
+                ld      l,a
+                xor     a                   ; op 0 (ALLOC): HL = the body
+                call    sh_go
+                ld      a,14                ; Out of string space
+                jp      nz,raise_error
+                ex      de,hl               ; DE = the body
+                ld      hl,RVDESC+2
+                ld      (hl),d
+                dec     hl
+                ld      (hl),e
+                dec     hl
+                ld      (hl),c              ; HL = RVDESC
+                ld      a,c
                 ret
-sao_empty:
-                or      a                   ; CF clear -> the caller raises, in ITS frame
-                ret
-
-; LEFT$(a$,n): the first min(n,len) bytes. Snapshot the source into an owned
-; temp, then truncate in place.
-str_fn_left:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jr      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
-                push    bc                  ; save it across the numeric eval
-                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
-                pop     bc                  ; BC = temp addr
-                ld      a,(hl)
-                cp      ')'
-                jr      nz,str_arg_empty
-                inc     hl                  ; HL = cursor past ')'
-                push    hl                  ; save cursor
-                call    str_lr_count        ; BC = temp (kept), E = count; D = 0 still
-                                            ; (eval_byte_arg's high byte) = the start
-                ; The slice-into-a-temp-and-publish tail shared by LEFT$, RIGHT$
-                ; and MID$. Contract: BC = the source temp, D = start, E = count,
-                ; one saved cursor on the stack.
-str_slice_done:
-                call    str_temp_slice
-                jp      sfi_done            ; pop hl (restore cursor), then str_eval_ok
-
-; RIGHT$(a$,n): the last min(n,len) bytes. Snapshot, then slice from (len-count).
-str_fn_right:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jr      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
-                push    bc
-                call    eval_byte_arg       ; DE = n, 0..255 (or aborts)
-                pop     bc
-                ld      a,(hl)
-                cp      ')'
-                jr      nz,str_arg_empty
-                inc     hl
-                push    hl
-                call    str_lr_count        ; BC = temp (kept), E = count, A = templen
-                sub     e                   ; A = start = templen - count
-                ld      d,a                 ; D = start
-                jr      str_slice_done      ; slice and publish
-
-; str_lr_count: the clamp LEFT$ and RIGHT$ share.
-;   in : BC = the temp copy [len][bytes], E = n (the requested count; D = 0,
-;        eval_byte_arg's, is not read)
-;   out: (STRPTR) = temp, E = min(templen, n), A = templen. BC, D, HL kept.
-; Only this middle span is shared: the prefix before it is identical, but its
-; `jr nc/nz,str_arg_empty` exits reach str_eval_no, a deferred error that returns
-; to the evaluator, so a helper's return address (or a selector flag parked on the
-; stack) would be left under it. This span starts after both sites' own `push hl`
-; and has no exit, so a call is exact.
-; Evidence: scratchpad/ngram_sweep.py.
-; (str_lr_count itself sits below MID$, past MAKINT at $2F99.)
-
-; MID$(a$,p[,n]): count bytes from 1-based position p (or to end if n omitted).
-; p is 1..255 (eval_pos_arg raises on 0); p>len yields "". Snapshot, then slice.
-str_fn_mid:
-                call    str_arg_open        ; BC = temp addr; HL past the ','
-                jr      nc,str_arg_empty    ; malformed -> raise HERE, not one frame in
-                push    bc                  ; [temp]
-                call    eval_pos_arg        ; DE = p, 1..255 (or aborts). p is the
-                                            ; family's one 1-based argument:
-                                            ; MID$("abc",0) raises where 255 does not.
-                push    de                  ; [temp][p]
-                call    skip_comma          ; Z iff ','; skips spaces first
-                ld      e,$FF               ; n omitted -> 255 >= any avail (<= 255);
-                jr      nz,sfm_close        ; (ld keeps skip_comma's Z) -- only a REAL
-                                            ; n goes through eval_byte_arg's check
-                inc     hl
-                call    eval_byte_arg       ; E = n, 0..255 (or aborts)
-sfm_close:
-                ld      a,(hl)
-                cp      ')'
-                jr      nz,sfm_reject2      ; unbalance-safe: pop [temp][p] first
-                inc     hl                  ; HL = cursor past ')'
-                ld      c,e                 ; C = n (or 255)
-                pop     de                  ; E = p, 1..255 (eval_pos_arg)  stack: [temp]
-                ex      (sp),hl             ; HL = temp addr; stack top := cursor
-                ld      (STRPTR),hl         ; STRPTR = temp (eval may have moved it)
-                ld      a,(hl)              ; A = templen
-                dec     e                   ; E = p-1, the 0-based start
-                sub     e                   ; A = avail = templen - start
-                jr      nc,sfm_start        ; start <= templen
-                add     a,e                 ; start past the end: A = templen,
-                ld      e,a                 ; start := templen,
-                xor     a                   ; avail := 0 ("")
-sfm_start:
-                ld      d,e                 ; D = start
-                cp      c
-                jr      c,sfm_count         ; avail < n -> count = avail
-                ld      a,c                 ; else count = n
-sfm_count:
-                ld      e,a                 ; E = count
-                ld      b,h
-                ld      c,l                 ; BC = temp addr      stack: [cursor]
-                jr      str_slice_done      ; slice and publish
-; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
-; exps_print lands here. It prints the string str_eval just read (the operand start
-; is still pushed).
-ems_print:
-                pop     de                  ; drop the saved operand-start (balances the
-                                             ;  push above; str_eval already clobbers DE)
-                call    check_fperr_only    ; e.g. print hex$(65536.) -- the
-                                            ; overflow happens inside str_eval's HEX$
-                                            ; argument conversion (fac_to_int_addr)
-                push    hl                  ; print_strval clobbers HL (token cursor)
-                call    print_strval_rel    ; print, then pop the item's temp
-                pop     hl
-                jp      exp_loop
+    ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
 ; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours sets DAC only.
