@@ -116,4 +116,3 @@ fat_entaddr      POINTER  returns HL = the FAT entry's low byte in the image (FA
 gfx_neg16_de     CLOBBER  returns DE := -DE built through A (sub/graphics.asm); A is left as the negated high byte, so the load reloads the octant flags (2026-11-03, sub D-REREAD batch 2)
 ek_hladd         POINTER  returns HL += A (sub/edctrl.asm, now in the sub ROM page 1); A = the new L, so the load reads the LINTTB byte HL points at (2026-11-03, sub D-REREAD batch 3)
 ms_blk           POINTER  returns HL = file A's block (FILTAB); the load reads its mode byte
-chd_top          POINTER  returns IX = the hook's return word on the stack and keeps AF; the load reads the word's low byte (ms_baku)

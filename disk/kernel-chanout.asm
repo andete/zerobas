@@ -535,10 +535,11 @@ msi_out:
                 jr      ch_dropall
 
 ; ms_baku -- H.BAKU: INPUT # read a byte past a CR that was not an LF and gives it back, C = the byte,
-; HL = the block. It is held at +3, where the next H.INDS takes it. The reference then returns 8 bytes past
-; the hook's return address, past BASIC's own device code for the byte, which has none for a disk file
-; (Internal error); ours does the same. BC, DE kept; HL = the held byte's cell.
-; Evidence: scratchpad/AE_bakuexit_ref.out.
+; HL = the block. It is held at +3, where the next H.INDS takes it. Then, as the NMS 1200's, the hook returns
+; to MS-BASIC's $6E41 whatever the caller: 8 bytes past the hook's return address in MS-BASIC, past its own
+; device code for the byte, which has none for a disk file (Internal error). BC, DE kept; HL = the held
+; byte's cell.
+; Evidence: scratchpad/AE_bakuexit_ref.out, scratchpad/AE_nmscalbas_ref.out (INPUT #).
 ms_baku:
                 inc     hl
                 inc     hl
@@ -546,11 +547,8 @@ ms_baku:
                 ld      (hl),c
                 ld      iy,0
                 call    chd_top             ; IX = the hook's return address on the stack
-                ld      a,(ix+0)
-                add     a,8
-                ld      (ix+0),a
-                ret     nc
-                inc     (ix+1)
+                ld      (ix+0),$41
+                ld      (ix+1),$6E          ; $6E41
                 ret
 
 ; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. An output file first gets its Ctrl-Z, its partial

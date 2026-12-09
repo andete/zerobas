@@ -197,7 +197,7 @@ back, or the trace does not show them to be set.
 | NTFL | A = the block's mode, HL = the block, PTRFIL = the block | PTRFIL = 0, A = 0 |
 | BINS | HL = the text after the name, DE = $0080, PTRFIL = the block | returns after its own GETP and NTFL; PTRFIL = 0 |
 | BINL | PTRFIL = the block; never returns | see below |
-| BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed) ([AE_bakuexit_ref.out](../../scratchpad/AE_bakuexit_ref.out)) |
+| BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return to $6E41, 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed). The NMS 1200 goes to $6E41 whatever the caller ([AE_bakuexit_ref.out](../../scratchpad/AE_bakuexit_ref.out), [AE_nmscalbas_ref.out](../../scratchpad/AE_nmscalbas_ref.out)) |
 
 Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out); DGET's C: [AE_dget_verb.out](../../scratchpad/AE_dget_verb.out).
 

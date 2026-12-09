@@ -21,5 +21,5 @@
          asks H.PARD for the drive. The largest gain and the largest risk: the errors (56, 62) and the name's case must
          stay the same under both BASICs.
       ⬜ **5. SAVE / LOAD:** the program walk ($54F7), the relink ($4253), the closes ($6B24, $6C1C). Size ours first.
-      ⬜ **6. H.BAKU's return:** ours computes "return + 8", which is $6E41; name the address
-         (disk/docs/disk-basic-hooks.md).
+      ✅ **6. H.BAKU's return (2026-12-09):** the return word := $6E41, as the NMS 1200's, instead of "+ 8"; named in
+         disk/docs/disk-basic-hooks.md. Evidence: scratchpad/AE_diskmsent_r6.out.

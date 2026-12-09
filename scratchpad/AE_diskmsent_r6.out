@@ -1,0 +1,6 @@
+D-DISKMSENT row 6: H.BAKU returns to MS-BASIC's $6E41, as the NMS 1200's does, instead of "the return word + 8".
+Probe: scratchpad/xchanload.py --machine M --line "...". All three machines alike:
+  OPEN "R" FOR OUTPUT AS 1:PRINT #1,"AB";CHR$(13);"CD":PRINT #1,"EF":CLOSE
+  OPEN "R" FOR INPUT AS 1:INPUT #1,A$:INPUT #1,B$:INPUT #1,C$:PRINT A$;"|";B$;"|";C$:CLOSE      AB|CD|EF
+  OPEN "R" FOR INPUT AS 1:LINE INPUT #1,A$:LINE INPUT #1,B$:PRINT LEN(A$);A$;"|";B$:CLOSE      2 AB|CD
+Machines: REF_VG_8020_NMS_1200, ZB_FOREIGN_VG_8020, C-BIOS_MSX1_EU_REPACK_DISK.
