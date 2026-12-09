@@ -1,35 +1,29 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: BLOAD from disk in disk.rom (hk_dpbload) -- no emulator.
+"""Unit test: BLOAD from disk (bsv_go and bld_go, disk/kernel-binio.asm) -- no emulator.
 
-🏗️ D-ROMSIZE step 1 (2026-10-19) moved BLOAD's disk load out of the sub-ROM BLOAD
-tenant (basic/bload-body.inc's do_disk_bload, over that ROM's second FAT engine --
-its last user) into disk.rom. Main parses the tail (`,R` / `,S` / `,offset`,
-pcr_bload); the sub-ROM tenant decides the device and builds DISK_FCB_NAME, then
-answers BL_STAT = FOPEN_SEL_BLOAD; main crosses H_FOPEN with that selector, as the
-CF-3300's BLOAD enters $FE5D once (disk/docs/disk-code-home.md §3;
-disk/docs/expansion-protocol.md §8.2); hk_dpload dispatches to hk_dpbload.
+Also the FAT12 disk model and the hook-exit harness the LOAD and SAVE tests build on
+(Disk, machine, open_block, hook, load).
 
-PART 1 -- disk.rom's hk_dpbload, on a FAT12 model served by trapping read_sector
-(fat_mount, fat_io_find, the chain walk and fat_io_getbyte run for real):
-  * the load: [$FE][start][end][exec] then start..end inclusive into RAM, a file
-    spanning sectors and clusters, CURPTR = ENDPTR = end and EXECPTR = exec after;
-  * D-BLOADOFS: the offset added to start, end AND exec, wrapping at 16 bits;
-  * `,S`: every byte through WRTVRM ($004D) at the header's VRAM addresses, RAM
-    untouched;
-  * the dispositions in BL_STAT's code: 0 loaded; 53 not found (D-BLNF); 61 no
-    $FE marker (D-BLMODE); 1 + 70 pending with no disk; 1 and no code for a file
-    that ends early (header or data) and for an empty one;
-  * a stale DISKOP_ERR is cleared; FOPEN_SEL is disarmed; CF = 1 claimed;
-  * a byte aimed at page 1 ($4000-$7FFF, THIS ROM while the hook runs) is dropped,
-    as the ROM under the old tenant dropped it -- the model's ROM image is unchanged.
-PART 2 -- the sub-ROM tenant's half (bload_tenant on sub.rom): a disk name builds
-DISK_FCB_NAME and answers FOPEN_SEL_BLOAD; a drive past B: is 62 and a malformed
-name 56 with no load; diskless `A:X` is 56; `CAS:` reaches the tape search.
+bsv_go is entered as the name's parse returns into it: HL on the text after the name,
+FILNAM holding the name, BSV_DRV / BSV_FL as H.PARD left them. It reads the addresses
+itself (FRMQNT through CALBAS, modelled here), opens file 0 through bin_open / msn_open,
+moves the bytes and ends through fb_stmt_end; an error leaves through hk_err_exit with
+its code in A. Both exits are trapped. The disk is a FAT12 model served by trapping
+read_sector; fat_mount, ff_name, the chain walk and the byte reader run for real.
 
-Clean-room: our own routines (disk/kernel.asm, basic/fatio-body.inc,
-basic/fat-prim-body.inc, sub/bload.asm, basic/bload-body.inc) and the public FAT12
-/ BSAVE layouts.
+Covered: the load ([$FE][start][end][exec], then start..end into RAM across sectors and
+clusters, SAVEND = end and SAVENT = exec after, the statement ending on the text past
+the arguments); the offset added to start, end and exec, wrapping at 16 bits; `,S`
+through WRTVRM, RAM untouched; a stale DISKOP_ERR cleared by the open; errors 53 (no
+file), 61 (no $FE marker, an empty file too, file closed) and the pending code 70 with no disk; a file that
+ends early (header or data) ends the statement with what it had, silently; a read
+failing mid-file ends it there with 70 left pending; BLOAD never writes a sector.
+A store aimed at page 1 lands in the flat model's ROM image (on the machine it is a ROM
+write and goes nowhere), so that case is not a row here.
+
+Clean-room: our own routines (disk/kernel-binio.asm, basic/fatio-body.inc,
+basic/fat-prim-body.inc) and the public FAT12 / BSAVE layouts.
 """
 
 import os
@@ -42,12 +36,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine, carry  # noqa: E402
+from msxtest import Machine  # noqa: E402
 
 DISK_BASE = 0x4000
 SECSIZE = 512
 DISK_ROM, DISK_SYM = tp("hkbload_disk.rom"), tp("hkbload_disk.sym")
-SUB_ROM, SUB_SYM = tp("hkbload_sub.rom"), tp("hkbload_sub.sym")
 RESERVED, NFATS, SPF = 1, 2, 3
 FIRSTROOT = RESERVED + NFATS * SPF          # 7
 ROOTSECS = 7                                # 112 entries x 32 / 512
@@ -55,12 +48,14 @@ FIRSTDATA = FIRSTROOT + ROOTSECS            # 14
 SPC = 2
 TOTSEC = 1440
 WRTVRM = 0x004D
+FILTAB_AT = 0xD300      # BASIC's file pointer table, above STKTOP; its first word is file 0's block
+BLOCK0 = 0xD310
+STKTOP = 0xD000
+TEXT = 0x9F00           # the statement text
 
 
 def build():
     subprocess.run(["pasmo", "-I", "disk", "--bin", "disk/disk.asm", DISK_ROM, DISK_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
-    subprocess.run(["pasmo", "-I", "sub", "--bin", "sub/sub.asm", SUB_ROM, SUB_SYM],
                    check=True, capture_output=True, cwd=ROOT)
 
 
@@ -85,13 +80,19 @@ def boot_sector():
 class Disk:
     """A FAT12 720 KB volume as a sector dict; files are laid out contiguously."""
 
-    def __init__(self, fail_read=()):
+    def __init__(self, fail_read=(), writable=False, free=None, wprot=False):
+        """writable: sector writes are served (else one is a failure); free: only that many
+        clusters are unused; wprot: every write fails with 68."""
         self.sec = {0: boot_sector()}
         self.fail_read = set(fail_read)
+        self.writable, self.wprot, self.writes = writable, wprot, []
         self.fat = bytearray(SPF * SECSIZE)
         self.fat[0:3] = b"\xF9\xFF\xFF"
         self.next_clus = 2
         self.nfiles = 0
+        if free is not None:
+            for c in range(2 + free, (TOTSEC - FIRSTDATA) // SPC + 2):
+                self.set_fat(c, 0xFFF)
         self.sync_fat()
 
     def set_fat(self, c, v):
@@ -108,6 +109,37 @@ class Disk:
             for i in range(SPF):
                 self.sec[RESERVED + k * SPF + i] = bytearray(
                     self.fat[i * SECSIZE:(i + 1) * SECSIZE])
+
+    def get_fat(self, c):
+        o = c * 3 // 2
+        w = self.fat[o] | self.fat[o + 1] << 8
+        return (w >> 4) if c & 1 else (w & 0xFFF)
+
+    def dir_entry(self, nm):
+        want = name83(nm)
+        for i in range(ROOTSECS * 16):
+            s, o = FIRSTROOT + i // 16, (i % 16) * 32
+            e = bytes(self.sec.get(s, bytearray(SECSIZE))[o:o + 32])
+            if e[:11] == want:
+                return e
+        return None
+
+    def read_file(self, nm):
+        """(bytes, (entry, chain)) of the file as the model's FAT and directory now hold it."""
+        self.fat = bytearray(b"".join(bytes(self.sec.get(RESERVED + i, bytearray(SECSIZE)))
+                                      for i in range(SPF)))
+        e = self.dir_entry(nm)
+        if e is None:
+            return None, None
+        clus = e[26] | e[27] << 8
+        size = int.from_bytes(e[28:32], "little")
+        data, chain = bytearray(), []
+        while 2 <= clus < 0xFF8 and len(data) < size:
+            chain.append(clus)
+            for k in range(SPC):
+                data += self.sec.get(FIRSTDATA + (clus - 2) * SPC + k, bytearray(SECSIZE))
+            clus = self.get_fat(clus)
+        return bytes(data[:size]), (e, chain)
 
     def add_file(self, nm, data, size=None):
         """Store `data` in a fresh cluster chain; `size` (default len) is the
@@ -140,9 +172,22 @@ def header(start, end, exec_):
     return bytes([0xFE]) + b"".join(v.to_bytes(2, "little") for v in (start, end, exec_))
 
 
+FAILS = []
+
+
+def check(cond, what):
+    print(("PASS  " if cond else "FAIL  ") + what)
+    if not cond:
+        FAILS.append(what)
+
+
 def machine(disk):
+    """The disk ROM over `disk`, with the hook exits trapped: m.out holds the last exit,
+    {"end": "stmt", "hl": the text} for fb_stmt_end or {"end": "err", "a": the code} for
+    hk_err_exit. Both abandon the call, as the jump into BASIC would."""
     m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
     s = m.sym
+    m.out = {}
 
     def read_sector(mm):
         sec = mm.cpu.de
@@ -154,32 +199,114 @@ def machine(disk):
         mm.poke(s["DISKOP_ERR"], 0)
         mm.cpu.f &= ~0x01
 
-    m.trap("read_sector", read_sector)
+    def write_sector(mm):
+        if disk.wprot:
+            mm.poke(s["DISKOP_ERR"], 68)
+            mm.cpu.a = 0
+            mm.cpu.f |= 0x01
+            return
+        if not disk.writable:
+            FAILS.append("a sector was written")
+        sec = mm.cpu.de
+        disk.writes.append(sec)
+        disk.sec[sec] = bytearray(mm.peek(mm.cpu.hl, SECSIZE))
+        mm.poke(s["DISKOP_ERR"], 0)
+        mm.cpu.f &= ~0x01
 
-    m.trap("fatprim_write_sector", lambda mm: FAILS.append("a BLOAD wrote a sector"))
+    def stmt_end(mm):
+        m.out.update(end="stmt", hl=mm.cpu.hl)
+        mm.abort_call()
+
+    def err_exit(mm):
+        m.out.update(end="err", a=mm.cpu.a)
+        mm.abort_call()
+
+    m.trap("read_sector", read_sector)
+    m.trap("fb_stmt_end", stmt_end)
+    m.trap("hk_err_exit", err_exit)
+    m.trap("fatprim_write_sector", write_sector)
     m.poke(s["DISKSLOT_OK"], 1)
+    m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])    # the plain boot's claim cells: the FCB rows' base
+    m.poke(s["DRVCNT"], 2)
+    m.poke_w(s["FILTAB"], FILTAB_AT)
+    m.poke_w(FILTAB_AT, BLOCK0)
+    m.poke_w(s["STKTOP"], STKTOP)
     return m
 
 
-FAILS = []
+def hook(m, label, **regs):
+    """Run a hook handler to its exit; return what the exit saw (empty: it returned)."""
+    m.out.clear()
+    m.call(label, **regs)
+    return dict(m.out)
 
 
-def check(cond, what):
-    print(("PASS  " if cond else "FAIL  ") + what)
-    if not cond:
-        FAILS.append(what)
+FRAME_AT = 0xDC00      # where hook_frame puts the entry SP: free RAM below the disk ROM's work cells
 
 
-def bload(m, name, ofs=0, vram=False):
+def hook_frame(m, label, words=(), ret=0xEEEE, max_steps=2_000_000, **regs):
+    """Run a channel hook as BASIC enters it: the inter-slot call's frame (3 words, the
+    first the return into the harness), BASIC's return word `ret`, then `words` (BC, DE, HL as
+    BASIC pushed them). Such a handler drops BASIC's words and returns above its own
+    entry SP, which the harness's own call() refuses, so the run is driven here."""
+    cpu, sp = m.cpu, FRAME_AT
+    for k, w in enumerate((0xFFFF, 0, 0, ret) + tuple(words)):
+        m.poke_w(sp + 2 * k, w)
+    for k, v in regs.items():
+        setattr(cpu, k, v)
+    cpu.sp = sp
+    m.out.clear()
+    m._call_sp0.append(FRAME_AT + 0x80)
+    try:
+        m._call_run(cpu, FRAME_AT + 0x80, label, max_steps)
+    finally:
+        m._call_sp0.pop()
+    return dict(m.out)
+
+
+def open_block(m, name, mode=1):
+    """BASIC's NULO for file 0: the name in FILNAM, the open the handler does."""
+    m.poke(m.sym["FILNAM"], name83(name))
+    return hook(m, "msn_open", hl=BLOCK0, a=mode, e=mode, b=0)
+
+
+def load(m, name, run=False):
+    """LOAD "name"[,R]: NULO's open, then H.BINL with BASIC's run flag in FILNAM+0.
+    Returns the exit; an open that failed ends the statement there."""
+    out = open_block(m, name)
+    if out:
+        return out
+    m.poke(m.sym["FILNAM"], 0xFF if run else 0)
+    return hook(m, "ms_binl")
+
+
+def calbas(mm):
+    """FRMQNT (CALBAS, IX = $542F): the integer at HL (decimal or &H, optionally
+    negative) in DE, HL past it at the `,` or the end."""
+    assert mm.cpu.ix == 0x542F, "unexpected CALBAS %04X" % mm.cpu.ix
+    hl, t = mm.cpu.hl, bytearray()
+    while mm.mem[hl] not in (0, 0x2C):
+        t.append(mm.mem[hl])
+        hl += 1
+    t = t.decode().strip()
+    v = int(t[2:], 16) if t.upper().startswith("&H") else int(t)
+    mm.cpu.de, mm.cpu.hl = v & 0xFFFF, hl
+
+
+def bload(m, name, tail=""):
+    """BLOAD's second entry: HL on `tail`, the text after the name."""
     s = m.sym
-    m.poke(s["DISK_FCB_NAME"], name83(name))
-    m.poke_w(s["BL_OFS"], ofs & 0xFFFF)
-    m.poke(s["VRAM_FLAG"], 1 if vram else 0)
-    m.poke(s["DISKOP_STATUS"], 0x77)
-    m.poke(s["DISKOP_ERR"], 0x55)            # stale: the hook must clear it
-    m.poke(s["FOPEN_SEL"], s["FOPEN_SEL_BLOAD"])
-    cpu = m.call("hk_dpload")
-    return cpu, m.mem[s["DISKOP_STATUS"]], m.mem[s["DISKOP_ERR"]]
+    m.trap("CALBAS", calbas)
+    m.poke(s["FILNAM"], name83(name))
+    m.poke(TEXT, tail.encode() + b"\x00")
+    m.poke(s["BSV_DRV"], 0)
+    m.poke(s["BSV_FL"], 0)                   # H.PARD's: BLOAD
+    m.poke(s["DISKOP_ERR"], 0x55)            # stale: the open must clear it
+    return hook(m, "bsv_go", hl=TEXT)
+
+
+def word(m, name):
+    return m.mem[m.sym[name]] | m.mem[m.sym[name] + 1] << 8
 
 
 def ok_row(label, start, end, exec_, ofs=0):
@@ -188,33 +315,31 @@ def ok_row(label, start, end, exec_, ofs=0):
     pat = bytes((i * 7 + 3) & 0xFF for i in range(n))
     d.add_file("T.BIN", header(start, end, exec_) + pat)
     m = machine(d)
-    s = m.sym
-    cpu, st, err = bload(m, "T.BIN", ofs)
+    tail = f",{ofs}" if ofs else ""
+    out = bload(m, "T.BIN", tail)
     lo = (start + ofs) & 0xFFFF
     hi = (end + ofs) & 0xFFFF
-    check(carry(cpu), f"{label}: claimed (CF=1)")
-    check(st == 0 and err == 0, f"{label}: status {st}, err {err} (want 0 / 0)")
+    check(out == {"end": "stmt", "hl": TEXT + len(tail)},
+          f"{label}: the statement ends on the text past its arguments ({out})")
     check(m.peek(lo, n) == pat, f"{label}: {n} B at ${lo:04X}")
     check(m.mem[(lo - 1) & 0xFFFF] == 0 and m.mem[(hi + 1) & 0xFFFF] == 0,
           f"{label}: nothing outside [${lo:04X}..${hi:04X}]")
-    cur = m.mem[s["CURPTR"]] | m.mem[s["CURPTR"] + 1] << 8
-    endp = m.mem[s["ENDPTR"]] | m.mem[s["ENDPTR"] + 1] << 8
-    ex = m.mem[s["EXECPTR"]] | m.mem[s["EXECPTR"] + 1] << 8
-    check(cur == hi and endp == hi, f"{label}: CURPTR ${cur:04X} = ENDPTR ${endp:04X} (want ${hi:04X})")
-    check(ex == (exec_ + ofs) & 0xFFFF, f"{label}: EXECPTR ${ex:04X} (want ${(exec_ + ofs) & 0xFFFF:04X})")
-    check(m.mem[s["FOPEN_SEL"]] == 0, f"{label}: FOPEN_SEL disarmed")
+    check(word(m, "SAVEND") == hi, f"{label}: SAVEND ${word(m, 'SAVEND'):04X} (want ${hi:04X})")
+    check(word(m, "SAVENT") == (exec_ + ofs) & 0xFFFF,
+          f"{label}: SAVENT ${word(m, 'SAVENT'):04X} (want ${(exec_ + ofs) & 0xFFFF:04X})")
+    check(m.mem[m.sym["DISKOP_ERR"]] == 0 and word(m, "PTRFIL") == 0,
+          f"{label}: no code pending, the file closed")
 
 
-def fail_row(label, disk, name, want_st, want_err):
+def fail_row(label, disk, name, want):
     m = machine(disk)
-    cpu, st, err = bload(m, name)
-    check(carry(cpu), f"{label}: claimed (CF=1)")
-    check(st == want_st and err == want_err,
-          f"{label}: status {st}, err {err} (want {want_st} / {want_err})")
+    out = bload(m, name)
+    check(out == want, f"{label}: exit {out} (want {want})")
     return m
 
 
-def disk_part():
+def main():
+    build()
     ok_row("plain", 0xC000, 0xC00F, 0xC000)
     ok_row("exec", 0xC000, 0xC00F, 0xC005)
     ok_row("one byte", 0xD000, 0xD000, 0xD000)
@@ -229,110 +354,57 @@ def disk_part():
     d.add_file("V.BIN", header(0x1800, 0x18FF, 0x1800) + pat)
     m = machine(d)
     log = m.record(WRTVRM, regs=("hl", "a"))
-    cpu, st, err = bload(m, "V.BIN", ofs=0x100, vram=True)
-    check(st == 0 and err == 0, f",S: status {st}, err {err} (want 0 / 0)")
+    out = bload(m, "V.BIN", ",S,256")
+    check(out.get("end") == "stmt", f",S: the statement ends ({out})")
     check([(e["hl"], e["a"]) for e in log] == [(0x1900 + i, pat[i]) for i in range(256)],
           f",S: 256 WRTVRM calls at $1900.. with the file's bytes ({len(log)} made)")
     check(m.peek(0x1900, 256) == bytes(256), ",S: RAM at the VRAM addresses untouched")
 
-    # page 1 is THIS ROM while the hook runs: those bytes are dropped
+    # a file across the page 1 / page 2 edge: the bytes from $8000 on land
     d = Disk()
     pat = bytes(range(1, 9))
     d.add_file("P.BIN", header(0x7FFC, 0x8003, 0x7FFC) + pat)
     m = machine(d)
-    before = m.peek(0x7FFC, 4)
-    cpu, st, err = bload(m, "P.BIN")
-    check(st == 0, f"page 1: status {st} (want 0)")
-    check(m.peek(0x7FFC, 4) == before, "page 1: the 4 bytes aimed at $7FFC-$7FFF dropped")
-    check(m.peek(0x8000, 4) == pat[4:], "page 1: the 4 at $8000-$8003 stored")
+    out = bload(m, "P.BIN")
+    check(out.get("end") == "stmt" and m.peek(0x8000, 4) == pat[4:],
+          "page 2: the 4 bytes at $8000-$8003 stored")
 
-    # the dispositions, in BL_STAT's code
+    # the dispositions: the error code in A, or the statement ending
     d = Disk()
     d.add_file("T.BIN", header(0xC000, 0xC00F, 0xC000) + bytes(16))
-    fail_row("not found", d, "NOSUCH.BIN", 53, 0)
+    fail_row("not found", d, "NOSUCH.BIN", {"end": "err", "a": 53})
     d = Disk()
     d.add_file("PROG.BAS", b"\xFF\x07\x80\x0A\x00\x91\x31\x00\x00\x00")
-    fail_row("tokenised BASIC: no $FE marker", d, "PROG.BAS", 61, 0)
+    m = fail_row("tokenised BASIC: no $FE marker", d, "PROG.BAS", {"end": "err", "a": 61})
+    check(word(m, "PTRFIL") == 0, "no $FE marker: the file is closed")
     d = Disk()
     d.add_file("TEST.BIN", b"ABCDEFGH")
-    fail_row("data with a .BIN name", d, "TEST.BIN", 61, 0)
+    fail_row("data with a .BIN name", d, "TEST.BIN", {"end": "err", "a": 61})
     # no disk: EVERY read fails -- fat_mount reads sector 1 (the media ID) first
-    # since D-MEDIAID, so failing only the boot sector no longer models one
-    fail_row("no disk", Disk(fail_read={0, 1}), "T.BIN", 1, 70)
+    fail_row("no disk", Disk(fail_read={0, 1}), "T.BIN", {"end": "err", "a": 70})
     d = Disk()
     d.add_file("E.BIN", b"")
-    fail_row("empty file", d, "E.BIN", 1, 0)
+    fail_row("empty file: no marker", d, "E.BIN", {"end": "err", "a": 61})
+    # a file that ends early ends the statement with what it had, nothing raised
     d = Disk()
     d.add_file("H.BIN", header(0xC000, 0xC00F, 0xC000)[:4])
-    fail_row("header cut short", d, "H.BIN", 1, 0)
+    fail_row("header cut short", d, "H.BIN", {"end": "stmt", "hl": TEXT})
     d = Disk()
     d.add_file("S.BIN", header(0xC000, 0xC00F, 0xC000) + bytes(range(1, 9)))
-    m = fail_row("data cut short (8 of 16)", d, "S.BIN", 1, 0)
+    m = fail_row("data cut short (8 of 16)", d, "S.BIN", {"end": "stmt", "hl": TEXT})
     check(m.peek(0xC000, 8) == bytes(range(1, 9)), "data cut short: the 8 bytes it had are stored")
-    # a read failure INSIDE the file: the code it left is pending
+    # a read failure INSIDE the file: the statement ends there, the code left pending
     d = Disk()
-    d.add_file("R.BIN", header(0x9000, 0x9000 + 1999, 0x9000) + bytes(2000))
+    d.add_file("R.BIN", header(0x9000, 0x9000 + 1999, 0x9000) + bytes(i & 0xFF | 1 for i in range(2000)))
     d.fail_read.add(FIRSTDATA + 1)           # the file's second sector
-    fail_row("eject mid-file", d, "R.BIN", 1, 70)
+    m = fail_row("eject mid-file", d, "R.BIN", {"end": "stmt", "hl": TEXT})
+    check(m.mem[m.sym["DISKOP_ERR"]] == 70 and m.mem[0x9000 + 600] == 0,
+          f"eject mid-file: 70 pending ({m.mem[m.sym['DISKOP_ERR']]}), nothing past the failed sector stored")
 
-    # every other selector still reaches its arm: an idle selector claims nothing
-    m = machine(Disk())
-    m.poke(m.sym["FOPEN_SEL"], 0x99)
-    cpu = m.call("hk_dpload")
-    check(not carry(cpu), "an unknown selector is not claimed (CF=0)")
-
-
-def sub_part():
-    m = Machine(SUB_ROM, SUB_SYM, rom_base=0)
-    s = m.sym
-    stage = 0xC800
-
-    def run(name, diskslot=1):
-        m.poke(stage, bytes(32))             # parse_disk_fcb peeks name[1] even
-        m.poke(stage, name.encode() + b'"')  # past an empty name's closing quote
-        m.poke_w(s["BL_PTR"], stage)
-        m.poke(s["DISKSLOT_OK"], diskslot)
-        m.poke(s["DISK_FCB_NAME"], b"OLDNAMEOLD ")
-        m.poke(s["DISK_FCB_DRV"], 0x77)
-        m.poke(s["BL_STAT"], 0x33)
-        m.call("bload_tenant")
-        return m.mem[s["BL_STAT"]]
-
-    sel = s["FOPEN_SEL_BLOAD"]
-    st = run("GAME.BIN")
-    check(st == sel and m.peek(s["DISK_FCB_NAME"], 11) == name83("GAME.BIN")
-          and m.mem[s["DISK_FCB_DRV"]] == 0,
-          f"tenant: GAME.BIN -> BL_STAT {st:#x} (want {sel:#x}), name built, drive 0")
-    st = run("b:x.bin")
-    # the TYPED case is kept since 2026-10-28 (OPEN twice): disk.rom upper-cases
-    # where the name meets the disk, so the builder's own answer is `x       bin`
-    check(st == sel and m.peek(s["DISK_FCB_NAME"], 11) == b"x       bin"
-          and m.mem[s["DISK_FCB_DRV"]] == 2,
-          f"tenant: b:x.bin -> BL_STAT {st:#x}, name x.bin (typed case), drive 2")
-    st = run("Q:X.BIN")
-    check(st == 62, f"tenant: Q:X.BIN -> BL_STAT {st} (want 62, Bad drive name)")
-    st = run("")
-    check(st == 56, f'tenant: "" -> BL_STAT {st} (want 56, Bad file name)')
-    st = run("A:X.BIN", diskslot=0)
-    check(st == 56, f"tenant, diskless: A:X.BIN -> BL_STAT {st} (want 56)")
-
-    # CAS: goes to the tape search, not the disk: a failed search is 19
-    def no_tape(mm):
-        mm.cpu.f |= 0x01
-    m.trap("cas_open_match", no_tape)
-    m.trap(0x00E7, lambda mm: None)          # TAPIOF
-    st = run("CAS:GAME")
-    check(st == 19, f"tenant: CAS:GAME -> the tape search, BL_STAT {st} (want 19)")
-
-
-def main():
-    build()
-    disk_part()
-    sub_part()
     if FAILS:
         print(f"\n{len(FAILS)} FAILED")
         return 1
-    print("\nALL PASS -- BLOAD from disk runs in disk.rom (hk_dpbload)")
+    print("\nALL PASS -- BLOAD from disk runs on bsv_go / bld_go")
     return 0
 
 

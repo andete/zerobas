@@ -1,22 +1,20 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: D-SAVEFAT (2026-11-06) -- a tokenised SAVE holds the FAT sector across
-every cluster and writes it once. 🔨 D-COPYSLOW step 3 S3 (2026-12-01): no hold any more
--- every FAT patch dirties the RAM image and fat_dir_update's img_flush writes the whole
-FAT once, AFTER the entry (the CF-3300's order); `plain` checks that order.
+"""Unit test: a tokenised SAVE writes the FAT once, whole, AFTER the directory entry
+(the CF-3300's order), whatever the chain's length, and decodes back exactly.
 
-The disk ROM's SAVE engine (hkds_run -> sav_disk_write: create, one putbyte per
-program byte, close) on the host Z80 against a freshly generated empty 720 KB volume (tools/make_test_dsk.py
---empty, the Makefile's disk/empty720.dsk recipe), with NOTHING
-trapped but the sector I/O. The image is then decoded by this file's own FAT12 and
-directory reader, never the ROM's:
+ms_bins (H.BINS, after msn_open in mode $80: create, one dout_put per program byte,
+close) on the host Z80 against a freshly generated empty 720 KB volume (tools/make_test_dsk.py
+--empty, the Makefile's disk/empty720.dsk recipe), with NOTHING trapped but the sector I/O
+and the hook exits. Every FAT patch dirties the RAM image and fat_dir_update's img_flush
+writes the whole FAT once at the end. The image is then decoded by this file's own FAT12
+and directory reader, never the ROM's:
 
   plain   a 14 KB program on an empty disk: the entry, its size, the chain, every
-          byte, both FAT copies equal -- and few sector commands (W3a wrote both
-          FAT copies per cluster; the bound fails if the hold stops holding).
+          byte, both FAT copies equal, each FAT sector written once, entry first.
   cross   clusters 2..335 already used: the chain crosses FAT sectors 1 / 2 (341
-          straddles), where the hold flushes and ends.
-  full    a volume with too few free clusters: status 3, both copies equal.
+          straddles).
+  full    a volume with too few free clusters: error 66 raised, both copies equal.
 
 Clean-room: our own routines and a public FAT12 / 8.3 layout.
 """
@@ -30,12 +28,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+import test_hk_dpbload as D  # noqa: E402  (the FAT12 model, the hook exits and the disk build)
 
-ROM, SYM = tp("save_fathold_disk.rom"), tp("save_fathold_disk.sym")
-# The empty volume is GENERATED here, as the Makefile's $(DISK_EMPTY_DSK) rule makes
-# it: disk/empty720.dsk is a build product, absent on a fresh checkout (CI went red
-# on exactly that, 2026-11-06).
+# The empty volume is generated here, as the Makefile's $(DISK_EMPTY_DSK) rule makes it:
+# disk/empty720.dsk is a build product, absent on a fresh checkout.
 _EMPTY = tp("save_fathold_empty720.dsk")
 subprocess.run([sys.executable, os.path.join(ROOT, "tools", "make_test_dsk.py"),
                 "--empty", _EMPTY], check=True, capture_output=True)
@@ -68,7 +64,7 @@ def save(n, preused=0, freeleft=None):
     for k in range(NFATS):
         disk[(FAT0 + k * FATSECS) * 512:(FAT0 + (k + 1) * FATSECS) * 512] = fat
     log = []
-    m = Machine(ROM, SYM, rom_base=0x4000)
+    m = D.machine(D.Disk(writable=True))
     s = m.sym
 
     def rd(mm):
@@ -84,16 +80,14 @@ def save(n, preused=0, freeleft=None):
     m.trap("read_sector", rd)
     m.trap("fatprim_write_sector", wr)
     m.poke_w(s["DATE_DAYS"], 1461)
-    m.poke(s["DISKSLOT_OK"], 1)
-    m.poke(s["DSK_CURDRV"], 0)                  # drive A: the FAT written back once (D-COPYSLOW step 3 S3)
-    m.poke(s["DISK_FCB_NAME"], b"BIG     BAS")
+    m.poke(s["DSK_CURDRV"], 0)                  # drive A: the FAT written back once
     prog = bytes((i * 7 + 3) & 0xFF for i in range(n))
     m.poke(TXT, prog)
     m.poke_w(s["TXTTAB"], TXT)
-    m.poke_w(s["PRGEND"], TXT + n - 2)          # the last image byte is PRGEND+1
-    m.poke(s["DISKOP_STATUS"], 0)
-    m.call("hkds_run", hl=s["sav_disk_write"], max_steps=200_000_000)
-    status = m.mem[s["DISKOP_STATUS"]]
+    m.poke_w(s["VARTAB"], TXT + n)              # the image is TXTTAB up to VARTAB
+    out = D.open_block(m, "BIG.BAS", 0x80)
+    if not out:
+        out = D.hook_frame(m, "ms_bins", max_steps=200_000_000)
     copies = all(disk[(FAT0 + k * FATSECS) * 512:(FAT0 + (k + 1) * FATSECS) * 512]
                  == disk[FAT0 * 512:(FAT0 + FATSECS) * 512] for k in range(NFATS))
     fat = disk[FAT0 * 512:(FAT0 + FATSECS) * 512]
@@ -114,14 +108,13 @@ def save(n, preused=0, freeleft=None):
             got += bytes(disk[first * 512:(first + SPC) * 512])
             c = fat_get(fat, c)
         got = got[:size]
-    return dict(status=status, copies=copies, entry=entry, chain=chain,
+    return dict(out=out, copies=copies, entry=entry, chain=chain,
                 ok=got == b"\xFF" + prog, log=log, fat=fat,
                 clean=not m.mem[s["IMG_ST"]] & 0x80)
 
 
 def run():
-    subprocess.run(["pasmo", "-I", "disk", "--bin", "disk/disk.asm", ROM, SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    D.build()
     fails = 0
 
     def check(label, ok, detail):
@@ -131,25 +124,25 @@ def run():
 
     r = save(14000)
     fatw = [sec for k, sec in r["log"] if k == "W" and FAT0 <= sec < FAT0 + NFATS * FATSECS]
-    # 🔨 D-COPYSLOW step 3 S3 (2026-12-01): the FAT is written ONCE, whole, at the end -- after
-    # the entry (the CF-3300's order: data, directory, FAT copy 1 + read back, copy 2 + read back)
+    # the FAT is written ONCE, whole, at the end -- after the entry (the CF-3300's order: data,
+    # directory, FAT copy 1 + read back, copy 2 + read back)
     tail = r["log"][-13:]
     want_tail = [("W", ROOT0)] + [("W", 1), ("W", 2), ("W", 3), ("R", 1), ("R", 2), ("R", 3),
                                   ("W", 4), ("W", 5), ("W", 6), ("R", 4), ("R", 5), ("R", 6)]
-    check("plain: a 14 KB SAVE", r["status"] == 0 and r["ok"] and r["copies"]
+    check("plain: a 14 KB SAVE", r["out"] == {} and r["ok"] and r["copies"]
           and len(r["chain"]) == 14 and fatw == [1, 2, 3, 4, 5, 6] and tail == want_tail and r["clean"],
-          f"status {r['status']}, content {r['ok']}, chain {len(r['chain'])} (want 14), "
+          f"exit {r['out']}, content {r['ok']}, chain {len(r['chain'])} (want 14), "
           f"copies equal {r['copies']}, FAT writes {fatw} (want each copy once, whole), "
           f"the end {tail} (want the entry, then copy 1 + read back, copy 2 + read back), "
           f"clean after {r['clean']}, {len(r['log'])} sector commands")
     r = save(14000, preused=334)
-    check("cross: the chain crosses FAT sectors 1 / 2", r["status"] == 0 and r["ok"]
+    check("cross: the chain crosses FAT sectors 1 / 2", r["out"] == {} and r["ok"]
           and r["copies"] and r["chain"][:1] == [336] and len(r["chain"]) == 14,
-          f"status {r['status']}, content {r['ok']}, chain {r['chain'][:1]}..{r['chain'][-1:]}, "
+          f"exit {r['out']}, content {r['ok']}, chain {r['chain'][:1]}..{r['chain'][-1:]}, "
           f"copies equal {r['copies']}")
     r = save(14000, freeleft=3)
-    check("full: too few free clusters", r["status"] == 3 and r["copies"],
-          f"status {r['status']} (want 3), copies equal {r['copies']}")
+    check("full: too few free clusters", r["out"] == {"end": "err", "a": 66} and r["copies"],
+          f"exit {r['out']} (want error 66), copies equal {r['copies']}")
     print()
     print("ALL PASS -- a SAVE writes the FAT once, after the entry"
           if not fails else f"{fails} CASE(S) FAILED")

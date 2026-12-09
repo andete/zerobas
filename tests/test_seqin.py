@@ -1,41 +1,35 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: disk.rom's INPUT-channel reader (hk_chin, H_CHIN $FE8A) -- no emulator.
+"""Unit test: the disk ROM's INPUT-channel reader -- H.INDS (ms_inds), H.BAKU (ms_baku),
+H.EOF / H.LOF / H.LOC (ms_eof, ms_lof, ms_loc) -- no emulator.
 
-The channel is an MSX-DOS FCB in its engine row (RS = 1, the random record the
-byte offset past what has been loaded); its read-ahead is the channel block's 256 B
-record (+9, the position at +6), refilled through RDBLK's own k47b2_seek /
-k47b2_nextbyte. The text rules were measured on the CF-3300
-(scratchpad/ipe_run*.out, inpnum_run2/3.out):
+The channel is a file block opened by msn_open (mode 1) over a FAT12 model; its
+read-ahead is the block's 256 B record (+9, the position at +6, the held byte at +3),
+refilled through RDBLK's own k47b2_seek / k47b2_nextbyte. Each handler is entered in
+BASIC's frame (hook_frame of test_hk_dpbload: BC, DE, HL as BASIC pushed them come back).
+The text rules were measured on the CF-3300 (scratchpad/ipe_run*.out, inpnum_run2/3.out):
 
   R1  Ctrl-Z ($1A) is a SOFT end, never consumed; EOF() is -1 when it is next;
-  R2  INPUT# / LINE INPUT# swallow the LF after a CR -- INPUT$ (FCH_RDMODE 2)
-      does not;
-  numeric INPUT # item: leading blanks / CR / LF skipped, the item ends at a
-      blank, comma or CR, then blanks are eaten and ONE comma, or ONE CR with
-      its LF -- any other byte is the NEXT item's and stays.
-      The item is main's (basic/vars.asm ni_numitem, one parser for every device);
-      disk.rom answers it with op 1 (the next byte RAW) and op 2 (the peek). Its
-      rows run the real ni_numitem in a main-ROM Machine (MainParser) whose
-      din_call is trapped into this rig's ops, so both sides are real Z80 code
-      across the refill.
+  R2  INPUT# / LINE INPUT# swallow the LF after a CR -- INPUT$ does not;
+  numeric INPUT # item: leading blanks / CR / LF skipped, the item ends at a blank,
+      comma or CR, then blanks are eaten and ONE comma, or ONE CR with its LF -- any
+      other byte is the NEXT item's and stays.
+      The item and line readers are main's (basic/vars.asm ni_numitem, basic/files.asm
+      ni_stritem and read_into_strscr, one parser for every device). Their rows run the
+      real routines in a main-ROM Machine (MainParser) whose H.INDS and H.BAKU cells are
+      trapped into this rig's handlers, so both sides are real Z80 code across the refill.
 
-Why a host test: the rows that can break are the ones at a record boundary,
-and a BASIC-level round trip rarely puts a CR, an LF or a numeric item exactly
-there: a CR as byte 255 with its LF as byte 256 (the peek after the CR is what
-refills), a number straddling 255/256, a file that is an exact multiple of 256
-(the refill that must NOT happen at the end), and a read that fails mid-file
-(the code must be pending, not swallowed as an end). The disk is a Python model
-laid down by offset, never by the ROM, so a mis-placed or lost byte is visible.
+The rows that can break are the ones at a record boundary, and a BASIC-level round
+trip rarely puts a CR, an LF or a numeric item exactly there: a CR as byte 255 with its
+LF as byte 256 (the look-ahead after the CR is what refills), a number straddling
+255/256, a file that is an exact multiple of 256 (the refill that must NOT happen at the
+end), and a read that fails mid-file (the code must be pending, not swallowed as an
+end). The disk is a Python model laid down by the FAT, never by the ROM.
 
-Ops 6 LOF / 8 LOC are a pure read of the live channel's FCB row (+16..19 /
-+33..35) in DE:HL, for every disk mode. Their rows are at the end.
+H.LOF / H.LOC answer from the block's FCB row (+16..18 / +33..35) as a double in DAC;
+their rows are at the end.
 
-read_sector serves the model (contiguous chain: fat_next_cluster is cluster + 1);
-everything between -- hk_chin, din_peek / din_take / din_fill, k47b2_seek,
-k47b2_nextbyte, rdblk_getbyte, fat_read_file_sector, fat_advance -- runs for real.
-
-Clean-room: our own routines (disk/fat.asm, disk/kernel.asm, disk/driver.asm,
+Clean-room: our own routines (disk/kernel-chanout.asm, disk/fat.asm, disk/kernel.asm,
 basic/fat-prim-body.inc), public FAT geometry.
 """
 
@@ -50,148 +44,162 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 from msxtest import Machine, carry  # noqa: E402
+import test_hk_dpbload as D  # noqa: E402  (the FAT12 model, the hook exits and the disk build)
 
-DISK_BASE = 0x4000
-SECSIZE = 512
-DISK_ROM, DISK_SYM = tp("seqin_disk.rom"), tp("seqin_disk.sym")
 CHAN = 1
-BLOCK = 0xC000                  # the channel's 265 B block (main's fch_ctx_addr)
-FIRST = 2                       # the file's first cluster
-FIRSTDATA = 14                  # the first data sector
-SPC = 2                         # sectors per cluster
-
-
+BLOCK = D.BLOCK0 + 0x110        # channel 1's 265 B block
+BLOCK2 = BLOCK + 0x110          # channel 2's
+BC_, DE_, HL_ = 0x1111, 0x2222, 0x3333      # the words BASIC pushed under a hook's frame
 MAIN_ROM, MAIN_SYM = tp("seqin_main.rom"), tp("seqin_main.sym")
-MAIN_BASE = 0x2781              # tests/test_input.py's RELOC_BASE
+MAIN_BASE = 0x2781
+H_INDS, H_BAKU = 0xFE8A, 0xFEAD
 
 
 def build():
-    subprocess.run(["pasmo", "-I", "disk", "--bin", "disk/disk.asm", DISK_ROM, DISK_SYM],
-                   check=True, capture_output=True, cwd=ROOT)
+    D.build()
     subprocess.run(["pasmo", "--bin", "basic/main.asm", MAIN_ROM, MAIN_SYM],
                    check=True, capture_output=True, cwd=ROOT)
 
 
+class Rig:
+    """One INPUT channel (file #1), just opened by NULO's handler, over `data`."""
+
+    def __init__(self, data, fail_at=None):
+        self.disk = D.Disk()
+        self.disk.add_file("S.DAT", data)
+        self.m = m = D.machine(self.disk)
+        s = self.s = m.sym
+        self.reads = []
+        m.poke_w(D.FILTAB_AT + 2 * CHAN, BLOCK)
+        m.poke_w(D.FILTAB_AT + 4, BLOCK2)
+        orig = m.traps[s["read_sector"]]
+
+        def counting(mm):
+            self.reads.append(mm.cpu.de)
+            orig(mm)
+        m.traps[s["read_sector"]] = counting
+        m.poke(s["FILNAM"], D.name83("S.DAT"))
+        self.opened = D.hook(m, "msn_open", hl=BLOCK, a=1, e=1, b=0)
+        self.reads.clear()
+        if fail_at is not None:
+            self.disk.fail_read.add(fail_at)
+        self.row = m.call("ms_row", hl=BLOCK).ix        # the channel's FCB row
+        m.out.clear()
+
+    def frame(self, label, **regs):
+        out = D.hook_frame(self.m, label, words=(BC_, DE_, HL_), **regs)
+        cpu = self.m.cpu
+        assert (cpu.bc, cpu.de, cpu.hl) == (BC_, DE_, HL_) or label in ("ms_eof", "ms_loc", "ms_lof", "ms_baku"), \
+            f"{label} returned BC/DE/HL {cpu.bc:04X} {cpu.de:04X} {cpu.hl:04X}, not BASIC's words"
+        return out
+
+    def inds(self, hl=None):
+        """H.INDS: (the byte, CF = the end)."""
+        self.frame("ms_inds", hl=BLOCK if hl is None else hl)
+        cpu = self.m.cpu
+        return cpu.a, carry(cpu)
+
+    def baku(self, byte, s0=0x1234):
+        """H.BAKU with C = byte; the hook's return word, 8 bytes on."""
+        D.hook_frame(self.m, "ms_baku", words=(), ret=s0, hl=BLOCK, c=byte)
+        return self.m.mem[D.FRAME_AT + 6] | self.m.mem[D.FRAME_AT + 7] << 8
+
+    def peek(self):
+        """The next byte, not taken (main's din_call: H.INDS, then H.BAKU gives it back)."""
+        b, end = self.inds()
+        if not end:
+            self.baku(b)
+        return b, end
+
+    def read_all(self, limit=5000):
+        out = []
+        for _ in range(limit):
+            b, end = self.inds()
+            if end:
+                return bytes(out)
+            out.append(b)
+        raise RuntimeError("no end after %d bytes" % limit)
+
+    def eof(self):
+        self.frame("ms_eof", hl=BLOCK)
+        m = self.m
+        assert m.mem[m.sym["FACTYP"]] == 2
+        return m.mem[m.sym["FAC"] + 2] | m.mem[m.sym["FAC"] + 3] << 8 == 0xFFFF
+
+    def value(self, label, block):
+        """H.LOF / H.LOC: the double in DAC as an integer."""
+        self.frame(label, hl=block)
+        m = self.m
+        f = m.peek(m.sym["FAC"], 8)
+        assert m.mem[m.sym["FACTYP"]] == 8
+        if f[0] == 0:
+            return 0
+        digits = int("".join("%02x" % b for b in f[1:]))
+        return digits // 10 ** (14 - ((f[0] & 0x7F) - 0x40))
+
+    def datareads(self):
+        return [r for r in self.reads if r >= D.FIRSTDATA]
+
+
 class MainParser:
-    """Main's ni_numitem over a disk Rig: ARL_GETBYTE := fat_io_seqbyte (ni_isdisk's test), din_call trapped into
-    the rig's hk_chin (op 1 take / op 2 peek). item() -> (CF, STRSCR's bytes)."""
+    """Main's item and line readers over a disk Rig: ARL_GETBYTE := fat_io_seqbyte (ni_isdisk's test),
+    din_call's H.INDS and H.BAKU cells trapped into the rig's handlers, BASIC's stack words as din_call
+    pushed them."""
     def __init__(self, rig):
         self.rig = rig
         m = self.m = Machine(MAIN_ROM, MAIN_SYM, rom_base=MAIN_BASE)
         q = self.q = m.sym
-        m.poke(q["ARL_GETBYTE"], q["fat_io_seqbyte"] & 0xFF)
-        m.poke(q["ARL_GETBYTE"] + 1, q["fat_io_seqbyte"] >> 8)
-        self.ops = []
+        m.poke_w(q["ARL_GETBYTE"], q["fat_io_seqbyte"])
+        m.poke_w(q["FILTAB"], 0xBF00)
+        m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
+        m.poke(q["FCH_ACTIVE"], CHAN)
+        m.poke(q["FCH_RDMODE"], 1)
 
-        def din_call(mm):
-            op = mm.cpu.a
-            if op not in (1, 2):
-                raise RuntimeError(f"ni_numitem sent H_CHIN op {op}")
-            self.ops.append(op)
-            b, end = rig.op(op)
-            mm.cpu.a = b
-            mm.cpu.f = (mm.cpu.f & ~0x01) | (0x01 if end else 0)
-        m.trap("din_call", din_call)
+        def words(mm, at, n):
+            return [mm.mem[at + 2 * k] | mm.mem[at + 2 * k + 1] << 8 for k in range(n)]
+
+        def inds(mm):               # s0 = the return, s1..s3 = BC, DE, HL; the handler drops s0..s3
+            c = mm.cpu
+            bc, de, hl = words(mm, c.sp + 2, 3)
+            D.hook_frame(rig.m, "ms_inds", words=(bc, de, hl), hl=c.hl)
+            r = rig.m.cpu
+            c.a, c.bc, c.de, c.hl = r.a, r.bc, r.de, r.hl
+            c.f = (c.f & ~1) | (r.f & 1)
+            c.sp += 8
+
+        def baku(mm):               # returns 8 bytes past its return address
+            c = mm.cpu
+            new = rig.baku(c.c, s0=words(mm, c.sp, 1)[0])
+            mm.poke_w(c.sp, new)
+
+        m.trap(H_INDS, inds)
+        m.trap(H_BAKU, baku)
 
     def item(self, entry="ni_numitem"):
         cpu = self.m.call(entry)
         n = self.m.mem[self.q["STRSCR"]]
         return carry(cpu), bytes(self.m.peek(self.q["STRSCR"] + 1, n))
 
-
-def row_addr(s, ch=CHAN):
-    """dout_row's arithmetic (the CF-3300's 37 B FCB slots from the disk claim + 62), with the rig's
-    claim cells as the plain boot leaves them -- CLAIM_D = GETWRK_AREA (no foreign claim), DRVCNT = 2."""
-    return s["DISK_HIMEM"] + 62 + 37 * (ch - 1)
-
-
-def lay_file(data):
-    """The disk model: file byte o lives in sector FIRSTDATA + o // 512 (a
-    contiguous chain from cluster FIRST)."""
-    disk = {}
-    for o, b in enumerate(data):
-        disk.setdefault(FIRSTDATA + (FIRST - 2) * SPC + o // SECSIZE,
-                        bytearray(SECSIZE))[o % SECSIZE] = b
-    return disk
+    def line(self):
+        self.m.call("read_into_strscr")
+        n = self.m.mem[self.q["STRSCR"]]
+        return bytes(self.m.peek(self.q["STRSCR"] + 1, n))
 
 
-class Rig:
-    """One INPUT channel, just opened (hk_finp's state), over `data`."""
-
-    def __init__(self, data, mode=1, fail_at=None):
-        self.m = m = Machine(DISK_ROM, DISK_SYM, rom_base=DISK_BASE)
-        s = self.s = m.sym
-        self.disk = lay_file(data)
-        self.reads = []
-        self.fail_at = fail_at          # a sector whose read fails (70)
-        m.poke(s["FAT_SECPERCLUS"], SPC)
-        m.poke_w(s["FAT_FIRSTDATA"], FIRSTDATA)
-        m.poke(s["IMG_ST"], 1)          # drive A's image valid, as a mount left it (else mnt_if remounts)
-        m.poke(s["FCH_ACTIVE"], CHAN)
-        m.poke(s["FCH_MODES"] + CHAN, mode)
-        m.poke(s["FCH_RDMODE"], 1)      # LINE INPUT #: the line rule
-        m.poke(s["DISKOP_ERR"], 0x99)   # stale: hk_chin must clear it
-        m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])    # the plain boot's claim cells (dout_slot0 reads them)
-        m.poke(s["DRVCNT"], 2)
-        row = self.row = row_addr(s)
-        m.poke(row, bytes(37))
-        m.poke(row + 14, 1)                                  # RS = 1
-        m.poke(row + 16, len(data).to_bytes(4, "little"))    # the size
-        m.poke_w(row + 26, FIRST)                            # the first cluster
-        m.poke_w(s["FILTAB"], 0xBF00)         # the block from FILTAB's table, as BASIC fills it
-        m.poke_w(0xBF00 + 2 * CHAN, BLOCK)
-        m.poke(BLOCK, bytes(265))
-        # hk_finp's state before its read-ahead: +3 = 0 (nothing held), +6 = 255 (at the last index,
-        # so the first fetch fills); +6 is the INDEX of the last byte fetched, not a count
-        m.poke(BLOCK + 6, 255)
-
-        def read_sector(mm):
-            sec = mm.cpu.de
-            self.reads.append(sec)
-            if sec == self.fail_at:
-                mm.poke(s["DISKOP_ERR"], 70)
-                mm.cpu.f |= 0x01
-                return
-            mm.poke(mm.cpu.hl, bytes(self.disk.get(sec, bytearray(SECSIZE))))
-            mm.poke(s["DISKOP_ERR"], 0)     # a successful read clears it (dc_result)
-            mm.cpu.f &= ~0x01
-
-        def next_clus(mm):
-            mm.cpu.hl = (mm.cpu.hl + 1) & 0xFFFF
-            mm.cpu.f &= ~0x01
-
-        m.trap("read_sector", read_sector)
-        m.trap("fat_next_cluster", next_clus)
-
-    def op(self, a):
-        cpu = self.m.call("hk_chin", a=a)
-        return cpu.a, carry(cpu)
-
-    def read_all(self, a=0, limit=5000):
-        out = []
-        for _ in range(limit):
-            b, end = self.op(a)
-            if end:
-                return bytes(out)
-            out.append(b)
-        raise RuntimeError("no end after %d bytes" % limit)
-
-    def strscr(self):
-        s = self.s
-        n = self.m.mem[s["STRSCR"]]
-        return bytes(self.m.peek(s["STRSCR"] + 1, n))
-
-
-def line_rule(data):
-    """The model of op 0 in line mode: up to the first Ctrl-Z; a CR's LF dropped."""
+def lines(data):
+    """The model of LINE INPUT # on a disk file: up to the first Ctrl-Z, a line ends at a CR (its LF
+    taken); a lone LF stays in the line."""
     data = data.split(b"\x1a", 1)[0]
-    out, i = bytearray(), 0
+    out, cur, i = [], bytearray(), 0
     while i < len(data):
-        out.append(data[i])
-        if data[i] == 0x0D and i + 1 < len(data) and data[i + 1] == 0x0A:
-            i += 1
+        if data[i] == 0x0D:
+            out.append(bytes(cur))
+            cur = bytearray()
+            i += 2 if data[i + 1:i + 2] == b"\n" else 1
+            continue
+        cur.append(data[i])
         i += 1
-    return bytes(out)
+    return out + ([bytes(cur)] if cur else [])
 
 
 def run():
@@ -203,128 +211,122 @@ def run():
         fails += not ok
         print(f"{'PASS' if ok else 'FAIL'}  {label:60}" + ("" if ok else f"   {detail}"))
 
-    # --- R2: the line rule, and INPUT$'s raw read of the same bytes ---------
-    data = b"AB\r\nCD"
-    got = Rig(data).read_all()
-    report("op 0 line mode: CR eats its LF (R2)", got == b"AB\rCD", repr(got))
-    r = Rig(data)
-    r.m.poke(r.s["FCH_RDMODE"], 2)
-    got = r.read_all()
-    report("op 0 INPUT$ mode: the CR-LF pair is data", got == data, repr(got))
+    # --- the open: a block held, the first byte not yet fetched --------------
+    r = Rig(b"AB")
+    report("msn_open: the open ends without an exit, the block live",
+           r.opened == {} and r.m.mem[BLOCK] == 1, f"{r.opened} mode {r.m.mem[BLOCK]}")
 
-    # --- the stale-code rule: hk_chin clears DISKOP_ERR on entry ------------
+    # --- R2: the line rule (main's reader), INPUT$'s raw read of the same bytes --
+    data = b"AB\r\nCD"
+    p = MainParser(Rig(data))
+    got = [p.line(), p.line()]
+    report("LINE INPUT #: CR eats its LF (R2)", got == lines(data), repr(got))
+    r = Rig(data)
+    got = r.read_all()
+    report("INPUT$ (H.INDS raw): the CR-LF pair is data", got == data, repr(got))
+    data = b"A\nB\r\rC"
+    p = MainParser(Rig(data))
+    got = [p.line() for _ in range(3)]
+    report("LINE INPUT #: a lone LF stays in the line, CR CR is an empty line",
+           got == lines(data) == [b"A\nB", b"", b"C"], repr(got))
+
+    # --- an empty file ------------------------------------------------------
     r = Rig(b"")
-    b, end = r.op(0)
-    report("empty file: the end at once, no sector read", end and r.reads == [],
-           f"end={end} reads={r.reads}")
-    report("empty file: no stale DSKIO code pending", r.m.mem[r.s["DISKOP_ERR"]] == 0,
-           f"DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
+    b, end = r.inds()
+    report("empty file: the end at once, no data sector read", end and b == 0x1A and r.datareads() == [],
+           f"end={end} byte={b:#x} reads={r.reads}")
+    report("... EOF() true", r.eof())
 
     # --- a CR at the record boundary: byte 255 CR, byte 256 LF --------------
     data = bytes(b"x" * 255) + b"\r\n" + b"YZ"
-    got = Rig(data).read_all()
-    report("CR at record byte 255, LF at 256: swallowed across the refill",
-           got == line_rule(data), f"{len(got)} B, tail {got[-4:]!r}")
+    p = MainParser(Rig(data))
+    got = [p.line(), p.line()]
+    report("CR at record byte 255, LF at 256: swallowed across the refill", got == lines(data),
+           f"{[len(g) for g in got]} tail {got[-1][-4:]!r}")
 
     # --- every byte of a multi-cluster file, raw ----------------------------
     data = bytes((i * 37 + 11) & 0xFF for i in range(3000)).replace(b"\x1a", b"\x1b")
     r = Rig(data)
-    r.m.poke(r.s["FCH_RDMODE"], 2)
     got = r.read_all()
     bad = next((i for i in range(min(len(got), len(data))) if got[i] != data[i]), None)
-    report("3000 B over 3 clusters, raw: every byte, in order",
-           got == data, f"len {len(got)}, first diff at {bad}")
+    report("3000 B over 3 clusters, raw: every byte, in order", got == data, f"len {len(got)}, first diff at {bad}")
     rr = int.from_bytes(r.m.peek(r.row + 33, 3), "little")
     report("... the random record ends at the size", rr == len(data), f"RR={rr}")
 
     # --- an exact multiple of 256: the last refill delivers 256, then the end -
     data = bytes(b"Q" * 512)
     r = Rig(data)
-    r.m.poke(r.s["FCH_RDMODE"], 2)
     got = r.read_all()
     report("512 B file: 512 bytes, then the end", got == data, f"len {len(got)}")
-    # --- the end is answered without a seek (din_fill's RR = size test) ----------
-    # A 300 B file, not the 512 one above: k47b2_seek reads a sector only when the
-    # offset is inside one, so at 512 it reads nothing either way and the row could
-    # not tell the test from its absence.
+    # --- the end is answered without a seek (din_fill's RR = size test) -----
+    # A 300 B file, not the 512 one above: k47b2_seek reads a sector only when the offset is
+    # inside one, so at 512 it reads nothing either way and the row could not tell the test
+    # from its absence.
     r = Rig(bytes(b"Q" * 300))
-    r.m.poke(r.s["FCH_RDMODE"], 2)
     r.read_all()
     n_reads = len(r.reads)
-    b, end = r.op(2)                       # EOF() at the end
-    report("300 B file: EOF() at the end reads no sector (RR = size)",
-           end and len(r.reads) == n_reads, f"end={end} reads {n_reads}->{len(r.reads)}")
-    r.fail_at = FIRSTDATA                  # the drive empties after the last byte
-    b, end = r.op(0)
-    report("... and a read there is a plain end, no DSKIO code (55, not 70)",
-           end and r.m.mem[r.s["DISKOP_ERR"]] == 0,
-           f"end={end} DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
+    end = r.eof()                          # EOF() at the end
+    report("300 B file: EOF() at the end reads no sector (RR = size)", end and len(r.reads) == n_reads,
+           f"end={end} reads {n_reads}->{len(r.reads)}")
+    r.disk.fail_read.add(D.FIRSTDATA)      # the drive empties after the last byte
+    b, end = r.inds()
+    report("... and a read there is a plain end, no DSKIO code (not 70)",
+           end and r.m.mem[r.s["DISKOP_ERR"]] == 0, f"end={end} DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
 
     # --- R1: Ctrl-Z is a soft end, never consumed ---------------------------
     r = Rig(b"AB\x1aCD")
     got = r.read_all()
     report("Ctrl-Z: INPUT stops before it (R1)", got == b"AB", repr(got))
-    b, end = r.op(2)
-    report("... EOF() is true with it next", end)
-    b, end = r.op(0)
+    report("... EOF() is true with it next", r.eof())
+    b, end = r.inds()
     pos = r.m.mem[BLOCK + 6]
-    report("... and a second read still meets it (not consumed)", end and pos == 2,
-           f"end={end} position={pos}")
+    report("... and a second read still meets it (not consumed)", end and pos == 2, f"end={end} position={pos}")
 
     # --- EOF() consumes nothing ---------------------------------------------
     r = Rig(b"HELLO")
-    b, end = r.op(2)
-    b2, end2 = r.op(0)
-    report("EOF() at the start: false, and the first byte still follows",
-           not end and not end2 and b2 == ord("H"), f"{end} {end2} {b2!r}")
+    e1 = r.eof()
+    b2, end2 = r.inds()
+    report("EOF() at the start: false, and the first byte still follows", not e1 and not end2 and b2 == ord("H"),
+           f"{e1} {end2} {b2!r}")
 
     # --- the numeric item, across a refill ----------------------------------
     data = b" " * 253 + b"12345 \r\n7,8"
     r = Rig(data)
     p = MainParser(r)
     end, item = p.item()
-    report("numeric item straddling bytes 253..257: one item", not end and
-           item == b"12345", f"end={end} {item!r}")
-    b, end = r.op(0)
-    report("... its blank, CR and LF eaten: the next byte is the next item's",
-           not end and b == ord("7"), f"end={end} {b!r}")
+    report("numeric item straddling bytes 253..257: one item", not end and item == b"12345", f"end={end} {item!r}")
+    b, end = r.inds()
+    report("... its blank, CR and LF eaten: the next byte is the next item's", not end and b == ord("7"), f"end={end} {b!r}")
     r = Rig(b" 1  2 ")
     p = MainParser(r)
     end, item = p.item()
     rest = r.read_all()
-    report("` 1  2 `: the item is 1, and `2 ` is left (inpnum_run2)",
-           item == b"1" and rest == b"2 ", f"{item!r} {rest!r}")
+    report("` 1  2 `: the item is 1, and `2 ` is left (inpnum_run2)", item == b"1" and rest == b"2 ", f"{item!r} {rest!r}")
     r = Rig(b"1   ,2")
     p = MainParser(r)
     p.item()
     end, item = p.item()
-    report("`1   ,2`: one comma eaten with the blanks; the next item is 2",
-           item == b"2" and not end, f"{item!r} end={end}")
+    report("`1   ,2`: one comma eaten with the blanks; the next item is 2", item == b"2" and not end, f"{item!r} end={end}")
     r = Rig(b" 1 \r\n")
     p = MainParser(r)
     p.item()
-    b, end = r.op(2)
-    report("` 1 CR LF`: nothing left after the last number (EOF -1)", end)
+    report("` 1 CR LF`: nothing left after the last number (EOF -1)", r.eof())
     # Measured on the CF-3300 (scratchpad/AE_bfiles_bl.out): "blanks only" is not the end. The lead-in
     # skips " " CR, the LF turns blank-skipping off, and the last blank ends an EMPTY item and stays
     # unread (X = 0, EOF 0).
     r = Rig(b" \r\n ")
     p = MainParser(r)
     end, item = p.item()
-    report("blanks only ` CR LF `: an empty item (0), not the end",
-           not end and item == b"", f"end={end}")
-    b, end = r.op(2)
-    report("... and the blank after the LF is still unread (EOF 0)", not end, f"end={end}")
+    report("blanks only ` CR LF `: an empty item (0), not the end", not end and item == b"", f"end={end}")
+    report("... and the blank after the LF is still unread (EOF 0)", not r.eof())
     # " " CR LF: the end reached after skipping is an empty item too (the CF: X = 0, EOF -1), not Input past end
     r = Rig(b" \r\n")
     p = MainParser(r)
     end, item = p.item()
-    report("` CR LF` then the end: an empty item (0), not an error",
-           not end and item == b"", f"end={end}")
-    b, end = r.op(2)
-    report("... and then EOF is -1", end, f"end={end}")
+    report("` CR LF` then the end: an empty item (0), not an error", not end and item == b"", f"end={end}")
+    report("... and then EOF is -1", r.eof())
 
-    # --- the string field (ni_stritem) -----------------------------
+    # --- the string field (ni_stritem) --------------------------------------
     # Measured on the CF-3300 (scratchpad/inpquote_run.out): leading blanks / LFs shed; an unquoted field
     # ends at a comma or a CR (with its LF); a quoted one keeps CR / LF; after the closing quote the blanks and ONE
     # comma or CR LF go with it, anything else is the NEXT read's.
@@ -337,86 +339,59 @@ def run():
     report("string: leading blanks shed, a comma then a CR LF end the fields",
            [g[1] for g in got] == [b"AB C", b"D"] and rest == b"E", f"{got} {rest!r}")
     got, rest = fields(b"\"A,B\r\nC\"  ,X", 1)
-    report("string: a quoted field keeps the comma, the CR and the LF",
-           got[0][1] == b"A,B\r\nC" and rest == b"X", f"{got} {rest!r}")
+    report("string: a quoted field keeps the comma, the CR and the LF", got[0][1] == b"A,B\r\nC" and rest == b"X",
+           f"{got} {rest!r}")
     got, rest = fields(b"\"AB\"CD,EF", 1)
-    report("string: after the closing quote CD stays for the next read",
-           got[0][1] == b"AB" and rest == b"CD,EF", f"{got} {rest!r}")
+    report("string: after the closing quote CD stays for the next read", got[0][1] == b"AB" and rest == b"CD,EF",
+           f"{got} {rest!r}")
     got, rest = fields(b" " * 250 + b"\"" + b"Q" * 10 + b"\"\r\nZ", 1)
-    report("string: a quoted field across the refill, its CR LF eaten",
-           got[0][1] == b"Q" * 10 and rest == b"Z", f"{got} {rest!r}")
+    report("string: a quoted field across the refill, its CR LF eaten", got[0][1] == b"Q" * 10 and rest == b"Z",
+           f"{got} {rest!r}")
     got, rest = fields(b"\"AB", 1)
     report("string: an unclosed quote reads to the end (CF set)", got[0] == (True, b"AB"), f"{got}")
 
-    # op 1 itself: the next byte RAW -- a CR's LF is NOT swallowed (op 0's R2 would undo the LF lead-in rule)
+    # H.INDS itself: the bytes raw -- a CR's LF is NOT swallowed (main's reader owns that rule)
     r = Rig(b"A\r\nB")
-    got = [r.op(1)[0] for _ in range(4)]
-    report("op 1: the bytes raw, CR and LF both returned", got == [0x41, 0x0D, 0x0A, 0x42], repr(got))
-    b, end = r.op(1)
+    got = [r.inds()[0] for _ in range(4)]
+    report("H.INDS: the bytes raw, CR and LF both returned", got == [0x41, 0x0D, 0x0A, 0x42], repr(got))
+    b, end = r.inds()
     report("... and CF at the end", end, f"end={end}")
+    # H.BAKU: the byte given back is the next one, and the return word moves 8 bytes on
+    r = Rig(b"AB")
+    b, _ = r.inds()
+    new = r.baku(b, s0=0x1234)
+    again, _ = r.inds()
+    report("H.BAKU: the byte comes back at the next H.INDS, the return word is 8 on",
+           again == b and new == 0x1234 + 8, f"{again:#x} {new:#x}")
 
-    # --- a failed read is pending, not an end -------------------
+    # --- a failed read is pending, not an end -------------------------------
     data = bytes(b"z" * 700)
-    r = Rig(data, fail_at=FIRSTDATA + 1)       # the second sector
-    r.m.poke(r.s["FCH_RDMODE"], 2)
+    r = Rig(data, fail_at=D.FIRSTDATA + 1)       # the second sector
     got = r.read_all()
-    report("a failed read at byte 512: the bytes before it, then CF",
-           got == data[:512], f"len {len(got)}")
-    report("... with its code pending in DISKOP_ERR (70)",
-           r.m.mem[r.s["DISKOP_ERR"]] == 70, f"DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
+    report("a failed read at byte 512: the bytes before it, then CF", got == data[:512], f"len {len(got)}")
+    report("... with its code pending in DISKOP_ERR (70)", r.m.mem[r.s["DISKOP_ERR"]] == 70,
+           f"DISKOP_ERR={r.m.mem[r.s['DISKOP_ERR']]}")
 
-    # --- the guard: a live channel that is not open for input ---------------
-    r = Rig(b"DATA", mode=4)
-    before = bytes(r.m.peek(BLOCK, 265))
-    b, end = r.op(0)
-    report("live channel RANDOM: the end, no sector read, block untouched",
-           end and not r.reads and bytes(r.m.peek(BLOCK, 265)) == before,
-           f"end={end} reads={r.reads}")
-
-    # --- ops 6 LOF / 8 LOC answer from the FCB row, any disk mode -------
-    # LOF / LOC are answered from the row itself: +16..19 (LOF, all 32 bits) and +33..36 (LOC, all
-    # 32 bits: the CF-3300's record is 1 .. 2^32-1, and +36 carries its top byte, planted NONZERO so a
-    # reader that dropped it goes red), in every disk mode; the row is FCH_ACTIVE's (two channels,
-    # different values); and the op is a pure read -- no sector, no DISKOP_ERR clear (it is not a
-    # read's code), row and record untouched. The DOUT case is the one a mirror in main got wrong:
-    # an APPEND channel on a 300 B file has LOF 300, LOC 256 (the last record's start).
-    # modes: 1 INPUT, 3 DOUT_MODE (OUTPUT / APPEND), 4 RANDOM
-    for mode, size, rr in ((1, 26, 0x0100), (3, 300, 256),
-                           (4, 0x01_2C_00_00 + 76800, 0x0004_57),
-                           (3, 0, 0)):
-        r = Rig(b"", mode=mode)
-        sym = r.s
-        r.m.poke(r.row + 16, size.to_bytes(4, "little"))
-        r.m.poke(r.row + 33, rr.to_bytes(3, "little"))
-        r.m.poke(r.row + 36, 0x12)                 # LOC's top byte
-        # a second channel, live instead: its row must be the one read
-        r2 = row_addr(sym, 2)
-        r.m.poke(r2, bytes(37))
-        r.m.poke(r2 + 16, (12345).to_bytes(4, "little"))
-        r.m.poke(r2 + 33, (777).to_bytes(3, "little"))
-        r.m.poke(sym["FCH_MODES"] + 2, mode)
-        before = bytes(r.m.peek(r.row, 37)) + bytes(r.m.peek(BLOCK, 265))
-        vals = {}
-        for op in (6, 8):
-            cpu = r.m.call("hk_chin", a=op)
-            vals[op] = (cpu.de << 16) | cpu.hl
-        after = bytes(r.m.peek(r.row, 37)) + bytes(r.m.peek(BLOCK, 265))
-        tag = f"mode {mode}, size {size}, RR {rr}"
-        report(f"op 6 LOF ({tag}): the row's +16..19, 32 bits", vals[6] == size,
-               f"got {vals[6]}")
-        report(f"op 8 LOC ({tag}): the row's +33..36, 32 bits",
-               vals[8] == rr | 0x12 << 24,
-               f"got {vals[8]:#x}")
-        report(f"... a pure read: no sector, DISKOP_ERR kept, row + record unchanged",
-               not r.reads and r.m.mem[sym["DISKOP_ERR"]] == 0x99 and after == before,
-               f"reads={r.reads} DISKOP_ERR={r.m.mem[sym['DISKOP_ERR']]:#x}")
-        r.m.poke(sym["FCH_ACTIVE"], 2)
-        two = []
-        for op in (6, 8):
-            cpu = r.m.call("hk_chin", a=op)     # (the CPU object is reused: read now)
-            two.append((cpu.de << 16) | cpu.hl)
-        report(f"... FCH_ACTIVE picks the row: #2 answers its own 12345 / 777",
-               two == [12345, 777], f"got {two}")
+    # --- H.LOF / H.LOC answer from the block's FCB row ----------------------
+    # +16..18 (LOF) and +33..35 (LOC) as a double in DAC; the row is the block's own (two
+    # channels, different values); a pure read -- no sector, the row and record untouched.
+    for size, rr in ((26, 0x0100), (300, 256), (0xC8F300, 0x0457), (0, 0), (0xFFFFFF, 0xFFFFFF)):
+        r = Rig(b"")
+        row = r.row
+        r.m.poke(row + 16, size.to_bytes(4, "little"))
+        r.m.poke(row + 33, rr.to_bytes(3, "little"))
+        row2 = r.m.call("ms_row", hl=BLOCK2).ix        # a second channel, with its own values
+        r.m.poke(row2 + 16, (12345).to_bytes(4, "little"))
+        r.m.poke(row2 + 33, (777).to_bytes(3, "little"))
+        before = bytes(r.m.peek(row, 37)) + bytes(r.m.peek(BLOCK, 265))
+        r.reads.clear()
+        vals = (r.value("ms_lof", BLOCK), r.value("ms_loc", BLOCK))
+        after = bytes(r.m.peek(row, 37)) + bytes(r.m.peek(BLOCK, 265))
+        report(f"H.LOF / H.LOC (size {size}, RR {rr}): the row's +16 and +33", vals == (size, rr), f"got {vals}")
+        report("... a pure read: no sector, row and record unchanged", not r.reads and after == before,
+               f"reads={r.reads}")
+        two = (r.value("ms_lof", BLOCK2), r.value("ms_loc", BLOCK2))
+        report("... the block picks the row: #2 answers its own 12345 / 777", two == (12345, 777), f"got {two}")
 
     print()
     print("ALL PASS -- the INPUT reader keeps its text rules across every refill"
