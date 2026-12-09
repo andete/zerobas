@@ -21,6 +21,10 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
    (measured, priced), then [D-IFACEVALID](../todo/open/D-IFACEVALID.md) phase B (zerobas main drives the MS chain).
    Joost 2026-12-09: "start on main's side" and "making sure the disk/docs are in tip top shape"; the gates "static
    now, full later": a FULL gate once main's side lands (the H_BAKU equate made the planner ask for FULL).
+   Status 2026-12-09 evening: main's name hooks landed (PARD, NODE, MERG / SAVE); every remaining main-side
+   item waits on a ❓ for Joost: GETP / SETF sites (D-IFACEVALID), main at $7D31 / $4173 (spec-main-mschain
+   item 6), BSAVE's address checks (disk budget, D-FOREIGNCHAN), D-MOTORTIMI's RAM. INPUT #'s look-ahead
+   (6 INDS / 2 BAKU vs 4 / 0) is a listed difference in the shared input layer, not picked alone.
 2. The tightening items are standing rules now (Joost 2026-12-08, "do the remainder gradually as we touch
    them"): clean the comments, split or archive the spec, and tidy the Makefile prose of whatever a task opens.
    The loop does not pick them on their own.
