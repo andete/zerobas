@@ -115,29 +115,11 @@ dsk_aged:
                 pop     de
                 pop     hl
                 ret
-; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
-; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
-; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).
-new_taken:
-                ld      hl, (FWR_DIRSEC)
-                push    hl
-                ld      hl, (FWR_DIROFF)
-                push    hl
-                call    ff_name
-                pop     hl
-                ld      (FWR_DIROFF), hl
-                pop     hl
-                ld      (FWR_DIRSEC), hl
-                ret
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir                        ; +0: the source pattern
-                ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                ld      (BDOS_DTA), hl
+; dirrem_z -- Z iff FAT_DIRREM = 0.
+dirrem_z:
+                ld      hl,(FAT_DIRREM)
+                ld      a,h
+                or      l
                 ret
                 ds      $5E10 - $, $00
 ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
@@ -390,8 +372,6 @@ ig_init:
                 jp      sltwrk_pub          ; publish SLTWRK, then init
 
 
-frp_full:                                   ; fat_rand_put's record past any disk: Disk
-                jp      fac_full            ; full, pending -- the same as fac_full's tail
 
 ; swr_r -- SEQWRITE's record, HL = min(R, size >> 7), R = the FCB's
 ; EX * 128 + CR (fcb_rec). A record inside the file or at its end goes where the CF-3300
@@ -515,6 +495,11 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
+; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
+; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
+dout_secread:
+                call    fwr_sec             ; DE = the sector
+                jp      rs_dbuf
                 ds      $5FE5 - $, $00
                 jp      k_5FE5
 ; --- the RANDOM record writer (own code) ---
@@ -530,7 +515,7 @@ nmc_lp:
 ; Evidence: tests/test_rand_straddle.py.
 fat_rand_put:
                 call    frnd_calc           ; GP_SEC, GP_WITHIN, GP_RECLEN, the cursor
-                jp      c, frp_full         ; past any disk: Disk full, nothing touched
+                jp      c, fac_full         ; past any disk: Disk full, nothing touched
 frp_pass:
                 call    frnd_locate         ; GP_PHYS, the chain extended
                 ret     c

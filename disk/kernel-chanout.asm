@@ -29,12 +29,6 @@ DOUT_CLUS       equ     28              ; the cluster being filled; +30 = its in
 ; the timer work while page 1 is not BASIC.
 
 
-; dout_ix -- A = the channel: HL = IX = its row. Clobbers A, DE.
-dout_ix:
-                call    dout_row
-                push    hl
-                pop     ix
-                ret
 
 ; dout_pos -- HL = &block+6, the record position. IX = the row. Clobbers A.
 dout_pos:
@@ -215,7 +209,7 @@ dwr_copy:
                 ld      (FWR_BUFLEN),hl
                 call    fat_flush_data_sector
                 pop     bc                  ; BC = the count
-                jp      c,dwr_fail
+                jr      c,dwr_fail
                 ld      hl,(FWR_CLUS)
                 ld      e,(ix+DOUT_CLUS)
                 ld      d,(ix+DOUT_CLUS+1)
@@ -248,11 +242,6 @@ dwr_lof:
                 xor     a                   ; A = 0, CF = 0
                 ret
 
-; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
-; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
-dout_secread:
-                call    fwr_sec             ; DE = the sector
-                jp      rs_dbuf
 ; fwr_sec -- DE = the absolute sector of the write cursor (FWR_CLUS / FWR_SECIDX); falls into
 ; clus_sec. Also entered by ffds_haveclus (basic/fat-prim-body.inc, disk.rom).
 fwr_sec:
@@ -454,7 +443,13 @@ msn_out:
                 call    fat_dir_create      ; HL = the 8.3 name; make or truncate
                 jp      c,ms_bl_io
 msn_made:
-                jr      dout_dirpos         ; +25: the entry, for CLOSE's stamp
+                                            ; +25: the entry, for CLOSE's stamp
+; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
+; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
+dout_dirpos:
+                call    dir_index_fwr
+                ld      (ix+25),a
+                ret
 msn_in:
                 call    ff_name
                 ld      a,53                ; File not found
@@ -490,14 +485,17 @@ ms_filo:
                 call    dout_put
                 pop     af
                 ld      iy,10
-                jr      ch_dropall
+; ch_dropall / ch_drophl -- ch_drop, with BC, DE and HL (ch_dropall) or HL alone (ch_drophl) := the
+; words BASIC pushed under the ones IY drops past: the registers its own code for the device would have
+; popped. AF goes back as it is.
+ch_dropall:
+                call    chd_top
+                ld      c,(ix-6)
+                ld      b,(ix-5)
+                ld      e,(ix-4)
+                ld      d,(ix-3)
+                jr      chd_hl
 
-; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
-; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
-dout_dirpos:
-                call    dir_index_fwr
-                ld      (ix+25),a
-                ret
 
 ; ms_inds -- H.INDS: HL = the block. A = its next byte, CF clear; at the end (or a Ctrl-Z, which stays)
 ; A = $1A with CF set. BC, DE, HL go back as BASIC pushed them.
@@ -513,6 +511,25 @@ msi_out:
                 ld      iy,8
                 jr      ch_dropall
 
+; ms_baku -- H.BAKU: INPUT # read a byte past a CR that was not an LF and gives it back, C = the byte,
+; HL = the block. It is held at +3, where the next H.INDS takes it. The reference then returns 8 bytes past
+; the hook's return address, past BASIC's own device code for the byte, which has none for a disk file
+; (Internal error); ours does the same. BC, DE kept; HL = the held byte's cell.
+; Evidence: scratchpad/AE_bakuexit_ref.out.
+ms_baku:
+                inc     hl
+                inc     hl
+                inc     hl
+                ld      (hl),c
+                ld      iy,0
+                call    chd_top             ; IX = the hook's return address on the stack
+                ld      a,(ix+0)
+                add     a,8
+                ld      (ix+0),a
+                ret     nc
+                inc     (ix+1)
+                ret
+
 ; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. An output file first gets its Ctrl-Z, its partial
 ; last record and its directory entry (size, first cluster, date), a random one its entry, as the CF-3300's
 ; CLOSE; a failure raises with the file still open. Out: the block free (+0 := 0), PTRFIL := 0, A = 0, HL = the word BASIC pushed.
@@ -526,7 +543,12 @@ ms_ntfl:
                 call    z,msc_rnd
                 call    ms_close
                 ld      iy,6
-                jr      ch_drophl
+ch_drophl:
+                call    chd_top
+chd_hl:
+                ld      l,(ix-2)
+                ld      h,(ix-1)
+                jp      ch_drop
 msc_out:
                 ei
                 call    ms_row
@@ -541,40 +563,12 @@ msc_rnd:
 msc_ent:
                 call    hcc_entry           ; the directory entry, then the FAT
                 ret     nc
-                jp      ms_bl_io            ; raise the pending disk code
+                                            ; raise the pending disk code
+ms_bl_io:                                   ; LOAD's file could not be read again
+                ld      a,(DISKOP_ERR)
+                jp      hk_err_exit
 
-; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
-ms_close:
-                ld      hl,(PTRFIL)
-                xor     a
-                ld      (hl),a
-                ld      h,a
-                ld      l,a
-                ld      (PTRFIL),hl
-                ret
 
-; ms_row -- IX = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
-; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE, HL.
-ms_row:
-                call    ms_chn
-                jp      z,a0_ix
-                jp      dout_ix
-; ch_dropall / ch_drophl -- ch_drop, with BC, DE and HL (ch_dropall) or HL alone (ch_drophl) := the
-; words BASIC pushed under the ones IY drops past: the registers its own code for the device would have
-; popped. AF goes back as it is.
-ch_dropall:
-                call    chd_top
-                ld      c,(ix-6)
-                ld      b,(ix-5)
-                ld      e,(ix-4)
-                ld      d,(ix-3)
-                jr      chd_hl
-ch_drophl:
-                call    chd_top
-chd_hl:
-                ld      l,(ix-2)
-                ld      h,(ix-1)
-                jr      ch_drop
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.
 chd_top:
                 push    af
@@ -595,35 +589,3 @@ cht_n:
                 pop     af
                 ret
 
-; ch_drop -- a channel hook's return: IY = the bytes of BASIC's stack to drop under the inter-slot
-; call's frame (3 words, 7 when this ROM's slot is expanded): BASIC's return word and the registers it
-; pushed before the call, so the hook cell's `ret` lands on BASIC's next return. AF, BC, DE and HL reach
-; BASIC as they are (BC, DE, HL wait in the alternate set). The frame slides up over the dropped bytes, so
-; the call still returns through it.
-; The drops and which pushed word each register is: disk/docs/disk-basic-hooks.md, "How a channel handler
-; returns".
-; Evidence: scratchpad/AE_chanret_ref.out.
-ch_drop:
-                exx
-                push    af
-                ld      bc,2+6              ; AF + the frame
-                ld      a,(HOOK_SLOT)
-                rla                         ; CF = this ROM's slot is expanded
-                jr      nc,chd_n
-                ld      c,2+14
-chd_n:
-                ld      hl,-1
-                add     hl,sp
-                add     hl,bc               ; HL = the top byte to move
-                push    iy
-                pop     de
-                ex      de,hl
-                add     hl,de
-                ex      de,hl               ; DE = that byte's new place, IY bytes higher
-                lddr                        ; DE ends one below the new SP
-                ex      de,hl
-                inc     hl
-                ld      sp,hl
-                pop     af
-                exx
-                ret

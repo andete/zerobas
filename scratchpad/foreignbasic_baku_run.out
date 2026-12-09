@@ -1,0 +1,50 @@
+python3 tools/install-foreign-machines.py --disk-rom build/disk.rom
+wrote ZB_FOREIGN_VG_8020  (/Users/joost/.openMSX/share/machines/ZB_FOREIGN_VG_8020.xml)
+wrote REF_VG_8020_NMS_1200  (/Users/joost/.openMSX/share/machines/REF_VG_8020_NMS_1200.xml)
+python3 probes/disk/foreignbasic_acceptance.py
+SAME   banner
+SAME   files
+SAME   files_pat
+SAME   files_nf
+SAME   dskf
+SAME   kill
+SAME   name
+SAME   copy
+SAME   errs_lo
+SAME   errs_hi
+SAME   prog
+SAME   syntax
+SAME   dosbasic
+SAME   dski
+SAME   dsko
+SAME   format
+SAME   mki
+SAME   mks
+SAME   load
+SAME   loadr
+SAME   openin
+SAME   opennf
+SAME   openout
+SAME   append
+SAME   savea
+SAME   savetok
+SAME   bigout
+SAME   prefix
+SAME   eofloc
+SAME   eofbig
+SAME   randio
+SAME   randerr
+SAME   field
+SAME   fielderr
+SAME   bsave
+SAME   bloadr
+SAME   bsvvram
+SAME   bsverr
+SAME   openkill
+SAME   printcol
+SAME   mergea
+SAME   bakucr
+SAME   system
+foreignbasic: 43 rows, 0 of them OPEN (D-FOREIGNBASIC's remaining work); 0 wrong, 0 instrument fault(s)
+PASS
+refcache: 43 hit, 43 miss, 43 stored

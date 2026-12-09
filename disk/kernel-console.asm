@@ -132,7 +132,7 @@ mfl_n:
 mfl_item:
                 call    skip_sp
                 cp      ','
-                jp      nz,fb_stmt_end      ; the end of the list
+                jr      nz,fb_stmt_end      ; the end of the list
                 inc     hl
                 ld      ix,$521C            ; GETBYT: E = the width
                 call    CALBAS
@@ -381,6 +381,8 @@ login_bits_done:
                 ld      a, l                ; A := (1<<DRVCNT)-1 (fits one byte for DRVCNT<8)
                 ld      b, 0                ; B := 0 (LOGIN exit contract)
                 ret
+hkm_io:         ld      a,2
+                jp      hkm_out
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
                 jp      conout_body     ; $53A7: BDOS $02 CONOUT canonical entry
@@ -538,6 +540,10 @@ k_544E:
 ; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
 ; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
 ; spec-diskrom-kernel.md §1.3).
+msr_have:
+                ld      a,b
+                or      a
+                ret
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
                 jp      conout_body     ; inter-slot CHPUT call

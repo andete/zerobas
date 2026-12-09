@@ -717,6 +717,7 @@ hook_tab:
                 hookrow H_NODE, ms_node
                 hookrow H_NULO, ms_nulo
                 hookrow H_INDS, ms_inds
+                hookrow H_BAKU, ms_baku
                 hookrow H_FILO, ms_filo
                 hookrow H_BINS, ms_bins
                 hookrow H_EOF,  ms_eof

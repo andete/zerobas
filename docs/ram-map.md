@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **459** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **99** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -749,6 +749,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE99` |  | `disk` | `H_LOC` | MS-BASIC: LOC(n), the block at HL |  |
 | `$FE9E` |  | `disk` | `H_LOF` | MS-BASIC: LOF(n) |  |
 | `$FEA3` |  | `disk` | `H_EOF` | MS-BASIC: EOF(n) |  |
+| `$FEAD` |  | `disk` | `H_BAKU` | MS-BASIC: give one byte back to an input file (C), HL = the block |  |
 | `$FEB2` |  | `disk` | `H_PARD` | MS-BASIC: a file name's device prefix |  |
 | `$FEB7` |  | `disk` | `H_NODE` | MS-BASIC: the device of a name without one |  |
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |

@@ -43,7 +43,7 @@ ap.add_argument("--machine", action="append", default=[])
 ap.add_argument("--line", action="append", default=[])
 ap.add_argument("--step", type=float, default=6.0)
 ap.add_argument("--exits", action="store_true")
-ap.add_argument("--slots", action="store_true", help="at each exit, which entry stack slot (0..7) equals HL / DE / BC; slot VALUES are never printed")
+ap.add_argument("--slots", action="store_true", help="at each exit, which entry stack slot (0..31) equals HL / DE / BC / the return word (the return word also as slot + -64..64, Joost 2026-12-09); slot VALUES are never printed")
 ap.add_argument("--byteof", default="", help="at each entry, which stack slot index holds one of these known bytes (hex, ours) as its high or low byte: 'B41<s1h'")
 ap.add_argument("--wordof", default="", help="at each entry, which stack slot index (0..15) equals one of these known words (hex, the probe's own typed values): 'WC00F<s5'")
 ap.add_argument("--allhooks", action="store_true", help="also every hook cell from $FDE5 (H.INLI) up to $FE4E, unnamed ones as HKxxxx")
@@ -96,9 +96,11 @@ for m in machines:
                "if {$f eq {-} && $v >= 0x8000} { set i 0; foreach w $::st($k) { set d [expr {$v - $w}]; "
                "if {$w >= 0x8000 && $d > 0 && $d <= 8} { set f s$i+$d; break }; incr i } } }; append m \" $r<$f\" }; "
                "set v [rw [reg SP]]; set f -; if {[info exists ::st($k)]} { set i 0; foreach w $::st($k) { "
-               "if {$w == $v} { set f s$i; break }; incr i } }; append m \" RET<$f\"; "
+               "if {$w == $v} { set f s$i; break }; incr i }; "
+               "if {$f eq {-}} { set i 0; foreach w $::st($k) { set d [expr {$v - $w}]; "
+               "if {$d != 0 && $d >= -64 && $d <= 64} { set f [format s%d%+d $i $d]; break }; incr i } } }; append m \" RET<$f\"; "
                "if {[info exists ::st($k)]} { set i 0; set c {}; foreach w $::st($k) { if {[rw [expr {[reg SP] + 2 * $i}]] != $w} { append c s$i, }; incr i }; append m \" CHG<$c\" }; "
-               "set ::sx $m } else { set w {}; for {set i 0} {$i < 8} {incr i} { lappend w [rw [expr {[reg SP] + 2 * $i}]] }; "
+               "set ::sx $m } else { set w {}; for {set i 0} {$i < 32} {incr i} { lappend w [rw [expr {[reg SP] + 2 * $i}]] }; "
                "set ::st($n) $w; set ::sx {} } } else { set ::sx {} }; "
                "foreach b $::wo { for {set i 0} {$i < 16} {incr i} { if {[rw [expr {[reg SP] + 2 * $i}]] == $b} { append ::sx [format { W%04X<s%d} $b $i] } } }; "
                "foreach b $::bo { for {set i 0} {$i < 8} {incr i} { set w [rw [expr {[reg SP] + 2 * $i}]]; "

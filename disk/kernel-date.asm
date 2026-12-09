@@ -598,7 +598,7 @@ hkm_sec:        call    dirrem_z
                 ld      de,(FAT_DIRSEC)
                 call    rs_dbuf
                 pop     bc
-                jr      c,hkm_io
+                jp      c,hkm_io
                 ld      hl,FAT_DBUF
                 ld      b,16                ; 512 / 32 entries per sector
 hkm_ent:        ld      a,(hl)
@@ -653,8 +653,6 @@ hkm_hit:        ld      a,c                 ; SP = the frame again
                 jr      z,hkm_walk          ; copied: on from the next slot
                 inc     a
                 jr      hkm_out             ; the first failure ends the statement
-hkm_io:         ld      a,2
-                jr      hkm_out
 hkm_end:        ld      hl,23
                 add     hl,sp
                 ld      a,(hl)              ; 1 = copied, 0 = no match -> 53

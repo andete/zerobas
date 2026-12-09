@@ -127,6 +127,7 @@ H_NULO          equ     $FE5D   ; MS-BASIC: open the file at the block (E = the 
 H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
 H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file
 H_INDS          equ     $FE8A   ; MS-BASIC: the next byte of an input file
+H_BAKU          equ     $FEAD   ; MS-BASIC: give one byte back to an input file (C), HL = the block
 H_FILO          equ     $FE85   ; MS-BASIC: one byte to an output file (the byte in the AF it pushed)
 H_NOFO          equ     $FE58   ; MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL
 SAVTXT          equ     $F6AF   ; PUBLISHED: the text pointer at the current statement's start

@@ -525,9 +525,6 @@ k_501E:
 hdl_oom:                                    ; the file does not fit
                 ld      a,7                 ; Out of memory
                 jp      hk_err_exit
-ms_bl_io:                                   ; LOAD's file could not be read again
-                ld      a,(DISKOP_ERR)
-                jp      hk_err_exit
 ; fac_mag -- HL = |FAC| TRUNCATED toward zero, for a FLOAT FAC (FACTYP 4 / 8);
 ; CF = 1 when the magnitude passes 65535. hk_mki's range: fac_mag32's value with
 ; its high word required to be 0. Clobbers A, BC, DE, BC', DE', HL'.
@@ -562,6 +559,10 @@ mps_no:
                 pop     bc
                 pop     hl
                 ret
+; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF.
+fmt_key_nl:
+                call    fmt_key
+                jp      dsb_nl              ; CR LF
                 ds      $504E - $, $00  ; pinned: LOGIN entry
 k_504E:
                 jp      login_body      ; $504E: BDOS $18 LOGIN canonical entry

@@ -43,12 +43,6 @@ toupper_cmp:
                 call    toupper
                 cp      c
                 ret
-; dirrem_z -- Z iff FAT_DIRREM = 0.
-dirrem_z:
-                ld      hl,(FAT_DIRREM)
-                ld      a,h
-                or      l
-                ret
 ; fcb_ix / fcb_drv -- under MSX-DOS an FCB function follows the FCB's own drive: the CF-3300 asks
 ; "Insert diskette for drive B:" for `DIR B:MSX*.*`, then for `DIR A:..` (measured). The DOS
 ; kernel's FCB copy (DE $DA40) arrives with drive byte $80 + the named drive ($80 the default, $81 A:,
@@ -187,11 +181,50 @@ bin_open:
                 ld      bc,(BSV_DRV-1)      ; B = the drive
                 call    msn_open
                 ld      hl,(PTRFIL)
-                jp      ms_row
-; fmt_key_nl -- DSKFMT's "strike a key" wait, then CR LF.
-fmt_key_nl:
-                call    fmt_key
-                jp      dsb_nl              ; CR LF
+; ms_row -- IX = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
+; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE, HL.
+ms_row:
+                call    ms_chn
+                jp      z,a0_ix
+; dout_ix -- A = the channel: HL = IX = its row. Clobbers A, DE.
+dout_ix:
+                call    dout_row
+                push    hl
+                pop     ix
+                ret
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                ld      (BDOS_DTA), hl
+                ret
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir                        ; +0: the source pattern
+                ret
+; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
+; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
+; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).
+new_taken:
+                ld      hl, (FWR_DIRSEC)
+                push    hl
+                ld      hl, (FWR_DIROFF)
+                push    hl
+                call    ff_name
+                pop     hl
+                ld      (FWR_DIROFF), hl
+                pop     hl
+                ld      (FWR_DIRSEC), hl
+                ret
+; ms_close -- the file at PTRFIL closed: its block's mode := 0, PTRFIL := 0. Out A = 0, HL = 0.
+ms_close:
+                ld      hl,(PTRFIL)
+                xor     a
+                ld      (hl),a
+                ld      h,a
+                ld      l,a
+                ld      (PTRFIL),hl
+                ret
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -230,7 +263,38 @@ mdg_fin:
                 pop     hl                  ; the text past the record
                 pop     de                  ; slot 4
                 ld      iy,6
-                jp      ch_drop
+; ch_drop -- a channel hook's return: IY = the bytes of BASIC's stack to drop under the inter-slot
+; call's frame (3 words, 7 when this ROM's slot is expanded): BASIC's return word and the registers it
+; pushed before the call, so the hook cell's `ret` lands on BASIC's next return. AF, BC, DE and HL reach
+; BASIC as they are (BC, DE, HL wait in the alternate set). The frame slides up over the dropped bytes, so
+; the call still returns through it.
+; The drops and which pushed word each register is: disk/docs/disk-basic-hooks.md, "How a channel handler
+; returns".
+; Evidence: scratchpad/AE_chanret_ref.out.
+ch_drop:
+                exx
+                push    af
+                ld      bc,2+6              ; AF + the frame
+                ld      a,(HOOK_SLOT)
+                rla                         ; CF = this ROM's slot is expanded
+                jr      nc,chd_n
+                ld      c,2+14
+chd_n:
+                ld      hl,-1
+                add     hl,sp
+                add     hl,bc               ; HL = the top byte to move
+                push    iy
+                pop     de
+                ex      de,hl
+                add     hl,de
+                ex      de,hl               ; DE = that byte's new place, IY bytes higher
+                lddr                        ; DE ends one below the new SP
+                ex      de,hl
+                inc     hl
+                ld      sp,hl
+                pop     af
+                exx
+                ret
 ; ms_rlen -- GP_RECLEN := the record length of the block at HL (FCH_RECLENS, by file number). HL kept.
 ms_rlen:
                 push    hl
@@ -256,14 +320,10 @@ msr_lp:
                 inc     hl
                 jr      nz,msr_nx
                 cp      d
-                jr      z,msr_have
+                jp      z,msr_have
 msr_nx:
                 inc     b
                 jr      msr_lp
-msr_have:
-                ld      a,b
-                or      a
-                ret
 
 
 ; frnd_calc -- split the record's offset into GP_SEC (the file sector) and GP_WITHIN
