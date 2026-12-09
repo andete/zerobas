@@ -174,9 +174,13 @@
         [`foreignbasic_binio_run.out`](../../scratchpad/foreignbasic_binio_run.out)).
         - The reference's word equals no hook cell (H.PARD $FEB2, $FEB7, NULO, GETP;
           [`AE_pardtarget_ref.out`](../../scratchpad/AE_pardtarget_ref.out)), so its target is its own and
-          unread. What IS observable: its BSAVE then fires H.NULO (BC = the start, E = 2), H.GETP and H.NTFL;
-          ours opens file 0 inside the ROM and fires none. ➡️ Match it: bsv opens and closes through the RAM
-          hook cells (`call H_NULO` / `H_NTFL`), so a program chained on them sees what it sees on the reference.
+          unread. What IS observable ([`AE_binhooks_ref.out`](../../scratchpad/AE_binhooks_ref.out)): BASIC's own
+          BSAVE / BLOAD carries on after the redirect -- SAVEND / SAVENT are set before H.NULO fires (A = the drive,
+          E = 2 or 1, BC = the start or the offset, HL = file 0's block), the bytes move inside NULO, then BASIC's
+          close fires GETP and NTFL. Ours fires none of the three. Matching it needs either the point in BASIC the
+          reference re-enters (unread, clean-room) or calling our own frame-dropping NULO / GETP / NTFL handlers
+          from inside the ROM under fake BASIC frames. ❓ Recorded as a known difference unless Joost rules
+          otherwise; only a program chained on those hooks during BSAVE can see it.
         - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
           by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
       ✅ **KILL / NAME / COPY OF AN OPEN FILE (2026-12-09):** the reference refuses all three with File still open
