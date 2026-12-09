@@ -37,6 +37,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 from msxtest import Machine  # noqa: E402
+import msbasic_model  # noqa: E402
 
 DISK_BASE = 0x4000
 SECSIZE = 512
@@ -231,6 +232,7 @@ def machine(disk):
     m.poke_w(s["FILTAB"], FILTAB_AT)
     m.poke_w(FILTAB_AT, BLOCK0)
     m.poke_w(s["STKTOP"], STKTOP)
+    msbasic_model.install(m)            # MAKINT, the moves, the math entries, CALBAS's targets
     return m
 
 

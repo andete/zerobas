@@ -155,7 +155,8 @@ def run():
                   f"CLOAD {tag}: {end - at} B stored at ${at:04X} (want {len(want)}, the same bytes)")
 
         # --- disk LOAD: ms_binl copies the image where TXTTAB points ---------
-        # The sectors land as saved, links and end link included; relinking is BASIC's.
+        # The sectors land as saved, links and end link included; relinking is BASIC's, asked for
+        # through $4253 from TXTTAB as the NMS 1200's LOAD does (modelled as a record).
         d = D.Disk()
         d.add_file("P.BAS", b"\xff" + image(base))
         dm = D.machine(d)
@@ -165,6 +166,8 @@ def run():
             check(dm.out.get("end") == "stmt" and bytes(dm.mem[at:end]) == image(base),
                   f"disk LOAD {tag}: exit {dm.out.get('end')}, {end - at} B at ${at:04X}, "
                   f"VARTAB at their end (want {len(image(base))} B, the same bytes)")
+            check(dm.relinked == [at],
+                  f"disk LOAD {tag}: relink asked from {[hex(x) for x in dm.relinked]} (want [${at:04X}])")
 
         # --- the tape file skip: csd_tok (zerobas-sub) ----------------------------
         sm = Machine(SUB_ROM, SUB_SYM, rom_base=0x0000)

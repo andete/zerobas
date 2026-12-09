@@ -100,7 +100,7 @@ class Rig:
         return cpu.a, carry(cpu)
 
     def baku(self, byte, s0=0x1234):
-        """H.BAKU with C = byte; the hook's return word, 8 bytes on."""
+        """H.BAKU with C = byte; the hook's return word after it ($6E41)."""
         D.hook_frame(self.m, "ms_baku", words=(), ret=s0, hl=BLOCK, c=byte)
         return self.m.mem[D.FRAME_AT + 6] | self.m.mem[D.FRAME_AT + 7] << 8
 
@@ -356,13 +356,14 @@ def run():
     report("H.INDS: the bytes raw, CR and LF both returned", got == [0x41, 0x0D, 0x0A, 0x42], repr(got))
     b, end = r.inds()
     report("... and CF at the end", end, f"end={end}")
-    # H.BAKU: the byte given back is the next one, and the return word moves 8 bytes on
+    # H.BAKU: the byte given back is the next one, and the return word becomes MS-BASIC's $6E41
+    # (the NMS 1200's: whatever the caller; 8 bytes past BASIC's own call site)
     r = Rig(b"AB")
     b, _ = r.inds()
     new = r.baku(b, s0=0x1234)
     again, _ = r.inds()
-    report("H.BAKU: the byte comes back at the next H.INDS, the return word is 8 on",
-           again == b and new == 0x1234 + 8, f"{again:#x} {new:#x}")
+    report("H.BAKU: the byte comes back at the next H.INDS, the return word is $6E41",
+           again == b and new == 0x6E41, f"{again:#x} {new:#x}")
 
     # --- a failed read is pending, not an end -------------------------------
     data = bytes(b"z" * 700)
