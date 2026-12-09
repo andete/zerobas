@@ -1,0 +1,27 @@
+# H.FIELD ($FE2B) on the VG-8020 + NMS 1200, measured 2026-12-09 (scratchpad/xchanload.py --allhooks; registers,
+# work-area RAM, and which stack word / register equals an address inside the probe's own typed line).
+# FIELD #1 / FIELD N:  HL = the text at the argument ('#', 'N'), A = that character.
+# FIELD 1 (a constant): HL is not in the line; A = the constant's token ($12); CONTXT ($F666) = the text past it.
+# No stack word (0..47), no alternate register, neither IX nor IY points into the line; the handler
+# continues from the hook's HL / A, as BASIC's own parse does.
+#   OPEN"R.DAT"AS 1 LEN=8:FIELD 1,2 AS A$:CLOSE           FIELD token F431  AF=1204  CONTXT -> F434
+#   ...:IF 1 THEN FIELD 1,2 AS A$:CLOSE                    FIELD token F437  AF=1204  CONTXT -> F43A
+#   ...:IF 0 THEN 9 ELSE FIELD 1,5 AS A$:CLOSE             FIELD token F43E  AF=1204  CONTXT -> F441
+#   (AE_fiel_ref.out: IF 1 THEN FIELD #1,... gives AF=2322 HL=F445, on the '#')
+# Two FIELDs in one IF: the one that runs is parsed (not a scan from SAVTXT):
+#   IF 0 THEN FIELD 1,2 AS A$ ELSE FIELD 1,5 AS A$ -> LEN 5;  IF 1 THEN ...3 ... ELSE ...6 -> 3;  ... ELSE ...7 -> 7
+# The rows, after ms_fiel continues from HL / A (REF = ZB_FOREIGN_VG_8020 = C-BIOS_MSX1_EU_REPACK_DISK):
+#   D$)
+#    3
+#   IF 0 THEN FIELD 1,2 AS E$ ELSE FIELD 1,5
+#    AS E$:PRINT LEN(E$)
+#    5
+#   FIELD 1,6 AS F$:FIELD # 1 ,7 AS G$:PRINT
+#    LEN(F$);LEN(G$)
+#    6  7
+#   FIELD 1,9 AS H$
+#   FIELD overflow
+#   FIELD 2,1 AS I$
+#   Bad file number
+#   CLOSE:FIELD 1,1 AS J$
+#   File not OPEN

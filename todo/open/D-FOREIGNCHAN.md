@@ -214,7 +214,11 @@
           ([`pard_caller.py`](../../probes/disk/pard_caller.py),
           [`AE_pardcaller_ref.out`](../../scratchpad/AE_pardcaller_ref.out)). The THEN / ELSE failure is one
           symptom; any H.PARD from a nested call during BSAVE / BLOAD is another (ours wrongly takes over).
-          The same substitute is in ms_fiel (FIELD's text from SAVTXT) and wherever ms_stmt is called.
+          The same substitute was in ms_fiel (FIELD's text from SAVTXT). ✅ FIXED 2026-12-09: the reference
+          continues from H.FIELD's own HL / A (a constant already read included: BASIC resumes it), and so does
+          ms_fiel now; main calls the hook on the argument as MS-BASIC does. THEN / ELSE / two FIELDs in one IF /
+          the error rows match on the VG-8020 with our disk ROM and on zerobas
+          ([`AE_fielhl_ref.out`](../../scratchpad/AE_fielhl_ref.out)). ms_stmt and the disk ROM's SAVTXT are gone.
           Knowing "which call" on a foreign BASIC means knowing its return address, which the clean-room
           rules forbid recording. 🧭 Joost 2026-12-09: record the two words once (HO_BSAVE_RET $6E95,
           HO_BLOAD_RET $6EC9, [`AE_pardret_ref.out`](../../scratchpad/AE_pardret_ref.out)). Measured with

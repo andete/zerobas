@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **468** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **99** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -380,7 +380,6 @@ extents the standard already fixes would be noise, not rigour.
 | `$F6AB` | 2 B | `basic` | `AU_NUM/RN_NEW/USRC_KEY` | AUTO: the line number being prompted (2) |  |
 | `$F6AD` | 2 B | `basic` | `AU_INC/RN_INC/USRC_AFTER` | USR cache: cursor after `USR(...)` (2) |  |
 | `$F6AF` | 2 B | `basic` | `SAVTXT` | 2 B: the current statement, as MS-BASIC keeps it: the `:` before it (es_sep), or |  |
-| `$F6AF` |  | `disk` | `SAVTXT` | PUBLISHED: the byte before the current statement: its `:`, or the line before's end |  |
 | `$F6B1` | 2 B | `basic` | `SAVSTK` | 2 B: SP anchor for the trap unwind (the reference's SAVSTK) |  |
 | `$F6B1` |  | `disk` | `SAVSTK` | PUBLISHED: BASIC's saved stack pointer |  |
 | `$F6B3` | 2 B | `basic` | `ERRLIN` | 2 B: last error's line number, or 65535 if it |  |

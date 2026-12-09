@@ -82,6 +82,7 @@
 ; VG-8020 answers to `FIELD` and to `FIELD#1,2 AS A$` alike (measured), before any parse.
 ; Evidence: scratchpad/fieldram_run.out.
 ex_field:
+                call    zb_chrgtr           ; HL -> the argument, A = its first byte, as MS-BASIC calls the hook
                 call    H_FIELD
                 jp      gb_illegal
 

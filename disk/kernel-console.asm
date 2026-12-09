@@ -96,17 +96,16 @@ fb_stmt_end:
                 ei
                 jr      hfx_page
 
-; ms_fiel -- H.FIEL, the FIELD statement: FIELD [#]n, w AS v$ [, w AS v$] ... The statement's text is found
-; from SAVTXT (the hook's registers do not hold it), as in ms_dget. Each v$ becomes a string of w bytes in the
-; file's record (block+9 on); past the record length is Field overflow. The file must be open (59) in random
-; mode (61); a number past MAXFIL is Bad file number (52). Then on to the next statement (fb_stmt_end).
+; ms_fiel -- H.FIEL, the FIELD statement: FIELD [#]n, w AS v$ [, w AS v$] ... As MS-BASIC calls the hook, HL is
+; the text after FIELD and A its first character (a numeric constant already read is BASIC's to resume: HL and
+; A go to its GETBYT as they came). Each v$ becomes a string of w bytes in the file's record (block+9 on); past
+; the record length is Field overflow. The file must be open (59) in random mode (61); a number past MAXFIL is
+; Bad file number (52). Then on to the next statement (fb_stmt_end).
 ; BASIC's own GETBYT, PTRGET and SYNCHR-free parsing: the published entries of the MSX2 TH.
-; Evidence: scratchpad/AE_rand_ref.out; probes/disk/foreignbasic_acceptance.py rows field, fielderr.
+; Evidence: scratchpad/AE_rand_ref.out, scratchpad/AE_fielhl_ref.out; probes/disk/foreignbasic_acceptance.py
+; rows field, fielderr.
 ms_fiel:
                 ei
-                ld      hl,(SAVTXT)
-                call    ms_stmt             ; HL = past the statement's token
-                call    skip_sp
                 cp      '#'
                 jr      nz,mfl_n
                 inc     hl
