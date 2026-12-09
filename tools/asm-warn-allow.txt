@@ -233,6 +233,7 @@ main basic/screen.asm unused key_op
 main basic/str-engine.asm unused efi_p_ok
 main basic/str-engine.asm unused ems_range
 main basic/str-engine.asm unused makint
+main basic/str-engine.asm unused ms_movfm
 main basic/str-engine.asm unused ms_todbl_ent
 main basic/str-engine.asm unused nodisk_dev
 main basic/str-engine.asm unused sh_publish
