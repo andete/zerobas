@@ -49,7 +49,7 @@ mpd_ret:
 ; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH). A diskless VG-8020
 ; answers "Unprintable error" for all twelve (oracle probe); the NMS 1200 prints them.
 ; in: E = the code, HL = the text BASIC will print. A code printed here returns HL -> a 0 byte in RAM (BASIC
-; then prints an empty string) and E unchanged; any other code returns E / HL as they came. E must not be
+; then prints an empty string) and E = 1 (BASIC skips E strings first, so HL is two 0 bytes); any other code returns E / HL as they came. E must not be
 ; zeroed: after the hand-over (hrunc_tail) MS-BASIC hangs on it.
 ; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
 ; every register.
@@ -84,10 +84,14 @@ hke_skip:
                 djnz    hke_skp1            ; past B - 1 strings: HL = the code's suffix
 hke_last:
                 call    hke_pr              ; the suffix; A = 0
-                ld      hl, DISK_FCB_NAME - 1   ; DISK_FCB_DRV := 0, the default drive (every file statement sets it again)
-                ld      (hl), a             ; BASIC prints nothing more
-                ; Evidence: scratchpad/AE_errphl.out.
-                ret                         ; not $FB23 (MS-BASIC hangs on it); E: the code, unchanged
+                ld      hl, DISK_FCB_NAME   ; two 0 bytes: BASIC skips E strings from HL, then prints one
+                ld      (hl), a             ; the name's first byte (every file statement sets it again)
+                dec     hl
+                ld      (hl), a             ; DISK_FCB_DRV := 0, the default drive
+                ld      e, 1                ; E = 1 as on the reference: one empty string skipped, the next
+                                            ; printed (E = 0 hangs BASIC after the hand-over)
+                ; Evidence: scratchpad/AE_errphl.out, scratchpad/AE_errpe_ref.out, scratchpad/AE_openkill_ref.out.
+                ret                         ; not $FB23 (MS-BASIC hangs on it)
 dke_bad:        db      "Bad ", 0
 dke_file:       db      "File ", 0
 dke_disk:       db      "Disk ", 0

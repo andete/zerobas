@@ -43,31 +43,6 @@ hkk_done:
 ; FAT primitives, so it is not pre-set (NAME would answer `Syntax error` at an empty drive).
                 jr      hkn_done            ; 0 none matched / 1 deleted / 2 mount error or open file
 
-; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: scratchpad/killopen_probe.py) ---
-; Walks the disk channels' FCB names (hoc_dout) and matches each against the pattern with
-; fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the CF-3300 does.
-;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
-hkk_open_check:
-                ld      b,1                 ; B = channel
-hoc_loop:
-                ld      a,b
-                cp      7                   ; disk channels are #1-#6
-                ret     nc                  ; walked them all: none open (CF=0)
-                add     a,low FCH_MODES     ; FCH_MODES[0..6] share a page (disk/disk.asm asserts it);
-                ld      l,a                 ; DE is dead (hoc_dout reloads it)
-                ld      h,high FCH_MODES
-    IF (low FCH_MODES) + 6 > 255
-                db      DISK_FCH_MODES_0_6_MUST_SHARE_A_PAGE
-    ENDIF
-                ld      a,(hl)
-                or      a
-                jr      z,hoc_next          ; closed
-                cp      LPT_MODE
-                jp      c,hoc_dout          ; a disk channel: its name is in its FCB
-hoc_next:                                   ; a device or cassette channel
-                inc     b
-                jr      hoc_loop
-
 ; fat_delete answers Cy = 1 for not found, mount and I-O error alike, so a DSKIO failure after the
 ; mount would read as ERR 53. hk_kill mounts separately first, which keeps a disk-offline KILL
 ; answering `Disk offline`.
@@ -471,12 +446,8 @@ df_out:
                 ld      c,a                 ; C survives the DISKOP_OP load
                 call    op_lfiles
                 ld      a,c
-                jr      z,dfo_lpt
+                jp      z,dfo_lpt
                 call    CHPUT
-                jr      dfo_done
-dfo_lpt:
-                call    LPTOUT
-dfo_done:
                 jp      dbf_out             ; pop bc / de / hl, ret
 
 ; hd_last / hd_end -- hdl_direct's tail: the last partial sector through FAT_DBUF, then VARTAB := the
@@ -601,3 +572,46 @@ bc_tmp_tmpl:    dw      0
 br6_end:
 ; Evidence: probes/disk/dskchg.asm, probes/disk/rndfcb.asm, scratchpad/bisect_A_inpquote.out,
 ;   scratchpad/diskngram.py, scratchpad/dskchg_stock2.out, scratchpad/rndfcb_stock.out.
+
+; --- hkk_open_check: does an open disk file match DISK_FCB_NAME? (oracle: scratchpad/killopen_probe.py) ---
+; Walks BASIC's file blocks 1..MAXFIL (FILTAB); for each open one on a disk device (+0 the mode, +4 the
+; device, a negative one being BASIC's own CAS / CRT / GRP / LPT) it matches the FCB's name against the
+; pattern with fat_find's name_cmp, so `KILL "K*.TXT"` sees an open K1.TXT as the reference does.
+;   out: CF=1 a match is open; CF=0 none. Clobbers everything.
+hkk_open_check:
+                ld      a,(MAXFIL)
+                or      a
+                ret     z                   ; no file numbers (CF=0)
+                ld      b,a
+hoc_lp:
+                push    bc
+                ld      hl,(FILTAB)
+                ld      e,b
+                ld      d,0
+                add     hl,de
+                add     hl,de
+                ld      e,(hl)
+                inc     hl
+                ld      d,(hl)              ; DE = file B's block
+                ld      a,(de)
+                or      a
+                jr      z,hoc_nx            ; closed
+                ld      hl,4
+                add     hl,de
+                bit     7,(hl)
+                jr      nz,hoc_nx           ; not a disk file
+                ld      a,b
+                call    dout_row            ; HL = its FCB row
+                inc     hl                  ; the FCB's name
+                ld      de,DISK_FCB_NAME
+                call    hoc_cmp             ; Z = it matches the pattern
+                jr      z,hoc_hit
+hoc_nx:
+                pop     bc
+                djnz    hoc_lp
+                and     a                   ; none open (CF=0)
+                ret
+hoc_hit:
+                pop     bc
+                scf
+                ret

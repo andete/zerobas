@@ -330,19 +330,6 @@ fdc_st_loop:
 dsl_text_1:     db      "Insert diskette for drive ",0
 dsl_text_2:     db      ":",13,10,"and strike a key when ready",0     ; the wait comes before the CR LF
 dsl_text_nl:    db      13,10,0
-; hoc_dout -- hkk_open_check's arm for a DOUT_MODE channel (also a RANDOM or INPUT one: the
-; same FCB row): its name is the FCB's +1..11, no sector to read. CF = 1 a match.
-hoc_dout:
-                push    bc
-                ld      a, b
-                call    dout_row
-                inc     hl                  ; the FCB's name
-                ld      de, DISK_FCB_NAME
-                call    hoc_cmp             ; Z = it matches the pattern, case kept
-                pop     bc
-                scf
-                ret     z
-                jp      hoc_next
 ; wroe_ext -- WRBLK's chain extension (wroe_need_extend, kernel.asm): the new cluster's EOC
 ; mark and the link from the previous cluster. Both only dirty the RAM image; the FAT goes
 ; out once, at the end of the WRBLK call (rrnd_finish -> img_flush), as the CF-3300.
@@ -399,6 +386,17 @@ f83_chk:
                 ret     z
                 or      a
                 ret
+; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
+; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FFFF left -- then
+; nothing is held and the tag is stale. Cy kept (dbt_clr and the stores keep the flags); A is bsw_full's to set.
+wrseq_flush:
+                ld      hl, $FFFF
+                ld      (DBUF_DIRTY), hl
+                call    fat_flush_data_sector
+                ret     nc
+                ld      hl, 0
+                ld      (DBUF_DIRTY), hl
+                jp      dbt_clr
                 ds      $4462 - $, $00      ; pad up to the pinned FOPEN dir-fill entry
                 jp      fopen_fill_body     ; real FOPEN dir-fill (fat.asm)
 ; dta_put -- store A at (RDBLK_DST) and advance it: the block reads' one store. A DTA in

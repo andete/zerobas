@@ -431,12 +431,6 @@ fdc_seek:
 ; host's bits.
 ; CLEAN-ROOM: MSX2 Technical Handbook secondary-slot register ($FFFF, read inverted) and slot byte F000SSPP.
 
-; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
-; Evidence: scratchpad/AE_msx2host_boottrace.out.
-zb_host_cmp:
-                ld      hl,(ZB_HOST)
-                ld      de,ZB_HOST_SIG
-                jp      hl_cmp_de           ; or a / sbc hl,de / ret
 ; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it
 ; neither moves the logical column nor expands TAB (`XYZ` leaves it 0, from 2 it stays 2, a TAB
 ; at 36 stays 36). Reached from disk/runtime.asm's conout_body. Entry as conout_not_dispatch:
@@ -701,17 +695,6 @@ dbf_out:
 dck_go:
                 pop     hl
                 ret
-; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
-; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FFFF left -- then
-; nothing is held and the tag is stale. Cy kept (dbt_clr and the stores keep the flags); A is bsw_full's to set.
-wrseq_flush:
-                ld      hl, $FFFF
-                ld      (DBUF_DIRTY), hl
-                call    fat_flush_data_sector
-                ret     nc
-                ld      hl, 0
-                ld      (DBUF_DIRTY), hl
-                jp      dbt_clr
 ; bdd_nr -- Z when an Ignore must go round again -- the code in C is not ready on a READ
 ; (2: the write bit clear) and the read's destination (bdos_dskio's saved HL, SP + 8 here) is
 ; FAT_MBUF ($EB95): the directory and mount sectors, the CF-3300's own directory buffer. On an

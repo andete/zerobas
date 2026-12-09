@@ -172,12 +172,21 @@
         file mode, as on the reference. Rows bsave, bloadr, bsvvram, bsverr agree, 39 of 39
         ([`AE_binio_ref.out`](../../scratchpad/AE_binio_ref.out),
         [`foreignbasic_binio_run.out`](../../scratchpad/foreignbasic_binio_run.out)).
-        - The reference points the word at H.PARD's own cell and tells the two entries apart there; ours is a stub
-          of its own, so H.PARD's handler has one entry. Not observable on the screen or in BASIC's registers.
+        - The reference's word equals no hook cell (H.PARD $FEB2, $FEB7, NULO, GETP;
+          [`AE_pardtarget_ref.out`](../../scratchpad/AE_pardtarget_ref.out)), so its target is its own and
+          unread. What IS observable: its BSAVE then fires H.NULO (BC = the start, E = 2), H.GETP and H.NTFL;
+          ours opens file 0 inside the ROM and fires none. ➡️ Match it: bsv opens and closes through the RAM
+          hook cells (`call H_NULO` / `H_NTFL`), so a program chained on them sees what it sees on the reference.
         - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
           by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
-        - Residual: hkk_open_check (KILL / NAME / COPY of an open file) still reads zerobas's channel table
-          (FCH_MODES); under a foreign BASIC it must walk FILTAB's blocks.
+      ✅ **KILL / NAME / COPY OF AN OPEN FILE (2026-12-09):** the reference refuses all three with File still open
+        and keeps the file; ours deleted it (the open check read zerobas's channel table). hkk_open_check walks
+        BASIC's blocks 1..MAXFIL now. On the way: H.ERRP returned E = the code, and BASIC skips E strings from HL
+        before it prints, so a disk error's text was followed by whatever RAM held 64-odd strings on (a COPY's
+        source name). The reference returns E = 1; ours does, with HL on two 0 bytes. Row openkill; 40 of 40
+        ([`AE_openkill_ref.out`](../../scratchpad/AE_openkill_ref.out),
+        [`AE_errpe_ref.out`](../../scratchpad/AE_errpe_ref.out),
+        [`foreignbasic_openkill_run.out`](../../scratchpad/foreignbasic_openkill_run.out)).
         - Residual: main prints the disk ROM's line by a CALSLT to $7F7C, a private crossing; H.RUNC's tail
           prints it on a foreign BASIC already.
       ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,

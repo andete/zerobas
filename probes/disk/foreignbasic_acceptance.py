@@ -120,6 +120,10 @@ ROWS = [
     ("bsvvram", ['VPOKE 0,65:BSAVE "V.BIN",0,1,S', 'VPOKE 0,0:BLOAD "V.BIN",S:PRINT VPEEK(0)'], "65"),
     ("bsverr", ['BSAVE "X.BIN",&HC000', 'BSAVE "X.BIN"', 'BLOAD "NONE.BIN"', 'BLOAD "HI.TXT":PRINT "[T]"'],
      "File not found"),
+    # KILL / NAME / COPY of an open file: refused, the file kept (scratchpad/AE_openkill_ref.out).
+    ("openkill", ['OPEN "HI.TXT" FOR INPUT AS 1', 'KILL "HI.TXT"', 'NAME "HI.TXT" AS "HX.TXT"',
+                  'COPY "HI.TXT" TO "H3.TXT"', 'CLOSE', 'OPEN "O.TXT" FOR OUTPUT AS 1', 'KILL "O.TXT"',
+                  'CLOSE:FILES'], "File still open"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
 ]

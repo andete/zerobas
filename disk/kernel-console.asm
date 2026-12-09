@@ -571,6 +571,10 @@ k_5465:
 ; block with interrupts off (no Ctrl-STOP escape); not reachable on our targets.
 ; Clean-room: E = char is the BDOS LSTOUT ($05) ABI; $00A5 LPTOUT is the published BIOS entry (the
 ; same documented class as CHPUT $00A2 in conout_body); no oracle bytes decoded.
+dfo_lpt:
+                call    LPTOUT
+dfo_done:
+                jp      dbf_out             ; pop bc / de / hl, ret
                 ds      $546E - $, $00
 ; $546E is BDOS $03 AUXIN's canonical entry. No AUX device on either target; the CF-3300 answers
 ; A = $1A, CP/M's end of file (black-box probe).

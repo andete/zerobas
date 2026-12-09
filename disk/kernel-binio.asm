@@ -9,10 +9,10 @@
 ; reference, H.PARD takes the statement over: when the name is a disk name (a drive prefix, or no device
 ; at all) and the statement is BSAVE or BLOAD, the word that returns from BASIC's parse of the name
 ; (BASIC's stack slot 3 at H.PARD) is pointed at a CALLF stub in RAM (BSV_STUB), so the parse returns into
-; this ROM's bsv_go with HL past the name. The reference points the word at H.PARD's own cell
-; and tells the two entries apart there; a stub of our own keeps H.PARD's handler single-entry.
+; this ROM's bsv_go with HL past the name. The reference's word is not a hook cell (H.PARD, NULO,
+; GETP and $FEB7 measured unequal), so where it returns to is its own; then it fires NULO, GETP and NTFL.
 ; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE and BLOAD have slot 3 changed by H.PARD),
-; scratchpad/AE_bsload_ref.out, scratchpad/AE_nulodepth_ref.out.
+; scratchpad/AE_bsload_ref.out, scratchpad/AE_pardtarget_ref.out, scratchpad/AE_nulodepth_ref.out.
 
 ; mpd_div -- A = the drive. For a BSAVE or BLOAD statement (its token, from SAVTXT), BASIC's slot 3 :=
 ; BSV_STUB, a CALLF to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8

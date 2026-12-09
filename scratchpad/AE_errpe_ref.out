@@ -1,0 +1,12 @@
+# xchanload.py --exits, ERROR 64: H.ERRP's exit registers on the reference (E = 1, HL into RAM)
+== REF_VG_8020_NMS_1200  ERROR 64: 2 hook entries
+  ERRP AF=0044 BC=0040 DE=0040 HL=3D75 IX=7D31 IY=0000 SP=DB95 PTRFIL=0000 
+  <ERRP AF=0040 BC=0000 DE=F601 HL=F604 IX=71D3 IY=0144 SP=DB95 PTRFIL=0000 
+  -- screen --
+  | Ok
+  | ERROR 64
+  | File still open
+  | Ok
+  | LIST
+  | Ok
+  | color   auto    goto    list    run

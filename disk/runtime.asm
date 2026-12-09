@@ -723,6 +723,12 @@ ms_blk:
                 ld      a,59                ; File not open
                 jp      hk_err_exit
 
+; zb_host_cmp -- Z = zerobas BASIC hosts the disk ROM (ZB_HOST = ZB_HOST_SIG), Cy = 0; HL / DE changed, A kept.
+; Evidence: scratchpad/AE_msx2host_boottrace.out.
+zb_host_cmp:
+                ld      hl,(ZB_HOST)
+                ld      de,ZB_HOST_SIG
+                jp      hl_cmp_de           ; or a / sbc hl,de / ret
                 ds      $7F7C - $, $00
 ; zerobas's banner entry, outside the standard $4010-$4033 disk-ROM table (that slot, $4022,
 ; is BASENT). Main CALSLTs it (basic/interp.asm, `ld ix,$7F7C`).
