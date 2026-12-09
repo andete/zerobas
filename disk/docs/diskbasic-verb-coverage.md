@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Disk-BASIC verb coverage scoreboard + acceptance-gate scope
 
+> **History (2026-12-09).** A 2026-07 scoreboard. Its "not implemented" rows (LOC, DSKI$, DSKO$) and its gate counts are from then; the disk ROM answers all of them now. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
+
 > **Product spec (2026-07-07):** the standalone behavioural reference distilled from
 > this scoreboard is [spec-diskbasic-verbs.md](spec-diskbasic-verbs.md). This doc is
 > the **scoreboard / notebook** (the per-verb proof matrix + gate baseline); the spec

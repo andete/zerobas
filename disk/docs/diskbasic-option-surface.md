@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Disk-BASIC & BDOS option-surface audit
 
+> **History (2026-12-09).** A 2026-07-08 sweep of zerobas BASIC's own parsers. The disk channel's options are now parsed by BASIC around MS-BASIC's hooks and by the disk ROM's handlers; several labels named below are gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
+
 **What this is.** A standing sweep of *every* Disk-BASIC verb and BDOS function against
 its documented option/parameter surface, to answer one question the per-verb scoreboard
 ([diskbasic-verb-coverage.md](diskbasic-verb-coverage.md)) does **not**: *for each verb we

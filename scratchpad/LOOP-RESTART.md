@@ -19,6 +19,8 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
    [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md) is next by Joost's order but BLOCKED ("this can wait for later",
    2026-12-08; its design waits on his five questions). Autonomous meanwhile: [D-MOTORTIMI](../todo/open/D-MOTORTIMI.md)
    (measured, priced), then [D-IFACEVALID](../todo/open/D-IFACEVALID.md) phase B (zerobas main drives the MS chain).
+   Joost 2026-12-09: "start on main's side" and "making sure the disk/docs are in tip top shape"; the gates "static
+   now, full later": a FULL gate once main's side lands (the H_BAKU equate made the planner ask for FULL).
 2. The tightening items are standing rules now (Joost 2026-12-08, "do the remainder gradually as we touch
    them"): clean the comments, split or archive the spec, and tidy the Makefile prose of whatever a task opens.
    The loop does not pick them on their own.

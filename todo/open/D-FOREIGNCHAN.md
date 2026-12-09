@@ -243,6 +243,12 @@
         drives channels MS-BASIC's way (its file blocks through the published FILTAB / PTRFIL, the hooks called with
         MS-BASIC's registers) and today's zerobas-private channel handlers and their calbak glue GO, not stay beside.
         So the disk-ROM price is a DELTA (likely a saving: the generic layer leaves), not the budget's "500-1500?" added.
+      🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
+        (disk/kernel-errtext.asm) copies `0,"RUN",0` to BUF+9 whatever the disk holds; the references write
+        `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (disk/docs/disk-basic-hooks.md,
+        "The hand-over at boot"). foreignbasic-acceptance has no boot row, so its 43 rows did not see it. Fix: find
+        AUTOEXEC.BAS in hrunc_tail and append `"AUTOEXEC.BAS` to the template; a boot row in the acceptance
+        (VG-8020 + this ROM against VG-8020 + NMS 1200). Costs disk-ROM bytes (the name, the find call).
       🧭 **JOOST 2026-12-04 -- WHERE THE ROOM IS:** "the disk rom is within budget (16k) while main rom is over budget
         (64k vs 32k)"; "as our main rom is almost twice the size of the official ones, I'd think we can find more savings
         there compared to the disk rom". The disk ROM's 16 KB is the hard limit and is already carved byte by byte; main

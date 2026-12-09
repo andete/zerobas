@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # zerobas Disk BASIC file-channel protocol — pinned spec (Phase 2, Step-0 spike)
 
+> **History (2026-12-09).** The design this spike chose ("EXTEND": zerobas statement handlers over its own FAT engine) was replaced on 2026-12-08 by MS-BASIC's hook convention. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
+
 > **Genre / status note (2026-07-07).** This is the **research-spike / provenance**
 > record — the black-box characterisation that *pinned* the contract and resolved the
 > EXTEND-vs-DELEGATE fork. The verbs it scoped are now **implemented and gated**

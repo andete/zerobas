@@ -267,8 +267,8 @@ behaviours are what the DOS boot path requires and were oracle-confirmed here:
   ROM read at runtime — a fetch there hits the FDC and a store is swallowed — so a
   routine that drifts into it silently fails to persist (this class caused a
   create/write P0: a handler body had drifted into the window ~M27 and file creation
-  didn't stick). The window must be left as dead `$00` pad; put a build-time guard on
-  its base (`FDC_WINDOW_INTRUSION` assert at `$7F80`) so nothing can reoccupy it.
+  didn't stick). The window must be left as dead `$00` pad; the build guards
+  its base (the `IF ($ > $7F80)` before the `ds $7FC0 - $` in `disk/runtime.asm`) so nothing can reoccupy it.
 - **FAT12 FAT-entry writes must split at the correct nibble/byte boundary.** A FAT12
   entry is 12 bits, so every *other* entry straddles a byte boundary; the write path
   must mask/merge the two halves at the boundary that matches the entry's parity.

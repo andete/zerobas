@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Tier-2 — the MSX-DOS-1 DOS work area ($F100-$F3FF) the disk ROM builds at boot
 
+> **History (2026-12-09).** The "ours" column and the build plan below are the state before the work area was built (DOS boots to `A>` since 2026-07-03). The reference facts stand.
+
 **Status:** characterisation, 2026-06-26. The defining finding of the DOS-boot hunt. Also a
 documentation deliverable (clean-provenance map of an undocumented internal — dual mission).
 

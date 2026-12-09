@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # zerobas disk expansion protocol — pinned spec (Phase 1.5 research spike)
 
-Status: **research spike output, not yet implemented.** §§1–6 are the Phase-1.5
+Status: **research spike output (Phase 1.5); implemented since.** Where this page and the code differ, the code and [disk-basic-hooks.md](disk-basic-hooks.md) are current. §§1–6 are the Phase-1.5
 spike (the TRANSPORT: header, hooks, DSKIO). **§8 is a later and separate body of
 work (2026-09-19): the CONTROL FLOW** — who calls whom, with what, and what comes
 back — consolidated from eleven measured sections of
@@ -68,7 +68,7 @@ page-1 ROM):
 | +0008  | TEXT       | tokenised-BASIC text pointer (word; 0 = none)      |
 | +000A.. | reserved  | `$00`                                              |
 
-zerobas-disk today: `"AB"`, INIT word set, **STATEMENT = 0, DEVICE = 0** — and
+zerobas-disk at the time of the spike: `"AB"`, INIT word set, **STATEMENT = 0, DEVICE = 0** (STATEMENT is `stmt_hdl` now, for `CALL FORMAT` and the other `CALL` names) — and
 per §0 that is *correct* for the loader scope. DEVICE stays 0; the verbs reach
 disk via DSKIO, not via the device handler.
 

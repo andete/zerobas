@@ -193,6 +193,7 @@ back, or the trace does not show them to be set.
 | NTFL | A = the block's mode, HL = the block, PTRFIL = the block | PTRFIL = 0, A = 0 |
 | BINS | HL = the text after the name, DE = $0080, PTRFIL = the block | returns after its own GETP and NTFL; PTRFIL = 0 |
 | BINL | PTRFIL = the block; never returns | see below |
+| BAKU | INPUT # or LINE INPUT # read the byte after a CR and it was not an LF: C = that byte, HL = the block | the byte held at +3 for the next INDS; return 8 bytes past the hook's return address, past BASIC's own device code for the byte (none for a disk file: "Internal error" when BAKU is unclaimed) ([AE_bakuexit_ref.out](../../scratchpad/AE_bakuexit_ref.out)) |
 
 Evidence for the EOF, LOC, LOF and DGET rows: [AE_chanret_ref.out](../../scratchpad/AE_chanret_ref.out).
 
@@ -372,17 +373,12 @@ handler's entry SP plus the CALLF frame (6 B, or 14 B from an expanded slot).
 
 ## What is not yet measured
 
-- H.BAKU (the "back up one character" hook of INPUT #): claimed by the NMS 1200 but its entry and exit are not
-  traced.
 - H.DGET's record transfer: where the record lands for GET and how the record number reaches the handler.
-- H.BINS and H.BINL beyond the order and PTRFIL: what the handler must read to write or load the program text.
 - NOFO's exit registers, the meaning of +5 in the block, the rule for +3 and +6 at an append open, and the
   position field's width.
-- How FILO receives the byte.
 - How a device number from PARD reaches NULO (a `B:` name).
 - Which statement causes which GETP in the random file trace.
 - MERGE of an ASCII file.
 - The hooks the NMS 1200 does not claim: SETF, MERG, SAVE, RSLF, SAVD, FPOS, DEVN, GEND. Only SETF, MERG, SAVE
   and SAVD appear in the traces, as BASIC's own code.
 - The error cases of the channel chain (a missing file, a file already open).
-- The addresses of the hook cells other than NULO, NTFL, FILO, INDS and H.RUNC.

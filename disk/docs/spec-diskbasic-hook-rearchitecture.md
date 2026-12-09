@@ -5,6 +5,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Spec — Disk BASIC in the disk ROM, reached through the hooks
 
+> **History (2026-12-09).** Done, in a different form: on 2026-12-08/09 the disk ROM's file channels moved to MS-BASIC's own hook convention, and the private crossings this plan kept (`$FE5D`'s selector, `calbak` call-backs, `hk_present`) are gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
+
 **Status: 🟢 DIRECTED BY JOOST, 2026-09-15** — verbatim: *"now update our disk
 basic to use the same architecture"*, after *"I'd expect most if not all of disk
 basic to be in the disk rom, and installed via the hooks"*.

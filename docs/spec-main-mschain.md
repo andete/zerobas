@@ -1,0 +1,102 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+# Spec — zerobas BASIC drives disk files through MS-BASIC's channel chain
+
+**Status: DESIGN (2026-12-09), building.** Items: D-FOREIGNCHAN (main's side), D-IFACEVALID phase B, D-MOTORTIMI's
+main half. Joost 2026-12-09: "yes, start on main's side".
+
+## Why
+
+The disk ROM keeps one channel handler set, in MS-BASIC's hook convention, and no private crossing
+(Joost 2026-12-08: "we cannot have private crossings"). A foreign MS-BASIC (the VG-8020) runs every disk statement
+on it: `make foreignbasic-acceptance`, 43 rows, none open. zerobas's own BASIC still calls the private entries that
+went away, so its disk OPEN, SAVE, LOAD, MERGE, BSAVE, BLOAD, AUTOEXEC.BAS and MKS$ / MKD$ fail (Illegal function
+call). This spec makes main call the disk ROM exactly as MS-BASIC does: the same hooks, registers, stack frames, file
+blocks and published entries. The hook contracts are measured in
+[disk/docs/disk-basic-hooks.md](../disk/docs/disk-basic-hooks.md); this spec only applies them.
+
+## What main already has
+
+An inventory of main's channel layer (2026-12-09, by reading) found most of MS-BASIC's layout in place:
+
+- **The file area.** `heap_cells` (basic/main.asm) keeps FILTAB ($F860) and NULBUF; `filtab_fill` / `ftf_a`
+  (basic/float.asm) write one block pointer per file. The blocks are 265 B (a 9 B header and the 256 B buffer) and
+  cost 267 B each with the pointer, as MS-BASIC's. File number n is block n; MAXF ($F85F) is MAXFIL; PRDEST ($F864)
+  is PTRFIL's low byte.
+- **The header.** OPEN stamps +0 (mode), +4 (device) and +6 (position) through the sub ROM's DISKOP_SEL_FCH_HDR
+  (sub/fatprim.asm). +1..+3, +5, +7 and +8 are not written; the disk ROM's NULO writes them (disk-basic-hooks.md,
+  "The file block").
+- **Six published entries** at their addresses: ERROR $406F, READYR $409B, NEWSTT $4601, CHRGTR $4666, FRMEVL
+  $4C64, FRESTR $67D0. KILL, NAME, COPY, FILES, DSKF, DSKI$ / DSKO$ already run on them under zerobas.
+- **Missing:** GETBYT $521C (FIELD), FRMQNT $542F (BSAVE / BLOAD's addresses, OPEN's `LEN=`), PTRGET $5EA4
+  (FIELD's `AS`, LSET / RSET's target) and FRCSNG $2FB2 (MKS$ / MKD$), all CALBAS targets of the disk ROM.
+
+## The design
+
+### 1. The four missing published entries
+
+Each is a pinned label at its published address that does the MSX2 Technical Handbook's contract (App. 2) on
+main's own routines. Measured on the VG-8020 before it is built: the registers in and out and the text pointer, as
+the six existing entries were (scratchpad/AE_fbsavstk_vg.out is the pattern).
+
+### 2. Calling a hook with MS-BASIC's frame
+
+A disk channel handler leaves by dropping the words BASIC pushed and returning to the word under them
+(disk-basic-hooks.md, "How a channel handler returns"). Main therefore pushes, before each hook call, a
+continuation address and then the words in the order BASIC pushes them:
+
+| hook | main pushes (first to last), then `call` the cell | back at the continuation with |
+|---|---|---|
+| GETP | cont, HL = the block | HL = the block, A = its mode, flags as after `and a` |
+| NULO, NTFL | cont, (any word), HL = the text | HL = the text |
+| DGET | cont, (any word), HL = the text at `,` or the statement end | HL past the record number |
+| INDS | cont, HL, DE, BC | BC, DE, HL as pushed; A = the byte; CF = the end |
+| FILO | cont, HL, DE, BC, AF with the byte in A | BC, DE, HL as pushed |
+| PARD, NODE, NOFO | (plain call) | as in the per-hook table |
+| EOF, LOC, LOF | cont (the handler drops the call's own word) | the result in DAC / VALTYP |
+
+Which pushed word each handler actually reads is checked against the handler before each family is built; a word
+it ignores is pushed as 0. PTRFIL := the block before every hook that takes one, as BASIC does.
+
+### 3. The statements, by family
+
+Each family is one slice: built, its rows on both machines, one gate.
+
+1. **Published entries** (above): FIELD, LSET / RSET, GET / PUT, MKS$ / MKD$ come back with them (their handlers
+   are already on H.FIEL, H.LSET, H.RSET, H.DGET, H.MKS etc.; main's statements call those cells as KILL does).
+2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
+   GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
+3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
+   INDS as on MS-BASIC; EOF / LOC / LOF.
+4. **SAVE, LOAD, MERGE, RUN "file"**: PARD, NODE, SAVE / MERG (cells no disk ROM claims; main calls them as BASIC
+   does), NULO with E = $80 / 2 / 1; BINS, BINL, or INDS for an ASCII file; then AUTOEXEC.BAS. The reference's
+   hand-over writes `RUN"AUTOEXEC.BAS` into BASIC's line buffer; this disk ROM writes only `RUN` so far
+   (D-FOREIGNCHAN), and main's own boot path is the zerobas-host branch of the same hand-over.
+5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
+6. **The private layer goes**: chan_gate, chan_gate_bare, fopen_cross, the FOPEN_SEL selectors, the H_CHIN /
+   H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The
+   cassette, CRT:, LPT: and GRP: devices keep main's own paths. Two host-specific paths are also private and go
+   with them: main's CALSLT to the disk ROM's banner entry at $7F7C (basic/interp.asm), and the disk ROM's
+   `zb_host_cmp` branches (the ZB_HOST signature main writes), which make the hand-over return to main where the
+   reference jumps into BASIC's direct mode.
+
+### 4. Done test
+
+The rows the conversion turned red are the done test (D-FOREIGNCHAN, "BROKEN ON ZEROBAS BASIC"): unit-test
+test_bootdate, test_hk_auto_name, test_hk_dpbload, test_hk_dpbsave, test_loadbase, test_loadrun, test_save_fathold,
+test_seqin (rewritten on the MS chain or deleted with what they tested); spec-live's MKI$ / MKS$ / MKD$ rows;
+kwsweep's disk-verb and MKx$ divergences. Then a FULL gate (Joost 2026-12-09: "static now, full later") and
+D-IFACEVALID phase B: the hook-sequence diff of each foreignbasic row between zerobas BASIC and the VG-8020.
+
+### 5. Room
+
+Measured 2026-12-09 (`make basic-reloc`): page 1 has 45 B free at its end and 221 B in front of pins; the low
+region 7 B and 22 B; the sub ROM 0 B (page 0) and 27 B (page 1). `tools/pin_plan.py` places the four new entries
+(--pin per address): the split points give pads of 7, 38, 1 and 13 B, 61 B on page 1 unfilled against 45 free, so
+the $521C pad is refilled with chunks the tool lists before the entries go in.
+
+Main and sub are over the reference's size and the place to find room (Joost 2026-12-04); the disk ROM gives
+nothing back for main. Each slice deletes the private code its family no longer needs before it adds, and reports
+the bytes both ways.
