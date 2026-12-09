@@ -45,13 +45,17 @@ wt_lp:
                                             ; needed (as in do_out below)
 
 ; ms_close0 -- CLOSE of file 0 (LOAD's, MERGE's): H.NTFL in BASIC's frame, as fdcc_disk calls it.
+; ms_close_a -- the same for file A ($6B24's routine). HL kept: NTFL hands back the word under the block.
 ms_close0:
                 xor     a
+ms_close_a:
+                push    hl
                 call    ms_blk
                 ld      (PTRFIL),hl
+                pop     de
                 ld      bc,msc0_back
                 push    bc
-                push    hl
+                push    de
                 push    hl
                 call    H_NTFL
 msc0_back:

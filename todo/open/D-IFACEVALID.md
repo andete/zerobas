@@ -30,9 +30,10 @@
            after GETP's exit. SAVD is BASIC's function dispatch (A = twice the function's index, HL / DE BASIC's own
            routine addresses), so main cannot fire it with the reference's registers. The reference's LOC and LOF
            handlers enter GETP themselves (inside the hook, IX in BASIC): a phase A row for our disk ROM, not main's.
-           ❓ **For Joost:** GETP at OPEN (+ SETF), CLOSE and EOF / LOC / LOF costs ~30-40 B of main (OPEN's path
-           has dropped the file number when NULO returns), for hooks our disk ROM answers without side effects.
-           Build it, or leave the sequence difference listed?
+           GETP at OPEN (+ SETF), CLOSE and EOF / LOC / LOF costs ~30-40 B of main (OPEN's path has dropped the
+           file number when NULO returns), for hooks our disk ROM answers without side effects.
+           ✅ **Ruled (Joost 2026-12-09):** build them only where the NMS 1200 is measured to need them; otherwise
+           the sequence difference stays listed.
         3. **No private crossings:** every call from main into the disk ROM is a hook cell or a header entry ($4004
            STATEMENT, $4006 device, ...), and every call from the disk ROM into BASIC is a published entry through
            CALBAS; a grep plus a breakpoint run (page 1 in the disk ROM's slot, entered from anywhere but those).
@@ -72,9 +73,14 @@
            The NMS 1200 takes NULO only with CF set. main's ms_nulo now pushes AF with A = the file number and
            calls the hook with CF set: NULO opens the file on the NMS 1200 (PTRFIL = the block, 4 bytes dropped);
            our own disk ROM unchanged (SAVE / LOAD / SAVE ,A / MERGE / OPEN / FILES rows as before).
-           🔴 **NEXT:** SAVE then fails in the NMS 1200's BINS with Syntax error (AF 0045 / 0040 at BINS tried:
-           not it); OPEN FOR OUTPUT prints nothing after. Next: log OUR BIOS's CALBAS entries during BINS (the
-           handler calls BASIC for GETP / NTFL on the reference) and compare BINS's entry stack by index.
+           ✅ **SAVE / LOAD WORK (2026-12-09, [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)):** the
+           NMS 1200's BINS / BINL call four more MS-BASIC locations (CALBAS), measured on the reference as a black box:
+           $6B24 close file A (HL kept), $6C1C PTRFIL := 0, $4253 relink (VARTAB as the disk ROM set it), and BINL
+           ends at NEWSTT ($4601) on BUF+10 = `:CLEAR`. main now has $6B24, $6C1C, $4253 pinned and NEWSTT ends a
+           direct line at the prompt. On ZB_NMS_1200: SAVE, LOAD, LIST, RUN, SAVE ,A, ASCII LOAD as the reference.
+           $54F7 (walks the program before SAVE, writes nothing) is not pinned: ours happens to return harmlessly.
+           🔴 **NEXT:** FILES on the NMS 1200 wraps at 40 columns (the reference at 37: it ends a row on LINLEN or a
+           BASIC location) and the statement after it is Syntax error; OPEN / PRINT # / INPUT # not yet tried.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

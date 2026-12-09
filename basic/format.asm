@@ -18,7 +18,6 @@
 ex_call:
 ex_call_us:
                 inc     hl                  ; past the CALL token, or past '_'
-exc_name:
                 call    skip_spaces
                 ld      de,PROCNM
                 ld      b,15

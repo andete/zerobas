@@ -243,6 +243,9 @@ nsg_line:
                 pop     hl
                 call    exec_stmt           ; HL on ':' -> the next statement; on the end -> back here
                 jp      rp_ran              ; as after rp_run's own `call exec`
+nsg_dir:                                    ; a direct line (newstt_line): run, then the prompt
+                call    exec_stmt
+                jp      repl
 
 ; A Disk BASIC handler frees its string argument's temporary through it (MSX2
 ; Technical Handbook ch.2). Body: zb_frestr (basic/files.asm).

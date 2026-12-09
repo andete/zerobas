@@ -501,6 +501,13 @@ tt_flag:        push    af                  ; carry the decision across set_stat
                 set     6,(hl)              ; seed the edge shadow (ZTS_SHADOW)
 tt_px:          jp      pop_exec
 
+; MS-BASIC's "close file A" location: a disk ROM's BINS calls it (CALBAS) once the program is written, the
+; NMS 1200's among them. Body: ms_close_a (basic/pubent-getbyt.inc).
+    IF BASICINT_PINS
+                ds      $6B24 - $, $00
+                jp      ms_close_a          ; $6B24
+    ENDIF
+
 ; Reached only from ex_on (basic/program.asm, page 1) by `jp c`.
     IF TRAPS_T5
 ; --- ON INTERVAL = <expr> GOSUB [<line>] -----------------------------------------
@@ -671,6 +678,16 @@ ev_dskf_body:
                 pop     iy
                 pop     ix
                 ld      de,(FAC+2)          ; DE = free cluster count
+                ret
+; MS-BASIC's "back to the screen" location: PTRFIL := 0, HL kept. A disk ROM's BINL calls it (CALBAS).
+    IF BASICINT_PINS
+                ds      $6C1C - $, $00
+    ENDIF
+ms_ptrfil0:                                 ; $6C1C
+                push    hl
+                ld      hl,0
+                ld      (PTRFIL),hl
+                pop     hl
                 ret
 edf_zero:
                 ld      de,0

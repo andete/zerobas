@@ -299,8 +299,8 @@
           E = 2 or 1, BC = the start or the offset, HL = file 0's block), the bytes move inside NULO, then BASIC's
           close fires GETP and NTFL. Ours fires none of the three. Matching it needs either the point in BASIC the
           reference re-enters (unread, clean-room) or calling our own frame-dropping NULO / GETP / NTFL handlers
-          from inside the ROM under fake BASIC frames. ❓ Recorded as a known difference unless Joost rules
-          otherwise; only a program chained on those hooks during BSAVE can see it.
+          from inside the ROM under fake BASIC frames. ✅ A known difference (Joost 2026-12-09), unless the NMS
+          1200 turns out to need it; only a program chained on those hooks during BSAVE can see it.
         - The room came from the disk ROM: about 400 B, by compaction (shared helpers, fat_free_chain reused) and
           by moving small routines into the holes between the pinned DOS entries. 112 B stay free, in holes of 9 B or less.
       ✅ **PRINT # COLUMNS + MERGE (2026-12-09):** PRINT #'s comma zones and TAB went wrong on a disk file: BASIC

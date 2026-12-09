@@ -765,6 +765,19 @@ ex_let_str:
                 jr      nz,ex_let_err
                 call    str_eval_next       ; past '=', STRPTR -> RHS
                                             ; descriptor, HL advanced, CF=ok
+    IF BASICINT_PINS
+                jr      els_pin             ; (flags kept)
+; MS-BASIC's relink location: a disk ROM's BINL calls it (CALBAS) once the program is loaded and VARTAB (the
+; end of the program + 2) set; main's end marker (PRGEND) follows VARTAB, then every line's link is rebuilt.
+                ds      $4253 - $, $00
+ms_linker:                                  ; $4253
+                ld      hl,(VARTAB)
+                dec     hl
+                dec     hl
+                ld      (PRGEND),hl
+                jp      relink
+els_pin:
+    ENDIF
                 jp      nc,els_typecheck    ; not a string operand -> Type mismatch if
                                             ; it is a valid numeric one, else syntax
                                             ; error (basic/missing.asm)

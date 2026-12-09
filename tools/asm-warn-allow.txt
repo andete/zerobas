@@ -161,6 +161,7 @@ main basic/files.asm unused fname_expr
 main basic/files.asm unused inp_got
 main basic/files.asm unused ms_fname_merg
 main basic/files.asm unused ms_fname_save
+main basic/files.asm unused ms_ptrfil0
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
@@ -182,6 +183,7 @@ main basic/input.asm unused inpc_reread
 main basic/input.asm unused inu_got
 main basic/interp.asm unused error_ent
 main basic/interp.asm unused es_noentry
+main basic/interp.asm unused ms_linker
 main basic/interp.asm unused raise_error_forced
 main basic/interp.asm unused readyr
 main basic/islands.asm unused BGP_MAPXYC
