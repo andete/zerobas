@@ -224,7 +224,10 @@ ruling, 2026-12-03), and are the same on all three machines -- MSX-BASIC 1.0's a
 use"):** on a foreign BASIC (ZB_HOST is not "ZB") hrunc_tail ([disk/kernel.asm](../../disk/kernel.asm)) does steps
 2-7, with `RUN` and "ZB Disk BASIC 1.0" (the text since 2026-12-04; `RUN"AUTOEXEC.BAS` waits for LOAD on a foreign
 BASIC, which goes through its channel chain -- todo/open/D-FOREIGNCHAN.md); the jump runs from BUF, behind the line, since ENASLT takes page 1 from
-the disk ROM. On zerobas's own main ROM it returns, as before: main prints the line ($7F7C) and runs AUTOEXEC.BAS.
+the disk ROM. Since 2026-12-09 zerobas's own main ROM gets the same hand-over: main implements $7D31 (its title, through
+init_ceil) and $4173 (boot_run: H.STKE, a cartridge's program, BUF+10, the prompt), so the $7F7C banner entry and the
+return to main are gone, and another disk ROM (the NMS 1200) boots zerobas too
+([AE_zbnms_boot.out](../../scratchpad/AE_zbnms_boot.out)).
 After: the VG-8020 and the CF-2000 come up line for line as with the NMS 1200 -- SCREEN 1 and the key row kept on
 the CF-2000, an error reads "Syntax error", not "in 0", a stored program runs
 ([AE_1b_vgtype_after.out](../../scratchpad/AE_1b_vgtype_after.out),

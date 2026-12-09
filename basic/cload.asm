@@ -423,14 +423,12 @@ ascii_load:
                 ret                         ; caller handles ,R / returns to the REPL; CF is clear here
 
 ; --- autoexec_run: cold-start AUTOEXEC.BAS auto-run ---
-; Called once from interp.asm's `init`, between the banner and `jp repl`. The disk ROM's hand-over at the cold
-; H.RUNC has written BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote
-; zeroed when not (docs/concepts/disk-rom-host.md, step 1). A foreign BASIC runs that line itself; here main
-; runs it as a typed line, only when the quote is there, so a cartridge's BASIC program does not run twice.
+; Called once from interp.asm's boot_run, before `jp repl`. A disk ROM's hand-over at the cold H.RUNC has written
+; BUF+10 as every disk ROM does: RUN"AUTOEXEC.BAS when the file is there, RUN with the quote zeroed when not
+; (docs/concepts/disk-rom-host.md, step 1); without one, boot_main zeroed the quote. Main runs the line as a typed
+; line, only when the quote is there, so a cartridge's BASIC program does not run twice.
 ; Evidence: scratchpad/AE_autoexec_ref.out.
 autoexec_run:
-                call    diskslot_test       ; no disk ROM: no line was written
-                ret     z
                 ld      a,(LINEBUF + 13)
                 cp      '"'
                 ret     nz                  ; no AUTOEXEC.BAS

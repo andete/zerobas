@@ -585,7 +585,9 @@ evnf_rel:
                 push    hl                  ; [sentinel]
                 jp      cl_opnd_lo          ; NOT and a string comparison may begin it
 
-; init_ceil -- init's text-ceiling choice. Picks the diskless ceiling unless a disk ROM lowered HIMEM.
+; init_ceil -- the start-up's second half, $7D31's routine: MS-BASIC's version line, which a disk ROM's
+; hand-over calls (CALBAS) before its own banner. The text ceiling (the diskless one unless a disk ROM lowered
+; HIMEM), then interp.asm's bh_himem: the heap and the control pool, the title, the key row; returns.
 init_ceil:
                 ld      hl,TXTMAX_NODISK
                 ld      de,(HIMEM)

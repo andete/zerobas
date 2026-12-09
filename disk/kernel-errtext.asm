@@ -144,11 +144,9 @@ hrh_him:
 ; hrunc_tail -- hrunc_h's end. The last claim, then FCB #1's mode := 0 (closed: it held the RAM's $FF fill, and
 ; MS-BASIC's start-up would otherwise treat #1 and #0 as cassette files -- 5 s each, interrupts off, the motor
 ; on). Not in layout_rebuild: at INIT's claim FCB #1 lies on the boot-scan stack.
-; On zerobas's main ROM (ZB_HOST = "ZB") it then returns to H.RUNC's caller. On a foreign BASIC there is no
-; later moment to show our line (an H.STKE line is wiped by its INITXT), so it does what both reference disk
-; ROMs do (measured on the VG-8020 + NMS 1200, the CF-2000 + NMS 1200 and the NMS 8250's own): never returns;
-; BASIC's stack from its top, the screen cleared, BASIC's version line through CALBAS, ours under it, then
-; BASIC runs BUF+10 (`RUN`).
+; Then, on any BASIC zerobas's main included, what both reference disk ROMs do (measured on the VG-8020 + NMS
+; 1200, the CF-2000 + NMS 1200 and the NMS 8250's own): never returns; BASIC's stack from its top, the screen
+; cleared, BASIC's version line through CALBAS ($7D31), ours under it, then BASIC runs BUF+10 ($4173).
 ; Evidence: scratchpad/AE_bootgap_vg.out.
 hrunc_tail:
                 call    layout_rebuild      ; the last claim; DE = FCB #1
@@ -177,8 +175,6 @@ hrt_find:
 hrt_plain:
                 ld      (LINEBUF + 9 + 4), a ; the quote: plain RUN
 hrt_line:
-                call    zb_host_cmp         ; A = 0
-                ret     z                   ; zerobas's main: back, to run BUF+10 itself
                 ld      hl, (TXTTAB)        ; the program area: both disk ROMs read the boot sector to $C000 -- on a
                 dec     hl                  ; 16 KB machine (the CF-2000) TXTTAB-1 and the end link; the NMS 1200
                 ld      (hl), a             ; writes 0, 0, 0 back here, else RUN reads

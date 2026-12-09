@@ -165,7 +165,6 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $75A5 | `(jp k_75A5)` | no BDOS function named | disk/kernel-errtext.asm `ms_getp` |
 | $77B8 | `(jp k_77B8)` | no BDOS function named | disk/kernel-errtext.asm `mpd_no` |
 | $782B | `k_402D` | no BDOS function named | disk/kernel-errtext.asm `k_402D` |
-| $7F7C | `k_7F7C` | no BDOS function named | disk/runtime.asm `k_7F7C` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
 | $7FD1 | `(IF ($ <= $7FBF))` | no BDOS function named | disk/runtime.asm `fw_hl0` |
 

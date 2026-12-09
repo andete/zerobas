@@ -49,6 +49,15 @@
            boot locations (the $7D2F word = the start-up-screen routine, $7D31 = the version line, $4173 = run
            BUF+10, then the prompt; contract in disk/docs/disk-basic-hooks.md "The hand-over at boot"), and the
            banner CALSLT to $7F7C (our disk ROM only) goes.
+           ✅ **BOOT FIXED (2026-12-09, Joost: "Yes"):** main implements $7D31 (init_ceil) and $4173 (boot_run); our
+           disk ROM takes the same hand-over on zerobas. zerobas boots with the NMS 1200 to its prompt, the NMS
+           1200's "Disk BASIC version 1.0" under zerobas's title, BUF+10 = RUN"AUTOEXEC.BAS (the quote zeroed with no
+           file) ([`AE_zbnms_boot.out`](../../scratchpad/AE_zbnms_boot.out)).
+           🔴 **NEXT: a file statement resets the machine (2026-12-09).** SAVE and OPEN reach PARD, NODE, SAVE / NOFO
+           and NULO with registers like the reference's; the NMS 1200's NULO handler returns through its cell with
+           nothing opened, and H.RUNC fires again (a reset: the date prompt comes back). Likely the handler CALBASes a
+           BASIC location zerobas does not have. Next: log OUR BIOS's CALSLT / CALBAS entries during the statement
+           (IX = the target in zerobas's own main ROM; no disk-ROM byte or PC).
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

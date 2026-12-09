@@ -1,23 +1,36 @@
 # D-IFACEVALID check 4: zerobas main + the Philips NMS 1200 (ZB_NMS_1200, tools/install-foreign-machines.py), boot.
-# scratchpad/zbnms_trace.py (ZEROBAS_REFCACHE=0): breakpoints on zerobas main addresses only, on [pc_in_slot 0].
+# scratchpad/zbnms_trace.py (ZEROBAS_REFCACHE=0): breakpoints on zerobas main addresses only, on [pc_in_slot 0];
+# RAM from BUF+9 ($F567) at each hit.
+# BEFORE main had $7D31 / $4173 (2b7a6f6cd): init_ext_roms 2.650, then $7D31 at 14.026 (inside eon_seek_nth),
+# raise_error at 14.040 with BC = 00F3 / DE = 000C (the hand-over's JP $4173 into es_disp), the screen full of
+# '   in 2523'. AFTER:
 == ZB_NMS_1200
 init_ext_roms        t=  2.650 af=1F31 bc=F0C0 de=FF38 hl=F0A0
-7D31                 t= 14.026 af=0C42 bc=0102 de=DC67 hl=DE79
-raise_error          t= 14.040 af=0244 bc=00F3 de=000C hl=F567
-hstke                t= 14.040 af=0100 bc=00F3 de=0000 hl=3CF9
--- screen --
-|    in 2523
-|    in 2523
-|    in 2523
-== C-BIOS_MSX1_EU_REPACK_DISK (zerobas + its own disk ROM), the same addresses
-init_ext_roms        t=  2.650 af=1F31 bc=F0C0 de=FF38 hl=F0A0
-show_title           t= 14.428 af=0044 bc=000D de=E595 hl=F67A
-init_no_diskbanner   t= 14.484 af=8700 bc=0006 de=8700 hl=03BD
-hstke                t= 14.484 af=8700 bc=0006 de=8700 hl=03BD
-autoexec_run         t= 14.485 af=0044 bc=0006 de=8700 hl=03BD
-repl                 t= 14.485 af=00B3 bc=0006 de=8700 hl=03BD
-repl                 t= 16.540 af=4300 bc=0006 de=0000 hl=0000
-repl                 t= 19.040 af=5004 bc=0201 de=0000 hl=0000
+  BUF+9: 0000000000000000000000000000000000000000
+init_ceil            t= 14.026 af=0C42 bc=0102 de=DC67 hl=DE79
+  BUF+9: 0052554e004155544f455845432e424153000041
+boot_run             t= 14.091 af=F0A4 bc=00F3 de=000C hl=F567
+  BUF+9: 0052554e004155544f455845432e424153000041
+autoexec_run         t= 14.091 af=0044 bc=00F3 de=000C hl=F567
+  BUF+9: 0052554e004155544f455845432e424153000041
 -- screen --
 |   ZB
 |   PRINT 1
+|    1
+|   ZB
+|   color  auto   goto   list   run
+== C-BIOS_MSX1_EU_REPACK_DISK
+init_ext_roms        t=  2.650 af=1F31 bc=F0C0 de=FF38 hl=F0A0
+  BUF+9: 0000000000000000000000000000000000000000
+init_ceil            t= 14.438 af=0CBA bc=0A08 de=0020 hl=FFFF
+  BUF+9: 0052554e004155544f455845432e424153003ac1
+boot_run             t= 14.497 af=0044 bc=00F3 de=000C hl=F567
+  BUF+9: 0052554e004155544f455845432e424153003ac1
+autoexec_run         t= 14.497 af=0044 bc=00F3 de=000C hl=F567
+  BUF+9: 0052554e004155544f455845432e424153003ac1
+-- screen --
+|   ZB
+|   PRINT 1
+|    1
+|   ZB
+|   color  auto   goto   list   run

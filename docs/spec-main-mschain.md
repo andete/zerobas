@@ -110,15 +110,13 @@ Each family is one slice: built, its rows on both machines, one gate.
    with them: main's CALSLT to the disk ROM's banner entry at $7F7C (basic/interp.asm), and the disk ROM's
    `zb_host_cmp` branches (the ZB_HOST signature main writes), which make the hand-over return to main where the
    reference jumps into BASIC's direct mode.
-   ❓ **For Joost (2026-12-09): main at $7D31 and $4173.** Without the host branches the disk ROM's hand-over
-   does on zerobas what it does on the reference: CALBAS $7D31 (the version line), its own banner, then JP $4173
-   with HL = BUF+9. Main would then put its post-H.RUNC start-up (layout check, heap, title, key row) behind a
-   $7D31 entry and its "run BUF+10, then the prompt" (H.STKE, a cartridge's BASIC program, dispatch_line, repl)
-   behind $4173; a diskless boot calls the two itself. That removes zb_host_cmp and its two sites (~15 B of disk
-   ROM), main's banner CALSLT and autoexec_run. The cost is in main's layout: $4173 falls inside the statement
-   dispatch (es_disp at $416F), $7D31 two bytes past the STARTUP_SCREEN word inside eon_seek_nth's loop (a `jr`
-   over a `jp` there, +4 B). The 2026-12-03 ruling recorded both values for the disk ROM to jump to; is main
-   implementing them as entries within it?
+   ✅ **Main at $7D31 and $4173 (Joost 2026-12-09: "Yes").** The disk ROM's hand-over does on zerobas what it
+   does on the reference: CALBAS $7D31 (main's init_ceil: the ceiling, heap, control pool, title, key row), its
+   own banner, then JP $4173 (main's boot_run: H.STKE, a cartridge's BASIC program, the BUF+10 line, repl); a
+   boot no disk ROM takes over runs the two itself (boot_main). The banner CALSLT to $7F7C, the $7F7C entry and
+   hrunc_tail's zb_host_cmp branch are gone (the BASENT restart keeps its own). Pins: $4173 in front of
+   exec_stmt (four helpers moved up to fill to it), $7D2F's word and $7D31's `jp` after eon_seek_nth's loop.
+   The NMS 1200 now boots zerobas ([AE_zbnms_boot.out](../scratchpad/AE_zbnms_boot.out)).
 
 ### 4. Done test
 

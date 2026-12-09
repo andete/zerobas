@@ -175,7 +175,7 @@ ie_go:
                 ; ceiling TXTCEIL: the disk build's TXTMAX if a disk ROM lowered
                 ; HIMEM, otherwise the diskless one.
                 ; Evidence: scratchpad/himem_probe.py.
-                jp      init_ceil           ; (basic/files.asm) -- back at bh_himem
+                jp      boot_main           ; no disk ROM took the hand-over: main's own start
                 include "basic/pubent-readyr.inc"
                 ; READYR, MS-BASIC's published warm start: back to the prompt from
                 ; anywhere, the stack rebuilt. A disk ROM's ^C under Disk BASIC
@@ -184,6 +184,7 @@ ie_go:
                 ; Evidence: scratchpad/AE_f37dbufin_fix1.out.
                 ds      $409B - $, $00
 readyr:         jp      repl                ; $409B
+; bh_himem -- init_ceil's tail (basic/files.asm): HL = the HIMEM chosen. Returns to init_ceil's caller.
 bh_himem:
                 ld      (HIMEM),hl
                 ; Reset the heap against the chosen ceiling: clear_vars' heap_reset
@@ -216,31 +217,22 @@ bh_himem:
                 ld      (KEYARG),a
                 call    sr_inl0             ; paint row 23 (absent: stays blank)
                 db      low (SUBROM_ENTRY_BASE_P0 + 3*SUBROM_IDX_KEYSTR)
-                ; --- the disk ROM announces itself, under the main banner -----
-                ; The reference prints `Disk BASIC version 1.0` from its disk ROM
-                ; on the line below the main header; only the call is here. The
-                ; order is forced: init_ext_roms discovers the sub-ROM slot and
-                ; show_title is a sub-ROM tenant, so the scan runs first; and
-                ; show_title's INITXT clears the screen, wiping whatever the scan
-                ; printed. Swapping the two makes show_title CALSLT with no
-                ; recorded sub-ROM slot and the machine never reaches BASIC.
-                ; Gated on DISKSLOT_OK: no disk ROM, no line, no CALSLT.
-                call    diskslot_test
-                jr      z,init_no_diskbanner
-                ld      a,(DISKSLOT)
-                ld      d,a
-                ld      e,0
-                push    de
-                pop     iy                  ; IYh = disk-ROM slot id (CALSLT ABI)
-                ld      ix,$7F7C            ; the disk ROM's banner entry
-                di
-                call    CALSLT
-                ei
-init_no_diskbanner:
-                call    hstke               ; BASIC starts -- once, after the banner
-                                            ; (MemMan's message lands there)
+                ret
+; boot_main -- the start-up when H.RUNC returned (no disk ROM, or one that leaves the hand-over to BASIC):
+; the title through init_ceil, no hand-over line at BUF+10, then boot_run.
+boot_main:
+                call    init_ceil
+                xor     a
+                ld      (LINEBUF + 13),a    ; no RUN"AUTOEXEC.BAS line
+; boot_run -- $4173's routine, where a disk ROM's hand-over jumps after its banner (page 1 = main, the line it
+; wrote at BUF+10): the stack from STKTOP, H.STKE (MemMan's message lands there), a cartridge's BASIC program,
+; then the hand-over line (AUTOEXEC.BAS) and the prompt.
+; Evidence: disk/docs/disk-basic-hooks.md "The hand-over at boot", scratchpad/AE_zbnms_boot.out.
+boot_run:
+                ld      sp,(STKTOP)
+                call    hstke
                 call    brom_run            ; RUN a cartridge's BASIC program
-                call    autoexec_run        ; auto-run AUTOEXEC.BAS if present (cload.asm)
+                call    autoexec_run        ; the hand-over's RUN"AUTOEXEC.BAS (cload.asm)
                 jp      repl                ; read/eval loop (never returns)
 
 ; --- tokenise: ASCII line -> token stream ----------------------------------
@@ -433,6 +425,72 @@ req_operand:
 
 STMT_TABLE_ROWS equ     LOCATE_TOKEN - END_TOKEN + 1   ; the dense keyword-token range $81..$D8, one dw row each
 
+; --- skip_comma: skip_spaces, then "is it a comma?" ------------------------
+; Flags are the whole contract, and `ret` does not touch them: callers branch on Z
+; from the `cp`. A is the byte, HL is advanced past the spaces. skip_spaces
+; touches nothing but A/HL and its own return address.
+; Files that sub/ or disk/ also include must not use it: a `call skip_comma`
+; inside a sub-ROM tenant would be a main-ROM escape.
+; The body must not itself be written as `call skip_spaces` / `cp ','` through
+; this helper's own label, or it recurses forever.
+skip_comma:
+                call    skip_spaces
+                cp      ','
+                ret
+; --- upcase: fold A to uppercase if it is 'a'..'z' -------------------------
+; Preserves BC/DE/HL. Entered only by `call`, leaves only by `ret`, emits no data
+; and no `jr` or `djnz` crosses its boundary, so it is position-independent.
+; Evidence: scratchpad/promote_scout.py.
+upcase:
+                cp      'a'
+                ret     c                   ; below 'a'
+                cp      'z'+1
+                ret     nc                  ; above 'z'
+                sub     $20
+                ret
+; --- record_errline: ERRLIN := run mode? CURLINE+2 : 65535 (direct) -------
+; DIRECTF is always valid here: it is derived at rp_exec from CURLINE, which every
+; line entry and mid-line resume passes through. The run-mode read mirrors
+; print_in_lineno's CURLINE+2 fetch. 65535 is the ERL-in-direct-mode sentinel.
+; Clobbers A, DE, HL.
+; seterr_rec = set_errflg (A = the code), then falls in: the three abort arms that
+; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last,
+; program.asm's oe_badop).
+; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(e); docs/spec-basic-direct-ctrl.md §5;
+; docs/spec-basic-error-handling-s2.md §9 Q2 (the ERL sentinel, black-box pinned).
+seterr_rec:
+                call    set_errflg
+record_errline:
+                ; Consume the pending-error code: every raise passes through here
+                ; exactly once (raise_error, and arrays.asm's e21_last abort).
+                ; rerr_msg, the ON ERROR GOTO 0 re-raise entry, skips this routine
+                ; because its code was already consumed. Left set, exec_stmt's
+                ; statement-boundary reader would raise the same code again at the
+                ; handler's first statement with ONEFLG set (forced abort), and the
+                ; handler would never run.
+                xor     a
+                ld      (FPERR),a
+                ld      a,(DIRECTF)
+                or      a
+                jr      nz,rel_direct
+                call    cur_lineno          ; HL = the erroring line number
+                ld      (ERRLIN),hl
+                ; Evidence: docs/spec-basic-dotline.md §2 R-DOT3c.
+                ; An error in a stored line also records `.`, so `LIST .` after a
+                ; failure shows the line that failed. A trapped error writes it
+                ; too, so this sits before the trap decision, not on the abort arm.
+                ld      (DOT),hl
+                ret
+rel_direct:
+                ld      hl,65535
+                ld      (ERRLIN),hl
+                ; A direct-mode error does not write `.` (it keeps its value, as on
+                ; both references), so these two stores must not be merged into a
+                ; shared tail: ERRLIN and DOT follow different rules here.
+                ret
+; MS-BASIC's run-the-hand-over-line location, a disk ROM's H.RUNC handler's last jump (interp.asm boot_run).
+                ds      $4173 - $, $00
+                jp      boot_run            ; $4173
 ; --- pop_exec: `pop hl` then exec_stmt, as one jump ------------------------
 ; A handler releasing its guarded cursor and returning to the statement driver
 ; `jp`s here. Entered by `jp`, never `call`: exec_stmt does not return to its
@@ -730,35 +788,11 @@ inc_skip_paren:
                 rst     $10                 ; CHRGTR: inc hl + skip spaces
                 cp      '('
                 ret
-; --- skip_comma: skip_spaces, then "is it a comma?" ------------------------
-; Flags are the whole contract, and `ret` does not touch them: callers branch on Z
-; from the `cp`. A is the byte, HL is advanced past the spaces. skip_spaces
-; touches nothing but A/HL and its own return address.
-; Files that sub/ or disk/ also include must not use it: a `call skip_comma`
-; inside a sub-ROM tenant would be a main-ROM escape.
-; The body must not itself be written as `call skip_spaces` / `cp ','` through
-; this helper's own label, or it recurses forever.
-skip_comma:
-                call    skip_spaces
-                cp      ','
-                ret
 ; --- skip_eq: skip_spaces, then "is it `=`?" -- Z iff EQ_TOKEN is next -----------
 ; Same flags contract as skip_comma; every caller branches on NZ.
 skip_eq:
                 call    skip_spaces
                 cp      EQ_TOKEN
-                ret
-
-; --- upcase: fold A to uppercase if it is 'a'..'z' -------------------------
-; Preserves BC/DE/HL. Entered only by `call`, leaves only by `ret`, emits no data
-; and no `jr` or `djnz` crosses its boundary, so it is position-independent.
-; Evidence: scratchpad/promote_scout.py.
-upcase:
-                cp      'a'
-                ret     c                   ; below 'a'
-                cp      'z'+1
-                ret     nc                  ; above 'z'
-                sub     $20
                 ret
 
 ; --- skip_spaces: advance HL past 0x20 bytes -------------------------------
@@ -1044,46 +1078,6 @@ raise_error_forced:                          ; reached only via ex_resume_noerr,
                                              ; resume point too: `10 RESUME`, RUN, CONT
                                              ; re-raises `RESUME without error in 10`
 
-; --- record_errline: ERRLIN := run mode? CURLINE+2 : 65535 (direct) -------
-; DIRECTF is always valid here: it is derived at rp_exec from CURLINE, which every
-; line entry and mid-line resume passes through. The run-mode read mirrors
-; print_in_lineno's CURLINE+2 fetch. 65535 is the ERL-in-direct-mode sentinel.
-; Clobbers A, DE, HL.
-; seterr_rec = set_errflg (A = the code), then falls in: the three abort arms that
-; record ERR and ERL back to back (raise_error_forced, arrays.asm's e21_last,
-; program.asm's oe_badop).
-; Evidence: docs/spec-basic-error-handling-s2a-packet.md §3/(e); docs/spec-basic-direct-ctrl.md §5;
-; docs/spec-basic-error-handling-s2.md §9 Q2 (the ERL sentinel, black-box pinned).
-seterr_rec:
-                call    set_errflg
-record_errline:
-                ; Consume the pending-error code: every raise passes through here
-                ; exactly once (raise_error, and arrays.asm's e21_last abort).
-                ; rerr_msg, the ON ERROR GOTO 0 re-raise entry, skips this routine
-                ; because its code was already consumed. Left set, exec_stmt's
-                ; statement-boundary reader would raise the same code again at the
-                ; handler's first statement with ONEFLG set (forced abort), and the
-                ; handler would never run.
-                xor     a
-                ld      (FPERR),a
-                ld      a,(DIRECTF)
-                or      a
-                jr      nz,rel_direct
-                call    cur_lineno          ; HL = the erroring line number
-                ld      (ERRLIN),hl
-                ; Evidence: docs/spec-basic-dotline.md §2 R-DOT3c.
-                ; An error in a stored line also records `.`, so `LIST .` after a
-                ; failure shows the line that failed. A trapped error writes it
-                ; too, so this sits before the trap decision, not on the abort arm.
-                ld      (DOT),hl
-                ret
-rel_direct:
-                ld      hl,65535
-                ld      (ERRLIN),hl
-                ; A direct-mode error does not write `.` (it keeps its value, as on
-                ; both references), so these two stores must not be merged into a
-                ; shared tail: ERRLIN and DOT follow different rules here.
-                ret
 
 ; err_subhosted / err_unprintable must stay adjacent (see below).
 ; --- err_subhosted: one-byte message body for sub-ROM hosted error texts ------

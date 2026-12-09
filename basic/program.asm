@@ -2624,18 +2624,17 @@ esn_scan_lp:
                 rst    $10                ; past comma
                 call    is_lref
                 jr      nz,esn_nocf
-    IF BASICINT_PINS
-; The word at $7D2F is read by an MSX1 disk ROM from main ROM (STARTUP_SCREEN,
-; basic/sysvars.inc). It sits inside this loop, skipped by a 1-byte `ld de,nn` whose
-; operand it is: DE is dead on both of eon_seek_nth's exits (see esn_notlineno).
-                ds      $7D2E - $, $00
-                db      $11                 ; ld de,STARTUP_SCREEN: steps over the pinned word
-                dw      STARTUP_SCREEN      ; $7D2F
-    ENDIF
                 inc     hl
                 inc     hl
                 inc     hl                  ; skip $0E,lo,hi
                 jr      esn_scan_lp
+    IF BASICINT_PINS
+; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (disk/docs/disk-basic-hooks.md):
+; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
+                ds      $7D2F - $, $00
+                dw      STARTUP_SCREEN      ; $7D2F
+                jp      init_ceil           ; $7D31 (basic/files.asm)
+    ENDIF
 ; --- the Nth position, and only it (docs/spec-basic-onlist.md) ---
 ; `ON 1 GOTO` is a Syntax error and `ON 5 GOTO` is silent (both references), and here those are the same
 ; instruction, esn_p1's lineno test on its first iteration. So the target list is not

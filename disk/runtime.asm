@@ -4,7 +4,7 @@
 ; Page-3 RAM templates and bodies: the console entries (conout_body, dirio_in_body,
 ; const_body, conin_line_body); the int_h_hiram template (the live $0038 handler) with
 ; the br_* bridge templates that share its RAM block; dos_handoff; install_dos_env;
-; relocated FCB and file-size helpers; gdp_ext; the disk banner entry at $7F7C (k_7F7C).
+; relocated FCB and file-size helpers; gdp_ext.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
@@ -729,12 +729,6 @@ zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
                 jp      hl_cmp_de           ; or a / sbc hl,de / ret
-                ds      $7F7C - $, $00
-; zerobas's banner entry, outside the standard $4010-$4033 disk-ROM table (that slot, $4022,
-; is BASENT). Main CALSLTs it (basic/interp.asm, `ld ix,$7F7C`).
-k_7F7C:         jp      disk_show_banner    ; $7F7C: emit "zerobas Disk BASIC"
-                IF ($ > $7F80)
-                ENDIF
                 ds      $7FC0 - $, $00      ; skip OVER the dead $7F80-$7FBF FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.

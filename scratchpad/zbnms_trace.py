@@ -15,12 +15,12 @@ for l in open("build/basic-reloc.sym"):
 bps = [(n, syms[n]) for n in sys.argv[1].split(",") if n] + [(x, int(x, 16)) for x in sys.argv[2:]]
 out = probe_tmp.tmp("zbnms_trace.log")
 if os.path.exists(out): os.remove(out)
-dsk = probe_tmp.tmp("zbnms_trace.dsk"); open(dsk, "wb").write(open("disk/test720.dsk", "rb").read())
+dsk = probe_tmp.tmp("zbnms_trace.dsk"); open(dsk, "wb").write(open(os.environ.get("DSK", "disk/test720.dsk"), "rb").read())
 pro = ("set ::zn 0; set ::zf [open {%s} w]; proc zh {t} { if {$::zn >= 80} return; incr ::zn; "
-       "puts $::zf [format {%%-20s t=%%7.3f af=%%04X bc=%%04X de=%%04X hl=%%04X} $t [machine_info time] [reg af] [reg bc] [reg de] [reg hl]]; flush $::zf }; " % out
+       "puts $::zf [format {%%-20s t=%%7.3f af=%%04X bc=%%04X de=%%04X hl=%%04X} $t [machine_info time] [reg af] [reg bc] [reg de] [reg hl]]; binary scan [debug read_block memory 0xF567 20] H* b; puts $::zf [format {  BUF+9: %%s} $b]; flush $::zf }; " % out
        + "".join(f"debug set_bp 0x{a:04X} {{[pc_in_slot 0]}} {{ zh {t} }}; " for t, a in bps))
 scr = omsx_repl.run_cases(os.environ.get("M", "ZB_NMS_1200"), [("direct", os.environ.get("LINE", "PRINT 1").split(" || "))],
-                          batch=False, boot=14.0, diska=dsk, prologue=(pro,))[0] or ""
+                          batch=False, boot=14.0, diska=(None if os.environ.get("NODSK") else dsk), prologue=(pro,))[0] or ""
 print(open(out).read() if os.path.exists(out) else "<NO HITS>", end="")
 sl = [scr[i:i + 40].rstrip() for i in range(0, len(scr), 40)] if "\n" not in scr else scr.splitlines()
 print("-- screen --"); [print("| " + r) for r in sl if r.strip()]
