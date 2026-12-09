@@ -135,7 +135,7 @@
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):**
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
-          ❓ **NEEDS-JOOST: WHERE AUTOEXEC.BAS's CHECK LIVES (2026-12-09).** The reference's disk ROM decides: its
+          🧭 **JOOST 2026-12-09: (A), the disk ROM's hand-over, as the reference.** Was: ❓ WHERE AUTOEXEC.BAS's CHECK LIVES. The reference's disk ROM decides: its
           hand-over writes `RUN"AUTOEXEC.BAS` at BUF+10, or `RUN` with the quote zeroed when the file is missing
           (docs/concepts/disk-rom-host.md, step 1); this ROM writes `RUN`, and main's old probe (FOPEN_SEL_AUTO) is
           gone. (A) The reference's way, for both hosts: the disk ROM writes the line (13 B more template) and
@@ -206,6 +206,20 @@
           but HL ([`AE_pardstmt_ref.out`](../../scratchpad/AE_pardstmt_ref.out)). For a literal name HL is on its
           first character in the crunched line and the token is the byte before the quote, in both forms; a name
           given as an expression leaves HL in string space, so that alone does not decide it.
+          🔴 **THE ROOT: WE IDENTIFY THE STATEMENT, THE REFERENCE IDENTIFIES THE CALL (measured 2026-12-09).**
+          A USR routine called from inside BSAVE's file-name expression enters H.PARD itself with a sentinel
+          word in slot 3. The reference leaves the sentinel alone; our disk ROM replaces it (takes over as if
+          BSAVE had called). BASIC's own BSAVE call is taken over on both. So the reference decides from the call
+          it was entered from, while ours decides from the statement text SAVTXT points at
+          ([`pard_caller.py`](../../probes/disk/pard_caller.py),
+          [`AE_pardcaller_ref.out`](../../scratchpad/AE_pardcaller_ref.out)). The THEN / ELSE failure is one
+          symptom; any H.PARD from a nested call during BSAVE / BLOAD is another (ours wrongly takes over).
+          The same substitute is in ms_fiel (FIELD's text from SAVTXT) and wherever ms_stmt is called.
+          Knowing "which call" on a foreign BASIC means knowing its return address, which the clean-room
+          rules forbid recording: ❓ NEEDS-JOOST, see the session note.
+          🔎 **BLOAD swallows a mid-file read error (found by the test rewrite, 2026-12-09):** bld_lp ends
+          through bin_end on an error as on the end, DISKOP_ERR left at 70, no error raised. Not yet measured
+          on the reference; test_hk_dpbload's "eject mid-file" row asserts today's behaviour.
           ✅ **OPEN OF A FILE ALREADY OPEN IS 54 (found and fixed 2026-12-09):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opened it twice: main's private check went with main's side of OPEN, and the
           disk ROM's NULO (msn_open) never checked, on a foreign BASIC too. On the VG-8020 + NMS 1200 a file open

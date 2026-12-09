@@ -1,0 +1,11 @@
+# python3 -u probes/disk/pard_caller.py (2026-12-09). A USR routine inside the name expression calls H.PARD
+# with a sentinel in slot 3. The reference keeps it under BSAVE too; its own BSAVE call (AE_pardstmt_ref.out,
+# xchanload --exits: CHG<s3) is taken over. So the reference keys on the call, not on the statement.
+REF_VG_8020_NMS_1200     print      [KEPT]
+REF_VG_8020_NMS_1200     bsave      [KEPT]
+REF_VG_8020_NMS_1200     thenbsave  [KEPT]
+REF_VG_8020_NMS_1200     load       [KEPT] File not found
+ZB_FOREIGN_VG_8020       print      [KEPT]
+ZB_FOREIGN_VG_8020       bsave      [CHGD]
+ZB_FOREIGN_VG_8020       thenbsave  [KEPT] Bad file name
+ZB_FOREIGN_VG_8020       load       [KEPT] File not found
