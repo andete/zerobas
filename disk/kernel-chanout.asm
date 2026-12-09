@@ -300,7 +300,7 @@ dwr_fail:
                 ld      a,66
                 jp      hk_err_exit
 
-; hcc_entry -- the directory entry of the file the FCB at IX holds: +25 the root index (dout_dirpos) ->
+; hcc_entry -- the directory entry of the file the FCB at IX holds: +25 the root index (msn_made) ->
 ; FWR_DIRSEC / DIROFF, +26 the first cluster -> FWR_FIRST, then the size (+16..19) and fat_dir_update
 ; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
 hcc_entry:
@@ -442,11 +442,9 @@ msn_out:
                 inc     hl
                 call    fat_dir_create      ; HL = the 8.3 name; make or truncate
                 jp      c,ms_bl_io
+; msn_made -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
+; into the FCB's +25, for CLOSE's stamp, where the CF-3300 keeps it (measured).
 msn_made:
-                                            ; +25: the entry, for CLOSE's stamp
-; dout_dirpos -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
-; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
-dout_dirpos:
                 call    dir_index_fwr
                 ld      (ix+25),a
                 ret

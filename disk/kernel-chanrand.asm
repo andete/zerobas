@@ -181,14 +181,12 @@ bin_open:
                 ld      bc,(BSV_DRV-1)      ; B = the drive
                 call    msn_open
                 ld      hl,(PTRFIL)
-; ms_row -- IX = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
-; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE, HL.
+; ms_row -- IX = HL = the FCB row of the block at HL: its file number is its place in FILTAB's list, and
+; file 0 (LOAD, SAVE) has FCB #0. Clobbers A, BC, DE.
 ms_row:
                 call    ms_chn
                 jp      z,a0_ix
-; dout_ix -- A = the channel: HL = IX = its row. Clobbers A, DE.
-dout_ix:
-                call    dout_row
+                call    dout_row            ; A = the file number: HL = its row
                 push    hl
                 pop     ix
                 ret
