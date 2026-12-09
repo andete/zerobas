@@ -159,6 +159,12 @@
           text, and mpd_div BSAVE / BLOAD's token, from SAVTXT the same way (disk/kernel-basent.asm ms_stmt), so in a
           clause they read the IF. Measure first what the reference's hooks are entered with there (H.FIEL's
           registers; for BSAVE / BLOAD, which register or slot tells them from other PARD callers).
+          📏 **H.FIEL MEASURED (2026-12-09, [`AE_fiel_ref.out`](../../scratchpad/AE_fiel_ref.out)):** A = the byte
+          after FIELD (CHRGTR's: $12 for `1`, `#`) in both. In the THEN clause HL = the text after the token
+          (`#1,4 AS `); in the plain statement HL is a ROM address and no stack slot (16) holds a text pointer
+          near it, while SAVTXT is the `:` before FIELD there and the IF's `:` in the clause. So the reference's
+          handler finds the plain statement's text some other way: next, the alternate registers and the work
+          area's text cells at the hook.
           🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
           #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
           OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this
