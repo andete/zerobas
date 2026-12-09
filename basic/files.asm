@@ -14,7 +14,7 @@
 ;     ex_strig_stmt, ex_on_interval;
 ;   * the BASIC-service entries for code outside BASIC (zb_frmevl, zb_chrgtr,
 ;     zb_frestr, zb_error) and basicint_6cf3, at a fixed address;
-;   * variable and array access shortcuts (ev_f_keyed, str_eval_keyed, var_load_fac,
+;   * variable and array access shortcuts (ev_f_keyed, var_load_fac,
 ;     ary_resolve_fast) and the ASCII-file line reader (ascii_read_lines).
 ;
 ; FILES / LFILES -- list the root-directory file names.
@@ -288,6 +288,24 @@ evl_slhs:
                 push    hl                  ; [guard], dropped by cl_str
                 jp      cl_str
 
+; MS-BASIC's file-name parse ($6A0E), which a disk ROM's FILES calls (CALBAS): the name is a string
+; expression at HL; out as ms_fname (FILNAM, HL past the expression, A = D = the drive).
+; Measured: scratchpad/AE_nmscalbas_ref.out.
+    IF BASICINT_PINS
+                ds      $6A0E - $, $00
+    ENDIF
+ms_namfil:                                  ; $6A0E
+                call    fname_expr
+                call    parse_disk_fcb      ; DISK_FCB_DRV / DISK_FCB_NAME, which ms_fname hands on
+                jp      ms_fname
+; cal_gb_past -- cal_getbyte (basic/cload.asm) asked at the latched terminal EOF: answer without crossing
+; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
+; stopped early.
+cal_gb_past:
+                inc     (hl)
+                scf
+                ret
+
 ; --- inpc_cont / inpc_redo_p1: INPUT's two re-reads ------------------------------
 ; inpc_cont: the variable list wants more and the typed line ran out. As the
 ; VG-8020, it asks for the REST with `?? ` and goes on with the NEXT variable
@@ -417,17 +435,7 @@ ev_f_keyed:
                 ld      a,(hl)
                 cp      '('
                 jp      z,ev_f_arr
-                ld      a,(VARTYPE)
-                jp      var_load_fac
-
-; --- str_eval_keyed: str_eval for a STRING name cl_opnd_lo has already keyed -----
-; In: BC = key, HL = past the name. str_eval_one's string-variable arm from just
-; after its var_name_key (seo_keyed, basic/strvar.asm), then str_eval's `+` tail --
-; what str_eval_ix would have done from the name.
-str_eval_keyed:
-                call    seo_keyed
-                ret     nc
-                jp      str_concat_tail
+                ld      a,(VARTYPE)     ; (falls into var_load_fac)
 
 ; --- var_load_fac: BC=key, A=type -> FAC set, FACTYP=type, DE=int16 fast ----
 ; path (same sticky-FACTYP + flt_int_result contract ev_f_float uses for
@@ -846,10 +854,9 @@ dcmp_miss:
                 or      a                   ; NZ
                 ret
 
-; dev_lpt / dev_crt / dev_grp stay in main page 1: sub2's fs_open hands their addresses to
+; dev_lpt (basic/field.asm) / dev_crt / dev_grp stay in main page 1: sub2's fs_open hands their addresses to
 ; dev_cmp through p0cb, and dev_cmp reads (DE) with main's page 0 mapped.
 
-dev_lpt:        db      "LPT:",0
 dev_crt:        db      "CRT:",0
 dev_grp:        db      "GRP:",0
 
@@ -1088,6 +1095,13 @@ ris_keep:
                 cp      STRMAX
                 jr      nc,ris_lp           ; full -> drop, keep consuming to delim
                 ld      e,a
+    IF BASICINT_PINS
+                jr      rk_add
+                ds      $6E41 - $, $00
+ms_bakuback:                                ; $6E41: past MS-BASIC's H.BAKU call (basic/mschan-in.inc)
+                jp      din_bk
+rk_add:
+    ENDIF
                 ld      d,0
                 ld      hl,STRSCR+1
                 add     hl,de               ; HL -> STRSCR+1+len

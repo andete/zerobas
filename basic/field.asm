@@ -409,18 +409,17 @@ sto_set:
                 ld      (SAVTXT),hl
                 pop     hl
                 ret
-; stmt_start -- HL = the statement SAVTXT names (past its `:`, or past the line header). A clobbered.
-stmt_start:
-                ld      hl,(SAVTXT)
-                ld      a,(hl)
-                inc     hl
+; MS-BASIC's two newline locations, which a disk ROM's FILES calls (CALBAS) to end its rows: $7323 a new line
+; unless the cursor is at the line's start (TTYPOS 0), $7328 always one (CR LF).
+    IF BASICINT_PINS
+                ds      $7323 - $, $00
+    ENDIF
+ms_crdonz:                                  ; $7323
+                ld      a,(TTYPOS)
                 or      a
-                ret     nz
-                inc     hl
-                inc     hl
-                inc     hl
-                inc     hl
-                ret
+                ret     z
+ms_crdo:                                    ; $7328
+                jp      print_crlf
 ; newstt_line -- for newstt_go (basic/cload.asm): CURLIN = $FFFF, which code outside BASIC writes for direct
 ; mode (a disk ROM's LOAD in a program ends in direct mode), makes it direct mode here too, and the line (the
 ; text newstt_go stacked, e.g. a disk ROM's `:CLEAR` after LOAD) runs in nsg_dir and ends at the prompt.
@@ -491,15 +490,24 @@ zpg_set:
                 pop     hl
                 ret
                 include "basic/mschan-in.inc"
+dev_lpt:        db      "LPT:",0            ; with dev_crt / dev_grp (basic/files.asm)
                 ds      $73AC - $, $00
 basicint_run:
-                ld      hl,(VARTAB)
-                dec     hl
-                dec     hl
-                ld      (PRGEND),hl         ; the $0000 end marker the game's VARTAB implies
-                call    relink              ; the game's own loader set the links
+                call    ms_linker           ; PRGEND from the game's VARTAB, the links rebuilt (basic/interp.asm)
                 jp      run_prog_top
     ENDIF
+; stmt_start -- HL = the statement SAVTXT names (past its `:`, or past the line header). A clobbered.
+stmt_start:
+                ld      hl,(SAVTXT)
+                ld      a,(hl)
+                inc     hl
+                or      a
+                ret     nz
+                inc     hl
+                inc     hl
+                inc     hl
+                inc     hl
+                ret
 ; dir_line / run_kw: data, never executed (the `jp` above). dir_line's link is
 ; self-relative, so it holds anywhere, and derive_directf's `cp dir_line >> 8` asks
 ; only that it is in ROM (header: basic/program.asm).

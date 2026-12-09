@@ -22,3 +22,38 @@ OUT 0x4253 t=27.024 af=0044 bc=0010 de=800F hl=8010 ix=4253 iy=0000 sp=DB8B stk=
 # Read: $54F7 walks the program (HL = the text in; DE = the last line number, HL = its end out), nothing written;
 # $6B24 closes file A (GETP, NTFL fire; PTRFIL := 0), HL kept; $6C1C PTRFIL := 0, no hook; $4253 relinks from DE = TXTTAB
 # (VARTAB as the disk ROM set it), DE = the last link out. BINL then enters NEWSTT ($4601) at BUF+10 = ':' CLEAR ($92).
+
+# --- FILES (2026-12-09): the NMS 1200's FILES calls (CALBAS) $6A0E, $7323, $7328, $4AFF. Black box, same tracer
+# (scratchpad/calbas_bb.tcl with the set {0x4AFF 0x7323 0x7328} / {0x6A0E}; $4AFF also with A, F, BC, DE, HL forced at entry).
+MOD k=1 af=37C1 bc=1234 de=5678 hl=F420 ix=4AFF iy=0000 sp=DB8B (hl)=00000000
+IN  0x4AFF t=20.487 af=37C1 bc=1234 de=5678 hl=F420 ix=4AFF iy=0000 sp=DB8B stk=7321 F392 F010 FE7F F38B 4601 0000 FF00 
+OUT 0x4AFF t=20.487 af=0044 bc=1234 de=5678 hl=F420 ix=4AFF iy=0000 sp=DB8D stk=F392 F010 FE7F F38B 4601 0000 FF00 00FF 
+MOD k=2 af=0001 bc=0300 de=0020 hl=F41F ix=4AFF iy=0000 sp=DB8B (hl)=b7222a2e
+IN  0x4AFF t=22.042 af=0001 bc=0300 de=0020 hl=F41F ix=4AFF iy=0000 sp=DB8B stk=7321 F392 F010 FE7F F38B 4601 0000 FF00 
+OUT 0x4AFF t=22.042 af=0044 bc=0300 de=0020 hl=F41F ix=4AFF iy=0000 sp=DB8D stk=F392 F010 FE7F F38B 4601 0000 FF00 00FF 
+IN  0x7323 t=20.433 af=0100 bc=2010 de=000C hl=F5C1 ix=7323 iy=EB97 sp=DB85 stk=7321 6EAE 0054 F420 F392 F010 FE7F F38B 
+OUT 0x7323 t=20.434 af=0044 bc=2010 de=000C hl=F5C1 ix=7323 iy=0000 sp=DB87 stk=6EAE 0054 F420 F392 F010 FE7F F38B 4601 
+IN  0x7328 t=20.447 af=2562 bc=2501 de=000C hl=F5BE ix=7328 iy=EBB7 sp=DB85 stk=7321 6EEA 0054 F420 F392 F010 FE7F F38B 
+OUT 0x7328 t=20.448 af=0044 bc=2501 de=000C hl=F5BE ix=7328 iy=0000 sp=DB87 stk=6EEA 0054 F420 F392 F010 FE7F F38B 4601 
+IN  0x7328 t=20.465 af=2562 bc=2501 de=000C hl=F5BE ix=7328 iy=EBF7 sp=DB85 stk=7321 6EEA 0054 F420 F392 F010 FE7F F38B 
+OUT 0x7328 t=20.466 af=0044 bc=2501 de=000C hl=F5BE ix=7328 iy=0000 sp=DB87 stk=6EEA 0054 F420 F392 F010 FE7F F38B 4601 
+IN  0x6A0E t=19.036 af=413A bc=6C2F de=009B hl=F430 ix=6A0E iy=013A sp=DB85
+OUT 0x6A0E t=19.039 af=0044 bc=F871 de=0001 hl=F432 ix=737C iy=0144 sp=DB87
+IN  0x6A0E t=21.524 af=2222 bc=6C2F de=009B hl=F421 ix=6A0E iy=0122 sp=DB85
+OUT 0x6A0E t=21.525 af=0101 bc=F871 de=0100 hl=F429 ix=7323 iy=0104 sp=DB87
+IN  0x6A0E t=19.022 af=2222 bc=6C2F de=009B hl=F420 ix=6A0E iy=0122 sp=DB85
+OUT 0x6A0E t=19.024 af=0044 bc=F871 de=0001 hl=F427 ix=737C iy=0144 sp=DB87
+# Read: $4AFF: A = 0, F = $44 (Z, NC) whatever A, F, BC, DE, (HL) were; BC, DE, HL and the work area kept.
+# $7323: a CR LF unless TTYPOS is 0; $7328: always a CR LF (TTYPOS $19 in, 0 out). FILES ends each row with one, so it
+# wraps at 37 columns, not at our 40. $6A0E: the file-name parse: a string expression at HL (`FILES A$` too), FILNAM
+# := the 8.3 name, HL past the expression, D = the drive (0 none, 1 `a:`), A = 0 / E = 1 with no drive; with `a:` the
+# NMS 1200's H.PARD answers A = D = 1, E = 0, CF. The reference keeps the name's case (`t*` stays lower case) and a `*`.
+
+# --- INPUT # (2026-12-09): where the NMS 1200's channel handlers come back into main (a condition on PC in main's
+# page 1, slot 0, stack at or above the hook's own; PC and stack only, no disk ROM byte).
+# ZB_NMS_1200, OPEN "HI.TXT" FOR INPUT AS 1 / INPUT #1,A$:
+#   BAKU-IN sp=DB89 ret=739B af=4810 bc=0248 hl=DD70      BAKU-BACK pc=6E41 sp=DB8B af=0208 bc=0248 hl=DD73
+#   BAKU-IN sp=DB85 ret=739B af=0A10 bc=020A hl=DD70      BAKU-BACK pc=6E41 sp=DB87 af=0208 bc=020A hl=DD73
+# Read: H.BAKU drops its return word and continues at $6E41, whatever the caller; C (the byte) kept, HL = block + 3.
+# REF_VG_8020_NMS_1200, PRINT EOF(1) before and after INPUT #1,A$: H.EOF entered with stack 6D36 4E99, returns to
+# $4E99 (its return word dropped) both times; the reference's INPUT # makes no BAKU call (26 INDS, the LF read).

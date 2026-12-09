@@ -79,8 +79,32 @@
            ends at NEWSTT ($4601) on BUF+10 = `:CLEAR`. main now has $6B24, $6C1C, $4253 pinned and NEWSTT ends a
            direct line at the prompt. On ZB_NMS_1200: SAVE, LOAD, LIST, RUN, SAVE ,A, ASCII LOAD as the reference.
            $54F7 (walks the program before SAVE, writes nothing) is not pinned: ours happens to return harmlessly.
-           🔴 **NEXT:** FILES on the NMS 1200 wraps at 40 columns (the reference at 37: it ends a row on LINLEN or a
-           BASIC location) and the statement after it is Syntax error; OPEN / PRINT # / INPUT # not yet tried.
+           ✅ **FILES WORKS (2026-12-09).** The NMS 1200's FILES calls four more locations (black box,
+           scratchpad/AE_nmscalbas_ref.out): $6A0E the file-name parse (a string expression; FILNAM, D = the drive),
+           $7323 / $7328 a newline (unless at column 0 / always), $4AFF `xor a / ret`. main pins all four. On
+           ZB_NMS_1200 as the reference: FILES, FILES"*.TXT", FILES A$, FILES "a:t*.*", FILES "NONE", FILES "",
+           FILES 3, each followed by a working statement.
+           🔴 **KNOWN DIFFERENCE:** FILES "A:" / FILES "B:" (a drive, no name): the reference lists the disk (B:
+           asks for the diskette first); ours answers Bad file name. Our $6A0E runs parse_disk_fcb, which refuses
+           an empty name; the reference's parse gives FILNAM blanks. The fix needs ~25 B in main, which has none
+           near $6A0E. It also keeps the name's case and a `*` where ours upper-cases and expands to `?`; FILES
+           lists the same either way.
+           🟡 **FILE I/O (2026-12-09):** OPEN (OUTPUT / INPUT / APPEND, #1 and #2), PRINT #, CLOSE, INPUT$, EOF and
+           reading three fields back match the reference. INPUT # reset the machine: the NMS 1200's H.BAKU handler
+           drops its return word and jumps to MS-BASIC's own address past its BAKU call, $6E41 (not "the return
+           + 8"; HL = the block + 3, C = the byte); main now pins `jp din_bk` there, and INPUT # / LINE INPUT # read
+           the line.
+           🔴 **NEXT:** after an INPUT # that peeked (H.INDS + H.BAKU at the field's start and at its CR / LF), EOF /
+           LOC / LOF raise Syntax error, and a two-line file can still reset. The reference reads straight through
+           (no BAKU). Likely: MS-BASIC's $6E41 does the push-back itself (into the block), which din_bk does not.
+           To measure: provoke a BAKU on the reference and black-box $6E41 (block bytes in / out, where it returns);
+           or drop main's peeks so INPUT # reads as the reference does.
+           📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
+           real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
+           is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference
+           BASIC, so it is not wrong; disk/docs/disk-basic-hooks.md should name the address. Direction 4 (our disk
+           ROM with the reference BASIC) should check our disk ROM against the NMS 1200's answers, not only accept
+           what main sends.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

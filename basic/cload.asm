@@ -286,13 +286,6 @@ cas_ascii_drive:
                 ccf                         ; CF <=> marked
                 ret     nc                  ; not marked: a clean read
                 jr      dpl_dio
-; cal_gb_past -- cal_getbyte asked at the latched terminal EOF: answer without crossing
-; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
-; stopped early.
-cal_gb_past:
-                inc     (hl)
-                scf
-                ret
 
 ; --- cal_getbyte: cassette ASCII-load byte source (ARL_GETBYTE target) ------------
 ; Serves the byte at CAL_CNT (0..255) of the buffer at CAS_BUFP, with no tape I/O.
@@ -315,7 +308,7 @@ cal_getbyte:
 cgb_tape:
                 ld      a,(hl)
                 cp      2
-                jr      nc,cal_gb_past      ; terminal EOF, latched by a prior drain
+                jp      nc,cal_gb_past      ; terminal EOF, latched by a prior drain (basic/files.asm)
                 ; The serve and, on a draining byte, the swap + read-ahead refill are the casget
                 ; tenant's op 0 (sub/casmatch.asm). A returns as the byte and CF is clear, so no
                 ; conversion. The refill runs back-to-back with the drain, as the timing needs.

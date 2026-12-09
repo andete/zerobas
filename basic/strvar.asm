@@ -290,7 +290,7 @@ mkf_none:
                 ld      a,3                 ; Illegal function call, DEFERRED --
                 call    penderr_set         ; first-error-wins outranks the syntax
                                             ; error the decline would otherwise raise
-                jp      sep_decline         ; pop the guarded cursor, CF clear
+                jr      sep_decline         ; pop the guarded cursor, CF clear
 mkf_back:
                 ei                          ; a CALLF returns DI
                 pop     iy
@@ -307,7 +307,7 @@ str_eval_maybe_inputd:
 str_inputd:
                 call    inc_skip_paren     ; past the name AND any spaces before '('
                                             ; (both references accept `LEFT$ ("AB",1)`)
-                jp      nz,str_eval_no
+                jr      nz,str_eval_no
                 inc     hl
                 ; The count is a BYTE argument, typed at the eval -- a string is 13,
                 ; 70000 is 6, 256 / -1 are 5, all before the channel is looked at

@@ -90,10 +90,10 @@ SUBROM_ENTRY_BASE_P1 equ 04010H   ; sub-ROM page-1 jp-table base (the disk $4010
 SUBROM_IDX_FORMAT equ 0000AH   ; format_tenant (sub/format.asm): CALL FORMAT's sector-build/write bulk
 
 ; --- page-1 call-back targets: reached by an INTER-SLOT call (MSX2 TH), not an absolute one ---
-fname_expr equ 06D25H
-pdfcb_resume equ 06D1EH
+fname_expr equ 06D20H
+pdfcb_resume equ 06D19H
 parse_disk_fcb equ 0668BH
-eval equ 04A8BH
+eval equ 04A89H
 fch_check equ 06F7AH
 fch_mode_class equ 06C2FH
 tgt_store_desc equ 05BC2H

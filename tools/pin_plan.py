@@ -78,7 +78,7 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 class Pin:
     addr: int
     length: int
-    expect: object          # bytes | "jp"
+    expect: object          # bytes | "jp" | "call"
     target: str | None
     note: str
 
@@ -103,8 +103,19 @@ PINS = [
     # or TAPION ($00E1); the `jp c,dpl_dio` after them moves.
     Pin(0x72D4, 6, bytes.fromhex("C5D5E5CDE400"), None, "D-BASICINT2 tape byte read: TAPIN, ERR 19"),
     Pin(0x72E9, 6, bytes.fromhex("C5D5E5CDE100"), None, "D-BASICINT2 tape start: TAPION, ERR 19"),
-    Pin(0x73AC, 8, bytes.fromhex("2AC2F62B2B2296FC"), None,
-        "D-BASICINT RUN entry: PRGEND := VARTAB - 2, then run_prog_top"),
+    Pin(0x73AC, 3, bytes.fromhex("CD5342"), None,
+        "D-BASICINT RUN entry: call $4253 (PRGEND := VARTAB - 2, relink), then run_prog_top"),
+    # The MS-BASIC locations a disk ROM's FILES / BINS / BINL call (D-IFACEVALID, scratchpad/AE_nmscalbas_ref.out).
+    # $4253 / $6C1C / $7323 are bodies, checked by their address-free heads (VARTAB $F6C2, PRGEND $FC96,
+    # PTRFIL $F864, TTYPOS $F661 are fixed cells).
+    Pin(0x4253, 8, bytes.fromhex("2AC2F62B2B2296FC"), None, "D-IFACEVALID relink: PRGEND := VARTAB - 2, then relink"),
+    Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
+    Pin(0x6C1C, 8, bytes.fromhex("E521000022" "64F8E1"), None, "D-IFACEVALID PTRFIL := 0, HL kept"),
+    Pin(0x4AFF, 2, bytes.fromhex("AFC9"), None, "D-IFACEVALID after FILES: xor a / ret"),
+    Pin(0x6A0E, 3, "call", "fname_expr", "D-IFACEVALID file-name parse: call fname_expr, jp ms_fname"),
+    Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
+    Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
+    Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),
     Pin(0x73E5, 3, "jp", "basicint_play", "D-AVTAK PLAY body: jp basicint_play (call pl_args, return)"),
     # $7D2F: the word MSX1 disk ROMs CALSLT from H.RUNC -- the start-up screen; EU:
     # INITXT $006C (basic/program.asm, skipped as the operand of a `ld de,nn`)
@@ -777,7 +788,7 @@ def check(im: Image, pins: list[Pin], rom_path: str, budget: int | None,
             exp = pin.expect.hex(" ").upper()
         else:
             tgt = got[1] | got[2] << 8 if len(got) == 3 else -1
-            ok = got[:1] == b"\xC3" and BASE <= tgt < TOP
+            ok = got[:1] == (b"\xCD" if pin.expect == "call" else b"\xC3") and BASE <= tgt < TOP
             if ok and pin.target:
                 ok = im.sym.get(pin.target) == tgt
             exp = f"C3 -> {pin.target or 'a main-image address'}"

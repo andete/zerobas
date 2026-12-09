@@ -14,7 +14,9 @@
 ;         returns): A = the byte, CF clear; at the end A = $1A, CF set.
 ;   2     the next byte, not taken: INDS, then H.BAKU gives it back (C = the byte, HL = the block). BAKU returns
 ;         8 bytes past its return address, where BASIC's code for other devices is; the 8 NOPs make the claimed
-;         and the unclaimed return the same.
+;         and the unclaimed return the same. The NMS 1200's handler drops the return word and jumps to
+;         MS-BASIC's own address past its BAKU call, $6E41 (scratchpad/AE_nmscalbas_ref.out): main pins a
+;         `jp din_bk` there.
 ;   4, 6, 8  EOF, LOF, LOC: H.EOF / H.LOF / H.LOC with HL = the block. The handler drops its return word and
 ;         returns to the next: DAC = the value (EOF -1 or 0, VALTYP 2; LOF and LOC doubles, VALTYP 8).
 ; Evidence: disk/docs/disk-basic-hooks.md, "How a channel handler returns"; scratchpad/AE_bakuexit_ref.out.
@@ -46,6 +48,7 @@ din_byte:
                 ld      c,a
                 call    H_BAKU
                 ds      8, $00              ; NOPs: the handler returns past them
+din_bk:                                     ; ...or, the NMS 1200's, to $6E41, which jumps here
                 ld      a,c
                 or      a                   ; CF clear
                 jr      din_out

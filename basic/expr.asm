@@ -186,12 +186,21 @@ cl_opnd_lo:
                 pop     ix                  ; IX = past the name
                 call    ev_f_keyed
                 jr      cl_after
-clo_strkey:                                 ; a string name, already keyed
+; A string name, already keyed (BC = key, HL past the name): str_eval_one's string-variable arm from just
+; after its var_name_key (seo_keyed, basic/strvar.asm), then str_eval's `+` tail -- what str_eval_ix would
+; have done from the name.
+clo_strkey:
                 push    ix                  ; [guard], as at clo_probe
-                call    str_eval_keyed      ; basic/files.asm (BC = key, HL past the name)
-                jr      c,cl_str
-                pop     ix
-                jr      cl_opnd_hi
+                call    seo_keyed
+                jr      clo_cat
+; MS-BASIC's $4AFF, which a disk ROM's FILES calls (CALBAS) after its listing: A = 0, Z, NC, nothing else
+; changed (measured: scratchpad/AE_nmscalbas_ref.out).
+    IF BASICINT_PINS
+                ds      $4AFF - $, $00
+    ENDIF
+ms_xora:                                    ; $4AFF
+                xor     a
+                ret
 clo_probe:
                 ; Probe the operand for a string before committing to the numeric parse.
                 ; str_eval's sub-paths (str_fn_left/right/mid, str_concat_tail, str_fn_string)
@@ -201,6 +210,10 @@ clo_probe:
                 ; CF (string) path drops the guard, since ev_rel_str re-derives IX from HL.
                 push    ix                  ; [guard]
                 call    str_eval_ix         ; CF: a string; STRPTR -> its descriptor
+                jr      clo_join
+clo_cat:
+                call    c,str_concat_tail
+clo_join:
                 jr      c,cl_str
                 pop     ix
 ; An operand where neither may: after + - * / ^ MOD \ and a relational.
@@ -282,7 +295,7 @@ cl_red_div:                                 ; MOD / \: DE = dividend, BC = divis
                 ld      b,d
                 ld      c,e
                 pop     de
-                call    cl_jphl
+                call    hook_jp             ; basic/files.asm's `jp (hl)`: HL = the MOD / \ leaf
                 jr      cl_after
 cl_red_not:                                 ; no frame: B, C (the incoming token) survive the
                 ld      a,(FACTYP)          ; conversion, and the loop goes straight back to cl_cmp
@@ -299,10 +312,6 @@ cl_not_int:
                 cpl
                 ld      d,a                 ; DE = ~DE (ones complement)
                 jr      cl_cmp
-; reached only from cl_red_div with HL = the MOD / \ leaf (cl_leaf rows 13, 14)
-; z80flow: targets signed_mod_de_bc signed_div_de_bc
-cl_jphl:
-                jp      (hl)
 
 ; --- shift: B = the incoming code, C = its id, HL = the top (it goes back) --
 cl_shift:
