@@ -49,21 +49,15 @@ from msxtest import Machine  # noqa: E402
 # at $4000 as disk.rom is. FCH_ACTIVE / FCH_RECLENS / GP_* are MAIN's cells,
 # reached through the generated disk/basic-resident-abi.inc, so the symbols this
 # test pokes are the very addresses the ROM reads.
-# The two halves live in DIFFERENT ROMs, so this test builds both.
 DISK_BASE = 0x4000    # disk.rom is mapped at $4000
-BASIC_BASE = 0x2781   # the shipped BASIC image's org
 
 DISK_ROM = tp("zb_openlen_disk.rom")
 DISK_SYM = tp("zb_openlen_disk.sym")
-ROM = tp("zb_openlen.rom")
-SYM = tp("zb_openlen.sym")
 
 
 def build():
     subprocess.run(["pasmo", "-I", "disk", "--bin", "disk/disk.asm", DISK_ROM, DISK_SYM],
                    check=True, capture_output=True, cwd=ROOT)
-    subprocess.run(["pasmo", "--bin", os.path.join(ROOT, "basic", "main.asm"), ROM, SYM],
-                   check=True, capture_output=True)
 
 
 def run():
@@ -120,8 +114,8 @@ def run():
     # answer.
     # ✅ AND THE ENGINE CAN NOW DO IT: `fat_rand_put`/`fat_rand_get` span two
     # sectors since D-STRADDLE, witnessed byte-for-byte by
-    # tests/test_rand_straddle.py, so `oo_parse_reclen` accepts the whole 1..256
-    # domain and the parse rows below no longer pin a limit of our own.
+    # tests/test_rand_straddle.py, so OPEN accepts the whole 1..256 domain (H.NOFO's
+    # handler parses `LEN=`, disk/kernel-basent.asm ms_nofo).
     # ➡️ Record 6 is the row that matters: bytes 500..599, the straddle.
     for recno in (1, 5, 6, 7, 11, 255):
         report(f"r=100 recno={recno}", geom(100, recno), expect(100, recno))
@@ -131,60 +125,6 @@ def run():
     # the top of the domain, one below a power of two
     for recno in (1, 2, 3, 255):
         report(f"r=255 recno={recno}", geom(255, recno), expect(255, recno))
-
-    # -----------------------------------------------------------------------
-    # oo_parse_reclen: the OPEN LEN= clause parser + tiling validation. LEN is
-    # the $FF $92 function token, '=' is EQ_TOKEN ($EF); numeric constants crunch
-    # as $0F+byte (10..255) or $1C+word (expr.asm §const tokens). Absent LEN ->
-    # 256, Cy=0; a non-power-of-two or out-of-range r -> Cy=1, which the caller
-    # now raises as ILLEGAL FUNCTION CALL rather than Syntax error (D-RECLEN2:
-    # the CF-3300 answers ERR 5 to LEN=0 / 257 / 512).
-    # ⚠️ The CF-3300 ACCEPTS 100 and 255; this engine cannot yet (see above), so
-    # those rows pin OUR limit, not the reference's rule.
-    # -----------------------------------------------------------------------
-    # oo_parse_reclen is MAIN-ROM resident (basic/files.asm), so this half runs
-    # on the main image while the geometry half above ran on the disk image.
-    from msxtest import carry
-    m = Machine(ROM, SYM, rom_base=BASIC_BASE)
-    s = m.sym
-    BUF = 0xC400
-
-    def i1(v):   # INT1_TOKEN ($0F) + byte
-        return bytes([0x0F, v])
-
-    def i2(v):   # INT2_TOKEN ($1C) + word LE
-        return bytes([0x1C, v & 0xFF, (v >> 8) & 0xFF])
-
-    def parse(tokens):
-        m.mem[BUF:BUF + len(tokens) + 1] = tokens + b"\x00"
-        cpu = m.call("oo_parse_reclen", hl=BUF)
-        return cpu.de, carry(cpu)
-
-    LEN = bytes([0xFF, 0x92, 0xEF])            # LEN =
-    cases = [
-        ("no LEN=",      b"\x00",              256, False),
-        ("LEN=256",      LEN + i2(256),        256, False),
-        ("LEN=128",      LEN + i1(128),        128, False),
-        ("LEN=64",       LEN + i1(64),          64, False),
-        ("LEN=1",        LEN + i1(1),            1, False),
-        # ✅ D-RECLENFIX (2026-09-06): the domain is 1..256, the reference's own.
-        # These four used to be `(bad)`; they are the rows that were pinning OUR
-        # limit rather than the CF-3300's rule, and they flip together with the
-        # engine that made the limit necessary.
-        ("LEN=200",      LEN + i1(200),        200, False),   # not a power of two
-        ("LEN=100",      LEN + i1(100),        100, False),   # straddles at rec 6
-        ("LEN=255",      LEN + i1(255),        255, False),   # top, straddles early
-        ("LEN=7",        LEN + i1(7),            7, False),   # a prime
-        ("LEN=0 (bad)",  LEN + i1(0),            0, True),
-        ("LEN=512 (bad)", LEN + i2(512),         0, True),   # > 256
-        ("LEN=257 (bad)", LEN + i2(257),         0, True),   # just past the top
-    ]
-    for label, toks, want_de, want_cy in cases:
-        de, cy = parse(toks)
-        if want_cy:
-            report(f"parse {label} rejected", cy, True)
-        else:
-            report(f"parse {label}", (de, cy), (want_de, False))
 
     print()
     print("ALL PASS — LEN= record geometry is right for every r, tiling or not"

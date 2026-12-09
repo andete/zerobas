@@ -50,8 +50,8 @@ continuation address and then the words in the order BASIC pushes them:
 | hook | main pushes (first to last), then `call` the cell | back at the continuation with |
 |---|---|---|
 | GETP | cont, HL = the block | HL = the block, A = its mode, flags as after `and a` |
-| NULO, NTFL | cont, (any word), HL = the text | HL = the text |
-| DGET | cont, (any word), HL = the text at `,` or the statement end | HL past the record number |
+| NULO, NTFL | cont, the text, (any word) | HL = the text (the first word pushed after cont) |
+| DGET | cont, (any word), HL = the text at `,` or the statement end | HL past the record number (check against ms_dget before building) |
 | INDS | cont, HL, DE, BC | BC, DE, HL as pushed; A = the byte; CF = the end |
 | FILO | cont, HL, DE, BC, AF with the byte in A | BC, DE, HL as pushed |
 | PARD, NODE, NOFO | (plain call) | as in the per-hook table |
@@ -68,6 +68,11 @@ Each family is one slice: built, its rows on both machines, one gate.
    are already on H.FIEL, H.LSET, H.RSET, H.DGET, H.MKS etc.; main's statements call those cells as KILL does).
 2. **OPEN and CLOSE**: PARD, NODE, NOFO (OPEN without FOR), NULO with E = the mode and HL = the free block; CLOSE is
    GETP then NTFL. CLEAR, MAXFILES and RUN close through the same path.
+   ✅ Built 2026-12-09 (basic/files.asm ms_open, fdcc_disk): NOFO, the statement's end, NULO; NTFL for every disk
+   CLOSE. Not yet: PARD / NODE (main parses the drive itself and passes DISK_FCB_DRV, so the block's +4 is 1 for a
+   bare name where MS-BASIC's NODE gives 0), and GETP (main finds the block as (FILTAB) + 2*n itself). Both
+   change the hook sequence D-IFACEVALID phase B diffs. Family 1's MKx$ / CVx also needed main's side of the
+   function exit (basic/strvar.asm mkf_hook, basic/expr.asm ev_cv_hook), not only the four entries.
 3. **PRINT # and INPUT #**: FILO per byte (pch_disk), INDS per byte (the disk arm of ARL_GETBYTE), H.BAKU behind
    INDS as on MS-BASIC; EOF / LOC / LOF.
 4. **SAVE, LOAD, MERGE, RUN "file"**: PARD, NODE, SAVE / MERG (cells no disk ROM claims; main calls them as BASIC

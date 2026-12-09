@@ -33,7 +33,7 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **459** in the MSX standard work area at or above `$F380`.
+* **basic** — 34 declared addresses in this project's own workspace `$E000..$F37F` (33 with a machine-readable width), plus **460** in the MSX standard work area at or above `$F380`.
 * **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
@@ -338,7 +338,7 @@ extents the standard already fixes would be noise, not rigour.
 | `$F5FC` | 1 B | `basic` | `TSV_CNT` | tape save: loop counter (1) |  |
 | `$F5FD` | 1 B | `basic` | `PRDEV` | PRINT# device sink selector (1) |  |
 | `$F600` | 94 B | `basic` | `DB_WIN` | the render window, one page (94 B) |  |
-| `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL/MIDS_DEST/OO_RECLEN_CHAN` | OPEN scratch: channel # stashed across the LEN= eval (1) |  |
+| `$F65E` |  | `basic` | `CLR_SAVE/LOC_COL/MIDS_DEST` | MID$ statement: the target descriptor's address (2 B) |  |
 | `$F65E` | 2 B | `disk` | `MIDS_DEST` | MID$ statement: the target descriptor's address (2 B) |  |
 | `$F65F` | 1 B | `basic` | `IN_RDLEN/LOC_ROW/OO_DEVTYPE` | OPEN device-channel type being parsed (transient, 1 B) | `disk` MIDS_DEST |
 | `$F661` | 1 B | `basic` | `TTYPOS` | BASIC's 0-based print column (1) |  |
@@ -580,9 +580,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$F860` | 2 B | `basic` | `FILTAB` | MS-BASIC: file-table pointer = MEMSIZ + 2; its next word (NULBUF) FILTAB + 2*(MAXF+1) + 9, kept live (heap_cells) (4) |  |
 | `$F860` | 2 B | `disk` | `FILTAB` | PUBLISHED: -> the file pointer table (its next word: NULBUF) |  |
 | `$F862` |  | `disk` | `NULBUF` | PUBLISHED: -> file #0's buffer |  |
-| `$F864` | 1 B | `basic` | `PRDEST` | PRINT destination: 0=screen, 1=file channel (1) |  |
+| `$F864` | 1 B | `basic` | `PRDEST/PTRFIL` | MS-BASIC: the block of the file in use (2), 0 = none |  |
 | `$F864` |  | `disk` | `PTRFIL` | PUBLISHED: -> the block of the file in use, 0 = none |  |
-| `$F866` | 6 B | `basic` | `CAS_WANT/TSV_NAME` | tape save: 6-char filename buffer (space-padded), FILNAM $F866..$F86B |  |
+| `$F866` | 6 B | `basic` | `CAS_WANT/FILNAM/TSV_NAME` | tape save: 6-char filename buffer (space-padded), FILNAM $F866..$F86B |  |
 | `$F866` | 11 B | `disk` | `FILNAM` | PUBLISHED: the 11-byte name BASIC parsed (8.3, blank-padded) |  |
 | `$F867` |  | `basic` | `SCAN_K` | SCANR's last SCREEN 2 run (2), FILNAM+1 $F867 as the VG-8020 keeps it | `disk` FILNAM |
 | `$F86C` | 1 B | `basic` | `CAS_WANT_ON` | FILNAM+6; bit 0: 1 = match CAS_WANT, 0 = next file (bare form); bit 7: CLOAD = want $D3; bit 6: BLOAD = $D0; neither = $EA (1) | `disk` FILNAM |
@@ -731,10 +731,11 @@ extents the standard already fixes would be noise, not rigour.
 | `$FE49` |  | `basic` | `H_CVD` | CVD handler |  |
 | `$FE49` |  | `disk` | `H_CVD` | CVD |  |
 | `$FE4E` |  | `disk` | `H_GETP` | MS-BASIC: the file block's address and mode |  |
+| `$FE58` |  | `basic` | `H_NOFO` | OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n` |  |
 | `$FE58` |  | `disk` | `H_NOFO` | MS-BASIC: OPEN's mode known (C), the text after `AS n` at HL |  |
-| `$FE5D` |  | `basic` | `H_FOPEN` |  |  |
+| `$FE5D` |  | `basic` | `H_FOPEN/H_NULO` | open the file at the block HL: A = the drive, E = the mode, FILNAM = the name |  |
 | `$FE5D` |  | `disk` | `H_NULO` | MS-BASIC: open the file at the block (E = the mode) |  |
-| `$FE62` |  | `basic` | `H_CHCLOSE` | CLOSE of an OUTPUT channel / SAVE ,A's end (disk.rom hk_chclose) |  |
+| `$FE62` |  | `basic` | `H_NTFL` | close the file at the block HL (= PTRFIL) |  |
 | `$FE62` |  | `disk` | `H_NTFL` | MS-BASIC: close the file at the block |  |
 | `$FE71` |  | `disk` | `H_BINS` | MS-BASIC: SAVE of the program, tokenised |  |
 | `$FE76` |  | `disk` | `H_BINL` | MS-BASIC: LOAD of a tokenised file |  |

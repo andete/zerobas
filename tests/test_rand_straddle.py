@@ -4,8 +4,8 @@
 
 `fat_rand_put` overlays a record into `FWBUF + GP_WITHIN` with one `ldir`. When
 `within + reclen > 512` that runs past the 512-byte buffer: record 6 at r=100
-has within=500, so 88 bytes land beyond FWBUF. `oo_parse_reclen`'s power-of-two
-rule exists to make that unreachable, and this file is what lets it open.
+has within=500, so 88 bytes land beyond FWBUF. A power-of-two rule on LEN= once
+made that unreachable, and this file is what let the domain open to 1..256.
 
 Why a host test and not emulator rows: a round-trip cannot see a wrong offset,
 because PUT and GET share it (write to the wrong place, read from the same

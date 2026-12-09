@@ -2241,6 +2241,12 @@ H_FILE          equ     $FE7B
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 ; Evidence: scratchpad/getputhook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT handler
+; MS-BASIC's channel hooks, called as BASIC calls them (disk/docs/disk-basic-hooks.md)
+H_NOFO          equ     $FE58   ; OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n`
+H_NULO          equ     $FE5D   ; open the file at the block HL: A = the drive, E = the mode, FILNAM = the name
+H_NTFL          equ     $FE62   ; close the file at the block HL (= PTRFIL)
+FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
+PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
 ; --- H_FOPEN / FOPEN_SEL: see disk/equates.inc for the full rationale --------
 ; The hook is the cell the reference uses, and $FE5D is the one every file-opening
@@ -2261,18 +2267,10 @@ FOPEN_SEL_GETB  equ     $47         ; hand back ONE byte of it
 FOPEN_SEL_LOAD  equ     $4C         ; NOT 0: 0 is a live DISKOP_OP value and
                                     ; $FE5D is reached on paths that are not
                                     ; ours -- see disk/equates.inc
-FOPEN_SEL_OCHK  equ     $4F         ; is DISK_FCB_NAME already open on
-                                    ; a channel? (OPEN's 54)
 FOPEN_SEL_MAKE  equ     $4D         ; OPEN FOR OUTPUT -- create DISK_FCB_NAME
                                     ; as the live channel's FCB (disk.rom hk_fmake)
                                     ; -- or, with NO channel live, SAVE"name",A's
                                     ; file (hk_asav)
-FOPEN_SEL_APND  equ     $50         ; OPEN FOR APPEND (hk_fapp)
-FOPEN_SEL_RAND  equ     $52         ; OPEN ... AS #n with no FOR -- RANDOM
-                                    ; (disk.rom hk_frnd)
-FOPEN_SEL_INP   equ     $49         ; OPEN FOR INPUT (disk.rom hk_finp) --
-                                    ; the file must exist: 53 after the crossing,
-                                    ; as the CF-3300 raises it after $FE5D
 FOPEN_SEL_AUTO  equ     $58         ; AUTOEXEC.BAS's cold-start probe
                                     ; (disk.rom hk_auto); status 0 = load and RUN it
 FOPEN_SEL_BSAVE equ     $42         ; BSAVE to disk (disk.rom hk_dpbsave) -- the
@@ -2295,10 +2293,9 @@ FOPEN_SEL_BLOAD equ     $5A         ; BLOAD from disk (disk.rom hk_dpbload) --
 ; Evidence: scratchpad/s10c_hook_run.out.
 H_CHIN          equ     $FE8A   ; an INPUT channel's byte / EOF / numeric item; LOF / LOC (disk.rom hk_chin)
 ; The per-byte and per-CLOSE channel cells (the CF-3300 enters $FE85 once a byte
-; for PRINT#, $FE62 once for CLOSE). Our contract: A = the byte, the live channel
+; for PRINT#, $FE62 once for CLOSE: H_NTFL). Our contract: A = the byte, the live channel
 ; is FCH_ACTIVE; claimed only by disk.rom, so a diskless machine never calls them.
 H_CHOUT         equ     $FE85
-H_CHCLOSE       equ     $FE62   ; CLOSE of an OUTPUT channel / SAVE ,A's end (disk.rom hk_chclose)
 H_DSKO          equ     $FDEF   ; DSKO$ handler -- the CF-3300 claims $FDEF and does
                                 ; NOT claim $FDF4 (un-claiming $FDEF on it flips
                                 ; `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
@@ -2493,8 +2490,6 @@ GP_RECNO        equ     $EFCB   ; DISK-ONLY: 4 B ($EFCB..$EFCE): GET / PUT's rec
                                 ; 1-based, 32 bits (the CF-3300's record is 1 .. 2^32-1).
                                 ; Written by disk.rom's rnd_parse / hk_dget, read nowhere else.
 GP_RECLEN       equ     $F09A   ; DISK-ONLY: active channel's record length (word), loaded per calc
-OO_RECLEN_CHAN  equ     WSTX   ; OPEN scratch: channel # stashed across the LEN= eval (1)
-                                ; set after the name's terminator, held across LEN=
 FILES_HASPAT    equ     $F09D   ; DISK-ONLY: FILES: 1 = a filespec pattern is in DISK_FCB_NAME (1)
 ; --- Tier-3 cassette name-matching (CLOAD"name" / LOAD"CAS:name" / RUN"CAS:" /
 ; MERGE"CAS:"): tape/docs/spec-cas-tier3-cload.md Item A.

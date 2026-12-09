@@ -133,9 +133,19 @@
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
-          disk OPEN, LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
-          AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run); MKS$ / MKD$ wait for main to serve FRCSNG
-          at $2FB2 (D-BASICPUB). The gate rows these turn red are main's done test.
+          disk LOAD, SAVE, MERGE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross); PRINT #,
+          INPUT #, LINE INPUT # and INPUT$ on a disk file crash (main still calls FILO / INDS in its own frame);
+          AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
+          test (docs/spec-main-mschain.md).
+          ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
+          BASIC's frame; MKI$ / MKS$ / MKD$ and CVI / CVS / CVD on the function exit (spec-live's six pages agree,
+          their disk groups DMK, DCV, DFX, DFY read again).
+          🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
+          #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
+          OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this
+          ROM has the gap too. The fix is in msn_open (`hkk_open_check`, then error 54), after the private open
+          arms (hk_finp, hk_fmake, hk_fapp, hk_frnd, the OCHK arm) are removed to pay for it. Which modes the
+          CF-3300 refuses (two INPUTs as well as an OUTPUT?) is measured first, on the VG-8020 + NMS 1200 too.
           The rows (static gate on 79d936670): unit-test test_bootdate, test_hk_auto_name, test_hk_dpbload,
           test_hk_dpbsave, test_loadbase, test_loadrun, test_save_fathold, test_seqin (their subjects, the private
           crossings, are gone: each is rewritten on the MS chain or deleted with main's side); spec-live KMC (MKI$ /

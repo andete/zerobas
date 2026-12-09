@@ -1,0 +1,65 @@
+; Copyright (c) 2026 Joost Yervante Damad
+; SPDX-License-Identifier: BSD-2-Clause
+;
+; mschan.inc -- main's calls of MS-BASIC's channel hooks for a disk file (OPEN's H.NOFO and H.NULO), and the file
+; block lookup CLOSE shares. Included by basic/files.asm.
+; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
+; (disk/docs/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
+
+; ms_open -- OPEN's disk file on MS-BASIC's hooks, called as BASIC calls them. H.NOFO takes the mode in C, the
+; file number in A and the text after `AS n` (a random file's `LEN=`); the statement must end there; then H.NULO
+; opens the file at its block: HL = the block, A = the drive, E = the mode, FILNAM = the name. NULO's handler
+; drops its return word and the two words pushed before it, and hands back the first of those in HL, so the
+; cell's `ret` lands on the address pushed under them. NULO points PTRFIL at the block; it is 0 again after.
+;   in: A = the file number, FCH_MODE = OPEN's mode (1 INPUT, 2 OUTPUT, 3 APPEND, 4 random), HL = the text
+;   after `AS n`, DISK_FCB the drive and the name. Out: HL = the text at the statement's end.
+; Evidence: disk/docs/disk-basic-hooks.md, "How a channel handler returns".
+ms_open:
+                ld      c,a
+                ld      a,(FCH_MODE)
+                cp      3
+                jr      nz,mso_mode
+                ld      a,8                 ; APPEND is NULO's mode 8
+mso_mode:
+                ld      b,c
+                ld      c,a
+                ld      a,b                 ; A = the file number, C = the mode
+                push    bc
+                call    H_NOFO              ; a random file's LEN=, HL past it
+                ei                          ; a CALLF returns DI
+                call    mxf_require_end     ; anything after it: Syntax error, nothing opened
+                pop     bc
+                push    hl                  ; [the text]
+                push    bc                  ; [B = the file number, C = the mode]
+                ld      hl,DISK_FCB_NAME
+                ld      de,FILNAM
+                ld      bc,11
+                ldir                        ; the name, where NULO reads it
+                pop     de                  ; D = the file number, E = the mode
+                ld      a,d
+                call    ms_blk              ; HL = the file's block
+                pop     bc                  ; the text
+                ld      a,(DISK_FCB_DRV)
+                ld      ix,mso_back
+                push    ix                  ; NULO comes back here
+                push    bc                  ; the text: HL at mso_back
+                push    bc
+                call    H_NULO
+mso_back:
+                ei
+                xor     a
+                ld      (PTRFIL),a
+                ld      (PTRFIL+1),a
+                ret
+; ms_blk -- HL = file A's block, the word at (FILTAB) + 2*A, as MS-BASIC finds it. Clobbers A, BC.
+ms_blk:
+                add     a,a
+                ld      c,a
+                ld      b,0
+                ld      hl,(FILTAB)
+                add     hl,bc
+                ld      a,(hl)
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ret

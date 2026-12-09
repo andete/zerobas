@@ -592,6 +592,34 @@ ssk_go:
                 ret                         ; NZ: pending -- the caller raises it
 
 
+; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
+; Reached from str_eval_one on the single-byte DSKI_TOKEN; dsk_core is in the
+; low region (basic/str-engine.asm). The reference returns the empty string (its
+; descriptor points at a ROM constant) and leaves the data in the buffer named by
+; DSKBUF_PTR; this does the same with STRSCR at length 0.
+; H.DSKI is called as MS-BASIC calls it: at the token, HL on it, A = it. The disk
+; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
+; past `)` (hk_dski). IX / IY are guarded: the evaluator needs both, the CALLF
+; clobbers them.
+; Evidence: scratchpad/AE_sliceB_hooks2.out.
+str_dski:
+                push    ix
+                push    iy
+                call    dski_hook           ; HL = the text past `)`
+                ei                          ; a CALLF returns with interrupts OFF
+                pop     iy
+                pop     ix
+                push    hl                  ; the cursor past the operand, for str_pub_ok
+                xor     a
+                ld      (STRSCR),a          ; length 0: the empty string
+                call    strscr_desc         ; RVDESC -> [len][ptr] wrapping STRSCR
+                jp      str_pub_ok
+dski_hook:
+                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
+                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
+                jp      gb_illegal          ; no disk ROM -> Illegal function call
+
+
 ; --- overflow guard: the image must not overrun the $8000 ceiling ----------
 ; $8000 is the top of slot-0 page 1. Past it the pad below would be a negative `ds`,
 ; which pasmo assembles as a warning with exit 0 (a truncated ROM). So assert

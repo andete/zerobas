@@ -469,7 +469,7 @@ autoexec_run:
 
 ; fch_modes_ptr -- HL = &FCH_MODES[A]. A = channel. Clobbers A and HL only; DE is kept
 ; because callers read E afterwards. Relies on FCH_MODES not straddling a page boundary,
-; as fch_mode_class (basic/expr.asm) does.
+; as fch_mode_class (basic/files.asm) does.
 fch_modes_ptr:
                 add     a,FCH_MODES & $FF
                 ld      l,a

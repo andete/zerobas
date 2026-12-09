@@ -51,7 +51,7 @@
 ; `call p0_chrgtr` (H.CHRG then RAM reads only, no page-1 code) and the one OUTDO goes
 ; through p1cb (main's outdo ends `jp pchar`, main PAGE 1).
 ; A raise reached through p1cb never returns: raise_error resets SP and runs main's error
-; path with main's page 1 mapped. The one HOOK call (SAVE ,A's `call H_CHCLOSE`) goes
+; path with main's page 1 mapped. The one HOOK call (SAVE ,A's `call H_NTFL`) goes
 ; through p1cb as well, so disk.rom's handler is entered with main's page 1 mapped.
 ; The shared tails ls_syntax (stmt_error, ERR 2), ls_illegal (gb_illegal, ERR 5), ls_dio
 ; (dpl_dio, ERR 19), ls_fail_ifc (ERR 5), ls_exec and ls_disk_error are this file's own
@@ -277,7 +277,7 @@ lsv_ascii_flag:
                 call    p1cb                ; main PAGE 1 -- so not `rst $18` here
                 xor     a
                 ld      (PRDEST),a          ; restore the screen sink before Close
-                ld      ix,H_CHCLOSE        ; disk.rom: the partial sector + the entry
+                ld      ix,H_NTFL        ; disk.rom: the partial sector + the entry
                 call    p1cb                ; (a HOOK: its CALLF is main's RST 30h)
                 ei                          ; a CALLF returns DI
                 jp      ls_end_line         ; the run stops, as LIST's does

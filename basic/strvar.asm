@@ -246,31 +246,26 @@ str_mkf:
                 ; Evidence: scratchpad/t6enum_b3.out.
                 jp      nz,stmt_error
                 inc     hl                  ; HL past ')'
-                push    hl                  ; guard the cursor across the STRSCR write
-                ld      a,c
-                ld      (STRSCR),a          ; length = the width; reloaded below because
-                                            ; the coercion helpers clobber BC
-                ; The disk ROM implements these verbs behind a hook each, and values
-                ; cross in RAM, not registers (DE does not survive CALSLT): hk_mkfloat
-                ; (disk/kernel.asm) takes the value in FAC, the width in STRSCR and an
-                ; integer in STRSCR+1.
-                ; The store is unconditional, cheaper than a second branch. `ld (nn),de`
-                ; writes E then D, the little-endian order MKI$ wants. For a FLOAT
-                ; argument DE is not the value (FAC is), so this writes junk, which
-                ; hk_mkfloat overwrites in full (its `ldir` copies all 4 or 8 bytes
-                ; from FAC over STRSCR+1..) before it returns. It must sit before the
-                ; width compare below, since the compare's flags feed the `jr`s.
-                ld      (STRSCR+1),de       ; MKI$'s packed form IS the raw integer
-                ; The three verbs belong to the disk ROM (disk/docs/disk-code-home.md §3).
-                ; Their keyword-table entries are faithfully ours (a diskless VG-8020
-                ; crunches MKI$ to `FF AE`), but the implementation is reached through
-                ; a hook each. Claimed -> CF=1; unclaimed -> C-BIOS's `ret` leaves CF as
-                ; we set it, so we defer ERR 5 and a diskless zerobas is correct by
-                ; absence, as the reference is.
+                push    hl                  ; guard the cursor
+                ; The three verbs belong to the disk ROM (disk/docs/disk-code-home.md §3),
+                ; reached through a hook each as MS-BASIC reaches them: the argument as it
+                ; was evaluated, VALTYP 2 with the integer at DAC+2 or a float in DAC. The
+                ; handler builds the string with BASIC's published cells (FRETOP, TEMPPT)
+                ; and leaves by the function exit, which drops the word under its call
+                ; frame and returns to the next one, with DAC+2 = the descriptor, VALTYP 3.
+                ; Unclaimed the cell is a bare `ret` and takes the word the exit would have
+                ; dropped: mkf_none, so a diskless zerobas declines with Illegal function
+                ; call, as the reference does.
+                ; Evidence: disk/docs/disk-basic-hooks.md, "The three exits", "A string result".
+                ld      a,(FACTYP)
+                cp      2
+                jr      nz,mkf_sel
+                ld      (FAC+2),de          ; an integer: DAC+2
                 ; The hook address cannot be carried in a register from the entry stub
                 ; (`eval` owns IX as its token cursor), so it is selected here from the
-                ; width STRSCR already holds; A is still the width.
+                ; width in C.
 mkf_sel:
+                ld      a,c
                 ld      hl,H_MKI
                 cp      2
                 jr      z,mkf_hook
@@ -279,36 +274,28 @@ mkf_sel:
                 jr      z,mkf_hook
                 ld      hl,H_MKD
 mkf_hook:
-                ; Call THROUGH HL by pushing our own return address: the cell is
-                ; `F7 <slot> <lo> <hi> C9`, so `jp (hl)` runs the inter-slot call
-                ; and its `ret` lands on mkf_back. Unclaimed it is a bare `ret` and
-                ; lands there at once with CF untouched.
+                push    ix                  ; the evaluator's; the CALLF clobbers IX and IY
+                push    iy
                 ld      de,mkf_back
-                push    de
-                or      a                   ; CF clear = "nobody claimed it"
+                push    de                  ; where the function exit returns
+                ld      de,mkf_none
+                push    de                  ; the word it drops; unclaimed, the cell's `ret` takes it
                 ; HL = the MKI$ / MKS$ / MKD$ hook cell, by width (mkf_sel)
                 ; z80flow: targets H_MKI H_MKS H_MKD
                 jp      (hl)
-mkf_back:
-                jr      c,mkf_have
+mkf_none:
+                pop     de                  ; mkf_back, which nobody took
+                pop     iy
+                pop     ix
                 ld      a,3                 ; Illegal function call, DEFERRED --
                 call    penderr_set         ; first-error-wins outranks the syntax
                                             ; error the decline would otherwise raise
-                jr      sep_decline         ; pop the guarded cursor, CF clear
-mkf_have:
-                ; No coercion here for any of the three. For MKS$/MKD$ the hook did
-                ; the conversion (hk_mkfloat widened, packed and filled STRSCR); for
-                ; MKI$ the packed form is the raw integer staged into STRSCR+1 above,
-                ; so the hook only claims it. All three arrive the same way: bytes in
-                ; STRSCR+1.., length in STRSCR, and `strscr_desc`
-                ; (basic/str-engine.asm) re-reads that length itself.
-                ; A claiming ROM still wins: a foreign disk ROM's MKI$ writes its own
-                ; answer over STRSCR+1.. before returning.
-str_mkf_desc:
-                call    strscr_desc         ; RVDESC -> [len][ptr] wrapping STRSCR
-                                            ; (every STRPTR target is a [len:1][ptr:2]
-                                            ; descriptor)
-                                            ; restore the eval cursor
+                jp      sep_decline         ; pop the guarded cursor, CF clear
+mkf_back:
+                ei                          ; a CALLF returns DI
+                pop     iy
+                pop     ix
+                ld      hl,(FAC+2)          ; the descriptor, a temporary on TEMPST
                 jp      str_pub_ok
 str_eval_maybe_inputd:
                 inc     hl                  ; tentatively past the INPUT token
@@ -320,7 +307,7 @@ str_eval_maybe_inputd:
 str_inputd:
                 call    inc_skip_paren     ; past the name AND any spaces before '('
                                             ; (both references accept `LEFT$ ("AB",1)`)
-                jr      nz,str_eval_no
+                jp      nz,str_eval_no
                 inc     hl
                 ; The count is a BYTE argument, typed at the eval -- a string is 13,
                 ; 70000 is 6, 256 / -1 are 5, all before the channel is looked at
@@ -460,32 +447,6 @@ ple_stmt:
 ; print_strval (emit the descriptor at STRPTR via CHPUT) is in the low region
 ; (basic/str-engine.asm), as are strscr_desc and pu_deref_body; print.asm reaches
 ; it by in-slot call.
-
-; --- DSKI$(d,s): read sector s into the buffer; the VALUE is "" ------------------
-; Reached from str_eval_one on the single-byte DSKI_TOKEN; dsk_core is in the
-; low region (basic/str-engine.asm). The reference returns the empty string (its
-; descriptor points at a ROM constant) and leaves the data in the buffer named by
-; DSKBUF_PTR; this does the same with STRSCR at length 0.
-; H.DSKI is called as MS-BASIC calls it: at the token, HL on it, A = it. The disk
-; ROM reads `(d,s)`, the sector, and returns past this routine's `call` with HL
-; past `)` (hk_dski). IX / IY are guarded: the evaluator needs both, the CALLF
-; clobbers them.
-; Evidence: scratchpad/AE_sliceB_hooks2.out.
-str_dski:
-                push    ix
-                push    iy
-                call    dski_hook           ; HL = the text past `)`
-                ei                          ; a CALLF returns with interrupts OFF
-                pop     iy
-                pop     ix
-                push    hl                  ; the cursor past the operand, for str_pub_ok
-                xor     a
-                ld      (STRSCR),a          ; length 0: the empty string
-                jp      str_mkf_desc
-dski_hook:
-                ld      a,DSKI_TOKEN        ; A = the token, as MS-BASIC's
-                call    H_DSKI              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
-                jp      gb_illegal          ; no disk ROM -> Illegal function call
 
 ; relink and trace_line are described where they are used: basic/program.asm and
 ; basic/missing.asm.

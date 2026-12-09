@@ -163,88 +163,25 @@ fo_input:
 fo_random:
                 ld      a,4                 ; mode = RANDOM (no FOR clause)
 fo_setmode:
-                ld      (FCH_MODE),a        ; provisional
-                call    fo_parse_as_chan    ; "AS [#]n" + ceiling + busy; DE = ch
-                ; the optional LEN=r clause; r in 1..256, default 256
-                ld      a,e
-                ld      (OO_RECLEN_CHAN),a  ; the channel, across the LEN= eval
-                ld      ix,p0_oo_parse_reclen
-                call    p0cb                ; DE = reclen; CF = out of range
-                jp      c,fs_illegal        ; ERR 5 (CF-3300: LEN=0/257/512)
-                ; the statement must end here, before any disk work
-                ; (`OPEN "X.TXT" FOR APPEND AS 1,2` is 2 even with X.TXT missing)
-                call    fo_term             ; junk after the clause: 2, nothing opened
-                push    hl                  ; guard the text cursor
-                ld      a,(OO_RECLEN_CHAN)
-                ld      l,a
-                ld      h,0
-                push    hl                  ; DE-to-be: the channel (D = 0)
-                add     hl,hl               ; channel * 2 (word index)
-                ld      bc,FCH_RECLENS
-                add     hl,bc
-                ld      (hl),e
-                inc     hl
-                ld      (hl),d              ; FCH_RECLENS[ch] = reclen
-                pop     de                  ; DE = the channel again
-                pop     hl
-                ; a file already open on another channel is 54, asked of disk.rom
-                ; (hkk_open_check) before the claim
+                ld      (FCH_MODE),a        ; 1 INPUT / 2 OUTPUT / 3 APPEND / 4 RANDOM
+                call    fo_parse_as_chan    ; "AS [#]n" + ceiling + busy; A = E = the channel
                 push    de
-                push    hl
-                ld      a,FOPEN_SEL_OCHK
-                ld      ix,p0_fopen_cross
-                call    p0cb                ; NZ: this file is open on a channel
-                pop     hl
+                ld      ix,p0_ms_open
+                call    p0cb                ; H.NOFO, the statement's end, H.NULO; HL = the cursor
                 pop     de
-                jp      nz,fo_fail_54
-                ld      a,e
-                ld      (FCH_ACTIVE),a      ; claim: this channel is the live one
-                push    hl                  ; guard the cursor and the channel
-                push    de                  ; across the crossing
-                ld      a,(FCH_MODE)        ; 1 INPUT / 2 OUTPUT / 3 APPEND / 4 RANDOM
-                cp      2
-                jr      z,fo_create
-                cp      3
-                jr      z,fo_append
-                cp      4
-                jr      z,fo_random_setup
-                ld      a,FOPEN_SEL_INP     ; INPUT is disk.rom's (hk_finp)
-                jr      fo_cross
-fo_create:
-                ld      a,FOPEN_SEL_MAKE    ; OUTPUT (hk_fmake)
-                jr      fo_cross
-fo_append:
-                ld      a,FOPEN_SEL_APND    ; APPEND (hk_fapp)
-                jr      fo_cross
-fo_random_setup:
-                ld      a,FOPEN_SEL_RAND    ; RANDOM (hk_frnd)
-fo_cross:
-                ld      ix,p0_fopen_cross
-                call    p0cb                ; A = status, 0 = open
-                add     a,$FF               ; CF iff status != 0
-                pop     de
-                pop     hl
-                jr      c,fo_fail           ; not found / dir-full / mount / I-O
-                ; success: OUTPUT and APPEND are both stored as DOUT_MODE (3)
+                ; OUTPUT and APPEND are both kept as DOUT_MODE (3); NULO wrote the block's header
                 ld      a,(FCH_MODE)
                 cp      2
                 jr      c,fo_storemode      ; 1 INPUT
                 cp      4
                 jr      nc,fo_storemode     ; 4 RANDOM
                 ld      a,DOUT_MODE         ; 2 OUTPUT, 3 APPEND
-                ld      (FCH_MODE),a
-fo_storemode:                               ; A = the mode, now committed; the stamp
-                ld      (OO_DEVTYPE),a      ; below writes FCH_MODES[ch] and the
-                jr      fo_stamp_devtype    ; header from OO_DEVTYPE
-fo_fail:
-                ; post-claim failure (DE = channel): release the slot, then raise.
-                ; disk_error: disk.rom parked 53 for a missing file, or its DSKIO
-                ; code; with none pending it prints `load error` and returns.
-                call    fs_modes_e
-                xor     a
-                ld      (hl),a              ; FCH_MODES[ch] = 0
-                ld      (FCH_ACTIVE),a      ; no channel live
-                jp      fs_disk_error
+fo_storemode:
+                ld      b,a
+                push    hl                  ; the cursor, for fs_pop_exec
+                call    fs_modes_e          ; (A, HL only)
+                ld      (hl),b              ; FCH_MODES[ch] = the mode
+                jp      fs_pop_exec
 
 ; --- OPEN "LPT:" / "CRT:" / "GRP:" : a character-device channel -------------------
 ; No FCB row: FCH_MODES[ch] = LPT_MODE / CRT_MODE / GRP_MODE. The FOR clause is
@@ -441,12 +378,11 @@ fsc_ev:
                 ld      ix,p0_fch_check_d
                 jp      p0cb
 
-; fo_as_term / fo_term -- the end of every OPEN form: fo_as_term parses "AS [#]n"
-; first (DE = the channel); then only end of line or `:` may follow (Z, A = it),
+; fo_as_term -- the end of a device OPEN: "AS [#]n" (DE = the channel); then only
+; end of line or `:` may follow (Z, A = it),
 ; else ERR 2. A, F, HL only -- DE survives.
 fo_as_term:
                 call    fo_parse_as_chan
-fo_term:
                 call    skip_spaces
                 or      a                   ; Z iff the terminator (0)
                 ret     z
@@ -483,7 +419,6 @@ fo_parse_as_chan:
                 or      a
                 ld      a,e
                 ret     z                   ; free: A = E = the channel
-fo_fail_54:
                 ld      a,54                ; File already open
                 jp      fs_raise
 

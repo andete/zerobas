@@ -237,8 +237,8 @@ df_notfound:
 ; (SUBROM_IDX_FILESTMT); main's ex_open is one shared byte in front of ex_file
 ; (basic/program.asm). What stays here is what other verbs or disk.rom also reach:
 ; fname_expr, pdfcb_resume, dev_cmp and the device names, fopen_cross, the fch_*
-; channel helpers -- and oo_parse_reclen, which tests/test_open_len.py drives on the
-; main image.
+; channel helpers -- and ms_open, the disk file's open on the hook cells, which only
+; main's page 0 can call.
 ; --- new_prog: clear the stored program (NEW) --------------------------------
 ; Empty program = a $0000 link word at the text base. Clobbers A, HL.
 ; NEW and LOAD each call H.STKE once; the cold boot's early reset enters at
@@ -793,6 +793,33 @@ dskf_hook:
                 jp      gb_illegal          ; no disk ROM -> Illegal function call
                 ; (The range rule -- 5 for a value that is not a byte, 62 for a byte that is no drive -- lives
                 ; with the body, disk/kernel-rdblk.asm hk_dskf.)
+
+; fch_mode_class -- the shared channel-mode classifier. A = FCH_MODES[E]; raises
+; ERR 59 "file not open" if that is 0; CF set if E is a disk file channel
+; (FCH_MODES[E] < LPT_MODE), CF clear if it is a length-less device channel
+; (LPT/CRT/CAS, mode >= LPT_MODE). Preserves E + IX (no CALSLT); clobbers A/HL.
+; FCH_MODES[0] is unused/0, so channel 0 would raise 59 here, but every caller
+; has already rejected it through fch_check.
+;
+; Callers:
+;   * ev_ff_eof / ev_ff_lof (below): CF clear -> function error, so EOF()/LOF()
+;     reject device+cassette channels (which own no FCB row: disk.rom's H_CHIN
+;     ops must never be asked about one).
+;   * ex_print's `PRINT #n` arm (basic/print.asm) and input_common's `#n` arm
+;     (basic/files.asm, INPUT# and LINE INPUT#): they ignore CF and dispatch on
+;     A themselves, but want the `or a` raise, so a not-open channel gives a
+;     trappable ERR 59.
+; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
+; (a never-opened channel raises 59 and traps).
+fch_mode_class:
+                ld      a,e
+                call    fch_modes_ptr       ; HL = &FCH_MODES[E] (basic/files.asm)
+                ld      a,(hl)              ; A = FCH_MODES[E]
+                or      a                   ; 0 = the channel is NOT OPEN.
+                jp      z,err_notopen_raise ; -> ERR 59 "file not open" (trappable
+                                            ; into an armed handler)
+                cp      LPT_MODE
+                ret                         ; CF set (A<LPT_MODE) = disk file channel
 ; --- helpers for ni_numitem (basic/vars.asm) ---
 ; ni_isdisk -- Z = the live INPUT channel is a DISK one (its byte source fat_io_seqbyte). Clobbers DE, HL.
 ni_isdisk:
@@ -990,58 +1017,7 @@ fnx_term:
                 ld      hl,STRSCR+1
                 ret
 
-; oo_parse_reclen -- parse an optional "LEN = expr" record-size clause at (HL).
-; LEN is the $FF $92 function token; '=' is EQ_TOKEN. Absent -> DE = 256 (the
-; default record length), Cy = 0. Present -> DE = the evaluated record
-; length, valid for any value in 1..256 (the put/get engine spans two sectors); an out-of-range
-; value returns Cy = 1, which the caller raises as ILLEGAL FUNCTION CALL (ERR 5 on the CF-3300
-; for LEN=0/257/512).
-; Clobbers A,BC,DE,HL.
-oo_parse_reclen:
-                call    skip_spaces
-                cp      PEEK_PREFIX         ; $FF function-token prefix?
-                jr      nz,opr_default
-                inc     hl
-                ld      a,(hl)
-                cp      LEN_TOKEN           ; $92 = LEN
-                jr      z,opr_have
-                dec     hl                  ; not LEN -> restore cursor to the $FF
-opr_default:
-                ld      de,256              ; no LEN= -> default record length
-                or      a                   ; Cy = 0
-                ret
-opr_have:
-                rst    $10                ; past $92
-                ; A bare `LEN` answers Syntax error (2) and `LEN="A"` Type mismatch (13) on the
-                ; CF-3300; only the RANGE is 5.
-                ; Evidence: scratchpad/t6enum_b8_zb_1006.out.
-                cp      EQ_TOKEN            ; '='
-                jp      nz,stmt_error        ; no `=`: 2
-                inc     hl
-                call    eval_int16_checked  ; DE = record length; a string is 13
-                ld      a,d
-                or      a
-                jr      z,opr_lowbyte       ; D=0 -> reclen 1..255
-                ; D != 0: the only legal value is exactly 256 (D=1, E=0).
-                dec     a
-                jr      nz,opr_bad          ; D>=2 -> > 512
-                ld      a,e
-                or      a
-                jr      nz,opr_bad          ; D=1,E!=0 -> > 256
-                ld      de,256              ; reclen = 256 (2 records / sector)
-                or      a                   ; Cy = 0
-                ret
-opr_lowbyte:
-                ld      a,e
-                or      a                   ; also clears Cy for the accept below
-                jr      z,opr_bad           ; reclen 0 invalid
-                ; The domain is 1..256, not powers of two: fat_rand_put / fat_rand_get span two
-                ; sectors, and mul_reclen is a true multiply.
-                ; Evidence: tests/test_rand_straddle.py.
-                ret                         ; Cy = 0 from the `or a` above
-opr_bad:
-                scf
-                ret
+                include "basic/mschan.inc"
 
 ; --- LINE: disambiguate LINE INPUT (file/console) from graphics LINE ------
 ; Evidence: docs/spec-basic-graphics-g3.md §7, measured §11.1.
@@ -1574,17 +1550,22 @@ fdcc_cas_in:
                 push    hl
                 jr      fdcc_motor_off      ; motor off (input channel: nothing to flush)
 fdcc_disk:
-                call    fch_select_e        ; make the channel live; A = its mode
-                ; Every disk mode crosses H_CHCLOSE, INPUT too (as the CF-3300 does).
-                ; The channel's row is disk.rom's FCB since OPEN. A = the mode at the
-                ; call, and disk.rom reads it: hk_chclose_e keeps it in B, and mode 4
-                ; (RANDOM) takes only the directory stamp (first cluster, size, date)
-                ; from the channel's FCB row. OUTPUT does Ctrl-Z, the last record and
-                ; the re-date. A failure raises from in there (66) and leaves the
-                ; channel open, marked so that the next CLOSE frees it silently.
-                call    H_CHCLOSE
-                ei                          ; a CALLF returns DI
+                call    fch_select_e        ; FCH_ACTIVE := the channel, for fdcc_clear
+                ; Every disk file is closed through H.NTFL, INPUT too, as MS-BASIC does:
+                ; HL = PTRFIL = the block. The handler (an output file's Ctrl-Z, last
+                ; record and directory entry; a random file's entry) drops its return
+                ; word and the two words pushed before it, so it comes back at
+                ; fdcc_clear; a failure raises with the file still open.
+                ld      a,e
+                call    ms_blk
+                ld      (PTRFIL),hl
+                ld      bc,fdcc_clear
+                push    bc
+                push    hl
+                push    hl
+                call    H_NTFL
 fdcc_clear:
+                ei                          ; a CALLF returns DI
                 ; CLOSE leaves the FIELD definitions alone, as the reference does: the
                 ; variable's descriptor is the channel block's own bytes, so after
                 ; CLOSE `LEN(A$)` still reads the record, but a later OPEN + FIELD on

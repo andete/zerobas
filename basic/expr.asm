@@ -1276,34 +1276,6 @@ eof_dev:                                    ; A = FCH_MODES[E], not disk.
                 ld      a,(SEQ_EOF)
                 rra                         ; CF = at the end (tape); 0 otherwise
                 jr      eof_answer
-
-; fch_mode_class -- the shared channel-mode classifier. A = FCH_MODES[E]; raises
-; ERR 59 "file not open" if that is 0; CF set if E is a disk file channel
-; (FCH_MODES[E] < LPT_MODE), CF clear if it is a length-less device channel
-; (LPT/CRT/CAS, mode >= LPT_MODE). Preserves E + IX (no CALSLT); clobbers A/HL.
-; FCH_MODES[0] is unused/0, so channel 0 would raise 59 here, but every caller
-; has already rejected it through fch_check.
-;
-; Callers:
-;   * ev_ff_eof / ev_ff_lof (below): CF clear -> function error, so EOF()/LOF()
-;     reject device+cassette channels (which own no FCB row: disk.rom's H_CHIN
-;     ops must never be asked about one).
-;   * ex_print's `PRINT #n` arm (basic/print.asm) and input_common's `#n` arm
-;     (basic/files.asm, INPUT# and LINE INPUT#): they ignore CF and dispatch on
-;     A themselves, but want the `or a` raise, so a not-open channel gives a
-;     trappable ERR 59.
-; Evidence: docs/spec-basic-chan-notopen-err59.md; measured on the CF-3300
-; (a never-opened channel raises 59 and traps).
-; It is sited here, beside EOF/LOF.
-fch_mode_class:
-                ld      a,e
-                call    fch_modes_ptr       ; HL = &FCH_MODES[E] (basic/files.asm)
-                ld      a,(hl)              ; A = FCH_MODES[E]
-                or      a                   ; 0 = the channel is NOT OPEN.
-                jp      z,err_notopen_raise ; -> ERR 59 "file not open" (trappable
-                                            ; into an armed handler)
-                cp      LPT_MODE
-                ret                         ; CF set (A<LPT_MODE) = disk file channel
 ev_ff_dskf:                                 ; DSKF(d): free clusters on the drive
                 jp      ev_dskf_body        ; (basic/files.asm)
 ev_ff_cvs:      ld      c,4
@@ -1345,27 +1317,21 @@ ev_ff_cv:
                 ; IX is the token cursor and the call crosses slots: CALSLT is
                 ; documented to affect IX, and the unclaimed path is a bare `ret`
                 ; that would hide it until a disk was present.
-                ; The conversion is behind the hook: `hk_cv` (disk/kernel.asm)
-                ; does the work and main only reads the result out of RAM, so a
-                ; foreign disk ROM that claims H_CVI computes the answer itself.
-                ; The checks run first so the body pointer can cross in RAM; the
-                ; reorder is unobservable, since both the too-short check and the
-                ; unclaimed gate raise ERR 5. The check precedes pu_deref_body
-                ; turning the descriptor into a body.
+                ; The hook is called as MS-BASIC calls it: VALTYP 3 and DAC+2 = the
+                ; string's descriptor. The handler frees the string (FRESTR), converts,
+                ; and leaves by the function exit with the number in DAC / VALTYP: it
+                ; drops the word under its call frame and returns to the next one.
+                ; Unclaimed the cell is a bare `ret` that takes ev_cv_none: no disk ROM,
+                ; Illegal function call. The length check runs first, as the reference's
+                ; handler raises the same 5 for a string shorter than the width.
+                ; Evidence: disk/docs/disk-basic-hooks.md, "Entry", "The three exits".
                 ld      hl,(STRPTR)
                 ld      a,(hl)              ; descriptor length
                 cp      c                   ; fewer bytes than the width -> deferred
                 jp      c,ev_f_ifc          ; ERR 5
-                ; Nothing is marshalled through STRSCR here: MKI$/MKS$/MKD$ stage
-                ; their result there, so staging the body pointer in it would
-                ; overwrite the string being converted (`CVI(MKI$(258))`).
-                ; The body derefs STRPTR itself: it is the evaluator's descriptor
-                ; pointer, already in RAM, and `pu_deref_body` is in the low
-                ; region, callable from disk.rom by absolute address.
-                ld      a,c
-                ld      (FACTYP),a          ; the width IS the FACTYP code, so this
-                                            ; is both how the width crosses AND the
-                                            ; final type for the float arms
+                ld      (FAC+2),hl          ; DAC+2 = the descriptor
+                ld      a,3
+                ld      (FACTYP),a          ; VALTYP 3, a string
                 push    ix
                 push    bc                  ; C = the width, and the verb's identity
                 ld      hl,H_CVI
@@ -1377,25 +1343,26 @@ ev_ff_cv:
                 jr      z,ev_cv_hook
                 ld      hl,H_CVD
 ev_cv_hook:
-                ld      de,ev_cv_back       ; call THROUGH HL: the cell is
-                push    de                  ; `F7 <slot> <lo> <hi> C9`, so its own
-                or      a                   ; `ret` lands here; unclaimed it is a
-                                            ; bare `ret` and lands here at once
+                ld      de,ev_cv_back
+                push    de                  ; where the function exit returns
+                ld      de,ev_cv_none
+                push    de                  ; the word it drops; unclaimed, the cell's `ret` takes it
                 ; HL = the CVI / CVS / CVD hook cell, by width
                 ; z80flow: targets H_CVI H_CVS H_CVD
                 jp      (hl)
-ev_cv_back:
+ev_cv_none:
+                pop     de                  ; ev_cv_back, which nobody took
                 pop     bc
                 pop     ix
-                jp      nc,ev_f_ifc         ; no disk ROM -> Illegal function call
-                ; The body ran in disk.rom and converted everything: for width 2 the
-                ; two bytes are in FAC and FACTYP is 2; for 4/8 the packed value is
-                ; in FAC with FACTYP already the width. No second table is needed on
-                ; either side of the call, and no flt_int_result, which would only
-                ; set FACTYP := 2 (the body sets FACTYP itself).
+                jp      ev_f_ifc            ; no disk ROM -> Illegal function call
+ev_cv_back:
+                ei                          ; a CALLF returns DI
+                pop     bc
+                pop     ix
+                ; CVI: VALTYP 2, the integer at DAC+2; CVS / CVD: VALTYP 4 / 8, the value in DAC
                 bit     1,c                 ; C = 2 (CVI) has bit 1; 4 / 8 do not
                 jp      z,flt_to_int16      ; float: tail, sets DE, returns to OUR caller
-                ld      de,(FAC)            ; the int the body produced (LE)
+                ld      de,(FAC+2)          ; the integer
                 ret
 
 ; --- cvi_tmm: CVI's non-string decline, with the operand's own fault first ----
