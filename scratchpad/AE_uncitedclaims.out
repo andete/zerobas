@@ -1,0 +1,612 @@
+# D-IFACEVALID phase A check 5: lines in disk/*.asm, disk/*.inc, disk/docs/*.md that state a reference behaviour with no
+# evidence path in the same comment block / paragraph (a script's keyword scan, then hand-pruned by pattern; approximate:
+# ~1,040 claim lines, ~416 cited, 624 uncited; some listed lines are history or design, not claims).
+disk/basic-resident-abi.inc:25 — FN_RESUME equ 0F6BCH ; cursor past a filename expr (2 B) -- the reference's TEMP2
+disk/basic-resident-abi.inc:32 — FSECTOR_BUF equ 0ED95H ; DISK-ONLY: file data / read sector buffer ($ED95..$EF94; the CF-3300's)
+disk/basic-resident-abi.inc:33 — FWBUF equ 0EB95H ; DISK-ONLY: FAT/dir metadata sector buffer ($EB95..$ED94; the CF-3300's)
+disk/basic-resident-abi.inc:51 — BL_OFS equ 0F69FH ; 2 B: main -> tenant, BLOAD's offset (0 = none) -- the reference's TEMP8
+disk/basic-resident-abi.inc:59 — FCH_CEIL equ 0000FH ; the reference's MEASURED ceiling (exactly 15)
+disk/basic-resident-abi.inc:87 — LINEBUF equ 0F55EH ; repack: ASCII input line = the reference's BUF (LINEMAX B) (1 B)
+disk/disk.asm:90 — ; The CF-3300's two buffers, in its order: WBUF the directory / FAT sector at $EB95, SECTOR_BUF the file
+disk/disk.asm:106 — ; D-COPYSLOW step 3 S1 (2026-12-01): the FAT image ends where WBUF begins (3 sectors, the CF-3300's span), and
+disk/docs/autoexec-bas-spec.md:33 — | Aspect | Observed on CF-3300 | We implement |
+disk/docs/autoexec-bas-spec.md:81 — `DISKSLOT` from our own INIT scan — zero main-BIOS coupling, identical on C-BIOS and CF-3300
+disk/docs/disk-basic-hooks.md:8 — A disk ROM adds Disk BASIC to MS-BASIC without any change to the BASIC ROM. The BASIC ROM calls a fixed set of
+disk/docs/disk-basic-hooks.md:10 — wants. This page is the contract measured on the reference: what BASIC puts in the registers when it calls a hook,
+disk/docs/disk-basic-hooks.md:15 — Reference machine for every measurement here: Philips VG-8020 with the Philips NMS 1200 disk interface. Where a
+disk/docs/disk-basic-hooks.md:16 — row says "the CF-3300" it is the National CF-3300 disk interface on the same host.
+disk/docs/disk-basic-hooks.md:129 — | +5 | not yet measured ($FF after SAVE / LOAD opens, 0 after OPEN) |
+disk/docs/disk-basic-hooks.md:160 — - PARD, NODE and the verb hook come first for every statement that names a file. In the reference they all
+disk/docs/disk-basic-hooks.md:165 — does not. For a 41-byte ASCII file after one LINE INPUT the reference printed EOF 0, LOC 41, LOF 41.
+disk/docs/disk-basic-hooks.md:166 — - SAVE and MERG are claimed by no disk ROM measured here; BASIC itself chooses mode $80 (tokenised) or 2 (`,A`)
+disk/docs/disk-basic-hooks.md:185 — | NOFO | C = the mode (1, 2, 4, 8); HL = the text after the OPEN clauses | for a random OPEN, HL
+disk/docs/disk-basic-hooks.md:287 — `:CLEAR` for `LOAD` and `:RUN` for `LOAD ,R`. The word the reference returns through for `,R` is not one BASIC
+disk/docs/disk-basic-hooks.md:289 — open files where the reference keeps them.
+disk/docs/disk-basic-hooks.md:317 — A disk ROM may rely on these. NEWSTT, ERROR, FRMEVL, FRESTR and CHRGTR were each measured to behave the same on
+disk/docs/disk-basic-hooks.md:318 — the reference and on zerobas BASIC; the rest are the standard MSX system addresses.
+disk/docs/disk-basic-hooks.md:352 — NMS 1200, four on the CF-3300.
+disk/docs/disk-basic-hooks.md:373 — ## What is not yet measured
+disk/docs/disk-basic-hooks.md:375 — - H.BAKU (the "back up one character" hook of INPUT #): claimed by the NMS 1200 but its entry and exit are not
+disk/docs/disk-basic-hooks.md:385 — - The hooks the NMS 1200 does not claim: SETF, MERG, SAVE, RSLF, SAVD, FPOS, DEVN, GEND. Only SETF, MERG, SAVE
+disk/docs/disk-code-home.md:8 — How the disk code came to live in `disk.rom` rather than in the main ROM, and how each move was measured and decided, is in
+disk/docs/disk-code-home.md:16 — **Lives in `disk.rom`:** everything that touches the volume. That is mount, root-directory search, the FAT12 chain walk, allocation, the sector loop, the byte loop that
+disk/docs/disk-code-home.md:28 — **Why a diskless machine needs no second build:** the diskless machine is the same `main.rom` and `sub.rom` with slot 3-1 empty. Every disk hook cell
+disk/docs/disk-code-home.md:49 — `CALL` names reach this ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference; no hook. `H_FOPEN` is named for
+disk/docs/disk-code-home.md:66 — * **Whole-statement hooks** (`H_KILL`, `H_NAME`, `H_COPY`, `H_FILE`, `H_DSKO`): main calls the cell the way MS-BASIC does, HL = the text past the token, A =
+disk/docs/disk-code-home.md:112 — The bodies are written against neutral buffer names, `FAT_DBUF` (the data sector) and `FAT_MBUF` (the FAT and directory metadata sector), and against `FWR_*` for the
+disk/docs/disk-code-home.md:128 — **The buffer pair.** `disk.rom`'s `SECTOR_BUF` is main's `FSECTOR_BUF` and its `WBUF` is main's `FWBUF`: one data buffer and one metadata buffer, at the CF-3300's addresses,
+disk/docs/diskbasic-acceptance-spec.md:28 — your own reference ROMs and stays out of the fast emulator-free layer.
+disk/docs/diskbasic-acceptance-spec.md:77 — **Live CF-3300 differentials** (`--ref-machine National_CF-3300`, default
+disk/docs/diskbasic-acceptance-spec.md:147 — `basic_probe_*` (vs Philips VG-8020). Tracked as a follow-on, not part of this spec.
+disk/docs/diskbasic-bas-harness-spec.md:52 — (must work on our ROM *and* the CF-3300; no ROM-internal entry points):
+disk/docs/diskbasic-bas-harness-spec.md:66 — violates BIOS-agnostic; would differ between our ROM and CF-3300.
+disk/docs/diskbasic-option-surface.md:25 — BASIC (MSX Technical Handbook / MSX-BASIC reference) — user-facing grammar, not ROM code.
+disk/docs/diskbasic-verb-coverage.md:8 — > **Product spec (2026-07-07):** the standalone behavioural reference distilled from
+disk/docs/diskbasic-verb-coverage.md:36 — classifier over each probe (`grep` for oracle/reference references and for
+disk/docs/diskbasic-verb-coverage.md:38 — (clean-room discipline, [no-reference-rom-disasm](../../README.md)).
+disk/docs/diskbasic-verb-coverage.md:190 — record verbs use **live** CF-3300 differentials; the program loaders (SAVE/LOAD/RUN/BLOAD)
+disk/docs/diskbasic-verb-coverage.md:232 — (the 21 `basic_probe_*` vs Philips VG-8020), as you flagged ("first the disk basic
+disk/docs/expansion-protocol.md:11 — back — consolidated from eleven measured sections of
+disk/docs/expansion-protocol.md:26 — observation** of the genuine **National CF-3300** Disk BASIC (BP on documented
+disk/docs/expansion-protocol.md:39 — Live proof — on the real CF-3300, executing `BLOAD"A:PROG.BIN"`:
+disk/docs/expansion-protocol.md:100 — After boot the real CF-3300 disk ROM has overwritten each hook's 5 bytes with an
+disk/docs/expansion-protocol.md:113 — CF-3300 probe finding exactly.
+disk/docs/expansion-protocol.md:115 — internal detail of the reference ROM — **zerobas does not need or use them**;
+disk/docs/expansion-protocol.md:139 — ### DSKIO ($4010) register convention (TH §5 + observed live on CF-3300)
+disk/docs/expansion-protocol.md:153 — **Observed live (CF-3300):**
+disk/docs/expansion-protocol.md:256 — | (a) **Observation** of a real standard Disk BASIC | `National_CF-3300` (`cf-3300_disk.rom`, 16 KB, present & ungzipped in `~/.openMSX/share/systemroms/`) | **Available** — used for this
+disk/docs/expansion-protocol.md:257 — | (b) **Host-direction test** (foreign disk ROM + zerobas-BASIC) | needs a `*_BASIC_DISK` machine whose slot-3-1 ROM is a *foreign* ROM (e.g. `cf-3300_disk.rom`, or `vg8235_disk.rom`/`nms8250_disk.rom`,
+disk/docs/expansion-protocol.md:261 — **Confirmed:** a foreign standard disk ROM (CF-3300's) can be combined with
+disk/docs/expansion-protocol.md:263 — `--disk-rom cf-3300_disk.rom`), and a real MSX-DOS host already mounts
+disk/docs/expansion-protocol.md:269 — `nms1200_6.rom` now present, that machine is **diskless zerobas plus a real
+disk/docs/expansion-protocol.md:287 — ## 8. How `LOAD` actually works on the reference — the consolidated protocol
+disk/docs/expansion-protocol.md:297 — > from ONE disk ROM. It has since been re-run against a **Philips NMS 1200** on a
+disk/docs/expansion-protocol.md:303 — > 🔴 **HOW TO READ THIS.** Claims are separated into **measured**, **inferred**
+disk/docs/expansion-protocol.md:304 — > and **not measured**, and the measured ones name their instrument and the
+disk/docs/expansion-protocol.md:318 — measured.
+disk/docs/expansion-protocol.md:339 — | `DE` | the **MSX open-mode code**, all four classic values measured (§6.6ab): `$0001` INPUT (`LOAD`, `MERGE`, `BLOAD`, `OPEN…FOR INPUT`) · `$0002` OUTPUT (`OPEN…FOR OUTPUT`,
+disk/docs/expansion-protocol.md:340 — | `HL` | the **file buffer** — one value for every program verb, another for every `OPEN` channel (ten verbs, §6.6ab). 🔴 **The ADDRESSES are
+disk/docs/expansion-protocol.md:349 — two, by family and individually. **What no measured register separates is `LOAD`
+disk/docs/expansion-protocol.md:351 — The reference opens file buffer 0 in a mode, passes a per-family pointer, and
+disk/docs/expansion-protocol.md:355 — 🔑 **Three registers, one nested partition, measured independently:** `HL` splits
+disk/docs/expansion-protocol.md:446 — (§6.6ae) — so this is not a CF-3300 implementation detail that a faithful
+disk/docs/expansion-protocol.md:512 — today, `$FE8A` and `$FE85` are CLAIMED on **both** reference vendors — the
+disk/docs/expansion-protocol.md:513 — National CF-3300 and the Philips NMS 1200 claim an identical 35 cells. So on the
+disk/docs/expansion-protocol.md:521 — verbs happens above the seam — consistent with §8.2's finding that no measured
+disk/docs/expansion-protocol.md:550 — ### 8.8 Inferred, not measured
+disk/docs/expansion-protocol.md:558 — ### 8.9 Not measured
+disk/docs/expansion-protocol.md:561 — classic values are measured (1/2/4/8). `$0080` is not "a write" (three other
+disk/docs/expansion-protocol.md:567 — inside the reference's ROM and was not read. `IY` remains unnamed — its
+disk/docs/expansion-protocol.md:568 — partition matches neither `IX`'s nor `BC`'s and nothing measured explains it.
+disk/docs/expansion-protocol.md:603 — register file / system work areas. The reference disk ROM's code bytes (slot 3-1
+disk/docs/expansion-protocol.md:621 — install time are measured; its contents are not.
+disk/docs/file-channel-protocol.md:115 — A full write+read round trip on the real CF-3300, drive A, 720 KB image
+disk/docs/file-channel-protocol.md:184 — VG-8020, as every prior verb did).
+disk/docs/file-channel-protocol.md:217 — details to pin verb-by-verb against this same CF-3300 oracle as each is built.
+disk/docs/openmsx-probing-toolbox.md:5 — `National_CF-3300_ZEROBASDISK`. The point is to stop rediscovering capabilities
+disk/docs/openmsx-probing-toolbox.md:278 — when `DISOK && PC>=0x4000`; `OmsxRun` sets `DISOK=0` for the STOCK (reference) machine.
+disk/docs/openmsx-probing-toolbox.md:279 — This is a *firewall*, not a convenience: decoding a reference ROM's code bytes is
+disk/docs/oracle-artifacts.md:5 — CF-3300. The validity of every black-box contract we capture depends on those
+disk/docs/oracle-artifacts.md:6 — reference artifacts being authentic. This file pins each one by hash so a future
+disk/docs/oracle-artifacts.md:12 — Oracle machine: **`National_CF-3300`** (openMSX built-in). openMSX validates
+disk/docs/oracle-artifacts.md:24 — The CF-3300 is not the only disk ROM we hold. The local openMSX system-ROM stash
+disk/docs/oracle-artifacts.md:96 — - It boots to `A>` on the genuine CF-3300 BIOS and loads byte-perfect into RAM
+disk/docs/oracle-artifacts.md:137 — - **Boots clean to `A>` on the stock CF-3300** — prints "COMMAND version 1.11"
+disk/docs/oracle-artifacts.md:145 — the historical reference for §8.x captures) stays valid for the kernel phase.
+disk/docs/provider-oracle-scope.md:34 — black-box checks (HPHYD bytes correct after INIT; GETDPB byte-identical to a CF-3300
+disk/docs/provider-oracle-scope.md:71 — (byte-identical to CF-3300) stays the strongest available evidence until Tier 2. That is
+disk/docs/provider-oracle-scope.md:117 — black-box trace already used for the CF-3300 hook study). If a given BIOS reaches its
+disk/docs/provider-oracle-scope.md:119 — hook contract itself is already CF-3300-confirmed.
+disk/docs/provider-oracle-scope.md:133 — DOS1-class. The Tier-2 oracle's authoritative reference is therefore **real MSX-DOS 1**,
+disk/docs/provider-oracle-scope.md:144 — differential (byte-identical to CF-3300), which §2 already deems sufficient.
+disk/docs/provider-oracle-scope.md:150 — them): an open reference for the DOS2 BDOS/DPB contract.
+disk/docs/provider-oracle-scope.md:154 — protocol reference and as a foreign standard disk ROM for host-direction tests.
+disk/docs/provider-oracle-scope.md:169 — `MSXDOS.SYS` + `COMMAND.COM` and boots on the **stock National CF-3300** (its own disk
+disk/docs/provider-oracle-scope.md:179 — reference, and it's the same image already recorded as the BDOS oracle (`test.dsk`; see
+disk/docs/provider-oracle-scope.md:185 — machine `National_CF-3300_ZEROBASDISK` (real CF-3300 BIOS, zerobas-disk in slot 3-1)
+disk/docs/provider-oracle-scope.md:235 — documents the sequence; a black-box BP trace on the stock CF-3300 (where does it read
+disk/docs/provider-oracle-scope.md:237 — never reading the CF-3300 ROM bytes. Everything else (DSKIO/GETDPB/DRIVES) already ships.
+disk/docs/provider-oracle-scope.md:249 — to `MSX BASIC 1.0`), even after the entry registers were made to match the stock CF-3300
+disk/docs/provider-oracle-scope.md:273 — 2. Implement **step 6**: pin, from TH ch.3 + a black-box trace of the stock CF-3300's
+disk/docs/provider-oracle-scope.md:278 — `MSX-DOS version 1.03 … A>` screen-identical to the stock reference.
+disk/docs/provider-oracle-scope.md:290 — black-box trace of the stock CF-3300 at *both* `$C01E` calls. **Clean-room boundary:** the
+disk/docs/provider-oracle-scope.md:292 — NOT read or replicate the CF-3300's resident kernel code (the `$DDxx` bytes its page-0
+disk/docs/provider-oracle-scope.md:293 — vectors point at are reference disk-ROM code — off-limits). The trace is used only to
+disk/docs/provider-oracle-scope.md:390 — Black-box experiment on the stock CF-3300 (2026-06-22): BP at `$C01E` armed after the 2nd
+disk/docs/provider-oracle-scope.md:456 — CF-3300 but **not portable**. Regression check: Tier-1 + a *data* disk still fell through to
+disk/docs/provider-oracle-scope.md:496 — "the boot avoids `$4010`." The reference shows the opposite: the boot **does** use `$4010` — our
+disk/docs/provider-oracle-scope.md:522 — **The a3 trap on `National_CF-3300_ZEROBASDISK` (real DOS disk, /tmp copy) REFUTES the whole
+disk/docs/provider-oracle-scope.md:545 — CF-3300 kernel's own layout stays opaque). The §8.4 "design 1" assumption (boot drives the disk
+disk/docs/provider-oracle-scope.md:556 — **Method.** Boot the stock `National_CF-3300` (real disk ROM) and our `National_CF-3300_ZEROBASDISK`
+disk/docs/provider-oracle-scope.md:559 — `A>`). Both machines run the **same real CF-3300 main BIOS**, so every diff isolates what the
+disk/docs/provider-oracle-scope.md:564 — | work-area cell | stock CF-3300 | Tier-1 (zerobas-disk) | who sets it |
+disk/docs/provider-oracle-scope.md:601 — GETDPB is byte-identical to the CF-3300 differential (§2). What DOS-boot would add — a real DOS
+disk/docs/provider-oracle-scope.md:616 — PHYDIO → our DSKIO, organic) PASSES and GETDPB is byte-identical to the CF-3300 differential (§2),
+disk/docs/provider-oracle-scope.md:821 — followed by a DPB **byte-identical to our validated CF-3300 GETDPB output** (§DPB). So at the `$4030`
+disk/docs/provider-oracle-scope.md:852 — 1. **Input-domain mapping (Phase B).** Inject a CALSLT stub that drives `$4030` on the stock CF-3300
+disk/docs/provider-oracle-scope.md:892 — MSXDOS.SYS expects. On the stock CF-3300 the disk ROM's INIT populates `$DD0E+` before the boot reads
+disk/docs/provider-oracle-scope.md:897 — pointer. On the stock CF-3300, with a read-watch over `$DD0E+` after `$4030` returns, log *which
+disk/docs/provider-oracle-scope.md:907 — Characterising what MSXDOS.SYS does with the `$4030` pointer on the stock CF-3300 (black-box: trap the
+disk/docs/provider-oracle-scope.md:948 — **Two oracle findings kill the §8.15 theory.** On the genuine CF-3300, after `$4030` returns its base
+disk/docs/provider-oracle-scope.md:975 — DOS, so nothing reads RAMAD there). On the real-CF-3300 Tier-1 host RAMAD = `$FF` → we fill it. Verified:
+disk/docs/provider-oracle-scope.md:982 — further: it paged RAM, relocated itself, and stood up its BDOS vector. A clear, measured advance.
+disk/docs/provider-oracle-scope.md:1049 — memory mapper they'd page a segment, but the CF-3300 is plain 64K (one segment), so they just `RET`.
+disk/docs/provider-oracle-scope.md:1051 — **Built (`disk.asm`, under the same `$FF`/real-CF-3300 gate as `set_ramad`).** `build_wa_table` lays
+disk/docs/provider-oracle-scope.md:1130 — ## 8.21 The reservation is a DISK function (VG-8020 control) + MSXDOS dispatches through the `$F348` DRVTBL
+disk/docs/provider-oracle-scope.md: 56 uncited claims in total, first 40 listed
+disk/docs/spec-diskbasic-hook-rearchitecture.md:15 — a measured 36 B of movable code. That figure was measured under a constraint that
+disk/docs/spec-diskbasic-hook-rearchitecture.md:26 — > call sites and its ABI was measured in phase 1 (D-XSLOTABI). Phase 3's blocker
+disk/docs/spec-diskbasic-hook-rearchitecture.md:33 — arguments** — which is what the reference does, measured, on every argument.
+disk/docs/spec-diskbasic-hook-rearchitecture.md:35 — ## 1. What the reference actually does (measured, not assumed)
+disk/docs/spec-diskbasic-hook-rearchitecture.md:37 — D-CFARCH and D-CFEVAL, black-box on the National CF-3300. **No instruction of the
+disk/docs/spec-diskbasic-hook-rearchitecture.md:38 — reference was read or recorded**; the line is the one
+disk/docs/spec-diskbasic-hook-rearchitecture.md:41 — addresses are the reference's internal detail, noted and never called.
+disk/docs/spec-diskbasic-hook-rearchitecture.md:64 — Which BIOS entry the reference's call-back uses; which routine it enters in slot
+disk/docs/spec-diskbasic-hook-rearchitecture.md:78 — **Page 0 is never swapped out.** Measured on the reference: the stub writes `FC`
+disk/docs/spec-diskbasic-hook-rearchitecture.md:85 — staged in RAM beforehand — which is exactly what the reference was observed doing
+disk/docs/spec-diskbasic-hook-rearchitecture.md:93 — make an inter-slot call, which the reference does on every argument. So for this
+disk/docs/spec-diskbasic-hook-rearchitecture.md:95 — unmeasured one. §4's phase 0b measures it.
+disk/docs/spec-diskbasic-hook-rearchitecture.md:123 — **Measured, not argued** — a page-1 stub with no main-side caller was planted,
+disk/docs/spec-diskbasic-hook-rearchitecture.md:247 — being a flat ~3× slower than the reference is its own filed issue** (measured
+disk/docs/spec-diskbasic-hook-rearchitecture.md:249 — **the reference pays a call-back per argument too**, and pays it happily.
+disk/docs/spec-diskbasic-hook-rearchitecture.md:252 — reference does — or does it cost dramatically more?** Only the second kills it,
+disk/docs/spec-diskbasic-hook-rearchitecture.md:267 — the hook entry is itself an inter-slot call the reference pays too on every disk
+disk/docs/spec-diskbasic-hook-rearchitecture.md:275 — ### Phase 1 — the interface. ✅ ABI MEASURED 2026-09-15 (D-XSLOTABI)
+disk/docs/spec-diskbasic-hook-rearchitecture.md:287 — | leg | measured |
+disk/docs/spec-diskbasic-hook-rearchitecture.md:300 — `hk_present` instead of a real disk-side body **because of it**. DE was measured
+disk/docs/spec-diskbasic-hook-rearchitecture.md:426 — ⚠️ **`CLOSE` AND `MAXFILES` ARE NOT MEASURED, AND THAT IS NOT "NO HOOK".** Four
+disk/docs/spec-diskbasic-hook-rearchitecture.md:450 — #### AND THE COUPLING IS A DIFFERENT SHAPE TOO, MEASURED
+disk/docs/spec-diskbasic-hook-rearchitecture.md:505 — * That the reference's handler uses any particular BIOS entry (§1.1).
+disk/docs/spec-diskbasic-hook-rearchitecture.md:506 — * That our call-back must copy the reference's register or carry convention — ours
+disk/docs/spec-diskbasic-hook-rearchitecture.md:507 — is ours to define, and the reference's is not observable.
+disk/docs/spec-diskbasic-option-closure.md:187 — **Verification.** `FILES"*.BAS"` lists only `.BAS` entries (differential vs CF-3300);
+disk/docs/spec-diskbasic-option-closure.md:245 — - All new option behaviour is **black-box** vs the CF-3300 oracle and/or the read-only
+disk/docs/spec-diskbasic-option-closure.md:247 — read ([no-reference-rom-disasm](../../README.md)).
+disk/docs/spec-diskbasic-relocation-impl.md:42 — | → `basic/fat.asm` FAT engine | **28** (measured) | Engine is self-contained, but **pinned** to `basic.rom` for loader interop |
+disk/docs/spec-diskbasic-relocation-impl.md:43 — | → **interpreter core** (`eval`, `str_eval`, `var_*`, `skip_spaces`, `is_letter`, `upcase`, `exec_stmt`, `stmt_error`, `load_error`, `parse_disk_fcb`) + the **CAS: tape path** | **163** (measured) | **No** —
+disk/docs/spec-diskbasic-relocation-impl.md:79 — ### 2.2 `disk.rom` — 42 % full, 8440 B internal ≥64 B gaps (measured by scanning `$00` runs)
+disk/docs/spec-diskbasic-relocation-impl.md:138 — The input listed four options. Verdicts with measured relief:
+disk/docs/spec-diskbasic-relocation-impl.md:142 — byte engine, `write_sector` — measured intersection). `LOAD"A:"` reads program bytes through
+disk/docs/spec-diskbasic-relocation-seam.md:6 — # Spec — disk-BASIC relocation: THE SEAM, MEASURED
+disk/docs/spec-diskbasic-relocation-seam.md:12 — and D-CFEVAL then measured that the reference's disk-ROM handlers CALL BACK into
+disk/docs/spec-diskbasic-relocation-seam.md:87 — ~15 calls, `field.asm` → ~13."* Measured:
+disk/docs/spec-diskbasic-relocation-seam.md:184 — ## 5. The options, priced at the granularity that IS measured
+disk/docs/spec-diskbasic-relocation-seam.md:199 — with the foreign CF-3300 disk ROM in slot 3-1, and no standing gate asserts it.
+disk/docs/spec-diskbasic-relocation.md:21 — sparsely around fixed MSX-DOS-kernel pins. Usable gaps (measured on the current build):
+disk/docs/spec-diskbasic-relocation.md:28 — > is obvious: we do as the reference does."* **The rejected alternative below —
+disk/docs/spec-diskbasic-relocation.md:31 — > `disk.rom`, where the reference keeps them. §"When to escalate" required a
+disk/docs/spec-diskbasic-relocation.md:83 — So the spec's first job is to **find the real seam.** Options to evaluate (with measured
+disk/docs/spec-diskbasic-relocation.md:86 — 1. ~~**Split `fat.asm`**~~ **STRUCK 2026-09-15 AS A LEVER** — measured, not argued:
+disk/docs/spec-diskbasic-relocation.md:93 — were estimates; the measured figures are **`files`→`fat` 3 edges and
+disk/docs/spec-diskbasic-relocation.md:105 — picture: D-CFEVAL measured that the reference's disk-ROM handler **CALLS BACK into
+disk/docs/spec-diskbasic-relocation.md:192 — Write the full spec (the seam, the dispatch design, the exact verb partition + measured
+disk/docs/spec-diskbasic-verbs.md:117 — A full write→read round-trip on the CF-3300 (720 KB image, `media $F9`), oracle-
+disk/docs/spec-diskbasic-verbs.md:169 — disk-artifact-round-trip verified against the CF-3300 and host-unit-tested
+disk/docs/spec-diskbasic-verbs.md:198 — `pchar`). Verified by `disk_probe_load_ascii` + `disk_probe_save_ascii` (CF-3300
+disk/docs/spec-diskbasic-verbs.md:223 — - **Two legitimate oracle styles**, both gated: **live** CF-3300 differentials
+disk/docs/spec-diskrom-kernel.md:12 — **omits the `$4022+` kernel region**; this spec is the clean-provenance reference
+disk/docs/spec-diskrom-kernel.md:32 — > `$FF`-uninitialised / real-CF-3300 guard; on the C-BIOS hosts (which never boot
+disk/docs/spec-diskrom-kernel.md:317 — - **Entry/exit contract (oracle-measured).** Entry (stock): `AF=$0044 BC=$FFFA
+disk/docs/spec-diskrom-kernel.md:475 — paths, by **disk-artifact round-trip** against the CF-3300 (the RAM-only gate is
+disk/docs/spec-diskrom-kernel.md:557 — zerobas reimplements the phases that its target actually needs (the CF-3300 is a
+disk/docs/spec-diskrom-kernel.md:580 — zerobas-disk's prime target is **C-BIOS**; the CF-3300 is only the behavioural
+disk/docs/spec-diskrom-kernel.md:609 — On the CF-3300 uninitialised page-3 RAM reads `$FF`, so the gate opens and the build
+disk/docs/spec-diskrom-kernel.md:626 — C-BIOS target and asserts byte-identity with the CF-3300 (it is what caught the
+disk/docs/spec-diskrom-kernel.md:627 — LOGIN bug — the CF-3300-only `bdos-acceptance` differential could not).
+disk/docs/spec-diskrom-kernel.md:635 — separate class, and each corner's **expected behaviour is whatever the CF-3300 does**
+disk/docs/tier2-STATE.md:190 — layer (`bdos-acceptance` is a DIFFERENTIAL, CF-3300-oracle-only; that's why the C-BIOS-only `$F340`
+disk/docs/tier2-STATE.md:191 — bug survived). The gate re-captures the BDOSX anchors on the **C-BIOS target** vs CF-3300 and
+disk/docs/tier2-STATE.md:200 — CF-3300-only DRVTBL plumbing) MUST be seeded ABOVE the `set_ramad` `$FF` gate — the two-interface
+disk/docs/tier2-a2-spec.md:9 — architecture audit). No asm until greenlit.** Derived from spec + CF-3300 oracle
+disk/docs/tier2-a2-spec.md:26 — ## 2. Contract (from the CF-3300 oracle — A-1/O-2, `pctrace --arm 0xDDAE --stock`)
+disk/docs/tier2-a2-spec.md:31 — slot, whose body on the CF-3300 is at `$0C3C`;
+disk/docs/tier2-a2-spec.md:37 — documented interrupt processing runs.* Every compliant main ROM (CF-3300, **C-BIOS**,
+disk/docs/tier2-a2b-spec.md:59 — nesting measured in the first-interrupt trace was ~10 words; 32 B is generous).
+disk/docs/tier2-a5-spec.md:76 — execs, plain does not); FILES byte-identical to CF-3300.
+disk/docs/tier2-alloc-order-findings.md:1 — # Stock CF-3300 allocation-order characterisation (M30 open item D)
+disk/docs/tier2-alloc-order-findings.md:14 — cluster (336), but the real **National CF-3300** oracle picks a *different* one (339).
+disk/docs/tier2-architecture-audit.md:10 — the already-captured CF-3300 oracle traces (`provider-oracle-scope.md` §8.40–8.68);
+disk/docs/tier2-architecture-audit.md:12 — deliverable. Triggered by the clarification that **CF-3300 is the behavioural ORACLE,
+disk/docs/tier2-architecture-audit.md:14 — observation that recent debugging had begun over-fitting our ROM to the CF-3300's
+disk/docs/tier2-architecture-audit.md:19 — We have been validating Tier-2 only inside `National_CF-3300_ZEROBASDISK` = the
+disk/docs/tier2-architecture-audit.md:20 — **CF-3300 proprietary main BIOS** (`cf-3300_basic-bios1.rom`) + our `build/disk.rom`.
+disk/docs/tier2-architecture-audit.md:23 — stock" debugging — which is matching the **CF-3300 BIOS**, the wrong success criterion.
+disk/docs/tier2-architecture-audit.md:50 — `$FCC5`, hooks `$FD9A`/`$FD9F`). On the CF-3300 these are CF-3300 BIOS code; on C-BIOS
+disk/docs/tier2-architecture-audit.md:58 — > CF-3300 too (the boot doesn't reach `A>` there either) — they are not "CF-3300
+disk/docs/tier2-architecture-audit.md:63 — Interface B *is* the MSX1 BIOS standard. The CF-3300 main ROM, C-BIOS, and every
+disk/docs/tier2-architecture-audit.md:66 — 1. The CF-3300 oracle's Interface-B behaviour (e.g. its `$DDAE`→KEYINT chaining, O-2)
+disk/docs/tier2-architecture-audit.md:68 — ports. (Same "contracts, not bytes" rule: derive the contract, never the CF-3300
+disk/docs/tier2-architecture-audit.md:70 — 2. Interface-B fixes validated on the CF-3300 standard environment **port to C-BIOS by
+disk/docs/tier2-architecture-audit.md:73 — 3. The over-fitting risk therefore narrows to matching CF-3300 *specifics* rather than
+disk/docs/tier2-architecture-audit.md:109 — | `rdslt_h/wrslt_h/calslt_h/enaslt_h` (lay_page0_env handlers) | **REWORK or REMOVE** | "Operate on currently-mapped memory, no real inter-slot switch" (§8.4) — a CF-3300-environment shortcut. CONOUT already had
+disk/docs/tier2-architecture-audit.md:111 — | Validating only on the CF-3300 BIOS | **CHANGE** | Move the success criterion to C-BIOS; keep CF-3300 stock as the Interface-A/behavioural oracle. |
+disk/docs/tier2-architecture-audit.md:138 — genuine C-BIOS gaps vs. our bugs), not a gate that blocks development on CF-3300.
+disk/docs/tier2-autoexec-bat-harness-spec.md:36 — CF-3300 oracle and ours. Control: the same disk **without** `AUTOEXEC.BAT`, same zero-keys
+disk/docs/tier2-bdos-coverage.md:79 — | `$21` `$22` | RDRND, WRRND | ✅ (fixed 2026-07-04, F1) | disk-artifact round-trip: WRRND r0=1 writes BDOSX.BIN record 1 byte-identical to the CF-3300 |
+disk/docs/tier2-bdos-coverage.md:90 — CF-3300 by disk-artifact round-trip** (within-EOF / past-EOF extend / 24-bit RR), with an
+disk/docs/tier2-bdos-scope.md:36 — ## 2. Measured scope of the FOPEN path (not-found case)
+disk/docs/tier2-bdos-spec.md:59 — Measured (probe `bdosseq`) BDOS calls during COMMAND.COM startup, in order: `$09 $0F $0E $02 $06
+disk/docs/tier2-cbios-bdos-login-f347.md:12 — stock/kernel code bytes; [[no-reference-rom-disasm]]). The fix lands in `disk/init.asm`.
+disk/docs/tier2-cbios-bdos-login-f347.md:20 — | CF-3300 (= stock, bdos-acceptance-proven) | A=`03`, HL=`0003` | drives A:+B: (single-drive → 2 logical) |
+disk/docs/tier2-cbios-bdos-login-f347.md:35 — | cell | addr | CF-3300 | C-BIOS |
+disk/docs/tier2-cbios-bdos-login-f347.md:65 — its own RAM paging and does not depend on our CF-3300 `$F348` DRVTBL / resident-routine
+disk/docs/tier2-cbios-bdos-login-f347.md:74 — ANY host that boots DOS**, not CF-3300-only plumbing — so, exactly like the `$F340` clear,
+disk/docs/tier2-cbios-bdos-login-f347.md:77 — genuinely the CF-3300 provisioning path; C-BIOS neither needs nor runs them). Minimal
+disk/docs/tier2-cbios-bdos-login-f347.md:80 — - CF-3300 unchanged: the gate passes there (RAMAD0=`$FF` at init), so DRVCNT/CURDRV get the
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:27 — real BIOS's `$FF`) sat in the DOS-boot path, structurally unreachable by the CF-3300 gate.
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:34 — evidence proven 0-byte-identical to stock on the CF-3300), once on the CF-3300 host and
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:38 — what the CF-3300 gate proved against stock also holds on the shipped C-BIOS target.
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:69 — | CF-3300 (= stock, bdos-acceptance-proven) | `18 03 00 18 00 80 00 03` | **`0003`** (drives A+B) | `03` |
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:75 — CF-3300 with no allowlist, `0x0003` is the **stock-correct** value (single-drive → 2 logical
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:80 — CF-3300 BIOS but not under C-BIOS. NOT yet root-caused (login vector is built by the DOS
+disk/docs/tier2-cbios-bdos-selfcheck-spec.md:106 — BDOSX6 0x0207 / 0x0270 · BDOSX7 0x01b8 — all byte-identical CF-3300 vs C-BIOS.
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:22 — on the **CF-3300 oracle** (`National_CF-3300_ZEROBASDISK`, same COMMAND.COM) it does.
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:28 — | CF-3300 | present | `MSX-DOS 1.03` / `COMMAND 1.08` banners, then `A>LSTOUTX` | **cold** — runs it |
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:29 — | CF-3300 | absent | banners, then `Current date is Sun 84-01-01` / `Enter new date:` | **cold** — date prompt |
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:39 — - **BDOS `$0005` call sequence diverges from the first call.** CF-3300:
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:47 — on CF-3300, `C9` on C-BIOS.
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:53 — (read-watchpoint). `($F340)` = `00` on CF-3300, `C9` on C-BIOS at that instant.
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:65 — `$F340` = `00` (CF-3300) vs `C9` (C-BIOS) because of **who writes it**:
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:67 — | | CF-3300 | C-BIOS |
+disk/docs/tier2-cbios-dosboot-autoexec-f340.md:74 — added for the CF-3300 DOS boot (§8.33). But the clear sits **after a gate**:
+disk/docs/tier2-conin-spec.md:118 — ### Reference shape (Option A inner CHGET bridge, parallel of CONOUT M8/M10)
+disk/docs/tier2-conin-spec.md:191 — - BIOS-agnostic: CHGET via `pg0_mainrom_in`'s `EXPTBL[0]` switch (CF-3300, C-BIOS, any).
+disk/docs/tier2-f338-default-spec.md:54 — exactly as the host left it (`$C9` on C-BIOS, `$FF` on CF-3300). FILES unaffected.
+disk/docs/tier2-f338-default-spec.md:106 — 3. **BIOS-agnostic:** run validation 1 on BOTH C-BIOS and CF-3300 hosts (§7b two-host rule).
+disk/docs/tier2-gdate-spec.md:55 — This is the **MSX-DOS 1 clock-less default date**. CF-3300 and C-BIOS are clock-less MSX1, so the
+disk/docs/tier2-gdate-spec.md:96 — no host `$F1xx` layout concern — but still run acceptance on **both** C-BIOS_MSX1 and CF-3300.
+disk/docs/tier2-kernel-plan.md:81 — ## Measured scope (the scan, §8.48 — do this before the entry-by-entry grind)
+disk/docs/tier2-kernel-plan.md:96 — | **code we must build** | **5,600 B** | | between §8.41's ~10.4 KB worst case and §8.48's ~2.9 KB optimism — now measured |
+disk/docs/tier2-kernel-plan.md:172 — Denominator = the §8.52 measured footprint of code **we must build** for the
+disk/docs/tier2-lstout-characterisation.md:49 — reaches only call n=1 on stock, then hangs. This is **authentic CF-3300
+disk/docs/tier2-lstout-characterisation.md:130 — - **BIOS-agnostic payoff:** on real CF-3300 hardware this drives the printer
+disk/docs/tier2-m15-spec.md:140 — BIOS-agnostic + net-zero; validate FILES on C-BIOS + CF-3300 unchanged**.
+disk/docs/tier2-m18-spec.md:85 — object). If it doesn't fit, the `xor a` can be shared with a nearby zero if measured.
+disk/docs/tier2-m20-spec.md:251 — (`fat_total_clusters` already returns 715 on this image per disk/fat.asm `gdpb_popdone`'s CF-3300
+disk/docs/tier2-m20-spec.md:401 — to the CF-3300 reference, BASIC print probes pass, tape probe OK; `disk.rom` ==
+disk/docs/tier2-m21-spec.md:322 — `fdc_di_save..getdpb` (`$445B-$44F3`, **153 bytes** measured off `disk.omsx.sym`:
+disk/docs/tier2-m21-spec.md:365 — CF-3300 (this relocation touches `dskio_rd`'s neighborhood and ALL of `getdpb`, both
+disk/docs/tier2-m21-spec.md:454 — (disk/kernel.asm@132c797:470-480, "measured at the $0100 entry") rather than at `$C51D`/`$D88A` —
+disk/docs/tier2-m21-spec.md:475 — 19/19, DSKIO/BLOAD/FILES byte-identical to CF-3300, `disk.rom` == 16384 B, and
+disk/docs/tier2-m22-cpmver-spec.md:374 — DSKRST DTA reset, CONST/CONIN/DIRIN/INNOE/DIRIO): published MSX-DOS function reference
+disk/docs/tier2-m22b-slice2-reloc-spec.md:174 — **Verified (National_CF-3300_ZEROBASDISK oracle):** boot+DIR BDOS parity 260/260
+disk/docs/tier2-m24-fclose-multicluster-spec.md:387 — ### 2.4 "A `$456F`-class call would have crashed Phase-1/boot too, so `$456F` can't be it" — REFUTED (luck, twice measured)
+disk/docs/tier2-m26-spec.md:433 — CF-3300 reference (sectors 0 and 14), BASIC probe green, tape probe
+disk/docs/tier2-m29-wrblk-position-cursor-spec.md:17 — ## 1. Characterisation (measured, not assumed)
+disk/docs/tier2-m29-wrblk-position-cursor-spec.md:26 — | id | cost | measured | disposition |
+disk/docs/tier2-m29-wrblk-position-cursor-spec.md:37 — ### 1.1 Actual before/after (M28 ROM vs M29 ROM, measured)
+disk/docs/tier2-m30-alloc-hint-spec.md:11 — to the CF-3300 oracle — see §4). No stock code read.
+disk/docs/tier2-m30-alloc-hint-spec.md:137 — **NB — this is byte-identity to *today's zerobas*, NOT to the CF-3300 in every
+disk/docs/tier2-m30-alloc-hint-spec.md:139 — reuses the freed low clusters. The CF-3300's allocator is NOT lowest-free-first — it
+disk/docs/tier2-m32-setrnd-char.md:6 — # M32 characterisation — BDOS `$24` SETRND (National CF-3300, MSX-DOS-1)
+disk/docs/tier2-m32-setrnd-char.md:33 — CF-3300) via the real BDOS at `$0005`, then self-loops at `done`:
+disk/docs/tier2-m32-setrnd-char.md:84 — **Stock `$24` SETRND (CF-3300 MSX-DOS-1) is a broken/stub function.** It does **not** perform
+disk/docs/tier2-m32-setrnd-char.md:113 — to the CF-3300 oracle; contributes to greening BDOSX. Matches the project's "byte-identical to
+disk/docs/tier2-m32-setrnd-char.md:124 — Our own exerciser; calls only the published BDOS `$0F/$1A/$14/$24` contract entries. The CF-3300
+disk/docs/tier2-m34-wrseq-diskfull-spec.md:10 — diverges from the National CF-3300 in two coupled ways. This spec makes ours
+disk/docs/tier2-m5.4-spec.md:24 — `$0100`**, measured by a new progress probe. The trampoline table + sub-entries are
+disk/docs/tier2-m5.6-spec.md:24 — ## 2. Contract to satisfy (§8.58, measured on stock `National_CF-3300`)
+disk/docs/tier2-m5.6-spec.md:38 — Machine grounding (`National_CF-3300_ZEROBASDISK.xml`): slot 3 is expanded,
+disk/docs/tier2-m6-spec.md:24 — byte-identical to the CF-3300 (§8.13).
+disk/docs/tier2-m6-spec.md:26 — ## 2. Build target (measured, `memsnap` diff at `$D7CE`, §8.64)
+disk/docs/tier2-m8-spec.md:26 — `EXPTBL = 00 00 00 80` → on the CF-3300 the **main BIOS ROM (CHPUT `$00A2`) is in slot
+disk/docs/tier2-m8-spec.md:35 — secondary protocol (`conout_set_sub`). On the CF-3300 only the unexpanded primary path
+disk/docs/tier2-oi3-spec.md:60 — | **(a) INITXT `$006C`** (main-BIOS, via `pg0_mainrom_in`) | **REJECTED.** INITXT switches to **SCREEN 0** (40×24 text) — a MODE CHANGE. Both machines are SCREEN 1
+disk/docs/tier2-phase1-spec.md:119 — CF-3300, post-change empty). Root: `wa_clear` runs for ALL boots and wipes a `$F1C9-$F37F` cell our
+disk/docs/tier2-phase1-spec.md:124 — FILES runs on **`C-BIOS_MSX1_EU_BASIC_DISK`** (our prime target), not the CF-3300 oracle. Snapshot
+disk/docs/tier2-phase1-spec.md:146 — CF-3300, C-BIOS, any standards-compliant MSX1) — so the construction must be **DOS-only AND
+disk/docs/tier2-phase1-spec.md:149 — while the **CF-3300 BIOS has ZERO `C9` stubs** there (mostly `$FF`). The DOS-only design is what
+disk/docs/tier2-phase1-spec.md:151 — on any host). **Acceptance must therefore validate the construction on BOTH C-BIOS and CF-3300
+disk/docs/tier2-remediation-spec.md:41 — `National_CF-3300.xml` machine config declares slot 3-1 as a `WD2793` with
+disk/docs/tier2-remediation-spec.md:42 — `<connectionstyle>National</connectionstyle>` (the CF-3300's specific FDC register decode);
+disk/docs/tier2-review-archive.md:544 — to CF-3300, BASIC/tape probes pass; `disk.rom` == 16384 B. `DIR` now matches stock 100%
+disk/docs/tier2-review-archive.md:952 — 7→61 (≡ the poke), taking stock's STROUT path; unit 18/18; FILES byte-identical to CF-3300 on
+disk/docs/tier2-review-archive.md:957 — write + host-value save/restore) and the DOS interface is BIOS-agnostic, so CF-3300-BIOS DOS-advance
+disk/docs/tier2-review-archive.md:1278 — (c) follow whatever the real MSX-DOS / stock CF-3300 handoff does at this exact
+disk/docs/tier2-review-archive.md:1394 — Resolved O-1/O-2/O-3 from spec + CF-3300 oracle (§8.70); wrote `disk/docs/tier2-a2-spec.md`; **landed NO rework
+disk/docs/tier2-review-archive.md:1409 — **[ARCH / §8.69] TARGET REFRAME + ARCHITECTURE AUDIT (user-directed, in-loop) — CF-3300 = oracle, C-BIOS =
+disk/docs/tier2-review-archive.md:1410 — prime target.** User clarified: we validate inside the CF-3300 *proprietary main BIOS*, but that is the oracle's
+disk/docs/tier2-review-archive.md:1412 — debugging had begun over-fitting our ROM to the CF-3300 BIOS's instruction-level behaviour (wrong success
+disk/docs/tier2-review-archive.md:1418 — "work" on CF-3300 by that BIOS's tolerance: `int_h` is ack-only (doesn't chain to KEYINT — likely the M9
+disk/docs/tier2-review-archive.md:1426 — slot 0.** First cut switched page 0 with `and $FC` (= "main ROM is primary slot 0, unexpanded") — a CF-3300-
+disk/docs/tier2-review-archive.md:1429 — protocol (`conout_set_sub`). User chose "Full ENASLT." Re-validated on CF-3300: unit 18/18, pctrace 207 distinct
+disk/docs/tier2-review-archive.md:1431 — expanded-main-ROM sub-path (`conout_set_sub`) is NOT exercisable on the CF-3300 (EXPTBL[0]=$00, unexpanded), so
+disk/docs/tier2-review-archive.md:1438 — unexpanded per measured `EXPTBL`, so a plain `$A8` page-0 switch). `$5454` → `jp conout_body`, NET-ZERO (the +2
+disk/docs/tier2-review-archive.md:1520 — DSKIO/FILES==CF-3300, BLOAD ok.
+disk/docs/tier2-review-archive.md:1539 — for the STOCK machine. Suppresses the whole reference machine + main-BIOS (`$0000-$3FFF`) + COMMAND.COM
+disk/docs/tier2-review-archive.md:1625 — stock CF-3300 disk-ROM CODE bytes** (`capture --mem` on `$50xx`/`$544E`/`$5454`/`$5100`) — that is
+disk/docs/tier2-review-archive.md:1764 — NOT the broad work-area sub-track — feared bigger, measured smaller.** §8.61 once judged this hook
+disk/docs/tier2-review-queue.md:25 — BDOSX-family exercisers authored (bdosx5/6/7), characterised vs the CF-3300:
+disk/docs/tier2-review-queue.md:98 — interpreter time and ~0.7 of the VG-8020's — that, and only that, is the 1.5.
+disk/docs/tier2-review-queue.md:103 — between-fires period equals that handler's own measured cost — no fire lost
+disk/docs/tier2-review-queue.md:107 — band was widened: the denominator is now *measured in the same boot* instead of
+disk/docs/tier2-review-queue.md:122 — the phase gate opened at boot (the VG-8020's boot RAM-clear writes the marker
+disk/docs/tier2-review-queue.md:150 — is no longer inherited from `1addfbc`, it was measured here.
+disk/docs/tier2-review-queue.md:182 — period measured *directly* — the handler stamps JIFFY at fire #1 and fire #101,
+disk/docs/tier2-review-queue.md:185 — byte-for-byte the same. The reference is **1.000**. TIME's only effect was a
+disk/docs/tier2-review-queue.md:196 — reference's 1.0 — i.e. zerobas fires on **two frames in three** — is what the
+disk/docs/tier2-review-queue.md:209 — `FOR … NEXT` raises "out of memory" on zerobas.** Measured on the repack build:
+disk/docs/tier2-review-queue.md:213 — (`A=1:A=2:PRINT A`) work. The VG-8020 accepts all of them.
+disk/docs/tier2-review-queue.md:224 — number.** The gate now pads with statements instead (`A=1:` ×2k, cost measured:
+disk/docs/tier2-review-queue.md:225 — ~5 per jiffy on zerobas, ~11 on the VG-8020) and is green 105/105 both sides.
+disk/docs/tier2-review-queue.md:243 — a *side effect* of a `FOR`/`NEXT` fix, and whether the reference does that is
+disk/docs/tier2-review-queue.md:244 — UNMEASURED — so the conservative reading (preserve today's behaviour) is gated in
+disk/docs/tier2-review-queue.md:276 — Measured directly instead of swept, by slot-qualified breakpoints on the BIOS
+disk/docs/tier2-review-queue.md:305 — line; `relink` is *not* called per line — measured 0 hits):
+disk/docs/tier2-review-queue.md:312 — So the **lean build fails too** — measured, not extrapolated: a 90-line ASCII
+disk/docs/tier2-review-queue.md:393 — **continues** to line 20 (reference halts with `Syntax error in 10`); control
+disk/docs/tier2-review-queue.md:403 — **[JUDGMENT CALL — mathpack slice 2e, 2026-07-14] `RND` SHIPPED reference-IDENTICAL; a
+disk/docs/tier2-review-queue.md:406 — bit-for-bit reference-identity as its native target (exact decimal LCG mod 1e14, A/C/S0
+disk/docs/tier2-review-queue.md:408 — **malformed** `RND` call the reference rejects with `Syntax error` (extra arg `RND(1.5,2)`,
+disk/docs/tier2-review-queue.md:409 — or bare `RND` with no parens — reference aborts the line, seed untouched) is silently run by
+disk/docs/tier2-review-queue.md:414 — `0` vs reference `Syntax error`), not a 2e regression; RND only escalates its *visibility*
+disk/docs/tier2-review-queue.md:429 — ATN-shape bar).** Characterization (spec §13.1) revealed the reference's integer `^`
+disk/docs/tier2-review-queue.md:435 — surface (a user typing `10^62` gets Overflow like the reference, though the value is
+disk/docs/tier2-review-queue.md:440 — the reference's low-biased one by ≤1 ulp, and the frac path inherits our own EXP/LOG).
+disk/docs/tier2-review-queue.md:441 — Also: our `10^-70.5`=0 where the reference throws its own EXP(-162) disposition-bug
+disk/docs/tier2-review-queue.md:442 — Overflow (the §12.9 reference bug, inherited by its `^`) — kept OURS-correct, captured
+disk/docs/tier2-review-queue.md:449 — sim showed that claim was optimistic *in per-input form*: the reference EXP/LOG are
+disk/docs/tier2-review-queue.md:453 — ∂r/∂s=2 wall) — so on an unlucky overlap the reference can win per-input. Applied the
+disk/docs/tier2-review-queue.md:455 — gate = truth-bound (EXP ≤ 2, LOG ≤ 4) + exact-count floor, reference captured
+disk/docs/tier2-review-queue.md:456 — informationally. Aggregate superiority is overwhelming (reference EXP worst −45 ulp
+disk/docs/tier2-review-queue.md:457 — @x=88 — measured this slice; ours exact there). Full rationale spec §12.1. Flag if the
+disk/docs/tier2-review-queue.md:684 — placement corrupts position state the sequential path relies on and breaks stock's RDSEQ; measured
+disk/docs/tier2-tierC-spec.md:15 — ## The governing principle — every corner is anchored to the CF-3300
+disk/docs/tier2-tierC-spec.md:22 — > **The expected corner-case behaviour is whatever the National CF-3300 does. We observe it,
+disk/docs/tier2-tierC-spec.md:34 — to the oracle *by construction* — the capture runs `..._ZEROBASDISK` vs `National_CF-3300`
+disk/docs/tier2-tierC-spec.md:35 — side-by-side and only passes on zero divergence, so CF-3300-compatibility is not something we
+disk/docs/tier2-tierC-spec.md:41 — every build; the oracle anchor proves that behaviour is the CF-3300's, not merely ours.
+disk/docs/tier2-workarea-map.md:97 — CF-3300-byte-identical), device-name table (`PRN LST NUL AUX CON`, static), the hook/segment-
+disk/docs/tier2-writepath-remediation-spec.md:30 — BDOSX.BIN **record 0** (image offset cluster-336+0); the CF-3300 wrote it to **record 1**.
+disk/docs/tier2-writepath-remediation-spec.md:86 — - **Not a dir code.** Verified on the CF-3300 oracle over real MSX-DOS 1.03: stock returns
+disk/docs/tier2-writepath-remediation-spec.md:115 — BDOSX.BIN record 1 byte-identical to the CF-3300 (was record 0).
+disk/driver.asm:47 — ld a, d ; track >= 80: a READ answers 2 (NOT READY) at once, as the CF-3300
+disk/driver.asm:50 — ; a WRITE there goes on to the FDC (error 8), as the CF-3300
+disk/driver.asm:241 — ; moves it, as on the CF-3300) + the boot's offset, DISK_HIMEM's or, with one logical drive
+disk/driver.asm:516 — ; DSKCHG's count on either reference; getdpb's boot-sector read stamps it via fdc_prep).
+disk/driver.asm:575 — ; from BASIC, as on the CF-3300. IX is clobbered. The body is fopen_fill_body (fat.asm).
+disk/driver.asm:615 — db 12, $00, 3, $F5, 1, $FB, 0, $40, 0, $40, 1, $F7, 80, $4E ; data fill $40: the CF-3300's
+disk/driver.asm:733 — ; the row's random record, where the CF-3300's FCB keeps it (+33 = 2 after `GET#1,2`), read
+disk/driver.asm:735 — ; I/O and to n after it succeeds, as the CF-3300 (PUT #1,1E9: Disk full, LOC 999999999;
+disk/driver.asm:766 — ; the CF-3300's two 21-byte DPBs. The drive is DSK_CURDRV (0 A:, 1 B:), set by dsel_bdos / drv_select
+disk/driver.asm:813 — ; (attribute $00, first cluster 0, size 0, date 0821h, time 0, as the CF-3300). No
+disk/equates.inc:19 — DATE_DAYS equ $F33B ; the DOS date: a day count since 1980-01-01, where the CF-3300 keeps it (1461 = 1984-01-01 from boot) (2 B)
+disk/equates.inc:51 — ; TO_TOKEN is the crunched `TO`, which the VG-8020 produces inside a COPY line
+disk/equates.inc:67 — ; (CF-3300 black-box trace: after boot $FFA7 held an RST 30h / slot $87 / RET).
+disk/equates.inc:92 — H_DSKO equ $FDEF ; DSKO$. Black-box on the CF-3300: un-claiming $FDEF
+disk/equates.inc:154 — HO_VERLINE equ $7D31 ; MEASURED, NOT PUBLISHED (one host-BASIC target): the host BASIC's version line
+disk/equates.inc:155 — ; (+ "Bytes free" on MSX1), returns -- the same on the VG-8020, the CF-2000 and the
+disk/equates.inc:157 — HO_RUNBUF equ $4173 ; MEASURED, NOT PUBLISHED: the host BASIC runs the line after HL
+disk/equates.inc:172 — SLTWRK_BASE equ INIT_HIMEM + $2A ; NOT-A-CELL: $F1BF, the CF-3300's value at N = 0
+disk/equates.inc:175 — INIT_HIMEM equ $F195 ; INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry,
+disk/equates.inc:189 — ; the $F37D door, the current drive and the FDC driver state, placed outside the CF-3300's buffer spans
+disk/equates.inc:190 — F37D_DOOR equ $F331 ; the $F37D target, a 5-byte CALLF door -- the CF-3300's place (5 B)
+disk/equates.inc:198 — ; own load; $FFxx = nothing -- the CF-3300's data-buffer tag cell (2 B)
+disk/equates.inc:221 — ; the start of every file operation -- per-call cells, in the CF-3300's kernel
+disk/equates.inc:222 — ; working cells $F2B8-$F2C3 (MSXDOS.SYS writes only $F304-$F308 there, measured).
+disk/equates.inc:231 — ; FAT_CURCLUS / CLUSSEC sit in the CF-3300's kernel working cells $F300-$F302
+disk/equates.inc:237 — ; the CF-3300's kernel working cells $F31D-$F322 -- measured 0 at every CF step,
+disk/equates.inc:268 — CLAIM_NMAX equ 473 ; NOT-A-CELL: the largest foreign claim followed -- the CF-3300's
+disk/equates.inc:269 — DPBLIST equ $F355 ; (2 B) the published DPB-pointer list's drive-A word (the CF-3300 has
+disk/equates.inc:295 — ; FAT_IMG -- the mounted disk's whole FAT (copy 0), read by fat_mount (img_load) at every mount: the CF-3300's
+disk/equates.inc:299 — ; operation's end (the CF-3300's write-back); drive B's patch is still written through, its sector(s)
+disk/equates.inc:303 — ; IMG_ST -- the image's state, in the CF-3300's own cell just under A's
+disk/equates.inc:343 — ; A CF-3300 kernel working cell; per call.
+disk/equates.inc:358 — BDOS_BYTESLEFT equ $F309 ; bytes of the open file not yet delivered (4-byte LE) -- the CF-3300's
+disk/equates.inc:424 — ; Placed at the CF-3300's directory / FAT sector buffer (its DRVTBL +9 publishes
+disk/equates.inc:429 — ; the CF-3300's media-check buffer span ($EF95..), where zerobas keeps no buffer and no
+disk/equates.inc:477 — ; destination as the CF-3300 does. Borrowed: only DOS WRBLK uses
+disk/equates.inc:499 — ; FAT allocator: allocation starts from the caller's last cluster, as the CF-3300's,
+disk/fat.asm:51 — call dta_80 ; the DTA cells := $0080, as the CF-3300's DSKRST
+disk/fat.asm:107 — ; DE comes back unchanged and F = $42 (Z, N), as on the CF-3300
+disk/fat.asm:157 — ; rnd_parse -- the record number's domain, as the CF-3300 for PUT and GET alike: the value is
+disk/fat.asm:279 — k_4775: jp wrseq_rd ; $4775: BDOS $14 SEQREAD (measured)
+disk/fat.asm:284 — ld a, e ; the references leave it in A
+disk/fat.asm:298 — ; rnd_rec -- HL = the channel's RECORD, its block's +9 (FCH_HDRSZ): where the CF-3300
+disk/fat.asm:502 — ; ceil(size / 128) >= EX * 128, i.e. (size + 127) >> 14 >= EX, as the CF-3300 (16256 bytes refused,
+disk/fat.asm:594 — ld (hl), a ; held ($00 stays "none": a NUL read ahead is lost, as the CF-3300)
+disk/fat.asm:980 — ; door (RST 30h, the CF-3300's) would then write it into the BIOS.
+disk/fat.asm:1002 — ; the VG-8020 + NMS 1200 and the CF-3300 do: BC := (size - 1) >> 9, the sector holding the last
+disk/fat.asm:1020 — call wf_sec ; checked BEFORE the walk extends -- the CF-3300 claims none when they
+disk/fat.asm:1029 — ; (the new clusters keep whatever the disk held, as the references' do). Out Cy = 1 disk full / I/O.
+disk/fat.asm:1062 — ; FILES, as on the CF-3300
+disk/fat.asm:1331 — ; dskchg_body (disk/kernel.asm) answers it: on the CF-3300, B = 1 "unchanged" right after an
+disk/fat.asm:1367 — ; first byte we write (media) lands at HL+1 (the CF-3300 trace: with
+disk/fat.asm:1368 — ; HL = $C0FF the reference wrote the media byte at $C100).
+disk/fat.asm:1374 — ; The drive's own DPB ($F195 A / $F1AA B, the CF-3300's places) is the one
+disk/fat.asm:1387 — ; dpb_fill -- the CF-3300's DPB encoding from fat_mount's cells and the boot sector in FAT_MBUF,
+disk/fat.asm:1404 — ; 512, so these are the fixed values $0F / $04 (CF-3300: 0f 04).
+disk/fat.asm:1413 — ; 720 KB: secPerClus = 2 -> mask = 1, shift = 2 (CF-3300: 01 02).
+disk/fat.asm:1453 — ; the DPB field is that value - 1. (CF-3300: $02CA = 714 =
+disk/fat.asm:1473 — ; (TH Fig 3.11) -- left untouched, as the CF-3300 leaves them.
+disk/fat.asm:1514 — ; $4001 / $7F81 / $FF81 / >= 64 KB -> $80, as the CF-3300 does. B / DE are
+disk/fat.asm:1535 — ; +24 devid: constant observed on the CF-3300 (§3 RC-1); +25 dirloc was
+disk/fat.asm:1536 — ; filled by fcb_dirloc above, as the CF-3300 does.
+disk/fat.asm:1625 — push de ; the sector, handed back as on the CF-3300
+disk/fat.asm:1637 — sub a ; A = 0, F = $42 as on the CF-3300 (not xor's $44)
+disk/init.asm:49 — ds $402D - $, $00 ; pad $4028-$402C (unmeasured)
+disk/init.asm:73 — ; HPHYD hook idiom (observed on the National CF-3300, disk/PROVENANCE.md §INIT; MSX2 TH §2 inter-slot
+disk/init.asm:80 — ; (MSX2 TH cartridge-ROM INIT convention); established by black-box oracle -- a trace of the CF-3300
+disk/init.asm:95 — ld hl, F37D_DOOR ; the CF-3300's $F331 door
+disk/init.asm:116 — ; 1980-01-01 in DATE_DAYS -- the cell and value the CF-3300 has from boot (observed).
+disk/init.asm:118 — ; date set in DOS must reach BASIC, as on the CF-3300.
+disk/init.asm:121 — xor a ; MSX-DOS not booted (the CF-3300's
+disk/init.asm:161 — ; use it within their one hook call), so it takes the CF-3300's free kernel working cells $F2E6-$F2EB,
+disk/init.asm:172 — ; D-COPYSLOW 2.2 (2026-11-28): NOT $F24F -- $F24E-$F2B7 is the CF-3300's RET-stub
+disk/init.asm:257 — ; (the CF-3300 and the VG-8020 + NMS 1200 both ask it then)
+disk/init.asm:278 — ; the MSXDOS.SYS jump (measured), so setting it here propagates to entry. The DPB is
+disk/init.asm:348 — ; into page 0. The real CF-3300 main BIOS sets only EXPTBL and leaves RAMAD to the disk ROM (black-box
+disk/init.asm:361 — ; this slot on the single-RAM-slot machines we target (CF-3300: slot 3-0 = $83, matching the stock's
+disk/init.asm:381 — ; reads on any host that boots DOS, not part of the CF-3300-only RAMAD/DRVTBL plumbing
+disk/init.asm:386 — ld a, 6 ; as on the CF-3300 ($F347 reads 1, DSKF(2) and
+disk/init.asm:428 — ; CF-3300 83 83 83 83 (slot 3-0), the VG-8020 + NMS 1200 03 03 03 03 (slot 3),
+disk/init.asm:462 — ; The CF-3300's own values: +1 the reserved top, +3 the $4030 work area, +5 / +7 / +9
+disk/init.asm:473 — ld a, $AA ; +15 sentinel (the CF-3300's)
+disk/init.asm:488 — ; (only reached under the $FF gate -- the real-CF-3300 DOS host)
+disk/init.asm:544 — ; CF-3300, §8.13); left $FF the kernel reads garbage geometry and warm-boots (§8.29).
+disk/init.asm:551 — ; (dropping this `xor a` breaks BDOSXE on the CF-3300-BIOS host)
+disk/init.asm:555 — call nc, dpb_boot_b ; and drive B's at $F1AA, as the CF-3300
+disk/kernel-basent.asm:9 — ; COMMAND.COM's BASIC command reaches the disk ROM's $4022 (traced on the CF-3300 as a
+disk/kernel-basent.asm:10 — ; black box). The CF-3300 then shows a fresh BASIC: the full banner, `Disk BASIC version 1.0`, `Ok`.
+disk/kernel-basent.asm:12 — ; `AB` header's $4002 word), with the state the BIOS hands it (measured at a normal
+disk/kernel-basent.asm:35 — ; RS >= 16) lies past any MSX disk: disk full (A = 1), as the CF-3300 answers. wrblk_off24's 24-bit
+disk/kernel-basent.asm:51 — wrblk_full: ; A 1, HL 0: the CF-3300's answer to a WRBLK / WRRND that
+disk/kernel-basent.asm:54 — ld (ix+24), h ; +24 := 0, the CF-3300's FCB after a refusal; IX = the FCB
+disk/kernel-basent.asm:64 — ; 200-record file -> $198 / $18 on the CF-3300): rrnd_position left FAT_CURCLUS on the
+disk/kernel-basent.asm:143 — ; $5E10 is an entry point mb.dsk's boot code calls; on the VG-8020 + NMS 1200 it starts BASIC and
+disk/kernel-basent.asm:190 — jp z, SECTOR_BUF + (bt_keep - basent_tramp) ; (the CF-3300 keeps four planted
+disk/kernel-basent.asm:226 — ; stmt_hdl -- the ROM header's STATEMENT handler ($4004): a BASIC's CALL, the CF-3300's way. PROCNM = the name,
+disk/kernel-basent.asm:331 — ; the boot protocol hands it Cy, and DE / HL as on the CF-3300
+disk/kernel-basent.asm:346 — jp hk_err_exit ; ERROR ($406F): MS-BASIC's entry, which zerobas serves too
+disk/kernel-basent.asm:661 — ; (no $0005 entry: the CF-3300's page 0 has none at the boot code's entry;
+disk/kernel-binio.asm:4 — ; BSAVE and BLOAD on a disk file, on any MS-BASIC.
+disk/kernel-binio.asm:49 — ; bsv_go -- the second entry, through BSV_STUB: HL = the text past the name (measured: on its `,`). BSAVE name, start, end [, exec]
+disk/kernel-chanout.asm:88 — ; dop_link -- link the FCB's block (dout_blk): +1..+2 := the FCB, as the CF-3300 does, and +5..+8 := 0
+disk/kernel-chanout.asm:98 — ld b, 4 ; the file's column (PRINT #'s commas and TAB), and the reference's
+disk/kernel-chanout.asm:167 — ; PRINT# starts a fresh one, as the CF-3300. IX = the row. Raises on a failed write (never returns then).
+disk/kernel-chanout.asm:185 — ; dout_write -- write the record, all 256 B of it, as the CF-3300 writes its record buffer; HL (1..256) is
+disk/kernel-chanout.asm:190 — ; sector first. On success: random record += HL, size := max(size, random record), the CF-3300's LOF; out
+disk/kernel-chanout.asm:208 — ; the whole 256 B record goes to the sector, whatever its fill: the CF-3300 writes its
+disk/kernel-chanout.asm:316 — ; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
+disk/kernel-chanout.asm:496 — ; into the FCB's +25, for CLOSE, where the CF-3300 keeps it (measured).
+disk/kernel-chanout.asm:517 — ; last record and its directory entry (size, first cluster, date), a random one its entry, as the CF-3300's
+disk/kernel-chanrand.asm:12 — ; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points
+disk/kernel-chanrand.asm:75 — ; does not mount asks for its drive, as the CF-3300
+disk/kernel-chanrand.asm:229 — ld (PTRFIL),hl ; PTRFIL := 0, A = 0, as the reference leaves them
+disk/kernel-chanrand.asm:298 — ; ===== the DOS date, kept as the CF-3300 keeps it ====
+disk/kernel-chanrand.asm:300 — ; (1984-01-01). Measured on the CF-3300 (black-box oracle): SDATE stores
+disk/kernel-console.asm:279 — ; word; no dskio runs during the fill). The CF-3300 put the entry at $4200 in that case, zerobas $FF.
+disk/kernel-console.asm:399 — dw k47b2_body ; RR-positioned, as the CF-3300
+disk/kernel-console.asm:471 — dw rdabs_body ; into the DTA before MSX-DOS exists, as the CF-3300
+disk/kernel-console.asm:499 — ret ; (Z / P set, F $44) as the CF-3300; $31, $40, $5F,
+disk/kernel-console.asm:568 — ; It delegates to the BIOS and never touches the printer ports ($90/$91). On the CF-3300 that drives
+disk/kernel-date.asm:24 — ld de, $F368 ; DE / HL as the CF-3300 hands them
+disk/kernel-date.asm:188 — ; Measured (oracle) on our own ROM: the first page-1 PC during SDATE is $5552. The entry must hold the jump: zero padding
+disk/kernel-date.asm:249 — ; BDOS_WRBUFLEN 0, so bsw read nothing) writes the held sector first, as the CF-3300 does at that
+disk/kernel-date.asm:277 — ; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
+disk/kernel-date.asm:290 — ld a, 99 ; hundredths > 99 -> Cy: the CF-3300 answers $FF to 100
+disk/kernel-date.asm:358 — ; CF = 0. Serves GET / PUT's 32-bit record number (rnd_parse; the CF-3300's record is 1 .. 2^32-1,
+disk/kernel-date.asm:359 — ; measured). The digit cursor lives in the alternate set (HL' the byte, C' the nibble, B' the
+disk/kernel-date.asm:437 — ; §3); the refusals are black-box readings on the CF-3300, not decoded code.
+disk/kernel-date.asm:444 — ; match; refuse a self-copy (measured, ERR 5); `fat_find` the source first -- it records the entry location
+disk/kernel-date.asm:447 — ; fat_find; delete an old destination (the reference overwrites); create the new one and reset the write
+disk/kernel-date.asm:466 — ; as the CF-3300: `COPY "A1.TXT" TO "H?.TXT"` makes H1.TXT.
+disk/kernel-date.asm:548 — ; the CF-3300's COPY carries the source's time/date to the destination (a source dated 0 copies as 0), where
+disk/kernel-date.asm:564 — ; hkc_resolve -- copy every root entry the '?' source matches, as the CF-3300 does. The reference walks the
+disk/kernel-dirsearch.asm:21 — ; - no attribute filter except the volume label (dsm_entloop skips it, as the CF-3300): every other
+disk/kernel-dirsearch.asm:55 — ; it (B's diskette is asked for on one drive, as the CF-3300 does), as fcb_drv does. Under BASIC
+disk/kernel-dirsearch.asm:165 — push hl ; the volume label (attr bit 3) is not a file: the CF-3300's
+disk/kernel-dirsearch.asm:193 — ; DTA[16..32] = entry[15..31] (raw: the CF-3300 copies 15..21 too)
+disk/kernel-dirsearch.asm:306 — ; No write mode: the CF-3300 takes SEQWRITE on an FCB that FOPEN opened, and writes at the FCB's
+disk/kernel-dirsearch.asm:379 — ; the sector is held, not written: the CF-3300 writes it when the writes leave it, at FCLOSE,
+disk/kernel-dirsearch.asm:411 — inc a ; a miss ($FF) answers as SFIRST's: A $FF, carry set, HL $00FF, as the CF-3300
+disk/kernel-dirsearch.asm:441 — jr c, fdel_ioerr ; (the CF-3300's order: the directory, then the FAT)
+disk/kernel-dirsearch.asm:541 — ld a, (ix+33) ; CR := r0 MOD 128 first: the CF-3300 sets it
+disk/kernel-dirsearch.asm:556 — ld (ix+14), 0 ; +14 := 0, as RDRND's rdrnd_ex does: the CF-3300 clears it on an in-file WRRND too
+disk/kernel-dirsearch.asm:577 — ld a, (ix+33) ; CR (copy+32) := r0 MOD 128 (the references hold 28 where the raw low byte is 156)
+disk/kernel-dirsearch.asm:615 — ld h, 0 ; a refused WRRND answers as the CF-3300's:
+disk/kernel-dirsearch.asm:616 — ld l, a ; HL = A (L 1 on a full disk; an I/O error's L is unmeasured)
+disk/kernel-dskfmt.asm:8 — ; ===== DSKFMT ($401C): the CF-3300's four formats =====
+disk/kernel-dskfmt.asm:13 — ; CF-3300 fills it, measured, not the usual $E5), built once in the work area with each ID
+disk/kernel-dskfmt.asm:143 — ld b, FMT_SYS / 512 ; 14 sectors on every choice, as the CF-3300 zeroes logical 0..13
+disk/kernel-dskfmt.asm:221 — ; total sectors, the media ID, sectors / FAT, sides (the CF-3300's, measured)
+disk/kernel-dskfmt.asm:234 — ; $8000: the CF-3300's BIOS FORMAT, measured from an MSX-DOS program, ran the same dialogue
+disk/kernel-dskfmt.asm:239 — ld de,$8000 ; page 2: the track buffer, as the CF-3300's
+disk/kernel-dskfmt.asm:249 — ; Keys as the CF-3300: a drive key (echoed), a choice 1..4 (echoed; other keys ignored --
+disk/kernel-dskfmt.asm:250 — ; unmeasured), any key to start (not echoed). The wording differs: "and strike a key when
+disk/kernel-dskfmt.asm:251 — ; ready" is the ROM's own swap prompt, the CF-3300 says "Strike a key when ready".
+disk/kernel-dskfmt.asm:377 — rra ; ^N 0, ^P 1 -- the CF-3300's values
+disk/kernel-dskfmt.asm:389 — ; result to the write, as the CF-3300 does (9 READs to 9 WRITEs measured; the count is what
+disk/kernel-dskfmt.asm:391 — ; Unmeasured: the CF-3300's answer when the read-back fails (here: that read's error).
+disk/kernel-dskfmt.asm:432 — ; conout_dirio_out -- BDOS $06 DIRIO with E <> $FF: the char straight to CHPUT. On the CF-3300 it
+disk/kernel-dskfmt.asm:467 — ; mnt_keep -- fat_mount's first act, the CF-3300's "unchanged" mount. The drive select comes
+disk/kernel-dskfmt.asm:472 — ; current drive's DPB (dpb_geo) and Cy = 0. The CF-3300's mount within the window reads
+disk/kernel-dskfmt.asm:478 — ; reads the media sector and the geometry and then keeps the image (img_load). The CF-3300's
+disk/kernel-dskfmt.asm:538 — ; img_flush -- the FAT write-back, as the CF-3300. When the image is dirty (IMG_ST bit 7): for
+disk/kernel-dskfmt.asm:541 — ; the check -- then bit 7 cleared. The CF-3300 issues `W2 W3 W4 R2 R3 R4 W5 W6 W7 R5 R6 R7`
+disk/kernel-errtext.asm:80 — ld e, 1 ; E = 1 as on the reference: one empty string skipped, the next
+disk/kernel-errtext.asm:83 — ret ; not $FB23 (MS-BASIC hangs on it)
+disk/kernel-errtext.asm:87 — dke_txt: db "FAT", 0 ; 60 (the CF-3300's texts, 60..66 / 68..70)
+disk/kernel-errtext.asm:94 — db "Too many files", 0 ; 67 (the NMS 1200's text)
+disk/kernel-errtext.asm:106 — ld (H_RUNC), hl ; all five RET, as the CF-3300 and the
+disk/kernel-errtext.asm:107 — ld (H_RUNC + 2), hl ; VG-8020 + HBD-F1 leave the hook
+disk/kernel-errtext.asm:160 — dec hl ; 16 KB machine (the CF-2000) TXTTAB-1 and the end link; the NMS 1200
+disk/kernel-errtext.asm:167 — ld (CNSDFG), a ; the function-key row on, as the references
+disk/kernel-errtext.asm:177 — call hke_pr ; CR LF first, as the references
+disk/kernel-errtext.asm:211 — ; (3 and up), as on the CF-3300 for DSKF, DSKI$ and DSKO$. Out A = the drive.
+disk/kernel-errtext.asm:240 — cp $F8 ; as the CF-3300, with a disk or without
+disk/kernel-errtext.asm:275 — and a ; Z = not open, CF clear: the flags the reference leaves
+disk/kernel-errtext.asm:281 — ; fcb_mark_written -- what a WRITE does to the FCB, as the CF-3300: +20..21 := the date 0821h, +22..23 := time 0,
+disk/kernel-errtext.asm:301 — ; fmake_fcb_fill -- FMAKE's FCB fields as the CF-3300 fills them: +20..21 the date 0821h, +24 40h, +25 the
+disk/kernel-errtext.asm:316 — ; fcb_dirloc -- FOPEN's FCB +25 := the found entry's index (as the CF-3300). Register-only:
+disk/kernel-errtext.asm:443 — ; wrblk_fcb_keep -- after a WRBLK, the FCB carries what the CF-3300's does: +16..19 the size, +26 the first
+disk/kernel-errtext.asm:617 — ; IX = the row. Clobbers BC, DE, HL. GET's clean end only: the reference never clears the record.
+disk/kernel-errtext.asm:753 — ; CF-3300 writes the entry at FCLOSE only. Reached only for a file the SEQUENTIAL writer did not write
+disk/kernel-errtext.asm:862 — ; Contract (measured on the stock ROM as a black box, §8.58): register-transparent; the only persistent
+disk/kernel-filecmd.asm:19 — ; MS-BASIC's statement hook on any BASIC: HL = the text past KILL. fb_fname parses the
+disk/kernel-filecmd.asm:28 — ; output or input, live or saved channel, and through a wildcard (CF-3300). Returned as DISKOP_ERR + status 2.
+disk/kernel-filecmd.asm:74 — ; An open old file is 64 and outranks the new name's 65 (CF-3300). The open check reads only the
+disk/kernel-filecmd.asm:157 — ; Dispositions are KILL's 0/1/2 plus 3 = ERR 5. A missing `TO` folds into 3: the CF-3300
+disk/kernel-filecmd.asm:158 — ; parses the one-argument form and refuses it with ERR 5, not ERR 2 (measured).
+disk/kernel-filecmd.asm:172 — jr nz,hkc_noto ; no `TO` -> ERR 5 (measured), not ERR 2
+disk/kernel-filecmd.asm:176 — ; An open source or destination is 64 (CF-3300). DISK_FCB_NAME holds the destination and COPY_SRC
+disk/kernel-filecmd.asm:190 — ; With no `TO` the CF-3300 refuses with 5, but only if the source exists: a missing one is 53.
+disk/kernel-filecmd.asm:227 — ; the CF-3300 looks the source up before refusing the missing connective.
+disk/kernel-filecmd.asm:247 — ; MS-BASIC's statement hook on any BASIC: HL = the text past the token; A = 1 for LFILES, else CHRGTR's byte.
+disk/kernel-filecmd.asm:305 — ; listing that emits nothing raises ERR 53 with or without a filespec (the CF-3300 answers
+disk/kernel-filecmd.asm:354 — ; The screen form leaves the cursor where the last entry ended (CF-3300, measured); the printer form
+disk/kernel-filecmd.asm:393 — ld a,(hl) ; space when the extension is blank: the CF-3300 lists
+disk/kernel-filecmd.asm:473 — ; the variables and close the files as the reference's LOAD does; RUN then runs the program. (The
+disk/kernel-filecmd.asm:474 — ; reference's LOAD ,R keeps other open files open, which RUN does not.)
+disk/kernel-hooks.asm:74 — ; CALLF/RST 30h idiom — disk/docs/expansion-protocol.md (CF-3300 black-box trace)
+disk/kernel-hooks.asm:75 — ; + MSX2 TH §2. Slot-in-A INIT convention — MSX2 TH + CF-3300/own-scan oracle.
+disk/kernel-hooks.asm:153 — ; writes it too, as the CF-3300 does.
+disk/kernel-hooks.asm:224 — ; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). The reference
+disk/kernel-hooks.asm:228 — ; land in place in hdl_direct: the loop that keeps the load at the CF-3300's speed.
+disk/kernel-rdblk.asm:33 — ; No re-mount, re-find or per-byte skip: the CF-3300 keeps a running cluster in the FCB (published layout, read
+disk/kernel-rdblk.asm:82 — ; for and A 1 when the next one meets the clean end. The VG-8020 + NMS 1200 and the CF-3300 answer A 1 only
+disk/kernel-rdblk.asm:221 — ; +36 is left alone, as on both references through $F37D and on the CF-3300 through $0005
+disk/kernel-rdblk.asm:223 — ld a, $25 ; A = L = $25 (MSX-DOS's, measured)
+disk/kernel-rdblk.asm:262 — ; The directory entry is not written here: the CF-3300 leaves it alone until FCLOSE (measured: FSIZE of an open file it
+disk/kernel-rdblk.asm:520 — ; stub layout as install_hook) and the BIOS entry list (CHPUT $00A2). Texts: black-box CF-3300 (`ERROR 66/68/69/70` in a
+disk/kernel-rdblk.asm:521 — ; program: `Disk full`, `Disk write protected`, `Disk I/O error`, `Disk offline`; `Disk full` read off the CF-3300's screen on
+disk/kernel-rdblk.asm:524 — ; MS-BASIC's convention on any BASIC: the code in E; after the hook BASIC prints the E-th 0-terminated string from HL
+disk/kernel-rdblk.asm:525 — ; (measured). A code printed here returns E := 0, HL := $FB23 (the second interface's drive
+disk/kernel-rdblk.asm:531 — ; own, the write command with no medium is accepted and completes clean on the emulated FDC (measured, 3/3), so the
+disk/kernel-rdblk.asm:548 — ex de, hl ; HL = the handler; DE = the cell + 1, as the CF-3300's
+disk/kernel-rdblk.asm:559 — jr z, bdd_retry ; Retry, as the CF-3300 (it asks again, for ever); A = $FF either way
+disk/kernel-rdblk.asm:669 — ; dsb_key -- dsel_bdos's tail under MSX-DOS: the key (no echo), then CR LF, as the CF-3300 waits with the
+disk/kernel-rdblk.asm:715 — hookrow H_GETP, ms_getp ; MS-BASIC's channel hooks (disk/docs/disk-basic-hooks.md)
+disk/kernel-sysstmt.asm:4 — ; CLEAN-ROOM: own code; the behaviour is the CF-3300's, measured (disk/kernel-basent.asm hk_system).
+disk/kernel-wrblk.asm:70 — ; a 32 KB write in 256 B blocks take 8.8x the CF-3300's time, measured).
+disk/kernel-wrblk.asm:121 — jp c, wrblk_full ; A 1, HL 0, nothing written, as the CF-3300
+disk/kernel-wrblk.asm:159 — call nz, dbuf_flush ; a whole sector is written in the call, as the CF-3300
+disk/kernel-wrblk.asm:188 — ; CF-3300 touches the entry only at FCLOSE (72 writes for 64 data sectors). The close writes
+disk/kernel-wrblk.asm:194 — ; The grow allocates: a size with no chain behind it would read back nothing. Measured on the VG-8020 + NMS 1200
+disk/kernel-wrblk.asm:195 — ; and the CF-3300: both allocate the chain the new size needs (empty -> 100 B: one cluster; 100 -> 3000: 3; a
+disk/kernel-wrblk.asm:315 — ; as the CF-3300; an empty one keeps the head walk, which allocates its first cluster.
+disk/kernel.asm:82 — ; conout_body's TAB answers A 0 (the DOS CONOUT's, measured); CONIN
+disk/kernel.asm:126 — ; CF-3300 writes it once), any other held sector is written first (nothing read the buffer in, so it
+disk/kernel.asm:358 — ; Measured on both references with the BPB all zero: where the root is (sectors per FAT) for all
+disk/kernel.asm:360 — ; start stayed unmeasured: openMSX did not seat those images' tracks where the format puts them.
+disk/kernel.asm:570 — ; DTA pointer (entry DE) in the disk work area. The CF-3300 stores it at the fixed cell $F23D (on it
+disk/kernel.asm:587 — ; "nn bytes free" footer. Entry registers match the CF-3300's (C=$1B BC=$5D1B DE=$D100 HL=$C924
+disk/kernel.asm:637 — ld hl,dsl_text_nl ; CR LF first, at column 1 too: the CF-3300's blank row
+disk/kernel.asm:662 — ld a, $FF ; MSX-DOS has been booted: the CF-3300
+disk/kernel.asm:676 — ; contract (guarded callseq): entry $50E0, regs identical to the CF-3300's at first entry (DE=$DA40
+disk/kernel.asm:683 — ; identical to the CF-3300's at entry: AF=0044 BC=D50E DE=D3FF HL=D349 IX=F459 IY=DC5B, ret=D88A;
+disk/kernel.asm:688 — ; identical to the CF-3300's at entry: AF=0044 BC=C419 DE=D3FF HL=D502 SP=DBFE IY=DC5B, ret=D88A;
+disk/kernel.asm:702 — ; s2*4096 from the FCB-copy position fields. This differs on purpose from the CF-3300's known-broken
+disk/pageenv.asm:69 — ; +6 is the index of the last byte fetched, as on the CF-3300.
+disk/pageenv.asm:98 — ; cluster, +30/+31 := 0, as the VG-8020 + NMS 1200 and the CF-3300 both leave it (measured). WRBLK_CURVALID := 0, so
+disk/pageenv.asm:110 — ; (with CR LF a blank row more than the CF-3300)
+disk/pageenv.asm:112 — ; under MSX-DOS and under Disk BASIC alike as on the CF-3300; TAB and printable keys as they are.
+disk/runtime.asm:21 — ; On the CF-3300 EXPTBL[0]=$00 (unexpanded), so the primary path is exercised; the expanded
+disk/runtime.asm:167 — ; (disk/kernel-dskfmt.asm): Ctrl-C / P / N / U / ESC / X / R act as the CF-3300's, a stored one
+disk/runtime.asm:218 — ld e, a ; Return echoes CR: the CF-3300 leaves the
+disk/runtime.asm:239 — ; implements the contract measured from the stock machine: its $0038 handler saves registers
+disk/runtime.asm:250 — ; (EXPTBL[0]); the expanded-slot path is spec-derived (the CF-3300 is unexpanded).
+disk/runtime.asm:430 — ld hl, $F323 ; DE = $F368, HL = $F323, as on the CF-3300
+disk/runtime.asm:644 — ; fb_int -- FRMEVL's number in DAC (VALTYP 2: DAC+2; 4 / 8: BCD, the reference's shape on
+disk/runtime.asm:663 — jp nc, hkmi_ovf ; 5 digits or more: Overflow (an unmeasured edge -- an integer constant
+disk/runtime.asm:749 — ld l, a ; HL = 0, as the CF-3300 leaves it (BDOSX3 rec 14)

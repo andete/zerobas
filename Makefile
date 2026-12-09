@@ -788,7 +788,12 @@ zerobas-main-eu.bps: $(MAIN_ROM)
 # Regenerate the tracked shipped pair from source. The maintainer's step before
 # committing a basic/ change -- NOT a prerequisite of `machines`, which must stay
 # usable without a C-BIOS checkout (docs/archive/spec-lean-retire-s2-switch.md §4.4).
-release: all $(MAIN_PATCHES)
+release: all $(MAIN_PATCHES) disk-ext
+
+# The disk ROM as an openMSX extension cartridge (any MSX1 BIOS, C-BIOS included): the ROM and its config.
+DISK_EXT_DIR := $(BUILD)/disk-ext
+disk-ext: $(DISK_ROM) tools/make_disk_extension.py
+	python3 tools/make_disk_extension.py $(DISK_ROM) $(DISK_EXT_DIR)
 
 patches: $(MAIN_PATCHES)
 
@@ -4874,7 +4879,7 @@ banner-acceptance: repack-machine
 clean:
 	rm -rf $(BUILD)
 
-.PHONY: all disk sub patches tape-patches machines machines-oracle install dist install-openmsx tiers \
+.PHONY: all disk disk-ext sub patches tape-patches machines machines-oracle install dist install-openmsx tiers \
         test-dsk unit-test coverage probe bdos-acceptance bdos-cfhost-acceptance diskbasic-acceptance \
         bdos-cbios-selfcheck audit-citations basic-reloc deadcode repack-main repack-boot \
         repack-machine diskbasic-acceptance-repack string-acceptance time-acceptance \

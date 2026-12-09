@@ -49,4 +49,15 @@
         no instruction uses any of zerobas main's code entries in disk/basic-resident-abi.inc (comments still name
         some) ([`AE_ifacecross.out`](../../scratchpad/AE_ifacecross.out)). $7F7C (main into the disk ROM) is
         phase B's half.
+      📏 **PHASE A, CHECK 6 (2026-12-09):** green. `make bdos-nobasic-acceptance` 39/39 converged
+        ([`AE_cbios_bdos.out`](../../scratchpad/AE_cbios_bdos.out)); the new `make disk-ext` (part of `make release`:
+        build/disk-ext/zerobas-disk.rom + .xml, an openMSX extension) boots MSX-DOS and lists the disk on the C-BIOS
+        checkout build with no disk of its own ([`AE_cbios_ext.out`](../../scratchpad/AE_cbios_ext.out)). The stock
+        openMSX C-BIOS 0.29 refuses any non-cartridge ROM, so the release needs the current C-BIOS. ➡️ Residual:
+        tools/install_cbios_msx2.py should install that disk-less machine (made by hand for this run).
+      📏 **PHASE A, CHECK 5 (2026-12-09):** a keyword scan finds ~624 lines stating a reference behaviour with no
+        evidence path beside them, most `as the CF-3300` / `measured` comments in disk/*.asm
+        ([`AE_uncitedclaims.out`](../../scratchpad/AE_uncitedclaims.out), approximate). ➡️ Not a release blocker:
+        work it per touched file (cite or re-run each claim), the five sharpest first (disk/driver.asm@a5a782cb3:47, disk/fat.asm@a5a782cb3:107,
+        disk/kernel-filecmd.asm@a5a782cb3:158, disk/kernel-dskfmt.asm@a5a782cb3:541, disk/init.asm@a5a782cb3:348).
       🏁 DONE WHEN: phase A ran (then the C-BIOS release is Joost's call) and phase B ran, the differences are fixed or filed by name, and the evidence is committed.

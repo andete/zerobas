@@ -1,0 +1,27 @@
+# D-IFACEVALID phase A check 6: the disk ROM as an extension cartridge (make disk-ext) on C-BIOS with no BASIC.
+# Machine: CBIOS2_CUR_MSX1_EU_NOBASIC_DISK with its slot 3-1 disk removed; openmsx -ext zerobas-disk (build/disk-ext
+# installed as share/extensions/zerobas-disk/), -diska a copy of the MSX-DOS 1 test disk; typed: RETURN RETURN dir RETURN.
+# Stock openMSX C-BIOS 0.29 answers 'Cannot execute a BASIC ROM' and never runs a disk ROM, so the checkout build is used.
+  BUNSDUMP BAS     226 02-12-16  8:48p
+  BUNSDUMP BIN     400 02-12-16  8:48p
+  NAME     ASC    2554 02-12-16  9:54p
+  BUNSDUMP ASC    2701 02-12-16 10:08p
+  MSXBUNSE ROM   32768 02-12-17  8:09p
+  MSXBUDIC ROM  131072 02-12-17  8:10p
+  LINES    BAS     118 03-03-25 10:59p
+  L        BAS     130 03-03-25 11:40p
+  SPRITES1 BAS     141 03-04-10  6:49p
+  SPRITES2 BAS     156 03-04-10  6:52p
+  SCROLL   BAS     146 03-04-12  2:17p
+  SDR      COM     630 03-04-13  9:31p
+  SDR      TXT    3000 03-04-14  8:57p
+  SPLIT1   ASM    6476 03-04-23  6:07p
+  SCORES   HIG     540 99-08-16  1:36p
+  SPLIT1   COM     674 03-04-23  6:07p
+  SPLIT2   ASM    7012 03-04-23  6:07p
+  SPLIT2   COM     700 03-04-23  6:07p
+  SPLIT3   ASM    6751 03-04-23  6:07p
+  SPLIT3   COM     696 03-04-23  6:07p
+  SPLIT4   ASM    7379 03-04-23  6:07p
+  SPLIT4   COM     707 03-04-23  6:07p
+  README   TXT     687 99-08-16  2:01p
