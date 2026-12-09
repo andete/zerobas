@@ -15,9 +15,10 @@ lives; it carries no history (that is in git: `git log -p -- scratchpad/LOOP-RES
 
 ## What to pick (2026-12-09)
 
-1. [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md): Joost 2026-12-08, next after D-FOREIGNBASIC, which landed
-   2026-12-09 ([done](../todo/done/D-FOREIGNBASIC.md): foreignbasic 43 rows, none open). Still open beside it:
-   [D-MOTORTIMI](../todo/open/D-MOTORTIMI.md) (measured, priced) and D-IFACEVALID phase B (main drives the chain).
+1. D-FOREIGNBASIC landed 2026-12-09 ([done](../todo/done/D-FOREIGNBASIC.md): foreignbasic 43 rows, none open).
+   [D-MSX2STAGE](../todo/open/D-MSX2STAGE.md) is next by Joost's order but BLOCKED ("this can wait for later",
+   2026-12-08; its design waits on his five questions). Autonomous meanwhile: [D-MOTORTIMI](../todo/open/D-MOTORTIMI.md)
+   (measured, priced), then [D-IFACEVALID](../todo/open/D-IFACEVALID.md) phase B (zerobas main drives the MS chain).
 2. The tightening items are standing rules now (Joost 2026-12-08, "do the remainder gradually as we touch
    them"): clean the comments, split or archive the spec, and tidy the Makefile prose of whatever a task opens.
    The loop does not pick them on their own.
