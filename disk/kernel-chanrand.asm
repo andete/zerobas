@@ -190,16 +190,6 @@ ms_row:
                 push    hl
                 pop     ix
                 ret
-; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
-dta_from_dos:
-                ld      hl, (DOS_DTAPTR)
-                ld      (BDOS_DTA), hl
-                ret
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir                        ; +0: the source pattern
-                ret
 ; new_taken -- is DISK_FCB_NAME (the NEW name) already in the directory? fat_find,
 ; with FWR_DIRSEC / FWR_DIROFF (the OLD entry, which a rename then rewrites) kept.
 ; Out: CF clear = taken; HL clobbered (POP and LD (nn),HL touch no flag).

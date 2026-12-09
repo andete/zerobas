@@ -145,6 +145,8 @@
           it opens AUTOEXEC.BAS on H.NULO and runs it, a failed open silent -- which needs a catch for the error
           the open raises, a new RAM cell. (A) matches the reference; (B) spends main, which the budget ruling
           prefers, but needs a cell placed. Until then AUTOEXEC.BAS does not run on zerobas, or on a foreign BASIC.
+          Whichever: the check skips AUTOEXEC.BAS once after a running program's $4022 ('B','B') and clears the
+          mark, which hk_auto did; tests/test_bootdate.py's row for it went with hk_auto and comes back here.
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
           BASIC's frame; MKI$ / MKS$ / MKD$ and CVI / CVS / CVD on the function exit (spec-live's six pages agree,
           their disk groups DMK, DCV, DFX, DFY read again). Then PRINT # on H.FILO, INPUT # / LINE INPUT # / INPUT$
@@ -198,15 +200,19 @@
           near it, while SAVTXT is the `:` before FIELD there and the IF's `:` in the clause. So the reference's
           handler finds the plain statement's text some other way: next, the alternate registers and the work
           area's text cells at the hook.
-          🔴 **OPEN OF A FILE ALREADY OPEN IS NOT 54 (found 2026-12-09, on zerobas):** `OPEN "HI.TXT" FOR INPUT AS
-          #1` then the same AS #2 opens it twice. Main's private check (hk_open_check through the $FE5D selector
-          OCHK) went with main's side of OPEN; the disk ROM's NULO (msn_open) never checks, so the VG-8020 with this
-          ROM has the gap too. The fix is in msn_open (`hkk_open_check`, then error 54), after the private open
-          arms (hk_finp, hk_fmake, hk_fapp, hk_frnd, the OCHK arm) are removed to pay for it. Which modes the
-          CF-3300 refuses (two INPUTs as well as an OUTPUT?) is measured first, on the VG-8020 + NMS 1200 too.
+          ✅ **OPEN OF A FILE ALREADY OPEN IS 54 (found and fixed 2026-12-09):** `OPEN "HI.TXT" FOR INPUT AS
+          #1` then the same AS #2 opened it twice: main's private check went with main's side of OPEN, and the
+          disk ROM's NULO (msn_open) never checked, on a foreign BASIC too. On the VG-8020 + NMS 1200 a file open
+          under another number is 54 in every mode (INPUT twice, INPUT then OUTPUT, OUTPUT then INPUT or APPEND,
+          random twice); a closed one reopens. msn_open now runs hkk_open_check before it marks the block open
+          (so the row's old name is not looked at), paid for by moving dta_from_dos and ldir_11 into two pads.
+          The two machines print the same screens; foreignbasic_acceptance has the row (open54), SAME.
           The rows (static gate on 79d936670): unit-test test_bootdate, test_hk_auto_name, test_hk_dpbload,
           test_hk_dpbsave, test_loadbase, test_loadrun, test_save_fathold, test_seqin (their subjects, the private
-          crossings, are gone: each is rewritten on the MS chain or deleted with main's side); spec-live KMC (MKI$ /
+          crossings, are gone: each is rewritten on the MS chain or deleted with main's side); test_bootdate and
+          test_hk_auto_name are back (2026-12-09: their hk_auto rows went, auto_find's look-up is tested instead; the
+          'B','B' skip returns with AUTOEXEC.BAS); the six left test the old LOAD / SAVE / BSAVE / BLOAD / INPUT #
+          arms and are rewritten on ms_binl, ms_bins, bsv_go and ms_inds; spec-live KMC (MKI$ /
           MKS$ / MKD$); kwsweep's 28 disk-verb and MKx$ divergences, and tiers-md, which follows kwsweep.
       ✅ **OUTPUT FAMILY + EOF / LOC / LOF CONVERTED (2026-12-08):** NULO modes 2 and 8, FILO, NTFL's Ctrl-Z /
         last record / entry, and EOF / LOC / LOF, on the restored record writer (dout_put / dout_write, hcc_entry).

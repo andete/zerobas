@@ -391,6 +391,22 @@ msn_go:
 ; DE = the length. Raises on a failure.
 msn_open:
                 ei
+                push    hl
+                push    af
+                push    bc
+                push    de
+                ld      hl,FILNAM
+                ld      de,DISK_FCB_NAME
+                call    ldir_11
+                ; A file open under another number is 54 in every mode, two INPUTs too (the VG-8020 + NMS 1200).
+                ; Before this block is marked open, so its row's old name is not looked at.
+                call    hkk_open_check      ; CF = an open file has the name
+                ld      a,54                ; File already open
+                jp      c,hk_err_exit
+                pop     de
+                pop     bc
+                pop     af
+                pop     hl
                 ld      (PTRFIL),hl
                 ld      (hl),a              ; +0: the mode
                 inc     hl
@@ -400,9 +416,6 @@ msn_open:
                 ld      (hl),b              ; +4: the device
                 push    de                  ; [E = the mode asked]
                 call    dc_ok               ; only this open's failure is pending
-                ld      hl,FILNAM
-                ld      de,DISK_FCB_NAME
-                call    ldir_11
                 ld      hl,(PTRFIL)
                 call    ms_row              ; IX = the block's FCB row
                 call    dop_fill            ; drive, name, +12.. zero, RS = 1

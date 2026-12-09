@@ -1,22 +1,15 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
-"""Unit test: disk.rom's AUTOEXEC.BAS probe (hk_auto) and NAME (hk_name) on the
+"""Unit test: disk.rom's AUTOEXEC.BAS look-up (auto_find) and NAME (hk_name) on the
 disk ROM's OWN FAT -- no emulator.
 
-🏗️ D-ROMSIZE step 1 (2026-10-19) moved two things off main's fat_mount /
-fat_find shims (the sub-ROM FAT tenant):
-
-  * AUTOEXEC.BAS's cold-start probe. Main's autoexec_run keeps the diskless
-    gate and the load + RUN; the decision is hk_auto's, reached through
-    H_FOPEN's dispatcher (hk_dpload) with FOPEN_SEL_AUTO. Contract
-    (disk/docs/autoexec-bas-spec.md §2): run only a PRESENT, NON-EMPTY
-    AUTOEXEC.BAS; absent, empty or no disk is silent.
-  * NAME's two look-ups. hk_name mounted locally for the open check and then
-    called BACK into main for a second mount and both finds, and its stamp read
-    main's FWR_DIRSEC / DIROFF. It now finds with this ROM's fat_find, and the
-    stamp reads this ROM's own cells -- so the rows below put the OLD entry
-    somewhere other than the first slot of the first root sector, where a stale
-    or wrong position would still have looked right.
+  * auto_find: is there an AUTOEXEC.BAS, of any size (boot_date asks no date
+    when there is: both references, an empty file too). Whether it runs is the
+    hand-over's (D-FOREIGNCHAN).
+  * NAME's two look-ups run on this ROM's fat_find, and the stamp reads this
+    ROM's own cells -- so the rows below put the OLD entry somewhere other than
+    the first slot of the first root sector, where a stale or wrong position
+    would still have looked right.
 
 The disk is a Python model served by trapping read_sector / write_sector;
 fat_mount, fat_find, name_cmp, hk_srcfind, hkk_open_check and hkn_stamp run for
@@ -162,23 +155,15 @@ def check(cond, what):
         FAILS.append(what)
 
 
-def auto_row(label, entries, want_run, fail=(), via_dpload=True):
+def auto_row(label, entries, want_found, fail=()):
     d = Disk(entries, fail)
     m = machine(d)
     s = m.sym
-    m.poke(s["DISKOP_STATUS"], 0x77)
-    if via_dpload:
-        m.poke(s["FOPEN_SEL"], s["FOPEN_SEL_AUTO"])
-        cpu = m.call("hk_dpload")
-    else:
-        cpu = m.call("hk_auto")
-    st = m.mem[s["DISKOP_STATUS"]]
-    check(carry(cpu), f"auto {label}: claimed (CF=1)")
-    check((st == 0) == want_run,
-          f"auto {label}: status {st:#04x} -> {'run' if st == 0 else 'skip'}"
-          f" (want {'run' if want_run else 'skip'})")
+    cpu = m.call("auto_find")
+    check(carry(cpu) != want_found,
+          f"auto {label}: CF={int(carry(cpu))} (want {'found' if want_found else 'not found'})")
     check(bytes(m.peek(s["DISK_FCB_NAME"], 11)) == b"AUTOEXECBAS",
-          f"auto {label}: DISK_FCB_NAME holds the name disk_prog_load opens")
+          f"auto {label}: DISK_FCB_NAME holds the name looked up")
     check(not d.writes, f"auto {label}: nothing written")
     return m
 
@@ -237,39 +222,12 @@ def main():
     build()
     filler = [(f"F{i}.DAT", 10) for i in range(18)]
 
-    # --- hk_auto -------------------------------------------------------------
+    # --- auto_find: is there an AUTOEXEC.BAS, of any size -------------------------
     auto_row("present, 100 B", filler + [("AUTOEXEC.BAS", 100)], True)
-    auto_row("present, direct entry", filler + [("AUTOEXEC.BAS", 100)], True,
-             via_dpload=False)
     auto_row("absent", filler, False)
     auto_row("only AUTOEXEC.BAT", [("AUTOEXEC.BAT", 50)], False)
-    auto_row("empty (0 B)", [("AUTOEXEC.BAS", 0)], False)
-    # each size byte on its own: the test must OR all four
-    for k, size in enumerate((1, 0x100, 0x10000, 0x1000000)):
-        auto_row(f"size byte {k} only ({size:#x})", [("AUTOEXEC.BAS", size)], True)
-    m = auto_row("no disk (boot sector unreadable)", [("AUTOEXEC.BAS", 100)],
-                 False, fail={0})
-    check(m.mem[m.sym["DISKOP_ERR"]] == 70,
-          "auto no disk: the mount's mapped code is left pending, as before")
-    # a selector that is not ours falls off hk_dpload's chain without touching
-    # the drive. ⚠️ ITS CF IS THE LAST `cp FOPEN_SEL_LOAD`'s BORROW, so the
-    # header's "CF = 0 = not my selector" holds only for a selector ABOVE $4C
-    # ($FF here); an idle 0 comes back CF = 1. Pre-existing, unchanged by the
-    # FOPEN_SEL_AUTO arm (filed with this slice, not fixed in it).
-    d = Disk([("AUTOEXEC.BAS", 100)])
-    m = machine(d)
-    m.poke(m.sym["FOPEN_SEL"], 0xFF)
-    m.poke(m.sym["DISKOP_STATUS"], 0x77)
-    cpu = m.call("hk_dpload")
-    check(not carry(cpu), "dpload: a foreign selector above $4C is not claimed")
-    check(m.mem[m.sym["DISKOP_STATUS"]] == 0x77 and not d.writes,
-          "dpload: ...and nothing ran (status untouched, no I/O)")
-    m = machine(d)
-    m.poke(m.sym["FOPEN_SEL"], 0x00)
-    m.poke(m.sym["DISKOP_STATUS"], 0x77)
-    m.call("hk_dpload")
-    check(m.mem[m.sym["DISKOP_STATUS"]] == 0x77,
-          "dpload: an idle 0 selector runs no arm (its CF is the borrow, above)")
+    auto_row("empty (0 B)", [("AUTOEXEC.BAS", 0)], True)
+    auto_row("no disk (boot sector unreadable)", [("AUTOEXEC.BAS", 100)], False, fail={0})
 
     # --- hk_name -------------------------------------------------------------
     # OLD at slot 18 = sector FIRSTROOT+1, offset 64: a position main's cells
@@ -290,7 +248,7 @@ def main():
     if FAILS:
         print(f"\n{len(FAILS)} FAILED")
         return 1
-    print("\nALL PASS -- hk_auto and hk_name run on disk.rom's own FAT")
+    print("\nALL PASS -- auto_find and hk_name run on disk.rom's own FAT")
     return 0
 
 

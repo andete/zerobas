@@ -1259,6 +1259,11 @@ mdg_dec:
                 inc     de
                 djnz    mdg_dec
                 jp      mdg_xfer            ; (disk/kernel-chanrand.asm)
+; dta_from_dos -- BDOS_DTA := DOS_DTAPTR.
+dta_from_dos:
+                ld      hl, (DOS_DTAPTR)
+                ld      (BDOS_DTA), hl
+                ret
                 ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

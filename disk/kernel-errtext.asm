@@ -275,6 +275,11 @@ ms_getp:
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
                 jp      ch_drop
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
+                ret
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 

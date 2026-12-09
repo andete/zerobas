@@ -172,21 +172,7 @@ def run():
     scr, nini, left = ask("", start_mark=MARK_BB, autoexec=True)
     check(scr == "" and nini == 0 and mark() == MARK_BB and days() == BOOT_DAYS,
           f"BB (a running program's $4022): screen {scr!r}, mark {mark():04X} (want no "
-          "question, the mark kept for hk_auto -- D-BASENTRUN)")
-
-    # --- D-BASENTRUN: hk_auto skips AUTOEXEC.BAS once after a BB restart --------
-    seen = []
-    m.trap("hk_srcfind", lambda mach: (seen.append(1), setattr(mach.cpu, "f", mach.cpu.f & ~1)))
-    m.trap("hk_claim_status", lambda mach: seen.append(("status", mach.cpu.a)))
-    m.poke_w(req_at, MARK_BB)
-    m.call("hk_auto")
-    check(mark() == 0 and seen == [("status", 1)],
-          f"hk_auto after BB: {seen}, mark {mark():04X} (want skip without a lookup, "
-          "the mark cleared -- the CF-3300 ran our AUTOEXEC.BAS once, not 4 times)")
-    seen.clear()
-    m.call("hk_auto")
-    check(seen[:1] == [1] and mark() == 0,
-          f"hk_auto, no mark: {seen} (want the AUTOEXEC.BAS lookup, as before)")
+          "question, the mark kept for the AUTOEXEC.BAS check, which skips it once)")
 
     for val, want_z in ((MARK_BA, True), (MARK_BD, True), (MARK_BB, True), (DOS_SIG, False),
                         (DOS_TRY, False), (0, False)):

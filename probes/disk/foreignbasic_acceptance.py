@@ -136,6 +136,9 @@ ROWS = [
                 'OPEN "D" FOR INPUT AS 1:INPUT #1,A,B:INPUT #1,C$:INPUT #1,D$,E$:PRINT A;B;C$;D$;E$:CLOSE'], "ABQX"),
     # CALL SYSTEM is part of the ABI (Joost 2026-12-05). A data disk: no MSX-DOS booted, so error 5.
     ("system", ['CALL SYSTEM', 'PRINT "[OK]"'], "Illegal function call"),
+    # A file open under another number is 54 in every mode; a closed one reopens (msn_open).
+    ("open54", ['MAXFILES=3', 'OPEN "HI.TXT" FOR INPUT AS 1', 'OPEN "HI.TXT" FOR INPUT AS 2', 'OPEN "HI.TXT" AS 3',
+                'CLOSE 1', 'OPEN "HI.TXT" FOR INPUT AS 2:PRINT "[R]"', 'CLOSE'], "already"),
 ]
 OPEN = set()          # rows not yet expected to agree
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT
