@@ -164,6 +164,11 @@
           the Ctrl-Z (main no longer writes its own, nor hands the disk ROM a whole LIST window with A = 0). The
           VG-8020 and zerobas print the same screen for SAVE, SAVE ,A, both LOADed back, `SAVE"T.BAS"x` and the two
           LOFs, and write byte-identical T.BAS and A.BAS, dates included.
+          ✅ **THE NAME'S HOOKS BEFORE THE OPEN (2026-12-09):** main's ms_fname now enters H.PARD, H.NODE (no
+          device in the name, A = $FF), then H.MERG (LOAD, RUN, MERGE) or H.SAVE (SAVE) with A = D = the drive,
+          E = 1, HL = the text past the name; OPEN stops after NODE and goes on to H.NOFO. Order and registers as
+          the reference's ([`AE_namehooks.out`](../../scratchpad/AE_namehooks.out)). The boot's AUTOEXEC.BAS
+          look-up no longer restarts DSKCHG's count (R-DC-READ).
           ✅ **BSAVE AND BLOAD BACK (2026-12-09):** for a disk name main parses it as MS-BASIC does: H.PARD with HL =
           the name, A = E = its length, a return address in slot 1 (a drive prefix returns there) and the parse's
           own return word in slot 3, which the disk ROM points at its BSAVE / BLOAD (basic/files.asm ms_fname,
