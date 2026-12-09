@@ -4,11 +4,10 @@
 ; zerobas-sub — save.asm  (the SAVE / BSAVE / CSAVE TAPE write-engine tenant)
 ; ===========================================================================
 ; The tape write engines of the save family, in sub-ROM page 1
-; (docs/decision-fund-time-and-t5.md). The disk engines live in disk.rom, which
-; keeps a real MSX's disk BASIC: tokenised SAVE through hk_dpsave, BSAVE through
-; hk_dpbsave (H_FOPEN selector FOPEN_SEL_BSAVE; the CF-3300's BSAVE enters $FE5D
-; exactly once). What is here is BSAVE "CAS:" and the shared cassette tokenised
-; writer that SAVE"CAS:" and CSAVE end in, shared through basic/sv-*.inc.
+; (docs/decision-fund-time-and-t5.md). The disk engines live in the disk ROM, reached as MS-BASIC
+; reaches them: tokenised SAVE through H.NULO and H.BINS, BSAVE through H.PARD. What is here is
+; BSAVE "CAS:" and the shared cassette tokenised writer that SAVE"CAS:" and CSAVE end in, shared
+; through basic/sv-*.inc.
 ;
 ; A page-1 tenant runs with main page 1 switched out and the BIOS in page 0, so
 ; the tape engines call TAPOON / TAPOUT / TAPOOF directly.

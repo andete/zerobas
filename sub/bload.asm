@@ -3,23 +3,17 @@
 
 ; zerobas-sub — bload.asm  (the BLOAD verb tenant)
 ; ===========================================================================
-; The BLOAD verb's device dispatch, cassette load loop and disk 8.3 name, run
-; as a tenant of sub-ROM page 1 (docs/keywords/BLOAD.md "Where it lives"). The body is
-; shared with the resident side through basic/bload-body.inc.
-;
-; The disk load loop itself is disk.rom's (hk_dpbload, disk/kernel-console.asm),
-; reached through H_FOPEN, the cell the CF-3300's BLOAD enters once, like LOAD's. For a disk name this tenant builds DISK_FCB_NAME and
-; answers BL_STAT = FOPEN_SEL_BLOAD; main (basic/bload.asm) crosses. Page 1
-; serves the tape path (TAPIN / TAPION are BIOS, cas_open_match is sub-local);
-; `build_83_name` is a sub-local page-1 body (sub/fcbname.asm).
+; The BLOAD verb's device dispatch and cassette load loop, run as a tenant of sub-ROM page 1
+; (docs/keywords/BLOAD.md "Where it lives"); the body is basic/bload-body.inc. A disk file's BLOAD is the
+; disk ROM's, which takes it over at H.PARD (main's ms_bload), so this tenant loads from tape only (TAPIN /
+; TAPION are BIOS, cas_open_match is sub-local).
 ;
 ; Resident in main, and why:
 ;   * `load_handoff`: the `,R` tail CALLs INTO THE LOADED PROGRAM. Run inside
 ;     this tenant's CALSLT it would leave main page 1 switched out, so the
 ;     tenant returns normally and the resident stub (basic/bload.asm) does the
-;     handoff, after disk.rom's load as after the tape's.
+;     handoff.
 ;   * `load_error` / `print_string`: the reporter, with many external callers.
-;   * `parse_disk_fcb`: a shared service routine, COPIED here (not moved).
 ;
 ; INTERRUPTS. The cassette path holds the CPU for the length of a tape read.
 ; subrom_call enters DI, so this tenant re-enables interrupts at entry and
@@ -28,7 +22,6 @@
 ; throughout a page-1 tenant, and `htimi_guard` (basic/subromcall.asm) sees that
 ; page 1 is not main-ROM and skips the PLAY/trap seam for that frame. Without
 ; that guard this would be a wild jump (docs/spec-traps-t1-htimi-page1-safety.md).
-; disk.rom's hk_dpbload enables interrupts for the disk load the same way.
 ;
 ; The file also hosts a second, unrelated tenant, seqio_tenant
 ; (SUBROM_IDX_SEQIO): the EOF() answer for a non-disk channel, which in
@@ -36,8 +29,7 @@
 ; leaves the answer in the RAM cell SEQ_EOF.
 ;
 ; MARSHALLING: BL_PTR in (the staged filename), BL_STAT out (0 = loaded, 1 =
-; load_error, FOPEN_SEL_BLOAD = a disk file for main to hand disk.rom, else an
-; ERR code). subrom_call clobbers every register and forces CF=0 on return, so
+; load_error, else an ERR code). subrom_call clobbers every register and forces CF=0 on return, so
 ; neither the cursor nor a carry can ride in registers. The cells are BL_PTR /
 ; BL_STAT rather than aliases of DISKOP_HL / DISKOP_STATUS because the status is
 ; held across the whole load.
@@ -100,34 +92,9 @@ bl_tape_dio:
 
                 include "basic/cascap-body.inc"     ; cas_capture_name
                 include "basic/cascut-body.inc"     ; cas_capture_cut: a '.' ends the name
-; pdf_baddrive / pdf_badname: the tenant's bindings for parse_disk_fcb's two
-; rejects, a drive past B: and a malformed 8.3 name. Each files its MSX ERR code
-; in BL_STAT (62 `Bad drive name`, 56 `Bad file name`, as the resident copy in
-; basic/str-engine.asm raises) and `ret`s. Reached by `jp` from parse_disk_fcb's
-; own level, so the `ret` lands in isd_disk (basic/bload-body.inc), which sees
-; BL_STAT set and returns without a load. The codes are the ones every other
-; disk verb raises: 62 measured on the CF-3300 for OPEN / KILL / SAVE / FILES /
-; RUN and before $FE5D for BSAVE, 56 for KILL / LOAD / SAVE / OPEN / FILES.
-; BLOAD's own face for either is unmeasured on the reference.
-; No TAPIOF and no ERRMARK: no tape runs on the disk path, and `$EE` at ERRMARK
-; marks the PRINTED `load error`, which these are not.
-;
-; BL_STAT carries an ERR code, not an index: 0 = loaded, 1 = `load error`
-; printed, FOPEN_SEL_BLOAD = a disk file for main to load through disk.rom, and
-; anything else is the MSX ERR code the resident stub must RAISE (`cp 1`, then
-; `jp raise_error` with A already right). So BLOAD can never raise ERR 1 or
-; ERR 90 ($5A) through this cell. A missing file (53) and a file with no $FE
-; marker (61), measured on the CF-3300, are answered by hk_dpbload in
-; DISKOP_STATUS.
-; Evidence: scratchpad/drvname_run.out.
-pdf_baddrive:
-                ld      a,62                ; Bad drive name
-                jr      bl_stat_raise
-pdf_badname:
-                ld      a,56                ; Bad file name
-bl_stat_raise:
-                ld      (BL_STAT),a
-                ret
+; BL_STAT carries an ERR code, not an index: 0 = loaded, 1 = `load error` printed, anything else the MSX ERR
+; code the resident stub raises (`cp 1`, then `jp raise_error` with A already right), so BLOAD can never raise
+; ERR 1 through this cell.
 
 ; Main parses the whole option tail (including the `,offset` expression, since
 ; `eval` is main page 1 and switched out here) in basic/bload.asm pcr_bload
@@ -208,4 +175,4 @@ sq_end:                                     ; at the end
                 ret
 
 ; The verb body itself, shared with the resident side.
-                include "basic/bload-body.inc"       ; do_bload .. isd_disk (+ parse_disk_fcb)
+                include "basic/bload-body.inc"       ; do_bload .. is_disk

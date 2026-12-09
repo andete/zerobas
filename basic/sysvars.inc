@@ -912,17 +912,15 @@ TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth 
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
 ; DISKOP_HL/DISKOP_STATUS): the tenant holds its status across the whole load, while the fatprim cells are live on
-; every getbyte. For a disk name the tenant answers BL_STAT = FOPEN_SEL_BLOAD and main crosses H_FOPEN, whose answer
-; (DISKOP_STATUS) is decoded in BL_STAT's code.
+; every getbyte. The tenant loads from tape only: a disk file's BLOAD is the disk ROM's (H.PARD).
 BL_PTR          equ     $F6A7   ; 2 B: main -> tenant, the token cursor after BLOAD (the reference's TEMP)
 BL_STAT         equ     $F69D   ; 1 B: tenant -> main (the reference's TEMP3). 0 = loaded, 1 = `load
-                                ; error` printed, and any other value is the MSX ERR code the resident stub raises: 53 `File not found`, 61
-                                ; `Bad file mode` (both disk.rom's), 19, 56, 62; or FOPEN_SEL_BLOAD ($5A) = "a disk file, main loads it through
-                                ; disk.rom". Carrying the code rather than a fourth index makes a new BLOAD error cheap. 1 is taken, so BLOAD can
+                                ; error` printed, and any other value is the MSX ERR code the resident stub raises (19 from the tape).
+                                ; Carrying the code rather than a fourth index makes a new BLOAD error cheap. 1 is taken, so BLOAD can
                                 ; never raise ERR 1 through this cell.
 ; --- SAVE-family tenant marshalling (docs/decision-fund-time-and-t5.md) ------
 ; BLOAD's mirror: the sub-ROM page-1 tenant (sub/save.asm) runs the two tape write engines (BSAVE to tape,
-; SAVE"CAS:" / CSAVE); the disk engines are disk.rom's, reached through H_FOPEN (FOPEN_SEL_BSAVE / FOPEN_SEL_SAVE).
+; SAVE"CAS:" / CSAVE); the disk engines are the disk ROM's, reached through H.NULO / H.BINS and H.PARD.
 ; The parse stays resident (it calls `eval`, which is main page 1 and switched out while a page-1 tenant runs), so
 ; the tenant needs no cursor: every argument is already in its RAM home (DISK_FCB_NAME / TSV_NAME / CURPTR / DSV_END
 ; / TSV_END / EXECPTR / VRAM_FLAG). Only the op selector and the status ride, in their own cells (not DISKOP_OP /
@@ -2253,24 +2251,6 @@ H_BINL          equ     $FE76   ; a tokenised program from the file at PTRFIL, o
 FILNAM          equ     CAS_WANT ; MS-BASIC: the 11-byte name BASIC parsed (8.3, blank-padded)
 PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 = none
 
-; --- FOPEN_SEL values: the private selectors main's LOAD / SAVE / BSAVE / BLOAD tenants still answer with
-; (main does not cross $FE5D with them; those statements open their file on H.NULO). The FOPEN_SEL values are outside every DISKOP_SEL_* range (fatprim 0..24), so an
-; idle cell can never read as one of these requests. This block is duplicated in
-; disk/equates.inc and the two must agree; they are values, not addresses, so
-; nothing generated keeps them in step.
-FOPEN_SEL_SAVE  equ     $53         ; tokenised SAVE
-FOPEN_SEL_MAKE  equ     $4D         ; OPEN FOR OUTPUT -- create DISK_FCB_NAME
-                                    ; as the live channel's FCB (disk.rom hk_fmake)
-                                    ; -- or, with NO channel live, SAVE"name",A's
-                                    ; file (hk_asav)
-FOPEN_SEL_BSAVE equ     $42         ; BSAVE to disk (disk.rom hk_dpbsave) -- the
-                                    ; header + data
-FOPEN_SEL_BLOAD equ     $5A         ; BLOAD from disk (disk.rom hk_dpbload) --
-                                    ; header, offset, data / `,S`. ALSO a BL_STAT
-                                    ; value: the sub-ROM tenant's "a disk file,
-                                    ; DISK_FCB_NAME is built" (basic/bload.asm);
-                                    ; 90 is no MSX error code, so the tenant
-                                    ; never files it
 H_DSKO          equ     $FDEF   ; DSKO$ handler -- the CF-3300 claims $FDEF and does
                                 ; NOT claim $FDF4 (un-claiming $FDEF on it flips
                                 ; `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
@@ -3255,9 +3235,9 @@ SUBROM_IDX_CIRCLEPARSE equ 19  ; circleparse_tenant (sub/circleparse.asm): CIRCL
                                 ; low-region float pack, the fp_sqrt pattern); bounces eval/parse_coord back to
                                 ; the resident ex_circle servicer via GFX_DREQ/GFX_DPTR. IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_CIRCLEPARSE.
-SUBROM_IDX_BLOAD     equ 20     ; bload_tenant (sub/bload.asm): the BLOAD verb body -- device dispatch, the
-                                ; cassette load loop and a disk file's 8.3 name. page 1. The disk load itself is
-                                ; disk.rom's (hk_dpbload, FOPEN_SEL_BLOAD). Input BL_PTR, output BL_STAT; IX =
+SUBROM_IDX_BLOAD     equ 20     ; bload_tenant (sub/bload.asm): the BLOAD verb body -- device dispatch and the
+                                ; cassette load loop. page 1. A disk file's BLOAD is the disk ROM's (H.PARD).
+                                ; Input BL_PTR, output BL_STAT; IX =
                                 ; SUBROM_ENTRY_BASE_P1 + 3*SUBROM_IDX_BLOAD. The ,R handoff stays resident
                                 ; (basic/bload.asm load_handoff).
 SUBROM_IDX_SAVE      equ 21     ; save_tenant (sub/save.asm): the two tape write engines only

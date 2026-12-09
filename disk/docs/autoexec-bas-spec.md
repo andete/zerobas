@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # `AUTOEXEC.BAS` auto-run — implementation spec
 
-> **History (2026-12-09).** Implemented, then changed: AUTOEXEC.BAS is now run by the disk ROM's H.RUNC hand-over writing `RUN"AUTOEXEC.BAS` on a foreign BASIC (not yet done by this ROM: D-FOREIGNCHAN) and by zerobas main's `autoexec_run` (off until main calls the hooks: [spec-main-mschain.md](../../docs/spec-main-mschain.md)). The `hk_auto` / `FOPEN_SEL_AUTO` route below is gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
+> **History (2026-12-09).** Implemented, then changed: AUTOEXEC.BAS is now run by the disk ROM's H.RUNC hand-over writing `RUN"AUTOEXEC.BAS` at BUF+10 on both hosts: a foreign BASIC runs the line, and zerobas main's `autoexec_run` hands it to `dispatch_line` ([spec-main-mschain.md](../../docs/spec-main-mschain.md), [AE_autoexec_ref.out](../../scratchpad/AE_autoexec_ref.out)). The `hk_auto` / `FOPEN_SEL_AUTO` route below is gone. The current design is [disk-basic-hooks.md](disk-basic-hooks.md) (the hooks this ROM answers, measured on the reference) and [disk-code-home.md](disk-code-home.md) (where each statement's work runs).
 
 **Status:** DRAFT, awaiting sign-off. No code written yet.
 **Goal:** at Disk-BASIC cold start, if `AUTOEXEC.BAS` exists on the boot disk, auto-run it —

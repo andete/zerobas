@@ -58,8 +58,7 @@
 
 ; ===========================================================================
 ; Only the two tape engines are the sub-ROM's: tokenised SAVE and BSAVE to disk
-; are disk.rom's (FOPEN_SEL_SAVE / FOPEN_SEL_BSAVE, both crossing H_FOPEN through
-; sv_cross). The four write engines (BSAVE disk, BSAVE tape, SAVE disk, the
+; are the disk ROM's (H.NULO + H.BINS, and H.PARD). The four write engines (BSAVE disk, BSAVE tape, SAVE disk, the
 ; shared cassette tokenised writer) live in a sub-ROM page-1 tenant (sub/save.asm,
 ; SUBROM_IDX_SAVE) in the repack build, which frees main page 1.
 ;

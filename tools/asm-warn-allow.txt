@@ -371,10 +371,6 @@ main basic/sysvars.inc unused FLD_CUROFF
 main basic/sysvars.inc unused FLD_END
 main basic/sysvars.inc unused FN_DPTR
 main basic/sysvars.inc unused FN_RTYPE
-main basic/sysvars.inc unused FOPEN_SEL_BLOAD
-main basic/sysvars.inc unused FOPEN_SEL_BSAVE
-main basic/sysvars.inc unused FOPEN_SEL_MAKE
-main basic/sysvars.inc unused FOPEN_SEL_SAVE
 main basic/sysvars.inc unused FOR_TOKEN
 main basic/sysvars.inc unused GETPNT
 main basic/sysvars.inc unused GET_TOKEN
@@ -716,6 +712,7 @@ sub basic/sysvars.inc unused DISKOP_SEL_NAME_STAMP
 sub basic/sysvars.inc unused DISKOP_SEL_READ_SECTOR
 sub basic/sysvars.inc unused DISKOP_SEL_WRITE_SECTOR
 sub basic/sysvars.inc unused DISKSLOT
+sub basic/sysvars.inc unused DISKSLOT_OK
 sub basic/sysvars.inc unused DOUT_BLK
 sub basic/sysvars.inc unused DOUT_DEAD
 sub basic/sysvars.inc unused DOUT_FLG
@@ -745,9 +742,6 @@ sub basic/sysvars.inc unused FILVRM
 sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
-sub basic/sysvars.inc unused FOPEN_SEL_BSAVE
-sub basic/sysvars.inc unused FOPEN_SEL_MAKE
-sub basic/sysvars.inc unused FOPEN_SEL_SAVE
 sub basic/sysvars.inc unused FOR_BODY
 sub basic/sysvars.inc unused FOR_FRAME
 sub basic/sysvars.inc unused FOR_LIM

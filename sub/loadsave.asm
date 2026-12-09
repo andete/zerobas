@@ -189,12 +189,11 @@ lcl_load:
 ; ===========================================================================
 ; BLOAD <name>[,R|,S][,offset]   (main's do_bload)
 ; ===========================================================================
-; The name is evaluated here (str_eval is main's) and crosses STAGED in STRSCR; the whole
-; tail is parsed here too, before the device is touched. The sub-ROM tenant (sub/bload.asm)
-; decides the device, reads a tape, and for a disk file answers BL_STAT = FOPEN_SEL_BLOAD,
-; which disk.rom loads through fopen_cross. BL_STAT: 0 loaded -> load_handoff (the ,R call
-; into the loaded code, and the rest of the line); 1 -> disk_error (ERR 70 on an empty
-; drive, else `load error`, printed); n -> raise ERR n.
+; The name is evaluated here (str_eval is main's) and crosses STAGED in STRSCR. A disk name goes to
+; main's ms_bload, where the disk ROM takes the statement over at H.PARD. A tape name's tail is parsed
+; here, then the sub-ROM tenant (sub/bload.asm) reads the tape. BL_STAT: 0 loaded -> load_handoff (the ,R
+; call into the loaded code, and the rest of the line); 1 -> disk_error (`load error`, printed); n -> raise
+; ERR n.
 ls_bload:
                 inc     hl                  ; past the BLOAD token (main's ex_bload)
                 ld      ix,p0_fname_expr
@@ -369,11 +368,10 @@ ls_flag_a:
 ; BSAVE <name>,start,end[,exec|,S]   (main's do_bsave)
 ; ===========================================================================
 ; The name is a string EXPRESSION; the addresses are expressions, each behind a
-; The name is a string expression; the addresses are expressions, each behind a REQUIRED
-; comma (a missing one is a trappable 2). Disk: the fourth slot is `,S` (VRAM) or the exec
-; expression, the statement must END before the open (no file is written on junk), then
-; disk.rom writes it (FOPEN_SEL_BSAVE) through SAVE's tail. Tape: `,exec` only (S is the
-; exec VARIABLE there), then the sub-ROM's tape engine.
+; The name is a string expression. A disk name goes to main's ms_bsave, where the disk ROM takes the
+; statement over at H.PARD (the addresses, `,S`, the file). Tape: the addresses are expressions, each
+; behind a REQUIRED comma (a missing one is a trappable 2), `,exec` only (S is the exec VARIABLE there),
+; then the sub-ROM's tape engine.
 ls_bsave:
                 inc     hl                  ; past the BSAVE token (main's ex_bsave)
                 xor     a

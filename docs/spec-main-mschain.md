@@ -101,8 +101,8 @@ Each family is one slice: built, its rows on both machines, one gate.
    HL past the name when the disk ROM takes slot 3. Slot 3 is MS-BASIC's own BSAVE / BLOAD return word ($6E95 /
    $6EC9, main's ms_bsave_ret / ms_bload_ret are pinned there), which is how the disk ROM tells the two apart from
    every other PARD, in a THEN / ELSE clause as anywhere (D-FOREIGNCHAN).
-6. **The private layer goes**: chan_gate, chan_gate_bare, the FOPEN_SEL selectors (fopen_cross and
-   FOPEN_SEL_AUTO already gone), the H_CHIN /
+6. **The private layer goes**: chan_gate, chan_gate_bare, the FOPEN_SEL selectors (all gone, with fopen_cross
+   and the sub BLOAD tenant's disk branch), the H_CHIN /
    H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The
    cassette, CRT:, LPT: and GRP: devices keep main's own paths. Two host-specific paths are also private and go
    with them: main's CALSLT to the disk ROM's banner entry at $7F7C (basic/interp.asm), and the disk ROM's

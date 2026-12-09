@@ -12,20 +12,12 @@
 ; do_kill, do_name, do_open, do_run, ex_merge, bsv_is_disk, sav_is_disk,
 ; dl_is_disk) and so must stay RESIDENT in the repack build even though the
 ; BLOAD verb around it moves to a sub-ROM tenant (docs/archive/spec-traps-t3-key.md §7.6).
-; Included from THREE places, byte-identically:
-;   * bload-body.inc, at its original position;
-;   * basic/bload.asm's repack branch -- the resident copy those nine keep calling;
-;   * transitively into sub/bload.asm (via bload-body.inc) -- the tenant's copy.
-; The resident and tenant copies differ in what `build_83_name` binds to -- the
-; marshalling shim resident, the real sub-local body in the tenant -- and in
-; pdf_baddrive / pdf_badname: resident they RAISE 62 / 56; in the tenant they file
-; 62 / 56 in BL_STAT and return to isd_disk, which then loads nothing (2026-10-19,
-; with the disk load's move to disk.rom; they were bl_load_error until then).
+; Included once, from basic/bload.asm: the resident copy those callers use. pdf_baddrive / pdf_badname
+; raise 62 / 56.
 ; ===========================================================================
 
 ; parse_disk_fcb — parse a disk filename into the scratch FCB at DISK_FCB.
-; Shared by BOTH do_bload's disk path (is_disk) and do_load's disk path so the
-; drive-letter + 8.3-name logic lives in one place.
+; The drive-letter + 8.3-name logic in one place.
 ;   in:  HL -> first char of the quoted name (the byte after the opening '"'),
 ;             possibly an "A:"/"B:" drive prefix.
 ;   out: DISK_FCB_DRV = drive code (1=A, 2=B; default A when no prefix);
