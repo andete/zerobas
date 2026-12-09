@@ -555,7 +555,7 @@ frp_overlay:
                 ; falls into frnd_update_size
 
 ; frnd_update_size -- size := max(size, recno * reclen), 32 bits, in the row
-; (+16..19), where H_CHIN op 6 reads LOF: a RANDOM PUT moves LOF live, before the directory knows.
+; (+16..19), where H.LOF reads it: a RANDOM PUT moves LOF live, before the directory knows.
 ; CF = 0.
 frnd_update_size:
                 call    frnd_off            ; A:HL = k * reclen (CF = 0: it was

@@ -713,8 +713,8 @@ dskf_hook:
 ;
 ; Callers:
 ;   * ev_ff_eof / ev_ff_lof (below): CF clear -> function error, so EOF()/LOF()
-;     reject device+cassette channels (which own no FCB row: disk.rom's H_CHIN
-;     ops must never be asked about one).
+;     reject device+cassette channels (which own no file block: the disk ROM's
+;     H.EOF / H.LOF must never be asked about one).
 ;   * ex_print's `PRINT #n` arm (basic/print.asm) and input_common's `#n` arm
 ;     (basic/files.asm, INPUT# and LINE INPUT#): they ignore CF and dispatch on
 ;     A themselves, but want the `or a` raise, so a not-open channel gives a
@@ -1032,8 +1032,8 @@ read_into_strscr:
                 ; the statement sets that once and reads it again per variable.
                 ld      (STRSCR),a
 ris_lp:
-                call    arl_getbyte         ; byte source vector: fat_io_seqbyte (disk, H_CHIN
-                                            ; into disk.rom) or cas_in_getbyte (CAS: input),
+                call    arl_getbyte         ; byte source vector: fat_io_seqbyte (disk, H.INDS
+                                            ; into the disk ROM) or cas_in_getbyte (CAS: input),
                                             ; set by arl_set_src per channel type
                 jp     c,ris_done          ; EOF -> stop
                 ; (A file's field, tape or disk, is ni_stritem's below; this reader serves the
@@ -1266,9 +1266,9 @@ nst_body:
 ; ===========================================================================
 ; Channel manager (MAXFILES)
 ;
-; Every disk channel is an MSX-DOS FCB in its own DSK_ENGTAB row, owned by disk.rom
-; from OPEN, its record the block's +9; LOF / LOC read that FCB through H_CHIN ops
-; 6 / 8. So "making a channel live" is just FCH_ACTIVE := ch (the cell disk.rom's
+; Every disk channel is an MSX-DOS FCB in its own DSK_ENGTAB row, owned by the disk ROM
+; from OPEN, its record the block's +9; LOF / LOC ask the disk ROM through H.LOF /
+; H.LOC (basic/mschan-in.inc din_call). So "making a channel live" is just FCH_ACTIVE := ch (the cell disk.rom's
 ; hooks find the row by) -- fch_select below, which hands back the mode in A --
 ; and nothing is saved or loaded.
 ;

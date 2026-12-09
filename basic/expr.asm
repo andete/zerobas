@@ -1129,7 +1129,7 @@ basicint_4ef8:
     ENDIF
 ev_ff_eof:                                  ; EOF(n): -1 at end of the input file n
                 ; Make channel n (DE = arg) the live one, then ask disk.rom whether
-                ; its next byte is the end (fat_io_eof, H_CHIN op 2). fch_select is a
+                ; its next byte is the end (fat_io_eof, H.EOF). fch_select is a
                 ; store and a table read (no context switch), and fat_io_eof guards
                 ; IX -- the evaluator's token cursor; HL/BC/A are clobbered (the
                 ; factor caller tolerates that, like PEEK). A bad channel number is

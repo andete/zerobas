@@ -15,13 +15,13 @@ ni_isdisk:
                 sbc     hl,de
                 ret
 ; ni_take -- A = the device's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end. A disk is
-; H_CHIN op 1 (disk/fat.asm hk_chin), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
+; din_call op 1 (H.INDS), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
 ni_take:
                 call    ni_isdisk
                 jp      nz,arl_getbyte
                 ld      a,1
                 jp      din_call
-; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: H_CHIN op 2 (din_peek, EOF's test). The tape's:
+; ni_peek -- A = the next byte, NOT consumed; CF = none. A disk: din_call op 2 (H.INDS, then H.BAKU). The tape's:
 ; take it, then hold it in cal_getbyte's own put-back (CAL_SAVE + CAL_NEEDFILL bit 7); the next
 ; arl_getbyte returns it. Clobbers BC, DE, HL.
 ni_peek:
