@@ -781,6 +781,22 @@ zb_error:
                 ld      a,e
                 jp      raise_error
 
+; ms_save_tok -- SAVE of the program tokenised: file 0 opened with mode $80, then H.BINS writes and closes it
+; (it drops its return word and returns to the one under it). HL kept.
+ms_save_tok:
+                push    hl
+                ld      c,$80
+                call    ms_save_open
+                ld      bc,mst_back
+                push    bc
+                call    H_BINS
+                pop     bc                  ; unclaimed: the continuation is still stacked
+mst_back:
+                ei
+                pop     hl
+                ret
+; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
+
     IF BASICINT_PINS
                 ds      $6CF3 - $, $00
 basicint_6cf3:
@@ -1576,9 +1592,7 @@ arl_ok:
 ; each line through the shared reader with H.INDS as the byte source (fat_io_seqbyte on file 0), then file 0
 ; closed. CF set = a line with no number (the reader's guard).
 dsk_ascii_drive:
-                xor     a
-                ld      (FCH_ACTIVE),a      ; file 0's block, for fat_io_seqbyte
-                ld      hl,fat_io_seqbyte
+                ld      hl,fat_io_seqbyte   ; FCH_ACTIVE = 0 (ms_load_open)
                 ld      (ARL_GETBYTE),hl
                 call    ascii_read_lines
                 push    af

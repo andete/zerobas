@@ -359,10 +359,7 @@ disk_prog_load:
                 ld      a,(RUNFLAG)
                 neg                         ; 1 -> $FF
                 ld      (FILNAM),a
-                xor     a
-                call    ms_blk
-                ld      (PTRFIL),hl
-                call    H_BINL
+                call    H_BINL              ; PTRFIL = file 0's block (ms_load_open)
                 ld      a,56
                 jp      raise_error
 

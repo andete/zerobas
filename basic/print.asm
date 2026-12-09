@@ -463,23 +463,10 @@ print_strval_rel:
                 call    print_strval
                 jr      str_release_top
 
-; --- print_dbwin: drain DB_WIN (LIST, SAVE ,A, PRINT USING) -------------------
-; When the sink is SAVE ,A's listing -- PRDEST 1, PRDEV 0 (disk), no channel live
-; (FCH_ACTIVE 0) -- the whole window crosses into disk.rom once: pchar with A = 0
-; and HL = DB_WIN, which pch_disk hands to H.FILO unchanged. disk.rom's hco_asav
-; reads A = 0 as "a 0-terminated buffer at HL". Safe only there: a listing never
-; carries a $00 and the window is 0-terminated, while a channel's $00 is a real
-; PRINT# byte, which is why FCH_ACTIVE is in the test.
+; --- print_dbwin: drain DB_WIN (LIST, SAVE ,A, PRINT USING) to the PRDEST sink, a byte at a time ---
 print_dbwin:
-                ld      a,(PRDEST)
-                dec     a                   ; 1 -> 0
-                ld      hl,FCH_ACTIVE
-                or      (hl)
-                ld      hl,PRDEV
-                or      (hl)                ; 0 only for SAVE ,A's sink
                 ld      hl,DB_WIN
-                jr      z,pchar             ; A = 0: the window, one crossing
-                jp      print_string        ; any other sink: a byte at a time
+                jp      print_string
 
 ; --- print_crlf: CR + LF ---------------------------------------------------
 print_crlf:

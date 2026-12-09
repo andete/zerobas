@@ -250,8 +250,9 @@ ls_save:
                 ld      ix,p0_stmt_bare_end
                 call    p1cb                ; Z iff 0 or ':'
                 jp      nz,ls_syntax        ; junk: ERR 2, nothing written
-                push    hl                  ; the statement's end, for exec_stmt
-                ld      a,FOPEN_SEL_SAVE    ; disk.rom writes it
+                ld      ix,p0_ms_save_tok
+                call    p1cb                ; NULO mode $80, then H.BINS; their errors raise
+                jp      ls_exec             ; the line runs on
 lsv_cross:                                  ; BSAVE's disk arm joins here (main's sv_cross)
                 ld      ix,p0_fopen_cross
                 call    p1cb                ; unclaimed -> ERR 5; A = DISKOP_STATUS, Z iff 0
@@ -260,28 +261,23 @@ lsv_cross:                                  ; BSAVE's disk arm joins here (main'
                 jp      ls_exec             ; write / I-O; 0 = written, the line runs on
 lsv_ascii_flag:
                 call    ls_flag_a
-                ; SAVE ,A to disk (main's ascii_save): the LIST walk into the file, with NO channel
-                ; live -- which is how disk.rom tells this stream from an OPEN's
+                ; SAVE ,A to disk: file 0 opened with NULO's mode 2, the listing through H.FILO a byte
+                ; at a time, then H.NTFL closes it (and writes its Ctrl-Z), as MS-BASIC saves it.
                 ld      ix,p0_fch_park
                 call    p1cb                ; park the live channel
-                ld      a,FOPEN_SEL_MAKE
-                ld      ix,p0_fopen_cross
-                call    p1cb                ; unclaimed -> ERR 5; Z iff created
-                jp      nz,ls_disk_error    ; the pending code (a continuation)
+                ld      c,2
+                ld      ix,p0_ms_save_open
+                call    p1cb                ; NULO's errors raise there
                 xor     a
                 ld      (PRDEV),a           ; 0 = the disk sink
                 inc     a
                 ld      (PRDEST),a          ; 1 = pchar -> the file
                 ld      ix,p0_list_all
                 call    p1cb                ; whole program: a LIST range must not cut it short
-                ld      a,$1A               ; Ctrl-Z soft-EOF (ASCII program terminator)
-                ld      ix,p0_outdo         ; main's RST 18h: OUTDO ends `jp pchar`,
-                call    p1cb                ; main PAGE 1 -- so not `rst $18` here
                 xor     a
-                ld      (PRDEST),a          ; restore the screen sink before Close
-                ld      ix,H_NTFL        ; disk.rom: the partial sector + the entry
-                call    p1cb                ; (a HOOK: its CALLF is main's RST 30h)
-                ei                          ; a CALLF returns DI
+                ld      (PRDEST),a          ; the screen sink back before the close
+                ld      ix,p0_ms_close0
+                call    p1cb
                 jp      ls_end_line         ; the run stops, as LIST's does
 ; --- the three device arms (see ls_save) ----------------------------------
 lsv_lpt:

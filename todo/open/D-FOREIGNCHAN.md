@@ -133,7 +133,7 @@
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):** every
-          disk SAVE, BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
+          disk BSAVE and BLOAD is Illegal function call (basic/files.asm fopen_cross);
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
@@ -153,7 +153,12 @@
           the AOPEN / GETB / LOAD selectors on main's side are gone. The VG-8020 and zerobas print the same
           screens for `A=5:LOAD"T.BAS":PRINT"NOTHERE"`, LIST, `LOAD"A.BAS",R` (ASCII), a trapped 53 in a program
           (ERL 20) then `LOAD"T.BAS",R` from the program, MERGE of a tokenised file (61) and of an ASCII one,
-          `RUN"T.BAS"` (files saved by the VG-8020). Still broken: SAVE (tokenised and ,A), BSAVE / BLOAD and
+          `RUN"T.BAS"` (files saved by the VG-8020).
+          ✅ **SAVE AND SAVE ,A BACK (2026-12-09):** file 0 opened with NULO's mode $80, then H.BINS (main's
+          ms_save_tok); for `,A` mode 2, the listing through H.FILO a byte at a time and H.NTFL, whose close writes
+          the Ctrl-Z (main no longer writes its own, nor hands the disk ROM a whole LIST window with A = 0). The
+          VG-8020 and zerobas print the same screen for SAVE, SAVE ,A, both LOADed back, `SAVE"T.BAS"x` and the two
+          LOFs, and write byte-identical T.BAS and A.BAS, dates included. Still broken: BSAVE / BLOAD and
           AUTOEXEC.BAS.
           ✅ **SAVTXT as MS-BASIC keeps it (2026-12-09):** the `:` before the statement, the line before's end
           byte at a line's start, KBFMIN's `:` before the direct buffer; a THEN / ELSE clause keeps its IF's.

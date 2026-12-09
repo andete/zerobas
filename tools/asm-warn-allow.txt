@@ -167,6 +167,7 @@ main basic/files.asm unused dev_grp
 main basic/files.asm unused dev_lpt
 main basic/files.asm unused fname_expr
 main basic/files.asm unused inp_got
+main basic/files.asm unused ms_save_tok
 main basic/files.asm unused pdfcb_resume
 main basic/files.asm unused ris_notlf
 main basic/files.asm unused rl_inl_bios
@@ -740,6 +741,8 @@ sub basic/sysvars.inc unused FLD_CUROFF
 sub basic/sysvars.inc unused FLD_END
 sub basic/sysvars.inc unused FNKFLG
 sub basic/sysvars.inc unused FOPEN_SEL_AUTO
+sub basic/sysvars.inc unused FOPEN_SEL_MAKE
+sub basic/sysvars.inc unused FOPEN_SEL_SAVE
 sub basic/sysvars.inc unused FOR_BODY
 sub basic/sysvars.inc unused FOR_FRAME
 sub basic/sysvars.inc unused FOR_LIM
@@ -784,6 +787,7 @@ sub basic/sysvars.inc unused HORNER_ACC
 sub basic/sysvars.inc unused HORNER_G
 sub basic/sysvars.inc unused H_BAKU
 sub basic/sysvars.inc unused H_BINL
+sub basic/sysvars.inc unused H_BINS
 sub basic/sysvars.inc unused H_CHRG
 sub basic/sysvars.inc unused H_COPY
 sub basic/sysvars.inc unused H_CVD
@@ -809,6 +813,7 @@ sub basic/sysvars.inc unused H_MKI
 sub basic/sysvars.inc unused H_MKS
 sub basic/sysvars.inc unused H_NAME
 sub basic/sysvars.inc unused H_NOFO
+sub basic/sysvars.inc unused H_NTFL
 sub basic/sysvars.inc unused H_NULO
 sub basic/sysvars.inc unused H_OUTD
 sub basic/sysvars.inc unused H_READ

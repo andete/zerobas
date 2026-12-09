@@ -89,7 +89,9 @@ Each family is one slice: built, its rows on both machines, one gate.
    ✅ LOAD, LOAD ,R, RUN "file", MERGE built 2026-12-09 (basic/cload.asm disk_prog_load, basic/mschan.inc
    ms_load_open): NULO E = 1 on file 0, BINL for a tokenised file, INDS then NTFL for an ASCII one. BINL leaves
    through NEWSTT, so main's NEWSTT adopts the loaded program and CURLIN's direct mode (newstt_go). Not yet: the
-   PARD, NODE and MERG calls before NULO; SAVE; AUTOEXEC.BAS.
+   PARD, NODE and MERG calls before NULO; AUTOEXEC.BAS.
+   ✅ SAVE, SAVE ,A built 2026-12-09 (basic/files.asm ms_save_tok, sub/loadsave.asm): NULO E = $80 then BINS;
+   NULO E = 2, the listing through FILO, NTFL. Not yet: the PARD, NODE and SAVE calls before NULO.
 5. **BSAVE, BLOAD**: the H.PARD path the disk ROM answers (D-FOREIGNCHAN).
 6. **The private layer goes**: chan_gate, chan_gate_bare, fopen_cross, the FOPEN_SEL selectors, the H_CHIN /
    H_CHOUT / H_CHCLOSE names on MS-BASIC's cells, FCH_RECLENS, FCH_NUM (already dead), dsk_aopen / dsk_agetbyte. The
