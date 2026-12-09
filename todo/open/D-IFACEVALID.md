@@ -107,9 +107,14 @@
            so BASIC starts 98 B lower; $269A is a `ret` stub in C-BIOS's INLIN (cbios-repack/dadd-slot.patch) that
            main overlays with `jp ms_dadd`. LOF and LOC at the start and after INPUT$ match the reference
            (203 203 / 203 611), and later float output is right.
-           🔴 **CVI on the NMS 1200:** `PRINT CVI("AB")` prints -2408 where the reference prints 16961 (ours on our
-           own disk ROM: 16961). The NMS 1200's disk ROM handles CVI; it calls an MS-BASIC location not pinned yet.
-           Next to measure.
+           ✅ **CVI / CVS (2026-12-09):** the NMS 1200's H.CVI handler frees the string (FRESTR, $67D0) and CALLs
+           $2F08 directly: VALTYP bytes from (HL) into DAC (+2 for VALTYP 2 / 3). Main pins it at $2F08 (a `jr`
+           bridge in str_arg_open steps over it). CVI("AB") 16961 and CVS("ABCD") 4.24344, as the reference.
+           🔴 **MKI$ / MKS$ / MKD$ on the NMS 1200 reset the machine.** Its H.MKI handler CALBASes $517A and $6627,
+           then CALLs $2F10 and $2EF3 directly (page 0), then RST $20 and the function exit (trace in
+           [`AE_nmscalbas_ref.out`](../../scratchpad/AE_nmscalbas_ref.out)). None is pinned; $517A resets ours.
+           $2F10 lies inside the $2F08 body, so $2EF3..$2F12 becomes a block of jumps with the bodies elsewhere.
+           Room on 2026-12-09: low region 8 B in the pin pads, page 1 3 B; two page-0 bodies need more.
            📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
            real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
            is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference

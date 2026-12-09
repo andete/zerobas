@@ -1097,6 +1097,32 @@ str_arg_open:
                 call    str_arg_snap        ; STRPTR -> an OWNED temp; HL = cursor
                 call    skip_comma          ; Z iff ','; skips spaces first
                 jr      nz,sao_empty
+    IF BASICINT_PINS
+                jr      sao_comma           ; over $2F08
+; $2F08, MS-BASIC's move into DAC, which a disk ROM calls directly (the NMS 1200's CVI / CVS / CVD, after
+; FRESTR): VALTYP bytes from (HL) into DAC, at DAC+2 for VALTYP 2 or 3 and at DAC for 4 or 8. Measured on
+; the reference: out HL and DE past the bytes, B = 0, C kept, A the last byte
+; (scratchpad/mathpack_bb.py, scratchpad/AE_nmscalbas_ref.out).
+                ds      $2F08 - $, $00
+ms_movfm:                                   ; $2F08
+                ex      de,hl               ; DE = the source
+                ld      hl,DAC
+                ld      a,(VALTYP_PUB)
+                cp      4
+                jr      nc,mvf_copy         ; a single or a double: the whole DAC
+                inc     hl
+                inc     hl                  ; an integer or a descriptor: DAC+2
+mvf_copy:
+                ld      b,a
+mvf_lp:
+                ld      a,(de)
+                ld      (hl),a
+                inc     de
+                inc     hl
+                djnz    mvf_lp
+                ret
+sao_comma:
+    ENDIF
                 inc     hl
                 ld      bc,(STRPTR)         ; BC = temp addr (ld rr,(nn) leaves flags)
                 scf                         ; CF set = a well-formed call
