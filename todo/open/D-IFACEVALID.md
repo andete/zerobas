@@ -42,8 +42,10 @@
         more on the reference; (4) BSAVE / BLOAD (D-FOREIGNCHAN, known); (5) bakucr (BAKU, blocked). One cause
         under most: the reference continues inside BASIC at points no stack word holds (RET<- in the traces), ours
         drops frames and returns further up, so the BASIC code between never runs. Only a program chained on these
-        hooks can see it. ❓ For Joost: accept them as the documented clean-room difference, or pursue each class
-        (each exit tried black box, as H.BAKU was).
+        hooks can see it. ✅ Joost 2026-12-09: "I don't mind 1 and 2 unclaimed as long as all basic commands work
+        fine": the hook-order classes stay as the documented difference; every BASIC statement must still work.
+      ✅ C-BIOS release: Joost 2026-12-09, "I'll drive this from c-bios when I have time later myself, that is not
+        zerobas's job". zerobas's part ends at `make disk-ext` and phase A.
       📏 **PHASE A, CHECK 3, THE DISK HALF (2026-12-09):** clean. The disk ROM reaches BASIC through CALBAS to
         ERROR, CHRGTR, FRMEVL, FRMQNT, PTRGET, FRESTR and GETBYT, READYR by CALSLT, FRCSNG, the BIOS and the BDOS;
         no instruction uses any of zerobas main's code entries in disk/basic-resident-abi.inc (comments still name

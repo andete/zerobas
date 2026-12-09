@@ -198,9 +198,11 @@
         error on ours (row bakucr, OPEN). The reference keeps the byte at block +3 (our held byte too) and returns
         through a word it writes over slot 0, at SP = entry + 2: a point in BASIC's code no stack word holds. Every
         stack drop tried on ours hangs or runs wild ([`AE_baku_ref.out`](../../scratchpad/AE_baku_ref.out)).
-        ❓ For Joost: the continuation is an address inside MS-BASIC. A black-box search for it would be probing
-        BASIC's code addresses; a published MSX BASIC entry list (if PROVENANCE allows one) could name it.
-        Unclaimed until then.
+        ✅ Joost 2026-12-09: "I don't mind 1 and 2 unclaimed as long as all basic commands work fine". H.BAKU
+        stays unclaimed, no search for the continuation; but INPUT # over a lone CR is a BASIC statement that must
+        work, so row bakucr still has to go green another way. ➡️ Find one that needs no BAKU exit: e.g. what
+        BASIC's unclaimed path does with the disk block (the Internal error's cause), or whether H.INDS can answer
+        so that BASIC never backs up -- without changing what INPUT$ / LINE INPUT # read.
       ✅ **KILL / NAME / COPY OF AN OPEN FILE (2026-12-09):** the reference refuses all three with File still open
         and keeps the file; ours deleted it (the open check read zerobas's channel table). hkk_open_check walks
         BASIC's blocks 1..MAXFIL now. On the way: H.ERRP returned E = the code, and BASIC skips E strings from HL
