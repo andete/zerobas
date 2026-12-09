@@ -1,0 +1,14 @@
+# BSAVE's address checks, measured 2026-12-09 with scratchpad/xchanload.py (screen only).
+#                                         REF_VG_8020_NMS_1200        ZB_FOREIGN_VG_8020 (our disk ROM)
+BSAVE "B.BIN",&H7FFF,&H8000               Illegal function call       saved
+BSAVE "B.BIN",&H8000,&H8001               saved                       saved
+BSAVE "B.BIN",&HC000,&HC000               saved                       saved
+BSAVE "B.BIN",&H4000,&H4001               Illegal function call       saved
+BSAVE "B.BIN",&HC001,&HC000               Illegal function call       hangs (no Ok; the next line is swallowed)
+BSAVE "B.BIN",&H7FFE,&H7FFF               Illegal function call       -
+BSAVE "B.BIN",1,2  /  2,1                 Illegal function call       saved / -
+BSAVE "*.BIN"                             Syntax error                Bad file name  (arguments before the name)
+BSAVE "A*",1                              Syntax error                Syntax error
+BSAVE "*.BIN",&HC000,&HC001               Bad file name               Bad file name
+# Rule on the reference: without ,S, start < $8000 or end < start is 5; start = end saves one byte.
+# (,S with 0,1 matches already: bscmp part 0.)

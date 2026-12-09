@@ -226,6 +226,11 @@
           ✅ Main's BSAVE / BLOAD now return through MS-BASIC's own words: ms_bsave / ms_bload push $6E95 /
           $6EC9 for the parse, and two pinned stubs there raise Bad file name when no disk ROM takes over.
           `IF 1 THEN BLOAD "P.BIN"` loads on zerobas as on the VG-8020 (bscmp part 1).
+          🔴 **BSAVE's ADDRESS CHECKS (found 2026-12-09, not yet fixed):** the reference raises Illegal function
+          call for a RAM BSAVE whose start is below $8000 or whose end is below its start; ours saves the first
+          and hangs on the second (a wrapped length). A name with a wildcard and no addresses is Syntax error
+          there (arguments first), Bad file name here. bsv_go's, so zerobas and a foreign BASIC alike
+          ([`AE_bsvrange_ref.out`](../../scratchpad/AE_bsvrange_ref.out)).
           🔎 **BLOAD swallows a mid-file read error (found by the test rewrite, 2026-12-09):** bld_lp ends
           through bin_end on an error as on the end, DISKOP_ERR left at 70, no error raised. Not yet measured
           on the reference; test_hk_dpbload's "eject mid-file" row asserts today's behaviour.
