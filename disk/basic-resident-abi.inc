@@ -109,7 +109,7 @@ stmt_error equ 0427FH
 fch_ctx_addr equ 06F08H
 disk_error equ 07445H
 read_line equ 0452EH
-chget_getbyte equ 06E8CH
+chget_getbyte equ 06E8EH
 fch_close_all equ 06FCBH
 eval_int16_checked equ 044A4H
 check_expr_errors equ 04380H

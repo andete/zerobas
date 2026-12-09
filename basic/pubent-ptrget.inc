@@ -48,6 +48,8 @@ ms_save_tok:
                 push    hl
                 ld      c,$80
                 call    ms_save_open
+                pop     hl                  ; HL = the text after the name, as BASIC enters H.BINS
+                push    hl                  ; (the NMS 1200's handler parses it)
                 ld      bc,mst_back
                 push    bc
                 call    H_BINS

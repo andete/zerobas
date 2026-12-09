@@ -83,9 +83,9 @@ p0_cas_bufp_set equ 06767H   ; main's cas_bufp_set
 p0_cas_ascii_setup equ 067D3H   ; main's cas_ascii_setup
 p0_cas_write_ea_header equ 0689FH   ; main's cas_write_ea_header
 p0_cas_ascii_drive equ 067DAH   ; main's cas_ascii_drive
-p0_ms_load_open equ 06D82H   ; main's ms_load_open
+p0_ms_load_open equ 06D84H   ; main's ms_load_open
 p0_ms_close0 equ 051FCH   ; main's ms_close0
-p0_ms_save_open equ 06D90H   ; main's ms_save_open
+p0_ms_save_open equ 06D92H   ; main's ms_save_open
 p0_ms_save_tok equ 05E8FH   ; main's ms_save_tok
 p0_ms_bsave equ 0520EH   ; main's ms_bsave
 p0_ms_fname equ 06CB7H   ; main's ms_fname
@@ -117,7 +117,7 @@ p0_dpl_oom equ 06848H   ; main's dpl_oom
 p0_print_msg equ 0763EH   ; main's print_msg
 p0_err_verify equ 06785H   ; main's err_verify
 p0_exa_loop equ 076BAH   ; main's exa_loop
-p0_le_call_op equ 06E82H   ; main's le_call_op
+p0_le_call_op equ 06E84H   ; main's le_call_op
 p0_print_string equ 04527H   ; main's print_string
 p0_list_num equ 0624AH   ; main's list_num
 p0_print_in_hl equ 07614H   ; main's print_in_hl

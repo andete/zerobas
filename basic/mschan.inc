@@ -39,11 +39,14 @@ ms_nulo:
                 ld      a,d
                 call    ms_blk              ; HL = the file's block
                 pop     bc                  ; the text
-                ld      a,(DISK_FCB_DRV)
                 ld      ix,mso_back
                 push    ix                  ; NULO comes back here
                 push    bc                  ; the text: HL at mso_back
-                push    bc
+                ld      a,d
+                push    af                  ; A = the file number: MS-BASIC's AF under the call, where a handler
+                                            ; reads it (the NMS 1200's: Bad file number otherwise)
+                ld      a,(DISK_FCB_DRV)
+                scf                         ; CF as BASIC calls it: the NMS 1200's handler declines NC
                 call    H_NULO
 mso_back:
                 ei

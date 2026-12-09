@@ -67,9 +67,14 @@
            text and slot 1 equals none of 0000 / 0001 / 0002 / 0080 / 0100 / 0102 / 0280 / the text / the block:
            likely a BASIC ROM return word. Registers, MAXFIL / FILTAB / PTRFIL / FILNAM, $F300-$F37F (but RAMAD0-3,
            a machine difference, and $F30E, both tried) are the reference's.
-           ❓ **For Joost:** measuring slot 1 is outside the 2026-12-09 exception (BSAVE / BLOAD's PARD words
-           only). May it be recorded once, as those were (likely one word per verb: OPEN, SAVE, LOAD...), so main
-           can push it as MS-BASIC does?
+           ✅ **Ruled (Joost 2026-12-09, "yes") and measured ([`AE_nuloret_ref.out`](../../scratchpad/AE_nuloret_ref.out)):**
+           slot 1 is not an address but BASIC's pushed AF: A = the file number (0 for SAVE / LOAD / RUN / MERGE).
+           The NMS 1200 takes NULO only with CF set. main's ms_nulo now pushes AF with A = the file number and
+           calls the hook with CF set: NULO opens the file on the NMS 1200 (PTRFIL = the block, 4 bytes dropped);
+           our own disk ROM unchanged (SAVE / LOAD / SAVE ,A / MERGE / OPEN / FILES rows as before).
+           🔴 **NEXT:** SAVE then fails in the NMS 1200's BINS with Syntax error (AF 0045 / 0040 at BINS tried:
+           not it); OPEN FOR OUTPUT prints nothing after. Next: log OUR BIOS's CALBAS entries during BINS (the
+           handler calls BASIC for GETP / NTFL on the reference) and compare BINS's entry stack by index.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file
            that shows X; one that does not is measured or deleted.
         6. **C-BIOS:** C-BIOS has no BASIC, so none of the above runs there; what a C-BIOS machine uses is the

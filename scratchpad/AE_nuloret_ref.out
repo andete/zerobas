@@ -1,0 +1,20 @@
+# Joost's 2026-12-09 ruling: the word H.NULO's slot 1 holds (under the hook's return address) for each file statement,
+# measured once on MSX BASIC 1.0 (REF_VG_8020_NMS_1200): scratchpad/xchanload.py --nuloret (prints slot 1 at NULO only).
+OPEN"AUTO.BAS"FOR INPUT AS 1:CLOSE             S1=016A
+OPEN"O.TXT"FOR OUTPUT AS 1:CLOSE               S1=016A
+OPEN"AUTO.BAS"FOR APPEND AS 1:CLOSE            S1=016A
+OPEN"R.DAT"AS 1 LEN=4:CLOSE                    S1=016A
+IF 1 THEN OPEN"O.TXT"FOR OUTPUT AS 1:CLOSE     S1=016A
+10 PRINT 1 || SAVE"T.BAS"                      S1=0044
+10 PRINT 1 || SAVE"T.BAS",A                    S1=0044
+LOAD"TOK.BAS"                                  S1=0044
+LOAD"AUTO.BAS"                                 S1=0044
+LOAD"TOK.BAS",R                                S1=0044
+RUN"TOK.BAS"                                   S1=0044
+MERGE"AUTO.BAS"                                S1=0044
+MAXFILES=3:OPEN"O.TXT"FOR OUTPUT AS 3:CLOSE    S1=036A
+MAXFILES=3:OPEN"R.DAT"AS #2 LEN=4:CLOSE        S1=026A
+# Not an address: BASIC's AF, A = the file number (0 for SAVE / LOAD / RUN / MERGE, n for OPEN AS n), F that moment's
+# flags; the handler returns with AF = this word (<NULO AF=016A / 0044 in scratchpad/AE_chanall_ref.out).
+# The NMS 1200 reads it: with zerobas's text pointer there, Bad file number (scratchpad/AE_zbnms_nulo.out); and it
+# declines NULO with CF clear (the reference enters with AF = 009B; F = 01 alone is taken, 80 / 00 are not).

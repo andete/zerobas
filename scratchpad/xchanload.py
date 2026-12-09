@@ -43,6 +43,7 @@ ap.add_argument("--machine", action="append", default=[])
 ap.add_argument("--line", action="append", default=[])
 ap.add_argument("--step", type=float, default=6.0)
 ap.add_argument("--exits", action="store_true")
+ap.add_argument("--nuloret", action="store_true", help="Joost 2026-12-09 ruling: at H.NULO entry only, print slot 1 (the word under the hook's return address) for the file statements BASIC opens with; nothing else from the stack")
 ap.add_argument("--pardret", action="store_true", help="Joost 2026-12-09 ruling: at H.PARD entry only, print slot 3 (the name parse's return word) for BSAVE / BLOAD; nothing else from the stack")
 ap.add_argument("--slots", action="store_true", help="at each exit, which entry stack slot (0..31) equals HL / DE / BC / the return word (the return word also as slot + -64..64, Joost 2026-12-09); slot VALUES are never printed")
 ap.add_argument("--byteof", default="", help="at each entry, which stack slot index holds one of these known bytes (hex, ours) as its high or low byte: 'B41<s1h'")
@@ -84,7 +85,7 @@ for m in machines:
         if a.exits:
             conds += "".join(f"debug set_bp 0x{c + 4:04X} {{$::armed}} {{ hk <{n} }}; "
                              for c, n in CELLS.items())
-        pro = (f"set ::armed 0; set ::n 0; set ::sl {1 if a.slots else 0}; set ::bo {{{" ".join(str(int(x,16)) for x in a.byteof.split(",") if x)}}}; set ::wo {{{" ".join(str(int(x,16)) for x in a.wordof.split(",") if x)}}}; set ::pr {1 if a.pardret else 0}; set ::sx {{}}; set ::hf [open {{{out}}} w]; "
+        pro = (f"set ::armed 0; set ::n 0; set ::sl {1 if a.slots else 0}; set ::bo {{{" ".join(str(int(x,16)) for x in a.byteof.split(",") if x)}}}; set ::wo {{{" ".join(str(int(x,16)) for x in a.wordof.split(",") if x)}}}; set ::pr {1 if a.pardret else 0}; set ::nr {1 if a.nuloret else 0}; set ::sx {{}}; set ::hf [open {{{out}}} w]; "
                "proc rw {a} { return [expr {[debug read memory $a] + 256 * [debug read memory [expr {$a + 1}]]}] }; "
                "proc ram8 {a} { if {$a < 0x8000 || $a > 0xFFF7} { return - }; set s {}; "
                "for {set i 0} {$i < 8} {incr i} { append s [format %02X [debug read memory [expr {$a + $i}]]] }; "
@@ -107,6 +108,7 @@ for m in machines:
                "foreach b $::bo { for {set i 0} {$i < 8} {incr i} { set w [rw [expr {[reg SP] + 2 * $i}]]; "
                "if {($w >> 8) == $b} { append ::sx [format { B%02X<s%dh} $b $i] }; if {($w & 255) == $b} { append ::sx [format { B%02X<s%dl} $b $i] } } }; "
                "if {$::pr && $n eq {PARD}} { append ::sx [format { S3=%04X} [rw [expr {[reg SP] + 6}]]] }; "
+               "if {$::nr && $n eq {NULO}} { append ::sx [format { S1=%04X} [rw [expr {[reg SP] + 2}]]] }; "
                "if {$::n >= " + os.environ.get("XCH_CAP", "160") + "} { return }; incr ::n; set hl [reg HL]; set pf [rw 0xF864]; "
                "puts $::hf \"$n AF=[format %04X [reg AF]] BC=[format %04X [reg BC]] DE=[format %04X [reg DE]] "
                "HL=[format %04X $hl] IX=[format %04X [reg IX]] IY=[format %04X [reg IY]] SP=[format %04X [reg SP]] "
