@@ -308,7 +308,7 @@ bdos_seqwrite_body:
                 ; (R AND 3) * 128; the sector is read first when it holds file bytes, and the size becomes
                 ; max(size, (R + 1) * 128).
                 call    wrblk_fcbstate      ; IX = the FCB (wrseq_body)
-                jr      c, bsw_err          ; the mount failed
+                jp      c, bsw_err          ; the mount failed
                 call    swr_pos
                 ld      hl, (FAT_CURCLUS)
                 ld      (BDOS_WRCLUS), hl
@@ -383,9 +383,6 @@ bsw_m34_buffer:
                 ; (no post-write fix-up: the next call re-derives BDOS_WRBUFLEN and BDOS_WRSECIDX)
 bsw_ok:
                 xor     a                   ; A = $00 success
-                ret
-bsw_err:
-                ld      a, $FF
                 ret
 
 

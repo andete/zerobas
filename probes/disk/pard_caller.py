@@ -12,8 +12,10 @@ that word is still the sentinel, [CHGD] when the handler replaced it (its BSAVE 
 call is made from inside a BSAVE's file-name expression, plain and after THEN, from a LOAD's, and from PRINT.
 
 If the handler decided from the statement being run (SAVTXT, the text), the BSAVE rows would read [CHGD].
+--word 6E95 puts that word in slot 3 instead of the sentinel: a handler that keys on the word alone takes
+over in every row, PRINT included (the words are BSAVE's and BLOAD's, measured under Joost's ruling).
 
-Usage: python3 probes/disk/pard_caller.py [MACHINE ...]   (default: the reference and zerobas's foreign row)
+Usage: python3 probes/disk/pard_caller.py [--word HHHH] [MACHINE ...]   (default: the reference and ours)
 """
 import os
 import shutil
@@ -25,7 +27,12 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [os.path.join(REPO, "probes", "lib")]
 import omsx_repl  # noqa: E402
 
-CODE = "01 34 12 C5 C5 C5 21 20 C0 1E 05 3E 05 CD B2 FE C1 C1 C1 ED 43 30 C0 C9".split()
+ARGS = sys.argv[1:]
+WORD = "1234"
+if ARGS[:1] == ["--word"]:
+    WORD, ARGS = ARGS[1].upper(), ARGS[2:]
+LO, HI = WORD[2:], WORD[:2]
+CODE = ("01 " + LO + " " + HI + " C5 C5 C5 21 20 C0 1E 05 3E 05 CD B2 FE C1 C1 C1 ED 43 30 C0 C9").split()
 NAME = [f"{ord(c):02X}" for c in "B.BIN"]
 SETUP = [
     '10 RESTORE:FOR I=0 TO 23:READ A$:POKE &HC000+I,VAL("&H"+A$):NEXT',
@@ -33,7 +40,7 @@ SETUP = [
     "30 DATA " + ",".join(CODE),
     "40 DATA " + ",".join(NAME),
     "50 DEFUSR=&HC000:POKE &HC030,0:POKE &HC031,0:RETURN",
-    '60 PRINT "[";MID$("KEPTCHGD",1-4*(PEEK(&HC030)<>&H34 OR PEEK(&HC031)<>&H12),4);"]":RETURN',
+    '60 PRINT "[";MID$("KEPTCHGD",1-4*(PEEK(&HC030)<>' + str(int(LO, 16)) + ' OR PEEK(&HC031)<>' + str(int(HI, 16)) + '),4);"]":RETURN',
 ]
 NM = '"B"+CHR$(USR(0)*0+46)+"BIN"'
 CASES = {
@@ -42,7 +49,7 @@ CASES = {
     "thenbsave": f"GOSUB 10:IF 1 THEN BSAVE {NM},&HD000,&HD00F:GOSUB 60",
     "load": f"GOSUB 10:LOAD {NM}",
 }
-MACHINES = sys.argv[1:] or ["REF_VG_8020_NMS_1200", "ZB_FOREIGN_VG_8020"]
+MACHINES = ARGS or ["REF_VG_8020_NMS_1200", "ZB_FOREIGN_VG_8020"]
 
 os.environ.setdefault("ZEROBAS_REFCACHE", "0")
 tmp = tempfile.mkdtemp(prefix="pardcaller-")

@@ -1,0 +1,6 @@
+# Joost's 2026-12-09 ruling: the return word H.PARD's slot 3 holds for BSAVE and BLOAD on MSX BASIC 1.0
+# (REF_VG_8020_NMS_1200), measured once: scratchpad/xchanload.py --pardret (prints slot 3 at PARD only).
+BSAVE"B.BIN",&HC000,&HC00F                    S3=6E95
+A$="B.BIN":IF 1 THEN BSAVE A$,&HC000,&HC00F   S3=6E95
+BLOAD"B.BIN"                                  S3=6EC9
+IF 1 THEN BLOAD"B.BIN"                        S3=6EC9

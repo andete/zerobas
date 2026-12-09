@@ -216,7 +216,14 @@
           symptom; any H.PARD from a nested call during BSAVE / BLOAD is another (ours wrongly takes over).
           The same substitute is in ms_fiel (FIELD's text from SAVTXT) and wherever ms_stmt is called.
           Knowing "which call" on a foreign BASIC means knowing its return address, which the clean-room
-          rules forbid recording: ❓ NEEDS-JOOST, see the session note.
+          rules forbid recording. 🧭 Joost 2026-12-09: record the two words once (HO_BSAVE_RET $6E95,
+          HO_BLOAD_RET $6EC9, [`AE_pardret_ref.out`](../../scratchpad/AE_pardret_ref.out)). Measured with
+          `pard_caller.py --word`: the reference takes over on exactly those words in any context (PRINT
+          included) and on no neighbour, so no work-area state takes part. ✅ The disk ROM's mpd_div now
+          does the same (the THEN / ELSE and nested-call rows match the reference on the VG-8020).
+          🔴 TEMPORARY BREAK: zerobas's own BSAVE / BLOAD to disk. Main's name parse must return through
+          $6E95 / $6EC9 as MS-BASIC's does (two pinned stubs raising 56 when no disk ROM takes over); until
+          then the disk ROM does not take over main's BSAVE / BLOAD.
           🔎 **BLOAD swallows a mid-file read error (found by the test rewrite, 2026-12-09):** bld_lp ends
           through bin_end on an error as on the end, DISKOP_ERR left at 70, no error raised. Not yet measured
           on the reference; test_hk_dpbload's "eject mid-file" row asserts today's behaviour.

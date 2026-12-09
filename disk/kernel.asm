@@ -483,6 +483,9 @@ wrblk_mul_rr_rs:
                 ld      (WRBLK_MULACC), hl
                 ld      (WRBLK_MULACC + 2), de
                 ret
+bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-dirsearch.asm): A = $FF
+                ld      a, $FF
+                ret
                 ds      $5006 - $, $00  ; pinned: SNEXT entry
 snext:
                 jp      snext_body      ; find the next matching dir entry

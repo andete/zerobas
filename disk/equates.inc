@@ -157,6 +157,9 @@ HO_VERLINE      equ     $7D31   ; MEASURED, NOT PUBLISHED (one host-BASIC target
                                 ; NMS 8250
 HO_RUNBUF       equ     $4173   ; MEASURED, NOT PUBLISHED: the host BASIC runs the line after HL
                                 ; (= BUF+9), reached by a JP with the stack empty
+HO_BSAVE_RET    equ     $6E95   ; MEASURED, NOT PUBLISHED (Joost's ruling): the word BSAVE's name parse returns to,
+                                ; H.PARD's stack slot 3 (scratchpad/AE_pardret_ref.out)
+HO_BLOAD_RET    equ     $6EC9   ; MEASURED, NOT PUBLISHED (Joost's ruling): the same for BLOAD
 SAVSTK          equ     $F6B1   ; PUBLISHED: BASIC's saved stack pointer
 FILTAB          equ     $F860   ; PUBLISHED: -> the file pointer table (its next word: NULBUF)
 MAXFIL          equ     $F85F   ; PUBLISHED: the highest file number (MAXFILES)

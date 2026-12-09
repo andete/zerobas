@@ -7,38 +7,47 @@
 
 ; MS-BASIC has no hook for BSAVE / BLOAD's transfer: its own code knows only the cassette. As on the
 ; reference, H.PARD takes the statement over: when the name is a disk name (a drive prefix, or no device
-; at all) and the statement is BSAVE or BLOAD, the word that returns from BASIC's parse of the name
-; (BASIC's stack slot 3 at H.PARD) is pointed at a CALLF stub in RAM (BSV_STUB), so the parse returns into
-; this ROM's bsv_go with HL past the name. The reference's word is not a hook cell (H.PARD, NULO,
+; at all) and the word that returns from BASIC's parse of the name (BASIC's stack slot 3 at H.PARD) is
+; BSAVE's or BLOAD's, that word is pointed at a CALLF stub in RAM (BSV_STUB), so the parse returns into
+; this ROM's bsv_go with HL past the name. The two words are measured once on MSX BASIC 1.0 (HO_BSAVE_RET,
+; HO_BLOAD_RET); deciding from the call, not the statement text, is what keeps a THEN clause and a name
+; parsed by a nested call right. The reference's word is not a hook cell (H.PARD, NULO,
 ; GETP and $FEB7 measured unequal), so where it returns to is its own; then it fires NULO, GETP and NTFL.
 ; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE and BLOAD have slot 3 changed by H.PARD),
 ; scratchpad/AE_bsload_ref.out, scratchpad/AE_pardtarget_ref.out, scratchpad/AE_nulodepth_ref.out.
 
-; mpd_div -- A = the drive. For a BSAVE or BLOAD statement (its token, from SAVTXT), BASIC's slot 3 :=
-; BSV_STUB, a CALLF to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8
-; above this routine's after its two pushes). HL, DE kept.
+; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,
+; not the statement: a THEN clause or a nested call is told apart as on the reference), it := BSV_STUB, a CALLF
+; to bsv_go. Called from ms_pard with one word pushed (so the handler's entry SP is 8 above this routine's
+; after its two pushes). HL, DE kept.
+; Evidence: scratchpad/AE_pardret_ref.out, scratchpad/AE_pardcaller_ref.out.
 mpd_div:
                 push    hl
                 push    de
                 ld      (BSV_DRV),a
-                ld      hl,(SAVTXT)
-                call    ms_stmt             ; A = the statement's token
-                sub     $CF                 ; BLOAD
-                cp      2                   ; BSAVE is $D0
-                jr      nc,mdv_out
-                rrca
-                ld      (BSV_FL),a          ; bit 7 = BSAVE
-                ld      hl,8+6+6            ; the handler's entry SP, the inter-slot frame, slots 0..2
+                ld      hl,8+6+6+1          ; the handler's entry SP, the inter-slot frame, slots 0..2, high byte
                 ld      a,(HOOK_SLOT)
                 rla
                 jr      nc,mdv_n
-                ld      l,8+14+6            ; the frame of an expanded slot
+                ld      l,8+14+6+1          ; the frame of an expanded slot
 mdv_n:
                 add     hl,sp
-                ld      (hl),BSV_STUB & $FF
+                ld      a,(hl)
+                cp      HO_BSAVE_RET >> 8   ; BLOAD's word has the same high byte
+                jr      nz,mdv_out
+                dec     hl
+                ld      a,(hl)
+                sub     HO_BLOAD_RET & $FF  ; BLOAD: 0
+                jr      z,mdv_ok
+                cp      (HO_BSAVE_RET - HO_BLOAD_RET) & $FF
+                jr      nz,mdv_out          ; BSAVE: $CC, bit 7 set and bits 0, 1 (,R ,S) clear
+mdv_ok:
+                ld      (BSV_FL),a
+                ld      de,BSV_STUB
+                ld      (hl),e
                 inc     hl
-                ld      (hl),BSV_STUB >> 8
-                ld      hl,BSV_STUB
+                ld      (hl),d
+                ex      de,hl
                 ld      de,bsv_go
                 call    install_hook        ; RST 30h / this ROM's slot / bsv_go / RET
 mdv_out:
