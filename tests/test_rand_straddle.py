@@ -152,7 +152,7 @@ def run():
         fwbuf = s["FWBUF"]
         m.poke(fwbuf + SECSIZE, b"\xA5" * GUARD)          # the overrun witness
         m.poke(s["FCH_ACTIVE"], CHAN)
-        m.poke_w(s["FCH_RECLENS"] + CHAN * 2, reclen)
+        m.poke_w(s["GP_RECLEN"], reclen)
         m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
         set_size(m, 0)
         m.poke(REC, rec_bytes(recno, reclen))
@@ -207,7 +207,7 @@ def run():
     m = make_machine(disk)
     s = m.sym
     m.poke(s["FCH_ACTIVE"], CHAN)
-    m.poke_w(s["FCH_RECLENS"] + CHAN * 2, 100)
+    m.poke_w(s["GP_RECLEN"], 100)
     set_size(m, 0)
     for recno in (5, 7, 6):
         m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
@@ -238,7 +238,7 @@ def run():
         orig(mm)
     m.traps[s["dskio_calslt"]] = logged
     m.poke(s["FCH_ACTIVE"], CHAN)
-    m.poke_w(s["FCH_RECLENS"] + CHAN * 2, 32)
+    m.poke_w(s["GP_RECLEN"], 32)
     for recno in range(1, 17):
         set_size(m, (recno - 1) * 32)
         m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))
@@ -278,7 +278,7 @@ def run():
         m = make_machine(disk)
         s = m.sym
         m.poke(s["FCH_ACTIVE"], CHAN)
-        m.poke_w(s["FCH_RECLENS"] + CHAN * 2, reclen)
+        m.poke_w(s["GP_RECLEN"], reclen)
         m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))   # k = n - 1, as hk_dget leaves it
         set_size(m, 0xFFFF)                       # far past the record: never EOF
         m.poke(REC, b"\x00" * reclen)

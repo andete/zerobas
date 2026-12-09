@@ -20,7 +20,7 @@ to (GP_SEC = file sector index, GP_WITHIN = byte offset within that sector) via
 byteoffset = (recno-1)*r, GP_SEC = byteoffset>>9, GP_WITHIN = byteoffset&511.
 Like test_field.py, this drives frnd_calc directly (no disk I/O -- the sector
 move stays in the emulator probes); the reclen is seeded per-channel exactly as
-OPEN's LEN= parse would leave it (FCH_RECLENS[FCH_ACTIVE]).
+the random open (H.NULO mode 4) leaves it (GP_RECLEN).
 
 Oracle: the record-tiling layout is independently derivable (record N occupies
 file bytes [(N-1)*r, N*r); 512/r records tile each sector) -- never the ROM's own
@@ -83,8 +83,8 @@ def run():
     m.poke(s["FCH_ACTIVE"], CHAN)
 
     def geom(reclen, recno):
-        # seed FCH_RECLENS[CHAN] = reclen (word), the record number, and run frnd_calc
-        m.poke_w(s["FCH_RECLENS"] + CHAN * 2, reclen)
+        # seed GP_RECLEN = reclen (word; H.NULO's random open leaves it there), the record number, and run frnd_calc
+        m.poke_w(s["GP_RECLEN"], reclen)
         # D-RECBIG (2026-11-04): frnd_calc reads k = recno - 1 from the channel's
         # FCB row (+33..36, IX), where hk_dget leaves it before the I/O
         m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))

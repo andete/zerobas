@@ -112,7 +112,7 @@ def put(recno, preused=0, tot=2 + 713, more=()):
     m.poke_w(s["FILTAB"], FTAB)
     m.poke_w(FTAB + 2 * CHAN, BLK)
     m.poke(s["FCH_ACTIVE"], CHAN)
-    m.poke_w(s["FCH_RECLENS"] + CHAN * 2, 1)
+    m.poke_w(s["GP_RECLEN"], 1)
     m.poke(ROW + 33, (recno - 1).to_bytes(4, "little"))
     m.poke(BLK + 9, b"Z")
     m.poke(s["GP_FLAGS"], 1)
