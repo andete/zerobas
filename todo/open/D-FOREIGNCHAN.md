@@ -135,6 +135,16 @@
         - **BROKEN ON ZEROBAS BASIC until main drives the MS chain (Joost 2026-12-08: allowed, listed):**
           AUTOEXEC.BAS does not run (basic/cload.asm autoexec_run). The gate rows these turn red are main's done
           test (docs/spec-main-mschain.md).
+          ❓ **NEEDS-JOOST: WHERE AUTOEXEC.BAS's CHECK LIVES (2026-12-09).** The reference's disk ROM decides: its
+          hand-over writes `RUN"AUTOEXEC.BAS` at BUF+10, or `RUN` with the quote zeroed when the file is missing
+          (docs/concepts/disk-rom-host.md, step 1); this ROM writes `RUN`, and main's old probe (FOPEN_SEL_AUTO) is
+          gone. (A) The reference's way, for both hosts: the disk ROM writes the line (13 B more template) and
+          checks the file and the 'B','B' restart mark, which nothing clears since hk_auto went (~25 B): ~38 B,
+          against 103 B free in pads all under 16 B (`make deadcode`: nothing dead), so code moves between
+          pads first; main then runs BUF+10 (zeroed before its cold H.RUNC) through dispatch_line. (B) Main checks:
+          it opens AUTOEXEC.BAS on H.NULO and runs it, a failed open silent -- which needs a catch for the error
+          the open raises, a new RAM cell. (A) matches the reference; (B) spends main, which the budget ruling
+          prefers, but needs a cell placed. Until then AUTOEXEC.BAS does not run on zerobas, or on a foreign BASIC.
           ✅ **Back (2026-12-09):** OPEN (all four modes, `LEN=`) and CLOSE on H.NOFO, H.NULO and H.NTFL, in
           BASIC's frame; MKI$ / MKS$ / MKD$ and CVI / CVS / CVD on the function exit (spec-live's six pages agree,
           their disk groups DMK, DCV, DFX, DFY read again). Then PRINT # on H.FILO, INPUT # / LINE INPUT # / INPUT$
