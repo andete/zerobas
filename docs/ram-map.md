@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **471** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **99** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -560,11 +560,12 @@ extents the standard already fixes would be noise, not rigour.
 | `$F845` |  | `basic` | `TKEXP` | signed explicit exponent, saturated +-9999 (2) |  |
 | `$F846` | 1 B | `basic` | `MUL_I` | fp_mul: outer-loop digit index i, 13 downto 0; |  |
 | `$F847` |  | `basic` | `MSARG/MUL_PP/TKEXPD` | fp_mul: MULPROD write-cursor for the inner loop (2) |  |
-| `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) |  |
-| `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) |  |
-| `$F84B` |  | `basic` | `TKSRCSAVE` | (2) |  |
-| `$F84C` | 1 B | `basic` | `FP_OPMODE` | combine_add/combine_sub shared body: 0=add, |  |
-| `$F84D` | 2 B | `basic` | `WSRC` | widen_fac_to/widen_lhsframe_to (shared unpack |  |
+| `$F847` | 8 B | `disk` | `ARG` | PUBLISHED: the math pack's second operand (8 B) |  |
+| `$F848` | 1 B | `basic` | `TKEXPSIGN` | 1 = the exponent being parsed is negative (1) | `disk` ARG |
+| `$F849` | 2 B | `basic` | `TKDEXP` | signed dec_exp, pre-/post-round (2) | `disk` ARG |
+| `$F84B` |  | `basic` | `TKSRCSAVE` | (2) | `disk` ARG |
+| `$F84C` | 1 B | `basic` | `FP_OPMODE` | combine_add/combine_sub shared body: 0=add, | `disk` ARG |
+| `$F84D` | 2 B | `basic` | `WSRC` | widen_fac_to/widen_lhsframe_to (shared unpack | `disk` ARG |
 | `$F84F` | 2 B | `basic` | `FP_LHSVAL` | combine_*: the LHS operand's plain int16 value, |  |
 | `$F851` | 2 B | `basic` | `FP_TMP_B` | combine_*: the RHS operand's plain int16 value, |  |
 | `$F853` | 1 B | `basic` | `FP_RSIGN` | signed_div_de_bc/signed_mod_de_bc: result sign (1) |  |

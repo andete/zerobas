@@ -650,7 +650,7 @@ PATCH_ROOTS = ('cbios_chput_ttypos',)
 # through a `ds` pad. Declared roots, asserted to resolve, as C-BIOS's patch
 # roots are.
 PIN_ROOTS = ('basicint_3297', 'basicint_6cf3', 'basicint_taprd',
-             'basicint_tapst', 'basicint_run', 'basicint_73e5')
+             'basicint_tapst', 'basicint_run', 'basicint_73e5', 'makint')
 
 
 def _assert_disk_resolves_locally(m, abi):

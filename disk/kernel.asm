@@ -834,7 +834,7 @@ dsx_lp:
                 ret
 
 ; ms_eof -- H.EOF: HL = the block. DAC := -1 (VALTYP 2) when an input file's next byte is the end or a
-; Ctrl-Z, else 0.
+; Ctrl-Z, else 0, through MAKINT ($2F99), as the NMS 1200's.
 ; ms_loc / ms_lof -- H.LOC / H.LOF: HL = the block. DAC := the value as a double (VALTYP 8): LOF the size
 ; (+16..19, the bytes committed in whole records for a file being written), LOC the random record (+33..35):
 ; the bytes read into the record for an input file (256 after the first line of a 1,293 B one), the bytes
@@ -851,9 +851,8 @@ ms_eof:
                 sbc     a,a
                 ld      l,a
                 ld      h,a
-                ld      (FAC+2),hl
-                ld      a,2
-                jr      msf_ret
+                call    $2F99               ; MAKINT: DAC := HL, VALTYP 2
+                jr      ms_iy2
 ms_loc:
                 ld      a,33
                 jr      msl_go
@@ -877,7 +876,6 @@ msl_go:
                 ld      e,a                 ; E:HL = the value (24 bits: a floppy file's size)
                 call    u24_dbl
                 ld      a,8
-msf_ret:
                 ld      (FACTYP),a
 ms_iy2:
                 ld      iy,2                ; BASIC's return word

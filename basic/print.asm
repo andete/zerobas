@@ -224,15 +224,6 @@ exp_stmt_end:
                 cp      COLON
                 jp      z,exec_stmt         ; trailing ';' before ':' -> no newline
                 jp      exp_loop
-    IF BASICINT_PINS
-; ms_uhl_sng -- $46FF's body (basic/vars.asm): ev_f_uword makes DAC the double of the unsigned HL, FRCSNG
-; rounds it to the single. IX is kept, as on the reference: ev_f_uword steps it, and the NMS 1200 calls
-; $46FF twice with one IX (CALBAS's address).
-ms_uhl_sng:
-                call    ev_f_uword
-                dec     ix
-                jp      zb_frcsng
-    ENDIF
 exp_nl_stmt:
                 call    print_crlf
                 jp      exec_stmt           ; HL on ':' -> exec_stmt steps over it

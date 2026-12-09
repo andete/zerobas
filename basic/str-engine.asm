@@ -1175,16 +1175,40 @@ ms_strini:
                 ld      a,c
                 ret
     ENDIF
+    IF BASICINT_PINS
+; ms_uhl_sng -- $46FF's body (basic/vars.asm): ev_f_uword makes DAC the double of the unsigned HL, FRCSNG
+; rounds it to the single. IX is kept, as on the reference: ev_f_uword steps it, and the NMS 1200 calls
+; $46FF twice with one IX (CALBAS's address). ARG is kept too, as on the reference: the NMS 1200's LOF
+; puts a product in ARG before the second call and adds it after, and our float scratch shares ARG's
+; last bytes (MSARG, basic/sysvars.inc).
+ms_uhl_sng:
+                ld      de,(MSARG+4)
+                push    de
+                ld      de,(MSARG+6)
+                push    de
+                call    ev_f_uword
+                dec     ix
+                call    zb_frcsng
+                pop     de
+                ld      (MSARG+6),de
+                pop     de
+                ld      (MSARG+4),de
+                ret
+    ENDIF
 ; MAKINT ($2F99), a published entry (MSX2 Technical Handbook): DAC := the integer HL. A disk ROM's EOF
 ; (the NMS 1200's, through CALLF) answers -1 through it. Measured on the reference: DAC+2 = HL,
-; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours sets DAC only.
+; VALTYP = 2, A = 2, flags and BC / DE / HL kept (scratchpad/AE_nmscalbas_ref.out); ours the same.
 ; It must be here in page 0: a CALLF to it maps only page 0, page 1 stays the caller's.
+ms_makint:
+                ld      (DAC+2),hl
+                ld      a,2
+                ld      (VALTYP_PUB),a
+                ret
     IF BASICINT_PINS
                 ds      $2F99 - $, $00
     ENDIF
 makint:                                     ; $2F99
-                ld      (DAC+2),hl
-                ret
+                jp      ms_makint
 sfm_reject2:
                 pop     bc                  ; discard p
                 pop     bc                  ; discard temp

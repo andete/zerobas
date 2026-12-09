@@ -282,61 +282,28 @@ disk_banner:
                 db      "ZB Disk BASIC 1.0"  ; both hosts print it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
-; u24_dbl -- DAC := E:HL, unsigned, as a BCD double: (sign | 64 + the digit count), then two digits a byte,
-; high nibble first; 0 is all zero bytes.
+; u24_dbl -- DAC := E:HL, unsigned, as a double (E x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
+; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
+; Evidence: scratchpad/AE_nmscalbas_ref.out (LOF and LOC on the NMS 1200).
 u24_dbl:
-                push    hl
+                push    hl                  ; [the low word]
+                ld      l,e
+                ld      h,0
+                call    udb_sng             ; DAC := the high word
+                ld      bc,$6545
+                ld      de,$6053            ; the single 65536
+                call    $325C
                 ld      hl,FAC
-                ld      b,8
-udb_clr:
-                ld      (hl),0
-                inc     hl
-                djnz    udb_clr
+                ld      de,ARG
+                ld      bc,8
+                ldir                        ; ARG := the high part
                 pop     hl
-                ld      c,b                 ; C = the digits, pushed low one first
-udb_div:
-                ld      a,e
-                or      h
-                or      l
-                jr      z,udb_pack
-                xor     a                   ; E:HL /= 10, A = the remainder
-                ld      b,24
-udb_bit:
-                add     hl,hl
-                rl      e
-                rla
-                cp      10
-                jr      c,udb_nb
-                sub     10
-                inc     l
-udb_nb:
-                djnz    udb_bit
-                push    af
-                inc     c
-                jr      udb_div
-udb_pack:
-                ld      a,c
-                or      a
-                ret     z
-                add     a,$40
-                ld      hl,FAC
-                ld      (hl),a
-udb_pk:
-                inc     hl
-                pop     af
-                rlca
-                rlca
-                rlca
-                rlca
-                ld      (hl),a
-                dec     c
-                ret     z
-                pop     af
-                or      (hl)
-                ld      (hl),a
-                dec     c
-                jr      nz,udb_pk
-                ret
+                call    udb_sng             ; DAC := the low word
+                call    $3042
+                jp      $269A               ; DAC += ARG
+udb_sng:
+                ld      ix,$46FF
+                jp      hkd_calbas
 
 ; ms_mks / ms_mkd -- H.MKS / H.MKD: the argument as a single through the Math-Pack's FRCSNG ($2FB2), then the
 ; string of its packed bytes. A double is the single with four zero mantissa bytes appended, exact in this BCD
@@ -429,8 +396,9 @@ dskf_fac:
 
 ; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD: the string argument's first 2 / 4 / 8 bytes as an integer /
 ; single / double. The argument comes as a descriptor at DAC+2 (VALTYP 3, measured); FRESTR ($67D0) frees the
-; temporary and gives the descriptor. Shorter than the width: Illegal function call.
-; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/AE_fbcvi_frestr.out.
+; temporary and gives the descriptor. Shorter than the width: Illegal function call. As the NMS 1200's, $2F08
+; moves the bytes into DAC by VALTYP (an integer to DAC+2).
+; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/AE_fbcvi_frestr.out, scratchpad/AE_nmscalbas_ref.out ($2F08).
 ms_cvi:
                 ld      c,2
                 jr      ms_cv
@@ -447,19 +415,15 @@ ms_cv:
                 cp      c
                 ld      a,5                 ; Illegal function call
                 jp      c,hk_err_exit
+                ld      a,c
+                ld      (FACTYP),a          ; VALTYP = the width: $2F08 moves that many bytes
                 inc     hl
                 ld      a,(hl)
                 inc     hl
                 ld      h,(hl)
                 ld      l,a                 ; HL = the bytes
-                ld      de,FAC
+                call    $2F08               ; into DAC by VALTYP
                 ld      a,c
-                cp      2
-                jr      nz,mcv_copy
-                ld      e,low (FAC+2)       ; an integer goes to DAC+2
-mcv_copy:
-                ld      b,0
-                ldir
                 jr      dskf_fac
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
