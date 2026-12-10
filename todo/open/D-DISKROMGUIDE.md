@@ -73,9 +73,9 @@
           the project's policy, as the attestation header does).
       🧭 **JOOST 2026-12-10, on what ships to C-BIOS:** "I want the docs shipped with C-BIOS to be all useful and
         digestable by humans". disk/PROVENANCE.md is zerobas's own log and does not ship: the 23 source headers name
-        it as zerobas's file. A porter's page (building it, what the host must provide, a boot disk, the known
-        differences) is written into disk/docs from docs/disk/cbios-integration.md in the settled format;
-        port-readiness.md is zerobas's status map and stays in docs/disk/.
+        it as zerobas's file. port-readiness.md and cbios-integration.md are zerobas's working notes and stay in
+        docs/disk/ (Joost does the port himself). disk/docs/porting.md was a draft Claude offered from the
+        integration note; Joost: "porting doc is fine".
       🧭 **JOOST 2026-12-10, on the first BDOS batch: gaps found while documenting are filed.** Before a page lists
         something as not measured, check the spec pages (docs/bdos/, docs/disk/), the `bdos-acceptance` rows and the
         items, open and done: the first batch had called write protect, a full directory and the DTA unmeasured
