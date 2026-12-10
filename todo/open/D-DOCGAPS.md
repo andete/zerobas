@@ -67,5 +67,13 @@
         - [H.DGET](../../disk/docs/hooks/H.DGET.md): where the record lands for GET.
         - [H.NOFO](../../disk/docs/hooks/H.NOFO.md): the other registers on return.
         - [H.LOC](../../disk/docs/hooks/H.LOC.md) / [H.LOF](../../disk/docs/hooks/H.LOF.md): a random file.
+      **hooks/**, the statements and the system (2026-12-10):
+        - [H.FILE](../../disk/docs/hooks/H.FILE.md): LFILES's errors (a printer case waits for the printer).
+        - [H.COPY](../../disk/docs/hooks/H.COPY.md): a disk filling up mid-copy; a write-protected disk; device names.
+        - [H.DSKF](../../disk/docs/hooks/H.DSKF.md): an error raised with a file open.
+        - [H.DSKI](../../disk/docs/hooks/H.DSKI.md): what sector −1 reads.
+        - [H.DSKO](../../disk/docs/hooks/H.DSKO.md): a write-protected disk.
+        - [H.RUNC](../../disk/docs/hooks/H.RUNC.md): which calls after the cold start the handler must ignore.
+        - [H.FORM](../../disk/docs/hooks/H.FORM.md): the keys the dialogue takes besides the choices.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

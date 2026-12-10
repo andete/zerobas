@@ -1,0 +1,35 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.DSKF ($FE12) — DSKF(d)
+
+Answers the free clusters on a drive.
+
+**Called by:** MS-BASIC; a function hook: the argument is already evaluated, in DAC with its type in VALTYP. The handler leaves by the function exit or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+
+## Behaviour
+
+The answer is an integer: free clusters, which on a 720 KB disk are kilobytes (706 on the empty test disk). Drive 0 is the current drive, 1 is A:.
+
+## Errors
+
+| Situation | Error |
+|---|---|
+| a drive above 2 | 62 Bad drive name |
+| an argument below 0 or above 255 | 5 Illegal function call |
+
+## Our implementation
+
+`hk_dskf` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm).
+
+## Evidence
+
+[the DSKF page, with its measurements](../../../docs/keywords/DSKF.md)
+
+## Not yet measured
+
+- An error raised with a file open (the same case once lost its code on KILL, NAME and COPY).
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

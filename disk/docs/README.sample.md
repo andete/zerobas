@@ -50,6 +50,12 @@ flowchart TD
      [H.INDS](hooks/H.INDS.md) · [H.BAKU](hooks/H.BAKU.md) · [H.DGET](hooks/H.DGET.md) · [H.EOF](hooks/H.EOF.md) ·
      [H.LOC](hooks/H.LOC.md) · [H.LOF](hooks/H.LOF.md) · [H.NTFL](hooks/H.NTFL.md) · [H.BINS](hooks/H.BINS.md) ·
      [H.BINL](hooks/H.BINL.md)
+   - the statements and functions: [H.FILE](hooks/H.FILE.md) (FILES) · [H.KILL](hooks/H.KILL.md) ·
+     [H.NAME](hooks/H.NAME.md) · [H.COPY](hooks/H.COPY.md) · [H.DSKF](hooks/H.DSKF.md) · [H.DSKI](hooks/H.DSKI.md) ·
+     [H.DSKO](hooks/H.DSKO.md) · [H.FIELD](hooks/H.FIELD.md) · [H.LSET](hooks/H.LSET.md) · [H.RSET](hooks/H.RSET.md) ·
+     [H.MKI](hooks/H.MKI.md) · [H.MKS](hooks/H.MKS.md) · [H.MKD](hooks/H.MKD.md) · [H.CVI](hooks/H.CVI.md) ·
+     [H.CVS](hooks/H.CVS.md) · [H.CVD](hooks/H.CVD.md)
+   - the system: [H.ERRP](hooks/H.ERRP.md) · [H.RUNC](hooks/H.RUNC.md) · [H.PHYD](hooks/H.PHYD.md) · [H.FORM](hooks/H.FORM.md)
    - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
 3. **[Every address on one page](index-by-address.md).**
 

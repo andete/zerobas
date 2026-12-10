@@ -1,0 +1,37 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.DSKO ($FDEF) — DSKO$ d,s
+
+Writes the disk system's sector buffer to a sector.
+
+**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit (NEWSTT) or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+
+## Behaviour
+
+The buffer is the one [DSKI$](H.DSKI.md) reads into (the word at $F351). It writes below the file system, so it can damage a disk.
+
+## Errors
+
+| Situation | Error |
+|---|---|
+| `DSKO$ 0`, or three arguments | 2 Syntax error |
+| `DSKO$` alone | 24 Missing operand |
+| a string drive | 13 Type mismatch |
+| drive 2 | the swap prompt |
+
+## Our implementation
+
+`hk_dsko` in [disk/kernel-console.asm](../../kernel-console.asm). The CF-3300 claims the hook at $FDEF.
+
+## Evidence
+
+[the DSKO$ page, with its measurements](../../../docs/keywords/DSKO$.md) · [the arguments on three machines](../../../scratchpad/AE_step2_basic.out)
+
+## Not yet measured
+
+- A write-protected disk.
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

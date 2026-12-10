@@ -1,0 +1,39 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.FILE ($FE7B) — FILES and LFILES
+
+Lists the names of the files on the disk, all or those matching a pattern, on the screen (FILES) or the printer (LFILES).
+
+**Called by:** MS-BASIC; a statement hook: HL is the text just past the keyword, A the next character. The handler leaves by the statement exit (NEWSTT) or the error exit; see [how a hook works](../overview/basic-hooks.md#statement-and-function-hooks).
+
+## Behaviour
+
+`FILES` lists every file, `FILES "pattern"` those matching, with `?` and `*` as wildcards, in directory
+order, several names per line as the screen width allows. LFILES sends the same listing to the printer.
+
+## Errors
+
+| Situation | Error |
+|---|---|
+| no file matches; an empty disk | 53 File not found |
+| a drive past B: | 62 Bad drive name |
+| a number instead of a pattern | 13 Type mismatch |
+| junk after the statement | 2 Syntax error |
+| no disk in the drive | 70 Disk offline |
+
+## Our implementation
+
+`hk_files` in [disk/kernel-filecmd.asm](../../kernel-filecmd.asm).
+
+## Evidence
+
+[the FILES page, with its measurements](../../../docs/keywords/FILES.md) · [the LFILES page, with its measurements](../../../docs/keywords/LFILES.md)
+
+## Not yet measured
+
+- LFILES's errors (a case that reaches the printer waits for it).
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)
