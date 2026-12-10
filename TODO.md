@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (207)
+## Open (208)
 
 ### TIER 1 (19)
 
@@ -218,7 +218,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (13)
+### OTHER (14)
 
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -233,6 +233,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 - [ ] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook** -> [D-RETIREDNAMES](todo/open/D-RETIREDNAMES.md) <!-- item:open/D-RETIREDNAMES -->
 - [ ] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial** -> [D-DISKROMGUIDE](todo/open/D-DISKROMGUIDE.md) <!-- item:open/D-DISKROMGUIDE -->
+- [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
 ### STANDING (8)
 

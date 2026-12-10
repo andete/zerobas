@@ -35,3 +35,19 @@
         this item writes live in disk/docs/ and ship with the disk-ROM sources, so a port that takes only the
         hand-off files still has every page a comment points at. A pointer names the file and its section (e.g.
         `; see disk/docs/disk-basic-hooks.md, "Output"`), never a docs/ page outside disk/. docs/ pages may link in.
+      🧭 **JOOST 2026-12-10: THE FORMAT, settled on three sample pages** ("I like the sample", "H.BAKU looks super",
+        "happy with the docs plan"): [README.sample.md](../../disk/docs/README.sample.md),
+        [hooks/H.BAKU.md](../../disk/docs/hooks/H.BAKU.md), [bdos/FOPEN.md](../../disk/docs/bdos/FOPEN.md),
+        [fixed/5C11.md](../../disk/docs/fixed/5C11.md).
+        - Layout: disk/docs/README.md, overview/ (short narrative pages), and one page per entry in bios/, bdos/,
+          hooks/ and fixed/; index-by-address.md. Names only, no chapter numbers. Mermaid diagrams.
+        - Every entry page: what it is, Called by, In / Out, Behaviour, Errors, Our implementation, Differences,
+          Evidence, Not yet measured, See also. Every term the page uses is defined on it (or linked).
+        - The page carries its own digest of what was measured (a table); raw logs are linked as raw logs, with a
+          key to reading them, never as the only evidence.
+        - Only functional pages ship: the tier2-*/spec-* notebooks move to docs/archive/disk/. Shipped pages link
+          by relative path only inside disk/; a check refuses any other relative link. Evidence links become
+          commit permalinks (a tool pins them; the gate flags one whose file has changed since its commit).
+        ➡️ Order: the BDOS pages (from docs/bdos/), the BIOS entries (from docs/disk/), the hooks (from
+          disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
+          tools alongside; then the comment pointers.

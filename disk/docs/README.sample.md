@@ -1,0 +1,44 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# The MSX1 disk ROM
+
+A disk ROM is the 16 KB cartridge ROM on a disk interface. It drives the floppy controller, adds the
+disk statements to MSX BASIC, and starts MSX-DOS. These pages describe what one must do, measured on
+real disk ROMs (the National CF-3300 and the Philips NMS 1200), and how ours does it.
+
+## A disk ROM's life
+
+```mermaid
+flowchart TD
+    P[Power on] --> I["INIT: claim RAM, hooks and the drive table"]
+    I --> K{boot sector on the disk?}
+    K -- "MSX-DOS on it" --> D["MSX-DOS: the BDOS at $F37D"]
+    K -- no --> B["MSX BASIC with disk statements"]
+    B -- "a file statement" --> H["the BASIC hooks: H.NULO, H.INDS, H.BAKU, ..."]
+    H --> F["the file channels"]
+    F --> S["the BIOS entries: DSKIO, DSKCHG, ..."]
+    D --> S
+    S --> C["the floppy controller"]
+    B -- "CALL SYSTEM" --> D
+    D -- "BASIC command" --> B
+```
+
+## Reading order
+
+1. **Overview:** [Boot and INIT](overview/boot-and-init.md) · [The hardware and the driver](overview/hardware-and-driver.md) ·
+   [How a BASIC hook works](overview/basic-hooks.md) · [File channels](overview/file-channels.md) ·
+   [MSX-DOS](overview/msx-dos.md) · [FAT12](overview/fat12.md) · [Where we differ](overview/differences.md)
+2. **Reference, one page per entry:**
+   - [BIOS entries](bios/): DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT, ...
+   - [BDOS functions](bdos/): e.g. [FOPEN](bdos/FOPEN.md)
+   - [BASIC hooks](hooks/): e.g. [H.BAKU](hooks/H.BAKU.md)
+   - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
+3. **[Every address on one page](index-by-address.md).**
+
+## Every reference page has the same parts
+
+What it is · Called by · In / Out · Behaviour · Errors · Our implementation · Differences · Evidence ·
+Not yet measured.
