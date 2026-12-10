@@ -227,4 +227,9 @@
         STOP then `x`: `A>x`; STOP twice: clean), CTRL+STOP stops it like ^C -- 4 / 4 SAME
         ([`AE_stopkey.out`](../../scratchpad/AE_stopkey.out); the CTRL+STOP row shows the key reaches the machine, so the
         STOP rows do not agree for the wrong reason). stop / stopx / ctrlstop are rows of `ctlout-acceptance` now.
-        Left of gap 7: STROUT per character.
+        ✅ **GAP 7 CLOSED (2026-12-10): STROUT per character.** LONGSTR.COM prints 200 lines as ONE `$`-string
+        through BDOS $09 (scratchpad/strout_probe.py): Ctrl-C, Ctrl-S then `x`, a letter, CTRL+STOP -- 4 / 4 SAME.
+        Both check the keys at every character: at four key times `^C` lands mid-line on both, the place moving
+        with the time ([`AE_strout_ctl.out`](../../scratchpad/AE_strout_ctl.out); the first run's "DIVERGES" was the classifier missing a `^C`
+        split by the 40-column wrap, and the CF-3300's line-start `^C` a coincidence of timing). Seen on the way:
+        at the same key time ours had printed about twice as many lines as the CF-3300 (line 62 against 30).
