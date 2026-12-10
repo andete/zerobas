@@ -82,6 +82,7 @@ disk kernel-filecmd.asm unused hkn_a
 disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
 disk kernel-rdblk.asm unused dsb_key
+disk kernel-rdblk.asm unused hook_tab
 disk kernel-rdblk.asm unused k47b2_pos_done
 disk kernel-rdblk.asm unused kr_copy
 disk kernel-wrblk.asm unused wpe_seek
