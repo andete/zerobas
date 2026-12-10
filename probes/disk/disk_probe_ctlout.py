@@ -9,6 +9,9 @@ and at A> type `TYPE BIG.TXT`; 8 s later -- while the lines print on both machin
     ctrlc    Ctrl-C                        -> STOPPED: `^C` on the screen, A> long before the file's end
     ctrlsx   Ctrl-S, then `x` 3 s later    -> PAUSED: the whole file, and a CLEAN A> (the resuming key eaten)
     letter   `x`                           -> TYPE-AHEAD: the whole file, then `A>x` (the key kept)
+    stop     the STOP key                  -> not a pause under MSX-DOS: the whole file, a clean A>
+    stopx    STOP, then `x` 3 s later      -> the whole file, then `A>x`
+    ctrlstop CTRL+STOP                     -> STOPPED, as Ctrl-C
 
 Each run's outcome is classed from its own screen (STOPPED / FULL-CLEAN / FULL-X / other); a row is SAME when the two
 machines' classes agree. (The keys go in at 8 s, not earlier: before the file is read, zerobas's disk read masks
@@ -31,10 +34,17 @@ from disk_probe_bdos import fat12_add  # noqa: E402
 
 AT = 8.0
 CTRL = "keymatrixdown 6 2; after time 0.1 {type %s}; after time 0.5 {keymatrixup 6 2}"
+STOP = "keymatrixdown 7 16; after time 0.3 {keymatrixup 7 16}"
+CSTOP = "keymatrixdown 6 2; keymatrixdown 7 16; after time 0.3 {keymatrixup 7 16; keymatrixup 6 2}"
 ROWS = {
     "ctrlc": (f"after time {AT} {{{CTRL % 'c'}}}", "STOPPED"),
     "ctrlsx": (f"after time {AT} {{{CTRL % 's'}}}; after time {AT + 3} {{type x}}", "FULL-CLEAN"),
     "letter": (f"after time {AT} {{type x}}", "FULL-X"),
+    # the STOP key (matrix row 7, bit 4): alone it does not pause MSX-DOS's output; with CTRL it stops it like ^C
+    # (scratchpad/AE_stopkey.out, 2026-12-10)
+    "stop": (f"after time {AT} {{{STOP}}}", "FULL-CLEAN"),
+    "stopx": (f"after time {AT} {{{STOP}}}; after time {AT + 3} {{type x}}", "FULL-X"),
+    "ctrlstop": (f"after time {AT} {{{CSTOP}}}", "STOPPED"),
 }
 TEXT = b"".join(b"LINE %03d THE QUICK BROWN FOX JUMPS OVER\r\n" % i for i in range(200)) + b"\x1a"
 MACHINES = (("CF", "National_CF-3300"), ("ZB", os.environ.get("DOSSESSION_ZB_MACHINE") or "C-BIOS_MSX1_EU_REPACK_DISK"))

@@ -222,3 +222,9 @@
         (2026-12-02: zerobas HUNG -- D-DSKFMTWP, filed and fixed), ~~on an empty drive~~ (2026-12-02, dskfmt.asm `--waitkey`
         and an eject: A 2 Cy 1 B 0 on both, predicted: hit -- and D-DSKIOMEDIA found on the way). ✅ GAP 8 CLOSED: every row measured; its differences are
         D-FULLWRITE's residue, D-DSKFMTWP's B, D-DSKIOMEDIA.
+      📏 **GAP 7, THE STOP KEY (2026-12-10):** typed while `TYPE BIG.TXT` prints (disk_probe_ctlout.py's harness,
+        matrix row 7 bit 4): STOP alone does not pause MSX-DOS's output on either machine (the whole file, a clean A>;
+        STOP then `x`: `A>x`; STOP twice: clean), CTRL+STOP stops it like ^C -- 4 / 4 SAME
+        ([`AE_stopkey.out`](../../scratchpad/AE_stopkey.out); the CTRL+STOP row shows the key reaches the machine, so the
+        STOP rows do not agree for the wrong reason). stop / stopx / ctrlstop are rows of `ctlout-acceptance` now.
+        Left of gap 7: STROUT per character.

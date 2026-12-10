@@ -1,0 +1,4 @@
+SAME     stop      CF FULL-CLEAN   ZB FULL-CLEAN
+SAME     stopx     CF FULL-X       ZB FULL-X
+SAME     stopstop  CF FULL-CLEAN   ZB FULL-CLEAN
+SAME     ctrlstop  CF STOPPED      ZB STOPPED

@@ -88,7 +88,6 @@ disk kernel-filecmd.asm unused hkc_ref
 disk kernel-filecmd.asm unused hkc_to
 disk kernel-filecmd.asm unused hkf_chk
 disk kernel-filecmd.asm unused hkn_a
-disk kernel-filecmd.asm unused hkn_syn
 disk kernel-hooks.asm unused init
 disk kernel-hooks.asm unused install_basic_hooks
 disk kernel-rdblk.asm unused dsb_key
