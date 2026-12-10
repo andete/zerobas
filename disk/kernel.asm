@@ -159,7 +159,7 @@ mf_miss:
                 pop     af                  ; (A and the flags are fren_miss's)
                 jp      fren_miss
                 ds      $4E4B - $, $00  ; the $4E4B kernel veneer
-                jp      k_4E4B          ; $4E4B: COMMAND.COM-load kernel veneer
+                ret                     ; $4E4B: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- the $F37D door: a 5-byte CALLF at $F331, as on the CF-3300 (oracle: scratchpad/door_probe.py; MSX2 TH CALLF) ---
 ; $F37D jumps to F37D_DOOR = `RST 30h / HOOK_SLOT / bdos_entry / RET`. The CF-3300's door at $F331 reads
 ; page 0's $0030-$0032 and, with page 0 = RAM holding our own trap at $0030, runs that trap: a plain CALLF
@@ -259,7 +259,7 @@ bsv_put:
                 pop     hl
                 ret
                 ds      $4EDE - $, $00  ; pad to the $4EDE kernel veneer
-                jp      k_4EDE          ; $4EDE: COMMAND.COM-load kernel veneer
+                ret                     ; $4EDE: a COMMAND.COM-load kernel entry, no body: returns at once
 ; --- more BDOS functions for $F37D (oracle; MSX2 TH BDOS table)
 ; A boot loader running in the boot code's environment (page 1 = this ROM) calls these too: ROBOCOP
 ; calls $09, $1A, $11, $0F, $27 and runs on the CF-3300 (scratchpad/bootpath_robocop_bdos.out).

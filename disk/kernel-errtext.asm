@@ -332,7 +332,7 @@ hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
                 ds      $75A5 - $, $00
-                jp      k_75A5          ; $75A5
+                ret                     ; $75A5: a kernel entry with no body: returns at once
 
 ; fcb_mark_written -- what a WRITE does to the FCB, as the CF-3300: +20..21 := the date 0821h, +22..23 := time 0,
 ; and +24's 40h cleared. in: HL = the FCB; out HL = +24; trashes BC, DE
@@ -743,7 +743,7 @@ mpd_no:                                     ; one character and `:` but not A: /
                 ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (scratchpad/AE_namescout.out)
                 jp      hk_err_exit
                 ds      $77B8 - $, $00
-                jp      k_77B8          ; $77B8
+                ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---
 ; IX = the channel's row.
 
@@ -825,10 +825,6 @@ bb_version:
                 ret
                 ds      $782B - $, $00
 ; --- contract bodies (stubs; filled in milestone 4; added as each veneer lands) ---
-k_402D:                                     ; these four share k_782B's `ret` too
-k_41FD:
-k_4558:
-k_46C8:
 ; k_47B2 -- faithful Random Block Read (tier2-m31-rdblk-randrecord-spec.md §3). The kernel's $27 RDBLK
 ; handler CALLs $47B2 for the boot-time COMMAND.COM self-load, the runtime typed-command TPA load and every
 ; running program's user-level $27 (arbitrary RR/RS/HL, e.g. BDOSX): one body serves all by contract, never
@@ -848,7 +844,8 @@ k_46C8:
 ; CLEAN-ROOM: our own file layer streaming into the caller's own DTA; COMMAND.COM
 ; is data we copy, never disassembled. Contract from the public map.grauw.nl
 ; _RDBLK doc + black-box behavioural characterisation (§1).
-; k_47B2 is fat.asm's `jp` at $47B2 itself. The canonical entries with no body yet share one `ret`.
+; k_47B2 is fat.asm's `jp` at $47B2 itself. The canonical entries with no body yet share one `ret`; a pinned
+; entry with no body is a `ret` at its own address.
 k_4919:
 k_4935:
 k_498C:
@@ -857,12 +854,7 @@ k_4A39:
 k_4B59:
 k_4BE5:
 k_4C25:
-k_4E4B:
-k_4EDE:
-k_5FE5:
 k_607B:
-k_75A5:
-k_77B8:
 k_782B:         ret
 
 ; p1_blit_tmpl -- blit routine (§8.35), LDIR'd to P1_BLIT ($E77A) by build_resident. dskio (page-1 ROM) calls

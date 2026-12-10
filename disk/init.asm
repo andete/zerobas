@@ -47,7 +47,8 @@
                 ; Evidence: disk/docs/fixed/4025.md.
 k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
                 ds      $402D - $, $00  ; pad $4028-$402C (unmeasured)
-                jp      k_402D          ; $402D: COMMAND.COM-load kernel entry (Tier-2)
+                ret                     ; $402D: a COMMAND.COM-load kernel entry, no body: returns at once
+                ds      $4030 - $, $00
                 ld      hl, (CLAIM_D)   ; $4030: return our work-area base -- GETWRK_AREA - N, N the
                 ret                     ; ($4033) foreign claim (init_gate);
                                         ; HL = work area, all else preserved

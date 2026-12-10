@@ -622,7 +622,7 @@ op_lfiles:
                 cp      DISKOP_SEL_LFILES
                 ret
                 ds      $4558 - $, $00      ; anchor the canonical address
-                jp      k_4558              ; $4558: COMMAND.COM-load kernel veneer
+                ret                         ; $4558: a COMMAND.COM-load kernel entry, no body: returns at once
 ; fmt_key / fmt_echo -- FORMAT's key read / echo.
 fmt_key:
                 ld      hl,(FDC_DEST)

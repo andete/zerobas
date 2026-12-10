@@ -175,7 +175,7 @@ hkn_up:
                 sub     32
                 ret
                 ds      $41FD - $, $00      ; anchor the canonical address
-                jp      k_41FD              ; $41FD: COMMAND.COM-load kernel veneer
+                ret                         ; $41FD: a COMMAND.COM-load kernel entry, no body: returns at once
 ; wrblk_off24 -- WRBLK_REC (24 bits) := RR x RS, its low three bytes: the same product.
 wrblk_off24:
                 call    wmr_core

@@ -123,7 +123,7 @@ dsm_bump:
                 pop     hl
                 ret
                 ds      $46C8 - $, $00      ; pad up to the $46C8 entry
-                jp      k_46C8              ; $46C8: COMMAND.COM-load kernel veneer
+                ret                         ; $46C8: a COMMAND.COM-load kernel entry, no body: returns at once
 ; frl_alloc -- GET (GP_FLAGS 0): CF = 1, past the end. PUT: a new cluster in HL
 ; (marked end-of-chain), CF = 1 disk full (66 pending) / I/O.
 frl_alloc:

@@ -500,7 +500,7 @@ fdc_seek:
                 ld      a, CMD_SEEK
                 jp      fdc_cmd         ; fdc_restore's store
                 ds      $5FE5 - $, $00
-                jp      k_5FE5
+                ret                     ; $5FE5: a kernel entry with no body: returns at once
 ; --- the RANDOM record writer (own code) ---
 ; IX = the channel's FCB row throughout.
 
