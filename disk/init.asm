@@ -60,27 +60,12 @@ k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
 ; after the scan) runs `init_p2`, phase 2: the rest of the set-up and the DOS boot. Item 1 below is
 ; phase 1, item 2 phase 2.
 ;
-;   1. installs the standard HPHYD ($FFA7) -> DSKIO ($4010) inter-slot hook, so a real MSX-BASIC /
-;      MSX-DOS host that issues PHYDIO reaches our sector engine (provider-direction surface,
-;      docs/archive/disk/expansion-protocol.md §4a/§5). zerobas-BASIC itself does not use this hook; it
-;      reaches the file layer through the SYSTEM vector (item 2).
-;
-;   2. publishes the BDOS entry-point address into the SYSTEM sysvar ($F37D) and seeds the default
-;      DTA. zerobas-BASIC reaches the file layer through this vector, calling the entry across slots
-;      with CALSLT (address read back from $F37D, slot from the INIT scan's DISKSLOT capture).
-;      Differentially oracle-confirmed against real MSX-DOS 1.
-;
-; HPHYD hook idiom (observed on the National CF-3300, disk/PROVENANCE.md §INIT; MSX2 TH §2 inter-slot
-; calls): the 5 hook bytes are an inter-slot CALLF --
-;   F7 <slot> <lo> <hi> C9  =  RST 30h ; slot id ; target addr ; RET
-; F7 = RST 30h = CALLF, the BIOS inter-slot-call restart (a plain JP cannot cross slots). We point it
-; at our own DSKIO entry ($4010) with this ROM's slot byte.
-;
-; Own slot byte: the MSX cartridge/disk INIT convention passes the ROM's slot id to INIT in a register
-; (MSX2 TH cartridge-ROM INIT convention); established by black-box oracle -- a trace of the CF-3300
-; BIOS calling its disk INIT observed A = C = $87 = slot 3-1. zerobas-BASIC's own slot scan
-; (basic/initext.asm) likewise leaves the slot byte in A at the CALSLT to init_p2, phase 2, entered
-; from the H.RUNC handler `hrunc_h` (disk/kernel.asm).
+;   What INIT and H.RUNC must do, the H.PHYD bytes and the slot byte in A: disk/docs/overview/boot-and-init.md
+;   (oracle: the CF-3300; disk/PROVENANCE.md §INIT; MSX2 TH §2 inter-slot calls). zerobas-BASIC does not use
+;   H.PHYD: it reaches the file layer through the SYSTEM vector ($F37D, published here with the default DTA
+;   seeded), calling the BDOS entry across slots
+;   with CALSLT (the slot from the INIT scan's DISKSLOT capture). Its own slot scan (basic/initext.asm)
+;   likewise leaves the slot byte in A at the CALSLT to init_p2, entered from `hrunc_h`.
 init_p2:
 
                 ; --- publish the BDOS entry as an executable JP vector ---------
@@ -344,14 +329,11 @@ sltt_set:
                 ret
 
 
-; set_ramad -- populate RAMAD0-3 ($F341-4) with the host's RAM-slot id, so MSX-DOS can re-page RAM
-; into page 0. The real CF-3300 main BIOS sets only EXPTBL and leaves RAMAD to the disk ROM (black-box
-; differential, §8.8/§8.16); MSXDOS.SYS's resident init then reads RAMAD0-3 (84 reads observed on the
-; stock, §8.16) to map RAM where the page-0 BIOS ROM was. An empty slot ($FF) there wedges the CPU at
-; $0038 ($FF = RST 38h self-loop).
+; set_ramad -- RAMAD0-3 ($F341-4) := the host's RAM-slot id. Why a disk ROM fills them:
+; disk/docs/overview/boot-and-init.md, "INIT" (black-box oracle, §8.8/§8.16).
 ;
-; RAMAD is filled on every host: both references hold their RAM slot there from the Disk BASIC prompt
-; on, and software that finds RAM through these cells (MemMan's installer) reads it. Only the $F368
+; RAMAD is filled on every host; software that finds RAM through these cells (MemMan's installer)
+; reads it. Only the $F368
 ; table below is gated on the host having left RAMAD at $FF. C-BIOS does boot DOS on the *_BASIC_DISK
 ; machine (tier2-cbios-dosboot-autoexec-f340.md).
 ;

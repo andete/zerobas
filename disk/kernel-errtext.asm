@@ -101,7 +101,7 @@ hrunc_h:
                 ld      (H_RUNC), hl        ; all five RET, as the CF-3300 and the
                 ld      (H_RUNC + 2), hl    ; VG-8020 + HBD-F1 leave the hook
                 ; --- host contract item 4: the start-up-screen routine whose address the host's main ROM keeps
-                ; at $7D2F (docs/concepts/disk-rom-host.md): read the word with RDSLT from the main ROM's slot
+                ; at $7D2F (disk/docs/overview/boot-and-init.md, "H.RUNC"): read the word with RDSLT from the main ROM's slot
                 ; (EXPTBL) and CALSLT it there, as the HBD-F1 / NMS 1200 do. It sets up the machine's start-up screen
                 ; (TEXT1 on the VG-8020, SCREEN 1 on the Japanese machines) before MSX-DOS starts. RDSLT keeps HL and IX.
                 ; Evidence: scratchpad/AE_dosref_zbcalls.out.

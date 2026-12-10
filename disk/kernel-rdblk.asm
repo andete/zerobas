@@ -613,7 +613,7 @@ hook_tab:
                 hookrow H_NOFO, ms_nofo
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
-                hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (docs/archive/disk/disk-basic-hooks.md)
+                hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (disk/docs/overview/file-channels.md)
                 hookrow H_PARD, ms_pard
                 hookrow H_NODE, ms_node
                 hookrow H_NULO, ms_nulo

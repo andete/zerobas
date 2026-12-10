@@ -275,8 +275,8 @@ mdg_fin:
 ; pushed before the call, so the hook cell's `ret` lands on BASIC's next return. AF, BC, DE and HL reach
 ; BASIC as they are (BC, DE, HL wait in the alternate set). The frame slides up over the dropped bytes, so
 ; the call still returns through it.
-; The drops and which pushed word each register is: docs/archive/disk/disk-basic-hooks.md, "How a channel handler
-; returns".
+; The drops and which pushed word each register is: disk/docs/overview/file-channels.md, "How a channel
+; handler returns".
 ; Evidence: scratchpad/AE_chanret_ref.out.
 ch_drop:
                 exx

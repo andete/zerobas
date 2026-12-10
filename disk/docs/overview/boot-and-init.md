@@ -43,13 +43,20 @@ The BIOS finds the disk ROM by its `AB` header and calls its INIT. What a disk R
 | SAVSTK ($F6B1) | STKTOP − 2 |
 | TXTTAB / VARTAB / BOTTOM | unchanged ($8001 / $8003 / $8000) |
 
+INIT is entered with the disk ROM's own slot in A (and C): $87, slot 3-1, on the CF-3300.
+
 In INIT the disk ROM:
 1. lowers HIMEM ($FC4A) to its first value ($F195 on the CF-3300, through $F1BF) and rebuilds the layout under it;
 2. writes its work area's base ($F1BF on the CF-3300) into SLTWRK for its own slot;
-3. claims its hooks (see [How a hook works](basic-hooks.md)) — H.RUNC among them;
+3. claims its hooks (see [How a hook works](basic-hooks.md)) — H.RUNC among them, and [H.PHYD](../hooks/H.PHYD.md),
+   whose five bytes become `F7 <slot> $10 $40 C9`: an inter-slot call to its own DSKIO;
 4. sets up the drives: the drive count, DRVINF ($FB21), the drive table, so that a later cartridge's code
    finds the disk system up;
 5. closes BASIC's file 0 (its mode byte := 0), so that BASIC does not "close" garbage as a cassette file.
+
+**RAMAD0–3** ($F341–$F344) hold the RAM's slot from the Disk BASIC prompt on, on both references; the
+CF-3300's main BIOS leaves them alone, so the disk ROM fills them. MSX-DOS reads them to put RAM in page 0;
+an empty slot ($FF) there hangs the CPU at $0038.
 
 ## H.RUNC: the second step
 
