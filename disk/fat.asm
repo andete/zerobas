@@ -101,7 +101,7 @@ dc_unk:
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
-; BDOS function contract: docs/archive/disk/tier2-bdos-remaining-spec.md §2).
+; BDOS function contract: disk/docs/bdos/RDABS.md).
 ;   in:  DE = start logical sector, H = sector count, L = drive (ignored: single drive)
 ;   out: A = $00, C = the original sector count, B = D = E = H = L = $00 on success;
 ;        DE comes back unchanged and F = $42 (Z, N), as on the CF-3300
@@ -1463,7 +1463,7 @@ gdpb_popdone:
                 or      a                   ; Cy = 0 success
                 ret
 
-; --- fopen_fill_body: the page-1 FOPEN directory fill (tier2-m21-spec.md §5.2/§0.1) ---
+; --- fopen_fill_body: the page-1 FOPEN directory fill (disk/docs/bdos/FOPEN.md, Kernel entry) ---
 ; Reached as a page-1 tail-call from the kernel's FOPEN handler via the $4462 veneer
 ; (disk/driver.asm): the return address already on the stack is the kernel's own
 ; BDOS-exit trampoline (§0.1 Fact 4), so this body's exit A/F are the BDOS FOPEN
@@ -1540,7 +1540,7 @@ clr_f306:
                 ld      ($F306), a
                 ret
 
-; --- fren_body: MSX-DOS-1 kernel FREN ($17), canonical entry $4392 (tier2-m26-spec.md, tier2-m35-m36-tierc-fixes-spec.md §M35) ---
+; --- fren_body: MSX-DOS-1 kernel FREN ($17), canonical entry $4392 (disk/docs/bdos/FREN.md) ---
 ; Clean-room: reuses fat_mount/fat_find as fopen_fill_body does above -- searches the root
 ; directory for the FCB's old 8.3 name (+1..11, CP/M rename convention), then overwrites the
 ; matched entry's name field in place with the new 8.3 name (+17..27) and persists it via
@@ -1602,7 +1602,7 @@ fren_refuse:
                 call     clr_f306
                 jp      frm_ff
 
-; --- wrabs_body: MSX-DOS-1 WRABS ($30), canonical entry $4720 (tier2-m26-spec.md §2.5/§7) ---
+; --- wrabs_body: MSX-DOS-1 WRABS ($30), canonical entry $4720 (disk/docs/bdos/WRABS.md) ---
 ; RDABS's mirror, the DTA as the source; pinned by BDOSX3 record 23 (H=1): on success
 ; A=$00 B=$00 C=$01 D=$00 E=$00 H=$00 L=$00.
 ; img_inval's A = 0 is the drive: a WRABS may write the FAT behind the engine's back, so

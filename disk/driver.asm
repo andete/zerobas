@@ -222,7 +222,7 @@ k_436C:
                 jp      fdel_body           ; $436C: BDOS $13 FDEL canonical entry
 ; --- install_hook: write one 5-byte CALLF stub into a hook slot ---
 ; (MSX2 TH §2) The stub is `RST 30H ; slot byte ; addr-lo ; addr-hi ; RET`, as in all 35 hook
-; slots of the CF-3300 (scratchpad/hookdiff_probe.py, docs/archive/spec-basic-nodisk.md §5.2).
+; slots of the CF-3300 (oracle; disk/docs/overview/basic-hooks.md).
 ; in:  HL = hook address (a RAM cell in $FD9A..$FFE7); DE = target address in THIS ROM
 ; out: HL advanced past the stub. A = the slot byte (ibh_lp reloads it).
 install_hook:
@@ -628,8 +628,7 @@ fmt_key:
                 ld      hl,(FDC_DEST)
 jp_hl:                                      ; bdos_dskio's call into the handler
                 jp      (hl)
-; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (M24 slice A;
-; tier2-m24-fclose-multicluster-spec.md) --------------------------------------
+; --- MSX-DOS-1 kernel FCLOSE-finaliser entry: $456F (disk/docs/bdos/FCLOSE.md, Kernel entry) ---
 ; The RAM kernel implements the FCB write tier (FMAKE/WRSEQ/FCLOSE) itself and calls three
 ; page-1 canonical worker entries for it. This one, the FCLOSE finaliser, runs our own
 ; bdos_close (cheap no-op for a read-close, flush + fat_dir_update for a dirty
@@ -769,8 +768,7 @@ dpb_ptr:
                 ld      de, 21
                 add     hl, de
                 ret
-; --- MSX-DOS-1 kernel FMAKE-worker entry: $461D (M24 slice B;
-; tier2-m24-fclose-multicluster-spec.md) --------------------------------------
+; --- MSX-DOS-1 kernel FMAKE-worker entry: $461D (disk/docs/bdos/FMAKE.md, Kernel entry) ---
 ; The RAM kernel's BDOS $16 FMAKE handling calls this page-1 entry with the convention
 ; bdos_create already expects (DE = FCB pointer, FCB+1 = 11-byte 8.3 name; pinned black-box,
 ; ret = $D88A dispatcher class, DE = IY = $DA40), so the body is a direct tail call.

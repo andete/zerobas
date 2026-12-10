@@ -31,6 +31,9 @@ sequenceDiagram
 A handler runs in the disk ROM's slot, with page 1 on the disk ROM. Anything it calls in BASIC, it reaches
 through CALBAS ($0159), and before it leaves it puts page 1 back on BASIC.
 
+After boot, 35 cells on the CF-3300 hold such a stub (`F7 87 <addr> C9`); on the diskless VG-8020 the same
+cells hold `ret` ([the comparison](https://github.com/andete/zerobas/blob/7ea04f5a72e2/scratchpad/hookdiff_probe.py)).
+
 The NMS 1200 claims sixteen channel hooks: GETP, NOFO, NULO, NTFL, BINS, BINL, FILE, DGET, FILO, INDS, LOC, LOF,
 EOF, BAKU, PARD and NODE. It leaves SETF, MERG, SAVE, RSLF, SAVD, FPOS, DEVN and GEND to BASIC. The statement and
 function hooks (KILL, NAME, COPY, DSKF, DSKI$, DSKO$, MKI$, CVI, ...) are claimed the same way.

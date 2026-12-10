@@ -63,7 +63,7 @@ DISKOP_SEL_LFILES equ   3       ; dirverb: LFILES -> printer, one per line (sysv
 ; --- Standard hook + entry addresses (disk/PROVENANCE.md §INIT) -------------
 ; HPHYD is the standard PHYDIO hook a disk ROM installs so a host's physical disk
 ; I/O reaches the in-slot DSKIO. Source: public MSX hook table
-; (fms.komkon.org/MSX/Docs/Hooks.txt) + docs/archive/disk/expansion-protocol.md §2
+; (fms.komkon.org/MSX/Docs/Hooks.txt) + disk/docs/overview/boot-and-init.md
 ; (CF-3300 black-box trace: after boot $FFA7 held an RST 30h / slot $87 / RET).
 HPHYD           equ     $FFA7   ; PHYDIO hook (5 RAM bytes, default C9)
 ; DSKIO entry: this ROM base ($4000) + standard disk-ROM offset +$10 (MSX2 TH,
@@ -118,7 +118,7 @@ H_RSET          equ     $FE26   ; RSET
 H_FIELD         equ     $FE2B   ; FIELD
 H_FILE          equ     $FE7B
 H_FORM          equ     $FFAC   ; the BIOS FORMAT hook: H.FORM, MSX2 TH hook table;
-                                ; in the 35-cell census (docs/archive/spec-basic-nodisk.md §5.2)
+                                ; in the 35-cell census (disk/docs/overview/basic-hooks.md)
 H_RUNC          equ     $FECB   ; BASIC clears its program state (NEW / a typed line / RUN / the cold start):
                                 ; this ROM's phase 2 and DOS boot run from it (MSX2 TH hook table)
 H_GETP          equ     $FE4E   ; MS-BASIC: the file block's address and mode
