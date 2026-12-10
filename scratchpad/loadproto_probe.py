@@ -31,7 +31,7 @@ waiting on a RULING for, and it is a measurement, not a preference.
 top), and the slot-select state. It classifies an address into a REGION and
 reports the region. It never reads a ROM byte, never follows a hook cell's
 `<lo> <hi>`, never single-steps into ROM, never disassembles. That line is the
-one `disk/docs/expansion-protocol.md` §7 already operates on -- that spike's
+one `docs/archive/disk/expansion-protocol.md` §7 already operates on -- that spike's
 findings came from "setting openMSX breakpoints on documented hook addresses and
 reading the live Z80 register file / system work areas" -- and §2's rule stands
 unchanged: a target address inside the reference ROM is its internal detail,

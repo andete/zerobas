@@ -341,7 +341,7 @@ cig_eof:
 ; --- disk_prog_load: LOAD / RUN of a program from disk ------------------------
 ; DISK_FCB holds the drive and the 8.3 name (parse_disk_fcb). File 0 is opened with H.NULO as MS-BASIC opens
 ; it (ms_load_open); a tokenised file goes to the disk ROM's H.BINL, which loads it and never returns here
-; (disk/docs/disk-basic-hooks.md, "Hooks that never return"); an ASCII one is read here, line by line.
+; (docs/archive/disk/disk-basic-hooks.md, "Hooks that never return"); an ASCII one is read here, line by line.
 ; CF-out contract for the ASCII path (docs/spec-basic-runtail.md §3.2): CF clear = loaded, CF set = failed
 ; and reported; the callers that run the program refuse on CF.
 disk_prog_load:

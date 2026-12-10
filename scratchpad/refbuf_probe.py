@@ -19,7 +19,7 @@ regions, or disjoint ones -- and window 7 says whether the channel RE-READS its
 sector after a verb (a cache) or serves the next bytes from somewhere the verb
 never touched (a per-channel record buffer).
 
-🔴 CLEAN ROOM (disk/docs/expansion-protocol.md §7, §8.5). This probe records
+🔴 CLEAN ROOM (docs/archive/disk/expansion-protocol.md §7, §8.5). This probe records
 WRITE ADDRESSES, the writer's REGION (never its PC), the marker cell's values,
 and four documented work-area words (MEMSIZ/STKTOP/BOTTOM/HIMEM). It reads no
 ROM byte, dumps no RAM span, follows no hook, and never decodes the contents

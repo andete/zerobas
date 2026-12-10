@@ -2629,7 +2629,7 @@ esn_scan_lp:
                 inc     hl                  ; skip $0E,lo,hi
                 jr      esn_scan_lp
     IF BASICINT_PINS
-; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (disk/docs/disk-basic-hooks.md):
+; MS-BASIC's two boot locations an MSX1 disk ROM's H.RUNC handler uses (docs/archive/disk/disk-basic-hooks.md):
 ; the word at $7D2F, the start-up screen's routine (STARTUP_SCREEN, basic/sysvars.inc), and $7D31, the version line.
                 ds      $7D2F - $, $00
                 dw      STARTUP_SCREEN      ; $7D2F

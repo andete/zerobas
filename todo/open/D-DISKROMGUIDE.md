@@ -7,7 +7,7 @@
       The test: could someone write a working MSX1 disk ROM from docs/ alone, without reading our source? Today the
         pieces are spread: the boot and hand-over (docs/concepts/disk-rom-host.md), the disk BIOS entries and work
         area (docs/disk/), the BDOS calls (docs/bdos/), FAT12 and the errors (docs/concepts/disk.md), the BASIC hook
-        contract ([disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md); its "What is not yet
+        contract ([disk-basic-hooks.md](../../docs/archive/disk/disk-basic-hooks.md); its "What is not yet
         measured" list is this item's hole list for that step).
       ➡️ 1. A guide page (disk/docs/writing-a-disk-rom.md): the order a disk ROM's life runs in (header and INIT,
            claiming RAM and hooks, the BIOS entries, BASIC's hooks and the entries it calls back, the file channels,
@@ -34,9 +34,9 @@
       🧭 JOOST 2026-12-08, on how C-BIOS takes this: "I think 1 is the only sensible solution". The product pages
         this item writes live in disk/docs/ and ship with the disk-ROM sources, so a port that takes only the
         hand-off files still has every page a comment points at. A pointer names the file and its section (e.g.
-        `; see disk/docs/disk-basic-hooks.md, "Output"`), never a docs/ page outside disk/. docs/ pages may link in.
+        `; see docs/archive/disk/disk-basic-hooks.md, "Output"`), never a docs/ page outside disk/. docs/ pages may link in.
       🧭 **JOOST 2026-12-10: THE FORMAT, settled on three sample pages** ("I like the sample", "H.BAKU looks super",
-        "happy with the docs plan"): [README.sample.md](../../disk/docs/README.sample.md),
+        "happy with the docs plan"): [README.md](../../disk/docs/README.md) (the sample, promoted),
         [hooks/H.BAKU.md](../../disk/docs/hooks/H.BAKU.md), [bdos/FOPEN.md](../../disk/docs/bdos/FOPEN.md),
         [fixed/5C11.md](../../disk/docs/fixed/5C11.md).
         - Layout: disk/docs/README.md, overview/ (short narrative pages), and one page per entry in bios/, bdos/,

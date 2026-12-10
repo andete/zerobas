@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; RDBLK.COM — clean single-shot BDOS $27 RDBLK exerciser for the M31
-; random-record round-trip (disk/docs/tier2-m31-rdblk-randrecord-spec.md §6.2).
+; random-record round-trip (docs/archive/disk/tier2-m31-rdblk-randrecord-spec.md §6.2).
 ; Runs identically on OURS (C-BIOS + zerobas-disk) and STOCK (National CF-3300)
 ; via the real BDOS at $0005, then self-loops at `done` — the anchor for
 ; disk_probe_diff.py's `capture --at <done> --mem ...` differential. The runner

@@ -766,7 +766,7 @@ tapoof_lo:
 ; port 90H bit 1 (READ) is 0 (READY), latch the byte to port 91H, then pulse the
 ; active-low STROBE* on port 90H bit 0: assert with a $00 write, release with a
 ; $FF write. The whole-byte $00/$FF writes reproduce the on-the-wire sequence
-; observed on real hardware (disk/docs/tier2-lstout-characterisation.md §3.2).
+; observed on real hardware (docs/archive/disk/tier2-lstout-characterisation.md §3.2).
 ;
 ; The wait can be left with Ctrl-STOP (BREAKX is polled in it), as on the VG-8020
 ; (docs/bios/LPTOUT.md R-LO-F);

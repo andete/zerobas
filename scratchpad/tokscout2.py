@@ -2,7 +2,7 @@
 
 The answer decides what a relocation may move. `spec-diskbasic-relocation.md`'s
 Mechanism section says the dispatch is `$4004` STATEMENT expansion;
-`disk/docs/expansion-protocol.md` §1 says `+0004` is the `CALL`-statement handler,
+`docs/archive/disk/expansion-protocol.md` §1 says `+0004` is the `CALL`-statement handler,
 which is a different thing. Run each verb as a BARE STATEMENT under `ON ERROR` on
 a machine with NO DISK ROM: a word BASIC does not know answers Syntax error, and a
 word whose handler refuses answers Illegal function call.

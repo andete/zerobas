@@ -4334,7 +4334,7 @@ interchangeable interface is *sectors*; its filename logic is locked inside its
 Disk BASIC. So the basic-side FAT is the **necessary price** of the universal
 sector interface, **not** avoidable duplication. (True delegation — hosting the
 disk ROM's Disk BASIC extension — is the charter-raising Phase-2 item.) Full pinned
-contract: [`disk/docs/expansion-protocol.md`](disk/docs/expansion-protocol.md).
+contract: [`docs/archive/disk/expansion-protocol.md`](docs/archive/disk/expansion-protocol.md).
 
 - [x] **Host side (`zerobas-BASIC`)** — DONE. The FAT12 read+write engine is ported
       loader-side into [`basic/fat.asm`](basic/fat.asm) (from `disk/disk.asm`, our own
@@ -4389,7 +4389,7 @@ contract: [`disk/docs/expansion-protocol.md`](disk/docs/expansion-protocol.md).
       still stand under it. **Tier 2** — a real *filesystem* host (DOS/Disk-BASIC,
       which alone consumes GETDPB organically) — requires DOS-boot or Disk-BASIC
       hosting = **Phase 2**. See
-      [`disk/docs/provider-oracle-scope.md`](disk/docs/provider-oracle-scope.md).
+      [`docs/archive/disk/provider-oracle-scope.md`](docs/archive/disk/provider-oracle-scope.md).
 
 **Outcome.** Both transports now sit on standard interfaces (tape uses the BIOS
 cassette entries; disk uses DSKIO/`HPHYD`/`GETDPB`), and disk interoperates both
@@ -4403,7 +4403,7 @@ exercised is the Tier-2 provider oracle, now part of Phase 2.
       `~/.openMSX/share/systemroms/`). The Phase-1.5 spike deliberately skipped this:
       it proved the *drive-letter loader* path is pure DSKIO and never touches the
       DEVICE expansion (`PROCNM $FD89` / `DEVICE $FD99` stay zero) — see
-      [`disk/docs/expansion-protocol.md`](disk/docs/expansion-protocol.md) §0/§5 — but
+      [`docs/archive/disk/expansion-protocol.md`](docs/archive/disk/expansion-protocol.md) §0/§5 — but
       the *file verbs* (`OPEN`/`PRINT#`/`INPUT#`/`FILES`/…) are exactly where that
       expansion fires. Observe (clean-room: BP on documented addresses + live register
       read-out; **never read/disassemble the reference ROM**):
@@ -4413,7 +4413,7 @@ exercised is the Tier-2 provider oracle, now part of Phase 2.
         2. **File-channel I/O** — `OPEN`→`PRINT#`/`INPUT#`→`CLOSE`: the register-level
            open-by-name, sequential read/write, and close calls; the FCB / channel
            buffer structures; how bytes flow.
-- [x] **DONE** — [`disk/docs/file-channel-protocol.md`](disk/docs/file-channel-protocol.md)
+- [x] **DONE** — [`docs/archive/disk/file-channel-protocol.md`](docs/archive/disk/file-channel-protocol.md)
       + probe `diskbasic_probe_filechannel.py`. Headline: the **file I/O verbs move
       bytes through the SAME standard DSKIO+FAT12+FCB substrate as the loader path**
       (not a separate channel protocol); they are built-in tokens (STATEMENT/DEVICE
@@ -4470,7 +4470,7 @@ first (`FILES`, then `OPEN`+`INPUT#`+`CLOSE`), grow outward.
       zerobas' own (documented divergence — won't copy ROM code; CF-3300 writes no
       $55AA either). See PROVENANCE §CALL FORMAT.
 - [x] **Feasibility spike — DONE (2026-06-22).** Both prerequisites checked
-      empirically (see [`provider-oracle-scope.md`](disk/docs/provider-oracle-scope.md)
+      empirically (see [`provider-oracle-scope.md`](docs/archive/disk/provider-oracle-scope.md)
       §7). (1) A real DOS1 system disk **exists (permanent)**:
       a local `test.dsk` boots the stock CF-3300 to
       `MSX-DOS version 1.03 … A>` (same image as the recorded BDOS oracle). (2) The
@@ -25071,7 +25071,7 @@ the section headings they were written beneath.
       the record length to a **power of two in 1..256** *"so records tile the
       512-byte sector with no straddle"* and raises `Syntax error` otherwise.
       The CF-3300 accepts 100 — `r.sum` reached a `FIELD overflow` behind it.
-      🔴 **`disk/docs/diskbasic-option-surface.md` SAID `non-tiling → Syntax
+      🔴 **`docs/archive/disk/diskbasic-option-surface.md` SAID `non-tiling → Syntax
       error … byte-identical to CF-3300`, AND THE PROBE IT CITES DRIVES `LEN=128`
       AND NOTHING ELSE** — a power of two. An "all match" is a statement about a
       corpus, not about a rule ([[arcmask-slice]]); the row that would have
@@ -26218,7 +26218,7 @@ the section headings they were written beneath.
       visible (D-NEGJUDGE) and acknowledged in `tools/citations-advisory-allow.txt`,
       not resolved. Its block attests in prose (*"the MSX1 standard,
       BIOS-agnostic"*) but names no document; the finding it restates is
-      `disk/docs/provider-oracle-scope.md` **§8.70** (O-2, the KEYINT chaining
+      `docs/archive/disk/provider-oracle-scope.md` **§8.70** (O-2, the KEYINT chaining
       contract), and the header's own name carried *"(A-2/8.70)"* until the A-3
       rename (`71b1096`) dropped it. Remedy is to name §8.70 in the block **or**
       to delete the dead body the header itself calls `SUPERSEDED` — a judgement
@@ -26226,7 +26226,7 @@ the section headings they were written beneath.
       `docs/spec-audit-citations-negation.md` §2.5.
       ✅ **ANSWERED 2026-09-09 (Joost): *"as long as we have proof via the oracle
       we can remove the stale ref"* — AND THE PROOF IS THERE.**
-      `disk/docs/provider-oracle-scope.md` §8.70's **O-2** is not prose: it is a
+      `docs/archive/disk/provider-oracle-scope.md` §8.70's **O-2** is not prose: it is a
       `pctrace --arm 0xDDAE --stock` reading of the stock machine showing its
       `$0038` handler save registers, switch to a private stack, and **inter-slot
       CALSLT to the main-ROM KEYINT** (`$0038` → body `$0C3C`), which calls
@@ -28324,8 +28324,8 @@ the phase narrative above still have somewhere to land.
       MISSED ([`bloadofs_knives_miss.out`](scratchpad/bloadofs_knives_miss.out)):
       the pending error is still raised later in the statement, AFTER the
       load, so only the missing-file row shows the check is what raises first.
-      `disk/docs/diskbasic-option-surface.md` and
-      `disk/docs/spec-diskbasic-option-closure.md` (Q1.4) corrected.
+      `docs/archive/disk/diskbasic-option-surface.md` and
+      `docs/archive/disk/spec-diskbasic-option-closure.md` (Q1.4) corrected.
       🔴 **AND A PROBE HAD PINNED THE OLD DESIGN -- THE FULL BATTERY'S EXCLUDED
       FIVE CAUGHT IT, MY SEARCH DID NOT.** `disk_probe_option_hygiene.py`
       (diskbasic-acceptance's ours-only `OPTION(hygiene)`) asserted that
@@ -38262,7 +38262,7 @@ the phase narrative above still have somewhere to land.
       record path does, instead of fat_dir_update (2 B less). 📏 [`dosl_d7_fix.out`](scratchpad/dosl_d7_fix.out): sizes and
       FSIZE match; the 6 bytes left are the CF-3300's OWN truncate bug -- its FCLOSE answers
       $FF and never writes the FAT chain, so the file's clusters read free and RDRND reads
-      them as garbage -- the signed-off divergence (disk/docs/diskbasic-option-surface.md,
+      them as garbage -- the signed-off divergence (docs/archive/disk/diskbasic-option-surface.md,
       "`$26` WRBLK shrink"), whose "ours correct" was not true until this fix. The gate pins
       OUR value at each of those bytes (an `(ours, reason)` allowlist entry), so the excuse
       cannot hide a regression of ours. Knife: the old two lines put back turn DOSL-D7 RED
@@ -39166,7 +39166,7 @@ the phase narrative above still have somewhere to land.
       at RS 1). The CP/M rule the body computed -- M32's "intentional, documented
       divergence", +14 read as CP/M's S2 -- is retired, with DOSL-D6's allowlist excuse
       (ours pinned at RR 3) in probes/disk/disk_bdos_acceptance.py and the $24 row of
-      disk/docs/tier2-bdos-coverage.md. 📏 All ten SETRND rows identical to the CF-3300 in A,
+      docs/archive/disk/tier2-bdos-coverage.md. 📏 All ten SETRND rows identical to the CF-3300 in A,
       HL and the FCB through $F37D ([`setrnd_run3.out`](scratchpad/setrnd_run3.out)) and through MSX-DOS
       ([`setrnd_dos_run4.out`](scratchpad/setrnd_dos_run4.out)); bdos-acceptance 25/25 with DOSL-D6 now a 0-byte diff, unexcused.
       ✅ **CLOSED 2026-11-13:** stages A, B, B2 and C and SETRND shipped (2026-11-10), and the

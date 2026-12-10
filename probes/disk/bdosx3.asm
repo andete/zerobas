@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX3.COM -- Tier-2 BDOS exerciser, block C (mutation + random + absolute
-; I/O); design in disk/docs/tier2-bdos-remaining-spec.md SS5.3. Runs a
+; I/O); design in docs/archive/disk/tier2-bdos-remaining-spec.md SS5.3. Runs a
 ; create -> write x9 (forces a second-cluster FAT allocation) -> close ->
 ; reopen -> read back -> close -> rename -> delete -> negative reopen
 ; lifecycle on a scratch file, then a random-record round trip and an

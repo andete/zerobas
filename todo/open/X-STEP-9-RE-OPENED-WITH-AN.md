@@ -31,7 +31,7 @@
       then (1) waits; (3) and (2) do not need it.
       🏗️ **RULED (Joost, 2026-11-06): *"yes, go for the 1.5 KB FAT buffer, if reference does it,
       so should we"*.** The CF-3300's kernel keeps the whole FAT resident (`$E595`, loaded ONCE
-      by a 3-sector DSKIO on the first search -- disk/docs/tier2-m20-spec.md §2.3); the disk
+      by a 3-sector DSKIO on the first search -- docs/archive/disk/tier2-m20-spec.md §2.3); the disk
       build does the same: load on mount, chains from RAM, both copies written back on flush,
       dropped on a media change. (1) is unblocked.
       ⏸️ **RE-DONE, MEASURED, AND PARKED AGAIN (2026-11-07) -- THE GAIN IS GONE.** Built in

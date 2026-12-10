@@ -95,7 +95,7 @@ launder around, the chip *is* the reference.
 | **WD2793 FDC datasheet** (Western Digital) | A | Clean | disk | **secondary / compatibility cross-check** — the WD179x-family reference the driver was first written against; no longer "the chip" now the real FDC (MB8877A) is pinned |
 | **ECMA-107** | A | Clean | disk | **primary** FAT12 on-disk structures — vendor-neutral, no licence shadow |
 | **Microsoft FAT specification** | A | Clean | disk | corroboration only; defer to ECMA-107 (the MS doc carries a long-filename patent penumbra, irrelevant to short-name FAT12 but not worth standing near) |
-| **MSX-DOS 2.20 specs** (ASCII: Program / Function / Command / System) | B | Scoped | 2·2+·R | the DOS2 *function* interface only — **not** the DOS1 in-ROM kernel; does **not** unblock the `$4030` DOS-boot wall (disk/docs/provider-oracle-scope.md §8.12) |
+| **MSX-DOS 2.20 specs** (ASCII: Program / Function / Command / System) | B | Scoped | 2·2+·R | the DOS2 *function* interface only — **not** the DOS1 in-ROM kernel; does **not** unblock the `$4030` DOS-boot wall (docs/archive/disk/provider-oracle-scope.md §8.12) |
 | **Nextor Driver Development Guide** | C | Conditional | disk (DOS) | the documented DPB / driver contract **only where it is corroborated by an official ASCII handbook** (the DPB layout is). Nextor's ABI is itself partly RE'd from the original disk ROM → Nextor-*only* internals not in any official spec are ✗; never Nextor code |
 
 ## System handbooks (official ASCII platform docs)

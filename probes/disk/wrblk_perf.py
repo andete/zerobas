@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """WRBLK positioning performance — characterisation + M28-vs-M29 before/after.
 
-Backs the numbers in disk/docs/tier2-m29-wrblk-position-cursor-spec.md §1 / §1.1.
+Backs the numbers in docs/archive/disk/tier2-m29-wrblk-position-cursor-spec.md §1 / §1.1.
 Emulator-free: drives the REAL wrblk_body on the tests/ host Z80 harness against a
 synthetic FAT12 image; read_sector/write_sector are trapped (modelled zero-cost),
 so this separates CPU work (Z80 instructions executed) from disk work (sector I/O).

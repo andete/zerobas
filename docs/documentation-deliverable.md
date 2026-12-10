@@ -25,7 +25,7 @@ conflate because both have clean provenance:
 
 | Genre | What it is | Examples | Is it the deliverable? |
 |-------|-----------|----------|:----------------------:|
-| **Process / notebook** | the investigative trail — hypotheses, reversals, dated entries, "commit pending" | `disk/docs/provider-oracle-scope.md` (the `§8.x` series), `PROVENANCE.md` logs, the probe corpus | **No** — necessary scaffolding (provenance + reproducibility), not the product |
+| **Process / notebook** | the investigative trail — hypotheses, reversals, dated entries, "commit pending" | `docs/archive/disk/provider-oracle-scope.md` (the `§8.x` series), `PROVENANCE.md` logs, the probe corpus | **No** — necessary scaffolding (provenance + reproducibility), not the product |
 | **Product / spec** | the distilled, standalone "here is how this *actually behaves*" reference | `tape/docs/spec-cassette.md`, `basic/docs/spec-*.md` | **Yes** — this is what [`MISSION.md`](../MISSION.md) names as the goal |
 
 The notebook is not waste — it is the provenance trail and must be kept. But the
@@ -161,7 +161,7 @@ Read first:
 
 Steps:
   1. ENUMERATE established behaviours: scan the notebook §-headers
-     (e.g. disk/docs/provider-oracle-scope.md §8.x), the asm inline citations
+     (e.g. docs/archive/disk/provider-oracle-scope.md §8.x), the asm inline citations
      (<component>/<component>.asm), and TODO.md done-items. List what the work has
      established about how the system behaves.
   2. CLASSIFY each component doc as PROCESS/notebook or PRODUCT/spec using the bar
@@ -195,7 +195,7 @@ A first read of the discipline against the tree, 2026-06-24:
 - **disk** — **has the deliverable; harvest discharged (2026-07-07).** Seeded
   2026-06-24, then — once the MSX-DOS-1 track concluded — the already-settled
   notebook contracts were promoted in a one-time harvest into
-  [`../disk/docs/spec-diskrom-kernel.md`](../disk/docs/spec-diskrom-kernel.md)
+  [`docs/archive/disk/spec-diskrom-kernel.md`](archive/disk/spec-diskrom-kernel.md)
   (commit 1ed1611). Now §1–5 boot-path ABI + **§6 the full BDOS-in-ROM function
   surface** (~40 functions → canonical page-1 entries; M13→M36) + **§7 work-area
   construction** + **§8 the C-BIOS seam rules** (seed-above-the-`$FF`-gate) + **§9
@@ -204,7 +204,7 @@ A first read of the discipline against the tree, 2026-06-24:
   gone **stale** (framed COMMAND.COM-hosting / `$5454`-output as deferred when they
   landed); the harvest corrected that currency too. The **Disk-BASIC verb surface**
   (a layer above the kernel ABI) was also promoted, to its own product spec
-  [`../disk/docs/spec-diskbasic-verbs.md`](../disk/docs/spec-diskbasic-verbs.md)
+  [`docs/archive/disk/spec-diskbasic-verbs.md`](archive/disk/spec-diskbasic-verbs.md)
   (distilled from the file-channel spike + the verb scoreboard). Going forward both
   specs ride the settle-gated cadence; nothing disk-side remains notebook-only that
   meets the bar for promotion.

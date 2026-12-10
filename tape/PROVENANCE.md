@@ -62,7 +62,7 @@ nothing on the C-BIOS target until this fills it in.
 | Data latch port | `$91` (write, 8-bit) | MSX2 Tech Handbook Ch.5a §4.1 "Printer interface" | sourced |
 | Status port | `$90` read, **bit 1** = status, 0 = READY / 1 = BUSY | MSX2 Tech Handbook Ch.5a §4.1 (table: "0: Printer READY / 1: Printer BUSY") | sourced |
 | Strobe | `$90` write, **bit 0** = STROBE\*, active-low (assert with 0, release with 1) | MSX2 Tech Handbook Ch.5a §4.1 (table: "STROBE\* (send data when '0')") | sourced |
-| On-the-wire per char | READ `$90` → WRITE `$91` → WRITE `$90` `$00` → WRITE `$90` `$FF` | project black-box oracle [`../disk/docs/tier2-lstout-characterisation.md`](../disk/docs/tier2-lstout-characterisation.md) §3.2 (whole-byte `$00`/`$FF` strobe writes), cross-checked against the MSX2 TH spec above | sourced |
+| On-the-wire per char | READ `$90` → WRITE `$91` → WRITE `$90` `$00` → WRITE `$90` `$FF` | project black-box oracle [`docs/archive/disk/tier2-lstout-characterisation.md`](../docs/archive/disk/tier2-lstout-characterisation.md) §3.2 (whole-byte `$00`/`$FF` strobe writes), cross-checked against the MSX2 TH spec above | sourced |
 
 ## Hardware ports and bit assignments
 

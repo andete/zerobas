@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-MERGESHAPE: does the reference's `MERGE` share `LOAD`'s whole shape?
 
-`disk/docs/expansion-protocol.md` §8.9 carries exactly one unmeasured line after
+`docs/archive/disk/expansion-protocol.md` §8.9 carries exactly one unmeasured line after
 §6.6ad closed `IX`:
 
     * Whether `SAVE` and `MERGE` share the whole shape, or only the crossing.

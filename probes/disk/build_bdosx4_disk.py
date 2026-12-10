@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the NEAR-FULL throwaway disk for the BDOSX4.COM exerciser (Tier-C case
-2: the disk-full corner of Sequential Write, see disk/docs/tier2-tierC-spec.md).
+2: the disk-full corner of Sequential Write, see docs/archive/disk/tier2-tierC-spec.md).
 
 Assembles bdosx4.asm, injects BDOSX4.COM into a copy of a DOS disk, then injects
 a FILLER.DAT sized to consume ALL remaining free clusters -- leaving a 100%-FULL

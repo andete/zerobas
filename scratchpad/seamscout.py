@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """The SEAM between BASIC's disk verbs and its FAT engine, measured.
 
-`disk/docs/spec-diskbasic-relocation.md` says the spec's first job is to FIND THE
+`docs/archive/disk/spec-diskbasic-relocation.md` says the spec's first job is to FIND THE
 REAL SEAM, and names the number that makes it hard: "`files.asm` -> `fat.asm` ~15
 calls, `field.asm` -> ~13". Those were estimates. This counts them, both
 directions, for every pair of disk/tape modules, and sizes the individual verbs --

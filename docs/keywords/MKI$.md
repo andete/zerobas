@@ -184,7 +184,7 @@ cells while doing it.
   keyword and the disk ROM supplies the function through a documented hook;
   zerobas had the function built into the main ROM. `MKI$` was the first verb
   routed through its hook, and the other disk functions followed the same day
-  ([disk-code-home.md](../../disk/docs/disk-code-home.md) §3).
+  ([disk-code-home.md](../disk/disk-code-home.md) §3).
 - **The work moved into the disk ROM** (2026-09-17, D-MKINT), under Joost's
   ruling of that day: *"all disk commands need to be in the disk rom"*. The
   behaviour did not change.

@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 """D-HOOKCENSUS: which hook cells does each machine CLAIM? Reference vs zerobas.
 
-`disk/docs/expansion-protocol.md` §8.1 records that the reference claims 35 of
+`docs/archive/disk/expansion-protocol.md` §8.1 records that the reference claims 35 of
 the 118 published slots, and §8 is otherwise a description of the reference
 alone. The gap analysis needs the same census on OUR machine, taken the same way
 and by the same code, so the two sides are comparable rather than one measured
@@ -24,7 +24,7 @@ been dead since D-DUPSPAN2), and a table row does not prove an installed cell.
              row was built and BACKED OUT.
 Each pair catches a reader that is wrong in one direction; neither alone does.
 
-🔴 CLEAN ROOM. `disk/docs/expansion-protocol.md` §2 permits reading a hook cell's
+🔴 CLEAN ROOM. `docs/archive/disk/expansion-protocol.md` §2 permits reading a hook cell's
 five bytes for its SLOT and its IDIOM. This reads the FIRST byte of each
 published slot and classifies it as claimed (`F7`) or not (`C9`), for every slot.
 No target address is followed, no ROM byte is read, nothing is disassembled.

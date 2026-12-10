@@ -83,7 +83,7 @@ REQUIRED_SUB = [
     "crt_cp",
 ]
 
-# --- the DISK ROM's profile (disk/docs/disk-code-home.md §2, §4) ------------------
+# --- the DISK ROM's profile (docs/disk/disk-code-home.md §2, §4) ------------------
 # disk.rom is a page-1 ROM like a sub-ROM page-1 tenant, so it faces the same
 # rule and gets the same bridge: while it is mapped at $4000-$7FFF, page 0
 # still holds slot 0, so main's low region is callable by absolute address and
@@ -141,7 +141,7 @@ REQUIRED_DISK_RAM = [
                                 # hk_cv derefs (see pu_deref_body above);
                                 # read-only from the disk side
     # The tokenised LOAD loop runs in disk.rom and writes main's program area
-    # directly (disk/docs/disk-code-home.md §2); these are what it
+    # directly (docs/disk/disk-code-home.md §2); these are what it
     # touches. TXTBASE/TXTMAX are repack-dependent constants, not sysvars:
     # publishing them here rather than re-declaring them in disk/equates.inc
     # means a repack that moves the text ceiling cannot leave the loader's bounds
@@ -161,7 +161,7 @@ REQUIRED_DISK_RAM = [
     "TXTMAX",                   # text ceiling: the loop's out-of-memory bound
     "TXTMAX_NODISK",            # the diskless ceiling: disk.asm asserts its cell block under it
     # The tokenised SAVE write engine runs in disk.rom
-    # (disk/docs/disk-code-home.md §3). basic/sv-savdisk.inc is assembled
+    # (docs/disk/disk-code-home.md §3). basic/sv-savdisk.inc is assembled
     # into disk.rom; every main cell it spells is published here, so the body
     # needs no disk-side re-declaration.
     "PRGEND",                   # addr of the $0000 end-of-program marker: the
@@ -186,7 +186,7 @@ REQUIRED_DISK_RAM = [
     # hk_name finds the old entry with disk.rom's own fat_find, so the directory
     # position is in disk.rom's own cells and the stamp reads them by their bare
     # names.
-    # COPY's body runs in disk.rom (disk/docs/disk-code-home.md §3).
+    # COPY's body runs in disk.rom (docs/disk/disk-code-home.md §3).
     # COPY_SRC/COPY_CLUS/COPY_LEFT are not aliased: they have exactly one
     # consumer in the tree, the body being moved, and no disk-side twin, so the
     # same address serves both sides. The declaration stays in basic/sysvars.inc
@@ -202,7 +202,7 @@ REQUIRED_DISK_RAM = [
                                 # FAT_FIRSTCLUS through fat_find)
     "COPY_LEFT",                # bytes still to copy (4-byte LE)
     # FILES/LFILES' walk and emit run in disk.rom
-    # (disk/docs/disk-code-home.md §3). FILES_HASPAT is published above.
+    # (docs/disk/disk-code-home.md §3). FILES_HASPAT is published above.
     # FILES_ENTIDX is an aliased cell on purpose. basic/sysvars.inc puts
     # IN_RDLEN on the same address ($E0FC) because a directory listing and a file
     # read are mutually exclusive. Publishing the address unchanged keeps that
@@ -280,7 +280,7 @@ REQUIRED_DISK_RAM = [
     "SUBROM_IDX_FORMAT",        # a constant: format_tenant's entry index
 ]
 # CALL-BACK: main page-1 targets, reached by an inter-slot call, not an
-# absolute one: the third class (disk/docs/spec-diskbasic-hook-rearchitecture.md
+# absolute one: the third class (docs/archive/disk/spec-diskbasic-hook-rearchitecture.md
 # §4 phase 0a). `calbak` (disk/kernel.asm) is `ld iy,(EXPTBL-1) / jp CALSLT`.
 #
 # It is ceiling-checked in the opposite direction. The CODE list must be below

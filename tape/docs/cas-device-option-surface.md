@@ -6,7 +6,7 @@ SPDX-License-Identifier: BSD-2-Clause
 # CAS: & non-disk-device option-surface audit
 
 **What this is.** The tape/device counterpart of the disk-side
-[diskbasic-option-surface.md](../../disk/docs/diskbasic-option-surface.md): a standing
+[diskbasic-option-surface.md](../../docs/archive/disk/diskbasic-option-surface.md): a standing
 sweep of every BASIC statement form that names the **cassette device (`CAS:`)** or another
 **non-disk character device** (`LPT:` printer, `CRT:` screen, `GRP:` graphics, `COM:`
 serial), against its documented option/parameter surface. It answers the question the
@@ -247,5 +247,5 @@ Sweep performed 2026-07-08 by static read of `basic/*.asm` (statement parsers) a
 `tape/tape.asm` (device layer), cross-checked against published MSX-BASIC user-syntax. No
 reference ROM read. Companion documents: [spec-cassette.md](spec-cassette.md) (the seven
 entry-point contracts), [tape-regression.md](tape-regression.md) (the read/write gate),
-[diskbasic-option-surface.md](../../disk/docs/diskbasic-option-surface.md) (the disk-side
+[diskbasic-option-surface.md](../../docs/archive/disk/diskbasic-option-surface.md) (the disk-side
 audit this parallels).

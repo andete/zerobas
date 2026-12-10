@@ -48,7 +48,7 @@ asked for -- an arm that goes red if a capture happens at the wrong moment.
                anything.
   K6 CLAIMED   the cell must actually read `F7 .. .. .. C9`. An entry capture on
                an UNCLAIMED cell (a bare `C9`) would be a capture of nothing.
-               §2 of `disk/docs/expansion-protocol.md` permits reading a cell for
+               §2 of `docs/archive/disk/expansion-protocol.md` permits reading a cell for
                its slot and idiom, which is all this reads.
   K7 PAIRING   every entry must have exactly one matching exit. An unmatched
                pair means the handler left by a route the probe cannot see, and
@@ -56,7 +56,7 @@ asked for -- an arm that goes red if a capture happens at the wrong moment.
 
 🔴 CLEAN ROOM. Registers, RAM (the hook cells, the stack top, and whatever a
 register points at) and the slot-select state -- the surface
-`disk/docs/expansion-protocol.md` §7 already operates on. No ROM byte is read, no
+`docs/archive/disk/expansion-protocol.md` §7 already operates on. No ROM byte is read, no
 hook target is followed, nothing is single-stepped into ROM, nothing is
 disassembled. Reference-internal addresses are never printed; registers that hold
 them are reported as a REGION.

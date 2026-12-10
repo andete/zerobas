@@ -91,7 +91,7 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       fails. The tools/ intersection arm is not the model. A callee that exists
       purely for the disk ROM has no main-side caller; the symbols already in the
       import were masked because they have main-side callers too
-      (disk/docs/spec-diskbasic-hook-rearchitecture.md §4 phase 0a).
+      (docs/archive/disk/spec-diskbasic-hook-rearchitecture.md §4 phase 0a).
 
 Seeds: the choice matters more than the algorithm.
 

@@ -5,7 +5,7 @@
 """Cassette ASCII LOAD timing probe — the inter-block leader IS the CPU budget.
 
 Diagnostic instrument for the multi-block `LOAD"CAS:"` truncation logged in
-disk/docs/tier2-review-queue.md. It answers, per data block, one question:
+docs/archive/disk/tier2-review-queue.md. It answers, per data block, one question:
 
     did the tokenise+store of the block we just read finish before the NEXT
     block's data started?

@@ -2,7 +2,7 @@
       🎚️ TIER 4 — speed and real hardware: invisible in the emulator, a spin-up per sector call on a real drive.
       🤖 **AUTONOMOUS** — measure first, then price; the ROM has ~160 B free in small holes.
       📏 WHAT IS KNOWN: the reference (VG-8020 + NMS 1200) claims H.TIMI ($FD9F) after boot; ours does not
-        ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)). disk/docs/expansion-protocol.md lists H.TIMI
+        ([`AE_ifacecensus.out`](../../scratchpad/AE_ifacecensus.out)). docs/archive/disk/expansion-protocol.md lists H.TIMI
         among the hooks a disk ROM claims, as motor-off housekeeping. Ours calls mtoff at the end of each DSKIO
         (disk/driver.asm), so a sequential read, one DSKIO per sector, starts the motor every sector.
       ➡️ Measure on the reference, black box: the drive's motor / LED state over time after one sector read (openMSX

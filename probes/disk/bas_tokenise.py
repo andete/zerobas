@@ -4,7 +4,7 @@
 
 """Tokenise readable BASIC source with OUR OWN ROM crunch — reused, not reimplemented.
 
-Spec: disk/docs/diskbasic-bas-harness-spec.md §5.2 ("the `.bas` source ... reuses
+Spec: docs/archive/disk/diskbasic-bas-harness-spec.md §5.2 ("the `.bas` source ... reuses
 [the] oracle-confirmed tokeniser path, so the program is authored as readable
 BASIC text, not hand-assembled token bytes"). This module is the shared helper
 that lets a probe author a multi-line `.bas` test program as plain text and get

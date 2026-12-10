@@ -172,7 +172,7 @@ The cap lands one line above a real citation. The four it cuts off:
 
 | header | citation | offset |
 |---|---|---:|
-| `disk/init.asm@d1cf70c:51` `'INIT'` | `disk/docs/expansion-protocol.md §4a/§5` | **7** |
+| `disk/init.asm@d1cf70c:51` `'INIT'` | `docs/archive/disk/expansion-protocol.md §4a/§5` | **7** |
 | `disk/runtime.asm@d1cf70c:8` `'shared page-0 … helpers'` | `documented MSX BIOS ABI (MSX2 TH ch.2/2.4)` | **10** |
 | `disk/runtime.asm int_h_hiram_end` `'dos_handoff …'` | `(tier2-f338-default-spec.md)` | **10** |
 | `disk/driver.asm write_sector` `'_GDATE entry …'` | `See docs/tier2-gdate-spec.md.` | **11** |

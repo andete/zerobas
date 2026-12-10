@@ -4,7 +4,7 @@
 ⚡ **D-DSKOHOOK (2026-09-15) — `H_DSKO` WAS THE WRONG ADDRESS IN BOTH FILES, AND
 THAT IS EXACTLY WHY NOTHING WENT RED.**
 🎯 **THE CONTRADICTION WAS SITTING IN THE TREE.** `basic/sysvars.inc` said
-`H_DSKO equ $FDF4`; `disk/docs/expansion-protocol.md` §2's own hook table says
+`H_DSKO equ $FDF4`; `docs/archive/disk/expansion-protocol.md` §2's own hook table says
 `$FDEF`. The CF-3300's claimed-cell census (D-NODISKDEN) showed `$FDEF` claimed
 and `$FDF4` **not** — the one equate we name that the reference does not claim.
 🔬 **SETTLED BY UN-CLAIMING, NOT BY READING** (`scratchpad/hookid_probe.py`'s

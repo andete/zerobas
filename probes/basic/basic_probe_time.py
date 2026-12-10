@@ -138,7 +138,7 @@ ERRORS = [
 # A DIRECT-MODE `FOR ... NEXT` raises "out of memory" there -- measured
 # 2026-07-26, and PRE-EXISTING (a direct FOR with no TIME in it fails
 # identically, so it is neither this slice's nor the carve's; logged in
-# disk/docs/tier2-review-queue.md). With every phase but k=0 erroring out, the
+# docs/archive/disk/tier2-review-queue.md). With every phase but k=0 erroring out, the
 # min-over-phases reduction silently collapsed to ONE reading and re-imported
 # the exact confound the protocol exists to defeat: nine cases read +1.
 # A gate whose reduction quietly degrades to a single sample is worse than no

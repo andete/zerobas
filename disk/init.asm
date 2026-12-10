@@ -62,7 +62,7 @@ k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
 ;
 ;   1. installs the standard HPHYD ($FFA7) -> DSKIO ($4010) inter-slot hook, so a real MSX-BASIC /
 ;      MSX-DOS host that issues PHYDIO reaches our sector engine (provider-direction surface,
-;      disk/docs/expansion-protocol.md §4a/§5). zerobas-BASIC itself does not use this hook; it
+;      docs/archive/disk/expansion-protocol.md §4a/§5). zerobas-BASIC itself does not use this hook; it
 ;      reaches the file layer through the SYSTEM vector (item 2).
 ;
 ;   2. publishes the BDOS entry-point address into the SYSTEM sysvar ($F37D) and seeds the default
@@ -151,7 +151,7 @@ RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
 RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
 RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
 ; --- the tokenised-LOAD stream cursor, ALIASED ONTO THE RDBLK SCRATCH ---------
-; (disk/docs/disk-code-home.md §5) basic/fatio-body.inc is assembled into this ROM too, and its cursor needs 6 bytes of state that
+; (docs/disk/disk-code-home.md §5) basic/fatio-body.inc is assembled into this ROM too, and its cursor needs 6 bytes of state that
 ; survive the DSKIO CALSLT (which clobbers every register). A tokenised LOAD / BLOAD is a
 ; zerobas-BASIC host operation that reaches the disk through DSKIO, so it cannot be inside a BDOS $27
 ; call: the same time-division as BOOT_SV_A8/BOOT_SV_SEC over RRND_RECSEC/RRND_CLUSSEC further down,

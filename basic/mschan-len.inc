@@ -3,7 +3,7 @@
 ;
 ; mschan-len.inc -- din_call's EOF, LOF and LOC arms and its common exit (basic/mschan-in.inc has the contract).
 ; Included by basic/field.asm, in the pad in front of a pin.
-; CLEAN-ROOM: own code; the hooks' frames are this project's measurements (disk/docs/disk-basic-hooks.md).
+; CLEAN-ROOM: own code; the hooks' frames are this project's measurements (docs/archive/disk/disk-basic-hooks.md).
 
 din_len:
                 ld      bc,din_out

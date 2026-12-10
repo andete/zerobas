@@ -37,7 +37,7 @@ not that a probe exists.)
 In this repo the hops are concrete:
 
 - **finding** — a numbered `§` entry in a component spec
-  (`disk/docs/provider-oracle-scope.md`, the `§8.x` series) or a `§` section in a
+  (`docs/archive/disk/provider-oracle-scope.md`, the `§8.x` series) or a `§` section in a
   component `PROVENANCE.md`.
 - **probe** — a `probes/<target>/*.py` black-box program that drives the oracle
   machine and records observed input→output behaviour.
@@ -238,7 +238,7 @@ unit-test vs what could not be verified.
 ## Per-target notes
 
 - **disk** — the active, churning track (Tier-2 DOS-boot, the `§8.x` series in
-  `disk/docs/provider-oracle-scope.md`). Highest-risk surface; point the first
+  `docs/archive/disk/provider-oracle-scope.md`). Highest-risk surface; point the first
   whole-target paper trail here. Findings: `provider-oracle-scope.md` +
   `disk/PROVENANCE.md`. Probes: `probes/disk/`.
 - **basic** — `basic/PROVENANCE.md`; probes `probes/basic/`. Much is locked into
@@ -315,7 +315,7 @@ instead — check 5, the decoded-listing shape — was then walked back over **a
 commits** of this repo's history.
 
 - **THE FINDING — one live site, in a file the 2026-07-07 sweep itself edited.**
-  [`tier2-f338-default-spec.md`](../disk/docs/tier2-f338-default-spec.md) §1
+  [`tier2-f338-default-spec.md`](archive/disk/tier2-f338-default-spec.md) §1
   carried a hand-decoded **three-instruction listing of COMMAND.COM's resident
   startup** at `$C26B`–`$C26F` — the ✗ class of the 2026-06-30 M12 incident and
   the 2026-07-04 M20 §11.1 remediation. Introduced `18116c6` (2026-06-27) and
@@ -515,7 +515,7 @@ audit taken now that the DOS-boot goal is MET and the surface has settled.
   **False** on the STOCK machine. The loaded RAM kernel (`$D8xx`) is deliberately excluded,
   so the harness would never emit a stock/kernel instruction listing.
 - **THE ONE BREAK — forbidden-source restatement in a finding doc (medium).**
-  [`tier2-m20-spec.md`](../disk/docs/tier2-m20-spec.md) §11.1 reproduced a hand-decoded
+  [`tier2-m20-spec.md`](archive/disk/tier2-m20-spec.md) §11.1 reproduced a hand-decoded
   6-instruction Z80 listing of the **loaded MSXDOS.SYS RAM-kernel** common BDOS-exit path
   at `$D8AA-$D8BD` — disassembly of a proprietary binary (✗ per
   [`allowed-sources.md`](allowed-sources.md) line 142; the same class as the 2026-06-30 M12
@@ -569,9 +569,9 @@ that the `6482036` remediation was complete. The M12 span (`99dfe7f..e2a5d5d`) w
 asm** — the breach was caught pre-implementation — so the normal asm-region walk does not
 apply; the audit targets the span's **4 docs + the one probe** instead.
 
-- **Scope:** [`tier2-conin-spec.md`](../disk/docs/tier2-conin-spec.md),
-  [`tier2-STATE.md`](../disk/docs/tier2-STATE.md),
-  [`tier2-review-queue.md`](../disk/docs/tier2-review-queue.md), this file, and
+- **Scope:** [`tier2-conin-spec.md`](archive/disk/tier2-conin-spec.md),
+  [`tier2-STATE.md`](archive/disk/tier2-STATE.md),
+  [`tier2-review-queue.md`](archive/disk/tier2-review-queue.md), this file, and
   [`probes/disk/disk_probe_diff.py`](../probes/disk/disk_probe_diff.py). Mechanical floor
   (`make audit-citations` / `audit_citations.py disk`) re-confirmed CLEAN on gating checks
   first; this entry is the non-mechanical judgement pass.
@@ -599,7 +599,7 @@ apply; the audit targets the span's **4 docs + the one probe** instead.
   Option A.** Two non-blocking notes: (1) the decoded material persists in git **history**
   (`971fc78`'s message + its committed-then-reverted state) — already flagged for the
   public-release history squash; (2) one out-of-scope, pre-existing item surfaced by the
-  tree-wide grep — [`provider-oracle-scope.md "8.28 NEXT GAP — the disk RESIDENT WORK AREA $F100-$F3FF is unbuilt on Tier-1"`](../disk/docs/provider-oracle-scope.md)
+  tree-wide grep — [`provider-oracle-scope.md "8.28 NEXT GAP — the disk RESIDENT WORK AREA $F100-$F3FF is unbuilt on Tier-1"`](archive/disk/provider-oracle-scope.md)
   names individual *real*-ROM byte values (`$47B2` real `$AF`, …) in an ours-vs-real
   comparison; not part of the M12 span, but worth a separate provenance look before public
   release. When CONIN Option A is built it must cite ONLY the clean sources above and pin the
@@ -614,7 +614,7 @@ apply; the audit targets the span's **4 docs + the one probe** instead.
 > stock-ROM PC is disassembly (✗)**. No asm or doc took any of it (quarantined-on-sight; only
 > PC/call-target/our-own-`$00` facts kept). **Required guard:** the probe must print PC +
 > call-target only and suppress mnemonic decode for reference-ROM code regions. Tracked in
-> [tier2-review-queue.md](../disk/docs/tier2-review-queue.md) M12c; the entry ABI will instead
+> [tier2-review-queue.md](archive/disk/tier2-review-queue.md) M12c; the entry ABI will instead
 > be pinned via `callseq --log <entry>` (call-target+regs — the allowed kind). The working-tree
 > verdict above stands (the contaminated trace output was never recorded); this caveat narrows
 > the *tool* rating, not the audit result.

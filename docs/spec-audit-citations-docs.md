@@ -104,7 +104,7 @@ measured **0 of 4** over its first 761 commits.
 |---|---|---|
 | 2026-06-24 | `disk.asm` §8.37 | a sub-agent derived asm from a disassembled `MSXDOS.SYS` — **asm**, reverted |
 | 2026-06-30 | probe output + notes (`971fc78`) | the M12 incident: stock disk-ROM code bytes read and hand-decoded during a CONIN ABI pin |
-| 2026-07-04 | `disk/docs/tier2-m20-spec.md` §11.1 (`4c14006`) | a 6-line column listing of the loaded `MSXDOS.SYS` RAM kernel at `$D8AA–$D8BD` |
+| 2026-07-04 | `docs/archive/disk/tier2-m20-spec.md` §11.1 (`4c14006`) | a 6-line column listing of the loaded `MSXDOS.SYS` RAM kernel at `$D8AA–$D8BD` |
 | **2026-07-07** | **~50 sites** across `disk/*.asm` **and** `disk/docs/*.md` (`e8558c2`) | a **systemic** decoded-stock-code residue, found by the first disk full-verify |
 
 The item names only the third. The fourth is an order of magnitude larger, and it
@@ -249,7 +249,7 @@ The 673 red commits are one file, held open for its entire life — see §2.5.
 
 ### 2.5 🔴 THE LIVE FINDING: an unremediated site of the same class, in a file the sweep itself edited
 
-`disk/docs/tier2-f338-default-spec.md "1. Why (evidence)"` carries a **3-instruction column
+`docs/archive/disk/tier2-f338-default-spec.md "1. Why (evidence)"` carries a **3-instruction column
 listing of COMMAND.COM's resident startup code at `$C26B`** — a proprietary binary,
 ✗ per [`allowed-sources.md`](allowed-sources.md), the identical class as the
 2026-06-30 M12 incident and the 2026-07-04 §11.1 remediation. Introduced
@@ -366,7 +366,7 @@ be the breach.
 
 ### 3.5 Remediate §2.5's finding
 
-`disk/docs/tier2-f338-default-spec.md "1. Why (evidence)"` is regrounded to behavioural form —
+`docs/archive/disk/tier2-f338-default-spec.md "1. Why (evidence)"` is regrounded to behavioural form —
 the observed branch condition and its two outcomes, which is what the section
 actually rests on (a poke test, already cited two paragraphs below) — following
 the M20 §11.1 / `e8558c2` pattern verbatim. The `$C26B` **address** and the

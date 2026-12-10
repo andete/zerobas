@@ -577,7 +577,7 @@ ram-claim-check:
 # time to figure out ram usage. Don't you have a single RAM map?"* -- no, and
 # this is the start of one. It also prints the CROSS-ROM OVERLAY table, which is
 # the question a per-component map cannot answer: which of main's cells does
-# disk.rom's sector buffer sit on top of (disk/docs/disk-code-home.md §5).
+# disk.rom's sector buffer sit on top of (docs/disk/disk-code-home.md §5).
 ram-map-check:
 	python3 tools/ram_map.py --selftest
 	python3 tools/ram_map.py --check
@@ -981,7 +981,7 @@ fmtdos-acceptance: repack-machine $(DISK_TEST_DSK)
 # surface (FILES/OPEN/FIELD/GET/PUT/SAVE/LOAD/...) and asserts each still converges to
 # the oracle. HEAVY + oracle-dependent (needs `make machines-oracle` + the seed image
 # + your CF-3300 reference ROMs); NOT part of the emulator-free `unit-test`. Scope with
-# `make diskbasic-acceptance ONLY=FIELD`. See disk/docs/diskbasic-acceptance-spec.md.
+# `make diskbasic-acceptance ONLY=FIELD`. See docs/archive/disk/diskbasic-acceptance-spec.md.
 #
 # ⚠️ THE MACHINE IS NAMED HERE, NOT IN THE PROBES (S1 of RETIRE THE LEAN 16 KB CART,
 # docs/archive/spec-lean-retire-s1-explicit-machine.md). This target used to set NO env var and
@@ -3500,7 +3500,7 @@ copy-acceptance: repack-machine $(DISK_TEST_DSK)
 	ZEROBAS_BASIC_MACHINE=$(REPACK_MACHINE) python3 probes/disk/diskbasic_probe_copy.py
 
 # --- diskascii-acceptance: MERGE + ASCII LOAD + ASCII SAVE, the three verbs the
-# --- battery could not see (disk/docs/disk-code-home.md §6) -----
+# --- battery could not see (docs/disk/disk-code-home.md §6) -----
 # 🔴 WHY THIS EXISTS. `diskbasic-acceptance` says 34/34 and has NO `MERGE` row --
 # nor one for ASCII `LOAD` or `SAVE",A"`. The three probes that do cover them sat
 # in NO make target at all, excused in tools/probe-reach-allow.txt as "archived
@@ -4563,7 +4563,7 @@ array-acceptance: $(DISK_ROM) $(SUB_ROM) repack-machine
 # bdos-acceptance proved against stock also holds on C-BIOS). HEAVY + oracle-dependent
 # (boots openMSX on both hosts; needs `make machines-oracle` + the installed C-BIOS+disk
 # machine). Scope with `make bdos-cbios-selfcheck ONLY=BDOSX3`. Spec:
-# disk/docs/tier2-cbios-bdos-selfcheck-spec.md.
+# docs/archive/disk/tier2-cbios-bdos-selfcheck-spec.md.
 bdos-cbios-selfcheck: $(DISK_ROM)
 	python3 probes/disk/disk_bdos_cbios_selfcheck.py $(if $(ONLY),--only '$(ONLY)',)
 

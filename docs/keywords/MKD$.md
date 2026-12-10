@@ -186,7 +186,7 @@ cells while doing it.
   `CVD(MKD$(1/3))`, which needs all fourteen.
 - **A diskless zerobas answered `MKD$`** where a diskless MSX refuses (fixed
   2026-09-03, D-MKHOOK); the packing now runs in the disk ROM
-  ([disk-code-home.md](../../disk/docs/disk-code-home.md) §3).
+  ([disk-code-home.md](../disk/disk-code-home.md) §3).
 - **`MKD$(1,1)` was `Type mismatch`** (fixed 2026-09-29, D-MKEXTRA); the
   CF-3300 says `Syntax error`
   ([`t6enum_b3.out`](../../scratchpad/t6enum_b3.out)).

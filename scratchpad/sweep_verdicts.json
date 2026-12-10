@@ -299,7 +299,7 @@
   "verdict": "LIVE -- and its named probe does not exist",
   "how": "git ls-files",
   "headline": "2-Tier2-c -- regression. Host-unit-test the sector-0 read + handoff setup",
-  "reading": "`disk_probe_provider_dosboot.py` is absent from the tree; only disk/docs/tier2-cbios-dosboot-autoexec-f340.md mentions dosboot at all. The regression task names an instrument that was never committed.",
+  "reading": "`disk_probe_provider_dosboot.py` is absent from the tree; only docs/archive/disk/tier2-cbios-dosboot-autoexec-f340.md mentions dosboot at all. The regression task names an instrument that was never committed.",
   "note": "this is the citation class the morning's gate covers for docs/, in a TODO item -- the gate's corpus is committed .md, and TODO.md IS in it, so a `scratchpad/` path would have been caught; a `probes/` path is NOT policed by anything."
  },
  "T-CA0671": {

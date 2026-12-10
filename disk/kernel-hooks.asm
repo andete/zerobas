@@ -71,7 +71,7 @@ sltwrk_pub:
 ; own code; the dependence is documented here and in disk/PROVENANCE.md §INIT).
 ;
 ; Sources: SYSTEM $F37D — MSX2 TH, work area; C-BIOS systemvars.asm. HPHYD $FFA7,
-; CALLF/RST 30h idiom — disk/docs/expansion-protocol.md (CF-3300 black-box trace)
+; CALLF/RST 30h idiom — docs/archive/disk/expansion-protocol.md (CF-3300 black-box trace)
 ; + MSX2 TH §2. Slot-in-A INIT convention — MSX2 TH + CF-3300/own-scan oracle.
 init:
                 ; --- capture this ROM's slot byte (A on INIT entry; see header) ---
@@ -179,15 +179,15 @@ st_de:
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"
                 ; --- fat_delete, for the KILL loop below ----------------
-                ; (disk/docs/disk-code-home.md §3) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
+                ; (docs/disk/disk-code-home.md §3) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
                 ; read_sector, fatprim_write_sector) are all in the block above.
                 include "basic/fat-delete-body.inc"
 
                 ; --- the FAT STREAM layer, the primitives' caller ----
-                ; (disk/docs/disk-code-home.md §1) The tokenised LOAD loop calls fat_io_getbyte once per
+                ; (docs/disk/disk-code-home.md §1) The tokenised LOAD loop calls fat_io_getbyte once per
                 ; byte, and an inter-slot crossing per byte costs 1.72x the whole load, so the stream layer
                 ; is assembled here too. It names FAT_DBUF, the buffer this ROM fills, never FSECTOR_BUF
-                ; (disk/docs/disk-code-home.md §4). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
+                ; (docs/disk/disk-code-home.md §4). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
                 ; scratch in init.asm (§5 there).
                 include "basic/fatio-body.inc"
 
@@ -223,7 +223,7 @@ msb_lp:
 ; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode
 ; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). The reference
 ; returns to BASIC for `,R`; the word it returns through is not one BASIC pushed
-; (disk/docs/disk-basic-hooks.md), so this ROM asks BASIC to run the program instead.
+; (docs/archive/disk/disk-basic-hooks.md), so this ROM asks BASIC to run the program instead.
 ; The bytes come through the FAT stream (fat_io_find from the start, then the marker), as the sectors
 ; land in place in hdl_direct: the loop that keeps the load at the CF-3300's speed.
 ms_binl:

@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX7.COM -- Tier-C case 5: the RENAME-COLLISION corner of Rename ($17
-; FREN). See disk/docs/tier2-tierC-spec.md "Candidate cases" #5. The
+; FREN). See docs/archive/disk/tier2-tierC-spec.md "Candidate cases" #5. The
 ; happy-path FREN (renaming to a FRESH name) is already proven byte-identical
 ; to stock elsewhere (BDOSX3 record 14); this exerciser drives the
 ; ADVERSARIAL corner: renaming a file to a name that ALREADY EXISTS.

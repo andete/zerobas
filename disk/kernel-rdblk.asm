@@ -346,7 +346,7 @@ ms_mkstr:
                 jp      hk_fn_exit
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
-; disk/docs/disk-code-home.md §2 for the hook, §3 for the slice.
+; docs/disk/disk-code-home.md §2 for the hook, §3 for the slice.
 ;
 ; The thinnest handler in the ROM: FIELD is a parse, a channel classify and a write into each variable's own descriptor,
 ; none of it disk work, so what moves here is the decision to run, not a body. It is here because main gating on
@@ -364,7 +364,7 @@ ms_mkstr:
 ; hand-mirrored in this ROM.
 
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
-; disk/docs/disk-code-home.md §2 for the hook; the drive bound below is measured on the CF-3300.
+; docs/disk/disk-code-home.md §2 for the hook; the drive bound below is measured on the CF-3300.
 ;
 ;   in   DAC+2        = the drive, VALTYP 2 -- MS-BASIC's convention on any BASIC
 ;   out  DAC+2        = the free cluster count, DAC+0..1 = 0, VALTYP 2, back into BASIC's evaluator (hk_fn_exit);
@@ -427,7 +427,7 @@ ms_cv:
                 jr      dskf_fac
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
-; Table-driven (hook_tab below). disk/docs/disk-code-home.md §2. Clobbers A, BC, DE, HL.
+; Table-driven (hook_tab below). docs/disk/disk-code-home.md §2. Clobbers A, BC, DE, HL.
 ; --- hk_errp: print the disk error codes this ROM hosts ---------------------
 ; Layout source: MSX2 Technical Handbook §2 (the hook table: H.ERRP $FEFD is the error-print hook a disk ROM claims; CALLF
 ; stub layout as install_hook) and the BIOS entry list (CHPUT $00A2). Texts: black-box CF-3300 (`ERROR 66/68/69/70` in a
@@ -625,7 +625,7 @@ hook_tab:
                 hookrow H_NOFO, ms_nofo
                 hookrow HPHYD, DSKIO_ENTRY   ; a foreign MSX-BASIC or MSX-DOS host reaches DSKIO here
                 hookrow H_RUNC, hrunc_h      ; phase 2 and the DOS boot
-                hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (disk/docs/disk-basic-hooks.md)
+                hookrow H_GETP, ms_getp      ; MS-BASIC's channel hooks (docs/archive/disk/disk-basic-hooks.md)
                 hookrow H_PARD, ms_pard
                 hookrow H_NODE, ms_node
                 hookrow H_NULO, ms_nulo

@@ -170,7 +170,7 @@ def fresh_disk() -> str:
 # narrow machine-specific emutime window (~t=26-27 on C-BIOS_MSX1_BASIC_DISK with a disk
 # mounted); a doubled leading space is harmless (`skip_spaces` eats it) whereas a doubled
 # command letter (`bbload`) is a syntax error. This cost a full false-positive bug hunt —
-# see disk/docs/openmsx-probing-toolbox.md §8 GOTCHA + tier2-review-queue.md 2026-07-05.
+# see docs/disk/openmsx-probing-toolbox.md §8 GOTCHA + tier2-review-queue.md 2026-07-05.
 # (This whole type-injection probe is being superseded by a .bas-on-disk boot-auto-run test.)
 
 

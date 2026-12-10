@@ -247,7 +247,7 @@ str_mkf:
                 jp      nz,stmt_error
                 inc     hl                  ; HL past ')'
                 push    hl                  ; guard the cursor
-                ; The three verbs belong to the disk ROM (disk/docs/disk-code-home.md §3),
+                ; The three verbs belong to the disk ROM (docs/disk/disk-code-home.md §3),
                 ; reached through a hook each as MS-BASIC reaches them: the argument as it
                 ; was evaluated, VALTYP 2 with the integer at DAC+2 or a float in DAC. The
                 ; handler builds the string with BASIC's published cells (FRETOP, TEMPPT)
@@ -256,7 +256,7 @@ str_mkf:
                 ; Unclaimed the cell is a bare `ret` and takes the word the exit would have
                 ; dropped: mkf_none, so a diskless zerobas declines with Illegal function
                 ; call, as the reference does.
-                ; Evidence: disk/docs/disk-basic-hooks.md, "The three exits", "A string result".
+                ; Evidence: docs/archive/disk/disk-basic-hooks.md, "The three exits", "A string result".
                 ld      a,(FACTYP)
                 cp      2
                 jr      nz,mkf_sel

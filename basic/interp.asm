@@ -227,7 +227,7 @@ boot_main:
 ; boot_run -- $4173's routine, where a disk ROM's hand-over jumps after its banner (page 1 = main, the line it
 ; wrote at BUF+10): the stack from STKTOP, H.STKE (MemMan's message lands there), a cartridge's BASIC program,
 ; then the hand-over line (AUTOEXEC.BAS) and the prompt.
-; Evidence: disk/docs/disk-basic-hooks.md "The hand-over at boot", scratchpad/AE_zbnms_boot.out.
+; Evidence: docs/archive/disk/disk-basic-hooks.md "The hand-over at boot", scratchpad/AE_zbnms_boot.out.
 boot_run:
                 ld      sp,(STKTOP)
                 call    hstke

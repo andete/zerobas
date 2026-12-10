@@ -5,7 +5,7 @@
 """Behavioural probe: BSAVE/BLOAD option-parse HYGIENE — a malformed option flag
 must be REJECTED (our `load error`), never silently perform the operation.
 
-Closure-spec item 2 (disk/docs/spec-diskbasic-option-closure.md), "honest at the
+Closure-spec item 2 (docs/archive/disk/spec-diskbasic-option-closure.md), "honest at the
 walls": before this pass, BLOAD silently ignored any comma-flag that was not `R`
 and BSAVE mis-evaluated a stray 4th token as an exec address — a typo produced a
 silent wrong-address load/save, the exact trap that hid the VRAM `,S` gap. The

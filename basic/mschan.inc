@@ -4,7 +4,7 @@
 ; mschan.inc -- main's calls of MS-BASIC's channel hooks for a disk file (OPEN's H.NOFO and H.NULO), and the file
 ; ms_blk, the file block lookup, is in basic/nisrc.inc. Included by basic/files.asm.
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
-; (disk/docs/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
+; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
 ; ms_open -- OPEN's disk file on MS-BASIC's hooks, called as BASIC calls them. H.NOFO takes the mode in C, the
 ; file number in A and the text after `AS n` (a random file's `LEN=`); the statement must end there; then H.NULO
@@ -13,7 +13,7 @@
 ; cell's `ret` lands on the address pushed under them. NULO points PTRFIL at the block; it is 0 again after.
 ;   in: A = the file number, FCH_MODE = OPEN's mode (1 INPUT, 2 OUTPUT, 3 APPEND, 4 random), HL = the text
 ;   after `AS n`, DISK_FCB the drive and the name. Out: HL = the text at the statement's end.
-; Evidence: disk/docs/disk-basic-hooks.md, "How a channel handler returns".
+; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns".
 ms_open:
                 ld      c,a
                 ld      a,(FCH_MODE)

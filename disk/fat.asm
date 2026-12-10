@@ -33,7 +33,7 @@ wrseq_body:                                 ; $477D: BDOS $15 SEQWRITE
                 call    dta_from_dos
                 call    fcb_ix              ; IX = the FCB, its drive
                 ; Advance the caller-visible FCB position (as the read branch does; see
-                ; disk/docs/spec-diskbasic-option-closure.md item 5) only on a
+                ; docs/archive/disk/spec-diskbasic-option-closure.md item 5) only on a
                 ; written record (A = $00); on $01 (disk full) or $FF (not open) nothing was
                 ; stored. wrseq_wr_writeback preserves AF/BC/DE/HL, so bdos_seqwrite_body's
                 ; registers come back unchanged.
@@ -101,7 +101,7 @@ dc_unk:
                 ds      $46BA - $, $00      ; pad up to the $46BA RDABS entry
 k_46BA:                                     ; $46BA: BDOS $2F RDABS canonical entry
 ; rdabs_body -- BDOS RDABS ($2F), the canonical entry's body (clean-room, from the published
-; BDOS function contract: disk/docs/tier2-bdos-remaining-spec.md §2).
+; BDOS function contract: docs/archive/disk/tier2-bdos-remaining-spec.md §2).
 ;   in:  DE = start logical sector, H = sector count, L = drive (ignored: single drive)
 ;   out: A = $00, C = the original sector count, B = D = E = H = L = $00 on success;
 ;        DE comes back unchanged and F = $42 (Z, N), as on the CF-3300
@@ -553,7 +553,7 @@ frg_pass:
                 ret                         ; CF = 0
 
 ; INPUT channels: the same FCB row as OUTPUT / RANDOM, read here
-; (disk/docs/disk-code-home.md §3; the cell use is the CF-3300's)
+; (docs/disk/disk-code-home.md §3; the cell use is the CF-3300's)
 ; An INPUT channel's state lives in its FCB row, so the reader needs no main-ROM
 ; engine globals (cf. scratchpad/s10c_hook_run.out for the reference's cell use).
 ;   row: +1..11 the name (hkk_open_check), +14 RS = 1, +16..19 the size (LOF,
@@ -1332,7 +1332,7 @@ lc_one:
 
 ; --- getdpb: build the Drive Parameter Block from the BPB ($4016 disk-ROM entry) ---
 ;
-; This is the provider-direction surface (disk/docs/expansion-protocol.md §4a): a real
+; This is the provider-direction surface (docs/archive/disk/expansion-protocol.md §4a): a real
 ; MSX-BASIC / MSX-DOS host calls $4016 to obtain the mounted volume's geometry as a DPB
 ; (a black-box trace of BLOAD/SAVE on the CF-3300 showed Disk BASIC does call GETDPB).
 ; zerobas's own loader path never calls

@@ -4,7 +4,7 @@
 ; mschan-in.inc -- a disk input file's byte, look-ahead, EOF, LOF and LOC on MS-BASIC's channel hooks, for the
 ; live channel (FCH_ACTIVE). Included by basic/field.asm, in the pad in front of a pin.
 ; CLEAN-ROOM: own code; the hooks' registers and frames are this project's measurements
-; (disk/docs/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
+; (docs/archive/disk/disk-basic-hooks.md), the cells' addresses the MSX2 Technical Handbook's.
 
 ; fat_io_seqbyte is the ARL_GETBYTE source for a disk file open FOR INPUT (INPUT #, LINE INPUT #, INPUT$);
 ; fat_io_eof is EOF()'s answer. All guard IX: EOF() and INPUT$ run inside the evaluator, whose token cursor it
@@ -19,7 +19,7 @@
 ;         `jp din_bk` there.
 ;   4, 6, 8  EOF, LOF, LOC: H.EOF / H.LOF / H.LOC with HL = the block. The handler drops its return word and
 ;         returns to the next: DAC = the value (EOF -1 or 0, VALTYP 2; LOF and LOC doubles, VALTYP 8).
-; Evidence: disk/docs/disk-basic-hooks.md, "How a channel handler returns"; scratchpad/AE_bakuexit_ref.out.
+; Evidence: docs/archive/disk/disk-basic-hooks.md, "How a channel handler returns"; scratchpad/AE_bakuexit_ref.out.
 fat_io_eof:
                 ld      a,4
                 jr      din_call

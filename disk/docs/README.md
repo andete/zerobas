@@ -3,63 +3,68 @@ Copyright (c) 2026 Joost Yervante Damad
 SPDX-License-Identifier: BSD-2-Clause
 -->
 
-# disk/docs — index & map
+# The MSX1 disk ROM
 
-Orientation for the disk-ROM docs. zerobas's mission is **dual and co-equal**:
-clean-room *implementations* AND clean-provenance *docs* of undocumented MSX
-internals — so the product specs below are deliverables, not scaffolding.
+A disk ROM is the 16 KB cartridge ROM on a disk interface. It drives the floppy controller, adds the
+disk statements to MSX BASIC, and starts MSX-DOS. These pages describe what one must do, measured on
+real disk ROMs (the National CF-3300 and the Philips NMS 1200), and how ours does it.
 
-The docs sort into genres ([cadence](../../docs/documentation-deliverable.md)):
-investigation **notebooks** distil settled contracts into **product specs**. Every
-file in this directory is linked once below.
+## A disk ROM's life
 
-## Start here — how the disk ROM works now
-- [disk-basic-hooks.md](disk-basic-hooks.md) — how a disk ROM plugs into MS-BASIC through the RAM hooks: entry, exits, the file block, the order of the hooks per statement, measured on the reference. The contract this ROM answers.
-- [disk-code-home.md](disk-code-home.md) — where each statement's work runs, the 35 hook cells this ROM claims, the shared FAT engine and the RAM it uses.
-- [spec-diskrom-kernel.md](spec-diskrom-kernel.md) — the MSX-DOS-1 disk-ROM kernel ABI ($4030/$50A9/$5454 entries + the $F100–$F3FF resident work area).
-- [expansion-protocol.md](expansion-protocol.md) — the expansion-ROM header, slot and DSKIO transport (Phase 1.5) and the reference's control flow (§8).
-- zerobas BASIC's side of the hooks (in progress): [spec-main-mschain.md](../../docs/spec-main-mschain.md).
+```mermaid
+flowchart TD
+    P[Power on] --> I["INIT: claim RAM, hooks and the drive table"]
+    I --> K{boot sector on the disk?}
+    K -- "MSX-DOS on it" --> D["MSX-DOS: the BDOS at $F37D"]
+    K -- no --> B["MSX BASIC with disk statements"]
+    B -- "a file statement" --> H["the BASIC hooks: H.NULO, H.INDS, H.BAKU, ..."]
+    H --> F["the file channels"]
+    F --> S["the BIOS entries: DSKIO, DSKCHG, ..."]
+    D --> S
+    S --> C["the floppy controller"]
+    B -- "CALL SYSTEM" --> D
+    D -- "BASIC command" --> B
+```
 
-## Reference — how things work / status
-- [openmsx-probing-toolbox.md](openmsx-probing-toolbox.md) — the emulator probing catalogue (reverse-replay, watchpoints, slot/VRAM reads, symbol load).
-- [oracle-artifacts.md](oracle-artifacts.md) — Tier-2 oracle artifact identity & provenance (hashes).
-- [cbios-diskrom-status.md](cbios-diskrom-status.md) — C-BIOS disk-ROM status; what a `cbios-disk` effort faces.
-- [tier2-workarea-map.md](tier2-workarea-map.md) — the $F100–$F3FF DOS work area the disk ROM builds at boot.
-- [tier2-alloc-order-findings.md](tier2-alloc-order-findings.md) — the CF-3300's cluster allocation order.
-- [tier2-lstout-characterisation.md](tier2-lstout-characterisation.md) — BDOS `$05` LSTOUT, characterised.
+## Reading order
 
-## Disk BASIC — history (superseded by the hook convention; each carries a banner)
-- [spec-diskbasic-verbs.md](spec-diskbasic-verbs.md) — the verb surface as built in 2026-07.
-- [diskbasic-verb-coverage.md](diskbasic-verb-coverage.md) — the 2026-07 verb scoreboard and acceptance-gate scope.
-- [diskbasic-option-surface.md](diskbasic-option-surface.md) · [spec-diskbasic-option-closure.md](spec-diskbasic-option-closure.md) — the option-surface sweep and its closure plan.
-- [file-channel-protocol.md](file-channel-protocol.md) — the Phase-2 channel spike (the EXTEND choice).
-- [spec-diskbasic-relocation.md](spec-diskbasic-relocation.md) · [spec-diskbasic-relocation-seam.md](spec-diskbasic-relocation-seam.md) · [spec-diskbasic-relocation-impl.md](spec-diskbasic-relocation-impl.md) — moving the verbs from main into the disk ROM.
-- [spec-diskbasic-hook-rearchitecture.md](spec-diskbasic-hook-rearchitecture.md) — the 2026-09 plan to reach the disk verbs through the hooks.
-- [autoexec-bas-spec.md](autoexec-bas-spec.md) — the first `AUTOEXEC.BAS` design.
-- [diskbasic-acceptance-spec.md](diskbasic-acceptance-spec.md) · [diskbasic-bas-harness-spec.md](diskbasic-bas-harness-spec.md) — the `make diskbasic-acceptance` gate and the `.bas`-on-disk harness.
+1. **Overview:** [Boot and INIT](overview/boot-and-init.md) · [The hardware and the driver](overview/hardware-and-driver.md) ·
+   [How a BASIC hook works](overview/basic-hooks.md) · [File channels](overview/file-channels.md) ·
+   [MSX-DOS](overview/msx-dos.md) · [The FCB, the DTA and the extent](overview/fcb.md) · [FAT12](overview/fat12.md) · [The work area](overview/work-area.md) · [Where we differ](overview/differences.md)
+2. **Reference, one page per entry:**
+   - [BIOS entries](bios/): [DSKIO](bios/DSKIO.md) · [DSKCHG](bios/DSKCHG.md) · [GETDPB](bios/GETDPB.md) ·
+     [CHOICE](bios/CHOICE.md) · [DSKFMT](bios/DSKFMT.md) · [MTOFF](bios/MTOFF.md)
+   - [BDOS functions](bdos/): files: [FMAKE](bdos/FMAKE.md) · [FOPEN](bdos/FOPEN.md) · [FCLOSE](bdos/FCLOSE.md) ·
+     [SFIRST](bdos/SFIRST.md) · [SNEXT](bdos/SNEXT.md) · [FSIZE](bdos/FSIZE.md) · [FREN](bdos/FREN.md) · [FDEL](bdos/FDEL.md);
+     records: [WRSEQ](bdos/WRSEQ.md) · [RDSEQ](bdos/RDSEQ.md) · [WRRND](bdos/WRRND.md) · [RDRND](bdos/RDRND.md) ·
+     [SETRND](bdos/SETRND.md) · [WRBLK](bdos/WRBLK.md) · [RDBLK](bdos/RDBLK.md) · [WRZER](bdos/WRZER.md);
+     console: [CONOUT](bdos/CONOUT.md) · [STROUT](bdos/STROUT.md) · [DIRIO](bdos/DIRIO.md) · [CONIN](bdos/CONIN.md) ·
+     [DIRIN](bdos/DIRIN.md) · [INNOE](bdos/INNOE.md) · [CONST](bdos/CONST.md) · [BUFIN](bdos/BUFIN.md) · [AUXIN](bdos/AUXIN.md) ·
+     [AUXOUT](bdos/AUXOUT.md) · [LSTOUT](bdos/LSTOUT.md);
+     system: [TERM](bdos/TERM.md) · [VERSION](bdos/VERSION.md) · [DSKRST](bdos/DSKRST.md) · [SELDSK](bdos/SELDSK.md) ·
+     [LOGIN](bdos/LOGIN.md) · [CURDRV](bdos/CURDRV.md) · [SETDTA](bdos/SETDTA.md) · [ALLOC](bdos/ALLOC.md) ·
+     [GDATE](bdos/GDATE.md) · [SDATE](bdos/SDATE.md) · [GTIME](bdos/GTIME.md) · [STIME](bdos/STIME.md);
+     sectors: [VERIFY](bdos/VERIFY.md) · [RDABS](bdos/RDABS.md) · [WRABS](bdos/WRABS.md)
+   - [BASIC hooks](hooks/), the file channels: [H.PARD](hooks/H.PARD.md) · [H.NODE](hooks/H.NODE.md) ·
+     [H.NOFO](hooks/H.NOFO.md) · [H.NULO](hooks/H.NULO.md) · [H.GETP](hooks/H.GETP.md) · [H.FILO](hooks/H.FILO.md) ·
+     [H.INDS](hooks/H.INDS.md) · [H.BAKU](hooks/H.BAKU.md) · [H.DGET](hooks/H.DGET.md) · [H.EOF](hooks/H.EOF.md) ·
+     [H.LOC](hooks/H.LOC.md) · [H.LOF](hooks/H.LOF.md) · [H.NTFL](hooks/H.NTFL.md) · [H.BINS](hooks/H.BINS.md) ·
+     [H.BINL](hooks/H.BINL.md)
+   - the statements and functions: [H.FILE](hooks/H.FILE.md) (FILES) · [H.KILL](hooks/H.KILL.md) ·
+     [H.NAME](hooks/H.NAME.md) · [H.COPY](hooks/H.COPY.md) · [H.DSKF](hooks/H.DSKF.md) · [H.DSKI](hooks/H.DSKI.md) ·
+     [H.DSKO](hooks/H.DSKO.md) · [H.FIELD](hooks/H.FIELD.md) · [H.LSET](hooks/H.LSET.md) · [H.RSET](hooks/H.RSET.md) ·
+     [H.MKI](hooks/H.MKI.md) · [H.MKS](hooks/H.MKS.md) · [H.MKD](hooks/H.MKD.md) · [H.CVI](hooks/H.CVI.md) ·
+     [H.CVS](hooks/H.CVS.md) · [H.CVD](hooks/H.CVD.md)
+   - the system: [H.ERRP](hooks/H.ERRP.md) · [H.RUNC](hooks/H.RUNC.md) · [H.PHYD](hooks/H.PHYD.md) · [H.FORM](hooks/H.FORM.md)
+   - [Fixed addresses](fixed/): the published entries [$4022 BASENT](fixed/4022.md) · [$4025 FORMAT](fixed/4025.md) ·
+     [$4030](fixed/4030.md); the kernel's [$50A9](fixed/50A9.md) · [$607B](fixed/607B.md); entries programs call:
+     [$5C11](fixed/5C11.md) · [$5E10](fixed/5E10.md); the boot cluster's bare returns:
+     [$402D](fixed/402D.md) · [$41FD](fixed/41FD.md) · [$4558](fixed/4558.md) · [$46C8](fixed/46C8.md) ·
+     [$4E4B](fixed/4E4B.md) · [$4EDE](fixed/4EDE.md) · [$5FE5](fixed/5FE5.md) · [$75A5](fixed/75A5.md) ·
+     [$77B8](fixed/77B8.md) · [$782B](fixed/782B.md)
+3. **[Every address on one page](index-by-address.md).**
 
-## MSX-DOS — the Tier-2 trail
-- [tier2-STATE.md](tier2-STATE.md) — the DOS-boot hunt's resume board (2026-07; no longer updated).
-- [provider-oracle-scope.md](provider-oracle-scope.md) — the big Phase-1.5 provider-oracle notebook (the §8.x trail; settled facts promote into spec-diskrom-kernel.md).
-- [tier2-review-queue.md](tier2-review-queue.md) · [tier2-review-archive.md](tier2-review-archive.md) — judgment calls taken without per-step sign-off, and their reviewed history.
-- [tier2-kernel-plan.md](tier2-kernel-plan.md) — the plan to host COMMAND.COM to `A>`.
-- [tier2-architecture-audit.md](tier2-architecture-audit.md) — BIOS-agnostic disk ROM for C-BIOS (CF-3300 = oracle).
-- [tier2-bdos-scope.md](tier2-bdos-scope.md) · [tier2-bdos-spec.md](tier2-bdos-spec.md) · [tier2-bdos-coverage.md](tier2-bdos-coverage.md) — BDOS sizing fork, the $0005-intercept spec, and the coverage scoreboard.
-- [tier2-bdos-exerciser-spec.md](tier2-bdos-exerciser-spec.md) · [tier2-bdos-fcbread-spec.md](tier2-bdos-fcbread-spec.md) · [tier2-bdos-remaining-spec.md](tier2-bdos-remaining-spec.md) — the `BDOSX.COM` exerciser, the FCB-read cluster, the remaining functions.
-- [tier2-autoexec-bat-harness-spec.md](tier2-autoexec-bat-harness-spec.md) · [tier2-cbios-bdos-selfcheck-spec.md](tier2-cbios-bdos-selfcheck-spec.md) — the `AUTOEXEC.BAT` harness and the C-BIOS self-check gate.
-- [tier2-cbios-bdos-login-f347.md](tier2-cbios-bdos-login-f347.md) · [tier2-cbios-dosboot-autoexec-f340.md](tier2-cbios-dosboot-autoexec-f340.md) — two C-BIOS DOS root causes ($F347, $F340).
-- [tier2-remediation-spec.md](tier2-remediation-spec.md) · [tier2-writepath-remediation-spec.md](tier2-writepath-remediation-spec.md) · [tier2-tierC-spec.md](tier2-tierC-spec.md) — the FDC-window and write-path remediations, the adversarial Tier-C suite.
+## Every reference page has the same parts
 
-## Milestone specs — clean-room provenance (cited from the `.asm` source; keep)
-Each is the pre-implementation spec for one landed milestone; the source files cite
-them as the clean-room paper trail, so they are provenance, not stale scaffolding.
-- [tier2-a2-spec.md](tier2-a2-spec.md) · [tier2-a2b-spec.md](tier2-a2b-spec.md) · [tier2-a3-spec.md](tier2-a3-spec.md) · [tier2-a5-spec.md](tier2-a5-spec.md) — the `int_h` / interrupt-relocation arc.
-- [tier2-m5.4-spec.md](tier2-m5.4-spec.md) · [tier2-m5.6-spec.md](tier2-m5.6-spec.md) · [tier2-m6-spec.md](tier2-m6-spec.md) · [tier2-m8-spec.md](tier2-m8-spec.md) — COMMAND.COM-load, segment-switch hooks, work-area build, CONOUT.
-- [tier2-f338-default-spec.md](tier2-f338-default-spec.md) · [tier2-gdate-spec.md](tier2-gdate-spec.md) · [tier2-phase1-spec.md](tier2-phase1-spec.md) — the DOS-default / date-path / work-area-clear slices.
-- [tier2-conin-spec.md](tier2-conin-spec.md) · [tier2-oi3-spec.md](tier2-oi3-spec.md) — console input; the leftover BASIC banner before the DOS sign-on.
-- [tier2-m15-spec.md](tier2-m15-spec.md) · [tier2-m17-spec.md](tier2-m17-spec.md) · [tier2-m18-spec.md](tier2-m18-spec.md) · [tier2-m19-spec.md](tier2-m19-spec.md) · [tier2-m20-spec.md](tier2-m20-spec.md) · [tier2-m21-spec.md](tier2-m21-spec.md) — STROUT, the SELDSK / CURDRV entries, directory search, the DIR footer, running a `.COM`.
-- [tier2-m22-cpmver-spec.md](tier2-m22-cpmver-spec.md) · [tier2-m22b-conout53a7-spec.md](tier2-m22b-conout53a7-spec.md) · [tier2-m22b-slice2-reloc-spec.md](tier2-m22b-slice2-reloc-spec.md) — the console tier's page-1 entries and the relocation above the FDC hole.
-- [tier2-m24-fclose-multicluster-spec.md](tier2-m24-fclose-multicluster-spec.md) · [tier2-m26-spec.md](tier2-m26-spec.md) · [tier2-m27-lstout-spec.md](tier2-m27-lstout-spec.md) · [tier2-m28-blockrandom-spec.md](tier2-m28-blockrandom-spec.md) — the write tier, delete / rename / random / absolute I/O, LSTOUT, block and random I/O.
-- [tier2-m29-wrblk-position-cursor-spec.md](tier2-m29-wrblk-position-cursor-spec.md) · [tier2-m30-alloc-hint-spec.md](tier2-m30-alloc-hint-spec.md) · [tier2-m31-rdblk-randrecord-spec.md](tier2-m31-rdblk-randrecord-spec.md) — the WRBLK cursor, the allocation hint, RDBLK's random record.
-- [tier2-m32-setrnd-char.md](tier2-m32-setrnd-char.md) · [tier2-m33-crbookkeeping-char.md](tier2-m33-crbookkeeping-char.md) · [tier2-m33-m32-fcb-position-spec.md](tier2-m33-m32-fcb-position-spec.md) — SETRND and the RDSEQ position write-back.
-- [tier2-m34-wrseq-diskfull-spec.md](tier2-m34-wrseq-diskfull-spec.md) · [tier2-m35-m36-tierc-fixes-spec.md](tier2-m35-m36-tierc-fixes-spec.md) — disk-full onset; the Tier-C rename and past-EOF fixes.
+What it is · Called by · In / Out · Behaviour · Errors · Our implementation · Differences · Evidence ·
+Not yet measured.

@@ -586,7 +586,7 @@ dta_set:
 ; $01. The CP/M FCB sequential-I/O record model (MSX2 TH) supplies the record framing.
 ; --- hkn_stamp: overwrite the located dir entry's 8.3 name, IN THIS ROM ------
 ; The dir-entry layout is FAT12's published one (the 8.3 name is the entry's first 11 bytes
-; -- disk/docs/spec-diskbasic-verbs.md, DIRENT_* in disk/equates.inc); read_sector /
+; -- docs/archive/disk/spec-diskbasic-verbs.md, DIRENT_* in disk/equates.inc); read_sector /
 ; write_sector take DE = logical sector, HL = buffer (basic/fat-prim-body.inc).
 ; Clean-room: our own FAT12 engine throughout; no reference ROM byte is read.
 ;

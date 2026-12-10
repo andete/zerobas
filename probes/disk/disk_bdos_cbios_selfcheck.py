@@ -260,7 +260,7 @@ def main() -> int:
           + (f", {xfailed} known-open (tracked)" if xfailed else "") + " =====")
     if xfails:
         print("KNOWN-OPEN (tracked BIOS-dependent bugs, not yet fixed — see "
-              "disk/docs/tier2-cbios-bdos-selfcheck-spec.md):")
+              "docs/archive/disk/tier2-cbios-bdos-selfcheck-spec.md):")
         for x in xfails:
             print(f"  ~ {x}")
     if failed:

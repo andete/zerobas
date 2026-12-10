@@ -562,7 +562,7 @@ k_5465:
 ; --- lstout_body - the $5465 LSTOUT (BDOS $05) -----
 ; Output the char (in E) to the list device via the main-ROM LPTOUT ($00A5), preserving BC/DE/HL.
 ; E = char is the LSTOUT ABI (= the $5454 CONOUT contract; black box: the kernel func-5 worker entry
-; has E = char, A = $00; disk/docs/tier2-lstout-characterisation.md §3.3).
+; has E = char, A = $00; docs/archive/disk/tier2-lstout-characterisation.md §3.3).
 ; Pages the main BIOS ROM into page 0 (pg0_mainrom_in), calls LPTOUT, restores (pg0_mainrom_out); DI
 ; spans the half-mapped window; EI on exit, as conout_body does for CHPUT.
 ;   in:  E = char ; out: BC/DE/HL preserved (IX/IY untouched)

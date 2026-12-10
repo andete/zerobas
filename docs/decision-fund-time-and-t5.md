@@ -227,7 +227,7 @@ The one failing case — multi-block cassette ASCII `LOAD"CAS:"` — is
 parent commit in a throwaway worktree, installed under the same machine name,
 reproduces it with a **byte-identical** buffer. It touches the cassette READ
 path, which this carve does not move. Tracked, with its hypothesis explicitly
-marked untested, in [`disk/docs/tier2-review-queue.md`](../disk/docs/tier2-review-queue.md).
+marked untested, in [`docs/archive/disk/tier2-review-queue.md`](archive/disk/tier2-review-queue.md).
 
 ## 4. Open decision
 

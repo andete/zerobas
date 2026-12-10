@@ -48,7 +48,7 @@ fat_io_find:
 ; per-ROM binding of the buffer `fat_read_file_sector` fills, while FSECTOR_BUF
 ; is main's name, imported through `disk/basic-resident-abi.inc`. The two are one
 ; address today, but a body spelling main's name would read a buffer nobody filled
-; the moment they differ (disk/docs/disk-code-home.md §4).
+; the moment they differ (docs/disk/disk-code-home.md §4).
 ;
 ; CALSLT (inside fat_read_file_sector's DSKIO) clobbers every register, so all
 ; loop state lives in RAM and is reloaded here each call.

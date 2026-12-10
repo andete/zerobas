@@ -358,7 +358,7 @@ the apparatus.** Both faults are worth carrying:
   `FORI=1TO{6k+1}:NEXT:` — and a **direct-mode `FOR … NEXT` raises "out of
   memory" on zerobas** (pre-existing, unrelated to `TIME`: a direct `FOR` with no
   `TIME` in it fails identically; logged in
-  [`disk/docs/tier2-review-queue.md`](../disk/docs/tier2-review-queue.md)). With
+  [`docs/archive/disk/tier2-review-queue.md`](archive/disk/tier2-review-queue.md)). With
   seven of eight phases erroring out, **the min-over-phases reduction silently
   collapsed to a single sample** and re-imported the exact confound it exists to
   defeat — nine cases read `+1` and looked like semantic failures. *A reduction

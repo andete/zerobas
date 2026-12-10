@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; SETRND.COM — clean single-shot BDOS $24 SETRND characterisation exerciser
-; (disk/docs/tier2-m32-setrnd-char.md). Runs identically on OURS (C-BIOS +
+; (docs/archive/disk/tier2-m32-setrnd-char.md). Runs identically on OURS (C-BIOS +
 ; zerobas-disk) and STOCK (National CF-3300) via the real BDOS at $0005, then
 ; self-loops at `done`.
 ;

@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX.COM -- Tier-2 BDOS exerciser (FCB cluster). See
-; disk/docs/tier2-bdos-exerciser-spec.md for the design. Calls a fixed sequence
+; docs/archive/disk/tier2-bdos-exerciser-spec.md for the design. Calls a fixed sequence
 ; of FCB BDOS functions ($23/$0F/$14/$24/$27/$26/$10) against BDOSX.BIN, records
 ; every call's outward registers (+ delivered data) into a fixed RAM buffer,
 ; then self-loops at `done`, the anchor for the differential capture.

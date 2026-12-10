@@ -237,7 +237,7 @@ cinl_done:
 ; --- int_h_body - REMOVED 2026-09-09 (D-INTHDEAD) ---------------------------------
 ; The old page-1 $0038 handler is gone; int_h_hiram_tmpl below is the live one and
 ; implements the contract measured from the stock machine: its $0038 handler saves registers
-; and calls the main-ROM KEYINT inter-slot (disk/docs/provider-oracle-scope.md §8.70 O-2, a
+; and calls the main-ROM KEYINT inter-slot (docs/archive/disk/provider-oracle-scope.md §8.70 O-2, a
 ; `pctrace --arm 0xDDAE --stock` reading). p0_env_tab (disk/kernel-basent.asm) vectors $0038 to
 ; INT_H_HIRAM, never to page 1.
 ;
@@ -396,7 +396,7 @@ int_h_hiram_end:
 ; Also zeroes the printer-echo cell $F23B: the main-BIOS RAM scan leaves it $FF, and
 ; COMMAND.COM's DIR line-end code then treats it as "a list device is attached" and echoes
 ; each line's CR/LF through BDOS $05 LSTOUT (2 extra calls per file). Stock zeroes it once in
-; this boot phase (black-box write at $57BE, disk/docs/tier2-m27-lstout-spec.md);
+; this boot phase (black-box write at $57BE, docs/archive/disk/tier2-m27-lstout-spec.md);
 ; COMMAND.COM's own save/restore keeps it 0 afterwards.
 ; Both entries mark BASENT_REQ for the duration; a disk that returns puts the old value back.
 ; CALL SYSTEM (hk_system, kernel-basent.asm) enters at dos_handoff_keep: the CF-3300 returns

@@ -40,7 +40,7 @@ at `&HC01E` twice: first with the carry clear, then — after switching RAM
 into page 0 and laying out the page-0 environment DOS needs — with the carry
 set, which on a system disk loads `MSXDOS.SYS` and never returns. A data disk
 returns, and BASIC starts as usual (MSX2 Technical Handbook, chapter 3; the
-contracts are in [spec-diskrom-kernel.md](../../disk/docs/spec-diskrom-kernel.md)).
+contracts are in [spec-diskrom-kernel.md](../archive/disk/spec-diskrom-kernel.md)).
 
 What the boot program finds at that second call matters to custom boot code,
 and zerobas matches the CF-3300 there since 2026-10-23 (D-BOOTREGS). It is entered
@@ -59,7 +59,7 @@ expanded runs the code where it is, without switching slots.
 DOS reads a work area at `&HF100`–`&HF3FF` (drive parameter blocks, the
 drive table, small resident routines) that the disk ROM lays out, and calls
 the disk ROM at fixed addresses; the full list is in
-[spec-diskrom-kernel.md](../../disk/docs/spec-diskrom-kernel.md) §1–§7. One
+[spec-diskrom-kernel.md](../archive/disk/spec-diskrom-kernel.md) §1–§7. One
 example: `&H4030` returns the work-area pointer, `&HDD0E` as on the CF-3300,
 and that value decides where DOS puts its kernel in RAM (`&HD606`).
 
@@ -359,14 +359,14 @@ pads between them ([disk-rom-layout.md](../disk-rom-layout.md)). The
 `&HF37D` dispatcher is `bdos_entry` in [disk/driver.asm](../../disk/driver.asm).
 
 The design follows two rules from
-[spec-diskrom-kernel.md](../../disk/docs/spec-diskrom-kernel.md) §8: toward
+[spec-diskrom-kernel.md](../archive/disk/spec-diskrom-kernel.md) §8: toward
 DOS, match the addresses and register contracts exactly; toward the BIOS,
 use only documented entries and the slot work area, so the same ROM works on
 C-BIOS and on the CF-3300's own BIOS. Everything was found black-box —
 registers, memory and screens of the running machines; `MSXDOS.SYS`,
 `COMMAND.COM` and the CF-3300's disk ROM are never disassembled. The history
-is in [tier2-STATE.md](../../disk/docs/tier2-STATE.md) and the per-function
-evidence in [tier2-bdos-coverage.md](../../disk/docs/tier2-bdos-coverage.md).
+is in [tier2-STATE.md](../archive/disk/tier2-STATE.md) and the per-function
+evidence in [tier2-bdos-coverage.md](../archive/disk/tier2-bdos-coverage.md).
 
 ## Related pages
 

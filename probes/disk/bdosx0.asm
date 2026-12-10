@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX0.COM -- Tier-2 BDOS exerciser, M23: BDOS $00 TERM0 micro-test. See
-; disk/docs/tier2-bdos-remaining-spec.md SS5.2 for the full design. TERM0
+; docs/archive/disk/tier2-bdos-remaining-spec.md SS5.2 for the full design. TERM0
 ; never returns to its caller (it warm-boots back into COMMAND.COM), so
 ; unlike bdosx.asm/bdosx2.asm there is no `done` self-loop anchor and no
 ; register-buffer capture -- the evidence is (i) `callseq --log 0x0005`

@@ -1801,7 +1801,7 @@ compatibility.* That loader-stub target is **complete**:
    oracles all pass. *(Spike note: the drive-letter loader path is pure PHYDIO/DSKIO —
    the BASIC DEVICE/expansion mechanism is never called — so the basic-side FAT is the
    necessary price of the universal sector interface, not avoidable duplication. See
-   [`disk/docs/expansion-protocol.md`](../../disk/docs/expansion-protocol.md).)*
+   [`docs/archive/disk/expansion-protocol.md`](../../docs/archive/disk/expansion-protocol.md).)*
 
 <!-- TODO.md@12f23e9d:2506-2510 -->
 The one open checkbox under Phase 1.5 — the **Tier-2** provider oracle (a real
@@ -3143,7 +3143,7 @@ costs a proven property on top. Put to Joost rather than resolved here.
 🏗️ **JOOST RULED AGAIN, 2026-09-15, AFTER THE PRIOR DECISION WAS PUT IN FRONT
 OF HIM: RE-DECIDE AFTER THE SEAM IS MEASURED, AND WRITE THE SPEC, NO CODE.**
 🔴 **I ASKED A QUESTION THAT WAS ALREADY DECIDED.**
-`disk/docs/spec-diskbasic-relocation.md` is headed *"Status: DIRECTION DECIDED
+`docs/archive/disk/spec-diskbasic-relocation.md` is headed *"Status: DIRECTION DECIDED
 (user, 2026-07-09)"* and its decision is the ROLE-SPLIT — keep the loader path and
 the FAT it needs in `basic.rom` for interop, move the disk-MANAGEMENT verbs to
 `disk.rom` via the `$4004` STATEMENT expansion — with the alternative *"move all
@@ -3152,7 +3152,7 @@ first question framed the choice without that in view and got the rejected optio
 back. RE-VERIFY A FILED DECISION BEFORE ASKING ABOUT ITS SUBJECT, not only before
 building on it.
 📏 **THE SEAM IS MEASURED AND IT REFUTES THE ESTIMATE THE PARENT SPEC RESTS ON.**
-Full write-up: [`disk/docs/spec-diskbasic-relocation-seam.md`](../../disk/docs/spec-diskbasic-relocation-seam.md).
+Full write-up: [`docs/archive/disk/spec-diskbasic-relocation-seam.md`](../../docs/archive/disk/spec-diskbasic-relocation-seam.md).
 * `files.asm → fat.asm` is **3** edges and `field.asm → fat.asm` **3**, not the
   *"~15"* and *"~13"* the parent spec estimates — **6, not 28.** The
   primitive/sector layer was evicted to the sub-ROM tenants after that estimate
@@ -3283,7 +3283,7 @@ THE WRONG STEP. THE `$4004` SLOT-WALK IS NOT HOW THESE FIVE VERBS ARE REACHED.**
 🎯 **TWO OF THIS TREE'S OWN DOCUMENTS DISAGREE ON THE LOAD-BEARING RULE, AND THE
 SPEC CARRIED THE WRONG HALF.** `spec-diskbasic-relocation.md`'s Mechanism section
 (restated verbatim as the seam spec's §7) says the dispatch is **`$4004` STATEMENT
-expansion**. `disk/docs/expansion-protocol.md` §1's own header table says `+0004
+expansion**. `docs/archive/disk/expansion-protocol.md` §1's own header table says `+0004
 STATEMENT` is the **`CALL`-statement expansion handler** — the route for
 `CALL <name>` / `_<name>`, not for a tokenised keyword like `FILES`.
 🔬 **MEASURED, WITH CONTROLS FIRST**

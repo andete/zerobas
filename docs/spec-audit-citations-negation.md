@@ -227,7 +227,7 @@ and D-REVJUDGE §2.5 both deliberately **kept** as a review candidate despite a
 to make*. `int_h_body` attests less richly than that one. Treating it as a finding
 is the consistent call, not a new bar.
 
-**And the finding it should cite exists.** `disk/docs/provider-oracle-scope.md`
+**And the finding it should cite exists.** `docs/archive/disk/provider-oracle-scope.md`
 **§8.70** documents this handler directly — O-2, the KEYINT chaining contract,
 naming the stock `$0038` handler, the main-ROM KEYINT body, and the H.KEYI /
 H.TIMI hooks, all from black-box probe runs. The header block restates §8.70's

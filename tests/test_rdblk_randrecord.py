@@ -34,7 +34,7 @@ FCB+33..35 write-back (RR := entry-RR + HL) for every row.
 Clean-room: our own routine (kernel.asm), our own synthetic disk image, the
 published RANDOM BLOCK READ contract (map.grauw.nl _RDBLK) + this project's own
 black-box behavioural characterisation -- no stock disassembly. See
-disk/docs/tier2-m31-rdblk-randrecord-spec.md.
+docs/archive/disk/tier2-m31-rdblk-randrecord-spec.md.
 """
 
 import os

@@ -5,13 +5,13 @@
 """End-to-end functional probe: BSAVE",S" -> BLOAD",S" VRAM round-trip, via a
 `.bas`-on-disk AUTOEXEC test program, ZERO typed keyboard input.
 
-Closure-spec item 1 (disk/docs/spec-diskbasic-option-closure.md): the ",S" option
+Closure-spec item 1 (docs/archive/disk/spec-diskbasic-option-closure.md): the ",S" option
 on BSAVE/BLOAD interprets the start/end/exec addresses as VRAM and streams the data
 bytes to/from VRAM (RDVRM/WRTVRM) instead of RAM. This probe proves the VRAM
 save-path AND load-path round-trip byte-identically, matching the National_CF-3300
 stock reference. It is the keyboard-free sibling of disk_probe_save_bas.py (the RAM
 BSAVE/BLOAD round-trip), reusing that probe's `.bas`-on-disk AUTOEXEC harness so no
-emulated keystrokes are involved (disk/docs/diskbasic-bas-harness-spec.md).
+emulated keystrokes are involved (docs/archive/disk/diskbasic-bas-harness-spec.md).
 
 The `.bas` test program (readable BASIC, tokenised by OUR OWN ROM crunch via
 bas_tokenise.py -- never hand-assembled token bytes):

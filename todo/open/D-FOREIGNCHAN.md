@@ -77,7 +77,7 @@
           SAVE ,A: no BINS, FILO per byte of the listing.
         - LOAD (tokenised): MERG, NULO E=1, BINL. BINL never returns to its hook; the handler loads, GETP + NTFL,
           and leaves through NEWSTT (IX = $4601 at its GETP).
-        The chain is on [disk-basic-hooks.md](../../disk/docs/disk-basic-hooks.md). ➡️ Re-price the LOAD handler set on
+        The chain is on [disk-basic-hooks.md](../../docs/archive/disk/disk-basic-hooks.md). ➡️ Re-price the LOAD handler set on
           it: a tokenised LOAD (and AUTOEXEC.BAS) goes through BINL, not INDS, so BINL joins the set.
       💰 **RE-PRICED with BINL (2026-12-08; estimates, ±30 %):** adds: PARD ~15, NODE ~4, NULO mode 1 ~40 (mount,
         find, fill the block, read ahead +3; shared by both LOADs), GETP ~6, INDS adapter ~15, NTFL mode 1 ~10, BINL
@@ -367,7 +367,7 @@
         still has no boot row; the four cases are scratchpad/autoexec_ref.py's.
         Was: 🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
         (disk/kernel-errtext.asm) copies `0,"RUN",0` to BUF+9 whatever the disk holds; the references write
-        `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (disk/docs/disk-basic-hooks.md,
+        `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (docs/archive/disk/disk-basic-hooks.md,
         "The hand-over at boot"). foreignbasic-acceptance has no boot row, so its 43 rows did not see it. Fix: find
         AUTOEXEC.BAS in hrunc_tail and append `"AUTOEXEC.BAS` to the template; a boot row in the acceptance
         (VG-8020 + this ROM against VG-8020 + NMS 1200). Costs disk-ROM bytes (the name, the find call).

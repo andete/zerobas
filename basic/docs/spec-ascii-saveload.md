@@ -7,7 +7,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 **Status: IMPLEMENTED 2026-07-07 (both milestones landed + gated).** Scope + design
 for the two verbs zerobas Disk-BASIC used to reject, closing the gap documented in
-[`../../disk/docs/spec-diskbasic-verbs.md`](../../disk/docs/spec-diskbasic-verbs.md) §7.
+[`docs/archive/disk/spec-diskbasic-verbs.md`](../../docs/archive/disk/spec-diskbasic-verbs.md) §7.
 User-directed 2026-07-07 ("start on ASCII load and save"). **Sign-off (2026-07-07):**
 (1) **disk-only** this pass, cassette ASCII a follow-on; (2) **redirect LIST's sink**
 (§5) — the single-detokeniser approach approved; (3) **LOAD first, then SAVE**, each
@@ -131,12 +131,12 @@ create/write path is the proven `fat_io_create`/`putbyte`/`close` set.
   trailing-`$1A` questions of §2.
 - **Round-trip:** `SAVE"A:F",A` → `NEW` → `LOAD"A:F"` reproduces the program
   (self-check, no oracle) — the natural `.bas`-on-disk / boot-auto-run harness
-  ([`../../disk/docs/diskbasic-bas-harness-spec.md`](../../disk/docs/diskbasic-bas-harness-spec.md)),
+  ([`docs/archive/disk/diskbasic-bas-harness-spec.md`](../../docs/archive/disk/diskbasic-bas-harness-spec.md)),
   no keyboard typing.
 - **Host unit tests:** detok-to-buffer for a few statement shapes; the ASCII line
   reader (already partly covered via MERGE) — `make unit-test`.
 - **Gate:** add an `ASCII-SAVE`/`ASCII-LOAD` cell to `make diskbasic-acceptance`
-  (currently 23/23); update [`../../disk/docs/diskbasic-verb-coverage.md`](../../disk/docs/diskbasic-verb-coverage.md)
+  (currently 23/23); update [`docs/archive/disk/diskbasic-verb-coverage.md`](../../docs/archive/disk/diskbasic-verb-coverage.md)
   and unwind the §7 scope-wall note in `spec-diskbasic-verbs.md`.
 
 ## 7. Open decisions (need sign-off before coding)

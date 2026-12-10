@@ -6,7 +6,7 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
 ; ===== a RANDOM channel is the same FCB row, and its record I/O runs here ========
-; (disk/docs/disk-code-home.md §3) A RANDOM channel's row is the FCB row of the output channels: name
+; (docs/disk/disk-code-home.md §3) A RANDOM channel's row is the FCB row of the output channels: name
 ; +1..11 (hkk_open_check), size +16..19 (LOF), DOUT_FIRST, DOUT_DIRSEC / DOUT_DIROFF (CLOSE's stamp),
 ; DOUT_BLK. ms_nulo fills it and ms_dget's engine keeps it through IX.
 ; The record lives at the channel's block +9 (FCH_HDRSZ), as measured on the CF-3300: FIELD points
@@ -275,7 +275,7 @@ mdg_fin:
 ; pushed before the call, so the hook cell's `ret` lands on BASIC's next return. AF, BC, DE and HL reach
 ; BASIC as they are (BC, DE, HL wait in the alternate set). The frame slides up over the dropped bytes, so
 ; the call still returns through it.
-; The drops and which pushed word each register is: disk/docs/disk-basic-hooks.md, "How a channel handler
+; The drops and which pushed word each register is: docs/archive/disk/disk-basic-hooks.md, "How a channel handler
 ; returns".
 ; Evidence: scratchpad/AE_chanret_ref.out.
 ch_drop:

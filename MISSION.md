@@ -27,7 +27,7 @@ The firewall that keeps the *code* distributable is exactly what makes the
 provenance, so the artefacts the work throws off — the [`PROVENANCE.md`](PROVENANCE.md)
 logs, the differential oracle probes, the behavioural specs
 ([`tape/docs/spec-cassette.md`](tape/docs/spec-cassette.md)), the characterisation
-notes ([`disk/docs/provider-oracle-scope.md`](disk/docs/provider-oracle-scope.md)),
+notes ([`docs/archive/disk/provider-oracle-scope.md`](docs/archive/disk/provider-oracle-scope.md)),
 the rated catalogue ([`docs/allowed-sources.md`](docs/allowed-sources.md)), the host
 unit-test harness — are themselves safe for the community to build on. Naming
 documentation as a goal doesn't add a competing aim; it names the **second yield of
@@ -71,7 +71,7 @@ clean-provenance artefact and a standalone gift to MSX preservation, valuable
 
 Not every interface can be reached from an allowed source. The MSX-DOS 1 in-ROM kernel
 (`$4030`) cannot be cloned without disassembling proprietary code, so the DOS-boot is
-walled (see [`disk/docs/provider-oracle-scope.md`](disk/docs/provider-oracle-scope.md)).
+walled (see [`docs/archive/disk/provider-oracle-scope.md`](docs/archive/disk/provider-oracle-scope.md)).
 But a **precisely characterised clean-room boundary** — *where*, and *why*, an interface
 cannot be cloned from any allowed source — is preservation knowledge in its own right. A
 cleanly documented negative result is still a contribution.

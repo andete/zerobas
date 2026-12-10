@@ -24,7 +24,7 @@
       published entries a program calls -- say so in disk.md, measure only what a black box can see; (e) the
       MSX-DOS 1 boot test is 2-Tier2-a (blocked): C-BIOS would like the same disk image when it lands.
       🏗️ **RULED (Joost 2026-12-02) on (e): "Recipe, not the image"** -- MSX-DOS 1 boot has worked since 2026-07-03
-        (disk/docs/tier2-STATE.md; dossession-acceptance), so (e) is no longer blocked on 2-Tier2-a. C-BIOS gets a script
+        (docs/archive/disk/tier2-STATE.md; dossession-acceptance), so (e) is no longer blocked on 2-Tier2-a. C-BIOS gets a script
         that builds the test disk from a user-supplied MSXDOS.SYS + COMMAND.COM (as the harness copies test.dsk) and the
         expected screens -- no Microsoft bytes in either repository.
       ✅ **(e) DONE (2026-12-02): tools/make_dos_boot_disk.py** -- the boot disk from user-supplied MSXDOS.SYS + COMMAND.COM

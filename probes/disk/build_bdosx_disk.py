@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the throwaway disk for the BDOSX.COM exerciser (see
-disk/docs/tier2-bdos-exerciser-spec.md). Assembles bdosx.asm with pasmo, then
+docs/archive/disk/tier2-bdos-exerciser-spec.md). Assembles bdosx.asm with pasmo, then
 injects BDOSX.COM + its 384-byte test file BDOSX.BIN into a copy of a DOS
 disk image via the FAT12 file-injector already written for the Tier-1 BDOS
 oracle probe (disk_probe_bdos.fat12_add -- reused, not duplicated).

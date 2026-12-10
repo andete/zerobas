@@ -63,14 +63,14 @@ DISKOP_SEL_LFILES equ   3       ; dirverb: LFILES -> printer, one per line (sysv
 ; --- Standard hook + entry addresses (disk/PROVENANCE.md §INIT) -------------
 ; HPHYD is the standard PHYDIO hook a disk ROM installs so a host's physical disk
 ; I/O reaches the in-slot DSKIO. Source: public MSX hook table
-; (fms.komkon.org/MSX/Docs/Hooks.txt) + disk/docs/expansion-protocol.md §2
+; (fms.komkon.org/MSX/Docs/Hooks.txt) + docs/archive/disk/expansion-protocol.md §2
 ; (CF-3300 black-box trace: after boot $FFA7 held an RST 30h / slot $87 / RET).
 HPHYD           equ     $FFA7   ; PHYDIO hook (5 RAM bytes, default C9)
 ; DSKIO entry: this ROM base ($4000) + standard disk-ROM offset +$10 (MSX2 TH,
 ; disk ROM interface). The HPHYD CALLF targets it cross-slot.
 DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 
-; --- BASIC-extension hooks (disk/docs/disk-code-home.md §2) ------------
+; --- BASIC-extension hooks (docs/disk/disk-code-home.md §2) ------------
 ; On real MSX the main ROM owns the disk keywords' table and the disk ROM supplies
 ; their implementation through these hooks, which is why a diskless machine
 ; tokenises `MKI$` and then answers `Illegal function call`. Every disk verb here is
@@ -366,7 +366,7 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; One FAT12 engine serves BDOS and Disk BASIC with different buffers (the owner's
-; ruling (b), disk/docs/disk-code-home.md §4); the bases are bound per ROM by
+; ruling (b), docs/disk/disk-code-home.md §4); the bases are bound per ROM by
 ; equate (FAT_DBUF / FAT_MBUF below), not held in a RAM pointer.
 
 ; --- BDOS / FAT12 WRITE-back scratch (disk/PROVENANCE.md §Scratch RAM) -------
@@ -395,7 +395,7 @@ BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir ent
 BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its sector (word)
 
 ; --- the shared FAT body's names, bound to THIS ROM's cells -
-; disk/docs/disk-code-home.md §4. basic/fat-prim-body.inc is assembled
+; docs/disk/disk-code-home.md §4. basic/fat-prim-body.inc is assembled
 ; into BOTH sub.rom and disk.rom, one source, and it spells its buffers and
 ; write-state in neutral names. Each ROM binds them to its OWN cells with an
 ; EQU. Zero bytes: an EQU emits nothing, and each ROM assembles its own instance

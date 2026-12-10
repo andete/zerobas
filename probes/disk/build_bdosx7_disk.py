@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the throwaway disk for the BDOSX7.COM exerciser (Tier-C case 5:
-rename-collision, see disk/docs/tier2-tierC-spec.md "Candidate cases" #5).
+rename-collision, see docs/archive/disk/tier2-tierC-spec.md "Candidate cases" #5).
 
 Assembles bdosx7.asm, then injects BDOSX7.COM + TWO 1-byte fixture files
 "RENSRC.TMP" and "RENDST.TMP" (both present) into a copy of a DOS disk via

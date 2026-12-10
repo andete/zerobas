@@ -30,7 +30,7 @@ SRC = os.path.join(REPO, "basic", "files.asm")
 SYM = os.path.join(REPO, "build", "basic-reloc.sym")
 PAGE1 = 0x4000
 
-# the channel group, from disk/docs/spec-diskbasic-relocation-seam.md §4
+# the channel group, from docs/archive/disk/spec-diskbasic-relocation-seam.md §4
 VERBS = ["ex_open", "ex_close", "ex_maxfiles", "ex_merge", "ex_line", "ex_input"]
 
 CALL = re.compile(r"^\s+(call|jp|jr)\s+(?:[a-z]{1,2},)?([A-Za-z_]\w*)\s*(?:;.*)?$")

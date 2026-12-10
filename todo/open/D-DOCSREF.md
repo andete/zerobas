@@ -29,7 +29,7 @@
         were settled by the code (the reduction, the table-driven stubs, the `^` climber, RND_SEED at RNDX+1, the
         MW_HOST save ...); fp_rnd.asm's RND_SEED note now matches. Broken-link counts unchanged, ROMs byte-identical.
         Next by citation count: docs/spec-diskcode-eviction.md (disk/docs), docs/spec-basic-nodisk.md.
-      📝 Slice 3 (2026-12-08): disk/docs/spec-diskcode-eviction.md (4,937 lines) is split. disk/docs/disk-code-home.md
+      📝 Slice 3 (2026-12-08): disk/docs/spec-diskcode-eviction.md (4,937 lines) is split. docs/disk/disk-code-home.md
         (154 lines) states which ROM runs which disk work and how main hands over, checked against the code, and
         links to expansion-protocol.md §8 for the reference's side; the log is in docs/archive/. Current-contract
         citations in disk/, basic/, tools/ and tests/ point at the new page, the rest at the archive. Stale comments
@@ -40,7 +40,7 @@
         counts unchanged, ROMs byte-identical.
         Next by citation count: docs/spec-basic-nodisk.md.
       📝 Slice 4 (2026-12-08): docs/spec-basic-nodisk.md archived whole. Its current facts (the hooks, the verbs in
-        disk.rom, the routes to main) are disk/docs/disk-code-home.md's now, and the code citing them points there;
+        disk.rom, the routes to main) are docs/disk/disk-code-home.md's now, and the code citing them points there;
         the CF-3300's 35-cell hook census stays in the archive as evidence (§5.2). No new page.
       📝 Slice 5 (2026-12-08): docs/spec-basic-trapsvc.md archived; docs/control-stack.md is the reference page
         (the pool and its cells, frame layouts, NEXT/RETURN/RESUME, trap abandonment, limits, CTLLIM, gates). Current

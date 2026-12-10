@@ -4,7 +4,7 @@
 """D-CFARCH: how does the CF-3300 actually wire Disk BASIC?  Observed, not guessed.
 
 Joost asked for a thorough investigation rather than invented implementations.
-This stays on the line `disk/docs/expansion-protocol.md` §2 already drew: a
+This stays on the line `docs/archive/disk/expansion-protocol.md` §2 already drew: a
 claimed hook cell holds `F7 <slot> <lo> <hi> C9`, and reading it tells us **which
 SLOT hosts the handler** and **which PAGE the entry sits in**. §2 is explicit that
 the target addresses are "an internal detail of the reference ROM -- zerobas does

@@ -5,7 +5,7 @@
 """Disk-BASIC acceptance gate — the STANDING differential replay of the Disk-BASIC
 verb surface. The BASIC-side counterpart of disk_bdos_acceptance.py.
 
-Spec: disk/docs/diskbasic-acceptance-spec.md · scoreboard: disk/docs/diskbasic-verb-coverage.md
+Spec: docs/archive/disk/diskbasic-acceptance-spec.md · scoreboard: docs/archive/disk/diskbasic-verb-coverage.md
 
 Unlike the BDOS gate (whose .COM exercisers need build-script command harvesting +
 an address allowlist), every Disk-BASIC differential probe is a STANDALONE script
@@ -69,7 +69,7 @@ REF_MARKERS = ("cf-3300", "stock")
 # label -> (probe script, extra args, style). Extra args are almost always empty;
 # the zerobas machine comes from --machine via the child env, never from a probe
 # default (no probe has one any more). The set is the ✅ rows of
-# disk/docs/diskbasic-verb-coverage.md §2 (kept in sync with that scoreboard).
+# docs/archive/disk/diskbasic-verb-coverage.md §2 (kept in sync with that scoreboard).
 REGISTRY = [
     # --- live CF-3300 differentials ---------------------------------------------
     ("FILES",          "disk_probe_files.py",           [], "live"),

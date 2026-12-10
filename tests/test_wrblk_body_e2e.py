@@ -17,7 +17,7 @@ final dirent (size + first cluster) landing correctly on the synthetic disk.
 
 Clean-room: our own routine (kernel.asm), our own synthetic disk image, the
 published RANDOM BLOCK WRITE contract (map.grauw.nl) + the [LANDED-A] oracle
-contract -- no stock disassembly. See disk/docs/tier2-m28-blockrandom-spec.md.
+contract -- no stock disassembly. See docs/archive/disk/tier2-m28-blockrandom-spec.md.
 """
 
 import os

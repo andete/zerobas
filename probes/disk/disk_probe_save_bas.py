@@ -5,12 +5,12 @@
 """End-to-end functional probe: BSAVE -> BLOAD DATA round-trip, via a `.bas`-on-disk
 AUTOEXEC test program, ZERO typed keyboard input.
 
-Spec: disk/docs/diskbasic-bas-harness-spec.md. This REPLACES the fragile openMSX
+Spec: docs/archive/disk/diskbasic-bas-harness-spec.md. This REPLACES the fragile openMSX
 `type`-injection approach for the BSAVE/BLOAD round-trip in disk_probe_save.py's
 `rt_bsave_bload` (round-trip 1): that probe drives the REPL by emulated keystrokes
 at fixed emutimes, and openMSX can double the first keypress in narrow
 machine-specific windows -- a real false-positive bug hunt (see
-disk/docs/openmsx-probing-toolbox.md §8 GOTCHA). Here the round-trip logic runs
+docs/disk/openmsx-probing-toolbox.md §8 GOTCHA). Here the round-trip logic runs
 from a tokenised AUTOEXEC.BAS program on the boot disk, auto-run at Disk-BASIC
 cold start (disk_probe_autoexec.py's feature, commit c4c7d68) -- no keystrokes at
 all. The probe only reads final state and judges it; it never drives the REPL.

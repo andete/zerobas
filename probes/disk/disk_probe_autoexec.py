@@ -4,7 +4,7 @@
 
 """End-to-end functional probe: AUTOEXEC.BAS auto-run at Disk-BASIC cold start.
 
-Spec: disk/docs/autoexec-bas-spec.md. Public contract (MSX2 Technical Handbook,
+Spec: docs/archive/disk/autoexec-bas-spec.md. Public contract (MSX2 Technical Handbook,
 Ch.3 MSX-DOS, boot procedure, an allowed source): "When MSX-DOS is not invoked
 and DISK-BASIC starts, if a BASIC program named AUTOEXEC.BAS exists, it will be
 carried out." The disk ROM's hand-over at the cold H.RUNC writes BUF+10 as the

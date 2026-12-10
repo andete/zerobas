@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the throwaway disk for the BDOSX2.COM exerciser (console tier + misc
-non-destructive block, see disk/docs/tier2-bdos-remaining-spec.md SS5.1).
+non-destructive block, see docs/archive/disk/tier2-bdos-remaining-spec.md SS5.1).
 Assembles bdosx2.asm with pasmo, then injects BDOSX2.COM into a copy of a DOS
 disk image via the FAT12 file-injector already written for the Tier-1 BDOS
 oracle probe (disk_probe_bdos.fat12_add -- reused, not duplicated). No test

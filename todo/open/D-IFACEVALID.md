@@ -48,7 +48,7 @@
            eon_seek_nth's loop), then reaches raise_error with the hand-over's BC = $00F3 / DE = $000C (the JP
            $4173, here inside es_disp). The fix is spec-main-mschain item 6's ❓: main implements MS-BASIC's three
            boot locations (the $7D2F word = the start-up-screen routine, $7D31 = the version line, $4173 = run
-           BUF+10, then the prompt; contract in disk/docs/disk-basic-hooks.md "The hand-over at boot"), and the
+           BUF+10, then the prompt; contract in docs/archive/disk/disk-basic-hooks.md "The hand-over at boot"), and the
            banner CALSLT to $7F7C (our disk ROM only) goes.
            ✅ **BOOT FIXED (2026-12-09, Joost: "Yes"):** main implements $7D31 (init_ceil) and $4173 (boot_run); our
            disk ROM takes the same hand-over on zerobas. zerobas boots with the NMS 1200 to its prompt, the NMS
@@ -121,7 +121,7 @@
            📌 **For our own disk ROM (Joost asked 2026-12-09):** these rows test main, but they also show what a
            real MS-compatible disk ROM does: it jumps to fixed MS-BASIC addresses ($6E41) and errors where ours
            is lenient (main's extra peeks). Our disk ROM computes "return + 8", which is $6E41 with the reference
-           BASIC, so it is not wrong; disk/docs/disk-basic-hooks.md should name the address. Direction 4 (our disk
+           BASIC, so it is not wrong; docs/archive/disk/disk-basic-hooks.md should name the address. Direction 4 (our disk
            ROM with the reference BASIC) should check our disk ROM against the NMS 1200's answers, not only accept
            what main sends.
         5. **Unrun claims:** every "the reference does X" in disk/docs and the disk sources cites an evidence file

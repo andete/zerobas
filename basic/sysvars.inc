@@ -1824,7 +1824,7 @@ BASIC_DISK_ID   equ     $FF     ; on-disk tokenised-BASIC program marker
 ; DSKIO_ENTRY: the disk-ROM interface table's DSKIO offset. The standard MSX disk
 ; ROM header is 16 bytes, so the six fixed JP entries start at base+$10 (DSKIO),
 ; +$13 (DSKCHG), +$16 (GETDPB)... -- MSX2 Technical Handbook §5, disk-ROM interface
-; (black-box CF-3300 cross-check, disk/docs/expansion-protocol.md §3). Base $4000 for a page-1 disk ROM, so DSKIO
+; (black-box CF-3300 cross-check, docs/archive/disk/expansion-protocol.md §3). Base $4000 for a page-1 disk ROM, so DSKIO
 ; sits at $4010. The loader needs only DSKIO + the on-disk BPB (no GETDPB).
 DSKIO_ENTRY     equ     $4010   ; standard DSKIO entry (ROM base $4000 + $10)
 ; BPB field offsets within the boot sector (Microsoft FAT spec §3.1).
@@ -2235,7 +2235,7 @@ H_FILE          equ     $FE7B
 ; the handler (disk/kernel-chanrand.asm hk_dget) parses `,r` itself, as there.
 ; Evidence: scratchpad/getputhook_run.out.
 H_DGET          equ     $FE80   ; GET / PUT handler
-; MS-BASIC's channel hooks, called as BASIC calls them (disk/docs/disk-basic-hooks.md)
+; MS-BASIC's channel hooks, called as BASIC calls them (docs/archive/disk/disk-basic-hooks.md)
 H_NOFO          equ     $FE58   ; OPEN's mode known: C = the mode, A = the file number, HL = the text after `AS n`
 H_NULO          equ     $FE5D   ; open the file at the block HL: A = the drive, E = the mode, FILNAM = the name
 H_NTFL          equ     $FE62   ; close the file at the block HL (= PTRFIL)
@@ -2257,7 +2257,7 @@ PTRFIL          equ     PRDEST  ; MS-BASIC: the block of the file in use (2), 0 
 H_DSKO          equ     $FDEF   ; DSKO$ handler -- the CF-3300 claims $FDEF and does
                                 ; NOT claim $FDF4 (un-claiming $FDEF on it flips
                                 ; `DSKO$ 0,0` from ERR 70 to ERR 5; un-claiming
-                                ; $FDF4 changes nothing; disk/docs/expansion-protocol.md
+                                ; $FDF4 changes nothing; docs/archive/disk/expansion-protocol.md
                                 ; section 2). Our disk ROM claims whatever this equate
                                 ; says, so a wrong address would read `ok` on every
                                 ; nodisk side yet leave a foreign disk ROM's DSKO$

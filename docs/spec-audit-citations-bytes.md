@@ -58,7 +58,7 @@ deliverables existed* and had to correct it.
 
 Both remediation commits pair real offenders with hand-reviewed replacements:
 
-* `4c14006` — the 2026-07-04 M20 §11.1 breach (`disk/docs/tier2-m20-spec.md`).
+* `4c14006` — the 2026-07-04 M20 §11.1 breach (`docs/archive/disk/tier2-m20-spec.md`).
 * `e8558c2` — the 2026-07-07 systemic full-verify sweep, 18 files.
 
 Taken together, at `-U10`, excluding `docs/clean-room-audit.md` (the run log,
@@ -131,7 +131,7 @@ Two of the 179 innocent lines carry a hex-byte run, and 10–16 of the 984 kept
 context lines do. That alone is a failing control. But one pair settles it
 without any statistics at all:
 
-> `disk/docs/tier2-a3-spec.md "Why (located root cause, §8.77 + 2026-06-26 stock comparison)"` — a two-column table row comparing our `$0038`
+> `docs/archive/disk/tier2-a3-spec.md "Why (located root cause, §8.77 + 2026-06-26 stock comparison)"` — a two-column table row comparing our `$0038`
 > vector with the reference machine's. The remediation **kept the row's leading
 > `C3 AE DD` = `jp $DDAE` byte-for-byte** and replaced only the parenthetical
 > that decoded the target routine's register-save body into mnemonics.
@@ -242,7 +242,7 @@ variant:
 
 ```
 [transition] idx=  0  a44fbdf5  files=[]
-[transition] idx=193  1ecf2e35  files=['disk/docs/provider-oracle-scope.md']
+[transition] idx=193  1ecf2e35  files=['docs/archive/disk/provider-oracle-scope.md']
 [transition] idx=468  e8558c2e  files=[]
 ```
 

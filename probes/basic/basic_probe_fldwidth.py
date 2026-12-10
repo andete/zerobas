@@ -228,7 +228,7 @@ CASES = [
     #   r.sum128  the running total against a power-of-two record: FIELD overflow
     #             expected on the CF-3300
     # r.len100 is the first reading of a non-tiling `LEN=` against the reference.
-    # disk/docs/diskbasic-option-surface.md claimed the behaviour was
+    # docs/archive/disk/diskbasic-option-surface.md claimed the behaviour was
     # byte-identical to the CF-3300, but the probe it cites
     # (probes/disk/disk_probe_openlen.py) drives only LEN=128, a power of two: a
     # claim is only as wide as the corpus behind it.

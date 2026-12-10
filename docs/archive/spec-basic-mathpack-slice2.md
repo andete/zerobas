@@ -1488,7 +1488,7 @@ gate-uncovered k≥2 and the reachable S=0 path), mant14 extraction, RAM lifetim
 `fsc_pack_arga` precondition guard, `RND_S0_PACKED` endianness, and the build ASSERT (verified
 to actually fire in pasmo) all traced clean over a ~12k-state instruction-faithful mirror.
 
-**DEFERRED deviation (Finding 1 — logged, `disk/docs/tier2-review-queue.md`):** a **malformed**
+**DEFERRED deviation (Finding 1 — logged, `docs/archive/disk/tier2-review-queue.md`):** a **malformed**
 `RND` call — extra arg `RND(1.5,2)`, or **bare `RND`** with no parens — is rejected by the
 reference with `Syntax error` (aborting the line, seed untouched), but zerobas silently
 proceeds (`ev_mc_arg`'s `ev_f_err` sets the `$DD` ERRMARK landmark but does not abort these

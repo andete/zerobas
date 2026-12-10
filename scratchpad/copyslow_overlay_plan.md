@@ -49,7 +49,7 @@ disk/pageenv.asm, rt = disk/runtime.asm, fpb = basic/fat-prim-body.inc.
 - Our own ROM writes nothing in $F2C4-$F303 or $F309-$F30C. A grep for literal and symbolic addresses found
   only $F306 (f:1886/1897, k:1506) and $F30D-$F30E (rt:543-567), all outside the target spans.
 - MSXDOS.SYS writes only $F304-$F308 (D-COPYSLOW, measured).
-- §8.65 of [provider-oracle-scope.md](../disk/docs/provider-oracle-scope.md:2296) found that MSXDOS.SYS reads none
+- §8.65 of [provider-oracle-scope.md](docs/archive/disk/provider-oracle-scope.md:2296) found that MSXDOS.SYS reads none
   of $F2B8+ on our machine.
 
 **Stack hazard.** [k:3708](../disk/kernel.asm:3708) records that the BIOS enters INIT with SP = $F2EC

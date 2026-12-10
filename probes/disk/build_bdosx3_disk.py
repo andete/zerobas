@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the throwaway disk for the BDOSX3.COM exerciser (M24: mutation +
-random + absolute-I/O block, see disk/docs/tier2-bdos-remaining-spec.md
+random + absolute-I/O block, see docs/archive/disk/tier2-bdos-remaining-spec.md
 SS5.3). Assembles bdosx3.asm with pasmo, then injects BDOSX3.COM + the
 Phase-1 384-byte BDOSX.BIN data file (reused byte-for-byte -- same generator
 as build_bdosx_disk.py, not duplicated content) into a copy of a DOS disk

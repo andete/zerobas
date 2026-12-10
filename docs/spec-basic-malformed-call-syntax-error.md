@@ -5,7 +5,7 @@ Status: **CONTRACT** (2026-07-14). Sibling of
 (D-F2-3); this is **D-F2-4**. Repack build only (`ROM_BASE < $4000`); the lean
 16 KB cart is untouched by construction (all affected code is inside
 `IF ROM_BASE < $4000`). Origin: math-pack slice-2e (`RND`) adversarial review,
-Finding 1 (disk/docs/tier2-review-queue.md; archive/spec-basic-mathpack-slice2.md §15.7)
+Finding 1 (docs/archive/disk/tier2-review-queue.md; archive/spec-basic-mathpack-slice2.md §15.7)
 — deferred there to this dedicated family-wide fix.
 
 ## 1. The bug
@@ -204,7 +204,7 @@ RND's seed is provably untouched by a malformed call (incl. the LET context).
   silent or `out of memory` rather than `Syntax error` (identical before this
   commit; the commit only improves the stale value to 0); and stored-mode `RUN`
   continues past a deferred error instead of halting (the D-F2-1 statement-abort
-  model, not this fix). Both logged to disk/docs/tier2-review-queue.md as the
+  model, not this fix). Both logged to docs/archive/disk/tier2-review-queue.md as the
   natural next steps for the deferred-error architecture.
 
 Fable verified sound (no live divergence): stack/return balance of the

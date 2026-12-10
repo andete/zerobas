@@ -14,7 +14,7 @@ LSET and RSET the same way): a claimed hook holds `F7 <slot> <lo> <hi> C9`; an
 UNCLAIMED one is a bare `RET`. `POKE <cell>,201` un-claims it live on the
 reference, and the verb that then changes its answer owns that cell. Black-box
 throughout -- a POKE and a reading. 🔴 NO REFERENCE INSTRUCTION IS EVER READ:
-`disk/docs/expansion-protocol.md` §2 permits a cell's SLOT and IDIOM, and the
+`docs/archive/disk/expansion-protocol.md` §2 permits a cell's SLOT and IDIOM, and the
 target addresses are noted and never followed.
 
 🔴 THE SUBJECT DESTROYS THE INSTRUMENT, WHICH IS WHY MERGE WAS NEVER MEASURED.

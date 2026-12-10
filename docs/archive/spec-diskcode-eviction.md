@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Spec — evicting the disk code from the main ROM
 
-> Archived: the history of the move. The current design is [disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md).
+> Archived: the history of the move. The current design is [docs/disk/disk-code-home.md](../disk/disk-code-home.md).
 
 **Status: written 2026-09-17; five verbs moved under it (D-MKINT, D-CVMOVE,
 D-DSKFMOVE, D-LRSETMOVE, D-FIELDMOVE). RE-FRAMED 2026-09-18 by the ruling in
@@ -186,7 +186,7 @@ hand-rolling injection and drive `probes/lib/omsx_repl.py`, which had already
 solved all five typing defects years of this tree ago.
 
 This is the continuation of
-[spec-diskbasic-hook-rearchitecture.md](../../disk/docs/spec-diskbasic-hook-rearchitecture.md),
+[spec-diskbasic-hook-rearchitecture.md](disk/spec-diskbasic-hook-rearchitecture.md),
 which settled the MECHANISM (a verb's hook points at a disk-ROM body) and took it
 through phases 0–3. **That document is the mechanism; this one is the
 DENOMINATOR.** It does not restate the slot model, the ABI measurement or the
@@ -688,7 +688,7 @@ placement, and this section does not claim otherwise.
 24 HARD ADDRESS PINS.** They are the M26 BDOS canonical entries — MSX-DOS calls
 them by absolute address — anchored with `ds $XXXX - $, $00` padding through the
 file (`k_46BA`, `k_4720`, `k_477D`, `k_4788`, `k_4793`, `k_47BE`, …;
-`disk/docs/tier2-m26-spec.md`). **The file's layout is frozen**, so a shared body
+`docs/archive/disk/tier2-m26-spec.md`). **The file's layout is frozen**, so a shared body
 cannot simply be dropped into it and nothing may be relocated across a pin.
 
 **What still differs after aliasing** (18 routines) is not noise; it is real:
@@ -1196,7 +1196,7 @@ agreement — found three, and the first is a plain error of mine. Its working i
 tree before being recorded here.
 
 🔴 **(1) `$FE5D` WAS ALREADY IDENTIFIED, NINE DAYS BEFORE §6.6j MEASURED LOAD
-ONTO IT.** `disk/docs/spec-diskbasic-hook-rearchitecture.md` (D-CHANHOOK,
+ONTO IT.** `docs/archive/disk/spec-diskbasic-hook-rearchitecture.md` (D-CHANHOOK,
 2026-09-15) carries a measured table: of twenty unidentified cells, `$FE5D` is
 the ONLY one that moves `OPEN"NOSUCH.DAT"FOR INPUT AS#1` **and** the only one
 that moves `MERGE"NOSUCH.BAS"`, both ERR 70 -> ERR 51. `scratchpad/
@@ -1474,7 +1474,7 @@ free space at the last reading, so a private buffer may simply be affordable.
 > 📘 **§§6.6r–§6.6aa ARE THE WORKING RECORD, WRITTEN AS THE MEASUREMENTS WERE
 > MADE, AND SEVERAL CORRECT EARLIER ONES.** The consolidated, retraction-checked
 > description of how `LOAD` works on the reference is
-> **`disk/docs/expansion-protocol.md` §8** — read that first, and come here for
+> **`docs/archive/disk/expansion-protocol.md` §8** — read that first, and come here for
 > the instrument, the controls and the history of each claim.
 
 ### 6.6r 🟢 MEASURED AT LAST: `LOAD` **DOES** HAVE CELLS OF ITS OWN, AND THE REFERENCE'S LOOP IS **PER SECTOR** (D-HOOKCOUNT, 2026-09-19)
@@ -1830,7 +1830,7 @@ instrument can be pointed at. Also unmeasured: whether `SAVE` and `MERGE` have
 the same shape, and whether the 8 mount-time CALSLTs are DSKIO or something else.
 
 🔴 **CLEAN ROOM.** Registers, one word of RAM (the stack top) and the
-slot-select state only — the same surface `disk/docs/expansion-protocol.md` §7
+slot-select state only — the same surface `docs/archive/disk/expansion-protocol.md` §7
 already operates on ("reading the live Z80 register file / system work areas").
 No ROM byte was read, no hook cell's `<lo> <hi>` was followed, nothing was
 single-stepped into ROM, nothing was disassembled. The report prints REGIONS and
@@ -3914,7 +3914,7 @@ RENAME above, and it is cosmetic.
 > they are the work.
 >
 > ➡️ **This supersedes the "clean middle path"** of
-> `disk/docs/spec-diskbasic-relocation.md`, whose rejected alternative — *"move
+> `docs/archive/disk/spec-diskbasic-relocation.md`, whose rejected alternative — *"move
 > all disk-BASIC incl. `fat.asm`, ~5 KB, drop the interop"* — is now the chosen
 > one. That spec's own escalation rule said reversing its decision must go to the
 > user; it went, and this is the answer.
@@ -3950,7 +3950,7 @@ RENAME above, and it is cosmetic.
 > left in main+sub, a foreign cartridge's own Disk BASIC claims the hooks and
 > runs — which is §0.0's point (3), reached for free rather than defended.
 
-`disk/docs/expansion-protocol.md` §8 describes how `LOAD` works on the reference.
+`docs/archive/disk/expansion-protocol.md` §8 describes how `LOAD` works on the reference.
 This is the other half: **what zerobas does, and whether the difference matters.**
 Reference-side values are cited to §8; our side is either measured on our own
 machine or cited to our source. ⚠️ **The table proposed no redesign** — it was
@@ -4026,7 +4026,7 @@ so its absence could never have been caught by a gate. We are not at zero (the
 This section first justified row 6 as *"what keeps a foreign disk ROM drivable"*
 and closed by calling the inversion a trade between two live directions. **Joost:
 *"I thought we already let go of driving a disk ROM without basic…"*, and the
-record is on his side.** `disk/docs/spec-diskbasic-hook-rearchitecture.md` §Phase 4
+record is on his side.** `docs/archive/disk/spec-diskbasic-hook-rearchitecture.md` §Phase 4
 already settled it, quoting him on 2026-09-15:
 
 > *"in practice I'd think any external cartridge providing a disk also provides

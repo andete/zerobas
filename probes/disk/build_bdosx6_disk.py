@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the throwaway disk for the BDOSX6.COM exerciser (Tier-C case 4:
-past-EOF random-record I/O, see disk/docs/tier2-tierC-spec.md "Candidate
+past-EOF random-record I/O, see docs/archive/disk/tier2-tierC-spec.md "Candidate
 cases" #4).
 
 Assembles bdosx6.asm, then injects BDOSX6.COM + a short fixture file

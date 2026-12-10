@@ -25,7 +25,7 @@ without changing its behaviour.
 
 Clean-room: our own routine (kernel.asm), our own synthetic disk image, the
 published RANDOM BLOCK WRITE contract (map.grauw.nl) -- no stock disassembly.
-See disk/docs/tier2-m29-wrblk-position-cursor-spec.md.
+See docs/archive/disk/tier2-m29-wrblk-position-cursor-spec.md.
 """
 
 import os

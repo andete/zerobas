@@ -18,7 +18,7 @@ arithmetic (no FDC I/O), so they can be host-unit-tested directly:
 
 Clean-room: our own routines (kernel.asm), our own synthetic FCB/RAM state,
 public GET FILE SIZE / RANDOM BLOCK WRITE contracts (map.grauw.nl) — no stock
-ROM disassembly. See disk/docs/tier2-m28-blockrandom-spec.md.
+ROM disassembly. See docs/archive/disk/tier2-m28-blockrandom-spec.md.
 """
 
 import os

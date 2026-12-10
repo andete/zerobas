@@ -91,10 +91,10 @@
         `a=&o177777` → 65535 vs the negative-above-&H8000 rule;
         `basic/main.asm` header (`$2812` vs BASIC_ORG `$2765`); `basic/screen.asm`
         header ("owns no VDP programming", a missing
-        docs/msx1-basic-bios-coupling.md); `disk/docs/expansion-protocol.md` §2
+        docs/msx1-basic-bios-coupling.md); `docs/archive/disk/expansion-protocol.md` §2
         (`$FDF9` HSETS vs H.NAME); `disk/kernel.asm` / `disk/init.asm` ("seven
         conversion hooks", ~21 now); g7 §5 vs g8 (RG1SAV high bits);
-        `disk/docs/file-channel-protocol.md` §3 (FCB "carrying the 8.3 name");
+        `docs/archive/disk/file-channel-protocol.md` §3 (FCB "carrying the 8.3 name");
         `basic/cload.asm` `do_tape_prog` ("accept either format", false since
         D-CASTYPE); `basic/casmatch-body.inc` (end of tape → `load_error`, now 19);
         `tape/docs/spec-cassette.md` Maturity note; `disk/docs/spec-diskbasic-

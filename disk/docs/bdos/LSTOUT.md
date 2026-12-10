@@ -33,7 +33,7 @@ None: it waits instead.
 
 ## Evidence
 
-Measured on the CF-3300 by watching the printer ports, with and without a printer ([the characterisation](../tier2-lstout-characterisation.md)). The output itself: gated by `make dosctl-acceptance`, the printer log of a DIR with Ctrl-P, byte-identical.
+Measured on the CF-3300 by watching the printer ports, with and without a printer ([the characterisation](../../../docs/archive/disk/tier2-lstout-characterisation.md)). The output itself: gated by `make dosctl-acceptance`, the printer log of a DIR with Ctrl-P, byte-identical.
 
 ## Not yet measured
 

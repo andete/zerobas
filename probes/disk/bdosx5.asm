@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX5.COM -- Tier-C case 3: the DIR-FULL corner of Create ($16 FMAKE).
-; See disk/docs/tier2-tierC-spec.md "Candidate cases" #3. The happy-path FMAKE
+; See docs/archive/disk/tier2-tierC-spec.md "Candidate cases" #3. The happy-path FMAKE
 ; is already proven byte-identical to stock elsewhere (BDOSX3 record 0); this
 ; exerciser drives the ADVERSARIAL corner: FMAKE when the root directory has
 ; NO free entry slot left, while the volume still has free DATA CLUSTERS (so

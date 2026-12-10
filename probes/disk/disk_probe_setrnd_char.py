@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Joost Yervante Damad
 # SPDX-License-Identifier: BSD-2-Clause
 
-"""M32 $24 SETRND black-box characterisation (disk/docs/tier2-m32-setrnd-char.md).
+"""M32 $24 SETRND black-box characterisation (docs/archive/disk/tier2-m32-setrnd-char.md).
 
 $24 SETRND is meant to write the FCB random-record field (FCB+33..35) from the
 CURRENT sequential position. We do NOT assume a formula: this drives the position

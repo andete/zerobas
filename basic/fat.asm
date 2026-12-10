@@ -28,7 +28,7 @@
 ; provenance as disk/disk.asm):
 ;   * DSKIO register convention + $4010 offset -- MSX2 Technical Handbook, disk-ROM
 ;     interface (§5); cross-checked by black-box openMSX observation of the real
-;     National CF-3300 (disk/docs/expansion-protocol.md §3). CY = direction
+;     National CF-3300 (docs/archive/disk/expansion-protocol.md §3). CY = direction
 ;     (clear = read, set = write).
 ;   * CALSLT ($001C) inter-slot call + slot-id byte format -- MSX2 TH / MSX Assembly
 ;     Page BIOS call list; CALSLT passes the caller's AF (hence the direction CY)

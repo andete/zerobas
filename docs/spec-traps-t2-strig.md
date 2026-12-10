@@ -277,7 +277,7 @@ port-A/port-B multiplexer, so triggers 1 and 2 cannot be distinguished from each
 nor 3 from 4. Every trigger can still be pressed, released and edge-detected, which is
 what the trap gate asserts. Distinguishing the two physical ports stays untested —
 record that single residual in
-[`disk/docs/tier2-review-queue.md`](../disk/docs/tier2-review-queue.md).
+[`docs/archive/disk/tier2-review-queue.md`](archive/disk/tier2-review-queue.md).
 
 ### 7.4 Standing sweep
 `make unit-test`, `diskbasic-acceptance`, `string-acceptance`, `play-trace-acceptance`

@@ -4,7 +4,7 @@ Read-only analysis. No ROM source changed, no hook installed, no cell picked,
 nothing committed, no emulator run. Every claim is cited `file:line` or marked
 **HYPOTHESIS**. Clean-room: nothing below required, or records, any instruction
 of the reference ROM; hook cells are read for slot and idiom only
-([disk/docs/expansion-protocol.md](../disk/docs/expansion-protocol.md) §2).
+([docs/archive/disk/expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §2).
 
 ## 0. The verdict in five lines
 
@@ -17,12 +17,12 @@ of the reference ROM; hook cells are read for slot and idiom only
    reference's disk ROM leaves `H.MERG`, `H.SAVE` and `H.LOPD` **unclaimed**
    ([docs/archive/spec-basic-nodisk.md:211-217](../docs/archive/spec-basic-nodisk.md#L211)) and
    `MERGE` was measured to flip at the same `$FE5D`
-   ([spec-diskbasic-hook-rearchitecture.md:410-417](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410)).
+   ([spec-diskbasic-hook-rearchitecture.md:410-417](../docs/archive/disk/spec-diskbasic-hook-rearchitecture.md#L410)).
    *No per-verb cell for the program-file verbs* is the reference's pattern.
 3. §6.6k's *"`$FE5D` is referenced nowhere in the tree"*
    ([spec-diskcode-eviction.md:1154](../docs/archive/spec-diskcode-eviction.md#L1154))
    is **false**: it was identified four days earlier
-   ([hook-rearchitecture:403](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L403)),
+   ([hook-rearchitecture:403](../docs/archive/disk/spec-diskbasic-hook-rearchitecture.md#L403)),
    named `H.NULO` from the public table
    ([spec-basic-nodisk.md:188](../docs/archive/spec-basic-nodisk.md#L188)), and cited in
    §11 itself ([:1487-1489](../docs/archive/spec-diskcode-eviction.md#L1487)).
@@ -30,7 +30,7 @@ of the reference ROM; hook cells are read for slot and idiom only
    "these cells are primitives, not entries"** by a hit-count experiment on
    hook cells that uses only published RAM addresses (§3 below) — the method
    D-CFARCH and the expansion spike already used
-   ([expansion-protocol.md](../disk/docs/expansion-protocol.md) §0, §7).
+   ([expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §0, §7).
 5. Whichever way that comes out, this repo already has **both** dispatch
    shapes: two cells → one body + flag (`hk_lrset`,
    [disk/kernel.asm:2232-2233](../disk/kernel.asm#L2232)) and **one cell → two
@@ -52,7 +52,7 @@ of the reference ROM; hook cells are read for slot and idiom only
 | three controls (base / named cell flips FILES / same poke leaves LOAD) | [hookid_load.py:206-231](hookid_load.py#L206) |
 | result: `$FE5D`→51, `$FEB7`→OK, 16 others→53; round 2: both move `OPEN"NOSUCH"` identically | [spec-diskcode-eviction.md:1106-1112](../docs/archive/spec-diskcode-eviction.md#L1106) |
 | `$FE5D` = `H.NULO`, `$FEB7` = `H.NODE` (public names, labels not contracts) | [spec-basic-nodisk.md:188-191](../docs/archive/spec-basic-nodisk.md#L188) |
-| 09-15: `OPEN` and `MERGE` both flip at `$FE5D` (70→51); `$FEB7` **gave no reading** | [hook-rearchitecture:410-437](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L410) |
+| 09-15: `OPEN` and `MERGE` both flip at `$FE5D` (70→51); `$FEB7` **gave no reading** | [hook-rearchitecture:410-437](../docs/archive/disk/spec-diskbasic-hook-rearchitecture.md#L410) |
 
 Note the last row against §6.6j: on 09-15 `$FEB7` read *nothing* for `OPEN`
 and was listed as outstanding; on 09-19 it read `OK` for `OPEN`. The 09-19
@@ -137,7 +137,7 @@ The 24 public-table cells the CF-3300 does **not** claim include `H.MERG`,
 ([spec-basic-nodisk.md:211-217](../docs/archive/spec-basic-nodisk.md#L211)). `MERGE`
 has a public cell and the reference does not use it; `MERGE` was measured to
 flip at `$FE5D` only
-([hook-rearchitecture:413](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L413)).
+([hook-rearchitecture:413](../docs/archive/disk/spec-diskbasic-hook-rearchitecture.md#L413)).
 So the reference's program-file verbs (LOAD, MERGE, and — by its unclaimed cell —
 SAVE) are **all** routed through shared cells. The standing ruling "behind ITS
 hook" held for `KILL`/`NAME`/`COPY`/`FILES`/`LSET`/`RSET`/`FIELD`
@@ -186,7 +186,7 @@ consistent with §6.3 without confirming H1 or H2 in §3.
   *real* file the entry cell is hit **exactly once**, the count does **not**
   scale with file size, and **no other** claimed cell is hit between the entry
   hit and the verb's end (except `$FFA7 H.PHYD`, which fires per sector on the
-  physical path, [expansion-protocol.md](../disk/docs/expansion-protocol.md) §0).
+  physical path, [expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §0).
 * **H2 — the cells are PRIMITIVES (name/device resolution, open), not verb
   entries.** The verb's loop lives outside the disk ROM and calls back in per
   byte or per block. Prediction: during the same LOAD, one or more claimed cells
@@ -202,7 +202,7 @@ missing-file LOAD and OPEN). They separate on **counts on a successful load**.
 Set openMSX **breakpoints on the hook cell addresses** (RAM, published) and
 count hits per statement. This is the method the expansion spike used ("BP on
 documented hook addresses",
-[expansion-protocol.md](../disk/docs/expansion-protocol.md) §0 and §7) and
+[expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §0 and §7) and
 D-CFARCH's census reads the same cells. The breakpoint handler does exactly two
 things: `incr` a counter keyed by PC, then `debug cont`. **Never `step`, never
 read memory at the target, and — to stay on the conservative side of §2 — do
@@ -236,7 +236,7 @@ the witness survives the load
   cannot see scaling and no null in the table means anything.
 * **C3 quiescent:** a boot with **no** statement must count zero on every cell
   except `$FD9F H.TIMI` (which fires at interrupt rate,
-  [expansion-protocol.md](../disk/docs/expansion-protocol.md) §2). Establishes
+  [expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §2). Establishes
   the noise floor and that breakpoints armed after INIT wrote the table
   (the `after time 40` lesson, [hookid_load.py:97-101](hookid_load.py#L97)).
 * **C4 identity:** the loaded program prints its own marker (loadrun's
@@ -351,7 +351,7 @@ the refill hook once per 512 B.
 Option A with the selector defined up front for the verbs the reference measurably
 routes through the shared cells: LOAD (tokenised), MERGE (ASCII,
 [basic/files.asm:1776-1787](../basic/files.asm#L1776)), OPEN
-([hook-rearchitecture:412](../disk/docs/spec-diskbasic-hook-rearchitecture.md#L412)),
+([hook-rearchitecture:412](../docs/archive/disk/spec-diskbasic-hook-rearchitecture.md#L412)),
 and — by its unclaimed public cell — SAVE. Costs as A plus one selector value
 per verb. It is the shape §6.6j's own closing paragraph asked about, made
 concrete: the cell is the *file-verb entry*, the selector is the verb, the
@@ -386,7 +386,7 @@ is already true of all 17 hooks we claim.
 * **Whether `$FEBC`'s `33 33 C3 1D 6F` is a claim.** A POKE (§2.2) can show
   whether it *matters*; what it is stays unread.
 * Anything about the target addresses in the 35 stubs beyond "non-zero, in
-  slot `$87`" ([expansion-protocol.md](../disk/docs/expansion-protocol.md) §2).
+  slot `$87`" ([expansion-protocol.md](../docs/archive/disk/expansion-protocol.md) §2).
 
 ---
 

@@ -15,7 +15,7 @@ on it: `make foreignbasic-acceptance`, 43 rows, none open. zerobas's own BASIC s
 went away, so its disk OPEN, SAVE, LOAD, MERGE, BSAVE, BLOAD, AUTOEXEC.BAS and MKS$ / MKD$ fail (Illegal function
 call). This spec makes main call the disk ROM exactly as MS-BASIC does: the same hooks, registers, stack frames, file
 blocks and published entries. The hook contracts are measured in
-[disk/docs/disk-basic-hooks.md](../disk/docs/disk-basic-hooks.md); this spec only applies them.
+[docs/archive/disk/disk-basic-hooks.md](archive/disk/disk-basic-hooks.md); this spec only applies them.
 
 ## What main already has
 

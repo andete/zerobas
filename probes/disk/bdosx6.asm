@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX6.COM -- past-EOF random-record I/O ($21 RDRND / $22 WRRND); see
-; disk/docs/tier2-tierC-spec.md "Candidate cases" #4. The happy-path round trip is
+; docs/archive/disk/tier2-tierC-spec.md "Candidate cases" #4. The happy-path round trip is
 ; byte-identical to stock in BDOSX3 records 18-20; this one is the adversarial corner.
 ; Positions the FCB
 ; random-record field past the file's end, issues RDRND (must report an

@@ -145,7 +145,7 @@ byte is captured from **register A on INIT entry** (the first thing INIT does:
 
 | Item | Value | Source (allowed) | Status |
 |------|-------|------------------|--------|
-| HPHYD hook address | $FFA7 | public MSX hook table (fms.komkon.org/MSX/Docs/Hooks.txt); CF-3300 black-box (`disk/docs/expansion-protocol.md` §2) | sourced |
+| HPHYD hook address | $FFA7 | public MSX hook table (fms.komkon.org/MSX/Docs/Hooks.txt); CF-3300 black-box (`docs/archive/disk/expansion-protocol.md` §2) | sourced |
 | Hook idiom | `F7 <slot> 10 40 C9` = RST 30h ; slot ; $4010 ; RET | MSX2 TH §2 inter-slot CALLF; CF-3300 black-box trace (expansion-protocol.md §2) | sourced |
 | Hook target | $4010 = our DSKIO ($4000 + standard +$10 offset) | MSX2 TH, disk ROM interface | sourced |
 | Own slot byte source | register A on INIT entry (`LD (HOOK_SLOT),A` first) = $87 (3-1) | MSX2 TH cartridge-ROM INIT convention; established by black-box oracle (CF-3300 INIT trace A=$87) + our own `basic/initext.asm` scan (oracle-confirmed A=$87); coupling documented above | sourced |

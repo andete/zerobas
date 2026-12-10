@@ -86,4 +86,4 @@ The BDOS-function rows: under MSX-DOS 1, the kernel in RAM handles `CALL 5` and 
 disk ROM at a fixed address for each function. The addresses were found by watching which page-1 address the
 kernel calls for each function number on the CF-3300.
 
-**See also:** [README](README.sample.md) · [$5C11](fixed/5C11.md), the worked example of a pin
+**See also:** [README](README.md) · [$5C11](fixed/5C11.md), the worked example of a pin

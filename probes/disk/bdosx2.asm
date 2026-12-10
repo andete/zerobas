@@ -2,7 +2,7 @@
 ; SPDX-License-Identifier: BSD-2-Clause
 ;
 ; BDOSX2.COM -- Tier-2 BDOS exerciser, console tier + misc non-destructive. See
-; disk/docs/tier2-bdos-remaining-spec.md SS5.1. Calls a fixed sequence of
+; docs/archive/disk/tier2-bdos-remaining-spec.md SS5.1. Calls a fixed sequence of
 ; console/clock/flag/drive BDOS functions, records every call's outward registers
 ; into a fixed RAM buffer, then self-loops at `done`, the anchor for
 ; disk_probe_diff.py's `capture --at <done> --mem ...` differential. Needs a

@@ -330,7 +330,7 @@ The disk ROM's INIT ([disk/init.asm](../../disk/init.asm)) takes its own slot
 byte from `A`, installs `H.PHYD`, then walks `hook_tab` in
 [disk/kernel.asm](../../disk/kernel.asm), writing one cell per hook; a handler
 that needs BASIC's evaluator calls back into slot 0 through `calbak`
-([spec-diskbasic-hook-rearchitecture.md](../../disk/docs/spec-diskbasic-hook-rearchitecture.md)).
+([spec-diskbasic-hook-rearchitecture.md](../archive/disk/spec-diskbasic-hook-rearchitecture.md)).
 
 ## Related pages
 

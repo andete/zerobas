@@ -1289,7 +1289,7 @@ ev_ff_cv:
                 call    evsp_close
                 inc     ix
                 ; --- CVI/CVS/CVD belong to the DISK ROM ---------------------
-                ; Evidence: disk/docs/disk-code-home.md §3.
+                ; Evidence: docs/disk/disk-code-home.md §3.
                 ; Sited after the operand and the `)` so a malformed call reports
                 ; its own syntax error first.
                 ; IX is the token cursor and the call crosses slots: CALSLT is
@@ -1302,7 +1302,7 @@ ev_ff_cv:
                 ; Unclaimed the cell is a bare `ret` that takes ev_cv_none: no disk ROM,
                 ; Illegal function call. The length check runs first, as the reference's
                 ; handler raises the same 5 for a string shorter than the width.
-                ; Evidence: disk/docs/disk-basic-hooks.md, "Entry", "The three exits".
+                ; Evidence: docs/archive/disk/disk-basic-hooks.md, "Entry", "The three exits".
                 ld      hl,(STRPTR)
                 ld      a,(hl)              ; descriptor length
                 cp      c                   ; fewer bytes than the width -> deferred

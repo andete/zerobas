@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 
 """Build the DIR-FULL throwaway disk for the BDOSX5.COM exerciser (Tier-C case
-3: the dir-full corner of Create, see disk/docs/tier2-tierC-spec.md "Candidate
+3: the dir-full corner of Create, see docs/archive/disk/tier2-tierC-spec.md "Candidate
 cases" #3).
 
 Assembles bdosx5.asm, injects BDOSX5.COM into a copy of a DOS disk, then fills

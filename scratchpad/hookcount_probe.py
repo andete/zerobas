@@ -29,7 +29,7 @@ program that would print the answer -- so it could only ever see the OPEN phase,
 never the data phase where step 9's loop lives (§6.6l). A breakpoint counter does
 not live in the guest at all, so a SUCCESSFUL `LOAD` of a real file is readable.
 
-🔴 CLEAN-ROOM. `disk/docs/expansion-protocol.md` §2 permits a hook cell's SLOT
+🔴 CLEAN-ROOM. `docs/archive/disk/expansion-protocol.md` §2 permits a hook cell's SLOT
 and IDIOM; the target addresses are the reference's internal detail. This reads
 NEITHER. It sets a breakpoint on an address in the PUBLISHED hook table
 ($FD9A..$FFE7 -- MSX2 TH, and C-BIOS's own `hooks.asm` documents each cell's

@@ -5,13 +5,15 @@ evidence -- source comments cite their sections for why the code is shaped as it
 code as it is now. For current behaviour read the reference pages: the code, `docs/concepts/`, `docs/keywords/`,
 `docs/bios/` and the other pages in `docs/`.
 
+The disk ROM's notebooks are in [disk/](disk/README.md).
+
 | Page | What it records |
 |---|---|
 | [spec-lean-retire-s1-explicit-machine.md](spec-lean-retire-s1-explicit-machine.md) | The machine a probe measures is named at its call site |
 | [spec-lean-retire-s2-switch.md](spec-lean-retire-s2-switch.md) | The lean build stopped being built, shipped and measured |
 | [spec-lean-retire-s3-gates.md](spec-lean-retire-s3-gates.md) | The lean build's conditional code and cartridge corpus deleted; the unit tests' `rom_base` made explicit |
 | [spec-basic-mathpack-slice2.md](spec-basic-mathpack-slice2.md) | How ATN, EXP, LOG, `^`, SIN/COS/TAN and RND were specified, measured and signed off; the current design is [../mathpack.md](../mathpack.md) |
-| [spec-diskcode-eviction.md](spec-diskcode-eviction.md) | How the disk code moved out of the main ROM into the disk ROM, step by step; the current split is [../../disk/docs/disk-code-home.md](../../disk/docs/disk-code-home.md) |
+| [spec-diskcode-eviction.md](spec-diskcode-eviction.md) | How the disk code moved out of the main ROM into the disk ROM, step by step; the current split is [docs/disk/disk-code-home.md](../disk/disk-code-home.md) |
 | [spec-basic-nodisk.md](spec-basic-nodisk.md) | The diskless build made an official target; the disk verbs moved behind hooks; the CF-3300's 35-cell hook census (§5.2) |
 | [spec-basic-trapsvc.md](spec-basic-trapsvc.md) | How leaving a trap handler without `RETURN`, then the control-frame pool, `CTLLIM` and the stack limits were measured and fixed; the current design is [../control-stack.md](../control-stack.md) |
 | [spec-traps-t3-key.md](spec-traps-t3-key.md) | How the KEY trap was measured on the VG-8020, funded (the BLOAD carve, promotion) and gated; the current design is [../concepts/interrupts-and-traps.md](../concepts/interrupts-and-traps.md) |

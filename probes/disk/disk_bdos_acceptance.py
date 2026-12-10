@@ -4,7 +4,7 @@
 
 """BDOSX acceptance gate -- the standing differential replay of the whole BDOS surface.
 
-The BDOSX/BDOSX2/BDOSX3/BDOSX0 exercisers (disk/docs/tier2-bdos-coverage.md) each
+The BDOSX/BDOSX2/BDOSX3/BDOSX0 exercisers (docs/archive/disk/tier2-bdos-coverage.md) each
 drive a block of MSX-DOS-1 BDOS functions from a real `.COM`. For every exerciser
 this rebuilds the throwaway disk, replays the same differential the build script
 prints, and asserts convergence, so a one-shot proof becomes a re-runnable gate.
@@ -239,7 +239,7 @@ ALLOWLIST = {
     # DOSL-D7: the CF-3300's own WRBLK-0 truncation leaves the file unclosable -- FCLOSE
     # answers $FF, writes the entry and never the FAT chain, so SORTED.TXT's clusters read free
     # on its disk (scratchpad/dosl_d7_trunc_stock.out; the signed-off divergence in
-    # disk/docs/diskbasic-option-surface.md, "`$26` WRBLK shrink"). The bytes downstream are
+    # docs/archive/disk/diskbasic-option-surface.md, "`$26` WRBLK shrink"). The bytes downstream are
     # stock's broken file; ours is pinned at each one (an (ours, reason) entry), so the excuse
     # cannot hide a regression of ours.
     "DOSL-D7": {
