@@ -299,6 +299,25 @@ def stall_rates(path):
     return [m.group(1) + "x" if m.group(1) else "boot" for m in _STALL_RATE.finditer(text)]
 
 
+# A red unit's own words, so a red battery's log says WHY without a second run: the lines of its log that
+# name a failure, else its last lines. The full log stays in OUT (the retry's, when there was one).
+RED_WORDS = re.compile(r"FAIL|REFUS|UNPINNED|🔴|✗|\bRED\b|Traceback|AssertionError|^ERROR|make: \*\*\*")
+
+
+def print_red_evidence(name, keep=12):
+    base = f"{OUT}/{name.replace('/', '_').replace('#', '_')}"
+    log = next((p for p in (base + ".retry.log", base + ".log") if os.path.isfile(p)), None)
+    if not log:
+        print(f"  --- {name}: no log in {OUT}")
+        return
+    lines = open(log, errors="replace").read().splitlines()
+    hits = [l for l in lines if RED_WORDS.search(l)]
+    shown = (hits or lines)[-keep:]
+    print(f"  --- {name} ({log}, {'the lines naming a failure' if hits else 'its last lines'}):")
+    for l in shown:
+        print("      " + (l if len(l) <= 400 else l[:400] + " ..."))
+
+
 def retry_verdict(name, rc):
     """-> (verdict text, counts as a recovered flake).
 
@@ -1206,6 +1225,8 @@ def main():
               f"total={total_gates} skipped={len(skips)} red={red}")
     if red:
         print("RED:", " ".join(red))
+        for n in red:
+            print_red_evidence(n)
     if flaky:
         print("recovered flakes (green on serial retry):", " ".join(flaky))
     if pool_writes:
