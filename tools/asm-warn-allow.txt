@@ -72,15 +72,6 @@ disk kernel-errtext.asm unused fill_rec
 disk kernel-errtext.asm unused hke_last
 disk kernel-errtext.asm unused hrunc_tail
 disk kernel-errtext.asm unused k47b2_from_first
-disk kernel-errtext.asm unused k_4919
-disk kernel-errtext.asm unused k_4935
-disk kernel-errtext.asm unused k_498C
-disk kernel-errtext.asm unused k_49B4
-disk kernel-errtext.asm unused k_4A39
-disk kernel-errtext.asm unused k_4B59
-disk kernel-errtext.asm unused k_4BE5
-disk kernel-errtext.asm unused k_4C25
-disk kernel-errtext.asm unused k_607B
 disk kernel-errtext.asm unused k_782B
 disk kernel-errtext.asm unused srd_load
 disk kernel-errtext.asm unused ws_first

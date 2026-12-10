@@ -844,17 +844,8 @@ bb_version:
 ; CLEAN-ROOM: our own file layer streaming into the caller's own DTA; COMMAND.COM
 ; is data we copy, never disassembled. Contract from the public map.grauw.nl
 ; _RDBLK doc + black-box behavioural characterisation (§1).
-; k_47B2 is fat.asm's `jp` at $47B2 itself. The canonical entries with no body yet share one `ret`; a pinned
-; entry with no body is a `ret` at its own address.
-k_4919:
-k_4935:
-k_498C:
-k_49B4:
-k_4A39:
-k_4B59:
-k_4BE5:
-k_4C25:
-k_607B:
+; k_47B2 is fat.asm's `jp` at $47B2 itself. A pinned kernel entry with no body is a `ret` at its own address,
+; as this one.
 k_782B:         ret
 
 ; p1_blit_tmpl -- blit routine (§8.35), LDIR'd to P1_BLIT ($E77A) by build_resident. dskio (page-1 ROM) calls
