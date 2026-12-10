@@ -179,16 +179,16 @@ st_de:
                 ; the body from the disk closure.
                 include "basic/fat-prim-body.inc"
                 ; --- fat_delete, for the KILL loop below ----------------
-                ; (docs/disk/disk-code-home.md §3) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
+                ; (disk/docs/overview/fat-engine.md) Its callees (fat_mount, fat_find, fat_next_cluster, fat_write_fat_entry,
                 ; read_sector, fatprim_write_sector) are all in the block above.
                 include "basic/fat-delete-body.inc"
 
                 ; --- the FAT STREAM layer, the primitives' caller ----
-                ; (docs/disk/disk-code-home.md §1) The tokenised LOAD loop calls fat_io_getbyte once per
+                ; (disk/docs/overview/fat-engine.md) The tokenised LOAD loop calls fat_io_getbyte once per
                 ; byte, and an inter-slot crossing per byte costs 1.72x the whole load, so the stream layer
                 ; is assembled here too. It names FAT_DBUF, the buffer this ROM fills, never FSECTOR_BUF
-                ; (docs/disk/disk-code-home.md §4). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
-                ; scratch in init.asm (§5 there).
+                ; (disk/docs/overview/fat-engine.md). Its 6 bytes of cursor state are FREAD_OFF/FREAD_LEFT, aliased onto the RDBLK
+                ; scratch in init.asm (disk/docs/overview/ram-sharing.md).
                 include "basic/fatio-body.inc"
 
 ; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from

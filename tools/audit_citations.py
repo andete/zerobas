@@ -484,7 +484,7 @@ CITATION = re.compile(
     r"§|PROVENANCE|provider-oracle|spec-|-spec\.md|tier2-|datasheet|data book|"
     r"ECMA|FAT spec|WD179|WD2793|MB887|Technical Handbook|MSX2 TH|Z80|TMS9918|"
     r"oracle|own[- ]?design|own[- ]?choice|own code|hardware fact|PSG|"
-    r"Microsoft FAT",
+    r"Microsoft FAT|disk/docs/",
     re.I,
 )
 # Structural / layout headers that name no derived behaviour, never expected to

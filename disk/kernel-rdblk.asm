@@ -346,7 +346,7 @@ ms_mkstr:
                 jp      hk_fn_exit
 
 ; --- hk_field: FIELD's body, run in the disk ROM -----------------------------
-; docs/disk/disk-code-home.md §2 for the hook, §3 for the slice.
+; disk/docs/hooks/H.DSKF.md for the hook.
 ;
 ; The thinnest handler in the ROM: FIELD is a parse, a channel classify and a write into each variable's own descriptor,
 ; none of it disk work, so what moves here is the decision to run, not a body. It is here because main gating on
@@ -415,7 +415,7 @@ ms_cv:
                 jr      dskf_fac
 
 ; --- install_basic_hooks: claim every BASIC-extension hook this ROM answers --
-; Table-driven (hook_tab below). docs/disk/disk-code-home.md §2. Clobbers A, BC, DE, HL.
+; Table-driven (hook_tab below). disk/docs/overview/basic-hooks.md, "Our implementation". Clobbers A, BC, DE, HL.
 ; --- hk_errp: print the disk error codes this ROM hosts ---------------------
 ; Layout source: MSX2 Technical Handbook §2 (the hook table: H.ERRP $FEFD is the error-print hook a disk ROM claims; CALLF
 ; stub layout as install_hook) and the BIOS entry list (CHPUT $00A2). Texts: black-box CF-3300 (`ERROR 66/68/69/70` in a

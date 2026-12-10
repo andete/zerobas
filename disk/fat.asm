@@ -553,7 +553,7 @@ frg_pass:
                 ret                         ; CF = 0
 
 ; INPUT channels: the same FCB row as OUTPUT / RANDOM, read here
-; (docs/disk/disk-code-home.md §3; the cell use is the CF-3300's)
+; (disk/docs/overview/file-channels.md; the cell use is the CF-3300's)
 ; An INPUT channel's state lives in its FCB row, so the reader needs no main-ROM
 ; engine globals (cf. scratchpad/s10c_hook_run.out for the reference's cell use).
 ;   row: +1..11 the name (hkk_open_check), +14 RS = 1, +16..19 the size (LOF,

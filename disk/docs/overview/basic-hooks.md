@@ -100,6 +100,35 @@ zerobas's BASIC.
 | SAVSTK | $F6B1 | the SP a statement leaves with |
 | PTRFIL | $F864 | the current file block; 0 for the screen |
 
+## Our implementation
+
+`install_basic_hooks` walks `hook_tab` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm): one row per cell,
+the cell's index from H.DSKO ($FDEF) and its handler; `hookrow` refuses at assembly a cell off the 5-byte step.
+`install_hook` writes the stub with the slot byte INIT took from A (`HOOK_SLOT`).
+
+| Cells | Handlers |
+|---|---|
+| H.NAME, H.KILL, H.COPY, H.FILE (FILES and LFILES) | `hk_name`, `hk_kill`, `hk_copy`, `hk_files` |
+| H.DSKF, H.DSKO, H.DSKI | `hk_dskf`, `hk_dsko`, `hk_dski` |
+| H.MKI, H.MKS, H.MKD, H.CVI, H.CVS, H.CVD | `ms_mki` .. `ms_cvd` |
+| H.LSET, H.RSET, H.FIELD, H.DGET (GET and PUT) | `ms_lset`, `ms_rset`, `ms_fiel`, `ms_dget` |
+| H.PARD, H.NODE, H.NOFO, H.NULO, H.GETP, H.NTFL | `ms_pard`, `ms_node`, `ms_nofo`, `ms_nulo`, `ms_getp`, `ms_ntfl` |
+| H.FILO, H.INDS, H.BAKU, H.EOF, H.LOC, H.LOF | `ms_filo`, `ms_inds`, `ms_baku`, `ms_eof`, `ms_loc`, `ms_lof` |
+| H.BINS, H.BINL | `ms_bins`, `ms_binl` |
+| H.ERRP, H.FORM | `hk_errp`, `hk_format_gate` |
+| H.PHYD, H.RUNC | DSKIO itself, `hrunc_h` |
+
+That is 35 cells. SETF, SAVD, MERG and SAVE are left to BASIC, as on every disk ROM measured. A `CALL` name
+reaches the ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference.
+
+A channel handler drops the words BASIC pushed before the call with `ch_drop`, `ch_drophl` or `ch_dropall`
+(IY = the bytes); `chd_top` finds them under the inter-slot frame, 6 bytes up, or 14 from an expanded slot. Two
+calls that are not BASIC's, the start-up screen in `hrunc_h` and CHGET, go through `calbak`
+([disk/kernel-console.asm](../../kernel-console.asm)).
+
+The hook arrives with interrupts off. A handler that does sector work enables them, and the driver restores the
+caller's state around each sector command, so TIME, PLAY and the traps keep running through a long load.
+
 ## Evidence
 
 - [The hooks the NMS 1200 claims](https://github.com/andete/zerobas/blob/f3f53e649719/scratchpad/AE_hookclaim.out).
@@ -108,4 +137,4 @@ zerobas's BASIC.
 - [H.ERRP](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_variants.out).
 - [NEWSTT](https://github.com/andete/zerobas/blob/4965909948d0/scratchpad/AE_newstt_both.out), [FRMEVL](https://github.com/andete/zerobas/blob/02568ee82635/scratchpad/AE_frmevl_both.out), [FRESTR](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/AE_frestr_both.out), [CHRGTR](https://github.com/andete/zerobas/blob/2e97dbe5da7d/scratchpad/AE_chrgtr_both.out).
 
-**See also:** [File channels](file-channels.md) · the hook pages in [hooks/](../hooks/)
+**See also:** [File channels](file-channels.md) · [The FAT engine](fat-engine.md) · the hook pages in [hooks/](../hooks/)

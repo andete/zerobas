@@ -136,7 +136,7 @@ RDBLK_REQ       equ     $F2D6   ; records requested (HL on entry) (word)
 RDBLK_DONE      equ     $F2D8   ; records delivered so far (word; = HL on return)
 RDBLK_DST       equ     $F2DA   ; current DTA write pointer (word; from BDOS_DTA)
 ; --- the tokenised-LOAD stream cursor, ALIASED ONTO THE RDBLK SCRATCH ---------
-; (docs/disk/disk-code-home.md §5) basic/fatio-body.inc is assembled into this ROM too, and its cursor needs 6 bytes of state that
+; (disk/docs/overview/ram-sharing.md) basic/fatio-body.inc is assembled into this ROM too, and its cursor needs 6 bytes of state that
 ; survive the DSKIO CALSLT (which clobbers every register). A tokenised LOAD / BLOAD is a
 ; zerobas-BASIC host operation that reaches the disk through DSKIO, so it cannot be inside a BDOS $27
 ; call: the same time-division as BOOT_SV_A8/BOOT_SV_SEC over RRND_RECSEC/RRND_CLUSSEC further down,

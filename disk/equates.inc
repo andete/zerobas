@@ -70,7 +70,7 @@ HPHYD           equ     $FFA7   ; PHYDIO hook (5 RAM bytes, default C9)
 ; disk ROM interface). The HPHYD CALLF targets it cross-slot.
 DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 
-; --- BASIC-extension hooks (docs/disk/disk-code-home.md §2) ------------
+; --- BASIC-extension hooks (disk/docs/overview/basic-hooks.md) ----------
 ; On real MSX the main ROM owns the disk keywords' table and the disk ROM supplies
 ; their implementation through these hooks, which is why a diskless machine
 ; tokenises `MKI$` and then answers `Illegal function call`. Every disk verb here is
@@ -366,7 +366,7 @@ BDOS_BYTESLEFT  equ     $F309   ; bytes of the open file not yet delivered (4-by
 
 ; --- D-FATENG: the FAT engine's BUFFER BASES, held in RAM ---------------------
 ; One FAT12 engine serves BDOS and Disk BASIC with different buffers (the owner's
-; ruling (b), docs/disk/disk-code-home.md §4); the bases are bound per ROM by
+; ruling (b), disk/docs/overview/fat-engine.md); the bases are bound per ROM by
 ; equate (FAT_DBUF / FAT_MBUF below), not held in a RAM pointer.
 
 ; --- BDOS / FAT12 WRITE-back scratch (disk/PROVENANCE.md §Scratch RAM) -------
@@ -395,14 +395,10 @@ BDOS_DIRSEC     equ     $F2D8   ; logical sector holding the open file's dir ent
 BDOS_DIROFF     equ     $F2DA   ; byte offset of that dir entry within its sector (word)
 
 ; --- the shared FAT body's names, bound to THIS ROM's cells -
-; docs/disk/disk-code-home.md §4. basic/fat-prim-body.inc is assembled
-; into BOTH sub.rom and disk.rom, one source, and it spells its buffers and
-; write-state in neutral names. Each ROM binds them to its OWN cells with an
-; EQU. Zero bytes: an EQU emits nothing, and each ROM assembles its own instance
-; of the body, so there is exactly one engine per ROM.
-; A runtime pointer becomes necessary only if disk.rom's engine serves both
-; BDOS and Disk BASIC: two contexts inside one assembly, which an equate
-; cannot express.
+; disk/docs/overview/fat-engine.md. The FAT bodies under basic/ spell their
+; buffers and write state in neutral names; this ROM, the only one that
+; assembles them, binds the names to its own cells with an EQU (zero bytes).
+; BDOS and Disk BASIC share the one engine and so the same buffers.
 ; The body must not spell basic-core's `FSECTOR_BUF`: disk/basic-resident-abi.inc
 ; already binds it to basic-core's file buffer, because hk_lrset walks BASIC's field
 ; buffer across the slot, so re-pointing it would break LSET/RSET (the assembler

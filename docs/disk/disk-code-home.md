@@ -29,39 +29,7 @@ Related pages, not repeated here: the hook convention this ROM answers (entry re
 
 ## 2. The hooks
 
-### The cells and who claims them
-
-A hook cell is five bytes in RAM. Claimed, it holds `F7 <slot> <lo> <hi> C9` (a CALLF into `disk.rom`); unclaimed it holds a bare `C9`. `install_hook` writes the stub; `HOOK_SLOT` holds this ROM's slot byte, taken from A as the first thing `init` does.
-
-`install_basic_hooks` walks `hook_tab` (`disk/kernel-rdblk.asm`). A row is the cell's index in the hook area (cells are 5 bytes apart from `H_DSKO`, `$FDEF`) and its handler; `hookrow` refuses a cell that is off the step or out of range at assembly. The table has 35 rows:
-
-| cells | handler |
-|---|---|
-| `H_NAME` `$FDF9`, `H_KILL` `$FDFE`, `H_COPY` `$FE08`, `H_FILE` `$FE7B` (FILES and LFILES) | `hk_name`, `hk_kill`, `hk_copy`, `hk_files` |
-| `H_DSKF` `$FE12`, `H_DSKO` `$FDEF`, `H_DSKI` `$FE17` | `hk_dskf`, `hk_dsko`, `hk_dski` |
-| `H_MKI` `$FE30`, `H_MKS` `$FE35`, `H_MKD` `$FE3A`, `H_CVI` `$FE3F`, `H_CVS` `$FE44`, `H_CVD` `$FE49` | `ms_mki`, `ms_mks`, `ms_mkd`, `ms_cvi`, `ms_cvs`, `ms_cvd` |
-| `H_LSET` `$FE21`, `H_RSET` `$FE26`, `H_FIELD` `$FE2B`, `H_DGET` `$FE80` (GET and PUT) | `ms_lset`, `ms_rset`, `ms_fiel`, `ms_dget` |
-| `H_PARD` `$FEB2`, `H_NODE` `$FEB7`, `H_NOFO` `$FE58`, `H_NULO` `$FE5D`, `H_GETP` `$FE4E`, `H_NTFL` `$FE62` | `ms_pard`, `ms_node`, `ms_nofo`, `ms_nulo`, `ms_getp`, `ms_ntfl` |
-| `H_FILO` `$FE85`, `H_INDS` `$FE8A`, `H_BAKU` `$FEAD`, `H_EOF` `$FEA3`, `H_LOC` `$FE99`, `H_LOF` `$FE9E` | `ms_filo`, `ms_inds`, `ms_baku`, `ms_eof`, `ms_loc`, `ms_lof` |
-| `H_BINS` `$FE71`, `H_BINL` `$FE76` | `ms_bins`, `ms_binl` |
-| `H_ERRP` `$FEFD`, `H_FORM` `$FFAC` | `hk_errp`, `hk_format_gate` |
-| `HPHYD` `$FFA7`, `H_RUNC` `$FECB` | `DSKIO_ENTRY` (a foreign host reaches DSKIO here), `hrunc_h` |
-
-`SETF`, `SAVD`, `MERG` and `SAVE` are called by BASIC in the file statements but claimed by no disk ROM measured; this one leaves them too. `CALL` names reach this ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference. `hook-equate-check` holds `basic/sysvars.inc` and `disk/equates.inc` to the same value for each name.
-
-`init` is phase 1 only: slot byte, the HIMEM claim, the hooks. Everything below `init_p2` runs from `H_RUNC`, as a stock disk ROM does it; see [disk-rom-host.md](../concepts/disk-rom-host.md).
-
-### How a handler is entered and leaves
-
-Every handler is entered and leaves as [disk-basic-hooks.md](../archive/disk/disk-basic-hooks.md) measures it on the reference; this page does not repeat the tables. In short:
-
-* **Statement hooks** (`NAME`, `KILL`, `COPY`, `FILES`, `DSKO$`, `FIELD`, `LSET`, `RSET`, `FORMAT`): HL = the text past the token. The handler parses by `CALBAS` into BASIC, and leaves through `NEWSTT` (statement done) or `ERROR` (`hk_err_exit`).
-* **Function hooks** (`DSKF`, `DSKI$`, `MKI$`..`CVD`): the result in DAC / VALTYP, the call frame dropped, page 1 back on BASIC.
-* **Channel hooks**: HL = the file block, PTRFIL = the block. A handler that answers drops the words BASIC pushed before the call (`ch_drop`, `ch_drophl`, `ch_dropall` with IY = the bytes; `chd_top` finds them under the inter-slot frame, 6 bytes or 14 from an expanded slot) and returns past BASIC's own device code.
-
-While a handler runs, page 1 is `disk.rom`. It reaches BASIC through RAM, through `CALBAS` to the published entries, and, for two calls that are not BASIC's (the startup screen in `hrunc_h` and `CHGET`), through `calbak` (`disk/kernel-console.asm`).
-
-Interrupts: the hook arrives with them off. Handlers that do sector work execute `ei`, and the driver restores the caller's interrupt state around each sector command, so `TIME`, `PLAY` and the traps keep running during a long load.
+Moved to the disk ROM's own docs: the cells, `hook_tab` and how a handler is entered and leaves are [How a disk ROM plugs into MSX BASIC](../../disk/docs/overview/basic-hooks.md), "Our implementation". `init` is phase 1 only (slot byte, the HIMEM claim, the hooks); the rest runs from H.RUNC: [Boot and INIT](../../disk/docs/overview/boot-and-init.md).
 
 ## 3. Where each statement's work runs
 
@@ -89,32 +57,11 @@ All disk handlers are in `disk/kernel-*.asm` and `disk/fat.asm`; the FAT bodies 
 
 ## 4. The shared FAT bodies
 
-There is one FAT12 engine, assembled once, into `disk.rom`. Its source files live under `basic/`: `fat-prim-body.inc` (sector layer, mount, directory find, chain walk, allocation, wildcard match), `fat-delete-body.inc`, `fatio-body.inc` (the read cursor, `fat_io_find` and `fat_io_getbyte`), included by `disk/kernel-hooks.asm`. The write cursor (`FWR_*`) and the verb engines (`ms_bins`, the `FILO` record writer, `ms_ntfl`) are disk source (`disk/kernel-chanout.asm`, `kernel-hooks.asm`, `kernel-basent.asm`). `disk/fat.asm` holds the BDOS half and the pinned MSX-DOS entries, whose layout is fixed by `ds` padding to the entry addresses, and resolves to the same labels. BDOS and Disk BASIC are two callers of the one engine, so the FAT state (the geometry cells, the running cluster, `FAT_FIRSTCLUS`, `FAT_FILESIZE`, the write cursor `FWR_*`) is `disk.rom`'s own and main holds none.
-
-The bodies are written against neutral buffer names, `FAT_DBUF` (the data sector) and `FAT_MBUF` (the FAT and directory metadata sector), and against `FWR_*` for the write cursor. Each context binds them with an `equ` that emits no bytes: `disk/equates.inc` binds `FAT_DBUF` to `SECTOR_BUF` and `FAT_MBUF` to `WBUF`; `basic/sysvars.inc` binds them to `FSECTOR_BUF` and `FWBUF`. A body must never spell `FSECTOR_BUF` or `FWBUF` in code: those names are main's, imported into `disk.rom` through the generated ABI, and a body using one assembles without error while naming a buffer no fill ever targets whenever the two contexts disagree on an address. `make shared-body-check` fails on any such reference in code (comments, `equ` definitions and the binding files are exempt) and also fails on a `.inc` under `basic/`, `sub/` or `disk/` that no source includes.
-
-A body that reaches main does so only through the routes in section 2. `tools/check_tenant_closure.py --disk` (run by `make basic-reloc`) requires every main routine the disk code calls by absolute address to close entirely below `$4000`, because main page 1 is switched out while `disk.rom` runs. The routines, cells and call-back targets disk code may use are the lists in `tools/gen_resident_abi.py`; `make diskrom-abi-check` rebuilds the include and diffs it.
-
-The DSKIO error mapping is part of the body: a DSKIO failure is mapped to an MSX error code and left in `DISKOP_ERR`, because the engine reaches the drive by a local `call dskio`; the handler then leaves through `ERROR` with that code.
+Moved: [The FAT engine](../../disk/docs/overview/fat-engine.md).
 
 ## 5. RAM
 
-Addresses are in [ram-map.md](../ram-map.md); this section says which cells the handlers and the stream use and why each overlay is safe.
-
-**Cells shared with main.** `DISKOP_ERR` (the code a failure is raised with) and `DISK_FCB_NAME` (the 8.3 name block) are main's cells, imported into `disk.rom`; the other main cells the disk code reads or writes directly are generated into `disk/basic-resident-abi.inc`, so that none is re-declared by hand. Shared cells whose users exclude each other say so where they are declared: `FILES_ENTIDX` sits on `IN_RDLEN` because a directory listing and a file read cannot overlap.
-
-**The stream cursor.** `fat_io_getbyte` keeps its state in RAM, not registers, because every DSKIO is a CALSLT that clobbers them: `FREAD_LEFT` (file bytes undelivered, 4 bytes) and `FREAD_OFF` (the index in `FAT_DBUF`, 2 bytes). They are aliased onto the per-call BDOS RDBLK scratch (the cells between `WRBLK_NEXTCLUS` and `FAT_PARITY`), declared as aliases so they cannot drift from the block they share. This is safe because a tokenised `LOAD` or `BLOAD` reaches the disk through a single hook call and so cannot be inside a BDOS `$27` read, and every other user of the block seeds it before reading it. `disk/disk.asm` asserts the neighbours. They are not main's channel-context cells: a disk-side loader writing those would write into main's channel staging area from another slot.
-
-**The BDOS write block** (`BDOS_WRCLUS` and the others) overlays the RDBLK block under the same per-call rule; `disk.asm` asserts the overlay is exact, that `DIRSEC`/`DIROFF` lie over `DONE`/`DST` only, and that `FREAD_*` stay clear of their neighbours.
-
-**The buffer pair.** `disk.rom`'s `SECTOR_BUF` is main's `FSECTOR_BUF` and its `WBUF` is main's `FWBUF`: one data buffer and one metadata buffer, at the CF-3300's addresses, with the metadata buffer directly below the data buffer and the 3-sector FAT image directly below that. `disk/disk.asm` asserts both equalities, that the data buffer follows the metadata buffer, that the cell block sits above the buffers and below the diskless ceiling, and that the data buffer ends below `P1_BLIT`. Sharing is safe for these reasons:
-
-* No channel's data is held in either buffer between hook calls (section 3). A handler fills what it needs inside its call.
-* The one exception is a random-file `PUT`, which may leave its last sector unwritten in `FAT_MBUF`, tagged by `RND_HSEC`. Every engine sector read first checks the tag (`rh_check`): it serves the held sector from the buffer or writes it out, so no other read overwrites it unwritten.
-* The cassette buffers lie inside the two disk buffers, and a cassette load does no disk I/O. `ram-map.md` marks every such overlay in its `inside` column.
-* Outside the contract: BDOS (`$F37D`) and `PHYDIO` called from a user's machine code while a BASIC file is open.
-
-The raw-sector buffer behind `DSKI$` / `DSKO$` is a different one: `DSKBUF_PTR` points at `FWBUF`, never at `FSECTOR_BUF`, so a raw sector verb cannot overwrite an open channel's staged data.
+Moved: [How the disk code shares its RAM](../../disk/docs/overview/ram-sharing.md). Addresses are in [ram-map.md](../ram-map.md).
 
 ## 6. Gates
 

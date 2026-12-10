@@ -6,7 +6,7 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
 ; ===== an OUTPUT channel is an MSX-DOS FCB, in this ROM ==
-; docs/disk/disk-code-home.md §3. The CF-3300's channel is a record-size-1 MSX-DOS FCB moved by
+; disk/docs/overview/file-channels.md. The CF-3300's channel is a record-size-1 MSX-DOS FCB moved by
 ; 256 B block I/O: the FCB changes only at record boundaries, block+6 is the byte position and the
 ; record is at block+9. Ours has the same shape:
 ;   row  = DSK_ENGTAB + ch * FCH_STATESZ, a per-channel engine row a DOUT_MODE channel does not

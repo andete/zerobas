@@ -396,7 +396,7 @@ fmg_ovf:
                 ret
 
 ; --- hkc_body: COPY's sector loop ---------
-; Entered by hk_copy's absolute `call` (docs/disk/disk-code-home.md §3).
+; Entered by hk_copy's absolute `call` (disk/docs/hooks/H.COPY.md).
 ; Sources: our own FAT12 engine and our own COPY semantics (basic/PROVENANCE.md §COPY, docs/spec-basic-copy.md
 ; §3); the refusals are black-box readings on the CF-3300, not decoded code.
 ;
