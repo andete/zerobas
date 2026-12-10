@@ -19,7 +19,7 @@
          Evidence: scratchpad/AE_diskmsent_r123.out.
       ✅ **4. The file-name parse (2026-12-10): scouted, ours kept.** $6A0E keeps the name's case and leaves `*`
          as `*`, so the disk ROM would still map `*` to `?`, check characters and raise 56 itself; the switch would
-         save about 40-60 B at the risk of the errors. The scout (KILL, NAME, COPY, FILES, OPEN, SAVE, BSAVE, BLOAD on
+         save about 40-60 B at the risk of the errors. Joost 2026-12-10: "divergence on the name parser is fine". The scout (KILL, NAME, COPY, FILES, OPEN, SAVE, BSAVE, BLOAD on
          the NMS 1200, the CF-3300, our disk ROM under both BASICs) found three differences, now fixed: a one-letter
          drive other than A: / B: (`Q:`, `1:`, `C:`) is Bad drive name in OPEN / SAVE / BSAVE / BLOAD, not Bad file
          name; KILL "" is Bad file name, not Bad drive name; BSAVE refuses an end below the start, and a RAM save

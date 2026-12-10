@@ -166,8 +166,8 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
-- [ ] **D-OPENFAILCLOSE — an OPEN whose mount or create fails leaves its block marked open** -> [D-OPENFAILCLOSE](todo/open/D-OPENFAILCLOSE.md) <!-- item:open/D-OPENFAILCLOSE -->
 - [ ] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand** -> [D-DISKMSENT](todo/open/D-DISKMSENT.md) <!-- item:open/D-DISKMSENT -->
+- [ ] **D-NAMEWP — NAME on a write-protected disk raises error 0 here; the references raise 68** -> [D-NAMEWP](todo/open/D-NAMEWP.md) <!-- item:open/D-NAMEWP -->
 
 ### APPARATUS (34)
 
@@ -246,8 +246,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (140)
+## Done (141)
 
+- [x] **D-OPENFAILCLOSE — an OPEN whose mount or create fails leaves its block marked open** -> [D-OPENFAILCLOSE](todo/done/D-OPENFAILCLOSE.md) <!-- item:done/D-OPENFAILCLOSE -->
 - [x] **D-SEQ64K — A sequential file past 65280 B loses its tail on our disk ROM** -> [D-SEQ64K](todo/done/D-SEQ64K.md) <!-- item:done/D-SEQ64K -->
 - [x] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI** -> [D-FOREIGNBASIC](todo/done/D-FOREIGNBASIC.md) <!-- item:done/D-FOREIGNBASIC -->
 - [x] **D-DEADSWEEPBLIND — tools/check_dead_code.py misses dead code and would call live DOS entries dead** -> [D-DEADSWEEPBLIND](todo/done/D-DEADSWEEPBLIND.md) <!-- item:done/D-DEADSWEEPBLIND -->

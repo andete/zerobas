@@ -429,7 +429,7 @@ msn_open:
                 call    dop_link            ; +1/+2 := the FCB, +5..+8 := 0
                 call    fat_mount
                 pop     de
-                jp      c,ms_bl_io
+                jr      c,msn_io
                 ld      a,e
                 dec     a
                 jr      z,msn_in
@@ -460,17 +460,22 @@ msn_out:
                 pop     hl
                 inc     hl
                 call    fat_dir_create      ; HL = the 8.3 name; make or truncate
-                jp      c,ms_bl_io
+                jr      c,msn_io
 ; msn_made -- the root index of the entry fat_dir_create / fat_find just located (FWR_DIRSEC/FWR_DIROFF)
 ; into the FCB's +25, for CLOSE's stamp, where the CF-3300 keeps it (measured).
 msn_made:
                 call    dir_index_fwr
                 ld      (ix+25),a
                 ret
-; msn_nf -- no such file: the block is closed again (+0 := 0) before the error, so the name is not "open"
-; afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54).
+; msn_nf / msn_io -- a failed open: the block is closed again (+0 := 0) before the error, so the name is not
+; "open" afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54). msn_io is a disk
+; error in the mount or the create (an unformatted or write-protected disk).
+msn_io:
+                ld      a,(DISKOP_ERR)
+                jr      msn_fail
 msn_nf:
                 ld      a,53                ; File not found
+msn_fail:
                 ld      hl,(PTRFIL)
                 ld      (hl),0
                 jp      hk_err_exit
