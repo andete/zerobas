@@ -52,6 +52,11 @@
           notebooks are in docs/archive/disk/; `make disk-docs-links-check` (tools/disk_docs_links.py, a static
           gate unit) refuses a relative link leaving disk/ and a stale permalink (`--pin`, `--refresh`). Left:
           the comment pointers.
+        ✅ 2026-12-10: the comment pointers. The hook, BIOS, BDOS and INIT handlers' headers point at their pages
+          (each removed fact checked on the page first; 12 pages gained one); disk-code-home.md is split (§2, §4,
+          §5 into disk/docs/overview/); disk/ comments cite disk/docs pages wherever a page carries the fact, and
+          audit_citations counts `disk/docs/`. What still names a docs/ notebook is a design or register contract
+          no page holds (about 80, page environment, relocation, kernel register captures), kept by Joost's answer.
         ➡️ Order: the BDOS pages (from docs/bdos/), the BIOS entries (from docs/disk/), the hooks (from
           disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
           tools alongside; then the comment pointers.

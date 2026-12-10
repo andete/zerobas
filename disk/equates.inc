@@ -208,16 +208,9 @@ FDC_LSEC        equ     $F316   ; current logical sector (word)
 FDC_DEST        equ     $F318   ; current transfer address (word)
 FDC_TRY         equ     $F31A   ; read attempt counter (1 B)
 
-; Sector buffer (512 bytes) — DSKIO reads land here for FAT12 parsing.
-; This is main's FSECTOR_BUF, and WBUF below is main's FWBUF: one data buffer and
-; one metadata buffer shared by both ROMs, as the reference does. It is safe because
-; no channel's data is held in either buffer between crossings: each handler fills
-; what it needs from the channel's FCB row (a random PUT's held sector is tagged by
-; RND_HSEC and checked before every engine read).
-; BDOS ($F37D) and PHYDIO called from a user's machine code while a BASIC file is
-; open are not bracketed and are declared outside the contract. disk.asm asserts
-; both equalities at build time.
-; Placed at the CF-3300's file-data buffer (its DRVTBL +7).
+; Sector buffer (512 bytes), the data sector. It is main's FSECTOR_BUF, and WBUF below is main's
+; FWBUF; why sharing them is safe: disk/docs/overview/ram-sharing.md. disk.asm asserts both
+; equalities at build time. Placed at the CF-3300's file-data buffer (its DRVTBL +7).
 ; Evidence: scratchpad/bufaudit.py.
 SECTOR_BUF      equ     $ED95   ; 512-byte sector buffer ($ED95..$EF94) = main FSECTOR_BUF
 
@@ -433,7 +426,7 @@ WBUF            equ     $EB95   ; write-back FAT/dir sector buffer ($EB95..$ED94
 ; random-file PUT left in FAT_MBUF UNWRITTEN, 0 = none (sector 0 is the boot sector,
 ; never a record's). read_sector serves a re-read of it from the buffer and writes it
 ; out before any other read; rh_flush writes it on demand. Zeroed by INIT.
-; (docs/spec-diskwcache.md)
+; (disk/docs/overview/ram-sharing.md)
 RND_HSEC        equ     $EFEC   ; (2) word
 ; "Not yet on disk" is IMG_ST bit 7 for the whole image, written back by img_flush at an
 ; operation's end; nothing defers or holds.
@@ -525,10 +518,8 @@ BPB_FATSZ16     equ     22      ; sectors per FAT copy (word LE)
 ; allowed for hardware register maps). Status/command bits: WD2793 datasheet.
 ; The registers are memory-mapped into ROM page 1 at the canonical $7FB8 window;
 ; the driver runs here (slot 3-1, $4000-$7FFF) and addresses them directly.
-; Window extent: the National decode is PARTIAL -- these 8
-; registers are MIRRORED x8 across the whole $7F80-$7FBF range, so EVERY address in
-; $7F80-$7FBF aliases a register, not just $7FB8-$7FBF. No ROM code/data may live in
-; $7F80-$7FBF: runtime.asm's tail refuses to assemble code that reaches FDC_WIN_LO, and
+; The registers are mirrored across $7F80-$7FBF (disk/docs/overview/hardware-and-driver.md),
+; so no ROM code or data may live there: runtime.asm's tail refuses to assemble code that reaches FDC_WIN_LO, and
 ; tools/check_disk_walls.py refuses an image with a non-zero byte in the window.
 FDC_WIN_LO      equ     $7F80   ; the window's first byte: code below it must end here
 FDC_WIN_HI      equ     $7FC0   ; the first byte above it
