@@ -55,6 +55,17 @@
         ➡️ Order: the BDOS pages (from docs/bdos/), the BIOS entries (from docs/disk/), the hooks (from
           disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
           tools alongside; then the comment pointers.
+      🧭 **JOOST 2026-12-10, on the pointers that still leave disk/** (asked one by one):
+        - docs/disk/disk-code-home.md is **split**: §4 (the shared FAT bodies) and §5 (RAM) move to
+          disk/docs/overview/, since a port builds those bodies into the disk ROM; §2 folds into
+          overview/basic-hooks.md; §1, §3 and §6 (zerobas's main / disk split) stay in docs/disk/, and a comment
+          citing them says so in words, with no path.
+        - A **source citation** to a spec notebook or a rule ID outside disk/ (tier2-*, spec-*, docs/archive/disk/,
+          docs/bdos|bios|disk R-* ids, docs/ram-atlas.md, lptverb-*) becomes `disk/docs/<page>, Evidence`, the
+          page that now carries the measurement; tools/audit_citations.py learns `disk/docs/` as citation
+          vocabulary first. Batches build byte-identical and are gated.
+        - The exception: a clean-room line citing **docs/allowed-sources.md** for a source's grade stays (it cites
+          the project's policy, as the attestation header does).
       🧭 **JOOST 2026-12-10, on the first BDOS batch: gaps found while documenting are filed.** Before a page lists
         something as not measured, check the spec pages (docs/bdos/, docs/disk/), the `bdos-acceptance` rows and the
         items, open and done: the first batch had called write protect, a full directory and the DTA unmeasured
