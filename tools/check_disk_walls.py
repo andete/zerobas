@@ -101,6 +101,15 @@ def main() -> int:
     # 🔴 $7F80-$7FBF is the FDC's memory-mapped window (disk/runtime.asm skips it with a
     # `ds $7FC0 - $`): $00 bytes there in the image, but no code placed there can be
     # fetched -- cr_copy1 broke bdos-acceptance there (2026-11-13). Never counted as room.
+    # The window must be pure pad in the image: a non-zero byte there is code or data that grew into it,
+    # whatever the source's guards said (ms_blk ran into it on 2026-12-10 and FIELD hung).
+    win = b[DEAD_LO - BASE:DEAD_HI - BASE]
+    bad = [DEAD_LO + i for i, x in enumerate(win) if x]
+    if bad:
+        print(f"REFUSED: {len(bad)} non-zero byte(s) in the FDC window ${DEAD_LO:04X}-${DEAD_HI - 1:04X}, the "
+              f"first at ${bad[0]:04X}: code below the window grew into it (disk/runtime.asm, FDC_WIN_LO)")
+        return 1
+    below = len(b[:DEAD_LO - BASE]) - len(b[:DEAD_LO - BASE].rstrip(b"\0"))
     b = bytearray(b)
     for k in range(DEAD_LO - BASE, DEAD_HI - BASE):
         b[k] = 0xFF
@@ -110,7 +119,7 @@ def main() -> int:
     print(f"OK: disk ROM {len(b)} B, mapped ${BASE:04X}-${BASE + len(b) - 1:04X}, "
           f"{len(p)} pinned entry address(es) parsed from disk/*.asm")
     print(f"    measure: disk free (0x00 runs >= {minlen} B) = {total} B "
-          f"in {len(free)} run(s)")
+          f"in {len(free)} run(s); below the FDC window: {below} B")
     # per-hole: how much can actually be placed there before the next pin
     rows = []
     for off, n in free:

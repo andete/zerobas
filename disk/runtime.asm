@@ -729,7 +729,13 @@ zb_host_cmp:
                 ld      hl,(ZB_HOST)
                 ld      de,ZB_HOST_SIG
                 jp      hl_cmp_de           ; or a / sbc hl,de / ret
-                ds      $7FC0 - $, $00      ; skip OVER the dead $7F80-$7FBF FDC window
+                IF ($ > FDC_WIN_LO)
+CODE_RUNS_INTO_THE_FDC_WINDOW: equ code_below_the_window_must_end_at_FDC_WIN_LO
+                ENDIF
+                IF (FDC_WIN_HI - $7FC0)
+FDC_WIN_PIN_IS_LITERAL: equ the_pin_below_is_FDC_WIN_HI_spelled_out_for_the_placer_and_the_wall_check
+                ENDIF
+                ds      $7FC0 - $, $00      ; FDC_WIN_HI: skip OVER the dead FDC window
 ; fw_done -- fren_wild's end (disk/kernel.asm): [idx][cnt] and the frame dropped; A =
 ; $FF when nothing was renamed, else 0.
 fw_done:                                    ; Z = nothing renamed (fw_end's `or`)
@@ -747,7 +753,7 @@ fw_hl0:                                     ; (fdel_ok's and wrrnd_zero's exit t
 ; The `ds` above pins it at $7FD1, above the window top $7FBF, so its own instruction fetches
 ; never read FDC registers; the IF guard below fires loudly if it would start in or below the
 ; window. Spec: tier2-m22b-slice2-reloc-spec.md.
-                IF ($ <= $7FBF)
+                IF ($ < FDC_WIN_HI)
 CONOUT_EMIT_IN_HOLE: equ conout_emit_e_would_start_in_or_below_the_FDC_register_window
                 ENDIF
 ; conout_emit_e -- CHPUT the char in E via the inter-slot window above, then maintain the

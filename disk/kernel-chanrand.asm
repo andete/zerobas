@@ -213,6 +213,24 @@ ms_close:
                 ld      l,a
                 ld      (PTRFIL),hl
                 ret
+; bsv_chk -- BSAVE's range check, before the file is made: an end below the start, or a RAM save that starts
+; below $8000 (a ,S save of VRAM may start anywhere), is Illegal function call, as the CF-3300 and the NMS 1200
+; answer (scratchpad/AE_namescout.out). Returns when the range is good.
+bsv_chk:
+                ld      de,(BSV_ARG)
+                ld      hl,(BSV_ARG+2)
+                or      a
+                sbc     hl,de
+                jr      c,bsv_fc            ; end < start
+                ld      a,(BSV_FL)
+                and     2
+                ret     nz                  ; ,S
+                ld      a,d
+                cp      $80
+                ret     nc
+bsv_fc:
+                ld      a,5                 ; Illegal function call
+                jp      hk_err_exit
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls

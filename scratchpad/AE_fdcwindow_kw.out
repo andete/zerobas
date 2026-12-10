@@ -1,0 +1,470 @@
+msxtest: BASIC image carries islands -- loaded at $0008, not $2781
+build under measurement: git=76396df6e zerobas-main-eu.rom=f49d13da9e50 sub.rom=5e9410c99811 disk.rom=05ab91f4d75b
+
+==============================================================================
+LAYER 1 — CRUNCH (tokenisation only; NOT a support answer)
+==============================================================================
+SAME   t8openinput2 open "a" for input
+SAME   t8openinput13 open 5 for input as #1
+SAME   t8openinput52 open "a" for input as #16
+SAME   t8openinput56 open "a*.txt" for input as #1
+SAME   t8openinput53 open "nosuch.txt" for input as #1
+SAME   t8openoutput13 open "x.txt" for output as #"a"
+SAME   t8openoutput56 open "" for output as #1
+SAME   t8openappend2 open "x.txt" for append as 1,2
+SAME   t8openappend53 open "nosuch.txt" for append as #1
+SAME   t8openrandom5 open "r.dat" as #1 len=0
+SAME   t8openrandom13 open "r.dat" as #1 len="a"
+SAME   t8openrandom2 open "r.dat" as #1 len
+SAME   t8closeall13 close "a"
+SAME   t8closeall24 close 1,
+SAME   t8closechannel5 close #-1
+SAME   t8closechannel13 close #"a"
+SAME   t8closechannel52 close #16
+SAME   t8killdeletefile13 kill 5
+SAME   t8killdeletefile24 kill
+SAME   t8killdeletefile53 kill "nosuch.txt"
+SAME   t8namerename13 name 5 as "b"
+SAME   t8namerename53 name "nosuch.txt" as "b.txt"
+SAME   t8filesbare2 files,
+SAME   t8filesbare13 files 5
+SAME   t8filespattern53 files "nosuch.*"
+SAME   t8fieldbindbuffer2 open "r3.dat" as #1:field #1,4
+SAME   t8fieldbindbuffer13 open "r2.dat" as #1:field #1,4 as a
+SAME   t8fieldbindbuffer50 open "r1.dat" as #1 len=8:field #1,9 as a$
+SAME   t8fieldbindbuffer52 field #16,4 as a$
+SAME   t8fieldbindbuffer59 field #1,4 as a$
+SAME   t8lsetleftjustify2 lset a$
+SAME   t8lsetleftjustify13 lset a=1
+SAME   t8rsetrightjustify2 rset a$
+SAME   t8rsetrightjustify13 rset a=1
+SAME   t8eofatend13 a=eof("a")
+SAME   t8eofatend52 a=eof(16)
+SAME   t8eofatend59 a=eof(1)
+SAME   t8eofatend61 open "e1.txt" for output as #1:a=eof(1)
+SAME   t8locposition13 a=loc("a")
+SAME   t8locposition52 a=loc(16)
+SAME   t8locposition59 a=loc(1)
+SAME   t8loflength13 a=lof("a")
+SAME   t8loflength52 a=lof(16)
+SAME   t8loflength59 a=lof(1)
+SAME   t8mergemergefile13 merge 5
+SAME   t8mergemergefile24 merge
+SAME   t8mergemergefile53 merge "nosuch.bas"
+SAME   t8loadplain13 load 5
+SAME   t8loadplain24 load
+SAME   t8loadplain53 load "nosuch.bas"
+SAME   t8loadrun53 load "nosuch.bas",r
+SAME   t8loadrun2 load "x.bas",q
+SAME   t8savetokenised13 save 5
+SAME   t8savetokenised24 save
+SAME   t8bloadplain13 bload 5
+SAME   t8bloadplain24 bload
+SAME   t8bloadplain53 bload "nosuch.bin"
+SAME   t8bloadrun53 bload "nosuch.bin",r
+SAME   t8bloadvram53 bload "nosuch.bin",s
+SAME   t8bsaverange2 bsave "x.bin",&hc000
+SAME   t8copyfiletofile13 copy 5 to "b"
+SAME   t8copyfiletofile53 copy "nosuch.txt" to "b.txt"
+SAME   t8dskireadsector2 a$=dski$(0)
+SAME   t8dskireadsector13 a$=dski$("a",0)
+SAME   t8dskireadsector62 a$=dski$(5,0)
+SAME   t8dskowritesector2 dsko$ 0
+SAME   t8dskowritesector13 dsko$ "a",0
+SAME   t8dskowritesector62 dsko$ 5,0
+SAME   t8getfieldedrecord5 open "r4.dat" as #1:get #1,0
+SAME   t8getfieldedrecord52 get #16
+SAME   t8getfieldedrecord59 get #1,1
+SAME   t8getfieldedrecord13 open "r5.dat" as #1:get #1,"a"
+SAME   t8putfieldedrecord5 open "r6.dat" as #1:put #1,0
+SAME   t8putfieldedrecord52 put #16
+SAME   t8putfieldedrecord59 put #1,1
+SAME   t8putfieldedrecord13 open "r7.dat" as #1:put #1,"a"
+SAME   t8inputstringread52 input #16,a$
+SAME   t8inputstringread59 input #1,a$
+SAME   t8printchannelwrite52 print #16,"a"
+SAME   t8printchannelwrite59 print #1,"a"
+SAME   t8maxfilesset2 maxfiles
+SAME   t8maxfilesset5 maxfiles=16
+SAME   t8maxfilesset13 maxfiles="a"
+SAME   t8inputconsole13 a$=input$("a")
+SAME   t8inputconsole5 a$=input$(0)
+SAME   t8inputchannel52 a$=input$(1,#16)
+SAME   t8inputchannel59 a$=input$(1,#1)
+SAME   t8callrefuse2 call foo
+SAME   t8filespattern62 files "q:*.*"
+SAME   t8killdeletefile62 kill "q:a.txt"
+SAME   t8namerename65 open "n1.txt" for output as #1:close:open "n2.txt" for output as #1:close:name "n1.txt" as "n2.txt"
+SAME   t8savetokenised2 save "sj.bas" 5
+SAME   t8savecolon save "sc.bas":print "sc"
+SAME   t8bsavecolon bsave "sb.bin",&hc000,&hc010:print "bs"
+SAME   t8bloadcolon bsave "sl.bin",&hc000,&hc010:bload "sl.bin":print "bl"
+SAME   t8namerename64 open "no3.txt" for output as #1:name "no3.txt" as "no4.txt"
+SAME   t8copyfiletofile64 open "co.txt" for output as #1:copy "co.txt" to "cp.txt"
+SAME   t8inputstringread55 open "sa.txt" for output as #1:close:open "sa.txt" for input as #1:input #1,a$
+SAME   t8inputdolchannel55 open "sb.txt" for output as #1:close:open "sb.txt" for input as #1:a$=input$(1,#1)
+SAME   t8killdeletefile64 open "ko.txt" for output as #1:kill "ko.txt"
+SAME   t8namerenameopen open "zo.txt" for output as #1:name "hi.txt" as "hi.txt"
+SAME   t8namenoasmiss name "nope.txt"
+SAME   t8copynotomiss copy "nope.txt"
+SAME   t8openoutput62 open "q:x.txt" for output as #1
+SAME   t8openoutput54 open "x2.txt" for output as #1:open "x3.txt" for output as #1
+SAME   t8openreuse open "x4.txt" for output as #1:close:open "x5.txt" for output as #1:print "[ok]"
+SAME   t8opensame54 open "x6.txt" for output as #2
+SAME   t8savetokenised62 save "q:x.bas"
+SAME   set       set password
+SAME   ipl       ipl
+SAME   cmd       cmd"x"
+
+==============================================================================
+LAYER 2 — SUPPORT (the load-bearing layer)
+==============================================================================
+SUPPORTED     t8openinput2 OPEN "A" FOR INPUT
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8openinput13 OPEN 5 FOR INPUT AS #1
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8openinput52 OPEN "A" FOR INPUT AS #16
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8openinput56 OPEN "A*.TXT" FOR INPUT AS #1
+            ref  [error:bad file] 'Bad file name in 10'
+SUPPORTED     t8openinput53 OPEN "NOSUCH.TXT" FOR INPUT AS #1
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8openoutput13 OPEN "X.TXT" FOR OUTPUT AS #"A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8openoutput56 OPEN "" FOR OUTPUT AS #1
+            ref  [error:bad file] 'Bad file name in 10'
+SUPPORTED     t8openappend2 OPEN "X.TXT" FOR APPEND AS 1,2
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8openappend53 OPEN "NOSUCH.TXT" FOR APPEND AS #1
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8openrandom5 OPEN "R.DAT" AS #1 LEN=0
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8openrandom13 OPEN "R.DAT" AS #1 LEN="A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8openrandom2 OPEN "R.DAT" AS #1 LEN
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8closeall13 CLOSE "A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8closeall24 CLOSE 1,
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8closechannel5 CLOSE #-1
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8closechannel13 CLOSE #"A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8closechannel52 CLOSE #16
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8killdeletefile13 KILL 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8killdeletefile24 KILL
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8killdeletefile53 KILL "NOSUCH.TXT"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8namerename13 NAME 5 AS "B"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8namerename53 NAME "NOSUCH.TXT" AS "B.TXT"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8filesbare2 FILES,
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8filesbare13 FILES 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8filespattern53 FILES "NOSUCH.*"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8fieldbindbuffer2 OPEN "R3.DAT" AS #1:FIELD #1,4
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8fieldbindbuffer13 OPEN "R2.DAT" AS #1:FIELD #1,4 AS A
+            ref  [error:type mismatch] 'Type mismatch in 20'
+SUPPORTED     t8fieldbindbuffer50 OPEN "R1.DAT" AS #1 LEN=8:FIELD #1,9 AS A$
+            ref  [error:overflow] 'FIELD overflow in 20'
+SUPPORTED     t8fieldbindbuffer52 FIELD #16,4 AS A$
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8fieldbindbuffer59 FIELD #1,4 AS A$
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8lsetleftjustify2 LSET A$
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8lsetleftjustify13 LSET A=1
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8rsetrightjustify2 RSET A$
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8rsetrightjustify13 RSET A=1
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8eofatend13 A=EOF("A")
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8eofatend52 A=EOF(16)
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8eofatend59 A=EOF(1)
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8eofatend61 OPEN "E1.TXT" FOR OUTPUT AS #1:A=EOF(1)
+            ref  [error:bad file] 'Bad file mode in 20'
+SUPPORTED     t8locposition13 A=LOC("A")
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8locposition52 A=LOC(16)
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8locposition59 A=LOC(1)
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8loflength13 A=LOF("A")
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8loflength52 A=LOF(16)
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8loflength59 A=LOF(1)
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8mergemergefile13 MERGE 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8mergemergefile24 MERGE
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8mergemergefile53 MERGE "NOSUCH.BAS"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8loadplain13 LOAD 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8loadplain24 LOAD
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8loadplain53 LOAD "NOSUCH.BAS"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8loadrun53 LOAD "NOSUCH.BAS",R
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8loadrun2 LOAD "X.BAS",Q
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8savetokenised13 SAVE 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8savetokenised24 SAVE
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8bloadplain13 BLOAD 5
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8bloadplain24 BLOAD
+            ref  [error:missing operand] 'Missing operand in 10'
+SUPPORTED     t8bloadplain53 BLOAD "NOSUCH.BIN"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8bloadrun53 BLOAD "NOSUCH.BIN",R
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8bloadvram53 BLOAD "NOSUCH.BIN",S
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8bsaverange2 BSAVE "X.BIN",&HC000
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8copyfiletofile13 COPY 5 TO "B"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8copyfiletofile53 COPY "NOSUCH.TXT" TO "B.TXT"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8dskireadsector2 A$=DSKI$(0)
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8dskireadsector13 A$=DSKI$("A",0)
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8dskireadsector62 A$=DSKI$(5,0)
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     t8dskowritesector2 DSKO$ 0
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8dskowritesector13 DSKO$ "A",0
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8dskowritesector62 DSKO$ 5,0
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     t8getfieldedrecord5 OPEN "R4.DAT" AS #1:GET #1,0
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8getfieldedrecord52 GET #16
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8getfieldedrecord59 GET #1,1
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8getfieldedrecord13 OPEN "R5.DAT" AS #1:GET #1,"A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8putfieldedrecord5 OPEN "R6.DAT" AS #1:PUT #1,0
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8putfieldedrecord52 PUT #16
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8putfieldedrecord59 PUT #1,1
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8putfieldedrecord13 OPEN "R7.DAT" AS #1:PUT #1,"A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8inputstringread52 INPUT #16,A$
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8inputstringread59 INPUT #1,A$
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8printchannelwrite52 PRINT #16,"A"
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8printchannelwrite59 PRINT #1,"A"
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8maxfilesset2 MAXFILES
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8maxfilesset5 MAXFILES=16
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8maxfilesset13 MAXFILES="A"
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8inputconsole13 A$=INPUT$("A")
+            ref  [error:type mismatch] 'Type mismatch in 10'
+SUPPORTED     t8inputconsole5 A$=INPUT$(0)
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     t8inputchannel52 A$=INPUT$(1,#16)
+            ref  [error:bad file] 'Bad file number in 10'
+SUPPORTED     t8inputchannel59 A$=INPUT$(1,#1)
+            ref  [error:file not open] 'File not OPEN in 10'
+SUPPORTED     t8callrefuse2 CALL FOO
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8filespattern62 FILES "Q:*.*"
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     t8killdeletefile62 KILL "Q:A.TXT"
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     t8namerename65 OPEN "N1.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "N2.TXT" FOR OUTPUT AS #1:CLOSE:NAME "N1.TXT" AS "N2.TXT"
+            ref  [value] 'File already exists in 40'
+SUPPORTED     t8savetokenised2 SAVE "SJ.BAS" 5
+            ref  [error:syntax error] 'Syntax error in 10'
+SUPPORTED     t8savecolon SAVE "SC.BAS":PRINT "SC"
+            ref  [value] 'SC'
+SUPPORTED     t8bsavecolon BSAVE "SB.BIN",&HC000,&HC010:PRINT "BS"
+            ref  [value] 'BS'
+SUPPORTED     t8bloadcolon BSAVE "SL.BIN",&HC000,&HC010:BLOAD "SL.BIN":PRINT "BL"
+            ref  [value] 'BL'
+SUPPORTED     t8namerename64 OPEN "NO3.TXT" FOR OUTPUT AS #1:NAME "NO3.TXT" AS "NO4.TXT"
+            ref  [value] 'File still open in 20'
+SUPPORTED     t8copyfiletofile64 OPEN "CO.TXT" FOR OUTPUT AS #1:COPY "CO.TXT" TO "CP.TXT"
+            ref  [value] 'File still open in 20'
+SUPPORTED     t8inputstringread55 OPEN "SA.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SA.TXT" FOR INPUT AS #1:INPUT #1,A$
+            ref  [error:input past end] 'Input past end in 40'
+SUPPORTED     t8inputdolchannel55 OPEN "SB.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "SB.TXT" FOR INPUT AS #1:A$=INPUT$(1,#1)
+            ref  [error:input past end] 'Input past end in 40'
+SUPPORTED     t8killdeletefile64 OPEN "KO.TXT" FOR OUTPUT AS #1:KILL "KO.TXT"
+            ref  [value] 'File still open in 20'
+SUPPORTED     t8namerenameopen OPEN "ZO.TXT" FOR OUTPUT AS #1:NAME "HI.TXT" AS "HI.TXT"
+            ref  [value] 'File already exists in 20'
+SUPPORTED     t8namenoasmiss NAME "NOPE.TXT"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8copynotomiss COPY "NOPE.TXT"
+            ref  [error:file not found] 'File not found in 10'
+SUPPORTED     t8openoutput62 OPEN "Q:X.TXT" FOR OUTPUT AS #1
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     t8openoutput54 OPEN "X2.TXT" FOR OUTPUT AS #1:OPEN "X3.TXT" FOR OUTPUT AS #1
+            ref  [error:file already open] 'File already open in 20'
+SUPPORTED     t8openreuse OPEN "X4.TXT" FOR OUTPUT AS #1:CLOSE:OPEN "X5.TXT" FOR OUTPUT AS #1:PRINT"[OK]"
+            ref  [value] '[OK]'
+SUPPORTED     t8opensame54 MAXFILES=2:ON ERROR GOTO 40:OPEN"X6.TXT"FOR OUTPUT AS#1:OPEN"X6.TXT"FOR OUTPUT AS#2:END:E=ERR:PRINT#1,"Q":CLOSE:PRINT"[S";E;"]":MAXFILES=1:END
+            ref  [value] '[S 54 ]'
+SUPPORTED     t8savetokenised62 SAVE "Q:X.BAS"
+            ref  [value] 'Bad drive name in 10'
+SUPPORTED     set       SET PASSWORD
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     ipl       IPL
+            ref  [error:illegal function call] 'Illegal function call in 10'
+SUPPORTED     cmd       CMD"X"
+            ref  [error:illegal function call] 'Illegal function call in 10'
+
+==============================================================================
+COMBINED — tokenised? x observable consequence
+==============================================================================
+word       crunch  support     consequence
+------------------------------------------------------------------------------
+t8openinput2 present SUPPORTED   match
+t8openinput13 present SUPPORTED   match
+t8openinput52 present SUPPORTED   match
+t8openinput56 present SUPPORTED   match
+t8openinput53 present SUPPORTED   match
+t8openoutput13 present SUPPORTED   match
+t8openoutput56 present SUPPORTED   match
+t8openappend2 present SUPPORTED   match
+t8openappend53 present SUPPORTED   match
+t8openrandom5 present SUPPORTED   match
+t8openrandom13 present SUPPORTED   match
+t8openrandom2 present SUPPORTED   match
+t8closeall13 present SUPPORTED   match
+t8closeall24 present SUPPORTED   match
+t8closechannel5 present SUPPORTED   match
+t8closechannel13 present SUPPORTED   match
+t8closechannel52 present SUPPORTED   match
+t8killdeletefile13 present SUPPORTED   match
+t8killdeletefile24 present SUPPORTED   match
+t8killdeletefile53 present SUPPORTED   match
+t8namerename13 present SUPPORTED   match
+t8namerename53 present SUPPORTED   match
+t8filesbare2 present SUPPORTED   match
+t8filesbare13 present SUPPORTED   match
+t8filespattern53 present SUPPORTED   match
+t8fieldbindbuffer2 present SUPPORTED   match
+t8fieldbindbuffer13 present SUPPORTED   match
+t8fieldbindbuffer50 present SUPPORTED   match
+t8fieldbindbuffer52 present SUPPORTED   match
+t8fieldbindbuffer59 present SUPPORTED   match
+t8lsetleftjustify2 present SUPPORTED   match
+t8lsetleftjustify13 present SUPPORTED   match
+t8rsetrightjustify2 present SUPPORTED   match
+t8rsetrightjustify13 present SUPPORTED   match
+t8eofatend13 present SUPPORTED   match
+t8eofatend52 present SUPPORTED   match
+t8eofatend59 present SUPPORTED   match
+t8eofatend61 present SUPPORTED   match
+t8locposition13 present SUPPORTED   match
+t8locposition52 present SUPPORTED   match
+t8locposition59 present SUPPORTED   match
+t8loflength13 present SUPPORTED   match
+t8loflength52 present SUPPORTED   match
+t8loflength59 present SUPPORTED   match
+t8mergemergefile13 present SUPPORTED   match
+t8mergemergefile24 present SUPPORTED   match
+t8mergemergefile53 present SUPPORTED   match
+t8loadplain13 present SUPPORTED   match
+t8loadplain24 present SUPPORTED   match
+t8loadplain53 present SUPPORTED   match
+t8loadrun53 present SUPPORTED   match
+t8loadrun2 present SUPPORTED   match
+t8savetokenised13 present SUPPORTED   match
+t8savetokenised24 present SUPPORTED   match
+t8bloadplain13 present SUPPORTED   match
+t8bloadplain24 present SUPPORTED   match
+t8bloadplain53 present SUPPORTED   match
+t8bloadrun53 present SUPPORTED   match
+t8bloadvram53 present SUPPORTED   match
+t8bsaverange2 present SUPPORTED   match
+t8copyfiletofile13 present SUPPORTED   match
+t8copyfiletofile53 present SUPPORTED   match
+t8dskireadsector2 present SUPPORTED   match
+t8dskireadsector13 present SUPPORTED   match
+t8dskireadsector62 present SUPPORTED   match
+t8dskowritesector2 present SUPPORTED   match
+t8dskowritesector13 present SUPPORTED   match
+t8dskowritesector62 present SUPPORTED   match
+t8getfieldedrecord5 present SUPPORTED   match
+t8getfieldedrecord52 present SUPPORTED   match
+t8getfieldedrecord59 present SUPPORTED   match
+t8getfieldedrecord13 present SUPPORTED   match
+t8putfieldedrecord5 present SUPPORTED   match
+t8putfieldedrecord52 present SUPPORTED   match
+t8putfieldedrecord59 present SUPPORTED   match
+t8putfieldedrecord13 present SUPPORTED   match
+t8inputstringread52 present SUPPORTED   match
+t8inputstringread59 present SUPPORTED   match
+t8printchannelwrite52 present SUPPORTED   match
+t8printchannelwrite59 present SUPPORTED   match
+t8maxfilesset2 present SUPPORTED   match
+t8maxfilesset5 present SUPPORTED   match
+t8maxfilesset13 present SUPPORTED   match
+t8inputconsole13 present SUPPORTED   match
+t8inputconsole5 present SUPPORTED   match
+t8inputchannel52 present SUPPORTED   match
+t8inputchannel59 present SUPPORTED   match
+t8callrefuse2 present SUPPORTED   match
+t8filespattern62 present SUPPORTED   match
+t8killdeletefile62 present SUPPORTED   match
+t8namerename65 present SUPPORTED   match
+t8savetokenised2 present SUPPORTED   match
+t8savecolon present SUPPORTED   match
+t8bsavecolon present SUPPORTED   match
+t8bloadcolon present SUPPORTED   match
+t8namerename64 present SUPPORTED   match
+t8copyfiletofile64 present SUPPORTED   match
+t8inputstringread55 present SUPPORTED   match
+t8inputdolchannel55 present SUPPORTED   match
+t8killdeletefile64 present SUPPORTED   match
+t8namerenameopen present SUPPORTED   match
+t8namenoasmiss present SUPPORTED   match
+t8copynotomiss present SUPPORTED   match
+t8openoutput62 present SUPPORTED   match
+t8openoutput54 present SUPPORTED   match
+t8openreuse present SUPPORTED   match
+t8opensame54 present SUPPORTED   match
+t8savetokenised62 present SUPPORTED   match
+set        present SUPPORTED   match
+ipl        present SUPPORTED   match
+cmd        present SUPPORTED   match
+
+==============================================================================
+SUMMARY  SUPPORTED=111
+         executed 111 / 111 words; 0 crunch-only
+==============================================================================
+ROWS: 111 printed, 111 scored — 0 crunch-only word(s) carry no support reading and are printed but not scored
+pin: NOT written -- an --only run measures a subset, and the pin is the whole sweep
+
+=== CRUNCH PIN — words the reference tokenises and zerobas does not ===
+refcache: 2 hit, 2 miss, 2 stored

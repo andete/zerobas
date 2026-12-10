@@ -532,7 +532,10 @@ BPB_FATSZ16     equ     22      ; sectors per FAT copy (word LE)
 ; Window extent: the National decode is PARTIAL -- these 8
 ; registers are MIRRORED x8 across the whole $7F80-$7FBF range, so EVERY address in
 ; $7F80-$7FBF aliases a register, not just $7FB8-$7FBF. No ROM code/data may live in
-; $7F80-$7FBF (enforced by the FDC-window guard in runtime.asm's tail).
+; $7F80-$7FBF: runtime.asm's tail refuses to assemble code that reaches FDC_WIN_LO, and
+; tools/check_disk_walls.py refuses an image with a non-zero byte in the window.
+FDC_WIN_LO      equ     $7F80   ; the window's first byte: code below it must end here
+FDC_WIN_HI      equ     $7FC0   ; the first byte above it
 FDC_STATUS      equ     $7FB8   ; read = status, write = command
 FDC_TRACK       equ     $7FB9   ; track register: read by fdc_seek to skip a seek to the track it is on
 FDC_SECTOR      equ     $7FBA   ; sector register
