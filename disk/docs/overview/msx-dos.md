@@ -63,8 +63,8 @@ ran). After a data-disk boot it is Illegal function call. Anything after the nam
 
 ## Evidence
 
-- The boot, the BDOS and the way back: the `bdos-acceptance` and `dosboot` gates; [$F346](../../../scratchpad/f346_run.out);
-  [HIMEM when MSX-DOS starts](../../../scratchpad/AE_c_dosstart.out).
+- The boot, the BDOS and the way back: the `bdos-acceptance` and `dosboot` gates; [$F346](https://github.com/andete/zerobas/blob/e9a472a91345/scratchpad/f346_run.out);
+  [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out).
 
 ## Not yet measured
 

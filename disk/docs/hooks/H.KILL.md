@@ -31,7 +31,7 @@ The name may contain `?` and `*`; every match is deleted. The disk ends byte for
 
 ## Evidence
 
-[the KILL page, with its measurements](../../../docs/keywords/KILL.md) · [a write-protected disk](../../../scratchpad/AE_openfailclose.out)
+[the KILL page, with its measurements](https://github.com/andete/zerobas/blob/95f62ef9a4e8/docs/keywords/KILL.md) · [a write-protected disk](https://github.com/andete/zerobas/blob/db54050efffc/scratchpad/AE_openfailclose.out)
 
 ## Not yet measured
 

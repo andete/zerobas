@@ -82,10 +82,10 @@ HIMEM $DE77, is claimed only now.
 
 ## Evidence
 
-- [BASIC's layout at INIT, both machines](../../../scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](../../../scratchpad/AE_hrunc_when.out)
-- [The two-step claim](../../../scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](../../../scratchpad/AE_c_dosstart.out) · [FRE after BASIC](../../../scratchpad/AE_c_fre.out)
-- [File 0's mode byte and the 10 s cassette pause](../../../scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](../../../scratchpad/stkedrv_after.out)
-- [The start-up screen on five MSX1 machines](../../../scratchpad/AE_dosref_msx1.out) · [the hand-back](../../../scratchpad/AE_banner_handback_ref.out)
+- [BASIC's layout at INIT, both machines](https://github.com/andete/zerobas/blob/5281be5fc615/scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](https://github.com/andete/zerobas/blob/df172c9b2a63/scratchpad/AE_hrunc_when.out)
+- [The two-step claim](https://github.com/andete/zerobas/blob/e581593062f2/scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_dosstart.out) · [FRE after BASIC](https://github.com/andete/zerobas/blob/0f5e72f1ff87/scratchpad/AE_c_fre.out)
+- [File 0's mode byte and the 10 s cassette pause](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](https://github.com/andete/zerobas/blob/7f5dbf5b91ed/scratchpad/stkedrv_after.out)
+- [The start-up screen on five MSX1 machines](https://github.com/andete/zerobas/blob/fdfdcc4c85cf/scratchpad/AE_dosref_msx1.out) · [the hand-back](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out)
 
 ## Not yet measured
 

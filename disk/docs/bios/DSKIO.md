@@ -68,11 +68,11 @@ Under MSX-DOS these reach the program's disk-error handler (DISKVE).
 
 Measured on the NMS 1200 and the CF-3300, against each machine's own PHYDIO. Errors on a faulty disk were
 measured with DMK disk images, which can carry a bad CRC, a missing sector or a wrong cylinder
-([the run](../../../scratchpad/AE_dmkerr.out)).
+([the run](https://github.com/andete/zerobas/blob/3d259b85c042/scratchpad/AE_dmkerr.out)).
 
 Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
-- Direct calls against PHYDIO: [NMS 1200](../../../scratchpad/XDSKIO1_run1.out) · [CF-3300](../../../scratchpad/XDSKIO1_run2.out) · [probe](../../../probes/bios/spec/xdskio1.asm)
-- Multi-sector and failing transfers: [NMS 1200](../../../scratchpad/XDSKIO2_run1.out) · [CF-3300](../../../scratchpad/XDSKIO2_run2.out) · [probe](../../../probes/bios/spec/xdskio2.asm)
+- Direct calls against PHYDIO: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XDSKIO1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/58f9bf139587/scratchpad/XDSKIO1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdskio1.asm)
+- Multi-sector and failing transfers: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XDSKIO2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/474edce9e86d/scratchpad/XDSKIO2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xdskio2.asm)
 
 ## Not yet measured
 

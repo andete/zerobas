@@ -46,11 +46,11 @@ Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
 13 bytes), the reference's line first; the record layout is in the probe's header comment.
-- An empty file: 0: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
-- A 6-record file over $FF bytes; a missing file: [NMS 1200](../../../scratchpad/XBFILE3_run1.out) · [CF-3300](../../../scratchpad/XBFILE3_run2.out) · [probe](../../../probes/bios/spec/xbfile3.asm)
+- An empty file: 0: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile1.asm)
+- A 6-record file over $FF bytes; a missing file: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile3.asm)
 
-The rounding, +14 and the directory: [NMS 1200](../../../scratchpad/XBBLK1_run1.out) ·
-[CF-3300](../../../scratchpad/XBBLK1_run2.out) · [probe](../../../probes/bios/spec/xbblk1.asm).
+The rounding, +14 and the directory: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run1.out) ·
+[CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk1.asm).
 
 ## Differences from the reference
 

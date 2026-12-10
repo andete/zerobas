@@ -26,7 +26,7 @@ DSKFMT's.
 
 ## Evidence
 
-[FORMAT's menu on three machines](../../../scratchpad/AE_step2_format.out).
+[FORMAT's menu on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_format.out).
 
 ## Not yet measured
 

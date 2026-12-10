@@ -33,7 +33,7 @@ None measured.
 
 ## Evidence
 
-[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [BINS](../../../scratchpad/AE_bins_ref.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [BINS](https://github.com/andete/zerobas/blob/59d780f1c62c/scratchpad/AE_bins_ref.out)
 
 ## Not yet measured
 

@@ -40,7 +40,7 @@ block first, as the references do.
 
 ## Evidence
 
-[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [append](../../../scratchpad/AE_append_ref.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out)
 
 ## Not yet measured
 

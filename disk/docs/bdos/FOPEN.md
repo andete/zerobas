@@ -78,9 +78,9 @@ Ours opens any extent: it does not refuse an extent the file does not reach. Tra
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; every rule holds on both.
-- [Open, close, make: round 1](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out)
-- [Extents and the carry: round 3](../../../scratchpad/XBFILE3_run1.out) · [CF-3300](../../../scratchpad/XBFILE3_run2.out)
-- [A 16384-byte file at extents 0 and 1: round 4](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out)
+- [Open, close, make: round 1](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run2.out)
+- [Extents and the carry: round 3](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE3_run2.out)
+- [A 16384-byte file at extents 0 and 1: round 4](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run2.out)
 
 ## Not yet measured
 

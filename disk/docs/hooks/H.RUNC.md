@@ -32,7 +32,7 @@ None.
 
 ## Evidence
 
-Measured on the VG-8020, the CF-2000 and the NMS 8250: [the banner](../../../scratchpad/AE_banner_target2_ref.out), [the hand-back state](../../../scratchpad/AE_banner_handback_ref.out).
+Measured on the VG-8020, the CF-2000 and the NMS 8250: [the banner](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_target2_ref.out), [the hand-back state](https://github.com/andete/zerobas/blob/52b007d2e17e/scratchpad/AE_banner_handback_ref.out).
 
 ## Not yet measured
 

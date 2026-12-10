@@ -58,12 +58,12 @@ Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
 13 bytes), the reference's line first; the record layout is in the probe's header comment.
-- Make, close, open: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
-- Make over a pre-filled FCB, make again: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
-- The first free entry: [NMS 1200](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out) · [probe](../../../probes/bios/spec/xbfile4.asm)
+- Make, close, open: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile1.asm)
+- Make over a pre-filled FCB, make again: [NMS 1200](https://github.com/andete/zerobas/blob/c8a043d86983/scratchpad/XBFILE2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/c8a043d86983/scratchpad/XBFILE2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile2.asm)
+- The first free entry: [NMS 1200](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/f73a2d35808f/scratchpad/XBFILE4_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbfile4.asm)
 
 Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte for byte:
-- BDOSX5, a full directory ([the disk images after it](../../../scratchpad/AE_g8_x5_img.out): no sector changed on either).
+- BDOSX5, a full directory ([the disk images after it](https://github.com/andete/zerobas/blob/be1e2b6cf785/scratchpad/AE_g8_x5_img.out): no sector changed on either).
 - BDOSXE and BDOSXE-R, a write-protected disk with the handler answering Ignore, or Retry first.
 
 ## Not yet measured

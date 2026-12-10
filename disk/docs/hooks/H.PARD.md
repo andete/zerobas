@@ -40,7 +40,7 @@ name parse returns into the disk ROM, which then reads the statement's arguments
 
 ## Evidence
 
-[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [the stack word for BSAVE and BLOAD](../../../scratchpad/AE_pardslot_ref.out) · [the drive errors](../../../scratchpad/AE_namescout.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [the stack word for BSAVE and BLOAD](https://github.com/andete/zerobas/blob/e2cc6c17eda4/scratchpad/AE_pardslot_ref.out) · [the drive errors](https://github.com/andete/zerobas/blob/0ac6b8b09d52/scratchpad/AE_namescout.out)
 
 ## Not yet measured
 

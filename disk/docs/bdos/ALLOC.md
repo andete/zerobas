@@ -41,8 +41,8 @@ None measured.
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
-- The empty disk: [NMS 1200](../../../scratchpad/XBSYS1_run1.out) · [CF-3300](../../../scratchpad/XBSYS1_run2.out) · [probe](../../../probes/bios/spec/xbsys1.asm)
-- IX at the DPB, IY at the FAT: [NMS 1200](../../../scratchpad/XBSYS2_run1.out) · [CF-3300](../../../scratchpad/XBSYS2_run2.out) · [probe](../../../probes/bios/spec/xbsys2.asm)
+- The empty disk: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
+- IX at the DPB, IY at the FAT: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys2.asm)
 - Gated under MSX-DOS: `make bdos-acceptance` (BDOSX9, DOSL-D4).
 
 ## Not yet measured

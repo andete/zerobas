@@ -33,7 +33,7 @@ A sector far past the end of the disk: the CF-3300 raises no error, ours raises 
 
 ## Evidence
 
-[the DSKI$ page, with its measurements](../../../docs/keywords/DSKI$.md) · [the arguments on three machines](../../../scratchpad/AE_step2_basic.out)
+[the DSKI$ page, with its measurements](https://github.com/andete/zerobas/blob/2706c280c77e/docs/keywords/DSKI$.md) · [the arguments on three machines](https://github.com/andete/zerobas/blob/18f67abce59c/scratchpad/AE_step2_basic.out)
 
 ## Not yet measured
 

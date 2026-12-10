@@ -79,7 +79,7 @@ switches page 1 to RAM for the copy.
 
 - The register map: openMSX's `NationalFDC.cc` and the WD2793 data sheet, as listed in
   [PROVENANCE.md](../../PROVENANCE.md).
-- [The lost-data trace that led to the interrupt guard](../../../scratchpad/fdcgap_trace4.out).
+- [The lost-data trace that led to the interrupt guard](https://github.com/andete/zerobas/blob/01503928f7c4/scratchpad/fdcgap_trace4.out).
 - The DSKIO codes, measured: [DSKIO](../bios/DSKIO.md).
 
 ## Not yet measured

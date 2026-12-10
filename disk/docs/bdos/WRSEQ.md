@@ -65,11 +65,11 @@ does not refuse extent 255. Tracked as D-FCBEXTENT.
 
 Measured on the NMS 1200 and the CF-3300; every rule above holds on both. Gated rows of `make bdos-acceptance`,
 against the CF-3300: BDOSX8 (twelve writes across a cluster boundary), BDOSX4 (a full disk), BDOSXW (write
-protect: [which call makes which write](../../../scratchpad/AE_wps4v_steps.out)), DOSL-D3 (a COPY).
+protect: [which call makes which write](https://github.com/andete/zerobas/blob/90858b699f51/scratchpad/AE_wps4v_steps.out)), DOSL-D3 (a COPY).
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
-- Write, read back: [NMS 1200](../../../scratchpad/XBREC1_run1.out) · [CF-3300](../../../scratchpad/XBREC1_run2.out) · [probe](../../../probes/bios/spec/xbrec1.asm)
-- Bytes in order: [NMS 1200](../../../scratchpad/XBREC2_run1.out) · [CF-3300](../../../scratchpad/XBREC2_run2.out) · [probe](../../../probes/bios/spec/xbrec2.asm)
+- Write, read back: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbrec1.asm)
+- Bytes in order: [NMS 1200](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/ec466d25aa07/scratchpad/XBREC2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbrec2.asm)
 
 ## Not yet measured
 

@@ -36,7 +36,7 @@ $25, $29 and, above $30, for $31, $40, $5F, $6F, $7F and $FF.
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
-- The system functions after start-up: [NMS 1200](../../../scratchpad/XBSYS1_run1.out) · [CF-3300](../../../scratchpad/XBSYS1_run2.out) · [probe](../../../probes/bios/spec/xbsys1.asm)
+- The system functions after start-up: [NMS 1200](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95d8d6584dc8/scratchpad/XBSYS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbsys1.asm)
 - The numbers without a function: gated by `make bdosf37d-acceptance` ($31, $40, $5F, $6F, $7F, $FF).
 
 ## Not yet measured

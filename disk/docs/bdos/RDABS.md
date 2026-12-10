@@ -40,8 +40,8 @@ A disk error goes to the disk-error handler (DISKVE) first; see [WRABS](WRABS.md
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
-- Sector 0, and sectors read back: [NMS 1200](../../../scratchpad/XBABS1_run1.out) · [CF-3300](../../../scratchpad/XBABS1_run2.out) · [probe](../../../probes/bios/spec/xbabs1.asm)
-- Read back what WRABS wrote: [NMS 1200](../../../scratchpad/XBABS2_run1.out) · [CF-3300](../../../scratchpad/XBABS2_run2.out) · [probe](../../../probes/bios/spec/xbabs2.asm)
+- Sector 0, and sectors read back: [NMS 1200](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/0bdee5525aa9/scratchpad/XBABS1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbabs1.asm)
+- Read back what WRABS wrote: [NMS 1200](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/95fa33d6cec5/scratchpad/XBABS2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbabs2.asm)
 - Gated: `make bdos-acceptance` (BDOSXE: past the last cylinder, with the handler).
 
 ## Not yet measured

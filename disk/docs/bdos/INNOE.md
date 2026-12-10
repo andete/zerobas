@@ -42,8 +42,8 @@ order. Tracked as D-F37DCONHOLD.
 Measured on the NMS 1200 and the CF-3300.
 
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
-- A waiting key: [NMS 1200](../../../scratchpad/XBCON1_run1.out) · [CF-3300](../../../scratchpad/XBCON1_run2.out) · [probe](../../../probes/bios/spec/xbcon1.asm)
-- Held and waiting keys: [NMS 1200](../../../scratchpad/XBCON3_run1.out) · [CF-3300](../../../scratchpad/XBCON3_run2.out) · [probe](../../../probes/bios/spec/xbcon3.asm)
+- A waiting key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
+- Held and waiting keys: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 

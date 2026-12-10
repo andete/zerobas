@@ -4713,6 +4713,11 @@ kw-spec-index-check:
 tool-index:
 	python3 tools/tool_index.py --write
 
+# The disk ROM's shipped documentation (disk/docs/) links by relative path only inside disk/; everything else is
+# a commit permalink, refused when its file has changed since the commit. <1 s, read-only.
+disk-docs-links-check:
+	python3 tools/disk_docs_links.py --check
+
 tool-index-check:
 	python3 tools/tool_index.py --selftest
 	python3 tools/tool_index.py --check
@@ -4939,7 +4944,7 @@ clean:
         deffn-acceptance deffn-selftest probe-sides-selftest deffn-strict switch-build-check \
         msgexact-gate msgexact-relock preflight-check latch-check injector-check \
         omsx-diag-teeth temp-root-check tracked-inputs-check shared-body-check probe-reach-check citation-check line-citation-check inputs-unchanged-check todo-marker-check todo-items-check deferral-pin-check error-alphabet-check filed-pin-check disk-mount-check \
-        tool-index tool-index-check asm-warn-check \
+        tool-index tool-index-check disk-docs-links-check asm-warn-check \
         chokepoint-check banner-acceptance wall-literal-check hook-equate-check asm-strict-check \
         patch-freshness-check tiers-md tiers-md-check gates clean
 

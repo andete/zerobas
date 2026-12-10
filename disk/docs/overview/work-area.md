@@ -57,7 +57,7 @@ Only the addresses and the values of the vector cells were measured on the CF-33
 
 ## Evidence
 
-- [The CTRL-held layout](../../../scratchpad/AE_s4_ctrllayout.out) · [$F346 after the boot](../../../scratchpad/f346_run.out)
+- [The CTRL-held layout](https://github.com/andete/zerobas/blob/8b9849372dcf/scratchpad/AE_s4_ctrllayout.out) · [$F346 after the boot](https://github.com/andete/zerobas/blob/e9a472a91345/scratchpad/f346_run.out)
 
 ## Not yet measured
 

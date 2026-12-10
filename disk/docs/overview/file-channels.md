@@ -66,8 +66,8 @@ The drop is made under the inter-slot call's own frame, so the handler still lea
 
 ## Evidence
 
-- [Every operation's hooks, on the NMS 1200](../../../scratchpad/AE_chanall_ref.out), [an ASCII LOAD](../../../scratchpad/AE_chanload1.out).
-- [The returns: the stack dropped, by slot index](../../../scratchpad/AE_chanret_ref.out), [LOAD's exits](../../../scratchpad/AE_chanload_exits.out).
+- [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
+- [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).
 
 ## Not yet measured
 

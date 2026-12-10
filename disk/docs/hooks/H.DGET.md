@@ -34,7 +34,7 @@ None measured.
 
 ## Evidence
 
-[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [GET against PUT in C](../../../scratchpad/AE_dget_verb.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [GET against PUT in C](https://github.com/andete/zerobas/blob/fbb08b669621/scratchpad/AE_dget_verb.out)
 
 ## Not yet measured
 

@@ -36,9 +36,9 @@ None.
 
 Measured on the CF-3300 under MSX-DOS; ours matches every case. Gated: `make bdos-acceptance` (BDOSXM, mode 2).
 
-- [The output matrix](../../../scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
-- [The column table](../../../scratchpad/XL_table.out): the column count and cursor after each kind of output.
-- [Ctrl-C, Ctrl-S, a letter and CTRL+STOP during one long string](../../../scratchpad/AE_strout_ctl.out): on both machines the
+- [The output matrix](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
+- [The column table](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XL_table.out): the column count and cursor after each kind of output.
+- [Ctrl-C, Ctrl-S, a letter and CTRL+STOP during one long string](https://github.com/andete/zerobas/blob/1dc94ecf1a8a/scratchpad/AE_strout_ctl.out): on both machines the
   `^C` lands mid-line.
 
 ## Not yet measured

@@ -56,8 +56,8 @@ on the stack to $6E41.
 
 ## Evidence
 
-- [The return to $6E41 on the NMS 1200](../../../scratchpad/AE_bakuexit_ref.out)
-- [Which MS-BASIC entries the NMS 1200 calls during INPUT #](../../../scratchpad/AE_nmscalbas_ref.out)
+- [The return to $6E41 on the NMS 1200](https://github.com/andete/zerobas/blob/04052f35fcdf/scratchpad/AE_bakuexit_ref.out)
+- [Which MS-BASIC entries the NMS 1200 calls during INPUT #](https://github.com/andete/zerobas/blob/2ace9dc21cf2/scratchpad/AE_nmscalbas_ref.out)
 
 ## Not yet measured
 

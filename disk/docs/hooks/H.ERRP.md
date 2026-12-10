@@ -41,7 +41,7 @@ None.
 
 ## Evidence
 
-[The texts on the VG-8020](../../../scratchpad/AE_errtexts_vg.out) · [the exit registers](../../../scratchpad/AE_fberr2_variants.out), [the hang with E = 0](../../../scratchpad/AE_fberr2_bisect.out)
+[The texts on the VG-8020](https://github.com/andete/zerobas/blob/cf7944b0b44b/scratchpad/AE_errtexts_vg.out) · [the exit registers](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_variants.out), [the hang with E = 0](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_bisect.out)
 
 ## Not yet measured
 

@@ -31,7 +31,7 @@ The copy gets the same bytes and the source's date. A wildcard source copies eve
 
 ## Evidence
 
-[the COPY page, with its measurements](../../../docs/keywords/COPY.md)
+[the COPY page, with its measurements](https://github.com/andete/zerobas/blob/95f62ef9a4e8/docs/keywords/COPY.md)
 
 ## Not yet measured
 

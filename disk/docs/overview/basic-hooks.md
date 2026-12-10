@@ -102,10 +102,10 @@ zerobas's BASIC.
 
 ## Evidence
 
-- [The hooks the NMS 1200 claims](../../../scratchpad/AE_hookclaim.out).
-- [The three exits](../../../scratchpad/AE_fbfin_all.out), [a function's frame](../../../scratchpad/AE_fbdskf_all.out), [the error exit](../../../scratchpad/AE_fbkill_err.out), [a FOR loop around a statement](../../../scratchpad/AE_fbfin_loop.out).
-- [A string result: the NMS 1200's calls](../../../scratchpad/AE_nmscalbas_ref.out), [FRETOP](../../../scratchpad/AE_fbmki_fretop.out), [FRESTR](../../../scratchpad/AE_fbcvi_frestr.out).
-- [H.ERRP](../../../scratchpad/AE_fberr2_variants.out).
-- [NEWSTT](../../../scratchpad/AE_newstt_both.out), [FRMEVL](../../../scratchpad/AE_frmevl_both.out), [FRESTR](../../../scratchpad/AE_frestr_both.out), [CHRGTR](../../../scratchpad/AE_chrgtr_both.out).
+- [The hooks the NMS 1200 claims](https://github.com/andete/zerobas/blob/f3f53e649719/scratchpad/AE_hookclaim.out).
+- [The three exits](https://github.com/andete/zerobas/blob/cdd4b610ccdb/scratchpad/AE_fbfin_all.out), [a function's frame](https://github.com/andete/zerobas/blob/cdd4b610ccdb/scratchpad/AE_fbdskf_all.out), [the error exit](https://github.com/andete/zerobas/blob/cdd4b610ccdb/scratchpad/AE_fbkill_err.out), [a FOR loop around a statement](https://github.com/andete/zerobas/blob/cdd4b610ccdb/scratchpad/AE_fbfin_loop.out).
+- [A string result: the NMS 1200's calls](https://github.com/andete/zerobas/blob/2ace9dc21cf2/scratchpad/AE_nmscalbas_ref.out), [FRETOP](https://github.com/andete/zerobas/blob/f503827b4026/scratchpad/AE_fbmki_fretop.out), [FRESTR](https://github.com/andete/zerobas/blob/cdd4b610ccdb/scratchpad/AE_fbcvi_frestr.out).
+- [H.ERRP](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_variants.out).
+- [NEWSTT](https://github.com/andete/zerobas/blob/4965909948d0/scratchpad/AE_newstt_both.out), [FRMEVL](https://github.com/andete/zerobas/blob/02568ee82635/scratchpad/AE_frmevl_both.out), [FRESTR](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/AE_frestr_both.out), [CHRGTR](https://github.com/andete/zerobas/blob/2e97dbe5da7d/scratchpad/AE_chrgtr_both.out).
 
 **See also:** [File channels](file-channels.md) · the hook pages in [hooks/](../hooks/)

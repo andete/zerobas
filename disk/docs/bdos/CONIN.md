@@ -58,8 +58,8 @@ Measured on the NMS 1200 and the CF-3300. Gated under MSX-DOS: `make bdos-accept
 the screen read back; DOSL-D1, keys typed while the program waits).
 
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
-- Echo and the hold: [NMS 1200](../../../scratchpad/XBCON1_run1.out) · [CF-3300](../../../scratchpad/XBCON1_run2.out) · [probe](../../../probes/bios/spec/xbcon1.asm)
-- Control keys: [NMS 1200](../../../scratchpad/XBCON3_run1.out) · [CF-3300](../../../scratchpad/XBCON3_run2.out) · [probe](../../../probes/bios/spec/xbcon3.asm)
+- Echo and the hold: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
+- Control keys: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 

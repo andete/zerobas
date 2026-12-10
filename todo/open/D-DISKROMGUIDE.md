@@ -48,6 +48,10 @@
         - Only functional pages ship: the tier2-*/spec-* notebooks move to docs/archive/disk/. Shipped pages link
           by relative path only inside disk/; a check refuses any other relative link. Evidence links become
           commit permalinks (a tool pins them; the gate flags one whose file has changed since its commit).
+        ✅ 2026-12-10: the BDOS, BIOS, hook, fixed and overview pages are written; disk/docs holds only them, the
+          notebooks are in docs/archive/disk/; `make disk-docs-links-check` (tools/disk_docs_links.py, a static
+          gate unit) refuses a relative link leaving disk/ and a stale permalink (`--pin`, `--refresh`). Left:
+          the comment pointers.
         ➡️ Order: the BDOS pages (from docs/bdos/), the BIOS entries (from docs/disk/), the hooks (from
           disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
           tools alongside; then the comment pointers.

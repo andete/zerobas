@@ -33,7 +33,7 @@ A sector that does not read back is reported as that write's disk error.
 
 ## Evidence
 
-Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](../../../scratchpad/AE_verify4.out)).
+Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](https://github.com/andete/zerobas/blob/90a00b6aa5cc/scratchpad/AE_verify4.out)).
 
 ## Not yet measured
 

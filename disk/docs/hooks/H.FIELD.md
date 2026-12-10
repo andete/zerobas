@@ -31,7 +31,7 @@ Divides a random file's record buffer into string variables.
 
 ## Evidence
 
-[the FIELD page, with its measurements](../../../docs/keywords/FIELD.md)
+[the FIELD page, with its measurements](https://github.com/andete/zerobas/blob/8525679eaf65/docs/keywords/FIELD.md)
 
 ## Not yet measured
 

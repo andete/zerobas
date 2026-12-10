@@ -52,12 +52,12 @@ order. Tracked as D-F37DCONHOLD.
 Output measured on the CF-3300 for every byte; ours matches. Input measured on the NMS 1200 and the CF-3300.
 Gated: `make bdos-acceptance` (BDOSXM mode 1, BDOSXL).
 
-- [The output matrix](../../../scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
-- [The column table](../../../scratchpad/XL_table.out): the column count and cursor after each kind of output.
+- [The output matrix](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XM_table.out): every byte 0..255 through CONOUT, DIRIO and STROUT on both machines, one row per case: the column count, the cursor (CSRX, CSRY) and A after the call.
+- [The column table](https://github.com/andete/zerobas/blob/9152f845d31e/scratchpad/XL_table.out): the column count and cursor after each kind of output.
 Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
-- Input with a key: [NMS 1200](../../../scratchpad/XBCON1_run1.out) · [CF-3300](../../../scratchpad/XBCON1_run2.out) · [probe](../../../probes/bios/spec/xbcon1.asm)
-- Input with nothing held or waiting: [NMS 1200](../../../scratchpad/XBCON2_run1.out) · [CF-3300](../../../scratchpad/XBCON2_run2.out) · [probe](../../../probes/bios/spec/xbcon2.asm)
-- The held key served first: [NMS 1200](../../../scratchpad/XBCON3_run1.out) · [CF-3300](../../../scratchpad/XBCON3_run2.out) · [probe](../../../probes/bios/spec/xbcon3.asm)
+- Input with a key: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon1.asm)
+- Input with nothing held or waiting: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon2.asm)
+- The held key served first: [NMS 1200](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/cac1876a3bf7/scratchpad/XBCON3_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbcon3.asm)
 
 ## Not yet measured
 

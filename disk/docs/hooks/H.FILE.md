@@ -30,7 +30,7 @@ order, several names per line as the screen width allows. LFILES sends the same 
 
 ## Evidence
 
-[the FILES page, with its measurements](../../../docs/keywords/FILES.md) · [the LFILES page, with its measurements](../../../docs/keywords/LFILES.md)
+[the FILES page, with its measurements](https://github.com/andete/zerobas/blob/cf7944b0b44b/docs/keywords/FILES.md) · [the LFILES page, with its measurements](https://github.com/andete/zerobas/blob/cf7944b0b44b/docs/keywords/LFILES.md)
 
 ## Not yet measured
 

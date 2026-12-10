@@ -47,8 +47,8 @@ Measured on the NMS 1200 and the CF-3300; holds on both, and on ours. Gated unde
 size 64) in `make bdos-acceptance`.
 
 Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
-- Reads and the end: [NMS 1200](../../../scratchpad/XBBLK1_run1.out) · [CF-3300](../../../scratchpad/XBBLK1_run2.out) · [probe](../../../probes/bios/spec/xbblk1.asm)
-- The record size straight after FOPEN: [NMS 1200](../../../scratchpad/XBBLK3_run1.out) · [CF-3300](../../../scratchpad/XBBLK3_run2.out) · [probe](../../../probes/bios/spec/xbblk3.asm)
+- Reads and the end: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk1.asm)
+- The record size straight after FOPEN: [NMS 1200](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK3_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/02edbcd072ee/scratchpad/XBBLK3_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xbblk3.asm)
 
 ## Not yet measured
 

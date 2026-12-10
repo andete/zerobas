@@ -30,7 +30,7 @@ The string is built through BASIC's own entries, as on [how a hook works](../ove
 
 ## Evidence
 
-[the MKI$ page, with its measurements](../../../docs/keywords/MKI$.md)
+[the MKI$ page, with its measurements](https://github.com/andete/zerobas/blob/a09d21b32711/docs/keywords/MKI$.md)
 
 ## Not yet measured
 

@@ -33,8 +33,8 @@ None.
 ## Evidence
 
 Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
-- With the motor off: [NMS 1200](../../../scratchpad/XCHOICE1_run1.out) · [CF-3300](../../../scratchpad/XCHOICE1_run2.out) · [probe](../../../probes/bios/spec/xchoice1.asm)
-- Right after a read: [NMS 1200](../../../scratchpad/XCHOICE2_run1.out) · [CF-3300](../../../scratchpad/XCHOICE2_run2.out) · [probe](../../../probes/bios/spec/xchoice2.asm)
+- With the motor off: [NMS 1200](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/2100fd867b9b/scratchpad/XCHOICE1_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xchoice1.asm)
+- Right after a read: [NMS 1200](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run1.out) · [CF-3300](https://github.com/andete/zerobas/blob/e220dc7906a7/scratchpad/XCHOICE2_run2.out) · [probe](https://github.com/andete/zerobas/blob/22819fd86d83/probes/bios/spec/xchoice2.asm)
 
 ## Not yet measured
 
