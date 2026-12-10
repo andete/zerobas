@@ -54,6 +54,8 @@ sequenceDiagram
 
 `wrseq_body`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
+**Kernel entry:** $477D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 Past the file's end, ours writes the record at the end of the file instead of at +32 within extent +12, and

@@ -35,6 +35,8 @@ A disk error goes to the disk-error handler (DISKVE) first; see [WRABS](WRABS.md
 
 `rdabs_body` in [disk/fat.asm](../../fat.asm).
 
+**Kernel entry:** $46BA, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.

@@ -30,6 +30,8 @@ None.
 
 `innoe_body` in [disk/kernel-console.asm](../../kernel-console.asm), shared with $08.
 
+**Kernel entry:** $5462, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls

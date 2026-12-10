@@ -56,6 +56,8 @@ The DTA is left alone when nothing matches.
 `sfirst_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm): it resets the search position and
 falls into `snext_body`.
 
+**Kernel entry:** $4FB8, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours.

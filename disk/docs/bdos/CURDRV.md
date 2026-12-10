@@ -28,6 +28,8 @@ None.
 
 `curdrv_body` in [disk/kernel.asm](../../kernel.asm).
 
+**Kernel entry:** $50C4, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.

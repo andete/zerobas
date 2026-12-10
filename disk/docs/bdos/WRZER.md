@@ -37,6 +37,8 @@ None measured: see *Not yet measured*.
 
 `wrz_ent`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
+**Kernel entry:** $47D1, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 - Ours leaves +14 as it was (D-FSIZERS).

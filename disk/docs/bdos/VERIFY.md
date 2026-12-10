@@ -29,6 +29,8 @@ A sector that does not read back is reported as that write's disk error.
 
 `verify_body` in [disk/kernel-date.asm](../../kernel-date.asm); the read-back in `dskio_verify`, [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
 
+**Kernel entry:** $55FF, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](../../../scratchpad/AE_verify4.out)).

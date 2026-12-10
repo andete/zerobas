@@ -56,7 +56,12 @@ flowchart TD
      [H.MKI](hooks/H.MKI.md) · [H.MKS](hooks/H.MKS.md) · [H.MKD](hooks/H.MKD.md) · [H.CVI](hooks/H.CVI.md) ·
      [H.CVS](hooks/H.CVS.md) · [H.CVD](hooks/H.CVD.md)
    - the system: [H.ERRP](hooks/H.ERRP.md) · [H.RUNC](hooks/H.RUNC.md) · [H.PHYD](hooks/H.PHYD.md) · [H.FORM](hooks/H.FORM.md)
-   - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
+   - [Fixed addresses](fixed/): the published entries [$4022 BASENT](fixed/4022.md) · [$4025 FORMAT](fixed/4025.md) ·
+     [$4030](fixed/4030.md); the kernel's [$50A9](fixed/50A9.md) · [$607B](fixed/607B.md); entries programs call:
+     [$5C11](fixed/5C11.md) · [$5E10](fixed/5E10.md); the boot cluster's bare returns:
+     [$402D](fixed/402D.md) · [$41FD](fixed/41FD.md) · [$4558](fixed/4558.md) · [$46C8](fixed/46C8.md) ·
+     [$4E4B](fixed/4E4B.md) · [$4EDE](fixed/4EDE.md) · [$5FE5](fixed/5FE5.md) · [$75A5](fixed/75A5.md) ·
+     [$77B8](fixed/77B8.md) · [$782B](fixed/782B.md)
 3. **[Every address on one page](index-by-address.md).**
 
 ## Every reference page has the same parts

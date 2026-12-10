@@ -45,6 +45,8 @@ None.
 [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm). They act under MSX-DOS only, not for BASIC's calls through
 $F37D.
 
+**Kernel entry:** $50E0, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300 (the buffer and echo) and on the CF-3300 (each editing key). Gated:

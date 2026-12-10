@@ -41,6 +41,8 @@ WRBLK does not use or change the extent (+12) or the current record (+32). It cl
 
 `wrblk_body`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
+**Kernel entry:** $47BE, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 - In the new cluster a write past the end goes into, the references build the sector from their sector buffer

@@ -34,6 +34,8 @@ file that was never written reads back whatever the disk held.
 
 `wrseq_rd`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
 
+**Kernel entry:** $4775, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours. Gated rows of

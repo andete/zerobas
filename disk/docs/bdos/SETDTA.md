@@ -29,6 +29,8 @@ None.
 
 `bdos_setdta_body` in [disk/kernel.asm](../../kernel.asm).
 
+**Kernel entry:** $5058, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 The references answer A = $08 and F = 0; ours answers other working values. Nothing known reads them. Tracked as D-F37DREGS.

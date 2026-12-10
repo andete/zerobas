@@ -58,6 +58,8 @@ None.
 `bb_conout` in [disk/fat.asm](../../fat.asm); the console checks in `co_ctl`, [disk/kernel.asm](../../kernel.asm).
 The checks run for MSX-DOS programs, not for BASIC's calls through $F37D.
 
+**Kernel entry:** $53A7 and $5454, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the CF-3300 under MSX-DOS; ours matches every case. Gated: `make bdos-acceptance` (BDOSXM, BDOSXL),

@@ -38,6 +38,8 @@ until [FCLOSE](FCLOSE.md) writes the entry.
 
 `fsize_body` in [disk/kernel-wrblk.asm](../../kernel-wrblk.asm).
 
+**Kernel entry:** $501E, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.

@@ -28,6 +28,8 @@ None.
 
 `auxin_body` in [disk/kernel-console.asm](../../kernel-console.asm), pinned at the CF-3300's $546E.
 
+**Kernel entry:** $546E, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the CF-3300 and on ours; gated: `make bdos-acceptance` (AUXINX).

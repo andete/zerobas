@@ -30,6 +30,8 @@ None measured.
 
 `seldsk_set` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm).
 
+**Kernel entry:** $50D5, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.

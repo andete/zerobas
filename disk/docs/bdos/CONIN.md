@@ -44,6 +44,8 @@ None.
 
 `conin_body` in [disk/kernel.asm](../../kernel.asm).
 
+**Kernel entry:** $5445, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls

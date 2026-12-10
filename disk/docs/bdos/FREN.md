@@ -36,6 +36,8 @@ file keeps its own character: `X?.TMP` → `Z?.TMP` renames X1.TMP to Z1.TMP and
 `fren_wild` in [disk/kernel-wrblk.asm](../../kernel-wrblk.asm). It goes through the directory once, by entry,
 so a renamed file that still matches the old name is not renamed twice.
 
+**Kernel entry:** $4392, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300 (single names) and on the CF-3300 (wildcards); every rule

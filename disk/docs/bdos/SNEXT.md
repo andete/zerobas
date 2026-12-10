@@ -36,6 +36,8 @@ The DTA is left alone.
 `snext_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). The search position is kept in the
 disk ROM's own RAM (`BDOS_SRCHIDX`), not in the FCB.
 
+**Kernel entry:** $5006, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.

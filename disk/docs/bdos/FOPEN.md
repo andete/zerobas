@@ -69,6 +69,8 @@ The carry tells a missing file apart from a refused extent.
 `bdos_open` in [disk/fat.asm](../../fat.asm), reached through `bdos_tab` in
 [disk/kernel-console.asm](../../kernel-console.asm).
 
+**Kernel entry:** $4462, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Differences from the reference
 
 Ours opens any extent: it does not refuse an extent the file does not reach. Tracked as D-FCBEXTENT.

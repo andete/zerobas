@@ -50,6 +50,8 @@ Measured on the CF-3300; ours matches both rows byte for byte.
 
 `bdos_create_body` in [disk/driver.asm](../../driver.asm), pinned at the CF-3300's $461D.
 
+**Kernel entry:** $461D, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours.

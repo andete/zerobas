@@ -75,5 +75,10 @@
         - [H.DSKO](../../disk/docs/hooks/H.DSKO.md): a write-protected disk.
         - [H.RUNC](../../disk/docs/hooks/H.RUNC.md): which calls after the cold start the handler must ignore.
         - [H.FORM](../../disk/docs/hooks/H.FORM.md): the keys the dialogue takes besides the choices.
+      **fixed/** (2026-12-10):
+        - [$4025](../../disk/docs/fixed/4025.md): what FORMAT returns to MSX-DOS; the dialogue's other keys.
+        - The ten boot-cluster stubs ([$402D](../../disk/docs/fixed/402D.md) and the rest) and
+          [$607B](../../disk/docs/fixed/607B.md): whether anything after the boot calls them. This is D-PINWORTH's
+          step 1; it answers both.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

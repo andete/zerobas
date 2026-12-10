@@ -37,6 +37,8 @@ be taken by the next [FMAKE](FMAKE.md).
 `fdel_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). It frees the clusters first, then finds
 the entry again and marks it: the cluster walk uses the same sector buffer the directory search does.
 
+**Kernel entry:** $436C, the page-1 address the MSX-DOS kernel calls for this function; it stays fixed ([index by address](../index-by-address.md)).
+
 ## Evidence
 
 Measured on the NMS 1200 and the CF-3300 (single names) and on the CF-3300 (wildcards); every rule
