@@ -12,13 +12,9 @@
 
 ; --- Disk entry-point handlers ---------------------------------------------
 
-; dskio — physical sector read/write (disk-ROM entry +$10; also the H.DSKIO
-; hook target). MSX2 TH disk ROM interface:
-;   in:  Cy = 0 read / 1 write; A = drive; B = sector count; C = media byte;
-;        DE = start logical sector; HL = transfer address
-;   out: Cy = 0 ok; Cy = 1 error with A = error code, B = sectors not done
-; Single-drive machine: the drive number is ignored (always drive A); the media
-; byte sets the seating (below). See PROVENANCE.md §FDC / §DSKIO interface.
+; dskio — DSKIO, the sector read / write (the $4010 entry and H.PHYD's target). Contract:
+; disk/docs/bios/DSKIO.md; the MSX2 TH interface, PROVENANCE.md §FDC / §DSKIO interface. One
+; physical drive: the drive number is not looked at; the media byte sets the seating (below).
 dskio:
                 ; The media byte (C) decides the seating -- bit 0 two sides, bit 1 eight
                 ; sectors a track -- as on both references, which read a single-sided disk
@@ -528,19 +524,16 @@ gdp_ext:
                 ret
                 ds      $44F4 - $, $00      ; pad (net-zero)
 
-; choice — format-choice string (CHOICE entry point): HL -> the menu FORMAT prints,
-; $00-terminated. The CF-3300's four choices as a program is handed the text, measured on
-; the CF-3300 as a black box: 82 bytes, CR LF first, ",double track" with no space, CR LF
-; CR LF last. The text is choice_txt (kernel.asm).
-; Evidence: scratchpad/dskfmt_stock2.out.
+; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
+; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,
+; ",double track" with no space, CR LF CR LF last.
 choice:
                 ld      hl, choice_txt
                 ret
 
 
-; mtoff — turn off disk motor(s).
-; Clear the National control latch: deselect the drive and drop the motor line.
-; MSX2 TH: MTOFF has no error-return convention; the BIOS ignores the return state.
+; mtoff — MTOFF. Contract: disk/docs/bios/MTOFF.md (MSX2 TH). Clears the National control latch:
+; deselects the drive and drops the motor line.
 mtoff:
                 xor     a
                 ld      (FDC_CTRL), a
@@ -807,14 +800,8 @@ p1_sel:
                 ret
                 ds      $461D - $, $00      ; pad up to the pinned $461D FMAKE-worker entry
 k_461D:                                     ; $461D: BDOS $16 FMAKE canonical entry
-; bdos_create_body ($16) -- create, or truncate if it exists, the file named in the
-; FCB, ready for sequential writing from offset 0.
-;   in:  DE = FCB pointer (FCB+1 = 11-byte 8.3 name)
-;   out: A = $00 created / $FF error (disk full / write protect / I/O)
-; Mounts the volume, finds or makes a root-directory slot and writes a fresh entry
-; (attribute $00, first cluster 0, size 0, date 0821h, time 0, as the CF-3300). No
-; data cluster is allocated until the first sequential write, so a zero-byte file
-; occupies none (as MSX-DOS).
+; bdos_create_body ($16) -- FMAKE. Contract: disk/docs/bdos/FMAKE.md (the oracle's entry
+; fields). Mounts the volume, then finds or makes a root-directory slot for the fresh entry.
 bdos_create_body:                       ; [bdos_create, bdos_create_failpop) — ends in ret
                 call    fcb_drv         ; the FCB's drive
                 push    de              ; FCB across fat_mount

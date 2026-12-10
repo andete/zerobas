@@ -387,6 +387,7 @@ bsw_ok:
 
 
 ; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C (tier2-m26-spec.md sec 2.2).
+; Contract: disk/docs/bdos/FDEL.md.
 ; CLEAN-ROOM. fdel_one finds and deletes the first match; fdel_body repeats it until none is left.
 ; Entry is a kernel-side FCB copy pointed to by DE (drive byte + 11-byte 8.3 name, zero-filled tail), the
 ; same +1 name-field convention as fren_body. fdel_one (a) frees the file's FAT12 chain (every cluster zeroed
@@ -397,9 +398,8 @@ bsw_ok:
 ; located, so the chain-free walk runs before re-locating the entry (a second fat_find). IX holds the
 ; FCB-copy pointer across every helper call in this body (none of them touch IX), so the name pointer for
 ; the second fat_find is just IX+1 again.
-; Every match is deleted, as on the CF-3300: FDEL "Z?.TMP" over Z1.TMP and Z2.TMP left neither. A deleted
-; entry is $E5 and no longer matches, so the repeat ends. $FF only when the FIRST pass finds nothing; an
-; I/O error (2) is passed through.
+; A deleted entry is $E5 and no longer matches, so the repeat ends. $FF only when the first pass finds
+; nothing; an I/O error (2) is passed through.
 ; Evidence: probes/disk/dosl/d5rendel.asm, scratchpad/dosl_d5_2.out.
 fdel_body:
                 push    de

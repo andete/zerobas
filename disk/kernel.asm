@@ -68,9 +68,8 @@ dskchg_body:
                 xor     a                   ; A = 0, Cy = 0
                 ret
 ; --- conin_body - the $5445 CONIN canonical entry --------------------------
-; Blocking read: innoe_body's CHGET, then echo via conout_body (E=char, its ABI) -- the published
-; BDOS $01 CONIN contract (read-with-echo). BC/DE/HL preserved; A holds the char (bb_conout's
-; A:=E return; the caller's E is popped back).
+; Contract: disk/docs/bdos/CONIN.md. innoe_body's CHGET, then the echo via conout_body (E = the char, its
+; ABI); A is bb_conout's A := E return, and the caller's E is popped back. BC / DE / HL kept.
 ; CLEAN-ROOM: published CONIN contract (map.grauw.nl) + our own CHGET/conout_body
 ; primitives; no oracle bytes.
 ; The read is innoe_body's: the same CHGET with the same paging.

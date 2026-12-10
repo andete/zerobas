@@ -8,9 +8,8 @@
 ; ===== $23 FSIZE + $26 WRBLK (tier2-m28-blockrandom-spec.md) =====
 ; A real GET FILE SIZE and a real RANDOM BLOCK WRITE.
 
-; fsize_body: BDOS FSIZE ($23). Entry: DE = $DA40 (the kernel's FCB copy, name at copy+1..11).
-; Finds the file (fat_mount + fat_find) and sets copy+33..35 = ceil(size/128), 24-bit little-endian;
-; not found -> A = L = $FF (map.grauw.nl _FSIZE contract).
+; fsize_body: BDOS FSIZE ($23). Contract: disk/docs/bdos/FSIZE.md. Entry DE = $DA40, the kernel's FCB
+; copy; the file is found with fat_mount + fat_find.
 ; CLEAN-ROOM: uses our own fat_mount/fat_find and the published GET FILE SIZE contract; no stock routine
 ; internals decoded.
 fsize_body:
@@ -51,15 +50,11 @@ fsz_t:
 ; ===========================================================================
 ; $26 WRBLK: RANDOM BLOCK WRITE (tier2-m28-blockrandom-spec.md §3.3)
 ; ===========================================================================
-; wrblk_body: BDOS WRBLK ($26), entered at the kernel's canonical $47BE. In: DE = $DA40 (the kernel's FCB copy),
-; HL = requested record count. RS = copy+14..15 (0 -> 128); start record RR = copy+33..35 (24-bit LE); byte
-; budget = (HL*RS) & $FFFF; CR/EX (copy+32/+12) untouched. A write past EOF grows the file with a contiguous
-; FAT chain through the gap (no sparse holes, no zero-fill); size := max(old, new_RR*RS);
-; RR += HL requested (not the actual count, unlike RDBLK). Out: A = 0, HL = the requested count.
-; HL = 0 is a size-only call, no data written: RR at or past EOF sets the size and grows the chain to hold it
-; (wzp_grow); RR before EOF shrinks: the tail chain is freed and EOF-marked so FCLOSE keeps succeeding (stock
-; leaves the FAT inconsistent there; a deliberate divergence, tier2-m28-blockrandom-spec.md §6 Q3,
-; tier2-bdos-coverage.md).
+; wrblk_body: BDOS WRBLK ($26), entered at the kernel's canonical $47BE. Contract and the divergence on a
+; shrink: disk/docs/bdos/WRBLK.md (tier2-m28-blockrandom-spec.md §6 Q3). Entry DE = $DA40, the kernel's FCB
+; copy. The byte budget is (HL * RS) & $FFFF; RR advances by HL requested, not by the count written (unlike
+; RDBLK). A write past the end grows a contiguous FAT chain through the gap; HL = 0 grows it with wzp_grow,
+; or frees the tail chain and marks its end so FCLOSE keeps succeeding.
 ; CLEAN-ROOM: uses our own fat_* routines and write_sector, the published RANDOM BLOCK WRITE contract
 ; (map.grauw.nl) and the oracle contract; no stock routine internals decoded.
 wrblk_body:
@@ -511,11 +506,8 @@ wz_done:                                    ; A = 0, or WRBLK's failure
                 jp      rrnd_finish
 ; wz_out (`pop hl / ret`) is the tail of iw_fail.
 
-; fren_wild: BDOS $17 FREN. The FCB holds the old name / pattern at +1..11 and the new at +17..27. Every root entry
-; matching the old pattern (name_cmp, with `?`; volume labels and directories skipped) is renamed: new[k] = the new
-; pattern's byte, or the entry's own where that byte is `?` (the CF-3300 turns "X?.TMP" -> "Z?.TMP" into X1 -> Z1,
-; X2 -> Z2). A built name that already exists is refused: A = $FF (the CF-3300 refuses Y.TMP -> Z1.TMP). Nothing
-; matched: A = $FF; an I/O error: 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
+; fren_wild: BDOS $17 FREN. Contract: disk/docs/bdos/FREN.md (oracle). Entries match through name_cmp, volume
+; labels and directories skipped; an I/O error answers 2. One pass by entry index (fr_entry), so a renamed entry that still matches is not
 ; visited again. The built name lives in a 12-byte stack frame (fat_find overwrites FAT_DBUF; FAT_MBUF holds the FAT
 ; cache): at SP+4 inside the loop. Neither the DTA nor SFIRST / SNEXT's BDOS_SRCHIDX is touched.
 ; Evidence: probes/disk/dosl/d5rendel.asm, scratchpad/dosl_d5_1.out.

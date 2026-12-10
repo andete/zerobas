@@ -329,9 +329,8 @@ gtime_body:
                 ld      e, a
                 ret
 ; --- innoe_body / dirin_body - the $544E INNOE / $5462 DIRIN canonical entries
-; -- blocking read, no echo (the published BDOS $08/$07 contract, as distinct from $01 CONIN's echo).
-; Identical at the probe's granularity (tier2-m22-cpmver-spec.md §6.3); dirin_body tail-jumps into
-; innoe_body. B/C/D/E preserved; A := char.
+; Contracts: disk/docs/bdos/INNOE.md, DIRIN.md; identical at the probe's granularity
+; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
 ; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
 innoe_body:
                 push    bc

@@ -1334,13 +1334,8 @@ lc_one:
 ; zerobas's own loader path never calls
 ; $4016 -- it derives geometry straight from the BPB (fat_mount) -- but a foreign host does.
 ;
-; Calling convention (MSX disk-ROM interface; Nextor 2.1 Driver Development Guide
-; §4.5.3, which restates the standard GETDPB contract):
-;   in:  A  = drive (unit) number (0 = A:)  -- ignored, single-drive machine
-;        B  = C = media descriptor byte
-;        HL = DPB base address MINUS ONE (the byte at base+0 is the drive number,
-;             which GETDPB does NOT fill; GETDPB fills base+1 = media onward)
-;   out: Cy = 0 ok (DPB filled), Cy = 1 = error (could not read the boot sector)
+; Contract: disk/docs/bios/GETDPB.md (the MSX disk-ROM interface; Nextor 2.1 Driver Development
+; Guide §4.5.3). Where ours differs (it reads the disk): that page's Differences.
 ;
 ; DPB field layout and encodings: MSX2 Technical Handbook §3, Figure 3.11 (DPB
 ; structure), and the Nextor 2.1 Driver Development Guide §4.5.3 field formulas.
