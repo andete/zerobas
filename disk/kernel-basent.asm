@@ -621,6 +621,11 @@ iw_fail:
 wz_out:                                     ; wrrnd's zero-fill exit shares it: `pop hl / ret`
                 pop     hl
                 ret
+; ldir_11 -- LDIR of 11 bytes.
+ldir_11:
+                ld      bc,11
+                ldir
+                ret
                 ds      $607B - $, $00
                 ret                     ; $607B: BDOS callback (spec §5.2)
 

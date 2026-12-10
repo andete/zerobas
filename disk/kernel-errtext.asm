@@ -742,6 +742,10 @@ hl_cmp_de:                                  ; also zb_host_cmp's tail
 mpd_no:                                     ; one character and `:` but not A: / B: (Q:, 1:, C:): Bad drive
                 ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (scratchpad/AE_namescout.out)
                 jp      hk_err_exit
+; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
+ms_node:
+                xor     a
+                ret
                 ds      $77B8 - $, $00
                 ret                     ; $77B8: a kernel entry with no body: returns at once
 ; --- the RANDOM record engine's chain walk (own code) ---

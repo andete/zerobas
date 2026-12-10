@@ -355,14 +355,20 @@ login_bits_done:
                 ret
 hkm_io:         ld      a,2
                 jp      hkm_out
-; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
-ms_node:
-                xor     a
-                ret
-; ldir_11 -- LDIR of 11 bytes.
-ldir_11:
-                ld      bc,11
-                ldir
+; msn_nowild -- HL = past the 11-byte name just copied: a `?` or `*` in it is 56, Bad file name, as the
+; VG-8020 + NMS 1200 answers OPEN (every mode), SAVE, LOAD, BSAVE and BLOAD of such a name. MS-BASIC's own parse
+; leaves both characters in FILNAM, and an open must not make or match a file by them.
+; Evidence: scratchpad/AE_fix3_before.out.
+msn_nowild:
+                ld      b,11
+mnw_lp:
+                dec     hl
+                ld      a,(hl)
+                cp      '?'
+                jp      z,fbf_bad
+                cp      '*'
+                jp      z,fbf_bad
+                djnz    mnw_lp
                 ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:

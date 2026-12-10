@@ -1,0 +1,99 @@
+SAME  wildq
+  ref:   Ok
+         OPEN "A?.TXT" AS 1:CLOSE
+         Bad file name
+         Ok
+         10 REM
+         SAVE "A?.BAS"
+         Bad file name
+         Ok
+         SAVE "A?.BAS",A
+         Bad file name
+         Ok
+         LOAD "A?.BAS"
+         Bad file name
+         Ok
+         BLOAD "A?.BIN"
+         Bad file name
+         Ok
+         FILES
+         TEST    .BIN HI      .TXT
+         PROG    .BIN PROG    .BAS
+         PROG2   .BAS PROG3   .BAS
+         Ok
+       
+         color  auto   goto   list   run
+SAME  wilds
+  ref:   Ok
+         OPEN "A*.TXT" FOR OUTPUT AS 1:CLOSE
+         Bad file name
+         Ok
+         OPEN "AB.T*" FOR OUTPUT AS 1:CLOSE
+         Bad file name
+         Ok
+         SAVE "B*"
+         Bad file name
+         Ok
+         FILES
+         TEST    .BIN HI      .TXT
+         PROG    .BIN PROG    .BAS
+         PROG2   .BAS PROG3   .BAS
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+DIFF  bsvwild
+  ref:   Ok
+         BSAVE "*.BIN"
+         Syntax error
+         Ok
+         BSAVE "*.BIN",&HC000
+         Syntax error
+         Ok
+         BLOAD "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "A?.BIN",&HC000,&HC001
+         Bad file name
+         Ok
+         BLOAD "*"
+         Bad file name
+         Ok
+         PRINT "[E]"
+         [E]
+         Ok
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         BSAVE "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "*.BIN",&HC000
+         Bad file name
+         Ok
+         BLOAD "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "A?.BIN",&HC000,&HC001
+         Bad file name
+         Ok
+         BLOAD "*"
+         Bad file name
+         Ok
+         PRINT "[E]"
+         [E]
+         Ok
+       
+       
+       
+       
+         color  auto   goto   list   run

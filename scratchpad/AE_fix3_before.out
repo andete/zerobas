@@ -1,0 +1,123 @@
+DIFF  bsvwild
+  ref:   Ok
+         BSAVE "*.BIN"
+         Syntax error
+         Ok
+         BSAVE "*.BIN",&HC000
+         Syntax error
+         Ok
+         BLOAD "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "A?.BIN",&HC000,&HC001
+         Bad file name
+         Ok
+         BLOAD "*"
+         Bad file name
+         Ok
+         PRINT "[E]"
+         [E]
+         Ok
+       
+       
+       
+       
+         color  auto   goto   list   run
+  zb:    Ok
+         BSAVE "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "*.BIN",&HC000
+         Bad file name
+         Ok
+         BLOAD "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "A?.BIN",&HC000,&HC001
+         Ok
+         BLOAD "*"
+         Bad file name
+         Ok
+         PRINT "[E]"
+         [E]
+         Ok
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+DIFF  closefull
+  ref:   PRINT "[1]"
+         [1]
+         Ok
+         PRINT #1,"CD"
+         Bad file mode
+         Ok
+         CLOSE 1
+         Ok
+         PRINT "[2]"
+         [2]
+         Ok
+         FILES
+         HI      .TXT FILL    .DAT
+         X       .TXT
+         Ok
+         OPEN "X.TXT" FOR INPUT AS 1:PRINT LOF
+         (1):CLOSE
+          0
+         Ok
+         KILL "X.TXT":PRINT "[K]"
+         [K]
+         Ok
+       
+         color  auto   goto   list   run
+  zb:    PRINT "[1]"
+         [1]
+         Ok
+         PRINT #1,"CD"
+         Ok
+         CLOSE 1
+         Disk full
+         Ok
+         PRINT "[2]"
+         [2]
+         Ok
+         FILES
+         HI      .TXT FILL    .DAT
+         X       .TXT
+         Ok
+         OPEN "X.TXT" FOR INPUT AS 1:PRINT LOF
+         (1):CLOSE
+         File already open
+         Ok
+         KILL "X.TXT":PRINT "[K]"
+         File still open
+         Ok
+       
+         color  auto   goto   list   run
+SAME  loadr
+  ref:   Ok
+         10 LINE INPUT #1,A$:PRINT "[";A$;"]"
+         SAVE "R.BAS"
+         Ok
+         SAVE "S.BAS",A
+         Ok
+         NEW
+         Ok
+         OPEN "HI.TXT" FOR INPUT AS 1
+         Ok
+         LOAD "R.BAS",R
+         [Hello from zerobas-disk!]
+         Ok
+         CLOSE:OPEN "HI.TXT" FOR INPUT AS 1
+         Ok
+         LOAD "S.BAS",R
+         [Hello from zerobas-disk!]
+         Ok
+         CLOSE
+         Ok
+       
+       
+       
+         color  auto   goto   list   run
