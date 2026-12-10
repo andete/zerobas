@@ -29,7 +29,7 @@ file keeps its own character: `X?.TMP` → `Z?.TMP` renames X1.TMP to Z1.TMP and
 | Condition | A | Carry |
 |---|---|---|
 | no file matches the old name | $FF | set |
-| the new name already exists | $FF | **clear** |
+| the new name already exists | $FF | **clear**; both files left as they were (BDOSX7) |
 
 ## Our implementation
 
@@ -51,6 +51,7 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 ## Not yet measured
 
 - Some renames of a wildcard set done before one is refused: what is left.
-- An explicit drive byte; a write-protected disk.
+- A write-protected disk.
+- An explicit drive byte in +0.
 
 **See also:** [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

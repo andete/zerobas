@@ -38,9 +38,13 @@ cluster is taken until the first write, so an empty file uses none.
 
 ## Errors
 
-Not measured on the references. Ours answers $FF for a full directory, a write-protected disk and a disk
-error. On a write-protected disk the disk-error handler (DISKVE) is called first, on the references and on
-ours alike: see the BDOSXE rows of `make bdos-acceptance`.
+| Condition | What happens |
+|---|---|
+| the directory is full | A = $FF; no sector of the disk changes |
+| the disk is write-protected | the disk-error handler is called (A = 0 the drive, C = $01 write / write-protect, B = 1), twice, for the directory write; after Ignore, FMAKE answers A = 0 |
+
+On a write-protected disk the program's handler decides: see [the disk-error handler](../overview/msx-dos.md).
+Measured on the CF-3300; ours matches both rows byte for byte.
 
 ## Our implementation
 
@@ -56,9 +60,13 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - Make over a pre-filled FCB, make again: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
 - The first free entry: [NMS 1200](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out) · [probe](../../../probes/bios/spec/xbfile4.asm)
 
+Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte for byte:
+- BDOSX5, a full directory ([the disk images after it](../../../scratchpad/AE_g8_x5_img.out): no sector changed on either).
+- BDOSXE and BDOSXE-R, a write-protected disk with the handler answering Ignore, or Retry first.
+
 ## Not yet measured
 
 - FMAKE of a file that holds data: whether its clusters are freed.
-- A full directory; a write-protected disk; an explicit drive byte.
+- An explicit drive byte in +0.
 
 **See also:** [FOPEN](FOPEN.md) · [FCLOSE](FCLOSE.md) · [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)

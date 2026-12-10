@@ -51,6 +51,7 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 
 ## Not yet measured
 
-- A write-protected disk; an explicit drive byte.
+- A write-protected disk.
+- An explicit drive byte in +0.
 
 **See also:** [FREN](FREN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

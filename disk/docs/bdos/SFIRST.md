@@ -18,8 +18,8 @@ Searches the directory for the first entry whose name matches the FCB's, and cop
 | A | — | 0 found · $FF none |
 | the [DTA](../overview/fcb.md#the-dta) | — | the entry found (see below) |
 
-**The DTA after a match:** byte 0 is the drive (1 = A:), bytes 1..11 the name and extension, byte 12 the
-attribute. What follows byte 12 is not measured.
+**The DTA after a match:** byte 0 is the drive (1 = A:), bytes 1..11 the name and extension, bytes
+12..32 the rest of the 32-byte directory entry (attribute, time, date, first cluster, size).
 
 ## Behaviour
 
@@ -46,6 +46,11 @@ sequenceDiagram
 
 The DTA is left alone when nothing matches.
 
+| Condition | What happens |
+|---|---|
+| drive B: on a one-drive machine | MSX-DOS prints a prompt to put in the disk for drive B:, waits for a key, then searches |
+| the drive is empty | the disk-error handler is called with C = $02 (not ready), again after each Ignore |
+
 ## Our implementation
 
 `sfirst_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm): it resets the search position and
@@ -60,9 +65,11 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - One file, then none: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
 - Two files in order: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
 
+Gated rows of `make bdos-acceptance`, against the CF-3300: BDOSX9 (both DTAs, all 33 bytes), DOSL-D4 (a
+DIR of `*.COM`), BDOSXB (drive B).
+
 ## Not yet measured
 
 - Volume labels, directories and other attributes.
-- The DTA beyond its first 13 bytes.
 
 **See also:** [SNEXT](SNEXT.md) · [The FCB and the DTA](../overview/fcb.md)

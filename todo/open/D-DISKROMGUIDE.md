@@ -51,3 +51,8 @@
         ➡️ Order: the BDOS pages (from docs/bdos/), the BIOS entries (from docs/disk/), the hooks (from
           disk-basic-hooks.md), the fixed addresses, then the overview pages; the archive move and the link
           tools alongside; then the comment pointers.
+      🧭 **JOOST 2026-12-10, on the first BDOS batch: gaps found while documenting are filed.** Before a page lists
+        something as not measured, check the spec pages (docs/bdos/, docs/disk/), the `bdos-acceptance` rows and the
+        items, open and done: the first batch had called write protect, a full directory and the DTA unmeasured
+        while BDOSXW, BDOSX5, BDOSX9 and D-WPFILE had measured them. What is left goes into
+        [D-DOCGAPS](D-DOCGAPS.md), by page.

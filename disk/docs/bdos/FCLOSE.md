@@ -41,6 +41,12 @@ flowchart LR
 
 FCLOSE answers 0 in every case measured. After a write that failed, it answers 0 with the carry **set**.
 
+| Condition | What happens |
+|---|---|
+| the disk is write-protected, nothing written | nothing: no write, no handler call |
+| the disk is write-protected, the file written | the disk-error handler is called for each write FCLOSE makes: the data still held from the last sequential write, then the directory entry. After Ignore, A = 0 |
+| the disk filled up during the writes | A = 0 |
+
 ## Our implementation
 
 `bdos_close` in [disk/driver.asm](../../driver.asm), pinned at the CF-3300's $456F.
@@ -59,9 +65,11 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - Close with and without a write: [NMS 1200](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out) · [probe](../../../probes/bios/spec/xbfile4.asm)
 - Which date FCLOSE writes: [NMS 1200](../../../scratchpad/XBFILE5_run1.out) · [CF-3300](../../../scratchpad/XBFILE5_run2.out) · [probe](../../../probes/bios/spec/xbfile5.asm)
 
+Gated rows of `make bdos-acceptance`, each comparing ours with the CF-3300 byte for byte: BDOSXW (a
+write-protected disk; [which call makes which write](../../../scratchpad/AE_wps4v_steps.out)) and BDOSX4 (a full disk).
+
 ## Not yet measured
 
 - FCLOSE of a file that was never opened.
-- A write-protected disk.
 
 **See also:** [FOPEN](FOPEN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)
