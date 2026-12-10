@@ -6,8 +6,8 @@
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 ; ms_pard -- H.PARD, a file name's device prefix: HL = the name, E = its length. A drive prefix (`A:`, `B:`) is
 ; this ROM's: A = the drive (1, 2), HL past the prefix, E two less, and BASIC's return word dropped, so its own
-; device parse and H.NODE are skipped, as on the reference. Any other name returns plainly, A = its second
-; character with the flags of a compare with ':'. A disk name in BSAVE or BLOAD also sends the statement back
+; device parse and H.NODE are skipped, as on the reference. Any other single character before `:` is Bad
+; drive name. Any other name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or BLOAD also sends the statement back
 ; to bsv_go after the name (mpd_div).
 ; Evidence: scratchpad/AE_pard_ref.out, scratchpad/AE_pardslot_ref.out.
 ms_pard:
@@ -335,6 +335,10 @@ rr_at_size:
                 ld      a, (ix+35)
                 cp      (ix+18)
                 ret
+; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
+hkd_frestr:
+                ld      ix, $67D0
+                jp      hkd_calbas
                 ds      $75A5 - $, $00
                 jp      k_75A5          ; $75A5
 
@@ -743,12 +747,9 @@ hl_cmp_de:                                  ; also zb_host_cmp's tail
                 or      a
                 sbc     hl, de
                 ret
-mpd_no:
-                inc     hl
-                ld      a,(hl)
-                dec     hl
-                cp      ':'
-                ret
+mpd_no:                                     ; one character and `:` but not A: / B: (Q:, 1:, C:): Bad drive
+                ld      a,62                ; name, as the CF-3300 and the NMS 1200 answer (scratchpad/AE_namescout.out)
+                jp      hk_err_exit
                 ds      $77B8 - $, $00
                 jp      k_77B8          ; $77B8
 ; --- the RANDOM record engine's chain walk (own code) ---

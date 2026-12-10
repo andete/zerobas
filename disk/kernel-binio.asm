@@ -106,6 +106,24 @@ bsv_args:
                 ld      hl,(BSV_ARG)
                 ld      (BSV_ARG+4),hl      ; the execution address is the start unless given
 bsv_open:
+                ; Illegal function call before the file is made: an end below the start, or a RAM save that
+                ; starts below $8000 (a ,S save of VRAM may start anywhere), as the CF-3300 and the NMS 1200
+                ; answer (scratchpad/AE_namescout.out).
+                ld      de,(BSV_ARG)
+                ld      hl,(BSV_ARG+2)
+                or      a
+                sbc     hl,de
+                jr      c,bsv_fc            ; end < start
+                ld      a,(BSV_FL)
+                and     2
+                jr      nz,bsv_mk           ; ,S
+                ld      a,d
+                cp      $80
+                jr      nc,bsv_mk
+bsv_fc:
+                ld      a,5                 ; Illegal function call
+                jp      hk_err_exit
+bsv_mk:
                 ld      a,2
                 call    bin_open
                 ld      a,$FE               ; the binary file's marker

@@ -1049,10 +1049,6 @@ fb_fname:
 fbf_bad:
                 ld      a, 56               ; Bad file name
                 jp      hk_err_exit
-; hkd_frestr -- FRESTR ($67D0): HL = the string's descriptor, its temporary freed; interrupts on after.
-hkd_frestr:
-                ld      ix, $67D0
-                jp      hkd_calbas
 ; fb_fstr -- fb_fname's first half (FILES parses the name its own way): FRMEVL / FRESTR at HL, the string
 ; copied to SECTOR_BUF and closed with a `"`. out HL = SECTOR_BUF, DE = the text past the expression.
 fb_fstr:
@@ -1087,6 +1083,9 @@ fbp_baddrv:
 fb_parse:
                 xor     a
                 ld      (DISK_FCB_NAME - 1), a   ; 0 = no drive typed
+                ld      a, (hl)
+                cp      '"'
+                jr      z, fb_83            ; an empty name: fb_83's CF (Bad file name); the byte past it is stale
                 inc     hl
                 ld      a, (hl)
                 dec     hl

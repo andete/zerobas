@@ -17,9 +17,14 @@
          reference's does, and $46FF keeps ARG (our float scratch shares ARG's last bytes, so the NMS 1200's LOF
          of a file over 64 KB printed 68041.000015757). A file over 64 KB also showed D-SEQ64K.
          Evidence: scratchpad/AE_diskmsent_r123.out.
-      ⬜ **4. The file-name parse:** `fb_fname` / `fb_parse` / `fb_83` (about 200 B) against the NMS 1200's $6A0E, which
-         asks H.PARD for the drive. The largest gain and the largest risk: the errors (56, 62) and the name's case must
-         stay the same under both BASICs.
+      ✅ **4. The file-name parse (2026-12-10): scouted, ours kept.** $6A0E keeps the name's case and leaves `*`
+         as `*`, so the disk ROM would still map `*` to `?`, check characters and raise 56 itself; the switch would
+         save about 40-60 B at the risk of the errors. The scout (KILL, NAME, COPY, FILES, OPEN, SAVE, BSAVE, BLOAD on
+         the NMS 1200, the CF-3300, our disk ROM under both BASICs) found three differences, now fixed: a one-letter
+         drive other than A: / B: (`Q:`, `1:`, `C:`) is Bad drive name in OPEN / SAVE / BSAVE / BLOAD, not Bad file
+         name; KILL "" is Bad file name, not Bad drive name; BSAVE refuses an end below the start, and a RAM save
+         starting below $8000, with Illegal function call (a `,S` VRAM save may start anywhere).
+         Evidence: scratchpad/AE_namescout.out.
       ✅ **5. SAVE / LOAD (2026-12-09):** LOAD now relinks through $4253, as the NMS 1200's: under the reference
          BASIC a program saved with other line links (another TXTTAB) listed garbage. $54F7 (SAVE's walk to the end)
          and $6B24 / $6C1C (BASIC's close of file A) are not needed: ours writes TXTTAB..VARTAB and closes the file

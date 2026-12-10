@@ -365,11 +365,14 @@ BASIC has no hook for the transfer; its own BSAVE / BLOAD code knows only the ca
 changes BASIC's stack slot 3 (the word the name's parse returns through) for BSAVE and BLOAD only, and only for a
 disk name; OPEN, LOAD, SAVE, FILES and KILL leave it ([AE_pardslot_ref.out](../../scratchpad/AE_pardslot_ref.out)).
 The parse then returns into the disk ROM with HL on the text past the name, and the disk ROM reads the arguments
-itself (FRMQNT), opens file 0 and moves the bytes. Under the inter-slot call the slot is 3 words above the
+itself (FRMQNT), opens file 0 and moves the bytes. Any single character before `:` other than A or B is Bad
+drive name, for every file statement. Under the inter-slot call the slot is 3 words above the
 handler's entry SP plus the CALLF frame (6 B, or 14 B from an expanded slot).
 
 - BSAVE name, start, end [, exec] [, S]: the file is $FE, start, end, exec (low byte first), then the bytes
-  start..end, from VRAM with `,S`. Fewer than two addresses: Syntax error.
+  start..end, from VRAM with `,S`. Fewer than two addresses: Syntax error. An end below the start, or a RAM
+  save starting below $8000, is Illegal function call before the file is made; a `,S` save may start anywhere
+  ([AE_namescout.out](../../scratchpad/AE_namescout.out)).
 - BLOAD name [, R] [, S] [, offset]: the header's addresses plus the offset; SAVEND ($F87D) := the end, SAVENT
   ($FCBF) := the execution address. A file without the $FE marker: Bad file mode. `,R` runs it with BASIC in
   page 1, then the statement ends.
