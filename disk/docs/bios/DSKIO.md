@@ -1,0 +1,83 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# DSKIO ($4010) — read or write sectors
+
+Reads or writes whole sectors of a drive, by physical sector number. Every disk access ends up here: the
+BIOS's PHYDIO goes through the hook H.PHYD to it, and the BDOS calls it for every file operation.
+
+**Called by:** MSX-DOS and programs, with an inter-slot call (CALSLT) into the disk interface's slot. The slot is in DRVTBL at $FB22; $FB21 holds the number of drives, 0 when there is no interface.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | the drive: 0 = A: | 0 done · an error code |
+| carry | clear = read, set = write | clear done · set failed |
+| B | the number of sectors | the sectors **not** transferred (0 when all were) |
+| C | the media byte: the disk's format | — |
+| DE | the first sector | — |
+| HL | the buffer | the address the last sector attempted went to (see below) |
+
+## Behaviour
+
+The media byte in C names the geometry; a sector number is a place on that disk: track = sector ÷ (sides ×
+sectors per track), then the side, then the sector.
+
+| Media | Sides × sectors × tracks |
+|---|---|
+| $F8 | 1 × 9 × 80 |
+| $F9 | 2 × 9 × 80 (720 KB) |
+| $FA | 1 × 8 × 80 |
+| $FC | 1 × 9 × 40 |
+| $FD | 2 × 9 × 40 |
+| $FE | 1 × 8 × 40 |
+| $FF | 2 × 8 × 40 |
+
+Sectors go in order across sides and tracks. A called directly, DSKIO answers exactly as PHYDIO does on the
+same machine, but for HL: DSKIO returns the buffer + 512 × (sectors attempted − 1), a failed sector
+counting, where PHYDIO returns HL as entered. Interrupts are off after the call.
+
+## Errors
+
+The carry is set, A holds the code, and B the sectors not transferred.
+
+| Code | Meaning | When |
+|---|---|---|
+| 0 | write-protected | a write to a protected disk; nothing written |
+| 2 | not ready | no disk; a **read** of a sector that is not on the disk (past the end, or not found on its track: measured on the CF-3300) |
+| 4 | data error | the sector's CRC does not match |
+| 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written |
+| 12 | other | a media byte below $F8; refused before any sector |
+
+Under MSX-DOS these reach the program's disk-error handler (DISKVE).
+
+## Our implementation
+
+`dskio_ext` in [disk/kernel-errtext.asm](../../kernel-errtext.asm) (the $4010 entry) and the driver in
+[disk/driver.asm](../../driver.asm): `dskio_next` per sector, `dr_err` for the error codes.
+
+## Differences from the reference
+
+- B = 0: the references read 256 sectors; ours transfers nothing. Tracked as D-PHYDIOB0.
+- The working registers (F, HL and the rest) differ. Tracked as D-PHYDIOREGS.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300, against each machine's own PHYDIO. Errors on a faulty disk were
+measured with DMK disk images, which can carry a bad CRC, a missing sector or a wrong cylinder
+([the run](../../../scratchpad/AE_dmkerr.out)).
+
+Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
+- Direct calls against PHYDIO: [NMS 1200](../../../scratchpad/XDSKIO1_run1.out) · [CF-3300](../../../scratchpad/XDSKIO1_run2.out) · [probe](../../../probes/bios/spec/xdskio1.asm)
+- Multi-sector and failing transfers: [NMS 1200](../../../scratchpad/XDSKIO2_run1.out) · [CF-3300](../../../scratchpad/XDSKIO2_run2.out) · [probe](../../../probes/bios/spec/xdskio2.asm)
+
+## Not yet measured
+
+- HL after a multi-sector write.
+- A drive number other than 0.
+- A buffer in page 1, or across a page boundary.
+
+**See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

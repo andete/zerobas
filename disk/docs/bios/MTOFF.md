@@ -1,0 +1,43 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# MTOFF ($401F) — stop the drive motors
+
+Turns the drive motors off. MSX-DOS and BASIC call it when they have finished with the disk for a while.
+
+**Called by:** MSX-DOS and programs, with an inter-slot call (CALSLT) into the disk interface's slot. The slot is in DRVTBL at $FB22; $FB21 holds the number of drives, 0 when there is no interface.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| DE | — | kept |
+| A, F, BC, HL | — | the interface's own; on the CF-3300 A = 0, BC and HL kept |
+
+## Behaviour
+
+MTOFF writes nothing a program passed it and does not affect [DSKCHG](DSKCHG.md)'s count. Interrupts are off
+after the call. The registers it returns differ by interface (the NMS 1200 answers A = 3, BC = $0022 every
+time), so a caller should not rely on them.
+
+## Errors
+
+None.
+
+## Our implementation
+
+`mtoff` in [disk/driver.asm](../../driver.asm). It answers as the CF-3300's.
+
+## Evidence
+
+Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
+- With the motor off: [NMS 1200](../../../scratchpad/XCHOICE1_run1.out) · [CF-3300](../../../scratchpad/XCHOICE1_run2.out) · [probe](../../../probes/bios/spec/xchoice1.asm)
+- Right after a read: [NMS 1200](../../../scratchpad/XCHOICE2_run1.out) · [CF-3300](../../../scratchpad/XCHOICE2_run2.out) · [probe](../../../probes/bios/spec/xchoice2.asm)
+
+## Not yet measured
+
+- The motor itself: no RAM cell shows it.
+
+**See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

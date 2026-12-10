@@ -51,5 +51,14 @@
           reads back after a whole multi-sector write, ours after each sector).
         - [RDABS](../../disk/docs/bdos/RDABS.md) / [WRABS](../../disk/docs/bdos/WRABS.md): a sector past the end
           of the disk (the NMS 1200 does not answer).
+      **bios/**, the disk BIOS entries (2026-12-10):
+        - [DSKIO](../../disk/docs/bios/DSKIO.md): HL after a multi-sector write; a drive other than 0; a buffer in
+          page 1 or across a page boundary; the faulty-disk codes on the NMS 1200.
+        - [DSKCHG](../../disk/docs/bios/DSKCHG.md): which on-disk byte it compares (boot sector or FAT); a real swap
+          to another format; what else restarts its count.
+        - [GETDPB](../../disk/docs/bios/GETDPB.md): media bytes below $F8 and $FB; the CF-3300.
+        - [CHOICE](../../disk/docs/bios/CHOICE.md): whether any interface answers HL = 0.
+        - [MTOFF](../../disk/docs/bios/MTOFF.md): the motor itself.
+        - [DSKFMT](../../disk/docs/bios/DSKFMT.md): whether the data area and root are cleared; drive B.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

@@ -1,0 +1,67 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# DSKFMT ($401C) — format a disk
+
+Formats the disk in a drive with one of the formats [CHOICE](CHOICE.md) lists.
+
+**Called by:** MSX-DOS and programs, with an inter-slot call (CALSLT) into the disk interface's slot. The slot is in DRVTBL at $FB22; $FB21 holds the number of drives, 0 when there is no interface.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | the choice, 1–4 | 0 done · an error code |
+| D | the drive: 0 = A: | — |
+| HL | a work area | — |
+| BC | the work area's size | — |
+| carry | — | clear done · set failed |
+
+## Behaviour
+
+The choices are the interface's. On the CF-3300, and on ours:
+
+| Choice | Media | Format |
+|---|---|---|
+| 1 | $FC | 1 side, 40 tracks |
+| 2 | $FD | 2 sides, 40 tracks |
+| 3 | $F8 | 1 side, 80 tracks |
+| 4 | $F9 | 2 sides, 80 tracks (720 KB) |
+
+Each gets its standard boot-sector parameters (the BPB: 512 bytes per sector, 2 FATs, the format's root
+entries and size) and a FAT that starts with the media byte, $FF, $FF.
+
+## Errors
+
+| Condition | A | What is written |
+|---|---|---|
+| a choice the interface does not offer (0, 5–8, $80, $81, $FF measured) | 12 | nothing; BC and HL as entered |
+| the disk is write-protected | 0 | nothing |
+| no disk | 2 | nothing |
+
+The NMS 1200 offers other choices: it refuses 3 and formats $F8 for 1, $F9 for 2.
+
+## Our implementation
+
+`dskfmt_body` in [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
+
+## Differences from the reference
+
+The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
+
+## Evidence
+
+Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
+- Choices 0–4: [NMS 1200](../../../scratchpad/XDFMT1_run1.out) · [CF-3300](../../../scratchpad/XDFMT1_run2.out) · [probe](../../../probes/bios/spec/xdfmt1.asm)
+- Refusals and the high bit: [NMS 1200](../../../scratchpad/XDFMT3_run1.out) · [CF-3300](../../../scratchpad/XDFMT3_run2.out) · [probe](../../../probes/bios/spec/xdfmt3.asm)
+- A write-protected disk, on the CF-3300: [the answer](../../../scratchpad/AE_g8_fmtwp_cf.out), [both images unchanged](../../../scratchpad/AE_g8_fmtwp_img.out).
+- An empty drive: measured on both machines (A = 2, carry set, B = 0), D-DISKCONTRACT gap 8.
+
+## Not yet measured
+
+- Whether the data area and the root directory are cleared (the test disks were empty).
+- Drive B.
+
+**See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)

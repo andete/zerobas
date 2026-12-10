@@ -32,7 +32,8 @@ flowchart TD
    [How a BASIC hook works](overview/basic-hooks.md) · [File channels](overview/file-channels.md) ·
    [MSX-DOS](overview/msx-dos.md) · [The FCB, the DTA and the extent](overview/fcb.md) · [FAT12](overview/fat12.md) · [Where we differ](overview/differences.md)
 2. **Reference, one page per entry:**
-   - [BIOS entries](bios/): DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT, ...
+   - [BIOS entries](bios/): [DSKIO](bios/DSKIO.md) · [DSKCHG](bios/DSKCHG.md) · [GETDPB](bios/GETDPB.md) ·
+     [CHOICE](bios/CHOICE.md) · [DSKFMT](bios/DSKFMT.md) · [MTOFF](bios/MTOFF.md)
    - [BDOS functions](bdos/): files: [FMAKE](bdos/FMAKE.md) · [FOPEN](bdos/FOPEN.md) · [FCLOSE](bdos/FCLOSE.md) ·
      [SFIRST](bdos/SFIRST.md) · [SNEXT](bdos/SNEXT.md) · [FSIZE](bdos/FSIZE.md) · [FREN](bdos/FREN.md) · [FDEL](bdos/FDEL.md);
      records: [WRSEQ](bdos/WRSEQ.md) · [RDSEQ](bdos/RDSEQ.md) · [WRRND](bdos/WRRND.md) · [RDRND](bdos/RDRND.md) ·

@@ -1,0 +1,71 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# DSKCHG ($4013) — has the disk changed?
+
+Answers whether the disk in a drive may have been changed, and when it reads the disk, fills a DPB for it.
+
+**Called by:** MSX-DOS and programs, with an inter-slot call (CALSLT) into the disk interface's slot. The slot is in DRVTBL at $FB22; $FB21 holds the number of drives, 0 when there is no interface.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | the drive: 0 = A: | the disk's media byte, when it read |
+| B | — | 1 unchanged · 0 unknown · $FF changed |
+| C | the media byte the caller last saw | as entered |
+| HL | a DPB to fill | — |
+| carry | — | set on an error |
+
+## Behaviour
+
+DSKCHG counts timer interrupts since it last **read** the disk. A disk cannot be swapped faster than a
+second or so, so:
+
+```mermaid
+flowchart LR
+    A[DSKCHG] --> T{"read the disk within the last ~1 s?"}
+    T -- yes --> U["B = 1, unchanged; nothing read"]
+    T -- "no, or the first call" --> R["read the boot sector; fill the DPB at HL for its media byte"]
+    R --> C{"media byte = C?"}
+    C -- yes --> Z["B = 0, unknown"]
+    C -- no --> F["B = $FF, changed"]
+```
+
+The window is the interface's: the CF-3300 answers "unchanged" up to 56 interrupts after a read and reads
+from 64 on (at 60 Hz, about one second); the NMS 1200 reads from 56 on (at 50 Hz). Only a DSKCHG that reads
+restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it fills is the one
+[GETDPB](GETDPB.md) gives for the disk's media byte.
+
+## Errors
+
+| Condition | What happens |
+|---|---|
+| no disk in the drive | carry set, A = 2 (not ready), B = 1; the DPB untouched. The count is not restarted, so the next call tries again |
+
+## Our implementation
+
+`dskchg_body` in [disk/kernel.asm](../../kernel.asm). Ours takes the CF-3300's window, 60 interrupts.
+
+## Differences from the reference
+
+- The window follows the CF-3300, not the NMS 1200 (D-DSKCHGTIME; which one to follow is Joost's call).
+- The working registers when it reads differ (D-DSKCHGREGS).
+
+## Evidence
+
+Raw logs: one hex record per case (the registers after the call and the buffer bytes it touched); the cases are listed in the probe's header comment.
+- First call and read: [NMS 1200](../../../scratchpad/XDENT1_run1.out) · [probe](../../../probes/bios/spec/xdent1.asm)
+- The window: 48 and 96 interrupts: [NMS 1200](../../../scratchpad/XDENT3_run1.out) · [probe](../../../probes/bios/spec/xdent3.asm)
+- An empty drive: [NMS 1200](../../../scratchpad/XDENT5_run1.out) · [probe](../../../probes/bios/spec/xdent5.asm)
+- The window on both machines: [CF-3300](../../../scratchpad/XDENT8_cf3300.out), [NMS 1200](../../../scratchpad/XDENT8_run1.out) · [probe](../../../probes/bios/spec/xdent8.asm)
+
+## Not yet measured
+
+- Which on-disk byte it compares: the boot sector's media byte or the FAT's first byte (the test disks agree on both).
+- A real disk swap to a disk of another format.
+- What else restarts the count (PHYDIO, a BDOS call).
+
+**See also:** [DSKIO](DSKIO.md) · [DSKCHG](DSKCHG.md) · [GETDPB](GETDPB.md) · [CHOICE](CHOICE.md) · [DSKFMT](DSKFMT.md) · [MTOFF](MTOFF.md)
