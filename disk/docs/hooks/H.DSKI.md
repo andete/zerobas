@@ -20,6 +20,7 @@ string**. A program reads the bytes with PEEK, and writes them back with [DSKO$]
 |---|---|
 | `DSKI$(0)`: no sector | 2 Syntax error |
 | a string drive | 13 Type mismatch |
+| drive 3 or above | 62 Bad drive name |
 | drive 2 | the "Insert diskette for drive B:" swap prompt |
 | an argument of five or more integer digits | 6 Overflow |
 

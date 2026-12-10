@@ -16,13 +16,15 @@ Opens the file on the disk and fills BASIC's file block for it.
 | A | the device | — |
 | E | the mode (1, 2, 4, 8, or $80 for a tokenised SAVE) | — |
 | HL | a free file block | restored by BASIC |
+| FILNAM ($F866) | the name BASIC parsed, 8.3 in 11 bytes | — |
 | PTRFIL | — | the block |
 
 **Returns:** 4 bytes of BASIC's stack dropped.
 
 ## Behaviour
 
-The handler fills the [file block](../overview/file-channels.md#the-file-block). For an input file the first
+Mode 1 serves OPEN FOR INPUT, LOAD and MERGE; mode 2 OPEN FOR OUTPUT and SAVE ,A; $80 a tokenised SAVE. Modes
+2 and $80 make the file, or truncate one that exists. The handler fills the [file block](../overview/file-channels.md#the-file-block). For an input file the first
 data byte is already read ahead into +3 ($FF for a tokenised file, its identifier byte), and +7 is $80 for a
 tokenised file. For **append** the NMS 1200 sets +0 to 2 (output), +3 to $1A and +6 to the file's last
 position, so the next byte overwrites the closing Ctrl-Z.

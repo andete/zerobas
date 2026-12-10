@@ -11,7 +11,7 @@ Returns a integer as a 2-byte string of its raw bytes, for a random-file record.
 
 ## Behaviour
 
-The string is built through BASIC's own entries, as on [how a hook works](../overview/basic-hooks.md#a-string-result). The CV function ([CVI](H.CVI.md)) turns the bytes back.
+A float argument is truncated toward zero first. The string is built through BASIC's own entries, as on [how a hook works](../overview/basic-hooks.md#a-string-result). The CV function ([CVI](H.CVI.md)) turns the bytes back.
 
 ## Errors
 

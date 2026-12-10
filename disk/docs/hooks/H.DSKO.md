@@ -20,6 +20,7 @@ The buffer is the one [DSKI$](H.DSKI.md) reads into (the word at $F351). It writ
 | `DSKO$ 0`, or three arguments | 2 Syntax error |
 | `DSKO$` alone | 24 Missing operand |
 | a string drive | 13 Type mismatch |
+| drive 3 or above | 62 Bad drive name |
 | drive 2 | the swap prompt |
 
 ## Our implementation

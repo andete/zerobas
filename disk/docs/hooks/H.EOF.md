@@ -14,7 +14,7 @@ Answers whether an input file is at its end.
 | | In | Out |
 |---|---|---|
 | HL | the block | — |
-| DAC, VALTYP | — | an integer (VALTYP 2): −1 at the end, 0 before |
+| DAC, VALTYP | — | an integer (VALTYP 2): −1 at the end or at a Ctrl-Z, 0 before |
 
 **Returns:** BASIC's return word replaced: the result is a function value.
 

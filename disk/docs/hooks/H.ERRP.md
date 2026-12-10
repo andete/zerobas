@@ -39,6 +39,11 @@ None.
 
 `hk_errp` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
 
+## Differences from the reference
+
+For a code it prints, ours returns E = 1 and HL at two 0 bytes (BASIC skips E strings, then prints an empty
+one); the reference leaves E unchanged. BASIC prints the same either way.
+
 ## Evidence
 
 [The texts on the VG-8020](https://github.com/andete/zerobas/blob/cf7944b0b44b/scratchpad/AE_errtexts_vg.out) · [the exit registers](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_variants.out), [the hang with E = 0](https://github.com/andete/zerobas/blob/f222c7872a58/scratchpad/AE_fberr2_bisect.out)
