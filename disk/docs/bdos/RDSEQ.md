@@ -1,0 +1,52 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# RDSEQ ($14) — read the next record
+
+Reads the record at the FCB's current record into the DTA, and moves on to the next.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $14.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $14 | — |
+| DE | an open [FCB](../overview/fcb.md) | kept |
+| A | — | 0 read · 1 end of file |
+| the [DTA](../overview/fcb.md#the-dta) | — | the record's 128 bytes |
+
+## Behaviour
+
+RDSEQ reads record +32 of extent +12, then +32 counts up. The end of the file is the size in the FCB
+(+16), not the record count at +15: a file grown by a random write reads to its new end. A record inside the
+file that was never written reads back whatever the disk held.
+
+## Errors
+
+| Condition | A | DTA, current record |
+|---|---|---|
+| the record lies past the end of the file | 1 | both left |
+
+## Our implementation
+
+`wrseq_rd`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours. Gated rows of
+`make bdos-acceptance`, against the CF-3300: DOSL-D2 (a TYPE of COMMAND.COM to its end), DOSL-D3 (a COPY).
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
+- Read to the end: [NMS 1200](../../../scratchpad/XBREC1_run1.out) · [CF-3300](../../../scratchpad/XBREC1_run2.out) · [probe](../../../probes/bios/spec/xbrec1.asm)
+- The end is the size, not +15: [NMS 1200](../../../scratchpad/XBREC2_run1.out) · [CF-3300](../../../scratchpad/XBREC2_run2.out) · [probe](../../../probes/bios/spec/xbrec2.asm)
+- Past the end at record 10: [NMS 1200](../../../scratchpad/XBREC3_run1.out) · [CF-3300](../../../scratchpad/XBREC3_run2.out) · [probe](../../../probes/bios/spec/xbrec3.asm)
+
+## Not yet measured
+
+- A partial last record (a size not a multiple of 128): what the tail of the DTA holds.
+- Records past the first extent.
+
+**See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDSEQ](RDSEQ.md) · [WRSEQ](WRSEQ.md) · [FCLOSE](FCLOSE.md)

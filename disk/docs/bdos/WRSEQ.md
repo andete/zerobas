@@ -1,0 +1,77 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# WRSEQ ($15) — write the next record
+
+Writes the DTA's 128 bytes at the FCB's current record, and moves on to the next.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $15.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $15 | — |
+| DE | an open [FCB](../overview/fcb.md) | kept |
+| the [DTA](../overview/fcb.md#the-dta) | 128 bytes to write | left |
+| A | — | 0 written · 1 not written |
+
+## Behaviour
+
+The record goes to position +32 (the current record) of extent +12; +32 then counts up. The file grows when
+the record lies past its end. The first write after FOPEN or FMAKE clears bit 6 of +24 and sets the cluster
+words (+26, +28). The random record (+33) is left alone.
+
+**The write is held.** The 128 bytes go into the disk ROM's one data buffer. The sector reaches the disk
+only when a later WRSEQ moves on to another sector (of any file), or at [FCLOSE](FCLOSE.md), DSKRST, or a
+block write of that sector. Reads, FOPEN and SFIRST leave it held. A program that never closes its file
+loses the last sector.
+
+```mermaid
+sequenceDiagram
+    participant P as program
+    participant B as data buffer
+    participant D as disk
+    P->>B: WRSEQ record 0
+    P->>B: WRSEQ record 1 (same sector)
+    P->>B: WRSEQ record 4 (next sector)
+    B->>D: the first sector, records 0..3
+    P->>B: FCLOSE
+    B->>D: the last sector, then the directory entry
+```
+
+## Errors
+
+| Condition | What happens |
+|---|---|
+| the extent byte +12 is $FF | A = 1, nothing written |
+| the disk is full | A = 1 |
+| the disk is write-protected | nothing at the WRSEQ itself; the error comes when the held sector is written (at FCLOSE) |
+
+## Our implementation
+
+`wrseq_body`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
+
+## Differences from the reference
+
+Past the file's end, ours writes the record at the end of the file instead of at +32 within extent +12, and
+does not refuse extent 255. Tracked as D-FCBEXTENT.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; every rule above holds on both. Gated rows of `make bdos-acceptance`,
+against the CF-3300: BDOSX8 (twelve writes across a cluster boundary), BDOSX4 (a full disk), BDOSXW (write
+protect: [which call makes which write](../../../scratchpad/AE_wps4v_steps.out)), DOSL-D3 (a COPY).
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
+- Write, read back: [NMS 1200](../../../scratchpad/XBREC1_run1.out) · [CF-3300](../../../scratchpad/XBREC1_run2.out) · [probe](../../../probes/bios/spec/xbrec1.asm)
+- Bytes in order: [NMS 1200](../../../scratchpad/XBREC2_run1.out) · [CF-3300](../../../scratchpad/XBREC2_run2.out) · [probe](../../../probes/bios/spec/xbrec2.asm)
+
+## Not yet measured
+
+- WRSEQ inside a file (overwriting).
+- WRSEQ with a record size other than 0 at +14.
+
+**See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDSEQ](RDSEQ.md) · [WRSEQ](WRSEQ.md) · [FCLOSE](FCLOSE.md)

@@ -14,9 +14,18 @@
         - [SFIRST](../../disk/docs/bdos/SFIRST.md): volume labels, directories, other attributes.
         - [SNEXT](../../disk/docs/bdos/SNEXT.md): without SFIRST first; after the FCB changed; after another file
           call between them.
-        - [FSIZE](../../disk/docs/bdos/FSIZE.md): a size not a multiple of 128 (rounding); the record size at +14.
         - [FREN](../../disk/docs/bdos/FREN.md): a wildcard set refused part-way (what is left); a write-protected
           disk; an explicit drive byte.
         - [FDEL](../../disk/docs/bdos/FDEL.md): a write-protected disk; an explicit drive byte.
+      **bdos/**, the record functions (2026-12-10):
+        - [WRSEQ](../../disk/docs/bdos/WRSEQ.md): inside a file (overwriting); a record size other than 0 at +14.
+        - [RDSEQ](../../disk/docs/bdos/RDSEQ.md): a partial last record (the DTA's tail); past the first extent.
+        - [SETRND](../../disk/docs/bdos/SETRND.md): past the first extent.
+        - [RDRND](../../disk/docs/bdos/RDRND.md): record numbers with +35 / +36 set.
+        - [WRRND](../../disk/docs/bdos/WRRND.md): the cluster words after a write to a multi-cluster file; a
+          write-protected disk.
+        - [RDBLK](../../disk/docs/bdos/RDBLK.md): a read crossing from a held WRSEQ sector into the disk.
+        - [WRBLK](../../disk/docs/bdos/WRBLK.md): a write refused part-way on a write-protected disk.
+        - [WRZER](../../disk/docs/bdos/WRZER.md): a full disk; a write-protected disk.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

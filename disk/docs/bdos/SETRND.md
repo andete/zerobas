@@ -1,0 +1,54 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# SETRND ($24) — set the random record
+
+In CP/M, SETRND turns the sequential position into a random record number. MSX-DOS 1's does not.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $24.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $24 | — |
+| DE | an open [FCB](../overview/fcb.md) | kept |
+| FCB +33..+35 | — | 1 + (record size ÷ 2) × 65536 |
+| FCB +36 | — | left |
+| A | — | $12 (from \$F37D) |
+
+## Behaviour
+
+With the record size at +14 left 0, as FOPEN leaves it, SETRND sets the random record to **1**, whatever the
+current record and whatever the size of the file: after FOPEN, after two writes, after a read to the end, on
+an empty file and on a 6-record one. A program that uses SETRND the CP/M way, to continue randomly where it
+was reading sequentially, gets record 1.
+
+The DTA is left alone.
+
+## Errors
+
+None measured.
+
+## Our implementation
+
+`bb_setrnd`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm). It gives the
+same answer as the references, not CP/M's.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; holds on both, and on ours. Gated under MSX-DOS by DOSL-D6
+(`make bdos-acceptance`), where the record size is 64.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
+- After a read to the end: [NMS 1200](../../../scratchpad/XBREC1_run1.out) · [CF-3300](../../../scratchpad/XBREC1_run2.out) · [probe](../../../probes/bios/spec/xbrec1.asm)
+- After writes, after FOPEN, after a read: [NMS 1200](../../../scratchpad/XBREC2_run1.out) · [CF-3300](../../../scratchpad/XBREC2_run2.out) · [probe](../../../probes/bios/spec/xbrec2.asm)
+- Empty and 6-record files; +36: [NMS 1200](../../../scratchpad/XBREC3_run1.out) · [CF-3300](../../../scratchpad/XBREC3_run2.out) · [probe](../../../probes/bios/spec/xbrec3.asm)
+
+## Not yet measured
+
+- Past the first extent.
+
+**See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

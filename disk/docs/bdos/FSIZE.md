@@ -21,8 +21,12 @@ Puts the size of the file named in the FCB, counted in 128-byte records, into th
 
 ## Behaviour
 
-A file of 768 bytes gives 6. A program that wants to append sets the random record to the size this way and
-then writes at it. The rest of the FCB is left as entered.
+A file of 768 bytes gives 6; a size that is not a multiple of 128 is rounded up (200 bytes give 2). The record
+size at +14 does not change the unit: FSIZE always counts 128-byte records, and it clears +14 (keeping +15).
+The rest of the FCB is left as entered.
+
+FSIZE reads the size from the **directory**, so bytes written to a file that is still open are not counted
+until [FCLOSE](FCLOSE.md) writes the entry.
 
 ## Errors
 
@@ -43,9 +47,15 @@ Raw logs, for checking the tables above. Each holds one hex record per call (A, 
 - An empty file: 0: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
 - A 6-record file over $FF bytes; a missing file: [NMS 1200](../../../scratchpad/XBFILE3_run1.out) · [CF-3300](../../../scratchpad/XBFILE3_run2.out) · [probe](../../../probes/bios/spec/xbfile3.asm)
 
+The rounding, +14 and the directory: [NMS 1200](../../../scratchpad/XBBLK1_run1.out) ·
+[CF-3300](../../../scratchpad/XBBLK1_run2.out) · [probe](../../../probes/bios/spec/xbblk1.asm).
+
+## Differences from the reference
+
+None: ours clears +14 as the references do.
+
 ## Not yet measured
 
-- A size that is not a multiple of 128: whether it rounds up.
-- Whether the record size at +14 changes the unit.
+Nothing.
 
 **See also:** [The FCB](../overview/fcb.md)

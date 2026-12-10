@@ -1,0 +1,57 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# WRRND ($22) — write a record by number
+
+Writes the DTA's 128 bytes at the record the FCB's random record names.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $22.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $22 | — |
+| DE | an open [FCB](../overview/fcb.md); the record number at +33..+35 | kept |
+| the [DTA](../overview/fcb.md#the-dta) | 128 bytes to write | left |
+| A | — | 0 written · 1 not written |
+
+## Behaviour
+
+Inside the file, WRRND overwrites the record and the size stays. Past the end, the file grows to end with
+that record; the records in between are not written and hold whatever the disk held (use [WRZER](WRZER.md)
+to get zeros). The current record (+32) is set to the record written; the random record is not advanced.
+Like WRSEQ, the write clears bit 6 of +24.
+
+## Errors
+
+| Condition | What happens |
+|---|---|
+| the disk is full | the write is refused and no cluster is claimed: the disk image is the CF-3300's, byte for byte |
+
+## Our implementation
+
+`wrrnd_body`, reached through `bdos_tab` in [disk/kernel-console.asm](../../kernel-console.asm).
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; holds on both, and on ours. Gated rows of `make bdos-acceptance`,
+against the CF-3300: BDOSX6 (past the end: the size in the FCB and on the disk), BDOSXG-WRRND (a full disk,
+compared on the disk image too), DOSL-D6 and DOSL-D7.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, HL, the FCB, the DTA bytes the call touched), the reference's line first; the record layout is in the probe's header comment.
+- Record 5 of a 2-record file: [NMS 1200](../../../scratchpad/XBREC1_run1.out) · [CF-3300](../../../scratchpad/XBREC1_run2.out) · [probe](../../../probes/bios/spec/xbrec1.asm)
+- Inside the file, and growing: [NMS 1200](../../../scratchpad/XBREC2_run1.out) · [CF-3300](../../../scratchpad/XBREC2_run2.out) · [probe](../../../probes/bios/spec/xbrec2.asm)
+
+Records past 255 (32 KB) are their own records, read and written back as such:
+[NMS 1200](../../../scratchpad/XRRND1_run1.out) · [CF-3300](../../../scratchpad/XRRND1_run2.out) ·
+[probe](../../../probes/bios/spec/xrrnd1.asm).
+
+## Not yet measured
+
+- The cluster words (+26, +28) after a write to a file of more than one cluster.
+- A write-protected disk.
+
+**See also:** [The FCB, the DTA and the extent](../overview/fcb.md) · [RDRND](RDRND.md) · [WRRND](WRRND.md) · [SETRND](SETRND.md) · [FSIZE](FSIZE.md)

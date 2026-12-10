@@ -34,7 +34,9 @@ flowchart TD
 2. **Reference, one page per entry:**
    - [BIOS entries](bios/): DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT, ...
    - [BDOS functions](bdos/): files: [FMAKE](bdos/FMAKE.md) · [FOPEN](bdos/FOPEN.md) · [FCLOSE](bdos/FCLOSE.md) ·
-     [SFIRST](bdos/SFIRST.md) · [SNEXT](bdos/SNEXT.md) · [FSIZE](bdos/FSIZE.md) · [FREN](bdos/FREN.md) · [FDEL](bdos/FDEL.md)
+     [SFIRST](bdos/SFIRST.md) · [SNEXT](bdos/SNEXT.md) · [FSIZE](bdos/FSIZE.md) · [FREN](bdos/FREN.md) · [FDEL](bdos/FDEL.md);
+     records: [WRSEQ](bdos/WRSEQ.md) · [RDSEQ](bdos/RDSEQ.md) · [WRRND](bdos/WRRND.md) · [RDRND](bdos/RDRND.md) ·
+     [SETRND](bdos/SETRND.md) · [WRBLK](bdos/WRBLK.md) · [RDBLK](bdos/RDBLK.md) · [WRZER](bdos/WRZER.md)
    - [BASIC hooks](hooks/): e.g. [H.BAKU](hooks/H.BAKU.md)
    - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
 3. **[Every address on one page](index-by-address.md).**
