@@ -329,8 +329,8 @@
         ([`AE_openkill_ref.out`](../../scratchpad/AE_openkill_ref.out),
         [`AE_errpe_ref.out`](../../scratchpad/AE_errpe_ref.out),
         [`foreignbasic_openkill_run.out`](../../scratchpad/foreignbasic_openkill_run.out)).
-        - Residual: main prints the disk ROM's line by a CALSLT to $7F7C, a private crossing; H.RUNC's tail
-          prints it on a foreign BASIC already.
+        - ~~Residual: main prints the disk ROM's line by a CALSLT to $7F7C, a private crossing.~~ Gone 2026-12-09
+          (953f6280b): main serves the reference's hand-over ($7D31 / $4173) and the $7F7C entry was removed.
       ✅ **PARD CLAIMED (2026-12-08):** `A:` / `B:` returns A = the drive, HL past the prefix, the length two less,
         BASIC's return word dropped (NODE skipped); other names return plainly. Row prefix agrees.
       ✅ **RANDOM GET / PUT CONVERTED (2026-12-08):** NOFO parses `LEN=` (FRMQNT; 1..256, A kept: it is the
@@ -453,5 +453,4 @@
         count. Subject suites green (unit incl. 5 new tests/test_seqin.py string rows, inpquote, casquote, castail,
         cas-ascii, eofcas, input, inputary, inpredo, inputdn, seqmix, diskascii, input-devices, programs).
         docs/keywords/INPUT.md: its "cassette drops what follows the quote" Difference was stale since 2026-11-07
-        (casquote: all 9 rows SAME) -- removed. **Remaining from the classification: move 4 (the post-LOAD walk to
-        the sub ROM, ~150 B, needs sub room first -- sub page 1 was 23 B on 2026-12-03); the `bl_sp` / LF-blank rows above.**
+        (casquote: all 9 rows SAME) -- removed. **Move 4 is moot (2026-12-10, by reading): the LOAD family's conversion (79d936670) left the line walk to BASIC itself; the disk ROM holds no post-LOAD walk or tok_payload. Remaining from the classification: the `bl_sp` / LF-blank rows above.**
