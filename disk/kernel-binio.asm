@@ -13,7 +13,7 @@
 ; HO_BLOAD_RET); deciding from the call, not the statement text, is what keeps a THEN clause and a name
 ; parsed by a nested call right. The reference's word is not a hook cell (H.PARD, NULO,
 ; GETP and $FEB7 measured unequal), so where it returns to is its own; then it fires NULO, GETP and NTFL.
-; Evidence: scratchpad/AE_pardslot_ref.out (only BSAVE and BLOAD have slot 3 changed by H.PARD),
+; Evidence: disk/docs/hooks/H.PARD.md (only BSAVE and BLOAD have slot 3 changed by H.PARD),
 ; scratchpad/AE_bsload_ref.out, scratchpad/AE_pardtarget_ref.out, scratchpad/AE_nulodepth_ref.out.
 
 ; mpd_div -- A = the drive. When BASIC's slot 3 is the word BSAVE's or BLOAD's name parse returns to (the call,

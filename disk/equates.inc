@@ -79,7 +79,7 @@ DSKIO_ENTRY     equ     $4010   ; our DSKIO ($4000 + $10)
 ; corroborated by a black-box diff of the hook region between the VG-8020 (no disk)
 ; and the CF-3300 (disk): 35 slots carry an `F7 87 <addr> C9` stub there.
 ; The seven this ROM claims below are all among those 35 slots.
-; Evidence: probes/basic/basic_probe_nodisk.py, scratchpad/hookdiff_probe.py.
+; Evidence: probes/basic/basic_probe_nodisk.py, disk/docs/overview/basic-hooks.md.
 H_DSKF          equ     $FE12   ; DSKF
 H_MKI           equ     $FE30   ; MKI$
 H_MKS           equ     $FE35   ; MKS$
@@ -179,7 +179,7 @@ RDSLT           equ     $000C   ; MSX BIOS: A = the byte at HL in slot A (MSX2 T
 STARTUP_WORD    equ     $7D2F   ; main ROM: the word naming the machine's start-up-screen routine
 INIT_HIMEM      equ     $F195   ; INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry,
                                 ; = DRVA_DPB, our lowest cell above it
-                                ; Evidence: scratchpad/AE_diskhost2_ref.out.
+                                ; Evidence: disk/docs/overview/boot-and-init.md.
 
 DISKOP_SEL_DSKO equ     4       ; mirror of basic/sysvars.inc's -- main
                                 ; passes it in A on DSKO$'s second crossing of

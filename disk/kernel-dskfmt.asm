@@ -344,7 +344,7 @@ ccd_out:
 ; cinl_ctl -- in: A = a key below $20, not CR / BS (conin_line_body jumps here). Out: back into
 ; conin_line_body -- cinl_store (A = the key) or cinl_getchar -- or to the Ctrl-C handler.
 ; DISKVE's high byte tells MSX-DOS from BASIC, as bdos_dskio's (0 under BASIC).
-; Evidence: scratchpad/AE_bufinctl_keys.out.
+; Evidence: disk/docs/bdos/BUFIN.md.
 cinl_ctl:
                 ld      c, a
                 ld      a, (DISKVE + 1)

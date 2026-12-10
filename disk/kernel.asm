@@ -734,7 +734,7 @@ conin:
 ; overwrite it from its start. A trailing Ctrl-Z is stepped back onto, so the next byte overwrites it
 ; ("first\r\n\x1a" + APPEND "second" -> "first\r\nsecond\r\n\x1a"). The size field keeps the file's
 ; size (LOF). IX = the row, the file found (FAT_FIRSTCLUS / FAT_FILESIZE). Raises on a read failure.
-; Evidence: scratchpad/AE_bfiles_u2.out, scratchpad/AE_append_ref.out (+6 = $28 for a 41 B file).
+; Evidence: scratchpad/AE_bfiles_u2.out, disk/docs/hooks/H.NULO.md (+6 = $28 for a 41 B file).
 msn_app:
                 call    set_first           ; the row's first cluster
                 ld      hl,(FAT_FILESIZE)

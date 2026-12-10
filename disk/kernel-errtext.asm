@@ -37,7 +37,7 @@ ms_pard:
 ; (BASIC skips E strings first). E must not be zeroed: after the hand-over MS-BASIC hangs on it.
 ; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
 ; every register.
-; Evidence: scratchpad/AE_fberr2_bisect.out, scratchpad/AE_fberr2_variants.out.
+; Evidence: disk/docs/hooks/H.ERRP.md.
 hk_errp:
                 ld      a, e
                 sub     60

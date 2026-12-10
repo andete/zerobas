@@ -273,7 +273,7 @@ hsy_ok:
                 ; The CF-3300 goes by the work-area cell $F346 -- 0 after a data-disk boot, 255
                 ; once MSX-DOS ran; POKE 1 then CALL SYSTEM boots DOS, POKE 0 after a
                 ; DOS boot is Illegal function call.
-                ; Evidence: scratchpad/f346_run.out.
+                ; Evidence: disk/docs/fixed/50A9.md.
                 ld      a,(DOS_F346)
                 or      a
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call

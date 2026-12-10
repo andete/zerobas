@@ -44,7 +44,7 @@
                 ds      $4025 - $, $00
                 ; $4025 is the published FORMAT entry: MSX-DOS's `format` hands the whole dialogue to
                 ; it (observed trace).
-                ; Evidence: scratchpad/fmttrace.out.
+                ; Evidence: disk/docs/fixed/4025.md.
 k_4025:         jp      fmt_dos         ; $4025: FORMAT (kernel.asm)
                 ds      $402D - $, $00  ; pad $4028-$402C (unmeasured)
                 jp      k_402D          ; $402D: COMMAND.COM-load kernel entry (Tier-2)

@@ -83,7 +83,7 @@ dskio_head:
 ; dr_err -- a failed READ: record not found (8) answers 2 (NOT READY), as the CF-3300's DSKIO does for a sector
 ; missing from its track, IDs of another cylinder and a cylinder past the disk (sectors 1440 / 2000 of a 720 KB
 ; disk); every other code as the FDC gave it. A WRITE keeps 8, as there. Cy set on the way out.
-; Evidence: scratchpad/AE_dmkerr.out, scratchpad/AE_dskiocyl1.out.
+; Evidence: disk/docs/bios/DSKIO.md, scratchpad/AE_dskiocyl1.out.
 dr_err:
                 cp      8
                 scf

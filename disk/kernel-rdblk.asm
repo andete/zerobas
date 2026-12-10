@@ -328,7 +328,7 @@ ms_mkd:
 ; string space (collecting, or Out of string space, as that BASIC does) and leaves DSCTMP = [C, body] with
 ; DE = the body; $2F10 copies VALTYP bytes of DAC there; $2EF3 copies DSCTMP onto the temporary at TEMPPT.
 ; Each BASIC places the body by its own FRETOP convention, which a hand-made allocation here could not.
-; Evidence: scratchpad/AE_nmscalbas_ref.out (the NMS 1200's calls), scratchpad/AE_fbmki_fretop.out.
+; Evidence: disk/docs/overview/basic-hooks.md, "A string result".
 ms_mkstr:
                 ld      a,c
                 ld      (FACTYP),a          ; VALTYP = C: MKD$ widened a single in place
@@ -578,7 +578,7 @@ dsb_nl:                                     ; fmt_key_nl's CR LF too
 ; The conversion and verb hooks, each one of the 35 slots the CF-3300's disk ROM claims (black box)
 ; and each named in the MSX2 TH table. A row is the cell's index in the hook area (one byte; every cell here is an MSX hook,
 ; 5 B apart, $FDEF..$FFAC) and the handler. tools/check_dead_code.py reads the `hookrow` lines.
-; Evidence: scratchpad/hookdiff_probe.py.
+; Evidence: disk/docs/overview/basic-hooks.md.
 HOOK_LO         equ     H_DSKO              ; the lowest cell in the table
 hookrow         MACRO   cell, handler
     IF (cell - HOOK_LO) - ((cell - HOOK_LO) / 5) * 5

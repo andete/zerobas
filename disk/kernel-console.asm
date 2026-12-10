@@ -56,7 +56,7 @@ hk_dski:
 ; references) and BASIC's own `call` word (MS-BASIC's), then RDPRIM ($F380, page-3 RAM on every BIOS:
 ; `out ($A8),a / ld e,(hl) / ld a,d / out ($A8),a / ret`) puts page 1 back on BASIC (slot 0) and its
 ; `ret` lands in BASIC's evaluator.
-; Evidence: scratchpad/AE_fbdskf_all.out, scratchpad/AE_xcallf.out.
+; Evidence: disk/docs/overview/basic-hooks.md, scratchpad/AE_xcallf.out.
 hk_fn_exit:                                 ; in: DE = the HL BASIC gets back (DSKI$: the text past `)`)
                 ld      hl, 8               ; 3 CALLF words + BASIC's
                 ld      a, (HOOK_SLOT)

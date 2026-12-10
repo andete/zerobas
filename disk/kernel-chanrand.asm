@@ -236,7 +236,7 @@ bsv_fc:
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
 ; could see: registers out the same for every input, no byte of the caller's buffers changed
 ; (measured). A bare `ret`, as the other bodiless canonical entries (k_4919 ..). Must stay at $5C11.
-; Evidence: scratchpad/k5c11_run2.out, scratchpad/roboirq_run9.out.
+; Evidence: scratchpad/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
 
 ; bget -- A = the file's next byte, CF clear; CF set at its end. IX = the row.

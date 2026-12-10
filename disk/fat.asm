@@ -56,7 +56,7 @@ bb_dskrst:
 ; Clobbers A, DE. With CTRL held at boot (one drive, DRVCNT 1) slot 6 lives at SLOT6_CTRL
 ; (docs/ram-atlas.md) instead of the CF-3300's slot, which would overlap the FAT image;
 ; slots 1-5 stay the CF's.
-; Evidence: scratchpad/AE_s4_ctrllayout.out.
+; Evidence: disk/docs/overview/work-area.md.
 dout_row:
                 cp      6
                 jr      nz, drb_n
@@ -83,7 +83,7 @@ drb_lp:
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
 ; B $FF for C $F8 on the $F9 disk). An unreadable disk: getdpb's Cy / A, B 0. (HL: the DPB's
 ; media cell; the references' HL is a working value of their own.)
-; Evidence: scratchpad/XDENT3_run1.out.
+; Evidence: disk/docs/bios/DSKCHG.md.
 dc_unk:
                 push    bc
                 call    getdpb
@@ -1039,7 +1039,7 @@ wzg_pos:
 ; out  DISK_FCB_DRV / DISK_FCB_NAME as parse_disk_fcb leaves them; HL = the text past the expression.
 ;      56 / 62 raised. The string is copied to SECTOR_BUF and closed with a `"`, so the parser below follows
 ;      basic/pdfcb-body.inc + fcbname-body.inc (a `"` inside the string ends the name there).
-; Evidence: scratchpad/AE_frestr_both.out.
+; Evidence: disk/docs/overview/basic-hooks.md.
 fb_fname:
                 call    fb_fstr             ; HL = the name, DE = the text past the expression
                 push    de
@@ -1272,7 +1272,7 @@ dta_from_dos:
 ; for every later sector. A wrong read is only ever a false 0, and by the second
 ; read the handler has returned with EI, so a 1 from either is the truth. The
 ; last read's flags survive the `di` and the `ld a,0`.
-; Evidence: scratchpad/fdcgap_trace4.out.
+; Evidence: disk/docs/overview/hardware-and-driver.md.
 fdc_di_save:
                 ld      a, i            ; P/V = IFF2 (interrupts enabled?)
                 jp      pe, fdc_dis_x   ; PE -> IFF2 was set
