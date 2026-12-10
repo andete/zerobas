@@ -528,10 +528,12 @@ def disk_seeds(spans):
                  "bodies would report the whole ROM dead")
     out |= {h for h in hooks if h in spans.nodes}
     # pinned kernel contract entries (MSX-DOS calls them by address), the BDOS
-    # door, and the templates LDIR'd into page-3 RAM
+    # door, the templates LDIR'd into page-3 RAM, and hook_tab itself: INIT
+    # reaches the table through the HL that copying posd_bytes (just in front
+    # of it) leaves behind, so no instruction names it
     out |= {n for n in spans.nodes
             if re.match(r'k_[0-9A-F]{4}$', n)
-            or n in ('bdos_entry', 'init')
+            or n in ('bdos_entry', 'init', 'hook_tab')
             or n.endswith('_tmpl')}
     # (16) The pinned SFIRST / SNEXT entries ($4FB8 / $5006), which the MSX-DOS
     # kernel CALLs by address like the k_* entries but which carry their own
