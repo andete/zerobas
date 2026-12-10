@@ -32,7 +32,7 @@
 ; routine internals decoded. See docs/tier2-m19-spec.md.
 ;   in:  DE = new DTA pointer ; out: ($F23D) := DE ; all registers preserved
 
-; getalloc_body: the $505D kernel GETALLOC-time entry (tier2-m20-spec.md).
+; getalloc_body: the $505D kernel GETALLOC-time entry (disk/docs/bdos/ALLOC.md).
 ; BDOS $1B GETALLOC: return the volume's allocation geometry.
 ;
 ; Counts the $000 (free) entries of clusters 2..(rawTotal-1) with fcf_count (basic/fat-prim-body.inc, DSKF's
@@ -386,7 +386,7 @@ bsw_ok:
                 ret
 
 
-; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C (tier2-m26-spec.md sec 2.2).
+; fdel_body: MSX-DOS-1 kernel FDEL ($13), the body of canonical entry $436C.
 ; Contract: disk/docs/bdos/FDEL.md.
 ; CLEAN-ROOM. fdel_one finds and deletes the first match; fdel_body repeats it until none is left.
 ; Entry is a kernel-side FCB copy pointed to by DE (drive byte + 11-byte 8.3 name, zero-filled tail), the

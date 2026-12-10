@@ -7,7 +7,7 @@
 
 
 
-; --- MSX-DOS-1 kernel CONOUT-worker entry: $53A7 (tier2-m22b-conout53a7-spec.md) --
+; --- MSX-DOS-1 kernel CONOUT-worker entry: $53A7 (disk/docs/bdos/CONOUT.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for every BDOS CONOUT ($02) character (char in E);
 ; it emits E via CHPUT with A := E, body = conout_body.
 ; Clean-room: $53A7 is a de-facto page-1 kernel-ABI address (class of $4010/$5454), known from
@@ -529,7 +529,7 @@ msr_have:
 conout:
                 jp      conout_body     ; inter-slot CHPUT call
 
-; --- MSX-DOS-1 kernel DIRIN entry: $5462 (tier2-m22-cpmver-spec.md) ------
+; --- MSX-DOS-1 kernel DIRIN entry: $5462 (disk/docs/bdos/DIRIN.md, Kernel entry) ---
 ; The relocated kernel calls this page-1 entry for BDOS DIRIN ($07); the entry jumps to innoe_body (§4.6).
 ; rrnd_sector: recover the absolute logical sector number rrnd_position's seek loop last landed on
 ; (FAT_CLUSSEC - 1, FAT_CURCLUS as-is).

@@ -112,7 +112,7 @@ hrunc_h:
                 call    hr_rdmain           ; A = the low byte
                 ld      ixl, a
                 call    calbak              ; CALSLT in the main ROM's slot (disk/driver.asm)
-                ; --- the claims, in the CF-3300's moments (docs/ram-atlas.md, scratchpad/AE_diskhost2_ref.out):
+                ; --- the claims, in the CF-3300's moments (disk/docs/overview/boot-and-init.md, oracle):
                 ; H.RUNC claims to DOS_RESV_TOP ($DF93), the HIMEM MSX-DOS runs with; only Disk BASIC's start takes the
                 ; last piece, to $DE77 (CTRL held at power-on: the one-drive $E48D). Disk BASIC starts when init_p2
                 ; returns; MSX-DOS never returns from it, so the DOS path keeps $DF93. CTRL is read here, before init_p2,

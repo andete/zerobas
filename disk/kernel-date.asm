@@ -168,7 +168,7 @@ fdc_wp_chkrdy:
 ; gdate_handler jumps to gdate_body, which returns the stored date. Return contract (black-box, at the
 ; GDATE return $CC04): HL=year, D=month, E=day, A=day-of-week(0=Sun), BC=0, F=$44.
 ; `xor a` yields A=$00 and F=$44 (Z|P/V) exactly; the preceding loads do not disturb the flags.
-; Documented default + black-box return contract; no stock bytes. See docs/tier2-gdate-spec.md.
+; Documented default + black-box return contract; no stock bytes. See disk/docs/bdos/GDATE.md.
 gdate_handler:
                 jp      gdate_body          ; the stored date
 ; install_f365 -- copies f365_iord_tmpl to $F365. build_resident (init.asm) reaches it by a single 3-byte

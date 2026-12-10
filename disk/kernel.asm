@@ -488,7 +488,7 @@ bsw_err:                                    ; BDOS SEQWRITE's failure (kernel-di
                 ds      $5006 - $, $00  ; pinned: SNEXT entry
 snext:
                 jp      snext_body      ; find the next matching dir entry
-; --- MSX-DOS-1 kernel FSIZE entry: $501E (tier2-m28-blockrandom-spec.md) ----------
+; --- MSX-DOS-1 kernel FSIZE entry: $501E (disk/docs/bdos/FSIZE.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS FSIZE ($23) (same dispatcher
 ; class as $4788/$4793: DE=$DA40 kernel FCB copy, A=$25/B=$00/C=$00, ret=$D88A; tier2-m28-blockrandom-spec.md
 ; §3.1/§3.2). A 3-byte `jp fsize_body` wires it. Body = fsize_body: GET FILE SIZE (fat_mount +
@@ -519,7 +519,7 @@ wrr_lp:
                 ds      $501E - $, $00  ; pinned: FSIZE entry
 k_501E:
                 jp      fsize_body      ; $501E: BDOS $23 FSIZE canonical entry
-; --- MSX-DOS-1 kernel LOGIN entry: $504E (tier2-m22-cpmver-spec.md) ------
+; --- MSX-DOS-1 kernel LOGIN entry: $504E (disk/docs/bdos/LOGIN.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS LOGIN ($18), for the
 ; online-drive bitmap. Body = login_body.
 ; CLEAN-ROOM: published LOGIN online-drive-bitmap contract (map.grauw.nl) +
@@ -585,7 +585,7 @@ a0_ix:
                 ds      $5058 - $, $00  ; pinned: SETDTA-cache entry
 setdta_cache:
                 jp      setdta_cache_body ; ($F23D) := DE (the runtime DTA)
-; --- MSX-DOS-1 kernel GETALLOC entry: $505D (tier2-m20-spec.md) -----
+; --- MSX-DOS-1 kernel GETALLOC entry: $505D (disk/docs/bdos/ALLOC.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS GETALLOC ($1B), for the DIR
 ; "nn bytes free" footer. Entry registers match the CF-3300's (C=$1B BC=$5D1B DE=$D100 HL=$C924
 ; IX=$F195; tier2-m20-spec.md §2). Exit (map.grauw.nl _ALLOC): A=sectors/cluster, BC=bytes/sector,
@@ -600,7 +600,7 @@ setdta_cache:
                 ds      $505D - $, $00  ; pinned: GETALLOC entry
 getalloc:
                 jp      getalloc_body   ; FAT free-cluster scan
-; --- MSX-DOS-1 kernel DSKRST entry: $509F (tier2-m22-cpmver-spec.md) -----
+; --- MSX-DOS-1 kernel DSKRST entry: $509F (disk/docs/bdos/DSKRST.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS DSKRST ($0D), to flush/reset the
 ; disk work area. k_509F jumps to dskrst_fl, which writes a dirty FAT out and falls to w50a9_stub,
 ; whose register contract is DSKRST's. Real flush semantics are unverifiable here (no dirty buffers at
@@ -674,19 +674,19 @@ w50a9_stub:
                 ld      hl, W50A9_RET_HL ; HL = $F359
                 ret                     ; AF=$0042, BC/IY untouched
 
-; --- MSX-DOS-1 kernel CONIN line-read entry: $50E0 (tier2-conin-spec.md) --
+; --- MSX-DOS-1 kernel CONIN line-read entry: $50E0 (disk/docs/bdos/BUFIN.md, Kernel entry) ---
 ; BUFIN (BDOS func $0A) has the relocated kernel CALL a disk-ROM console-line routine. Black-box
 ; contract (guarded callseq): entry $50E0, regs identical to the CF-3300's at first entry (DE=$DA40
 ; HL=$C924 ret=$D88A); DE -> buffer, [DE]=max length (the published func-$0A layout: [+0]=max /
 ; [+1]=count / [+2..]=chars). No return register: the result lives in the buffer. Body =
 ; conin_line_body: the func-$0A buffered-line read from the published CHGET ($009F) / CHPUT ($00A2)
 ; / func-$0A buffer ABI; the stock routine's internals were never read (tier2-conin-spec.md §3).
-; --- MSX-DOS-1 kernel SELDSK-time entry: $50D5 (tier2-m17-spec.md) --------
+; --- MSX-DOS-1 kernel SELDSK-time entry: $50D5 (disk/docs/bdos/SELDSK.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS SELDSK (func $0E) (registers
 ; identical to the CF-3300's at entry: AF=0044 BC=D50E DE=D3FF HL=D349 IX=F459 IY=DC5B, ret=D88A;
 ; tier2-m17-spec.md §2.1). Contract: read the logical-drive count from $F347 into A, preserve
 ; BC/DE/HL/IX/IY (F irrelevant so far, §4). Body = seldsk_set, via seldsk_drv.
-; --- MSX-DOS-1 kernel CURDRV-time entry: $50C4 (tier2-m18-spec.md) ---------
+; --- MSX-DOS-1 kernel CURDRV-time entry: $50C4 (disk/docs/bdos/CURDRV.md, Kernel entry) ---
 ; The relocated kernel CALLs this page-1 entry while processing BDOS CURDRV (func $19) (registers
 ; identical to the CF-3300's at entry: AF=0044 BC=C419 DE=D3FF HL=D502 SP=DBFE IY=DC5B, ret=D88A;
 ; tier2-m18-spec.md §2.1). Contract (readwatch causal pin): read the current-drive index from $F247

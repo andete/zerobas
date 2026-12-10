@@ -7,7 +7,7 @@
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: scratchpad/AE_diskhost2_ref.out;
-; docs/concepts/disk-rom-host.md item 2). The file area sits on top: FCB #1 at HIMEM - 265, FCB #0 at
+; disk/docs/overview/boot-and-init.md, "INIT"). The file area sits on top: FCB #1 at HIMEM - 265, FCB #0 at
 ; HIMEM - $212, the pointer table FILTAB = FCB #0 - 4 holding the two, NULBUF = FCB #0 + 9; then
 ; MEMSIZ = FILTAB - 2, STKTOP = MEMSIZ - 200, SAVSTK = STKTOP - 2. FRETOP is left alone (BASIC's next
 ; CLEAR sets it); MAXFILES is 1. The main ROM recomputes the same cells at its next clear_vars, so this
@@ -89,13 +89,12 @@ init:
                 ; (so a foreign MSX-BASIC / MSX-DOS host reaches our DSKIO), the
                 ; BASIC-extension hooks, and H.RUNC (init_p2).
                 ;
-                ; 🏗️ D-DISKROMHOST step 2 (2026-11-24): INIT IS PHASE 1 ONLY -- the
-                ; slot byte, the HIMEM claim and the hooks, nothing else -- and
-                ; everything below `init_p2` runs from H.RUNC ($FECB), as a stock disk
-                ; ROM does it (docs/concepts/disk-rom-host.md items 1-3: the INIT runs
-                ; on the host's boot-scan stack INSIDE the RAM a disk ROM claims, with
-                ; MS-BASIC's layout still there; the stock ROMs patch H.RUNC in INIT
-                ; and boot MSX-DOS from inside the cold start's H.RUNC call). zerobas's
+                ; INIT is phase 1 only -- the slot byte, the HIMEM claim and the hooks
+                ; -- and everything below `init_p2` runs from H.RUNC ($FECB), as a stock
+                ; disk ROM does it (disk/docs/overview/boot-and-init.md: the INIT runs on
+                ; the host's boot-scan stack below the RAM it claims, with MS-BASIC's
+                ; layout in place; the stock ROMs claim H.RUNC in INIT and boot MSX-DOS
+                ; from inside the cold start's H.RUNC call). zerobas's
                 ; main ROM calls H.RUNC once after its scan (basic/interp.asm), so
                 ; the order on the DISK machine is the one it had: phase 2 before the
                 ; banner, the DOS boot before BASIC.
@@ -122,7 +121,7 @@ install_basic_hooks:
                 ld      hl, INIT_HIMEM - GETWRK_AREA
                 call    layout_rebuild
                 ld      hl, FWBUF           ; publish the DSKI$/DSKO$ buffer at the
-                ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (docs/spec-basic-dskio.md)
+                ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 xor     a                   ; no disk-error handler under BASIC:
                 ld      (DISKVE + 1), a     ; bdos_dskio's key
                 ld      hl, hook_tab

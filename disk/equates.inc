@@ -143,7 +143,7 @@ PROCNM          equ     $FD89   ; PUBLISHED: a CALL statement's name, 0-terminat
 STREND          equ     $F6C6   ; PUBLISHED: the arrays' end -- CALL FORMAT's work area starts here
 FRETOP          equ     $F69B   ; the string heap's low boundary -- the work area ends below it
 ; MS-BASIC's published layout cells, which a disk ROM rebuilds under each
-; HIMEM it claims (docs/concepts/disk-rom-host.md item 2; MSX2 TH work-area map)
+; HIMEM it claims (disk/docs/overview/boot-and-init.md, "INIT"; MSX2 TH work-area map)
 MEMSIZ          equ     $F672   ; PUBLISHED: top of string space
 TEMPPT          equ     $F678   ; PUBLISHED: the next free temporary string descriptor
 ARG             equ     $F847   ; PUBLISHED: the math pack's second operand (8 B)

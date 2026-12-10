@@ -157,8 +157,8 @@ const_body:
 ; Real flush semantics are unverifiable (no dirty buffers at these call sites): the register
 ; contract is the observable surface (§8.4).
 
-; --- conin_line_body - the $50E0 CONIN line routine (M13; tier2-conin-spec.md v3) ---
-; The documented BDOS func-$0A buffered-line read (tier2-conin-spec.md v3), written from the
+; --- conin_line_body - the $50E0 CONIN line routine (disk/docs/bdos/BUFIN.md) ---
+; The documented BDOS func-$0A buffered-line read (disk/docs/bdos/BUFIN.md), written from the
 ; published CHGET ($009F) contract, the CONOUT veneer (echo) and the func-$0A buffer layout
 ; ([DE+0]=max/[DE+1]=count/[DE+2..]=chars). Reached from the $50E0 veneer
 ; (jp conin_line_body). No return register: the result lives in the buffer. One CHGET per
