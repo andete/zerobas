@@ -19,7 +19,9 @@ starts to agree turns the suite RED ("XPASS") until it is moved out of OPEN -- s
 Normalised before comparing, each a KNOWN divergence with its own record:
   * the disk ROM's line: "zerobas Disk BASIC" vs "Disk BASIC version 1.0" (D-FOREIGNBASIC step 3: the text is
     Joost's "ZB Disk BASIC 1.0" -- a chosen difference, not a defect);
-  * "Bytes free": ours 2 B fewer (the FCB area sits 2 B lower: FILTAB $DC61 vs $DC63, todo/done/D-FOREIGNBASIC.md).
+  * "Bytes free": ours 2 B fewer. The disk ROM's RAM claim is the CF-3300's (HIMEM $DE77, as disk/equates.inc
+    DISK_HIMEM); the NMS 1200 claims 2 B less ($DE79). The CF-3300 + its own BASIC gives the same 23408 as ours
+    (scratchpad/AE_fre2.out) -- the disk interface's own figure, as the FORMAT row's (REF_FOR).
 
 Vacuity: a row whose REFERENCE screen is empty, or lacks the row's own anchor text, is an instrument fault (exit 2).
 Clean-room: both machines are black boxes; screens only.
@@ -40,6 +42,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import omsx_repl  # noqa: E402
 import probe_tmp  # noqa: E402
 from disk_probe_callsystem import DEFAULT_DOS_DISK, TO_BASIC  # noqa: E402  (the MSX-DOS 1 disk, A> -> BASIC)
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import make_test_dsk as mtd  # noqa: E402  (the FAT12 image builder behind disk/test720.dsk)
 
 ZB = "ZB_FOREIGN_VG_8020"
 REF = "REF_VG_8020_NMS_1200"
@@ -48,6 +52,10 @@ DSK = os.path.join(REPO, "disk", "test720.dsk")
 # (name, lines, anchor the REFERENCE screen must contain -- the vacuity guard)
 ROWS = [
     ("banner", None, "Bytes free"),
+    # The boot hand-over runs AUTOEXEC.BAS when the disk holds it (BOOT_DISKS): tokenised, ASCII, an empty file.
+    ("autotok", None, "[3h]"),
+    ("autoasc", None, "[A]"),
+    ("autoempty", None, "Bytes free"),
     ("files", ['FILES'], "PROG"),
     ("files_pat", ['FILES "*.BAS"'], "PROG2"),
     ("files_nf", ['FILES "NOPE"'], "File not found"),
@@ -149,6 +157,21 @@ REF_FOR = {"format": "National_CF-3300", "dosbasic": "National_CF-3300"}
 # screen at A> on it (scratchpad/AE_fbbasent.out), so these compare against the CF-3300 too.
 DOS_ROWS = {"dosbasic"}
 
+
+def _boot_disk(content: bytes) -> bytes:
+    """A disk holding AUTOEXEC.BAS alone, built on the host (no machine writes it, so neither side's SAVE is in the row)."""
+    img = mtd.Fat12Image()
+    img.add_file("AUTOEXEC", "BAS", content)
+    return img.finish()
+
+
+# Rows booted from a disk built here instead of disk/test720.dsk; the row's lines are None (the boot screen).
+BOOT_DISKS = {
+    "autotok": lambda: _boot_disk(mtd.make_basic_file(mtd.prog3_bas_body())),   # 10 PRINT "[3h]", tokenised
+    "autoasc": lambda: _boot_disk(b'10 PRINT "[A]"\r\n\x1a'),                  # the same, ASCII
+    "autoempty": lambda: _boot_disk(b""),
+}
+
 NORM = [(re.compile(r"ZB Disk BASIC 1\.0|Disk BASIC version 1\.0"), "<the disk ROM's line>"),
         (re.compile(r"\b\d+ Bytes free"), "<n> Bytes free")]
 
@@ -169,7 +192,11 @@ def norm(screen: str) -> str:
 
 def run(machine: str, name: str, lines) -> str:
     dsk = probe_tmp.tmp(f"foreignbasic_{machine}_{name}.dsk")
-    shutil.copyfile(DEFAULT_DOS_DISK if name in DOS_ROWS else DSK, dsk)
+    if name in BOOT_DISKS:
+        with open(dsk, "wb") as f:
+            f.write(BOOT_DISKS[name]())
+    else:
+        shutil.copyfile(DEFAULT_DOS_DISK if name in DOS_ROWS else DSK, dsk)
     if name in DOS_ROWS:                                # DOS answers its own date prompt; TO_BASIC does the rest
         cases, reset = [("direct", list(lines))], ("",)
     elif lines is None:                                   # the boot screen: answer the date prompt, nothing else

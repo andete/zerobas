@@ -132,6 +132,10 @@
           keeps unread.
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
+          ✅ **Explained (2026-12-10, scratchpad/AE_fre2.out, work-area cells by PEEK):** HIMEM is $DE77 on ours and
+          on the CF-3300, $DE79 on the NMS 1200; everything below (MEMSIZ, STKTOP, FILTAB, the blocks) follows it.
+          The CF-3300 with its own BASIC shows FRE(0) 23408, as ours. So the 2 B are the disk interface's RAM claim,
+          and ours is the CF-3300's (DISK_HIMEM), the interface this ROM implements -- not a defect.
         - 🧭 **JOOST 2026-12-09: (A), the disk ROM's hand-over, as the reference.** ✅ **Done (2026-12-09):** the hand-over
           (disk/kernel-errtext.asm hrunc_tail) writes `0,RUN"AUTOEXEC.BAS",0` and the trampoline at BUF+9 on both
           hosts, the quote zeroed when auto_find finds no file, and once after a running program's $4022 ('B','B',
@@ -310,6 +314,7 @@
         ([`AE_printcol_ref.out`](../../scratchpad/AE_printcol_ref.out),
         [`foreignbasic_printcol_run.out`](../../scratchpad/foreignbasic_printcol_run.out)).
         - Residual: the reference's APPEND leaves +3 = $1A (the Ctrl-Z it stopped on), ours 0; nothing seen reads it.
+          ✅ A known difference (Joost 2026-12-10: "this seems an acceptable difference").
         - H.POSD: BASIC's own name parse calls it when a name starts with `*` (FILES "*.BIN" on the reference:
           FILE, PARD, POSD, NODE); `A*.TXT`, `Q?.TXT`, `A:*.BIN` do not. OPEN / LOAD / BLOAD of `*.X` and `*` are
           Bad file name on both machines; ours never reaches BASIC's parse for FILES. No screen difference found.
@@ -365,6 +370,8 @@
         So the disk-ROM price is a DELTA (likely a saving: the generic layer leaves), not the budget's "500-1500?" added.
       ✅ **Fixed 2026-12-09 (Joost's (A), above; scratchpad/AE_autoexec_ref.out).** Residual: foreignbasic-acceptance
         still has no boot row; the four cases are scratchpad/autoexec_ref.py's.
+        ✅ Boot rows added (2026-12-10): autotok, autoasc, autoempty, each on a disk built on the host holding
+        AUTOEXEC.BAS alone; SAME on both (scratchpad/AE_fbautoexec_acc.out).
         Was: 🔴 **AUTOEXEC.BAS DOES NOT RUN AT BOOT ON A FOREIGN BASIC (found 2026-12-09, by reading):** hrunc_tail
         (disk/kernel-errtext.asm) copies `0,"RUN",0` to BUF+9 whatever the disk holds; the references write
         `RUN"AUTOEXEC.BAS` when the file is there and cut it to `RUN` when it is not (docs/archive/disk/disk-basic-hooks.md,
