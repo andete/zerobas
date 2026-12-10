@@ -841,13 +841,9 @@ dsx_lp:
                 ld      a,l
                 ret
 
-; ms_eof -- H.EOF: HL = the block. DAC := -1 (VALTYP 2) when an input file's next byte is the end or a
-; Ctrl-Z, else 0, through MAKINT ($2F99), as the NMS 1200's.
-; ms_loc / ms_lof -- H.LOC / H.LOF: HL = the block. DAC := the value as a double (VALTYP 8): LOF the size
-; (+16..19, the bytes committed in whole records for a file being written), LOC the random record (+33..35):
-; the bytes read into the record for an input file (256 after the first line of a 1,293 B one), the bytes
-; written in whole records for an output one.
-; Evidence: scratchpad/AE_chanret_ref.out (the result's type), scratchpad/AE_outfam_acc.out (rows eofloc, eofbig).
+; ms_eof -- H.EOF. Contract: disk/docs/hooks/H.EOF.md. The integer goes through MAKINT ($2F99), as the NMS 1200's.
+; ms_loc / ms_lof -- H.LOC / H.LOF. Contract: disk/docs/hooks/H.LOC.md, H.LOF.md. LOF reads the FCB's size
+; (+16..19), LOC its random record (+33..35).
 ms_eof:
                 ei                          ; a refill is sector I/O
                 ld      a,(hl)

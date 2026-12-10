@@ -191,11 +191,8 @@ st_de:
                 ; scratch in init.asm (§5 there).
                 include "basic/fatio-body.inc"
 
-; ms_bins -- H.BINS, SAVE of the program tokenised: PTRFIL = the block NULO opened with mode $80. The file is
-; $FF, then the text from TXTTAB up to VARTAB (its $0000 end link included), then it is closed, PTRFIL = 0, as
-; the reference leaves it. HL kept. The SP at the cell's `ret` is the entry SP there, the return word replaced
-; (as EOF's): this ROM drops BASIC's return word.
-; Evidence: scratchpad/AE_chanall_ref.out (the SAVE"T.BAS" trace), scratchpad/AE_bins_ref.out (its exit).
+; ms_bins -- H.BINS, SAVE tokenised. Contract: disk/docs/hooks/H.BINS.md. The file is $FF, then the text from
+; TXTTAB up to VARTAB (its $0000 end link included). HL kept.
 ms_bins:
                 ei
                 push    hl
@@ -221,9 +218,8 @@ msb_lp:
 
 ; ms_binl -- H.BINL: LOAD of a tokenised file, after ms_nulo opened it (DISK_FCB_NAME; +7 = $80 sent BASIC
 ; here). The program goes to TXTTAB and VARTAB := its end, then the statement ends through a direct-mode
-; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). The reference
-; returns to BASIC for `,R`; the word it returns through is not one BASIC pushed
-; (docs/archive/disk/disk-basic-hooks.md), so this ROM asks BASIC to run the program instead.
+; line (hd_line): `:CLEAR` for LOAD (FILNAM+0 = 0), `:RUN` for LOAD ,R (FILNAM+0 = $FF). Why not the
+; reference's return for `,R`: disk/docs/hooks/H.BINL.md, Differences.
 ; The bytes come through the FAT stream (fat_io_find from the start, then the marker), as the sectors
 ; land in place in hdl_direct: the loop that keeps the load at the CF-3300's speed.
 ms_binl:

@@ -366,15 +366,9 @@ dta_chunk:
                 ld      hl, (BDOS_DTA)      ; HL = the caller's bytes
                 jp      P1_BLIT             ; LDIR with page 1 = RAM; HL / DE past, BC = 0
 
-; ms_nulo -- H.NULO, an open: HL = the block, A = the device, E = the mode, FILNAM = the name. The block is
-; filled as MS-BASIC's (+0 the mode, +1/+2 the FCB, +3 the byte read ahead, +4 the device, +6 the position) and
-; PTRFIL := the block; back to BASIC with HL = the word BASIC pushed (its text). Mode 1 (OPEN FOR INPUT, LOAD,
-; MERGE): the file read one byte ahead, B = that byte, DE = the length. Mode 2 (OPEN FOR OUTPUT, SAVE ,A) and
-; $80 (SAVE): the file made or truncated. Mode 4 (random): the file kept, or made when missing; its record
-; length is H.NOFO's LEN=. The record (+9) is not touched: the CF-3300 leaves it as RAM held. Mode 8 (APPEND): the file's last record re-loaded, the position on its Ctrl-Z; the
-; block's mode is 2 after it, as on the reference. Other modes are not taken yet: a plain return leaves them to
-; BASIC.
-; Evidence: scratchpad/AE_filo_ref.out, scratchpad/AE_append_ref.out.
+; ms_nulo -- H.NULO, an open. Contract: disk/docs/hooks/H.NULO.md. Mode 4 keeps the file, or makes it when
+; missing, with H.NOFO's LEN= as its record length; the record (+9) is not touched, as the CF-3300 leaves it.
+; A mode other than 1, 2, 4, 8 and $80 is a plain return: BASIC's own code takes it.
 ms_nulo:
                 ld      b,a
                 ld      a,e
@@ -497,10 +491,8 @@ msn_txt:
                 ld      de,(FAT_FILESIZE)
                 ret
 
-; ms_filo -- H.FILO, one byte to an output file: HL = the block = PTRFIL; the byte is the high half of the
-; word BASIC pushed with AF (slot 1). Out: A = the byte, BC / DE / HL as BASIC pushed them (slots 2..4).
+; ms_filo -- H.FILO, one byte out. Contract: disk/docs/hooks/H.FILO.md (the byte is in slot 1's high half).
 ; Raises on a failed record write.
-; Evidence: scratchpad/AE_filo_ref.out.
 ms_filo:
                 ei                          ; a full record is sector I/O
                 ld      iy,10
@@ -525,8 +517,8 @@ ch_dropall:
                 jr      chd_hl
 
 
-; ms_inds -- H.INDS: HL = the block. A = its next byte, CF clear; at the end (or a Ctrl-Z, which stays)
-; A = $1A with CF set. BC, DE, HL go back as BASIC pushed them.
+; ms_inds -- H.INDS, one byte in. Contract: disk/docs/hooks/H.INDS.md. A Ctrl-Z stays in the file: each
+; read of it answers $1A with CF set again.
 ms_inds:
                 ei                          ; a refill is sector I/O
                 call    ms_row
@@ -539,12 +531,8 @@ msi_out:
                 ld      iy,8
                 jr      ch_dropall
 
-; ms_baku -- H.BAKU: INPUT # read a byte past a CR that was not an LF and gives it back, C = the byte,
-; HL = the block. It is held at +3, where the next H.INDS takes it. Then, as the NMS 1200's, the hook returns
-; to MS-BASIC's $6E41 whatever the caller: 8 bytes past the hook's return address in MS-BASIC, past its own
-; device code for the byte, which has none for a disk file (Internal error). BC, DE kept; HL = the held
-; byte's cell.
-; Evidence: scratchpad/AE_bakuexit_ref.out, scratchpad/AE_nmscalbas_ref.out (INPUT #).
+; ms_baku -- H.BAKU, a byte given back. Contract: disk/docs/hooks/H.BAKU.md (held at +3; the return to
+; $6E41 is written over the hook's return address). BC, DE kept; HL = the held byte's cell.
 ms_baku:
                 inc     hl
                 inc     hl
@@ -556,9 +544,7 @@ ms_baku:
                 ld      (ix+1),$6E          ; $6E41
                 ret
 
-; ms_ntfl -- H.NTFL, a close: HL = the block = PTRFIL. An output file first gets its Ctrl-Z, its partial
-; last record and its directory entry (size, first cluster, date), a random one its entry, as the CF-3300's
-; CLOSE; a failure raises with the file still open. Out: the block free (+0 := 0), PTRFIL := 0, A = 0, HL = the word BASIC pushed.
+; ms_ntfl -- H.NTFL, a close. Contract: disk/docs/hooks/H.NTFL.md.
 ms_ntfl:
                 ld      a,(hl)
                 cp      2

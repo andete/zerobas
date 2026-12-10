@@ -4714,7 +4714,7 @@ tool-index:
 	python3 tools/tool_index.py --write
 
 # The disk ROM's shipped documentation (disk/docs/) links by relative path only inside disk/; everything else is
-# a commit permalink, refused when its file has changed since the commit. <1 s, read-only.
+# a commit permalink, refused when its file has changed since the commit. About 15 s (one git history read per cited file), read-only.
 disk-docs-links-check:
 	python3 tools/disk_docs_links.py --check
 

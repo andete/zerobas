@@ -16,6 +16,7 @@ commit that changed the file, so the link shows the file as it was when the page
 
 Exit 0 clean, 1 refusals (listed), 2 usage."""
 import argparse
+import functools
 import os
 import re
 import subprocess
@@ -39,6 +40,7 @@ def pages():
                 yield os.path.relpath(os.path.join(dp, f), ROOT)
 
 
+@functools.lru_cache(maxsize=None)
 def last_commit(path):
     return git("log", "-1", "--format=%h", "--abbrev=12", "--", path)
 
@@ -48,10 +50,12 @@ def permalink(path, sha=None):
     return f"{REPO_URL}/{kind}/{sha or last_commit(path)}/{path}"
 
 
+@functools.lru_cache(maxsize=None)
 def stale(sha, path):
     return bool(git("rev-list", "-1", f"{sha}..HEAD", "--", path))
 
 
+@functools.lru_cache(maxsize=None)
 def at_commit(sha, path):
     r = subprocess.run(["git", "-C", ROOT, "cat-file", "-e", f"{sha}:{path}"], capture_output=True)
     return r.returncode == 0

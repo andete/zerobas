@@ -4,12 +4,10 @@
 ; The disk error texts, H.RUNC, the RANDOM chain walk and the kernel stub entries.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
-; ms_pard -- H.PARD, a file name's device prefix: HL = the name, E = its length. A drive prefix (`A:`, `B:`) is
-; this ROM's: A = the drive (1, 2), HL past the prefix, E two less, and BASIC's return word dropped, so its own
-; device parse and H.NODE are skipped, as on the reference. Any other single character before `:` is Bad
-; drive name. Any other name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or BLOAD also sends the statement back
-; to bsv_go after the name (mpd_div).
-; Evidence: scratchpad/AE_pard_ref.out, scratchpad/AE_pardslot_ref.out.
+; ms_pard -- H.PARD, a name's device prefix. Contract: disk/docs/hooks/H.PARD.md. A drive prefix drops BASIC's
+; return word, so its own device parse and H.NODE are skipped; out A = the drive (1, 2), E two less. Any other
+; name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or
+; BLOAD also sends the statement back to bsv_go after the name (mpd_div).
 ms_pard:
                 ld      a,e
                 cp      2
@@ -35,11 +33,8 @@ ms_pard:
                 jp      ms_iy2
 
 ; --- hk_errp: the disk error texts 60..71, on any BASIC (oracle: scratchpad/AE_errtexts_vg.out) ---
-; MS-BASIC's own table ends at 59; a disk ROM prints 60..71 through H.ERRP (MSX2 TH). A diskless VG-8020
-; answers "Unprintable error" for all twelve (oracle probe); the NMS 1200 prints them.
-; in: E = the code, HL = the text BASIC will print. A code printed here returns HL -> a 0 byte in RAM (BASIC
-; then prints an empty string) and E = 1 (BASIC skips E strings first, so HL is two 0 bytes); any other code returns E / HL as they came. E must not be
-; zeroed: after the hand-over (hrunc_tail) MS-BASIC hangs on it.
+; Contract and texts: disk/docs/hooks/H.ERRP.md. Here a printed code returns E = 1 and HL at two 0 bytes
+; (BASIC skips E strings first). E must not be zeroed: after the hand-over MS-BASIC hangs on it.
 ; The prefix is chosen by range, the suffix is the (code - 60)-th 0-terminated string of dke_txt. CHPUT keeps
 ; every register.
 ; Evidence: scratchpad/AE_fberr2_bisect.out, scratchpad/AE_fberr2_variants.out.
@@ -275,8 +270,7 @@ dxe_wrap:
                 jp      c, dxw_bad
                 pop     af
                 jp      dskio
-; ms_getp -- H.GETP: in HL = the file block + 4; out HL = the block, A = its mode (+0) with Z set for
-; a closed one and CF clear, BASIC's return word and the word it pushed dropped (ch_drop).
+; ms_getp -- H.GETP. Contract: disk/docs/hooks/H.GETP.md.
 ms_getp:
                 dec     hl
                 dec     hl
@@ -286,10 +280,8 @@ ms_getp:
                 and     a                   ; Z = not open, CF clear: the flags the reference leaves
                 ld      iy,4
                 jp      ch_drop
-; ms_mki -- H.MKI: MKI$'s argument as a 16-bit integer, then the string of its two bytes. BASIC hands the argument
-; unconverted (DAC / VALTYP, measured): an integer as it is; a float truncated toward zero from its BCD digits,
-; Overflow outside -32768..32767, as the CF-3300 answers.
-; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/mkirange_run.out.
+; ms_mki -- H.MKI. Contract: disk/docs/hooks/H.MKI.md. BASIC hands the argument unconverted (DAC / VALTYP):
+; a float is truncated toward zero from its BCD digits here.
 ms_mki:
                 ld      a,(FACTYP)
                 cp      2

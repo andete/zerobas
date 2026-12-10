@@ -1187,13 +1187,9 @@ f83_sfill:
                 inc     de
                 djnz    f83_sfill
                 ret
-; ms_dget -- H.DGET, GET / PUT: HL = the block = PTRFIL; the text after the file number is the word BASIC
-; pushed at slot 1. The verb is C, as BASIC enters the hook: $91 GET, $06 PUT (in a THEN / ELSE clause
-; too, where SAVTXT names the IF); kept in GP_FLAGS until the transfer. `,n` is the record (FRMEVL, then
-; rnd_parse's domain), none the next one, LOC + 1; record 0 is Illegal function call. Out: HL = the text
-; past the record, DE = slot 4, A = 0, PTRFIL = 0, BASIC's return word and two pushed words dropped, as the
-; reference.
-; Evidence: scratchpad/AE_dget_ref.out (the exit), scratchpad/AE_rand_ref.out, scratchpad/AE_dget_verb.out (C).
+; ms_dget -- H.DGET, GET / PUT. Contract: disk/docs/hooks/H.DGET.md. The verb in C is kept in GP_FLAGS until
+; the transfer. `,n` is read with FRMEVL, then rnd_parse's domain; none is the next record, LOC + 1; record 0
+; is Illegal function call. DE = slot 4 on the way out.
 ms_dget:
                 ei
                 ld      a,c

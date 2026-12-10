@@ -29,15 +29,9 @@ calbak:
 ; --- hk_dski / hk_dsko: DSKI$ / DSKO$ on MS-BASIC's hooks (H.DSKI / H.DSKO), one handler set for both BASICs ---
 ; Clean-room: the hook cells, CHRGTR / FRMEVL / NEWSTT / ERROR and DSKBUF_PTR are the MSX2 TH's published
 ; interface; the references are black-box oracles (registers, RAM >= $8000 and screens only).
-; Measured on the VG-8020: H.DSKO is a statement hook. HL / A are CHRGTR's state past DSKO$, so the
-; arguments are read through FRMEVL, never by hand, and it leaves by NEWSTT (fb_stmt_end). H.DSKI fires
-; at the DSKI$ token, before BASIC reads anything: the handler reads `(d,s)` itself and leaves as a
-; function with HL past `)`, the value "" (DAC+2 -> a length-0 descriptor in DAC itself, VALTYP 3).
-; The sector moves between (DSKBUF_PTR) and the disk with this ROM's own DSKIO; a failure raises the
-; mapped code (DISKOP_ERR). Errors as measured on the VG-8020 + NMS 1200, the CF-3300 and zerobas:
-; `DSKI$(0)` / `DSKO$ 0,700,1` Syntax error, `DSKO$` Missing operand (FRMEVL's), a string Type
-; mismatch, drive 3.. Bad drive name, 2 the B: swap prompt (drv_select).
-; Evidence: scratchpad/AE_sliceB_hooks.out, scratchpad/AE_step2_basic.out.
+; Contracts and errors: disk/docs/hooks/H.DSKI.md, H.DSKO.md. DSKO$'s arguments are read through FRMEVL,
+; never by hand; DSKI$'s value "" is a length-0 descriptor in DAC itself (DAC+2 -> DAC, VALTYP 3). The
+; sector moves with this ROM's own DSKIO; a failure raises the mapped code (DISKOP_ERR).
 hk_dski:
                 call    hkd_chr             ; HL -> `(`
                 cp      '('
@@ -96,14 +90,9 @@ fb_stmt_end:
                 ei
                 jr      hfx_page
 
-; ms_fiel -- H.FIEL, the FIELD statement: FIELD [#]n, w AS v$ [, w AS v$] ... As MS-BASIC calls the hook, HL is
-; the text after FIELD and A its first character (a numeric constant already read is BASIC's to resume: HL and
-; A go to its GETBYT as they came). Each v$ becomes a string of w bytes in the file's record (block+9 on); past
-; the record length is Field overflow. The file must be open (59) in random mode (61); a number past MAXFIL is
-; Bad file number (52). Then on to the next statement (fb_stmt_end).
-; BASIC's own GETBYT, PTRGET and SYNCHR-free parsing: the published entries of the MSX2 TH.
-; Evidence: scratchpad/AE_rand_ref.out, scratchpad/AE_fielhl_ref.out; probes/disk/foreignbasic_acceptance.py
-; rows field, fielderr.
+; ms_fiel -- H.FIELD. Contract and errors: disk/docs/hooks/H.FIELD.md. HL and A go to BASIC's GETBYT as they
+; came (a numeric constant already read is BASIC's to resume). Each v$ points into the record at block+9 on.
+; BASIC's own GETBYT and PTRGET: the published entries of the MSX2 TH.
 ms_fiel:
                 ei
                 cp      '#'
@@ -186,9 +175,7 @@ ms_strchk:
                 cp      3
                 ret
 
-; ms_lset / ms_rset -- H.LSET / H.RSET: HL = the text past the token, `v$ = s$`. s$'s bytes go into v$'s
-; own bytes: from the left (LSET) or the right (RSET), the rest blanks; a longer s$ loses its right end.
-; Then on to the next statement.
+; ms_lset / ms_rset -- H.LSET / H.RSET. Contract: disk/docs/hooks/H.LSET.md, H.RSET.md.
 ms_rset:
                 ld      a,1
                 db      $01                 ; ld bc,nn: skips the next two bytes
@@ -369,7 +356,7 @@ login_bits_done:
                 ret
 hkm_io:         ld      a,2
                 jp      hkm_out
-; ms_node -- H.NODE: the name carried no device, so the default drive, 0.
+; ms_node -- H.NODE: the default drive, 0. Contract: disk/docs/hooks/H.NODE.md.
 ms_node:
                 xor     a
                 ret

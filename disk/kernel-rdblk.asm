@@ -364,16 +364,7 @@ ms_mkstr:
 ; hand-mirrored in this ROM.
 
 ; --- hk_dskf: DSKF's body, run in the disk ROM ------------------------------
-; docs/disk/disk-code-home.md §2 for the hook; the drive bound below is measured on the CF-3300.
-;
-;   in   DAC+2        = the drive, VALTYP 2 -- MS-BASIC's convention on any BASIC
-;   out  DAC+2        = the free cluster count, DAC+0..1 = 0, VALTYP 2, back into BASIC's evaluator (hk_fn_exit);
-;                       or ERROR (hk_err_exit): 62 `Bad drive name` for a byte past the last drive, 5 `Illegal
-;                       function call` for a value that is not a byte
-;
-; The bound is measured: on the CF-3300 drives 0, 1 and 2 are accepted (0 and 1 answer 707; 2 prompts for the phantom
-; B:) while 3, 4, 8 and 9 all answer `Bad drive name`, so the rule is `drive <= 2`. Drive 2 prompts and waits on the
-; reference, so this only places the refusal boundary.
+; Contract and errors: disk/docs/hooks/H.DSKF.md. The refusal boundary is `drive <= 2`, measured on the CF-3300 (oracle).
 ;
 ; The count is a call-back: main's `fat_count_free` is a stub that dispatches DISKOP_SEL_FAT_COUNT_FREE to the SUB
 ; ROM's fatprim tenant, so the walk is neither here nor in main.
@@ -394,11 +385,8 @@ dskf_fac:
                 ld      (FACTYP), a         ; VALTYP 2 (ms_cv: A's type)
                 jp      hk_fn_exit
 
-; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD: the string argument's first 2 / 4 / 8 bytes as an integer /
-; single / double. The argument comes as a descriptor at DAC+2 (VALTYP 3, measured); FRESTR ($67D0) frees the
-; temporary and gives the descriptor. Shorter than the width: Illegal function call. As the NMS 1200's, $2F08
-; moves the bytes into DAC by VALTYP (an integer to DAC+2).
-; Evidence: scratchpad/AE_fbmkx_entry.out, scratchpad/AE_fbcvi_frestr.out, scratchpad/AE_nmscalbas_ref.out ($2F08).
+; ms_cvi / ms_cvs / ms_cvd -- H.CVI / H.CVS / H.CVD. Contract: disk/docs/hooks/H.CVI.md, H.CVS.md, H.CVD.md.
+; As the NMS 1200's, $2F08 moves the bytes into DAC by VALTYP (an integer to DAC+2).
 ms_cvi:
                 ld      c,2
                 jr      ms_cv

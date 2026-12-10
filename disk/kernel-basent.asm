@@ -397,7 +397,7 @@ swr_r:
 ; ms_nofo -- H.NOFO, OPEN's mode known: C = the mode, A = the file number (kept), HL = the text after `AS n`.
 ; A sequential mode returns BC = $0100. Random (4) takes `LEN = n` (FRMQNT; 1..256, 256 without it): DE = the length,
 ; BC = 1, HL past it; ms_nulo keeps it for the file. Out of 1..256: Illegal function call.
-; Evidence: scratchpad/AE_rand_ref.out (NOFO's exits).
+; Contract: disk/docs/hooks/H.NOFO.md.
 ms_nofo:
                 push    af                  ; [A = the file number, kept]
                 ld      a,c
