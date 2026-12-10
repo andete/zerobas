@@ -51,7 +51,8 @@ restarts the count: an "unchanged" answer, GETDPB and MTOFF do not. The DPB it f
 
 ## Differences from the reference
 
-- The window follows the CF-3300, not the NMS 1200 (D-DSKCHGTIME; which one to follow is Joost's call).
+- The window follows the CF-3300 (60 interrupts), not the NMS 1200 (49–56): one count cannot be both, and the
+  disk ROM follows the CF-3300.
 - The working registers when it reads differ (D-DSKCHGREGS).
 
 ## Evidence

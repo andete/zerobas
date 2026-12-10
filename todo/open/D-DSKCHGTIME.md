@@ -13,7 +13,7 @@
         CF"): dsk_aged 100 -> 60 interrupts, 0 B. After: XDENT8 / XDENT9 B for B the CF-3300's, XDENT3's XE3 3 / XE3 4
         too ([`XDENT3_cf3300_fix.out`](../../scratchpad/XDENT3_cf3300_fix.out), [`XDENT8_cf3300_fix.out`](../../scratchpad/XDENT8_cf3300_fix.out), [`XDENT9_cf3300_fix.out`](../../scratchpad/XDENT9_cf3300_fix.out); predicted: hit). mnt_keep's skip shares the
         window: the suites green, the 32 KB WSEEK 20.25 s (0.7x), test_mnt_keep's boundary 59 / 60.
-        🙋 Joost may prefer the NMS 1200's count (the VG-8020 is the BASIC reference): a one-constant change.
+        🧭 JOOST 2026-12-10: keep the CF-3300's 60. The NMS 1200's count stays a difference on DSKCHG's page.
       ➡️ LEFT: XE3 7 -- a GETDPB restarts zerobas's count (its boot-sector read stamps DSK_STAMP), not the CF-3300's
         or the NMS 1200's; and a FAILED read restarts it (XDENT5 / 6). Then re-run xdent1-7's row D and re-render
         DSKCHG.md / GETDPB.md (xdent_common.py keys its steps by run-file name).

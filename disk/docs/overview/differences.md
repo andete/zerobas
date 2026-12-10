@@ -22,7 +22,8 @@ that a program could see are listed first.
 ## Per entry
 
 - **[DSKCHG](../bios/DSKCHG.md):** 
-  - The window follows the CF-3300, not the NMS 1200 (D-DSKCHGTIME; which one to follow is Joost's call).
+  - The window follows the CF-3300 (60 interrupts), not the NMS 1200 (49–56): one count cannot be both, and the
+    disk ROM follows the CF-3300.
   - The working registers when it reads differ (D-DSKCHGREGS).
 - **[DSKFMT](../bios/DSKFMT.md):** The registers after a format (F, C, E, HL) differ. Tracked as D-DSKFMTREGS.
 - **[DSKIO](../bios/DSKIO.md):** 
