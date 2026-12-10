@@ -7,13 +7,13 @@
 ; $4000-$7FFF (page 1) and padded to a full page. It is built for an MSX1 with a
 ; built-in disk interface (the target machines carry it in an internal
 ; expansion slot); INIT learns its slot from the BIOS scan, not from a
-; constant. See README.md and disk/PROVENANCE.md.
+; constant. See README.md and zerobas's disk/PROVENANCE.md.
 ;
 ; CLEAN-ROOM DISCIPLINE: every constant, address, and algorithm here traces to
 ; an allowed source (MSX2 Technical Handbook, the FDC datasheet, Microsoft FAT
 ; spec, ECMA-107, openMSX/C-BIOS sources, or this project's own black-box
 ; oracle observations). Nothing is derived from any disk-ROM or MSX-BASIC
-; disassembly. See disk/PROVENANCE.md.
+; disassembly. See zerobas's disk/PROVENANCE.md.
 ;
 ; FDC NOTE: the CF-3300's actual FDC is the Fujitsu MB8877A; it is WD179x-family
 ; compatible, so the WD2793 datasheet is a faithful compatible-family reference

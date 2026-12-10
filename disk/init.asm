@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm (build with `pasmo -I disk`).
 ; ROM header + signature, INIT, DOS-boot bridge, $4030/$50A9, DRVTBL, work-area builders + templates
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- ROM skeleton -----------------------------------------------------------
                 org     $4000

@@ -14,7 +14,7 @@
 ; The FAT chain, directory and allocation primitives themselves are shared with
 ; the main ROM and come in as basic/*.inc bodies included from kernel.asm.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- BDOS WRITE calls (disk/PROVENANCE.md §BDOS interface, §FAT12 write-back) -
 

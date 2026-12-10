@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; KILL, NAME, COPY, FILES and the AUTOEXEC.BAS probe.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
 ; Main's ex_kill hands the cursor over and decodes the status; the body is here.

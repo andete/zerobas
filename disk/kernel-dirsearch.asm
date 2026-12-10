@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; Directory search (SFIRST / SNEXT), GETALLOC and the FCB-close bodies.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== runtime directory search (BDOS SFIRST $11 / SNEXT $12) =============
 ; sfirst_body / snext_body / dirscan_match: the bodies behind the $4FB8 (SFIRST) / $5006 (SNEXT) page-1 kernel

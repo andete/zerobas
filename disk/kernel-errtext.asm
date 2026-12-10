@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; The disk error texts, H.RUNC, the RANDOM chain walk and the kernel stub entries.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 ; ms_pard -- H.PARD, a name's device prefix. Contract: disk/docs/hooks/H.PARD.md. A drive prefix drops BASIC's
 ; return word, so its own device parse and H.NODE are skipped; out A = the drive (1, 2), E two less. Any other
 ; name returns plainly, A = its second character with the flags of a compare with ':'. A disk name in BSAVE or

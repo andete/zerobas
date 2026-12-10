@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; layout_rebuild, the shared FAT engine bodies and tokenised SAVE / LOAD.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- layout_rebuild: HIMEM := HL, and MS-BASIC's layout under it ---
 ; Cells: MSX2 TH work-area map. Own code; the values are measured (oracle: scratchpad/AE_diskhost2_ref.out;

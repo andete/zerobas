@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; BASENT, ASCII LOAD, CALL FORMAT, CALL SYSTEM, init_gate and the RANDOM record writer.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== BASENT, "start BASIC" from MSX-DOS ======================================
 ; COMMAND.COM's BASIC command reaches the disk ROM's $4022 (traced on the CF-3300 as a

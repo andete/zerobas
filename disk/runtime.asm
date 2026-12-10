@@ -6,7 +6,7 @@
 ; the br_* bridge templates that share its RAM block; dos_handoff; install_dos_env;
 ; relocated FCB and file-size helpers; gdp_ext.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- shared page-0 main-ROM inter-slot helpers (CONOUT M8 + int_h A-2) ----------
 ; br_mainin_tmpl (below) saves the current $A8 to PG_SV_A8 and pages the main BIOS ROM into

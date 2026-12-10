@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; RANDOM file channels (ms_dget's engine) and the DOS date (gdate_core).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== a RANDOM channel is the same FCB row, and its record I/O runs here ========
 ; (disk/docs/overview/file-channels.md) A RANDOM channel's row is the FCB row of the output channels: name

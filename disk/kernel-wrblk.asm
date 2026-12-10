@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; BDOS FSIZE ($23) and random block write WRBLK ($26).
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== $23 FSIZE + $26 WRBLK (disk/docs/bdos/FSIZE.md, WRBLK.md) =====
 ; A real GET FILE SIZE and a real RANDOM BLOCK WRITE.

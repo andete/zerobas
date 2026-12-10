@@ -11,7 +11,7 @@
 ; Also here: srd_load (sequential-read sector load), din_fetch, wzp_seed, hkn_up,
 ; wrblk_off24, ram_p1bits, the $41EF CPMVER entry and gtime_body.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; --- step 6: the page-0 MSX-DOS environment (provider-oracle-scope.md §8.4/§8.6)
 ; With RAM switched into page 0 the page-0 BIOS ROM is gone, so the standard

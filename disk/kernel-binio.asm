@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; BSAVE and BLOAD on a disk file, on any MS-BASIC.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; MS-BASIC has no hook for BSAVE / BLOAD's transfer: its own code knows only the cassette. As on the
 ; reference, H.PARD takes the statement over: when the name is a disk name (a drive prefix, or no device

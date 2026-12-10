@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; Random block read, the MKS$ / CVI / FIELD / DSKF hooks and the hook table.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== k47b2_body: BDOS RDBLK ($27), disk/docs/bdos/RDBLK.md =====
 ; Reached only via the k_47B2 veneer's `jp`.

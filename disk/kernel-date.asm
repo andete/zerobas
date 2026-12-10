@@ -3,7 +3,7 @@
 ; Part of zerobas-disk, included by disk.asm in layout order (build with `pasmo -I disk`).
 ; The date and time kernel entries, MKI$'s coercion and COPY's sector loop.
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
-; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
+; or a black-box oracle probe; nothing is derived from disassembly. See zerobas's disk/PROVENANCE.md.
 
 ; ===== Relocated Disk-BASIC routine bodies ($5456-$5FE4 gap) =====
 ; Each colliding routine's body lives here; its low-region slot holds `entry: jp entry_body`, and each
