@@ -380,7 +380,10 @@ ls_bsave:
                 jr      z,lbs_cas           ; matched "CAS:" -> tape (HL past the prefix)
                 ; A disk name: main's ms_bsave / ms_bload parse it as MS-BASIC does, through H.PARD, and the
                 ; disk ROM takes the statement over there (the addresses, ,S / ,R, the file, the statement's end).
-                call    ls_fcb              ; DISK_FCB (56 on a wildcard)
+                ; No wildcard test here: the arguments come first, as in MS-BASIC. A name that starts with `*`
+                ; goes through H.POSD, and the disk ROM refuses a wildcard when it opens the file.
+                ld      ix,p0_pdfcb_resume
+                call    p1cb                ; DISK_FCB
                 ld      de,p0_ms_bsave      ; a CONTINUATION
                 ret
 lbl_disk:                                   ; BLOAD's disk arm

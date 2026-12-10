@@ -123,6 +123,7 @@ H_RUNC          equ     $FECB   ; BASIC clears its program state (NEW / a typed 
                                 ; this ROM's phase 2 and DOS boot run from it (MSX2 TH hook table)
 H_GETP          equ     $FE4E   ; MS-BASIC: the file block's address and mode
 H_NODE          equ     $FEB7   ; MS-BASIC: the device of a name without one
+H_POSD          equ     $FEBC   ; MS-BASIC: a name that starts with `*` (the NMS 1200 writes `inc sp / inc sp / jp $6F1D` here)
 H_NULO          equ     $FE5D   ; MS-BASIC: open the file at the block (E = the mode)
 H_NTFL          equ     $FE62   ; MS-BASIC: close the file at the block
 H_BINL          equ     $FE76   ; MS-BASIC: LOAD of a tokenised file

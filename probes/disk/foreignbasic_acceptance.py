@@ -147,6 +147,10 @@ ROWS = [
     # A file open under another number is 54 in every mode; a closed one reopens (msn_open).
     ("open54", ['MAXFILES=3', 'OPEN "HI.TXT" FOR INPUT AS 1', 'OPEN "HI.TXT" FOR INPUT AS 2', 'OPEN "HI.TXT" AS 3',
                 'CLOSE 1', 'OPEN "HI.TXT" FOR INPUT AS 2:PRINT "[R]"', 'CLOSE'], "already"),
+    # A name that starts with `*` goes on past H.POSD ($6F1D): the arguments are parsed before the name is refused;
+    # `?` or `*` inside a name is Bad file name at the open. The H.POSD cell holds the NMS 1200's bytes.
+    ("wildname", ['BSAVE "*.BIN"', 'BSAVE "*.BIN",&HC000', 'BLOAD "*.BIN"', 'BSAVE "A?.BIN",&HC000,&HC001',
+                  'OPEN "A*.TXT" FOR OUTPUT AS 1', 'FOR I=0 TO 4:PRINT HEX$(PEEK(&HFEBC+I));" ";:NEXT'], "Bad file name"),
 ]
 OPEN = set()          # rows not yet expected to agree
 # A row whose subject is the DISK INTERFACE, not BASIC, compares against the interface ours implements: the FORMAT

@@ -1,0 +1,52 @@
+SAME  posdcell
+  ref:   Ok
+         FOR I=0 TO 4:PRINT HEX$(PEEK(&HFEBC+I
+         ));" ";:NEXT
+         33 33 C3 1D 6F
+         Ok
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+       
+         color  auto   goto   list   run
+⚠️ refcache: ZB_FOREIGN_VG_8020: name says reference, its ROM bytes say zerobas -- treated as ZEROBAS (measured, never replayed)
+SAME  bsvwild
+  ref:   Ok
+         BSAVE "*.BIN"
+         Syntax error
+         Ok
+         BSAVE "*.BIN",&HC000
+         Syntax error
+         Ok
+         BLOAD "*.BIN"
+         Bad file name
+         Ok
+         BSAVE "A?.BIN",&HC000,&HC001
+         Bad file name
+         Ok
+         BLOAD "*"
+         Bad file name
+         Ok
+         PRINT "[E]"
+         [E]
+         Ok
+       
+       
+       
+       
+         color  auto   goto   list   run
+refcache: 2 hit, 2 miss, 1 of the hits were ZEROBAS readings, 2 stored

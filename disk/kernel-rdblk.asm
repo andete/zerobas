@@ -223,17 +223,6 @@ setrnd_body:
                 ld      a, $25              ; A = L = $25 (MSX-DOS's, measured)
                 ld      l, a
                 ret
-; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
-bb_setrnd:
-                call    setrnd_body
-                ld      a, (ix+14)
-                rrca
-                and     $80
-                ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
-                ; Evidence: scratchpad/setrnd_run2.out.
-                ld      a, $12              ; A = L = $12
-                ld      l, a
-                ret
 
 ; wrrnd_extend: WRRND ($22) past-EOF file-size extension. Called by wrrnd_body right after the record's write_sector
 ; succeeds, before the CR side effect: grows the file's recorded size when a random-record write lands past the previous
@@ -590,6 +579,11 @@ hookrow         MACRO   cell, handler
                 db      (cell - HOOK_LO) / 5
                 dw      handler
                 ENDM
+; posd_bytes -- H.POSD's cell as the NMS 1200 writes it: `inc sp / inc sp / jp $6F1D`, MS-BASIC's name parse
+; going on past its own Bad file name for a name that starts with `*`. INIT copies it, and the copy leaves HL at
+; hook_tab. Evidence: scratchpad/AE_posd_cell.out.
+posd_bytes:
+                db      $33, $33, $C3, $1D, $6F
 hook_tab:
                 hookrow H_DSKF, hk_dskf
                 hookrow H_MKI,  ms_mki

@@ -7,13 +7,6 @@
 ; CLEAN-ROOM: own code.
 
 ; --- helpers for ni_numitem (basic/vars.asm) ---
-; ni_isdisk -- Z = the live INPUT channel is a DISK one (its byte source fat_io_seqbyte). Clobbers DE, HL.
-ni_isdisk:
-                ld      hl,(ARL_GETBYTE)
-                ld      de,fat_io_seqbyte
-                or      a
-                sbc     hl,de
-                ret
 ; ni_take -- A = the device's next byte, RAW (no CR-LF rule: ni_numitem applies its own); CF = the end. A disk is
 ; din_call op 1 (H.INDS), any other device its ARL_GETBYTE source. Clobbers BC, DE, HL.
 ni_take:

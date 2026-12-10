@@ -313,18 +313,6 @@ stmt_table:
     IF (low stmt_table) + 2 * STMT_TABLE_ROWS - 2 > 255
                 db      STMT_TABLE_ROWS_CROSS_A_PAGE__ES_IDX_WOULD_CARRY
     ENDIF
-; for_alloc -- ex_for's frame allocation (`call check_expr_errors_popbc / call
-; for_alloc`). A tail jump: ctl_alloc's carry and DE reach ex_for's `jp c,ef_over`.
-for_alloc:
-                ld      hl,FOR_FRAME
-                jp      ctl_alloc
-; cal_gb_past -- cal_getbyte (basic/cload.asm) asked at the latched terminal EOF: answer without crossing
-; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
-; stopped early.
-cal_gb_past:
-                inc     (hl)
-                scf
-                ret
     IF BASICINT_PINS
 ; Pin $72D4: the reference's tape-byte read, CALLED by Demonia (HL is its own
 ; pointer). Black-box on the VG-8020: A = the next byte off the tape, across block

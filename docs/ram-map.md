@@ -33,8 +33,8 @@ other component's cell at the same address; the `inside` column
 names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
-* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **471** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **100** in the MSX standard work area at or above `$F380`.
+* **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **472** in the MSX standard work area at or above `$F380`.
+* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -762,6 +762,8 @@ extents the standard already fixes would be noise, not rigour.
 | `$FEB2` |  | `disk` | `H_PARD` | MS-BASIC: a file name's device prefix |  |
 | `$FEB7` |  | `basic` | `H_NODE` | the device of a name without one: A = $FF in, the device out |  |
 | `$FEB7` |  | `disk` | `H_NODE` | MS-BASIC: the device of a name without one |  |
+| `$FEBC` |  | `basic` | `H_POSD` | a name that starts with `*`: a disk ROM goes on at $6F1D, else Bad file name |  |
+| `$FEBC` |  | `disk` | `H_POSD` | MS-BASIC: a name that starts with `*` (the NMS 1200 writes `inc sp / inc sp / jp $6F1D` here) |  |
 | `$FECB` |  | `basic` | `H_RUNC` | BASIC clears its program state: NEW / a typed line / RUN / the cold start |  |
 | `$FECB` |  | `disk` | `H_RUNC` | BASIC clears its program state (NEW / a typed line / RUN / the cold start): |  |
 | `$FEDA` |  | `basic` | `H_STKE` | BASIC reset its stack (MSX2 TH hook list) |  |

@@ -1204,6 +1204,14 @@ ms_makint:
                 ld      a,2
                 ld      (VALTYP_PUB),a
                 ret
+; ni_isdisk -- Z = the live INPUT channel is a DISK one (its byte source fat_io_seqbyte). Clobbers DE, HL.
+; (basic/nisrc.inc's; it sits here for room.)
+ni_isdisk:
+                ld      hl,(ARL_GETBYTE)
+                ld      de,fat_io_seqbyte
+                or      a
+                sbc     hl,de
+                ret
     IF BASICINT_PINS
                 ds      $2F99 - $, $00
     ENDIF

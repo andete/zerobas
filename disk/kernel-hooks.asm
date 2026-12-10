@@ -124,7 +124,10 @@ install_basic_hooks:
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 xor     a                   ; no disk-error handler under BASIC:
                 ld      (DISKVE + 1), a     ; bdos_dskio's key
-                ld      hl, hook_tab
+                ld      hl, posd_bytes      ; H.POSD's bytes, then the hook table behind them
+                ld      de, H_POSD
+                ld      bc, 5
+                ldir                        ; HL = hook_tab
 ibh_lp:
                 ld      a, (hl)             ; the hook cell's index ((cell - HOOK_LO) / 5)
                 inc     a

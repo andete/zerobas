@@ -173,6 +173,13 @@ flo_fx_b_zloop:
                 inc     hl
                 djnz    flo_fx_b_zloop
                 ret
+; cal_gb_past -- cal_getbyte (basic/cload.asm) asked at the latched terminal EOF: answer without crossing
+; and mark (2 -> 3+). A reader that asks past the end never met the Ctrl-Z, so the data
+; stopped early. (basic/field.asm's; it sits here for room.)
+cal_gb_past:
+                inc     (hl)
+                scf
+                ret
 ; $3297 must hold `pop hl / ret` (Punch & Judy and Harry Fox call it, docs/
 ; game-internal-addresses.md): a fixed address (tools/pin_plan.py), placed after an
 ; unconditional `ret`; the `ds` pads up to it.

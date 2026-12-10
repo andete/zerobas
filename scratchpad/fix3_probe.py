@@ -6,6 +6,7 @@ VG-8020 + this disk ROM, whole screens, the foreignbasic acceptance's runner:
   closefull a CLOSE whose flush fails (a full disk, built on the host): what the file is afterwards
   rndprint  PRINT # to a random file and to an input file
   loadr     LOAD ,R keeps the other open files open (tokenised and ASCII)
+  posdcell  the five bytes of the H.POSD cell ($FEBC) after boot
 
     python3 -u scratchpad/fix3_probe.py [row ...]
 """
@@ -23,6 +24,7 @@ def full_disk():
     return img.finish()
 
 ROWS = {
+    "posdcell": ['FOR I=0 TO 4:PRINT HEX$(PEEK(&HFEBC+I));" ";:NEXT'],
     "bsvwild": ['BSAVE "*.BIN"', 'BSAVE "*.BIN",&HC000', 'BLOAD "*.BIN"', 'BSAVE "A?.BIN",&HC000,&HC001',
                 'BLOAD "*"', 'PRINT "[E]"'],
     "closefull": ['PRINT DSKF(0)', 'OPEN "X.TXT" FOR OUTPUT AS 1:PRINT #1,"AB":CLOSE 1', 'PRINT "[1]"',

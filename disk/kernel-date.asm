@@ -154,13 +154,16 @@ cr_copy2:                                   ; (cr_copy1's second half, disk/kern
                 ld      hl, FAT_FILESIZE
                 call    to_wrbytes
                 jp      fat_dir_patch       ; patch only: close_read writes once (fdu_write)
-; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
-fdc_wp_chkrdy:
-                ld      a, (FDC_STATUS)
-                and     ST_NOTRDY
-                ret     z
-                ld      a, 2
-                scf
+; bb_setrnd -- SETRND from $F37D: the same RR; A = L = $12 there, on all three references
+bb_setrnd:
+                call    setrnd_body
+                ld      a, (ix+14)
+                rrca
+                and     $80
+                ld      h, a                ; H = RS's low bit, at bit 7 (RS 1: HL = $8012)
+                ; Evidence: scratchpad/setrnd_run2.out.
+                ld      a, $12              ; A = L = $12
+                ld      l, a
                 ret
                 ds      $553C - $, $00      ; pad to the _GDATE entry
 ; --- MSX-DOS-1 kernel _GDATE entry: $553C ($4000 + $153C) ---

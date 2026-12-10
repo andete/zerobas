@@ -331,10 +331,20 @@ rr_at_size:
 hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
-; filo_mode -- ms_filo's refusal (disk/kernel-chanout.asm): PRINT # to a file that is not open for output.
-filo_mode:
-                ld      a,61                ; Bad file mode
-                jp      hk_err_exit
+; fmt_err: the motor off, A / F kept (FORMAT's error exit).
+fmt_err:
+                push    af
+                call    mtoff
+                pop     af
+                ret
+; fdc_wp_chkrdy -- the write path's NOT READY test. Out: Cy and A = 2 when not ready, else NC.
+fdc_wp_chkrdy:
+                ld      a, (FDC_STATUS)
+                and     ST_NOTRDY
+                ret     z
+                ld      a, 2
+                scf
+                ret
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

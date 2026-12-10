@@ -328,17 +328,6 @@ wpe_walk:
                 or      c
                 jr      nz, wpe_walk
                 ret
-; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) is a data cluster, 2 .. $0FF7: one unsigned add for both
-; bounds. Out: HL = cluster - 2 - $0FF6, DE = -$0FF6. Shared by wroe_incluster, wf_walk and frs_head (basic/
-; fat-prim-body.inc).
-hl_cur_isdata:
-                ld      hl, (FAT_CURCLUS)
-hl_isdata:
-                dec     hl
-                dec     hl
-                ld      de, -$0FF6
-                add     hl, de
-                ret
 
 ; wrblk_read_or_extend_sector: like fat.asm's fat_read_file_sector, but when the chain runs out (cluster < 2: empty
 ; file; cluster >= $0FF8: end of chain) it allocates a new cluster and links it contiguously instead of returning EOF.

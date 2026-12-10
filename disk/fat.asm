@@ -1259,6 +1259,10 @@ dta_from_dos:
                 ld      hl, (DOS_DTAPTR)
                 ld      (BDOS_DTA), hl
                 ret
+; filo_mode -- ms_filo's refusal (disk/kernel-chanout.asm): PRINT # to a file that is not open for output.
+filo_mode:
+                ld      a,61                ; Bad file mode
+                jp      hk_err_exit
                 ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz

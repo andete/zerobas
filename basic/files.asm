@@ -796,6 +796,11 @@ ms_fname:
                 ld      hl,STRSCR+1
                 call    H_PARD
                 pop     bc                  ; slot 1
+                ld      a,(hl)              ; HL = the name: H.PARD hands it back
+                cp      '*'
+                call    z,H_POSD            ; a leading `*`: a disk ROM goes on at $6F1D (its return word
+                jp      z,pdf_badname       ; dropped), else Bad file name, as MS-BASIC's own parse
+msf_node:
                 ld      a,$FF               ; no device in the name
                 call    H_NODE
 msf_back:
@@ -1320,6 +1325,16 @@ fch_select:
                 call    fch_modes_ptr
                 ld      a,(hl)              ; A = the mode
                 ret
+; for_alloc -- ex_for's frame allocation (`call check_expr_errors_popbc / call
+; for_alloc`). A tail jump: ctl_alloc's carry and DE reach ex_for's `jp c,ef_over`.
+for_alloc:
+                ld      hl,FOR_FRAME
+                jp      ctl_alloc
+    IF BASICINT_PINS
+                ds      $6F1D - $, $00
+basicint_6f1d:
+                jp      msf_node            ; $6F1D: where MS-BASIC's name parse goes on after H.POSD (the
+    ENDIF                                   ; NMS 1200 writes `inc sp / inc sp / jp $6F1D` there)
 
 ; ret_frame: pop the top GOSUB frame. out: DE = its saved CURLINE, BC = its resume
 ; pointer, GSP -= GOSUB_FRAME, HL = the new GSP, and FSP is truncated back to the

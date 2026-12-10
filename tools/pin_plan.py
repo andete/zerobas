@@ -124,6 +124,7 @@ PINS = [
     Pin(0x6627, 3, "jp", "ms_strini", "D-IFACEVALID STRINI (A bytes below FRETOP, RVDESC): jp ms_strini"),
     Pin(0x6A6D, 3, "jp", "ms_blk", "D-IFACEVALID FILIDX: jp ms_blk (HL = file A's block, A = its mode)"),
     Pin(0x6A0E, 3, "call", "fname_expr", "D-IFACEVALID file-name parse: call fname_expr, jp ms_fname"),
+    Pin(0x6F1D, 3, "jp", "msf_node", "D-FOREIGNCHAN after H.POSD (the NMS 1200 jumps here): jp msf_node"),
     Pin(0x6E41, 3, "jp", "din_bk", "D-IFACEVALID past H.BAKU (the NMS 1200 jumps here): jp din_bk"),
     Pin(0x7323, 5, bytes.fromhex("3A61F6B7C8"), None, "D-IFACEVALID newline unless TTYPOS is 0"),
     Pin(0x7328, 3, "jp", "print_crlf", "D-IFACEVALID newline: jp print_crlf"),

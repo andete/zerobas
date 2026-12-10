@@ -148,6 +148,7 @@ main basic/field.asm unused gp_raise
 main basic/field.asm unused ms_crdo
 main basic/field.asm unused ms_crdonz
 main basic/files.asm unused basicint_6cf3
+main basic/files.asm unused basicint_6f1d
 main basic/files.asm unused dev_cas
 main basic/files.asm unused dev_cmp
 main basic/files.asm unused dev_crt

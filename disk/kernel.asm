@@ -382,12 +382,6 @@ fcb_rec:
                 rra
                 ld      l, a                ; HL = EX * 128 + CR
                 ret
-; fmt_err: the motor off, A / F kept (FORMAT's error exit).
-fmt_err:
-                push    af
-                call    mtoff
-                pop     af
-                ret
 ; co_ctl: Ctrl-C / Ctrl-S while OUTPUT runs, as the CF-3300 (scratchpad/ctlout_probe.py,
 ; AE_ctlout1.out / AE_ctlout2.out). conout_not_dispatch calls it before each character. Under MSX-DOS
 ; (DISKVE's high byte non-zero) and for a caller outside this ROM (its return address >= $8000:
@@ -424,6 +418,17 @@ co_ctl2:
                 jp      z, co_brk           ; ^S then ^C: abort
 co_out:
                 pop     hl
+                ret
+; hl_cur_isdata / hl_isdata: NC iff HL (FAT_CURCLUS) is a data cluster, 2 .. $0FF7: one unsigned add for both
+; bounds. Out: HL = cluster - 2 - $0FF6, DE = -$0FF6. Shared by wroe_incluster, wf_walk and frs_head (basic/
+; fat-prim-body.inc).
+hl_cur_isdata:
+                ld      hl, (FAT_CURCLUS)
+hl_isdata:
+                dec     hl
+                dec     hl
+                ld      de, -$0FF6
+                add     hl, de
                 ret
                 ds      $4FB8 - $, $00  ; pinned: SFIRST entry
 sfirst:
