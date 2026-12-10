@@ -1,0 +1,40 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.NODE ($FEB7) — the device of a name
+
+Answers which device a file name names.
+
+**Called by:** MS-BASIC, after H.PARD, for every statement that names a file.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | $FF: the name carried no device | the device: 0 for the default drive |
+
+**Returns:** plain.
+
+## Behaviour
+
+For a name without a prefix the disk ROM answers 0, and H.NULO then sees A = 0.
+
+## Errors
+
+None measured.
+
+## Our implementation
+
+`ms_node` in [disk/kernel-console.asm](../../kernel-console.asm).
+
+## Evidence
+
+[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out)
+
+## Not yet measured
+
+- A name with a `B:` prefix.
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

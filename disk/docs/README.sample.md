@@ -45,7 +45,11 @@ flowchart TD
      [LOGIN](bdos/LOGIN.md) · [CURDRV](bdos/CURDRV.md) · [SETDTA](bdos/SETDTA.md) · [ALLOC](bdos/ALLOC.md) ·
      [GDATE](bdos/GDATE.md) · [SDATE](bdos/SDATE.md) · [GTIME](bdos/GTIME.md) · [STIME](bdos/STIME.md);
      sectors: [VERIFY](bdos/VERIFY.md) · [RDABS](bdos/RDABS.md) · [WRABS](bdos/WRABS.md)
-   - [BASIC hooks](hooks/): e.g. [H.BAKU](hooks/H.BAKU.md)
+   - [BASIC hooks](hooks/), the file channels: [H.PARD](hooks/H.PARD.md) · [H.NODE](hooks/H.NODE.md) ·
+     [H.NOFO](hooks/H.NOFO.md) · [H.NULO](hooks/H.NULO.md) · [H.GETP](hooks/H.GETP.md) · [H.FILO](hooks/H.FILO.md) ·
+     [H.INDS](hooks/H.INDS.md) · [H.BAKU](hooks/H.BAKU.md) · [H.DGET](hooks/H.DGET.md) · [H.EOF](hooks/H.EOF.md) ·
+     [H.LOC](hooks/H.LOC.md) · [H.LOF](hooks/H.LOF.md) · [H.NTFL](hooks/H.NTFL.md) · [H.BINS](hooks/H.BINS.md) ·
+     [H.BINL](hooks/H.BINL.md)
    - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
 3. **[Every address on one page](index-by-address.md).**
 

@@ -1,0 +1,49 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.NULO ($FE5D) — open a file block
+
+Opens the file on the disk and fills BASIC's file block for it.
+
+**Called by:** MS-BASIC, in every OPEN, LOAD and SAVE, after the verb's hook.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | the device | — |
+| E | the mode (1, 2, 4, 8, or $80 for a tokenised SAVE) | — |
+| HL | a free file block | restored by BASIC |
+| PTRFIL | — | the block |
+
+**Returns:** 4 bytes of BASIC's stack dropped.
+
+## Behaviour
+
+The handler fills the [file block](../overview/file-channels.md#the-file-block). For an input file the first
+data byte is already read ahead into +3 ($FF for a tokenised file, its identifier byte), and +7 is $80 for a
+tokenised file. For **append** the NMS 1200 sets +0 to 2 (output), +3 to $1A and +6 to the file's last
+position, so the next byte overwrites the closing Ctrl-Z.
+
+For a LOAD the exit also has B = the byte read ahead and DE = the file's length.
+
+## Errors
+
+The open's errors (a missing file opened for input: "File not found", 53), raised through ERROR. Ours frees the
+block first, as the references do.
+
+## Our implementation
+
+`ms_nulo` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). A failed open frees the block again and raises the error.
+
+## Evidence
+
+[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [append](../../../scratchpad/AE_append_ref.out)
+
+## Not yet measured
+
+- The rule for +3 and +6 at an append open beyond the one file measured.
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

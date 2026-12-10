@@ -60,5 +60,12 @@
         - [CHOICE](../../disk/docs/bios/CHOICE.md): whether any interface answers HL = 0.
         - [MTOFF](../../disk/docs/bios/MTOFF.md): the motor itself.
         - [DSKFMT](../../disk/docs/bios/DSKFMT.md): whether the data area and root are cleared; drive B.
+      **hooks/** and **overview/**, the channel hooks (2026-12-10; the list carried over from disk-basic-hooks.md):
+        - [file-channels](../../disk/docs/overview/file-channels.md): +5 of the block; the width of +6; how a `B:`
+          device reaches NULO; which random-file statement causes which GETP; MERGE of an ASCII file; the chain's
+          error cases (a missing file, a file already open).
+        - [H.DGET](../../disk/docs/hooks/H.DGET.md): where the record lands for GET.
+        - [H.NOFO](../../disk/docs/hooks/H.NOFO.md): the other registers on return.
+        - [H.LOC](../../disk/docs/hooks/H.LOC.md) / [H.LOF](../../disk/docs/hooks/H.LOF.md): a random file.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

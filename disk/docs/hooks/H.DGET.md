@@ -1,0 +1,43 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.DGET ($FE80) — GET and PUT
+
+Moves one record of a random file between the disk and the file's buffer.
+
+**Called by:** MS-BASIC, for GET and PUT on a random file.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| A | the mode (4) | 0 |
+| HL | the block; the text is at the record number's `,` or the statement's end | the text past the record number |
+| C | $91 for GET, $06 for PUT | — |
+| PTRFIL | the block | 0 |
+
+**Returns:** 4 bytes of BASIC's stack dropped.
+
+## Behaviour
+
+The handler reads `,n` from the text itself.
+
+## Errors
+
+None measured.
+
+## Our implementation
+
+`ms_dget` in [disk/fat.asm](../../fat.asm).
+
+## Evidence
+
+[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [GET against PUT in C](../../../scratchpad/AE_dget_verb.out)
+
+## Not yet measured
+
+- Where the record lands for GET (traced only from the outside).
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)

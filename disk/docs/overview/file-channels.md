@@ -1,0 +1,80 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# File channels: how BASIC's file statements reach the disk
+
+The file numbers, PRINT # formatting, INPUT # parsing and CLOSE are BASIC's, the same for the disk, the cassette
+and the screen. The disk ROM supplies the disk device's operations through the channel hooks.
+
+## The file block
+
+BASIC keeps one **file block** per open file, and PTRFIL ($F864) holds the address of the block in use, or 0
+for the screen. [H.NULO](../hooks/H.NULO.md) receives a free block and fills it:
+
+| Offset | Content |
+|---|---|
+| +0 | mode: 1 input, 2 output, 4 random, 8 append, $80 tokenised SAVE |
+| +1, +2 | the disk ROM's own buffer for this file |
+| +3 | the byte read ahead (the first data byte of an input file) |
+| +4 | the device (0 for the default drive) |
+| +5 | not measured ($FF after SAVE / LOAD opens, 0 after OPEN) |
+| +6 | the position: counts the bytes written or read |
+| +7 | $80 when NULO opened a tokenised file; BASIC's LOAD then calls BINL |
+
+## Which hooks fire, in order
+
+Every statement that names a file starts with PARD, NODE and its own verb hook, then NULO.
+
+| Operation | Hooks, in order |
+|---|---|
+| OPEN FOR INPUT | PARD, NODE, NOFO (C = 1), NULO (E = 1), GETP, SETF |
+| LINE INPUT # / INPUT # | INDS once per byte; BAKU when a CR is not followed by LF |
+| OPEN FOR OUTPUT | PARD, NODE, NOFO (C = 2), NULO (E = 2), GETP, SETF |
+| OPEN FOR APPEND | PARD, NODE, NOFO (C = 8), NULO (E = 8), GETP, SETF |
+| OPEN … AS 1 LEN=n (random) | PARD, NODE, NOFO (C = 4), NULO (E = 4), GETP, GETP |
+| PRINT # | FILO once per byte, CR and LF included |
+| PUT / GET | SETF, DGET each |
+| EOF(n) | SAVD, GETP, EOF |
+| LOC(n), LOF(n) | SAVD, GETP, LOC (or LOF), which calls GETP again |
+| CLOSE | GETP, NTFL |
+| SAVE (tokenised) | PARD, NODE, SAVE, NULO (E = $80), BINS |
+| SAVE ,A | PARD, NODE, SAVE, NULO (E = 2), FILO per byte of the listing, GETP, NTFL |
+| LOAD (tokenised) | PARD, NODE, MERG, NULO (E = 1), BINL |
+| LOAD (ASCII) | PARD, NODE, MERG, NULO (E = 1), GETP, SETF, INDS per byte, GETP, NTFL |
+
+SETF, SAVE, MERG and SAVD are BASIC's own: no disk ROM measured claims them.
+
+## How a channel handler returns
+
+Most channel handlers do not return to the instruction after BASIC's call. BASIC pushed the registers it
+wants back before calling the hook; the handler drops part of BASIC's stack and returns further out, past
+BASIC's own code for devices it knows (which has no case for a disk file).
+
+| Hook | Bytes of BASIC's stack dropped | Registers BASIC gets back |
+|---|---|---|
+| GETP | 2 | HL = the word above the return |
+| NULO, NTFL | 4 | HL |
+| DGET | 4 | HL moved past the record number |
+| INDS | 6 | BC, DE, HL |
+| FILO | 8 | BC, DE, HL |
+| PARD, NODE, NOFO | 0 | a plain return |
+| EOF, LOC, LOF, BINS | 0, but the return word replaced | the result in DAC |
+
+The drop is made under the inter-slot call's own frame, so the handler still leaves through that frame.
+
+## Evidence
+
+- [Every operation's hooks, on the NMS 1200](../../../scratchpad/AE_chanall_ref.out), [an ASCII LOAD](../../../scratchpad/AE_chanload1.out).
+- [The returns: the stack dropped, by slot index](../../../scratchpad/AE_chanret_ref.out), [LOAD's exits](../../../scratchpad/AE_chanload_exits.out).
+
+## Not yet measured
+
+- +5 of the block; the width of the position at +6.
+- How a device number from PARD (a `B:` name) reaches NULO.
+- Which statement of a random file causes which GETP.
+- MERGE of an ASCII file.
+- The error cases of the chain: a missing file, a file already open.
+
+**See also:** [How a hook works](basic-hooks.md) · the hook pages in [hooks/](../hooks/)

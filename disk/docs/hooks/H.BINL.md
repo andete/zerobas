@@ -1,0 +1,50 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# H.BINL ($FE76) — LOAD a tokenised program
+
+Loads a tokenised program from the file NULO opened.
+
+**Called by:** MS-BASIC, for LOAD of a file NULO marked tokenised (+7 = $80).
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| PTRFIL | the block | — |
+| FILNAM+0 ($F866) | $00 for LOAD, $FF for LOAD ,R | — |
+
+## Behaviour
+
+The handler loads the program at TXTTAB and sets VARTAB to its end. Then:
+
+- **LOAD:** it does not return. It closes the file itself and ends in direct mode with "Ok". Every open file is
+  closed and the variables cleared, as CLEAR does.
+- **LOAD ,R:** on the NMS 1200 it returns with 2 bytes of BASIC's stack dropped (A = $FF, HL = VARTAB − 1);
+  BASIC closes the file, fires H.RUNC and runs the program, keeping other open files open.
+
+## Errors
+
+A tokenised file with BINL unclaimed is "Bad file name".
+
+## Our implementation
+
+`ms_binl` in [disk/kernel-hooks.asm](../../kernel-hooks.asm). It ends both forms by having BASIC run a one-statement direct line: `:CLEAR` for LOAD, `:RUN` for LOAD ,R.
+
+## Differences from the reference
+
+For LOAD ,R ours goes through RUN, which closes the other open files; the NMS 1200 keeps them open. The word the
+reference returns through is not one BASIC pushed, and no word of BASIC's stack runs the program, so ours cannot
+copy that path.
+
+## Evidence
+
+[The hook sequence](../../../scratchpad/AE_chanall_ref.out) · [the returns](../../../scratchpad/AE_chanret_ref.out) · [BINL](../../../scratchpad/AE_binl_ref.out)
+
+## Not yet measured
+
+Nothing.
+
+**See also:** [How a hook works](../overview/basic-hooks.md) · [File channels](../overview/file-channels.md)
