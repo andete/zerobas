@@ -1,4 +1,4 @@
-- [ ] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand**
+- [x] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand**
       🎚️ TIER 6 — every edge (filed 2026-12-09).
       🤖 **AUTONOMOUS** — slice by slice, each one checked on three machines.
       🧭 **JOOST 2026-12-09:** our disk ROM may call MS-BASIC's fixed entries, the ones a real MS-compatible disk ROM
@@ -31,3 +31,5 @@
          itself, with the same output. Evidence: scratchpad/AE_diskmsent_r5.out.
       ✅ **6. H.BAKU's return (2026-12-09):** the return word := $6E41, as the NMS 1200's, instead of "+ 8"; named in
          disk/docs/disk-basic-hooks.md. Evidence: scratchpad/AE_diskmsent_r6.out.
+      ✅ **DONE (2026-12-10):** rows 0-3, 5 and 6 call MS-BASIC's entries as the NMS 1200's disk ROM does; row 4 (the
+      name parse) stays ours, with Joost's OK, after its scout fixed three error answers. Pushed with 3d259b85c.

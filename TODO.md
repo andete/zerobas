@@ -6,7 +6,7 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (208)
+## Open (207)
 
 ### TIER 1 (19)
 
@@ -61,7 +61,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-LOOPPROF — Where a plain statement's time goes: five measured levers** -> [D-LOOPPROF](todo/open/D-LOOPPROF.md) <!-- item:open/D-LOOPPROF -->
 - [ ] **D-GOSUBT5 — GOSUB's keyword-alone time regressed from 0.78x to 1.1x the VG-8020's** -> [D-GOSUBT5](todo/open/D-GOSUBT5.md) <!-- item:open/D-GOSUBT5 -->
 
-### TIER 6 (105)
+### TIER 6 (104)
 
 - [ ] **D-FPMULBCD — fp_mul with an invalid BCD digit (> 9): the new loop's leftmost cell can differ** -> [D-FPMULBCD](todo/open/D-FPMULBCD.md) <!-- item:open/D-FPMULBCD -->
 - [ ] **D-TMORDER — A type mismatch is raised at a different point of the expression than on the VG-8020** -> [D-TMORDER](todo/open/D-TMORDER.md) <!-- item:open/D-TMORDER -->
@@ -166,7 +166,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-TAPEQ3 — Three tape cases nobody compared: end of tape, SCREEN ,,,2 baud, long file names** -> [D-TAPEQ3](todo/open/D-TAPEQ3.md) <!-- item:open/D-TAPEQ3 -->
 - [ ] **D-DSKIBCOPY — `COPY "A:X" TO "B:Y"` prompts four times on the CF-3300 and once here** -> [D-DSKIBCOPY](todo/open/D-DSKIBCOPY.md) <!-- item:open/D-DSKIBCOPY -->
 - [ ] **D-IFACEVALID — Validate the BASIC <-> disk BASIC interface once it is complete, beyond the screen** -> [D-IFACEVALID](todo/open/D-IFACEVALID.md) <!-- item:open/D-IFACEVALID -->
-- [ ] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand** -> [D-DISKMSENT](todo/open/D-DISKMSENT.md) <!-- item:open/D-DISKMSENT -->
 - [ ] **D-NAMEWP — NAME on a write-protected disk raises error 0 here; the references raise 68** -> [D-NAMEWP](todo/open/D-NAMEWP.md) <!-- item:open/D-NAMEWP -->
 
 ### APPARATUS (34)
@@ -246,8 +245,9 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (141)
+## Done (142)
 
+- [x] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand** -> [D-DISKMSENT](todo/done/D-DISKMSENT.md) <!-- item:done/D-DISKMSENT -->
 - [x] **D-OPENFAILCLOSE — an OPEN whose mount or create fails leaves its block marked open** -> [D-OPENFAILCLOSE](todo/done/D-OPENFAILCLOSE.md) <!-- item:done/D-OPENFAILCLOSE -->
 - [x] **D-SEQ64K — A sequential file past 65280 B loses its tail on our disk ROM** -> [D-SEQ64K](todo/done/D-SEQ64K.md) <!-- item:done/D-SEQ64K -->
 - [x] **D-FOREIGNBASIC — The disk ROM under a foreign BASIC (e.g. a VG-8020): disk BASIC on MS-BASIC's ABI** -> [D-FOREIGNBASIC](todo/done/D-FOREIGNBASIC.md) <!-- item:done/D-FOREIGNBASIC -->
