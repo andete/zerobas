@@ -233,3 +233,12 @@
         with the time ([`AE_strout_ctl.out`](../../scratchpad/AE_strout_ctl.out); the first run's "DIVERGES" was the classifier missing a `^C`
         split by the 40-column wrap, and the CF-3300's line-start `^C` a coincidence of timing). Seen on the way:
         at the same key time ours had printed about twice as many lines as the CF-3300 (line 62 against 30).
+      ✅ **GAP 2, CRC / SEEK / RECORD NOT FOUND (2026-12-10) -- a real difference, FIXED.** scratchpad/dmk.py writes the
+        720 KB fixture as a DMK image (raw tracks, so a sector can carry a fault); scratchpad/dmkerr_probe.py runs
+        disk_probe_phydioerr's PHYDIO rows on it. Clean DMK reads and writes: SAME (the control). A data CRC error:
+        A 4 on both. A sector missing from its track, and IDs naming another cylinder: the CF-3300 answers a READ
+        with 2 (NOT READY) and a WRITE with 8; ours answered 8 to both. So D-DSKIOCYL's track >= 80 rule (2026-11-26)
+        was a special case of the CF-3300's general one, the two coinciding on every row measured then.
+        disk/driver.asm dr_err: a READ's 8 answers 2; the track >= 80 short-cut is dropped (such a read finds no
+        sector), 1 B net. 8 / 8 DMK rows and phydioerr-acceptance's 18 rows SAME
+        ([`AE_dmkerr.out`](../../scratchpad/AE_dmkerr.out)). Left of gap 2: Abort as a gated screen row.

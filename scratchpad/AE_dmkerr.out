@@ -1,0 +1,20 @@
+SAME     dmk_ok   CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+SAME     dmk_ok0  CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+SAME     dmk_crc  CF [R F 1  A 4  B 1 ]   ZB [R F 1  A 4  B 1 ]
+DIVERGES dmk_nf   CF [R F 1  A 2  B 1 ]   ZB [R F 1  A 8  B 1 ]
+DIVERGES dmk_cyl  CF [R F 1  A 2  B 1 ]   ZB [R F 1  A 8  B 1 ]
+refcache: 4 hit, 6 miss, 2 of the hits were ZEROBAS readings, 6 stored
+SAME     dmk_okw  CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+SAME     dmk_nfw  CF [R F 1  A 8  B 1 ]   ZB [R F 1  A 8  B 1 ]
+SAME     dmk_cylw CF [R F 1  A 8  B 1 ]   ZB [R F 1  A 8  B 1 ]
+refcache: 0 hit, 6 miss, 6 stored
+== AFTER dr_err (a READ's 8 answers 2; the track >= 80 short-cut dropped)
+SAME     dmk_ok   CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+SAME     dmk_ok0  CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+SAME     dmk_crc  CF [R F 1  A 4  B 1 ]   ZB [R F 1  A 4  B 1 ]
+SAME     dmk_nf   CF [R F 1  A 2  B 1 ]   ZB [R F 1  A 2  B 1 ]
+SAME     dmk_cyl  CF [R F 1  A 2  B 1 ]   ZB [R F 1  A 2  B 1 ]
+SAME     dmk_nfw  CF [R F 1  A 8  B 1 ]   ZB [R F 1  A 8  B 1 ]
+SAME     dmk_cylw CF [R F 1  A 8  B 1 ]   ZB [R F 1  A 8  B 1 ]
+SAME     dmk_okw  CF [R F 0  A 0  B 0 ]   ZB [R F 0  A 0  B 0 ]
+refcache: 8 hit, 8 miss, 8 stored

@@ -44,10 +44,6 @@ dskio_keep:
                 ; --- read path ---
 dskio_next:
                 call    dskio_head      ; count 0: leaves DSKIO; else C/D/E = CHS, HL = dest
-                ld      a, d            ; track >= 80: a READ answers 2 (NOT READY) at once, as the CF-3300
-                cp      80              ; (sectors 1440 / 1500 / 2000 of a 720 KB disk)
-                jr      nc, dr_far      ; $FFFF wraps in range on both (8-bit q)
-                                        ; a WRITE there goes on to the FDC (error 8), as the CF-3300
                 ; Page-1 bounce: a destination in $4000-$7FFF is our disk ROM under DOS, so
                 ; read into FAT_MBUF, then blit to the real target with page 1 remapped to
                 ; RAM (a3 §8.35).
@@ -59,7 +55,7 @@ dskio_next:
                 ld      hl, FAT_MBUF    ; bounce buffer: $ED95 may hold a WRSEQ's dirty sector
                 ld      (FDC_DEST), hl  ; redirect the FDC to the bounce
                 call    fdc_read_phys
-                jr      c, dskio_err
+                jr      c, dr_err
                 call    fdc_di_save     ; a3 §8.36: mask across the page-1 blit too
                 ld      hl, FAT_MBUF    ; P1_BLIT takes HL = source, DE = dest, BC = count
                 ld      de, (P1_DEST)
@@ -72,7 +68,7 @@ dskio_next:
                 jr      dr_bump         ; dskio_rd's tail
 dskio_rd:
                 call    fdc_read_phys
-                jr      c, dskio_err
+                jr      c, dr_err
 dr_bump:
                 call    dskio_bump      ; HL = buf+512, advance for next sector
                 jr      dskio_next
@@ -88,9 +84,15 @@ dskio_head:
                 call    lsec_chs        ; C = sector, D = track, E = side
                 ld      hl, (FDC_DEST)  ; (the track >= 80 test is the read path's)
                 ret
-dr_far:
-                ld      a, 2            ; NOT READY, Cy: out through dskio_err like a failed transfer
+; dr_err -- a failed READ: record not found (8) answers 2 (NOT READY), as the CF-3300's DSKIO does for a sector
+; missing from its track, IDs of another cylinder and a cylinder past the disk (sectors 1440 / 2000 of a 720 KB
+; disk); every other code as the FDC gave it. A WRITE keeps 8, as there. Cy set on the way out.
+; Evidence: scratchpad/AE_dmkerr.out, scratchpad/AE_dskiocyl1.out.
+dr_err:
+                cp      8
                 scf
+                jr      nz, dskio_err
+                ld      a, 2            ; NOT READY (Cy kept)
                 jr      dskio_err
 dh_none:
                 inc     sp
