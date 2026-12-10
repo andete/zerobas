@@ -331,6 +331,10 @@ rr_at_size:
 hkd_frestr:
                 ld      ix, $67D0
                 jp      hkd_calbas
+; filo_mode -- ms_filo's refusal (disk/kernel-chanout.asm): PRINT # to a file that is not open for output.
+filo_mode:
+                ld      a,61                ; Bad file mode
+                jp      hk_err_exit
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

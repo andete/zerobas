@@ -1,0 +1,50 @@
+SAME  closefull
+  ref:   PRINT "[1]"
+         [1]
+         Ok
+         PRINT #1,"CD"
+         Bad file mode
+         Ok
+         CLOSE 1
+         Ok
+         PRINT "[2]"
+         [2]
+         Ok
+         FILES
+         HI      .TXT FILL    .DAT
+         X       .TXT
+         Ok
+         OPEN "X.TXT" FOR INPUT AS 1:PRINT LOF
+         (1):CLOSE
+          0
+         Ok
+         KILL "X.TXT":PRINT "[K]"
+         [K]
+         Ok
+       
+         color  auto   goto   list   run
+SAME  rndprint
+  ref:   Ok
+         OPEN "R.DAT" AS 1 LEN=10
+         Ok
+         PRINT #1,"X"
+         Bad file mode
+         Ok
+         CLOSE
+         Ok
+         OPEN "HI.TXT" FOR INPUT AS 2
+         Bad file number
+         Ok
+         PRINT #2,"X"
+         Bad file number
+         Ok
+         CLOSE
+         Ok
+         OPEN "R.DAT" FOR INPUT AS 1:PRINT LOF
+         (1):CLOSE
+          0
+         Ok
+       
+       
+       
+         color  auto   goto   list   run

@@ -4,6 +4,7 @@ VG-8020 + this disk ROM, whole screens, the foreignbasic acceptance's runner:
   bsvwild   BSAVE / BLOAD of a wildcard name with too few arguments (the reference parses arguments first)
   wildq/s   OPEN in each mode, SAVE, LOAD, BLOAD of a name with `?` / `*`: Bad file name on the reference
   closefull a CLOSE whose flush fails (a full disk, built on the host): what the file is afterwards
+  rndprint  PRINT # to a random file and to an input file
   loadr     LOAD ,R keeps the other open files open (tokenised and ASCII)
 
     python3 -u scratchpad/fix3_probe.py [row ...]
@@ -30,6 +31,8 @@ ROWS = {
     "wildq": ['OPEN "A?.TXT" FOR OUTPUT AS 1:CLOSE', 'OPEN "A?.TXT" FOR INPUT AS 1', 'OPEN "A?.TXT" AS 1:CLOSE',
               '10 REM', 'SAVE "A?.BAS"', 'SAVE "A?.BAS",A', 'LOAD "A?.BAS"', 'BLOAD "A?.BIN"', 'FILES'],
     "wilds": ['OPEN "A*.TXT" FOR OUTPUT AS 1:CLOSE', 'OPEN "AB.T*" FOR OUTPUT AS 1:CLOSE', 'SAVE "B*"', 'FILES'],
+    "rndprint": ['OPEN "R.DAT" AS 1 LEN=10', 'PRINT #1,"X"', 'CLOSE', 'OPEN "HI.TXT" FOR INPUT AS 2', 'PRINT #2,"X"',
+                 'CLOSE', 'OPEN "R.DAT" FOR INPUT AS 1:PRINT LOF(1):CLOSE'],
     "loadr": ['10 LINE INPUT #1,A$:PRINT "[";A$;"]"', 'SAVE "R.BAS"', 'SAVE "S.BAS",A', 'NEW',
               'OPEN "HI.TXT" FOR INPUT AS 1', 'LOAD "R.BAS",R', 'CLOSE:OPEN "HI.TXT" FOR INPUT AS 1',
               'LOAD "S.BAS",R', 'CLOSE'],

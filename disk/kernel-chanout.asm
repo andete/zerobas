@@ -495,6 +495,9 @@ msn_txt:
 ; ms_filo -- H.FILO, one byte out. Contract: disk/docs/hooks/H.FILO.md (the byte is in slot 1's high half).
 ; Raises on a failed record write.
 ms_filo:
+                ld      a,(hl)
+                cp      2                   ; output (APPEND's too); a random file is Bad file mode, as on the
+                jp      nz,filo_mode        ; VG-8020 + NMS 1200 (scratchpad/AE_fix3_close_after.out)
                 ei                          ; a full record is sector I/O
                 ld      iy,10
                 call    chd_top             ; IX = past slot 4
@@ -549,11 +552,14 @@ ms_baku:
 ms_ntfl:
                 ld      a,(hl)
                 cp      2
-                call    z,msc_out
-                ld      hl,(PTRFIL)
-                ld      a,(hl)
+                jr      nz,mnt_rnd
+                ld      (hl),4              ; random first: a flush that fails leaves a random file, whose next CLOSE
+                call    msc_out             ; writes the entry only (the CF-3300; scratchpad/AE_fix3_before.out)
+                jr      mnt_cls
+mnt_rnd:
                 cp      4
                 call    z,msc_rnd
+mnt_cls:
                 call    ms_close
                 ld      iy,6
 ch_drophl:
