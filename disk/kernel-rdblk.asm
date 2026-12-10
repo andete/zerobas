@@ -5,7 +5,7 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
-; ===== k47b2_body: BDOS RDBLK ($27), tier2-m31-rdblk-randrecord-spec.md §3.2 =====
+; ===== k47b2_body: BDOS RDBLK ($27), disk/docs/bdos/RDBLK.md =====
 ; Reached only via the k_47B2 veneer's `jp`.
 ;
 ; Positions to the FCB's random-record field (FCB+33..35), then transfers up to HL records of the FCB's record
@@ -80,7 +80,7 @@ k47b2_xfer_padloop:
                 or      l
                 ; The padded record counts as an ordinary one: back to k47b2_xfer_rec, which answers A 0 when it was the last one asked
                 ; for and A 1 when the next one meets the clean end. The VG-8020 + NMS 1200 and the CF-3300 answer A 1 only when HL
-                ; comes back short (docs/bdos/BLOCKS.md R-BK-RDBLK, R-BK-ROUND2, R-BK-FOPENRS; e.g. 3 asked over 50 bytes: HL 1, A 1).
+                ; comes back short (disk/docs/bdos/RDBLK.md, Evidence; e.g. 3 asked over 50 bytes: HL 1, A 1).
                 jr      z, k47b2_xfer_recdone
                 xor     a
                 call    dta_put_cnt

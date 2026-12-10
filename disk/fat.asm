@@ -77,7 +77,7 @@ drb_lp:
                 dec     a
                 jr      nz, drb_lp
                 ret
-; dc_unk -- dskchg_body's reading answer (docs/disk/DSKCHG.md R-DC-READ): the DPB at HL
+; dc_unk -- dskchg_body's reading answer (disk/docs/bios/DSKCHG.md): the DPB at HL
 ; brought up to date (getdpb reads the boot sector; DE = the entry HL + 19, dpb_copy's ldir),
 ; then A = the disk's media byte, C as entered, and B $FF -- CHANGED -- when that media byte
 ; differs from C, else B 0 (both references, the VG-8020 + NMS 1200 and the CF-3300, answer
@@ -334,7 +334,7 @@ bb_dirio:
                 inc     a
                 jp      z, dirio_in_body    ; E = $FF: a key, or 0
                 jr      bb_conout
-; --- $26 WRBLK canonical entry $47BE (tier2-m28-blockrandom-spec.md §3.1/§4) ---
+; --- $26 WRBLK canonical entry $47BE (disk/docs/bdos/WRBLK.md, Kernel entry) ---
 ; $47BE is the kernel's fixed WRBLK dispatch address (its RAM table is not ours to change),
 ; so only this veneer may sit there.
                 ds      $47BE - $, $00      ; pad up to the $47BE entry
@@ -359,7 +359,7 @@ bb_term:
                 ds      $47D1 - $, $00      ; pad up to the $47D1 entry
 k_47D1:                                      ; $47D1: BDOS $28 WRZER canonical entry (a veneer: MSX-DOS calls it)
 ; wrz_ent: WRZER writes 128-byte records whatever the FCB's record size, and keeps +15
-; (+14 ends 0), as the CF-3300 (docs/bdos/BLOCKS.md R-BK-ROUND2 / ROUND4). wrzer_body's zero fill writes through
+; (+14 ends 0), as the CF-3300 (disk/docs/bdos/WRZER.md, Evidence). wrzer_body's zero fill writes through
 ; wrblk_body, whose record size is +14 / +15, so +15 := 0 for the call (wrrnd_body clears
 ; +14; size 0 is 128), restored after; A, F, HL kept.
 ; Evidence: scratchpad/AE_wzhl_v1.out.
@@ -1596,7 +1596,7 @@ fw_refuse:
                 ld      sp, hl              ; (falls into fren_refuse: A $FF, carry CLEAR)
 
 ; fren_refuse -- FREN refusing a name that exists answers A $FF with the carry CLEAR (F $44,
-; clr_f306's flags) on both references (docs/bdos/FILES.md R-BF-RENEX, XB2 13); a not-found
+; clr_f306's flags) on both references (disk/docs/bdos/FREN.md, Errors); a not-found
 ; answer sets it (fren_miss).
 fren_refuse:
                 call     clr_f306

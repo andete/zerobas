@@ -5,7 +5,7 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
-; --- hk_kill: KILL's body, run in the disk ROM (spec-diskbasic-hook-rearchitecture.md phase 2) ---
+; --- hk_kill: KILL's body, run in the disk ROM (disk/docs/hooks/H.KILL.md) ---
 ; Main's ex_kill hands the cursor over and decodes the status; the body is here.
 ;
 ;   in   FN_RESUME = the statement cursor, just past the KILL token
@@ -47,7 +47,7 @@ hkk_done:
 ; mount would read as ERR 53. hk_kill mounts separately first, which keeps a disk-offline KILL
 ; answering `Disk offline`.
 
-; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; spec-diskbasic-hook-rearchitecture.md phase 3) ---
+; --- hk_name: NAME's body, run in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.NAME.md) ---
 ;
 ;   in   FN_RESUME = the statement cursor, just past the NAME token
 ;   out  DISKOP_STATUS, and main's ex_name decodes it; CF = 1 (claimed)
@@ -149,7 +149,7 @@ hk_err_exit:
 ; with the channel left live, as on the CF-3300 (traps 64 / 65).
 
 
-; --- hk_copy: COPY's body, both halves, in the disk ROM (MSX2 TH hook; spec-diskbasic-hook-rearchitecture.md phase 3) ---
+; --- hk_copy: COPY's body, both halves, in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.COPY.md) ---
 ;
 ;   in   FN_RESUME = the statement cursor, just past the COPY token
 ;   out  DISKOP_STATUS, decoded by hkn_done; CF = 1 (claimed)
@@ -246,7 +246,7 @@ hk_srcfind:
 
 
 
-; --- hk_files: FILES and LFILES, in the disk ROM (MSX2 TH hook; spec-diskbasic-hook-rearchitecture.md phase 3) ---
+; --- hk_files: FILES and LFILES, in the disk ROM (MSX2 TH hook; disk/docs/hooks/H.FILE.md) ---
 ;
 ; MS-BASIC's statement hook on any BASIC: HL = the text past the token; A = 1 for LFILES, else CHRGTR's byte.
 ;
@@ -301,8 +301,8 @@ hkf_run:
 ;
 ; Interrupts: the hook is entered with them off and nothing here turns them on; read_sector is
 ; a plain local `call dskio`.
-; Clean-room: own code; the FILES/LFILES provenance and CF-3300 oracle citations are in basic/files.asm's header
-; (docs/spec-basic-lfiles.md, docs/lptverb-msx1-characterization.md §4.2).
+; Clean-room: own code; the FILES / LFILES measurements on the CF-3300 (oracle): disk/docs/hooks/H.FILE.md,
+; Evidence.
 ; Evidence: scratchpad/filesei_probe.py.
 hkf_body:
                 ; Seed the matched-any flag at "nothing matched": df_do_emit sets it to 1 at the first emit, so a

@@ -52,6 +52,9 @@ The carry is set, A holds the code, and B the sectors not transferred.
 | 8 | record not found | a **write** of a sector that is not on the disk; the sectors before it are written |
 | 12 | other | a media byte below $F8; refused before any sector |
 
+A transfer whose last sector does not fit in 16 bits is refused before any sector with code 2, B as asked:
+2 sectors from $FFFF are refused, 1 from $FFFF is read.
+
 Under MSX-DOS these reach the program's disk-error handler (DISKVE).
 
 ## Our implementation

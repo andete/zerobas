@@ -256,7 +256,7 @@ dskio_ext:
                 pop     af
                                             ; the last sector must fit 16 bits, then dskio
 ; dxe_wrap -- dskio_ext's tail: a transfer whose last sector DE + B - 1 (B 0: 256) does not fit 16 bits is
-; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (docs/bios/PHYDIO.md R-PD-PAST).
+; refused before any sector: A 2 (not ready), Cy, B as asked, as the reference (disk/docs/bios/DSKIO.md, Errors).
 ; Evidence: scratchpad/XDSK6_run1.out.
 dxe_wrap:
                 push    af

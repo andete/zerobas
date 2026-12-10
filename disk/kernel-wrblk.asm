@@ -5,7 +5,7 @@
 ; CLEAN-ROOM: every constant, address and algorithm here traces to a public source
 ; or a black-box oracle probe; nothing is derived from disassembly. See disk/PROVENANCE.md.
 
-; ===== $23 FSIZE + $26 WRBLK (tier2-m28-blockrandom-spec.md) =====
+; ===== $23 FSIZE + $26 WRBLK (disk/docs/bdos/FSIZE.md, WRBLK.md) =====
 ; A real GET FILE SIZE and a real RANDOM BLOCK WRITE.
 
 ; fsize_body: BDOS FSIZE ($23). Contract: disk/docs/bdos/FSIZE.md. Entry DE = $DA40, the kernel's FCB
@@ -51,7 +51,7 @@ fsz_t:
 ; $26 WRBLK: RANDOM BLOCK WRITE (tier2-m28-blockrandom-spec.md §3.3)
 ; ===========================================================================
 ; wrblk_body: BDOS WRBLK ($26), entered at the kernel's canonical $47BE. Contract and the divergence on a
-; shrink: disk/docs/bdos/WRBLK.md (tier2-m28-blockrandom-spec.md §6 Q3). Entry DE = $DA40, the kernel's FCB
+; shrink: disk/docs/bdos/WRBLK.md. Entry DE = $DA40, the kernel's FCB
 ; copy. The byte budget is (HL * RS) & $FFFF; RR advances by HL requested, not by the count written (unlike
 ; RDBLK). A write past the end grows a contiguous FAT chain through the gap; HL = 0 grows it with wzp_grow,
 ; or frees the tail chain and marks its end so FCLOSE keeps succeeding.
@@ -605,7 +605,7 @@ hkc_io:                                     ; also hk_copy's mount / full / I-O 
 
 ; wrblk_shrink: HL requested = 0 and the target size (WRBLK_MULACC, already RR*RS) is before the file's current end:
 ; frees the tail chain and EOF-marks the new last cluster so FCLOSE keeps succeeding (stock corrupts the FAT here; a
-; deliberate divergence, tier2-m28-blockrandom-spec.md §6 Q3). Sets BDOS_WRBYTES itself (the target size), not via
+; deliberate divergence, disk/docs/bdos/WRBLK.md, Differences). Sets BDOS_WRBYTES itself (the target size), not via
 ; wrblk_size_max, which would keep the larger old size.
 ;   out: Cy = 0 ok, Cy = 1 I/O error
 wrblk_shrink:

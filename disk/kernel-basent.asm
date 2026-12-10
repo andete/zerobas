@@ -377,7 +377,7 @@ ig_init:
 ; EX * 128 + CR (fcb_rec). A record inside the file or at its end goes where the CF-3300
 ; puts it. One past the end -- a gap, as +32 $FF on an empty
 ; file, or +12 $FF -- still goes at the end: the CF-3300 fills such a gap with
-; clusters, or answers 1 for extent 255 (docs/bdos/FILES.md R-BF-SEQ3 / R-BF-EXTENT), and
+; clusters, or answers 1 for extent 255 (disk/docs/bdos/WRSEQ.md, Differences), and
 ; this body extends a chain by one cluster only. The size's byte
 ; 3 is ignored (a 720 KB disk). In: IX = the FCB, FAT_FILESIZE its size. Clobbers A, DE.
 ; Evidence: scratchpad/AE_s4wrmode.out.

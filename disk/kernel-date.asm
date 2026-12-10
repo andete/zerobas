@@ -274,8 +274,8 @@ hl_x32:
 k_55E6:                                     ; BDOS $2D STIME entry
 ; stime_body -- BDOS $2D STIME ($55E6's body, and bdos_tab's row for $F37D): H hour,
 ; L minute, D second, E hundredths. Refuses hour 24, minute 60, second 60 and hundredths 100
-; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (docs/bdos/SYSTEM.md R-BS-TIME2), and
-; takes 23:59:59 (R-BS-DATE3). An MSX1 keeps no clock: nothing is stored (GTIME still reads 0,
+; with A $FF, as the VG-8020 + NMS 1200 and the CF-3300 (disk/docs/bdos/STIME.md, Errors), and
+; takes 23:59:59. An MSX1 keeps no clock: nothing is stored (GTIME still reads 0,
 ; R-BS-TIME).
 ; Out: A = 0 / $FF; BC = HL as before.
 stime_body:

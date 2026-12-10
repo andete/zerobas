@@ -88,7 +88,7 @@ ga_bc:
 ; SFIRST is "cursor := 0, then SNEXT". The cursor is reset before the mount, so a SFIRST whose mount fails
 ; leaves it at 0; fat_mount and the DTA copy do not read it.
 ; ds_none: no (more) matching entry: A $FF, carry set, HL $00FF. Both references set the carry on every $FF
-; answer (docs/bdos/FILES.md R-BF-CARRY); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
+; answer (disk/docs/bdos/SFIRST.md, Errors); HL $00FF is the CF-3300's after an SFIRST that finds nothing.
 ; fren_miss is FOPEN's miss exit (clr_f306, scf, A $FF).
 ; Evidence: scratchpad/AE_carry_sfirst.out.
 ds_none:
