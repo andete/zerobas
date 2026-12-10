@@ -33,7 +33,8 @@ For a LOAD the exit also has B = the byte read ahead and DE = the file's length.
 
 ## Errors
 
-The open's errors (a missing file opened for input: "File not found", 53), raised through ERROR. Ours frees the
+The open's errors (a missing file opened for input: "File not found", 53), raised through ERROR. A name with
+`?` or `*` is Bad file name (56) in every mode: BASIC's parse leaves both in FILNAM, and the open refuses them. Ours frees the
 block first, as the references do.
 
 ## Our implementation
@@ -42,7 +43,7 @@ block first, as the references do.
 
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out)
+[Wildcard names](https://github.com/andete/zerobas/blob/3f50cef97800/scratchpad/AE_fix3_wild_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [append](https://github.com/andete/zerobas/blob/81801632947e/scratchpad/AE_append_ref.out)
 
 ## Not yet measured
 

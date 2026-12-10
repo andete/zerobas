@@ -130,6 +130,9 @@
         - Residual: our LOAD ,R ends through a `:RUN` direct line, which closes other open files; the reference
           keeps them. The reference's own route back is the word not pushed by BASIC, which the clean-room line
           keeps unread.
+          ✅ Gone (measured 2026-12-10, scratchpad/AE_fix3_before.out row loadr): LOAD "R.BAS",R and an ASCII
+          one read the still-open file #1 on both machines; the LOAD family's conversion (79d936670) removed the
+          `:RUN` route.
         - Residual: FRE(0) is 2 lower on the VG-8020 with this ROM than with the NMS 1200, from boot on (23430
           against 23432), not from this change.
           ✅ **Explained (2026-12-10, scratchpad/AE_fre2.out, work-area cells by PEEK):** HIMEM is $DE77 on ours and
@@ -242,6 +245,13 @@
           there (arguments first), Bad file name here. bsv_go's, so zerobas and a foreign BASIC alike
           ([`AE_bsvrange_ref.out`](../../scratchpad/AE_bsvrange_ref.out)).
           ❓ **BUDGET (2026-12-09): the address checks need ~20 B in bsv_go's segment ($782B..$7F7C, 1 B free).**
+          ✅ **Fixed 2026-12-10:** the range checks in 0ac6b8b09 (bsv_chk, moved out of the FDC window by 620189ee7).
+          The wildcard rows (Joost 2026-12-10, "lets fix these 3 now"): every open refuses a `?` or `*` name, 56
+          (3f50cef97, msn_nowild) -- OPEN FOR OUTPUT, SAVE and SAVE ,A had made files named A?.TXT, B*;
+          scratchpad/AE_fix3_wild_after.out. Left: a name STARTING with `*` and too few BSAVE addresses is Syntax
+          error there, Bad file name here. BASIC's parse calls H.POSD for a leading `*`; the NMS 1200 writes
+          `inc sp / inc sp / jp $6F1D` into that cell (RAM, read by PEEK), so BASIC goes on to H.NODE and the
+          arguments. Matching it needs the cell written at INIT and, for zerobas BASIC, a main pin at $6F1D.
           The check, after the argument count: skip with ,S; start's bit 7 clear -> 5; end - start borrows -> 5
           (two `jp c` to an existing `ld a,5`-raise label, ,S kept in C from bsv_args' `rla`). The ROM has ~73 B
           free in about 45 pads of 1..5 B. No move fits: a chained search (a block out of the segment, the
@@ -279,6 +289,10 @@
         - Residual: a CLOSE that fails (disk full, write-protected) raises with the file still open and its mode
           2; the CF-3300 turns the block to random (+0 = 4) and frees the chain, so the next CLOSE writes the entry
           only. That needs a per-file mark the FCB row has no byte for.
+          ✅ **Fixed 2026-12-10 (b51907e14):** no per-file mark needed -- ms_ntfl makes the block random (+0 = 4)
+          BEFORE the output flush, so a failing flush leaves it random, as the CF-3300 and the NMS 1200 do; the next
+          CLOSE writes the entry only (LOF 0 after). PRINT # to a non-output block is now Bad file mode (ms_filo,
+          the reference's H.FILO answer; ours wrote into random files). scratchpad/AE_fix3_close_after.out.
       ✅ **TOKENISED SAVE CONVERTED (2026-12-08):** NULO $80 makes the file, BINS writes $FF and TXTTAB..VARTAB
         through the record writer and closes it, then drops BASIC's return word as EOF does (the reference's
         exit: [`AE_bins_ref.out`](../../scratchpad/AE_bins_ref.out); a plain return is Bad file name). Row

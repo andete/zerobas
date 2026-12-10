@@ -22,19 +22,23 @@ Closes a file: the last data, the directory entry, the block freed.
 
 ## Behaviour
 
-An output file gets its closing Ctrl-Z, its partial last record and its directory entry (size, first cluster, date); a random file its entry. A failure raises the error with the file still open.
+An output file gets its closing Ctrl-Z, its partial last record and its directory entry (size, first cluster, date); a random file its entry. If writing an output file's last data or entry fails (a full disk, a write-protected
+one), the error is raised with the file left open as a **random** file (+0 = 4): PRINT # to it is then Bad file
+mode, and the next CLOSE writes only its entry, so it stays on the disk with length 0. The NMS 1200 and the
+CF-3300 both do this.
 
 ## Errors
 
-None measured.
+The disk's own (Disk full, 66; Disk write protected, 68), as above.
 
 ## Our implementation
 
-`ms_ntfl` in [disk/kernel-chanout.asm](../../kernel-chanout.asm).
+`ms_ntfl` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). It makes an output block random before the flush,
+so a failing flush leaves exactly that.
 
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out)
+[A CLOSE on a full disk](https://github.com/andete/zerobas/blob/b51907e14cfe/scratchpad/AE_fix3_close_after.out) · [The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out)
 
 ## Not yet measured
 
