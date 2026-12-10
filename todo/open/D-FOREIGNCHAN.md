@@ -136,6 +136,10 @@
           on the CF-3300, $DE79 on the NMS 1200; everything below (MEMSIZ, STKTOP, FILTAB, the blocks) follows it.
           The CF-3300 with its own BASIC shows FRE(0) 23408, as ours. So the 2 B are the disk interface's RAM claim,
           and ours is the CF-3300's (DISK_HIMEM), the interface this ROM implements -- not a defect.
+          Why the interfaces differ (scratchpad/AE_himem_parts.out): the FDC driver's own work area under SLTWRK is
+          10 B on the CF-3300 ($F1BF), 8 B on the NMS 1200 ($F1C1); ours claims the CF-3300's 10 B and keeps its
+          driver state at fixed cells instead. 🧭 JOOST 2026-12-10: "stick to the CF-3300 layout but document it" --
+          disk/docs/overview/work-area.md, "Why the CF-3300's numbers".
         - 🧭 **JOOST 2026-12-09: (A), the disk ROM's hand-over, as the reference.** ✅ **Done (2026-12-09):** the hand-over
           (disk/kernel-errtext.asm hrunc_tail) writes `0,RUN"AUTOEXEC.BAS",0` and the trampoline at BUF+9 on both
           hosts, the quote zeroed when auto_find finds no file, and once after a running program's $4022 ('B','B',

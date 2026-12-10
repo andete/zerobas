@@ -30,7 +30,38 @@ keeps the same things, so programs that peek at the CF-3300's cells find them he
 | $ED95–$EF94 | 512 B | the data buffer | the same |
 | $EF95–$F194 | 512 B | the media check's buffer | Disk BASIC's own cells, and the page-1 copy routine |
 | $F195–$F1A7 | 19 B | drive A's DPB | the same |
+| $F1AA–$F1BC | 19 B | drive B's DPB | the same |
+| $F1BF–$F1C8 | 10 B | the FDC driver's own work area, named in SLTWRK | claimed, not used (below) |
 | $F1C9–$F37F | | the fixed work area: the drive table, the vectors below, the kernel's cells | shared |
+
+## Why the CF-3300's numbers
+
+Every disk ROM claims the same parts: the fixed area $F1C9–$F37F, under it the FDC driver's own work area (its
+size is the driver's, and depends on the hardware), then the two DPBs and the buffers. Only the driver's part
+differs between interfaces:
+
+| | First DPB ($F355) | Driver work area (SLTWRK) | HIMEM in Disk BASIC | Bytes free at boot |
+|---|---|---|---|---|
+| National CF-3300 | $F195 | $F1BF, 10 B | $DE77 | 23430 |
+| Philips NMS 1200 | $F197 | $F1C1, 8 B | $DE79 | 23432 |
+| ours | $F195 | $F1BF, 10 B | $DE77 | 23430 |
+
+(The NMS 1200 on the Philips VG-8020, the CF-3300 with its own BASIC, ours on the VG-8020.) So BASIC gets 2 B less with ours
+than with the NMS 1200, as with the CF-3300.
+
+A real MSX-DOS 1 driver keeps its state in that area because the kernel and the driver are separate: with two
+disk interfaces only one runs the kernel, and a driver cannot know a fixed address. Ours is kernel and driver in
+one ROM for one drive, so its driver state sits at fixed cells in the kernel's area, places the CF-3300 clears at
+INIT and never writes in any measured case. The 10 B under SLTWRK are claimed all the same, so every published
+pointer and HIMEM keeps the CF-3300's value. It is a deliberate choice: the layout is the CF-3300's throughout.
+
+| Cells | Our driver's state |
+|---|---|
+| $F313–$F31A | the operation in progress: the media byte, the saved interrupt state, sectors left, the current sector, the transfer address, the retry count |
+| $F31B–$F31C | JIFFY at the last sector command: DSKCHG's clock |
+| $F33F | the logical drive the one mechanism holds |
+| $F2F7–$F2F8 | the real destination of a sector read into page 1 through the buffer |
+| $EFFE | the 27-byte routine that copies that buffer into page 1 |
 
 ## Cells programs read
 
@@ -57,6 +88,7 @@ Only the addresses and the values of the vector cells were measured on the CF-33
 
 ## Evidence
 
+- [Each interface's claim, by PEEK](https://github.com/andete/zerobas/blob/f18728e94467/scratchpad/AE_himem_parts.out) · [FRE(0) on three machines](https://github.com/andete/zerobas/blob/923e79063acc/scratchpad/AE_fre2.out) · [Bytes free at boot](https://github.com/andete/zerobas/blob/a9f0cee330a9/scratchpad/AE_autoexec_ref.out)
 - [The CTRL-held layout](https://github.com/andete/zerobas/blob/8b9849372dcf/scratchpad/AE_s4_ctrllayout.out) · [$F346 after the boot](https://github.com/andete/zerobas/blob/e9a472a91345/scratchpad/f346_run.out)
 
 ## Not yet measured
