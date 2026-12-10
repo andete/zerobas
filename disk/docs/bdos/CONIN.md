@@ -1,0 +1,68 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# CONIN ($01) — read a key, with echo
+
+Waits for a key, returns it, and echoes it to the screen.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $01.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $01 | — |
+| A | — | the key |
+
+## Behaviour
+
+The [held key](#the-doss-held-key) comes first; otherwise CONIN waits for a key. The echo goes through the
+console like [CONOUT](CONOUT.md)'s output, with these cases:
+
+| Key | Echo |
+|---|---|
+| a printable character | at the cursor |
+| Return ($0D) | a carriage return alone: column 1 of the same row, no line feed |
+| TAB | spaces to the next multiple of 8 |
+| BS, LF, CTRL+B | raw: back one column, down one row, nothing |
+| CTRL+A ($01) | raw, no `^A`: the next character printed shows as a graphic |
+
+## The DOS's held key
+
+Besides the BIOS key buffer, the BDOS keeps **one key of its own**. [CONST](CONST.md) moves a waiting key
+there; console output (an echo, [CONOUT](CONOUT.md)) takes a waiting key there too when the hold is empty.
+Every input call serves the held key first. So a key can come back from the BDOS after the BIOS buffer has
+emptied, and the order of keys can differ from what CHGET would give.
+
+## Errors
+
+None.
+
+## Our implementation
+
+`conin_body` in [disk/kernel.asm](../../kernel.asm).
+
+## Differences from the reference
+
+Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls
+CONST and then reads gets the same key; one that types ahead while output runs can see keys in another
+order. Tracked as D-F37DCONHOLD.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300. Gated under MSX-DOS: `make bdos-acceptance` (BDOSXK, the echo on
+the screen read back; DOSL-D1, keys typed while the program waits).
+
+Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
+- Echo and the hold: [NMS 1200](../../../scratchpad/XBCON1_run1.out) · [CF-3300](../../../scratchpad/XBCON1_run2.out) · [probe](../../../probes/bios/spec/xbcon1.asm)
+- Control keys: [NMS 1200](../../../scratchpad/XBCON3_run1.out) · [CF-3300](../../../scratchpad/XBCON3_run2.out) · [probe](../../../probes/bios/spec/xbcon3.asm)
+
+## Not yet measured
+
+- Ctrl-C, Ctrl-S and Ctrl-P typed at CONIN.
+- Keys of $80 and above; an echo at the right edge of the screen (wrapping).
+- Whether the BIOS's CHGET or KILBUF see or clear the held key, and what else empties it.
+
+**See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

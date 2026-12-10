@@ -1,0 +1,50 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# INNOE ($08) — read a key, no echo
+
+Waits for a key and returns it, without echo.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $08.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $08 | — |
+| A | — | the key |
+
+## Behaviour
+
+The same as [DIRIN](DIRIN.md) on every key measured: the held key first, then the BIOS buffer, no echo. When
+a key is held, INNOE serves it and leaves the waiting one in the BIOS buffer.
+
+## Errors
+
+None.
+
+## Our implementation
+
+`innoe_body` in [disk/kernel-console.asm](../../kernel-console.asm), shared with $07.
+
+## Differences from the reference
+
+Ours keeps no held key: CONST leaves the key in the BIOS buffer and output takes none. A program that calls
+CONST and then reads gets the same key; one that types ahead while output runs can see keys in another
+order. Tracked as D-F37DCONHOLD.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300.
+
+Raw logs: one hex record per call (A, F, HL, the key buffer pointers, the cursor), the reference's line first; the cases are listed in the probe's header comment.
+- A waiting key: [NMS 1200](../../../scratchpad/XBCON1_run1.out) · [CF-3300](../../../scratchpad/XBCON1_run2.out) · [probe](../../../probes/bios/spec/xbcon1.asm)
+- Held and waiting keys: [NMS 1200](../../../scratchpad/XBCON3_run1.out) · [CF-3300](../../../scratchpad/XBCON3_run2.out) · [probe](../../../probes/bios/spec/xbcon3.asm)
+
+## Not yet measured
+
+- A control key or a key of $80 and above (see [DIRIN](DIRIN.md)).
+
+**See also:** [CONIN](CONIN.md) · [DIRIN](DIRIN.md) · [INNOE](INNOE.md) · [DIRIO](DIRIO.md) · [BUFIN](BUFIN.md) · [CONST](CONST.md)

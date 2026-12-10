@@ -27,5 +27,16 @@
         - [RDBLK](../../disk/docs/bdos/RDBLK.md): a read crossing from a held WRSEQ sector into the disk.
         - [WRBLK](../../disk/docs/bdos/WRBLK.md): a write refused part-way on a write-protected disk.
         - [WRZER](../../disk/docs/bdos/WRZER.md): a full disk; a write-protected disk.
+      **bdos/**, the console (2026-12-10):
+        - [CONOUT](../../disk/docs/bdos/CONOUT.md): whether the references make the console checks for BASIC's
+          $F37D calls (ours does not); per space or once for a TAB's count; the registers other than A.
+        - [DIRIO](../../disk/docs/bdos/DIRIO.md): whether output makes the console checks (ours does not).
+        - [CONIN](../../disk/docs/bdos/CONIN.md): Ctrl-C / Ctrl-S / Ctrl-P typed at it; keys of $80 and above; an
+          echo at the right edge; whether CHGET / KILBUF see or clear the held key.
+        - [DIRIN](../../disk/docs/bdos/DIRIN.md) / [INNOE](../../disk/docs/bdos/INNOE.md): a control key or a
+          key of $80 and above -- do $07 and $08 differ?
+        - [CONST](../../disk/docs/bdos/CONST.md): what empties the hold (a boot, CTRL+STOP, KILBUF).
+        - [BUFIN](../../disk/docs/bdos/BUFIN.md): a full buffer; a maximum of 0 or 255; why Ctrl-X drops the next
+          key.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

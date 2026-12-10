@@ -17,7 +17,7 @@ In CP/M, SETRND turns the sequential position into a random record number. MSX-D
 | DE | an open [FCB](../overview/fcb.md) | kept |
 | FCB +33..+35 | — | 1 + (record size ÷ 2) × 65536 |
 | FCB +36 | — | left |
-| A | — | $12 (from \$F37D) |
+| A | — | $12 (from $F37D) |
 
 ## Behaviour
 
