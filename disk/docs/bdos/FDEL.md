@@ -1,0 +1,56 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# FDEL ($13) — delete files
+
+Deletes every file matching the name in the FCB, and frees their clusters.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $13.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $13 | — |
+| DE | an [FCB](../overview/fcb.md) holding the name; `?` matches any character | kept |
+| A | — | 0 deleted · $FF none found |
+
+The FCB is left as it was.
+
+## Behaviour
+
+Every match is deleted: `Z?.TMP` over Z1.TMP and Z2.TMP leaves neither. A deleted file's clusters are freed
+in every copy of the FAT, and its directory entry is marked free ($E5 in its first byte), so the entry can
+be taken by the next [FMAKE](FMAKE.md).
+
+## Errors
+
+| Condition | A | Carry |
+|---|---|---|
+| no file matches | $FF | set |
+| a disk error (ours; not measured on the references) | 2 | |
+
+## Our implementation
+
+`fdel_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). It frees the clusters first, then finds
+the entry again and marks it: the cluster walk uses the same sector buffer the directory search does.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300 (single names) and on the CF-3300 (wildcards); every rule
+above holds on ours. The wildcard case is a gated row (DOSL-D5) of `make bdos-acceptance`.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
+13 bytes), the reference's line first; the record layout is in the probe's header comment.
+- Delete after rename: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
+- A missing file: [NMS 1200](../../../scratchpad/XBFILE3_run1.out) · [CF-3300](../../../scratchpad/XBFILE3_run2.out) · [probe](../../../probes/bios/spec/xbfile3.asm)
+- The freed entry reused: [NMS 1200](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out) · [probe](../../../probes/bios/spec/xbfile4.asm)
+- Wildcards, against the CF-3300: [probe](../../../probes/disk/dosl/d5rendel.asm).
+
+## Not yet measured
+
+- A write-protected disk; an explicit drive byte.
+
+**See also:** [FREN](FREN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

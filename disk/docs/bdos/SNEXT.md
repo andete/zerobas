@@ -1,0 +1,53 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# SNEXT ($12) — find the next matching file
+
+Carries on the search [SFIRST](SFIRST.md) started: the next directory entry matching the same name.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $12.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $12 | — |
+| DE | the FCB given to SFIRST | kept |
+| A | — | 0 found · $FF no more |
+| the [DTA](../overview/fcb.md#the-dta) | — | the entry found, as SFIRST's |
+
+## Behaviour
+
+Each SNEXT returns the next match in directory order, until there is none. See [SFIRST](SFIRST.md) for the
+DTA's layout and a diagram of the sequence.
+
+## Errors
+
+| Condition | A | Carry |
+|---|---|---|
+| no more matches | $FF | set |
+
+The DTA is left alone.
+
+## Our implementation
+
+`snext_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm). The search position is kept in the
+disk ROM's own RAM (`BDOS_SRCHIDX`), not in the FCB.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; holds on both, and on ours.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
+13 bytes), the reference's line first; the record layout is in the probe's header comment.
+- No more after one: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
+- Two files, then no more: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
+
+## Not yet measured
+
+- SNEXT without an SFIRST first, or after the FCB was changed between them.
+- SNEXT after another file call (does a FOPEN between them lose the position?).
+
+**See also:** [SFIRST](SFIRST.md) · [The FCB and the DTA](../overview/fcb.md)

@@ -1,0 +1,67 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# FCLOSE ($10) — close a file
+
+Writes a file's directory entry back after it was written: its size, first cluster, date and time.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $10.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $10 | — |
+| DE | the [FCB](../overview/fcb.md) the file was opened or made with | kept |
+| A | — | 0 |
+
+The FCB itself is left as it was.
+
+## Behaviour
+
+If the file was **written** since FOPEN or FMAKE, FCLOSE writes the FCB's date (+20) and time (+22) into
+the directory entry, whatever they hold. A write puts the current date there first, so normally that is
+the date of the write; but a program may change them after its last write, and that date is the one kept.
+COMMAND.COM's COPY does that, to give the copy the source's date.
+
+If nothing was written, FCLOSE writes no date: the directory entry keeps its own, whatever the FCB says.
+
+```mermaid
+flowchart LR
+    A[FCLOSE] --> W{"written since opened?"}
+    W -- yes --> D["entry := size, cluster, the FCB's date and time"]
+    W -- no --> N[entry unchanged]
+    D --> Z["A = 0"]
+    N --> Z
+```
+
+## Errors
+
+FCLOSE answers 0 in every case measured. After a write that failed, it answers 0 with the carry **set**.
+
+## Our implementation
+
+`bdos_close` in [disk/driver.asm](../../driver.asm), pinned at the CF-3300's $456F.
+
+## Differences from the reference
+
+The flags other than the carry (zero, sign, parity) differ after FCLOSE. Nothing known reads them.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; the date rule holds on both, and on ours.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
+13 bytes), the reference's line first; the record layout is in the probe's header comment.
+- Close after make: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
+- Close with and without a write: [NMS 1200](../../../scratchpad/XBFILE4_run1.out) · [CF-3300](../../../scratchpad/XBFILE4_run2.out) · [probe](../../../probes/bios/spec/xbfile4.asm)
+- Which date FCLOSE writes: [NMS 1200](../../../scratchpad/XBFILE5_run1.out) · [CF-3300](../../../scratchpad/XBFILE5_run2.out) · [probe](../../../probes/bios/spec/xbfile5.asm)
+
+## Not yet measured
+
+- FCLOSE of a file that was never opened.
+- A write-protected disk.
+
+**See also:** [FOPEN](FOPEN.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

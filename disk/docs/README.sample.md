@@ -30,10 +30,11 @@ flowchart TD
 
 1. **Overview:** [Boot and INIT](overview/boot-and-init.md) · [The hardware and the driver](overview/hardware-and-driver.md) ·
    [How a BASIC hook works](overview/basic-hooks.md) · [File channels](overview/file-channels.md) ·
-   [MSX-DOS](overview/msx-dos.md) · [FAT12](overview/fat12.md) · [Where we differ](overview/differences.md)
+   [MSX-DOS](overview/msx-dos.md) · [The FCB, the DTA and the extent](overview/fcb.md) · [FAT12](overview/fat12.md) · [Where we differ](overview/differences.md)
 2. **Reference, one page per entry:**
    - [BIOS entries](bios/): DSKIO, DSKCHG, GETDPB, CHOICE, DSKFMT, ...
-   - [BDOS functions](bdos/): e.g. [FOPEN](bdos/FOPEN.md)
+   - [BDOS functions](bdos/): files: [FMAKE](bdos/FMAKE.md) · [FOPEN](bdos/FOPEN.md) · [FCLOSE](bdos/FCLOSE.md) ·
+     [SFIRST](bdos/SFIRST.md) · [SNEXT](bdos/SNEXT.md) · [FSIZE](bdos/FSIZE.md) · [FREN](bdos/FREN.md) · [FDEL](bdos/FDEL.md)
    - [BASIC hooks](hooks/): e.g. [H.BAKU](hooks/H.BAKU.md)
    - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
 3. **[Every address on one page](index-by-address.md).**

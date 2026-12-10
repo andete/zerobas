@@ -51,7 +51,7 @@ None. H.BAKU cannot fail.
 
 ## Our implementation
 
-`ms_baku` in [disk/kernel-chanout.asm](../kernel-chanout.asm). It rewrites the hook's return address
+`ms_baku` in [disk/kernel-chanout.asm](../../kernel-chanout.asm). It rewrites the hook's return address
 on the stack to $6E41.
 
 ## Evidence

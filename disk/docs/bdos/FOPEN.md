@@ -66,8 +66,8 @@ The carry tells a missing file apart from a refused extent.
 
 ## Our implementation
 
-`bdos_open` in [disk/fat.asm](../fat.asm), reached through `bdos_tab` in
-[disk/driver.asm](../driver.asm).
+`bdos_open` in [disk/fat.asm](../../fat.asm), reached through `bdos_tab` in
+[disk/kernel-console.asm](../../kernel-console.asm).
 
 ## Differences from the reference
 
@@ -85,4 +85,4 @@ Measured on the NMS 1200 and the CF-3300; every rule holds on both.
 - FOPEN over an FCB pre-filled with other bytes.
 - FOPEN at a middle extent of a file of three extents or more.
 
-**See also:** [FCLOSE](FCLOSE.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/msx-dos.md)
+**See also:** [FCLOSE](FCLOSE.md) · [FMAKE](FMAKE.md) · [The FCB](../overview/fcb.md)

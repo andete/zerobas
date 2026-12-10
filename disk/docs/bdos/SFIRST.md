@@ -1,0 +1,68 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# SFIRST ($11) — find the first matching file
+
+Searches the directory for the first entry whose name matches the FCB's, and copies it to the DTA.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $11.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $11 | — |
+| DE | an [FCB](../overview/fcb.md) holding the name to look for; `?` matches any character | kept |
+| A | — | 0 found · $FF none |
+| the [DTA](../overview/fcb.md#the-dta) | — | the entry found (see below) |
+
+**The DTA after a match:** byte 0 is the drive (1 = A:), bytes 1..11 the name and extension, byte 12 the
+attribute. What follows byte 12 is not measured.
+
+## Behaviour
+
+SFIRST starts at the first directory entry; [SNEXT](SNEXT.md) carries on from the one after the last match.
+Deleted entries never match. The FCB is left as it was.
+
+```mermaid
+sequenceDiagram
+    participant P as program
+    participant D as BDOS
+    P->>D: SFIRST "????????.TXT"
+    D-->>P: A = 0, DTA = TEST.TXT
+    P->>D: SNEXT
+    D-->>P: A = 0, DTA = SECOND.TXT
+    P->>D: SNEXT
+    D-->>P: A = $FF (no more)
+```
+
+## Errors
+
+| Condition | A | Carry |
+|---|---|---|
+| no entry matches | $FF | set |
+
+The DTA is left alone when nothing matches.
+
+## Our implementation
+
+`sfirst_body` in [disk/kernel-dirsearch.asm](../../kernel-dirsearch.asm): it resets the search position and
+falls into `snext_body`.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300; every rule above holds on both, and on ours.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
+13 bytes), the reference's line first; the record layout is in the probe's header comment.
+- One file, then none: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
+- Two files in order: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
+
+## Not yet measured
+
+- Volume labels, directories and other attributes.
+- The DTA beyond its first 13 bytes.
+
+**See also:** [SNEXT](SNEXT.md) · [The FCB and the DTA](../overview/fcb.md)

@@ -1,0 +1,56 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# FREN ($17) — rename files
+
+Renames every file matching the name at FCB +1 to the name at FCB +17.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $17.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $17 | — |
+| DE | an [FCB](../overview/fcb.md): the old name at +1..+11, the new name at +17..+27 | kept |
+| A | — | 0 renamed · $FF see *Errors* |
+
+The FCB is left as it was.
+
+## Behaviour
+
+Both names may hold `?`. Every file matching the old name is renamed. Where the new name has a `?`, the
+file keeps its own character: `X?.TMP` → `Z?.TMP` renames X1.TMP to Z1.TMP and X2.TMP to Z2.TMP.
+
+## Errors
+
+| Condition | A | Carry |
+|---|---|---|
+| no file matches the old name | $FF | set |
+| the new name already exists | $FF | **clear** |
+
+## Our implementation
+
+`fren_wild` in [disk/kernel-wrblk.asm](../../kernel-wrblk.asm). It goes through the directory once, by entry,
+so a renamed file that still matches the old name is not renamed twice.
+
+## Evidence
+
+Measured on the NMS 1200 and the CF-3300 (single names) and on the CF-3300 (wildcards); every rule
+above holds on ours. The wildcard case is a gated row (DOSL-D5) of `make bdos-acceptance`.
+
+Raw logs, for checking the tables above. Each holds one hex record per call (A, F, the FCB, the DTA's first
+13 bytes), the reference's line first; the record layout is in the probe's header comment.
+- Rename, then the old name is gone: [NMS 1200](../../../scratchpad/XBFILE1_run1.out) · [CF-3300](../../../scratchpad/XBFILE1_run2.out) · [probe](../../../probes/bios/spec/xbfile1.asm)
+- Onto a name that exists: [NMS 1200](../../../scratchpad/XBFILE2_run1.out) · [CF-3300](../../../scratchpad/XBFILE2_run2.out) · [probe](../../../probes/bios/spec/xbfile2.asm)
+- A missing file: [NMS 1200](../../../scratchpad/XBFILE3_run1.out) · [CF-3300](../../../scratchpad/XBFILE3_run2.out) · [probe](../../../probes/bios/spec/xbfile3.asm)
+- Wildcards, against the CF-3300: [probe](../../../probes/disk/dosl/d5rendel.asm).
+
+## Not yet measured
+
+- Some renames of a wildcard set done before one is refused: what is left.
+- An explicit drive byte; a write-protected disk.
+
+**See also:** [FDEL](FDEL.md) · [The FCB](../overview/fcb.md)
