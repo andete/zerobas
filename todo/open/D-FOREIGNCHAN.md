@@ -252,6 +252,11 @@
           error there, Bad file name here. BASIC's parse calls H.POSD for a leading `*`; the NMS 1200 writes
           `inc sp / inc sp / jp $6F1D` into that cell (RAM, read by PEEK), so BASIC goes on to H.NODE and the
           arguments. Matching it needs the cell written at INIT and, for zerobas BASIC, a main pin at $6F1D.
+          ✅ **Fixed 2026-12-10 (Joost: "fix it"):** db881ab5f. INIT copies the 5 bytes into H.POSD on every host;
+          zerobas BASIC's ms_fname calls H.POSD and pins $6F1D (jp msf_node); its BSAVE no longer refuses a
+          wildcard before the arguments. Disk ROM room from three block moves (62 B free after). Row wildname,
+          48/48; [`AE_posd_cell.out`](../../scratchpad/AE_posd_cell.out); page
+          [H.POSD](../../disk/docs/hooks/H.POSD.md).
           The check, after the argument count: skip with ,S; start's bit 7 clear -> 5; end - start borrows -> 5
           (two `jp c` to an existing `ld a,5`-raise label, ,S kept in C from bsv_args' `rla`). The ROM has ~73 B
           free in about 45 pads of 1..5 B. No move fits: a chained search (a block out of the segment, the
@@ -336,6 +341,7 @@
         - H.POSD: BASIC's own name parse calls it when a name starts with `*` (FILES "*.BIN" on the reference:
           FILE, PARD, POSD, NODE); `A*.TXT`, `Q?.TXT`, `A:*.BIN` do not. OPEN / LOAD / BLOAD of `*.X` and `*` are
           Bad file name on both machines; ours never reaches BASIC's parse for FILES. No screen difference found.
+          The BSAVE one above was found later and is fixed: the cell now holds the NMS 1200's bytes.
       ✅ **H.BAKU (2026-12-09):** INPUT # and LINE INPUT # read past a CR, and a byte that is not an LF goes back
         through H.BAKU (C = the byte, HL = the block). Unclaimed it fell into BASIC's own device code: Internal error.
         The reference keeps the byte at +3 and returns 8 bytes past the hook's return address (RET<s0+8, the same in

@@ -7,7 +7,8 @@ SPDX-License-Identifier: BSD-2-Clause
 
 Answers which device a file name names.
 
-**Called by:** MS-BASIC, after H.PARD, for every statement that names a file.
+**Called by:** MS-BASIC, after H.PARD, for every statement that names a file; for a name that starts with `*`,
+after [H.POSD](H.POSD.md).
 
 ## In / Out
 
@@ -27,7 +28,7 @@ None measured.
 
 ## Our implementation
 
-`ms_node` in [disk/kernel-console.asm](../../kernel-console.asm).
+`ms_node` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
 
 ## Evidence
 

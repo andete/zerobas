@@ -121,7 +121,9 @@ the cell's index from H.DSKO ($FDEF) and its handler; `hookrow` refuses at assem
 | H.ERRP, H.FORM | `hk_errp`, `hk_format_gate` |
 | H.PHYD, H.RUNC | DSKIO itself, `hrunc_h` |
 
-That is 35 cells. SETF, SAVD, MERG and SAVE are left to BASIC, as on every disk ROM measured. A `CALL` name
+That is 35 cells. One more holds code instead of a stub: INIT copies the NMS 1200's `inc sp / inc sp / jp $6F1D`
+into [H.POSD](../hooks/H.POSD.md), so a name that starts with `*` goes on to H.NODE. SETF, SAVD, MERG and SAVE are
+left to BASIC, as on every disk ROM measured. A `CALL` name
 reaches the ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference.
 
 A channel handler drops the words BASIC pushed before the call with `ch_drop`, `ch_drophl` or `ch_dropall`
