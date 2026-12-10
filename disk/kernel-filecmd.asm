@@ -154,8 +154,8 @@ hk_err_exit:
 ;   in   FN_RESUME = the statement cursor, just past the COPY token
 ;   out  DISKOP_STATUS, decoded by hkn_done; CF = 1 (claimed)
 ;
-; Dispositions are KILL's 0/1/2 plus 3 = ERR 5. A missing `TO` folds into 3: the CF-3300
-; parses the one-argument form and refuses it with ERR 5, not ERR 2 (measured).
+; Dispositions are KILL's 0/1/2 plus 3 = ERR 5 and 4 = ERR 2. A missing `TO` folds into 3: the CF-3300
+; parses the one-argument form and refuses it with ERR 5, not ERR 2 (scratchpad/AE_copynoto.out).
 ;
 ; The one 8.3 buffer is reused, so the source is stashed first: DISK_FCB_NAME moves into
 ; COPY_SRC so the destination can overwrite it. The other order copies a file onto itself.
@@ -169,7 +169,7 @@ hk_copy:
                 call    skip_sp             ; skip blanks before `TO`
 hkc_to:
                 cp      TO_TOKEN
-                jr      nz,hkc_noto         ; no `TO` -> ERR 5 (measured), not ERR 2
+                jr      nz,hkc_noto         ; no `TO`: ERR 5 at the statement's end, else ERR 2
                 inc     hl
                 call    fb_fname            ; destination name -> DISK_FCB_NAME (may raise); HL past it
                 ex      (sp),hl             ; the slot := the cursor
@@ -187,7 +187,15 @@ hkc_go:
                 call    hkc_body            ; A = 0/1/2/3
                 jr      hkc_done
 hkc_noto:
-                ; With no `TO` the CF-3300 refuses with 5, but only if the source exists: a missing one is 53.
+                ; With no `TO` and the statement ended (`:`, the line's end, a `'` comment) the CF-3300 refuses
+                ; with 5, but only if the source exists: a missing one is 53. Anything else after the source is
+                ; Syntax error, the source not looked up (the CF-3300 and the NMS 1200,
+                ; scratchpad/AE_copynoto.out).
+                cp      ':'
+                jr      z,hkc_end
+                or      a
+                jp      nz,hkn_syn
+hkc_end:
                 ld      hl,COPY_SRC
                 call    hk_srcfind          ; shared with NAME's no-AS
                 jr      c,hkc_done          ; A = 2 (I/O) or 0 (missing -> 53)

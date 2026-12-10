@@ -1,0 +1,22 @@
+== National_CF-3300
+COPY "HI.TXT"|Illegal function call|COPY "NOFILE"|File not found|COPY "HI.TXT" "X"|Syntax error|NAME "HI.TXT"|Syntax error|NAME "NOFILE"|File not found|
+== REF_VG_8020_NMS_1200
+COPY "HI.TXT"|Illegal function call|COPY "NOFILE"|File not found|COPY "HI.TXT" "X"|Syntax error|NAME "HI.TXT"|Syntax error|NAME "NOFILE"|File not found|
+== ZB_FOREIGN_VG_8020
+COPY "HI.TXT"|Illegal function call|COPY "NOFILE"|File not found|COPY "HI.TXT" "X"|Illegal function call|NAME "HI.TXT"|Syntax error|NAME "NOFILE"|File not found|
+== C-BIOS_MSX1_EU_REPACK_DISK
+COPY "HI.TXT"|Illegal function call|COPY "NOFILE"|File not found|COPY "HI.TXT" "X"|Illegal function call|NAME "HI.TXT"|Syntax error|NAME "NOFILE"|File not found|
+== National_CF-3300
+COPY "NOFILE" "X"|Syntax error|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Syntax error|NAME "NOFILE" "X"|File not found|NAME "HI.TXT" "X"|Syntax error|COPY "HI.TXT"  'c|Illegal function call|
+== REF_VG_8020_NMS_1200
+COPY "NOFILE" "X"|Syntax error|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Syntax error|NAME "NOFILE" "X"|File not found|NAME "HI.TXT" "X"|Syntax error|COPY "HI.TXT"  'c|Illegal function call|
+== C-BIOS_MSX1_EU_REPACK_DISK
+COPY "NOFILE" "X"|File not found|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Illegal function call|NAME "NOFILE" "X"|File not found|NAME "HI.TXT" "X"|Syntax error|COPY "HI.TXT"  'c|Illegal function call|
+
+== AFTER the fix (hkc_noto: Syntax error unless the statement ended)
+== National_CF-3300
+COPY "HI.TXT" "X"|Syntax error|COPY "NOFILE" "X"|Syntax error|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Syntax error|COPY "HI.TXT"  'c|Illegal function call|COPY "HI.TXT" TO "HJ.TXT":KILL "HJ.TXT":|PRINT "ok"|ok|
+== ZB_FOREIGN_VG_8020
+COPY "HI.TXT" "X"|Syntax error|COPY "NOFILE" "X"|Syntax error|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Syntax error|COPY "HI.TXT"  'c|Illegal function call|COPY "HI.TXT" TO "HJ.TXT":KILL "HJ.TXT":|PRINT "ok"|ok|
+== C-BIOS_MSX1_EU_REPACK_DISK
+COPY "HI.TXT" "X"|Syntax error|COPY "NOFILE" "X"|Syntax error|COPY "HI.TXT":PRINT 7|Illegal function call|COPY "HI.TXT",X|Syntax error|COPY "HI.TXT"  'c|Illegal function call|COPY "HI.TXT" TO "HJ.TXT":KILL "HJ.TXT":|PRINT "ok"|ok|
