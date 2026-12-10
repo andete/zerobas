@@ -241,4 +241,10 @@
         was a special case of the CF-3300's general one, the two coinciding on every row measured then.
         disk/driver.asm dr_err: a READ's 8 answers 2; the track >= 80 short-cut is dropped (such a read finds no
         sector), 1 B net. 8 / 8 DMK rows and phydioerr-acceptance's 18 rows SAME
-        ([`AE_dmkerr.out`](../../scratchpad/AE_dmkerr.out)). Left of gap 2: Abort as a gated screen row.
+        ([`AE_dmkerr.out`](../../scratchpad/AE_dmkerr.out)).
+      ✅ **GAP 2 CLOSED (2026-12-10): Abort is a gated row.** bdos-acceptance's BDOSXE-A (the handler answers Abort):
+        MSX-DOS warm-boots, so it is scored on the screen (SCREEN_ROWS, screen_gate: equal row text, the program's
+        command line required on it). PASS on the zerobas machine and on the BASIC-less C-BIOS host
+        ([`AE_g2_abort_gate.out`](../../scratchpad/AE_g2_abort_gate.out)). The text is the same; the MODE is not: the CF-3300 runs MSX-DOS in
+        SCREEN 1 width 29 (its Japanese BASIC's start-up mode), zerobas EU in SCREEN 0 width 37 as the VG-8020 --
+        regional, so the gate compares text, not trailing blanks.

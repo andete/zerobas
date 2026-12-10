@@ -82,6 +82,11 @@ EXERCISERS = [
     # BDOSXE-R: the same program with the handler answering Retry to its first call
     # (FMAKE's directory write on the protected disk), then Ignore (scratchpad/DVE_retry.out).
     ("BDOSXE-R", "build_bdosxe_disk.py", ("--answers", "1,0,0,0,0,0")),
+    # BDOSXE-A: the handler answers ABORT to the first disk error. MSX-DOS then warm-boots, so the
+    # program never reaches its `done` anchor: the row is the SCREEN after it (SCREEN_ROWS), gated on the two
+    # machines' text rows being equal -- the program line, then the warm boot's prompts
+    # (scratchpad/AE_g2_abort_scr.out, measured identical 2026-12-02).
+    ("BDOSXE-A", "build_bdosxe_disk.py", ("--answers", "2,0,0,0,0,0")),
     # BDOSXW: write-protect on file writes -- FOPEN a file the protected disk holds, WRSEQ,
     # WRBLK, FCLOSE -- with BDOSXE's handler answering Ignore.
     ("BDOSXW", "build_bdosxw_disk.py"),
@@ -349,6 +354,44 @@ def gate(name: str, mode: str, rc: int, out: str, argv: list[str]) -> tuple[bool
 
 # Rows whose written images are compared too: the capture keeps each machine's copy
 # (disk_probe_diff --keep-disks) and probes/disk/img_cmp.py must find them byte-identical (rc 0).
+# Rows scored on the screen instead of a capture: the capture command's disk and keys, run in `screen` mode,
+# and gated on equal text rows (screen_gate).
+SCREEN_ROWS = {"BDOSXE-A"}
+
+
+def screen_argv(argv: list[str]) -> list[str]:
+    """The capture command as a `screen` run: its disk and keys kept, the anchor dropped, 60 s to settle."""
+    keep, i = [], 0
+    rest = argv[argv.index("capture") + 1:]
+    while i < len(rest):
+        a = rest[i]
+        if a in ("--diska", "--keys", "--keys-at", "--keys2", "--keys2-at", "--machine"):
+            keep += [a, rest[i + 1]]
+            i += 2
+        elif a.startswith("--") and i + 1 < len(rest) and not rest[i + 1].startswith("--"):
+            i += 2
+        else:
+            i += 1
+    return argv[:argv.index("capture")] + ["screen", "--settle", "60"] + keep
+
+
+def screen_gate(out: str) -> tuple[bool, str]:
+    """Both machines' screens captured and their ROW lines' text equal. Trailing blanks are not compared: the
+    CF-3300 runs MSX-DOS in its BASIC's SCREEN 1 at width 29, a zerobas EU machine in SCREEN 0 at width 37 as the
+    VG-8020 (the mode is regional, not the disk ROM's)."""
+    blocks = [b for b in out.split("=== screen: ")[1:]]
+    rows = [[l.strip().rstrip("|").rstrip() for l in b.splitlines() if l.strip().startswith("ROW")] for b in blocks]
+    if len(rows) != 2 or not all(rows):
+        return False, f"NO READING ({len(rows)} screen(s) with rows)"
+    if rows[0] != rows[1]:
+        diff = [f"{a} / {b}" for a, b in zip(*rows) if a != b][:3]
+        return False, "SCREEN DIFF: " + "; ".join(diff)
+    text = [r.split("|", 1)[1].strip() for r in rows[0] if "|" in r and r.split("|", 1)[1].strip()]
+    if not any(t.startswith("A>BDOSX") for t in text):
+        return False, "VACUOUS: the program's command line is on neither screen"
+    return True, "screens equal: " + " / ".join(text[-3:])
+
+
 IMAGE_ROWS = {"BDOSXG-TWICE", "BDOSXG-WRBLK", "BDOSXG-WRRND", "BDOSXG-GROW"}
 
 
@@ -410,11 +453,13 @@ def main() -> int:
             failed += 1
             failures.append(f"{name}: build error")
             continue
+        if name in SCREEN_ROWS:
+            cmds = [screen_argv(a) for a in cmds if mode_of(a) == "capture"][:1]
         for argv in cmds:
             mode = mode_of(argv)
             region = next((argv[i + 1] for i, a in enumerate(argv) if a == "--mem"), "")
             label = f"{name} {mode}" + (f" {region}" if region else "")
-            if mode == "screen" and not args.with_screen:
+            if mode == "screen" and not args.with_screen and name not in SCREEN_ROWS:
                 print(f"  SKIP  {label} (screen; not gated — use --with-screen)")
                 skipped += 1
                 continue
@@ -429,7 +474,7 @@ def main() -> int:
                 os.makedirs(keep)
                 argv = argv + ["--keep-disks", keep]
             rc, out = run_probe(argv)
-            ok, why = gate(name, mode, rc, out, argv)
+            ok, why = screen_gate(out) if name in SCREEN_ROWS else gate(name, mode, rc, out, argv)
             if ok and keep:
                 ok, iwhy = image_gate(argv, keep)
                 why = f"{why}; {iwhy}"
