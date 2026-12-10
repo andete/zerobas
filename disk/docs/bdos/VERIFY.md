@@ -1,0 +1,41 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# VERIFY ($2E) — verify writes on or off
+
+Turns read-after-write checking on or off.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $2E.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $2E | — |
+| E | 0 = off, other = on | kept |
+
+## Behaviour
+
+With VERIFY on, every sector written is read back from the disk straight after it. The command `VERIFY ON`
+in COMMAND.COM calls this. The state is not in any RAM cell a program can read.
+
+## Errors
+
+A sector that does not read back is reported as that write's disk error.
+
+## Our implementation
+
+`verify_body` in [disk/kernel-date.asm](../../kernel-date.asm); the read-back in `dskio_verify`, [disk/kernel-dskfmt.asm](../../kernel-dskfmt.asm).
+
+## Evidence
+
+Measured on the CF-3300 by watching the disk controller's commands during a COPY under VERIFY OFF and ON. Gated: `make verifyread-acceptance` ([the run](../../../scratchpad/AE_verify4.out)).
+
+## Not yet measured
+
+- The order of the reads: the CF-3300 writes all sectors of a multi-sector write, then reads them all back; ours reads back after each.
+- A sector that fails its read-back.
+
+**See also:** [RDABS](RDABS.md) · [WRABS](WRABS.md) · [VERIFY](VERIFY.md) · [SETDTA](SETDTA.md)

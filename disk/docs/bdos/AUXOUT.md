@@ -1,0 +1,40 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# AUXOUT ($04) — write to the auxiliary device
+
+Writes a character to the auxiliary (serial) device.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $04.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $04 | — |
+| E | the character | kept |
+| A | — | E |
+
+## Behaviour
+
+With no auxiliary device, AUXOUT does nothing and answers the character back in A.
+
+## Errors
+
+None.
+
+## Our implementation
+
+`auxout_body` in [disk/kernel-console.asm](../../kernel-console.asm), pinned at the CF-3300's $5474.
+
+## Evidence
+
+Measured on the CF-3300 and on ours; gated: `make bdos-acceptance` (BDOSX9).
+
+## Not yet measured
+
+- A machine with an RS-232 interface installed.
+
+**See also:** [CONOUT](CONOUT.md) · [AUXIN](AUXIN.md) · [AUXOUT](AUXOUT.md) · [LSTOUT](LSTOUT.md)

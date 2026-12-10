@@ -1,0 +1,43 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# DSKRST ($0D) — reset the disk system
+
+Resets the disk system: the DTA back to $0080, drive A current, buffers written.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $0D.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $0D | — |
+| A | — | 0 |
+
+## Behaviour
+
+DSKRST sets the DTA to $0080 and makes drive A the current drive, whatever E holds. A sector still held from
+a sequential write ([WRSEQ](WRSEQ.md)) is written to the disk. Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+
+## Errors
+
+None.
+
+## Our implementation
+
+`bb_dskrst` in [disk/fat.asm](../../fat.asm).
+
+## Evidence
+
+Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
+- The DTA reset: [NMS 1200](../../../scratchpad/XBSYS1_run1.out) · [CF-3300](../../../scratchpad/XBSYS1_run2.out) · [probe](../../../probes/bios/spec/xbsys1.asm)
+- Drive A current again: [NMS 1200](../../../scratchpad/XBSYS2_run1.out) · [CF-3300](../../../scratchpad/XBSYS2_run2.out) · [probe](../../../probes/bios/spec/xbsys2.asm)
+- Whatever E is: [NMS 1200](../../../scratchpad/XBSYS3_run1.out) · [CF-3300](../../../scratchpad/XBSYS3_run2.out) · [probe](../../../probes/bios/spec/xbsys3.asm)
+
+## Not yet measured
+
+Nothing.
+
+**See also:** [VERSION](VERSION.md) · [CURDRV](CURDRV.md) · [SELDSK](SELDSK.md) · [LOGIN](LOGIN.md) · [DSKRST](DSKRST.md) · [SETDTA](SETDTA.md) · [ALLOC](ALLOC.md)

@@ -1,0 +1,51 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# SDATE ($2B) — set the date
+
+Sets the date.
+
+**Called by:** programs, through the BDOS: `CALL $0005` under MSX-DOS, `CALL $F37D` from BASIC, with C = $2B.
+
+## In / Out
+
+| | In | Out |
+|---|---|---|
+| C | $2B | — |
+| HL | the year | — |
+| D | the month | — |
+| E | the day | — |
+| A | — | 0 accepted · $FF refused |
+
+## Behaviour
+
+A date is accepted when the month is 1–12 and the day 1 up to that month's own length. A = 0 means
+accepted; it is not the day of the week ([GDATE](GDATE.md) answers that). Through $F37D, interrupts are off when the call returns, as after every BDOS call there.
+
+## Errors
+
+| Condition | A | The stored date |
+|---|---|---|
+| month 0 or 13 | $FF | unchanged: no field written |
+| day 0, or past the month's length (32, November 31) | $FF | unchanged |
+
+## Our implementation
+
+`sdate_body` in [disk/kernel-chanrand.asm](../../kernel-chanrand.asm).
+
+## Evidence
+
+Raw logs: one hex record per call (the registers after it, the work-area cells the case reads), the reference's line first; the cases are listed in the probe's header comment.
+- A valid date, month 13: [NMS 1200](../../../scratchpad/XBSYS1_run1.out) · [CF-3300](../../../scratchpad/XBSYS1_run2.out) · [probe](../../../probes/bios/spec/xbsys1.asm)
+- Refusals: [NMS 1200](../../../scratchpad/XBSYS2_run1.out) · [CF-3300](../../../scratchpad/XBSYS2_run2.out) · [probe](../../../probes/bios/spec/xbsys2.asm)
+- Month lengths and the edges: [NMS 1200](../../../scratchpad/XBSYS3_run1.out) · [CF-3300](../../../scratchpad/XBSYS3_run2.out) · [probe](../../../probes/bios/spec/xbsys3.asm)
+- Every month: [NMS 1200](../../../scratchpad/XBSYS4_run1.out) · [CF-3300](../../../scratchpad/XBSYS4_run2.out) · [probe](../../../probes/bios/spec/xbsys4.asm)
+
+## Not yet measured
+
+- February 29 in a leap year and in other years.
+- Years before 1980 or past 2079.
+
+**See also:** [GDATE](GDATE.md) · [SDATE](SDATE.md) · [GTIME](GTIME.md) · [STIME](STIME.md) · [FCLOSE](FCLOSE.md) (which date a file gets)

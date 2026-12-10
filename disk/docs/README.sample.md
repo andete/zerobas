@@ -38,7 +38,12 @@ flowchart TD
      records: [WRSEQ](bdos/WRSEQ.md) · [RDSEQ](bdos/RDSEQ.md) · [WRRND](bdos/WRRND.md) · [RDRND](bdos/RDRND.md) ·
      [SETRND](bdos/SETRND.md) · [WRBLK](bdos/WRBLK.md) · [RDBLK](bdos/RDBLK.md) · [WRZER](bdos/WRZER.md);
      console: [CONOUT](bdos/CONOUT.md) · [STROUT](bdos/STROUT.md) · [DIRIO](bdos/DIRIO.md) · [CONIN](bdos/CONIN.md) ·
-     [DIRIN](bdos/DIRIN.md) · [INNOE](bdos/INNOE.md) · [CONST](bdos/CONST.md) · [BUFIN](bdos/BUFIN.md)
+     [DIRIN](bdos/DIRIN.md) · [INNOE](bdos/INNOE.md) · [CONST](bdos/CONST.md) · [BUFIN](bdos/BUFIN.md) · [AUXIN](bdos/AUXIN.md) ·
+     [AUXOUT](bdos/AUXOUT.md) · [LSTOUT](bdos/LSTOUT.md);
+     system: [TERM](bdos/TERM.md) · [VERSION](bdos/VERSION.md) · [DSKRST](bdos/DSKRST.md) · [SELDSK](bdos/SELDSK.md) ·
+     [LOGIN](bdos/LOGIN.md) · [CURDRV](bdos/CURDRV.md) · [SETDTA](bdos/SETDTA.md) · [ALLOC](bdos/ALLOC.md) ·
+     [GDATE](bdos/GDATE.md) · [SDATE](bdos/SDATE.md) · [GTIME](bdos/GTIME.md) · [STIME](bdos/STIME.md);
+     sectors: [VERIFY](bdos/VERIFY.md) · [RDABS](bdos/RDABS.md) · [WRABS](bdos/WRABS.md)
    - [BASIC hooks](hooks/): e.g. [H.BAKU](hooks/H.BAKU.md)
    - [Fixed addresses](fixed/): e.g. [$5C11](fixed/5C11.md)
 3. **[Every address on one page](index-by-address.md).**

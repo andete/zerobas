@@ -38,5 +38,18 @@
         - [CONST](../../disk/docs/bdos/CONST.md): what empties the hold (a boot, CTRL+STOP, KILBUF).
         - [BUFIN](../../disk/docs/bdos/BUFIN.md): a full buffer; a maximum of 0 or 255; why Ctrl-X drops the next
           key.
+      **bdos/**, the system functions (2026-12-10):
+        - [TERM](../../disk/docs/bdos/TERM.md): under MSX-DOS itself; through $F37D with no BASIC.
+        - [AUXIN](../../disk/docs/bdos/AUXIN.md) / [AUXOUT](../../disk/docs/bdos/AUXOUT.md): with an RS-232
+          interface installed.
+        - [LSTOUT](../../disk/docs/bdos/LSTOUT.md): ours with no printer ready (D-DISKCONTRACT gap 9 has it).
+        - [SELDSK](../../disk/docs/bdos/SELDSK.md): a drive number past the last drive.
+        - [ALLOC](../../disk/docs/bdos/ALLOC.md): a drive that is not there; an empty drive.
+        - [SDATE](../../disk/docs/bdos/SDATE.md): February 29 in leap and other years; years before 1980 or
+          past 2079.
+        - [VERIFY](../../disk/docs/bdos/VERIFY.md): a sector that fails its read-back; the read order (the CF-3300
+          reads back after a whole multi-sector write, ours after each sector).
+        - [RDABS](../../disk/docs/bdos/RDABS.md) / [WRABS](../../disk/docs/bdos/WRABS.md): a sector past the end
+          of the disk (the NMS 1200 does not answer).
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).
