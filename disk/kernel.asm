@@ -304,7 +304,7 @@ write_sector:
                 ld      bc, $0100       ; B = one sector, C = media 0: not an ID -> the mounted disk's (D-SIDES)
                 xor     a               ; drive 0 (ignored); the scf below sets Cy again
                 scf                     ; Cy = 1 = WRITE direction (MSX2 TH DSKIO)
-                jp      bdos_dskio      ; tail-call (D-DISKVE: DISKVE's handler on an error)
+                jp      dskio_calslt    ; DISKVE's handler on an error, then dc_result: the code in DISKOP_ERR
 fgr_media:
                 ld      (DSK_MEDIA), a      ; CF = 0 here (reached by `jr nc`); fat_mount tests CF only
                 ret
