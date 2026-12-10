@@ -80,5 +80,11 @@
         - The ten boot-cluster stubs ([$402D](../../disk/docs/fixed/402D.md) and the rest) and
           [$607B](../../disk/docs/fixed/607B.md): whether anything after the boot calls them. This is D-PINWORTH's
           step 1; it answers both.
+      **overview/** (2026-12-10):
+        - [boot-and-init](../../disk/docs/overview/boot-and-init.md): H.RUNC on LOAD; the date question's format by
+          locale; the references move their stack below each new STKTOP, ours does not.
+        - [msx-dos](../../disk/docs/overview/msx-dos.md): AUTOEXEC.BAS after `A>BASIC`; MSX-DOS addressing B: on
+          the one mechanism.
+        - [hardware-and-driver](../../disk/docs/overview/hardware-and-driver.md): the other interfaces' controllers.
       ➡️ Likely first: FREN / FDEL on a write-protected disk (the everyday error, as D-WPFILE was), with BDOSXW's
         handler; then FMAKE over a file with data (COPY onto an existing name does it).

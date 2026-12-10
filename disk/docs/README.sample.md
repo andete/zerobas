@@ -30,7 +30,7 @@ flowchart TD
 
 1. **Overview:** [Boot and INIT](overview/boot-and-init.md) · [The hardware and the driver](overview/hardware-and-driver.md) ·
    [How a BASIC hook works](overview/basic-hooks.md) · [File channels](overview/file-channels.md) ·
-   [MSX-DOS](overview/msx-dos.md) · [The FCB, the DTA and the extent](overview/fcb.md) · [FAT12](overview/fat12.md) · [Where we differ](overview/differences.md)
+   [MSX-DOS](overview/msx-dos.md) · [The FCB, the DTA and the extent](overview/fcb.md) · [FAT12](overview/fat12.md) · [The work area](overview/work-area.md) · [Where we differ](overview/differences.md)
 2. **Reference, one page per entry:**
    - [BIOS entries](bios/): [DSKIO](bios/DSKIO.md) · [DSKCHG](bios/DSKCHG.md) · [GETDPB](bios/GETDPB.md) ·
      [CHOICE](bios/CHOICE.md) · [DSKFMT](bios/DSKFMT.md) · [MTOFF](bios/MTOFF.md)

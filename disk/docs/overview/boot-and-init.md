@@ -1,0 +1,96 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# Boot and INIT: from power-on to a prompt
+
+A disk ROM starts twice: once in the BIOS's cartridge scan (**INIT**) and once when BASIC finishes its cold
+start (**H.RUNC**). Between the two it claims RAM, claims hooks and sets up the drives; after the second it
+either boots MSX-DOS or hands the screen back to BASIC.
+
+```mermaid
+sequenceDiagram
+    participant BIOS as Main BIOS
+    participant DR as Disk ROM
+    participant BAS as MS-BASIC
+    BIOS->>DR: INIT (cartridge scan, SP below the RAM it claims)
+    Note over DR: HIMEM down (step 1), rebuild BASIC's layout,<br/>claim hooks, set up the drives
+    DR-->>BIOS: return
+    BIOS->>BAS: cold start
+    BAS->>DR: H.RUNC
+    Note over DR: HIMEM down (step 2), buffers, boot sector to $C000
+    alt a DOS boot sector and MSXDOS.SYS
+        DR->>DR: MSX-DOS (never returns)
+    else no DOS
+        DR->>BAS: banner, then jump into BASIC with RUN"AUTOEXEC.BAS
+    end
+```
+
+## INIT
+
+The BIOS finds the disk ROM by its `AB` header and calls its INIT. What a disk ROM may rely on there:
+
+- **The stack lies below the RAM it is about to claim.** The VG-8020's scan runs at SP = $F08E, under the
+  layout's STKTOP. A host that calls INIT on a stack inside the claimed RAM gets its stack overwritten.
+- **MS-BASIC's memory layout is already in place**, so the disk ROM can rebuild it under a lower HIMEM:
+
+| Cell | Rule |
+|---|---|
+| MEMSIZ ($F672) | HIMEM − $218 |
+| STKTOP ($F674) | MEMSIZ − 200 |
+| FILTAB ($F860) | MEMSIZ + 2 |
+| SAVSTK ($F6B1) | STKTOP − 2 |
+| TXTTAB / VARTAB / BOTTOM | unchanged ($8001 / $8003 / $8000) |
+
+In INIT the disk ROM:
+1. lowers HIMEM ($FC4A) to its first value ($F195 on the CF-3300, through $F1BF) and rebuilds the layout under it;
+2. writes its work area's base ($F1BF on the CF-3300) into SLTWRK for its own slot;
+3. claims its hooks (see [How a hook works](basic-hooks.md)) — H.RUNC among them;
+4. sets up the drives: the drive count, DRVINF ($FB21), the drive table, so that a later cartridge's code
+   finds the disk system up;
+5. closes BASIC's file 0 (its mode byte := 0), so that BASIC does not "close" garbage as a cassette file.
+
+## H.RUNC: the second step
+
+BASIC calls H.RUNC once in its cold start, after the cartridge scan (and again on NEW, RUN and each typed
+program line, which the disk ROM ignores by putting the hook back to `ret`). In the first call the disk ROM:
+
+1. lowers HIMEM the rest of the way ($DF93 on the CF-3300: the value MSX-DOS runs with) and rebuilds the layout;
+2. calls the main ROM's start-up screen routine (the word at $7D2F, through RDSLT and CALSLT): TEXT1 with 37
+   columns on the European machines, SCREEN 1 on the Japanese ones;
+3. reads the boot sector (logical sector 0) to $C000.
+
+| | HIMEM at INIT | after H.RUNC | Disk BASIC | FRE(0) in Disk BASIC |
+|---|---|---|---|---|
+| National CF-3300 | $F195 | $DF93 | $DE77 | 23430 |
+| ours | $F195 | $DF93 | $DE77 | 23430 |
+
+## The boot sector
+
+If the boot sector starts with $EB or $E9, the disk ROM calls its boot program at $C01E twice: first with the
+carry clear, then — with RAM in page 0 and the page-0 environment MSX-DOS needs — with the carry set. On a
+system disk the second call loads MSXDOS.SYS and never returns (see [MSX-DOS](msx-dos.md)). A data disk's
+boot code returns, and Disk BASIC starts.
+
+## Starting Disk BASIC
+
+When MSX-DOS does not start, the disk ROM asks the date (`Enter date`), unless the disk has an AUTOEXEC.BAS,
+then hands over to BASIC as described on [H.RUNC](../hooks/H.RUNC.md): `RUN"AUTOEXEC.BAS` in BASIC's input
+buffer, an empty program, its banner line under BASIC's, and a jump to $4173. The last piece of RAM, down to
+HIMEM $DE77, is claimed only now.
+
+## Evidence
+
+- [BASIC's layout at INIT, both machines](../../../scratchpad/AE_nmshost_sysdata.out) · [when H.RUNC fires](../../../scratchpad/AE_hrunc_when.out)
+- [The two-step claim](../../../scratchpad/AE_diskhost2_ref.out) · [HIMEM when MSX-DOS starts](../../../scratchpad/AE_c_dosstart.out) · [FRE after BASIC](../../../scratchpad/AE_c_fre.out)
+- [File 0's mode byte and the 10 s cassette pause](../../../scratchpad/AE_bootgap_ref.out) · [the drives up at INIT](../../../scratchpad/stkedrv_after.out)
+- [The start-up screen on five MSX1 machines](../../../scratchpad/AE_dosref_msx1.out) · [the hand-back](../../../scratchpad/AE_banner_handback_ref.out)
+
+## Not yet measured
+
+- Whether the date question's format (D-M-Y here, M-D-Y on the VG-8020) should follow the machine's locale.
+- H.RUNC on LOAD.
+- The references move their stack below each new STKTOP; ours does not.
+
+**See also:** [H.RUNC](../hooks/H.RUNC.md) · [MSX-DOS](msx-dos.md) · [The work area](work-area.md) · [$4030](../fixed/4030.md)

@@ -1,0 +1,74 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# MSX-DOS: the disk ROM under DOS
+
+MSX-DOS 1 lives on the disk, not in the ROM: MSXDOS.SYS is the kernel, COMMAND.COM the shell with the `A>`
+prompt. The disk ROM is what they run on: it boots them, answers their calls, and lets the user go back and
+forth to BASIC.
+
+```mermaid
+flowchart LR
+    P[power-on] --> BS["boot sector, carry set"]
+    BS --> SYS[MSXDOS.SYS] --> CC["COMMAND.COM: A>"]
+    CC -- "BASIC" --> BB["$4022 BASENT: Disk BASIC"]
+    BB -- "CALL SYSTEM" --> SYS
+    CC -- "a program: CALL 5" --> K["the kernel in RAM"]
+    K -- "a fixed page-1 entry per function" --> ROM[the disk ROM]
+```
+
+## The boot
+
+The boot sector's program is called at $C01E the second time with the carry set, with DE = $F368 and HL =
+$F323. On a system disk it opens MSXDOS.SYS through the BDOS (C = $0F at $F37D), loads it, and never returns.
+MSXDOS.SYS calls [$4030](../fixed/4030.md) for the work area, which decides where it puts its kernel in RAM
+($D606 on the CF-3300), then loads COMMAND.COM. COMMAND.COM prints its banner and asks the date, or runs
+AUTOEXEC.BAT if the disk has one. The disk ROM clears $F340 so that COMMAND.COM sees a cold start.
+
+## The BDOS
+
+A program calls `CALL 5` with the function number in C. The kernel in RAM handles the call and, for most
+functions, calls a page-1 routine of the disk ROM at a fixed address: those addresses are the BDOS rows of the
+[index by address](../index-by-address.md). Every function has its own page in [bdos/](../bdos/).
+
+From BASIC, machine code reaches the same functions through **$F37D**: a jump to a 5-byte inter-slot call to the
+disk ROM's own dispatcher, so the disk ROM need not be switched in.
+
+## What a DOS program sees
+
+- **RAM in page 1.** MSX-DOS runs a program with RAM in $4000–$7FFF, and switches the disk ROM in around its
+  own calls only. $F368 and $F36B switch the disk ROM or RAM into page 1 for a program.
+- **The slot routines in page 0.** RDSLT ($000C), WRSLT ($0014), CALSLT ($001C), ENASLT ($0024) and the
+  `RST $30` call answer as on the CF-3300; ours hand each call to the main BIOS's own routine.
+- **A sector for page 1.** A read whose destination is in page 1 lands in the RAM there, not in the ROM
+  ([the driver](hardware-and-driver.md#a-destination-in-page-1)).
+
+## Back and forth with BASIC
+
+| From | To | How | What happens |
+|---|---|---|---|
+| `A>` | Disk BASIC | `BASIC` | [$4022 BASENT](../fixed/4022.md): BASIC starts, no date question, the DOS date kept for SAVE |
+| Disk BASIC | `A>` | `CALL SYSTEM` | closes every open file, reloads MSXDOS.SYS and COMMAND.COM, straight to `A>`: no banner, no date, no AUTOEXEC.BAT |
+
+CALL SYSTEM works only when MSX-DOS ran before: it reads $F346 (0 after a data-disk boot, 255 once MSX-DOS
+ran). After a data-disk boot it is Illegal function call. Anything after the name is Syntax error.
+
+## AUTOEXEC
+
+- **AUTOEXEC.BAT** is COMMAND.COM's: it runs it at a cold start.
+- **AUTOEXEC.BAS** is Disk BASIC's: it runs when BASIC starts and MSX-DOS did not. On a system disk DOS boots
+  and AUTOEXEC.BAS does not run.
+
+## Evidence
+
+- The boot, the BDOS and the way back: the `bdos-acceptance` and `dosboot` gates; [$F346](../../../scratchpad/f346_run.out);
+  [HIMEM when MSX-DOS starts](../../../scratchpad/AE_c_dosstart.out).
+
+## Not yet measured
+
+- Whether AUTOEXEC.BAS runs after `A>BASIC`.
+- MSX-DOS addressing drive B: on the one mechanism.
+
+**See also:** [Boot and INIT](boot-and-init.md) · [The FCB](fcb.md) · [The work area](work-area.md) · [Index by address](../index-by-address.md)

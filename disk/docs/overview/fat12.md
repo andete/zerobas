@@ -1,0 +1,85 @@
+<!--
+Copyright (c) 2026 Joost Yervante Damad
+SPDX-License-Identifier: BSD-2-Clause
+-->
+
+# FAT12: the disk's layout
+
+A disk is a FAT12 volume. The standard 720 KB disk a CF-3300 formats as "2 sides, double track":
+
+| Sectors | What |
+|---|---|
+| 0 | the boot sector: a jump, an 8-byte name, the parameter block (BPB), the boot program at +$1E |
+| 1–3, 4–6 | two copies of the FAT |
+| 7–13 | the root directory: 112 entries of 32 bytes |
+| 14–1439 | the data, in clusters of 2 sectors (1 KB), numbered from 2 |
+
+## The layout comes from the media byte
+
+The FAT's first byte, the **media ID**, names one of eight formats, and the disk ROM lays the disk out by it.
+The BPB is not read: a disk with a damaged BPB reads normally on both references.
+
+| Media ID | Sides | Tracks | Sectors a track | Sectors a cluster | Sectors a FAT | Root entries |
+|---|---|---|---|---|---|---|
+| $F8 | 1 | 80 | 9 | 2 | 2 | 112 |
+| $F9 | 2 | 80 | 9 | 2 | 3 | 112 |
+| $FA | 1 | 80 | 8 | 2 | 1 | 112 |
+| $FB | 2 | 80 | 8 | 2 | 2 | 112 |
+| $FC | 1 | 40 | 9 | 1 | 2 | 64 |
+| $FD | 2 | 40 | 9 | 2 | 2 | 112 |
+| $FE | 1 | 40 | 8 | 1 | 1 | 64 |
+| $FF | 2 | 40 | 8 | 2 | 1 | 112 |
+
+A single-sided disk fills one side track after track; a double-sided one alternates sides. The layout becomes
+a DPB, built by [GETDPB](../bios/GETDPB.md).
+
+## The FAT
+
+One 12-bit entry per cluster, two entries in three bytes:
+
+```mermaid
+flowchart LR
+    A["byte 0"] --- B["byte 1"] --- C["byte 2"]
+    A -.-> E0["entry n: byte 0 + low nibble of byte 1"]
+    B -.-> E0
+    B -.-> E1["entry n+1: high nibble of byte 1 + byte 2"]
+    C -.-> E1
+```
+
+$000 is free, $FFF ends a chain, anything else is the next cluster of the same file. A file's new cluster is
+the first free one after the file's own last cluster, wrapping round.
+
+## A directory entry (32 bytes)
+
+| Offset | Content |
+|---|---|
+| 0–7 | the name, upper case, padded with spaces; $E5 in byte 0 marks a deleted entry |
+| 8–10 | the extension |
+| 11 | attributes |
+| 22–23 | the time of the last write |
+| 24–25 | the date: (year − 1980) × 512 + month × 32 + day |
+| 26–27 | the first cluster |
+| 28–31 | the size in bytes |
+
+A file written from BASIC is stamped 1984-01-01 ($0821), time 0, as on the CF-3300; under MSX-DOS it gets
+DOS's date.
+
+## File names
+
+8.3 and upper case on the disk, so `"hi.txt"` and `"HI.TXT"` are one file. A name past 8 characters is not an
+error: the extension starts after the eighth (`TOOLONGNAME.BAS` is `TOOLONGN.AME`). An empty name, `.`, `..`,
+`A.B.C`, a control character or one of `+ , / : ; = [ \ ]` is Bad file name (56). `?` and `*` are wildcards
+for FILES, KILL and COPY; OPEN refuses them.
+
+## When the FAT is written
+
+The disk ROM keeps the FAT in RAM ([the work area](work-area.md)) and writes it back at CLOSE, FCLOSE, KILL, the
+end of a SAVE and once per WRBLK: the directory sector first, then each FAT copy, each read back. A remount
+within [DSKCHG's](../bios/DSKCHG.md) window reads nothing.
+
+## Evidence
+
+- The allocation order: the gate `make allocorder-acceptance`.
+- The name rules and the media-byte rule: the `FILES`, `SAVE` and `OPEN` keyword pages' measurements.
+
+**See also:** [GETDPB](../bios/GETDPB.md) · [The FCB](fcb.md) · [The work area](work-area.md)
