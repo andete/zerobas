@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (210)
+## Open (211)
 
-### TIER 1 (20)
+### TIER 1 (21)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -30,6 +30,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 - [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
 - [ ] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt** -> [D-TRAPSISR](todo/open/D-TRAPSISR.md) <!-- item:open/D-TRAPSISR -->
+- [ ] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data** -> [D-FULLRED](todo/open/D-FULLRED.md) <!-- item:open/D-FULLRED -->
 
 ### TIER 2 (3)
 
