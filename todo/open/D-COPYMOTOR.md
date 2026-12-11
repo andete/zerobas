@@ -50,6 +50,17 @@
         So both references move TPA sectors from page-3 RAM through the interface's page-2 window, and the NMS 1200's
         own ROM needs that window to boot MSX-DOS. Our REF_VG_8020_NMS_1200 copies the stock extension's page-1-only
         mapping: that, not the screen, is the "blank screen at A>" noted in probes/disk/foreignbasic_acceptance.py.
+      📏 **BY THE DTA'S PAGE, BOTH REFERENCES ALIKE (2026-12-11)** ([`AE_pagecase.out`](../../scratchpad/AE_pagecase.out);
+        scratchpad/pagecase/pagecase.com: RDBLK / WRBLK of 1024 bytes at $1000, $3F00, $5000, $7F00, $9000):
+        - a sector wholly in pages 0-1 (across $4000 too): the page-2 window from page-3 RAM (CF-3300 read $EFE0 / write
+          $F095, NMS 1200 $F015 / $F013), page 1 = RAM;
+        - a sector wholly in page 2: from the ROM through the page-1 registers, straight into place (HL in page 2);
+        - a sector across $8000 ($7F00-$80FF): from the ROM into a page-3 buffer (HL in page 3), moved from / to place;
+        - the CF-3300 reads each written sector back (a write is followed by a read of it); the NMS 1200 does not.
+        Code fetched in $EF95-$F1C8 (addresses only): CF-3300 $EF95-$EFF9, $F005-$F023, $F026-$F036, $F043-$F05A,
+        $F079-$F0C5, $F0F2-$F148, $F15C-$F175; NMS 1200 $EF97-$F040, $F045-$F05B, $F07E-$F0C0, $F0CF, $F0D2, $F10B-$F114.
+        Both write all of $EF95..$F194 during a COPY. Ours there: RND_HSEC / DBUF_DIRTY / BSV_* $EFEC-$EFF5, P1_BLIT
+        $EFFE-$F018, the stack $F038-$F067, SLOT6_CTRL $F0A0, INIT_HIMEM $F195. The placement is Joost's call.
       ➡️ THE FIX is the per-sector calls, not the motor: read / write a run of consecutive sectors of a cluster in ONE
         DSKIO (straight into / out of the DTA when the transfer covers whole sectors), so the driver's own loop takes
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY
