@@ -450,7 +450,7 @@ bld_go:
                 pop     hl
 bld_lp:
                 push    hl
-                call    bget
+                call    fat_io_getbyte
                 pop     hl
                 jp      c,bin_end           ; the file ends early
                 ld      b,a

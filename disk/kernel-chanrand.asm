@@ -238,14 +238,6 @@ bsv_fc:
 ; Evidence: scratchpad/k5c11_run2.out, disk/docs/fixed/5C11.md.
 k_5C11:         ret
 
-; bget -- A = the file's next byte, CF clear; CF set at its end. IX = the row.
-bget:
-                call    din_held
-                ld      a,(hl)
-                or      a
-                jp      z,din_fetch
-                ld      (hl),0
-                ret
 ; mdg_xfer -- ms_dget's transfer (disk/fat.asm): the verb from the hook's C (in GP_FLAGS: bit 7 set for
 ; GET's $91, clear for PUT's $06), the record moved, the exit.
 mdg_xfer:

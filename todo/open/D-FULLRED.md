@@ -44,6 +44,10 @@
            per-byte path (dout_put -> dout_blk's channel division) is slower than a sector passes. BLOAD reads
            show 307 jiffies to the CF-3300's 59 in loaddi's bload row; a read speed, not this item.
            Joost (2026-12-11): only the write speed now; diskfull and FIELD on LPT: stay known differences.
+           BLOAD (Joost 2026-12-11: BSAVE fast enough, BLOAD too slow): its bytes now come through the FAT
+           stream (fat_io_getbyte) instead of the INPUT channel. 4 KB: 6.06 s -> 2.54 s (CF-3300 1.08 s);
+           loaddi's bload row 307 -> 146 jiffies (CF 59). It still loses one revolution per sector; a block
+           copy per sector (about 50 B) would close the rest.
         ram-atlas is red too, from D-MOTORTIMI's new cells ($F1BF..$F1C4): re-run and re-render.
       📏 Bisected 1, 2 and 3 (each candidate's disk / basic / sub / tools / Makefile, today's probes): green at
         eeaeb8add, red from 79d936670 (D-FOREIGNCHAN: the LOAD family in MS-BASIC's channel convention). 4..8 not

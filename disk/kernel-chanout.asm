@@ -467,7 +467,7 @@ msn_made:
                 call    dir_index_fwr
                 ld      (ix+25),a
                 ret
-; msn_nf / msn_io -- a failed open: the block is closed again (+0 := 0) before the error, so the name is not
+; msn_nf / msn_io -- a failed open: the block is closed again (+0 := 0, PTRFIL := 0) before the error, so the name is not
 ; "open" afterwards (KILL, NAME, a second OPEN: File not found on the CF-3300, not 64 / 54). msn_io is a disk
 ; error in the mount or the create (an unformatted or write-protected disk).
 msn_io:
@@ -476,8 +476,9 @@ msn_io:
 msn_nf:
                 ld      a,53                ; File not found
 msn_fail:
-                ld      hl,(PTRFIL)
-                ld      (hl),0
+                push    af
+                call    ms_close            ; mode := 0, PTRFIL := 0
+                pop     af
                 jp      hk_err_exit
 msn_in:
                 call    ff_name

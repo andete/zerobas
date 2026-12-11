@@ -208,14 +208,16 @@ page0_ram_out:
 wa_stub:
                 ret
 ; bld_mark -- BLOAD's first byte: $FE, or the file is closed and the statement is Bad file mode (61), as on
-; the reference (scratchpad/AE_binio_ref.out). IX = the row.
+; the reference (scratchpad/AE_binio_ref.out). The bytes come through the FAT stream (fat_io_find from the
+; start; the channel's open has found the file), not the channel: per byte it is short enough that a
+; sector's bytes are taken before the next sector passes the head. IX = the row.
 bld_mark:
-                call    bget
+                call    fat_io_find
+                call    fat_io_getbyte
                 cp      $FE
                 ret     z
-                call    ms_close
                 ld      a,61
-                jp      hk_err_exit
+                jp      msn_fail            ; the block closed, then the error
 ; hkd_chr -- CHRGTR ($4666, through CALBAS): HL past blanks to the next byte, A = it.
 hkd_chr:
                 ld      ix, $4666
@@ -638,11 +640,11 @@ jp_hl:                                      ; bdos_dskio's call into the handler
 ; bdos_close (cheap no-op for a read-close, flush + fat_dir_update for a dirty
 ; write-close); only the call-target address was pinned black-box (ret = $D88A dispatcher
 ; class, DE = IY = $DA40 kernel FCB pointer), no stock algorithm decoded.
-; bget_w -- DE := the next two bytes (low first) plus BLOAD's offset.
+; bget_w -- DE := the FAT stream's next two bytes (low first) plus BLOAD's offset.
 bget_w:
-                call    bget
+                call    fat_io_getbyte
                 push    af
-                call    bget
+                call    fat_io_getbyte
                 pop     de
                 ld      e,d
                 ld      d,a
