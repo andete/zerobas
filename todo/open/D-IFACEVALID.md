@@ -145,6 +145,18 @@
         drops frames and returns further up, so the BASIC code between never runs. Only a program chained on these
         hooks can see it. ✅ Joost 2026-12-09: "I don't mind 1 and 2 unclaimed as long as all basic commands work
         fine": the hook-order classes stay as the documented difference; every BASIC statement must still work.
+      📏 **PHASE A, CHECKS 1 + 2 RE-RUN (2026-12-11)**, after H.BAKU, the BSAVE / BLOAD conversion and H.POSD:
+        (1) ours claims 35 cells, the reference 36; every one of ours is the reference's too, and the first bytes
+        agree (H.POSD `33` on both). The one left: $FD9F H.TIMI (D-MOTORTIMI)
+        ([`AE_ifacecensus3.out`](../../scratchpad/AE_ifacecensus3.out)). (2) 22 rows run the same hook sequence,
+        20 differ, every screen agrees (acceptance 48/48) ([`AE_ifacetrace2.out`](../../scratchpad/AE_ifacetrace2.out)).
+        bakucr agrees now; the differences are the 12-09 classes and nothing new: (1) FILES with a name, KILL, NAME,
+        COPY: BASIC's name parse (PARD, POSD, NODE) on the reference, ours in the handler; (2) LOAD, LOAD ,R,
+        tokenised SAVE, prefix: the reference closes file 0 back in BASIC (GETP, NTFL), ours in the ROM; (3) eofloc,
+        eofbig, randio, field, fielderr, openkill: one GETP more on the reference (its LOC / LOF / FIELD handlers
+        and an error on an open file enter GETP themselves); (4) bsave, bloadr, bsvvram, bsverr, wildname: the
+        reference opens and closes the BSAVE / BLOAD file through NULO, GETP, NTFL, ours in disk/kernel-binio.asm.
+        Classes 1 and 2 are the accepted hook-order difference; 3 and 4 are the same kind (no screen sees them).
       ✅ C-BIOS release: Joost 2026-12-09, "I'll drive this from c-bios when I have time later myself, that is not
         zerobas's job". zerobas's part ends at `make disk-ext` and phase A.
       📏 **PHASE A, CHECK 3, THE DISK HALF (2026-12-09):** clean. The disk ROM reaches BASIC through CALBAS to

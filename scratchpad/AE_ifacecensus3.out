@@ -1,0 +1,8 @@
+# D-IFACEVALID phase A check 1, re-run after H.BAKU, BSAVE / BLOAD and H.POSD: every hook cell $FD9A..$FFC5 whose first
+# byte is not $C9 (RET), after boot (the typed line of AE_ifacecensus.out, through the foreignbasic acceptance's runner;
+# the screen's wrap spaces removed). Only each cell's first byte is read: F7 = RST 30h, a claim; 33 = H.POSD's code.
+REF_VG_8020_NMS_1200       36: FD9F=F7 FDEF=F7 FDF9=F7 FDFE=F7 FE08=F7 FE12=F7 FE17=F7 FE21=F7 FE26=F7 FE2B=F7 FE30=F7 FE35=F7 FE3A=F7 FE3F=F7 FE44=F7 FE49=F7 FE4E=F7 FE58=F7 FE5D=F7 FE62=F7 FE71=F7 FE76=F7 FE7B=F7 FE80=F7 FE85=F7 FE8A=F7 FE99=F7 FE9E=F7 FEA3=F7 FEAD=F7 FEB2=F7 FEB7=F7 FEBC=33 FEFD=F7 FFA7=F7 FFAC=F7
+ZB_FOREIGN_VG_8020         35: FDEF=F7 FDF9=F7 FDFE=F7 FE08=F7 FE12=F7 FE17=F7 FE21=F7 FE26=F7 FE2B=F7 FE30=F7 FE35=F7 FE3A=F7 FE3F=F7 FE44=F7 FE49=F7 FE4E=F7 FE58=F7 FE5D=F7 FE62=F7 FE71=F7 FE76=F7 FE7B=F7 FE80=F7 FE85=F7 FE8A=F7 FE99=F7 FE9E=F7 FEA3=F7 FEAD=F7 FEB2=F7 FEB7=F7 FEBC=33 FEFD=F7 FFA7=F7 FFAC=F7
+reference only: ['FD9F']
+ours only: []
+first byte differs: []
