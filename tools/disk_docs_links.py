@@ -14,6 +14,9 @@ commit that changed the file, so the link shows the file as it was when the page
   --pin                 rewrite every relative link that leaves disk/ into a permalink.
   --refresh             re-pin the stale permalinks at the file's latest commit.
 
+A permalink whose path no longer exists in the working tree (the file was moved, renamed or archived after the
+commit) is frozen: still valid while its commit holds the file, never stale, and --refresh leaves it alone.
+
 Exit 0 clean, 1 refusals (listed), 2 usage."""
 import argparse
 import functools
@@ -75,6 +78,8 @@ def run(mode):
                 sha, path = pm.group(2), pm.group(3)
                 if not at_commit(sha, path):
                     refusals.append((page, target, "the commit does not hold this file"))
+                elif not os.path.exists(os.path.join(ROOT, path)):
+                    pass  # frozen: the file moved or left the tree later; its commit still holds it
                 elif stale(sha, path):
                     if mode == "refresh":
                         return m.group(1) + permalink(path) + frag + m.group(4)
