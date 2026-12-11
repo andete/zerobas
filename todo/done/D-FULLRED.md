@@ -1,4 +1,4 @@
-- [ ] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data**
+- [x] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data**
       🎚️ TIER 1 — correctness: file data lost or wrong, for the disk ROM release.
       🤖 **AUTONOMOUS** — fix each, re-run its gate; FULL when all are done (Joost asks for FULL).
       📏 **MEASURED (2026-12-11)**, FULL on 8c847a42b's parent rev a2527265: 295/305
@@ -53,3 +53,7 @@
         eeaeb8add, red from 79d936670 (D-FOREIGNCHAN: the LOAD family in MS-BASIC's channel convention). 4..8 not
         bisected.
       🏁 DONE WHEN: every gate above is green and a FULL gate passes.
+      ✅ **DONE (2026-12-11).** FULL on 7cd673d0e: 303/305, the two reds the known differences Joost left for the
+        release, now filed and pinned in their gates: [D-BLOADSPEED](../open/D-BLOADSPEED.md) (loaddi green; BLOAD and BSAVE
+        still one revolution per sector), [D-DISKFULLSTAMP](../open/D-DISKFULLSTAMP.md) (diskfull's FILED rows),
+        [D-LPTFIELD](../open/D-LPTFIELD.md) (lof's KNOWN_DIVERGE). The RAM atlas re-measured (7cd673d0e).

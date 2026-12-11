@@ -29,6 +29,11 @@ Divides a random file's record buffer into string variables.
 
 `ms_fiel` in [disk/kernel-console.asm](../../kernel-console.asm).
 
+## Differences
+
+- On a file opened to `LPT:`, the reference raises 5 (Illegal function call); ours raises 61 (Bad file mode).
+  Tracked as D-LPTFIELD.
+
 ## Evidence
 
 [the FIELD page, with its measurements](https://github.com/andete/zerobas/blob/8525679eaf65/docs/keywords/FIELD.md)

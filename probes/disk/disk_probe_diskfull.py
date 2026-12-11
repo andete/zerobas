@@ -194,6 +194,13 @@ def verdict(name, scr):
     return v
 
 
+# Filed divergences, (CF-3300 size, ours) of the file left behind: the CF-3300 writes only the header (BSAVE's 7
+# bytes and $1A, a SAVE's $FF) when the image does not fit; ours writes the first cluster of data. D-DISKFULLSTAMP
+# (todo/open/D-DISKFULLSTAMP.md), left for the disk ROM's room. Everything else in the row must still match, and
+# any other pair of sizes (the fix included) trips the gate, so the entry goes when the fix lands.
+FILED = {"bstamp": (8, 1024), "sstamp": (1, 1024)}
+
+
 def main():
     got = {}
     for tag, machine in (("STOCK", RT.REF_MACHINE), ("OURS", RT.OUR_MACHINE)):
@@ -220,6 +227,18 @@ def main():
                     bad.append(f"print: {tag} I = {summ and summ[1:]} where the pin says {PRINT_I_PIN[tag]}")
             s["summary"] = s["summary"][:1]
             o["summary"] = o["summary"][:1] if o["summary"] else None
+        if name in FILED:
+            # a filed divergence: only the stamp's size and bytes may differ, by exactly the filed sizes
+            want = FILED[name]
+            got_sz = (s["stamp"]["size"], o["stamp"]["size"])
+            s2, o2 = dict(s), dict(o)
+            s2["stamp"] = {k: v for k, v in s["stamp"].items() if k not in ("size", "bytes")}
+            o2["stamp"] = {k: v for k, v in o["stamp"].items() if k not in ("size", "bytes")}
+            if got_sz != want or s2 != o2:
+                bad.append(f"{name} (filed {want}): CF-3300 {s} vs ours {o}")
+            else:
+                print(f"FILED {name}: stamp sizes {got_sz} (D-DISKFULLSTAMP)")
+            continue
         if s != o:
             bad.append(f"{name}: CF-3300 {s} vs ours {o}")
     for b in bad:

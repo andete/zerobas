@@ -38,9 +38,16 @@ name parse returns into the disk ROM, which then reads the statement's arguments
 
 `ms_pard` in [disk/kernel-errtext.asm](../../kernel-errtext.asm).
 
+## Differences
+
+- BSAVE and BLOAD move one data sector per disk revolution; the CF-3300 takes the next sector as it passes. A 4 KB
+  BLOAD takes 2.5 s (the CF-3300 1.1 s), a BSAVE 4.8 s (3.6 s). Tracked as D-BLOADSPEED.
+- A BSAVE that fills the disk: both raise 66 (Disk full), but the CF-3300's file holds only the 7-byte header and
+  $1A, ours the first 1 KB of the data. Tracked as D-DISKFULLSTAMP.
+
 ## Evidence
 
-[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [the stack word for BSAVE and BLOAD](https://github.com/andete/zerobas/blob/e2cc6c17eda4/scratchpad/AE_pardslot_ref.out) · [the drive errors](https://github.com/andete/zerobas/blob/0ac6b8b09d52/scratchpad/AE_namescout.out)
+[The hook sequence](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out) · [the returns](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out) · [the stack word for BSAVE and BLOAD](https://github.com/andete/zerobas/blob/e2cc6c17eda4/scratchpad/AE_pardslot_ref.out) · [the drive errors](https://github.com/andete/zerobas/blob/0ac6b8b09d52/scratchpad/AE_namescout.out) · [BSAVE and BLOAD speeds, against the CF-3300](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out)
 
 ## Not yet measured
 

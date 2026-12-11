@@ -64,7 +64,45 @@ BASIC's own code for devices it knows (which has no case for a disk file).
 
 The drop is made under the inter-slot call's own frame, so the handler still leaves through that frame.
 
+## How a channel writes and reads
+
+The disk ROM keeps each disk channel as an MSX-DOS FCB with a record size of 1, and moves its data 256 bytes at a
+time, as the CF-3300 does: the block's +9 onward is a 256-byte **record**, +6 the position in it. PRINT #'s bytes
+([H.FILO](../hooks/H.FILO.md)) go into the record; when it is full it is written. The file's size (LOF) therefore
+moves at byte 256, 512, ..., and a disk that runs out fails at the record that does not fit.
+
+A disk sector is 512 bytes, so a record is half a sector. Writing each half on its own costs a revolution per
+command: the first half written, the sector read back, then written again whole. Ours instead **holds** a sector's
+first half in the one data buffer (the 512-byte sector buffer that every file shares), unwritten, and writes the
+sector once, whole, when the second half arrives. A held half is written early when anything else needs the buffer
+(a read of another sector, another channel's write) and, at the latest, at CLOSE, before the directory entry: the
+CF-3300's order is the data, then the directory entry, then the FAT.
+
+```mermaid
+flowchart LR
+    A["record full"] --> B{"which half"}
+    B -- "first" --> C["copy to the buffer, hold it"]
+    B -- "second" --> D["copy after the held half, write the sector"]
+    E["CLOSE"] --> F["write a held half"] --> G["directory entry"] --> H["FAT"]
+```
+
+SAVE ([H.BINS](../hooks/H.BINS.md)) and BSAVE write through the same record, one byte at a time. LOAD
+([H.BINL](../hooks/H.BINL.md)) reads full sectors straight to their place in memory; BLOAD reads the file
+sector by sector through the buffer, then takes the bytes from it.
+
+| Operation (first FDC command to last) | Ours | CF-3300 |
+|---|---|---|
+| SAVE, a 2 KB program | 3.2 s | 3.6 s |
+| 100 PRINT # of 18 bytes, then CLOSE | 2.3 s | 4.6 s |
+| BSAVE, 4 KB | 4.8 s | 3.6 s |
+| BLOAD, 4 KB | 2.5 s | 1.1 s |
+
+BSAVE and BLOAD take one revolution (0.22 s) per data sector: their per-byte work takes longer than the gap
+before the next sector reaches the head. The CF-3300 takes the next sector as it passes.
+
 ## Evidence
+
+- [The speeds, with every FDC command's time](https://github.com/andete/zerobas/blob/a9f0e3e80b29/scratchpad/AE_chanspeed.out).
 
 - [Every operation's hooks, on the NMS 1200](https://github.com/andete/zerobas/blob/81153c8e3088/scratchpad/AE_chanall_ref.out), [an ASCII LOAD](https://github.com/andete/zerobas/blob/bc5848571f60/scratchpad/AE_chanload1.out).
 - [The returns: the stack dropped, by slot index](https://github.com/andete/zerobas/blob/eeaeb8addf9f/scratchpad/AE_chanret_ref.out), [LOAD's exits](https://github.com/andete/zerobas/blob/273ca02d092a/scratchpad/AE_chanload_exits.out).

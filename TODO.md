@@ -6,9 +6,9 @@ technical rulings) are in [docs/roadmap.md](docs/roadmap.md); the history in [to
 archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `python3 tools/todo_items.py --new` /
 `--close`; cite an item by its file, never by a line of this page.
 
-## Open (214)
+## Open (212)
 
-### TIER 1 (21)
+### TIER 1 (20)
 
 - [ ] **D-BD2FRAGILE — Boulder Dash II is fragile to low-region changes that preserve every value** -> [D-BD2FRAGILE](todo/open/D-BD2FRAGILE.md) <!-- item:open/D-BD2FRAGILE -->
 - [ ] **D-PROGLADDER — The program ladder: whole 1980s-style BASIC programs as integration tests** -> [D-PROGLADDER](todo/open/D-PROGLADDER.md) <!-- item:open/D-PROGLADDER -->
@@ -30,7 +30,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-BOTTOMIGN — zerobas BASIC ignores BOTTOM: a cartridge's work area sits inside the program text** -> [D-BOTTOMIGN](todo/open/D-BOTTOMIGN.md) <!-- item:open/D-BOTTOMIGN -->
 - [ ] **D-TRIGHALF — Near a half or whole turn, SIN / COS / TAN keep more of the angle than the VG-8020** -> [D-TRIGHALF](todo/open/D-TRIGHALF.md) <!-- item:open/D-TRIGHALF -->
 - [ ] **D-TRAPSISR — STRIG, SPRITE, INTERVAL and STOP traps run from H.TIMI, not the BIOS interrupt** -> [D-TRAPSISR](todo/open/D-TRAPSISR.md) <!-- item:open/D-TRAPSISR -->
-- [ ] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data** -> [D-FULLRED](todo/open/D-FULLRED.md) <!-- item:open/D-FULLRED -->
 
 ### TIER 2 (3)
 
@@ -224,7 +223,7 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Bare jp raise_error carve family is worth about 2 B; the reason is worth more than the bytes** -> [X-THE-BARE-JP-RAISE-ERROR-CARVE](todo/open/X-THE-BARE-JP-RAISE-ERROR-CARVE.md) <!-- item:open/X-THE-BARE-JP-RAISE-ERROR-CARVE -->
 - [ ] **err_verify and brk_msg: the last two main-resident messages, blocked for different reasons** -> [X-ERR-VERIFY-AND-BRK-MSG-ARE](todo/open/X-ERR-VERIFY-AND-BRK-MSG-ARE.md) <!-- item:open/X-ERR-VERIFY-AND-BRK-MSG-ARE -->
 
-### OTHER (14)
+### OTHER (13)
 
 - [ ] **D-COMMENTSTYLE — Source comments say what the code does and why, in plain prose; no history** -> [D-COMMENTSTYLE](todo/open/D-COMMENTSTYLE.md) <!-- item:open/D-COMMENTSTYLE -->
 - [ ] **D-FILESIZE — No source file over 1,000 lines** -> [D-FILESIZE](todo/open/D-FILESIZE.md) <!-- item:open/D-FILESIZE -->
@@ -238,7 +237,6 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **D-PAGEDEBT — Stale comments and docs the keyword-page agents found** -> [D-PAGEDEBT](todo/open/D-PAGEDEBT.md) <!-- item:open/D-PAGEDEBT -->
 - [ ] **The two type-code namespaces should probably become one** -> [X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD](todo/open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD.md) <!-- item:open/X-THE-TWO-TYPE-CODE-NAMESPACES-SHOULD -->
 - [ ] **D-RETIREDNAMES — comments and tools still name two retired things: `sub2` and the `H_ZKEY` hook** -> [D-RETIREDNAMES](todo/open/D-RETIREDNAMES.md) <!-- item:open/D-RETIREDNAMES -->
-- [ ] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial** -> [D-DISKROMGUIDE](todo/open/D-DISKROMGUIDE.md) <!-- item:open/D-DISKROMGUIDE -->
 - [ ] **D-PINWORTH — Are the disk ROM's unofficial pins worth their placement cost?** -> [D-PINWORTH](todo/open/D-PINWORTH.md) <!-- item:open/D-PINWORTH -->
 
 ### STANDING (8)
@@ -252,8 +250,10 @@ archive in [docs/TODO-done.md](docs/TODO-done.md). File / close an item with `py
 - [ ] **Standing budget: spend up to 20 B of main page 1 on a measured divergence without asking** -> [X-STANDING-BUDGET-JOOST-2026-09-09](todo/open/X-STANDING-BUDGET-JOOST-2026-09-09.md) <!-- item:open/X-STANDING-BUDGET-JOOST-2026-09-09 -->
 - [ ] **The negative-EXP deviation is wider than §12.9 recorded, and it is deliberate** -> [X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER](todo/open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER.md) <!-- item:open/X-THE-NEGATIVE-EXP-DEVIATION-IS-WIDER -->
 
-## Done (143)
+## Done (145)
 
+- [x] **D-DISKROMGUIDE — Enough documentation that writing a new disk ROM from scratch is almost trivial** -> [D-DISKROMGUIDE](todo/done/D-DISKROMGUIDE.md) <!-- item:done/D-DISKROMGUIDE -->
+- [x] **D-FULLRED — Eight gates red in FULL since 79d936670 (12-08); CALL SYSTEM loses an open file's data** -> [D-FULLRED](todo/done/D-FULLRED.md) <!-- item:done/D-FULLRED -->
 - [x] **D-NAMEWP — NAME on a write-protected disk raises error 0 here; the references raise 68** -> [D-NAMEWP](todo/done/D-NAMEWP.md) <!-- item:done/D-NAMEWP -->
 - [x] **D-DISKMSENT — The disk ROM's final shape: MS-BASIC's own entries where it builds results by hand** -> [D-DISKMSENT](todo/done/D-DISKMSENT.md) <!-- item:done/D-DISKMSENT -->
 - [x] **D-OPENFAILCLOSE — an OPEN whose mount or create fails leaves its block marked open** -> [D-OPENFAILCLOSE](todo/done/D-OPENFAILCLOSE.md) <!-- item:done/D-OPENFAILCLOSE -->

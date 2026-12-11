@@ -461,7 +461,10 @@ DIR_EXPECT: dict = {
 # matching is a control, one that only suppresses is rot, and with no entries the
 # stopped-diverging check is vacuous. An entry parked here must be filed with its
 # measurement and an attribution control.
-KNOWN_DIVERGE: dict = {}
+#   wm_lpt_fld  FIELD on a file opened to LPT: -- the reference 5 (Illegal function call), ours 61 (Bad file
+#               mode); D-LPTFIELD (todo/open/D-LPTFIELD.md), left for the disk ROM's room. The control is the row
+#               itself: any other pair trips the gate.
+KNOWN_DIVERGE: dict = {"wm_lpt_fld": (5, 61)}
 
 # The same, for the directory column.
 #

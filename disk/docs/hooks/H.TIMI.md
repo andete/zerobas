@@ -59,4 +59,8 @@ zerobas BASIC writes nothing to H.TIMI: its own interrupt work runs in the BIOS 
 
 [The count cells and the marker test](https://github.com/andete/zerobas/blob/7ffac57d2bcd/scratchpad/AE_motorram.out)
 
+## Not yet measured
+
+- At 60 Hz: whether either reference counts frames (100 frames are 1.67 s there, ours too) or time.
+
 **See also:** [MTOFF](../bios/MTOFF.md) · [DSKIO](../bios/DSKIO.md) · [How a hook works](../overview/basic-hooks.md)
