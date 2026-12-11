@@ -468,6 +468,10 @@ def run(a) -> int:
                     os.makedirs(os.path.dirname(os.path.join(WT, rel)), exist_ok=True)
                     shutil.copy2(os.path.join(dp, fn), os.path.join(WT, rel))
                     got.append(rel)
+            # the tier sheet is the pin's AND the todo items': regenerate it against the pin just brought in, so an
+            # item filed or closed since that run is counted (a copy of that run's sheet would undo it)
+            if "docs/tier-status.md" in got and sh(["make", "-s", "tiers-md"], env, "tier sheet (against that pin)"):
+                fails.append("tiers-md")
             moved = [f for f in got if git("diff", "--name-only", "--", f, cwd=WT).strip()]
             if moved:
                 say(f"TRACKED FILES MOVED by the knives / corpus of {last.get('sha')} (amend the commit with "

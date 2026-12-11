@@ -5,9 +5,11 @@ SPDX-License-Identifier: BSD-2-Clause
 
 # Carrying zerobas's disk ROM in C-BIOS
 
-> **Status (2026-12-03):** ready for MSX-DOS 1 on a C-BIOS with no BASIC; Disk BASIC needs zerobas BASIC as host.
-> The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, then `cbios-disk-rom-2`
-> (2026-12-03, the fixes listed under "Since cbios-disk-rom-1" below). The disk ROM's own work goes on after it.
+> **Status (2026-12-11):** ready for MSX-DOS 1 on a C-BIOS with no BASIC. Disk BASIC runs with zerobas BASIC as
+> host, and since cbios-disk-rom-3 under MS-BASIC too (the Philips VG-8020, the NMS 1200's machine).
+> The hand-off is a git TAG on the ready commit (Joost, 2026-12-02): `cbios-disk-rom-1`, `cbios-disk-rom-2`
+> (2026-12-03), then `cbios-disk-rom-3` (2026-12-11, the changes under "Since cbios-disk-rom-2" below). The disk
+> ROM's own work goes on after it.
 > Since 2026-11-27: the RAM layout is the CF-3300's (D-COPYSLOW), and Ctrl-C / Ctrl-S during output, WRBLK with a
 > zero count, and a B: named at A> behave as on the CF-3300 (all gated). Upstream submission is Joost's call, made
 > together, not this page's. Readiness in detail: [port-readiness.md](port-readiness.md).
@@ -53,13 +55,13 @@ deferred, very low priority).
 
 ## Building it
 
-The ROM assembles from 19 source files with pasmo 0.5.3 or later, without the rest of zerobas's build:
+The ROM assembles from 26 source files with pasmo 0.5.3 or later, without the rest of zerobas's build:
 
 ```bash
 pasmo -I disk --bin disk/disk.asm disk.rom
 ```
 
-The 19 files are:
+The 26 files are:
 
 - `disk/disk.asm` and its parts under `disk/`;
 - the shared FAT / SAVE bodies under `basic/*.inc`. These are disk-ROM **sources**: one FAT engine, two ROMs;
@@ -97,7 +99,8 @@ predates the disk-host work and reports "No cartridge found".
 
 The ROM uses two kinds of RAM:
 
-- **A fixed work area at $F1C9-$F37F**, as the reference disk ROMs have. Programs of the time address it directly,
+- **A fixed work area at $F1C9-$F37F**, as the reference disk ROMs have, and below it the motor's count at $F1BF
+  (the CF-3300's own count cell) and the saved H.TIMI at $F1C0-$F1C4. Programs of the time address it directly,
   so it stays fixed (Joost, 2026-11-27).
 - **A claim taken from the top, through HIMEM**, in two steps as the CF-3300 does it: one at INIT, one at H.RUNC.
 
@@ -161,6 +164,34 @@ the one its FORMAT writes) in a 720 KB FAT12 image (Joost, 2026-12-02: "Recipe, 
 
 The pin moves only by hand: install the new C-BIOS with `--cbios <checkout>`, run `make nobasic-acceptance`, and
 update the pin's revision and hashes in the same commit.
+
+## Since cbios-disk-rom-2
+
+Each measured against the CF-3300 (or both references) and gated; the item files hold the evidence. What a
+BASIC-less C-BIOS meets:
+
+- **The drive motor** goes off 2.0 s after the last transfer, counted on **H.TIMI** ($FD9F) as on the CF-3300:
+  INIT saves the hook's 5 bytes to $F1C0-$F1C4 and chains to them after its count ($F1BF). The host's interrupt
+  routine must call H.TIMI on each VDP interrupt, as an MSX BIOS does; at 60 Hz the 100 frames are 1.67 s
+  ([D-MOTORTIMI](../../todo/open/D-MOTORTIMI.md), disk/docs/hooks/H.TIMI.md).
+- **DSKIO:** a READ that finds no sector answers 2 (not ready), as the CF-3300's.
+- **The FDC window:** no code lies in $7F80-$7FBF, where the WD2793's registers are mirrored; the build refuses any.
+- **The sources:** disk/kernel.asm is now 13 consecutive pieces (the build's file list, 26 files), and disk/docs/
+  ships with them: the product pages the source comments point at.
+
+What only Disk BASIC meets (zerobas BASIC, or MS-BASIC on the VG-8020 and NMS 1200, through MS-BASIC's own hooks
+and entries):
+
+- every disk statement and function on MS-BASIC's hook convention (OPEN / CLOSE, PRINT # / INPUT #, GET / PUT,
+  FIELD / LSET / RSET, LOAD / SAVE / MERGE, BSAVE / BLOAD, KILL / NAME / COPY, FILES, DSKF, DSKI$ / DSKO$, the
+  disk error texts 60-71);
+- CALL SYSTEM writes and closes the open files first; a channel writes each sector once, whole; BLOAD reads
+  through the FAT byte stream.
+
+Known differences, all Disk BASIC: BLOAD about 2.4x and BSAVE about 1.3x slower than the CF-3300
+([D-BLOADSPEED](../../todo/open/D-BLOADSPEED.md)); the file a BSAVE / SAVE leaves on a full disk
+([D-DISKFULLSTAMP](../../todo/open/D-DISKFULLSTAMP.md)); FIELD on `LPT:`'s error number
+([D-LPTFIELD](../../todo/open/D-LPTFIELD.md)).
 
 ## Since cbios-disk-rom-1
 
