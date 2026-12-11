@@ -38,7 +38,10 @@ for m in machines:
         "debug set_watchpoint write_mem {0xBF80 0xBFBF} {$::counting} {if {($::wp_last_address & 7) == 0} {"
         "set c [expr {$::wp_last_value >> 4}]; dict incr ::fdc [expr {$c + 100}]; "
         "dict incr ::fdcsec \"p2/$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
-        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"}}", 1)
+        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"}}\n"
+        # D-COPYMOTOR: the drive latch ($7FBC, the motor bit) in the same sequence, as M<value>
+        "debug set_watchpoint write_mem 0x7FBC {$::counting} {"
+        "lappend ::seq \"[format %.3f [machine_info time]]:M[format %02X $::wp_last_value]:0:0\"}", 1)
     # count from the MODE 40 step's snapshot to the COPY step's, which also writes the counts
     a = "  close $f }"
     assert tcl.count(a) == 1, "snap's close"
@@ -87,6 +90,8 @@ for m in machines:
         runs = []
         for e in seq:
             t, c, trk, sc = e.split(":")
+            if c.startswith("M"):
+                continue
             c = int(c)
             kind = {8: "R", 9: "R", 10: "W", 11: "W"}.get(c)
             if not kind:
@@ -103,3 +108,8 @@ for m in machines:
         for (kind, area), n, t0, t1, secs in runs:
             ss = ",".join(x for x in secs if x)
             print(f"     {kind} {area:3s} x{n:<4d} @{t0}-{t1}" + (f" [{ss}]" if ss else ""))
+    # D-COPYMOTOR: FDCRAW=<file> writes every command and drive-latch write, in order, with its machine time
+    if os.environ.get("FDCRAW"):
+        seq = next((ln for ln in open(out).read().splitlines() if ln.startswith("FDCSEQ ")), "FDCSEQ").split()[1:]
+        with open(os.environ["FDCRAW"] + "." + m, "w") as fr:
+            fr.write("\n".join(seq) + "\n")

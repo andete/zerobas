@@ -1,0 +1,67 @@
+# D-COPYMOTOR: COPY MSXBUNSE.ROM (32 KB) at A>, scratchpad/copytime_probe.py with FDCSEQ=1 FDCRAW=..; the C-BIOS host
+# CBIOS2_CUR_MSX1_EU_NOBASIC_DISK with only the disk ROM swapped: R2 = cbios-disk-rom-2 (af3be9bf), R3 = cbios-disk-rom-3 (7836d02a).
+# FDC command writes and drive-latch writes (M<value>, $7FBC) only: hardware traffic, no PC, no ROM byte.
+National_CF-3300                     COPY MSXBUNSE.ROM: 21.8 s  FDC read=24 irq=18 seek=5 108=126 105=11 writetrk=4 restore=4 write=9 110=63   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+   in order (kind area xN @t0-t1 [sectors]):
+     R FAT x4    @3027.415-3027.809 [2,2,3,4]
+     R T0  x4    @3027.835-3028.320 [8,9,8,9]
+     R D   x64   @3028.734-3031.515
+     R T0  x3    @3031.765-3032.139 [8,9,1]
+     R FAT x2    @3032.172-3032.390 [2,3]
+     R T0  x1    @3032.611-3032.611 [1]
+     W T0  x1    @3032.768-3032.768 [1]
+     R T0  x1    @3032.969-3032.969 [1]
+     W D   x64   @3033.691-3040.300
+     R D   x64   @3040.604-3043.298
+     W T0  x1    @3044.012-3044.012 [1]
+     R T0  x1    @3044.168-3044.168 [1]
+     W FAT x3    @3044.368-3044.609 [2,3,4]
+     R FAT x3    @3044.632-3044.808 [2,3,4]
+     W FAT x3    @3044.830-3044.873 [5,6,7]
+     R FAT x3    @3045.094-3045.272 [5,6,7]
+ZBCM_R2_NOBASIC_DISK                 COPY MSXBUNSE.ROM: 10.0 s  FDC read=83 seek=11 writetrk=4 restore=4 write=72   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+   in order (kind area xN @t0-t1 [sectors]):
+     R FAT x4    @3026.789-3027.200 [2,2,3,4]
+     R T0  x4    @3027.221-3027.514 [8,9,8,9]
+     R D   x64   @3027.630-3029.535
+     R T0  x3    @3029.740-3029.836 [8,9,1]
+     W T0  x1    @3029.872-3029.872 [1]
+     W D   x64   @3030.388-3032.427
+     R T0  x2    @3032.697-3032.906 [1,1]
+     W T0  x1    @3033.105-3033.105 [1]
+     W FAT x3    @3033.306-3033.348 [2,3,4]
+     R FAT x3    @3033.370-3033.549 [2,3,4]
+     W FAT x3    @3033.571-3033.613 [5,6,7]
+     R FAT x3    @3033.636-3033.814 [5,6,7]
+ZBCM_R3_NOBASIC_DISK                 COPY MSXBUNSE.ROM: 33.5 s  FDC read=83 seek=11 writetrk=4 restore=4 write=72   BIG.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583 | MSXBUNSE.ROM attr=00 size=32768 date=2D91 time=A13B sha1=e89ea1e8e583
+   in order (kind area xN @t0-t1 [sectors]):
+     R FAT x4    @3026.790-3027.199 [2,2,3,4]
+     R T0  x4    @3027.220-3027.706 [8,9,8,9]
+     R D   x64   @3028.019-3040.909
+     R T0  x3    @3041.310-3041.725 [8,9,1]
+     W T0  x1    @3041.757-3041.757 [1]
+     W D   x64   @3042.286-3055.087
+     R T0  x2    @3055.552-3055.754 [1,1]
+     W T0  x1    @3055.954-3055.954 [1]
+     W FAT x3    @3056.155-3056.396 [2,3,4]
+     R FAT x3    @3056.418-3056.596 [2,3,4]
+     W FAT x3    @3056.618-3056.861 [5,6,7]
+     R FAT x3    @3057.080-3057.459 [5,6,7]
+== National_CF-3300: ms between consecutive data-sector READ commands (track > 0)
+201 32 19 21 21 19 21 21 19 32 21 19 20 22 19 20 21 19 21 34 219 21 19 20 21 20 20 34 219 21 19 21 22 219 21 19 21 34 219 21 19 22 219 21 21 32 220 19 20 22 19 20 21 19 23 28 21 21 19 21 21 19 21 9088 109 32 20 19 21 21 19 21 21 19 21 32 18 21 22 19 20 21 19 33 20 19 21 21 19 21 21 19 20 34 217 23 19 21 21 19 21 33 219 21 19 20 24 219 21 19 20 33 218 23 19 23 219 20 22 32 219 19 20 23 18 21 27 
+== National_CF-3300: ms between consecutive data-sector WRITE commands
+25 266 186 22 219 21 220 23 218 21 21 30 21 21 220 20 23 219 21 266 185 21 220 21 21 219 21 21 219 32 21 221 221 220 20 23 219 67 184 20 24 219 21 219 21 21 219 30 23 219 21 22 220 20 21 265 185 22 219 23 218 20 28 
+== National_CF-3300: the first data reads with the latch writes
+3028.734:8:15:9 3028.935:8:15:1 3028.968:8:15:2 3028.988:8:15:3 3029.009:8:15:4 3029.031:8:15:5 
+== ZBCM_R2_NOBASIC_DISK: ms between consecutive data-sector READ commands (track > 0)
+114 38 25 27 27 26 27 25 27 32 31 26 26 26 27 25 28 25 25 38 26 26 27 26 25 28 24 33 31 25 27 81 28 27 27 27 25 39 25 26 28 25 28 25 27 32 30 28 25 25 28 25 28 25 28 36 27 27 25 28 25 27 27 
+== ZBCM_R2_NOBASIC_DISK: ms between consecutive data-sector WRITE commands
+130 34 30 27 24 26 27 25 25 28 23 39 23 27 26 25 28 24 27 30 31 27 23 28 24 28 23 28 25 39 223 27 27 25 27 25 27 30 30 27 25 27 24 27 25 27 27 37 25 27 27 25 27 25 27 30 30 27 25 27 25 27 26 
+== ZBCM_R2_NOBASIC_DISK: the first data reads with the latch writes
+3027.630:8:15:9 3027.739:M00:0:0 3027.744:M0D:0:0 3027.745:8:15:1 3027.776:M00:0:0 3027.782:M0D:0:0 3027.783:8:15:2 3027.802:M00:0:0 3027.807:M0D:0:0 3027.808:8:15:3 3027.828:M00:0:0 3027.835:M0D:0:0 3027.836:8:15:4 3027.856:M00:0:0 3027.861:M0D:0:0 3027.863:8:15:5 3027.882:M00:0:0 3027.888:M0D:0:0 
+== ZBCM_R3_NOBASIC_DISK: ms between consecutive data-sector READ commands (track > 0)
+112 30 221 221 221 222 219 222 221 226 225 221 222 219 222 219 221 221 221 33 221 218 221 223 218 221 223 225 25 222 219 280 163 219 221 224 219 30 221 222 219 222 219 222 219 228 224 222 221 219 221 220 221 221 220 31 222 219 221 222 219 221 222 
+== ZBCM_R3_NOBASIC_DISK: ms between consecutive data-sector WRITE commands
+222 228 222 221 222 221 219 222 219 221 221 32 221 220 221 219 221 223 218 227 27 219 220 222 219 221 222 221 221 30 221 221 219 224 219 220 221 226 25 222 221 219 221 221 220 222 219 33 219 221 222 219 221 222 219 228 26 219 221 222 219 221 222 
+== ZBCM_R3_NOBASIC_DISK: the first data reads with the latch writes
+3028.019:8:15:9 3028.130:M0D:0:0 3028.131:8:15:1 3028.161:M0D:0:0 3028.162:8:15:2 3028.382:M0D:0:0 3028.383:8:15:3 3028.603:M0D:0:0 3028.604:8:15:4 3028.824:M0D:0:0 3028.825:8:15:5 3029.046:M0D:0:0 
