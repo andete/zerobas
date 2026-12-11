@@ -22,5 +22,15 @@
         check must accept a permalink whose file was later moved or archived (follow the rename, or treat it as
         frozen) before step (3) runs, or the gate goes red on all of them at once. The ~175 `Evidence:
         scratchpad/...` lines in disk/*.asm are rewritten by step (3) with the rest.
+      📏 **STEP 1 (2026-12-11):** tools/scratch_citations.py. Counting every citation, 17 of 6283 tracked files are
+        cited by nothing ([`AE_scratch_citations.out`](../../scratchpad/AE_scratch_citations.out)). About 47% of the output
+        files name no producer anywhere (not in the file, its name or the citing line): a record, not a recipe.
+      🧭 **JOOST 2026-12-11: "having the permalinks in history is good enough".** The done list (docs/TODO-done.md)
+        and todo/history/ keep no file in the tree: their citations become commit permalinks, as disk/docs/ has.
+        `--history-pins` gives the archive list: 1495 files, 11.8 MB (1209 .out, 251 .py, ...); 1460 of them are
+        named by the history and get a permalink first, 35 are named by nothing
+        ([`AE_scratch_archive.out`](../../scratchpad/AE_scratch_archive.out),
+        [`scratch_archive.txt`](../../scratchpad/scratch_archive.txt)). ➡️ Joost confirms the list; then pin the
+        history's citations of those files, tag, and remove them.
       ⚠️ scratchpad/ is where every probe and tool writes today -- the rename must move the WRITERS too, or the next
         probe recreates scratchpad/.

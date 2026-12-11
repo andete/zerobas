@@ -41,6 +41,9 @@ CODE_OUTSIDE = re.compile(r"(^|/)(Makefile[^/]*|[^/]*\.(py|sh|mk|yml|yaml|cfg|to
 GLOB = set("*?[{%$")
 
 
+HISTORY = re.compile(r"^(docs/TODO-done\.md|todo/history/)")
+
+
 def git_files():
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True, check=True).stdout
     return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
@@ -144,12 +147,19 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--report", default="scratchpad/AE_scratch_citations.out")
     ap.add_argument("--uncited", default="scratchpad/scratch_uncited.txt")
+    ap.add_argument("--history-pins", action="store_true",
+                    help="the done list and todo/history/ keep no file: they cite by permalink instead")
     a = ap.parse_args()
 
     files = git_files()
-    own = {a.report, a.uncited}
+    # this tool's own outputs list files; they cite nothing
+    own = {a.report, a.uncited, ap.get_default("report"), ap.get_default("uncited"),
+           "scratchpad/AE_scratch_archive.out", "scratchpad/scratch_archive.txt"}
     scratch = [p for p in files if p.startswith(SP) and p not in own]
     outside = [p for p in files if not p.startswith(SP)]
+    history = [p for p in outside if HISTORY.match(p)]
+    if a.history_pins:
+        outside = [p for p in outside if not HISTORY.match(p)]
     idx = Index(scratch)
 
     direct = {}
@@ -201,6 +211,18 @@ def main():
         f.writelines(f"{p}  <- {sorted(direct[p])[0]}\n" for p in sorted(direct))
     with open(os.path.join(ROOT, a.uncited), "w", encoding="utf-8") as f:
         f.writelines(p + "\n" for p in uncited)
+    if a.history_pins:
+        # the uncited files the history still names: those lines need a permalink before the file leaves
+        named = {}
+        for h in history:
+            text = read(h)
+            for s in path_refs(text, idx) | loose_refs(text, idx, False):
+                if s in uncited:
+                    named.setdefault(s, set()).add(h)
+        with open(os.path.join(ROOT, a.report), "a", encoding="utf-8") as f:
+            f.write(f"\n== uncited, but named by the history ({len(named)}): pin those citations first ==\n")
+            f.writelines(f"{p}  <- {', '.join(sorted(named[p]))}\n" for p in sorted(named))
+        print(f"uncited but named by the history: {len(named)} files")
     print(summary)
     print(f"report: {a.report}; uncited list: {a.uncited}")
     return 0
