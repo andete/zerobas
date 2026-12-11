@@ -179,8 +179,9 @@ dout_put:
 ; its fill, what the random record advances by. The record sits at the random record (FCB +33, a byte
 ; offset: RS = 1), a whole number of records, so it is one half of a 512 B sector: the first half when its
 ; bit 8 is 0. The write cursor (+28 the cluster, +26 the first) goes into FWR_* for fat_flush_data_sector,
-; which allocates and links a cluster when one is needed and writes FAT_DBUF; a second half re-reads its
-; sector first. On success: random record += HL, size := max(size, random record), the CF-3300's LOF; out
+; which allocates and links a cluster when one is needed. A first half is held in FAT_DBUF, not written
+; (DBUF_DIRTY, as BDOS WRSEQ holds its sector): the second half finds it there and writes the whole sector
+; at once, and CLOSE (img_flush) or any read that needs the buffer writes a half left alone. On success: random record += HL, size := max(size, random record), the CF-3300's LOF; out
 ; A = 0, CF = 0. On failure raise what is pending (66 from fac_full, or a DSKIO code). IX = the row (kept).
 dout_write:
                 push    hl                  ; [the count]
@@ -192,8 +193,11 @@ dout_write:
                 ld      (FWR_SECIDX),a
                 ld      de,FAT_DBUF
                 bit     0,(ix+34)           ; offset bit 8: the sector's second half?
-                jr      z,dwr_copy
-                call    dout_secread        ; its first half, as written
+                jr      nz,dwr_half2
+                call    dbuf_flush          ; a sector another write holds goes out before the copy covers it
+                jr      dwr_copy
+dwr_half2:
+                call    dout_secread        ; its first half, held in the buffer (served from there)
                 jp      c,dwr_fail
                 ld      de,FAT_DBUF+256
 dwr_copy:
@@ -206,7 +210,10 @@ dwr_copy:
                 ld      hl,-FAT_DBUF
                 add     hl,de               ; 256, or 512 with the first half
                 ld      (FWR_BUFLEN),hl
-                call    fat_flush_data_sector
+                dec     h
+                dec     h
+                ld      l,h                 ; $FFFF a first half: held, not written; 0 a whole sector: written
+                call    wrseq_hold
                 pop     bc                  ; BC = the count
                 jr      c,dwr_fail
                 ld      hl,(FWR_CLUS)
@@ -295,14 +302,14 @@ wrblk_fcbstate:
 dwr_fail:
                 ld      a,(DISKOP_ERR)
                 cp      66
-                jp      nz,ms_bl_io
+                scf                         ; (hkd_chk raises when CF = 1)
+                jp      nz,hkd_chk
                 call    dout_slot0
                 push    ix
                 pop     de
                 or      a
                 sbc     hl,de
-                jp      nz,ms_bl_io        ; a numbered file
-                call    hcc_entry           ; its successful DSKIO cleared the code
+                call    z,hcc_entry         ; FCB #0 only, not a numbered file (its DSKIO clears the code)
                 ld      a,66
                 jp      hk_err_exit
 
@@ -310,6 +317,7 @@ dwr_fail:
 ; FWR_DIRSEC / DIROFF, +26 the first cluster -> FWR_FIRST, then the size (+16..19) and fat_dir_update
 ; (close_size_upd; it dates the entry as the CF-3300 dates a written file). CF = a failed write, A $FF.
 hcc_entry:
+                call    dbuf_flush          ; a held half-sector record goes out before the entry, as the CF-3300 orders them
                 call    root_pos_ix
                 ld      (FWR_DIRSEC),de
                 ld      (FWR_DIROFF),hl
@@ -371,17 +379,15 @@ dta_chunk:
 ms_nulo:
                 ld      b,a
                 ld      a,e
-                cp      1
-                jr      z,msn_go
-                cp      2
-                jr      z,msn_go
-                cp      $80                 ; SAVE (tokenised), written by ms_bins
-                jr      z,msn_go
-                cp      4                   ; random
-                jr      z,msn_go
+                dec     a
+                and     e
+                ret     nz                  ; more than one bit set
+                ld      a,e
+                and     $8F                 ; 1 input, 2 output, 4 random, 8 append, $80 SAVE (ms_bins)
+                ret     z                   ; 0, $10, $20, $40
                 cp      8
-                ret     nz
-                ld      a,2
+                jr      nz,msn_go
+                ld      a,2                 ; APPEND opens as an output file
 msn_go:
                 call    msn_open
                 ld      iy,6
@@ -580,11 +586,7 @@ msc_rnd:
                 call    ms_row              ; random: the entry only
 msc_ent:
                 call    hcc_entry           ; the directory entry, then the FAT
-                ret     nc
-                                            ; raise the pending disk code
-ms_bl_io:                                   ; LOAD's file could not be read again
-                ld      a,(DISKOP_ERR)
-                jp      hk_err_exit
+                jp      hkd_chk             ; a failure raises the pending disk code
 
 
 ; chd_top -- IX = the address of the first word BASIC keeps: its entry SP + the frame + IY. AF, DE kept.

@@ -112,7 +112,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $41FD | `(ret )` | no BDOS function named | disk/pageenv.asm `hkn_up` |
 | $436C | `k_436C` | BDOS $13 FDEL: exercised | disk/driver.asm `k_436C` |
 | $4392 | `k_4392` | BDOS $17 FREN: exercised | disk/driver.asm `k_4392` |
-| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `wrseq_flush` |
+| $4462 | `(jp fopen_fill_body)` | no BDOS function named | disk/driver.asm `wrseq_hold` |
 | $4558 | `(ret )` | no BDOS function named | disk/driver.asm `op_lfiles` |
 | $456F | `k_456F` | BDOS $10 FCLOSE: exercised | disk/driver.asm `k_456F` |
 | $461D | `k_461D` | BDOS $16 FMAKE: exercised | disk/driver.asm `k_461D` |

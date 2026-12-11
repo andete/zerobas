@@ -1,6 +1,6 @@
 {
- "measured_rev": "scratchpad-archive-2026-12-11-12-g8401f34f0-dirty",
- "rom_fingerprint": "ab114c27 0bdd7038 b53ba056 7f67acd7",
+ "measured_rev": "scratchpad-archive-2026-12-11-15-g4d41f6397-dirty",
+ "rom_fingerprint": "ab114c27 0bdd7038 c04ed698 7f67acd7",
  "rows": {
   "ABS": {
    "connected": true,
@@ -2593,5 +2593,5 @@
    }
   }
  },
- "written": "2026-12-11 12:20:38"
+ "written": "2026-12-11 15:57:09"
 }

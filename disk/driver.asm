@@ -389,8 +389,11 @@ f83_chk:
 ; wrseq_flush -- WRSEQ's fat_flush_data_sector, held: DBUF_DIRTY $FFFF asks ffds_haveclus to keep the sector.
 ; Cy = 1 comes only from before that point (no cluster: disk full / the FAT entry), with $FFFF left -- then
 ; nothing is held and the tag is stale. Cy kept (dbt_clr and the stores keep the flags); A is bsw_full's to set.
+; wrseq_hold -- the same with HL as the tag: $FFFF holds the sector, 0 writes it (dout_write: a channel's
+; first half-sector record is held, the second writes the whole sector).
 wrseq_flush:
                 ld      hl, $FFFF
+wrseq_hold:
                 ld      (DBUF_DIRTY), hl
                 call    fat_flush_data_sector
                 ret     nc

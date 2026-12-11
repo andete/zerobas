@@ -389,6 +389,7 @@ ms_cv:
                 pop     bc
                 ld      a,(hl)              ; the length
                 cp      c
+fc_if_cy:                                   ; (also bsv_chk's, with CF = 1)
                 ld      a,5                 ; Illegal function call
                 jp      c,hk_err_exit
                 ld      a,c

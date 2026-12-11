@@ -229,8 +229,7 @@ bsv_chk:
                 cp      $80
                 ret     nc
 bsv_fc:
-                ld      a,5                 ; Illegal function call
-                jp      hk_err_exit
+                jp      fc_if_cy            ; CF = 1 on both ways in: Illegal function call
                 ds      $5C11 - $, $00
 ; k_5C11 -- a CF-3300 disk-kernel address that software calls: ROBOCOP.DSK's boot code CALSLTs $5C11
 ; (IY $87) with A $F1, BC 0, DE $8780, HL $8680. There it returns with no effect our own calls
@@ -261,7 +260,7 @@ mdg_xfer:
 mdg_get:
                 call    fat_rand_get
 mdg_fin:
-                jp      c,ms_bl_io         ; the pending code (70 with the disk out)
+                jp      c,hkd_chk         ; the pending code (70 with the disk out)
                 call    rnd_loc             ; done: LOC := n
                 xor     a
                 ld      h,a

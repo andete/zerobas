@@ -37,6 +37,13 @@
            51 cmds 8.17 s / 52 cmds 3.59 s; OPEN + 100 x PRINT #1 of 18 B + CLOSE 38 cmds 7.97 s / 31 cmds 4.62 s.
            Every writer goes through dout_write's 256 B record (a second half re-reads its sector), and each
            command of ours costs about a revolution (0.2 s) where the CF-3300's run closer together.
+           FIXED (2026-12-11): a channel's first half-sector record is now held in FAT_DBUF (DBUF_DIRTY, the
+           BDOS WRSEQ mechanism) and the second half writes the whole sector, so no sector is read back or
+           written twice. Measured after (ours / CF-3300): SAVE 2 KB 3.38 s / 3.59 s; BSAVE 4 KB 4.78 s /
+           3.59 s; 100 x PRINT # 2.26 s / 4.62 s. loaddi 7/7. BSAVE stays about a revolution per sector: its
+           per-byte path (dout_put -> dout_blk's channel division) is slower than a sector passes. BLOAD reads
+           show 307 jiffies to the CF-3300's 59 in loaddi's bload row; a read speed, not this item.
+           Joost (2026-12-11): only the write speed now; diskfull and FIELD on LPT: stay known differences.
         ram-atlas is red too, from D-MOTORTIMI's new cells ($F1BF..$F1C4): re-run and re-render.
       📏 Bisected 1, 2 and 3 (each candidate's disk / basic / sub / tools / Makefile, today's probes): green at
         eeaeb8add, red from 79d936670 (D-FOREIGNCHAN: the LOAD family in MS-BASIC's channel convention). 4..8 not

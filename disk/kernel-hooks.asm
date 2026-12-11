@@ -250,7 +250,7 @@ ms_binl:
                 ei                          ; the hook arrives DI; the load runs unmasked between sectors
                 call    dc_ok               ; only this load's failure is pending
                 call    fat_io_find         ; the file ms_nulo found: only a read can fail here
-                jp      c, ms_bl_io
+                jp      c, hkd_chk
                 call    fat_io_getbyte      ; the $FF marker
                 ld      de, (TXTTAB)
                 jp      c, hd_end           ; nothing after it: an empty program

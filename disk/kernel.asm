@@ -791,7 +791,7 @@ mna_there:
                 ld      (FWR_CLUS),hl
                 call    dout_secread        ; FAT_DBUF = the record's sector
                 pop     bc
-                jp      c,ms_bl_io
+                jp      c,hkd_chk
                 ld      hl,FAT_DBUF
                 bit     0,(ix+34)           ; the sector's second half?
                 jr      z,mna_src

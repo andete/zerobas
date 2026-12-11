@@ -36,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-from msxtest import Machine  # noqa: E402
+from msxtest import Machine, trap_sector_io  # noqa: E402
 import msbasic_model  # noqa: E402
 
 DISK_BASE = 0x4000
@@ -222,10 +222,9 @@ def machine(disk):
         m.out.update(end="err", a=mm.cpu.a)
         mm.abort_call()
 
-    m.trap("read_sector", read_sector)
+    trap_sector_io(m, read_sector, write_sector)
     m.trap("fb_stmt_end", stmt_end)
     m.trap("hk_err_exit", err_exit)
-    m.trap("fatprim_write_sector", write_sector)
     m.poke(s["DISKSLOT_OK"], 1)
     m.poke_w(s["CLAIM_D"], s["GETWRK_AREA"])    # the plain boot's claim cells: the FCB rows' base
     m.poke(s["DRVCNT"], 2)

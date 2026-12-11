@@ -77,8 +77,7 @@ def save(n, preused=0, freeleft=None):
         disk[mm.cpu.de * 512:(mm.cpu.de + 1) * 512] = mm.peek(mm.cpu.hl, 512)
         mm.cpu.f &= ~1
 
-    m.trap("read_sector", rd)
-    m.trap("fatprim_write_sector", wr)
+    D.trap_sector_io(m, rd, wr)
     m.poke_w(s["DATE_DAYS"], 1461)
     m.poke(s["DSK_CURDRV"], 0)                  # drive A: the FAT written back once
     prog = bytes((i * 7 + 3) & 0xFF for i in range(n))

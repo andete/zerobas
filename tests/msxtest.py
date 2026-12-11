@@ -475,6 +475,35 @@ class Machine:
             cpu.sp, cpu.pc, steps, where)
 
 
+def trap_sector_io(m, rd, wr):
+    """Serve the disk through rd / wr (each takes the machine: DE the sector, HL the buffer) in place of
+    read_sector and the two write entries, keeping the held-sector rule a read_sector trap skips: dbuf_chk,
+    read_sector_nh's first act. A read into FAT_DBUF of the sector DBUF_DIRTY holds is served from the buffer;
+    of another sector, the held one is written first (a channel's first half-sector record, a WRSEQ sector).
+    dbuf_flush's own write is write_sector, so that entry is trapped too."""
+    s = m.sym
+    dbuf, tag = s["FAT_DBUF"], s["DBUF_DIRTY"]
+
+    def held_read(mm):
+        cpu = mm.cpu
+        held = mm.mem[tag] | mm.mem[tag + 1] << 8
+        if cpu.hl >> 8 == dbuf >> 8 and held:
+            if held == cpu.de:
+                cpu.a = 0
+                cpu.f &= ~0x01
+                return
+            de, hl = cpu.de, cpu.hl
+            cpu.de, cpu.hl = held, dbuf
+            mm.poke_w(tag, 0)
+            wr(mm)
+            cpu.de, cpu.hl = de, hl
+        rd(mm)
+
+    m.trap("read_sector", held_read)
+    m.trap("fatprim_write_sector", wr)
+    m.trap("write_sector", wr)
+
+
 # flag accessors for assertions
 def carry(cpu):
     return bool(cpu.f & 0x01)
