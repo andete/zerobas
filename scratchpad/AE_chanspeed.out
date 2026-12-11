@@ -1,0 +1,35 @@
+# Disk file speeds: FDC command timelines, zerobas disk ROM against the National CF-3300 (2026-12-11).
+# Instrument: openMSX, a watchpoint on writes to the WD2793 command register ($7FB8); each command logged with the
+# emulated time. One BASIC direct line per run on a fresh copy of disk/test720.dsk; the run's last burst of commands
+# (a gap over 1 s splits bursts) is the operation. Times are from the burst's first command to its last.
+# Key: 80/82 read sector, A0/A2/AA write sector, 8A read sector (other flags), 1C/11 seek, D0 force interrupt.
+#
+# SAVE of a 2 KB tokenised program (10 lines of 200-character REMs)
+#   ours, before (channel record re-read) : 37 commands, 5.18 s
+#   ours, after (first half held)          : 28 commands, 3.18 s
+#   CF-3300                                : 43 commands, 3.59 s
+#
+# BSAVE"B.BIN",&H9000,&H9FFF  (4 KB)
+#   ours, before : 51 commands, 8.17 s
+#     80@0.00 80@0.10 80@0.29 80@0.51 80@0.53 A0@0.62 A0@0.80 A0@1.00 1C@1.29 A0@1.29 80@1.55 A0@1.69 A0@1.96 80@2.18 A0@2.31 A0@2.49 A0@2.78 80@3.00 A0@3.14 A0@3.40 80@3.62 A0@3.76 A0@4.02 80@4.24 A0@4.38 A0@4.64 80@4.86 A0@5.00 A0@5.27 80@5.48 A0@5.62 A0@5.89 80@6.10 A0@6.24 1C@6.45 A0@6.46 1C@6.67 80@6.68 A0@6.82 A0@7.02 A0@7.09 A0@7.11 80@7.33 80@7.49 80@7.51 A0@7.53 A0@7.75 A0@7.78 80@8.00 80@8.15 80@8.17
+#   ours, after  : 36 commands, 4.78 s
+#     80@0.00 80@0.10 80@0.29 80@0.51 80@0.53 A0@0.62 A0@0.80 A0@1.00 1C@1.35 A0@1.36 A0@1.63 A0@1.85 A0@2.07 A0@2.14 A0@2.49 A0@2.71 A0@2.93 A0@3.15 1C@3.25 80@3.25 A0@3.42 1C@3.62 A0@3.63 1C@3.67 A0@3.68 A0@3.89 A0@3.91 80@3.93 80@4.09 80@4.11 A0@4.33 A0@4.36 A0@4.57 80@4.60 80@4.75 80@4.78
+#   CF-3300      : 52 commands, 3.59 s
+#     82@0.00 D0@0.08 82@0.09 82@0.28 82@0.30 D0@0.32 82@0.33 D0@0.41 A2@0.42 82@0.61 D0@0.81 11@0.86 AA@0.87 AA@0.91 AA@1.12 AA@1.15 AA@1.17 AA@1.39 AA@1.41 8A@1.43 8A@1.50 8A@1.52 8A@1.55 8A@1.57 8A@1.59 8A@1.61 D0@1.63 AA@1.63 8A@1.69 D0@1.88 11@1.89 A2@1.90 82@2.06 D0@2.26 11@2.26 A2@2.29 82@2.41 D0@2.61 A2@2.61 A2@2.68 A2@2.70 82@2.73 82@2.88 82@2.91 D0@3.12 A2@3.12 A2@3.15 A2@3.17 82@3.39 82@3.55 82@3.57 D0@3.59
+#
+# OPEN"P.TXT" FOR OUTPUT AS 1:FOR I=1 TO 100:PRINT#1,STRING$(18,65):NEXT:CLOSE  (2 KB)
+#   ours, before : 38 commands, 7.97 s
+#   ours, after  : 17 commands, 2.26 s
+#     A0@0.00 A0@0.75 1C@0.84 80@0.85 A0@0.90 A0@1.11 A0@1.18 A0@1.40 80@1.42 80@1.58 80@1.60 A0@1.82 A0@1.84 A0@2.06 80@2.08 80@2.24 80@2.26
+#   CF-3300      : 31 commands, 4.62 s
+#
+# BLOAD"B.BIN" of the 4 KB file above
+#   ours, before (through the INPUT channel) : 26 commands, 6.06 s
+#     80@0.00 80@0.12 80@0.31 80@0.34 80@0.55 1C@0.64 80@0.65 80@0.90 80@1.11 80@1.50 80@1.72 80@2.12 80@2.34 80@2.74 80@2.97 80@3.37 80@3.59 80@3.99 80@4.21 80@4.61 80@4.83 80@5.23 80@5.26 80@5.65 1C@6.05 80@6.06
+#   ours, after (through the FAT byte stream) : 20 commands, 2.54 s
+#     80@0.00 80@0.12 80@0.31 80@0.34 80@0.55 1C@0.64 80@0.65 1C@0.76 80@0.76 1C@0.84 80@0.85 80@0.98 80@1.20 80@1.42 80@1.65 80@1.87 80@2.09 80@2.31 1C@2.53 80@2.54
+#   CF-3300 : 22 commands, 1.08 s
+#     82@0.00 D0@0.10 82@0.10 82@0.30 82@0.32 D0@0.34 82@0.35 D0@0.43 11@0.44 8A@0.45 D0@0.50 8A@0.53 8A@0.72 8A@0.74 8A@0.76 8A@0.79 8A@0.81 8A@0.83 D0@0.85 11@0.85 82@0.86 D0@1.08
+#
+# Reading: ours now takes one revolution (0.22 s at 300 rpm) per data sector in BSAVE and BLOAD, where the CF-3300
+# takes the next sector as it passes (0.02 s apart).
