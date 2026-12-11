@@ -74,7 +74,8 @@ for m in machines:
     if os.environ.get("MKOUT"):
         a3 = "  close $f }"
         assert tcl.count(a3) == 1, "snap's close (mkout)"
-        tcl = tcl.replace(a3, '  if {$tag eq "copy"} {::mkdump $::env(MKOUT)}\n' + a3)
+        tcl = tcl.replace(a3, '  if {$tag eq "copy"} {' + ('::pdump' if os.environ.get("PMAP") else '::mkdump')
+                              + ' $::env(MKOUT)}\n' + a3)
     # count from the MODE 40 step's snapshot to the COPY step's, which also writes the counts
     a = "  close $f }"
     assert tcl.count(a) == 1, "snap's close"
