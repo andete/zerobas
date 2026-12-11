@@ -1,0 +1,17 @@
+scratchpad/DVE_run1.out
+scratchpad/FIXER-PROMPT.md
+scratchpad/REVIEWER-PROMPT.md
+scratchpad/copymulti_run2.out
+scratchpad/copymulti_run3.out
+scratchpad/dimedge_scan_132o.out
+scratchpad/edgestr_r84.out
+scratchpad/fray_bdosret.out
+scratchpad/iscntc_run4.out
+scratchpad/noautorun_diag.py
+scratchpad/playq_run3.out
+scratchpad/puneglead_gate.out
+scratchpad/sdsboot_ena_zb4.out
+scratchpad/ssfinal_gates.out
+scratchpad/xfbbasent.py
+scratchpad/xfbdosverbs.py
+scratchpad/xfbreset.py
