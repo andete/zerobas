@@ -14,6 +14,17 @@
         scratchpad/ (and transitively by those); (2) archive the rest (a tag or branch first, so history keeps them;
         Joost confirms the deletion list before it happens); (3) rename + rewrite every link + `.gitattributes`;
         (4) the top level: patches to dist/, the knife_guard leak.
+        🧭 **STEP (3) ALSO NORMALIZES THE EVIDENCE (Joost 2026-12-11: "yes, file it in D-PUBLICTREE step 3"):**
+        (a) a generated index beside the renamed directory (e.g. `evidence/INDEX.tsv`), one row per tracked evidence
+        file: the commit that added it (`git log --diff-filter=A`), the producer (script or make target), the
+        arguments, the machine, and a confidence of stated (the file says so) / inferred (its name or the citing
+        line) / unknown. The files themselves are not edited: a header would move their last commit and stale the
+        disk docs' permalinks, and they would no longer be the bytes that were cited. A check keeps the index
+        covering every tracked evidence file. (b) The shared writers (probes/lib, the foreignbasic runner,
+        xchanload.py, ...) stamp a header on every new output: the command and its arguments, `git describe
+        --dirty`, the machine names, the ROM hashes. (c) A commit check refuses a newly cited output without that
+        header. Measured for scale (2026-12-11, 4658 .out / .log): the producer is named in the file for ~9%,
+        matched by the file's name for ~8%, by the citing line for ~34%; ~47% name it nowhere (unknown rows).
       ⚠️ **THE SHIPPED DISK DOCS (2026-12-10):** disk/docs/ cites ~300 scratchpad/ logs as commit permalinks
         (`blob/<sha>/scratchpad/...`, tools/disk_docs_links.py). (a) Step (1)'s citation graph must count those
         URLs as citations, or the prune archives the logs the shipped pages rest on. (b) A permalink keeps
