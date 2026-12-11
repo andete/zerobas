@@ -1,0 +1,128 @@
+# D-MOTORTIMI: the reference disk ROMs' motor-off count and H.TIMI handling (scratchpad/motorram_probe.py: work-area RAM
+# snapshots every 20 ms and the drive latch writes; no ROM byte, no PC). --mark puts C3 9A FD BB CC in H.TIMI before disk init.
+== 
+# motorram_probe.py on REF_VG_8020_NMS_1200 (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.6400 H.TIMI ff0000ffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+                 after:  00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+  5.7603 H.TIMI c9c9c9c9c9 -> f7011879c9
+    new C9x5 runs outside the hook table that frame: $F329 $F32A $F32B $F32C
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+marker C3 9A FD BB found at: 
+  latch values seen: 03 C4
+drive latch writes after FILES: 104; motor on: 3, last on 29.79173
+  first motor-off write after the last motor-on: 32.85262 7FFD 03
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+    $F1C1   118  32.8603  00
+    $FCA2   193  34.4003  BC
+$F1C1 changes: 28.020=00 28.480=FF 29.880=96 29.900=95 29.920=94 29.940=93 29.960=92 29.980=91 30.000=90 30.020=8F 30.040=8E 30.060=8D ... 32.800=03 32.820=02 32.840=01 32.860=00
+$F1B8..$F1C8 after FILES, last snapshot: 0e 00 ca 02 03 07 00 96 df 00 00 00 00 00 00 00 01
+cells falling over the second before the motor-off (32.853) and 0 within a frame of it:
+    $F1C1: 28.020=00 28.480=FF 29.880=96 29.900=95 29.920=94 29.940=93 ... 32.800=03 32.820=02 32.840=01 32.860=00
+== --machine National_CF-3300
+# motorram_probe.py on National_CF-3300 (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.6400 H.TIMI ffffffffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+  6.9205 H.TIMI c9c9c9c9c9 -> f7872b78c9
+    new C9x5 runs outside the hook table that frame: $F329 $F32A $F32B $F32C
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+marker C3 9A FD BB found at: 
+  latch values seen: 00 49
+drive latch writes after FILES: 4; motor on: 3, last on 29.57665
+  first motor-off write after the last motor-on: 31.65628 7FBC 00
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+$F1C1 changes: 28.020=00 ... 28.020=00
+$F1B8..$F1C8 after FILES, last snapshot: ca 02 03 07 00 94 df 00 00 00 00 00 00 00 00 00 01
+cells falling over the second before the motor-off (31.656) and 0 within a frame of it:
+    $F1BF: 28.020=00 28.460=FF 29.660=78 29.680=77 29.700=76 29.720=75 ... 31.600=04 31.620=03 31.640=01 31.660=00
+    $F1C0: 28.020=00 29.140=3C 29.340=3B 29.360=39 29.580=3C 29.680=3B ... 30.600=04 30.620=03 30.640=01 30.660=00
+== --mark
+# motorram_probe.py on REF_VG_8020_NMS_1200 (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.6400 H.TIMI ff0000ffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+                 after:  00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+  1.5001 H.TIMI c9c9c9c9c9 -> c39afdbbcc
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: $FD9F
+    $F320..$F33F before: 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+                 after:  00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff 00 00 ff ff
+  5.7603 H.TIMI c39afdbbcc -> f7011879c9
+    new C9x5 runs outside the hook table that frame: $F329 $F32A $F32B $F32C
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+  9.1606 H.TIMI f7011879c9 -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+  14.2608 H.TIMI c9c9c9c9c9 -> f7011879c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+marker C3 9A FD BB found at: 
+  latch values seen: 03 C4
+drive latch writes after FILES: 104; motor on: 3, last on 29.78922
+  first motor-off write after the last motor-on: 32.85262 7FFD 03
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+    $F1C1   118  32.8603  00
+    $FCA2   193  34.4004  5D
+$F1C1 changes: 28.020=00 28.480=FF 29.880=96 29.900=95 29.920=94 29.940=93 29.960=92 29.980=91 30.000=90 30.020=8F 30.040=8E 30.060=8D ... 32.800=03 32.820=02 32.840=01 32.860=00
+$F1B8..$F1C8 after FILES, last snapshot: 0e 00 ca 02 03 07 00 96 df 00 00 00 00 00 00 00 01
+cells falling over the second before the motor-off (32.853) and 0 within a frame of it:
+    $F1C1: 28.020=00 28.480=FF 29.880=96 29.900=95 29.920=94 29.940=93 ... 32.800=03 32.820=02 32.840=01 32.860=00
+== --mark --machine National_CF-3300
+# motorram_probe.py on National_CF-3300 (work-area RAM and the drive latch only)
+boot frames: 1400
+  0.6400 H.TIMI ffffffffff -> c9c9c9c9c9
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+  1.5001 H.TIMI c9c9c9c9c9 -> c39afdbbcc
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: $FD9F
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+  6.9205 H.TIMI c39afdbbcc -> f7872b78c9
+    new C9x5 runs outside the hook table that frame: $F329 $F32A $F32B $F32C
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+  8.8606 H.TIMI f7872b78c9 -> ffffffffff
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+  8.8806 H.TIMI ffffffffff -> f7872b78c9
+    new C9x5 runs outside the hook table that frame: $F24F $F250 $F251 $F252 $F253 $F254 $F255 $F256 $F257 $F258 $F259 $F25A $F25B $F25C $F25D $F25E $F25F $F260 $F261 $F262 $F263 $F264 $F265 $F266 $F267 $F268 $F269 $F26A
+    marker in this frame at: 
+    $F320..$F33F before: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+                 after:  00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+  9.2606 H.TIMI f7872b78c9 -> ffffffffff
+    new C9x5 runs outside the hook table that frame: 
+    marker in this frame at: 
+    $F320..$F33F before: 00 00 00 00 00 00 00 3e 1a c9 c9 c9 c9 c9 c9 c9 c9 00 00 00 00 00 00 00 00 00 00 b5 05 00 00 02
+                 after:  ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+marker C3 9A FD BB found at: 
+  latch values seen: 
+drive latch writes after FILES: 0; motor on: 0, last on -
+  first motor-off write after the last motor-on: -
+cells counting down 1 per frame (>= 60 frames): addr, frames, time of the run's last step, value then
+$F1C1 changes: 28.020=FF ... 28.020=FF
+$F1B8..$F1C8 after FILES, last snapshot: ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff

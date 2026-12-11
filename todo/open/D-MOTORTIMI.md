@@ -32,5 +32,18 @@
         writing H.TIMI at all (D-TRAPSISR, the traps into the BIOS interrupt), and the disk ROM's claim then chains
         to the `C9` it saved. Before the disk side: measure the NMS 1200's count cell and where it keeps the H.TIMI
         copy (RAM only), for Joost's RAM placement call.
+      ✅ **Measured 2026-12-11** ([`AE_motorram.out`](../../scratchpad/AE_motorram.out), scratchpad/motorram_probe.py:
+        RAM snapshots every 20 ms plus the drive latch writes; no ROM byte, no PC). D-TRAPSISR is in (a5b211e84), so
+        H.TIMI is `C9` when the disk ROM initialises.
+        - Count: one byte in the disk ROM's own work area, $FF while the drive works, loaded when the operation
+          ends, stepped down once per interrupt; the motor-off latch write comes in the interrupt where it reaches 0.
+          NMS 1200: $F1C1, loaded $96 (150 frames, 3.0 s at 50 Hz). CF-3300: $F1BF, loaded $78 (120: 2.0 s at
+          its 60 Hz, 2.4 s at 50 Hz; it read 2.08 s here, with some steps of 2). The CF-3300 counts a second byte,
+          $F1C0, from $3C the same way (not the motor; not identified).
+        - H.TIMI copy: none found. With H.TIMI `C9` neither machine keeps a 5-byte `C9` run that is new in the claim
+          frame and lasts (only $F329.. on both, which also holds `3E 1A`, so other data). With a marker
+          `C3 9A FD BB CC` put in H.TIMI before disk init, the marker is in no RAM cell after the claim, on either
+          machine; and the NMS 1200 then reboots once at 9.2 s, the CF-3300 crashes (RAM all `FF`). So neither
+          reference chains to an earlier H.TIMI claim in a way RAM shows; the design's save area may be ours alone.
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.
