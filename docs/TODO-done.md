@@ -185,7 +185,7 @@ point into it are checked by `make todo-citation-check`.
       byte-identical** across the 8 shards, **0 fallbacks** before and after,
       `make gates` **37/37**, ROM hashes unchanged.
       📏 **The window is UNCHANGED and that was checked before booting anything**
-      (`scratchpad/rungap/check_timeline.py`, off `_tcl`'s generated timeline):
+      ([`check_timeline.py`](https://github.com/andete/zerobas/blob/11a1722fb256/scratchpad/rungap/check_timeline.py), off `_tcl`'s generated timeline):
       RUN..capture is **12.0 s in both configurations**, and the per-case
       schedule ends at **166.5 → 52.5** emulated s (vg8020/zb) and **196.5 →
       91.5** (cf3300). Six case-runs, **−666 emulated s ≈ 2 s of wall** — filed

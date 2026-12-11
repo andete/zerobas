@@ -328,9 +328,6 @@ scratchpad/contusr_kwdoc.out
 scratchpad/copyall_cmp.py
 scratchpad/copyall_knife.out
 scratchpad/copyall_survey.out
-scratchpad/copymulti_run2.out
-scratchpad/copymulti_run3.out
-scratchpad/copymulti_run4.out
 scratchpad/copynameopen_after_run.out
 scratchpad/copyverb_run2.out
 scratchpad/copywild_knife.out

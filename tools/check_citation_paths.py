@@ -72,6 +72,9 @@ ROOT = Path(__file__).resolve().parent.parent
 # extension (`x.p` before `y@<sha>`).
 CITE = re.compile(r'\bscratchpad/([A-Za-z0-9_][A-Za-z0-9_./-]*\.[A-Za-z0-9]+)'
                   r'(?![A-Za-z0-9]*@[0-9a-f]{7,40})')
+# A commit permalink, `.../blob/<sha>/scratchpad/x.py`, is a pin too: it shows the file at that commit, so it
+# keeps resolving after the file leaves the tree (tools/disk_docs_links.py checks that the commit holds it).
+PERMALINK = re.compile(r'/(?:blob|tree)/[0-9a-f]{7,40}/$')
 
 # The corpus floor. Below this many committed docs the sweep has not run over the
 # project, whatever it prints; that is an instrument fault, not a clean tree.
@@ -138,6 +141,8 @@ def scan(files: list[str]) -> dict[str, set[str]]:
         except FileNotFoundError:          # tracked but deleted in the worktree
             continue
         for m in CITE.finditer(text):
+            if PERMALINK.search(text, max(0, m.start() - 60), m.start()):
+                continue
             for p in expand("scratchpad/" + m.group(1)):
                 cites.setdefault(p, set()).add(f)
     return cites
@@ -169,6 +174,7 @@ VECTORS = [
     ("markdown link",     "[x](../scratchpad/bar.py) says",       "scratchpad/bar.py"),
     ("subdirectory",      "see scratchpad/sncap/rowdiff.py now",  "scratchpad/sncap/rowdiff.py"),
     ("commit pin",        "`scratchpad/gone_audit.py@d26eb3bc2` (removed)", None),
+    ("commit permalink",  "[x](https://github.com/andete/zerobas/blob/5fe49d384cbd/scratchpad/gone.py)", None),
     ("non-.py class",     "the log scratchpad/run_gap.out shows", "scratchpad/run_gap.out"),
     ("hyphen in name",    "`scratchpad/a2-vpeek-impl.patch`",     "scratchpad/a2-vpeek-impl.patch"),
     # ...and the senses that must NOT fire. The first is the whole reason the
@@ -195,7 +201,8 @@ def selftest() -> int:
         return 2
     bad = []
     for label, text, want in VECTORS:
-        got = ["scratchpad/" + m.group(1) for m in CITE.finditer(text)]
+        got = ["scratchpad/" + m.group(1) for m in CITE.finditer(text)
+               if not PERMALINK.search(text, max(0, m.start() - 60), m.start())]
         if want is None:
             if got:
                 bad.append(f"{label}: expected NO citation, got {got}")

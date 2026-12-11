@@ -41,6 +41,7 @@ CODE_OUTSIDE = re.compile(r"(^|/)(Makefile[^/]*|[^/]*\.(py|sh|mk|yml|yaml|cfg|to
 GLOB = set("*?[{%$")
 
 
+RANGE = re.compile(r"^(.*?)(\d+)\.\.(\d+)(\.[A-Za-z0-9]+)$")
 HISTORY = re.compile(r"^(docs/TODO-done\.md|todo/history/)")
 
 
@@ -52,8 +53,8 @@ def pin_history(listfile):
     from disk_docs_links import permalink
     listed = {ln.strip() for ln in open(os.path.join(ROOT, listfile)) if ln.strip()}
     pages = [p for p in git_files() if HISTORY.match(p)]
-    link = re.compile(r"\[([^\]\n]*)\]\(((?:\.\./)*)(scratchpad/[A-Za-z0-9_.\-]+)([#)][^)\s]*\)?)")
-    bare = re.compile(r"(`?)(?<![/\w.\-])(?:\.\./)*(scratchpad/[A-Za-z0-9_.\-]+)(`?)")
+    link = re.compile(r"\[([^\]\n]*)\]\(((?:\.\./)*)(scratchpad/[A-Za-z0-9_.\-/]+)([#)][^)\s]*\)?)")
+    bare = re.compile(r"(`?)(?<![/\w.\-])(?:\.\./)*(scratchpad/[A-Za-z0-9_.\-/]+)(`?)")
     total = 0
     for page in pages:
         with open(os.path.join(ROOT, page), encoding="utf-8") as f:
@@ -167,6 +168,10 @@ def path_refs(text, idx):
     for m in PATHRE.finditer(text):
         nxt = text[m.end():m.end() + 1]
         hits |= idx.resolve(m.group(1), nxt)
+        r = RANGE.match(m.group(1).rstrip(".,:"))
+        if r:                               # `x_run1..4.out` names x_run1.out .. x_run4.out
+            for k in range(int(r.group(2)), int(r.group(3)) + 1):
+                hits |= idx.resolve(f"{r.group(1)}{k}{r.group(4)}", "")
     for m in JOINRE.finditer(text):
         hits |= idx.resolve(m.group(1), "")
     return hits

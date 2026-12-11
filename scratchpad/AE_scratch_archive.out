@@ -1,14 +1,14 @@
 scratch_citations: the citation graph of tracked scratchpad/ files
 
-tracked scratchpad files       6283 files      54396355 bytes (   51.88 MB)
-cited directly                 4525 files      38903365 bytes (   37.10 MB)
+tracked scratchpad files       6283 files      54396063 bytes (   51.88 MB)
+cited directly                 4528 files      39029739 bytes (   37.22 MB)
 cited transitively              263 files       3124473 bytes (    2.98 MB)
-uncited                        1495 files      12368517 bytes (   11.80 MB)
+uncited                        1492 files      12241851 bytes (   11.67 MB)
 
-outside files tracked: 2971
+outside files tracked: 2972
 patterns with no literal start, not counted as citations: scratchpad/**, scratchpad/*.json, scratchpad/*.log, scratchpad/*.md, scratchpad/*.md., scratchpad/*.out, scratchpad/*.out:, scratchpad/*.py, scratchpad/*.sh, scratchpad/*.txt, scratchpad/[, scratchpad/{m}.py, scratchpad/{script}
 
-== uncited (1495) ==
+== uncited (1492) ==
 scratchpad/CS_base.out
 scratchpad/DDB2_ours.out
 scratchpad/DDB_ours.out
@@ -339,9 +339,6 @@ scratchpad/contusr_kwdoc.out
 scratchpad/copyall_cmp.py
 scratchpad/copyall_knife.out
 scratchpad/copyall_survey.out
-scratchpad/copymulti_run2.out
-scratchpad/copymulti_run3.out
-scratchpad/copymulti_run4.out
 scratchpad/copynameopen_after_run.out
 scratchpad/copyverb_run2.out
 scratchpad/copywild_knife.out
@@ -1531,9 +1528,9 @@ scratchpad/AE_d23_refresh.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_disk_perhook.out  <- scratchpad/disk-rom-budget.md
 scratchpad/AE_disk_reach.out  <- scratchpad/disk-rom-budget.md
 scratchpad/AE_disk_sizemap.out  <- scratchpad/disk-rom-budget.md
-scratchpad/AE_dosref_snap_ref.out  <- scratchpad/AE_dosref_snapdiff.out
-scratchpad/AE_dosref_snap_zb.out  <- scratchpad/AE_dosref_snapdiff.out
-scratchpad/AE_dosref_snap_zbpatch.out  <- scratchpad/AE_dosref_snapdiff.out
+scratchpad/AE_dosref_snap_ref.out  <- scratchpad/dosref_probe.py
+scratchpad/AE_dosref_snap_zb.out  <- scratchpad/dosref_probe.py
+scratchpad/AE_dosref_snap_zbpatch.out  <- scratchpad/dosref_probe.py
 scratchpad/AE_errtexts_zb2.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_fb_vg1.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_fb_vg1dos.out  <- scratchpad/copyslow_fatimage_plan.md
@@ -1591,9 +1588,9 @@ scratchpad/AE_speclive_pool.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_speclive_rdblkpart.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_speclive_setdate.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_unit_par.out  <- scratchpad/copyslow_fatimage_plan.md
-scratchpad/AE_wasize_counts.out  <- scratchpad/AE_wasize.md
-scratchpad/AE_wasize_gate.out  <- scratchpad/AE_wasize.md
-scratchpad/AE_wasize_sites.out  <- scratchpad/AE_wasize.md
+scratchpad/AE_wasize_counts.out  <- scratchpad/copyslow_fatimage_plan.md
+scratchpad/AE_wasize_gate.out  <- scratchpad/copyslow_fatimage_plan.md
+scratchpad/AE_wasize_sites.out  <- scratchpad/copyslow_fatimage_plan.md
 scratchpad/AE_xpcmwavsq_tr.out  <- scratchpad/xpcmwav_decode.py
 scratchpad/AE_xtrdsk2a_tr.out  <- scratchpad/AE_xtrdsk_decoded.out
 scratchpad/AE_xtrdsk2b_tr.out  <- scratchpad/AE_xtrdsk_decoded.out
@@ -1604,16 +1601,16 @@ scratchpad/AE_xtrdsk4a_tr.out  <- scratchpad/AE_xtrdsk_decoded.out
 scratchpad/AE_xtrdsk4b_tr.out  <- scratchpad/AE_xtrdsk_decoded.out
 scratchpad/AE_xtrdskrst_tr.out  <- scratchpad/AE_xtrdsk_decoded.out
 scratchpad/BL_lpt2.out  <- scratchpad/brklatch_wip.patch
-scratchpad/BL_lptup.out  <- scratchpad/brklatch_wip.patch
+scratchpad/BL_lptup.out  <- scratchpad/outdlp_fail_probe.py
 scratchpad/ISO-AGENT-BRIEF.md  <- scratchpad/LOOP-RESTART.md
-scratchpad/XDENT2_run3.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDENT3_run3.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDENT4_run3.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDENT5_run3.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDENT6_run3.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDSK2_nms8250.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDSK4_nms8250.out  <- scratchpad/AE_speclive_nms8250.out
-scratchpad/XDSK5_nms8250.out  <- scratchpad/AE_speclive_nms8250.out
+scratchpad/XDENT2_run3.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDENT3_run3.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDENT4_run3.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDENT5_run3.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDENT6_run3.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDSK2_nms8250.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDSK4_nms8250.out  <- scratchpad/AE_cbios_review_d23.out
+scratchpad/XDSK5_nms8250.out  <- scratchpad/AE_cbios_review_d23.out
 scratchpad/XINITIO3_run1.out  <- scratchpad/m1on2-triage-disk.md
 scratchpad/XL2_ours.out  <- scratchpad/XL_table.out
 scratchpad/XL_ours.out  <- scratchpad/XL_table.out
@@ -1656,7 +1653,7 @@ scratchpad/clipnoop_phasea.py  <- scratchpad/y192_knife.py
 scratchpad/copy_survey.out  <- scratchpad/copywild_probe.py
 scratchpad/copywild_probe.py  <- scratchpad/t6enum_probe.py
 scratchpad/coshalfpi_measure.bas  <- scratchpad/coshalfpi_measure.out
-scratchpad/de_knife_cut.out  <- scratchpad/deffn_de_knife.py
+scratchpad/de_knife_cut.out  <- scratchpad/suite_census.out
 scratchpad/deffn_gcroot_probe.py  <- scratchpad/deffn_gcmove_probe.py
 scratchpad/deffnvar_knife.out  <- scratchpad/suite_census.out
 scratchpad/dimedge_scan.out  <- scratchpad/dimedge_scan.py
@@ -1671,7 +1668,7 @@ scratchpad/diskhost_fre.py  <- scratchpad/AE_diskhost_fre.out
 scratchpad/dosram_probe.py  <- scratchpad/readonlyinputs_inventory.md
 scratchpad/drawclash_count.bas  <- scratchpad/drawclash_count.out
 scratchpad/drawclash_vram.bas  <- scratchpad/drawclash_vram.out
-scratchpad/dskibytes_probe.py  <- scratchpad/readonlyinputs_inventory.md
+scratchpad/dskibytes_probe.py  <- scratchpad/facepin_knife.out
 scratchpad/dupopen_after_fcb.out  <- scratchpad/dupopen_probe.py
 scratchpad/dupopen_probe.py  <- scratchpad/facepin_knife.out
 scratchpad/evict_scout.out  <- scratchpad/subrom_demand_report.md
@@ -1732,22 +1729,22 @@ scratchpad/rndfcb_ours3.out  <- scratchpad/rndex_edit.py
 scratchpad/rndfcb_ours4.out  <- scratchpad/rndex_edit.py
 scratchpad/s11_replacements.md  <- scratchpad/s11_plan.md
 scratchpad/s12_replacements.md  <- scratchpad/s12_plan.md
-scratchpad/s9_plan.md  <- scratchpad/shblk_plan.md
+scratchpad/s9_plan.md  <- scratchpad/s11_plan.md
 scratchpad/savefull_probe.py  <- scratchpad/readonlyinputs_inventory.md
 scratchpad/sdsboot_bootcode_C-BIOS_MSX1_EU_REPACK_DISK.out  <- scratchpad/bdosregs_probe.py
 scratchpad/sdsboot_bootcode_National_CF-3300.out  <- scratchpad/bdosregs_probe.py
 scratchpad/sdsboot_bootcode_zb2.out  <- scratchpad/bdosregs_probe.py
 scratchpad/setrnd_dos.asm  <- scratchpad/setrnd_dos_probe.py
 scratchpad/sliceoom_probe.py  <- scratchpad/catalias_design.md
-scratchpad/spokeline_char.json  <- scratchpad/spokeline_char.py
-scratchpad/spokeline_char2.json  <- scratchpad/drawclamp_char.py
+scratchpad/spokeline_char.json  <- scratchpad/spokeline_char2.py
+scratchpad/spokeline_char2.json  <- scratchpad/spokeline_char2.py
 scratchpad/spokeline_char3.json  <- scratchpad/spokeline_char3.py
 scratchpad/sprite5_after.out  <- scratchpad/sprite5_knives.py
 scratchpad/sprite5_before.out  <- scratchpad/sprite5_knives.py
 scratchpad/sqr_speed.bas  <- scratchpad/sqr_speed.out
 scratchpad/sstovf_bisect.py  <- scratchpad/fnnest2_probe.py
 scratchpad/sstovf_probe.py  <- scratchpad/sstovf_bisect.py
-scratchpad/stackhw_probe.py  <- scratchpad/stackhwref_probe.py
+scratchpad/stackhw_probe.py  <- scratchpad/stackcorrupt_probe.py
 scratchpad/stopkey_onstop.out  <- scratchpad/brklatch_wip.patch
 scratchpad/stoppause_run.out  <- scratchpad/stoppause_probe.py
 scratchpad/stoppause_run2.out  <- scratchpad/stoppause_probe.py
@@ -1768,9 +1765,9 @@ scratchpad/wsmap.out  <- scratchpad/wszero_classify.md
 scratchpad/wszero_classify.md  <- scratchpad/s11_plan.md
 scratchpad/wszero_inventory_table.md  <- scratchpad/wszero_inventory.md
 scratchpad/xbblk4_v2.asm  <- scratchpad/AE_wzhl_v2.out
-scratchpad/zbnms_trace.py  <- scratchpad/AE_zbnms_nulo.out
+scratchpad/zbnms_trace.py  <- scratchpad/AE_nmscalbas_ref.out
 
-== cited directly (4525), with the first citing file ==
+== cited directly (4528), with the first citing file ==
 scratchpad/AE_1a_recheck.out  <- todo/open/D-ATLASIRQ.md
 scratchpad/AE_1b_cf2000_c000w_Philips_NMS_1200.out  <- docs/concepts/disk-rom-host.md
 scratchpad/AE_1b_cf2000_cellw_Philips_NMS_1200.out  <- disk/fat.asm
@@ -3976,6 +3973,9 @@ scratchpad/copyall_cmp.out  <- docs/keywords/COPY.md
 scratchpad/copyall_zb.out  <- docs/keywords/COPY.md
 scratchpad/copymulti_probe.py  <- docs/keywords/COPY.md
 scratchpad/copymulti_run1.out  <- docs/keywords/COPY.md
+scratchpad/copymulti_run2.out  <- probes/disk/diskbasic_probe_copy.py
+scratchpad/copymulti_run3.out  <- probes/disk/diskbasic_probe_copy.py
+scratchpad/copymulti_run4.out  <- probes/disk/diskbasic_probe_copy.py
 scratchpad/copynameopen_run.out  <- basic/PROVENANCE.md
 scratchpad/copyslow_24b_cells.md  <- todo/done/D-COPYSLOW.md
 scratchpad/copyslow_buffers_plan.md  <- basic/sysvars.inc
@@ -5052,7 +5052,7 @@ scratchpad/kwget_full.out  <- todo/open/X-STANDING-TIER-JOOST-2026-08-31.md
 scratchpad/kwidx2_knife.out  <- todo/open/D-ASCTAPESPD.md
 scratchpad/kwidx_knife.out  <- todo/open/D-ASCTAPESPD.md
 scratchpad/kwinp_full.out  <- todo/open/X-STANDING-TIER-JOOST-2026-08-31.md
-scratchpad/kwknife-connected.json  <- tools/tier_table.py
+scratchpad/kwknife-connected.json  <- todo/open/D-KNIFEPINSCOPE.md
 scratchpad/kwknife.py  <- docs/archive/disk/spec-diskbasic-relocation-seam.md
 scratchpad/kwlog_full.out  <- todo/open/X-STANDING-TIER-JOOST-2026-08-31.md
 scratchpad/kwlog_only.out  <- todo/open/X-STANDING-TIER-JOOST-2026-08-31.md
@@ -6297,7 +6297,7 @@ scratchpad/xwv_decode.py  <- docs/msx2/sub/VDPSTA.md
 scratchpad/y192_knife.py  <- tools/check_knife_rom_guard.py
 scratchpad/y192_proof.py  <- probes/basic/basic_probe_graphics.py
 
-== uncited, but named by the history (1460): pin those citations first ==
+== uncited, but named by the history (1459): pin those citations first ==
 scratchpad/CS_base.out  <- docs/TODO-done.md
 scratchpad/DDB2_ours.out  <- docs/TODO-done.md
 scratchpad/DDB_ours.out  <- docs/TODO-done.md
@@ -6623,7 +6623,6 @@ scratchpad/contusr_kwdoc.out  <- docs/TODO-done.md
 scratchpad/copyall_cmp.py  <- docs/TODO-done.md
 scratchpad/copyall_knife.out  <- docs/TODO-done.md
 scratchpad/copyall_survey.out  <- docs/TODO-done.md
-scratchpad/copymulti_run4.out  <- docs/TODO-done.md
 scratchpad/copynameopen_after_run.out  <- docs/TODO-done.md
 scratchpad/copyverb_run2.out  <- docs/TODO-done.md
 scratchpad/copywild_knife.out  <- docs/TODO-done.md
