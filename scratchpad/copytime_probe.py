@@ -43,6 +43,10 @@ for m in machines:
         "dict incr ::fdcsec \"p2/$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
         "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
         "lappend ::slt \"[format %.3f [machine_info time]] BF c=$c [::slotrow]\"}}\n"
+        # D-COPYMOTOR: a Philips-style interface (the NMS 1200) has its command register at $xFF8; watched in pages 0-2
+        + "".join(f"debug set_watchpoint write_mem 0x{b:X}FF8 {{$::counting}} {{"
+                  f"set c [expr {{$::wp_last_value >> 4}}]; dict incr ::fdc \"P{b:X}/$c\"; "
+                  f"lappend ::slt \"[format %.3f [machine_info time]] P{b:X} c=$c [::slotrow]\"}}\n" for b in (0x3, 0x7, 0xB)) +
         # D-COPYMOTOR: the drive latch ($7FBC, the motor bit) in the same sequence, as M<value>
         "debug set_watchpoint write_mem 0x7FBC {$::counting} {"
         "lappend ::seq \"[format %.3f [machine_info time]]:M[format %02X $::wp_last_value]:0:0\"}", 1)
@@ -70,7 +74,8 @@ for m in machines:
     names = {0: "restore", 1: "seek", 2: "step", 3: "step", 4: "stepin", 5: "stepin", 6: "stepout", 7: "stepout",
              8: "read", 9: "readM", 10: "write", 11: "writeM", 12: "readaddr", 13: "irq", 14: "readtrk", 15: "writetrk"}
     kv = fdcline.split()[1:]
-    took += "  FDC " + " ".join(f"{names.get(int(kv[i]), kv[i])}={kv[i + 1]}" for i in range(0, len(kv) - 1, 2))
+    took += "  FDC " + " ".join(f"{names.get(int(kv[i]), kv[i]) if kv[i].isdigit() else kv[i]}={kv[i + 1]}"
+                               for i in range(0, len(kv) - 1, 2))
     big = [e for e in D.disk_listing(bytearray(open(dsk, "rb").read())) if e.startswith(("BIG.", src))]
     print(f"{m:36s} COPY {src}: {took}   " + " | ".join(big))
     sec = next((ln for ln in open(out).read().splitlines() if ln.startswith("FDCSEC ")), "FDCSEC")

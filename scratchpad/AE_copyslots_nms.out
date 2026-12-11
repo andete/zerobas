@@ -1,0 +1,327 @@
+# D-COPYMOTOR: the VG-8020 + NMS 1200, the slot in each page and PC / HL at every write to the WD2793 command register
+# ($3FF8 / $7FF8 / $BFF8, the Philips decode); register values and slot state only. Typed at fixed times (Return 60 s,
+# Return 64 s, COPY MSXBUNSE.ROM BIG.ROM at 68 s), test.dsk; TICK rows sample the state every 10 s. Script: the tcl below.
+# (1) openmsx -machine Philips_VG_8020 -ext Philips_NMS_1200 (openMSX's own extension, mem 0x4000-0x7FFF):
+#     after the boot's last command (a seek, 8.2 s) it loops at PC $F10B-$F10F with slot 1 in page 2, RAM in 0 / 1 / 3
+#     and HL = $0100, for ever; no A>, no COPY.
+# (2) the same extension with mem 0x4000-0xBFFF (pages 1-2; the ROM still visible in page 1 only), a diagnostic copy:
+#     MSX-DOS boots, the COPY ends 9.5 s after it is typed (77.48 s), BIG.ROM byte-identical. Every data-sector command for
+#     the TPA buffer (HL in page 0 or 1: 63 reads, 63 writes, 7 steps) goes to $BFF8 with page 1 = RAM, page 2 = slot 1,
+#     PC in page-3 RAM ($F015 read, $F013 write, $F0B7 / $F0BA step); consecutive data reads and writes 20-21 ms apart.
+== (1) stock extension
+T0 68.00000167619069
+0.005 B c=15 p0=0-X p1=0-X p2=3-X p3=3-X PC=0307 HL=BFF8
+0.005 B c=0 p0=0-X p1=0-X p2=3-X p3=3-X PC=030A HL=BFF8
+0.881 B c=15 p0=0-X p1=0-X p2=3-X p3=3-X PC=7D62 HL=BFF8
+0.881 B c=0 p0=0-X p1=0-X p2=3-X p3=3-X PC=7D65 HL=BFF8
+4.952 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=4004
+5.004 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.010 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.016 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.022 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.028 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.034 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=F1C1
+5.586 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.592 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.598 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.604 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.610 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.616 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+5.646 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+5.668 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.674 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.680 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.686 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.692 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.698 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+7.418 7 c=8 p0=0-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+7.626 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+7.629 7 c=8 p0=0-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+7.827 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+7.842 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E597
+8.046 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E797
+8.067 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E997
+8.089 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=E997
+8.091 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+8.174 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+8.181 7 c=1 p0=3-X p1=1-X p2=3-X p3=3-X PC=7842 HL=0008
+10 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10F HL=0100
+20 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10E HL=0100
+30 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10E HL=0100
+40 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10B HL=0100
+50 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10B HL=0100
+60 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10F HL=0100
+70 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10E HL=0100
+80 TICK p0=3-X p1=3-X p2=1-X p3=3-X PC=F10E HL=0100
+== (2) pages 1-2
+T0 68.00000055873022
+0.005 B c=15 p0=0-X p1=0-X p2=3-X p3=3-X PC=0307 HL=BFF8
+0.005 B c=0 p0=0-X p1=0-X p2=3-X p3=3-X PC=030A HL=BFF8
+0.881 B c=15 p0=0-X p1=0-X p2=3-X p3=3-X PC=7D62 HL=BFF8
+0.881 B c=0 p0=0-X p1=0-X p2=3-X p3=3-X PC=7D65 HL=BFF8
+4.952 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=4004
+5.004 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.010 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.016 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.022 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.028 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=F1C1
+5.034 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=F1C1
+5.586 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.592 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.598 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.604 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.610 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.616 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+5.646 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+5.668 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.674 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.680 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.686 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.692 7 c=5 p0=0-X p1=1-X p2=3-X p3=3-X PC=7807 HL=0001
+5.698 7 c=0 p0=0-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0001
+7.418 7 c=8 p0=0-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+7.626 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+7.629 7 c=8 p0=0-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+7.827 7 c=13 p0=0-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+7.842 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E597
+8.046 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E797
+8.067 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E997
+8.089 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=E997
+8.091 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+8.174 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+8.181 7 c=1 p0=3-X p1=1-X p2=3-X p3=3-X PC=7842 HL=0008
+8.229 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0100
+8.309 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0300
+8.330 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0500
+8.351 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0700
+8.374 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=0700
+8.375 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=ED97
+8.595 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=ED97
+8.655 7 c=1 p0=3-X p1=1-X p2=3-X p3=3-X PC=7842 HL=0007
+8.683 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0100
+8.793 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0300
+8.825 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0500
+8.846 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0700
+8.867 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0900
+8.888 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0B00
+8.909 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0D00
+8.930 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0F00
+8.951 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1100
+8.972 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1300
+8.993 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0B7 HL=1500
+8.999 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1500
+9.025 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1700
+9.047 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=1700
+9.051 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=ED97
+9.269 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=ED97
+9.418 7 c=0 p0=3-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0000
+9.467 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+9.594 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+9.597 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+9.628 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+9.630 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+9.847 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+9.849 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+10 TICK p0=3-X p1=1-X p2=3-X p3=3-X PC=766C HL=EB97
+10.069 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+20 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0D85 HL=FBF0
+30 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0D6A HL=1108
+40 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0BA4 HL=1108
+50 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0D62 HL=F3DE
+60 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0D86 HL=FBF0
+70 TICK p0=3-X p1=1-X p2=3-X p3=3-X PC=77CC HL=01A2
+70.846 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EF97
+70.971 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EF97
+70.973 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E597
+71.170 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E797
+71.191 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=E997
+71.214 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=E997
+71.216 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+71.297 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+71.300 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+71.518 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+71.525 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+71.698 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+71.701 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+71.918 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+71.929 7 c=1 p0=3-X p1=1-X p2=3-X p3=3-X PC=7842 HL=000F
+72.019 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=012D
+72.117 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=032D
+72.149 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=052D
+72.170 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=072D
+72.191 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=092D
+72.212 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0B2D
+72.233 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0D2D
+72.254 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=0F2D
+72.275 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=112D
+72.296 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=132D
+72.317 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0B7 HL=152D
+72.323 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=152D
+72.349 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=172D
+72.370 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=192D
+72.391 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1B2D
+72.412 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1D2D
+72.433 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=1F2D
+72.454 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=212D
+72.475 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=232D
+72.496 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=252D
+72.517 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=272D
+72.549 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=292D
+72.570 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=2B2D
+72.591 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=2D2D
+72.612 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=2F2D
+72.633 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=312D
+72.654 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=332D
+72.675 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=352D
+72.696 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=372D
+72.717 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0B7 HL=392D
+72.723 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=392D
+72.749 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=3B2D
+72.770 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=3D2D
+72.791 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=3F2D
+72.802 3 c=0 p0=3-X p1=3-X p2=1-X p3=3-X PC=F03D HL=3FF8
+72.812 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=412D
+72.833 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=432D
+72.854 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=452D
+72.875 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=472D
+72.896 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=492D
+72.917 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=4B2D
+72.949 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=4D2D
+72.970 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=4F2D
+72.991 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=512D
+73.012 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=532D
+73.033 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=552D
+73.054 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=572D
+73.075 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=592D
+73.096 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=5B2D
+73.117 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0B7 HL=5D2D
+73.123 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=5D2D
+73.149 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=5F2D
+73.170 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=612D
+73.191 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=632D
+73.212 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=652D
+73.233 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=672D
+73.254 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=692D
+73.275 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=6B2D
+73.296 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=6D2D
+73.317 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=6F2D
+73.349 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=712D
+73.370 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=732D
+73.391 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=752D
+73.412 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=772D
+73.433 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=792D
+73.454 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=7B2D
+73.475 B c=8 p0=3-X p1=3-X p2=1-X p3=3-X PC=F015 HL=7D2D
+73.497 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EF97
+73.519 7 c=0 p0=3-X p1=3-X p2=3-X p3=3-X PC=DF84 HL=F062
+73.522 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=7F2D
+73.530 7 c=0 p0=3-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0000
+73.638 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+73.697 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+73.700 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+73.919 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+73.923 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+73.949 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+73.952 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+74.172 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+74.174 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+74.391 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+74.393 7 c=8 p0=3-X p1=1-X p2=3-X p3=3-X PC=7666 HL=EB97
+74.549 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+74.551 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=EB97
+74.751 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+74.818 7 c=1 p0=3-X p1=1-X p2=3-X p3=3-X PC=7842 HL=0025
+75.040 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=012D
+75.096 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=032D
+75.117 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0BA HL=052D
+75.123 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=052D
+75.149 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=072D
+75.170 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=092D
+75.191 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=0B2D
+75.212 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=0D2D
+75.233 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=0F2D
+75.254 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=112D
+75.275 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=132D
+75.296 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=152D
+75.317 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=172D
+75.349 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=192D
+75.370 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=1B2D
+75.391 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=1D2D
+75.412 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=1F2D
+75.433 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=212D
+75.454 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=232D
+75.475 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=252D
+75.496 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=272D
+75.517 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0BA HL=292D
+75.523 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=292D
+75.548 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=2B2D
+75.570 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=2D2D
+75.591 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=2F2D
+75.612 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=312D
+75.633 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=332D
+75.654 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=352D
+75.675 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=372D
+75.696 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=392D
+75.717 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=3B2D
+75.748 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=3D2D
+75.770 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=3F2D
+75.791 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=412D
+75.812 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=432D
+75.833 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=452D
+75.854 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=472D
+75.875 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=492D
+75.896 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=4B2D
+75.917 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0BA HL=4D2D
+75.923 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=4D2D
+75.948 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=4F2D
+75.970 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=512D
+75.991 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=532D
+76.012 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=552D
+76.033 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=572D
+76.054 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=592D
+76.075 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=5B2D
+76.096 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=5D2D
+76.117 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=5F2D
+76.148 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=612D
+76.169 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=632D
+76.191 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=652D
+76.212 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=672D
+76.233 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=692D
+76.254 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=6B2D
+76.275 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=6D2D
+76.296 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=6F2D
+76.317 B c=5 p0=3-X p1=3-X p2=1-X p3=3-X PC=F0BA HL=712D
+76.323 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=712D
+76.348 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=732D
+76.369 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=752D
+76.391 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=772D
+76.412 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=792D
+76.433 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=7B2D
+76.454 B c=10 p0=3-X p1=3-X p2=1-X p3=3-X PC=F013 HL=7D2D
+76.481 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=EF97
+76.697 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=7F2D
+76.702 7 c=0 p0=3-X p1=1-X p2=3-X p3=3-X PC=7870 HL=0000
+76.948 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=EB97
+77.150 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=EB97
+77.153 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E597
+77.369 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E797
+77.390 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E997
+77.412 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=E997
+77.414 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E597
+77.432 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E797
+77.454 7 c=10 p0=3-X p1=1-X p2=3-X p3=3-X PC=753D HL=E997
+77.477 7 c=13 p0=3-X p1=1-X p2=3-X p3=3-X PC=789C HL=E997
+80 TICK p0=0-X p1=1-X p2=3-X p3=3-X PC=0D73 HL=030D
+== the tcl
+set throttle off
+set ::counting 1
+set ::slt {}
+proc ::slotrow {} {set r {}; foreach p {0 1 2 3} {lappend r "p$p=[join [get_selected_slot $p] -]"}; lappend r "PC=[format %04X [reg PC]]" "HL=[format %04X [reg HL]]"; join $r { }}
+foreach b {0x3FF8 0x7FF8 0xBFF8} {
+  debug set_watchpoint write_mem $b {$::counting} "lappend ::slt \"\[format %.3f \[machine_info time\]\] [format %X [expr {$b >> 12}]] c=\[expr {\$::wp_last_value >> 4}\] \[::slotrow\]\""
+}
+after time 60 {type "\r"}
+after time 64 {type "\r"}
+after time 68 {set ::t0 [machine_info time]; type "COPY MSXBUNSE.ROM BIG.ROM\r"}
+after time 200 {set f [open $::env(SLTOUT) w]; puts $f "T0 $::t0"; foreach x $::slt {puts $f $x}; close $f; exit}
+foreach t {10 20 30 40 50 60 70 80} { after time $t "lappend ::slt \"$t TICK \[::slotrow\]\"" }
