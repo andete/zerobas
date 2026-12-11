@@ -162,11 +162,9 @@ VG-8020. Some of the cells zerobas's disk ROM claims:
 Every row is among the 35 cells the CF-3300's disk ROM claims, all pointing
 into its page 1; the verb rows were also checked by writing a `RET` into the
 cell there and watching the keyword answer `Illegal function call`. The main
-ROM claims one hook itself: `H.TIMI` (`&HFD9F`, the frame interrupt), which
-drives `PLAY` and the `ON … GOSUB` traps. (Until 2026-11-22 it also used
-`&HFFCF`, a hook zerobas had added to C-BIOS for the `KEY` trap; the keyboard
-scan now does that job itself, as on the reference --
-[interrupts-and-traps.md](interrupts-and-traps.md).)
+ROM claims no hook: `PLAY` and the `ON … GOSUB` traps are the BIOS interrupt's
+own work, as on the reference, so `H.TIMI` (`&HFD9F`) is left to extensions
+([interrupts-and-traps.md](interrupts-and-traps.md)).
 
 ### The sub-ROM and its tenants
 
@@ -320,9 +318,7 @@ C-BIOS built from a pinned tag.
 A tenant call is `subrom_call` in
 [basic/subromcall.asm](../../basic/subromcall.asm): the index becomes an
 address in the sub-ROM's table, called with `CALSLT` under `DI`; arguments and
-results travel in RAM cells. The same file holds `htimi_guard`, which skips
-the `PLAY` and trap work for any frame in which page 1 is not the main ROM,
-and the RAM interrupt trampoline. The main-ROM routines a tenant may call are
+results travel in RAM cells. The same file holds the RAM interrupt trampoline. The main-ROM routines a tenant may call are
 a generated list, `sub/basic-resident-abi.inc`, and the closure gates refuse a
 tenant that would reach a switched-out page.
 

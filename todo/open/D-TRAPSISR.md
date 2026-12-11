@@ -50,5 +50,21 @@
         with put_key_fnk; (3) zerobas: event_poll, htimi_guard's trap part and play_install go, INTERVAL moves to
         INTVAL / INTCNT, H.TIMI is never written; the trap gates (basic_probe_*_trap.py) still agree with the
         VG-8020.
+      ✅ **BUILT (2026-12-11).** cbios-repack/traps-bios.patch (patch 7, +63 B before the font pad; island 1 now
+        starts at $1A11): keyint raises SPRITE (STATFL bit 5), INTERVAL (INTCNT / INTVAL) and STRIG (TRGFLG press
+        edges, where TRGFLG is computed) through `trap_event`, which put_key_fnk now shares. zerobas: event_poll,
+        htimi_guard, play_install, sprtrap-body.inc, STOPHOLD, TRAPENA and the bit-6 shadow are gone; set_state
+        writes the reference's bits (STOP adds bit 1, so STOP after ON is 03 and still latches; a kept event at ON
+        wakes the dispatcher a statement on, for every family); ON INTERVAL writes INTVAL / INTCNT.
+        - One more reference measurement on the way: STOP ON then STOP STOP, then CTRL+STOP: no break, the entry
+          03 -> 07, and the next STOP ON runs the handler once (rp_break's bit-0 test, unchanged, now gives that).
+        - zerobas against the same probe ([`AE_trapref4.out`](../../scratchpad/AE_trapref4.out)): H.TIMI and H.KEYI
+          `C9` after boot; the events the same, in the interrupt.
+        - The nine trap gates all agree with the VG-8020 (interval 149, sprite 123, error 126, key 54, strig 51,
+          stop ALL PASS, trapstmt 6/6, trapdepth and trapsvc PASS); tests/test_traps.py ALL PASS.
+        - The STOP gate's `E_rearm_under_held_key_refires` now reads 90 fires against the reference's 122 (it was
+          1 to 3, a filed divergence): the held-key repeat is the keyboard's auto-repeat, as on the reference.
+        - Not measured: a STOP inside the handler, then RETURN. The bits make it 03, so RETURN re-enables it.
+        - C-BIOS: the patch is written as the C-BIOS change; lifting it is Joost's.
       🏁 DONE WHEN: zerobas writes no hook cell, H.TIMI reads `C9 C9 C9 C9 C9` after boot on the diskless machine,
         and every trap gate agrees with the VG-8020.

@@ -299,21 +299,7 @@ ex_strig_stmt:
                 add     a,ZTI_STRIG0
                 call    tt_entry_paren      ; HL = the entry, DE = the cursor, A = the state
                 push    de                  ; the exec-continue cursor
-                ld      b,a
-                cp      ZTS_ON
-                jr      nz,tt_noseed        ; not enabling
-                ld      a,(hl)
-                and     ZTS_STATE_MASK
-                cp      ZTS_ON              ; ZF=1 iff already ON -> not a transition
-                jr      tt_flag
-tt_noseed:      xor     a                   ; ZF = 1 -> do not seed
-tt_flag:        push    af                  ; carry the decision across set_state
-                ld      a,b                 ; A = the new state
-                call    set_state           ; maintains the TRAPENA "# ON" count
-                pop     af
-                jr      z,tt_px
-                set     6,(hl)              ; seed the edge shadow (ZTS_SHADOW)
-tt_px:          jp      pop_exec
+                jp      trap_state_done     ; set_state, then the rest of the line
 vlf_found_int:
                 ld      e,(hl)
                 inc     hl
@@ -519,8 +505,8 @@ ex_on_interval:
                 ld      a,d
                 or      e
                 jp      z,gb_illegal        ; ON INTERVAL=0 -> Illegal function call
-                ld      (ZINTVAL),de        ; the period...
-                ld      (ZINTCNT),de        ; ...and RELOAD the live counter
+                ld      (INTVAL),de         ; the period, and the interrupt's count
+                ld      (INTCNT),de         ; starts over from it
                 ld      de,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ+1
                 jp      tt_eos_gosub        ; GOSUB [<line>], as ON STOP's (low region)
     ENDIF

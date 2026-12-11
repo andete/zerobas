@@ -155,9 +155,7 @@ rl_entry:
                 ; The line reader is the readline tenant (sub/readline.asm, page 1;
                 ; docs/spec-basic-screditor.md) -- cursor keys reach CHPUT, Enter
                 ; reads the logical line under the cursor out of VRAM.
-                ; The wait stays here, in main, inside CHGET with interrupts live:
-                ; a page-1 tenant blocking in CHGET would starve PLAY and the traps
-                ; (htimi_guard skips their seam while page 1 is not main-ROM), so
+                ; The wait stays here, in main, inside CHGET with interrupts live;
                 ; the tenant is handed one key per call in RL_KEY and never waits.
                 ; HL rides in through RL_HL; CF (set = Ctrl-STOP / Ctrl-C) rides
                 ; back through RL_STAT, since a carry cannot cross subrom_call.

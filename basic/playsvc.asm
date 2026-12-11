@@ -1,9 +1,8 @@
 ; Copyright (c) 2026 Joost Yervante Damad
 ; SPDX-License-Identifier: BSD-2-Clause
 
-; playsvc.asm -- the background music player's model, and its two remaining routines
-; here: play_install (points H.TIMI at htimi_guard) and psv_flush (resets the PLAY
-; state after BEEP, a break or an abort). The per-frame player is the repacked
+; playsvc.asm -- the background music player's model, and its one remaining routine
+; here: psv_flush (resets the PLAY state after BEEP, a break or an abort). The per-frame player is the repacked
 ; C-BIOS's own, draining the queues from its timer interrupt. The text below is the
 ; model of the former player, play_service, kept as the record of the black-box
 ; measurements.
@@ -41,17 +40,6 @@
 ;
 ; CLEAN-ROOM: own code; the model is the black-box trace above (PSG port writes and
 ; work-area RAM, never a ROM byte). The work-area addresses are the published layout.
-
-; play_install: point H.TIMI at htimi_guard (BASIC's traps poll). Called once at boot
-; from init_ext_roms (basic/initext.asm), after the extension-ROM scan. Clobbers A, HL.
-; Evidence: scratchpad/playtrace_run1.out, scratchpad/playtrace_run2.out.
-play_install:
-                ld      a,$C3               ; JP opcode
-                ld      (H_TIMI),a
-                ld      hl,htimi_guard      ; page-1-safety gate (subromcall.asm): a
-                ld      (H_TIMI+1),hl       ; VBLANK can land while page 1 is a sub-ROM
-                ret                         ; tenant (FATPRIM's DSKIO EIs). See docs/
-                                            ; spec-traps-t1-htimi-page1-safety.md.
 
 ; play_service: one frame of the music (the model above). IN: MUSICF not 0 (isr_music
 ; tests it), main page 1 mapped, DI. Clobbers every register.

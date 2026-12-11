@@ -38,10 +38,8 @@
 
 ; --- readline_tenant: the SUBROM_IDX_READLINE entry -------------------------
 ; One key per call. Main's read_line records where input began, waits inside
-; CHGET in main (interrupts live, so the ISR keeps serving PLAY and the traps)
-; and hands the key here in RL_KEY; nothing in this tenant waits or needs EI. A
-; CHGET wait here under EI would starve PLAY and the traps (htimi_guard skips
-; their seam while a page-1 tenant is mapped). RL_STAT out: 0 = more keys,
+; CHGET in main (interrupts live) and hands the key here in RL_KEY; nothing in
+; this tenant waits or needs EI. RL_STAT out: 0 = more keys,
 ; 1 = Enter (the line is in the buffer), $FF = Ctrl-C.
 readline_tenant:
                 ld      a,(RL_KEY)          ; the key main's CHGET returned: no wait here

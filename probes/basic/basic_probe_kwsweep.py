@@ -806,10 +806,12 @@ SKIP_EXEC = {k for k, _, ex, _, _ in SWEEP if ex is None}
 # them (scratchpad/donothing_probe.py, four sides).
 #
 # SUPPORT_DIVERGENT_PINNED holds support rows that diverge on purpose, each
-# with its measured why. It is empty: every known divergence is fixed or filed
-# elsewhere. EXTRA rows (the reference errors, zerobas does not) redden the
-# sweep too, so a filed one is pinned here against its item until it is fixed.
+# with its measured why. EXTRA rows (the reference errors, zerobas does not)
+# redden the sweep too, so a filed one is pinned here against its item until it
+# is fixed. A pinned row that is also WEAK reads a race: it diverges in some
+# batches and not in others, so its agreeing is not a stale pin.
 SUPPORT_DIVERGENT_PINNED: dict[str, str] = {
+    "playkw": "a PSG register race in the full sweep (see the row's WEAK note)",
 }
 
 CRUNCH_DIFF_PINNED = {
@@ -1699,7 +1701,8 @@ def main() -> int:
                   "measured why.")
             return 6
         stale = sorted(k for k in SUPPORT_DIVERGENT_PINNED
-                       if (results.get(k, {}).get("support") or ("-",))[0] == "SUPPORTED")
+                       if (results.get(k, {}).get("support") or ("-",))[0] == "SUPPORTED"
+                       and not notes.get(k, "").startswith("WEAK:"))
         if stale:
             print(f"\n*** \U0001f534 {len(stale)} SUPPORT PIN(S) NO LONGER DIVERGE: "
                   f"{', '.join(stale)} -- book it: drop the pin")

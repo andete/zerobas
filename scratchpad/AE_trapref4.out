@@ -1,0 +1,176 @@
+# trapref_probe.py stop_stopped --watch 20  (work-area RAM only; writes = time addr value)
+stop_stopped Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=7af5 INTFLG=00 KEYBUF=2648443030312c50 D0=ff010101 TRPTBL[10:01/807D]
+          writes: F3F8x1, FBD8x2, FC6Ax5, FC9Bx7757, FCA2x541, FCA3x541
+             44.1165 FCA2 96
+             44.1165 FCA3 F7
+             44.1365 FCA2 95
+             44.1365 FCA3 F7
+             49.5204 FC9B 03
+             49.5205 F3F8 12
+             49.5219 FC6A 07
+             53.6895 FC6A 05
+             53.6895 FBD8 01
+             53.6932 FC6A 01
+             53.6932 FBD8 00
+             53.6932 FC6A 03
+             53.6959 FC6A 01
+# trapref_probe.py stop_stopped boot interval ivl_stop_on ivl_off_on strig strig_preheld strig_inside sprite stop --machine C-BIOS_MSX1_EU_REPACK_DISK --watch 14  (work-area RAM only; writes = time addr value)
+stop_stopped C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=a6f5 INTFLG=00 KEYBUF=202648443030312c D0=f0010101 TRPTBL[10:01/807D 20:01/9700 21:DB/DB97 22:97/A2DB 23:80/DB97 24:97/93DB 25:80/0000]
+          writes: F3F8x1, FBD8x5, FC6Ax4, FC87x2, FC8Ax6, FC8Bx6, FC8Ex2, FC8Fx2, FC92x2, FC93x2, FC94x3, FC95x3, FC9Bx2, FCA2x441, FCA3x441
+             44.1165 FCA2 5E
+             44.1165 FCA3 F7
+             44.1365 FCA2 5D
+             44.1365 FCA3 F7
+             49.5393 FCA2 4E
+             49.5393 FCA3 F6
+             49.5402 FC9B 03
+             49.5403 F3F8 13
+             49.5410 FC6A 07
+             49.5410 FBD8 01
+             49.5427 FBD8 00
+             51.7902 FC8A 97
+             51.7902 FC8B DB
+             51.7917 FC6A 05
+             ... 33 more shown-class writes
+boot      C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=23fa INTFLG=00 KEYBUF=30332c300d313020 D0=f0000001 TRPTBL[20:01/9700 21:DB/DB97 22:97/37DB 23:80/DB97 24:97/33DB 25:80/0000]
+          writes: FCA2x296, FCA3x296
+             24.1002 FCA2 4A
+             24.1002 FCA3 FB
+             24.1201 FCA2 49
+             24.1201 FCA3 FB
+interval  C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1e00 INTCNT=0100 INTFLG=00 KEYBUF=2648443030312c50 D0=f0090001 TRPTBL[17:01/806C 20:01/9700 21:DB/DB97 22:97/91DB 23:80/DB97 24:97/82DB 25:80/0000]
+          writes: FBD8x18, FC7Fx27, FC87x18, FC8Ax28, FC8Bx28, FC8Ex18, FC8Fx18, FC92x18, FC93x18, FC94x27, FC95x27, FCA2x296, FCA3x296
+             40.1093 FCA2 1A
+             40.1093 FCA3 00
+             40.1292 FCA2 19
+             40.1292 FCA3 00
+             40.6276 FC7F 05
+             40.6276 FBD8 01
+             40.6276 FCA2 1E
+             40.6276 FCA3 00
+             40.6304 FC7F 03
+             40.6305 FC8A 77
+             40.6305 FC8B DB
+             40.6308 FC92 77
+             40.6308 FC93 DB
+             40.6308 FC94 77
+             ... 253 more shown-class writes
+ivl_stop_on C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1400 INTCNT=0100 INTFLG=00 KEYBUF=524e0d52554e0d30 D0=f00a0001 TRPTBL[17:01/80AB 20:01/9700 21:DB/DB97 22:97/D0DB 23:80/DB97 24:97/C1DB 25:80/0000]
+          writes: FBD8x21, FC7Fx36, FC87x20, FC8Ax35, FC8Bx35, FC8Ex20, FC8Fx20, FC92x20, FC93x20, FC94x30, FC95x30, FCA2x296, FCA3x296
+             48.1038 FCA2 10
+             48.1038 FCA3 00
+             48.1238 FCA2 0F
+             48.1238 FCA3 00
+             48.3902 FC8A 97
+             48.3902 FC8B DB
+             48.3908 FC7F 03
+             48.3952 FC8A 7E
+             48.3952 FC8B DB
+             48.4228 FC7F 07
+             48.4229 FCA2 14
+             48.4229 FCA3 00
+             48.8216 FC7F 07
+             48.8216 FCA2 14
+             ... 305 more shown-class writes
+ivl_off_on C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1400 INTCNT=0100 INTFLG=00 KEYBUF=4e0d52554e0d3020 D0=f0090001 TRPTBL[17:01/80AB 20:01/9700 21:DB/DB97 22:97/D0DB 23:80/DB97 24:97/C1DB 25:80/0000]
+          writes: FBD8x18, FC7Fx29, FC87x18, FC8Ax32, FC8Bx32, FC8Ex18, FC8Fx18, FC92x18, FC93x18, FC94x27, FC95x27, FCA2x296, FCA3x296
+             48.1038 FCA2 10
+             48.1038 FCA3 00
+             48.1238 FCA2 0F
+             48.1238 FCA3 00
+             48.3900 FC8A 97
+             48.3900 FC8B DB
+             48.3906 FC7F 00
+             48.3949 FC8A 7E
+             48.3949 FC8B DB
+             50.2829 FC8A 97
+             50.2829 FC8B DB
+             50.2832 FC7F 01
+             50.2859 FC8A 7E
+             50.2859 FC8B DB
+             ... 263 more shown-class writes
+strig     C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=41f7 INTFLG=00 KEYBUF=2c5045454b282648 D0=f0010001 TRPTBL[12:01/8064 20:01/9700 21:DB/DB97 22:97/89DB 23:80/DB97 24:97/7ADB 25:80/0000]
+          writes: F3F8x1, FBD8x2, FC70x3, FC87x2, FC8Ax4, FC8Bx4, FC8Ex2, FC8Fx2, FC92x2, FC93x2, FC94x3, FC95x3, FCA2x432, FCA3x432
+             36.1020 FCA2 F0
+             36.1020 FCA3 F8
+             36.1219 FCA2 EF
+             36.1219 FCA3 F8
+             41.5248 FCA2 E0
+             41.5248 FCA3 F7
+             41.5250 FC70 05
+             41.5250 FBD8 01
+             41.5258 F3F8 0C
+             41.5265 FC70 03
+             41.5265 FC8A 77
+             41.5265 FC8B DB
+             41.5269 FC92 77
+             41.5269 FC93 DB
+             ... 22 more shown-class writes
+strig_preheld C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=00f7 INTFLG=00 KEYBUF=55524e0d52554e0d D0=f0000001 TRPTBL[12:01/8072 20:01/9700 21:DB/DB97 22:97/97DB 23:80/DB97 24:97/88DB 25:80/0000]
+          writes: F3F8x1, FC70x1, FC8Ax3, FC8Bx3, FCA2x497, FCA3x497
+             36.1020 FCA2 F0
+             36.1020 FCA3 F8
+             36.1219 FCA2 EF
+             36.1219 FCA3 F8
+             37.0390 FCA2 C1
+             37.0390 FCA3 F8
+             37.0400 F3F8 F9
+             37.9154 FC8A 97
+             37.9154 FC8B DB
+             37.9162 FCA2 95
+             37.9162 FCA3 F8
+             37.9164 FC70 01
+             37.9191 FC8A 7E
+             37.9191 FC8B DB
+             ... 2 more shown-class writes
+strig_inside C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=7ef4 INTFLG=00 KEYBUF=55524e0d52554e0d D0=f0020001 TRPTBL[12:01/8064 20:01/9700 21:DB/DB97 22:97/A2DB 23:80/DB97 24:97/88DB 25:80/0000]
+          writes: F3F8x2, FBD8x4, FC70x6, FC87x4, FC8Ax11, FC8Bx11, FC8Ex4, FC8Fx4, FC90x1, FC91x1, FC92x4, FC93x4, FC94x6, FC95x6, FCA2x938, FCA3x938
+             40.1093 FCA2 27
+             40.1093 FCA3 F8
+             40.1292 FCA2 26
+             40.1292 FCA3 F8
+             45.5320 FCA2 17
+             45.5320 FCA3 F7
+             45.5322 FC70 05
+             45.5323 FBD8 01
+             45.5330 F3F8 F9
+             45.5341 FC70 03
+             45.5342 FC8A 77
+             45.5342 FC8B DB
+             45.5345 FC92 77
+             45.5345 FC93 DB
+             ... 62 more shown-class writes
+sprite    C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=a6f4 INTFLG=00 KEYBUF=2b313a5245545552 D0=f0010001 TRPTBL[11:00/809F 20:01/9700 21:DB/DB97 22:97/C8DB 23:80/DB97 24:97/B9DB 25:80/0000]
+          writes: FBD8x2, FC6Dx4, FC6Ex1, FC6Fx1, FC87x2, FC8Ax5, FC8Bx5, FC8Ex2, FC8Fx2, FC90x1, FC91x1, FC92x2, FC93x2, FC94x3, FC95x3, FCA2x296, FCA3x296
+             52.1111 FCA2 CD
+             52.1111 FCA3 F5
+             52.1310 FCA2 CC
+             52.1310 FCA3 F5
+             52.1678 FC6E 9F
+             52.1678 FC6F 80
+             52.1695 FC6D 01
+             52.1729 FC90 C8
+             52.1729 FC91 80
+             52.1751 FC8A 7E
+             52.1751 FC8B DB
+             52.1908 FC6D 05
+             52.1909 FBD8 01
+             52.1909 FCA2 C9
+             ... 28 more shown-class writes
+stop      C-BIOS_MSX1_EU H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=69f7 INTFLG=00 KEYBUF=2826484430303129 D0=f0010001 TRPTBL[10:01/805F 20:01/9700 21:DB/DB97 22:97/84DB 23:80/DB97 24:97/75DB 25:80/0000]
+          writes: F3F8x1, FBD8x2, FC6Ax3, FC87x2, FC8Ax4, FC8Bx4, FC8Ex2, FC8Fx2, FC92x2, FC93x2, FC94x3, FC95x3, FC9Bx2, FCA2x392, FCA3x392
+             36.1020 FCA2 F0
+             36.1020 FCA3 F8
+             36.1219 FCA2 EF
+             36.1219 FCA3 F8
+             41.5248 FCA2 E0
+             41.5248 FCA3 F7
+             41.5257 FC9B 03
+             41.5258 F3F8 07
+             41.5268 FC6A 05
+             41.5268 FBD8 01
+             41.5284 FC6A 03
+             41.5284 FC8A 77
+             41.5284 FC8B DB
+             41.5288 FC92 77
+             ... 23 more shown-class writes

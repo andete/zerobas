@@ -76,26 +76,7 @@ ex_interval:
                 call    tt_onoff            ; A = the ZTS_ state, DE = past the sub-keyword
                 push    de                  ; the exec-continue cursor
                 ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ
-                call    set_state           ; (preserves HL; C = the new state)
-                ; Bit 6 of the INTERVAL entry (a device edge shadow on the other traps, unused here)
-                ; = the period is running. ON sets it, OFF clears it, STOP leaves it: on the VG-8020
-                ; an `INTERVAL STOP` holds an event back only when the timer was ON (never ON, or ON then OFF then STOP, holds
-                ; nothing). The frame tick
-                ; (basic/traps.asm) latches only while it is set.
-                ; The frame tick (basic/traps.asm) latches only while it is set.
-                ; Evidence: scratchpad/trapneveron_run.out.
-                ld      a,c
-                cp      ZTS_ON
-                jr      nz,ei_noton
-                set     6,(hl)
-ei_noton:       or      a                   ; OFF?
-                jr      nz,ei_keep
-                res     6,(hl)
-ei_keep:
-                bit     2,(hl)              ; PENDING (ZTS_PENDING)
-                call    nz,trap_pend_late   ; make check_traps look once more, after
-                                            ; the next statement
-                jp      pop_exec
+                jp      trap_state_done     ; set_state, then the rest of the line
 
     ENDIF
 
@@ -164,7 +145,7 @@ ex_key_stmt:
                 pop     bc                  ; B = the slot
                 push    de                  ; the exec-continue cursor
                 ld      e,b                 ; E = the slot: set_state clobbers B, keeps DE
-                call    set_state           ; C = the new state; HL, DE kept
+                call    set_state           ; C = the new byte; HL, DE kept
                 ; FNKFLG(n) := 1 for ON, 0 for OFF and STOP, as the VG-8020. The BIOS scan diverts the
                 ; key on this cell alone, so a key pressed under STOP is typed as an ordinary key, as on the reference.
                 ; Evidence: scratchpad/keytrapref_vg2.out.
@@ -174,6 +155,7 @@ ex_key_stmt:
                 ld      l,a                 ; FNKFLG..FNKFLG+9 on one page (guard below)
                 ld      (hl),0
                 ld      a,c
+                and     ZTS_STATE_MASK
                 cp      ZTS_ON
                 jr      nz,eks_flag
                 inc     (hl)

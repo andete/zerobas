@@ -4,6 +4,13 @@ SPDX-License-Identifier: BSD-2-Clause
 -->
 # Spec — interrupt traps **T5: `ON INTERVAL=n GOSUB` + `INTERVAL ON|OFF|STOP`**
 
+> **2026-12-11 (D-TRAPSISR): the event side moved into the BIOS interrupt.** C-BIOS's `keyint` now raises
+> SPRITE, INTERVAL (the published `INTCNT` / `INTVAL`) and STRIG itself, by the reference's rule, as it already
+> did KEY; STOP stays BASIC's (`rp_break`, from `INTFLG`). The H.TIMI seam (`play_install`, `htimi_guard`,
+> `event_poll`, `sprtrap-body.inc`), the bit-6 edge shadow, `TRAPENA` and `STOPHOLD` are gone, and the entry bits
+> are the reference's (bit 0 on, bit 1 stopped or in the handler, bit 2 the event). What this page says about
+> those is the earlier design. Current: [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md).
+
 Status: **✅ LANDED + GATED 149/149, and it FITS as of `a5a3af2`.** D-T5-2 signed
 off; D-T5-1/3/4/6 adopted as recommended; D-T5-5 answered by the structure (§6).
 As-built in §4.3, §5.1 and §6.1.

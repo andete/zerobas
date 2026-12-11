@@ -33,9 +33,8 @@ P_ASPECT        equ     5
 
 ; --- circleparse_tenant: the co-routine entry (sub_p1_table index 19) --------
 circleparse_tenant:
-                ; Page-1 tenant: htimi_guard serves the frame (PLAY, traps)
-                ; with main's page 1 mapped back, so the angle arithmetic runs
-                ; with interrupts enabled. No I/O here; only GFX_* work cells,
+                ; Page-1 tenant: the interrupt's work is the BIOS's own, in
+                ; page 0, so the angle arithmetic runs with interrupts enabled. No I/O here; only GFX_* work cells,
                 ; which the ISR does not read. Trampoline contract: EI after
                 ; entry, DI before ret.
                 ei

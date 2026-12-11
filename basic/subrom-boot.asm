@@ -22,7 +22,6 @@
 ;     CALSLT into a sub-ROM tenant, so it stays on the side of the slot boundary
 ;     no tenant can page out (promote_scout's --switchers note: a call-graph walk
 ;     cannot see that pin).
-;   * htimi_guard, the ISR path.
 ;
 ; Clean-room: nothing here is derived from a disassembly or byte-copy of any
 ; reference BIOS/BASIC ROM. Sources are recorded in basic/PROVENANCE.md.

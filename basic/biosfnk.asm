@@ -211,8 +211,7 @@ st_start:
 ; HL = BUF - 1, A = $0D; QINLIN prints "? " first. BASIC's own line editor
 ; (read_line, basic/repl.asm -- the prompt's and INPUT's: screen editing, Enter
 ; reads the logical line) does the work; it is main page 1, so page 1 is mapped to
-; primary slot 0 for the call and the caller's layout put back after (htimi_guard's
-; way). CF = Ctrl-STOP as read_line reports it. PINLIN's AUTO handling is BASIC's
+; primary slot 0 for the call and the caller's layout put back after. CF = Ctrl-STOP as read_line reports it. PINLIN's AUTO handling is BASIC's
 ; own (repl), not here.
 ; INLIN / QINLIN hand read_line to the shared tail; PINLIN's entry (bios_pinlin,
 ; basic/main.asm) hands read_line_col1 (docs/bios/PINLIN.md R-L-PIN).

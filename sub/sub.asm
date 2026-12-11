@@ -629,11 +629,10 @@ sub_p1_ping:
 ;        left with this ROM in page 1, harmless while the primary says slot 0).
 ;   interrupts: unchanged both ways (CLPRIM has no di / ei). An interrupt while
 ;        the callee runs takes main's $0038 with main in both pages; one while
-;        THIS page runs takes main's $0038 too, and htimi_guard maps main's page 1
-;        for PLAY / the traps.
+;        THIS page runs takes main's $0038 too, whose work is all in page 0.
 ;   stack: 6 B for the call (its call, the old $A8, clprim's call).
 ; Main is slot 0, unexpanded on both repack machines, so "page 1 := main" is
-; clearing bits 2-3 of the primary register (htimi_guard's invariant too).
+; clearing bits 2-3 of the primary register.
 p1cb:
                 ex      af,af'              ; the caller's AF -> AF' (the callee gets it)
                 in      a,($A8)

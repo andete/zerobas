@@ -1,6 +1,6 @@
 {
- "measured_rev": "scratchpad-archive-2026-12-11-3-g1127242cd-dirty",
- "rom_fingerprint": "354c8d6e 45d80632 4f398c74 7b3b96b1",
+ "measured_rev": "scratchpad-archive-2026-12-11-7-g23f84b322-dirty",
+ "rom_fingerprint": "ff08ee6b 4ce4c776 4f398c74 77d2ed8b",
  "rows": {
   "ABS": {
    "connected": true,
@@ -1113,7 +1113,7 @@
    "row": "playkw",
    "subject": "PLAY",
    "verdict": "MISSING",
-   "weak": false
+   "weak": true
   },
   "POINT": {
    "connected": true,
@@ -1566,7 +1566,7 @@
    "weak": false
   }
  },
- "scope_fingerprint": "e12aae313ee0",
+ "scope_fingerprint": "0525463a3273",
  "subjects": {
   "ABS": {
    "connected": true,
@@ -2593,5 +2593,5 @@
    }
   }
  },
- "written": "2026-12-11 06:18:49"
+ "written": "2026-12-11 07:39:47"
 }

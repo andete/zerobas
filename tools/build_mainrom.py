@@ -58,7 +58,7 @@ CASSETTE_VECS = (0x00E2, 0x00F6)   # seven cassette vector targets
 # pinned compat tail at $0D01 (basic/islands.asm).
 # ISLAND4_LO is the tape's cap: C-BIOS's compat tail.
 ISLAND4_LO = 0x0D01
-ISLAND_RANGES = ((0x0160, 0x0200), (0x19D2, 0x1BBF), (0x0B18, 0x0D01))   # island 2 the font pad, island 3 the gap before the $0D01 pin
+ISLAND_RANGES = ((0x0160, 0x0200), (0x1A11, 0x1BBF), (0x0B18, 0x0D01))   # island 2 the font pad, island 3 the gap before the $0D01 pin
 # ...and the PATCHES: non-padding bytes BASIC may overwrite, each only while the base still
 # holds the exact bytes named here (a C-BIOS change refuses, loudly).
 # The guards are stated by C-BIOS's own labels and resolved from the repacked build's symbol

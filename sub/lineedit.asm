@@ -64,8 +64,8 @@
 ; program walks here (pfd_lp, le_tok_skip, skip_to_eol) can take milliseconds
 ; per stored line, long enough to lose typed keys (the VG-8020 and the CF-3300
 ; never hold the frame interrupt off past a few microseconds). Interrupts are safe in a
-; page-1 tenant: page 0 is main's, so $0038 is the BIOS, and htimi_guard skips
-; the hook work while page 1 is not main. Returns under DI like every tenant
+; page-1 tenant: page 0 is main's, so $0038 is the BIOS, whose work is all in
+; page 0. Returns under DI like every tenant
 ; (the CALSLT restore after it must stay atomic); nothing here touches SP.
 lineedit_tenant:
                 ; Evidence: scratchpad/irqlat_probe.out.

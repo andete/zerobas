@@ -855,18 +855,16 @@ SAVTXT          equ     $F6AF   ; 2 B: the current statement, as MS-BASIC keeps 
                                 ; keeps its IF's. A disk ROM finds the statement's token from it; main's readers step past
                                 ; it (stmt_start). The only source for the erroring statement's start (raise_error fires
                                 ; from arbitrary call depth). No cold init: written before any raise_error reads it.
-; The event-trap table ZTRAP and its bookkeeping (the INTERVAL pair, the three gates, STOPHOLD) live in the published
-; TRPTBL span ($FC4C-$FC99, 78 B; C-BIOS writes none of it), one contiguous block because trap_init zero-fills it.
-; The interrupt service reads it every frame, so it must be zeroed at cold boot (garbage RAM would be phantom armed
-; traps); RUN re-arms via the same reset. Behaviour-faithful, layout own-design (PROVENANCE.md). Repack build only.
-; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md
-;           docs/spec-traps-t2-strig.md §3.
-; Evidence: scratchpad/trapcells_probe.out.
+; The event-trap table ZTRAP is the published TRPTBL ($FC4C-$FC99, 78 B, 3 B an entry) in the reference's layout and
+; bits; C-BIOS's interrupt and keyboard scan raise SPRITE, INTERVAL, STRIG and KEY events in it, BASIC the rest. The
+; dispatch bookkeeping (TRAPSVC) sits in its unused tail, one contiguous block with it because trap_init zero-fills
+; both at cold boot and RUN.
+; Evidence: docs/spec-basic-interrupt-traps.md §3; docs/concepts/interrupts-and-traps.md;
+;           scratchpad/AE_trapref.out .. AE_trapref3.out (the bits, and which side raises what).
 ZTRAP           equ     $FC4C   ; 18 entries * 3 B = 54 B ($FC4C..$FC81). Each entry =
-                                ; [state:1][handler_line_link:2]. State bits 1-0 = 00 OFF / 01 ON / 10 STOP (user) / 11 SERVICING (auto-suspend
-                                ; in handler); bit 2 = PENDING (event latched, awaiting dispatch). handler_line_link = the find_line_bc/GOTOTGT-shaped
-                                ; LINK address (0 = no handler armed). Entry order is the reference's TRPTBL (the BIOS scan sets the event bit for
-                                ; KEY):
+                                ; [state:1][handler_line_link:2]. State bit 0 = ON, bit 1 = STOPPED or in the handler (so ON + STOP and
+                                ; SERVICING are both 11, as on the reference), bit 2 = the event. handler_line_link = the find_line_bc/GOTOTGT-shaped
+                                ; LINK address (0 = no handler armed). Entry order is the reference's TRPTBL:
                                 ;   0..9   KEY 1..10   10     STOP       11     SPRITE
                                 ;   12..16 STRIG 0..4  17     INTERVAL
 ZTRAP_ENTSZ     equ     3       ; bytes per entry
@@ -880,26 +878,16 @@ ZTRAP_NENT      equ     18      ; total entries
 ; trap state field bit values
 ZTS_OFF         equ     0       ; disabled (OFF clears PENDING too)
 ZTS_ON          equ     1       ; enabled — the only state the dispatcher fires
-ZTS_STOP        equ     2       ; user-suspended (event latches, does not fire)
+ZTS_STOP        equ     2       ; STOP: bit 1, added to the state (from ON: 3, the event still latches)
 ZTS_SERVICING   equ     3       ; auto-suspended while its handler runs
-ZTS_STATE_MASK  equ     3       ; bits 1-0 = tri/quad-state
-ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch (the reference's
-                                ; TRPTBL bit; the BIOS scan sets it for KEY)
-ZTS_SHADOW      equ     $40     ; bit 6 = the device edge shadow:
-                                ; "this entry's device read PRESSED at the last sample". event_poll fires only on its 0->1 transition and samples
-                                ; an entry only while its state is exactly ON. The arming statement sets it on an OFF/STOP->ON transition ("assume
-                                ; pressed"), so a trigger already held when the trap is enabled cannot make a spurious edge. It lives in the entry
-                                ; byte rather than a separate bitmap so every access is a 2-byte bit op on the pointer the poll already holds.
-                                ; check_traps must preserve it across the ON->SERVICING write, or a trigger still held when the handler RETURNs
-                                ; would re-fire; trap_return_check's SERVICING->ON already does.
-ZINTVAL         equ     $FC82   ; 2 B: INTERVAL reload period in frames (0 = disarmed)
-ZINTCNT         equ     $FC84   ; 2 B: INTERVAL live down-counter (frames to next fire)
-TRAPENA         equ     $FC86   ; 1 B: count of traps currently in state ON. Gates the
-                                ; H.TIMI event_poll (fast-out when 0). Bumped by set_state on OFF/STOP->ON, dropped on ON->anything (incl. the
-                                ; auto ON->SERVICING).
-TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell (the BIOS scan sets it for a KEY event): 1 =
-                                ; event_poll has latched a PENDING on some ON trap since the last dispatch. Gates the run-loop check_traps
-                                ; subrom_call; set (resident) by event_poll, cleared by the dispatch tenant once it drains the pending set.
+ZTS_STATE_MASK  equ     3       ; bits 1-0
+ZTS_PENDING     equ     $04     ; bit 2 = an event occurred, awaiting dispatch
+INTVAL          equ     $FCA0   ; 2 B, published: the INTERVAL period in frames (ON INTERVAL=n)
+INTCNT          equ     $FCA2   ; 2 B, published: the interrupt's count to the next INTERVAL event; it counts every
+                                ; frame and starts over from INTVAL at 0 (C-BIOS keyint)
+TRAPPEND        equ     $FBD8   ; 1 B = ONGSBF, the published "a trap is pending" cell: 1 = an event came in on an entry that
+                                ; is ON (the BIOS sets it, or BASIC for STOP and at ON / RETURN). Gates the run-loop check_traps;
+                                ; cleared once nothing is firable.
 FNKFLG          equ     $FBCE   ; 10 B, published: FNKFLG(n) = 1 while KEY(n) is ON, else 0 (OFF and
                                 ; STOP). The BIOS scan diverts F-key n while it is non-zero and a program runs; cleared with ONGSBF at RUN.
 TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth of the
@@ -907,7 +895,6 @@ TRAPSVC         equ     $FC87   ; 1 B: count of live SERVICING entries == depth 
 ; The service record lives in the control pool (TSP), pushed right after its GOSUB frame so it sits directly below
 ; it, out of the [CSP,FSP) run a NEXT walks. TRAPSVC is only the count, because ex_return gates on it with one RAM
 ; load per RETURN. A RETURN is the trap's own when TSP + TRAP_FRAME == GSP; there is no stored key.
-; Do not add a timing grace for the STOP trap: the entry's edge shadow (ZTS_SHADOW) does that job.
 ; --- BLOAD tenant marshalling (docs/keywords/BLOAD.md "Where it lives") -------
 ; The BLOAD verb body is a sub-ROM page-1 tenant (sub/bload.asm). subrom_call clobbers every register and forces
 ; CF=0 on return, so the one input and the one output ride through RAM, in their own cells (not aliases of
@@ -2190,10 +2177,8 @@ VCX_SNAP        equ     25      ; +13..+19 and +22 at the PLAY's start, 8 B
 VCX_WPUT        equ     33      ; the window's write position (published to QD_PUT)
 VCX_CNT         equ     34      ; bytes this pass has generated so far, 2 B
 VCX_ROOM        equ     36      ; free ring bytes left in this window
-; H.TIMI ($FD9F) timer-interrupt hook: the seam play_service installs at boot (a
-; JP; the hook is C9-free on our target so no chain). It is our entry into C-BIOS's
-; $0038 ISR; play_service is main-ROM page-1 resident (reached by a near JP, mapped
-; whenever the ISR fires -- page-1 tenants run DI, §4a) and does the MUSICF==0 fast-out.
+; H.TIMI ($FD9F) timer-interrupt hook: BASIC never writes it (hooks are for extensions);
+; the music and the traps are C-BIOS's own interrupt work.
 ; The two prompt hooks, as the VG-8020 calls them: H.READ once the prompt is
 ; printed, H.MAIN before every line is read. openMSX's tape autorun waits on both.
 ; Unclaimed (a bare RET) on all four machines.
@@ -2808,8 +2793,6 @@ PLY_XSP         equ     $F82A   ; PLAY X: saved SP at pt_voice's call (2)
 H_CHRG          equ     $FF48   ; published hook CHRGTR calls first (MSX2 TH hook table)
 H_OUTD          equ     $FEE4   ; published hook OUTDO calls first (MSX2 TH hook table)
 PRMWANT         equ     $F73D   ; nonzero = print the prompt (1)
-STOPHOLD        equ     $FC89   ; frames Ctrl-STOP has been held (1)
-STOPREP_FIRST   equ     39      ; frames held before the first re-fire, as counted here
 FOUTBUF         equ     FBUFFR+1 ; flt_out formatter output scratch (24)
 NUMBUF          equ     FOUTBUF ; PRINT / STR$ / LIST / HEX$: integer-format scratch (8 of its 24 B, 0-term)
 TKDIG           equ     $F82A   ; tokeniser/formatter: significant-digit array, $F82A..$F841

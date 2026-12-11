@@ -46,8 +46,7 @@
 ; loop is bounded by the program's dangling references -- it waits on nothing.
 ; Interrupts: the tenant enters under sr_slot's DI; the first nested le_call_op
 ; comes back through sr_slot's `ei`, so the report prints and the tenant returns
-; with interrupts on (an interrupt takes main's $0038, and htimi_guard serves the
-; frame with main's page 1 mapped back).
+; with interrupts on (an interrupt takes main's $0038, whose work is all in page 0).
 ;
 ; The code is otherwise main's, statement for statement: the same LE_OP order, status
 ; decoding, CONTVALID cleared on a succeeding DELETE only, and end-of-run continuation.

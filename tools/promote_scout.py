@@ -22,13 +22,10 @@ PINNED to the low region:
     that gate fails; this tool is what tells you BEFORE you move it.
 
   * THE $0038 ISR PATH. The interrupt handler can land while a page-1 tenant owns
-    page 1, so any main code the ISR reaches must also stay < $4000. htimi_guard
-    (basic/subromcall.asm) exists exactly to make this bounded: it SKIPS the frame
-    when a tenant is active, so page-1 code downstream of the guard (event_poll
-    and friends) is unreachable in that window and is NOT pinned. What IS pinned
-    is the guard itself and anything reached BEFORE the skip decision -- plus, for
-    a handler that may not skip a frame (the KEY trap's diversion hook, which
-    would leak a keystroke), that handler's whole closure.
+    page 1, so any main code the ISR reaches must also stay < $4000. The interrupt
+    work itself (music, traps, keyboard) is C-BIOS's; BASIC's only code on the path
+    is sub_isr_main (basic/islands.asm), the sub ROM's $0038 forwarding to it, so
+    that is the seed and its closure is pinned.
 
 Everything else in the low region is promotable, and promotion is monotonically
 SAFE for page-0 tenants: they see main page 1 but not the low region, so moving a
@@ -61,8 +58,8 @@ from basic_org import BASIC_ORG  # noqa: E402  (D-CBIOS032: one definition)
 
 PAGE1 = 0x4000
 LOWREGION = BASIC_ORG
-# The ISR-side pin: htimi_guard, the frame-skip decision, with its whole closure.
-DEFAULT_ISR_SEEDS = ("htimi_guard",)
+# The ISR-side pin: the sub ROM's $0038 forwarding into the BIOS interrupt, with its closure.
+DEFAULT_ISR_SEEDS = ("sub_isr_main",)
 _LBL = re.compile(r'^([A-Za-z_]\w*):')
 
 

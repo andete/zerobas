@@ -23,9 +23,8 @@
 ; Interrupts are on for the whole wrap: subrom_call enters under DI, and a long
 ; `^` held it 165 ms, losing frames, keys and TIME (the program ladder's L1_loan;
 ; RND's loop did 583 shorter gaps in L1_dice).
-; This works because htimi_guard maps main's page 1 in and serves the frame; a
-; bare `ei` skipped PLAY and starved it in a tight SIN loop (play-trace-acceptance
-; di_safety).
+; The interrupt's work (music, traps, keyboard) is the BIOS's own, in page 0, so
+; this tenant owning page 1 does not starve it (play-trace-acceptance di_safety).
 ; Cost (TIER 5, unmeasured here): two 39-byte LDIRs, ~1.7k T per call.
 ; Clean-room: own design.
 ; -----------------------------------------------------------------------------
@@ -47,8 +46,7 @@ mw_tan:         ld      ix,fp_tan
                 jr      math_wrap
 mw_rnd:         ld      ix,fp_rnd
 math_wrap:
-                ei                          ; htimi_guard serves PLAY + traps
-                                            ; while this tenant owns page 1
+                ei                          ; the BIOS's interrupt runs in page 0
                 call    mw_body
                 di                          ; DI before ret (trampoline contract)
                 ret

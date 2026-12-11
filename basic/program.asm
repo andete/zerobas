@@ -533,17 +533,15 @@ rp_break:
                 jr      nz,rp_do_break      ; reported as a bare "break" by do_break
                 ; STOP trap (spec-traps-t1-stop-reslice.md §6/§12.3). `ON STOP GOSUB`
                 ; + `STOP ON` makes the program unbreakable from the keyboard. While the
-                ; STOP entry is ON or SERVICING the key never breaks (as the VG-8020); a press is
-                ; latched into PENDING and fires the handler once.
-                ;   ON / SERVICING -> latch, never break
-                ;   OFF / STOP     -> the classic break
-                ; Both sampled states have bit 0 set (ON=01, SERVICING=11) and neither
-                ; unsampled one does (OFF=00, STOP=10), so the state test is one `bit 0`,
-                ; the same test ep_strig_lp uses (the T2 STRIG model, spec-traps-t2-
-                ; strig.md §4).
-                ; A press while the handler runs cannot fire then (state != ON), but
-                ; trap_return_check re-raises TRAPPEND when RETURN restores ON, so it
-                ; fires exactly once afterwards; it never breaks out of the handler.
+                ; STOP entry has bit 0 set the key never breaks (as the VG-8020); a press is
+                ; latched as the entry's event and fires the handler once.
+                ;   bit 0 set (ON 01; STOP after ON, or in the handler, 11) -> latch
+                ;   bit 0 clear (OFF 00; STOP from OFF 10)                  -> the classic break
+                ; A press under 11 cannot fire then, but the next STOP ON, or RETURN,
+                ; re-raises TRAPPEND, so it fires exactly once afterwards; it never breaks
+                ; out of the handler.
+                ; Evidence: scratchpad/AE_trapref3.out (the interrupt only sets INTFLG),
+                ; scratchpad/trapref_probe.py stop_stopped (STOP after ON latches).
                 push    hl                  ; guard the resume stmt ptr across the entry test
                 ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
                 bit     0,(hl)              ; ON or SERVICING -> sampled, never breaks

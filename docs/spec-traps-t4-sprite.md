@@ -1,5 +1,12 @@
 # spec — interrupt-traps T4: the SPRITE collision trap (`ON SPRITE GOSUB` + `SPRITE ON/OFF/STOP`)
 
+> **2026-12-11 (D-TRAPSISR): the event side moved into the BIOS interrupt.** C-BIOS's `keyint` now raises
+> SPRITE, INTERVAL (the published `INTCNT` / `INTVAL`) and STRIG itself, by the reference's rule, as it already
+> did KEY; STOP stays BASIC's (`rp_break`, from `INTFLG`). The H.TIMI seam (`play_install`, `htimi_guard`,
+> `event_poll`, `sprtrap-body.inc`), the bit-6 edge shadow, `TRAPENA` and `STOPHOLD` are gone, and the entry bits
+> are the reference's (bit 0 on, bit 1 stopped or in the handler, bit 2 the event). What this page says about
+> those is the earlier design. Current: [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md).
+
 Status: **✅ LANDED + VERIFIED 2026-07-25** — lean ROM byte-identical, walls low 5 B /
 page 1 22 B free. Graphics D-G7-4 is closed. **The gate is `make
 sprite-trap-acceptance` — 26 cases, 123/123** after the 2026-07-26 **cadence

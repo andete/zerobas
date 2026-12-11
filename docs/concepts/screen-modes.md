@@ -262,8 +262,8 @@ it drives the VDP ports directly. A VRAM address takes two port writes, which
 the frame interrupt's status read would split, so each address-and-byte step
 runs with interrupts off; between steps they are on, and `PLAY` keeps playing
 through a long `CIRCLE`, as the VG-8020's frame counter keeps counting. The
-sprite collision check runs every frame from the interrupt hook
-([basic/sprtrap-body.inc](../../basic/sprtrap-body.inc)).
+sprite collision check runs every frame in the BIOS interrupt
+([interrupts-and-traps.md](interrupts-and-traps.md)).
 
 ## Related pages
 

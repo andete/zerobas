@@ -65,6 +65,13 @@ CASES = {
     "stop_none": (["30 FOR I=1 TO 6000:NEXT:" + DONE, PARK],
                   [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}")] + press(STOPK, 1.5)
                   + [(1.9, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
+    # STOP ON then STOP STOP (entry 03, as in the handler): does CTRL+STOP break, or latch for the later STOP ON?
+    # D002 := 1 past the press (no break); the handler counts in D001
+    "stop_stopped": (["10 ON STOP GOSUB 100:POKE &HD001,0", "20 STOP ON:STOP STOP",
+                      "30 FOR I=1 TO 6000:NEXT:POKE &HD002,1:STOP ON:FOR I=1 TO 300:NEXT:" + DONE, PARK,
+                      "100 POKE &HD001,PEEK(&HD001)+1:RETURN"],
+                     [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}")] + press(STOPK, 1.5)
+                     + [(1.9, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
     # --- round 2: what zerobas's edge shadow (entry bit 6) stands for ---
     # CTRL+STOP held 2.5 s, a short handler: how often does the interrupt set the event?
     "stop_hold": (["10 ON STOP GOSUB 100:POKE &HD001,0", "20 STOP ON",

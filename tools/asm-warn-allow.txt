@@ -236,7 +236,6 @@ main basic/str-engine.asm unused sh_publish
 main basic/str-engine.asm unused str_snapshot_to_temp
 main basic/subromcall.asm unused fch_park
 main basic/subromcall.asm unused sr_slot
-main basic/traps.asm unused ep_stop_held
 main basic/traps.asm unused tgt_store_desc
 main basic/trapstmt.asm unused ex_key_stmt
 main basic/usr.asm unused zb_frmqnt

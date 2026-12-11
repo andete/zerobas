@@ -57,13 +57,9 @@ SUB_BUILD       equ     0
                 include "basic/subromcall.asm"
 ; The screen editor's cell helpers: low, because the sub-ROM readline tenant calls
 ; them from page 1 and main's own editing keys call them too.
-; KEY event source: low-region because it fires from inside C-BIOS's keyboard
-; scan, i.e. the $0038 ISR, which can land while a sub-ROM page-1 tenant owns
-; page 1; a skipped frame would leak an undiverted keystroke. See basic/keytrap.asm.
+; The KEY trap's BASIC half (es_latch); its event source is C-BIOS's keyboard scan.
+; See basic/keytrap.asm.
                 include "basic/keytrap.asm"
-; (The SPRITE event source is inlined into htimi_guard by subromcall.asm via
-; basic/sprtrap-body.inc; it must run ahead of that guard's page-1 slot test;
-; docs/spec-traps-t4-sprite.md §3.1.)
 ; Arrays, main-ROM glue half (basic/arrays.asm; docs/keywords/DIM.md): DIM/subscript parsing
 ; (needs `eval`) and the FAC<->element copy/coercion. The engine itself (descriptor
 ; walk, offsets, alloc, bound checks) is a sub-ROM page-0 tenant (sub/arrays.asm).
@@ -76,8 +72,8 @@ SUB_BUILD       equ     0
 ; them. sound.asm and poke.asm need neither the resident ABI nor the $0038 ISR.
 ; Promoting down cannot break reachability: low-region code is visible whenever
 ; page 0 is mapped, which is always except inside a page-0 CALSLT (where no main
-; code runs). The opposite direction (leaving something in page 1 that the ISR or
-; a page-1 tenant needs) is the hazard (basic/subromcall.asm htimi_guard).
+; code runs). The opposite direction (leaving something in page 1 that a page-1
+; tenant needs) is the hazard.
 ; Evidence: scratchpad/deffn_measure_over.py.
                 include "basic/sound.asm"
 ; `show_title` is a two-instruction stub (`ld ix,<tenant slot>` + `jp subrom_call`)
@@ -409,18 +405,13 @@ __MEAS_LOW_END:
 ; (docs/spec-basic-audio-play-slice2a.md).
                 include "basic/play.asm"
 
-; The live music servicer (defines `play_service` + `play_install`), drained from
-; C-BIOS's $0038 ISR via the H.TIMI seam. Main-ROM page-1 resident, reached by a near
-; JP: page-1 tenants run DI, so the ISR never fires with page 1 switched out
-; (docs/audio-slice3-characterization.md §4a).
+; The music player's model and psv_flush; the per-frame player is C-BIOS's own,
+; in its timer interrupt.
                 include "basic/playsvc.asm"
 
-; Interrupt traps (docs/spec-basic-interrupt-traps.md): the resident half is
-; event_poll (per-frame trap detection at the H.TIMI seam) and trap_init (ZTRAP
-; zero-fill at cold boot + RUN). play_install points H.TIMI at htimi_guard
-; (subromcall.asm), which enters event_poll; `call trap_init` runs in ier_done + run_prog. Inert until an arming
-; statement runs: TRAPENA stays 0, so event_poll fast-outs every frame.
-; (docs/traps-t1-wiring-blocker.md, spec-traps-t1-htimi-page1-safety.md.)
+; Interrupt traps (docs/spec-basic-interrupt-traps.md): the BASIC side. The events
+; come from C-BIOS's timer interrupt and keyboard scan (and STOP from rp_break);
+; `call trap_init` runs in ier_done + run_prog.
                 include "basic/traps.asm"
 
 ; Resident PSET/PRESET/POINT stubs (defines `ex_pset`, `ex_preset`, `ev_f_point`,

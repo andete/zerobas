@@ -17,11 +17,9 @@
 ;
 ; INTERRUPTS. The cassette path holds the CPU for the length of a tape read.
 ; subrom_call enters DI, so this tenant re-enables interrupts at entry and
-; disables them before returning. That is safe for the same reason as in
-; play_service: an IRQ vectors to $0038 in MAIN page 0, which stays mapped
-; throughout a page-1 tenant, and `htimi_guard` (basic/subromcall.asm) sees that
-; page 1 is not main-ROM and skips the PLAY/trap seam for that frame. Without
-; that guard this would be a wild jump (docs/spec-traps-t1-htimi-page1-safety.md).
+; disables them before returning. That is safe: an IRQ vectors to $0038 in MAIN
+; page 0, which stays mapped throughout a page-1 tenant, and the interrupt's
+; work (music, traps, keyboard) is the BIOS's own, all in page 0.
 ;
 ; The file also hosts a second, unrelated tenant, seqio_tenant
 ; (SUBROM_IDX_SEQIO): the EOF() answer for a non-disk channel, which in
@@ -46,8 +44,7 @@ bload_tenant:
                 ld      (BL_STAT),a         ; assume success; load_error flips it
                 ld      (DISKOP_ERR),a      ; no DSKIO failure pending yet
                 ld      hl,(BL_PTR)         ; token cursor (from the resident stub)
-                ei                          ; the tape path needs a live ISR; htimi_guard
-                                            ; makes that safe while page 1 is ours
+                ei                          ; the tape path needs a live ISR
                 call    do_bload
                 di                          ; subrom_call's CALSLT returns under DI
                 ret

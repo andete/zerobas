@@ -29,8 +29,8 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       `ei_set` and `spr_set` dead; both are live).
 
   (2) Prologue spans. Lines before a file's first label belong to no span, so
-      references made there are invisible (`basic/sprtrap-body.inc` opens with a
-      `jr z,sp_done` above its first label). Each file gets a synthetic
+      references made there are invisible (an included body can open with a
+      `jr z,<label>` above its first label). Each file gets a synthetic
       always-live prologue span, and an `include` edge points at the included
       file's prologue.
 
@@ -81,7 +81,7 @@ part. Each corresponds to a confidently wrong row the sweep produced.
       above another label is an alternate entry point whose fallthrough is the
       routine (cutting those too reported 1227 spans / 27727 B dead in a 22510 B
       ROM, measured). A prologue that emits code still falls through
-      (basic/sprtrap-body.inc opens with `jr z,sp_done` above its first label).
+      (an included body can open with a `jr z,<label>` above its first label).
 
   (12) A callee whose only caller is in another ROM. The disk ROM calls back into
       main BASIC across slots, so a main routine can be live with zero main-side

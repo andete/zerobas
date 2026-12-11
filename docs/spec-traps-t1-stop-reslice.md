@@ -1,5 +1,12 @@
 # spec — interrupt-traps T1 re-slice: STOP (supersedes the INTERVAL first-slice)
 
+> **2026-12-11 (D-TRAPSISR): the event side moved into the BIOS interrupt.** C-BIOS's `keyint` now raises
+> SPRITE, INTERVAL (the published `INTCNT` / `INTVAL`) and STRIG itself, by the reference's rule, as it already
+> did KEY; STOP stays BASIC's (`rp_break`, from `INTFLG`). The H.TIMI seam (`play_install`, `htimi_guard`,
+> `event_poll`, `sprtrap-body.inc`), the bit-6 edge shadow, `TRAPENA` and `STOPHOLD` are gone, and the entry bits
+> are the reference's (bit 0 on, bit 1 stopped or in the handler, bit 2 the event). What this page says about
+> those is the earlier design. Current: [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md).
+
 Status: **DESIGN — sign-off pending.** Supersedes the INTERVAL choice of
 `docs/spec-basic-interrupt-traps.md` §9/§12 for slice T1. The arc spec is otherwise
 unchanged; only the *first event source* moves from INTERVAL to STOP.

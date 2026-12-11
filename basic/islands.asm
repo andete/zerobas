@@ -19,9 +19,9 @@
 ; sub-ROM or disk.rom ABIs, and not needed while page 0 is switched away from
 ; the main slot (a sub-ROM PAGE-0 tenant cannot reach it).
 ; ===========================================================================
-; --- island 1: before the font ($19D2..$1BBE) ---
+; --- island 1: before the font ($1A11..$1BBE) ---
 ; Code BASIC reaches only with its own page 0 mapped, then the tenants from $1AF5.
-                org     $19D2
+                org     $1A11
 ; --- ems_print: PRINT's string-item tail (basic/print.asm) ----------------------
 ; exps_print lands here. It prints the string str_eval just read (the operand start
 ; is still pushed).
@@ -264,9 +264,7 @@ ier_pnext:
                 inc     (hl)                ; next primary slot
                 jr      ier_ploop
 ier_done:
-                call    play_install        ; install the PLAY servicer H.TIMI seam
                 call    trap_init           ; zero the ZTRAP table: boot RAM garbage must not look like an armed trap
-                                            ; (the H.TIMI poll fast-outs until TRAPENA is set)
                 ei
                 ret
 

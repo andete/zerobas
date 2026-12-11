@@ -64,12 +64,13 @@ PATCHES = [
     # MS-BASIC's double-precision add is at $269A, inside INLIN; a disk ROM (the NMS 1200's LOF / LOC) calls it
     # there. INLIN's "? " prompt moves after it so a 3-byte ret stub lands on $269A; BASIC overlays a jump.
     os.path.join(REPO, "cbios-repack", "dadd-slot.patch"),
+    os.path.join(REPO, "cbios-repack", "traps-bios.patch"),
 ]
 
 PINNED_TAG = "c0c0b31"   # C-BIOS prepare-0.33 (not master; kept fast-forward only): fff98e8 + the four zerobas fixes
 PRISTINE_SHA1 = "e21fc321623187ee101feaa57b9dd5206b9e1f44"
-REPACKED_SHA1 = "bffa507effba9b5a8c0aac1d7c39a00e7571cbf9"   # c0c0b31 + 6 patches, 2026-12-09
-LOGO_SHA1 = "41bb59ac438ee04b84fbba1d4d374f0c9be85085"       # the logo ROM, the same 6 patches
+REPACKED_SHA1 = "839b8a9f48874a074b9c4b74a3076fe2a199e641"   # c0c0b31 + 7 patches, 2026-12-11
+LOGO_SHA1 = "41bb59ac438ee04b84fbba1d4d374f0c9be85085"       # the logo ROM, the same 7 patches
 ROM_REL = os.path.join("derived", "bin", "cbios_main_msx1_eu.rom")
 LOGO_REL = os.path.join("derived", "bin", "cbios_logo_msx1.rom")
 

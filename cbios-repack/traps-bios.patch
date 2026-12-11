@@ -1,0 +1,105 @@
+diff --git a/src/main.asm b/src/main.asm
+index cf6e298..fbbe5c4 100644
+--- a/src/main.asm
++++ b/src/main.asm
+@@ -2887,9 +2887,24 @@ keyint:
+                 jp      p,int_end       ; exit if this is not the VDP int
+                 call    H_TIMI
+ 
+-                ; TODO: (BASIC related stuff)
+-                ;       Check sprite collision
+-                ;       Update INTCNT
++                ; BASIC's interrupt traps (TRPTBL, 3 bytes an entry): SPRITE
++                ; (entry 11) in every frame the VDP saw a collision, INTERVAL
++                ; (entry 17) when INTCNT runs out; INTCNT then starts again
++                ; from INTVAL. INTCNT counts whether or not a trap is on.
++                ld      a,(STATFL)
++                and     $20
++                ld      hl,TRPTBL + 11 * 3
++                call    nz,trap_event
++                ld      hl,(INTCNT)
++                dec     hl
++                ld      a,h
++                or      l
++                jr      nz,int_intcnt
++                ld      hl,TRPTBL + 17 * 3
++                call    trap_event
++                ld      hl,(INTVAL)
++int_intcnt:
++                ld      (INTCNT),hl
+ 
+                 ld      hl,(JIFFY)
+                 inc     hl
+@@ -2938,7 +2953,28 @@ keyint:
+                 call    gttrig_space    ; $FF: space pressed, else 0; keeps BC
+                 inc     a               ; bit 0: 1 = released
+                 or      b
+-                ld      (TRGFLG),a
++                ; A trigger pressed since the previous scan is a STRIG trap's
++                ; event (entries 12-16: STRIG 0 the space bar, 1 and 3 port
++                ; 1's A and B, 2 and 4 port 2's).
++                ld      hl,TRGFLG
++                ld      b,(hl)
++                ld      (hl),a
++                cpl
++                and     b
++                ld      b,a             ; 1 = released before, pressed now
++                ld      hl,TRPTBL + 12 * 3
++                ld      de,trg_bits
++trg_event:
++                ld      a,(de)
++                and     b
++                call    nz,trap_event
++                inc     hl
++                inc     hl
++                inc     hl
++                inc     de
++                ld      a,e
++                cp      (trg_bits + 5) & $FF
++                jr      nz,trg_event
+ 
+                 call    key_in
+                 ; Check whether KEYBUF is empty and if so, decrement REPCNT to
+@@ -2981,6 +3017,24 @@ int_end:
+                 ei
+                 ret
+ 
++; A trap's event happened. HL = its TRPTBL entry. Trap on (bit 0): the
++; event bit (2) is set, and when the trap is neither stopped nor in its
++; handler (bit 1) ONGSBF := 1, so BASIC runs the handler. Changes: AF.
++trap_event:
++                ld      a,(hl)
++                rrca
++                ret     nc
++                set     2,(hl)
++                rrca
++                ret     c
++                ld      a,1
++                ld      (ONGSBF),a
++                ret
++
++; TRGFLG's bit of STRIG 0-4, in TRPTBL's order.
++trg_bits:
++                db      $01,$10,$40,$20,$80
++
+ ;--------------------------------
+ ; 0066h NMI interrupt
+ nmi:
+@@ -3102,16 +3156,7 @@ put_key_fnk_run:
+                 add     a,(TRPTBL - FNKFLG) & $FF
+                 ld      l,a
+                 inc     h               ; (always a carry)
+-                ; Trap on: the event happened. Its handler not running yet:
+-                ; ONGSBF := 1.
+-                ld      a,(hl)
+-                rrca
+-                jr      nc,key_ascii_done
+-                set     2,(hl)
+-                rrca
+-                jr      c,key_ascii_done
+-                ld      a,1
+-                ld      (ONGSBF),a
++                call    trap_event
+                 jr      key_ascii_done
+ put_key_fnk_type:
+                 add     a,a

@@ -478,12 +478,9 @@ CASES = {
 
     # --- §3, the D-T4-2 argument, MEASURED ----------------------------------
     # T_tenant is the case that exists because §3 REASONS rather than measures.
-    # SIN runs the fp_sin sub-ROM PAGE-1 tenant, so on zerobas htimi_guard is
-    # skipping event_poll for most of this loop. The trap must still fire.
-    # A frame-bounded window with SIN in the loop. On zerobas nearly every frame of
-    # this window lands inside a page-1 tenant, i.e. exactly the frames htimi_guard
-    # skips -- so had the poll been left in page-1 event_poll this would collapse,
-    # and with the low-region stanza it must not. It asserts cnt>0 and NOT a ratio,
+    # SIN runs the fp_sin sub-ROM PAGE-1 tenant, so on zerobas nearly every frame of
+    # this window lands inside a page-1 tenant. The collision is raised by the BIOS's
+    # interrupt, in page 0, so the trap must still fire. It asserts cnt>0 and NOT a ratio,
     # which is why the JIFFY-polled window is still fine here: the main program's
     # progress bounds the window, and the reading does not divide by it.
     "T_tenant": prog(ARM + ["60 SPRITEON",

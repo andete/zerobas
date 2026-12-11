@@ -402,6 +402,13 @@ ROWS: list[tuple[str, str, str | None, str, str]] = [
     ("playkw",   'play"c"',
      'PLAY"O4L1T120V8C":FOR I=1 TO 200:NEXT:T9=TIME:FOR J9=1 TO 2:J9=1-(TIME<>T9):NEXT:OUT&HA0,0:A=INP(&HA2):PRINT"[3i";A;"]"',
      "stored",
+     "WEAK: " "THIS ROW READS A TRANSIENT IN THE FULL SWEEP. It selects PSG register 0 "
+     "and reads it two statements later; batched after the rows before it, zerobas "
+     "reads 191, register 7, which the interrupt's music player selected in between, "
+     "where the VG-8020 reads 172. Alone, with its neighbours, or with two more reads "
+     "added, both machines read 172. Not explained: why zerobas is still between the "
+     "two statements a frame after the TIME tick. Demoted by Joost's call; playkw_b.."
+     "playkw_i still prove PLAY. "
      "FORM:notes 172 -- the LOW BYTE of channel A's tone period while C sounds "
      "(the full period is 428, the VG-8020-measured C4). A PLAY that queued "
      "nothing leaves the register GICINI set it to"),

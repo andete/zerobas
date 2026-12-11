@@ -3,54 +3,33 @@
 
 ; traps.asm -- the interrupt-trap machinery in main page 1.
 ; ===========================================================================
-; docs/spec-basic-interrupt-traps.md. Interrupt-path code: the per-frame event
-; poll (event_poll), reached from C-BIOS's $0038 timer ISR through the H.TIMI
-; ($FD9F) hook and its guard (htimi_guard, basic/subromcall.asm); and trap_init (cold-boot / RUN reset of the
-; ZTRAP table). The rest is the table and dispatch side, which runs in the EI run
-; loop and touches only RAM: ztrap_entry and set_state (the ZTRAP table and its
-; ON / OFF / STOP states), es_trap, ct_find, check_traps (fire the
-; highest-priority armed and pending trap) and trap_return_check (the RETURN
-; re-enable). check_traps is called only when the resident TRAPPEND byte, which
-; event_poll raises, is non-zero, so the per-statement cost is one RAM load.
-; trap_pend / trap_pend_late set that byte. The file also holds tgt_store_ref
-; and its neighbours (the string target stores).
+; docs/spec-basic-interrupt-traps.md. The events come from the BIOS: C-BIOS's timer
+; interrupt raises SPRITE, INTERVAL (INTCNT / INTVAL) and STRIG, and its keyboard
+; scan KEY, each on its TRPTBL entry (ZTRAP here) by the reference's rule: an entry
+; with bit 0 set gets bit 2 (the event), and ONGSBF (TRAPPEND) := 1 when bit 1 is
+; clear. STOP is BASIC's: rp_break (basic/program.asm) turns the interrupt's
+; INTFLG = 3 into the STOP entry's event. No hook is used.
 ;
-; Interrupt discipline (as play_service, playsvc.asm): event_poll is entered DI
-; (it is the ISR), stays DI, and is register-transparent: it saves every register
-; it touches. GTTRIG is documented "Registers: All", so that set is
-; AF/BC/DE/HL/IX/IY. It never reads JIFFY and never touches the BIOS key buffer.
-; It runs before the PLAY drain each frame, so it must leave every register
-; exactly as found.
-;
-; Event sources polled here: STRIG 0..4, via the published page-0 BIOS GTTRIG (a
-; plain call, never CALSLT -- no CALSLT in the VBLANK path), and INTERVAL, a pure
-; frame down-counter with no I/O. STOP is not polled: it rides the run loop's
-; BREAKX detection (spec-traps-t1-stop-reslice.md §6). KEY is a C-BIOS
-; keyboard-scan hook in `basic/keytrap.asm`, and SPRITE is sampled in
-; `basic/sprtrap-body.inc` from `basic/subromcall.asm` ahead of the slot test.
+; This file is the BASIC side, in the EI run loop, RAM only: trap_init (cold-boot /
+; RUN reset of the table), ztrap_entry and set_state (the ON / OFF / STOP
+; statements' states), es_trap, ct_find, check_traps (fire the highest-priority
+; pending trap that is ON) and trap_return_check (the RETURN re-enable).
+; check_traps is called only when TRAPPEND is non-zero, so the per-statement cost
+; is one RAM load. trap_pend / trap_pend_late set that byte. The file also holds
+; tgt_store_ref and its neighbours (the string target stores).
 ;
 ; INTERVAL is an MSX1 statement (it works on the VG-8020); it is not a keyword
 ; but a reserved-word compound INT+"ER"+VAL (docs/spec-basic-interrupt-traps.md
 ; §0).
 ;
-; CLEAN-ROOM: own-design table + poll (docs §3, quarantined in PROVENANCE.md).
-; The trap MODEL (types, ON/OFF/STOP tri-state + auto-suspend, RETURN re-enable)
-; is the published MSX Technical Handbook contract; the RAM layout and the
-; TRAPPEND/service-stack mechanism are own-design. No ROM bytes lifted.
+; CLEAN-ROOM: own-design dispatch (docs §3, quarantined in PROVENANCE.md). The
+; entry bits and which side raises each event are measured on the VG-8020's
+; work-area RAM (scratchpad/AE_trapref.out .. AE_trapref3.out); the TRAPPEND /
+; service-stack mechanism is own-design. No ROM bytes lifted.
 
 
-; The H.TIMI seam target (installed by play_install, playsvc.asm) is event_poll
-; itself: the traps poll is all of it. The music is the BIOS interrupt's own
-; (isr_music, basic/subromcall.asm), so it plays whether or not BASIC set this hook up.
-
-; event_poll: one frame of trap event detection. Called from htimi_guard every
-; VBLANK, DI, register-transparent. Fast-out when no trap is ON (the common case).
-; For each armed event source, set the entry's PENDING bit + raise TRAPPEND so the
-; run-loop dispatcher wakes.
 ; --- trap_pend: raise TRAPPEND ---------------------------------------------
 ; Flag-transparent (neither `ld` nor `ret` writes F); A is left holding 1.
-; Two callers are inside event_poll, the H.TIMI ISR path, which must be register
-; transparent: this touches only A, which event_poll's entry `push af` has saved.
 trap_pend:
                 ld      a,1
 tpd_set:
@@ -127,10 +106,10 @@ es_trap:
                 call    skipsp_test         ; A = the first non-space, Z = end of line
                 ret     z
                 ld      a,(TRAPPEND)
-                cp      2                   ; only 2 is trap_pend_late's countdown: the
-                jr      nz,est_go           ; sprite source writes $20 (sprtrap-body.inc),
-                dec     a                   ; which would read as one more deferral
-                jr      tpd_set             ; every frame
+                cp      2                   ; 2 is trap_pend_late's countdown: one
+                jr      nz,est_go           ; statement more, then 1 (the BIOS's own
+                dec     a                   ; value) dispatches
+                jr      tpd_set
 est_go:
                 ld      a,(DIRECTF)
                 or      a
@@ -154,173 +133,6 @@ est_fired:
                 ld      sp,hl               ; `call exec` return (exec_stmt runs at
                 ret                         ; handler depth)
 
-event_poll:
-                push    af                  ; register-transparent on ALL paths (the
-                                            ; H.TIMI contract): the fast-out must not
-                                            ; leak the TRAPENA test into A/flags.
-                ld      a,(TRAPENA)
-                or      a
-                jr      nz,ep_live
-                ; TRAPENA counts only ON traps, and check_traps decrements it on
-                ; fire, so with a single armed trap it is 0 while that trap's
-                ; handler runs. A press inside the handler must latch and fire
-                ; after RETURN, so a live service stack keeps the poll running too.
-                ld      a,(TRAPSVC)
-                or      a
-    IF TRAPS_T5
-                jr      nz,ep_live
-                ; ...and a third term: with INTERVAL the sole trap and STOPped,
-                ; TRAPENA and TRAPSVC are both 0, yet the counter must keep ticking
-                ; while suspended (docs/spec-traps-t5-interval.md §1.4, measured
-                ; against the reference).
-                ;
-                ; A-only on purpose: `ld hl,(ZINTVAL)` would clobber HL ahead of
-                ; ep_live's `push hl`, on the fast-out path too, which restores
-                ; only AF. A is already saved by the entry `push af`.
-                ld      a,(ZINTVAL)         ; armed at all? (0 = disarmed; ON INTERVAL=0
-                or      a                   ; is ERR 5, so an armed ZINTVAL is never 0)
-                jr      nz,ep_live
-                ld      a,(ZINTVAL+1)
-                or      a
-    ENDIF
-                jp      z,ep_out            ; nothing ON, nothing servicing, no INTERVAL
-ep_live:
-                push    hl
-                push    de
-                ; --- STOP's edge shadow, released on a schedule ----------------
-                ; docs/spec-traps-t1-stop-reslice.md. While the STOP entry is ON
-                ; and Ctrl-STOP is held, the VG-8020 re-fires the handler on the
-                ; keyboard auto-repeat schedule: once per press, then again after
-                ; ~41 frames held and every ~3 frames after. The shadow release
-                ; reproduces it: STOPHOLD counts the frames Ctrl-STOP is down
-                ; (read off the NEWKEY snapshot the BIOS interrupt keeps -- row 7
-                ; bit 4 STOP, row 6 bit 1 CTRL, 0 = down); at STOPREP_FIRST it
-                ; releases the shadow and drops back by 3, so the next release is
-                ; 3 frames on. The count only starts once the interrupt's key scan
-                ; has put the press in NEWKEY, hence a constant below the 41
-                ; seen from outside.
-                ;
-                ; The release only clears a level observation; it never aborts a
-                ; running handler (rp_break latches, it never breaks while the
-                ; entry is sampled).
-                ;
-                ; Exactly ON only, not SERVICING: a handler running, then
-                ; `STOP OFF` with the key still down must leave bit 6 set, so
-                ; basic/program.asm rp_real_break sees the press was consumed
-                ; (the reference answers `< 1 >`). `cp ZTS_ON` excludes
-                ; SERVICING (3) and both unsampled states. The counter keeps
-                ; the rhythm regardless.
-                ; Evidence: scratchpad/stoprelatch_probe.py, scratchpad/stoptap_probe.py.
-                ld      a,(NEWKEY+7)
-                and     $10                 ; STOP
-                ld      d,a
-                ld      a,(NEWKEY+6)
-                and     $02                 ; CTRL
-                or      d                   ; Z = Ctrl-STOP is down
-                ld      a,(STOPHOLD)
-                jr      nz,ep_sh_up
-                inc     a
-                cp      STOPREP_FIRST       ; first re-fire after ~41 frames held
-                jr      c,ep_sh_keep
-                ld      hl,ZTRAP+ZTI_STOP*ZTRAP_ENTSZ
-                ld      a,(hl)
-                and     ZTS_STATE_MASK
-                cp      ZTS_ON              ; exactly ON: not SERVICING, not OFF
-                jr      nz,ep_sh_rep
-                res     6,(hl)              ; ZTS_SHADOW: next boundary is a fresh edge
-ep_sh_rep:
-                ld      a,STOPREP_FIRST-3   ; ...and again every 3 frames
-                jr      ep_sh_keep
-ep_sh_up:
-                xor     a                   ; key up: the next press starts over
-ep_sh_keep:
-                ld      (STOPHOLD),a
-ep_stop_held:
-    IF TRAPS_T5
-                ; --- INTERVAL (entry 0): the per-frame down-counter -------------
-                ; docs/spec-traps-t5-interval.md §2.1. The counter ticks whenever
-                ; armed, including while the trap is STOPped and while its handler
-                ; runs (the period is counted from the fire, not from RETURN);
-                ; PENDING is latched unless the state is OFF. ZTS_OFF is 0, so the
-                ; latch guard is one `and`.
-                ;
-                ; Latching without firing while STOPped makes STOP remember exactly
-                ; one elapsed period while OFF forgets. There is no edge shadow:
-                ; the event is generated, not sampled.
-                ld      hl,(ZINTVAL)
-                ld      a,h
-                or      l
-                jr      z,ep_ivl_done       ; not armed -> nothing to tick
-                ld      hl,(ZINTCNT)
-                dec     hl
-                ld      (ZINTCNT),hl
-                ld      a,h
-                or      l
-                jr      nz,ep_ivl_done      ; period not elapsed yet
-                ld      hl,(ZINTVAL)        ; reload at the fire (not at RETURN)
-                ld      (ZINTCNT),hl
-                ld      hl,ZTRAP+ZTI_INTERVAL*ZTRAP_ENTSZ  ; the INTERVAL state byte
-                bit     6,(hl)              ; running (ON since the last OFF)? Not ->
-                jr      z,ep_ivl_done       ; elapse silently, do not latch
-                set     2,(hl)              ; PENDING (ZTS_PENDING)
-                call    trap_pend   ; wake the run-loop dispatcher
-ep_ivl_done:
-    ENDIF
-                ; --- STRIG 0..4 (entries ZTI_STRIG0..+4): joystick trigger edges ---
-                ; docs/spec-traps-t2-strig.md §4. A trigger is sampled while its entry
-                ; is ON or SERVICING, not while OFF or STOP. Both sampled states have
-                ; bit 0 set (ON=01, SERVICING=11) and neither unsampled one does
-                ; (OFF=00, STOP=10), so the whole test is one `bit 0`.
-                ; A press while the handler runs is latched (VG-8020-measured, §1.1
-                ; case I): it cannot fire then (state != ON), but trap_return_check
-                ; re-raises TRAPPEND when RETURN restores ON, so it fires exactly
-                ; once afterwards. A press during OFF/STOP is forgotten (§1.2, G/H);
-                ; one predating an ENABLE is handled by the arming statement seeding
-                ; the shadow.
-                ; GTTRIG is a published page-0 BIOS entry: a plain `call`, not a
-                ; CALSLT. It is documented "Registers: All", so BC/IX/IY join the
-                ; saved set (AF/DE/HL are already guarded above).
-                push    bc
-                push    ix
-                push    iy
-                ld      hl,ZTRAP+ZTI_STRIG0*ZTRAP_ENTSZ
-                ld      e,0                 ; E = trigger number 0..4
-ep_strig_lp:
-                bit     0,(hl)              ; state bit 0 = ON or SERVICING (see above)
-                jr      z,ep_strig_next     ; OFF / STOP -> not sampled at all
-                push    hl
-                push    de
-                ld      a,e                 ; A = trigger number for GTTRIG
-                call    GTTRIG              ; A = $00 released / $FF pressed
-                pop     de
-                pop     hl
-                or      a
-                jr      nz,ep_strig_down
-                res     6,(hl)              ; released -> the shadow follows the level
-                jr      ep_strig_next       ; down, so the NEXT press is an edge
-ep_strig_down:
-                bit     6,(hl)
-                jr      nz,ep_strig_next    ; still held since last frame -> no edge
-                set     6,(hl)              ; 0->1 edge: latch the level...
-                set     2,(hl)              ; ...and the entry's PENDING (ZTS_PENDING)
-                call    trap_pend   ; wake the run-loop dispatcher
-ep_strig_next:
-                inc     hl
-                inc     hl
-                inc     hl                  ; next entry (3 B)
-                inc     e
-                ld      a,e
-                cp      5                   ; STRIG 0..4
-                jr      c,ep_strig_lp
-                pop     iy
-                pop     ix
-                pop     bc
-                pop     de
-                pop     hl
-ep_out:
-                pop     af
-                ret
-
 ; ===========================================================================
 ; The dispatch half (docs/spec-traps-t1-stop-reslice.md). Resident page-1, EI run
 ; loop, RAM-only. Reached from the run-loop TRAPPEND gate (check_traps) and the
@@ -342,59 +154,34 @@ ztrap_entry:
                 add     hl,de               ; ZTRAP + 3A
                 ret
 
-; set_state: set a ZTRAP entry's tri-state, maintaining the TRAPENA (# ON) count.
-;   IN: HL -> entry state byte;  A = new state (ZTS_OFF / ZTS_ON / ZTS_STOP).
-;   OFF also clears PENDING (a disabled trap forgets its latched event); ON/STOP
-;   preserve it. TRAPENA += 1 on (old!=ON -> new==ON), -= 1 on (old==ON -> new!=ON).
-;   Clobbers A, B, C. Preserves HL, DE.
+; set_state: a trap statement's ON / OFF / STOP on a ZTRAP entry, in the reference's
+; bits (bit 0 on, bit 1 stopped or in the handler, bit 2 the event):
+;   OFF  -> 00: the event is forgotten.
+;   ON   -> 01, the event kept; a kept event wakes the dispatcher one statement on
+;           (trap_pend_late): `INTERVAL ON:C=C+1:C=C+1` -> the handler sees C=1.
+;   STOP -> bit 1 added, bit 0 and the event kept: from ON that is 03, so the
+;           interrupt still records an event (07) and the next ON runs the handler.
+;   IN: HL -> entry state byte;  A = ZTS_OFF / ZTS_ON / ZTS_STOP.
+;   OUT: C = the new byte. Clobbers A, B. Preserves HL, DE.
+; Evidence: scratchpad/AE_trapref2.out (INTERVAL STOP / OFF then ON),
+; scratchpad/traplatchwhen_run.out (the statement of grace).
 set_state:
-                ld      c,a                 ; C = new state
-                ld      a,(hl)
-                ld      b,a                 ; B = old byte (holds PENDING)
-                and     ZTS_STATE_MASK      ; A = old state
-                cp      ZTS_ON
-                jr      z,ss_wason
-                ; old != ON: inc TRAPENA only if new == ON
-                ld      a,c
-                cp      ZTS_ON
-                jr      nz,ss_write
-                ld      a,(TRAPENA)         ; not `ld hl,TRAPENA / inc (hl)`: HL must
-                inc     a                   ; survive, it is the entry byte ss_write
-                ld      (TRAPENA),a         ; stores to.
-                jr      ss_write
-ss_wason:
-                ; old == ON: dec TRAPENA unless new is still ON
-                ld      a,c
-                cp      ZTS_ON
-                jr      z,ss_write
-                ld      a,(TRAPENA)         ; not `ld hl,TRAPENA / dec (hl)`: as above
-                dec     a
-                ld      (TRAPENA),a
-ss_write:
-                ld      a,c
-                or      a                   ; new == OFF?
-                jr      z,ss_off
+                ld      b,(hl)              ; B = the old byte
+                or      a
+                jr      z,ss_put            ; OFF: 00
+                cp      ZTS_STOP
                 ld      a,b
-                and     ZTS_PENDING+ZTS_SHADOW  ; keep the latched PENDING bit AND the
-                                            ; device edge shadow: `STRIG(n) ON` on an
-                                            ; already-ON trap takes this path and does
-                                            ; not re-seed, so clearing the shadow would
-                                            ; let a trigger held across it fake a 0->1
-                                            ; edge on the next frame.
-                or      c                   ; | new state
+                jr      z,ss_stop
+                and     ZTS_PENDING         ; ON: the event kept, bit 1 dropped
+                or      ZTS_ON
                 ld      (hl),a
-                ret
-ss_off:
-                ; OFF keeps the edge shadow: a device held across the state change
-                ; must not fake a 0->1 edge afterwards. Case: `ON STOP GOSUB` +
-                ; `STOP ON`, handler runs, then `STOP OFF` with the key still down
-                ; -- the VG-8020 answers `< 1 >`, because rp_break must re-read the
-                ; level against a shadow that is still set. PENDING is still
-                ; dropped, which is what OFF is for.
-                ; Evidence: scratchpad/ctrlstop_probe.py.
-                ld      a,b
-                and     ZTS_SHADOW          ; OFF: state 0, PENDING cleared,
-                ld      (hl),a              ; the device edge shadow KEPT
+                ld      c,a
+                bit     2,a                 ; an event kept across STOP?
+                ret     z
+                jp      trap_pend_late
+ss_stop:        or      ZTS_STOP            ; STOP: bit 1 added
+ss_put:         ld      (hl),a
+                ld      c,a
                 ret
 
 ; ct_find: scan ZTRAP for the highest-priority firable entry.
@@ -448,13 +235,7 @@ check_traps:
                 ; control pool, so "too many nested in-service traps" is the same
                 ; overflow as any other and ctl_alloc below decides it.
                 ; --- fire: HL=&state, C=idx, DE=handler ---
-                ld      a,(hl)
-                and     ZTS_SHADOW          ; KEEP the device edge shadow (bit 6) --
-                or      ZTS_SERVICING       ; dropping it would let a trigger still held
-                ld      (hl),a               ; when the handler RETURNs re-fire.
-                                            ; PENDING (bit 7) is cleared, state = SERVICING.
-                ld      hl,TRAPENA
-                dec     (hl)
+                ld      (hl),ZTS_SERVICING  ; the event taken, the handler running (03)
                 pop     hl                  ; HL = resume ptr
                 push    de                  ; save handler link across gosub_push
                 call    gosub_push          ; push [CURLINE][resume=HL]; BC(idx) kept; CF=full
@@ -485,9 +266,6 @@ check_traps:
                 ld      (FSP),hl
                 ld      hl,TRAPSVC
                 inc     (hl)
-                ; The `and ZTS_SHADOW` above carries the entry's edge shadow into
-                ; SERVICING, so the triggering Ctrl-STOP, still held when the handler
-                ; is entered, is not a fresh edge and cannot re-latch.
                 pop     hl                  ; HL = handler link
                 ld      (CURLINE),hl        ; branch: rp_lp runs the handler line fresh
                 scf                         ; (leave TRAPPEND set: a 2nd pending trap
@@ -502,8 +280,9 @@ ct_none:
 ; below the current (pre-pop) GOSUB frame. Called from ex_return only when
 ; TRAPSVC!=0. The top record is at TSP: [prevTSP:2][idx:1]. If its end equals GSP
 ; this RETURN is the trap frame's own: pop the record, and iff the entry is still
-; SERVICING (a handler X OFF/ON/STOP overrides) set it back to ON (+TRAPENA, and
-; re-raise TRAPPEND if a fresh PENDING re-latched during the handler). No match ->
+; 03 set it back to ON (and re-raise TRAPPEND if an event came in during
+; the handler). The handler's own OFF or ON stands; its STOP is the same 03, so
+; RETURN clears it, as the bits leave no other reading. No match ->
 ; a normal/nested RETURN, leave everything. Clobbers A, BC, DE, HL.
 trap_return_check:
                 ; The record is read first (TSP is valid: the caller tested
@@ -538,10 +317,7 @@ trap_return_check:
     IF ZTS_SERVICING != 3 || ZTS_ON != 1
                 db      TRAP_RETURN_CHECK_NEEDS_SERVICING_3_ON_1
     ENDIF
-                ld      a,(hl)              ; PENDING, read before HL moves
-                ld      hl,TRAPENA
-                inc     (hl)                ; one more trap ON
-                and     ZTS_PENDING         ; re-latched in the handler?
+                bit     2,(hl)              ; an event while the handler ran?
                 ret     z
                 jp      trap_pend           ; yes -> fire again at the next boundary
                 ; No grace after RETURN, as on the VG-8020: a handler that outlasts

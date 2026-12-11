@@ -309,32 +309,35 @@ Run on the VG-8020 and on zerobas on 2026-10-09; both print exactly this
 
 ## How zerobas does it
 
-The interrupt is C-BIOS's: its routine at `&H0038` counts `JIFFY`, scans the
-keyboard and calls the documented hook `H.TIMI` (`&HFD9F`). zerobas points the
-hook (`play_install` in [basic/playsvc.asm](../../basic/playsvc.asm)) at
-`htimi_guard` in [basic/subromcall.asm](../../basic/subromcall.asm). The guard
-first samples the sprite collision flag
-([basic/sprtrap-body.inc](../../basic/sprtrap-body.inc)); then, if the main ROM
-is mapped in, it runs `htimi_service` in [basic/traps.asm](../../basic/traps.asm):
-`event_poll` (the Ctrl-STOP hold count, the `INTERVAL` counter, the `STRIG`
-buttons through the BIOS `GTTRIG`), then `play_service`, which plays one frame
-of music. When a sub-ROM routine holds that part of memory, both are skipped
-for the frame; the sprite sample is not. The `KEY` trap's event comes from
-the keyboard scan itself, as on the reference: the repacked C-BIOS checks
-`FNKFLG`, `CURLIN` and the key's `TRPTBL` entry before typing a function key
-(C-BIOS took zerobas's proposal as its commit fff98e8, the repack's base since 2026-11-22;
-until 2026-11-22 it called a zerobas routine through a RAM hook at `&HFFCF`
-instead).
+The interrupt is C-BIOS's, and so is the event side of every trap except STOP,
+as on the reference. Its routine at `&H0038` calls the documented hook `H.TIMI`
+(`&HFD9F`), which zerobas leaves alone (hooks are for extensions, such as a disk
+ROM), then raises the `SPRITE` event when the VDP reports a collision, counts
+`INTCNT` down and raises the `INTERVAL` event when it runs out (starting again
+from `INTVAL`), plays one frame of music, scans the keyboard and raises a `STRIG`
+event on a button's press. Each event goes through one rule, the reference's: an
+entry that is on gets its event bit, and when it is neither stopped nor in its
+handler `ONGSBF` is set too. The `KEY` trap's event comes from the keyboard scan
+itself: the repacked C-BIOS checks `FNKFLG`, `CURLIN` and the key's `TRPTBL`
+entry before typing a function key (C-BIOS took zerobas's proposal as its
+commit fff98e8). The others are zerobas's repack patch `traps-bios.patch`
+([cbios-repack/README.md](../../cbios-repack/README.md)), measured on the
+VG-8020 ([AE_trapref.out](../../scratchpad/AE_trapref.out) ..
+[AE_trapref3.out](../../scratchpad/AE_trapref3.out)) and written as a C-BIOS
+change. None of it touches page 1, so a sub-ROM routine holding that part of
+memory never costs a frame.
 Ctrl-STOP is read with the BIOS `BREAKX` by the run loop (`rp_exec` and
 `rp_break` in [basic/program.asm](../../basic/program.asm)).
 
 The trap table is the reference's `TRPTBL` order: `ZTRAP`
 in [basic/sysvars.inc](../../basic/sysvars.inc), 18 entries (`KEY` 1–10, `STOP`,
-`SPRITE`, `STRIG` 0–4, `INTERVAL`) of a status byte (off, on, stopped, in
-service; bit 2 the event; bit 6 zerobas's own edge bit for buttons and
-Ctrl-STOP) and the handler's line. zerobas keeps its `INTERVAL` counters and
-bookkeeping in the unused rest of `TRPTBL`, where the reference has zeros.
-The interrupt side only sets bits and the `TRAPPEND` flag, which is `ONGSBF`. The
+`SPRITE`, `STRIG` 0–4, `INTERVAL`) of a status byte in the reference's bits
+(bit 0 on; bit 1 stopped, or in the handler; bit 2 the event) and the handler's
+line. `INTERVAL`'s period and count are the published `INTVAL` and `INTCNT`.
+zerobas keeps its own bookkeeping in the unused rest of `TRPTBL`, where the
+reference has zeros. The interrupt side only sets bits and the `TRAPPEND` flag,
+which is `ONGSBF`; Ctrl-STOP's event is BASIC's, from the `INTFLG` the
+interrupt sets, and its repeat while held is the keyboard's auto-repeat. The
 run loop reads that flag at `rp_trapchk`, and `check_traps` in
 [basic/traps.asm](../../basic/traps.asm) pushes an ordinary `GOSUB` frame plus
 a small service record, marks the trap in service and jumps to the handler.

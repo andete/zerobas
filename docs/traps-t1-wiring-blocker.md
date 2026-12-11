@@ -1,5 +1,12 @@
 # Interrupt-traps T1 — resident-poll wiring BLOCKED (2026-07-24)
 
+> **2026-12-11 (D-TRAPSISR): the event side moved into the BIOS interrupt.** C-BIOS's `keyint` now raises
+> SPRITE, INTERVAL (the published `INTCNT` / `INTVAL`) and STRIG itself, by the reference's rule, as it already
+> did KEY; STOP stays BASIC's (`rp_break`, from `INTFLG`). The H.TIMI seam (`play_install`, `htimi_guard`,
+> `event_poll`, `sprtrap-body.inc`), the bit-6 edge shadow, `TRAPENA` and `STOPHOLD` are gone, and the entry bits
+> are the reference's (bit 0 on, bit 1 stopped or in the handler, bit 2 the event). What this page says about
+> those is the earlier design. Current: [concepts/interrupts-and-traps.md](concepts/interrupts-and-traps.md).
+
 ## ✅✅ RESOLVED (2026-07-24, commit c355c1d) — H.TIMI page-1-safety guard landed
 
 The blocker is **fixed and committed**. `play_install` now routes H.TIMI through a PAGE-0-resident

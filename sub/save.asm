@@ -35,8 +35,7 @@
 ; Interrupts. The cassette engines hold the CPU for the length of a tape write.
 ; subrom_call enters DI, so this tenant re-enables interrupts at entry and
 ; disables them before returning. An IRQ vectors to $0038 in main page 0, which
-; stays mapped throughout a page-1 tenant, and htimi_guard (basic/subromcall.asm)
-; sees that page 1 is not main-ROM and skips the PLAY/trap seam for that frame.
+; stays mapped throughout a page-1 tenant; the interrupt's work is all in page 0.
 ;
 ; Marshalling: SV_OP in (the engine selector), SV_STAT out (0 = written,
 ; 19 = the tape write broke). subrom_call clobbers every register and forces CF=0
@@ -57,9 +56,7 @@ save_tenant:
                 xor     a
                 ld      (DISKOP_ERR),a      ; no DSKIO failure pending
                 ld      (SV_STAT),a         ; assume success; sv_tape_err flips it
-                ei                          ; the tape engines need a live ISR;
-                                            ; htimi_guard makes that safe while
-                                            ; page 1 is ours
+                ei                          ; the tape engines need a live ISR
                 call    svt_go              ; every engine, and sv_fail's
                                             ; abort, returns HERE
                 di                          ; subrom_call's CALSLT returns under DI

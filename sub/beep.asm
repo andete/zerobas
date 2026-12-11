@@ -6,8 +6,8 @@
 ; The body is direct PSG port I/O plus a counted loop; it calls nothing, so it is
 ; closed over page 0 and page 1. tests/test_beep.py pins the PSG write order.
 ; The `ei` across the delay is safe: while a page-1 tenant runs, page 0 is main's,
-; so an interrupt takes main's own $0038, and htimi_guard (basic/subromcall.asm)
-; serves the frame with main's page 1 mapped back and gives this page back after.
+; so an interrupt takes the BIOS's own $0038, whose work (music, traps, keyboard)
+; is all in page 0.
 ;
 ; Clean-room: own design -- direct PSG port I/O against the public register
 ; documentation, with the audible result black-box checked on the VG-8020.

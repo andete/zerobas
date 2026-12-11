@@ -7,8 +7,7 @@
 ; Contents: subrom_call and subrom_absent_error (the runtime dispatcher into a
 ; sub-ROM tenant, with sr_slot saving IY), the inline-byte call stubs sr_inl0 /
 ; sr_inl1 / sc_inl0 / sc_inl1 and sc_call (tenant call that raises when the sub-ROM
-; is absent), deffn_subcall, st_play (the music start), htimi_guard (the H.TIMI hook,
-; which includes basic/sprtrap-body.inc), zks_p2 (tail of the function-key repaint)
+; is absent), deffn_subcall, st_play (the music start), zks_p2 (tail of the function-key repaint)
 ; and fch_park. The discovery recorder try_sub_slot is in basic/subrom-boot.asm.
 ;
 ; Why page 0: these bodies must stay below $4000. They are reached from contexts where
@@ -201,53 +200,6 @@ stp_lp:
                 djnz    stp_lp
                 ret
 
-; htimi_guard: page-1-safety gate for the H.TIMI hook. play_install points H.TIMI
-; here instead of straight at play_service (docs/spec-traps-t1-htimi-page1-safety.md).
-; play_service is main-ROM page-1 resident, but a VBLANK can land while page 1 is
-; switched out to a sub-ROM page-1 tenant: the FATPRIM tenant's dskio_calslt CALSLTs
-; DSKIO, which EIs, so tenants do not always run DI. Jumping to play_service then
-; would execute sub-ROM bytes (docs/traps-t1-wiring-blocker.md). This guard is page-0 resident (page 0 is untouched
-; during a page-1 tenant). It reads the page-1 primary-slot field and falls through
-; to event_poll only when main ROM is mapped there; otherwise it maps main ROM's
-; page 1 in for the call and the tenant's page 1 back after, so the frame is served,
-; not skipped (a skip on every frame starved PLAY while math_wrap runs EI).
-; Register-transparent (only AF), DI.
-;
-; Main ROM = primary slot 0 (page-1 field bits 3-2 == 00) is a standing merged-machine
-; invariant (C-BIOS boots our 32 KB ROM from slot 0; init_ext_roms relies on the same),
-; so a zero field means main ROM is mapped and any nonzero value means a sub-ROM
-; (slot 3-x) tenant owns page 1. Primary-only test suffices for the slot-0-main /
-; slot-3-2-sub layout. Sources: port $A8 primary-slot field (MSX2 TH slot
-; architecture); own-design gate. No reference-ROM disassembly.
-htimi_guard:
-                push    af
-    IF TRAPS_T4
-                ; SPRITE trap: sampled HERE, ahead of the slot test, because it must
-                ; run on every frame, including the ones the guard would skip
-                ; (spec-traps-t4-sprite.md §3.1); being
-                ; low-region it cannot be hidden by a page-1 tenant window. Inlined
-                ; (not called) because a call+ret costs 4 B of the low region.
-                include "basic/sprtrap-body.inc"
-    ENDIF
-                in      a,(PSLTREG)         ; current slot config (page-1 = bits 3-2)
-                and     %00001100           ; isolate the page-1 primary field
-                jr      nz,htg_skip         ; nonzero -> a sub-ROM tenant owns page 1
-                pop     af
-                jp      event_poll          ; main page 1 mapped -> safe: poll traps then
-                                            ; fall into play_service; its ret -> ISR
-htg_skip:
-                ; This code is page 0, so it can map main ROM's page 1 back (primary
-                ; slot 0, the invariant above) without paging itself out, run the
-                ; traps poll + PLAY, and give page 1 back to the tenant.
-                in      a,(PSLTREG)
-                push    af                  ; the tenant's slot layout
-                and     %11110011           ; page 1 -> primary slot 0: main ROM
-                out     (PSLTREG),a
-                call    event_poll          ; traps poll, then PLAY; runs DI (ISR)
-                pop     af
-                out     (PSLTREG),a         ; page 1 back to the tenant
-                pop     af
-                ret                         ; -> ISR
 
 ; ===========================================================================
 ; The page-0 interrupt path (docs/spec-basic-subrom-trampoline.md): the sub ROM's own

@@ -156,7 +156,7 @@ in [sub/graphics.asm](../../sub/graphics.asm):
 - `ON SPRITE GOSUB` is parsed by `ex_on_sprite` in
   [basic/trapstmt.asm](../../basic/trapstmt.asm) (the main ROM's low region since
   2026-11-04; the second sub-ROM's from 2026-10-21), which arms the handler; the once-per-frame collision check is
-  [basic/sprtrap-body.inc](../../basic/sprtrap-body.inc).
+  the BIOS interrupt's, as on the reference ([interrupts-and-traps.md](../concepts/interrupts-and-traps.md)).
 
 ## Related concepts
 

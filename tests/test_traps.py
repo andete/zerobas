@@ -6,13 +6,12 @@ repack-only trap code is present).
 
 These are the §9.1 host tests of docs/spec-traps-t1-stop-reslice.md: the tri-state,
 auto-STOP, PENDING latch and GSP-match service-stack logic. They poke
-ZTRAP/TRAPENA/TRAPPEND/TRAPSVC and the control pool directly, call set_state /
 ct_find / check_traps / trap_return_check by label and assert the RAM result.
 End-to-end Ctrl-STOP -> handler -> RETURN -> resume is covered by the openMSX
 stop-trap-acceptance differential (§9.2).
 
 Oracle: the documented trap semantics (arc spec §3): only state==ON fires; firing
-auto-suspends to SERVICING and drops the ON count; OFF clears PENDING; a RETURN whose
+auto-suspends to SERVICING; OFF clears PENDING; a RETURN whose
 GSP matches the service record re-enables the trap to ON.
 """
 
@@ -34,7 +33,6 @@ RELOC_BASE = 0x2781
 # trap state-byte encoding (basic/sysvars.inc)
 ZTS_OFF, ZTS_ON, ZTS_STOP, ZTS_SERVICING = 0, 1, 2, 3
 ZTS_PENDING = 0x04        # bit 2, the reference's TRPTBL event bit
-ZTS_SHADOW = 0x40         # the per-entry device edge shadow
 ZTI_STOP = 10             # the reference's TRPTBL order: KEY 0-9, STOP 10,
 ZTI_STRIG0 = 12           # SPRITE 11, STRIG n -> entry 12 + n, INTERVAL 17
 ENTSZ = 3
@@ -75,46 +73,33 @@ def set_entry(m, idx, state, handler=0, pending=False):
 # ---------------------------------------------------------------------------
 
 def t_set_state(fails):
+    """The statements' states in the reference's bits (scratchpad/AE_trapref2.out):
+    OFF -> 00 (the event forgotten); ON -> 01 with the event kept; STOP adds bit 1 and
+    keeps bit 0 and the event, so STOP after ON is 03."""
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
     e = stop_entry(m)
-    TRAPENA = m.addr("TRAPENA")
-
-    # OFF -> ON: TRAPENA +1, state ON, PENDING preserved
+    cases = (
+        ("OFF->ON keeps the event", ZTS_OFF | ZTS_PENDING, ZTS_ON, ZTS_ON | ZTS_PENDING),
+        ("ON->STOP is 03, the event kept", ZTS_ON | ZTS_PENDING, ZTS_STOP, 3 | ZTS_PENDING),
+        ("OFF->STOP is 02", ZTS_OFF, ZTS_STOP, ZTS_STOP),
+        ("ON->OFF forgets the event", ZTS_ON | ZTS_PENDING, ZTS_OFF, ZTS_OFF),
+        ("STOP(03)->ON drops bit 1", 3 | ZTS_PENDING, ZTS_ON, ZTS_ON | ZTS_PENDING),
+        ("ON->ON", ZTS_ON, ZTS_ON, ZTS_ON),
+    )
+    for label, old, new, want in cases:
+        reset_traps(m)
+        m.poke(e, bytes([old]))
+        m.call("set_state", hl=e, a=new)
+        fails = check(fails, f"set_state {label}", m.peek(e)[0], want)
+    # ON with an event kept wakes the dispatcher one statement on (trap_pend_late: 2)
     reset_traps(m)
-    m.poke(e, bytes([ZTS_OFF | ZTS_PENDING]))     # OFF but a stale PENDING bit
-    m.poke(TRAPENA, b"\x00")
+    m.poke(e, bytes([3 | ZTS_PENDING]))
     m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "set_state OFF->ON state", m.peek(e)[0] & 3, ZTS_ON)
-    fails = check(fails, "set_state OFF->ON keeps PENDING", m.peek(e)[0] & ZTS_PENDING, ZTS_PENDING)
-    fails = check(fails, "set_state OFF->ON TRAPENA", m.peek(TRAPENA)[0], 1)
-
-    # ON -> STOP: TRAPENA -1, PENDING preserved (suspend remembers)
-    m.poke(e, bytes([ZTS_ON | ZTS_PENDING]))
-    m.poke(TRAPENA, b"\x01")
-    m.call("set_state", hl=e, a=ZTS_STOP)
-    fails = check(fails, "set_state ON->STOP state", m.peek(e)[0] & 3, ZTS_STOP)
-    fails = check(fails, "set_state ON->STOP keeps PENDING", m.peek(e)[0] & ZTS_PENDING, ZTS_PENDING)
-    fails = check(fails, "set_state ON->STOP TRAPENA", m.peek(TRAPENA)[0], 0)
-
-    # ON -> OFF: TRAPENA -1, PENDING CLEARED (disabled forgets)
-    m.poke(e, bytes([ZTS_ON | ZTS_PENDING]))
-    m.poke(TRAPENA, b"\x01")
-    m.call("set_state", hl=e, a=ZTS_OFF)
-    fails = check(fails, "set_state ON->OFF state", m.peek(e)[0] & 3, ZTS_OFF)
-    fails = check(fails, "set_state ON->OFF clears PENDING", m.peek(e)[0] & ZTS_PENDING, 0)
-    fails = check(fails, "set_state ON->OFF TRAPENA", m.peek(TRAPENA)[0], 0)
-
-    # STOP -> ON: TRAPENA +1 (a re-enable of a suspended trap)
-    m.poke(e, bytes([ZTS_STOP | ZTS_PENDING]))
-    m.poke(TRAPENA, b"\x00")
+    fails = check(fails, "set_state ON with an event: TRAPPEND 2", m.peek(m.addr("TRAPPEND"))[0], 2)
+    reset_traps(m)
+    m.poke(e, bytes([ZTS_STOP]))
     m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "set_state STOP->ON TRAPENA", m.peek(TRAPENA)[0], 1)
-
-    # ON -> ON: no TRAPENA change (idempotent re-arm)
-    m.poke(e, bytes([ZTS_ON]))
-    m.poke(TRAPENA, b"\x01")
-    m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "set_state ON->ON TRAPENA unchanged", m.peek(TRAPENA)[0], 1)
+    fails = check(fails, "set_state ON with no event: TRAPPEND 0", m.peek(m.addr("TRAPPEND"))[0], 0)
     return fails
 
 
@@ -150,7 +135,6 @@ def t_check_traps_fire(fails):
     HANDLER = 0x5AA5          # arbitrary "line link" -- check_traps only stores it
     STMT = 0x9C40            # the resume statement pointer passed in HL
     set_entry(m, ZTI_STOP, ZTS_ON, handler=HANDLER, pending=True)
-    m.poke(m.addr("TRAPENA"), b"\x01")
     m.poke(m.addr("TRAPPEND"), b"\x01")
     m.poke(m.addr("TRAPSVC"), b"\x00")
     # The frames come out of one descending pool; the harness stands in for the
@@ -171,7 +155,6 @@ def t_check_traps_fire(fails):
     fails = check(fails, "check_traps fired (CF=1)", carry(r), True)
     fails = check(fails, "STOP now SERVICING", m.peek(e)[0] & 3, ZTS_SERVICING)
     fails = check(fails, "STOP PENDING cleared", m.peek(e)[0] & ZTS_PENDING, 0)
-    fails = check(fails, "TRAPENA dropped to 0", m.peek(m.addr("TRAPENA"))[0], 0)
     fails = check(fails, "TRAPSVC bumped to 1", m.peek(m.addr("TRAPSVC"))[0], 1)
     fails = check(fails, "CURLINE = handler", m.peek(m.addr("CURLINE"), 2), bytes([HANDLER & 0xFF, HANDLER >> 8]))
     # GSP advanced by one frame; the record's gsp == that new GSP.
@@ -238,22 +221,18 @@ def t_trap_return_check(fails):
     m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
     e = stop_entry(m)
 
-    # gsp MATCH: SERVICING -> ON, TRAPENA +1, TRAPSVC popped to 0
     reset_traps(m)
     m.poke(e, bytes([ZTS_SERVICING]))
-    m.poke(m.addr("TRAPENA"), b"\x00")
     m.poke(m.addr("TRAPSVC"), b"\x01")
     seed_pool(m)
     GSPV = seed_record(m, ZTI_STOP)             # this RETURN's GSP == the record
     m.call("trap_return_check")
     fails = check(fails, "return match: SERVICING->ON", m.peek(e)[0] & 3, ZTS_ON)
-    fails = check(fails, "return match: TRAPENA +1", m.peek(m.addr("TRAPENA"))[0], 1)
     fails = check(fails, "return match: TRAPSVC popped", m.peek(m.addr("TRAPSVC"))[0], 0)
 
     # gsp MISMATCH: a normal/nested RETURN -> nothing changes
     reset_traps(m)
     m.poke(e, bytes([ZTS_SERVICING]))
-    m.poke(m.addr("TRAPENA"), b"\x00")
     m.poke(m.addr("TRAPSVC"), b"\x01")
     seed_record(m, ZTI_STOP)
     # A nested GOSUB inside the handler: the pool descends, so a further frame puts
@@ -269,192 +248,11 @@ def t_trap_return_check(fails):
     # but still pop the record on a gsp match
     reset_traps(m)
     m.poke(e, bytes([ZTS_OFF]))               # handler did STOP OFF
-    m.poke(m.addr("TRAPENA"), b"\x00")
     m.poke(m.addr("TRAPSVC"), b"\x01")
     seed_record(m, ZTI_STOP)
     m.call("trap_return_check")
     fails = check(fails, "return match, handler-OFF: stays OFF", m.peek(e)[0] & 3, ZTS_OFF)
-    fails = check(fails, "return match, handler-OFF: TRAPENA unchanged", m.peek(m.addr("TRAPENA"))[0], 0)
     fails = check(fails, "return match, handler-OFF: record popped", m.peek(m.addr("TRAPSVC"))[0], 0)
-    return fails
-
-
-def t_strig_shadow(fails):
-    """The device edge shadow (docs/spec-traps-t2-strig.md §3), bit 6 of the entry
-    byte. It must survive every state write that is not an explicit re-seed, because
-    it stops a trigger held across a fire/RETURN (or across a redundant
-    `STRIG(n) ON`) from faking a fresh 0->1 press. The VG-8020 fires exactly once
-    for a 3 s hold (oracle Q2); each assertion below is one way that could silently
-    become "fires every frame"."""
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
-    e0 = m.addr("ZTRAP") + ZTI_STRIG0 * ENTSZ
-    HANDLER = 0x5AA5
-
-    # 1. check_traps' ON -> SERVICING write must preserve bit 6 (and still clear
-    #    PENDING). A plain `ld (hl),ZTS_SERVICING` fails this.
-    reset_traps(m)
-    m.poke(e0, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
-    m.poke_w(e0 + 1, HANDLER)
-    m.poke(m.addr("TRAPENA"), b"\x01")
-    m.poke(m.addr("TRAPPEND"), b"\x01")
-    m.poke(m.addr("TRAPSVC"), b"\x00")
-    seed_pool(m)
-    m.poke_w(m.addr("CURLINE"), 0x8000)
-    r = m.call("check_traps", hl=0x9C40)
-    fails = check(fails, "STRIG fire: CF=1", carry(r), True)
-    fails = check(fails, "STRIG fire: state SERVICING", m.peek(e0)[0] & 3, ZTS_SERVICING)
-    fails = check(fails, "STRIG fire: PENDING cleared", m.peek(e0)[0] & ZTS_PENDING, 0)
-    fails = check(fails, "STRIG fire: SHADOW PRESERVED", m.peek(e0)[0] & ZTS_SHADOW,
-                  ZTS_SHADOW)
-
-    # 2. trap_return_check's SERVICING -> ON must also keep bit 6, so a trigger still
-    #    held when the handler RETURNs does not immediately re-fire.
-    reset_traps(m)
-    m.poke(e0, bytes([ZTS_SERVICING | ZTS_SHADOW]))
-    m.poke(m.addr("TRAPSVC"), b"\x01")
-    seed_pool(m)
-    GSPV = seed_record(m, ZTI_STRIG0)
-    m.call("trap_return_check")
-    fails = check(fails, "STRIG return: SERVICING->ON", m.peek(e0)[0] & 3, ZTS_ON)
-    fails = check(fails, "STRIG return: SHADOW PRESERVED", m.peek(e0)[0] & ZTS_SHADOW,
-                  ZTS_SHADOW)
-
-    # 3. set_state must carry bit 6 through a state change. The load-bearing case is
-    #    ON -> ON (a redundant `STRIG(n) ON`, which deliberately does not re-seed):
-    #    dropping the shadow there would fire a held trigger on the next frame.
-    for label, old, new in (("ON->ON", ZTS_ON, ZTS_ON),
-                            ("ON->STOP", ZTS_ON, ZTS_STOP),
-                            ("STOP->ON", ZTS_STOP, ZTS_ON)):
-        reset_traps(m)
-        m.poke(e0, bytes([old | ZTS_SHADOW]))
-        m.poke(m.addr("TRAPENA"), bytes([1 if old == ZTS_ON else 0]))
-        m.call("set_state", hl=e0, a=new)
-        fails = check(fails, f"set_state {label}: state", m.peek(e0)[0] & 3, new)
-        fails = check(fails, f"set_state {label}: SHADOW kept",
-                      m.peek(e0)[0] & ZTS_SHADOW, ZTS_SHADOW)
-
-    # 4. OFF forgets PENDING but keeps the device edge shadow, which is a fact about
-    #    the device, not the trap's state. Measured against the VG-8020
-    #    (scratchpad/ctrlstop_probe.py, a 2 s Ctrl-STOP): rp_break consults the
-    #    shadow on a path that runs in the OFF state, and `STOP OFF` under a
-    #    still-held key answered `Break in 50` where the reference answers `< 1 >`.
-    #    STOP also has no seed (strig_flag re-seeds on ON, STOP does not), so the
-    #    preserved shadow is what stops a key held across OFF->ON faking a fresh
-    #    edge. Harmless where it is re-seeded (STRIG), necessary where it is not.
-    reset_traps(m)
-    m.poke(e0, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
-    m.poke(m.addr("TRAPENA"), b"\x01")
-    m.call("set_state", hl=e0, a=ZTS_OFF)
-    fails = check(fails, "set_state ON->OFF: state and PENDING cleared",
-                  m.peek(e0)[0] & ~ZTS_SHADOW, 0)
-    fails = check(fails, "set_state ON->OFF: SHADOW kept",
-                  m.peek(e0)[0] & ZTS_SHADOW, ZTS_SHADOW)
-    return fails
-
-
-def t_stop_shadow(fails):
-    """The STOP entry rides the same edge shadow as STRIG/KEY, and that is
-    load-bearing in a way the STRIG cases do not cover: Ctrl-STOP is the one event
-    source whose key is still held when its own handler is entered (spec §12.3).
-
-    The VG-8020 never aborts a handler: while the entry is ON or SERVICING, Ctrl-STOP
-    is edge-latched into PENDING and fires once after RETURN (a 100 ms tap and a 3 s
-    hold each give exactly one extra fire). The shadow is what makes the still-held
-    triggering key not an edge, so if any of these three writes drops bit 6 on the
-    STOP entry, spurious re-fires return with no grace timer to mask them.
-
-    The helpers are shared with STRIG, so this is a fence, not new logic: it pins
-    that ZTI_STOP is not special-cased out of the discipline by a later edit."""
-    m = Machine(RES_ROM, RES_SYM, rom_base=RELOC_BASE)
-    e = m.addr("ZTRAP") + ZTI_STOP * ENTSZ
-    HANDLER = 0x4C2A
-
-    # 1. the fire itself: ON -> SERVICING must keep bit 6, so the Ctrl-STOP still
-    #    down as the handler starts cannot look like a fresh press.
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_ON | ZTS_PENDING | ZTS_SHADOW]))
-    m.poke_w(e + 1, HANDLER)
-    m.poke(m.addr("TRAPENA"), b"\x01")
-    m.poke(m.addr("TRAPPEND"), b"\x01")
-    m.poke(m.addr("TRAPSVC"), b"\x00")
-    seed_pool(m)
-    m.poke_w(m.addr("CURLINE"), 0x8000)
-    r = m.call("check_traps", hl=0x9C40)
-    fails = check(fails, "STOP fire: CF=1", carry(r), True)
-    fails = check(fails, "STOP fire: state SERVICING", m.peek(e)[0] & 3, ZTS_SERVICING)
-    fails = check(fails, "STOP fire: SHADOW PRESERVED (was STOPGRACE's job)",
-                  m.peek(e)[0] & ZTS_SHADOW, ZTS_SHADOW)
-
-    # 2. RETURN: SERVICING -> ON must keep bit 6 too, or a key held across the whole
-    #    handler re-fires the instant it returns -- an infinite handler loop.
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_SERVICING | ZTS_SHADOW]))
-    m.poke(m.addr("TRAPSVC"), b"\x01")
-    seed_pool(m)
-    GSPV = seed_record(m, ZTI_STOP)
-    m.call("trap_return_check")
-    fails = check(fails, "STOP return: SERVICING->ON", m.peek(e)[0] & 3, ZTS_ON)
-    fails = check(fails, "STOP return: SHADOW PRESERVED",
-                  m.peek(e)[0] & ZTS_SHADOW, ZTS_SHADOW)
-
-    # 3. `STOP ON` must not drop the shadow through set_state. ex_stop deliberately
-    #    does not seed it either (unlike ex_strig_set): the VG-8020 re-fires a
-    #    self-re-arming handler under a held key, so a seed there would diverge.
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_ON | ZTS_SHADOW]))
-    m.poke(m.addr("TRAPENA"), b"\x01")
-    m.call("set_state", hl=e, a=ZTS_ON)
-    fails = check(fails, "STOP set_state ON->ON: SHADOW kept",
-                  m.peek(e)[0] & ZTS_SHADOW, ZTS_SHADOW)
-
-    # 4. rp_exec does not poll BREAKX's level (one read could tear); it consumes the
-    #    interrupt's edge latch INTFLG ($FC9B): 3 -> rp_break, 4 -> stop_pause,
-    #    0 -> on. One press is one latch, and the press's ^C is emptied when the trap
-    #    takes the latch. BREAKX / KILBUF / stop_pause are scripted; execution is
-    #    stopped at rp_trapchk by raising.
-    class _AtTrapchk(Exception):
-        pass
-
-    def stop_at_trapchk(mm):
-        raise _AtTrapchk
-
-    kil, brk, pause = [], [], []
-
-    def run_exec(intflg):
-        kil.clear(); brk.clear(); pause.clear()
-        m.poke(m.addr("INTFLG"), bytes([intflg]))
-        m.trap("KILBUF", lambda mm: kil.append(1))
-        m.trap("BREAKX", lambda mm: brk.append(1))
-        def sp(mm):
-            pause.append(1)
-            mm.cpu.a = 4                                # resumed by the next STOP
-        m.trap("stop_pause", sp)
-        m.trap("derive_directf", lambda mm: None)
-        m.trap("rp_trapchk", stop_at_trapchk)
-        m.poke(m.addr("DIRECTF"), b"\x00")
-        try:
-            m.call("rp_exec", hl=0x9C40)
-        except _AtTrapchk:
-            return True
-        return False
-
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_ON]))
-    reached = run_exec(0)
-    fails = check(fails, "latch 0: on to the dispatch", reached, True)
-    fails = check(fails, "latch 0: NO BREAKX at a statement boundary", len(brk), 0)
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_ON]))
-    reached = run_exec(4)
-    fails = check(fails, "latch 4 (STOP): the pause, then on", (reached, len(pause)), (True, 1))
-    reset_traps(m)
-    m.poke(e, bytes([ZTS_ON]))
-    m.poke_w(e + 1, HANDLER)
-    reached = run_exec(3)
-    fails = check(fails, "latch 3 + STOP ON + handler: no break, on to the dispatch", reached, True)
-    fails = check(fails, "latch 3: CONSUMED (INTFLG 0)", m.peek(m.addr("INTFLG"))[0], 0)
-    fails = check(fails, "latch 3: the press's ^C emptied once (KILBUF)", len(kil), 1)
-    fails = check(fails, "latch 3: the STOP entry PENDING", m.peek(e)[0] & ZTS_PENDING, ZTS_PENDING)
     return fails
 
 
@@ -465,8 +263,6 @@ def main():
     fails = t_check_traps_fire(fails)
     fails = t_check_traps_nofire(fails)
     fails = t_trap_return_check(fails)
-    fails = t_strig_shadow(fails)
-    fails = t_stop_shadow(fails)
     print()
     print("ALL PASS" if fails == 0 else f"{fails} FAILURE(S)")
     return 1 if fails else 0
@@ -474,3 +270,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
