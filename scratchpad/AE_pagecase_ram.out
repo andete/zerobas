@@ -1,0 +1,58 @@
+# D-COPYMOTOR: per page-case marker (scratchpad/pagecase/pagecase.com), which addresses of $EF95-$F1C8 each reference writes
+# (MW) and fetches as code (MX: the read at PC .. PC+3) -- addresses only, never a value. 'boot' = power-on to the first
+# marker (includes the RAM test). Cases: 1-5 RDBLK, 11-15 WRBLK of 1024 bytes at $1000 (p0), $3F00 (p0-1), $5000 (p1),
+# $7F00 (p1-2), $9000 (p2); 238 the end. CF-3300: copytime_probe.py EXTRA_TCL=mkmap.tcl; NMS 1200 (pages 1-2): timed keys.
+===== mk_cf.txt  markers in order: 1} 2} 3} 4} 5} 11} 12} 13} 14} 15} 238}
+  MW mk=boot $EF95-$F1C8
+  MW mk=1    $EF95-$F17C $F1BF-$F1C0 $F1C7
+  MW mk=2    $EF95-$F17C $F1BF-$F1C0 $F1C7
+  MW mk=3    $EF95-$F17C $F1BF-$F1C0 $F1C7
+  MW mk=4    $EF95-$F194 $F1BF-$F1C0 $F1C7
+  MW mk=5    $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=11   $EF95-$F17C $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=12   $EF95-$F17C $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=13   $EF95-$F17C $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=14   $EF95-$F194 $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=15   $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=238  $F1BF-$F1C0
+  MX mk=boot $EF95-$EFF9 $F005-$F015 $F043-$F05A $F0F2-$F148 $F15C-$F163 $F16F-$F175
+  MX mk=1    $EF95-$EFF9 $F005-$F015 $F043-$F05A $F0F2-$F135 $F16F-$F175
+  MX mk=2    $EF95-$EFF9 $F005-$F015 $F043-$F05A $F0F2-$F11E $F16F-$F175
+  MX mk=3    $EF95-$EFF9 $F005-$F015 $F043-$F05A $F0F2-$F11E $F16F-$F175
+  MX mk=4    $EF95-$EFB7 $F0F2-$F10B
+  MX mk=11   $EF95-$EFCF $EFD2-$EFEB $F016-$F023 $F026-$F036 $F043-$F05A $F079-$F087 $F08A-$F0C5 $F0F2-$F11E $F16F-$F175
+  MX mk=12   $EF95-$EFCF $EFD2-$EFEB $F016-$F023 $F026-$F036 $F043-$F05A $F079-$F087 $F08A-$F0C5 $F0F2-$F11E $F16F-$F175
+  MX mk=13   $EF95-$EFCF $EFD2-$EFEB $F016-$F023 $F026-$F036 $F043-$F05A $F079-$F087 $F08A-$F0C5 $F0F2-$F11E $F16F-$F175
+  MX mk=14   $EF95-$EFB7 $F0F2-$F10B
+===== mk_nms.txt  markers in order: 1} 2} 3} 4} 5} 11} 12} 13} 14} 15} 238}
+  MW mk=boot $EF95-$F1C8
+  MW mk=1    $EF97-$F137 $F1C1-$F1C2 $F1C7
+  MW mk=2    $EF97-$F137 $F1C1-$F1C2 $F1C7
+  MW mk=3    $EF97-$F137 $F1C1-$F1C2 $F1C7
+  MW mk=4    $EF97-$F196 $F1C1-$F1C2 $F1C7
+  MW mk=5    $F1C1-$F1C2 $F1C7
+  MW mk=11   $EF97-$F13A $F1C1-$F1C2 $F1C7
+  MW mk=12   $EF97-$F13A $F1C1-$F1C2 $F1C7
+  MW mk=13   $EF97-$F13A $F1C1-$F1C2 $F1C7
+  MW mk=14   $EF97-$F196 $F1C1-$F1C2 $F1C7
+  MW mk=15   $F1C1-$F1C2 $F1C7
+  MW mk=238  $F1C1-$F1C2
+  MX mk=boot $EF97-$F02A $F035-$F040 $F045-$F05B $F07E-$F0BD $F0CF $F10B-$F111
+  MX mk=1    $EF97-$F02A $F035-$F040 $F045-$F05B $F07E-$F0AA $F0CF $F10B-$F111
+  MX mk=2    $EF97-$F02A $F035-$F040 $F045-$F05B $F07E-$F093 $F10B-$F111
+  MX mk=3    $EF97-$F02A $F035-$F040 $F045-$F05B $F07E-$F093 $F10B-$F111
+  MX mk=4    $EF97-$EFC5 $EFD3-$EFF5
+  MX mk=11   $EF97-$F006 $F009-$F038 $F081-$F096 $F10E-$F114
+  MX mk=12   $EF97-$F006 $F009-$F038 $F081-$F096 $F10E-$F114
+  MX mk=13   $EF97-$F006 $F009-$F038 $F081-$F096 $F10E-$F114
+  MX mk=14   $EF97-$EFC5 $EFD3-$EFF5
+== mkmap.tcl
+# per-marker address maps over $EF95-$F1C8 (addresses only): W = written, X = fetched as code (the read at PC .. PC+3)
+set ::mk boot
+set ::mw [dict create]
+set ::mx [dict create]
+set ::ord {}
+debug set_watchpoint write_io 0x2E {} {set ::mk $::wp_last_value; lappend ::ord "[format %.3f [machine_info time]] $::mk"}
+debug set_watchpoint write_mem {0xEF95 0xF1C8} {} {dict set ::mw "$::mk:$::wp_last_address" 1}
+debug set_watchpoint read_mem {0xEF95 0xF1C8} {} {set d [expr {$::wp_last_address - [reg PC]}]; if {$d >= 0 && $d <= 3} {dict set ::mx "$::mk:$::wp_last_address" 1}}
+proc ::mkdump {fn} {set f [open $fn w]; puts $f "ORD $::ord"; puts $f "MW [dict keys $::mw]"; puts $f "MX [dict keys $::mx]"; close $f}

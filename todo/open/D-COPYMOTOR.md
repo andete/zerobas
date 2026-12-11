@@ -61,6 +61,15 @@
         $F079-$F0C5, $F0F2-$F148, $F15C-$F175; NMS 1200 $EF97-$F040, $F045-$F05B, $F07E-$F0C0, $F0CF, $F0D2, $F10B-$F114.
         Both write all of $EF95..$F194 during a COPY. Ours there: RND_HSEC / DBUF_DIRTY / BSV_* $EFEC-$EFF5, P1_BLIT
         $EFFE-$F018, the stack $F038-$F067, SLOT6_CTRL $F0A0, INIT_HIMEM $F195. The placement is Joost's call.
+      📏 **THE REFERENCES' TRANSFER CODE IS COPIED IN PER CALL (2026-12-11)** ([`AE_pagecase_ram.out`](../../scratchpad/AE_pagecase_ram.out),
+        per page-case marker, addresses only): in every RDBLK / WRBLK whose sectors go through the page-2 window, the
+        CF-3300 writes $EF95-$F17C and the NMS 1200 $EF97-$F137 afresh and then runs code inside that span; a call with
+        the DTA in page 2 writes and runs nothing there. A call with a sector across $8000 writes the whole 512 bytes
+        ($EF95-$F194 / $EF97-$F196, the sector's page-3 buffer). So both keep one 512-byte area just above their sector
+        buffers that is the transfer code's scratch and the across-$8000 buffer, rewritten each call: nothing persistent
+        lives there. Ours keeps persistent cells in that span (RND_HSEC, DBUF_DIRTY, FCH_RECLENS, P1_BLIT, SLOT6_CTRL)
+        beside boot-only and Disk-BASIC-statement scratch. The C-BIOS boot stack ($F0A0 down, the VG-8020's INIT SP
+        $F08E) also passes through it, at boot only.
       ➡️ THE FIX is the per-sector calls, not the motor: read / write a run of consecutive sectors of a cluster in ONE
         DSKIO (straight into / out of the DTA when the transfer covers whole sectors), so the driver's own loop takes
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY

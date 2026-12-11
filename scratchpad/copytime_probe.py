@@ -71,6 +71,10 @@ for m in machines:
         assert tcl.count(a2) == 1, "snap's close (execmap)"
         tcl = tcl.replace(a2, '  if {$tag eq "copy"} {puts $f "XR [dict keys $::xr]"; puts $f "XRC [dict keys $::xrc]";'
                               ' puts $f "XW [dict keys $::xw]"; puts $f "XWC [dict keys $::xwc]"}\n' + a2)
+    if os.environ.get("MKOUT"):
+        a3 = "  close $f }"
+        assert tcl.count(a3) == 1, "snap's close (mkout)"
+        tcl = tcl.replace(a3, '  if {$tag eq "copy"} {::mkdump $::env(MKOUT)}\n' + a3)
     # count from the MODE 40 step's snapshot to the COPY step's, which also writes the counts
     a = "  close $f }"
     assert tcl.count(a) == 1, "snap's close"
@@ -83,7 +87,9 @@ for m in machines:
     sf = os.path.join(td, "s.tcl")
     open(sf, "w").write(tcl)
     subprocess.run(omsx_preflight.guarded(["openmsx", "-machine", m, "-diska", dsk, "-command",
-                                           "set renderer none; set sound_driver null", "-script", sf]),
+                                           "set renderer none; set sound_driver null", "-script", sf]
+                                          # D-COPYMOTOR: EXTRA_TCL=<file> runs another script beside the driver
+                                          + (["-script", os.environ["EXTRA_TCL"]] if os.environ.get("EXTRA_TCL") else [])),
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2400)
     t = {}
     for ln in (open(out).read().splitlines() if os.path.exists(out) else []):
