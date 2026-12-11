@@ -271,13 +271,12 @@ disk_banner:
                 db      "ZB Disk BASIC 1.0"  ; both hosts print it
 disk_crlf:      db      13,10,0             ; (also the hand-over's CR LF, hrunc_tail)
 
-; u24_dbl -- DAC := E:HL, unsigned, as a double (E x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
+; u32_dbl -- DAC := DE:HL, unsigned, as a double (DE x 65536 + HL), through the NMS 1200's entries: $46FF (an unsigned
 ; word to a single, through CALBAS), $325C (DAC x the single BC:DE, a double), $3042 (to a double), $269A (DAC += ARG).
 ; Evidence: scratchpad/AE_nmscalbas_ref.out (LOF and LOC on the NMS 1200).
-u24_dbl:
+u32_dbl:
                 push    hl                  ; [the low word]
-                ld      l,e
-                ld      h,0
+                ex      de,hl
                 call    udb_sng             ; DAC := the high word
                 ld      bc,$6545
                 ld      de,$6053            ; the single 65536

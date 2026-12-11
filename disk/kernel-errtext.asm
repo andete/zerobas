@@ -344,6 +344,17 @@ fdc_wp_chkrdy:
                 ld      a, 2
                 scf
                 ret
+; bios_in (disk/runtime.asm's console code calls it; here for room) -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
+; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
+; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
+; push / call it replaces: four words while br_mainin_tmpl runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                push    de
+                push    bc
+                push    hl                  ; br_mainin_tmpl returns to the caller
+                di
+                jp      br_mainin_tmpl
                 ds      $75A5 - $, $00
                 ret                     ; $75A5: a kernel entry with no body: returns at once
 

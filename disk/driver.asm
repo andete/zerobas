@@ -294,7 +294,7 @@ fdc_wp_attempt:
                 ld      a, CMD_WRITE
                 ld      (FDC_STATUS), a
                 call    fdc_write_data_body
-                jp      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
+                jr      nc, fdc_io_done ; success: Cy = 0, HL = buffer + 512
                 ; failure: A = error code, Cy = 1
                 ; A = 0 is write-protect. `inc a / dec a` tests A = 0 and leaves Cy alone
                 ; (`cp 0` would clear the carry and report a failed write as success).

@@ -93,6 +93,11 @@ bsv_fl:
                 ld      (BSV_FL),a
                 jr      bsv_opt
 bsv_args:
+                or      a                   ; the statement must end here, before any file is touched:
+                jr      z,bsv_end           ; `BSAVE "T.BIN",&HC000,&HC00F,SX` is Syntax error with no T.BIN made
+                cp      ':'                 ; (the CF-3300: probes/disk/disk_probe_bsavevar.py, row svar)
+                jp      nz,hkd_syn
+bsv_end:
                 pop     de                  ; past the last address's word
                 push    hl                  ; the text, for the statement's end
                 ld      a,(BSV_FL)

@@ -157,7 +157,7 @@ The six published entries, then every PINNED address in `disk/*.asm` -- the refe
 | $5E10 | `mb_5e10` | no BDOS function named | disk/kernel-basent.asm `mb_5e10` |
 | $5FE5 | `(ret )` | no BDOS function named | disk/kernel-basent.asm `fdc_seek` |
 | $607B | `(ret )` | no BDOS function named | disk/kernel-basent.asm `ldir_11` |
-| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `fdc_wp_chkrdy` |
+| $75A5 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `bios_in` |
 | $77B8 | `(ret )` | no BDOS function named | disk/kernel-errtext.asm `ms_node` |
 | $782B | `k_782B` | no BDOS function named | disk/kernel-errtext.asm `k_782B` |
 | $7FC0 | `fw_done` | no BDOS function named | disk/runtime.asm `fw_done` |
@@ -298,8 +298,6 @@ The published MSX1 BIOS jump table (C-BIOS's on both targets, patched by cbios-r
 | ⚫ N/A | not a statement of its own — a syntax particle, a composite-only word, or one both references refuse | 13 | `ATTR$` `CALL` `DEF` `ELSE` `GET` `MAX` `OFF` `ON` `PUT` `STEP` `THEN` `TO` `USING` |
 
 ### What has been PROVEN, per rung
-
-Knife connectedness was measured on an earlier build (scratchpad-archive-2026-12-11-9-ga25272659-dirty); the knife's scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.
 
 | rung | what a tick requires | keywords proving it |
 |---|---|---|

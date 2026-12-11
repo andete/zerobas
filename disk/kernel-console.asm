@@ -328,13 +328,6 @@ gtime_body:
                 ld      d, a
                 ld      e, a
                 ret
-; --- innoe_body / dirin_body - the $544E INNOE / $5462 DIRIN canonical entries
-; Contracts: disk/docs/bdos/INNOE.md, DIRIN.md; identical at the probe's granularity
-; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
-; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
-innoe_body:
-                call    bios_in
-                jp      dirio_chget         ; CHGET + the shared exit (runtime.asm)
 login_body:
                 ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
                 ld      b, a                ; B := DRVCNT (loop counter, temporarily)
@@ -365,6 +358,19 @@ mnw_lp:
                 cp      '*'
                 jp      z,fbf_bad
                 djnz    mnw_lp
+                ret
+; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
+; The relocated kernel calls $5454 to emit its sign-on banner one character at a time. It is the disk
+; ROM's CONOUT: output the char in A via the BIOS CHPUT path ($00A2, through a genuine inter-slot call),
+; preserving BC/DE/HL/IX/IY. MSXDOS.SYS reaches it by a fixed immediate call. Body = conout_body;
+; `conout` just jumps to it.
+; Clean-room: $5454 is a cross-vendor de-facto-standard entry, byte-identical across seven vendors'
+; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
+; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
+; spec-diskrom-kernel.md §1.3).
+msr_have:
+                ld      a,b
+                or      a
                 ret
                 ds      $53A7 - $, $00  ; entry at $53A7
 k_53A7:
@@ -512,21 +518,15 @@ fat_total_clusters:
                 ret
                 ds      $544E - $, $00  ; entry at $544E
 k_544E:
-                jp      innoe_body      ; $544E: BDOS $08 INNOE canonical entry
+                                        ; $544E: BDOS $08 INNOE canonical entry
+; --- innoe_body / dirin_body - the $544E INNOE / $5462 DIRIN canonical entries
+; Contracts: disk/docs/bdos/INNOE.md, DIRIN.md; identical at the probe's granularity
+; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
+; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
+innoe_body:
+                call    bios_in
+                jp      dirio_chget         ; CHGET + the shared exit (runtime.asm)
 
-; --- MSX-DOS-1 kernel CONOUT entry: $5454 ($4000 + $1454; a3 §8.38) ---------
-; The relocated kernel calls $5454 to emit its sign-on banner one character at a time. It is the disk
-; ROM's CONOUT: output the char in A via the BIOS CHPUT path ($00A2, through a genuine inter-slot call),
-; preserving BC/DE/HL/IX/IY. MSXDOS.SYS reaches it by a fixed immediate call. Body = conout_body;
-; `conout` just jumps to it.
-; Clean-room: $5454 is a cross-vendor de-facto-standard entry, byte-identical across seven vendors'
-; disk ROMs in the shared ASCII-kernel block ($4768-$576F), the same ABI class as $4010 DSKIO /
-; $4016 GETDPB, never a byte copy (oracle-artifacts.md "Cross-vendor disk-ROM set";
-; spec-diskrom-kernel.md §1.3).
-msr_have:
-                ld      a,b
-                or      a
-                ret
                 ds      $5454 - $, $00  ; entry at $5454
 conout:
                 jp      conout_body     ; inter-slot CHPUT call

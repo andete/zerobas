@@ -86,17 +86,6 @@ dirioin_done:
                 pop     de
                 pop     hl
                 ret
-; bios_in -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
-; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
-; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
-; push / call it replaces: four words while br_mainin_tmpl runs.
-bios_in:
-                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
-                push    de
-                push    bc
-                push    hl                  ; br_mainin_tmpl returns to the caller
-                di
-                jp      br_mainin_tmpl
 ; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
 ; (conout_emit_e) sits above the FDC window and is reached by absolute call.
 ; Contract: char in E, A := E.

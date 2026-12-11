@@ -194,7 +194,7 @@ hkc_noto:
                 cp      ':'
                 jr      z,hkc_end
                 or      a
-                jp      nz,hkn_syn
+                jr      nz,hkn_syn
 hkc_end:
                 ld      hl,COPY_SRC
                 call    hk_srcfind          ; shared with NAME's no-AS

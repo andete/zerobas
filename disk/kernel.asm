@@ -880,9 +880,11 @@ msl_go:
                 ld      d,(hl)
                 inc     hl
                 ld      a,(hl)
-                ex      de,hl
-                ld      e,a                 ; E:HL = the value (24 bits: a floppy file's size)
-                call    u24_dbl
+                inc     hl
+                ld      h,(hl)
+                ld      l,a
+                ex      de,hl               ; DE:HL = the value, all 32 bits (LOC after PUT #1,1E9: 999999999)
+                call    u32_dbl
                 ld      a,8
                 ld      (FACTYP),a
 ms_iy2:
