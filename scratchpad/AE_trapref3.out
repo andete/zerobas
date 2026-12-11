@@ -1,0 +1,72 @@
+# trapref_probe.py stop stop_none strig sprite interval --watch 14  (work-area RAM only; writes = time addr value)
+stop      Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=3df7 INTFLG=00 KEYBUF=264844303031292b D0=ff010001 TRPTBL[10:01/805F]
+          writes: F3F8x1, FBD8x2, FC6Ax4, FC9Bx6370, FCA2x492, FCA3x492
+             36.1020 FCA2 28
+             36.1020 FCA3 F9
+             36.1219 FCA2 27
+             36.1219 FCA3 F9
+             41.5059 FC9B 03
+             41.5060 F3F8 06
+             41.5072 FC6A 05
+             41.5072 FBD8 01
+             41.5075 FC6A 01
+             41.5075 FBD8 00
+             41.5075 FC6A 03
+             41.5102 FC6A 01
+stop_none Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=684a INTFLG=00 KEYBUF=310d393020474f54 D0=ff000000 TRPTBL[-]
+          writes: F3F8x1, FC9Bx3407, FCA2x45339, FCA3x45339
+             24.1002 FCA2 82
+             24.1002 FCA3 FB
+             24.1201 FCA2 81
+             24.1201 FCA3 FB
+             29.5440 FC9B 03
+             29.5440 F3F8 02
+strig     Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=47f7 INTFLG=00 KEYBUF=5045454b28264844 D0=ff010001 TRPTBL[12:01/8064]
+          writes: F3F8x1, FBD8x2, FC70x4, FC9Bx6001, FCA2x482, FCA3x482
+             36.1020 FCA2 28
+             36.1020 FCA3 F9
+             36.1219 FCA2 27
+             36.1219 FCA3 F9
+             41.5048 FCA2 19
+             41.5048 FCA3 F8
+             41.5051 FC70 05
+             41.5052 FBD8 01
+             41.5059 F3F8 0B
+             41.5074 FC70 01
+             41.5074 FBD8 00
+             41.5074 FC70 03
+             41.5101 FC70 01
+sprite    Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=def4 INTFLG=00 KEYBUF=313a52455455524e D0=ff010001 TRPTBL[11:00/809F]
+          writes: FBD8x2, FC6Dx5, FC6Ex1, FC6Fx1, FC9Bx8310, FCA2x296, FCA3x296
+             52.1111 FCA2 05
+             52.1111 FCA3 F6
+             52.1310 FCA2 04
+             52.1310 FCA3 F6
+             52.2777 FC6E 9F
+             52.2777 FC6F 80
+             52.2792 FC6D 01
+             52.2905 FC6D 05
+             52.2906 FBD8 01
+             52.2906 FCA2 FC
+             52.2906 FCA3 F5
+             52.2910 FC6D 01
+             52.2910 FBD8 00
+             52.2910 FC6D 03
+             ... 1 more shown-class writes
+interval  Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1e00 INTCNT=1e00 INTFLG=00 KEYBUF=48443030312c5045 D0=ff0a0001 TRPTBL[17:01/806C]
+          writes: FBD8x20, FC7Fx40, FC9Bx5305, FCA2x296, FCA3x296
+             40.1093 FCA2 19
+             40.1093 FCA3 00
+             40.1292 FCA2 18
+             40.1292 FCA3 00
+             40.6077 FC7F 05
+             40.6077 FBD8 01
+             40.6077 FCA2 1E
+             40.6077 FCA3 00
+             40.6095 FC7F 01
+             40.6095 FBD8 00
+             40.6095 FC7F 03
+             40.6122 FC7F 01
+             41.2058 FC7F 05
+             41.2058 FBD8 01
+             ... 70 more shown-class writes

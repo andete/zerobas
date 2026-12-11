@@ -31,6 +31,16 @@
         - A sprite collision that stays: an event every frame the entry is ON.
         So the states are bits: ON = bit 0, STOP (and handler running) = bit 1, event = bit 2. Ours writes STOP as
         a plain 02 (bit 0 dropped) and keeps a bit-6 shadow; the BASIC side moves to the reference's bits.
+      📏 **ROUND 3 (2026-12-11, [`AE_trapref3.out`](../../scratchpad/AE_trapref3.out))**, inside the interrupt or not
+        (an INTCNT write within 1 ms of the event write puts it in the interrupt):
+        - SPRITE: in the interrupt, before INTCNT. INTERVAL: in the interrupt, with INTCNT's reload. STRIG(0):
+          in the interrupt after INTCNT and before the key scan queues the space (PUTPNT).
+        - STOP is NOT raised by the interrupt: the interrupt writes INTFLG := 3 and queues ^C (as with no trap);
+          the entry goes 01 -> 05 with ONGSBF 1.3 ms later, from BASIC's INTFLG test. Its repeat is the key
+          auto-repeat's (KEY_DELAY 13 and KEY_REPEAT 1 scans of 3 frames: 39, then 3), so STOP stays in BASIC
+          (es_latch) and STOPHOLD can go.
+        So C-BIOS's keyint gets SPRITE (STATFL bit 5), INTERVAL (INTCNT / INTVAL) and STRIG (TRGFLG edges, where
+        TRGFLG is computed), with put_key_fnk's event rule as a shared tail.
       📏 OURS: event_poll (basic/traps.asm, main page 1) and sprtrap-body.inc (in htimi_guard, page 0), reached
         through H.TIMI, which play_install (basic/playsvc.asm) writes at boot. INTERVAL counts in own cells
         (ZINTVAL / ZINTCNT, $FC82 / $FC84) and only while armed; STRIG and STOP keep an edge shadow in entry bit 6.

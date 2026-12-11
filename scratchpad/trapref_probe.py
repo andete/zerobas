@@ -22,8 +22,8 @@ sys.path.insert(0, os.path.join(REPO, "probes", "lib"))
 import basic_probe_key_trap as kt          # noqa: E402  (run(): boot, KEYBUF entry, matrix events)
 
 SPANS = (("HKEYI", 0xFD9A, 5), ("HTIMI", 0xFD9F, 5), ("TRPTBL", 0xFC4C, 78), ("ONGSBF", 0xFBD8, 1),
-         ("INTVAL", 0xFCA0, 2), ("INTCNT", 0xFCA2, 2), ("D0", 0xD000, 4))
-WATCHED = ((0xFC4C, 0xFC99), (0xFBD8, 0xFBD8), (0xFCA0, 0xFCA3))
+         ("INTVAL", 0xFCA0, 2), ("INTCNT", 0xFCA2, 2), ("INTFLG", 0xFC9B, 1), ("KEYBUF", 0xFBF0, 8), ("D0", 0xD000, 4))
+WATCHED = ((0xFC4C, 0xFC99), (0xFBD8, 0xFBD8), (0xFCA0, 0xFCA3), (0xFC9B, 0xFC9B), (0xF3F8, 0xF3F8))   # + INTFLG, PUTPNT
 
 DONE = "POKE &HD003,1"
 PARK = "90 GOTO 90"
@@ -61,6 +61,10 @@ CASES = {
               "30 FOR I=1 TO 6000:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"],
              [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}")] + press(STOPK, 1.5)
              + [(1.9, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
+    # CTRL+STOP with no STOP trap: the baseline for INTFLG / KEYBUF (the program breaks)
+    "stop_none": (["30 FOR I=1 TO 6000:NEXT:" + DONE, PARK],
+                  [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}")] + press(STOPK, 1.5)
+                  + [(1.9, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
     # --- round 2: what zerobas's edge shadow (entry bit 6) stands for ---
     # CTRL+STOP held 2.5 s, a short handler: how often does the interrupt set the event?
     "stop_hold": (["10 ON STOP GOSUB 100:POKE &HD001,0", "20 STOP ON",
@@ -128,15 +132,18 @@ def show(case, m, r, log, nwatch):
     ents = " ".join(f"{i}:{tr[3*i]:02X}/{tr[3*i+1] | tr[3*i+2] << 8:04X}" for i in range(26)
                     if tr[3*i] or tr[3*i+1] or tr[3*i+2])
     print(f"{case:9s} {m[:14]:14s} H.KEYI={r['HKEYI']} H.TIMI={r['HTIMI']} ONGSBF={r['ONGSBF']} "
-          f"INTVAL={r['INTVAL']} INTCNT={r['INTCNT']} D0={r['D0']} TRPTBL[{ents or '-'}]", flush=True)
+          f"INTVAL={r['INTVAL']} INTCNT={r['INTCNT']} INTFLG={r['INTFLG']} KEYBUF={r['KEYBUF']} D0={r['D0']} TRPTBL[{ents or '-'}]", flush=True)
     by = {}
     for w in log:
         by.setdefault(w.split()[1], []).append(w)
     print(f"          writes: " + ", ".join(f"{a}x{len(v)}" for a, v in sorted(by.items())), flush=True)
     # INTCNT is written every frame: show its writes only in a frame where another watched cell is written,
     # plus the first two frames
-    busy = {w.split()[0] for w in log if w.split()[1] not in ("FCA2", "FCA3")}
-    shown = [w for i, w in enumerate(log) if i < 4 or w.split()[0] in busy]
+    # BASIC writes INTFLG := 0 all the time; only a non-zero INTFLG write is news
+    log = [w for w in log if not w.endswith(" FC9B 00")]
+    # an INTCNT write within 1 ms before an event write puts that event inside the interrupt
+    busy = [float(w.split()[0]) for w in log if w.split()[1] not in ("FCA2", "FCA3")]
+    shown = [w for i, w in enumerate(log) if i < 4 or any(-0.001 <= b - float(w.split()[0]) <= 0.001 for b in busy)]
     for w in shown[:nwatch]:
         print("            ", w, flush=True)
     if len(shown) > nwatch:
