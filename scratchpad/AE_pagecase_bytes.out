@@ -1,0 +1,71 @@
+# D-COPYMOTOR: partial-sector transfers (scratchpad/pagecase/pagecase2.com: RDBLK / WRBLK of 100 bytes, RS = 1, DTA $1000 /
+# $5000 / $9000; markers 21-23 read, 31-33 write). Per marker: the first three accesses to the DTA (W for a read into it, R for
+# a write from it) with PC and the slot in each page; then the addresses written (MW) and fetched as code (MX) in
+# $EF95-$F1C8 (scratchpad/pagecase/bytemap.tcl; addresses and register values only, never a value in memory).
+===== National_CF-3300
+MARK 21
+21 W @1000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+21 W @1001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+21 W @1002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 22
+22 W @5000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+22 W @5001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+22 W @5002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 23
+23 W @9000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+23 W @9001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+23 W @9002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 31
+31 R @1000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+31 R @1001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+31 R @1002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 32
+32 R @5000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+32 R @5001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+32 R @5002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 33
+33 R @9000 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+33 R @9001 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+33 R @9002 PC=F1DD p0=3-0 p1=3-0 p2=3-0 p3=3-0
+MARK 238
+  MW mk=21   $F1BF-$F1C0 $F1C7
+  MW mk=23   $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=31   $F1BF-$F1C0
+  MW mk=32   $F1BF-$F1C0
+  MW mk=33   $F1BF-$F1C0 $F1C6-$F1C7
+  MW mk=238  $F1BF-$F1C0
+  MX (none after boot)
+===== VG-8020+NMS_1200_pages1-2
+MARK 21
+21 W @1000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+21 W @1001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+21 W @1002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 22
+22 W @5000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+22 W @5001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+22 W @5002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 23
+23 W @9000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+23 W @9001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+23 W @9002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 31
+31 R @1000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+31 R @1001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+31 R @1002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 32
+32 R @5000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+32 R @5001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+32 R @5002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 33
+33 R @9000 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+33 R @9001 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+33 R @9002 PC=F1DD p0=3-X p1=3-X p2=3-X p3=3-X
+MARK 238
+  MW mk=21   $EF95-$EF96 $F1C1-$F1C2 $F1C7
+  MW mk=23   $F1C1-$F1C2 $F1C7
+  MW mk=31   $F1C1-$F1C2
+  MW mk=32   $F1C1-$F1C2
+  MW mk=33   $F1C1-$F1C2 $F1C7
+  MW mk=238  $F1C1-$F1C2
+  MX (none after boot)
+# Ours: docs/ram-atlas.md $F1D6-$F22B (86 B): written by both references' disk ROM at INIT / H.RUNC, by none of ours.
