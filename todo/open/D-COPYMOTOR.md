@@ -29,6 +29,18 @@
         - CF-3300: data reads 19-21 ms apart (each next sector as it passes; ~32 ms at a track step); data writes
           alternate ~21 / ~220 ms (it catches every other). Its motor latch ($49) stays on.
         🔮 The hypothesis above: HIT (one revolution per single-sector call; motor-off froze the emulated disk).
+      📏 **PROTOTYPE (2026-12-11, a scratch worktree, not committed):** RDBLK at RS = 1 reads each whole sector straight
+        into the DTA (frs_to), and fdc_prep's 0.9 ms fdc_settle is gone: COPY 33.5 -> 27.8 s, the data reads 12.9 -> 8.1 s,
+        byte-identical. Outside page 1 each next sector is caught (20-21 ms); about 1 in 7 still misses when the frame
+        interrupt lands in the gap (with DI held, none miss -- not a fix: the clock and keys stop). A page-1 DTA misses
+        every sector: dskio's bounce copy (512 B into place, ~3 ms) overruns the gap. The writes are untouched (64 x 220 ms).
+      📏 **HOW THE CF-3300 MOVES A TPA SECTOR (2026-12-11)** ([`AE_copyslots.out`](../../scratchpad/AE_copyslots.out): the slot
+        in each page and PC / HL at every FDC command write; register values and slot state only): every data-sector
+        read, write and step for COPY's buffer (HL in page 0 or 1: 126 reads, 63 writes, 11 steps) is issued at the
+        FDC's page-2 window $BF80-$BFBF, with page 1 = RAM (3-0), page 2 = its own slot (3-1), and PC in page-3 RAM
+        ($EFE0 reads, $F095 writes, $F142 steps). Its own buffers ($E595-$EF95) go through $7F80-$7FBF from page 1.
+        So it runs its transfer loop from page-3 RAM with the interface in page 2 and the TPA whole in pages 0-1: no
+        bounce copy for a page-1 buffer. Ours issues all 166 at $7F80-$7FBF with the ROM in page 1.
       ➡️ THE FIX is the per-sector calls, not the motor: read / write a run of consecutive sectors of a cluster in ONE
         DSKIO (straight into / out of the DTA when the transfer covers whole sectors), so the driver's own loop takes
         each next sector as it passes. Estimate: the 64 + 64 data sectors at ~22 ms instead of ~221 ms, the COPY

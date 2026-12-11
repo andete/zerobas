@@ -30,15 +30,19 @@ for m in machines:
     # FDC command traffic (D-COPYSLOW): every write to the WD2793's command register (any of its mirrors in $7F80-$7FBF -- the National
     # decode repeats the 8 registers there -- memory-mapped in the interface's page 1 -- hardware traffic, no PC, no ROM byte), counted by command class while the copy runs
     fdc = os.path.join(td, "fdc.txt")
-    tcl = tcl.replace("set throttle off", "set throttle off\nset ::fdc [dict create]\nset ::fdcsec [dict create]\nset ::seq {}\nset ::counting 0\n"
+    tcl = tcl.replace("set throttle off", "set throttle off\nset ::fdc [dict create]\nset ::fdcsec [dict create]\nset ::seq {}\nset ::counting 0\nset ::slt {}\n"
+        "proc ::slotrow {} {set r {}; foreach p {0 1 2 3} {lappend r \"p$p=[join [get_selected_slot $p] -]\"}; "
+        "lappend r \"PC=[format %04X [reg PC]]\" \"HL=[format %04X [reg HL]]\" \"DE=[format %04X [reg DE]]\"; join $r { }}\n"
         "debug set_watchpoint write_mem {0x7F80 0x7FBF} {$::counting} {if {($::wp_last_address & 7) == 0} {"
         "set c [expr {$::wp_last_value >> 4}]; dict incr ::fdc $c; "
         "dict incr ::fdcsec \"$c:[peek 0x7FB9]:[peek 0x7FBA]\"; "
-        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0x7FB9]:[peek 0x7FBA]\"}}\n"
+        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0x7FB9]:[peek 0x7FBA]\"; "
+        "lappend ::slt \"[format %.3f [machine_info time]] 7F c=$c [::slotrow]\"}}\n"
         "debug set_watchpoint write_mem {0xBF80 0xBFBF} {$::counting} {if {($::wp_last_address & 7) == 0} {"
         "set c [expr {$::wp_last_value >> 4}]; dict incr ::fdc [expr {$c + 100}]; "
         "dict incr ::fdcsec \"p2/$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
-        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"}}\n"
+        "lappend ::seq \"[format %.3f [machine_info time]]:$c:[peek 0xBFB9]:[peek 0xBFBA]\"; "
+        "lappend ::slt \"[format %.3f [machine_info time]] BF c=$c [::slotrow]\"}}\n"
         # D-COPYMOTOR: the drive latch ($7FBC, the motor bit) in the same sequence, as M<value>
         "debug set_watchpoint write_mem 0x7FBC {$::counting} {"
         "lappend ::seq \"[format %.3f [machine_info time]]:M[format %02X $::wp_last_value]:0:0\"}", 1)
@@ -46,7 +50,7 @@ for m in machines:
     a = "  close $f }"
     assert tcl.count(a) == 1, "snap's close"
     tcl = tcl.replace(a, "  if {$tag eq \"mode\"} {set ::counting 1}\n"
-                         "  if {$tag eq \"copy\"} {set ::counting 0; puts $f \"FDC $::fdc\"; puts $f \"FDCSEC $::fdcsec\"; puts $f \"FDCSEQ $::seq\"}\n" + a)
+                         "  if {$tag eq \"copy\"} {set ::counting 0; puts $f \"FDC $::fdc\"; puts $f \"FDCSEC $::fdcsec\"; puts $f \"FDCSEQ $::seq\"; foreach x $::slt {puts $f \"SLT $x\"}}\n" + a)
     for a, b in (('puts $f "$tag W=$w', 'puts $f "$tag T=[format %.2f [machine_info time]] W=$w'),
                  ("$::tries > 240", "$::tries > 12000")):
         assert tcl.count(a) == 1, a
@@ -113,3 +117,8 @@ for m in machines:
         seq = next((ln for ln in open(out).read().splitlines() if ln.startswith("FDCSEQ ")), "FDCSEQ").split()[1:]
         with open(os.environ["FDCRAW"] + "." + m, "w") as fr:
             fr.write("\n".join(seq) + "\n")
+    # D-COPYMOTOR: SLOTLOG=<file> writes, per FDC command write, the window used (7F / BF), the slot selected in each page
+    # (slot state only) and HL / DE
+    if os.environ.get("SLOTLOG"):
+        with open(os.environ["SLOTLOG"] + "." + m, "w") as fr:
+            fr.write("".join(ln[4:] + "\n" for ln in open(out).read().splitlines() if ln.startswith("SLT ")))
