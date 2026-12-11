@@ -61,6 +61,33 @@ CASES = {
               "30 FOR I=1 TO 6000:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"],
              [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}")] + press(STOPK, 1.5)
              + [(1.9, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
+    # --- round 2: what zerobas's edge shadow (entry bit 6) stands for ---
+    # CTRL+STOP held 2.5 s, a short handler: how often does the interrupt set the event?
+    "stop_hold": (["10 ON STOP GOSUB 100:POKE &HD001,0", "20 STOP ON",
+                   "30 FOR I=1 TO 9000:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"],
+                  [(1.3, f"keymatrixdown {CTRL[0]} {hex(CTRL[1])}"), (1.5, f"keymatrixdown {STOPK[0]} {hex(STOPK[1])}"),
+                   (4.0, f"keymatrixup {STOPK[0]} {hex(STOPK[1])}"), (4.2, f"keymatrixup {CTRL[0]} {hex(CTRL[1])}")]),
+    # the space bar held from before STRIG(0) ON until well after: an event at ON, or only at the next press?
+    "strig_preheld": (["10 ON STRIG GOSUB 100:POKE &HD001,0", "20 FOR I=1 TO 1500:NEXT:STRIG(0) ON",
+                       "30 FOR I=1 TO 6000:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"],
+                      [(-3.0, f"keymatrixdown {SPACE[0]} {hex(SPACE[1])}"), (3.0, f"keymatrixup {SPACE[0]} {hex(SPACE[1])}")]),
+    # a second press while the handler runs (entry 03): which bits does the interrupt set?
+    "strig_inside": (["10 ON STRIG GOSUB 100:POKE &HD001,0", "20 STRIG(0) ON",
+                      "30 FOR I=1 TO 9000:NEXT:" + DONE, PARK,
+                      "100 POKE &HD001,PEEK(&HD001)+1:FOR J=1 TO 2500:NEXT:RETURN"],
+                     press(SPACE, 1.5) + press(SPACE, 2.6)),
+    # INTERVAL ON, then STOP for longer than the period, then ON: remembered, and how many?
+    "ivl_stop_on": (["10 ON INTERVAL=20 GOSUB 100:POKE &HD001,0", "20 INTERVAL ON:FOR I=1 TO 300:NEXT",
+                     "25 INTERVAL STOP:POKE &HD002,PEEK(&HD001):FOR I=1 TO 1500:NEXT:INTERVAL ON",
+                     "30 FOR I=1 TO 200:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"], []),
+    # INTERVAL ON then OFF then ON: forgotten?
+    "ivl_off_on": (["10 ON INTERVAL=20 GOSUB 100:POKE &HD001,0", "20 INTERVAL ON:FOR I=1 TO 300:NEXT",
+                    "25 INTERVAL OFF:POKE &HD002,PEEK(&HD001):FOR I=1 TO 1500:NEXT:INTERVAL ON",
+                    "30 FOR I=1 TO 200:NEXT:" + DONE, PARK, "100 POKE &HD001,PEEK(&HD001)+1:RETURN"], []),
+    # a collision that stays: the handler does not turn SPRITE off; how often is it raised?
+    "sprite_stay": (SPRITES + ["20 ON SPRITE GOSUB 100:POKE &HD001,0", "25 SPRITE ON",
+                               "30 FOR I=1 TO 300:NEXT:SPRITE OFF:" + DONE, PARK,
+                               "100 POKE &HD001,PEEK(&HD001)+1:RETURN"], []),
 }
 
 
@@ -77,6 +104,8 @@ def run(machine, lines, events):
              " puts $f \"[format %%.4f [machine_info time]] [format %%04X $a] [format %%02X [debug read memory $a]]\";"
              " close $f }; %s") % (wpath, wps)
     # kt.run's event times count from RUN + one step (4 s); the watch goes in just after RUN itself
+    # the sentinels first: zerobas's power-on RAM can hold a non-zero $D003, which would end the run at once
+    lines = ["5 POKE &HD001,0:POKE &HD002,0:POKE &HD003,0"] + list(lines)
     kt.run(machine, lines, [(0.0, cap), (-3.9, watch)] + list(events))
     log = [w for w in open(wpath).read().split("\n") if w.strip()] if os.path.exists(wpath) else []
     if os.path.exists(wpath):

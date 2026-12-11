@@ -18,6 +18,19 @@
         - The event rule is the KEY trap's, which C-BIOS has (put_key_fnk): entry bit 0 set -> bit 2 set; bit 1
           also clear -> ONGSBF := 1. BASIC then writes 01 (event taken), ONGSBF 00, 03 (handler running), 01 at
           RETURN.
+      📏 **ROUND 2 (2026-12-11, [`AE_trapref2.out`](../../scratchpad/AE_trapref2.out))**, what our entry-bit-6 shadow
+        stands for on the reference:
+        - CTRL+STOP held 2.5 s: an event at the press, the next ~39 frames later, then one every 3 frames: the
+          keyboard's auto-repeat schedule (ours: STOPHOLD reproduces it).
+        - The space bar held from before `STRIG(0) ON`: no event at all; a trigger event is a press edge, tracked
+          whatever the entry's state.
+        - A press inside the handler (entry 03): 03 -> 07, no ONGSBF; at RETURN BASIC writes 05 and ONGSBF 1.
+        - `INTERVAL STOP` after ON writes 03 (bit 1 added, bit 0 kept); a period elapsing then gives 07; `INTERVAL
+          ON` writes 05 and ONGSBF 1 (one period remembered). `INTERVAL OFF` writes 00 and forgets; ON again writes
+          01, and the next event comes when the free-running INTCNT next reaches 0, not a full period after ON.
+        - A sprite collision that stays: an event every frame the entry is ON.
+        So the states are bits: ON = bit 0, STOP (and handler running) = bit 1, event = bit 2. Ours writes STOP as
+        a plain 02 (bit 0 dropped) and keeps a bit-6 shadow; the BASIC side moves to the reference's bits.
       📏 OURS: event_poll (basic/traps.asm, main page 1) and sprtrap-body.inc (in htimi_guard, page 0), reached
         through H.TIMI, which play_install (basic/playsvc.asm) writes at boot. INTERVAL counts in own cells
         (ZINTVAL / ZINTCNT, $FC82 / $FC84) and only while armed; STRIG and STOP keep an edge shadow in entry bit 6.
