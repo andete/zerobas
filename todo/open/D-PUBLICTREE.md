@@ -43,5 +43,11 @@
         ([`AE_scratch_archive.out`](../../scratchpad/AE_scratch_archive.out),
         [`scratch_archive.txt`](../../scratchpad/scratch_archive.txt)). ➡️ Joost confirms the list; then pin the
         history's citations of those files, tag, and remove them.
+      ✅ **STEP 2 DONE (2026-12-11, Joost: "yes, go ahead"):** the history's 1497 path citations of those files are
+        permalinks (`scratch_citations.py --pin-history`); tag `scratchpad-archive-2026-12-11` holds the tree before
+        the removal; 1492 files (11.7 MB) are removed from the tree. Three of the first list's 1495 went back:
+        copymulti_run2..4.out, cited by a probe as a range the first count did not expand (the tool does now).
+        check_citation_paths.py now reads a commit permalink as a pin, as it reads `x.py@<sha>`.
+        Next: step 3 (rename + the evidence index).
       ⚠️ scratchpad/ is where every probe and tool writes today -- the rename must move the WRITERS too, or the next
         probe recreates scratchpad/.
