@@ -18,9 +18,21 @@
            made (BSAVE and BLOAD). bsavevar 0 divergences, diskbasic 35/35.
         4. diskfull: BSAVE, SAVE, SAVE ,A and PRINT#+CLOSE on a full disk do not all leave the CF-3300's file.
         5. lof, tgtspc: tgtspc's disk rows cannot read zerobas's screen (f.ctl, f.spc).
+           ✅ tgtspc FIXED (2026-12-11), an instrument timing: a disk row writes then reads a file, 2.2 s of drive
+           work on zerobas (23 FDC commands), 2.4 s on the CF-3300 (33); zerobas's 2.5 s step after RUN captured
+           before the end. Disk rows now wait the CF-3300's 4.5 s on every side. 28/28.
+           lof: one row, wm_lpt_fld: FIELD on an LPT: channel is 5 on the CF-3300, 61 here (ms_fiel tests only the
+           mode). The block's +4 is the device on both ($FE for LPT:, 0 for a disk file); the check needs ~12 B.
         6. diskbasic OPTION(hygiene) NEG3: BSAVE"..",SX with a bad 4th token creates SV2.BIN (refused before create).
         7. nobasic: the reach instrument finds 2 transfer sites (< 40).
+           ✅ FIXED (2026-12-11), an instrument floor: the disk ROM reaches BASIC through CALBAS and published entries
+           since D-FOREIGNCHAN, so the scan's only transfers left are the two calls of FRCSNG ($2FB2). The floor is
+           2 now. 3/3 hosts green.
         8. loaddi: the harness mangled the delivery, nothing measured (perhaps noise).
+           🔴 NOT NOISE (2026-12-11): the KILL row is typed 3 s after SAVE"T.BAS" (a 2 KB program), and the SAVE
+           still runs. SAVE takes 5.18 s / 37 FDC commands now, 2.23 s / 29 at eeaeb8add, 3.59 s / 43 on the CF-3300:
+           a speed regression from the channel conversion (ms_bins writes through dout_put; a sector read before
+           each pair of writes).
         ram-atlas is red too, from D-MOTORTIMI's new cells ($F1BF..$F1C4): re-run and re-render.
       📏 Bisected 1, 2 and 3 (each candidate's disk / basic / sub / tools / Makefile, today's probes): green at
         eeaeb8add, red from 79d936670 (D-FOREIGNCHAN: the LOAD family in MS-BASIC's channel convention). 4..8 not

@@ -44,7 +44,9 @@ MACHINE = os.environ.get("NOBASICREACH_MACHINE", "CBIOS2_CUR_MSX1_EU_NOBASIC_DIS
 SLOT = tuple(int(x) for x in os.environ.get("NOBASICREACH_SLOT", "3-1").split("-"))
 ENTRIES = ("install_basic_hooks", "bb_term")     # armed (with every hk_*)
 ALLOWED = ("install_basic_hooks", "bb_term")     # may fire; kept apart from ENTRIES so a knife narrowing it stays armed
-MIN_TRANSFERS = 40      # 72 on 2026-11-27; a scan that finds a handful has misread the image or the ABI
+# The disk ROM reaches BASIC through CALBAS and MS-BASIC's published entries now, so the scan finds only its
+# two direct calls of FRCSNG ($2FB2, the MKS$ / MKD$ handlers). A scan that finds none has misread the image.
+MIN_TRANSFERS = 2
 
 
 def symbols():

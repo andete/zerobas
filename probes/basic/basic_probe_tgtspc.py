@@ -346,10 +346,13 @@ def run_side(side: str, only: list[str]) -> dict:
             out[label] = tokens(caps[0])
             continue
         body = [f"{10 * (k + 1)} {ln}" for k, ln in enumerate(lines)]
+        # A disk row writes and reads a file: about 2.2 s of drive work on zerobas, 2.4 s on the CF-3300
+        # (23 / 33 FDC commands), so every side waits the CF-3300's step after each line.
+        step = max(cfg["step"], SIDES["cf3300"]["step"]) if needs_disk else cfg["step"]
         caps = omsx_repl.run_cases(
             cfg["machine"],
             [("direct", list(cfg["reset"]) + body + ["RUN"] + list(responses))],
-            batch=False, reset=(), boot=cfg["boot"], step=cfg["step"], **kw)
+            batch=False, reset=(), boot=cfg["boot"], step=step, **kw)
         out[label] = bracket(caps[0])
     return out
 
