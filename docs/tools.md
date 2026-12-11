@@ -56,7 +56,7 @@ Run by a gate unit (a make target in tools/run_gates.py's battery) or by the pre
 - [check_todo_markers.py](../tools/check_todo_markers.py) -- Gate: every open roadmap item carries exactly one pick-up marker. *make `todo-marker-check`; called by `tools/tier_table.py`*
 - [check_tracked_inputs.py](../tools/check_tracked_inputs.py) -- Every file the BUILD reads is tracked by git. *make `tracked-inputs-check`*
 - [check_wall_literals.py](../tools/check_wall_literals.py) -- A wall figure hardcoded OUTSIDE the roadmap is unpoliced by design. *make `wall-literal-check`; called by `tools/check_selftests.py`*
-- [disk_docs_links.py](../tools/disk_docs_links.py) -- The links of the disk ROM's shipped documentation (disk/docs/). *make `disk-docs-links-check`*
+- [disk_docs_links.py](../tools/disk_docs_links.py) -- The links of the disk ROM's shipped documentation (disk/docs/). *make `disk-docs-links-check`; called by `tools/scratch_citations.py`*
 - [disk_standalone_check.py](../tools/disk_standalone_check.py) -- C-BIOS integration step 2 (Joost 2026-11-27): disk.rom builds STANDALONE, from its own sources and the COMMITTED resident-ABI include, with no main-ROM build. *make `disk-standalone-check`*
 - [gen_cbios_abi.py](../tools/gen_cbios_abi.py) -- The C-BIOS addresses zerobas's BASIC calls, from the repacked C-BIOS's own symbol table. *make `cbios-abi-check`; called by `tools/build_patches.py`*
 - [gen_kwidx.py](../tools/gen_kwidx.py) -- The detokeniser's reverse index into kwtable, GENERATED from it. *make `kwidx-check`*

@@ -48,7 +48,7 @@
         its tier and place; D-DISKCONTRACT goes on first. (Status told him: MSX-DOS boots on a VG-8020 with our disk ROM
         as a cartridge -- D-DISKROMHOST step 2, not re-measured since; BASIC there hangs at the date prompt; Disk BASIC
         under MS-BASIC needs this item's interface work.)
-      📏 **BASELINE (2026-12-03), black box, the screen only** (scratchpad/xfbvg.py; `--disk` = an image
+      📏 **BASELINE (2026-12-03), black box, the screen only** ([`xfbvg.py`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/xfbvg.py); `--disk` = an image
         written by tools/make_test_dsk.py, no system files): the same lines -- `PRINT 1`, `PRINT FRE(0)`, `FILES`,
         `PRINT DSKF(0)` -- on the Philips VG-8020 with a STOCK disk interface (openMSX's Philips_NMS_1200 extension) and
         with zerobas's (`-ext zerobas-disk`, build/disk.rom in slot 1):
@@ -216,7 +216,7 @@
         through H.FILE's real entry HL is "Syntax error" on zerobas ([`AE_fbsavstk_zb.out`](../../scratchpad/AE_fbsavstk_zb.out)): zerobas still enters H.FILE
         with HL = the hook cell -- step 3's call-site change. (The probe now reads SCREEN 0's name table from VRAM:
         openMSX's get_screen threw "can't read u" on zerobas's machine.)
-      ✅ **STEP 1b DONE (2026-12-03): ERROR at $406F** (basic/interp.asm; scratchpad/error_edit.py): init jumps over the pinned
+      ✅ **STEP 1b DONE (2026-12-03): ERROR at $406F** (basic/interp.asm; [`error_edit.py`](https://github.com/andete/zerobas/blob/c3ea4ac7e403/scratchpad/error_edit.py)): init jumps over the pinned
         `jp zb_error` at the boundary before `call init_ext_roms`; zb_error (`ld a,e / jp raise_error`: MS-BASIC's code
         comes in E, raise_error takes A) and init's TXTCEIL choice (init_ceil, moved out for the room) sit in the $6CF3
         pin's pad (basic/files.asm; 283 -> 254 B). MEASURED on zerobas -- H.KILL's handler: page 1 := BASIC, E := 53,
@@ -231,7 +231,7 @@
         FRMEVL ($4C64, step 1c) needs all three: an instruction starts exactly at $4C64 and the 5 B pad before $4EF8 is
         exactly a `jr` + the pinned `jp`.
       ✅ **STEP 1c DONE (2026-12-03): FRMEVL at $4C64** (basic/expr.asm: eff_chain `jr`s over the pinned `jp zb_frmevl`, the
-        $4EF8 region's 5 B exactly; zb_frmevl in the $6CF3 pad, basic/files.asm, 254 -> 179 B; scratchpad/frmevl_edit.py):
+        $4EF8 region's 5 B exactly; zb_frmevl in the $6CF3 pad, basic/files.asm, 254 -> 179 B; [`frmevl_edit.py`](https://github.com/andete/zerobas/blob/02568ee82635/scratchpad/frmevl_edit.py)):
         HL = the text in, HL past the expression out, the value in DAC / VALTYP in the reference's shapes (Joost's
         interface ruling) -- USR's D-ADDR29 marshalling: a whole-expression string -> DAC+2 = its descriptor, VALTYP 3;
         otherwise ev_logic with FACTYP reset to 2 first (as eval), an integer at DAC+2 with DAC+0..1 = 0, a float the
@@ -241,7 +241,7 @@
         VG-8020's ([`AE_frmevl_both.out`](../../scratchpad/AE_frmevl_both.out); predicted: hit, but the integer missed on the first build: ev_logic writes
         FACTYP only for a non-integer, so a stale 8 stood -- set_factyp2 first).
       ✅ **STEP 1d DONE (2026-12-03): FRESTR at $67D0** (basic/cload.asm: pinned `jp zb_frestr` in front of cas_ascii_setup,
-        which started exactly there; zb_frestr in the $6CF3 pad, basic/files.asm, 179 -> 146 B; scratchpad/frestr_edit.py):
+        which started exactly there; zb_frestr in the $6CF3 pad, basic/files.asm, 179 -> 146 B; [`frestr_edit.py`](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/frestr_edit.py)):
         VALTYP must be 3 (else Type mismatch); DAC+2's descriptor, if it is the top of the published TEMPST stack, is
         popped; HL := the descriptor. MEASURED (xfbhook.py `--frestr-after`: FRMEVL on `"AB"+"C"`, then CALBAS $67D0):
         TEMPPT $F67D -> $F67A and HL $F67A on BOTH hosts ([`AE_frestr_both.out`](../../scratchpad/AE_frestr_both.out); predicted: hit).
@@ -261,15 +261,15 @@
           statement: SP := (SAVSTK), push $4601, HL = past the statement, `jp $F380` (HL kept; its read harmless);
           error:     push $406F, HL -> a page-3 cell holding the code, `jp $F380` -- RDPRIM's own `ld e,(hl)` IS E.
         No new RAM. (A host whose slot 0 is expanded needs the secondary too -- not an MSX1 target.)
-      ✅ **STEP 2 DONE (2026-12-03): H.DSKF END TO END, ONE HANDLER ON BOTH BASICs** (scratchpad/dskf2_edit.py; room:
-        scratchpad/carve_fb2.py, 27 B from five carves re-read against their code): hk_dskf takes the drive from DAC+2,
+      ✅ **STEP 2 DONE (2026-12-03): H.DSKF END TO END, ONE HANDLER ON BOTH BASICs** ([`dskf2_edit.py`](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/dskf2_edit.py); room:
+        [`carve_fb2.py`](https://github.com/andete/zerobas/blob/9f161b336f44/scratchpad/carve_fb2.py), 27 B from five carves re-read against their code): hk_dskf takes the drive from DAC+2,
         answers 5 / 62 through hk_err_exit (8 B: E := A, CALBAS into ERROR $406F -- simpler than the RDPRIM route the
         design had for errors, since ERROR resets the stack) and leaves by hk_fn_exit (21 B, in front of $4E4B: drop 3 /
         7 + 1 words by HOOK_SLOT, then RDPRIM $F380 with A = D = page 1 on slot 0). zerobas: ev_ff_dskf is a `jp` to
         ev_dskf_body (basic/files.asm, the $6CF3 pad, 146 -> 101 B -- it no longer fitted in front of the $67D0 pin;
         two `jr`s across that pin became `jp`): FPERR -> 0 with no hook; else DAC / VALTYP, `call dskf_hook` (= `call
         H_DSKF / jp gb_illegal`), DE := DAC+2.
-        MEASURED, the same lines on both hosts ([`AE_dskf2_both.out`](../../scratchpad/AE_dskf2_both.out); scratchpad/xfbvg.py now reads the screen from VRAM too):
+        MEASURED, the same lines on both hosts ([`AE_dskf2_both.out`](../../scratchpad/AE_dskf2_both.out); [`xfbvg.py`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/xfbvg.py) now reads the screen from VRAM too):
           VG-8020 + our disk ROM as a cartridge: `DSKF(0)+1` 707, `X=DSKF(0):PRINT X` 706 (the NMS 1200's 706; this
             morning "Illegal function call"), DSKF(-1) "Illegal function call", DSKF(9) **"Unprintable error"** -- the
             code is 62, but MS-BASIC has no text for it: a disk ROM prints it through H.ERRP (step 3);
@@ -292,7 +292,7 @@
           DISKOP_ERR); not ours: E / HL untouched (MS-BASIC prints from its own table). ~10 B more in a region with 2 left:
           a carve first. zerobas: the sub ROM's errmsg tenant calls H_ERRP with A = the code today and reads CF; it
           sets E := the code too and reads "E came back 0" as printed (its page 1 was 25 B on 2026-12-03).
-      ✅ **STEP 3a DONE (2026-12-03): H.ERRP, MS-BASIC's way, on both BASICs** (scratchpad/errp_edit.py): hk_errp takes the
+      ✅ **STEP 3a DONE (2026-12-03): H.ERRP, MS-BASIC's way, on both BASICs** ([`errp_edit.py`](https://github.com/andete/zerobas/blob/4a6bb090e40f/scratchpad/errp_edit.py)): hk_errp takes the
         code from E; a code it hosts (66, 68..70) is printed through CHPUT, then E := 0 and HL := $FB23 (the second
         interface's drive count, 0 on both hosts with one interface: [`AE_fbdrvtbl.out`](../../scratchpad/AE_fbdrvtbl.out) -- Tcl wrote byte $87 as
         UTF-8 `c2 87` there); others return untouched. Room: hk_dskf no longer zeroes DAC+0..1 (VALTYP 2 reads DAC+2
@@ -304,7 +304,7 @@
         "Unprintable error" on the VG-8020: 60..65's texts are zerobas's (sub/errmsg.asm em_table), not the disk ROM's
         -- moving them was measured not to fit (90 B, D-NODISKERRTXT). ➡️ For a foreign BASIC the disk ROM must host
         60..65 too: room first.
-      ✅ **STEP 3b (part): CHRGTR at $4666** (scratchpad/chrgtr_edit.py: vst_suffix `jr`s over the pinned `jp zb_chrgtr`,
+      ✅ **STEP 3b (part): CHRGTR at $4666** ([`chrgtr_edit.py`](https://github.com/andete/zerobas/blob/2e97dbe5da7d/scratchpad/chrgtr_edit.py): vst_suffix `jr`s over the pinned `jp zb_chrgtr`,
         5 B of the $475A pad; zb_chrgtr in the $6CF3 pad, 101 -> 83 B): HL past blanks to the next byte, A = it, Z on ':'
         or the end byte, C on '0'..'9'. MEASURED (xfbhook.py `--chrgtr-text`: a handler CALBAS-ing $4666 three times on
         RAM text; [`AE_chrgtr_both.out`](../../scratchpad/AE_chrgtr_both.out)): ` A:` and `12 ` give the VG-8020's A, HL, Z and C on every step; F is
@@ -329,7 +329,7 @@
         first). The budget page also maps the shared .inc bodies (Joost: "code in a .inc ... only used from one
         place"): which are single-use, which two ROMs both carry.
       📏 **STEP 3b's ROOM, MEASURED (2026-12-03, after D-FOREIGNCHAN move 1 freed 136 + 88 B):** KILL end to end is written
-        (scratchpad/fbkill_edit.py -- NOT applied): fb_fname (FRMEVL / FRESTR, the string into SECTOR_BUF closed by a `"`)
+        ([`fbkill_edit.py`](https://github.com/andete/zerobas/blob/af9029b45c59/scratchpad/fbkill_edit.py) -- NOT applied): fb_fname (FRMEVL / FRESTR, the string into SECTOR_BUF closed by a `"`)
         42 B, fb_parse (parse_disk_fcb's drive rule) 45 B, fb_83 (build_83_name ported line for line) 153 B, fb_stmt_end
         (SAVSTK, NEWSTT through hk_fn_exit's RDPRIM tail) 12 B = **252 B**; zerobas's ex_kill becomes `call zb_chrgtr /
         call H_KILL / jp gb_illegal` and hk_kill raises its own 53 / 64 / DISKOP_ERR. The disk ROM has **233 B** in runs
@@ -341,18 +341,18 @@
         same slice -- hk_fname2 / fname_fcb / fname_ev and their DISKOP_STATUS tails go, ~40 B, which closes the gap.
         The diskngram pairs ranked above that (fwd_byte / fdc_rd_byte, fwd_blk / fdc_rd_blk: the FDC's per-byte
         loops) are NOT candidates -- a shared loop costs a branch per byte in a timed path.
-      ✅ **(1) DEFRAGMENTED (2026-12-03, scratchpad/defrag_fb_edit.py):** dout_row_b + a0_ix -> in front of $46BA,
+      ✅ **(1) DEFRAGMENTED (2026-12-03, [`defrag_fb_edit.py`](https://github.com/andete/zerobas/blob/af9029b45c59/scratchpad/defrag_fb_edit.py)):** dout_row_b + a0_ix -> in front of $46BA,
         dwr_secidx -> $504E, dout_slot0 -> $4392, fw_refuse -> $75A5 (each ret / jp-ended, reached by call / jp only);
         the $4C29 run is 220 B (predicted 220: hit). Still ~24 B short for KILL alone (fb_* ~244 B with (2)): (3) stays
         the plan. The $7F80-$7FBF zero run is the dead FDC window, not room.
-      ✅ **(1b) CARVED 62 B (2026-12-03, scratchpad/carve62.patch -- a subagent's read-only search, every hunk re-read
+      ✅ **(1b) CARVED 62 B (2026-12-03, [`carve62.patch`](https://github.com/andete/zerobas/blob/91afb407d229/scratchpad/carve62.patch) -- a subagent's read-only search, every hunk re-read
         here):** set_c28 / set_c30 (the +28 / +30 cluster-cache stores at seven sites, 18 B), get_rr at four sites
         (12), set_first / set_hl_first at three (12), the DISKOP_ERR raise tail shared (dwr_seterr, 10), frnd_pass_len
         returning FAT_MBUF + within (7 net), three jp -> jr (3). The $4C29 run is 232 B -- exactly fb_fname + fb_parse
         (folded) + fb_83; fb_stmt_end (12) goes in front of $5C11 (13 B). Subject suites green, the memory-edge ones
         too (dimedge, deepexpr, stackpool, clearpool: the new call levels are inside disk handlers, not tenants).
-        ➡️ NEXT: scratchpad/fbverbs_edit.py -- KILL, NAME and COPY converted together (supersedes fbkill_edit.py).
-      ✅ **STEP 3b DONE FOR KILL, NAME AND COPY (2026-12-03, scratchpad/fbverbs_edit.py):** MS-BASIC's statement-hook
+        ➡️ NEXT: [`fbverbs_edit.py`](https://github.com/andete/zerobas/blob/91afb407d229/scratchpad/fbverbs_edit.py) -- KILL, NAME and COPY converted together (supersedes fbkill_edit.py).
+      ✅ **STEP 3b DONE FOR KILL, NAME AND COPY (2026-12-03, [`fbverbs_edit.py`](https://github.com/andete/zerobas/blob/91afb407d229/scratchpad/fbverbs_edit.py)):** MS-BASIC's statement-hook
         convention on BOTH BASICs. zerobas's ex_kill / ex_name / ex_copy: `call zb_chrgtr / call H_xxx / jp gb_illegal`
         (unclaimed: Illegal function call, as before). The disk ROM: fb_fname (FRMEVL, FRESTR, the string into
         SECTOR_BUF, then parse_disk_fcb + build_83_name ported -- fb_parse / fb_83), hkn_done decoding the three verbs'
@@ -374,7 +374,7 @@
         (`--nodos`) boots the VG-8020 + this ROM to `Type mismatch in 0` with the hooks not installed -- with the
         09:01 ROM (9f161b33) too, so not this slice's; UNMEASURED on the CF-3300 -- to file if it reproduces there
         differently. ➡️ NEXT: FILES / LFILES (H.FILE), then DSKI$ / DSKO$, MKx$ / CVx, FORMAT.
-      📏 **WHOSE ARE THE DISK ERROR TEXTS? MEASURED (2026-12-03, scratchpad/xerrtexts.py -> scratchpad/AE_errtexts_vg.out;
+      📏 **WHOSE ARE THE DISK ERROR TEXTS? MEASURED (2026-12-03, [`xerrtexts.py`](https://github.com/andete/zerobas/blob/e1ad28dd6a43/scratchpad/xerrtexts.py) -> scratchpad/AE_errtexts_vg.out;
         Joost: "And we're sure they belong there?"):** `ERROR n` for 50..71 on a VG-8020 with NO disk ROM prints its
         own texts for 50..59 (FIELD overflow .. File not OPEN) and "Unprintable error" for EVERY one of 60..71; with a
         reference disk interface (Philips NMS 1200) 60..71 print Bad FAT, Bad file mode, Bad drive name, Bad sector
@@ -387,7 +387,7 @@
         then prints "Unprintable error" for 60..71 as the diskless VG-8020 does -- check nodisk-acceptance's pinned
         divergences for these codes when doing it. Room: the disk ROM's runs are single bytes after step 3b; FILES'
         conversion and NAME / COPY's leftovers are the next sources.
-      ✅ **STEP 3b: FILES / LFILES (2026-12-03, scratchpad/fbfiles_edit.py).** H.FILE is entered with HL = the text past
+      ✅ **STEP 3b: FILES / LFILES (2026-12-03, [`fbfiles_edit.py`](https://github.com/andete/zerobas/blob/cf7944b0b44b/scratchpad/fbfiles_edit.py)).** H.FILE is entered with HL = the text past
         the token, FILES with A = CHRGTR's byte and LFILES with A = 1 (scratchpad/AE_fbfiles_entry.out, the VG-8020);
         hk_files picks LFILES by A = 1 (it read the token back at FN_RESUME - 1), takes the pattern through fb_fstr
         (fb_fname's first half, split out) and hkf_pat on SECTOR_BUF (its name arm fb_parse, not a call-back), and ends
@@ -403,7 +403,7 @@
         (the largest: $4006 10 -- the header, not usable -- $77AF 9, $5FDD 8, $4364 8); so the move needs a defrag like
         step 3b's (whole call-entered routines into the small runs, growing one run to ~120 B) and/or a carve. The sub
         ROM's em_table loses the same eight texts (its page 1: the scarcest region).
-      ✅ **THE TEXTS' ROOM (2026-12-03, scratchpad/fbroom.patch -- a read-only subagent's plan, its carves re-read here):**
+      ✅ **THE TEXTS' ROOM (2026-12-03, [`fbroom.patch`](https://github.com/andete/zerobas/blob/96035b35c1f2/scratchpad/fbroom.patch) -- a read-only subagent's plan, its carves re-read here):**
         a 128 B run in front of $75A5 (it was 4 B): 56 B carved -- 9 aliases onto byte-identical tails, 4 tail jumps,
         dout_part (hk_chclose_e / hk_chclose's common partial-record write), 3 inline copies as calls, dwf_ch's
         page-local FCH_MODES lookup -- and 24 whole routines (each call / jp-entered, terminator before, terminator last,
@@ -421,7 +421,7 @@
         carve or one more move out of it), then the texts; then the sub ROM drops em_table's 60..65 rows and texts and
         its diskless gate (a diskless zerobas then answers "Unprintable error" through H.ERRP's bare `ret` alone).
         (96035b35's message says "FULL if the day allows"; gate_wt's planned selection ran -- GREEN.)
-      ✅ **THE ERROR TEXTS 60..71 ARE THE DISK ROM'S NOW (2026-12-03, scratchpad/errtexts_edit.py):** hk_errp in front of
+      ✅ **THE ERROR TEXTS 60..71 ARE THE DISK ROM'S NOW (2026-12-03, [`errtexts_edit.py`](https://github.com/andete/zerobas/blob/e1ad28dd6a43/scratchpad/errtexts_edit.py)):** hk_errp in front of
         $75A5 hosts all twelve (a prefix by range, the suffix by index; the old 66 / 68..70 hk_errp left its site in the
         same region, which is what made it fit -- 0 B left). The sub
         ROM's em_table lost 60..65, their texts and D-NODISKERRTXT's diskless gate: sub page 1 23 -> 145 B. MEASURED
@@ -493,7 +493,7 @@
         layout_rebuild zeroes FCB #0's at every claim and hrunc_h's last claim FCB #1's -- NOT at INIT's claim, where
         FCB #1 lies on the boot-scan stack ($F08C; writing it hung the boot, the first attempt). After: RETURN at 12.10 s,
         CLEA / LOPD / STKE at once, "Bytes free" at 12.44 s (was 22.57 s), motor off (AE_bootfix_vg.out). Room: iw_fail
-        (+ wz_out) to the $607B pad, ff_endmark / ff_notfound to the $4775 pad, FORMAT's `ld de,0` (scratchpad/fcbmode_edit.py).
+        (+ wz_out) to the $607B pad, ff_endmark / ff_notfound to the $4775 pad, FORMAT's `ld de,0` ([`fcbmode_edit.py`](https://github.com/andete/zerobas/blob/6ecf0d302546/scratchpad/fcbmode_edit.py)).
         (2) **H.STKE BEFORE THE BANNER IS MS-BASIC'S OWN ORDER:** a bare VG-8020 (no disk ROM, AE_bootorder_bare.out)
         runs RUNC / CLEA / LOPD / STKE right after the scan, THEN H.INIP and its banner -- ours now matches it. The
         REFERENCE is the odd one: its H.RUNC handler does not return into that sequence (no CLEA / LOPD after the date;
@@ -542,11 +542,11 @@
         word; ours sits 2 B lower (FILTAB $DC61 vs $DC63 -- the same 2 B as 23432 vs 23430 Bytes free), so a watch on
         $DB97 could not see ours. Compare stacks from STKTOP, not by address.
       ✅ **THE HAND-OVER, STEP 1b DONE (2026-12-04; Joost: "let's implement the handover, one step at a time"):** hrunc_tail
-        (disk/kernel.asm, in front of the $75A5 pin; scratchpad/handover_edit.py, handover_crlf_edit.py,
+        (disk/kernel.asm, in front of the $75A5 pin; [`handover_edit.py`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/handover_edit.py), handover_crlf_edit.py,
         ho_cnsdfg_edit.py, ho_txttab_edit.py) does on a foreign BASIC what the references do -- program area, CURLIN,
         CNSDFG, SP := STKTOP, CHR$(12), CALBAS $7D31, CR LF, "zerobas Disk BASIC", then from BUF: ENASLT, JP $4173 with
         `RUN` at BUF+10. On zerobas's main (ZB_HOST = "ZB") it returns as before. Room: step 1a's run plus round 2
-        (scratchpad/horoom2.patch, 14 B: hrunc_h falls into hrunc_tail, fw_refuse falls into fren_refuse, fre_out = sh_no,
+        ([`horoom2.patch`](https://github.com/andete/zerobas/blob/58b6870acace/scratchpad/horoom2.patch), 14 B: hrunc_h falls into hrunc_tail, fw_refuse falls into fren_refuse, fre_out = sh_no,
         fren_ioerr through fren_miss, frs_to's tail = frs_inc) plus 1 B from one ZB_HOST compare (zb_host_cmp) for
         hk_format_gate and hrunc_tail. The $75A5 run is now FULL (0 B).
         FOUND ON THE CF-2000 (16 KB): two cells the reference writes that a 64 KB machine hides -- CURLIN := $FFFF (else
@@ -572,7 +572,7 @@
         " in 10" on both (AE_fberr2_fixed.out).
         🎯 The 2026-12-03 commit's "in direct mode too" held then -- the hand-over came a day later. The step-1b
         commit's own readings typed no error: no row that could reach it -- the gap this suite closes.
-      📏 **STEP 2, THE ONE MEASURING RUN (2026-12-04; Joost: "do step 2"; scratchpad/xstep2.py, AE_step2_basic.out,
+      📏 **STEP 2, THE ONE MEASURING RUN (2026-12-04; Joost: "do step 2"; [`xstep2.py`](https://github.com/andete/zerobas/blob/0ff4c84aece7/scratchpad/xstep2.py), AE_step2_basic.out,
         AE_step2_basic2.out, AE_step2_format.out; xbiosfmt.py, AE_biosfmt_*.out):** the VG-8020 + NMS 1200, the CF-3300
         and zerobas DISK, screens and work-area cells.
         DSKI$ / DSKO$ (slice B's contract): `DSKI$(d,s)` reads the sector into the buffer at (&HF351) and returns an

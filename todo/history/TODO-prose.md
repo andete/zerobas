@@ -211,7 +211,7 @@ expensive one.
 | `DELETE` | the one real candidate — and it was MEASURED, not assumed |
 🔬 **`DELETE` OF AN EXISTING LINE SILENTLY TERMINATES THE PROGRAM** — no error, no
 output — and **all three machines agree**, both references included
-(`scratchpad/deleterange_probe.py`, VG-8020 · CF-3300 · zerobas). The no-delete
+([`deleterange_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/deleterange_probe.py), VG-8020 · CF-3300 · zerobas). The no-delete
 CONTROL prints `[C9]` on all three, so the harness and the program shape are sound
 and the silence is `DELETE`'s own doing; `DELETE 30-40` over existing lines behaves
 the same. 🎯 **So its success path CANNOT CARRY A VALUE READING: a row for it
@@ -1533,7 +1533,7 @@ NOTHING, this is a way they agree about the WRONG THING.
 🔬 **AND THE OBVIOUS FIX IS MEASURED SHUT.** Reading a VALUE instead of an
 error would be immune — a cut turns a number into an error — but every
 in-range `PAD(0..7)` answers **0 on BOTH machines**, and an absent `PAD`
-answers 0 too ([readings](../../scratchpad/kwknife_padchk.out)). That is
+answers 0 too ([readings](https://github.com/andete/zerobas/blob/5da5ddf260a5/scratchpad/kwknife_padchk.out)). That is
 silent-failure mode 2 exactly, so a value row would be blind for the classic
 reason instead of this one.
 ⚠️ **PLUGGING THE DEVICE IS NOT ENOUGH EITHER, ALSO MEASURED**: openMSX has a
@@ -1616,7 +1616,7 @@ reason: absent `TIME` reads as the variable `TI` = 0 and `0>=0` is still true,
 which no dispatch cut can simulate. **Connectedness is not strength**, and this
 is the cleanest example of a row having one without the other.
 📏 **THE FULL STATEMENT SWEEP IS IN: 77 keywords, and NO ROW IS VACUOUS
-(D-KWKNIFE, 2026-09-13, [readings](../../scratchpad/kwknife_all.out)).** Every
+(D-KWKNIFE, 2026-09-13, [readings](https://github.com/andete/zerobas/blob/90ba5bb3e855/scratchpad/kwknife_all.out)).** Every
 statement keyword in `stmt_table` that has a kwsweep row was knifed — its
 dispatch entry cut in the built ROM, the machine re-installed, its row re-run.
 | | n | |
@@ -1656,7 +1656,7 @@ now checked against the dry run's total.
 <!-- TODO.md@12f23e9d:1801-1846 -->
 🔪 **THE NON-VACUITY HALF IS BUILT AND HAS ITS FIRST READING (D-KWKNIFE,
 2026-09-13, [`scratchpad/kwknife.py`](../../scratchpad/kwknife.py),
-[readings](../../scratchpad/kwknife.out)).** Cut a statement's dispatch entry in the
+[readings](https://github.com/andete/zerobas/blob/47447bb9b523/scratchpad/kwknife.out)).** Cut a statement's dispatch entry in the
 BUILT ROM, re-install, re-run only that keyword's kwsweep row: a row still
 `SUPPORTED` with the handler dead is **BLIND**.
 | keyword | row | knifed verdict | |
@@ -2070,7 +2070,7 @@ with everything.*
 🔬 **D-KWOVERLAP — MEASURED: THE SUITES AND THE SWEEP ARE ORTHOGONAL, NOT
 REDUNDANT** (Joost, 2026-09-14, inverting my evidence question: *"maybe some of the
 kwsweep tests can replace tests in the suites?"*).
-📊 **47559 TYPED LINES FROM 83 SUITES** (`make kwcover`, `scratchpad/kwoverlap.py`).
+📊 **47559 TYPED LINES FROM 83 SUITES** (`make kwcover`, [`kwoverlap.py`](https://github.com/andete/zerobas/blob/5b4a1b64269e/scratchpad/kwoverlap.py)).
 🎯 **THE DISTRIBUTION IS BIMODAL AND THERE IS NO MIDDLE BAND.** A suite types a
 statement either **hundreds** of times, because it IS that suite's subject
 (`width-acceptance` types `WIDTH` 981× and `SCREEN` 1087×, against kwsweep's two
@@ -2623,7 +2623,7 @@ Cutting `DATA`'s `stmt_table` entry moved nothing, because with the `DATA` after
 Putting the `DATA` FIRST — `DATA 42:READ A:PRINT A` — put the handler on the path,
 and the row came back **`Syntax error in 10` on zerobas where both references read
 42**.
-🔬 **ISOLATED IN `scratchpad/datacolon2_probe.py`, WITH A CONTROL, 6 rows:** the
+🔬 **ISOLATED IN [`datacolon2_probe.py`](https://github.com/andete/zerobas/blob/04fa2987df04/scratchpad/datacolon2_probe.py), WITH A CONTROL, 6 rows:** the
 DATA-after-END shape agrees (the control), `DATA 5:PRINT` agrees (nothing READS),
 and every shape that READS an item out of a `DATA` with a statement after it fails
 — `DATA AB:READ A$` read **the whole rest of the line, TOKENS and all**, into `A$`.

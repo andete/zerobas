@@ -44,8 +44,8 @@ Type mismatch is equally consistent with main BASIC evaluating the argument
 BEFORE the handler ever runs, which is exactly the shape THIS tree uses
 (`fname_expr` main-side, then `chan_gate`).
 🔬 **SO THE ORDER WAS MEASURED INSTEAD, BY UN-CLAIMING**
-([`scratchpad/whoevals.py`](../../scratchpad/whoevals.py),
-[`whoevals2.py`](../../scratchpad/whoevals2.py)):
+([`whoevals.py`](https://github.com/andete/zerobas/blob/12b74ddc4907/scratchpad/whoevals.py),
+[`whoevals2.py`](https://github.com/andete/zerobas/blob/12b74ddc4907/scratchpad/whoevals2.py)):
 | case | CF-3300 |
 |---|---|
 | `FILES 5`, hook claimed | ERR 13 |

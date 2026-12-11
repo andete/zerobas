@@ -44,6 +44,54 @@ GLOB = set("*?[{%$")
 HISTORY = re.compile(r"^(docs/TODO-done\.md|todo/history/)")
 
 
+def pin_history(listfile):
+    """A Markdown link to one of the listed files, or a bare `scratchpad/X` path, becomes a link to the file at
+    its last commit (disk_docs_links' permalink), so it keeps resolving once the file leaves the tree. A bare
+    file name is prose and is left as written."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from disk_docs_links import permalink
+    listed = {ln.strip() for ln in open(os.path.join(ROOT, listfile)) if ln.strip()}
+    pages = [p for p in git_files() if HISTORY.match(p)]
+    link = re.compile(r"\[([^\]\n]*)\]\(((?:\.\./)*)(scratchpad/[A-Za-z0-9_.\-]+)([#)][^)\s]*\)?)")
+    bare = re.compile(r"(`?)(?<![/\w.\-])(?:\.\./)*(scratchpad/[A-Za-z0-9_.\-]+)(`?)")
+    total = 0
+    for page in pages:
+        with open(os.path.join(ROOT, page), encoding="utf-8") as f:
+            text = f.read()             # read() is latin-1, good for finding paths, not for rewriting
+        n = 0
+
+        def on_link(m):
+            nonlocal n
+            path = m.group(3)
+            if path not in listed:
+                return m.group(0)
+            n += 1
+            label = m.group(1).replace(path, os.path.basename(path))
+            return f"[{label}]({permalink(path)}{m.group(4)[:-1] if m.group(4) != ')' else ''})"
+
+        def on_bare(m):
+            nonlocal n
+            path = m.group(2).rstrip(".")
+            if path not in listed:
+                return m.group(0)
+            n += 1
+            tail = m.group(2)[len(path):]
+            return f"[`{os.path.basename(path)}`]({permalink(path)}){tail}"
+
+        out = []
+        for piece in re.split(r"(\[[^\]\n]*\]\([^)\s]*\))", text):
+            if piece.startswith("[") and "](" in piece:
+                out.append(link.sub(on_link, piece))
+            else:
+                out.append(bare.sub(on_bare, piece))
+        if n:
+            open(os.path.join(ROOT, page), "w", encoding="utf-8").write("".join(out))
+            print(f"{page}: {n} citation(s) pinned")
+            total += n
+    print(f"pin-history: {total} citation(s) pinned")
+    return 0
+
+
 def git_files():
     out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True, check=True).stdout
     return [p for p in out.decode("utf-8", "surrogateescape").split("\0") if p]
@@ -149,8 +197,12 @@ def main():
     ap.add_argument("--uncited", default="scratchpad/scratch_uncited.txt")
     ap.add_argument("--history-pins", action="store_true",
                     help="the done list and todo/history/ keep no file: they cite by permalink instead")
+    ap.add_argument("--pin-history", metavar="LIST",
+                    help="rewrite the history's path citations of the files in LIST into commit permalinks, then stop")
     a = ap.parse_args()
 
+    if a.pin_history:
+        return pin_history(a.pin_history)
     files = git_files()
     # this tool's own outputs list files; they cite nothing
     own = {a.report, a.uncited, ap.get_default("report"), ap.get_default("uncited"),

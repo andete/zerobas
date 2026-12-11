@@ -21,7 +21,7 @@ be worse than no bar.
       read what the injection drives"* as a localised blocker. It does read it:
       polled instead of sampled once, `STICK(0)` reads **1** with cursor-UP held
       and `STRIG(0)` reads **-1** with SPACE held, on BOTH machines, with silent
-      negative controls ([`scratchpad/sticksample_probe.py`](../../scratchpad/sticksample_probe.py)).
+      negative controls ([`sticksample_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/sticksample_probe.py)).
       🎯 **AND THE SHIPPING ROWS HAVE DONE EXACTLY THAT SINCE D-KWPLUG**:
       `stick_hold` reads `[2d 1 ]` and `strig_hold` reads `[1w-1 ]`, both
       SUPPORTED, both `NEEDS-HOLD:` with a poll — and `stick_hold`'s own note says
@@ -42,7 +42,7 @@ be worse than no bar.
       ⚠️ *(superseded by the correction above — kept because its INKEY$ rows are
       still the proof that the hold reaches row 8:)*
       ✅ **LOCALISED 2026-09-17 (D-HOLDROW,
-      [`scratchpad/holdrow_probe.py`](../../scratchpad/holdrow_probe.py)) — THE HOLD RIG
+      [`holdrow_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/holdrow_probe.py)) — THE HOLD RIG
       WORKS AND ROW 8 IS REACHED. `STICK(0)` DOES NOT READ WHAT THE INJECTION
       DRIVES.** One change at a time from a known-good hold, both machines
       identical:
@@ -67,7 +67,7 @@ be worse than no bar.
       floods the screen, which is exactly why the shipping `keykw_b` row disarms
       with `KEY 1,""` first. The three rows above make it redundant.
       🔬 **RE-VERIFIED 2026-09-17 (D-JOYPLUG,
-      [`scratchpad/joyplug_probe.py`](../../scratchpad/joyplug_probe.py)) — THE BLOCKER
+      [`joyplug_probe.py`](https://github.com/andete/zerobas/blob/8525679eaf65/scratchpad/joyplug_probe.py)) — THE BLOCKER
       IS REAL AND ITS STATED REASON IS STALE.** Three things measured:
       * ✅ **`plug joyporta msxjoystick1` SUCCEEDS.** The pluggable exists in
         openMSX 21.0 and the prologue does not error, so *"no joystick pluggable
