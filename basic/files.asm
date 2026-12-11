@@ -664,16 +664,12 @@ ev_dskf_body:
                 pop     ix
                 ld      de,(FAC+2)          ; DE = free cluster count
                 ret
-; MS-BASIC's "back to the screen" location: PTRFIL := 0, HL kept. A disk ROM's BINL calls it (CALBAS).
+; MS-BASIC's close-all location; the body is ms_clsall (basic/pubent-ptrget.inc, where there is room).
     IF BASICINT_PINS
                 ds      $6C1C - $, $00
     ENDIF
 ms_ptrfil0:                                 ; $6C1C
-                push    hl
-                ld      hl,0
-                ld      (PTRFIL),hl
-                pop     hl
-                ret
+                jp      ms_clsall
 dskf_hook:
                 call    H_DSKF              ; a disk ROM leaves past our `call`; unclaimed (RETs) it returns:
                 jp      gb_illegal          ; no disk ROM -> Illegal function call

@@ -116,7 +116,7 @@ PINS = [
     # PTRFIL $F864, TTYPOS $F661 are fixed cells).
     Pin(0x4253, 8, bytes.fromhex("2AC2F62B2B2296FC"), None, "D-IFACEVALID relink: PRGEND := VARTAB - 2, then relink"),
     Pin(0x6B24, 3, "jp", "ms_close_a", "D-IFACEVALID close file A: jp ms_close_a"),
-    Pin(0x6C1C, 8, bytes.fromhex("E521000022" "64F8E1"), None, "D-IFACEVALID PTRFIL := 0, HL kept"),
+    Pin(0x6C1C, 3, "jp", "ms_clsall", "D-IFACEVALID close-all (every file written and closed, PTRFIL := 0, HL kept): jp ms_clsall"),
     Pin(0x46FF, 3, "jp", "ms_uhl_sng", "D-IFACEVALID unsigned HL -> single: jp ms_uhl_sng"),
     Pin(0x4AFF, 2, bytes.fromhex("AFC9"), None, "D-IFACEVALID after FILES: xor a / ret"),
     Pin(0x517A, 1, bytes([0xC9]), None, "D-IFACEVALID MKI$'s string-room check on the NMS 1200: ret"),

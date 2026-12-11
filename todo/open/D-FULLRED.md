@@ -5,6 +5,11 @@
         (the gate log, not kept). Red on the parent 7ffac57d2's disk ROM too, so not D-MOTORTIMI's:
         1. callsystem dosfile: OPEN FOR OUTPUT, PRINT #1, CALL SYSTEM, then TYPE X.TXT shows nothing (the CF-3300
            shows HELLO): the open file is not flushed on the hand-over.
+           ✅ FIXED (2026-12-11): MS-BASIC's $6C1C is close-all on both references (every open file written and
+           closed, PTRFIL := 0, HL kept; scratchpad/AE_clsall.out); main's $6C1C did only the PTRFIL half. It now
+           jumps to ms_clsall (basic/pubent-ptrget.inc, the bin with room), and CALL SYSTEM calls it through CALBAS
+           before the hand-over. callsystem 12/12; bdos 40/40, dossession 25/25, foreignbasic, fmtdos green;
+           diskbasic 34/35 (only 6 below).
         2. recbig p1e9 / f1e9: GET # with 1E9 reports 10144255 (the CF-3300 999999999): the record lands one byte off.
         3. bsavevar svar: ours `E 2 14 F`, the CF-3300 `E 2 14 N`.
         4. diskfull: BSAVE, SAVE, SAVE ,A and PRINT#+CLOSE on a full disk do not all leave the CF-3300's file.

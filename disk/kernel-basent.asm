@@ -245,7 +245,7 @@ fbs_room:
 ;     CLOSED first, MSXDOS.SYS and COMMAND.COM read from the disk again (with
 ;     MSXDOS.SYS deleted the disk's own boot code says Boot error; without
 ;     COMMAND.COM, MSXDOS.SYS asks for the DOS disk);
-;   (this ROM does not close them yet: the files are BASIC's blocks now, see FILTAB)
+;   (BASIC owns the file blocks, so they are closed through MS-BASIC's close-all, $6C1C)
 ;   * a disk in the drive that does not boot: Syntax error; `SYSTEM("DIR")` or any
 ;     tail: Syntax error; a program line behaves as a typed one.
 ; So this runs INIT's own hand-off (init.asm boot_disk_go: steps 4-7) from BASIC,
@@ -278,6 +278,8 @@ hsy_ok:
                 or      a
                 ld      a,5                 ; MSX-DOS never booted: Illegal function call
                 jr      z,hsy_err
+                ld      ix,$6C1C            ; MS-BASIC's close-all: the open files written and closed
+                call    CALBAS              ; (scratchpad/AE_clsall.out)
                 di                          ; the DOS boot below runs masked
                 ; The function-key row goes before the disk is tried: at A> the
                 ; CF-3300 has CRTCNT 24 / CNSDFG 0, and after a refused disk BASIC is back without it.
@@ -424,7 +426,7 @@ ms_nofo:
                 inc     de
                 or      a
                 ld      a,5                 ; Illegal function call
-                jp      nz,hk_err_exit
+                jr      nz,hsy_err          ; (hsy_err: jp hk_err_exit)
 mnf_set:
                 ld      (GP_RECLEN),de
                 ld      bc,1
@@ -479,11 +481,6 @@ nmc_lp:
                 inc     de
                 djnz    nmc_lp
                 ret
-; dout_secread -- FAT_DBUF := the sector at (FWR_CLUS, FWR_SECIDX). Cy = I/O error. The address
-; arithmetic is clus_sec, shared with the random record engine's chain walk (frnd_locate).
-dout_secread:
-                call    fwr_sec             ; DE = the sector
-                jp      rs_dbuf
 ; fdc_seek -- seek to track D, wait. Entered only by `call`.
 fdc_seek:
                 ; No seek when the head is already on track D: with verify, each seek's ID read

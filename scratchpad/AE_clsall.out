@@ -1,0 +1,6 @@
+# MS-BASIC's $6C1C with a file open, black box (scratchpad/clsall_probe.py): OPEN "Q.TXT" FOR OUTPUT AS 1, PRINT #1,"HELLO",
+# a USR stub calls $6C1C through CALBAS (IX = $6C1C); [P n] = PTRFIL after, [E 59 40] = PRINT #1 then is File not open,
+# [R ..] = the file read back. The screen only.
+National_CF-3300             [P  0 ] | [E 59  40 ] | [R HELLO]
+REF_VG_8020_NMS_1200         [P  0 ] | [E 59  40 ] | [R HELLO]
+C-BIOS_MSX1_EU_REPACK_DISK   [P  0 ] | [E 59  40 ] | [R HELLO]

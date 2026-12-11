@@ -60,6 +60,17 @@ mst_back:
                 ret
 ; (ms_save_tok belongs with basic/mschan.inc; it sits here for room.)
 
+; ms_clsall: MS-BASIC's close-all ($6C1C jumps here): every open file written and closed, then PTRFIL := 0,
+; HL kept. A disk ROM calls it through CALBAS: the NMS 1200's BINL, our CALL SYSTEM before MSX-DOS takes over.
+; Evidence: scratchpad/AE_clsall.out (both references: the file closed, its data on the disk).
+ms_clsall:
+                push    hl
+                call    fch_close_all
+                ld      hl,0
+                ld      (PTRFIL),hl
+                pop     hl
+                ret
+
 ; PTRGET ($5EA4), MS-BASIC's "find a variable" (MSX2 Technical Handbook, App. 2), for code outside BASIC: HL =
 ; the variable's name. Body: zb_ptrget (basic/field.asm).
     IF BASICINT_PINS
