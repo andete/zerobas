@@ -330,6 +330,9 @@ def record(kw, row, verdict, mode):
         pin = {"rows": {}}
     pin["written"] = time.strftime("%Y-%m-%d %H:%M:%S")
     pin["rom_fingerprint"] = knife_guard.hashes()
+    pin["scope_fingerprint"] = knife_guard.scope(ROOT)
+    pin["measured_rev"] = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT,
+                                         capture_output=True, text=True).stdout.strip()
     # 🔴 CONNECTED IS "ANY CUT NOTICED", NOT "THE LAST CUT NOTICED". A keyword can
     # have both a statement and a function dispatch, and its ROW exercises only one
     # of them -- so the other cut legitimately changes nothing. Measured 2026-09-13:

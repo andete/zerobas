@@ -13,5 +13,11 @@
         at ("measured at <rev>") instead of refusing, and refuses only past a bound (a cut keyword's handler or a
         table entry changed); (3) the precommit stops reporting tier-status as refused for a pin that is merely
         older. A knife that measures nothing (the row floor) still refuses.
+      ✅ **BUILT (2026-12-11):** probes/lib/knife_guard.py `scope()` hashes the rows (basic_probe_kwsweep.py), the cut
+        rules (kwknife.py), kwtable.inc, stmt_table, ev_ff_argtab and expr.asm's `cp <X>_TOKEN` tests; kwknife.record
+        writes it with `measured_rev`; tier_table accepts a pin from another build while the scope matches and says
+        so above the rung table ("measured on an earlier build (<rev>)"), and refuses a changed or missing scope.
+        Tried on a copy of the pin: the current scope is accepted, a changed one refused. Not tried on a real
+        re-run yet: the pin has no scope until the next `kwknife.py --all` / `--allfn`.
       🏁 DONE WHEN: a disk-ROM-only or docs-only commit regenerates docs/tier-status.md without a knife re-run, a
         change to a cut keyword's handler still demands one, and the row-floor refusal is unchanged.

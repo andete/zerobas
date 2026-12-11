@@ -1,5 +1,6 @@
 {
- "rom_fingerprint": "f49d13da 5e9410c9 163e09ab 4ec80c6b",
+ "measured_rev": "scratchpad-archive-2026-12-11-3-g1127242cd-dirty",
+ "rom_fingerprint": "354c8d6e 45d80632 4f398c74 7b3b96b1",
  "rows": {
   "ABS": {
    "connected": true,
@@ -1565,6 +1566,7 @@
    "weak": false
   }
  },
+ "scope_fingerprint": "e12aae313ee0",
  "subjects": {
   "ABS": {
    "connected": true,
@@ -2591,5 +2593,5 @@
    }
   }
  },
- "written": "2026-12-10 06:51:37"
+ "written": "2026-12-11 06:18:49"
 }

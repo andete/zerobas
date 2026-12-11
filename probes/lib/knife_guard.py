@@ -29,6 +29,7 @@ Usage in a runner:
 from __future__ import annotations
 
 import hashlib
+import re
 import os, sys
 import subprocess
 
@@ -40,6 +41,37 @@ import probe_tmp  # noqa: E402,F401 -- one temp root for the selftest's scratch 
 # the machine config names four ROMs (docs/spec-gateskip.md §4).
 IMAGES = ("build/zerobas-main-eu.rom", "build/sub.rom", "build/disk.rom",
           "build/basic-reloc.rom")
+
+
+# What a knife verdict depends on. A verdict says whether a kwsweep ROW notices its keyword's dispatch being cut:
+# a property of the row and of the cut, not of the rest of the ROM. So it goes stale when the rows, the cut rules,
+# the keyword set or the dispatch shape the cuts patch change -- not on any ROM change (a disk-ROM or a handler
+# change leaves it standing; the row's own verdict is the sweep pin's, rebuilt every run).
+SCOPE_FILES = ("probes/basic/basic_probe_kwsweep.py", "scratchpad/kwknife.py", "basic/kwtable.inc")
+SCOPE_BLOCKS = (("basic/field.asm", "stmt_table:", "STMT_TABLE_ROWS"),
+                ("basic/islands.asm", "ev_ff_argtab:", "ev_ff_argtab_len"))
+
+
+def scope(root=None) -> str:
+    """The knife's scope fingerprint: SCOPE_FILES whole, the dispatch tables (SCOPE_BLOCKS, from the label to the
+    first line naming the end marker) and every `cp <X>_TOKEN` test in basic/expr.asm (the function cuts)."""
+    root = root or os.getcwd()
+    h = hashlib.sha256()
+
+    def text(p):
+        with open(os.path.join(root, p), encoding="utf-8", errors="replace") as f:
+            return f.read()
+    for p in SCOPE_FILES:
+        h.update(p.encode() + b"\0" + text(p).encode() + b"\0")
+    for p, start, end in SCOPE_BLOCKS:
+        lines = text(p).split("\n")
+        i = next(k for k, ln in enumerate(lines) if ln.startswith(start))
+        j = next(k for k in range(i + 1, len(lines)) if end in lines[k])
+        h.update("\n".join(ln.split(";")[0].rstrip() for ln in lines[i:j + 1]).encode() + b"\0")
+    cps = [ln.split(";")[0].strip() for ln in text("basic/expr.asm").split("\n")
+           if re.search(r"^\s+cp\s+\w+_TOKEN\b", ln)]
+    h.update("\n".join(cps).encode())
+    return h.hexdigest()[:12]
 
 
 def hashes(images=IMAGES) -> str:

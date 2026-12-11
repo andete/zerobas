@@ -506,6 +506,9 @@ KWSWEEP_PIN = os.path.join(ROOT, "build", "kwsweep-verdicts.json")
 KNIFE_PIN = os.path.join(ROOT, "scratchpad", "kwknife-connected.json")
 
 
+KNIFE_AGE = {}     # set when the knife pin is from an older build whose scope still matches
+
+
 def knife_connected(path=KNIFE_PIN):
     """The keywords a knife cut has shown a row notices.
 
@@ -537,12 +540,18 @@ def knife_connected(path=KNIFE_PIN):
                      .hexdigest()[:8] if os.path.exists(os.path.join(ROOT, p))
                      else "ABSENT") for p in IMAGES)
     if pin.get("rom_fingerprint") not in (None, live):
-        raise SystemExit(
-            f"tier_table: REFUSING the knife pin at {path} — it was measured "
-            f"against {pin.get('rom_fingerprint')} and the built ROMs "
-            f"are now {live}. It describes a machine that no longer "
-            f"exists. "
-            f"Re-run `python3 scratchpad/kwknife.py --all` and `--allfn`.")
+        # Another build. A verdict is about the row and the cut, so it stands while the knife's scope (the rows,
+        # the cut rules, the keyword set, the dispatch shape: knife_guard.scope) is the one it was measured on.
+        sys.path.insert(0, os.path.join(ROOT, "probes", "lib"))
+        import knife_guard
+        if not pin.get("scope_fingerprint") or pin["scope_fingerprint"] != knife_guard.scope(ROOT):
+            raise SystemExit(
+                f"tier_table: REFUSING the knife pin at {path} — it was measured "
+                f"against {pin.get('rom_fingerprint')}, the built ROMs are now {live}, "
+                f"and the knife's scope (rows, cut rules, keyword set, dispatch tables) "
+                f"{'is not recorded' if not pin.get('scope_fingerprint') else 'has changed since'}. "
+                f"Re-run `python3 scratchpad/kwknife.py --all` and `--allfn`.")
+        KNIFE_AGE["measured_rev"] = pin.get("measured_rev", "?")
     ROW_FLOOR = 20
     if 0 < len(rows) < ROW_FLOOR:
         raise SystemExit(
@@ -1431,8 +1440,11 @@ def fmt_markdown(its, kws, evidence=None, t3=None, connected=None, forms=None,
                       " ".join(f"`{k}`" for k in sorted(groups[st]))))
     # What is still missing: the ticks per rung show how much of the ladder has
     # been climbed, and the zeroes are work the status column does not show.
-    out += ["", "### What has been PROVEN, per rung", "",
-            "| rung | what a tick requires | keywords proving it |",
+    out += ["", "### What has been PROVEN, per rung", ""]
+    if KNIFE_AGE:
+        out += [f"Knife connectedness was measured on an earlier build ({KNIFE_AGE['measured_rev']}); the knife's "
+                "scope (the rows, the cut rules, the keyword set, the dispatch tables) has not changed since.", ""]
+    out += ["| rung | what a tick requires | keywords proving it |",
             "|---|---|---|"]
     _req = {"T1": "every authored FORM has an agreeing row, and knife-proven CONNECTED",
             "T2": "every authored FORM has a SUPPORTED row whose test program `make kwtime` timed completing within 10× the VG-8020's time (Joost, 2026-09-24)",
