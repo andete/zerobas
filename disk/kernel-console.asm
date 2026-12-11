@@ -333,11 +333,7 @@ gtime_body:
 ; (tier2-m22-cpmver-spec.md §6.3), so dirin_body tail-jumps into innoe_body. B / C / D / E kept.
 ; Clean-room: published INNOE/DIRIN contracts (map.grauw.nl) + CHGET; no oracle bytes.
 innoe_body:
-                push    bc
-                push    de
-                push    hl
-                di
-                call    br_mainin_tmpl
+                call    bios_in
                 jp      dirio_chget         ; CHGET + the shared exit (runtime.asm)
 login_body:
                 ld      a, (DRVCNT)         ; DRVCNT = $F347 = logical-drive count
@@ -586,17 +582,8 @@ auxout_body:
 lstout_body:
                 ld      a, e                ; char arrives in E ($5465 LSTOUT contract)
                 ld      (CONOUT_CHAR), a    ; stash across the slot work (A needed for paging)
-                push    bc
-                push    de
-                push    hl
-                di                          ; no interrupt while the BIOS is half-mapped
-                call    br_mainin_tmpl
+                call    bios_in             ; no interrupt while the BIOS is half-mapped
                 ld      a, (CONOUT_CHAR)
                 call    $00A5               ; LPTOUT - output A to the list device
-                call    pg0_mainrom_out     ; restore page 0
-                ei
-                pop     hl
-                pop     de
-                pop     bc
-                ret
+                jp      dirioin_done        ; page 0 back, EI, BC / DE / HL back
 

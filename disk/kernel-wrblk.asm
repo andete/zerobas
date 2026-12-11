@@ -76,11 +76,6 @@ wrblk_body:
                 ld      de, RECSIZE
 wrblk_rs_ok:
                 call    wrblk_huge          ; WRBLK_RS := DE; 1 MB on -> full
-                ; load RR (24-bit, copy+33..35) into WRBLK_REC
-                call    get_rr              ; the low word through HL (reloaded just below)
-                ld      (WRBLK_REC), hl
-                ld      a, (ix+35)
-                ld      (WRBLK_REC + 2), a
                 ; clear the cursor before the zero-count branch: the zero path must not inherit the previous
                 ; WRBLK's cursor, which wrblk_fcb_keep would stamp into this FCB's +28..+31
                 xor     a
@@ -281,26 +276,17 @@ wrblk_position_sec:
                 or      a
                 jr      z, wpe_fresh
                 ; --- cursor valid: incremental path, no fat_open ---------------
-                push    bc                  ; save target_sec
-                pop     hl                  ; HL = target_sec
-                ld      de, (WRBLK_CURSEC)  ; CF = 0 from the push / pop / ld before: no `or a`
-                sbc     hl, de              ; HL = target_sec - WRBLK_CURSEC (>= 0, monotonic)
-                ld      a, h
-                or      l
-                ret     z                   ; delta = 0: already positioned, no I/O; Cy = 0 from `or l`
-                ; delta >= 1: advance HL steps via wrblk_read_or_extend_sector
-                ld      (WRBLK_CURSEC), bc  ; bc still holds target_sec
-                ex      de, hl              ; DE = delta
-wpe_adv:
-                push    de                  ; wrblk_read_or_extend_sector clobbers BC / DE (wroe_mul's djnz counter)
-                call    wrblk_read_or_extend_sector
-                pop     de
-                ret     c
-                dec     de
-                ld      a, d
-                or      e
-                jr      nz, wpe_adv
-                ret                         ; Cy=0 (wrblk_read_or_extend_sector cleared it)
+                ld      hl, (WRBLK_CURSEC)
+                ld      (WRBLK_CURSEC), bc  ; the target becomes the cursor
+                ld      a, c
+                sub     l
+                ld      c, a
+                ld      a, b
+                sbc     a, h
+                ld      b, a                ; BC = target - cursor (>= 0: WRBLK_REC never decreases)
+                or      c
+                ret     z                   ; already there: no I/O, Cy = 0 from `or c`
+                jr      wpe_walk            ; walk BC sectors on
 wpe_fresh:
                 call    fat_open            ; iterator -> FAT_FIRSTCLUS, clussec 0
                 ld      (WRBLK_CURSEC), bc

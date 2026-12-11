@@ -19,10 +19,10 @@ ms_pard:
                 jp      nz,mpd_ret
                 ld      a,(hl)
                 and     $DF                 ; upper case
-                sub     'A'-1
-                jp      z,mpd_no
-                cp      3
+                sub     'A'
+                cp      2
                 jp      nc,mpd_no           ; not A: or B:
+                inc     a
                 push    af
                 call    mpd_div
                 pop     af
@@ -293,8 +293,10 @@ ms_mki:
                 rla                         ; CF = the sign
                 jr      c,hkmi_neg
                 bit     7,h                 ; positive: at most 32767
-                jr      nz,hkmi_ovf
-                jr      hkmi_store
+                jr      z,hkmi_store
+hkmi_ovf:
+                ld      a,6                 ; Overflow
+                jr      hkd_raise
 hkmi_neg:
                 xor     a                   ; HL = -HL
                 sub     l
@@ -311,9 +313,6 @@ hkmi_store:
                 ld      (FAC+2),hl          ; low byte first: MKI$'s packed form, at DAC+2 as an integer
                 ld      c,2
                 jp      ms_mkstr
-hkmi_ovf:
-                ld      a,6                 ; Overflow
-                jp      hk_err_exit
 ; rr_at_size: Z = an FCB row's random record (+33..35) has reached its size (+16..18): 24 bits, a
 ; floppy file never reaches +19. din_fill's "the end" and din_fetch's last-record test. IX = the row.
 ; Clobbers A.

@@ -34,7 +34,7 @@ names the other component's BUFFER this address falls within. That
 second one is the question a per-component map cannot answer.
 
 * **basic** — 32 declared addresses in this project's own workspace `$E000..$F37F` (31 with a machine-readable width), plus **470** in the MSX standard work area at or above `$F380`.
-* **disk** — 114 declared addresses in this project's own workspace `$E000..$F37F` (109 with a machine-readable width), plus **101** in the MSX standard work area at or above `$F380`.
+* **disk** — 116 declared addresses in this project's own workspace `$E000..$F37F` (111 with a machine-readable width), plus **102** in the MSX standard work area at or above `$F380`.
 
 ## This project's own workspace (`$E000..$F37F`)
 
@@ -110,6 +110,8 @@ second one is the question a per-component map cannot answer.
 | `$F0A0` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F0A0..$F0C4 |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
+| `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
+| `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
 | `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
@@ -697,8 +699,9 @@ extents the standard already fixes would be noise, not rigour.
 | `$FD89` | 16 B | `basic` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated, for an expansion ROM (16) |  |
 | `$FD89` |  | `disk` | `PROCNM` | PUBLISHED: a CALL statement's name, 0-terminated (expansion-ROM STATEMENT handler) |  |
 | `$FD9F` | 5 B | `basic` | `H_TIMI` | timer-interrupt hook, 5-byte inter-slot call area |  |
+| `$FD9F` |  | `disk` | `HOOK_LO/H_TIMI` | the timer interrupt: the motor's switch-off (ms_timi), then the earlier claim |  |
 | `$FDEF` |  | `basic` | `H_DSKO` | DSKO$ handler -- the CF-3300 claims $FDEF and does |  |
-| `$FDEF` |  | `disk` | `HOOK_LO/H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
+| `$FDEF` |  | `disk` | `H_DSKO` | DSKO$. Black-box on the CF-3300: un-claiming $FDEF |  |
 | `$FDF9` |  | `basic` | `H_NAME` | NAME handler |  |
 | `$FDF9` |  | `disk` | `H_NAME` | NAME (channel verbs) |  |
 | `$FDFE` |  | `basic` | `H_KILL` | KILL handler |  |

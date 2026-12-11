@@ -69,11 +69,7 @@ conout_body:
 ; CLEAN-ROOM: published DIRIO contract (map.grauw.nl) + CHSNS ($009C, the same
 ; documented MSX BIOS class as CHGET/CHPUT already used here); no oracle bytes.
 dirio_in_body:
-                push    bc
-                push    de
-                push    hl
-                di
-                call    br_mainin_tmpl
+                call    bios_in
                 call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
                 or      a
                 jr      z, dirioin_done     ; no key queued: A = 0 already
@@ -86,10 +82,21 @@ dirioin_done:
                 call    pg0_mainrom_out
                 ei
                 pop     af
-                pop     hl
+                pop     bc                  ; bios_in's order
                 pop     de
-                pop     bc
+                pop     hl
                 ret
+; bios_in -- the console bodies' way into the main BIOS: BC, DE and HL saved on the stack under the
+; caller's return address (dirioin_done and cec_done take them back: pop bc / de / hl), interrupts off,
+; the main ROM paged into page 0. Clobbers A..L. The stack is as deep as the inline push / push /
+; push / call it replaces: four words while br_mainin_tmpl runs.
+bios_in:
+                ex      (sp), hl            ; HL = the return address, the caller's HL in its place
+                push    de
+                push    bc
+                push    hl                  ; br_mainin_tmpl returns to the caller
+                di
+                jp      br_mainin_tmpl
 ; TAB expansion and the $F237 logical-column bookkeeping. The per-char emit
 ; (conout_emit_e) sits above the FDC window and is reached by absolute call.
 ; Contract: char in E, A := E.
@@ -128,11 +135,7 @@ conout_tab_loop:
 ; contract; CHSNS itself returns nonzero/zero, normalized to $FF/$00 here). B/C/D/E preserved.
 ; CLEAN-ROOM: published CONST contract (map.grauw.nl) + CHSNS; no oracle bytes.
 const_body:
-                push    bc
-                push    de
-                push    hl
-                di
-                call    br_mainin_tmpl
+                call    bios_in
                 call    $009C               ; CHSNS: A=$00 empty / nonzero ready (BIOS ABI)
                 add     a, $FF              ; CF := (A != 0)
                 sbc     a, a                ; MSX-DOS CONST contract: ready -> A=$FF, else $00
@@ -634,9 +637,9 @@ cec_inc:        inc     (hl)
                 jr      cec_done
 cec_zero:       ld      (hl), 0
 cec_done:       ld      a, (hl)
-                pop     hl                  ; conout_emit_e's
+                pop     bc                  ; conout_emit_e's (bios_in's order)
                 pop     de
-                pop     bc
+                pop     hl
                 ret
 ; hkd_num -- FRMEVL ($4C64, hkd_frm in disk/driver.asm) at HL, the value as an integer in DE; HL past the expression.
 hkd_num:
@@ -768,11 +771,7 @@ CONOUT_EMIT_IN_HOLE: equ conout_emit_e_would_start_in_or_below_the_FDC_register_
 conout_emit_e:
                 ld      a, e                ; char arrives in E ($5454 CONOUT contract)
                 ld      (CONOUT_CHAR), a    ; stash the char (A is needed for slot work)
-                push    bc
-                push    de
-                push    hl
-                di                          ; no interrupt while the BIOS is half-mapped
-                call    br_mainin_tmpl
+                call    bios_in             ; no interrupt while the BIOS is half-mapped
                 ld      a, (CONOUT_CHAR)
                 call    $00A2               ; CHPUT - emit A; preserves all registers
                 call    pg0_mainrom_out     ; restore page 0

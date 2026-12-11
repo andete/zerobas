@@ -145,7 +145,6 @@ mpd_ret:
                 call    mpd_scan
                 pop     af
                 ret
-                ds      $46E6 - $, $00      ; pad up to the $46E6 position
 
 ; bdos_seqwrite ($15) -- write the next 128-byte record from the DTA into the file.
 ;   out: A = $00 ok / $01 disk full / $FF error
@@ -1263,7 +1262,6 @@ dta_from_dos:
 filo_mode:
                 ld      a,61                ; Bad file mode
                 jp      hk_err_exit
-                ds      $4C29 - $, $00      ; pad to fdc_zero
 ; --- fdc_di_save / fdc_io_done: bracket a sector op with a DI..(EI) guard ---
 ; The WD2793 data transfer is a tight DRQ poll: a foreign interrupt (the 50 Hz
 ; VDP IRQ, live once MSX-DOS / COMMAND.COM run with EI) preempting the loop drops

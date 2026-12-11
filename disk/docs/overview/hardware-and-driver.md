@@ -54,6 +54,9 @@ connected to the Z80, so the driver polls. The controller does not wait: a byte 
 data**. So the transfer runs with interrupts off — the 50 Hz video interrupt that MSX-DOS runs with would
 otherwise steal the time — and the caller's interrupt state is put back afterwards.
 
+The motor stays on after a transfer: DSKIO's end starts a 2-second count that [H.TIMI](../hooks/H.TIMI.md) runs down,
+so a file read sector by sector spins the drive up once, as on the CF-3300.
+
 ## Errors
 
 | Status | DSKIO code |

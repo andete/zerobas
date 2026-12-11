@@ -23,19 +23,14 @@ entry).
 | $4030 | [get the work area](fixed/4030.md) | fixed entry |
 | $41EF | [VERSION](bdos/VERSION.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $41FD | [an entry the MSX-DOS boot calls (a bare return)](fixed/41FD.md) | fixed entry |
-| $4217 | the page-0 slot bridges kept in place | internal: no outside caller |
-| $4257 | DSKIO's body kept in place | internal: no outside caller |
 | $436C | [FDEL](bdos/FDEL.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $4392 | [FREN](bdos/FREN.md) | the MSX-DOS kernel calls it for this BDOS function |
-| $43A4 | a sector write routine kept in place | internal: no outside caller |
 | $4462 | [FOPEN](bdos/FOPEN.md) | the MSX-DOS kernel calls it for this BDOS function |
-| $44F4 | CHOICE's menu text kept in place | internal: no outside caller |
 | $4558 | [an entry the MSX-DOS boot calls (a bare return)](fixed/4558.md) | fixed entry |
 | $456F | [FCLOSE](bdos/FCLOSE.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $461D | [FMAKE](bdos/FMAKE.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $46BA | [RDABS](bdos/RDABS.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $46C8 | [an entry the MSX-DOS boot calls (a bare return)](fixed/46C8.md) | fixed entry |
-| $46E6 | WRSEQ's body kept in place | internal: no outside caller |
 | $4720 | [WRABS](bdos/WRABS.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $4775 | [RDSEQ](bdos/RDSEQ.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $477D | [WRSEQ](bdos/WRSEQ.md) | the MSX-DOS kernel calls it for this BDOS function |
@@ -44,7 +39,6 @@ entry).
 | $47B2 | [RDBLK](bdos/RDBLK.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $47BE | [WRBLK](bdos/WRBLK.md) | the MSX-DOS kernel calls it for this BDOS function |
 | $47D1 | [WRZER](bdos/WRZER.md) | the MSX-DOS kernel calls it for this BDOS function |
-| $4C29 | the FDC transfer guard kept in place | internal: no outside caller |
 | $4E4B | [an entry the MSX-DOS boot calls (a bare return)](fixed/4E4B.md) | fixed entry |
 | $4EDE | [an entry the MSX-DOS boot calls (a bare return)](fixed/4EDE.md) | fixed entry |
 | $4FB8 | [SFIRST](bdos/SFIRST.md) | the MSX-DOS kernel calls it for this BDOS function |

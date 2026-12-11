@@ -195,7 +195,6 @@ ram_p1bits:
                 rrca
                 and     $0C
                 ret
-                ds      $4217 - $, $00      ; pad to rdslt_h (net-zero: stays $4217)
 
 ; --- D-TPAP1 (2026-10-23): THE PAGE-0 INTER-SLOT ENTRIES, BRIDGED TO THE MAIN BIOS ---
 ; CLEAN-ROOM: the entry addresses and their register contract are MSX2 TH ch.2; the
@@ -293,4 +292,3 @@ hl_plus_dbuf:
                 ret
 cc_skip:        call    innoe_body          ; ^X: the next key goes too
                 jp      cc_get
-                ds      $4257 - $, $00      ; net-zero: keep dskio at its canonical offset

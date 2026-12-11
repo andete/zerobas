@@ -55,7 +55,7 @@ flowchart TD
      [H.DSKO](hooks/H.DSKO.md) · [H.FIELD](hooks/H.FIELD.md) · [H.LSET](hooks/H.LSET.md) · [H.RSET](hooks/H.RSET.md) ·
      [H.MKI](hooks/H.MKI.md) · [H.MKS](hooks/H.MKS.md) · [H.MKD](hooks/H.MKD.md) · [H.CVI](hooks/H.CVI.md) ·
      [H.CVS](hooks/H.CVS.md) · [H.CVD](hooks/H.CVD.md)
-   - the system: [H.ERRP](hooks/H.ERRP.md) · [H.RUNC](hooks/H.RUNC.md) · [H.PHYD](hooks/H.PHYD.md) · [H.FORM](hooks/H.FORM.md)
+   - the system: [H.ERRP](hooks/H.ERRP.md) · [H.RUNC](hooks/H.RUNC.md) · [H.TIMI](hooks/H.TIMI.md) · [H.PHYD](hooks/H.PHYD.md) · [H.FORM](hooks/H.FORM.md)
    - [Fixed addresses](fixed/): the published entries [$4022 BASENT](fixed/4022.md) · [$4025 FORMAT](fixed/4025.md) ·
      [$4030](fixed/4030.md); the kernel's [$50A9](fixed/50A9.md) · [$607B](fixed/607B.md); entries programs call:
      [$5C11](fixed/5C11.md) · [$5E10](fixed/5E10.md); the boot cluster's bare returns:

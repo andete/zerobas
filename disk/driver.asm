@@ -95,7 +95,8 @@ dh_none:
                 inc     sp              ; drop the loop's return (flags kept): DSKIO ends
 dskio_err:
                 push    af              ; save error code + carry
-                call    mtoff
+                ld      a, MOTOR_FRAMES ; the motor goes off MOTOR_FRAMES interrupts on (ms_timi)
+                ld      (MOTOR_CNT), a
                 ld      a, (FDC_CNT)
                 ld      b, a            ; B = sectors not transferred
                 pop     af
@@ -140,6 +141,8 @@ fdc_rp_attempt:
 ; fdc_io_done with that result.
 fdc_prep:
                 call    fdc_di_save     ; mask interrupts across the transfer
+                xor     a
+                ld      (MOTOR_CNT), a  ; no switch-off while the drive works
                 ld      a, CTRL_DRIVE_A + CTRL_MOTOR
                 bit     0, e
                 jr      z, fdc_pp_nos
@@ -266,7 +269,6 @@ dta_put_cnt:
                 dec     hl
                 ld      (RDBLK_CNT), hl
                 ret
-                ds      $43A4 - $, $00      ; fdc_write_phys stays at $43A4
 
 ; fdc_write_phys — write one physical sector from (HL).
 ;   in:  D = track, E = side (0/1), C = sector (1..9), HL = buffer
@@ -522,7 +524,6 @@ gdp_ext:
                 ld      (DSK_STAMP), hl
                 pop     hl
                 ret
-                ds      $44F4 - $, $00      ; pad (net-zero)
 
 ; choice — CHOICE, the format menu. Contract: disk/docs/bios/CHOICE.md. The text is choice_txt
 ; (kernel-date.asm), the CF-3300's as a program is handed it (oracle): 82 bytes, CR LF first,

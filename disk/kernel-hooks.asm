@@ -124,9 +124,13 @@ install_basic_hooks:
                 ld      (DSKBUF_PTR), hl    ; cell the MSX idiom PEEKs (disk/docs/hooks/H.DSKI.md)
                 xor     a                   ; no disk-error handler under BASIC:
                 ld      (DISKVE + 1), a     ; bdos_dskio's key
+                ld      hl, H_TIMI          ; H.TIMI as found: ms_timi ends by running it
+                ld      de, TIMI_SAVE
+                ld      bc, 5
+                ldir
+                ld      c, 5                ; (B = 0 after the ldir)
                 ld      hl, posd_bytes      ; H.POSD's bytes, then the hook table behind them
                 ld      de, H_POSD
-                ld      bc, 5
                 ldir                        ; HL = hook_tab
 ibh_lp:
                 ld      a, (hl)             ; the hook cell's index ((cell - HOOK_LO) / 5)
@@ -151,6 +155,24 @@ ibh_lp:
                 call    install_hook
                 pop     hl
                 jr      ibh_lp
+; ms_timi -- H.TIMI: the drive motor's switch-off. DSKIO's end loads MOTOR_CNT and the motor's start clears it
+; (fdc_prep); each interrupt counts it down, and the one that reaches 0 turns the motor off (mtoff), one write,
+; as the CF-3300 does 2.0 s after its last command. Then whatever held H.TIMI before this ROM claimed it runs
+; (TIMI_SAVE), with A and every register as the interrupt passed them.
+; Evidence: scratchpad/AE_motorram.out.
+ms_timi:
+                push    af
+                push    hl
+                ld      hl, MOTOR_CNT
+                ld      a, (hl)
+                or      a
+                jr      z, mt_chain         ; nothing counting
+                dec     (hl)
+                call    z, mtoff
+mt_chain:
+                pop     hl
+                pop     af
+                jp      TIMI_SAVE
 ; sw_put -- our SLTWRK page-1 entry := DE (A = our slot byte, F000SSPP). The decline at N > NMAX
 ; writes it too, as the CF-3300 does.
 sw_put:

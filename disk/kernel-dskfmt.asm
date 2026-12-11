@@ -236,15 +236,15 @@ fmt_head:
 ; host that runs a program.
 ; CLEAN-ROOM: our own marker cell (MSX2 TH ch.5 sec.7 SLTWRK), C-BIOS's published source, and RAM write addresses only.
 hk_format_gate:
-                ld      de,$8000            ; page 2: the track buffer, as the CF-3300's
-                jr      fmt_wk
+                ld      d,$80
+                db      $01
 ; fmt_dos -- $4025, MSX-DOS's FORMAT: keys through our own CHGET body (page 0 is RAM there);
 ; the work area is the TPA from $0100 (COMMAND.COM lives at its top).
 fmt_dos:
-                ld      de,$0100
-fmt_wk:
+                ld      d,$01
                 ld      hl,innoe_body
                 ld      bc,$1E00
+                ld      e,c
 ; fmt_dlg -- the dialogue, from either: HL = the key routine, DE / BC = the work area.
 ; Keys as the CF-3300: a drive key (echoed), a choice 1..4 (echoed; other keys ignored --
 ; unmeasured), any key to start (not echoed). The wording differs: "and strike a key when
@@ -347,19 +347,18 @@ ccd_out:
 ; Evidence: disk/docs/bdos/BUFIN.md.
 cinl_ctl:
                 ld      c, a
+                cp      $03
+                jr      nz, cc_dos
                 ld      a, (DISKVE + 1)
                 or      a
                 ld      a, c
-                jr      nz, cc_dos
+                jp      z, cc_basic
+                jp      cc_break
                 ; Under Disk BASIC the CF-3300's $F37D BUFIN takes the same keys; ^C leaves the
                 ; program to BASIC's prompt (`Ok`, no `^C` echo) through READYR, the main ROM's
                 ; published warm start at $409B: cc_basic. cc_break's warm boot ($0000) is MSX-DOS's.
                 ; Evidence: scratchpad/f37dbufin_probe.py.
-                cp      $03
-                jp      z, cc_basic
 cc_dos:
-                cp      $03
-                jp      z, cc_break
                 cp      $10
                 jr      z, cc_prn
                 cp      $0E
@@ -750,7 +749,6 @@ dskio_bump:
                 ld      hl, (FDC_LSEC)
                 inc     hl
                 ld      (FDC_LSEC), hl
-                ld      a, (FDC_CNT)
-                dec     a
-                ld      (FDC_CNT), a
+                ld      hl, FDC_CNT
+                dec     (hl)
                 ret

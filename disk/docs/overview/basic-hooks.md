@@ -106,7 +106,7 @@ zerobas's BASIC.
 ## Our implementation
 
 `install_basic_hooks` walks `hook_tab` in [disk/kernel-rdblk.asm](../../kernel-rdblk.asm): one row per cell,
-the cell's index from H.DSKO ($FDEF) and its handler; `hookrow` refuses at assembly a cell off the 5-byte step.
+the cell's index from H.TIMI ($FD9F) and its handler; `hookrow` refuses at assembly a cell off the 5-byte step.
 `install_hook` writes the stub with the slot byte INIT took from A (`HOOK_SLOT`).
 
 | Cells | Handlers |
@@ -120,8 +120,9 @@ the cell's index from H.DSKO ($FDEF) and its handler; `hookrow` refuses at assem
 | H.BINS, H.BINL | `ms_bins`, `ms_binl` |
 | H.ERRP, H.FORM | `hk_errp`, `hk_format_gate` |
 | H.PHYD, H.RUNC | DSKIO itself, `hrunc_h` |
+| [H.TIMI](../hooks/H.TIMI.md) | `ms_timi`, the motor's switch-off; INIT keeps the cell's old bytes for it to run after |
 
-That is 35 cells. One more holds code instead of a stub: INIT copies the NMS 1200's `inc sp / inc sp / jp $6F1D`
+That is 36 cells. One more holds code instead of a stub: INIT copies the NMS 1200's `inc sp / inc sp / jp $6F1D`
 into [H.POSD](../hooks/H.POSD.md), so a name that starts with `*` goes on to H.NODE. SETF, SAVD, MERG and SAVE are
 left to BASIC, as on every disk ROM measured. A `CALL` name
 reaches the ROM through the expansion-ROM STATEMENT entry ($4004, the name in PROCNM), as on the reference.

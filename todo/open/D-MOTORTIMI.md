@@ -45,5 +45,22 @@
           `C3 9A FD BB CC` put in H.TIMI before disk init, the marker is in no RAM cell after the claim, on either
           machine; and the NMS 1200 then reboots once at 9.2 s, the CF-3300 crashes (RAM all `FF`). So neither
           reference chains to an earlier H.TIMI claim in a way RAM shows; the design's save area may be ours alone.
+      ✅ **BUILT (2026-12-11).** The RAM is Joost's (12-11): 6 B, the count at $F1BF (the CF-3300's cell) and the
+        H.TIMI copy at $F1C0..$F1C4, in the disk ROM's fixed area (ours from INIT on, on every host). The design's
+        $F086 / $F089 failed on the foreign VG-8020: that RAM is its stack (the main ROM's interrupt pushes write it
+        through FILES), so the per-interrupt count broke the boot; it is ours only under zerobas BASIC.
+        - INIT copies H.TIMI to TIMI_SAVE and claims it (hook_tab's first row; HOOK_LO := H_TIMI). ms_timi counts
+          MOTOR_CNT down, calls mtoff at 0, then jumps to TIMI_SAVE. fdc_prep clears the count, DSKIO's end loads
+          100 (2.0 s at 50 Hz) instead of calling mtoff. FORMAT's error exit still turns the motor off at once.
+        - Measured (scratchpad/motorram_probe.py): one motor-off write per FILES on the repack machine and on the
+          foreign VG-8020, ~1.98 s after the count is loaded; the CF-3300's 2.00 s. Before: three off/on cycles.
+        - The claim census now matches the NMS 1200's (36 cells, AE_ifacecensus3.out's one "reference only" cell).
+        - Room, 48 B in a ROM with none: the five console bodies share `bios_in` (17 B); three reviews of the
+          $607B..$75A5 bin gave 35 B in kernel-wrblk (a dead store, the cursor path into wpe_walk) and
+          dskfmt / errtext (dskio_bump, ms_mki, ms_pard, cinl_ctl, the FORMAT entries); the six internal pins
+          ($4217 $4257 $43A4 $44F4 $46E6 $4C29) are gone. Left: 6 B before $75A5. Unused candidates (~18 B, kept
+          for later): hdl_direct / hd_last / hk_kill / hkn_noas / hkc_noto in kernel-hooks / filecmd, rdblk's
+          RRSTART add and pad loop, wrblk's `or a`, CURVALID and `ld de,0`.
+        - Not measured: a 60 Hz machine (the CF-3300 loads 120 there; ours keeps 100 frames = 1.67 s).
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.

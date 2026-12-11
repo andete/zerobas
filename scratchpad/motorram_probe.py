@@ -29,7 +29,7 @@ MARK = '--mark' in sys.argv
 
 
 def run(machine):
-    LATCH = '0x7FBC' if 'CF-3300' in machine else '0x7FFD'
+    LATCH = '0x7FFD' if 'NMS' in machine else '0x7FBC'
     dsk = probe_tmp.tmp(f"motorram_{machine}.dsk")
     with open(os.path.join(REPO, "disk", "test720.dsk"), "rb") as f, open(dsk, "wb") as g:
         g.write(f.read())
@@ -92,8 +92,8 @@ def main(argv):
     hits = [0xC000 + i for i in range(16384 - 3) if fin[i:i + 4] == bytes.fromhex("c39afdbb")]
     print("marker C3 9A FD BB found at: " + " ".join(f"${h - 1:04X} (byte before: {fin[h - 0xC000 - 1]:02X})" for h in hits))
     latch = [w.split() for w in wl if w.startswith("L ")]
-    offs = [l for l in latch if not int(l[3], 16) & (0x08 if 'CF-3300' in m else 0x80)]
-    on_bit = 0x08 if 'CF-3300' in m else 0x80
+    offs = [l for l in latch if not int(l[3], 16) & (0x80 if 'NMS' in m else 0x08)]
+    on_bit = 0x80 if 'NMS' in m else 0x08
     ons = [l for l in latch if int(l[3], 16) & on_bit]
     print('  latch values seen: ' + ' '.join(sorted({l[3] for l in latch})))
     print(f"drive latch writes after FILES: {len(latch)}; motor on: {len(ons)}, last on {ons[-1][1] if ons else '-'}")

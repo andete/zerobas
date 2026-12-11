@@ -568,7 +568,7 @@ dsb_nl:                                     ; fmt_key_nl's CR LF too
 ; and each named in the MSX2 TH table. A row is the cell's index in the hook area (one byte; every cell here is an MSX hook,
 ; 5 B apart, $FDEF..$FFAC) and the handler. tools/check_dead_code.py reads the `hookrow` lines.
 ; Evidence: disk/docs/overview/basic-hooks.md.
-HOOK_LO         equ     H_DSKO              ; the lowest cell in the table
+HOOK_LO         equ     H_TIMI              ; the lowest cell in the table
 hookrow         MACRO   cell, handler
     IF (cell - HOOK_LO) - ((cell - HOOK_LO) / 5) * 5
                 db      HOOKROW_CELL_NOT_ON_A_5_BYTE_STEP
@@ -585,6 +585,7 @@ hookrow         MACRO   cell, handler
 posd_bytes:
                 db      $33, $33, $C3, $1D, $6F
 hook_tab:
+                hookrow H_TIMI, ms_timi      ; the motor's switch-off (TIMI_SAVE holds the earlier claim)
                 hookrow H_DSKF, hk_dskf
                 hookrow H_MKI,  ms_mki
                 hookrow H_MKS,  ms_mks
