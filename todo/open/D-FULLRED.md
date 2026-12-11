@@ -33,6 +33,10 @@
            still runs. SAVE takes 5.18 s / 37 FDC commands now, 2.23 s / 29 at eeaeb8add, 3.59 s / 43 on the CF-3300:
            a speed regression from the channel conversion (ms_bins writes through dout_put; a sector read before
            each pair of writes).
+           Also measured (2026-12-11, FDC command register writes, first to last; ours / CF-3300): BSAVE 4 KB
+           51 cmds 8.17 s / 52 cmds 3.59 s; OPEN + 100 x PRINT #1 of 18 B + CLOSE 38 cmds 7.97 s / 31 cmds 4.62 s.
+           Every writer goes through dout_write's 256 B record (a second half re-reads its sector), and each
+           command of ours costs about a revolution (0.2 s) where the CF-3300's run closer together.
         ram-atlas is red too, from D-MOTORTIMI's new cells ($F1BF..$F1C4): re-run and re-render.
       📏 Bisected 1, 2 and 3 (each candidate's disk / basic / sub / tools / Makefile, today's probes): green at
         eeaeb8add, red from 79d936670 (D-FOREIGNCHAN: the LOAD family in MS-BASIC's channel convention). 4..8 not
