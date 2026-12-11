@@ -154,14 +154,9 @@ FREAD_LEFT      equ     $F2E6   ; file bytes undelivered (4-byte LE) (4 B)
 RDBLK_RRSTART   equ     $F2D1   ; k_47B2 entry RR, FCB+33..35, $F2D1..$F2D3 (S6e: reordered)
 ; page-1 transfer bounce scratch (a3 §8.35; free page-3 RAM after RDBLK_DST)
 P1_DEST         equ     $F2F7   ; saved page-1 destination word (dskio bounce path)
-P1_BLIT         equ     $EFFE   ; installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared
-                                ; D-COPYSLOW 2.2 (2026-11-28): NOT $F24F -- $F24E-$F2B7 is the CF-3300's RET-stub
-                                ; table (RES_STUBS below; the MSX-DOS kernel CALLs ~18 entries in it), which the
-                                ; RAM atlas shows only as INIT writes: rdblk_rt never reached its anchor. Its new
-                                ; home is open (D-COPYSLOW).
-                                ; because the map otherwise DERIVES 54 B, the
-                                ; old blit+bodies size from when they were
-                                ; contiguous, and claims past this 36 B run
+P1_BLIT         equ     $F1D9   ; installed blit routine (27 B), resident in the fixed area where both references
+                                ; keep the routine that moves a partial sector's bytes (all pages RAM, PC $F1DD),
+                                ; installed at INIT. Evidence: scratchpad/AE_pagecase_bytes.out.
 ; work-area segment-switch hooks ($F368/$F36B bodies), §8.58 / tier2-m5.6-spec.md.
 ; P1_BLIT is resident code, so it must not sit inside a buffer main re-reads from the disk
 ; (FSECTOR_BUF); it and the scratch chain below live in page-3 runs the RAM map vouches for

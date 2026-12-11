@@ -82,11 +82,9 @@ second one is the question a per-component map cannot answer.
 | `$EFEB` | 1 B | `basic` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEB` | 1 B | `disk` | `FILES_ENTIDX` | DISK-ONLY: FILES: dir entry index 0..15 within a sector (1) |  |
 | `$EFEC` | 2 B | `disk` | `RND_HSEC` | (2) word |  |
-| `$EFEE` | 2 B | `disk` | `DBUF_DIRTY` | (2) word |  |
 | `$EFF2` | 1 B | `disk` | `BSV_DRV` | the drive, 0 = the default (1 B) |  |
 | `$EFF3` | 1 B | `disk` | `BSV_FL` | bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B) |  |
 | `$EFF4` | 6 B | `disk` | `BSV_ARG/BSV_STUB` | over the spent stub: the addresses as given -- BSAVE start, end, exec; |  |
-| `$EFFE` | 27 B | `disk` | `P1_BLIT` | installed blit routine (27 B, D-TPAPTAIL (b); D-IFFREAD2) -- declared |  |
 | `$F019` | 2 B | `basic` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F019` | 2 B | `disk` | `FLD_END` | DISK-ONLY: FIELD: the end of the channel's record, block+9+reclen -- ERR 50's bound (2) |  |
 | `$F07B` | 2 B | `basic` | `GP_SEC` | DISK-ONLY: file logical-sector index of the record (2) |  |
@@ -110,9 +108,11 @@ second one is the question a per-component map cannot answer.
 | `$F0A0` | 37 B | `disk` | `SLOT6_CTRL` | CTRL boot: disk file #6's FCB, $F0A0..$F0C4 |  |
 | `$F195` | 18 B | `disk` | `DRVA_DPB/INIT_HIMEM` | INIT's (first) claim: the CF-3300's HIMEM at its H.RUNC entry, |  |
 | `$F1AA` |  | `disk` | `W50A9_RET_DE` | DE (= IX) on return: disk work-area pointer |  |
+| `$F1BD` | 2 B | `disk` | `DBUF_DIRTY` | (2) word |  |
 | `$F1BF` | 1 B | `disk` | `MOTOR_CNT` | (1 B) interrupts left until the motor goes off, 0 = none counting (ms_timi); |  |
 | `$F1C0` | 5 B | `disk` | `TIMI_SAVE` | (5 B) H.TIMI as found before this ROM claimed it; ms_timi ends there |  |
 | `$F1C9` |  | `disk` | `RES_PRINT` | resident $-string print routine the kernel CALLs (§8.28) |  |
+| `$F1D9` | 27 B | `disk` | `P1_BLIT` | installed blit routine (27 B), resident in the fixed area where both references |  |
 | `$F23B` | 1 B | `disk` | `PRN_ECHO` | (1 B) the printer-echo flag: Ctrl-P 1, Ctrl-N 0 |  |
 | `$F23C` | 1 B | `disk` | `VERIFY_F` | (1 B) a fixed-area byte nothing else writes. BDOS VERIFY: 0 off, else on -- verify_body stores E, INIT clears it, |  |
 | `$F23D` | 2 B | `disk` | `DOS_DTAPTR` | disk work-area current-DTA cache (word, LE) |  |

@@ -439,9 +439,10 @@ RND_HSEC        equ     $EFEC   ; (2) word
 ; DBUF_DIRTY -- the data sector a sequential write
 ; (BDOS WRSEQ) left in FAT_DBUF ($ED95) UNWRITTEN, 0 = none (a data sector is never sector 0). The CF-3300 keeps
 ; it there until a WRSEQ moves to another sector, any FCLOSE, DSKRST or WRBLK writes it; directory work and RDABS
-; leave it. Zeroed by INIT (rh_init).
-; Evidence: scratchpad/AE_wpfile_flushpts.out.
-DBUF_DIRTY      equ     $EFEE   ; (2) word
+; leave it. Zeroed by INIT (rh_init). It lives where both references keep a word they carry across BDOS calls,
+; above drive B's DPB: $EF95-$F194 is the per-call transfer area (disk/docs/overview/ram-sharing.md).
+; Evidence: scratchpad/AE_wpfile_flushpts.out, scratchpad/AE_pagecase_persist.out.
+DBUF_DIRTY      equ     $F1BD   ; (2) word
 ; BSAVE / BLOAD (disk/kernel-binio.asm): H.PARD sends the statement back to this ROM after the name.
 BSV_DRV         equ     $EFF2   ; the drive, 0 = the default (1 B)
 BSV_FL          equ     $EFF3   ; bit 0 = ,R; bit 1 = ,S; bit 7 = BSAVE, else BLOAD (1 B)

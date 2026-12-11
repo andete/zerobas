@@ -144,17 +144,14 @@ DISK_BUILD      equ     1   ; D-FATENG Option 2: the shared FAT body
                 include "runtime.asm"
                 ; D-IFFREAD2 (2026-11-14): the two RAM templates that grew by a second
                 ; `ld a,i` -- here, below every label they use (D-PASMO053).
-    IF SECTOR_BUF + 512 > P1_BLIT                       ; D-COPYSLOW step 2 B6: the data buffer ends below the blit
-                db      DISK_SECTOR_BUF_RUNS_INTO_P1_BLIT
+    IF (P1_BLIT < RES_PRINT + 13) or (P1_BLIT + (p1_blit_end - p1_blit_tmpl) > $F22C)  ; $F1D6-$F22B, nothing else's
+                db      DISK_P1_BLIT_OUTSIDE_ITS_FIXED_AREA_RUN
     ENDIF
-    IF (RND_HSEC < FILES_ENTIDX + 1) or (RND_HSEC + 2 > P1_BLIT)  ; D-COPYSLOW step 3 S1: $EFEC..$EFFD
-                db      DISK_FAT_CELLS_OUTSIDE_EFEC_EFFD
+    IF (DBUF_DIRTY < $F1AA + 19) or (DBUF_DIRTY + 2 > MOTOR_CNT)  ; past drive B's DPB, below the motor count
+                db      DISK_DBUF_DIRTY_OUTSIDE_F1BD_F1BE
     ENDIF
     IF p1n_end - p1n_tmpl > p1_blit_end - p1_blit_tmpl     ; D-P1NONEXP: install_p1blit copies p1_blit's length
                 db      DISK_P1N_TMPL_LONGER_THAN_P1_BLIT
-    ENDIF
-    IF P1_BLIT + (p1_blit_end - p1_blit_tmpl) > FLD_END ; $EFFE..$F018: FLD_END is at $F019
-                db      DISK_P1_BLIT_OVERRUNS_ITS_RAM_RUN
     ENDIF
     ; (FAT_B1 - FAT_B0 = 1, fnc_combine's: gone with both cells, D-COPYSLOW step 3 S1.)
     IF (BDOS_WRCLUS - RDBLK_RECSIZE) or (BDOS_WRBYTES + 4 - BDOS_DIRSEC)  ; S6e: the writer block over RDBLK's
