@@ -1,0 +1,117 @@
+# trapref_probe.py --watch 60  (work-area RAM only; writes = time addr value)
+boot      Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=ecfb D0=ffff0001 TRPTBL[-]
+          writes: FCA2x296, FCA3x296
+             16.1056 FCA2 13
+             16.1056 FCA3 FD
+             16.1255 FCA2 12
+             16.1255 FCA3 FD
+interval  Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1e00 INTCNT=1e00 D0=ff0a0001 TRPTBL[17:01/8050]
+          writes: FBD8x20, FC7Fx40, FCA2x296, FCA3x296
+             32.1147 FCA2 19
+             32.1147 FCA3 00
+             32.1346 FCA2 18
+             32.1346 FCA3 00
+             32.6131 FC7F 05
+             32.6131 FBD8 01
+             32.6131 FCA2 1E
+             32.6131 FCA3 00
+             32.6147 FC7F 01
+             32.6148 FBD8 00
+             32.6148 FC7F 03
+             32.6175 FC7F 01
+             33.2112 FC7F 05
+             33.2112 FBD8 01
+             33.2112 FCA2 1E
+             33.2112 FCA3 00
+             33.2122 FC7F 01
+             33.2122 FBD8 00
+             33.2122 FC7F 03
+             33.2149 FC7F 01
+             33.8093 FC7F 05
+             33.8093 FBD8 01
+             33.8093 FCA2 1E
+             33.8093 FCA3 00
+             33.8106 FC7F 01
+             33.8106 FBD8 00
+             33.8106 FC7F 03
+             33.8133 FC7F 01
+             34.4074 FC7F 05
+             34.4074 FBD8 01
+             34.4074 FCA2 1E
+             34.4074 FCA3 00
+             34.4093 FC7F 01
+             34.4093 FBD8 00
+             34.4093 FC7F 03
+             34.4120 FC7F 01
+             35.0055 FC7F 05
+             35.0055 FBD8 01
+             35.0055 FCA2 1E
+             35.0055 FCA3 00
+             35.0064 FC7F 01
+             35.0064 FBD8 00
+             35.0064 FC7F 03
+             35.0091 FC7F 01
+             35.6036 FC7F 05
+             35.6036 FBD8 01
+             35.6036 FCA2 1E
+             35.6036 FCA3 00
+             35.6050 FC7F 01
+             35.6051 FBD8 00
+             35.6051 FC7F 03
+             35.6078 FC7F 01
+             36.2017 FC7F 05
+             36.2017 FBD8 01
+             36.2017 FCA2 1E
+             36.2017 FCA3 00
+             36.2037 FC7F 01
+             36.2037 FBD8 00
+             36.2038 FC7F 03
+             36.2065 FC7F 01
+             ... 24 more shown-class writes
+ivl_stop  Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=1e00 INTCNT=1e00 D0=ff000001 TRPTBL[17:02/8050]
+          writes: FCA2x296, FCA3x296
+             32.1147 FCA2 19
+             32.1147 FCA3 00
+             32.1346 FCA2 18
+             32.1346 FCA3 00
+strig     Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=d8f8 D0=ff010001 TRPTBL[12:01/8048]
+          writes: FBD8x2, FC70x4, FCA2x482, FCA3x482
+             28.1074 FCA2 B9
+             28.1074 FCA3 FA
+             28.1274 FCA2 B8
+             28.1274 FCA3 FA
+             33.5504 FC70 05
+             33.5504 FBD8 01
+             33.5532 FC70 01
+             33.5533 FBD8 00
+             33.5533 FC70 03
+             33.5560 FC70 01
+sprite    Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=6ff6 D0=ff010001 TRPTBL[11:00/8083]
+          writes: FBD8x2, FC6Dx5, FC6Ex1, FC6Fx1, FCA2x296, FCA3x296
+             44.1165 FCA2 96
+             44.1165 FCA3 F7
+             44.1365 FCA2 95
+             44.1365 FCA3 F7
+             44.2736 FC6E 83
+             44.2736 FC6F 80
+             44.2752 FC6D 01
+             44.2960 FC6D 05
+             44.2960 FBD8 01
+             44.2960 FCA2 8D
+             44.2960 FCA3 F7
+             44.2969 FC6D 01
+             44.2969 FBD8 00
+             44.2969 FC6D 03
+             44.2972 FC6D 00
+stop      Philips_VG_802 H.KEYI=c9c9c9c9c9 H.TIMI=c9c9c9c9c9 ONGSBF=00 INTVAL=0000 INTCNT=cef8 D0=ff010001 TRPTBL[10:01/8043]
+          writes: FBD8x2, FC6Ax4, FCA2x492, FCA3x492
+             28.1074 FCA2 B9
+             28.1074 FCA3 FA
+             28.1274 FCA2 B8
+             28.1274 FCA3 FA
+             33.5527 FC6A 05
+             33.5528 FBD8 01
+             33.5530 FC6A 01
+             33.5530 FBD8 00
+             33.5531 FC6A 03
+             33.5558 FC6A 01

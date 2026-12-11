@@ -28,5 +28,9 @@
         (5 B of main RAM) and htimi_service (basic/traps.asm, page 1, not the low region) call it: +3 B there, +11 B (estimated 2026-12-09)
         in play_install. ⛔ (2) needs 5 B of main RAM: the zerobas channel tables (FCH_*) that D-IFACEVALID phase B
         retires are the natural source, so this follows phase B, or a RAM hunt of its own.
+      ➡️ **2026-12-11, Joost:** "hooks are for extensions, not for core code". So (2) is not built: zerobas stops
+        writing H.TIMI at all (D-TRAPSISR, the traps into the BIOS interrupt), and the disk ROM's claim then chains
+        to the `C9` it saved. Before the disk side: measure the NMS 1200's count cell and where it keeps the H.TIMI
+        copy (RAM only), for Joost's RAM placement call.
       🏁 DONE WHEN: the motor timing matches the reference's within a frame or two, or a measured reason not to
         is written here.
