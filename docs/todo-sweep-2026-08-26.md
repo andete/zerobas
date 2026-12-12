@@ -347,8 +347,8 @@ Four items settled:
 
 🔴 **AND ONE OF THEM IS THE MORNING'S CITATION CLASS IN A PLACE THE GATE CANNOT
 SEE.** The Tier2 item names a probe that was never committed. `check_citation_paths.py`
-polices `evidence/` paths in committed docs — and `TODO.md` *is* in its corpus,
-so a dangling `evidence/` path there would be caught. A dangling **`probes/`**
+polices `scratchpad/` paths in committed docs — and `TODO.md` *is* in its corpus,
+so a dangling `scratchpad/` path there would be caught. A dangling **`probes/`**
 path is policed by nothing.
 
 🎯 **TWO OF THE FOUR ARE NOT FALSIFIABLE AT ALL** — a recorded coverage trade and
@@ -845,7 +845,7 @@ quoted name"*, then `tape_parse_name`, and calls `str_eval` **zero** times — s
 expression is accepted, exactly the divergence filed while every other filename
 verb moved to the expression path.
 
-Nothing in `probes/` or `evidence/` executes `FILES INPUT$(n,#ch)`, so the
+Nothing in `probes/` or `scratchpad/` executes `FILES INPUT$(n,#ch)`, so the
 clobber guard is unwitnessed exactly as filed. (Its push/pop **balance** is still
 pinned by every `FILES` row; only the clobber protection is blind — the item was
 precise about which half.)
@@ -893,7 +893,7 @@ genuinely absent files.
 🎯 **THREE TRANCHES HAVE NOW FOUND THE SAME CLASS ON THREE SURFACES.** This
 project cites many kinds of thing and gates exactly one:
 
-* `evidence/` paths in committed docs — **gated** (`check_citation_paths.py`, shipped this morning)
+* `scratchpad/` paths in committed docs — **gated** (`check_citation_paths.py`, shipped this morning)
 * `probes/` paths — **ungated** (tranche 9 found a dangling one)
 * `file:LINE` anchors — **ungated**, 90 provably broken
 

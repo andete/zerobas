@@ -153,7 +153,7 @@ sat at the *end* of the loop body. So the run exited leaving
 nothing about **when**. An `atexit` handler registered beside the read now covers
 the assert, the exception and the clean return alike. **A knife runner that can
 exit between the write and the restore is one that can silently corrupt whatever
-is measured next** — and every knife runner in `evidence/` shares this shape.
+is measured next** — and every knife runner in `scratchpad/` shares this shape.
 Filed.
 
 ---

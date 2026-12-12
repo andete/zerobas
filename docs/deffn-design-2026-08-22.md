@@ -436,7 +436,7 @@ that pins it. That case did not exist until the defect did.
 
 ## 8c. The predecessor knives, re-run as a regression on this work
 
-The only source this round changed outside `docs/`, `probes/` and `evidence/`
+The only source this round changed outside `docs/`, `probes/` and `scratchpad/`
 is **two comments** (`basic/sysvars.inc`, `basic/vars.asm`). Both ROM images are
 `sha256[:8]` **`815bb553`** / **`b91622a9`** before and after, i.e. byte-identical
 to `84e080c` — so nothing that reads ROM behaviour can have moved.

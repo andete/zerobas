@@ -14,7 +14,7 @@ oracle" -- and that is an ordinary two-column reading.
 Controls: `q.kill5` and `q.open5` are the same operand fault through verbs the
 reorder did NOT touch, so a divergence in them says the fixture, not the change.
 
-⚠️ THIS LIVES IN probes/ BECAUSE A GATE RUNS IT. It was written into evidence/
+⚠️ THIS LIVES IN probes/ BECAUSE A GATE RUNS IT. It was written into scratchpad/
 and wired straight to `make nameord-acceptance`, and run_gates' own selftest S6
 ("no emulator recipe leaves the fingerprint") went RED: the D-GATESKIP
 fingerprint covers ROMs and probe/test/tool sources, NOT scratchpad, so editing

@@ -2386,7 +2386,7 @@ about the APPARATUS as easily as about SAVE: writing then reopening a file insid
 one sweep row is the shape `openkw_b` needed six sweeps to get right.
 
 <!-- TODO.md@12f23e9d:3366-3409 -->
-⚠️ **BOTH NEED AN ISOLATED `evidence/` PROBE WITH ITS OWN TIMING**, the way
+⚠️ **BOTH NEED AN ISOLATED `scratchpad/` PROBE WITH ITS OWN TIMING**, the way
 `clearhimem_probe.py` and `vdpie_probe.py` settled their questions. *Three
 guesses is where guessing stops.*
 🔴 **AND THE ISOLATED PROBE FAILED ITS OWN CONTROL — `evidence/paintarg_probe.py`

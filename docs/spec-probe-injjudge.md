@@ -72,7 +72,7 @@ and `_sources()` walks those three directories for `*.py`. At `6270177`:
 | `tests/`  | 63  | ✅ |
 | `tools/`  | 26  | ✅ |
 | **in scope** | **258** | |
-| `evidence/` | 62 | ❌ |
+| `scratchpad/` | 62 | ❌ |
 | `tape/` | 5 | ❌ |
 | **out of scope** | **67** | |
 | **tracked `.py` in the tree** | **325** | **79.4 %** |
@@ -83,7 +83,7 @@ without asking what is outside them. D-CITEJUDGE asked exactly that question of
 `audit_citations.py` and moved its floor from 49 files to 116; nobody has asked it
 here.
 
-⚠️ `audit_citations.py` **does** exclude `evidence/` (`SWEEP_SKIP`), so
+⚠️ `audit_citations.py` **does** exclude `scratchpad/` (`SWEEP_SKIP`), so
 "scratchpad is out of scope" is a house convention with a precedent — but it is a
 precedent from a **citation** gate, whose subject is provenance prose. This gate's
 subject is an executable body. [[a-borrowed-window-inherits-its-corpus]]: the same
@@ -127,7 +127,7 @@ __pycache__, .vscode}`.
 |---|---|---|---|---|
 | `docs/spec-probe-injjudge.md` | `.md` | ✅ | no | **+1** |
 | `tools/injector-record-allow.txt` | `.txt` | ✅ | no | **+1** |
-| the knife runner | `.py` | ✅ | **`evidence/`** | 0 |
+| the knife runner | `.py` | ✅ | **`scratchpad/`** | 0 |
 | edits to `tools/check_probe_injectors.py`, `TODO.md` | — | already counted | | 0 |
 
 ⇒ swept files **697 → 699**. (D-DOCJUDGE and D-BYTEJUDGE both mispredicted this

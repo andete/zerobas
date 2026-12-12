@@ -33,7 +33,7 @@
         - tape images and WAVs: cas_encode, cas_decode (exists; the WAV splice method is pinned above);
         - knife a ROM site and prove the build changed: knife_guard (hashes, build, moved, report, an anchored
           cut) -- the line above first said "no library entry", which was wrong: 139 files import it. It lived in
-          evidence/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
+          scratchpad/, outside the index; moved to probes/lib 2026-12-08, with a re-export left at the old path
           for the knives that import it from their own directory;
         - timing a program: omsx_repl's sentinel= stopwatch, the program-written mark in emulated time
           (docs/spec-probe-mark.md), with probe_signal -- kwtime is built on it. "No library entry" was wrong

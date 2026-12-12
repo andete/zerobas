@@ -13,7 +13,7 @@ MEASURED and priced below, not taken.
 
 > the same 2 B sit in `ems_err_pop2`/`ems_err_pop1` next door, **and in every
 > other hand-rolled pop-then-raise tail in the tree**. The class is worth more
-> than the bytes: `evidence/` has no sweep for "a pop that only exists to
+> than the bytes: `scratchpad/` has no sweep for "a pop that only exists to
 > satisfy a raise that unwinds anyway". **Unpriced.**
 
 [`evidence/popraise_sweep.py`](../evidence/popraise_sweep.py) is that sweep.

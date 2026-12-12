@@ -6,7 +6,7 @@ FCB shape."* Filed as TIER 4 on 2026-09-26.
 
 ## 1. What is measured
 
-All readings are work-area RAM (PEEK), clean-room legal; probes in `evidence/`.
+All readings are work-area RAM (PEEK), clean-room legal; probes in `scratchpad/`.
 
 | fact | value | source |
 |---|---|---|

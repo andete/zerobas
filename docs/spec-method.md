@@ -25,7 +25,7 @@ comes from the *elephant and goldfish* model ([egm.dev](https://egm.dev/)):
   `tools/bios_spec_index.py`. Typical shared facts: the screen state and cursor cells, the slot
   conventions, the PSG registers, work-area cells several calls read. A fact in two places
   drifts, so a call page LINKS to the concept page, never restates it.
-- **Evidence** — probe programs, captures and tables — lives in `probes/` and `evidence/`; pages
+- **Evidence** — probe programs, captures and tables — lives in `probes/` and `scratchpad/`; pages
   cite it.
 - **What a call touches** (cells, VDP registers, ports, interrupt state) is ONE table:
   [docs/bios/shared-state.md](bios/shared-state.md), compiled from the published interface. A call's

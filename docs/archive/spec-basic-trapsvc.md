@@ -490,7 +490,7 @@ above is readable as a finding.
 
 ## 13. Gates — the three probes are COLLECTED now, and falsified by planting
 
-All three were `evidence/` probes with **no gate** until 2026-09-04 — an honest
+All three were `scratchpad/` probes with **no gate** until 2026-09-04 — an honest
 rc that no battery collects is not an oracle (D-CATGATE). Promoted, given `make`
 targets, and added to `tools/run_gates.py`'s `EMULATOR` list:
 

@@ -320,7 +320,7 @@ finding      = a run of >= 2 consecutive matching lines
   cost of 2 over 3: **zero** — the tree contains no 2-line run that is not also a
   3-line run, at any point in 978 commits.
 * **Denominator**: every first-party `.md`/`.asm`/`.inc`/`.py`/`.tcl`/`.txt`/`.bas`/`.yml`
-  file, excluding `build/`, `evidence/`, `.git/`, `.claude/`, `__pycache__/`.
+  file, excluding `build/`, `scratchpad/`, `.git/`, `.claude/`, `__pycache__/`.
   **690 files today**, verified identical to `git ls-files` (0 difference either
   way) so the sweep cannot silently diverge from what is tracked.
 * **A file-count floor**, `MIN_SWEEP_FILES = 600`, exit **2**. Same reason check

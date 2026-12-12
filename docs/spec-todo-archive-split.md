@@ -127,7 +127,7 @@ exit 2 also if there is no green citation to plant against at all.
 ### 4.2 🔴 Two defects the gate found in its own first run
 
 * **It reddened five correct citations.** `resolve()` was relative-to-the-citing-
-  file only, so a bare `TODO.md` in a probe docstring under `evidence/`
+  file only, so a bare `TODO.md` in a probe docstring under `scratchpad/`
   resolved to a sibling of that probe — a file which has never existed. The
   check was wrong about the convention, not the repo. Now: relative first, then
   repo root.

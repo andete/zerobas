@@ -4594,7 +4594,7 @@ bdos-cbios-selfcheck: $(DISK_ROM)
 audit-citations:
 	python3 tools/audit_citations.py $(TARGET)
 
-# A committed doc may not cite a `evidence/` path the repo does not contain --
+# A committed doc may not cite an `evidence/` path the repo does not contain --
 # `evidence/` is tracked on purpose (knives, probes, characterisations), so a
 # citation that dead-ends means that spec's evidence cannot be re-run by anybody.
 # Same family as audit_citations.py check 4 (a citation dead-ending in the

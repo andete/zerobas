@@ -49,7 +49,7 @@ nothing else — and the rule dies on precision anyway.
 ### 1.1 The sweep corpus
 
 Check 5's sweep, reused unchanged: **692** first-party text files
-(`.md .asm .inc .py .tcl .txt .bas .yml`, minus `build/ evidence/ .git/ .claude/
+(`.md .asm .inc .py .tcl .txt .bas .yml`, minus `build/ scratchpad/ .git/ .claude/
 __pycache__/ .vscode/`). This spec adds one file, so the as-built figure is
 **693** — stated here because D-DOCJUDGE predicted a count taken *before its own
 deliverables existed* and had to correct it.

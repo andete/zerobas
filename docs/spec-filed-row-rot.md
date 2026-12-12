@@ -181,9 +181,9 @@ invisibly. `playfn_fixture_probe` is a near miss of the same kind — its marker
 are found but its row *names* are not (`6 marker(s) in 0 parsed line(s)`), which
 works only because adjudication does substring containment on the marker line.
 
-### ⚠️ And the sweep is structurally blind outside `evidence/`
+### ⚠️ And the sweep is structurally blind outside `scratchpad/`
 
-`CITE` matches `evidence/([a-z0-9_]+_probe)\.py`. A probe promoted into
+`CITE` matches `scratchpad/([a-z0-9_]+_probe)\.py`. A probe promoted into
 `probes/basic/` — as `catterm`, `catusr` and `pusing` were this session — cannot
 enter this corpus even if an open item cites it. That is *correct* for those
 three, because each is now collected by the battery as a gate, which is stronger.

@@ -11,7 +11,7 @@
       to take deliberately, not at the end of a slice.
       ⚠️ **AND THE SAME 2 B SIT IN `ems_err_pop2`/`ems_err_pop1` NEXT DOOR**, and
       in every other hand-rolled pop-then-raise tail in the tree. **The class is
-      worth more than the bytes**: `evidence/` has no sweep for "a pop that
+      worth more than the bytes**: `scratchpad/` has no sweep for "a pop that
       only exists to satisfy a raise that unwinds anyway". ~~Unpriced.~~
       ✅ **SWEPT AND PRICED 2026-08-28 (D-POPRAISE,
       [`docs/spec-popraise.md`](../../docs/spec-popraise.md),

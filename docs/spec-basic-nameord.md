@@ -99,10 +99,10 @@ A fix sited *there* is a decision about all of them, which is the trap
   Gated as `make nameord-acceptance`, because an honest `rc` no battery collects
   is not an oracle.
   🔴 **And the gate caught me wiring it wrong.** The probe was written into
-  `evidence/` and the recipe pointed there; `run_gates.py`'s own selftest **S6
+  `scratchpad/` and the recipe pointed there; `run_gates.py`'s own selftest **S6
   — "the LIVE premise holds: no emulator recipe leaves the fingerprint"** — went
   RED. The D-GATESKIP fingerprint covers ROMs and probe/test/tool sources, *not*
-  `evidence/`, so editing that probe would not have invalidated the skip: the
+  `scratchpad/`, so editing that probe would not have invalidated the skip: the
   battery could have skipped the entire emulator tier while the gate's own probe
   changed underneath it. I had checked that convention earlier in the session and
   then broke it an hour later. Promoted to `probes/basic/`; S6 green.

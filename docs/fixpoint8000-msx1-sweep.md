@@ -54,7 +54,7 @@ tempting to assume was skipped: `basic/program.asm` (2705), `basic/str-engine.as
 `basic/arrays.asm` (1107), `basic/vars.asm` (1095), `basic/cload.asm` (1017).
 They are in the denominator as **measured zeroes**, not as omissions.
 
-`probes/` and `evidence/` `.asm` files are inside the 97 (they contain no
+`probes/` and `scratchpad/` `.asm` files are inside the 97 (they contain no
 matches); they are not shipped ROM either way.
 
 ### Patterns and their totals
@@ -546,5 +546,5 @@ existing `test_graphics.py`).
   the next reader does not have to re-derive that they were considered.
 * **32-bit quantities** — only one exists (`disk/kernel.asm@15b53bf:778`, a file size)
   and it is unsigned.
-* **`probes/` and `evidence/` `.asm`** — inside the 97 files scanned, zero
+* **`probes/` and `scratchpad/` `.asm`** — inside the 97 files scanned, zero
   matches, not shipped.

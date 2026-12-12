@@ -3317,7 +3317,7 @@ block fits it to the byte, ending one below `TRAPPEND`) and the 8 B below
 Joost, 2026-09-21: *"Don't you have a single RAM map?"* — no, and that is the
 defect this slice paid for. A cell's WIDTH lives in a prose comment rather than
 in its declaration; the sweeper is a parser over that prose, it sits in
-`evidence/`, and **RAM has no gate at all** (`wall-assertion-check` is ROM
+`scratchpad/`, and **RAM has no gate at all** (`wall-assertion-check` is ROM
 only). Filed in `TODO.md`: promote the sweeper to `tools/`, make the width
 declaration mandatory and machine-readable, generate ONE map across
 `basic/sysvars.inc` + `disk/equates.inc` + `sub/`, and gate it so every byte is

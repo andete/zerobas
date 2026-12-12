@@ -45,7 +45,7 @@ column. Nothing is hand-listed.
       with ZERO (scanned, no match)            346
     CIRCLE statements extracted                119
       in a gate (probes/ or tests/)             47
-      in evidence/ only                       73
+      in scratchpad/ only                       73
 
     distinct numeric radii                      15
       refused before any draw                    4    -5, -1, 32768, 40000

@@ -48,7 +48,7 @@ that reason recorded anywhere?**
 | `tape` | the hand-listed `tape/tape.asm` | **1** |
 | | **scanned total** | **49** |
 
-First-party `.asm`/`.inc` in the tree, excluding `build/` and `evidence/`:
+First-party `.asm`/`.inc` in the tree, excluding `build/` and `scratchpad/`:
 **130**. Of those, **67 are shipped source that is scanned by nothing**:
 
 | skipped | files | what it is |

@@ -367,7 +367,7 @@ Four new files ship: `probes/lib/probe_report.py`, `tools/check_report_shape.py`
   files qualify ⇒ **727 → 731**. `basic 107 files / 187 provenance-bearing` is
   scoped to `basic/` and is **unchanged**.
 * **`injector-check` files scanned** — walks `.py` repo-wide minus `SKIP_DIRS`
-  (which does **not** skip `evidence/`; this slice's scratch files live in
+  (which does **not** skip `scratchpad/`; this slice's scratch files live in
   `/private/tmp`, outside the repo). Three new `.py` ⇒ **332 → 335**. Exempt 4,
   RECORDs 3, offenders 0 — unchanged.
 * **`rowshape-check`** (new) — `176 files walked · 0 unparseable · 82 padded-label ·

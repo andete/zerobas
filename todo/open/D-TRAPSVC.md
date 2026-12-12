@@ -237,7 +237,7 @@
       [[a-ranked-candidate-rots-like-a-wall]].
       🔴 **AND IT WAS STRUCTURALLY INVISIBLE, WHICH IS THE FINDING WORTH KEEPING.**
       `filed_row_sweep`'s corpus comes from `CITE`, which matches
-      `evidence/<name>_probe.py` — and **four of the five `clrtrapstk_*.py` do
+      `scratchpad/<name>_probe.py` — and **four of the five `clrtrapstk_*.py` do
       not end in `_probe`**, so the sweep has never run them and could never
       report their rows stale. Measured: **21 scratch files carry a divergence
       verdict in code, are cited by an open TODO item, and lie outside the
@@ -266,7 +266,7 @@
       wider corpus does not apply to probes this cheap.**
       ⚠️ **One captured gate-run log (`ctrlc_gates2.out`, 2026-09-07) still names
       the OLD path, deliberately**: editing evidence to match a later rename would
-      falsify the record. 🔴 It is named WITHOUT its `evidence/` prefix on
+      falsify the record. 🔴 It is named WITHOUT its `scratchpad/` prefix on
       purpose — `check_citation_paths` treats a prefixed path as a CITATION and
       requires it to resolve in a fresh clone, and that log is untracked and is
       not evidence for anything here. Committing an unrelated 6.5 KB log to

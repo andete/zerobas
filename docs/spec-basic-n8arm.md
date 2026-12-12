@@ -96,7 +96,7 @@ wants 1, so a re-open-coded site shows up as 2.
 
 `gates`' emulator-tier skip is proved against a fingerprint over
 `probes/`, `tests/`, `tools/` + the `Makefile`. That is a proof **only while
-every script an emulator unit runs lives in those trees** — and `evidence/` is
+every script an emulator unit runs lives in those trees** — and `scratchpad/` is
 tracked here on purpose. The premise holds (0 of 23 recipes reach outside it),
 but it was true-when-someone-looked rather than checked. It is now re-derived at
 every skip, with an unreadable recipe refusing rather than passing. Detail in

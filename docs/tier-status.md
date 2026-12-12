@@ -591,7 +591,7 @@ A keyword's LEVEL is its highest UNBROKEN run of proven rungs from T1: `T1✓ T2
 | — | TIER 6 | 🤖 | split out of D-FOREIGNBASIC by Joost's scope ruling. | T-31D685 |
 | — | TIER 6 | 🤖 | every edge (each needs a program that changes CRTCNT, garbles RG0SAV or sets LINL40 above 40; | T-C1ACA9 |
 | — | TIER 6 | ⛔ | POSTPONED (Joost 2026-11-23): "since we don't do MSX2 and MSX2+ and turbor yet, those should be | T-30DA6A |
-| — | TIER 6 | 🤖 | doc debt, no behaviour. | T-F5D9F6 |
+| — | TIER 6 | 🤖 | doc debt, no behaviour. | T-35E727 |
 | — | TIER 6 | 🤖 | the value is 0 on both machines (exponent byte 0); only the result's bytes (VARPTR / PEEK, a USR | T-3BE75E |
 | — | TIER 6 | 🤖 | only a number whose bytes were POKEd reaches it (typed `-0`, `-0!`, `-0#` are stored as zero | T-11331D |
 | — | TIER 6 | 🤖 | only a POKEd single reaches it; the value is 0 on both. | T-50B413 |

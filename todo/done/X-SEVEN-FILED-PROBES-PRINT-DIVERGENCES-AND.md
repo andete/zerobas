@@ -154,7 +154,7 @@
       INSTRUMENT.** `check_orphans()` names pins with `([a-z0-9_]+_probe):` and
       `known_rows()` with `": " in line` — **24 vs 25**. The odd one is
       `basic_probe_nodisk`: it does not end in `_probe`, and `CITE` only matches
-      `evidence/<x>_probe.py` while it lives in `probes/basic/`. So it is in
+      `scratchpad/<x>_probe.py` while it lives in `probes/basic/`. So it is in
       **neither the corpus nor the orphan report** — a pin that could never be
       called stale, inside the instrument built to make exactly that loud.
       🎯 **It is harmless TODAY and that is not the point**: its rows are also

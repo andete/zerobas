@@ -25,7 +25,7 @@
       selftest-check limited to `check_todo_citations.py`, the only selftest that read prose (ZEROBAS_SELFTEST_ONLY).
       The allowlist covers every path of the unpushed range, both sides of a rename: `docs/**/*.md` outside
       docs/{bios,bdos,disk,keywords}/ and without a spec_rules GENERATED table, `todo/{open,done}/*.md`, `TODO.md`
-      and `evidence/*.md`. It refuses `evidence/*.out`, because spec-live and spec-rules-check judge pages on
+      and `scratchpad/*.md`. It refuses `scratchpad/*.out`, because spec-live and spec-rules-check judge pages on
       run files. Any other path makes gate_wt exit 1 before it does any worktree work, and the refusal names the
       offending paths. `make gates-plan` offers the tier on a STATIC plan but never picks it.
       tests/test_docs_tier.py pins the allowlist and goes red on a run_gates unit nobody has classified.

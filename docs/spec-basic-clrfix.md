@@ -200,7 +200,7 @@ written off stops being carried in the bookkeeping while continuing to move.
 
 ## 7. 🔴 Gates — two RED, and neither was mine
 
-a per-slice clrfix_gates.sh battery wrapper (`evidence/*.sh` is gitignored —
+a per-slice clrfix_gates.sh battery wrapper (`scratchpad/*.sh` is gitignored —
 the drivers are per-session by design, so it is not in the repo). The 26-row
 sweep in §3 went green and **two gates
 written for other slices went red**: `unit-test` and `array-acceptance`. This is

@@ -252,7 +252,7 @@ def inert_against_last_green():
 
 
 # The skip is a proof only while every script an emulator unit runs lives in a fingerprinted tree
-# (probes/tests/tools + the Makefile). Wire a `evidence/` probe into an acceptance recipe and the tier could
+# (probes/tests/tools + the Makefile). Wire an `evidence/` probe into an acceptance recipe and the tier could
 # move with the fingerprint unchanged, a silent false green. evidence/ is tracked on purpose (knives,
 # probes, characterisations), so the hazard is live; the premise is re-derived at every skip (~0.03 s per
 # target). Measured: 0 of the 23 emulator recipes referenced a script outside the fingerprint.

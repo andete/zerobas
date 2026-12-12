@@ -52,7 +52,7 @@ point into it are checked by `make todo-citation-check`.
       🟢 **THE DURABLE HALF IS IN THE OPERATING RULES**, which said HOW to
       restore and nothing about WHEN — which is why every runner had it wrong.
 
-- [x] ✅ **A COMMITTED DOC COULD CITE A `evidence/` PATH THE REPO DOES NOT
+- [x] ✅ **A COMMITTED DOC COULD CITE A `scratchpad/` PATH THE REPO DOES NOT
       CONTAIN — GATED 2026-08-26 (D-CITEPATH).** Filed the same day by
       D-KNIFEGUARD; `tools/check_citation_paths.py` now runs as a step of
       `make basic-reloc` (alias `make citation-check`), spec
@@ -82,7 +82,7 @@ point into it are checked by `make todo-citation-check`.
       a file, a citation names a path** — that one distinction is the whole fix.
       🟢 **AND A COMMITTABLE-LOOKING FILE THAT MUST NOT BE COMMITTED**: the
       eighth untracked path was under `evidence/gate_logs/`, which
-      `run_gates.py` `rm -rf`s at the start of every battery. `evidence/*.log`
+      `run_gates.py` `rm -rf`s at the start of every battery. `scratchpad/*.log`
       is a SHALLOW rule that never covered the subdirectory; `.gitignore` now
       does, and the doc quotes the text instead of pointing at the file.
 
@@ -9295,7 +9295,7 @@ headings they were written beneath, byte-identical as before.
       held per `pmset`, it is bound to THIS pid, and it never claims "held"
       without a reason.
       ⚠️ **NOT COVERED: ad-hoc probe runs outside `make gates`** (a bare
-      `python3 evidence/*_probe.py`) are still exposed. The battery is the
+      `python3 scratchpad/*_probe.py`) are still exposed. The battery is the
       expensive victim, so it went first.
       [[apparatus-is-part-of-the-measurement]]
 
@@ -9607,7 +9607,7 @@ headings they were written beneath, byte-identical as before.
       D-N8ARM)** ([`docs/spec-gateskip.md`](docs/spec-gateskip.md) §3.1). The
       fingerprint covers `probes`/`tests`/`tools` + the Makefile, which makes the
       skip a proof ONLY while every script an emulator unit runs lives there —
-      and `evidence/` is tracked here on purpose. The premise HOLDS (0 of 23
+      and `scratchpad/` is tracked here on purpose. The premise HOLDS (0 of 23
       recipes reach outside it) but nothing re-derived it;
       `unfingerprinted_scripts()` now does, at every skip, and an unreadable
       recipe REFUSES rather than passes. `run_gates.py --selftest`, 6 arms.
@@ -11236,7 +11236,7 @@ the section headings they were written beneath.
       It first read *"signature defaults and selftest constants"*. Both of
       `probe_refcache`'s hits are inside `_selftest`; **neither is a signature
       default.** `cap_gap` does appear as a function PARAMETER at five places —
-      all in `evidence/`, so none reaches `--tracked` — and those are
+      all in `scratchpad/`, so none reaches `--tracked` — and those are
       deliberately NOT masked, because a parameter's default IS the effective
       budget for every caller that does not override it. Masking them would hide
       a real site [[a-justification-parenthesis-is-an-unrun-claim]].
@@ -20303,7 +20303,7 @@ the section headings they were written beneath.
       PER-INVOCATION, NOT PER-PROCESS, AND THE DIFFERENCE IS LOAD-BEARING.**
       `tests/run.py` now mints one temp base per run and exports `ZB_TEST_TMP`;
       every child inherits it, so a bare `make unit-test` can no longer collide
-      with a `evidence/paint*.py` probe. `tools/run_gates.py` already did this
+      with a `scratchpad/paint*.py` probe. `tools/run_gates.py` already did this
       for the battery — a bare run had nothing.
       🔴 **PER-PROCESS WAS THE OBVIOUS READING AND WOULD HAVE BROKEN A DOCUMENTED
       DEPENDENCY**: `test_rdblk_randrecord.py:53` reads
@@ -26061,7 +26061,7 @@ the section headings they were written beneath.
       screen. **A fixture that never leaves SCREEN 0 has no defence at all** —
       which is exactly which rows of `evidence/ramfree_probe.py` failed.
       ⚠️ **THE PATH IS LOAD-BEARING, ADDED 2026-09-05.** `filed_row_sweep.py`
-      finds a probe by `evidence/<name>_probe.py`, so while this item said only
+      finds a probe by `scratchpad/<name>_probe.py`, so while this item said only
       `ramfree_probe.py` it did not count as citing it, and the rows pinned
       against that probe in [`tools/filed-row-known.txt`](tools/filed-row-known.txt)
       were reachable ONLY through the RAM-free-space item above — which closed
@@ -26144,7 +26144,7 @@ the section headings they were written beneath.
       🔬 **Five selftest arms, and S4/S5 CAUGHT A REAL BUG IN THE GATE.** The
       stale-excuse arm compared the allowlist against whatever corpus was
       scanned, so a temp corpus reported all three excuses stale and the control
-      arms went red. Scoped to the real `evidence/`. Arms: the live corpus is
+      arms went red. Scoped to the real `scratchpad/`. Arms: the live corpus is
       clean; a planted `OPEN"TS.DAT"` with no mount goes RED; **the same file
       with a `diska=` goes green again** (which is what proves the arm keys on
       the MOUNTING and not merely on the verb); and a device channel (`LPT:`) is
